@@ -1,0 +1,200 @@
+"""Block palette: block name -> material (textures, shape, light).
+
+Adding a block is one line at the bottom of this file, e.g.
+
+    block('mossy_stone_bricks', T.mossy_stone_bricks)
+    block('blackstone_stairs', T.blackstone, shape='stairs')
+    block('glowstone', T.glowstone, emissive=1.0, glow=(255, 210, 120))
+
+`tex` is either a texture generator (used on every face) or a dict with any of
+the keys 'all', 'top', 'bottom', 'side' (plus shape-specific keys such as
+'lower'/'upper' for doors and 'flame' for light sources). Values are
+generator functions returning a 16x16 RGBA uint8 array (see textures.py) and
+are evaluated lazily, once.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from . import textures as T
+
+
+@dataclass
+class Material:
+    name: str
+    tex: dict
+    shape: str = 'full'
+    emissive: float = 0.0          # glow strength of the block's own faces
+    glow: tuple = (255, 170, 80)   # glow colour
+    translucent: bool = False      # blended after opaque geometry (glass)
+    opaque: bool = True            # hides neighbouring faces when full
+    outline: bool = True
+    _cache: dict = field(default_factory=dict, repr=False)
+
+    def texture(self, key):
+        """Texture array for a face key with sensible fallbacks."""
+        if key in self._cache:
+            return self._cache[key]
+        order = {
+            '+y': ['top', 'all', 'side'], '-y': ['bottom', 'top', 'all', 'side'],
+        }.get(key, [key, 'side', 'all'])
+        for k in order:
+            if k in self.tex:
+                arr = self.tex[k]()
+                self._cache[key] = arr
+                return arr
+        raise KeyError(f'{self.name}: no texture for {key!r}')
+
+    @property
+    def full(self):
+        return self.shape in ('full', 'lava')
+
+
+PALETTE: dict[str, Material] = {}
+
+
+def block(name, tex, shape='full', **kw):
+    """Register a block. `tex` is a generator function or a dict of them."""
+    if callable(tex):
+        tex = {'all': tex}
+    PALETTE[name] = Material(name, dict(tex), shape, **kw)
+    return PALETTE[name]
+
+
+def material(name) -> Material:
+    try:
+        return PALETTE[name]
+    except KeyError:
+        raise KeyError(f'unknown block {name!r}; add it with block(...) in palette.py') from None
+
+
+def lower(f):
+    return lambda: f('lower')
+
+
+def upper(f):
+    return lambda: f('upper')
+
+
+FIRE = (255, 176, 84)
+LAVA = (255, 120, 30)
+
+# --------------------------------------------------------------- deepslate
+block('deepslate_bricks', T.deepslate_bricks)
+block('cracked_deepslate_bricks', T.cracked_deepslate_bricks)
+block('deepslate_tiles', T.deepslate_tiles)
+block('polished_deepslate', T.polished_deepslate)
+block('chiseled_deepslate', T.chiseled_deepslate)
+block('cobbled_deepslate', T.cobbled_deepslate)
+block('deepslate_brick_stairs', T.deepslate_bricks, shape='stairs')
+block('deepslate_tile_stairs', T.deepslate_tiles, shape='stairs')
+block('polished_deepslate_stairs', T.polished_deepslate, shape='stairs')
+block('deepslate_brick_slab', T.deepslate_bricks, shape='slab')
+block('deepslate_tile_slab', T.deepslate_tiles, shape='slab')
+block('polished_deepslate_slab', T.polished_deepslate, shape='slab')
+block('deepslate_brick_wall', T.deepslate_bricks, shape='wall')
+block('cobbled_deepslate_wall', T.cobbled_deepslate, shape='wall')
+
+# --------------------------------------------------------------- tuff
+block('tuff_bricks', T.tuff_bricks)
+block('chiseled_tuff', {'side': T.chiseled_tuff, 'top': T.polished_tuff})
+block('polished_tuff', T.polished_tuff)
+block('tuff_brick_stairs', T.tuff_bricks, shape='stairs')
+block('tuff_brick_slab', T.tuff_bricks, shape='slab')
+block('tuff_brick_wall', T.tuff_bricks, shape='wall')
+
+# --------------------------------------------------------------- wood / metal
+block('dark_oak_planks', T.dark_oak_planks)
+block('spruce_planks', T.spruce_planks)
+block('dark_oak_slab', T.dark_oak_planks, shape='slab')
+block('iron_door', {'lower': lower(T.iron_door), 'upper': upper(T.iron_door),
+                    'side': lower(T.iron_door)}, shape='door', opaque=False)
+block('dark_oak_door', {'lower': lower(T.dark_oak_door), 'upper': upper(T.dark_oak_door),
+                        'side': T.dark_oak_planks}, shape='door', opaque=False)
+
+# --------------------------------------------------------------- gold
+block('gold_block', T.gold_block)
+block('raw_gold_block', T.raw_gold_block)
+block('gilded_blackstone', T.gilded_blackstone)
+
+# --------------------------------------------------------------- fluid / light
+block('lava', T.lava, shape='lava', emissive=0.55, glow=LAVA)
+block('candle', {'all': T.candle, 'bracket': T.iron_dark, 'flame': T.flame},
+      shape='candle', opaque=False, emissive=2.6, glow=FIRE)
+block('torch', {'all': T.stick, 'flame': T.flame}, shape='torch', opaque=False,
+      emissive=2.2, glow=FIRE)
+block('lantern', {'all': T.lantern_body, 'cap': T.iron_dark}, shape='lantern',
+      opaque=False, emissive=1.2, glow=FIRE)
+block('campfire', {'all': T.log_side, 'ash': T.ash, 'flame': T.flame}, shape='campfire',
+      opaque=False, emissive=1.6, glow=FIRE)
+
+# --------------------------------------------------------------- other
+block('glass', T.glass, translucent=True, opaque=False, outline=False)
+block('glass_pane', T.glass, shape='pane', translucent=True, opaque=False, outline=False)
+block('iron_bars', T.iron_bars, shape='pane', opaque=False, outline=False)
+block('grass_block', {'top': T.grass_top, 'side': T.grass_side, 'bottom': T.dirt})
+block('dirt', T.dirt)
+block('stone_bricks', T.stone_bricks)
+block('copper_block', T.copper_block)
+block('shroomlight', T.shroomlight, emissive=0.6, glow=FIRE)
+
+# --------------------------------------------------------------- blackstone / basalt / misc
+block('blackstone', {'side': T.blackstone, 'top': T.blackstone_top})
+block('polished_blackstone', T.polished_blackstone)
+block('polished_blackstone_bricks', T.polished_blackstone_bricks)
+block('cracked_polished_blackstone_bricks', T.cracked_polished_blackstone_bricks)
+block('polished_basalt', {'side': T.polished_basalt_side, 'top': T.polished_basalt_top})
+block('weathered_cut_copper', T.weathered_cut_copper)
+block('copper_grate', T.copper_grate, opaque=False)
+block('magma_block', T.magma_block, emissive=0.35, glow=LAVA)
+
+# --------------------------------------------------------------- extra stair variants
+block('polished_blackstone_brick_stairs', T.polished_blackstone_bricks, shape='stairs')
+block('polished_blackstone_stairs', T.polished_blackstone, shape='stairs')
+block('polished_tuff_stairs', T.polished_tuff, shape='stairs')
+block('cobbled_deepslate_stairs', T.cobbled_deepslate, shape='stairs')
+block('blackstone_stairs', T.blackstone, shape='stairs')
+
+# full block -> matching stair block (used by role-based palettes)
+STAIRS_FOR = {
+    'deepslate_bricks': 'deepslate_brick_stairs',
+    'deepslate_tiles': 'deepslate_tile_stairs',
+    'polished_deepslate': 'polished_deepslate_stairs',
+    'cobbled_deepslate': 'cobbled_deepslate_stairs',
+    'tuff_bricks': 'tuff_brick_stairs',
+    'polished_tuff': 'polished_tuff_stairs',
+    'polished_blackstone_bricks': 'polished_blackstone_brick_stairs',
+    'polished_blackstone': 'polished_blackstone_stairs',
+    'blackstone': 'blackstone_stairs',
+}
+
+
+def stairs_for(name):
+    """Stair block matching a full block (or the name itself if already stairs)."""
+    if material(name).shape == 'stairs':
+        return name
+    try:
+        return STAIRS_FOR[name]
+    except KeyError:
+        raise KeyError(f'no stair variant registered for {name!r}; add one to STAIRS_FOR') from None
+
+# full block -> its cracked variant (role palettes with a cracked ratio)
+CRACKED_FOR = {
+    'deepslate_bricks': 'cracked_deepslate_bricks',
+    'polished_blackstone_bricks': 'cracked_polished_blackstone_bricks',
+}
+
+
+def cracked_for(name):
+    return CRACKED_FOR.get(name)
+
+# --------------------------------------------------------------- diorite / granite
+block('polished_diorite', T.polished_diorite)
+block('polished_granite', T.polished_granite)
+block('polished_diorite_stairs', T.polished_diorite, shape='stairs')
+block('polished_granite_stairs', T.polished_granite, shape='stairs')
+STAIRS_FOR.update({'polished_diorite': 'polished_diorite_stairs',
+                   'polished_granite': 'polished_granite_stairs'})
+
+# natural deepslate (no stair variant in vanilla)
+block('deepslate', {'side': T.deepslate_side, 'top': T.deepslate_top})

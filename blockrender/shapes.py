@@ -1,0 +1,377 @@
+"""Block shapes -> textured quads.
+
+A shape function takes (world, pos, block, material, camera) and yields Quads
+in world space. Most shapes are unions of axis-aligned boxes; textures are
+mapped Minecraft-style from block-local coordinates, so a slab shows the
+bottom half of its texture, a stair step the matching quarter, etc.
+
+Add a shape by writing a function and registering it in SHAPES.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from .world import DIRS
+
+
+class Quad:
+    """Parallelogram p0 + s*e1 + t*e2 (s,t in [0,1]) with texture rect uv.
+
+    s runs along texture u (left->right), t along texture v (top->bottom).
+    """
+    __slots__ = ('p0', 'e1', 'e2', 'tex', 'uv', 'normal', 'emissive', 'outline',
+                 'translucent', 'two_sided', 'glow', 'ao')
+
+    def __init__(self, p0, e1, e2, tex, uv=(0, 0, 1, 1), normal=None, emissive=0.0,
+                 outline=True, translucent=False, two_sided=False, glow=None):
+        self.p0 = np.asarray(p0, float)
+        self.e1 = np.asarray(e1, float)
+        self.e2 = np.asarray(e2, float)
+        self.tex = tex
+        self.uv = uv
+        self.normal = normal          # '+x', '-z', ... or None for sprites
+        self.emissive = emissive
+        self.outline = outline
+        self.translucent = translucent
+        self.two_sided = two_sided
+        self.glow = glow
+        self.ao = None                # (s0, s1, t0, t1) edges next to a solid block
+
+
+def full_neighbor(world, pos, d):
+    """True if the neighbour in direction d is a full opaque block."""
+    from .palette import material
+    dx, dy, dz = DIRS[d]
+    n = world.get(pos[0] + dx, pos[1] + dy, pos[2] + dz)
+    if n is None:
+        return False
+    m = material(n.name)
+    if n.get('shape', m.shape) not in ('full', 'lava') or not m.opaque:
+        return False
+    return True
+
+
+def box(world, pos, mat, b, lo, hi, tex=None, face_tex=None, emissive=0.0, flip_u=False,
+        cull=True, outline=None, skip=()):
+    """Quads for an axis-aligned box lo..hi in block-local units (0..1).
+
+    Faces lying on the block boundary are culled when the neighbour there is a
+    full opaque block. `tex` overrides the material texture for all faces;
+    `face_tex` maps face keys to texture arrays.
+    """
+    x0, y0, z0 = lo
+    x1, y1, z1 = hi
+    bx, by, bz = pos
+    o = np.array([bx, by, bz], float)
+    dx, dy, dz = x1 - x0, y1 - y0, z1 - z0
+    faces = {
+        # key: (p0, e1, e2, uv, on_boundary)
+        '-z': ((x0, y1, z0), (dx, 0, 0), (0, -dy, 0), (x0, 1 - y1, x1, 1 - y0), z0 == 0),
+        '+z': ((x1, y1, z1), (-dx, 0, 0), (0, -dy, 0), (1 - x1, 1 - y1, 1 - x0, 1 - y0), z1 == 1),
+        '-x': ((x0, y1, z1), (0, 0, -dz), (0, -dy, 0), (1 - z1, 1 - y1, 1 - z0, 1 - y0), x0 == 0),
+        '+x': ((x1, y1, z0), (0, 0, dz), (0, -dy, 0), (z0, 1 - y1, z1, 1 - y0), x1 == 1),
+        '+y': ((x0, y1, z1), (dx, 0, 0), (0, 0, -dz), (x0, 1 - z1, x1, 1 - z0), y1 == 1),
+        '-y': ((x0, y0, z0), (dx, 0, 0), (0, 0, dz), (x0, z0, x1, z1), y0 == 0),
+    }
+    out = []
+    full_box = tuple(lo) == (0, 0, 0) and tuple(hi) == (1, 1, 1)
+    for key, (p0, e1, e2, uv, edge) in faces.items():
+        if key in skip:
+            continue
+        if cull and edge and full_neighbor(world, pos, key):
+            continue
+        if face_tex and key in face_tex:
+            t = face_tex[key]
+        elif tex is not None:
+            t = tex
+        else:
+            t = mat.texture(key)
+        if flip_u:
+            uv = (uv[2], uv[1], uv[0], uv[3])
+        q = Quad(o + p0, e1, e2, t, uv, key, emissive,
+                 mat.outline if outline is None else outline, mat.translucent)
+        if full_box:
+            q.ao = _ao_flags(world, pos, key, e1, e2)
+        out.append(q)
+    return out
+
+
+def _solid(world, x, y, z):
+    from .palette import material
+    b = world.get(x, y, z)
+    if b is None:
+        return False
+    m = material(b.name)
+    return m.opaque and b.get('shape', m.shape) in ('full', 'lava', 'slab', 'stairs')
+
+
+def _ao_flags(world, pos, key, e1, e2):
+    """Which edges of a full-block face touch a solid block standing in front
+    of the face (the inside corner of a recess or a ledge)."""
+    n = np.array(DIRS[key])
+    out = []
+    for vec in (e1, e2):
+        d = np.sign(np.asarray(vec, float)).astype(int)
+        for sgn in (-1, 1):
+            q = np.array(pos) + n + sgn * d
+            out.append(_solid(world, *q))
+    s0, s1, t0, t1 = out[0], out[1], out[2], out[3]
+    return (s0, s1, t0, t1)
+
+
+def billboard(camera, center, w, h, tex, emissive=0.0, glow=None):
+    """A camera-facing upright sprite quad (used for flames)."""
+    r = camera.right_world()
+    c = np.asarray(center, float)
+    p0 = c - r * (w / 2) + np.array([0, h / 2, 0])
+    return Quad(p0, r * w, (0, -h, 0), tex, (0, 0, 1, 1), None, emissive,
+                outline=False, two_sided=True, glow=glow)
+
+
+# ------------------------------------------------------------------ shapes
+def s_full(world, pos, b, mat, cam):
+    return box(world, pos, mat, b, (0, 0, 0), (1, 1, 1), emissive=mat.emissive)
+
+
+def s_slab(world, pos, b, mat, cam):
+    if b.get('half', 'bottom') == 'top':
+        return box(world, pos, mat, b, (0, .5, 0), (1, 1, 1))
+    return box(world, pos, mat, b, (0, 0, 0), (1, .5, 1))
+
+
+def _half_box(facing):
+    """(lo, hi) of the half-block on the `facing` side, full height range 0..1."""
+    return {
+        '+z': ((0, 0, .5), (1, 1, 1)), '-z': ((0, 0, 0), (1, 1, .5)),
+        '+x': ((.5, 0, 0), (1, 1, 1)), '-x': ((0, 0, 0), (.5, 1, 1)),
+    }[facing]
+
+
+_PERP = {'+x': ('-z', '+z'), '-x': ('+z', '-z'), '+z': ('+x', '-x'), '-z': ('-x', '+x')}
+
+
+def _stair_at(world, pos, d):
+    from .palette import material
+    dx, dy, dz = DIRS[d]
+    n = world.get(pos[0] + dx, pos[1] + dy, pos[2] + dz)
+    if n is None:
+        return None
+    m = material(n.name)
+    return n if n.get('shape', m.shape) == 'stairs' else None
+
+
+def stair_shape(world, pos, b):
+    """Corner shape of a stair, following Minecraft's auto-connect rule.
+
+    Returns ('straight', None), ('outer', side) or ('inner', side), where
+    side is the perpendicular direction the corner turns toward. An explicit
+    corner=('outer'|'inner', side) property overrides the automatic result.
+    """
+    if b.get('corner'):
+        return tuple(b.get('corner'))
+    facing = b.get('facing', '+z')
+    half = b.get('half', 'bottom')
+
+    def can_take(d):
+        n = _stair_at(world, pos, d)
+        return n is None or n.get('facing', '+z') != facing or n.get('half', 'bottom') != half
+
+    behind = _stair_at(world, pos, facing)
+    if behind is not None and behind.get('half', 'bottom') == half:
+        bf = behind.get('facing', '+z')
+        if bf in _PERP[facing] and can_take(OPP[bf]):
+            return ('outer', bf)
+    front = _stair_at(world, pos, OPP[facing])
+    if front is not None and front.get('half', 'bottom') == half:
+        ff = front.get('facing', '+z')
+        if ff in _PERP[facing] and can_take(ff):
+            return ('inner', ff)
+    return ('straight', None)
+
+
+OPP = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z', '+y': '-y', '-y': '+y'}
+
+
+def _xz_range(d):
+    """(x-range, z-range) of the half of a cell on side d."""
+    return {'+x': ((.5, 1), (0, 1)), '-x': ((0, .5), (0, 1)),
+            '+z': ((0, 1), (.5, 1)), '-z': ((0, 1), (0, .5))}[d]
+
+
+def s_stairs(world, pos, b, mat, cam):
+    """Stairs. `facing` is the side of the tall back (the way you walk up),
+    as in Minecraft. half='bottom' is a normal stair, 'top' upside-down.
+    Corners (inner/outer) are formed automatically from neighbouring stairs
+    like in the game, or forced with corner=('outer'|'inner', side).
+    """
+    facing = b.get('facing', '+z')
+    top = b.get('half', 'bottom') == 'top'
+    kind, side = stair_shape(world, pos, b)
+    (fx, fz) = _xz_range(facing)
+    parts = []
+    if kind == 'straight':
+        parts = [(fx, fz)]
+    elif kind == 'outer':
+        sx, sz = _xz_range(side)
+        parts = [((max(fx[0], sx[0]), min(fx[1], sx[1])), (max(fz[0], sz[0]), min(fz[1], sz[1])))]
+    else:  # inner: back half plus the quarter on `side` at the front
+        sx, sz = _xz_range(side)
+        ox, oz = _xz_range(OPP[facing])
+        parts = [(fx, fz),
+                 ((max(ox[0], sx[0]), min(ox[1], sx[1])), (max(oz[0], sz[0]), min(oz[1], sz[1])))]
+    if top:
+        q = box(world, pos, mat, b, (0, .5, 0), (1, 1, 1))
+        ylo, yhi, skip = 0, .5, ('+y',)
+    else:
+        q = box(world, pos, mat, b, (0, 0, 0), (1, .5, 1))
+        ylo, yhi, skip = .5, 1, ('-y',)
+    for (xr, zr) in parts:
+        q += box(world, pos, mat, b, (xr[0], ylo, zr[0]), (xr[1], yhi, zr[1]), skip=skip)
+    return q
+
+
+DOOR_T = 3 / 16
+
+
+def s_door(world, pos, b, mat, cam):
+    """Thin door panel flush with its `facing` side of the cell."""
+    facing = b.get('facing', '-z')
+    half = b.get('half', 'lower')
+    face = mat.texture(half)
+    edge = mat.texture('side')
+    if b.get('open'):
+        # swing 90 degrees onto the hinge side
+        hinge_right = b.get('hinge', 'left') == 'right'
+        facing = {('-z', False): '-x', ('-z', True): '+x', ('+z', False): '+x',
+                  ('+z', True): '-x', ('-x', False): '+z', ('-x', True): '-z',
+                  ('+x', False): '-z', ('+x', True): '+z'}[(facing, hinge_right)]
+    t = DOOR_T
+    lo, hi = {'-z': ((0, 0, 0), (1, 1, t)), '+z': ((0, 0, 1 - t), (1, 1, 1)),
+              '-x': ((0, 0, 0), (t, 1, 1)), '+x': ((1 - t, 0, 0), (1, 1, 1))}[facing]
+    big = {'-z', '+z'} if facing in ('-z', '+z') else {'-x', '+x'}
+    ft = {k: (face if k in big else edge) for k in DIRS}
+    return box(world, pos, mat, b, lo, hi, face_tex=ft,
+               flip_u=b.get('hinge', 'left') == 'right', cull=False)
+
+
+def _wall_offset(b, amount):
+    w = b.get('wall')
+    if not w:
+        return np.zeros(3)
+    return np.array(DIRS[w], float) * amount
+
+
+def s_candle(world, pos, b, mat, cam):
+    """Small candle; with wall='<dir>' it sits on a bracket against that wall."""
+    off = _wall_offset(b, 0.30)
+    q = []
+    if b.get('wall'):
+        # bracket arm from the wall to under the candle
+        w = b.get('wall')
+        d = np.array(DIRS[w], float)
+        c = np.array([.5, .2, .5]) + off
+        lo = np.minimum(c - .09, np.where(d > 0, 1, np.where(d < 0, 0, c - .09)))
+        hi = np.maximum(c + .09, np.where(d > 0, 1, np.where(d < 0, 0, c + .09)))
+        lo[1], hi[1] = .14, .22
+        q += box(world, pos, mat, b, tuple(lo), tuple(hi), tex=mat.texture('bracket'), cull=False)
+        y0 = .22
+    else:
+        y0 = 0
+    c = np.array([.5, 0, .5]) + off
+    lo = (c[0] - .07, y0, c[2] - .07)
+    hi = (c[0] + .07, y0 + .38, c[2] + .07)
+    q += box(world, pos, mat, b, lo, hi, cull=False, outline=True)
+    if b.get('lit', True):
+        ctr = np.array(pos, float) + (c[0], y0 + .38 + .11, c[2])
+        q.append(billboard(cam, ctr, .16, .24, mat.texture('flame'), 1.0, glow=mat.emissive))
+    return q
+
+
+def s_torch(world, pos, b, mat, cam):
+    off = _wall_offset(b, 0.32)
+    c = np.array([.5, 0, .5]) + off
+    y0 = .2 if b.get('wall') else 0
+    q = box(world, pos, mat, b, (c[0] - .06, y0, c[2] - .06), (c[0] + .06, y0 + .6, c[2] + .06),
+            cull=False)
+    ctr = np.array(pos, float) + (c[0], y0 + .6 + .14, c[2])
+    q.append(billboard(cam, ctr, .26, .32, mat.texture('flame'), 1.0, glow=mat.emissive))
+    return q
+
+
+def s_lantern(world, pos, b, mat, cam):
+    hang = b.get('hanging', False)
+    y0 = .3 if hang else 0
+    q = box(world, pos, mat, b, (.31, y0, .31), (.69, y0 + .45, .69), emissive=0.8, cull=False)
+    q += box(world, pos, mat, b, (.37, y0 + .45, .37), (.63, y0 + .56, .63),
+             tex=mat.texture('cap'), cull=False)
+    for qq in q[:6]:
+        qq.glow = None
+    if q:
+        ctr = np.array(pos, float) + (.5, y0 + .22, .5)
+        q.append(billboard(cam, ctr, 0.01, 0.01, mat.texture('all'), 1.0, glow=mat.emissive))
+    return q
+
+
+def s_campfire(world, pos, b, mat, cam):
+    log = mat.texture('all')
+    q = []
+    q += box(world, pos, mat, b, (.06, 0, .25), (.94, .25, .44), tex=log, cull=False)
+    q += box(world, pos, mat, b, (.06, 0, .56), (.94, .25, .75), tex=log, cull=False)
+    q += box(world, pos, mat, b, (.25, .19, .06), (.44, .44, .94), tex=log, cull=False)
+    q += box(world, pos, mat, b, (.56, .19, .06), (.75, .44, .94), tex=log, cull=False)
+    q += box(world, pos, mat, b, (.3, .05, .3), (.7, .2, .7), tex=mat.texture('ash'), cull=False)
+    if b.get('lit', True):
+        ctr = np.array(pos, float) + (.5, .44 + .38, .5)
+        q.append(billboard(cam, ctr, .8, .76, mat.texture('flame'), 1.0, glow=mat.emissive))
+    return q
+
+
+def _connects(world, pos, d, kinds):
+    from .palette import material
+    dx, dy, dz = DIRS[d]
+    n = world.get(pos[0] + dx, pos[1] + dy, pos[2] + dz)
+    if n is None:
+        return False
+    m = material(n.name)
+    return m.shape in kinds or (m.shape == 'full' and m.opaque)
+
+
+def s_wall(world, pos, b, mat, cam):
+    q = box(world, pos, mat, b, (.25, 0, .25), (.75, 1, .75))
+    for d, (lo, hi) in {'-x': ((0, 0, .31), (.25, .81, .69)), '+x': ((.75, 0, .31), (1, .81, .69)),
+                        '-z': ((.31, 0, 0), (.69, .81, .25)), '+z': ((.31, 0, .75), (.69, .81, 1))}.items():
+        if _connects(world, pos, d, ('wall',)):
+            q += box(world, pos, mat, b, lo, hi)
+    return q
+
+
+def s_pane(world, pos, b, mat, cam):
+    t0, t1 = 7 / 16, 9 / 16
+    con = {d: _connects(world, pos, d, ('pane',)) for d in ('-x', '+x', '-z', '+z')}
+    if not any(con.values()):
+        axis = b.get('axis', 'x')
+        con = {'-x': axis == 'x', '+x': axis == 'x', '-z': axis == 'z', '+z': axis == 'z'}
+    q = box(world, pos, mat, b, (t0, 0, t0), (t1, 1, t1), cull=False)
+    arms = {'-x': ((0, 0, t0), (t0, 1, t1)), '+x': ((t1, 0, t0), (1, 1, t1)),
+            '-z': ((t0, 0, 0), (t1, 1, t0)), '+z': ((t0, 0, t1), (t1, 1, 1))}
+    for d, (lo, hi) in arms.items():
+        if con[d]:
+            q += box(world, pos, mat, b, lo, hi, cull=False)
+    return q
+
+
+SHAPES = {
+    'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
+    'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
+    'wall': s_wall, 'pane': s_pane,
+}
+
+
+def block_quads(world, pos, b, cam):
+    from .palette import material
+    mat = material(b.name)
+    shape = b.get('shape', mat.shape)
+    if mat.shape == 'full' and shape == 'full':
+        # fast path: fully enclosed blocks emit nothing
+        pass
+    return SHAPES[shape](world, pos, b, mat, cam)

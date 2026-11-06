@@ -1,0 +1,577 @@
+"""Renderer: cameras, z-buffered textured rasterizer, glow, outlines, labels.
+
+The geometry pass is a small numpy rasterizer: every visible face is a
+parallelogram (Quad) that is affine-mapped onto the screen, so textures are
+mapped with an exact affine transform and partial shapes (slabs, stairs,
+doors) are depth-correct without painter's-algorithm sorting hacks.
+
+Public entry point: render(world, camera, path, labels=..., ...).
+"""
+from __future__ import annotations
+
+import math
+import os
+from dataclasses import dataclass, field
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from .shapes import block_quads
+from .world import DIRS, World
+
+BG = (236, 233, 226)
+INK = (34, 34, 40)
+FONT_BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+FONT_REG = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+COS30 = math.cos(math.radians(30))
+
+
+def font(size, bold=True):
+    try:
+        return ImageFont.truetype(FONT_BOLD if bold else FONT_REG, size)
+    except OSError:
+        return ImageFont.load_default(size)
+
+
+# ======================================================================
+# Cameras
+# ======================================================================
+@dataclass
+class Camera:
+    """Orthographic camera.
+
+    screen_x = p . right, screen_y = p . down (block units, y grows downward),
+    depth = p . far (bigger = farther from the viewer).
+    """
+    name: str
+    right: np.ndarray
+    down: np.ndarray
+    far: np.ndarray
+    iso: bool = False
+    side_shade: float = 0.92   # ortho: brightness of the faces facing the camera
+    tones: tuple = (1.0, 0.80, 0.62, 0.5)   # top, screen-right side, screen-left side, bottom
+
+    def project(self, p):
+        p = np.asarray(p, float)
+        return p @ self.right, p @ self.down, p @ self.far
+
+    def right_world(self):
+        r = self.right.copy(); r[1] = 0
+        return r / (np.linalg.norm(r) or 1)
+
+    def visible(self, normal):
+        return float(np.dot(DIRS[normal], -self.far)) > 1e-6
+
+    def shade(self, normal):
+        """Three-tone shading: top brightest, then the two side faces."""
+        if normal is None:
+            return 1.0
+        n = np.array(DIRS[normal], float)
+        top, right, left, bottom = self.tones
+        if normal == '+y':
+            return top
+        if normal == '-y':
+            return bottom
+        if not self.iso:
+            return self.side_shade
+        # the side face on the screen-right is lighter than the screen-left one
+        return right if np.dot(n, self.right_world()) > 0 else left
+
+
+ISO_VIEWS = {  # horizontal direction from the scene toward the viewer
+    'front-left': (-1, -1), 'front-right': (1, -1),
+    'back-left': (-1, 1), 'back-right': (1, 1),
+}
+ISO_PITCH = math.degrees(math.atan(1 / math.sqrt(2)))   # 35.26 deg: true isometric
+
+
+# Tone presets for Camera.tones (top, screen-right, screen-left, bottom).
+LOW_SUN = (0.86, 0.96, 0.42, 0.40)   # raking light from the right: recesses read strongly
+
+
+def axo(view='front-left', yaw=45.0, pitch=ISO_PITCH, tones=None):
+    """General axonometric camera.
+
+    `view` picks the quadrant the viewer stands in. `yaw` is the angle in
+    degrees between the viewer direction and the front/back axis (z): 45 is
+    the classic isometric diagonal, smaller values turn the camera toward
+    looking straight at the front/back face (useful to see into recesses).
+    `pitch` is how far the camera looks down (35.26 = isometric).
+    """
+    sx, sz = ISO_VIEWS[view]
+    a, p = math.radians(yaw), math.radians(pitch)
+    vx, vz = sx * math.sin(a), sz * math.cos(a)          # toward the viewer
+    far = np.array([-math.cos(p) * vx, -math.sin(p), -math.cos(p) * vz])
+    right = np.cross([0.0, 1.0, 0.0], far)               # up x forward = screen right
+    right /= np.linalg.norm(right)
+    up = np.cross(far, right)
+    up /= np.linalg.norm(up)
+    if up[1] < 0:
+        up = -up
+    cam = Camera(f'axo-{view}-{yaw:g}', right, -up, far, iso=True)
+    if tones:
+        cam.tones = tuple(tones)
+    return cam
+
+
+def iso(view='front-left', yaw=45.0, pitch=ISO_PITCH, tones=None):
+    """Isometric camera from one of the 4 diagonals ('front-left' stands
+    outside the build, at negative x and negative z). Pass `yaw` < 45 to
+    turn toward the front face (see axo)."""
+    return axo(view, yaw, pitch, tones)
+
+
+def ortho(view='front'):
+    """Orthographic elevation: 'front' (from -z), 'back', 'left' (from -x),
+    'right' (from +x) or 'top' (plan, front of the build at the bottom)."""
+    v = {
+        'front': ((1, 0, 0), (0, -1, 0), (0, 0, 1)),
+        'back': ((-1, 0, 0), (0, -1, 0), (0, 0, -1)),
+        'left': ((0, 0, -1), (0, -1, 0), (1, 0, 0)),
+        'right': ((0, 0, 1), (0, -1, 0), (-1, 0, 0)),
+        'top': ((1, 0, 0), (0, 0, -1), (0, -1, 0)),
+    }[view]
+    return Camera('ortho-' + view, *(np.array(a, float) for a in v),
+                  side_shade=1.0 if view == 'top' else 0.92)
+
+
+# ======================================================================
+# Labels
+# ======================================================================
+@dataclass
+class Label:
+    text: str
+    at: tuple                  # world point the leader line points to
+    side: str = 'auto'         # 'left', 'right' or 'auto'
+
+
+def L(text, at, side='auto'):
+    return Label(text, tuple(at), side)
+
+
+# ======================================================================
+# Rasterizer
+# ======================================================================
+@dataclass
+class Style:
+    background: tuple = BG
+    outline: float = 0.70          # darkening of face boundaries
+    silhouette: float = 0.42       # darkening of depth discontinuities
+    glow: float = 0.55             # overall glow strength (0 = off)
+    glow_radius: float = 0.55      # in blocks
+    ss: int = 2                    # supersampling factor
+    ao: float = 0.0                # edge ambient occlusion strength (0 = off, ~0.35 subtle)
+    ao_width: float = 0.45         # AO falloff, in blocks from the occluded edge
+    margin: int = 48               # px around everything
+    label_size: int = 24
+    label_gap: int = 14            # vertical gap between stacked labels
+
+
+class Raster:
+    def __init__(self, w, h, bg):
+        self.w, self.h = w, h
+        self.color = np.empty((h, w, 3), np.float32); self.color[:] = bg
+        self.depth = np.full((h, w), np.inf, np.float32)
+        self.fid = np.full((h, w), -1, np.int32)
+        self.outl = np.zeros((h, w), bool)
+        self.glow = np.zeros((h, w, 3), np.float32)
+
+
+def _raster_quad(R: Raster, q, qid, cam, scale, ox, oy, translucent_pass=False,
+                 ao=0.0, ao_width=0.45):
+    pts = np.array([q.p0, q.p0 + q.e1, q.p0 + q.e2])
+    sx, sy, dz = cam.project(pts)
+    sx = sx * scale + ox
+    sy = sy * scale + oy
+    a = np.array([sx[1] - sx[0], sy[1] - sy[0]])
+    b = np.array([sx[2] - sx[0], sy[2] - sy[0]])
+    det = a[0] * b[1] - a[1] * b[0]
+    if abs(det) < 1e-6:
+        return
+    xs = [sx[0], sx[1], sx[2], sx[1] + b[0]]
+    ys = [sy[0], sy[1], sy[2], sy[1] + b[1]]
+    x0 = max(int(math.floor(min(xs))), 0); x1 = min(int(math.ceil(max(xs))), R.w)
+    y0 = max(int(math.floor(min(ys))), 0); y1 = min(int(math.ceil(max(ys))), R.h)
+    if x0 >= x1 or y0 >= y1:
+        return
+    px = np.arange(x0, x1, dtype=np.float32) + 0.5 - sx[0]
+    py = np.arange(y0, y1, dtype=np.float32)[:, None] + 0.5 - sy[0]
+    s = (px * b[1] - py * b[0]) / det
+    t = (py * a[0] - px * a[1]) / det
+    eps = 1e-3
+    inside = (s >= -eps) & (s <= 1 + eps) & (t >= -eps) & (t <= 1 + eps)
+    if not inside.any():
+        return
+    depth = dz[0] + s * (dz[1] - dz[0]) + t * (dz[2] - dz[0])
+    sub = (slice(y0, y1), slice(x0, x1))
+    inside &= depth < R.depth[sub] - 1e-5
+    if not inside.any():
+        return
+    u0, v0, u1, v1 = q.uv
+    sc = np.clip(s, 0, 0.99999); tc = np.clip(t, 0, 0.99999)
+    tex = q.tex
+    th, tw = tex.shape[:2]
+    ui = np.clip(((u0 + sc * (u1 - u0)) * tw).astype(int), 0, tw - 1)
+    vi = np.clip(((v0 + tc * (v1 - v0)) * th).astype(int), 0, th - 1)
+    texel = tex[vi, ui].astype(np.float32)
+    alpha = texel[..., 3] / 255.0
+    shade = cam.shade(q.normal)
+    e = min(q.emissive, 1.0)
+    shade = shade + (1 - shade) * e * 0.75
+    rgb = texel[..., :3] * shade
+    if ao > 0 and q.ao and any(q.ao):
+        occ = np.zeros(s.shape, np.float32)
+        for flag, d in zip(q.ao, (sc, 1 - sc, tc, 1 - tc)):
+            if flag:
+                occ = np.maximum(occ, np.clip(1 - d / ao_width, 0, 1) ** 2)
+        rgb = rgb * (1 - ao * occ)[..., None]
+    if q.translucent:
+        m = inside & (alpha > 0.02)
+        if translucent_pass:
+            cur = R.color[sub]
+            cur[m] = cur[m] * (1 - alpha[m, None]) + rgb[m] * alpha[m, None]
+            if q.outline:
+                pass
+        return
+    if translucent_pass:
+        return
+    m = inside & (alpha >= 0.5)
+    if not m.any():
+        return
+    R.color[sub][m] = rgb[m]
+    R.depth[sub][m] = depth[m]
+    R.fid[sub][m] = qid
+    R.outl[sub][m] = q.outline
+    gw = q.glow if q.glow is not None else (q.emissive if q.emissive > 0 else 0)
+    g = R.glow[sub]
+    g[m] = 0
+    if gw:
+        g[m] = rgb[m] * gw
+
+
+def collect_quads(world: World, cam: Camera):
+    quads = []
+    for pos, b in world.items():
+        for q in block_quads(world, pos, b, cam):
+            if q.normal is not None and not q.two_sided and not cam.visible(q.normal):
+                continue
+            quads.append(q)
+    return quads
+
+
+def _bounds(quads, cam):
+    pts = []
+    for q in quads:
+        pts += [q.p0, q.p0 + q.e1, q.p0 + q.e2, q.p0 + q.e1 + q.e2]
+    sx, sy, _ = cam.project(np.array(pts))
+    return sx.min(), sy.min(), sx.max(), sy.max()
+
+
+def rasterize(world, cam, scale, style: Style):
+    """Render geometry to an RGB image (final resolution, tight + padding).
+
+    Returns (PIL image, to_screen) where to_screen(world_point) -> (x, y)
+    pixel position in that image.
+    """
+    quads = collect_quads(world, cam)
+    if not quads:
+        raise ValueError('nothing to render')
+    ss = style.ss
+    S = scale * ss
+    minx, miny, maxx, maxy = _bounds(quads, cam)
+    pad = int(math.ceil(style.glow_radius * scale * 2.5)) + 4   # room for halos
+    W = int(math.ceil((maxx - minx) * scale)) + 2 * pad
+    H = int(math.ceil((maxy - miny) * scale)) + 2 * pad
+    ox, oy = (pad - minx * scale) * ss, (pad - miny * scale) * ss
+    R = Raster(W * ss, H * ss, style.background)
+    for i, q in enumerate(quads):
+        _raster_quad(R, q, i, cam, S, ox, oy, ao=style.ao, ao_width=style.ao_width)
+
+    # outlines: id changes between neighbours (both sides marked -> 1 px final)
+    col = R.color
+    fid, dep = R.fid, R.depth
+    edge = np.zeros(fid.shape, bool)
+    sil = np.zeros(fid.shape, bool)
+    for axis in (0, 1):
+        a = [slice(None)] * 2; b = [slice(None)] * 2
+        a[axis] = slice(0, -1); b[axis] = slice(1, None)
+        a, b = tuple(a), tuple(b)
+        diff = (fid[a] != fid[b]) & ((fid[a] >= 0) | (fid[b] >= 0))
+        ok = R.outl[a] | R.outl[b]
+        d = diff & ok
+        da, db = dep[a], dep[b]
+        with np.errstate(invalid='ignore'):
+            jump = d & ((~np.isfinite(da)) | (~np.isfinite(db)) | (np.abs(da - db) > 0.35 * ss / ss))
+        for m, tgt in ((d, edge), (jump, sil)):
+            tgt[a] |= m; tgt[b] |= m
+    geo = fid >= 0
+    col[edge & geo & ~sil] *= style.outline
+    col[sil & geo] *= style.silhouette
+
+    # translucent pass (glass) over the opaque result
+    for i, q in enumerate(quads):
+        if q.translucent:
+            _raster_quad(R, q, i, cam, S, ox, oy, translucent_pass=True)
+
+    img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8))
+    img = img.resize((W, H), Image.LANCZOS)
+
+    # glow: blur the emissive buffer, add it as a soft warm halo
+    if style.glow > 0 and R.glow.any():
+        g = Image.fromarray(np.clip(R.glow, 0, 255).astype(np.uint8)).resize((W, H), Image.BOX)
+        out = np.asarray(img, np.float32)
+        acc = np.zeros_like(out)
+        for rad, w in ((style.glow_radius * scale, 1.0), (style.glow_radius * scale * 0.35, 0.6)):
+            blurred = np.asarray(g.filter(ImageFilter.GaussianBlur(rad)), np.float32)
+            acc += blurred * w
+        acc *= style.glow * 2.2
+        out = 255 - (255 - out) * (1 - np.clip(acc / 255, 0, 1))   # screen blend
+        img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+    def to_screen(p):
+        x, y, _ = cam.project(p)
+        return float((x - minx) * scale + pad), float((y - miny) * scale + pad)
+    return img, to_screen, (minx, miny, maxx, maxy, pad)
+
+
+# ======================================================================
+# Annotations: ruler / grid
+# ======================================================================
+def _axis(vec):
+    i = int(np.argmax(np.abs(vec)))
+    return i, float(np.sign(vec[i]))
+
+
+def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), fnt=None,
+               geo_box=None, vfmt=None, vtitle=None):
+    """Block ruler along the bottom and left edge of an ortho view.
+
+    Numbers are world block coordinates (each number sits in the middle of
+    its block); every 5th tick is longer. `grid` draws faint block lines over
+    the drawing.
+    """
+    fnt = fnt or font(max(11, int(scale * 0.42)), bold=False)
+    draw = ImageDraw.Draw(canvas)
+    fb = font(max(11, int(scale * 0.42)), bold=True)
+    hi_axis, hs = _axis(cam.right)
+    vi_axis, vs = _axis(-cam.down)
+    (lo, hi) = world.bounds()
+    names = 'xyz'
+    gx0, gy0, gx1, gy1 = geo_box
+    offx, offy = img_off
+
+    def sp(p):
+        x, y = to_screen(p)
+        return x + offx, y + offy
+    base = np.zeros(3)
+    # depth coordinate does not matter for an ortho view
+    hvals = range(lo[hi_axis], hi[hi_axis] + 1)
+    vvals = range(lo[vi_axis], hi[vi_axis] + 1)
+
+    def pt(h, v):
+        p = base.copy(); p[hi_axis] = h; p[vi_axis] = v
+        return sp(p)
+    h_edges = [pt(h, 0)[0] for h in range(lo[hi_axis], hi[hi_axis] + 2)]
+    v_edges = [pt(0, v)[1] for v in range(lo[vi_axis], hi[vi_axis] + 2)]
+    left, right = min(h_edges), max(h_edges)
+    top, bottom = min(v_edges), max(v_edges)
+    line = (60, 60, 70)
+    if grid:
+        overlay = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+        od = ImageDraw.Draw(overlay)
+        for x in h_edges:
+            od.line([(x, top), (x, bottom)], fill=(255, 255, 255, 46), width=1)
+        for y in v_edges:
+            od.line([(left, y), (right, y)], fill=(255, 255, 255, 46), width=1)
+        canvas.alpha_composite(overlay)
+        draw = ImageDraw.Draw(canvas)
+    # bottom ruler
+    by = bottom + 10
+    draw.line([(left, by), (right, by)], fill=line, width=2)
+    for i, h in enumerate(range(lo[hi_axis], hi[hi_axis] + 2)):
+        x = pt(h, 0)[0]
+        major = h % 5 == 0
+        draw.line([(x, by), (x, by + (12 if major else 6))], fill=line, width=2 if major else 1)
+    for h in hvals:
+        xa, xb = pt(h, 0)[0], pt(h + 1, 0)[0]
+        s = str(h)
+        f = fb if h % 5 == 0 else fnt
+        tw = draw.textlength(s, font=f)
+        draw.text(((xa + xb) / 2 - tw / 2, by + 14), s, font=f, fill=INK)
+    lab = f'{names[hi_axis]} (blocks)'
+    tw = draw.textlength(lab, font=fnt)
+    draw.text(((left + right) / 2 - tw / 2, by + 16 + fb.size * 1.3), lab, font=fnt,
+              fill=(90, 90, 98))
+    # left ruler
+    lx = left - 10
+    draw.line([(lx, top), (lx, bottom)], fill=line, width=2)
+    for v in range(lo[vi_axis], hi[vi_axis] + 2):
+        y = pt(0, v)[1]
+        major = v % 5 == 0
+        draw.line([(lx - (12 if major else 6), y), (lx, y)], fill=line, width=2 if major else 1)
+    for v in vvals:
+        ya, yb = pt(0, v)[1], pt(0, v + 1)[1]
+        s = vfmt(v) if vfmt else str(v)
+        f = fb if v % 5 == 0 else fnt
+        tw = draw.textlength(s, font=f)
+        draw.text((lx - 16 - tw, (ya + yb) / 2 - f.size * 0.6), s, font=f, fill=INK)
+    vt = vtitle or names[vi_axis]
+    draw.text((lx - 16 - draw.textlength(vt, font=fnt), top - fnt.size * 2),
+              vt, font=fnt, fill=(90, 90, 98))
+
+
+# ======================================================================
+# Label layout
+# ======================================================================
+def _layout_column(items, top, bottom, h, gap):
+    """items: list of target y. Returns box top y for each, non-overlapping,
+    as close to the targets as possible (classic sweep both ways)."""
+    n = len(items)
+    order = sorted(range(n), key=lambda i: items[i])
+    ys = [items[i] - h / 2 for i in order]
+    for k in range(n):
+        lo = top if k == 0 else ys[k - 1] + h + gap
+        ys[k] = max(ys[k], lo)
+    over = ys[-1] + h - bottom if n else 0
+    if over > 0:
+        ys[-1] -= over
+        for k in range(n - 2, -1, -1):
+            ys[k] = min(ys[k], ys[k + 1] - h - gap)
+    out = [0.0] * n
+    for k, i in enumerate(order):
+        out[i] = ys[k]
+    return out
+
+
+# ======================================================================
+# Public entry point
+# ======================================================================
+def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
+           scale=None, min_long_side=1800, ruler=False, grid=False, clip=None,
+           ruler_vfmt=None, ruler_vtitle=None,
+           style: Style | None = None):
+    """Render `world` with `camera` to the PNG at `path`.
+
+    labels: list of Label / L(text, (x, y, z)) anchored to world points.
+    scale:  pixels per block; by default chosen so the image's long side is
+            about `min_long_side` px.
+    ruler:  block ruler along bottom/left (ortho views). grid: faint block grid.
+    clip:   dict like {'x': (4, None), 'y': (None, 11)} - keep only blocks in
+            these inclusive ranges (cutaways).
+    """
+    style = style or Style()
+    if clip:
+        world = world.clipped(**clip)
+    fl = font(style.label_size)
+    ft = font(int(style.label_size * 1.25))
+    fn = font(int(style.label_size * 0.85), bold=False)
+    tmp = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    box_pad = 12
+    lab_h = style.label_size + 2 * box_pad
+    labels = list(labels)
+
+    # first pass at unit scale to learn geometry size and label sides
+    quads = collect_quads(world, camera)
+    minx, miny, maxx, maxy = _bounds(quads, camera)
+    gw, gh = maxx - minx, maxy - miny
+    cx = (minx + maxx) / 2
+    sides = []
+    for lb in labels:
+        if lb.side in ('left', 'right'):
+            sides.append(lb.side)
+        else:
+            x, _, _ = camera.project(np.asarray(lb.at, float))
+            sides.append('left' if x < cx - gw * 0.08 else 'right')
+    colw = {s: max([tmp.textlength(lb.text, font=fl) for lb, sd in zip(labels, sides) if sd == s],
+                   default=0) for s in ('left', 'right')}
+    col_gap = 70
+    extra_w = sum(colw[s] + 2 * box_pad + col_gap for s in colw if colw[s]) + 2 * style.margin
+    ruler_extra = 120 if ruler else 0
+    if scale is None:
+        scale_w = (min_long_side - extra_w - ruler_extra) / gw
+        scale_h = (min_long_side - 2 * style.margin - ruler_extra) / gh
+        scale = max(scale_w, scale_h) if gw >= gh else scale_h
+        scale = max(12, min(scale, 120))
+        # keep the long side near the target
+        while (gw * scale + extra_w + ruler_extra) > min_long_side * 1.25 and \
+                (gh * scale) < (gw * scale + extra_w):
+            scale *= 0.95
+    scale = float(scale)
+
+    geo, to_screen, _ = rasterize(world, camera, scale, style)
+    GW, GH = geo.size
+
+    # canvas layout
+    m = style.margin
+    left_w = (colw['left'] + 2 * box_pad + col_gap) if colw['left'] else 0
+    right_w = (colw['right'] + 2 * box_pad + col_gap) if colw['right'] else 0
+    title_h = int(ft.size * 1.9) if title else 0
+    note_lines = note.split('\n') if note else []
+    note_h = int(fn.size * (0.6 + 1.4 * len(note_lines))) if note else 0
+    r_left = 70 if ruler else 0
+    if ruler and (ruler_vfmt or ruler_vtitle):
+        rf = font(max(11, int(scale * 0.42)), bold=True)
+        (lo, hi) = world.bounds()
+        texts = [ruler_vfmt(v) if ruler_vfmt else str(v) for v in range(lo[1], hi[1] + 1)]
+        texts.append(ruler_vtitle or '')
+        r_left = int(max(tmp.textlength(t, font=rf) for t in texts) + 40)
+    r_bot = 100 if ruler else 0
+    n_left = sum(1 for s in sides if s == 'left')
+    n_right = len(sides) - n_left
+    stack_h = max(n_left, n_right) * (lab_h + style.label_gap)
+    body_h = max(GH + r_bot, stack_h)
+    W = int(m + left_w + r_left + GW + right_w + m)
+    text_w = max([tmp.textlength(title, font=ft) if title else 0] +
+                 [tmp.textlength(t, font=fn) for t in note_lines])
+    extra = max(0, int(text_w + 2 * m - W))
+    W += extra                                    # widen so title/note fit
+    H = int(m + title_h + body_h + note_h + m)
+    gx, gy = m + left_w + r_left + extra // 2, m + title_h + max(0, (stack_h - GH - r_bot) // 2)
+    canvas = Image.new('RGBA', (W, H), style.background + (255,))
+    canvas.paste(geo, (int(gx), int(gy)))
+    d = ImageDraw.Draw(canvas)
+
+    if ruler:
+        draw_ruler(canvas, camera, to_screen, world, scale, grid=grid, img_off=(gx, gy),
+                   geo_box=(gx, gy, gx + GW, gy + GH), vfmt=ruler_vfmt, vtitle=ruler_vtitle)
+
+    d = ImageDraw.Draw(canvas)
+    if title:
+        d.text((m, m), title, font=ft, fill=INK)
+    for i, line in enumerate(note_lines):
+        d.text((m, H - m - fn.size * (1 + 1.4 * (len(note_lines) - 1 - i))), line, font=fn,
+               fill=(70, 70, 78))
+
+    # labels
+    targets = []
+    for lb in labels:
+        x, y = to_screen(lb.at)
+        targets.append((x + gx, y + gy))
+    top_lim = m + title_h
+    bot_lim = H - m - note_h
+    for side in ('left', 'right'):
+        idx = [i for i, s in enumerate(sides) if s == side]
+        if not idx:
+            continue
+        ys = _layout_column([targets[i][1] for i in idx], top_lim, bot_lim, lab_h, style.label_gap)
+        for i, y in zip(idx, ys):
+            lb = labels[i]
+            tw = d.textlength(lb.text, font=fl)
+            if side == 'right':
+                bx0 = W - m - colw['right'] - 2 * box_pad
+            else:
+                bx0 = m
+            bx1 = bx0 + tw + 2 * box_pad
+            tx, ty = targets[i]
+            anchor = (bx0, y + lab_h / 2) if side == 'right' else (bx1, y + lab_h / 2)
+            d.line([anchor, (tx, ty)], fill=(255, 255, 255, 255), width=5)
+            d.line([anchor, (tx, ty)], fill=INK, width=2)
+            d.ellipse([tx - 6, ty - 6, tx + 6, ty + 6], fill=INK, outline=(255, 255, 255), width=2)
+            d.rounded_rectangle([bx0, y, bx1, y + lab_h], 9, fill=(255, 255, 255),
+                                outline=(196, 192, 184), width=2)
+            d.text((bx0 + box_pad, y + box_pad - 2), lb.text, font=fl, fill=INK)
+
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    canvas.convert('RGB').save(path)
+    print(f'wrote {path}  {W}x{H}  ({scale:.1f} px/block)')
+    return path
