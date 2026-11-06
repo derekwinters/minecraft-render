@@ -4,6 +4,10 @@ A dwarven deepslate castle front in survival: two mirrored towers, a main face
 between them with a recessed entrance, and lavafalls into channels either
 side of the walkway.
 
+**New session? Read [DESIGN_NOTES.md](DESIGN_NOTES.md) first.** It covers the
+site, the agreed design principles, the user's preferences and rejected ideas,
+and the open questions.
+
 ```
 python -m blockrender scenes/dwarven_castle/castle_v3.py   # current as-built design
 python -m blockrender scenes/dwarven_castle/entrance.py    # entrance detail views
