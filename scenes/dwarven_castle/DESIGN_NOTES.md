@@ -107,6 +107,15 @@ These are in addition to the ESTIMATE table in `README.md`.
 - **Mountain:** keep it, tear it down, or build into it. This affects the
   crown style: spikier and taller against open sky, heavier and simpler
   against rock.
+- **Full castle (proposal, `castle_full.py`):** the user asked for a full
+  castle that extends backwards on the right and further left on the left,
+  with the left side (village infrastructure and hill) cleared level with
+  the entrance. The proposal keeps the castle_v3 (B) front unchanged and
+  adds a lower left wing and minor corner tower (top line row 21), a left
+  return range, a great hall across the back (top line row 28), a keep at
+  the rear-right corner (tower rank) and an east range running back along
+  the bridge / water side, around a tiled courtyard. All new dimensions are
+  ESTIMATE constants, not yet reviewed by the user.
 - **Fastest path to exact renders:** a side screenshot of a tower (for its
   projection and step-in), or a structure / WorldEdit / Litematica export.
   There's no importer yet; adding one is a good next library feature for

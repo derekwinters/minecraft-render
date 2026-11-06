@@ -11,6 +11,7 @@ and the open questions.
 ```
 python -m blockrender scenes/dwarven_castle/castle_v3.py   # current as-built design
 python -m blockrender scenes/dwarven_castle/entrance.py    # entrance detail views
+python -m blockrender scenes/dwarven_castle/castle_full.py # full-castle proposal
 ```
 
 ## Scenes
@@ -18,6 +19,7 @@ python -m blockrender scenes/dwarven_castle/entrance.py    # entrance detail vie
 | Scene | What it is |
 |---|---|
 | `castle_v3.py` | **Current design**, faithful to the in-game build. Every constant is tagged USER, COUNT or ESTIMATE, and `v3_sources.png` lists the estimates. Variants A and B. |
+| `castle_full.py` | **Full-castle proposal.** The castle_v3 (B) front unchanged, plus a lower left wing and minor corner tower, a left return range, a great hall at the back, a keep at the rear-right corner and an east range running back on the right, around a tiled courtyard. Every new dimension is an ESTIMATE. Views: front-left, front-right, rear-right, plan, front elevation. |
 | `entrance.py` | The entrance, built by `build_entrance(world, ...)` and reused by every other scene. Views: 3D, front, cutaway and doorway close-up. |
 | `castle_v2.py` | Earlier redesign: framed towers with a 3-bay main face. |
 | `castle_front.py` | First whole-front model, with material roles (`build_castle_front(world, palette)`) and the `floor` role. |
