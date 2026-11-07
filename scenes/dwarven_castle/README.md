@@ -12,6 +12,7 @@ and the open questions.
 python -m blockrender scenes/dwarven_castle/castle_v3.py   # current as-built design
 python -m blockrender scenes/dwarven_castle/entrance.py    # entrance detail views
 python -m blockrender scenes/dwarven_castle/castle_full.py # full-castle proposal
+python -m blockrender scenes/dwarven_castle/accent_study.py # accent material study
 ```
 
 ## Scenes
@@ -23,6 +24,7 @@ python -m blockrender scenes/dwarven_castle/castle_full.py # full-castle proposa
 | `entrance.py` | The entrance, built by `build_entrance(world, ...)` and reused by every other scene. Views: 3D, front, cutaway and doorway close-up. |
 | `castle_v2.py` | Earlier redesign: framed towers with a 3-bay main face. |
 | `castle_front.py` | First whole-front model, with material roles (`build_castle_front(world, palette)`) and the `floor` role. |
+| `accent_study.py` | Accent materials on castle_v3 (B), identical geometry: base, copper (oxidized grates, copper doors, lightning rods on the gold caps), blackstone + obsidian (gilded rims at the basins, obsidian spout surrounds with crying obsidian), gem (emerald keystone, chiseled deepslate end stops, cracked walkway tiles; lapis close-up). A front view and an entrance close-up per variant, plus `accent_study_compare.png`. Accent choices are ESTIMATE proposals. |
 | `palette_study.py` | Palettes A–D on identical geometry. B was chosen. |
 | `floor_study.py` | Floor rounds 1–5 (`FLOOR_ROUNDS=5 python -m blockrender ...`). Round 5 was chosen. |
 | `frame_study.py` | Frame system study: recessed panels with corner and ledge frames. |
