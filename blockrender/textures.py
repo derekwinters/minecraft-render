@@ -563,18 +563,23 @@ def weathered_cut_copper():
     return done(t)
 
 
-def copper_grate():
-    t = np.zeros((N, N, 4), np.float32)
-    rng = rng_for('copper_grate')
-    base = np.array((196, 112, 78), np.float32)
-    t[..., :3] = base
+def _grate_holes(t):
+    """Cut a copper-grate lattice into t: 1 px bars, 3x3 see-through holes."""
     t[..., 3] = 255
     for r in range(1, N, 4):
         for c in range(1, N, 4):
-            t[r:r + 2, c:c + 2, 3] = 0           # see-through holes
-    t[0, :, :3] += 20; t[:, 0, :3] += 12
-    t[-1, :, :3] -= 30; t[:, -1, :3] -= 24
+            t[r:r + 3, c:c + 3, 3] = 0
+            t[r - 1, c:c + 3, :3] += 16               # lit top edge of each bar
+            if r + 3 < N:
+                t[r + 3, c:c + 3, :3] -= 22           # shadowed bar under each hole
+    return t
+
+
+def copper_grate():
+    rng = rng_for('copper_grate')
+    t = solid((196, 112, 78))
     noise(t, rng, 6)
+    _grate_holes(t)
     return done(t)
 
 
@@ -651,4 +656,154 @@ def deepslate_top():
     t = blobs((78, 78, 84), [(66, 66, 72), (92, 92, 98), (58, 58, 64)], rng, count=12,
               rmin=1.2, rmax=2.8)
     noise(t, rng, 5)
+    return done(t)
+
+
+# ---------------------------------------------------------------- aged copper
+# Copper oxidation stages: fresh (orange), weathered (orange with green
+# patches), oxidized (blue-green). The patina is drawn as blotches over the
+# base colour, so every aged copper block shares the same look.
+COPPER_STAGES = {
+    'weathered': ((112, 150, 108), [(150, 112, 78), (92, 160, 128), (128, 132, 96)]),
+    'oxidized': ((82, 160, 136), [(66, 140, 118), (104, 182, 156), (76, 150, 124)]),
+}
+
+
+def _patina(stage, rng):
+    base, spots = COPPER_STAGES[stage]
+    t = blobs(base, spots, rng, count=12, rmin=0.8, rmax=2.2)
+    noise(t, rng, 5)
+    return t
+
+
+def _aged_copper_grate(stage):
+    rng = rng_for(stage + '_copper_grate')
+    t = _patina(stage, rng)
+    _grate_holes(t)
+    return done(t)
+
+
+def weathered_copper_grate():
+    return _aged_copper_grate('weathered')
+
+
+def oxidized_copper_grate():
+    return _aged_copper_grate('oxidized')
+
+
+def _aged_copper_door(stage, half):
+    """Copper door: heavy frame, riveted panel, a 2x2 window grid on top."""
+    rng = rng_for(stage + '_copper_door' + half)
+    t = _patina(stage, rng)
+    frame = np.array(COPPER_STAGES[stage][0], np.float32) - 34
+    t[:, 0:2, :3] = frame; t[:, 14:16, :3] = frame
+    if half == 'upper':
+        t[0:2, :, :3] = frame
+        for r0 in (3, 8):
+            for c0 in (3, 9):
+                t[r0:r0 + 4, c0:c0 + 4, :3] = (34, 40, 40)       # dark glazing
+                t[r0, c0:c0 + 4, :3] += 22
+        t[13, 2:14, :3] = frame
+    else:
+        t[14:16, :, :3] = frame
+        t[2, 2:14, :3] = frame
+        t[7, 2:14, :3] = frame
+        for (r, c) in ((4, 4), (4, 11), (10, 4), (10, 11)):
+            t[r, c, :3] = frame - 10                              # rivets
+            t[r - 1, c, :3] += 30
+        t[8:10, 12:14, :3] = (40, 44, 44)                         # handle
+    return done(t)
+
+
+def weathered_copper_door(half='lower'):
+    return _aged_copper_door('weathered', half)
+
+
+def oxidized_copper_door(half='lower'):
+    return _aged_copper_door('oxidized', half)
+
+
+def _rod(base):
+    t = solid(base)
+    t[:, 0:5, :3] += 24                         # lit edge
+    t[:, 11:16, :3] -= 26
+    t[::4, :, :3] += 10                         # faint segment rings
+    return t
+
+
+def lightning_rod():
+    return done(_rod((214, 122, 80)))
+
+
+def weathered_lightning_rod():
+    return done(_rod(COPPER_STAGES['weathered'][0]))
+
+
+def oxidized_lightning_rod():
+    return done(_rod(COPPER_STAGES['oxidized'][0]))
+
+
+# ---------------------------------------------------------------- obsidian
+OBS = (22, 16, 34)
+
+
+def obsidian():
+    """Near-black glassy block with faint violet sheen and conchoidal streaks."""
+    rng = rng_for('obsidian')
+    t = blobs(OBS, [(30, 22, 48), (16, 12, 26), (40, 30, 62)], rng, count=14, rmin=1, rmax=2.6)
+    noise(t, rng, 3)
+    for _ in range(5):                       # short bright glassy glints
+        r, c = rng.integers(1, 15, 2)
+        t[r, c:c + 2, :3] = (78, 62, 110)
+    return done(t)
+
+
+def crying_obsidian():
+    """Obsidian with glowing violet tears running down."""
+    rng = rng_for('crying_obsidian')
+    t = obsidian().astype(np.float32)
+    for c in (2, 6, 11, 13):
+        r0 = int(rng.integers(0, 6))
+        n = int(rng.integers(4, 10))
+        t[r0:r0 + n, c, :3] = (150, 60, 230)
+        t[r0 + n - 1:r0 + n + 1, c, :3] = (210, 140, 255)       # drop at the end
+    for _ in range(4):
+        r, c = rng.integers(1, 15, 2)
+        t[r, c, :3] = (176, 90, 240)
+    return done(t)
+
+
+# ---------------------------------------------------------------- gem blocks
+def emerald_block():
+    """Bright green, bevelled border, inset faceted lozenges."""
+    rng = rng_for('emerald_block')
+    t = bordered((52, 196, 98), rng, edge=-56, inner_hi=30, amp=4)
+    for r0, c0 in ((3, 3), (3, 9), (9, 3), (9, 9)):
+        t[r0:r0 + 4, c0:c0 + 4, :3] = (30, 150, 70)
+        t[r0, c0:c0 + 4, :3] = (150, 250, 176)
+        t[r0:r0 + 4, c0, :3] = (110, 236, 146)
+        t[r0 + 3, c0:c0 + 4, :3] = (18, 110, 52)
+        t[r0 + 1, c0 + 1, :3] = (220, 255, 230)                 # glint
+    return done(t)
+
+
+def lapis_block():
+    """Deep blue with lighter flecks and a bevelled border."""
+    rng = rng_for('lapis_block')
+    t = blobs((32, 64, 168), [(44, 84, 196), (24, 48, 132), (56, 96, 210)], rng, count=14,
+              rmin=1, rmax=2.4)
+    noise(t, rng, 5)
+    for _ in range(7):
+        r, c = rng.integers(2, 14, 2)
+        t[r, c, :3] = (200, 190, 120)            # pale gold flecks
+    t[0, :, :3] -= 30; t[-1, :, :3] -= 34; t[:, 0, :3] -= 26; t[:, -1, :3] -= 30
+    t[1, 1:15, :3] += 24; t[1:15, 1, :3] += 14
+    return done(t)
+
+
+def cracked_deepslate_tiles():
+    rng = rng_for('cracked_deepslate_tiles')
+    t = tiles((58, 58, 64), (32, 32, 37), rng)
+    crack(t, rng, (18, 18, 22), n=4)
+    shade_rect(t, 4, 8, 7, 11, -10)          # one sunken broken tile
     return done(t)

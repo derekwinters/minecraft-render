@@ -360,10 +360,17 @@ def s_pane(world, pos, b, mat, cam):
     return q
 
 
+def s_rod(world, pos, b, mat, cam):
+    """Upright thin rod with a small block tip (lightning rod)."""
+    q = box(world, pos, mat, b, (7 / 16, 0, 7 / 16), (9 / 16, 12 / 16, 9 / 16), cull=False)
+    q += box(world, pos, mat, b, (6 / 16, 12 / 16, 6 / 16), (10 / 16, 1, 10 / 16), cull=False)
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
-    'wall': s_wall, 'pane': s_pane,
+    'wall': s_wall, 'pane': s_pane, 'rod': s_rod,
 }
 
 
