@@ -13,6 +13,7 @@ python -m blockrender scenes/dwarven_castle/castle_v3.py   # current as-built de
 python -m blockrender scenes/dwarven_castle/entrance.py    # entrance detail views
 python -m blockrender scenes/dwarven_castle/castle_full.py # full-castle proposal
 python -m blockrender scenes/dwarven_castle/accent_study.py # accent material study
+python -m blockrender scenes/dwarven_castle/floor_patterns.py # roof floor pattern study
 ```
 
 ## Scenes
@@ -26,6 +27,7 @@ python -m blockrender scenes/dwarven_castle/accent_study.py # accent material st
 | `castle_front.py` | First whole-front model, with material roles (`build_castle_front(world, palette)`) and the `floor` role. |
 | `accent_study.py` | Accent materials on castle_v3 (B), identical geometry: base, copper (oxidized grates, copper doors, lightning rods on the gold caps), blackstone + obsidian (gilded rims at the basins, obsidian spout surrounds with crying obsidian), gem (emerald keystone, chiseled deepslate end stops, cracked walkway tiles; lapis close-up). A front view and an entrance close-up per variant, plus `accent_study_compare.png`. Accent choices are ESTIMATE proposals. |
 | `palette_study.py` | Palettes A–D on identical geometry. B was chosen. |
+| `floor_patterns.py` | Roof floor patterns in polished granite / polished deepslate only, inside the polished deepslate border: the 1x1 checker (reference), 1x2 bricks stacked and running bond, granite crosses, inset 3x3 panels, basketweave, herringbone, chevron, diamond lattice, concentric frames, compass medallion. Top-down sheets on the tower deck + wall-walk (`floor_patterns_decks.png`) and a 29 x 21 patch (`floor_patterns_patch.png`, size ESTIMATE); candidates in 3D on castle_v3 (B) (`floor_patterns_<key>_front/_tower.png`, `floor_patterns_3d_compare.png`). |
 | `floor_study.py` | Floor rounds 1–5 (`FLOOR_ROUNDS=5 python -m blockrender ...`). Round 5 was chosen. |
 | `frame_study.py` | Frame system study: recessed panels with corner and ledge frames. |
 
