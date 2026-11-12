@@ -652,3 +652,187 @@ def deepslate_top():
               rmin=1.2, rmax=2.8)
     noise(t, rng, 5)
     return done(t)
+
+
+# ---------------------------------------------------------------- overworld basics
+def oak_planks():
+    return done(planks((166, 132, 80), (96, 72, 40), rng_for('oak')))
+
+
+def _log_side(base, dark, name):
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, 6)
+    for c in range(0, N, 3):
+        t[:, c, :3] = dark
+        t[:, c, :3] += rng.uniform(-6, 6)
+    for _ in range(5):
+        r, c = rng.integers(0, N - 3), rng.integers(0, N)
+        t[r:r + 3, c, :3] -= 14
+    return done(t)
+
+
+def _log_top(bark, inner, ring, name):
+    rng = rng_for(name)
+    t = solid(inner)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.maximum(np.abs(yy - 7.5), np.abs(xx - 7.5))
+    for r in (2, 4.5):
+        t[(d > r - 0.5) & (d < r + 0.5), :3] = ring
+    t[d > 6.5, :3] = bark
+    noise(t, rng, 5)
+    return done(t)
+
+
+def oak_log_side():
+    return _log_side((108, 84, 52), (76, 58, 34), 'oak_log')
+
+
+def oak_log_top():
+    return _log_top((100, 78, 48), (176, 142, 90), (140, 110, 66), 'oak_log_top')
+
+
+def spruce_log_side():
+    return _log_side((76, 52, 30), (52, 34, 18), 'spruce_log')
+
+
+def spruce_log_top():
+    return _log_top((70, 48, 28), (128, 92, 56), (98, 68, 40), 'spruce_log_top')
+
+
+def cobblestone():
+    rng = rng_for('cobblestone')
+    t = blobs((118, 118, 118), [(140, 140, 140), (96, 96, 98), (128, 128, 130), (152, 152, 150)],
+              rng, count=18, rmin=1.4, rmax=2.8)
+    yy, xx = np.mgrid[0:N, 0:N]
+    for _ in range(9):   # dark mortar seams between stones
+        r, c = rng.integers(0, N, 2)
+        for _ in range(rng.integers(3, 7)):
+            t[r % N, c % N, :3] = (66, 66, 68)
+            if rng.random() < .5:
+                r += 1
+            else:
+                c += 1
+    noise(t, rng, 6)
+    return done(t)
+
+
+def stone():
+    rng = rng_for('stone')
+    t = solid((126, 126, 126))
+    noise(t, rng, 10)
+    for _ in range(6):
+        r, c = rng.integers(0, N, 2)
+        t[r, c:c + rng.integers(2, 5), :3] -= 16
+    return done(t)
+
+
+def water():
+    rng = rng_for('water')
+    t = solid((58, 104, 176))
+    noise(t, rng, 6)
+    for _ in range(7):   # light ripple streaks
+        r, c = rng.integers(0, N), rng.integers(0, N - 5)
+        t[r, c:c + rng.integers(3, 6), :3] += 30
+    return done(t)
+
+
+def _leaves(base, colors, name):
+    rng = rng_for(name)
+    t = blobs(base, colors, rng, count=26, rmin=0.8, rmax=1.8)
+    noise(t, rng, 10)
+    return done(t)
+
+
+def oak_leaves():
+    return _leaves((62, 118, 44), [(46, 92, 32), (80, 140, 56), (36, 76, 28)], 'oak_leaves')
+
+
+def cherry_leaves():
+    return _leaves((236, 160, 196), [(250, 190, 216), (214, 128, 172), (244, 178, 206)],
+                   'cherry_leaves')
+
+
+def gravel():
+    rng = rng_for('gravel')
+    t = blobs((130, 124, 120), [(98, 92, 90), (156, 150, 146), (116, 104, 100), (84, 80, 80)],
+              rng, count=40, rmin=0.5, rmax=1.3)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def dirt_path_top():
+    rng = rng_for('dirt_path')
+    t = blobs((150, 122, 70), [(132, 104, 58), (166, 138, 86), (120, 96, 54)], rng,
+              count=18, rmin=0.6, rmax=1.6)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def farmland_top():
+    rng = rng_for('farmland')
+    t = solid((92, 60, 36))
+    noise(t, rng, 8)
+    for r in range(0, N, 4):
+        t[r, :, :3] -= 22
+    return done(t)
+
+
+def wheat():
+    """Crop sprite (alpha-tested): golden stalks with heads."""
+    rng = rng_for('wheat')
+    t = np.zeros((N, N, 4), np.float32)
+    for c in range(1, N, 3):
+        top = rng.integers(1, 5)
+        t[top:, c, :3] = (150, 160, 60)
+        t[top:, c, 3] = 255
+        t[top:top + 5, c - 1:c + 2, :3] = (214, 180, 76)
+        t[top:top + 5, max(c - 1, 0):c + 2, 3] = 255
+    noise(t, rng, 8)
+    return done(t)
+
+
+def sunflower():
+    """Sunflower sprite: green stem and leaves, big yellow head on top."""
+    t = np.zeros((N, N, 4), np.float32)
+    yy, xx = np.mgrid[0:N, 0:N]
+    stem = (np.abs(xx - 7.5) <= 0.6) & (yy >= 6)
+    t[stem, :3] = (70, 130, 44); t[stem, 3] = 255
+    leaf = ((yy - 11) ** 2 / 2.0 + (xx - 4.5) ** 2 / 6.0 <= 1) | \
+           ((yy - 13) ** 2 / 2.0 + (xx - 10.5) ** 2 / 6.0 <= 1)
+    t[leaf, :3] = (84, 148, 52); t[leaf, 3] = 255
+    head = (yy - 4) ** 2 + (xx - 7.5) ** 2 <= 16
+    t[head, :3] = (250, 204, 40); t[head, 3] = 255
+    core = (yy - 4) ** 2 + (xx - 7.5) ** 2 <= 4
+    t[core, :3] = (110, 70, 30)
+    return done(t)
+
+
+def hay_side():
+    rng = rng_for('hay_side')
+    t = solid((206, 166, 52))
+    noise(t, rng, 12)
+    t[3:5, :, :3] = (150, 60, 40)
+    t[11:13, :, :3] = (150, 60, 40)
+    return done(t)
+
+
+def hay_top():
+    rng = rng_for('hay_top')
+    t = solid((214, 176, 60))
+    noise(t, rng, 14)
+    return done(t)
+
+
+def white_wool():
+    rng = rng_for('white_wool')
+    t = solid((232, 232, 228))
+    noise(t, rng, 7)
+    return done(t)
+
+
+def red_terracotta():
+    rng = rng_for('red_terracotta')
+    t = solid((176, 64, 48))
+    noise(t, rng, 6)
+    return done(t)

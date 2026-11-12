@@ -360,10 +360,31 @@ def s_pane(world, pos, b, mat, cam):
     return q
 
 
+def s_fence(world, pos, b, mat, cam):
+    """Fence: a thin post plus two rails toward neighbouring fences or full blocks."""
+    q = box(world, pos, mat, b, (.375, 0, .375), (.625, 1, .625))
+    rails = {'-x': ((0, .4375), (.375, .5625)), '+x': ((.625, 1), (.4375, .5625)),
+             '-z': ((.4375, .5625), (0, .375)), '+z': ((.4375, .5625), (.625, 1))}
+    for d, (xr, zr) in rails.items():
+        if _connects(world, pos, d, ('fence',)):
+            for y0, y1 in ((.375, .5625), (.75, .9375)):
+                q += box(world, pos, mat, b, (xr[0], y0, zr[0]), (xr[1], y1, zr[1]))
+    return q
+
+
+def s_cross(world, pos, b, mat, cam):
+    """Plant sprite: two crossed vertical quads (alpha-tested texture)."""
+    o = np.array(pos, float)
+    t = mat.texture('all')
+    h = float(b.get('height', 1.0))
+    return [Quad(o + (0, h, 0), (1, 0, 1), (0, -h, 0), t, outline=False, two_sided=True),
+            Quad(o + (1, h, 0), (-1, 0, 1), (0, -h, 0), t, outline=False, two_sided=True)]
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
-    'wall': s_wall, 'pane': s_pane,
+    'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
 }
 
 
