@@ -1,7 +1,7 @@
-"""Contact sheet of the six Lucas meadow concepts (2 x 3 grid).
+"""Contact sheet of the seven Lucas meadow concepts (4 + 3 grid, last slot empty).
 
 Each concept's world is re-rendered here without labels at one fixed scale
-and the same camera, so the six tiles compare 1:1; Pillow then lays them
+and the same camera, so the tiles compare 1:1; Pillow then lays them
 out with a title per tile. Run:
 
     python -m blockrender scenes/lucas_meadow/compare.py
@@ -25,14 +25,15 @@ CONCEPTS = [
     ('concept4_lakeside_docks', '4. Lakeside fishing hamlet'),
     ('concept5_windmill_farm', '5. Windmill farmstead'),
     ('concept6_pagoda_garden', '6. Pagoda garden'),
+    ('concept7_steampunk_factory', '7. Steampunk factory'),
 ]
-COLS = 3
-TILE_W = 1100           # px per tile image
+COLS = 4
+TILE_W = 950            # px per tile image
 TILE_SCALE = 14         # px per block for the tile renders
 TITLE_H = 64
 GAP = 28
 MARGIN = 40
-HEADER = 'Lucas meadow: six concepts on the same site (same camera)'
+HEADER = 'Lucas meadow: seven concepts on the same site (same camera)'
 
 
 def main():
