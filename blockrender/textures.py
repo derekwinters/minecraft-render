@@ -836,3 +836,38 @@ def red_terracotta():
     t = solid((176, 64, 48))
     noise(t, rng, 6)
     return done(t)
+
+
+# ---------------------------------------------------------------- industrial
+def red_bricks():
+    return done(bricks((150, 74, 56), (176, 168, 156), rng_for('red_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=7, hi=12, lo=-14))
+
+
+def oxidized_copper():
+    rng = rng_for('oxidized_copper')
+    t = blobs((82, 162, 136), [(72, 146, 122), (98, 178, 150), (88, 156, 130)], rng,
+              count=14, rmin=1, rmax=2.4)
+    noise(t, rng, 6)
+    t[0, :, :3] += 14; t[:, 0, :3] += 8
+    t[-1, :, :3] -= 26; t[:, -1, :3] -= 20
+    return done(t)
+
+
+def iron_block():
+    rng = rng_for('iron_block')
+    t = bordered((206, 206, 210), rng, edge=-30, inner_hi=10, amp=4)
+    for r in (5, 10):
+        t[r, 2:14, :3] -= 14
+    return done(t)
+
+
+def smoke():
+    """Soft grey puff for translucent smoke blocks."""
+    rng = rng_for('smoke')
+    t = solid((150, 150, 154), alpha=110)
+    noise(t, rng, 10)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(yy - 7.5, xx - 7.5)
+    t[..., 3] = np.clip(120 - d * 7, 40, 120)
+    return done(t)

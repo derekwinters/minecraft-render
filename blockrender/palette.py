@@ -233,3 +233,20 @@ block('red_terracotta_stairs', T.red_terracotta, shape='stairs')
 STAIRS_FOR.update({'oak_planks': 'oak_stairs', 'spruce_planks': 'spruce_stairs',
                    'dark_oak_planks': 'dark_oak_stairs', 'cobblestone': 'cobblestone_stairs',
                    'stone_bricks': 'stone_brick_stairs', 'red_terracotta': 'red_terracotta_stairs'})
+
+# --------------------------------------------------------------- industrial
+block('bricks', T.red_bricks)
+block('brick_stairs', T.red_bricks, shape='stairs')
+block('brick_slab', T.red_bricks, shape='slab')
+block('brick_wall', T.red_bricks, shape='wall')
+block('copper_stairs', T.copper_block, shape='stairs')
+block('copper_slab', T.copper_block, shape='slab')
+block('copper_pipe', T.copper_block, shape='pipe', opaque=False)
+block('oxidized_copper', T.oxidized_copper)
+block('oxidized_copper_stairs', T.oxidized_copper, shape='stairs')
+block('oxidized_copper_slab', T.oxidized_copper, shape='slab')
+block('oxidized_copper_pipe', T.oxidized_copper, shape='pipe', opaque=False)
+block('iron_block', T.iron_block)
+block('smoke', T.smoke, translucent=True, opaque=False, outline=False)
+STAIRS_FOR.update({'bricks': 'brick_stairs', 'copper_block': 'copper_stairs',
+                   'oxidized_copper': 'oxidized_copper_stairs'})

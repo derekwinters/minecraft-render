@@ -372,6 +372,22 @@ def s_fence(world, pos, b, mat, cam):
     return q
 
 
+def s_pipe(world, pos, b, mat, cam):
+    """Round-ish pipe along `axis` ('x', 'y' or 'z', default 'x'), 6/16 thick,
+    with a short flange where it meets a pipe running along another axis."""
+    axis = b.get('axis', 'x')
+    a, c = .3125, .6875
+    lo = {'x': (0, a, a), 'y': (a, 0, a), 'z': (a, a, 0)}[axis]
+    hi = {'x': (1, c, c), 'y': (c, 1, c), 'z': (c, c, 1)}[axis]
+    q = box(world, pos, mat, b, lo, hi, cull=False)
+    if b.get('flange'):
+        f0, f1 = .25, .75
+        lo = {'x': (.4, f0, f0), 'y': (f0, .4, f0), 'z': (f0, f0, .4)}[axis]
+        hi = {'x': (.6, f1, f1), 'y': (f1, .6, f1), 'z': (f1, f1, .6)}[axis]
+        q += box(world, pos, mat, b, lo, hi, cull=False)
+    return q
+
+
 def s_cross(world, pos, b, mat, cam):
     """Plant sprite: two crossed vertical quads (alpha-tested texture)."""
     o = np.array(pos, float)
@@ -385,6 +401,7 @@ SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
+    'pipe': s_pipe,
 }
 
 
