@@ -1,14 +1,17 @@
 # Function rooms
 
 Nine working rooms (Minecraft Bedrock) for the modular castle, plus a small
-worker room with a bed in each larger building. Builders:
+worker room with a bed in each new building (workshop, kitchen, stable). The
+gatehouse ground floor (gatekeeper's room, guardroom, ladder up to the
+armory) comes from the interiors thread (`interiors_modules.gatehouse`,
+INTERIORS.md). Builders:
 `rooms.py`. Renders and checks:
 
     python -m blockrender scenes/modular-castle/rooms_function.py
 
 This writes `out/rooms_<room>_plan.png` (top-down, cut at floor +2) and
-`out/rooms_<room>_cut.png` (3D cutaway) for every room, including the new
-`guard_room`, `kitchen_loft` and `stable_loft` sheets, plus
+`out/rooms_<room>_cut.png` (3D cutaway) for every room, including the
+`kitchen_loft` and `stable_loft` sheets, plus
 `out/rooms_kitchen_smoker_section.png` and `out/rooms_overview.png`. It
 also prints the checks (see "Checks" below) and stops if any fails.
 
@@ -111,17 +114,18 @@ Fire on the breast. The stair lands at (0, 2) and comes out at (0, 3).
 - Optional "potion tap" (not built): a dispenser fed with splash potions, fired by a button.
 
 ### Armory (gatehouse upper floor, +6)
-The kit gatehouse had no way up, so a door now opens in the +x side wall
-at iz 0 (cell x 13, z 2), with a chiseled lintel. A straight yard stair runs
-1 block outside that wall (cell x 14, z 8 -> 3, 6 rises) to a slab landing at
-z 2. This is the "deck stair". The roof deck itself is still reached only as
-in the kit, which is open (see below).
+How you get in (kit v3 + interiors thread):
+- **Wall-walk doors** (kit v3): 2 wide x 3 high in both side walls at `iz` 1..2 (cell z 1..2), at floor level (g+6). The curtain wall walk arrives through them from both sides.
+- **Ladder hatch from the guardroom**: the interiors thread's ladder at cell (11, 4), against the back wall, runs from the guardroom on the ground floor up through a 1 x 1 hatch in the 2-block floor and arrives at armory cell (9, 4). The armory keeps that cell and the 4 rows above it clear.
+- The roof deck is still reached only as in the kit.
+
+The room:
 - **2 armour stands**, a symmetric pair at (4, 4) and (6, 4) flanking the centre of the back wall (ix 5), facing the room.
 - A red banner above each stand (floor +3), as the heraldry display.
-- Weapon rack: item frames on the left wall at iz 2..4, floor +1 and +2: 2 swords, bow, crossbow, 2 tridents.
-- Spare-gear double chest at (0, 0..1), with chestplate and shield label frames.
+- Weapon rack: item frames on the left wall at iz 3..4, floor +1..+3: 2 swords, bow, crossbow, 2 tridents (kept off the wall-walk door at iz 1..2).
+- Spare-gear double chest in the front-left corner (0..1, 0), with chestplate and shield label frames above.
 - Front-wall work row: smithing table (2, 0), anvil (3, 0), grindstone (4, 0), fletching table (6, 0), arrow barrel (7, 0), arrow double chest (8..9, 0).
-- Spare-armour double chest at (10, 3..4). Two lanterns.
+- Spare-armour double chest at (10, 3..4), beside the hatch. Two lanterns.
 
 ### Loom and fabric room (workshop range, ground)
 The front door is at ix 5. A straight stair runs up the back wall: treads
@@ -184,15 +188,17 @@ upstairs at (6, 5).
 ## Worker rooms
 
 Derek: "Every larger building having a small room for the worker isn't a
-bad idea. Then I can grab a bed anywhere when I need to." Each of the four
-larger buildings gets one small room with **one bed** (sleeping sets the
+bad idea. Then I can grab a bed anywhere when I need to." Each of the three
+new buildings gets one small room with **one bed** (sleeping sets the
 respawn point), **one chest**, **one lantern** and a **dark oak door**. The
-tower houses already have beds and are unchanged. Every bed is red, with its
+tower houses already have beds and are unchanged. The gatehouse worker
+room (gatekeeper's room, left of the gate passage) and its guardroom come
+from the interiors thread; this thread's earlier guard bunk room there was
+removed (see "Gatehouse ground floor and armory access" below). Every bed is red, with its
 head toward the front (-z). All positions are ESTIMATE.
 
 | Building | Room | Floor | Inside | Partition | Door | Bed (foot -> head) | Chest | Lantern |
 |---|---|---|---|---|---|---|---|---|
-| Gatehouse | Guard bunk room, left of the gate passage (passage ix 4..6) | 0 | 3 x 4 (0..2, 0..3) | stone bricks at ix 3 (iz 0..4) and iz 4 (ix 0..2), floor to slab; spruce-plank floor | (3, 2), from the passage | (0, 2) -> (0, 1) | (0, 3) | hung over (1, 2) |
 | Workshop range | Front-left corner of the loom room | 0 | 3 x 3 (0..2, 0..2) | spruce planks at ix 3 (iz 0..3) and iz 3 (ix 0..2), floor to slab | (1, 3), from the walkway along iz 4 | (0, 1) -> (0, 0) | (2, 0), under the front window | hung over (1, 1) |
 | Kitchen | Loft, at the ladder end | +6 | 3 x 4 (0..2, 0..3) | stone bricks at ix 3 (iz 0..4) and iz 4 (ix 0..2), up to the roof | (1, 4), one step from the ladder top (0, 5) | (0, 2) -> (0, 1) | (0, 3) | standing at (0, 0) |
 | Stable | Groom's room, hay loft front-left (over the tack room) | +6 | 3 x 4 (0..2, 0..3) | stone bricks at ix 3 (iz 0..4) and iz 4 (ix 0..2), up to the roof | (1, 4), from the ladder (0, 10) along ix 0 | (0, 2) -> (0, 1) | (0, 3) | standing at (0, 0) |
@@ -201,7 +207,7 @@ head toward the front (-z). All positions are ESTIMATE.
 - **Workshop**: the worker room is on the ground floor, so the cartography room keeps its map wall and its pair of cartography tables. To make room, the loom moved (3, 0) -> (4, 0), the water cauldron (0, 0) -> (6, 0), the carpet sampler one column right to (4..7, 2..3), a lantern (3, 2) -> (5, 2), and the banner display from the left wall at iz 1..4 (4 banners) to iz 4..5 (2 banners). The loom room still has its "finished bed" display in the bed-making corner. That bed is in another room.
 - **Kitchen loft**: the hay bales moved from (2..7, 0) and (3, 1) to (4..7, 0) and (5, 1). The barrels moved from (2..7, 5) to (5..9, 5) and (9, 4), so the path from the ladder top along iz 5 to the rest of the loft stays clear.
 - **Stable loft**: the hay bales at ix 2 on the front eaves and the stacked bale moved out of the room. The stacked bale is now at (4, 0). The ladder fix (above) made the loft reachable at all.
-- **Sheets**: `rooms_guard_room_*` (new, gatehouse ground floor), `rooms_loom_*` (updated), `rooms_kitchen_loft_*` and `rooms_stable_loft_*` (new). Each worker room is labelled "Worker room: bed (sets respawn), chest" on its plan and cutaway. The overview has 12 panels.
+- **Sheets**: `rooms_loom_*` (updated), `rooms_kitchen_loft_*` and `rooms_stable_loft_*` (new). Each worker room is labelled "Worker room: bed (sets respawn), chest" on its plan and cutaway. The overview has 11 panels. The gatehouse ground floor is drawn by the interiors thread (`interiors_gatehouse_*`).
 
 ## Bedrock notes
 
@@ -221,9 +227,10 @@ head toward the front (-z). All positions are ESTIMATE.
     - The player opens gates and doors.
     - A cell with an open trapdoor at its edge is walkable.
     - Carpet, frames, banners, crops and lanterns do not block.
+- Armory: the access walk runs three times, from each wall-walk door and from the ladder hatch (9, 4). Also checked: the hatch has ladder rungs from the ground floor up through the slab and 4 clear rows above it, and both wall-walk doors are open 3 high.
 - Smoker: the input hopper points down with a chest on it, the output hopper points sideways into a chest, and the fuel hopper points into a side with a chest on it and no hopper under it.
 - Stalls: each fenced area is exactly 3 x 3 with exactly one fence gate.
-- Worker rooms: walked from the building's entry (front door, gate passage, ladder top), each room is reached through its door. It holds exactly one bed, one chest and one lantern. Each bed cell has a reachable cell beside it and 2 free blocks above it (floor +1 and +2). The bed and the chest are also in the access check. A lantern standing on the floor counts as an obstacle; a hanging one does not.
+- Worker rooms: walked from the building's entry (front door, ladder top), each room is reached through its door. It holds exactly one bed, one chest and one lantern. Each bed cell has a reachable cell beside it and 2 free blocks above it (floor +1 and +2). The bed and the chest are also in the access check. A lantern standing on the floor counts as an obstacle; a hanging one does not.
 
 ## Block list (furnishing and working blocks per room)
 
@@ -233,9 +240,9 @@ head toward the front (-z). All positions are ESTIMATE.
 | Personal storage | 11 chests (8 + 3 closets), 6 barrels, 2 purple shulker boxes, ender chest, crafting table, 4 item frames, 3 candles, lantern |
 | Potion room | brewing stand, 3 polished deepslate, water cauldron, 6 barrels, 6 item frames, lectern, lantern, campfire |
 | Potion store | 12 soul sand + 12 nether wart, 2 chests, barrel, potion cauldron, 2 item frames, 2 candles, lantern, campfire |
-| Armory | 2 armour stands, smithing table, anvil, grindstone, fletching table, 6 chests, barrel, 8 item frames, 2 banners, 2 lanterns; door, yard stair (6 stone-brick stairs) |
+| Armory | 2 armour stands, smithing table, anvil, grindstone, fletching table, 6 chests, barrel, 8 item frames, 2 banners, 2 lanterns (access: kit wall-walk doors, interiors-thread ladder) |
 | Loom room | loom, 8 barrels, 2 chests, crafting table, blue bed, water cauldron, 8 item frames, 2 banners, 8 carpets, 2 lanterns; sheep pen (oak fence, fence gate) |
-| Each worker room | red bed, chest, lantern, dark oak door; partition of spruce planks (workshop) or stone bricks (others); gatehouse: 12 spruce planks as floor |
+| Each worker room | red bed, chest, lantern, dark oak door; partition of spruce planks (workshop) or stone bricks (others) |
 | Cartography | 2 cartography tables, 35 item frames (33 maps), 10 dark oak slabs, 5 carpets, lectern, 2 chests, barrel, 2 candles, 3 lanterns |
 | Kitchen | smoker (automatic), 3 hoppers, 3 chests, campfire, water cauldron, composter, cake, 10 spruce slabs, 4 spruce stairs, 2 barrels, hay bale, 4 ladders, candle, 2 lanterns; loft: 6 barrels, 5 hay bales, worker room; garden: farmland, water, wheat, carrots, potatoes, beetroot, oak fence + gate |
 | Stable | 44 oak fences, 8 oak fence gates, 6 spruce fence gates, 12 hay bales, 8 water cauldrons, 2 chests, 2 barrels, 6 item frames, lectern, 12 lanterns, 4 ladders; paddock: oak fence, hay bale, cauldron |
@@ -251,7 +258,7 @@ carpet colours, and placeholder horse and sheep. All are drawn procedurally.
 
 - **Short tower is now 6 x 6** (the kit's 8 x 8 shell), with the stair in the front-left corner, clear of the breast. See "Refit to the kit tower houses" below.
 - **Stable is 21 x 13 on two cells, not 14 x 10.** The brief's numbers do not fit together. 8 stalls of 3 x 3 clear with 1-block fence dividers, a 3-wide aisle and an end bay need 21 x 13 (with walls). A 16 x 16 cell fits only 3 stalls a side. The alternative in one cell: 16 x 13 with 6 stalls, a 2-wide tack room and a 2-wide feed bay, and a paddock in a neighbouring yard.
-- **Armory access**: the kit gatehouse had no stair to its upper floor, so this adds a side door and a straight yard stair.
+- **Armory access**: kit v3's wall-walk doors and the interiors thread's ladder hatch from the guardroom. The side door and yard stair this thread first added are gone.
 - **Wool store** has 4 colours, not one per colour of the game: a 5th barrel would have shut in the banner chest. Add colours as more barrel columns if wanted.
 - **Hearths**: fires on the old hall/chamber storeys (bedroom, potion room, potion store); flue only in personal storage.
 
@@ -281,8 +288,7 @@ tall, 8 x 8 short). The rooms here now sit on those shells unchanged.
 ## Open estimates
 
 - Every footprint and placement of the new modules (workshop 13 x 8, kitchen 12 x 8, stable 21 x 13 on two cells), the cells they go in, their window and door positions, and their 2-block floor materials.
-- The armory door position and the yard-stair run.
-- Room programmes and every furniture position above, including the four worker rooms.
+- Room programmes and every furniture position above, including the three worker rooms.
 - The colour set of the wool and dye stores, and the item-frame labels.
 - Whether the workshop's upper storey keeps a roof-space slab (g+10..11, built now) or opens to the roof like the great hall.
 
@@ -295,9 +301,25 @@ programme; only what blocked the new walk doors moved:
 - the spare-gear double chest moved from the left wall (0, 0..1) to the
   front-left corner (0..1, 0), with its chestplate and shield labels above;
 - the weapon rack moved to `iz` 3..4 at floor +1..+3 (still 6 frames).
-- Open: in the walled ward the curtain abuts the +x side wall at cell z 0..2,
-  so the yard ("deck") stair's last rises and landing (x 14, z 0..2) fall
-  inside the curtain. On its own pad the stair is unchanged. The function-
-  rooms thread should decide whether to move the door and stair behind the
-  curtain (door at `iz` 3..4) or drop them, now that the wall walk reaches
-  the armory.
+- The yard stair clashed with the curtain: resolved by dropping it (next
+  section).
+
+## Gatehouse ground floor and armory access
+
+After merging the interiors thread (kit v3 + gatehouse interiors):
+- **Removed: the guard bunk room** this thread put on the gatehouse ground
+  floor (3 x 4 at interior (0..2, 0..3), stone-brick partition, plank floor,
+  red bed). It sat on the same cells as the interiors thread's gatekeeper's
+  room. The ground floor is now the interiors thread's: gatekeeper's (worker)
+  room left of the passage, guardroom with the portcullis winch and the ladder
+  right of it. The `rooms_guard_room_*` sheets are gone; see
+  `interiors_gatehouse_*`.
+- **Removed: the yard stair and the +x armory door.** In the walled ward the
+  curtain meets the gatehouse +x wall at cell z 0..2, exactly where the
+  stair's last rises and landing (x 14, z 0..2) stood. The wall-walk doors and
+  the ladder hatch already give access, so both are dropped.
+- **Checks** (`rooms_function.py`): the ladder at (11, 4) has rungs from the
+  ground floor up through the slab, with the hatch cell (9, 4) and 4 rows above
+  it clear; both wall-walk doors (x 1 and x 13, `iz` 1..2, 3 high) are open;
+  every armory working block is reachable from each of the three entries
+  (either wall-walk door, the hatch). All PASS.

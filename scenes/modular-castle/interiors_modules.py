@@ -134,8 +134,8 @@ def worker(info, name, F, cells, entry, targets, labels, clip, cam='front-left')
 # ================================================================ gatehouse
 def gatehouse(w, cx0, cz0, g, p):
     """kit.gatehouse + the function-rooms armory (rooms.gatehouse_armory,
-    upper floor, unchanged) + the ground floor: left guard room = WORKER /
-    GATEKEEPER ROOM, right guard room = guardroom with the portcullis winch
+    upper floor; reached by the wall-walk doors and this ladder) + the
+    ground floor: left guard room = WORKER / GATEKEEPER ROOM, right guard room = guardroom with the portcullis winch
     and a ladder up to the armory floor through a 1 x 1 hatch."""
     at = A(cx0, cz0)
     t, F, armory_items, kinfo = R.gatehouse_armory(w, cx0, cz0, g, p)
@@ -189,10 +189,7 @@ def gatehouse(w, cx0, cz0, g, p):
                         {at(x, z) for x in GH_WALLS for z in zs}),
                        ('roof deck', inner, g + 2 * STOREY, set(), set()),
                        ('ground floor', [c for c in inner if c not in passage], g, set(), set())],
-                walks=[('yard stair to the armory door (function rooms)',
-                        [(cx0 + 14, cz0 + 7, g)] +
-                        [(cx0 + 14, cz0 + 6 - k, g + 1 + k) for k in range(STOREY - 1)] +
-                        [(cx0 + 14, cz0 + 1, up), (cx0 + 14, cz0, up)])],
+                walks=[],          # armory: wall-walk doors + this ladder (no yard stair)
                 pt=pt)
     left = [at(x, z) for x in range(GH_LEFT[0], GH_LEFT[1] + 1) for z in zs]
     right = [at(x, z) for x in range(GH_RIGHT[0], GH_RIGHT[1] + 1) for z in zs]
@@ -221,8 +218,6 @@ def gatehouse(w, cx0, cz0, g, p):
         ('Ladder to the armory (1 x 1 hatch)', pt(11, g + 2.5, 4), 'right'),
         ('Hatch arrives in the armory', pt(11, up, 4), 'right'),
         ('Wall-walk door (curtain joins here)', (cx0 + 13.5, up + 1.5, cz0 + 1.5), 'right'),
-        ('Armory door (yard stair outside, function rooms)', (cx0 + 13.3, up + 1, cz0 + .5),
-         'right'),
     ]
     return info
 

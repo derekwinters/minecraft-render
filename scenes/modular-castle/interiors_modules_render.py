@@ -130,14 +130,12 @@ def gatehouse(report, closeups):
               ('Gate passage', pt(7, g - 1, 2), 'left'),
               ('Winch drum + chain', pt(10, g + 1, 0), 'right'), ('Lever', pt(10, g + 1, 1), 'right'),
               ('Weapon chests', pt(12, g, 0.5), 'right'), ('Stool', pt(12, g, 2), 'right'),
-              ('Armour stand', pt(12, g + 1, 3), 'right'), ('Ladder up (hatch)', pt(11, g, 4), 'right'),
-              ('Yard stair (function rooms)', pt(14, g + 2, 4), 'right')]
-    upper = [('Armory (function rooms, unchanged)', pt(5, F, 2), 'left'),
+              ('Armour stand', pt(12, g + 1, 3), 'right'), ('Ladder up (hatch)', pt(11, g, 4), 'right')]
+    upper = [('Armory (function rooms)', pt(5, F, 2), 'left'),
              ('Weapon rack (item frames)', pt(2, F + 1, 3.5), 'left'),
              ('Wall-walk door', pt(1, F, 1.5), 'left'),
              ('Hatch: ladder from the guardroom', pt(11, F - 1, 4), 'right'),
-             ('Wall-walk door ', pt(13, F, 1.5), 'right'),
-             ('Armory door + yard stair landing', pt(13, F, 0), 'right')]
+             ('Wall-walk door ', pt(13, F, 1.5), 'right')]
     p1 = plan(w, info, 'gatehouse_plan_ground', g, box, ground,
               'Gatehouse ground floor: guard rooms either side of the gate passage')
     p2 = plan(w, info, 'gatehouse_plan_upper', F, box, upper,

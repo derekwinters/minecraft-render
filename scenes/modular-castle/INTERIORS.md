@@ -295,7 +295,6 @@ gatehouse:
   ground -> armory: ladder (11, 4) rungs y 1..6 (6 rungs), backed on +z, 2 clear at every rung, steps off at walk y=7
   armory floor: 54 cells exactly 2 solid, 1 opening [(11, 4)]
   roof deck: 55 cells exactly 2 solid; ground floor: 40 cells
-  yard stair to the armory door (function rooms): 8 cells, rises [0, 1], 2 clear over every cell
   gatekeeper's room: 9 walkable cells; bed, chest, barrel, crafting table all reachable
   guardroom: 9 walkable cells; weapon chest, lever, ladder all reachable
 great_hall:
@@ -339,7 +338,8 @@ gate passage x 6..8 at ground; slabs g+4..5 (armory floor) and g+10..11
   hatch in the armory floor; it arrives at armory interior cell (9, 4),
   which the armory leaves free. A 3-wide room has no room for a stair with
   headroom, so a ladder it is. The armory is also reached by the wall walk
-  (doors in both side walls at g+6, kit v3) and by its own yard stair.
+  (doors in both side walls at g+6, kit v3); the function-rooms yard stair
+  and +x armory door were dropped (they clashed with the curtain).
 - Flanking towers: tops as in the kit (no interior work).
 - Renders: `interiors_gatehouse_cut.png` (two cutaways side by side: front-left
   shows the gatekeeper's room, front-right the guardroom and ladder; a
@@ -446,8 +446,9 @@ portcullis winch and the chandeliers.
 
 - Gatehouse: the armory was refit to kit v3 during the merge (frame moved to
   `GATE_FRONT`; spare-gear chest and weapon rack moved off the new wall-walk
-  doors; see ROOMS.md). In the walled ward the curtain abuts the +x side wall
-  at z 0..2, where the armory's yard stair ends: for the function-rooms thread.
+  doors; see ROOMS.md). The armory's yard stair, which clashed with the
+  curtain at z 0..2, was dropped by the function-rooms thread; the armory is
+  reached by the wall-walk doors and this ladder.
 - Great hall: the west fire is at x 5, one block east of the kit's stack at
   x 4 (the stack stands over the end bay); its flue corbels over at the wall
   top. Alternative: move the kit stack to x 5.

@@ -12,14 +12,15 @@ Nine working rooms (Minecraft Bedrock), fitted into the castle kit:
     kitchen           0    kitchen + one automatic smoker (NEW, 12 x 8, loft)
     stable            0    8 stalls, tack room, hay loft (NEW, 21 x 13, two cells)
 
-Worker rooms (bed, chest, lantern, door) in the four larger buildings:
-gatehouse ground (guard bunk room), workshop ground (front-left), kitchen
-loft and stable hay loft (groom's room). See worker_room().
+Worker rooms (bed, chest, lantern, door) in three new buildings: workshop
+ground (front-left), kitchen loft and stable hay loft (groom's room). See
+worker_room(). The gatehouse ground floor (gatekeeper's room, guardroom,
+ladder to the armory) comes from interiors_modules.gatehouse.
 
 The tower houses reuse interiors.py (shell, 2-block floors, newel stair,
 chimney breast, closets) and only swap the room fit-outs. The gatehouse
-reuses kit.gatehouse. The three new modules get a plain kit shell here
-(stone-brick mix body, cobblestone base course, chiseled lintels, dark oak
+reuses kit.gatehouse (armory only). The three new modules get a plain kit
+shell here (stone-brick mix body, cobblestone base course, chiseled lintels, dark oak
 doors, glass panes, deepslate-tile roof) for the catalogue thread to style.
 
 All sizes are ESTIMATE (proposal) unless marked USER (2-block floors,
@@ -337,39 +338,21 @@ def tower_landing_exit(info, k):
 
 
 # ================================================================ gatehouse armory
-GATE_DOOR_IZ = 0          # ESTIMATE: armory door in the +x side wall, first interior row
-YARD_STAIR_X = 1          # the yard stair runs 1 outside the +x side wall
-GUARD_WORKER = [(ix, iz) for ix in range(3) for iz in range(4)]      # ESTIMATE: ground, left chamber
+HATCH = (9, 4)            # interiors thread: ladder hatch from the guardroom, local (11, 4)
 
 
 def gatehouse_armory(w, cx0, cz0, g, p):
-    """kit.gatehouse plus the armory on the upper floor (walk g + 6). The
-    upper floor gets a door in the +x side wall and a straight yard stair
-    down the side (no stair existed in the kit)."""
+    """kit.gatehouse plus the armory on the upper floor (walk g + 6). Access
+    (kit v3 + interiors thread): the wall-walk doors in both side walls at
+    iz WALK_IZ, and a ladder from the guardroom through a 1 x 1 hatch at
+    interior cell HATCH. The ground floor (gatekeeper's room, guardroom,
+    ladder) is built by interiors_modules.gatehouse, which calls this."""
     info = K.gatehouse(w, cx0, cz0, g, p)
-    x0, x1 = cx0 + K.GATE_X, cx0 + K.GATE_X + K.GATE_W - 1
-    bz0, bz1 = cz0 + K.GATE_FRONT, cz0 + K.GATE_FRONT + K.GATE_D - 1      # kit v3 body
+    x0 = cx0 + K.GATE_X
+    bz0 = cz0 + K.GATE_FRONT                                  # kit v3 body
     t = Frame(x0, bz0, K.GATE_W, K.GATE_D, g, K.GATE_H)       # interior 11 x 5
     F = t.floor(1)
-    # yard stair: 6 rises up the +x side, landing at the door
-    xs = x1 + YARD_STAIR_X
-    zl = t.Z(GATE_DOOR_IZ)
-    K.flight(w, xs, xs, zl + 6, g, F, '-z')
-    w.fill(xs, g, zl, xs, F - 1, zl, K.BASE)                  # landing pier
-    w.put(xs, F - 1, zl, K.TRIM_SLAB, half='top')
-    w.remove(xs, F, zl)
-    w.door(x1, F, zl, K.DOOR, facing='+x', hinge='left')
-    w.put(x1, F + 2, zl, K.FEATURE)                           # chiseled lintel
     items = room_armory(w, t, F)
-    # guard bunk room: ground floor, left of the gate passage (ix 4..6)
-    for ix, iz in GUARD_WORKER:
-        w.put(t.X(ix), g - 1, t.Z(iz), 'spruce_planks')         # plank floor
-    wi, wr = worker_room(w, t, g, GUARD_WORKER, [(3, iz) for iz in range(5)] +
-                         [(ix, 4) for ix in range(3)], door=(3, 2), door_facing='+x',
-                         bed=(0, 2), bed_facing='-z', chest=(0, 3), chest_facing='+x',
-                         light=(1, 2), hanging=True, mat='stone_bricks')
-    info['guard'] = (wi + [it('Door from the gate passage', (3, 1, 2), 'right'),
-                           it('Gate passage (3 wide)', (5, 0, 0.5), 'right')], wr)
     return t, F, items, info
 
 
@@ -414,7 +397,8 @@ def room_armory(w, t, F):
             it('Barrel of arrows', (7, 1, 0), 'right', True),
             it('Arrow double chest', (8.5, 1, 0), 'right', True),
             it('Double chest: spare armour', (10, 1, 3.5), 'right', True),
-            it('Door from the yard stair', (10.6, 1, 0), 'right')]
+            it('Wall-walk door (both side walls)', (10.6, 1, 1.5), 'right'),
+            it('Ladder hatch from the guardroom below', (HATCH[0], 0, HATCH[1]), 'right')]
 
 
 # ================================================================ plain shell for new modules

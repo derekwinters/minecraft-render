@@ -5,7 +5,7 @@ Builders: rooms.py. Notes and block positions: ROOMS.md.
     python -m blockrender scenes/modular-castle/rooms_function.py
 
 Writes out/rooms_<room>_plan.png and out/rooms_<room>_cut.png for
-bedroom, storage, potion, potion_store, armory, guard_room, loom,
+bedroom, storage, potion, potion_store, armory, loom,
 cartography, kitchen, kitchen_loft, stable, stable_loft;
 out/rooms_kitchen_smoker_section.png; and out/rooms_overview.png. Prints the
 stair, access, smoker, stall and worker-room checks.
@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 
 import interiors as I                        # noqa: E402
 import kit as K                              # noqa: E402
+import interiors_modules as M                # noqa: E402
 import rooms as R                            # noqa: E402
 from blockrender import World, render, iso, ortho, L, Style  # noqa: E402
 from blockrender.render import BG, INK, font  # noqa: E402
@@ -37,7 +38,6 @@ CUT_UP = K.CLEAR - 1        # cutaways keep the storey up to floor + 3 (its last
 SHORT_CUT_UP = 1            # short tower: keep only up to floor + 1 (stair is front-left)
 LOFT_CUT_UP = 1             # lofts: keep up to floor + 1 so the low eaves do not hide the room
 LOFT_PLAN_CUT = -1          # loft plans cut at floor + 1, under the eaves (roof at floor + 2)
-GATE_ENTRY = (5, 2)         # gate passage cell (passage is ix 4..6): ground-floor walk start
 KITCHEN_CUT_SCALE = 52     # px per block: the kitchen cut includes its garden
 STABLE_CUT_SCALE = 44      # px per block: the stable cut spans two cells
 OUT = 'out/rooms'
@@ -144,30 +144,40 @@ def main():
                          note=f'Cut at floor +{SHORT_CUT_UP + 1} so the newel stair in the '
                               f'front-left corner hides less of the room.'), title))
 
-    # ---- gatehouse armory (+6)
+    # ---- gatehouse armory (+6); ground floor from the interiors thread
     w = World()
     pad(w, -1, CELL, -2, CELL)
-    t, F, items, ginfo = R.gatehouse_armory(w, 0, 0, G, K.PALETTES['light'])
-    K.weather(w)
-    ln, b = R.access(w, t, F, (t.IW - 1, R.GATE_DOOR_IZ), items, 'Armory')
-    lines += ln
-    bad += b
+    ginfo = M.gatehouse(w, 0, 0, G, K.PALETTES['light'])
+    t, F, items = ginfo['t'], ginfo['F'], ginfo['armory']
+    hx, hz = R.HATCH
+    lx, lz = M.GH_LADDER
+    ladder_ok = (t.X(hx), t.Z(hz)) == (lx, lz) and \
+        all(w.get(t.X(hx), y, t.Z(hz)) is not None and w.get(t.X(hx), y, t.Z(hz)).name == 'ladder'
+            for y in range(G, F)) and \
+        all(R.passable(w, t.at(hx, y, hz)) for y in range(F, F + K.CLEAR))
+    lines.append(f'Armory hatch: ladder ({lx}, {lz}) rungs y {G}..{F - 1} under interior cell '
+                 f'{R.HATCH}, {K.CLEAR} clear above: ' + ('ok' if ladder_ok else 'BLOCKED'))
+    if not ladder_ok:
+        bad.append('armory hatch')
+    for xw, side in ((t.x0, '-x'), (t.x1, '+x')):
+        door_ok = all(R.passable(w, (xw, y, t.Z(iz))) for iz in R.WALK_IZ
+                      for y in range(F, F + K.WALK_DOOR_H))
+        lines.append(f'Armory wall-walk door {side} (x {xw}, iz {R.WALK_IZ}, '
+                     f'{K.WALK_DOOR_H} high): ' + ('open' if door_ok else 'BLOCKED'))
+        if not door_ok:
+            bad.append(f'wall-walk door {side}')
+    entries = [('wall-walk door -x', (0, R.WALK_IZ[0])),
+               ('wall-walk door +x', (t.IW - 1, R.WALK_IZ[0])),
+               ('ladder hatch', R.HATCH)]
+    for en, e in entries:
+        ln, b = R.access(w, t, F, e, items, f'Armory via the {en}')
+        lines += ln
+        bad += b
     title = f'Armory, gatehouse upper floor +{F - G}'
     plan(w, t, F, items, 'armory', title, margin=2)
     cuts.append((cut(w, t, F, items, 'armory', title,
-                     note='Door in the +x side wall; a straight yard stair (6 rises) climbs to it.'),
-                 title))
-    gi, gwr = ginfo['guard']
-    ln, b = R.access(w, t, G, GATE_ENTRY, gi, 'Gatehouse ground floor')
-    lines += ln
-    bad += b
-    ln, b = R.check_worker(w, t, G, GATE_ENTRY, gwr, 'Gatehouse guard bunk room (ground)')
-    wlines += ln
-    bad += b
-    title = 'Guard bunk room (worker room), gatehouse ground floor'
-    plan(w, t, G, gi, 'guard_room', title, margin=2)
-    cuts.append((cut(w, t, G, gi, 'guard_room', title,
-                     note='Stone-brick partition beside the gate passage; door from the passage.'),
+                     note='Access: wall-walk doors in both side walls, and a ladder from the '
+                          'guardroom through a 1 x 1 hatch.'),
                  title))
 
     # ---- workshop range: loom room (0), cartography (+6)
