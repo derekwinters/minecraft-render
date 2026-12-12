@@ -552,6 +552,7 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
         targets.append((x + gx, y + gy))
     top_lim = m + title_h
     bot_lim = H - m - note_h
+    boxes = []                       # drawn after every leader, so no line crosses a box
     for side in ('left', 'right'):
         idx = [i for i, s in enumerate(sides) if s == side]
         if not idx:
@@ -573,9 +574,11 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             d.line([anchor, (tx, ty)], fill=(255, 255, 255, 255), width=5)
             d.line([anchor, (tx, ty)], fill=INK, width=2)
             d.ellipse([tx - 6, ty - 6, tx + 6, ty + 6], fill=INK, outline=(255, 255, 255), width=2)
-            d.rounded_rectangle([bx0, y, bx1, y + lab_h], 9, fill=(255, 255, 255),
-                                outline=(196, 192, 184), width=2)
-            d.text((bx0 + box_pad, y + box_pad - 2), lb.text, font=fl, fill=INK)
+            boxes.append((bx0, y, bx1, lb.text))
+    for bx0, y, bx1, text in boxes:
+        d.rounded_rectangle([bx0, y, bx1, y + lab_h], 9, fill=(255, 255, 255),
+                            outline=(196, 192, 184), width=2)
+        d.text((bx0 + box_pad, y + box_pad - 2), text, font=fl, fill=INK)
 
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     canvas.convert('RGB').save(path)
