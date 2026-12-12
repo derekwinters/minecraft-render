@@ -1155,3 +1155,264 @@ def chest_front():
     t[4, 6:10, :3] = (210, 210, 214)
     t[8, 6:10, :3] = (96, 96, 102)
     return done(t)
+
+
+# ---------------------------------------------------------------- workshop / alchemy / study
+def _metal(base, name, amp=5):
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, amp)
+    t[0, :, :3] += 18; t[:, 0, :3] += 10
+    t[-1, :, :3] -= 22; t[:, -1, :3] -= 14
+    return t
+
+
+def anvil():
+    """Dark forged iron with a few lighter hammer marks."""
+    rng = rng_for('anvil')
+    t = _metal((70, 70, 76), 'anvil')
+    for _ in range(6):
+        r, c = rng.integers(1, 15, 2)
+        t[r, c:c + 2, :3] += 22
+    return done(t)
+
+
+def anvil_top():
+    """Anvil face: polished iron strip with a darker border."""
+    t = _metal((104, 104, 112), 'anvil_top', amp=4)
+    t[2:14, 3:13, :3] += 16
+    t[2:14, 7:9, :3] -= 10
+    return done(t)
+
+
+def grindstone_wheel():
+    """Grindstone wheel face: pale round stone with a dark hub."""
+    rng = rng_for('grindstone_wheel')
+    t = solid((150, 148, 144))
+    noise(t, rng, 7)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(yy - 7.5, xx - 7.5)
+    t[d > 7.0, :3] -= 26
+    t[(d > 5.2) & (d < 6.2), :3] -= 12
+    t[d < 2.0, :3] = (82, 62, 40)
+    return done(t)
+
+
+def grindstone_edge():
+    rng = rng_for('grindstone_edge')
+    t = solid((140, 138, 134))
+    noise(t, rng, 6)
+    t[::3, :, :3] -= 12
+    return done(t)
+
+
+def smithing_table_top():
+    """Dark planks with two iron plates and a black anvil strip."""
+    t = planks((66, 48, 36), (40, 28, 20), rng_for('smithing_top'))
+    t[2:7, 2:14, :3] = (70, 70, 78); t[2, 2:14, :3] += 24
+    t[9:14, 2:14, :3] = (52, 52, 60); t[9, 2:14, :3] += 20
+    return done(t)
+
+
+def smithing_table_side():
+    """Dark wood with an iron band across the top and a hammer outline."""
+    t = planks((84, 58, 40), (48, 32, 22), rng_for('smithing_side'))
+    t[0:3, :, :3] = (62, 62, 70); t[0, :, :3] += 24
+    draw_mask(t, ['.####.', '.####.', '..##..', '..##..', '..##..', '..##..'],
+              color=(150, 150, 158), origin=(6, 5))
+    return done(t)
+
+
+def armor_iron():
+    """Iron armour plate: light grey with darker plate seams."""
+    t = _metal((178, 180, 186), 'armor_iron', amp=6)
+    t[5, :, :3] -= 34; t[10, :, :3] -= 34
+    t[:, 7:9, :3] -= 16
+    return done(t)
+
+
+def armor_gold():
+    t = _metal((222, 182, 60), 'armor_gold', amp=6)
+    t[5, :, :3] -= 40; t[10, :, :3] -= 40
+    return done(t)
+
+
+def armor_chain():
+    """Chainmail: dark grey with a ring pattern."""
+    t = _metal((110, 112, 120), 'armor_chain', amp=4)
+    t[::2, ::2, :3] += 30
+    t[1::2, 1::2, :3] -= 18
+    return done(t)
+
+
+def item_frame():
+    """Item frame: oak border around a brown leather backing."""
+    rng = rng_for('item_frame')
+    t = solid((122, 84, 52))
+    noise(t, rng, 6)
+    t[0:2, :, :3] = (150, 112, 66); t[-2:, :, :3] = (150, 112, 66)
+    t[:, 0:2, :3] = (150, 112, 66); t[:, -2:, :3] = (150, 112, 66)
+    t[0, :, :3] += 20; t[:, 0, :3] += 12
+    return done(t)
+
+
+def _item(rows, colors):
+    t = np.zeros((N, N, 4), np.float32)
+    for r, line in enumerate(rows):
+        for c, ch in enumerate(line):
+            if ch in colors:
+                t[r, c, :3] = colors[ch]
+                t[r, c, 3] = 255
+    return done(t)
+
+
+_BLADE = {'#': (214, 216, 224), 'o': (150, 152, 162), 'h': (110, 78, 44), 'g': (70, 52, 30)}
+
+
+def item_sword():
+    return _item(['', '            ##', '           #o#', '          #o#', '         #o#',
+                  '        #o#', '       #o#', '  g   #o#', '   g #o#', '    gh#',
+                  '    hgg', '   hh  g', '  hh', ' gg'], _BLADE)
+
+
+def item_axe():
+    return _item(['', '      ###', '     ##oo#', '     #oohh', '      ##hh',
+                  '        hh', '       hh', '      hh', '     hh', '    hh', '   hh',
+                  '  hh', ' gg'], _BLADE)
+
+
+def item_bow():
+    return _item(['', '        hhh', '      hh  s', '     h   s', '    h   s',
+                  '   h   s', '   h  s', '  h  s', '  h s', '  hs', ' hs', ' s'],
+                 {'h': (122, 86, 46), 's': (226, 226, 216)})
+
+
+def item_shield():
+    t = solid((0, 0, 0), alpha=0)
+    t[2:13, 3:13, :3] = (124, 90, 52); t[2:13, 3:13, 3] = 255
+    t[13:15, 5:11, :3] = (124, 90, 52); t[13:15, 5:11, 3] = 255
+    t[2:15, 7:9, :3] = (150, 152, 160)
+    t[2, 3:13, :3] = (150, 152, 160)
+    return done(t)
+
+
+def blaze_rod():
+    t = solid((236, 176, 40))
+    t[:, ::3, :3] = (250, 216, 96)
+    t[::4, :, :3] -= 30
+    return done(t)
+
+
+def brewing_base():
+    rng = rng_for('brewing_base')
+    t = solid((96, 94, 92))
+    noise(t, rng, 10)
+    t[0, :, :3] += 20
+    return done(t)
+
+
+def _potion(color, name):
+    """Glass bottle: pale neck over a coloured liquid body."""
+    t = solid((214, 226, 236))
+    t[5:, :, :3] = color
+    t[5, :, :3] = np.array(color, np.float32) + 50
+    t[:, 2:4, :3] += 40
+    return done(t)
+
+
+def potion_red():
+    return _potion((196, 40, 60), 'potion_red')
+
+
+def potion_blue():
+    return _potion((52, 82, 200), 'potion_blue')
+
+
+def potion_green():
+    return _potion((70, 170, 60), 'potion_green')
+
+
+def potion_purple():
+    return _potion((150, 70, 200), 'potion_purple')
+
+
+def cauldron():
+    """Cauldron iron: dark grey with rivet highlights."""
+    rng = rng_for('cauldron')
+    t = _metal((62, 62, 68), 'cauldron', amp=5)
+    for r, c in ((3, 3), (3, 12), (12, 3), (12, 12)):
+        t[r, c, :3] = (120, 120, 128)
+    t[7, 1:15, :3] -= 12
+    noise(t, rng, 3)
+    return done(t)
+
+
+def soul_sand():
+    """Soul sand: dark brown grains with faint pale face marks."""
+    rng = rng_for('soul_sand')
+    t = blobs((84, 64, 50), [(70, 52, 40), (100, 78, 62), (60, 44, 34)], rng, count=24,
+              rmin=0.6, rmax=1.5)
+    noise(t, rng, 6)
+    for r, c in ((4, 3), (10, 9)):
+        t[r, c, :3] = t[r, c + 2, :3] = (128, 104, 84)
+        t[r + 2, c:c + 3, :3] = (52, 38, 30)
+    return done(t)
+
+
+def nether_wart():
+    """Crop sprite: dark red stalks with round red caps."""
+    rng = rng_for('nether_wart')
+    t = np.zeros((N, N, 4), np.float32)
+    for c0, top in ((3, 5), (8, 3), (12, 6)):
+        t[top + 2:, c0, :3] = (120, 24, 30); t[top + 2:, c0, 3] = 255
+        for dr in range(3):
+            for dc in range(-1, 2):
+                r, c = top + dr, c0 + dc
+                if 0 <= c < N:
+                    t[r, c, :3] = (176, 36, 44) if dr else (214, 70, 70)
+                    t[r, c, 3] = 255
+    noise(t, rng, 6)
+    return done(t)
+
+
+def cartography_table_top():
+    """Cartography table: a pale map with a dark route on a wood frame."""
+    t = planks((108, 78, 50), (70, 50, 32), rng_for('carto_top'))
+    t[2:14, 2:14, :3] = (226, 214, 176)
+    t[4:7, 3:8, :3] = (120, 170, 110)
+    t[9:12, 8:13, :3] = (110, 150, 196)
+    for i in range(3, 13):
+        t[13 - i // 1 if i < 12 else 3, i, :3] = (120, 60, 40)
+    return done(t)
+
+
+def cartography_table_side():
+    """Dark wood with a paper sheet hanging over the edge."""
+    t = planks((84, 60, 40), (50, 34, 24), rng_for('carto_side'))
+    t[0:5, 3:13, :3] = (226, 214, 176)
+    t[4, 3:13, :3] -= 30
+    return done(t)
+
+
+def sand():
+    rng = rng_for('sand')
+    t = blobs((220, 206, 160), [(206, 190, 142), (232, 220, 178), (196, 180, 134)], rng,
+              count=30, rmin=0.5, rmax=1.2)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def sugar_cane():
+    """Sugar cane sprite: three jointed green stalks with leaves."""
+    t = np.zeros((N, N, 4), np.float32)
+    for c in (3, 8, 12):
+        t[:, c:c + 2, :3] = (130, 196, 90); t[:, c:c + 2, 3] = 255
+        t[:, c, :3] = (164, 220, 120)
+        for r in (3, 9, 14):
+            t[r, c:c + 2, :3] = (92, 150, 62)
+    for r, c, d in ((5, 2, -1), (11, 10, 1), (7, 7, -1)):
+        for k in range(3):
+            cc = c + d * k
+            if 0 <= cc < N:
+                t[r - k // 2, cc, :3] = (96, 160, 64); t[r - k // 2, cc, 3] = 255
+    return done(t)

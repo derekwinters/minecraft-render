@@ -452,12 +452,142 @@ def s_chest(world, pos, b, mat, cam):
                face_tex=ft, cull=False)
 
 
+def _ax(b, lo, hi):
+    """Swap x and z of a box given for axis 'x' when the block's axis is 'z'."""
+    if b.get('axis', 'x') == 'z':
+        return (lo[2], lo[1], lo[0]), (hi[2], hi[1], hi[0])
+    return lo, hi
+
+
+def s_anvil(world, pos, b, mat, cam):
+    """Anvil: wide foot, narrow waist and a long face along `axis` ('x' or 'z')."""
+    top = mat.texture('top')
+    q = []
+    for lo, hi, t in (((.125, 0, .125), (.875, .25, .875), None),
+                      ((.25, .25, .3125), (.75, .625, .6875), None),
+                      ((0, .625, .1875), (1, 1, .8125), None)):
+        lo, hi = _ax(b, lo, hi)
+        q += box(world, pos, mat, b, lo, hi, face_tex={'+y': top}, cull=False)
+    return q
+
+
+def s_grindstone(world, pos, b, mat, cam):
+    """Grindstone: a stone wheel between two wooden legs; the wheel turns about `axis`."""
+    q = []
+    wheel = mat.texture('wheel')
+    lo, hi = _ax(b, (.3125, .25, .125), (.6875, 1, .875))
+    side = {'+x', '-x'} if b.get('axis', 'x') == 'x' else {'+z', '-z'}
+    q += box(world, pos, mat, b, lo, hi, face_tex={k: wheel for k in side}, cull=False)
+    for x0 in (.125, .6875):
+        lo, hi = _ax(b, (x0, 0, .375), (x0 + .1875, .75, .625))
+        q += box(world, pos, mat, b, lo, hi, tex=mat.texture('leg'), cull=False)
+    return q
+
+
+def s_armor_stand(world, pos, b, mat, cam):
+    """Armour stand (about 2 blocks tall: it reaches into the cell above) with a
+    suit of armour. `facing` is the side the stand looks toward; `armor` picks the
+    armour texture key ('iron', 'gold', 'chain'), armor=None for a bare stand."""
+    wood, plate = mat.texture('wood'), mat.texture('plate')
+    face_x = b.get('facing', '-z') in ('+x', '-x')
+
+    def bx(lo, hi, tex):
+        if face_x:
+            lo, hi = (lo[2], lo[1], lo[0]), (hi[2], hi[1], hi[0])
+        return box(world, pos, mat, b, lo, hi, tex=tex, cull=False)
+    q = bx((.06, 0, .06), (.94, .0625, .94), plate)
+    q += bx((.44, .0625, .44), (.56, 1.45, .56), wood)
+    q += bx((.12, 1.32, .44), (.88, 1.42, .56), wood)          # shoulder bar
+    arm = b.get('armor', 'iron')
+    if arm:
+        t = mat.texture(arm)
+        q += bx((.25, .82, .36), (.75, 1.46, .64), t)            # chestplate
+        q += bx((.27, .1, .4), (.47, .8, .6), t)                 # leggings
+        q += bx((.53, .1, .4), (.73, .8, .6), t)
+        q += bx((.32, 1.5, .32), (.68, 1.86, .68), t)            # helmet
+        q += bx((.12, .9, .4), (.25, 1.4, .6), t)                # arms
+        q += bx((.75, .9, .4), (.88, 1.4, .6), t)
+    return q
+
+
+def s_item_frame(world, pos, b, mat, cam):
+    """Item frame flat against the `wall` side of its cell, showing `item`
+    (a texture key such as 'sword', 'axe', 'bow', 'shield')."""
+    w = b.get('wall', '+z')
+    t0, t1 = 0, 1 / 16
+    a0, a1 = .125, .875
+
+    def span(d0, d1, s0=a0, s1=a1):
+        if w in ('+z', '-z'):
+            z0, z1 = (1 - d1, 1 - d0) if w == '+z' else (d0, d1)
+            return (s0, s0, z0), (s1, s1, z1)
+        x0, x1 = (1 - d1, 1 - d0) if w == '+x' else (d0, d1)
+        return (x0, s0, s0), (x1, s1, s1)
+    q = box(world, pos, mat, b, *span(t0, t1), cull=False)
+    item = b.get('item')
+    if item:
+        lo, hi = span(t1, t1 + .01, .15, .85)
+        q += box(world, pos, mat, b, lo, hi, tex=mat.texture(item), cull=False,
+                 outline=False)
+    return q
+
+
+def s_brewing_stand(world, pos, b, mat, cam):
+    """Brewing stand: three small stone feet, a blaze-rod post and three bottles."""
+    q = []
+    base, rod = mat.texture('base'), mat.texture('rod')
+    for cx, cz in ((.3, .25), (.3, .75), (.78, .5)):
+        q += box(world, pos, mat, b, (cx - .15, 0, cz - .15), (cx + .15, .125, cz + .15),
+                 tex=base, cull=False)
+    q += box(world, pos, mat, b, (.44, 0, .44), (.56, .875, .56), tex=rod, cull=False)
+    for (cx, cz), k in zip(((.3, .25), (.3, .75), (.78, .5)), ('bottle_a', 'bottle_b',
+                                                               'bottle_c')):
+        q += box(world, pos, mat, b, (cx - .09, .125, cz - .09), (cx + .09, .42, cz + .09),
+                 tex=mat.texture(k), cull=False)
+    return q
+
+
+def s_cauldron(world, pos, b, mat, cam):
+    """Cauldron: four walls on short legs; with level=1..3 a water surface inside."""
+    t = 2 / 16
+    q = []
+    for lo, hi in (((0, .1875, 0), (1, 1, t)), ((0, .1875, 1 - t), (1, 1, 1)),
+                   ((0, .1875, t), (t, 1, 1 - t)), ((1 - t, .1875, t), (1, 1, 1 - t)),
+                   ((t, .1875, t), (1 - t, .3125, 1 - t))):
+        q += box(world, pos, mat, b, lo, hi, cull=False)
+    for x0, z0 in ((0, 0), (.75, 0), (0, .75), (.75, .75)):
+        q += box(world, pos, mat, b, (x0, 0, z0), (x0 + .25, .1875, z0 + .25), cull=False)
+    lvl = int(b.get('level', 0))
+    if lvl:
+        y = .3125 + .2 * lvl
+        q += box(world, pos, mat, b, (t, y - .02, t), (1 - t, y, 1 - t),
+                 tex=mat.texture('water'), cull=False, outline=False, skip=('-y',))
+    return q
+
+
+def s_bottles(world, pos, b, mat, cam):
+    """Decor: up to three small potion bottles standing in a row along `axis`."""
+    q = []
+    n = int(b.get('count', 3))
+    keys = ('a', 'b', 'c')[:n]
+    for i, k in enumerate(keys):
+        c = (i + 1) / (n + 1)
+        lo, hi = _ax(b, (c - .09, 0, .41), (c + .09, .32, .59))
+        q += box(world, pos, mat, b, lo, hi, tex=mat.texture(k), cull=False)
+        lo, hi = _ax(b, (c - .04, .32, .46), (c + .04, .42, .54))
+        q += box(world, pos, mat, b, lo, hi, tex=mat.texture('neck'), cull=False)
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
     'banner': s_banner, 'enchanting_table': s_enchanting_table, 'ladder': s_ladder,
     'bell': s_bell, 'lectern': s_lectern, 'chest': s_chest,
+    'anvil': s_anvil, 'grindstone': s_grindstone, 'armor_stand': s_armor_stand,
+    'item_frame': s_item_frame, 'brewing_stand': s_brewing_stand, 'cauldron': s_cauldron,
+    'bottles': s_bottles,
 }
 
 

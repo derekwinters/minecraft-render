@@ -285,3 +285,32 @@ block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
 block('bell', {'all': T.bell_body, 'beam': T.iron_dark}, shape='bell', opaque=False)
 block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_side},
       shape='chest', opaque=False)
+
+# --------------------------------------------------------------- workshop / armoury
+block('anvil', {'all': T.anvil, 'top': T.anvil_top}, shape='anvil', opaque=False)
+block('grindstone', {'all': T.grindstone_edge, 'wheel': T.grindstone_wheel,
+                     'leg': T.dark_oak_planks}, shape='grindstone', opaque=False)
+block('smithing_table', {'top': T.smithing_table_top, 'side': T.smithing_table_side,
+                         'bottom': T.dark_oak_planks})
+block('armor_stand', {'wood': T.oak_planks, 'plate': T.smooth_stone, 'iron': T.armor_iron,
+                      'gold': T.armor_gold, 'chain': T.armor_chain}, shape='armor_stand',
+      opaque=False)
+block('item_frame', {'all': T.item_frame, 'sword': T.item_sword, 'axe': T.item_axe,
+                     'bow': T.item_bow, 'shield': T.item_shield}, shape='item_frame',
+      opaque=False)
+
+# --------------------------------------------------------------- alchemy
+block('brewing_stand', {'base': T.brewing_base, 'rod': T.blaze_rod, 'bottle_a': T.potion_red,
+                        'bottle_b': T.potion_blue, 'bottle_c': T.potion_purple},
+      shape='brewing_stand', opaque=False)
+block('cauldron', {'all': T.cauldron, 'water': T.water}, shape='cauldron', opaque=False)
+block('potion_bottles', {'a': T.potion_red, 'b': T.potion_blue, 'c': T.potion_green,
+                         'neck': T.candle}, shape='bottles', opaque=False)
+block('soul_sand', T.soul_sand)
+block('nether_wart', T.nether_wart, shape='cross', opaque=False, outline=False)
+
+# --------------------------------------------------------------- study / garden
+block('cartography_table', {'top': T.cartography_table_top, 'side': T.cartography_table_side,
+                            'bottom': T.dark_oak_planks})
+block('sand', T.sand)
+block('sugar_cane', T.sugar_cane, shape='cross', opaque=False, outline=False)
