@@ -1,5 +1,12 @@
 # Golem vaults: two variants with locked-in golems and hopper-fed copper chests
 
+> **Chosen (USER, 2026-12-12):** variant U, cellar model **one room**
+> (`house_U(n, cells=1, high=3, spacer=True)`): a full-plot cellar inside a
+> perimeter wall, one iron door, one bay per wall, chests 3 high over a
+> sunken strip, full-block spacer pillars between columns, corner pillars,
+> 4 copper chests + 4 golems per house. See "Model one room" below. The
+> other models in this file are kept for reference.
+
 The storage quarter (`STORAGE_QUARTER.md`) gives every material group its
 own 16 x 16 store house with 2 walled golem cells. You asked to keep the
 golems in behind iron doors and to feed them with hoppers, and to "try
