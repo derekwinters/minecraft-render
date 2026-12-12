@@ -75,56 +75,89 @@ torches, red banners and the dark-oak well roof.
 | Interval tower | door surrounds: jambs and heads of both walk doors, jambs and head of the ground door | string course: the top wall row (deck level) all round |
 | Chapel / bell tower | 2-row base course g..g+1 on the tower and the nave; bell stage: jambs, lintel course, top course | bell-stage sill course (at the bell-stage floor) |
 
-## Layout option: wall outside the plots (v7, PROPOSED, pending Derek's pick)
+## Layout: the wall on the plot borders (v8, USER)
 
-Derek (USER): "What 9 plots are we using in the ward?" and "Show me the
-ward without the wall, and each plot separately on one view with spacing
-between them." Under v5 (next section) the curtain sits in the edge cells'
-outer rows and eats 4..6 rows of 8 of the 9 plots, and buildings straddle
-plot seams. This option keeps every plot whole. It is the vision default
-(`vision.WALL_OUTSIDE = True`); `False` gives the v5 ring back. ESTIMATE
-unless marked.
+Derek (USER): "You already decided the walls would be on the border so the
+build expands without becoming deformed. That's part of why the plots of a
+2 block border so a 4 block wall connects between them." and "The
+buildings should always be inside a plot. If a building straddles a plot it
+needs to take up two plots instead." This replaces the v7 proposal (the
+wall in a band outside the plots), which is withdrawn, and the curtain
+position of v5 (next section). Scene: `vision.py`; notes:
+`vision_notes.md`.
 
-- **Ward interior = 3 x 3 whole 16 x 16 plots** (48 x 48).
-- **The curtain runs in a band outside the plot grid**, `BAND` =
-  `WALL_THICK` = 4 wide, same profile as v5 (row 0 parapet, rows 1..2 the
-  2-wide walk at g+6, row 3 the inner railing). Ring 56 x 56.
-- **Corner towers 8 x 8 at local -4..3** on the band corners: they project
-  4 past both field faces and stand flush with the band's inner face, so
-  they take nothing from the plots; no ground door (their inner corner
-  meets only curtain), in from the walk. 48 clear between towers: corner
-  towers only. (`kit.corner_box` / `kit.corner_tower` take `inn`, `proj`,
-  `ground_door`.)
-- **Gatehouse** in the front band over the gate plot's front edge; its body
-  depth (7) puts its inner 2 rows on the gate plot, which owns them.
-- **One building per plot** (the stable on two): walls 1+ from the plot
-  edge, so 2+ between buildings in different plots; eaves may overhang the
-  margin but not leave the plot. Paths on the plot seams and through the
-  open plots. **Wall-attached buildings** attach to the band's inner face
-  (`'abut'` from d 4 = the plot's edge row; `'into'` with its back half in
-  the band) and stay inside their plot otherwise.
-- **One pad per plot** (cut / plinth, stone-brick edge row); steps between
-  plots at plot edges.
-- **Growth**: push a side out by 2 plots (32): the new plots stay on the 16
-  grid and take in the old band once that curtain comes down; the old
-  corner towers stand on the band, outside every plot, and stay as mid-wall
-  towers.
-- Check: `vision.check_plots` (every block of a building or a plot's
-  dressing in its own plot(s), wall margins, ring pieces in the grid, the
-  walk all round).
+- **Plot = 16 x 16 with a 2-block border** on every side (local 0..1 and
+  14..15, USER) round a **12 x 12 usable area** (local 2..13).
+- **Walls stand only in borders** (USER): the 4-thick curtain is the
+  2-block border of one plot + the 2-block border of the next, **centred on
+  the plot seam** (`vision.RING_OUT` = 2). On the ward's edge: walk row 2
+  and the railing (row 3) in the edge plots' borders, the parapet (row 0)
+  and walk row 1 in the next plots' borders. Same profile as v5: parapet
+  with merlons and coping, 2-wide walk at g+6, inner railing.
+- **Growth**: push a side out by whole plots; the old curtain stands on the
+  seam between the old and new plots, and taking it down frees both
+  borders, so nothing deforms. Towers are never torn down.
+- **Lanes**: between two plots of the ward the borders make a **4-wide
+  lane** (2 + 2, gravel): the routes. From the gate the route runs through
+  the gate court onto the lanes, not through buildings. On the ward's edge
+  the border is under the curtain: an edge plot's usable area starts at the
+  curtain's inner face.
+- **Buildings** (USER): inside one plot's usable area, or on **two whole
+  plots** as one module; a multi-plot module has no seam inside (see
+  "Multi-plot modules: seam rules"), so a two-plot module's usable area is
+  **12 x 28**. Wall-attached buildings build into their wall's border
+  (`'into'`) or abut the curtain's inner face (`'abut'`).
+- **Corner towers 8 x 8 centred on the corner seam crossing** (ESTIMATE):
+  4 each way, local -2..5 from the field faces (`CORNER_PROJ` 2,
+  `CORNER_INN` 5): the borders of the 4 plots that meet there + a **2 x 2
+  notch** of each plot's usable area (local 2..3 x 2..3), kept clear. Ground
+  door 1 wide in the inner corner, 3 clear in front; the base batter stops
+  at the usable areas. 52 between field faces: corner towers only.
+- **Gatehouse** in the front curtain, centred on the gate plot; its inner
+  2 rows stand on the gate plot's usable area and count as that plot's
+  building (its west column also stands in the gate plot's west border).
+- **One pad level, 9**, for the whole ward (the crown cut down) so every
+  lane is level.
+- Check: `vision.check_plots` (no block in another plot's usable area;
+  walls only in borders; spills into a module's own border, lanes blocked,
+  overhangs and underground spills listed; tower door clearance; the walk
+  all round).
 
-**Plot map (vision v7, as built).** Front = gate side, downhill.
+**Spec discrepancy.** The connections spec (v5, section 2) puts the
+curtain in the wall cell's outer rows, local 0..3. Derek's v8 statement
+overrides it: centred on the seam. The spec's 2 gap to the curtain and its
+wall-side building zone (from local 6) are replaced by the plot border.
+
+**Plot map (vision v8, as built; `vision.PLOT_MAP`).** Front = gate side.
 
 | | Left (x 24..39) | Middle (x 40..55) | Right (x 56..71) |
 |---|---|---|---|
-| **Back** (z 56..71) | Enchanting tower, option J | Short tower house, built into the back band | Stable part 2 |
-| **Middle** (z 40..55) | Garden and well | Tall tower house (crown, pad 13) | Stable part 1 |
-| **Front** (z 24..39) | Workshop over vault U (blacksmith) | Gate court behind the gatehouse | Horse paddock (fenced, water trough, hay) |
+| **Back** (z 56..71) | Enchanting tower J (2 plots, with back-middle) | Enchanting tower: forecourt | Short tower house, into the back curtain |
+| **Middle** (z 40..55) | Workshop: garden and well | Tall tower house | Stable (2 plots, with front-right) |
+| **Front** (z 24..39) | Workshop over vault U (2 plots, with middle-left) | Gate court | Stable + horse run |
 
-The stable is one **16 x 32 two-plot module** (right-middle + right-back):
-30 long, 6 stalls (module "Stable, wall-attached lean-to" below).
+**Two-plot assignments**: workshop over vault U + garden and well
+(front-left + middle-left, usable 12 x 28), enchanting tower J + forecourt
+(back-left + back-middle, usable 28 x 12), stable + horse run (front-right
++ middle-right, usable 12 x 28). One plot each: gate court, tall tower
+house, short tower house. Tall tower house in the centre, short tower house
+back-right: with the gate, the centre and the back-middle taken, the two
+side columns (3 plots each) cannot be cut into pairs, so the short tower
+house moved to the back-right corner.
+
+**Not yet inside their usable areas (flagged)**: the workshop U (14 x 14:
+2 columns in its own lane-side border, its vault 2 columns under the gate
+plot's border) and the enchanting tower J (13 x 13 octagon: 1 row in its
+front border). Both need a 12-wide version (workshop 12 x 14 or 12 x 12;
+octagon 11 x 11) from their threads. The stable is refitted to 26 long, 5
+stalls.
 
 ## Layout: one walled ward (v5)
+
+*Superseded in part by v8 (above): the curtain now stands centred on the
+plot seam, not in the cell's outer rows, and buildings keep to the plots'
+usable areas instead of the gap rules below. The rest (wall height, walk,
+towers, growth by pushing out) still holds.*
 
 Derek (USER): an outer wall with towers; the buildings inside stand free with
 space between them; few or no inner walls; don't keep tearing down wall
@@ -279,42 +312,33 @@ exception to the 2-gap rule to the curtain. Everything below is ESTIMATE
 
 ### Assembled ward (vision.py)
 
-**v7 (PROPOSED, wall outside the plots; vision default).** Plots x/z
-24..71 (castle_site cells (1..3, 1..3)); ring x/z 20..75; corner towers
-x/z 16..23 and 72..79. Details, renders and checks: `vision_notes.md`.
+**v8 (USER rule: the wall on the plot borders; vision default).** Plots
+x/z 24..71 (castle_site cells (1..3, 1..3)); ring (field faces) x/z 22..73;
+corner towers x/z 20..27 and 68..75. Details, renders and checks:
+`vision_notes.md`.
 
 | Piece | Where (world x, z) | g | Colourway | Foundation |
 |---|---|---|---|---|
-| Curtain band, all four sides | front z 20..23, back z 72..75, left x 20..23, right x 72..75 (railing on the inner row; out only at the stable's 2 loft doors, z 47 and 65) | 9 all round | light | plinth + batter (back up to 7 high), cut into the crown on the left |
-| Corner towers FL / FR / BR / BL (8 x 8, local -4..3, 2 storeys, deck 21, no ground door) | x 16..23 / 72..79, z 16..23 / 72..79 | 9 | light / dark / light / dark | own plinth |
-| Gatehouse | x 41..53, z 17..25 (body z 19..25; inner 2 rows on the gate plot), passage x 46..48 | 9 | light | plinth |
-| Front-left plot: workshop over material vault U (`FRONT_LEFT = 'workshop'`, `WORKSHOP_KEY = 'ore'`), turned so its door (z 31..32) faces +x onto the gate court | building x 24..37, z 25..38 (flush with the left edge: the module's layout); vault under the whole plot to g-9 | 9 | dark | plot pad, vault cut in |
-| Front-middle plot: gate court (paths, stores, lanterns, flight x 46..48, z 36..39 up to the crown) | x 40..55, z 24..39 | 9 | - | plot pad |
-| Front-right plot: horse paddock (fence x 57..70, z 25..38, gates to the court and the stable yard, water trough, hay, horses) | x 56..71, z 24..39 | 9 | - | plot pad |
-| Middle-left plot: kitchen garden and well | garden x 26..33, z 42..53; well x 35..37, z 46..48 | 9 | - | plot pad (cut up to 6) |
-| Centre plot: tall tower house (door -z) | x 44..51, z 43..52; flight down to the back-middle plot x 46..48, z 56..59 | 13 | light | plot pad on the crown, retaining walls round it |
-| Back-left plot: enchanting tower, option J (door -z) | octagon x 25..37, z 58..70; lantern posts z 57 | 9 | own accents | plot pad |
-| Back-middle plot: short tower house, `'into'` the back band | x 44..51, z 68..75; first floor 15 = back walk | 9 | dark | own `kit.foundation` |
-| Right plots: stable, one 16 x 32 module, `'abut'` the right band | x 64..71, z 41..70 (eave x 63); stable yard x 56..63 | 9 | - | own `kit.foundation` |
+| Curtain, all four sides, centred on the seams | front z 22..25, back z 70..73, left x 22..25, right x 70..73 (railing on the inner row; out only at the stable's 2 loft doors, z 34 and 48) | 9 all round | light | plinth + batter (back up to 7 high) |
+| Corner towers FL / FR / BR / BL (8 x 8, local -2..5, 2 storeys, deck 21, ground door 1 wide in the inner corner) | x 20..27 / 68..75, z 20..27 / 68..75 | 9 | light / dark / light / dark | own plinth |
+| Gatehouse | x 41..53, z 19..27 (inner 2 rows z 26..27 on the gate plot), passage x 46..48 | 9 | light | plinth |
+| Workshop module (front-left + middle-left): workshop over material vault U (`FRONT_LEFT = 'workshop'`, `WORKSHOP_KEY = 'ore'`), turned so its door (x 39, z 34..35) faces +x onto the lane by the gate court; garden and well | workshop x 26..39, z 28..41 (x 38..39 in its border); vault x 26..41, z 27..42 to g-9; garden x 26..33, z 44..53; well x 35..37, z 45..47 | 9 | dark | pad, vault cut in |
+| Gate court (front-middle): path from the passage to the lane, stores, lanterns, hitching rail | usable x 42..53, z 26..37 | 9 | - | pad |
+| Tall tower house (centre, door -z) | x 44..51, z 43..52 | 9 | light | pad (crown cut to 9) |
+| Stable module (front-right + middle-right): stable `'abut'` the right curtain + horse run | stable x 62..69, z 28..53 (eave x 61); run x 59..61, fence x 58, gates z 32..33 and 47..48 | 9 | - | own `kit.foundation` |
+| Enchanting module (back-left + back-middle): option J turned to face +x + forecourt | octagon x 30..42, z 57..69 (z 57 in its border); lantern posts x 43; forecourt x 44..53 | 9 | own accents | pad |
+| Short tower house (back-right), `'into'` the back curtain | x 58..65, z 66..73; first floor 15 = back walk | 9 | dark | own `kit.foundation` |
 | Crop farm (outside) | x 24..39, z -2..13 | 4 | dark | plinth |
-| Growth, staked | left side pushed out 32: new band x -12..-9, new corner towers x -16..-9 | - | - | - |
+| Growth, staked | left side pushed out 32: new curtain x -10..-7 (on the new seam x -8), new corner towers x -12..-5 | - | - | - |
 
-Margins (walls to the plot edge): every building 1+ except the workshop's
-back (0, against the left band). Clear between buildings 3+.
-`vision.check_plots` and `vision.check_stable` print `checks: ALL OK`.
+`vision.check_plots` and `vision.check_stable` print `checks: ALL OK`; the
+spills listed by the check are the workshop and the enchanting tower above.
 
-**Before v7** (v5 / v6, `WALL_OUTSIDE = False`): one ward of 3 x 3 cells
-with the curtain in the edge cells' outer rows (inner faces x/z 27 / 68),
-corner towers at local -3..4 with ground doors, back curtain at g 3 with
-the step inside the back corner towers, and free-standing buildings placed
-by gaps (4+, 6+ on the main route, 2+ to the curtain): workshop x 30..43,
-z 34..47; enchanting tower x 31..43, z 52..65; tall tower house x 48..55,
-z 48..57; short tower house into the back curtain x 48..55, z 64..71 at
-g 3; stable (34 long, 7 stalls) against the right curtain x 60..67,
-z 31..64. v6 (USER): the great hall and the chapel out, the workshop and
-the enchanting tower in, the stable's loft closed. That layout is kept in
-the git history and behind the switch; the switch alone does not re-place
-the buildings for it.
+**Before v8**: v7 (PROPOSED, withdrawn): the curtain in a 4-wide band
+outside the 3 x 3 plots (ring 56 x 56), corner towers at -4..3 without
+ground doors, one building per plot, the centre on the crown at 13. v5 / v6:
+the curtain in the edge cells' outer rows, buildings placed by gaps. Both
+are in the git history.
 
 ## Modules
 
@@ -486,22 +510,22 @@ stable"). Sizes are ESTIMATE.
 
 | Item | Value |
 |---|---|
-| Placement | `'abut'` against one curtain's inner face (back wall = the curtain), on a side that will not be pushed out; v7 (wall outside the plots): **a 16 x 32 two-plot module, 30 long** with 1 clear at each end of its 32, 8 deep from the band's inner face (the plot's edge row), the other 8 of its 16 the stable yard. v5 / v6: 34 long, from local u = CORNER_IN + WALL_GAP + 1 = 7 (2 clear of the corner tower's proud row, door courts clear), 8 deep (d 4..11 = WALL_THICK .. WALL_THICK + 7), plus a 1-row eave |
+| Placement | `'abut'` against one curtain's inner face (back wall = the curtain), on a side that will not be pushed out. v8: **a two-plot module** (usable 12 x 28), 8 deep from the curtain's inner face (module-local x 6..13), **26 long** (z 4..29 of its 32, clear of the corner tower's 2 x 2 notch and its door); the rest of its width (x 2..5) a horse run. v7: 30 long. v5 / v6: 34 long, from local u = CORNER_IN + WALL_GAP + 1 = 7, 8 deep (d 4..11), plus a 1-row eave |
 | Level | g = the curtain's g (`walk_storey=1`), so the loft floor (g+6) is the walk |
 | Ground storey | stone ward wall 6 high (g..g+5) with a base course; stone gable end walls up to the roof; smooth-stone floor |
-| Stalls | v7: **6** (30 long: 28 inside = tack 4 + partition 1 + 6 x 3 + 5 dividers; 7 stalls need 32 inside = 34 long); v5 / v6: 7. Each 3 x 3 clear, in one row against the curtain: fence-gate front, hay bale and water-cauldron trough against the curtain, a lantern |
+| Stalls | v8: **5** (26 long: 24 inside = tack 4 + partition 1 + 5 x 3 + 4 dividers); v7: 6 (30 long); v5 / v6: 7 (34 long). Each 3 x 3 clear, in one row against the curtain: fence-gate front, hay bale and water-cauldron trough against the curtain, a lantern |
 | Aisle | 3 wide along the ward wall; lanterns |
 | Tack room | 4 x 3 at one end (plank walls, door): 2 chests, golden-carrot barrel, lectern, item frames; ladder up to the loft (closed loft: on the partition to stall 1, ix 3, iz 5, off the walk-side row) |
 | Wagon doors | 2 in the ward wall, 3 fence gates wide, 3 high, feature-block lintel |
 | Loft | 2-block slab at g+4..5, floor at g+6 **flush with the walk**; hay bales under the low eaves; 3 stripped-spruce posts on the walk edge |
-| Loft, walk side (v6, USER: "I don't like the back of the stable being open") | `closed=True` (vision default): a stone-brick wall on the loft's walk-side row (canonical z D-1), 3 high (g+6..g+8) up to the roof's high edge, the 3 posts kept in it; **2 dark oak doors, 1 wide** (rooms ix 4 and 26 at 34 long; v7 refit ix 4 and 22: tack-room end and by the groom's room) from the walk into the loft. Before v6 the loft was open to the walk along its whole length (`closed=False`) |
+| Loft, walk side (v6, USER: "I don't like the back of the stable being open") | `closed=True` (vision default): a stone-brick wall on the loft's walk-side row (canonical z D-1), 3 high (g+6..g+8) up to the roof's high edge, the 3 posts kept in it; **2 dark oak doors, 1 wide** (rooms ix 4 and 26 at 34 long; v8 refit ix 4 and 18: tack-room end and by the groom's room) from the walk into the loft. Before v6 the loft was open to the walk along its whole length (`closed=False`) |
 | Groom's room | 4 x 3 in the loft at the other end (oak-plank walls, door): bed, chest, lantern |
 | Roof | mono-pitch slate, 1 in 2, **top at g+9 = walk + 3** over the loft's walk edge, falling to the ward wall (eave row at g+5). **Exception** to the lean-to rule (USER-approved; see Layout) |
 | Walk | unchanged: 2 wide, field parapet with merlons, 3 clear rows under the roof's high edge; it runs past the loft from corner tower to corner tower |
 | Railing | the curtain's inner railing (d 3) stands along the whole stable except in front of the 2 loft doors (`rail_gap` = the 2 doors); open loft (`closed=False`): left out between the gable ends (`rail_gap=(1, W-2)`) |
 | Ends | the stone gables stop 2 short of each corner tower's proud row: the towers' walk doors and ground-door lanes are not touched; the roof never meets a tower or the parapet |
-| Refit (v7) | `rooms.stable_wall_a(..., x1=, stalls=, posts=, wagon=, loft_doors=, windows=, lights=)`; defaults are the 34-long, 7-stall range. v7: x1 = WS_X0 + 29, 6 stalls, posts ix 7 / 14 / 21, wagon doors ix 10..12 / 18..20, loft doors ix 4 / 22 (ESTIMATE) |
-| Vision | v7: right plots (right-middle + right-back), `'abut'` the right band: x 64..71, z 41..70, eave x 63, g 9 (loft and walk 15, roof top 18; loft wall x 71 with doors at z 47 and 65; railing x 72 out only there); stable yard x 56..63 at 9, level with the gate court and the paddock (front-right plot). v6: right curtain, x 60..67, z 31..64. `vision_stable.png` |
+| Refit | `rooms.stable_wall_a(..., x1=, stalls=, posts=, wagon=, loft_doors=, windows=, lights=)`; defaults are the 34-long, 7-stall range. v8: x1 = WS_X0 + 25, 5 stalls, posts ix 7 / 12 / 16, wagon doors ix 9..11 / 17..19, loft doors ix 4 / 18, groom's room ix 20..23 (ESTIMATE) |
+| Vision | v8: front-right + middle-right plots, `'abut'` the right curtain: x 62..69, z 28..53, eave x 61, g 9 (loft and walk 15, roof top 18; loft wall x 69 with doors at z 34 and 48; railing x 70 out only there); horse run x 59..61 fenced at x 58 with 2 gates to the lane. v7: right-middle + right-back, 30 long. v6: x 60..67, z 31..64. `vision_stable.png` |
 
 ## Farm and pen modules (`farm_kit.py`, listed in `kit.modules()`)
 
