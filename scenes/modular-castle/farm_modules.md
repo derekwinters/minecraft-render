@@ -53,8 +53,9 @@ the 16 x 32 / 32 x 32 multi-plot footprints, which Derek asked for (USER).
   floor) is a 2-row slab at datum+4..5 and walks at datum+6. Windows are 2 rows
   at floor+1 and floor+2. Cart doors are 4 tall (the clear rows).
 - **Kit registry:** `kit.modules()` lists these builders next to the castle
-  modules (keys crop, cows, sheep, pigs, coop, bees, barn, grange, yard;
-  `farm_kit.MODULES`).
+  modules (keys crop, cows, sheep, pigs, coop, bees, barn, grange, yard, and
+  the tree farms: trees, tree_oak, tree_birch, tree_spruce, tree_dark_oak,
+  hut; `farm_kit.MODULES`).
   Catalogue entry: "Farm and pen modules" in `catalog.md`.
 - **Multi-plot modules** have no seam walls inside. Where their plots meet on
   an outer side, a 2-wide seam pier marks the line. Each 16-block segment of an
@@ -137,6 +138,112 @@ airlock gate. That is still less wall, shelter and gate than four separate
   on the -x, +x and back sides; seam slots at local 7..8 and 23..24 on the
   sides (the back middle is the byre).
 
+## Tree farms (proposals)
+
+Derek's request (USER): "A large 32x32 or rows of 16x32 plots for tree farms
+with a central logging hut. Or maybe I make tree plots outside the main
+castle for different species of trees." Three options, all drawn here.
+Scene: `tree_farms.py` (builders in `farm_kit.py`, the groves in
+`tree_farms.py`). Render with
+`python -m blockrender scenes/modular-castle/tree_farms.py`.
+Renders: `tree_farm_a_iso.png`, `tree_farm_b_iso.png`,
+`tree_groves_site_iso.png`, `tree_groves_close.png`, `tree_farm_compare.png`.
+
+**Bedrock growth rules (checked by script for every sapling spot):**
+- Light 9+: saplings grow by sky light in the day; at night a lantern must be
+  within 5 steps (light 15 minus the Manhattan distance; the lanterns stand on
+  1 fence, so they sit 1 above the sapling). Every sapling in every option gets
+  9 or 10. The lanterns also stop mobs spawning among the trees.
+- Headroom: nothing solid (walls, roofs, posts, lanterns) in the 3 x 3 column
+  above a sapling, up to 7 rows (oak), 8 (birch), 10 (spruce), 9 (cherry,
+  dark oak), and open sky for giant spruce and jungle. Leaves of a neighbour
+  are fine; they get replaced as the tree grows.
+- Spacing: 1 x 1 species (oak, birch, spruce) on a 4 grid, so 3 blocks
+  between saplings; cherry on a 5 grid. 2 x 2 species (dark oak, giant
+  spruce, jungle) only grow from four saplings in a square on one level; their
+  squares sit 4 blocks apart. In the groves on the slope each square is
+  levelled to its highest block first.
+- Drawn as a worked farm: grown trees, cut stumps (a felled tree leaves its
+  bottom log here: break it and replant) and fresh saplings mixed.
+- Ground: grass with dirt paths; coarse dirt round the hut; podzol under the
+  giant spruces.
+
+**Logging hut** (shared by A and B, `farm_kit.logging_hut`): 8 x 6 stone body
+(cobble base course), 4 wall rows open to a slate gable along z (overhang 1,
+45 degrees). The front (-z) is an open bay between stripped-oak posts under a
+stripped-oak lintel beam; the front gable has a stripped-oak beam on the wall
+head and a 2-wide king post. Spruce-plank floor. Inside: crafting table,
+two double chests on the back wall, three barrels, a hanging lantern. Dark oak
+doors with a chiseled lintel on the other faces. Woodpiles of log piles under
+the -x eaves; a chopping block, a stripped log, and the **sapling nursery**:
+a bench of top oak slabs with potted saplings (stock for replanting; potted
+saplings never grow), plus a composter for bone meal.
+
+### Option A: tree farm, 32 x 32 (four plots) (`trees`, `farm_kit.tree_farm`)
+- **One species per quadrant:** oak front left, birch front right, spruce
+  back left (8 spots each, trunks at local 3, 7, 11 and mirrored, minus the
+  corner by the hut), dark oak back right (three 2 x 2 squares at (26, 20),
+  (20, 26), (26, 26)). Drawn: 8 oak, 8 birch, 8 spruce, 3 dark oak squares.
+- **Harvest rotation:** the oak quadrant is drawn just felled and replanted
+  (1 grown, 3 stumps, 4 saplings), the others mixed, the way you would cut
+  one quadrant at a time.
+- **Hut** in the middle, x 12..19, z 13..18, doors on the -x, +x and back
+  faces, open bay to the front; coarse-dirt work yard x 10..21, z 11..20.
+  Woodpiles x 11 (z 13..14 and 17..18) either side of the -x door and x 20,
+  z 17..18. Chopping block, nursery bench (oak, birch, spruce) and composter
+  in front of the bay.
+- **Paths:** 2 wide from the yard to all four sides (x 15..16 and z 15..16),
+  so every quadrant is reached from the hut.
+- **Lanterns:** 4 low lanterns per 1 x 1 quadrant at (5, 5), (9, 5), (5, 9),
+  (9, 9) and mirrored; 4 in the dark oak quadrant; post lanterns at the gate.
+- **Seam rules:** low stone wall; no seam walls inside; seam piers at local
+  15..16 on the -x, +x and back sides; seam slots at 7..8 and 23..24; one
+  gate on the front at x 15..16.
+
+### Option B: a row of 16 x 32 tree plots (`tree_oak`, `tree_birch`, `tree_spruce`, `tree_dark_oak`, `hut`)
+- **Layout chosen: a 16 x 16 logging-hut plot at the end of the row**, not a
+  hut in the middle plot. Why: every 16 x 32 plot stays a whole tree plot
+  (a hut in the middle would take half a plot of trees), the row can grow by
+  adding plots at the other end without moving the hut, and the hut plot is a
+  normal 16 x 16 module. The free 16 x 16 behind the hut plot is left for a
+  later plot (shown staked out).
+- Shown: hut plot, then oak, spruce and dark oak plots (birch is the same
+  builder). Each tree plot is 16 (x) by 32 (z) with its own fence enclosure
+  (light, so the trees show) and gate on the front.
+- **Inside a tree plot:** a path from the gate along the -x side (x 1..2) to
+  the back, and a cross lane at z 7..8 that lines up with the side seam
+  slots. Those slots are knocked out between neighbours, so one lane runs
+  from the hut through the whole row. 1 x 1 species: trunks at x 4, 8, 12 by
+  z 4, 11, 15, 19, 23, 27 (18 spots), low lanterns at x 6 and 10 on z 6, 13,
+  21, 29. Dark oak: 2 x 2 squares at x 4 and 10 by z 3, 12, 18, 24 (8
+  squares), a lantern at x 7 between each pair.
+- **Hut plot:** wall enclosure, gate at x 7..8; the hut at x 4..11, z 9..14
+  (doors -x and +x, open bay onto the lane); a 3-high woodpile under the -x
+  eaves; log stacks 3 x 3 at x 11..13, z 1..3; chopping block; two nursery
+  benches with all six species (oak, birch, spruce, cherry, dark oak, jungle)
+  and two composters; a chest and barrel for saplings; four lantern posts.
+
+### Option C: species groves outside the castle (`tree_farms.py`, no plot module)
+- **Where:** east of the castle, outside its walls. The site is extended
+  east from x 79 to x 139 with the same hill formula. Six groves of 16 x 20 in
+  two rows: front row at the foot of the hill (z 4..23): birch x 79..94,
+  cherry x 99..114, oak x 119..134; back row on the lower east slope
+  (z 30..49): dark oak x 79..94, giant spruce x 99..114, jungle x 119..134.
+  Small trees in front, tall ones behind, so they read from the castle camera.
+  None of them touches a castle or farm cell.
+- **Looser style:** no walls or gates. A cobblestone kerb with oak fence on
+  top that steps with the slope, open 2 wide facing the path, with two
+  **marker posts** (stone-brick wall posts capped with that species' log and a
+  lantern).
+- **Lantern path:** from the castle approach (the foot of the ramp) east along
+  z 2..3, north at x 74..75, then east along z 26..27 between the two grove
+  rows, with short spurs to each opening and lantern posts every 8. The hill's
+  loose oaks on that line are felled for it.
+- **Trees:** birch and oak 10 each (staggered 4 grid), cherry 6 (5 grid), dark
+  oak, giant spruce and jungle 4 squares each (6 grid). Podzol floor under the
+  giant spruces, some coarse dirt in the dark oak grove. Low lanterns placed by
+  script so every sapling gets 9+ counting the slope.
+
 ## On the castle hill (site view)
 
 | Module | Cell(s) | Datum | Ground in the plot | Foundation |
@@ -170,10 +277,17 @@ counts of farm blocks.
 | Tithe barn + stable yard | 32 x 16 (two plots) | 18 | 0 | 712 | 146 | 68 | 243 | 5 | 40 | 24 | 1,256 |
 | Grange (manor farmstead) | 32 x 32 (four plots) | 16 | 18 | 1,451 | 226 | 133 | 352 | 18 | 92 | 291 | 2,597 |
 | Livestock yard | 32 x 32 (four plots) | 18 | 0 | 383 | 156 | 64 | 121 | 6 | 162 | 169 | 1,079 |
+| Tree farm (four plots) | 32 x 32 (four plots) | 0 | 18 | 230 | 153 | 129 | 80 | 3 | 47 | 74 | 734 |
+| Oak plot (birch, spruce the same) | 16 x 32 (two plots deep) | 0 | 18 | 96 | 93 | 42 | 0 | 0 | 68 | 4 | 321 |
+| Dark oak plot | 16 x 32 (two plots deep) | 0 | 18 | 96 | 93 | 42 | 0 | 0 | 60 | 4 | 313 |
+| Logging hut plot | 16 x 16 | 18 | 0 | 166 | 83 | 58 | 80 | 4 | 19 | 109 | 537 |
 
 Crop yield per harvest: the crop farm holds 90 farmland blocks; the grange
 fields hold 120. Herds as drawn: cow pasture 11, sheep pasture 13, pig pen 11,
 chicken coop 13, livestock yard 8 cows + 8 pigs + 9 sheep + 10 chickens.
+Tree farms: trees, leaves, saplings, podzol and coarse dirt count as terrain
+here; `out/farm_materials.md` has their raw counts per module and for the
+six groves (logs, leaves, saplings, log piles, lanterns, kerb blocks).
 
 ## Open points / estimates to check
 - The enclosure height (2.5) and the fence-pier spacing (3) are estimates.
@@ -195,3 +309,14 @@ chicken coop 13, livestock yard 8 cows + 8 pigs + 9 sheep + 10 chickens.
   YARD_*).
 - The windmill is decorative. Its sails sit on the front face of the tower.
 - Renders use a slightly steeper camera (pitch 42) so you can see over the low walls.
+- Tree farms: tree shapes and heights are simplified Bedrock trees (oak 4-6
+  trunk, birch 5-7, spruce 7-9, dark oak 6-7, giant spruce 17-20, jungle
+  15-17); real giant spruce and jungle trees can grow to 30+. Light is checked
+  as 15 minus the Manhattan distance to the nearest lantern, ignoring the
+  little light that leaves take; the low lanterns stand on 1 fence (ESTIMATE).
+- Tree farm spacing (4 grid, 2 x 2 squares 4 apart), hut size (8 x 6), grove
+  size (16 x 20) and the east extension of the site are estimates (constants
+  at the top of farm_kit.py and tree_farms.py).
+- Cut trees are drawn with their bottom log left as a stump. In the game you
+  break it and replant on the same spot.
+- Option B: the free 16 x 16 behind the hut plot is unassigned.

@@ -38,6 +38,8 @@ PAD = 2                     # grass round each standalone module
 COLOURWAY = {               # ESTIMATE: alternate colourways so neighbours differ
     'crop': 'light', 'cows': 'dark', 'sheep': 'dark', 'pigs': 'light', 'coop': 'light',
     'bees': 'dark', 'barn': 'light', 'grange': 'dark', 'yard': 'light',
+    'trees': 'dark', 'tree_oak': 'dark', 'tree_birch': 'light', 'tree_spruce': 'light',
+    'tree_dark_oak': 'dark', 'hut': 'light',   # as tree_farms.py
 }
 MODULE_RENDER = 2200        # long side of each labelled module render, px
 MODULE_PITCH = 42           # a little steeper than true iso, to see over the low walls
@@ -80,15 +82,19 @@ def standalone(key):
 
 
 def module_renders():
+    """Render the farm and pen modules (tree farms render in tree_farms.py);
+    return every module built standalone, tree farms included, for the counts."""
     results = {}
     for key in builders():
         w, info, p = standalone(key)
+        results[key] = (w, info, p)
+        if key in F.TREE_KEYS:
+            continue
         labels = [L(t, pt, side) for t, pt, side in info['labels']]
         title = f'{info["name"]}  ({info["size"]}, {p["key"]} colourway)'
         render(w, iso('front-left', pitch=MODULE_PITCH), f'{OUT}/farm_{key}_iso.png',
                labels=labels,
                title=title, min_long_side=MODULE_RENDER)
-        results[key] = (w, info, p)
     return results
 
 
@@ -96,6 +102,8 @@ def compare_sheet(results):
     os.makedirs(f'{OUT}/_tiles', exist_ok=True)
     tiles = {}
     for key, (w, info, p) in results.items():
+        if key in F.TREE_KEYS:
+            continue
         tmp = f'{OUT}/_tiles/farm_{key}.png'
         render(w, iso('front-left', pitch=MODULE_PITCH), tmp, scale=COMPARE_SCALE)
         tiles[key] = Image.open(tmp).convert('RGB')
@@ -146,7 +154,9 @@ def compare_sheet(results):
     print(f'wrote {OUT}/farm_compare.png  {W}x{H}')
 
 
-def site_view():
+def site_world():
+    """The vision castle with the farm plots of SITE on the hill.
+    Returns (w, ground, info); K.weather is applied."""
     w, ground, info = V.build()
     placed = {}
     for key, (i, j, g) in SITE.items():
@@ -162,6 +172,11 @@ def site_view():
         w.put(xa, g, z, K.TRIM_STAIRS, facing='+x')
         w.put(xa, g - 1, z, K.BASE)
     K.weather(w)
+    return w, ground, info
+
+
+def site_view():
+    w, ground, info = site_world()
     labels = [
         L('Sheep pasture (0,0), datum 7, plinth', (15, 8.5, 14), 'left'),
         L('Crop farm (0,1), datum 11, plinth', (12, 12, 26), 'left'),
@@ -200,7 +215,10 @@ def materials_md(results):
     rows = ['| Module | Size | ' + ' | '.join(cols) + ' |',
             '|---|---|' + '---:|' * len(cols)]
     for key, (w, info, p) in results.items():
-        gr = K.grouped(K.count(w))
+        c = K.count(w)
+        if key in F.TREE_KEYS:
+            c.pop('spruce_log', None)          # spruce trees are grown, not built
+        gr = K.grouped(c)
         rows.append(f'| {info["name"]} | {info["size"]} | ' +
                     ' | '.join(f'{gr[c]:,}' for c in cols) + ' |')
     farm = ['farmland', 'water', 'wheat', 'carrots', 'potatoes', 'beetroots', 'mud',
@@ -210,21 +228,41 @@ def materials_md(results):
             'red_tulip', 'orange_tulip', 'pink_tulip', 'white_tulip', 'allium', 'oxeye_daisy',
             'cornflower', 'dandelion', 'poppy', 'lily_of_the_valley', 'azure_bluet',
             'blue_orchid', 'cow', 'sheep', 'black_sheep', 'pig', 'chicken', 'horse', 'bee']
-    frows = ['| Block | ' + ' | '.join(results[k][1]['name'] for k in results) + ' |',
-             '|---|' + '---:|' * len(results)]
+    fk = [k for k in results if k not in F.TREE_KEYS]
+    frows = ['| Block | ' + ' | '.join(results[k][1]['name'] for k in fk) + ' |',
+             '|---|' + '---:|' * len(fk)]
     raw = {k: {} for k in results}
     for k, (w, _, _) in results.items():
         for _, b in w.items():
             raw[k][b.name] = raw[k].get(b.name, 0) + 1
     for n in farm:
-        frows.append(f'| {n} | ' + ' | '.join(str(raw[k].get(n, 0) or '-') for k in results)
+        frows.append(f'| {n} | ' + ' | '.join(str(raw[k].get(n, 0) or '-') for k in fk)
+                     + ' |')
+    # tree farms: raw counts per module plus the option C groves (tree_farms.py)
+    import tree_farms as TF                 # lazy: tree_farms imports this module
+    gw = TF.grove_counts()
+    tk = [k for k in results if k in F.TREE_KEYS]
+    traw = {k: raw[k] for k in tk}
+    traw['groves'] = gw
+    tnames = [results[k][1]['name'] for k in tk] + ['Option C groves (all six)']
+    tree_blocks = sorted({n for k in traw for n in traw[k]
+                          if n not in ('grass_block', 'dirt', 'stone')},
+                         key=lambda n: (TF.BLOCK_ORDER.get(n, 99), n))
+    trows = ['| Block | ' + ' | '.join(tnames) + ' |', '|---|' + '---:|' * len(tnames)]
+    for n in tree_blocks:
+        trows.append(f'| {n} | ' + ' | '.join(str(traw[k].get(n, 0) or '-') for k in traw)
                      + ' |')
     md = ['# Farm modules: block counts', '',
           'Counted from farm_modules.py with kit.count / kit.grouped (terrain excluded: '
           'natural stone, dirt, grass, paths, farmland, wheat, water, trees). New crops, '
           'animals and farm blocks fall under "Other". A door counts once. All sizes are '
           'proposals (ESTIMATE).', '', '\n'.join(rows), '',
-          '## Farm blocks (raw counts, terrain included)', '', '\n'.join(frows), '']
+          '## Farm blocks (raw counts, terrain included)', '', '\n'.join(frows), '',
+          '## Tree farms (raw counts, trees and ground included)', '',
+          'Trees as drawn: grown trees, cut stumps (one log left) and saplings mixed. '
+          'Grass, dirt and natural stone are left out; the groves count only what was '
+          'built on the hill (kerbs, posts, lanterns, levelling, trees, podzol).', '',
+          '\n'.join(trows), '']
     with open(f'{OUT}/farm_materials.md', 'w') as f:
         f.write('\n'.join(md))
     print('\n'.join(rows))
