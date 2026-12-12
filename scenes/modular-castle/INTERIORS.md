@@ -1,125 +1,134 @@
-# Tower-house interiors
+# Interiors
 
-Interior standard for the concept-6 tower house (8 x 10 footprint, 1-block
-walls, 6 x 8 inside). Builders: `interiors.py`. Renders:
-`python -m blockrender scenes/modular-castle/interiors_tower_house.py`
-(writes `out/interiors_tower_house_*.png` and prints the stair check).
+Interior standard for the modular castle. Shells come from the kit
+(`kit.py`, spec in `catalog.md`). Builders: `interiors.py` (tower houses
+and the shared stair / slab helpers). Renders:
 
-USER: every floor is 2 blocks thick. Everything else here is a proposal
-(ESTIMATE) until confirmed.
+    python -m blockrender scenes/modular-castle/interiors_tower_house.py
 
-Local interior coordinates below: ix 0..5 left to right, iz 0..7 front to
-back. A floor "at +N" walks at g+N, and its blocks sit at g+N-2 and g+N-1.
+writes `out/interiors_tower_house_*.png` and prints the stair / slab check.
 
-## Vertical standard
+USER: every floor is 2 blocks thick. AGREED with the catalogue thread:
+storey 6 = 2-block slab + 4 clear rows; windows at floor + 1, + 2. Everything
+else here is a proposal (ESTIMATE) until confirmed.
 
-| | value |
-|---|---|
-| Storey (floor to floor) | 6 |
-| Floor slab | 2 solid blocks (USER) |
-| Clear headroom | 4 |
-| Tall tower | 24-block walls: ground +0, storeys at +6, +12, +18, garret floor = top 2 wall rows, walking at +24 inside the roof |
-| Short tower | 18-block walls: +0, +6, +12, garret at +18 |
+Local interior coordinates: ix 0..IW-1 left to right, iz 0..ID-1 front to
+back. A floor "at +N" walks at g+N; its blocks sit at g+N-2 and g+N-1.
 
-Slab build-up (lower layer is the ceiling seen from below, upper layer is
-the walking finish):
+## Tower-house shells (kit)
 
-| floor | lower layer (structure) | upper layer (finish) |
+| | tall (`kit.TALL`) | short (`kit.SHORT`) |
+|---|---|---|
+| Footprint / interior | 8 x 10 / 6 x 8 | 8 x 8 / 6 x 6 |
+| Walls | 24 rows: storeys +0, +6, +12, +18, garret +24 | 18 rows: +0, +6, +12, garret +18 |
+| Colourway | light (diorite quoins and crown) | dark (deepslate quoins and crown) |
+| Roof ridge | along z (gables front and back) | along x (gables on the side walls) |
+| Turrets | front-left, front-right, back-left | front-right, back-left |
+| Chimney breast | ix 5, iz 3..4 | ix 5, iz 2..3 |
+| Side windows (both side walls) | iz 2 and 5 | iz 1 and 4 |
+| Front / back windows | ix 1 and 4 | ix 1 and 4 |
+| Door | front, ix 2..3 | front, ix 2..3 |
+
+The kit builds every slab solid in stone bricks; `interiors.slabs()`
+replaces them with the layered floors below and the stair cuts its opening.
+The body stone mix (`kit.weather`) is applied before the fit-out, so the
+interior stone stays plain.
+
+## Floors
+
+| floor | lower layer (structure, ceiling below) | upper layer (walking finish) |
 |---|---|---|
 | ground | stone | smooth stone |
-| +6 (over the store) | stone bricks, fire-proof | smooth stone flags |
-| +12 and up, garret | dark oak planks, with dark oak log beams across the 6-wide span every 2nd row (iz 1, 3, 5, 7) | spruce planks |
+| +6 (over the store) | stone bricks, fire-proof | smooth stone |
+| +12 and up, garret | dark oak planks, with dark oak log beams across the 6-wide span every 2nd row (odd iz) | spruce planks |
 
-Both layers are solid blocks everywhere except the stair opening. The
-chimney breast and the newel post run through the slabs.
+Both layers are solid everywhere except the stair opening. The chimney
+breast and the newel post run through the slabs.
 
 ## Newel stair
 
-- 3 x 3 in the back-right corner (ix 3..5, iz 5..7), stone-brick newel post
-  in the middle (4, 6), stone-brick stair treads on the 8 ring cells,
-  anticlockwise seen from above.
-- Each storey: 5 treads of rise 1, the 6th rise lands on the next floor.
-- A plain ring advances 6 cells per storey, so every 4th landing would fall
-  in the back corner behind the newel with no way into the room. Fix: the
-  tall tower's top storey (+18) has a 3-cell landing (iz 7, ix 5 -> 3) that
-  walks round the corner to the room side. All other landings are 1 cell.
-  Landing cells: ground (5, 5), +6 (3, 5), +12 (3, 7), +18 (5..3, 7),
-  garret (5, 7). The short tower uses the first three and then the garret.
-- The stair opening in each 2-block floor is 3 ring cells (where the flight
-  below needs headroom). Where the headroom cut takes only one layer of a
-  slab, the other layer is taken too, so there is never a 1-block shelf.
-- Guard rails (stone-brick wall on the ground floor, spruce fence above)
-  on the room cells along the stair (ix 2 / iz 4), open beside the landing.
-  On the ground floor the rail is also open at (4, 4), because the
-  chimney breast boxes in the landing's own exit (5, 4).
-- Check result (both towers): every rise 0 or 1 between adjacent cells,
-  minimum clear headroom 2 blocks over every tread and landing (tight spots
-  are where a tread passes under the 2-block slab), every landing opens onto
-  the room floor, and every floor cell outside the opening is exactly 2
-  solid blocks: 44 cells on the ground, 41 on every upper floor (48 minus
-  3 breast, 1 newel post, 3 opening). RESULT: PASS.
-
-## Windows
-
-- Storeys +6 and up: single 1-wide windows, glass pane at floor+1 and
-  floor+2, polished-diorite lintel at floor+3, at front ix 1 and 4, left
-  iz 3, right iz 4, back ix 1 (none on the chimney breast or the stair).
-- Ground store: slits only, one pane at floor+2 (front ix 4, left iz 3,
-  right iz 4).
-- Garret: a 2 x 2 window in each gable (ix 2..3) with a diorite lintel.
+- 3 x 3, newel post in the middle, 8 ring cells; 5 treads of rise 1 per
+  storey, the 6th rise lands on the next floor. Treads are polished
+  andesite stairs and the post is polished andesite, so the stair reads
+  apart from the stone-brick walls in the top-down plans.
+- Tall: back-right corner (ix 3..5, iz 5..7), the corner without a turret.
+  Ring walked clockwise on the plan from (3, 7). Landing cells per storey
+  (1, 1, 2, 3): ground (3, 7); +6 (3, 5); +12 (5, 5), (4, 5); +18 (5, 6),
+  (5, 5), (4, 5); garret (5, 6). The chimney breast now sits next to the
+  ring at iz 3..4, so (5, 5) has no way into the room: the +12 and +18
+  landings run on to (4, 5), which opens onto (4, 4).
+- Short: a 3 x 3 newel still fits the 6 x 6 rooms, but only in the
+  front-left corner (ix 0..2, iz 0..2). Back-right would hit the chimney
+  breast (iz 2..3), back-left the back-left turret step. Front-left is
+  free and starts right at the door: the ground landing is the left door
+  cell (2, 0). Every landing is 1 cell: ground (2, 0), +6 (2, 2), +12
+  (0, 2), garret (0, 0). The stair takes the front-left window (ix 1) and
+  the left window (iz 1) of each storey; the rooms keep the other six.
+- Stair data were found by a search over start cell, direction and landing
+  lengths: every landing must open onto its room, the short tower's door
+  cell must be the stair foot.
+- The opening in each 2-block floor is 3 ring cells (over the last three
+  treads). Where the headroom cut takes only one layer of a slab, the other
+  layer goes too, so there is never a 1-block shelf.
+- Guard rails (stone-brick wall on the ground, spruce fence above) go on
+  every room cell next to the opening or to a tread 2 or more above the
+  floor, except the cells beside the landing.
+- Check (`check_tower`, run by the scene): every rise 0 or 1 between
+  adjacent cells, at least 2 air above every tread and landing, every
+  landing opens onto its floor, and every floor cell outside the opening is
+  exactly 2 solid blocks. Tall: 45 cells on the ground, 42 on every upper
+  floor (48 minus 2 breast, 1 newel, 3 opening). Short: 33 and 30. RESULT:
+  PASS for both.
 
 ## Chimney
 
-- Deepslate-brick breast, 3 wide x 1 deep, against the right wall (ix 5,
-  iz 1..3), from the ground up; the ground floor part is a solid pier.
-- Hall and chamber: fire opening in the middle (iz 2), 2 high, campfire,
-  polished-deepslate mantel at floor+2 and a polished-deepslate hearth
-  stone in the floor in front (ix 4, iz 1..3). The study storey has only
-  the flue.
-- Stack rises through the right roof slope; its deepslate-brick slab cap
-  is level with the ridge. Concept 6's back-gable chimney is left out
-  (`tower_house(..., chimney=False)`).
+- Deepslate-brick breast, 1 deep x 2 wide, inside the +x wall under the
+  kit's stack, from the ground slab to the wall head; the ground-floor part
+  is a solid pier. Above the wall head the kit's stone-brick stack carries
+  on through the roof.
+- Hall and chamber: a 2-wide fire opening, 2 high, a campfire in each cell,
+  polished-deepslate mantel at floor + 2 and two polished-deepslate hearth
+  stones in the floor in front. The tall tower's study has only the flue.
 
 ## Turret closets
 
-The corbelled turrets start at top-3, 2 above the top storey's floor. On
-the top storey (+18 tall, +12 short) a stone-brick step in each of the
-three turret corners (front-left, front-right, back-left) leads up into
-the turret: the closet is the turret's corner cell plus the two wall cells
-behind the turret walls, 5 high, with two small windows and a candle. The
-turret's inner corner is closed again at garret level.
+The kit's corbelled turrets start at top - 3, two rows above the top
+storey's floor. On the top storey (+18 tall, +12 short) a polished-andesite
+step in each turret corner leads up into the turret: the closet is the
+turret's corner column plus the two wall cells behind the turret walls, 5
+rows tall to the turret deck, with the kit's turret windows and a candle.
 
 ## Rooms
 
 | floor | tall tower | short tower |
 |---|---|---|
-| +0 | Store: cask rack (barrels on their side, 2 high), upright barrels, chests, hay, front door, stair foot | same |
-| +6 | Hall: long table (spruce top slabs) with benches, lord's seat at the head, red runner from the stair, sideboard, fireplace, lanterns, candles | same |
-| +12 | Lord's chamber: bed, night stand with candle, chest, wardrobe (planks + open trapdoor doors), rug, writing desk and chair, fireplace | same, plus the turret closets |
-| +18 | Study / armoury: bookshelves (3 high), crafting table, desk with candle, two armour stands, chest, turret closets | - |
-| garret | Bunks along the eave (3 beds), hay, chests, lantern | same at +18 |
+| +0 | Store: cask rack (barrels on their side, 2 high), upright barrels, chests, hay, a barrel under the stair, front door, stair foot | Store: cask rack, barrels, hay, chests, a barrel under the stair; the stair starts at the door |
+| +6 | Hall: long table with benches, lord's seat, red runner, sideboard, fireplace, lanterns, candles | Hall: table along the back wall with a bench, lord's seat, sideboard, fireplace |
+| +12 | Lord's chamber: bed, night stand, chest, wardrobe (planks + open trapdoors), rug, writing desk and chair, fireplace | Lord's chamber: bed, night stand, chest, wardrobe, rug, writing desk, fireplace, 2 turret closets |
+| +18 | Study / armoury: bookshelves (3 high), crafting table, desk and chair, two armour stands, chest, 3 turret closets | - |
+| garret | Bunks along the left eave (3 beds), hay, chests, lantern under the ridge | 3 bunks along the back eave, hay, chest, lantern |
+
+## Renders
+
+- `tall_cut_fl`, `tall_cut_bl`, `short_cut_fl`, `short_cut_bl`: cutaways.
+  The roof slope nearest the camera is lifted (`interiors.open_roof`) so
+  the garret shows; the turrets and the chimney stack stay.
+- `plan_<room>` and `plans` (tall), `short_plan_<room>` and `short_plans`.
+- `section`: tall tower, through the fireplaces, looking back.
 
 ## Interior block list
 
-Structure: stone, smooth stone, stone bricks, stone-brick stairs (treads),
-stone-brick wall (rail), dark oak planks, dark oak log (beams), spruce
-planks, spruce fence (rail), deepslate bricks (breast), polished deepslate
-(mantel, hearth), polished diorite (lintels).
+Structure: stone, smooth stone, stone bricks, polished andesite (newel) and
+polished-andesite stairs (treads), stone-brick wall and spruce fence
+(rails), dark oak planks, dark oak log (beams), spruce planks, deepslate
+bricks (breast), polished deepslate (mantel, hearth).
 Furniture and light: spruce slab and stairs, dark oak slab and stairs,
 barrel, chest, bookshelf, crafting table, red bed, blue bed, red carpet,
 spruce trapdoor, armour stand, hay bale, campfire, lantern, candle.
 
 ## Open estimates
 
-- Storey height 6 (4 clear). 5 clear would make 7-block storeys and a
-  longer stair (6 treads, 7 cells per storey).
-- Wall heights 24 / 18 and the module footprint 8 x 10 (from concept 6).
-- Stair corner (back-right), its start cell and the 3-cell landing at +18.
-- Chimney on the right wall; stack height (cap level with the ridge).
-- Window positions and the ground-floor slits.
-- Turret closets: 1 step up from the top storey; the turrets themselves
-  are unchanged from concept 6 (start at top-3).
+- Stair corners (tall back-right, short front-left) and their landings.
+- Tread material (polished andesite).
 - Room programme and furniture.
-- Exterior accents in this build: stone-brick mix body (70 / 18 / 12),
-  deepslate-brick base course and a flush band at each upper floor's finish
-  row, diorite turrets, wall head, gable coping and lintels.
+- Fire openings 2 wide on the 2-wide breast.

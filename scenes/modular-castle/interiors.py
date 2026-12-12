@@ -1,21 +1,25 @@
-"""Tower-house interiors: builder module (no renders here).
+"""Tower-house interiors on the kit shells: builder module (no renders here).
 
-Fits out the concept-6 tower house (8 x 10 footprint, 1-block walls, so a
-6 x 8 interior) with 2-block-thick floors, a stone newel stair, a stacked
-fireplace and furnished rooms. Other scenes import it:
+Fits out the kit tower houses (kit.py, catalog.md) with 2-block floors, a
+stone newel stair, stacked fireplaces on the chimney breast and furnished
+rooms. Other scenes import it:
 
     import interiors as I
-    info = I.tower_house(w, x0, z0, g, I.TALL_H)     # or I.SHORT_H
-    print('\\n'.join(I.check(w, info)))
+    info = I.tower_house(w, x0, z0, g, 'tall')      # or 'short'
+    print('\\n'.join(I.check_tower(w, info)))
 
-Vertical standard (all ESTIMATE, proposed for the user to confirm):
-storey k walks at g + STOREY*k; its floor is SLAB = 2 solid blocks at
-y = F-2 (lower, structural, seen as the ceiling below) and F-1 (walking
-finish), leaving HEAD = 4 blocks clear. The top two wall rows are the
-garret floor under the roof.
+The generic stair and slab helpers at the top (stair_path, cut_stair,
+rail_cells, check_stair) work on any cycle of cells, so the bell tower
+(bell_tower.py) uses them too.
 
-Local interior coordinates used below: ix 0..5 (left -> right), iz 0..7
-(front -> back). World x = x0 + 1 + ix, z = z0 + 1 + iz. Ranges inclusive.
+Vertical standard (catalog.md): storey k walks at g + STOREY*k; its floor
+is SLAB = 2 solid blocks at F-2 (structure, the ceiling seen from below)
+and F-1 (walking finish), leaving CLEAR = 4 rows. The top two wall rows of
+a tower house are the garret floor under the roof.
+
+Local interior coordinates used below: ix 0..IW-1 (left -> right), iz
+0..ID-1 (front -> back). World x = x0 + 1 + ix, z = z0 + 1 + iz, where
+(x0, z0) is the tower's front-left wall corner. Ranges inclusive.
 """
 import os
 import sys
@@ -23,98 +27,74 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-import castle_site as S                      # noqa: E402
-import concept6_tower_house_cluster as C6    # noqa: E402
-import tower_house_materials as R1           # noqa: E402  zone / mix helpers
+import kit as K                              # noqa: E402
 
-# ---------------------------------------------------------------- vertical standard (ESTIMATE)
-STOREY = 6                  # ESTIMATE: floor-to-floor height
-SLAB = 2                    # USER: every floor is 2 blocks thick
-HEAD = STOREY - SLAB        # 4 clear blocks of headroom per storey
-TALL_H = 24                 # ESTIMATE: tall tower wall height = ground + 3 storeys + garret floor
-SHORT_H = 18                # ESTIMATE: short tower = ground + 2 storeys + garret floor
-TW, TD = C6.TW, C6.TD       # ESTIMATE (concept 6): 8 x 10 exterior footprint
-IW, ID = TW - 2, TD - 2     # 6 x 8 interior
-ROOF_AXIS = 'z'             # ESTIMATE: ridge front-to-back, gables on front and back
-
-# ---------------------------------------------------------------- newel stair (ESTIMATE)
-# 3x3 in the back-right corner, newel post in the middle, 8 ring cells
-# walked anticlockwise seen from above (front -> right -> back -> left).
-NEWEL = (4, 6)
-RING = [(3, 5), (4, 5), (5, 5), (5, 6), (5, 7), (4, 7), (3, 7), (3, 6)]
-STAIR_STEPS = STOREY - 1    # 5 treads per storey, the 6th rise lands on the floor
-STAIR_START = 2             # ESTIMATE: ring index of the ground-floor landing (front-right)
-# Landing length (ring cells at floor level) per storey from the ground up.
-# A plain 8-cell ring advances 6 cells per storey, so every 4th landing falls
-# in the back corner behind the newel, with no way into the room; the top
-# storey of the tall tower takes a 3-cell landing to come round to the room
-# side. Found by search; checked by check().
-STAIR_LANDINGS = {3: (1, 1, 1), 2: (1, 1)}   # keyed by number of storeys below the garret
-STAIR_LANDINGS[4] = (1, 1, 1, 3)
-# (5, 5)'s own room cell (5, 4) is boxed in by the chimney breast, so the
-# rail also stays open at (4, 4) beside it.
-ROOM_SIDE = {(3, 5): [(2, 5), (3, 4)], (4, 5): [(4, 4)], (5, 5): [(5, 4), (4, 4)],
-             (3, 7): [(2, 7)], (3, 6): [(2, 6)]}   # ring cell -> room cells beside it
-BORDER = [(2, 5), (2, 6), (2, 7), (3, 4), (4, 4), (5, 4)]   # guard-rail line
-
-# ---------------------------------------------------------------- chimney (ESTIMATE)
-BREAST_X = 5                # chimney breast against the right wall ...
-BREAST_Z = (1, 3)           # ... 3 wide (iz 1..3) x 1 deep
-HEARTH_Z = 2                # fire opening in the middle of the breast
-STACK_ABOVE_RIDGE = -1      # ESTIMATE: stack top relative to the ridge
-
-# ---------------------------------------------------------------- windows (ESTIMATE)
-# (face, local index along the face). Front/back index = ix, left/right = iz.
-WINDOWS = [('front', 1), ('front', 4), ('left', 3), ('right', 4), ('back', 1)]
-SLITS = [('front', 4), ('left', 3), ('right', 4)]       # ground floor store
-GABLE_WINDOWS = (2, 3)      # garret: 2x2 window in each gable (ix)
+# ---------------------------------------------------------------- vertical standard (catalog)
+STOREY = K.STOREY           # AGREED: 6 rows floor to floor
+SLAB = K.SLAB               # USER: every floor is 2 blocks thick
+CLEAR = K.CLEAR             # AGREED: 4 clear rows per storey
+STEPS = STOREY - 1          # 5 treads per storey; the 6th rise lands on the floor
 
 # ---------------------------------------------------------------- materials
 MAT = dict(
-    body=R1.STONE_MIX,                    # ESTIMATE: 70 / 18 / 12 stone, cracked, mossy
-    base='deepslate_bricks',              # base course, 2 rows
-    band='deepslate_bricks',              # flush band at each upper floor (slab finish row)
-    trim='polished_diorite',              # turrets, wall head, gable coping, lintels
-    roof='deepslate_tile_stairs', slate='deepslate_tiles',
-    ground_floor=('stone', 'smooth_stone'),            # (lower, upper) layers
+    ground_floor=('stone', 'smooth_stone'),            # (lower, upper) slab layers
     stone_slab=('stone_bricks', 'smooth_stone'),       # storey 1: fire-proof vault over the store
     timber_slab=('dark_oak_planks', 'spruce_planks'),  # storeys 2+ and the garret
     beam='dark_oak_log',                  # beams in the lower layer, across the 6-wide span
-    newel='stone_bricks', tread='stone_brick_stairs',
+    # ESTIMATE: treads and newel in polished andesite, so the stair reads
+    # apart from the stone-brick walls in the top-down plans
+    newel='polished_andesite', tread='polished_andesite_stairs',
     breast='deepslate_bricks', mantel='polished_deepslate', hearth='polished_deepslate',
     rail_stone='stone_brick_wall', rail_wood='spruce_fence',
 )
-BEAM_EVERY = 2              # ESTIMATE: a beam row every 2 blocks (iz 1, 3, 5, 7)
+SLAB_MATS = {'stone', 'smooth_stone', 'stone_bricks', 'dark_oak_planks', 'spruce_planks',
+             'dark_oak_log'}
+BEAM_EVERY = 2              # ESTIMATE: a beam row every 2 blocks (odd iz)
 
-ROOMS_TALL = ['store', 'hall', 'chamber', 'study', 'garret']
-ROOMS_SHORT = ['store', 'hall', 'chamber', 'garret']
+# ---------------------------------------------------------------- the two towers
+# Shells come from kit.TALL / kit.SHORT (catalog.md). Stair data found by
+# search (every landing must open onto the room; the short tower's door cell
+# must be the stair foot): see INTERIORS.md.
+SIZES = {
+    'tall': dict(
+        kit=K.TALL, colourway='light',                  # catalog: tall = light
+        # ESTIMATE: 3x3 newel stair in the back-right corner (ix 3..5, iz 5..7),
+        # the corner with no turret; cycle clockwise on the plan
+        cycle=[(3, 5), (3, 6), (3, 7), (4, 7), (5, 7), (5, 6), (5, 5), (4, 5)],
+        newel=(4, 6), start=2,
+        landings=(1, 1, 2, 3),      # landing cells per storey, ground first
+        rooms=['store', 'hall', 'chamber', 'study', 'garret'],
+    ),
+    'short': dict(
+        kit=K.SHORT, colourway='dark',                  # catalog: short = dark
+        # ESTIMATE: 3x3 newel stair in the front-left corner (ix 0..2, iz 0..2).
+        # Back-right would hit the chimney breast (iz 2..3) and back-left the
+        # back-left turret step; front-left is free and starts at the door.
+        cycle=[(0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0), (1, 0)],
+        newel=(1, 1), start=6,
+        landings=(1, 1, 1),
+        rooms=['store', 'hall', 'chamber', 'garret'],
+    ),
+}
+HEARTHS = ('hall', 'chamber')
 ROOM_NAMES = dict(store='Store', hall='Hall', chamber="Lord's chamber",
                   study='Study / armoury', garret='Garret (bunks)')
 
-
-# ================================================================ helpers
-class T:
-    """Tower frame: local <-> world coordinates and the key heights."""
-
-    def __init__(self, x0, z0, g, h):
-        self.x0, self.z0, self.g, self.h = x0, z0, g, h
-        self.x1, self.z1 = x0 + TW - 1, z0 + TD - 1
-        self.top = g + h - 1
-        self.n = h // STOREY                     # storeys below the garret
-        self.floors = [g + STOREY * k for k in range(self.n + 1)]   # last = garret
-
-    def X(self, ix):
-        return self.x0 + 1 + ix
-
-    def Z(self, iz):
-        return self.z0 + 1 + iz
-
-    def at(self, ix, y, iz):
-        return (self.X(ix), y, self.Z(iz))
+# turret closets: (step cell, step facing, closet cells) per kit turret corner
+def _closet_cells(IW, ID):
+    return {
+        'fl': ((0, 0), '-z', [(0, -1), (-1, 0), (-1, -1)]),
+        'fr': ((IW - 1, 0), '-z', [(IW - 1, -1), (IW, 0), (IW, -1)]),
+        'bl': ((0, ID - 1), '+z', [(0, ID), (-1, ID - 1), (-1, ID)]),
+    }
 
 
-def _put(w, t, ix, y, iz, name, **kw):
-    w.put(t.X(ix), y, t.Z(iz), name, **kw)
+# ================================================================ generic helpers
+NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def nb(c):
+    return [(c[0] + dx, c[1] + dz) for dx, dz in NB4]
 
 
 def _dir(a, b):
@@ -122,7 +102,7 @@ def _dir(a, b):
     return {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(dx, dz)]
 
 
-def _solid_full(w, p):
+def solid_full(w, p):
     from blockrender import material
     b = w.blocks.get(p)
     if b is None:
@@ -131,270 +111,334 @@ def _solid_full(w, p):
     return m.opaque and b.get('shape', m.shape) == 'full'
 
 
-# ================================================================ shell
-def _paint(w, t, ridge_y):
-    """Stone-mix body; deepslate base course and floor bands; diorite
-    turrets, wall head and gable coping."""
-    td = dict(x0=t.x0, x1=t.x1, z0=t.z0, z1=t.z1, g=t.g, h=t.h, top=t.top,
-              ridge_y=ridge_y, wall='polished_diorite')
-    zones = R1._zones(w, td)
-    for (x, y, z), zone in zones.items():
-        perim = x in (t.x0, t.x1) or z in (t.z0, t.z1)
-        if zone == 'turret':
-            continue                                    # stays diorite
-        if zone == 'gable' and (x, y + 1, z) not in zones:
-            continue                                    # coping stays diorite
-        if zone == 'body' and y == t.top and perim:
-            continue                                    # wall head stays diorite
-        w.put(x, y, z, R1._pick(MAT['body'], (x, y, z), 'int'))
-    for x in range(t.x0, t.x1 + 1):
-        for z in range(t.z0, t.z1 + 1):
-            if not (x in (t.x0, t.x1) or z in (t.z0, t.z1)):
+AIR_LIKE = ('red_carpet', 'blue_carpet', 'candle', 'lantern')
+
+
+def air_like(w, p):
+    """Can a player's body occupy p? (air, carpet, candles, lanterns.)"""
+    b = w.blocks.get(p)
+    return b is None or b.name in AIR_LIKE
+
+
+def stair_path(cycle, start, landings, floors, steps=STEPS):
+    """[(cell, walking y, kind)] along a cycle of world (x, z) cells.
+    Storey k: landings[k] cells at floors[k], then `steps` treads rising 1
+    each; the next rise lands on floors[k + 1]. kind: 'land<k>' or 'step'."""
+    out, i, n = [], start, len(cycle)
+    for k, ln in enumerate(landings):
+        F = floors[k]
+        for _ in range(ln):
+            out.append((cycle[i % n], F, f'land{k}'))
+            i += 1
+        for j in range(1, steps + 1):
+            out.append((cycle[i % n], F + j, 'step'))
+            i += 1
+    out.append((cycle[i % n], floors[len(landings)], f'land{len(landings)}'))
+    return out
+
+
+def cut_stair(w, path, floors, tread):
+    """Treads, a 2-block headroom cut over every walking cell, and a tidy
+    opening: where the cut took only one layer of a slab, take the other
+    too (unless it carries a tread), so a floor is 2 thick or open."""
+    for (c, s, kind), nxt in zip(path, path[1:] + [None]):
+        if kind == 'step':
+            w.put(c[0], s - 1, c[1], tread, facing=_dir(c, nxt[0]))
+    for (c, s, kind) in path:
+        for y in (s, s + 1):
+            b = w.get(c[0], y, c[1])
+            if b is not None and b.name != tread:
+                w.remove(c[0], y, c[1])
+    support = {(c, s - 1) for (c, s, kind) in path}
+    cells = {c for c, _, _ in path}
+    for F in floors[1:]:
+        for c in cells:
+            have = [y for y in (F - 2, F - 1) if w.get(c[0], y, c[1]) is not None]
+            if len(have) == 1 and (c, have[0]) not in support:
+                if w.get(c[0], have[0], c[1]).name != tread:
+                    w.remove(c[0], have[0], c[1])
+
+
+def holes(w, path, F):
+    """Stair cells with no floor block under the walking level F."""
+    return {c for c, _, _ in path if w.get(c[0], F - 1, c[1]) is None}
+
+
+def landing(path, k):
+    return [c for (c, s, kind) in path if kind == f'land{k}']
+
+
+def rail_cells(w, path, k, F, room):
+    """Room cells that need a guard rail on floor k: next to an opening or
+    to a tread 2+ above the floor, except the way off the landing."""
+    land = landing(path, k)
+    exits = {e for c in land for e in nb(c)}
+    danger = holes(w, path, F) | {c for (c, s, kind) in path
+                                  if kind == 'step' and F + 2 <= s < F + STOREY}
+    return [e for e in room if e not in exits and e not in land and
+            any(n in danger for n in nb(e))]
+
+
+def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, local=None):
+    """Walk the stair; check rise <= 1, >= 2 air over every walking cell,
+    that each landing opens onto its floor, and that every slab cell outside
+    the stair opening is exactly 2 solid blocks. Returns report lines;
+    raises AssertionError on failure.
+    interior: world (x, z) cells inside the walls; solid_cells: cells that
+    run solid through the slabs (newel, chimney breast) and are skipped.
+    local: optional (x, z) -> cell label for the report."""
+    lines, bad, prev = [], [], None
+    loc = local or (lambda x, z: (x, z))
+    for n, (c, s, kind) in enumerate(path):
+        x, z = c
+        if w.blocks.get((x, s - 1, z)) is None:
+            bad.append(f'#{n} {c} y={s}: nothing to stand on')
+        if not all(air_like(w, (x, y, z)) for y in (s, s + 1)):
+            bad.append(f'#{n} {c} y={s}: headroom < 2')
+        free = 0
+        while air_like(w, (x, s + free, z)) and free < 8:
+            free += 1
+        if prev is not None:
+            rise = s - prev[1]
+            adj = abs(x - prev[0][0]) + abs(z - prev[0][1]) == 1
+            if rise > 1 or rise < 0 or not adj:
+                bad.append(f'#{n} {c}: rise {rise}, adjacent {adj}')
+        lines.append(f'  {n:2d} {kind:6s} cell {loc(*c)}  walk y={s:3d} (g{s - floors[0]:+d})  '
+                     f'clear above {free}')
+        prev = (c, s)
+    cells = {c for c, _, _ in path}
+    for k, F in enumerate(floors):
+        land = landing(path, k)
+        ok = False
+        for c in land:
+            for e in nb(c):
+                if e not in interior or e in solid_cells or (e in cells and k < len(floors) - 1):
+                    continue
+                if air_like(w, (e[0], F, e[1])) and air_like(w, (e[0], F + 1, e[1])) and \
+                        w.blocks.get((e[0], F - 1, e[1])) is not None:
+                    ok = True
+        if not ok:
+            bad.append(f'floor {k}: landing {land} does not open onto the floor')
+    slab_lines = []
+    for k, F in enumerate(slab_floors):
+        n_ok, opening = 0, []
+        for c in sorted(interior):
+            if c in solid_cells:
                 continue
-            rows = [t.g, t.g + 1] + [f - 1 for f in t.floors[1:-1]]
-            for y in rows:
-                b = w.get(x, y, z)
-                if b is not None and 'door' not in b.name:
-                    w.put(x, y, z, MAT['base'] if y < t.g + 2 else MAT['band'])
+            x, z = c
+            two = all(solid_full(w, (x, y, z)) for y in (F - 2, F - 1))
+            if not two:
+                if c in cells:
+                    opening.append(c)
+                    left = [w.get(x, y, z) for y in (F - 2, F - 1)]
+                    if any(b is not None and b.get('shape', '') != 'stairs' and
+                           'stairs' not in b.name for b in left):
+                        bad.append(f'slab {k} cell {c}: 1-block shelf in the opening')
+                    continue
+                bad.append(f'slab {k} (walk y={F}) cell {c} not 2 solid blocks')
+                continue
+            below = w.get(x, F - 3, z)
+            if k > 0 and below is not None and below.name in SLAB_MATS and \
+                    solid_full(w, (x, F - 3, z)):
+                bad.append(f'slab {k} cell {c} thicker than 2')
+                continue
+            n_ok += 1
+        slab_lines.append(f'  slab under walk g{F - floors[0]:+d} (rows {F - 2},{F - 1}): '
+                          f'{n_ok} cells 2 solid; stair opening {len(opening)} cells')
+    rises = [b[1] - a[1] for a, b in zip(path, path[1:])]
+    head_min = min(int(l.split('clear above ')[1]) for l in lines)
+    out = [f'Stair check, {title}: {len(path)} cells, rises {sorted(set(rises))}, '
+           f'min clear headroom {head_min}']
+    out += lines + ['Slab check:'] + slab_lines
+    out.append('RESULT: ' + ('PASS' if not bad else 'FAIL'))
+    out += ['  ' + b for b in bad]
+    if bad:
+        print('\n'.join(out))
+        raise AssertionError(f'{title}: check failed')
+    return out
 
 
-def _hollow_roof(w, t):
-    """Concept 6's roof is a solid wedge; clear it to a 1-block slate shell
-    so the garret has room under it (axis 'z': courses step in along x)."""
-    i, y = 0, t.top + 1
-    while t.x0 + i <= t.x1 - i:
-        l, r = t.x0 + i, t.x1 - i
-        for yy in (y + 2 * i, y + 2 * i + 1):
-            if r - l >= 2:
-                w.clear(l + 1, yy, t.z0 + 1, r - 1, yy, t.z1 - 1)
-        i += 1
+# ================================================================ tower frame
+class T:
+    """Tower frame: local <-> world coordinates and the key heights."""
+
+    def __init__(self, x0, z0, g, size):
+        spec = SIZES[size]
+        k = spec['kit']
+        self.size, self.spec = size, spec
+        self.x0, self.z0, self.g = x0, z0, g
+        self.TW, self.TD, self.h = k['W'], k['D'], k['H']
+        self.IW, self.ID = self.TW - 2, self.TD - 2
+        self.x1, self.z1 = x0 + self.TW - 1, z0 + self.TD - 1
+        self.top = g + self.h - 1
+        self.n = k['storeys']                        # storeys below the garret
+        self.floors = [K.floor_level(g, k_) for k_ in range(self.n + 1)]   # last = garret
+        self.axis = k['axis']
+
+    def X(self, ix):
+        return self.x0 + 1 + ix
+
+    def Z(self, iz):
+        return self.z0 + 1 + iz
+
+    def W(self, c):
+        return (self.X(c[0]), self.Z(c[1]))
+
+    def L(self, x, z):
+        return (x - self.x0 - 1, z - self.z0 - 1)
+
+    def at(self, ix, y, iz):
+        return (self.X(ix), y, self.Z(iz))
+
+    def interior(self):
+        return [(ix, iz) for ix in range(self.IW) for iz in range(self.ID)]
 
 
-def shell(w, x0, z0, g, h):
-    """Concept-6 exterior (no windows, no back-gable chimney), repainted,
-    hollow roof. Returns (T, ridge_y)."""
-    t = T(x0, z0, g, h)
-    p = dict(C6.PALETTE, harl='polished_diorite', base='polished_diorite',
-             roof=MAT['roof'], slate=MAT['slate'], paint=None)
-    ridge_y = C6.tower_house(w, x0, z0, g, h, ROOF_AXIS, p, windows=False, chimney=False)
-    _paint(w, t, ridge_y)
-    _hollow_roof(w, t)
-    return t, ridge_y
+def _put(w, t, ix, y, iz, name, **kw):
+    w.put(t.X(ix), y, t.Z(iz), name, **kw)
+
+
+# ================================================================ shell
+def shell(w, x0, z0, g, size):
+    """Kit tower house with its front-left wall corner at (x0, z0), stone
+    mix applied. Returns (T, kit info)."""
+    spec = SIZES[size]
+    p = K.PALETTES[spec['colourway']]
+    kinfo = K.tower_house(w, x0 - K.TOWER_OFF[0], z0 - K.TOWER_OFF[1], g, p, spec['kit'])
+    K.weather(w)
+    t = T(x0, z0, g, size)
+    cx, cz0, cz1 = kinfo['chimney']
+    t.breast = [(t.IW - 1, z - t.z0 - 1) for z in range(cz0, cz1 + 1)]   # inside the +x wall
+    t.hearth = [(t.IW - 2, iz) for _, iz in t.breast]
+    t.ridge = kinfo['ridge']
+    t.kit = kinfo
+    return t
 
 
 # ================================================================ floors
 def slabs(w, t):
-    """Every floor 2 solid blocks thick across the whole interior."""
+    """Every floor 2 solid blocks across the whole interior (the kit's
+    plain slabs are replaced): stone, stone-brick vault, then timber."""
     for k, F in enumerate(t.floors):
         lo, hi = (MAT['ground_floor'] if k == 0 else
                   MAT['stone_slab'] if k == 1 else MAT['timber_slab'])
-        for ix in range(IW):
-            for iz in range(ID):
-                beam = k >= 2 and iz % BEAM_EVERY == 1
-                if beam:
-                    _put(w, t, ix, F - 2, iz, MAT['beam'], axis='x')
-                else:
-                    _put(w, t, ix, F - 2, iz, lo)
-                _put(w, t, ix, F - 1, iz, hi)
-
-
-# ================================================================ stair
-def stair_path(t):
-    """[(ring cell, walking surface y, kind)] from the ground to the garret.
-    kind: 'land<k>' (landing cell on storey k) or 'step'."""
-    lands = STAIR_LANDINGS[t.n]
-    out, i, s = [], STAIR_START, t.g
-    for k, ln in enumerate(lands):
-        for _ in range(ln):
-            out.append((RING[i % 8], s, f'land{k}'))
-            i += 1
-        for _ in range(STAIR_STEPS):
-            s += 1
-            out.append((RING[i % 8], s, 'step'))
-            i += 1
-        s += 1
-    out.append((RING[i % 8], s, f'land{t.n}'))
-    return out
-
-
-def stair(w, t):
-    """Newel post, treads, headroom cut through the slabs, guard rails.
-    Returns the path."""
-    path = stair_path(t)
-    nx, nz = NEWEL
-    for y in range(t.g - 1, t.top + 1):
-        _put(w, t, nx, y, nz, MAT['newel'])
-    _put(w, t, nx, t.top + 1, nz, MAT['rail_stone'])          # post end in the garret
-    for (c, s, kind), nxt in zip(path, path[1:] + [None]):
-        if kind == 'step':
-            _put(w, t, c[0], s - 1, c[1], MAT['tread'], facing=_dir(c, nxt[0]))
-    for (c, s, kind) in path:                                  # 2 blocks headroom everywhere
-        for y in (s, s + 1):
-            b = w.get(*t.at(c[0], y, c[1]))
-            if b is not None and b.name != MAT['tread']:
-                w.remove(*t.at(c[0], y, c[1]))
-    # tidy the opening: where the headroom cut took only one layer of a slab,
-    # take the other too (unless something stands on it), so the floor is
-    # either 2 blocks thick or open - never a 1-block shelf
-    support = {(c, s - 1) for (c, s, kind) in path}
-    for F in t.floors[1:]:
-        for c in RING:
-            have = [y for y in (F - 2, F - 1) if w.get(*t.at(c[0], y, c[1])) is not None]
-            if len(have) == 1 and (c, have[0]) not in support:
-                b = w.get(*t.at(c[0], have[0], c[1]))
-                if b.name != MAT['tread']:
-                    w.remove(*t.at(c[0], have[0], c[1]))
-    # guard rails on the floor side: the border line, open beside the landing
-    for k, F in enumerate(t.floors):
-        land = [c for (c, s, kind) in path if kind == f'land{k}']
-        exits = {e for c in land for e in ROOM_SIDE.get(c, [])}
-        if k == t.n:
-            _garret_rail(w, t, path, F, land)
-            continue
-        rail = MAT['rail_stone'] if k == 0 else MAT['rail_wood']
-        for (ix, iz) in BORDER:
-            if (ix, iz) not in exits:
-                _put(w, t, ix, F, iz, rail)
-    return path
-
-
-def _garret_rail(w, t, path, F, land):
-    """Garret: rails on the floor cells round the hole the last flight comes
-    up through, leaving the landing and its way out free."""
-    hole = {(c[0], c[1]) for c in RING if w.get(*t.at(c[0], F - 1, c[1])) is None}
-    for c in RING:
-        if c in land or c in hole:
-            continue
-        near = any((c[0] + dx, c[1] + dz) in hole for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        if near:
-            _put(w, t, c[0], F, c[1], MAT['rail_wood'])
-    for (ix, iz) in BORDER:
-        if any((ix + dx, iz + dz) in hole for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-            _put(w, t, ix, F, iz, MAT['rail_wood'])
+        for ix, iz in t.interior():
+            if k >= 2 and iz % BEAM_EVERY == 1:
+                _put(w, t, ix, F - 2, iz, MAT['beam'], axis='x')
+            else:
+                _put(w, t, ix, F - 2, iz, lo)
+            _put(w, t, ix, F - 1, iz, hi)
 
 
 # ================================================================ chimney
-def chimney(w, t, ridge_y, hearths):
-    """Deepslate breast up every storey, fire openings on `hearths` (storey
-    indices), stack through the right roof slope."""
-    z0, z1 = BREAST_Z
-    stack_top = ridge_y + STACK_ABOVE_RIDGE
-    for iz in range(z0, z1 + 1):
-        for y in range(t.g - 1, stack_top + 1):
-            _put(w, t, BREAST_X, y, iz, MAT['breast'])
-    for iz in range(z0, z1 + 1):
-        _put(w, t, BREAST_X, stack_top + 1, iz, 'deepslate_brick_slab')
+def chimney(w, t, hearths):
+    """Deepslate breast (1 deep x 2 wide, under the kit's stack) from the
+    ground slab to the wall head; 2-wide fire openings with campfires,
+    mantel and hearth stones on the `hearths` storeys."""
+    for ix, iz in t.breast:
+        for y in range(t.g - 2, t.top + 1):
+            _put(w, t, ix, y, iz, MAT['breast'])
     for k in hearths:
         F = t.floors[k]
-        for y in (F, F + 1):
-            w.remove(*t.at(BREAST_X, y, HEARTH_Z))
-        _put(w, t, BREAST_X, F, HEARTH_Z, 'campfire')
-        for iz in range(z0, z1 + 1):
-            _put(w, t, BREAST_X, F + 2, iz, MAT['mantel'])
-            _put(w, t, BREAST_X - 1, F - 1, iz, MAT['hearth'])   # hearth stone in the floor
+        for ix, iz in t.breast:
+            w.remove(*t.at(ix, F, iz))
+            w.remove(*t.at(ix, F + 1, iz))
+            _put(w, t, ix, F, iz, 'campfire')
+            _put(w, t, ix, F + 2, iz, MAT['mantel'])
+        for ix, iz in t.hearth:
+            _put(w, t, ix, F - 1, iz, MAT['hearth'])   # hearth stone in the floor
 
 
-# ================================================================ windows
-def _wall_cell(t, face, i):
-    if face == 'front':
-        return t.X(i), t.z0
-    if face == 'back':
-        return t.X(i), t.z1
-    if face == 'left':
-        return t.x0, t.Z(i)
-    return t.x1, t.Z(i)
+# ================================================================ stair
+def stair(w, t):
+    """Newel post, treads, headroom cut, guard rails. Returns the path in
+    world cells."""
+    sp = t.spec
+    cyc = [t.W(c) for c in sp['cycle']]
+    path = stair_path(cyc, sp['start'], sp['landings'], t.floors)
+    nx, nz = sp['newel']
+    for y in range(t.g - 2, t.top + 1):
+        _put(w, t, nx, y, nz, MAT['newel'])
+    _put(w, t, nx, t.top + 1, nz, MAT['rail_stone'])          # post end in the garret
+    cut_stair(w, path, t.floors, MAT['tread'])
+    return path
 
 
-def windows(w, t):
-    for k, F in enumerate(t.floors[:-1]):
-        if k == 0:
-            for face, i in SLITS:
-                x, z = _wall_cell(t, face, i)
-                w.put(x, F + 2, z, 'glass_pane')
-            continue
-        for face, i in WINDOWS:
-            x, z = _wall_cell(t, face, i)
-            for y in (F + 1, F + 2):
-                w.put(x, y, z, 'glass_pane')
-            w.put(x, F + 3, z, MAT['trim'])                     # lintel
-    y = t.top + 2                                               # garret gable windows
-    for z in (t.z0, t.z1):
-        for ix in GABLE_WINDOWS:
-            for yy in (y, y + 1):
-                w.put(t.X(ix), yy, z, 'glass_pane')
-        for ix in GABLE_WINDOWS:
-            w.put(t.X(ix), y + 2, z, MAT['trim'])
+def rails(w, t, path):
+    cyc = {c for c, _, _ in path}
+    solid = {t.W(c) for c in t.breast} | {t.W(t.spec['newel'])}
+    for k, F in enumerate(t.floors):
+        if k < t.n:
+            room = [t.W(c) for c in t.interior() if t.W(c) not in cyc | solid]
+        else:
+            room = [t.W(c) for c in t.interior()
+                    if t.W(c) not in solid | holes(w, path, F)]
+        mat = MAT['rail_stone'] if k == 0 else MAT['rail_wood']
+        for (x, z) in rail_cells(w, path, k, F, room):
+            w.put(x, F, z, mat)
 
 
 # ================================================================ turret closets
-# (turret centre = tower corner, step cell inside, two wall cells opened)
-CLOSETS = {
-    'front-left': dict(step=(0, 0), face='-z', cells=[(0, -1), (-1, 0), (-1, -1)]),
-    'front-right': dict(step=(5, 0), face='-z', cells=[(5, -1), (6, 0), (6, -1)]),
-    'back-left': dict(step=(0, 7), face='+z', cells=[(0, 8), (-1, 7), (-1, 8)]),
-}
-
-
 def closets(w, t):
-    """The corbelled turrets start at top-3, two blocks above the top
-    storey's floor (top-5): one step up from the room, then the turret
-    floor. Each closet is the turret's corner cell plus the two wall cells
-    beside it (behind the turret walls), 5 blocks tall to the turret deck."""
+    """The kit's corbelled turrets start at top-3, two rows above the top
+    storey's floor: a step up from the room, then the closet floor. Each
+    closet is the turret's corner column plus the two wall cells beside it,
+    5 rows tall to the turret deck."""
     F = t.floors[t.n - 1]
     ty = t.top - 3
-    for name, c in CLOSETS.items():
-        sx, sz = c['step']
-        _put(w, t, sx, F, sz, MAT['tread'], facing=c['face'])
+    cells = _closet_cells(t.IW, t.ID)
+    for name in t.spec['kit']['turrets']:
+        (sx, sz), face, cl = cells[name]
+        _put(w, t, sx, F, sz, MAT['tread'], facing=face)
         for y in (F + 1, F + 2, F + 3):
             w.remove(*t.at(sx, y, sz))
-        for (cx, cz) in c['cells']:
+        for (cx, cz) in cl:
             _put(w, t, cx, ty - 1, cz, 'stone_bricks')          # closet floor
             for y in range(ty, t.top + 2):
                 w.remove(*t.at(cx, y, cz))
-        # the garret roof is hollowed after the turrets are built: close the
-        # turret's inner corner again there, so the closet is shut off from it
-        for y in (t.top + 1, t.top + 2):
-            _put(w, t, sx, y, sz, MAT['trim'])
-        # a small window low in each turret face, at the closet's eye level
-        ccx, ccz = c['cells'][2]
-        dx = -1 if ccx < 0 else 1
-        dz = -1 if ccz < 0 else 1
-        w.put(t.X(ccx) + dx, ty + 1, t.Z(ccz), 'glass_pane')
-        w.put(t.X(ccx), ty + 1, t.Z(ccz) + dz, 'glass_pane')
-        # a candle in each closet
+        ccx, ccz = cl[2]
         _put(w, t, ccx, ty, ccz, 'candle', lit=True)
 
 
 # ================================================================ rooms
 def _lantern(w, t, ix, F, iz):
-    _put(w, t, ix, F + HEAD - 1, iz, 'lantern', hanging=True)
+    _put(w, t, ix, F + CLEAR - 1, iz, 'lantern', hanging=True)
 
 
-def room_store(w, t, F, top):
-    for (ix, iz) in [(0, 5), (0, 6), (0, 7), (1, 7)]:                   # cask rack
-        _put(w, t, ix, F, iz, 'barrel', axis='z' if ix == 0 else 'x')
-        _put(w, t, ix, F + 1, iz, 'barrel', axis='z' if ix == 0 else 'x')
-    for (ix, iz) in [(0, 0), (1, 0), (0, 1)]:
-        _put(w, t, ix, F, iz, 'barrel')
+def _barrels(w, t, cells, F, high=1, axis=None):
+    for (ix, iz) in cells:
+        for y in range(F, F + high):
+            if axis:
+                _put(w, t, ix, y, iz, 'barrel', axis=axis)
+            else:
+                _put(w, t, ix, y, iz, 'barrel')
+
+
+# ---- tall (interior 6 x 8; stair ix 3..5 iz 5..7; breast ix 5 iz 3..4)
+def tall_store(w, t, F):
+    _barrels(w, t, [(0, 6), (0, 7)], F, 2, axis='z')                     # cask rack
+    _barrels(w, t, [(1, 7)], F, 2, axis='x')
+    _barrels(w, t, [(0, 0), (1, 0), (0, 1)], F)
     _put(w, t, 0, F + 1, 0, 'barrel')
+    _barrels(w, t, [(3, 6), (5, 1)], F)                                  # (3, 6): under the stair
     for ix in (4, 5):
         _put(w, t, ix, F, 0, 'chest', facing='+z')
-    for iz in (2, 3):
+    for iz in (3, 4):
         _put(w, t, 0, F, iz, 'hay_block')
     _put(w, t, 0, F + 1, 3, 'hay_block')
-    _lantern(w, t, 2, F, 2)
+    _lantern(w, t, 2, F, 3)
 
 
-def room_hall(w, t, F, top):
+def tall_hall(w, t, F):
     for iz in (1, 2, 3, 4):                                              # long table
         _put(w, t, 1, F, iz, 'spruce_slab', half='top')
         _put(w, t, 0, F, iz, 'spruce_stairs', facing='-x')               # benches
         if iz < 4:
             _put(w, t, 2, F, iz, 'spruce_stairs', facing='+x')
-    _put(w, t, 1, F, 5, 'spruce_stairs', facing='+z')                    # lord's seat at the head
+    _put(w, t, 1, F, 5, 'spruce_stairs', facing='+z')                    # lord's seat
     for iz in (1, 3):
         _put(w, t, 1, F + 1, iz, 'candle', lit=True)
-    for iz in range(0, 4):                                               # runner: stair -> front
+    for iz in range(0, 4):                                               # runner
         _put(w, t, 3, F, iz, 'red_carpet')
     _put(w, t, 0, F, 6, 'chest', facing='+x')                            # sideboard
     _put(w, t, 0, F, 7, 'barrel')
@@ -403,12 +447,12 @@ def room_hall(w, t, F, top):
     _lantern(w, t, 1, F, 6)
 
 
-def room_chamber(w, t, F, top):
+def tall_chamber(w, t, F):
     w.bed(t.X(1), F, t.Z(1), 'red_bed', '-x')                            # head at the left wall
-    _put(w, t, 0, F, 2, 'barrel')                                        # night stand
-    _put(w, t, 0, F + 1, 2, 'candle', lit=True)
+    _put(w, t, 0, F, 0, 'barrel')                                        # night stand
+    _put(w, t, 0, F + 1, 0, 'candle', lit=True)
     _put(w, t, 2, F, 1, 'chest', facing='+x')                            # chest at the foot
-    for iz in (5, 6):                                                    # wardrobe
+    for iz in (6, 7):                                                    # wardrobe
         for y in (F, F + 1):
             _put(w, t, 0, y, iz, 'spruce_planks')
             _put(w, t, 1, y, iz, 'spruce_trapdoor', open=True, facing='-x')
@@ -418,157 +462,155 @@ def room_chamber(w, t, F, top):
     _put(w, t, 3, F, 0, 'dark_oak_slab', half='top')                     # writing desk
     _put(w, t, 3, F + 1, 0, 'candle', lit=True)
     _put(w, t, 3, F, 1, 'dark_oak_stairs', facing='+z')                  # chair
-    _lantern(w, t, 2, F, 2)
+    _lantern(w, t, 2, F, 4)
 
 
-def room_study(w, t, F, top):
-    for iz in (5, 6):                                                    # bookshelves
+def tall_study(w, t, F):
+    for iz in (3, 4):                                                    # bookshelves
         for y in (F, F + 1, F + 2):
             _put(w, t, 0, y, iz, 'bookshelf')
-    _put(w, t, 1, F, 0, 'crafting_table')
-    _put(w, t, 2, F, 0, 'dark_oak_slab', half='top')                     # desk
-    _put(w, t, 3, F, 0, 'dark_oak_slab', half='top')
+    _put(w, t, 1, F, 7, 'crafting_table')
+    for ix in (2, 3):                                                    # desk
+        _put(w, t, ix, F, 0, 'dark_oak_slab', half='top')
     _put(w, t, 2, F + 1, 0, 'candle', lit=True)
     _put(w, t, 2, F, 1, 'dark_oak_stairs', facing='+z')                  # chair
-    for iz in (2, 3):
-        _put(w, t, 4, F, iz, 'armor_stand', facing='-x')                 # armoury
-    _put(w, t, 4, F, 0, 'chest', facing='+z')
-    _put(w, t, 0, F, 2, 'barrel')
+    for iz in (1, 2):
+        _put(w, t, 5, F, iz, 'armor_stand', facing='-x')                 # armoury
+    _put(w, t, 1, F, 0, 'chest', facing='+z')
     _lantern(w, t, 2, F, 3)
 
 
-def room_garret(w, t, F, top):
+def tall_garret(w, t, F):
     for foot, face in ((2, '-z'), (4, '-z'), (5, '+z')):                 # bunks along the eave
         w.bed(t.X(0), F, t.Z(foot), 'blue_bed', face)
-    for (ix, iz) in [(1, 7), (2, 7)]:
-        _put(w, t, ix, F, iz, 'hay_block')
+    for ix in (1, 2):
+        _put(w, t, ix, F, 7, 'hay_block')
     _put(w, t, 1, F + 1, 7, 'hay_block')
     _put(w, t, 1, F, 0, 'chest', facing='+z')
     _put(w, t, 4, F, 0, 'chest', facing='+z')
-    _put(w, t, 3, F + 4, 3, 'lantern', hanging=True)
+    _put(w, t, 2, t.top + 6, 3, 'lantern', hanging=True)                # under the ridge
 
 
-ROOM_FN = dict(store=room_store, hall=room_hall, chamber=room_chamber, study=room_study,
-               garret=room_garret)
-HEARTHS = ('hall', 'chamber')
+# ---- short (interior 6 x 6; stair ix 0..2 iz 0..2; breast ix 5 iz 2..3)
+def short_store(w, t, F):
+    _barrels(w, t, [(0, 5), (1, 5)], F, 2, axis='x')                     # cask rack
+    _barrels(w, t, [(5, 5), (2, 2)], F)                                  # (2, 2): under the stair
+    _put(w, t, 5, F + 1, 5, 'barrel')
+    for ix in (4, 5):
+        _put(w, t, ix, F, 0, 'chest', facing='+z')
+    for ix in (3, 4):
+        _put(w, t, ix, F, 5, 'hay_block')
+    _put(w, t, 3, F + 1, 5, 'hay_block')
+    _lantern(w, t, 3, F, 3)
+
+
+def short_hall(w, t, F):
+    for ix in (1, 2, 3):                                                 # table + bench
+        _put(w, t, ix, F, 4, 'spruce_slab', half='top')
+        _put(w, t, ix, F, 5, 'spruce_stairs', facing='+z')
+    _put(w, t, 0, F, 4, 'spruce_stairs', facing='-x')                    # lord's seat
+    for ix in (1, 3):
+        _put(w, t, ix, F + 1, 4, 'candle', lit=True)
+    for ix in (2, 3):
+        _put(w, t, ix, F, 3, 'red_carpet')
+    _put(w, t, 5, F, 5, 'chest', facing='-x')                            # sideboard
+    _put(w, t, 5, F, 0, 'barrel')
+    _put(w, t, 5, F + 1, 0, 'candle', lit=True)
+    _lantern(w, t, 2, F, 4)
+
+
+def short_chamber(w, t, F):
+    w.bed(t.X(3), F, t.Z(4), 'red_bed', '+z')                            # head at the back wall
+    _put(w, t, 2, F, 5, 'barrel')                                        # night stand
+    _put(w, t, 2, F + 1, 5, 'candle', lit=True)
+    _put(w, t, 3, F, 3, 'chest', facing='-z')                            # chest at the foot
+    for y in (F, F + 1):                                                 # wardrobe
+        _put(w, t, 5, y, 5, 'spruce_planks')
+        _put(w, t, 4, y, 5, 'spruce_trapdoor', open=True, facing='+x')
+    for iz in (3, 4):                                                    # rug
+        _put(w, t, 1, F, iz, 'red_carpet')
+    _put(w, t, 5, F, 1, 'dark_oak_slab', half='top')                     # writing desk
+    _put(w, t, 5, F + 1, 1, 'candle', lit=True)
+    _put(w, t, 4, F, 1, 'dark_oak_stairs', facing='-x')                  # chair
+    _lantern(w, t, 1, F, 4)
+
+
+def short_garret(w, t, F):
+    w.bed(t.X(2), F, t.Z(5), 'blue_bed', '-x')                           # bunks along the eave
+    w.bed(t.X(3), F, t.Z(5), 'blue_bed', '+x')
+    w.bed(t.X(3), F, t.Z(4), 'blue_bed', '+x')
+    _put(w, t, 5, F, 5, 'hay_block')
+    _put(w, t, 5, F, 4, 'hay_block')
+    _put(w, t, 4, F, 0, 'chest', facing='+z')
+    _put(w, t, 2, t.top + 6, 2, 'lantern', hanging=True)                # under the ridge
+
+
+ROOM_FN = {('tall', 'store'): tall_store, ('tall', 'hall'): tall_hall,
+           ('tall', 'chamber'): tall_chamber, ('tall', 'study'): tall_study,
+           ('tall', 'garret'): tall_garret,
+           ('short', 'store'): short_store, ('short', 'hall'): short_hall,
+           ('short', 'chamber'): short_chamber, ('short', 'garret'): short_garret}
 
 
 # ================================================================ whole tower
-def tower_house(w, x0, z0, g, h):
-    """Fitted-out tower house at corner (x0, z0), ground floor walking at
-    g, wall height h (TALL_H or SHORT_H). Returns an info dict for labels
-    and check()."""
-    t, ridge_y = shell(w, x0, z0, g, h)
-    rooms = ROOMS_TALL if t.n == 4 else ROOMS_SHORT
-    assert len(rooms) == t.n + 1, (h, rooms)
+def tower_house(w, x0, z0, g, size):
+    """Fitted-out kit tower house ('tall' or 'short') with its front-left
+    wall corner at (x0, z0) and the ground floor walking at g. Returns an
+    info dict for labels and check_tower()."""
+    t = shell(w, x0, z0, g, size)
+    rooms = t.spec['rooms']
+    assert len(rooms) == t.n + 1, (size, rooms)
     slabs(w, t)
-    windows(w, t)
-    chimney(w, t, ridge_y, [k for k, r in enumerate(rooms) if r in HEARTHS])
+    chimney(w, t, [k for k, r in enumerate(rooms) if r in HEARTHS])
     closets(w, t)
     path = stair(w, t)
+    rails(w, t, path)
     for k, r in enumerate(rooms):
-        ROOM_FN[r](w, t, t.floors[k], k == t.n - 1)
-    # keep the front door (concept 6 puts it at the front centre)
-    return dict(t=t, ridge_y=ridge_y, rooms=rooms, path=path)
+        ROOM_FN[(size, r)](w, t, t.floors[k])
+    return dict(t=t, rooms=rooms, path=path)
 
 
+def check_tower(w, info):
+    t = info['t']
+    solid = {t.W(c) for c in t.breast} | {t.W(t.spec['newel'])}
+    return check_stair(w, info['path'], t.floors, t.floors,
+                       {t.W(c) for c in t.interior()}, solid,
+                       f'{t.size} tower house ({t.h}-row walls, {t.n} storeys + garret)',
+                       local=t.L)
+
+
+# ================================================================ site
 def pad(w, x0, x1, z0, z1, g, depth=3):
-    """Flat grass pad with a stone-brick apron round the tower; the ground
-    surface is at g."""
+    """Flat grass pad; the ground surface is at g."""
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             w.fill(x, g - depth, z, x, g - 2, z, 'dirt')
             w.put(x, g - 1, z, 'grass_block')
 
 
-def apron(w, t, width=1):
-    for x in range(t.x0 - width, t.x1 + width + 1):
-        for z in range(t.z0 - width, t.z1 + width + 1):
-            if not (t.x0 <= x <= t.x1 and t.z0 <= z <= t.z1):
-                w.put(x, t.g - 1, z, 'stone_bricks')
-    w.put((t.x0 + t.x1) // 2, t.g - 1, t.z0 - 1, 'smooth_stone')
+def apron(w, x0, x1, z0, z1, g, width=1):
+    """Stone-brick apron round a rectangle, at ground level."""
+    for x in range(x0 - width, x1 + width + 1):
+        for z in range(z0 - width, z1 + width + 1):
+            if not (x0 <= x <= x1 and z0 <= z <= z1):
+                w.put(x, g - 1, z, 'stone_bricks')
 
 
-# ================================================================ checks
-def _is_air_like(w, p):
-    """Can a player's body occupy p? (air, carpet, candles, lanterns.)"""
-    b = w.blocks.get(p)
-    return b is None or b.name in ('red_carpet', 'blue_carpet', 'candle', 'lantern')
-
-
-def check(w, info):
-    """Walk the stair from ground to garret; check rise and headroom; check
-    every floor slab outside the stair opening is exactly 2 solid blocks.
-    Returns report lines; raises AssertionError on a failure."""
-    t, path = info['t'], info['path']
-    lines, bad = [], []
-    prev = None
-    for n, (c, s, kind) in enumerate(path):
-        p = t.at(c[0], s, c[1])
-        below = w.blocks.get((p[0], s - 1, p[2]))
-        if below is None:
-            bad.append(f'#{n} {c} y={s}: nothing to stand on')
-        head = [_is_air_like(w, (p[0], y, p[2])) for y in (s, s + 1)]
-        if not all(head):
-            bad.append(f'#{n} {c} y={s}: headroom < 2')
-        free = 0
-        while _is_air_like(w, (p[0], s + free, p[2])) and free < 8:
-            free += 1
-        if prev is not None:
-            rise = s - prev[1]
-            adj = abs(c[0] - prev[0][0]) + abs(c[1] - prev[0][1]) == 1
-            if rise > 1 or rise < 0 or not adj:
-                bad.append(f'#{n} {c}: rise {rise}, adjacent {adj}')
-        lines.append(f'  {n:2d} {kind:6s} cell {c}  walk y={s:3d} (g{s - t.g:+d})  '
-                     f'clear above {free}')
-        prev = (c, s)
-    # each landing below the garret must open onto the room floor
-    for k, F in enumerate(t.floors[:-1]):
-        land = [c for (c, s, kind) in path if kind == f'land{k}']
-        ok = False
-        for c in land:
-            for e in ROOM_SIDE.get(c, []):
-                q = t.at(e[0], F, e[1])
-                if _is_air_like(w, q) and _is_air_like(w, (q[0], F + 1, q[2])) and \
-                        w.blocks.get((q[0], F - 1, q[2])) is not None:
-                    ok = True
-        if not ok:
-            bad.append(f'storey {k}: landing {land} does not open onto the floor')
-    # slabs
-    stair_cells = set(RING) | {NEWEL}
-    breast = {(BREAST_X, iz) for iz in range(BREAST_Z[0], BREAST_Z[1] + 1)}
-    slab_lines = []
-    for k, F in enumerate(t.floors):
-        n_ok, opening = 0, []
-        for ix in range(IW):
-            for iz in range(ID):
-                if (ix, iz) in breast or (ix, iz) == NEWEL:
-                    continue
-                two = all(_solid_full(w, t.at(ix, y, iz)) for y in (F - 2, F - 1))
-                if not two:
-                    if (ix, iz) in stair_cells:
-                        opening.append((ix, iz))
-                        left = [w.get(*t.at(ix, y, iz)) for y in (F - 2, F - 1)]
-                        if any(b is not None and b.name != MAT['tread'] for b in left):
-                            bad.append(f'floor {k} cell {(ix, iz)}: 1-block shelf in the opening')
-                        continue
-                    bad.append(f'floor {k} cell {(ix, iz)} not 2 solid blocks')
-                    continue
-                if k > 0 and _solid_full(w, t.at(ix, F - 3, iz)) and \
-                        w.get(*t.at(ix, F - 3, iz)).name in (MAT['stone_slab'] + MAT['timber_slab']):
-                    bad.append(f'floor {k} cell {(ix, iz)} thicker than 2')
-                    continue
-                n_ok += 1
-        slab_lines.append(f'  floor {k} (walk g{F - t.g:+d}, slab y={F - 2},{F - 1}): '
-                          f'{n_ok} cells 2 thick; stair opening {sorted(opening)}')
-    rises = [b[1] - a[1] for a, b in zip(path, path[1:])]
-    head_min = min(int(l.split('clear above ')[1]) for l in lines)
-    out = [f'Stair check, {t.h}-high tower ({t.n} storeys + garret): '
-           f'{len(path)} cells, rises {sorted(set(rises))}, min clear headroom {head_min}']
-    out += lines + ['Slab check:'] + slab_lines
-    out.append('RESULT: ' + ('PASS' if not bad else 'FAIL'))
-    out += ['  ' + b for b in bad]
-    if bad:
-        print('\n'.join(out))
-        raise AssertionError('tower-house interior check failed')
-    return out
+def open_roof(w, t, side):
+    """For cutaways: take off the roof slope on `side` ('-x', '-z' or '+z')
+    inside the walls, so the garret shows. Chimney stack and turrets stay."""
+    keep = set()
+    for name in t.spec['kit']['turrets']:
+        fx = t.x0 - 1 if name[1] == 'l' else t.x1 - 1
+        fz = t.z0 - 1 if name[0] == 'f' else t.z1 - 1
+        keep |= {(x, z) for x in range(fx - 1, fx + 4) for z in range(fz - 1, fz + 4)}
+    keep |= {t.W(c) for c in t.breast}
+    for (x, y, z), b in list(w.items()):
+        if y <= t.top or (x, z) in keep:
+            continue
+        if not (t.x0 < x < t.x1 and t.z0 < z < t.z1):
+            continue
+        near = {'-x': x < t.X(t.IW // 2), '-z': z < t.Z(t.ID // 2),
+                '+z': z >= t.Z(t.ID // 2)}[side]
+        if near and b.name in (K.SLATE, K.ROOF):
+            w.remove(x, y, z)
