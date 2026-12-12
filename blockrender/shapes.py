@@ -872,6 +872,42 @@ def s_cake(world, pos, b, mat, cam):
     return box(world, pos, mat, b, (1 / 16, 0, 1 / 16), (15 / 16, 8 / 16, 15 / 16), cull=False)
 
 
+def s_lever(world, pos, b, mat, cam):
+    """Lever on the `wall` side of its cell (default '+z'): a small cobble
+    base plate on the wall and a handle tilted up out of it (on=True tilts
+    it down)."""
+    w = b.get('wall', '+z')
+    th = 3 / 16
+    up = not b.get('on', False)
+    base = {'+z': ((5 / 16, 4 / 16, 1 - th), (11 / 16, 12 / 16, 1)),
+            '-z': ((5 / 16, 4 / 16, 0), (11 / 16, 12 / 16, th)),
+            '+x': ((1 - th, 4 / 16, 5 / 16), (1, 12 / 16, 11 / 16)),
+            '-x': ((0, 4 / 16, 5 / 16), (th, 12 / 16, 11 / 16))}[w]
+    q = box(world, pos, mat, b, *base, tex=mat.texture('base'), cull=False)
+    d = np.array(DIRS[w], float)
+    h = mat.texture('handle')
+    # handle: three short steps out from the plate and up (or down)
+    for k in range(3):
+        c = np.array([.5, .5, .5]) + d * (.5 - th - (k + .5) * .1)
+        c[1] = .5 + (1 if up else -1) * (k + .5) * .1
+        lo, hi = c - (.04, .06, .04), c + (.04, .06, .04)
+        q += box(world, pos, mat, b, tuple(lo), tuple(hi), tex=h, cull=False)
+    return q
+
+
+def s_chain(world, pos, b, mat, cam):
+    """Chain: a thin vertical run of iron links through the cell (hangs a
+    lantern or a chandelier from a beam)."""
+    q = []
+    for k in range(4):
+        y0 = k / 4
+        if k % 2:
+            q += box(world, pos, mat, b, (.44, y0, .47), (.56, y0 + .25, .53), cull=False)
+        else:
+            q += box(world, pos, mat, b, (.47, y0, .44), (.53, y0 + .25, .56), cull=False)
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
@@ -885,6 +921,7 @@ SHAPES = {
     'log_pile': s_log_pile, 'chopping_block': s_chopping_block, 'pot': s_pot,
     'oriented': s_oriented, 'brewing_stand': s_brewing_stand, 'item_frame': s_item_frame,
     'anvil': s_anvil, 'grindstone': s_grindstone, 'cake': s_cake,
+    'lever': s_lever, 'chain': s_chain,
 }
 
 

@@ -321,6 +321,8 @@ block('purple_carpet', T.purple_wool, shape='carpet', opaque=False)
 block('green_carpet', T.green_wool, shape='carpet', opaque=False)
 block('yellow_carpet', T.yellow_wool, shape='carpet', opaque=False)
 block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
+block('lever', {'base': T.cobblestone, 'handle': T.stick}, shape='lever', opaque=False)
+block('chain', T.iron_dark, shape='chain', opaque=False)
 
 # --------------------------------------------------------------- enchanting room / bell tower
 block('purple_stained_glass', T.purple_glass, translucent=True, opaque=False, outline=False)
