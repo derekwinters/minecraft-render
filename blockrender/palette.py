@@ -262,3 +262,10 @@ STAIRS_FOR.update({'bricks': 'brick_stairs', 'mud_bricks': 'mud_brick_stairs'})
 # --------------------------------------------------------------- concrete (flat colours, for plans and markers)
 for _c in ('white', 'yellow', 'orange', 'lime', 'light_blue', 'magenta', 'red'):
     block(f'{_c}_concrete', getattr(T, f'{_c}_concrete'))
+
+# --------------------------------------------------------------- banners / storage
+block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
+                     'bar': T.log_side}, shape='banner', opaque=False)
+block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
+                      'bar': T.log_side}, shape='banner', opaque=False)
+block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})

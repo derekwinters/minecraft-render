@@ -950,3 +950,72 @@ lime_concrete = _concrete('lime_concrete', (94, 169, 24))
 light_blue_concrete = _concrete('light_blue_concrete', (36, 137, 199))
 magenta_concrete = _concrete('magenta_concrete', (169, 48, 159))
 red_concrete = _concrete('red_concrete', (142, 33, 33))
+
+# ---------------------------------------------------------------- banners / barrel
+def banner(base, emblem, half='upper', name='banner'):
+    """Hanging cloth banner, two blocks tall: `half` is 'upper' or 'lower'.
+    Plain field with a darker edge, a pale chevron and a central lozenge;
+    the lower half ends in a swallowtail notch (transparent)."""
+    rng = rng_for(name + half)
+    t = np.zeros((2 * N, N, 4), np.float32)
+    t[..., :3] = base
+    t[..., 3] = 255
+    t[..., :3] += rng.uniform(-5, 5, (2 * N, N, 1))
+    for r in range(0, 2 * N, 3):                       # faint weave
+        t[r, :, :3] -= 6
+    t[:, 0:1, :3] -= 34; t[:, N - 1:, :3] -= 34       # hem
+    t[0:2, :, :3] -= 26
+    t[27:29, :, :3] -= 20
+    em = np.array(emblem, np.float32)
+    for c in range(N):                                 # chevron
+        r = 12 + abs(c - 7.5) * -0.9 + 6
+        for rr in range(int(r), int(r) + 3):
+            if 2 <= c <= N - 3 and 0 <= rr < 2 * N:
+                t[rr, c, :3] = em + rng.uniform(-6, 6)
+    yy, xx = np.mgrid[0:2 * N, 0:N]
+    loz = (abs(yy - 7.5) / 3.8 + abs(xx - 7.5) / 2.8) <= 1   # lozenge
+    t[loz, :3] = em
+    for c in range(N):                                 # swallowtail notch
+        depth = max(0, 4 - abs(c - 7.5))
+        if depth > 0:
+            t[2 * N - int(round(depth)):, c, 3] = 0
+    t = np.clip(t, 0, 255).astype(np.uint8)
+    return t[:N] if half == 'upper' else t[N:]
+
+
+def red_banner(half='upper'):
+    return banner((168, 38, 36), (232, 214, 150), half, 'red_banner')
+
+
+def blue_banner(half='upper'):
+    return banner((44, 64, 140), (226, 222, 206), half, 'blue_banner')
+
+
+def barrel_side():
+    """Upright staves with two dark iron hoops."""
+    rng = rng_for('barrel_side')
+    t = solid((112, 78, 44))
+    noise(t, rng, 6)
+    for c in range(0, N, 4):
+        t[:, c, :3] -= 26
+        t[:, c + 1, :3] += 8
+    for r0 in (2, 12):
+        t[r0:r0 + 2, :, :3] = (58, 56, 60)
+        t[r0, :, :3] += 16
+    return done(t)
+
+
+def barrel_top():
+    """Round lid: plank disc inside a hoop ring."""
+    rng = rng_for('barrel_top')
+    t = solid((112, 78, 44))
+    noise(t, rng, 5)
+    for r in range(0, N, 4):
+        t[r, :, :3] -= 22
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(yy - 7.5, xx - 7.5)
+    t[(d > 5.6) & (d <= 7.2), :3] = (62, 58, 60)
+    t[(d > 5.6) & (d <= 6.2), :3] += 18
+    t[(d > 7.2)] = t[(d > 7.2)] * 0.85
+    t[7:9, 7:9, :3] = (40, 28, 18)
+    return done(t)
