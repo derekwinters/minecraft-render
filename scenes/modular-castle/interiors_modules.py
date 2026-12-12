@@ -56,14 +56,16 @@ GH_LADDER = (11, 4)         # right room, back wall: ladder up to the armory flo
 HALL_BAY = 3                # end bay depth at the door gable (x 2..4)
 HALL_LADDER = (2, 7)        # ladder in the bay, against the west gable
 HALL_DAIS = (11, 12)        # dais x range (1 block high), high table at x 11
-HALL_FIRES = (5, 10)        # fire breasts on the back wall (z 7); the stacks are at x 4, 10
+HALL_FIRES = (5, 10)        # fire breasts on the back wall (z 7), each right under a kit
+                            # stack (kit: west K.HALL_CHIMNEY_W -> x 5, east x 10)
 HALL_TABLES = ((6, 9), (3, 6))   # long tables: x range, table rows z
 HALL_BEAMS = (6, 9)         # tie beams (chandeliers) at these x, row g + 11
 # ---------------------------------------------------------------- wall towers (ESTIMATE)
-CORNER_LADDER = (1, -3)     # kit: ladder in the tower's outer-face corner
-INTERVAL_LADDER = (17, -2)  # kit: interval tower ladder
+CORNER_LADDER = (2, -2)     # kit v4: ladder in the tower's outer-face corner (kit builds it)
+CORNER_BARRELS = ((-2, -2), (-1, -2), (-2, -1))   # store: barrels 2 high
+INTERVAL_LADDER = (17, -2)  # kit: interval tower ladder (kit builds it)
 # ---------------------------------------------------------------- chapel (ESTIMATE)
-CH_DOOR_Z = 4               # door nave -> tower through x 7 and x 8 (tower west face centre)
+CH_DOOR_Z = 4               # kit's door nave -> tower (x 7 and x 8, tower middle row z 4)
 CH_LADDER = (10, 6)         # tower ladder on the back wall
 CH_STEP_Z = (12, 13)        # altar step (1 high) across the nave's far end
 CH_PEWS = (6, 8, 10)        # pew rows z (spruce stairs), aisle at x 4
@@ -244,9 +246,7 @@ def great_hall(w, cx0, cz0, g, p, door='-x'):
 
     zs = range(2, 8)
     inner = [at(x, z) for x in range(2, 13) for z in zs]
-    top = kinfo['top']
-    for x, z in inner:                  # open to the roof (catalog): drop the shell's
-        w.remove(x, top, z)             # 1-row cap over the interior
+    top = kinfo['top']                  # the kit leaves the hall open to the roof
     floor2(w, inner, g, GROUND)
     up = g + STOREY
     bay = [at(x, z) for x in range(2, 2 + HALL_BAY) for z in zs]
@@ -294,15 +294,12 @@ def great_hall(w, cx0, cz0, g, p, door='-x'):
             P(x, g, zt + side, 'spruce_stairs', facing='-z' if side < 0 else '+z')   # stays free
         for x in (tx0, tx1):
             P(x, g + 1, zt, 'candle', lit=True)
-    for xf, xstack in zip(HALL_FIRES, (4, 10)):                 # fires on the back wall
-        P(xf, g, 7, 'campfire')
+    for xf in HALL_FIRES:                                       # fires on the back wall,
+        P(xf, g, 7, 'campfire')                                 # each under a kit stack
         P(xf, g + 2, 7, 'polished_deepslate')                   # mantel
-        for y in range(g + 3, top + 1):
-            P(xf, y, 7, 'deepslate_bricks')                     # breast up to the stack
-        if xf != xstack:                                        # corbel the flue over to
-            P(xstack, top, 7, 'deepslate_bricks')               # the kit's stack
-            P(xstack, top - 1, 7, 'deepslate_bricks')
-        P(xf, g - 1, 6, 'polished_deepslate')                   # hearth stone
+        for y in range(g + 3, top + 1):                         # breast up the back wall to
+            P(xf, y, 7, 'deepslate_bricks')                     # the roof, where the stack
+        P(xf, g - 1, 6, 'polished_deepslate')                   # starts (top + 1); hearth
     for z in (3, 6):                                            # banners over the high table
         P(12, g + 5, z, K.BANNER, wall='+x')
     for x in (5, 9):                                            # and on the front wall
@@ -344,7 +341,7 @@ def great_hall(w, cx0, cz0, g, p, door='-x'):
         ('Screen, open at the passage', pt(4, g + 2, 2), 'left'),
         ('Ladder in the bay', pt(2, g + 2.5, 7), 'left'),
         ('Long tables with benches', pt(7, g + .5, 3), 'right'),
-        ('Fireplace under the chimney stack', pt(10, g + .5, 7), 'right'),
+        ('Fire breasts (deepslate) up to both stacks', pt(5, g + 8, 7), 'left'),
         ('High table on a 1-block dais', pt(11, g + 1.5, 4), 'right'),
         ('Banners over the high table', pt(12, g + 5, 3), 'right'),
         ('Chandelier: lanterns on chains from a tie beam', pt(9, top - 2.6, 3), 'right'),
@@ -355,9 +352,9 @@ def great_hall(w, cx0, cz0, g, p, door='-x'):
 # ================================================================ wall towers
 def corner_tower(w, cx0, cz0, g, p, n=K.TOWER_STOREYS):
     """kit.corner_tower at the front-left corner of ward cell (cx0, cz0),
-    with curtain stubs on both sides (so the walk and lobby doors connect).
-    Ground = store, storey 1 (walk level = wall walk g + 6) = guard post /
-    WORKER'S BUNK; the kit's ladder is carried on through the deck slab."""
+    with curtain stubs on both sides (so the walk doors connect). Ground =
+    store, storey 1 (walk level = wall walk g + 6) = guard post / WORKER'S
+    BUNK; the kit's ladder runs through both slabs to the deck."""
     at = A(cx0, cz0)
     box = K.corner_box(cx0, cz0, 'front', 'start')
     for side in ('front', 'left'):
@@ -370,8 +367,7 @@ def corner_tower(w, cx0, cz0, g, p, n=K.TOWER_STOREYS):
     floor2(w, inner, g, GROUND)
     top = kinfo['top']
     deck = top + 1
-    col = at(*CORNER_LADDER)
-    ladder(w, col, g, deck - 1, '-z')
+    col = at(*CORNER_LADDER)            # the kit's ladder, through both slabs to the deck
 
     def P(x, y, z, name, **kw):
         X, Z = at(x, z)
@@ -380,49 +376,50 @@ def corner_tower(w, cx0, cz0, g, p, n=K.TOWER_STOREYS):
     def pt(x, y, z):
         return (cx0 + x + .5, y, cz0 + z + .5)
 
-    # ground: store
-    for x, z in ((-3, -3), (-2, -3), (-3, -2)):
+    # ground: store (interior x -2..2, z -2..2; the kit's ground door is in the
+    # inner corner (3, 3), its passage (2, 3) enters at (2, 2))
+    for x, z in CORNER_BARRELS:
         P(x, g, z, 'barrel')
         P(x, g + 1, z, 'barrel')
-    P(-3, g, 0, 'chest', facing='+x')
-    P(-3, g, 1, 'chest', facing='+x')
-    P(-1, g, -3, 'hay_block')
-    lantern(w, *at(-1, -1)[:1], g + CLEAR - 1, at(-1, -1)[1])
-    # storey 1: worker's bunk
+    P(-2, g, 1, 'chest', facing='+x')
+    P(-2, g, 2, 'chest', facing='+x')
+    P(0, g, -2, 'hay_block')
+    lantern(w, *at(0, 0)[:1], g + CLEAR - 1, at(0, 0)[1])
+    # storey 1: worker's bunk (both walk doors arrive at (2, 1..2) and (1..2, 2))
     up = g + STOREY
-    w.bed(*at(-2, -3)[:1], up, at(-2, -3)[1], WORKER_BED, '-x')  # head in the corner
-    P(-3, up, -1, 'chest', facing='+x')
-    P(-3, up, 0, 'barrel')
-    P(-3, up + 1, 0, 'candle', lit=True)
-    P(-1, up, -3, 'crafting_table')
-    lantern(w, *at(-1, -1)[:1], up + CLEAR - 1, at(-1, -1)[1])
+    w.bed(*at(-1, -2)[:1], up, at(-1, -2)[1], WORKER_BED, '-x')  # head in the corner
+    P(-2, up, 0, 'chest', facing='+x')
+    P(-2, up, 1, 'barrel')
+    P(-2, up + 1, 1, 'candle', lit=True)
+    P(0, up, -2, 'crafting_table')
+    lantern(w, *at(0, 0)[:1], up + CLEAR - 1, at(0, 0)[1])
     floors = [g + STOREY * k for k in range(1, n + 1)]
     info = dict(kind='corner_tower', g=g, F=up, kit=kinfo, box=box, pt=pt, top=top,
                 ladders=[(f'ground -> deck ({n} slabs)', col, g, deck)],
                 slabs=[(f'floor g+{F - g}', inner, F, {col}, set()) for F in floors] +
                       [('ground floor', inner, g, set(), set())],
                 walks=[])
-    worker(info, "Corner tower: worker's bunk", up, inner, at(1, 1),
-           [('bed', at(-2, -3)), ('chest', at(-3, -1)), ('barrel', at(-3, 0)),
-            ('crafting table', at(-1, -3)), ('ladder', col)],
-           [("Worker's bunk: bed (set spawn)", pt(-2.5, up + .6, -3), 'left'),
-            ('Chest', pt(-3, up + .9, -1), 'left'),
-            ('Barrel + candle', pt(-3, up + 1.2, 0), 'left'),
-            ('Crafting table', pt(-1, up + 1, -3), 'right'),
-            ('Lantern', pt(-1, up + 3.3, -1), 'right'),
-            ('Ladder to the deck', pt(1, up + 2, -3), 'right'),
-            ('Way in from both walk doors (walls cut away)', pt(1, up, 1), 'right')],
+    worker(info, "Corner tower: worker's bunk", up, inner, at(2, 2),
+           [('bed', at(-2, -2)), ('chest', at(-2, 0)), ('barrel', at(-2, 1)),
+            ('crafting table', at(0, -2)), ('ladder', col)],
+           [("Worker's bunk: bed (set spawn)", pt(-1.5, up + .6, -2), 'left'),
+            ('Chest', pt(-2, up + .9, 0), 'left'),
+            ('Barrel + candle', pt(-2, up + 1.2, 1), 'left'),
+            ('Crafting table', pt(0, up + 1, -2), 'right'),
+            ('Lantern', pt(0, up + 3.3, 0), 'right'),
+            ('Ladder to the deck', pt(2, up + 2, -2), 'right'),
+            ('Way in from both walk doors (walls cut away)', pt(2, up, 2), 'right')],
            {'x': (x0, x1 - 1), 'z': (z0, z1 - 1), 'y': (up - 2, up + CLEAR - 1)},
            cam='back-right')
     info['labels'] = [
-        ("Worker's bunk (storey 1 = wall-walk level)", pt(-2.5, up + .6, -3), 'left'),
-        ('Chest, barrel + candle', pt(-3, up + 1, -1), 'left'),
-        ('2-block floor (g+4, g+5)', pt(-3, up - 1, -1), 'left'),
-        ('Ground: store (barrels, chests, hay)', pt(-3, g + 1.5, -2), 'left'),
-        ('Ladder in the outer corner', pt(1, g + 2, -3), 'right'),
-        ('Hatch through the deck slab', pt(1, deck - 1, -3), 'right'),
-        ('Way in from both walk doors (g+6, cut away)', pt(1, up, 1), 'right'),
-        ('Way in from the ground door (cut away)', pt(1, g, 1), 'right'),
+        ("Worker's bunk (storey 1 = wall-walk level)", pt(-1.5, up + .6, -2), 'left'),
+        ('Chest, barrel + candle', pt(-2, up + 1, 0.5), 'left'),
+        ('2-block floor (g+4, g+5)', pt(-2, up - 1, 2), 'left'),
+        ('Ground: store (barrels, chests, hay)', pt(-2, g + 1.5, -1), 'left'),
+        ('Ladder (kit) in the outer corner', pt(2, g + 2, -2), 'right'),
+        ('Ladder through the deck slab', pt(2, deck - 1, -2), 'right'),
+        ('Way in from both walk doors (g+6, cut away)', pt(2, up, 2), 'right'),
+        ('Way in from the ground door (cut away)', pt(2, g, 2), 'right'),
     ]
     return info
 
@@ -430,7 +427,7 @@ def corner_tower(w, cx0, cz0, g, p, n=K.TOWER_STOREYS):
 def interval_tower(w, cx0, cz0, g, p):
     """kit.interval_tower on the seam after cell (cx0, cz0) (front side), with
     curtain stubs on both sides. Ground = small store, storey 1 = tiny
-    WORKER'S BUNK ROOM; ladder (kit) carried on through the deck slab."""
+    WORKER'S BUNK ROOM; the kit's ladder runs through both slabs to the deck."""
     at = A(cx0, cz0)
     box = K.interval_box(cx0, cz0, 'front')
     K.curtain(w, cx0, cz0, g, p, 'front', u0=8, u1=15, skip=[box])
@@ -442,8 +439,7 @@ def interval_tower(w, cx0, cz0, g, p):
     floor2(w, inner, g, GROUND)
     top = kinfo['top']
     deck = top + 1
-    col = at(*INTERVAL_LADDER)
-    ladder(w, col, g, deck - 1, '-z')
+    col = at(*INTERVAL_LADDER)          # the kit's ladder, through both slabs to the deck
 
     def P(x, y, z, name, **kw):
         X, Z = at(x, z)
@@ -513,9 +509,7 @@ def chapel(w, cx0, cz0, g, p):
         return (cx0 + x + .5, y, cz0 + z + .5)
 
     # ---- nave, interior x 2..6, z 4..13
-    nave = [at(x, z) for x in range(2, 7) for z in range(4, 14)]
-    for x, z in nave:                   # open to the roof: drop the shell's 1-row cap
-        w.remove(x, g + K.NAVE[2] - 1, z)
+    nave = [at(x, z) for x in range(2, 7) for z in range(4, 14)]   # kit: open to the roof
     floor2(w, nave, g, GROUND)
     for z in range(4, CH_STEP_Z[0]):
         P(4, g, z, 'red_carpet')                                # aisle
@@ -531,12 +525,7 @@ def chapel(w, cx0, cz0, g, p):
     for z in CH_PEWS:
         for x in (2, 3, 5, 6):
             P(x, g, z, 'spruce_stairs', facing='-z')
-    # door nave -> tower (through the nave wall x 7 and the tower's west face x 8)
-    for x in (7, 8):
-        X, Z = at(x, CH_DOOR_Z)
-        w.clear(X, g, Z, X, g + 1, Z)
-    X, Z = at(8, CH_DOOR_Z)
-    w.door(X, g, Z, K.DOOR, facing='-x', hinge='left')
+    # door nave -> tower: the kit's (x 7..8, z CH_DOOR_Z), checked below
     # ---- tower
     cells = chamfered(cx0 + 8, cx0 + 14, cz0 + 1, cz0 + 7, K.CHAPEL_CH)
     inner = sorted(set(cells) - set(ring(cells)))
@@ -571,8 +560,9 @@ def chapel(w, cx0, cz0, g, p):
                 walks=[('nave door -> aisle -> altar step',
                         [(*at(4, z), g) for z in range(4, CH_STEP_Z[0])] +
                         [(*at(4, CH_STEP_Z[0]), g + 1)]),
-                       ('nave -> tower door -> vestry',
-                        [(*at(6, CH_DOOR_Z + 1), g), (*at(6, CH_DOOR_Z), g)])])
+                       ('nave -> tower door (kit, x 8)',
+                        [(*at(x, CH_DOOR_Z), g) for x in (6, 7)]),
+                       ('tower door -> vestry', [(*at(x, CH_DOOR_Z), g) for x in (9, 10)])])
     worker(info, "Chapel tower: priest's cell", up, inner, col,
            [('bed', at(9, 3)), ('chest', at(9, 5)), ('crafting table', at(13, 3)),
             ('barrel', at(12, 6))],

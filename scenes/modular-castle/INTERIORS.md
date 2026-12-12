@@ -254,7 +254,7 @@ so the player can sleep anywhere and set the spawn point there.
 |---|---|---|---|
 | Gatehouse | gatekeeper's room = left guard room, x 2..4, z 0..4 | ground (g) | bed (2, 3..4), chest (4, 4), barrel + candle (3, 4), crafting table (2, 0), barrel (4, 0), lantern; door into the gate passage at (5, 2) |
 | Great hall | gallery room over the end bay, x 2..3, z 2..7 | g+6 | crafting table (2, 2), bed (2, 3..4), chest (2, 5), barrel + candle (2, 6), lantern on the gallery rail (4, 4); ladder arrives at (2, 7) |
-| Corner tower | worker's bunk / guard post | storey 1 (g+6 = wall walk) | bed (-3..-2, -3), chest (-3, -1), barrel + candle (-3, 0), crafting table (-1, -3), lantern |
+| Corner tower | worker's bunk / guard post | storey 1 (g+6 = wall walk) | bed (-2..-1, -2), chest (-2, 0), barrel + candle (-2, 1), crafting table (0, -2), lantern |
 | Interval tower | tiny bunk room, 3 x 4 | storey 1 (g+6) | bed (15, -2..-1), chest (16, -2), barrel + candle (15, 0), lantern |
 | Chapel | priest's / worker's cell in the bell tower | storey 1 (g+6) | bed (9, 3..4), chest (9, 5), crafting table (13, 3), barrel + candle (12, 6), lantern |
 
@@ -303,8 +303,8 @@ great_hall:
   door -> screens passage -> dais: 13 cells, rises [0, 1]
   gallery worker's room: 7 walkable cells; bed, chest, barrel, crafting table reachable
 corner_tower:
-  ground -> deck: ladder (1, -3) rungs y 1..12 (12 rungs), backed on -z, steps off at the deck
-  floors g+6 and g+12: 24 cells exactly 2 solid each, 1 opening [(1, -3)]; ground: 25
+  ground -> deck: ladder (2, -2) rungs y 1..12 (12 rungs), backed on -z, steps off at the deck
+  floors g+6 and g+12: 24 cells exactly 2 solid each, 1 opening [(2, -2)]; ground: 25
   worker's bunk: 20 walkable cells from the walk doors; everything reachable
 interval_tower:
   ground -> deck: ladder (17, -2) rungs y 1..12, backed on -z
@@ -313,7 +313,8 @@ interval_tower:
 chapel:
   vestry -> cell -> bell stage: ladder (10, 6) rungs y 1..12, backed on +z
   tower floors g+6, g+12: 20 cells exactly 2 solid, 1 opening [(10, 6)]; spire deck g+18: 21 cells
-  nave + tower ground: 71 cells; aisle -> altar step rises [0, 1]; nave -> tower door level
+  nave + tower ground: 71 cells; aisle -> altar step rises [0, 1];
+  nave -> kit door (8, 4) -> vestry level, 2 clear either side
   priest's cell: 16 walkable cells; everything reachable
 OVERALL: PASS
 ```
@@ -351,9 +352,7 @@ gate passage x 6..8 at ground; slabs g+4..5 (armory floor) and g+10..11
 Shell: kit great hall with the door on the west gable (`door='-x'`, as in the
 ward), interior x 2..12, z 2..7, one double-height storey. Fit-out:
 
-- **Open to the roof**: the kit shell caps the walls with a 1-row stone deck
-  over the interior (`castle_site.box`); the fit-out removes it over the
-  interior so the hall is open to the roof as the catalogue says.
+- **Open to the roof**: the kit leaves the hall open to the roof (no cap row).
 - **End bay** at the door gable, 3 deep (x 2..4):
   - ground: screens passage z 4..5 straight in from the door; buttery in
     front (cask rack (2, 2..3) 2 high, chest (3, 2)), pantry behind (barrels
@@ -368,11 +367,13 @@ ward), interior x 2..12, z 2..7, one double-height storey. Fit-out:
   (dark oak slabs) at x 11, z 3..6 with chairs (dark oak stairs) at x 12; two
   long tables x 6..9 at z 3 and z 6, benches on the wall side (z 2 and z 7),
   so the middle z 4..5 stays a free aisle in line with the door; candles.
-- **Fireplaces** on the back wall: breasts at x 5 and x 10 (z 7), campfire,
-  polished deepslate mantel at g+2, deepslate-brick breast to the wall top,
-  hearth stone in the floor. The x 10 breast is under the kit's stack; the
-  stack at x 4 is over the bay, so that fire sits at x 5 and its flue corbels
-  over to x 4 at the wall top (one block off; see "Deviations").
+- **Fireplaces** on the back wall, each directly under a kit chimney stack
+  (west x 5 = `kit.HALL_CHIMNEY_W`, east x 10; both stacks start at roof
+  level, top + 1): campfire at z 7, polished-deepslate mantel at g+2 and a
+  hearth stone in the floor in front, as in the tower houses. Above the
+  mantel a deepslate-brick chimney breast, 1 deep, runs up the back wall to
+  the wall top, where the stone-brick stack carries on through the roof. No
+  stepped flue.
 - Banners: two over the high table on the east gable, two on the front wall.
 - Chandeliers: dark oak tie beams across the hall at x 6 and x 9 (top wall
   row), two chains and a lantern on each (4 lanterns).
@@ -386,19 +387,18 @@ ward), interior x 2..12, z 2..7, one double-height storey. Fit-out:
 
 ## Corner tower (`interiors_modules.corner_tower`)
 
-Shell: kit corner tower 7 x 7 (2 storeys + deck, `n=2`; `n=3` gives the 3-storey
-variant), interior x -3..1, z -3..1; built with short curtain stubs on both
-sides so the walk doors and the ground lobby connect.
+Shell: kit v4 corner tower 7 x 7 at local -3..3 on both axes (2 storeys + deck,
+`n=2`; `n=3` gives the 3-storey variant), interior x -2..2, z -2..2; built
+with short curtain stubs on both sides so the walk doors connect.
 
 | Floor | Room |
 |---|---|
-| ground | store: barrels 2 high (-3..-2, -3), (-3, -2); chests (-3, 0..1); hay (-1, -3); lantern. Entry from the ground door via the curtain lobby at (1, 1) |
-| g+6 (= wall walk) | **worker's bunk / guard post**; entry from both walk doors at (1, 1) |
+| ground | store: barrels 2 high (-2..-1, -2), (-2, -1); chests (-2, 1..2); hay (0, -2); lantern. Entry from the kit's ground door in the inner corner (3, 3), through (2, 3) to (2, 2) |
+| g+6 (= wall walk) | **worker's bunk / guard post**; entry from both walk doors at (2, 1..2) and (1..2, 2) |
 | g+12 | deck |
 
-- Ladder: the kit's ladder at (1, -3) on the outer (-z) face, carried on
-  through the deck slab (the kit stopped it under the deck): rungs g..g+11,
-  1 x 1 hatches at g+4..5 and g+10..11.
+- Ladder: the kit's ladder at (2, -2) on the outer (-z) face, through both
+  slabs to the deck: rungs g..g+11, 1 x 1 hatches at g+4..5 and g+10..11.
 
 ## Interval tower (`interiors_modules.interval_tower`)
 
@@ -409,23 +409,22 @@ z -2..1; curtain stubs on both sides.
   hay (15, 0), lantern. Ground door on the ward side enters at (15..16, 1).
 - g+6: **tiny worker's bunk room**; the row z 1 stays clear between the two
   walk doors.
-- Ladder: kit ladder (17, -2) on the outer face, carried through the deck slab
-  (rungs g..g+11).
+- Ladder: the kit's ladder (17, -2) on the outer face, through both slabs to
+  the deck (rungs g..g+11).
 
 ## Chapel (`interiors_modules.chapel`)
 
 Shell: kit chapel, nave x 1..7, z 3..14 (interior x 2..6, z 4..13) and the
 octagonal bell tower x 8..14, z 1..7 (interior 19 cells), 3 storeys.
 
-- Nave: open to the roof (the shell's 1-row cap over the interior removed, as
-  in the hall). Red-carpet centre aisle x 4; pews (spruce stairs facing the
+- Nave: open to the roof (as built by the kit). Red-carpet centre aisle x 4; pews (spruce stairs facing the
   altar) at x 2..3 and 5..6 in rows z 6, 8, 10; altar step z 12..13 (polished
   andesite, 1 high); altar (chiseled stone bricks) at (4, 13) with a candle on
   it and two either side, a banner above; lectern at (5, 12) on the step. The
   rose windows are the kit's (gables, g+7..8).
-- Door nave -> tower: the kit has no tower door, so one is cut through the
-  nave wall (7, 4) and the tower's west face (8, 4) at g..g+1 (dark oak door
-  in the tower face).
+- Door nave -> tower: the kit's, through the nave wall (7, 4) and the
+  tower's west face (8, 4) at g..g+1 (dark oak door in the tower face,
+  chiseled lintel). The vestry keeps (9, 4) in front of it clear.
 - Tower ground (vestry): chest (13, 3), barrel (13, 5), armour stand as the
   vestment stand (12, 6), bench (11, 6), lantern.
 - Tower g+6: **priest's / worker's cell**.
@@ -449,10 +448,4 @@ portcullis winch and the chandeliers.
   doors; see ROOMS.md). The armory's yard stair, which clashed with the
   curtain at z 0..2, was dropped by the function-rooms thread; the armory is
   reached by the wall-walk doors and this ladder.
-- Great hall: the west fire is at x 5, one block east of the kit's stack at
-  x 4 (the stack stands over the end bay); its flue corbels over at the wall
-  top. Alternative: move the kit stack to x 5.
-- Great hall and nave: the kit shells' 1-row cap over the interior is removed
-  in the fit-out. If the catalogue wants a ceiling, it should be a 2-block
-  slab at a storey line instead.
 - The tower plans show the curtain stubs only for context.

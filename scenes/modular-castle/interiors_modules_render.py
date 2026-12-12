@@ -161,8 +161,8 @@ def great_hall(report, closeups):
               ('Ladder up to the gallery', pt(2, g, 7), 'left'),
               ('Screen', pt(4, g + 2, 7), 'left'),
               ('Long tables + benches', pt(7.5, g, 3), 'right'),
-              ('Fireplace (flue to the x 4 stack)', pt(5, g, 7), 'right'),
-              ('Fireplace', pt(10, g, 7), 'right'),
+              ('Fireplace under the x 5 stack', pt(5, g, 7.3), 'right'),
+              ('Fireplace under the x 10 stack', pt(10, g, 6.8), 'right'),
               ('High table on the dais', pt(11, g + 1, 4.5), 'right'),
               ('Dais (1 block)', pt(12, g, 2), 'right')]
     gallery = [("Worker's room: bed", pt(2, F, 3.5), 'left'),
@@ -210,13 +210,13 @@ def towers(report, closeups):
         '(with the walk doors) and the curtains removed', cam='back-right')
     pt, F = ci['pt'], ci['F']
     cb = (x0 - 1, x1 + 3, z0 - 1, z1 + 3)
-    cg = [('Barrels (store)', pt(-3, G + 1, -2.5), 'left'), ('Chests', pt(-3, G, 0.5), 'left'),
-          ('Hay', pt(-1, G, -3), 'right'), ('Ladder foot', pt(1, G, -3), 'right'),
-          ('Ground door (lobby in the curtain)', pt(2, G, 1), 'right')]
-    cu = [("Worker's bunk: bed", pt(-2.5, F, -3), 'left'), ('Chest', pt(-3, F, -1), 'left'),
-          ('Barrel + candle', pt(-3, F + 1, 0), 'left'),
-          ('Crafting table', pt(-1, F, -3), 'right'), ('Ladder to the deck', pt(1, F, -3), 'right'),
-          ('Walk doors (curtain)', pt(2, F, 1.5), 'right')]
+    cg = [('Barrels (store)', pt(-2, G + 1, -1.5), 'left'), ('Chests', pt(-2, G, 1.5), 'left'),
+          ('Hay', pt(0, G, -2), 'right'), ('Ladder foot', pt(2, G, -2), 'right'),
+          ('Ground door (kit, inner corner)', pt(3, G, 3), 'right')]
+    cu = [("Worker's bunk: bed", pt(-1.5, F, -2), 'left'), ('Chest', pt(-2, F, 0), 'left'),
+          ('Barrel + candle', pt(-2, F + 1, 1), 'left'),
+          ('Crafting table', pt(0, F, -2), 'right'), ('Ladder to the deck', pt(2, F, -2), 'right'),
+          ('Walk doors (curtain)', pt(2, F, 2), 'right')]
     p1 = plan(w, ci, 'corner_tower_plan_ground', G, cb, cg, 'Corner tower ground: store')
     p2 = plan(w, ci, 'corner_tower_plan_1', F, cb, cu,
               f"Corner tower storey 1 (+{F - G}): worker's bunk")
