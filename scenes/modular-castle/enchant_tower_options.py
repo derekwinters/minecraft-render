@@ -10,6 +10,9 @@ The post layouts, glass choices and amethyst placements are PROPOSALS.
     C  Lantern crown
     D  Tall glass belvedere
     E  Posts on every storey
+    F  E revised (more glass, enchanting room on top, bell in a spire lantern):
+       own builder and renders in enchant_tower_f.py; this script appends its
+       section to the .md
 
 Run: python -m blockrender scenes/modular-castle/enchant_tower_options.py
 Writes, per option X:  out/enchant_tower_opt<X>_iso.png
@@ -253,6 +256,8 @@ def write_md(results):
               'the enchanting storey stands out less.',
               '- A combination worth trying: C with E\'s twin lancets on the lower storeys.',
               '']
+    import enchant_tower_f                 # option F has its own section and scene
+    lines += ['', enchant_tower_f.md_section()]
     with open(os.path.join(HERE, 'enchant_tower_options.md'), 'w') as f:
         f.write('\n'.join(lines))
     print('wrote enchant_tower_options.md')
@@ -260,7 +265,8 @@ def write_md(results):
 
 def main():
     results, rows = [], []
-    for key, o in ET.OPTIONS.items():
+    for key in ET.SECTION_OPTIONS:         # A-E; F renders in enchant_tower_f.py
+        o = ET.OPTIONS[key]
         w, info = ET.build(key)
         c = counts(w)
         results.append((key, o['title'], w, c))

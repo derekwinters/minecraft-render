@@ -111,25 +111,29 @@ def along(c, ax, d):
 
 
 # ---------------------------------------------------------------- enchanting layout
-def shelf_layout():
+def shelf_layout(table=None):
     """15 bookshelves on the ring 2 blocks from the table, no corners (valid in
     both editions): 11 at table level (12 ring sides minus the entrance gap)
-    plus 4 one block up on the outer cells of the left and right sides."""
-    tx, ty, tz = TABLE
+    plus 4 one block up on the outer cells of the left and right sides.
+    table: (x, y, z) of the table (default TABLE); the gap is the front middle."""
+    tx, ty, tz = table or TABLE
+    gap = (tx, tz - SHELF_RING)
     r = SHELF_RING
     low = [(tx + dx, ty, tz + dz) for dx in range(-r, r + 1) for dz in range(-r, r + 1)
            if max(abs(dx), abs(dz)) == r and min(abs(dx), abs(dz)) < r]
-    low = [p for p in low if (p[0], p[2]) != GAP]
+    low = [p for p in low if (p[0], p[2]) != gap]
     high = [(tx + sx * r, ty + 1, tz + sz) for sx in (-1, 1) for sz in (-1, 1)]
     return low + high
 
 
-def check_enchanting(w):
+def check_enchanting(w, table=None):
     """Count valid shelves with the game rule: a shelf at horizontal offset
     (dx, dz) with max(|dx|, |dz|) = 2 and dy in {0, 1} counts if the block
     halfway toward the table (offset rounded toward it) is air. Also check
-    the 3 x 3 x 2 'between' ring is completely empty and the gap is walkable."""
-    tx, ty, tz = TABLE
+    the 3 x 3 x 2 'between' ring is completely empty and the gap is walkable.
+    table: (x, y, z) of the table (default TABLE)."""
+    tx, ty, tz = table or TABLE
+    gap = (tx, tz - SHELF_RING)
     assert w.get(tx, ty, tz).name == 'enchanting_table'
     valid, corner = 0, 0
     for dy in (0, 1):
@@ -151,7 +155,7 @@ def check_enchanting(w):
                 if (dx, dz) != (0, 0):
                     assert w.get(tx + dx, ty + dy, tz + dz) is None, \
                         f'between block not air at {(tx + dx, ty + dy, tz + dz)}'
-        assert w.get(GAP[0], ty + dy, GAP[1]) is None, 'entrance gap blocked'
+        assert w.get(gap[0], ty + dy, gap[1]) is None, 'entrance gap blocked'
     assert valid == SHELVES, f'{valid} valid bookshelves, expected {SHELVES}'
     assert corner == 0, 'corner shelves used'
     assert w.get(tx, ty + 2, tz) is None, 'block on top of the table'
@@ -194,7 +198,14 @@ OPTIONS = {
     'E': dict(title='E. Posts on every storey', lower='twin', ench='posts', glass='pane',
               pilaster=False, quoins='top', caps='top', bell='twin', eaves=False,
               hips=False),
+    # F ("E revised", Derek: "E with more glass, and put the room at the top
+    # level"): a different section (enchanting room on top, bell in a lantern on
+    # the spire), so it has its own builder in enchant_tower_f.py.
+    'F': dict(title='F. E revised: glass storeys, room on top', layout='top',
+              lower='bays', ench='posts', glass='block', pilaster=False, quoins='top',
+              caps='top', bell='lantern', eaves=False, hips=False),
 }
+SECTION_OPTIONS = [k for k, o in OPTIONS.items() if o.get('layout') != 'top']   # A-E
 MIDS = [c for c, _, _ in FACES]          # the 4 mid-face cells
 POSTS = VERTS + MIDS                     # 12 posts
 POST_SET = set(POSTS)
@@ -447,6 +458,9 @@ def upper(w, o):
 def build(option='A'):
     """Build the tower with facade option `option` (a key of OPTIONS)."""
     o = OPTIONS[option]
+    if o.get('layout') == 'top':             # F: own section, own builder
+        import enchant_tower_f
+        return enchant_tower_f.build()
     w = World()
     # terrain and plinth (the yard): cobble plinth across the whole cell,
     # top at y GROUND + 1 so the yard walks at the ground-floor level
