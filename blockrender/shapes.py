@@ -381,10 +381,37 @@ def s_cross(world, pos, b, mat, cam):
             Quad(o + (1, h, 0), (-1, 0, 1), (0, -h, 0), t, outline=False, two_sided=True)]
 
 
+def s_banner(world, pos, b, mat, cam):
+    """Wall banner: a cloth panel hanging flat against the `wall` side of
+    its cell, two blocks tall (it hangs down through the cell below), with
+    a dark hanging bar at the top. Textures 'upper' and 'lower'."""
+    w = b.get('wall', '+z')
+    t0, t1 = 0.03, 0.10                  # distance of the cloth from the wall
+    a0, a1 = 0.08, 0.92                  # cloth width across the wall
+    def span(lo, hi):
+        if w in ('+z', '-z'):
+            z0, z1 = (1 - t1, 1 - t0) if w == '+z' else (t0, t1)
+            return (a0, lo, z0), (a1, hi, z1)
+        x0, x1 = (1 - t1, 1 - t0) if w == '+x' else (t0, t1)
+        return (x0, lo, a0), (x1, hi, a1)
+    x, y, z = pos
+    q = box(world, pos, mat, b, *span(0, .9), tex=mat.texture('upper'), cull=False)
+    q += box(world, (x, y - 1, z), mat, b, *span(.05, 1), tex=mat.texture('lower'),
+             cull=False)
+    lo, hi = span(.9, 1)
+    if w in ('+z', '-z'):
+        lo, hi = (0.02, lo[1], lo[2] - 0.02), (0.98, hi[1], hi[2])
+    else:
+        lo, hi = (lo[0] - 0.02, lo[1], 0.02), (hi[0], hi[1], 0.98)
+    q += box(world, pos, mat, b, lo, hi, tex=mat.texture('bar'), cull=False)
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
+    'banner': s_banner,
 }
 
 

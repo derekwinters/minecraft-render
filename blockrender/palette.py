@@ -258,3 +258,10 @@ block('smooth_stone_slab', T.smooth_stone, shape='slab')
 block('polished_diorite_slab', T.polished_diorite, shape='slab')
 block('polished_deepslate_wall', T.polished_deepslate, shape='wall')
 STAIRS_FOR.update({'bricks': 'brick_stairs', 'mud_bricks': 'mud_brick_stairs'})
+
+# --------------------------------------------------------------- banners / storage
+block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
+                     'bar': T.log_side}, shape='banner', opaque=False)
+block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
+                      'bar': T.log_side}, shape='banner', opaque=False)
+block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
