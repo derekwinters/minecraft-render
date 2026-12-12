@@ -1112,3 +1112,113 @@ def iron_armour():
     rng = rng_for('iron_armour')
     t = bordered((176, 178, 184), rng, edge=-40, inner_hi=18, amp=5)
     return done(t)
+
+
+# ---------------------------------------------------------------- enchanting / bell tower
+def purple_glass():
+    """Purple stained glass: a tinted, fairly opaque pane with a darker frame."""
+    t = solid((150, 82, 196), alpha=120)
+    t[0, :, 3] = t[-1, :, 3] = 230
+    t[:, 0, 3] = t[:, -1, 3] = 230
+    t[0, :, :3] = t[-1, :, :3] = (104, 52, 148)
+    t[:, 0, :3] = t[:, -1, :3] = (104, 52, 148)
+    for i in range(4):
+        t[3 + i, 9 - i, :3] = (214, 180, 240); t[3 + i, 9 - i, 3] = 190
+        t[9 + i, 12 - i, :3] = (214, 180, 240); t[9 + i, 12 - i, 3] = 170
+    return done(t)
+
+
+def amethyst_block():
+    """Faceted purple crystal: shards in two tones with pale highlights."""
+    rng = rng_for('amethyst_block')
+    t = solid((134, 92, 188))
+    noise(t, rng, 6)
+    yy, xx = np.mgrid[0:N, 0:N]
+    for _ in range(9):
+        r, c = rng.integers(0, N, 2)
+        a = rng.uniform(1.5, 3.5)
+        m = (np.abs(yy - r) + np.abs(xx - c) * 0.7) <= a
+        t[m, :3] += rng.choice([-26, -14, 18, 30])
+    for _ in range(10):
+        r, c = rng.integers(0, N, 2)
+        t[r, c, :3] = (226, 200, 250)
+    return done(t)
+
+
+def amethyst_cluster():
+    """Crystal-cluster sprite (alpha-tested): pointed purple shards."""
+    t = np.zeros((N, N, 4), np.float32)
+    for c, top, w in ((3, 6, 1.6), (7, 1, 2.2), (11, 4, 1.8), (5, 9, 1.2), (13, 9, 1.0)):
+        for r in range(top, N):
+            half = w * (r - top) / (N - top) + 0.4
+            lo, hi = int(round(c - half)), int(round(c + half))
+            t[r, max(lo, 0):min(hi, N - 1) + 1, :3] = (160, 110, 220)
+            t[r, max(lo, 0):min(hi, N - 1) + 1, 3] = 255
+            t[r, max(lo, 0), :3] = (110, 66, 170)
+        t[top:top + 3, c, :3] = (236, 214, 255)
+    return done(t)
+
+
+def obsidian():
+    rng = rng_for('obsidian')
+    t = solid((26, 18, 40))
+    noise(t, rng, 5)
+    for _ in range(8):
+        r, c = rng.integers(0, N, 2)
+        t[r:r + 2, c:c + 2, :3] = (58, 36, 86)
+    return done(t)
+
+
+def enchanting_table_top():
+    """Red cloth cover with diamond corner studs on an obsidian rim."""
+    rng = rng_for('enchanting_top')
+    t = solid((26, 18, 40))
+    t[2:14, 2:14, :3] = (150, 28, 34)
+    noise(t, rng, 6)
+    t[2, 2:14, :3] = t[13, 2:14, :3] = (110, 18, 24)
+    t[2:14, 2, :3] = t[2:14, 13, :3] = (110, 18, 24)
+    for r, c in ((0, 0), (0, 14), (14, 0), (14, 14)):
+        t[r:r + 2, c:c + 2, :3] = (120, 232, 226)
+    return done(t)
+
+
+def enchanting_table_side():
+    """Obsidian base under a band of the red cover; cyan flecks."""
+    rng = rng_for('enchanting_side')
+    t = solid((26, 18, 40))
+    noise(t, rng, 5)
+    t[4:7, :, :3] = (150, 28, 34)
+    t[6, :, :3] = (100, 16, 22)
+    for c in (3, 12):
+        t[10:12, c:c + 2, :3] = (120, 232, 226)
+    return done(t)
+
+
+def enchanting_book():
+    """Open book: pale pages with a red binding edge."""
+    t = solid((232, 222, 196))
+    t[:, 7:9, :3] = (150, 28, 34)
+    t[0, :, :3] = t[-1, :, :3] = (150, 28, 34)
+    for r in range(3, 14, 2):
+        t[r, 2:6, :3] = (150, 140, 120); t[r, 10:14, :3] = (150, 140, 120)
+    return done(t)
+
+
+def bell():
+    """Polished gold bell metal with a soft vertical sheen."""
+    rng = rng_for('bell')
+    t = solid((214, 168, 58))
+    noise(t, rng, 6)
+    t[:, 3:5, :3] += 34
+    t[:, 11:13, :3] -= 30
+    t[13:15, :, :3] -= 24
+    return done(t)
+
+
+def lectern_top():
+    """Lectern book rest: dark planks with an open book."""
+    rng = rng_for('lectern_top')
+    t = planks((112, 80, 46), (64, 44, 24), rng, board=4)
+    t[3:13, 3:13, :3] = (232, 222, 196)
+    t[3:13, 7:9, :3] = (110, 70, 40)
+    return done(t)
