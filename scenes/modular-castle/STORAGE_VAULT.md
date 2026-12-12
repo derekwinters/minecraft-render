@@ -53,7 +53,7 @@ segment.
 | Isle depth | 19 = 4 bays x 4 + 3 dividers | derived |
 | Hall | 4 wide (z 22..25), 28 long | ESTIMATE (brief: 3-5) |
 | Chest rows | g and g+1 | ESTIMATE |
-| Frame band | g+2, frame material; 1 item frame per slot | ESTIMATE |
+| Frame band | g+2, frame material, recessed into the wall behind the chest columns; the cell over each top chest is air; 1 item frame per slot, on the band | ESTIMATE (RULE: nothing solid on a chest) |
 | Cornice | g+3, trim material | ESTIMATE |
 | Accent lintel | 3 upside-down accent stairs over each isle entrance, g+3 | SHEET (accent) / ESTIMATE (placement) |
 | Entrance | 2-wide dark oak door, left end of the hall, x 2, z 23..24 | CATALOG (door slot local 7-8 of the middle segment) |
@@ -109,8 +109,8 @@ the front (downhill) to the back.
   your left everywhere. That moves the two stair bays apart (one at x 10,
   one at x 21) and the plan no longer matches the sheet, so it was not
   used. Tell me if you prefer it.
-- **Item frames.** Each slot has one frame, on the frame band (g+2) above
-  the slot's first chest. It holds the sheet's frame item. "Open" slots
+- **Item frames.** Each slot has one frame, on the recessed frame band
+  (g+2), hanging in the air cell directly above the slot's first top chest. It holds the sheet's frame item. "Open" slots
   have no frame item on the sheet, so they get no frame: 97 frames for 124
   slots.
 - **Accent markers.** Each isle has its sheet accent stair as an
@@ -237,9 +237,18 @@ vault) may replace this forge later.
 
 ## Notes and open points
 
-- In Bedrock a chest opens with a full block above it. That is why the
-  frame band sits directly on the top chest. Java needs a non-solid block
-  there, such as a slab.
+- **Chest rule (confirmed, Java and Bedrock): a chest does not open with a
+  solid opaque block directly on top.** Barrels and full stone blocks count
+  as solid. Fine on top of a chest: another chest, glass, a stair, a slab, a
+  hopper or air. Item frames on a wall behind are fine. The first version
+  of this vault had the frame band (a full block) directly on the top
+  chest, so the top chests could not be opened. Fix: the band is now
+  **recessed** into the wall behind the chest columns (frame material in
+  the wall face at g+2), and the cell over each top chest at g+2 is air.
+  The item frame hangs on the recessed band, right above its chest. The
+  bay-divider pilasters and the cornice (g+3) are unchanged; the cornice is
+  not directly on a chest. Chest on chest (2 high) is allowed. The
+  collection chest of the forge has a hopper on top, which is also fine.
 - Sulfur bricks are a modded or new block. They are drawn as a mustard-
   yellow brick. Lime and purple concrete stairs are drawn as flat concrete
   stairs.

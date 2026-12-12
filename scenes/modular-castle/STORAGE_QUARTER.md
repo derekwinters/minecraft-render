@@ -50,17 +50,34 @@ Design rules used here (ESTIMATE, based on the above):
 - **No cells stacked vertically.** Every cell is on the ground storey, and
   there are no golem chests in the roof space or in a loft. The rule is that
   cells must be at least 9 rows apart vertically; here there is only one level.
+- **Nothing solid on a chest (confirmed rule, Java and Bedrock).** A chest
+  (plain or copper) does not open with a solid opaque block directly on
+  top. Barrels and full stone blocks count as solid. Fine on top of a
+  chest: another chest, glass, a stair, a slab, a hopper or air; item
+  frames on a wall behind are fine. The first version of this quarter put
+  2 barrels on each golem double chest and a frame block on each copper
+  input chest, so none of them could be opened. **Fix:** the cell over each
+  golem double chest is now air (the frame band at g+2 is not directly on
+  the chest), each copper input chest has **glass** over it (a small window
+  into the cell) or, in cell A of house 1, the forge's hopper drop, and its
+  item frame moved up to g+2. The golem chests stay on the floor, where the
+  golem surely reaches them.
 - **Barrels for anything that must not be golem-sorted.** Golems ignore
-  barrels, so the 2 barrels over each double chest are manual overflow. The
-  drop-off at the lane mouth is also barrels.
+  barrels. The manual-overflow barrels that sat on the chests moved to the
+  **loft** of every house (the roof space over the ceiling slab): 2 barrel
+  walls, at u 3 and u 12, v 6..13, 2 high = 32 per house, reached by a
+  ladder from the vestibule. They are within the golem's 8-row vertical
+  reach, which does not matter for barrels. The two old stair bays keep
+  their floor barrels (2 high, nothing under them). The drop-off at the
+  lane mouth is also barrels.
 - **The golem stays in its cell.** Each cell has its own door.
   ESTIMATE: mobs like this do not open wooden doors. If a golem ever gets
   out, swap to an iron door with a button.
 - **The copper input chest sits in the wall between the vestibule and the
   cell.** The player fills it from the vestibule without entering the cell,
-  and the golem empties it from inside. A Bedrock chest opens with a block
-  above it, and from any side. The item frame above it on the vestibule side
-  is only for the player.
+  and the golem empties it from inside. A chest opens from any side, but
+  only with nothing solid on top, so glass sits over it. The item frame at
+  g+2 above it on the vestibule side is only for the player.
 - **Open slots stay as empty chests.** An item that no chest holds yet goes
   into an empty chest, so the Open slots catch new items for that group.
 
@@ -103,7 +120,7 @@ front (left to right) and v runs from the lane inward.
   - sec 1/2 are nearer the cell door and sec 3/4 further in, as on the sheet.
 - **Each slot** is one stack of blocks in the chest column:
   - floor row: 1 double chest (the golem target);
-  - row g+1: 2 barrels (manual overflow);
+  - row g+1: air (nothing solid on a chest);
   - frame band at g+2: the item frame with the sheet's frame item, on the
     aisle side;
   - trim cornice at g+3.
@@ -125,7 +142,7 @@ front (left to right) and v runs from the lane inward.
 | Walls | 1 thick, base course at g in wall_base | ESTIMATE |
 | Storey | floor slab 2 (g-2, g-1), 4 clear (g..g+3), ceiling slab 2 (g+4, g+5) | USER (2-thick floors) + CATALOG |
 | Roof | pitched deepslate-tile stairs, ridge front to back, 8 courses, 1 eaves overhang at the sides and front, none at the back | CATALOG (deepslate-tile roofs) / ESTIMATE |
-| Loft | none (the roof space has no chests, so the vertical rule holds) | ESTIMATE |
+| Loft | barrel loft in every house (no chests there, so the vertical rule holds); house 1 also has the forge | ESTIMATE |
 | Door | 2 wide (u 7..8), 2 high, trim surround | CATALOG (door slot 7-8) |
 | Vestibule | 2 deep (v 3..4), full width | ESTIMATE |
 | Cell wall | v 5: copper chests at u 5 / 10, cell doors at u 3 / 12 | ESTIMATE |
@@ -133,7 +150,9 @@ front (left to right) and v runs from the lane inward.
 | Cell | 5 wide (chest 1 + aisle 3 + chest 1) x 9 deep | ESTIMATE (vault aisle kept) |
 | Partition between cells | 2 thick, full height to the ceiling slab | ESTIMATE |
 | Target chests per cell | 8 double chests (6 in cells 2.B and 3.B) | ESTIMATE (golem rule) |
-| Slot | 1 double chest (floor) + 2 barrels above + item frame on the band | ESTIMATE |
+| Slot | 1 double chest (floor), air above, item frame on the band (g+2) | ESTIMATE (RULE: nothing solid on a chest) |
+| Copper chest top | glass at g+1 over each copper input chest (house 1 cell A: the hopper drop); item frame at g+2 | ESTIMATE (RULE) |
+| Overflow barrels | loft: 2 walls at u 3 and u 12, v 6..13, 2 high (g+6, g+7) = 32 per house; ladder at u 10, v 3 | ESTIMATE |
 | Bay divider | 1-block frame pilaster, g..g+2 | ESTIMATE (vault) |
 | Frame band / cornice | g+2 / g+3 | ESTIMATE (vault) |
 | Accent lintel | 4 upside-down accent stairs over the door, 1 out from the wall, g+3 | SHEET (accent) / ESTIMATE |
@@ -256,16 +275,16 @@ no loft.
 |---|---|---|
 | Slots | 124 | 124 |
 | Double chests (golem targets) | 248 (2 per slot) | 124 (1 per slot) |
-| Barrels | drop-off only | 264 (2 per slot = 248, + 16 in the two old stair bays) + 8 drop-off |
+| Barrels | drop-off only | 272 (256 in the lofts, 32 per house, + 16 in the two old stair bays) + 8 drop-off |
 | Copper input chests | - | 16 |
 | Copper golems | - | 16 (2 per house) |
 | Furnace bank | rooftop forge: 4 blast furnaces + 4 furnaces, 46 hoppers, 4 chests | loft forge in house 1: 4 blast furnaces + 4 furnaces, 46 hoppers, 4 barrels |
 | Item frames (slots) | 97 | 97 (+ 16 over the copper chests) |
-| Capacity | 248 x 54 = 13,392 stacks | 124 x 54 = 6,696 golem-sorted + 264 x 27 = 7,128 manual = 13,824 stacks |
+| Capacity | 248 x 54 = 13,392 stacks | 124 x 54 = 6,696 golem-sorted + 272 x 27 = 7,344 manual = 14,040 stacks |
 | Footprint | 2 x 3 plots (32 x 48), one 32 x 48 special module | 2 x 4 plots (32 x 64), 8 ordinary 16 x 16 modules |
 
 Half the capacity is golem-sorted (the floor-row chests). The other half is
-the barrel row above it, which you fill by hand. Golems ignore barrels, so
+the barrel loft over the cells, which you fill by hand. Golems ignore barrels, so
 they never scatter items there.
 
 ## Pros and cons compared with the single hall
@@ -302,5 +321,6 @@ they never scatter items there.
   `vault_palettes.py` would also work, without code changes.
 - The lane order (1-4 left, 5-8 right) is a proposal. You could put the
   groups you use most (stone, timber, earth) nearest the entrance instead.
-- Java would need a non-solid block over each chest, so the barrel row
-  would not work there. In Bedrock, a chest opens with a barrel on top.
+- The chest rule (nothing solid on a chest) holds in Java and Bedrock;
+  this design now follows it everywhere. Golem variants with iron doors
+  and hopper-fed copper chests: `GOLEM_VARIANTS.md`.

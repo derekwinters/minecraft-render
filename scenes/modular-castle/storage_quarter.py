@@ -60,8 +60,18 @@ SLOT_LEN = 2             # ESTIMATE (vault): one slot = one double chest, 2 wide
 SLOTS_PER_WALL = 2       # SHEET: per bay, sec 1+3 on the left wall, 2+4 on the right
 DIVIDER = 1              # ESTIMATE (vault): 1-block frame pilaster between the 2 bays of a cell
 BAYS_PER_CELL = 2        # ESTIMATE (brief): one golem cell = 2 bays = 8 slots
-BARREL_ROWS = 1          # ESTIMATE: 1 row of barrels over each double chest (2 per slot) =
-#                          manual overflow; golems ignore barrels (RESEARCH)
+# RULE (confirmed, Java and Bedrock): a chest does not open with a solid opaque block on top
+# (barrels and stone count). Fine on a chest: chest, glass, stair, slab, hopper, air.
+BARREL_ROWS = 0          # so: NO barrels over the golem chests (the first version had 2 per
+#                          slot there); the cell over each double chest is air
+STAIR_BARREL_ROWS = 2    # ESTIMATE: the free wall of the old stair bays 2.4 / 3.4: barrels on the
+#                          floor, 2 high (barrel on barrel is fine; no chest under them)
+LOFT_BARREL_U = (3, 12)  # ESTIMATE: manual-overflow barrels moved to the loft: one wall each side
+LOFT_BARREL_V = (6, 13)  # ESTIMATE: ... over the cells, v 6..13 ...
+LOFT_BARREL_ROWS = 2     # ESTIMATE: ... 2 high (loft floor g+6, g+7; roof at g+8 there) =
+#                          32 barrels per house, as many as the 2 per slot they replace
+CU_TOP = 'glass'         # ESTIMATE: glass over each copper input chest (a window into the cell)
+#                          instead of a frame block; its item frame moves up to g+2
 BAND_UP = 2              # ESTIMATE (vault): frame band with the item frames at floor + 2
 CORNICE_UP = 3           # ESTIMATE (vault): trim course at floor + 3
 DOOR_U = (7, 8)          # CATALOG: 2-wide door at local 7-8
@@ -201,8 +211,8 @@ def store_house(n, opt):
     for cl in cells(n):
         cu, cv = cl['cu']
         w.put(cu, G, cv, 'copper_chest', facing='-z')         # opens from both sides
-        w.put(cu, G + 1, cv, P['frame'])
-        w.put(cu, G + 1, cv - 1, 'item_frame', open=True, facing='+z')
+        w.put(cu, G + 1, cv, CU_TOP)                          # nothing solid on a chest
+        w.put(cu, G + 2, cv - 1, 'item_frame', open=True, facing='+z')
         du, dv = cl['door']
         w.fill(du, G, dv, du, G + 2, dv, P['frame'])
         w.clear(du, G, dv, du, G + 1, dv)
@@ -248,14 +258,18 @@ def store_house(n, opt):
                 for u in (xl, xr):
                     for v in range(bay_v0(bay['n']), bay_v0(bay['n']) + BAY_LEN):
                         if (u, v) not in filled:
-                            w.fill(u, G, v, u, G + BARREL_ROWS, v, 'barrel')
-                            info['barrels'] += 1 + BARREL_ROWS
+                            w.fill(u, G, v, u, G + STAIR_BARREL_ROWS - 1, v, 'barrel')
+                            info['barrels'] += STAIR_BARREL_ROWS
                             info.setdefault('stair_barrels', []).append((u, v))
     w.put(DOOR_U[0] - 1, G + CORNICE_UP, VEST_V[0], 'lantern', hanging=True)
     w.put(DOOR_U[1] + 1, G + CORNICE_UP, VEST_V[0], 'lantern', hanging=True)
     if n == FORGE_HOUSE:
         info['forge'] = loft_forge(w, cells(n)[0])
         info['gates'] |= info['forge']['cells']
+    else:
+        info['ladder'] = loft_ladder(w)
+    info['loft_barrels'] = loft_barrels(w)
+    info['barrels'] += len(info['loft_barrels'])
 
     # front: 2-wide door, trim surround, windows, accent lintel, torches
     w.fill(DOOR_U[0] - 1, G, v0, DOOR_U[1] + 1, G + 2, v0, P['trim'])
@@ -289,6 +303,26 @@ def store_house(n, opt):
     return w, info
 
 
+def loft_ladder(w):
+    ladder = [(LADDER_U, yy, VEST_V[0]) for yy in range(G, CEIL + 2)]
+    for p in ladder:
+        w.put(*p, 'ladder', open=True, facing='-z')
+    return ladder
+
+
+def loft_barrels(w):
+    """Manual-overflow barrels in the loft (the roof space over the ceiling
+    slab): golems ignore barrels, so the 8-row vertical reach does not matter."""
+    y = CEIL + 2
+    out = []
+    for u in LOFT_BARREL_U:
+        for v in range(LOFT_BARREL_V[0], LOFT_BARREL_V[1] + 1):
+            for r in range(LOFT_BARREL_ROWS):
+                w.put(u, y + r, v, 'barrel', axis='x')
+                out.append((u, y + r, v))
+    return out
+
+
 def loft_forge(w, cell_a):
     """Furnace bank in the loft of the store house (the roof space over the
     2-thick ceiling slab). Blast furnaces: output hoppers in the slab run to the
@@ -307,9 +341,7 @@ def loft_forge(w, cell_a):
     w.remove(cu, G + 1, cv - 1)                           # its item frame moves 1 left (the block
     w.put(cu - 1, G + 1, cv - 1, 'item_frame', open=True, facing='+z')  # behind is a hopper now)
     w.put(*furn['outlet'], 'barrel')                      # furnace output, flush in the loft floor
-    ladder = [(LADDER_U, yy, VEST_V[0]) for yy in range(G, CEIL + 2)]
-    for p in ladder:
-        w.put(*p, 'ladder', open=True, facing='-z')
+    ladder = loft_ladder(w)
     lamp = (FORGE_U + 3, y, FORGE_V0 + 3)
     w.put(*lamp, 'lantern')
     cells_ = bank['cells'] | set(col) | {furn['outlet'], lamp} | set(ladder)
@@ -460,16 +492,16 @@ def house_cut(opt, n=CUT_HOUSE):
                                                                 CELL_V0 + 4.5), 'left'),
         L('Item frame on the band: the slot item (sheet)', (A['u1'] - .1, G + BAND_UP + .5,
                                                             bay_v0(2) + .5), 'left'),
-        L('Barrels above = manual overflow (golems ignore)', (A['u1'], G + 1.5,
-                                                             bay_v0(2) + 2.5), 'left'),
+        L('Air over each chest (no barrels: nothing solid on a chest)', (A['u1'] + .5, G + 1.5,
+                                                                       bay_v0(2) + 2.5), 'left'),
         L('Double chest = golem target (floor row)', (A['u1'], G + .4, bay_v0(1) + 2.5), 'left'),
         L('Copper golem (stand-in), one per cell', (A['golem'][0] + .5, G + 1,
                                                     A['golem'][1] + .5), 'left'),
         L('Cell door (keeps the golem in)', (A['door'][0] + .5, G + 1.5, A['door'][1]), 'left'),
         L(f'Copper input chest, cell A (bays {A["codes"]})', (A['cu'][0] + .5, G + .8,
                                                               A['cu'][1]), 'left'),
-        L('Item frame: what goes in this copper chest', (A['cu'][0] + .5, G + 1.5,
-                                                         A['cu'][1] - .1), 'left'),
+        L('Glass over the copper chest (window into the cell)', (A['cu'][0] + .5, G + 1.5,
+                                                                 A['cu'][1] + .5), 'left'),
         L(f'Golem cell B: bays {B["codes"]}, 8 double chests', (B['u0'] + 2.5, G + CUT_UP + 1,
                                                                 CELL_V0 + 4.5), 'right'),
         L('Partition, 2 thick, full height', (DOOR_U[1] + .5, top, CELL_V0 + 6.5), 'right'),
@@ -486,7 +518,7 @@ def house_cut(opt, n=CUT_HOUSE):
         labels += [
             L('Hopper drop from the loft forge (above, not shown): ingots into copper chest A',
               (fg['drop'][-1][0] + .5, fg['drop'][-1][1] + 1, fg['drop'][-1][2] + .5), 'left'),
-            L('Ladder up to the loft forge', (LADDER_U + .5, G + 3.5, VEST_V[0] + .1), 'right'),
+            L('Ladder up to the loft (forge + overflow barrels)', (LADDER_U + .5, G + 3.5, VEST_V[0] + .1), 'right'),
         ]
     p = f'{OUT}_{opt}_cut.png'
     render(cw, iso('front-left', pitch=CUT_PITCH), p, labels=labels, style=STYLE,
@@ -496,7 +528,8 @@ def house_cut(opt, n=CUT_HOUSE):
            note='16 x 16 plot, house 14 x 14, one storey (4 clear rows), 2-thick ceiling slab, '
                 'pitched deepslate-tile roof (removed here).\n'
                 'Each cell: 1 copper input chest in the vestibule wall (filled from the '
-                'vestibule, emptied by the golem from inside), 8 double chests, 1 golem.')
+                'vestibule, emptied by the golem from inside), 8 double chests, 1 golem. Nothing '
+                'solid on any chest (air or glass above); overflow barrels are in the loft.')
 
 
 def forge_closeup(opt='B', n=FORGE_HOUSE):
@@ -530,6 +563,8 @@ def forge_closeup(opt='B', n=FORGE_HOUSE):
         L('Down hoppers: feed each furnace from the top', c(f['down'][1], dx=1), 'right'),
         L('4 furnaces: output runs to the BACK', c(bk['at'](6), dx=1), 'right'),
         L('Furnace output barrel, set in the loft floor', c(fg['barrel'], dy=.95), 'right'),
+        L('Loft barrels: manual overflow (moved off the chests)',
+          c(info['loft_barrels'][1], dx=.3, dy=1), 'left'),
         L('Golem cell A (bays 1.1 + 1.2)', (cu[0] - 1, G + 1.5, CELL_V0 + 7.5), 'right'),
     ]
     k = bk['kinds']
@@ -588,7 +623,7 @@ def quarter_plan():
         L('Drop-off barrels (lane mouth)', (LANE_X[0] + .5, top, DROP_Z[0] + .5), 'left'),
         L('Copper input chest (one per cell). House 1, cell A: also fed by the loft forge',
           to_world(1, A['cu'][0] + .5, top, A['cu'][1] + .5), 'left'),
-        L('Ladder up to the loft forge (house 1 only)', to_world(FORGE_HOUSE, LADDER_U + .5, top,
+        L('Ladder up to the loft: overflow barrels (+ forge in house 1)', to_world(FORGE_HOUSE, LADDER_U + .5, top,
                                                                  VEST_V[0] + .3), 'left'),
         L('Store-house door (2 wide, local 7-8)', to_world(1, DOOR_U[0] + .2, top, FRONT_V + .5),
           'left'),
@@ -719,8 +754,9 @@ def building_sheet(ns, tag):
     d = ImageDraw.Draw(out)
     d.text((m, m), f'Storage quarter: store houses {tag}, every slot code (plan, front at the '
                    'bottom; L = left wall walking into the cell)', font=font(40), fill=INK)
-    d.text((m, m + 50), 'One slot = 1 double chest at floor level (golem target) + 2 barrels on '
-                        'top (manual overflow) + its item frame on the band.', font=font(24, False),
+    d.text((m, m + 50), 'One slot = 1 double chest at floor level (golem target), air above it '
+                        '(nothing solid on a chest) + its item frame on the band. Manual overflow '
+                        'barrels: in the loft.', font=font(24, False),
            fill=(70, 70, 78))
     for i, (t, tb, n) in enumerate(tiles):
         x = m + (i % 2) * (cw + gap)
