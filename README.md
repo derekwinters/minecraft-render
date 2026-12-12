@@ -125,7 +125,8 @@ along `axis`), `stonecutter` (blade along `axis`), `copper_golem` (small copper 
 figure, `facing` = where it looks), `oriented` (furnace, blast furnace, smoker: front
 on `facing`, `lit=True` for a glowing front), `hopper` (`facing` = spout: `-y`
 (or `down`) or a side), and `item_frame` / `ladder` (flat on the `wall` side, or
-`open=True` against the `facing` side, like a trapdoor). A full block with a
+`open=True` against the `facing` side, like a trapdoor), `button` (small pad on the
+`wall` side). A full block with a
 `top` texture (logs, barrels) lies on its side with `axis='x'` or `axis='z'`. `stairs_for(block)` and `cracked_for(block)`
 look up a block's stair and cracked variants (`STAIRS_FOR`, `CRACKED_FOR`). For
 a new texture, write a 16x16 RGBA generator in `blockrender/textures.py`, using

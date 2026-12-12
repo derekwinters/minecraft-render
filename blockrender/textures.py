@@ -1615,6 +1615,19 @@ def obsidian():
     return done(t)
 
 
+def crying_obsidian():
+    """Obsidian with bright violet tear streaks running down."""
+    rng = rng_for('crying_obsidian')
+    t = blobs(OBS, [(30, 22, 48), (16, 12, 26), (40, 30, 62)], rng, count=14, rmin=1, rmax=2.6)
+    noise(t, rng, 3)
+    for _ in range(5):
+        r, c = rng.integers(0, 10), rng.integers(1, 15)
+        n = rng.integers(3, 7)
+        t[r:r + n, c, :3] = (150, 70, 230)
+        t[r + n - 1:r + n, c, :3] = (190, 120, 255)
+    return done(t)
+
+
 def nether_portal():
     """Swirling violet portal sheet."""
     rng = rng_for('nether_portal')

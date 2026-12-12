@@ -598,6 +598,17 @@ def _wall_side(b):
     return b.get('facing', '+z') if b.get('open') else '+z'
 
 
+def s_button(world, pos, b, mat, cam):
+    """Button: a small 6 x 4 pad on the `wall` side of its cell, at mid
+    height (place it in the air cell next to the wall it sits on)."""
+    w = b.get('wall', '+z')
+    th = 2 / 16
+    a0, a1, y0, y1 = 5 / 16, 11 / 16, 6 / 16, 10 / 16
+    lo, hi = {'+z': ((a0, y0, 1 - th), (a1, y1, 1)), '-z': ((a0, y0, 0), (a1, y1, th)),
+              '+x': ((1 - th, y0, a0), (1, y1, a1)), '-x': ((0, y0, a0), (th, y1, a1))}[w]
+    return box(world, pos, mat, b, lo, hi, cull=False)
+
+
 def s_item_frame(world, pos, b, mat, cam):
     """Item frame on the `wall` side of its cell (or open=True, facing=side),
     showing icon `item` (a texture key 'item:<name>' of the material).
@@ -770,7 +781,7 @@ SHAPES = {
     'cauldron': s_cauldron, 'item_frame': s_item_frame, 'lectern': s_lectern, 'anvil': s_anvil,
     'grindstone': s_grindstone, 'fence_gate': s_fence_gate, 'cake': s_cake, 'horse': s_horse,
     'ladder': s_ladder, 'sheep': s_sheep,
-    'portal': s_portal, 'stonecutter': s_stonecutter, 'copper_golem': s_copper_golem,
+    'portal': s_portal, 'stonecutter': s_stonecutter, 'button': s_button, 'copper_golem': s_copper_golem,
 }
 
 

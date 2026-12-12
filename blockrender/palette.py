@@ -141,6 +141,8 @@ block('shroomlight', T.shroomlight, emissive=0.6, glow=FIRE)
 # --------------------------------------------------------------- blackstone / basalt / misc
 block('blackstone', {'side': T.blackstone, 'top': T.blackstone_top})
 block('polished_blackstone', T.polished_blackstone)
+block('polished_blackstone_button', T.polished_blackstone, shape='button', opaque=False)
+block('stone_button', T.stone, shape='button', opaque=False)   # place by the wall: wall='<side>'
 block('polished_blackstone_bricks', T.polished_blackstone_bricks)
 block('cracked_polished_blackstone_bricks', T.cracked_polished_blackstone_bricks)
 block('polished_basalt', {'side': T.polished_basalt_side, 'top': T.polished_basalt_top})
@@ -337,6 +339,7 @@ block('stonecutter', {'side': T.stonecutter_side, 'top': T.stonecutter_top,
                       'bottom': T.furnace_top, 'blade': T.saw_blade}, shape='stonecutter',
       opaque=False)
 block('obsidian', T.obsidian)
+block('crying_obsidian', T.crying_obsidian, emissive=0.15, glow=(170, 80, 255))
 block('nether_portal', T.nether_portal, shape='portal', opaque=False, emissive=0.35,
       glow=(170, 80, 255))
 
