@@ -40,6 +40,14 @@ STYLES (each style puts its accents in its own place; that is the rule)
                                 and nave) and the BELL STAGE; secondary on the
                                 bell-stage sills.
 
+VERTICAL STANDARD (shared with the interiors thread; see catalog.md)
+
+    Every storey is 6 blocks floor-to-floor: a 2-block floor slab (USER) + 4
+    clear rows. Storey k walks at g + 6k. Windows are 2 rows at floor + 1 and
+    floor + 2, lintel at floor + 3. Tower houses: tall 4 storeys (24 rows),
+    short 3 storeys (18 rows); the top two wall rows are the garret floor.
+    Chimney stack over a breast inside the +x wall of both tower houses.
+
 Builders take the module cell origin (cx0, cz0) (cell = 16 x 16, USER) and
 the walking level g, and return an info dict:
     {'at': (x, y, z) main label point, 'accents': [(text, point, side), ...]}
@@ -91,37 +99,70 @@ MATERIAL_LIST = [
     ('Openings', 'glass panes, iron bars, dark oak doors'),
 ]
 
-# ---------------------------------------------------------------- style sizes (all ESTIMATE)
-TALL = dict(W=8, D=10, H=22, axis='z', turrets=('fl', 'fr', 'bl'))   # tall tower house
-SHORT = dict(W=8, D=8, H=15, axis='x', turrets=('fr', 'bl'))        # short tower house
+# ---------------------------------------------------------------- vertical standard
+# Every storey is 6 blocks floor-to-floor: a 2-block floor slab + 4 clear rows.
+# Storey k walks at g + STOREY * k; its slab blocks are at g + 6k - 2 and g + 6k - 1.
+SLAB = 2                    # USER: floors are 2 blocks thick
+CLEAR = 4                   # agreed with the interiors thread: 4 clear rows per storey
+STOREY = SLAB + CLEAR       # = 6, agreed with the interiors thread
+WIN_UP = 1                  # agreed: windows start at floor + 1 ...
+WIN_H = 2                   # agreed: ... are 2 rows tall (floor + 1, + 2) ...
+LINTEL_UP = WIN_UP + WIN_H  # ... with the lintel at floor + 3 (last clear row)
+FLOOR_MAT = BODY            # ESTIMATE: slab material inside the shells (interiors may refine)
+
+
+def floor_level(g, k):
+    """Walking level of storey k (k = 0 is the ground floor at g)."""
+    return g + STOREY * k
+
+
+def slab_rows(g, k):
+    """The two block rows of the slab under storey k (k >= 1)."""
+    f = floor_level(g, k)
+    return list(range(f - SLAB, f))
+
+
+# ---------------------------------------------------------------- style sizes (ESTIMATE unless noted)
+# Tower houses: walls H rows = storeys * STOREY (agreed); the top SLAB rows of
+# wall are the garret floor under the roof and carry the crown.
+TALL = dict(W=8, D=10, storeys=4, axis='z', turrets=('fl', 'fr', 'bl'))   # tall tower house
+SHORT = dict(W=8, D=8, storeys=3, axis='x', turrets=('fr', 'bl'))        # short tower house
+for _s in (TALL, SHORT):
+    _s['H'] = _s['storeys'] * STOREY        # TALL 24 rows, SHORT 18 rows (agreed)
 TOWER_OFF = (4, 3)          # tower corner inside its cell (x, z)
 TURRET = 3                  # corbelled corner turret, 3 x 3
 TURRET_H = 6                # turret walls, rows (from wall head - 3)
-CROWN_ROWS = 2              # tower-house crown: top rows of wall in accent A
-FLOOR_EVERY = 4             # storey height, rows (window rows step)
-QUOIN_ROWS = 2              # rows per quoin stone before long/short swap
+CROWN_ROWS = SLAB           # crown = top 2 rows of wall = the garret floor slab (agreed)
+QUOIN_ROWS = 3              # rows per quoin stone: half a storey, so long / short
+                            # stones change on every floor line and mid-storey
+CHIMNEY_W = 2               # stack 1 (x) by 2 (z), over the chimney breast inside the
+                            # +x wall (agreed: +x side wall of both tower houses)
 
 GATE_W, GATE_D = 13, 7      # gatehouse body (x by z), set back 1 from the cell front
 GATE_X = 1                  # body starts at cell x + 1
 GATE_RECESS = 1             # flanking towers project 1 in front of the gate face
-GATE_H = 9                  # body wall rows (deck at g + 9)
-GATE_TOWER = 3              # flanking towers 3 wide, 4 rows taller than the body
-GATE_TOWER_UP = 4
-ARCH_W, ARCH_H = 3, 4       # gate passage
+GATE_STOREYS = 2            # agreed: 2 storeys
+GATE_H = GATE_STOREYS * STOREY   # body wall rows = 12; roof deck walks at g + 12
+GATE_TOWER = 3              # flanking towers 3 wide ...
+GATE_TOWER_UP = STOREY      # ... one whole storey taller than the body (deck g + 18)
+ARCH_W, ARCH_H = 3, CLEAR   # gate passage 3 wide, 4 tall (= the ground storey's clear rows)
 
 HALL_L, HALL_D = 13, 8      # great hall (x by z), at cell (1, 1)
-HALL_H = 8                  # wall rows (eaves course is the top row)
+HALL_H = 2 * STOREY         # agreed: one double-height storey, 12 wall rows
 HALL_WIN = (2, 6, 10)       # window x offsets from the hall corner
+HALL_WIN_Y, HALL_WIN_H = 2, 7   # tall windows: g + 2 .. g + 8, head at g + 9
 HALL_BUTT = (0, 4, 8, 12)   # buttress x offsets (front and back)
+HALL_BUTT_H = 8             # buttress rows (stair cap on top)
 
 WALL_THICK = 3              # wall bay: 16 long (USER module), 3 thick
-WALL_WALK = 6               # walk surface rows above g
+WALL_WALK = STOREY          # walk surface at g + 6 (one storey up)
 PIER = (3, 5)               # cap pier footprint (x by z), 3 rows taller than the walk
 
 CHAPEL_TOWER = 7            # octagonal bell tower 7 x 7, chamfer 2
 CHAPEL_CH = 2
-CHAPEL_H = 16               # bell tower wall rows
-NAVE = (7, 12, 7)           # nave width (x), length (z), wall rows
+CHAPEL_STOREYS = 3          # agreed: bell tower 18 rows = 3 storeys, bell stage on top
+CHAPEL_H = CHAPEL_STOREYS * STOREY
+NAVE = (7, 12, STOREY)      # nave width (x), length (z), wall rows (one storey)
 SPIRE_ROWS = 3              # rows per spire stage (3 stages: 5, 3, 1 wide)
 
 
@@ -258,35 +299,46 @@ def turret(w, x0, z0, y0, p):
 
 
 def tower_house(w, cx0, cz0, g, p, size=TALL):
-    """Tower house: accents on the QUOINS and the CROWN."""
+    """Tower house: accents on the QUOINS and the CROWN.
+    Storeys walk at g + 6k; the top two wall rows are the garret floor."""
     a, b = p['a'], p['b']
-    W, D, H = size['W'], size['D'], size['H']
+    W, D, H, n = size['W'], size['D'], size['H'], size['storeys']
     x0, z0 = cx0 + TOWER_OFF[0], cz0 + TOWER_OFF[1]
     x1, z1 = x0 + W - 1, z0 + D - 1
     top = g + H - 1
     S.box(w, x0, x1, z0, z1, g, top, BODY)
+    for k in range(1, n + 1):                              # 2-thick floor slabs
+        for y in slab_rows(g, k):                          # (k = n: garret floor)
+            w.fill(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1, FLOOR_MAT)
     band(w, x0, x1, z0, z1, g, BASE)                       # cobble base course
-    # quoins (long / short), primary accent, up to just under the crown course
+    # quoins (long / short, half a storey each), primary accent, from the
+    # base course up to the row under the corbel course
     for i, x in enumerate((x0, x1)):
         for j, z in enumerate((z0, z1)):
             dx, dz = (1 if i == 0 else -1), (1 if j == 0 else -1)
             for y in range(g + 1, top - CROWN_ROWS):
-                k = ((y - g - 1) // QUOIN_ROWS) % 2
+                k = ((y - g) // QUOIN_ROWS) % 2
                 pts = [(x, y, z), (x + dx, y, z) if k == 0 else (x, y, z + dz)]
                 for q in pts:
                     w.put(*q, a['full'])
-    # windows (2 tall, one per storey), slits on the ground floor, door
+    # chimney breast is inside the +x wall, centred at zc - 1 .. zc
+    zc = z0 + D // 2
+    chim_z = list(range(zc - CHIMNEY_W + 1, zc + 1))
+    side_z = (zc - CHIMNEY_W, zc + 1)                      # side windows flank the breast
+    # windows: 2 rows at floor + 1, + 2, lintel at floor + 3, every upper storey;
+    # the ground floor has the door and slits at the same rows
     xm = x0 + W // 2
-    for y in range(g + 5, top - 4, FLOOR_EVERY):
+    for k in range(1, n):
+        y = floor_level(g, k) + WIN_UP
         for x in (x0 + 2, x1 - 2):
-            window(w, x, y, z0)
-            window(w, x, y, z1)
-        for z in (z0 + 3, z1 - 3):
-            window(w, x0, y, z, axis='z')
-            window(w, x1, y, z, axis='z')
-    for z in (z0 + D // 2,):
-        slit(w, x0, g + 1, z)
-        slit(w, x1, g + 1, z)
+            window(w, x, y, z0, h=WIN_H)
+            window(w, x, y, z1, h=WIN_H)
+        for z in side_z:
+            window(w, x0, y, z, h=WIN_H, axis='z')
+            window(w, x1, y, z, h=WIN_H, axis='z')
+    for z in side_z:
+        slit(w, x0, g + WIN_UP, z, h=WIN_H)
+        slit(w, x1, g + WIN_UP, z, h=WIN_H)
     w.clear(xm - 1, g, z0, xm, g + 1, z0)
     w.door(xm - 1, g, z0, DOOR, facing='-z', hinge='left')
     w.door(xm, g, z0, DOOR, facing='-z', hinge='right')
@@ -308,20 +360,33 @@ def tower_house(w, cx0, cz0, g, p, size=TALL):
     # banners on the front, under the crown
     banner(w, xm - 1, top - 3, z0 - 1, '+z')
     banner(w, xm, top - 3, z0 - 1, '+z')
-    # steep crow-stepped slate roof
+    # steep crow-stepped slate roof over the garret
     ridge = steep_gable(w, x0, x1, z0, z1, top + 1, size['axis'], BODY, crow=BODY)
-    # chimney
-    cx, cz = (x1 - 1, z1 - 2) if size['axis'] == 'z' else (x1 - 2, z1 - 1)
-    w.fill(cx, top + 1, cz, cx, ridge + 1, cz, BODY)
-    w.put(cx, ridge + 2, cz, TRIM_SLAB)
+    # garret windows in the gables that do not carry the chimney
+    gables = [('z', z0), ('z', z1)] if size['axis'] == 'z' else [('x', x0)]
+    for ax, v in gables:
+        if ax == 'z':
+            for x in (xm - 1, xm):
+                window(w, x, top + 2, v, h=WIN_H)
+        else:
+            for z in (zc - 1, zc):
+                window(w, v, top + 2, z, h=WIN_H, axis='z')
+    # chimney stack over the breast inside the +x wall, through the roof
+    cx = x1 - 1
+    for cz in chim_z:
+        w.fill(cx, top + 1, cz, cx, ridge + 1, cz, BODY)
+        w.put(cx, ridge + 2, cz, TRIM_SLAB)
     return dict(
         at=(x0 + W / 2, top - 4, z0),
         top=top, ridge=ridge, box=(x0, x1, z0, z1),
+        chimney=(cx, chim_z[0], chim_z[-1]), side_z=side_z,
         accents=[('Quoins ({A})', (x0, g + 6.5, z0), 'left'),
-                 ('Crown, top 2 rows ({A})', (x0 + W / 2, top + 0.5, z0), 'right'),
+                 ('Crown = garret floor, top 2 rows ({A})', (x0 + W / 2, top + 0.5, z0),
+                  'right'),
                  ('Turret heads ({A})', (x1 + 0.5, top + 1.5, z0 - 1), 'right'),
                  ('Corbel course ({B})', (x0 + 3.5, top - CROWN_ROWS + 0.7, z0 - 1),
                   'right'),
+                 ('Chimney stack, +x wall', (cx + 0.5, ridge + 1.5, chim_z[0]), 'right'),
                  ('Crow-stepped slate roof', (x0 + W / 2, ridge - 3, z0 + D / 2), 'left'),
                  ('Stone body + cobble base', (x1 - 1.5, g + 3.5, z0), 'right')])
 
@@ -332,9 +397,12 @@ def gatehouse(w, cx0, cz0, g, p):
     a, b = p['a'], p['b']
     x0, x1 = cx0 + GATE_X, cx0 + GATE_X + GATE_W - 1
     bz0, bz1 = cz0 + GATE_RECESS, cz0 + GATE_RECESS + GATE_D - 1
-    T = g + GATE_H
+    T = g + GATE_H - 1                  # top wall row; the roof deck walks at g + 12
     xm = (x0 + x1) // 2
     S.box(w, x0, x1, bz0, bz1, g, T, BODY)
+    for k in range(1, GATE_STOREYS + 1):                   # 2-thick slabs: upper
+        for y in slab_rows(g, k):                          # floor and roof deck
+            w.fill(x0 + 1, y, bz0 + 1, x1 - 1, y, bz1 - 1, FLOOR_MAT)
     band(w, x0, x1, bz0, bz1, g, BASE)
     # flanking towers, 3 wide, from the cell front back into the body
     TT = T + GATE_TOWER_UP
@@ -342,9 +410,10 @@ def gatehouse(w, cx0, cz0, g, p):
     for tx0, tx1 in towers:
         S.box(w, tx0, tx1, cz0, bz0, g, TT, BODY)
         band(w, tx0, tx1, cz0, bz0, g, BASE)
-        for y in (g + 2, g + 6, g + 10):
-            slit(w, tx0 + 1, y, cz0)
-            slit(w, tx0 if tx0 == x0 else tx1, y, cz0 + 1)
+        for k in range(GATE_STOREYS + 1):                  # one slit per storey
+            y = floor_level(g, k) + WIN_UP
+            slit(w, tx0 + 1, y, cz0, h=WIN_H)
+            slit(w, tx0 if tx0 == x0 else tx1, y, cz0 + 1, h=WIN_H)
     # gate passage through the body
     ax0, ax1 = xm - ARCH_W // 2, xm + ARCH_W // 2
     w.clear(ax0, g, bz0, ax1, g + ARCH_H - 1, bz1)
@@ -367,11 +436,12 @@ def gatehouse(w, cx0, cz0, g, p):
     for x in range(ax0, ax1 + 1):                               # raised portcullis
         w.put(x, g + ARCH_H - 1, bz0 + 1, BARS)
     # upper floor windows and a banner over the gate (front and back)
+    yw = floor_level(g, 1) + WIN_UP
     for zf in (bz0, bz1):
         for x in (xm - 2, xm + 2):
-            window(w, x, g + 6, zf)
-    banner(w, xm, g + 8, bz0 - 1, '+z')
-    banner(w, xm, g + 8, bz1 + 1, '-z')
+            window(w, x, yw, zf, h=WIN_H)
+    banner(w, xm, yw + WIN_H, bz0 - 1, '+z')
+    banner(w, xm, yw + WIN_H, bz1 + 1, '-z')
     # machicolation: accent corbels one block out, stone parapet on top
     for (cx0_, cx1_, cz0_, cz1_, yy) in [(x0, x1, bz0, bz1, T)] + \
             [(tx0, tx1, cz0, bz0, TT) for tx0, tx1 in towers]:
@@ -389,7 +459,7 @@ def gatehouse(w, cx0, cz0, g, p):
                  ('Springers ({B})', (ax1 + 0.5, g + ARCH_H - 0.4, bz0), 'right'),
                  ('Machicolation corbels ({A})', (xm + 0.5, T + 0.7, bz0 - 1), 'right'),
                  ('Tower machicolations ({A})', (x0 + 1.5, TT + 0.7, cz0 - 1), 'left'),
-                 ('Hipped slate roof', (xm + 0.5, T + 3, bz0 + GATE_D / 2), 'left')])
+                 ('Hipped slate roof', (xm + 3.5, T + 3.5, bz0 + GATE_D / 2), 'left')])
 
 
 # ---------------------------------------------------------------- great hall
@@ -404,22 +474,23 @@ def great_hall(w, cx0, cz0, g, p):
     band(w, x0, x1, z0, z1, g + 1, a['full'])                 # sill course
     band(w, x0, x1, z0, z1, top, a['full'])                   # eaves course
     # tall windows with surrounds (jambs + head), front and back
+    wy0, wy1 = g + HALL_WIN_Y, g + HALL_WIN_Y + HALL_WIN_H     # glass rows, head at wy1
     for dx in HALL_WIN:
         x = x0 + dx
         for zf in (z0, z1):
-            window(w, x, g + 2, zf, h=3)
-            for y in range(g + 2, g + 5):
+            window(w, x, wy0, zf, h=HALL_WIN_H)
+            for y in range(wy0, wy1):
                 w.put(x - 1, y, zf, a['full'])
                 w.put(x + 1, y, zf, a['full'])
             for xx in (x - 1, x, x + 1):
-                w.put(xx, g + 5, zf, a['full'])
+                w.put(xx, wy1, zf, a['full'])
     # buttresses, all stone (the hall keeps its accents to bands and windows)
     for dx in HALL_BUTT:
         x = x0 + dx
         for zb, f in ((z0 - 1, '+z'), (z1 + 1, '-z')):
-            w.fill(x, g, zb, x, g + 3, zb, BODY)
+            w.fill(x, g, zb, x, g + HALL_BUTT_H - 1, zb, BODY)
             w.put(x, g, zb, BASE)
-            w.put(x, g + 4, zb, TRIM_STAIRS, facing=f)
+            w.put(x, g + HALL_BUTT_H, zb, TRIM_STAIRS, facing=f)
     # east gable: double door, window above it with a surround
     zm = (z0 + z1) // 2
     w.clear(x1, g, zm, x1, g + 1, zm + 1)
@@ -429,6 +500,10 @@ def great_hall(w, cx0, cz0, g, p):
     w.put(x1, g + 2, zm + 1, FEATURE)
     w.put(x1 + 1, g + 2, zm - 1, 'torch', wall='-x')
     w.put(x1 + 1, g + 2, zm + 2, 'torch', wall='-x')
+    ridge = steep_gable(w, x0, x1, z0, z1, top + 1, 'x', BODY, eaves=1, verge=1)
+    band(w, x0, x1, z0, z1, top, a['full'])          # eaves band again: the eaves row
+                                                      # of the roof fills the gable walls
+    # gable windows with surrounds, both ends (after the roof fills the gables)
     for xg in (x0, x1):
         for z in (zm, zm + 1):
             window(w, xg, top + 2, z, h=3, axis='z')
@@ -437,7 +512,6 @@ def great_hall(w, cx0, cz0, g, p):
             w.put(xg, y, zm + 2, a['full'])
         for z in range(zm - 1, zm + 3):
             w.put(xg, top + 5, z, a['full'])
-    ridge = steep_gable(w, x0, x1, z0, z1, top + 1, 'x', BODY, eaves=1, verge=1)
     w.fill(x1 - 3, top + 1, z1 - 1, x1 - 3, ridge + 1, z1 - 1, BODY)     # chimney
     w.put(x1 - 3, ridge + 2, z1 - 1, TRIM_SLAB)
     w.fill(x0 + 3, top + 1, z1 - 1, x0 + 3, ridge + 1, z1 - 1, BODY)
@@ -445,10 +519,10 @@ def great_hall(w, cx0, cz0, g, p):
     return dict(
         at=(x0 + 4.5, top, z0), top=top, ridge=ridge, box=(x0, x1, z0, z1),
         accents=[('Sill band ({A})', (x0 + 11.5, g + 1.5, z0), 'right'),
-                 ('Eaves band ({A})', (x0 + 9.5, top + 0.5, z0), 'right'),
-                 ('Window surrounds ({A})', (x0 + HALL_WIN[0] + 1.5, g + 3.5, z0),
+                 ('Eaves band ({A})', (x0, top + 0.5, z0 + 2.5), 'left'),
+                 ('Window surrounds ({A})', (x0 + HALL_WIN[0] + 1.5, g + 5.5, z0),
                   'left'),
-                 ('Stone buttresses', (x0 + 4.5, g + 3.5, z0 - 1), 'left'),
+                 ('Stone buttresses', (x0 + 4.5, g + 4.5, z0 - 1), 'left'),
                  ('Steep slate roof', (x0 + 6, ridge - 3, z0 + 2), 'left')])
 
 
@@ -549,17 +623,24 @@ def chapel(w, cx0, cz0, g, p):
     for x, z in inner:
         w.clear(x, g, z, x, T - 1, z)
         w.put(x, T, z, BODY)
+        for k in range(1, CHAPEL_STOREYS + 1):             # 2-thick floors; k = 3 is
+            for y in slab_rows(g, k):                      # the deck under the spire
+                w.put(x, y, z, FLOOR_MAT)
     for y in (g, g + 1):                                         # base course
         for x, z in edge:
             w.put(x, y, z, a['full'])
-    # bell stage: sill (secondary), framed openings (primary), top course
+    # bell stage = top storey: sill course at its floor (secondary), framed
+    # openings at floor + 1, + 2 and a lintel course at floor + 3 (primary),
+    # top course (primary)
+    fb = floor_level(g, CHAPEL_STOREYS - 1)
     mid, midz = tx0 + n // 2, tz0 + n // 2
     sides = [(mid, tz0, 'x'), (mid, tz1, 'x'), (tx0, midz, 'z'), (tx1, midz, 'z')]
     for x, z in edge:
-        w.put(x, T - 3, z, b['full'])
+        w.put(x, fb, z, b['full'])
+        w.put(x, fb + LINTEL_UP, z, a['full'])
         w.put(x, T, z, a['full'])
     for x, z, ax in sides:
-        for y in (T - 2, T - 1):
+        for y in range(fb + WIN_UP, fb + WIN_UP + WIN_H):
             if ax == 'x':
                 w.put(x - 1, y, z, a['full'])
                 w.put(x + 1, y, z, a['full'])
@@ -567,10 +648,11 @@ def chapel(w, cx0, cz0, g, p):
                 w.put(x, y, z - 1, a['full'])
                 w.put(x, y, z + 1, a['full'])
             w.remove(x, y, z)
-    # lower windows / slits in the tower
-    for y in (g + 4, g + 9):
-        window(w, mid, y, tz0)
-        window(w, tx1, y, midz, axis='z')
+    # lower windows in the tower: storey 1 at floor + 1; the ground storey's
+    # sit one row higher (g + 2) so the 2-row base course stays unbroken
+    for y in (g + 2, floor_level(g, 1) + WIN_UP):
+        window(w, mid, y, tz0, h=WIN_H)
+        window(w, tx1, y, midz, h=WIN_H, axis='z')
     # octagonal slate spire: flush eaves ring, then three slim stages
     y = T + 1
     for x, z in cells:
@@ -591,7 +673,7 @@ def chapel(w, cx0, cz0, g, p):
         door=(xm, nz0),
         accents=[('Base course, tower + nave ({A})', (mid + 0.5, g + 1, tz0), 'right'),
                  ('Bell stage ({A})', (mid + 0.5, T + 0.5, tz0), 'right'),
-                 ('Bell-stage sill ({B})', (tx0 + 1, T - 2.5, tz0 + 1), 'left'),
+                 ('Bell-stage sill ({B})', (tx0 + 1, fb + 0.5, tz0 + 1), 'left'),
                  ('Octagonal slate spire', (mid + 0.5, T + 5, midz), 'right'),
                  ('Nave, steep slate roof', (nx0 + 1, ridge_n - 3, nz0 + 4), 'left')])
 

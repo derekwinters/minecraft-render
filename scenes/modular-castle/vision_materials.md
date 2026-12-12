@@ -4,29 +4,29 @@ Block counts for the assembled vision castle (vision.py), per module and in tota
 
 | Module | Colourway | Polished diorite | Deepslate bricks | Stone bricks (all kinds) | Cobblestone | Stone trim | Slate roof | Openings | Dressing | Other | Total |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Tall tower house | light | 224 | 49 | 873 | 30 | 47 | 303 | 56 | 14 | 0 | 1,596 |
-| Short tower house | dark | 42 | 154 | 605 | 26 | 50 | 212 | 38 | 9 | 0 | 1,136 |
-| Great hall | dark | 0 | 112 | 354 | 633 | 25 | 266 | 20 | 12 | 0 | 1,422 |
-| Gatehouse | light | 88 | 4 | 614 | 591 | 38 | 78 | 13 | 30 | 0 | 1,456 |
+| Tall tower house | light | 240 | 49 | 1,252 | 30 | 48 | 301 | 64 | 14 | 0 | 1,998 |
+| Short tower house | dark | 42 | 178 | 845 | 26 | 51 | 210 | 42 | 9 | 0 | 1,403 |
+| Great hall | dark | 0 | 196 | 422 | 633 | 25 | 262 | 56 | 12 | 0 | 1,606 |
+| Gatehouse | light | 88 | 4 | 880 | 591 | 38 | 78 | 13 | 30 | 0 | 1,722 |
 | Wall bay | dark | 0 | 70 | 497 | 807 | 37 | 0 | 0 | 34 | 0 | 1,445 |
-| Chapel | light | 130 | 16 | 535 | 486 | 51 | 339 | 32 | 7 | 0 | 1,596 |
+| Chapel | light | 146 | 16 | 622 | 486 | 51 | 339 | 32 | 7 | 0 | 1,699 |
 | Approach + site (ramp, posts, plot) | - | 0 | 0 | 0 | 24 | 15 | 0 | 0 | 16 | 0 | 55 |
-| **Whole castle** | | **484** | **405** | **3,478** | **2,597** | **263** | **1,198** | **159** | **122** | **0** | **8,706** |
+| **Whole castle** | | **516** | **513** | **4,518** | **2,597** | **265** | **1,190** | **207** | **122** | **0** | **9,928** |
 
 ## Every block
 
 | Block | Tall tower house | Short tower house | Great hall | Gatehouse | Wall bay | Chapel | Site | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
+| stone_bricks | 860 | 566 | 280 | 632 | 348 | 438 | - | 3,124 |
 | cobblestone | 30 | 26 | 633 | 591 | 807 | 486 | 24 | 2,597 |
-| stone_bricks | 620 | 407 | 238 | 453 | 348 | 376 | - | 2,442 |
-| deepslate_tiles | 174 | 121 | 118 | 18 | - | 230 | - | 661 |
-| cracked_stone_bricks | 135 | 115 | 74 | 90 | 85 | 92 | - | 591 |
-| deepslate_tile_stairs | 129 | 91 | 148 | 60 | - | 109 | - | 537 |
-| mossy_stone_bricks | 118 | 83 | 42 | 71 | 64 | 67 | - | 445 |
-| polished_diorite | 224 | - | - | 22 | - | 130 | - | 376 |
-| deepslate_bricks | - | 154 | 112 | - | 30 | 16 | - | 312 |
-| glass_pane | 54 | 36 | 18 | 8 | - | 31 | - | 147 |
-| stone_brick_slab | 17 | 32 | 5 | 18 | 12 | 31 | - | 115 |
+| cracked_stone_bricks | 217 | 161 | 89 | 154 | 85 | 101 | - | 807 |
+| deepslate_tiles | 173 | 120 | 114 | 18 | - | 230 | - | 655 |
+| mossy_stone_bricks | 175 | 118 | 53 | 94 | 64 | 83 | - | 587 |
+| deepslate_tile_stairs | 128 | 90 | 148 | 60 | - | 109 | - | 535 |
+| deepslate_bricks | - | 178 | 196 | - | 30 | 16 | - | 420 |
+| polished_diorite | 240 | - | - | 22 | - | 146 | - | 408 |
+| glass_pane | 62 | 40 | 54 | 8 | - | 31 | - | 195 |
+| stone_brick_slab | 18 | 33 | 5 | 18 | 12 | 31 | - | 117 |
 | polished_diorite_stairs | - | 42 | - | 66 | - | - | - | 108 |
 | stone_brick_stairs | - | 2 | 18 | 18 | 22 | 6 | 15 | 81 |
 | deepslate_brick_stairs | 49 | - | - | 4 | 24 | - | - | 77 |
