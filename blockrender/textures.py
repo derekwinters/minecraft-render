@@ -930,3 +930,23 @@ def smooth_stone():
     t[0, :, :3] -= 30; t[-1, :, :3] -= 30
     t[:, 0, :3] -= 30; t[:, -1, :3] -= 30
     return done(t)
+
+
+# ---------------------------------------------------------------- concrete (flat colours)
+def _concrete(name, rgb):
+    def gen():
+        rng = rng_for(name)
+        t = solid(rgb)
+        noise(t, rng, 3)
+        return done(t)
+    gen.__name__ = name
+    return gen
+
+
+white_concrete = _concrete('white_concrete', (207, 213, 214))
+yellow_concrete = _concrete('yellow_concrete', (240, 175, 21))
+orange_concrete = _concrete('orange_concrete', (224, 97, 1))
+lime_concrete = _concrete('lime_concrete', (94, 169, 24))
+light_blue_concrete = _concrete('light_blue_concrete', (36, 137, 199))
+magenta_concrete = _concrete('magenta_concrete', (169, 48, 159))
+red_concrete = _concrete('red_concrete', (142, 33, 33))
