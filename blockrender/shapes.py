@@ -599,8 +599,9 @@ def _wall_side(b):
 
 
 def s_item_frame(world, pos, b, mat, cam):
-    """Item frame on the `wall` side of its cell (or open=True, facing=side),
-    showing icon `item` (a texture key 'item:<name>' of the material).
+    """Item frame on the `wall` side of its cell (or open=True, facing=side;
+    wall='-y' lies flat on the block below, e.g. a barrel lid), showing icon
+    `item` (a texture key 'item:<name>' of the material).
     item='map' fills the frame with a map, like a filled map in the game."""
     w = _wall_side(b)
     th = 1 / 16
@@ -608,7 +609,9 @@ def s_item_frame(world, pos, b, mat, cam):
     item = b.get('item')
     if item == 'map':
         a0, a1 = 0, 1
-    if w in ('+z', '-z'):
+    if w == '-y':
+        lo, hi = (a0, 0, a0), (a1, th, a1)
+    elif w in ('+z', '-z'):
         z0, z1 = (1 - th, 1) if w == '+z' else (0, th)
         lo, hi = (a0, a0, z0), (a1, a1, z1)
     else:
@@ -621,6 +624,10 @@ def s_item_frame(world, pos, b, mat, cam):
         s0, s1 = 3 / 16, 13 / 16
         e = s1 - s0
         off = th + 0.01
+        if w == '-y':
+            q.append(Quad(o + (s0, off, s1), (e, 0, 0), (0, 0, -e),
+                          mat.texture('item:' + item), outline=False, two_sided=True))
+            return q
         if w == '+z':
             p0, e1 = (s0, s1, 1 - off), (e, 0, 0)
         elif w == '-z':
