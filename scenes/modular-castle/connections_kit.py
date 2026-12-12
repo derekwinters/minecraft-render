@@ -1,5 +1,6 @@
-"""Shared builders for the connection and foundation rules
-(connections.py, foundations.py).
+"""Shared builders for the foundation rules scene (foundations.py).
+Written for the earlier joined-building rule set (v2); the outer-wall rules
+(v3) are drawn by outer_wall.py with the kit.py modules.
 
 Illustrates the spec "Modular castle: connection rules and hill foundations"
 (connections_and_foundations.md). Every number below comes from that spec:
