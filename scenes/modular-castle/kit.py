@@ -45,7 +45,9 @@ STYLES (each style puts its accents in its own place; that is the rule)
 
 LAYOUT (v3, connections_and_foundations.md): one walled ward; curtain in the
 wall cells' outer edge rows, corner and interval towers, gatehouse in one
-segment; buildings free-standing inside (no walls join buildings).
+segment; buildings free-standing inside (no walls join buildings), except
+WALL-ATTACHED buildings (wall_attached / wall_tower_house): back wall in or
+against the curtain, the walk at their walk storey (catalog.md).
     Chapel / bell tower         primary on the BASE COURSE (two rows, tower
                                 and nave) and the BELL STAGE; secondary on the
                                 bell-stage sills.
@@ -74,7 +76,7 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import castle_site as S                     # noqa: E402
-from blockrender.world import chamfered, ring  # noqa: E402
+from blockrender.world import World as _World, chamfered, ring  # noqa: E402
 
 # ---------------------------------------------------------------- material list
 BODY = 'stone_bricks'
@@ -325,9 +327,13 @@ def turret(w, x0, z0, y0, p):
     S.spire(w, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y0 + TURRET_H, ROOF, SLATE, steep=2)
 
 
-def tower_house(w, cx0, cz0, g, p, size=TALL):
+def tower_house(w, cx0, cz0, g, p, size=TALL, door='-z'):
     """Tower house: accents on the QUOINS and the CROWN.
-    Storeys walk at g + 6k; the top two wall rows are the garret floor."""
+    Storeys walk at g + 6k; the top two wall rows are the garret floor.
+    door: the wall the 2-wide ground door is in: '-z' (front, centred;
+    default) or '-x' (left side wall, front half, at local z 1..2, so it
+    misses the chimney breast and the back third, which a wall-attached
+    tower house gives to the wall-walk)."""
     a, b = p['a'], p['b']
     W, D, H, n = size['W'], size['D'], size['H'], size['storeys']
     x0, z0 = cx0 + TOWER_OFF[0], cz0 + TOWER_OFF[1]
@@ -366,13 +372,24 @@ def tower_house(w, cx0, cz0, g, p, size=TALL):
     for z in side_z:
         slit(w, x0, g + WIN_UP, z, h=WIN_H)
         slit(w, x1, g + WIN_UP, z, h=WIN_H)
-    w.clear(xm - 1, g, z0, xm, g + 1, z0)
-    w.door(xm - 1, g, z0, DOOR, facing='-z', hinge='left')
-    w.door(xm, g, z0, DOOR, facing='-z', hinge='right')
-    w.put(xm - 1, g + 2, z0, FEATURE)
-    w.put(xm, g + 2, z0, FEATURE)
-    w.put(xm - 2, g + 2, z0 - 1, 'torch', wall='+z')
-    w.put(xm + 1, g + 2, z0 - 1, 'torch', wall='+z')
+    if door == '-z':
+        w.clear(xm - 1, g, z0, xm, g + 1, z0)
+        w.door(xm - 1, g, z0, DOOR, facing='-z', hinge='left')
+        w.door(xm, g, z0, DOOR, facing='-z', hinge='right')
+        w.put(xm - 1, g + 2, z0, FEATURE)
+        w.put(xm, g + 2, z0, FEATURE)
+        w.put(xm - 2, g + 2, z0 - 1, 'torch', wall='+z')
+        w.put(xm + 1, g + 2, z0 - 1, 'torch', wall='+z')
+        door_pt = (xm, g + 1, z0)
+    else:                                                  # '-x': left side wall
+        dz0 = z0 + 1
+        w.clear(x0, g, dz0, x0, g + 1, dz0 + 1)
+        w.door(x0, g, dz0, DOOR, facing='-x', hinge='right')
+        w.door(x0, g, dz0 + 1, DOOR, facing='-x', hinge='left')
+        w.put(x0, g + 2, dz0, FEATURE)
+        w.put(x0, g + 2, dz0 + 1, FEATURE)
+        w.put(x0 - 1, g + 2, dz0 + 2, 'torch', wall='+x')
+        door_pt = (x0, g + 1, dz0 + 1)
     # turrets on the chosen corners (they replace the quoins up there)
     feet = {'fl': (x0 - 1, z0 - 1), 'fr': (x1 - 1, z0 - 1),
             'bl': (x0 - 1, z1 - 1), 'br': (x1 - 1, z1 - 1)}
@@ -405,7 +422,7 @@ def tower_house(w, cx0, cz0, g, p, size=TALL):
         w.put(cx, ridge + 2, cz, TRIM_SLAB)
     return dict(
         at=(x0 + W / 2, top - 4, z0),
-        top=top, ridge=ridge, box=(x0, x1, z0, z1),
+        top=top, ridge=ridge, box=(x0, x1, z0, z1), g=g, door=door_pt,
         chimney=(cx, chim_z[0], chim_z[-1]), side_z=side_z,
         accents=[('Quoins ({A})', (x0, g + 6.5, z0), 'left'),
                  ('Crown = garret floor, top 2 rows ({A})', (x0 + W / 2, top + 0.5, z0),
@@ -883,6 +900,145 @@ def interval_tower(w, cx0, cz0, side, g, p, ground=None, g_next=None):
 
 
 # ---------------------------------------------------------------- chapel
+# ---------------------------------------------------------------- wall-attached buildings
+# A building whose back stands in or against the curtain instead of free in
+# the ward (catalog.md, "Wall-attached buildings"). Reusable by any module
+# (short tower house here; the stable thread's stable next).
+WALL_MODES = {'into': 0, 'abut': WALL_THICK}   # depth d of the building's back wall
+ATTACH_ROT = {'back': (1, 0, 0, 1), 'front': (-1, 0, 0, -1),    # (a, b, c, e): canonical
+              'right': (0, 1, -1, 0), 'left': (0, -1, 1, 0)}    # (x, z) -> (ax + bz, cx + ez)
+
+
+def wall_attached_g(g_wall, walk_storey=1):
+    """Walking level g of a wall-attached building so that its storey
+    `walk_storey` walks at the curtain's walk (g_wall + 6). walk_storey=1
+    (default) puts g at the curtain's own g, the first floor on the walk."""
+    return g_wall + WALL_WALK - STOREY * walk_storey
+
+
+def _attach_map(cx0, cz0, side, u0, W, D, mode):
+    """Block map canonical (x, z) -> world (x, z), and the rotation."""
+    P, _ = frame(cx0, cz0, side)
+    d0 = WALL_MODES[mode]
+    flip_u = side in ('front', 'right')
+
+    def f(x, z):
+        u = u0 + (W - 1 - x if flip_u else x)
+        return P(u, d0 + D - 1 - z)
+    return f, ATTACH_ROT[side]
+
+
+def wall_attached_box(cx0, cz0, side, u0, W, D, mode='into'):
+    """World footprint (x0, x1, z0, z1) of a W x D wall-attached building on
+    `side` of wall cell (cx0, cz0), spanning local u0 .. u0 + W - 1 along the
+    side (it may run past 15 into the next cell). mode 'into': back wall on
+    the curtain's field face (local d 0 .. D-1; it replaces the curtain rows
+    there, so pass this box in the curtain's `skip`). mode 'abut': back wall
+    against the inner face (d 3 .. D+2); the curtain stays whole."""
+    f, _ = _attach_map(cx0, cz0, side, u0, W, D, mode)
+    return _bbox([f(0, 0), f(W - 1, D - 1)])
+
+
+def _rot_dir(v, rot):
+    if v not in _VEC:
+        return v
+    a, b, c, e = rot
+    dx, dz = _VEC[v]
+    r = (a * dx + b * dz, c * dx + e * dz)
+    return next(k for k, vv in _VEC.items() if vv == r)
+
+
+def wall_attached(w, cx0, cz0, side, u0, g_wall, build, W, D, mode='into',
+                  walk_storey=1, walk_door=True, ground=None):
+    """Build a wall-attached building.
+
+    Inputs: the wall cell (cx0, cz0) and its curtain `side`; u0, the first
+    local column along that side; g_wall, that curtain segment's g (walk at
+    g_wall + 6); `build(tw, g)`, a builder that draws the building into a
+    scratch World in CANONICAL orientation: footprint x 0..W-1, z 0..D-1,
+    ward face (front) at z = 0, back wall (curtain side) at z = D-1, ground
+    walking level g, returning an info dict in those coordinates. The kit
+    turns it so the back faces the curtain (a rotation, so doors, stairs and
+    chimneys keep their hands; the canonical +x / -x walls become the two
+    walls along the curtain's run).
+
+    What it does: g = wall_attached_g(g_wall, walk_storey), so storey
+    `walk_storey` floors at the walk; with `ground`, a foundation under the
+    footprint (cut / plinth, batter on the field side). mode 'into': the
+    building replaces the curtain over its width (build the curtain with
+    wall_attached_box in `skip`), its back wall is the field face and the
+    walk runs THROUGH the walk storey: 2 x 3 walk doors in both end walls on
+    the walk rows (local d 1..2). mode 'abut': the curtain stays whole; one
+    2 x 3 door from the walk into the back wall at walk level (walk_door=
+    False for low buildings whose roof stays under the walk, like a lean-to).
+    Returns the builder's info with every point turned into world
+    coordinates, plus box, g, walk, walk_doors and mode."""
+    g = wall_attached_g(g_wall, walk_storey)
+    walk = g_wall + WALL_WALK
+    tw = _World()
+    info = build(tw, g) or {}
+    doors = []
+    if walk_door and mode == 'into':
+        for x in (0, W - 1):                       # walk rows d 1..2 -> z D-2, D-3
+            tw.clear(x, walk, D - 1 - 2, x, walk + WALK_DOOR_H - 1, D - 1 - 1)
+            doors.append((x + 0.5, walk + 1.5, D - 1 - 1.0))
+        for x in range(0, W):                      # walk floor solid through the storey
+            for z in (D - 3, D - 2):
+                if tw.get(x, walk - 1, z) is None:
+                    tw.put(x, walk - 1, z, FLOOR_MAT)
+    elif walk_door:
+        xm = W // 2
+        tw.clear(xm - 1, walk, D - 1, xm, walk + WALK_DOOR_H - 1, D - 1)
+        doors.append((xm, walk + 1.5, D - 0.5))
+    f, rot = _attach_map(cx0, cz0, side, u0, W, D, mode)
+    a, b, c, e = rot
+    box = _bbox([f(0, 0), f(W - 1, D - 1)])
+    if ground is not None:
+        foundation(w, ground, [(x, z) for x in range(box[0], box[1] + 1)
+                               for z in range(box[2], box[3] + 1)], g,
+                   batter=_VEC[frame(cx0, cz0, side)[1]])
+    for (x, y, z), blk in tw.items():
+        props = dict(blk.props)
+        for k in ('facing', 'wall'):
+            if k in props:
+                props[k] = _rot_dir(props[k], rot)
+        if 'axis' in props and b != 0:
+            props['axis'] = {'x': 'z', 'z': 'x'}.get(props['axis'], props['axis'])
+        if 'corner' in props:
+            props['corner'] = (props['corner'][0], _rot_dir(props['corner'][1], rot))
+        X, Z = f(x, z)
+        w.put(X, y, Z, blk.name, **props)
+
+    def pt(q):
+        x, y, z = q
+        X, Z = f(0, 0)
+        dx, dz = x - 0.5, z - 0.5
+        return (X + a * dx + b * dz + 0.5, y, Z + c * dx + e * dz + 0.5)
+    out = dict(info)
+    for k in ('at', 'door'):
+        if k in out and out[k] is not None:
+            out[k] = pt(out[k])
+    out['accents'] = [(t.replace('+x wall', 'side wall'), pt(q) if q else q, sd)
+                      for t, q, sd in info.get('accents', [])]
+    out.update(box=box, g=g, walk=walk, walk_doors=[pt(q) for q in doors], mode=mode,
+               side=side)
+    return out
+
+
+def wall_tower_house(w, cx0, cz0, side, u0, g_wall, p, size=SHORT, mode='into',
+                     walk_storey=1, door='-z', ground=None):
+    """Tower house attached to the curtain (wall_attached): back wall on the
+    curtain, ground door into the ward ('-z' = the ward face, '-x' = the side
+    wall to the left as seen from the ward), chimney on the canonical +x
+    side wall (never the curtain side). With the default mode 'into' and
+    walk_storey 1 the tower stands at the curtain's g and the walk passes
+    through its first floor; the crown and turrets stay above the parapet."""
+    def build(tw, g):
+        return tower_house(tw, -TOWER_OFF[0], -TOWER_OFF[1], g, p, size, door=door)
+    return wall_attached(w, cx0, cz0, side, u0, g_wall, build, size['W'], size['D'],
+                         mode=mode, walk_storey=walk_storey, ground=ground)
+
+
 def chapel(w, cx0, cz0, g, p):
     """Chapel with octagonal bell tower: accents on the BASE COURSE and the
     BELL STAGE."""
