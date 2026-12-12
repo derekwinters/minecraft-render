@@ -218,6 +218,13 @@ OPTIONS = {
               builder='enchant_tower_h', lower='plain', ench='posts', glass='block',
               pilaster=False, quoins='none', caps='top', bell='spire', eaves=False,
               hips=False),
+    # I (Derek on H: a worker's room, a potion room, more diorite colour on
+    # levels 1-3): H with diorite quoins / bands / window surrounds below level 4
+    # and a bedroom on level 1; enchant_tower_i.py.
+    'I': dict(title='I. H + diorite, worker room', layout='top',
+              builder='enchant_tower_i', lower='plain', ench='posts', glass='block',
+              pilaster=False, quoins='none', caps='top', bell='spire', eaves=False,
+              hips=False),
 }
 SECTION_OPTIONS = [k for k, o in OPTIONS.items() if o.get('layout') != 'top']   # A-E
 MIDS = [c for c, _, _ in FACES]          # the 4 mid-face cells
