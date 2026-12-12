@@ -524,6 +524,28 @@ def _boxes(world, pos, b, mat, parts, facing='+z'):
     return q
 
 
+def s_copper_golem(world, pos, b, mat, cam):
+    """Copper golem stand-in: a small figure about 1 block tall (body, legs,
+    big head with a face on the `facing` side, lightning-rod antenna)."""
+    facing = b.get('facing', '-z')
+    body, face = mat.texture('all'), mat.texture('face')
+    parts = [((.30, 0, .38), (.45, .25, .62), body),                       # legs
+             ((.55, 0, .38), (.70, .25, .62), body),
+             ((.26, .25, .32), (.74, .62, .68), body),                     # body
+             ((.14, .30, .44), (.26, .58, .56), body),                     # arms
+             ((.74, .30, .44), (.86, .58, .56), body),
+             ((.20, .62, .24), (.80, 1.0, .76), body),                     # head
+             ((.46, 1.0, .46), (.54, 1.22, .54), body),                    # rod
+             ((.42, 1.22, .42), (.58, 1.32, .58), body)]
+    look = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[facing]
+    q = []
+    for i, (lo, hi, tex) in enumerate(parts):
+        lo, hi = _turn(lo, hi, look)
+        ft = {facing: face} if i == 5 else None
+        q += box(world, pos, mat, b, lo, hi, tex=tex, face_tex=ft, cull=False)
+    return q
+
+
 def s_oriented(world, pos, b, mat, cam):
     """Full block with a 'front' texture on its `facing` side (smoker,
     loom, dispenser). lit=True uses 'front_lit' and glows a little."""
@@ -536,23 +558,6 @@ def s_oriented(world, pos, b, mat, cam):
             if qq.normal == facing:
                 qq.emissive = 0.5
                 qq.glow = mat.emissive
-    return q
-
-
-def s_hopper(world, pos, b, mat, cam):
-    """Hopper: wide bowl on top, narrow body, spout pointing `facing`
-    ('down' or a side '+x' '-x' '+z' '-z'), as in the game."""
-    iron, inside = mat.texture('all'), mat.texture('top')
-    ft = {'+y': inside}
-    q = box(world, pos, mat, b, (0, 10 / 16, 0), (1, 1, 1), face_tex=ft)
-    q += box(world, pos, mat, b, (4 / 16, 4 / 16, 4 / 16), (12 / 16, 10 / 16, 12 / 16), tex=iron,
-             cull=False)
-    f = b.get('facing', 'down')
-    if f == 'down':
-        q += box(world, pos, mat, b, (6 / 16, 0, 6 / 16), (10 / 16, 4 / 16, 10 / 16), tex=iron,
-                 cull=False)
-    else:
-        q += _boxes(world, pos, b, mat, [((6 / 16, 4 / 16, 12 / 16), (10 / 16, 8 / 16, 1), iron)], f)
     return q
 
 
@@ -585,11 +590,19 @@ def s_cauldron(world, pos, b, mat, cam):
     return q
 
 
+def _wall_side(b):
+    """The cell side a flat wall block hangs on: `wall`, or (trapdoor style)
+    `facing` when placed with open=True."""
+    if 'wall' in b.props:
+        return b.get('wall')
+    return b.get('facing', '+z') if b.get('open') else '+z'
+
+
 def s_item_frame(world, pos, b, mat, cam):
-    """Item frame on the `wall` side of its cell, showing icon `item`
-    (a texture key 'item:<name>' of the material). item='map' fills the
-    frame with a map, like a filled map in the game."""
-    w = b.get('wall', '+z')
+    """Item frame on the `wall` side of its cell (or open=True, facing=side),
+    showing icon `item` (a texture key 'item:<name>' of the material).
+    item='map' fills the frame with a map, like a filled map in the game."""
+    w = _wall_side(b)
     th = 1 / 16
     a0, a1 = 2 / 16, 14 / 16
     item = b.get('item')
@@ -690,8 +703,8 @@ def s_horse(world, pos, b, mat, cam):
 
 
 def s_ladder(world, pos, b, mat, cam):
-    """Ladder flat against the `wall` side of its cell."""
-    w = b.get('wall', '+z')
+    """Ladder flat against the `wall` side of its cell (or open=True, facing=side)."""
+    w = _wall_side(b)
     th = 1 / 16
     lo, hi = {'+z': ((0, 0, 1 - th), (1, 1, 1)), '-z': ((0, 0, 0), (1, 1, th)),
               '+x': ((1 - th, 0, 0), (1, 1, 1)), '-x': ((0, 0, 0), (th, 1, 1))}[w]
@@ -726,19 +739,24 @@ def s_stonecutter(world, pos, b, mat, cam):
     return q
 
 
-def s_golem(world, pos, b, mat, cam):
-    """Small copper golem stand-in (about one block tall, lightning-rod
-    antenna on its head), facing `facing`."""
-    body, face = mat.texture('all'), mat.texture('face')
-    parts = [((.36, 0, .43), (.46, .2, .57), body), ((.54, 0, .43), (.64, .2, .57), body),
-             ((.3, .2, .37), (.7, .52, .63), body),
-             ((.19, .24, .45), (.3, .5, .55), body), ((.7, .24, .45), (.81, .5, .55), body),
-             ((.25, .52, .3), (.75, .86, .7), body),
-             ((.25, .52, .7), (.75, .86, .71), face),
-             ((.46, .58, .71), (.54, .7, .8), body),
-             ((.475, .86, .475), (.525, .98, .525), body),
-             ((.44, .98, .44), (.56, 1.06, .56), body)]
-    return _boxes(world, pos, b, mat, parts, b.get('facing', '+z'))
+def s_hopper(world, pos, b, mat, cam):
+    """Hopper: a wide bowl on top, a narrower body, and a spout pointing
+    `facing` ('-y' = down, the default, or '+x', '-x', '+z', '-z')."""
+    facing = b.get('facing', '-y')
+    if facing == 'down':
+        facing = '-y'                                                  # older scenes
+    iron, inside = mat.texture('all'), mat.texture('inside')
+    q = box(world, pos, mat, b, (0, 10 / 16, 0), (1, 1, 1), tex=iron,
+            face_tex={'+y': inside}, cull=False)                       # bowl
+    q += box(world, pos, mat, b, (4 / 16, 4 / 16, 4 / 16), (12 / 16, 10 / 16, 12 / 16), tex=iron,
+             cull=False)                                               # body
+    spout = {'-y': ((6 / 16, 0, 6 / 16), (10 / 16, 4 / 16, 10 / 16)),
+             '-x': ((0, 4 / 16, 6 / 16), (4 / 16, 8 / 16, 10 / 16)),
+             '+x': ((12 / 16, 4 / 16, 6 / 16), (1, 8 / 16, 10 / 16)),
+             '-z': ((6 / 16, 4 / 16, 0), (10 / 16, 8 / 16, 4 / 16)),
+             '+z': ((6 / 16, 4 / 16, 12 / 16), (10 / 16, 8 / 16, 1))}[facing]
+    q += box(world, pos, mat, b, spout[0], spout[1], tex=iron, cull=False)
+    return q
 
 
 SHAPES = {
@@ -752,7 +770,7 @@ SHAPES = {
     'cauldron': s_cauldron, 'item_frame': s_item_frame, 'lectern': s_lectern, 'anvil': s_anvil,
     'grindstone': s_grindstone, 'fence_gate': s_fence_gate, 'cake': s_cake, 'horse': s_horse,
     'ladder': s_ladder, 'sheep': s_sheep,
-    'portal': s_portal, 'stonecutter': s_stonecutter, 'golem': s_golem,
+    'portal': s_portal, 'stonecutter': s_stonecutter, 'copper_golem': s_copper_golem,
 }
 
 

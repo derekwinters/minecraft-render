@@ -294,7 +294,6 @@ block('cartography_table', {'side': T.cartography_side, 'top': T.cartography_top
 block('smithing_table', {'side': T.smithing_side, 'top': T.smithing_top,
                          'bottom': T.dark_oak_planks})
 block('fletching_table', {'side': T.fletching_side, 'top': T.fletching_top})
-block('hopper', {'all': T.hopper_iron, 'top': T.hopper_inside}, shape='hopper', opaque=False)
 block('brewing_stand', {'base': T.brewing_base, 'rod': T.blaze_rod, 'bottle': T.potion_bottle},
       shape='brewing_stand', opaque=False)
 block('cauldron', {'side': T.cauldron_side, 'inner': T.cauldron_inner, 'water': T.water,
@@ -333,18 +332,33 @@ block('yellow_carpet', T.yellow_wool, shape='carpet', opaque=False)
 block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
 block('sheep', {'all': T.white_wool, 'face': T.sheep_face}, shape='sheep', opaque=False)
 
-# --------------------------------------------------------------- furnaces, nether, copper storage
-block('furnace', {'side': T.furnace_side, 'top': T.furnace_top, 'front': T.furnace_front,
-                  'front_lit': T.furnace_front_lit}, shape='oriented', emissive=0.3, glow=FIRE)
-block('blast_furnace', {'side': T.blast_furnace_side, 'top': T.blast_furnace_top,
-                        'front': T.blast_furnace_front, 'front_lit': T.blast_furnace_front_lit},
-      shape='oriented', emissive=0.3, glow=FIRE)
+# --------------------------------------------------------------- stonecutter, nether
 block('stonecutter', {'side': T.stonecutter_side, 'top': T.stonecutter_top,
                       'bottom': T.furnace_top, 'blade': T.saw_blade}, shape='stonecutter',
       opaque=False)
 block('obsidian', T.obsidian)
 block('nether_portal', T.nether_portal, shape='portal', opaque=False, emissive=0.35,
       glow=(170, 80, 255))
+
+# --------------------------------------------------------------- accent stairs (storage vault isles)
+block('waxed_cut_copper_stairs', T.cut_copper, shape='stairs')
+block('cherry_stairs', T.cherry_planks, shape='stairs')
+block('sulfur_brick_stairs', T.sulfur_bricks, shape='stairs')     # modded/new block: approximation
+block('prismarine_brick_stairs', T.prismarine_bricks, shape='stairs')
+block('lime_concrete_stairs', T.lime_concrete, shape='stairs')
+block('red_nether_brick_stairs', T.red_nether_bricks, shape='stairs')
+block('purple_concrete_stairs', T.purple_concrete, shape='stairs')
+
+# --------------------------------------------------------------- copper chest / copper golem
 block('copper_chest', {'side': T.copper_chest_side, 'front': T.copper_chest_front,
                        'top': T.copper_chest_top}, shape='chest', opaque=False)
-block('copper_golem', {'all': T.golem_copper, 'face': T.golem_face}, shape='golem', opaque=False)
+block('copper_golem', {'all': T.copper_golem_body, 'face': T.copper_golem_face},
+      shape='copper_golem', opaque=False)          # stand-in figure, `facing` = where it looks
+
+# --------------------------------------------------------------- furnaces / hopper (`facing` = front / spout)
+block('furnace', {'side': T.furnace_side, 'top': T.furnace_top, 'front': T.furnace_front,
+                  'front_lit': T.furnace_front_lit}, shape='oriented', emissive=0.3, glow=FIRE)
+block('blast_furnace', {'side': T.blast_furnace_side, 'top': T.blast_furnace_top,
+                        'front': T.blast_furnace_front, 'front_lit': T.blast_furnace_front_lit},
+      shape='oriented', emissive=0.3, glow=FIRE)                 # lit=True: glowing front
+block('hopper', {'all': T.hopper_iron, 'inside': T.hopper_inside}, shape='hopper', opaque=False)

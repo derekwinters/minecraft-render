@@ -94,6 +94,9 @@ inner and outer corners from their neighbours like in the game. A door's
   views). `ruler_vfmt=lambda y: ...` relabels the vertical ruler, e.g. with
   in-game Y.
 - `render(..., clip={'x': (4, None), 'y': (None, 11)})` gives a cutaway.
+- `render(..., overlay=fn)` calls `fn(draw, to_px, scale)` after the geometry is
+  drawn; `to_px((x, y, z))` gives canvas pixels, so annotations such as codes
+  written into plan cells stay anchored to world points.
 - `labels=[L(text, (x, y, z), side='left'|'right'|'auto')]`. Labels stack in a
   column on each side without overlapping, and leader lines point to the 3D point.
 - `style=Style(glow=0.3, ao=0.38, ...)`: glow strength, edge ambient occlusion
@@ -118,8 +121,11 @@ Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
 `carpet`, `bed` (place with `World.bed(x, y, z, name, facing)`; facing points
 foot -> head), `chest` (latch on the `facing` side), `trapdoor` (`half`, or
 `open=True` against its `facing` side), `armor_stand`, `portal` (nether portal sheet
-along `axis`), `stonecutter` (blade along `axis`) and `golem` (small copper golem
-figure, `facing`). A full block with a
+along `axis`), `stonecutter` (blade along `axis`), `copper_golem` (small copper golem
+figure, `facing` = where it looks), `oriented` (furnace, blast furnace, smoker: front
+on `facing`, `lit=True` for a glowing front), `hopper` (`facing` = spout: `-y`
+(or `down`) or a side), and `item_frame` / `ladder` (flat on the `wall` side, or
+`open=True` against the `facing` side, like a trapdoor). A full block with a
 `top` texture (logs, barrels) lies on its side with `axis='x'` or `axis='z'`. `stairs_for(block)` and `cracked_for(block)`
 look up a block's stair and cracked variants (`STAIRS_FOR`, `CRACKED_FOR`). For
 a new texture, write a 16x16 RGBA generator in `blockrender/textures.py`, using

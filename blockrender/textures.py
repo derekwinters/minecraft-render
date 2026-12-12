@@ -1161,17 +1161,6 @@ def smoker_top():
     return done(t)
 
 
-def hopper_iron():
-    return done(_iron((72, 72, 78), 'hopper'))
-
-
-def hopper_inside():
-    t = _iron((72, 72, 78), 'hopper_in')
-    t[2:14, 2:14, :3] = (34, 34, 38)
-    t[6:10, 6:10, :3] = (22, 22, 26)
-    return done(t)
-
-
 def cauldron_side():
     t = _iron((62, 62, 68), 'cauldron')
     t[12:16, 4:12, :3] = (44, 44, 50)         # gap between the legs (darker)
@@ -1568,18 +1557,6 @@ def icon(name):
     return done(t)
 
 
-def ladder():
-    """Two rails and rungs, transparent between (alpha sprite)."""
-    t = np.zeros((N, N, 4), np.float32)
-    rng = rng_for('ladder')
-    for c in (2, 3, 12, 13):
-        t[:, c, :3] = (120, 86, 50); t[:, c, 3] = 255
-    for r in (1, 5, 9, 13):
-        t[r:r + 2, 2:14, :3] = (140, 102, 60); t[r:r + 2, 2:14, 3] = 255
-    noise(t, rng, 6)
-    return done(t)
-
-
 def sheep_face():
     t = solid((200, 180, 160)); noise(t, rng_for('sheep_face'), 6)
     t[5:7, 3:5, :3] = (30, 30, 30); t[5:7, 11:13, :3] = (30, 30, 30)
@@ -1587,94 +1564,13 @@ def sheep_face():
 
 
 # ---------------------------------------------------------------- furnaces, stonecutter
-def _furnace_stone(base, rng, edge=-26):
-    t = solid(base)
-    noise(t, rng, 7)
-    t[0, :, :3] += edge; t[-1, :, :3] += edge
-    t[:, 0, :3] += edge; t[:, -1, :3] += edge
-    t[1, 1:-1, :3] += 12
-    return t
-
-
-def furnace_side():
-    rng = rng_for('furnace_side')
-    t = _furnace_stone((122, 122, 124), rng)
-    for r0 in (5, 10):                       # rough stone courses
-        t[r0, 1:-1, :3] -= 18
-    return done(t)
-
-
-def furnace_top():
-    rng = rng_for('furnace_top')
-    t = _furnace_stone((140, 140, 142), rng, edge=-30)
-    t[3:13, 3:13, :3] -= 10
-    return done(t)
-
-
-def _furnace_front(lit):
-    """Stone face with a dark fire mouth and a grate slot above it."""
-    rng = rng_for('furnace_front')
-    t = _furnace_stone((122, 122, 124), rng)
-    t[3:5, 4:12, :3] = (40, 40, 44)          # grate slot
-    t[3, 5:11:2, :3] = (90, 90, 94)
-    t[8:14, 3:13, :3] = (30, 28, 30)         # mouth
-    t[8, 3:13, :3] = (70, 70, 74)
-    if lit:
-        t[11:14, 4:12, :3] = (236, 128, 34)  # embers
-        t[10, 5:11, :3] = (255, 186, 70)
-    return t
-
-
-def furnace_front():
-    return done(_furnace_front(False))
-
-
-def furnace_front_lit():
-    return done(_furnace_front(True))
-
-
-def blast_furnace_side():
-    rng = rng_for('blast_furnace_side')
-    t = _furnace_stone((96, 96, 102), rng, edge=-22)
-    t[6:9, :, :3] = (66, 66, 72)             # iron band
-    t[6, :, :3] += 20
-    return done(t)
-
-
-def blast_furnace_top():
-    rng = rng_for('blast_furnace_top')
-    t = _furnace_stone((110, 110, 116), rng)
-    t[4:12, 4:12, :3] = (58, 58, 64)
-    t[5:11, 7:9, :3] = (82, 82, 88)
-    return done(t)
-
-
-def _blast_furnace_front(lit):
-    """Darker smooth stone with an iron frame and a grated mouth."""
-    rng = rng_for('blast_furnace_front')
-    t = _furnace_stone((96, 96, 102), rng, edge=-22)
-    t[2:4, 2:14, :3] = (60, 60, 66)
-    t[7:14, 3:13, :3] = (40, 38, 40)
-    if lit:
-        t[10:13, 4:12, :3] = (240, 136, 40)
-        t[9, 5:11, :3] = (200, 96, 30)
-    for c in (3, 6, 9, 12):                  # grate bars over the mouth
-        t[7:14, c, :3] = (86, 86, 92)
-    return t
-
-
-def blast_furnace_front():
-    return done(_blast_furnace_front(False))
-
-
-def blast_furnace_front_lit():
-    return done(_blast_furnace_front(True))
-
-
 def stonecutter_side():
     """Stone base with a dark band under the deck."""
     rng = rng_for('stonecutter_side')
-    t = _furnace_stone((130, 130, 132), rng, edge=-22)
+    t = solid((130, 130, 132))
+    noise(t, rng, 7)
+    t[0, :, :3] -= 22; t[-1, :, :3] -= 22
+    t[:, 0, :3] -= 22; t[:, -1, :3] -= 22
     t[0:3, :, :3] = (96, 74, 50)             # wooden deck edge (top of the side)
     t[3, :, :3] = (60, 46, 32)
     return done(t)
@@ -1738,50 +1634,248 @@ CU = (184, 106, 70)
 CU_D = (120, 62, 40)
 
 
-def _copper_chest_base(rng):
-    t = solid(CU)
-    noise(t, rng, 7)
-    for r in (4, 10):                          # riveted plates
-        t[r, 1:15, :3] += 14
-    t[0, :, :3] = CU_D; t[-1, :, :3] = CU_D
-    t[:, 0, :3] = CU_D; t[:, -1, :3] = CU_D
-    for c in (3, 12):
-        t[1:15, c, :3] -= 16
+# ---------------------------------------------------------------- accent stairs / item frame
+def _cut_grid(base, name, hi=14, lo=-30):
+    """Cut-block look: four 8x8 panels with a light top/left and dark bottom/right edge."""
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, 5)
+    for r0 in (0, 8):
+        t[r0 + 7, :, :3] += lo
+        t[r0, :, :3] += hi
+        for c0 in (0, 8):
+            t[r0:r0 + 7, c0, :3] += hi * 0.6
+            t[r0:r0 + 7, c0 + 7, :3] += lo * 0.7
+    return t
+
+
+def cut_copper():
+    """Fresh (waxed) cut copper: warm orange panels."""
+    return done(_cut_grid((198, 112, 78), 'cut_copper'))
+
+
+def cherry_planks():
+    """Pale pink planks."""
+    return done(planks((228, 180, 174), (176, 120, 118), rng_for('cherry')))
+
+
+def sulfur_bricks():
+    """Approximation of the modded/new sulfur bricks: mustard-yellow bricks."""
+    return done(bricks((204, 176, 46), (140, 116, 26), rng_for('sulfur_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=6, hi=14, lo=-12))
+
+
+def prismarine_bricks():
+    """Teal-green bricks with darker joints."""
+    return done(bricks((98, 168, 150), (58, 112, 100), rng_for('prismarine_bricks'),
+                       row_h=8, brick_w=8, offset=4, amp=6, hi=14, lo=-12))
+
+
+def red_nether_bricks():
+    """Small dark-red bricks."""
+    return done(bricks((112, 20, 22), (58, 6, 10), rng_for('red_nether_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=5, hi=12, lo=-10))
+
+
+def _concrete(color, name):
+    t = solid(color)
+    noise(t, rng_for(name), 3)
+    return t
+
+
+def lime_concrete():
+    return done(_concrete((96, 170, 26), 'lime_concrete'))
+
+
+def purple_concrete():
+    return done(_concrete((102, 34, 156), 'purple_concrete'))
+
+
+# --------------------------------------------------------------- copper chest / copper golem
+def _copper_chest_base(name):
+    """Copper chest: copper plates with darker riveted edges."""
+    rng = rng_for(name)
+    t = bordered((200, 112, 74), rng, edge=-46, inner_hi=16, amp=5)
+    t[:, 7:9, :3] -= 18                  # vertical plate seam
+    for r, c in ((2, 2), (2, 13), (13, 2), (13, 13)):
+        t[r, c, :3] = (236, 170, 120)    # rivets
     return t
 
 
 def copper_chest_side():
-    t = _copper_chest_base(rng_for('copper_chest_side'))
-    t[5, :, :3] = CU_D                         # lid seam
+    t = _copper_chest_base('copper_chest_side')
+    t[5, :, :3] = (110, 58, 36)          # lid seam
     return done(t)
 
 
 def copper_chest_front():
-    t = _copper_chest_base(rng_for('copper_chest_front'))
-    t[5, :, :3] = CU_D
-    t[4:8, 7:9, :3] = (230, 160, 110)          # latch
-    t[7, 7:9, :3] = (96, 52, 34)
+    t = _copper_chest_base('copper_chest_front')
+    t[5, :, :3] = (110, 58, 36)
+    t[4:8, 7:9, :3] = (226, 214, 200)    # latch
+    t[7, 7:9, :3] = (140, 120, 104)
     return done(t)
 
 
 def copper_chest_top():
-    return done(_copper_chest_base(rng_for('copper_chest_top')))
+    return done(_copper_chest_base('copper_chest_top'))
 
 
-def golem_copper():
-    rng = rng_for('golem_copper')
-    t = solid((198, 116, 76))
-    noise(t, rng, 8)
-    for _ in range(5):                          # a little verdigris
-        r, c = rng.integers(0, 15, 2)
-        t[r:r + 2, c, :3] = (96, 160, 130)
+def copper_golem_body():
+    """Copper golem stand-in: plain warm copper with a light top edge."""
+    rng = rng_for('copper_golem_body')
+    t = solid((206, 118, 78))
+    noise(t, rng, 6)
+    t[0, :, :3] += 24
+    t[-1, :, :3] -= 30
     return done(t)
 
 
-def golem_face():
-    t = solid((198, 116, 76))
-    noise(t, rng_for('golem_face'), 6)
-    t[3:5, 5:7, :3] = (40, 220, 210)            # glowing eyes (the head maps rows 2-8)
-    t[3:5, 9:11, :3] = (40, 220, 210)
-    t[5:8, 7:9, :3] = (150, 82, 52)             # long nose
+def copper_golem_face():
+    """Head front: two dark eyes and a nose ridge."""
+    t = solid((206, 118, 78))
+    noise(t, rng_for('copper_golem_face'), 5)
+    t[0, :, :3] += 24
+    t[5:9, 3:6, :3] = (40, 34, 30)
+    t[5:9, 10:13, :3] = (40, 34, 30)
+    t[6:7, 4:5, :3] = (120, 220, 210)    # eye glint
+    t[6:7, 11:12, :3] = (120, 220, 210)
+    t[8:13, 7:9, :3] -= 26               # nose
+    return done(t)
+
+
+# --------------------------------------------------------------- furnaces / hopper (procedural)
+def _furnace_stone(name):
+    """Furnace body: grey cobble-like stone with a lighter rim."""
+    rng = rng_for(name)
+    t = blobs((122, 122, 122), [(138, 138, 138), (104, 104, 106), (130, 130, 132)],
+              rng, count=14, rmin=1.2, rmax=2.4)
+    noise(t, rng, 5)
+    t[0, :, :3] += 14; t[:, 0, :3] += 8
+    t[-1, :, :3] -= 26; t[:, -1, :3] -= 18
+    return t
+
+
+def furnace_side():
+    return done(_furnace_stone('furnace_side'))
+
+
+def furnace_top():
+    """Top: smooth stone plate with a darker frame."""
+    rng = rng_for('furnace_top')
+    t = solid((146, 146, 146))
+    noise(t, rng, 4)
+    t[0:2, :, :3] -= 28; t[14:16, :, :3] -= 28
+    t[:, 0:2, :3] -= 28; t[:, 14:16, :3] -= 28
+    return done(t)
+
+
+def furnace_front():
+    """Front: stone with a dark fire mouth, a low orange glow inside it."""
+    t = _furnace_stone('furnace_front')
+    t[2:4, 3:13, :3] = (84, 84, 86)                  # lintel shadow over the mouth
+    t[8:14, 3:13, :3] = (34, 32, 32)                 # fire mouth
+    t[11:14, 4:12, :3] = (226, 118, 36)              # embers
+    t[12:14, 5:11, :3] = (252, 190, 80)
+    t[14, 2:14, :3] = (88, 88, 90)                   # sill
+    return done(t)
+
+
+def _blast_body(name):
+    """Blast furnace body: dark iron-grey smooth stone with riveted bands."""
+    rng = rng_for(name)
+    t = solid((96, 98, 104))
+    noise(t, rng, 4)
+    for r in (0, 1, 14, 15):
+        t[r, :, :3] = (64, 66, 72)
+    for c in (0, 15):
+        t[:, c, :3] -= 22
+    for c in (2, 7, 12):
+        t[0, c, :3] = (150, 152, 160); t[15, c, :3] = (150, 152, 160)
+    return t
+
+
+def blast_furnace_side():
+    t = _blast_body('blast_furnace_side')
+    t[6:10, 1:15, :3] = (136, 138, 144)              # light iron band
+    t[7, 1:15, :3] = (114, 116, 122)
+    return done(t)
+
+
+def blast_furnace_top():
+    t = _blast_body('blast_furnace_top')
+    t[4:12, 4:12, :3] = (44, 44, 48)                 # flue
+    t[5:11, 5:11, :3] = (60, 60, 66)
+    return done(t)
+
+
+def blast_furnace_front():
+    """Front: iron grate over a glowing slot."""
+    t = _blast_body('blast_furnace_front')
+    t[3:13, 3:13, :3] = (38, 38, 42)
+    t[8:12, 4:12, :3] = (232, 126, 40)
+    t[10:12, 5:11, :3] = (255, 196, 86)
+    for c in (5, 8, 11):                             # grate bars
+        t[3:13, c, :3] = (124, 126, 132)
+    t[5, 3:13, :3] = (124, 126, 132)
+    return done(t)
+
+
+def hopper_iron():
+    """Hopper: dark iron with a lighter top edge."""
+    rng = rng_for('hopper_iron')
+    t = solid((70, 70, 76))
+    noise(t, rng, 4)
+    t[0, :, :3] += 30
+    t[:, 0, :3] += 12
+    t[-1, :, :3] -= 18
+    return done(t)
+
+
+def hopper_inside():
+    """Inside of the hopper bowl: darker, with the funnel hole."""
+    rng = rng_for('hopper_inside')
+    t = solid((46, 46, 50))
+    noise(t, rng, 3)
+    t[0:2, :, :3] = (88, 88, 94); t[14:16, :, :3] = (88, 88, 94)
+    t[:, 0:2, :3] = (88, 88, 94); t[:, 14:16, :3] = (88, 88, 94)
+    t[6:10, 6:10, :3] = (24, 24, 26)
+    return done(t)
+
+
+def ladder():
+    """Ladder: two side rails and four rungs, open between them."""
+    rng = rng_for('ladder')
+    t = solid((150, 112, 66), alpha=0)
+    wood = solid((150, 112, 66))
+    noise(wood, rng, 6)
+    for c in (1, 2, 13, 14):
+        t[:, c] = wood[:, c]
+    t[:, 1, :3] -= 16; t[:, 14, :3] -= 16
+    for r in (2, 6, 10, 14):
+        t[r, 3:13] = wood[r, 3:13]
+        t[r, 3:13, :3] += 8
+    return done(t)
+
+
+def furnace_front_lit():
+    """Lit furnace front: the mouth full of flame (furnace_front has embers only)."""
+    t = _furnace_stone('furnace_front_lit')
+    t[2:4, 3:13, :3] = (84, 84, 86)
+    t[8:14, 3:13, :3] = (60, 40, 30)
+    t[9:14, 4:12, :3] = (236, 130, 40)
+    t[11:14, 5:11, :3] = (255, 206, 96)
+    t[10, 6:8, :3] = (255, 226, 140)
+    t[14, 2:14, :3] = (88, 88, 90)
+    return done(t)
+
+
+def blast_furnace_front_lit():
+    """Lit blast furnace front: the slot behind the grate glows brighter."""
+    t = _blast_body('blast_furnace_front_lit')
+    t[3:13, 3:13, :3] = (60, 42, 34)
+    t[6:12, 4:12, :3] = (240, 136, 44)
+    t[8:12, 5:11, :3] = (255, 210, 100)
+    for c in (5, 8, 11):
+        t[3:13, c, :3] = (124, 126, 132)
+    t[5, 3:13, :3] = (124, 126, 132)
     return done(t)

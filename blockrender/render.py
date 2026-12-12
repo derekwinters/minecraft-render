@@ -451,7 +451,7 @@ def _layout_column(items, top, bottom, h, gap, tie=None):
 # ======================================================================
 def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
            scale=None, min_long_side=1800, ruler=False, grid=False, clip=None,
-           ruler_vfmt=None, ruler_vtitle=None,
+           ruler_vfmt=None, ruler_vtitle=None, overlay=None,
            style: Style | None = None):
     """Render `world` with `camera` to the PNG at `path`.
 
@@ -461,6 +461,10 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     ruler:  block ruler along bottom/left (ortho views). grid: faint block grid.
     clip:   dict like {'x': (4, None), 'y': (None, 11)} - keep only blocks in
             these inclusive ranges (cutaways).
+    overlay: optional callback overlay(draw, to_px, scale) run after the
+            geometry and ruler are drawn and before the labels. to_px maps a
+            world point (x, y, z) to canvas pixels, so annotations stay anchored
+            to world positions (e.g. codes written into plan cells).
     """
     style = style or Style()
     if clip:
@@ -539,6 +543,12 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
                    geo_box=(gx, gy, gx + GW, gy + GH), vfmt=ruler_vfmt, vtitle=ruler_vtitle)
 
     d = ImageDraw.Draw(canvas)
+    if overlay:
+        def to_px(p):
+            sx, sy = to_screen(p)
+            return sx + gx, sy + gy
+        overlay(ImageDraw.Draw(canvas, 'RGBA'), to_px, scale)   # RGBA: fills blend
+        d = ImageDraw.Draw(canvas)
     if title:
         d.text((m, m), title, font=ft, fill=INK)
     for i, line in enumerate(note_lines):
