@@ -10,7 +10,9 @@ Nine working rooms (Minecraft Bedrock), fitted into the castle kit:
     workshop range    0    loom and fabric room   (NEW module, 13 x 8)
                       +6   cartography room
     kitchen           0    kitchen + one automatic smoker (NEW, 12 x 8, loft)
-    stable            0    8 stalls, tack room, hay loft (NEW, 21 x 13, two cells)
+    stable            0    7 stalls, tack room, hay loft at the walk level
+                           (option A, CHOSEN: lean-to against the curtain,
+                           stable_wall_a; the two-cell stable() is SUPERSEDED)
 
 Worker rooms (bed, chest, lantern, door) in three new buildings: workshop
 ground (front-left), kitchen loft and stable hay loft (groom's room). See
@@ -700,7 +702,10 @@ def room_kitchen(w, t, F):
             it('Ladder to the loft', (0, 1.5, 5), 'left')]
 
 
-# ================================================================ stable
+# ================================================================ stable (SUPERSEDED)
+# SUPERSEDED: Derek chose the wall-attached stable, option A (stable_wall_a,
+# below). This freestanding two-cell stable is kept for reference only and is
+# no longer rendered by any scene.
 # Two cells long: the brief's 8 stalls of 3 x 3 clear with fence
 # dividers, a 3-wide aisle and an end bay need 21 x 13 (a 16 x 16 cell
 # fits only 3 stalls a side). The paddock takes the rest of the pair.
@@ -721,6 +726,7 @@ def stall_x(n):
 
 
 def stable(w, cx0, cz0, g):
+    """SUPERSEDED by stable_wall_a (option A, chosen). Not rendered."""
     W, D = STABLE_W, STABLE_D
     az0 = STALL + 1                                           # aisle rows iz 4..6
     wins = [('front', stall_x(n) + 1, g + 1) for n in range(BAYS)] + \

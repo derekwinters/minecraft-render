@@ -10,6 +10,11 @@ cartography, kitchen, kitchen_loft, stable, stable_loft;
 out/rooms_kitchen_smoker_section.png; and out/rooms_overview.png. Prints the
 stair, access, smoker, stall and worker-room checks.
 
+The stable is option A (CHOSEN by Derek): the lean-to range with 7 stalls
+against the curtain, built by rooms.stable_wall_a. Its builder, checks and
+plan / cutaway views come from rooms_stable_wall.py. The old freestanding
+two-cell stable (rooms.stable) is superseded and no longer rendered.
+
 Sources: USER = 2-block floors, 16 x 16 cells. AGREED = 6-block storeys.
 Everything else is ESTIMATE (a proposal).
 """
@@ -39,7 +44,7 @@ SHORT_CUT_UP = 1            # short tower: keep only up to floor + 1 (stair is f
 LOFT_CUT_UP = 1             # lofts: keep up to floor + 1 so the low eaves do not hide the room
 LOFT_PLAN_CUT = -1          # loft plans cut at floor + 1, under the eaves (roof at floor + 2)
 KITCHEN_CUT_SCALE = 52     # px per block: the kitchen cut includes its garden
-STABLE_CUT_SCALE = 44      # px per block: the stable cut spans two cells
+STABLE_LOFT_PITCH = 42     # stable loft cutaway: camera pitch (degrees), as rooms_stable_wall
 OUT = 'out/rooms'
 STYLE = Style(label_size=22)
 SHEET_W = 3                 # overview: panels per row
@@ -242,36 +247,36 @@ def main():
     cuts.append((cut(w, t, loft, li, 'kitchen_loft', title, up=LOFT_CUT_UP,
                      note='Cut at floor +2 so the roof eaves do not hide the room.'), title))
 
-    # ---- stable
-    w = World()
-    pad(w, -1, 2 * CELL, -1, CELL)
-    t, items, sinfo = R.stable(w, 0, 0, G)
-    a0, a1 = sinfo['aisle']
-    ln, b = R.access(w, t, G, (0, a0 + 1), items, 'Stable')
-    lines += ln
+    # ---- stable: option A (CHOSEN), lean-to range against the curtain.
+    # Reuses the option-A builder, checks and views of rooms_stable_wall.py
+    # (imported here, not at the top: that scene imports this one).
+    import rooms_stable_wall as SW
+    w, t, items, info = SW.build_a()
+    ln, b = SW.checks_a(w, t, items, info)
+    ln = [l.replace('(roof under the walk), proposal',
+                    '(roof under the walk): OPEN, the catalog thread must accept it')
+          for l in ln[1:]]
+    lines += ['Stable (option A, chosen):'] + ln
     bad += b
-    stl, stb = R.check_stalls(w, t, G)
-    lines += ['Stalls:'] + stl
-    bad += stb
-    px0, px1, pz0, pz1 = sinfo['paddock']
-    paddock = [R.it('Paddock (oak fence), rest of the two-cell plot', (px0 + 4 - t.X(0), 1.2,
-                                                                       pz0 + 2 - t.Z(0)), 'right')]
-    title = 'Stable (new module, two cells)'
-    plan(w, t, G, items, 'stable', title)
-    cuts.append((cut(w, t, G, items + paddock, 'stable', title, scale=STABLE_CUT_SCALE), title))
-    loft, li = sinfo['loft'], sinfo['loft_items']
-    entry = (0, t.ID - 1)                       # top of the ladder in the feed bay
-    ln, b = R.access(w, t, loft, entry, li, 'Stable hay loft')
-    lines += ln
-    bad += b
-    ln, b = R.check_worker(w, t, loft, entry, sinfo['worker'], "Stable groom's room (hay loft)")
-    wlines += ln
-    bad += b
-    title = f"Stable hay loft + groom's room, floor +{loft - G}"
-    plan(w, t, loft, li, 'stable_loft', title, extra_y=LOFT_PLAN_CUT,
-         note='Cut at floor +1: the roof comes down to floor +2 over the front and back rows.')
-    cuts.append((cut(w, t, loft, li, 'stable_loft', title, up=LOFT_CUT_UP,
-                     note='Cut at floor +2 so the roof eaves do not hide the room.'), title))
+    loft = info['loft']
+    title = 'Stable, lean-to against the curtain (option A, chosen)'
+    p = f'{OUT}_stable_plan.png'
+    SW.plan(w, G, PLAN_CUT, SW.cut_labels(t, items, t.X(5), view='plan'), p,
+            f'Plan: {title} (cut at floor +{PLAN_CUT}; curtain at the top, ward at the bottom)')
+    lp = f'{OUT}_stable_loft_plan.png'
+    SW.plan(w, loft, 0, SW.cut_labels(t, info['loft_items'], t.X(16), F=loft, view='plan'), lp,
+            f"Plan: stable hay loft + groom's room at the walk level, floor +{loft - G} "
+            f'(cut at floor +1)',
+            note='The loft floor is flush with the 2-wide wall walk: no wall between them.')
+    wc, tc, ic, infc = SW.build_a(roof=False)
+    p = f'{OUT}_stable_cut.png'
+    SW.cut_iso(wc, tc, p, f'{title}: cutaway (cut at floor +{SW.CUT_UP + 1}, ward wall off)',
+               SW.cut_labels(tc, [i for i in ic if 'Wagon' not in i.text], tc.X(8)),
+               'Stalls against the curtain, aisle on the ward side, tack room at the west end.')
+    cuts.append((p, 'Stable (option A, lean-to against the curtain)'))
+    p = f'{OUT}_stable_loft_cut.png'
+    stable_loft_cut(wc, tc, infc, p)
+    cuts.append((p, f"Stable hay loft + groom's room, floor +{loft - G} (walk level)"))
 
     overview(cuts)
     lines += wlines
@@ -279,6 +284,22 @@ def main():
     print('\n'.join(lines))
     if bad:
         raise SystemExit('room checks failed')
+
+
+def stable_loft_cut(w, t, info, path):
+    """Option A's hay loft at the walk level, roof off, cut at loft + LOFT_CUT_UP.
+    Clipped from the loft slab up, so the ground storey does not show."""
+    import rooms_stable_wall as SW
+    loft = info['loft']
+    clip = {'y': (loft - 2, loft + LOFT_CUT_UP), 'x': (R.WS_X0 - 1, R.WS_X1 + 1),
+            'z': (t.z0, SW.ZF)}
+    lab = SW.cut_labels(t, [i for i in info['loft_items'] if not i.text.startswith('Roof:')], t.X(16),
+                        F=loft)
+    render(w, iso('front-left', pitch=STABLE_LOFT_PITCH), path, clip=clip, labels=lab,
+           style=STYLE, min_long_side=2600,
+           title=f"Stable hay loft + groom's room (option A): cutaway at floor "
+                 f'+{LOFT_CUT_UP + 1}, roof off',
+           note='The loft floor is the wall-walk level g+6: step straight off the walk onto it.')
 
 
 def smoker_section(w, t):

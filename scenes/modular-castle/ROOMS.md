@@ -15,6 +15,14 @@ This writes `out/rooms_<room>_plan.png` (top-down, cut at floor +2) and
 `out/rooms_kitchen_smoker_section.png` and `out/rooms_overview.png`. It
 also prints the checks (see "Checks" below) and stops if any fails.
 
+The stable is **option A, CHOSEN by Derek**: the lean-to range with 7 stalls
+against the curtain (`rooms.stable_wall_a`, see "Wall-attached stable"
+below). `rooms_function.py` reuses that builder and the option-A checks and
+views from `rooms_stable_wall.py` for its `rooms_stable_*` sheets and the
+overview. The old freestanding two-cell stable (`rooms.stable`) is
+superseded: its builder stays in `rooms.py` for reference, but nothing
+renders it any more.
+
 Sources: **USER**: 2-block floors, 16 x 16 cells. **AGREED**: 6-block
 storeys (4 clear), windows at floor +1..+2. Everything else is an
 **ESTIMATE** (a proposal).
@@ -43,7 +51,7 @@ are ours.
 | Loom and fabric room | NEW module "Workshop range", ground floor | 0 | 11 x 6 |
 | Cartography room | Workshop range, upper floor | +6 | 11 x 6 |
 | Kitchen + smokehouse | NEW module "Kitchen", 1 storey + loft | 0 (loft +6) | 10 x 6 |
-| Stable | NEW module "Stable", 1 storey + hay loft, **two cells** | 0 (loft +6) | 19 x 11 |
+| Stable | **Lean-to against the curtain** (option A, chosen), 1 storey + hay loft at the walk level; not a module cell | 0 (loft +6 = wall walk) | 32 x 7 |
 
 The other storeys keep the interiors thread's rooms: store (0), hall (+6,
 tall tower only) and garret.
@@ -59,10 +67,11 @@ roof. Their floors are 2 blocks thick (stone bricks with a spruce finish).
 |---|---|---|---|---|
 | Workshop range | 13 x 8 at cell x 1..13, z 1..8 (like the great hall) | 12 rows | slabs g+4..5 and g+10..11 (roof-space floor) | front door ix 5; ground windows front ix 2, 8; upper windows front ix 1, 3, 7, 9 and both gables iz 1, 4 |
 | Kitchen | 12 x 8 at cell x 2..13, z 2..9 | 6 rows | loft slab g+4..5 | front and back doors ix 7; windows front ix 1, 3, 5, left gable iz 2..3, back ix 0; big chimney on the +x gable |
-| Stable | 21 x 13 at x 1..21, z 1..13 of a **two-cell plot** (32 x 16) | 6 rows | loft slab g+4..5 | 3-wide x 3-high wagon openings in both gables (iz 4..6) with spruce fence gates; a window per stall front and back |
+| Stable (lean-to, option A) | 34 x 9 against a curtain's ward side: x 7..40 between two corner towers, ward wall 8 in from the walk row; the curtain is the back wall | 6 rows (ward wall), gables up to the roof | slab g+4..5 (loft = walk level) | 2 wagon doors in the ward wall (3 spruce fence gates, 3 high); ward-wall windows ix 2, 9, 17, 20, 29; mono-pitch roof from 3 above the walk (see the deviation below) |
 
-Cells for the new modules are not assigned yet. That is for the catalogue
-thread.
+Cells for the workshop and kitchen are not assigned yet. That is for the
+catalogue thread. The stable takes no cell: it stands against the curtain
+between two corner towers, keeping their door lanes clear.
 
 ## Room programmes
 
@@ -173,17 +182,16 @@ upstairs at (6, 5).
 - Ladder at (0, 5) up the left wall through the loft slab. The loft holds the worker room (0..2, 0..3), hay bales at (4..7, 0) and (5, 1), and barrels at (5..9, 5) and (9, 4).
 - Kitchen garden in the yard behind (cell x 1..14, z 11..15), fenced with oak, with a fence gate on the path from the back door. Inside: farmland rows of wheat, carrots, potatoes and beetroot, with a water channel along the middle row. Water hydrates farmland up to 4 blocks away, so it reaches every crop.
 
-### Stable (stable module, two cells)
-- Aisle 3 wide along x, at iz 4..6. Both gables have a 3-wide x 3-high wagon opening, each closed by 3 spruce fence gates (the +x one is drawn open).
-- **8 stalls**, 4 on each side, each **3 x 3 clear**. Front stalls are at iz 0..2 and back stalls at iz 8..10, at ix 4..6, 8..10, 12..14 and 16..18. Oak-fence dividers stand at ix 7, 11 and 15.
-- Each stall has an oak-fence front on the aisle (iz 3 or 7) with a **fence gate** in the middle. A hay bale stands in one back corner and a water-cauldron trough in the other, and a lantern hangs at ceiling height. Horses (placeholders) are shown in alternate stalls, heads to the aisle.
-- **Tack room** in the front end bay (ix 0..2, iz 0..2), closed by a plank wall with a door at (1, 3).
-    - Double chest (0..1, 0) for saddles and leads, and a golden-carrot barrel (2, 0). Frames above them show a saddle, a lead and a golden carrot.
-    - Horse armour hangs in item frames on the left wall (iron, gold, diamond), because an armour stand cannot wear horse armour.
-    - Lectern (stud book) at (2, 2).
-- Feed bay in the back end bay (ix 0..2, iz 8..10): hay stacks, a barrel, and a ladder at (0, 10) up to the hay loft. The ladder now runs through the slab (it was cut out of the slab rows before, so it did not reach the loft).
-- Hay loft (+6): hay bales along both eaves at even ix from 4 (from 2 at the back), and the groom's room in the front-left corner.
-- Paddock: oak fence round the rest of the two-cell plot (x 23..31, z 1..14). It is open to the +x wagon gate, and holds a hay bale, a water trough and 2 horses.
+### Stable (option A, chosen: lean-to against the curtain)
+The full programme is under "Wall-attached stable" > "A" below: 7 stalls
+(3 x 3 clear) in one row against the curtain, a 3-wide aisle on the ward
+side, the tack room at the west end with a ladder to the loft, the hay loft
+at g+6 flush with the wall walk, the groom's room in the loft's east end, and
+two wagon doors in the ward wall (one to a fenced paddock).
+
+Superseded: the freestanding two-cell stable (21 x 13, 8 stalls, paddock on
+the second cell). Its builder `rooms.stable` is kept for reference and is no
+longer rendered.
 
 ## Worker rooms
 
@@ -201,13 +209,13 @@ head toward the front (-z). All positions are ESTIMATE.
 |---|---|---|---|---|---|---|---|---|
 | Workshop range | Front-left corner of the loom room | 0 | 3 x 3 (0..2, 0..2) | spruce planks at ix 3 (iz 0..3) and iz 3 (ix 0..2), floor to slab | (1, 3), from the walkway along iz 4 | (0, 1) -> (0, 0) | (2, 0), under the front window | hung over (1, 1) |
 | Kitchen | Loft, at the ladder end | +6 | 3 x 4 (0..2, 0..3) | stone bricks at ix 3 (iz 0..4) and iz 4 (ix 0..2), up to the roof | (1, 4), one step from the ladder top (0, 5) | (0, 2) -> (0, 1) | (0, 3) | standing at (0, 0) |
-| Stable | Groom's room, hay loft front-left (over the tack room) | +6 | 3 x 4 (0..2, 0..3) | stone bricks at ix 3 (iz 0..4) and iz 4 (ix 0..2), up to the roof | (1, 4), from the ladder (0, 10) along ix 0 | (0, 2) -> (0, 1) | (0, 3) | standing at (0, 0) |
+| Stable (option A) | Groom's room, hay loft east end | +6 (walk level) | 4 x 3 (28..31, 3..5) | oak planks at ix 27 (iz 2..6) and iz 2, 6 (ix 28..31), up to the roof | (27, 4), from the walk or the ladder top (0, 6) across the loft | (29, 5) -> (30, 5), head to +x | (31, 3) | standing at (28, 3) |
 
 - **Lofts**: the roof comes down to floor +2 over the front and back rows (iz 0 and the back row), so the beds lie in iz 1..2, which have 4 or more clear rows. The lantern stands on the floor in the low front corner. The loft plans are cut at floor +1 and the loft cutaways at floor +2, so the eaves do not hide the room.
 - **Workshop**: the worker room is on the ground floor, so the cartography room keeps its map wall and its pair of cartography tables. To make room, the loom moved (3, 0) -> (4, 0), the water cauldron (0, 0) -> (6, 0), the carpet sampler one column right to (4..7, 2..3), a lantern (3, 2) -> (5, 2), and the banner display from the left wall at iz 1..4 (4 banners) to iz 4..5 (2 banners). The loom room still has its "finished bed" display in the bed-making corner. That bed is in another room.
 - **Kitchen loft**: the hay bales moved from (2..7, 0) and (3, 1) to (4..7, 0) and (5, 1). The barrels moved from (2..7, 5) to (5..9, 5) and (9, 4), so the path from the ladder top along iz 5 to the rest of the loft stays clear.
-- **Stable loft**: the hay bales at ix 2 on the front eaves and the stacked bale moved out of the room. The stacked bale is now at (4, 0). The ladder fix (above) made the loft reachable at all.
-- **Sheets**: `rooms_loom_*` (updated), `rooms_kitchen_loft_*` and `rooms_stable_loft_*` (new). Each worker room is labelled "Worker room: bed (sets respawn), chest" on its plan and cutaway. The overview has 11 panels. The gatehouse ground floor is drawn by the interiors thread (`interiors_gatehouse_*`).
+- **Stable loft** (option A): hay bales stand under the low ward-side eaves (iz 1..2); the groom's room is at the high side under the roof, so its bed has 3 clear rows. Option A's frame: `ix` 0..31 from the west end wall, `iz` 0..6 from the ward wall to the curtain.
+- **Sheets**: `rooms_loom_*` (updated), `rooms_kitchen_loft_*` and `rooms_stable_loft_*` (new). Each worker room is labelled "Worker room: bed (sets respawn), chest" on its plan and cutaway. The overview has 11 panels; the two stable panels show option A. The gatehouse ground floor is drawn by the interiors thread (`interiors_gatehouse_*`).
 
 ## Bedrock notes
 
@@ -229,7 +237,7 @@ head toward the front (-z). All positions are ESTIMATE.
     - Carpet, frames, banners, crops and lanterns do not block.
 - Armory: the access walk runs three times, from each wall-walk door and from the ladder hatch (9, 4). Also checked: the hatch has ladder rungs from the ground floor up through the slab and 4 clear rows above it, and both wall-walk doors are open 3 high.
 - Smoker: the input hopper points down with a chest on it, the output hopper points sideways into a chest, and the fuel hopper points into a side with a chest on it and no hopper under it.
-- Stalls: each fenced area is exactly 3 x 3 with exactly one fence gate.
+- Stable (option A, from `rooms_stable_wall.checks_a`): each stall exactly 3 x 3 with one gate, a hay bale and a trough; ground access from a wagon door; the loft reached straight from the walk and by the ladder from the tack room; the groom's room; the wall walk clear end to end; the corner-tower door lanes clear; one of each. The roof is printed as an OPEN deviation (see below), not a failure.
 - Worker rooms: walked from the building's entry (front door, ladder top), each room is reached through its door. It holds exactly one bed, one chest and one lantern. Each bed cell has a reachable cell beside it and 2 free blocks above it (floor +1 and +2). The bed and the chest are also in the access check. A lantern standing on the floor counts as an obstacle; a hanging one does not.
 
 ## Block list (furnishing and working blocks per room)
@@ -245,7 +253,7 @@ head toward the front (-z). All positions are ESTIMATE.
 | Each worker room | red bed, chest, lantern, dark oak door; partition of spruce planks (workshop) or stone bricks (others) |
 | Cartography | 2 cartography tables, 35 item frames (33 maps), 10 dark oak slabs, 5 carpets, lectern, 2 chests, barrel, 2 candles, 3 lanterns |
 | Kitchen | smoker (automatic), 3 hoppers, 3 chests, campfire, water cauldron, composter, cake, 10 spruce slabs, 4 spruce stairs, 2 barrels, hay bale, 4 ladders, candle, 2 lanterns; loft: 6 barrels, 5 hay bales, worker room; garden: farmland, water, wheat, carrots, potatoes, beetroot, oak fence + gate |
-| Stable | 44 oak fences, 8 oak fence gates, 6 spruce fence gates, 12 hay bales, 8 water cauldrons, 2 chests, 2 barrels, 6 item frames, lectern, 12 lanterns, 4 ladders; paddock: oak fence, hay bale, cauldron |
+| Stable (option A) | 38 oak fences, 7 oak fence gates, 6 spruce fence gates (2 wagon doors), 43 hay bales (7 in the stalls, 36 in the loft), 7 water cauldrons, 3 chests (tack 2 + groom 1), golden-carrot barrel, 6 item frames, lectern, 13 lanterns, 6 ladders, 3 roof posts (stripped spruce); paddock: oak fence + gate |
 
 New library blocks used: smoker, hopper, brewing stand, cauldron (water,
 potion), composter, loom, cartography table, smithing table, fletching
@@ -257,7 +265,7 @@ carpet colours, and placeholder horse and sheep. All are drawn procedurally.
 ## Design changes from the brief
 
 - **Short tower is now 6 x 6** (the kit's 8 x 8 shell), with the stair in the front-left corner, clear of the breast. See "Refit to the kit tower houses" below.
-- **Stable is 21 x 13 on two cells, not 14 x 10.** The brief's numbers do not fit together. 8 stalls of 3 x 3 clear with 1-block fence dividers, a 3-wide aisle and an end bay need 21 x 13 (with walls). A 16 x 16 cell fits only 3 stalls a side. The alternative in one cell: 16 x 13 with 6 stalls, a 2-wide tack room and a 2-wide feed bay, and a paddock in a neighbouring yard.
+- **Stable is a lean-to against the curtain with 7 stalls** (option A, chosen by Derek), not the brief's 14 x 10 module with 8 stalls. The first answer, a freestanding 21 x 13 stable on two cells (8 stalls), is superseded.
 - **Armory access**: kit v3's wall-walk doors and the interiors thread's ladder hatch from the guardroom. The side door and yard stair this thread first added are gone.
 - **Wool store** has 4 colours, not one per colour of the game: a 5th barrel would have shut in the banner chest. Add colours as more barrel columns if wanted.
 - **Hearths**: fires on the old hall/chamber storeys (bedroom, potion room, potion store); flue only in personal storage.
@@ -271,7 +279,7 @@ each room, unless a pair makes a nice symmetry (as in the cartography room).
 - Potion room: 3 brewing stands -> **1**, centred on the counter. One water cauldron.
 - Loom room: 3 looms -> **1**. One water cauldron.
 - Armory: 6 armour stands -> a **symmetric pair** at ix 4 and 6 with a banner above each (3 banners -> 2). One each of smithing table, anvil, grindstone and fletching table (unchanged).
-- Kept: 2 cartography tables (symmetry), 8 stall troughs (one per stall), the 2 bedroom night stands, the wart bed, and storage chests and barrels. The bedroom, storage, potion store and stable already had one of each other working block.
+- Kept: 2 cartography tables (symmetry), the stall troughs (one per stall), the 2 bedroom night stands, the wart bed, and storage chests and barrels. The bedroom, storage, potion store and stable already had one of each other working block.
 
 ## Refit to the kit tower houses
 
@@ -287,7 +295,7 @@ tall, 8 x 8 short). The rooms here now sit on those shells unchanged.
 
 ## Open estimates
 
-- Every footprint and placement of the new modules (workshop 13 x 8, kitchen 12 x 8, stable 21 x 13 on two cells), the cells they go in, their window and door positions, and their 2-block floor materials.
+- Every footprint and placement of the new modules (workshop 13 x 8, kitchen 12 x 8), the cells they go in, their window and door positions, and their 2-block floor materials. The stable lean-to's sizes (34 x 9, x 7..40 on one 48-long side), which curtain side it goes on, and its roof (see the open deviation under "Wall-attached stable").
 - Room programmes and every furniture position above, including the three worker rooms.
 - The colour set of the wool and dye stores, and the item-frame labels.
 - Whether the workshop's upper storey keeps a roof-space slab (g+10..11, built now) or opens to the roof like the great hall.
@@ -324,7 +332,19 @@ After merging the interiors thread (kit v3 + gatehouse interiors):
   every armory working block is reachable from each of the three entries
   (either wall-walk door, the hatch). All PASS.
 
-## Wall-attached stable (options A and B)
+## Wall-attached stable (options A and B): A CHOSEN
+
+**Decision:** Derek chose **option A** (the lean-to range with 7 stalls). It
+replaces the freestanding two-cell stable in `rooms_function.py` and the
+overview. **Option B** is kept as the alternative (builder and renders
+unchanged).
+
+**Open deviation (needs the catalog thread):** A's mono-pitch roof rises
+**3 above the walk** at its inner edge (roof top g+9 vs the walk at g+6),
+along 34 blocks. The catalog's lean-to rule says a lean-to's roof stays under
+the walk. The catalog thread must accept this as an exception for the stable
+(or ask for a change, e.g. B's low roof). Until then the check prints it as
+OPEN, not as a failure.
 
 Derek: "The short tower house connected to the outer wall. That could be a
 cool idea for how the stable works as well." Scene:
@@ -349,7 +369,7 @@ The scene draws one whole 48-long back side of the 3 x 3 ring with the real
 the corner towers' door lanes (x 4..6 and 41..43) clear. All stable sizes are
 ESTIMATE.
 
-### A: lean-to range, loft off the walk
+### A: lean-to range, loft off the walk (CHOSEN)
 - Range 34 x 9 (x 7..40, d 3..10 from the cell edge). The curtain is the back wall of every stall.
 - **7 stalls**, 3 x 3 clear, in one row against the curtain: fence-gate fronts, a hay bale and a water-cauldron trough against the curtain, a lantern over each. Aisle 3 wide (4 clear) on the ward side.
 - **Tack room** at the west end (4 x 3, plank wall, door): 2 chests, the golden-carrot barrel, a lectern, and item frames for the saddle, the lead and iron, gold and diamond horse armour. A ladder in its corner runs up through the slab.
@@ -360,7 +380,7 @@ ESTIMATE.
 - Pros: the most stalls (7). Tall ground storey with full-height wagon doors. Hay is unloaded straight off the wall walk. One simple building.
 - Cons: **breaks the lean-to rule**, because the roof stands 3 above the walk along 34 blocks and acts as a wall on the walk's ward side. The loft is also open to anyone on the walk.
 
-### B: low lean-to + stable tower (the gatehouse join)
+### B: low lean-to + stable tower (the gatehouse join; alternative)
 - **Stable tower** 7 x 12 (x 7..13). It stands astride the curtain like the gatehouse (1 row outside the field face) and reaches 8 into the ward. 3 storeys, deck at g+18 with merlons and diorite caps, light colourway.
     - Ground: **tack room** (same fit-out as A), with a door from the stable aisle and a ward door.
     - g+6: the **walk passes through** a 3-row passage with walk doors in both side walls (2 x 3). A plank partition with a door leads to the **groom's room** (5 x 6): 1 bed, 1 chest, 1 lantern.
