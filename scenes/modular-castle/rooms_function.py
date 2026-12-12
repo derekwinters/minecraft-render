@@ -1,0 +1,285 @@
+"""Function rooms: plans, cutaways and an overview for nine working rooms.
+
+Builders: rooms.py. Notes and block positions: ROOMS.md.
+
+    python -m blockrender scenes/modular-castle/rooms_function.py
+
+Writes out/rooms_<room>_plan.png and out/rooms_<room>_cut.png for
+bedroom, storage, potion, potion_store, armory, loom, cartography,
+kitchen, stable; out/rooms_kitchen_smoker_section.png; and
+out/rooms_overview.png. Prints the stair, access, smoker and stall checks.
+
+Sources: USER = 2-block floors, 16 x 16 cells. AGREED = 6-block storeys.
+Everything else is ESTIMATE (a proposal).
+"""
+import os
+import sys
+
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import interiors as I                        # noqa: E402
+import kit as K                              # noqa: E402
+import rooms as R                            # noqa: E402
+from blockrender import World, render, iso, ortho, L, Style  # noqa: E402
+from blockrender.render import BG, INK, font  # noqa: E402
+
+G = 1                       # scene placement only: ground walking level
+CELL = 16                   # USER: module cells are 16 x 16
+PAD = 3                     # ESTIMATE: grass margin round each tower in the scene
+PLAN_CUT = 2                # plans cut at floor + 2 (furniture and frames read)
+PLAN_SCALE = 70             # px per block on every plan
+CUT_PITCH = 24              # cutaway camera pitch (degrees)
+CUT_UP = K.CLEAR - 1        # cutaways keep the storey up to floor + 3 (its last clear row)
+KITCHEN_CUT_SCALE = 52     # px per block: the kitchen cut includes its garden
+STABLE_CUT_SCALE = 44      # px per block: the stable cut spans two cells
+OUT = 'out/rooms'
+STYLE = Style(label_size=22)
+SHEET_W = 3                 # overview: panels per row
+PANEL_W = 1100              # overview: panel width in px
+
+
+def pad(w, x0, x1, z0, z1, g=G):
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            w.put(x, g - 2, z, 'dirt')
+            w.put(x, g - 1, z, 'grass_block')
+
+
+def labels_for(t, F, items, mid=None, plan=False):
+    """Item list -> L(...) labels at world points. dy = height above the floor."""
+    mid = (t.IW if hasattr(t, 'IW') else I.IW) / 2 if mid is None else mid
+    out = []
+    for itm in items:
+        if itm.only and itm.only != ('plan' if plan else 'cut'):
+            continue
+        ix, dy, iz = itm.at
+        p = (t.X(0) + ix + .5, F + dy, t.Z(0) + iz + .5)
+        side = itm.side
+        if plan or side == 'auto':
+            side = 'left' if ix < mid else 'right'
+        out.append(L(itm.text.strip(), p, side))
+    return out
+
+
+def plan(w, t, F, items, name, title, margin=1, extra_y=0, note=None):
+    clip = {'x': (t.x0 - margin, t.x1 + margin), 'z': (t.z0 - margin, t.z1 + margin),
+            'y': (F - 2, F + PLAN_CUT + extra_y)}
+    p = f'{OUT}_{name}_plan.png'
+    render(w, ortho('top'), p, clip=clip, ruler=True, grid=True,
+           labels=labels_for(t, F, items, plan=True), style=STYLE, scale=PLAN_SCALE,
+           title=f'Plan: {title} (cut at floor +{PLAN_CUT + extra_y}, front at the bottom)',
+           note=note)
+    return p
+
+
+def cut(w, t, F, items, name, title, clip_extra=None, view='front-left', up=CUT_UP, note=None,
+        scale=None):
+    clip = {'x': (t.x0 + 1, None), 'z': (t.z0 + 1, None), 'y': (F - 2, F + up)}
+    clip.update(clip_extra or {})
+    p = f'{OUT}_{name}_cut.png'
+    render(w, iso(view, pitch=CUT_PITCH), p, clip=clip, labels=labels_for(t, F, items),
+           style=STYLE, min_long_side=1800, title=f'{title}: cutaway', note=note, scale=scale)
+    return p
+
+
+# ================================================================ builds
+def build_tall():
+    w = World()
+    x0, z0 = 0, 0
+    pad(w, x0 - PAD, x0 + I.TW - 1 + PAD, z0 - PAD, z0 + I.TD - 1 + PAD)
+    info, items = R.tower(w, x0, z0, G, I.TALL_H, R.TALL_ROOMS)
+    I.apron(w, info['t'])
+    return w, info, items
+
+
+def build_short():
+    w = World()
+    pad(w, -PAD, I.TW - 1 + PAD, -PAD, I.TD - 1 + PAD)
+    info, items = R.tower(w, 0, 0, G, I.SHORT_H, R.SHORT_ROOMS)
+    I.apron(w, info['t'])
+    return w, info, items
+
+
+def checks_tower(w, info, items, rooms, lines, bad):
+    t = info['t']
+    lines.append(f'{t.h}-high tower, stair + slab check (interiors.check): '
+                 + I.check(w, info)[-1].split(': ')[1])
+    t = info['t']
+    for k, r in enumerate(info['rooms']):
+        if r not in rooms:
+            continue
+        entry = R.tower_landing_exit(info, k)
+        ln, b = R.access(w, t, t.floors[k], entry, items[r], R.ROOM_TITLE[r])
+        lines += ln
+        bad += b
+
+
+def main():
+    lines, bad, cuts = [], [], []
+
+    # ---- tall tower house: bedroom (+12), personal storage (+18)
+    w, info, items = build_tall()
+    checks_tower(w, info, items, ('bedroom', 'storage'), lines, bad)
+    t = info['t']
+    for k, r in ((2, 'bedroom'), (3, 'storage')):
+        F = t.floors[k]
+        title = f'{R.ROOM_TITLE[r]}, tall tower house floor +{F - G}'
+        top_storey = k == t.n - 1
+        plan(w, t, F, items[r], r, title, margin=1 if top_storey else 0)
+        cuts.append((cut(w, t, F, items[r], r, title), title))
+
+    # ---- short tower house: potion room (+6), potion store (+12)
+    w, info, items = build_short()
+    checks_tower(w, info, items, ('potion', 'potion_store'), lines, bad)
+    t = info['t']
+    for k, r in ((1, 'potion'), (2, 'potion_store')):
+        F = t.floors[k]
+        title = f'{R.ROOM_TITLE[r]}, short tower house floor +{F - G}'
+        top_storey = k == t.n - 1
+        plan(w, t, F, items[r], r, title, margin=1 if top_storey else 0)
+        cuts.append((cut(w, t, F, items[r], r, title), title))
+
+    # ---- gatehouse armory (+6)
+    w = World()
+    pad(w, -1, CELL, -2, CELL)
+    t, F, items, ginfo = R.gatehouse_armory(w, 0, 0, G, K.PALETTES['light'])
+    K.weather(w)
+    ln, b = R.access(w, t, F, (t.IW - 1, R.GATE_DOOR_IZ), items, 'Armory')
+    lines += ln
+    bad += b
+    title = f'Armory, gatehouse upper floor +{F - G}'
+    plan(w, t, F, items, 'armory', title, margin=2)
+    cuts.append((cut(w, t, F, items, 'armory', title,
+                     note='Door in the +x side wall; a straight yard stair (6 rises) climbs to it.'),
+                 title))
+
+    # ---- workshop range: loom room (0), cartography (+6)
+    w = World()
+    pad(w, -1, CELL, -2, CELL)
+    t, st, loom, carto, winfo = R.workshop(w, 0, 0, G)
+    lines += R.access(w, t, G, (5, 0), loom, 'Loom and fabric room')[0]
+    bad += R.access(w, t, G, (5, 0), loom, 'Loom')[1]
+    up = t.floor(1)
+    ln, b = R.access(w, t, up, st['landing'], carto, 'Cartography room')
+    lines += ln
+    bad += b
+    lines.append(f'  workshop stair: treads {st["treads"]}, opening ix {st["opening"]}, '
+                 f'landing {st["landing"]}')
+    title = 'Loom and fabric room, workshop range ground floor'
+    plan(w, t, G, loom, 'loom', title)
+    pen = winfo['pen']
+    cuts.append((cut(w, t, G, loom + [R.it('Sheep pen (shear here)', (pen[0] + 2 - t.X(0), 1.2,
+                                                                         pen[2] + 2 - t.Z(0)),
+                                           'right')], 'loom', title,
+                     clip_extra={'z': (t.z0 + 1, None)}), title))
+    title = f'Cartography room, workshop range floor +{up - G}'
+    plan(w, t, up, carto, 'cartography', title)
+    cuts.append((cut(w, t, up, carto, 'cartography', title), title))
+
+    # ---- kitchen
+    w = World()
+    pad(w, -1, CELL, -1, CELL)
+    t, items, kinfo = R.kitchen(w, 0, 0, G)
+    ln, b = R.access(w, t, G, (R.KITCHEN_DOOR, 0), items, 'Kitchen')
+    lines += ln
+    bad += b
+    sl, sb = R.check_smokers(w, t, G)
+    lines += ['Smoker bank (hopper directions):'] + sl
+    bad += sb
+    gx0, gx1, gz0, gz1 = kinfo['garden']
+    garden = [R.it('Kitchen garden: wheat, carrots, potatoes, beetroot on farmland',
+                   (gx0 + 3 - t.X(0), 0.6, gz0 + 1 - t.Z(0)), 'left'),
+              R.it('Water channel (hydrates 4 blocks each way)', (gx0 + 1 - t.X(0), 0, gz0 + 2 - t.Z(0)),
+                   'right'),
+              R.it('Back door to the garden', (R.KITCHEN_DOOR, 1, 6.4), 'right')]
+    title = 'Kitchen + smokehouse (new module)'
+    plan(w, t, G, items, 'kitchen', title, extra_y=1,
+         note='Cut at floor +3 so the raw-food input chests on top of the bank show. '
+              'The hopper stack is drawn in rooms_kitchen_smoker_section.png.')
+    cuts.append((cut(w, t, G, items + garden, 'kitchen', title, scale=KITCHEN_CUT_SCALE), title))
+    smoker_section(w, t)
+
+    # ---- stable
+    w = World()
+    pad(w, -1, 2 * CELL, -1, CELL)
+    t, items, sinfo = R.stable(w, 0, 0, G)
+    a0, a1 = sinfo['aisle']
+    ln, b = R.access(w, t, G, (0, a0 + 1), items, 'Stable')
+    lines += ln
+    bad += b
+    stl, stb = R.check_stalls(w, t, G)
+    lines += ['Stalls:'] + stl
+    bad += stb
+    px0, px1, pz0, pz1 = sinfo['paddock']
+    paddock = [R.it('Paddock (oak fence), rest of the two-cell plot', (px0 + 4 - t.X(0), 1.2,
+                                                                       pz0 + 2 - t.Z(0)), 'right')]
+    title = 'Stable (new module, two cells)'
+    plan(w, t, G, items, 'stable', title)
+    cuts.append((cut(w, t, G, items + paddock, 'stable', title, scale=STABLE_CUT_SCALE), title))
+
+    overview(cuts)
+    lines.append('RESULT: ' + ('PASS' if not bad else f'FAIL {bad}'))
+    print('\n'.join(lines))
+    if bad:
+        raise SystemExit('room checks failed')
+
+
+def smoker_section(w, t):
+    """Side section through one smoker column, looking -x: the stack chest /
+    hopper / smoker / hopper / chest and the fuel hopper behind."""
+    ix = R.SMOKERS[1]
+    x = t.X(ix)
+    F = G
+    b = R.BANK_IZ
+    z = lambda iz: t.Z(iz) + .5          # noqa: E731
+    lab = [L('Raw-food chest (input)', (x + .5, F + 3.6, z(b)), 'left'),
+           L('Hopper pointing DOWN into the smoker top = input', (x + .5, F + 2.5, z(b)), 'left'),
+           L('Smoker at floor + 1', (x + .5, F + 1.5, z(b)), 'left'),
+           L('Hopper under the smoker pulls cooked food out ...', (x + .5, F + .7, z(b)), 'left'),
+           L('... and pushes it into the output chest', (x + .5, F + .3, z(b - 1)), 'left'),
+           L('Fuel chest', (x + .5, F + 2.6, z(b + 1)), 'right'),
+           L('Hopper pointing into the smoker back = side = fuel', (x + .5, F + 1.5, z(b + 1)),
+             'right'),
+           L('Plinth (not a hopper)', (x + .5, F + .5, z(b + 1)), 'right'),
+           L('Service aisle for the fuel', (x + .5, F + .1, z(b + 2)), 'right'),
+           L('Front aisle: output and input chests', (x + .5, F + .1, z(0)), 'left')]
+    render(w, ortho('right'), f'{OUT}_kitchen_smoker_section.png',
+           clip={'x': (x, x), 'y': (F - 1, F + K.CLEAR), 'z': (t.z0, t.z1)}, ruler=True, grid=True,
+           labels=lab, style=STYLE, scale=110,
+           ruler_vfmt=lambda y: f'{y - G:+d}', ruler_vtitle='height above the floor',
+           title='Automatic smoker: section through one column (front of the kitchen on the left)')
+
+
+def overview(cuts):
+    ims = []
+    for p, caption in cuts:
+        im = Image.open(p).convert('RGB')
+        f = PANEL_W / im.width
+        ims.append((im.resize((PANEL_W, int(im.height * f)), Image.LANCZOS), caption))
+    gap, cap_h, head = 30, 56, 90
+    rows = [ims[i:i + SHEET_W] for i in range(0, len(ims), SHEET_W)]
+    row_h = [max(im.height for im, _ in r) + cap_h for r in rows]
+    W = SHEET_W * PANEL_W + (SHEET_W + 1) * gap
+    H = head + sum(row_h) + (len(rows) + 1) * gap
+    out = Image.new('RGB', (W, H), BG)
+    d = ImageDraw.Draw(out)
+    d.text((gap, gap), 'Function rooms of the modular castle: overview (cutaways; all sizes ESTIMATE)',
+           font=font(44), fill=INK)
+    y = head + gap
+    for r, h in zip(rows, row_h):
+        x = gap
+        for im, caption in r:
+            d.text((x + 6, y), caption, font=font(28), fill=INK)
+            out.paste(im, (x, y + cap_h))
+            x += PANEL_W + gap
+        y += h + gap
+    p = f'{OUT}_overview.png'
+    out.save(p)
+    print(f'wrote {p}  {W}x{H}')
+
+
+if __name__ == '__main__':
+    main()
