@@ -141,8 +141,6 @@ block('shroomlight', T.shroomlight, emissive=0.6, glow=FIRE)
 # --------------------------------------------------------------- blackstone / basalt / misc
 block('blackstone', {'side': T.blackstone, 'top': T.blackstone_top})
 block('polished_blackstone', T.polished_blackstone)
-block('polished_blackstone_button', T.polished_blackstone, shape='button', opaque=False)
-block('stone_button', T.stone, shape='button', opaque=False)   # place by the wall: wall='<side>'
 block('polished_blackstone_bricks', T.polished_blackstone_bricks)
 block('cracked_polished_blackstone_bricks', T.cracked_polished_blackstone_bricks)
 block('polished_basalt', {'side': T.polished_basalt_side, 'top': T.polished_basalt_top})
@@ -365,3 +363,7 @@ block('blast_furnace', {'side': T.blast_furnace_side, 'top': T.blast_furnace_top
                         'front': T.blast_furnace_front, 'front_lit': T.blast_furnace_front_lit},
       shape='oriented', emissive=0.3, glow=FIRE)                 # lit=True: glowing front
 block('hopper', {'all': T.hopper_iron, 'inside': T.hopper_inside}, shape='hopper', opaque=False)
+
+# --------------------------------------------------------------- buttons (`facing` = the wall it sits on)
+block('stone_button', T.stone, shape='button', opaque=False)
+block('polished_blackstone_button', T.polished_blackstone, shape='button', opaque=False)

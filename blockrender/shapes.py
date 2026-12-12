@@ -598,17 +598,6 @@ def _wall_side(b):
     return b.get('facing', '+z') if b.get('open') else '+z'
 
 
-def s_button(world, pos, b, mat, cam):
-    """Button: a small 6 x 4 pad on the `wall` side of its cell, at mid
-    height (place it in the air cell next to the wall it sits on)."""
-    w = b.get('wall', '+z')
-    th = 2 / 16
-    a0, a1, y0, y1 = 5 / 16, 11 / 16, 6 / 16, 10 / 16
-    lo, hi = {'+z': ((a0, y0, 1 - th), (a1, y1, 1)), '-z': ((a0, y0, 0), (a1, y1, th)),
-              '+x': ((1 - th, y0, a0), (1, y1, a1)), '-x': ((0, y0, a0), (th, y1, a1))}[w]
-    return box(world, pos, mat, b, lo, hi, cull=False)
-
-
 def s_item_frame(world, pos, b, mat, cam):
     """Item frame on the `wall` side of its cell (or open=True, facing=side),
     showing icon `item` (a texture key 'item:<name>' of the material).
@@ -768,6 +757,17 @@ def s_hopper(world, pos, b, mat, cam):
              '+z': ((6 / 16, 4 / 16, 12 / 16), (10 / 16, 8 / 16, 1))}[facing]
     q += box(world, pos, mat, b, spout[0], spout[1], tex=iron, cull=False)
     return q
+
+
+def s_button(world, pos, b, mat, cam):
+    """Button: a small pad on the wall at its `facing` side (like an open
+    trapdoor or item frame), centred at mid height."""
+    t = 2 / 16
+    lo, hi = {'-z': ((5 / 16, 6 / 16, 0), (11 / 16, 10 / 16, t)),
+              '+z': ((5 / 16, 6 / 16, 1 - t), (11 / 16, 10 / 16, 1)),
+              '-x': ((0, 6 / 16, 5 / 16), (t, 10 / 16, 11 / 16)),
+              '+x': ((1 - t, 6 / 16, 5 / 16), (1, 10 / 16, 11 / 16))}[b.get('facing', '-z')]
+    return box(world, pos, mat, b, lo, hi, cull=False)
 
 
 SHAPES = {

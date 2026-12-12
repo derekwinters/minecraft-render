@@ -52,7 +52,10 @@ CHEST_D = 1              # chest column depth (a chest is 1 block)
 AISLE = 3                # ESTIMATE (brief): 3-wide aisle between the two chest walls
 PARTITION = 2            # ESTIMATE: 2-thick wall between neighbouring isles (fills 32 exactly)
 HALL = 4                 # ESTIMATE: hall width; what the 3-plot depth leaves (brief: 3-5)
-BAND_UP = 2              # ESTIMATE: frame band with the item frames at floor + 2
+BAND_UP = 2              # ESTIMATE: frame band with the item frames at floor + 2. Over a chest
+#                          column the band is RECESSED: it runs in the wall behind the chests
+#                          and the cell over the top chest stays air (RULE, Java and Bedrock:
+#                          a chest does not open with a solid block on top)
 CORNICE_UP = 3           # ESTIMATE: trim course at floor + 3 (the last clear row)
 BACK_ROW = [8, 7, 6, 5]  # SHEET: isles left -> right, far side of the hall
 FRONT_ROW = [4, 3, 2, 1]  # SHEET: isles left -> right, near side of the hall
@@ -227,7 +230,9 @@ def build(opt):
                 if divider:
                     w.fill(x, G, z, x, G + BAND_UP, z, P['frame'])
                 else:
-                    w.put(x, G + BAND_UP, z, P['frame'])
+                    # recessed band: frame material in the wall face behind the chests,
+                    # air over the top chest so it still opens
+                    w.put(x - 1 if x == xl else x + 1, G + BAND_UP, z, P['frame'])
                 w.put(x, G + CORNICE_UP, z, P['trim'])
         # bay lines across the aisle
         for d in range(BAY_LEN, ROW_D, BAY_LEN + DIVIDER):
@@ -247,9 +252,8 @@ def build(opt):
                         w.put(x, y, z, 'chest', facing=face)
                         info['chests'] += 1
                 info['slots'] += 1
-                if s['frame'] != '—':
-                    fx = x + 1 if x == xl else x - 1
-                    w.put(fx, G + BAND_UP, zs[0], 'item_frame', open=True,
+                if s['frame'] != '—':        # on the recessed band, over the top chest
+                    w.put(x, G + BAND_UP, zs[0], 'item_frame', open=True,
                           facing='-x' if x == xl else '+x')
                     info['frames'] += 1
         # hanging lanterns down the aisle
@@ -622,7 +626,7 @@ def plan_sheet():
            note='Front of the castle at the bottom. Back row as on the sheet; front row mirrored about the '
                 'hall so every entrance faces the hall (bay 1 next to the hall).\n'
                 'Sheet-left (L) slots stay on the plan-left wall in both rows. One slot = 2 double chests '
-                '(2 wide x 2 high); item frame above, on the frame band.')
+                '(2 wide x 2 high); air above the top chest, item frame on the recessed band behind it.')
     plan = Image.open(p).convert('RGB')
     table = table_panel(1800)
     gap = 30
@@ -649,7 +653,8 @@ def sections():
         L('Roof parapet: walk-on roof at g+6 (upper terrace)', (xc + 1, ROOF + 2.5, WZ1 + .5), 'left'),
         L('Roof slab, 2 thick (g+4, g+5)', (xc + 1, ROOF + 1, BACK_Z0 + 8), 'left'),
         L('Cornice / trim (g+3)', (xc + 1, G + 3.5, BACK_Z0 + 6.5), 'left'),
-        L('Frame band + item frame (g+2)', (xc + 1, G + 2.5, BACK_Z0 + 2.5), 'left'),
+        L('Air over the top chest (g+2); item frame on the recessed band', (xc + 1, G + 2.5,
+                                                                          BACK_Z0 + 2.5), 'left'),
         L('Upper double chest (g+1)', (xc + 1, G + 1.5, BACK_Z0 + 2.5), 'left'),
         L('Lower double chest (g)', (xc + 1, G + 0.5, BACK_Z0 + 2.5), 'left'),
         L('Floor slab, 2 thick (g-2, g-1)', (xc + 1, G - 1, BACK_Z0 + 8), 'left'),

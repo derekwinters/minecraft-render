@@ -244,8 +244,8 @@ def golem_room(w, kind, n, y, button, inner=INNER_RING):
     dx, dz = F.xz(door_a, -1)
     w.door(dx, y, dz, 'iron_door', facing=F.d('-b'), hinge='left')
     b_out, b_in = F.W(btn_a, y + 1, -2), F.W(btn_a, y + 1, 0)
-    w.put(*b_out, button, wall=F.d('+b'))
-    w.put(*b_in, button, wall=F.d('-b'))
+    w.put(*b_out, button, facing=F.d('+b'))
+    w.put(*b_in, button, facing=F.d('-b'))
     # outer ring: pairs (double chests) and leftover singles (barrel stacks)
     runs = ring_runs(F, gaps, door_a)
     ring_cells = {c for cells, _ in runs for c in cells}
