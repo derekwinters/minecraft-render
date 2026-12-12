@@ -399,8 +399,11 @@ def s_cross(world, pos, b, mat, cam):
     o = np.array(pos, float)
     t = mat.texture('all')
     h = float(b.get('height', 1.0))
-    return [Quad(o + (0, h, 0), (1, 0, 1), (0, -h, 0), t, outline=False, two_sided=True),
-            Quad(o + (1, h, 0), (-1, 0, 1), (0, -h, 0), t, outline=False, two_sided=True)]
+    e = mat.emissive                     # crystal sprites may glow faintly
+    return [Quad(o + (0, h, 0), (1, 0, 1), (0, -h, 0), t, emissive=e, outline=False,
+                 two_sided=True),
+            Quad(o + (1, h, 0), (-1, 0, 1), (0, -h, 0), t, emissive=e, outline=False,
+                 two_sided=True)]
 
 
 def s_carpet(world, pos, b, mat, cam):
@@ -513,6 +516,39 @@ def s_banner(world, pos, b, mat, cam):
     return q
 
 
+def s_enchanting_table(world, pos, b, mat, cam):
+    """Enchanting table: a 12/16-tall block (obsidian sides, red cover on
+    top) with a small open book floating above it."""
+    q = box(world, pos, mat, b, (0, 0, 0), (1, 12 / 16, 1), cull=False)
+    q += box(world, pos, mat, b, (.3, .86, .36), (.7, .92, .64), tex=mat.texture('book'),
+             cull=False)
+    return q
+
+
+def s_bell(world, pos, b, mat, cam):
+    """Bell hanging under a timber beam at the top of its cell. The beam runs
+    along `axis` ('x' or 'z') across the whole cell; the bell is a crown,
+    a body and a wider lip."""
+    beam = mat.texture('beam')
+    if b.get('axis', 'x') == 'x':
+        q = box(world, pos, mat, b, (0, .84, .38), (1, 1, .62), tex=beam, cull=False)
+    else:
+        q = box(world, pos, mat, b, (.38, .84, 0), (.62, 1, 1), tex=beam, cull=False)
+    for lo, hi in (((.42, .74, .42), (.58, .84, .58)),        # crown / yoke strap
+                   ((.26, .3, .26), (.74, .74, .74)),         # body
+                   ((.2, .14, .2), (.8, .3, .8))):            # lip
+        q += box(world, pos, mat, b, lo, hi, cull=False)
+    return q
+
+
+def s_lectern(world, pos, b, mat, cam):
+    """Lectern: base plate, square post and a book rest on top ('top' face)."""
+    q = box(world, pos, mat, b, (0, 0, 0), (1, 2 / 16, 1), cull=False)
+    q += box(world, pos, mat, b, (.3, 2 / 16, .3), (.7, .78, .7), cull=False)
+    q += box(world, pos, mat, b, (.06, .78, .06), (.94, .94, .94), cull=False)
+    return q
+
+
 # ------------------------------------------------------------------ working blocks
 def _boxes(world, pos, b, mat, parts, facing='+z'):
     """parts: [(lo, hi, texture or None)] given for facing '+z'; turned to
@@ -621,18 +657,6 @@ def s_item_frame(world, pos, b, mat, cam):
     return q
 
 
-def s_lectern(world, pos, b, mat, cam):
-    """Lectern: base, post and a desk top; book=True puts an open book on it.
-    `facing` is the side the reader stands on."""
-    wood = mat.texture('all')
-    parts = [((0, 0, 0), (1, 2 / 16, 1), wood),
-             ((4 / 16, 2 / 16, 4 / 16), (12 / 16, 13 / 16, 12 / 16), wood),
-             ((0, 13 / 16, 1 / 16), (1, 1, 15 / 16), wood)]
-    if b.get('book', True):
-        parts.append(((2 / 16, 1, 4 / 16), (14 / 16, 1 + 1 / 16, 13 / 16), mat.texture('book')))
-    return _boxes(world, pos, b, mat, parts, b.get('facing', '-z'))
-
-
 def s_anvil(world, pos, b, mat, cam):
     """Anvil with its long top along `axis` ('x' or 'z')."""
     parts = [((2 / 16, 0, 2 / 16), (14 / 16, 4 / 16, 14 / 16), None),
@@ -716,9 +740,10 @@ SHAPES = {
     'armor_stand': s_armor_stand,
     'banner': s_banner,
     'oriented': s_oriented, 'hopper': s_hopper, 'brewing_stand': s_brewing_stand,
-    'cauldron': s_cauldron, 'item_frame': s_item_frame, 'lectern': s_lectern, 'anvil': s_anvil,
+    'cauldron': s_cauldron, 'item_frame': s_item_frame, 'anvil': s_anvil,
     'grindstone': s_grindstone, 'fence_gate': s_fence_gate, 'cake': s_cake, 'horse': s_horse,
     'ladder': s_ladder, 'sheep': s_sheep,
+    'enchanting_table': s_enchanting_table, 'bell': s_bell, 'lectern': s_lectern,
 }
 
 

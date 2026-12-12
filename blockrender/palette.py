@@ -269,7 +269,6 @@ block('red_bed', {'all': T.red_wool, 'frame': T.oak_planks, 'pillow': T.white_wo
       shape='bed', opaque=False)
 block('blue_bed', {'all': T.blue_wool, 'frame': T.spruce_planks, 'pillow': T.white_wool},
       shape='bed', opaque=False)
-block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
 block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_top},
       shape='chest', opaque=False)
 block('bookshelf', {'side': T.bookshelf, 'top': T.oak_planks})
@@ -278,6 +277,7 @@ block('crafting_table', {'side': T.crafting_table_side, 'top': T.crafting_table_
 block('spruce_trapdoor', T.spruce_trapdoor, shape='trapdoor', opaque=False)
 block('armor_stand', {'all': T.iron_armour, 'stand': T.oak_planks}, shape='armor_stand',
       opaque=False)
+
 # --------------------------------------------------------------- banners / storage
 block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
                      'bar': T.log_side}, shape='banner', opaque=False)
@@ -301,7 +301,6 @@ block('cauldron', {'side': T.cauldron_side, 'inner': T.cauldron_inner, 'water': 
                    'potion': T.potion_liquid}, shape='cauldron', opaque=False)
 block('composter', {'side': T.oak_planks, 'inner': T.dirt, 'compost': T.compost},
       shape='cauldron', opaque=False)
-block('lectern', {'all': T.lectern_wood, 'book': T.book_open}, shape='lectern', opaque=False)
 block('anvil', T.anvil_iron, shape='anvil', opaque=False)
 block('grindstone', {'wheel': T.grindstone_wheel, 'leg': T.dark_oak_planks}, shape='grindstone',
       opaque=False)
@@ -321,7 +320,6 @@ block('spruce_fence_gate', T.spruce_planks, shape='fence_gate', opaque=False)
 block('cake', {'top': T.cake_top, 'side': T.cake_side, 'bottom': T.cake_side}, shape='cake',
       opaque=False)
 block('horse', {'all': T.horse_coat, 'mane': T.horse_mane}, shape='horse', opaque=False)
-block('amethyst_block', T.amethyst)
 block('yellow_wool', T.yellow_wool)
 block('green_wool', T.green_wool)
 block('purple_wool', T.purple_wool)
@@ -332,3 +330,19 @@ block('green_carpet', T.green_wool, shape='carpet', opaque=False)
 block('yellow_carpet', T.yellow_wool, shape='carpet', opaque=False)
 block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
 block('sheep', {'all': T.white_wool, 'face': T.sheep_face}, shape='sheep', opaque=False)
+block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
+
+# --------------------------------------------------------------- enchanting room / bell tower
+block('purple_stained_glass', T.purple_glass, translucent=True, opaque=False, outline=False)
+block('purple_stained_glass_pane', T.purple_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('amethyst_block', T.amethyst_block)
+block('amethyst_cluster', T.amethyst_cluster, shape='cross', opaque=False, outline=False,
+      emissive=0.35, glow=(190, 120, 255))
+block('obsidian', T.obsidian)
+block('enchanting_table', {'top': T.enchanting_table_top, 'side': T.enchanting_table_side,
+                           'bottom': T.obsidian, 'book': T.enchanting_book},
+      shape='enchanting_table', opaque=False)
+block('bell', {'all': T.bell, 'beam': T.dark_oak_log_side}, shape='bell', opaque=False)
+block('lectern', {'side': T.dark_oak_planks, 'top': T.lectern_top}, shape='lectern',
+      opaque=False)

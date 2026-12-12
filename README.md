@@ -117,7 +117,9 @@ Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
 `campfire`, `wall`, `pane`, `fence`, `cross` (plant sprites; `height=` prop), `lava`,
 `carpet`, `bed` (place with `World.bed(x, y, z, name, facing)`; facing points
 foot -> head), `chest` (latch on the `facing` side), `trapdoor` (`half`, or
-`open=True` against its `facing` side) and `armor_stand`. A full block with a
+`open=True` against its `facing` side), `armor_stand`, `banner`, `enchanting_table`
+(with a floating book), `bell` (hangs under a beam along `axis`) and `lectern`.
+`cross` sprites glow faintly if the material is emissive (amethyst clusters). A full block with a
 `top` texture (logs, barrels) lies on its side with `axis='x'` or `axis='z'`. `stairs_for(block)` and `cracked_for(block)`
 look up a block's stair and cracked variants (`STAIRS_FOR`, `CRACKED_FOR`). For
 a new texture, write a 16x16 RGBA generator in `blockrender/textures.py`, using
