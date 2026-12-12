@@ -336,11 +336,11 @@ def gatehouse(w, ring, cell_i, g):
     """Kit gatehouse straddling the front curtain of cell `cell_i`: body front
     1 row outside the field face, flanking towers projecting 3, passage local
     6..8; walk doors into its upper floor (g + 6) on both sides."""
-    old = K.GATE_RECESS
-    K.GATE_RECESS = GATE_TOWER_OUT - GATE_BODY_OUT      # kit: towers 1 more in front
+    old = K.GATE_FRONT, K.GATE_PROJECT
+    K.GATE_FRONT, K.GATE_PROJECT = -GATE_BODY_OUT, GATE_TOWER_OUT
     cx0 = ring.X0 + cell_i * CELL
-    info = K.gatehouse(w, cx0, ring.Z0 - GATE_TOWER_OUT, g, PAL_GATE)
-    K.GATE_RECESS = old
+    info = K.gatehouse(w, cx0, ring.Z0, g, PAL_GATE)     # kit: cz0 = field face
+    K.GATE_FRONT, K.GATE_PROJECT = old
     x0, x1 = cx0 + K.GATE_X, cx0 + K.GATE_X + K.GATE_W - 1
     for x in (x0, x1):
         walk_door(w, [(x, ring.Z0 + r) for r in WALK_ROWS], g)
