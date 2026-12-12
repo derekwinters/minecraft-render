@@ -1070,7 +1070,13 @@ def modules():
 
 # ---------------------------------------------------------------- counting
 TERRAIN = {'stone', 'dirt', 'grass_block', 'dirt_path', 'oak_leaves', 'oak_log',
-           'farmland', 'wheat', 'sunflower', 'water'}
+           'farmland', 'wheat', 'sunflower', 'water',
+           # trees and forest floor (tree farms): grown, not built. spruce_log stays
+           # out (hen-house stilts); farm_modules.py drops it for the tree farms
+           'birch_log', 'dark_oak_log', 'jungle_log', 'cherry_log',
+           'birch_leaves', 'spruce_leaves', 'dark_oak_leaves', 'jungle_leaves',
+           'cherry_leaves', 'oak_sapling', 'birch_sapling', 'spruce_sapling',
+           'dark_oak_sapling', 'jungle_sapling', 'cherry_sapling', 'podzol', 'coarse_dirt'}
 DRESSING = {'ladder', 'oak_fence', 'lantern', 'torch', 'red_banner', 'blue_banner', 'hay_block',
             'barrel', 'dark_oak_stairs', 'dark_oak_slab'}
 GROUPS = [   # (column, block names)

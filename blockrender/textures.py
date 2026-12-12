@@ -1517,3 +1517,230 @@ def bee_body():
 
 def bee_wing():
     return done(solid((226, 238, 246), 200))
+
+
+# ---------------------------------------------------------------- forestry: logs, leaves, saplings
+def birch_log_side():
+    """Birch bark: off-white with short black horizontal dashes."""
+    rng = rng_for('birch_log')
+    t = solid((218, 214, 200))
+    noise(t, rng, 6)
+    for _ in range(9):
+        r, c = rng.integers(0, N), rng.integers(0, N - 3)
+        n = rng.integers(2, 5)
+        t[r, c:c + n, :3] = (44, 42, 38)
+        if rng.random() < .5 and r + 1 < N:
+            t[r + 1, c + 1:c + n - 1, :3] = (70, 66, 60)
+    return done(t)
+
+
+def birch_log_top():
+    return _log_top((214, 210, 196), (200, 176, 128), (170, 146, 100), 'birch_log_top')
+
+
+def dark_oak_log_side():
+    return _log_side((66, 46, 26), (42, 28, 14), 'dark_oak_log')
+
+
+def dark_oak_log_top():
+    return _log_top((60, 42, 24), (112, 82, 50), (84, 60, 34), 'dark_oak_log_top')
+
+
+def jungle_log_side():
+    """Jungle bark: warm brown with a few green moss flecks."""
+    rng = rng_for('jungle_log')
+    t = _log_side((120, 92, 48), (84, 62, 30), 'jungle_log').astype(np.float32)
+    for _ in range(6):
+        r, c = rng.integers(0, N, 2)
+        t[r, c, :3] = (88, 110, 44)
+    return done(t)
+
+
+def jungle_log_top():
+    return _log_top((110, 84, 44), (178, 130, 84), (150, 104, 64), 'jungle_log_top')
+
+
+def cherry_log_side():
+    return _log_side((62, 36, 40), (40, 22, 28), 'cherry_log')
+
+
+def cherry_log_top():
+    return _log_top((58, 34, 38), (220, 156, 150), (186, 120, 118), 'cherry_log_top')
+
+
+def stripped_oak_log_side():
+    rng = rng_for('stripped_oak_log')
+    t = solid((182, 146, 90))
+    noise(t, rng, 5)
+    for c in range(1, N, 4):
+        t[:, c, :3] -= 16
+    return done(t)
+
+
+def stripped_oak_log_top():
+    return _log_top((170, 136, 82), (190, 154, 98), (156, 122, 72), 'stripped_oak_log_top')
+
+
+def stripped_spruce_log_side():
+    rng = rng_for('stripped_spruce_log')
+    t = solid((142, 104, 62))
+    noise(t, rng, 5)
+    for c in range(1, N, 4):
+        t[:, c, :3] -= 14
+    return done(t)
+
+
+def stripped_spruce_log_top():
+    return _log_top((132, 96, 58), (150, 112, 70), (118, 84, 50), 'stripped_spruce_log_top')
+
+
+def birch_leaves():
+    return _leaves((112, 150, 70), [(92, 128, 56), (136, 170, 86), (80, 112, 50)], 'birch_leaves')
+
+
+def spruce_leaves():
+    return _leaves((48, 84, 56), [(36, 66, 44), (62, 100, 68), (28, 54, 36)], 'spruce_leaves')
+
+
+def dark_oak_leaves():
+    return _leaves((46, 96, 30), [(34, 74, 22), (60, 116, 40), (26, 60, 18)], 'dark_oak_leaves')
+
+
+def jungle_leaves():
+    t = _leaves((54, 136, 36), [(40, 112, 26), (76, 160, 50), (34, 96, 22)], 'jungle_leaves')
+    t = t.astype(np.float32)
+    rng = rng_for('jungle_leaves_fruit')
+    for _ in range(2):                         # a few cocoa-brown specks
+        r, c = rng.integers(1, N - 1, 2)
+        t[r:r + 2, c, :3] = (150, 92, 40)
+    return done(t)
+
+
+def _sapling(stem, leaf, dark, name, shape='round'):
+    """Sapling sprite: a thin stem with a small crown. shape: 'round',
+    'cone' (spruce), 'fan' (jungle), 'blossom' (cherry: pink buds)."""
+    rng = rng_for(name)
+    t = _sprite()
+    yy, xx = np.mgrid[0:N, 0:N]
+    st = (np.abs(xx - 7.5) <= 0.6) & (yy >= 8)
+    t[st, :3] = stem; t[st, 3] = 255
+    if shape == 'cone':
+        m = (yy >= 2) & (yy <= 11) & (np.abs(xx - 7.5) <= (yy - 1) * 0.55)
+    elif shape == 'fan':
+        m = ((yy - 6) ** 2 / 9 + (xx - 7.5) ** 2 / 36 <= 1) & (yy >= 3)
+    else:
+        m = (yy - 5.5) ** 2 + (xx - 7.5) ** 2 <= 16
+    t[m, :3] = leaf; t[m, 3] = 255
+    d = m & (rng.random((N, N)) < 0.3)
+    t[d, :3] = dark
+    if shape == 'blossom':
+        b = m & (rng.random((N, N)) < 0.35)
+        t[b, :3] = (244, 170, 204)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def oak_sapling():
+    return _sapling((104, 78, 44), (72, 132, 46), (48, 98, 30), 'oak_sapling')
+
+
+def birch_sapling():
+    return _sapling((206, 202, 190), (118, 160, 70), (88, 128, 52), 'birch_sapling')
+
+
+def spruce_sapling():
+    return _sapling((76, 52, 30), (50, 92, 58), (34, 68, 42), 'spruce_sapling', 'cone')
+
+
+def dark_oak_sapling():
+    return _sapling((60, 42, 24), (52, 104, 32), (32, 74, 20), 'dark_oak_sapling')
+
+
+def jungle_sapling():
+    return _sapling((120, 92, 48), (60, 146, 40), (40, 112, 26), 'jungle_sapling', 'fan')
+
+
+def cherry_sapling():
+    return _sapling((62, 36, 40), (96, 150, 64), (70, 120, 48), 'cherry_sapling', 'blossom')
+
+
+def podzol_top():
+    """Podzol: rusty brown needle litter with dark flecks."""
+    rng = rng_for('podzol_top')
+    t = blobs((122, 84, 40), [(96, 62, 28), (146, 104, 54), (84, 54, 26)], rng, count=22,
+              rmin=0.5, rmax=1.3)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def podzol_side():
+    rng = rng_for('podzol_side')
+    t = dirt().astype(np.float32)
+    depth = rng.integers(2, 4, N)
+    for c in range(N):
+        t[:depth[c], c, :3] = (112, 76, 36)
+    return done(t)
+
+
+def coarse_dirt():
+    rng = rng_for('coarse_dirt')
+    t = blobs((112, 80, 54), [(90, 64, 42), (134, 98, 66), (110, 104, 98), (80, 56, 38)], rng,
+              count=26, rmin=0.5, rmax=1.2)
+    noise(t, rng, 7)
+    return done(t)
+
+
+def crafting_table_top():
+    rng = rng_for('crafting_table_top')
+    t = solid((150, 112, 64))
+    noise(t, rng, 6)
+    for k in (0, 5, 10, 15):
+        t[k, :, :3] = (92, 64, 32); t[:, k, :3] = (92, 64, 32)
+    t[0, :, :3] = (70, 48, 24); t[:, 0, :3] = (70, 48, 24)
+    return done(t)
+
+
+def crafting_table_side():
+    """Plank sides with a saw and a hammer drawn on the upper half."""
+    rng = rng_for('crafting_table_side')
+    t = planks((156, 120, 70), (96, 70, 38), rng)
+    t[0:3, :, :3] = (110, 80, 44)
+    t[4, 2:10, :3] = (196, 196, 202); t[5, 2:10, :3] = (150, 150, 158)   # saw blade
+    t[3:6, 10:12, :3] = (100, 66, 34)                                     # saw handle
+    t[4:11, 13, :3] = (100, 66, 34)                                       # hammer shaft
+    t[4:6, 12:15, :3] = (120, 120, 128)                                   # hammer head
+    return done(t)
+
+
+def log_pile_end():
+    """Stacked log ends: four round ends with rings on dark bark gaps."""
+    rng = rng_for('log_pile_end')
+    t = solid((56, 40, 24))
+    yy, xx = np.mgrid[0:N, 0:N]
+    for cy, cx in ((4, 4), (4, 11.5), (11.5, 4), (11.5, 11.5)):
+        d = np.hypot(yy - cy + .5, xx - cx + .5)
+        t[d <= 3.6, :3] = (98, 72, 42)
+        t[d <= 2.9, :3] = (176, 140, 88)
+        t[(d > 1.4) & (d <= 1.9), :3] = (140, 108, 64)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def log_pile_side():
+    """Logs lying along the face: horizontal bark stripes."""
+    t = _log_side((108, 84, 52), (76, 58, 34), 'log_pile_side')
+    t = np.transpose(t, (1, 0, 2)).copy()
+    t[7:9, :, :3] = (52, 38, 22)
+    return t
+
+
+def flower_pot():
+    rng = rng_for('flower_pot')
+    t = solid((150, 76, 50))
+    noise(t, rng, 6)
+    t[0:2, :, :3] = (172, 92, 62)
+    return done(t)
+
+
+def iron_axe_head():
+    return done(solid((182, 182, 190)))

@@ -299,10 +299,13 @@ segment's g. Columns inside a tower or the gatehouse are left to that piece.
 
 ## Farm and pen modules (`farm_kit.py`, listed in `kit.modules()`)
 
-Optional plots: six 16 x 16 modules and three multi-plot modules. Builders
+Optional plots: six 16 x 16 modules, three multi-plot modules and the tree
+farms (a 32 x 32 tree farm, 16 x 32 tree plots and a 16 x 16 logging-hut
+plot; species groves outside the castle are a site option, not a module). Builders
 take the same arguments as the castle builders, `(w, cx0, cz0, g, p)`, and
 return the kit info keys (`at`, `accents`) plus a name, labels and mechanics.
-Scene: `farm_modules.py`; notes and block counts: `farm_modules.md`. The
+Scenes: `farm_modules.py`, `tree_farms.py`; notes and block counts:
+`farm_modules.md`. The
 16 x 16 plot and the 32 x 16 / 32 x 32 footprints are USER. Everything else
 is an ESTIMATE. As above, x and z are local to the module (0..15, or 0..31
 on a multi-plot side) and y is relative to g.
@@ -459,6 +462,62 @@ on a multi-plot side) and y is relative to g.
 | Lights | lantern posts (4, 5), (8, 13), (26, 6), (5, 23) |
 | Accents | A: corner-pier caps and gate-pier caps only |
 | Minecraft mechanics | one airlock serves the whole yard: every paddock opens off the aisle, so a stray only reaches the aisle; one species per paddock; the byre is the shared shelter and hay store |
+
+### Tree farms: shared rules (`farm_kit.py`, scene `tree_farms.py`)
+
+| Item | Value |
+|---|---|
+| Growth rules (Bedrock, checked by script) | every sapling at light 9+ from a lantern within 5 steps (lanterns on 1 oak fence); nothing solid in the 3 x 3 column above a sapling up to 7 (oak), 8 (birch), 10 (spruce), 9 (cherry, dark oak) rows, open sky for giant spruce and jungle; 2 x 2 species as four saplings in a square on one level |
+| Spacing | 1 x 1 species on a 4 grid (3 blocks between saplings), cherry on a 5 grid; 2 x 2 squares 4 blocks apart; canopies stay inside the plot (checked) |
+| Drawn state | grown trees, cut stumps (bottom log left) and saplings mixed |
+| Ground | grass, dirt paths, coarse dirt round the hut, podzol under giant spruce |
+| Logging hut (`farm_kit.logging_hut`) | body 8 (x) x 6 (z): stone walls y 0..3, cobble base y 0, open to a slate gable along z from y 4 (overhang 1, ridge row y 8). Front (-z) open bay: stripped-oak posts at local 1 and 6 of the face, y 0..2, stripped-oak lintel y 3, bay 4 wide; front gable: stripped-oak beam y 4 and a 2-wide king post. Spruce-plank floor. Inside: crafting table, two double chests on the back wall, three barrels, hanging lantern. Dark oak doors (chiseled lintel y 2) on the other faces as needed |
+| Hut dressing | log-pile woodpiles under the -x eaves, chopping block, stripped logs, sapling nursery (bench of top oak slabs with potted saplings: replanting stock that never grows), composter |
+| New blocks | birch, dark oak, jungle and cherry logs; birch, spruce, dark oak and jungle leaves; six saplings; stripped oak and spruce logs; podzol; coarse dirt; crafting table; log pile; chopping block; flower pot |
+
+### Tree farm, 32 x 32 (`trees`, `farm_kit.tree_farm`)
+
+| Item | Value |
+|---|---|
+| Footprint | 32 x 32: four plots, one datum |
+| Enclosure | wall; main gate at x 15..16 on the front; seam slots at local 7..8 and 23..24 on the -x, +x and back sides; seam piers at local 15..16 on those sides; no seam walls inside |
+| Quadrants | one species each: oak front left, birch front right, spruce back left (8 spots each: trunks at x, z in {3, 7, 11}, mirrored, minus the corner by the hut), dark oak back right (2 x 2 squares at (26, 20), (20, 26), (26, 26)). Oak quadrant drawn just felled and replanted (harvest rotation) |
+| Hut and yard | hut x 12..19, z 13..18 (doors -x (12, 15), +x (19, 15), back (15, 18)); coarse-dirt yard x 10..21, z 11..20; woodpiles x 11 at z 13..14 and 17..18, x 20 at z 17..18; chopping block (13, 11); nursery bench x 17..19, z 11 (oak, birch, spruce); composter (20, 11) |
+| Paths | x 15..16 and z 15..16 from the yard to all four sides |
+| Lanterns | low lanterns (5, 5), (9, 5), (5, 9), (9, 9) mirrored per 1 x 1 quadrant; (29, 21), (29, 26), (20, 29), (23, 23) for the dark oak; lantern posts (14, 1), (17, 1), (14, 30) |
+| Accents | A: corner-pier caps and gate-pier caps only |
+
+### Tree plot, 16 x 32 (`tree_oak`, `tree_birch`, `tree_spruce`, `tree_dark_oak`, `farm_kit.tree_plot`)
+
+| Item | Value |
+|---|---|
+| Footprint | 16 (x) x 32 (z): two plots deep, one datum, one species |
+| Enclosure | fence; gate at x 7..8 on the front; seam slots at z 7..8 and 23..24 on the -x and +x sides, 7..8 on the back; seam piers at z 15..16 on the sides |
+| Paths | x 1..2 along the -x side, z 1..30; front strip x 1..8, z 1..2; cross lane z 7..8 (x 1..14) in line with the side slots |
+| 1 x 1 species | trunks at x 4, 8, 12 by z 4, 11, 15, 19, 23, 27 (18 spots); low lanterns at x 6 and 10 on z 6, 13, 21, 29 |
+| Dark oak | 2 x 2 squares at x 4 and 10 by z 3, 12, 18, 24 (8 squares); low lanterns (7, 3), (7, 12), (7, 18), (7, 24) |
+| Dressing | chest (14, 1), composter (13, 1) |
+| In a row | neighbours knock out the facing z 7..8 slots, so one lane runs through the row |
+
+### Logging hut plot, 16 x 16 (`hut`, `farm_kit.hut_plot`)
+
+| Item | Value |
+|---|---|
+| Use | the end of a row of tree plots (option B); its +x slot opens onto the first plot's lane |
+| Enclosure | wall; gate at x 7..8 on the front; seam slots on the other sides |
+| Hut | x 4..11, z 9..14, open bay on z 9 facing the lane, doors -x (4, 11) and +x (11, 11), window on the back |
+| Yard | coarse dirt x 1..14, z 1..8; path x 7..8 from the gate; lane z 7..8 |
+| Dressing | woodpile x 3, z 10..13, 3 high; log stacks x 11..13, z 1..3 (3 high, 2 at z 3); chopping block (10, 5), stripped logs (11..12, 5); nursery benches x 3..5 at z 3 and z 5 with all six species; composters (6, 3), (6, 5); chest (1, 1), barrel (2, 1); lantern posts (6, 2), (9, 2), (13, 12), (2, 12) |
+
+### Species groves outside the castle (site option, `tree_farms.py`)
+
+| Item | Value |
+|---|---|
+| Site | extended east from x 79 to x 139 with the same hill formula; groves of 16 x 20 outside every castle and farm cell |
+| Groves | front row at the foot (z 4..23): birch x 79..94 (10), cherry x 99..114 (6), oak x 119..134 (10); back row on the lower east slope (z 30..49): dark oak x 79..94, giant spruce x 99..114, jungle x 119..134 (4 squares each) |
+| Edge | cobblestone kerb with oak fence on top, stepping with the slope; 2-wide opening on the side facing the path between two marker posts (stone-brick wall y 0..1, species log y 2, lantern y 3); no gates |
+| Path | dirt path from the foot of the castle ramp east along z 2..3, north at x 74..75, east along z 26..27 between the rows; spurs to the openings; lantern posts every 8 |
+| Floors | grass; podzol in the giant spruce grove; coarse dirt patches in the dark oak grove; 2 x 2 squares levelled with dirt to their highest block |
 
 ## Not in this round
 

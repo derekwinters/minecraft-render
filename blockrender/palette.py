@@ -319,3 +319,30 @@ block('horse', {'body': T.horse_coat, 'head': T.horse_coat, 'face': T.horse_mane
 block('black_sheep', {'body': T.black_wool_coat, 'head': T.horse_mane, 'leg': T.horse_mane}, shape='animal', opaque=False)
 block('bee', {'body': T.bee_body, 'face': T.horse_mane, 'wing': T.bee_wing},
       shape='animal', opaque=False)
+
+# --------------------------------------------------------------- forestry: logs, leaves, saplings
+block('birch_log', {'side': T.birch_log_side, 'top': T.birch_log_top})
+block('dark_oak_log', {'side': T.dark_oak_log_side, 'top': T.dark_oak_log_top})
+block('jungle_log', {'side': T.jungle_log_side, 'top': T.jungle_log_top})
+block('cherry_log', {'side': T.cherry_log_side, 'top': T.cherry_log_top})
+block('stripped_oak_log', {'side': T.stripped_oak_log_side, 'top': T.stripped_oak_log_top})
+block('stripped_spruce_log', {'side': T.stripped_spruce_log_side, 'top': T.stripped_spruce_log_top})
+block('birch_leaves', T.birch_leaves)
+block('spruce_leaves', T.spruce_leaves)
+block('dark_oak_leaves', T.dark_oak_leaves)
+block('jungle_leaves', T.jungle_leaves)
+block('oak_sapling', T.oak_sapling, shape='cross', opaque=False, outline=False)
+block('birch_sapling', T.birch_sapling, shape='cross', opaque=False, outline=False)
+block('spruce_sapling', T.spruce_sapling, shape='cross', opaque=False, outline=False)
+block('dark_oak_sapling', T.dark_oak_sapling, shape='cross', opaque=False, outline=False)
+block('jungle_sapling', T.jungle_sapling, shape='cross', opaque=False, outline=False)
+block('cherry_sapling', T.cherry_sapling, shape='cross', opaque=False, outline=False)
+block('podzol', {'top': T.podzol_top, 'side': T.podzol_side, 'bottom': T.dirt})
+block('coarse_dirt', T.coarse_dirt)
+block('crafting_table', {'top': T.crafting_table_top, 'side': T.crafting_table_side,
+                         'bottom': T.oak_planks})
+block('log_pile', {'side': T.log_pile_side, 'top': T.log_pile_side, 'end': T.log_pile_end},
+      shape='log_pile')
+block('chopping_block', {'side': T.oak_log_side, 'top': T.oak_log_top, 'handle': T.oak_planks,
+                         'head': T.iron_axe_head}, shape='chopping_block', opaque=False)
+block('flower_pot', T.flower_pot, shape='pot', opaque=False)

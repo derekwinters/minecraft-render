@@ -590,6 +590,50 @@ def s_animal(world, pos, b, mat, cam):
     return q
 
 
+def s_log_pile(world, pos, b, mat, cam):
+    """Stacked logs lying along `axis` ('x' or 'z'): the 'end' texture
+    (log ends) on the two faces across the axis, 'side' (bark) elsewhere."""
+    ax = b.get('axis', 'x')
+    ends = ('-x', '+x') if ax == 'x' else ('-z', '+z')
+    return box(world, pos, mat, b, (0, 0, 0), (1, 1, 1),
+               face_tex={k: mat.texture('end') for k in ends})
+
+
+def s_chopping_block(world, pos, b, mat, cam):
+    """Chopping block: a short log stump (log 'side' / 'top' textures) with
+    an axe bedded in its top (handle 'handle', head 'head')."""
+    q = box(world, pos, mat, b, (.1, 0, .1), (.9, .62, .9), cull=False)
+    h, hd = mat.texture('handle'), mat.texture('head')
+    q += box(world, pos, mat, b, (.47, .62, .3), (.55, 1.05, .38), tex=h, cull=False)
+    q += box(world, pos, mat, b, (.44, .55, .38), (.58, .8, .62), tex=hd, cull=False)
+    return q
+
+
+def s_pot(world, pos, b, mat, cam):
+    """Flower pot, optionally with a `plant` (a block name; its 'all'
+    texture is drawn as a small cross sprite in the pot)."""
+    from .palette import material
+    q = []
+    for lo, hi in (((5 / 16, 0, 5 / 16), (11 / 16, 6 / 16, 6 / 16)),
+                   ((5 / 16, 0, 10 / 16), (11 / 16, 6 / 16, 11 / 16)),
+                   ((5 / 16, 0, 6 / 16), (6 / 16, 6 / 16, 10 / 16)),
+                   ((10 / 16, 0, 6 / 16), (11 / 16, 6 / 16, 10 / 16))):
+        q += box(world, pos, mat, b, lo, hi, cull=False)
+    q += box(world, pos, mat, b, (6 / 16, 4 / 16, 6 / 16), (10 / 16, 5 / 16, 10 / 16),
+             tex=material('dirt').texture('all'), cull=False)
+    plant = b.get('plant')
+    if plant:
+        t = material(plant).texture('all')
+        o = np.array(pos, float)
+        h, a, c = .8, 2 / 16, 14 / 16
+        top = 5 / 16 + h
+        q += [Quad(o + (a, top, a), (c - a, 0, c - a), (0, -h, 0), t, outline=False,
+                   two_sided=True),
+              Quad(o + (c, top, a), (a - c, 0, c - a), (0, -h, 0), t, outline=False,
+                   two_sided=True)]
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
@@ -597,6 +641,7 @@ SHAPES = {
     'banner': s_banner, 'crop': s_crop, 'front': s_front, 'fence_gate': s_fence_gate,
     'trapdoor': s_trapdoor, 'composter': s_composter, 'cauldron': s_cauldron,
     'animal': s_animal, 'ladder': s_ladder, 'chest': s_chest, 'hopper': s_hopper,
+    'log_pile': s_log_pile, 'chopping_block': s_chopping_block, 'pot': s_pot,
 }
 
 

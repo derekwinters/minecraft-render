@@ -39,6 +39,11 @@ FARM STYLE (where the accents go): accent A ONLY on the caps of the corner
 piers and the gate piers (like the wall bay's coping); everything else is
 stone body, cobblestone base, stone-brick trim and slate roofs.
 
+TREE FARMS (tree_farm 32 x 32, tree_plot_* 16 x 32, hut_plot 16 x 16; scene
+tree_farms.py): Bedrock growth rules are asserted for every sapling spot
+(check_growth: light 9+ from a low lantern, clear 3 x 3 headroom, 2 x 2
+squares for dark oak); the logging hut follows the outbuilding standard.
+
 ENCLOSURE RULES (from the connection spec)
 - The enclosure stands in the module's own edge rows (local 0 and 15, or 31
   on a two-plot side), so two neighbouring plots make a 2-thick seam.
@@ -1056,6 +1061,496 @@ def livestock_yard(w, x0, z0, g, p):
         enc=enc, **kit_keys(P, enc))
 
 
+# ================================================================ tree farms
+# Tree farms (Derek's request: a 32 x 32 tree farm or rows of 16 x 32 plots
+# with a central logging hut; or species groves outside the castle). Growth
+# rules are Minecraft Bedrock: saplings need light 9+ (sky light by day,
+# lanterns at night), clear headroom above, and the 2 x 2 species (dark oak,
+# giant spruce, jungle) only grow from four saplings planted in a square on
+# one level. Grown trees, cut stumps and fresh saplings are mixed so the farm
+# reads as worked: a cut tree leaves its bottom log (break it and replant).
+TREE_SPACING = 4            # USER: 2-3 blocks between 1 x 1 saplings -> trunks every 4 (gap 3)
+BIG_SPACING = 6             # ESTIMATE: 2 x 2 spots every 6 (gap 4 between the squares)
+TREE_LANTERN = 1            # ESTIMATE: oak-fence rows under a tree-farm lantern (low, under the
+                            # canopy; light 15 - distance, so a lantern lights 9+ within 5 steps)
+LIGHT_MIN = 9               # MC rule: saplings grow at light 9 or more
+HUT_W, HUT_D = 8, 6         # ESTIMATE: logging hut body 8 (x) by 6 (z), 4 wall rows to the roof
+TF_HUT = (12, 13)           # ESTIMATE: 32 x 32 tree farm: hut corner (x 12..19, z 13..18)
+TF_YARD = (10, 21, 11, 20)  # ESTIMATE: coarse-dirt work yard round the hut x0, x1, z0, z1
+TF_ARMS = (15, 16)          # paths from the hut to the four sides (x 15..16 / z 15..16)
+TP_PATH = (1, 2)            # ESTIMATE: 16 x 32 tree plot: walk along the -x side, x 1..2
+TP_LANE = (7, 8)            # cross lane at z 7..8, lined up with the opened seam slots
+TP_COLS = tuple(range(4, 13, TREE_SPACING))   # (4, 8, 12) ESTIMATE: 1 x 1 tree columns (x) in a 16 x 32 plot
+TP_ROWS = (4, 11, 15, 19, 23, 27)    # ESTIMATE: 1 x 1 tree rows (z)
+TP_BIG_COLS = (4, 4 + BIG_SPACING)          # (4, 10) ESTIMATE: 2 x 2 squares (lower corner x) in a 16 x 32 plot
+TP_BIG_ROWS = (3, 12, 18, 24)        # ESTIMATE: 2 x 2 squares (lower corner z)
+HUT_PLOT = (4, 9)           # ESTIMATE: hut corner in the 16 x 16 hut plot (x 4..11, z 9..14)
+
+# species: log, leaves, sapling, 2 x 2?, headroom (MC: clear rows a sapling needs
+# above it, ESTIMATE from the Bedrock tree sizes), canopy reach from the trunk
+SPECIES = {
+    'oak': dict(name='Oak', log='oak_log', leaves='oak_leaves', sapling='oak_sapling',
+                big=False, headroom=7, reach=2),
+    'birch': dict(name='Birch', log='birch_log', leaves='birch_leaves',
+                  sapling='birch_sapling', big=False, headroom=8, reach=2),
+    'spruce': dict(name='Spruce', log='spruce_log', leaves='spruce_leaves',
+                   sapling='spruce_sapling', big=False, headroom=10, reach=2),
+    'cherry': dict(name='Cherry', log='cherry_log', leaves='cherry_leaves',
+                   sapling='cherry_sapling', big=False, headroom=9, reach=3),
+    'dark_oak': dict(name='Dark oak', log='dark_oak_log', leaves='dark_oak_leaves',
+                     sapling='dark_oak_sapling', big=True, headroom=9, reach=3),
+    'giant_spruce': dict(name='Giant spruce', log='spruce_log', leaves='spruce_leaves',
+                         sapling='spruce_sapling', big=True, headroom=30, reach=3),
+    'jungle': dict(name='Jungle', log='jungle_log', leaves='jungle_leaves',
+                   sapling='jungle_sapling', big=True, headroom=32, reach=3),
+}
+STATES = ('grown', 'grown', 'stump', 'grown', 'sapling', 'grown', 'sapling', 'stump')
+SOFT = {'oak_leaves', 'birch_leaves', 'spruce_leaves', 'dark_oak_leaves', 'jungle_leaves',
+        'cherry_leaves'}
+
+
+def _h(seed, lo, hi):
+    """Deterministic pseudo-random int in lo..hi from a seed."""
+    return lo + (seed * 2654435761 >> 7) % (hi - lo + 1)
+
+
+def _leaf(w, x, y, z, leaves):
+    if (x, y, z) not in w:
+        w.put(x, y, z, leaves)
+
+
+def _blob(w, x0, x1, z0, z1, y, r, leaves, cut=True, seed=0):
+    """One leaf layer: everything within r of the trunk square x0..x1, z0..z1,
+    the r-by-r corners cut (some kept at random for a ragged edge)."""
+    for x in range(x0 - r, x1 + r + 1):
+        for z in range(z0 - r, z1 + r + 1):
+            dx = max(0, x0 - x, x - x1)
+            dz = max(0, z0 - z, z - z1)
+            if cut and dx == r and dz == r and r > 0:
+                if r == 1 or (x * 7 + z * 13 + y + seed) % 3:
+                    continue
+            _leaf(w, x, y, z, leaves)
+
+
+def grow(w, x, y, z, sp, state='grown', seed=0):
+    """A tree of species sp (SPECIES key) with its trunk (or the lower-left
+    of its 2 x 2 trunk) at (x, z), standing on ground whose top is y - 1.
+    state 'grown', 'stump' (bottom log left after felling) or 'sapling'.
+    Returns the top y of the tree."""
+    S_ = SPECIES[sp]
+    log, lv, big = S_['log'], S_['leaves'], S_['big']
+    n = 1 if big else 0
+    if state == 'sapling':
+        w.fill(x, y, z, x + n, y, z + n, S_['sapling'])
+        return y
+    if state == 'stump':
+        w.fill(x, y, z, x + n, y, z + n, log)
+        return y
+    if sp in ('oak', 'birch'):
+        h = _h(seed, 4, 6) + (1 if sp == 'birch' else 0)
+        w.fill(x, y, z, x, y + h - 1, z, log)
+        for dy in range(h - 3, h + 1):
+            r = 2 if dy < h - 1 else 1
+            _blob(w, x, x, z, z, y + dy, r, lv, seed=seed)
+        return y + h
+    if sp == 'spruce':
+        h = _h(seed, 7, 9)
+        w.fill(x, y, z, x, y + h - 1, z, log)
+        _leaf(w, x, y + h, z, lv)
+        _leaf(w, x, y + h + 1, z, lv)
+        for k, dy in enumerate(range(h - 1, 1, -1)):
+            r = [1, 1, 2, 1, 2, 1, 2, 2][min(k, 7)]
+            if k == 1:
+                r = 0
+            _blob(w, x, x, z, z, y + dy, r, lv, seed=seed)
+        return y + h + 1
+    if sp == 'cherry':
+        h = _h(seed, 4, 5)
+        w.fill(x, y, z, x, y + h - 1, z, log)
+        bx = 1 if seed % 2 else -1                     # a short leaning branch
+        w.put(x + bx, y + h - 1, z, log)
+        w.put(x + bx, y + h, z, log)
+        for dy, r in ((h, 3), (h + 1, 3), (h + 2, 2)):
+            for xx in range(x - r, x + r + 1):
+                for zz in range(z - r, z + r + 1):
+                    if abs(xx - x) + abs(zz - z) <= r + 1 - (dy == h + 2):
+                        _leaf(w, xx, y + dy, zz, lv)
+        for xx, zz in ((x - 2, z + 1), (x + 2, z - 1), (x + 1, z + 2), (x - 1, z - 2)):
+            _leaf(w, xx, y + h - 1, zz, lv)             # hanging blossom
+        return y + h + 2
+    if sp == 'dark_oak':
+        h = _h(seed, 6, 7)
+        w.fill(x, y, z, x + 1, y + h - 1, z + 1, log)
+        w.put(x - 1, y + h - 2, z, log)                 # stubby root branches
+        w.put(x + 2, y + h - 3, z + 1, log)
+        for dy, r in ((h - 2, 3), (h - 1, 3), (h, 2), (h + 1, 1)):
+            _blob(w, x, x + 1, z, z + 1, y + dy, r, lv, seed=seed)
+        return y + h + 1
+    if sp == 'giant_spruce':
+        h = _h(seed, 17, 20)
+        w.fill(x, y, z, x + 1, y + h - 1, z + 1, log)
+        for dy in range(h + 1, 5, -1):
+            k = h + 1 - dy
+            r = min(3, (k + 2) // 3) - (1 if k % 3 == 0 and k > 3 else 0)
+            _blob(w, x, x + 1, z, z + 1, y + dy, max(r, 0), lv, seed=seed)
+        return y + h + 1
+    if sp == 'jungle':
+        h = _h(seed, 15, 17)
+        w.fill(x, y, z, x + 1, y + h - 1, z + 1, log)
+        for dy, r in ((h - 2, 3), (h - 1, 3), (h, 2), (h + 1, 1)):
+            _blob(w, x, x + 1, z, z + 1, y + dy, r, lv, seed=seed)
+        for bx, bz, by in ((-1, 0, h - 6), (2, 1, h - 9)):   # side branches with leaf tufts
+            w.put(x + bx, y + by, z + bz, log)
+            w.put(x + bx * 2 - (bx > 0), y + by + 1, z + bz, log)
+            ex = x + bx * 2 - (bx > 0)
+            _blob(w, ex, ex, z + bz, z + bz, y + by + 2, 1, lv, cut=False)
+            _blob(w, ex, ex, z + bz, z + bz, y + by + 3, 1, lv)
+        return y + h + 1
+    raise KeyError(sp)
+
+
+def plant(P, spots, sp, states=STATES, offset=0):
+    """Plant species sp at local spots [(lx, lz), ...] in a mix of states.
+    Returns [(lx, lz, state), ...]."""
+    out = []
+    for i, (lx, lz) in enumerate(spots):
+        st = states[(i + offset) % len(states)]
+        grow(P.w, *P.at(lx, 0, lz), sp, st, seed=i * 7 + lx * 3 + lz + offset)
+        out.append((lx, lz, st))
+    return out
+
+
+def lamp_cover(cells, candidates):
+    """Greedy set of lantern spots (from candidates) that lights every
+    sapling cell to LIGHT_MIN, keeping out of each sapling's 3 x 3 column."""
+    reach = 15 - LIGHT_MIN - TREE_LANTERN
+    cand = [c for c in candidates
+            if all(max(abs(c[0] - x), abs(c[1] - z)) >= 2 for x, z in cells)]
+    left, out = set(cells), []
+    while left:
+        best = max(cand, key=lambda c: (sum(abs(c[0] - x) + abs(c[1] - z) <= reach
+                                            for x, z in left), -c[1], -c[0]))
+        hit = {(x, z) for x, z in left if abs(best[0] - x) + abs(best[1] - z) <= reach}
+        assert hit, 'no lantern spot lights the remaining saplings'
+        out.append(best)
+        left -= hit
+    return out
+
+
+def tree_lanterns(P, spots):
+    for lx, lz in spots:
+        K.lantern_post(P.w, *P.at(lx, 0, lz), h=TREE_LANTERN)
+
+
+def sapling_cells(trees, sp):
+    """Every sapling cell a spot needs (4 for a 2 x 2 species)."""
+    n = 2 if SPECIES[sp]['big'] else 1
+    return [(lx + a, lz + b) for lx, lz, _ in trees for a in range(n) for b in range(n)]
+
+
+def check_growth(P, trees, sp, lamps, dy=0):
+    """Assert the Minecraft growth rules for every spot as if it held a sapling:
+    block light 15 - (Manhattan distance to the nearest lantern) >= LIGHT_MIN
+    (lanterns at y TREE_LANTERN), and no solid block (anything but leaves,
+    logs of a felled tree, saplings) in the 3 x 3 column above the sapling up to
+    the species' headroom (hut roofs, lantern posts, walls). Returns the
+    worst light level."""
+    worst = 15
+    hr = SPECIES[sp]['headroom']
+    own = {SPECIES[sp]['log'], SPECIES[sp]['sapling']} | SOFT
+    for cx, cz in sapling_cells(trees, sp):
+        d = min(abs(cx - lx) + abs(cz - lz) + TREE_LANTERN for lx, lz in lamps)
+        light = 15 - d
+        assert light >= LIGHT_MIN, f'{sp} sapling at ({cx}, {cz}): light {light}'
+        worst = min(worst, light)
+        for ddy in range(1, hr + 1):
+            for ax in (-1, 0, 1):
+                for az in (-1, 0, 1):
+                    b = P.get(cx + ax, dy + ddy, cz + az)
+                    assert b is None or b.name in own, \
+                        f'{sp} at ({cx}, {cz}): {b.name} blocks growth at +{ddy}'
+    return worst
+
+
+def logging_hut(P, lx0, lz0, doors=('-x', '+x', '+z')):
+    """Logging hut, HUT_W x HUT_D, castle style: stone walls (cobble base)
+    4 rows to a slate gable along z (overhang 1, so the eaves shelter a
+    woodpile on the -x side), stripped-oak timber: posts and a lintel beam
+    across the open front bay, a beam and king post in the front gable.
+    Inside the bay: a crafting table, two double chests, barrels.
+    doors: other faces with a dark oak door (middle of the face).
+    Returns label points."""
+    w = P.w
+    lx1, lz1 = lx0 + HUT_W - 1, lz0 + HUT_D - 1
+    x0, y0, z0 = P.at(lx0, 0, lz0)
+    x1, _, z1 = P.at(lx1, 0, lz1)
+    S.box(w, x0, x1, z0, z1, y0, y0 + SHED_H - 1, K.BODY, deck=False)
+    K.band(w, x0, x1, z0, z1, y0, K.BASE)
+    P.clear(lx0 + 1, SHED_H - 1, lz0 + 1, lx1 - 1, SHED_H - 1, lz1 - 1)   # open to the roof
+    P.fill(lx0 + 1, -1, lz0 + 1, lx1 - 1, -1, lz1 - 1, 'spruce_planks')   # plank floor
+    # open front bay between timber posts, timber lintel beam
+    P.clear(lx0 + 2, 0, lz0, lx1 - 2, SHED_H - 2, lz0)
+    for lx in (lx0 + 1, lx1 - 1):
+        P.fill(lx, 0, lz0, lx, SHED_H - 2, lz0, 'stripped_oak_log')
+    P.fill(lx0 + 1, SHED_H - 1, lz0, lx1 - 1, SHED_H - 1, lz0, 'stripped_oak_log')
+    mid_x, mid_z = lx0 + HUT_W // 2 - 1, lz0 + HUT_D // 2 - 1
+    for side in doors:
+        if side == '-x':
+            c = (lx0, mid_z)
+        elif side == '+x':
+            c = (lx1, mid_z)
+        else:
+            c = (mid_x, lz1)
+        P.clear(c[0], 0, c[1], c[0], 1, c[1])
+        w.door(*P.at(c[0], 0, c[1]), K.DOOR, facing=side)
+        P.put(c[0], 2, c[1], K.FEATURE)
+    if '+z' not in doors:
+        K.window(w, *P.at(mid_x, K.WIN_UP, lz1), h=K.WIN_H)
+    # inside: work bench and storage, visible through the open bay
+    P.put(lx0 + 2, 0, lz0 + 1, 'crafting_table')
+    P.put(lx0 + 1, 0, lz1 - 1, 'chest', facing='+x')
+    P.put(lx0 + 2, 0, lz1 - 1, 'chest', facing='-z')
+    P.put(lx1 - 2, 0, lz1 - 1, 'chest', facing='-z')
+    P.put(lx1 - 1, 0, lz1 - 1, 'chest', facing='-x')
+    P.put(lx1 - 1, 0, lz0 + 1, 'barrel'); P.put(lx1 - 1, 1, lz0 + 1, 'barrel')
+    P.put(lx1 - 1, 0, lz0 + 2, 'barrel')
+    P.put(mid_x, SHED_H - 1, mid_z, 'lantern', hanging=True)
+    ridge = S.gable_roof(w, x0, x1, z0, z1, y0 + SHED_H, K.ROOF, K.BODY, axis='z',
+                         overhang=1, ridge=K.SLATE)
+    # timber in the front gable: a beam on the wall head and a king post
+    for lx in range(lx0, lx1 + 1):
+        b = P.get(lx, SHED_H, lz0)
+        if b is not None and b.name == K.BODY:
+            P.put(lx, SHED_H, lz0, 'stripped_oak_log')
+    for dy in range(SHED_H + 1, ridge - P.g):
+        for lx in (mid_x, mid_x + 1):
+            b = P.get(lx, dy, lz0)
+            if b is not None and b.name == K.BODY:
+                P.put(lx, dy, lz0, 'stripped_oak_log')
+    return dict(ridge=ridge, bay=P.pt(lx0 + 2.5, 1.2, lz0), roof=P.pt(mid_x + 1, ridge - P.g - 1.5,
+                lz0 + 2), table=P.pt(lx0 + 2.5, 1, lz0 + 1.5), chests=P.pt(lx1 - 1.5, 1, lz1 - 1),
+                gable=P.pt(mid_x + 1, SHED_H + 1.5, lz0))
+
+
+def woodpile(P, lx, lz0, lz1, h=2, axis='x'):
+    """Stacked log piles (ends facing along axis) lx, lz0..lz1, h high,
+    the top row stepped back at the ends."""
+    for lz in range(lz0, lz1 + 1):
+        top = h if lz0 < lz < lz1 else h - 1
+        for dy in range(top):
+            P.put(lx, dy, lz, 'log_pile', axis=axis)
+
+
+def nursery(P, lx0, lz, kinds, facing='-z'):
+    """Sapling nursery: a bench of top oak slabs with potted saplings of
+    every species (stock for replanting; potted saplings never grow)."""
+    for k, sp in enumerate(kinds):
+        P.put(lx0 + k, 0, lz, 'oak_slab', half='top')
+        P.put(lx0 + k, 1, lz, 'flower_pot', plant=SPECIES[sp]['sapling'])
+
+
+# ---------------------------------------------------------------- option A: 32 x 32 tree farm
+TF_JUST_CUT = ('stump', 'sapling', 'sapling', 'grown', 'stump', 'sapling', 'sapling',
+               'stump')   # harvest rotation: the front-left quadrant was just felled
+TF_QUADS = {   # quadrant -> species (one per quadrant)
+    'fl': 'oak', 'fr': 'birch', 'bl': 'spruce', 'br': 'dark_oak'}
+
+
+def tree_farm(w, x0, z0, g, p):
+    """32 x 32 special (four plots): tree farm round a central logging hut.
+    One species per quadrant (oak front left, birch front right, spruce back
+    left, dark oak back right, 2 x 2), trunks every 4 (gap 3) for the 1 x 1
+    species and three 2 x 2 squares for the dark oak. Paths from the hut's
+    work yard to all four sides; low lanterns between the trees keep every
+    sapling at light 9+. Low stone wall, gate on the front, no seam walls
+    inside, seam piers and seam slots on the outer sides."""
+    P = Plot(w, x0, z0, g, nx=2, nz=2)
+    ground(P)
+    enc = enclosure(P, p, 'wall', gates=('-z',))
+    a0, a1 = TF_ARMS
+    yx0, yx1, yz0, yz1 = TF_YARD
+    surface(P, yx0, yx1, yz0, yz1, 'coarse_dirt')
+    surface(P, a0, a1, 1, yz0 - 1, 'dirt_path')                  # gate -> hut
+    surface(P, a0, a1, yz1 + 1, P.D - 2, 'dirt_path')            # hut -> back
+    surface(P, 1, yx0 - 1, a0, a1, 'dirt_path')                  # hut -> -x side
+    surface(P, yx1 + 1, P.W - 2, a0, a1, 'dirt_path')            # hut -> +x side
+    surface(P, a0, a1, yz0, TF_HUT[1] - 1, 'dirt_path')
+    hx, hz = TF_HUT
+    hut = logging_hut(P, hx, hz)
+    # woodpiles under the -x eaves (either side of the door) and on the +x side
+    woodpile(P, hx - 1, hz, hz + 1, h=2)
+    woodpile(P, hx - 1, hz + 4, hz + 5, h=2)
+    woodpile(P, hx + HUT_W, hz + 4, hz + 5, h=2)
+    P.put(hx + 1, 0, hz - 2, 'chopping_block')
+    P.put(hx, 0, hz - 2, 'log_pile', axis='z')
+    P.put(hx + 2, 0, hz - 1, 'stripped_oak_log')
+    nursery(P, hx + 3 + 2, hz - 2, ['oak', 'birch', 'spruce'])
+    P.put(hx + HUT_W, 0, hz - 2, 'composter', level=.6)
+    P.put(hx + HUT_W - 1, 0, hz - 1, 'flower_pot', plant='dark_oak_sapling')
+    # trees: 1 x 1 grid {3, 7, 11} mirrored per quadrant, minus the yard corner
+    trees, lamps, worst = {}, {}, {}
+    grid = range(3, 12, TREE_SPACING)                            # 3, 7, 11
+    base = [(x, z) for z in grid for x in grid if (x, z) != (11, 11)]
+    lamp = [(5, 5), (9, 5), (5, 9), (9, 9)]
+    m = P.W - 1
+
+    def mir(pts, q):
+        return [(m - x if q[1] == 'r' else x, m - z if q[0] == 'b' else z) for x, z in pts]
+    for k, q in enumerate(('fl', 'fr', 'bl')):
+        tree_lanterns(P, mir(lamp, q))
+        lamps[q] = mir(lamp, q)
+    big = [(26, 20), (20, 26), (26, 26)]
+    lamps['br'] = [(29, 21), (29, 26), (20, 29), (23, 23)]
+    tree_lanterns(P, lamps['br'])
+    for k, q in enumerate(('fl', 'fr', 'bl')):
+        st = TF_JUST_CUT if q == 'fl' else STATES
+        trees[q] = plant(P, mir(base, q), TF_QUADS[q], states=st, offset=k * 3)
+    trees['br'] = plant(P, big, 'dark_oak', states=('grown', 'sapling', 'grown'))
+    for q in trees:
+        worst[q] = check_growth(P, trees[q], TF_QUADS[q], lamps[q])
+    for lx, lz in ((a0 - 1, 1), (a1 + 1, 1), (a0 - 1, P.D - 2)):
+        lantern_post(P, lx, lz)
+    n = {q: len(t) for q, t in trees.items()}
+    sap_fl = max((x + z, (x + .5, .8, z + .5)) for x, z, st in trees['fl'] if st == 'sapling')[1]
+    stump_fl = max(((x - z, x + z), (x + .5, 1, z + .5))             # not behind the grown oak
+                   for x, z, st in trees['fl'] if st == 'stump')[1]
+    return dict(
+        name='Tree farm (four plots)', size='32 x 32 (four plots)',
+        herd=f'{n["fl"]} oak, {n["fr"]} birch, {n["bl"]} spruce, {n["br"]} dark oak (2 x 2)',
+        trees=trees, light=min(worst.values()),
+        labels=[('Main gate on the outward face', P.pt(16, 4.5, 0), 'right'),
+                ('Oak quadrant, just felled + replanted (8 spots)', P.pt(*sap_fl), 'left'),
+                ('Birch quadrant: grown, stumps, saplings (8)', P.pt(24, 7, 3), 'right'),
+                ('Spruce quadrant (8 spots)', P.pt(7, 9, 24), 'left'),
+                ('Dark oak: three 2 x 2 squares', P.pt(27, 8, 27), 'right'),
+                ('Logging hut: slate roof, timber gable', hut['roof'], 'right'),
+                ('Open bay: crafting table, chests, barrels', hut['bay'], 'right'),
+                ('Woodpile under the eaves', P.pt(hx - 1, 1.5, hz + 0.5), 'left'),
+                ('Sapling nursery (potted stock)', P.pt(hx + 6.5, 1.4, hz - 2), 'right'),
+                ('Chopping block', P.pt(hx + 1.5, 0.8, hz - 1.5), 'left'),
+                ('Cut stump: break it, replant', P.pt(*stump_fl), 'left'),
+                ('Low lanterns between the trees: light 9+', P.pt(5.5, 1.5, 5.5), 'left'),
+                ('Seam piers mark the four plots', P.pt(0, 3, 16), 'left')],
+        mechanics=['Saplings need light 9+: a lantern within 5 steps of every sapling '
+                   f'(lowest {min(worst.values())}, checked by script)',
+                   'Gap of 3 between 1 x 1 trunks; 2 x 2 dark oak needs four saplings in a '
+                   'square, with 4 blocks between squares',
+                   'Headroom checked by script: nothing solid within 1 block of a sapling, up '
+                   'to 7 (oak), 8 (birch), 10 (spruce), 9 (dark oak) rows',
+                   'A felled tree leaves its bottom log in the drawing: break it and replant; '
+                   'bone meal from the composter speeds growth'],
+        enc=enc, **kit_keys(P, enc))
+
+
+# ---------------------------------------------------------------- option B: 16 x 32 plots
+def tree_plot(w, x0, z0, g, p, sp):
+    """16 x 32 tree plot (one plot wide, two deep), one species. Fence
+    enclosure (light, so the trees show), gate on the front. A path runs from
+    the gate along the -x side (x 1..2) to the back; a cross lane at z 7..8
+    lines up with the side seam slots, which open into the neighbours (and the
+    logging-hut plot). 1 x 1 species: trunks on a 4-grid, 3 columns by 6
+    rows; 2 x 2 species: 2 columns by 4 rows of squares."""
+    P = Plot(w, x0, z0, g, nx=1, nz=2)
+    ground(P)
+    enc = enclosure(P, p, 'fence', gates=('-z',))
+    S_ = SPECIES[sp]
+    p0, p1 = TP_PATH
+    l0, l1 = TP_LANE
+    surface(P, p0, p1, 1, P.D - 2, 'dirt_path')
+    surface(P, p0, 8, 1, 2, 'dirt_path')                        # gate -> side path
+    surface(P, 1, P.W - 2, l0, l1, 'dirt_path')                 # cross lane
+    if S_['big']:
+        spots = [(x, z) for z in TP_BIG_ROWS for x in TP_BIG_COLS]
+        lamps = lamp_cover([(x + a, z + b) for x, z in spots for a in (0, 1) for b in (0, 1)],
+                           [(x, z) for x in range(3, P.W - 1) for z in range(3, P.D - 1)
+                            if z not in TP_LANE])
+        states = ('grown', 'sapling', 'stump', 'grown')
+    else:
+        spots = [(x, z) for z in TP_ROWS for x in TP_COLS]
+        lamps = [(6, 6), (10, 6), (6, 13), (10, 13), (6, 21), (10, 21), (6, 29), (10, 29)]
+        states = STATES
+    tree_lanterns(P, lamps)
+    trees = plant(P, spots, sp, states=states, offset=len(sp))
+    worst = check_growth(P, trees, sp, lamps)
+    P.put(14, 0, 1, 'chest', facing='-x'); P.put(13, 0, 1, 'composter', level=.6)
+    big = S_['big']
+    lab = f'{S_["name"]}: {len(trees)} ' + ('2 x 2 squares' if big else 'spots, trunks every 4')
+    return dict(
+        name=f'{S_["name"]} plot', size='16 x 32 (two plots deep)', herd=lab, trees=trees,
+        light=worst,
+        labels=[(lab, P.pt(8, 7, 16), 'right'),
+                ('Gate on the front', P.pt(8, 4.5, 0), 'right'),
+                ('Walk along the -x side', P.pt(1.5, 0.2, 20), 'left'),
+                ('Cross lane to the seam slots', P.pt(14, 0.2, 7.5), 'right'),
+                ('Low lanterns (light 9+)', P.pt(6.5, 1.5, 13.5), 'left')],
+        mechanics=[f'Light 9+ at every sapling (lowest {worst}); headroom '
+                   f'{S_["headroom"]} rows checked'],
+        enc=enc, **kit_keys(P, enc))
+
+
+def tree_plot_oak(w, x0, z0, g, p):
+    return tree_plot(w, x0, z0, g, p, 'oak')
+
+
+def tree_plot_birch(w, x0, z0, g, p):
+    return tree_plot(w, x0, z0, g, p, 'birch')
+
+
+def tree_plot_spruce(w, x0, z0, g, p):
+    return tree_plot(w, x0, z0, g, p, 'spruce')
+
+
+def tree_plot_dark_oak(w, x0, z0, g, p):
+    return tree_plot(w, x0, z0, g, p, 'dark_oak')
+
+
+def hut_plot(w, x0, z0, g, p):
+    """16 x 16 logging-hut plot for the end of a row of tree plots: the
+    logging hut (door to the back field, open bay onto the cross lane),
+    woodpiles, chopping block, sapling nursery bench with every species,
+    composters (bone meal), a sapling chest. Wall enclosure, gate on the
+    front, the +x seam slot opens onto the first tree plot's lane."""
+    P = Plot(w, x0, z0, g)
+    ground(P)
+    enc = enclosure(P, p, 'wall', gates=('-z',))
+    hx, hz = HUT_PLOT
+    l0, l1 = TP_LANE
+    surface(P, 1, 14, 1, hz - 1, 'coarse_dirt')                 # work yard in front
+    surface(P, 7, 8, 1, l1, 'dirt_path')
+    surface(P, 1, 14, l0, l1, 'dirt_path')                      # lane to the +x slot
+    hut = logging_hut(P, hx, hz, doors=('-x', '+x'))
+    woodpile(P, hx - 1, hz + 1, hz + 4, h=3)                    # under the -x eaves
+    for lz in (1, 2, 3):                                        # log stacks, front right
+        for lx in (11, 12, 13):
+            for dy in range(3 if lz < 3 else 2):
+                P.put(lx, dy, lz, 'log_pile', axis='z')
+    P.put(10, 0, 5, 'chopping_block')
+    P.put(11, 0, 5, 'stripped_oak_log'); P.put(12, 0, 5, 'stripped_spruce_log')
+    kinds = ['oak', 'birch', 'spruce', 'cherry', 'dark_oak', 'jungle']
+    nursery(P, 3, 3, kinds[:3])
+    nursery(P, 3, 5, kinds[3:])
+    for lz in (3, 5):
+        P.put(6, 0, lz, 'composter', level=.6)
+    P.put(1, 0, 1, 'chest', facing='+z'); P.put(2, 0, 1, 'barrel')
+    lantern_post(P, 6, 2)
+    lantern_post(P, 9, 2)
+    lantern_post(P, 13, 12)
+    lantern_post(P, 2, 12)
+    return dict(
+        name='Logging hut plot', size='16 x 16',
+        herd='hut, woodpiles, nursery of 6 species',
+        hut=hut,
+        labels=[('Logging hut: slate roof, timber gable', hut['roof'], 'right'),
+                ('Open bay: crafting table, 4 chests, barrels', hut['bay'], 'right'),
+                ('Woodpile under the eaves', P.pt(hx - 1, 2, hz + 2.5), 'left'),
+                ('Log stacks + chopping block', P.pt(12, 3, 2), 'right'),
+                ('Sapling nursery: potted stock, 6 species', P.pt(4, 1.5, 5.5), 'left'),
+                ('Composters (bone meal)', P.pt(6.5, 1, 3.5), 'left')],
+        mechanics=['Potted saplings never grow: they are the replanting stock',
+                   'Composters turn leaves and saplings into bone meal'],
+        enc=enc, **kit_keys(P, enc))
+
+
 MODULES_16 = [('crop', crop_farm), ('cows', cow_pasture), ('sheep', sheep_pasture),
               ('pigs', pig_pen), ('coop', chicken_coop), ('bees', bee_garden)]
 MODULES_MULTI = [('barn', tithe_barn, (2, 1)), ('grange', grange, (2, 2)),
@@ -1071,4 +1566,11 @@ MODULES = {
     'barn': (tithe_barn, (2, 1), 'Tithe barn + stable yard'),
     'grange': (grange, (2, 2), 'Grange'),
     'yard': (livestock_yard, (2, 2), 'Livestock yard'),
+    'trees': (tree_farm, (2, 2), 'Tree farm, 32 x 32'),
+    'tree_oak': (tree_plot_oak, (1, 2), 'Tree plot, 16 x 32'),
+    'tree_birch': (tree_plot_birch, (1, 2), 'Tree plot, 16 x 32'),
+    'tree_spruce': (tree_plot_spruce, (1, 2), 'Tree plot, 16 x 32'),
+    'tree_dark_oak': (tree_plot_dark_oak, (1, 2), 'Tree plot, 16 x 32'),
+    'hut': (hut_plot, (1, 1), 'Logging hut plot'),
 }
+TREE_KEYS = ('trees', 'tree_oak', 'tree_birch', 'tree_spruce', 'tree_dark_oak', 'hut')
