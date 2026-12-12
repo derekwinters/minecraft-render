@@ -278,6 +278,10 @@ block('spruce_trapdoor', T.spruce_trapdoor, shape='trapdoor', opaque=False)
 block('armor_stand', {'all': T.iron_armour, 'stand': T.oak_planks}, shape='armor_stand',
       opaque=False)
 
+# --------------------------------------------------------------- concrete (flat colours, for plans and markers)
+for _c in ('white', 'yellow', 'orange', 'lime', 'light_blue', 'magenta', 'red'):
+    block(f'{_c}_concrete', getattr(T, f'{_c}_concrete'))
+
 # --------------------------------------------------------------- banners / storage
 block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
                      'bar': T.log_side}, shape='banner', opaque=False)
