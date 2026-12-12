@@ -84,161 +84,161 @@ def lantern(w, t, ix, F, iz):
 
 
 # ================================================================ tower-house rooms
-# Interior 6 x 8 (ix 0..5, iz 0..7). Taken by the standard: newel stair
-# (3..5, 5..7), chimney breast (5, 1..3), guard rails on (2, 5..7) and
-# (3..5, 4) except beside the landing, hearth stones (4, 1..3) where a
-# storey has a fire, closet steps (0, 0), (5, 0), (0, 7) on the top storey.
+# Shells, floors, stair, chimney and closets come from interiors.py (the kit
+# tower houses). Local interior coordinates (ix, iz), front-left = (0, 0).
+#
+# Tall: interior 6 x 8 (ix 0..5, iz 0..7). Newel stair ix 3..5, iz 5..7;
+#   chimney breast (5, 3..4), hearth cells (4, 3..4); guard rails (2, 6..7);
+#   side windows at iz 2 and 5, front/back windows at ix 1 and 4 (floor +1..+2);
+#   top storey (+18): closet steps (0, 0), (5, 0), (0, 7) (turrets fl, fr, bl).
+# Short: interior 6 x 6 (ix 0..5, iz 0..5). Newel stair ix 0..2, iz 0..2
+#   (front-left, newel (1, 1)); breast (5, 2..3), hearth cells (4, 2..3);
+#   windows at 1 and 4 on every wall; +6 landing (2, 2), rails (0..1, 3) and
+#   (3, 0); +12 landing (0, 2), rails (3, 0..2) and (2, 3); top storey (+12):
+#   closet steps (5, 0) and (0, 5) (turrets fr, bl).
+
+def closet_cells(t):
+    """{turret: (step cell, closet cells)} for the turrets this tower has."""
+    cells = I._closet_cells(t.IW, t.ID)
+    return {n: (cells[n][0], cells[n][2]) for n in t.spec['kit']['turrets']}
+
 
 def room_bedroom(w, t, F, top):
     """Derek's bedroom (+12 tall): the lord's chamber, refined."""
-    w.bed(t.X(1), F, t.Z(2), 'red_bed', '-x')                 # head on the left wall
-    for iz in (1, 3):                                         # two night stands
+    w.bed(t.X(1), F, t.Z(3), 'red_bed', '-x')                 # head on the left wall
+    for iz in (2, 4):                                         # two night stands
         P(w, t, 0, F, iz, 'barrel')
         P(w, t, 0, F + 1, iz, 'candle', lit=True)
-    P(w, t, 0, F + 3, 2, 'red_banner', wall='-x')             # banner over the bed head
-    for iz in (5, 6):                                         # wardrobe
+    P(w, t, 0, F + 3, 3, 'red_banner', wall='-x')             # banner over the bed head
+    for iz in (6, 7):                                         # wardrobe (no window here)
         for y in (F, F + 1):
             P(w, t, 0, y, iz, 'spruce_planks')
             P(w, t, 1, y, iz, 'spruce_trapdoor', open=True, facing='-x')
-    P(w, t, 0, F, 4, 'chest', facing='+x')                    # clothes chest
-    for ix, iz in ((2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)):   # rug
+    P(w, t, 0, F, 5, 'chest', facing='+x')                    # clothes chest under the window
+    for ix, iz in ((2, 2), (2, 3), (2, 4), (3, 2), (3, 3), (3, 4)):   # rug
         P(w, t, ix, F, iz, 'red_carpet')
     P(w, t, 2, F, 0, 'dark_oak_slab', half='top')             # writing desk
     P(w, t, 3, F, 0, 'dark_oak_slab', half='top')
     P(w, t, 2, F + 1, 0, 'candle', lit=True)
     P(w, t, 3, F, 1, 'dark_oak_stairs', facing='+z')          # chair at the desk
-    P(w, t, 4, F, 0, 'lectern', facing='+z')
-    P(w, t, 0, F, 7, 'barrel')                                # spare blankets
-    lantern(w, t, 2, F, 4)
-    return [it('Red bed: sleeping sets your respawn point', (0.5, 1, 2), 'left', True),
-            it('Night stands (barrels) + candles', (0, 1.4, 1), 'left', True),
-            it('Red banner over the bed', (0, 3, 2), 'left'),
-            it('Wardrobe: planks + open trapdoors', (0, 2, 5.5), 'left'),
-            it('Clothes chest', (0, 1, 4), 'left', True),
-            it('Rug (red carpet)', (2, 0.1, 2), 'left'),
+    P(w, t, 4, F, 0, 'lectern')
+    P(w, t, 5, F, 0, 'barrel')                                # spare blankets
+    lantern(w, t, 2, F, 3)
+    return [it('Red bed: sleeping sets your respawn point', (0.5, 1, 3), 'left', True),
+            it('Night stands (barrels) + candles', (0, 1.4, 2), 'left', True),
+            it('Red banner over the bed', (0, 3, 3), 'left'),
+            it('Wardrobe: planks + open trapdoors', (0, 2, 6.5), 'left'),
+            it('Clothes chest', (0, 1, 5), 'left', True),
+            it('Rug (red carpet)', (2, 0.1, 3), 'left'),
             it('Writing desk + candle', (2.5, 1, 0), 'right', True),
             it('Chair', (3, 0.5, 1), 'right'),
             it('Lectern (journal)', (4, 1, 0), 'right', True),
-            it('Fireplace on the chimney breast', (5, 1, 2), 'right'),
-            it('Hearth stones', (4, 0, 2), 'right', only='plan'),
-            it('Blanket barrel', (0, 1, 7), 'left', True, only='plan'),
-            it('Stair landing', (3, 0, 7), 'right')]
+            it('Blanket barrel', (5, 1, 0), 'right', True),
+            it('Fireplace on the chimney breast', (5, 1, 3.5), 'right'),
+            it('Hearth stones', (4, 0, 3.5), 'right', only='plan')]
 
 
 def room_storage(w, t, F, top):
     """Personal storage / wardrobe (+18 tall), with the 3 turret closets."""
-    chests = [(0, 1), (0, 2), (0, 4), (0, 5)]                 # left wall: 2 double chests ...
-    for (ix, iz) in chests:
+    for iz in (3, 4):                                         # left wall: double chest ...
         for y in (F, F + 1):                                  # ... stacked 2 high
-            P(w, t, ix, y, iz, 'chest', facing='+x')
-        frame_on(w, t, ix, F + 2, iz, '-x', ['food', 'sword', 'redstone', 'compass'][chests.index((ix, iz))])
+            P(w, t, 0, y, iz, 'chest', facing='+x')
+        frame_on(w, t, 0, F + 2, iz, '-x', {3: 'food', 4: 'sword'}[iz])
+    for iz in (6, 7):                                         # back-left: double chest, 2 high
+        for y in (F, F + 1):
+            P(w, t, 1, y, iz, 'chest', facing='-x')
+    for iz in (2, 5):                                         # barrels under the side windows
+        P(w, t, 0, F, iz, 'barrel')
     for ix in (2, 3):                                         # front wall: barrel row, 2 high
         for y in (F, F + 1):
             P(w, t, ix, y, 0, 'barrel', facing='+z')
         frame_on(w, t, ix, F + 2, 0, '-z', ['arrow', 'paper'][ix - 2])
-    P(w, t, 0, F, 3, 'barrel')                                # under the left window
-    P(w, t, 0, F, 6, 'crafting_table')
-    for iz in (1, 2, 3):                                      # shulker shelf along the flue
-        P(w, t, 4, F, iz, 'purple_shulker_box')
+    P(w, t, 1, F, 0, 'crafting_table')
+    for iz in (1, 2):                                         # shulker shelf by the window
+        P(w, t, 5, F, iz, 'purple_shulker_box')
     P(w, t, 2, F, 4, 'ender_chest', facing='-x')
     lantern(w, t, 2, F, 2)
-    I.closets(w, t)                                           # (idempotent: re-place candles)
-    for name, c in I.CLOSETS.items():                         # a chest in each closet
-        cx, cz = c['cells'][1]
+    for name, (step, cl) in closet_cells(t).items():          # a chest in each closet
+        cx, cz = cl[1]
         P(w, t, cx, t.top - 3, cz, 'chest', facing='+x' if cx < 0 else '-x')
-    return [it('Double chests, 2 high (4 doubles)', (0, 2, 1.5), 'left', True),
-            it('Item frames = labels above each column', (0, 2.5, 4), 'left'),
-            it('Barrel row (2 high) + frames', (2.5, 2, 0), 'left', True),
-            it('Crafting table', (0, 1, 6), 'left', True),
-            it('Barrel under the window', (0, 1, 3), 'left', True),
-            it('Shulker-box shelf (lids need air above)', (4, 1, 2), 'right', True),
-            it('Ender chest', (2, 0.8, 4), 'right', True),
-            it('Turret closet: chest + candle', (-1, 2.5, 0), 'left', only='plan'),
+    return [it('Double chest, 2 high, item-frame labels above', (0, 2, 3.5), 'left', True),
+            it('Double chest, 2 high', (1, 2, 6.5), 'left', True),
+            it('Barrels under the windows', (0, 1, 2), 'left', True),
+            it('Barrel row (2 high) + frames', (2.5, 2, 0.3), 'right', True),
+            it('Crafting table', (1, 1, 0), 'left', True),
+            it('Shulker-box shelf (lids need air above)', (5, 1, 1.5), 'right', True),
+            it('Ender chest', (2, 0.8, 4), 'left', True),
+            it('Turret closet: chest + candle', (0, 2.5, -1), 'left', only='plan'),
             it('Turret closet: chest + candle ', (6, 2.5, 0), 'right', only='plan'),
             it('Turret closet (3 in all): chest + candle', (6, 2.5, 0), 'right', only='cut'),
             it('Turret closet: chest + candle  ', (-1, 2.5, 7), 'left', only='plan'),
-            it('Step up into the closet', (5, 0.5, 0), 'right'),
-            it('Chimney flue (no fire on this floor)', (5, 1, 2), 'right'),
-            it('Stair landing (3 cells)', (4, 0, 7), 'right')]
+            it('Step up into the closet', (5, 0.5, 0), 'right', only='plan'),
+            it('Chimney flue (no fire on this floor)', (5, 1, 3.5), 'right')]
 
 
 INGREDIENTS = ['blaze_powder', 'nether_wart', 'glowstone', 'redstone', 'gunpowder']
 
 
 def room_potion(w, t, F, top):
-    """Potion room (+6 short): brewing counter, cauldron, labelled stores."""
-    for iz in (1, 2, 3):                                      # counter with 3 brewing stands
-        P(w, t, 0, F, iz, 'polished_deepslate')
-        P(w, t, 0, F + 1, iz, 'brewing_stand')
-    P(w, t, 0, F, 0, 'cauldron', level=3, fill='water')       # water cauldron
-    for n, iz in enumerate((4, 5, 6, 7)):                     # ingredient barrels + frames
-        P(w, t, 0, F, iz, 'barrel')
-        frame_on(w, t, 1, F, iz, '-x', INGREDIENTS[n])
-    P(w, t, 1, F, 7, 'barrel')
-    frame_on(w, t, 1, F + 1, 7, '+z', INGREDIENTS[4])          # on the back wall above it
-    for ix in (2, 3):                                         # second store: double chest
-        P(w, t, ix, F, 0, 'chest', facing='+z')
-        frame_on(w, t, ix, F + 1, 0, '-z', ['spider_eye', 'sugar'][ix - 2])
-    P(w, t, 4, F, 0, 'barrel', facing='+z')                   # glass bottles (a barrel, so it
-    frame_on(w, t, 4, F, 1, '-z', 'bottle')                   # never pairs with the chests)
-    P(w, t, 5, F, 0, 'amethyst_block')
-    P(w, t, 5, F + 1, 0, 'candle', lit=True)
-    P(w, t, 3, F, 3, 'lectern', facing='-z')
-    for ix, iz in ((1, 1), (1, 2), (1, 3)):
-        P(w, t, ix, F, iz, 'purple_carpet')
-    lantern(w, t, 2, F, 2)
-    return [it('3 brewing stands on a deepslate counter', (0, 1.5, 2), 'left', True),
-            it('Water cauldron (fill bottles; Bedrock: potions, tipped arrows)', (0, 1, 0), 'left',
-               True),
-            it('Ingredient barrels, item-frame labels (open from the top)', (0, 1, 5.5), 'left',
-               True),
-            it('5th ingredient barrel (label on the back wall)', (1, 1, 7), 'left', True),
-            it('Double chest: fermented spider eye, sugar ...', (2.5, 1, 0), 'right', True),
-            it('Glass-bottle barrel + label', (4, 1, 0), 'right', True),
-            it('Amethyst + candle', (5, 1, 0), 'right'),
-            it('Lectern with the recipe book', (3, 1, 3), 'right', True),
-            it('Fireplace', (5, 1, 2), 'right'),
-            it('Stair landing', (3, 0, 5), 'right')]
+    """Potion room (+6 short). Front-right counter by the stair, ingredient
+    barrels along the back wall, cauldron beside the counter."""
+    for ix in (3, 4, 5):                                      # counter with 3 brewing stands;
+        P(w, t, ix, F, 0, 'polished_deepslate')               # (3, 0) also guards the stair
+        P(w, t, ix, F + 1, 0, 'brewing_stand')
+    P(w, t, 5, F, 1, 'cauldron', level=3, fill='water')       # water cauldron at the counter end
+    for n, name in enumerate(INGREDIENTS):                    # ingredient barrels, back wall,
+        P(w, t, n + 1, F, 5, 'barrel')                        # labels on their fronts
+        frame_on(w, t, n + 1, F, 4, '+z', name)
+    P(w, t, 0, F, 5, 'barrel')                                # glass bottles (a barrel, so it
+    frame_on(w, t, 0, F + 1, 5, '+z', 'bottle')               # never pairs with a chest)
+    P(w, t, 2, F, 3, 'lectern')                               # recipe book, at the stair head
+    lantern(w, t, 3, F, 3)
+    return [it('3 brewing stands on a deepslate counter', (4, 1.5, 0), 'right', True),
+            it('Counter end guards the stair', (3, 0.5, 0), 'right', only='cut'),
+            it('Water cauldron (fill bottles)', (5, 1, 1), 'right', True),
+            it('5 ingredient barrels, item-frame labels (open from the top)', (3, 1, 5),
+               'right', True),
+            it('Glass-bottle barrel, label on the wall above', (0, 1.2, 5), 'left', True),
+            it('Lectern with the recipe book', (2, 1, 3), 'left', True),
+            it('Fireplace', (5, 1, 2.5), 'right')]
 
 
 def room_potion_store(w, t, F, top):
-    """Potion store (+12 short, top storey): nether wart beds in soul sand
-    (wart needs no light), potion chests, a cauldron of potion."""
-    for ix in (0, 1):                                         # sunk soul-sand bed 2 x 4
-        for iz in (2, 3, 4, 5):
-            P(w, t, ix, F - 1, iz, 'soul_sand')
+    """Potion store (+12 short, top storey): nether wart in sunk soul sand
+    (wart needs no light), potion chest, a cauldron of potion, wart in the
+    two turret closets."""
+    for ix in (1, 2, 3, 4):                                   # sunk soul-sand bed 4 x 2
+        for iz in (4, 5):
+            P(w, t, ix, F - 1, iz, 'soul_sand')               # replaces the floor finish
             P(w, t, ix, F, iz, 'nether_wart')
-    for (ix, iz) in ((3, 0), (4, 0)):                          # potion double chest
-        P(w, t, ix, F, iz, 'chest', facing='+z')
-    frame_on(w, t, 3, F + 1, 0, '-z', 'potion')
-    P(w, t, 2, F, 0, 'cauldron', level=3, fill='potion')       # stored potion (Bedrock)
-    P(w, t, 0, F, 6, 'barrel')                                # wart harvest barrel
-    frame_on(w, t, 1, F, 6, '-x', 'nether_wart')
-    P(w, t, 2, F, 4, 'barrel')                                # spare potions
-    lantern(w, t, 3, F, 2)
-    I.closets(w, t)
+    for iz in (4, 5):                                         # potion double chest
+        P(w, t, 5, F, iz, 'chest', facing='-x')
+    frame_on(w, t, 5, F + 1, 5, '+z', 'potion')
+    P(w, t, 5, F, 1, 'cauldron', level=3, fill='potion')       # stored potion (Bedrock)
+    P(w, t, 4, F, 0, 'barrel')                                # wart harvest barrel
+    frame_on(w, t, 4, F, 1, '-z', 'nether_wart')
+    lantern(w, t, 3, F, 3)
     ty = t.top - 3
-    for name, c in I.CLOSETS.items():                         # wart in the turret closets too
-        for (cx, cz) in c['cells'][:2]:
+    for name, (step, cl) in closet_cells(t).items():         # wart in the turret closets too
+        for (cx, cz) in cl[:2]:
             P(w, t, cx, ty - 1, cz, 'soul_sand')
             P(w, t, cx, ty, cz, 'nether_wart')
-    return [it('Nether wart in sunk soul sand (2 x 4, no light needed)', (0.5, 0.3, 3.5), 'left',
-               True),
-            it('Wart harvest barrel + label', (0, 1, 6), 'left', True),
-            it('Potion chest (double) + label', (3.5, 1, 0), 'right', True),
-            it('Cauldron of stored potion', (2, 1, 0), 'left', True),
-            it('Spare-potion barrel', (2, 1, 4), 'right', True),
-            it('Turret closet: wart on soul sand', (0, 2.2, -1), 'left', only='plan'),
-            it('Turret closet: wart on soul sand ', (5, 2.2, -1), 'right', only='plan'),
-            it('Turret closet (3 in all): wart on soul sand', (5, 2.2, -1), 'right', only='cut'),
-            it('Turret closet: wart on soul sand  ', (0, 2.2, 8), 'left', only='plan'),
-            it('Fireplace', (5, 1, 2), 'right'),
-            it('Stair landing', (3, 0, 7), 'right')]
+    return [it('Nether wart in sunk soul sand (4 x 2, no light needed)', (2.5, 0.3, 4.5),
+               'left', True),
+            it('Potion chest (double) + label', (5, 1, 4.5), 'right', True),
+            it('Cauldron of stored potion', (5, 1, 1), 'right', True),
+            it('Wart harvest barrel + label', (4, 1, 0), 'right', True),
+            it('Turret closet: wart on soul sand', (5, 1.9, -1), 'right', only='plan'),
+            it('Turret closet: wart on soul sand ', (-1, 1.9, 5), 'left', only='plan'),
+            it('Turret closet floor: soul sand (wart above the cut; 2 closets)', (6, 1.9, 0),
+               'right', only='cut'),
+            it('Step up into the closet', (5, 0.5, 0.3), 'right', only='plan'),
+            it('Fireplace', (5, 1, 2.5), 'right')]
 
 
 TALL_ROOMS = ['store', 'hall', 'bedroom', 'storage', 'garret']
 SHORT_ROOMS = ['store', 'potion', 'potion_store', 'garret']
-ROOM_FN = dict(I.ROOM_FN, bedroom=room_bedroom, storage=room_storage, potion=room_potion,
+ROOM_FN = dict(bedroom=room_bedroom, storage=room_storage, potion=room_potion,
                potion_store=room_potion_store)
 HEARTH_ROOMS = ('hall', 'bedroom', 'potion', 'potion_store')
 ROOM_TITLE = dict(bedroom="Derek's bedroom", storage='Personal storage / wardrobe',
@@ -247,29 +247,46 @@ ROOM_TITLE = dict(bedroom="Derek's bedroom", storage='Personal storage / wardrob
                   kitchen='Kitchen + smokehouse', stable='Stable')
 
 
-def tower(w, x0, z0, g, h, rooms):
-    """interiors.tower_house with our room list. Returns (info, {room: items})."""
-    t, ridge_y = I.shell(w, x0, z0, g, h)
-    assert len(rooms) == t.n + 1
+def tower(w, x0, z0, g, size, rooms):
+    """interiors.tower_house ('tall' or 'short') with our room list: same
+    shell, slabs, chimney, closets, stair and rails; our fit-outs where
+    ROOM_FN has one, the interiors.py rooms otherwise. Each of our rooms
+    gets a 'Stair landing' label. Returns (info, {room: items})."""
+    t = I.shell(w, x0, z0, g, size)
+    assert len(rooms) == t.n + 1, (size, rooms)
     I.slabs(w, t)
-    I.windows(w, t)
-    I.chimney(w, t, ridge_y, [k for k, r in enumerate(rooms) if r in HEARTH_ROOMS])
+    I.chimney(w, t, [k for k, r in enumerate(rooms) if r in HEARTH_ROOMS])
     I.closets(w, t)
     path = I.stair(w, t)
+    I.rails(w, t, path)
+    info = dict(t=t, rooms=rooms, path=path, w=w)
     items = {}
     for k, r in enumerate(rooms):
-        out = ROOM_FN[r](w, t, t.floors[k], k == t.n - 1)
-        items[r] = out or []
-    info = dict(t=t, ridge_y=ridge_y, rooms=rooms, path=path)
+        F = t.floors[k]
+        if r in ROOM_FN:
+            land = [t.L(*c) for c in I.landing(path, k)]
+            mx = sum(c[0] for c in land) / len(land)
+            mz = sum(c[1] for c in land) / len(land)
+            n = f' ({len(land)} cells)' if len(land) > 1 else ''
+            items[r] = ROOM_FN[r](w, t, F, k == t.n - 1) + [
+                it(f'Stair landing{n}', (mx, 0, mz), 'left' if mx < t.IW / 2 else 'right')]
+        else:
+            I.ROOM_FN[(size, r)](w, t, F)
+            items[r] = []
     return info, items
 
 
 def tower_landing_exit(info, k):
-    """A room cell beside storey k's landing (the walking entry)."""
-    land = [c for (c, s, kind) in info['path'] if kind == f'land{k}']
-    for c in land:
-        for e in I.ROOM_SIDE.get(c, []):
-            return e
+    """A walkable room cell beside storey k's landing (the walking entry),
+    in local coordinates."""
+    t, path = info['t'], info['path']
+    cells = {c for c, _, _ in path}
+    for c in I.landing(path, k):
+        for e in I.nb(c):
+            ix, iz = t.L(*e)
+            if 0 <= ix < t.IW and 0 <= iz < t.ID and e not in cells and \
+                    walkable(info['w'], t, ix, iz, t.floors[k]):
+                return (ix, iz)
     raise ValueError(k)
 
 
@@ -784,8 +801,8 @@ def walkable(w, t, ix, iz, F):
 
 def reach(w, t, F, entry, extra=()):
     """Cells of floor F reachable on foot from `entry` (interior coords)."""
-    cells = {(ix, iz) for ix in range(t.IW if hasattr(t, 'IW') else I.IW)
-             for iz in range(t.ID if hasattr(t, 'ID') else I.ID)} | set(extra)
+    cells = {(ix, iz) for ix in range(t.IW)
+             for iz in range(t.ID)} | set(extra)
     seen = set()
     q = deque([entry])
     while q:

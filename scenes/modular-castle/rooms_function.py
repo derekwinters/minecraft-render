@@ -33,6 +33,7 @@ PLAN_CUT = 2                # plans cut at floor + 2 (furniture and frames read)
 PLAN_SCALE = 70             # px per block on every plan
 CUT_PITCH = 24              # cutaway camera pitch (degrees)
 CUT_UP = K.CLEAR - 1        # cutaways keep the storey up to floor + 3 (its last clear row)
+SHORT_CUT_UP = 1            # short tower: keep only up to floor + 1 (stair is front-left)
 KITCHEN_CUT_SCALE = 52     # px per block: the kitchen cut includes its garden
 STABLE_CUT_SCALE = 44      # px per block: the stable cut spans two cells
 OUT = 'out/rooms'
@@ -50,7 +51,7 @@ def pad(w, x0, x1, z0, z1, g=G):
 
 def labels_for(t, F, items, mid=None, plan=False):
     """Item list -> L(...) labels at world points. dy = height above the floor."""
-    mid = (t.IW if hasattr(t, 'IW') else I.IW) / 2 if mid is None else mid
+    mid = t.IW / 2 if mid is None else mid
     out = []
     for itm in items:
         if itm.only and itm.only != ('plan' if plan else 'cut'):
@@ -86,28 +87,21 @@ def cut(w, t, F, items, name, title, clip_extra=None, view='front-left', up=CUT_
 
 
 # ================================================================ builds
-def build_tall():
+def build_tower(size, rooms):
     w = World()
-    x0, z0 = 0, 0
-    pad(w, x0 - PAD, x0 + I.TW - 1 + PAD, z0 - PAD, z0 + I.TD - 1 + PAD)
-    info, items = R.tower(w, x0, z0, G, I.TALL_H, R.TALL_ROOMS)
-    I.apron(w, info['t'])
-    return w, info, items
-
-
-def build_short():
-    w = World()
-    pad(w, -PAD, I.TW - 1 + PAD, -PAD, I.TD - 1 + PAD)
-    info, items = R.tower(w, 0, 0, G, I.SHORT_H, R.SHORT_ROOMS)
-    I.apron(w, info['t'])
+    k = K.TALL if size == 'tall' else K.SHORT
+    W, D = k['W'], k['D']
+    pad(w, -PAD, W - 1 + PAD, -PAD, D - 1 + PAD)
+    info, items = R.tower(w, 0, 0, G, size, rooms)
+    I.apron(w, 0, W - 1, 0, D - 1, G)
     return w, info, items
 
 
 def checks_tower(w, info, items, rooms, lines, bad):
     t = info['t']
-    lines.append(f'{t.h}-high tower, stair + slab check (interiors.check): '
-                 + I.check(w, info)[-1].split(': ')[1])
-    t = info['t']
+    res = next(l for l in I.check_tower(w, info) if l.startswith('RESULT'))
+    lines.append(f'{t.size} tower ({t.h}-row walls), stair + slab check '
+                 f'(interiors.check_tower): {res.split(": ")[1]}')
     for k, r in enumerate(info['rooms']):
         if r not in rooms:
             continue
@@ -121,7 +115,7 @@ def main():
     lines, bad, cuts = [], [], []
 
     # ---- tall tower house: bedroom (+12), personal storage (+18)
-    w, info, items = build_tall()
+    w, info, items = build_tower('tall', R.TALL_ROOMS)
     checks_tower(w, info, items, ('bedroom', 'storage'), lines, bad)
     t = info['t']
     for k, r in ((2, 'bedroom'), (3, 'storage')):
@@ -132,7 +126,7 @@ def main():
         cuts.append((cut(w, t, F, items[r], r, title), title))
 
     # ---- short tower house: potion room (+6), potion store (+12)
-    w, info, items = build_short()
+    w, info, items = build_tower('short', R.SHORT_ROOMS)
     checks_tower(w, info, items, ('potion', 'potion_store'), lines, bad)
     t = info['t']
     for k, r in ((1, 'potion'), (2, 'potion_store')):
@@ -140,7 +134,10 @@ def main():
         title = f'{R.ROOM_TITLE[r]}, short tower house floor +{F - G}'
         top_storey = k == t.n - 1
         plan(w, t, F, items[r], r, title, margin=1 if top_storey else 0)
-        cuts.append((cut(w, t, F, items[r], r, title), title))
+        # the stair fills the front-left corner: cut lower so it hides less
+        cuts.append((cut(w, t, F, items[r], r, title, up=SHORT_CUT_UP,
+                         note=f'Cut at floor +{SHORT_CUT_UP + 1} so the newel stair in the '
+                              f'front-left corner hides less of the room.'), title))
 
     # ---- gatehouse armory (+6)
     w = World()
