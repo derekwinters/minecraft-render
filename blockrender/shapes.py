@@ -689,6 +689,25 @@ def s_horse(world, pos, b, mat, cam):
     return _boxes(world, pos, b, mat, parts, b.get('facing', '+z'))
 
 
+def s_ladder(world, pos, b, mat, cam):
+    """Ladder flat against the `wall` side of its cell."""
+    w = b.get('wall', '+z')
+    th = 1 / 16
+    lo, hi = {'+z': ((0, 0, 1 - th), (1, 1, 1)), '-z': ((0, 0, 0), (1, 1, th)),
+              '+x': ((1 - th, 0, 0), (1, 1, 1)), '-x': ((0, 0, 0), (th, 1, 1))}[w]
+    return box(world, pos, mat, b, lo, hi, cull=False)
+
+
+def s_sheep(world, pos, b, mat, cam):
+    """Placeholder sheep, head toward `facing`."""
+    wool, face = mat.texture('all'), mat.texture('face')
+    parts = [((.2, .4, .05), (.8, .95, .95), wool),
+             ((.25, 0, .12), (.38, .45, .25), face), ((.62, 0, .12), (.75, .45, .25), face),
+             ((.25, 0, .75), (.38, .45, .88), face), ((.62, 0, .75), (.75, .45, .88), face),
+             ((.32, .7, .9), (.68, 1.05, 1.2), face)]
+    return _boxes(world, pos, b, mat, parts, b.get('facing', '+z'))
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
@@ -699,6 +718,7 @@ SHAPES = {
     'oriented': s_oriented, 'hopper': s_hopper, 'brewing_stand': s_brewing_stand,
     'cauldron': s_cauldron, 'item_frame': s_item_frame, 'lectern': s_lectern, 'anvil': s_anvil,
     'grindstone': s_grindstone, 'fence_gate': s_fence_gate, 'cake': s_cake, 'horse': s_horse,
+    'ladder': s_ladder, 'sheep': s_sheep,
 }
 
 

@@ -423,11 +423,14 @@ def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), 
 # ======================================================================
 # Label layout
 # ======================================================================
-def _layout_column(items, top, bottom, h, gap):
+def _layout_column(items, top, bottom, h, gap, tie=None):
     """items: list of target y. Returns box top y for each, non-overlapping,
-    as close to the targets as possible (classic sweep both ways)."""
+    as close to the targets as possible (classic sweep both ways). `tie`
+    orders targets at (nearly) the same y: smaller first (higher up), so
+    leader lines to points on one row do not cross."""
     n = len(items)
-    order = sorted(range(n), key=lambda i: items[i])
+    tie = tie or [0.0] * n
+    order = sorted(range(n), key=lambda i: (round(items[i] / 4), tie[i]))
     ys = [items[i] - h / 2 for i in order]
     for k in range(n):
         lo = top if k == 0 else ys[k - 1] + h + gap
@@ -553,7 +556,10 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
         idx = [i for i, s in enumerate(sides) if s == side]
         if not idx:
             continue
-        ys = _layout_column([targets[i][1] for i in idx], top_lim, bot_lim, lab_h, style.label_gap)
+        # on one row, the point nearest the label column gets the top label
+        tie = [-targets[i][0] if side == 'right' else targets[i][0] for i in idx]
+        ys = _layout_column([targets[i][1] for i in idx], top_lim, bot_lim, lab_h,
+                            style.label_gap, tie)
         for i, y in zip(idx, ys):
             lb = labels[i]
             tw = d.textlength(lb.text, font=fl)

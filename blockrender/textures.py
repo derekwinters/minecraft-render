@@ -1566,3 +1566,21 @@ def icon(name):
     t = _icon()
     _paint(t, rows, color, ((N - h) // 2, (N - w) // 2))
     return done(t)
+
+
+def ladder():
+    """Two rails and rungs, transparent between (alpha sprite)."""
+    t = np.zeros((N, N, 4), np.float32)
+    rng = rng_for('ladder')
+    for c in (2, 3, 12, 13):
+        t[:, c, :3] = (120, 86, 50); t[:, c, 3] = 255
+    for r in (1, 5, 9, 13):
+        t[r:r + 2, 2:14, :3] = (140, 102, 60); t[r:r + 2, 2:14, 3] = 255
+    noise(t, rng, 6)
+    return done(t)
+
+
+def sheep_face():
+    t = solid((200, 180, 160)); noise(t, rng_for('sheep_face'), 6)
+    t[5:7, 3:5, :3] = (30, 30, 30); t[5:7, 11:13, :3] = (30, 30, 30)
+    return done(t)
