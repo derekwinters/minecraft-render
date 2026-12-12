@@ -1,317 +1,282 @@
-# Workshop over vault: a two-storey module built into the hill
+# Workshop over a golem vault: U (underground) and S (same level)
 
-A new module type for the modular castle. It is one 16 x 16 plot cut into the bank between two
-terraces. The **vault** (storage) is on the lower terrace and the **workshop** is on the upper
-terrace, directly above it. Furnaces in the workshop hopper their output down through the floor
-into the vault's copper chest, where a copper golem sorts it into the vault's chests. All three
-variants use the same shell, the same hopper chain and the same storage system. Only the workshop
-fittings and the chest contents change:
+Three workshops, each with its own golem vault. The vault is the storage quarter's store house for
+that kind of goods (see `STORAGE_QUARTER.md`), so each workshop module replaces one store house:
 
-| Variant | Workshop | Vault | Colourway |
-|---|---|---|---|
-| `portal` | Nether portal room | Nether materials | dark |
-| `stone` | Stonemason | Stone | light |
-| `ore` | Blacksmith | Ores and metals | dark |
+| Variant | Workshop | Vault = store house | Furnaces feed | Colourway |
+|---|---|---|---|---|
+| `portal` | Nether portal room | 7, Nether, End & Mob Drops | 4 furnaces, cell A | dark |
+| `stone` | Stonemason (stonecutters) | 2, Stone & Deepslate | 4 furnaces, cell A | light |
+| `ore` | Blacksmith (anvil, smithing, grindstone) | 1, Ores, Copper & Redstone | 4 blast furnaces, cell A | dark |
+
+Each workshop comes in two layouts (USER: "Try both"):
+
+- **U, underground.** One 16 x 16 plot. The vault is a sealed underground section that fills the
+  whole plot inside a 1-thick perimeter wall (USER). The workshop stands on top. Hoppers drop items
+  down through the floor into the cells' copper input chests.
+- **S, same level.** Two plots side by side (32 x 16). The workshop is the front room, and the
+  2 golem cells are back rooms behind iron doors. The furnaces and the drop-off barrels feed the
+  copper input chests through the cell wall.
+
+Both layouts use the same 2 golem cells per vault: the storage quarter's cell, with the same slot
+codes, titles and frame items as `vault_plan.py`. Each cell is closed by an **iron door with a
+button on each side**.
 
 - Builder: `workshop_vault_kit.py`. Scene: `workshop_vaults.py`.
-- Run: `python -m blockrender scenes/modular-castle/workshop_vaults.py`. This also prints the
-  checks: every furnace output and the drop-off reach the vault copper chest, the hopper
-  directions, the storage counts, and stair headroom.
-- Renders (`out/`). Each variant has these files, named `workshop_vault_<variant>_...`:
-  - `ext`: the exterior from the lower terrace.
-  - `ext_back`: the exterior from the upper terrace.
-  - `cut`: a cutaway through the hopper chain and the stair.
-  - `section`: a flat section through the furnace row, with a ruler.
-  - `plan_shop`: plan of the workshop level.
-  - `plan_vault`: plan of the vault level.
+- Run: `python -m blockrender scenes/modular-castle/workshop_vaults.py`. This writes the renders and
+  prints the checks. It checks that every furnace and drop-off reaches the correct copper chest,
+  and it checks the furnace input and fuel, the cell contents, the iron doors and buttons, that
+  there are no plain or copper chests outside the cells, the stair headroom, and (U) that the
+  perimeter wall and floor slab are sealed. All 6 designs pass.
 
-  `workshop_vault_compare.png` shows the three exteriors and cutaways side by side.
-- New library blocks (generic): `furnace`, `blast_furnace`, `stonecutter`, `obsidian`,
-  `nether_portal`, `copper_chest` and `copper_golem` (a small figure, about 1 block tall).
+Sources: **USER** = stated by Derek. **CATALOG** = `catalog.md` or `connections_and_foundations.md`.
+**SHEET** = the storage quarter / old vault sheet (`vault_plan.py`, `storage_quarter.py`).
+**RESEARCH** = player reports on copper golem and hopper behaviour (check in game).
+**ESTIMATE** = a proposal of this module.
 
-Sources: **USER** means stated by the user. **CATALOG** means from `catalog.md` or the connection
-rules (`connections_and_foundations.md`). **ESTIMATE** is a proposal made for this module.
+## Renders
+
+Files are in `out/` and are named `workshop_vault_<variant>_<U|S>_<view>.png`:
+
+| View | U | S |
+|---|---|---|
+| `ext` | exterior, front-left; terrain cut away at x 0 to show the buried vault | exterior, front-left |
+| `cut` | cutaway at z 4, through the furnace > hopper > copper-chest chain and both iron doors | cutaway at x 19, through the bank, the cell wall and both cells |
+| `section` | flat section through the cell wall (z 5), with a ruler | flat section through the furnace at z 11, with a ruler |
+| plans | `plan_shop` (workshop level g), `plan_vault` (vault level g-6, every slot code + the slot table) | `plan` (the one level, every slot code + the slot table) |
+
+`workshop_vault_compare.png` shows U and S for all three workshops: exteriors and cutaways.
 
 ## Coordinates
 
-- Plot-local coordinates. x 0..15 runs across the downhill front, left to right. z 0..15 runs into
-  the hill (z 0 is the lower-terrace edge, z 15 the upper-terrace edge). y is relative to g, the
-  workshop's walking level = the upper terrace.
-- Inside the building, (ix, iz) count from the first interior block: x = 3 + ix, z = 3 + iz, with
-  ix and iz from 0 to 9. iz 0 is the front (downhill).
+- x runs left to right across the front, z runs into the build, and y is relative to **g**, the
+  workshop's walking level. z = 0 is the plot's front edge.
+- The cells are drawn in the storage quarter's house frame (u across the house front, v from the
+  vestibule inward):
+  - U uses it unchanged: x = u, z = v.
+  - S turns it 90 degrees: x = v + 15, z = 16 - u. The cells run along +x and cell A is at the back.
 
 ## Dimensions
 
 | Name | Value | Source |
 |---|---|---|
 | Plot | 16 x 16 | USER |
-| Floors | 2 thick everywhere | USER |
-| Storey | 6 rows: slab 2 + 4 clear; storey k walks at g + 6k | CATALOG |
-| Terrace step | 6 (one storey): lower terrace at g-6, upper terrace at g | CATALOG |
-| Inset on open faces | 2 rows (front and both sides): apron in front, banked earth at the sides | CATALOG (connections 1) |
-| Building footprint | 12 x 12, x 2..13, z 2..13 | ESTIMATE |
-| Back rows | z 14..15 = upper-terrace gravel path along the back wall | ESTIMATE |
-| Vault floor slab | g-8, g-7 (smooth-stone top) | CATALOG (2-thick) |
-| Vault clear rows | g-6 .. g-3 (walk at g-6 = lower terrace) | CATALOG |
-| Workshop floor slab | g-2 (stone bricks), g-1 (spruce planks) | CATALOG (2-thick) / ESTIMATE (materials) |
-| Workshop clear rows | g .. g+3 (walk at g = upper terrace) | CATALOG |
-| Walls | 1 thick, stone-brick mix, g-6 .. g+3 | CATALOG (materials) / ESTIMATE |
-| Base course | cobblestone at g-6 | CATALOG |
-| Roof | steep slate gable (2 rows per step), ridge along x, gables on the side walls, 1 eaves overhang front and back; from g+4, ridge row g+15 | CATALOG (deepslate-tile roofs) / ESTIMATE |
-| Tie beams | dark oak logs at g+4, x 5 and x 10, carrying the workshop lanterns | ESTIMATE |
-| Vault door | front wall z 2, x 7..8, g-6..g-5, dark oak, chiseled lintel g-4 | CATALOG (door slot local 7-8; lintel at floor+2) |
-| Workshop door | back wall z 13, x 7..8, g..g+1, chiseled lintel g+2 | CATALOG |
-| Windows | 2 rows at floor+1, +2. Vault: front x 4, 11. Workshop: front x 4, 6, 9, 11; back x 4, 11; sides z 6, 9 | CATALOG (rows) / ESTIMATE (positions) |
-| Furnace bank | 4 furnaces (stone variants) or 4 blast furnaces (ore), ix 6..9 (x 9..12), iz 2 (z 5), on the workshop floor, fronts facing the front aisle | ESTIMATE |
-| Front aisle | iz 0..1 (z 3..4), under the front windows | ESTIMATE |
-| Hopper chain | see below: 17 hoppers per module | ESTIMATE |
-| Stair | straight, 5 treads, x 3 (ix 0), climbing +z from z 7 (g-5) to z 11 (g-1); landing z 12 at g | CATALOG (6 rises = 1 storey) / ESTIMATE |
-| Stair door | dark oak at the stair foot, x 3, z 6, g-6 | ESTIMATE |
-| Vault chests | 10 double chests, 2 high (g-6, g-5): 4 on the back wall (z 12, x 5..12), 1 on the right wall (x 12, z 9..10) | USER (max 10, 2 high OK) / ESTIMATE (layout) |
-| Vault copper chest | x 12, z 5, g-6, under the chute | USER (1 copper chest) / ESTIMATE (place) |
-| Golem | 1 copper golem | USER |
-| Overflow barrels | 2 x 2 at x 3..4, z 3, g-6..g-5 | ESTIMATE |
+| Floors | 2 thick | USER |
+| Storey | 6 rows: slab 2 + 4 clear | CATALOG |
+| **U: underground section** | the whole 16 x 16 plot (x 0..15, z 0..15); perimeter wall 1 thick in the edge rows 0 and 15 on all four sides; room inside x 1..14, z 1..14 | USER / CATALOG (connections 9) |
+| U: vault levels | floor slab g-8, g-7 (whole plot); walk at g-6, clear g-6..g-3; ceiling = the 2-thick ground slab g-2, g-1 (whole plot) | CATALOG (connections 9) |
+| U: openings in the perimeter | none (the reserved slots at local 7..8 stay solid) | CATALOG / ESTIMATE |
+| U: access | only the stair inside the workshop; no exterior vault door | ESTIMATE (decided, see below) |
+| U: vestibule | x 1..14, z 1..4 (14 x 4) | derived |
+| U: cell wall | z 5, with the copper input chests at x 5 (A) and x 10 (B) and the iron doors at x 3 (A) and x 12 (B) | SHEET |
+| U: cells | A x 2..6, B x 9..13, both z 6..14; partition x 7..8 (2 thick); lining x 1 and x 14 beside the cells (the outer cell walls are 2 thick) | SHEET / ESTIMATE |
+| U: stair | straight, along z 3: foot tread x 13 at g-6 (you step on from x 14), 5 treads climbing -x to x 9 at g-2, landing x 8 at g just inside the front door; opening at g-1 is x 9..10, railed with spruce fence | ESTIMATE |
+| U: workshop | stone-brick shell x 1..14, z 2..15 (the store-house footprint); front apron z 0..1; gravel seam strips x 0 and x 15 | CATALOG (front inset 2) / SHEET |
+| U: workshop door | front, z 2, x 7..8, at g | CATALOG (door slots at local 7..8) |
+| U: site | cut pad: terrace level at g over the whole plot, so there is ground above the entire ceiling; retaining wall 2 high, 3 rows behind the plot | CATALOG (foundations, connections 9) / ESTIMATE |
+| **S: footprint** | 2 plots, 32 x 16: building x 1..30, z 2..15; seam strips x 0 and x 31; front apron z 0..1 | ESTIMATE (fit, see below) |
+| S: workshop | x 2..19 inside, front door z 2, x 7..8 | CATALOG / ESTIMATE |
+| S: cell wall | x 20 (copper chests at z 11 (A) and z 6 (B); iron doors at z 13 (A) and z 4 (B)) | SHEET (turned) |
+| S: cells | x 21..29; A z 10..14, B z 3..7, partition z 8..9; ceiling slab g+4, g+5 | SHEET (turned) |
+| S: site | level terrace at g; a bank rises 2 per row to the next terrace behind | CATALOG (foundations) / ESTIMATE |
+| Walls | 1 thick, stone-brick mix; workshop rows g..g+3 | CATALOG |
+| Roof | steep slate gable (deepslate tiles), ridge along x, from g+4, 1 eaves front and back | CATALOG / ESTIMATE |
+| Cell | 5 wide (chest column, 3-wide aisle, chest column) x 9 deep; 8 double chests on the floor row; 1 barrel row above each (2 per slot); item frame band at floor+2; 1 copper input chest; 1 golem | SHEET |
+| Iron doors | 1 per cell, in the cell wall, with a stone button on each side (polished blackstone in the portal room) at floor+1 | USER (iron doors) / ESTIMATE (buttons) |
+| Golem range | about 8 rows up and down, about 32 across | RESEARCH |
+| Hoppers | U 22, S 20 per module (5 iron ingots each: U 110, S 100 ingots) | from the checks |
 
-Scene placement only: g = 10.
+### Why U fills one plot and S needs two
 
-## Siting on the hill
+- **U:** the 2 cells and their cell wall take 12 x 10 of the 14 x 14 room. That leaves the
+  vestibule (14 x 4) for filling the copper chests and for the stair foot. The workshop sits
+  above, on its own storey. Everything fits in one plot.
+- **S:** the same cells need 12 x 10 on the workshop's own level. On one plot that leaves a strip
+  of about 14 x 3 for the workshop. That strip is too small for the 4 x 5 portal frame, or for a
+  furnace bank with a work area in front of it. So S uses two plots side by side: the workshop on
+  the left plot and the cells (turned 90 degrees) on the right. It is one building across the
+  plot seam.
 
-- The plot sits where the hill steps down one terrace (6 rows). The front (z 0) faces the lower
-  terrace and the back (z 15) faces the upper terrace.
-- **Front (downhill).** The vault's front wall stands 2 rows in, as the connection rules ask for
-  an open face. The 2 rows in front are a cobblestone apron at g-6, so the ground door opens
-  straight onto the lower terrace.
-- **Sides.** The ground rises along the side walls from g-6 at the front to g at the back. The
-  side walls of the vault are buried more and more toward the back, and the workshop's side walls
-  stand clear of the ground. The 2-row margins at the sides are left as a grass bank (no
-  retaining wall).
-- **Back (uphill).** The earth is banked up to g against the back wall, so the vault is fully
-  buried there. Plot rows z 14..15 are a gravel path on the upper terrace, and the workshop door
-  opens onto it. From the upper terrace the module reads as a one-storey workshop under a tall
-  slate roof.
-- The building stays inside its plot. Only the eaves reach into the margin rows: z 1 at the front
-  and z 14 at the back.
+### U access: stair only, no exterior door (decided)
 
-## Level scheme
+- The brief allowed an exterior door on the downhill face. I left it out:
+  - The user wants each underground section "cleanly isolated".
+  - connections 9 allows openings only at the reserved slots.
+  - A section reached only from its own building can be sealed or rebuilt on its own.
+- The stair stays inside the cell (connections 9: never a stair that crosses a cell edge).
+- Because the vault is fully buried, U needs a **cut-pad or crest plot**: there must be ground
+  above its whole ceiling.
+- On a plinth plot, the same 14 x 14 room can instead be an undercroft inside the plinth, with
+  slit windows (connections 9). That was not drawn.
 
-| Rows (relative to g) | What |
+## Hopper chains, row by row
+
+### U (blast furnaces in the blacksmith, furnaces in the other two)
+
+| Row | Furnace bank (x 2..5, z 5) | Drop-off A (x 6, z 5) | Drop-off B (x 10, z 5) |
+|---|---|---|---|
+| g+2 | input barrel (raw items) | | |
+| g+1 | hopper DOWN into the furnace top; fuel barrel behind (z 6) | | |
+| g | furnace / blast furnace, front -z, lit; fuel hopper behind (z 6) pointing -z into its back | drop-off barrel | drop-off barrel |
+| g-1 (slab top) | hopper line: x 2..4 point +x, x 5 points DOWN | hopper pointing -x into the line | hopper DOWN |
+| g-2 (slab) | chute A: hopper DOWN at x 5 | | chute B: hopper DOWN at x 10 |
+| g-3 .. g-5 | chute A: 3 hoppers DOWN, in the cell wall | | chute B: 3 hoppers DOWN, in the cell wall |
+| g-6 | **copper input chest A** (x 5, z 5) | | **copper input chest B** (x 10, z 5) |
+
+- Path lengths, from the checks: the furnaces are 8, 7, 6 and 5 hoppers from chest A. Drop-off A
+  is 6 hoppers from chest A, and drop-off B is 5 from chest B.
+- The workshop stands right over the cell wall, so the chutes run inside the wall. The cells never
+  see them.
+
+### S
+
+| Row | Furnace bank (x 19, z 8..11) | Fuel (x 19 / x 20) | Drop-off A (x 19, z 12) | Drop-off B (x 19, z 6) |
+|---|---|---|---|---|
+| g+3 | input barrel | fuel barrel (x 19, z 7) | | |
+| g+2 | hopper DOWN into the furnace top | feed hopper (x 19, z 7) pointing +x into the fuel line in the cell wall: x 20, z 7..11, pointing +z (the last one points DOWN) | item frame | item frame |
+| g+1 | furnace, front -x (to the workshop), lit | side hoppers in the wall (x 20, z 8..11) pointing -x into the furnace backs | drop-off barrel | drop-off barrel |
+| g | output hoppers: z 8..10 point +z along the bank; z 11 points +x through the wall | | hopper pointing -z into the line | hopper pointing +x |
+| g (x 20) | **copper input chest A** (z 11), in the cell wall | | -> chest A | **copper input chest B** (z 6) |
+
+- Path lengths: the furnaces are 4, 3, 2 and 1 hoppers from chest A. Drop-off A is 2 hoppers and
+  drop-off B is 1.
+- The copper chest sits at g, in the cell wall. The player can't reach it from the workshop side,
+  because the output hopper is in front of it. The golem takes from the cell side.
+
+### What feeds which cell
+
+| Variant | Furnaces -> cell A | Drop-off A | Drop-off B -> cell B |
+|---|---|---|---|
+| portal (house 7) | netherrack > nether brick (7.1.2), nether quartz ore > quartz (7.2.1), basalt > smooth basalt (7.1.3) | nether loot from the portal: netherrack, blackstone, quartz, glowstone, soul sand | mob drops and end loot for 7.3 / 7.4 |
+| stone (house 2) | cobble > stone (2.1.2), stone > smooth stone (2.1.2), cobbled deepslate > deepslate (2.2.2) | stone bricks from the stonecutters, cobble, deepslate, tuff | granite, diorite, andesite (2.3 / 2.4) |
+| ore (house 1) | raw iron > iron (1.1.2), raw gold > gold (1.1.4), raw copper > copper (1.2.3), ancient debris > netherite scrap (1.1.1) | gems and metal blocks | redstone, hoppers, spare raw ore and gold (1.3 / 1.4) |
+
+## Cell contents (SHEET: `vault_plan.py`, frame item in brackets)
+
+- **House 1, Ores, Copper & Redstone** (blacksmith):
+  - Cell A, 1.1 Metals & Gems + 1.2 Copper:
+    - 1.1.1 Netherite & Amethyst [Ancient Debris]
+    - 1.1.2 Iron [Block of Iron]
+    - 1.1.3 Diamonds, Emeralds & Lapis [Block of Diamond]
+    - 1.1.4 Gold [Block of Gold]
+    - 1.2.1 Waxed Copper [Waxed Cut Copper]
+    - 1.2.2 Copper Decor [Copper Lantern]
+    - 1.2.3 Copper [Block of Copper]
+    - 1.2.4 Extra Iron [Raw Iron]
+  - Cell B, 1.3 Redstone + 1.4 Overflow:
+    - 1.3.1 Redstone Components [Block of Redstone]
+    - 1.3.2 Hoppers, Chests & TNT [Hopper]
+    - 1.3.3 Extra Redstone [Redstone Dust]
+    - 1.3.4 Extra Copper [Raw Copper]
+    - 1.4.1 Extra Raw Ore [Raw Gold]
+    - 1.4.2 Extra Gold [Gold Ingot]
+    - 1.4.3 Open
+    - 1.4.4 Open
+- **House 2, Stone & Deepslate** (stonemason):
+  - Cell A, 2.1 Stone + 2.2 Deepslate:
+    - 2.1.1 Cobblestone [Cobblestone]
+    - 2.1.2 Stone & Smooth Stone [Stone]
+    - 2.1.3 Stone Bricks [Stone Bricks]
+    - 2.1.4 Extra Cobblestone [Cobblestone]
+    - 2.2.1 Cobbled Deepslate [Cobbled Deepslate]
+    - 2.2.2 Deepslate [Polished Deepslate]
+    - 2.2.3 Extra Cobbled Deepslate [Cobbled Deepslate]
+    - 2.2.4 Tuff, Calcite & Dripstone [Tuff Bricks]
+  - Cell B, 2.3 Granite, Diorite & Andesite + 2.4 Overflow (6 double chests):
+    - 2.3.1 Granite [Granite]
+    - 2.3.2 Andesite [Andesite]
+    - 2.3.3 Diorite [Diorite]
+    - 2.3.4 Extra Stone [Stone]
+    - 2.4.2 Extra Granite, Diorite & Andesite [Andesite]
+    - 2.4.4 Open
+    - Bay 2.4 was the old stair bay, so its free left wall holds barrels.
+- **House 7, Nether, End & Mob Drops** (portal room):
+  - Cell A, 7.1 Nether + 7.2 Nether & End:
+    - 7.1.1 Netherrack [Netherrack]
+    - 7.1.2 Nether Bricks [Nether Bricks]
+    - 7.1.3 Blackstone & Basalt [Polished Blackstone Bricks]
+    - 7.1.4 Soul Sand & Magma [Soul Sand]
+    - 7.2.1 Quartz [Quartz Block]
+    - 7.2.2 Glowstone & Obsidian [Glowstone]
+    - 7.2.3 End Stone & Purpur [Purpur Pillar]
+    - 7.2.4 Chorus & End Loot [Chorus Flower]
+  - Cell B, 7.3 Mob Drops + 7.4 Open:
+    - 7.3.1 Common Mob Drops [Rotten Flesh]
+    - 7.3.2 Rare Mob Drops [Blaze Rod]
+    - 7.3.3 Extra Netherrack [Netherrack]
+    - 7.3.4 Open
+    - 7.4.1 Open
+    - 7.4.2 Open
+    - 7.4.3 Open
+    - 7.4.4 Open
+
+## How they replace storage-quarter houses 1, 2 and 7
+
+- Each module holds exactly the 2 cells of its store house, with the same slot positions in the
+  same house frame: the same codes, titles, frame items and copper chest places. In S the house
+  frame is turned 90 degrees.
+- Build one, and that store house drops out of the quarter. The quarter keeps houses 3 to 6 and 8.
+  The lane can close up, or the free plots can take other modules.
+- The storage quarter's loft forge (house 1) moves into the blacksmith. The blacksmith's
+  4 blast furnaces feed cell A (1.1 + 1.2) in the same way.
+- The quarter's 4 plain furnaces (and their output barrel) have no place in the ore module. Their
+  work moves to the stonemason and portal-room banks.
+
+## Golem rules kept
+
+- **No plain chests outside the cells**, and no copper chests outside the cell walls. The
+  workshops use barrels only, for the input, fuel, drop-off and stock barrels. Golems ignore
+  barrels (RESEARCH), and a barrel feeds a hopper just like a chest. The check counts 0 stray
+  chests in all 6 designs.
+- **9-row vertical rule.**
+  - U: the cells are at g-6. Up to g+3 above them there are no chests, and the roof has none.
+  - S: the cells are at g, with no chests above them.
+  - Nothing in another module may stack golem cells or plain chests within 9 rows of these cells.
+    For U, that means the underground level below (g-12) must hold neither.
+- **Iron doors.** A golem cannot open an iron door. The buttons are stone (polished blackstone in
+  the portal room), not copper, because copper golems press copper buttons (RESEARCH).
+- **Solid walls between cells**: a 2-thick partition. In U, every cell is also enclosed by the
+  lining and the perimeter wall.
+
+## Exteriors: how the three read differently
+
+| Variant | U and S |
 |---|---|
-| g+4 .. g+15 | slate gable roof, open inside, tie beams at g+4 |
-| g .. g+3 | workshop (4 clear), walk at g = upper terrace |
-| g-1 | workshop floor (spruce planks), the hopper line runs in this row |
-| g-2 | floor slab (stone bricks), first chute hopper |
-| g-6 .. g-3 | vault (4 clear), walk at g-6 = lower terrace |
-| g-8, g-7 | vault floor slab |
+| Portal room | tall window (g+1..g+7) in the left gable with a polished blackstone surround and crying obsidian keystones; blackstone quoins on the workshop storey; the portal glows faintly through it |
+| Stonemason | stone-yard lean-to on the front apron (stone-brick wall posts, slab roof) with a yard stonecutter and block piles (cobble, stone, cobbled deepslate, andesite) |
+| Blacksmith | smoke hood over the blast furnaces at g+3 and a 2 x 2 cobblestone chimney stack 2 above the ridge |
 
-## The hopper chain (furnaces hoppering into chests)
-
-Each furnace column, top to bottom (front view in `_section`, 3D in `_cut`):
-
-1. **Input barrel** at g+2, on
-2. an **input hopper** at g+1 pointing DOWN into the furnace top. A hopper into the top fills
-   the input slot.
-3. **Furnace / blast furnace** at g, front facing the front aisle (-z), lit.
-4. **Fuel.** A fuel hopper behind the furnace (iz 3, g) points -z into the furnace's back. A
-   hopper into a side or the back fills the fuel slot. A fuel barrel sits on top of it at g+1, and
-   you fill it from the room behind the bank.
-5. **Hopper line** in the top slab row (g-1), under the furnaces. Each hopper pulls the output
-   from the furnace above it. The hoppers at ix 5..8 point +x and pass items along. The last one
-   (ix 9) points DOWN.
-6. **Chute.** 4 hoppers pointing DOWN, at g-2 (slab), g-3, g-4 and g-5 (in the vault, in the
-   corner by the right wall).
-7. **Vault copper chest** at g-6. This is the golem's input.
-
-- A **drop-off copper chest** sits on the workshop floor at ix 5, on the first hopper of the line.
-  Anything put in it (loot, raw blocks) runs down the same line to the vault copper chest. In the
-  portal variant it is the "drop off by the portal" chest, 1 block from the portal frame. The other
-  two variants have it too, for raw stone or ore you bring home.
-- **Path lengths** (from the checks): the drop-off is 9 hoppers from the vault chest, and the
-  furnaces are 8, 7, 6 and 5. One hopper moves 2.5 items/s. A furnace makes 0.1 item/s and a blast
-  furnace 0.2 item/s, so the line is never the bottleneck.
-- **Hopper count per module:** 4 input + 4 fuel + 5 line + 4 chute = 17 (85 iron ingots).
-- **Nothing in the workshop is a plain chest.** The input and fuel containers are **barrels**.
-  The golem searches about 8 rows up and the workshop floor is only 6 above the vault floor, so a
-  plain chest up there could become a golem target. Golems ignore barrels, and a barrel feeds a
-  hopper exactly like a chest. If you prefer chests on top of the furnaces (they look nicer), they
-  work the same. See open points.
-- **Two-stage smelting** (cobble > stone > smooth stone) is not automatic. A furnace's output goes
-  to the vault, so smooth stone is a second pass: take stone from the vault and put it into an
-  input barrel. That is why the stonemason labels 2 furnaces for cobble and 2 for stone.
-
-## Workshop and vault contents per variant
-
-The chest numbers follow `_plan_vault`:
-
-- Chests 1-8 are on the back wall, left to right. Each double chest has a lower and an upper
-  chest, so 1-2 is the first double chest, 3-4 the second, and so on.
-- Chests 9-10 are on the right wall (9 lower, 10 upper).
-
-### 1. Portal room over the nether vault (dark colourway)
-
-**Workshop**
-
-- **Nether portal** in the bank row: a minimum 4 x 5 obsidian frame at ix 1..4, iz 2 (x 4..7,
-  z 5). The bottom frame row sits in the floor slab (g-1) and the top row is at g+3. The portal
-  sheet is 2 x 3, g..g+2.
-  - You can walk through between the front aisle and the room.
-  - Polished blackstone bricks are set into the floor as thresholds on both sides.
-- **Drop-off copper chest** right of the frame. Nether loot goes straight down to the vault.
-- **Smithing table** for netherite upgrades, a crafting table and a 2-high barrel stack on the
-  right wall.
-- An armour stand, and a polished-blackstone bench against the back wall.
-- **Furnaces** (4):
-  - ancient debris > netherite scrap
-  - nether gold or quartz ore
-  - netherrack > nether brick
-  - basalt > smooth basalt
-
-**Vault chests**
-
-| # | Contents |
-|---|---|
-| 1 | netherrack + nether bricks |
-| 2 | blackstone family (+ gilded) |
-| 3 | basalt + smooth basalt |
-| 4 | soul sand + soul soil |
-| 5 | nether quartz (+ quartz blocks) |
-| 6 | glowstone (dust + blocks) |
-| 7 | magma blocks + magma cream |
-| 8 | nether wart (+ wart blocks, shroomlight) |
-| 9 | crimson + warped stems and planks |
-| 10 | ancient debris, netherite scrap / ingots, gold nuggets |
-
-### 2. Stonemason over the stone vault (light colourway)
-
-**Workshop**
-
-- **2 stonecutters** with a crafting table between them on the right wall, and a 2-high stock
-  barrel stack.
-- A cutting bench of stone-brick slabs in the middle of the room.
-- 2 stock barrels by the stair.
-- **Furnaces** (4):
-  - 2 for cobble > stone
-  - 2 for stone > smooth stone
-  - also cobbled deepslate > deepslate and clay > bricks
-
-**Vault chests**
-
-| # | Contents |
-|---|---|
-| 1 | cobblestone |
-| 2 | stone |
-| 3 | smooth stone |
-| 4 | deepslate + cobbled deepslate |
-| 5 | granite (+ polished) |
-| 6 | diorite (+ polished) |
-| 7 | andesite (+ polished) |
-| 8 | tuff (+ polished, bricks) |
-| 9 | calcite |
-| 10 | bricks (+ clay) |
-
-### 3. Blacksmith over the ore vault (dark colourway)
-
-**Workshop**
-
-- **Anvil, smithing table, grindstone and crafting table** on the right wall.
-- A water cauldron as the quench tub.
-- An armour stand and a barrel by the stair.
-- **4 blast furnaces.** They smelt raw iron, gold and copper into ingots at twice the speed of a
-  furnace. Ingots go to the vault.
-
-**Vault chests**
-
-| # | Contents |
-|---|---|
-| 1 | raw iron (+ blocks) |
-| 2 | iron ingots (+ blocks, nuggets) |
-| 3 | raw gold (+ blocks) |
-| 4 | gold ingots (+ blocks, nuggets) |
-| 5 | raw copper (+ blocks) |
-| 6 | copper ingots (+ blocks) |
-| 7 | coal + charcoal |
-| 8 | diamonds + emeralds |
-| 9 | redstone |
-| 10 | lapis lazuli |
-
-Quartz stays in the nether vault.
-
-## Style and colourways
-
-- Materials are exactly the catalog list:
-  - **Body:** stone bricks mixed about 70 / 18 / 12 with cracked and mossy stone bricks.
-  - **Base:** cobblestone (base course and apron).
-  - **Trim:** chiseled stone-brick lintels and stone-brick stairs.
-  - **Roof:** deepslate tiles.
-  - **Doors and windows:** dark oak doors, glass panes.
-  - **Extra:** the nether decoration in the portal room (obsidian, polished blackstone).
-- **Accent placement for this style** differs from the other styles:
-  - **Primary (A):**
-    - the **floor band** on the workshop floor slab: 2 rows (g-2, g-1) in polished diorite, or
-      1 row (g-1) in deepslate bricks, as connections 2 asks;
-    - the **door surrounds** (jambs and head) of both doors.
-  - **Secondary (B):** the **window lintels** at floor+3 on both storeys.
-- Colourways: portal = dark, stone = light, ore = dark. With three modules and two colourways,
-  two must share. The portal and ore modules are both dark, so do not put them on neighbouring
-  plots; put the stonemason between them. From outside, the three variants differ only in
-  colourway. The workshop is what tells them apart.
-
-## How it fits the split vault and the golem system
-
-- Each module is one **golem cell**: 1 copper chest as the input, 10 target double chests (the
-  maximum the brief allows), 1 golem, all on one level in a walled room 10 x 10.
-  - The chests span 8 x 8 blocks and are at most 1 row above the floor, inside the golem's limits
-    (about 32 across and 8 up).
-  - 10 chests is right at the "about 10 chests per trip" habit.
-- **The golem stays in the vault.**
-  - The vault ground door is a dark oak door.
-  - The stair has a door at its foot (ESTIMATE: golems do not open wooden doors; if one gets out,
-    swap to iron doors with buttons, as the storage-quarter design says).
-  - No golem cell is stacked above another. The workshop above has no plain chests, only barrels
-    and copper chests that the hoppers keep empty.
-- **The copper chest is reachable from both levels.**
-  - From the vault: walk in from the lower terrace and drop items into the copper chest by the
-    right wall.
-  - From the workshop: put items into the drop-off copper chest, or into any furnace input
-    barrel. Everything ends in the same copper chest.
-- These modules are the material groups that need **processing**: nether, stone and ores. The
-  other groups of the split vault (timber, earth, colours, farming, travel and so on) stay in the
-  plain store houses. In the storage quarter's mapping:
-  - this ore vault takes over the "Ores, Copper & Redstone" metals and gems;
-  - the stone vault takes over "Stone & Deepslate";
-  - the nether vault takes over the nether part of "Nether, End & Mob Drops".
-- Overflow: 4 barrels in the vault's front-left corner for manual overflow. The golem ignores
-  them. An "Open" slot is not needed: the golem fills an empty chest with a new item, so leave
-  one of the 10 empty if you want that.
+- Colourways: the portal and the blacksmith use the dark colourway, and the stonemason uses the
+  light one. Don't put the two dark ones on neighbouring plots.
+- Accent A: corner quoins and the door surround. Accent B: window lintels.
 
 ## Open points and estimates to check
 
-- **Chest stacking in Bedrock.** Double chests stacked 2 high must open with a chest on top. That
-  is true in Bedrock (the old vault relied on it) but not in Java.
-- **Golem behaviour** comes from player reports (RESEARCH, as in the storage-quarter notes):
-  - the 8-row vertical range;
-  - the habit of checking about 10 chests per trip;
-  - whether golems open doors;
-  - whether a golem keeps trying to reach the workshop drop-off copper chest. It sits 6 rows up.
-    The hoppers empty it within a second, but if golems wander to the stair door, swap the
-    drop-off to a barrel; it does the same job.
+- **Golem behaviour** (RESEARCH) needs checking in game:
+  - its search range (8 rows vertically, 32 across);
+  - that golems ignore barrels;
+  - that golems press copper buttons but not stone ones.
+- **Horizontal range.** Two neighbouring U sections put cells only 2 blocks apart, through the
+  2-thick wall pair. The walls block pathing, but a golem searching 32 across may still try
+  targets next door. The storage quarter has the same layout.
+- **Furnace speed** (RESEARCH): a hopper moves 2.5 items/s; a furnace makes 0.1 items/s and a blast
+  furnace 0.2 items/s. One chute easily carries a bank of 4.
+- **U stair:** a straight stair along z 3. Its foot (x 13) sits in front of the button and door of
+  cell B, which you reach along z 4. A switchback would free the front row but needs more room.
+- **U workshop door** is at the front. With the stair landing just inside, the back wall has
+  windows instead of a door. If the uphill side needs a door, put it at x 7..8 on the back wall.
+- **S across the plot seam:** the building runs over the seam between its two plots. It is a
+  double-plot module like a hall. If modules must stay inside single plots, S doesn't fit, and U
+  is the one-plot option.
+- **Plinth plots:** U as an undercroft inside a plinth (connections 9) was not drawn.
+- Estimates worth checking in game: the stair position, the drop-off places, the fuel-line
+  layout in S (the hoppers split fuel between the 4 furnaces), the lean-to size and the chimney
+  height.
 
-  Test one vault before building three.
-- **Input barrels vs chests.** Barrels were drawn on top of the furnaces to keep plain chests out
-  of the golem's 8-row range. Chests work the same if you prefer them.
-- **Footprint.** The building is 12 x 12, inset 2 on the front and sides. At the back it stops 2
-  rows short of the plot edge (the gravel path) instead of standing in the edge row. If the upper
-  terrace has a neighbour on the same datum, the building could grow to z 15 with no back inset.
-- **Roof.** The steep gable over 12 deep is tall (ridge at g+15). A walk-on roof at g+6 (the
-  wall-walk level) is the alternative. It would be lower and would join a curtain walk, but it
-  would read as a bunker.
-- **Front eaves.** The front eaves hide most of the workshop's front wall from below. You see the
-  vault front, the floor band and the roof. Drop the eaves at the front if you want the workshop
-  windows to show.
-- **Fuel** is loaded by hand into 4 fuel barrels. A shared fuel line (one barrel feeding a hopper
-  run behind the bank) is possible, but it needs one more row.
-- **Stair door at the foot** closes off the stair. A door at the top would also work, but it
-  would sit in the workshop.
-- **Chest assignments** are proposals. Swap any group in the `chests` lists in
-  `workshop_vault_kit.VARIANTS`.
-- **Ground slope** at the sides is a smooth bank from g-6 to g (ESTIMATE). On the real hill,
-  measure the rise and drop as the foundation table describes.
+## Library changes on this branch
+
+- From the storage quarter: `copper_chest`, `copper_golem`, `furnace`, `blast_furnace` and
+  `hopper` (the spout `facing` can be `-y` or a side).
+- Ours: `obsidian`, `nether_portal`, `stonecutter`, `crying_obsidian`, the `button` shape
+  (`stone_button`, `polished_blackstone_button`), lit furnace fronts, item-frame icons and the
+  `ladder` / `item_frame` `open=True` option.

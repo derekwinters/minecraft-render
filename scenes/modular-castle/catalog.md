@@ -202,21 +202,20 @@ to g.
 | Bell stage | sill course (B) y 12; openings 1 wide, y 13..14, at the centre of the 4 straight faces (x 11 on z 1 and z 7; z 4 on x 8 and x 14); jambs (A) y 13..14; lintel course (A) y 15; top course (A) y 17 |
 | Spire | slate eaves ring y 18, then 3 stages of 3 rows (5, 3 and 1 wide) y 19..27, chiseled finial at y 28, fence finial at y 29..30 |
 
-### Workshop over vault (`workshop_vault_kit.build`, three variants)
+### Workshop over vault (`workshop_vault_kit.build`, 3 workshops x 2 layouts)
 
-A two-storey module on one plot, cut into a terrace step. Details and sources:
-`WORKSHOP_VAULTS.md`.
+A workshop with its own golem vault, which replaces storage-quarter store house 7 (portal room),
+2 (stonemason) or 1 (blacksmith). Details and sources: `WORKSHOP_VAULTS.md`.
 
-| Item | Value |
-|---|---|
-| Footprint | 12 x 12, at x 2..13, z 2..13 (inset 2 on the front and sides; back rows z 14..15 = upper-terrace path) |
-| Levels | vault walks at g-6 (lower terrace), clear g-6..g-3; slab g-2..g-1; workshop walks at g (upper terrace), clear g..g+3 |
-| Doors | vault ground door front z = 2, x 7..8, g-6; workshop door back z = 13, x 7..8, g; chiseled lintels at floor+2 |
-| Accents | A: floor band on the workshop slab (2 rows diorite / 1 row deepslate brick) and both door surrounds; B: window lintels at floor+3 |
-| Roof | steep slate gable, ridge along x, from g+4, ridge row g+15 |
-| Storage | vault = 1 golem cell: 1 copper chest, 10 double chests (2 high), 1 copper golem |
-| Hopper chain | 4 furnaces (or blast furnaces) at x 9..12, z 5 > hopper line in the slab (g-1) > 4-hopper chute > vault copper chest; drop-off copper chest on the line |
-| Variants | portal room / nether vault (dark), stonemason / stone vault (light), blacksmith / ore vault (dark) |
+| Item | U: underground | S: same level |
+|---|---|---|
+| Footprint | 1 plot. The vault fills all 16 x 16 inside a 1-thick perimeter wall (rows 0 / 15); the workshop is x 1..14, z 2..15 above it | 2 plots, 32 x 16: building x 1..30, z 2..15 |
+| Levels | vault floor slab g-8..g-7, walk g-6, ground slab g-2..g-1; workshop walks at g | one level at g; cell ceiling slab g+4..g+5 |
+| Access | front door z 2, x 7..8 at g; vault only by the inside stair (along z 3, x 13 -> 9); no exterior vault door, no perimeter openings | front door z 2, x 7..8; cells through iron doors in the cell wall x 20 |
+| Cells | 2 storage-quarter cells (5 x 9, 8 double chests, copper input chest, golem) behind iron doors with a button each side | same, turned 90 degrees |
+| Hopper chain | bank of 4 at z 5, g > line in g-1 > chutes in the cell wall > copper chests at g-6 | furnaces at g+1 > output hoppers at g > through the wall into the copper chests at g |
+| Site | cut pad or crest (ground over the whole ceiling) | level terrace (cut pad / plinth) |
+| Exterior | portal: tall gable window, blackstone, crying obsidian; stonemason: stone-yard lean-to; blacksmith: smoke hood + chimney | same |
 
 ## Not in this round
 
