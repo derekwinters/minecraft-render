@@ -752,11 +752,14 @@ def _walk_door(w, P, u, g_wall):
         w.clear(x, walk, z, x, walk + WALK_DOOR_H - 1, z)
 
 
-def corner_box(cx0, cz0, side, end):
+def corner_box(cx0, cz0, side, end, inn=CORNER_IN, out=CORNER_OUT):
+    """Footprint of a corner tower at local -out..inn on both axes (v5 default
+    -3..4; the 'wall outside the plots' layout uses -4..3, flush with the
+    curtain's inner face, so the tower takes nothing from the plots)."""
     P, _ = frame(cx0, cz0, side)
-    us = range(-CORNER_OUT, CORNER_IN + 1) if end == 'start' else \
-        range(MOD_N - 1 - CORNER_IN, MOD_N + CORNER_OUT)
-    return _bbox([P(u, d) for u in (us[0], us[-1]) for d in (-CORNER_OUT, CORNER_IN)])
+    us = range(-out, inn + 1) if end == 'start' else \
+        range(MOD_N - 1 - inn, MOD_N + out)
+    return _bbox([P(u, d) for u in (us[0], us[-1]) for d in (-out, inn)])
 
 
 def interval_box(cx0, cz0, side):
@@ -765,7 +768,8 @@ def interval_box(cx0, cz0, side):
                   for d in (-INTERVAL_OUT, WALL_THICK - 1)])
 
 
-def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None):
+def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None, inn=CORNER_IN, proj=CORNER_OUT,
+                 ground_door=True):
     """Corner tower 8 x 8 at a ward corner (v5): local -CORNER_OUT..CORNER_IN
     = -3..4 on both axes, so it projects 3 outward on both faces and its row 4
     stands 1 row proud of the curtain's inner face (row 3, the railing row);
@@ -777,10 +781,15 @@ def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None):
     ground door (1 wide, at the lower g) is in the inner corner block, facing
     along the lower curtain's lane; a 1-block passage in the proud wall row
     leads to the stair landing. Accents (A): BASE BATTER (accent stair ring
-    and base course) and MERLON CAPS. No secondary accent."""
+    and base course) and MERLON CAPS. No secondary accent.
+    inn / proj: the tower's extent at local -proj..inn (default -3..4). With
+    ground_door=False (the 'wall outside the plots' layout, -4..3: the tower
+    touches no plot, so a ground door would open onto the curtain) the tower
+    is entered from the walk only; the ladder still runs down to its ground
+    storey."""
     a = p['a']
     cx0, cz0, side, end, _ = walls[0]
-    box = corner_box(cx0, cz0, side, end)
+    box = corner_box(cx0, cz0, side, end, inn, proj)
     x0, x1, z0, z1 = box
     gb = min(wl[4] for wl in walls)
     if ground is not None:
@@ -792,14 +801,16 @@ def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None):
     # lower wall's frame, facing along that wall's lane into the ward
     lc = next(wl for wl in walls if wl[4] == gb)
     LP, _ = frame(lc[0], lc[1], lc[2])
-    luf = CORNER_IN if lc[3] == 'start' else MOD_N - 1 - CORNER_IN
+    luf = inn if lc[3] == 'start' else MOD_N - 1 - inn
     lst = 1 if lc[3] == 'start' else -1
-    door_at = LP(luf, CORNER_IN)
-    step_in = LP(luf + lst, CORNER_IN)               # first lane block in front of it
+    door_at = LP(luf, inn)
+    step_in = LP(luf + lst, inn)               # first lane block in front of it
+    inner = LP(luf + lst, inn + 1)             # the ward block diagonal to the inner corner
     # base batter (A): flush base course plus an accent stair ring one out
     band(w, x0, x1, z0, z1, gb, a['full'])
     for x, z in perimeter(x0 - 1, x1 + 1, z0 - 1, z1 + 1):
-        if w.get(x, gb, z) is not None or (x, z) == step_in:
+        if w.get(x, gb, z) is not None or (x, z) == step_in or \
+                (not ground_door and (x, z) == inner):
             continue
         f = '+z' if z == z0 - 1 else '-z' if z == z1 + 1 else '+x' if x == x0 - 1 else '-x'
         w.put(x, gb, z, a['stairs'], facing=f)
@@ -812,22 +823,23 @@ def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None):
     doors = []
     for cx, cz, sd, en, gw in walls:
         P, _ = frame(cx, cz, sd)
-        uf = CORNER_IN if en == 'start' else MOD_N - 1 - CORNER_IN    # tower face
+        uf = inn if en == 'start' else MOD_N - 1 - inn    # tower face
         _walk_door(w, P, uf, gw)
         st_ = 1 if en == 'start' else -1          # point on the door's face toward the run
         dx_, dz_ = P(uf + 0.5 * st_, sum(WALK_ROWS) / 2)
         doors.append((dx_ + 0.5, gw + WALL_WALK + 1.5, dz_ + 0.5))
     # ground door, 1 wide, in the inner corner block; passage through the
     # proud wall row beside it to the landing (the ladder is elsewhere)
-    passage = LP(luf - lst, CORNER_IN)
-    for x, z in (door_at, passage):
-        w.clear(x, gb, z, x, gb + 1, z)
-    fdir = {(1, 'front'): '+x', (1, 'back'): '+x', (-1, 'front'): '-x',
-            (-1, 'back'): '-x', (1, 'left'): '+z', (1, 'right'): '+z',
-            (-1, 'left'): '-z', (-1, 'right'): '-z'}[(lst, lc[2])]
-    w.door(door_at[0], gb, door_at[1], DOOR, facing=fdir, hinge='left')
-    w.put(door_at[0], gb + 2, door_at[1], FEATURE)                # lintel stone
     lx, lz = door_at
+    if ground_door:
+        passage = LP(luf - lst, inn)
+        for x, z in (door_at, passage):
+            w.clear(x, gb, z, x, gb + 1, z)
+        fdir = {(1, 'front'): '+x', (1, 'back'): '+x', (-1, 'front'): '-x',
+                (-1, 'back'): '-x', (1, 'left'): '+z', (1, 'right'): '+z',
+                (-1, 'left'): '-z', (-1, 'right'): '-z'}[(lst, lc[2])]
+        w.door(door_at[0], gb, door_at[1], DOOR, facing=fdir, hinge='left')
+        w.put(door_at[0], gb + 2, door_at[1], FEATURE)            # lintel stone
     # banner on the outermost face
     fx, fz = ((x0 + x1) // 2, z0 - 1) if out in ('-z',) else \
         ((x0 + x1) // 2, z1 + 1) if out == '+z' else \
@@ -836,16 +848,18 @@ def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None):
     xc = (x0 + x1) / 2 + 0.5
     zc = (z0 + z1) / 2 + 0.5
     ox, oz = _VEC[out]
-    face = (xc + ox * CORNER_SIZE / 2, zc + oz * CORNER_SIZE / 2)
+    face = (xc + ox * (x1 - x0 + 1) / 2, zc + oz * (z1 - z0 + 1) / 2)
+    acc = [('Merlon caps ({A})', (x0 + 0.5, top + 2.5, z0), 'left'),
+           ('Base batter + base course ({A})', (x0 + 2.5, gb + 0.5, z0 - 1), 'left'),
+           ('Deck at g+12 (walls to g+11)', (x1 - 1.5, top + 1, z0 + 2), 'right'),
+           ('Walk door 2 x 3 at g+6', doors[0], 'right')]
+    if ground_door:
+        acc.append(('Ground door 1 wide in the inner corner', (lx + 0.5, gb + 1, lz + 0.5),
+                    'right'))
     return dict(
         at=(face[0], top - 3, face[1]), box=box, top=top, g=gb, doors=doors,
-        ground_door=(lx + 0.5, gb + 1, lz + 0.5), lane=step_in,
-        accents=[('Merlon caps ({A})', (x0 + 0.5, top + 2.5, z0), 'left'),
-                 ('Base batter + base course ({A})', (x0 + 2.5, gb + 0.5, z0 - 1), 'left'),
-                 ('Deck at g+12 (walls to g+11)', (x1 - 1.5, top + 1, z0 + 2), 'right'),
-                 ('Walk door 2 x 3 at g+6', doors[0], 'right'),
-                 ('Ground door 1 wide in the inner corner', (lx + 0.5, gb + 1, lz + 0.5),
-                  'right')])
+        ground_door=(lx + 0.5, gb + 1, lz + 0.5) if ground_door else None,
+        lane=step_in if ground_door else None, accents=acc)
 
 
 def interval_tower(w, cx0, cz0, side, g, p, ground=None, g_next=None):
