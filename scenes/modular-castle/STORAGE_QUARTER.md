@@ -17,8 +17,12 @@ level. Every slot code, title and frame item from the sheet is kept
   - `_B_cut`, `_A_cut`: close-up of house 1 with the roof off.
   - `_plan`: top-down plan of the quarter.
   - `_plan_buildings_1-4`, `_plan_buildings_5-8`: each house with every slot code, plus its slot table.
+  - `_furnace_bank`: section through the loft forge of house 1 and its hopper drop.
+- Furnace bank builder (shared with the single hall): `furnace_bank.py`.
 - New library blocks (generic): `copper_chest` (chest shape) and
-  `copper_golem` (a small stand-in figure, about 1.3 blocks tall).
+  `copper_golem` (a small stand-in figure, about 1.3 blocks tall);
+  `furnace`, `blast_furnace` (an `oriented` shape: front face on `facing`),
+  `hopper` (its own shape; `facing` = spout, `-y` = down) and `ladder`.
 
 ## Copper golem rules (RESEARCH) and the design rules they lead to
 
@@ -159,6 +163,93 @@ dropped. Open and overflow slots stay as golem chests: Open ones catch new
 items, and "Extra ..." ones take the same item as their main chest. The full
 list per house is on the building sheets.
 
+## Loft forge in store house 1 (furnace bank)
+
+A bank of 4 blast furnaces and 4 furnaces in the roof space of house 1
+(Ores, Copper & Redstone). The blast furnaces' output drops by hopper into
+**cell A's copper input chest**, and the golem sorts the ingots into the
+iron, gold and copper chests of bays 1.1 and 1.2. All numbers are ESTIMATE.
+
+**Why in the loft.** The forge's output has to reach the copper chest, which
+stands on the floor (g) in the cell wall. A hopper can only push down or
+sideways, so the bank must stand higher than the chest. In the 4-row storey,
+the input chest, input line, down hoppers, furnace and output hopper need 5
+rows, and the vestibule (2 deep) has no room for a 2-deep bank anyway. A
+forge shed at the lane mouth would block the 4-wide lane. The roof space
+over the ceiling slab is empty, and under the ridge it is 4 to 7 rows high.
+So the bank stands on the ceiling slab (the loft floor, g+6), and its output
+line runs in the top row of the slab. Nothing in the house moved, except
+the item frame over copper chest A, which moves 1 block left because the
+block behind it is now a hopper. A ladder goes up from the vestibule.
+
+**Where (house frame: u across the front, v from the lane inward).** The
+furnaces stand at u 6, v 6..13, facing +u, toward the ridge, where you
+stand (u 7..10). The fuel row is behind them at u 5. The blast furnaces are
+at v 6..9 (front) and the furnaces at v 10..13 (back). The ladder is at
+u 10, v 3, on the inside of the front wall, next to the door, through the
+ceiling slab. In the quarter, house 1 is the first house on the left of the
+lane mouth.
+
+**Hopper route.**
+
+1. Input: the ore barrel (g+9, over v 6) feeds the blast furnaces' input
+   line (g+8). The barrel for everything else (g+9, over v 10) feeds the
+   furnaces' line. The down hoppers (g+7) pull from the line and feed each
+   furnace from the top.
+2. Fuel: the fuel barrel (g+8, behind v 6) feeds the fuel line (g+7) behind
+   the furnaces. A side hopper at g+6 behind each furnace feeds its fuel
+   slot. Use coal or charcoal blocks.
+3. Blast furnace output: hoppers under the 4 blast furnaces (g+5, in the
+   ceiling slab) run to the **front** (-v). A hand-over hopper at (u 6, v 5)
+   points -u into a hopper drop at (u 5, v 5), which runs from g+5 down to
+   g+1 inside the cell wall and ends in **copper input chest A** (u 5, v 5,
+   g). Copper golem A takes the ingots out and puts them in the plain chest
+   that already holds that item: Iron (1.1.2), Gold (1.1.4), Copper
+   (1.2.3). Put a few ingots in each of those chests first, because cell A
+   has no Open (empty) chest to fall back on.
+4. Furnace output: hoppers under the 4 furnaces run to the **back** (+v)
+   into a barrel set flush in the loft floor at (u 6, v 14). Glass, stone,
+   charcoal or cooked food must not reach golem cell A, which has no chest
+   for them.
+
+Barrels, not chests, for the input, fuel and furnace output. Golems ignore
+barrels, so golem A can never drop items into the forge. The forge has no
+plain chests at all, so the golem rules still hold, even though the loft
+lies within the golem's 8-block vertical search.
+
+Watch: what golem A cannot place (e.g. nuggets from smelting tools in the
+blast furnace) has no target chest in cell A. Smelt tools in the plain
+furnaces instead, or keep an Open chest in cell A for leftovers.
+
+| Name | Value | Source |
+|---|---|---|
+| Forge house | store house 1 (Ores, Copper & Redstone) | ESTIMATE (brief) |
+| Furnaces | 4 blast furnaces (v 6..9) + 4 furnaces (v 10..13), one row, 8 long | ESTIMATE (brief) |
+| Row | u 6, on the loft floor (g+6), facing +u (toward the ridge) | ESTIMATE |
+| Fuel row | u 5: side hoppers g+6, fuel line g+7, fuel barrel g+8 | ESTIMATE |
+| Input | per group: down hoppers g+7, input line g+8, input barrel g+9 | ESTIMATE |
+| Output lines | g+5, in the top row of the ceiling slab; blast furnaces -> front, furnaces -> back | ESTIMATE |
+| Drop | hand-over hopper (u 6, v 5, g+5) + 5 hoppers at u 5, v 5, g+5..g+1, inside the cell wall | ESTIMATE |
+| Blast-furnace target | copper input chest of cell A (u 5, v 5, g) | brief |
+| Furnace target | barrel in the loft floor (u 6, v 14, g+5) | ESTIMATE |
+| Loft headroom | roof at g+10 over u 5, g+11 over u 6, g+12 over u 7..8 | derived (roof pitch) |
+| Access | ladder at u 10, v 3, g..g+5, through the ceiling slab | ESTIMATE |
+| Light | 1 lantern on the loft floor | ESTIMATE |
+
+| Count | |
+|---|---|
+| Blast furnaces / furnaces | 4 / 4 |
+| Hoppers | 46: 8 down, 8 input line, 8 side (fuel), 8 fuel line, 8 output, 1 hand-over, 5 drop |
+| Barrels | 4: 2 input, 1 fuel, 1 furnace output |
+| Chests | 0 new (the blast furnaces feed copper chest A, already counted) |
+
+The bank is the same builder as the single hall's rooftop forge
+(`furnace_bank.py`, `furnace_bank(...)`), so any other building can reuse
+it. **A sibling design may supersede this forge:** workshops over their
+material vaults (e.g. a blacksmith with blast furnaces over an ore vault, a
+stone workshop over a stone vault). In that case house 1 goes back to having
+no loft.
+
 ## Counts
 
 | | Single hall | Storage quarter |
@@ -168,6 +259,7 @@ list per house is on the building sheets.
 | Barrels | drop-off only | 264 (2 per slot = 248, + 16 in the two old stair bays) + 8 drop-off |
 | Copper input chests | - | 16 |
 | Copper golems | - | 16 (2 per house) |
+| Furnace bank | rooftop forge: 4 blast furnaces + 4 furnaces, 46 hoppers, 4 chests | loft forge in house 1: 4 blast furnaces + 4 furnaces, 46 hoppers, 4 barrels |
 | Item frames (slots) | 97 | 97 (+ 16 over the copper chests) |
 | Capacity | 248 x 54 = 13,392 stacks | 124 x 54 = 6,696 golem-sorted + 264 x 27 = 7,128 manual = 13,824 stacks |
 | Footprint | 2 x 3 plots (32 x 48), one 32 x 48 special module | 2 x 4 plots (32 x 64), 8 ordinary 16 x 16 modules |

@@ -14,6 +14,7 @@ Writes out/storage_vault_<view>.png:
     plan_sheet            plan with every slot code, plus the slot table
     section_side          side section through isles 3 and 7 (chest stacking, levels, stair)
     section_front         section through the hall, looking at the back-row entrances
+    furnace_bank          section through the rooftop forge and its hopper drop
 """
 import os
 import sys
@@ -25,6 +26,7 @@ sys.path.insert(0, HERE)
 
 from vault_plan import ISLES                          # noqa: E402
 from vault_palettes import OPTIONS, ACCENT_BLOCKS     # noqa: E402
+from furnace_bank import furnace_bank, drop           # noqa: E402
 from blockrender import World, render, iso, ortho, L, Style  # noqa: E402
 from blockrender.render import BG, INK, font          # noqa: E402
 from blockrender.palette import stairs_for            # noqa: E402
@@ -57,9 +59,24 @@ FRONT_ROW = [4, 3, 2, 1]  # SHEET: isles left -> right, near side of the hall
 DOOR_Z = (23, 24)        # CATALOG (connections 7): door slot at local 7-8 of the middle segment
 LANTERN_D = (4, 14)      # ESTIMATE: hanging lanterns over these aisle depths (bay dividers)
 
+# ---------------------------------------------------------------- rooftop forge (furnace bank)
+FORGE = True             # ESTIMATE (brief): furnace bank next to the storage; the hall has no
+#                          free wall for it, so it stands on the walk-on roof (see the .md)
+FORGE_GROUPS = (('blast_furnace', 4, '+'), ('furnace', 4, '+'))  # ESTIMATE (brief): 4 + 4,
+#                          one shared output line running +x
+FORGE_X = 27             # ESTIMATE: furnace row along the right (hill-side) parapet, x 27;
+#                          fuel row behind it at x 28; furnaces face -x (you stand at x <= 26)
+FORGE_Z0 = 30            # ESTIMATE: first furnace (blast group) at z 30; the 8 run -z to z 23
+COLLECT_Z = 22           # ESTIMATE: hopper drop + collection chest in the hall corner at
+#                          x 28, at the mouth of isle 1 (Ores, Copper & Redstone)
+
 # ---------------------------------------------------------------- render
 CUT_UP = 1                # cutaway keeps rows up to floor + 1 (the top chest) ...
 CUT_PITCH = 42            # ... seen a little steeper than iso, to look into the aisles
+CUT_SCALE = 24            # px per block on the cutaways
+FORGE_PITCH = 28          # forge close-up: a low view, to see the hopper lines in section ...
+FORGE_YAW = 62            # ... turned toward the furnace fronts (-x)
+FORGE_SCALE = 56          # px per block on the forge close-up
 PLAN_TOP = G + 1          # plan cut just above the top chest
 PLAN_SCALE = 60           # px per block on the plan sheet
 STYLE = Style(label_size=24, glow=0.35)
@@ -264,7 +281,31 @@ def build(opt):
         w.put(IN_X1, G, z, 'barrel')
         w.put(IN_X1, G + 1, z, 'barrel')
     info['stairs'] = stairs
+    if FORGE:
+        info['forge'] = build_forge(w)
+        info['gates'] |= info['forge']['cells']
     return w, info
+
+
+def build_forge(w):
+    """Rooftop forge: 4 blast furnaces + 4 furnaces on the walk-on roof along the
+    hill-side parapet, output line in the top row of the roof slab, then a
+    hopper drop through the roof slab into a collection chest in the hall
+    corner at isle 1."""
+    y = G + STOREY                                     # furnaces stand on the roof surface
+    bank = furnace_bank(w, (FORGE_X, y, FORGE_Z0), along='-z', back='+x', groups=FORGE_GROUPS)
+    out = bank['outlets'][-1]                          # one past the last furnace, in the slab
+    assert out == (FORGE_X, y - 1, COLLECT_Z), out
+    assert HALL_Z0 <= COLLECT_Z <= HALL_Z1 and FORGE_X + 1 == IN_X1
+    w.put(*out, 'hopper', facing='+x')                 # hand over to the drop column at x 28
+    col = [out] + drop(w, (IN_X1, y - 1, COLLECT_Z), G)  # hoppers y-1 .. G+1, pointing down
+    w.put(IN_X1, G, COLLECT_Z, 'chest', facing='-x')
+    lamps = [(FORGE_X, y, FORGE_Z0 + 1), (FORGE_X, y, COLLECT_Z - 1)]
+    for p in lamps:                                    # lanterns at the ends of the bank
+        w.put(*p, 'lantern')
+    cells = bank['cells'] | set(col) | {(IN_X1, G, COLLECT_Z)} | set(lamps)
+    return dict(bank=bank, drop=col, chest=(IN_X1, G, COLLECT_Z), cells=cells,
+                hoppers=bank['hoppers'] + len(col), y=y)
 
 
 def build_stair(w, P, stairs):
@@ -326,15 +367,65 @@ def cut(opt):
         L('Isle 1  Ores, Copper & Redstone (copper lintel)', isle_label_point(1), 'right'),
         L('Drop-off barrels', (IN_X1 + .5, top, DOOR_Z[1] + .5), 'right'),
     ]
+    if FORGE:
+        fg = info['forge']
+        b0, b1 = fg['bank']['groups']
+        labels += [
+            L('Rooftop forge: 4 blast furnaces + 4 furnaces (roof cut away)',
+              (FORGE_X, fg['y'] + 1, FORGE_Z0 - 2), 'right'),
+            L('Hopper drop into the collection chest at isle 1',
+              (IN_X1 + .5, G + 4.5, COLLECT_Z + .5), 'right'),
+        ]
     p = f'{OUT}_{opt}_cut.png'
     cw = gate_cut(w, info)
     render(cw, iso('front-left', pitch=CUT_PITCH), p, labels=labels, style=STYLE,
-           min_long_side=2000,
+           scale=CUT_SCALE,
            title=f'Storage vault, option {OPTIONS[opt]["name"]}: cut above the chests '
                  f'(isle gateways kept)',
            note=f'{OPTIONS[opt]["blurb"]}. 2 x 3 plots (32 x 48), 8 isles, '
                 f'{info["slots"]} slots, {info["chests"]} chest blocks.')
     return cw, w, info
+
+
+def forge_closeup():
+    """Section through the rooftop forge and the hopper drop (x >= FORGE_X,
+    z >= COLLECT_Z): the output line is cut open in the roof slab."""
+    w, info = build('A')
+    fg = info['forge']
+    bk = fg['bank']
+    b, f = bk['groups']
+    y = fg['y']
+    c = lambda p, dx=.5, dy=.5, dz=.5: (p[0] + dx, p[1] + dy, p[2] + dz)   # noqa: E731
+    labels = [
+        L('Input chest: ores and raw metal (blast furnaces)', c(b['input'], dy=.9), 'left'),
+        L('Input line: hoppers pointing along the row', c(b['line'][0], dx=0), 'left'),
+        L('Down hoppers: feed each furnace from the top', c(b['down'][0], dx=0), 'left'),
+        L('4 blast furnaces (ores -> ingots)', c(bk['at'](1), dx=0), 'left'),
+        L('Input chest: sand, cobble, logs, food... (furnaces)', c(f['input'], dy=.9), 'left'),
+        L('4 furnaces', c(bk['at'](6), dx=0, dy=.3), 'right'),
+        L('Output hoppers in the roof slab, one line to the drop',
+          c(b['output'][0], dx=0, dy=.6), 'left'),
+        L('Hand-over hopper (points +x)', c(fg['drop'][0], dz=0), 'left'),
+        L('Hopper drop through the roof slab and down the hall corner',
+          c(fg['drop'][3], dz=0), 'left'),
+        L('Collection chest in the hall, at the mouth of isle 1', c(fg['chest'], dx=0, dy=.4),
+          'left'),
+        L('Fuel chest (coal or charcoal blocks)', c(bk['fuel']['chest'], dy=.9), 'right'),
+        L('Fuel line behind the furnaces', c(bk['fuel']['line'][1], dx=1), 'right'),
+        L('Side hoppers: fuel into the back of each furnace', c(bk['fuel']['side'][1], dx=1),
+          'right'),
+        L('Walk-on roof (g+6) on a 2-thick roof slab', (FORGE_X + .5, y, FORGE_Z0 + 3.5), 'right'),
+        L('Hall (4 wide), drop-off barrels', (IN_X1 + .5, G + 1.5, DOOR_Z[1] + .5), 'right'),
+    ]
+    render(w, iso('front-left', yaw=FORGE_YAW, pitch=FORGE_PITCH), f'{OUT}_furnace_bank.png',
+           clip={'x': (FORGE_X, None), 'z': (COLLECT_Z, FORGE_Z0 + 4)}, labels=labels,
+           style=STYLE, scale=FORGE_SCALE,
+           title='Storage vault: rooftop forge, section through the hopper lines',
+           note=f'{bk["kinds"]["blast_furnace"]} blast furnaces + {bk["kinds"]["furnace"]} furnaces, '
+                f'{fg["hoppers"]} hoppers ({bk["hoppers"]} in the bank, {len(fg["drop"])} in the drop), '
+                '2 input chests, 1 fuel chest, 1 collection chest.\n'
+                'Section at x 27 (the furnace row) and z 22 (the hall corner). '
+                'Everything the 8 furnaces make ends in the one collection chest.')
 
 
 def compare(worlds):
@@ -510,6 +601,16 @@ def plan_sheet():
         L('Stair well: stair bays 3.4 + 2.4 + the partition', (st['x1'] + 0.5, PLAN_TOP,
                                                                 st['z0'] + 0.5), 'right'),
         L('Drop-off barrels', (IN_X1 + 0.5, PLAN_TOP, DOOR_Z[0] + 0.5), 'right'),
+    ]
+    if FORGE:
+        labels += [
+            L(f'Rooftop forge on the roof above x {FORGE_X}-{FORGE_X + 1}, z {COLLECT_Z + 1}-'
+              f'{FORGE_Z0}: 4 blast furnaces + 4 furnaces', (FORGE_X + 1, PLAN_TOP, FORGE_Z0 - 1),
+              'right'),
+            L('Hopper drop from the forge + collection chest', (IN_X1 + 0.88, PLAN_TOP,
+                                                               COLLECT_Z + 0.1), 'right'),
+        ]
+    labels += [
         L('Bay divider (frame pilaster)', (isle_x(3) + 4.5, PLAN_TOP, zd('back', 4) + 0.5), 'right'),
         L('Front of the castle (downhill)', (X1 - 4, G - 1, Z0 + 0.5), 'right'),
         L('Hill side: earth up to the roof', (X1 - 0.5, ROOF + 1, Z1 - 6), 'right'),
@@ -559,6 +660,9 @@ def sections():
           'right'),
         L('Hill backfill', (xc + 1, ROOF, Z1 - 0.5), 'left'),
     ]
+    if FORGE:
+        labels.append(L('Rooftop forge (behind the cut, at x 27-28): see furnace_bank',
+                        (FORGE_X + .5, G + STOREY + 1.5, FORGE_Z0 - 3), 'right'))
     render(w, ortho('left'), f'{OUT}_section_side.png', clip={'x': (xc, None)}, labels=labels,
            title='Side section through isles 3 (front row) and 7 (back row), looking at their '
                  'right-hand chest walls', **fmt)
@@ -573,7 +677,10 @@ def sections():
     labels += [L('Partition, 2 thick (frame-material jamb)', (isle_x(2) + ISLE_W + 1, G + 1.5, BACK_Z0),
                  'right'),
                L('Chest wall seen end-on', (isle_x(0) + .5, G + 1, BACK_Z0), 'left'),
-               L('Walk-on roof (g+6)', (IN_X1 - 2, ROOF + 2, BACK_Z0), 'right')]
+               L('Walk-on roof (g+6)', (IN_X1 - 6, ROOF + 2, BACK_Z0), 'right')]
+    if FORGE:
+        labels.append(L('Rooftop forge, seen end-on (input chests on top)',
+                        (FORGE_X + .5, G + STOREY + 3.5, BACK_Z0), 'right'))
     render(w, ortho('front'), f'{OUT}_section_front.png', clip={'z': (zc, None)}, labels=labels,
            title='Section through the hall, looking at the back-row isle entrances (accent lintels)',
            **fmt)
@@ -589,6 +696,8 @@ def main():
     compare(paths)
     plan_sheet()
     sections()
+    if FORGE:
+        forge_closeup()
 
 
 if __name__ == '__main__':

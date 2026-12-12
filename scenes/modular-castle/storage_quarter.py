@@ -16,6 +16,7 @@ Writes out/storage_quarter_<view>.png:
     plan                     top-down of the quarter: buildings, cells, lane
     plan_buildings_1-4       each store house's cells with every slot code,
     plan_buildings_5-8       plus its slot table
+    furnace_bank             section through the loft forge of store house 1
 
 Coordinates: one store house is drawn in a canonical frame (u across its
 front, left -> right; v from the front inward; front faces -z) and then
@@ -32,6 +33,7 @@ sys.path.insert(0, HERE)
 from vault_plan import ISLES                          # noqa: E402
 from vault_palettes import OPTIONS, ACCENT_BLOCKS     # noqa: E402
 from storage_vault import fit_text, _hex              # noqa: E402
+from furnace_bank import furnace_bank, drop           # noqa: E402
 from blockrender import World, render, iso, ortho, L, Style  # noqa: E402
 from blockrender.render import BG, INK, font          # noqa: E402
 
@@ -72,6 +74,18 @@ GABLE_MARK_UP = 7        # ESTIMATE: accent band in both gables at floor + 7 (se
 EAVES = 1                # ESTIMATE: 1-row roof overhang at the sides and the front (none at
 #                          the back: the back wall is in the plot's edge row)
 
+# ---------------------------------------------------------------- loft forge (furnace bank)
+FORGE_HOUSE = 1          # ESTIMATE (brief): the bank sits in store house 1 (Ores, Copper &
+#                          Redstone) so the blast furnaces feed cell A's copper input chest
+FORGE_GROUPS = (('blast_furnace', 4, '-'),   # ESTIMATE (brief): 4 blast furnaces, output to
+                ('furnace', 4, '+'))         # the front (-v) = the copper chest; 4 furnaces,
+#                                              output to the back (+v) = a loft-floor barrel
+FORGE_U = 6              # ESTIMATE: furnace row in the loft at u 6 (fuel row u 5), facing +u,
+#                          i.e. towards the ridge where the loft is tallest (you stand at u 7-10)
+FORGE_V0 = 6             # ESTIMATE: first blast furnace at v 6; the 8 furnaces fill v 6..13
+LADDER_U = 10            # ESTIMATE: ladder from the vestibule (u 10, v 3, on the front wall,
+#                          next to the door) up through the ceiling slab into the loft
+
 # ---------------------------------------------------------------- quarter
 LEFT_COL = [1, 2, 3, 4]  # ESTIMATE: isles front -> back on the left of the lane
 RIGHT_COL = [5, 6, 7, 8]  # ESTIMATE: facing them across the lane (pairs 1-5 .. 4-8 as on the sheet)
@@ -83,6 +97,9 @@ CUT_HOUSE = 1            # quarter view: this store house is shown with its roof
 CUT_UP = 2               # cutaway keeps rows up to floor + 2 (frame band, item frames)
 CUT_PITCH = 46           # close-up seen steeper than iso, to look into the cells
 CUT_SCALE = 64           # px per block, close-up
+FORGE_PITCH = 26         # forge close-up: a low view from the front-right ...
+FORGE_YAW = 58           # ... turned toward the furnace fronts (+u)
+FORGE_SCALE = 60         # px per block, forge close-up
 QUARTER_PITCH = 50       # the quarter is seen down the lane, from above
 QUARTER_YAW = 22         # small yaw: look along the lane so it shows between the houses
 QUARTER_SCALE = 24       # px per block, quarter view
@@ -236,6 +253,9 @@ def store_house(n, opt):
                             info.setdefault('stair_barrels', []).append((u, v))
     w.put(DOOR_U[0] - 1, G + CORNICE_UP, VEST_V[0], 'lantern', hanging=True)
     w.put(DOOR_U[1] + 1, G + CORNICE_UP, VEST_V[0], 'lantern', hanging=True)
+    if n == FORGE_HOUSE:
+        info['forge'] = loft_forge(w, cells(n)[0])
+        info['gates'] |= info['forge']['cells']
 
     # front: 2-wide door, trim surround, windows, accent lintel, torches
     w.fill(DOOR_U[0] - 1, G, v0, DOOR_U[1] + 1, G + 2, v0, P['trim'])
@@ -267,6 +287,34 @@ def store_house(n, opt):
             w.put(u, G + GABLE_MARK_UP, v, acc, facing='-z' if v == v0 else '+z', half='top')
     info['ridge_y'] = WALL_TOP + half - 1
     return w, info
+
+
+def loft_forge(w, cell_a):
+    """Furnace bank in the loft of the store house (the roof space over the
+    2-thick ceiling slab). Blast furnaces: output hoppers in the slab run to the
+    front, hand over to a hopper drop inside the cell wall, which ends in cell
+    A's copper input chest: the golem sorts the ingots. Furnaces: output to a
+    barrel set in the loft floor. Input, fuel and collection are barrels, which
+    golems ignore."""
+    y = CEIL + 2                                          # loft floor = top of the ceiling slab
+    bank = furnace_bank(w, (FORGE_U, y, FORGE_V0), along='+z', back='-x', groups=FORGE_GROUPS,
+                        input_block='barrel', fuel_block='barrel')
+    cu, cv = cell_a['cu']
+    blast, furn = bank['groups']
+    assert blast['outlet'] == (cu + 1, y - 1, cv), blast['outlet']
+    w.put(*blast['outlet'], 'hopper', facing='-x')        # hand-over, in the slab over the cell wall
+    col = [blast['outlet']] + drop(w, (cu, y - 1, cv), G)  # down the cell wall into the copper chest
+    w.remove(cu, G + 1, cv - 1)                           # its item frame moves 1 left (the block
+    w.put(cu - 1, G + 1, cv - 1, 'item_frame', open=True, facing='+z')  # behind is a hopper now)
+    w.put(*furn['outlet'], 'barrel')                      # furnace output, flush in the loft floor
+    ladder = [(LADDER_U, yy, VEST_V[0]) for yy in range(G, CEIL + 2)]
+    for p in ladder:
+        w.put(*p, 'ladder', open=True, facing='-z')
+    lamp = (FORGE_U + 3, y, FORGE_V0 + 3)
+    w.put(*lamp, 'lantern')
+    cells_ = bank['cells'] | set(col) | {furn['outlet'], lamp} | set(ladder)
+    return dict(bank=bank, drop=col, copper=(cu, G, cv), barrel=furn['outlet'], ladder=ladder,
+                cells=cells_, hoppers=bank['hoppers'] + len(col), y=y)
 
 
 # ---------------------------------------------------------------- placing houses on the quarter
@@ -315,6 +363,7 @@ def quarter(opt, roof_off=CUT_HOUSE):
     P = OPTIONS[opt]
     w = World()
     tot = dict(chests=0, barrels=0, frames=0, slots=0, copper=0, golems=0)
+    keys = list(tot)
     # ground: grass at G-1; lane paved; 2-wide gravel paths along the seams between houses
     for x in range(QX):
         for z in range(QZ):
@@ -334,8 +383,10 @@ def quarter(opt, roof_off=CUT_HOUSE):
             local.blocks = {p: b for p, b in local.blocks.items()
                             if p[1] <= G + CUT_UP or p in info['gates']}
         place(w, local, n)
-        for k in tot:
+        for k in keys:
             tot[k] += info[k]
+        if 'forge' in info:
+            tot['forge'] = info['forge']
     # drop-off at the lane mouth: unsorted-loot barrels either side, lanterns on top
     for x in LANE_X:
         for z in range(DROP_Z[0], DROP_Z[1] + 1):
@@ -365,6 +416,11 @@ def quarter_iso(opt):
                         house_label_point(n, roofed), 'left'))
     for n in RIGHT_COL:
         labels.append(L(f"{n}  {I[n]['name']}", house_label_point(n), 'right'))
+    if CUT_HOUSE == FORGE_HOUSE:
+        b0 = tot['forge']['bank']['groups'][0]
+        labels.append(L('Loft forge in house 1: 4 blast furnaces + 4 furnaces (roof cut away)',
+                        to_world(FORGE_HOUSE, b0['input'][0] + .5, b0['input'][1] + 1,
+                                 b0['input'][2] + .5), 'left'))
     labels.append(L('Lane, 4 wide: every store house door opens onto it',
                     (MOD, G, 9.5), 'right'))
     p = f'{OUT}_{opt}_iso.png'
@@ -384,7 +440,13 @@ def quarter_iso(opt):
 def house_cut(opt, n=CUT_HOUSE):
     w, info = store_house(n, opt)
     cw = World()
-    cw.blocks = {p: b for p, b in w.blocks.items() if p[1] <= G + CUT_UP or p in info['gates']}
+    # the loft forge would float over cell A here: keep only its parts inside the cut (the
+    # top of the hopper drop) and the ladder; the forge has its own close-up (furnace_bank)
+    hide = set()
+    if 'forge' in info:
+        hide = info['forge']['cells'] - set(info['forge']['ladder'])
+    cw.blocks = {p: b for p, b in w.blocks.items()
+                 if p[1] <= G + CUT_UP or (p in info['gates'] and p not in hide)}
     # ground around the house
     for u in range(MOD):
         for v in range(MOD):
@@ -418,6 +480,14 @@ def house_cut(opt, n=CUT_HOUSE):
                                                        FRONT_V - .5), 'right'),
         L('Door from the lane (2 wide)', (DOOR_U[1] + .5, G + 1, FRONT_V), 'right'),
     ]
+    if n == FORGE_HOUSE:
+        fg = info['forge']
+        b0 = fg['bank']['groups'][0]
+        labels += [
+            L('Hopper drop from the loft forge (above, not shown): ingots into copper chest A',
+              (fg['drop'][-1][0] + .5, fg['drop'][-1][1] + 1, fg['drop'][-1][2] + .5), 'left'),
+            L('Ladder up to the loft forge', (LADDER_U + .5, G + 3.5, VEST_V[0] + .1), 'right'),
+        ]
     p = f'{OUT}_{opt}_cut.png'
     render(cw, iso('front-left', pitch=CUT_PITCH), p, labels=labels, style=STYLE,
            scale=CUT_SCALE,
@@ -427,6 +497,51 @@ def house_cut(opt, n=CUT_HOUSE):
                 'pitched deepslate-tile roof (removed here).\n'
                 'Each cell: 1 copper input chest in the vestibule wall (filled from the '
                 'vestibule, emptied by the golem from inside), 8 double chests, 1 golem.')
+
+
+def forge_closeup(opt='B', n=FORGE_HOUSE):
+    """Section through the loft forge of store house n: cut on the furnace row
+    (u <= FORGE_U) and behind the front wall (v >= 3), roof removed, seen from
+    the front-right so the furnace fronts and the hopper drop show."""
+    w, info = store_house(n, opt)
+    w.blocks = {p: b for p, b in w.blocks.items() if b.name != ROOF_MAT}
+    fg = info['forge']
+    cu = fg['copper']
+    for y in range(G, CEIL + 1):                       # cut the cell wall open beside the drop
+        p = (cu[0] + 1, y, cu[2])
+        if p not in fg['cells']:
+            w.remove(*p)
+    bk = fg['bank']
+    b, f = bk['groups']
+    c = lambda p, dx=.5, dy=.5, dz=.5: (p[0] + dx, p[1] + dy, p[2] + dz)   # noqa: E731
+    labels = [
+        L('Input barrel: raw ores (blast furnaces)', c(b['input'], dy=.9), 'left'),
+        L('Fuel barrel (coal or charcoal blocks)', c(bk['fuel']['chest'], dy=.9), 'left'),
+        L('Input line: hoppers along the row', c(b['line'][0], dx=1), 'left'),
+        L('Fuel line + side hoppers behind the furnaces', c(bk['fuel']['line'][0], dz=.2), 'left'),
+        L('4 blast furnaces: output runs to the FRONT', c(bk['at'](1), dx=1), 'left'),
+        L('Output hoppers in the ceiling slab (loft floor)', c(b['output'][1], dx=1, dy=.6),
+          'left'),
+        L('Hand-over hopper (points -u) in the slab', c(fg['drop'][0], dx=1), 'left'),
+        L('Hopper drop inside the cell wall (wall cut open here)', c(fg['drop'][3], dx=.8),
+          'left'),
+        L('Copper input chest, cell A: the golem sorts the ingots', c(cu, dx=.9, dy=.4), 'left'),
+        L('Input barrel: sand, cobble, logs... (furnaces)', c(f['input'], dy=.9), 'right'),
+        L('Down hoppers: feed each furnace from the top', c(f['down'][1], dx=1), 'right'),
+        L('4 furnaces: output runs to the BACK', c(bk['at'](6), dx=1), 'right'),
+        L('Furnace output barrel, set in the loft floor', c(fg['barrel'], dy=.95), 'right'),
+        L('Golem cell A (bays 1.1 + 1.2)', (cu[0] - 1, G + 1.5, CELL_V0 + 7.5), 'right'),
+    ]
+    k = bk['kinds']
+    render(w, iso('front-right', yaw=FORGE_YAW, pitch=FORGE_PITCH), f'{OUT}_furnace_bank.png',
+           clip={'x': (None, FORGE_U), 'z': (VEST_V[0], None)}, labels=labels, style=STYLE,
+           scale=FORGE_SCALE,
+           title=f'Store house {n}: loft forge over golem cell A, section through the hopper lines',
+           note=f"{k['blast_furnace']} blast furnaces + {k['furnace']} furnaces, {fg['hoppers']} "
+                f"hoppers ({bk['hoppers']} in the bank, {len(fg['drop'])} hand-over + drop), "
+                '2 input barrels, 1 fuel barrel, 1 output barrel (golems ignore barrels).\n'
+                'Blast furnace output -> copper input chest of cell A -> the golem puts the '
+                'ingots into the iron / gold / copper chests of bays 1.1 and 1.2.')
 
 
 def P_ground(u, v):
@@ -471,8 +586,10 @@ def quarter_plan():
     A = cells(1)[0]
     labels = [
         L('Drop-off barrels (lane mouth)', (LANE_X[0] + .5, top, DROP_Z[0] + .5), 'left'),
-        L('Copper input chest (one per cell)', to_world(1, A['cu'][0] + .5, top, A['cu'][1] + .5),
-          'left'),
+        L('Copper input chest (one per cell). House 1, cell A: also fed by the loft forge',
+          to_world(1, A['cu'][0] + .5, top, A['cu'][1] + .5), 'left'),
+        L('Ladder up to the loft forge (house 1 only)', to_world(FORGE_HOUSE, LADDER_U + .5, top,
+                                                                 VEST_V[0] + .3), 'left'),
         L('Store-house door (2 wide, local 7-8)', to_world(1, DOOR_U[0] + .2, top, FRONT_V + .5),
           'left'),
         L('2-wide seam path between houses', (6, top - 1, MOD - .5), 'left'),
@@ -484,7 +601,8 @@ def quarter_plan():
     p = f'{OUT}_plan.png'
     render(w, ortho('top'), p, clip={'y': (None, top)}, labels=labels, style=STYLE,
            scale=PLAN_SCALE, overlay=draw,
-           title='Storage quarter plan, cut through the chest row: 8 store houses, 16 golem cells',
+           title='Storage quarter plan, cut through the chest row: 8 store houses, 16 golem cells '
+                 '(+ the loft forge over house 1, not shown)',
            note='Left of the lane isles 1-4, right 5-8 (front to back), so the sheet pairs 1-5, '
                 '2-6, 3-7, 4-8 face each other as in the old hall.\n'
                 'Each house: cell A = bays 1 + 2, cell B = bays 3 + 4. Slot codes per house: see '
@@ -618,7 +736,8 @@ def main():
     for opt in ('B', 'A'):
         tot = quarter_iso(opt)
         house_cut(opt)
-    print('totals', tot)
+    print('totals', {k: v for k, v in tot.items() if k != 'forge'})
+    forge_closeup()
     quarter_plan()
     building_sheet([1, 2, 3, 4], '1-4')
     building_sheet([5, 6, 7, 8], '5-8')

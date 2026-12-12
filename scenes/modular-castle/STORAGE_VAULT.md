@@ -11,10 +11,12 @@ CATALOG or SHEET.
   `vault_palettes.py`. Layout data: `vault_plan.py` (transcribed from the
   sheet's PLAN data).
 - Run: `python -m blockrender scenes/modular-castle/storage_vault.py`
+- Furnace bank builder (shared with the storage quarter): `furnace_bank.py`.
 - Renders (`out/`): `storage_vault_A_cut`, `_B_cut`, `_C_cut` (cutaways),
   `_compare` (A/B/C side by side), `_plan_sheet` (plan with every slot code
   plus the slot table), `_section_side` (chest stacking and levels),
-  `_section_front` (the accent lintels over the back-row entrances).
+  `_section_front` (the accent lintels over the back-row entrances),
+  `_furnace_bank` (section through the rooftop forge and its hopper drop).
 
 ## Footprint: 2 x 3 plots (32 x 48), not 2 x 2
 
@@ -161,6 +163,77 @@ The geometry is the same for all three options. Only the role palette in
 | Capacity | 248 x 54 = 13,392 stacks |
 | Item frames | 97 (the 27 "Open" slots have none) |
 | Overflow / Open slots | as on the sheet (see the slot table on the plan sheet) |
+
+## Rooftop forge (furnace bank)
+
+A bank of 4 blast furnaces and 4 furnaces whose output runs by hopper
+straight into a chest in the vault. All numbers are ESTIMATE.
+
+**Why on the roof.** The hall has no free wall: both long sides are isle
+entrances and partition ends, the left end has the door, and the right end
+is only 4 cells wide between the chest columns of isles 1 and 5. The storey
+is 4 clear rows, and a bank with an input chest, an input line, down
+hoppers and furnaces needs all 4 of them. Its output line then has to sit
+in the floor, so the collection chest would have to be sunk into the floor
+too. On the walk-on roof the bank gets a full 8 furnaces with automatic fuel.
+The output line runs in the top row of the roof slab, and gravity does the
+rest: a hopper drop goes down through the slab into a normal chest on the
+hall floor. Nothing inside the vault moved. The footprint is still 32 x 48.
+The roof is the upper terrace (the stair in bays 3.4 + 2.4 comes up onto
+it), so the forge is an open-air forge yard on that terrace. This matches
+the idea of workshops standing over storage.
+
+**Where.** The furnaces stand along the right-hand (hill-side) parapet at
+x 27, z 23..30, facing -x, so you work at them from x 26 and below. The
+fuel row is behind them at x 28. The blast furnaces are at z 30..27 and
+the furnaces at z 26..23. The drop and the collection chest are in the hall
+corner at x 28, z 22, at the mouth of isle 1 (Ores, Copper & Redstone),
+next to the drop-off barrels.
+
+**Hopper route.**
+
+1. Input: each group has its own input chest at g+9, on top of its first
+   furnace's input line. Ores go in the blast-furnace chest (z 30).
+   Sand, cobble, logs and the like go in the furnace chest (z 26).
+2. Each input line runs at g+8 along the row (-z), and its last hopper
+   points down. A down hopper at g+7 over each furnace pulls from the line
+   hopper above it and feeds the furnace from the top.
+3. Fuel: the fuel chest (g+8, behind z 30) feeds a fuel line at g+7
+   behind the furnaces. A side hopper at g+6 behind each furnace pulls from
+   it and feeds the fuel slot. Use coal or charcoal blocks. Lava buckets
+   also work, and the empty buckets come out with the output.
+4. Output: a hopper under each furnace, at g+5 (the top row of the roof
+   slab), pulls the finished items. The line runs -z under all 8 furnaces
+   to z 22. A hand-over hopper there points +x into the drop.
+5. Drop: hoppers at x 28, z 22, from g+5 down to g+1, all pointing down,
+   end in the **collection chest** at (28, g, 22) in the hall.
+
+Both groups share the output line, so everything ends up in one chest. Sort
+it into isle 1 (ingots) and the other isles by hand. In Bedrock the chest
+opens with the hopper above it. It is a single chest: place it after slot
+1.1.2's double chest next to it, so it does not join that one.
+
+| Name | Value | Source |
+|---|---|---|
+| Furnaces | 4 blast furnaces + 4 furnaces in one row, 8 long | ESTIMATE (brief) |
+| Row | x 27, z 23..30, on the roof surface (g+6), facing -x | ESTIMATE |
+| Fuel row | x 28 behind the furnaces: side hoppers g+6, fuel line g+7, fuel chest g+8 | ESTIMATE |
+| Input | per group: down hoppers g+7, input line g+8, input chest g+9 | ESTIMATE |
+| Output line | g+5, in the top row of the roof slab, under the furnaces | ESTIMATE |
+| Drop | hand-over hopper (27, g+5, 22) + 5 hoppers at x 28, g+5..g+1 | ESTIMATE |
+| Collection chest | single chest at (28, g, 22), hall corner at isle 1 | ESTIMATE |
+| Bank size | 2 x 8 blocks, 4 rows above the roof (g+6..g+9), + 1 row in the slab | derived |
+| Lights | 2 lanterns at the ends of the row | ESTIMATE |
+
+| Count | |
+|---|---|
+| Blast furnaces / furnaces | 4 / 4 |
+| Hoppers | 46: 8 down, 8 input line, 8 side (fuel), 8 fuel line, 8 output, 1 hand-over, 5 drop |
+| Chests | 4: 2 input, 1 fuel, 1 collection |
+
+The same bank is used by the storage quarter (`furnace_bank.py`). A sibling
+design (workshops over their material vaults, e.g. a blacksmith over an ore
+vault) may replace this forge later.
 
 ## Notes and open points
 
