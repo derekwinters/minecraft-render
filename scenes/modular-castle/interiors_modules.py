@@ -61,7 +61,7 @@ HALL_FIRES = (5, 10)        # fire breasts on the back wall (z 7), each right un
 HALL_TABLES = ((6, 9), (3, 6))   # long tables: x range, table rows z
 HALL_BEAMS = (6, 9)         # tie beams (chandeliers) at these x, row g + 11
 # ---------------------------------------------------------------- wall towers (ESTIMATE)
-CORNER_LADDER = (2, -2)     # kit v4: ladder in the tower's outer-face corner (kit builds it)
+CORNER_LADDER = (K.CORNER_IN - 1, -K.CORNER_OUT + 1)   # kit v5 (8 x 8): (3, -2), the kit's ladder in the outer-face corner
 CORNER_BARRELS = ((-2, -2), (-1, -2), (-2, -1))   # store: barrels 2 high
 INTERVAL_LADDER = (17, -2)  # kit: interval tower ladder (kit builds it)
 # ---------------------------------------------------------------- chapel (ESTIMATE)
@@ -407,7 +407,7 @@ def corner_tower(w, cx0, cz0, g, p, n=K.TOWER_STOREYS):
             ('Barrel + candle', pt(-2, up + 1.2, 1), 'left'),
             ('Crafting table', pt(0, up + 1, -2), 'right'),
             ('Lantern', pt(0, up + 3.3, 0), 'right'),
-            ('Ladder to the deck', pt(2, up + 2, -2), 'right'),
+            ('Ladder to the deck', pt(CORNER_LADDER[0], up + 2, CORNER_LADDER[1]), 'right'),
             ('Way in from both walk doors (walls cut away)', pt(2, up, 2), 'right')],
            {'x': (x0, x1 - 1), 'z': (z0, z1 - 1), 'y': (up - 2, up + CLEAR - 1)},
            cam='back-right')
@@ -416,7 +416,7 @@ def corner_tower(w, cx0, cz0, g, p, n=K.TOWER_STOREYS):
         ('Chest, barrel + candle', pt(-2, up + 1, 0.5), 'left'),
         ('2-block floor (g+4, g+5)', pt(-2, up - 1, 2), 'left'),
         ('Ground: store (barrels, chests, hay)', pt(-2, g + 1.5, -1), 'left'),
-        ('Ladder (kit) in the outer corner', pt(2, g + 2, -2), 'right'),
+        ('Ladder (kit) in the outer corner', pt(CORNER_LADDER[0], g + 2, CORNER_LADDER[1]), 'right'),
         ('Ladder through the deck slab', pt(2, deck - 1, -2), 'right'),
         ('Way in from both walk doors (g+6, cut away)', pt(2, up, 2), 'right'),
         ('Way in from the ground door (cut away)', pt(2, g, 2), 'right'),

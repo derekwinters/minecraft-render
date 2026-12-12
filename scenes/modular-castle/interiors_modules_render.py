@@ -58,7 +58,7 @@ NOTE = ('Every floor 2 blocks thick (USER); storey 6 = slab 2 + clear 4 (AGREED)
 PALETTE = dict(gatehouse='light', great_hall='light', corner_tower='light',
                interval_tower='light', chapel='dark')
 TITLES = dict(gatehouse='Gatehouse (13 x 7 body)', great_hall='Great hall (13 x 8)',
-              corner_tower='Corner tower (7 x 7, 2 storeys + deck)',
+              corner_tower='Corner tower (8 x 8, 2 storeys + deck)',
               interval_tower='Interval tower (5 x 6)',
               chapel='Chapel: nave 7 x 12 + octagonal bell tower 7 x 7')
 
@@ -206,7 +206,7 @@ def towers(report, closeups):
     w, ci = build('corner_tower')
     x0, x1, z0, z1 = ci['box']
     cut(w, ci, 'corner_tower_cut', {'x': (None, x1 - 1), 'z': (None, z1 - 1)}, auto(ci['labels']),
-        'Corner tower (7 x 7, 2 storeys + deck): cutaway from the ward, the two inner walls '
+        'Corner tower (8 x 8, 2 storeys + deck): cutaway from the ward, the two inner walls '
         '(with the walk doors) and the curtains removed', cam='back-right')
     pt, F = ci['pt'], ci['F']
     cb = (x0 - 1, x1 + 3, z0 - 1, z1 + 3)
@@ -215,7 +215,8 @@ def towers(report, closeups):
           ('Ground door (kit, inner corner)', pt(3, G, 3), 'right')]
     cu = [("Worker's bunk: bed", pt(-1.5, F, -2), 'left'), ('Chest', pt(-2, F, 0), 'left'),
           ('Barrel + candle', pt(-2, F + 1, 1), 'left'),
-          ('Crafting table', pt(0, F, -2), 'right'), ('Ladder to the deck', pt(2, F, -2), 'right'),
+          ('Crafting table', pt(0, F, -2), 'right'),
+          ('Ladder to the deck', pt(M.CORNER_LADDER[0], F, M.CORNER_LADDER[1]), 'right'),
           ('Walk doors (curtain)', pt(2, F, 2), 'right')]
     p1 = plan(w, ci, 'corner_tower_plan_ground', G, cb, cg, 'Corner tower ground: store')
     p2 = plan(w, ci, 'corner_tower_plan_1', F, cb, cu,
