@@ -50,6 +50,8 @@ def furnace_bank(w, origin, along='+x', back='+z', groups=GROUPS, fuel=FUEL,
     back    side of the fuel row; the furnaces face the other way.
     groups  [(kind, n, out)] in row order; out '+' or '-' = which end of the
             group its output line runs to.
+    input_block  container over each group's first line hopper, or None (a
+            low room: the player fills the first line hopper directly).
     Returns a dict with the cells of every part (for labels) and counts.
     """
     x0, y, z0 = origin
@@ -84,9 +86,11 @@ def furnace_bank(w, origin, along='+x', back='+z', groups=GROUPS, fuel=FUEL,
             hopper(at(k, dy=2), along if k < b else '-y')              # input line
             # output line under the furnace, towards the outlet end
             hopper(at(k, dy=-1), along if out == '+' else OPP[along])
-        put(at(a, dy=3), input_block, facing=front)                 # input chest
-        info['containers'] += 1
-        g['input'] = at(a, dy=3)
+        if input_block:                                               # input chest
+            put(at(a, dy=3), input_block, facing=front)
+            info['containers'] += 1
+        g['input'] = at(a, dy=3) if input_block else at(a, dy=2)      # None: fill the first
+        #                                                               line hopper by hand
         g['line'] = (at(a, dy=2), at(b, dy=2))
         g['down'] = (at(a, dy=1), at(b, dy=1))
         g['output'] = (at(a, dy=-1), at(b, dy=-1))
