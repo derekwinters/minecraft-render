@@ -1222,3 +1222,697 @@ def lectern_top():
     t[3:13, 3:13, :3] = (232, 222, 196)
     t[3:13, 7:9, :3] = (110, 70, 40)
     return done(t)
+
+
+# ---------------------------------------------------------------- farm: crops and flowers
+def _sprite():
+    return np.zeros((N, N, 4), np.float32)
+
+
+def _leafy(t, rng, top_row, color, dark):
+    """Low leafy crop tufts from top_row down to the ground."""
+    for c in range(1, N - 1, 3):
+        top = top_row + rng.integers(0, 3)
+        t[top:, c, :3] = dark
+        t[top:, c, 3] = 255
+        for r in range(top, N, 2):
+            for cc in (c - 1, c + 1):
+                if 0 <= cc < N:
+                    t[r, cc, :3] = color
+                    t[r, cc, 3] = 255
+    return t
+
+
+def carrots():
+    """Carrot crop: feathery green tops with orange shoulders at the soil."""
+    rng = rng_for('carrots')
+    t = _leafy(_sprite(), rng, 5, (88, 160, 52), (62, 122, 38))
+    for c in range(1, N - 1, 3):
+        t[13:N, c - 1:c + 2, :3] = (232, 122, 32)
+        t[13:N, c - 1:c + 2, 3] = 255
+    noise(t, rng, 7)
+    return done(t)
+
+
+def potatoes():
+    """Potato crop: broad dark-green leaves, a few pale flowers."""
+    rng = rng_for('potatoes')
+    t = _leafy(_sprite(), rng, 6, (70, 140, 48), (48, 104, 34))
+    for c in range(1, N - 1, 6):
+        t[6:8, c:c + 2, :3] = (236, 232, 214)
+        t[6:8, c:c + 2, 3] = 255
+    noise(t, rng, 7)
+    return done(t)
+
+
+def beetroots():
+    """Beetroot crop: green leaves on red stems, red root tops at the soil."""
+    rng = rng_for('beetroots')
+    t = _leafy(_sprite(), rng, 5, (72, 150, 56), (150, 36, 48))
+    for c in range(1, N - 1, 3):
+        t[14:N, c - 1:c + 2, :3] = (128, 24, 40)
+        t[14:N, c - 1:c + 2, 3] = 255
+    noise(t, rng, 6)
+    return done(t)
+
+
+def pumpkin_stem():
+    """Attached stem / vine: low curling green runners."""
+    rng = rng_for('pumpkin_stem')
+    t = _sprite()
+    for r in range(8, N):
+        c = int(7 + 4 * np.sin(r * 0.7))
+        t[r, c:c + 2, :3] = (92, 138, 44)
+        t[r, c:c + 2, 3] = 255
+    for r0, c0 in ((9, 3), (12, 10), (14, 5)):
+        t[r0:r0 + 2, c0:c0 + 3, :3] = (70, 124, 40)
+        t[r0:r0 + 2, c0:c0 + 3, 3] = 255
+    noise(t, rng, 6)
+    return done(t)
+
+
+def _flower(head, centre, name):
+    rng = rng_for(name)
+    t = _sprite()
+    yy, xx = np.mgrid[0:N, 0:N]
+    for cx, top in ((4, 5), (11, 7)):
+        stem = (np.abs(xx - cx) <= 0.5) & (yy >= top)
+        t[stem, :3] = (64, 128, 40); t[stem, 3] = 255
+        h = (yy - top) ** 2 + (xx - cx) ** 2 <= 5
+        t[h, :3] = head; t[h, 3] = 255
+        t[top, cx, :3] = centre
+    leaf = (yy >= 12) & (np.abs(xx - 7.5) <= (yy - 11) * 1.2)
+    t[leaf, :3] = (76, 140, 48); t[leaf, 3] = 255
+    noise(t, rng, 6)
+    return done(t)
+
+
+def poppy():
+    return _flower((206, 32, 34), (30, 24, 20), 'poppy')
+
+
+def dandelion():
+    return _flower((246, 214, 40), (220, 160, 20), 'dandelion')
+
+
+def cornflower():
+    return _flower((70, 106, 214), (40, 60, 150), 'cornflower')
+
+
+def pumpkin_side():
+    """Pumpkin: orange with darker vertical ribs."""
+    rng = rng_for('pumpkin_side')
+    t = solid((214, 124, 28))
+    noise(t, rng, 6)
+    for c in (0, 4, 8, 12):
+        t[:, c, :3] -= 36
+        t[:, c + 1, :3] += 12
+    t[0, :, :3] -= 18; t[-1, :, :3] -= 24
+    return done(t)
+
+
+def pumpkin_top():
+    rng = rng_for('pumpkin_top')
+    t = solid((206, 118, 26))
+    noise(t, rng, 6)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.maximum(np.abs(yy - 7.5), np.abs(xx - 7.5))
+    t[d > 6.5, :3] -= 24
+    t[6:10, 6:10, :3] = (96, 120, 40)
+    t[7:9, 7:9, :3] = (70, 92, 30)
+    return done(t)
+
+
+def melon_side():
+    """Melon: green with pale lighter stripes."""
+    rng = rng_for('melon_side')
+    t = solid((84, 140, 40))
+    noise(t, rng, 6)
+    for c in range(1, N, 4):
+        t[:, c:c + 2, :3] = (150, 186, 70)
+        t[:, c:c + 2, :3] += rng.uniform(-6, 6)
+    t[0, :, :3] -= 16; t[-1, :, :3] -= 22
+    return done(t)
+
+
+def melon_top():
+    rng = rng_for('melon_top')
+    t = solid((96, 150, 46))
+    noise(t, rng, 6)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(yy - 7.5, xx - 7.5)
+    t[(d > 3) & (d < 4.5), :3] = (150, 186, 70)
+    t[(d > 6) & (d < 7.5), :3] = (150, 186, 70)
+    return done(t)
+
+
+def mud():
+    rng = rng_for('mud')
+    t = blobs((70, 58, 52), [(60, 50, 46), (82, 68, 60), (56, 46, 42)], rng, count=14,
+              rmin=1.0, rmax=2.4)
+    noise(t, rng, 4)
+    return done(t)
+
+
+# ---------------------------------------------------------------- farm: utility blocks
+def compost():
+    rng = rng_for('compost')
+    t = blobs((86, 62, 34), [(64, 46, 26), (106, 80, 44), (74, 96, 40)], rng, count=20,
+              rmin=0.6, rmax=1.4)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def composter_side():
+    """Composter: vertical oak slats with dark gaps and a top/bottom rail."""
+    rng = rng_for('composter_side')
+    t = solid((150, 112, 62))
+    noise(t, rng, 5)
+    for c in range(0, N, 4):
+        t[:, c, :3] = (82, 58, 30)
+    t[0:2, :, :3] = (120, 88, 48); t[-2:, :, :3] = (120, 88, 48)
+    t[0, :, :3] += 16
+    return done(t)
+
+
+def beehive_side():
+    """Beehive: light planks with a darker honey-coloured band."""
+    rng = rng_for('beehive_side')
+    t = planks((196, 160, 96), (130, 98, 54), rng)
+    t[6:10, :, :3] = (210, 156, 52)
+    t[6, :, :3] += 14
+    t[9, :, :3] -= 26
+    return done(t)
+
+
+def beehive_front():
+    t = beehive_side().astype(np.float32)
+    t[8:12, 5:11, :3] = (40, 28, 16)                 # entrance hole
+    t[8, 5:11, :3] = (24, 16, 10)
+    return done(t)
+
+
+def beehive_top():
+    rng = rng_for('beehive_top')
+    t = solid((182, 146, 84))
+    noise(t, rng, 5)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.maximum(np.abs(yy - 7.5), np.abs(xx - 7.5))
+    for r in (2.5, 5):
+        t[(d > r - 0.5) & (d < r + 0.5), :3] = (140, 106, 56)
+    t[d > 7, :3] -= 20
+    return done(t)
+
+
+def trapdoor(base, dark, name):
+    """Plank trapdoor: framed boards with two small window holes."""
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, 5)
+    t[0, :, :3] = dark; t[-1, :, :3] = dark; t[:, 0, :3] = dark; t[:, -1, :3] = dark
+    for r in (5, 10):
+        t[r, :, :3] = dark
+    t[2:4, 3:6, 3] = 0
+    t[2:4, 10:13, 3] = 0
+    return done(t)
+
+
+def oak_trapdoor():
+    return trapdoor((166, 132, 80), (96, 72, 40), 'oak_trapdoor')
+
+
+def dark_oak_trapdoor():
+    return trapdoor((72, 47, 24), (38, 24, 12), 'dark_oak_trapdoor')
+
+
+def cauldron():
+    """Dark iron with a lighter rim and rivets."""
+    rng = rng_for('cauldron')
+    t = solid((62, 62, 66))
+    noise(t, rng, 6)
+    t[0:2, :, :3] = (88, 88, 94)
+    t[13:16, 4:12, 3] = 0                            # gap between the feet
+    for c in (3, 12):
+        t[4, c, :3] = (110, 110, 116)
+    return done(t)
+
+
+# ---------------------------------------------------------------- farm animals (block figures)
+def _coat(base, spots, name, count=6, rmin=1.5, rmax=3.2):
+    rng = rng_for(name)
+    t = blobs(base, spots, rng, count=count, rmin=rmin, rmax=rmax) if spots else solid(base)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def cow_coat():
+    return _coat((70, 50, 36), [(226, 222, 214)], 'cow_coat', count=5)
+
+
+def cow_face():
+    return _coat((236, 232, 224), [(70, 50, 36)], 'cow_face', count=2, rmin=2, rmax=3)
+
+
+def sheep_wool():
+    return _coat((228, 226, 218), [(208, 206, 198), (240, 238, 232)], 'sheep_wool',
+                 count=14, rmin=0.8, rmax=1.6)
+
+
+def sheep_face():
+    return _coat((156, 128, 106), None, 'sheep_face')
+
+
+def pig_skin():
+    return _coat((236, 152, 150), [(222, 136, 136)], 'pig_skin', count=4, rmin=1, rmax=2)
+
+
+def pig_snout():
+    t = solid((214, 112, 118))
+    t[6:10, 4:6, :3] = (120, 52, 60); t[6:10, 10:12, :3] = (120, 52, 60)
+    return done(t)
+
+
+def chicken_feathers():
+    return _coat((242, 242, 238), [(226, 226, 220)], 'chicken', count=6, rmin=1, rmax=2)
+
+
+def beak():
+    return done(solid((232, 166, 40)))
+
+
+def wattle():
+    return done(solid((204, 34, 34)))
+
+
+def horse_coat():
+    return _coat((132, 82, 44), [(118, 72, 38)], 'horse_coat', count=6)
+
+
+def horse_mane():
+    return _coat((52, 36, 24), None, 'horse_mane')
+
+
+def hoof():
+    return done(solid((58, 50, 44)))
+
+
+# ---------------------------------------------------------------- more flowers
+def _stem_leaves(t, cx, top, rng, leaf=(76, 140, 48)):
+    yy, xx = np.mgrid[0:N, 0:N]
+    stem = (np.abs(xx - cx) <= 0.5) & (yy >= top)
+    t[stem, :3] = (64, 128, 40); t[stem, 3] = 255
+    lf = (yy >= 11) & (np.abs(xx - cx) <= (yy - 10) * 0.9)
+    t[lf, :3] = leaf; t[lf, 3] = 255
+    return t
+
+
+def _tulip(petal, name):
+    """Tulip: one cup-shaped head with a notched top on a tall stem."""
+    rng = rng_for(name)
+    t = _stem_leaves(_sprite(), 7.5, 6, rng)
+    t[3:7, 6:10, :3] = petal; t[3:7, 6:10, 3] = 255
+    t[2, 6, :3] = petal; t[2, 6, 3] = 255
+    t[2, 9, :3] = petal; t[2, 9, 3] = 255
+    t[2, 7:9, 3] = 0
+    t[3:7, 6, :3] = np.array(petal) * 0.78
+    t[3, 7:9, :3] = np.minimum(np.array(petal) + 40, 255)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def red_tulip():
+    return _tulip((214, 40, 36), 'red_tulip')
+
+
+def orange_tulip():
+    return _tulip((236, 128, 34), 'orange_tulip')
+
+
+def pink_tulip():
+    return _tulip((236, 150, 190), 'pink_tulip')
+
+
+def white_tulip():
+    return _tulip((236, 236, 228), 'white_tulip')
+
+
+def allium():
+    """Allium: a round purple ball of florets on a tall bare stem."""
+    rng = rng_for('allium')
+    t = _stem_leaves(_sprite(), 7.5, 5, rng)
+    yy, xx = np.mgrid[0:N, 0:N]
+    ball = (yy - 3.5) ** 2 + (xx - 7.5) ** 2 <= 9
+    t[ball, :3] = (168, 96, 206); t[ball, 3] = 255
+    for r, c in ((2, 6), (3, 9), (5, 7), (4, 5)):
+        t[r, c, :3] = (206, 150, 236)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def oxeye_daisy():
+    """Oxeye daisy: white petals round a yellow centre."""
+    rng = rng_for('oxeye_daisy')
+    t = _stem_leaves(_sprite(), 7.5, 7, rng)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = (yy - 4.5) ** 2 + (xx - 7.5) ** 2
+    t[d <= 10, :3] = (240, 240, 232); t[d <= 10, 3] = 255
+    t[d <= 2.2, :3] = (236, 190, 40)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def lily_of_the_valley():
+    """Lily of the valley: broad leaves and an arched stem with white bells."""
+    rng = rng_for('lily_of_the_valley')
+    t = _sprite()
+    yy, xx = np.mgrid[0:N, 0:N]
+    lf = (yy >= 7) & (np.abs(xx - 5) <= (yy - 6) * 0.45)
+    t[lf, :3] = (60, 136, 52); t[lf, 3] = 255
+    lf2 = (yy >= 9) & (np.abs(xx - 11) <= (yy - 8) * 0.4)
+    t[lf2, :3] = (70, 150, 58); t[lf2, 3] = 255
+    for c, r in ((6, 3), (7, 3), (8, 3), (9, 4), (10, 5)):
+        t[r, c, :3] = (64, 128, 40); t[r, c, 3] = 255
+    for c, r in ((7, 4), (9, 5), (10, 6), (11, 7)):
+        t[r:r + 2, c, :3] = (246, 246, 240); t[r:r + 2, c, 3] = 255
+    noise(t, rng, 5)
+    return done(t)
+
+
+def azure_bluet():
+    """Azure bluet: a low tuft with small pale four-petal flowers."""
+    rng = rng_for('azure_bluet')
+    t = _sprite()
+    for cx in (3, 7, 12):
+        top = 7 + cx % 3
+        t[top:, cx, :3] = (70, 132, 44); t[top:, cx, 3] = 255
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            t[top - 1 + dr, cx + dc, :3] = (226, 232, 240); t[top - 1 + dr, cx + dc, 3] = 255
+        t[top - 1, cx, :3] = (230, 200, 60); t[top - 1, cx, 3] = 255
+    noise(t, rng, 5)
+    return done(t)
+
+
+def blue_orchid():
+    """Blue orchid: sky-blue star flowers on a leafy stem."""
+    return _flower((60, 170, 224), (30, 110, 170), 'blue_orchid')
+
+
+# ---------------------------------------------------------------- storage / redstone-free utility
+def ladder():
+    """Ladder: two side rails and five rungs; transparent between."""
+    rng = rng_for('ladder')
+    t = np.zeros((N, N, 4), np.float32)
+    wood = (150, 114, 64)
+    t[:, 1:3, :3] = wood; t[:, 1:3, 3] = 255
+    t[:, 13:15, :3] = wood; t[:, 13:15, 3] = 255
+    for r in (1, 5, 9, 13):
+        t[r:r + 2, 3:13, :3] = (166, 128, 74); t[r:r + 2, 3:13, 3] = 255
+        t[r + 1, 3:13, :3] = (112, 84, 44)
+    t[:, 1, :3] += 14; t[:, 14, :3] -= 18
+    noise(t, rng, 5)
+    return done(t)
+
+
+def _chest_wood(name):
+    rng = rng_for(name)
+    t = solid((160, 110, 48))
+    noise(t, rng, 6)
+    for r in (4, 9, 14):
+        t[r, :, :3] = (110, 72, 30)
+    t[0, :, :3] = (82, 54, 24); t[-1, :, :3] = (82, 54, 24)
+    t[:, 0, :3] = (82, 54, 24); t[:, -1, :3] = (82, 54, 24)
+    return t
+
+
+def hopper():
+    """Hopper: dark iron plates with rivet dots and a lighter rim."""
+    rng = rng_for('hopper')
+    t = solid((70, 70, 76))
+    noise(t, rng, 5)
+    t[0:2, :, :3] = (96, 96, 104)
+    t[:, 0, :3] -= 16; t[:, -1, :3] -= 16
+    for c in (3, 8, 12):
+        t[4, c, :3] = (120, 120, 128)
+    return done(t)
+
+
+def hopper_inside():
+    rng = rng_for('hopper_inside')
+    t = solid((44, 44, 48))
+    noise(t, rng, 4)
+    t[6:10, 6:10, :3] = (24, 24, 28)
+    return done(t)
+
+
+def bee_nest_side():
+    """Bee nest: straw-yellow comb layers with darker bands."""
+    rng = rng_for('bee_nest_side')
+    t = solid((214, 170, 70))
+    noise(t, rng, 7)
+    for r in (3, 8, 13):
+        t[r, :, :3] = (166, 116, 40)
+    for r, c in ((5, 3), (6, 11), (10, 6), (11, 13), (1, 8)):
+        t[r, c, :3] = (240, 206, 110)
+    return done(t)
+
+
+def bee_nest_front():
+    t = bee_nest_side().astype(np.float32)
+    t[7:11, 5:11, :3] = (52, 34, 16)
+    t[7, 5:11, :3] = (30, 20, 10)
+    return done(t)
+
+
+def bee_nest_top():
+    rng = rng_for('bee_nest_top')
+    t = solid((200, 158, 64))
+    noise(t, rng, 6)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(yy - 7.5, xx - 7.5)
+    t[(d > 2.5) & (d < 3.5), :3] = (150, 106, 40)
+    t[(d > 5.5) & (d < 6.5), :3] = (150, 106, 40)
+    return done(t)
+
+
+def honey_block():
+    """Honey block: translucent amber with a lighter inner square."""
+    t = solid((236, 158, 36), 215)
+    t[2:14, 2:14, :3] = (248, 186, 60)
+    t[0, :, :3] = (200, 120, 20); t[-1, :, :3] = (200, 120, 20)
+    t[:, 0, :3] = (200, 120, 20); t[:, -1, :3] = (200, 120, 20)
+    return done(t)
+
+
+# ---------------------------------------------------------------- more animals
+def black_wool_coat():
+    return _coat((44, 42, 46), [(34, 32, 36), (58, 56, 60)], 'black_wool_coat',
+                 count=14, rmin=0.8, rmax=1.6)
+
+
+def bee_body():
+    """Bee: yellow with black stripes."""
+    t = solid((238, 192, 50))
+    for c in (4, 5, 10, 11):
+        t[:, c, :3] = (40, 30, 24)
+    return done(t)
+
+
+def bee_wing():
+    return done(solid((226, 238, 246), 200))
+
+
+# ---------------------------------------------------------------- forestry: logs, leaves, saplings
+def birch_log_side():
+    """Birch bark: off-white with short black horizontal dashes."""
+    rng = rng_for('birch_log')
+    t = solid((218, 214, 200))
+    noise(t, rng, 6)
+    for _ in range(9):
+        r, c = rng.integers(0, N), rng.integers(0, N - 3)
+        n = rng.integers(2, 5)
+        t[r, c:c + n, :3] = (44, 42, 38)
+        if rng.random() < .5 and r + 1 < N:
+            t[r + 1, c + 1:c + n - 1, :3] = (70, 66, 60)
+    return done(t)
+
+
+def birch_log_top():
+    return _log_top((214, 210, 196), (200, 176, 128), (170, 146, 100), 'birch_log_top')
+
+
+def jungle_log_side():
+    """Jungle bark: warm brown with a few green moss flecks."""
+    rng = rng_for('jungle_log')
+    t = _log_side((120, 92, 48), (84, 62, 30), 'jungle_log').astype(np.float32)
+    for _ in range(6):
+        r, c = rng.integers(0, N, 2)
+        t[r, c, :3] = (88, 110, 44)
+    return done(t)
+
+
+def jungle_log_top():
+    return _log_top((110, 84, 44), (178, 130, 84), (150, 104, 64), 'jungle_log_top')
+
+
+def cherry_log_side():
+    return _log_side((62, 36, 40), (40, 22, 28), 'cherry_log')
+
+
+def cherry_log_top():
+    return _log_top((58, 34, 38), (220, 156, 150), (186, 120, 118), 'cherry_log_top')
+
+
+def stripped_oak_log_side():
+    rng = rng_for('stripped_oak_log')
+    t = solid((182, 146, 90))
+    noise(t, rng, 5)
+    for c in range(1, N, 4):
+        t[:, c, :3] -= 16
+    return done(t)
+
+
+def stripped_oak_log_top():
+    return _log_top((170, 136, 82), (190, 154, 98), (156, 122, 72), 'stripped_oak_log_top')
+
+
+def stripped_spruce_log_side():
+    rng = rng_for('stripped_spruce_log')
+    t = solid((142, 104, 62))
+    noise(t, rng, 5)
+    for c in range(1, N, 4):
+        t[:, c, :3] -= 14
+    return done(t)
+
+
+def stripped_spruce_log_top():
+    return _log_top((132, 96, 58), (150, 112, 70), (118, 84, 50), 'stripped_spruce_log_top')
+
+
+def birch_leaves():
+    return _leaves((112, 150, 70), [(92, 128, 56), (136, 170, 86), (80, 112, 50)], 'birch_leaves')
+
+
+def spruce_leaves():
+    return _leaves((48, 84, 56), [(36, 66, 44), (62, 100, 68), (28, 54, 36)], 'spruce_leaves')
+
+
+def dark_oak_leaves():
+    return _leaves((46, 96, 30), [(34, 74, 22), (60, 116, 40), (26, 60, 18)], 'dark_oak_leaves')
+
+
+def jungle_leaves():
+    t = _leaves((54, 136, 36), [(40, 112, 26), (76, 160, 50), (34, 96, 22)], 'jungle_leaves')
+    t = t.astype(np.float32)
+    rng = rng_for('jungle_leaves_fruit')
+    for _ in range(2):                         # a few cocoa-brown specks
+        r, c = rng.integers(1, N - 1, 2)
+        t[r:r + 2, c, :3] = (150, 92, 40)
+    return done(t)
+
+
+def _sapling(stem, leaf, dark, name, shape='round'):
+    """Sapling sprite: a thin stem with a small crown. shape: 'round',
+    'cone' (spruce), 'fan' (jungle), 'blossom' (cherry: pink buds)."""
+    rng = rng_for(name)
+    t = _sprite()
+    yy, xx = np.mgrid[0:N, 0:N]
+    st = (np.abs(xx - 7.5) <= 0.6) & (yy >= 8)
+    t[st, :3] = stem; t[st, 3] = 255
+    if shape == 'cone':
+        m = (yy >= 2) & (yy <= 11) & (np.abs(xx - 7.5) <= (yy - 1) * 0.55)
+    elif shape == 'fan':
+        m = ((yy - 6) ** 2 / 9 + (xx - 7.5) ** 2 / 36 <= 1) & (yy >= 3)
+    else:
+        m = (yy - 5.5) ** 2 + (xx - 7.5) ** 2 <= 16
+    t[m, :3] = leaf; t[m, 3] = 255
+    d = m & (rng.random((N, N)) < 0.3)
+    t[d, :3] = dark
+    if shape == 'blossom':
+        b = m & (rng.random((N, N)) < 0.35)
+        t[b, :3] = (244, 170, 204)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def oak_sapling():
+    return _sapling((104, 78, 44), (72, 132, 46), (48, 98, 30), 'oak_sapling')
+
+
+def birch_sapling():
+    return _sapling((206, 202, 190), (118, 160, 70), (88, 128, 52), 'birch_sapling')
+
+
+def spruce_sapling():
+    return _sapling((76, 52, 30), (50, 92, 58), (34, 68, 42), 'spruce_sapling', 'cone')
+
+
+def dark_oak_sapling():
+    return _sapling((60, 42, 24), (52, 104, 32), (32, 74, 20), 'dark_oak_sapling')
+
+
+def jungle_sapling():
+    return _sapling((120, 92, 48), (60, 146, 40), (40, 112, 26), 'jungle_sapling', 'fan')
+
+
+def cherry_sapling():
+    return _sapling((62, 36, 40), (96, 150, 64), (70, 120, 48), 'cherry_sapling', 'blossom')
+
+
+def podzol_top():
+    """Podzol: rusty brown needle litter with dark flecks."""
+    rng = rng_for('podzol_top')
+    t = blobs((122, 84, 40), [(96, 62, 28), (146, 104, 54), (84, 54, 26)], rng, count=22,
+              rmin=0.5, rmax=1.3)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def podzol_side():
+    rng = rng_for('podzol_side')
+    t = dirt().astype(np.float32)
+    depth = rng.integers(2, 4, N)
+    for c in range(N):
+        t[:depth[c], c, :3] = (112, 76, 36)
+    return done(t)
+
+
+def coarse_dirt():
+    rng = rng_for('coarse_dirt')
+    t = blobs((112, 80, 54), [(90, 64, 42), (134, 98, 66), (110, 104, 98), (80, 56, 38)], rng,
+              count=26, rmin=0.5, rmax=1.2)
+    noise(t, rng, 7)
+    return done(t)
+
+
+def log_pile_end():
+    """Stacked log ends: four round ends with rings on dark bark gaps."""
+    rng = rng_for('log_pile_end')
+    t = solid((56, 40, 24))
+    yy, xx = np.mgrid[0:N, 0:N]
+    for cy, cx in ((4, 4), (4, 11.5), (11.5, 4), (11.5, 11.5)):
+        d = np.hypot(yy - cy + .5, xx - cx + .5)
+        t[d <= 3.6, :3] = (98, 72, 42)
+        t[d <= 2.9, :3] = (176, 140, 88)
+        t[(d > 1.4) & (d <= 1.9), :3] = (140, 108, 64)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def log_pile_side():
+    """Logs lying along the face: horizontal bark stripes."""
+    t = _log_side((108, 84, 52), (76, 58, 34), 'log_pile_side')
+    t = np.transpose(t, (1, 0, 2)).copy()
+    t[7:9, :, :3] = (52, 38, 22)
+    return t
+
+
+def flower_pot():
+    rng = rng_for('flower_pot')
+    t = solid((150, 76, 50))
+    noise(t, rng, 6)
+    t[0:2, :, :3] = (172, 92, 62)
+    return done(t)
+
+
+def iron_axe_head():
+    return done(solid((182, 182, 190)))

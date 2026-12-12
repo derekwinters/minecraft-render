@@ -118,7 +118,11 @@ Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
 `carpet`, `bed` (place with `World.bed(x, y, z, name, facing)`; facing points
 foot -> head), `chest` (latch on the `facing` side), `trapdoor` (`half`, or
 `open=True` against its `facing` side), `armor_stand`, `banner`, `enchanting_table`
-(with a floating book), `bell` (hangs under a beam along `axis`) and `lectern`.
+(with a floating book), `bell` (hangs under a beam along `axis`), `lectern`,
+`crop` (four-plane crop rows), `front` (full block with a `front` texture on its
+`facing` side), `fence_gate` (`axis`, `open`), `composter`, `cauldron` (a `fill`
+texture gives contents), `animal` (low-poly farm animal figure; `facing` = head
+direction), `ladder`, `hopper`, `log_pile`, `chopping_block` and `pot`.
 `cross` sprites glow faintly if the material is emissive (amethyst clusters). A full block with a
 `top` texture (logs, barrels) lies on its side with `axis='x'` or `axis='z'`. `stairs_for(block)` and `cracked_for(block)`
 look up a block's stair and cracked variants (`STAIRS_FOR`, `CRACKED_FOR`). For

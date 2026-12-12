@@ -299,3 +299,78 @@ block('enchanting_table', {'top': T.enchanting_table_top, 'side': T.enchanting_t
 block('bell', {'all': T.bell, 'beam': T.dark_oak_log_side}, shape='bell', opaque=False)
 block('lectern', {'side': T.dark_oak_planks, 'top': T.lectern_top}, shape='lectern',
       opaque=False)
+# --------------------------------------------------------------- farm: crops, flowers, produce
+block('carrots', T.carrots, shape='crop', opaque=False, outline=False)
+block('potatoes', T.potatoes, shape='crop', opaque=False, outline=False)
+block('beetroots', T.beetroots, shape='crop', opaque=False, outline=False)
+block('pumpkin_stem', T.pumpkin_stem, shape='cross', opaque=False, outline=False)
+block('poppy', T.poppy, shape='cross', opaque=False, outline=False)
+block('dandelion', T.dandelion, shape='cross', opaque=False, outline=False)
+block('cornflower', T.cornflower, shape='cross', opaque=False, outline=False)
+block('pumpkin', {'side': T.pumpkin_side, 'top': T.pumpkin_top})
+block('melon', {'side': T.melon_side, 'top': T.melon_top})
+block('mud', T.mud)
+block('red_tulip', T.red_tulip, shape='cross', opaque=False, outline=False)
+block('orange_tulip', T.orange_tulip, shape='cross', opaque=False, outline=False)
+block('pink_tulip', T.pink_tulip, shape='cross', opaque=False, outline=False)
+block('white_tulip', T.white_tulip, shape='cross', opaque=False, outline=False)
+block('allium', T.allium, shape='cross', opaque=False, outline=False)
+block('oxeye_daisy', T.oxeye_daisy, shape='cross', opaque=False, outline=False)
+block('lily_of_the_valley', T.lily_of_the_valley, shape='cross', opaque=False, outline=False)
+block('azure_bluet', T.azure_bluet, shape='cross', opaque=False, outline=False)
+block('blue_orchid', T.blue_orchid, shape='cross', opaque=False, outline=False)
+
+# --------------------------------------------------------------- farm: utility blocks
+block('composter', {'all': T.composter_side, 'fill': T.compost}, shape='composter', opaque=False)
+block('beehive', {'side': T.beehive_side, 'front': T.beehive_front, 'top': T.beehive_top},
+      shape='front')
+block('oak_fence_gate', T.oak_planks, shape='fence_gate', opaque=False)
+block('spruce_fence_gate', T.spruce_planks, shape='fence_gate', opaque=False)
+block('oak_trapdoor', T.oak_trapdoor, shape='trapdoor', opaque=False)
+block('dark_oak_trapdoor', T.dark_oak_trapdoor, shape='trapdoor', opaque=False)
+block('cauldron', T.cauldron, shape='cauldron', opaque=False)
+block('water_cauldron', {'all': T.cauldron, 'fill': T.water}, shape='cauldron', opaque=False)
+block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
+block('hopper', {'all': T.hopper, 'inside': T.hopper_inside}, shape='hopper', opaque=False)
+block('bee_nest', {'side': T.bee_nest_side, 'front': T.bee_nest_front, 'top': T.bee_nest_top},
+      shape='front')
+block('honey_block', T.honey_block, translucent=True, opaque=False)
+
+# --------------------------------------------------------------- farm animals (block figures)
+block('cow', {'body': T.cow_coat, 'head': T.cow_coat, 'face': T.cow_face, 'leg': T.cow_coat,
+              'horn': T.calcite}, shape='animal', opaque=False)
+block('sheep', {'body': T.sheep_wool, 'head': T.sheep_face, 'leg': T.sheep_face},
+      shape='animal', opaque=False)
+block('pig', {'body': T.pig_skin, 'head': T.pig_skin, 'face': T.pig_snout, 'leg': T.pig_skin},
+      shape='animal', opaque=False)
+block('chicken', {'body': T.chicken_feathers, 'head': T.chicken_feathers, 'face': T.beak,
+                  'horn': T.wattle, 'leg': T.beak}, shape='animal', opaque=False)
+block('horse', {'body': T.horse_coat, 'head': T.horse_coat, 'face': T.horse_mane,
+                'leg': T.horse_coat}, shape='animal', opaque=False)
+block('black_sheep', {'body': T.black_wool_coat, 'head': T.horse_mane, 'leg': T.horse_mane}, shape='animal', opaque=False)
+block('bee', {'body': T.bee_body, 'face': T.horse_mane, 'wing': T.bee_wing},
+      shape='animal', opaque=False)
+
+# --------------------------------------------------------------- forestry: logs, leaves, saplings
+block('birch_log', {'side': T.birch_log_side, 'top': T.birch_log_top})
+block('jungle_log', {'side': T.jungle_log_side, 'top': T.jungle_log_top})
+block('cherry_log', {'side': T.cherry_log_side, 'top': T.cherry_log_top})
+block('stripped_oak_log', {'side': T.stripped_oak_log_side, 'top': T.stripped_oak_log_top})
+block('stripped_spruce_log', {'side': T.stripped_spruce_log_side, 'top': T.stripped_spruce_log_top})
+block('birch_leaves', T.birch_leaves)
+block('spruce_leaves', T.spruce_leaves)
+block('dark_oak_leaves', T.dark_oak_leaves)
+block('jungle_leaves', T.jungle_leaves)
+block('oak_sapling', T.oak_sapling, shape='cross', opaque=False, outline=False)
+block('birch_sapling', T.birch_sapling, shape='cross', opaque=False, outline=False)
+block('spruce_sapling', T.spruce_sapling, shape='cross', opaque=False, outline=False)
+block('dark_oak_sapling', T.dark_oak_sapling, shape='cross', opaque=False, outline=False)
+block('jungle_sapling', T.jungle_sapling, shape='cross', opaque=False, outline=False)
+block('cherry_sapling', T.cherry_sapling, shape='cross', opaque=False, outline=False)
+block('podzol', {'top': T.podzol_top, 'side': T.podzol_side, 'bottom': T.dirt})
+block('coarse_dirt', T.coarse_dirt)
+block('log_pile', {'side': T.log_pile_side, 'top': T.log_pile_side, 'end': T.log_pile_end},
+      shape='log_pile')
+block('chopping_block', {'side': T.oak_log_side, 'top': T.oak_log_top, 'handle': T.oak_planks,
+                         'head': T.iron_axe_head}, shape='chopping_block', opaque=False)
+block('flower_pot', T.flower_pot, shape='pot', opaque=False)
