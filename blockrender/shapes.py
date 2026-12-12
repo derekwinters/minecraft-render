@@ -814,16 +814,19 @@ def s_brewing_stand(world, pos, b, mat, cam):
 
 
 def s_item_frame(world, pos, b, mat, cam):
-    """Item frame on the `wall` side of its cell, showing icon `item`
-    (a texture key 'item:<name>' of the material). item='map' fills the
-    frame with a map, like a filled map in the game."""
+    """Item frame on the `wall` side of its cell (wall='-y' lies flat on the
+    block below, e.g. a barrel lid), showing icon `item` (a texture key
+    'item:<name>' of the material). item='map' fills the frame with a map,
+    like a filled map in the game."""
     w = b.get('wall', '+z')
     th = 1 / 16
     a0, a1 = 2 / 16, 14 / 16
     item = b.get('item')
     if item == 'map':
         a0, a1 = 0, 1
-    if w in ('+z', '-z'):
+    if w == '-y':
+        lo, hi = (a0, 0, a0), (a1, th, a1)
+    elif w in ('+z', '-z'):
         z0, z1 = (1 - th, 1) if w == '+z' else (0, th)
         lo, hi = (a0, a0, z0), (a1, a1, z1)
     else:
@@ -836,6 +839,10 @@ def s_item_frame(world, pos, b, mat, cam):
         s0, s1 = 3 / 16, 13 / 16
         e = s1 - s0
         off = th + 0.01
+        if w == '-y':
+            q.append(Quad(o + (s0, off, s1), (e, 0, 0), (0, 0, -e),
+                          mat.texture('item:' + item), outline=False, two_sided=True))
+            return q
         if w == '+z':
             p0, e1 = (s0, s1, 1 - off), (e, 0, 0)
         elif w == '-z':
@@ -933,3 +940,139 @@ def block_quads(world, pos, b, cam):
         # fast path: fully enclosed blocks emit nothing
         pass
     return SHAPES[shape](world, pos, b, mat, cam)
+
+
+def _ax(b, lo, hi):
+    """Swap x and z of a box given for axis 'x' when the block's axis is 'z'."""
+    if b.get('axis', 'x') == 'z':
+        return (lo[2], lo[1], lo[0]), (hi[2], hi[1], hi[0])
+    return lo, hi
+
+
+def s_bottles(world, pos, b, mat, cam):
+    """Decor: up to three small potion bottles standing in a row along `axis`."""
+    q = []
+    n = int(b.get('count', 3))
+    keys = ('a', 'b', 'c')[:n]
+    for i, k in enumerate(keys):
+        c = (i + 1) / (n + 1)
+        lo, hi = _ax(b, (c - .09, 0, .41), (c + .09, .32, .59))
+        q += box(world, pos, mat, b, lo, hi, tex=mat.texture(k), cull=False)
+        lo, hi = _ax(b, (c - .04, .32, .46), (c + .04, .42, .54))
+        q += box(world, pos, mat, b, lo, hi, tex=mat.texture('neck'), cull=False)
+    return q
+
+
+SHAPES['bottles'] = s_bottles
+
+
+def s_copper_golem(world, pos, b, mat, cam):
+    """Copper golem stand-in: a small figure about 1 block tall (body, legs,
+    big head with a face on the `facing` side, lightning-rod antenna)."""
+    facing = b.get('facing', '-z')
+    body, face = mat.texture('all'), mat.texture('face')
+    parts = [((.30, 0, .38), (.45, .25, .62), body),                       # legs
+             ((.55, 0, .38), (.70, .25, .62), body),
+             ((.26, .25, .32), (.74, .62, .68), body),                     # body
+             ((.14, .30, .44), (.26, .58, .56), body),                     # arms
+             ((.74, .30, .44), (.86, .58, .56), body),
+             ((.20, .62, .24), (.80, 1.0, .76), body),                     # head
+             ((.46, 1.0, .46), (.54, 1.22, .54), body),                    # rod
+             ((.42, 1.22, .42), (.58, 1.32, .58), body)]
+    look = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[facing]
+    q = []
+    for i, (lo, hi, tex) in enumerate(parts):
+        lo, hi = _turn(lo, hi, look)
+        ft = {facing: face} if i == 5 else None
+        q += box(world, pos, mat, b, lo, hi, tex=tex, face_tex=ft, cull=False)
+    return q
+
+
+def s_portal(world, pos, b, mat, cam):
+    """Nether portal sheet filling its cell, thin across `axis` ('x': the
+    sheet runs along x; 'z': along z). Glows a little (material emissive)."""
+    lo, hi = ((0, 0, 6 / 16), (1, 1, 10 / 16)) if b.get('axis', 'x') == 'x' else \
+        ((6 / 16, 0, 0), (10 / 16, 1, 1))
+    return box(world, pos, mat, b, lo, hi, emissive=mat.emissive, cull=False, outline=False)
+
+
+def s_stonecutter(world, pos, b, mat, cam):
+    """Stonecutter: a 9/16-high block with a saw blade along `axis`."""
+    q = box(world, pos, mat, b, (0, 0, 0), (1, 9 / 16, 1))
+    blade = mat.texture('blade')
+    lo, hi = ((1 / 16, 9 / 16, 7.5 / 16), (15 / 16, 1, 8.5 / 16)) if b.get('axis', 'x') == 'x' \
+        else ((7.5 / 16, 9 / 16, 1 / 16), (8.5 / 16, 1, 15 / 16))
+    q += box(world, pos, mat, b, lo, hi, tex=blade, cull=False, outline=False)
+    return q
+
+
+def s_button(world, pos, b, mat, cam):
+    """Button: a small pad on the wall at its `facing` side (like an open
+    trapdoor or item frame), centred at mid height."""
+    t = 2 / 16
+    lo, hi = {'-z': ((5 / 16, 6 / 16, 0), (11 / 16, 10 / 16, t)),
+              '+z': ((5 / 16, 6 / 16, 1 - t), (11 / 16, 10 / 16, 1)),
+              '-x': ((0, 6 / 16, 5 / 16), (t, 10 / 16, 11 / 16)),
+              '+x': ((1 - t, 6 / 16, 5 / 16), (1, 10 / 16, 11 / 16))}[b.get('facing', '-z')]
+    return box(world, pos, mat, b, lo, hi, cull=False)
+
+
+SHAPES['portal'] = s_portal
+SHAPES['stonecutter'] = s_stonecutter
+SHAPES['button'] = s_button
+SHAPES['copper_golem'] = s_copper_golem
+
+
+DRIP_R = {'base': (.34, .28), 'middle': (.28, .23), 'frustum': (.23, .15), 'tip': (.15, .03)}
+
+
+DRIP_STEPS = {'base': 2, 'middle': 2, 'frustum': 3, 'tip': 4}
+
+
+def _drip_thickness(world, pos, b):
+    """Minecraft's segment rule for a column of pointed dripstone: the end
+    is the tip, then the frustum, the root end of a column of 3 or more is
+    the base, and anything between is middle."""
+    if b.get('thickness'):
+        return b.get('thickness')
+    d = b.get('direction', 'down')
+    tip_dy = -1 if d == 'down' else 1
+
+    def same(y):
+        n = world.get(pos[0], y, pos[2])
+        return n is not None and n.name == b.name and n.get('direction', 'down') == d
+    to_tip = 0
+    while same(pos[1] + tip_dy * (to_tip + 1)):
+        to_tip += 1
+    to_root = 0
+    while same(pos[1] - tip_dy * (to_root + 1)):
+        to_root += 1
+    n = to_tip + to_root + 1
+    if to_tip == 0:
+        return 'tip'
+    if to_tip == 1:
+        return 'frustum'
+    if to_root == 0 and n >= 3:
+        return 'base'
+    return 'middle'
+
+
+def s_dripstone(world, pos, b, mat, cam):
+    """Pointed dripstone: a square spike of stacked boxes that narrow
+    toward the tip. direction='down' hangs from the block above,
+    'up' stands on the block below."""
+    seg = _drip_thickness(world, pos, b)
+    r0, r1 = DRIP_R[seg]
+    k = DRIP_STEPS[seg]
+    down = b.get('direction', 'down') == 'down'
+    q = []
+    for i in range(k):
+        r = r0 + (r1 - r0) * i / max(k - 1, 1)
+        a0, a1 = i / k, (i + 1) / k              # distance from the root end
+        y0, y1 = (1 - a1, 1 - a0) if down else (a0, a1)
+        q += box(world, pos, mat, b, (.5 - r, y0, .5 - r), (.5 + r, y1, .5 + r),
+                 cull=False, skip=('+y', '-y') if 0 < i < k - 1 else ())
+    return q
+
+
+SHAPES['dripstone'] = s_dripstone

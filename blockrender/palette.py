@@ -416,3 +416,43 @@ block('log_pile', {'side': T.log_pile_side, 'top': T.log_pile_side, 'end': T.log
 block('chopping_block', {'side': T.oak_log_side, 'top': T.oak_log_top, 'handle': T.oak_planks,
                          'head': T.iron_axe_head}, shape='chopping_block', opaque=False)
 block('flower_pot', T.flower_pot, shape='pot', opaque=False)
+
+block('diorite', T.diorite)
+block('diorite_wall', T.diorite, shape='wall')
+block('potion_bottles', {'a': T.potion_red, 'b': T.potion_blue, 'c': T.potion_green,
+                         'neck': T.candle}, shape='bottles', opaque=False)
+block('sand', T.sand)
+block('sugar_cane', T.sugar_cane, shape='cross', opaque=False, outline=False)
+block('bed', {'all': T.red_wool, 'frame': T.oak_planks, 'pillow': T.white_wool},
+      shape='bed', opaque=False)                  # plain red bed (same as red_bed)
+
+block('stonecutter', {'side': T.stonecutter_side, 'top': T.stonecutter_top,
+                      'bottom': T.furnace_top, 'blade': T.saw_blade}, shape='stonecutter',
+      opaque=False)
+block('crying_obsidian', T.crying_obsidian, emissive=0.15, glow=(170, 80, 255))
+block('nether_portal', T.nether_portal, shape='portal', opaque=False, emissive=0.35,
+      glow=(170, 80, 255))
+block('waxed_cut_copper_stairs', T.cut_copper, shape='stairs')
+block('cherry_stairs', T.cherry_planks, shape='stairs')
+block('sulfur_brick_stairs', T.sulfur_bricks, shape='stairs')
+block('prismarine_brick_stairs', T.prismarine_bricks, shape='stairs')
+block('lime_concrete_stairs', T.lime_concrete, shape='stairs')
+block('red_nether_brick_stairs', T.red_nether_bricks, shape='stairs')
+block('purple_concrete_stairs', T.purple_concrete, shape='stairs')
+block('copper_chest', {'side': T.copper_chest_side, 'front': T.copper_chest_front,
+                       'top': T.copper_chest_top}, shape='chest', opaque=False)
+block('copper_golem', {'all': T.copper_golem_body, 'face': T.copper_golem_face},
+      shape='copper_golem', opaque=False)
+block('furnace', {'side': T.furnace_side, 'top': T.furnace_top, 'front': T.furnace_front,
+                  'front_lit': T.furnace_front_lit}, shape='oriented', emissive=0.3, glow=FIRE)
+block('blast_furnace', {'side': T.blast_furnace_side, 'top': T.blast_furnace_top,
+                        'front': T.blast_furnace_front, 'front_lit': T.blast_furnace_front_lit},
+      shape='oriented', emissive=0.3, glow=FIRE)
+block('stone_button', T.stone, shape='button', opaque=False)
+block('polished_blackstone_button', T.polished_blackstone, shape='button', opaque=False)
+
+block('dripstone_block', T.dripstone_block)
+block('pointed_dripstone', T.pointed_dripstone, shape='dripstone', opaque=False)
+block('lava_cauldron', {'side': T.cauldron_side, 'top': T.cauldron_top,
+                        'inner': T.cauldron_inner, 'fill': T.lava},
+      shape='cauldron', opaque=False, emissive=0.5, glow=LAVA)

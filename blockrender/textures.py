@@ -2331,3 +2331,360 @@ def icon(name):
     t = _icon()
     _paint(t, rows, color, ((N - h) // 2, (N - w) // 2))
     return done(t)
+
+
+def diorite():
+    """Natural diorite: off-white with dark grey speckle (no border)."""
+    rng = rng_for('diorite')
+    t = blobs((206, 206, 208), [(150, 150, 154), (176, 176, 180), (226, 226, 228),
+                                (128, 128, 132)], rng, count=22, rmin=0.6, rmax=1.4)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def _potion(color, name):
+    """Glass bottle: pale neck over a coloured liquid body."""
+    t = solid((214, 226, 236))
+    t[5:, :, :3] = color
+    t[5, :, :3] = np.array(color, np.float32) + 50
+    t[:, 2:4, :3] += 40
+    return done(t)
+
+
+def potion_red():
+    return _potion((196, 40, 60), 'potion_red')
+
+
+def potion_blue():
+    return _potion((52, 82, 200), 'potion_blue')
+
+
+def potion_green():
+    return _potion((70, 170, 60), 'potion_green')
+
+
+def sand():
+    rng = rng_for('sand')
+    t = blobs((220, 206, 160), [(206, 190, 142), (232, 220, 178), (196, 180, 134)], rng,
+              count=30, rmin=0.5, rmax=1.2)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def sugar_cane():
+    """Sugar cane sprite: three jointed green stalks with leaves."""
+    t = np.zeros((N, N, 4), np.float32)
+    for c in (3, 8, 12):
+        t[:, c:c + 2, :3] = (130, 196, 90); t[:, c:c + 2, 3] = 255
+        t[:, c, :3] = (164, 220, 120)
+        for r in (3, 9, 14):
+            t[r, c:c + 2, :3] = (92, 150, 62)
+    for r, c, d in ((5, 2, -1), (11, 10, 1), (7, 7, -1)):
+        for k in range(3):
+            cc = c + d * k
+            if 0 <= cc < N:
+                t[r - k // 2, cc, :3] = (96, 160, 64); t[r - k // 2, cc, 3] = 255
+    return done(t)
+
+
+def stonecutter_side():
+    """Stone base with a dark band under the deck."""
+    rng = rng_for('stonecutter_side')
+    t = solid((130, 130, 132))
+    noise(t, rng, 7)
+    t[0, :, :3] -= 22; t[-1, :, :3] -= 22
+    t[:, 0, :3] -= 22; t[:, -1, :3] -= 22
+    t[0:3, :, :3] = (96, 74, 50)             # wooden deck edge (top of the side)
+    t[3, :, :3] = (60, 46, 32)
+    return done(t)
+
+
+def stonecutter_top():
+    rng = rng_for('stonecutter_top')
+    t = solid((112, 86, 58))
+    noise(t, rng, 6)
+    t[0, :, :3] -= 20; t[-1, :, :3] -= 20; t[:, 0, :3] -= 20; t[:, -1, :3] -= 20
+    t[7:9, 1:15, :3] = (40, 40, 44)          # blade slot
+    return done(t)
+
+
+def saw_blade():
+    """Round steel saw blade with teeth (alpha sprite)."""
+    t = np.zeros((N, N, 4), np.float32)
+    yy, xx = np.mgrid[0:N, 0:N]
+    r = np.hypot(yy - 7.5, xx - 7.5)
+    m = r <= 7.4
+    t[m, :3] = (176, 178, 186); t[m, 3] = 255
+    teeth = (r > 6.2) & m & (((np.arctan2(yy - 7.5, xx - 7.5) * 8 / np.pi) % 2) > 1)
+    t[teeth, 3] = 0
+    t[(r > 5.2) & (r <= 6.2), :3] = (140, 142, 150)
+    t[(r <= 1.6), :3] = (70, 70, 76)
+    noise(t, rng_for('saw_blade'), 4)
+    return done(t)
+
+
+OBS = (22, 16, 34)
+
+
+def crying_obsidian():
+    """Obsidian with bright violet tear streaks running down."""
+    rng = rng_for('crying_obsidian')
+    t = blobs(OBS, [(30, 22, 48), (16, 12, 26), (40, 30, 62)], rng, count=14, rmin=1, rmax=2.6)
+    noise(t, rng, 3)
+    for _ in range(5):
+        r, c = rng.integers(0, 10), rng.integers(1, 15)
+        n = rng.integers(3, 7)
+        t[r:r + n, c, :3] = (150, 70, 230)
+        t[r + n - 1:r + n, c, :3] = (190, 120, 255)
+    return done(t)
+
+
+def nether_portal():
+    """Swirling violet portal sheet."""
+    rng = rng_for('nether_portal')
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    a = np.sin((xx * 0.55 + yy * 0.9)) + np.sin((xx * 1.1 - yy * 0.45) + 1.7)
+    t = solid((112, 40, 190))
+    t[..., 0] += a * 22; t[..., 1] += a * 10; t[..., 2] += a * 26
+    noise(t, rng, 8)
+    for _ in range(6):
+        r, c = rng.integers(0, 16, 2)
+        t[r, c, :3] = (214, 150, 255)
+    return done(t)
+
+
+def _cut_grid(base, name, hi=14, lo=-30):
+    """Cut-block look: four 8x8 panels with a light top/left and dark bottom/right edge."""
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, 5)
+    for r0 in (0, 8):
+        t[r0 + 7, :, :3] += lo
+        t[r0, :, :3] += hi
+        for c0 in (0, 8):
+            t[r0:r0 + 7, c0, :3] += hi * 0.6
+            t[r0:r0 + 7, c0 + 7, :3] += lo * 0.7
+    return t
+
+
+def cut_copper():
+    """Fresh (waxed) cut copper: warm orange panels."""
+    return done(_cut_grid((198, 112, 78), 'cut_copper'))
+
+
+def cherry_planks():
+    """Pale pink planks."""
+    return done(planks((228, 180, 174), (176, 120, 118), rng_for('cherry')))
+
+
+def sulfur_bricks():
+    """Approximation of the modded/new sulfur bricks: mustard-yellow bricks."""
+    return done(bricks((204, 176, 46), (140, 116, 26), rng_for('sulfur_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=6, hi=14, lo=-12))
+
+
+def prismarine_bricks():
+    """Teal-green bricks with darker joints."""
+    return done(bricks((98, 168, 150), (58, 112, 100), rng_for('prismarine_bricks'),
+                       row_h=8, brick_w=8, offset=4, amp=6, hi=14, lo=-12))
+
+
+def red_nether_bricks():
+    """Small dark-red bricks."""
+    return done(bricks((112, 20, 22), (58, 6, 10), rng_for('red_nether_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=5, hi=12, lo=-10))
+
+
+def purple_concrete():
+    return done(_concrete((102, 34, 156), 'purple_concrete'))
+
+
+def _copper_chest_base(name):
+    """Copper chest: copper plates with darker riveted edges."""
+    rng = rng_for(name)
+    t = bordered((200, 112, 74), rng, edge=-46, inner_hi=16, amp=5)
+    t[:, 7:9, :3] -= 18                  # vertical plate seam
+    for r, c in ((2, 2), (2, 13), (13, 2), (13, 13)):
+        t[r, c, :3] = (236, 170, 120)    # rivets
+    return t
+
+
+def copper_chest_side():
+    t = _copper_chest_base('copper_chest_side')
+    t[5, :, :3] = (110, 58, 36)          # lid seam
+    return done(t)
+
+
+def copper_chest_front():
+    t = _copper_chest_base('copper_chest_front')
+    t[5, :, :3] = (110, 58, 36)
+    t[4:8, 7:9, :3] = (226, 214, 200)    # latch
+    t[7, 7:9, :3] = (140, 120, 104)
+    return done(t)
+
+
+def copper_chest_top():
+    return done(_copper_chest_base('copper_chest_top'))
+
+
+def copper_golem_body():
+    """Copper golem stand-in: plain warm copper with a light top edge."""
+    rng = rng_for('copper_golem_body')
+    t = solid((206, 118, 78))
+    noise(t, rng, 6)
+    t[0, :, :3] += 24
+    t[-1, :, :3] -= 30
+    return done(t)
+
+
+def copper_golem_face():
+    """Head front: two dark eyes and a nose ridge."""
+    t = solid((206, 118, 78))
+    noise(t, rng_for('copper_golem_face'), 5)
+    t[0, :, :3] += 24
+    t[5:9, 3:6, :3] = (40, 34, 30)
+    t[5:9, 10:13, :3] = (40, 34, 30)
+    t[6:7, 4:5, :3] = (120, 220, 210)    # eye glint
+    t[6:7, 11:12, :3] = (120, 220, 210)
+    t[8:13, 7:9, :3] -= 26               # nose
+    return done(t)
+
+
+def _furnace_stone(name):
+    """Furnace body: grey cobble-like stone with a lighter rim."""
+    rng = rng_for(name)
+    t = blobs((122, 122, 122), [(138, 138, 138), (104, 104, 106), (130, 130, 132)],
+              rng, count=14, rmin=1.2, rmax=2.4)
+    noise(t, rng, 5)
+    t[0, :, :3] += 14; t[:, 0, :3] += 8
+    t[-1, :, :3] -= 26; t[:, -1, :3] -= 18
+    return t
+
+
+def furnace_side():
+    return done(_furnace_stone('furnace_side'))
+
+
+def furnace_top():
+    """Top: smooth stone plate with a darker frame."""
+    rng = rng_for('furnace_top')
+    t = solid((146, 146, 146))
+    noise(t, rng, 4)
+    t[0:2, :, :3] -= 28; t[14:16, :, :3] -= 28
+    t[:, 0:2, :3] -= 28; t[:, 14:16, :3] -= 28
+    return done(t)
+
+
+def furnace_front():
+    """Front: stone with a dark fire mouth, a low orange glow inside it."""
+    t = _furnace_stone('furnace_front')
+    t[2:4, 3:13, :3] = (84, 84, 86)                  # lintel shadow over the mouth
+    t[8:14, 3:13, :3] = (34, 32, 32)                 # fire mouth
+    t[11:14, 4:12, :3] = (226, 118, 36)              # embers
+    t[12:14, 5:11, :3] = (252, 190, 80)
+    t[14, 2:14, :3] = (88, 88, 90)                   # sill
+    return done(t)
+
+
+def _blast_body(name):
+    """Blast furnace body: dark iron-grey smooth stone with riveted bands."""
+    rng = rng_for(name)
+    t = solid((96, 98, 104))
+    noise(t, rng, 4)
+    for r in (0, 1, 14, 15):
+        t[r, :, :3] = (64, 66, 72)
+    for c in (0, 15):
+        t[:, c, :3] -= 22
+    for c in (2, 7, 12):
+        t[0, c, :3] = (150, 152, 160); t[15, c, :3] = (150, 152, 160)
+    return t
+
+
+def blast_furnace_side():
+    t = _blast_body('blast_furnace_side')
+    t[6:10, 1:15, :3] = (136, 138, 144)              # light iron band
+    t[7, 1:15, :3] = (114, 116, 122)
+    return done(t)
+
+
+def blast_furnace_top():
+    t = _blast_body('blast_furnace_top')
+    t[4:12, 4:12, :3] = (44, 44, 48)                 # flue
+    t[5:11, 5:11, :3] = (60, 60, 66)
+    return done(t)
+
+
+def blast_furnace_front():
+    """Front: iron grate over a glowing slot."""
+    t = _blast_body('blast_furnace_front')
+    t[3:13, 3:13, :3] = (38, 38, 42)
+    t[8:12, 4:12, :3] = (232, 126, 40)
+    t[10:12, 5:11, :3] = (255, 196, 86)
+    for c in (5, 8, 11):                             # grate bars
+        t[3:13, c, :3] = (124, 126, 132)
+    t[5, 3:13, :3] = (124, 126, 132)
+    return done(t)
+
+
+def furnace_front_lit():
+    """Lit furnace front: the mouth full of flame (furnace_front has embers only)."""
+    t = _furnace_stone('furnace_front_lit')
+    t[2:4, 3:13, :3] = (84, 84, 86)
+    t[8:14, 3:13, :3] = (60, 40, 30)
+    t[9:14, 4:12, :3] = (236, 130, 40)
+    t[11:14, 5:11, :3] = (255, 206, 96)
+    t[10, 6:8, :3] = (255, 226, 140)
+    t[14, 2:14, :3] = (88, 88, 90)
+    return done(t)
+
+
+def blast_furnace_front_lit():
+    """Lit blast furnace front: the slot behind the grate glows brighter."""
+    t = _blast_body('blast_furnace_front_lit')
+    t[3:13, 3:13, :3] = (60, 42, 34)
+    t[6:12, 4:12, :3] = (240, 136, 44)
+    t[8:12, 5:11, :3] = (255, 210, 100)
+    for c in (5, 8, 11):
+        t[3:13, c, :3] = (124, 126, 132)
+    t[5, 3:13, :3] = (124, 126, 132)
+    return done(t)
+
+
+DRIP = [(150, 116, 92), (132, 101, 80), (166, 132, 106), (120, 90, 72)]
+
+
+def dripstone_block():
+    """Warm brown-beige stone in wavy horizontal bands."""
+    rng = rng_for('dripstone_block')
+    t = solid(DRIP[0])
+    phase = rng.uniform(0, 6.3)
+    for r in range(N):
+        tone = DRIP[int((r + 1) // 3) % len(DRIP)]
+        for c in range(N):
+            rr = r + int(round(0.9 * np.sin(c * 0.7 + phase)))
+            t[r, c, :3] = DRIP[int(rr // 3) % len(DRIP)] if 0 <= rr < N else tone
+    noise(t, rng, 6)
+    for _ in range(5):                                   # small dark pits
+        r, c = rng.integers(0, N, 2)
+        t[r, c, :3] -= 28
+    t[0, :, :3] += 8
+    return done(t)
+
+
+def pointed_dripstone():
+    """Spike texture: the dripstone colours in vertical streaks."""
+    rng = rng_for('pointed_dripstone')
+    t = solid(DRIP[0])
+    for c in range(N):
+        t[:, c, :3] = DRIP[(c // 2 + int(rng.integers(0, 2))) % len(DRIP)]
+    noise(t, rng, 6)
+    for r in range(0, N, 4):
+        t[r, :, :3] -= 10
+    return done(t)
+
+
+def cauldron_top():
+    rng = rng_for('cauldron_top')
+    t = solid((96, 96, 104))
+    noise(t, rng, 5)
+    return done(t)
