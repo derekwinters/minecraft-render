@@ -323,3 +323,58 @@ After merging the interiors thread (kit v3 + gatehouse interiors):
   it clear; both wall-walk doors (x 1 and x 13, `iz` 1..2, 3 high) are open;
   every armory working block is reachable from each of the three entries
   (either wall-walk door, the hatch). All PASS.
+
+## Wall-attached stable (options A and B)
+
+Derek: "The short tower house connected to the outer wall. That could be a
+cool idea for how the stable works as well." Scene:
+`rooms_stable_wall.py`, builders `rooms.stable_wall_a` / `stable_wall_b`.
+Renders: `stable_wall_{a,b}_iso`, `_cut`, `_section`, `_plan` (+ `a_plan_loft`,
+`b_plan_walk`, `b_plan_hay`) and `stable_wall_compare.png`.
+
+**How the wall joins (kit v4, catalog.md / kit.py).** The curtain is 3 thick
+(local rows 0..2), solid to g+5, with the walk at g+6 on rows 1..2: 2 wide, field
+parapet with merlons, and **no rail on the ward side**. The ward lies on the inner
+side (row 2). In the vision ward the short tower house stands free (x 30..37,
+3 clear of the left curtain at x 24..26); it only *looks* attached in the iso.
+The pieces that really join the wall are the gatehouse and the towers: they take
+the curtain's place over their width, and the walk passes through them by 2-wide x
+3-high walk doors in both side walls at g+6 (the gatehouse's upper floor is the walk
+level). The catalog lets a lean-to stand against the curtain if its roof stays
+under the walk and it keeps 3 clear in front of the tower doors. Option B uses the
+gatehouse join; option A bends the lean-to rule.
+
+The scene draws one whole 48-long back side of the 3 x 3 ring with the real
+`kit.curtain` and `kit.corner_tower`. Both stables run from x 7 to x 40, which keeps
+the corner towers' door lanes (x 4..6 and 41..43) clear. All stable sizes are
+ESTIMATE.
+
+### A: lean-to range, loft off the walk
+- Range 34 x 9 (x 7..40, d 3..10 from the cell edge). The curtain is the back wall of every stall.
+- **7 stalls**, 3 x 3 clear, in one row against the curtain: fence-gate fronts, a hay bale and a water-cauldron trough against the curtain, a lantern over each. Aisle 3 wide (4 clear) on the ward side.
+- **Tack room** at the west end (4 x 3, plank wall, door): 2 chests, the golden-carrot barrel, a lectern, and item frames for the saddle, the lead and iron, gold and diamond horse armour. A ladder in its corner runs up through the slab.
+- 2-block slab at g+4..5, so the **hay loft floor is at g+6, flush with the walk**. The loft is open to the walk: you step straight off the walk onto it. Hay is stacked under the low eaves.
+- **Groom's room** in the loft's east end (4 x 3, oak-plank walls, door): 1 bed, 1 chest, 1 lantern. The bed lies along the 3-clear row under the high side of the roof.
+- Roof: mono-pitch slate at 1 in 2, springing **3 above the walk** at its inner edge on 3 posts and falling to the ward wall (6 high).
+- 2 wagon doors in the ward wall (3 fence gates, 3 high): one to a fenced paddock, one to the ward.
+- Pros: the most stalls (7). Tall ground storey with full-height wagon doors. Hay is unloaded straight off the wall walk. One simple building.
+- Cons: **breaks the lean-to rule**, because the roof stands 3 above the walk along 34 blocks and acts as a wall on the walk's ward side. The loft is also open to anyone on the walk.
+
+### B: low lean-to + stable tower (the gatehouse join)
+- **Stable tower** 7 x 12 (x 7..13). It stands astride the curtain like the gatehouse (1 row outside the field face) and reaches 8 into the ward. 3 storeys, deck at g+18 with merlons and diorite caps, light colourway.
+    - Ground: **tack room** (same fit-out as A), with a door from the stable aisle and a ward door.
+    - g+6: the **walk passes through** a 3-row passage with walk doors in both side walls (2 x 3). A plank partition with a door leads to the **groom's room** (5 x 6): 1 bed, 1 chest, 1 lantern.
+    - g+12: **hay loft** (hay bales).
+    - One ladder in the field-side corner runs from the ground to the deck.
+- Range 28 x 9 (x 13..40) as a **true lean-to**: the roof's top is flush with the walk surface (g+5), so the walk stays open to the ward along the range. **6 stalls** (same stall fit-out) and a 2-wide feed bay at the east end with hay stacks.
+- Wagon doors: one in the ward wall to a paddock, one in the east end to the lane. Both are 3 fence gates, only 2 high (under the low eave).
+- Pros: follows every catalog rule. It gives Derek the tower-on-the-wall look he liked, and the groom sleeps right on the walk. Tack, groom and hay are stacked in one tower.
+- Cons: 6 stalls, not 7. A low range: the aisle has 2 clear at the ward wall and the wagon doors are 2 high. Hay comes down a ladder from g+12, not straight from the walk. It adds a tower that the 48-apart rule does not need (more stone).
+
+### Checks (printed by `rooms_stable_wall.py`; last run: PASS)
+- Stalls: each is exactly 3 x 3 with one gate, a hay bale and a trough (A 7, B 6).
+- Access: every working block is reachable, for A from a wagon door and for B from the wagon door and from the aisle door into the tower. The loft and the hay loft are checked from the walk or the ladder top.
+- Worker rooms: one bed, one chest and one lantern; the room is reached through its door; 2 free rows above both bed cells.
+- Ladders: A's runs from the tack room to the loft. B's runs from the ground to the deck and steps off at g+6 and g+12.
+- Wall walk: every cell of the 2-wide walk from the west corner tower's walk door to the east one (x 3..44) is standing room with 2 clear rows, end to end (through the stable tower in B).
+- Corner-tower door lanes are clear. One of each: 1 lectern, 1 golden-carrot barrel, 1 trough per stall, 1 bed. B's roof is under the walk. A's roof is reported as a deviation.

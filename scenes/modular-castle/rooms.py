@@ -40,6 +40,7 @@ sys.path.insert(0, HERE)
 
 import interiors as I                        # noqa: E402
 import kit as K                              # noqa: E402
+import castle_site as S                      # noqa: E402
 from blockrender import material             # noqa: E402
 
 Item = namedtuple('Item', 'text at side work only')
@@ -1064,3 +1065,374 @@ def block_list(w, keep):
 def is_full(name):
     m = material(name)
     return m.opaque and m.shape == 'full'
+
+
+# ================================================================ wall-attached stable (A / B)
+# Derek: "The short tower house connected to the outer wall. That could be a
+# cool idea for how the stable works as well." Two proposals that use the
+# curtain (kit v4: 3 thick, walk at g + 6 on local rows 1..2, no yard rail)
+# as the stable's back wall. Both are drawn against a BACK curtain: the
+# curtain's inner (walk) row is z = zc, the ward lies at z < zc, and the
+# range runs along x between the two corner towers' door lanes.
+#
+#   A  lean-to range: 7 stalls in one row against the wall, 3-wide aisle on
+#      the ward side, 2-block slab, hay loft at g + 6 = the walk level, open
+#      to the walk; mono-pitch roof springing 3 above the walk's inner edge.
+#   B  low lean-to (roof under the walk, the catalog's lean-to rule) with 6
+#      stalls, plus a 3-storey stable tower astride the curtain like the
+#      gatehouse: tack room (g), walk passage + groom's room (g + 6, the walk
+#      passes through), hay loft (g + 12), deck g + 18.
+# All sizes ESTIMATE (proposal) unless marked.
+WS_DEPTH = 8                  # ESTIMATE: range d 3..10: stalls 3 + fence 1 + aisle 3 + ward wall 1
+WS_X0, WS_X1 = 7, 40          # ESTIMATE: 3 clear of both corner towers' ground doors (u 4..6, 41..43)
+A_STALLS = 7                  # ESTIMATE: 7 x 3 + 6 dividers + tack room 4 + partition = 32 inside
+A_TACK = 4                    # ESTIMATE: A's tack room ix 0..3 in the stall row
+A_ROOF_UP = 3                 # ESTIMATE: A's roof springs 3 above the walk at its inner edge
+A_POSTS = (8, 16, 24)         # ESTIMATE: ix of the roof posts on the walk edge of A's loft
+A_WAGON = ((11, 13), (23, 25))   # ESTIMATE: ix spans of A's two 3-wide wagon doors (ward wall)
+B_TOWER = (7, 13)             # ESTIMATE: stable tower x 7..13 (7 wide, interior 5)
+B_TOWER_OUT = 1               # ESTIMATE: 1 outside the curtain's field face (like the gatehouse)
+B_TOWER_STOREYS = 3           # ESTIMATE: tack g, walk + groom g + 6, hay loft g + 12, deck g + 18
+B_STALLS = 6                  # ESTIMATE: 6 x 3 + 6 dividers + 2-wide feed bay = 26 inside
+B_WAGON = (12, 14)            # ESTIMATE: ix span of B's ward-wall wagon door (2 high)
+WS_GATE = 'spruce_fence_gate'
+ROOF_SLAB = 'deepslate_tile_slab'
+
+
+def mono_roof(w, x0, x1, z_hi, z_lo, y_hi, eave=1):
+    """Mono-pitch slate roof at 1 in 2, high over row z_hi (against the
+    curtain), falling toward -z down to the ward wall z_lo, plus `eave`
+    rows of overhang. Returns {z: first blocked row} (the underside)."""
+    under = {}
+    for z in range(z_hi, z_lo - eave - 1, -1):
+        k = z_hi - z
+        y = y_hi - k // 2
+        for x in range(x0, x1 + 1):
+            if z < z_lo:
+                w.put(x, y, z, K.ROOF, facing='+z')
+            elif k % 2 == 0:
+                w.put(x, y, z, K.SLATE)
+            else:
+                w.put(x, y, z, ROOF_SLAB)
+        under[z] = y
+    return under
+
+
+def wagon_door(w, cells, g, h, facing, opened=()):
+    """Wagon door: `cells` [(x, z)] cleared g..g+h-1, fence gates on the
+    floor row (the gates in `opened` drawn open)."""
+    for x, z in cells:
+        w.clear(x, g, z, x, g + h - 1, z)
+        w.put(x, g, z, WS_GATE, facing=facing, open=(x, z) in opened)
+        w.put(x, g - 1, z, 'smooth_stone')
+
+
+def wall_stalls(w, t, F, ix_first, n, close_last):
+    """n stalls of STALL x STALL against the back (curtain) side of frame t:
+    rows iz ID-3..ID-1, fence line iz ID-4 with a gate in each stall front,
+    fence dividers between stalls (and after the last if close_last). Hay
+    bale and water cauldron on the curtain side of every stall, a lantern
+    over its middle. Returns (stall start cells, items)."""
+    back = t.ID - 1
+    fz = back - STALL
+    rows = range(back - STALL + 1, back + 1)
+    last = ix_first + n * (STALL + 1) - 1 - (0 if close_last else 1)
+    for ix in range(ix_first, last + 1):
+        P(w, t, ix, F, fz, 'oak_fence')
+    starts, items = [], []
+    for k in range(n):
+        x0 = ix_first + k * (STALL + 1)
+        P(w, t, x0 + 1, F, fz, 'oak_fence_gate', facing='-z', open=(k == n - 1))
+        if k < n - 1 or close_last:
+            for iz in rows:
+                P(w, t, x0 + STALL, F, iz, 'oak_fence')
+        P(w, t, x0, F, back, 'hay_block')
+        P(w, t, x0 + 2, F, back, 'cauldron', level=3, fill='water')
+        P(w, t, x0 + 1, F + K.CLEAR - 1, rows[1], 'lantern', hanging=True)
+        if k % 2 == 0:
+            P(w, t, x0 + 1, F, rows[1], 'horse', facing='-z')
+        starts.append((x0 + 1, rows[1]))
+        items += [it(f'stall {k + 1} hay', (x0, 1, back), work=True, only='check'),
+                  it(f'stall {k + 1} trough', (x0 + 2, 1, back), work=True, only='check')]
+    s0 = ix_first + (n // 2) * (STALL + 1)                   # label a middle stall
+    items = [it('Stall 3 x 3 (clear), fence-gate front', (s0 + 1, 0.3, rows[0]), 'right'),
+             it('Hay bale (feed) against the curtain', (s0, 1, back), 'right'),
+             it('Water trough (water cauldron)', (s0 + 2, 1, back), 'right'),
+             it('Fence gate into the stall', (s0 + 1, 1, fz), 'right')] + items
+    return starts, items
+
+
+def tack_fit(w, t, F, cells_x, iz_back, frame_wall_x, lect, light):
+    """Tack room fit-out: 2 chests + golden-carrot barrel along the curtain
+    side (iz_back), item frames above them (saddle, lead, golden carrot),
+    horse armour framed on the -x wall, one lectern, one hanging lantern."""
+    cx = cells_x
+    for ix in cx[:2]:
+        P(w, t, ix, F, iz_back, 'chest', facing='-z')
+    P(w, t, cx[2], F, iz_back, 'barrel')
+    for ix, item in zip(cx, ('saddle', 'lead', 'golden_carrot')):
+        frame_on(w, t, ix, F + 1, iz_back, '+z', item)
+    fx, (fa, fb) = frame_wall_x
+    frame_on(w, t, fx, F + 1, fa, '-x', 'horse_armor')
+    frame_on(w, t, fx, F + 1, fb, '-x', 'gold_horse_armor')
+    frame_on(w, t, fx, F + 2, fa, '-x', 'diamond_horse_armor')
+    P(w, t, lect[0], F, lect[1], 'lectern', facing='-x')
+    lantern(w, t, light[0], F, light[1])
+    return [it('Tack room: chests (saddles, leads)', (cx[0] + 0.5, 1, iz_back), 'left', True),
+            it('Golden-carrot barrel', (cx[2], 1, iz_back), 'left', True),
+            it('Horse armour in item frames', (fx, 1.5, fa + 0.5), 'left'),
+            it('Lectern (stud book)', (lect[0], 1, lect[1]), 'left', True)]
+
+
+def stable_wall_a(w, zc, g, roof=True):
+    """Option A, lean-to range against the curtain (inner walk row z = zc).
+    Returns (t, items, info)."""
+    x0, x1 = WS_X0, WS_X1
+    t = Frame(x0, zc - WS_DEPTH, x1 - x0 + 1, WS_DEPTH + 1, g, K.STOREY)
+    F, loft = g, K.floor_level(g, 1)
+    assert loft == g + K.WALL_WALK                 # loft floor = walk level
+    z0 = t.z0
+    w.fill(x0, g, z0, x1, loft - 1, z0, K.BODY)                # ward wall
+    for x in (x0, x1):
+        w.fill(x, g, z0, x, loft - 1, zc - 1, K.BODY)          # end walls
+        w.put(x, g, z0, K.BASE)
+    w.fill(x0, g, z0, x1, g, z0, K.BASE)                       # base course
+    for x in (x0, x1):
+        w.fill(x, g, z0, x, g, zc - 1, K.BASE)
+    w.fill(t.X(0), g - 1, t.Z(0), t.X(t.IW - 1), g - 1, t.Z(t.ID - 1), 'smooth_stone')
+    for y in K.slab_rows(g, 1):
+        w.fill(t.X(0), y, t.Z(0), t.X(t.IW - 1), y, t.Z(t.ID - 1),
+               'spruce_planks' if y == loft - 1 else 'stone_bricks')
+    y_hi = loft + A_ROOF_UP
+    if roof:
+        under = mono_roof(w, x0, x1, zc - 1, z0, y_hi)
+    else:
+        under = {z: y_hi - (zc - 1 - z) // 2 for z in range(z0 - 1, zc)}
+    for x in (x0, x1):                                         # gable ends up to the roof
+        for z in range(z0, zc):
+            w.fill(x, loft, z, x, under[z] - 1, z, K.BODY)
+    for ix in A_POSTS:                                         # roof posts on the walk edge
+        w.fill(t.X(ix), loft, t.Z(t.ID - 1), t.X(ix), under[zc - 1] - 1, t.Z(t.ID - 1),
+               'stripped_spruce_log')
+    # ---- ground storey
+    for ix in (2, 9, 17, 20, 29):                              # ward-wall windows
+        for y in (F + 1, F + 2):
+            w.put(t.X(ix), y, z0, K.GLASS, axis='x')
+    doors = []
+    for a, b in A_WAGON:
+        cells = [(t.X(ix), z0) for ix in range(a, b + 1)]
+        wagon_door(w, cells, F, 3, '-z', opened=cells[:1] if a == A_WAGON[1][0] else ())
+        for ix in range(a - 1, b + 2):
+            w.put(t.X(ix), F + 3, z0, K.FEATURE)                # lintel
+        doors.append(cells)
+    starts, items = wall_stalls(w, t, F, A_TACK + 1, A_STALLS, close_last=False)
+    fz = t.ID - 1 - STALL                                      # 3
+    for ix in range(A_TACK):                                   # tack room front wall + door
+        for y in range(F, F + K.CLEAR):
+            P(w, t, ix, y, fz, 'spruce_planks')
+    for iz in range(fz, t.ID):                                 # partition to stall 1
+        for y in range(F, F + K.CLEAR):
+            P(w, t, A_TACK, y, iz, 'spruce_planks')
+    w.remove(*t.at(1, F, fz)); w.remove(*t.at(1, F + 1, fz))
+    w.door(t.X(1), F, t.Z(fz), 'dark_oak_door', facing='-z')
+    items += tack_fit(w, t, F, (1, 2, 3), t.ID - 1, (0, (4, 5)), lect=(3, 4), light=(2, 5))
+    ladder = (0, t.ID - 1)                                     # tack-room corner, up to the loft
+    for y in range(F, loft):
+        P(w, t, ladder[0], y, ladder[1], 'ladder', wall='+z')
+    for ix in (4, 12, 20, 28):
+        lantern(w, t, ix, F, 1)                                # aisle lights
+    items += [it('Tack room (closed, door to the aisle)', (1.5, 0.2, 4.5), 'left', only='plan'),
+              it('Ladder: tack room to the loft', (0, 1.5, 6), 'left'),
+              it('Aisle 3 wide along the wall', (16, 0, 1), 'right'),
+              it('Wagon door: 3 fence gates, 3 high', (A_WAGON[1][0] + 1, 1.2, -1), 'right'),
+              it('Curtain = back wall of every stall', (22, 2.5, 7), 'right'),
+              it('Horse (placeholder)', (A_TACK + 1 + 2 * (STALL + 1) + 1, 1.5, 5), 'right', only='cut')]
+    # ---- loft at the walk level
+    hay = []
+    for ix in range(1, t.IW - 5):
+        if ix not in A_POSTS:
+            P(w, t, ix, loft, 1, 'hay_block')                  # under the low eaves
+            if ix % 2:
+                P(w, t, ix, loft, 2, 'hay_block')
+                hay.append(ix)
+    wix = t.IW - 4                                             # groom's room ix 28..31
+    wi, wr = worker_room(w, t, loft, [(ix, iz) for ix in range(wix, t.IW) for iz in (3, 4, 5)],
+                         [(wix - 1, iz) for iz in range(2, 7)] +
+                         [(ix, iz) for ix in range(wix, t.IW) for iz in (2, 6)],
+                         door=(wix - 1, 4), door_facing='-x', bed=(wix + 1, 5), bed_facing='+x',
+                         chest=(t.IW - 1, 3), chest_facing='-x', light=(wix, 3),
+                         hanging=False, mat='oak_planks', side='right')
+    loft_items = wi + [
+        it('Hay loft floor = wall-walk level (g+6)', (12, 0, 4), 'left'),
+        it('Loft open to the walk: step straight off it', (4, 0.5, 6), 'left'),
+        it('Hay bales under the low eaves', (hay[3], 1, 2), 'left', True),
+        it('Ladder up from the tack room', (0, 0.5, 6), 'left'),
+        it('Roof post on the walk edge', (A_POSTS[1], 1.5, 6), 'right'),
+        it('Roof: 1 in 2 from 3 above the walk', (18, 3.2, 6), 'right', only='cut')]
+    return t, items, dict(loft=loft, starts=starts, worker=wr, loft_items=loft_items,
+                          doors=doors, roof_top=y_hi, under=under, ladder=ladder)
+
+
+def stable_wall_b(w, zc, g, p, roof=True):
+    """Option B: low lean-to range under the walk + stable tower astride the
+    curtain (inner walk row z = zc). Returns (range frame, tower frame,
+    items by level, info)."""
+    tx0, tx1 = B_TOWER
+    z0 = zc - WS_DEPTH
+    zf = zc + K.WALL_THICK - 1                               # curtain field face row
+    T = Frame(tx0, z0, tx1 - tx0 + 1, zf + B_TOWER_OUT - z0 + 1, g, B_TOWER_STOREYS * K.STOREY)
+    top = T.top                                              # deck slab top row (g + 17)
+    w.hollow(T.x0, g, T.z0, T.x1, top, T.z1, K.BODY)
+    w.clear(T.X(0), g, T.Z(0), T.X(T.IW - 1), top, T.Z(T.ID - 1))
+    w.fill(T.X(0), g - 1, T.Z(0), T.X(T.IW - 1), g - 1, T.Z(T.ID - 1), 'smooth_stone')
+    for k in range(1, B_TOWER_STOREYS + 1):
+        for y in K.slab_rows(g, k):
+            w.fill(T.X(0), y, T.Z(0), T.X(T.IW - 1), y, T.Z(T.ID - 1),
+                   'spruce_planks' if (y == K.floor_level(g, k) - 1 and k < B_TOWER_STOREYS)
+                   else K.FLOOR_MAT)
+    K.band(w, T.x0, T.x1, T.z0, T.z1, g, p['a']['full'])     # accent base course
+    K.band(w, T.x0, T.x1, T.z0, T.z1, top, p['b']['full'])   # string course at the deck
+    S.crenellate(w, T.x0, T.x1, T.z0, T.z1, top + 1, mat=K.BODY)
+    for x, z in K.perimeter(T.x0, T.x1, T.z0, T.z1):
+        if w.get(x, top + 1, z) is not None:
+            w.put(x, top + 2, z, p['a']['slab'])
+    K.banner(w, (T.x0 + T.x1) // 2, top - 2, T.z0 - 1, '+z')
+    lad = (0, T.ID - 1)                                      # field-side corner, all the way up
+    for y in range(g, top + 1):
+        P(w, T, lad[0], y, lad[1], 'ladder', wall='+z')
+    walk = g + K.WALL_WALK
+    for x in (T.x0, T.x1):                                   # the walk passes through
+        w.clear(x, walk, zc, x, walk + K.WALK_DOOR_H - 1, zc + 1)
+    # ward door + aisle door (ground), windows
+    w.door(T.X(2), g, T.z0, K.DOOR, facing='-z')
+    w.put(T.X(2), g + 2, T.z0, K.FEATURE)
+    aisle_door = (T.x1, T.Z(1))
+    w.door(aisle_door[0], g, aisle_door[1], K.DOOR, facing='+x')
+    w.put(T.x1, g + 2, aisle_door[1], K.FEATURE)
+    for k in (1, 2):
+        F = K.floor_level(g, k)
+        for ix in (1, 3):
+            K.window(w, T.X(ix), F + 1, T.z0)
+        for x in (T.x0, T.x1):
+            K.window(w, x, F + 1, T.Z(3), axis='z')
+    for y in (g + 1, g + 2):
+        w.put(T.x0, y, T.Z(3), K.BARS)                        # ground slit
+    # ---- tack room (ground)
+    titems = tack_fit(w, T, g, (1, 2, 3), T.ID - 1, (0, (4, 5)), lect=(4, 6), light=(2, 5))
+    titems += [it('Tack room in the tower (ground)', (2, 0.2, 2), 'right'),
+               it('Door from the stable aisle', (T.IW, 1, 1), 'right'),
+               it('Ward door', (2, 1, -1), 'right'),
+               it('Ladder to the walk, groom, loft, deck', (lad[0], 1.5, lad[1]), 'left')]
+    # ---- walk passage + groom's room (+6)
+    F1 = K.floor_level(g, 1)
+    part = K.WALL_THICK                                      # partition 3 rows in from the field side
+    piz = T.ID - 1 - part                                    # iz 6
+    wi, wr = worker_room(w, T, F1, [(ix, iz) for ix in range(T.IW) for iz in range(piz)],
+                         [(ix, piz) for ix in range(T.IW)], door=(2, piz), door_facing='+z',
+                         bed=(0, 2), bed_facing='-z', chest=(0, 4), chest_facing='+x',
+                         light=(T.IW - 1, 0), hanging=False, mat='oak_planks', side='right')
+    witems = wi + [it('Walk passage: the walk runs through the tower', (2, 0.3, T.ID - 2), 'left'),
+                   it('Walk door (both side walls), 2 x 3', (0, 1.5, zc - T.Z(0)), 'left'),
+                   it("Door to the groom's room", (2, 1, piz), 'left'),
+                   it('Ladder (through every floor)', (lad[0], 1.5, lad[1]), 'left')]
+    # ---- hay loft (+12)
+    F2 = K.floor_level(g, 2)
+    for ix in range(1, T.IW):
+        for iz in range(0, 4):
+            P(w, T, ix, F2, iz, 'hay_block')
+            if iz < 2 and ix > 1:
+                P(w, T, ix, F2 + 1, iz, 'hay_block')
+    lantern(w, T, 2, F2, 6)
+    hitems = [it('Hay loft (+12): hay bales', (3, 1, 3), 'right', True),
+              it('Ladder up from the tack room', (lad[0], 1.5, lad[1]), 'left')]
+    # ---- range (lean-to under the walk)
+    x0, x1 = T.x1, WS_X1
+    R = Frame(x0, z0, x1 - x0 + 1, WS_DEPTH + 1, g, K.STOREY)
+    y_hi = walk - 1                                          # roof top flush with the walk surface
+    if roof:
+        under = mono_roof(w, x0 + 1, x1, zc - 1, z0, y_hi)
+    else:
+        under = {z: y_hi - (zc - 1 - z) // 2 for z in range(z0 - 1, zc)}
+    w.fill(x0 + 1, g, z0, x1, under[z0] - 1, z0, K.BODY)       # ward wall (2 high)
+    for z in range(z0, zc):
+        w.fill(x1, g, z, x1, under[z] - 1, z, K.BODY)         # end wall up to the roof
+    w.fill(x0 + 1, g, z0, x1, g, z0, K.BASE)
+    w.fill(x1, g, z0, x1, g, zc - 1, K.BASE)
+    w.fill(R.X(0), g - 1, R.Z(0), R.X(R.IW - 1), g - 1, R.Z(R.ID - 1), 'smooth_stone')
+    for ix in (3, 7, 19, 23):
+        w.put(R.X(ix), g + 1, z0, K.GLASS, axis='x')
+    starts, items = wall_stalls(w, R, g, 0, B_STALLS, close_last=True)
+    fb = B_STALLS * (STALL + 1)                              # feed bay ix 24..25
+    for c in ((fb, 6), (fb + 1, 6), (fb + 1, 5)):
+        P(w, R, c[0], g, c[1], 'hay_block')
+    P(w, R, fb + 1, g + 1, 6, 'hay_block')
+    for ix in (4, 12, 20):
+        P(w, R, ix, g + 2, 1, 'lantern', hanging=True)      # under the low roof
+    front = [(R.X(ix), z0) for ix in range(B_WAGON[0], B_WAGON[1] + 1)]
+    wagon_door(w, front, g, 2, '-z', opened=front[:1])
+    endd = [(x1, R.Z(iz)) for iz in range(3)]
+    wagon_door(w, endd, g, 2, '+x')
+    items += [it('Aisle 3 wide (2 clear at the ward wall)', (9, 0, 1), 'right'),
+              it('Wagon door: 3 gates, 2 high', (B_WAGON[0] + 1, 1, -1), 'right'),
+              it('End wagon door to the lane', (R.IW, 1, 1), 'right'),
+              it('Feed bay: hay stacks', (fb + 0.5, 1, 6), 'right'),
+              it('Horse (placeholder)', (2 * (STALL + 1) + 1, 1.5, 5), 'right', only='cut')]
+    return R, T, dict(ground=items, tack=titems, walk=witems, hay=hitems), dict(
+        starts=starts, worker=wr, F1=F1, F2=F2, ladder=lad, aisle_door=aisle_door,
+        under=under, roof_top=y_hi, front=front, end=endd)
+
+
+def check_stall_cells(w, t, F, starts, name):
+    """Each stall (flood fill from its start cell, bounded by fences, gates
+    and planks or the frame walls) must be exactly 3 x 3 with one gate."""
+    lines, bad = [], []
+    for k, start in enumerate(starts):
+        seen, q, gates = set(), deque([start]), set()
+        while q:
+            c = q.popleft()
+            if c in seen or not (0 <= c[0] < t.IW and 0 <= c[1] < t.ID):
+                continue
+            blk = w.blocks.get(t.at(c[0], F, c[1]))
+            if blk is not None and ('fence' in blk.name or blk.name == 'spruce_planks'):
+                if 'fence_gate' in blk.name:
+                    gates.add(c)
+                continue
+            seen.add(c)
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q.append((c[0] + dx, c[1] + dz))
+        xs = {c[0] for c in seen}
+        zs = {c[1] for c in seen}
+        inside = [w.blocks.get(t.at(c[0], F, c[1])) for c in seen]
+        hay = any(b is not None and b.name == 'hay_block' for b in inside)
+        water = any(b is not None and b.name == 'cauldron' for b in inside)
+        ok = len(seen) == 9 and len(xs) == 3 and len(zs) == 3 and len(gates) == 1 and hay and water
+        lines.append(f'  {name} stall {k + 1}: {len(xs)} x {len(zs)} = {len(seen)} cells, '
+                     f'{len(gates)} gate, hay {"yes" if hay else "NO"}, trough '
+                     f'{"yes" if water else "NO"} -> {"OK" if ok else "FAIL"}')
+        if not ok:
+            bad.append(f'{name} stall {k + 1}')
+    return lines, bad
+
+
+def check_walk(w, x0, x1, zc, walk, name):
+    """Wall-walk continuity: every walk cell (x0..x1, rows zc and zc + 1)
+    stands on a solid block with 2 free rows above it, and a flood fill on
+    the walk level reaches the far end from the near end."""
+    def ok(x, z):
+        below = w.blocks.get((x, walk - 1, z))
+        return below is not None and passable(w, (x, walk, z)) and passable(w, (x, walk + 1, z))
+    cells = {(x, z) for x in range(x0, x1 + 1) for z in (zc, zc + 1)}
+    blocked = sorted(c for c in cells if not ok(*c))
+    seen, q = set(), deque([(x0, zc)])
+    while q:
+        c = q.popleft()
+        if c in seen or c not in cells or not ok(*c):
+            continue
+        seen.add(c)
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q.append((c[0] + dx, c[1] + dz))
+    through = (x1, zc) in seen
+    res = 'OK' if through and not blocked else f'FAIL blocked {blocked[:6]}'
+    return [f'  {name}: walk x {x0}..{x1}, rows z {zc}..{zc + 1} at y {walk}: '
+            f'{len(cells) - len(blocked)}/{len(cells)} cells clear, end to end '
+            f'{"yes" if through else "NO"} -> {res}'], ([] if res == 'OK' else [name])
