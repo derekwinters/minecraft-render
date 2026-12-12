@@ -15,9 +15,17 @@ proposals (ESTIMATE) unless marked USER, CATALOG or SHEET.
 - Run: `python -m blockrender scenes/modular-castle/golem_house.py`
 - Renders (`out/`):
   - `golem_U_house_cut`: house 1, exploded: the drop room lifted off the
-    cellar, with dashed lines where the parts meet.
-  - `golem_U_section`: section through house 1 at cell A's hopper column.
-  - `golem_U_quarter`: the quarter, cut through the cellars of houses 1 and 5.
+    full-plot cellar (cellar walls cut 2 high), with dashed lines where the
+    parts meet.
+  - `golem_U_section`: section across house 1 at v 4, through the copper
+    chests and hopper columns of cells 1.1 and 1.3, ring to ring.
+  - `golem_U_quarter`: the front of the quarter, houses 1 and 5 lifted off
+    their cellars.
+  - `golem_U_cellar_plan`: plan of house 1's cellar with every slot code,
+    the cells, doors, copper chests (H = hopper column), corridor, stair and
+    perimeter ring.
+  - `golem_U_cellar_plan_quarter`: the whole quarter at cellar level: 8
+    isolated full-plot cellars.
   - `golem_S_house_cut`: house 1 seen from the back (cell side), roof off.
   - `golem_S_section`: section through house 1 at the blast-furnace output,
     the deposit and copper chest A.
@@ -42,7 +50,7 @@ version).**
    barrels, hoppers, trapped chests, ender chests and shulker boxes.
 2. It searches about **32 blocks horizontally and 8 blocks vertically**.
 3. It checks about 10 chests per trip. So a cell has at most 8-10 target
-   double chests (here 8, or 6 in the two old stair bays).
+   double chests (U: 6 per cell; S: 8, or 6 in the two old stair bays).
 4. Golems press **copper buttons** at random. So the door buttons here are
    **polished blackstone**, which they leave alone.
 5. Golems do not open iron doors. An iron door opens only by button or
@@ -50,8 +58,8 @@ version).**
 
 **Design rules.**
 
-- One cell = 1 golem, 1 copper input chest and 8 double chests, behind a
-  2-thick partition and an iron door.
+- One cell = 1 golem, 1 copper input chest and its target double chests
+  (U: 6, S: 8), behind solid walls and an iron door.
 - **No plain chests within a golem's reach except its own targets.** The
   drop room or front room has barrels and hoppers only: the deposits, the
   furnace bank's input, fuel and output containers, and the overflow. This
@@ -72,14 +80,26 @@ The same plot and shell as the storage quarter: a 16 x 16 plot with the
 house at 14 x 14 (u 1..14, v 2..15). The 2 yard rows in front make the 4-wide
 lane with the opposite house. There is a 2-wide door at u 7..8, the isle
 accent lintel over the door and accent stairs in both gables, and a pitched
-deepslate-tile roof. Each house has 2 cells: A = bays 1 + 2 and B = bays
-3 + 4, at u 2..6 and u 9..13, with a 2-thick partition at u 7..8. L (sec 1,
+deepslate-tile roof. In S each house has 2 cells: A = bays 1 + 2 and B = bays
+3 + 4, at u 2..6 and u 9..13, with a 2-thick partition at u 7..8 (U has 4
+cells, one per bay, in its full-plot cellar: see below). L (sec 1,
 3) is the left wall as you walk into the cell, and sec 1/2 are nearer the
 door, as on the sheet. All 124 slot codes, titles and frame items are kept.
 The quarter layout is unchanged: isles 1-4 on the left of the lane, 5-8 on
 the right, front to back.
 
-## Variant U: underground (golem cellar under a drop room)
+## Variant U: underground (full-plot golem cellar under a drop room)
+
+**Full-plot rule (USER):** "If we go underground on stuff, I want to have it
+consume the full 16x16 except for a wall around the perimeter. Then each
+underground section is cleanly isolated." So every U cellar fills its whole
+16 x 16 plot: one perimeter wall ring, 1 thick, in the plot's edge rows
+(u 0 and 15, v 0 and 15), and everything inside it (14 x 14, u and v 1..14)
+is cellar. Two neighbouring cellars meet ring to ring (a 2-thick seam) and
+share no space. Coordinates are plot-local, as in `catalog.md` (0..15; u
+across the plot seen from the lane, v from the lane inward). The house above
+keeps its footprint (u 1..14, v 2..15), so the cellar also runs under the
+2 yard rows (the lane) and the seam path.
 
 **Levels (aligned with the sibling "workshops over material vaults"
 design: a vault at g-6 under a workshop at g, hopper line in g-1, chute
@@ -88,61 +108,118 @@ g-2..g-5, copper chest at g-6):**
 | Row | What |
 |---|---|
 | g+4, g+5 | ceiling slab, then the roof |
-| g .. g+3 | **drop room** (the player's room / workshop), 4 clear rows |
-| g-1, g-2 | floor slab, 2 thick (= the cellar ceiling); hoppers pass through it |
+| g .. g+3 | **drop room** (the player's room / workshop), 4 clear rows, house walls as before |
+| g-1, g-2 | floor slab, 2 thick (= the cellar ceiling); hoppers pass through it. Over the yard and seam rows the lane / gravel is its top row |
 | g-6 .. g-3 | **golem cellar**, 4 clear rows, walk at g-6 |
 | g-8, g-7 | cellar floor slab, 2 thick |
 
-**Drop room (g).** It is open, 12 x 12 inside. Two **deposit barrels** stand
-on the floor at u 5 and u 10, v 5, each with an item frame on its front.
-Each one sits directly over its cell's hopper column. Barrel walls (2 high)
-line both side walls for manual overflow. A railed stair opening runs along
-the front wall. House 1 also has the furnace bank.
+**Cellar layout (g-6).** A 2-wide **corridor** runs front to back down the
+middle (u 7..8, v 1..14), under the house door. A 1-thick **cell wall** on
+each side (u 6 and u 9) holds the iron doors, the copper chests and the
+hopper columns. Beyond them are **4 cells, one per bay**, 2 x 2, each 5 x 6
+inside: front-left = bay 1, back-left = bay 2 (the old cell A), front-right
+= bay 3, back-right = bay 4 (the old cell B). A 2-thick partition (v 7..8)
+separates the front and back cells.
 
-**Cellar (g-6).** The quarter's house layout moved one storey down: a
-2-deep corridor (v 3..4) along the front, then the cell wall (v 5), then
-the 2 cells (v 6..14: 2 bays of 4 with a frame pilaster between them).
+- **6 double chests per cell, all golem-sorted, all on the floor.** 2 double
+  chests along each side wall (the sheet's 4 slots: L/R as you walk in
+  through the door, sec 1/2 nearer the door) and 2 on the end wall against
+  the ring (**sec 5 and 6, extra chests**: the overflow that the drop-room
+  barrel walls used to take, now sorted by the golem). 6 targets per golem,
+  well inside the 8-10 limit. Every chest has air above it, a frame band at
+  g-4 and its **item frame** on the band (an empty frame on extra and open
+  chests until you choose their item).
+- **Copper input chest** in the cell wall at v 4 (front cells) or v 11 (back
+  cells). It opens to the cell and to the corridor.
+- **Hopper column**, 5 hoppers, all pointing down: g-1 under the deposit
+  barrel, g-2 in the floor slab, then g-3, g-4, g-5 hidden in the cell wall.
+  The bottom one sits on the copper chest (allowed).
+- **Iron door** in the cell wall at v 2 (front cells) or v 13 (back cells),
+  1 row in from the cell's outer side. A polished-blackstone button sits
+  beside it in the corridor and another over it inside the cell.
+- **1 copper golem** per cell.
+- **Stair:** 1 wide in the corridor at u 7, 5 treads from g-2 (v 13) down to
+  g-6 (v 9), climbing toward the back to a landing in the drop room at v 14.
+  u 8 stays a full-height walkway beside it. The 1.2 / 1.4 (back) doors open
+  beside and under the top of the stair, where there are 3-4 clear rows.
+- **Old stair bays 2.4 and 3.4:** the stair no longer lives in a bay (every
+  house has its own corridor stair), so their 2 missing slots become 2 more
+  golem-sorted chests, `2.4.3`, `2.4.4`, `3.4.3`, `3.4.4`, marked "Open (old
+  stair slot)". Their barrels are gone.
 
-- **Copper input chest** in the cell wall at u 5 / u 10. It opens to the
-  corridor and to the cell.
-- **Hopper column**, 5 hoppers, all pointing down. The top one is at g-1
-  under the deposit barrel, then g-2 in the floor slab, then g-3, g-4 and
-  g-5 hidden inside the cell wall. The bottom one is on top of the copper
-  chest, which is allowed.
-- **Iron doors** in the cell wall at u 3 / u 12. A blackstone button sits
-  beside each door in the corridor and another over it inside the cell.
-- **Stair:** 1 wide along the front wall (v 3), 5 treads from g-2 down to
-  g-6, descending from u 5 to u 9. It lands in the corridor, so you never
-  have to enter a cell.
+**Drop room (g).** 12 x 12 inside, as before. **4 deposit barrels** on the
+floor at (u 6, v 4), (u 6, v 11), (u 9, v 4), (u 9, v 11), each directly
+over its cell's hopper column, each with an item frame (front face for the
+front cells, cell-side face for the back cells). A railed opening over the
+stair (u 7, v 9..13). **No plain chests** (barrels and hoppers only): the
+drop room is 6 rows above the cellar, inside the golem's 8-row vertical
+search. **Overflow barrels:** the 2 barrel walls (36 per house) are dropped,
+because the extra chests now take the overflow. A small **manual shelf** is
+kept: 8 barrels (u 13, v 9..12, 2 high) for things you do not want sorted.
+Houses 2-8 have the left half of the drop room free: the sibling design's
+workshops (stonemason, blacksmith, portal room) could sit in these drop
+rooms, with their furnace output joining the nearest deposit column.
 
-**Furnace bank (house 1).** This is the quarter's loft forge moved down
-into the drop room. No loft is needed. The furnaces stand on the drop-room
-floor (g) at u 6, v 6..13, facing +u. The fuel row is behind them at u 5.
-The input barrels are at g+3 and fit under the ceiling. The output line
-runs in the top row of the floor slab (g-1). The blast furnaces' line runs
-to the front. A hand-over hopper at (u 6, v 5, g-1) pushes -u into the top
-hopper of **cell A's column**, so the ingots fall straight into copper chest
-A. Golem A sorts them into Iron (1.1.2), Gold (1.1.4) and Copper (1.2.3).
-Put a few ingots in each of those chests first. The furnaces' line runs to
-the back, into a barrel set flush in the floor (u 6, v 14).
+**Furnace bank (house 1).** In the drop room along the left wall: furnaces
+at u 3, v 5..12 on the floor (g), facing +u; fuel row behind at u 2 (side
+hoppers, fuel line, fuel barrel); input barrels at g+3 (ores over the blast
+furnaces at the front, other items at the back). The output line runs in
+the top row of the floor slab (g-1).
+
+- **Blast furnaces** (v 5..8): the output line runs to the front into
+  **3 hand-over hoppers** along v 4 (u 3, 4, 5, pointing +u) that push into
+  the top hopper of **cell 1.1's column** (u 6, v 4). Everything falls into
+  copper chest 1.1. Cell 1.1 (bay 1.1 Metals & Gems) holds **Iron 1.1.2** and
+  **Gold 1.1.4**, so golem 1.1 sorts iron and gold ingots straight into their
+  chests. **Copper ingots** would belong in Copper 1.2.3 (the next cell), so
+  the extra chest **1.1.5 is dedicated to copper ingots from the forge**
+  (seed it with 1 copper ingot, frame: copper ingot). Move them to 1.2.3 by
+  hand when you want, or treat 1.1.5 as the copper-ingot chest. A second
+  route to cell 1.2 would need an item filter, which this design avoids.
+  Pre-seed 1.1.2 and 1.1.4 with an ingot as well.
+- **Furnaces** (v 9..12): the output line runs to the back into a barrel set
+  flush in the floor (u 3, v 13).
 
 | Name | Value | Source |
 |---|---|---|
-| Plot / house | 16 x 16 / 14 x 14 (u 1..14, v 2..15) | USER / ESTIMATE (quarter) |
+| Plot | 16 x 16, plot-local u, v 0..15 | USER / CATALOG |
+| Cellar extent | the whole plot: perimeter ring 1 thick in rows u 0, u 15, v 0, v 15 (g-8 .. g-2); inside 14 x 14 (u, v 1..14) | **USER** |
+| House above | 14 x 14 (u 1..14, v 2..15), as the quarter | ESTIMATE (quarter) |
 | Storeys | drop room g..g+3, cellar g-6..g-3, 2-thick slabs | USER (2-thick floors) + CATALOG (6-row storey, 4 clear) |
-| Excavation | the house footprint down to g-8 (cellar floor slab) | derived |
-| Deposit barrels | u 5 / u 10, v 5, at g, item frame on the front | ESTIMATE |
-| Hopper column | 5 per cell, g-1 .. g-5, inside the slab and cell wall | derived |
-| Copper input chest | in the cell wall, u 5 / u 10, v 5, g-6 | ESTIMATE (quarter) |
-| Corridor | v 3..4, cellar | ESTIMATE (quarter vestibule) |
-| Cells | 5 x 9, v 6..14, 2 bays of 4 + 1 pilaster, 8 double chests on the floor, air above | ESTIMATE (quarter) |
-| Frame band / cornice | g-4 / g-3 (cell floor + 2 / + 3) | ESTIMATE |
-| Iron doors | u 3 / u 12 in the cell wall; buttons beside (corridor) and over (inside) | ESTIMATE |
-| Stair | 1 wide at v 3, treads u 5..9 at g-2..g-6; rail at g | ESTIMATE |
-| Overflow barrels | drop room, u 2 and u 13, v 6..14, 2 high = 36 per house | ESTIMATE |
-| Furnace bank (house 1) | furnaces u 6, v 6..13 at g; fuel row u 5; input barrels g+3; output line g-1 | ESTIMATE (brief) |
-| Blast output | hand-over hopper (u 6, v 5, g-1) -> cell A column -> copper chest A | brief |
-| Furnace output | barrel flush in the floor, (u 6, v 14, g-1) | ESTIMATE |
+| Excavation | the whole plot, 16 x 16, from g-1 down to g-8 | derived (USER rule) |
+| Corridor | u 7..8, v 1..14, 2 wide | ESTIMATE |
+| Cell walls | u 6 and u 9, 1 thick, full height | ESTIMATE |
+| Partition front / back | v 7..8, 2 thick | ESTIMATE |
+| Cells | 4 per house, one per bay: 5 x 6 inside (u 1..5 / 10..14 x v 1..6 / 9..14) | ESTIMATE |
+| Double chests per cell | 6: sheet sec 1..4 on the side walls + extra sec 5, 6 on the end wall; air above, frame band g-4, cornice g-3 | ESTIMATE (user brief: 4 + room for extras, max 8-10) |
+| Copper input chest | in the cell wall, u 6 / u 9, v 4 (front) / v 11 (back), g-6 | ESTIMATE |
+| Hopper column | 5 per cell, g-1 .. g-5, inside the slab and the cell wall | derived |
+| Deposit barrels | over the columns, (u 6 / 9, v 4 / 11) at g, item frame on each | ESTIMATE |
+| Iron doors | in the cell wall, v 2 (front) / v 13 (back); buttons beside (corridor) and over (inside) | ESTIMATE |
+| Stair | 1 wide at u 7, treads v 13..9 at g-2..g-6; landing v 14 at g; rail at g | ESTIMATE |
+| Manual shelf | 8 barrels, u 13, v 9..12, 2 high, drop room | ESTIMATE |
+| Furnace bank (house 1) | furnaces u 3, v 5..12 at g; fuel row u 2; input barrels g+3; output line g-1 | ESTIMATE (brief) |
+| Blast output | 3 hand-over hoppers (u 3..5, v 4, g-1) -> cell 1.1 column -> copper chest 1.1 | brief |
+| Forge copper ingots | extra chest 1.1.5 | ESTIMATE |
+| Furnace output | barrel flush in the floor, (u 3, v 13, g-1) | ESTIMATE |
+
+**Counts, variant U (quarter = 8 houses):**
+
+| | per house | quarter |
+|---|---|---|
+| Golem cells / golems | 4 / 4 | 32 / 32 |
+| Double chests (all golem-sorted) | 24 | 192: 124 sheet slots + 4 open old-stair slots + 64 extra (sec 5, 6) |
+| Copper input chests | 4 | 32 |
+| Hoppers | 20 (4 columns x 5) | 203: 160 in the columns + 40 furnace bank + 3 hand-over |
+| Iron doors / blackstone buttons | 4 / 8 | 32 / 64 |
+| Barrels | 4 deposit + 8 shelf | 108: 32 deposit + 64 shelf + 4 forge (2 input, 1 fuel, 1 output) + 8 drop-off at the lane mouth |
+| Item frames | 24 on the chests + 4 on the deposits | 192 + 32 |
+| Capacity | 24 x 54 = 1,296 stacks golem-sorted + 8 x 27 = 216 manual | **10,368 stacks golem-sorted** + 1,728 manual (shelves) |
+
+All the chest storage is golem-sorted; only the 8-barrel shelves (and the
+lane-mouth drop-off) are manual. Compared with the previous U (2 cells per
+house): golem-sorted capacity 6,696 -> 10,368 stacks, manual 8,208 -> 1,728;
+the drop-room barrel walls are gone.
 
 ## Variant S: same level (front room and cells on one storey)
 
@@ -198,16 +275,16 @@ each half, where you can open them from the side.
 
 | | U underground | S same level |
 |---|---|---|
-| Golem target double chests | 124 (on the floor, air above) | 124 |
-| Copper input chests / golems | 16 / 16 | 16 / 16 |
-| Iron doors / blackstone buttons | 16 / 32 | 16 / 32 |
-| Deposit barrels | 16 | 16 |
-| Hoppers | 121: 80 in the cell columns (5 x 16) + 41 forge (40 bank + 1 hand-over) | 57: 16 wall hoppers + 41 forge (40 bank + 1 floor hopper) |
-| Barrels | 332: 16 deposit + 288 drop-room overflow + 16 old stair bays + 4 forge + 8 drop-off | 299: 16 deposit + 256 loft + 16 old stair bays + 3 forge + 8 drop-off |
+| Golem target double chests | 192 (124 sheet + 4 old-stair + 64 extra; on the floor, air above) | 124 |
+| Copper input chests / golems | 32 / 32 (4 cells per house) | 16 / 16 |
+| Iron doors / blackstone buttons | 32 / 64 | 16 / 32 |
+| Deposit barrels | 32 | 16 |
+| Hoppers | 203: 160 in the cell columns (5 x 32) + 43 forge (40 bank + 3 hand-over) | 57: 16 wall hoppers + 41 forge (40 bank + 1 floor hopper) |
+| Barrels | 108: 32 deposit + 64 shelf + 4 forge + 8 drop-off | 299: 16 deposit + 256 loft + 16 old stair bays + 3 forge + 8 drop-off |
 | Furnace bank | 4 blast furnaces + 4 furnaces, house 1 drop room | 4 blast furnaces + 4 furnaces, house 1 front room |
-| Item frames (slots) | 97 (+ 16 on the deposits) | 97 (+ 16 over the deposits) |
-| Capacity | 124 x 54 = 6,696 golem-sorted + 304 x 27 = 8,208 manual | 6,696 golem-sorted + 272 x 27 = 7,344 manual |
-| Excavation | 8 cellars, 14 x 14 x 8 rows each | none |
+| Item frames (slots) | 192, one per chest (+ 32 on the deposits) | 97 (+ 16 over the deposits) |
+| Capacity | 192 x 54 = 10,368 golem-sorted + 64 x 27 = 1,728 manual | 6,696 golem-sorted + 272 x 27 = 7,344 manual |
+| Excavation | 8 cellars, each the full 16 x 16 plot x 8 rows (g-1 .. g-8) | none |
 | Footprint | 2 x 4 plots (32 x 64) | 2 x 4 plots (32 x 64) |
 
 ## Pros and cons
@@ -215,19 +292,26 @@ each half, where you can open them from the side.
 **U underground**
 
 - Pros
-  - The golems are out of sight and out of the way. The drop room is a full
-    12 x 12 room for you: deposits, overflow walls and the forge, with no
-    cell walls in the way.
+  - Each cellar fills its own plot inside its own ring (USER rule), so no
+    two underground sections share space: a plot can be dug, changed or
+    left out on its own.
+  - 4 small cells with 6 targets each: shorter golem trips, and 192 golem-
+    sorted double chests (10,368 stacks). The overflow is sorted too; only
+    an 8-barrel shelf per house stays manual.
+  - The golems are out of sight. The drop room is a 12 x 12 room for you
+    (or a workshop) with only 4 deposit barrels, the stair rail and the shelf.
   - The furnace bank fits the standard builder exactly, with input barrels.
-    Its output drops straight into copper chest A through the same column
-    as the deposit, and no loft is needed.
+    Its output drops into copper chest 1.1 through cell 1.1's column.
   - The levels match the sibling workshop-over-vault design (g / g-6), so
-    the two can share one terrace rule. The cellar could open to the lower
-    terrace at the front.
-  - Hoppers are hidden in the floor and the cell wall.
+    the two can share one terrace rule.
+  - Hoppers are hidden in the floor and the cell walls.
 - Cons
-  - 8 cellars to dig, 8 rows deep each, plus a stair in every house.
-  - 5 hoppers per cell (80) instead of 1.
+  - 8 full-plot cellars to dig, 16 x 16 x 8 rows each, plus a stair in every
+    house.
+  - 5 hoppers per cell (160 in all) instead of 1.
+  - Twice as many golems, copper chests, deposits and iron doors (32 each).
+  - Copper ingots from the forge land in cell 1.1 (chest 1.1.5), not in
+    Copper 1.2.3.
   - The drop room lies within the golem's 8-row vertical reach. That is
     fine with barrels only, but you must never put a plain chest there.
   - To see or fix a cell you walk down a storey.
@@ -254,7 +338,9 @@ each half, where you can open them from the side.
 **U (underground)**, if digging the cellars is acceptable. It is the
 cleaner design. Golem cells, deposits and forge each get the room they
 need, and the furnace bank works without compromise (input barrels,
-automatic fuel, output straight into cell A). The hopper path is a plain
+automatic fuel, output straight into cell 1.1). With the full-plot rule every
+cellar is isolated and holds 4 golem cells, and all chest storage is
+golem-sorted. The hopper path is a plain
 vertical column, so it cannot be misrouted. It also lines up with the
 workshop-over-vault design at g / g-6, so the castle uses one terrace rule
 for both. If you want no excavation, or you want to build and test a cell
@@ -273,6 +359,15 @@ from the copper chest, and leaves the blackstone buttons alone.
 - In U the copper chest sits in the cell wall, as in the quarter. It opens
   from both sides, and the golem reaches it from the cell aisle. In S it
   stands inside the cell.
+- In U the cells of one house lie side by side (as cells A and B did), so
+  a golem's 32 x 8 search also covers its neighbours' chests behind the
+  walls. The ring isolates the houses from each other, not the cells inside
+  a house. Test that a golem only uses chests it can walk to.
+- In U the 2 extra chests per cell (sec 5, 6) are new codes, not on the
+  sheet; give them items as you need overflow. The old stair bays 2.4 and
+  3.4 get 2 open chests each (sec 3, 4).
+- In U the corridor stair takes u 7 at v 9..13; the back cells' doors open
+  beside it and under its top treads (3-4 clear rows there).
 - Each hopper moves about 2.5 items per second. A full deposit barrel of
   27 stacks takes several minutes to drain. That is fine for sorting, but
   do not expect it to be instant.
