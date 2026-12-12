@@ -535,13 +535,24 @@ def s_hopper(world, pos, b, mat, cam):
     return q
 
 
+def s_button(world, pos, b, mat, cam):
+    """Button: a small pad on the wall at its `facing` side (like an open
+    trapdoor or item frame), centred at mid height."""
+    t = 2 / 16
+    lo, hi = {'-z': ((5 / 16, 6 / 16, 0), (11 / 16, 10 / 16, t)),
+              '+z': ((5 / 16, 6 / 16, 1 - t), (11 / 16, 10 / 16, 1)),
+              '-x': ((0, 6 / 16, 5 / 16), (t, 10 / 16, 11 / 16)),
+              '+x': ((1 - t, 6 / 16, 5 / 16), (1, 10 / 16, 11 / 16))}[b.get('facing', '-z')]
+    return box(world, pos, mat, b, lo, hi, cull=False)
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
     'carpet': s_carpet, 'bed': s_bed, 'chest': s_chest, 'trapdoor': s_trapdoor,
     'armor_stand': s_armor_stand, 'copper_golem': s_copper_golem,
-    'oriented': s_oriented, 'hopper': s_hopper,
+    'oriented': s_oriented, 'hopper': s_hopper, 'button': s_button,
 }
 
 

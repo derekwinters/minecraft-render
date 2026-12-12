@@ -117,7 +117,7 @@ block('glowstone', T.gold_block, emissive=1.0, glow=(255, 210, 120))
 ```
 
 Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
-`campfire`, `wall`, `pane`, `fence`, `cross` (plant sprites; `height=` prop), `lava`,
+`campfire`, `wall`, `pane`, `fence`, `button` (`facing` = the wall it sits on), `cross` (plant sprites; `height=` prop), `lava`,
 `carpet`, `bed` (place with `World.bed(x, y, z, name, facing)`; facing points
 foot -> head), `chest` (latch on the `facing` side), `trapdoor` (`half`, or
 `open=True` against its `facing` side) and `armor_stand`. A full block with a

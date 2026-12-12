@@ -302,3 +302,7 @@ block('blast_furnace', {'side': T.blast_furnace_side, 'top': T.blast_furnace_top
                         'front': T.blast_furnace_front}, shape='oriented')
 block('hopper', {'all': T.hopper_iron, 'inside': T.hopper_inside}, shape='hopper', opaque=False)
 block('ladder', T.ladder, shape='trapdoor', opaque=False, outline=False)  # place with open=True
+
+# --------------------------------------------------------------- buttons (`facing` = the wall it sits on)
+block('stone_button', T.stone, shape='button', opaque=False)
+block('polished_blackstone_button', T.polished_blackstone, shape='button', opaque=False)
