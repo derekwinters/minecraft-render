@@ -770,6 +770,51 @@ def u1_drop_room(w, P, n, info):
         info['barrels'] += info['forge']['barrels']
 
 
+def u_cellar_shell(w, P):
+    """Perimeter ring in the plot's edge rows (cellar floor slab to ceiling
+    slab), the 2-thick cellar floor slab and the ceiling slab: its lower row
+    over the whole plot, its upper row (g-1) under the house footprint (over
+    the yard and seam rows the ground's own top is the 2nd row)."""
+    C = CELLAR
+    r0, r1 = U_RING
+    i0, i1 = r0 + 1, r1 - 1
+    for y in range(C - 2, G - 1):
+        mat = P['wall_base'] if y == C else P['wall']
+        for a in (r0, r1):
+            w.fill(r0, y, a, r1, y, a, mat)
+            w.fill(a, y, r0, a, y, r1, mat)
+    w.fill(i0, C - 2, i0, i1, C - 2, i1, P['slab'])              # cellar floor slab
+    w.fill(i0, C - 1, i0, i1, C - 1, i1, P['floor'])
+    w.fill(i0, G - 2, i0, i1, G - 2, i1, P['slab'])              # ceiling slab (lower row)
+    w.fill(HOUSE_U0, G - 1, FRONT_V, HOUSE_U1, G - 1, BACK_V, P['floor'])
+
+
+def u1_cellar(w, P, n, info, inner=False, high=U1_HIGH, spacer=U1_SPACER, shell=True):
+    """The one-room golem cellar of house n on its own (no drop room above
+    except the 4 deposit barrels and their frames at g): the ring and slabs
+    (shell=True), the room (u1_room) and, 3 high, the ring taken down to the
+    lowered slab. `info` needs the house_U keys (see new_u1_info). Used by
+    house_U and by the workshop vaults (workshop_vault_kit.py)."""
+    C = CELLAR
+    r0, r1 = U_RING
+    if shell:
+        u_cellar_shell(w, P)
+    u1_room(w, P, n, info, inner, high, spacer)
+    if high == 3:                                                 # ring down to the lowered slab
+        for a in (r0, r1):
+            w.fill(r0, C - 3, a, r1, C - 3, a, P['wall'])
+            w.fill(a, C - 3, r0, a, C - 3, r1, P['wall'])
+    return info
+
+
+def new_u1_info():
+    """info dict for u1_cellar (as house_U(cells=1) starts it)."""
+    info = new_info()
+    info.update(sheet=0, extra=0, open_stair=0, slot_list=[], overflow=0, col_hoppers=0,
+                model=1, inner=0)
+    return info
+
+
 def house_U(n, opt=OPT, cells=U_CELLS, inner=False, high=U1_HIGH, spacer=U1_SPACER):
     """House n, variant U: the drop room (ground storey, house walls as the
     quarter) over a golem cellar that fills the whole 16x16 plot inside one
@@ -787,25 +832,10 @@ def house_U(n, opt=OPT, cells=U_CELLS, inner=False, high=U1_HIGH, spacer=U1_SPAC
     info.update(sheet=0, extra=0, open_stair=0, slot_list=[], overflow=0, col_hoppers=0,
                 model=cells, inner=0)
     C = CELLAR
-    r0, r1 = U_RING
-    i0, i1 = r0 + 1, r1 - 1
-    # perimeter ring in the plot's edge rows, from the cellar floor slab to the ceiling slab
-    for y in range(C - 2, G - 1):
-        mat = P['wall_base'] if y == C else P['wall']
-        for a in (r0, r1):
-            w.fill(r0, y, a, r1, y, a, mat)
-            w.fill(a, y, r0, a, y, r1, mat)
-    w.fill(i0, C - 2, i0, i1, C - 2, i1, P['slab'])              # cellar floor slab
-    w.fill(i0, C - 1, i0, i1, C - 1, i1, P['floor'])
-    w.fill(i0, G - 2, i0, i1, G - 2, i1, P['slab'])              # ceiling slab (lower row)
-    w.fill(HOUSE_U0, G - 1, FRONT_V, HOUSE_U1, G - 1, BACK_V, P['floor'])   # upper row under
-    #   the house; over the yard and seam rows the ground's own top (lane, gravel) is the 2nd row
+    i0, i1 = U_RING[0] + 1, U_RING[1] - 1
+    u_cellar_shell(w, P)
     if cells == 1:                                                # model one room
-        u1_room(w, P, n, info, inner, high, spacer)
-        if high == 3:                                             # ring down to the lowered slab
-            for a in (r0, r1):
-                w.fill(r0, C - 3, a, r1, C - 3, a, P['wall'])
-                w.fill(a, C - 3, r0, a, C - 3, r1, P['wall'])
+        u1_cellar(w, P, n, info, inner, high, spacer, shell=False)
         walls(w, P, G - 1, WALL_TOP, base=G)
         w.fill(IN_U0, CEIL, FRONT_V + 1, IN_U1, CEIL + 1, BACK_V - 1, P['slab'])
         u1_drop_room(w, P, n, info)
