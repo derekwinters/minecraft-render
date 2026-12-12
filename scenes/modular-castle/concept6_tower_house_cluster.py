@@ -61,14 +61,17 @@ def turret(w, x0, z0, y0, h, p=None):
     S.spire(w, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y0 + h, p['roof'], p['slate'], steep=2)
 
 
-def tower_house(w, x0, z0, g, h, axis, p=None):
+def tower_house(w, x0, z0, g, h, axis, p=None, windows=True, chimney=True):
+    """Tower house at corner (x0, z0), floor g, wall height h. windows /
+    chimney=False leave out the concept's window pattern and back-gable
+    chimney (interiors.py sets its own). Returns the ridge height."""
     p = p or PALETTE
     x1, z1 = x0 + TW - 1, z0 + TD - 1
     top = g + h - 1
     S.box(w, x0, x1, z0, z1, g, top, p['harl'])
     w.fill(x0, g, z0, x1, g + 1, z0, p['base'])              # rubble base course
     w.fill(x0, g, z0, x0, g + 1, z1, p['base'])
-    for y in range(g + 5, top - 1, 4):
+    for y in range(g + 5, top - 1, 4) if windows else ():
         w.put((x0 + x1) // 2, y, z0, 'glass_pane')
         w.put(x0, y, (z0 + z1) // 2, 'glass_pane')
         w.put(x0 + 2, y + 1, z0, 'glass_pane')
@@ -119,10 +122,12 @@ def tower_house(w, x0, z0, g, h, axis, p=None):
     turret(w, x1 - 1, z0 - 1, ty, 6, p)
     turret(w, x0 - 1, z1 - 1, ty, 6, p)
     # chimney on the back gable
-    w.fill(x1 - 1, top, z1 - 1, x1 - 1, ridge_y + 2, z1 - 1, p['base'])
+    if chimney:
+        w.fill(x1 - 1, top, z1 - 1, x1 - 1, ridge_y + 2, z1 - 1, p['base'])
     if p.get('paint'):
         p['paint'](w, dict(x0=x0, x1=x1, z0=z0, z1=z1, g=g, h=h, top=top, ridge_y=ridge_y,
                            wall=p['harl']))
+    return ridge_y
 
 
 def barmkin(w, x0, x1, z0, z1, g, open_sides, p=None):

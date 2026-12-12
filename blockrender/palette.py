@@ -259,6 +259,25 @@ block('polished_diorite_slab', T.polished_diorite, shape='slab')
 block('polished_deepslate_wall', T.polished_deepslate, shape='wall')
 STAIRS_FOR.update({'bricks': 'brick_stairs', 'mud_bricks': 'mud_brick_stairs'})
 
+# --------------------------------------------------------------- interiors / furniture
+block('dark_oak_log', {'side': T.dark_oak_log_side, 'top': T.dark_oak_log_top})
+block('red_wool', T.red_wool)
+block('blue_wool', T.blue_wool)
+block('red_carpet', T.red_wool, shape='carpet', opaque=False)
+block('blue_carpet', T.blue_wool, shape='carpet', opaque=False)
+block('red_bed', {'all': T.red_wool, 'frame': T.oak_planks, 'pillow': T.white_wool},
+      shape='bed', opaque=False)
+block('blue_bed', {'all': T.blue_wool, 'frame': T.spruce_planks, 'pillow': T.white_wool},
+      shape='bed', opaque=False)
+block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_top},
+      shape='chest', opaque=False)
+block('bookshelf', {'side': T.bookshelf, 'top': T.oak_planks})
+block('crafting_table', {'side': T.crafting_table_side, 'top': T.crafting_table_top,
+                         'bottom': T.oak_planks})
+block('spruce_trapdoor', T.spruce_trapdoor, shape='trapdoor', opaque=False)
+block('armor_stand', {'all': T.iron_armour, 'stand': T.oak_planks}, shape='armor_stand',
+      opaque=False)
+
 # --------------------------------------------------------------- concrete (flat colours, for plans and markers)
 for _c in ('white', 'yellow', 'orange', 'lime', 'light_blue', 'magenta', 'red'):
     block(f'{_c}_concrete', getattr(T, f'{_c}_concrete'))
@@ -268,8 +287,61 @@ block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
                      'bar': T.log_side}, shape='banner', opaque=False)
 block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
                       'bar': T.log_side}, shape='banner', opaque=False)
-block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
 
+# --------------------------------------------------------------- working blocks (job sites)
+block('smoker', {'side': T.smoker_side, 'front': T.smoker_front, 'front_lit': T.smoker_front_lit,
+                 'top': T.smoker_top}, shape='oriented', emissive=0.3, glow=FIRE)
+block('dispenser', {'all': T.cobblestone, 'front': T.dispenser_front}, shape='oriented')
+block('loom', {'side': T.loom_side, 'front': T.loom_front, 'top': T.loom_top}, shape='oriented')
+block('cartography_table', {'side': T.cartography_side, 'top': T.cartography_top,
+                            'bottom': T.dark_oak_planks})
+block('smithing_table', {'side': T.smithing_side, 'top': T.smithing_top,
+                         'bottom': T.dark_oak_planks})
+block('fletching_table', {'side': T.fletching_side, 'top': T.fletching_top})
+block('hopper', {'all': T.hopper_iron, 'top': T.hopper_inside}, shape='hopper', opaque=False)
+block('brewing_stand', {'base': T.brewing_base, 'rod': T.blaze_rod, 'bottle': T.potion_bottle},
+      shape='brewing_stand', opaque=False)
+block('cauldron', {'side': T.cauldron_side, 'inner': T.cauldron_inner, 'water': T.water,
+                   'potion': T.potion_liquid}, shape='cauldron', opaque=False)
+block('anvil', T.anvil_iron, shape='anvil', opaque=False)
+block('grindstone', {'wheel': T.grindstone_wheel, 'leg': T.dark_oak_planks}, shape='grindstone',
+      opaque=False)
+block('ender_chest', {'side': T.ender_side, 'front': T.ender_front, 'top': T.ender_side},
+      shape='chest', opaque=False)
+block('purple_shulker_box', {'side': T.shulker_purple_side, 'top': T.shulker_purple_top})
+block('soul_sand', T.soul_sand)
+block('nether_wart', T.nether_wart, shape='cross', opaque=False, outline=False)
+block('item_frame', dict({'frame': T.frame_wood, 'map': T.filled_map},
+                         **{'item:' + n: (lambda n=n: T.icon(n)) for n in T.ICONS}),
+      shape='item_frame', opaque=False)
+block('cake', {'top': T.cake_top, 'side': T.cake_side, 'bottom': T.cake_side}, shape='cake',
+      opaque=False)
+block('yellow_wool', T.yellow_wool)
+block('green_wool', T.green_wool)
+block('purple_wool', T.purple_wool)
+block('black_wool', T.black_wool)
+block('white_carpet', T.white_wool, shape='carpet', opaque=False)
+block('purple_carpet', T.purple_wool, shape='carpet', opaque=False)
+block('green_carpet', T.green_wool, shape='carpet', opaque=False)
+block('yellow_carpet', T.yellow_wool, shape='carpet', opaque=False)
+block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
+block('lever', {'base': T.cobblestone, 'handle': T.stick}, shape='lever', opaque=False)
+block('chain', T.iron_dark, shape='chain', opaque=False)
+
+# --------------------------------------------------------------- enchanting room / bell tower
+block('purple_stained_glass', T.purple_glass, translucent=True, opaque=False, outline=False)
+block('purple_stained_glass_pane', T.purple_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('amethyst_block', T.amethyst_block)
+block('amethyst_cluster', T.amethyst_cluster, shape='cross', opaque=False, outline=False,
+      emissive=0.35, glow=(190, 120, 255))
+block('obsidian', T.obsidian)
+block('enchanting_table', {'top': T.enchanting_table_top, 'side': T.enchanting_table_side,
+                           'bottom': T.obsidian, 'book': T.enchanting_book},
+      shape='enchanting_table', opaque=False)
+block('bell', {'all': T.bell, 'beam': T.dark_oak_log_side}, shape='bell', opaque=False)
+block('lectern', {'side': T.dark_oak_planks, 'top': T.lectern_top}, shape='lectern',
+      opaque=False)
 # --------------------------------------------------------------- farm: crops, flowers, produce
 block('carrots', T.carrots, shape='crop', opaque=False, outline=False)
 block('potatoes', T.potatoes, shape='crop', opaque=False, outline=False)
@@ -299,12 +371,9 @@ block('oak_fence_gate', T.oak_planks, shape='fence_gate', opaque=False)
 block('spruce_fence_gate', T.spruce_planks, shape='fence_gate', opaque=False)
 block('oak_trapdoor', T.oak_trapdoor, shape='trapdoor', opaque=False)
 block('dark_oak_trapdoor', T.dark_oak_trapdoor, shape='trapdoor', opaque=False)
-block('cauldron', T.cauldron, shape='cauldron', opaque=False)
-block('water_cauldron', {'all': T.cauldron, 'fill': T.water}, shape='cauldron', opaque=False)
+block('water_cauldron', {'side': T.cauldron_side, 'inner': T.cauldron_inner, 'water': T.water},
+      shape='cauldron', opaque=False)                       # full by default
 block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
-block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_top}, shape='chest',
-      opaque=False)
-block('hopper', {'all': T.hopper, 'inside': T.hopper_inside}, shape='hopper', opaque=False)
 block('bee_nest', {'side': T.bee_nest_side, 'front': T.bee_nest_front, 'top': T.bee_nest_top},
       shape='front')
 block('honey_block', T.honey_block, translucent=True, opaque=False)
@@ -326,7 +395,6 @@ block('bee', {'body': T.bee_body, 'face': T.horse_mane, 'wing': T.bee_wing},
 
 # --------------------------------------------------------------- forestry: logs, leaves, saplings
 block('birch_log', {'side': T.birch_log_side, 'top': T.birch_log_top})
-block('dark_oak_log', {'side': T.dark_oak_log_side, 'top': T.dark_oak_log_top})
 block('jungle_log', {'side': T.jungle_log_side, 'top': T.jungle_log_top})
 block('cherry_log', {'side': T.cherry_log_side, 'top': T.cherry_log_top})
 block('stripped_oak_log', {'side': T.stripped_oak_log_side, 'top': T.stripped_oak_log_top})
@@ -343,8 +411,6 @@ block('jungle_sapling', T.jungle_sapling, shape='cross', opaque=False, outline=F
 block('cherry_sapling', T.cherry_sapling, shape='cross', opaque=False, outline=False)
 block('podzol', {'top': T.podzol_top, 'side': T.podzol_side, 'bottom': T.dirt})
 block('coarse_dirt', T.coarse_dirt)
-block('crafting_table', {'top': T.crafting_table_top, 'side': T.crafting_table_side,
-                         'bottom': T.oak_planks})
 block('log_pile', {'side': T.log_pile_side, 'top': T.log_pile_side, 'end': T.log_pile_end},
       shape='log_pile')
 block('chopping_block', {'side': T.oak_log_side, 'top': T.oak_log_top, 'handle': T.oak_planks,
