@@ -122,7 +122,11 @@ foot -> head), `chest` (latch on the `facing` side), `trapdoor` (`half`, or
 `crop` (four-plane crop rows), `front` (full block with a `front` texture on its
 `facing` side), `fence_gate` (`axis`, `open`), `composter`, `cauldron` (a `fill`
 texture gives contents), `animal` (low-poly farm animal figure; `facing` = head
-direction), `ladder`, `hopper`, `log_pile`, `chopping_block` and `pot`.
+direction), `ladder` (against its `wall` side), `hopper` (spout `facing` 'down' or a
+side), `log_pile`, `chopping_block`, `pot`, `oriented` (full block with a `front`
+(or lit `front_lit`) texture on its `facing` side: smoker, loom, dispenser),
+`brewing_stand`, `item_frame` (`wall`, `item`), `anvil` and `grindstone` (`axis`) and
+`cake`. Cauldrons take `level` 0..3 and `fill` ('water', 'potion').
 `cross` sprites glow faintly if the material is emissive (amethyst clusters). A full block with a
 `top` texture (logs, barrels) lies on its side with `axis='x'` or `axis='z'`. `stairs_for(block)` and `cracked_for(block)`
 look up a block's stair and cracked variants (`STAIRS_FOR`, `CRACKED_FOR`). For

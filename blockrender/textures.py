@@ -1657,10 +1657,9 @@ def hopper():
 
 
 def hopper_inside():
-    rng = rng_for('hopper_inside')
-    t = solid((44, 44, 48))
-    noise(t, rng, 4)
-    t[6:10, 6:10, :3] = (24, 24, 28)
+    t = _iron((72, 72, 78), 'hopper_in')
+    t[2:14, 2:14, :3] = (34, 34, 38)
+    t[6:10, 6:10, :3] = (22, 22, 26)
     return done(t)
 
 
@@ -1916,3 +1915,400 @@ def flower_pot():
 
 def iron_axe_head():
     return done(solid((182, 182, 190)))
+
+
+# ---------------------------------------------------------------- working blocks (job sites)
+IRON_D = (52, 52, 58)
+
+
+def _iron(base=(70, 70, 76), name='iron'):
+    rng = rng_for(name)
+    return bordered(base, rng, edge=-24, inner_hi=12, amp=5)
+
+
+def smoker_side():
+    """Smoked stone sides with a dark iron band."""
+    rng = rng_for('smoker_side')
+    t = solid((98, 92, 86))
+    noise(t, rng, 10)
+    t[0:3, :, :3] = (72, 60, 48)              # log-wood cap
+    t[13:16, :, :3] = (72, 60, 48)
+    t[3, :, :3] -= 20; t[12, :, :3] -= 20
+    for c in (2, 7, 12):
+        t[4:12, c, :3] -= 18
+    return done(t)
+
+
+def _smoker_front(lit):
+    t = solid((98, 92, 86)); rng = rng_for('smoker_front')
+    noise(t, rng, 10)
+    t[0:3, :, :3] = (72, 60, 48); t[13:16, :, :3] = (72, 60, 48)
+    t[5:12, 3:13, :3] = (30, 28, 28)          # fire mouth
+    for c in range(4, 13, 2):                 # grate bars
+        t[5:12, c, :3] = (60, 60, 64)
+    if lit:
+        t[8:12, 4:12, :3] = (240, 150, 60)
+        t[10:12, 5:11, :3] = (255, 210, 110)
+    return t
+
+
+def smoker_front():
+    return done(_smoker_front(False))
+
+
+def smoker_front_lit():
+    return done(_smoker_front(True))
+
+
+def smoker_top():
+    rng = rng_for('smoker_top')
+    t = _iron((70, 68, 66), 'smoker_top')
+    t[4:12, 4:12, :3] = (34, 32, 32)          # smoke vent
+    for r in (5, 7, 9):
+        t[r, 4:12, :3] = (70, 70, 74)
+    noise(t, rng, 3)
+    return done(t)
+
+
+def hopper_iron():
+    return done(_iron((72, 72, 78), 'hopper'))
+
+
+def cauldron_side():
+    t = _iron((62, 62, 68), 'cauldron')
+    t[12:16, 4:12, :3] = (44, 44, 50)         # gap between the legs (darker)
+    return done(t)
+
+
+def cauldron_inner():
+    return done(_iron((46, 46, 52), 'cauldron_in'))
+
+
+def _liquid(color, name, amp=8):
+    rng = rng_for(name)
+    t = solid(color)
+    noise(t, rng, amp)
+    for _ in range(5):
+        r, c = rng.integers(0, N, 2)
+        t[r, c:c + 4, :3] += 18
+    return t
+
+
+def potion_liquid():
+    return done(_liquid((150, 60, 170), 'potion_liquid'))
+
+
+def brewing_base():
+    return done(_iron((96, 96, 102), 'brewing_base'))
+
+
+def blaze_rod():
+    rng = rng_for('blaze_rod')
+    t = solid((236, 178, 50))
+    noise(t, rng, 14)
+    return done(t)
+
+
+def potion_bottle():
+    t = solid((170, 64, 196))
+    noise(t, rng_for('bottle'), 8)
+    t[0:3, :, :3] = (210, 220, 226)           # neck
+    t[0, :, :3] = (150, 110, 70)              # cork
+    return done(t)
+
+
+def loom_side():
+    rng = rng_for('loom_side')
+    t = planks((150, 108, 64), (92, 62, 32), rng, board=4)
+    t[0:3, :, :3] = (176, 140, 92)
+    return done(t)
+
+
+def loom_front():
+    rng = rng_for('loom_front')
+    t = planks((150, 108, 64), (92, 62, 32), rng, board=4)
+    t[3:13, 2:14, :3] = (226, 222, 210)       # warp threads on the frame
+    for c in range(3, 14, 2):
+        t[3:13, c, :3] = (176, 60, 52)
+    t[2, 1:15, :3] = (96, 66, 34); t[13, 1:15, :3] = (96, 66, 34)
+    return done(t)
+
+
+def loom_top():
+    rng = rng_for('loom_top')
+    t = planks((160, 118, 72), (96, 66, 34), rng, board=4)
+    t[5:11, 3:13, :3] = (226, 222, 210)
+    t[7:9, 3:13, :3] = (60, 90, 170)          # a strip of woven cloth
+    return done(t)
+
+
+def cartography_top():
+    rng = rng_for('carto_top')
+    t = planks((88, 64, 40), (56, 38, 22), rng, board=4)
+    t[2:14, 2:14, :3] = (226, 210, 160)       # paper
+    t[4:8, 4:9, :3] = (110, 150, 80)          # land
+    t[8:12, 7:12, :3] = (90, 130, 190)        # sea
+    t[2:14, 2, :3] -= 30; t[13, 2:14, :3] -= 30
+    return done(t)
+
+
+def cartography_side():
+    rng = rng_for('carto_side')
+    t = planks((88, 64, 40), (56, 38, 22), rng, board=4)
+    t[0:2, :, :3] = (226, 210, 160)
+    t[5:11, 4:12, :3] = (210, 196, 150)       # pinned chart
+    t[7, 5:11, :3] = (120, 100, 70)
+    return done(t)
+
+
+def anvil_iron():
+    return done(_iron((64, 64, 70), 'anvil'))
+
+
+def grindstone_wheel():
+    rng = rng_for('grindstone')
+    t = solid((150, 150, 146))
+    noise(t, rng, 10)
+    t[7:9, 7:9, :3] = (80, 80, 80)
+    return done(t)
+
+
+def smithing_top():
+    rng = rng_for('smith_top')
+    t = _iron((50, 50, 58), 'smith_top')
+    t[2:4, 2:14, :3] = (140, 140, 150)
+    t[12:14, 2:14, :3] = (140, 140, 150)
+    noise(t, rng, 3)
+    return done(t)
+
+
+def smithing_side():
+    rng = rng_for('smith_side')
+    t = planks((60, 44, 30), (36, 26, 16), rng, board=4)
+    t[0:4, :, :3] = (50, 50, 58)
+    t[0, :, :3] = (110, 110, 120)
+    t[8:11, 5:11, :3] = (150, 150, 160)       # tongs
+    return done(t)
+
+
+def fletching_top():
+    rng = rng_for('fletch_top')
+    t = planks((200, 180, 130), (150, 130, 90), rng, board=4)
+    draw_mask(t, ['  #     ', ' ###    ', '#####   ', '  #     ', '  #     ', '  #     '],
+              color=(240, 240, 236), origin=(3, 5))
+    return done(t)
+
+
+def fletching_side():
+    rng = rng_for('fletch_side')
+    t = planks((200, 180, 130), (150, 130, 90), rng, board=4)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(yy - 8, xx - 8)
+    t[(d < 6), :3] = (230, 226, 210)
+    t[(d < 4.2), :3] = (190, 50, 40)
+    t[(d < 2.2), :3] = (230, 226, 210)
+    return done(t)
+
+
+def ender_side():
+    rng = rng_for('ender_side')
+    t = bordered((32, 46, 44), rng, edge=-14, inner_hi=10, amp=5)
+    t[5, :, :3] = (20, 28, 28)
+    return done(t)
+
+
+def ender_front():
+    t = ender_side().astype(np.float32)
+    t[4:8, 7:9, :3] = (60, 180, 150)           # eye latch
+    return done(t)
+
+
+def shulker_purple_side():
+    rng = rng_for('shulker_side')
+    t = bordered((130, 86, 150), rng, edge=-26, inner_hi=12, amp=5)
+    t[9, :, :3] = (80, 50, 96)                 # lid seam
+    return done(t)
+
+
+def shulker_purple_top():
+    rng = rng_for('shulker_top')
+    t = bordered((140, 94, 160), rng, edge=-26, inner_hi=12, amp=5)
+    t[6:10, 6:10, :3] = (100, 64, 118)
+    return done(t)
+
+
+def soul_sand():
+    rng = rng_for('soul_sand')
+    t = solid((84, 64, 50))
+    noise(t, rng, 10)
+    for (r, c) in ((3, 3), (9, 10), (11, 3)):  # faint faces
+        t[r, c, :3] -= 30; t[r, c + 2, :3] -= 30
+        t[r + 2, c:c + 3, :3] -= 26
+    return done(t)
+
+
+def _crop(stem, head, name, head_rows=4):
+    rng = rng_for(name)
+    t = np.zeros((N, N, 4), np.float32)
+    for c in range(1, N, 3):
+        top = 4 + rng.integers(0, 4)
+        t[top:, c, :3] = stem; t[top:, c, 3] = 255
+        t[top - 2:top + 1, max(c - 1, 0):c + 2, :3] = stem
+        t[top - 2:top + 1, max(c - 1, 0):c + 2, 3] = 255
+        hr = N - head_rows
+        t[hr:, c, :3] = head; t[hr:, c, 3] = 255
+    noise(t, rng, 8)
+    return done(t)
+
+
+def nether_wart():
+    rng = rng_for('wart')
+    t = np.zeros((N, N, 4), np.float32)
+    for c in (2, 6, 10, 13):
+        top = 5 + rng.integers(0, 4)
+        t[top:, c:c + 2, :3] = (130, 24, 30); t[top:, c:c + 2, 3] = 255
+        t[top:top + 3, c - 1:c + 3, :3] = (170, 40, 44); t[top:top + 3, c - 1:c + 3, 3] = 255
+    noise(t, rng, 10)
+    return done(t)
+
+
+def frame_wood():
+    rng = rng_for('frame')
+    t = solid((120, 86, 50))
+    noise(t, rng, 8)
+    t[0, :, :3] -= 30; t[-1, :, :3] -= 30; t[:, 0, :3] -= 30; t[:, -1, :3] -= 30
+    t[2:14, 2:14, :3] = (130, 98, 66)          # leather back
+    return done(t)
+
+
+def filled_map():
+    rng = rng_for('map')
+    t = solid((222, 206, 156))
+    noise(t, rng, 6)
+    t[1:15, 1:15, :3] = (100, 140, 190)        # sea
+    land = blobs((0, 0, 0), [(1, 1, 1)], rng, count=9, rmin=1.5, rmax=3.5)[..., 0] > 0
+    t[land & (np.arange(N)[:, None] > 0) & (np.arange(N)[:, None] < 15), :3] = (120, 160, 80)
+    t[3:6, 9:12, :3] = (100, 120, 70)
+    t[0, :, :3] = t[-1, :, :3] = (160, 140, 100)
+    t[:, 0, :3] = t[:, -1, :3] = (160, 140, 100)
+    return done(t)
+
+
+def cake_top():
+    rng = rng_for('cake_top')
+    t = solid((244, 240, 236)); noise(t, rng, 4)
+    for (r, c) in ((3, 4), (6, 11), (10, 6), (12, 12)):
+        t[r:r + 2, c:c + 2, :3] = (200, 40, 40)
+    return done(t)
+
+
+def cake_side():
+    rng = rng_for('cake_side')
+    t = solid((180, 120, 70)); noise(t, rng, 6)
+    t[0:4, :, :3] = (244, 240, 236)
+    t[4, ::3, :3] = (244, 240, 236)
+    return done(t)
+
+
+def dispenser_front():
+    t = cobblestone().astype(np.float32)
+    t[5:11, 5:11, :3] = (40, 40, 42)
+    t[7:9, 7:9, :3] = (20, 20, 22)
+    return done(t)
+
+
+def yellow_wool():
+    return done(_wool((222, 186, 46), 'yellow_wool'))
+
+
+def green_wool():
+    return done(_wool((84, 110, 30), 'green_wool'))
+
+
+def purple_wool():
+    return done(_wool((122, 50, 164), 'purple_wool'))
+
+
+def black_wool():
+    return done(_wool((30, 30, 36), 'black_wool'))
+
+
+# ---- item-frame icons (alpha sprites, 16x16) ----------------------------
+def _icon():
+    return np.zeros((N, N, 4), np.float32)
+
+
+def _paint(t, rows, color, origin=(0, 0)):
+    r0, c0 = origin
+    for dr, line in enumerate(rows):
+        for dc, ch in enumerate(line):
+            if ch != ' ':
+                col = np.array(color, np.float32) + {'#': 0, '+': 40, '-': -40}.get(ch, 0)
+                t[r0 + dr, c0 + dc, :3] = col
+                t[r0 + dr, c0 + dc, 3] = 255
+    return t
+
+
+ICON_SHAPES = {
+    'sword': ['           +#', '          +#-', '         +#- ', '        +#-  ', '       +#-   ',
+              '      +#-    ', '  #  +#-     ', '   #+#-      ', '    #-       ', '   # #       ',
+              '  #   #      ', ' #           '],
+    'bow': ['      ###', '    ##   #', '   #     #', '  #      #', ' #      # ', ' #     #  ',
+            '#     #   ', '#    #    ', '#  ##     ', ' ##       '],
+    'trident': ['#  #  #', '#  #  #', '#######', '   #   ', '   #   ', '   #   ', '   #   ',
+                '   #   ', '   #   ', '   #   ', '   #   ', '   #   '],
+    'bottle': ['  ##  ', '  ##  ', ' #### ', '######', '######', '######', '######', ' #### '],
+    'dust': ['   ##   ', '  ####  ', ' ###### ', '########', '########'],
+    'square': ['########'] * 8,
+    'blob': ['  ####  ', ' ###### ', '########', '########', '########', ' ###### ', '  ####  '],
+    'rod': ['  ##', ' ## ', ' ## ', '##  ', '##  ', '#   '],
+    'carrot': ['    ##', '   ## ', '  ### ', ' #### ', '####  ', '###   ', '##    ', '#     '],
+    'saddle': ['  ######  ', ' ######## ', '##########', '##  ##  ##', '#   ##   #', '    ##    '],
+    'armor': ['## ## ##', '########', ' ###### ', ' ###### ', ' ###### ', ' ###### ', '  ####  '],
+    'horse_armor': ['     ####', '    ######', '#########', '######## ', '### ###  ', '##   ##  '],
+    'lead': [' ###   ', '#   #  ', '#   #  ', ' ###   ', '    #  ', '     # ', '      #'],
+    'arrow': ['        ##', '       ###', '      ##  ', '     #    ', '    #     ', '   #      ',
+              '## #      ', '###       ', ' #        '],
+    'compass': ['  ####  ', ' #----# ', '#--+---#', '#--#---#', '#---#--#', '#------#', ' #----# ',
+                '  ####  '],
+    'paper': ['#######', '#-----#', '#-----#', '#-----#', '#-----#', '#######'],
+    'banner_pattern': ['######', '#-##-#', '##--##', '##--##', '#-##-#', '######'],
+    'dye': ['  ##  ', ' #### ', '######', '######', ' #### '],
+    'shears': ['#     #', ' #   # ', '  # #  ', '   #   ', ' ## ## ', '#  #  #', ' ##  ## '],
+    'food': ['  ####  ', ' #+++### ', '#++#####', '########', ' ###### ', '   ## '],
+}
+
+
+ICONS = {   # name: (shape, colour)
+    'sword': ('sword', (210, 214, 222)), 'bow': ('bow', (130, 90, 50)),
+    'crossbow': ('bow', (90, 64, 40)), 'trident': ('trident', (70, 160, 150)),
+    'potion': ('bottle', (170, 64, 196)), 'bottle': ('bottle', (200, 220, 230)),
+    'blaze_powder': ('dust', (240, 170, 40)), 'nether_wart': ('blob', (150, 30, 36)),
+    'glowstone': ('dust', (250, 220, 120)), 'redstone': ('dust', (190, 20, 20)),
+    'gunpowder': ('dust', (90, 90, 90)), 'spider_eye': ('blob', (130, 60, 70)),
+    'sugar': ('dust', (240, 240, 240)), 'magma_cream': ('blob', (230, 120, 40)),
+    'ghast_tear': ('bottle', (200, 230, 240)), 'golden_carrot': ('carrot', (240, 200, 50)),
+    'carrot': ('carrot', (230, 120, 30)), 'saddle': ('saddle', (130, 70, 30)),
+    'horse_armor': ('horse_armor', (210, 214, 222)),
+    'diamond_horse_armor': ('horse_armor', (90, 220, 220)),
+    'gold_horse_armor': ('horse_armor', (240, 200, 60)), 'lead': ('lead', (150, 110, 70)),
+    'arrow': ('arrow', (180, 170, 150)), 'compass': ('compass', (150, 150, 160)),
+    'paper': ('paper', (240, 236, 220)), 'banner_pattern': ('banner_pattern', (230, 210, 160)),
+    'shears': ('shears', (200, 200, 210)), 'food': ('food', (170, 90, 60)),
+    'chestplate': ('armor', (210, 214, 222)), 'shield': ('armor', (150, 110, 60)),
+    'wool_white': ('square', (232, 232, 228)), 'wool_red': ('square', (160, 38, 34)),
+    'wool_blue': ('square', (52, 66, 150)), 'wool_yellow': ('square', (222, 186, 46)),
+    'wool_green': ('square', (84, 110, 30)), 'wool_black': ('square', (30, 30, 36)),
+    'dye_red': ('dye', (190, 40, 40)), 'dye_blue': ('dye', (50, 70, 170)),
+    'dye_yellow': ('dye', (240, 200, 40)), 'dye_green': ('dye', (90, 130, 40)),
+    'dye_white': ('dye', (236, 236, 236)), 'dye_black': ('dye', (30, 30, 36)),
+}
+
+
+def icon(name):
+    shape, color = ICONS[name]
+    rows = ICON_SHAPES[shape]
+    h, w = len(rows), max(len(r) for r in rows)
+    t = _icon()
+    _paint(t, rows, color, ((N - h) // 2, (N - w) // 2))
+    return done(t)

@@ -1,0 +1,275 @@
+# Function rooms
+
+Nine working rooms (Minecraft Bedrock) for the modular castle. Builders:
+`rooms.py`. Renders and checks:
+
+    python -m blockrender scenes/modular-castle/rooms_function.py
+
+This writes `out/rooms_<room>_plan.png` (top-down, cut at floor +2) and
+`out/rooms_<room>_cut.png` (3D cutaway) for every room, plus
+`out/rooms_kitchen_smoker_section.png` and `out/rooms_overview.png`. It
+also prints the checks (see "Checks" below) and stops if any fails.
+
+Sources: **USER**: 2-block floors, 16 x 16 cells. **AGREED**: 6-block
+storeys (4 clear), windows at floor +1..+2. Everything else is an
+**ESTIMATE** (a proposal).
+
+## Coordinates used below
+
+Rooms are given in each module's **interior** coordinates. `ix` runs left
+to right from the inside face of the left wall, and `iz` runs front to back
+from the inside face of the front wall. Heights are given as "floor +n",
+where floor is the room's walking level; a block "at floor" stands on the
+floor. The tower houses are the kit shells of INTERIORS.md: the tall tower
+is 6 x 8 inside (`ix` 0..5, `iz` 0..7), the short tower 6 x 6 (`ix` 0..5,
+`iz` 0..5). Shell, floors, newel stair, chimney breast, guard rails and
+turret closets come unchanged from `interiors.py`; only the room fit-outs
+are ours.
+
+## Placement
+
+| Room | Module | Storey (walk) | Interior |
+|---|---|---|---|
+| Derek's bedroom | Tall tower house (lord's chamber, refined) | +12 | 6 x 8 |
+| Personal storage / wardrobe | Tall tower house (replaces the study / armoury) + 3 turret closets | +18 | 6 x 8 |
+| Potion room (brewing) | Short tower house ("apothecary tower"; replaces the hall) | +6 | 6 x 6 |
+| Potion store + nether wart | Short tower house (replaces the chamber) + 2 turret closets | +12 | 6 x 6 |
+| Armory | Gatehouse upper floor | +6 | 11 x 5 |
+| Loom and fabric room | NEW module "Workshop range", ground floor | 0 | 11 x 6 |
+| Cartography room | Workshop range, upper floor | +6 | 11 x 6 |
+| Kitchen + smokehouse | NEW module "Kitchen", 1 storey + loft | 0 (loft +6) | 10 x 6 |
+| Stable | NEW module "Stable", 1 storey + hay loft, **two cells** | 0 (loft +6) | 19 x 11 |
+
+The other storeys keep the interiors thread's rooms: store (0), hall (+6,
+tall tower only) and garret.
+
+### New modules (plain kit shells for the catalogue thread to style)
+
+These modules are built from the kit's standard parts: a stone-brick mix
+body (70 / 18 / 12), a cobblestone base course, chiseled stone-brick lintels
+over the doors, dark oak doors, glass panes and a steep deepslate-tile gable
+roof. Their floors are 2 blocks thick (stone bricks with a spruce finish).
+
+| Module | Footprint (x by z), place in its cell | Walls | Floors | Openings |
+|---|---|---|---|---|
+| Workshop range | 13 x 8 at cell x 1..13, z 1..8 (like the great hall) | 12 rows | slabs g+4..5 and g+10..11 (roof-space floor) | front door ix 5; ground windows front ix 2, 8; upper windows front ix 1, 3, 7, 9 and both gables iz 1, 4 |
+| Kitchen | 12 x 8 at cell x 2..13, z 2..9 | 6 rows | loft slab g+4..5 | front and back doors ix 7; windows front ix 1, 3, 5, left gable iz 2..3, back ix 0; big chimney on the +x gable |
+| Stable | 21 x 13 at x 1..21, z 1..13 of a **two-cell plot** (32 x 16) | 6 rows | loft slab g+4..5 | 3-wide x 3-high wagon openings in both gables (iz 4..6) with spruce fence gates; a window per stall front and back |
+
+Cells for the new modules are not assigned yet. That is for the catalogue
+thread.
+
+## Room programmes
+
+### Tower layouts (from interiors.py)
+- **Tall**: newel stair in the back-right corner (`ix` 3..5, `iz` 5..7, newel (4, 6)); chimney breast (5, 3..4) on the +x wall, hearth cells (4, 3..4); guard rails (2, 6..7); windows at `iz` 2 and 5 on the side walls and `ix` 1 and 4 front and back (floor +1..+2). Turret closets (fl, fr, bl) on the +18 storey, reached by steps at (0, 0), (5, 0), (0, 7).
+- **Short**: newel stair in the front-left corner (`ix` 0..2, `iz` 0..2, newel (1, 1)), clear of the breast; chimney breast (5, 2..3), hearth cells (4, 2..3); windows at 1 and 4 on every wall. +6: landing (2, 2), exits (3, 2) and (2, 3); rails (0..1, 3) and (3, 0). +12: landing (0, 2), exit (0, 3); rails (3, 0..2) and (2, 3). Turret closets (fr, bl only) on the +12 storey, steps at (5, 0) and (0, 5).
+
+### Derek's bedroom (tall tower, +12)
+Fire on the chimney breast (5, 3..4), hearth stones (4, 3..4) in the floor.
+The stair lands on (4..5, 5).
+- Red bed: foot (1, 3), head (0, 3) against the left wall. Sleeping in it sets the respawn point.
+- Night stands: barrels at (0, 2) and (0, 4), each with a lit candle on top.
+- Red banner over the head of the bed, left wall at (0, floor+3) (no window behind it).
+- Wardrobe: spruce planks 2 high at (0, 6..7), with open spruce trapdoors as doors in (1, 6..7).
+- Clothes chest at (0, 5), under the window; a blanket barrel at (5, 0).
+- Rug: red carpet on (2..3, 2..4).
+- Writing desk: dark oak top slabs at (2..3, 0) with a candle; chair (dark oak stairs) at (3, 1).
+- Lectern (journal) at (4, 0). Lantern hung over (2, 3).
+
+### Personal storage / wardrobe (tall tower, +18)
+The breast carries only the flue on this storey. The stair lands on the
+3-cell landing (4..5, 5) + (5, 6). Bulk storage stays in the separate
+storage vault. Nothing stacked covers a window.
+- Double chest 2 high on the left wall at (0, 3..4), item-frame labels on the wall at floor+2.
+- Double chest 2 high at (1, 6..7), beside the back-left closet step.
+- Barrel row on the front wall at (2..3, 0), 2 high, with frames above at floor+2.
+- Barrels under the left windows at (0, 2) and (0, 5); crafting table at (1, 0).
+- Shulker-box shelf at (5, 1..2) under the right window, nothing above (a shulker lid needs air to open).
+- Ender chest at (2, 4).
+- Turret closets: steps at (0, 0), (5, 0) and (0, 7) lead up into each turret; (0, 1), (4, 0) and (0, 6) stay free to reach them. Each closet has a chest and a lit candle.
+
+### Potion room (short tower, +6)
+Fire on the breast (5, 2..3). The stair lands at (2, 2) and comes out at
+(3, 2) and (2, 3). The cutaway is cut at floor +2 so the stair column does
+not hide the room.
+- Brewing counter: polished deepslate at (3..5, 0) along the front wall, with **one brewing stand** on top at (4, 0), floor+1. The counter end at (3, 0) takes the place of the guard rail beside the stair.
+- Water cauldron at (5, 1), at the counter end, for filling bottles.
+- Ingredient barrels along the back wall at (1..5, 5): blaze powder, nether wart, glowstone, redstone, gunpowder. Each has an item-frame label on its front (in row `iz` 4), so open it from the top.
+- Glass-bottle barrel at (0, 5), label on the back wall above it (no window there).
+- Lectern with the recipe book at (2, 3), at the stair head. Lantern over (3, 3).
+
+### Potion store + nether wart (short tower, +12, top storey)
+Fire on the breast. The stair lands at (0, 2) and comes out at (0, 3).
+- Nether-wart bed of 4 x 2 at (1..4, 4..5). The soul sand replaces the floor's upper layer (floor -1), so the floor is still 2 solid blocks thick and the bed is walkable. Wart needs no light.
+- More wart on soul sand in the two turret closets (fr, bl; 2 cells each): 12 wart in all.
+- Potion double chest at (5, 4..5), frame on the back wall above.
+- Cauldron of stored potion at (5, 1). Bedrock only: a cauldron holds potions and tips arrows.
+- Wart harvest barrel at (4, 0), label frame on its room side.
+- Optional "potion tap" (not built): a dispenser fed with splash potions, fired by a button.
+
+### Armory (gatehouse upper floor, +6)
+The kit gatehouse had no way up, so a door now opens in the +x side wall
+at iz 0 (cell x 13, z 2), with a chiseled lintel. A straight yard stair runs
+1 block outside that wall (cell x 14, z 8 -> 3, 6 rises) to a slab landing at
+z 2. This is the "deck stair". The roof deck itself is still reached only as
+in the kit, which is open (see below).
+- **2 armour stands**, a symmetric pair at (4, 4) and (6, 4) flanking the centre of the back wall (ix 5), facing the room.
+- A red banner above each stand (floor +3), as the heraldry display.
+- Weapon rack: item frames on the left wall at iz 2..4, floor +1 and +2: 2 swords, bow, crossbow, 2 tridents.
+- Spare-gear double chest at (0, 0..1), with chestplate and shield label frames.
+- Front-wall work row: smithing table (2, 0), anvil (3, 0), grindstone (4, 0), fletching table (6, 0), arrow barrel (7, 0), arrow double chest (8..9, 0).
+- Spare-armour double chest at (10, 3..4). Two lanterns.
+
+### Loom and fabric room (workshop range, ground)
+The front door is at ix 5. A straight stair runs up the back wall: treads
+(1..5, 5) climbing +x, the opening in the slab above at ix 3..5, the landing
+upstairs at (6, 5).
+- **One loom** at (3, 0) on the front wall, used from iz 1.
+- Water cauldron at (0, 0). In Bedrock you can dye leather armour in it.
+- Banner display wall: red and blue banners alternating on the left wall at iz 1..4, floor +2..+3.
+- Wool barrels at (10, 0..3), one per colour (white, red, blue, yellow), labelled with frames on their fronts.
+- Dye barrels at (6..9, 5) on the back wall (red, blue, yellow, green dye), with frames.
+- Chest of banner patterns and spare banners at (10, 5).
+- Bed-making corner: crafting table (9, 0), planks chest (8, 0) and a finished blue bed with its head at (7, 0).
+- Carpet sampler (red, white, blue, yellow) on (3..6, 2..3).
+- In the yard behind: an oak-fence sheep pen at cell x 2..8, z 10..14, with a fence gate and 3 sheep. Shear them there.
+
+### Cartography room (workshop range, +6)
+- **Map wall**: 11 x 3 = **33 maps** in item frames on the back wall, floor +1..+3, across ix 0..10. It is drawn as filled maps, which fill their frames as in the game.
+- **2 cartography tables** at (1, 0) and (9, 0), under the front windows.
+- Central planning table: dark oak top slabs on (3..7, 2..3), with white and green carpet "charts" and two candles.
+- Lectern (atlas) at (0, 2). Double chest at (10, 1..2) for paper, compasses and maps, with label frames. Barrel of blank maps at (10, 4).
+- Spruce-fence rail round the stair opening, at (3..5, 4) and (2, 5). Three lanterns.
+
+### Kitchen + smokehouse (kitchen module)
+**One automatic smoker** at (3, 3). The column, from the bottom up:
+
+| Height | Front (iz 2) | Smoker row (iz 3) | Back (iz 4) |
+|---|---|---|---|
+| floor +3 | | **input chest** (raw food) | |
+| floor +2 | | hopper pointing **DOWN** into the smoker top = input slot | **fuel chest** |
+| floor +1 | | **smoker**, front facing the room | hopper pointing -z into the smoker's back = a **side** = fuel slot |
+| floor | **output chest** (cooked food) | hopper under the smoker pointing -z into the output chest | stone-brick plinth (not a hopper) |
+
+- These are the same hopper rules in Bedrock and Java. A hopper pulls from the container above it and pushes the way its spout points. Into a smoker, the top is the input, any side is the fuel, and a hopper underneath pulls the output.
+- Raising the smoker to floor+1 makes room for the output hopper and chest.
+- Each chest stands alone (no neighbouring chest), so none pairs into a double chest.
+- Prep counter: spruce top slabs at (2, 3) and (4, 3), either side of the smoker.
+- In Bedrock a chest opens even with a block on top, so the input chests just under the ceiling still work.
+- A front aisle (iz 0..1) reaches the output chest, the smoker front and the input chest. A service aisle along the back wall (iz 5) reaches the fuel chest.
+- The plinth under the fuel hopper is deliberate. A hopper there would pull the fuel back out.
+- Left counter: water cauldron as a sink (0, 0), then spruce top slabs at (0, 1..4).
+- Hearth: **one campfire** at (9, 2) in a 1-wide fireplace in the chimney breast (9, 2..3). The breast and the +x gable rise past the ridge as a big chimney.
+- Long serving table: spruce top slabs at (6, 1..4) with a bench at (7, 1..4), a **cake** at (6, 2) and a candle.
+- Composter at (9, 0); food barrels at (9, 4..5); a hay bale at (8, 5).
+- Ladder at (0, 5) up the left wall through the loft slab. The loft holds hay bales and barrels.
+- Kitchen garden in the yard behind (cell x 1..14, z 11..15), fenced with oak, with a fence gate on the path from the back door. Inside: farmland rows of wheat, carrots, potatoes and beetroot, with a water channel along the middle row. Water hydrates farmland up to 4 blocks away, so it reaches every crop.
+
+### Stable (stable module, two cells)
+- Aisle 3 wide along x, at iz 4..6. Both gables have a 3-wide x 3-high wagon opening, each closed by 3 spruce fence gates (the +x one is drawn open).
+- **8 stalls**, 4 on each side, each **3 x 3 clear**. Front stalls are at iz 0..2 and back stalls at iz 8..10, at ix 4..6, 8..10, 12..14 and 16..18. Oak-fence dividers stand at ix 7, 11 and 15.
+- Each stall has an oak-fence front on the aisle (iz 3 or 7) with a **fence gate** in the middle. A hay bale stands in one back corner and a water-cauldron trough in the other, and a lantern hangs at ceiling height. Horses (placeholders) are shown in alternate stalls, heads to the aisle.
+- **Tack room** in the front end bay (ix 0..2, iz 0..2), closed by a plank wall with a door at (1, 3).
+    - Double chest (0..1, 0) for saddles and leads, and a golden-carrot barrel (2, 0). Frames above them show a saddle, a lead and a golden carrot.
+    - Horse armour hangs in item frames on the left wall (iron, gold, diamond), because an armour stand cannot wear horse armour.
+    - Lectern (stud book) at (2, 2).
+- Feed bay in the back end bay (ix 0..2, iz 8..10): hay stacks, a barrel, and a ladder at (0, 10) up to the hay loft.
+- Paddock: oak fence round the rest of the two-cell plot (x 23..31, z 1..14). It is open to the +x wagon gate, and holds a hay bale, a water trough and 2 horses.
+
+## Bedrock notes
+
+- Brewing: a brewing stand needs blaze powder as fuel. Bottles are filled from a water cauldron (or a water source).
+- Cauldrons (Bedrock): they hold water, lava, powder snow, **potions** (tip arrows by using them on the cauldron) and dyed water (dye leather armour).
+- Item frames: clicking a frame turns its item. A container with a frame on its face is opened from another face, which is why barrels are labelled on the front and opened from the top. Frames on the wall above a column label stacked chests.
+- Shulker boxes need a free block above to open; ender chests are shared across the world.
+- Adjacent chests pair into double chests automatically. Single stores that sit next to chests are barrels.
+- Nether wart grows on soul sand in any light, including darkness.
+- Horse armour cannot go on armour stands. It is shown in item frames instead.
+- Horses do not drink. The water troughs are decorative, but they are a working cauldron if needed.
+
+## Checks (printed by `rooms_function.py`; last run: PASS)
+
+- Tower houses: `interiors.check_tower` passes for both towers. It checks every rise of 0 or 1, at least 2 clear blocks of headroom, landings that open onto the floor, and every floor exactly 2 solid blocks (the potion store's soul sand counts as solid).
+- Access: from each room's entry (the stair landing exit, door or landing) a walk-through finds every working block. A block counts when it stands next to a walkable cell, or when one low block lies between it and a walkable cell with nothing at head height (so the player can reach over).
+    - The player opens gates and doors.
+    - A cell with an open trapdoor at its edge is walkable.
+    - Carpet, frames, banners, crops and lanterns do not block.
+- Smoker: the input hopper points down with a chest on it, the output hopper points sideways into a chest, and the fuel hopper points into a side with a chest on it and no hopper under it.
+- Stalls: each fenced area is exactly 3 x 3 with exactly one fence gate.
+
+## Block list (furnishing and working blocks per room)
+
+| Room | Blocks |
+|---|---|
+| Bedroom | red bed, 3 barrels, 3 candles, chest, 2 dark oak slabs, dark oak stairs, lectern, red banner, 6 red carpet, 4 spruce trapdoors, lantern, campfire |
+| Personal storage | 11 chests (8 + 3 closets), 6 barrels, 2 purple shulker boxes, ender chest, crafting table, 4 item frames, 3 candles, lantern |
+| Potion room | brewing stand, 3 polished deepslate, water cauldron, 6 barrels, 6 item frames, lectern, lantern, campfire |
+| Potion store | 12 soul sand + 12 nether wart, 2 chests, barrel, potion cauldron, 2 item frames, 2 candles, lantern, campfire |
+| Armory | 2 armour stands, smithing table, anvil, grindstone, fletching table, 6 chests, barrel, 8 item frames, 2 banners, 2 lanterns; door, yard stair (6 stone-brick stairs) |
+| Loom room | loom, 8 barrels, 2 chests, crafting table, blue bed, water cauldron, 8 item frames, 4 banners, 8 carpets, 2 lanterns; sheep pen (oak fence, fence gate) |
+| Cartography | 2 cartography tables, 35 item frames (33 maps), 10 dark oak slabs, 5 carpets, lectern, 2 chests, barrel, 2 candles, 3 lanterns |
+| Kitchen | smoker (automatic), 3 hoppers, 3 chests, campfire, water cauldron, composter, cake, 10 spruce slabs, 4 spruce stairs, 2 barrels, hay bale, 4 ladders, candle, 2 lanterns; loft: 6 barrels, 7 hay bales; garden: farmland, water, wheat, carrots, potatoes, beetroot, oak fence + gate |
+| Stable | 44 oak fences, 8 oak fence gates, 6 spruce fence gates, 12 hay bales, 8 water cauldrons, 2 chests, 2 barrels, 6 item frames, lectern, 12 lanterns, 4 ladders; paddock: oak fence, hay bale, cauldron |
+
+New library blocks used: smoker, hopper, brewing stand, cauldron (water,
+potion), composter, loom, cartography table, smithing table, fletching
+table, anvil, grindstone, lectern, ender chest, purple shulker box, soul
+sand, nether wart, carrots, potatoes, beetroots, item frame (icons and filled
+map), oak and spruce fence gates, cake, ladder, amethyst block, more wool and
+carpet colours, and placeholder horse and sheep. All are drawn procedurally.
+
+## Design changes from the brief
+
+- **Short tower is now 6 x 6** (the kit's 8 x 8 shell), with the stair in the front-left corner, clear of the breast. See "Refit to the kit tower houses" below.
+- **Stable is 21 x 13 on two cells, not 14 x 10.** The brief's numbers do not fit together. 8 stalls of 3 x 3 clear with 1-block fence dividers, a 3-wide aisle and an end bay need 21 x 13 (with walls). A 16 x 16 cell fits only 3 stalls a side. The alternative in one cell: 16 x 13 with 6 stalls, a 2-wide tack room and a 2-wide feed bay, and a paddock in a neighbouring yard.
+- **Armory access**: the kit gatehouse had no stair to its upper floor, so this adds a side door and a straight yard stair.
+- **Wool store** has 4 colours, not one per colour of the game: a 5th barrel would have shut in the banner chest. Add colours as more barrel columns if wanted.
+- **Hearths**: fires on the old hall/chamber storeys (bedroom, potion room, potion store); flue only in personal storage.
+
+## Trimmed to one of each
+
+Derek asked for one smoker, and one of each other working block like it, in
+each room, unless a pair makes a nice symmetry (as in the cartography room).
+
+- Kitchen: 4 automatic smokers -> **1** (ix 3); the 2 manual counter smokers, the counter-end campfire and the yard composter are gone; the hearth is 1 campfire, not 2. The freed cells became prep-counter slabs (2, 3), (4, 3) and counter slabs (0, 2..3); both aisles stay clear.
+- Potion room: 3 brewing stands -> **1**, centred on the counter. One water cauldron.
+- Loom room: 3 looms -> **1**. One water cauldron.
+- Armory: 6 armour stands -> a **symmetric pair** at ix 4 and 6 with a banner above each (3 banners -> 2). One each of smithing table, anvil, grindstone and fletching table (unchanged).
+- Kept: 2 cartography tables (symmetry), 8 stall troughs (one per stall), the 2 bedroom night stands, the wart bed, and storage chests and barrels. The bedroom, storage, potion store and stable already had one of each other working block.
+
+## Refit to the kit tower houses
+
+The interiors thread rebuilt both tower houses on the kit shells (8 x 10
+tall, 8 x 8 short). The rooms here now sit on those shells unchanged.
+
+- Short tower: 6 x 8 -> **6 x 6** inside; stair moved to the front-left (`ix` 0..2, `iz` 0..2); breast at (5, 2..3); turret closets 3 -> **2** (fr, bl).
+- Potion room: the counter moved from the left wall to the front wall (3..5, 0), next to the stair; the cauldron moved to (5, 1); the ingredient barrels moved to the back wall (5 barrels, labels on their fronts); the glass-bottle barrel went to the back-left corner; the lectern went to the stair head (2, 3).
+- Potion room, dropped: the second-tier ingredient double chest (no free wall cell left that keeps every barrel reachable), the amethyst block with its candle, and the purple carpet.
+- Potion store: the wart bed is 4 x 2 along the back (was 2 x 4 on the left); the potion chest moved to (5, 4..5); the cauldron to (5, 1); the harvest barrel to (4, 0). Wart 14 -> 12 (2 closets, not 3). Dropped: the spare-potion barrel.
+- Tall tower (bedroom, storage): the breast moved to (5, 3..4) and the side windows to `iz` 2 and 5, so the bed, banner, wardrobe, stacked chests and shulker shelf moved off the windows (positions above). Storage: the 4 double chests now stand as two 2-high stacks (left wall and back-left), one barrel more, the shulker shelf 3 -> 2.
+- Cutaways of the short tower are cut at floor +2 (not +4) so the front-left stair column does not hide the room.
+
+## Open estimates
+
+- Every footprint and placement of the new modules (workshop 13 x 8, kitchen 12 x 8, stable 21 x 13 on two cells), the cells they go in, their window and door positions, and their 2-block floor materials.
+- The armory door position and the yard-stair run.
+- Room programmes and every furniture position above.
+- The colour set of the wool and dye stores, and the item-frame labels.
+- Whether the workshop's upper storey keeps a roof-space slab (g+10..11, built now) or opens to the roof like the great hall.
+
+## Refit to the kit v3 gatehouse (merge note)
+
+Kit v3 moved the gatehouse body forward (front 1 row outside the curtain's
+field face, `GATE_FRONT = -1`) and cut 2 x 3 wall-walk doors into both side
+walls at the upper floor (interior rows `iz` 1..2). The armory keeps its
+programme; only what blocked the new walk doors moved:
+- the spare-gear double chest moved from the left wall (0, 0..1) to the
+  front-left corner (0..1, 0), with its chestplate and shield labels above;
+- the weapon rack moved to `iz` 3..4 at floor +1..+3 (still 6 frames).
+- Open: in the walled ward the curtain abuts the +x side wall at cell z 0..2,
+  so the yard ("deck") stair's last rises and landing (x 14, z 0..2) fall
+  inside the curtain. On its own pad the stair is unchanged. The function-
+  rooms thread should decide whether to move the door and stair behind the
+  curtain (door at `iz` 3..4) or drop them, now that the wall walk reaches
+  the armory.

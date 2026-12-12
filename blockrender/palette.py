@@ -283,6 +283,43 @@ block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
                      'bar': T.log_side}, shape='banner', opaque=False)
 block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
                       'bar': T.log_side}, shape='banner', opaque=False)
+
+# --------------------------------------------------------------- working blocks (job sites)
+block('smoker', {'side': T.smoker_side, 'front': T.smoker_front, 'front_lit': T.smoker_front_lit,
+                 'top': T.smoker_top}, shape='oriented', emissive=0.3, glow=FIRE)
+block('dispenser', {'all': T.cobblestone, 'front': T.dispenser_front}, shape='oriented')
+block('loom', {'side': T.loom_side, 'front': T.loom_front, 'top': T.loom_top}, shape='oriented')
+block('cartography_table', {'side': T.cartography_side, 'top': T.cartography_top,
+                            'bottom': T.dark_oak_planks})
+block('smithing_table', {'side': T.smithing_side, 'top': T.smithing_top,
+                         'bottom': T.dark_oak_planks})
+block('fletching_table', {'side': T.fletching_side, 'top': T.fletching_top})
+block('hopper', {'all': T.hopper_iron, 'top': T.hopper_inside}, shape='hopper', opaque=False)
+block('brewing_stand', {'base': T.brewing_base, 'rod': T.blaze_rod, 'bottle': T.potion_bottle},
+      shape='brewing_stand', opaque=False)
+block('cauldron', {'side': T.cauldron_side, 'inner': T.cauldron_inner, 'water': T.water,
+                   'potion': T.potion_liquid}, shape='cauldron', opaque=False)
+block('anvil', T.anvil_iron, shape='anvil', opaque=False)
+block('grindstone', {'wheel': T.grindstone_wheel, 'leg': T.dark_oak_planks}, shape='grindstone',
+      opaque=False)
+block('ender_chest', {'side': T.ender_side, 'front': T.ender_front, 'top': T.ender_side},
+      shape='chest', opaque=False)
+block('purple_shulker_box', {'side': T.shulker_purple_side, 'top': T.shulker_purple_top})
+block('soul_sand', T.soul_sand)
+block('nether_wart', T.nether_wart, shape='cross', opaque=False, outline=False)
+block('item_frame', dict({'frame': T.frame_wood, 'map': T.filled_map},
+                         **{'item:' + n: (lambda n=n: T.icon(n)) for n in T.ICONS}),
+      shape='item_frame', opaque=False)
+block('cake', {'top': T.cake_top, 'side': T.cake_side, 'bottom': T.cake_side}, shape='cake',
+      opaque=False)
+block('yellow_wool', T.yellow_wool)
+block('green_wool', T.green_wool)
+block('purple_wool', T.purple_wool)
+block('black_wool', T.black_wool)
+block('white_carpet', T.white_wool, shape='carpet', opaque=False)
+block('purple_carpet', T.purple_wool, shape='carpet', opaque=False)
+block('green_carpet', T.green_wool, shape='carpet', opaque=False)
+block('yellow_carpet', T.yellow_wool, shape='carpet', opaque=False)
 block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
 
 # --------------------------------------------------------------- enchanting room / bell tower
@@ -328,10 +365,9 @@ block('oak_fence_gate', T.oak_planks, shape='fence_gate', opaque=False)
 block('spruce_fence_gate', T.spruce_planks, shape='fence_gate', opaque=False)
 block('oak_trapdoor', T.oak_trapdoor, shape='trapdoor', opaque=False)
 block('dark_oak_trapdoor', T.dark_oak_trapdoor, shape='trapdoor', opaque=False)
-block('cauldron', T.cauldron, shape='cauldron', opaque=False)
-block('water_cauldron', {'all': T.cauldron, 'fill': T.water}, shape='cauldron', opaque=False)
+block('water_cauldron', {'side': T.cauldron_side, 'inner': T.cauldron_inner, 'water': T.water},
+      shape='cauldron', opaque=False)                       # full by default
 block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
-block('hopper', {'all': T.hopper, 'inside': T.hopper_inside}, shape='hopper', opaque=False)
 block('bee_nest', {'side': T.bee_nest_side, 'front': T.bee_nest_front, 'top': T.bee_nest_top},
       shape='front')
 block('honey_block', T.honey_block, translucent=True, opaque=False)
