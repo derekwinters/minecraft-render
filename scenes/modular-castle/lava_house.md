@@ -99,7 +99,7 @@ compact stack is a choice, not a rule: in Bedrock the cauldron can be
 anywhere up to 10 blocks below the tip, so the dripstone does not have to
 be right above the cauldron's top.
 
-Option B (USER): instead of leaving the viewing holes open, cover them:
+Final (USER): the railed viewing holes stay open. Option B, not built: instead of leaving the viewing holes open, cover them:
 glass blocks flush in the slab at y 5 (the lava stays visible from the
 upper storey and the railings can go), or solid stone (the upper storey
 becomes one plain floor). Not drawn; the renders show the open, railed
