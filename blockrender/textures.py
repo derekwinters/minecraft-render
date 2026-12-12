@@ -1066,3 +1066,80 @@ def iron_armour():
     rng = rng_for('iron_armour')
     t = bordered((176, 178, 184), rng, edge=-40, inner_hi=18, amp=5)
     return done(t)
+
+
+# ---------------------------------------------------------------- accent stairs / item frame
+def _cut_grid(base, name, hi=14, lo=-30):
+    """Cut-block look: four 8x8 panels with a light top/left and dark bottom/right edge."""
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, 5)
+    for r0 in (0, 8):
+        t[r0 + 7, :, :3] += lo
+        t[r0, :, :3] += hi
+        for c0 in (0, 8):
+            t[r0:r0 + 7, c0, :3] += hi * 0.6
+            t[r0:r0 + 7, c0 + 7, :3] += lo * 0.7
+    return t
+
+
+def cut_copper():
+    """Fresh (waxed) cut copper: warm orange panels."""
+    return done(_cut_grid((198, 112, 78), 'cut_copper'))
+
+
+def cherry_planks():
+    """Pale pink planks."""
+    return done(planks((228, 180, 174), (176, 120, 118), rng_for('cherry')))
+
+
+def sulfur_bricks():
+    """Approximation of the modded/new sulfur bricks: mustard-yellow bricks."""
+    return done(bricks((204, 176, 46), (140, 116, 26), rng_for('sulfur_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=6, hi=14, lo=-12))
+
+
+def prismarine_bricks():
+    """Teal-green bricks with darker joints."""
+    return done(bricks((98, 168, 150), (58, 112, 100), rng_for('prismarine_bricks'),
+                       row_h=8, brick_w=8, offset=4, amp=6, hi=14, lo=-12))
+
+
+def red_nether_bricks():
+    """Small dark-red bricks."""
+    return done(bricks((112, 20, 22), (58, 6, 10), rng_for('red_nether_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=5, hi=12, lo=-10))
+
+
+def _concrete(color, name):
+    t = solid(color)
+    noise(t, rng_for(name), 3)
+    return t
+
+
+def lime_concrete():
+    return done(_concrete((96, 170, 26), 'lime_concrete'))
+
+
+def purple_concrete():
+    return done(_concrete((102, 34, 156), 'purple_concrete'))
+
+
+def item_frame():
+    """Item frame seen face-on: wooden border, leather back, a generic item."""
+    rng = rng_for('item_frame')
+    t = solid((122, 82, 50))
+    noise(t, rng, 5)
+    t[0:2, :, :3] = (150, 108, 66); t[14:16, :, :3] = (96, 64, 38)
+    t[:, 0:2, :3] = (140, 100, 60); t[:, 14:16, :3] = (100, 68, 40)
+    draw_mask(t, ['...##...',
+                  '..####..',
+                  '.######.',
+                  '########',
+                  '.######.',
+                  '..####..',
+                  '...##...'], color=(120, 210, 220), origin=(4, 4))
+    draw_mask(t, ['...#....',
+                  '..##....',
+                  '.##.....'], color=(220, 250, 255), origin=(4, 4))
+    return done(t)

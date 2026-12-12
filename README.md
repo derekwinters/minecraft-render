@@ -94,6 +94,9 @@ inner and outer corners from their neighbours like in the game. A door's
   views). `ruler_vfmt=lambda y: ...` relabels the vertical ruler, e.g. with
   in-game Y.
 - `render(..., clip={'x': (4, None), 'y': (None, 11)})` gives a cutaway.
+- `render(..., overlay=fn)` calls `fn(draw, to_px, scale)` after the geometry is
+  drawn; `to_px((x, y, z))` gives canvas pixels, so annotations such as codes
+  written into plan cells stay anchored to world points.
 - `labels=[L(text, (x, y, z), side='left'|'right'|'auto')]`. Labels stack in a
   column on each side without overlapping, and leader lines point to the 3D point.
 - `style=Style(glow=0.3, ao=0.38, ...)`: glow strength, edge ambient occlusion

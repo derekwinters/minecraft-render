@@ -278,3 +278,13 @@ block('crafting_table', {'side': T.crafting_table_side, 'top': T.crafting_table_
 block('spruce_trapdoor', T.spruce_trapdoor, shape='trapdoor', opaque=False)
 block('armor_stand', {'all': T.iron_armour, 'stand': T.oak_planks}, shape='armor_stand',
       opaque=False)
+
+# --------------------------------------------------------------- accent stairs (storage vault isles)
+block('waxed_cut_copper_stairs', T.cut_copper, shape='stairs')
+block('cherry_stairs', T.cherry_planks, shape='stairs')
+block('sulfur_brick_stairs', T.sulfur_bricks, shape='stairs')     # modded/new block: approximation
+block('prismarine_brick_stairs', T.prismarine_bricks, shape='stairs')
+block('lime_concrete_stairs', T.lime_concrete, shape='stairs')
+block('red_nether_brick_stairs', T.red_nether_bricks, shape='stairs')
+block('purple_concrete_stairs', T.purple_concrete, shape='stairs')
+block('item_frame', T.item_frame, shape='trapdoor', opaque=False)  # place with open=True
