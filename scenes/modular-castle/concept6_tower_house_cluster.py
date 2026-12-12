@@ -37,9 +37,14 @@ HARL = 'polished_diorite'   # pale harled walls
 BASE = 'stone_bricks'
 ROOF = 'deepslate_tile_stairs'
 SLATE = 'deepslate_tiles'
+# Wall palette; build(palette={...}) overrides keys. 'paint', if given, is
+# called as paint(world, tower) after each tower house is built (tower: dict
+# with x0, x1, z0, z1, g, h, top, ridge_y, wall) to repaint its walls.
+PALETTE = dict(harl=HARL, base=BASE, roof=ROOF, slate=SLATE, paint=None)
 
 
-def turret(w, x0, z0, y0, h):
+def turret(w, x0, z0, y0, h, p=None):
+    p = p or PALETTE
     """Corbelled corner turret: starts in the air on an upside-down stair
     ring, rises above the wall head, pointed cap."""
     x1, z1 = x0 + TURRET - 1, z0 + TURRET - 1
@@ -49,19 +54,20 @@ def turret(w, x0, z0, y0, h):
     for z in range(z0 + 1, z1):
         w.put(x0, y0 - 1, z, 'stone_brick_stairs', facing='+x', half='top')
         w.put(x1, y0 - 1, z, 'stone_brick_stairs', facing='-x', half='top')
-    w.put(x0 + 1, y0 - 1, z0 + 1, BASE)
-    S.box(w, x0, x1, z0, z1, y0, y0 + h - 1, HARL)
+    w.put(x0 + 1, y0 - 1, z0 + 1, p['base'])
+    S.box(w, x0, x1, z0, z1, y0, y0 + h - 1, p['harl'])
     w.put(x0 + 1, y0 + h - 3, z0, 'glass_pane')
     w.put(x0, y0 + h - 3, z0 + 1, 'glass_pane')
-    S.spire(w, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y0 + h, ROOF, SLATE, steep=2)
+    S.spire(w, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y0 + h, p['roof'], p['slate'], steep=2)
 
 
-def tower_house(w, x0, z0, g, h, axis):
+def tower_house(w, x0, z0, g, h, axis, p=None):
+    p = p or PALETTE
     x1, z1 = x0 + TW - 1, z0 + TD - 1
     top = g + h - 1
-    S.box(w, x0, x1, z0, z1, g, top, HARL)
-    w.fill(x0, g, z0, x1, g + 1, z0, BASE)              # rubble base course
-    w.fill(x0, g, z0, x0, g + 1, z1, BASE)
+    S.box(w, x0, x1, z0, z1, g, top, p['harl'])
+    w.fill(x0, g, z0, x1, g + 1, z0, p['base'])              # rubble base course
+    w.fill(x0, g, z0, x0, g + 1, z1, p['base'])
     for y in range(g + 5, top - 1, 4):
         w.put((x0 + x1) // 2, y, z0, 'glass_pane')
         w.put(x0, y, (z0 + z1) // 2, 'glass_pane')
@@ -83,20 +89,20 @@ def tower_house(w, x0, z0, g, h, axis):
             for v in range(a0, a1 + 1):
                 gable = v in (a0, a1)
                 for u in (l, r):
-                    p = (v, yy, u) if axis == 'x' else (u, yy, v)
+                    q = (v, yy, u) if axis == 'x' else (u, yy, v)
                     if gable:
-                        w.put(*p, HARL)
+                        w.put(*q, p['harl'])
                     elif l == r:
-                        w.put(*p, SLATE)
+                        w.put(*q, p['slate'])
                     elif last:
                         f = ('+z' if u == l else '-z') if axis == 'x' else \
                             ('+x' if u == l else '-x')
-                        w.put(*p, ROOF, facing=f)
+                        w.put(*q, p['roof'], facing=f)
                     else:
-                        w.put(*p, SLATE)
+                        w.put(*q, p['slate'])
                 for u in range(l + 1, r):
-                    p = (v, yy, u) if axis == 'x' else (u, yy, v)
-                    w.put(*p, HARL if gable else SLATE)
+                    q = (v, yy, u) if axis == 'x' else (u, yy, v)
+                    w.put(*q, p['harl'] if gable else p['slate'])
         i += 1
     # crow steps: alternate gable-top blocks one higher
     ridge_y = y + 2 * i
@@ -104,19 +110,23 @@ def tower_house(w, x0, z0, g, h, axis):
         for u in range(lo, hi + 1):
             depth = min(u - lo, hi - u)
             yy = y + 2 * depth + 2
-            p = (v, yy, u) if axis == 'x' else (u, yy, v)
+            q = (v, yy, u) if axis == 'x' else (u, yy, v)
             if yy <= ridge_y:
-                w.put(*p, HARL)
+                w.put(*q, p['harl'])
     # corner turrets on the two front corners (and the back-left one)
     ty = top - 3
-    turret(w, x0 - 1, z0 - 1, ty, 6)
-    turret(w, x1 - 1, z0 - 1, ty, 6)
-    turret(w, x0 - 1, z1 - 1, ty, 6)
+    turret(w, x0 - 1, z0 - 1, ty, 6, p)
+    turret(w, x1 - 1, z0 - 1, ty, 6, p)
+    turret(w, x0 - 1, z1 - 1, ty, 6, p)
     # chimney on the back gable
-    w.fill(x1 - 1, top, z1 - 1, x1 - 1, ridge_y + 2, z1 - 1, BASE)
+    w.fill(x1 - 1, top, z1 - 1, x1 - 1, ridge_y + 2, z1 - 1, p['base'])
+    if p.get('paint'):
+        p['paint'](w, dict(x0=x0, x1=x1, z0=z0, z1=z1, g=g, h=h, top=top, ridge_y=ridge_y,
+                           wall=p['harl']))
 
 
-def barmkin(w, x0, x1, z0, z1, g, open_sides):
+def barmkin(w, x0, x1, z0, z1, g, open_sides, p=None):
+    p = p or PALETTE
     """Yard wall around the module edge, except sides shared with a
     neighbour that is already built (open_sides)."""
     for x in range(x0, x1 + 1):
@@ -124,11 +134,13 @@ def barmkin(w, x0, x1, z0, z1, g, open_sides):
             edge = (('w' not in open_sides and x == x0) or ('e' not in open_sides and x == x1) or
                     ('s' not in open_sides and z == z0) or ('n' not in open_sides and z == z1))
             if edge:
-                w.fill(x, g, z, x, g + BARMKIN_H - 2, z, BASE)
+                w.fill(x, g, z, x, g + BARMKIN_H - 2, z, p['base'])
                 w.put(x, g + BARMKIN_H - 1, z, 'stone_brick_slab')
 
 
-def build():
+def build(palette=None):
+    """palette: overrides for PALETTE's keys (wall materials); None = default."""
+    p = {**PALETTE, **(palette or {})}
     w, ground = S.build_site()
     order = sorted(TOWERS, key=lambda c: TOWERS[c][2] != 'cut')
     for cij in order:
@@ -145,8 +157,8 @@ def build():
         open_sides = ''.join(s for s, n in (('w', (i - 1, j)), ('e', (i + 1, j)),
                                             ('s', (i, j - 1)), ('n', (i, j + 1)))
                              if n in TOWERS)
-        barmkin(w, x0, x1, z0, z1, g, open_sides)
-        tower_house(w, x0 + 4, z0 + 3, g, h, axis)
+        barmkin(w, x0, x1, z0, z1, g, open_sides, p)
+        tower_house(w, x0 + 4, z0 + 3, g, h, axis, p)
         # yard gate
         if 's' not in open_sides:
             xm = x0 + 8
