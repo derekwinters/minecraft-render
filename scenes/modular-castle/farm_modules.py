@@ -1,0 +1,225 @@
+"""Farm plots and animal pens for the modular castle (optional plots).
+
+Four 16 x 16 modules and two special multi-plot modules, built by
+farm_kit.py from the castle's material list (kit.py). Everything is a
+PROPOSAL; sizes are ESTIMATE unless marked USER (16 x 16 plot, and the
+16 x 32 / 32 x 32 multi-plot footprints, are USER).
+
+    python -m blockrender scenes/modular-castle/farm_modules.py
+
+Writes, in out/:
+    farm_<key>_iso.png      each module alone, labelled (crop, pen, apiary,
+                            garden, barn, grange)
+    farm_compare.png        all six at one scale, with sizes
+    farm_site_iso.png       crop farm, animal pen and tithe barn placed on the
+                            vision hill next to the castle modules
+    farm_materials.md       block counts per module
+"""
+import os
+import sys
+
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import castle_site as S                       # noqa: E402
+import farm_kit as F                          # noqa: E402
+import kit as K                               # noqa: E402
+import vision as V                            # noqa: E402
+from blockrender import World, render, iso, L, Style  # noqa: E402
+from blockrender.render import BG, INK, font  # noqa: E402
+
+OUT = 'out'
+PAD = 2                     # grass round each standalone module
+COLOURWAY = {               # ESTIMATE: alternate colourways so neighbours differ
+    'crop': 'light', 'pen': 'dark', 'apiary': 'dark', 'garden': 'light',
+    'barn': 'light', 'grange': 'dark',
+}
+MODULE_RENDER = 2200        # long side of each labelled module render, px
+MODULE_PITCH = 42           # a little steeper than true iso, to see over the low walls
+COMPARE_SCALE = 18          # px per block on the compare sheet (all tiles 1:1)
+
+# Site placement on the vision hill: key -> (cell i, cell j, datum g)
+# Datums chosen so each plot fits the foundation table (all plinths):
+#   (0,1) ground 3..12, datum 11: rise 1, drop 8   -> plinth
+#   (0,2) ground 4..13, datum 12: rise 1, drop 8   -> plinth
+#   (2..3,0) ground 1..7, datum 7: rise 0, drop 6  -> plinth
+SITE = {'crop': (0, 1, 11), 'pen': (0, 2, 12), 'barn': (2, 0, 7)}   # ESTIMATE
+SITE_JOIN = (23, 24, 31, 32, 11)   # crop farm -> gate yard: seam slot opened, one step up
+SITE_CLIP = {'x': (0, 79), 'z': (0, 68)}
+SITE_SCALE = 17
+CLOSE_CLIP = {'x': (2, 39), 'z': (18, 60), 'y': (0, None)}
+CLOSE_SCALE = 30
+
+
+def builders():
+    out = {k: (fn, (1, 1)) for k, fn in F.MODULES_16}
+    out.update({k: (fn, size) for k, fn, size in F.MODULES_MULTI})
+    return out
+
+
+def standalone(key):
+    fn, (nx, nz) = builders()[key]
+    w = World()
+    p = K.PALETTES[COLOURWAY[key]]
+    info = fn(w, 0, 0, 0, p)
+    for x in range(-PAD, 16 * nx + PAD):
+        for z in range(-PAD, 16 * nz + PAD):
+            if w.get(x, -1, z) is None:
+                w.put(x, -1, z, 'grass_block')
+            if w.get(x, -2, z) is None:
+                w.put(x, -2, z, 'dirt')
+    K.weather(w)
+    return w, info, p
+
+
+def module_renders():
+    results = {}
+    for key in builders():
+        w, info, p = standalone(key)
+        labels = [L(t, pt, side) for t, pt, side in info['labels']]
+        title = f'{info["name"]}  ({info["size"]}, {p["key"]} colourway)'
+        render(w, iso('front-left', pitch=MODULE_PITCH), f'{OUT}/farm_{key}_iso.png',
+               labels=labels,
+               title=title, min_long_side=MODULE_RENDER)
+        results[key] = (w, info, p)
+    return results
+
+
+def compare_sheet(results):
+    os.makedirs(f'{OUT}/_tiles', exist_ok=True)
+    tiles = {}
+    for key, (w, info, p) in results.items():
+        tmp = f'{OUT}/_tiles/farm_{key}.png'
+        render(w, iso('front-left', pitch=MODULE_PITCH), tmp, scale=COMPARE_SCALE)
+        tiles[key] = Image.open(tmp).convert('RGB')
+    rows = [['crop', 'pen', 'apiary', 'garden'], ['barn', 'grange']]
+    margin, gap, title_h, head_h = 40, 30, 96, 90
+    row_w = [sum(tiles[k].width for k in r) + gap * (len(r) - 1) for r in rows]
+    row_h = [max(tiles[k].height for k in r) + title_h for r in rows]
+    foot = ['All modules: low stone-brick enclosure in the plot edge rows (2-thick seam with '
+            'any neighbour), 2 x 2 corner piers with accent caps,',
+            'castle gate with chiseled keystones and lantern piers, reserved seam slots at '
+            'local 7-8 (knock-out panels), slate roofs, cobblestone base course.',
+            'Multi-plot modules have no seam walls inside; a seam pier marks where their '
+            'plots meet. Nothing overhangs a plot edge.']
+    foot_h = 30 + 34 * len(foot)
+    W = 2 * margin + max(row_w)
+    H = 2 * margin + head_h + sum(row_h) + gap + foot_h
+    sheet = Image.new('RGB', (W, H), BG)
+    d = ImageDraw.Draw(sheet)
+    d.text((margin, margin), 'Castle farm plots: four 16 x 16 modules and two multi-plot '
+           'specials (same scale)', font=font(44), fill=INK)
+    y = margin + head_h
+    for r, h in zip(rows, row_h):
+        x = margin
+        for k in r:
+            im = tiles[k]
+            _, info, p = results[k]
+            d.rounded_rectangle((x - 6, y - 6, x + im.width + 6, y + h + 6), 14, fill=BG,
+                                outline=(200, 196, 188), width=2)
+            tf = 32
+            while d.textlength(info['name'], font=font(tf)) > im.width - 28 and tf > 18:
+                tf -= 1
+            d.text((x + 14, y + 10), info['name'], font=font(tf), fill=INK)
+            d.text((x + 14, y + 54), f'{info["size"]}, {p["key"]} colourway',
+                   font=font(22, bold=False), fill=(90, 88, 84))
+            sheet.paste(im, (x, y + title_h + (h - title_h - im.height)))
+            x += im.width + gap
+        y += h + gap
+    fy = H - margin - foot_h + 16
+    d.line((margin, fy - 12, W - margin, fy - 12), fill=(200, 196, 188), width=2)
+    for i, line in enumerate(foot):
+        d.text((margin, fy + 34 * i), line, font=font(24, bold=False), fill=INK)
+    sheet.save(f'{OUT}/farm_compare.png')
+    print(f'wrote {OUT}/farm_compare.png  {W}x{H}')
+
+
+def site_view():
+    w, ground, info = V.build()
+    placed = {}
+    for key, (i, j, g) in SITE.items():
+        fn, (nx, nz) = builders()[key]
+        x0, x1, z0, z1 = S.cells(i, i + nx - 1, j, j + nz - 1)
+        S.plinth(w, ground, x0, x1, z0, z1, g, top='grass_block')
+        placed[key] = fn(w, x0, z0, g, K.PALETTES[COLOURWAY[key]])
+    # join the crop farm to the gate yard through the reserved seam slot
+    xa, xb, za, zb, g = SITE_JOIN
+    w.clear(xa, g, za, xb, g + 2, zb)
+    for z in (za, zb):
+        w.put(xb, g - 1, z, K.BASE)
+        w.put(xa, g, z, K.TRIM_STAIRS, facing='+x')
+        w.put(xa, g - 1, z, K.BASE)
+    K.weather(w)
+    labels = [
+        L('Crop farm (0,1), datum 11, plinth', (12, 12, 24), 'left'),
+        L('Animal pen (0,2), datum 12, plinth', (10, 15, 49), 'left'),
+        L('Seam slot opened: step up to the gate yard', (23.5, 11.5, 31.5), 'left'),
+        L('Tithe barn + stable yard (2..3, 0), datum 7', (50, 14, 15), 'right'),
+        L('Gatehouse', (31.5, info['gate']['T'] + 0.7, 25), 'right'),
+        L('Great hall', (info['hall']['box'][0] + 6.5, info['hall']['ridge'] - 1, 32), 'right'),
+        L('Short tower house', (32, info['short']['top'] - 0.5, 43), 'left'),
+        L('Tall tower house', (48, info['tall']['top'] + 0.5, 43), 'right'),
+    ]
+    render(w, iso(**S.CAMERA), f'{OUT}/farm_site_iso.png', labels=labels, scale=SITE_SCALE,
+           clip=SITE_CLIP,
+           title='Farm plots on the castle hill: crop farm, animal pen, tithe barn')
+    close = [
+        L('Crop farm (0,1), light: wheat, carrots, potatoes, beetroot', (14, 11.5, 30), 'left'),
+        L('Tool shed, slate roof', (19.5, 16.5, 37), 'right'),
+        L('Animal pen (0,2), dark: paddocks off an airlock aisle', (12, 13.5, 45), 'left'),
+        L('Lean-to shelter on the back edge row', (14, 16.5, 53), 'left'),
+        L('2-thick seam: farm wall + gate-yard wall', (23.5, 14, 36), 'right'),
+        L('Seam slot opened: step up to the gate yard', (23.5, 11.5, 31.5), 'right'),
+        L('Plinth down the slope (cobblestone)', (8, 6, 30), 'left'),
+        L('Gatehouse', (31.5, info['gate']['T'] + 0.7, 25), 'right'),
+        L('Short tower house', (32, info['short']['top'] - 0.5, 43), 'right'),
+    ]
+    render(w, iso(**S.CAMERA), f'{OUT}/farm_site_closeup.png', labels=close,
+           scale=CLOSE_SCALE, clip=CLOSE_CLIP,
+           title='Close-up: farm plots in column 0, beside the gatehouse and short tower')
+    return w
+
+
+def materials_md(results):
+    cols = [n for n, _ in K.GROUPS] + ['Dressing', 'Other', 'Total']
+    rows = ['| Module | Size | ' + ' | '.join(cols) + ' |',
+            '|---|---|' + '---:|' * len(cols)]
+    for key, (w, info, p) in results.items():
+        gr = K.grouped(K.count(w))
+        rows.append(f'| {info["name"]} | {info["size"]} | ' +
+                    ' | '.join(f'{gr[c]:,}' for c in cols) + ' |')
+    farm = ['farmland', 'water', 'wheat', 'carrots', 'potatoes', 'beetroots', 'pumpkin',
+            'melon', 'pumpkin_stem', 'composter', 'beehive', 'campfire', 'oak_fence',
+            'oak_fence_gate', 'water_cauldron', 'hay_block', 'barrel']
+    frows = ['| Block | ' + ' | '.join(results[k][1]['name'] for k in results) + ' |',
+             '|---|' + '---:|' * len(results)]
+    raw = {k: {} for k in results}
+    for k, (w, _, _) in results.items():
+        for _, b in w.items():
+            raw[k][b.name] = raw[k].get(b.name, 0) + 1
+    for n in farm:
+        frows.append(f'| {n} | ' + ' | '.join(str(raw[k].get(n, 0) or '-') for k in results)
+                     + ' |')
+    md = ['# Farm modules: block counts', '',
+          'Counted from farm_modules.py with kit.count / kit.grouped (terrain excluded: '
+          'natural stone, dirt, grass, paths, farmland, wheat, water, trees). New crops, '
+          'animals and farm blocks fall under "Other". A door counts once. All sizes are '
+          'proposals (ESTIMATE).', '', '\n'.join(rows), '',
+          '## Farm blocks (raw counts, terrain included)', '', '\n'.join(frows), '']
+    with open(f'{OUT}/farm_materials.md', 'w') as f:
+        f.write('\n'.join(md))
+    print('\n'.join(rows))
+    print('\n'.join(frows))
+
+
+def main():
+    results = module_renders()
+    compare_sheet(results)
+    materials_md(results)
+    site_view()
+
+
+if __name__ == '__main__':
+    main()
