@@ -285,3 +285,19 @@ tall, 8 x 8 short). The rooms here now sit on those shells unchanged.
 - Room programmes and every furniture position above, including the four worker rooms.
 - The colour set of the wool and dye stores, and the item-frame labels.
 - Whether the workshop's upper storey keeps a roof-space slab (g+10..11, built now) or opens to the roof like the great hall.
+
+## Refit to the kit v3 gatehouse (merge note)
+
+Kit v3 moved the gatehouse body forward (front 1 row outside the curtain's
+field face, `GATE_FRONT = -1`) and cut 2 x 3 wall-walk doors into both side
+walls at the upper floor (interior rows `iz` 1..2). The armory keeps its
+programme; only what blocked the new walk doors moved:
+- the spare-gear double chest moved from the left wall (0, 0..1) to the
+  front-left corner (0..1, 0), with its chestplate and shield labels above;
+- the weapon rack moved to `iz` 3..4 at floor +1..+3 (still 6 frames).
+- Open: in the walled ward the curtain abuts the +x side wall at cell z 0..2,
+  so the yard ("deck") stair's last rises and landing (x 14, z 0..2) fall
+  inside the curtain. On its own pad the stair is unchanged. The function-
+  rooms thread should decide whether to move the door and stair behind the
+  curtain (door at `iz` 3..4) or drop them, now that the wall walk reaches
+  the armory.

@@ -258,6 +258,111 @@ def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, loca
     return out
 
 
+# ================================================================ ladder, slab and walk checks
+# Generic checks for modules that use ladders and straight flights (gatehouse,
+# great hall, wall towers, chapel: interiors_modules.py). Each returns
+# (report lines, list of failures); the caller decides when to raise.
+DIRV = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
+
+
+def climbable(w, p):
+    """Can a player's body be in p while climbing? (air-like or a ladder.)"""
+    b = w.blocks.get(p)
+    return air_like(w, p) or (b is not None and b.name == 'ladder')
+
+
+def check_ladder(w, col, y0, y_top, title, exits=None):
+    """Ladder in column col = (x, z) from rung y0 up to the walking level
+    y_top. Every row y0..y_top-1 must hold a ladder, backed by a solid full
+    block on its `wall` side; at every rung the player's 2-high body (y and
+    y + 1) must be clear (air-like or ladder); at the top there must be a
+    standing cell: the column itself (y_top, y_top + 1 clear, ladder or slab
+    under it) or an `exits` cell next to it with floor at y_top - 1 and 2
+    clear rows. Returns (lines, bad)."""
+    x, z = col
+    bad = []
+    walls = set()
+    for y in range(y0, y_top):
+        b = w.blocks.get((x, y, z))
+        if b is None or b.name != 'ladder':
+            bad.append(f'{title}: no ladder at {(x, y, z)}')
+            continue
+        wall = b.get('wall', '+z')
+        walls.add(wall)
+        dx, dz = DIRV[wall]
+        if not solid_full(w, (x + dx, y, z + dz)):
+            bad.append(f'{title}: ladder at y={y} not backed by a solid block on {wall}')
+        if not (climbable(w, (x, y, z)) and climbable(w, (x, y + 1, z))):
+            bad.append(f'{title}: less than 2 clear at rung y={y}')
+    top_ok = climbable(w, (x, y_top, z)) and climbable(w, (x, y_top + 1, z))
+    off = []
+    for e in (exits if exits is not None else nb(col)):
+        ex, ez = e
+        if w.blocks.get((ex, y_top - 1, ez)) is not None and \
+                air_like(w, (ex, y_top, ez)) and air_like(w, (ex, y_top + 1, ez)):
+            off.append(e)
+    if not top_ok:
+        bad.append(f'{title}: no 2-high space over the top rung at walk y={y_top}')
+    if not off:
+        bad.append(f'{title}: no floor cell to step off onto at y={y_top}')
+    lines = [f'  {title}: ladder {col} rungs y {y0}..{y_top - 1} ({y_top - y0} rungs), '
+             f'backed on {"/".join(sorted(walls))}, 2 clear at every rung, '
+             f'steps off at walk y={y_top} onto {sorted(off)[:3]}' +
+             ('' if not bad else '  <- FAIL')]
+    return lines, bad
+
+
+def check_slabs(w, cells, F, title, openings=(), walls_below=(), mats=None):
+    """Floor under walking level F: every cell of `cells` outside `openings`
+    is exactly 2 solid blocks (F - 2, F - 1). 'Exactly': the row under it
+    (F - 3) is not more floor, i.e. not a solid full block of the slab's own
+    materials (`mats`, default SLAB_MATS), unless the cell is in
+    walls_below (a wall or partition the slab rests on). Openings must be
+    really open (no 1-block shelf). Returns (lines, bad)."""
+    mats = SLAB_MATS if mats is None else set(mats)
+    bad, n_ok = [], 0
+    for c in sorted(cells):
+        x, z = c
+        two = all(solid_full(w, (x, y, z)) for y in (F - 2, F - 1))
+        if c in openings:
+            left = [w.blocks.get((x, y, z)) for y in (F - 2, F - 1)]
+            if any(b is not None and b.name != 'ladder' for b in left):
+                bad.append(f'{title}: opening {c} not open (1-block shelf)')
+            continue
+        if not two:
+            bad.append(f'{title}: cell {c} not 2 solid blocks')
+            continue
+        below = w.blocks.get((x, F - 3, z))
+        if c not in walls_below and below is not None and below.name in mats and \
+                solid_full(w, (x, F - 3, z)):
+            bad.append(f'{title}: cell {c} thicker than 2')
+            continue
+        n_ok += 1
+    lines = [f'  {title}: slab rows {F - 2},{F - 1}: {n_ok} cells exactly 2 solid, '
+             f'{len(openings)} opening(s) {sorted(openings)}' + ('' if not bad else '  <- FAIL')]
+    return lines, bad
+
+
+def check_walk(w, path, title):
+    """A walked route [(x, z, walking y)]: neighbours adjacent, rise 0 or 1
+    (either way), something to stand on, 2 air-like rows over every cell.
+    For straight stairs, dais steps, yard flights. Returns (lines, bad)."""
+    bad = []
+    for n, (x, z, s) in enumerate(path):
+        if w.blocks.get((x, s - 1, z)) is None:
+            bad.append(f'{title}: #{n} {(x, z)} y={s} nothing to stand on')
+        if not (air_like(w, (x, s, z)) and air_like(w, (x, s + 1, z))):
+            bad.append(f'{title}: #{n} {(x, z)} y={s} headroom < 2')
+        if n:
+            px, pz, ps = path[n - 1]
+            if abs(x - px) + abs(z - pz) != 1 or abs(s - ps) > 1:
+                bad.append(f'{title}: #{n} step from {(px, pz, ps)} to {(x, z, s)}')
+    rises = sorted({b[2] - a[2] for a, b in zip(path, path[1:])})
+    lines = [f'  {title}: {len(path)} cells, walk y {path[0][2]} -> {path[-1][2]}, '
+             f'rises {rises}, 2 clear over every cell' + ('' if not bad else '  <- FAIL')]
+    return lines, bad
+
+
 # ================================================================ tower frame
 class T:
     """Tower frame: local <-> world coordinates and the key heights."""

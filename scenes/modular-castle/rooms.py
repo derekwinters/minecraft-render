@@ -348,7 +348,7 @@ def gatehouse_armory(w, cx0, cz0, g, p):
     down the side (no stair existed in the kit)."""
     info = K.gatehouse(w, cx0, cz0, g, p)
     x0, x1 = cx0 + K.GATE_X, cx0 + K.GATE_X + K.GATE_W - 1
-    bz0, bz1 = cz0 + K.GATE_RECESS, cz0 + K.GATE_RECESS + K.GATE_D - 1
+    bz0, bz1 = cz0 + K.GATE_FRONT, cz0 + K.GATE_FRONT + K.GATE_D - 1      # kit v3 body
     t = Frame(x0, bz0, K.GATE_W, K.GATE_D, g, K.GATE_H)       # interior 11 x 5
     F = t.floor(1)
     # yard stair: 6 rises up the +x side, landing at the door
@@ -373,6 +373,7 @@ def gatehouse_armory(w, cx0, cz0, g, p):
     return t, F, items, info
 
 
+WALK_IZ = (1, 2)          # kit v3: wall-walk doors in both side walls (interior rows)
 ARMOR_STANDS = (4, 6)     # ESTIMATE: pair flanking the back-wall centre (ix 5)
 
 
@@ -381,14 +382,16 @@ def room_armory(w, t, F):
     for ix in ARMOR_STANDS:                                   # a symmetric pair of armour
         P(w, t, ix, F, 4, 'armor_stand', facing='-z')         # stands, flanking the wall centre
         P(w, t, ix, F + 3, 4, 'red_banner', wall='+z')        # banner above each stand
+    # kit v3: the wall walk enters through 2 x 3 doors in both side walls at
+    # iz WALK_IZ, so the left wall keeps those two rows clear
     weapons = ['sword', 'sword', 'bow', 'crossbow', 'trident', 'trident']
-    for n, (iz, y) in enumerate([(2, F + 2), (3, F + 2), (4, F + 2), (2, F + 1), (3, F + 1),
+    for n, (iz, y) in enumerate([(3, F + 3), (4, F + 3), (3, F + 2), (4, F + 2), (3, F + 1),
                                  (4, F + 1)]):
         frame_on(w, t, 0, y, iz, '-x', weapons[n])            # weapon rack, left wall
-    for iz in (0, 1):                                         # spare gear double chest
-        P(w, t, 0, F, iz, 'chest', facing='+x')
-    frame_on(w, t, 0, F + 1, 0, '-x', 'chestplate')
-    frame_on(w, t, 0, F + 1, 1, '-x', 'shield')
+    for ix in (0, 1):                                         # spare gear double chest
+        P(w, t, ix, F, 0, 'chest', facing='+z')               # in the front-left corner
+    frame_on(w, t, 0, F + 1, 0, '-z', 'chestplate')
+    frame_on(w, t, 1, F + 1, 0, '-z', 'shield')
     P(w, t, 2, F, 0, 'smithing_table')                        # front wall work row
     P(w, t, 3, F, 0, 'anvil', axis='x')
     P(w, t, 4, F, 0, 'grindstone', axis='x')
@@ -402,8 +405,8 @@ def room_armory(w, t, F):
     lantern(w, t, 8, F, 2)
     return [it('Armour stands: a pair flanking the back-wall centre', (4, 1.6, 4), 'left', True),
             it('Banner above each stand', (6, 3.4, 4), 'right', only='cut'),
-            it('Weapon rack: item frames (swords, bows, crossbow, tridents)', (0, 2.5, 3), 'left'),
-            it('Spare-gear double chest + labels', (0, 1, 0.5), 'left', True),
+            it('Weapon rack: item frames (swords, bows, crossbow, tridents)', (0, 2.5, 3.5), 'left'),
+            it('Spare-gear double chest + labels', (0.5, 1, 0), 'left', True),
             it('Smithing table', (2, 1, 0), 'left', True),
             it('Anvil', (3, 1, 0), 'left', True),
             it('Grindstone', (4, 1, 0), 'right', True),
