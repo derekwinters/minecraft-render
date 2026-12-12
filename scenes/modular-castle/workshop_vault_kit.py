@@ -1,466 +1,796 @@
-"""Workshop over vault: one 16 x 16 plot built into the hill, two storeys.
+"""Workshop + golem vault: two layouts for each of three workshops.
 
-    lower terrace (g - 6)        upper terrace (g)
-          |                            |
-          v    +------ slate roof -----+
-               | workshop  g .. g+3    |  <- entered from the upper terrace (back door)
-               |== slab g-2, g-1 ======|  <- 2-thick floor; the hopper line runs in it
-     door ---> | vault  g-6 .. g-3     |  <- banked with earth at the back and sides
-    ===========+=======================+
+The vaults are the storage quarter's store houses 1, 2 and 7: each holds the
+isle's 2 golem cells (cell A = bays 1 + 2, cell B = bays 3 + 4) with the exact
+slot codes, titles and frame items of vault_plan.py, laid out as in
+storage_quarter.py (5 x 9 cells, 8 double chests on the floor row, 2 barrels
+above, item frame band, copper input chest in the cell wall, 1 golem). Here
+every cell is closed by an IRON door with a button on each side.
 
-Shared builder for workshop_vaults.py (three variants: portal room over a
-nether vault, stonemason over a stone vault, blacksmith over an ore vault).
-Notes, dimensions and sources: WORKSHOP_VAULTS.md.
+U (underground), one 16 x 16 plot cut into the bank between two terraces:
 
-Coordinates: the plot's front-left corner is (0, 0); x 0..15 across the
-downhill front, z 0..15 into the hill. Inside the building, (ix, iz) count
-from the first interior block: ix 0..9, iz 0..9, x = 3 + ix, z = 3 + iz.
+    lower terrace (g - 6)              upper terrace (g)
+          |    +-------- slate roof --------+
+          |    | workshop g .. g+3          |  furnaces, drop-off barrels
+          |    |== slab g-2, g-1 ===========|  hopper line in the slab
+     door ---> | vestibule | cell wall | cells A, B  (g-6 .. g-3)
+    ===========+============================+
+               hoppers drop through the slab and the cell wall into
+               the copper input chests (g-6)
+
+S (same level), two plots side by side (32 x 16) on one terrace:
+
+    +-- workshop (x 2..19) --+= cell wall x 20 =+-- cells x 21..29 --+
+    | furnaces at g+1 on output hoppers at g  -> copper chests at g   |
+
+Coordinates: x across the downhill front (left -> right), z into the hill,
+y relative to g (the workshop's walking level). The cell layout is drawn in
+the storage quarter's house frame (u across the house front, v from the
+vestibule inward) and mapped onto the plot by CellFrame.
 
 Sources: USER = stated by the user, CATALOG = catalog.md / the connection
-rules, ESTIMATE = a proposal of this module.
+rules, SHEET = the storage quarter / old vault sheet (vault_plan.py,
+storage_quarter.py), RESEARCH = player reports on golem / hopper behaviour,
+ESTIMATE = a proposal of this module. Notes: WORKSHOP_VAULTS.md.
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import kit as K                    # noqa: E402
-from blockrender import World      # noqa: E402
+import kit as K                              # noqa: E402
+import storage_quarter as SQ                 # noqa: E402
+from vault_palettes import OPTIONS, ACCENT_BLOCKS   # noqa: E402
+from blockrender import World                # noqa: E402
 
-# ---------------------------------------------------------------- plot and levels
+# ---------------------------------------------------------------- shared standard
 PLOT = 16                   # USER: plots are 16 x 16
 SLAB = K.SLAB               # USER: floors are 2 blocks thick
 CLEAR = K.CLEAR             # CATALOG: 4 clear rows per storey
 STOREY = K.STOREY           # CATALOG: 6 rows floor to floor; terraces step by whole storeys
-INSET = 2                   # CATALOG (connections 1): a face on open, sloping ground is inset 2 rows
-BACK_ROWS = 2               # ESTIMATE: plot rows z 14..15 behind the building = upper-terrace path
-FOOT = (INSET, PLOT - BACK_ROWS - 1)   # building x 2..13 and z 2..13: 12 x 12 (ESTIMATE)
+WALL_UP = CLEAR - 1         # walls end at g + 3, roof from g + 4 (CATALOG)
 DOOR_X = (7, 8)             # CATALOG (connections 4): door slots at local 7-8 of a plot edge
-WALL_TOP_UP = CLEAR - 1     # workshop walls end at g + 3; roof from g + 4 (ESTIMATE)
 ROOF_EAVES = 1              # ESTIMATE: slate eaves 1 out over the front and back walls
+CELL_MATS = OPTIONS['A']    # SHEET: storage quarter option A (castle standard) inside the cells
+ISLE_OF = {'portal': 7, 'stone': 2, 'ore': 1}   # USER brief: houses 7, 2 and 1 of the quarter
+GOLEM_RANGE_UP = 8          # RESEARCH: golem search about 8 rows up / down ...
+GOLEM_RANGE_XZ = 32         # RESEARCH: ... and about 32 across
+
+# ---------------------------------------------------------------- U: underground (one plot)
+U_BX = (1, 14)              # SHEET: store-house footprint 14 x 14 (x 1..14), 1-row seam strips
+U_BZ = (2, 15)              # SHEET/CATALOG: front inset 2 (apron), back wall in the plot edge row
+U_TIE_X = (5, 10)           # ESTIMATE: dark oak tie beams at g+4 carry the workshop lanterns
+U_VAULT_WIN_X = (3, 12)     # ESTIMATE: vestibule windows (front wall, g-5 .. g-4)
+U_SHOP_WIN_X = (4, 11)      # ESTIMATE: workshop windows front and back (g+1 .. g+2)
+U_SIDE_WIN_Z = (6, 11)      # ESTIMATE: workshop side windows
+U_STAIR_Z = 3               # ESTIMATE: straight stair along the vestibule's front row ...
+U_STAIR_X0 = 12             # ... foot tread at x 12, climbing -x to x 8; landing x 7 (on the slab)
+U_STAIR_TREADS = STOREY - 1  # CATALOG: 6 rises = 1 storey (5 treads + the slab)
+U_BANK_X = (2, 3, 4, 5)     # ESTIMATE: 4 furnaces in the workshop, over the cell wall (z 5)
+U_BANK_Z = SQ.CELLWALL_V    # = 5: the bank stands right over the cell wall
+U_FUEL_Z = U_BANK_Z + 1     # fuel hoppers into the furnace backs, fuel barrels on them
+U_DROP_A_X = 6              # drop-off barrel for cell A, on the hopper line
+U_DROP_B_X = SQ.CU_CHEST_U[1]   # = 10: drop-off barrel for cell B, right over its chute
+
+# ---------------------------------------------------------------- S: same level (two plots)
+S_W = 2 * PLOT              # ESTIMATE (fit, see the notes): 2 plots side by side along the terrace
+S_BX = (1, 30)              # ESTIMATE: 1-row seam strips at both ends
+S_BZ = (2, 15)              # CATALOG: front inset 2; back wall in the plot edge row
+S_SHIFT = 15                # cell frame: v -> x = v + 15 (cell wall x 20, cells x 21..29)
+S_FLIP = 16                 # cell frame: u -> z = 16 - u (so cell A is at the back, z 10..14)
+S_CELLWALL_X = SQ.CELLWALL_V + S_SHIFT          # 20
+S_BANK_X = S_CELLWALL_X - 1                     # 19: bank column, against the cell wall
+S_BANK_Z = (8, 9, 10, 11)   # ESTIMATE: 4 furnaces at g+1; z 11 is in front of copper chest A
+S_FUEL_FEED_Z = 7           # ESTIMATE: fuel barrel (g+3) + feed hopper (g+2) beside the bank
+S_DROP_A_Z = 12             # ESTIMATE: drop-off barrel A at g+1 on a hopper into the line
+S_TIE_X = (6, 12, 17)       # ESTIMATE: tie beams over the workshop
+S_SHOP_WIN_X = (4, 11, 14, 17)   # ESTIMATE: front windows of the workshop
+S_BACK_WIN_X = (4, 11, 17)
+S_SIDE_WIN_Z = (6, 11)
+S_CEIL = CLEAR              # cells get a 2-thick ceiling slab at g+4, g+5 (SHEET: as the store houses)
 
 # ---------------------------------------------------------------- terrain (scene only, ESTIMATE)
-TER_SIDE = 4                # earth shown beyond the plot at the sides
-TER_FRONT = 5               # lower terrace shown in front of the plot
-TER_BACK = 5                # upper terrace shown behind the plot
-TER_DEPTH = 1               # earth below the lower terrace's floor slab (cosmetic)
+TER_SIDE = 4
+TER_FRONT = 5
+TER_BACK = 6
+TER_DEPTH = 1
 
-# ---------------------------------------------------------------- inside (ix, iz), all ESTIMATE
-IW = FOOT[1] - FOOT[0] - 1  # 10 interior columns (ix 0..9)
-ID = IW                     # 10 interior rows (iz 0..9)
-DOOR_IX = (DOOR_X[0] - FOOT[0] - 1, DOOR_X[1] - FOOT[0] - 1)   # = (4, 5)
-BANK_IZ = 2                 # furnace bank row; front aisle iz 0..1 works the input barrels
-BANK_IX = (6, 7, 8, 9)      # 4 furnaces (stone / blast) at ix 6..9
-DROP_IX = 5                 # workshop drop-off copper chest, on the hopper line
-CHUTE_IX = 9                # the line ends here and drops into the vault
-FUEL_IZ = BANK_IZ + 1       # fuel hoppers into the furnace backs, fuel barrels on them
-STAIR_IX = 0                # straight stair up the left wall, climbing toward the back
-STAIR_FOOT_IZ = 3           # vault side: door at the foot (keeps the golem downstairs)
-STAIR_TREADS = STOREY - 1   # 5 treads (iz 4..8), the 6th rise is the workshop floor (landing iz 9)
-PARTITION_IX = 1            # stairwell wall in the vault
-BACK_CHEST_IZ = ID - 1      # vault back wall chests (iz 9), ix 2..9: 4 double chests
-BACK_CHEST_IX = ((2, 3), (4, 5), (6, 7), (8, 9))
-SIDE_CHEST_IZ = (6, 7)      # vault right wall (ix 9): 1 double chest
-CHEST_ROWS = 2              # double chests stacked 2 high (brief: fine)
-COPPER_AT = (CHUTE_IX, BANK_IZ)   # vault copper chest, right under the chute
-GOLEM_AT = (5, 5)
-OVERFLOW_AT = ((0, 0), (1, 0))    # vault barrels (manual overflow; golems ignore barrels)
-
-# windows (local x for front/back, local z for the sides), rows floor+1..+2 (CATALOG)
-VAULT_WIN_X = (4, 11)
-SHOP_WIN_X = (4, 6, 9, 11)
-SIDE_WIN_Z = (6, 9)
-BACK_WIN_X = (4, 11)
+# ---------------------------------------------------------------- exterior extras (ESTIMATE)
+CHIMNEY = 2                 # blacksmith: 2 x 2 stack over the smoke hood, 2 above the ridge
+LEANTO_X = (10, 13)         # stonemason: stone-yard lean-to on the front apron, x 10..13
+GABLE_WIN_H = 7             # portal room: tall window in the left gable, g+1 .. g+7
 
 STAIRS_TRIM = K.TRIM_STAIRS
 
 
-class Frame:
-    """Interior frame of the building (ix, iz) -> world (x, z)."""
-
-    def __init__(self, g):
-        self.g = g
-        self.gl = g - STOREY                    # vault walking level = lower terrace
-        self.x0, self.x1 = FOOT
-        self.z0, self.z1 = FOOT
-
-    def X(self, ix):
-        return self.x0 + 1 + ix
-
-    def Z(self, iz):
-        return self.z0 + 1 + iz
-
-    def at(self, ix, y, iz):
-        return (self.X(ix), y, self.Z(iz))
-
-    def c(self, ix, y, iz, dy=0.5):
-        """Centre of cell (ix, iz) at height y + dy (a label point)."""
-        return (self.X(ix) + .5, y + dy, self.Z(iz) + .5)
+# ================================================================ cell frame
+FACE_S = {'+x': '-z', '-x': '+z', '+z': '+x', '-z': '-x'}
 
 
-def P(w, t, ix, y, iz, name, **kw):
-    w.put(t.X(ix), y, t.Z(iz), name, **kw)
+class CellFrame:
+    """Maps the storage quarter's house frame (u, v) onto the plot.
+    U: x = u, z = v (identical to a store house on its plot).
+    S: x = v + 15, z = 16 - u (the house turned so the cells run along +x)."""
+
+    def __init__(self, kind):
+        self.kind = kind
+
+    def xz(self, u, v):
+        return (u, v) if self.kind == 'U' else (v + S_SHIFT, S_FLIP - u)
+
+    def pt(self, u, y, v):
+        """Continuous point (u, y, v) -> world point."""
+        return (u, y, v) if self.kind == 'U' else (v + S_SHIFT, y, S_FLIP + 1 - u)
+
+    def face(self, f):
+        return f if self.kind == 'U' or f not in FACE_S else FACE_S[f]
+
+    def props(self, p):
+        p = dict(p)
+        for k in ('facing', 'wall'):
+            if k in p:
+                p[k] = self.face(p[k])
+        if self.kind == 'S' and p.get('axis') in ('x', 'z'):
+            p['axis'] = 'z' if p['axis'] == 'x' else 'x'
+        return p
+
+    def put(self, w, u, y, v, name, **p):
+        x, z = self.xz(u, v)
+        w.put(x, y, z, name, **self.props(p))
+
+    def door(self, w, u, y, v, name, facing, hinge):
+        x, z = self.xz(u, v)
+        w.door(x, y, z, name, facing=self.face(facing), hinge=hinge)
 
 
-# ================================================================ terrain
-def ground_h(t, x, z):
-    """Natural surface (walking level) at column (x, z): the lower terrace in
-    front (z <= 1), the upper terrace behind (z >= 14), a steady bank between."""
-    if z < FOOT[0]:
-        return t.gl
-    if z > FOOT[1]:
-        return t.g
-    f = (z - FOOT[0] + 0.5) / (FOOT[1] - FOOT[0] + 1)
-    return t.gl + int(round(STOREY * f))
-
-
-def terrain(w, t):
-    base = t.gl - SLAB - TER_DEPTH
-    for x in range(-TER_SIDE, PLOT + TER_SIDE):
-        for z in range(-TER_FRONT, PLOT + TER_BACK):
-            inside = FOOT[0] <= x <= FOOT[1] and FOOT[0] <= z <= FOOT[1]
-            if inside:
-                w.fill(x, base, z, x, t.gl - SLAB - 1, z, 'dirt')
-                continue
-            h = ground_h(t, x, z)
-            w.fill(x, base, z, x, h - 2, z, 'dirt')
-            w.put(x, h - 1, z, 'grass_block')
-    # front apron (the 2 inset rows) and a path down the lower terrace
-    for x in range(FOOT[0], FOOT[1] + 1):
-        for z in range(0, FOOT[0]):
-            w.put(x, t.gl - 1, z, K.BASE)
-    for x in DOOR_X:
-        for z in range(-TER_FRONT, 0):
-            w.put(x, t.gl - 1, z, 'dirt_path')
-    # upper terrace: path along the back of the plot and out to the back door
-    for x in range(0, PLOT):
-        for z in range(FOOT[1] + 1, PLOT):
-            w.put(x, t.g - 1, z, 'gravel')
-    for x in DOOR_X:
-        for z in range(PLOT, PLOT + TER_BACK):
-            w.put(x, t.g - 1, z, 'dirt_path')
-
-
-# ================================================================ shell
-def shell(w, t, p):
-    """Walls, slabs, doors, windows, accents and the slate roof."""
-    a, b = p['a'], p['b']
-    x0, x1, z0, z1, g, gl = t.x0, t.x1, t.z0, t.z1, t.g, t.gl
-    top = g + WALL_TOP_UP
-    # vault floor slab and the footprint under the walls
-    w.fill(x0, gl - SLAB, z0, x1, gl - 1, z1, K.BODY)
-    w.fill(x0 + 1, gl - 1, z0 + 1, x1 - 1, gl - 1, z1 - 1, 'smooth_stone')
-    w.hollow(x0, gl, z0, x1, top, z1, K.BODY)
-    w.clear(x0 + 1, gl, z0 + 1, x1 - 1, top, z1 - 1)
-    for y in K.slab_rows(gl, 1):                       # the 2-thick workshop floor
-        w.fill(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1,
-               'spruce_planks' if y == g - 1 else K.BODY)
-    K.band(w, x0, x1, z0, z1, gl, K.BASE)             # cobble base course (vault ground row)
-    # slate gable roof, ridge along x (gables on the side walls); tie beams inside
-    # (built before the openings: its eaves row fills the side walls' top row)
-    ridge = K.steep_gable(w, x0, x1, z0, z1, top + 1, 'x', K.BODY, eaves=ROOF_EAVES)
-    for ix in (2, 7):
-        for iz in range(ID):
-            P(w, t, ix, top + 1, iz, 'dark_oak_log', axis='z')
-    # accent A: floor band on the slab rows (CATALOG connections 2: diorite 2 rows,
-    # deepslate brick 1 row = the upper floor row)
-    rows = K.slab_rows(gl, 1) if a['full'] == 'polished_diorite' else [g - 1]
-    for y in rows:
-        K.band(w, x0, x1, z0, z1, y, a['full'])
-    # doors: vault ground door (front, lower terrace), workshop door (back, upper terrace)
-    for z, y, f in ((z0, gl, '-z'), (z1, g, '+z')):
-        for x in DOOR_X:
-            w.remove(x, y, z)
-            w.remove(x, y + 1, z)
-        w.door(DOOR_X[0], y, z, K.DOOR, facing=f, hinge='left')
-        w.door(DOOR_X[1], y, z, K.DOOR, facing=f, hinge='right')
-        for x in DOOR_X:
-            w.put(x, y + 2, z, K.FEATURE)                 # chiseled lintel (CATALOG)
-        for x in (DOOR_X[0] - 1, DOOR_X[1] + 1):          # accent A surround: jambs ...
-            for yy in range(y, y + 3):
-                w.put(x, yy, z, a['full'])
-        for x in range(DOOR_X[0] - 1, DOOR_X[1] + 2):     # ... and head
-            w.put(x, y + 3, z, a['full'])
-        dz = -1 if f == '-z' else 1
-        for x in (DOOR_X[0] - 2, DOOR_X[1] + 2):          # torches either side
-            w.put(x, y + 2, z + dz, 'torch', wall=('+z' if f == '-z' else '-z'))
-    # windows, 2 rows at floor + 1, lintel (accent B) at floor + 3
-    wins = [(x, z0, gl, 'x') for x in VAULT_WIN_X] + \
-           [(x, z0, g, 'x') for x in SHOP_WIN_X] + \
-           [(x, z1, g, 'x') for x in BACK_WIN_X] + \
-           [(xx, z, g, 'z') for xx in (x0, x1) for z in SIDE_WIN_Z]
-    for x, z, f, ax in wins:
-        for yy in (f + K.WIN_UP, f + K.WIN_UP + 1):
-            w.put(x, yy, z, K.GLASS, axis=ax)
-        w.put(x, f + K.LINTEL_UP, z, b['full'])
-    return ridge
-
-
-# ================================================================ stair
-def stair(w, t):
-    """Straight stair in the left column: foot door at iz 3 (vault), treads
-    iz 4..8, landing iz 9 on the workshop floor. Returns the tread list."""
-    gl, g = t.gl, t.g
-    ix = STAIR_IX
-    iz0 = STAIR_FOOT_IZ + 1
-    treads = []
-    for j in range(STAIR_TREADS):
-        y = gl + j                                   # stair block; walking surface y + 1
-        iz = iz0 + j
-        for yy in range(gl, y):
-            P(w, t, ix, yy, iz, K.BODY)
-        P(w, t, ix, y, iz, STAIRS_TRIM, facing='+z')
-        for yy in (y + 1, y + 2):                    # 2 clear rows over every tread
-            if yy < g:
-                w.remove(*t.at(ix, yy, iz))
-        treads.append((iz, y + 1))
-    # stairwell: partition wall, solid corner under the landing, door at the foot
-    for iz in range(STAIR_FOOT_IZ, ID):
-        for y in range(gl, g - SLAB):
-            P(w, t, PARTITION_IX, y, iz, K.BODY)
-    for y in range(gl, g - SLAB):
-        P(w, t, ix, y, ID - 1, K.BODY)
-    for y in range(gl + 2, g - SLAB):
-        P(w, t, ix, y, STAIR_FOOT_IZ, K.BODY)
-    w.door(t.X(ix), gl, t.Z(STAIR_FOOT_IZ), K.DOOR, facing='-z', hinge='left')
-    # rails round the opening on the workshop floor
-    opening = [iz for iz, s in treads if w.get(*t.at(ix, g - 1, iz)) is None
-               or w.get(*t.at(ix, g - 1, iz)).name == STAIRS_TRIM]
-    for iz in opening:
-        P(w, t, ix + 1, g, iz, 'spruce_fence')
-    P(w, t, ix, g, min(opening) - 1, 'spruce_fence')
-    return dict(treads=treads, opening=opening, landing=(ix, ID - 1))
-
-
-# ================================================================ storage system (same in all three)
-def storage(w, t, chests, furnace='furnace'):
-    """Vault: 1 copper chest under the hopper chute, 10 double chests (4 on the
-    back wall + 1 on the right wall, 2 high), 1 copper golem, overflow barrels.
-    Workshop: the furnace bank and the hopper line that drops into the vault.
-    `chests`: 10 material names, in the order of chest_slots()."""
-    gl, g = t.gl, t.g
-    for slot, name in zip(chest_slots(t), chests):
-        for x, y, z, f in slot['blocks']:
-            w.put(x, y, z, 'chest', facing=f)
-    cx, cz = COPPER_AT
-    P(w, t, cx, gl, cz, 'copper_chest', facing='-x')
-    for y in range(gl + 1, g - 1):                  # chute: vault ceiling rows + lower slab row
-        P(w, t, cx, y, cz, 'hopper', facing='down')
-    P(w, t, GOLEM_AT[0], gl, GOLEM_AT[1], 'copper_golem', facing='-z')
-    for ix, iz in OVERFLOW_AT:
-        for y in (gl, gl + 1):
-            P(w, t, ix, y, iz, 'barrel')
-    # workshop: hopper line in the top slab row, under the drop-off and the furnaces
-    for ix in range(DROP_IX, CHUTE_IX + 1):
-        P(w, t, ix, g - 1, BANK_IZ, 'hopper', facing='down' if ix == CHUTE_IX else '+x')
-    P(w, t, DROP_IX, g, BANK_IZ, 'copper_chest', facing='-z')
-    for ix in BANK_IX:
-        P(w, t, ix, g, BANK_IZ, furnace, facing='-z', lit=True)
-        P(w, t, ix, g + 1, BANK_IZ, 'hopper', facing='down')     # input: into the top
-        P(w, t, ix, g + 2, BANK_IZ, 'barrel')                    # input barrel
-        P(w, t, ix, g, FUEL_IZ, 'hopper', facing='-z')           # fuel: into the back
-        P(w, t, ix, g + 1, FUEL_IZ, 'barrel')                    # fuel barrel
-    # lights
-    for ix, iz in ((3, 5), (7, 5)):
-        P(w, t, ix, g - SLAB - 1, iz, 'lantern', hanging=True)
-    for ix, iz in ((2, 5), (7, 6)):
-        P(w, t, ix, g + WALL_TOP_UP, iz, 'lantern', hanging=True)
-
-
-def chest_slots(t):
-    """The 10 double-chest slots: back wall left to right (lower, upper), then
-    the right wall (lower, upper). Each: blocks [(x, y, z, facing)], label
-    point, short code."""
+# ================================================================ golem cells (shared by U and S)
+def golem_cells(w, F, n, y, button, frame_over_copper=True):
+    """The 2 golem cells of store house n with their cell wall and partition,
+    at walking level y, mapped by F. Iron doors with a button on each side.
+    Returns a list of cell dicts with world positions."""
+    M = CELL_MATS
+    for yy in range(y, y + CLEAR):
+        mat = M['wall_base'] if yy == y else K.BODY
+        for u in range(SQ.IN_U0, SQ.IN_U1 + 1):
+            F.put(w, u, yy, SQ.CELLWALL_V, mat)
+        for u in SQ.DOOR_U:                               # partition, 2 thick (SHEET)
+            for v in range(SQ.CELLWALL_V, SQ.CELL_V1 + 1):
+                F.put(w, u, yy, v, mat)
+    for u in range(SQ.IN_U0, SQ.IN_U1 + 1):               # cell floors
+        for v in range(SQ.CELL_V0, SQ.CELL_V1 + 1):
+            if u not in SQ.DOOR_U:
+                F.put(w, u, y - 1, v, M['floor'])
     out = []
-    for n, (a, b) in enumerate(BACK_CHEST_IX):
-        for r in range(CHEST_ROWS):
-            y = t.gl + r
-            out.append(dict(code=f'B{n + 1}{"lu"[r]}',
-                            blocks=[(t.X(ix), y, t.Z(BACK_CHEST_IZ), '-z') for ix in (a, b)],
-                            at=(t.X(a) + 1.0, y + .5, t.Z(BACK_CHEST_IZ) + .1)))
-    for r in range(CHEST_ROWS):
-        y = t.gl + r
-        out.append(dict(code=f'R1{"lu"[r]}',
-                        blocks=[(t.X(CHUTE_IX), y, t.Z(iz), '-x') for iz in SIDE_CHEST_IZ],
-                        at=(t.X(CHUTE_IX) + .1, y + .5, t.Z(SIDE_CHEST_IZ[0]) + 1.0)))
+    for cl in SQ.cells(n):
+        c = cl['c']
+        cu, cv = cl['cu']
+        F.put(w, cu, y, cv, 'copper_chest', facing='-z')
+        if frame_over_copper:                               # beside the chute (SHEET: moved 1)
+            F.put(w, cu - 1, y + 1, cv - 1, 'item_frame', open=True, facing='+z')
+        du, dv = cl['door']
+        for yy in range(y, y + 3):
+            F.put(w, du, yy, dv, M['frame'])
+        F.door(w, du, y, dv, 'iron_door', facing='-z', hinge='left' if c == 0 else 'right')
+        side = -1 if c == 0 else 1                          # outer button away from the copper chest
+        b_out = (du + side, y + 1, dv - 1)
+        b_in = (du - side, y + 1, dv + 1)
+        F.put(w, *b_out, button, wall='+z')
+        F.put(w, *b_in, button, wall='-z')
+        gu, gv = cl['golem']
+        F.put(w, gu, y, gv, 'copper_golem', facing='-z')
+        xl, xr = cl['u0'], cl['u1']
+        for u in (xl, xr):
+            for v in range(SQ.CELL_V0, SQ.CELL_V1 + 1):
+                if (v - SQ.CELL_V0) % (SQ.BAY_LEN + SQ.DIVIDER) == SQ.BAY_LEN:
+                    for yy in range(y, y + SQ.BAND_UP + 1):
+                        F.put(w, u, yy, v, M['frame'])          # bay divider pilaster
+                else:
+                    F.put(w, u, y + SQ.BAND_UP, v, M['frame'])
+                F.put(w, u, y + SQ.CORNICE_UP, v, M['trim'])
+        dv_ = SQ.CELL_V0 + SQ.BAY_LEN
+        for u in range(xl + 1, xr):
+            F.put(w, u, y - 1, dv_, M['floor_line'])
+        for v in (SQ.CELL_V0 + 2, SQ.CELL_V1 - 2):
+            F.put(w, xl + 2, y + SQ.CORNICE_UP, v, 'lantern', hanging=True)
+        slots, filled = [], set()
+        for bay in cl['bays']:
+            for s in bay['slots']:
+                u, vs = SQ.slot_cells(s)
+                face = '+x' if u == xl else '-x'
+                for v in vs:
+                    F.put(w, u, y, v, 'chest', facing=face)
+                    for r in range(SQ.BARREL_ROWS):
+                        F.put(w, u, y + 1 + r, v, 'barrel', axis='x')
+                    filled.add((u, v))
+                if s['frame'] != '—':
+                    fu = u + 1 if u == xl else u - 1
+                    F.put(w, fu, y + SQ.BAND_UP, vs[0], 'item_frame', open=True,
+                          facing='-x' if u == xl else '+x')
+                slots.append(dict(s, u=u, vs=vs, left=u == xl, bay=bay['n']))
+        stair_barrels = []
+        for bay in cl['bays']:                              # old stair bays (2.4): barrels
+            if len(bay['slots']) < 4:
+                for u in (xl, xr):
+                    for v in range(SQ.bay_v0(bay['n']), SQ.bay_v0(bay['n']) + SQ.BAY_LEN):
+                        if (u, v) not in filled:
+                            for yy in range(y, y + 1 + SQ.BARREL_ROWS):
+                                F.put(w, u, yy, v, 'barrel')
+                            stair_barrels.append((u, v))
+        def W(u, yy, v):
+            x, z = F.xz(u, v)
+            return (x, yy, z)
+        out.append(dict(cl, F=F, y=y, slots=slots, stair_barrels=stair_barrels,
+                        copper=W(cu, y, cv), door=W(du, y, dv), b_out=W(*b_out), b_in=W(*b_in),
+                        golem_at=W(gu, y, gv)))
     return out
 
 
-# ================================================================ the three workshops
-def portal_room(w, t):
-    """Nether portal (4 x 5 obsidian frame, bottom row in the floor slab) in the
-    bank row, blackstone threshold strips, netherite smithing corner."""
-    g = t.g
-    px = (1, 4)                                     # frame columns ix 1 and 4
-    for ix in range(px[0], px[1] + 1):
+def walls(w, x0, x1, z0, z1, y0, y1, mat):
+    """Four 1-thick walls of the rectangle, rows y0..y1."""
+    w.fill(x0, y0, z0, x1, y1, z0, mat)
+    w.fill(x0, y0, z1, x1, y1, z1, mat)
+    w.fill(x0, y0, z0, x0, y1, z1, mat)
+    w.fill(x1, y0, z0, x1, y1, z1, mat)
+
+
+def door_with_surround(w, x_pair, y, z, facing, a_full, feature=K.FEATURE, torches=True):
+    """2-wide dark oak door in a wall at z, chiseled lintel, accent-A surround."""
+    for x in x_pair:
+        w.remove(x, y, z)
+        w.remove(x, y + 1, z)
+    w.door(x_pair[0], y, z, K.DOOR, facing=facing, hinge='left')
+    w.door(x_pair[1], y, z, K.DOOR, facing=facing, hinge='right')
+    for x in x_pair:
+        w.put(x, y + 2, z, feature)
+    for x in (x_pair[0] - 1, x_pair[1] + 1):
+        for yy in range(y, y + 3):
+            w.put(x, yy, z, a_full)
+    for x in range(x_pair[0] - 1, x_pair[1] + 2):
+        w.put(x, y + 3, z, a_full)
+    if torches:
+        dz = -1 if facing == '-z' else 1
+        for x in (x_pair[0] - 2, x_pair[1] + 2):
+            w.put(x, y + 2, z + dz, 'torch', wall=('+z' if facing == '-z' else '-z'))
+
+
+def window(w, x, z, f, axis, b_full):
+    for yy in (f + K.WIN_UP, f + K.WIN_UP + 1):
+        w.put(x, yy, z, K.GLASS, axis=axis)
+    w.put(x, f + K.LINTEL_UP, z, b_full)
+
+
+def furnace_column(w, x, z, y, furnace, front, out_facing):
+    """Furnace at y (lit, front toward `front`), input hopper + barrel above,
+    output hopper under it pointing `out_facing`."""
+    w.put(x, y, z, furnace, facing=front, lit=True)
+    w.put(x, y + 1, z, 'hopper', facing='-y')
+    w.put(x, y + 2, z, 'barrel')
+    w.put(x, y - 1, z, 'hopper', facing=out_facing)
+
+
+# ================================================================ U: terrain, shell, stair, chain
+def u_ground(g, x, z):
+    gl = g - STOREY
+    if z < U_BZ[0]:
+        return gl
+    if z > U_BZ[1]:
+        return g
+    f = (z - U_BZ[0] + 0.5) / (U_BZ[1] - U_BZ[0] + 1)
+    return gl + int(round(STOREY * f))
+
+
+def u_terrain(w, g):
+    gl = g - STOREY
+    base = gl - SLAB - TER_DEPTH
+    for x in range(-TER_SIDE, PLOT + TER_SIDE):
+        for z in range(-TER_FRONT, PLOT + TER_BACK):
+            if U_BX[0] <= x <= U_BX[1] and U_BZ[0] <= z <= U_BZ[1]:
+                w.fill(x, base, z, x, gl - SLAB - 1, z, 'dirt')
+                continue
+            h = u_ground(g, x, z)
+            w.fill(x, base, z, x, h - 2, z, 'dirt')
+            w.put(x, h - 1, z, 'grass_block')
+    for x in range(U_BX[0], U_BX[1] + 1):             # front apron (the 2 inset rows)
+        for z in range(0, U_BZ[0]):
+            w.put(x, gl - 1, z, K.BASE)
+    for x in DOOR_X:
+        for z in range(-TER_FRONT, 0):
+            w.put(x, gl - 1, z, 'dirt_path')
+    for x in range(-TER_SIDE, PLOT + TER_SIDE):        # upper terrace path behind the back wall
+        for z in (U_BZ[1] + 1, U_BZ[1] + 2):
+            w.put(x, g - 1, z, 'gravel')
+
+
+def u_shell(w, g, p, key):
+    a, b = p['a'], p['b']
+    gl = g - STOREY
+    x0, x1 = U_BX
+    z0, z1 = U_BZ
+    top = g + WALL_UP
+    w.fill(x0, gl - SLAB, z0, x1, gl - 1, z1, K.BODY)
+    w.fill(x0 + 1, gl - 1, z0 + 1, x1 - 1, gl - 1, z1 - 1, CELL_MATS['floor'])
+    walls(w, x0, x1, z0, z1, gl, top, K.BODY)
+    for y in K.slab_rows(gl, 1):                        # the 2-thick workshop floor
+        w.fill(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1, 'spruce_planks' if y == g - 1 else K.BODY)
+    K.band(w, x0, x1, z0, z1, gl, K.BASE)
+    vz = (SQ.VEST_V[0], SQ.VEST_V[1])                   # vestibule floor: line + door inlay (SHEET)
+    w.fill(x0 + 1, gl - 1, vz[1], x1 - 1, gl - 1, vz[1], CELL_MATS['floor_line'])
+    w.fill(DOOR_X[0], gl - 1, vz[0], DOOR_X[1], gl - 1, vz[0], CELL_MATS['inlay'])
+    ridge = K.steep_gable(w, x0, x1, z0, z1, top + 1, 'x', K.BODY, eaves=ROOF_EAVES)
+    for x in U_TIE_X:
+        for z in range(z0 + 1, z1):
+            w.put(x, top + 1, z, 'dark_oak_log', axis='z')
+    rows = K.slab_rows(gl, 1) if a['full'] == 'polished_diorite' else [g - 1]
+    for y in rows:
+        K.band(w, x0, x1, z0, z1, y, a['full'])
+    door_with_surround(w, DOOR_X, gl, z0, '-z', a['full'])
+    door_with_surround(w, DOOR_X, g, z1, '+z', a['full'])
+    wins = [(x, z0, gl, 'x') for x in U_VAULT_WIN_X] + \
+           [(x, z0, g, 'x') for x in U_SHOP_WIN_X] + \
+           [(x, z1, g, 'x') for x in U_SHOP_WIN_X] + \
+           [(x1, z, g, 'z') for z in U_SIDE_WIN_Z]
+    if key != 'portal':                                  # portal room: tall gable window instead
+        wins += [(x0, z, g, 'z') for z in U_SIDE_WIN_Z]
+    for x, z, f, ax in wins:
+        window(w, x, z, f, ax, b['full'])
+    return ridge
+
+
+def u_stair(w, g):
+    """Straight stair along the vestibule's front row (z 3): foot tread at
+    x 12 (g-6), climbing -x to x 8 (g-2); the 6th rise is the workshop floor
+    at x 7 (landing). Approach the foot from x 13."""
+    gl = g - STOREY
+    z = U_STAIR_Z
+    treads = []
+    for j in range(U_STAIR_TREADS):
+        x = U_STAIR_X0 - j
+        y = gl + j
+        for yy in range(gl, y):
+            if y - gl <= 2:                               # solid under the low treads only
+                w.put(x, yy, z, K.BODY)
+        w.put(x, y, z, STAIRS_TRIM, facing='-x')
+        for yy in (y + 1, y + 2):                          # 2 clear rows over every tread
+            if yy < g:
+                w.remove(x, yy, z)
+        treads.append((x, y + 1))
+    opening = [x for x, s in treads if w.get(x, g - 1, z) is None]
+    for x in opening:
+        w.put(x, g, z + 1, 'spruce_fence')
+    w.put(max(opening) + 1, g, z, 'spruce_fence')
+    return dict(treads=treads, opening=opening, landing=(U_STAIR_X0 - U_STAIR_TREADS, g, z))
+
+
+def u_chain(w, g, furnace):
+    """Bank of 4 furnaces over the cell wall -> hopper line in the slab (g-1)
+    -> chute down the cell wall -> copper chest A. Drop-off barrel A on the
+    line; drop-off barrel B straight over its own chute to copper chest B."""
+    gl = g - STOREY
+    z = U_BANK_Z
+    cu_a = SQ.CU_CHEST_U[0]
+    for x in U_BANK_X:
+        furnace_column(w, x, z, g, furnace, '-z', '-y' if x == cu_a else '+x')
+        w.put(x, g, U_FUEL_Z, 'hopper', facing='-z')        # fuel into the back
+        w.put(x, g + 1, U_FUEL_Z, 'barrel')
+    w.put(U_DROP_A_X, g, z, 'barrel')
+    w.put(U_DROP_A_X, g - 1, z, 'hopper', facing='-x')
+    w.put(U_DROP_B_X, g, z, 'barrel')
+    w.put(U_DROP_B_X, g - 1, z, 'hopper', facing='-y')
+    for cu in SQ.CU_CHEST_U:                               # chutes: slab g-2 and the vault rows
+        for y in range(gl + 1, g - 1):
+            w.put(cu, y, z, 'hopper', facing='-y')
+    sources = [(f'furnace x {x}', (x, g, z)) for x in U_BANK_X] + \
+              [('drop-off A', (U_DROP_A_X, g, z)), ('drop-off B', (U_DROP_B_X, g, z))]
+    return dict(sources=sources)
+
+
+def u_lights(w, g):
+    gl = g - STOREY
+    for x in (4, 11):
+        w.put(x, gl + WALL_UP, SQ.VEST_V[1], 'lantern', hanging=True)
+    for x in U_TIE_X:
+        for z in (8, 12):
+            w.put(x, g + WALL_UP, z, 'lantern', hanging=True)
+
+
+# ================================================================ S: terrain, shell, chain
+def s_ground(g, x, z):
+    if z <= S_BZ[1] + 2:
+        return g
+    return g + min(STOREY, 2 * (z - S_BZ[1] - 2))
+
+
+def s_terrain(w, g):
+    base = g - SLAB - TER_DEPTH
+    for x in range(-TER_SIDE, S_W + TER_SIDE):
+        for z in range(-TER_FRONT, PLOT + TER_BACK):
+            if S_BX[0] <= x <= S_BX[1] and S_BZ[0] <= z <= S_BZ[1]:
+                w.fill(x, base, z, x, g - SLAB - 1, z, 'dirt')
+                continue
+            h = s_ground(g, x, z)
+            w.fill(x, base, z, x, h - 2, z, 'dirt')
+            w.put(x, h - 1, z, 'grass_block')
+    for x in range(S_BX[0], S_BX[1] + 1):
+        for z in range(0, S_BZ[0]):
+            w.put(x, g - 1, z, K.BASE)
+    for x in DOOR_X:
+        for z in range(-TER_FRONT, 0):
+            w.put(x, g - 1, z, 'dirt_path')
+    for x in (0, S_W - 1):                                # seam strips
+        for z in range(0, PLOT):
+            w.put(x, g - 1, z, 'gravel')
+    for x in range(-TER_SIDE, S_W + TER_SIDE):            # path along the back, under the bank
+        for z in (S_BZ[1] + 1, S_BZ[1] + 2):
+            w.put(x, g - 1, z, 'gravel')
+
+
+def s_shell(w, g, p, key):
+    a, b = p['a'], p['b']
+    x0, x1 = S_BX
+    z0, z1 = S_BZ
+    top = g + WALL_UP
+    cx = S_CELLWALL_X
+    w.fill(x0, g - SLAB, z0, x1, g - 1, z1, K.BODY)
+    w.fill(x0 + 1, g - 1, z0 + 1, cx - 1, g - 1, z1 - 1, 'spruce_planks')
+    walls(w, x0, x1, z0, z1, g, top, K.BODY)
+    K.band(w, x0, x1, z0, z1, g, K.BASE)
+    ridge = K.steep_gable(w, x0, x1, z0, z1, top + 1, 'x', K.BODY, eaves=ROOF_EAVES)
+    w.fill(cx + 1, g + S_CEIL, z0 + 1, x1 - 1, g + S_CEIL + 1, z1 - 1, K.BODY)
+    for x in S_TIE_X:
+        for z in range(z0 + 1, z1):
+            w.put(x, top + 1, z, 'dark_oak_log', axis='z')
+    for x in (x0, x1):                                    # accent A: corner quoins g+1 .. g+3
+        for z in (z0, z1):
+            for y in range(g + 1, top + 1):
+                w.put(x, y, z, a['full'])
+    door_with_surround(w, DOOR_X, g, z0, '-z', a['full'])
+    wins = [(x, z0, g, 'x') for x in S_SHOP_WIN_X] + [(x, z1, g, 'x') for x in S_BACK_WIN_X]
+    if key != 'portal':
+        wins += [(x0, z, g, 'z') for z in S_SIDE_WIN_Z]
+    for x, z, f, ax in wins:
+        window(w, x, z, f, ax, b['full'])
+    return ridge
+
+
+def s_chain(w, g, furnace):
+    """Bank of 4 furnaces at g+1 against the cell wall: input barrel g+3 ->
+    hopper g+2 -> furnace g+1 -> output hopper at g; the output line runs +z
+    to z 11, whose hopper points +x through the wall into copper chest A.
+    Fuel: barrel g+3 + feed hopper g+2 beside the bank -> fuel line in the
+    wall (g+2) -> side hoppers in the wall (g+1) into the furnace backs.
+    Drop-off A: barrel at g+1 on a hopper into the line. Drop-off B: barrel
+    at g+1 on a hopper pointing +x into copper chest B."""
+    x, cx = S_BANK_X, S_CELLWALL_X
+    za = S_FLIP - SQ.CU_CHEST_U[0]                        # 11: copper chest A
+    zb = S_FLIP - SQ.CU_CHEST_U[1]                        # 6: copper chest B
+    for z in S_BANK_Z:
+        w.put(x, g + 1, z, furnace, facing='-x', lit=True)
+        w.put(x, g + 2, z, 'hopper', facing='-y')
+        w.put(x, g + 3, z, 'barrel')
+        w.put(x, g, z, 'hopper', facing='+x' if z == za else '+z')
+        w.put(cx, g + 1, z, 'hopper', facing='-x')          # fuel: into the furnace back
+    for z in range(S_FUEL_FEED_Z, max(S_BANK_Z) + 1):       # fuel line in the wall
+        w.put(cx, g + 2, z, 'hopper', facing='-y' if z == max(S_BANK_Z) else '+z')
+    w.put(x, g + 3, S_FUEL_FEED_Z, 'barrel')
+    w.put(x, g + 2, S_FUEL_FEED_Z, 'hopper', facing='+x')
+    w.put(x, g + 1, S_DROP_A_Z, 'barrel')
+    w.put(x, g, S_DROP_A_Z, 'hopper', facing='-z')
+    w.put(x, g + 1, zb, 'barrel')
+    w.put(x, g, zb, 'hopper', facing='+x')
+    for z in (S_DROP_A_Z, zb):                              # item frame over each drop-off
+        w.put(x, g + 2, z, 'item_frame', open=True, facing='+x')
+    sources = [(f'furnace z {z}', (x, g + 1, z)) for z in S_BANK_Z] + \
+              [('drop-off A', (x, g + 1, S_DROP_A_Z)), ('drop-off B', (x, g + 1, zb))]
+    return dict(sources=sources, fuel=(x, g + 3, S_FUEL_FEED_Z))
+
+
+def s_lights(w, g):
+    for x in S_TIE_X:
+        for z in (6, 11):
+            w.put(x, g + WALL_UP, z, 'lantern', hanging=True)
+
+
+# ================================================================ workshops (fittings + exterior)
+def portal_room(w, g, kind, ridge):
+    """Nether portal (4 x 5 obsidian frame, bottom row in the floor slab),
+    blackstone thresholds, netherite corner; outside: a tall gable window with
+    a blackstone surround and crying-obsidian keystone, blackstone quoins."""
+    if kind == 'U':
+        px, pz, wall_x, rx = (2, 5), 10, U_BX[0], 13
+        smith = [(rx, 8, 'smithing_table'), (rx, 9, 'crafting_table'), (rx, 10, 'barrel')]
+        stand, bench = (2, 13), [(10, 14), (11, 14)]
+        gz = (9, 10)
+        bx, bz = U_BX, U_BZ
+    else:
+        px, pz, wall_x, rx = (4, 7), 10, S_BX[0], 2
+        smith = [(rx, 4, 'smithing_table'), (rx, 5, 'crafting_table'), (rx, 6, 'barrel')]
+        stand, bench = (13, 13), [(14, 14), (15, 14)]
+        gz = (8, 9)
+        bx, bz = S_BX, S_BZ
+    for x in range(px[0], px[1] + 1):
         for y in range(g - 1, g + CLEAR):
-            edge = ix in px or y in (g - 1, g + CLEAR - 1)
-            P(w, t, ix, y, BANK_IZ, 'obsidian' if edge else 'nether_portal', axis='x')
-    for ix in range(px[0], px[1] + 1):              # polished blackstone thresholds
-        for iz in (BANK_IZ - 1, BANK_IZ + 1):
-            P(w, t, ix, g - 1, iz, 'polished_blackstone_bricks')
-    P(w, t, 9, g, 6, 'smithing_table')
-    P(w, t, 9, g, 7, 'crafting_table')
-    P(w, t, 9, g, 8, 'barrel')
-    P(w, t, 9, g + 1, 8, 'barrel')
-    P(w, t, 2, g, 8, 'armor_stand', facing='+x')
-    for ix in (2, 3):                               # blackstone bench by the back wall
-        P(w, t, ix + 4, g, 8, 'polished_blackstone_stairs', facing='+z')
-    return dict(portal=t.c(2, g + 1, BANK_IZ, .5), frame=(t.X(1) + .5, g + 2.5, t.Z(BANK_IZ)),
-                smith=t.c(9, g, 6, .9), bench=t.c(7, g, 8, .5), stand=t.c(2, g + 1, 8, .3),
-                threshold=t.c(3, g - 1, BANK_IZ + 1, 1.0))
+            edge = x in px or y in (g - 1, g + CLEAR - 1)
+            w.put(x, y, pz, 'obsidian' if edge else 'nether_portal', axis='x')
+    for x in range(px[0], px[1] + 1):
+        for z in (pz - 1, pz + 1):
+            w.put(x, g - 1, z, 'polished_blackstone_bricks')
+    for x, z, n in smith:
+        w.put(x, g, z, n)
+    w.put(smith[-1][0], g + 1, smith[-1][1], 'barrel')
+    w.put(stand[0], g, stand[1], 'armor_stand', facing='-z' if kind == 'S' else '+x')
+    for x, z in bench:
+        w.put(x, g, z, 'polished_blackstone_stairs', facing='+z')
+    # tall gable window in the left wall, blackstone surround, crying obsidian keystone
+    for z in gz:
+        for y in range(g + 1, g + GABLE_WIN_H + 1):
+            w.put(wall_x, y, z, K.GLASS, axis='z')
+    for z in (gz[0] - 1, gz[1] + 1):
+        for y in range(g + 1, g + GABLE_WIN_H + 1):
+            w.put(wall_x, y, z, 'polished_blackstone_bricks')
+    for z in range(gz[0] - 1, gz[1] + 2):
+        w.put(wall_x, g, z, 'polished_blackstone_bricks')
+        w.put(wall_x, g + GABLE_WIN_H + 1, z, 'polished_blackstone_bricks')
+    w.put(wall_x, g + GABLE_WIN_H + 2, gz[0], 'crying_obsidian')
+    w.put(wall_x, g + GABLE_WIN_H + 2, gz[1], 'crying_obsidian')
+    for x in bx:                                          # blackstone quoins on the workshop storey
+        for z in bz:
+            for y in range(g, g + WALL_UP + 1):
+                w.put(x, y, z, 'polished_blackstone_bricks' if (y - g) % 2 == 0 else
+                      'blackstone')
+    return dict(portal=((px[0] + px[1]) / 2 + .5, g + 1.5, pz + .5),
+                frame=(px[0] + .5, g + 2.5, pz + .5),
+                threshold=(px[0] + 1.5, g, pz - .5),
+                smith=(smith[0][0] + .5, g + 1, smith[0][1] + .5),
+                craft=(smith[1][0] + .5, g + 1, smith[1][1] + .5),
+                barrels=(smith[2][0] + .5, g + 2, smith[2][1] + .5),
+                stand=(stand[0] + .5, g + 1.2, stand[1] + .5),
+                bench=(bench[0][0] + 1, g + .5, bench[0][1] + .5),
+                gable=(wall_x, g + 4.5, gz[0] + 1.0),
+                keystone=(wall_x, g + GABLE_WIN_H + 2.5, gz[0] + 1.0))
 
 
-def stonemason(w, t):
-    """Two stonecutters, a crafting table and stock barrels on the right wall;
-    a cutting bench of stone-brick slabs."""
-    g = t.g
-    P(w, t, 9, g, 5, 'stonecutter', axis='z')
-    P(w, t, 9, g, 6, 'crafting_table')
-    P(w, t, 9, g, 7, 'stonecutter', axis='z')
-    P(w, t, 9, g, 8, 'barrel')
-    P(w, t, 9, g + 1, 8, 'barrel')
-    for ix in (3, 4):                               # stone bench across the room
-        P(w, t, ix, g, 6, K.TRIM_SLAB, half='top')
-    P(w, t, 2, g, 8, 'barrel')
-    P(w, t, 3, g, 8, 'barrel')
-    return dict(cutter=t.c(9, g, 5, .8), cutter2=t.c(9, g, 7, .8), craft=t.c(9, g, 6, 1.0),
-                bench=t.c(3, g, 6, 1.0), stock=t.c(2, g, 8, 1.0))
+def stonemason(w, g, kind, ridge):
+    """Two stonecutters, a crafting table and stock barrels inside; outside:
+    a stone-yard lean-to on the front apron with a third stonecutter and
+    block piles."""
+    if kind == 'U':
+        rx, zs = 13, (8, 9, 10, 11)
+        bench, stock = [(5, 10), (6, 10)], [(2, 13), (3, 13)]
+        ay, x0 = g - STOREY, LEANTO_X[0]
+    else:
+        rx, zs = 2, (5, 6, 7, 8)
+        bench, stock = [(8, 9), (9, 9)], [(2, 13), (3, 13)]
+        ay, x0 = g, LEANTO_X[0]
+    w.put(rx, g, zs[0], 'stonecutter', axis='z')
+    w.put(rx, g, zs[1], 'crafting_table')
+    w.put(rx, g, zs[2], 'stonecutter', axis='z')
+    w.put(rx, g, zs[3], 'barrel')
+    w.put(rx, g + 1, zs[3], 'barrel')
+    for x, z in bench:
+        w.put(x, g, z, K.TRIM_SLAB, half='top')
+    for x, z in stock:
+        w.put(x, g, z, 'barrel')
+    # stone-yard lean-to on the apron (z 0..1), against the front wall
+    x1 = LEANTO_X[1]
+    for x in (x0, x1):
+        for y in range(ay, ay + 3):
+            w.put(x, y, 0, K.TRIM_WALL)
+    for x in range(x0 - 0, x1 + 1):
+        for z in (0, 1):
+            w.put(x, ay + 3, z, K.TRIM_SLAB, half='bottom')
+    w.put(x0 + 1, ay, 1, 'stonecutter', axis='x')
+    for x, z, n, h in ((x1 - 1, 1, 'cobblestone', 2), (x1, 1, 'cobblestone', 1),
+                       (x1 - 1, 0, 'stone', 1), (x0 + 1, 0, 'cobbled_deepslate', 2),
+                       (x0 + 2, 0, 'andesite', 1)):
+        for y in range(ay, ay + h):
+            w.put(x, y, z, n)
+    return dict(cutter=(rx + .5, g + .8, zs[0] + .5), craft=(rx + .5, g + 1, zs[1] + .5),
+                cutter2=(rx + .5, g + .8, zs[2] + .5), stock_r=(rx + .5, g + 2, zs[3] + .5),
+                bench=(bench[0][0] + 1, g + 1, bench[0][1] + .5),
+                stock=(stock[0][0] + 1, g + 1, stock[0][1] + .5),
+                leanto=(x0 + 2, ay + 3.5, 0.5), yard_cutter=(x0 + 1.5, ay + .8, 1.5),
+                piles=(x1 - .5, ay + 1.5, 1.0))
 
 
-def blacksmith(w, t):
-    """Anvil, smithing table, grindstone, crafting table, a quench cauldron
-    and an armour stand."""
-    g = t.g
-    P(w, t, 9, g, 5, 'anvil', axis='z')
-    P(w, t, 9, g, 6, 'smithing_table')
-    P(w, t, 9, g, 7, 'grindstone', axis='z')
-    P(w, t, 9, g, 8, 'crafting_table')
-    P(w, t, 3, g, 6, 'cauldron', level=3, fill='water')
-    P(w, t, 2, g, 8, 'armor_stand', facing='+x')
-    P(w, t, 3, g, 8, 'barrel')
-    return dict(anvil=t.c(9, g, 5, .9), smith=t.c(9, g, 6, 1.0), grind=t.c(9, g, 7, .9),
-                craft=t.c(9, g, 8, 1.0), quench=t.c(3, g, 6, .9), stand=t.c(2, g + 1, 8, .3))
+def blacksmith(w, g, kind, ridge):
+    """Anvil, smithing table, grindstone, crafting table, quench cauldron,
+    armour stand; a smoke hood over the blast furnaces and a 2 x 2 chimney
+    stack through the roof."""
+    if kind == 'U':
+        rx, zs = 13, (8, 9, 10, 11)
+        cauldron, stand, barrel = (4, 9), (2, 13), (3, 13)
+        hood = [(x, U_BANK_Z - 1) for x in range(U_BANK_X[0], U_DROP_A_X + 1)]
+        hood_solid = [(x, z) for x in range(U_BANK_X[0], U_DROP_A_X + 1)
+                      for z in (U_BANK_Z, U_FUEL_Z)]
+        stack = [(x, z) for x in (2, 3) for z in (U_BANK_Z, U_FUEL_Z)]
+        hood_f = '+z'
+    else:
+        rx, zs = 2, (5, 6, 7, 8)
+        cauldron, stand, barrel = (9, 9), (13, 13), (14, 13)
+        hood = [(S_BANK_X - 1, z) for z in range(S_FUEL_FEED_Z, S_DROP_A_Z + 1)]
+        hood_solid = []                                     # the input barrels fill g+3
+        stack = [(x, z) for x in (S_BANK_X - 1, S_BANK_X) for z in (9, 10)]
+        hood_f = '+x'
+    w.put(rx, g, zs[0], 'anvil', axis='z')
+    w.put(rx, g, zs[1], 'smithing_table')
+    w.put(rx, g, zs[2], 'grindstone', axis='z')
+    w.put(rx, g, zs[3], 'crafting_table')
+    w.put(*(cauldron[0], g, cauldron[1]), 'cauldron', level=3, fill='water')
+    w.put(stand[0], g, stand[1], 'armor_stand', facing='+x' if kind == 'U' else '-z')
+    w.put(barrel[0], g, barrel[1], 'barrel')
+    hy = g + WALL_UP
+    for x, z in hood:
+        w.put(x, hy, z, STAIRS_TRIM, facing=hood_f, half='top')
+    for x, z in hood_solid:
+        w.put(x, hy, z, K.BASE)
+    for x, z in stack:                                     # chimney: from the hood to above the ridge
+        for y in range(hy + 1, ridge + CHIMNEY + 1):
+            w.put(x, y, z, K.BASE)
+    for x, z in stack:
+        w.put(x, ridge + CHIMNEY + 1, z, K.TRIM_WALL)
+    sx = sum(x for x, _ in stack) / 4 + .5
+    sz = sum(z for _, z in stack) / 4 + .5
+    return dict(anvil=(rx + .5, g + .9, zs[0] + .5), smith=(rx + .5, g + 1, zs[1] + .5),
+                grind=(rx + .5, g + .9, zs[2] + .5), craft=(rx + .5, g + 1, zs[3] + .5),
+                quench=(cauldron[0] + .5, g + .9, cauldron[1] + .5),
+                stand=(stand[0] + .5, g + 1.2, stand[1] + .5),
+                hood=(hood[2][0] + .5, hy + .5, hood[2][1] + .5),
+                chimney=(sx, ridge + CHIMNEY, sz))
 
 
 # ================================================================ variants
 VARIANTS = {
     'portal': dict(
-        title='Portal room over the nether vault', colourway='dark', furnace='furnace',
-        room=portal_room,
-        smelt='4 furnaces: ancient debris > netherite scrap, nether gold / quartz ore, '
-              'netherrack > nether brick, basalt > smooth basalt',
-        chests=['netherrack + nether bricks', 'blackstone family (+ gilded)',
-                'basalt + smooth basalt', 'soul sand + soul soil',
-                'nether quartz (+ quartz blocks)', 'glowstone (dust + blocks)',
-                'magma blocks + magma cream', 'nether wart (+ wart blocks, shroomlight)',
-                'crimson + warped stems and planks',
-                'ancient debris, netherite scrap / ingots, gold nuggets']),
+        title='Portal room', vault='nether vault (store house 7)', colourway='dark',
+        furnace='furnace', room=portal_room, button='polished_blackstone_button',
+        bank='4 furnaces -> cell A (7.1 + 7.2): 2 netherrack > nether brick (7.1.2), '
+             'nether quartz ore > quartz (7.2.1), basalt > smooth basalt (7.1.3)',
+        drop_a='nether loot by the portal (netherrack, blackstone, quartz, glowstone, soul sand)',
+        drop_b='mob drops and end loot that belong in 7.3 / 7.4'),
     'stone': dict(
-        title='Stonemason over the stone vault', colourway='light', furnace='furnace',
-        room=stonemason,
-        smelt='4 furnaces: 2 cobble > stone, 2 stone > smooth stone '
-              '(also cobbled deepslate > deepslate, clay > bricks)',
-        chests=['cobblestone', 'stone', 'smooth stone', 'deepslate + cobbled deepslate',
-                'granite (+ polished)', 'diorite (+ polished)', 'andesite (+ polished)',
-                'tuff (+ polished, bricks)', 'calcite', 'bricks (+ clay)']),
+        title='Stonemason', vault='stone vault (store house 2)', colourway='light',
+        furnace='furnace', room=stonemason, button='stone_button',
+        bank='4 furnaces -> cell A (2.1 + 2.2): 2 cobble > stone (2.1.2), stone > smooth '
+             'stone (2.1.2), cobbled deepslate > deepslate (2.2.2)',
+        drop_a='stone bricks from the stonecutters, cobble, deepslate, tuff',
+        drop_b='granite, diorite, andesite (2.3 / 2.4)'),
     'ore': dict(
-        title='Blacksmith over the ore vault', colourway='dark', furnace='blast_furnace',
-        room=blacksmith,
-        smelt='4 blast furnaces: raw iron / gold / copper > ingots (twice the furnace speed)',
-        chests=['raw iron (+ blocks)', 'iron ingots (+ blocks, nuggets)', 'raw gold (+ blocks)',
-                'gold ingots (+ blocks, nuggets)', 'raw copper (+ blocks)',
-                'copper ingots (+ blocks)', 'coal + charcoal', 'diamonds + emeralds',
-                'redstone', 'lapis lazuli']),
+        title='Blacksmith', vault='ore vault (store house 1)', colourway='dark',
+        furnace='blast_furnace', room=blacksmith, button='stone_button',
+        bank='4 blast furnaces -> cell A (1.1 + 1.2): raw iron > iron (1.1.2), raw gold > '
+             'gold (1.1.4), raw copper > copper (1.2.3), ancient debris > netherite scrap (1.1.1)',
+        drop_a='gems and metal blocks (diamonds, emeralds, lapis, copper blocks)',
+        drop_b='redstone, hoppers, spare raw ore and gold (1.3 / 1.4)'),
 }
 
 
-def build(key, g):
-    """Build one variant on its plot. Returns (world, frame, info)."""
+def build(key, kind, g):
+    """Build one design: key in VARIANTS, kind 'U' or 'S'. Returns (world, info)."""
     v = VARIANTS[key]
     p = K.PALETTES[v['colourway']]
+    n = ISLE_OF[key]
     w = World()
-    t = Frame(g)
-    terrain(w, t)
-    ridge = shell(w, t, p)
-    st = stair(w, t)
-    storage(w, t, v['chests'], v['furnace'])
-    room = v['room'](w, t)
+    F = CellFrame(kind)
+    if kind == 'U':
+        gl = g - STOREY
+        u_terrain(w, g)
+        ridge = u_shell(w, g, p, key)
+        cells = golem_cells(w, F, n, gl, v['button'], frame_over_copper=True)
+        st = u_stair(w, g)
+        chain = u_chain(w, g, v['furnace'])
+        u_lights(w, g)
+        cell_y = gl
+    else:
+        s_terrain(w, g)
+        ridge = s_shell(w, g, p, key)
+        cells = golem_cells(w, F, n, g, v['button'], frame_over_copper=False)
+        st = None
+        chain = s_chain(w, g, v['furnace'])
+        s_lights(w, g)
+        cell_y = g
+    room = v['room'](w, g, kind, ridge)
     K.weather(w)
-    return w, t, dict(ridge=ridge, stair=st, room=room, palette=p, variant=v)
+    return w, dict(key=key, kind=kind, g=g, cell_y=cell_y, ridge=ridge, cells=cells, stair=st,
+                   chain=chain, room=room, palette=p, variant=v, isle=n,
+                   accent=ACCENT_BLOCKS[n - 1])
 
 
 # ================================================================ checks
-DIRV = {'down': (0, -1, 0), '+x': (1, 0, 0), '-x': (-1, 0, 0), '+z': (0, 0, 1), '-z': (0, 0, -1)}
+DIRV = {'-y': (0, -1, 0), 'down': (0, -1, 0), '+x': (1, 0, 0), '-x': (-1, 0, 0),
+        '+z': (0, 0, 1), '-z': (0, 0, -1)}
 
 
-def _follow(w, start):
-    """From a hopper, follow the item path to the first container that is not
-    a hopper. Returns (hops, block, pos)."""
+def follow(w, start):
+    """From a hopper, follow the item path to the first block that is not a
+    hopper. Returns (hops, block, pos)."""
     pos, hops = start, 0
-    for _ in range(32):
+    for _ in range(40):
         b = w.get(*pos)
         if b is None or b.name != 'hopper':
             return hops, b, pos
-        d = DIRV[b.get('facing', 'down')]
+        d = DIRV[b.get('facing', '-y')]
         pos = (pos[0] + d[0], pos[1] + d[1], pos[2] + d[2])
         hops += 1
     return hops, None, pos
 
 
-def check(w, t, info):
-    """Hopper chain, storage counts and stair headroom. Returns (lines, bad)."""
-    g, gl = t.g, t.gl
+def check(w, info):
+    """Hopper chains, cell contents, golem isolation, doors and (U) stair
+    headroom. Returns (lines, bad)."""
     lines, bad = [], []
-    copper = t.at(*(COPPER_AT[0], gl, COPPER_AT[1]))
-    sources = [('drop-off', t.at(DROP_IX, g, BANK_IZ))] + \
-              [(f'furnace ix {ix}', t.at(ix, g, BANK_IZ)) for ix in BANK_IX]
-    for name, s in sources:
-        under = (s[0], s[1] - 1, s[2])
-        hops, b, pos = _follow(w, under)
-        ok = b is not None and b.name == 'copper_chest' and pos == copper
+    g, kind = info['g'], info['kind']
+    cells = info['cells']
+    cu = {c['name']: c['copper'] for c in cells}
+    for name, s in info['chain']['sources']:
+        target = 'B' if name.endswith('B') else 'A'
+        hops, b, pos = follow(w, (s[0], s[1] - 1, s[2]))
+        ok = b is not None and b.name == 'copper_chest' and pos == cu[target]
         extra = ''
         if name.startswith('furnace'):
-            inp = w.get(s[0], s[1] + 1, s[2])
-            top = w.get(s[0], s[1] + 2, s[2])
-            fuel = w.get(s[0], s[1], s[2] + 1)
-            fuel_top = w.get(s[0], s[1] + 1, s[2] + 1)
-            ok_in = inp and inp.name == 'hopper' and inp.get('facing') == 'down' and \
-                top and top.name == 'barrel'
-            ok_fuel = fuel and fuel.name == 'hopper' and fuel.get('facing') == '-z' and \
-                fuel_top and fuel_top.name == 'barrel'
+            fb = w.get(*s)
+            inp, top = w.get(s[0], s[1] + 1, s[2]), w.get(s[0], s[1] + 2, s[2])
+            ok_in = fb is not None and fb.name in ('furnace', 'blast_furnace') and \
+                inp is not None and inp.name == 'hopper' and inp.get('facing') == '-y' and \
+                top is not None and top.name == 'barrel'
+            back = {'-z': (0, 0, 1), '-x': (1, 0, 0)}[fb.get('facing')]
+            fp = (s[0] + back[0], s[1], s[2] + back[2])
+            fh = w.get(*fp)
+            want = {(0, 0, 1): '-z', (1, 0, 0): '-x'}[back]
+            ok_fuel = fh is not None and fh.name == 'hopper' and fh.get('facing') == want
+            if kind == 'U':
+                above = w.get(fp[0], fp[1] + 1, fp[2])
+                ok_fuel = ok_fuel and above is not None and above.name == 'barrel'
+            else:                                           # fed by the fuel line above it
+                line = w.get(fp[0], fp[1] + 1, fp[2])
+                ok_fuel = ok_fuel and line is not None and line.name == 'hopper'
             extra = f', input {"OK" if ok_in else "FAIL"}, fuel {"OK" if ok_fuel else "FAIL"}'
             ok = ok and ok_in and ok_fuel
-        lines.append(f'  {name}: {hops} hoppers to the vault copper chest '
+        lines.append(f'  {name}: {hops} hoppers to copper chest {target} '
                      f'{"OK" if ok else "FAIL"}{extra}')
         if not ok:
             bad.append(name)
-    vault = [(p, b) for p, b in w.items()
-             if t.x0 < p[0] < t.x1 and t.z0 < p[2] < t.z1 and gl <= p[1] < g - SLAB]
-    shop = [(p, b) for p, b in w.items()
-            if t.x0 < p[0] < t.x1 and t.z0 < p[2] < t.z1 and g <= p[1]]
-    n_chest = sum(1 for _, b in vault if b.name == 'chest')
-    n_copper = sum(1 for _, b in vault if b.name == 'copper_chest')
-    n_golem = sum(1 for _, b in vault if b.name == 'copper_golem')
-    n_shop_chest = sum(1 for _, b in shop if b.name == 'chest')
-    ys = [p[1] for p, b in vault if b.name in ('chest', 'copper_chest')]
-    xs = [p[0] for p, b in vault if b.name in ('chest', 'copper_chest')]
-    zs = [p[2] for p, b in vault if b.name in ('chest', 'copper_chest')]
-    span = max(max(xs) - min(xs), max(zs) - min(zs))
-    ok = n_chest % 2 == 0 and n_chest // 2 <= 10 and n_copper == 1 and n_golem == 1 and \
-        n_shop_chest == 0 and span <= 32 and max(ys) - gl < 8
-    lines.append(f'  vault: {n_chest // 2} double chests, {n_copper} copper chest, {n_golem} golem, '
-                 f'chest span {span + 1} blocks, rows {min(ys) - gl}..{max(ys) - gl} above the floor; '
-                 f'plain chests in the workshop: {n_shop_chest}  {"OK" if ok else "FAIL"}')
+    # cells: chests, copper chest, golem, iron door + 2 buttons
+    for c in cells:
+        x, y, z = c['door']
+        d = w.get(x, y, z)
+        bo, bi = w.get(*c['b_out']), w.get(*c['b_in'])
+        n_t = sum(1 for s in c['slots'])
+        ok = d is not None and d.name == 'iron_door' and bo is not None and 'button' in bo.name \
+            and bi is not None and 'button' in bi.name and n_t == c['targets']
+        lines.append(f'  cell {c["name"]} ({c["codes"]}): {n_t} double chests, 1 copper chest, '
+                     f'1 golem, iron door + 2 buttons {"OK" if ok else "FAIL"}')
+        if not ok:
+            bad.append(f'cell {c["name"]}')
+    # golem isolation: no plain or copper chest outside the cells' walls / cell wall
+    cell_y = info['cell_y']
+    cell_cells = set()
+    for c in cells:
+        F = c['F']
+        for u in range(SQ.IN_U0, SQ.IN_U1 + 1):
+            for v in range(SQ.CELLWALL_V, SQ.CELL_V1 + 1):
+                cell_cells.add(F.xz(u, v))
+    def inside(p):
+        return (p[0], p[2]) in cell_cells and cell_y <= p[1] < cell_y + CLEAR
+    stray = [(p, b.name) for p, b in w.items() if b.name in ('chest', 'copper_chest')
+             and not inside(p)]
+    in_cells = [p for p, b in w.items() if b.name in ('chest', 'copper_chest') and inside(p)]
+    rows = max(p[1] for p in in_cells) - cell_y
+    ok = not stray and rows < GOLEM_RANGE_UP
+    lines.append(f'  golem isolation: plain/copper chests outside the cells: {len(stray)}; '
+                 f'cell chests on rows +0..+{rows}  {"OK" if ok else "FAIL " + str(stray[:3])}')
     if not ok:
-        bad.append('storage')
-    hb = []
-    for iz, s in info['stair']['treads']:
-        for y in (s, s + 1):
-            if w.get(*t.at(STAIR_IX, y, iz)) is not None:
-                hb.append((iz, y))
-    lines.append(f'  stair: treads {info["stair"]["treads"]}, headroom '
-                 f'{"OK" if not hb else "BLOCKED " + str(hb)}')
-    if hb:
-        bad.append('stair')
+        bad.append('isolation')
+    if info['stair']:
+        hb = []
+        for x, s in info['stair']['treads']:
+            for y in (s, s + 1):
+                if w.get(x, y, U_STAIR_Z) is not None:
+                    hb.append((x, y))
+        lines.append(f'  stair: treads {info["stair"]["treads"]}, headroom '
+                     f'{"OK" if not hb else "BLOCKED " + str(hb)}')
+        if hb:
+            bad.append('stair')
+    n_h = sum(1 for _, b in w.items() if b.name == 'hopper')
+    lines.append(f'  hoppers: {n_h}')
+    info['hoppers'] = n_h
     return lines, bad
