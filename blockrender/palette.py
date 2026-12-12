@@ -294,3 +294,11 @@ block('copper_chest', {'side': T.copper_chest_side, 'front': T.copper_chest_fron
                        'top': T.copper_chest_top}, shape='chest', opaque=False)
 block('copper_golem', {'all': T.copper_golem_body, 'face': T.copper_golem_face},
       shape='copper_golem', opaque=False)          # stand-in figure, `facing` = where it looks
+
+# --------------------------------------------------------------- furnaces / hopper (`facing` = front / spout)
+block('furnace', {'side': T.furnace_side, 'top': T.furnace_top, 'front': T.furnace_front},
+      shape='oriented')
+block('blast_furnace', {'side': T.blast_furnace_side, 'top': T.blast_furnace_top,
+                        'front': T.blast_furnace_front}, shape='oriented')
+block('hopper', {'all': T.hopper_iron, 'inside': T.hopper_inside}, shape='hopper', opaque=False)
+block('ladder', T.ladder, shape='trapdoor', opaque=False, outline=False)  # place with open=True

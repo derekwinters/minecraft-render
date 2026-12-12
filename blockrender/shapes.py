@@ -509,12 +509,39 @@ def s_copper_golem(world, pos, b, mat, cam):
     return q
 
 
+def s_oriented(world, pos, b, mat, cam):
+    """Full block with a 'front' face texture on its `facing` side (furnace,
+    blast furnace)."""
+    facing = b.get('facing', '-z')
+    ft = {k: mat.texture('front' if k == facing else k) for k in DIRS}
+    return box(world, pos, mat, b, (0, 0, 0), (1, 1, 1), face_tex=ft, emissive=mat.emissive)
+
+
+def s_hopper(world, pos, b, mat, cam):
+    """Hopper: a wide bowl on top, a narrower body, and a spout pointing
+    `facing` ('-y' = down, the default, or '+x', '-x', '+z', '-z')."""
+    facing = b.get('facing', '-y')
+    iron, inside = mat.texture('all'), mat.texture('inside')
+    q = box(world, pos, mat, b, (0, 10 / 16, 0), (1, 1, 1), tex=iron,
+            face_tex={'+y': inside}, cull=False)                       # bowl
+    q += box(world, pos, mat, b, (4 / 16, 4 / 16, 4 / 16), (12 / 16, 10 / 16, 12 / 16), tex=iron,
+             cull=False)                                               # body
+    spout = {'-y': ((6 / 16, 0, 6 / 16), (10 / 16, 4 / 16, 10 / 16)),
+             '-x': ((0, 4 / 16, 6 / 16), (4 / 16, 8 / 16, 10 / 16)),
+             '+x': ((12 / 16, 4 / 16, 6 / 16), (1, 8 / 16, 10 / 16)),
+             '-z': ((6 / 16, 4 / 16, 0), (10 / 16, 8 / 16, 4 / 16)),
+             '+z': ((6 / 16, 4 / 16, 12 / 16), (10 / 16, 8 / 16, 1))}[facing]
+    q += box(world, pos, mat, b, spout[0], spout[1], tex=iron, cull=False)
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
     'carpet': s_carpet, 'bed': s_bed, 'chest': s_chest, 'trapdoor': s_trapdoor,
     'armor_stand': s_armor_stand, 'copper_golem': s_copper_golem,
+    'oriented': s_oriented, 'hopper': s_hopper,
 }
 
 
