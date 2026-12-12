@@ -1584,3 +1584,204 @@ def sheep_face():
     t = solid((200, 180, 160)); noise(t, rng_for('sheep_face'), 6)
     t[5:7, 3:5, :3] = (30, 30, 30); t[5:7, 11:13, :3] = (30, 30, 30)
     return done(t)
+
+
+# ---------------------------------------------------------------- furnaces, stonecutter
+def _furnace_stone(base, rng, edge=-26):
+    t = solid(base)
+    noise(t, rng, 7)
+    t[0, :, :3] += edge; t[-1, :, :3] += edge
+    t[:, 0, :3] += edge; t[:, -1, :3] += edge
+    t[1, 1:-1, :3] += 12
+    return t
+
+
+def furnace_side():
+    rng = rng_for('furnace_side')
+    t = _furnace_stone((122, 122, 124), rng)
+    for r0 in (5, 10):                       # rough stone courses
+        t[r0, 1:-1, :3] -= 18
+    return done(t)
+
+
+def furnace_top():
+    rng = rng_for('furnace_top')
+    t = _furnace_stone((140, 140, 142), rng, edge=-30)
+    t[3:13, 3:13, :3] -= 10
+    return done(t)
+
+
+def _furnace_front(lit):
+    """Stone face with a dark fire mouth and a grate slot above it."""
+    rng = rng_for('furnace_front')
+    t = _furnace_stone((122, 122, 124), rng)
+    t[3:5, 4:12, :3] = (40, 40, 44)          # grate slot
+    t[3, 5:11:2, :3] = (90, 90, 94)
+    t[8:14, 3:13, :3] = (30, 28, 30)         # mouth
+    t[8, 3:13, :3] = (70, 70, 74)
+    if lit:
+        t[11:14, 4:12, :3] = (236, 128, 34)  # embers
+        t[10, 5:11, :3] = (255, 186, 70)
+    return t
+
+
+def furnace_front():
+    return done(_furnace_front(False))
+
+
+def furnace_front_lit():
+    return done(_furnace_front(True))
+
+
+def blast_furnace_side():
+    rng = rng_for('blast_furnace_side')
+    t = _furnace_stone((96, 96, 102), rng, edge=-22)
+    t[6:9, :, :3] = (66, 66, 72)             # iron band
+    t[6, :, :3] += 20
+    return done(t)
+
+
+def blast_furnace_top():
+    rng = rng_for('blast_furnace_top')
+    t = _furnace_stone((110, 110, 116), rng)
+    t[4:12, 4:12, :3] = (58, 58, 64)
+    t[5:11, 7:9, :3] = (82, 82, 88)
+    return done(t)
+
+
+def _blast_furnace_front(lit):
+    """Darker smooth stone with an iron frame and a grated mouth."""
+    rng = rng_for('blast_furnace_front')
+    t = _furnace_stone((96, 96, 102), rng, edge=-22)
+    t[2:4, 2:14, :3] = (60, 60, 66)
+    t[7:14, 3:13, :3] = (40, 38, 40)
+    if lit:
+        t[10:13, 4:12, :3] = (240, 136, 40)
+        t[9, 5:11, :3] = (200, 96, 30)
+    for c in (3, 6, 9, 12):                  # grate bars over the mouth
+        t[7:14, c, :3] = (86, 86, 92)
+    return t
+
+
+def blast_furnace_front():
+    return done(_blast_furnace_front(False))
+
+
+def blast_furnace_front_lit():
+    return done(_blast_furnace_front(True))
+
+
+def stonecutter_side():
+    """Stone base with a dark band under the deck."""
+    rng = rng_for('stonecutter_side')
+    t = _furnace_stone((130, 130, 132), rng, edge=-22)
+    t[0:3, :, :3] = (96, 74, 50)             # wooden deck edge (top of the side)
+    t[3, :, :3] = (60, 46, 32)
+    return done(t)
+
+
+def stonecutter_top():
+    rng = rng_for('stonecutter_top')
+    t = solid((112, 86, 58))
+    noise(t, rng, 6)
+    t[0, :, :3] -= 20; t[-1, :, :3] -= 20; t[:, 0, :3] -= 20; t[:, -1, :3] -= 20
+    t[7:9, 1:15, :3] = (40, 40, 44)          # blade slot
+    return done(t)
+
+
+def saw_blade():
+    """Round steel saw blade with teeth (alpha sprite)."""
+    t = np.zeros((N, N, 4), np.float32)
+    yy, xx = np.mgrid[0:N, 0:N]
+    r = np.hypot(yy - 7.5, xx - 7.5)
+    m = r <= 7.4
+    t[m, :3] = (176, 178, 186); t[m, 3] = 255
+    teeth = (r > 6.2) & m & (((np.arctan2(yy - 7.5, xx - 7.5) * 8 / np.pi) % 2) > 1)
+    t[teeth, 3] = 0
+    t[(r > 5.2) & (r <= 6.2), :3] = (140, 142, 150)
+    t[(r <= 1.6), :3] = (70, 70, 76)
+    noise(t, rng_for('saw_blade'), 4)
+    return done(t)
+
+
+# ---------------------------------------------------------------- obsidian, portal
+OBS = (22, 16, 34)
+
+
+def obsidian():
+    """Near-black glassy block with faint violet sheen and short glints."""
+    rng = rng_for('obsidian')
+    t = blobs(OBS, [(30, 22, 48), (16, 12, 26), (40, 30, 62)], rng, count=14, rmin=1, rmax=2.6)
+    noise(t, rng, 3)
+    for _ in range(5):
+        r, c = rng.integers(1, 15, 2)
+        t[r, c:c + 2, :3] = (78, 62, 110)
+    return done(t)
+
+
+def nether_portal():
+    """Swirling violet portal sheet."""
+    rng = rng_for('nether_portal')
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    a = np.sin((xx * 0.55 + yy * 0.9)) + np.sin((xx * 1.1 - yy * 0.45) + 1.7)
+    t = solid((112, 40, 190))
+    t[..., 0] += a * 22; t[..., 1] += a * 10; t[..., 2] += a * 26
+    noise(t, rng, 8)
+    for _ in range(6):
+        r, c = rng.integers(0, 16, 2)
+        t[r, c, :3] = (214, 150, 255)
+    return done(t)
+
+
+# ---------------------------------------------------------------- copper chest, copper golem
+CU = (184, 106, 70)
+CU_D = (120, 62, 40)
+
+
+def _copper_chest_base(rng):
+    t = solid(CU)
+    noise(t, rng, 7)
+    for r in (4, 10):                          # riveted plates
+        t[r, 1:15, :3] += 14
+    t[0, :, :3] = CU_D; t[-1, :, :3] = CU_D
+    t[:, 0, :3] = CU_D; t[:, -1, :3] = CU_D
+    for c in (3, 12):
+        t[1:15, c, :3] -= 16
+    return t
+
+
+def copper_chest_side():
+    t = _copper_chest_base(rng_for('copper_chest_side'))
+    t[5, :, :3] = CU_D                         # lid seam
+    return done(t)
+
+
+def copper_chest_front():
+    t = _copper_chest_base(rng_for('copper_chest_front'))
+    t[5, :, :3] = CU_D
+    t[4:8, 7:9, :3] = (230, 160, 110)          # latch
+    t[7, 7:9, :3] = (96, 52, 34)
+    return done(t)
+
+
+def copper_chest_top():
+    return done(_copper_chest_base(rng_for('copper_chest_top')))
+
+
+def golem_copper():
+    rng = rng_for('golem_copper')
+    t = solid((198, 116, 76))
+    noise(t, rng, 8)
+    for _ in range(5):                          # a little verdigris
+        r, c = rng.integers(0, 15, 2)
+        t[r:r + 2, c, :3] = (96, 160, 130)
+    return done(t)
+
+
+def golem_face():
+    t = solid((198, 116, 76))
+    noise(t, rng_for('golem_face'), 6)
+    t[3:5, 5:7, :3] = (40, 220, 210)            # glowing eyes (the head maps rows 2-8)
+    t[3:5, 9:11, :3] = (40, 220, 210)
+    t[5:8, 7:9, :3] = (150, 82, 52)             # long nose
+    return done(t)

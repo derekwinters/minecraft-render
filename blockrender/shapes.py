@@ -708,6 +708,39 @@ def s_sheep(world, pos, b, mat, cam):
     return _boxes(world, pos, b, mat, parts, b.get('facing', '+z'))
 
 
+def s_portal(world, pos, b, mat, cam):
+    """Nether portal sheet filling its cell, thin across `axis` ('x': the
+    sheet runs along x; 'z': along z). Glows a little (material emissive)."""
+    lo, hi = ((0, 0, 6 / 16), (1, 1, 10 / 16)) if b.get('axis', 'x') == 'x' else \
+        ((6 / 16, 0, 0), (10 / 16, 1, 1))
+    return box(world, pos, mat, b, lo, hi, emissive=mat.emissive, cull=False, outline=False)
+
+
+def s_stonecutter(world, pos, b, mat, cam):
+    """Stonecutter: a 9/16-high block with a saw blade along `axis`."""
+    q = box(world, pos, mat, b, (0, 0, 0), (1, 9 / 16, 1))
+    blade = mat.texture('blade')
+    lo, hi = ((1 / 16, 9 / 16, 7.5 / 16), (15 / 16, 1, 8.5 / 16)) if b.get('axis', 'x') == 'x' \
+        else ((7.5 / 16, 9 / 16, 1 / 16), (8.5 / 16, 1, 15 / 16))
+    q += box(world, pos, mat, b, lo, hi, tex=blade, cull=False, outline=False)
+    return q
+
+
+def s_golem(world, pos, b, mat, cam):
+    """Small copper golem stand-in (about one block tall, lightning-rod
+    antenna on its head), facing `facing`."""
+    body, face = mat.texture('all'), mat.texture('face')
+    parts = [((.36, 0, .43), (.46, .2, .57), body), ((.54, 0, .43), (.64, .2, .57), body),
+             ((.3, .2, .37), (.7, .52, .63), body),
+             ((.19, .24, .45), (.3, .5, .55), body), ((.7, .24, .45), (.81, .5, .55), body),
+             ((.25, .52, .3), (.75, .86, .7), body),
+             ((.25, .52, .7), (.75, .86, .71), face),
+             ((.46, .58, .71), (.54, .7, .8), body),
+             ((.475, .86, .475), (.525, .98, .525), body),
+             ((.44, .98, .44), (.56, 1.06, .56), body)]
+    return _boxes(world, pos, b, mat, parts, b.get('facing', '+z'))
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
@@ -719,6 +752,7 @@ SHAPES = {
     'cauldron': s_cauldron, 'item_frame': s_item_frame, 'lectern': s_lectern, 'anvil': s_anvil,
     'grindstone': s_grindstone, 'fence_gate': s_fence_gate, 'cake': s_cake, 'horse': s_horse,
     'ladder': s_ladder, 'sheep': s_sheep,
+    'portal': s_portal, 'stonecutter': s_stonecutter, 'golem': s_golem,
 }
 
 

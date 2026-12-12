@@ -332,3 +332,19 @@ block('green_carpet', T.green_wool, shape='carpet', opaque=False)
 block('yellow_carpet', T.yellow_wool, shape='carpet', opaque=False)
 block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
 block('sheep', {'all': T.white_wool, 'face': T.sheep_face}, shape='sheep', opaque=False)
+
+# --------------------------------------------------------------- furnaces, nether, copper storage
+block('furnace', {'side': T.furnace_side, 'top': T.furnace_top, 'front': T.furnace_front,
+                  'front_lit': T.furnace_front_lit}, shape='oriented', emissive=0.3, glow=FIRE)
+block('blast_furnace', {'side': T.blast_furnace_side, 'top': T.blast_furnace_top,
+                        'front': T.blast_furnace_front, 'front_lit': T.blast_furnace_front_lit},
+      shape='oriented', emissive=0.3, glow=FIRE)
+block('stonecutter', {'side': T.stonecutter_side, 'top': T.stonecutter_top,
+                      'bottom': T.furnace_top, 'blade': T.saw_blade}, shape='stonecutter',
+      opaque=False)
+block('obsidian', T.obsidian)
+block('nether_portal', T.nether_portal, shape='portal', opaque=False, emissive=0.35,
+      glow=(170, 80, 255))
+block('copper_chest', {'side': T.copper_chest_side, 'front': T.copper_chest_front,
+                       'top': T.copper_chest_top}, shape='chest', opaque=False)
+block('copper_golem', {'all': T.golem_copper, 'face': T.golem_face}, shape='golem', opaque=False)
