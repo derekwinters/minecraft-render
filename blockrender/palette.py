@@ -265,3 +265,19 @@ block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
 block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
                       'bar': T.log_side}, shape='banner', opaque=False)
 block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
+
+# --------------------------------------------------------------- dripstone / cauldrons / furnaces
+block('dripstone_block', T.dripstone_block)
+# Pointed dripstone: direction='down' hangs (tip down), 'up' stands (tip up).
+# thickness ('tip', 'frustum', 'middle', 'base') is worked out from the
+# column of pointed dripstone it belongs to unless given.
+block('pointed_dripstone', T.pointed_dripstone, shape='dripstone', opaque=False)
+block('cauldron', {'side': T.cauldron_side, 'top': T.cauldron_top,
+                   'inner': T.cauldron_inner}, shape='cauldron', opaque=False)
+block('lava_cauldron', {'side': T.cauldron_side, 'top': T.cauldron_top,
+                        'inner': T.cauldron_inner, 'fill': T.lava},
+      shape='cauldron', opaque=False, emissive=0.5, glow=LAVA)
+# Front-facing full blocks: facing='+z' etc. puts the 'front' texture on that side.
+block('furnace', {'side': T.furnace_side, 'top': T.furnace_top, 'front': T.furnace_front})
+block('blast_furnace', {'side': T.blast_furnace_side, 'top': T.blast_furnace_top,
+                        'front': T.blast_furnace_front})

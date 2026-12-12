@@ -130,7 +130,12 @@ def billboard(camera, center, w, h, tex, emissive=0.0, glow=None):
 
 # ------------------------------------------------------------------ shapes
 def s_full(world, pos, b, mat, cam):
-    return box(world, pos, mat, b, (0, 0, 0), (1, 1, 1), emissive=mat.emissive)
+    """Full cube. Blocks with a 'front' texture (furnaces) show it on the
+    side named by their `facing` property."""
+    ft = None
+    if 'front' in mat.tex and b.get('facing'):
+        ft = {b.get('facing'): mat.texture('front')}
+    return box(world, pos, mat, b, (0, 0, 0), (1, 1, 1), emissive=mat.emissive, face_tex=ft)
 
 
 def s_slab(world, pos, b, mat, cam):
@@ -407,11 +412,94 @@ def s_banner(world, pos, b, mat, cam):
     return q
 
 
+# pointed dripstone: half-width at the root end and the tip end of each segment
+DRIP_R = {'base': (.34, .28), 'middle': (.28, .23), 'frustum': (.23, .15), 'tip': (.15, .03)}
+DRIP_STEPS = {'base': 2, 'middle': 2, 'frustum': 3, 'tip': 4}
+
+
+def _drip_thickness(world, pos, b):
+    """Minecraft's segment rule for a column of pointed dripstone: the end
+    is the tip, then the frustum, the root end of a column of 3 or more is
+    the base, and anything between is middle."""
+    if b.get('thickness'):
+        return b.get('thickness')
+    d = b.get('direction', 'down')
+    tip_dy = -1 if d == 'down' else 1
+
+    def same(y):
+        n = world.get(pos[0], y, pos[2])
+        return n is not None and n.name == b.name and n.get('direction', 'down') == d
+    to_tip = 0
+    while same(pos[1] + tip_dy * (to_tip + 1)):
+        to_tip += 1
+    to_root = 0
+    while same(pos[1] - tip_dy * (to_root + 1)):
+        to_root += 1
+    n = to_tip + to_root + 1
+    if to_tip == 0:
+        return 'tip'
+    if to_tip == 1:
+        return 'frustum'
+    if to_root == 0 and n >= 3:
+        return 'base'
+    return 'middle'
+
+
+def s_dripstone(world, pos, b, mat, cam):
+    """Pointed dripstone: a square spike of stacked boxes that narrow
+    toward the tip. direction='down' hangs from the block above,
+    'up' stands on the block below."""
+    seg = _drip_thickness(world, pos, b)
+    r0, r1 = DRIP_R[seg]
+    k = DRIP_STEPS[seg]
+    down = b.get('direction', 'down') == 'down'
+    q = []
+    for i in range(k):
+        r = r0 + (r1 - r0) * i / max(k - 1, 1)
+        a0, a1 = i / k, (i + 1) / k              # distance from the root end
+        y0, y1 = (1 - a1, 1 - a0) if down else (a0, a1)
+        q += box(world, pos, mat, b, (.5 - r, y0, .5 - r), (.5 + r, y1, .5 + r),
+                 cull=False, skip=('+y', '-y') if 0 < i < k - 1 else ())
+    return q
+
+
+CAULDRON_T = 2 / 16          # wall thickness
+CAULDRON_FOOT = 3 / 16       # feet height (the tub floor sits on them)
+CAULDRON_FILL = 15 / 16      # lava surface in a full lava cauldron
+
+
+def s_cauldron(world, pos, b, mat, cam):
+    """Iron cauldron: open tub on four short corner feet, dark inside.
+    Materials with a 'fill' texture (lava_cauldron) are filled near the rim."""
+    t, f = CAULDRON_T, CAULDRON_FOOT
+    side, top, inner = mat.texture('side'), mat.texture('top'), mat.texture('inner')
+    q = []
+    walls = {'-x': ((0, f, 0), (t, 1, 1), '+x'), '+x': ((1 - t, f, 0), (1, 1, 1), '-x'),
+             '-z': ((t, f, 0), (1 - t, 1, t), '+z'), '+z': ((t, f, 1 - t), (1 - t, 1, 1), '-z')}
+    for d, (lo, hi, inside) in walls.items():
+        ft = {k: side for k in ('-x', '+x', '-z', '+z')}
+        ft[inside] = inner
+        ft['+y'] = top
+        ft['-y'] = inner
+        q += box(world, pos, mat, b, lo, hi, face_tex=ft, cull=False)
+    q += box(world, pos, mat, b, (t, f, t), (1 - t, f + 1 / 16, 1 - t),
+             face_tex={'+y': inner, '-y': inner}, cull=False, skip=('-x', '+x', '-z', '+z'))
+    w = 4 / 16
+    for fx in (0, 1 - w):
+        for fz in (0, 1 - w):
+            q += box(world, pos, mat, b, (fx, 0, fz), (fx + w, f, fz + w), tex=side, cull=False)
+    if 'fill' in mat.tex:
+        q += box(world, pos, mat, b, (t, f, t), (1 - t, CAULDRON_FILL, 1 - t),
+                 tex=mat.texture('fill'), emissive=mat.emissive, cull=False, outline=False,
+                 skip=('-x', '+x', '-z', '+z', '-y'))
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
-    'banner': s_banner,
+    'banner': s_banner, 'dripstone': s_dripstone, 'cauldron': s_cauldron,
 }
 
 

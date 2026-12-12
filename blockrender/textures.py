@@ -1000,3 +1000,137 @@ def barrel_top():
     t[(d > 7.2)] = t[(d > 7.2)] * 0.85
     t[7:9, 7:9, :3] = (40, 28, 18)
     return done(t)
+
+
+# ---------------------------------------------------------------- dripstone / cauldron / furnaces
+DRIP = [(150, 116, 92), (132, 101, 80), (166, 132, 106), (120, 90, 72)]
+
+
+def dripstone_block():
+    """Warm brown-beige stone in wavy horizontal bands."""
+    rng = rng_for('dripstone_block')
+    t = solid(DRIP[0])
+    phase = rng.uniform(0, 6.3)
+    for r in range(N):
+        tone = DRIP[int((r + 1) // 3) % len(DRIP)]
+        for c in range(N):
+            rr = r + int(round(0.9 * np.sin(c * 0.7 + phase)))
+            t[r, c, :3] = DRIP[int(rr // 3) % len(DRIP)] if 0 <= rr < N else tone
+    noise(t, rng, 6)
+    for _ in range(5):                                   # small dark pits
+        r, c = rng.integers(0, N, 2)
+        t[r, c, :3] -= 28
+    t[0, :, :3] += 8
+    return done(t)
+
+
+def pointed_dripstone():
+    """Spike texture: the dripstone colours in vertical streaks."""
+    rng = rng_for('pointed_dripstone')
+    t = solid(DRIP[0])
+    for c in range(N):
+        t[:, c, :3] = DRIP[(c // 2 + int(rng.integers(0, 2))) % len(DRIP)]
+    noise(t, rng, 6)
+    for r in range(0, N, 4):
+        t[r, :, :3] -= 10
+    return done(t)
+
+
+IRON_TUB = (70, 70, 78)
+
+
+def cauldron_side():
+    """Dark iron tub wall: riveted rim band at the top, darker foot band."""
+    rng = rng_for('cauldron_side')
+    t = solid(IRON_TUB)
+    noise(t, rng, 5)
+    t[0:2, :, :3] += 26                    # rim
+    t[2, :, :3] -= 14
+    t[13:16, :, :3] -= 14                  # foot band
+    for c in (2, 7, 12):                   # rivets
+        t[4, c, :3] += 30
+    t[:, 0, :3] -= 12; t[:, -1, :3] -= 12
+    return done(t)
+
+
+def cauldron_top():
+    rng = rng_for('cauldron_top')
+    t = solid((96, 96, 104))
+    noise(t, rng, 5)
+    return done(t)
+
+
+def cauldron_inner():
+    rng = rng_for('cauldron_inner')
+    t = solid((44, 44, 50))
+    noise(t, rng, 5)
+    t[0:2, :, :3] += 10
+    return done(t)
+
+
+def _furnace_stone(base, rng, edge=-26):
+    t = solid(base)
+    noise(t, rng, 7)
+    t[0, :, :3] += edge; t[-1, :, :3] += edge
+    t[:, 0, :3] += edge; t[:, -1, :3] += edge
+    t[1, 1:-1, :3] += 12
+    return t
+
+
+def furnace_side():
+    rng = rng_for('furnace_side')
+    t = _furnace_stone((122, 122, 124), rng)
+    for r0 in (5, 10):                       # rough stone courses
+        t[r0, 1:-1, :3] -= 18
+    return done(t)
+
+
+def furnace_top():
+    rng = rng_for('furnace_top')
+    t = _furnace_stone((140, 140, 142), rng, edge=-30)
+    t[3:13, 3:13, :3] -= 10
+    return done(t)
+
+
+def furnace_front():
+    """Stone face with a dark fire mouth (lit: low orange embers) and a
+    small grate slot above it."""
+    rng = rng_for('furnace_front')
+    t = _furnace_stone((122, 122, 124), rng)
+    t[3:5, 4:12, :3] = (40, 40, 44)          # grate slot
+    t[3, 5:11:2, :3] = (90, 90, 94)
+    t[8:14, 3:13, :3] = (30, 28, 30)         # mouth
+    t[8, 3:13, :3] = (70, 70, 74)
+    t[12:14, 4:12, :3] = (236, 128, 34)      # embers
+    t[11, 5:11, :3] = (255, 186, 70)
+    t[10, 6:10:2, :3] = (250, 150, 40)
+    return done(t)
+
+
+def blast_furnace_side():
+    rng = rng_for('blast_furnace_side')
+    t = _furnace_stone((96, 96, 102), rng, edge=-22)
+    t[6:9, :, :3] = (66, 66, 72)             # iron band
+    t[6, :, :3] += 20
+    return done(t)
+
+
+def blast_furnace_top():
+    rng = rng_for('blast_furnace_top')
+    t = _furnace_stone((110, 110, 116), rng)
+    t[4:12, 4:12, :3] = (58, 58, 64)
+    t[5:11, 7:9, :3] = (82, 82, 88)
+    return done(t)
+
+
+def blast_furnace_front():
+    """Darker smooth stone with an iron frame and a glowing grated mouth."""
+    rng = rng_for('blast_furnace_front')
+    t = _furnace_stone((96, 96, 102), rng, edge=-22)
+    t[2:4, 2:14, :3] = (60, 60, 66)
+    t[7:14, 3:13, :3] = (40, 38, 40)
+    t[10:13, 4:12, :3] = (240, 136, 40)
+    t[9, 5:11, :3] = (200, 96, 30)
+    for c in (3, 6, 9, 12):                   # grate bars over the mouth
+        t[7:14, c, :3] = (86, 86, 92)
+    return done(t)
