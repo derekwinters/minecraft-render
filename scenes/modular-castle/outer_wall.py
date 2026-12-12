@@ -1,5 +1,5 @@
 """Modular castle: outer curtain wall with towers, free-standing buildings
-inside (rules sheet v4, connections_and_foundations.md).
+inside (rules sheet v5, connections_and_foundations.md).
 
     python -m blockrender scenes/modular-castle/outer_wall.py
 
@@ -15,6 +15,10 @@ Writes
                                     interval tower cut open
     out/outer_wall_detail_ward.png  the same corner and run from inside the city
     out/outer_wall_detail_section.png  section through the interval tower (ruler)
+    out/outer_wall_cross_section.png   cross-section through a 16-long curtain
+                                    segment (v5, 4 thick), ruler from g
+    out/outer_wall_cross_section_compare.png  the old 3-thick (v4) section beside
+                                    the v5 one, same scale
 
 Buildings come from kit.py (catalogue modules). Every number of the rules
 sheet is a constant below. All are ESTIMATE (proposal) unless marked USER.
@@ -30,7 +34,7 @@ import kit as K                              # noqa: E402
 import castle_site as S                      # noqa: E402
 from blockrender import World, render, iso, ortho, L   # noqa: E402
 
-# ================================================================ rules sheet v4
+# ================================================================ rules sheet v5
 # 1. grid
 CELL = 16                   # USER: layout grid of 16 x 16 cells
 SLAB = K.SLAB               # USER: floors 2 thick
@@ -38,16 +42,19 @@ STOREY = K.STOREY           # sheet: storey pitch 6 (2 slab + 4 clear)
 RING_1 = (3, 3)             # sheet: first ring 3 x 3 cells (48 x 48)
 PUSH_CELLS = 2              # sheet: grow by pushing one side out, usually 2 cells (32)
 # 2. curtain
-CURTAIN_T = 3               # sheet: 3 thick, local 0..2 of the wall cell's outer edge rows
+CURTAIN_T = 4               # USER: 4 thick (over 3), local 0..3 of the wall cell's outer edge rows
 WALK_UP = STOREY            # sheet: walk at g + 6
-WALK_ROWS = (1, 2)          # sheet: row 0 = parapet, rows 1..2 = the walk, 2 wide, no rail
+PARAPET_ROW = 0             # sheet: row 0 = field parapet (merlons, accent-A coping)
+WALK_ROWS = (1, 2)          # sheet: rows 1..2 = the walk, 2 wide
+RAIL_ROW = 3                # USER: row 3 = inner railing at g + 6 along the city face
+RAIL = K.TRIM_WALL          # USER: the railing is a stone-brick wall block
 MERLON_EVERY = 2            # sheet: merlons at g + 7 on even x (even z on side runs)
 # 3. towers
-CORNER = 7                  # sheet: corner towers 7 x 7 ...
-CORNER_LOCAL = (-3, 3)      # sheet: ... local -3..3 on both axes (3 out, 1 proud inside)
-INT_W, INT_D = 5, 6         # sheet: interval tower 5 wide x 6 deep ...
+CORNER = 8                  # sheet v5: corner towers 8 x 8 ...
+CORNER_LOCAL = (-3, 4)      # sheet v5: ... local -3..4 on both axes (3 out, row 4 proud inside)
+INT_W, INT_D = 5, 7         # sheet v5: interval tower 5 wide x 7 deep ...
 INT_ACROSS = (14, 18)       # sheet: ... local 14..15 of one cell + 0..2 of the next
-INT_DEPTH = (-3, 2)         # sheet: ... depth local -3..2 (projects 3, inner face flush)
+INT_DEPTH = (-3, 3)         # sheet v5: ... depth local -3..3 (projects 3, inner face flush)
 MAX_TOWER_GAP = 48          # sheet: max 48 between towers (3 cells)
 TOWER_WALL_UP = 11          # sheet: tower walls to g + 11 ...
 TOWER_DECK_UP = 12          # sheet: ... roof deck at g + 12 with merlons
@@ -64,7 +71,8 @@ GATE_TOWER_OUT = 3          # sheet: flanking towers project 3 outward
 # 6. free-standing buildings
 GAP_BUILD = 4               # sheet: at least 4 between buildings ...
 GAP_ROUTE = 6               # sheet: ... 6 or more along the main route from the gate
-GAP_WALL = 3                # sheet: at least 3 from the wall's inner face and a tower's proud row
+GAP_WALL = 2                # USER (v5): at least 2 from the wall's inner face (lane local 4..5)
+                            # and from a corner tower's proud row
 ZONE_INNER = (2, 13)        # sheet: building zone, inner sides local 2..13
 ZONE_WALL_FROM = 6          # sheet: wall sides start at local 6
 YARD_GAP = 2                # sheet: farms / pens 2 from buildings
@@ -88,18 +96,21 @@ SPIRE_TOWER = 'BR'          # ESTIMATE: the new back-right corner tower carries 
 
 # building positions, city coordinates (first ring x 0..47, z 0..47); ESTIMATE,
 # checked against the gaps by check_gaps()
-TALL_AT = (7, 26)           # tall tower house 8 x 10: x 7..14, z 26..35
+TALL_AT = (6, 26)           # tall tower house 8 x 10: x 6..13, z 26..35 (v5: at the zone edge,
+                            # local 6, so its magenta strip shows the 2 lane exactly)
 HALL_AT = (20, 29)          # great hall end-on to the gate: walls x 20..27, z 29..41
 HALL_BUTTRESSES = K.HALL_BUTT   # buttresses kept: with them the hall is 10 wide (x 19..28)
 CHAPEL_CELL = (27, 9)       # chapel (kit cell origin): nave + tower, x 28..41, z 10..23
 WELL_AT = (11, 15)          # ESTIMATE: 3 x 3 well in the square left of the route
 CROSS_Z = (7, 8)            # ESTIMATE: cross path behind the gate, 2 wide
 # new area (stage c, x 48..76 inside)
-SHORT_AT = (62, 26)         # short tower house 8 x 8: x 62..69, z 26..33
+SHORT_AT = (61, 26)         # short tower house 8 x 8: x 61..68, z 26..33 (v5: 1 left, so the
+                            # lean-to, now 1 further in, keeps its 4 gap)
 FARM = (50, 59, 11, 18)     # farm plot x 50..59, z 11..18 (fence ring included)
 PEN = (62, 71, 11, 17)      # animal pen x 62..71, z 11..17 (kerb ring included)
 LANE_X = (60, 61)           # ESTIMATE: 2-wide lane between farm and pen to the tower house
-LEANTO = (74, 76, 32, 40)   # lean-to x 74..76, z 32..40 against the new far-side curtain
+LEANTO = (73, 75, 32, 40)   # lean-to x 73..75, z 32..40 against the new far-side curtain
+                            # (v5: its inner face is x 76, 1 further in)
 
 GROWTH_CAMERA = dict(view='front-right', yaw=36, pitch=58)  # ESTIMATE: high, to see inside
 GROWTH_SCALE = 14           # px per block, the same for all three stages
@@ -119,6 +130,18 @@ DETAIL_SCALE = 24           # px per block
 SECTION_SCALE = 34
 SECTION_Y0 = -12            # section shows rows from here up
 SECTION_Z = 1               # section slice z = 1: the first walk row, through the walk doors
+# cross-section through a 16-long curtain segment (the wall runs along z here,
+# field at -x, city at +x, so the x ruler reads wall-local rows)
+XS_LEN = CELL               # sheet: one 16-long segment
+XS_SLICE = 7                # ESTIMATE: cut at z = 7 (a crenel; the merlon at z = 8 shows behind)
+XS_FIELD = 5                # ESTIMATE: field shown 5 out from the field face
+XS_CITY = 10                # ESTIMATE: city shown to local 10
+XS_DEPTH = 3                # cosmetic: ground rows shown under g
+XS_BUILD_H = 2 * STOREY     # ESTIMATE: the sample building's wall, 2 storeys (g .. g + 11)
+XS_PERSON = 2               # a person is 2 blocks tall (player height ~1.8)
+XS_SCALE = 44               # px per block
+OLD_CURTAIN_T = 3           # rules v4 (old): 3 thick, rows 0..2, no railing ...
+OLD_GAP_WALL = 3            # ... and a 3 lane (local 3..5), zone also from local 6
 DETAIL_CAMERA = dict(view='front-left', yaw=28, pitch=24)
 DETAIL_WARD_CAMERA = dict(view='back-right', yaw=40, pitch=32)
 
@@ -129,19 +152,24 @@ DIRS = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
 
 
 # ================================================================ pieces
-def curtain(w, axis, a0, a1, c0, field, g, pal=PAL_WALL):
-    """Straight curtain along `axis` from a0..a1 (inclusive), 3 rows across
-    starting at c0. field = -1: the field face is row c0; +1: row c0 + 2.
-    Solid to the walk (g + 6), cobble foot on the field face, parapet row at
-    g + 6 with merlons at g + 7 every second block and accent coping. The
-    other two rows are the 2-wide walk, with no rail on the city side."""
-    f_row = c0 if field < 0 else c0 + CURTAIN_T - 1
+def curtain(w, axis, a0, a1, c0, field, g, pal=PAL_WALL, thick=CURTAIN_T, rail=True):
+    """Straight curtain along `axis` from a0..a1 (inclusive), `thick` rows
+    across starting at c0. field = -1: the field face is row c0; +1: row
+    c0 + thick - 1. Solid to the walk (g + 6), cobble foot on the field face,
+    parapet row (row 0) at g + 6 with merlons at g + 7 every second block and
+    accent coping; rows 1..2 are the 2-wide walk; with `rail`, the city-face
+    row (row 3) carries the stone-brick railing at g + 6.
+    thick=3, rail=False draws the old v4 wall (for the comparison section)."""
     walk = g + WALK_UP
+
+    def row(r):                                    # wall-local row r -> c
+        return c0 + r if field < 0 else c0 + thick - 1 - r
 
     def P(a, y, c):
         return (a, y, c) if axis == 'x' else (c, y, a)
+    f_row = row(PARAPET_ROW)
     for a in range(a0, a1 + 1):
-        for c in range(c0, c0 + CURTAIN_T):
+        for c in range(c0, c0 + thick):
             for y in range(g, walk):
                 w.put(*P(a, y, c), BODY)
         w.put(*P(a, g, f_row), BASE)
@@ -151,6 +179,8 @@ def curtain(w, axis, a0, a1, c0, field, g, pal=PAL_WALL):
             w.put(*P(a, walk + 2, f_row), pal['a']['slab'])
         else:
             w.put(*P(a, walk + 1, f_row), pal['a']['slab'])
+        if rail and thick > RAIL_ROW:
+            w.put(*P(a, walk, row(RAIL_ROW)), RAIL)
 
 
 def tower(w, x0, x1, z0, z1, g, deck, pal=PAL_WALL, field=(), spire=False):
@@ -238,7 +268,7 @@ class Ring:
 
 
 def corner_tower(w, ring, c, g, spire=False, door='x'):
-    """Corner tower c in 'FL', 'FR', 'BL', 'BR' at local -3..3: 3 rows out on
+    """Corner tower c in 'FL', 'FR', 'BL', 'BR' at local -3..4: 3 rows out on
     both faces, 1 row proud of the curtain's inner face. Walk doors where the
     two curtains meet it; the ground door is in the proud inner corner block
     (door = 'x': on its x-facing side, 'z': its z-facing side), through the
@@ -255,12 +285,13 @@ def corner_tower(w, ring, c, g, spire=False, door='x'):
 
     def at(u, v):                                  # corner-local: u, v inward from the field face
         return (cx - sx * u, cz - sz * v)
-    proud = CORNER_LOCAL[1]                        # local 3: the tower's inner walls
+    proud = CORNER_LOCAL[1]                        # local 4: the tower's inner walls
     walk = g + WALK_UP
     opening(w, [at(proud, r) for r in WALK_ROWS], walk)     # front / back curtain
     opening(w, [at(r, proud) for r in WALK_ROWS], walk)     # side curtain
-    ix0, ix1 = sorted((at(proud - 1, 0)[0], at(-proud + 1, 0)[0]))
-    iz0, iz1 = sorted((at(0, proud - 1)[1], at(0, -proud + 1)[1]))
+    inn = (CORNER_LOCAL[0] + 1, CORNER_LOCAL[1] - 1)   # interior local -2..3
+    ix0, ix1 = sorted((at(inn[0], 0)[0], at(inn[1], 0)[0]))
+    iz0, iz1 = sorted((at(0, inn[0])[1], at(0, inn[1])[1]))
     landing = at(proud - 1, proud - 1)
     spiral(w, ix0, ix1, iz0, iz1, g, deck, landing)
     door_at = at(proud, proud)
@@ -284,7 +315,7 @@ def walk_door(w, cells, g):
 def interval_tower(w, sx0, z_field, g_low, deck, door_g=None,
                    walk_left=None, walk_right=None):
     """Interval tower on a front (field = -z) run: x sx0 .. sx0 + 4, depth
-    local -3..2 from the field face z_field. Walk doors on both sides (each
+    local -3..3 from the field face z_field. Walk doors on both sides (each
     side's walk level given), ground door on the city side."""
     x0, x1 = sx0, sx0 + INT_W - 1
     z0, z1 = z_field + INT_DEPTH[0], z_field + INT_DEPTH[1]
@@ -572,7 +603,7 @@ def check_gaps(st):
         for q in right:
             assert rgap(p, q) >= GAP_ROUTE, (p, q)
             m['route-sides'] = min(m.get('route-sides', 99), rgap(p, q))
-    # wall: 3 from the inner faces, and 3 from every tower (its proud row)
+    # wall: 2 from the inner faces, and 2 from every tower (its proud row)
     ix0, ix1, iz0, iz1 = ring.inner()
     for p, b in list(builds.items()):
         d = min(b[0] - ix0, ix1 - b[1], b[2] - iz0, iz1 - b[3])
@@ -606,7 +637,7 @@ def check_gaps(st):
 
 def gap_marks(w, st, g=G):
     """Coloured strips on the ground that measure the gaps: orange = 4
-    between buildings, magenta = 3 to the wall, red = 6+ on the gate route,
+    between buildings, magenta = 2 to the wall, red = 6+ on the gate route,
     light blue = 2 from a yard to a building."""
     a = st['a']
     ring = st['big'] if st['which'] == 'c' else st['ring']
@@ -664,15 +695,15 @@ def growth():
     fl = a['towers']['FL']
     gx = r.X0 + GATE_CELL * CELL + GATE_PASSAGE[0] + 1
     labels = [
-        L('Corner tower 7 x 7 at local -3..3: 3 out, 1 row proud inside',
+        L('Corner tower 8 x 8 at local -3..4: 3 out, row 4 proud inside',
           (r.X1 + 3.5, g + 9, r.Z0 - 3), 'right'),
-        L('Curtain 3 thick: parapet + merlons, walk 2 wide at g+6, no rail',
+        L('Curtain 4 thick: parapet + merlons, walk 2 wide at g+6, inner railing',
           (r.X1 - 1, W, 30), 'right'),
         L('Corner tower ground door in its proud inner corner (1 wide)',
           (fl['door'][0] + 1, g + 1, fl['door'][1] + 0.5), 'left'),
         L('Gatehouse in the middle front cell: passage local 6..8',
           (gx + 0.5, g + 4.5, r.Z0 - 1), 'left'),
-        L('Gap >= 3 to the wall (magenta)', (cx1 + 2, g, gm['zc'] + 0.5), 'right'),
+        L('Gap >= 2 to the wall (magenta)', (cx1 + 2, g, gm['zc'] + 0.5), 'right'),
         L('Tall tower house (light)', (tx0, a['tall']['top'] - 3, tz0 + 4), 'left'),
         L('Gap >= 4 between buildings (orange)', ((tx1 + hx0 + 1) / 2, g, sum(gm['zo']) / 2 + 0.5),
           'left'),
@@ -728,7 +759,7 @@ def growth():
         L('Old back corner tower: its proud row now juts on both sides',
           ((obr[0] + obr[1]) / 2 + 0.5, g + 2, obr[2]), 'right'),
         L('Short tower house (dark colourway)', (sx1 + 0.5, g + 14, sz0 + 3), 'right'),
-        L('Gap >= 3 to the wall (magenta)', (sx1 + 3.5, g, gm['zs'] + 0.5), 'right'),
+        L('Gap >= 2 to the wall (magenta)', (sx1 + 2.5, g, gm['zs'] + 0.5), 'right'),
         L('Farm plot: wheat rows + water channel', ((FARM[0] + FARM[1]) / 2 - 2, g, FARM[3] - 2),
           'left'),
         L('Gap >= 2 pen to building (blue)', (gm['xb'] + 0.5, g, gm['zb']), 'right'),
@@ -742,7 +773,7 @@ def growth():
     print('gaps (c):', mc)
     sheet([f'{OUT}/outer_wall_growth_{s}.png' for s in 'abc'], f'{OUT}/outer_wall_growth.png',
           'Outer wall growth: push one side out 32, keep every tower (same camera and scale)',
-          'g = ground walking level. All sizes are proposals (rules sheet v4).')
+          'g = ground walking level. All sizes are proposals (rules sheet v5).')
 
 
 def sheet(paths, out, title, note):
@@ -770,7 +801,7 @@ def sheet(paths, out, title, note):
 # ================================================================ render 3: plan
 def zones(ring, towers):
     """Building-zone (x, z) blocks: per cell, inner sides local 2..13, wall
-    sides from local 6; minus 3 round every tower (its proud row)."""
+    sides from local 6; minus 2 round every tower (its proud row)."""
     out = set()
     for i in range(ring.nx):
         for j in range(ring.nz):
@@ -825,13 +856,13 @@ def plan():
     labels = [
         L('Cell seams every 16 (white)', (r.X0 + CELL - 0.5, g, r.Z0 - 9), 'left'),
         L('First ring 3 x 3 (48 x 48), dashed', (r.X0 + 0.5, y, r.Z0 + 20.5), 'left'),
-        L('Corner tower 7 x 7 at local -3..3', (r.X0 - 2, y, r.Z1 + 2), 'left'),
+        L('Corner tower 8 x 8 at local -3..4', (r.X0 - 2, y, r.Z1 + 2), 'left'),
         L('Tower ground door: keep 3 clear (lime)',
           (a['towers']['BL']['lane'][1][0] + 0.5, g, a['towers']['BL']['lane'][1][1] + 0.5), 'left'),
-        L('Gap 3 to the wall (magenta)', (r.X0 + 4.5, g, m['zt'] + 0.5), 'left'),
+        L('Gap 2 to the wall (magenta)', (r.X0 + 5, g, m['zt'] + 0.5), 'left'),
         L('Tall tower house 8 x 10', (tx0 + 4, y, tz0 + 2), 'left'),
         L('Gap 4 between buildings (orange)', (tx1 + 2.5, g, m['zo'][1] - 0.5), 'left'),
-        L('Building zone (yellow): local 6 on wall sides, 2..13 inside, 3 off towers',
+        L('Building zone (yellow): local 6 on wall sides, 2..13 inside, 2 off towers',
           (r.X0 + 10, g, r.Z0 + 9), 'left'),
         L('Gap 6+ on the route from the gate (red)', (m['rx'] + 0.5, g, m['gate_back'] + 9), 'left'),
         L('Gatehouse: passage local 6..8', (gx + 0.5, y, r.Z0), 'left'),
@@ -842,7 +873,7 @@ def plan():
         L('Farm plot', ((FARM[0] + FARM[1]) / 2, g, FARM[2] + 0.5), 'right'),
         L('Pen 2 from buildings (blue)', (m['xb'] + 0.5, g, m['zb']), 'right'),
         L('Short tower house 8 x 8', (sx0 + 4, y, sz1 - 2), 'right'),
-        L('Gap 3 to the wall (magenta)', (sx1 + 3.5, g, m['zs'] + 0.5), 'right'),
+        L('Gap 2 to the wall (magenta)', (sx1 + 2.5, g, m['zs'] + 0.5), 'right'),
         L('Animal pen', ((PEN[0] + PEN[1]) / 2, y, PEN[2] + 1.5), 'right'),
         L('Lean-to against the far-side curtain', (lb[0] + 1.5, y, (lb[2] + lb[3]) / 2 + 0.5), 'right'),
         L('New corner tower', (big.X1 + 0.5, y, big.Z1 + 1), 'right'),
@@ -861,7 +892,7 @@ def d_seg_g(x):
 
 def d_ground(x, z):
     """Walking level (top of terrain) at (x, z) for the detail scene."""
-    if x >= 3 and z >= 3:                        # inside the ward
+    if x >= CURTAIN_T and z >= CURTAIN_T:        # inside the ward
         return d_seg_g(x)
     t = min(max(x / 28, 0), 1)
     face = D_G_A - D_FIELD_TOP - round(D_FIELD_DROP * t)
@@ -900,7 +931,7 @@ def detail_world():
             w.fill(x, t - 3, z, x, t - 2, z, 'dirt')
             w.put(x, t - 1, z, 'grass_block')
     # ward ground steps down 6 at x = 16: retaining wall + stair flight
-    for z in range(3, D_WARD_Z + 1):
+    for z in range(CURTAIN_T, D_WARD_Z + 1):
         w.fill(INT_ACROSS[0] + 1, gB, z, INT_ACROSS[0] + 1, gA - 1, z, BODY)
         w.put(INT_ACROSS[0] + 1, gA, z, K.TRIM_SLAB)
     fz = (9, 10)
@@ -952,12 +983,12 @@ def detail():
         if ix0 <= x <= ix1 and z <= iz0 + 1 and y >= gB:
             cut.remove(x, y, z)
     labels = [
-        L('Corner tower 7 x 7 at local -3..3, projects 3 on both faces', (-3, gA + 8, -2), 'left'),
-        L('Curtain 3 thick, walk g + 6, parapet + merlons, coping', (8.5, gA + WALK_UP + 1, 0),
+        L('Corner tower 8 x 8 at local -3..4, projects 3 on both faces', (-3, gA + 8, -2), 'left'),
+        L('Curtain 4 thick, walk g + 6, parapet + merlons, coping', (8.5, gA + WALK_UP + 1, 0),
           'left'),
         L('Cobble foot, then plinth on the downhill field face', (9.5, gA - 1.5, 0), 'left'),
         L('Plinth batter: steps out 1 every 4 rows down', (-1.5, gA - 5.5, -4), 'left'),
-        L('Interval tower 5 wide x 6 deep, projects 3', (ix1 + 0.5, gA + 9, iz0 + 1), 'right'),
+        L('Interval tower 5 wide x 7 deep, projects 3', (ix1 + 0.5, gA + 9, iz0 + 1), 'right'),
         L('Cut open: floors 2 thick at a 6 pitch', (ix0 + 2.5, gA + 5, iz0 + 2), 'right'),
         L('Stair inside the tower joins both walk levels', (ix0 + 1.5, gA - 3, iz0 + 2), 'right'),
         L('Segment A walk g + 6', (ix0 - 2, gA + WALK_UP + 0.5, 1.5), 'right'),
@@ -968,7 +999,7 @@ def detail():
     render(cut, iso(**DETAIL_CAMERA), f'{OUT}/outer_wall_detail.png',
            title='Wall corner and run on a slope (field side), interval tower cut open',
            note='Segment B sits one storey (6) lower; the step happens inside the interval '
-                'tower. g = segment ground level. Proposals (rules sheet v4).',
+                'tower. g = segment ground level. Proposals (rules sheet v5).',
            labels=labels, scale=DETAIL_SCALE)
     # section through the interval tower, seen from the field (ortho, ruler)
     sec = w.clipped(x=(ix0 - 7, ix1 + 7), y=(SECTION_Y0, None), z=(SECTION_Z, SECTION_Z))
@@ -992,8 +1023,10 @@ def detail():
     labels = [
         L('Corner tower ground door in its proud inner corner, faces the city',
           (ct['door'][0] + 1, gA + 1, ct['door'][1] + 0.5), 'auto'),
-        L('Walk 2 wide at g + 6, no inner rail', (8.5, gA + WALK_UP, 2.5), 'auto'),
-        L('Walk door 2 x 3 into the corner tower (side run)', (1, gA + WALK_UP + 1.5, 3), 'auto'),
+        L('Walk 2 wide at g + 6', (8.5, gA + WALK_UP, 2.5), 'auto'),
+        L('Inner railing (stone-brick wall) on row 3', (11.5, gA + WALK_UP + 1, 4), 'auto'),
+        L('Walk door 2 x 3 into the corner tower (side run)',
+          (WALK_ROWS[1], gA + WALK_UP + 1.5, CORNER_LOCAL[1] + 1), 'auto'),
         L('Interval tower ground door, city side, at its g', (ix0 + 3, gB + 1, iz1 + 1), 'auto'),
         L('Walk door 2 x 3 into the interval tower at segment B walk', (ix1 + 1, gB + WALK_UP + 1.5, 1), 'auto'),
         L('City ground steps 6 with the wall (retaining wall + stair)',
@@ -1007,10 +1040,147 @@ def detail():
            labels=labels, scale=DETAIL_SCALE)
 
 
+def xs_world(thick, rail, g=G):
+    """Cross-section world: a 16-long curtain along z (field at -x), city
+    ground with the lane, a building wall at the zone edge (local 6), a
+    person on the walk. Returns the world clipped to the slice and the
+    numbers the labels need."""
+    w = World()
+    x_lo, x_hi = -XS_FIELD, XS_CITY
+    for x in range(x_lo, x_hi + 1):
+        for z in range(0, XS_LEN):
+            w.fill(x, g - XS_DEPTH, z, x, g - 2, z, 'dirt')
+            w.put(x, g - 1, z, 'grass_block')
+    curtain(w, 'z', 0, XS_LEN - 1, 0, -1, g, thick=thick, rail=rail)
+    lane = (thick, ZONE_WALL_FROM - 1)
+    for x in range(lane[0], lane[1] + 1):              # the lane: a path strip
+        for z in range(0, XS_LEN):
+            w.put(x, g - 1, z, 'dirt_path')
+    for x in range(ZONE_WALL_FROM, x_hi + 1):          # building zone (yellow, as on the plan)
+        for z in range(0, XS_LEN):
+            w.put(x, g - 1, z, 'yellow_concrete')
+    bx = ZONE_WALL_FROM                                 # sample building: wall at the zone edge,
+    for z in range(0, XS_LEN):                          # 2-thick floors under g + 6 and g + 12
+        w.fill(bx, g, z, bx, g + XS_BUILD_H - 1, z, BODY)
+        w.put(bx, g, z, BASE)
+        for y in K.slab_rows(g, 1):
+            w.fill(bx + 1, y, z, x_hi, y, z, K.FLOOR_MAT)
+        for y in K.slab_rows(g, 2):
+            w.fill(bx + 1, y, z, x_hi, y, z, K.FLOOR_MAT)
+    walk = g + WALK_UP
+    px = WALK_ROWS[0]                                   # person on the first walk row
+    w.put(px, walk, XS_SLICE, 'orange_concrete')
+    w.put(px, walk + 1, XS_SLICE, 'light_blue_concrete')
+    cut = w.clipped(z=(XS_SLICE, XS_LEN - 1))
+    return cut, dict(walk=walk, lane=lane, px=px, bx=bx)
+
+
+def xs_ruler(g=G):
+    return lambda v: 'g' if v == g else f'g{v - g:+d}'
+
+
+def cross_section():
+    """Front orthographic section through a curtain segment, v5 (4 thick),
+    and the old v4 (3 thick) one beside it at the same scale."""
+    g = G
+    w, n = xs_world(CURTAIN_T, True, g)
+    walk = n['walk']
+    lab_v5 = [
+        L(f'Parapet row 0: g+6, merlon g+7 (even blocks), accent-A coping',
+          (PARAPET_ROW + 0.5, walk + 2.5, XS_SLICE), 'left'),
+        L('Crenel coping at g+7 (odd blocks); this cut is through a crenel',
+          (PARAPET_ROW + 0.5, walk + 1.5, XS_SLICE), 'left'),
+        L(f'Cobble foot on the field face (row 0, at g)', (0.5, g + 0.5, XS_SLICE), 'left'),
+        L(f'Solid body, {CURTAIN_T} thick (local 0..{CURTAIN_T - 1}), g .. g+5',
+          (1.5, g + 3, XS_SLICE), 'left'),
+        L('Field ground (outside the city)', (-XS_FIELD + 1.5, g - 0.5, XS_SLICE), 'left'),
+        L(f'Walk rows {WALK_ROWS[0]}..{WALK_ROWS[1]}: 2 wide at g+6',
+          (WALK_ROWS[1] + 0.5, walk, XS_SLICE), 'right'),
+        L(f'Person, {XS_PERSON} tall, on the walk (head under g+8)',
+          (n['px'] + 0.5, walk + 1.6, XS_SLICE), 'right'),
+        L(f'Inner railing row {RAIL_ROW}: stone-brick wall block at g+6',
+          (RAIL_ROW + 0.5, walk + 0.6, XS_SLICE), 'right'),
+        L(f'Lane {GAP_WALL} wide (local {n["lane"][0]}..{n["lane"][1]})',
+          ((n['lane'][0] + n['lane'][1]) / 2 + 0.5, g, XS_SLICE), 'right'),
+        L(f'Building zone from local {ZONE_WALL_FROM}: sample building wall',
+          (n['bx'] + 0.5, g + 8.5, XS_SLICE), 'right'),
+        L('Building floors 2 thick (storey 6)', (n['bx'] + 2.5, g + 4.5, XS_SLICE), 'right'),
+    ]
+    render(w, ortho('front'), f'{OUT}/outer_wall_cross_section.png',
+           title=f'Curtain cross-section (v5): {CURTAIN_T} thick, 2-wide walk, inner railing, '
+                 f'{GAP_WALL} lane',
+           note=f'Cut across a 16-long segment, field on the left, city on the right. '
+                f'Ruler: x = wall-local row, rows from g. About '
+                f'{curtain_blocks(CURTAIN_T, True)} blocks per 16-long segment.',
+           labels=lab_v5, scale=XS_SCALE, ruler=True, grid=True, ruler_vfmt=xs_ruler(g))
+    # the old v4 section, same scale, then both side by side
+    wo, no = xs_world(OLD_CURTAIN_T, False, g)
+    lab_v4 = [
+        L('Parapet row 0 + merlons + coping (same)', (0.5, walk + 2.5, XS_SLICE), 'left'),
+        L('Cobble foot (same)', (0.5, g + 0.5, XS_SLICE), 'left'),
+        L(f'Solid body, {OLD_CURTAIN_T} thick (local 0..{OLD_CURTAIN_T - 1})',
+          (1.5, g + 3, XS_SLICE), 'left'),
+        L(f'Walk rows 1..2, 2 wide, NO railing: open drop to the city',
+          (2.5, walk, XS_SLICE), 'right'),
+        L('Person on the walk', (no['px'] + 0.5, walk + 1.6, XS_SLICE), 'right'),
+        L(f'Lane {OLD_GAP_WALL} wide (local {no["lane"][0]}..{no["lane"][1]})',
+          ((no['lane'][0] + no['lane'][1]) / 2 + 0.5, g, XS_SLICE), 'right'),
+        L(f'Building zone from local {ZONE_WALL_FROM} (same)', (no['bx'] + 0.5, g + 8.5, XS_SLICE),
+          'right'),
+    ]
+    render(wo, ortho('front'), f'{OUT}/_xs_old.png',
+           title=f'Old (v4): {OLD_CURTAIN_T} thick, no railing, {OLD_GAP_WALL} lane',
+           note=f'About {curtain_blocks(OLD_CURTAIN_T, False)} blocks per 16-long segment.',
+           labels=lab_v4, scale=XS_SCALE, ruler=True, grid=True, ruler_vfmt=xs_ruler(g))
+    render(w, ortho('front'), f'{OUT}/_xs_new.png',
+           title=f'New (v5): {CURTAIN_T} thick, inner railing, {GAP_WALL} lane',
+           note=f'About {curtain_blocks(CURTAIN_T, True)} blocks per 16-long segment. '
+                f'The building line stays at local {ZONE_WALL_FROM}.',
+           labels=lab_v5, scale=XS_SCALE, ruler=True, grid=True, ruler_vfmt=xs_ruler(g))
+    side_by_side([f'{OUT}/_xs_old.png', f'{OUT}/_xs_new.png'],
+                 f'{OUT}/outer_wall_cross_section_compare.png',
+                 'Curtain cross-section: old 3-thick wall (v4) beside the new 4-thick wall (v5)',
+                 'Same scale and slice. The extra row carries the inner railing; the lane '
+                 f'is cut from {OLD_GAP_WALL} to {GAP_WALL}, so buildings still start at local '
+                 f'{ZONE_WALL_FROM}.')
+    for p in ('_xs_old', '_xs_new'):
+        os.remove(f'{OUT}/{p}.png')
+
+
+def curtain_blocks(thick, rail, g=G):
+    """Blocks in one 16-long curtain segment."""
+    w = World()
+    curtain(w, 'x', 0, XS_LEN - 1, 0, -1, g, thick=thick, rail=rail)
+    return len(w.blocks)
+
+
+def side_by_side(paths, out, title, note):
+    """Put images side by side (top-aligned) on one sheet, with a title and a note."""
+    from PIL import Image, ImageDraw
+    from blockrender.render import BG, INK, font
+    ims = [Image.open(p).convert('RGB') for p in paths]
+    gap, m = 40, 48
+    ft, fn = font(34), font(22, bold=False)
+    W = sum(i.width for i in ims) + gap * (len(ims) - 1) + 2 * m
+    top = m + 60
+    H = top + max(i.height for i in ims) + 50 + m
+    sh = Image.new('RGB', (W, H), BG)
+    x = m
+    for im in ims:
+        sh.paste(im, (x, top))
+        x += im.width + gap
+    d = ImageDraw.Draw(sh)
+    d.text((m, m), title, font=ft, fill=INK)
+    d.text((m, H - m - 22), note, font=fn, fill=(70, 70, 78))
+    sh.save(out)
+    print(f'wrote {out}  {W}x{H}')
+
+
 def main():
-    growth()
-    detail()
-    plan()
+    # OUTER_WALL_ONLY=cross_section,plan renders a subset (default: all)
+    which = os.environ.get('OUTER_WALL_ONLY', 'growth,detail,plan,cross_section').split(',')
+    for name in which:
+        globals()[name]()
 
 
 if __name__ == '__main__':
