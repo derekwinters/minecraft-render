@@ -210,6 +210,14 @@ OPTIONS = {
     'G': dict(title="G. F's glass body, E's roof", layout='top', builder='enchant_tower_g',
               lower='bays', ench='posts', glass='block', pilaster=False, quoins='top',
               caps='top', bell='spire', eaves=False, hips=False),
+    # H (Derek: "Limited glass except level 4. Keep 1-3 less accents, like just
+    # the base blocks."): G with a plain stone body on levels 1-3 (one small
+    # window per flat face per storey) and furnished lower rooms;
+    # enchant_tower_h.py.
+    'H': dict(title='H. Plain stone body, glass crown', layout='top',
+              builder='enchant_tower_h', lower='plain', ench='posts', glass='block',
+              pilaster=False, quoins='none', caps='top', bell='spire', eaves=False,
+              hips=False),
 }
 SECTION_OPTIONS = [k for k, o in OPTIONS.items() if o.get('layout') != 'top']   # A-E
 MIDS = [c for c, _, _ in FACES]          # the 4 mid-face cells

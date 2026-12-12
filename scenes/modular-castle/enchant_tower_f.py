@@ -212,9 +212,34 @@ def spire(w):
                 lantern_head=head, bell=head - 3)
 
 
-def build(roof=None):
+def lower_rooms(w):
+    """F's furniture on the three lower storeys."""
+    g0, g1, g2 = walk_y(0), walk_y(1), walk_y(2)
+    w.put(XM, g0 + HEADROOM - 1, ZM, 'lantern', hanging=True)
+    w.put(X0 + 2, g0, ZM - 1, 'barrel')
+    w.put(X0 + 2, g0, ZM, 'barrel')
+    w.put(X0 + 2, g0, ZM + 1, 'chest', facing='+x')
+    K.banner(w, XM, g0 + 3, Z1 - 1, '+z')
+    w.put(XM, g1 + HEADROOM - 1, ZM, 'lantern', hanging=True)
+    for z in range(ZM - 2, ZM + 3):
+        w.put(X0 + 2, g1, z, 'barrel' if z % 2 else 'chest', facing='+x')
+    w.put(X1 - 2, g1, ZM - 2, 'barrel')
+    w.put(X1 - 2, g1, ZM - 1, 'barrel')
+    w.put(X1 - 2, g1 + 1, ZM - 2, 'barrel')
+    # library: a 2-high bookcase along the back wall, lectern, chest, lantern
+    for x in range(XM - 3, XM + 2):
+        w.put(x, g2, Z1 - 1, 'bookshelf')
+        w.put(x, g2 + 1, Z1 - 1, 'bookshelf')
+    w.put(XM, g2, ZM, 'lectern')
+    w.put(X0 + 2, g2, ZM, 'chest', facing='+x')
+    w.put(XM, g2 + HEADROOM - 1, ZM, 'lantern', hanging=True)
+
+
+def build(roof=None, facade=None, rooms=None):
     """Option F. roof(w) -> view info replaces the belfry-lantern spire (option G
-    passes option E's roof, enchant_tower_g.py)."""
+    passes option E's roof, enchant_tower_g.py). facade(w) replaces F's
+    exterior() and rooms(w) replaces the furniture of the three lower storeys
+    (option H, enchant_tower_h.py)."""
     w = World()
     # terrain, plinth, steps, path (as A-E)
     for x in range(-3, CELL + 3):
@@ -250,7 +275,7 @@ def build(roof=None):
     for y in range(walk_y(0), EY + 1):
         w.put(lx, y, lz, 'ladder', wall='+z')
 
-    exterior(w)
+    (facade or exterior)(w)
 
     # ---- enchanting room
     w.put(tx, ty, tz, 'enchanting_table')
@@ -272,26 +297,7 @@ def build(roof=None):
                  (tx, tz)):
         w.put(x, CEIL - 1, z, 'lantern', hanging=True)
 
-    # ---- lower storeys
-    g0, g1, g2 = walk_y(0), walk_y(1), walk_y(2)
-    w.put(XM, g0 + HEADROOM - 1, ZM, 'lantern', hanging=True)
-    w.put(X0 + 2, g0, ZM - 1, 'barrel')
-    w.put(X0 + 2, g0, ZM, 'barrel')
-    w.put(X0 + 2, g0, ZM + 1, 'chest', facing='+x')
-    K.banner(w, XM, g0 + 3, Z1 - 1, '+z')
-    w.put(XM, g1 + HEADROOM - 1, ZM, 'lantern', hanging=True)
-    for z in range(ZM - 2, ZM + 3):
-        w.put(X0 + 2, g1, z, 'barrel' if z % 2 else 'chest', facing='+x')
-    w.put(X1 - 2, g1, ZM - 2, 'barrel')
-    w.put(X1 - 2, g1, ZM - 1, 'barrel')
-    w.put(X1 - 2, g1 + 1, ZM - 2, 'barrel')
-    # library: a 2-high bookcase along the back wall, lectern, chest, lantern
-    for x in range(XM - 3, XM + 2):
-        w.put(x, g2, Z1 - 1, 'bookshelf')
-        w.put(x, g2 + 1, Z1 - 1, 'bookshelf')
-    w.put(XM, g2, ZM, 'lectern')
-    w.put(X0 + 2, g2, ZM, 'chest', facing='+x')
-    w.put(XM, g2 + HEADROOM - 1, ZM, 'lantern', hanging=True)
+    (rooms or lower_rooms)(w)
 
     info = spire(w) if roof is None else roof(w)
     K.weather(w)
@@ -529,11 +535,12 @@ def update_md(text, marker=MD_MARKER, name='F'):
 
 
 # ---------------------------------------------------------------- E vs F sheet
-def pair_sheet(we, wf, ce, cf, key='F', title=None, heads=None, cam=None):
-    """E (left) vs option `key` (right), same camera; heads: [(title, lines)] x 2."""
+def pair_sheet(we, wf, ce, cf, key='F', title=None, heads=None, cam=None, left='E'):
+    """Option `left` (default E) vs option `key` (right), same camera;
+    heads: [(title, lines)] x 2."""
     os.makedirs(f'{OUT}/_tiles', exist_ok=True)
     tiles = []
-    for k, w in (('E', we), (key, wf)):
+    for k, w in ((left, we), (key, wf)):
         p = f'{OUT}/_tiles/enchant_pair_{key}_{k}.png'
         render(w, cam or iso('front-left'), p, scale=PAIR_SCALE)
         t = Image.open(p).convert('RGB')
@@ -567,7 +574,7 @@ def pair_sheet(we, wf, ce, cf, key='F', title=None, heads=None, cam=None):
         for j, line in enumerate(sub):
             d.text((x + 16, y + 66 + j * 40), line, font=font(28, bold=False), fill=INK)
         im.paste(t, (x + (tw - t.width) // 2, y + PAIR_HEAD + th - t.height))
-    path = f'{OUT}/enchant_tower_E_vs_{key}.png'
+    path = f'{OUT}/enchant_tower_{left}_vs_{key}.png'
     im.save(path)
     print(f'wrote {path}  {W}x{H}')
 
