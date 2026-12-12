@@ -513,6 +513,182 @@ def s_banner(world, pos, b, mat, cam):
     return q
 
 
+# ------------------------------------------------------------------ working blocks
+def _boxes(world, pos, b, mat, parts, facing='+z'):
+    """parts: [(lo, hi, texture or None)] given for facing '+z'; turned to
+    `facing` about the cell centre."""
+    q = []
+    for lo, hi, tex in parts:
+        lo, hi = _turn(lo, hi, facing)
+        q += box(world, pos, mat, b, lo, hi, tex=tex, cull=False)
+    return q
+
+
+def s_oriented(world, pos, b, mat, cam):
+    """Full block with a 'front' texture on its `facing` side (smoker,
+    loom, dispenser). lit=True uses 'front_lit' and glows a little."""
+    facing = b.get('facing', '-z')
+    lit = b.get('lit', False) and 'front_lit' in mat.tex
+    ft = {facing: mat.texture('front_lit' if lit else 'front')}
+    q = box(world, pos, mat, b, (0, 0, 0), (1, 1, 1), face_tex=ft)
+    if lit:
+        for qq in q:
+            if qq.normal == facing:
+                qq.emissive = 0.5
+                qq.glow = mat.emissive
+    return q
+
+
+def s_hopper(world, pos, b, mat, cam):
+    """Hopper: wide bowl on top, narrow body, spout pointing `facing`
+    ('down' or a side '+x' '-x' '+z' '-z'), as in the game."""
+    iron, inside = mat.texture('all'), mat.texture('top')
+    ft = {'+y': inside}
+    q = box(world, pos, mat, b, (0, 10 / 16, 0), (1, 1, 1), face_tex=ft)
+    q += box(world, pos, mat, b, (4 / 16, 4 / 16, 4 / 16), (12 / 16, 10 / 16, 12 / 16), tex=iron,
+             cull=False)
+    f = b.get('facing', 'down')
+    if f == 'down':
+        q += box(world, pos, mat, b, (6 / 16, 0, 6 / 16), (10 / 16, 4 / 16, 10 / 16), tex=iron,
+                 cull=False)
+    else:
+        q += _boxes(world, pos, b, mat, [((6 / 16, 4 / 16, 12 / 16), (10 / 16, 8 / 16, 1), iron)], f)
+    return q
+
+
+def s_brewing_stand(world, pos, b, mat, cam):
+    """Brewing stand: blaze-rod post on three base plates, a bottle on each."""
+    base, rod, bottle = mat.texture('base'), mat.texture('rod'), mat.texture('bottle')
+    parts = [((7 / 16, 0, 7 / 16), (9 / 16, 14 / 16, 9 / 16), rod)]
+    for (x0, z0) in ((9 / 16, 5 / 16), (1 / 16, 1 / 16), (1 / 16, 9 / 16)):
+        parts.append(((x0, 0, z0), (x0 + 6 / 16, 2 / 16, z0 + 6 / 16), base))
+        parts.append(((x0 + 1.5 / 16, 2 / 16, z0 + 1.5 / 16),
+                      (x0 + 4.5 / 16, 8 / 16, z0 + 4.5 / 16), bottle))
+    return _boxes(world, pos, b, mat, parts)
+
+
+def s_cauldron(world, pos, b, mat, cam):
+    """Cauldron (or composter): open box with 2/16 walls; level 0..3 of the
+    'water', 'potion' or 'compost' texture (fill=...)."""
+    t = 2 / 16
+    side, inner = mat.texture('side'), mat.texture('inner')
+    q = []
+    for lo, hi in (((0, 0, 0), (1, 1, t)), ((0, 0, 1 - t), (1, 1, 1)),
+                   ((0, 0, t), (t, 1, 1 - t)), ((1 - t, 0, t), (1, 1, 1 - t))):
+        q += box(world, pos, mat, b, lo, hi, tex=side)
+    q += box(world, pos, mat, b, (t, 3 / 16, t), (1 - t, 4 / 16, 1 - t), tex=inner, cull=False)
+    lv = int(b.get('level', 0))
+    if lv:
+        h = {1: 9 / 16, 2: 12 / 16}.get(lv, 15 / 16)
+        q += box(world, pos, mat, b, (t, 4 / 16, t), (1 - t, h, 1 - t),
+                 tex=mat.texture(b.get('fill', 'water')), cull=False, outline=False)
+    return q
+
+
+def s_item_frame(world, pos, b, mat, cam):
+    """Item frame on the `wall` side of its cell, showing icon `item`
+    (a texture key 'item:<name>' of the material). item='map' fills the
+    frame with a map, like a filled map in the game."""
+    w = b.get('wall', '+z')
+    th = 1 / 16
+    a0, a1 = 2 / 16, 14 / 16
+    item = b.get('item')
+    if item == 'map':
+        a0, a1 = 0, 1
+    if w in ('+z', '-z'):
+        z0, z1 = (1 - th, 1) if w == '+z' else (0, th)
+        lo, hi = (a0, a0, z0), (a1, a1, z1)
+    else:
+        x0, x1 = (1 - th, 1) if w == '+x' else (0, th)
+        lo, hi = (x0, a0, a0), (x1, a1, a1)
+    q = box(world, pos, mat, b, lo, hi, tex=mat.texture('map' if item == 'map' else 'frame'),
+            cull=False)
+    if item and item != 'map':
+        o = np.array(pos, float)
+        s0, s1 = 3 / 16, 13 / 16
+        e = s1 - s0
+        off = th + 0.01
+        if w == '+z':
+            p0, e1 = (s0, s1, 1 - off), (e, 0, 0)
+        elif w == '-z':
+            p0, e1 = (s1, s1, off), (-e, 0, 0)
+        elif w == '+x':
+            p0, e1 = (1 - off, s1, s1), (0, 0, -e)
+        else:
+            p0, e1 = (off, s1, s0), (0, 0, e)
+        q.append(Quad(o + p0, e1, (0, -e, 0), mat.texture('item:' + item), outline=False,
+                      two_sided=True))
+    return q
+
+
+def s_lectern(world, pos, b, mat, cam):
+    """Lectern: base, post and a desk top; book=True puts an open book on it.
+    `facing` is the side the reader stands on."""
+    wood = mat.texture('all')
+    parts = [((0, 0, 0), (1, 2 / 16, 1), wood),
+             ((4 / 16, 2 / 16, 4 / 16), (12 / 16, 13 / 16, 12 / 16), wood),
+             ((0, 13 / 16, 1 / 16), (1, 1, 15 / 16), wood)]
+    if b.get('book', True):
+        parts.append(((2 / 16, 1, 4 / 16), (14 / 16, 1 + 1 / 16, 13 / 16), mat.texture('book')))
+    return _boxes(world, pos, b, mat, parts, b.get('facing', '-z'))
+
+
+def s_anvil(world, pos, b, mat, cam):
+    """Anvil with its long top along `axis` ('x' or 'z')."""
+    parts = [((2 / 16, 0, 2 / 16), (14 / 16, 4 / 16, 14 / 16), None),
+             ((4 / 16, 4 / 16, 5 / 16), (12 / 16, 10 / 16, 11 / 16), None),
+             ((0, 10 / 16, 3 / 16), (1, 1, 13 / 16), None)]
+    return _boxes(world, pos, b, mat, parts, '+z' if b.get('axis', 'x') == 'x' else '+x')
+
+
+def s_grindstone(world, pos, b, mat, cam):
+    """Grindstone: stone wheel between two wooden legs along `axis`."""
+    wheel, leg = mat.texture('wheel'), mat.texture('leg')
+    parts = [((4 / 16, 4 / 16, 2 / 16), (12 / 16, 1, 14 / 16), wheel),
+             ((0, 0, 6 / 16), (2 / 16, 12 / 16, 10 / 16), leg),
+             ((14 / 16, 0, 6 / 16), (1, 12 / 16, 10 / 16), leg),
+             ((2 / 16, 7 / 16, 7 / 16), (4 / 16, 10 / 16, 9 / 16), leg),
+             ((12 / 16, 7 / 16, 7 / 16), (14 / 16, 10 / 16, 9 / 16), leg)]
+    return _boxes(world, pos, b, mat, parts, '+z' if b.get('axis', 'x') == 'x' else '+x')
+
+
+def s_fence_gate(world, pos, b, mat, cam):
+    """Fence gate across its cell; `facing` is the way it opens
+    ('+z' / '-z': the gate runs along x). open=True swings both leaves."""
+    f = b.get('facing', '+z')
+    parts = [((0, 5 / 16, 7 / 16), (2 / 16, 1, 9 / 16), None),
+             ((14 / 16, 5 / 16, 7 / 16), (1, 1, 9 / 16), None)]
+    if b.get('open'):
+        for x0 in (0, 14 / 16):
+            parts += [((x0, 6 / 16, 9 / 16), (x0 + 2 / 16, 9 / 16, 1), None),
+                      ((x0, 12 / 16, 9 / 16), (x0 + 2 / 16, 15 / 16, 1), None),
+                      ((x0, 6 / 16, 13 / 16), (x0 + 2 / 16, 15 / 16, 15 / 16), None)]
+    else:
+        parts += [((2 / 16, 6 / 16, 7 / 16), (14 / 16, 9 / 16, 9 / 16), None),
+                  ((2 / 16, 12 / 16, 7 / 16), (14 / 16, 15 / 16, 9 / 16), None),
+                  ((6 / 16, 6 / 16, 7 / 16), (8 / 16, 15 / 16, 9 / 16), None),
+                  ((8 / 16, 6 / 16, 7 / 16), (10 / 16, 15 / 16, 9 / 16), None)]
+    return _boxes(world, pos, b, mat, parts, f)
+
+
+def s_cake(world, pos, b, mat, cam):
+    return box(world, pos, mat, b, (1 / 16, 0, 1 / 16), (15 / 16, 8 / 16, 15 / 16), cull=False)
+
+
+def s_horse(world, pos, b, mat, cam):
+    """Placeholder horse standing on its cell, head toward `facing`. About
+    1.4 long and 1.7 tall, so it reaches into the cells ahead and behind."""
+    coat, mane = mat.texture('all'), mat.texture('mane')
+    parts = [((.22, .78, -.25), (.78, 1.36, 1.05), coat),                 # body
+             ((.24, 0, -.15), (.4, .8, .01), coat), ((.6, 0, -.15), (.76, .8, .01), coat),
+             ((.24, 0, .8), (.4, .8, .96), coat), ((.6, 0, .8), (.76, .8, .96), coat),
+             ((.36, 1.1, .85), (.64, 1.75, 1.18), coat),                  # neck
+             ((.35, 1.45, 1.0), (.65, 1.78, 1.62), coat),                 # head
+             ((.44, 1.2, .8), (.56, 1.86, 1.0), mane),                    # mane
+             ((.44, .62, -.42), (.56, 1.3, -.25), mane)]                  # tail
+    return _boxes(world, pos, b, mat, parts, b.get('facing', '+z'))
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
@@ -520,6 +696,9 @@ SHAPES = {
     'carpet': s_carpet, 'bed': s_bed, 'chest': s_chest, 'trapdoor': s_trapdoor,
     'armor_stand': s_armor_stand,
     'banner': s_banner,
+    'oriented': s_oriented, 'hopper': s_hopper, 'brewing_stand': s_brewing_stand,
+    'cauldron': s_cauldron, 'item_frame': s_item_frame, 'lectern': s_lectern, 'anvil': s_anvil,
+    'grindstone': s_grindstone, 'fence_gate': s_fence_gate, 'cake': s_cake, 'horse': s_horse,
 }
 
 
