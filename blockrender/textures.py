@@ -1000,3 +1000,295 @@ def barrel_top():
     t[(d > 7.2)] = t[(d > 7.2)] * 0.85
     t[7:9, 7:9, :3] = (40, 28, 18)
     return done(t)
+
+
+# ---------------------------------------------------------------- farm: crops and flowers
+def _sprite():
+    return np.zeros((N, N, 4), np.float32)
+
+
+def _leafy(t, rng, top_row, color, dark):
+    """Low leafy crop tufts from top_row down to the ground."""
+    for c in range(1, N - 1, 3):
+        top = top_row + rng.integers(0, 3)
+        t[top:, c, :3] = dark
+        t[top:, c, 3] = 255
+        for r in range(top, N, 2):
+            for cc in (c - 1, c + 1):
+                if 0 <= cc < N:
+                    t[r, cc, :3] = color
+                    t[r, cc, 3] = 255
+    return t
+
+
+def carrots():
+    """Carrot crop: feathery green tops with orange shoulders at the soil."""
+    rng = rng_for('carrots')
+    t = _leafy(_sprite(), rng, 5, (88, 160, 52), (62, 122, 38))
+    for c in range(1, N - 1, 3):
+        t[13:N, c - 1:c + 2, :3] = (232, 122, 32)
+        t[13:N, c - 1:c + 2, 3] = 255
+    noise(t, rng, 7)
+    return done(t)
+
+
+def potatoes():
+    """Potato crop: broad dark-green leaves, a few pale flowers."""
+    rng = rng_for('potatoes')
+    t = _leafy(_sprite(), rng, 6, (70, 140, 48), (48, 104, 34))
+    for c in range(1, N - 1, 6):
+        t[6:8, c:c + 2, :3] = (236, 232, 214)
+        t[6:8, c:c + 2, 3] = 255
+    noise(t, rng, 7)
+    return done(t)
+
+
+def beetroots():
+    """Beetroot crop: green leaves on red stems, red root tops at the soil."""
+    rng = rng_for('beetroots')
+    t = _leafy(_sprite(), rng, 5, (72, 150, 56), (150, 36, 48))
+    for c in range(1, N - 1, 3):
+        t[14:N, c - 1:c + 2, :3] = (128, 24, 40)
+        t[14:N, c - 1:c + 2, 3] = 255
+    noise(t, rng, 6)
+    return done(t)
+
+
+def pumpkin_stem():
+    """Attached stem / vine: low curling green runners."""
+    rng = rng_for('pumpkin_stem')
+    t = _sprite()
+    for r in range(8, N):
+        c = int(7 + 4 * np.sin(r * 0.7))
+        t[r, c:c + 2, :3] = (92, 138, 44)
+        t[r, c:c + 2, 3] = 255
+    for r0, c0 in ((9, 3), (12, 10), (14, 5)):
+        t[r0:r0 + 2, c0:c0 + 3, :3] = (70, 124, 40)
+        t[r0:r0 + 2, c0:c0 + 3, 3] = 255
+    noise(t, rng, 6)
+    return done(t)
+
+
+def _flower(head, centre, name):
+    rng = rng_for(name)
+    t = _sprite()
+    yy, xx = np.mgrid[0:N, 0:N]
+    for cx, top in ((4, 5), (11, 7)):
+        stem = (np.abs(xx - cx) <= 0.5) & (yy >= top)
+        t[stem, :3] = (64, 128, 40); t[stem, 3] = 255
+        h = (yy - top) ** 2 + (xx - cx) ** 2 <= 5
+        t[h, :3] = head; t[h, 3] = 255
+        t[top, cx, :3] = centre
+    leaf = (yy >= 12) & (np.abs(xx - 7.5) <= (yy - 11) * 1.2)
+    t[leaf, :3] = (76, 140, 48); t[leaf, 3] = 255
+    noise(t, rng, 6)
+    return done(t)
+
+
+def poppy():
+    return _flower((206, 32, 34), (30, 24, 20), 'poppy')
+
+
+def dandelion():
+    return _flower((246, 214, 40), (220, 160, 20), 'dandelion')
+
+
+def cornflower():
+    return _flower((70, 106, 214), (40, 60, 150), 'cornflower')
+
+
+def pumpkin_side():
+    """Pumpkin: orange with darker vertical ribs."""
+    rng = rng_for('pumpkin_side')
+    t = solid((214, 124, 28))
+    noise(t, rng, 6)
+    for c in (0, 4, 8, 12):
+        t[:, c, :3] -= 36
+        t[:, c + 1, :3] += 12
+    t[0, :, :3] -= 18; t[-1, :, :3] -= 24
+    return done(t)
+
+
+def pumpkin_top():
+    rng = rng_for('pumpkin_top')
+    t = solid((206, 118, 26))
+    noise(t, rng, 6)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.maximum(np.abs(yy - 7.5), np.abs(xx - 7.5))
+    t[d > 6.5, :3] -= 24
+    t[6:10, 6:10, :3] = (96, 120, 40)
+    t[7:9, 7:9, :3] = (70, 92, 30)
+    return done(t)
+
+
+def melon_side():
+    """Melon: green with pale lighter stripes."""
+    rng = rng_for('melon_side')
+    t = solid((84, 140, 40))
+    noise(t, rng, 6)
+    for c in range(1, N, 4):
+        t[:, c:c + 2, :3] = (150, 186, 70)
+        t[:, c:c + 2, :3] += rng.uniform(-6, 6)
+    t[0, :, :3] -= 16; t[-1, :, :3] -= 22
+    return done(t)
+
+
+def melon_top():
+    rng = rng_for('melon_top')
+    t = solid((96, 150, 46))
+    noise(t, rng, 6)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(yy - 7.5, xx - 7.5)
+    t[(d > 3) & (d < 4.5), :3] = (150, 186, 70)
+    t[(d > 6) & (d < 7.5), :3] = (150, 186, 70)
+    return done(t)
+
+
+def mud():
+    rng = rng_for('mud')
+    t = blobs((70, 58, 52), [(60, 50, 46), (82, 68, 60), (56, 46, 42)], rng, count=14,
+              rmin=1.0, rmax=2.4)
+    noise(t, rng, 4)
+    return done(t)
+
+
+# ---------------------------------------------------------------- farm: utility blocks
+def compost():
+    rng = rng_for('compost')
+    t = blobs((86, 62, 34), [(64, 46, 26), (106, 80, 44), (74, 96, 40)], rng, count=20,
+              rmin=0.6, rmax=1.4)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def composter_side():
+    """Composter: vertical oak slats with dark gaps and a top/bottom rail."""
+    rng = rng_for('composter_side')
+    t = solid((150, 112, 62))
+    noise(t, rng, 5)
+    for c in range(0, N, 4):
+        t[:, c, :3] = (82, 58, 30)
+    t[0:2, :, :3] = (120, 88, 48); t[-2:, :, :3] = (120, 88, 48)
+    t[0, :, :3] += 16
+    return done(t)
+
+
+def beehive_side():
+    """Beehive: light planks with a darker honey-coloured band."""
+    rng = rng_for('beehive_side')
+    t = planks((196, 160, 96), (130, 98, 54), rng)
+    t[6:10, :, :3] = (210, 156, 52)
+    t[6, :, :3] += 14
+    t[9, :, :3] -= 26
+    return done(t)
+
+
+def beehive_front():
+    t = beehive_side().astype(np.float32)
+    t[8:12, 5:11, :3] = (40, 28, 16)                 # entrance hole
+    t[8, 5:11, :3] = (24, 16, 10)
+    return done(t)
+
+
+def beehive_top():
+    rng = rng_for('beehive_top')
+    t = solid((182, 146, 84))
+    noise(t, rng, 5)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.maximum(np.abs(yy - 7.5), np.abs(xx - 7.5))
+    for r in (2.5, 5):
+        t[(d > r - 0.5) & (d < r + 0.5), :3] = (140, 106, 56)
+    t[d > 7, :3] -= 20
+    return done(t)
+
+
+def trapdoor(base, dark, name):
+    """Plank trapdoor: framed boards with two small window holes."""
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, 5)
+    t[0, :, :3] = dark; t[-1, :, :3] = dark; t[:, 0, :3] = dark; t[:, -1, :3] = dark
+    for r in (5, 10):
+        t[r, :, :3] = dark
+    t[2:4, 3:6, 3] = 0
+    t[2:4, 10:13, 3] = 0
+    return done(t)
+
+
+def oak_trapdoor():
+    return trapdoor((166, 132, 80), (96, 72, 40), 'oak_trapdoor')
+
+
+def dark_oak_trapdoor():
+    return trapdoor((72, 47, 24), (38, 24, 12), 'dark_oak_trapdoor')
+
+
+def cauldron():
+    """Dark iron with a lighter rim and rivets."""
+    rng = rng_for('cauldron')
+    t = solid((62, 62, 66))
+    noise(t, rng, 6)
+    t[0:2, :, :3] = (88, 88, 94)
+    t[13:16, 4:12, 3] = 0                            # gap between the feet
+    for c in (3, 12):
+        t[4, c, :3] = (110, 110, 116)
+    return done(t)
+
+
+# ---------------------------------------------------------------- farm animals (block figures)
+def _coat(base, spots, name, count=6, rmin=1.5, rmax=3.2):
+    rng = rng_for(name)
+    t = blobs(base, spots, rng, count=count, rmin=rmin, rmax=rmax) if spots else solid(base)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def cow_coat():
+    return _coat((70, 50, 36), [(226, 222, 214)], 'cow_coat', count=5)
+
+
+def cow_face():
+    return _coat((236, 232, 224), [(70, 50, 36)], 'cow_face', count=2, rmin=2, rmax=3)
+
+
+def sheep_wool():
+    return _coat((228, 226, 218), [(208, 206, 198), (240, 238, 232)], 'sheep_wool',
+                 count=14, rmin=0.8, rmax=1.6)
+
+
+def sheep_face():
+    return _coat((156, 128, 106), None, 'sheep_face')
+
+
+def pig_skin():
+    return _coat((236, 152, 150), [(222, 136, 136)], 'pig_skin', count=4, rmin=1, rmax=2)
+
+
+def pig_snout():
+    t = solid((214, 112, 118))
+    t[6:10, 4:6, :3] = (120, 52, 60); t[6:10, 10:12, :3] = (120, 52, 60)
+    return done(t)
+
+
+def chicken_feathers():
+    return _coat((242, 242, 238), [(226, 226, 220)], 'chicken', count=6, rmin=1, rmax=2)
+
+
+def beak():
+    return done(solid((232, 166, 40)))
+
+
+def wattle():
+    return done(solid((204, 34, 34)))
+
+
+def horse_coat():
+    return _coat((132, 82, 44), [(118, 72, 38)], 'horse_coat', count=6)
+
+
+def horse_mane():
+    return _coat((52, 36, 24), None, 'horse_mane')
+
+
+def hoof():
+    return done(solid((58, 50, 44)))

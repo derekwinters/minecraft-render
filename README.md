@@ -114,7 +114,11 @@ block('glowstone', T.gold_block, emissive=1.0, glow=(255, 210, 120))
 ```
 
 Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
-`campfire`, `wall`, `pane`, `fence`, `cross` (plant sprites; `height=` prop), `lava`. `stairs_for(block)` and `cracked_for(block)`
+`campfire`, `wall`, `pane`, `fence`, `cross` (plant sprites; `height=` prop), `lava`,
+`crop` (four-plane crop rows), `front` (full block with a `front` texture on its
+`facing` side), `fence_gate` (`axis`, `open`), `trapdoor` (`half`, `open`, `facing`),
+`composter`, `cauldron` (a `fill` texture gives contents), `animal` (low-poly farm
+animal figure; `facing` = head direction). `stairs_for(block)` and `cracked_for(block)`
 look up a block's stair and cracked variants (`STAIRS_FOR`, `CRACKED_FOR`). For
 a new texture, write a 16x16 RGBA generator in `blockrender/textures.py`, using
 the helpers there (`bricks`, `tiles`, `bordered`, `blobs`, `draw_mask`,

@@ -340,7 +340,7 @@ def s_wall(world, pos, b, mat, cam):
     q = box(world, pos, mat, b, (.25, 0, .25), (.75, 1, .75))
     for d, (lo, hi) in {'-x': ((0, 0, .31), (.25, .81, .69)), '+x': ((.75, 0, .31), (1, .81, .69)),
                         '-z': ((.31, 0, 0), (.69, .81, .25)), '+z': ((.31, 0, .75), (.69, .81, 1))}.items():
-        if _connects(world, pos, d, ('wall',)):
+        if _connects(world, pos, d, ('wall', 'fence_gate')):
             q += box(world, pos, mat, b, lo, hi)
     return q
 
@@ -366,7 +366,7 @@ def s_fence(world, pos, b, mat, cam):
     rails = {'-x': ((0, .4375), (.375, .5625)), '+x': ((.625, 1), (.4375, .5625)),
              '-z': ((.4375, .5625), (0, .375)), '+z': ((.4375, .5625), (.625, 1))}
     for d, (xr, zr) in rails.items():
-        if _connects(world, pos, d, ('fence',)):
+        if _connects(world, pos, d, ('fence', 'fence_gate')):
             for y0, y1 in ((.375, .5625), (.75, .9375)):
                 q += box(world, pos, mat, b, (xr[0], y0, zr[0]), (xr[1], y1, zr[1]))
     return q
@@ -407,11 +407,151 @@ def s_banner(world, pos, b, mat, cam):
     return q
 
 
+def s_crop(world, pos, b, mat, cam):
+    """Crop rows: four vertical sprite planes in a '#' (like farm crops),
+    `height` (default 0.6) tall."""
+    o = np.array(pos, float)
+    t = mat.texture('all')
+    h = float(b.get('height', 0.6))
+    q = []
+    for u in (.25, .75):
+        q.append(Quad(o + (0, h, u), (1, 0, 0), (0, -h, 0), t, outline=False, two_sided=True))
+        q.append(Quad(o + (u, h, 0), (0, 0, 1), (0, -h, 0), t, outline=False, two_sided=True))
+    return q
+
+
+def s_front(world, pos, b, mat, cam):
+    """Full block whose `facing` side shows the 'front' texture (beehive,
+    furnace-like blocks)."""
+    f = b.get('facing', '-z')
+    return box(world, pos, mat, b, (0, 0, 0), (1, 1, 1), face_tex={f: mat.texture('front')})
+
+
+def s_fence_gate(world, pos, b, mat, cam):
+    """Fence gate. `axis` ('x' or 'z') is the direction the closed gate runs
+    along (it connects to fences on those sides). open=True swings both
+    leaves back against the posts."""
+    ax = b.get('axis', 'x')
+    def bx(u0, u1, y0, y1, w0, w1):            # u along the gate, w across it
+        if ax == 'x':
+            return box(world, pos, mat, b, (u0, y0, w0), (u1, y1, w1), cull=False)
+        return box(world, pos, mat, b, (w0, y0, u0), (w1, y1, u1), cull=False)
+    w0, w1 = .4375, .5625
+    q = bx(0, .125, .3125, 1, w0, w1) + bx(.875, 1, .3125, 1, w0, w1)
+    if b.get('open'):
+        for u0, u1 in ((0, .125), (.875, 1)):
+            for y0, y1 in ((.375, .5625), (.75, .9375)):
+                q += bx(u0, u1, y0, y1, w1, 1)
+            q += bx(u0, u1, .375, .9375, .875, 1)
+        return q
+    for y0, y1 in ((.375, .5625), (.75, .9375)):
+        q += bx(.125, .875, y0, y1, w0, w1)
+    q += bx(.375, .5, .375, .9375, w0, w1) + bx(.5, .625, .375, .9375, w0, w1)
+    return q
+
+
+def s_trapdoor(world, pos, b, mat, cam):
+    """Trapdoor: a 3/16 slab at the bottom (half='bottom') or top of the
+    cell, or, with open=True, flat against its `facing` side."""
+    t = 3 / 16
+    if b.get('open'):
+        lo, hi = {'-z': ((0, 0, 0), (1, 1, t)), '+z': ((0, 0, 1 - t), (1, 1, 1)),
+                  '-x': ((0, 0, 0), (t, 1, 1)), '+x': ((1 - t, 0, 0), (1, 1, 1))}[
+            b.get('facing', '-z')]
+    elif b.get('half', 'bottom') == 'top':
+        lo, hi = (0, 1 - t, 0), (1, 1, 1)
+    else:
+        lo, hi = (0, 0, 0), (1, t, 1)
+    return box(world, pos, mat, b, lo, hi, cull=False)
+
+
+def _vessel(world, pos, b, mat, wall, floor, fill_key, level):
+    """Open-topped box: 4 walls `wall` thick, a floor, contents at `level`."""
+    q = []
+    w = wall
+    for lo, hi in (((0, floor, 0), (1, 1, w)), ((0, floor, 1 - w), (1, 1, 1)),
+                   ((0, floor, w), (w, 1, 1 - w)), ((1 - w, floor, w), (1, 1, 1 - w))):
+        q += box(world, pos, mat, b, lo, hi, cull=False)
+    q += box(world, pos, mat, b, (0, 0, 0), (1, floor, 1), cull=False,
+             skip=('+y',) if fill_key else ())
+    if fill_key and fill_key in mat.tex:
+        q += box(world, pos, mat, b, (w, floor, w), (1 - w, level, 1 - w),
+                 tex=mat.texture(fill_key), cull=False, outline=False)
+    return q
+
+
+def s_composter(world, pos, b, mat, cam):
+    """Composter: slatted open box, compost filled to `level` (default .8)."""
+    return _vessel(world, pos, b, mat, 2 / 16, 2 / 16, 'fill', float(b.get('level', .8)))
+
+
+def s_cauldron(world, pos, b, mat, cam):
+    """Cauldron on short feet; with a 'fill' texture it holds water."""
+    return _vessel(world, pos, b, mat, 2 / 16, 4 / 16, 'fill', .85)
+
+
+# farm animals as low-poly block figures, in block units, facing +z (head at
+# +z). Each part: (texture key, (u0, y0, w0), (u1, y1, w1)); u across, w along.
+ANIMALS = {
+    'cow': [('body', (.05, .7, -.25), (.95, 1.45, 1.05)),
+            ('head', (.2, 1.05, 1.05), (.8, 1.6, 1.45)),
+            ('face', (.32, 1.08, 1.45), (.68, 1.3, 1.5)),
+            ('horn', (.12, 1.5, 1.2), (.24, 1.68, 1.3)),
+            ('horn', (.76, 1.5, 1.2), (.88, 1.68, 1.3)),
+            ('leg', (.1, 0, -.2), (.35, .7, .05)), ('leg', (.65, 0, -.2), (.9, .7, .05)),
+            ('leg', (.1, 0, .75), (.35, .7, 1.0)), ('leg', (.65, 0, .75), (.9, .7, 1.0))],
+    'sheep': [('body', (.08, .55, -.15), (.92, 1.25, .95)),
+              ('head', (.28, .9, .95), (.72, 1.35, 1.3)),
+              ('leg', (.15, 0, -.1), (.35, .55, .1)), ('leg', (.65, 0, -.1), (.85, .55, .1)),
+              ('leg', (.15, 0, .7), (.35, .55, .9)), ('leg', (.65, 0, .7), (.85, .55, .9))],
+    'pig': [('body', (.12, .35, -.1), (.88, .9, 1.0)),
+            ('head', (.2, .4, 1.0), (.8, .95, 1.4)),
+            ('face', (.36, .5, 1.4), (.64, .7, 1.48)),
+            ('leg', (.18, 0, -.05), (.38, .35, .15)), ('leg', (.62, 0, -.05), (.82, .35, .15)),
+            ('leg', (.18, 0, .75), (.38, .35, .95)), ('leg', (.62, 0, .75), (.82, .35, .95))],
+    'chicken': [('body', (.3, .25, .25), (.7, .62, .75)),
+                ('head', (.38, .55, .62), (.62, .92, .82)),
+                ('face', (.42, .7, .82), (.58, .78, .94)),
+                ('horn', (.44, .56, .82), (.56, .68, .88)),
+                ('leg', (.38, 0, .45), (.44, .25, .51)), ('leg', (.56, 0, .45), (.62, .25, .51))],
+    'horse': [('body', (.08, .95, -.4), (.92, 1.7, 1.1)),
+              ('head', (.28, 1.45, 1.0), (.72, 2.05, 1.35)),
+              ('head', (.3, 1.55, 1.35), (.7, 1.9, 1.7)),
+              ('face', (.38, 2.05, 1.0), (.62, 2.25, 1.3)),
+              ('face', (.4, .95, -.55), (.6, 1.55, -.4)),
+              ('leg', (.12, 0, -.35), (.34, .95, -.13)), ('leg', (.66, 0, -.35), (.88, .95, -.13)),
+              ('leg', (.12, 0, .8), (.34, .95, 1.02)), ('leg', (.66, 0, .8), (.88, .95, 1.02))],
+}
+
+
+def s_animal(world, pos, b, mat, cam):
+    """Farm animal drawn as a few textured boxes (kind = the material's
+    'kind' texture key set; parts in ANIMALS). `facing` = where the head
+    points. The figure may overhang its cell a little, like a real mob."""
+    kind = b.get('kind') or mat.name
+    f = b.get('facing', '+z')
+    q = []
+    for key, (u0, y0, w0), (u1, y1, w1) in ANIMALS[kind]:
+        if f == '+z':
+            lo, hi = (u0, y0, w0), (u1, y1, w1)
+        elif f == '-z':
+            lo, hi = (1 - u1, y0, 1 - w1), (1 - u0, y1, 1 - w0)
+        elif f == '+x':
+            lo, hi = (w0, y0, 1 - u1), (w1, y1, 1 - u0)
+        else:
+            lo, hi = (1 - w1, y0, u0), (1 - w0, y1, u1)
+        tex = mat.texture(key) if key in mat.tex else mat.texture('body')
+        q += box(world, pos, mat, b, lo, hi, tex=tex, cull=False)
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
-    'banner': s_banner,
+    'banner': s_banner, 'crop': s_crop, 'front': s_front, 'fence_gate': s_fence_gate,
+    'trapdoor': s_trapdoor, 'composter': s_composter, 'cauldron': s_cauldron,
+    'animal': s_animal,
 }
 
 

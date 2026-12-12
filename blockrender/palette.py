@@ -265,3 +265,38 @@ block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
 block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
                       'bar': T.log_side}, shape='banner', opaque=False)
 block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
+
+# --------------------------------------------------------------- farm: crops, flowers, produce
+block('carrots', T.carrots, shape='crop', opaque=False, outline=False)
+block('potatoes', T.potatoes, shape='crop', opaque=False, outline=False)
+block('beetroots', T.beetroots, shape='crop', opaque=False, outline=False)
+block('pumpkin_stem', T.pumpkin_stem, shape='cross', opaque=False, outline=False)
+block('poppy', T.poppy, shape='cross', opaque=False, outline=False)
+block('dandelion', T.dandelion, shape='cross', opaque=False, outline=False)
+block('cornflower', T.cornflower, shape='cross', opaque=False, outline=False)
+block('pumpkin', {'side': T.pumpkin_side, 'top': T.pumpkin_top})
+block('melon', {'side': T.melon_side, 'top': T.melon_top})
+block('mud', T.mud)
+
+# --------------------------------------------------------------- farm: utility blocks
+block('composter', {'all': T.composter_side, 'fill': T.compost}, shape='composter', opaque=False)
+block('beehive', {'side': T.beehive_side, 'front': T.beehive_front, 'top': T.beehive_top},
+      shape='front')
+block('oak_fence_gate', T.oak_planks, shape='fence_gate', opaque=False)
+block('spruce_fence_gate', T.spruce_planks, shape='fence_gate', opaque=False)
+block('oak_trapdoor', T.oak_trapdoor, shape='trapdoor', opaque=False)
+block('dark_oak_trapdoor', T.dark_oak_trapdoor, shape='trapdoor', opaque=False)
+block('cauldron', T.cauldron, shape='cauldron', opaque=False)
+block('water_cauldron', {'all': T.cauldron, 'fill': T.water}, shape='cauldron', opaque=False)
+
+# --------------------------------------------------------------- farm animals (block figures)
+block('cow', {'body': T.cow_coat, 'head': T.cow_coat, 'face': T.cow_face, 'leg': T.cow_coat,
+              'horn': T.calcite}, shape='animal', opaque=False)
+block('sheep', {'body': T.sheep_wool, 'head': T.sheep_face, 'leg': T.sheep_face},
+      shape='animal', opaque=False)
+block('pig', {'body': T.pig_skin, 'head': T.pig_skin, 'face': T.pig_snout, 'leg': T.pig_skin},
+      shape='animal', opaque=False)
+block('chicken', {'body': T.chicken_feathers, 'head': T.chicken_feathers, 'face': T.beak,
+                  'horn': T.wattle, 'leg': T.beak}, shape='animal', opaque=False)
+block('horse', {'body': T.horse_coat, 'head': T.horse_coat, 'face': T.horse_mane,
+                'leg': T.horse_coat}, shape='animal', opaque=False)
