@@ -210,10 +210,11 @@ A workshop with its own golem vault, which replaces storage-quarter store house 
 | Item | U: underground | S: same level |
 |---|---|---|
 | Footprint | 1 plot. The vault fills all 16 x 16 inside a 1-thick perimeter wall (rows 0 / 15); the workshop is x 1..14, z 2..15 above it | 2 plots, 32 x 16: building x 1..30, z 2..15 |
-| Levels | vault floor slab g-8..g-7, walk g-6, ground slab g-2..g-1; workshop walks at g | one level at g; cell ceiling slab g+4..g+5 |
-| Access | front door z 2, x 7..8 at g; vault only by the inside stair (along z 3, x 13 -> 9); no exterior vault door, no perimeter openings | front door z 2, x 7..8; cells through iron doors in the cell wall x 20 |
-| Cells | 2 storage-quarter cells (5 x 9, 8 double chests, copper input chest, golem) behind iron doors with a button each side | same, turned 90 degrees |
-| Hopper chain | bank of 4 at z 5, g > line in g-1 > chutes in the cell wall > copper chests at g-6 | furnaces at g+1 > output hoppers at g > through the wall into the copper chests at g |
+| Levels | vault floor slab g-8..g-7, walk g-6, ground slab g-2..g-1; workshop walks at g | one level at g; room ceiling slab g+4..g+5 |
+| Access | front door z 2, x 7..8 at g; vault only by the inside stair (along z 3, x 13 -> 9) into the vestibule z 1..3; no exterior vault door, no perimeter openings | front door z 2, x 7..8; the room through the iron door in the room wall x 19 (z 5) |
+| Golem room | ONE room, 14 x 10 (x 1..14, z 5..14), behind an iron door with a stone button each side; room wall z 4 holds the door and 2 copper input chests (x 5, x 8) | ONE room, 10 x 12 (x 20..29, z 3..14); room wall x 19 holds the door and 2 copper input chests (z 11, z 6) |
+| Chests | outer ring along every wall: 20 double chests (2 barrels on each, item-frame band g-4); optional inner ring 6 (3-wide aisle all round): 20 or 26; slots in bay order round the room, spare positions Open; 2 golems drawn | outer ring 17 double chests + 2 barrel stacks; optional inner ring 4: 17 or 21; same slot order; 2 golems drawn |
+| Hopper chain | bank of 4 at z 4, g > line in g-1 > chutes in the room wall > copper chests at g-6 | furnaces at g+1 (x 18) > output hoppers at g > through the room wall into the copper chests at g |
 | Site | cut pad or crest (ground over the whole ceiling) | level terrace (cut pad / plinth) |
 | Exterior | portal: tall gable window, blackstone, crying obsidian; stonemason: stone-yard lean-to; blacksmith: smoke hood + chimney | same |
 
