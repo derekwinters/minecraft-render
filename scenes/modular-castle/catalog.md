@@ -210,11 +210,12 @@ A workshop with its own golem vault, which replaces storage-quarter store house 
 | Item | U: underground | S: same level |
 |---|---|---|
 | Footprint | 1 plot. The vault fills all 16 x 16 inside a 1-thick perimeter wall (rows 0 / 15); the workshop is x 1..14, z 2..15 above it | 2 plots, 32 x 16: building x 1..30, z 2..15 |
-| Levels | vault floor slab g-8..g-7, walk g-6, ground slab g-2..g-1; workshop walks at g | one level at g; room ceiling slab g+4..g+5 |
-| Access | front door z 2, x 7..8 at g; vault only by the inside stair (along z 3, x 13 -> 9) into the vestibule z 1..3; no exterior vault door, no perimeter openings | front door z 2, x 7..8; the room through the iron door in the room wall x 19 (z 5) |
-| Golem room | ONE room, 14 x 10 (x 1..14, z 5..14), behind an iron door with a stone button each side; room wall z 4 holds the door and 2 copper input chests (x 5, x 8) | ONE room, 10 x 12 (x 20..29, z 3..14); room wall x 19 holds the door and 2 copper input chests (z 11, z 6) |
-| Chests | outer ring along every wall: 20 double chests (2 barrels on each, item-frame band g-4); optional inner ring 6 (3-wide aisle all round): 20 or 26; slots in bay order round the room, spare positions Open; 2 golems drawn | outer ring 17 double chests + 2 barrel stacks; optional inner ring 4: 17 or 21; same slot order; 2 golems drawn |
-| Hopper chain | bank of 4 at z 4, g > line in g-1 > chutes in the room wall > copper chests at g-6 | furnaces at g+1 (x 18) > output hoppers at g > through the room wall into the copper chests at g |
+| Vault model | the castle's golem cellar, "one room, 3 high with spacers" (`golem_house.u1_cellar`, `GOLEM_VARIANTS.md`); the workshop is its drop room | one room behind the room wall (outer ring, optional inner ring); not the cellar model (see `WORKSHOP_VAULTS.md`) |
+| Levels | cellar walk g-6, floor slab g-8..g-7, stepped to g-9..g-8 under the chest runs and the sunken strip (walk g-7); perimeter wall g-9..g-2; ceiling slab g-2..g-1; workshop walks at g | one level at g; room ceiling slab g+4..g+5 |
+| Access | front door z 2, x 7..8 at g; vault only by the stair in the back-left corner (treads x 2..6 along z 14, landing x 7 at g) into a stair vestibule, then the iron door (x 1, z 13); no exterior vault door, no perimeter openings | front door z 2, x 7..8; the room through the iron door in the room wall x 19 (z 5) |
+| Golem room | one room, one bay per wall, corner L-pillars, full-block spacers, 4 copper chests (H1 x 2 z 13 in the vestibule wall, H2 x 6 z 3, H3 x 12 z 6, H4 x 10 z 12) + 4 golems | ONE room, 10 x 12 (x 20..29, z 3..14); room wall x 19 holds the door and 2 copper input chests (z 11, z 6) |
+| Chests | 33 double chests round the walls, 3 high (g-7..g-5), 9 / 9 / 9 / 6 per bay; optional inner spine 8 (2 high): 33 or 41 | outer ring 17 double chests + 2 barrel stacks; optional inner ring 4: 17 or 21; 2 golems drawn |
+| Hopper chain | bank of 4 at x 3, z 9..12 (fronts +x), fuel row x 2; output line in g-1 runs +z, 1 hand-over hopper (x 3, z 13) into bay 1's column > H1; 4 deposit barrels on 5-hopper columns into H1..H4; portal room: a portal drop-off (x 4, z 12) into the line | furnaces at g+1 (x 18) > output hoppers at g > through the room wall into the copper chests at g |
 | Site | cut pad or crest (ground over the whole ceiling) | level terrace (cut pad / plinth) |
 | Exterior | portal: tall gable window, blackstone, crying obsidian; stonemason: stone-yard lean-to; blacksmith: smoke hood + chimney | same |
 

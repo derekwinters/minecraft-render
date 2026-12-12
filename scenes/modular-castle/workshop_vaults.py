@@ -3,26 +3,30 @@
     python -m blockrender scenes/modular-castle/workshop_vaults.py
 
 Builder: workshop_vault_kit.py. Notes and dimensions: WORKSHOP_VAULTS.md.
-Each vault is ONE large golem room behind an iron door (outer ring of double
-chests along every wall, optional inner ring in the middle).
+U: the castle's golem cellar model "one room, 3 high with spacers"
+(golem_house.u1_cellar, GOLEM_VARIANTS.md) under the workshop, which is its
+drop room. S: one golem room behind the room wall (outer ring of double
+chests, optional inner ring).
 
 Writes out/workshop_vault_<variant>_<U|S>_<view>.png for variant in portal,
 stone, ore:
     ext         exterior, front-left
     cut         cutaway through the furnace > hopper > copper chest chain,
-                the iron door and into the golem room
+                the iron door and into the golem room (U: the 3-high runs
+                over the sunken strip)
     section     flat section through the hopper chain, with a ruler
     U only:
     plan_shop   plan of the workshop level (g)
-    plan_vault  plan of the vault level (g-6) with every slot code + slot table
+    plan_vault  plan of the vault level (g-6) with every slot code + bay table
     S only:
     plan        plan of the one level with every slot code + slot table
 plus out/workshop_vault_ore_U_plan_vault_outer_only.png (the same room with
-the optional inner ring left out) and out/workshop_vault_compare.png (U vs S
+the optional inner spine left out) and out/workshop_vault_compare.png (U vs S
 for all three). Prints the hopper-chain, room and golem-isolation checks.
 """
 import os
 import sys
+import textwrap
 
 from PIL import Image, ImageDraw
 
@@ -30,24 +34,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import workshop_vault_kit as V            # noqa: E402
+import golem_oneroom as GO                # noqa: E402  (the cellar plan overlay)
 from storage_vault import fit_text, _hex  # noqa: E402
 from vault_plan import ISLES              # noqa: E402
-from blockrender import render, iso, ortho, L, Style   # noqa: E402
+from blockrender import World, render, iso, ortho, L, Style   # noqa: E402
 from blockrender.render import BG, INK, font           # noqa: E402
 
-G = 10                      # scene placement only: workshop walking level
+G = V.U_G                   # scene placement: workshop walking level = golem_house's g
 OUT = 'out/workshop_vault'
 STYLE = Style(label_size=22)
 EXT_SCALE = 32              # px per block, exteriors
 CUT_SCALE = 60              # px per block, cutaways
 CUT_PITCH = 40              # cutaway camera pitch (degrees): steep enough to see into the room
-CUT_YAW_U = 32              # U cutaway: turned toward the inside face of the room wall
+CUT_YAW_U = 50              # U cutaway: from the back-right, a little toward the left wall
 CUT_YAW_S = 62              # S cutaway: turned toward the inside face of the room wall
 SECTION_SCALE = 64          # px per block, flat sections
 PLAN_SCALE = 76             # px per block, plans (slot boxes sit on the chests)
 PANEL_W = 1000              # compare sheet: panel width (px)
 ORDER = ('portal', 'stone', 'ore')
 ISLE = {I['n']: I for I in ISLES}
+GH_SPINE_U0 = V.GH.U1_SPINE_U[0]   # left end of the inner spine (label)
 OUTER_ONLY = ('ore', 'U')   # the one design whose plan is also drawn without the inner ring
 LEAD_Z = .15                # plan leaders aim low in a block, clear of the box text
 WALL_NAME = {'+b': 'door wall', '+a': 'left wall', '-b': 'far wall', '-a': 'right wall'}
@@ -217,8 +223,9 @@ def ext(w, info):
             L('Terrain cut away at x 0 to show the buried vault', (0, gl - 2.5, -2.5), 'left'),
             L('Vault perimeter wall (x 0 shown), 1 thick, all 4 sides, no openings',
               (0, gl + 2.0, 5.0), 'left'),
-            L('Vault floor slab g-8, g-7 (whole 16 x 16)', (0, gl - 1.0, 5.0), 'left'),
-            L('Ground slab g-2, g-1 = vault ceiling; cobblestone apron on top',
+            L('Wall goes down to g-9 (the slab steps down under the 3-high chest runs)',
+              (0, gl - 2.5, 5.0), 'left'),
+            L('Ceiling slab g-2, g-1 = workshop floor; cobblestone apron on top',
               (0, g - 1.5, 5.0), 'left'),
             L('Cut pad: terrace level at g over the whole cell', (3.5, g, -2.5), 'left'),
             L(f'Corner quoins (accent A: {a_name})', (x0, g + 2.5, z0), 'left'),
@@ -262,15 +269,15 @@ def ext(w, info):
            title=f'{name_of(info)}: exterior ({p["key"]} colourway)')
 
 
-DV = {'+x': (1, 0, 0), '-x': (-1, 0, 0), '+z': (0, 0, 1), '-z': (0, 0, -1)}
+DV = {'+x': (1, 0, 0), '-x': (-1, 0, 0), '+z': (0, 0, 1), '-z': (0, 0, -1), '-y': (0, -1, 0)}
 
 
 def tidy(wc):
     """Drop item frames and hanging lanterns whose support was cut away."""
     for (x, y, z), b in list(wc.items()):
         if b.name == 'item_frame':
-            d = DV[b.get('facing')]
-            if wc.get(x + d[0], y, z + d[2]) is None:
+            d = DV.get(b.get('facing'), (0, -1, 0))            # no facing: on a lid
+            if wc.get(x + d[0], y + d[1], z + d[2]) is None:
                 wc.remove(x, y, z)
         elif b.name == 'lantern' and b.get('hanging') and wc.get(x, y + 1, z) is None:
             wc.remove(x, y, z)
@@ -279,23 +286,83 @@ def tidy(wc):
 
 def cut_setup(w, info):
     """World, camera for the cutaway into the golem room.
-    U: cut at x 5 (through chute A) and z 13; the ground slab and the
-    workshop over the room (z 6..13) are taken off; seen from the back-left,
-    so the inside of the room wall (door, copper chest B, buttons) shows.
+    U: cut at x 13 and z 13 (through the hand-over hopper, bay 1's hopper
+    column, copper chest H1 and the iron door); everything from the ceiling
+    slab up is taken off except the furnace bank and its slab (x 2..4,
+    z 9..13); seen from the back-right, into the room: the 3-high runs of
+    the left and front walls over the sunken strip.
     S: cut at z 11 (through the bank's last furnace and copper chest A) and
     at x 28; the room's ceiling is off; seen from the back-right."""
     g = info['g']
     if info['kind'] == 'U':
         gl = g - V.STOREY
-        wc = w.clipped(x=(V.U_COPPER_X['A'], V.U_VAULT[1]), z=(0, V.U_ROOM_Z[1] - 1),
-                       y=(gl - 2, g + V.WALL_UP))
+        wc = w.clipped(x=(V.U_VAULT[0], V.U_VAULT[1] - 2), z=(V.U_VAULT[0], V.U_VAULT[1] - 2),
+                       y=(gl - 3, g + V.WALL_UP))
         for (x, y, z) in [p for p, _ in wc.items()]:
-            if z > V.U_ROOM_Z[0] and y >= gl + V.CLEAR:
+            if y >= g - 2 and not (2 <= x <= 4 and 9 <= z <= 13):
                 wc.remove(x, y, z)
-        return tidy(wc), iso('back-left', yaw=CUT_YAW_U, pitch=CUT_PITCH)
+        return tidy(wc), iso('back-right', yaw=CUT_YAW_U, pitch=CUT_PITCH)
     wc = w.clipped(x=(12, V.S_ROOM_X[1] - 1), z=(V.S_BZ[0], V.S_COPPER_Z['A']),
                    y=(g - 2, g + V.WALL_UP))
     return tidy(wc), iso('back-right', yaw=CUT_YAW_S, pitch=CUT_PITCH)
+
+
+def cut_u_labels(info):
+    """Labels for the U cutaway."""
+    g = info['g']
+    gl = g - V.STOREY
+    f = info['variant']['furnace'].replace('_', ' ')
+    R = info['vault']
+    u1 = R['u1']
+    cl = {c['bay']: c for c in R['cells']}
+    n = info['isle']
+    left = next(r for r in u1['runs'] if r['bay'] == 1)
+    front = next(r for r in u1['runs'] if r['bay'] == 2)
+    hx, hy, hz = info['chain']['handover']
+    x, zb = V.U_BANK_X, V.U_BANK_Z
+    labs = [
+        L('Input barrel (raw items) on a hopper DOWN', (x + .5, g + 2.5, zb[1] + .5), 'right'),
+        L(f'{f.capitalize()} bank (4) along the left wall, lit, fronts +x',
+          (x + 1, g + .5, zb[2] + .5), 'right'),
+        L('Fuel barrel on a side hopper into the back', (V.U_FUEL_X + .5, g + 1.5, zb[0]),
+          'right'),
+        L('Output hoppers in the floor slab (g-1), running +z', (x + 1, g - .5, zb[3] + .5),
+          'right'),
+        L(f'Hand-over hopper (g-1) pointing -x into bay {n}.1\'s column', (hx + 1, hy + .5,
+                                                                             hz + .5), 'right'),
+        L(f'Deposit barrel {n}.1 over the column (frame on the lid)',
+          (cl[1]['deposit'][0] + .5, g + .5, 14), 'right'),
+        L('Column: 5 hoppers DOWN, hidden in the vestibule wall',
+          (cl[1]['cu'][0] + .5, gl + 2.5, 14), 'right'),
+        L(f'Copper chest H1 (bay {n}.1), latch to the room', (cl[1]['cu'][0] + .5, gl + .5, 14),
+          'right'),
+        L('Iron door from the stair vestibule (+ a button on each side)',
+          (R['door']['door'][0] + .5, gl + 1.0, 14), 'right'),
+        L(f'Bay {n}.1 = left wall: double chests 3 high (g-7, g-6, g-5)',
+          (2.0, gl + .5, left['cols'][1][0][1] + 1.0), 'left'),
+        L('Sunken strip (walk g-7): the golem reaches the bottom 2 chests',
+          (2.5, gl - 1, 7.0), 'left'),
+        L('Spacer pillar (full block, not a stair)',
+          (2.0, gl + 1.5, left['spacers'][0][1] + .5), 'left'),
+        L('Corner L-pillar: no chest in a corner', (2.0, gl + 2.5, 2.5), 'left'),
+        L(f'Bay {n}.2 = front wall, 3 columns x 3', (front['cols'][1][0][0] + 1.0, gl + 1.5,
+                                                     2.0), 'left'),
+        L(f'Copper chest H2 + golem (bay {n}.2)', (cl[2]['cu'][0] + .5, gl + 1.0,
+                                                   cl[2]['cu'][2] + .5), 'left'),
+        L('Item frames on the band g-4, 2 per column', (front['cols'][2][0][0] + .5,
+                                                         gl + 2.5, 1.5), 'left'),
+        L(f'Copper chest H3 + golem (bay {n}.3, right wall)', (cl[3]['cu'][0] + .5, gl + 1.0,
+                                                               cl[3]['cu'][2] + .5), 'left'),
+        L('Stair down into the strip at each end', (2.5, gl - .5, 11.5), 'right'),
+    ]
+    if R['inner']:
+        labs.append(L(f'Optional inner spine: {R["inner"]} double chests, 2 high',
+                      (8.0, gl + 2.0, 7.5), 'left'))
+    if info['key'] == 'portal':
+        px, _, pz = info['chain']['portal_drop']
+        labs.append(L('Portal drop-off barrel -> the bank line -> H1', (px + .5, g + .5, pz + 1),
+                      'right'))
+    return labs
 
 
 def cut(w, info):
@@ -303,44 +370,19 @@ def cut(w, info):
     v = info['variant']
     R = info['vault']
     f = v['furnace'].replace('_', ' ')
-    cA, cB = R['copper']['A'], R['copper']['B']
-    GA, GB = R['golems'][0], R['golems'][-1]
-    fr = next(p['frame_at'] for p in R['pairs'] if 'frame_at' in p and
-              (kind == 'U' and p['frame_at'][0] > 8 or kind == 'S' and p['frame_at'][2] <= 11))
     labs = []
     if kind == 'U':
-        gl = g - V.STOREY
-        x5 = V.U_COPPER_X['A']
-        R_, L_ = 'right', 'left'
-        labs += [
-            L('Input barrel (raw items) on a hopper DOWN', (x5, g + 2.5, 4.5), R_),
-            L(f'{f.capitalize()} (x 5, last of the bank of 4), lit', (x5, g + .5, 4.5), R_),
-            L('Fuel hopper into its back, fuel barrel on it', (x5, g + 1.5, 5.5), R_),
-            L('Hopper line in the ground slab (g-1), x 2..4 -> x 5 DOWN', (x5, g - .5, 4.5), R_),
-            L('Chute A: hoppers DOWN through the slab and the room wall', (x5, gl + 2.5, 4.5),
-              R_),
-            L('Copper chest A (in the room wall; filled from the vestibule)',
-              (x5, gl + .5, 4.5), R_),
-            L('Drop-off barrel A (hopper -x into the line)', (6.5, g + .5, 5.0), L_),
-            L('Drop-off barrel B over chute B', (8.5, g + .5, 5.0), L_),
-            L('Chute B in the room wall', (cB[0] + .5, gl + 2.5, 5.0), L_),
-            L('Copper chest B: the golems empty it from inside', (cB[0] + .5, gl + .5, 5.0), L_),
-            L('Iron door (inside face)', (V.U_DOOR_X + .5, gl + 1.0, 5.0), R_),
-            L('Button inside (the outside one is on the same block)',
-              (R['b_in'][0] + .5, gl + 1.5, 5.2), R_),
-            L(f'Copper golems ({V.GOLEMS} drawn)', (GA[0] + .5, gl + 1.2, GA[2] + .5), R_),
-            L(f'Optional inner ring: {R["inner"]} double chests back to back',
-              (7.0, gl + 3.0, 10.0), R_),
-            L('Outer ring: double chests, 2 barrels on each, frame band g-4',
-              (14.0, gl + .5, 8.0), L_),
-            L('Item frame (slot item) on the band', (fr[0] + .5, fr[1] + .5, fr[2] + .5), L_),
-            L('Perimeter wall x 15', (15.5, gl - .5, 12.0), L_),
-        ]
-        title = 'cutaway through the hopper chain (x 5), the room wall and the golem room'
-        note = ('Cut at x 5 (through furnace > chute A > copper chest A) and at z 13 (the back '
-                'ring is cut away); the ground slab and the workshop over the room are taken off. '
-                'Seen from the back-left. Vestibule and stair are behind the room wall.')
+        labs = cut_u_labels(info)
+        title = 'cutaway through the hopper chain, the iron door and the golem room'
+        note = ('Cut at z 13 (through the hand-over hopper, bay 1\'s hopper column, copper chest '
+                'H1 and the iron door) and at x 13; the ceiling slab and the workshop are taken '
+                'off, except the furnace bank on its slab.\nSeen from the back-right. The stair '
+                'vestibule (z 14) is behind the cut.')
     else:
+        cB = R['copper']['B']
+        GA = R['golems'][0]
+        fr = next(p['frame_at'] for p in R['pairs'] if 'frame_at' in p and
+                  p['frame_at'][2] <= 11)
         x, xw = V.S_BANK_X + .5, V.S_ROOMWALL_X + .5
         zc = V.S_COPPER_Z['A'] + 1.0
         labs += [
@@ -376,33 +418,7 @@ def section(w, info):
     f = info['variant']['furnace'].replace('_', ' ')
     R = info['vault']
     if kind == 'U':
-        gl = g - V.STOREY
-        z = V.U_ROOMWALL_Z
-        xa, xb = V.U_COPPER_X['A'] + .5, V.U_COPPER_X['B'] + .5
-        labs = [
-            L('Input barrel g+2', (3.5, g + 2.5, z), 'left'),
-            L('Hopper DOWN g+1 (input)', (3.5, g + 1.5, z), 'left'),
-            L(f'{f.capitalize()} at g', (2.5, g + .5, z), 'left'),
-            L('Hopper line g-1, pointing +x', (3.5, g - .5, z), 'left'),
-            L('Chute A: hoppers DOWN, g-2 .. g-5 (in the slab and the room wall)',
-              (xa, gl + 2.5, z), 'left'),
-            L('Copper chest A at g-6', (xa, gl + .5, z), 'left'),
-            L('Button block: a stone button on each face (g-5)', (R['b_in'][0] + .5, gl + 1.5, z),
-              'left'),
-            L('Drop-off barrel A, hopper -x into the line', (6.5, g + .8, z), 'right'),
-            L('Drop-off barrel B, hopper DOWN', (xb, g + .6, z), 'right'),
-            L('Stair rail (spruce fence)', (9.5, g + .3, z), 'right'),
-            L('Chute B: 5 hoppers DOWN', (xb, gl + 3.5, z), 'right'),
-            L('Copper chest B at g-6', (xb, gl + .5, z), 'right'),
-            L('Iron door into the golem room (g-6, g-5)', (V.U_DOOR_X + .5, gl + 1.0, z), 'right'),
-            L('Perimeter wall x 0', (0.5, gl + 2.5, z), 'left'),
-            L('Perimeter wall x 15', (15.5, gl + 2.5, z), 'right'),
-            L('Floor slab g-8, g-7', (14.5, gl - 1.5, z), 'right'),
-            L('Room wall z 4, x 1..14', (12.5, gl + 3.3, z), 'right'),
-        ]
-        cam, clip = ortho('front'), {'z': (z, z), 'x': V.U_VAULT,
-                                     'y': (gl - 2, g + V.WALL_UP + 1)}
-        title = 'section through the room wall (z 4), seen from the front'
+        return section_u(w, info)
     else:
         z = V.S_COPPER_Z['A']
         x, xw = V.S_BANK_X + .5, V.S_ROOMWALL_X + .5
@@ -430,49 +446,123 @@ def section(w, info):
            ruler_vtitle='height (g = workshop floor)', title=f'{name_of(info)}: {title}')
 
 
+def section_u(w, info):
+    """Flat section along the left wall, seen from +x: the furnace bank (x 3)
+    over bay 1's 3-high run (x 1) and its sunken strip (x 2), the hand-over
+    hopper, bay 1's hopper column and copper chest H1 (x 2, z 13) and the
+    vestibule stair."""
+    key, g = info['key'], info['g']
+    gl = g - V.STOREY
+    f = info['variant']['furnace'].replace('_', ' ')
+    R = info['vault']
+    n = info['isle']
+    u1 = R['u1']
+    left = next(r for r in u1['runs'] if r['bay'] == 1)
+    treads = set(R['stair'])
+    keep3 = {'furnace', 'blast_furnace', 'hopper', 'barrel', 'item_frame'}
+    sw = World()
+    for (x, y, z), b in w.items():
+        if not (1 <= x <= 3 and gl - 3 <= y <= g + V.WALL_UP and 0 <= z <= 15):
+            continue
+        if x == 3 and not ((b.name in keep3 and y >= g - 1) or (x, y, z) in treads):
+            continue
+        sw.blocks[(x, y, z)] = b
+    X3, X2 = 4.0, 3.0                       # +x faces of the x 3 and x 2 blocks
+    zb = V.U_BANK_Z
+    labs = [
+        L('Input barrel g+2 (raw items)', (X3, g + 2.5, zb[0] + .5), 'left'),
+        L('Hopper DOWN g+1 into the furnace top', (X3, g + 1.5, zb[0] + .5), 'left'),
+        L(f'{f.capitalize()} at g, front +x (toward you); fuel hopper + barrel behind it',
+          (X3, g + .5, zb[1] + .5), 'left'),
+        L('Output hoppers g-1 (top row of the floor slab), pointing +z', (X3, g - .5, zb[2] + .5),
+          'left'),
+        L('Ceiling slab g-2, g-1 = the workshop floor', (X2, g - 1.5, 6.5), 'left'),
+        L('Frame band g-4: item frames of the g-6 / g-5 chests', (2.0, gl + 2.5, 4.0), 'left'),
+        L(f'Bay {n}.1 run (left wall): double chests 3 high, g-7 / g-6 / g-5',
+          (2.0, gl + .5, left['cols'][0][0][1] + 1.0), 'left'),
+        L('Spacer pillar between columns (full block)', (2.0, gl + .5,
+                                                          left['spacers'][0][1] + .5), 'left'),
+        L('Corner pillar', (2.0, gl + 1.5, 2.5), 'left'),
+        L('Sunken strip: floor g-8, walk g-7 (golem reaches the bottom 2 chests)',
+          (X2, gl - 1.5, 6.5), 'left'),
+        L('Slab stepped down to g-9, g-8 under the strip and the chests', (X2, gl - 2.5, 5.5),
+          'left'),
+        L('Perimeter wall z 0, down to g-9', (X2, gl + 1.5, .5), 'left'),
+        L('Hand-over hopper g-1, pointing -x into the column top', (X3, g - .5, 13.5), 'right'),
+        L(f'Deposit barrel {n}.1 (frame on the lid)', (X2, g + .5, 13.5), 'right'),
+        L(f'Bay {n}.1 column: 5 hoppers DOWN, g-1 .. g-5', (X2, gl + 2.5, 13.5), 'right'),
+        L(f'Copper chest H1 at g-6 in the vestibule wall (iron door beside it, x 1)',
+          (X2, gl + .5, 13.5), 'right'),
+        L('Stair down into the strip (2, 11)', (X2, gl - .5, 11.5), 'right'),
+        L('Vestibule stair: treads x 2..6 along z 14, g-6 .. g-2', (X3, gl + 1.5, 14.5),
+          'right'),
+        L('Main floor slab g-8, g-7 (door landing)', (X2, gl - .5, 12.5), 'right'),
+    ]
+    render(sw, ortho('right'), f'{OUT}_{key}_U_section.png', ruler=True, grid=True,
+           labels=labs, style=STYLE, scale=SECTION_SCALE, ruler_vfmt=rel,
+           ruler_vtitle='height (g = workshop floor)',
+           title=f'{name_of(info)}: section along the left wall (x 1..3), seen from +x',
+           note='x 3: the furnace bank and its hopper line only; x 2: fuel row, slab, strip, '
+                f'bay {n}.1\'s hopper column and copper chest H1; x 1: the 3-high chest run.')
+
+
 def plan_shop(w, info):
     key, g = info['key'], info['g']
     v, r = info['variant'], info['room']
+    R = info['vault']
+    n = info['isle']
     f = v['furnace'].replace('_', ' ')
-    zb = V.U_BANK_Z
+    cl = {c['bay']: c for c in R['cells']}
+    bay_name = {b['n']: b['name'] for b in ISLE[n]['bays']}
     c = lambda x, z, y=g: (x + .5, y, z + .5)                   # noqa: E731
+    hx, hy, hz = info['chain']['handover']
     labs = [
-        L(f'{f.capitalize()} bank (4) -> copper chest A below', c(3.5, zb, g + 1), 'left'),
-        L('Fuel hoppers into the furnace backs, fuel barrels on them', c(3, zb + 1, g + 1),
+        L(f'{f.capitalize()} bank (4), fronts +x -> H1', c(V.U_BANK_X, 10, g + 1), 'left'),
+        L('Fuel row: side hoppers into the backs, fuel barrels on them',
+          c(V.U_FUEL_X, 11, g + 1), 'left'),
+        L('Under the floor (g-1): output line +z, hand-over -x into the column',
+          c(hx, hz, g), 'left'),
+        L(f'Deposit {n}.1 ({bay_name[1]}) over H1 + the bank', c(*cl[1]['deposit'][::2], g + 1),
           'left'),
-        L('Drop-off barrel A -> copper chest A', (V.U_DROP_A_X + .5, g, zb + .8), 'right'),
-        L('Drop-off barrel B -> copper chest B', c(V.U_DROP_B_X, zb), 'right'),
-        L('Stair down to the vault (opening x 9-10, railed)', (10.0, g - 1, 3.8), 'right'),
-        L('Landing (top of the stair), inside the door', (8.5, g - 1, 3.2), 'right'),
+        L('Stair down to the vestibule and the iron door (railed)', (4.5, g - 2, 14.5), 'left'),
+        L('Landing (top of the stair)', (7.5, g - 1, 14.5), 'left'),
+        L(f'Deposit {n}.2 ({bay_name[2]}) over H2', c(*cl[2]['deposit'][::2], g + 1), 'left'),
+        L(f'Deposit {n}.3 ({bay_name[3]}) over H3', c(*cl[3]['deposit'][::2], g + 1), 'right'),
+        L(f'Deposit {n}.4 ({bay_name[4]}) over H4', c(*cl[4]['deposit'][::2], g + 1), 'right'),
         L('Front door (x 7-8)', (7.5, g, V.U_BZ[0] + .5), 'left'),
-        L('No plain or copper chests up here: barrels only', c(8, 9), 'right'),
+        L('No plain or copper chests up here: barrels only', c(9, 5), 'right'),
     ]
     if key == 'portal':
+        px, _, pz = info['chain']['portal_drop']
         labs += [L('Nether portal: 4 x 5 obsidian, bottom row in the floor slab', r['portal'],
-                   'left'),
-                 L('Polished blackstone thresholds', r['threshold'], 'left'),
+                   'right'),
+                 L('Portal drop-off barrel -> the bank line -> H1', c(px, pz, g + 1), 'left'),
+                 L('Polished blackstone thresholds', r['threshold'], 'right'),
                  L('Smithing table (netherite)', r['smith'], 'right'),
                  L('Crafting table', r['craft'], 'right'),
                  L('Barrels', r['barrels'], 'right'),
-                 L('Armour stand', r['stand'], 'left'),
+                 L('Armour stand', r['stand'], 'right'),
                  L('Blackstone bench', r['bench'], 'right')]
     elif key == 'stone':
         labs += [L('Stonecutter', r['cutter'], 'right'), L('Crafting table', r['craft'], 'right'),
                  L('Stonecutter ', r['cutter2'], 'right'),
                  L('Stock barrels', r['stock_r'], 'right'),
-                 L('Cutting bench (stone-brick slabs)', r['bench'], 'left'),
-                 L('Stock barrels (manual)', r['stock'], 'left')]
+                 L('Cutting bench (stone-brick slabs)', r['bench'], 'right'),
+                 L('Stock barrels (manual)', r['stock'], 'right')]
     else:
         labs += [L('Anvil', r['anvil'], 'right'), L('Smithing table', r['smith'], 'right'),
                  L('Grindstone', r['grind'], 'right'), L('Crafting table', r['craft'], 'right'),
-                 L('Quench cauldron', r['quench'], 'left'), L('Armour stand', r['stand'], 'left'),
-                 L('Smoke hood over the bank (g+3), chimney above', r['hood'], 'left')]
+                 L('Quench cauldron', r['quench'], 'right'), L('Armour stand', r['stand'], 'right'),
+                 L('Smoke hood at g+3 over the bank (above this cut), chimney above',
+                   (r['hood'][0], g + 1, r['hood'][2]), 'left')]
     render(w, ortho('top'), f'{OUT}_{key}_U_plan_shop.png',
            clip={'x': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1),
-                 'z': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1), 'y': (g - 1, g)},
+                 'z': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1), 'y': (g - V.STOREY, g + 1)},
            ruler=True, grid=True, labels=labs, style=STYLE, scale=PLAN_SCALE,
-           title=f'{name_of(info)}: workshop level g (cut at g, front at the bottom)',
-           note=f'{v["bank"]}.\nDrop-off A: {v["drop_a"]}. Drop-off B: {v["drop_b"]}.')
+           title=f'{name_of(info)}: workshop level g = the drop room (cut at g+1, front at the '
+                 'bottom)',
+           note=f'{v["u_bank"]}.\nEach deposit barrel stands on its bay\'s 5-hopper column '
+                '(g-1 .. g-5) into that bay\'s copper chest in the cellar.')
 
 
 def low(F, a, y, b):
@@ -519,31 +609,131 @@ def room_labels(info, y, side_a, side_b):
     return out
 
 
+def u_table(info):
+    """Bay table for the U cellar: per bay its wall, copper chest, golem,
+    what feeds it, and its chests column by column (top chest first)."""
+    R = info['vault']
+    n = info['isle']
+    I = ISLE[n]
+    v = info['variant']
+    col = _hex(I['color'])
+    f_h, f_b, f_s = font(30), font(24), font(22, bold=False)
+    width, lh = 1320, 28
+    wall = {1: 'left wall', 2: 'front wall', 3: 'right wall', 4: 'back wall'}
+    rows = []
+    outer = R['slots'] - R['inner']
+    rows.append(('b', f'{outer} double chests round the walls (11 columns x 3) + {R["inner"]} '
+                      f'in the optional inner spine = {R["slots"]}.'))
+    rows.append(('b', '4 copper chests H1-H4, 4 golems G1-G4, 1 iron door, 4 deposit barrels.'))
+    for t in textwrap.wrap(f'Bank: {v["u_bank"]}.', 100):
+        rows.append(('b', t))
+    for cl in R['cells']:
+        b = cl['bay']
+        rows.append(('gap', ''))
+        rows.append(('h', f'Bay {n}.{b}  {cl["title"]}: {wall[b]}, H{b}, golem G{b}, '
+                          f'{cl["targets"]} double chests'))
+        feed = v['u_deposits'][b]
+        for t in textwrap.wrap(f'Deposit {n}.{b}: {feed}', 96):
+            rows.append(('f', t))
+        for c_ in cl['columns']:
+            for y in sorted(c_['chests'], reverse=True):
+                s_ = c_['chests'][y]
+                fr = '' if s_['frame'] == '—' else f'  [{s_["frame"]}]'
+                rows.append(('s', (s_['code'], f'{s_["title"]}{fr}', rel(y), s_['kind'])))
+    if R['inner']:
+        rows.append(('gap', ''))
+        rows.append(('h', f'Inner spine (if needed): {R["inner"]} double chests, 2 high, '
+                          'all open'))
+    height = 70 + sum(lh + (8 if k == 'h' else 0) if k != 'gap' else 10 for k, _ in rows) + 20
+    im = Image.new('RGB', (width, height), BG)
+    d = ImageDraw.Draw(im)
+    y = 10
+    d.rounded_rectangle([0, y, width - 10, y + 46], 6, fill=col)
+    d.text((10, y + 6), f"Store house {n}  {I['name']}: one golem room",
+           font=f_h, fill=(255, 255, 255))
+    y += 58
+    for k, t in rows:
+        if k == 'gap':
+            y += 10
+            continue
+        if k == 'b':
+            d.text((4, y), t, font=f_s, fill=INK)
+        elif k == 'h':
+            y += 8
+            d.text((4, y), t, font=f_b, fill=(60, 60, 68))
+        elif k == 'f':
+            d.text((24, y), t, font=f_s, fill=(90, 80, 60))
+        else:
+            code, title, lvl, kind = t
+            ink = (40, 40, 46) if kind == 'sheet' else (120, 118, 112)
+            d.text((36, y), code, font=f_s, fill=col if n != 2 else INK)
+            d.text((130, y), lvl, font=f_s, fill=(110, 108, 104))
+            d.text((200, y), title, font=f_s, fill=ink)
+        y += lh
+    return im
+
+
+def with_table_im(path, tb):
+    im = Image.open(path).convert('RGB')
+    out = Image.new('RGB', (im.width + tb.width + 30, max(im.height, tb.height + 40)), BG)
+    out.paste(im, (0, 0))
+    out.paste(tb, (im.width + 10, 40))
+    out.save(path)
+
+
 def plan_vault(w, info, suffix=''):
+    """Cellar plan at g-6 with the golem_oneroom overlay (column boxes with
+    codes top chest first, bay bars, H1-H4, G1-G4, sunken strip, step tags)
+    and the bay table."""
     key, g = info['key'], info['g']
     gl = g - V.STOREY
     R = info['vault']
-    labs = room_labels(info, gl, 'left', 'right')
-    labs += [
-        L('Stair foot (x 13, step on from x 14), climbing -x to the workshop',
-          (13.5, gl, 3.5), 'right'),
-        L('Vestibule z 1..3: fill the copper chests from here', (2.5, gl, 2.0), 'left'),
-        L('Perimeter wall, rows 0 and 15: no openings', (0.5, gl, 10.5), 'left'),
+    n = info['isle']
+    u1 = R['u1']
+    c1, c2, c3, c4 = R['cells']
+    treads = set(R['stair'])
+    pw = World()
+    pw.blocks = {p: b for p, b in w.blocks.items() if gl - 3 <= p[1] <= gl or p in treads}
+    Rv = lambda pref: GO.free_v(R, 14, pref)                    # noqa: E731
+    Lv = lambda pref: GO.free_v(R, 1, pref)                     # noqa: E731
+    top = lambda p, dx=.5: (p[0] + dx, p[1] + 1, p[2] + .5)      # noqa: E731
+    right = next(r for r in u1['runs'] if r['bay'] == 3)
+    labs = [
+        L('Vestibule stair from the workshop (tags = step tops)',
+          (R['stair'][1][0] + .5, R['stair'][1][1] + 1, R['stair'][1][2] + .88), 'left'),
+        L('Iron door + buttons: the only way in', top(R['door']['door']), 'left'),
+        L(f'H1 (bay {n}.1) in the vestibule wall: its deposit + the furnace bank',
+          top(c1['cu'], .6), 'left'),
+        L(f'Bay {n}.1 = left wall (H1, golem G1)', (.5, gl + 1, Lv(5.6)), 'left'),
+        L('Corner L-pillar: no chest in or round a corner', (1.5, gl + 1, 1.5), 'left'),
+        L(f'Bay {n}.2 = front wall; H2 + G2', (c2['cu'][0] + .2, gl + 1, Lv(3.2)), 'left'),
+        L('Stair down into the strip at each end', (2.85, gl, 11.5), 'left'),
+        L(f'Bay {n}.4 = back wall; H4 + G4', (c4['cu'][0] + .5, gl + 1, Rv(12.6)), 'right'),
+        L(f'Bay {n}.3 = right wall; H3 + G3', (c3['cu'][0] + .9, gl + 1, Rv(6.6)), 'right'),
+        L('Spacer pillar between columns (full block)',
+          (right['spacers'][1][0] + .5, gl + 1, right['spacers'][1][1] + .5), 'right'),
+        L('Sunken strip, 1 row down (walk g-7), in front of every run',
+          (13.5, gl - 1, Rv(2.4)), 'right'),
+        L('Perimeter wall, rows 0 and 15, down to g-9: no openings', (15.5, gl + 1, Rv(8.2)),
+          'right'),
     ]
+    if R['inner']:
+        labs.append(L(f'Inner spine (if needed): {R["inner"]} double chests, 2 high',
+                      (GH_SPINE_U0 + .05, gl + 1, Lv(8.5)), 'left'))
     p = f'{OUT}_{key}_U_plan_vault{suffix}.png'
-    A, B = R['size']
-    ring = 'outer ring only (the inner ring left out)' if not R['island'] else counts(R)
-    render(w, ortho('top'), p,
-           clip={'x': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1),
-                 'z': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1), 'y': (gl - 1, gl)},
-           ruler=True, grid=True, labels=labs, style=STYLE, scale=PLAN_SCALE,
-           overlay=room_overlay(info, gl),
-           title=f'{name_of(info)}: vault level g-6, one golem room {A} x {B} (front at the bottom)',
-           note=f'Replaces store house {info["isle"]} of the storage quarter: same slot codes, '
-                f'titles and frame items, now round one room. {ring}.\n'
-                'Boxes sit on the double chests: slot code + title; grey = Open; dashed = the '
-                'optional inner ring.')
-    with_table(p, info)
+    outer = R['slots'] - R['inner']
+    render(pw, ortho('top'), p, clip={'x': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1),
+                                      'z': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1)},
+           labels=labs, style=STYLE, scale=PLAN_SCALE, overlay=GO.plan_overlay(R, R['inner'] > 0),
+           title=f'{name_of(info)}: cellar level g-6, one golem room, 3 high with spacers '
+                 '(front at the bottom)',
+           note=f'The castle\'s golem cellar model (GOLEM_VARIANTS.md, "Model one room") for '
+                f'store house {n}: {outer} double chests round the walls'
+                + (f' + {R["inner"]} in the inner spine' if R['inner'] else
+                   ' (inner spine left out)') + '.\nEach box is one column of double chests, '
+                'codes top chest first (g-5, g-6, g-7); coloured bar = bay; blue = sunken strip; '
+                'H = copper chest under its hopper column, G = golem.')
+    with_table_im(p, u_table(info))
 
 
 def plan_s(w, info):
@@ -610,7 +800,8 @@ def compare(builds):
                 f = PANEL_W / im.width
                 v = info['variant']
                 cap = f'{kind}  {v["title"]} + {v["vault"]}' if view == 'ext' else \
-                    f'{kind}  cutaway: hopper chain, iron door, golem room'
+                    (f'{kind}  cutaway: bank > hopper column > H1, iron door, 3-high runs'
+                     if kind == 'U' else f'{kind}  cutaway: hopper chain, iron door, golem room')
                 row.append((im.resize((PANEL_W, int(im.height * f)), Image.LANCZOS), cap))
             rows.append(row)
     gap, cap_h, head = 30, 46, 140
@@ -618,8 +809,8 @@ def compare(builds):
     H = head + sum(cap_h + max(im.height for im, _ in r) + gap for r in rows) + gap
     out = Image.new('RGB', (Wd, H), BG)
     d = ImageDraw.Draw(out)
-    d.text((gap, gap), 'Workshop + one big golem room: U (sealed 16 x 16 vault underground, one '
-           'plot) vs S (same level, two plots side by side)', font=font(40), fill=INK)
+    d.text((gap, gap), 'Workshop + golem room: U (the castle golem cellar, one room, chests 3 high '
+           'with spacers, one plot) vs S (same level, two plots)', font=font(40), fill=INK)
     d.text((gap, gap + 52), 'Rows: U exterior, U cutaway, S exterior, S cutaway. Columns: portal '
            'room / store house 7, stonemason / house 2, blacksmith / house 1.',
            font=font(26, False), fill=(70, 70, 78))
@@ -659,7 +850,7 @@ def main():
             if (key, kind) == OUTER_ONLY:
                 w2, info2 = V.build(key, kind, G, inner=False)
                 ln2, b2 = V.check(w2, info2)
-                lines += ['  outer ring only:'] + ln2[6:8]
+                lines += ['  inner spine left out:'] + [x for x in ln2 if 'golem room' in x]
                 bad += [f'{key} {kind} outer only: {x}' for x in b2]
                 plan_vault(w2, info2, suffix='_outer_only')
     if not only:
