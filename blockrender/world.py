@@ -106,6 +106,13 @@ class World:
         for half, dy in (('lower', 0), ('upper', 1)):
             self.put(x, y + dy, z, name, facing=facing, hinge=hinge, open=open, half=half)
 
+    def bed(self, x, y, z, name, facing='+z'):
+        """Place a 2-long bed: the foot at (x, y, z), the head one block
+        toward `facing` (the pillow end)."""
+        dx, _, dz = DIRS[facing]
+        self.put(x, y, z, name, facing=facing, part='foot')
+        self.put(x + dx, y, z + dz, name, facing=facing, part='head')
+
     # ---- transforms ---------------------------------------------------
     def mirror_x(self, plane):
         """Copy every block with x < plane to its mirror image across x=plane.

@@ -71,7 +71,7 @@ build share builder functions between its scenes.
 `put`, `get`, `remove`, `fill`, `hollow`, `clear`, `replace` (random mix,
 seeded), `door` (places both halves), `put_cells`, `mirror_x(plane)` (copies
 x < plane onto the other side and flips facing and hinge), `clipped(x=, y=, z=)`,
-`bounds()`. Footprint helpers: `rect`, `chamfered`, `ring`, `span`.
+`bounds()`, `bed`. Footprint helpers: `rect`, `chamfered`, `ring`, `span`.
 
 Block properties are keyword arguments to `put`/`fill`:
 `facing` (`'+x' '-x' '+z' '-z'`), `half` (`bottom`/`top` for slabs and stairs),
@@ -113,8 +113,23 @@ block('grass_block', {'top': T.grass_top, 'side': T.grass_side, 'bottom': T.dirt
 block('glowstone', T.gold_block, emissive=1.0, glow=(255, 210, 120))
 ```
 
-Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`, `fence_gate` (`axis` prop),
-`campfire`, `wall`, `pane`, `fence`, `cross` (plant sprites; `height=` prop), `lava`. `stairs_for(block)` and `cracked_for(block)`
+Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
+`campfire`, `wall`, `pane`, `fence`, `cross` (plant sprites; `height=` prop), `lava`,
+`carpet`, `bed` (place with `World.bed(x, y, z, name, facing)`; facing points
+foot -> head), `chest` (latch on the `facing` side), `trapdoor` (`half`, or
+`open=True` against its `facing` side), `armor_stand`, `banner`, `enchanting_table`
+(with a floating book), `bell` (hangs under a beam along `axis`), `lectern`,
+`crop` (four-plane crop rows), `front` (full block with a `front` texture on its
+`facing` side), `fence_gate` (`axis`, `open`), `composter`, `cauldron` (a `fill`
+texture gives contents), `animal` (low-poly farm animal figure; `facing` = head
+direction), `ladder` (against its `wall` side), `hopper` (spout `facing` 'down' or a
+side), `log_pile`, `chopping_block`, `pot`, `oriented` (full block with a `front`
+(or lit `front_lit`) texture on its `facing` side: smoker, loom, dispenser),
+`brewing_stand`, `item_frame` (`wall`, `item`), `anvil` and `grindstone` (`axis`) and
+`cake`, `lever` (on its `wall` side; `on`) and `chain` (thin vertical links).
+Cauldrons take `level` 0..3 and `fill` ('water', 'potion').
+`cross` sprites glow faintly if the material is emissive (amethyst clusters). A full block with a
+`top` texture (logs, barrels) lies on its side with `axis='x'` or `axis='z'`. `stairs_for(block)` and `cracked_for(block)`
 look up a block's stair and cracked variants (`STAIRS_FOR`, `CRACKED_FOR`). For
 a new texture, write a 16x16 RGBA generator in `blockrender/textures.py`, using
 the helpers there (`bricks`, `tiles`, `bordered`, `blobs`, `draw_mask`,
