@@ -25,8 +25,16 @@ FARM BUILDINGS on the vertical standard (kit.STOREY etc.):
 - the granary's raised floor is a 2-row spruce slab on 1-row staddle stones;
 - animal shelters (corner byre / sty) and the honey hut: 4 wall rows open to
   the roof, like the outbuildings;
-- the raised hen house: 2 rows of spruce stilts, a 1-row spruce floor (light
-  timber floor, not a 2-row slab; ESTIMATE), then 4 wall rows to the roof.
+- the raised hen house: 1 row of short spruce posts (USER: the coop floor
+  only 1 block off the ground), a 1-row spruce floor (light timber floor, not
+  a 2-row slab; ESTIMATE), then 4 wall rows to the roof.
+
+CROP BEDS (USER: "multiples of 8 for each crop, 8 or 16 of each"): every crop
+row is 8 or 16 farmland long; each crop gets 8 or 16 blocks. Pumpkins and
+melons have a stem on every other block with free dirt between for the fruit,
+so a row of 8 holds 4 stems and a row of 16 holds 8. check_crops counts the
+farmland per crop, asserts the multiples (8, or 4 for stems), the hydration
+(water within 4) and a free fruit block beside every stem.
 
 ANIMAL PLOTS (cow / sheep pasture, pig pen, chicken coop, livestock yard):
 - an airlock behind the main gate: outer gate, vestibule AIRLOCK rows deep,
@@ -84,7 +92,11 @@ SHELTER = 6                 # ESTIMATE: corner byre / sty, 6 x 6 incl. the two e
 FOLD_W = 4                  # ESTIMATE: sheep shearing fold x 1..4 on the -x side ...
 FOLD_Z = 5                  # ESTIMATE: ... z 5..8, fences round it, gate on its +x side
 COOP = 5                    # ESTIMATE: raised hen house body 5 x 5
-COOP_LEGS = 2               # ESTIMATE: stilt rows under the coop floor (floor row y 2, walk y 3)
+COOP_LEGS = 1               # USER: floor 1 block off the ground (posts y 0, floor y 1, walk y 2)
+CROP_ROW = 8                # USER: 8 or 16 of each crop -> crop rows 8 (or 16) long
+CROP_Z = (2, 9)             # ESTIMATE: crop farm rows of 8, z 2..9
+FIELD_Z = (2, 17)           # ESTIMATE: crop field (16 x 32) rows of 16, z 2..17
+GRANGE_Z = (2, 9)           # ESTIMATE: grange field rows of 8, z 2..9
 COOP_AT = (9, 9)            # ESTIMATE: coop corner in the chicken-coop plot
 HUT = (10, 13, 9, 13)       # ESTIMATE: honey-and-candle hut x0, x1, z0, z1 (bee garden)
 YARD_AISLE = (14, 17)       # ESTIMATE: livestock yard aisle x range (4 wide, on the seam)
@@ -307,19 +319,75 @@ def shed(P, lx0, lx1, lz0, lz1, door, axis='z', windows=(), overhang=1):
                         overhang=overhang, ridge=K.SLATE)
 
 
-def bed(P, lx0, lx1, lz0, lz1, water_lx, crops):
-    """Field bed: farmland on both sides of a water channel running along z
-    at water_lx. crops: list of (lz0, lz1, crop) bands. Checks hydration."""
-    for lx in range(lx0, lx1 + 1):
-        assert abs(lx - water_lx) <= HYDRATE, 'farmland out of hydration range'
+STEMS = {'pumpkin_stem': 'pumpkin', 'melon_stem': 'melon'}
+CROP_LABEL = {'wheat': 'Wheat', 'carrots': 'Carrots', 'potatoes': 'Potatoes',
+              'beetroots': 'Beetroot', 'pumpkin_stem': 'Pumpkins', 'melon_stem': 'Melons'}
+FRUIT_GROUND = ('dirt', 'farmland', 'grass_block')
+
+
+def crop_rows(P, lz0, lz1, cols):
+    """Crop rows along z, lz0..lz1 (a multiple of CROP_ROW long), farmland at
+    y -1. cols: [(lx, kind), ...]; kind 'water' (channel), 'dirt' (a free
+    fruit row), a crop (wheat, carrots, potatoes, beetroots: one per block) or
+    a stem (pumpkin_stem, melon_stem: a stem on every other block from lz0,
+    free dirt between for the fruit; a few fruit drawn grown)."""
+    assert (lz1 - lz0 + 1) % CROP_ROW == 0, 'crop rows must be 8 or 16 long'
+    for lx, kind in cols:
         for lz in range(lz0, lz1 + 1):
-            if lx == water_lx:
-                P.put(lx, -1, lz, 'water')
-                continue
-            P.put(lx, -1, lz, 'farmland')
-            for c0, c1, crop in crops:
-                if c0 <= lz <= c1:
-                    P.put(lx, 0, lz, crop)
+            k = lz - lz0
+            if kind in ('water', 'dirt'):
+                P.put(lx, -1, lz, kind)
+            elif kind in STEMS:
+                if k % 2 == 0:
+                    P.put(lx, -1, lz, 'farmland')
+                    P.put(lx, 0, lz, kind)
+                else:
+                    P.put(lx, -1, lz, 'dirt')
+                    if k % 4 == 1:
+                        P.put(lx, 0, lz, STEMS[kind])
+            else:
+                P.put(lx, -1, lz, 'farmland')
+                P.put(lx, 0, lz, kind)
+
+
+def check_crops(P):
+    """Script check of a module's crop beds. Counts farmland per crop (the
+    block on it); asserts each crop has a multiple of 8 (stems: of 4), no bare
+    farmland, every farmland block within HYDRATE (4, square) of water on the
+    same level, and a free fruit block (dirt / farmland / grass with nothing
+    or a grown fruit on it) beside every stem. Returns {crop: count}."""
+    cells = {(lx, lz) for lx in range(P.W) for lz in range(P.D)}
+    name = {c: (P.get(c[0], -1, c[1]).name if P.get(c[0], -1, c[1]) else None)
+            for c in cells}
+    water = [c for c in cells if name[c] == 'water']
+    counts = {}
+    for (lx, lz) in sorted(cells):
+        if name[(lx, lz)] != 'farmland':
+            continue
+        top = P.get(lx, 0, lz)
+        assert top is not None, f'bare farmland at ({lx}, {lz})'
+        crop = top.name
+        assert crop in CROP_LABEL, f'{crop} on farmland at ({lx}, {lz})'
+        counts[crop] = counts.get(crop, 0) + 1
+        assert any(max(abs(wx - lx), abs(wz - lz)) <= HYDRATE for wx, wz in water), \
+            f'farmland ({lx}, {lz}) out of hydration range'
+        if crop in STEMS:
+            free = []
+            for nx, nz in ((lx + 1, lz), (lx - 1, lz), (lx, lz + 1), (lx, lz - 1)):
+                up = P.get(nx, 0, nz)
+                if name.get((nx, nz)) in FRUIT_GROUND and (up is None or up.name in
+                                                          STEMS.values()):
+                    free.append((nx, nz))
+            assert free, f'{crop} at ({lx}, {lz}) has no free block for the fruit'
+    for crop, n in counts.items():
+        step = CROP_ROW // 2 if crop in STEMS else CROP_ROW
+        assert n % step == 0, f'{crop}: {n} farmland, not a multiple of {step}'
+    return counts
+
+
+def crop_text(counts, crop):
+    n = counts[crop]
+    return f'{CROP_LABEL[crop]} x{n}' + (' (stems)' if crop in STEMS else '')
 
 
 def animal(P, lx, lz, kind, facing='-z', dy=0):
@@ -345,16 +413,23 @@ def fence_line(P, lx0, lz0, lx1, lz1, gate_at=(), gate_axis=None):
 
 
 # ================================================================ 16 x 16 modules
+CROP_COLS = [(1, 'wheat'), (2, 'wheat'), (3, 'water'), (4, 'carrots'), (5, 'carrots'),
+             (6, 'pumpkin_stem'), (9, 'melon_stem'), (10, 'potatoes'), (11, 'potatoes'),
+             (12, 'water'), (13, 'beetroots'), (14, 'beetroots')]   # 16 x 16 crop farm and grange
+
+
 def crop_farm(w, x0, z0, g, p):
-    """Field plot: two hydrated beds (wheat, carrots, potatoes, beetroot),
-    central path, tool shed with slate roof, composters."""
+    """Field plot: rows of 8 (USER: 8 or 16 of each crop) either side of the
+    central path, z 2..9: wheat, carrots, potatoes and beetroot 2 rows each
+    (16), a pumpkin row and a melon row by the path (4 stems each), water
+    channels at x 3 and x 12. Tool shed with slate roof, composters, stores."""
     P = Plot(w, x0, z0, g)
     ground(P)
     enc = enclosure(P, p, 'wall')
     surface(P, 7, 8, 1, 14, 'dirt_path')                 # central path
     surface(P, 1, 6, 11, 11, 'dirt_path')                # cross path to the stores
-    bed(P, 1, 6, 2, 10, 3, [(2, 6, 'wheat'), (7, 10, 'carrots')])
-    bed(P, 9, 14, 2, 10, 12, [(2, 6, 'potatoes'), (7, 10, 'beetroots')])
+    za, zb = CROP_Z
+    crop_rows(P, za, zb, CROP_COLS)
     ridge = shed(P, 9, 13, 11, 14, ('-x', 9, 12), axis='z', windows=[(11, 11, 'x')])
     for lx in (2, 3, 4):
         P.put(lx, 0, 12, 'composter')
@@ -367,23 +442,91 @@ def crop_farm(w, x0, z0, g, p):
         P.put(lx, 0, 6, 'oak_fence')
         P.put(lx, 1, 6, 'oak_fence')
         P.put(lx, 2, 6, 'lantern')
+    c = check_crops(P)
     return dict(
-        name='Crop farm', size='16 x 16',
+        name='Crop farm', size='16 x 16', crops=c,
+        herd=f'4 crops x{c["wheat"]}, pumpkin + melon x{c["pumpkin_stem"]} stems',
         labels=[('Gate: chiseled keystones, lantern piers', P.pt(8, 4.5, 0), 'right'),
-                ('Wheat', P.pt(5.5, 0.5, 5.5), 'right'),
-                ('Carrots', P.pt(5.5, 0.5, 9.5), 'left'),
-                ('Water channel (hydrates 4 each side)', P.pt(3.5, 0, 8.5), 'left'),
-                ('Potatoes', P.pt(13.5, 0.5, 5.5), 'right'),
-                ('Beetroot', P.pt(10.5, 0.5, 9.5), 'right'),
+                (crop_text(c, 'wheat'), P.pt(2.5, 0.5, 5.5), 'left'),
+                (crop_text(c, 'carrots'), P.pt(4.5, 0.5, 6.5), 'left'),
+                (crop_text(c, 'pumpkin_stem'), P.pt(6.5, 0.3, 8.5), 'left'),
+                (crop_text(c, 'melon_stem'), P.pt(9.5, 0.3, 6.5), 'right'),
+                (crop_text(c, 'potatoes'), P.pt(11.5, 0.5, 6.5), 'right'),
+                (crop_text(c, 'beetroots'), P.pt(14.5, 0.5, 5.5), 'right'),
+                ('Water channels (hydrate 4 each side)', P.pt(12.5, 0, 9.5), 'right'),
                 ('Tool shed, slate roof', P.pt(11.5, ridge - g - 1.5, 12), 'right'),
                 ('Composters (bone meal)', P.pt(3.5, 1, 12), 'left'),
-                ('Corner pier, accent cap', P.pt(0, WALL_H + 2, 0), 'left'),
-                ('Seam slot (knock-out panel)', P.pt(0, 1.5, 7.5), 'left'),
+                ('Corner pier, accent cap', P.pt(1, WALL_H + 2, P.D - 1), 'left'),
+                ('Seam slot (knock-out panel)', P.pt(0, 0.3, 7.5), 'left'),
                 ('Low stone wall, slab cap', P.pt(13, 2.5, 0), 'right')],
-        mechanics=['Farmland hydration: every farmland block within 4 of water',
+        mechanics=['Rows of 8: 16 farmland per crop, 4 pumpkin and 4 melon stems',
+                   'Farmland hydration: every farmland block within 4 of water',
+                   'Pumpkin / melon stems on every other block: the fruit grows on '
+                   'the free dirt between',
                    'Light 9+ for growth at night: lanterns on posts in the channels',
-                   'Composters turn surplus crops into bone meal',
-                   'Closed fence gates keep mobs out; trampling is blocked by the wall'],
+                   'Composters turn surplus crops into bone meal'],
+        enc=enc, **kit_keys(P, enc))
+
+
+FIELD_COLS = [(2, 'dirt'), (3, 'pumpkin_stem'), (4, 'water'), (5, 'melon_stem'), (6, 'dirt'),
+              (10, 'wheat'), (11, 'carrots'), (12, 'water'), (13, 'potatoes'),
+              (14, 'beetroots')]   # stems on the -x side, the four crops on the +x side
+
+
+def crop_field(w, x0, z0, g, p):
+    """16 x 32 (two plots deep): the large crop module. Rows of 16 (USER: 16
+    of each crop), z 2..17: wheat, carrots, potatoes and beetroot 16 each on
+    the right (+x); a pumpkin row and a melon row (8 stems each) either side
+    of a channel, with free dirt rows outside them, on the left. A farm store behind: tool and seed shed,
+    composters, hay, barrels, the harvest of pumpkins and melons."""
+    P = Plot(w, x0, z0, g, nx=1, nz=2)
+    ground(P)
+    enc = enclosure(P, p, 'wall')
+    za, zb = FIELD_Z
+    surface(P, 7, 8, 1, P.D - 2, 'dirt_path')            # central path
+    surface(P, 1, 14, zb + 2, zb + 2, 'dirt_path')        # cross path behind the rows
+    crop_rows(P, za, zb, FIELD_COLS)
+    # store yard behind the rows
+    ridge = shed(P, 9, 13, 25, 29, ('-x', 9, 27), axis='z', windows=[(11, 25, 'x')])
+    for lx in (2, 3, 4):
+        P.put(lx, 0, 22, 'composter')
+    P.put(1, 0, 28, 'hay_block'); P.put(2, 0, 28, 'hay_block'); P.put(1, 1, 28, 'hay_block')
+    P.put(1, 0, 27, 'barrel'); P.put(1, 0, 26, 'barrel'); P.put(1, 1, 27, 'barrel')
+    P.put(5, 0, 29, 'chest', facing='+x')
+    for lx, lz, f in ((10, 21, 'pumpkin'), (11, 21, 'pumpkin'), (10, 22, 'pumpkin'),
+                      (12, 21, 'melon'), (13, 21, 'melon'), (12, 22, 'melon')):
+        P.put(lx, 0, lz, f)                               # the harvest, stacked by the shed
+    P.put(10, 1, 21, 'pumpkin'); P.put(12, 1, 21, 'melon')
+    for lz in (5, 10, 15):                                # lanterns on the verge (x 9)
+        lantern_post(P, 9, lz)
+    lantern_post(P, 9, 1)
+    lantern_post(P, 6, 24)
+    for lx, lz in ((4, 9), (12, 9)):                      # lanterns on posts in the channels
+        P.put(lx, 0, lz, 'oak_fence')
+        P.put(lx, 1, lz, 'oak_fence')
+        P.put(lx, 2, lz, 'lantern')
+    c = check_crops(P)
+    return dict(
+        name='Crop field', size='16 x 32 (two plots deep)', crops=c,
+        herd=f'4 crops x{c["wheat"]}, pumpkin + melon x{c["pumpkin_stem"]} stems',
+        labels=[('Gate: chiseled keystones, lantern piers', P.pt(8, 4.5, 0), 'right'),
+                (crop_text(c, 'wheat'), P.pt(10.5, 0.5, 17.5), 'right'),
+                (crop_text(c, 'carrots'), P.pt(11.5, 0.5, 12.5), 'right'),
+                (crop_text(c, 'beetroots'), P.pt(14.5, 0.5, 7.5), 'right'),
+                (crop_text(c, 'potatoes'), P.pt(13.5, 0.5, 4.5), 'right'),
+                (crop_text(c, 'pumpkin_stem'), P.pt(3.5, 0.4, 12.5), 'left'),
+                (crop_text(c, 'melon_stem'), P.pt(5.5, 0.4, 8.5), 'left'),
+                ('Free dirt rows for the fruit', P.pt(6.5, 0, 5.5), 'left'),
+                ('Water channels (hydrate 4 each side)', P.pt(4.5, 0, 14.5), 'left'),
+                ('Tool + seed shed, slate roof', P.pt(11.5, ridge - g - 1.5, 27), 'right'),
+                ('Harvest: pumpkins, melons', P.pt(11.5, 1, 21.5), 'right'),
+                ('Composters, hay, barrels', P.pt(3, 1, 22.5), 'left'),
+                ('Seam pier between the two plots', P.pt(0, 3, 16), 'left')],
+        mechanics=['Rows of 16: 16 farmland per crop, 8 pumpkin and 8 melon stems',
+                   'Farmland hydration: every farmland block within 4 of water',
+                   'Stems on every other block; fruit grows on the dirt between and '
+                   'on the free dirt rows',
+                   'Light 9+ for growth at night: lanterns on the verge and in the channels'],
         enc=enc, **kit_keys(P, enc))
 
 
@@ -439,13 +582,14 @@ def herd(P, kind, spots):
 
 
 def raised_coop(P, lx0, lz0):
-    """Hen house raised on spruce-log stilts. Body COOP x COOP at lx0.., lz0..:
-    stilts y 0..COOP_LEGS-1 (hens shelter underneath), a spruce floor row at
-    y COOP_LEGS, stone walls (cobble base) for SHED_H rows above it, slate gable
-    with a 1-block overhang. A 2-wide slab ramp climbs +x to the pop hole on
-    the -x face; a ladder on the -z face reaches the keeper's door; the nest
-    boxes project from the -z face over hoppers that feed an egg chest.
-    Returns label points."""
+    """Hen house raised 1 block (USER) on short spruce-log posts. Body
+    COOP x COOP at lx0.., lz0..: posts y 0..COOP_LEGS-1, a spruce floor row at
+    y COOP_LEGS (walks at COOP_LEGS + 1), stone walls (cobble base) for SHED_H
+    rows above it, slate gable with a 1-block overhang. A 2-wide ramp of
+    2 * walk - 1 slab half-steps climbs +x to the pop hole on the -x face (the
+    floor is the last half-step); a ladder on the -z face reaches the keeper's
+    door; the nest boxes project from the -z face over hoppers, with the egg
+    chests under the hoppers on the ground. Returns label points."""
     w = P.w
     n = COOP - 1
     lx1, lz1 = lx0 + n, lz0 + n
@@ -455,7 +599,7 @@ def raised_coop(P, lx0, lz0):
             if lx == lx0 + n // 2 and lz == lz0 + n // 2:
                 continue
             P.fill(lx, 0, lz, lx, fl - 1, lz, 'spruce_log')
-    P.put(lx0 + 1, 0, lz0, 'spruce_log'); P.put(lx0 + 1, 1, lz0, 'spruce_log')   # ladder post
+    P.fill(lx0 + 1, 0, lz0, lx0 + 1, fl - 1, lz0, 'spruce_log')           # ladder post
     P.fill(lx0, fl, lz0, lx1, fl, lz1, 'spruce_planks')
     wy = fl + 1
     x0, y0, z0 = P.at(lx0, wy, lz0)
@@ -464,9 +608,11 @@ def raised_coop(P, lx0, lz0):
     K.band(w, x0, x1, z0, z1, y0, K.BASE)
     for lz in (lz0 + 2, lz0 + 3):                          # pop hole, 2 wide, 1 high
         P.clear(lx0, wy, lz, lx0, wy, lz)
-    # slab ramp up to the pop hole: half a block per step, fence trestles below
-    for k in range(2 * wy):
-        lx = lx0 - 2 * wy + k
+    # slab ramp up to the pop hole: half a block per step, fence trestles below;
+    # the floor in the pop hole is the last half-step
+    steps = 2 * wy - 1
+    for k in range(steps):
+        lx = lx0 - steps + k
         h = (k + 1) / 2                                    # top surface after this step
         dy = math.ceil(h) - 1
         half = 'top' if h == int(h) else 'bottom'
@@ -487,7 +633,8 @@ def raised_coop(P, lx0, lz0):
         P.clear(lx, wy, lz0, lx, wy, lz0)                  # opening into the nest box
         P.put(lx, fl, lz0 - 1, 'hopper')
         P.put(lx, fl - 1, lz0 - 1, 'chest', facing='-z')
-        P.fill(lx, 0, lz0 - 1, lx, fl - 2, lz0 - 1, K.BASE)
+        if fl >= 2:
+            P.fill(lx, 0, lz0 - 1, lx, fl - 2, lz0 - 1, K.BASE)
         P.put(lx, wy + 1, lz0 - 1, K.TRIM_SLAB)            # nest-box lid
     for lx in (nl[0] - 1, nl[1] + 1):                      # nest-box side walls
         P.put(lx, wy, lz0 - 1, K.BODY)
@@ -498,8 +645,9 @@ def raised_coop(P, lx0, lz0):
                          overhang=1, ridge=K.SLATE)
     return dict(ridge=ridge, nest=P.pt(nl[0] + 0.5, wy + 0.5, lz0 - 1),
                 chest=P.pt(nl[1] + 0.5, fl - 0.5, lz0 - 1),
-                ramp=P.pt(lx0 - 3, 1.5, lz0 + 3), ladder=P.pt(dlx + 0.5, 1.5, lz0 - 1),
-                stilts=P.pt(lx1, 1, lz0), roof=P.pt(lx0 + 2.5, ridge - P.g - 1.5, lz0 + 1))
+                ramp=P.pt(lx0 - steps / 2, wy / 2 + 0.2, lz0 + 3),
+                ladder=P.pt(dlx + 0.5, 0.7, lz0 - 0.15),
+                stilts=P.pt(lx0 + 0.5, fl / 2, lz0), roof=P.pt(lx0 + 2.5, ridge - P.g - 1.5, lz0 + 1))
 
 
 # ================================================================ 16 x 16 livestock modules
@@ -632,8 +780,8 @@ def pig_pen(w, x0, z0, g, p):
 
 
 def chicken_coop(w, x0, z0, g, p):
-    """Chicken coop plot: a stone hen house raised on spruce stilts with a slab
-    ramp and a keeper's ladder, nest boxes over hoppers into an egg chest, the
+    """Chicken coop plot: a stone hen house raised 1 block on short spruce posts
+    with a short slab ramp and a keeper's ladder, nest boxes over hoppers into an egg chest, the
     whole plot a fenced chicken run with a dust bath, feeder and water;
     airlock entrance."""
     P = Plot(w, x0, z0, g)
@@ -655,18 +803,18 @@ def chicken_coop(w, x0, z0, g, p):
         labels=[('Outer gate + airlock', P.pt(8, 4.5, 0), 'right'),
                 ('Raised hen house, slate roof', c['roof'], 'right'),
                 ('Nest boxes on hoppers', c['nest'], 'right'),
-                ('Egg chest under the hoppers', c['chest'], 'right'),
+                ('Egg chests on the ground under the hoppers', c['chest'], 'right'),
                 ('Keeper\'s ladder + door', c['ladder'], 'right'),
-                ('Feeder (seeds) + water', P.pt(12.5, 1, 4), 'right'),
+                ('Water trough (feeder beside it)', P.pt(13.5, 1, 5.5), 'right'),
                 ('Slab ramp to the pop hole', c['ramp'], 'left'),
-                ('Spruce stilts: shade under the coop', P.pt(9, 1, 12), 'left'),
+                ('Short spruce posts: floor 1 block up', c['stilts'], 'left'),
                 ('Dust bath (gravel)', P.pt(5.5, 0, 8), 'left'),
                 (f'Run: {n} chickens', P.pt(6.5, 0.6, 7.5), 'left'),
                 ('Stone piers + oak fence on cobble sill', P.pt(0, 1.5, 4.5), 'left')],
         mechanics=['Hens lay eggs where they stand: on the hoppers in the nest boxes the '
                    'eggs drop straight into the chest',
-                   'Ramp of slabs (half-block steps) so hens can walk up; the keeper '
-                   'uses the ladder and door',
+                   'Floor 1 block up: a ramp of 3 slab half-steps for the hens; the '
+                   'keeper uses the 2-rung ladder and door',
                    'Breed with seeds; the fence on a sill (2.5) keeps them in',
                    'Airlock at the gate as in the pens'],
         enc=enc, **kit_keys(P, enc))
@@ -861,9 +1009,14 @@ def grange(w, x0, z0, g, p):
     ground(P)
     back = [(lx, P.D - 1) for lx in range(12, 30)]
     enc = enclosure(P, p, 'wall', gates=('-z',), skip=back)
-    # fields: x 2..13, two hydrated beds
-    bed(P, 2, 7, 2, 13, 4, [(2, 7, 'wheat'), (8, 13, 'carrots')])
-    bed(P, 8, 13, 2, 13, 11, [(2, 7, 'wheat'), (8, 13, 'potatoes')])
+    # fields: x 1..13, rows of 8 (z 2..9), as the crop farm with a 1-wide walk
+    # at x 7 in place of the 2-wide path
+    za, zb = GRANGE_Z
+    crop_rows(P, za, zb, [(lx - 1 if lx > 8 else lx, k) for lx, k in CROP_COLS])
+    surface(P, 7, 7, 1, 14, 'dirt_path')
+    for lx in (3, 11):                     # lanterns on posts in the channels
+        P.fill(lx, 0, 6, lx, 1, 6, 'oak_fence')
+        P.put(lx, 2, 6, 'lantern')
     # central path and farmyard
     surface(P, 15, 16, 1, 21, 'dirt_path')
     surface(P, 11, 20, 15, 21, 'gravel')
@@ -957,10 +1110,17 @@ def grange(w, x0, z0, g, p):
     lantern_post(P, 17, 2)
     lantern_post(P, 20, 15)
     lantern_post(P, 11, 15)
+    c = check_crops(P)
     return dict(
-        name='Grange (manor farmstead)', size='32 x 32 (four plots)',
+        name='Grange (manor farmstead)', size='32 x 32 (four plots)', crops=c,
+        herd=f'fields: 4 crops x{c["wheat"]}, pumpkin + melon x{c["pumpkin_stem"]} stems',
         labels=[('Main gate on the outward face', P.pt(16, 4.5, 0), 'right'),
-                ('Fields: two hydrated beds', P.pt(7, 0.5, 8), 'left'),
+                (crop_text(c, 'wheat'), P.pt(2.5, 0.5, 5.5), 'left'),
+                (crop_text(c, 'carrots'), P.pt(4.5, 0.5, 6.5), 'left'),
+                (crop_text(c, 'pumpkin_stem'), P.pt(6.5, 0.3, 8.5), 'left'),
+                (crop_text(c, 'melon_stem'), P.pt(8.5, 0.3, 6.5), 'right'),
+                (crop_text(c, 'potatoes'), P.pt(10.5, 0.5, 6.5), 'right'),
+                (crop_text(c, 'beetroots'), P.pt(13.5, 0.5, 5.5), 'right'),
                 ('Granary: staddles, 2-row floor', P.pt(20, 0.5, 6.5), 'right'),
                 ('Paddock: cows + sheep', P.pt(23.5, 1.2, 18.5), 'right'),
                 ('Farmyard + covered well', P.pt(15.5, 3.5, 18), 'left'),
@@ -969,7 +1129,8 @@ def grange(w, x0, z0, g, p):
                 ('Great barn, 2 storeys, hay loft at +6', P.pt(26, ridge - g - 4, 25),
                  'right'),
                 ('Seam piers mark the four plots', P.pt(0, 3, 16), 'left')],
-        mechanics=['Fields: farmland within 4 of the two channels',
+        mechanics=['Fields: rows of 8, 16 farmland per crop, 4 pumpkin and 4 melon '
+                   'stems; farmland within 4 of the two channels',
                    'Windmill and granary are dressing/storage (no vanilla milling)',
                    'Paddock with gate off the farmyard; well = infinite water source '
                    '(2 x 2 in the game; drawn 1 x 1 here)'],
@@ -1553,11 +1714,13 @@ def hut_plot(w, x0, z0, g, p):
 
 MODULES_16 = [('crop', crop_farm), ('cows', cow_pasture), ('sheep', sheep_pasture),
               ('pigs', pig_pen), ('coop', chicken_coop), ('bees', bee_garden)]
-MODULES_MULTI = [('barn', tithe_barn, (2, 1)), ('grange', grange, (2, 2)),
+MODULES_MULTI = [('field', crop_field, (1, 2)), ('barn', tithe_barn, (2, 1)),
+                 ('grange', grange, (2, 2)),
                  ('yard', livestock_yard, (2, 2))]
 # kit.MODULES format: key -> (builder, footprint in 16 x 16 cells (x, z), catalog entry)
 MODULES = {
     'crop': (crop_farm, (1, 1), 'Crop farm'),
+    'field': (crop_field, (1, 2), 'Crop field, 16 x 32'),
     'cows': (cow_pasture, (1, 1), 'Cow pasture'),
     'sheep': (sheep_pasture, (1, 1), 'Sheep pasture'),
     'pigs': (pig_pen, (1, 1), 'Pig pen'),

@@ -11,8 +11,8 @@ the 16 x 32 / 32 x 32 multi-plot footprints, which Derek asked for (USER).
   cobblestone base course, stone-brick stairs/slabs/walls and chiseled keystones,
   deepslate-tile (slate) roofs, dark oak doors. Farm dressing is extra: oak
   fences and fence gates, hay, barrels, chests, composters, cauldrons, hoppers,
-  ladders, oak slabs, spruce logs and planks (hen-house stilts and floor),
-  beehives, a bee nest, campfires, candles, a honey block, flowers, lanterns.
+  ladders, oak slabs, spruce logs and planks (hen-house posts and floor),
+  pumpkins and melons, beehives, a bee nest, campfires, candles, a honey block, flowers, lanterns.
 - **Farm style accents:** accent A goes only on the caps of the 2 x 2 corner piers
   and the two gate piers, the same way the wall bay keeps it to the coping.
   Light colourway = diorite caps, dark = deepslate-brick caps.
@@ -53,17 +53,42 @@ the 16 x 32 / 32 x 32 multi-plot footprints, which Derek asked for (USER).
   floor) is a 2-row slab at datum+4..5 and walks at datum+6. Windows are 2 rows
   at floor+1 and floor+2. Cart doors are 4 tall (the clear rows).
 - **Kit registry:** `kit.modules()` lists these builders next to the castle
-  modules (keys crop, cows, sheep, pigs, coop, bees, barn, grange, yard, and
+  modules (keys crop, cows, sheep, pigs, coop, bees, field, barn, grange, yard, and
   the tree farms: trees, tree_oak, tree_birch, tree_spruce, tree_dark_oak,
   hut; `farm_kit.MODULES`).
   Catalogue entry: "Farm and pen modules" in `catalog.md`.
+- **Crop beds (USER: "multiples of 8 for each crop, 8 or 16 of each";
+  pumpkins and melons half, "since it would need to be every other"):** crop
+  rows run along z and are 8 or 16 farmland long, so each crop gets 8 or 16
+  blocks. Pumpkin and melon stems stand on every other block of their row
+  (from the first block), with plain dirt between them for the fruit, so a
+  row of 8 holds 4 stems and a row of 16 holds 8. Water channels run the
+  length of the rows; every farmland block is within 4 of water.
+  **Script check** (`farm_kit.check_crops`, run by every builder with crop
+  rows and again by `farm_modules.py`, which prints the counts): farmland per
+  crop is a multiple of 8 (stems: of 4), no bare farmland, every farmland block
+  within 4 (square) of water on the same level, and every stem has a free
+  dirt / farmland / grass block beside it for the fruit.
 - **Multi-plot modules** have no seam walls inside. Where their plots meet on
   an outer side, a 2-wide seam pier marks the line. Each 16-block segment of an
   outer side keeps its own seam slot (local 7-8 and 23-24).
 
 ## 16 x 16 modules
 
-Derek's feedback (this round): keep the grange, the tithe barn + stable yard
+Derek's feedback (latest round, USER): "The chicken coop should just be 1
+block off the ground. I want farm plots that let me have multiples of 8 for
+each crop I grow. 8 or 16 of each, generally. Stuff like pumpkins or water
+melons would be half since it would need to be every other." So the hen house
+now stands 1 block up (both coops), the crop farm and the grange fields are
+rows of 8, and a new 16 x 32 **crop field** has rows of 16.
+
+| Module | Wheat | Carrots | Potatoes | Beetroot | Pumpkin stems | Melon stems | Farmland |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Crop farm (16 x 16) | 16 | 16 | 16 | 16 | 4 | 4 | 72 |
+| Crop field (16 x 32) | 16 | 16 | 16 | 16 | 8 | 8 | 80 |
+| Grange fields (32 x 32) | 16 | 16 | 16 | 16 | 4 | 4 | 72 |
+
+Derek's feedback (round before): keep the grange, the tithe barn + stable yard
 and the crop farm. Replace the shared animal pen with a full pen per species
 for large herds (or one big yard for all of them), a dedicated raised chicken
 coop, and a plot for bees and flowers. The old animal pen, orchard + apiary
@@ -71,16 +96,38 @@ and kitchen garden + hen house are retired.
 
 | Module | Colourway (shown) | What is in it | Minecraft mechanics |
 |---|---|---|---|
-| **Crop farm** (unchanged) | light | Two 6 x 9 beds, each with a water channel down the middle: wheat and carrots on the left, potatoes and beetroot on the right. Central path, tool shed 5 x 4 with slate roof, 3 composters, hay and barrels | Farmland hydration: every block is within 4 of water (checked by the builder). Lanterns on posts in the channels keep the light at 9+ for night growth. Composters turn surplus crops into bone meal. The wall stops mobs trampling the crops. |
+| **Crop farm** (rows of 8) | light | Rows of 8 along z (z 2..9) either side of the 2-wide central path (x 7..8). Left: wheat x 1..2, water channel x 3, carrots x 4..5, pumpkin stems x 6. Right: melon stems x 9, potatoes x 10..11, water channel x 12, beetroot x 13..14. **Wheat, carrots, potatoes and beetroot 16 each; pumpkins and melons 4 stems each** (stems at z 2, 4, 6, 8, the fruit on the dirt at z 3, 5, 7, 9). Tool shed 5 x 4 with slate roof (unchanged, it still fits behind the rows), 3 composters, hay and barrels | Farmland hydration: every block within 4 of water (script check; the stems at x 6 and x 9 are 3 from a channel). A stem grows its fruit on a free dirt, grass or farmland block beside it; here that is the dirt between the stems in its own row (the path beside it does not count). Lanterns on posts in the channels keep the light at 9+ for night growth. Composters turn surplus crops into bone meal. The wall stops mobs trampling the crops. |
 | **Cow pasture** | dark | The whole plot is open grass for **11 cows**. Airlock behind the gate, water trough of 4 cauldrons, corner byre with the hay store (5 hay, 2 barrels, chest), 2 lantern posts. Fence enclosure | Breed with wheat, milk with a bucket. About 170 grass blocks for the herd. Lanterns stop mob spawns in the field. |
 | **Sheep pasture** | dark | All grass, no paths, for **13 sheep** (one black). Airlock, water trough of 4 cauldrons, corner byre with hay, 2 lantern posts. **Shearing fold** on the -x side (4 x 4, fenced, gate to the field) with a wool chest, a barrel and wool | Sheep regrow wool by eating grass, so the field stays all grass. Lead a sheep into the fold with wheat and shear it there. Dye a sheep for coloured wool. |
 | **Pig pen** | light | **11 pigs**. Low stone wall. A 6 x 6 mud wallow with a water hole and trodden dirt round it, a feed trough (3 composters on a slab kerb), 2 water cauldrons, airlock, corner sty with hay, barrels and a chest | Breed with carrots, potatoes or beetroot. Mud is decoration (pigs don't need it). The sty keeps them dry. |
-| **Chicken coop** | light | A stone **hen house raised on spruce stilts** (5 x 5 body, 2 rows of stilts, spruce floor, 4 wall rows, slate roof). A 2-wide **oak-slab ramp** climbs to the pop hole; the keeper climbs a **ladder** to a door. Two **nest boxes** project from the front: hens sit on **hoppers** that drop the eggs into **egg chests** below. Fenced run for **13 chickens** (one on a nest), gravel dust bath, feeder (composter of seeds) and water, airlock | Hens lay where they stand, so on the hoppers the eggs go straight into the chests. Slab steps are half a block, so chickens can walk up. Breed with seeds. |
+| **Chicken coop** | light | A stone **hen house raised 1 block (USER) on short spruce posts** (5 x 5 body, 1 row of posts, spruce floor at y 1 so the hens walk at y 2, 4 wall rows, slate roof). A short 2-wide **oak-slab ramp** of 3 half-steps climbs to the pop hole; the keeper climbs a 2-rung **ladder** to a door. Two **nest boxes** project from the front: hens sit on **hoppers** (y 1, level with the floor) that drop the eggs into **egg chests standing on the ground** right under them (y 0), so eggs are still collected from the front of the coop. Fenced run for **13 chickens** (one on a nest), gravel dust bath, feeder (composter of seeds) and water, airlock | Hens lay where they stand, so on the hoppers the eggs go straight into the chests. Slab steps are half a block, so chickens can walk up. Breed with seeds. |
 | **Bees + flowers** | dark | No trees. A flower meadow in striped beds on a gravel cross of paths: **12 flower types** (red, orange, pink and white tulips, allium, oxeye daisy, dandelion, cornflower, poppy, lily of the valley, azure bluet, blue orchid). **6 beehives** over campfires with slab hoods (3 round the central crossing, a row of 3 on the back wall) and **1 bee nest** over a campfire. A bench, and a 4 x 5 stone **honey-and-candle hut** with a slate roof, barrels with candles, a chest and a honey block at its door. Fence enclosure so the beds show | A campfire under a hive calms the bees, so you can take honey bottles and honeycomb (shears) safely. Bees fly to flowers within about 22 blocks. Honeycomb makes candles. |
 
 ## Multi-plot specials (proposals)
 
-The tithe barn + stable yard and the grange are unchanged this round.
+Latest round: a new **crop field** (16 x 32); the grange fields are now rows
+of 8; the livestock yard's coop is 1 block up like the coop plot. The tithe
+barn + stable yard is unchanged.
+
+### Crop field: 16 x 32 (two plots deep) (`field`, `farm_kit.crop_field`)
+- **Rows of 16** along z (z 2..17), 16 of each crop (USER: "8 or 16 of each").
+- **Right (+x) bed:** wheat x 10, carrots x 11, water channel x 12, potatoes
+  x 13, beetroot x 14: **16 each**. Lantern posts on the grass verge at x 9.
+- **Left (-x) bed:** free dirt row x 2, pumpkin stems x 3, water channel x 4,
+  melon stems x 5, free dirt row x 6: **8 pumpkin and 8 melon stems** on
+  every other block (z 2, 4, ... 16); the fruit grows on the dirt between the
+  stems and on the dirt rows outside them. The stems are on the -x side, the
+  crops on the +x side, so the low wall nearest the camera hides only the dirt
+  rows.
+- **Central path** x 7..8 from the gate to the back, a cross path at z 19,
+  and a **store yard** behind the rows: tool and seed shed 5 x 5 with slate
+  roof (x 9..13, z 25..29, door -x), 3 composters, hay, barrels, a chest and
+  the harvest of pumpkins and melons stacked by the shed. Lanterns on posts
+  in both channels and on the verges.
+- Wall enclosure, castle gate at x 7..8; a seam pier marks the line between
+  the two plots on the outer sides (no seam wall inside).
+- **Mechanics:** every farmland block within 4 of water (script check); each
+  stem has free dirt beside it; light 9+ from the lanterns.
 
 ### Tithe barn + stable yard: 32 x 16 (two plots side by side)
 - **Tithe barn**, 18 x 9, one storey (6 rows of stone), open to a slate roof (45 degrees). Its back wall is
@@ -96,7 +143,12 @@ The tithe barn + stable yard and the grange are unchanged this round.
   hay bales breed and heal horses. The barn is bulk storage.
 
 ### Grange (manor farmstead): 32 x 32 (four plots)
-- **Fields** at front left: two hydrated beds of 6 x 12 (wheat, carrots, potatoes).
+- **Fields** at front left: rows of 8 (z 2..9), laid out as the crop farm with
+  a 1-wide walk at x 7 instead of the 2-wide path: wheat x 1..2, water x 3,
+  carrots x 4..5, pumpkin stems x 6, walk x 7, melon stems x 8, potatoes
+  x 9..10, water x 11, beetroot x 12..13. **Wheat, carrots, potatoes and
+  beetroot 16 each; pumpkins and melons 4 stems each.** Lanterns on posts in
+  both channels.
 - **Granary** at front right, 9 x 7, raised on staddle stones (stone-brick wall
   posts, 1 row) under a 2-row spruce floor slab (walks at datum+3), 4 clear rows
   of stone wall, slate roof, and a stone-stair flight up to a landing at the door.
@@ -109,7 +161,7 @@ The tithe barn + stable yard and the grange are unchanged this round.
   on the front face. Sail radius 5, so the sails stay inside the plot.
 - **Great barn** at back right, 18 x 9, 2 storeys (12 rows) with a hay-loft slab at
   4..5 (walks at datum+6) and loft windows at 7..8; back wall in the edge row; cart door.
-- **Mechanics:** fields are hydrated within 4. The windmill and granary are
+- **Mechanics:** fields are hydrated within 4 (script check). The windmill and granary are
   dressing and storage, because vanilla has no milling. In the game the well
   should be a 2 x 2 pool for an infinite water source; it is drawn 1 x 1 here.
 
@@ -128,8 +180,9 @@ airlock gate. That is still less wall, shelter and gate than four separate
 - **Cows** front left (8), trough and hay. **Pigs** front right (8), mud
   wallow with water, feed trough (composters), cauldrons. **Sheep** back left
   (9, one black), all grass, trough and hay. **Chickens** back right (10), the
-  same raised coop as the chicken-coop plot (stilts, slab ramp, ladder, nest
-  boxes on hoppers, egg chests), water and a feeder.
+  same raised coop as the chicken-coop plot (1 block up on short spruce
+  posts, 3-step slab ramp, ladder, nest boxes on hoppers, egg chests on the
+  ground under them), water and a feeder.
 - **Shared stone byre** x 12..19, z 23..31: one storey (6 rows), back wall in
   the edge row, gable facing the aisle with the 4-wide cart door at the aisle
   end, front buttress, hay and barrels inside, fence-gate doors in both side
@@ -268,22 +321,24 @@ counts of farm blocks.
 
 | Module | Size | Polished diorite | Deepslate bricks | Stone bricks (all kinds) | Cobblestone | Stone trim | Slate roof | Openings | Dressing | Other | Total |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Crop farm | 16 x 16 | 16 | 0 | 154 | 81 | 57 | 42 | 3 | 22 | 70 | 445 |
+| Crop farm | 16 x 16 | 16 | 0 | 154 | 81 | 57 | 42 | 3 | 22 | 65 | 440 |
+| Crop field | 16 x 32 (two plots deep) | 0 | 17 | 195 | 119 | 93 | 49 | 3 | 29 | 86 | 591 |
 | Cow pasture | 16 x 16 | 0 | 15 | 108 | 62 | 24 | 36 | 0 | 46 | 20 | 311 |
 | Sheep pasture | 16 x 16 | 0 | 15 | 108 | 62 | 24 | 36 | 0 | 57 | 26 | 328 |
 | Pig pen | 16 x 16 | 15 | 0 | 120 | 68 | 50 | 36 | 0 | 19 | 57 | 365 |
-| Chicken coop | 16 x 16 | 18 | 0 | 150 | 75 | 31 | 49 | 2 | 42 | 103 | 470 |
+| Chicken coop | 16 x 16 | 18 | 0 | 150 | 73 | 31 | 49 | 2 | 42 | 77 | 442 |
 | Bees + flowers | 16 x 16 | 0 | 18 | 122 | 74 | 34 | 20 | 3 | 40 | 186 | 497 |
 | Tithe barn + stable yard | 32 x 16 (two plots) | 18 | 0 | 712 | 146 | 68 | 243 | 5 | 40 | 24 | 1,256 |
-| Grange (manor farmstead) | 32 x 32 (four plots) | 16 | 18 | 1,451 | 226 | 133 | 352 | 18 | 92 | 291 | 2,597 |
-| Livestock yard | 32 x 32 (four plots) | 18 | 0 | 383 | 156 | 64 | 121 | 6 | 162 | 169 | 1,079 |
+| Grange (manor farmstead) | 32 x 32 (four plots) | 16 | 18 | 1,451 | 226 | 133 | 352 | 18 | 98 | 291 | 2,603 |
+| Livestock yard | 32 x 32 (four plots) | 18 | 0 | 383 | 154 | 64 | 121 | 6 | 162 | 143 | 1,051 |
 | Tree farm (four plots) | 32 x 32 (four plots) | 0 | 18 | 230 | 153 | 129 | 80 | 3 | 47 | 74 | 734 |
 | Oak plot (birch, spruce the same) | 16 x 32 (two plots deep) | 0 | 18 | 96 | 93 | 42 | 0 | 0 | 68 | 4 | 321 |
 | Dark oak plot | 16 x 32 (two plots deep) | 0 | 18 | 96 | 93 | 42 | 0 | 0 | 60 | 4 | 313 |
 | Logging hut plot | 16 x 16 | 18 | 0 | 166 | 83 | 58 | 80 | 4 | 19 | 109 | 537 |
 
-Crop yield per harvest: the crop farm holds 90 farmland blocks; the grange
-fields hold 120. Herds as drawn: cow pasture 11, sheep pasture 13, pig pen 11,
+Crop yield per harvest: the crop farm and the grange fields hold 72
+farmland blocks each (16 each of wheat, carrots, potatoes, beetroot, 4
+pumpkin and 4 melon stems); the crop field holds 80 (16 each, 8 + 8 stems). Herds as drawn: cow pasture 11, sheep pasture 13, pig pen 11,
 chicken coop 13, livestock yard 8 cows + 8 pigs + 9 sheep + 10 chickens.
 Tree farms: trees, leaves, saplings, podzol and coarse dirt count as terrain
 here; `out/farm_materials.md` has their raw counts per module and for the
@@ -299,9 +354,16 @@ six groves (logs, leaves, saplings, log piles, lanterns, kerb blocks).
 - Animals are drawn as low-poly block figures for legibility. They are not to scale.
   Herd sizes are what fits the drawing; in the game each pen holds many more
   (vanilla has no hard cap; entity cramming only bites at 24 in one block).
-- The hen house floor is one row of spruce planks on 2 rows of stilts, not
-  a 2-row slab (it is a light timber floor). Make it 2 rows if it should
-  follow the storey standard exactly; the ramp then needs 2 more steps.
+- The hen house floor is one row of spruce planks on 1 row of short posts
+  (USER: 1 block off the ground), not a 2-row slab (it is a light timber
+  floor). Eggs: the egg chests stand on the ground under the nest-box hoppers
+  (they still fit with the floor 1 up), opened from the front.
+- Crop beds: rows of 8 / 16 per crop as asked. Pumpkin and melon stems share
+  the dirt block between them for their fruit, which is a little slower than
+  giving each stem its own block; say if each stem should get its own fruit
+  block (fewer stems per row, or a dirt row beside each stem row as in the
+  crop field).
+- The crop farm's tool shed kept its size; the crop rows fit in front of it.
 - The corner shelter's roof caps the back-right corner pier instead of the
   accent slab. Say if the accent cap should show above the roof.
 - Shelter, airlock, fold, coop and hut sizes are estimates (constants at the

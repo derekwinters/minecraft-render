@@ -1,8 +1,8 @@
 """Farm plots and animal pens for the modular castle (optional plots).
 
 Six 16 x 16 modules (crop farm, cow pasture, sheep pasture, pig pen,
-chicken coop, bees + flowers) and three multi-plot modules (tithe barn +
-stable yard, grange, livestock yard), built by farm_kit.py from the castle's
+chicken coop, bees + flowers) and four multi-plot modules (crop field,
+tithe barn + stable yard, grange, livestock yard), built by farm_kit.py from the castle's
 material list (kit.py). Everything is a PROPOSAL; sizes are ESTIMATE unless
 marked USER (16 x 16 plot, and the 16 x 32 / 32 x 32 multi-plot footprints,
 are USER).
@@ -10,13 +10,17 @@ are USER).
     python -m blockrender scenes/modular-castle/farm_modules.py
 
 Writes, in out/:
-    farm_<key>_iso.png      each module alone, labelled (crop, cows, sheep,
-                            pigs, coop, bees, barn, grange, yard)
-    farm_compare.png        all nine at one scale, with sizes and herds
+    farm_<key>_iso.png      each module alone, labelled (crop, field, cows,
+                            sheep, pigs, coop, bees, barn, grange, yard)
+    farm_compare.png        all ten at one scale, with sizes, herds and crops
     farm_site_iso.png       sheep pasture, crop farm, cow pasture, pig pen and
                             tithe barn on the vision hill next to the castle
     farm_site_closeup.png   close-up of the farm column
-    farm_materials.md       block counts per module
+    farm_materials.md       block counts per module, farmland per crop
+
+Crop check (farm_kit.check_crops, run by every builder with crop rows and
+again here): farmland per crop a multiple of 8 (stems: of 4), every farmland
+block within 4 of water, a free fruit block beside every stem.
 """
 import os
 import sys
@@ -36,7 +40,7 @@ from blockrender.render import BG, INK, font  # noqa: E402
 OUT = 'out'
 PAD = 2                     # grass round each standalone module
 COLOURWAY = {               # ESTIMATE: alternate colourways so neighbours differ
-    'crop': 'light', 'cows': 'dark', 'sheep': 'dark', 'pigs': 'light', 'coop': 'light',
+    'crop': 'light', 'field': 'dark', 'cows': 'dark', 'sheep': 'dark', 'pigs': 'light', 'coop': 'light',
     'bees': 'dark', 'barn': 'light', 'grange': 'dark', 'yard': 'light',
     'trees': 'dark', 'tree_oak': 'dark', 'tree_birch': 'light', 'tree_spruce': 'light',
     'tree_dark_oak': 'dark', 'hut': 'light',   # as tree_farms.py
@@ -107,7 +111,7 @@ def compare_sheet(results):
         tmp = f'{OUT}/_tiles/farm_{key}.png'
         render(w, iso('front-left', pitch=MODULE_PITCH), tmp, scale=COMPARE_SCALE)
         tiles[key] = Image.open(tmp).convert('RGB')
-    rows = [['crop', 'cows', 'sheep', 'pigs', 'coop', 'bees'], ['barn', 'grange', 'yard']]
+    rows = [['crop', 'cows', 'sheep', 'pigs', 'coop', 'bees'], ['field', 'barn', 'grange', 'yard']]
     margin, gap, title_h, head_h = 40, 30, 118, 90
     row_w = [sum(tiles[k].width for k in r) + gap * (len(r) - 1) for r in rows]
     row_h = [max(tiles[k].height for k in r) + title_h for r in rows]
@@ -118,13 +122,15 @@ def compare_sheet(results):
             'Animal plots: a double-gate airlock behind the main gate, so only one gate is '
             'ever open; pastures are open grass with a slate-roofed shelter in one corner.',
             'Multi-plot modules have no seam walls inside; a seam pier marks where their '
-            'plots meet. Nothing overhangs a plot edge.']
+            'plots meet. Nothing overhangs a plot edge.',
+            'Crop rows are 8 or 16 long: 8 or 16 farmland per crop; pumpkins and melons '
+            'have a stem on every other block (4 or 8 stems), fruit on the dirt between.']
     foot_h = 30 + 34 * len(foot)
     W = 2 * margin + max(row_w)
     H = 2 * margin + head_h + sum(row_h) + gap + foot_h
     sheet = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(sheet)
-    d.text((margin, margin), 'Castle farm plots: six 16 x 16 modules and three multi-plot '
+    d.text((margin, margin), 'Castle farm plots: six 16 x 16 modules and four multi-plot '
            'specials (same scale)', font=font(44), fill=INK)
     y = margin + head_h
     for r, h in zip(rows, row_h):
@@ -194,7 +200,7 @@ def site_view():
            title='Farm plots on the castle hill: sheep pasture, crop farm, cow pasture, pig pen, '
                  'tithe barn')
     close = [
-        L('Crop farm (0,1), light: wheat, carrots, potatoes, beetroot', (14, 11.5, 30), 'left'),
+        L('Crop farm (0,1), light: 4 crops x16, pumpkins + melons x4', (14, 11.5, 30), 'left'),
         L('Tool shed, slate roof', (19.5, 16.5, 37), 'right'),
         L('Cow pasture (0,2), dark: open grass, airlock gate', (13, 13.5, 47), 'left'),
         L('Corner byre on the back edge rows', (19, 17.5, 52), 'right'),
@@ -221,7 +227,8 @@ def materials_md(results):
         gr = K.grouped(c)
         rows.append(f'| {info["name"]} | {info["size"]} | ' +
                     ' | '.join(f'{gr[c]:,}' for c in cols) + ' |')
-    farm = ['farmland', 'water', 'wheat', 'carrots', 'potatoes', 'beetroots', 'mud',
+    farm = ['farmland', 'water', 'wheat', 'carrots', 'potatoes', 'beetroots', 'pumpkin_stem',
+            'melon_stem', 'pumpkin', 'melon', 'mud',
             'composter', 'beehive', 'bee_nest', 'campfire', 'honey_block', 'candle',
             'oak_fence', 'oak_fence_gate', 'oak_slab', 'ladder', 'hopper', 'chest',
             'water_cauldron', 'hay_block', 'barrel', 'white_wool', 'spruce_log', 'spruce_planks',
@@ -252,7 +259,20 @@ def materials_md(results):
     for n in tree_blocks:
         trows.append(f'| {n} | ' + ' | '.join(str(traw[k].get(n, 0) or '-') for k in traw)
                      + ' |')
+    crop_keys = [k for k in results if results[k][1].get('crops')]
+    crops = list(F.CROP_LABEL)
+    crows = ['| Module | ' + ' | '.join(F.CROP_LABEL[c] + (' (stems)' if c in F.STEMS else '')
+                                       for c in crops) + ' | Farmland |',
+             '|---|' + '---:|' * (len(crops) + 1)]
+    for k in crop_keys:
+        c = results[k][1]['crops']
+        crows.append(f'| {results[k][1]["name"]} | ' + ' | '.join(str(c.get(n, '-'))
+                     for n in crops) + f' | {sum(c.values())} |')
     md = ['# Farm modules: block counts', '',
+          '## Farmland per crop (checked: multiples of 8, stems of 4, all hydrated)', '',
+          'One crop or stem per farmland block. Pumpkin and melon stems stand on every '
+          'other block of their row with free dirt between for the fruit.', '',
+          '\n'.join(crows), '',
           'Counted from farm_modules.py with kit.count / kit.grouped (terrain excluded: '
           'natural stone, dirt, grass, paths, farmland, wheat, water, trees). New crops, '
           'animals and farm blocks fall under "Other". A door counts once. All sizes are '
@@ -269,8 +289,21 @@ def materials_md(results):
     print('\n'.join(frows))
 
 
+def check_crops(results):
+    """Re-run the crop check on every module and print farmland per crop."""
+    for key, (w, info, p) in results.items():
+        if not info.get('crops'):
+            continue
+        fn, (nx, nz) = builders()[key]
+        c = F.check_crops(F.Plot(w, 0, 0, 0, nx, nz))
+        assert c == info['crops'], key
+        print(f'crops ok: {info["name"]}: ' +
+              ', '.join(f'{F.CROP_LABEL[n]} {c[n]}' for n in F.CROP_LABEL if n in c))
+
+
 def main():
     results = module_renders()
+    check_crops(results)
     compare_sheet(results)
     materials_md(results)
     site_view()

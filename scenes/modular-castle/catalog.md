@@ -204,7 +204,7 @@ to g.
 
 ## Farm and pen modules (`farm_kit.py`, listed in `kit.modules()`)
 
-Optional plots: six 16 x 16 modules, three multi-plot modules and the tree
+Optional plots: six 16 x 16 modules, four multi-plot modules and the tree
 farms (a 32 x 32 tree farm, 16 x 32 tree plots and a 16 x 16 logging-hut
 plot; species groves outside the castle are a site option, not a module). Builders
 take the same arguments as the castle builders, `(w, cx0, cz0, g, p)`, and
@@ -219,7 +219,7 @@ on a multi-plot side) and y is relative to g.
 
 | Item | Value |
 |---|---|
-| Materials | the castle list: stone-brick body (weathered mix), cobblestone base, stone-brick stairs, slabs and walls, chiseled keystones, slate roofs, dark oak doors. Farm dressing is extra: oak fences and fence gates, hay, barrels, chests, composters, cauldrons, hoppers, ladders, oak slabs, beehives, a bee nest, campfires, candles, a honey block, flowers, lanterns, spruce planks (granary floor, hen-house floor) and spruce logs (hen-house stilts) |
+| Materials | the castle list: stone-brick body (weathered mix), cobblestone base, stone-brick stairs, slabs and walls, chiseled keystones, slate roofs, dark oak doors. Farm dressing is extra: oak fences and fence gates, hay, barrels, chests, composters, cauldrons, hoppers, ladders, oak slabs, beehives, a bee nest, campfires, candles, a honey block, flowers, lanterns, spruce planks (granary floor, hen-house floor) and spruce logs (hen-house posts), pumpkins and melons |
 | Style: accent A | ONLY on the caps of the 2 x 2 corner piers (A slab) and the two gate piers (A block), like the wall bay keeps it to the coping |
 | Style: accent B | none, except the grange windmill's top band |
 | Colourways | as the castle. Neighbouring plots get different colourways |
@@ -231,7 +231,8 @@ on a multi-plot side) and y is relative to g.
 | Main gate | on the outward (front, z = 0) face at x 7..8 (x 15..16 on a 32-wide front). Piers at x 6 and 9 (14 and 17): cobble y 0, stone y 1..3, accent A y 4, lantern y 5. Leaves: oak fence gates at y 0; stair springers y 3, chiseled keystone pair y 4, slab y 5; path below |
 | Seam slots | every other side, at local 7..8 of each 16 segment (and 23..24 on a 32 side): a cobblestone knock-out panel, y 0..1, between piers (local 6 and 9) that carry a chiseled marker at y 1 and a slab cap at y 3. To join a neighbour, knock out both panels; add a step if the datums differ |
 | Nothing crosses a seam | a building whose back wall stands in the edge row has no roof overhang on that side; every block stays inside the module (checked by script) |
-| Vertical standard | outbuildings (tool shed, corner shelters, honey hut, granary body): one ground storey of 4 clear rows, y 0..3, open to the roof, which starts at y 4. Raised hen house: stilts y 0..1, a 1-row spruce floor y 2 (walks at y 3), 4 wall rows y 3..6, roof from y 7. Barns, stable range, windmill: whole storeys of 6 rows; an upper floor is a 2-row slab at y 4..5 and walks at y 6. Windows 2 rows at floor + 1, + 2. Cart doors 4 tall (y 0..3), so they fit under a loft slab |
+| Vertical standard | outbuildings (tool shed, corner shelters, honey hut, granary body): one ground storey of 4 clear rows, y 0..3, open to the roof, which starts at y 4. Raised hen house (USER: 1 block off the ground): short posts y 0, a 1-row spruce floor y 1 (walks at y 2), 4 wall rows y 2..5, roof from y 6. Barns, stable range, windmill: whole storeys of 6 rows; an upper floor is a 2-row slab at y 4..5 and walks at y 6. Windows 2 rows at floor + 1, + 2. Cart doors 4 tall (y 0..3), so they fit under a loft slab |
+| Crop beds | USER: "multiples of 8 for each crop, 8 or 16 of each"; pumpkins and melons half ("every other"). Crop rows run along z and are 8 or 16 farmland long (farmland y -1, crop y 0), so each crop gets 8 or 16 blocks. Pumpkin / melon stems stand on every other block of their row (from its first block) with dirt between for the fruit: 4 stems in a row of 8, 8 in a row of 16. Water channels run the length of the rows. Script check `farm_kit.check_crops` (every builder with crop rows, and `farm_modules.py`): farmland per crop a multiple of 8 (stems: of 4), no bare farmland, every farmland block within 4 (square) of water on the same level, a free dirt / farmland / grass block beside every stem |
 | Foundations | as the castle (`castle_site.py`): **plinth** (cobblestone down to the natural ground, buttresses at 3+) or **cut** pad. The whole module, multi-plot ones included, sits on one datum g. In the site view: sheep pasture cell (0, 0) g 7, crop farm (0, 1) g 11, cow pasture (0, 2) g 12, pig pen (0, 3) g 9, tithe barn cells (2..3, 0) g 7, all plinths |
 
 ### Crop farm, 16 x 16 (`crop`, `farm_kit.crop_farm`)
@@ -239,11 +240,12 @@ on a multi-plot side) and y is relative to g.
 | Item | Value |
 |---|---|
 | Enclosure | wall; gate on the front at x 7..8; seam slots on the -x, +x and back sides |
-| Beds | two 6 x 9 beds, x 1..6 and x 9..14, z 2..10, farmland at y -1. Water channels at x 3 and x 12 (every block within 4). Left: wheat z 2..6, carrots z 7..10. Right: potatoes z 2..6, beetroot z 7..10 |
+| Beds | rows of 8, z 2..9, farmland at y -1. Left: wheat x 1..2, water channel x 3, carrots x 4..5, pumpkin stems x 6. Right: melon stems x 9, potatoes x 10..11, water channel x 12, beetroot x 13..14. Stems at z 2, 4, 6, 8, dirt at z 3, 5, 7, 9 for the fruit (two drawn grown in each row). Every block within 3 of a channel |
+| Crop counts | wheat 16, carrots 16, potatoes 16, beetroot 16, pumpkins 4 stems, melons 4 stems (72 farmland; script check) |
 | Paths | central x 7..8, z 1..14; cross path x 1..6, z 11 |
 | Tool shed | x 9..13, z 11..14, walls y 0..3 (cobble base y 0), door on the -x face at (9, 12) with a chiseled lintel at y 2, window (11, 11) at y 1..2, slate gable along z from y 4, ridge y 7 |
 | Dressing | 3 composters x 2..4 at z 12; hay and barrels at z 13; lantern posts at (6, 1), (9, 1), (6, 11) and on posts in both channels at z 6 |
-| Minecraft mechanics | farmland hydrates within 4 of water; lanterns keep the light at 9+ for growth at night; composters turn surplus crops into bone meal; the wall and closed gates keep mobs from trampling the crops |
+| Minecraft mechanics | farmland hydrates within 4 of water; a stem grows its fruit on a free dirt, grass or farmland block beside it (the dirt between the stems; the path does not count); lanterns keep the light at 9+ for growth at night; composters turn surplus crops into bone meal; the wall and closed gates keep mobs from trampling the crops |
 
 ### Cow pasture, 16 x 16 (`cows`, `farm_kit.cow_pasture`)
 
@@ -287,10 +289,10 @@ on a multi-plot side) and y is relative to g.
 | Item | Value |
 |---|---|
 | Enclosure | fence (the whole plot is the run); gate and airlock as the cow pasture; seam slots on the other three sides |
-| Hen house | raised, body x 9..13, z 9..13. Spruce-log stilts y 0..1 at x 9, 11, 13 by z 9, 11, 13 (not the centre) and a ladder post (10, 9). Spruce-plank floor y 2 (walks at y 3). Stone walls y 3..6, cobble base course y 3. Slate gable along x from y 7, overhang 1. Window on the -x face at z 10, y 4 |
-| Ramp | 2 wide (z 11..12), oak slabs climbing +x from x 3 (bottom slab y 0) to x 8 (top slab y 2), half a block per step, spruce-fence trestles below; pop hole (9, 3, 11..12), 1 high |
-| Keeper's access | ladder (10, 0..2, 8) on the post and the floor, dark oak door (10, 3..4, 9), chiseled lintel y 5 |
-| Nest boxes | x 12..13 at z 8, projecting from the front: hoppers y 2 (hens sit on them), opening into the house at y 3, slab lids y 4, stone side walls x 11 and x 14; egg chests y 1 under the hoppers on cobble y 0. A hen on one nest, straw (hay) in the other |
+| Hen house | raised 1 block (USER), body x 9..13, z 9..13. Short spruce-log posts y 0 at x 9, 11, 13 by z 9, 11, 13 (not the centre) and a ladder post (10, 9). Spruce-plank floor y 1 (walks at y 2). Stone walls y 2..5, cobble base course y 2. Slate gable along x from y 6, overhang 1. Window on the -x face at z 10, y 3 |
+| Ramp | 2 wide (z 11..12), 3 oak-slab half-steps climbing +x: x 6 bottom slab y 0, x 7 top slab y 0, x 8 bottom slab y 1 on a spruce-fence trestle; the floor is the last step; pop hole (9, 2, 11..12), 1 high |
+| Keeper's access | 2-rung ladder (10, 0..1, 8) on the post and the floor, dark oak door (10, 2..3, 9), chiseled lintel y 4 |
+| Nest boxes | x 12..13 at z 8, projecting from the front: hoppers y 1 (level with the floor; hens sit on them), opening into the house at y 2, slab lids y 3, stone side walls x 11 and x 14; **egg chests y 0 on the ground under the hoppers**, opened from the front (they still fit under the 1-up floor). A hen on one nest |
 | Run | gravel dust bath x 5..7, z 6..8; feeder composter (12, 3), barrel (13, 3); water cauldrons x 12..13 at z 5; lantern post (4, 8); 13 chickens |
 | Minecraft mechanics | hens lay where they stand, so on the hoppers the eggs drop straight into the chests; slab steps are half a block, so chickens walk up; breed with seeds |
 
@@ -322,6 +324,19 @@ on a multi-plot side) and y is relative to g.
 - Nothing overhangs the outer edge. Back walls in the edge row have no eaves
   on that side.
 
+### Crop field, 16 x 32 (`field`, `farm_kit.crop_field`)
+
+| Item | Value |
+|---|---|
+| Footprint | 16 (x) x 32 (z): two plots deep, one datum |
+| Enclosure | wall; gate on the front at x 7..8; seam slots at local 7..8 and 23..24 on the -x and +x sides and 7..8 on the back; seam piers at z 15..16 on the -x and +x sides |
+| Beds | rows of 16, z 2..17, farmland at y -1. Right (+x): wheat x 10, carrots x 11, water channel x 12, potatoes x 13, beetroot x 14. Left (-x): free dirt row x 2, pumpkin stems x 3, water channel x 4, melon stems x 5, free dirt row x 6. Stems at z 2, 4, ... 16, dirt between them |
+| Crop counts | wheat 16, carrots 16, potatoes 16, beetroot 16, pumpkins 8 stems, melons 8 stems (80 farmland; script check) |
+| Paths | central x 7..8, z 1..30; cross path x 1..14 at z 19; grass verge x 9 with lantern posts at z 5, 10, 15 |
+| Store yard | behind the rows: tool and seed shed x 9..13, z 25..29 (walls y 0..3, cobble base, door on the -x face at z 27, window at (11, 25), slate gable along z from y 4); 3 composters x 2..4 at z 22; hay (1..2, 28), barrels (1, 26..27), chest (5, 29); the harvest of pumpkins and melons stacked at x 10..13, z 21..22 |
+| Lights | lantern posts (9, 1), (6, 24), on the verge, and on posts in both channels at z 9 |
+| Minecraft mechanics | farmland within 4 of water; every stem has free dirt beside it (between stems and in the dirt rows); light 9+ for growth at night; the wall keeps mobs off the crops |
+
 ### Tithe barn + stable yard, 32 x 16 (`barn`, `farm_kit.tithe_barn`)
 
 | Item | Value |
@@ -341,7 +356,7 @@ on a multi-plot side) and y is relative to g.
 |---|---|
 | Footprint | 32 x 32: four plots, one datum |
 | Enclosure | wall; main gate at x 15..16 on the front; seam slots at z 7..8 and 23..24 on the -x and +x sides and at x 7..8 on the back (x 12..29 of the back edge row is the great barn's back wall); seam piers at local 15..16 on the -x, +x and back sides |
-| Fields | front left, two hydrated beds x 2..7 and x 8..13, z 2..13, water at x 4 and x 11: wheat z 2..7, carrots / potatoes z 8..13 |
+| Fields | front left, rows of 8, z 2..9, as the crop farm with a 1-wide walk (x 7, z 1..14) in place of the path: wheat x 1..2, water x 3, carrots x 4..5, pumpkin stems x 6, melon stems x 8, potatoes x 9..10, water x 11, beetroot x 12..13; lanterns on posts in the channels at z 6. **Wheat 16, carrots 16, potatoes 16, beetroot 16, pumpkins 4 stems, melons 4 stems** (72 farmland; script check) |
 | Granary | front right, x 20..28, z 3..9: stone-brick-wall staddles y 0 (every 2nd post), a 2-row spruce floor slab y 1..2 (walks at y 3), stone walls y 3..6 open to a slate gable (overhang 1) from y 7, ridge y 11. Door (24, 3) at y 3..4, chiseled lintel y 5; windows x 21 and 27 at y 4..5. Stone-stair flight x 21..23 at z 2 climbing +x to a cobble landing at (24, 2) |
 | Paddock | x 21..29, z 12..20, fenced, gate at (21, 16) off the farmyard; cows and sheep, trough, hay |
 | Farmyard | gravel x 11..20, z 15..21 with a covered well (`kit.well`) at x 14..16, z 17..19; path x 15..16 from the gate; hay, barrels, composters, lantern posts |
@@ -349,7 +364,7 @@ on a multi-plot side) and y is relative to g.
 | Great barn | back right, x 12..29, z 23..31 (back wall in the edge row). Two storeys: walls y 0..11, hay-loft slab y 4..5 (walks at y 6), loft windows y 7..8; open to a slate gable from y 12, ridge y 16, no overhang. Front buttresses at x 12, 20, 24, 28 (z 22), y 0..9, stair cap y 10. Cart door x 15..18 at z 23, y 0..3 under the loft slab |
 | Accents | A: corner-pier caps and gate-pier caps. B: the windmill's top band only |
 | Foundations | one plinth or cut pad under the whole 32 x 32 at one datum |
-| Minecraft mechanics | fields hydrated within 4; the windmill and granary are dressing and storage (vanilla has no milling); paddock gate off the farmyard; in the game the well should be a 2 x 2 pool for an infinite water source (drawn 1 x 1 here) |
+| Minecraft mechanics | fields hydrated within 4 (script check); the windmill and granary are dressing and storage (vanilla has no milling); paddock gate off the farmyard; in the game the well should be a 2 x 2 pool for an infinite water source (drawn 1 x 1 here) |
 
 ### Livestock yard, 32 x 32 (`yard`, `farm_kit.livestock_yard`)
 
@@ -362,7 +377,7 @@ on a multi-plot side) and y is relative to g.
 | Cows | front left x 1..12, z 1..13: 8 cows, 3 water cauldrons x 2..4 at z 12, hay (11..12, 2) |
 | Pigs | front right x 19..30, z 1..13: 8 pigs, mud x 24..29, z 8..12 with water (26..27, 10), feed trough of 3 composters x 20..22 at z 6, 2 water cauldrons (29, 6..7) |
 | Sheep | back left x 1..12, z 15..30 (x 1..11 beside the byre): 9 sheep (one black), all grass, 3 water cauldrons x 2..4 at z 28, hay (2..3, 15) |
-| Chickens | back right x 19..30, z 15..30 (x 20..30 beside the byre): 10 chickens, raised hen house as the chicken-coop plot with its body at x 25..29, z 16..20 (ramp x 19..24 at z 18..19, nest boxes and ladder at z 15), water cauldrons (21..22, 16), feeder composter (23, 16) |
+| Chickens | back right x 19..30, z 15..30 (x 20..30 beside the byre): 10 chickens, raised hen house as the chicken-coop plot (1 block up on short posts) with its body at x 25..29, z 16..20 (3-step ramp x 22..24 at z 18..19, nest boxes, egg chests on the ground and ladder at z 15), water cauldrons (21..22, 16), feeder composter (23, 16) |
 | Shared byre | x 12..19, z 23..31 (back wall in the edge row). One storey: walls y 0..5, cobble base y 0, slate gable along z from y 6 (gable faces the aisle), no overhang. Cart door x 14..17 at z 23, y 0..3; front buttress (12, 22). Fence-gate doors (12, 27) and (19, 27) into the sheep and chicken paddocks, chiseled lintel y 2. Hay x 13..14 and 17..18 at z 29..30 (2 high at x 13), barrels (18, 29..30) y 1 |
 | Lights | lantern posts (4, 5), (8, 13), (26, 6), (5, 23) |
 | Accents | A: corner-pier caps and gate-pier caps only |
