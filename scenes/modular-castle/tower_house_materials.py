@@ -261,4 +261,5 @@ def main():
     print(f'wrote {OUT}/tower_house_materials_compare.png  {W}x{H}')
 
 
-main()
+if __name__ == '__main__':
+    main()
