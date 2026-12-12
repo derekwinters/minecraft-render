@@ -204,6 +204,12 @@ OPTIONS = {
     'F': dict(title='F. E revised: glass storeys, room on top', layout='top',
               lower='bays', ench='posts', glass='block', pilaster=False, quoins='top',
               caps='top', bell='lantern', eaves=False, hips=False),
+    # G (Derek: "I like the roof on E, I just wanted the room moved up a level
+    # to be on the 4th level"): F's body under E's roof (roof() above), bell in
+    # a chamber hollowed out of the lowest spire stages; enchant_tower_g.py.
+    'G': dict(title="G. F's glass body, E's roof", layout='top', builder='enchant_tower_g',
+              lower='bays', ench='posts', glass='block', pilaster=False, quoins='top',
+              caps='top', bell='spire', eaves=False, hips=False),
 }
 SECTION_OPTIONS = [k for k, o in OPTIONS.items() if o.get('layout') != 'top']   # A-E
 MIDS = [c for c, _, _ in FACES]          # the 4 mid-face cells
@@ -398,24 +404,31 @@ def upper(w, o):
                 p = along(c, ax, d)
                 for dy in range(ARCH_H + 1):
                     w.put(p[0], BY + dy, p[1], DIO)               # outer jambs
-    if o['caps'] == 'top':               # E: amethyst caps project under the eaves
-        for c in POSTS:
-            ox, oz = outward(c)
-            w.put(c[0] + ox, TOP, c[1] + oz, AMETHYST)
     # bell beam (spruce log) across the tower and the bell under it
     for x in range(X0 + 1, X1):
         w.put(x, BY + ARCH_H, ZM, 'spruce_log')
     w.put(XM, BY + ARCH_H - 1, ZM, 'bell')
     w.put(X0 + 2, BY, Z1 - 3, 'lantern')
+    return roof(w, o, TOP)
+
+
+def roof(w, o, top):
+    """Post caps, corbel cornice, octagonal slate spire, lucarnes and finial on
+    a tower whose walls end in row `top` (A-E: TOP; option G reuses it on the
+    F body). Returns view info (spire_base, spire_top, lucarne)."""
+    if o['caps'] == 'top':               # E: amethyst caps project under the eaves
+        for c in POSTS:
+            ox, oz = outward(c)
+            w.put(c[0] + ox, top, c[1] + oz, AMETHYST)
     # cornice: diorite corbels one block out under the spire eaves
     for x, z in EDGE:
         for dx, dz, f in ((0, -1, '+z'), (0, 1, '-z'), (-1, 0, '+x'), (1, 0, '-x')):
             q = (x + dx, z + dz)
-            if q not in CELLS and w.get(q[0], TOP, q[1]) is None:
-                w.put(q[0], TOP, q[1], DIO_STAIRS, facing=f, half='top')
+            if q not in CELLS and w.get(q[0], top, q[1]) is None:
+                w.put(q[0], top, q[1], DIO_STAIRS, facing=f, half='top')
 
     # ---- octagonal slate spire
-    y = TOP + 1
+    y = top + 1
     eaves = chamfered(X0 - 1, X1 + 1, Z0 - 1, Z1 + 1, CHAMFER + 1)
     eaves_edge = set(ring(eaves))
     for x, z in eaves:
@@ -458,9 +471,9 @@ def upper(w, o):
 def build(option='A'):
     """Build the tower with facade option `option` (a key of OPTIONS)."""
     o = OPTIONS[option]
-    if o.get('layout') == 'top':             # F: own section, own builder
-        import enchant_tower_f
-        return enchant_tower_f.build()
+    if o.get('layout') == 'top':             # F, G: own section, own builder
+        import importlib
+        return importlib.import_module(o.get('builder', 'enchant_tower_f')).build()
     w = World()
     # terrain and plinth (the yard): cobble plinth across the whole cell,
     # top at y GROUND + 1 so the yard walks at the ground-floor level

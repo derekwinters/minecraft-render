@@ -212,7 +212,9 @@ def spire(w):
                 lantern_head=head, bell=head - 3)
 
 
-def build():
+def build(roof=None):
+    """Option F. roof(w) -> view info replaces the belfry-lantern spire (option G
+    passes option E's roof, enchant_tower_g.py)."""
     w = World()
     # terrain, plinth, steps, path (as A-E)
     for x in range(-3, CELL + 3):
@@ -291,7 +293,7 @@ def build():
     w.put(X0 + 2, g2, ZM, 'chest', facing='+x')
     w.put(XM, g2 + HEADROOM - 1, ZM, 'lantern', hanging=True)
 
-    info = spire(w)
+    info = spire(w) if roof is None else roof(w)
     K.weather(w)
     info['shelves'] = ET.check_enchanting(w, TABLE)
     info['option'] = 'F'
@@ -506,25 +508,34 @@ tiles. Totals include the plinth, floors, spire and furniture.
 """
 
 
-def update_md(text):
+def update_md(text, marker=MD_MARKER, name='F'):
+    """Replace (or append) the generated section that starts with `marker` in
+    enchant_tower_options.md, keeping any later generated option sections."""
     p = os.path.join(HERE, 'enchant_tower_options.md')
     with open(p) as f:
         s = f.read()
-    if MD_MARKER in s:
-        s = s[:s.index(MD_MARKER)]
-    s = s.rstrip('\n') + '\n\n' + text
+    tail = ''
+    if marker in s:
+        head, rest = s[:s.index(marker)], s[s.index(marker) + len(marker):]
+        nxt = rest.find('<!-- option ')
+        tail = rest[nxt:] if nxt >= 0 else ''
+        s = head
+    s = s.rstrip('\n') + '\n\n' + text.rstrip('\n') + '\n'
+    if tail:
+        s += '\n' + tail
     with open(p, 'w') as f:
         f.write(s)
-    print('updated enchant_tower_options.md (option F)')
+    print(f'updated enchant_tower_options.md (option {name})')
 
 
 # ---------------------------------------------------------------- E vs F sheet
-def pair_sheet(we, wf, ce, cf):
+def pair_sheet(we, wf, ce, cf, key='F', title=None, heads=None, cam=None):
+    """E (left) vs option `key` (right), same camera; heads: [(title, lines)] x 2."""
     os.makedirs(f'{OUT}/_tiles', exist_ok=True)
     tiles = []
-    for key, w in (('E', we), ('F', wf)):
-        p = f'{OUT}/_tiles/enchant_pair_{key}.png'
-        render(w, iso('front-left'), p, scale=PAIR_SCALE)
+    for k, w in (('E', we), (key, wf)):
+        p = f'{OUT}/_tiles/enchant_pair_{key}_{k}.png'
+        render(w, cam or iso('front-left'), p, scale=PAIR_SCALE)
         t = Image.open(p).convert('RGB')
         diff = ImageChops.difference(t, Image.new('RGB', t.size, BG)).getbbox()
         tiles.append(t.crop((0, max(diff[1] - 20, 0), t.width,
@@ -535,9 +546,9 @@ def pair_sheet(we, wf, ce, cf):
     H = PAIR_MARGIN + 80 + PAIR_HEAD + th + PAIR_MARGIN
     im = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(im)
-    d.text((PAIR_MARGIN, PAIR_MARGIN), 'Enchanting bell tower: option E vs option F '
-           '(E revised)', font=font(46), fill=INK)
-    heads = [
+    d.text((PAIR_MARGIN, PAIR_MARGIN), title or 'Enchanting bell tower: option E vs '
+           'option F (E revised)', font=font(46), fill=INK)
+    heads = heads or [
         (ET.OPTIONS['E']['title'],
          ['Enchanting room in the middle, bell stage on top',
           'Lower storeys: twin 1 x 2 lancets per face',
@@ -556,7 +567,7 @@ def pair_sheet(we, wf, ce, cf):
         for j, line in enumerate(sub):
             d.text((x + 16, y + 66 + j * 40), line, font=font(28, bold=False), fill=INK)
         im.paste(t, (x + (tw - t.width) // 2, y + PAIR_HEAD + th - t.height))
-    path = f'{OUT}/enchant_tower_E_vs_F.png'
+    path = f'{OUT}/enchant_tower_E_vs_{key}.png'
     im.save(path)
     print(f'wrote {path}  {W}x{H}')
 
