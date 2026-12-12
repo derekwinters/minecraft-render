@@ -278,3 +278,8 @@ block('crafting_table', {'side': T.crafting_table_side, 'top': T.crafting_table_
 block('spruce_trapdoor', T.spruce_trapdoor, shape='trapdoor', opaque=False)
 block('armor_stand', {'all': T.iron_armour, 'stand': T.oak_planks}, shape='armor_stand',
       opaque=False)
+# --------------------------------------------------------------- banners / storage
+block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
+                     'bar': T.log_side}, shape='banner', opaque=False)
+block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
+                      'bar': T.log_side}, shape='banner', opaque=False)
