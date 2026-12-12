@@ -13,9 +13,9 @@ Writes, in out/:
     farm_<key>_iso.png      each module alone, labelled (crop, field, cows,
                             sheep, pigs, coop, bees, barn, grange, yard)
     farm_compare.png        all ten at one scale, with sizes, herds and crops
-    farm_site_iso.png       sheep pasture, crop farm, cow pasture, pig pen and
-                            tithe barn on the vision hill next to the castle
-    farm_site_closeup.png   close-up of the farm column
+    farm_site_iso.png       the farm plots outside the v3 ward (vision.py):
+                            second ring of cells in front, lanes, farmstead
+    farm_site_closeup.png   close-up of the pastures, lane and approach
     farm_materials.md       block counts per module, farmland per crop
 
 Crop check (farm_kit.check_crops, run by every builder with crop rows and
@@ -49,20 +49,38 @@ MODULE_RENDER = 2200        # long side of each labelled module render, px
 MODULE_PITCH = 42           # a little steeper than true iso, to see over the low walls
 COMPARE_SCALE = 18          # px per block on the compare sheet (all tiles 1:1)
 
-# Site placement on the vision hill: key -> (cell i, cell j, datum g)
-# Datums chosen so each plot fits the foundation table (all plinths):
-#   (0,0) ground 2..7, datum 7: rise 0, drop 5     -> plinth (sheep pasture)
-#   (0,1) ground 3..12, datum 11: rise 1, drop 8   -> plinth (crop farm)
-#   (0,2) ground 4..13, datum 12: rise 1, drop 8   -> plinth (cow pasture)
-#   (0,3) ground 2..10, datum 9: rise 1, drop 7    -> plinth (pig pen)
-#   (2..3,0) ground 1..7, datum 7: rise 0, drop 6  -> plinth (tithe barn)
-SITE = {'sheep': (0, 0, 7), 'crop': (0, 1, 11), 'cows': (0, 2, 12), 'pigs': (0, 3, 9),
-        'barn': (2, 0, 7)}   # ESTIMATE
-SITE_JOIN = (23, 24, 31, 32, 11)   # crop farm -> gate yard: seam slot opened, one step up
-SITE_CLIP = {'x': (0, 79), 'z': (0, 79)}
-SITE_SCALE = 17
-CLOSE_CLIP = {'x': (2, 39), 'z': (24, 55), 'y': (0, None)}
-CLOSE_SCALE = 30
+# ---------------------------------------------------------------- site (v3 ward)
+# The v3 ward (vision.py) covers cells i 1..3, j 1..3 (x 24..71, z 24..71).
+# Its towers and the gatehouse project 4 beyond the curtain's field face, into
+# every cell of the first ring (i 0 / 4, j 0), and the spec keeps that apron
+# free (towers may stick out, nothing is built outside the curtain there);
+# (0,1) is also staked for the next ward, whose own towers would reach x 4.
+# So the plots stand on whole cells of the SECOND ring and beyond, in front of
+# the ward on the foot of the hill (cells x = 8 + 16 i, z = 8 + 16 j):
+#   row A, j = -1 (z -8..7), gates onto the farm lane:
+#       cows (-2,-1), pigs (-1,-1), sheep (0,-1) | v3 crop farm x 28..43, z 1..16
+#       | approach x 46..48 | tithe barn (3..4,-1) | chicken coop (5,-1)
+#   farm lane z -11..-10 (band j = -2 stays open grass: row A's gates face it)
+#   row B, along the approach below the gate, gates onto the lower lane:
+#       bees (0,-4), crop field (1,-4..-3) | road x 46..47 | outer farmstead:
+#       grange (3..4,-4..-3) (the livestock yard would sit on the same 32 x 32)
+# key -> (cell i, cell j, colourway); g and foundation come from the
+# foundation table (pick_foundation). Neighbouring plots differ in colourway.
+SITE = {'cows': (-2, -1, 'dark'), 'pigs': (-1, -1, 'light'), 'sheep': (0, -1, 'dark'),
+        'barn': (3, -1, 'light'), 'coop': (5, -1, 'dark'),
+        'bees': (0, -4, 'light'), 'field': (1, -4, 'dark'),
+        'grange': (3, -4, 'light')}           # ESTIMATE
+SITE_AREA = (-30, 107, -64, 79)    # extended natural ground: x0, x1, z0, z1 (ESTIMATE)
+LANE_A = (-24, 107, -11)           # farm lane x0, x1, z (2 wide: z, z + 1) in front of row A
+LANE_B = (15, 72, -60)             # lower lane in front of row B (2 wide)
+ROAD_X = 46                        # the approach path (x 46..47) carried on down
+LAMP_EVERY = 8                     # lantern posts along lanes and road (ESTIMATE)
+OUTER_TREES = [(-22, -30), (-12, -46), (-24, 30), (-20, 60), (96, -30), (100, -52),
+               (2, -30), (-6, 44)]    # loose oaks on the extended ground (cosmetic)
+SITE_CLIP = {'x': (SITE_AREA[0], SITE_AREA[1]), 'z': (SITE_AREA[2], SITE_AREA[3])}
+SITE_SCALE = 9
+CLOSE_CLIP = {'x': (-26, 55), 'z': (-14, 44), 'y': (-3, None)}
+CLOSE_SCALE = 17
 
 
 def builders():
@@ -160,60 +178,173 @@ def compare_sheet(results):
     print(f'wrote {OUT}/farm_compare.png  {W}x{H}')
 
 
+def extend_site(w, ground, area):
+    """Natural hill ground (castle_site formula) over area (x0, x1, z0, z1)
+    wherever the site has none yet."""
+    x0, x1, z0, z1 = area
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if (x, z) not in ground:
+                g = S.natural_ground(x, z)
+                ground[(x, z)] = g
+                S._column(w, x, z, g)
+
+
+def pick_foundation(ground, box):
+    """Foundation table (connections spec): returns (g, kind, rise, drop).
+    cut pad: rise <= 4, drop <= 2; split pad: rise and drop <= 4;
+    plinth: drop 2..8, rise <= 1. g is the level nearest the mean ground
+    that the first fitting kind allows."""
+    x0, x1, z0, z1 = box
+    vals = [ground[(x, z)] for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)]
+    lo, hi, mean = min(vals), max(vals), round(sum(vals) / len(vals))
+    for kind, g_lo, g_hi in (('cut pad', hi - 4, lo + 2), ('split pad', hi - 4, lo + 4),
+                             ('plinth', max(hi - 1, lo + 2), lo + 8)):
+        if g_lo <= g_hi:
+            g = min(max(mean, g_lo), g_hi)
+            return g, kind, max(0, hi - g), max(0, g - lo)
+    raise ValueError(f'plot {box}: ground {lo}..{hi}: step a terrace or two-level plot')
+
+
+def clear_trees(w, boxes, reach=3):
+    """Fell whole trees (castle_site TREES and OUTER_TREES) near any box."""
+    for tx, tz in list(S.TREES) + OUTER_TREES:
+        if any(a - reach <= tx <= b + reach and c - reach <= tz <= d + reach
+               for a, b, c, d in boxes):
+            for (x, y, z), b in list(w.items()):
+                if abs(x - tx) <= 2 and abs(z - tz) <= 2 and b.name in ('oak_log',
+                                                                         'oak_leaves'):
+                    w.remove(x, y, z)
+
+
+def plot_box(key):
+    i, j, _ = SITE[key]
+    _, (nx, nz) = builders()[key]
+    return S.cells(i, i + nx - 1, j, j + nz - 1)
+
+
+def lamp_line(w, ground, pts):
+    for x, z in pts:
+        g = ground[(x, z)]
+        b = w.get(x, g - 1, z)
+        if w.get(x, g, z) is None and b is not None and b.name == 'grass_block':
+            K.lantern_post(w, x, g, z)
+
+
 def site_world():
-    """The vision castle with the farm plots of SITE on the hill.
-    Returns (w, ground, info); K.weather is applied."""
-    w, ground, info = V.build()
+    """The v3 ward (vision.py) with the farm plots of SITE in front of it on
+    the extended hill foot, lanes and lantern posts. Every plot gets its
+    foundation from the table and is checked to stay inside its cells.
+    Returns (w, ground, info, placed); K.weather is applied."""
+    w, ground, info, _ = V.build()
+    extend_site(w, ground, SITE_AREA)
+    for x, z in OUTER_TREES:
+        g = ground[(x, z)]
+        S.tree(w, x, g, z, trunk=4 + (x + z) % 2, r=2)
+    boxes = [plot_box(k) for k in SITE]
+    lanes = [(LANE_A[0], LANE_A[1], LANE_A[2], LANE_A[2] + 1),
+             (LANE_B[0], LANE_B[1], LANE_B[2], LANE_B[2] + 1),
+             (ROAD_X, ROAD_X + 1, LANE_B[2], 0)]
+    clear_trees(w, boxes + lanes)
     placed = {}
-    for key, (i, j, g) in SITE.items():
+    for key, (i, j, cw) in SITE.items():
         fn, (nx, nz) = builders()[key]
-        x0, x1, z0, z1 = S.cells(i, i + nx - 1, j, j + nz - 1)
-        S.plinth(w, ground, x0, x1, z0, z1, g, top='grass_block')
-        placed[key] = fn(w, x0, z0, g, K.PALETTES[COLOURWAY[key]])
-    # join the crop farm to the gate yard through the reserved seam slot
-    xa, xb, za, zb, g = SITE_JOIN
-    w.clear(xa, g, za, xb, g + 2, zb)
-    for z in (za, zb):
-        w.put(xb, g - 1, z, K.BASE)
-        w.put(xa, g, z, K.TRIM_STAIRS, facing='+x')
-        w.put(xa, g - 1, z, K.BASE)
+        x0, x1, z0, z1 = box = plot_box(key)
+        g, kind, rise, drop = pick_foundation(ground, box)
+        if kind == 'cut pad':
+            S.cut_pad(w, ground, x0, x1, z0, z1, g, apron=0, coping=None)
+        else:
+            S.plinth(w, ground, x0, x1, z0, z1, g, top='grass_block',
+                     buttress=4 if kind == 'plinth' else 0)
+        before = dict(w.blocks)
+        out = fn(w, x0, z0, g, K.PALETTES[cw])
+        bad = [pos for pos, b in w.blocks.items() if before.get(pos) is not b and
+               not (x0 <= pos[0] <= x1 and z0 <= pos[2] <= z1)]
+        assert not bad, f'{key}: {len(bad)} blocks outside its cells, e.g. {bad[:3]}'
+        if out.get('crops'):
+            assert F.check_crops(F.Plot(w, x0, z0, g, nx, nz)) == out['crops'], key
+        out.update(cells=(i, j, nx, nz), g=g, kind=kind, rise=rise, drop=drop, cw=cw,
+                   box=box)
+        placed[key] = out
+        print(f'site: {key} cells ({i},{j}) {nx}x{nz} x {x0}..{x1} z {z0}..{z1} '
+              f'g {g} {kind} (rise {rise}, drop {drop}) {cw}')
+    # lanes: approach path on down to the farm lane, farm lane, road, lower lane
+    za = LANE_A[2]
+    S.path(w, ground, [(ROAD_X, 0), (ROAD_X, za)], width=2)
+    S.path(w, ground, [(LANE_A[0], za), (LANE_A[1] - 1, za)], width=2)
+    S.path(w, ground, [(ROAD_X, za), (ROAD_X, LANE_B[2])], width=2)
+    S.path(w, ground, [(LANE_B[0], LANE_B[2]), (LANE_B[1], LANE_B[2])], width=2)
+    for key, out in placed.items():                       # spurs to every gate
+        x0, x1, z0, z1 = out['box']
+        gx = x0 + (15 if x1 - x0 > 15 else 7)
+        zl = za + 2 if z0 > za else LANE_B[2] + 2
+        S.path(w, ground, [(gx, zl), (gx, z0 - 1)], width=2)
+    # lantern posts (subtle): road down from the ramp, both lanes (outer side)
+    lamp_line(w, ground, [(ROAD_X - 1, z) for z in range(-2, LANE_B[2], -LAMP_EVERY)])
+    lamp_line(w, ground, [(x, za - 1) for x in range(LANE_A[0] + 2, LANE_A[1], LAMP_EVERY)])
+    lamp_line(w, ground, [(x, LANE_B[2] - 1) for x in range(LANE_B[0], LANE_B[1] + 1,
+                                                             LAMP_EVERY)])
     K.weather(w)
-    return w, ground, info
+    return w, ground, info, placed
+
+
+def site_label(key, out, short=False):
+    i, j, nx, nz = out['cells']
+    ci = f'{i}' if nx == 1 else f'{i}..{i + nx - 1}'
+    cj = f'{j}' if nz == 1 else f'{j}..{j + nz - 1}'
+    cells = f'({ci},{cj})'
+    if short:
+        return f'{out["name"]} {cells}'
+    return f'{out["name"]} {cells}, g {out["g"]}, {out["kind"]}'
 
 
 def site_view():
-    w, ground, info = site_world()
-    labels = [
-        L('Sheep pasture (0,0), datum 7, plinth', (15, 8.5, 14), 'left'),
-        L('Crop farm (0,1), datum 11, plinth', (12, 12, 26), 'left'),
-        L('Seam slot opened: step up to the gate yard', (23.5, 11.5, 31.5), 'left'),
-        L('Cow pasture (0,2), datum 12, plinth', (13, 13.5, 47), 'left'),
-        L('Pig pen (0,3), datum 9, plinth', (14, 10.5, 64), 'left'),
-        L('Tithe barn + stable yard (2..3, 0), datum 7', (50, 14, 15), 'right'),
-        L('Gatehouse', (31.5, info['gate']['T'] + 0.7, 25), 'right'),
-        L('Great hall', (info['hall']['box'][0] + 6.5, info['hall']['ridge'] - 1, 32), 'right'),
-        L('Short tower house', (32, info['short']['top'] - 0.5, 43), 'left'),
-        L('Tall tower house', (48, info['tall']['top'] + 0.5, 43), 'right'),
+    w, ground, info, placed = site_world()
+    fp = info['farm']['at']
+    gt = info['gate']
+    labels = [L(site_label(k, placed[k]), placed[k]['at'], 'left')
+              for k in ('cows', 'pigs', 'sheep')]
+    labels += [L(site_label(k, placed[k]), placed[k]['at'], 'right')
+               for k in ('barn', 'coop', 'field', 'bees')]
+    labels += [
+        L('v3 crop farm (vision.py) x 28..43, z 1..16, g 4, plinth', fp, 'left'),
+        L('Next ward staked (0,1): keep its tower apron free', (12, 9, 30), 'left'),
+        L('Tower apron: first ring of cells kept free (towers project 4)',
+          (14, ground[(14, 14)] + .2, 14), 'left'),
+        L('Farm lane z -11..-10, lantern posts', (-6, ground[(-6, -10)] + .2, -10), 'left'),
+        L('Gatehouse (v3)', (gt['box'][0] + 1.5, gt['TT'] + 1, gt['box'][2]), 'right'),
+        L(site_label('grange', placed['grange']) + ': outer farmstead '
+          '(or the livestock yard)', next(pt for t, pt, _ in placed['grange']['labels']
+                                          if t.startswith('Paddock')), 'right'),
+        L('Approach path carried down to the lower lane: field, bees and farmstead gates',
+          (60, ground[(60, LANE_B[2])] + .2, LANE_B[2] + 1), 'right'),
     ]
     render(w, iso(**S.CAMERA), f'{OUT}/farm_site_iso.png', labels=labels, scale=SITE_SCALE,
            clip=SITE_CLIP,
-           title='Farm plots on the castle hill: sheep pasture, crop farm, cow pasture, pig pen, '
-                 'tithe barn')
+           title='Farm plots outside the v3 ward: second ring of cells in front, on the foot '
+                 'of the hill, joined by lantern-lit lanes to the gate')
+    cows, pigs, sheep = placed['cows'], placed['pigs'], placed['sheep']
     close = [
-        L('Crop farm (0,1), light: 4 crops x16, pumpkins + melons x4', (14, 11.5, 30), 'left'),
-        L('Tool shed, slate roof', (19.5, 16.5, 37), 'right'),
-        L('Cow pasture (0,2), dark: open grass, airlock gate', (13, 13.5, 47), 'left'),
-        L('Corner byre on the back edge rows', (19, 17.5, 52), 'right'),
-        L('2-thick seam: farm wall + gate-yard wall', (23.5, 14, 36), 'right'),
-        L('Seam slot opened: step up to the gate yard', (23.5, 11.5, 31.5), 'right'),
-        L('Plinth down the slope (cobblestone)', (8, 6, 30), 'left'),
-        L('Gatehouse', (31.5, info['gate']['T'] + 0.7, 25), 'right'),
-        L('Short tower house', (32, info['short']['top'] - 0.5, 43), 'right'),
+        L(site_label('cows', cows), cows['at'], 'left'),
+        L(site_label('pigs', pigs), pigs['at'], 'left'),
+        L(site_label('sheep', sheep), sheep['at'], 'left'),
+        L('Farm lane: spur to every gate', (sheep['box'][0] + 8, ground[(16, -10)] + .2, -9),
+          'left'),
+        L('Lantern post', (2, ground[(2, -12)] + 2.6, -12), 'left'),
+        L('Next ward staked (0,1)', (12, 9, 26), 'left'),
+        L('Gatehouse (v3)', (gt['box'][0] + 1.5, gt['TT'] + 1, gt['box'][2]), 'right'),
+        L('Corner tower: its 4-block apron stays free', (info['corner_fl']['box'][0] + 2,
+                                                       info['corner_fl']['top'] - 4, 20),
+          'right'),
+        L('v3 crop farm by the gate road', fp, 'right'),
+        L('Approach ramp + path, carried down to the farm lane',
+          (ROAD_X + 1, ground[(ROAD_X, -4)] + .2, -4), 'right'),
     ]
     render(w, iso(**S.CAMERA), f'{OUT}/farm_site_closeup.png', labels=close,
            scale=CLOSE_SCALE, clip=CLOSE_CLIP,
-           title='Close-up: crop farm and cow pasture in column 0, beside the gatehouse')
-    return w
+           title='Close-up: pastures and pig pen in front of the ward, farm lane, the v3 crop '
+                 'farm and the approach')
+    return w, placed
 
 
 def materials_md(results):

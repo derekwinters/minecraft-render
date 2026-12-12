@@ -328,7 +328,7 @@ on a multi-plot side) and y is relative to g.
 | Nothing crosses a seam | a building whose back wall stands in the edge row has no roof overhang on that side; every block stays inside the module (checked by script) |
 | Vertical standard | outbuildings (tool shed, corner shelters, honey hut, granary body): one ground storey of 4 clear rows, y 0..3, open to the roof, which starts at y 4. Raised hen house (USER: 1 block off the ground): short posts y 0, a 1-row spruce floor y 1 (walks at y 2), 4 wall rows y 2..5, roof from y 6. Barns, stable range, windmill: whole storeys of 6 rows; an upper floor is a 2-row slab at y 4..5 and walks at y 6. Windows 2 rows at floor + 1, + 2. Cart doors 4 tall (y 0..3), so they fit under a loft slab |
 | Crop beds | USER: "multiples of 8 for each crop, 8 or 16 of each"; pumpkins and melons half ("every other"). Crop rows run along z and are 8 or 16 farmland long (farmland y -1, crop y 0), so each crop gets 8 or 16 blocks. Pumpkin / melon stems stand on every other block of their row (from its first block) with dirt between for the fruit: 4 stems in a row of 8, 8 in a row of 16. Water channels run the length of the rows. Script check `farm_kit.check_crops` (every builder with crop rows, and `farm_modules.py`): farmland per crop a multiple of 8 (stems: of 4), no bare farmland, every farmland block within 4 (square) of water on the same level, a free dirt / farmland / grass block beside every stem |
-| Foundations | as the castle (`castle_site.py`): **plinth** (cobblestone down to the natural ground, buttresses at 3+) or **cut** pad. The whole module, multi-plot ones included, sits on one datum g. In the site view: sheep pasture cell (0, 0) g 7, crop farm (0, 1) g 11, cow pasture (0, 2) g 12, pig pen (0, 3) g 9, tithe barn cells (2..3, 0) g 7, all plinths |
+| Foundations | from the foundation table (connections spec): **cut pad** (rise up to 4, drop up to 2), **split pad** (both up to 4), **plinth** (drop 2..8, rise up to 1), else step a terrace. The whole module, multi-plot ones included, sits on one datum g; `farm_modules.pick_foundation` picks g and the kind from the ground under the plot. Site view placements: see "Placement on the v3 site" below |
 
 ### Crop farm, 16 x 16 (`crop`, `farm_kit.crop_farm`)
 
@@ -442,7 +442,7 @@ on a multi-plot side) and y is relative to g.
 | Stable range | x 21..29, z 7..15. One storey: walls y 0..5, open to a slate gable from y 6, ridge y 10. Three 2-wide horse stalls x 22..23, 24..25, 26..27 with fence-gate fronts at z 7, path floors, hay and a water cauldron in each; fence dividers at x 24 and 26. Tack room x 28 with its own door at z 7 (chiseled lintel y 2) and barrels |
 | Stable yard | path x 15..16, z 1..6 from the gate and x 9..28, z 5..6 along the fronts; cauldron trough (10..12, 3); hay and barrels; lantern posts (13, 4), (18, 4); a horse tied up |
 | Accents | A: corner-pier caps and gate-pier caps only |
-| Foundations | one plinth or cut pad under the whole 32 x 16 at one datum (site view: cells (2..3, 0), g 7, plinth) |
+| Foundations | one pad under the whole 32 x 16 at one datum (site view: cells (3..4, -1), g 2, cut pad) |
 | Minecraft mechanics | horses are tamed and saddled; fence-gate stall fronts keep them in; hay bales breed and heal horses; the barn is bulk storage and a covered cart floor |
 
 ### Grange (manor farmstead), 32 x 32 (`grange`, `farm_kit.grange`)
@@ -528,11 +528,41 @@ on a multi-plot side) and y is relative to g.
 
 | Item | Value |
 |---|---|
-| Site | extended east from x 79 to x 139 with the same hill formula; groves of 16 x 20 outside every castle and farm cell |
-| Groves | front row at the foot (z 4..23): birch x 79..94 (10), cherry x 99..114 (6), oak x 119..134 (10); back row on the lower east slope (z 30..49): dark oak x 79..94, giant spruce x 99..114, jungle x 119..134 (4 squares each) |
+| Site | extended east to x 149 with the same hill formula; groves of 16 x 20 further out than the farm plots, on the foot of the east slope north of the farm lane, clear of the tower apron (to x 87) and of every farm cell |
+| Groves | front row (z 12..31): birch x 90..105 (10), cherry x 110..125 (6), oak x 130..145 (10); back row (z 38..57): dark oak x 90..105, giant spruce x 110..125, jungle x 130..145 (4 squares each) |
+| Foundation | none: natural ground; only each 2 x 2 sapling square is levelled |
 | Edge | cobblestone kerb with oak fence on top, stepping with the slope; 2-wide opening on the side facing the path between two marker posts (stone-brick wall y 0..1, species log y 2, lantern y 3); no gates |
-| Path | dirt path from the foot of the castle ramp east along z 2..3, north at x 74..75, east along z 26..27 between the rows; spurs to the openings; lantern posts every 8 |
+| Path | dirt path from the east end of the farm lane (z -11..-10) north at x 106..107, east along z 34..35 between the rows; spurs to the openings; lantern posts every 8 |
 | Floors | grass; podzol in the giant spruce grove; coarse dirt patches in the dark oak grove; 2 x 2 squares levelled with dirt to their highest block |
+
+### Placement on the v3 site (`farm_modules.py` site view)
+
+Outside the walled ward (cells i 1..3, j 1..3), on whole 16 x 16 cells
+(x = 8 + 16 i, z = 8 + 16 j). The towers and the gatehouse project 4 past the
+curtain into every first-ring cell, and that apron stays free; (0,1) is
+staked for the next ward. So the plots use the second ring and beyond, in
+front of the ward on the nearly flat foot of the hill (all cut pads).
+ESTIMATE throughout.
+
+| Module | Cell(s) | x | z | g | Foundation |
+|---|---|---|---|---|---|
+| Cow pasture (dark) | (-2, -1) | -24..-9 | -8..7 | 1 | cut pad |
+| Pig pen (light) | (-1, -1) | -8..7 | -8..7 | 2 | cut pad |
+| Sheep pasture (dark) | (0, -1) | 8..23 | -8..7 | 2 | cut pad |
+| Crop farm (v3, `vision.py`, dark) | off grid | 28..43 | 1..16 | 4 | plinth |
+| Tithe barn + stable yard (light) | (3..4, -1) | 56..87 | -8..7 | 2 | cut pad |
+| Chicken coop (dark) | (5, -1) | 88..103 | -8..7 | 2 | cut pad |
+| Bees + flowers (light) | (0, -4) | 8..23 | -56..-41 | 1 | cut pad |
+| Crop field (dark) | (1, -4..-3) | 24..39 | -56..-25 | 1 | cut pad |
+| Grange, outer farmstead (light; or the livestock yard) | (3..4, -4..-3) | 56..87 | -56..-25 | 0 | cut pad |
+| Species groves | east, no cells | 90..145 | 12..57 | natural | none |
+
+Paths: the approach path (x 46..47) runs on from the foot of the ramp to a
+**farm lane** at z -11..-10 (x -24..107) in front of the row at j = -1, with
+a spur to every gate, then down to a **lower lane** at z -60..-59 for the
+bees, crop field and grange gates. Lantern posts every 8 along all of them.
+Band j = -2 stays open: the row's gates face it. Each builder is checked to
+place nothing outside its cells; the crop check runs again on the site.
 
 ## Not in this round
 

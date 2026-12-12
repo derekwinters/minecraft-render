@@ -14,7 +14,7 @@ the 16 x 32 / 32 x 32 multi-plot footprints, which Derek asked for (USER).
   ladders, oak slabs, spruce logs and planks (hen-house posts and floor),
   pumpkins and melons, beehives, a bee nest, campfires, candles, a honey block, flowers, lanterns.
 - **Farm style accents:** accent A goes only on the caps of the 2 x 2 corner piers
-  and the two gate piers, the same way the wall bay keeps it to the coping.
+  and the two gate piers, the same way the curtain keeps it to the coping.
   Light colourway = diorite caps, dark = deepslate-brick caps.
 - **Enclosure in the edge rows** (local 0 and 15). A neighbour's edge row
   stands beside it, so every seam is 2 thick. There are two kinds:
@@ -30,8 +30,8 @@ the 16 x 32 / 32 x 32 multi-plot footprints, which Derek asked for (USER).
 - **Seam slots** at local 7-8 on every other side: a knock-out panel
   (cobblestone in the wall, between piers with a chiseled marker). To join a
   neighbour, knock out both panels and add a step if the datums differ.
-  The site view shows one opened. Low enclosures have no walk door. If a
-  plot later gets a curtain wall, the slot rules for the walk at datum+6 apply.
+  Low enclosures have no walk door. Plots never join the curtain (in the v3
+  site view they stand outside the ward).
 - **Nothing crosses a seam.** Roofs on buildings whose back wall stands in the
   edge row have no overhang on that side. A script check confirms every
   block stays inside its plot.
@@ -277,40 +277,74 @@ saplings never grow), plus a composter for bone meal.
   and two composters; a chest and barrel for saplings; four lantern posts.
 
 ### Option C: species groves outside the castle (`tree_farms.py`, no plot module)
-- **Where:** east of the castle, outside its walls. The site is extended
-  east from x 79 to x 139 with the same hill formula. Six groves of 16 x 20 in
-  two rows: front row at the foot of the hill (z 4..23): birch x 79..94,
-  cherry x 99..114, oak x 119..134; back row on the lower east slope
-  (z 30..49): dark oak x 79..94, giant spruce x 99..114, jungle x 119..134.
-  Small trees in front, tall ones behind, so they read from the castle camera.
-  None of them touches a castle or farm cell.
+- **Where (v3 ward):** further out than the farm plots, on the foot of the
+  east slope, north of the farm lane. The site is extended east to x 149
+  with the same hill formula. Six groves of 16 x 20 in two rows: front row
+  (z 12..31): birch x 90..105, cherry x 110..125, oak x 130..145; back row
+  (z 38..57): dark oak x 90..105, giant spruce x 110..125, jungle x 130..145.
+  Small trees in front, tall ones behind. They stay clear of the tower apron
+  (the first ring of cells, to x 87) and of every farm cell (the chicken coop
+  ends at x 103, z 7).
+- **Foundation:** none (loose groves on natural ground; only each 2 x 2
+  sapling square is levelled to one height).
 - **Looser style:** no walls or gates. A cobblestone kerb with oak fence on
   top that steps with the slope, open 2 wide facing the path, with two
   **marker posts** (stone-brick wall posts capped with that species' log and a
   lantern).
-- **Lantern path:** from the castle approach (the foot of the ramp) east along
-  z 2..3, north at x 74..75, then east along z 26..27 between the two grove
-  rows, with short spurs to each opening and lantern posts every 8. The hill's
-  loose oaks on that line are felled for it.
+- **Lantern path:** from the east end of the farm lane (z -11..-10, which
+  comes from the gate) north at x 106..107, then east along z 34..35 between
+  the two grove rows, with short spurs to each opening and lantern posts
+  every 8.
 - **Trees:** birch and oak 10 each (staggered 4 grid), cherry 6 (5 grid), dark
   oak, giant spruce and jungle 4 squares each (6 grid). Podzol floor under the
   giant spruces, some coarse dirt in the dark oak grove. Low lanterns placed by
   script so every sapling gets 9+ counting the slope.
 
-## On the castle hill (site view)
+## On the castle hill (site view, v3 walled ward)
 
-| Module | Cell(s) | Datum | Ground in the plot | Foundation |
-|---|---|---|---|---|
-| Sheep pasture | (0, 0) | 7 | 2..7 (rise 0, drop 5) | plinth |
-| Crop farm | (0, 1) | 11 | 3..12 (rise 1, drop 8) | plinth |
-| Cow pasture | (0, 2) | 12 | 4..13 (rise 1, drop 8) | plinth |
-| Pig pen | (0, 3) | 9 | 2..10 (rise 1, drop 7) | plinth |
-| Tithe barn + stable yard | (2..3, 0) | 7 | 1..7 (rise 0, drop 6) | plinth |
+`farm_site_iso.png`, `farm_site_closeup.png`. The v3 ward (`vision.py`)
+covers cells i 1..3, j 1..3 (x 24..71, z 24..71); cells are x = 8 + 16 i,
+z = 8 + 16 j. All placements are proposals (ESTIMATE).
 
-The crop farm's +x seam slot is opened to the gatehouse yard (datum 12) with
-one stair. Plots on the steep left slope sit right at the 8-block plinth limit.
-Stepping the left column down a terrace (6) would need cut pads uphill, so
-the plinth is the simpler option there.
+- **Why the second ring.** The corner towers, interval towers and gatehouse
+  project 4 beyond the curtain's field face (x 20..23, x 72..75, z 20..23),
+  so every cell of the first ring round the ward is cut by a tower, and the
+  spec keeps that apron free ("towers may stick out, nothing is built outside
+  the curtain"). (0,1) is also staked for the next ward, whose towers would
+  reach x 4. The plots therefore stand on whole cells of the second ring and
+  beyond, in front of the ward on the foot of the hill. The approach ramp and
+  v3's own crop farm (x 28..43, z 1..16, g 4, plinth, by the gate road) stay
+  as they are.
+- **Row A, j = -1 (z -8..7):** cow pasture, pig pen, sheep pasture to the
+  left of v3's crop farm; tithe barn and chicken coop to the right of the
+  approach. Gates face the farm lane.
+- **Farm lane:** z -11..-10 from x -24 to x 107, joined to the approach path
+  (x 46..47, carried down from the foot of the ramp), with a spur to every
+  gate and lantern posts every 8 on its outer side. Band j = -2 stays open
+  grass: row A's gates open onto it.
+- **Row B, along the approach below the gate (j = -4..-3):** bee garden and
+  crop field to the left of the road, the grange as the outer farmstead to
+  the right (the livestock yard would sit on the same 32 x 32). Their gates
+  face a lower lane at z -60..-59 that the road (x 46..47, lantern posts)
+  reaches.
+- **Foundations** from the table, per plot (`farm_modules.pick_foundation`:
+  cut pad if rise <= 4 and drop <= 2, else split pad, else plinth, else step
+  a terrace). The foot of the hill is nearly flat, so every plot is a cut
+  pad. Each builder is checked to place nothing outside its cells, and the
+  crop check runs again on the site.
+
+| Module | Cell(s) | x | z | g | Ground rise / drop | Foundation | Colourway |
+|---|---|---|---|---|---|---|---|
+| Cow pasture | (-2, -1) | -24..-9 | -8..7 | 1 | 0 / 0 | cut pad | dark |
+| Pig pen | (-1, -1) | -8..7 | -8..7 | 2 | 0 / 1 | cut pad | light |
+| Sheep pasture | (0, -1) | 8..23 | -8..7 | 2 | 1 / 0 | cut pad | dark |
+| Crop farm (v3, vision.py) | off grid | 28..43 | 1..16 | 4 | | plinth | dark |
+| Tithe barn + stable yard | (3..4, -1) | 56..87 | -8..7 | 2 | 0 / 1 | cut pad | light |
+| Chicken coop | (5, -1) | 88..103 | -8..7 | 2 | 1 / 0 | cut pad | dark |
+| Bees + flowers | (0, -4) | 8..23 | -56..-41 | 1 | 1 / 0 | cut pad | light |
+| Crop field | (1, -4..-3) | 24..39 | -56..-25 | 1 | 0 / 1 | cut pad | dark |
+| Grange (outer farmstead) | (3..4, -4..-3) | 56..87 | -56..-25 | 0 | 1 / 1 | cut pad | light |
+| Tree groves (option C) | east, no cells | 90..145 | 12..57 | natural | | none (loose) | |
 
 ## Block counts
 
@@ -376,6 +410,11 @@ six groves (logs, leaves, saplings, log piles, lanterns, kerb blocks).
   15-17); real giant spruce and jungle trees can grow to 30+. Light is checked
   as 15 minus the Manhattan distance to the nearest lantern, ignoring the
   little light that leaves take; the low lanterns stand on 1 fence (ESTIMATE).
+- Site view: v3's crop farm (x 28..43, z 1..16) is off the 16 grid; on
+  whole cells it would be (1,-1) or (2,-1), next to the approach. The plots
+  sit a full ring out because of the tower apron; say if some should move
+  into first-ring cells where a tower only clips a corner (that needs a
+  smaller plot or a notched corner).
 - Tree farm spacing (4 grid, 2 x 2 squares 4 apart), hut size (8 x 6), grove
   size (16 x 20) and the east extension of the site are estimates (constants
   at the top of farm_kit.py and tree_farms.py).

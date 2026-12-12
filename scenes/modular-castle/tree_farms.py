@@ -10,8 +10,8 @@ castle for different species of trees."
        logging-hut plot at the end of the row (farm_kit.tree_plot_*,
        farm_kit.hut_plot; keys 'tree_oak', 'tree_spruce', 'tree_dark_oak',
        'tree_birch', 'hut').
-    C  species groves outside the castle, on the east slope and at the foot
-       of the hill: no plot module, a loose stone-and-fence kerb, marker
+    C  species groves outside the castle, further out than the farm plots,
+       on the foot of the east slope: no plot module, a loose stone-and-fence kerb, marker
        posts and a lantern path from the castle approach (this file).
 
 Bedrock growth rules, checked by script for every sapling: light 9+ from a
@@ -57,24 +57,28 @@ ROW_B_JOIN = [15, 31, 47]   # seams whose z 7..8 slots are knocked out (x of the
 FREE_CELL = (0, 15, 16, 31)  # the free 16 x 16 behind the hut plot (staked out)
 
 # ---------------------------------------------------------------- option C groves (ESTIMATE)
-SITE_X1 = 139               # site extended east from x 79 to x 139 (natural ground formula)
-GROVE_COLS = [(79, 94), (99, 114), (119, 134)]   # x ranges: from the east slope to the foot
-GROVE_ROWS = [(4, 23), (30, 49)]                 # z ranges: front row at the foot, back row
-                                                 # on the slope
+SITE_X1 = 149               # site extended east to x 149 (natural ground formula)
+# v3 ward (vision.py): x 24..71, its towers to x 75; the first ring of cells
+# (to x 87) is the tower apron, the farm plots stand in front (farm_modules.SITE,
+# coop at x 88..103, z -8..7). The groves go further out, on the foot of the
+# east slope, north of the farm lane: x 90..145, z 12..57.
+GROVE_COLS = [(90, 105), (110, 125), (130, 145)]   # x ranges, from the slope outward
+GROVE_ROWS = [(12, 31), (38, 57)]                 # z ranges: front row, back row
 GROVES = [  # (species, column, row): small trees in front, tall ones behind them
     ('birch', 0, 0), ('cherry', 1, 0), ('oak', 2, 0),
     ('dark_oak', 0, 1), ('giant_spruce', 1, 1), ('jungle', 2, 1),
 ]
 GROVE_SPACING = {'oak': 4, 'birch': 4, 'cherry': 5, 'dark_oak': 6, 'giant_spruce': 6,
                  'jungle': 6}   # trunk pitch (gap = pitch - 1, or - 2 for 2 x 2)
-APPROACH_Z = 2              # path from the castle approach (x 33) east along z 2..3 ...
-TRAIL_X0 = 74               # ... north at x 74..75 ...
-TRAIL_Z = 26                # ... then east along z 26..27 between the grove rows
-TRAIL_X1 = 136
+TRAIL_X0 = 106              # lantern path: from the east end of the farm lane
+                            # (farm_modules.LANE_A) north at x 106..107 ...
+TRAIL_Z = 34                # ... then east along z 34..35 between the grove rows
+TRAIL_X1 = 146
 TRAIL_LAMP_EVERY = 8        # lantern posts along the paths (ESTIMATE)
-SITE_SCALE = 11
-CLOSE_CLIP = {'x': (73, SITE_X1), 'z': (0, 56)}
-CLOSE_SCALE = 22
+SITE_SCALE = 8
+SITE_CLIP = {'x': (FM.SITE_AREA[0], SITE_X1), 'z': (FM.SITE_AREA[2], FM.SITE_AREA[3])}
+CLOSE_CLIP = {'x': (86, SITE_X1), 'z': (-14, 62)}
+CLOSE_SCALE = 20
 
 # raw-count ordering for farm_materials.md
 BLOCK_ORDER = {n: i for i, n in enumerate([
@@ -148,12 +152,8 @@ def option_b():
 
 # ================================================================ option C
 def extend_site(w, ground):
-    """Natural hill ground east of the 80 x 80 site, out to SITE_X1."""
-    for x in range(S.SITE[1] + 1, SITE_X1 + 1):
-        for z in range(S.SITE[0], S.SITE[1] + 1):
-            g = S.natural_ground(x, z)
-            ground[(x, z)] = g
-            S._column(w, x, z, g)
+    """Natural hill ground out to SITE_X1 over the farm site's z range."""
+    FM.extend_site(w, ground, (FM.SITE_AREA[0], SITE_X1, FM.SITE_AREA[2], FM.SITE_AREA[3]))
 
 
 def _level(w, ground, cells, top):
@@ -264,18 +264,14 @@ def grove(w, ground, sp, x0, x1, z0, z1, door):
 
 
 def build_groves(w, ground):
-    # the hill's loose oaks on the trail line (x 70..78, z 0..30) are felled for it
-    for (x, y, z), b in list(w.items()):
-        if 70 <= x <= 78 and z <= 30 and b.name in ('oak_log', 'oak_leaves'):
-            w.remove(x, y, z)
     infos = []
     for sp, c, r in GROVES:
         x0, x1 = GROVE_COLS[c]
         z0, z1 = GROVE_ROWS[r]
         infos.append(grove(w, ground, sp, x0, x1, z0, z1, '+z' if r == 0 else '-z'))
-    # lantern path: from the castle approach east, north, then east between the rows
-    S.path(w, ground, [(33, APPROACH_Z), (TRAIL_X0, APPROACH_Z)], width=2)
-    S.path(w, ground, [(TRAIL_X0, APPROACH_Z), (TRAIL_X0, TRAIL_Z)], width=2)
+    # lantern path: from the farm lane's east end north, then east between the rows
+    za = FM.LANE_A[2]
+    S.path(w, ground, [(TRAIL_X0, za), (TRAIL_X0, TRAIL_Z)], width=2)
     S.path(w, ground, [(TRAIL_X0, TRAIL_Z), (TRAIL_X1, TRAIL_Z)], width=2)
     for gi in infos:                                    # spurs to the grove openings
         xm, dz = gi['door']
@@ -285,9 +281,8 @@ def build_groves(w, ground):
                 g = ground[(x, z)]
                 if w.get(x, g, z) is None:
                     w.put(x, g - 1, z, 'dirt_path')
-    lamps = [(x, APPROACH_Z + 2) for x in range(40, TRAIL_X0, TRAIL_LAMP_EVERY + 2)]
-    lamps += [(TRAIL_X0 + 2, z) for z in range(APPROACH_Z + 8, TRAIL_Z, TRAIL_LAMP_EVERY)]
-    for i, x in enumerate(range(TRAIL_X0 + 4, TRAIL_X1, TRAIL_LAMP_EVERY)):
+    lamps = [(TRAIL_X0 + 2, z) for z in range(za + 4, TRAIL_Z, TRAIL_LAMP_EVERY)]
+    for i, x in enumerate(range(TRAIL_X0 + 6, TRAIL_X1, TRAIL_LAMP_EVERY)):
         lamps.append((x, TRAIL_Z - 1 if i % 2 else TRAIL_Z + 2))
     for x, z in lamps:
         g = ground[(x, z)]
@@ -311,10 +306,10 @@ def grove_counts():
 
 
 def option_c():
-    w, ground, info = FM.site_world()
+    w, ground, info, placed = FM.site_world()
     extend_site(w, ground)
     groves = build_groves(w, ground)
-    return w, ground, info, groves
+    return w, ground, info, groves, placed
 
 
 # ================================================================ renders
@@ -362,7 +357,7 @@ def grove_label(gi, short=False):
     return f'{gi["name"]} grove: {n} {unit}'
 
 
-def render_c(w, info, groves):
+def render_c(w, ground, info, groves, placed):
     def at(gi, dy=8):
         x0, x1, z0, z1 = gi['box']
         tops = [t for t in gi['trees'] if t[2] == 'grown']
@@ -371,19 +366,24 @@ def render_c(w, info, groves):
     tall = {'giant_spruce': 18, 'jungle': 15, 'dark_oak': 7, 'cherry': 6}
     site_dy = dict(tall, dark_oak=9)
     labels = [L(grove_label(gi), at(gi, site_dy.get(gi['sp'], 6)), 'right') for gi in groves]
+    za = FM.LANE_A[2]
     labels += [
-        L('Lantern path from the castle approach',
-          (66.5, S.natural_ground(66, 3) + .2, 3), 'right'),
-        L('Gatehouse', (31.5, info['gate']['T'] + 0.7, 25), 'left'),
-        L('Tithe barn + stable yard (farm plot)', (50, 14, 15), 'left'),
-        L('Crop farm, pastures, pig pen (column 0)', (13, 13.5, 47), 'left'),
-        L('Great hall', (info['hall']['box'][0] + 6.5, info['hall']['ridge'] - 1, 32), 'left'),
-        L('Tall tower house', (48, info['tall']['top'] + 0.5, 43), 'left'),
+        L('Lantern path from the farm lane to the groves',
+          (TRAIL_X0 + 1, ground[(TRAIL_X0, -7)] + .2, -7), 'right'),
+        L('Gatehouse (v3 ward)', (info['gate']['box'][0] + 1.5, info['gate']['TT'] + 1,
+                                  info['gate']['box'][2]), 'left'),
+        L('Great hall', (info['hall']['box'][0] + 6.5, info['hall']['ridge'] - 1,
+                         info['hall']['box'][2]), 'left'),
+        L('Farm plots in front of the ward (farm_modules.py)', placed['sheep']['at'], 'left'),
+        L('Farm lane from the gate, lantern posts', (20, ground[(20, za)] + .2, za), 'left'),
+        L('Tithe barn + stable yard', placed['barn']['at'], 'right'),
+        L('Chicken coop', placed['coop']['at'], 'right'),
+        L('Grange: outer farmstead', placed['grange']['at'], 'right'),
     ]
     render(w, iso(**S.CAMERA), f'{OUT}/tree_groves_site_iso.png', labels=labels,
-           scale=SITE_SCALE, clip={'x': (0, SITE_X1), 'z': (0, 79)},
-           title='Option C: species groves outside the castle, on the east slope and at the '
-                 'foot of the hill (site extended east to x 139)')
+           scale=SITE_SCALE, clip=SITE_CLIP,
+           title='Option C: species groves further out, on the foot of the east slope beyond '
+                 'the farm plots (site extended east to x 149)')
     gm = {gi['sp']: gi for gi in groves}
     b = gm['birch']
     bx, bz = b['door']
@@ -394,17 +394,17 @@ def render_c(w, info, groves):
     close = [L(grove_label(gi), at(gi, tall.get(gi['sp'], 6)),
                'right' if gi['sp'] in right else 'left') for gi in groves]
     close += [
-        L('Marker post: species log + lantern', (bx - 0.5, S.natural_ground(bx - 1, bz) + 3,
+        L('Marker post: species log + lantern', (bx - 0.5, ground[(bx - 1, bz)] + 3,
                                                   bz + 0.5), 'left'),
-        L('Kerb: cobblestone + oak fence, follows the slope', (79, S.natural_ground(79, 40) +
-                                                              1.5, 40), 'left'),
-        L('Lantern path between the grove rows', (97, S.natural_ground(97, 26) + .2,
-                                                   27), 'right'),
-        L('Podzol floor (giant spruce)', (104, S.natural_ground(104, 37) + 0.2, 37), 'left'),
+        L('Kerb: cobblestone + oak fence, follows the slope', (90, ground[(90, 47)] +
+                                                              1.5, 47), 'left'),
+        L('Lantern path from the farm lane, on between the grove rows',
+          (TRAIL_X0 + 1, ground[(TRAIL_X0, -7)] + .2, -7), 'right'),
+        L('Podzol floor (giant spruce)', (114, ground[(114, 45)] + 0.2, 45), 'left'),
         L('Cut oak stump', (stump[0] + 0.5, stump[3] + 1, stump[1] + 0.5), 'right'),
         L('Dark oak: 4 saplings on one level', (sap[0] + 1, sap[3] + 0.6, sap[1] + 1), 'left'),
         L('Low lantern in the grove (light 9+)', (lamp[0] + 0.5,
-                                                   S.natural_ground(*lamp) + 1.5,
+                                                   ground[lamp] + 1.5,
                                                    lamp[1] + 0.5), 'left'),
     ]
     render(w, iso(**S.CAMERA), f'{OUT}/tree_groves_close.png', labels=close,
@@ -435,7 +435,7 @@ def compare_sheet(wa, ia, wb, ib, wc, groves):
           'Hut plot at the row end: same hut, log stacks,',
           'nursery of all 6 species; lane through the seam slots']),
         ('C: Species groves outside the castle',
-         [f'East slope / foot of the hill: {gtxt}',
+         [f'Foot of the east slope, beyond the farm plots: {gtxt}',
           '(2 x 2 squares for dark oak, giant spruce, jungle)',
           'Kerb + fence edge, marker posts, lantern path']),
     ]
@@ -475,8 +475,8 @@ def main():
     render_a(wa, ia, pa)
     wb, ib = option_b()
     render_b(wb, ib)
-    wc, ground, info, groves = option_c()
-    render_c(wc, info, groves)
+    wc, ground, info, groves, placed = option_c()
+    render_c(wc, ground, info, groves, placed)
     compare_sheet(wa, ia, wb, ib, wc, groves)
     print('option A:', ia['herd'], 'lowest light', ia['light'])
     for k, v in ib.items():
