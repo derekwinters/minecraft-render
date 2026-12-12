@@ -366,9 +366,24 @@ def s_fence(world, pos, b, mat, cam):
     rails = {'-x': ((0, .4375), (.375, .5625)), '+x': ((.625, 1), (.4375, .5625)),
              '-z': ((.4375, .5625), (0, .375)), '+z': ((.4375, .5625), (.625, 1))}
     for d, (xr, zr) in rails.items():
-        if _connects(world, pos, d, ('fence',)):
+        if _connects(world, pos, d, ('fence', 'fence_gate')):
             for y0, y1 in ((.375, .5625), (.75, .9375)):
                 q += box(world, pos, mat, b, (xr[0], y0, zr[0]), (xr[1], y1, zr[1]))
+    return q
+
+
+def s_fence_gate(world, pos, b, mat, cam):
+    """Closed fence gate across its cell along `axis` ('x' or 'z'): two end
+    posts, two rails and a pair of middle stiles, set in the fence line."""
+    t0, t1 = .4375, .5625
+    def bx(a0, a1, y0, y1):
+        if b.get('axis', 'x') == 'x':
+            return box(world, pos, mat, b, (a0, y0, t0), (a1, y1, t1), cull=False)
+        return box(world, pos, mat, b, (t0, y0, a0), (t1, y1, a1), cull=False)
+    q = bx(0, .125, .3125, 1) + bx(.875, 1, .3125, 1)          # end posts
+    for y0, y1 in ((.375, .5625), (.75, .9375)):                # rails
+        q += bx(.125, .875, y0, y1)
+    q += bx(.375, .5, .5625, .75) + bx(.5, .625, .5625, .75)   # middle stiles
     return q
 
 
@@ -411,7 +426,7 @@ SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
-    'banner': s_banner,
+    'banner': s_banner, 'fence_gate': s_fence_gate,
 }
 
 

@@ -113,7 +113,7 @@ block('grass_block', {'top': T.grass_top, 'side': T.grass_side, 'bottom': T.dirt
 block('glowstone', T.gold_block, emissive=1.0, glow=(255, 210, 120))
 ```
 
-Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
+Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`, `fence_gate` (`axis` prop),
 `campfire`, `wall`, `pane`, `fence`, `cross` (plant sprites; `height=` prop), `lava`. `stairs_for(block)` and `cracked_for(block)`
 look up a block's stair and cracked variants (`STAIRS_FOR`, `CRACKED_FOR`). For
 a new texture, write a 16x16 RGBA generator in `blockrender/textures.py`, using
