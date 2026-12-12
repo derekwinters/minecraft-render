@@ -12,6 +12,10 @@ Nine working rooms (Minecraft Bedrock), fitted into the castle kit:
     kitchen           0    kitchen + one automatic smoker (NEW, 12 x 8, loft)
     stable            0    8 stalls, tack room, hay loft (NEW, 21 x 13, two cells)
 
+Worker rooms (bed, chest, lantern, door) in the four larger buildings:
+gatehouse ground (guard bunk room), workshop ground (front-left), kitchen
+loft and stable hay loft (groom's room). See worker_room().
+
 The tower houses reuse interiors.py (shell, 2-block floors, newel stair,
 chimney breast, closets) and only swap the room fit-outs. The gatehouse
 reuses kit.gatehouse. The three new modules get a plain kit shell here
@@ -81,6 +85,48 @@ def frame_on(w, t, ix, y, iz, wall, item):
 
 def lantern(w, t, ix, F, iz):
     P(w, t, ix, F + K.CLEAR - 1, iz, 'lantern', hanging=True)
+
+
+# ================================================================ worker rooms
+# Derek: "Every larger building having a small room for the worker ...
+# Then I can grab a bed anywhere." One bed (sets the respawn point), one
+# chest, one light, a door. The tower houses already have beds.
+WORKER_LABEL = 'Worker room: bed (sets respawn), chest'
+WORKER_BED = 'red_bed'
+WORKER_DOOR = 'dark_oak_door'
+WALL_RISE = 8                 # partitions rise from the floor until they meet the slab or roof
+
+
+def worker_room(w, t, F, cells, walls, door, door_facing, bed, bed_facing, chest, chest_facing,
+                light, hanging, mat='spruce_planks', side='left'):
+    """A small worker room in frame t on floor F (interior coordinates).
+    cells: the room's inside cells; walls: partition cells, built up from F
+    until they meet the slab or roof above; door: a cell of `walls` that
+    gets a 2-high door; bed: the foot cell, head one step toward bed_facing;
+    chest; light: lantern cell (hung at floor + 3, or standing on the floor).
+    Returns (items, info) for the labels and checks."""
+    for ix, iz in walls:
+        for y in range(F, F + WALL_RISE):
+            if w.get(*t.at(ix, y, iz)) is not None:
+                break
+            P(w, t, ix, y, iz, mat)
+    dx, dz = door
+    for y in (F, F + 1):
+        w.remove(*t.at(dx, y, dz))
+    w.door(t.X(dx), F, t.Z(dz), WORKER_DOOR, facing=door_facing)
+    w.bed(t.X(bed[0]), F, t.Z(bed[1]), WORKER_BED, bed_facing)
+    hx, _, hz = {'+x': (1, 0, 0), '-x': (-1, 0, 0), '+z': (0, 0, 1), '-z': (0, 0, -1)}[bed_facing]
+    head = (bed[0] + hx, bed[1] + hz)
+    P(w, t, chest[0], F, chest[1], 'chest', facing=chest_facing)
+    if hanging:
+        lantern(w, t, light[0], F, light[1])
+    else:
+        P(w, t, light[0], F, light[1], 'lantern')
+    mid = ((bed[0] + head[0]) / 2, (bed[1] + head[1]) / 2)
+    items = [it(WORKER_LABEL, (mid[0], 0.6, mid[1]), side, True),
+             it('worker-room chest', (chest[0], 1, chest[1]), side, True, only='check')]
+    return items, dict(cells=set(cells), bed=(bed, head), chest=chest, light=light, door=door,
+                       hanging=hanging)
 
 
 # ================================================================ tower-house rooms
@@ -293,6 +339,7 @@ def tower_landing_exit(info, k):
 # ================================================================ gatehouse armory
 GATE_DOOR_IZ = 0          # ESTIMATE: armory door in the +x side wall, first interior row
 YARD_STAIR_X = 1          # the yard stair runs 1 outside the +x side wall
+GUARD_WORKER = [(ix, iz) for ix in range(3) for iz in range(4)]      # ESTIMATE: ground, left chamber
 
 
 def gatehouse_armory(w, cx0, cz0, g, p):
@@ -314,6 +361,15 @@ def gatehouse_armory(w, cx0, cz0, g, p):
     w.door(x1, F, zl, K.DOOR, facing='+x', hinge='left')
     w.put(x1, F + 2, zl, K.FEATURE)                           # chiseled lintel
     items = room_armory(w, t, F)
+    # guard bunk room: ground floor, left of the gate passage (ix 4..6)
+    for ix, iz in GUARD_WORKER:
+        w.put(t.X(ix), g - 1, t.Z(iz), 'spruce_planks')         # plank floor
+    wi, wr = worker_room(w, t, g, GUARD_WORKER, [(3, iz) for iz in range(5)] +
+                         [(ix, 4) for ix in range(3)], door=(3, 2), door_facing='+x',
+                         bed=(0, 2), bed_facing='-z', chest=(0, 3), chest_facing='+x',
+                         light=(1, 2), hanging=True, mat='stone_bricks')
+    info['guard'] = (wi + [it('Door from the gate passage', (3, 1, 2), 'right'),
+                           it('Gate passage (3 wide)', (5, 0, 0.5), 'right')], wr)
     return t, F, items, info
 
 
@@ -429,6 +485,7 @@ def stair_straight(w, t, k, ix0, iz, n=K.STOREY - 1):
 WORKSHOP = dict(W=13, D=8, H=2 * K.STOREY)   # ESTIMATE: great-hall footprint, 2 storeys
 WORKSHOP_OFF = (1, 1)                        # ESTIMATE: in its cell, like the great hall
 STAIR_IX0 = 1                                # straight stair: treads ix 1..5 on the back row
+WORKSHOP_WORKER = [(ix, iz) for ix in range(3) for iz in range(3)]   # ESTIMATE: front-left 3 x 3
 
 
 def workshop(w, cx0, cz0, g):
@@ -441,6 +498,11 @@ def workshop(w, cx0, cz0, g):
                    windows=wins, doors=[('front', 5, g)])
     st = stair_straight(w, t, 1, STAIR_IX0, t.ID - 1)
     loom = room_loom(w, t, g)
+    wi, wr = worker_room(w, t, g, WORKSHOP_WORKER, [(3, iz) for iz in range(4)] +
+                         [(ix, 3) for ix in range(3)], door=(1, 3), door_facing='+z',
+                         bed=(0, 1), bed_facing='-z', chest=(2, 0), chest_facing='+z',
+                         light=(1, 1), hanging=True)
+    loom += wi
     carto = room_cartography(w, t, up)
     # sheep pen in the yard behind
     px0, px1, pz0, pz1 = cx0 + 2, cx0 + 8, cz0 + 10, cz0 + 14
@@ -451,7 +513,7 @@ def workshop(w, cx0, cz0, g):
     w.put(px1, g, pz0 + 2, 'oak_fence_gate', facing='+x')
     for (x, z, f) in ((px0 + 2, pz0 + 2, '+x'), (px0 + 4, pz0 + 1, '-z'), (px0 + 3, pz0 + 3, '-x')):
         w.put(x, g, z, 'sheep', facing=f)
-    return t, st, loom, carto, dict(pen=(px0, px1, pz0, pz1))
+    return t, st, loom, carto, dict(pen=(px0, px1, pz0, pz1), worker=wr)
 
 
 WOOL = ['wool_white', 'wool_red', 'wool_blue', 'wool_yellow', 'wool_green']
@@ -460,9 +522,10 @@ DYES = ['dye_red', 'dye_blue', 'dye_yellow', 'dye_green']
 
 def room_loom(w, t, F):
     """Loom and fabric room (workshop ground floor, inside 11 x 6)."""
-    P(w, t, 3, F, 0, 'loom', facing='+z')                     # one loom on the front wall
-    P(w, t, 0, F, 0, 'cauldron', level=3, fill='water')       # Bedrock: dye leather armour
-    for n, iz in enumerate(range(1, 5)):                      # banner display wall
+    # the front-left corner (ix 0..2, iz 0..2) is the worker room (workshop())
+    P(w, t, 4, F, 0, 'loom', facing='+z')                     # one loom on the front wall
+    P(w, t, 6, F, 0, 'cauldron', level=3, fill='water')       # Bedrock: dye leather armour
+    for n, iz in enumerate((4, 5)):                           # banner display: left wall
         P(w, t, 0, F + 3, iz, 'red_banner' if n % 2 == 0 else 'blue_banner', wall='-x')
     for n, iz in enumerate(range(0, 4)):                      # wool barrels, one per colour
         P(w, t, 10, F, iz, 'barrel', facing='-x')
@@ -475,15 +538,15 @@ def room_loom(w, t, F):
     P(w, t, 9, F, 0, 'crafting_table')                        # bed-making corner
     P(w, t, 8, F, 0, 'chest', facing='+z')
     w.bed(t.X(7), F, t.Z(1), 'blue_bed', '-z')                # a finished bed
-    for (ix, iz), c in zip([(3, 2), (4, 2), (5, 2), (6, 2), (3, 3), (4, 3), (5, 3), (6, 3)],
+    for (ix, iz), c in zip([(4, 2), (5, 2), (6, 2), (7, 2), (4, 3), (5, 3), (6, 3), (7, 3)],
                            ['red', 'white', 'blue', 'yellow'] * 2):
         P(w, t, ix, F, iz, f'{c}_carpet')
-    lantern(w, t, 3, F, 2)
+    lantern(w, t, 5, F, 2)
     lantern(w, t, 8, F, 3)
-    return [it('Loom', (3, 1, 0), 'left', True),
-            it('Water cauldron (Bedrock: dye leather armour)', (0, 1, 0), 'left', True),
-            it('Banner display wall', (0, 3, 2.5), 'left'),
-            it('Carpet sampler', (4.5, 0.1, 2.5), 'left'),
+    return [it('Loom', (4, 1, 0), 'left', True),
+            it('Water cauldron (Bedrock: dye leather armour)', (6, 1, 0), 'right', True),
+            it('Banner display (left wall)', (0, 3, 4.5), 'left', only='cut'),
+            it('Carpet sampler', (5.5, 0.1, 2.5), 'left'),
             it('Straight stair up (5 treads)', (3, 3, 5), 'left'),
             it('Wool barrels, one per colour + frames', (10, 1, 1.5), 'right', True),
             it('Dye barrels + frames', (7.5, 1, 5), 'right', True),
@@ -537,6 +600,7 @@ SMOKERS = (3,)                               # ix of the one automatic smoker co
 BANK_IZ = 3                                  # smoker row (iz); output chests at iz 2, fuel row iz 4
 KITCHEN_DOOR = 7                             # ix of the front and back doors
 HEARTH_IZ = 2                                # the one campfire in the chimney breast (iz 2..3)
+KITCHEN_WORKER = [(ix, iz) for ix in range(3) for iz in range(4)]    # ESTIMATE: loft, ladder end
 
 
 def kitchen(w, cx0, cz0, g):
@@ -566,10 +630,21 @@ def kitchen(w, cx0, cz0, g):
         w.remove(*t.at(lx, y, lz))
     P(w, t, lx, loft - 1, lz, 'ladder', wall='-x')
     P(w, t, lx, loft - 2, lz, 'ladder', wall='-x')
-    for ix in range(2, 8):
+    # worker room at the ladder end of the loft (ix 0..2, iz 0..3)
+    wi, wr = worker_room(w, t, loft, KITCHEN_WORKER, [(3, iz) for iz in range(5)] +
+                         [(ix, 4) for ix in range(3)], door=(1, 4), door_facing='+z',
+                         bed=(0, 2), bed_facing='-z', chest=(0, 3), chest_facing='+x',
+                         light=(0, 0), hanging=False, mat='stone_bricks')
+    for ix in range(4, 8):                                    # loft store beyond it
         P(w, t, ix, loft, 0, 'hay_block')
+    for ix in range(5, 10):
         P(w, t, ix, loft, t.ID - 1, 'barrel')
-    P(w, t, 3, loft, 1, 'hay_block')
+    P(w, t, 9, loft, t.ID - 2, 'barrel')
+    P(w, t, 5, loft, 1, 'hay_block')
+    loft_items = wi + [it('Ladder up from the kitchen', (0, -0.5, 5), 'left'),
+                       it('Loft store: hay bales', (5.5, 1, 0), 'right'),
+                       it('Loft store: barrels', (7, 1, 5), 'right'),
+                       it('Chimney breast', (9, 1, 2.5), 'right')]
     # kitchen garden in the yard behind
     gx0, gx1, gz0, gz1 = cx0 + 1, cx0 + 14, cz0 + 11, cz0 + 15
     crops = ['wheat'] * 3 + ['carrots'] * 3 + ['potatoes'] * 3 + ['beetroots'] * 3
@@ -586,7 +661,8 @@ def kitchen(w, cx0, cz0, g):
     w.put(dx, g, gz0, 'oak_fence_gate', facing='-z')
     for z in range(t.z1 + 1, gz0):
         w.put(dx, g - 1, z, 'dirt_path')
-    return t, items, dict(garden=(gx0, gx1, gz0, gz1), loft=loft, ladder=(lx, lz))
+    return t, items, dict(garden=(gx0, gx1, gz0, gz1), loft=loft, ladder=(lx, lz),
+                          worker=wr, loft_items=loft_items)
 
 
 def room_kitchen(w, t, F):
@@ -648,6 +724,7 @@ STABLE_W = 2 + END_BAY + 1 + BAYS * STALL + (BAYS - 1)     # = 21 (2 walls)
 STABLE_D = 2 + 2 * STALL + 2 + AISLE                         # = 13
 STABLE_OFF = (1, 1)           # ESTIMATE: in the first of its two cells
 STABLE_H = K.STOREY           # 1 storey (4 clear) + hay loft at +6 under the roof
+STABLE_WORKER = [(ix, iz) for ix in range(3) for iz in range(4)]     # ESTIMATE: groom's room, loft
 
 
 def stall_x(n):
@@ -679,12 +756,21 @@ def stable(w, cx0, cz0, g):
     lx, lz = 0, t.ID - 1
     for y in range(F, loft):
         P(w, t, lx, y, lz, 'ladder', wall='-x')
-    for y in K.slab_rows(g, 1):
-        w.remove(*t.at(lx, y, lz))
+    for y in K.slab_rows(g, 1):                               # hole in the slab, ladder through it
+        P(w, t, lx, y, lz, 'ladder', wall='-x')
+    # groom's room in the front-left corner of the loft (ix 0..2, iz 0..3), over the tack room
+    wi, wr = worker_room(w, t, loft, STABLE_WORKER, [(3, iz) for iz in range(5)] +
+                         [(ix, 4) for ix in range(3)], door=(1, 4), door_facing='+z',
+                         bed=(0, 2), bed_facing='-z', chest=(0, 3), chest_facing='+x',
+                         light=(0, 0), hanging=False, mat='stone_bricks')
     for ix in range(2, t.IW - 1, 2):
         for iz in (0, 1, t.ID - 2, t.ID - 1):
-            P(w, t, ix, loft, iz, 'hay_block')
-    P(w, t, 2, loft + 1, 0, 'hay_block')
+            if ix > 3 or iz > 4:                              # not inside the groom's room
+                P(w, t, ix, loft, iz, 'hay_block')
+    P(w, t, 4, loft + 1, 0, 'hay_block')
+    loft_items = wi + [it('Ladder up from the feed bay', (0, -0.5, 10), 'left'),
+                       it('Hay bales along the eaves', (10, 1, 0), 'right'),
+                       it('Hay bales along the eaves ', (12, 1, 10), 'right')]
     # paddock: the rest of the two-cell pair, oak fence
     px0, px1, pz0, pz1 = t.x1 + 2, cx0 + 31, cz0 + 1, cz0 + 14
     for x in range(px0, px1 + 1):
@@ -699,7 +785,8 @@ def stable(w, cx0, cz0, g):
     w.put(px0 + 6, g, pz1 - 3, 'horse', facing='-x')
     w.put(px1 - 2, g, pz0 + 6, 'hay_block')
     w.put(px1 - 2, g, pz0 + 8, 'cauldron', level=3, fill='water')
-    return t, items, dict(paddock=(px0, px1, pz0, pz1), loft=loft, aisle=(az0, az0 + AISLE - 1))
+    return t, items, dict(paddock=(px0, px1, pz0, pz1), loft=loft, aisle=(az0, az0 + AISLE - 1),
+                          worker=wr, loft_items=loft_items)
 
 
 def room_stable(w, t, F):
@@ -783,6 +870,8 @@ PASSABLE = {'red_carpet', 'blue_carpet', 'white_carpet', 'purple_carpet', 'green
 
 def passable(w, p):
     b = w.blocks.get(p)
+    if b is not None and b.name == 'lantern' and not b.get('hanging'):
+        return False                   # a lantern standing on the floor is in the way
     if b is None or b.name in PASSABLE:
         return True
     if 'fence_gate' in b.name:
@@ -847,6 +936,50 @@ def access(w, t, F, entry, items, name):
              f'{sum(1 for i in items if i.work)} working blocks; '
              + ('all reachable' if not bad else f'UNREACHABLE: {bad}')]
     return lines, bad
+
+
+def check_worker(w, t, F, entry, wr, name):
+    """Worker room: reachable through its door from the building's entry;
+    exactly one bed, one chest and one light inside; every bed cell has a
+    reachable cell beside it and 2 free blocks above it (headroom)."""
+    ok = reach(w, t, F, entry)
+    cells = wr['cells']
+    count = {'bed': 0, 'chest': 0, 'light': 0}
+    for ix, iz in cells:
+        for y in range(F, F + K.CLEAR):
+            b = w.blocks.get(t.at(ix, y, iz))
+            if b is None:
+                continue
+            if b.name.endswith('_bed'):
+                count['bed'] += 1
+            elif b.name == 'chest':
+                count['chest'] += 1
+            elif b.name in ('lantern', 'candle'):
+                count['light'] += 1
+    errs = []
+    if count != {'bed': 2, 'chest': 1, 'light': 1}:       # a bed is 2 cells
+        errs.append(f'contents {count}')
+    for c in wr['bed']:
+        if c not in cells:
+            errs.append(f'bed cell {c} outside the room')
+        x, z = t.X(c[0]), t.Z(c[1])
+        if not all(passable(w, (x, y, z)) for y in (F + 1, F + 2)):
+            errs.append(f'headroom over {c}')
+    beside = [n for c in wr['bed'] for n in I.nb(c) if n in ok]
+    if not beside:
+        errs.append('bed not reachable')
+    inside = ok & cells
+    if not inside:
+        errs.append('room not reachable through its door')
+    d = w.blocks.get(t.at(wr['door'][0], F, wr['door'][1]))
+    if d is None or not d.name.endswith('_door'):
+        errs.append('no door')
+    xs = {c[0] for c in cells}
+    zs = {c[1] for c in cells}
+    line = (f'  {name}: {len(xs)} x {len(zs)} inside, door {wr["door"]}, bed {wr["bed"][0]}->'
+            f'{wr["bed"][1]} (2 clear above, reached from {sorted(set(beside))[:2]}), '
+            f'chest {wr["chest"]}, lantern {wr["light"]} -> ' + ('OK' if not errs else f'FAIL {errs}'))
+    return [line], ([name] if errs else [])
 
 
 DIRV = {'down': (0, -1, 0), '+x': (1, 0, 0), '-x': (-1, 0, 0), '+z': (0, 0, 1), '-z': (0, 0, -1)}

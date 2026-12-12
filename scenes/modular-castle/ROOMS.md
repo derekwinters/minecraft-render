@@ -1,12 +1,14 @@
 # Function rooms
 
-Nine working rooms (Minecraft Bedrock) for the modular castle. Builders:
+Nine working rooms (Minecraft Bedrock) for the modular castle, plus a small
+worker room with a bed in each larger building. Builders:
 `rooms.py`. Renders and checks:
 
     python -m blockrender scenes/modular-castle/rooms_function.py
 
 This writes `out/rooms_<room>_plan.png` (top-down, cut at floor +2) and
-`out/rooms_<room>_cut.png` (3D cutaway) for every room, plus
+`out/rooms_<room>_cut.png` (3D cutaway) for every room, including the new
+`guard_room`, `kitchen_loft` and `stable_loft` sheets, plus
 `out/rooms_kitchen_smoker_section.png` and `out/rooms_overview.png`. It
 also prints the checks (see "Checks" below) and stops if any fails.
 
@@ -125,14 +127,15 @@ in the kit, which is open (see below).
 The front door is at ix 5. A straight stair runs up the back wall: treads
 (1..5, 5) climbing +x, the opening in the slab above at ix 3..5, the landing
 upstairs at (6, 5).
-- **One loom** at (3, 0) on the front wall, used from iz 1.
-- Water cauldron at (0, 0). In Bedrock you can dye leather armour in it.
-- Banner display wall: red and blue banners alternating on the left wall at iz 1..4, floor +2..+3.
+- The front-left corner (0..2, 0..2) is the worker room (see "Worker rooms").
+- **One loom** at (4, 0) on the front wall, used from iz 1.
+- Water cauldron at (6, 0), beside the front door. In Bedrock you can dye leather armour in it.
+- Banner display: a red and a blue banner on the left wall at iz 4..5, floor +3 (beside the stair foot).
 - Wool barrels at (10, 0..3), one per colour (white, red, blue, yellow), labelled with frames on their fronts.
 - Dye barrels at (6..9, 5) on the back wall (red, blue, yellow, green dye), with frames.
 - Chest of banner patterns and spare banners at (10, 5).
 - Bed-making corner: crafting table (9, 0), planks chest (8, 0) and a finished blue bed with its head at (7, 0).
-- Carpet sampler (red, white, blue, yellow) on (3..6, 2..3).
+- Carpet sampler (red, white, blue, yellow) on (4..7, 2..3).
 - In the yard behind: an oak-fence sheep pen at cell x 2..8, z 10..14, with a fence gate and 3 sheep. Shear them there.
 
 ### Cartography room (workshop range, +6)
@@ -163,7 +166,7 @@ upstairs at (6, 5).
 - Hearth: **one campfire** at (9, 2) in a 1-wide fireplace in the chimney breast (9, 2..3). The breast and the +x gable rise past the ridge as a big chimney.
 - Long serving table: spruce top slabs at (6, 1..4) with a bench at (7, 1..4), a **cake** at (6, 2) and a candle.
 - Composter at (9, 0); food barrels at (9, 4..5); a hay bale at (8, 5).
-- Ladder at (0, 5) up the left wall through the loft slab. The loft holds hay bales and barrels.
+- Ladder at (0, 5) up the left wall through the loft slab. The loft holds the worker room (0..2, 0..3), hay bales at (4..7, 0) and (5, 1), and barrels at (5..9, 5) and (9, 4).
 - Kitchen garden in the yard behind (cell x 1..14, z 11..15), fenced with oak, with a fence gate on the path from the back door. Inside: farmland rows of wheat, carrots, potatoes and beetroot, with a water channel along the middle row. Water hydrates farmland up to 4 blocks away, so it reaches every crop.
 
 ### Stable (stable module, two cells)
@@ -174,8 +177,31 @@ upstairs at (6, 5).
     - Double chest (0..1, 0) for saddles and leads, and a golden-carrot barrel (2, 0). Frames above them show a saddle, a lead and a golden carrot.
     - Horse armour hangs in item frames on the left wall (iron, gold, diamond), because an armour stand cannot wear horse armour.
     - Lectern (stud book) at (2, 2).
-- Feed bay in the back end bay (ix 0..2, iz 8..10): hay stacks, a barrel, and a ladder at (0, 10) up to the hay loft.
+- Feed bay in the back end bay (ix 0..2, iz 8..10): hay stacks, a barrel, and a ladder at (0, 10) up to the hay loft. The ladder now runs through the slab (it was cut out of the slab rows before, so it did not reach the loft).
+- Hay loft (+6): hay bales along both eaves at even ix from 4 (from 2 at the back), and the groom's room in the front-left corner.
 - Paddock: oak fence round the rest of the two-cell plot (x 23..31, z 1..14). It is open to the +x wagon gate, and holds a hay bale, a water trough and 2 horses.
+
+## Worker rooms
+
+Derek: "Every larger building having a small room for the worker isn't a
+bad idea. Then I can grab a bed anywhere when I need to." Each of the four
+larger buildings gets one small room with **one bed** (sleeping sets the
+respawn point), **one chest**, **one lantern** and a **dark oak door**. The
+tower houses already have beds and are unchanged. Every bed is red, with its
+head toward the front (-z). All positions are ESTIMATE.
+
+| Building | Room | Floor | Inside | Partition | Door | Bed (foot -> head) | Chest | Lantern |
+|---|---|---|---|---|---|---|---|---|
+| Gatehouse | Guard bunk room, left of the gate passage (passage ix 4..6) | 0 | 3 x 4 (0..2, 0..3) | stone bricks at ix 3 (iz 0..4) and iz 4 (ix 0..2), floor to slab; spruce-plank floor | (3, 2), from the passage | (0, 2) -> (0, 1) | (0, 3) | hung over (1, 2) |
+| Workshop range | Front-left corner of the loom room | 0 | 3 x 3 (0..2, 0..2) | spruce planks at ix 3 (iz 0..3) and iz 3 (ix 0..2), floor to slab | (1, 3), from the walkway along iz 4 | (0, 1) -> (0, 0) | (2, 0), under the front window | hung over (1, 1) |
+| Kitchen | Loft, at the ladder end | +6 | 3 x 4 (0..2, 0..3) | stone bricks at ix 3 (iz 0..4) and iz 4 (ix 0..2), up to the roof | (1, 4), one step from the ladder top (0, 5) | (0, 2) -> (0, 1) | (0, 3) | standing at (0, 0) |
+| Stable | Groom's room, hay loft front-left (over the tack room) | +6 | 3 x 4 (0..2, 0..3) | stone bricks at ix 3 (iz 0..4) and iz 4 (ix 0..2), up to the roof | (1, 4), from the ladder (0, 10) along ix 0 | (0, 2) -> (0, 1) | (0, 3) | standing at (0, 0) |
+
+- **Lofts**: the roof comes down to floor +2 over the front and back rows (iz 0 and the back row), so the beds lie in iz 1..2, which have 4 or more clear rows. The lantern stands on the floor in the low front corner. The loft plans are cut at floor +1 and the loft cutaways at floor +2, so the eaves do not hide the room.
+- **Workshop**: the worker room is on the ground floor, so the cartography room keeps its map wall and its pair of cartography tables. To make room, the loom moved (3, 0) -> (4, 0), the water cauldron (0, 0) -> (6, 0), the carpet sampler one column right to (4..7, 2..3), a lantern (3, 2) -> (5, 2), and the banner display from the left wall at iz 1..4 (4 banners) to iz 4..5 (2 banners). The loom room still has its "finished bed" display in the bed-making corner. That bed is in another room.
+- **Kitchen loft**: the hay bales moved from (2..7, 0) and (3, 1) to (4..7, 0) and (5, 1). The barrels moved from (2..7, 5) to (5..9, 5) and (9, 4), so the path from the ladder top along iz 5 to the rest of the loft stays clear.
+- **Stable loft**: the hay bales at ix 2 on the front eaves and the stacked bale moved out of the room. The stacked bale is now at (4, 0). The ladder fix (above) made the loft reachable at all.
+- **Sheets**: `rooms_guard_room_*` (new, gatehouse ground floor), `rooms_loom_*` (updated), `rooms_kitchen_loft_*` and `rooms_stable_loft_*` (new). Each worker room is labelled "Worker room: bed (sets respawn), chest" on its plan and cutaway. The overview has 12 panels.
 
 ## Bedrock notes
 
@@ -197,6 +223,7 @@ upstairs at (6, 5).
     - Carpet, frames, banners, crops and lanterns do not block.
 - Smoker: the input hopper points down with a chest on it, the output hopper points sideways into a chest, and the fuel hopper points into a side with a chest on it and no hopper under it.
 - Stalls: each fenced area is exactly 3 x 3 with exactly one fence gate.
+- Worker rooms: walked from the building's entry (front door, gate passage, ladder top), each room is reached through its door. It holds exactly one bed, one chest and one lantern. Each bed cell has a reachable cell beside it and 2 free blocks above it (floor +1 and +2). The bed and the chest are also in the access check. A lantern standing on the floor counts as an obstacle; a hanging one does not.
 
 ## Block list (furnishing and working blocks per room)
 
@@ -207,9 +234,10 @@ upstairs at (6, 5).
 | Potion room | brewing stand, 3 polished deepslate, water cauldron, 6 barrels, 6 item frames, lectern, lantern, campfire |
 | Potion store | 12 soul sand + 12 nether wart, 2 chests, barrel, potion cauldron, 2 item frames, 2 candles, lantern, campfire |
 | Armory | 2 armour stands, smithing table, anvil, grindstone, fletching table, 6 chests, barrel, 8 item frames, 2 banners, 2 lanterns; door, yard stair (6 stone-brick stairs) |
-| Loom room | loom, 8 barrels, 2 chests, crafting table, blue bed, water cauldron, 8 item frames, 4 banners, 8 carpets, 2 lanterns; sheep pen (oak fence, fence gate) |
+| Loom room | loom, 8 barrels, 2 chests, crafting table, blue bed, water cauldron, 8 item frames, 2 banners, 8 carpets, 2 lanterns; sheep pen (oak fence, fence gate) |
+| Each worker room | red bed, chest, lantern, dark oak door; partition of spruce planks (workshop) or stone bricks (others); gatehouse: 12 spruce planks as floor |
 | Cartography | 2 cartography tables, 35 item frames (33 maps), 10 dark oak slabs, 5 carpets, lectern, 2 chests, barrel, 2 candles, 3 lanterns |
-| Kitchen | smoker (automatic), 3 hoppers, 3 chests, campfire, water cauldron, composter, cake, 10 spruce slabs, 4 spruce stairs, 2 barrels, hay bale, 4 ladders, candle, 2 lanterns; loft: 6 barrels, 7 hay bales; garden: farmland, water, wheat, carrots, potatoes, beetroot, oak fence + gate |
+| Kitchen | smoker (automatic), 3 hoppers, 3 chests, campfire, water cauldron, composter, cake, 10 spruce slabs, 4 spruce stairs, 2 barrels, hay bale, 4 ladders, candle, 2 lanterns; loft: 6 barrels, 5 hay bales, worker room; garden: farmland, water, wheat, carrots, potatoes, beetroot, oak fence + gate |
 | Stable | 44 oak fences, 8 oak fence gates, 6 spruce fence gates, 12 hay bales, 8 water cauldrons, 2 chests, 2 barrels, 6 item frames, lectern, 12 lanterns, 4 ladders; paddock: oak fence, hay bale, cauldron |
 
 New library blocks used: smoker, hopper, brewing stand, cauldron (water,
@@ -254,6 +282,6 @@ tall, 8 x 8 short). The rooms here now sit on those shells unchanged.
 
 - Every footprint and placement of the new modules (workshop 13 x 8, kitchen 12 x 8, stable 21 x 13 on two cells), the cells they go in, their window and door positions, and their 2-block floor materials.
 - The armory door position and the yard-stair run.
-- Room programmes and every furniture position above.
+- Room programmes and every furniture position above, including the four worker rooms.
 - The colour set of the wool and dye stores, and the item-frame labels.
 - Whether the workshop's upper storey keeps a roof-space slab (g+10..11, built now) or opens to the roof like the great hall.

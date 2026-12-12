@@ -5,9 +5,10 @@ Builders: rooms.py. Notes and block positions: ROOMS.md.
     python -m blockrender scenes/modular-castle/rooms_function.py
 
 Writes out/rooms_<room>_plan.png and out/rooms_<room>_cut.png for
-bedroom, storage, potion, potion_store, armory, loom, cartography,
-kitchen, stable; out/rooms_kitchen_smoker_section.png; and
-out/rooms_overview.png. Prints the stair, access, smoker and stall checks.
+bedroom, storage, potion, potion_store, armory, guard_room, loom,
+cartography, kitchen, kitchen_loft, stable, stable_loft;
+out/rooms_kitchen_smoker_section.png; and out/rooms_overview.png. Prints the
+stair, access, smoker, stall and worker-room checks.
 
 Sources: USER = 2-block floors, 16 x 16 cells. AGREED = 6-block storeys.
 Everything else is ESTIMATE (a proposal).
@@ -34,6 +35,9 @@ PLAN_SCALE = 70             # px per block on every plan
 CUT_PITCH = 24              # cutaway camera pitch (degrees)
 CUT_UP = K.CLEAR - 1        # cutaways keep the storey up to floor + 3 (its last clear row)
 SHORT_CUT_UP = 1            # short tower: keep only up to floor + 1 (stair is front-left)
+LOFT_CUT_UP = 1             # lofts: keep up to floor + 1 so the low eaves do not hide the room
+LOFT_PLAN_CUT = -1          # loft plans cut at floor + 1, under the eaves (roof at floor + 2)
+GATE_ENTRY = (5, 2)         # gate passage cell (passage is ix 4..6): ground-floor walk start
 KITCHEN_CUT_SCALE = 52     # px per block: the kitchen cut includes its garden
 STABLE_CUT_SCALE = 44      # px per block: the stable cut spans two cells
 OUT = 'out/rooms'
@@ -113,6 +117,7 @@ def checks_tower(w, info, items, rooms, lines, bad):
 
 def main():
     lines, bad, cuts = [], [], []
+    wlines = ['Worker rooms (bed, chest, lantern, door; 2 clear above the bed):']
 
     # ---- tall tower house: bedroom (+12), personal storage (+18)
     w, info, items = build_tower('tall', R.TALL_ROOMS)
@@ -152,6 +157,18 @@ def main():
     cuts.append((cut(w, t, F, items, 'armory', title,
                      note='Door in the +x side wall; a straight yard stair (6 rises) climbs to it.'),
                  title))
+    gi, gwr = ginfo['guard']
+    ln, b = R.access(w, t, G, GATE_ENTRY, gi, 'Gatehouse ground floor')
+    lines += ln
+    bad += b
+    ln, b = R.check_worker(w, t, G, GATE_ENTRY, gwr, 'Gatehouse guard bunk room (ground)')
+    wlines += ln
+    bad += b
+    title = 'Guard bunk room (worker room), gatehouse ground floor'
+    plan(w, t, G, gi, 'guard_room', title, margin=2)
+    cuts.append((cut(w, t, G, gi, 'guard_room', title,
+                     note='Stone-brick partition beside the gate passage; door from the passage.'),
+                 title))
 
     # ---- workshop range: loom room (0), cartography (+6)
     w = World()
@@ -159,6 +176,9 @@ def main():
     t, st, loom, carto, winfo = R.workshop(w, 0, 0, G)
     lines += R.access(w, t, G, (5, 0), loom, 'Loom and fabric room')[0]
     bad += R.access(w, t, G, (5, 0), loom, 'Loom')[1]
+    ln, b = R.check_worker(w, t, G, (5, 0), winfo['worker'], 'Workshop worker room (ground)')
+    wlines += ln
+    bad += b
     up = t.floor(1)
     ln, b = R.access(w, t, up, st['landing'], carto, 'Cartography room')
     lines += ln
@@ -198,6 +218,19 @@ def main():
               'The hopper stack is drawn in rooms_kitchen_smoker_section.png.')
     cuts.append((cut(w, t, G, items + garden, 'kitchen', title, scale=KITCHEN_CUT_SCALE), title))
     smoker_section(w, t)
+    loft, li = kinfo['loft'], kinfo['loft_items']
+    entry = kinfo['ladder']
+    ln, b = R.access(w, t, loft, entry, li, 'Kitchen loft')
+    lines += ln
+    bad += b
+    ln, b = R.check_worker(w, t, loft, entry, kinfo['worker'], 'Kitchen worker room (loft)')
+    wlines += ln
+    bad += b
+    title = f'Kitchen loft + worker room, floor +{loft - G}'
+    plan(w, t, loft, li, 'kitchen_loft', title, extra_y=LOFT_PLAN_CUT,
+         note='Cut at floor +1: the roof comes down to floor +2 over the front and back rows.')
+    cuts.append((cut(w, t, loft, li, 'kitchen_loft', title, up=LOFT_CUT_UP,
+                     note='Cut at floor +2 so the roof eaves do not hide the room.'), title))
 
     # ---- stable
     w = World()
@@ -216,8 +249,22 @@ def main():
     title = 'Stable (new module, two cells)'
     plan(w, t, G, items, 'stable', title)
     cuts.append((cut(w, t, G, items + paddock, 'stable', title, scale=STABLE_CUT_SCALE), title))
+    loft, li = sinfo['loft'], sinfo['loft_items']
+    entry = (0, t.ID - 1)                       # top of the ladder in the feed bay
+    ln, b = R.access(w, t, loft, entry, li, 'Stable hay loft')
+    lines += ln
+    bad += b
+    ln, b = R.check_worker(w, t, loft, entry, sinfo['worker'], "Stable groom's room (hay loft)")
+    wlines += ln
+    bad += b
+    title = f"Stable hay loft + groom's room, floor +{loft - G}"
+    plan(w, t, loft, li, 'stable_loft', title, extra_y=LOFT_PLAN_CUT,
+         note='Cut at floor +1: the roof comes down to floor +2 over the front and back rows.')
+    cuts.append((cut(w, t, loft, li, 'stable_loft', title, up=LOFT_CUT_UP,
+                     note='Cut at floor +2 so the roof eaves do not hide the room.'), title))
 
     overview(cuts)
+    lines += wlines
     lines.append('RESULT: ' + ('PASS' if not bad else f'FAIL {bad}'))
     print('\n'.join(lines))
     if bad:
