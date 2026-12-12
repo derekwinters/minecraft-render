@@ -113,6 +113,14 @@ All ESTIMATE unless marked.
   stand against the curtain if their roof stays under the walk (g+6) and they
   don't block a tower door. **Exception: wall-attached buildings** (next
   section) stand in or against the curtain on purpose.
+  - **Exception: wall stable roof rises to walk+3** (USER-approved: Derek
+    chose the function-rooms thread's option A). The wall-attached stable's
+    mono-pitch roof springs 3 above the walk (top g+9) over the loft's walk
+    edge and falls to its ward wall, so along the stable the walk has a roof
+    edge 3 above it on the ward side instead of open sky. It applies to the
+    stable only (module "Stable, wall-attached lean-to" below); every other
+    lean-to keeps its roof under the walk. The walk itself stays 2 wide,
+    open, with 3 clear rows, and the loft floor is flush with it.
 - **Growth** (USER chose: push a side out, keep every tower): push one side
   of the wall out by whole cells (usually 2 = 32). Build the two lengthened
   sides and the new far side first (new corner towers on it), then **remove
@@ -163,7 +171,8 @@ exception to the 3-gap rule to the curtain. Everything below is ESTIMATE
   solid between them, like the walk doors of a wall tower. `'abut'`: one 2 x 3
   door from the walk into the back wall at walk level, or none
   (`walk_door=False`) for a building whose roof stays under the walk (the
-  lean-to rule).
+  lean-to rule) or whose walk-level floor is open to the walk along its whole
+  length (the stable's hay loft).
 - **Parapet** stops at the building's end walls, as at any wall tower; the
   crown, turrets and roof stand above it (a back turret may corbel out over
   the field face: towers may stick out, buildings may not, and this one is
@@ -197,7 +206,10 @@ exception to the 3-gap rule to the curtain. Everything below is ESTIMATE
   coordinates plus `box`, `g`, `walk`, `walk_doors`. What it modifies: the
   building's own blocks and foundation only; the curtain is the caller's job
   (`skip` the box in `'into'` mode). `kit.wall_tower_house(...)` wraps it for
-  the tower houses.
+  the tower houses; `vision.stable_canonical` wraps `rooms.stable_wall_a`
+  for the stable (`'abut'`, `walk_door=False`). The placement derives from
+  `kit.WALL_THICK` (`'abut'` starts at d = WALL_THICK), so a thinner or
+  thicker curtain moves the stable with it.
 
 ### Assembled ward (vision.py)
 
@@ -206,13 +218,15 @@ reach x 21..74, z 21..74). Cell map, front (downhill, -z) at the bottom:
 
 ```
       new BL - - - - - BL corner (dark, 3 st.) -- SHORT TOWER HOUSE in back curtain g 3 -- BR corner (light, 3 st.)
-      :                |  low court                  lean-to (back wall)                  |
-j=2   :  staked:       left curtain g 9   tall tower house (crown)   chapel               | right g 9
-      :  left side     |   well                                                           |
-j=1   :  pushed 32     |   kitchen garden   main route   great hall                       |
+      :                | low court                   lean-to (back wall)          S |
+j=2   :  staked:       | kitchen garden          chapel                 stable yd T | right g 9
+      :  left side     | well -- cross lane (central court 13) ------------    A |
+j=1   :  pushed 32     | great hall      main route     tall tower house       B |
+      :                |  gate court (9) ---------------------------->         L |
       new FL - - - - - FL corner (light) -- front g 9 -- GATEHOUSE (2,1) -- FR corner (dark)
 j=0                         crop farm          approach ramp
 ```
+(STABL = the stable against the right curtain, z 31..64.)
 
 | Piece | Where (world x, z) | g | Colourway | Foundation |
 |---|---|---|---|---|
@@ -223,13 +237,17 @@ j=0                         crop farm          approach ramp
 | Gatehouse | cell (2, 1): x 41..53, z 21..29, passage x 46..48 | 9 | light | plinth |
 | Corner towers FL / FR | x 21..27 / 68..74, z 21..27 | 9 | light / dark | plinth |
 | Corner towers BL / BR (3 storeys: back walk 9, side walk 15) | x 21..27 / 68..74, z 68..74 | 3 | dark / light | cut |
-| Tall tower house | x 40..47, z 48..57 (crown) | 15 | light | plinth (back slope) |
-| Short tower house, wall-attached (`'into'` the back curtain, cells (1..2, 3)) | x 34..41, z 64..71 (back wall = field face z 71); first floor 9 = back walk; walk doors x 34 / 41, z 69..70; ground door in the -x wall, z 65..66 | 3 | dark | cut (own `kit.foundation`) |
-| Low court (BL corner door + tower house door) with a 3-wide flight up into the ward (x 29..31, from z 63) | x 28..33, z 64..68 | 3 | - | cut, retaining facing |
-| Kitchen garden (`kit.garden`) on the short tower house's old plot | x 30..37, z 34..41 | 12 | - | plinth |
-| Great hall (door on the west gable) | x 53..65, z 35..42 (buttresses z 34, 43) | 13 | dark | split pad |
-| Chapel | x 52..65, z 48..61 | 13 | light | plinth |
-| Lean-to (stores) against the back curtain | x 45..51, z 65..67, roof top 8 (3 clear of the tower house) | 5 | - | plinth |
+| Tall tower house (door `'-x'`, onto the main route) | x 49..56, z 34..43 | 13 | light | plinth |
+| Short tower house, wall-attached (`'into'` the back curtain, cell (1, 3), u 7..14) | x 31..38, z 64..71 (back wall = field face z 71); first floor 9 = back walk; walk doors x 31 / 38, z 69..70; ground door in the -x wall, z 65..66 | 3 | dark | cut (own `kit.foundation`) |
+| Stable, wall-attached (`'abut'` the right curtain, cell (3, 1), u 7..40; `rooms.stable_wall_a`) | x 61..68, z 31..64 (eave x 60); loft 15 = right walk; roof top 18 = walk + 3 (exception) | 9 | - (kit body / base) | own `kit.foundation` (cut at the crown, plinth at the back end) |
+| Stable yard, in front of the stable's ward wall | x 58..60, z 30..54, joined to the gate court along z 30..32 and on to the FR door lane (x 61..67, z 27..30) | 9 | - | cut / fill, retaining facing |
+| Gate court (extended right to the stable yard) | x 43..60, z 30..32 | 9 | - | plinth |
+| Central court: main route between hall and tall house (x 43..48, z 38..47) and cross lane (x 30..56, z 44..47); 3-wide flight x 46..48 up from the gate court (z 33..36) | | 13 | - | cut |
+| Low court (BL corner door + tower house door) with a 3-wide flight up into the ward (x 28..30, from z 62) | x 28..30, z 63..67 | 3 | - | cut, retaining facing |
+| Kitchen garden (`kit.garden`), back left of the cross lane | x 30..37, z 50..57 | 13 | - | plinth |
+| Great hall (door on the east gable, onto the main route) | x 30..42, z 35..42 (buttresses z 34, 43) | 13 | dark | split pad |
+| Chapel (door onto the cross lane) | x 43..56, z 48..61 | 13 | light | plinth |
+| Lean-to (stores) against the back curtain | x 45..51, z 66..67, roof top 8 (4 clear of the chapel) | 5 | - | plinth |
 | Crop farm (`farm_kit.crop_farm`), outside | x 28..43, z 1..16 | 4 | dark | plinth |
 | Growth step, staked only | left side pushed out 32: new left curtain x -8..-6, new corner towers x -11..-5, z 21..27 / 68..74 | - | - | - |
 
@@ -238,13 +256,18 @@ the crown no longer steps up (v3 put the left middle segment at g 15 with two
 interval towers): each side has one g, so the only steps are the back's
 6-down inside the BL and BR corner towers.
 
-Gaps as built (checked by `vision.check_gaps`): tall-short 6, tall-hall 5,
-tall-chapel 4, short-chapel 10, short-hall 20, hall-gate 4, hall-chapel 4;
-every free-standing building 3 from the curtain's inner face (tall 11) and 6
-or more from a corner tower (short-BL 6, hall-FR 6, chapel-BR 6). The short
-tower house is wall-attached, so it has no curtain gap; the BL corner tower's
-door court (x 28..30) and its own door court (x 31..33) stay clear. Its old
-plot at the front left is now a kitchen garden, which opens the main route.
+Gaps as built (checked by `vision.check_gaps`, v5 with the stable): hall-tall
+6 (the main route), tall-chapel 4, hall-chapel 4, tall-gate 4, hall-gate 4,
+tall-stable 4, chapel-stable 4, short-chapel 4, short-hall 20, stable-gate 7;
+every free-standing building 3 or more from the curtain's inner face (hall 3,
+tall 7, chapel 7) and 6 or more from a corner tower (hall-FL 6). The short
+tower house and the stable are wall-attached, so they have no curtain gap;
+short-BL tower 3 and stable-FR / stable-BR tower 3 (end walls), with
+every tower door lane clear (FR lane x 65..67, z 27..29 and BR lane x 65..67,
+z 66..68 are outside the stable). To fit the stable the hall, tall tower house
+and chapel moved inward round one axis from the gate (v4 had them on the
+right side), the short tower house moved 3 left (u 10 -> 7) to keep 4 from
+the chapel, and the kitchen garden and well moved behind the hall.
 
 Foundation helpers: `castle_site.plinth` / `castle_site.cut_pad` for the
 building pads, `kit.foundation` for wall pieces (plinth up from the terrain or
@@ -399,6 +422,31 @@ than 48, never on a side planned to be pushed out.
 | Tower windows | front (x 11, z 1) and east (x 14, z 4): storey 1 at y 7..8. The ground storey's windows sit at y 2..3, one row above the standard, so that the 2-row base course stays whole |
 | Bell stage | sill course (B) y 12; openings 1 wide, y 13..14, at the centre of the 4 straight faces (x 11 on z 1 and z 7; z 4 on x 8 and x 14); jambs (A) y 13..14; lintel course (A) y 15; top course (A) y 17 |
 | Spire | slate eaves ring y 18, then 3 stages of 3 rows (5, 3 and 1 wide) y 19..27, chiseled finial at y 28, fence finial at y 29..30 |
+
+### Stable, wall-attached lean-to (`rooms.stable_wall_a`, placed by `kit.wall_attached`)
+
+Function-rooms thread, option A, chosen by Derek (USER) ("The short tower
+house connected to the outer wall. That could be a cool idea for how the
+stable works as well."). Builder: `rooms.stable_wall_a` (`rooms.py`, merged
+from the function-rooms branch); vision wrapper `vision.stable_canonical`;
+programme and checks in the function-rooms `ROOMS.md` ("Wall-attached
+stable"). Sizes are ESTIMATE.
+
+| Item | Value |
+|---|---|
+| Placement | `'abut'` against one curtain's inner face (back wall = the curtain), on a side that will not be pushed out; 34 long, from local u = CORNER_IN + 4 (3 clear of the corner tower, door lanes clear), 8 deep (d 3..10 = WALL_THICK .. WALL_THICK + 7), plus a 1-row eave |
+| Level | g = the curtain's g (`walk_storey=1`), so the loft floor (g+6) is the walk |
+| Ground storey | stone ward wall 6 high (g..g+5) with a base course; stone gable end walls up to the roof; smooth-stone floor |
+| Stalls | 7, each 3 x 3 clear, in one row against the curtain: fence-gate front, hay bale and water-cauldron trough against the curtain, a lantern |
+| Aisle | 3 wide along the ward wall; lanterns |
+| Tack room | 4 x 3 at one end (plank walls, door): 2 chests, golden-carrot barrel, lectern, item frames; ladder up to the loft |
+| Wagon doors | 2 in the ward wall, 3 fence gates wide, 3 high, feature-block lintel |
+| Loft | 2-block slab at g+4..5, floor at g+6 **flush with the walk and open to it along its whole length**: step straight off the walk; hay bales under the low eaves; 3 stripped-spruce posts on the walk edge |
+| Groom's room | 4 x 3 in the loft at the other end (oak-plank walls, door): bed, chest, lantern |
+| Roof | mono-pitch slate, 1 in 2, **top at g+9 = walk + 3** over the loft's walk edge, falling to the ward wall (eave row at g+5). **Exception** to the lean-to rule (USER-approved; see Layout) |
+| Walk | unchanged: 2 wide, field parapet with merlons, 3 clear rows under the roof's high edge; it runs past the loft from corner tower to corner tower |
+| Ends | the stone gables stop 3 short of each corner tower: the towers' walk doors and ground-door lanes are not touched; the roof never meets a tower or the parapet |
+| Vision | right curtain, cell (3, 1), x 61..68, z 31..64, g 9 (loft and walk 15, roof top 18); stable yard x 58..60, z 30..54 at g 9, level with the gate court; `vision_stable.png` |
 
 ## Farm and pen modules (`farm_kit.py`, listed in `kit.modules()`)
 
