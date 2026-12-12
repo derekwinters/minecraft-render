@@ -5,10 +5,12 @@ dripstone hangs from the underside of that block, and an empty cauldron
 under the tip slowly fills with lava. The sources are never used up.
 
 The house is two storeys of the 6-row standard (kit.py / catalog.md):
-    ground floor (walks at g)       cauldron hall: 36 cauldrons in two 2-wide
-                                    rows running front to back (x 4..5, x 10..11)
-    upper storey (walks at g + 6)   lava cistern: two 2 x 9 lava pools on the
-                                    dripstone root blocks, railed walkway between
+    ground floor (walks at g)       cauldron hall: 20 cauldrons in two 2-wide
+                                    rows, 5 long (x 4..5, x 10..11; z 3..7),
+                                    free back room z 8..12 with the stair
+    upper storey (walks at g + 6)   lava cistern: two 2 x 5 lava pools on the
+                                    dripstone root blocks, railed walkway between,
+                                    free back room z 9..12
 Per cauldron column (x, z), y relative to g:
     y 6     lava source          (upper storey, open pool)
     y 5     dripstone block      (root block; the upper slab row)
@@ -61,44 +63,51 @@ ROOF_OVERHANG = 0           # ESTIMATE: flush, as the gatehouse (keeps the eaves
 
 # ---------------------------------------------------------------- lava columns
 ROWS = [(4, 5), (10, 11)]   # USER: two 2-wide cauldron rows, west x 4..5 and east x 10..11 ...
-ROW_Z = (3, 11)             # USER: ... running front to back, z 3..11 (9 long; 2 x 9 = 18 columns per row,
-                            #   36 in all: the geometry wins over the "18" in the request)
+ROW_Z = (3, 7)              # USER: ... 5 long, front to back z 3..7 ("about 15-20 sources"):
+                            #   2 rows x 2 wide x 5 long = 20 columns
 AISLE_W = (3, 3)            # USER: west aisle along the west wall
 AISLE_C = (6, 9)            # USER: central aisle, 4 wide, from the door at x 7..8
 AISLE_E = (12, 12)          # USER: east aisle along the east wall
-BACK_Z = IN_Z1              # USER: back zone z 12 (here the ground-floor cross corridor)
+BACK_Z = (ROW_Z[1] + 1, IN_Z1)   # USER: the back half z 8..12 is free room (stair in it)
 CAULDRON_Y = 0              # USER: cauldron on the ground floor
 DRIP_Y = 4                  # USER: ONE pointed dripstone, hanging, in the lower slab row
 ROOT_Y = 5                  # USER: dripstone block (upper slab row)
 LAVA_Y = 6                  # USER: lava source, upper storey
 DRIP_REACH = 10             # Bedrock rule: cauldron at most 10 blocks below the tip
-FILLED = {(x, z) for x in (4, 5, 10, 11) for z in range(3, 12) if (2 * x + 3 * z) % 4 < 2}
+FILLED = {(x, z) for x in (4, 5, 10, 11) for z in range(ROW_Z[0], ROW_Z[1] + 1)
+          if (2 * x + 3 * z) % 4 < 2}
 # ^ ESTIMATE: which cauldrons are drawn already full (they fill at random)
 
 # ---------------------------------------------------------------- door and windows
 DOOR_X = (7, 8)             # AGREED (seam/door rule): front door at local 7..8 ...
 DOOR_H = 3                  # ... 3 high (iron door 2 + iron-bar transom)
 DOOR_LINTEL = DOOR_H        # chiseled lintel at y 3
-GROUND_WIN_Z = (4, 10)      # ESTIMATE: ground windows in both side walls (over the outer aisles)
+GROUND_WIN_Z = (5, 10)      # ESTIMATE: ground windows in both side walls: by the rows, in the back room
 GROUND_WIN_Y = (1, 2)       # AGREED: floor + 1, floor + 2
 UP_WIN_Y = (UPPER + 1, UPPER + 2)          # AGREED: y 7..8, lintel y 9
-UP_WIN_FB = (7, 8)          # ESTIMATE: front and back upper windows, x 7..8 (over the walkway)
-UP_WIN_SIDE = [(4, 5), (9, 10)]  # ESTIMATE: two 2-wide side windows per side wall, over the pools
+UP_WIN_FB = (7, 8)          # ESTIMATE: front and back upper windows, x 7..8 (walkway / stairwell)
+UP_WIN_SIDE = [(4, 6), (10, 11)]  # ESTIMATE: per side wall, 3-wide over the pool, 2-wide over the back room
 
 # ---------------------------------------------------------------- inside
-STAIR_X = 8                 # ESTIMATE: 1-wide straight stair in the central aisle, east half
-STAIR_Z0 = 6                # first tread z 6; 6 rises climbing +z (back), top tread z 11 ...
-STAIR_RISES = K.STOREY      # ... 6 rises from y 0 to y 6, arriving on the back landing z 12
-LANDING_X = (7, 8)          # ESTIMATE: back landing, upper storey, x 7..8 at z 12
+STAIR_Z = IN_Z1             # ESTIMATE: straight 1-wide stair along the back wall, z 12 ...
+STAIR_X0 = 4                # ... first tread x 4, 6 rises climbing east (+x), top tread x 9 ...
+STAIR_RISES = K.STOREY      # ... 6 rises from y 0 to y 6, arriving upstairs at x 10, z 12
 STAIR_CORE = 'dripstone_block'   # ESTIMATE: solid core under the treads (dripstone lining)
-LANTERNS_GROUND = [(7, 3, 4), (7, 3, 10)]  # hanging under the slab, over the west half of the aisle
-LANTERNS_UPPER = [(7, 9, 4), (7, 9, 11)]   # hanging under the roof deck, over the walkway
+WELL_GAP = 1                # USER: at least 1 solid cell between the stairwell and any pool / root
+LANTERNS_GROUND = [(7, 3, 5), (7, 3, 10)]  # hanging under the slab: central aisle, back room
+LANTERNS_UPPER = [(7, 9, 5), (7, 9, 10)]  # hanging under the roof deck: walkway, back room
 VENT = ((7, 8), 11)         # ESTIMATE: heat vent 2 x 1 at x 7..8, z 11 (back)
 VENT_TOP = 18               # ESTIMATE: stack body to y 18, slab cap y 19
 
-# upper storey: stone-brick-wall railings on y 6 (USER), corner posts of dripstone
-CORNER_POSTS = [(IN_X0, IN_Z0), (IN_X1, IN_Z0), (IN_X0, IN_Z1), (IN_X1, IN_Z1)]
-CORNER_STALAG_H = 2         # ESTIMATE: 2-high stalagmite on each corner post (free corners)
+# upper storey: stone-brick-wall railings on y 6 (USER), pool corners are dripstone posts
+POOL_BACK = ROW_Z[1] + 1    # railing across the pool back ends, z 8
+CORNER_POSTS = [(IN_X0, IN_Z0), (IN_X1, IN_Z0), (IN_X0, POOL_BACK), (IN_X1, POOL_BACK)]
+CORNER_STALAG_H = 2         # ESTIMATE: 2-high stalagmite on each corner post
+# back-room dripstone dressing (ESTIMATE): benches along the side walls, corner stalagmites
+BENCH_GROUND = [(IN_X0, z) for z in (9, 10)] + [(IN_X1, z) for z in (9, 10)]
+BENCH_UPPER = [(IN_X0, z) for z in (10, 11)] + [(IN_X1, z) for z in (10, 11)]
+STALAG_GROUND = [((IN_X1, IN_Z1), 2), ((IN_X1, IN_Z1 - 1), 1)]   # free back-east corner
+STALAG_UPPER = [((IN_X0, IN_Z1), 2), ((IN_X1, IN_Z1), 2)]        # free back corners upstairs
 STALAG_YARD = [((0, 0), 2), ((1, 0), 1), ((0, 1), 1),
                ((15, 0), 1), ((14, 0), 2), ((15, 1), 1), ((14, 1), 1),
                ((0, 15), 2), ((0, 14), 1), ((1, 15), 1),
@@ -169,35 +178,38 @@ def lava_house(w, cx0, cz0, g, p):
                 put(x, ROOT_Y, z, 'dripstone_block')
                 put(x, LAVA_Y, z, 'lava')
                 columns.append((x, z))
-    # ---- stair in the central aisle: 1 wide at x 8, 6 rises climbing to the back
+    # ---- stair along the back wall: 1 wide at z 12, 6 rises climbing east
     stair = []
     for k in range(STAIR_RISES):
-        z = STAIR_Z0 + k
+        x = STAIR_X0 + k
         if k:
-            fill(STAIR_X, 0, z, STAIR_X, k - 1, z, STAIR_CORE)
-        put(STAIR_X, k, z, K.TRIM_STAIRS, facing='+z')
-        stair.append((STAIR_X, k, z))
+            fill(x, 0, STAIR_Z, x, k - 1, STAIR_Z, STAIR_CORE)
+        put(x, k, STAIR_Z, K.TRIM_STAIRS, facing='+x')
+        stair.append((x, k, STAIR_Z))
         for y in (k + 1, k + 2):                       # headroom: 2 clear over each tread
-            if y in (UPPER - 2, UPPER - 1) and w.get(*P(STAIR_X, y, z)) is not None:
-                w.remove(*P(STAIR_X, y, z))
+            if y in (UPPER - 2, UPPER - 1) and w.get(*P(x, y, STAIR_Z)) is not None:
+                w.remove(*P(x, y, STAIR_Z))
     for k in range(STAIR_RISES):                       # 2-thick or open, never a shelf
-        z = STAIR_Z0 + k
-        have = [y for y in (UPPER - 2, UPPER - 1) if w.get(*P(STAIR_X, y, z)) is not None]
-        if len(have) == 1 and w.get(*P(STAIR_X, have[0], z)).name != K.TRIM_STAIRS:
-            w.remove(*P(STAIR_X, have[0], z))
-    hole = [STAIR_Z0 + k for k in range(STAIR_RISES)
-            if w.get(*P(STAIR_X, UPPER - 1, STAIR_Z0 + k)) is None]
+        x = STAIR_X0 + k
+        have = [y for y in (UPPER - 2, UPPER - 1) if w.get(*P(x, y, STAIR_Z)) is not None]
+        if len(have) == 1 and w.get(*P(x, have[0], STAIR_Z)).name != K.TRIM_STAIRS:
+            w.remove(*P(x, have[0], STAIR_Z))
+    hole = [(STAIR_X0 + k, STAIR_Z) for k in range(STAIR_RISES)
+            if w.get(*P(STAIR_X0 + k, UPPER - 1, STAIR_Z)) is None]
     # ---- upper-storey railings (stone-brick wall, y 6) and dripstone corner posts
     rails = set()
     for x in (AISLE_C[0], AISLE_C[1], IN_X0, IN_X1):   # inner sides + outer strips
-        for z in range(ROW_Z[0], ROW_Z[1] + 1):
+        for z in range(ROW_Z[0], POOL_BACK + 1):
             rails.add((x, z))
     for x in list(range(IN_X0, AISLE_C[0] + 1)) + list(range(AISLE_C[1], IN_X1 + 1)):
-        rails.add((x, BACK_Z))                         # back ends of the pools
-    for z in hole:                                     # stairwell side, where headroom allows
-        k = z - STAIR_Z0
-        if k + 2 < UPPER:
-            rails.add((STAIR_X, z))
+        rails.add((x, POOL_BACK))                      # back ends of the pools, z 8
+    top = stair[-1][:1] + stair[-1][2:]
+    for hx, hz in hole:                                # stairwell: rail every floor cell beside it
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            c = (hx + dx, hz + dz)
+            if (c not in hole and c != top and IN_X0 <= c[0] <= IN_X1 and IN_Z0 <= c[1] <= IN_Z1
+                    and w.get(*P(c[0], UPPER - 1, c[1])) is not None):
+                rails.add(c)
     rails -= set(CORNER_POSTS)
     for x, z in rails:
         put(x, UPPER, z, K.TRIM_WALL)
@@ -205,6 +217,14 @@ def lava_house(w, cx0, cz0, g, p):
         put(x, UPPER, z, 'dripstone_block')
         for k in range(CORNER_STALAG_H):
             put(x, UPPER + 1 + k, z, 'pointed_dripstone', direction='up')
+    # ---- back-room dripstone dressing: side benches, corner stalagmites
+    for floor, bench, stal in ((0, BENCH_GROUND, STALAG_GROUND),
+                               (UPPER, BENCH_UPPER, STALAG_UPPER)):
+        for x, z in bench:
+            put(x, floor, z, 'dripstone_block')
+        for (x, z), h in stal:
+            for k in range(h):
+                put(x, floor + k, z, 'pointed_dripstone', direction='up')
     for x, y, z in LANTERNS_GROUND + LANTERNS_UPPER:
         put(x, y, z, 'lantern', hanging=True)
     # ---- front door: iron door, iron-bar transom, chiseled lintel, B jambs
@@ -258,7 +278,7 @@ def lava_house(w, cx0, cz0, g, p):
         fill(x, 0, z, x, 1, z, K.TRIM_WALL)
         put(x, 2, z, 'lantern')
     K.weather(w)
-    return dict(P=P, columns=columns, rails=sorted(rails), hole=(min(hole), max(hole)),
+    return dict(P=P, columns=columns, rails=sorted(rails), hole=sorted(hole),
                 roof_top=S_roof_top, stair=stair)
 
 
@@ -336,7 +356,7 @@ def check(w, info):
         return (IN_X0 <= x <= IN_X1 and IN_Z0 <= z <= IN_Z1 and name(x, UPPER, z) is None
                 and name(x, UPPER + 1, z) is None and name(x, UPPER - 1, z) is not None)
     sx, sy, sz = info['stair'][-1]
-    seen6, todo = set(), deque([(sx, sz + 1)])
+    seen6, todo = set(), deque([(sx + 1, sz)])
     while todo:
         c = todo.popleft()
         if c in seen6 or not walk6(*c):
@@ -346,6 +366,19 @@ def check(w, info):
     hot = [c for c in seen6 if any(name(c[0] + dx, LAVA_Y, c[1] + dz) == 'lava' for dx, dz in NB4)]
     out.append(f'upper: {len(seen6)} walkable cells reachable from the stair top; '
                f'next to lava without a railing: {len(hot)} {hot}')
+    # 4b. stairwell: clear of the pools, railed upstairs, stair foot reachable
+    cols = set(info['columns'])
+    near = [h for h in info['hole'] if any(abs(h[0] - x) <= WELL_GAP and abs(h[1] - z) <= WELL_GAP
+                                           for x, z in cols)]
+    gap = min(max(abs(h[0] - x), abs(h[1] - z)) - 1 for h in info['hole'] for x, z in cols)
+    stair_cells = {(x, z) for x, _, z in info['stair']}
+    open_edge = [c for c in seen6 if c not in stair_cells and
+                 any((c[0] + dx, c[1] + dz) in info['hole'] for dx, dz in NB4)]
+    fx, _, fz = info['stair'][0]
+    out.append(f'stairwell {info["hole"]}: solid cells to the nearest pool/root column {gap} '
+               f'(need >= {WELL_GAP}), too close {near}; walkable cells beside the opening '
+               f'without a railing {open_edge}; stair foot ({fx - 1}, {fz}) reachable: '
+               f'{(fx - 1, fz) in seen}')
     # 5. fire
     lava = [p for p, bl in w.items() if bl.name in ('lava', 'lava_cauldron')]
     flam = []
@@ -382,15 +415,15 @@ def view_iso(w, info):
         L('Iron door, iron-bar transom, chiseled lintel', P(8, 1.2, BLD_Z0), 'right'),
         L('Door jambs (deepslate bricks)', P(9.5, 2.5, BLD_Z0), 'right'),
         L('Lanterns on stone-brick-wall posts', P(9.5, 2.3, 1.5), 'right'),
-        L('Diorite band at the lava floor, y 4..5', P(BLD_X0, 4.5, 7.5), 'left'),
-        L('Upper windows over the pools: iron bars, diorite jambs',
-          P(BLD_X0, 7.8, 4.5), 'left'),
-        L('Ground windows: iron bars', P(BLD_X0, 1.5, 4.5), 'left'),
+        L('Diorite band at the lava floor, y 4..5', P(BLD_X0, 4.5, 8.5), 'left'),
+        L('Upper window over the pool: iron bars, diorite jambs', P(BLD_X0, 7.8, 5.5), 'left'),
+        L('Upper window over the free back room', P(BLD_X0, 7.8, 10.5), 'left'),
+        L('Ground windows: iron bars', P(BLD_X0, 1.5, 5.5), 'left'),
         L('Deepslate-brick eaves course, y 11', P(11.5, 11.5, BLD_Z0), 'right'),
         L('Hipped deepslate-tile roof', P(10.5, 14.5, 4), 'right'),
         L('Heat vent stack over a ceiling grate', P(8, VENT_TOP - 1, VENT[1]), 'right'),
         L('Yard stalagmites on dripstone', P(0.5, 1.2, 0.5), 'left'),
-        L('Cobblestone base course', P(BLD_X0, 0.5, 11.5), 'left'),
+        L('Cobblestone base course', P(BLD_X0, 0.5, 12.5), 'left'),
         L('Gravel yard: nothing flammable', P(14.5, 0, 3.5), 'right'),
     ]
     render(w, iso('front-left'), f'{OUT}_iso.png', labels=labels, style=STYLE,
@@ -404,44 +437,45 @@ def view_cut(w, info):
     clip = {'x': (ROWS[0][0], None), 'z': (None, BLD_Z1 - 1), 'y': (None, UPPER + 3)}
     x0 = ROWS[0][0]
     labels = [
-        L('West lava pool, 2 x 9 sources (y 6)', P(x0, 6.5, 4.5), 'right'),
-        L('Dripstone root block (y 5)', P(x0, 5.5, 5.5), 'right'),
-        L('ONE pointed dripstone per column (y 4)', P(x0 + .5, 4.3, 6.5), 'right'),
-        L('Air y 1..3', P(x0, 2, 5.5), 'right'),
-        L('Cauldron (y 0), fills with lava', P(x0 + .5, 0.8, 4.5), 'right'),
-        L('Cut through the west row at x 4 (9 long)', P(x0, 0.5, 8.5), 'right'),
+        L('West lava pool, 2 x 5 sources (y 6)', P(x0, 6.5, 3.5), 'right'),
+        L('Dripstone root block (y 5)', P(x0, 5.5, 4.5), 'right'),
+        L('ONE pointed dripstone per column (y 4)', P(x0 + .5, 4.3, 5.5), 'right'),
+        L('Air y 1..3', P(x0, 2, 4.5), 'right'),
+        L('Cauldron (y 0), fills with lava', P(x0 + .5, 0.8, 3.5), 'right'),
+        L('Cut through the west row at x 4 (5 long, z 3..7)', P(x0, 0.5, 6.5), 'right'),
         L('Railing x 6 (stone-brick wall, y 6)', P(6.5, 6.8, 4.5), 'right'),
-        L('East lava pool, 2 x 9', P(10.5, 6.6, 6.5), 'left'),
-        L('Railing x 9', P(9.5, 6.8, 10.5), 'left'),
-        L('Back landing x 7..8, railed both sides', P(7.5, 6, 12.5), 'left'),
-        L('Corner post: dripstone + stalagmites', P(12.5, 7.5, 12.5), 'left'),
-        L('Stair core (dripstone) under the top tread', P(8.5, 2.5, 12), 'left'),
-        L('Back corridor, ground floor (z 12)', P(10.5, 0, 12.5), 'left'),
+        L('East lava pool, 2 x 5', P(10.5, 6.6, 5.5), 'left'),
+        L('Railing across the pool ends, z 8', P(10.5, 6.8, 8.5), 'left'),
+        L('Stalagmites in the free back corners', P(12.5, 0.8, 12.5), 'left'),
+        L('Corner post: dripstone + stalagmites', P(12.5, 6.5, 8.5), 'left'),
+        L('Free room upstairs (z 9..12): storage / other use', P(10, 6, 10), 'left'),
+        L('Stairwell, railed (x 6..8, z 12)', P(7.5, 6.8, 11.5), 'left'),
+        L('Stair along the back wall: 6 rises, x 4..9, on a dripstone core',
+          P(6, 2.5, BLD_Z1), 'left'),
+        L('Free room, ground floor (z 8..12): chests, bucket racks', P(5, 0, 9.5), 'right'),
     ]
     render(w, iso('back-left', pitch=CUT_PITCH), f'{OUT}_cut.png', clip=clip, labels=labels,
            style=STYLE,
            title='Lava house: cutaway from the back-left (west wall, west aisle, back wall '
                  'and roof removed)',
            note='Per column: lava source y 6 / dripstone block y 5 / ONE pointed dripstone y 4 / '
-                'air y 1..3 / cauldron y 0.  36 columns (2 x 9 per row) in two rows, x 4..5 and x 10..11, '
-                'z 3..11.')
+                'air y 1..3 / cauldron y 0.  20 columns (2 x 5 per row) in two rows, x 4..5 and '
+                'x 10..11, z 3..7; back half z 8..12 free.')
 
 
 def view_section(w, info):
     P = info['P']
-    zc = 9                   # through the stairwell as well as both rows
+    zc = 5                   # through the middle of both rows
     x = ROWS[1][0]
     labels = [
         L('Roof deck, y 10..11', P(5.5, 10.5, zc), 'left'),
         L('Railing on the outer strip (x 3)', P(IN_X0 + .5, 6.7, zc), 'left'),
         L('Railing, inner side (x 6)', P(AISLE_C[0] + .5, 6.4, zc), 'left'),
-        L('Upper walkway (x 7)', P(7.5, 6.1, zc), 'left'),
-        L('Stairwell railing over the opening (x 8)', P(8.5, 6.8, zc), 'left'),
-        L('Diorite band y 4..5', P(BLD_X1 + .5, 4.2, zc), 'right'),
-        L('Stair (x 8): tread y 3 on a dripstone core', P(STAIR_X + .5, 2.5, zc), 'left'),
-        L('Slab opening over the stair', P(STAIR_X + .5, 4.5, zc), 'left'),
-        L('Central aisle x 6..9', P(6.5, 0.3, zc), 'left'),
+        L('Upper walkway x 7..8', P(7.5, 6.1, zc), 'left'),
+        L('Stair along the back wall (z 12, behind)', P(6.5, 2.5, IN_Z1), 'left'),
+        L('Central aisle x 6..9', P(7, 0.2, zc), 'left'),
         L('Ground slab, y -2..-1', P(4.5, -1, zc), 'left'),
+        L('Diorite band y 4..5', P(BLD_X1 + .5, 4.2, zc), 'right'),
         L('Lava source (y 6)', P(x + .5, 6.5, zc), 'right'),
         L('Dripstone block, the root (y 5)', P(x + .5, 5.5, zc), 'right'),
         L('Pointed dripstone, one, hanging (y 4)', P(x + .5, 4.4, zc), 'right'),
@@ -460,13 +494,15 @@ def view_long(w, info):
     xc = ROWS[1][0]
     labels = [
         L('Front wall, z 2', P(xc, 8.5, BLD_Z0 + .5), 'left'),
-        L('Lava pool, 9 sources in a row (y 6)', P(xc, 6.5, 4.5), 'left'),
-        L('Dripstone root blocks (y 5)', P(xc, 5.5, 5.5), 'left'),
-        L('Pointed dripstone, one per column (y 4)', P(xc, 4.4, 6.5), 'left'),
-        L('Cauldrons, 9 in the row (y 0)', P(xc, 0.6, 4.5), 'left'),
-        L('Railing at the back end (z 12)', P(xc, 6.6, 12.5), 'right'),
-        L('Stair behind (x 8), climbing to the back', P(xc, 2.5, 9.5), 'right'),
-        L('Back corridor (z 12)', P(xc, 0.5, 12.5), 'right'),
+        L('Lava pool, 5 sources in a row (y 6)', P(xc, 6.5, 3.5), 'left'),
+        L('Dripstone root blocks (y 5)', P(xc, 5.5, 4.5), 'left'),
+        L('Pointed dripstone, one per column (y 4)', P(xc, 4.4, 5.5), 'left'),
+        L('Cauldrons, 5 in the row (y 0)', P(xc, 0.6, 3.5), 'left'),
+        L('Railing at the pool end (z 8)', P(xc, 6.6, 8.5), 'right'),
+        L('Free room upstairs, z 9..12 (open floor)', P(xc, 6.5, 9.5), 'right'),
+        L('Free room, ground floor, z 8..12 (open floor)', P(xc, 0.5, 8.5), 'right'),
+        L('Stair along the back wall, seen end-on (top tread x 9, y 5)',
+          P(9, 3.5, 12.5), 'right'),
         L('Back wall, z 13', P(xc, 8.5, BLD_Z1 + .5), 'right'),
     ]
     render(w, ortho('right'), f'{OUT}_long.png', clip={'x': (None, xc)}, ruler=True,
@@ -478,33 +514,39 @@ def view_long(w, info):
 
 GROUND_LABELS = [   # (text, (x, y, z), side)
     ('Iron door (front, x 7..8)', (7.5, 1, 2.5), 'right'),
-    ('West row, 2 x 9 cauldrons', (4.5, 1, 6.5), 'left'),
-    ('East row, 2 x 9 cauldrons', (11.5, 1, 6.5), 'right'),
-    ('West aisle x 3', (3.5, 0, 8.5), 'left'),
-    ('East aisle x 12', (12.5, 0, 8.5), 'right'),
-    ('Central aisle x 6..7', (6.5, 0, 9.5), 'left'),
-    ('Stair up, 6 rises: treads z 6..11 on a dripstone core', (8.5, 2, 9.5), 'right'),
-    ('Aisle x 9', (9.5, 0, 9.5), 'right'),
-    ('Back corridor z 12 joins the aisles', (5.5, 0, 12.5), 'left'),
+    ('West row, 2 x 5 cauldrons', (4.5, 1, 5.5), 'left'),
+    ('East row, 2 x 5 cauldrons', (11.5, 1, 5.5), 'right'),
+    ('West aisle x 3', (3.5, 0, 4.5), 'left'),
+    ('East aisle x 12', (12.5, 0, 4.5), 'right'),
+    ('Central aisle x 6..9', (6.5, 0, 6.5), 'left'),
+    ('Free room z 8..12: chests, bucket racks (left empty)', (8.5, 0, 10.5), 'right'),
+    ('Stair up: 6 rises along the back wall, treads x 4..9', (6.5, 1, 12.5), 'right'),
+    ('Stair foot (x 3, z 12)', (3.5, 0, 12.5), 'left'),
+    ('Dripstone bench', (3.5, 1, 9.5), 'left'),
+    ('Dripstone bench', (12.5, 1, 9.5), 'right'),
+    ('Stalagmites in the free corner', (12.5, 0.8, 11.5), 'right'),
     ('Ground window, iron bars', (2.5, 2, 10.5), 'left'),
     ('Cobblestone path', (7.5, 0, 0.5), 'right'),
     ('Lantern post', (6.5, 2, 1.5), 'left'),
     ('Yard stalagmites', (0.5, 1, 0.5), 'left'),
-    ('Gravel yard ring, 2 wide', (14.5, 0, 12.5), 'right'),
+    ('Gravel yard ring, 2 wide', (14.5, 0, 14.5), 'right'),
 ]
 UPPER_LABELS = [
-    ('West lava pool, 2 x 9 sources', (4.5, 7, 6.5), 'left'),
-    ('East lava pool, 2 x 9 sources', (11.5, 7, 6.5), 'right'),
-    ('Railing, inner side (x 6 / x 9)', (6.5, 7, 8.5), 'left'),
-    ('Railing on the outer strip (x 3 / x 12)', (3.5, 7, 9.5), 'left'),
-    ('Walkway x 7..8', (7.5, 6, 4.5), 'left'),
-    ('Stairwell, railed; treads below', (8.5, 5, 9.5), 'right'),
-    ('Stair top (z 11)', (8.5, 6, 11.5), 'right'),
-    ('Back landing x 7..8', (7.5, 6, 12.5), 'left'),
-    ('Railing at the pool ends (z 12)', (10.5, 7, 12.5), 'right'),
+    ('West lava pool, 2 x 5 sources', (4.5, 7, 5.5), 'left'),
+    ('East lava pool, 2 x 5 sources', (11.5, 7, 5.5), 'right'),
+    ('Railing, inner side (x 6 / x 9)', (6.5, 7, 6.5), 'left'),
+    ('Railing on the outer strip (x 3 / x 12)', (3.5, 7, 4.5), 'left'),
+    ('Railing across the pool ends (z 8)', (10.5, 7, 8.5), 'right'),
+    ('Walkway x 7..8', (7.5, 6, 4.5), 'right'),
     ('Corner post: dripstone + stalagmite', (12.5, 8, 3.5), 'right'),
+    ('Free room z 9..12: storage / other use (left empty)', (8.5, 6, 9.5), 'right'),
+    ('Stairwell x 6..8 (treads below), railed at z 11', (7.5, 7, 11.5), 'left'),
+    ('Stair top (x 9): arrive at x 10, z 12', (9.5, 6, 12.5), 'right'),
+    ('Dripstone bench', (3.5, 7, 10.5), 'left'),
+    ('Dripstone bench', (12.5, 7, 10.5), 'right'),
+    ('Stalagmites in the back corners', (3.5, 8, 12.5), 'left'),
     ('Upper window, iron bars', (7.5, 8, 2.5), 'right'),
-    ('Dripstone floor', (7.5, 6, 7.5), 'left'),
+    ('Dripstone floor', (5.5, 6, 9.5), 'left'),
 ]
 
 
@@ -550,7 +592,7 @@ def sheet(paths, panel_h=1500, gap=30):
 def main():
     w, info = build()
     print('\n'.join(check(w, info)))
-    print(f'stair treads {info["stair"]}; slab opening at x {STAIR_X}, z {info["hole"]}')
+    print(f'stair treads {info["stair"]}; slab opening {info["hole"]}')
     c = counts(w)
     for k in sorted(c):
         print(f'  {k:32s} {c[k]}')

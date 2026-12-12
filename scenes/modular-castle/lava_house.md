@@ -5,15 +5,15 @@ One 16 x 16 module. Builder and renders: `lava_house.py`
 cut, section, long, plan_ground, plan_upper, plans). Sizes are proposals
 (ESTIMATE) built to the shared standard in `catalog.md`: 2-block floors
 (USER), 6-row storeys and windows at floor + 1..2 (AGREED). The column
-stack, the two cauldron rows, the aisles, the pools and their railings are
-USER (revision 2).
+stack, the two cauldron rows, their length (5, from "about 15-20
+sources"), the aisles, the pools and their railings are USER (revision 3).
 
 ## Purpose
 
 Infinite lava (Bedrock Edition). A lava SOURCE sits on top of a solid block.
 Pointed dripstone hangs from the underside of that block. An empty cauldron
 under the dripstone tip slowly fills with lava. The lava source is never
-used up, so the house supplies lava for ever after a 36-bucket setup.
+used up, so the house supplies lava for ever after a 20-bucket setup.
 
 Smelting is not done here: the furnaces and blast furnaces live by the
 storage vault (USER). Carry lava buckets there as fuel.
@@ -27,43 +27,51 @@ storage vault (USER). Carry lava buckets there as fuel.
   vent stack at x 7..8, z 11 rises through the roof to y 18 (slab cap at
   y 19), over an iron-bar grate in the roof deck.
 - Ground floor (walks at y 0), cauldron hall (USER): two 2-wide rows of
-  cauldrons running front to back, west row x 4..5 and east row x 10..11,
-  both z 3..11 (2 x 9 = 18 cauldrons per row). Aisles: x 3 along the west
-  wall, x 6..9 in the middle (from the door at x 7..8; the stair takes
-  x 8, leaving x 6..7 and x 9 to walk), x 12 along the east wall. The back
-  zone z 12 is a cross corridor that joins all the aisles. Every cauldron
-  touches an aisle (the builder checks it). No dripstone bench: it would
-  block the outer aisles.
-- Upper storey (walks at y 6), lava cistern (USER): two 2 x 9 lava pools
-  over the cauldron rows (x 4..5 and x 10..11, z 3..11) on the dripstone
+  cauldrons, 5 long, running front to back: west row x 4..5 and east row
+  x 10..11, both z 3..7 (2 x 5 = 10 cauldrons per row, 20 in all). Aisles:
+  x 3 along the west wall, x 6..9 in the middle (4 wide, from the door at
+  x 7..8), x 12 along the east wall. Every cauldron touches an aisle (the
+  builder checks it).
+- Back half, ground floor (z 8..12): free room, open floor that joins all
+  the aisles. Left empty on purpose (no chests drawn): room for chests,
+  bucket racks or other use. Dressing: dripstone-block benches against the
+  side walls at x 3 and x 12, z 9..10, and a stalagmite cluster in the
+  back-east corner (x 12, z 11..12). The stair runs along the back wall.
+- Upper storey (walks at y 6), lava cistern (USER): two 2 x 5 lava pools
+  over the cauldron rows (x 4..5 and x 10..11, z 3..7) on the dripstone
   root blocks. Stone-brick-wall railing on y 6 along x 6 and x 9 (inner
-  sides, z 3..11), along the outer strips x 3 and x 12 (z 3..12; not walked)
-  and across the back ends at z 12 (x 3..6 and x 9..12). The four corners
-  of the outer strips are dripstone-block posts with a 2-high stalagmite.
-  Walkway x 7..8 between the pools, back landing x 7..8 at z 12. Floor
-  finish is dripstone block.
-- Stair: 1 wide in the central aisle at x 8, treads z 6..11 climbing to the
-  back, 6 rises (y 0..5) on a solid dripstone-block core, arriving on the
-  back landing (z 12). Opening in the upper slab at x 8, z 8..10, with
-  railing over z 8..9 (z 10 stays open for headroom; the drop there is one
-  block onto a tread).
-  Why not along the back wall at z 12: with the pools reaching z 11, any
-  straight 6-rise run at z 12 either opens the slab right behind a pool end
-  (lava would pour into the stairwell) or blocks the z 12 corridor, which is
-  the only ground-floor link to the outer aisles.
+  sides), along the outer strips x 3 and x 12 (not walked) and across the
+  back ends of the pools at z 8 (x 3..6 and x 9..12). The four pool
+  corners on the outer strips, (3, 3), (12, 3), (3, 8), (12, 8), are
+  dripstone-block posts with a 2-high stalagmite. Walkway x 7..8 between
+  the pools, z 3..8. Floor finish is dripstone block.
+- Back half, upper storey (z 9..12): free room, open dripstone floor, left
+  empty for storage or other use. Dripstone benches against the side walls
+  at x 3 and x 12, z 10..11, and a 2-high stalagmite in each back corner
+  (x 3 and x 12, z 12).
+- Stair: one straight 1-wide run along the back wall at z 12, treads
+  x 4..9 climbing east, 6 rises (y 0..5) on a solid dripstone-block core.
+  Foot at x 3, z 12 (reached from the back room); you arrive upstairs on
+  the top tread (x 9) and step off east onto x 10, z 12. Opening in the
+  upper slab at x 6..8, z 12 (2 clear blocks of headroom over every
+  tread). Railing upstairs on every floor cell beside the opening: z 11
+  at x 6..8 and x 5 at z 12. The opening is 4 solid cells away from the
+  nearest pool / root block (the builder checks at least 1).
 - Front door: front wall z 2, x 7..8, 3 high: iron double door (y 0..1),
   iron-bar transom (y 2), chiseled stone-brick lintel (y 3). Lanterns on
   stone-brick-wall posts either side (x 6 and 9, z 1).
 - Windows, all iron bars (no glass): ground floor in both side walls at
-  z 4 and z 10, y 1..2. Upper storey y 7..8: two 2-wide windows in each
-  side wall at z 4..5 and z 9..10 (over the pools, so the lava glow shows),
-  front and back walls x 7..8 (over the walkway and the landing). Chiseled
-  lintels at y 9.
+  z 5 (by the rows) and z 10 (back room), y 1..2. Upper storey y 7..8, in
+  each side wall: 3-wide over the pool (z 4..6) and 2-wide over the free
+  back room (z 10..11); front and back walls x 7..8 (over the walkway and
+  the stairwell). Chiseled lintels at y 9, diorite jambs.
+- Lanterns: hanging under the upper slab (x 7; z 5 and z 10) and under the
+  roof deck (x 7; z 5 and z 10).
 - Yard: cobblestone path x 7..8 from the plot edge to the door, gravel
   elsewhere, stalagmite clusters on dripstone patches in the four corners,
   lantern posts at (1, 7) and (14, 7).
 
-## The lava column (one per cauldron, 36 in all)
+## The lava column (one per cauldron, 20 in all)
 
 | y (rel. g) | Block | Where |
 |---|---|---|
@@ -82,20 +90,20 @@ bricks (y 4) + dripstone block (y 5).
 
 | Item | Count |
 |---|---|
-| Lava sources | 36 (= 36 lava buckets to set up) |
-| Cauldrons | 36 (drawn 18 full, 18 empty) |
-| Pointed dripstone, hanging (1 per column) | 36 |
-| Pointed dripstone, stalagmites (decoration) | 26 (8 on the upper corner posts, 18 in the yard) |
-| Dripstone blocks | 128: 36 root blocks, 60 more floor finish upstairs, 15 stair core, 4 corner posts, 13 yard patches |
+| Lava sources | 20 (= 20 lava buckets to set up) |
+| Cauldrons | 20 (drawn 10 full, 10 empty) |
+| Pointed dripstone, hanging (1 per column) | 20 |
+| Pointed dripstone, stalagmites (decoration) | 33 (8 on the pool corner posts, 4 upstairs back corners, 3 ground back corner, 18 in the yard) |
+| Dripstone blocks | 136: 20 root blocks, 76 more floor finish upstairs, 15 stair core, 4 corner posts, 8 benches, 13 yard patches |
 | Iron door | 1 double door (2 doors) |
-| Iron bars | 36 (windows 32, door transom 2, vent grate 2) |
+| Iron bars | 40 (windows 36, door transom 2, vent grate 2) |
 | Lanterns | 8 (4 on posts, 4 hanging) |
-| Stone bricks, all kinds (body mix 70/18/12) | 642 |
+| Stone bricks, all kinds (body mix 70/18/12) | 652 |
 | Cobblestone (footing, ground slab, base course, path) | 232 |
 | Polished diorite (accent A) | 112 |
 | Deepslate bricks (accent B) | 50 |
-| Stone-brick walls (42 railing, 8 lantern posts) / stairs / slabs | 50 / 6 / 2 |
-| Chiseled stone bricks (lintels) | 14 |
+| Stone-brick walls (28 railing, 8 lantern posts) / stairs / slabs | 36 / 6 / 2 |
+| Chiseled stone bricks (lintels) | 16 |
 | Deepslate tile stairs / tiles (roof) | 138 / 4 |
 
 ## How to collect
@@ -105,8 +113,8 @@ bricks (y 4) + dripstone block (y 5).
 - Cauldrons fill at random (random ticks), so some are full and some empty
   at any time. The renders show about half full.
 - Hoppers do not pull lava out of a cauldron: collect by hand with buckets.
-- Lava buckets are fuel for the furnaces and blast furnaces by the storage
-  vault (one bucket smelts 100 items).
+- Lava buckets are fuel for the furnaces and blast furnaces, which live by
+  the storage vault, not in this house (one bucket smelts 100 items).
 
 ## Bedrock notes
 
@@ -125,7 +133,9 @@ bricks (y 4) + dripstone block (y 5).
 
 - No wood or other flammable block anywhere on the plot: iron door, iron
   bars instead of glass, stone railings, lanterns (no torches), gravel and
-  stone in the yard (no hay, fences, barrels or wood).
+  stone in the yard (no hay, fences, barrels or wood). The free back rooms
+  are drawn empty; chests placed there later are wood, so keep them more
+  than 3 blocks from the pools (the back room's rear half, z 11..12, is).
 - Upstairs no walkable cell is next to lava without a railing between
   (the builder checks this from the stair top).
 - The builder checks this: no flammable block within 3 blocks of any lava
