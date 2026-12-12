@@ -30,6 +30,9 @@ proposals (ESTIMATE) unless marked USER, CATALOG or SHEET.
   - `golem_S_section`: section through house 1 at the blast-furnace output,
     the deposit and copper chest A.
   - `golem_S_quarter`: the quarter, with house 1's roof off.
+  - `golem_cells_compare_plan`, `golem_cells_compare_iso`: the two cell
+    models of the U cellar for house 1 side by side (see "Cell models
+    compared" at the end). Scene: `golem_cells_compare.py`.
 - New library block (generic): buttons (`stone_button`,
   `polished_blackstone_button`, shape `button`, `facing` = the wall it is on).
 
@@ -144,7 +147,7 @@ separates the front and back cells.
   beside and under the top of the stair, where there are 3-4 clear rows.
 - **Old stair bays 2.4 and 3.4:** the stair no longer lives in a bay (every
   house has its own corridor stair), so their 2 missing slots become 2 more
-  golem-sorted chests, `2.4.3`, `2.4.4`, `3.4.3`, `3.4.4`, marked "Open (old
+  golem-sorted chests, `2.4.1`, `2.4.3`, `3.4.2`, `3.4.4`, marked "Open (old
   stair slot)". Their barrels are gone.
 
 **Drop room (g).** 12 x 12 inside, as before. **4 deposit barrels** on the
@@ -373,3 +376,106 @@ from the copper chest, and leaves the blackstone buttons alone.
   do not expect it to be instant.
 - The golem behaviour (search range, ignoring barrels, copper buttons, iron
   doors) is from player reports. Test one cell before building 16.
+
+## Cell models compared: 4 x 6 vs 2 x 8 (variant U)
+
+You asked to see both cell models in the full-plot cellar. Both use the same
+cellar (g-6, 1-thick perimeter ring, 2-wide corridor u 7..8 with the stair at
+u 7), the same copper chest + 5-hopper column + deposit barrel per cell, the
+same iron doors with blackstone buttons, and the same drop room above (with
+its 8-barrel manual shelf). The builder switch is
+`house_U(n, cells=4 | 2)` (`U_CELLS` in `golem_house.py`, default 4).
+
+- **Model 4 x 6** (the current U): 4 cells, one per bay, 5 x 6 inside, a
+  2-thick front/back partition. 6 double chests per cell: the 4 sheet slots
+  plus 2 extra (sec 5, 6), all golem-sorted.
+- **Model 2 x 8**: 2 cells, A = bays 1 + 2 (u 1..5), B = bays 3 + 4
+  (u 10..14), 5 x 14 inside, no partition. Each cell is the storage
+  quarter's cell turned along the plot: a 4-row vestibule at the front
+  (v 1..4) with the iron door (v 2) and the copper chest (v 4) in the cell
+  wall, then the 2 bays as chest columns on both long walls (v 5..8 and
+  v 9..12, aisle 3 wide, floor line between the bays). 8 double chests per
+  cell, 6 in 2.B and 3.B (the old stair bays 2.4 / 3.4); a missing slot
+  there becomes a 2-high barrel pair. **Overflow in barrels (manual), inside
+  the cells:** a 2-high barrel wall on the vestibule's ring side (v 1..4)
+  and across the back (v 14 full width, v 13 in the two chest columns; the
+  aisle end v 13 stays free). No barrel sits on a chest; golems ignore the
+  barrels. You reach them through the iron door. The corridor is left clear:
+  at 2 wide, with the stair in it, a barrel wall would block it.
+- Renders: `golem_cells_compare_plan` (both plans at one scale, every slot
+  code, cells, H = copper chest under its column, doors, golems, stair, a
+  heading with the counts per panel) and `golem_cells_compare_iso` (both
+  cellars as cutaway isos, ceiling off, walls cut 2 high, same camera).
+- All new dimensions are ESTIMATE (constants `U2_*` in `golem_house.py`).
+
+**Per house** (houses 4-8; house 1 adds the forge's 43 hoppers and 4
+barrels; houses 2 and 3 differ where noted):
+
+| | 4 x 6 | 2 x 8 |
+|---|---|---|
+| Cells / golems / copper chests | 4 / 4 / 4 | 2 / 2 / 2 |
+| Golem double chests | 24 (16 sheet + 8 extra; houses 2, 3: 14 sheet + 2 open + 8 extra) | 16 (houses 2, 3: 14) |
+| Golem chests per golem | 6 | 8 (6 in 2.B and 3.B) |
+| Golem-sorted capacity | 1,296 stacks | 864 stacks (houses 2, 3: 756) |
+| Overflow barrels in the cellar (manual) | 0 | 44 (houses 2, 3: 52) |
+| Manual capacity (cellar barrels + 8-barrel shelf) | 216 stacks | 1,404 stacks (houses 2, 3: 1,620) |
+| Total capacity | 1,512 stacks | 2,268 stacks |
+| Iron doors / blackstone buttons | 4 / 8 | 2 / 4 |
+| Hoppers in the columns | 20 | 10 |
+| Deposit barrels / item frames on chests | 4 / 24 | 2 / 16 |
+
+**Quarter (8 houses):**
+
+| | 4 x 6 | 2 x 8 |
+|---|---|---|
+| Cells / golems / copper chests | 32 | 16 |
+| Golem double chests | 192 (124 sheet + 4 open old-stair + 64 extra) | 124 (the sheet) |
+| Golem-sorted capacity | 10,368 stacks | 6,696 stacks |
+| Overflow barrels in the cellars | 0 | 368 |
+| Manual capacity (cellars + shelves) | 1,728 stacks (64 shelf barrels) | 11,664 stacks (368 + 64 barrels) |
+| Total capacity | 12,096 stacks | 18,360 stacks |
+| Iron doors / blackstone buttons | 32 / 64 | 16 / 32 |
+| Hoppers | 203 (160 columns + 43 forge) | 123 (80 columns + 43 forge) |
+| Barrels (without the 8 drop-off barrels) | 100 (32 deposit + 64 shelf + 4 forge) | 452 (16 deposit + 368 overflow + 64 shelf + 4 forge) |
+
+**Model 4 x 6**
+
+- Pros
+  - Everything in the chests is golem-sorted: 10,368 stacks, 3,672 more
+    than 2 x 8. Overflow lands sorted in the extra chests.
+  - Short golem walks: 6 targets in a 5 x 6 cell, well inside the 8-10
+    chest limit.
+  - One deposit per bay, so the player drops items one bay at a time; the
+    frames on 4 deposits per house tell you where things go.
+- Cons
+  - Twice the golems, copper chests, deposits, iron doors and column
+    hoppers (32 / 160 in the quarter).
+  - Less total capacity (12,096 stacks), and only the shelf for things you
+    do not want sorted.
+  - The extra chests (64) and open old-stair chests (4) need items chosen
+    before they are useful.
+  - The back cells' doors open under the stair top.
+
+**Model 2 x 8**
+
+- Pros
+  - Half the golems, copper chests, iron doors and hoppers (16 / 80 in the
+    quarter). Cheaper and quicker to build and test.
+  - The sheet exactly: 124 golem chests, no extra codes to assign.
+  - Most total capacity (18,360 stacks): 368 overflow barrels in the cells.
+  - Both doors and both copper chests sit at the front of the cellar, away
+    from the stair; the long cells are the storage quarter's cells, so the
+    walk-in L / R and sec order stay the same.
+- Cons
+  - The overflow is manual: 11,664 stacks of barrels that you fill and
+    search yourself, and only through an iron door (the golem can step out
+    while it is open).
+  - Golem-sorted capacity drops to 6,696 stacks (-35 %).
+  - 8 targets per golem and a 14-long cell: longer trips, nearer the
+    8-10 chest limit.
+  - A deposit serves 2 bays, so its item frame cannot show one bay's items.
+
+Short version: pick **4 x 6** if you want everything sorted by golems;
+pick **2 x 8** if you want fewer golems and machines and a large manual
+overflow next to the sorted chests.
+
