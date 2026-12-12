@@ -1,18 +1,21 @@
 """Farm plots and animal pens for the modular castle (optional plots).
 
-Four 16 x 16 modules and two special multi-plot modules, built by
-farm_kit.py from the castle's material list (kit.py). Everything is a
-PROPOSAL; sizes are ESTIMATE unless marked USER (16 x 16 plot, and the
-16 x 32 / 32 x 32 multi-plot footprints, are USER).
+Six 16 x 16 modules (crop farm, cow pasture, sheep pasture, pig pen,
+chicken coop, bees + flowers) and three multi-plot modules (tithe barn +
+stable yard, grange, livestock yard), built by farm_kit.py from the castle's
+material list (kit.py). Everything is a PROPOSAL; sizes are ESTIMATE unless
+marked USER (16 x 16 plot, and the 16 x 32 / 32 x 32 multi-plot footprints,
+are USER).
 
     python -m blockrender scenes/modular-castle/farm_modules.py
 
 Writes, in out/:
-    farm_<key>_iso.png      each module alone, labelled (crop, pen, apiary,
-                            garden, barn, grange)
-    farm_compare.png        all six at one scale, with sizes
-    farm_site_iso.png       crop farm, animal pen and tithe barn placed on the
-                            vision hill next to the castle modules
+    farm_<key>_iso.png      each module alone, labelled (crop, cows, sheep,
+                            pigs, coop, bees, barn, grange, yard)
+    farm_compare.png        all nine at one scale, with sizes and herds
+    farm_site_iso.png       sheep pasture, crop farm, cow pasture, pig pen and
+                            tithe barn on the vision hill next to the castle
+    farm_site_closeup.png   close-up of the farm column
     farm_materials.md       block counts per module
 """
 import os
@@ -33,8 +36,8 @@ from blockrender.render import BG, INK, font  # noqa: E402
 OUT = 'out'
 PAD = 2                     # grass round each standalone module
 COLOURWAY = {               # ESTIMATE: alternate colourways so neighbours differ
-    'crop': 'light', 'pen': 'dark', 'apiary': 'dark', 'garden': 'light',
-    'barn': 'light', 'grange': 'dark',
+    'crop': 'light', 'cows': 'dark', 'sheep': 'dark', 'pigs': 'light', 'coop': 'light',
+    'bees': 'dark', 'barn': 'light', 'grange': 'dark', 'yard': 'light',
 }
 MODULE_RENDER = 2200        # long side of each labelled module render, px
 MODULE_PITCH = 42           # a little steeper than true iso, to see over the low walls
@@ -42,14 +45,17 @@ COMPARE_SCALE = 18          # px per block on the compare sheet (all tiles 1:1)
 
 # Site placement on the vision hill: key -> (cell i, cell j, datum g)
 # Datums chosen so each plot fits the foundation table (all plinths):
-#   (0,1) ground 3..12, datum 11: rise 1, drop 8   -> plinth
-#   (0,2) ground 4..13, datum 12: rise 1, drop 8   -> plinth
-#   (2..3,0) ground 1..7, datum 7: rise 0, drop 6  -> plinth
-SITE = {'crop': (0, 1, 11), 'pen': (0, 2, 12), 'barn': (2, 0, 7)}   # ESTIMATE
+#   (0,0) ground 2..7, datum 7: rise 0, drop 5     -> plinth (sheep pasture)
+#   (0,1) ground 3..12, datum 11: rise 1, drop 8   -> plinth (crop farm)
+#   (0,2) ground 4..13, datum 12: rise 1, drop 8   -> plinth (cow pasture)
+#   (0,3) ground 2..10, datum 9: rise 1, drop 7    -> plinth (pig pen)
+#   (2..3,0) ground 1..7, datum 7: rise 0, drop 6  -> plinth (tithe barn)
+SITE = {'sheep': (0, 0, 7), 'crop': (0, 1, 11), 'cows': (0, 2, 12), 'pigs': (0, 3, 9),
+        'barn': (2, 0, 7)}   # ESTIMATE
 SITE_JOIN = (23, 24, 31, 32, 11)   # crop farm -> gate yard: seam slot opened, one step up
-SITE_CLIP = {'x': (0, 79), 'z': (0, 68)}
+SITE_CLIP = {'x': (0, 79), 'z': (0, 79)}
 SITE_SCALE = 17
-CLOSE_CLIP = {'x': (2, 39), 'z': (18, 60), 'y': (0, None)}
+CLOSE_CLIP = {'x': (2, 39), 'z': (24, 55), 'y': (0, None)}
 CLOSE_SCALE = 30
 
 
@@ -93,14 +99,16 @@ def compare_sheet(results):
         tmp = f'{OUT}/_tiles/farm_{key}.png'
         render(w, iso('front-left', pitch=MODULE_PITCH), tmp, scale=COMPARE_SCALE)
         tiles[key] = Image.open(tmp).convert('RGB')
-    rows = [['crop', 'pen', 'apiary', 'garden'], ['barn', 'grange']]
-    margin, gap, title_h, head_h = 40, 30, 96, 90
+    rows = [['crop', 'cows', 'sheep', 'pigs', 'coop', 'bees'], ['barn', 'grange', 'yard']]
+    margin, gap, title_h, head_h = 40, 30, 118, 90
     row_w = [sum(tiles[k].width for k in r) + gap * (len(r) - 1) for r in rows]
     row_h = [max(tiles[k].height for k in r) + title_h for r in rows]
     foot = ['All modules: low stone-brick enclosure in the plot edge rows (2-thick seam with '
             'any neighbour), 2 x 2 corner piers with accent caps,',
             'castle gate with chiseled keystones and lantern piers, reserved seam slots at '
             'local 7-8 (knock-out panels), slate roofs, cobblestone base course.',
+            'Animal plots: a double-gate airlock behind the main gate, so only one gate is '
+            'ever open; pastures are open grass with a slate-roofed shelter in one corner.',
             'Multi-plot modules have no seam walls inside; a seam pier marks where their '
             'plots meet. Nothing overhangs a plot edge.']
     foot_h = 30 + 34 * len(foot)
@@ -108,7 +116,7 @@ def compare_sheet(results):
     H = 2 * margin + head_h + sum(row_h) + gap + foot_h
     sheet = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(sheet)
-    d.text((margin, margin), 'Castle farm plots: four 16 x 16 modules and two multi-plot '
+    d.text((margin, margin), 'Castle farm plots: six 16 x 16 modules and three multi-plot '
            'specials (same scale)', font=font(44), fill=INK)
     y = margin + head_h
     for r, h in zip(rows, row_h):
@@ -122,8 +130,11 @@ def compare_sheet(results):
             while d.textlength(info['name'], font=font(tf)) > im.width - 28 and tf > 18:
                 tf -= 1
             d.text((x + 14, y + 10), info['name'], font=font(tf), fill=INK)
-            d.text((x + 14, y + 54), f'{info["size"]}, {p["key"]} colourway',
+            d.text((x + 14, y + 52), f'{info["size"]}, {p["key"]} colourway',
                    font=font(22, bold=False), fill=(90, 88, 84))
+            if info.get('herd'):
+                d.text((x + 14, y + 80), info['herd'], font=font(22, bold=False),
+                       fill=(90, 88, 84))
             sheet.paste(im, (x, y + title_h + (h - title_h - im.height)))
             x += im.width + gap
         y += h + gap
@@ -152,9 +163,11 @@ def site_view():
         w.put(xa, g - 1, z, K.BASE)
     K.weather(w)
     labels = [
-        L('Crop farm (0,1), datum 11, plinth', (12, 12, 24), 'left'),
-        L('Animal pen (0,2), datum 12, plinth', (10, 15, 49), 'left'),
+        L('Sheep pasture (0,0), datum 7, plinth', (15, 8.5, 14), 'left'),
+        L('Crop farm (0,1), datum 11, plinth', (12, 12, 26), 'left'),
         L('Seam slot opened: step up to the gate yard', (23.5, 11.5, 31.5), 'left'),
+        L('Cow pasture (0,2), datum 12, plinth', (13, 13.5, 47), 'left'),
+        L('Pig pen (0,3), datum 9, plinth', (14, 10.5, 64), 'left'),
         L('Tithe barn + stable yard (2..3, 0), datum 7', (50, 14, 15), 'right'),
         L('Gatehouse', (31.5, info['gate']['T'] + 0.7, 25), 'right'),
         L('Great hall', (info['hall']['box'][0] + 6.5, info['hall']['ridge'] - 1, 32), 'right'),
@@ -163,12 +176,13 @@ def site_view():
     ]
     render(w, iso(**S.CAMERA), f'{OUT}/farm_site_iso.png', labels=labels, scale=SITE_SCALE,
            clip=SITE_CLIP,
-           title='Farm plots on the castle hill: crop farm, animal pen, tithe barn')
+           title='Farm plots on the castle hill: sheep pasture, crop farm, cow pasture, pig pen, '
+                 'tithe barn')
     close = [
         L('Crop farm (0,1), light: wheat, carrots, potatoes, beetroot', (14, 11.5, 30), 'left'),
         L('Tool shed, slate roof', (19.5, 16.5, 37), 'right'),
-        L('Animal pen (0,2), dark: paddocks off an airlock aisle', (12, 13.5, 45), 'left'),
-        L('Lean-to shelter on the back edge row', (14, 16.5, 53), 'left'),
+        L('Cow pasture (0,2), dark: open grass, airlock gate', (13, 13.5, 47), 'left'),
+        L('Corner byre on the back edge rows', (19, 17.5, 52), 'right'),
         L('2-thick seam: farm wall + gate-yard wall', (23.5, 14, 36), 'right'),
         L('Seam slot opened: step up to the gate yard', (23.5, 11.5, 31.5), 'right'),
         L('Plinth down the slope (cobblestone)', (8, 6, 30), 'left'),
@@ -177,7 +191,7 @@ def site_view():
     ]
     render(w, iso(**S.CAMERA), f'{OUT}/farm_site_closeup.png', labels=close,
            scale=CLOSE_SCALE, clip=CLOSE_CLIP,
-           title='Close-up: farm plots in column 0, beside the gatehouse and short tower')
+           title='Close-up: crop farm and cow pasture in column 0, beside the gatehouse')
     return w
 
 
@@ -189,9 +203,13 @@ def materials_md(results):
         gr = K.grouped(K.count(w))
         rows.append(f'| {info["name"]} | {info["size"]} | ' +
                     ' | '.join(f'{gr[c]:,}' for c in cols) + ' |')
-    farm = ['farmland', 'water', 'wheat', 'carrots', 'potatoes', 'beetroots', 'pumpkin',
-            'melon', 'pumpkin_stem', 'composter', 'beehive', 'campfire', 'oak_fence',
-            'oak_fence_gate', 'water_cauldron', 'hay_block', 'barrel']
+    farm = ['farmland', 'water', 'wheat', 'carrots', 'potatoes', 'beetroots', 'mud',
+            'composter', 'beehive', 'bee_nest', 'campfire', 'honey_block', 'candle',
+            'oak_fence', 'oak_fence_gate', 'oak_slab', 'ladder', 'hopper', 'chest',
+            'water_cauldron', 'hay_block', 'barrel', 'white_wool', 'spruce_log', 'spruce_planks',
+            'red_tulip', 'orange_tulip', 'pink_tulip', 'white_tulip', 'allium', 'oxeye_daisy',
+            'cornflower', 'dandelion', 'poppy', 'lily_of_the_valley', 'azure_bluet',
+            'blue_orchid', 'cow', 'sheep', 'black_sheep', 'pig', 'chicken', 'horse', 'bee']
     frows = ['| Block | ' + ' | '.join(results[k][1]['name'] for k in results) + ' |',
              '|---|' + '---:|' * len(results)]
     raw = {k: {} for k in results}

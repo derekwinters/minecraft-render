@@ -22,7 +22,18 @@ FARM BUILDINGS on the vertical standard (kit.STOREY etc.):
 - barns, stable range, windmill: whole storeys of kit.STOREY = 6 rows; an
   upper floor (hay loft, mill floor) is a 2-row slab at storey k's
   kit.slab_rows, so lofts walk at g + 6;
-- the granary's raised floor is a 2-row spruce slab on 1-row staddle stones.
+- the granary's raised floor is a 2-row spruce slab on 1-row staddle stones;
+- animal shelters (corner byre / sty) and the honey hut: 4 wall rows open to
+  the roof, like the outbuildings;
+- the raised hen house: 2 rows of spruce stilts, a 1-row spruce floor (light
+  timber floor, not a 2-row slab; ESTIMATE), then 4 wall rows to the roof.
+
+ANIMAL PLOTS (cow / sheep pasture, pig pen, chicken coop, livestock yard):
+- an airlock behind the main gate: outer gate, vestibule AIRLOCK rows deep,
+  inner fence gates; only one gate is ever open, so the herd can't escape;
+- the field is open grass for a large herd; the shelter stands in the
+  back-right corner (SHELTER x SHELTER incl. the edge rows), so it is the
+  far corner from the camera and the gate and leaves the rest open.
 
 FARM STYLE (where the accents go): accent A ONLY on the caps of the corner
 piers and the gate piers (like the wall bay's coping); everything else is
@@ -39,6 +50,7 @@ ENCLOSURE RULES (from the connection spec)
 - Gate: piers either side of local 7-8, stone-brick stair springers, a
   chiseled keystone pair, accent caps and lanterns; oak fence gates.
 """
+import math
 import os
 import sys
 
@@ -62,6 +74,20 @@ GREAT_BARN_STOREYS = 2      # grange barn: two storeys (12 rows), hay loft slab 
 STABLE_STOREYS = 1          # stable range: one storey (6 rows), open to the roof
 MILL_STOREYS = 2            # windmill tower: 12 rows, mill floor slab 4..5, cap deck 10..11
 STADDLE = 1                 # granary: staddle-stone row, then a 2-row floor slab (K.SLAB)
+AIRLOCK = 2                 # ESTIMATE: airlock vestibule depth (rows behind the outer gate)
+SHELTER = 6                 # ESTIMATE: corner byre / sty, 6 x 6 incl. the two edge rows
+FOLD_W = 4                  # ESTIMATE: sheep shearing fold x 1..4 on the -x side ...
+FOLD_Z = 5                  # ESTIMATE: ... z 5..8, fences round it, gate on its +x side
+COOP = 5                    # ESTIMATE: raised hen house body 5 x 5
+COOP_LEGS = 2               # ESTIMATE: stilt rows under the coop floor (floor row y 2, walk y 3)
+COOP_AT = (9, 9)            # ESTIMATE: coop corner in the chicken-coop plot
+HUT = (10, 13, 9, 13)       # ESTIMATE: honey-and-candle hut x0, x1, z0, z1 (bee garden)
+YARD_AISLE = (14, 17)       # ESTIMATE: livestock yard aisle x range (4 wide, on the seam)
+YARD_GATES = (7, 19)        # ESTIMATE: paddock gates off the aisle (z): front, back
+YARD_DIVIDE = 14            # ESTIMATE: fence between front and back paddocks (z)
+YARD_BYRE = (12, 19, 23)    # ESTIMATE: shared byre x0, x1, z0 (back wall in the edge row)
+YARD_SIDE_GATE = 27         # ESTIMATE: byre side gates into the back paddocks (z)
+YARD_COOP = (25, 16)        # ESTIMATE: raised coop corner in the chicken paddock
 
 
 # ---------------------------------------------------------------- local frame
@@ -256,7 +282,7 @@ def kit_keys(P, enc, extra=()):
 
 
 # ---------------------------------------------------------------- small buildings
-def shed(P, lx0, lx1, lz0, lz1, door, axis='z', windows=()):
+def shed(P, lx0, lx1, lz0, lz1, door, axis='z', windows=(), overhang=1):
     """Small stone outbuilding: SHED_H (= kit.CLEAR, 4) wall rows with a cobble
     base course, open to a slate gable. Windows on the kit standard (2 rows at
     floor + 1, + 2; the wall head at floor + 3 is the lintel).
@@ -272,8 +298,8 @@ def shed(P, lx0, lx1, lz0, lz1, door, axis='z', windows=()):
     P.put(dlx, 2, dlz, K.FEATURE)
     for wlx, wlz, ax in windows:
         K.window(w, *P.at(wlx, K.WIN_UP, wlz), h=K.WIN_H, axis=ax)
-    return S.gable_roof(w, x0, x1, z0, z1, y0 + SHED_H, K.ROOF, K.BODY, axis=axis, overhang=1,
-                        ridge=K.SLATE)
+    return S.gable_roof(w, x0, x1, z0, z1, y0 + SHED_H, K.ROOF, K.BODY, axis=axis,
+                        overhang=overhang, ridge=K.SLATE)
 
 
 def bed(P, lx0, lx1, lz0, lz1, water_lx, crops):
@@ -339,15 +365,15 @@ def crop_farm(w, x0, z0, g, p):
     return dict(
         name='Crop farm', size='16 x 16',
         labels=[('Gate: chiseled keystones, lantern piers', P.pt(8, 4.5, 0), 'right'),
-                ('Wheat', P.pt(5.5, 0.5, 5.5), 'left'),
+                ('Wheat', P.pt(5.5, 0.5, 5.5), 'right'),
                 ('Carrots', P.pt(5.5, 0.5, 9.5), 'left'),
                 ('Water channel (hydrates 4 each side)', P.pt(3.5, 0, 8.5), 'left'),
-                ('Potatoes', P.pt(10.5, 0.5, 5.5), 'right'),
+                ('Potatoes', P.pt(13.5, 0.5, 5.5), 'right'),
                 ('Beetroot', P.pt(10.5, 0.5, 9.5), 'right'),
                 ('Tool shed, slate roof', P.pt(11.5, ridge - g - 1.5, 12), 'right'),
                 ('Composters (bone meal)', P.pt(3.5, 1, 12), 'left'),
                 ('Corner pier, accent cap', P.pt(0, WALL_H + 2, 0), 'left'),
-                ('Seam slot (knock-out panel)', P.pt(0, 2.6, 7.5), 'left'),
+                ('Seam slot (knock-out panel)', P.pt(0, 1.5, 7.5), 'left'),
                 ('Low stone wall, slab cap', P.pt(13, 2.5, 0), 'right')],
         mechanics=['Farmland hydration: every farmland block within 4 of water',
                    'Light 9+ for growth at night: lanterns on posts in the channels',
@@ -356,190 +382,358 @@ def crop_farm(w, x0, z0, g, p):
         enc=enc, **kit_keys(P, enc))
 
 
-def animal_pen(w, x0, z0, g, p):
-    """Paddocks: cows, sheep, pigs, chickens off a central aisle with a
-    double-gate airlock; slate lean-to shelter along the back wall."""
+# ---------------------------------------------------------------- livestock helpers
+def airlock(P, u0=GATE[0], lo=None, hi=None):
+    """Double-gate entrance behind the main gate at local u0, u0 + 1 of the
+    front: a vestibule between fences at lo and hi (default u0 - 1, u0 + 2),
+    AIRLOCK rows deep, closed by an inner pair of fence gates. Only one gate
+    is ever open, so the herd can't slip out. Returns label points."""
+    lo = u0 - 1 if lo is None else lo
+    hi = u0 + 2 if hi is None else hi
+    surface(P, lo + 1, hi - 1, 1, AIRLOCK, 'dirt_path')
+    for lx in (lo, hi):
+        fence_line(P, lx, 1, lx, AIRLOCK)
+    inner = AIRLOCK + 1
+    fence_line(P, lo, inner, hi, inner, gate_at=[(u0, inner), (u0 + 1, inner)])
+    return dict(inner=P.pt(u0 + 1, 0.9, inner + 0.5), vest=P.pt(u0 + 1, 0.2, 1.5))
+
+
+def shelter_skip(P):
+    """Edge-row cells taken by the corner shelter's back and side walls."""
+    return ([(lx, P.D - 1) for lx in range(P.W - SHELTER, P.W - CORNER)] +
+            [(P.W - 1, lz) for lz in range(P.D - SHELTER, P.D - CORNER)])
+
+
+def corner_shelter(P):
+    """Open-fronted byre in the back-right corner (SHELTER x SHELTER, edge rows
+    included): stone back and side walls in the edge rows (cobble base, SHED_H
+    rows, the 2 x 2 corner pier is its corner), open on the two inner sides
+    under an oak beam on one oak-log post, slate gable along x from y SHED_H
+    with no overhang. Returns the ridge height (world y)."""
+    w = P.w
+    x0, z0, xe, ze = P.W - SHELTER, P.D - SHELTER, P.W - 1, P.D - 1
+    for lx, lz in shelter_skip(P):
+        P.put(lx, 0, lz, K.BASE)
+        P.fill(lx, 1, lz, lx, SHED_H - 1, lz, K.BODY)
+    P.fill(x0, 0, z0, x0, SHED_H - 2, z0, 'oak_log')               # corner post
+    P.fill(x0, SHED_H - 1, z0, xe - 1, SHED_H - 1, z0, 'oak_log')   # beams
+    P.fill(x0, SHED_H - 1, z0, x0, SHED_H - 1, ze - 1, 'oak_log')
+    P.put(x0 + 2, SHED_H - 2, z0 + 2, 'lantern', hanging=True)
+    ax0, y0, az0 = P.at(x0, SHED_H, z0)
+    ax1, _, az1 = P.at(xe, SHED_H, ze)
+    return S.gable_roof(w, ax0, ax1, az0, az1, y0, K.ROOF, K.BODY, axis='x', overhang=0,
+                        ridge=K.SLATE)
+
+
+def herd(P, kind, spots):
+    """Place a herd: spots = [(lx, lz, facing), ...]; every cell must be free."""
+    for lx, lz, f in spots:
+        assert P.get(lx, 0, lz) is None, f'{kind} at ({lx}, {lz}) on {P.get(lx, 0, lz).name}'
+        animal(P, lx, lz, kind, f)
+    return len(spots)
+
+
+def raised_coop(P, lx0, lz0):
+    """Hen house raised on spruce-log stilts. Body COOP x COOP at lx0.., lz0..:
+    stilts y 0..COOP_LEGS-1 (hens shelter underneath), a spruce floor row at
+    y COOP_LEGS, stone walls (cobble base) for SHED_H rows above it, slate gable
+    with a 1-block overhang. A 2-wide slab ramp climbs +x to the pop hole on
+    the -x face; a ladder on the -z face reaches the keeper's door; the nest
+    boxes project from the -z face over hoppers that feed an egg chest.
+    Returns label points."""
+    w = P.w
+    n = COOP - 1
+    lx1, lz1 = lx0 + n, lz0 + n
+    fl = COOP_LEGS                                        # floor row; walks at fl + 1
+    for lx in (lx0, lx0 + n // 2, lx1):
+        for lz in (lz0, lz0 + n // 2, lz1):
+            if lx == lx0 + n // 2 and lz == lz0 + n // 2:
+                continue
+            P.fill(lx, 0, lz, lx, fl - 1, lz, 'spruce_log')
+    P.put(lx0 + 1, 0, lz0, 'spruce_log'); P.put(lx0 + 1, 1, lz0, 'spruce_log')   # ladder post
+    P.fill(lx0, fl, lz0, lx1, fl, lz1, 'spruce_planks')
+    wy = fl + 1
+    x0, y0, z0 = P.at(lx0, wy, lz0)
+    x1, _, z1 = P.at(lx1, wy, lz1)
+    S.box(w, x0, x1, z0, z1, y0, y0 + SHED_H - 1, K.BODY, deck=False)
+    K.band(w, x0, x1, z0, z1, y0, K.BASE)
+    for lz in (lz0 + 2, lz0 + 3):                          # pop hole, 2 wide, 1 high
+        P.clear(lx0, wy, lz, lx0, wy, lz)
+    # slab ramp up to the pop hole: half a block per step, fence trestles below
+    for k in range(2 * wy):
+        lx = lx0 - 2 * wy + k
+        h = (k + 1) / 2                                    # top surface after this step
+        dy = math.ceil(h) - 1
+        half = 'top' if h == int(h) else 'bottom'
+        for lz in (lz0 + 2, lz0 + 3):
+            P.put(lx, dy, lz, 'oak_slab', half=half)
+            if dy >= 1:
+                P.fill(lx, 0, lz, lx, dy - 1, lz, 'spruce_fence')
+    # keeper's door on the -z face, ladder below it against the post and floor
+    dlx = lx0 + 1
+    P.clear(dlx, wy, lz0, dlx, wy + 1, lz0)
+    w.door(*P.at(dlx, wy, lz0), K.DOOR, facing='-z')
+    P.put(dlx, wy + 2, lz0, K.FEATURE)
+    for dy in range(wy):
+        P.put(dlx, dy, lz0 - 1, 'ladder', wall='+z')
+    # nest boxes: hens sit on hoppers (eggs fall in), egg chest below
+    nl = (lx0 + 3, lx0 + 4)
+    for lx in nl:
+        P.clear(lx, wy, lz0, lx, wy, lz0)                  # opening into the nest box
+        P.put(lx, fl, lz0 - 1, 'hopper')
+        P.put(lx, fl - 1, lz0 - 1, 'chest', facing='-z')
+        P.fill(lx, 0, lz0 - 1, lx, fl - 2, lz0 - 1, K.BASE)
+        P.put(lx, wy + 1, lz0 - 1, K.TRIM_SLAB)            # nest-box lid
+    for lx in (nl[0] - 1, nl[1] + 1):                      # nest-box side walls
+        P.put(lx, wy, lz0 - 1, K.BODY)
+        P.put(lx, wy + 1, lz0 - 1, K.TRIM_SLAB)
+    P.put(nl[0], wy, lz0 - 1, 'chicken', facing='-z')       # a hen on the nest
+    K.window(w, *P.at(lx0, wy + K.WIN_UP, lz0 + 1), h=1, axis='z')
+    ridge = S.gable_roof(w, x0, x1, z0, z1, y0 + SHED_H, K.ROOF, K.BODY, axis='x',
+                         overhang=1, ridge=K.SLATE)
+    return dict(ridge=ridge, nest=P.pt(nl[0] + 0.5, wy + 0.5, lz0 - 1),
+                chest=P.pt(nl[1] + 0.5, fl - 0.5, lz0 - 1),
+                ramp=P.pt(lx0 - 3, 1.5, lz0 + 3), ladder=P.pt(dlx + 0.5, 1.5, lz0 - 1),
+                stilts=P.pt(lx1, 1, lz0), roof=P.pt(lx0 + 2.5, ridge - P.g - 1.5, lz0 + 1))
+
+
+# ================================================================ 16 x 16 livestock modules
+def cow_pasture(w, x0, z0, g, p):
+    """Single-species pasture: the whole plot is open grass for a herd of
+    cows. Airlock entrance on the front, water trough, corner byre with the
+    hay store."""
     P = Plot(w, x0, z0, g)
     ground(P)
-    back = [(lx, P.D - 1) for lx in range(CORNER, P.W - CORNER)]
-    enc = enclosure(P, p, 'fence', skip=back)
-    # shelter: back wall in the edge row, lean-to slate roof on log posts
-    for lx in range(CORNER, P.W - CORNER):
-        P.put(lx, 0, 15, K.BASE)
-        P.fill(lx, 1, 15, lx, 4, 15, K.BODY)
-        P.put(lx, 5, 15, K.TRIM_SLAB)
-    for lx in (1, 14):                                     # closed gable ends
-        P.fill(lx, 0, 13, lx, 3, 14, K.BODY)
-        P.put(lx, 0, 13, K.BASE); P.put(lx, 0, 14, K.BASE)
-        P.put(lx, 4, 14, K.BODY)
-    for lx in range(1, 15):
-        P.put(lx, 3, 12, K.ROOF, facing='+z')
-        P.put(lx, 4, 13, K.ROOF, facing='+z')
-        P.put(lx, 5, 14, K.ROOF, facing='+z')
-    for lx in (1, 14):
-        P.put(lx, 3, 12, K.ROOF, facing='+z')
-    for lx in (4, 7, 8, 11):
-        P.fill(lx, 0, 12, lx, 2, 12, 'oak_log')
-    # aisle (airlock) x 7-8: outer gate in the wall, inner gate at z 3
-    surface(P, 7, 8, 1, 14, 'dirt_path')
-    fence_line(P, 6, 1, 6, 11, gate_at=[(6, 5), (6, 9)])
-    fence_line(P, 9, 1, 9, 11, gate_at=[(9, 5), (9, 9)])
-    fence_line(P, 7, 3, 8, 3, gate_at=[(7, 3), (8, 3)])
-    # paddock dividers (front / back)
-    fence_line(P, 1, 7, 5, 7)
-    fence_line(P, 10, 7, 14, 7)
-    # feed store at the aisle end, under the roof
-    P.put(7, 0, 14, 'hay_block'); P.put(8, 0, 14, 'hay_block'); P.put(7, 1, 14, 'hay_block')
-    P.put(8, 0, 13, 'barrel')
-    # shelter dividers under the roof (continue the aisle fences)
-    fence_line(P, 6, 12, 6, 14)
-    fence_line(P, 9, 12, 9, 14)
-    # paddock dressing
-    trough(P, 4, 6, 2)                           # cows
-    trough(P, 10, 6, 2)                          # pigs
-    trough(P, 4, 8, 2)                           # sheep
-    surface(P, 11, 14, 2, 5, 'mud')              # pig wallow
-    P.put(2, 0, 13, 'hay_block'); P.put(3, 0, 14, 'hay_block'); P.put(2, 0, 14, 'hay_block')
-    for lx in (12, 13):                          # hen roost: trapdoor perches, nest barrels
-        P.put(lx, 0, 14, 'barrel')
-        P.put(lx, 1, 14, 'oak_trapdoor', half='bottom')
-    P.put(11, 0, 14, 'composter', level=.4)
-    animal(P, 5, 4, 'cow', '-x'); animal(P, 3, 5, 'cow', '+x')
-    animal(P, 2, 9, 'sheep', '+x'); animal(P, 4, 10, 'sheep', '-z'); animal(P, 3, 12, 'sheep', '-x')
-    animal(P, 12, 3, 'pig', '-x'); animal(P, 11, 5, 'pig', '+x')
-    animal(P, 11, 9, 'chicken', '-z'); animal(P, 13, 10, 'chicken', '-x')
-    animal(P, 12, 11, 'chicken', '+x')
-    P.put(7, 3, 13, 'lantern', hanging=True)
+    enc = enclosure(P, p, 'fence', skip=shelter_skip(P))
+    al = airlock(P)
+    ridge = corner_shelter(P)
+    trough(P, 2, 12, 4)                                    # water trough: 4 cauldrons
+    P.put(10, 0, 14, 'hay_block'); P.put(11, 0, 14, 'hay_block'); P.put(12, 0, 14, 'hay_block')
+    P.put(10, 1, 14, 'hay_block'); P.put(11, 1, 14, 'hay_block')
+    P.put(13, 0, 14, 'barrel'); P.put(14, 0, 13, 'barrel'); P.put(14, 0, 12, 'chest', facing='-x')
+    lantern_post(P, 4, 7)
+    lantern_post(P, 11, 6)
+    n = herd(P, 'cow', [(2, 3, '+z'), (4, 2, '-x'), (12, 2, '-x'), (13, 4, '-z'),
+                        (3, 9, '+x'), (6, 6, '+z'), (8, 8, '-x'), (13, 8, '-z'),
+                        (6, 11, '+x'), (9, 13, '-z'), (11, 11, '-x')])
     return dict(
-        name='Animal pen', size='16 x 16',
+        name='Cow pasture', size='16 x 16', herd=f'{n} cows',
         labels=[('Outer gate (keystones, lanterns)', P.pt(8, 4.5, 0), 'right'),
-                ('Inner gate: 2 x 2 airlock', P.pt(8, 0.9, 3.5), 'left'),
-                ('Cows', P.pt(5.5, 1.3, 4.5), 'left'),
-                ('Water troughs (cauldrons)', P.pt(5, 0.9, 8.5), 'left'),
-                ('Sheep', P.pt(2.5, 1.2, 9.5), 'left'),
-                ('Pigs + mud wallow', P.pt(11.5, 0.8, 5.5), 'right'),
-                ('Chickens, nest barrels + perches', P.pt(11.5, 0.8, 9.5), 'right'),
-                ('Paddock gates off the aisle', P.pt(9.5, 0.8, 5.5), 'right'),
-                ('Lean-to shelter, slate roof', P.pt(10.5, 4.5, 13.5), 'right'),
-                ('Hay under the shelter', P.pt(2.5, 0.8, 13), 'left'),
-                ('Stone piers + oak fence on cobble sill', P.pt(0, 2.5, 4.5), 'left')],
-        mechanics=['Airlock: outer gate, 2 x 2 vestibule, inner gate; animals that '
-                   'slip out of a paddock only reach the aisle',
+                ('Airlock: inner gates, 2 x 2 vestibule', al['inner'], 'right'),
+                (f'Herd: {n} cows on open grass', P.pt(13.5, 1.5, 4.5), 'right'),
+                ('Corner byre, slate roof (open 2 sides)', P.pt(13, ridge - g - 1.5, 12.5),
+                 'right'),
+                ('Hay store + barrels in the byre', P.pt(11, 2, 14), 'right'),
+                ('Water trough (cauldrons)', P.pt(3, 0.9, 12.5), 'left'),
+                ('Lantern posts (no mob spawns)', P.pt(4.5, 2.5, 7.5), 'left'),
+                ('Stone piers + oak fence on cobble sill', P.pt(0, 1.5, 4.5), 'left'),
+                ('Corner pier, accent cap', P.pt(0, WALL_H + 2, 0), 'left')],
+        mechanics=['Airlock: outer gate, vestibule, inner gate; close one before opening '
+                   'the other',
+                   'Breed with wheat; milk with a bucket; the byre keeps the herd dry',
                    'Fence on a 1-block sill: 2.5 high, nothing jumps it',
-                   'Breeding: wheat (cows, sheep), carrots (pigs), seeds (chickens)',
-                   'Sheep regrow wool on the grass paddock'],
+                   f'Room for a large herd: about 170 grass blocks for {n} cows'],
         enc=enc, **kit_keys(P, enc))
 
 
-def apiary(w, x0, z0, g, p):
-    """Orchard and bee garden: four apple (oak) trees, four beehives over
-    campfires, flower beds along a cross path, honey bench."""
+def sheep_pasture(w, x0, z0, g, p):
+    """Sheep pasture: all grass (sheep regrow wool by eating it), airlock
+    entrance, shearing fold in the front-right corner off the vestibule,
+    water trough and corner byre with hay."""
     P = Plot(w, x0, z0, g)
     ground(P)
-    enc = enclosure(P, p, 'wall')
+    enc = enclosure(P, p, 'fence', skip=shelter_skip(P))
+    al = airlock(P)
+    # shearing fold on the -x side: x 1..FOLD_W, z FOLD_Z..FOLD_Z+3, gate to the field
+    fz0, fz1 = FOLD_Z, FOLD_Z + 3
+    fence_line(P, 1, fz0 - 1, FOLD_W + 1, fz0 - 1)
+    fence_line(P, 1, fz1 + 1, FOLD_W + 1, fz1 + 1)
+    fence_line(P, FOLD_W + 1, fz0, FOLD_W + 1, fz1, gate_at=[(FOLD_W + 1, fz0 + 2)])
+    P.put(1, 0, fz0, 'chest', facing='+x'); P.put(1, 0, fz0 + 1, 'barrel')
+    P.put(1, 0, fz1, 'white_wool'); P.put(1, 1, fz1, 'white_wool'); P.put(2, 0, fz1, 'white_wool')
+    ridge = corner_shelter(P)
+    trough(P, 2, 12, 4)
+    P.put(10, 0, 14, 'hay_block'); P.put(11, 0, 14, 'hay_block'); P.put(10, 1, 14, 'hay_block')
+    P.put(12, 0, 14, 'barrel')
+    lantern_post(P, 6, 10)
+    lantern_post(P, 11, 7)
+    n = herd(P, 'sheep', [(3, fz0 + 1, '+x'), (2, 2, '+z'), (4, 2, '-x'), (11, 2, '-x'),
+                          (13, 3, '-z'), (8, 5, '+x'), (13, 6, '-z'), (8, 8, '-x'),
+                          (4, 11, '+z'), (11, 11, '-x'), (14, 9, '-z'), (8, 13, '-x')])
+    P.put(10, 0, 6, 'black_sheep', facing='+x')
+    n += 1
+    return dict(
+        name='Sheep pasture', size='16 x 16', herd=f'{n} sheep',
+        labels=[('Outer gate (keystones, lanterns)', P.pt(8, 4.5, 0), 'right'),
+                ('Airlock: inner gates, 2 x 2 vestibule', al['inner'], 'right'),
+                (f'Herd: {n} sheep on all-grass pasture', P.pt(8.5, 1.3, 8.5), 'left'),
+                ('Corner byre, slate roof, hay', P.pt(13, ridge - g - 1.5, 12.5), 'right'),
+                ('Water trough (cauldrons)', P.pt(3, 0.9, 12.5), 'left'),
+                ('Wool chest, barrel, wool', P.pt(2.5, 1.0, fz1 + 0.5), 'left'),
+                ('Shearing fold, gate to the field', P.pt(FOLD_W + 1.5, 0.9, fz0 + 2.5), 'left'),
+                ('Lantern posts (no mob spawns)', P.pt(11.5, 2.5, 7.5), 'right'),
+                ('Stone piers + oak fence on cobble sill', P.pt(0, 1.5, 2.5), 'left')],
+        mechanics=['Sheep eat grass to regrow wool: the field is all grass, no paths',
+                   'Shearing fold: lead a sheep in with wheat, shear, wool to the chest',
+                   'Airlock: outer gate, vestibule, inner gate',
+                   'Breed with wheat; dye a sheep to grow coloured wool'],
+        enc=enc, **kit_keys(P, enc))
+
+
+def pig_pen(w, x0, z0, g, p):
+    """Pig pen: low stone wall, a mud wallow with a water hole, a feed
+    trough, water cauldrons and a corner sty; airlock entrance."""
+    P = Plot(w, x0, z0, g)
+    ground(P)
+    enc = enclosure(P, p, 'wall', skip=shelter_skip(P))
+    al = airlock(P)
+    ridge = corner_shelter(P)
+    # mud wallow x 2..7, z 7..12 with a water hole; trodden dirt round it
+    for lx in range(1, 9):
+        for lz in range(6, 14):
+            if (lx + 2 * lz) % 5 == 0:
+                P.put(lx, -1, lz, 'dirt')
+    surface(P, 2, 7, 7, 12, 'mud')
+    P.put(1, -1, 9, 'mud'); P.put(8, -1, 10, 'mud'); P.put(5, -1, 13, 'mud')
+    P.put(4, -1, 9, 'water'); P.put(5, -1, 9, 'water'); P.put(4, -1, 10, 'water')
+    # feed trough: composters along a stone kerb, water cauldrons
+    for lx in (11, 12, 13):
+        P.put(lx, 0, 6, 'composter', level=.7)
+    P.fill(10, 0, 6, 10, 0, 6, K.TRIM_SLAB); P.put(14, 0, 6, K.TRIM_SLAB)
+    trough(P, 11, 9, 2)
+    P.put(10, 0, 14, 'hay_block'); P.put(11, 0, 14, 'barrel'); P.put(12, 0, 14, 'barrel')
+    P.put(11, 1, 14, 'barrel'); P.put(14, 0, 12, 'chest', facing='-x')
+    lantern_post(P, 9, 9)
+    lantern_post(P, 4, 2)
+    n = herd(P, 'pig', [(3, 8, '+x'), (6, 8, '-z'), (5, 11, '-x'), (3, 12, '+z'),
+                        (7, 10, '+z'), (12, 5, '+z'), (11, 3, '-x'), (13, 9, '-z'),
+                        (10, 11, '+x'), (12, 12, '-x'), (2, 5, '+x')])
+    return dict(
+        name='Pig pen', size='16 x 16', herd=f'{n} pigs',
+        labels=[('Outer gate (keystones, lanterns)', P.pt(8, 4.5, 0), 'right'),
+                ('Airlock: inner gates', al['inner'], 'right'),
+                ('Feed trough (composters)', P.pt(12.5, 1, 6.5), 'right'),
+                ('Corner sty, slate roof (open 2 sides)', P.pt(13, ridge - g - 1.5, 12.5),
+                 'right'),
+                ('Hay, barrels, chest in the sty', P.pt(10.5, 1, 14.5), 'right'),
+                (f'Herd: {n} pigs', P.pt(6.5, 0.8, 8.5), 'left'),
+                ('Mud wallow + water hole', P.pt(4.5, 0, 10.5), 'left'),
+                ('Water cauldrons', P.pt(12, 0.9, 9.5), 'right'),
+                ('Low stone wall, slab cap', P.pt(0, 2.5, 4.5), 'left')],
+        mechanics=['Breed with carrots, potatoes or beetroot (feed trough by the gate)',
+                   'Low wall 2.5 high: pigs cannot get out; airlock at the gate',
+                   'Mud is decoration (pigs do not need it); the sty keeps them dry'],
+        enc=enc, **kit_keys(P, enc))
+
+
+def chicken_coop(w, x0, z0, g, p):
+    """Chicken coop plot: a stone hen house raised on spruce stilts with a slab
+    ramp and a keeper's ladder, nest boxes over hoppers into an egg chest, the
+    whole plot a fenced chicken run with a dust bath, feeder and water;
+    airlock entrance."""
+    P = Plot(w, x0, z0, g)
+    ground(P)
+    enc = enclosure(P, p, 'fence')
+    al = airlock(P)
+    c = raised_coop(P, *COOP_AT)
+    surface(P, 5, 7, 6, 8, 'gravel')                         # dust bath
+    P.put(12, 0, 3, 'composter', level=.6)                   # feeder (seeds)
+    P.put(13, 0, 3, 'barrel')
+    trough(P, 12, 5, 2)
+    lantern_post(P, 4, 8)
+    n = herd(P, 'chicken', [(2, 4, '+z'), (4, 3, '-x'), (3, 6, '+x'), (6, 7, '-z'),
+                            (10, 4, '-x'), (11, 7, '-z'), (14, 11, '+x'), (2, 9, '+z'),
+                            (6, 13, '-x'), (10, 10, '+z'), (12, 11, '-x'), (2, 13, '+x')])
+    n += 1                                                   # the hen in the nest box
+    return dict(
+        name='Chicken coop', size='16 x 16', herd=f'{n} chickens',
+        labels=[('Outer gate + airlock', P.pt(8, 4.5, 0), 'right'),
+                ('Raised hen house, slate roof', c['roof'], 'right'),
+                ('Nest boxes on hoppers', c['nest'], 'right'),
+                ('Egg chest under the hoppers', c['chest'], 'right'),
+                ('Keeper\'s ladder + door', c['ladder'], 'right'),
+                ('Feeder (seeds) + water', P.pt(12.5, 1, 4), 'right'),
+                ('Slab ramp to the pop hole', c['ramp'], 'left'),
+                ('Spruce stilts: shade under the coop', P.pt(9, 1, 12), 'left'),
+                ('Dust bath (gravel)', P.pt(5.5, 0, 8), 'left'),
+                (f'Run: {n} chickens', P.pt(6.5, 0.6, 7.5), 'left'),
+                ('Stone piers + oak fence on cobble sill', P.pt(0, 1.5, 4.5), 'left')],
+        mechanics=['Hens lay eggs where they stand: on the hoppers in the nest boxes the '
+                   'eggs drop straight into the chest',
+                   'Ramp of slabs (half-block steps) so hens can walk up; the keeper '
+                   'uses the ladder and door',
+                   'Breed with seeds; the fence on a sill (2.5) keeps them in',
+                   'Airlock at the gate as in the pens'],
+        enc=enc, **kit_keys(P, enc))
+
+
+def bee_garden(w, x0, z0, g, p):
+    """Bees and flowers: a flower meadow in striped beds (twelve flower types)
+    on a gravel cross of paths, six beehives over campfires and a bee nest,
+    a bench, and a small honey-and-candle hut. No trees."""
+    P = Plot(w, x0, z0, g)
+    ground(P)
+    enc = enclosure(P, p, 'fence')            # see-through, so the beds show
     surface(P, 7, 8, 1, 14, 'gravel')
     surface(P, 1, 14, 7, 8, 'gravel')
-    trees = [(12, 3), (3, 12), (12, 12)]           # front-left left open (camera side)
-    for lx, lz in trees:
-        S.tree(w, *P.at(lx, 0, lz), trunk=3, r=1)       # small fruit trees
-    hives = [(5, 6, '+z'), (10, 6, '+z'), (5, 9, '-z'), (10, 9, '-z')]
+    surface(P, 1, 6, 13, 13, 'gravel')                     # path in front of the hive row
+    hx0, hx1, hz0, hz1 = HUT
+    ridge = shed(P, hx0, hx1, hz0, hz1, ('-x', hx0, 11), axis='z',
+                 windows=[(11, hz0, 'x')], overhang=0)
+    # flower beds: two-row stripes per type
+    beds = [((1, 6), (1, 6), ['red_tulip', 'orange_tulip', 'pink_tulip']),
+            ((9, 14), (1, 6), ['white_tulip', 'allium', 'oxeye_daisy']),
+            ((1, 6), (9, 12), ['dandelion', 'cornflower'])]
+    for (a0, a1), (b0, b1), kinds in beds:
+        for lz in range(b0, b1 + 1):
+            kind = kinds[(lz - b0) // 2]
+            for lx in range(a0, a1 + 1):
+                if P.get(lx, 0, lz) is None and not _is_corner(P, lx, lz):
+                    P.put(lx, 0, lz, kind)
+    for lz in range(hz0, hz1 + 1):                          # strips round the hut
+        P.put(14, 0, lz, 'blue_orchid')
+    for lx in range(hx0, hx1 + 1):
+        P.put(lx, 0, 14, 'azure_bluet' if lx % 2 else 'lily_of_the_valley')
+    # hives over campfires: smoke keeps the bees calm at harvest
+    hives = [(6, 6, '+z'), (9, 6, '+z'), (6, 9, '-z'), (1, 14, '-z'), (3, 14, '-z'),
+             (5, 14, '-z')]
     for lx, lz, f in hives:
         P.put(lx, 0, lz, 'campfire')
         P.put(lx, 1, lz, 'beehive', facing=f)
         P.put(lx, 2, lz, K.TRIM_SLAB)
-    flowers = ['poppy', 'dandelion', 'cornflower']
-    k = 0
-    for lx in range(1, 15):
-        for lz in (6, 9):
-            if lx in (5, 7, 8, 10):
-                continue
-            if lx < 2 and lz != 9 or (lx in (1,) and lz == 6):
-                continue
-            P.put(lx, 0, lz, flowers[k % 3]); k += 1
-    for lz in list(range(2, 6)) + list(range(10, 14)):
-        for lx in (6, 9):
-            P.put(lx, 0, lz, flowers[k % 3]); k += 1
-    # honey bench by the back gate: barrels, cauldron
-    P.put(10, 0, 11, 'barrel'); P.put(11, 0, 11, 'barrel'); P.put(12, 0, 10, 'cauldron')
-    P.put(2, 0, 10, 'composter'); P.put(3, 0, 10, 'composter', level=.5)
+    for lx in (2, 4, 6):
+        P.put(lx, 0, 14, 'poppy')
+    P.put(14, 0, 8, 'campfire'); P.put(14, 1, 8, 'bee_nest', facing='-x')
+    P.put(14, 2, 8, K.TRIM_SLAB)
+    P.put(14, 0, 7, 'lily_of_the_valley')
+    # bench on the edge of the back-left bed, facing the main path
+    P.put(6, 0, 10, 'oak_stairs', facing='-x'); P.put(6, 0, 11, 'oak_stairs', facing='-x')
+    # honey and candle store at the hut door
+    P.put(9, 0, 13, 'honey_block'); P.put(9, 0, 9, 'barrel'); P.put(9, 1, 9, 'candle')
+    P.put(9, 0, 10, 'barrel'); P.put(9, 1, 10, 'candle'); P.put(9, 0, 12, 'chest', facing='-x')
     lantern_post(P, 6, 1)
     lantern_post(P, 9, 1)
+    bees = [(3, 3), (11, 3), (5, 10), (12, 5), (2, 11), (4, 5)]
+    for k, (lx, lz) in enumerate(bees):
+        P.put(lx, 1, lz, 'bee', facing=('-x', '+z', '-z', '+x')[k % 4])
     return dict(
-        name='Orchard + apiary', size='16 x 16',
+        name='Bees + flowers', size='16 x 16', herd=f'{len(hives)} hives + 1 nest',
         labels=[('Gate: chiseled keystones, lantern piers', P.pt(8, 4.5, 0), 'right'),
-                ('Apple trees (oak)', P.pt(3.5, 4.5, 12), 'left'),
-                ('Beehive over a campfire', P.pt(10.5, 1.5, 9), 'right'),
-                ('Flower beds (bees need flowers)', P.pt(3.5, 0.5, 9.5), 'left'),
-                ('Gravel cross path', P.pt(8, 0, 7.5), 'right'),
-                ('Honey bench: barrels, cauldron', P.pt(11, 1, 11), 'right'),
-                ('Low stone wall, slab cap', P.pt(14, 2.5, 0), 'right'),
-                ('Seam slot (knock-out panel)', P.pt(0, 1.5, 8), 'left')],
-        mechanics=['Campfire under each hive: smoke calms the bees, so honey '
-                   '(bottles) and honeycomb (shears) can be taken safely',
-                   'Bees pollinate the flowers and grow nearby crops',
-                   'Oak leaves drop apples; saplings replant the orchard'],
-        enc=enc, **kit_keys(P, enc))
-
-
-def kitchen_garden(w, x0, z0, g, p):
-    """Kitchen garden and hen house: pumpkin and melon rows, a raised
-    herb/veg bed, a fenced chicken run and a small slate-roofed hen house."""
-    P = Plot(w, x0, z0, g)
-    ground(P)
-    enc = enclosure(P, p, 'wall')
-    surface(P, 7, 8, 1, 14, 'dirt_path')
-    # pumpkin / melon rows: fruit spot, stem farmland, water, farmland, fruit spot
-    for lz in range(2, 11):
-        P.put(3, -1, lz, 'water')
-        for lx in (2, 4):
-            P.put(lx, -1, lz, 'farmland')
-            P.put(lx, 0, lz, 'pumpkin_stem')
-        for lx in (1, 5):
-            P.put(lx, -1, lz, 'dirt')
-    for lz in (2, 4, 5):
-        P.put(1, 0, lz, 'pumpkin'); P.put(5, 0, lz + 1, 'pumpkin')
-    for lz in (7, 8, 10):
-        P.put(1, 0, lz, 'melon'); P.put(5, 0, lz - 1, 'melon')
-    # raised bed (farmland one up, water in the middle), stone kerb
-    for lx in range(1, 7):
-        for lz in range(12, 15):
-            edge = lx in (1, 6) or lz in (12, 14)
-            if (lx, lz) in ((1, 14),):
-                continue
-            if edge:
-                P.put(lx, 0, lz, K.TRIM_SLAB, half='top')
-            elif lx == 3:
-                P.put(lx, 0, lz, 'water')
-            else:
-                P.put(lx, 0, lz, 'farmland')
-                P.put(lx, 1, lz, 'carrots' if lx < 3 else 'beetroots')
-    # chicken run and hen house
-    fence_line(P, 9, 2, 9, 9, gate_at=[(9, 5)])
-    fence_line(P, 10, 2, 14, 2)
-    ridge = shed(P, 10, 14, 10, 14, ('-z', 12, 10), axis='x', windows=[(10, 12, 'z')])
-    P.clear(11, 0, 10, 11, 0, 10)                 # pop hole for the hens
-    P.put(11, -1, 10, 'dirt_path')
-    fence_line(P, 9, 10, 9, 10)
-    for lx, lz, f in ((11, 4, '-x'), (13, 6, '-z'), (12, 8, '+x'), (10, 7, '+z')):
-        animal(P, lx, lz, 'chicken', f)
-    P.put(14, 0, 3, 'composter', level=.6); P.put(13, 0, 3, 'hay_block')
-    lantern_post(P, 6, 1)
-    lantern_post(P, 9, 1)
-    lantern_post(P, 6, 11)
-    return dict(
-        name='Kitchen garden + hen house', size='16 x 16',
-        labels=[('Gate: chiseled keystones, lantern piers', P.pt(8, 4.5, 0), 'right'),
-                ('Pumpkins (fruit beside the stem)', P.pt(5.5, 0.6, 5.5), 'left'),
-                ('Melons', P.pt(5.5, 0.6, 7.5), 'left'),
-                ('Water between the stem rows', P.pt(3.5, 0, 9.5), 'left'),
-                ('Raised bed, slab kerb, water centre', P.pt(2.5, 1, 13.5), 'left'),
-                ('Chicken run', P.pt(12.5, 0.5, 8.5), 'right'),
-                ('Hen house, slate roof, pop hole', P.pt(12.5, ridge - g - 1, 12), 'right'),
-                ('Low stone wall, slab cap', P.pt(13, 2.5, 0), 'right')],
-        mechanics=['Pumpkin and melon stems need hydrated farmland and a free '
-                   'dirt/grass block beside them for the fruit',
-                   'Raised bed: farmland one up, water source in the middle',
-                   'Chickens lay eggs; fence gate into the run from the path'],
+                ('White tulip, allium, oxeye daisy', P.pt(12.5, 0.6, 4.5), 'right'),
+                ('Red, orange, pink tulips', P.pt(5.5, 0.6, 3.5), 'left'),
+                ('Beehive over a campfire (6)', P.pt(9.5, 1.5, 6), 'right'),
+                ('Bee nest over a campfire', P.pt(14.5, 1.5, 8), 'right'),
+                ('Honey + candle hut, slate roof', P.pt(11, ridge - g - 1.5, 11.5), 'right'),
+                ('Hive row on the back wall', P.pt(3.5, 2.5, 14), 'left'),
+                ('Dandelion, cornflower beds', P.pt(2.5, 0.6, 10.5), 'left'),
+                ('Bench (oak stairs)', P.pt(6.5, 0.5, 11), 'left'),
+                ('Gravel paths between the beds', P.pt(4, 0, 7.5), 'left'),
+                ('Bees', P.pt(4.5, 1.7, 5.5), 'left')],
+        mechanics=['A campfire under each hive calms the bees: take honey bottles and '
+                   'honeycomb (shears) safely; a full hive drips honey',
+                   'Bees fly up to about 22 blocks to flowers and back; twelve flower '
+                   'types in the beds (single flowers can be bone-mealed to spread)',
+                   'Honeycomb makes candles: the hut stores honey, combs and candles'],
         enc=enc, **kit_keys(P, enc))
 
 
@@ -647,7 +841,7 @@ def tithe_barn(w, x0, z0, g, p):
                 ('Tack room', P.pt(28.5, 2, 7), 'right'),
                 ('Water trough (cauldrons)', P.pt(11.5, 0.9, 3.5), 'left'),
                 ('Horse tied up in the yard', P.pt(21.5, 1.6, 3.5), 'right'),
-                ('Barn back wall = edge row', P.pt(19.5, 3, 15.5), 'right')],
+                ('Barn back wall = edge row', P.pt(2.5, 5.5, 15.5), 'left')],
         mechanics=['Horses: tame, saddle; stalls with fence-gate fronts keep them in',
                    'Barn = bulk storage (barrels, hay) and a covered cart floor',
                    'Hay bales breed and heal horses'],
@@ -778,15 +972,103 @@ def grange(w, x0, z0, g, p):
                                        P.pt(tx0 + 2.5, MILL_H - 0.5, tz0), 'left')]))
 
 
-MODULES_16 = [('crop', crop_farm), ('pen', animal_pen), ('apiary', apiary),
-              ('garden', kitchen_garden)]
-MODULES_MULTI = [('barn', tithe_barn, (2, 1)), ('grange', grange, (2, 2))]
+def livestock_yard(w, x0, z0, g, p):
+    """32 x 32 special (four plots): combined livestock yard. A central aisle
+    from the shared airlock gate to a shared stone byre at the back; four
+    paddocks off it with their own fence gates: cows front left, pigs front
+    right, sheep back left, chickens back right (with a raised coop). No seam
+    walls inside; seam piers on the outer sides."""
+    P = Plot(w, x0, z0, g, nx=2, nz=2)
+    ground(P)
+    bx0, bx1, bz0 = YARD_BYRE
+    back = [(lx, P.D - 1) for lx in range(bx0, bx1 + 1)]
+    enc = enclosure(P, p, 'fence', gates=('-z',), skip=back)
+    a0, a1 = YARD_AISLE                                     # aisle x a0..a1 (4 wide)
+    al = airlock(P, a0 + 1, a0 - 1, a1 + 1)                 # vestibule = the aisle's first rows
+    surface(P, a0, a1, 1, bz0 - 1, 'dirt_path')
+    # aisle fences with paddock gates; dividers between front and back paddocks
+    ga, gb = YARD_GATES
+    fence_line(P, a0 - 1, AIRLOCK + 1, a0 - 1, bz0 - 1, gate_at=[(a0 - 1, ga), (a0 - 1, gb)])
+    fence_line(P, a1 + 1, AIRLOCK + 1, a1 + 1, bz0 - 1, gate_at=[(a1 + 1, ga), (a1 + 1, gb)])
+    dz = YARD_DIVIDE
+    fence_line(P, 1, dz, a0 - 2, dz)
+    fence_line(P, a1 + 2, dz, P.W - 2, dz)
+    # shared byre: back wall in the edge row, gable facing the aisle, cart door
+    top, ridge = _barn(P, bx0, bx1, bz0, P.D - 1, BARN_STOREYS, a0, axis='z')
+    for lx, f in ((bx0, '-x'), (bx1, '+x')):               # side gates into the back paddocks
+        P.clear(lx, 0, YARD_SIDE_GATE, lx, 1, YARD_SIDE_GATE)
+        P.put(lx, 0, YARD_SIDE_GATE, 'oak_fence_gate', axis='z')
+        P.put(lx, 2, YARD_SIDE_GATE, K.FEATURE)
+    for lz in (P.D - 3, P.D - 2):                          # hay store at the back
+        for lx in (bx0 + 1, bx0 + 2, bx1 - 2, bx1 - 1):
+            P.put(lx, 0, lz, 'hay_block')
+        P.put(bx0 + 1, 1, lz, 'hay_block'); P.put(bx1 - 1, 1, lz, 'barrel')
+    # cows, front left
+    trough(P, 2, 12, 3)
+    P.put(11, 0, 2, 'hay_block'); P.put(12, 0, 2, 'hay_block')
+    nc = herd(P, 'cow', [(3, 3, '+x'), (6, 2, '-x'), (9, 5, '-z'), (3, 7, '+z'),
+                         (6, 8, '+x'), (10, 9, '-x'), (5, 11, '-z'), (11, 12, '-x')])
+    # pigs, front right: mud wallow, feed trough
+    surface(P, 24, 29, 8, 12, 'mud')
+    P.put(26, -1, 10, 'water'); P.put(27, -1, 10, 'water')
+    for lx in (20, 21, 22):
+        P.put(lx, 0, 6, 'composter', level=.7)
+    trough(P, 29, 6, 2, axis='z')
+    npg = herd(P, 'pig', [(21, 4, '+z'), (24, 3, '-x'), (28, 5, '-z'), (21, 8, '+x'),
+                          (25, 8, '-x'), (28, 11, '-z'), (22, 12, '+x'), (25, 12, '-z')])
+    # sheep, back left: all grass
+    trough(P, 2, 28, 3)
+    P.put(2, 0, dz + 1, 'hay_block'); P.put(3, 0, dz + 1, 'hay_block')
+    ns = herd(P, 'sheep', [(4, 17, '+x'), (8, 16, '-x'), (11, 19, '-z'), (3, 21, '+z'),
+                           (7, 20, '+x'), (5, 25, '-x'), (9, 24, '-z'), (8, 28, '+x')])
+    P.put(2, 0, 24, 'black_sheep', facing='+z'); ns += 1
+    # chickens, back right: raised coop
+    c = raised_coop(P, *YARD_COOP)
+    trough(P, 21, 16, 2)
+    P.put(23, 0, 16, 'composter', level=.6)
+    nh = herd(P, 'chicken', [(20, 22, '+x'), (23, 22, '-x'), (27, 23, '-z'), (29, 25, '-x'),
+                             (21, 26, '+z'), (24, 28, '-z'), (28, 29, '-x'), (20, 29, '+x'),
+                             (27, 18, '-x')])
+    nh += 1
+    for lx, lz in ((4, 5), (8, 13), (26, 6), (5, 23)):
+        lantern_post(P, lx, lz)
+    return dict(
+        name='Livestock yard', size='32 x 32 (four plots)',
+        herd=f'{nc} cows, {npg} pigs, {ns} sheep, {nh} chickens',
+        labels=[('Shared gate + airlock (2 x 4 vestibule)', P.pt(16, 4.5, 0), 'right'),
+                ('Central aisle, paddock gates off it', P.pt(a1 + 1.5, 0.9, ga + 0.5), 'right'),
+                (f'Pigs ({npg}): mud wallow, water', P.pt(26.5, 0.5, 11), 'right'),
+                ('Pig feed trough (composters)', P.pt(21.5, 1, 6.5), 'right'),
+                (f'Chickens ({nh}) + raised coop', c['roof'], 'right'),
+                ('Shared stone byre, hay inside, cart door', P.pt(bx0 + 2, ridge - g - 2, 27),
+                 'left'),
+                (f'Cows ({nc})', P.pt(9.5, 1.4, 5.5), 'right'),
+                ('Water troughs (cauldrons)', P.pt(3, 0.9, 12.5), 'left'),
+                (f'Sheep ({ns}) on grass', P.pt(4.5, 1.2, 17.5), 'left'),
+                ('Byre side gates to the back paddocks', P.pt(bx0, 1, YARD_SIDE_GATE + 0.5),
+                 'left'),
+                ('Seam piers mark the four plots', P.pt(0, 3, 16), 'left')],
+        mechanics=['One airlock serves the whole yard: every paddock opens off the aisle, '
+                   'so a stray only ever reaches the aisle',
+                   'Each species has its own paddock (no mixing at breeding time)',
+                   'The byre is the shared shelter and hay store, with gates into the '
+                   'sheep and chicken paddocks'],
+        enc=enc, **kit_keys(P, enc))
+
+
+MODULES_16 = [('crop', crop_farm), ('cows', cow_pasture), ('sheep', sheep_pasture),
+              ('pigs', pig_pen), ('coop', chicken_coop), ('bees', bee_garden)]
+MODULES_MULTI = [('barn', tithe_barn, (2, 1)), ('grange', grange, (2, 2)),
+                 ('yard', livestock_yard, (2, 2))]
 # kit.MODULES format: key -> (builder, footprint in 16 x 16 cells (x, z), catalog entry)
 MODULES = {
     'crop': (crop_farm, (1, 1), 'Crop farm'),
-    'pen': (animal_pen, (1, 1), 'Animal pen'),
-    'apiary': (apiary, (1, 1), 'Orchard + apiary'),
-    'garden': (kitchen_garden, (1, 1), 'Kitchen garden + hen house'),
+    'cows': (cow_pasture, (1, 1), 'Cow pasture'),
+    'sheep': (sheep_pasture, (1, 1), 'Sheep pasture'),
+    'pigs': (pig_pen, (1, 1), 'Pig pen'),
+    'coop': (chicken_coop, (1, 1), 'Chicken coop'),
+    'bees': (bee_garden, (1, 1), 'Bees + flowers'),
     'barn': (tithe_barn, (2, 1), 'Tithe barn + stable yard'),
     'grange': (grange, (2, 2), 'Grange'),
+    'yard': (livestock_yard, (2, 2), 'Livestock yard'),
 }
