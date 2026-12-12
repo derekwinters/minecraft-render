@@ -129,8 +129,30 @@ def billboard(camera, center, w, h, tex, emissive=0.0, glow=None):
 
 
 # ------------------------------------------------------------------ shapes
+def _rotated(mat, key):
+    """Material face texture turned 90 degrees (cached), for lying logs."""
+    ck = 'rot90:' + key
+    if ck not in mat._cache:
+        mat._cache[ck] = np.ascontiguousarray(np.rot90(mat.texture(key)))
+    return mat._cache[ck]
+
+
+def _axis_tex(mat, axis):
+    """face_tex for a pillar block (log, barrel) lying along `axis` ('x' or
+    'z'): the end texture on the two faces across the axis, the side texture
+    turned so its grain runs along the axis on the other four."""
+    end = mat.texture('+y')
+    side, rot = mat.texture('+x'), _rotated(mat, '+x')
+    if axis == 'x':
+        return {'+x': end, '-x': end, '+y': rot, '-y': rot, '+z': rot, '-z': rot}
+    return {'+z': end, '-z': end, '+y': side, '-y': side, '+x': rot, '-x': rot}
+
+
 def s_full(world, pos, b, mat, cam):
-    return box(world, pos, mat, b, (0, 0, 0), (1, 1, 1), emissive=mat.emissive)
+    """Full block. axis='x' or 'z' lays a pillar block (log, barrel) on its side."""
+    axis = b.get('axis')
+    ft = _axis_tex(mat, axis) if axis in ('x', 'z') else None
+    return box(world, pos, mat, b, (0, 0, 0), (1, 1, 1), emissive=mat.emissive, face_tex=ft)
 
 
 def s_slab(world, pos, b, mat, cam):
@@ -381,10 +403,96 @@ def s_cross(world, pos, b, mat, cam):
             Quad(o + (1, h, 0), (-1, 0, 1), (0, -h, 0), t, outline=False, two_sided=True)]
 
 
+def s_carpet(world, pos, b, mat, cam):
+    """Carpet: a 1/16-thick layer on the floor."""
+    return box(world, pos, mat, b, (0, 0, 0), (1, 1 / 16, 1))
+
+
+def _turn(lo, hi, facing):
+    """Map a box given for facing '+z' (local u = x, w = z) to another facing,
+    turning about the cell centre."""
+    (x0, y0, z0), (x1, y1, z1) = lo, hi
+    if facing == '+z':
+        return lo, hi
+    if facing == '-z':
+        return (1 - x1, y0, 1 - z1), (1 - x0, y1, 1 - z0)
+    if facing == '+x':
+        return (z0, y0, 1 - x1), (z1, y1, 1 - x0)
+    return (1 - z1, y0, x0), (1 - z0, y1, x1)          # '-x'
+
+
+def s_bed(world, pos, b, mat, cam):
+    """One half of a bed (see World.bed). `facing` points from the foot to
+    the head; part='head' gets the headboard and pillow."""
+    facing = b.get('facing', '+z')
+    head = b.get('part', 'foot') == 'head'
+    frame, pillow = mat.texture('frame'), mat.texture('pillow')
+    parts = [(((0, 3 / 16, 0), (1, 9 / 16, 1)), None)]
+    legs = [(0, 0), (13 / 16, 0)] if not head else [(0, 13 / 16), (13 / 16, 13 / 16)]
+    for (lx, lz) in legs:
+        parts.append((((lx, 0, lz), (lx + 3 / 16, 3 / 16, lz + 3 / 16)), frame))
+    if head:
+        parts.append((((0, 0, 14 / 16), (1, 13 / 16, 1)), frame))          # headboard
+        parts.append((((2 / 16, 9 / 16, 8 / 16), (14 / 16, 11 / 16, 14 / 16)), pillow))
+    q = []
+    for (lo, hi), tex in parts:
+        lo, hi = _turn(lo, hi, facing)
+        q += box(world, pos, mat, b, lo, hi, tex=tex, cull=False)
+    return q
+
+
+def s_chest(world, pos, b, mat, cam):
+    """Chest: a slightly inset box; the latch face is on the `facing` side."""
+    facing = b.get('facing', '-z')
+    ft = {k: mat.texture('front' if k == facing else k) for k in DIRS}
+    return box(world, pos, mat, b, (1 / 16, 0, 1 / 16), (15 / 16, 14 / 16, 15 / 16), face_tex=ft,
+               cull=False)
+
+
+TRAP_T = 3 / 16
+
+
+def s_trapdoor(world, pos, b, mat, cam):
+    """Trapdoor: closed it lies flat at the bottom (half='bottom') or top of
+    the cell; open=True stands it against its `facing` side (like a door)."""
+    t = TRAP_T
+    if b.get('open'):
+        lo, hi = {'-z': ((0, 0, 0), (1, 1, t)), '+z': ((0, 0, 1 - t), (1, 1, 1)),
+                  '-x': ((0, 0, 0), (t, 1, 1)), '+x': ((1 - t, 0, 0), (1, 1, 1))}[
+            b.get('facing', '-z')]
+    elif b.get('half', 'bottom') == 'top':
+        lo, hi = (0, 1 - t, 0), (1, 1, 1)
+    else:
+        lo, hi = (0, 0, 0), (1, t, 1)
+    return box(world, pos, mat, b, lo, hi)
+
+
+def s_armor_stand(world, pos, b, mat, cam):
+    """Armour stand wearing plate: about 2 blocks tall (leave the cell above
+    empty). `facing` is the way it looks."""
+    facing = b.get('facing', '-z')
+    wood, plate = mat.texture('stand'), mat.texture('all')
+    parts = [((.12, 0, .12), (.88, 1 / 16, .88), wood),                    # base plate
+             ((.3, 1 / 16, .44), (.42, .85, .56), wood),                   # legs
+             ((.58, 1 / 16, .44), (.7, .85, .56), wood),
+             ((.24, .8, .36), (.76, 1.42, .64), plate),                    # breastplate
+             ((.08, .9, .42), (.24, 1.36, .58), plate),                    # arms
+             ((.76, .9, .42), (.92, 1.36, .58), plate),
+             ((.34, 1.46, .34), (.66, 1.82, .66), plate)]                  # helmet
+    face = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[facing]
+    q = []
+    for lo, hi, tex in parts:
+        lo, hi = _turn(lo, hi, face)
+        q += box(world, pos, mat, b, lo, hi, tex=tex, cull=False)
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
+    'carpet': s_carpet, 'bed': s_bed, 'chest': s_chest, 'trapdoor': s_trapdoor,
+    'armor_stand': s_armor_stand,
 }
 
 

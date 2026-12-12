@@ -258,3 +258,23 @@ block('smooth_stone_slab', T.smooth_stone, shape='slab')
 block('polished_diorite_slab', T.polished_diorite, shape='slab')
 block('polished_deepslate_wall', T.polished_deepslate, shape='wall')
 STAIRS_FOR.update({'bricks': 'brick_stairs', 'mud_bricks': 'mud_brick_stairs'})
+
+# --------------------------------------------------------------- interiors / furniture
+block('dark_oak_log', {'side': T.dark_oak_log_side, 'top': T.dark_oak_log_top})
+block('red_wool', T.red_wool)
+block('blue_wool', T.blue_wool)
+block('red_carpet', T.red_wool, shape='carpet', opaque=False)
+block('blue_carpet', T.blue_wool, shape='carpet', opaque=False)
+block('red_bed', {'all': T.red_wool, 'frame': T.oak_planks, 'pillow': T.white_wool},
+      shape='bed', opaque=False)
+block('blue_bed', {'all': T.blue_wool, 'frame': T.spruce_planks, 'pillow': T.white_wool},
+      shape='bed', opaque=False)
+block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
+block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_top},
+      shape='chest', opaque=False)
+block('bookshelf', {'side': T.bookshelf, 'top': T.oak_planks})
+block('crafting_table', {'side': T.crafting_table_side, 'top': T.crafting_table_top,
+                         'bottom': T.oak_planks})
+block('spruce_trapdoor', T.spruce_trapdoor, shape='trapdoor', opaque=False)
+block('armor_stand', {'all': T.iron_armour, 'stand': T.oak_planks}, shape='armor_stand',
+      opaque=False)

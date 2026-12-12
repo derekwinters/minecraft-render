@@ -930,3 +930,139 @@ def smooth_stone():
     t[0, :, :3] -= 30; t[-1, :, :3] -= 30
     t[:, 0, :3] -= 30; t[:, -1, :3] -= 30
     return done(t)
+
+
+# ---------------------------------------------------------------- furniture / interiors
+def dark_oak_log_side():
+    return _log_side((62, 44, 26), (40, 28, 16), 'dark_oak_log')
+
+
+def dark_oak_log_top():
+    return _log_top((56, 40, 24), (104, 74, 44), (78, 54, 32), 'dark_oak_log_top')
+
+
+def _wool(color, name):
+    rng = rng_for(name)
+    t = solid(color)
+    noise(t, rng, 6)
+    for _ in range(14):   # soft fibre flecks
+        r, c = rng.integers(0, N, 2)
+        t[r, c:c + 2, :3] += rng.choice([-10, 8])
+    return t
+
+
+def red_wool():
+    return done(_wool((160, 38, 34), 'red_wool'))
+
+
+def blue_wool():
+    return done(_wool((52, 66, 150), 'blue_wool'))
+
+
+def barrel_side():
+    """Upright staves with two dark iron hoops."""
+    rng = rng_for('barrel_side')
+    t = solid((112, 78, 44))
+    noise(t, rng, 5)
+    for c in range(0, N, 4):
+        t[:, c, :3] = (70, 48, 26)
+        t[:, c + 1, :3] += 10
+    for r in (2, 3, 12, 13):
+        t[r, :, :3] = (58, 58, 64)
+    t[2, :, :3] += 16; t[12, :, :3] += 16
+    return done(t)
+
+
+def barrel_top():
+    """Lid: planks inside a dark rim, a darker bung in the middle."""
+    rng = rng_for('barrel_top')
+    t = planks((120, 86, 50), (70, 48, 26), rng, board=4)
+    t[0:2, :, :3] = (66, 50, 34); t[14:16, :, :3] = (66, 50, 34)
+    t[:, 0:2, :3] = (66, 50, 34); t[:, 14:16, :3] = (66, 50, 34)
+    t[6:10, 6:10, :3] = (52, 36, 20)
+    return done(t)
+
+
+def _chest_base(rng):
+    t = planks((150, 104, 52), (90, 60, 28), rng, board=4)
+    t[0, :, :3] = (70, 46, 22); t[-1, :, :3] = (70, 46, 22)
+    t[:, 0, :3] = (70, 46, 22); t[:, -1, :3] = (70, 46, 22)
+    return t
+
+
+def chest_side():
+    t = _chest_base(rng_for('chest_side'))
+    t[5, :, :3] = (70, 46, 22)            # lid seam
+    return done(t)
+
+
+def chest_front():
+    t = _chest_base(rng_for('chest_front'))
+    t[5, :, :3] = (70, 46, 22)
+    t[4:8, 7:9, :3] = (196, 196, 204)     # latch
+    t[7, 7:9, :3] = (120, 120, 128)
+    return done(t)
+
+
+def chest_top():
+    return done(_chest_base(rng_for('chest_top')))
+
+
+def bookshelf():
+    """Two rows of book spines between plank shelves."""
+    rng = rng_for('bookshelf')
+    t = planks((166, 132, 80), (96, 72, 40), rng, board=4)
+    cols = [(150, 40, 36), (52, 74, 140), (64, 120, 60), (180, 150, 70), (110, 60, 110),
+            (60, 50, 40), (190, 180, 160)]
+    for r0 in (1, 9):
+        t[r0:r0 + 6, 0, :3] = (96, 72, 40); t[r0:r0 + 6, 15, :3] = (96, 72, 40)
+        c = 1
+        while c < 15:
+            w = int(rng.integers(1, 3))
+            h = int(rng.integers(4, 7))
+            col = np.array(cols[rng.integers(len(cols))], np.float32)
+            t[r0 + 6 - h:r0 + 6, c:min(c + w, 15), :3] = col
+            t[r0 + 6 - h, c:min(c + w, 15), :3] = col + 30
+            c += w
+        t[r0 - 1 if r0 else 0, :, :3] = (110, 82, 46)
+        t[r0 + 6, :, :3] = (96, 72, 40)
+    return done(t)
+
+
+def crafting_table_top():
+    rng = rng_for('crafting_top')
+    t = planks((160, 112, 62), (96, 64, 32), rng, board=4)
+    t[0, :, :3] = t[-1, :, :3] = (88, 58, 30)
+    t[:, 0, :3] = t[:, -1, :3] = (88, 58, 30)
+    for i in (5, 10):                      # 3x3 grid
+        t[2:14, i, :3] = (88, 58, 30)
+        t[i, 2:14, :3] = (88, 58, 30)
+    return done(t)
+
+
+def crafting_table_side():
+    rng = rng_for('crafting_side')
+    t = planks((150, 104, 56), (90, 60, 28), rng, board=4)
+    t[0:3, :, :3] = (110, 76, 40)          # thick top board
+    t[2, :, :3] = (80, 52, 26)
+    t[5:11, 3:5, :3] = (130, 130, 138)     # saw blade + hammer outlines
+    t[5:7, 9:13, :3] = (130, 130, 138)
+    t[7:12, 10:12, :3] = (96, 66, 34)
+    return done(t)
+
+
+def spruce_trapdoor():
+    """Framed spruce panel with two dark slots."""
+    rng = rng_for('spruce_trapdoor')
+    t = planks((112, 80, 46), (64, 44, 24), rng, board=4)
+    t[0:2, :, :3] = (72, 50, 28); t[14:16, :, :3] = (72, 50, 28)
+    t[:, 0:2, :3] = (72, 50, 28); t[:, 14:16, :3] = (72, 50, 28)
+    t[4:12, 4:6, :3] = (46, 32, 18); t[4:12, 10:12, :3] = (46, 32, 18)
+    return done(t)
+
+
+def iron_armour():
+    """Dull steel plate for an armour-stand figure."""
+    rng = rng_for('iron_armour')
+    t = bordered((176, 178, 184), rng, edge=-40, inner_hi=18, amp=5)
+    return done(t)

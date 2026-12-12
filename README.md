@@ -71,7 +71,7 @@ build share builder functions between its scenes.
 `put`, `get`, `remove`, `fill`, `hollow`, `clear`, `replace` (random mix,
 seeded), `door` (places both halves), `put_cells`, `mirror_x(plane)` (copies
 x < plane onto the other side and flips facing and hinge), `clipped(x=, y=, z=)`,
-`bounds()`. Footprint helpers: `rect`, `chamfered`, `ring`, `span`.
+`bounds()`, `bed`. Footprint helpers: `rect`, `chamfered`, `ring`, `span`.
 
 Block properties are keyword arguments to `put`/`fill`:
 `facing` (`'+x' '-x' '+z' '-z'`), `half` (`bottom`/`top` for slabs and stairs),
@@ -114,7 +114,11 @@ block('glowstone', T.gold_block, emissive=1.0, glow=(255, 210, 120))
 ```
 
 Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
-`campfire`, `wall`, `pane`, `fence`, `cross` (plant sprites; `height=` prop), `lava`. `stairs_for(block)` and `cracked_for(block)`
+`campfire`, `wall`, `pane`, `fence`, `cross` (plant sprites; `height=` prop), `lava`,
+`carpet`, `bed` (place with `World.bed(x, y, z, name, facing)`; facing points
+foot -> head), `chest` (latch on the `facing` side), `trapdoor` (`half`, or
+`open=True` against its `facing` side) and `armor_stand`. A full block with a
+`top` texture (logs, barrels) lies on its side with `axis='x'` or `axis='z'`. `stairs_for(block)` and `cracked_for(block)`
 look up a block's stair and cracked variants (`STAIRS_FOR`, `CRACKED_FOR`). For
 a new texture, write a 16x16 RGBA generator in `blockrender/textures.py`, using
 the helpers there (`bricks`, `tiles`, `bordered`, `blobs`, `draw_mask`,
