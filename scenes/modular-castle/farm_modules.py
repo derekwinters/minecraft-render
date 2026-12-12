@@ -54,9 +54,8 @@ CLOSE_SCALE = 30
 
 
 def builders():
-    out = {k: (fn, (1, 1)) for k, fn in F.MODULES_16}
-    out.update({k: (fn, size) for k, fn, size in F.MODULES_MULTI})
-    return out
+    """Farm entries of the kit registry (kit.modules()): key -> (fn, cells)."""
+    return {k: (fn, size) for k, (fn, size, _) in K.modules().items() if k in F.MODULES}
 
 
 def standalone(key):

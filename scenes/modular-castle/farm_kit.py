@@ -1,15 +1,28 @@
 """Farm plots and animal pens for the modular castle: shared builders.
 
-Optional-plot modules in the castle style (kit.py materials, connection
-rules in connections_and_foundations.md). Everything here is a PROPOSAL;
+Optional-plot modules in the castle style: kit.py material list and
+colourways, kit.py vertical standard (storey = 6 rows: 2-row slab + 4 clear
+rows; floors 2 thick), connection rules in connections_and_foundations.md.
+The catalogue entry is the "Farm and pen modules" section of catalog.md;
+kit.MODULES / kit.module() list these builders next to the castle ones. Everything here is a PROPOSAL;
 every size is ESTIMATE unless marked USER (16 x 16 plot = USER; 16 x 32 and
 32 x 32 multi-plot footprints = USER request, layouts ESTIMATE).
 
 Every builder takes the module's corner (x0, z0) (local 0, 0 = front-left,
 the plot's lowest x and z), the datum g (walking surface; the ground block
-sits at g - 1) and a colourway p (kit.PALETTES[...]). Size is given in plots:
-nx across (x), nz deep (z). Builders return an info dict:
-    {'name', 'size', 'labels': [(text, (x, y, z), side), ...], 'mechanics'}
+sits at g - 1) and a colourway p (kit.PALETTES[...]), the same signature as
+the castle builders in kit.py. Size is given in plots: nx across (x), nz deep
+(z). Builders return an info dict with the kit keys
+    {'at': main label point, 'accents': [(text, point, side), ...]}
+plus {'name', 'size', 'labels': [(text, (x, y, z), side), ...], 'mechanics'}.
+
+FARM BUILDINGS on the vertical standard (kit.STOREY etc.):
+- outbuildings (tool shed, hen house, granary body): one ground storey of
+  kit.CLEAR = 4 rows, open to the slate roof (no slab: the roof is the lid);
+- barns, stable range, windmill: whole storeys of kit.STOREY = 6 rows; an
+  upper floor (hay loft, mill floor) is a 2-row slab at storey k's
+  kit.slab_rows, so lofts walk at g + 6;
+- the granary's raised floor is a 2-row spruce slab on 1-row staddle stones.
 
 FARM STYLE (where the accents go): accent A ONLY on the caps of the corner
 piers and the gate piers (like the wall bay's coping); everything else is
@@ -36,12 +49,19 @@ import kit as K                             # noqa: E402
 from blockrender.world import chamfered, ring  # noqa: E402
 
 PLOT = 16                   # USER: plot 16 x 16
-WALL_H = 3                  # ESTIMATE: low yard wall rows (2 stone + slab cap), as kit.barmkin
+WALL_H = 3                  # ESTIMATE: low yard wall rows (cobble + stone + slab cap) =
+                            # kit.barmkin(h=3) with a cobble base row
 FENCE_PIER_EVERY = 3        # ESTIMATE: fence enclosure, stone pier every 3 blocks
 CORNER = 2                  # ESTIMATE: corner piers 2 x 2
 GATE = (7, 8)               # spec: reserved seam slot / gate at local 7-8 of a 16 segment
 HYDRATE = 4                 # MC rule: water hydrates farmland up to 4 blocks away
-LANTERN_POST = 2            # oak fence rows under a post lantern
+LANTERN_POST = 2            # oak fence rows under a post lantern (kit.lantern_post)
+SHED_H = K.CLEAR            # outbuilding wall rows: 4 clear rows, open to the roof
+BARN_STOREYS = 1            # tithe barn: one storey (6 rows), open to the roof, like the nave
+GREAT_BARN_STOREYS = 2      # grange barn: two storeys (12 rows), hay loft slab at 4..5
+STABLE_STOREYS = 1          # stable range: one storey (6 rows), open to the roof
+MILL_STOREYS = 2            # windmill tower: 12 rows, mill floor slab 4..5, cap deck 10..11
+STADDLE = 1                 # granary: staddle-stone row, then a 2-row floor slab (K.SLAB)
 
 
 # ---------------------------------------------------------------- local frame
@@ -89,8 +109,7 @@ def surface(P, lx0, lx1, lz0, lz1, name):
 
 
 def lantern_post(P, lx, lz, dy=0):
-    P.fill(lx, dy, lz, lx, dy + LANTERN_POST - 1, lz, 'oak_fence')
-    P.put(lx, dy + LANTERN_POST, lz, 'lantern')
+    K.lantern_post(P.w, *P.at(lx, dy, lz), h=LANTERN_POST)
 
 
 # ---------------------------------------------------------------- enclosure
@@ -104,6 +123,12 @@ def _edges(P):
         out.append((0, lz, '-x'))
         out.append((P.W - 1, lz, '+x'))
     return out
+
+
+def _xz(P, lx, lz):
+    """World (x, z) of a local cell, as kit's x0, x1 / z0, z1 arguments."""
+    x, _, z = P.at(lx, 0, lz)
+    return x, z
 
 
 def _along(side, lx, lz):
@@ -144,10 +169,10 @@ def enclosure(P, p, kind='wall', gates=('-z',), skip=()):
         elif kind == 'fence':
             P.put(lx, 0, lz, K.BASE)
             P.put(lx, 1, lz, 'oak_fence')
-        else:
+        else:                                   # kit yard wall + cobble base row
+            x, z = _xz(P, lx, lz)
+            K.barmkin(P.w, x, x, z, z, P.g, h=WALL_H)
             P.put(lx, 0, lz, K.BASE)
-            P.fill(lx, 1, lz, lx, WALL_H - 2, lz, K.BODY)
-            P.put(lx, WALL_H - 1, lz, K.TRIM_SLAB)
     # corner piers: 2 x 2, one row above the wall, accent cap
     for cx in (0, P.W - CORNER):
         for cz in (0, P.D - CORNER):
@@ -218,22 +243,36 @@ def _gate(P, p, side, u0, skip):
         P.put(lx, -1, lz, 'dirt_path')
 
 
+def kit_keys(P, enc, extra=()):
+    """The kit.py info keys: 'at' (main gate) and 'accents' (farm style: A only
+    on the corner-pier caps and the gate-pier caps), with {A} / {B} placeholders
+    as in kit.accent_text."""
+    side, u0 = enc['gates'][0] if enc['gates'] else ('-z', GATE[0])
+    lx, lz = _cell(P, side, u0)
+    return dict(at=P.pt(lx + 1, WALL_H + 2, lz),
+                accents=[('Corner pier caps ({A})', P.pt(0, WALL_H + 2, 0), 'left'),
+                         ('Gate pier caps ({A})', P.pt(lx - 0.5, WALL_H + 2, lz), 'left')]
+                + list(extra))
+
+
 # ---------------------------------------------------------------- small buildings
 def shed(P, lx0, lx1, lz0, lz1, door, axis='z', windows=()):
-    """Small stone shed: cobble base row, 3 rows of stone, steep slate gable.
+    """Small stone outbuilding: SHED_H (= kit.CLEAR, 4) wall rows with a cobble
+    base course, open to a slate gable. Windows on the kit standard (2 rows at
+    floor + 1, + 2; the wall head at floor + 3 is the lintel).
     door = (side, lx, lz) of a single dark oak door."""
     w = P.w
     x0, y0, z0 = P.at(lx0, 0, lz0)
     x1, _, z1 = P.at(lx1, 0, lz1)
-    S.box(w, x0, x1, z0, z1, y0, y0 + 3, K.BODY)
+    S.box(w, x0, x1, z0, z1, y0, y0 + SHED_H - 1, K.BODY, deck=False)
     K.band(w, x0, x1, z0, z1, y0, K.BASE)
     side, dlx, dlz = door
     P.clear(dlx, 0, dlz, dlx, 1, dlz)
     w.door(*P.at(dlx, 0, dlz), K.DOOR, facing=side)
     P.put(dlx, 2, dlz, K.FEATURE)
     for wlx, wlz, ax in windows:
-        P.put(wlx, 2, wlz, K.GLASS, axis=ax)
-    return S.gable_roof(w, x0, x1, z0, z1, y0 + 4, K.ROOF, K.BODY, axis=axis, overhang=1,
+        K.window(w, *P.at(wlx, K.WIN_UP, wlz), h=K.WIN_H, axis=ax)
+    return S.gable_roof(w, x0, x1, z0, z1, y0 + SHED_H, K.ROOF, K.BODY, axis=axis, overhang=1,
                         ridge=K.SLATE)
 
 
@@ -314,7 +353,7 @@ def crop_farm(w, x0, z0, g, p):
                    'Light 9+ for growth at night: lanterns on posts in the channels',
                    'Composters turn surplus crops into bone meal',
                    'Closed fence gates keep mobs out; trampling is blocked by the wall'],
-        enc=enc)
+        enc=enc, **kit_keys(P, enc))
 
 
 def animal_pen(w, x0, z0, g, p):
@@ -389,7 +428,7 @@ def animal_pen(w, x0, z0, g, p):
                    'Fence on a 1-block sill: 2.5 high, nothing jumps it',
                    'Breeding: wheat (cows, sheep), carrots (pigs), seeds (chickens)',
                    'Sheep regrow wool on the grass paddock'],
-        enc=enc)
+        enc=enc, **kit_keys(P, enc))
 
 
 def apiary(w, x0, z0, g, p):
@@ -439,7 +478,7 @@ def apiary(w, x0, z0, g, p):
                    '(bottles) and honeycomb (shears) can be taken safely',
                    'Bees pollinate the flowers and grow nearby crops',
                    'Oak leaves drop apples; saplings replant the orchard'],
-        enc=enc)
+        enc=enc, **kit_keys(P, enc))
 
 
 def kitchen_garden(w, x0, z0, g, p):
@@ -501,11 +540,11 @@ def kitchen_garden(w, x0, z0, g, p):
                    'dirt/grass block beside them for the fruit',
                    'Raised bed: farmland one up, water source in the middle',
                    'Chickens lay eggs; fence gate into the run from the path'],
-        enc=enc)
+        enc=enc, **kit_keys(P, enc))
 
 
 # ================================================================ multi-plot modules
-def _cart_door(P, lx0, lz, h=4, w=4):
+def _cart_door(P, lx0, lz, h=K.CLEAR, w=4):
     """Big barn door: dark oak doors below, plank leaves above, stone stair
     springers and a chiseled keystone pair over the opening."""
     P.clear(lx0, 0, lz, lx0 + w - 1, h - 1, lz)
@@ -518,14 +557,23 @@ def _cart_door(P, lx0, lz, h=4, w=4):
     P.fill(lx0 + 1, h, lz, lx0 + w - 2, h, lz, K.FEATURE)
 
 
-def _barn(P, lx0, lx1, lz0, lz1, wall_h, door_lx, axis='x'):
-    """Stone barn: cobble base, buttresses on the front, steep slate roof
-    with stone gables, big cart door on the front face."""
+def _barn(P, lx0, lx1, lz0, lz1, storeys, door_lx, axis='x'):
+    """Stone barn on the kit vertical standard: storeys x kit.STOREY wall rows,
+    open to the slate roof; with 2 storeys a hay loft slab (2 rows, kit.slab_rows)
+    walks at g + 6. Cobble base, buttresses on the front, stone gables, cart
+    door (kit.CLEAR = 4 tall, fits under the loft slab) on the front face."""
     w = P.w
     x0, y0, z0 = P.at(lx0, 0, lz0)
     x1, _, z1 = P.at(lx1, 0, lz1)
+    wall_h = storeys * K.STOREY
     top = y0 + wall_h - 1
-    S.box(w, x0, x1, z0, z1, y0, top, K.BODY)
+    S.box(w, x0, x1, z0, z1, y0, top, K.BODY, deck=False)
+    for k in range(1, storeys):                        # hay loft: 2-row slab
+        for y in K.slab_rows(y0, k):
+            w.fill(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1, K.FLOOR_MAT)
+        for lx in range(lx0 + 2, lx1 - 1, 4):          # loft windows, kit rows
+            if not door_lx - 1 <= lx <= door_lx + 4:
+                K.window(w, *P.at(lx, K.STOREY * k + K.WIN_UP, lz0), h=K.WIN_H)
     K.band(w, x0, x1, z0, z1, y0, K.BASE)
     for lx in range(lx0, lx1 + 1, 4):
         if door_lx - 1 <= lx <= door_lx + 4:
@@ -554,12 +602,13 @@ def tithe_barn(w, x0, z0, g, p):
     back = [(lx, P.D - 1) for lx in list(range(2, 20)) + list(range(21, 30))]
     enc = enclosure(P, p, 'wall', gates=('-z',), skip=back)
     # barn: back wall in the edge row (z 15), x 2..19
-    top, ridge = _barn(P, 2, 19, 7, 15, 7, 9)
+    top, ridge = _barn(P, 2, 19, 7, 15, BARN_STOREYS, 9)
     # stable range: x 21..29, z 7..15, open stall fronts with fence gates
     sx0, sx1 = 21, 29
     bx0, _, bz0 = P.at(sx0, 0, 7)
     bx1, _, bz1 = P.at(sx1, 0, 15)
-    S.box(w, bx0, bx1, bz0, bz1, g, g + 4, K.BODY)
+    stable_top = g + STABLE_STOREYS * K.STOREY - 1
+    S.box(w, bx0, bx1, bz0, bz1, g, stable_top, K.BODY, deck=False)
     K.band(w, bx0, bx1, bz0, bz1, g, K.BASE)
     stalls = [(22, 23), (24, 25), (26, 27)]
     for a0, a1 in stalls:
@@ -577,7 +626,7 @@ def tithe_barn(w, x0, z0, g, p):
     w.door(*P.at(28, 0, 7), K.DOOR, facing='-z')
     P.put(28, 2, 7, K.FEATURE)
     P.put(28, 0, 14, 'barrel'); P.put(28, 0, 13, 'barrel'); P.put(28, 1, 14, 'barrel')
-    S.gable_roof(w, bx0, bx1, bz0, bz1, g + 5, K.ROOF, K.BODY, axis='x', overhang=0,
+    S.gable_roof(w, bx0, bx1, bz0, bz1, stable_top + 1, K.ROOF, K.BODY, axis='x', overhang=0,
                  ridge=K.SLATE)
     # stable yard: path from the gate, trough, hay, lanterns, a horse tied up
     surface(P, 15, 16, 1, 6, 'dirt_path')
@@ -591,7 +640,7 @@ def tithe_barn(w, x0, z0, g, p):
     return dict(
         name='Tithe barn + stable yard', size='32 x 16 (two plots)',
         labels=[('Main gate on the outward face', P.pt(16, 4.5, 0), 'right'),
-                ('Tithe barn, 18 x 9, slate roof', P.pt(6, ridge - g - 3, 10), 'left'),
+                ('Tithe barn, 18 x 9, one storey (6 rows)', P.pt(6, ridge - g - 3, 10), 'left'),
                 ('Cart door: chiseled keystones', P.pt(10.5, 4.5, 7), 'left'),
                 ('Buttresses on the front', P.pt(2, 3, 6), 'left'),
                 ('Horse stalls, fence-gate fronts', P.pt(24, 1.5, 7), 'right'),
@@ -602,7 +651,7 @@ def tithe_barn(w, x0, z0, g, p):
         mechanics=['Horses: tame, saddle; stalls with fence-gate fronts keep them in',
                    'Barn = bulk storage (barrels, hay) and a covered cart floor',
                    'Hay bales breed and heal horses'],
-        enc=enc)
+        enc=enc, **kit_keys(P, enc))
 
 
 def grange(w, x0, z0, g, p):
@@ -630,17 +679,22 @@ def grange(w, x0, z0, g, p):
     for lz in range(gz0 + 2, gz1, 2):
         for lx in (gx0, gx1):
             P.put(lx, 0, lz, K.TRIM_WALL)
-    P.fill(gx0, 1, gz0, gx1, 1, gz1, 'spruce_planks')
-    wx0, wy, wz0 = P.at(gx0, 2, gz0)
-    wx1, _, wz1 = P.at(gx1, 2, gz1)
-    S.box(w, wx0, wx1, wz0, wz1, wy, wy + 3, K.BODY)
+    gf = STADDLE + K.SLAB                      # granary walking level: g + 3
+    P.fill(gx0, STADDLE, gz0, gx1, gf - 1, gz1, 'spruce_planks')   # 2-row floor slab
+    wx0, wy, wz0 = P.at(gx0, gf, gz0)
+    wx1, _, wz1 = P.at(gx1, gf, gz1)
+    S.box(w, wx0, wx1, wz0, wz1, wy, wy + SHED_H - 1, K.BODY, deck=False)
     K.band(w, wx0, wx1, wz0, wz1, wy, K.BASE)
-    P.clear(24, 2, gz0, 24, 3, gz0)
-    w.door(*P.at(24, 2, gz0), K.DOOR, facing='-z')
-    P.put(24, 4, gz0, K.FEATURE)
-    P.put(24, 0, 2, K.TRIM_STAIRS, facing='+z')
-    P.put(24, 1, 2, K.TRIM_SLAB, half='top')
-    S.gable_roof(w, wx0, wx1, wz0, wz1, wy + 4, K.ROOF, K.BODY, axis='x', overhang=1,
+    P.clear(24, gf, gz0, 24, gf + 1, gz0)
+    w.door(*P.at(24, gf, gz0), K.DOOR, facing='-z')
+    P.put(24, gf + 2, gz0, K.FEATURE)
+    for wlx in (21, 27):                       # windows on the kit rows
+        K.window(w, *P.at(wlx, gf + K.WIN_UP, gz0), h=K.WIN_H)
+    sx, _, sz = P.at(21, 0, gz0 - 1)           # kit stair flight up to a landing
+    K.flight(w, sz, sz, sx, g, g + gf, '+x')
+    P.put(24, gf - 1, gz0 - 1, K.BASE)
+    P.fill(24, 0, gz0 - 1, 24, gf - 2, gz0 - 1, K.BASE)
+    S.gable_roof(w, wx0, wx1, wz0, wz1, wy + SHED_H, K.ROOF, K.BODY, axis='x', overhang=1,
                  ridge=K.SLATE)
     # paddock: x 21..29, z 12..19 with cows and sheep
     fence_line(P, 21, 12, 29, 12)
@@ -652,16 +706,21 @@ def grange(w, x0, z0, g, p):
     animal(P, 24, 14, 'cow', '+x'); animal(P, 26, 17, 'cow', '-x')
     animal(P, 23, 18, 'sheep', '+z'); animal(P, 25, 15, 'sheep', '-z')
     # great barn: back wall in the edge row, x 12..29, z 23..31
-    top, ridge = _barn(P, 12, 29, 23, 31, 8, 15)
+    top, ridge = _barn(P, 12, 29, 23, 31, GREAT_BARN_STOREYS, 15)
     # windmill: octagonal stone tower x 2..8, z 22..28
     tx0, tx1, tz0, tz1 = 2, 8, 22, 28
-    MILL_H = 12
+    MILL_H = MILL_STOREYS * K.STOREY           # 12 rows
     cells = chamfered(P.at(tx0, 0, 0)[0], P.at(tx1, 0, 0)[0], P.at(0, 0, tz0)[2],
                       P.at(0, 0, tz1)[2], 2)
-    for x, z in ring(cells):
+    edge = ring(cells)
+    for x, z in edge:
         w.fill(x, g, z, x, g + MILL_H - 1, z, K.BODY)
         w.put(x, g, z, K.BASE)
         w.put(x, g + MILL_H - 1, z, p['b']['full'])
+    for x, z in set(cells) - set(edge):        # 2-row slabs: mill floor (g + 6),
+        for k in range(1, MILL_STOREYS + 1):   # cap deck (g + 12)
+            for y in K.slab_rows(g, k):
+                w.put(x, y, z, K.FLOOR_MAT)
     for x, z in cells:
         w.put(x, g + MILL_H, z, K.SLATE)
     mx, mz = P.at(5, 0, 0)[0], P.at(0, 0, 25)[2]
@@ -676,8 +735,8 @@ def grange(w, x0, z0, g, p):
     P.clear(5, 0, tz0, 5, 1, tz0)
     w.door(*P.at(5, 0, tz0), K.DOOR, facing='-z')
     P.put(5, 2, tz0, K.FEATURE)
-    for dy in (4, 8):
-        P.put(5, dy, tz0, K.GLASS)
+    for k in range(MILL_STOREYS):              # side windows on the kit rows
+        K.window(w, *P.at(tx0, K.STOREY * k + K.WIN_UP, 25), h=K.WIN_H, axis='z')
     # sails on the front face: hub at (5, g + 9, z 21), four arms of 5
     HUB = 9
     hz = tz0 - 1
@@ -703,20 +762,31 @@ def grange(w, x0, z0, g, p):
         name='Grange (manor farmstead)', size='32 x 32 (four plots)',
         labels=[('Main gate on the outward face', P.pt(16, 4.5, 0), 'right'),
                 ('Fields: two hydrated beds', P.pt(7, 0.5, 8), 'left'),
-                ('Granary on staddle stones', P.pt(20, 0.5, 6.5), 'right'),
+                ('Granary: staddles, 2-row floor', P.pt(20, 0.5, 6.5), 'right'),
                 ('Paddock: cows + sheep', P.pt(23.5, 1.2, 18.5), 'right'),
                 ('Farmyard + covered well', P.pt(15.5, 3.5, 18), 'left'),
                 ('Tower windmill, slate cap', P.pt(8, MILL_H - 2, 26), 'left'),
                 ('Sails (wool on oak arms)', P.pt(2, HUB + 0.5, hz), 'left'),
-                ('Great barn, 18 x 9, cart door', P.pt(26, ridge - g - 4, 25), 'right'),
+                ('Great barn, 2 storeys, hay loft at +6', P.pt(26, ridge - g - 4, 25),
+                 'right'),
                 ('Seam piers mark the four plots', P.pt(0, 3, 16), 'left')],
         mechanics=['Fields: farmland within 4 of the two channels',
                    'Windmill and granary are dressing/storage (no vanilla milling)',
                    'Paddock with gate off the farmyard; well = infinite water source '
                    '(2 x 2 in the game; drawn 1 x 1 here)'],
-        enc=enc)
+        enc=enc, **kit_keys(P, enc, [('Windmill top band ({B})',
+                                       P.pt(tx0 + 2.5, MILL_H - 0.5, tz0), 'left')]))
 
 
 MODULES_16 = [('crop', crop_farm), ('pen', animal_pen), ('apiary', apiary),
               ('garden', kitchen_garden)]
 MODULES_MULTI = [('barn', tithe_barn, (2, 1)), ('grange', grange, (2, 2))]
+# kit.MODULES format: key -> (builder, footprint in 16 x 16 cells (x, z), catalog entry)
+MODULES = {
+    'crop': (crop_farm, (1, 1), 'Crop farm'),
+    'pen': (animal_pen, (1, 1), 'Animal pen'),
+    'apiary': (apiary, (1, 1), 'Orchard + apiary'),
+    'garden': (kitchen_garden, (1, 1), 'Kitchen garden + hen house'),
+    'barn': (tithe_barn, (2, 1), 'Tithe barn + stable yard'),
+    'grange': (grange, (2, 2), 'Grange'),
+}

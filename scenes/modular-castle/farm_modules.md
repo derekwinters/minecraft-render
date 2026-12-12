@@ -34,6 +34,15 @@ the 16 x 32 / 32 x 32 multi-plot footprints, which Derek asked for (USER).
   edge row have no overhang on that side. A script check confirms every
   block stays inside its plot.
 - **Floors:** 2-thick ground slab (top block at datum-1, dirt below).
+- **Vertical standard** (kit.py, catalog.md): a storey is 6 rows (2-row slab +
+  4 clear rows). Outbuildings (tool shed, hen house, granary body) have one
+  ground storey of 4 clear rows, open to the roof. Barns, the stable range and
+  the windmill are whole storeys of 6 rows; an upper floor (hay loft, mill
+  floor) is a 2-row slab at datum+4..5 and walks at datum+6. Windows are 2 rows
+  at floor+1 and floor+2. Cart doors are 4 tall (the clear rows).
+- **Kit registry:** `kit.modules()` lists these builders next to the castle
+  modules (keys crop, pen, apiary, garden, barn, grange; `farm_kit.MODULES`).
+  Catalogue entry: "Farm and pen modules" in `catalog.md`.
 - **Multi-plot modules** have no seam walls inside. Where their plots meet on
   an outer side, a 2-wide seam pier marks the line. Each 16-block segment of an
   outer side keeps its own seam slot (local 7-8 and 23-24).
@@ -50,11 +59,11 @@ the 16 x 32 / 32 x 32 multi-plot footprints, which Derek asked for (USER).
 ## Multi-plot specials (proposals)
 
 ### Tithe barn + stable yard: 32 x 16 (two plots side by side)
-- **Tithe barn**, 18 x 9, 7 rows of stone, slate roof (45 degrees). Its back wall is
+- **Tithe barn**, 18 x 9, one storey (6 rows of stone), open to a slate roof (45 degrees). Its back wall is
   the module's back edge row. It has front buttresses, ventilation slits, and a
   4 x 4 cart door with dark oak doors below, plank leaves above, stair springers
   and a chiseled keystone row.
-- **Stable range**, 9 x 9: three 2-wide horse stalls with fence-gate fronts, hay
+- **Stable range**, 9 x 9, one storey (6 rows): three 2-wide horse stalls with fence-gate fronts, hay
   and a water cauldron in each, plus a tack room (barrels) with its own door.
 - **Stable yard** in front: trough, hay, a horse tied up, lantern posts, and the main
   gate centred on the front (it stands on the internal seam line, which is
@@ -65,14 +74,17 @@ the 16 x 32 / 32 x 32 multi-plot footprints, which Derek asked for (USER).
 ### Grange (manor farmstead): 32 x 32 (four plots)
 - **Fields** at front left: two hydrated beds of 6 x 12 (wheat, carrots, potatoes).
 - **Granary** at front right, 9 x 7, raised on staddle stones (stone-brick wall
-  posts) with a spruce floor, stone walls, slate roof and stone steps to the door.
+  posts, 1 row) under a 2-row spruce floor slab (walks at datum+3), 4 clear rows
+  of stone wall, slate roof, and a stone-stair flight up to a landing at the door.
 - **Paddock** at right centre with cows and sheep, a gate off the farmyard, a trough and hay.
 - **Farmyard** in the centre (gravel) with a covered well, hay, barrels, composters,
   chickens and a horse.
-- **Tower windmill** at back left: octagonal stone tower 7 x 7, 12 rows, a
-  secondary-accent band under a slate cap, and four sails (oak arms, wool cloth)
+- **Tower windmill** at back left: octagonal stone tower 7 x 7, 2 storeys (12 rows,
+  mill floor slab 4..5, cap deck 10..11), side windows at 1..2 and 7..8, a
+  secondary-accent band (the top row) under a slate cap, and four sails (oak arms, wool cloth)
   on the front face. Sail radius 5, so the sails stay inside the plot.
-- **Great barn** at back right, 18 x 9, with its back wall in the edge row and a cart door.
+- **Great barn** at back right, 18 x 9, 2 storeys (12 rows) with a hay-loft slab at
+  4..5 (walks at datum+6) and loft windows at 7..8; back wall in the edge row; cart door.
 - **Mechanics:** fields are hydrated within 4. The windmill and granary are
   dressing and storage, because vanilla has no milling. In the game the well
   should be a 2 x 2 pool for an infinite water source; it is drawn 1 x 1 here.
@@ -99,18 +111,20 @@ counts of farm blocks.
 
 | Module | Size | Polished diorite | Deepslate bricks | Stone bricks (all kinds) | Cobblestone | Stone trim | Slate roof | Openings | Dressing | Other | Total |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Crop farm | 16 x 16 | 16 | 0 | 155 | 81 | 57 | 42 | 2 | 22 | 70 | 445 |
+| Crop farm | 16 x 16 | 16 | 0 | 154 | 81 | 57 | 42 | 3 | 22 | 70 | 445 |
 | Animal pen | 16 x 16 | 0 | 16 | 126 | 64 | 32 | 42 | 0 | 68 | 43 | 391 |
 | Orchard + apiary | 16 x 16 | 0 | 18 | 92 | 68 | 60 | 0 | 0 | 10 | 100 | 348 |
-| Kitchen garden + hen house | 16 x 16 | 15 | 0 | 161 | 81 | 70 | 49 | 2 | 25 | 40 | 443 |
-| Tithe barn + stable yard | 32 x 16 (two plots) | 18 | 0 | 734 | 146 | 68 | 243 | 5 | 40 | 24 | 1,278 |
-| Grange (manor farmstead) | 32 x 32 (four plots) | 16 | 18 | 937 | 218 | 132 | 352 | 8 | 92 | 228 | 2,001 |
+| Kitchen garden + hen house | 16 x 16 | 15 | 0 | 160 | 81 | 70 | 49 | 3 | 25 | 40 | 443 |
+| Tithe barn + stable yard | 32 x 16 (two plots) | 18 | 0 | 712 | 146 | 68 | 243 | 5 | 40 | 24 | 1,256 |
+| Grange (manor farmstead) | 32 x 32 (four plots) | 16 | 18 | 1,451 | 226 | 133 | 352 | 18 | 92 | 291 | 2,597 |
 
 Crop yield per harvest: the crop farm holds 90 farmland blocks; the grange
 fields hold 120.
 
 ## Open points / estimates to check
 - The enclosure height (2.5) and the fence-pier spacing (3) are estimates.
+- Outbuildings are 4 clear rows open to the roof (no ceiling slab). Raise them
+  to a full 6-row storey if they should carry a loft like the barns.
 - Farm buildings use 45-degree slate roofs, lower than the steep crow-stepped
   roofs on the tower houses, so they read as service buildings. Steepen them
   if they should match.

@@ -51,7 +51,10 @@ VERTICAL STANDARD (shared with the interiors thread; see catalog.md)
 Builders take the module cell origin (cx0, cz0) (cell = 16 x 16, USER) and
 the walking level g, and return an info dict:
     {'at': (x, y, z) main label point, 'accents': [(text, point, side), ...]}
+MODULES / modules() at the bottom list every builder (farm and pen modules
+come from farm_kit.py, which uses this file's materials and standard).
 """
+import functools
 import os
 import random
 import sys
@@ -751,6 +754,31 @@ def flight(w, x0, x1, z, y_lo, y_hi, facing):
                 w.fill(px, y_lo - 1, pz, px, y - 1, pz, BASE)
             w.put(px, y, pz, TRIM_STAIRS, facing=facing)
             w.clear(px, y + 1, pz, px, y + 4, pz)
+
+
+# ---------------------------------------------------------------- module registry
+# key -> (builder, footprint in 16 x 16 cells (x, z), catalog.md entry).
+# Every builder takes (w, cx0, cz0, g, p) and returns the info dict above
+# ('at', 'accents'). Farm and pen modules live in farm_kit.py (catalog.md,
+# "Farm and pen modules") and join the registry through modules().
+MODULES = {
+    'tower_tall': (functools.partial(tower_house, size=TALL), (1, 1), 'Tall tower house'),
+    'tower_short': (functools.partial(tower_house, size=SHORT), (1, 1),
+                    'Short tower house'),
+    'gatehouse': (gatehouse, (1, 1), 'Gatehouse'),
+    'great_hall': (great_hall, (1, 1), 'Great hall'),
+    'wall_bay': (wall_bay, (1, 1), 'Wall bay with capped ends'),
+    'chapel': (chapel, (1, 1), 'Chapel with octagonal bell tower'),
+}
+
+
+def modules():
+    """Castle modules plus the farm / pen / multi-plot modules of farm_kit.py
+    (imported here, not at the top: farm_kit imports kit)."""
+    import farm_kit
+    out = dict(MODULES)
+    out.update(farm_kit.MODULES)
+    return out
 
 
 # ---------------------------------------------------------------- counting
