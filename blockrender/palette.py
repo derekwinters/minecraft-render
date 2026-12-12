@@ -271,6 +271,7 @@ block('carrots', T.carrots, shape='crop', opaque=False, outline=False)
 block('potatoes', T.potatoes, shape='crop', opaque=False, outline=False)
 block('beetroots', T.beetroots, shape='crop', opaque=False, outline=False)
 block('pumpkin_stem', T.pumpkin_stem, shape='cross', opaque=False, outline=False)
+block('melon_stem', T.pumpkin_stem, shape='cross', opaque=False, outline=False)  # same vine
 block('poppy', T.poppy, shape='cross', opaque=False, outline=False)
 block('dandelion', T.dandelion, shape='cross', opaque=False, outline=False)
 block('cornflower', T.cornflower, shape='cross', opaque=False, outline=False)
