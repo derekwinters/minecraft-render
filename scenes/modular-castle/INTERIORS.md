@@ -132,3 +132,99 @@ spruce trapdoor, armour stand, hay bale, campfire, lantern, candle.
 - Tread material (polished andesite).
 - Room programme and furniture.
 - Fire openings 2 wide on the 2-wide breast.
+
+# Bell tower with an enchanting room
+
+USER request: "a larger bell tower option that could fit a full
+enchantment room setup inside at the top ... amethyst or purple stained
+glass ... diorite and purple glass with amethyst accents". Builder:
+`bell_tower.py`. Renders:
+
+    python -m blockrender scenes/modular-castle/interiors_bell_tower.py
+
+writes `out/interiors_bell_tower_{cut,enchanting,plans,plan_<room>}.png`
+and prints the stair / slab check and the enchanting check.
+
+## Stand-in shell (PROPOSAL for the exterior thread)
+
+The exterior belongs to the catalogue thread; this shell only gives the
+interior something to sit in. All `SHELL_*` constants are ESTIMATE.
+
+| | proposal |
+|---|---|
+| Footprint | octagon 11 x 11, 3-block chamfers, 1-block walls (interior 9 x 9 with 2-block chamfers) |
+| Walls | 24 rows = 4 storeys of 6; slabs at g+4..5, g+10..11, g+16..17 and the deck g+22..23 |
+| Materials | polished diorite walls, 2-row stone-brick base course |
+| Door | -x face, centre, towards the chapel nave |
+| Windows | lower storeys: clear panes, 1 wide x 2 tall, centre of each straight face (ground one row up, above the base course) |
+| Enchanting storey | purple stained-glass panes, 3 wide x 3 tall (floor + 1..+ 3) on the 4 straight faces, amethyst sill and head; amethyst panels on the 4 chamfer faces |
+| Belfry | open lantern on the deck: 5 x 5, 4 diorite corner posts 5 rows tall, diorite ring beam, bell on a dark-oak beam; slate skirt (2 rings of stairs) round the deck edge |
+| Spire | slate, octagonal stages 7 / 5 / 3 wide, chiseled stone and fence finial |
+
+Compared with the kit chapel tower (7 x 7, 18 rows, bell stage at +12),
+this is a wider and one storey taller tower: the enchanting room needs a
+5 x 5 shelf ring plus a walkway round it, which a 5 x 5 interior cannot
+hold.
+
+## Storeys
+
+| floor | room |
+|---|---|
+| +0 | Vestry / entrance: door to the chapel, vestment chests and press, wall bench, runner, stair foot |
+| +6 | Library / archive: bookshelves 3 high on the right wall and the front, lectern, reading desk with candles, archive chest |
+| +12 | Bell-ringers' room / store: bench, barrels, hay, chests |
+| +18 | Enchanting room (clear rows +18..+21) |
+| +24 | Belfry deck (2-block slab g+22..23 is the enchanting room's ceiling) |
+
+Floors: ground stone / smooth stone; +6 and +12 dark oak beams + spruce
+planks; enchanting floor dark oak beams + dark oak planks; deck dark oak
+beams + stone bricks.
+
+## Stair
+
+- Hugs the wall: one tread per cell round the interior's outer cells (a
+  32-cell loop, 2 cells on each chamfer), clockwise on the plan. 5 treads
+  per storey, polished-andesite stairs. It uses about two thirds of the
+  loop over 3 storeys; the right side is never under the stair.
+- Landings (searched like the tower houses): ground (7, 8); +6 (3, 8);
+  +12 (1, 4), (1, 3); +18 (5, 1), the front centre, outside the shelf ring.
+  The door cell (1, 5) is never a tread at ground level.
+- Openings 3 cells each; rails as in the tower houses, except inside the
+  5 x 5 shelf ring area, which stays clear.
+- The belfry deck has no hatch: how the bell is reached (ladder hatch or a
+  stair continuing up in the enchanting room) is still open.
+- Check result: rises 0 or 1, at least 2 air over every walking cell, every
+  landing opens onto its floor, every slab outside the opening exactly 2
+  solid: 69 cells on the ground and the deck, 66 on the three upper floors
+  (3 opening). RESULT: PASS.
+
+## Enchanting room rules (Java game rules, checked by `check_enchanting`)
+
+- A bookshelf counts if it is at (dx, dy, dz) from the table with
+  max(|dx|, |dz|) = 2 and dy = 0 or 1, and the block halfway between,
+  (dx / 2, dy, dz / 2) rounded toward zero, is air. 15 shelves give the
+  maximum (level 30 offers); more do nothing.
+- Layout: table at the centre (5, 5) at floor level; 15 bookshelves on the
+  5 x 5 ring round it at table level, the 16th cell (5, 3), front centre,
+  left open as the entrance; the 3 x 3 inside the ring is air at both
+  levels. The upper layer of the ring holds no bookshelves (15 is already
+  the maximum): candles on the 4 corners and amethyst clusters on 3 sides.
+- The stair lands at (5, 1), outside the ring, straight in front of the
+  gap: landing -> (5, 2) -> gap (5, 3) -> table.
+- Check result: exactly 15 valid shelves, all at dy = 0, none blocked, air
+  between the table and every shelf, the gap open 2 high. RESULT: PASS.
+- Extras: lectern on the left, lapis chest on the right, amethyst plinths
+  with clusters in three corners, a lantern behind the table.
+
+## New blocks (library)
+
+enchanting table (obsidian sides, red cover, floating book), bell (gold,
+under a beam), lectern, purple stained glass and pane, amethyst block,
+amethyst cluster (cross sprite, faint glow), obsidian.
+
+## Open estimates
+
+- Every `SHELL_*` dimension (octagon 11, chamfer 3, 24 rows, lantern 5 x 5,
+  spire stages): for the exterior thread to confirm or replace.
+- Stair route and landings; belfry access.
+- Room programme of the lower storeys.
