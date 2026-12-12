@@ -75,6 +75,59 @@ torches, red banners and the dark-oak well roof.
 | Interval tower | door surrounds: jambs and heads of both walk doors, jambs and head of the ground door | string course: the top wall row (deck level) all round |
 | Chapel / bell tower | 2-row base course g..g+1 on the tower and the nave; bell stage: jambs, lintel course, top course | bell-stage sill course (at the bell-stage floor) |
 
+## Layout: 64 x 64 ward with open plots (v9, USER)
+
+Derek (USER): "Let's make the starting build 64x64 but leave a few plots
+open.", "Let's replace the short tower with a kitchen", "Make the stable a
+little smaller, maybe 3 or 4 stalls, so there is more open space for the
+horses too." and "No garden and well on workshop. Let's make a separate
+fountain plot instead of the well." The v8 rules below (plot border, curtain
+on the seams, buildings inside one plot or two whole plots) are unchanged.
+Scene: `vision.py`; v9 modules: `vision_modules.py`, `enchant_tower_j11.py`;
+notes: `vision_notes.md`. Placement and every size not quoted are ESTIMATE.
+
+- **Ward 4 x 4 plots = 64 x 64**, x/z 24..87 (castle_site cells 1..4);
+  **ring 68 x 68** field face to field face (x/z 22..89); with the corner
+  towers x/z 20..91. One pad level, g 9; walk 15.
+- **Seam towers** (new): corner towers 64 apart is more than 48, so the
+  left, right and back sides get a tower **centred on the middle seam**
+  (world 56): 4 wide (u 54..57 = the 2 + 2 borders of the lane it closes),
+  projecting 2 (d -2..3), 2 storeys, deck g+12. In borders only. The front
+  is split by the gatehouse instead. Largest gaps: front 40, sides 32.
+- **Gatehouse** centred on the gate plot (2, 0): body x 57..69, z 19..27,
+  passage x 62..64; inner rows z 26..28 count as the gate plot's building.
+  Spill: 2 columns (x 57, z 26..27) in the gate plot's west lane.
+- **8 plots built, 8 open.** Open plots are staked (oak fence posts at the
+  usable corners, dashed dirt-path edge) and labelled with a suggestion.
+
+Plot map (i = left..right, j = front..back; plot (i, j) = x 24 + 16 i,
+z 24 + 16 j, 16 x 16):
+
+| | Left (x 24..39) | Centre-left (x 40..55) | Centre-right (x 56..71) | Right (x 72..87) |
+|---|---|---|---|---|
+| **Back** (z 72..87) | Open (golem vault / storage?) | Enchanting tower J, 11 x 11 | Open (chapel?) | Open (orchard / bee yard?) |
+| **Row 3** (z 56..71) | Open (great hall with row 4?) | Kitchen house | Tall tower house | Open (armoury / second stable?) |
+| **Row 2** (z 40..55) | Open (barracks?) | Workshop over vault U, 12 x 12 | Fountain plot | Stable, 4 stalls |
+| **Front** (z 24..39) | Open (lava house?) | Open (store house?) | Gate court + gatehouse | Horse paddock (with the stable: one 2-plot module) |
+
+| Piece | Where (world x, z) | Colourway |
+|---|---|---|
+| Curtain, centred on the seams | front z 22..25, back z 86..89, left x 22..25, right x 86..89 | light |
+| Corner towers FL / FR / BR / BL (8 x 8) | x 20..27 / 84..91, z 20..27 / 84..91 | light / dark / light / dark |
+| Seam towers left / right / back (4 wide) | left x 20..25, z 54..57; right x 86..91, z 54..57; back x 54..57, z 86..91 | light / dark / dark |
+| Gate court | usable x 58..69, z 26..37 | - |
+| Stable + horse paddock | stable x 74..85, z 42..53; paddock fence x 74..85, z 28..41 | - |
+| Workshop over vault U, 12 x 12 | x 42..53, z 42..53; vault x 40..55, z 40..55 to g-9 | dark |
+| Fountain plot | basin x 61..66, z 45..50 in the plot's paving | light |
+| Kitchen house | x 42..53, z 58..65; yard z 66..69 | dark |
+| Tall tower house | x 60..67, z 59..68 | light |
+| Enchanting tower J, 11 x 11 | octagon x 42..52, z 75..85; lantern posts z 74 | own accents |
+
+`vision.check_plots` / `check_modules`: `checks: ALL OK`; every building
+inside its own usable area; overhangs 4+ up over its own border: tall tower
+house 30, enchanting tower 20. Totals (`vision_materials.md`): 27,108
+blocks; wall ring 12,862.
+
 ## Layout: the wall on the plot borders (v8, USER)
 
 Derek (USER): "You already decided the walls would be on the border so the
@@ -312,7 +365,9 @@ exception to the 2-gap rule to the curtain. Everything below is ESTIMATE
 
 ### Assembled ward (vision.py)
 
-**v8 (USER rule: the wall on the plot borders; vision default).** Plots
+**v9 is the vision default** (see "Layout: 64 x 64 ward with open plots (v9, USER)").
+
+**v8 (USER rule: the wall on the plot borders; superseded by v9).** Plots
 x/z 24..71 (castle_site cells (1..3, 1..3)); ring (field faces) x/z 22..73;
 corner towers x/z 20..27 and 68..75. Details, renders and checks:
 `vision_notes.md`.
@@ -526,6 +581,76 @@ stable"). Sizes are ESTIMATE.
 | Ends | the stone gables stop 2 short of each corner tower's proud row: the towers' walk doors and ground-door lanes are not touched; the roof never meets a tower or the parapet |
 | Refit | `rooms.stable_wall_a(..., x1=, stalls=, posts=, wagon=, loft_doors=, windows=, lights=)`; defaults are the 34-long, 7-stall range. v8: x1 = WS_X0 + 25, 5 stalls, posts ix 7 / 12 / 16, wagon doors ix 9..11 / 17..19, loft doors ix 4 / 18, groom's room ix 20..23 (ESTIMATE) |
 | Vision | v8: front-right + middle-right plots, `'abut'` the right curtain: x 62..69, z 28..53, eave x 61, g 9 (loft and walk 15, roof top 18; loft wall x 69 with doors at z 34 and 48; railing x 70 out only there); horse run x 59..61 fenced at x 58 with 2 gates to the lane. v7: right-middle + right-back, 30 long. v6: x 60..67, z 31..64. `vision_stable.png` |
+
+### Kitchen house, one plot (v9, `vision_modules.kitchen_house`)
+
+Replaces the short tower house in the ward (USER). ESTIMATE sizes.
+
+| Item | Value |
+|---|---|
+| Footprint | 12 (x) x 8 (z) at local x 2..13, z 2..9; yard z 10..13 |
+| Builder | `rooms.kitchen` (function-rooms thread) on the kit shell; its own garden dropped |
+| Storeys | one storey (6) + loft under a steep slate gable; ridge g+7 |
+| Kitchen | smoker raised 1 (input chest on a hopper pointing down, fuel chest on a side hopper, output chest), prep counters, water-cauldron sink, long serving table + bench, food barrels, hearth (campfire under the chimney) |
+| Loft | worker room (bed, chest), hay store; ladder from the kitchen |
+| Accents | dark colourway: door surrounds + chimney cap = A (deepslate bricks), window sills = B (polished diorite) |
+| Yard | herb beds (carrots, beetroot) behind a low oak hurdle, woodpile, chopping block, barrels, composter, rain cauldron; back door onto it |
+| Vision | plot (1, 2): x 42..53, z 58..65, door on the front lane (x 50, z 58). `vision_kitchen.png` |
+
+### Workshop over vault U, 12 x 12 (v9, `vision_modules.workshop12`)
+
+| Item | Value |
+|---|---|
+| Footprint | 12 x 12, the whole usable area (local 2..13); vault 16 x 16 under the whole plot, down to g-9 |
+| Builder | vault U (`workshop_vaults.py`) with its constants patched to 12 x 12; checks `WV.check_u` + footprint |
+| Bank | 4 blast furnaces (z 8..11) and 4 deposit barrels, each reaching its copper chest (36 hoppers); deposit 1.1 moved to (3, 12) |
+| Cellar stair | re-routed: along z 14 under the back border at g-3, then up through the back wall row, landing (7, 11) with a fence rail either side; the lane's ground stays whole |
+| Look | blacksmith: anvil row (x 12, z 8..11), quench cauldron, brewing stand, barrel, forge hood and a 2 x 2 chimney stack |
+| Garden / well | none (USER); the fountain plot is across the lane |
+| Vision | plot (1, 1): x 42..53, z 42..53, double door on the front lane (x 47..48, z 42). `vision_front.png` |
+
+### Stable, 4 stalls + horse paddock, 2 plots (v9, `vision_modules.stable_paddock`)
+
+| Item | Value |
+|---|---|
+| Plots | one 2-plot module: paddock on the front plot, stable on the back plot (module-local z 0..31) |
+| Stable | 12 x 12 (local x 2..13, z 18..29), 6 high + hay loft, steep slate gable along z; stone-brick gable ends, cobblestone base course |
+| Stalls | **4** (USER: "3 or 4"), 3 x 3 clear, 2 each side of a **2-wide aisle** with double doors at both ends; each: fence + gate, hay bale, water cauldron |
+| Other rooms | tack corner (chests, barrels, armour stand), feed bay with hay and the ladder to the loft; hay door + hoist beam on the front gable |
+| Paddock | fenced 12 x 14 (x 2..13, z 4..17), 2-wide gate to the lane, cauldron trough, field shelter (spruce posts, slab roof), hay; the right curtain closes its east side; the corner tower's door row stays clear outside the fence |
+| Walk link | none (not wall-attached) |
+| Vision | plots (3, 0) + (3, 1): stable x 74..85, z 42..53; paddock fence x 74..85, z 28..41. `vision_stable.png` |
+
+### Fountain plot, one plot (v9, `vision_modules.fountain_plot`)
+
+| Item | Value |
+|---|---|
+| Basin | stone brick, 6 x 6 with cut corners (local 5..10), coping = accent A slab, water |
+| Pedestal | 2 x 2, 3 high (chiseled top), upper bowl with an A-slab rim and water |
+| Paving | stone bricks, a polished-andesite band round the basin |
+| Dressing | stair benches on three sides facing the fountain, 2 x 2 raised flower beds in the corners, 4 lantern posts; front side open to the route |
+| Vision | plot (2, 1), light colourway, between the gate court and the tall tower house. `vision_fountain.png` |
+
+### Enchanting tower J at 11 x 11, one plot (v9, `enchant_tower_j11.py`)
+
+| Item | Value |
+|---|---|
+| Footprint | 11 x 11 octagon (was 13 x 13), 9 x 9 inside; door posts make 11 x 12, inside the 12 x 12 usable |
+| Builder | `enchant_tower_j11.load(11)` source-patches option J (TOWER 11, spire top stage trimmed) |
+| Level 4 | enchanting table + 15 bookshelves in the 5 x 5 ring; ladder at (8, 11) outside the ring, all floors |
+| Levels 1..3 | refurnished for 9 x 9: entrance + lodging, alchemy room, scriptorium |
+| Height | 45 to the finial |
+| Vision | plot (1, 3): octagon x 42..52, z 75..85. `vision_enchant.png` |
+
+### Seam tower (v9, `vision.seam_tower`)
+
+| Item | Value |
+|---|---|
+| When | a side longer than 48 between towers: centred on the middle seam crossing |
+| Size | 4 wide along the wall (the 2 + 2 borders of the lane it closes), d -2..3 (projects 2 past the field face), 2 storeys, deck g+12 |
+| Doors | ground door 2 wide at the end of the lane (A head); walk doors at g+6 with A surrounds; the walk runs through |
+| Accents | door surrounds = A, deck string course = B |
+| Vision | left, right and back middle seams (world 56). `vision_towers.png` |
 
 ## Farm and pen modules (`farm_kit.py`, listed in `kit.modules()`)
 

@@ -1,110 +1,119 @@
 # Modular castle vision: bill of materials
 
-Block counts for the walled ward (vision.py v8: the wall on the plot borders; 3 x 3 plots of 16 x 16 = 48 x 48, the 4-thick curtain centred on the plot seams, ring 52 x 52 field face to field face, 8 x 8 corner towers on the corner seam crossings; workshop, enchanting tower and stable as two-plot modules, the short tower house built into the back curtain), per module and in total. Terrain is excluded (natural stone, dirt, grass, gravel lanes, paths, trees, farmland, crops, water). Each module includes its own foundation (plinth, cut facing, batter, buttresses); "Plot pads" is the 9 plot pads' plinths and retaining faces. A door counts once. "Stone bricks (all kinds)" is plain + cracked + mossy (about 70 / 18 / 12). "Dressing" is hay, barrels, fences, lanterns, torches, banners, the well roof and ladders. The farm module's own extras (composters, animals, flowers ...) are in "Other". All sizes are proposals (ESTIMATE).
+Block counts for the walled ward (vision.py v9: 4 x 4 plots of 16 x 16 = 64 x 64, the 4-thick curtain centred on the plot seams, ring 68 x 68 field face to field face, 8 x 8 corner towers on the corner seam crossings, 4-wide seam towers on the left, right and back middle seams; 8 plots built, 8 open), per module and in total. Terrain is excluded (natural stone, dirt, grass, gravel lanes, paths, trees, farmland, crops, water). Each module includes its own foundation; "Plot pads" is the 16 plot pads' plinths and retaining faces. The workshop includes its golem vault (chests, hoppers, copper golems). A door counts once. "Stone bricks (all kinds)" is plain + cracked + mossy. "Dressing" is hay, barrels, fences, lanterns, torches, banners, ladders. All sizes are proposals (ESTIMATE).
 
 | Module | Colourway | Polished diorite | Deepslate bricks | Stone bricks (all kinds) | Cobblestone | Stone trim | Slate roof | Openings | Dressing | Other | Total |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Curtain (the whole ring, on the plot seams) | light | 139 | 0 | 3,406 | 1,404 | 137 | 0 | 0 | 0 | 0 | 5,086 |
-| Gatehouse | light | 94 | 4 | 848 | 360 | 2 | 78 | 13 | 6 | 0 | 1,405 |
-| Corner tower, front left | light | 65 | 0 | 449 | 273 | 1 | 0 | 1 | 13 | 0 | 802 |
-| Corner tower, front right | dark | 0 | 65 | 449 | 452 | 1 | 0 | 1 | 13 | 0 | 981 |
-| Corner tower, back right | light | 65 | 0 | 449 | 628 | 1 | 0 | 1 | 13 | 0 | 1,157 |
-| Corner tower, back left | dark | 0 | 65 | 449 | 524 | 1 | 0 | 1 | 13 | 0 | 1,053 |
-| Tall tower house (centre plot) | light | 240 | 49 | 1,006 | 30 | 4 | 301 | 64 | 7 | 0 | 1,701 |
-| Short tower house (back-right plot, into the back curtain) | dark | 42 | 178 | 626 | 242 | 4 | 210 | 38 | 6 | 0 | 1,346 |
-| Enchanting tower (option J, back-left + back-middle plots) | own accents | 533 | 0 | 905 | 30 | 1 | 795 | 23 | 42 | 577 | 2,906 |
-| Workshop over material vault (U) (ore), front-left + middle-left plots | dark | 122 | 356 | 761 | 156 | 14 | 575 | 22 | 21 | 469 | 2,496 |
-| Stable (right plots, 26 long, 5 stalls + closed loft) | - | 0 | 0 | 424 | 65 | 10 | 128 | 12 | 72 | 523 | 1,234 |
-| Garden and well (workshop module, 2nd plot) | - | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 58 | 0 | 66 |
-| Horse run (stable module) | - | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 33 | 8 | 41 |
-| Gate court dressing (gate plot) | - | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 28 | 0 | 28 |
-| Enchanting forecourt (enchanting module, 2nd plot) | - | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 18 | 0 | 18 |
-| Plot pads (9 pads: plinths, retaining faces) | - | 0 | 0 | 0 | 3,693 | 0 | 0 | 0 | 0 | 0 | 3,693 |
+| Curtain (the whole ring, on the plot seams) | light | 199 | 0 | 4,876 | 1,592 | 199 | 0 | 0 | 0 | 0 | 6,866 |
+| Gatehouse | light | 94 | 4 | 848 | 412 | 2 | 78 | 13 | 6 | 0 | 1,457 |
+| Corner tower, front left | light | 65 | 0 | 449 | 397 | 1 | 0 | 1 | 13 | 0 | 926 |
+| Corner tower, front right | dark | 0 | 65 | 449 | 382 | 1 | 0 | 1 | 13 | 0 | 911 |
+| Corner tower, back right | light | 65 | 0 | 449 | 388 | 1 | 0 | 1 | 13 | 0 | 917 |
+| Corner tower, back left | dark | 0 | 65 | 449 | 408 | 1 | 0 | 1 | 13 | 0 | 937 |
+| Seam tower, left side | light | 14 | 16 | 170 | 26 | 10 | 0 | 2 | 13 | 0 | 251 |
+| Seam tower, right side | dark | 16 | 14 | 170 | 26 | 10 | 0 | 2 | 13 | 0 | 251 |
+| Seam tower, back | dark | 16 | 14 | 170 | 121 | 10 | 0 | 2 | 13 | 0 | 346 |
+| Tall tower house | light | 240 | 49 | 1,006 | 30 | 4 | 301 | 64 | 7 | 0 | 1,701 |
+| Kitchen house (rooms.kitchen + yard) | dark | 6 | 22 | 362 | 22 | 0 | 156 | 15 | 34 | 159 | 776 |
+| Workshop over vault U, 12 x 12 (ore / blacksmith) | dark | 120 | 349 | 669 | 108 | 12 | 484 | 22 | 20 | 434 | 2,218 |
+| Enchanting tower J, 11 x 11 | own accents | 423 | 0 | 617 | 22 | 1 | 469 | 23 | 40 | 399 | 1,994 |
+| Stable (4 stalls) + horse paddock, 2 plots | - | 0 | 0 | 468 | 40 | 6 | 240 | 8 | 74 | 264 | 1,100 |
+| Fountain plot | light | 32 | 0 | 108 | 0 | 4 | 0 | 0 | 12 | 76 | 232 |
+| Gate court dressing | - | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 28 | 0 | 28 |
+| Open plots (8): stakes | - | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 58 | 0 | 58 |
+| Plot pads (16 pads: plinths, retaining faces) | - | 0 | 0 | 0 | 5,039 | 0 | 0 | 0 | 0 | 0 | 5,039 |
 | Door paths | - | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Crop farm module (outside) | dark | 0 | 16 | 212 | 565 | 61 | 42 | 3 | 22 | 70 | 991 |
-| Approach + stake (ramp, posts, staked push) | - | 0 | 0 | 0 | 60 | 21 | 0 | 0 | 46 | 0 | 127 |
-| **Wall ring (curtain + towers + gatehouse)** | | **363** | **134** | **6,050** | **3,641** | **143** | **78** | **17** | **58** | **0** | **10,484** |
-| **Whole castle** | | **1,300** | **733** | **9,984** | **8,490** | **258** | **2,129** | **179** | **411** | **1,647** | **25,131** |
+| Crop farm module (outside) | dark | 0 | 16 | 212 | 549 | 60 | 42 | 3 | 22 | 70 | 974 |
+| Approach + stake (ramp, posts, staked push) | - | 0 | 0 | 0 | 55 | 21 | 0 | 0 | 50 | 0 | 126 |
+| **Wall ring (curtain + towers + gatehouse)** | | **469** | **178** | **8,030** | **3,752** | **235** | **78** | **23** | **97** | **0** | **12,862** |
+| **Whole castle** | | **1,290** | **614** | **11,472** | **9,617** | **343** | **1,770** | **158** | **442** | **1,402** | **27,108** |
 
 ## Every block
 
-| Block | Curtain (the whole ring, on the plot seams) | Gatehouse | Corner tower, front left | Corner tower, front right | Corner tower, back right | Corner tower, back left | Tall tower house (centre plot) | Short tower house (back-right plot, into the back curtain) | Enchanting tower (option J, back-left + back-middle plots) | Workshop over material vault (U) (ore), front-left + middle-left plots | Stable (right plots, 26 long, 5 stalls + closed loft) | Garden and well (workshop module, 2nd plot) | Horse run (stable module) | Gate court dressing (gate plot) | Enchanting forecourt (enchanting module, 2nd plot) | Plot pads (9 pads: plinths, retaining faces) | Door paths | Crop farm module (outside) | Approach + stake (ramp, posts, staked push) | Total |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| cobblestone | 1,404 | 360 | 273 | 452 | 628 | 524 | 30 | 242 | 30 | 156 | 65 | 8 | - | - | - | 3,693 | - | 565 | 60 | 8,490 |
-| stone_bricks | 2,386 | 585 | 319 | 323 | 318 | 325 | 695 | 433 | 432 | 375 | 300 | - | - | - | - | - | - | 149 | - | 6,640 |
-| cracked_stone_bricks | 620 | 162 | 80 | 74 | 73 | 70 | 178 | 129 | 281 | 230 | 70 | - | - | - | - | - | - | 30 | - | 1,997 |
-| deepslate_tiles | - | 18 | - | - | - | - | 173 | 120 | 679 | 411 | 102 | - | - | - | - | - | - | 6 | - | 1,509 |
-| mossy_stone_bricks | 400 | 101 | 50 | 52 | 58 | 54 | 133 | 64 | 192 | 156 | 54 | - | - | - | - | - | - | 33 | - | 1,347 |
-| polished_diorite | - | 22 | 26 | - | 26 | - | 240 | - | 513 | 115 | - | - | - | - | - | - | - | - | - | 942 |
-| deepslate_tile_stairs | - | 60 | - | - | - | - | 128 | 90 | 116 | 164 | 26 | - | - | - | - | - | - | 36 | - | 620 |
-| deepslate_bricks | - | - | - | 26 | - | 26 | - | 178 | - | 356 | - | - | - | - | - | - | - | 2 | - | 588 |
-| smooth_stone | - | - | - | - | - | - | - | - | 203 | - | 174 | - | - | - | - | - | - | - | - | 377 |
-| spruce_planks | - | - | - | - | - | - | - | - | - | 130 | 197 | - | - | - | - | - | - | - | - | 327 |
-| polished_diorite_stairs | - | 72 | 23 | - | 23 | - | - | 42 | 20 | 7 | - | - | - | - | - | - | - | - | - | 187 |
-| polished_diorite_slab | 139 | - | 16 | - | 16 | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 171 |
-| oak_fence | - | - | - | - | - | - | 3 | 2 | - | - | 26 | 41 | 28 | 11 | 8 | - | - | 10 | 42 | 171 |
-| glass_pane | - | 8 | - | - | - | - | 62 | 36 | 22 | 20 | 8 | - | - | - | - | - | - | 2 | - | 158 |
-| polished_deepslate | - | - | - | - | - | - | - | - | - | 158 | - | - | - | - | - | - | - | - | - | 158 |
-| stone_brick_wall | 137 | - | - | - | - | - | - | - | - | 8 | - | - | - | - | - | - | - | - | - | 145 |
-| purple_stained_glass | - | - | - | - | - | - | - | - | 124 | - | - | - | - | - | - | - | - | - | - | 124 |
-| dark_oak_planks | - | - | - | - | - | - | - | - | 109 | - | - | - | - | - | - | - | - | - | - | 109 |
-| deepslate_tile_slab | - | - | - | - | - | - | - | - | - | - | 102 | - | - | - | - | - | - | - | - | 102 |
-| deepslate_brick_stairs | - | 4 | - | 23 | - | 23 | 49 | - | - | - | - | - | - | - | - | - | - | - | - | 99 |
-| chest | - | - | - | - | - | - | - | - | 5 | 82 | 3 | - | - | - | - | - | - | - | - | 90 |
-| ladder | - | - | 12 | 12 | 12 | 12 | - | - | 19 | - | 6 | - | - | - | - | - | - | - | - | 73 |
-| lantern | - | - | - | - | - | - | - | - | 10 | 8 | 11 | 2 | 2 | 4 | 4 | - | - | 7 | 4 | 52 |
-| item_frame | - | - | - | - | - | - | - | - | - | 45 | 6 | - | - | - | - | - | - | - | - | 51 |
-| stone_brick_slab | - | - | - | - | - | - | 2 | 2 | - | - | - | - | - | - | - | - | - | 46 | - | 50 |
-| deepslate_brick_slab | - | - | - | 16 | - | 16 | - | - | - | - | - | - | - | - | - | - | - | 14 | - | 46 |
-| hay_block | - | - | - | - | - | - | - | - | - | - | 28 | 4 | 3 | 5 | 2 | - | - | 3 | - | 45 |
-| barrel | - | - | - | - | - | - | - | - | 7 | 13 | 1 | 2 | - | 8 | 4 | - | - | 2 | - | 37 |
-| hopper | - | - | - | - | - | - | - | - | - | 33 | - | - | - | - | - | - | - | - | - | 33 |
-| chiseled_stone_bricks | - | 2 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 2 | 10 | - | - | - | - | - | - | 9 | - | 32 |
-| stone_brick_stairs | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | 6 | 21 | 31 |
-| potatoes | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 25 | - | 25 |
-| bookshelf | - | - | - | - | - | - | - | - | 21 | - | - | - | - | - | - | - | - | - | - | 21 |
-| carrots | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 20 | - | 20 |
-| beetroots | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 20 | - | 20 |
-| amethyst_block | - | - | - | - | - | - | - | - | 19 | - | - | - | - | - | - | - | - | - | - | 19 |
-| dark_oak_door | - | - | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 2 | 4 | - | - | - | - | - | - | 1 | - | 16 |
-| blue_carpet | - | - | - | - | - | - | - | - | 16 | - | - | - | - | - | - | - | - | - | - | 16 |
-| oak_fence_gate | - | - | - | - | - | - | - | - | - | - | 5 | - | 4 | - | - | - | - | 2 | - | 11 |
-| red_banner | - | 2 | 1 | 1 | 1 | 1 | 2 | 2 | - | - | - | - | - | - | - | - | - | - | - | 10 |
-| oak_planks | - | - | - | - | - | - | - | - | - | - | 10 | - | - | - | - | - | - | - | - | 10 |
-| spruce_slab | - | - | - | - | - | - | - | - | 9 | - | - | - | - | - | - | - | - | - | - | 9 |
-| cauldron | - | - | - | - | - | - | - | - | 1 | 1 | 5 | - | 2 | - | - | - | - | - | - | 9 |
-| dark_oak_slab | - | - | - | - | - | - | - | - | 6 | - | - | 3 | - | - | - | - | - | - | - | 9 |
-| red_carpet | - | - | - | - | - | - | - | - | 9 | - | - | - | - | - | - | - | - | - | - | 9 |
-| spruce_log | - | - | - | - | - | - | - | - | 9 | - | - | - | - | - | - | - | - | - | - | 9 |
-| stripped_spruce_log | - | - | - | - | - | - | - | - | - | - | 9 | - | - | - | - | - | - | - | - | 9 |
-| torch | - | 4 | - | - | - | - | 2 | 2 | - | - | - | - | - | - | - | - | - | - | - | 8 |
-| candle | - | - | - | - | - | - | - | - | 8 | - | - | - | - | - | - | - | - | - | - | 8 |
-| potion_bottles | - | - | - | - | - | - | - | - | 7 | - | - | - | - | - | - | - | - | - | - | 7 |
-| spruce_stairs | - | - | - | - | - | - | - | - | 6 | - | - | - | - | - | - | - | - | - | - | 6 |
-| spruce_fence_gate | - | - | - | - | - | - | - | - | - | - | 6 | - | - | - | - | - | - | - | - | 6 |
-| dark_oak_stairs | - | - | - | - | - | - | - | - | - | - | - | 6 | - | - | - | - | - | - | - | 6 |
-| iron_bars | - | 5 | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 5 |
-| amethyst_cluster | - | - | - | - | - | - | - | - | 5 | - | - | - | - | - | - | - | - | - | - | 5 |
-| horse | - | - | - | - | - | - | - | - | - | - | 3 | - | 2 | - | - | - | - | - | - | 5 |
-| diorite_wall | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | - | - | 4 |
-| lectern | - | - | - | - | - | - | - | - | 3 | - | 1 | - | - | - | - | - | - | - | - | 4 |
-| sugar_cane | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | - | - | 4 |
-| copper_chest | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | - | 4 |
-| copper_golem | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | - | 4 |
-| blast_furnace | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | - | 4 |
-| soul_sand | - | - | - | - | - | - | - | - | 3 | - | - | - | - | - | - | - | - | - | - | 3 |
-| nether_wart | - | - | - | - | - | - | - | - | 3 | - | - | - | - | - | - | - | - | - | - | 3 |
-| composter | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 3 | - | 3 |
-| sand | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | - | - | 2 |
-| brewing_stand | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | - | - | 2 |
-| bed | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | - | - | 2 |
-| crafting_table | - | - | - | - | - | - | - | - | 1 | 1 | - | - | - | - | - | - | - | - | - | 2 |
-| stone_button | - | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | - | 2 |
-| red_bed | - | - | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | 2 |
-| enchanting_table | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | - | 1 |
-| bell | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | - | 1 |
-| iron_door | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | 1 |
-| anvil | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | 1 |
-| smithing_table | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | 1 |
-| grindstone | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | 1 |
-| armor_stand | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | 1 |
+| Block | Curtain (the whole ring, on the plot seams) | Gatehouse | Corner tower, front left | Corner tower, front right | Corner tower, back right | Corner tower, back left | Seam tower, left side | Seam tower, right side | Seam tower, back | Tall tower house | Kitchen house (rooms.kitchen + yard) | Workshop over vault U, 12 x 12 (ore / blacksmith) | Enchanting tower J, 11 x 11 | Stable (4 stalls) + horse paddock, 2 plots | Fountain plot | Gate court dressing | Open plots (8): stakes | Plot pads (16 pads: plinths, retaining faces) | Door paths | Crop farm module (outside) | Approach + stake (ramp, posts, staked push) | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| cobblestone | 1,592 | 412 | 397 | 382 | 388 | 408 | 26 | 26 | 121 | 30 | 22 | 108 | 22 | 40 | - | - | - | 5,039 | - | 549 | 55 | 9,617 |
+| stone_bricks | 3,417 | 596 | 319 | 313 | 312 | 313 | 125 | 114 | 124 | 712 | 199 | 332 | 299 | 230 | 75 | - | - | - | - | 149 | - | 7,629 |
+| cracked_stone_bricks | 861 | 135 | 80 | 76 | 84 | 82 | 29 | 36 | 30 | 174 | 98 | 197 | 195 | 141 | 17 | - | - | - | - | 30 | - | 2,265 |
+| mossy_stone_bricks | 598 | 117 | 50 | 60 | 53 | 54 | 16 | 20 | 16 | 120 | 65 | 140 | 123 | 97 | 16 | - | - | - | - | 33 | - | 1,578 |
+| deepslate_tiles | - | 18 | - | - | - | - | - | - | - | 173 | 78 | 368 | 397 | 120 | - | - | - | - | - | 6 | - | 1,160 |
+| polished_diorite | - | 22 | 26 | - | 26 | - | 14 | 16 | 16 | 240 | 6 | 115 | 403 | - | - | - | - | - | - | - | - | 884 |
+| deepslate_tile_stairs | - | 60 | - | - | - | - | - | - | - | 128 | 78 | 116 | 72 | 120 | - | - | - | - | - | 36 | - | 610 |
+| deepslate_bricks | - | - | - | 26 | - | 26 | 16 | 14 | 14 | - | 18 | 349 | - | - | - | - | - | - | - | 2 | - | 465 |
+| smooth_stone | - | - | - | - | - | - | - | - | - | - | 58 | - | 124 | 100 | - | - | - | - | - | - | - | 282 |
+| polished_diorite_slab | 199 | - | 16 | - | 16 | - | - | - | - | - | - | - | - | - | 32 | - | - | - | - | - | - | 263 |
+| spruce_planks | - | - | - | - | - | - | - | - | - | - | 57 | 90 | - | 99 | - | - | - | - | - | - | - | 246 |
+| stone_brick_wall | 199 | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | - | 203 |
+| oak_fence | - | - | - | - | - | - | - | - | - | 3 | 9 | - | - | 23 | 8 | 11 | 58 | - | - | 10 | 46 | 168 |
+| polished_deepslate | - | - | - | - | - | - | - | - | - | - | - | 158 | - | - | - | - | - | - | - | - | - | 158 |
+| polished_diorite_stairs | - | 72 | 23 | - | 23 | - | - | - | - | - | - | 5 | 20 | - | - | - | - | - | - | - | - | 143 |
+| glass_pane | - | 8 | - | - | - | - | - | - | - | 62 | 12 | 20 | 22 | 4 | - | - | - | - | - | 2 | - | 130 |
+| ladder | - | - | 12 | 12 | 12 | 12 | 12 | 12 | 12 | - | 6 | - | 19 | 6 | - | - | - | - | - | - | - | 115 |
+| deepslate_brick_stairs | - | 4 | - | 23 | - | 23 | - | - | - | 49 | - | - | - | - | - | - | - | - | - | - | - | 99 |
+| chest | - | - | - | - | - | - | - | - | - | - | 4 | 82 | 7 | 2 | - | - | - | - | - | - | - | 95 |
+| purple_stained_glass | - | - | - | - | - | - | - | - | - | - | - | - | 83 | - | - | - | - | - | - | - | - | 83 |
+| stone_brick_slab | - | - | - | - | - | - | 10 | 10 | 10 | 2 | - | - | - | - | - | - | - | - | - | 46 | - | 78 |
+| dark_oak_planks | - | - | - | - | - | - | - | - | - | - | - | - | 69 | - | - | - | - | - | - | - | - | 69 |
+| hay_block | - | - | - | - | - | - | - | - | - | - | 6 | - | - | 40 | - | 5 | - | - | - | 3 | - | 54 |
+| deepslate_brick_slab | - | - | - | 16 | - | 16 | - | - | - | - | 4 | - | - | - | - | - | - | - | - | 14 | - | 50 |
+| polished_andesite | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 48 | - | - | - | - | - | - | 48 |
+| item_frame | - | - | - | - | - | - | - | - | - | - | - | 45 | - | - | - | - | - | - | - | - | - | 45 |
+| lantern | - | - | - | - | - | - | - | - | - | - | 3 | 7 | 10 | 3 | 4 | 4 | - | - | - | 7 | 4 | 42 |
+| barrel | - | - | - | - | - | - | - | - | - | - | 10 | 13 | 5 | 2 | - | 8 | - | - | - | 2 | - | 40 |
+| hopper | - | - | - | - | - | - | - | - | - | - | 3 | 36 | - | - | - | - | - | - | - | - | - | 39 |
+| stone_brick_stairs | - | - | - | - | - | - | - | - | - | - | - | 6 | - | - | - | - | - | - | - | 5 | 21 | 32 |
+| chiseled_stone_bricks | - | 2 | 1 | 1 | 1 | 1 | - | - | - | 2 | - | 2 | 1 | 6 | 4 | - | - | - | - | 9 | - | 30 |
+| spruce_fence | - | - | - | - | - | - | - | - | - | - | - | 2 | - | 28 | - | - | - | - | - | - | - | 30 |
+| amethyst_block | - | - | - | - | - | - | - | - | - | - | - | - | 25 | - | - | - | - | - | - | - | - | 25 |
+| potatoes | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 25 | - | 25 |
+| carrots | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | 20 | - | 24 |
+| beetroots | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | 20 | - | 24 |
+| dark_oak_door | - | - | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 3 | 2 | 1 | 4 | - | - | - | - | - | 1 | - | 23 |
+| bookshelf | - | - | - | - | - | - | - | - | - | - | - | - | 23 | - | - | - | - | - | - | - | - | 23 |
+| spruce_slab | - | - | - | - | - | - | - | - | - | - | 10 | - | - | 12 | - | - | - | - | - | - | - | 22 |
+| spruce_stairs | - | - | - | - | - | - | - | - | - | - | 4 | - | 2 | - | 12 | - | - | - | - | - | - | 18 |
+| blue_carpet | - | - | - | - | - | - | - | - | - | - | - | - | 16 | - | - | - | - | - | - | - | - | 16 |
+| red_banner | - | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | - | - | - | - | - | - | - | - | - | - | - | 11 |
+| cauldron | - | - | - | - | - | - | - | - | - | - | 2 | 1 | 1 | 6 | - | - | - | - | - | - | - | 10 |
+| red_carpet | - | - | - | - | - | - | - | - | - | - | - | - | 9 | - | - | - | - | - | - | - | - | 9 |
+| spruce_log | - | - | - | - | - | - | - | - | - | - | - | - | 7 | 2 | - | - | - | - | - | - | - | 9 |
+| candle | - | - | - | - | - | - | - | - | - | - | 1 | - | 6 | - | - | - | - | - | - | - | - | 7 |
+| torch | - | 4 | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | - | - | - | 6 |
+| dark_oak_slab | - | - | - | - | - | - | - | - | - | - | - | - | 6 | - | - | - | - | - | - | - | - | 6 |
+| spruce_fence_gate | - | - | - | - | - | - | - | - | - | - | - | - | - | 6 | - | - | - | - | - | - | - | 6 |
+| iron_bars | - | 5 | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 5 |
+| composter | - | - | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | 3 | - | 5 |
+| amethyst_cluster | - | - | - | - | - | - | - | - | - | - | - | - | 5 | - | - | - | - | - | - | - | - | 5 |
+| horse | - | - | - | - | - | - | - | - | - | - | - | - | - | 5 | - | - | - | - | - | - | - | 5 |
+| copper_chest | - | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | - | 4 |
+| copper_golem | - | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | - | 4 |
+| blast_furnace | - | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | - | 4 |
+| log_pile | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | - | - | 4 |
+| diorite_wall | - | - | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | - | - | 4 |
+| oak_fence_gate | - | - | - | - | - | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | 2 | - | 4 |
+| poppy | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | 4 |
+| cornflower | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | 4 |
+| dandelion | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | 4 |
+| allium | - | - | - | - | - | - | - | - | - | - | - | - | - | - | 4 | - | - | - | - | - | - | 4 |
+| soul_sand | - | - | - | - | - | - | - | - | - | - | - | - | 3 | - | - | - | - | - | - | - | - | 3 |
+| nether_wart | - | - | - | - | - | - | - | - | - | - | - | - | 3 | - | - | - | - | - | - | - | - | 3 |
+| stone_button | - | - | - | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | - | 2 |
+| crafting_table | - | - | - | - | - | - | - | - | - | - | - | 1 | 1 | - | - | - | - | - | - | - | - | 2 |
+| armor_stand | - | - | - | - | - | - | - | - | - | - | - | 1 | - | 1 | - | - | - | - | - | - | - | 2 |
+| red_bed | - | - | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | - | - | 2 |
+| lectern | - | - | - | - | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | 2 |
+| bed | - | - | - | - | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | 2 |
+| brewing_stand | - | - | - | - | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | 2 |
+| potion_bottles | - | - | - | - | - | - | - | - | - | - | - | - | 2 | - | - | - | - | - | - | - | - | 2 |
+| iron_door | - | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | 1 |
+| anvil | - | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | 1 |
+| smithing_table | - | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | 1 |
+| grindstone | - | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | 1 |
+| campfire | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | - | 1 |
+| smoker | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | - | 1 |
+| cake | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | - | 1 |
+| chopping_block | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | - | - | 1 |
+| enchanting_table | - | - | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | 1 |
+| cartography_table | - | - | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | 1 |
+| bell | - | - | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | - | 1 |
+| chain | - | - | - | - | - | - | - | - | - | - | - | - | - | 1 | - | - | - | - | - | - | - | 1 |
