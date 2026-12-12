@@ -836,3 +836,56 @@ def red_terracotta():
     t = solid((176, 64, 48))
     noise(t, rng, 6)
     return done(t)
+
+
+# ---------------------------------------------------------------- stone-brick variants / andesite / calcite
+def cracked_stone_bricks():
+    rng = rng_for('cracked_stone_bricks')
+    t = bricks((124, 124, 124), (82, 82, 84), rng_for('stone_bricks'),
+               row_h=8, brick_w=16, offset=8, amp=6, hi=14, lo=-12)
+    crack(t, rng, (70, 70, 72), n=3)
+    return done(t)
+
+
+def mossy_stone_bricks():
+    rng = rng_for('mossy_stone_bricks')
+    t = bricks((128, 128, 128), (82, 82, 84), rng_for('stone_bricks'),
+               row_h=8, brick_w=16, offset=8, amp=6, hi=14, lo=-12)
+    yy, xx = np.mgrid[0:N, 0:N]
+    for _ in range(7):                      # moss patches, heavier toward the bottom
+        cy, cx = rng.uniform(4, N), rng.uniform(0, N)
+        r = rng.uniform(1.5, 3.2)
+        m = (yy - cy) ** 2 + (xx - cx) ** 2 <= r * r
+        t[m, :3] = np.array([(88, 112, 58), (104, 128, 66), (76, 98, 50)][rng.integers(3)])
+    noise(t, rng, 4)
+    return done(t)
+
+
+def andesite():
+    """Natural andesite: mid grey with lighter and darker speckle."""
+    rng = rng_for('andesite')
+    t = blobs((134, 134, 136), [(150, 150, 152), (114, 114, 116), (124, 124, 126),
+                                (160, 160, 160)], rng, count=16, rmin=0.8, rmax=1.8)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def polished_andesite():
+    """Smooth mid grey with a darker bevelled border and faint flecks."""
+    return done(_flecked_polished((140, 143, 142), [(118, 120, 120), (156, 158, 158),
+                                                     (126, 128, 128)], 'polished_andesite',
+                                  edge=-30, count=18))
+
+
+def calcite():
+    """Near-white with soft grey veins (no border)."""
+    rng = rng_for('calcite')
+    t = solid((224, 226, 222))
+    noise(t, rng, 5)
+    for _ in range(4):
+        r, c = rng.integers(0, N, 2)
+        for _ in range(rng.integers(4, 9)):
+            t[r % N, c % N, :3] -= 22
+            r += rng.integers(0, 2)
+            c += 1
+    return done(t)
