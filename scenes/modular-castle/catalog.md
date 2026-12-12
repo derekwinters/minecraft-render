@@ -263,7 +263,7 @@ z 0). Local x and z from that cell.
 | Gable windows | both gables (x = 1, x = 13), z 4..5, y 13..15, surround (A): jambs z 3 and 6, head y 16 |
 | Buttresses | stone, at x 1, 5, 9, 13 on z 0 (front) and z 9 (back): y 0..7 with a stair cap at y 8 |
 | Roof | steep slate gable, ridge along x, 1 eaves and 1 verge overhang, from y 12, ridge row y 19 |
-| Chimneys | 2 stacks on the back slope at (x 4, z 7) and (x 10, z 7), up to 1 above the ridge, slab caps |
+| Chimneys | 2 stacks on the back slope at (x 5, z 7) and (x 10, z 7), up to 1 above the ridge, slab caps; the west stack is in line with the fire at x 5 |
 
 ### Curtain segment (`kit.curtain`), replaces the wall bay
 
@@ -289,7 +289,7 @@ segment's g. Columns inside a tower or the gatehouse are left to that piece.
 | Footprint | 7 x 7 on the ward corner: **local -3..3** on both axes (3 rows project outward on both faces, 1 row stands proud of the curtain's inner face) |
 | Base level | the lower g of its two curtain segments |
 | Walls | 2 storeys: y 0..11, deck at 12 (walls to g+11); 3 storeys (y 0..17, deck 18) where the two segments differ by 6 |
-| Floors | 2-thick slabs at 4..5, 10..11 (deck) (and 16..17); ladder in an outer corner (internal stair) |
+| Floors | 2-thick slabs at 4..5, 10..11 (deck) (and 16..17); ladder in an outer corner (internal stair), through every slab and the deck slab, so it comes out on the deck |
 | Walk doors | 2 wide (d 1..2) x 3 high at each segment's g + 6, in the tower's inner wall where the curtain meets it (u 3, or u 12 at a cell side's end) |
 | Ground door | **1 wide**, dark oak, in the inner corner block (u 3, d 3 of the lower segment's frame) at the base level, facing along that segment's lane; a 1-block passage through the proud wall row (u 2, d 3) leads to the landing; chiseled lintel at y 2; the spec's 3 clear rows in front of it are cut to the base level. No lobby in the curtain |
 | Base batter + base course (A) | accent stair ring one block out at y 0 (high side to the wall; left open in front of the ground door), accent full blocks in the wall's bottom row |
@@ -305,7 +305,7 @@ than 48, never on a side planned to be pushed out.
 |---|---|
 | Footprint | 5 along the wall (local 14..15 of one cell + 0..2 of the next) x 6 deep (d -3..2: projects 3, inner face flush with the curtain's inner face) |
 | Walls | y 0..11, deck at 12 (g+11 / g+12); one storey more (deck 18) where the curtain steps 6 across it, standing from the lower g |
-| Floors | 2-thick slabs at 4..5 and 10..11 (and 16..17); ladder inside |
+| Floors | 2-thick slabs at 4..5 and 10..11 (and 16..17); ladder inside, through the deck slab to the deck |
 | Walk doors (A surround) | 2 wide (d 1..2) x 3 high in both side faces at each segment's walk level; accent jamb at d 0 and accent head row over the door |
 | Ground door (A surround) | 2 wide, centred on the inner face (u 15..16), y 0..1; accent jambs u 14 and 17 and head y 2 |
 | String course (B) | the top wall row (deck level) all round |
@@ -317,8 +317,9 @@ than 48, never on a side planned to be pushed out.
 | Item | Value |
 |---|---|
 | Nave | 7 (x) x 12 (z), at x 1..7, z 3..14 |
-| Nave walls | 6 rows, y 0..5 (one storey) |
+| Nave walls | 6 rows, y 0..5 (one storey); open to the roof (no cap row) |
 | Nave door | front gable z = 3, x 4 (1 wide), y 0..1, chiseled lintel at y 2 |
+| Tower door | from the nave: z 4, through the nave's east wall (x 7) and the tower's west face (x 8), y 0..1; dark oak door in the tower face, chiseled lintel at y 2 |
 | Nave windows | west wall x = 1 at z 6, 9, 12; east wall x = 7 at z 9, 12; glass y 2..4 |
 | Rose windows | both gables (z 3, z 14): x 3..5 at y 7, x 4 at y 8 |
 | Nave roof | steep slate gable, ridge along z, 1 eaves and 1 verge overhang, from y 6 |

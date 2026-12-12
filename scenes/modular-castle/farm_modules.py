@@ -157,7 +157,7 @@ def compare_sheet(results):
 def site_world():
     """The vision castle with the farm plots of SITE on the hill.
     Returns (w, ground, info); K.weather is applied."""
-    w, ground, info = V.build()
+    w, ground, info, _own = V.build()
     placed = {}
     for key, (i, j, g) in SITE.items():
         fn, (nx, nz) = builders()[key]

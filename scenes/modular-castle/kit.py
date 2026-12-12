@@ -168,6 +168,8 @@ HALL_WIN = (2, 6, 10)       # window x offsets from the hall corner
 HALL_WIN_Y, HALL_WIN_H = 2, 7   # tall windows: g + 2 .. g + 8, head at g + 9
 HALL_BUTT = (0, 4, 8, 12)   # buttress x offsets (front and back)
 HALL_BUTT_H = 8             # buttress rows (stair cap on top)
+HALL_CHIMNEY_W = 4          # west stack x offset (local x 5), in line with the
+                            # interiors thread's fire at x 5 (stated by the interiors thread)
 
 # Curtain and wall towers: connections_and_foundations.md (v4); all ESTIMATE.
 # kit.py is the canonical builder for the vision; outer_wall.py (connections
@@ -517,6 +519,7 @@ def great_hall(w, cx0, cz0, g, p, door='+x'):
     z0, z1 = cz0 + 1, cz0 + HALL_D
     top = g + HALL_H - 1
     S.box(w, x0, x1, z0, z1, g, top, BODY)
+    w.clear(x0 + 1, top, z0 + 1, x1 - 1, top, z1 - 1)        # no cap: open to the roof
     band(w, x0, x1, z0, z1, g, BASE)
     band(w, x0, x1, z0, z1, g + 1, a['full'])                 # sill course
     band(w, x0, x1, z0, z1, top, a['full'])                   # eaves course
@@ -562,8 +565,9 @@ def great_hall(w, cx0, cz0, g, p, door='+x'):
             w.put(xg, top + 5, z, a['full'])
     w.fill(x1 - 3, top + 1, z1 - 1, x1 - 3, ridge + 1, z1 - 1, BODY)     # chimney
     w.put(x1 - 3, ridge + 2, z1 - 1, TRIM_SLAB)
-    w.fill(x0 + 3, top + 1, z1 - 1, x0 + 3, ridge + 1, z1 - 1, BODY)
-    w.put(x0 + 3, ridge + 2, z1 - 1, TRIM_SLAB)
+    xw = x0 + HALL_CHIMNEY_W                      # west stack, over the fire
+    w.fill(xw, top + 1, z1 - 1, xw, ridge + 1, z1 - 1, BODY)
+    w.put(xw, ridge + 2, z1 - 1, TRIM_SLAB)
     return dict(
         at=(x0 + 4.5, top, z0), top=top, ridge=ridge, box=(x0, x1, z0, z1),
         door=(xd, zm),
@@ -697,10 +701,11 @@ def _tower_shell(w, box, gb, n, ladder_wall):
     for k in range(1, n + 1):
         for y in slab_rows(gb, k):
             w.fill(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1, FLOOR_MAT)
-    # internal stair (ladder) in an inner corner, through the floors below the deck
+    # internal stair (ladder) in an inner corner, through every floor and the
+    # deck slab, so it comes out on the deck
     lx, lz = {'-x': (x0 + 1, z0 + 1), '+x': (x1 - 1, z1 - 1),
               '-z': (x1 - 1, z0 + 1), '+z': (x0 + 1, z1 - 1)}[ladder_wall]
-    for y in range(gb, top - SLAB + 1):
+    for y in range(gb, top + 1):
         w.put(lx, y, lz, 'ladder', wall=ladder_wall)
     return top
 
@@ -892,6 +897,7 @@ def chapel(w, cx0, cz0, g, p):
     ntop = g + nh - 1
     # nave
     S.box(w, nx0, nx1, nz0, nz1, g, ntop, BODY)
+    w.clear(nx0 + 1, ntop, nz0 + 1, nx1 - 1, ntop, nz1 - 1)   # no cap: open to the roof
     for y in (g, g + 1):
         band(w, nx0, nx1, nz0, nz1, y, a['full'])
     for z in range(nz0 + 3, nz1 - 1, 3):
@@ -924,6 +930,12 @@ def chapel(w, cx0, cz0, g, p):
     for y in (g, g + 1):                                         # base course
         for x, z in edge:
             w.put(x, y, z, a['full'])
+    # door from the nave into the tower: through the nave's east wall and the
+    # tower's west face at the tower's middle row (2 thick), chiseled lintel
+    mid, midz = tx0 + n // 2, tz0 + n // 2
+    w.clear(nx1, g, midz, tx0, g + 1, midz)
+    w.door(tx0, g, midz, DOOR, facing='-x', hinge='left')
+    w.put(tx0, g + 2, midz, FEATURE)
     # bell stage = top storey: sill course at its floor (secondary), framed
     # openings at floor + 1, + 2 and a lintel course at floor + 3 (primary),
     # top course (primary)
