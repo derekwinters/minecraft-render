@@ -889,3 +889,44 @@ def calcite():
             r += rng.integers(0, 2)
             c += 1
     return done(t)
+
+
+# ---------------------------------------------------------------- clay / mud bricks, cut stone
+def red_bricks():
+    """Clay bricks: small red-brown bricks in pale grey mortar, 4 rows."""
+    rng = rng_for('red_bricks')
+    t = bricks((150, 74, 60), (176, 166, 156), rng, row_h=4, brick_w=8, offset=4,
+               amp=7, hi=14, lo=-14)
+    return done(t)
+
+
+def mud_bricks():
+    """Packed mud bricks: warm tan, long bricks, darker mortar."""
+    return done(bricks((140, 110, 82), (104, 80, 60), rng_for('mud_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=5, hi=10, lo=-10))
+
+
+def chiseled_stone_bricks():
+    """Stone with a carved ring motif inside a raised border."""
+    t = bordered((126, 126, 126), rng_for('chiseled_stone_bricks'), edge=-30)
+    draw_mask(t, ['..######..',
+                  '.#......#.',
+                  '#..####..#',
+                  '#.#....#.#',
+                  '#.#....#.#',
+                  '#.#....#.#',
+                  '#.#....#.#',
+                  '#..####..#',
+                  '.#......#.',
+                  '..######..'], color=(84, 84, 86), origin=(3, 3))
+    return done(t)
+
+
+def smooth_stone():
+    """Smooth stone: flat light grey with a darker edge band."""
+    rng = rng_for('smooth_stone')
+    t = solid((158, 158, 158))
+    noise(t, rng, 3)
+    t[0, :, :3] -= 30; t[-1, :, :3] -= 30
+    t[:, 0, :3] -= 30; t[:, -1, :3] -= 30
+    return done(t)
