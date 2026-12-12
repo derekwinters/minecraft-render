@@ -265,3 +265,23 @@ block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
 block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
                       'bar': T.log_side}, shape='banner', opaque=False)
 block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
+
+# --------------------------------------------------------------- diorite / amethyst / purple glass
+block('diorite', T.diorite)
+block('diorite_wall', T.diorite, shape='wall')
+block('amethyst_block', T.amethyst_block)
+block('amethyst_cluster', T.amethyst_cluster, shape='cross', opaque=False, outline=False)
+block('purple_stained_glass', T.purple_glass, translucent=True, opaque=False, outline=False)
+block('purple_stained_glass_pane', T.purple_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+
+# --------------------------------------------------------------- enchanting room furniture
+block('bookshelf', {'side': T.bookshelf_side, 'top': T.oak_planks})
+block('enchanting_table', {'top': T.enchanting_table_top, 'side': T.enchanting_table_side,
+                           'bottom': T.enchanting_table_side, 'book': T.book},
+      shape='enchanting_table', opaque=False)
+block('lectern', {'all': T.oak_planks, 'book': T.book}, shape='lectern', opaque=False)
+block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
+block('bell', {'all': T.bell_body, 'beam': T.iron_dark}, shape='bell', opaque=False)
+block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_side},
+      shape='chest', opaque=False)

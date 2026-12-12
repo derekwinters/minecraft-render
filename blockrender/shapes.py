@@ -407,11 +407,57 @@ def s_banner(world, pos, b, mat, cam):
     return q
 
 
+def s_enchanting_table(world, pos, b, mat, cam):
+    """Enchanting table: a 3/4-height block with a small book hovering above."""
+    q = box(world, pos, mat, b, (0, 0, 0), (1, .75, 1), cull=False)
+    q += box(world, pos, mat, b, (.3, .86, .38), (.7, .98, .62), tex=mat.texture('book'),
+             cull=False)
+    return q
+
+
+def s_ladder(world, pos, b, mat, cam):
+    """Ladder: a thin rail-and-rung panel against the `wall` side of its cell."""
+    w = b.get('wall', '+z')
+    t = 1 / 16
+    lo, hi = {'+z': ((0, 0, 1 - t), (1, 1, 1)), '-z': ((0, 0, 0), (1, 1, t)),
+              '+x': ((1 - t, 0, 0), (1, 1, 1)), '-x': ((0, 0, 0), (t, 1, 1))}[w]
+    return box(world, pos, mat, b, lo, hi, cull=False, outline=False)
+
+
+def s_bell(world, pos, b, mat, cam):
+    """Bell hanging from the block above: crown, flared body and lip."""
+    q = box(world, pos, mat, b, (.44, .8, .44), (.56, 1, .56), tex=mat.texture('beam'),
+            cull=False)
+    q += box(world, pos, mat, b, (.31, .3, .31), (.69, .8, .69), cull=False)
+    q += box(world, pos, mat, b, (.25, .18, .25), (.75, .32, .75), cull=False)
+    return q
+
+
+def s_lectern(world, pos, b, mat, cam):
+    """Lectern: base plate, post and a reading top with an open book."""
+    q = box(world, pos, mat, b, (0, 0, 0), (1, .125, 1))
+    q += box(world, pos, mat, b, (.3, .125, .3), (.7, .78, .7), cull=False)
+    q += box(world, pos, mat, b, (0, .78, .06), (1, .92, .94), cull=False)
+    q += box(world, pos, mat, b, (.12, .92, .2), (.88, .98, .8), tex=mat.texture('book'),
+             cull=False)
+    return q
+
+
+def s_chest(world, pos, b, mat, cam):
+    """Chest: slightly inset box; the latch texture goes on the `facing` side."""
+    f = b.get('facing', '-z')
+    ft = {k: mat.texture('front' if k == f else ('top' if k in ('+y', '-y') else 'side'))
+          for k in DIRS}
+    return box(world, pos, mat, b, (1 / 16, 0, 1 / 16), (15 / 16, 14 / 16, 15 / 16),
+               face_tex=ft, cull=False)
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
-    'banner': s_banner,
+    'banner': s_banner, 'enchanting_table': s_enchanting_table, 'ladder': s_ladder,
+    'bell': s_bell, 'lectern': s_lectern, 'chest': s_chest,
 }
 
 

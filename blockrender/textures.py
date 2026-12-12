@@ -1000,3 +1000,158 @@ def barrel_top():
     t[(d > 7.2)] = t[(d > 7.2)] * 0.85
     t[7:9, 7:9, :3] = (40, 28, 18)
     return done(t)
+
+
+# ---------------------------------------------------------------- diorite / amethyst / purple glass
+def diorite():
+    """Natural diorite: off-white with dark grey speckle (no border)."""
+    rng = rng_for('diorite')
+    t = blobs((206, 206, 208), [(150, 150, 154), (176, 176, 180), (226, 226, 228),
+                                (128, 128, 132)], rng, count=22, rmin=0.6, rmax=1.4)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def amethyst_block():
+    """Faceted purple crystal: diagonal facets in light and dark violet."""
+    rng = rng_for('amethyst_block')
+    t = solid((140, 96, 196))
+    yy, xx = np.mgrid[0:N, 0:N]
+    facet = ((xx + yy) // 4 + (xx - yy) // 5) % 3
+    t[..., :3] += np.where(facet[..., None] == 0, 22, np.where(facet[..., None] == 1, -4, -20))
+    noise(t, rng, 6)
+    for _ in range(7):
+        r, c = rng.integers(0, N, 2)
+        t[r, c, :3] = (214, 186, 246)
+    t[0, :, :3] -= 18; t[:, 0, :3] -= 12
+    return done(t)
+
+
+def amethyst_cluster():
+    """Crystal spikes on a clear background (cross sprite)."""
+    t = np.zeros((N, N, 4), np.float32)
+    for c0, h, w in ((3, 9, 2), (7, 13, 3), (11, 8, 2), (5, 6, 1), (13, 5, 1)):
+        for r in range(N - h, N):
+            k = max(1, round(w * (r - (N - h) + 2) / (h + 2)))
+            for c in range(c0 - k // 2, c0 - k // 2 + k):
+                if 0 <= c < N:
+                    t[r, c, :3] = (176, 130, 230) if c == c0 - k // 2 else (128, 82, 186)
+                    t[r, c, 3] = 255
+        t[N - h, c0, :3] = (232, 210, 252)
+    return done(t)
+
+
+def purple_glass():
+    """Purple stained glass: tinted translucent field with a bright frame."""
+    t = solid((150, 70, 200), alpha=120)
+    t[0, :, 3] = t[-1, :, 3] = 230
+    t[:, 0, 3] = t[:, -1, 3] = 230
+    t[0, :, :3] = t[-1, :, :3] = (196, 140, 236)
+    t[:, 0, :3] = t[:, -1, :3] = (196, 140, 236)
+    for i in range(4):
+        t[3 + i, 9 - i, 3] = 200; t[3 + i, 9 - i, :3] = (232, 206, 255)
+        t[9 + i, 12 - i, 3] = 180; t[9 + i, 12 - i, :3] = (232, 206, 255)
+    return done(t)
+
+
+# ---------------------------------------------------------------- enchanting furniture
+def bookshelf_side():
+    """Two shelves of coloured book spines in an oak frame."""
+    rng = rng_for('bookshelf_side')
+    t = solid((162, 130, 78))
+    noise(t, rng, 5)
+    t[0, :, :3] = t[-1, :, :3] = (110, 82, 46)
+    t[7:9, :, :3] = (126, 96, 56)
+    cols = [(150, 46, 40), (52, 80, 140), (60, 120, 64), (170, 140, 70), (110, 60, 120),
+            (90, 64, 44)]
+    for r0, r1 in ((1, 6), (9, 14)):
+        c = 1
+        while c < 15:
+            w = int(rng.integers(1, 3))
+            col = np.array(cols[rng.integers(len(cols))], np.float32)
+            top = r0 + int(rng.integers(0, 2))
+            t[top:r1 + 1, c:min(c + w, 15), :3] = col + rng.uniform(-10, 10)
+            t[top, c:min(c + w, 15), :3] += 30
+            c += w + (1 if rng.random() < 0.25 else 0)
+    t[:, 0, :3] = t[:, -1, :3] = (110, 82, 46)
+    return done(t)
+
+
+def enchanting_table_top():
+    """Red cloth top with dark corners and a pale centre diamond."""
+    rng = rng_for('enchanting_table_top')
+    t = solid((150, 30, 36))
+    noise(t, rng, 6)
+    t[0, :, :3] = t[-1, :, :3] = t[:, 0, :3] = t[:, -1, :3] = (30, 22, 40)
+    for r, c in ((1, 1), (1, 13), (13, 1), (13, 13)):
+        t[r:r + 2, c:c + 2, :3] = (40, 30, 52)
+    yy, xx = np.mgrid[0:N, 0:N]
+    t[(abs(yy - 7.5) + abs(xx - 7.5)) <= 3, :3] = (110, 220, 210)
+    t[(abs(yy - 7.5) + abs(xx - 7.5)) <= 1.5, :3] = (220, 250, 245)
+    return done(t)
+
+
+def enchanting_table_side():
+    """Obsidian base with a red cloth band along the top."""
+    rng = rng_for('enchanting_table_side')
+    t = solid((30, 22, 42))
+    noise(t, rng, 6)
+    for _ in range(10):
+        r, c = rng.integers(6, 16), rng.integers(0, 16)
+        t[r, c, :3] = (84, 56, 120)
+    t[4:8, :, :3] = (150, 30, 36)
+    t[4, :, :3] += 24
+    t[7, :, :3] -= 30
+    return done(t)
+
+
+def book():
+    """Closed book: red-brown cover with pale page edge."""
+    t = solid((120, 46, 30))
+    t[6:10, :, :3] = (236, 226, 196)
+    t[:, 0:2, :3] = (90, 32, 22)
+    return done(t)
+
+
+def ladder():
+    """Two rails and four rungs on a clear background."""
+    t = np.zeros((N, N, 4), np.float32)
+    for c in (2, 3, 12, 13):
+        t[:, c, :3] = (130, 98, 54) if c in (2, 12) else (104, 76, 40)
+        t[:, c, 3] = 255
+    for r in (1, 5, 9, 13):
+        t[r:r + 2, 4:12, :3] = (150, 116, 66)
+        t[r + 1, 4:12, :3] = (112, 84, 46)
+        t[r:r + 2, 4:12, 3] = 255
+    return done(t)
+
+
+def bell_body():
+    """Polished gold bell metal with a darker band."""
+    rng = rng_for('bell_body')
+    t = solid((224, 182, 64))
+    noise(t, rng, 5)
+    t[:, 2:4, :3] += 24
+    t[11:13, :, :3] -= 40
+    return done(t)
+
+
+def chest_side():
+    """Oak chest side: planks with a dark lid seam."""
+    rng = rng_for('chest_side')
+    t = solid((160, 112, 52))
+    noise(t, rng, 6)
+    for r in (4, 9, 14):
+        t[r, :, :3] -= 22
+    t[0, :, :3] = t[-1, :, :3] = t[:, 0, :3] = t[:, -1, :3] = (84, 56, 28)
+    t[5:7, :, :3] = (70, 48, 26)
+    return done(t)
+
+
+def chest_front():
+    """Chest side with an iron latch on the lid seam."""
+    t = chest_side().astype(np.float32)
+    t[4:9, 6:10, :3] = (170, 170, 176)
+    t[4, 6:10, :3] = (210, 210, 214)
+    t[8, 6:10, :3] = (96, 96, 102)
+    return done(t)
