@@ -107,7 +107,7 @@ z 24 + 16 j, 16 x 16):
 |---|---|---|---|---|
 | **Back** (z 72..87) | Open (golem vault / storage?) | Enchanting tower J, 11 x 11 | Open (chapel?) | Open (orchard / bee yard?) |
 | **Row 3** (z 56..71) | Open (great hall with row 4?) | Kitchen house | Tall tower house | Open (armoury / second stable?) |
-| **Row 2** (z 40..55) | Open (barracks?) | Workshop over vault U, 12 x 12 | Fountain plot | Stable, 4 stalls |
+| **Row 2** (z 40..55) | Open (barracks?) | Workshop over vault U, 12 x 12 | Fountain plot | Stable range, 3 stalls (with the paddock: one 2-plot module) |
 | **Front** (z 24..39) | Open (lava house?) | Open (store house?) | Gate court + gatehouse | Horse paddock (with the stable: one 2-plot module) |
 
 | Piece | Where (world x, z) | Colourway |
@@ -116,7 +116,7 @@ z 24 + 16 j, 16 x 16):
 | Corner towers FL / FR / BR / BL (8 x 8) | x 20..27 / 84..91, z 20..27 / 84..91 | light / dark / light / dark |
 | Seam towers left / right / back (4 wide) | left x 20..25, z 54..57; right x 86..91, z 54..57; back x 54..57, z 86..91 | light / dark / dark |
 | Gate court | usable x 58..69, z 26..37 | - |
-| Stable + horse paddock | stable x 74..85, z 42..53; paddock fence x 74..85, z 28..41 | - |
+| Stable range + open paddock | range x 74..85, z 49..53; paddock fence x 74..85, z 28..48 | - |
 | Workshop over vault U, 12 x 12 | x 42..53, z 42..53; vault x 40..55, z 40..55 to g-9 | dark |
 | Fountain plot | basin x 61..66, z 45..50 in the plot's paving | light |
 | Kitchen house | x 42..53, z 58..65; yard z 66..69 | dark |
@@ -609,17 +609,24 @@ Replaces the short tower house in the ward (USER). ESTIMATE sizes.
 | Garden / well | none (USER); the fountain plot is across the lane |
 | Vision | plot (1, 1): x 42..53, z 42..53, double door on the front lane (x 47..48, z 42). `vision_front.png` |
 
-### Stable, 4 stalls + horse paddock, 2 plots (v9, `vision_modules.stable_paddock`)
+### Stable range, 3 stalls + open paddock, 2 plots (v10, `vision_modules.stable_paddock`)
+
+Derek (USER): "Make the stable a little smaller, maybe 3 or 4 stalls, so
+there is more open space for the horses too." and "for the stable I want
+more open space. the stables can be relatively small."
 
 | Item | Value |
 |---|---|
-| Plots | one 2-plot module: paddock on the front plot, stable on the back plot (module-local z 0..31) |
-| Stable | 12 x 12 (local x 2..13, z 18..29), 6 high + hay loft, steep slate gable along z; stone-brick gable ends, cobblestone base course |
-| Stalls | **4** (USER: "3 or 4"), 3 x 3 clear, 2 each side of a **2-wide aisle** with double doors at both ends; each: fence + gate, hay bale, water cauldron |
-| Other rooms | tack corner (chests, barrels, armour stand), feed bay with hay and the ladder to the loft; hay door + hoist beam on the front gable |
-| Paddock | fenced 12 x 14 (x 2..13, z 4..17), 2-wide gate to the lane, cauldron trough, field shelter (spruce posts, slab roof), hay; the right curtain closes its east side; the corner tower's door row stays clear outside the fence |
+| Plots | one 2-plot module (usable 12 x 28, module-local x 2..13, z 2..29, no seam inside): a compact range along the back edge, the rest one open paddock |
+| Stable range | **12 x 5** (local x 2..13, z 25..29), single storey + hay loft (floor at g+3, 3 clear in the stalls); low slate gable along x (ridge g+7, top g+8), front eave 1 out over the stall gates, back eave flush (nothing over the lane); stone-brick end and back walls on a cobblestone base course, stone-brick gable triangles; open timber front (spruce log posts + lintel, plank loft front) |
+| Stalls | **3** (USER: "3 or 4", "relatively small"), each **2 x 3 clear** (the Minecraft horse stall; a horse is 1.4 wide), in one row along the back wall; spruce fence dividers; each opens straight onto the paddock through **2 fence gates** (half-doors, 2 wide so a horse fits through); hay bale + water cauldron at the back, a small window, a hanging lantern. 2 horses stalled |
+| Tack | tack bay 1 x 3 at the west end behind a plank partition: dark oak door onto the paddock, ladder up to the loft just inside, armour stand, chest + barrel |
+| Loft | spruce plank floor over the stalls and tack bay, hay stacked along the back; hay door (fence gate, chiseled head) in the west gable onto the lane |
+| Paddock | one open paddock **11 x 20 inside the fence** (x 3..13, z 5..24; 220 cells, 210 free at ground level), fenced on the front (z 4) and west (x 2); the right curtain closes the east side; runs right up to the stall gates. 2-wide gate in the west fence onto the lane (z 9..10, lanterns either side); water trough (3 cauldrons against the curtain side, x 13, z 14..16); covered hay rack on the front fence (3 hay, spruce posts, slab roof); 2 shade oaks (x 6, z 17 and x 10, z 9); worn coarse dirt in front of the stalls; 3 horses out. The v9 field shelter is gone (the range's eave and the trees give shade) |
+| Corner tower | the front-right corner tower's door row (z 3) stays clear outside the fence |
 | Walk link | none (not wall-attached) |
-| Vision | plots (3, 0) + (3, 1): stable x 74..85, z 42..53; paddock fence x 74..85, z 28..41. `vision_stable.png` |
+| Blocks | 374 (terrain and trees excluded; v9: 1,100): 82 stone bricks (all kinds), 20 cobblestone, 72 slate (60 stairs + 12 tiles), 22 spruce logs, 52 spruce planks, 22 smooth stone, 30 oak fence + 2 gates, 10 spruce fence + 7 gates, 6 cauldrons, 20 hay, 7 lanterns |
+| Vision | plots (3, 0) + (3, 1): range x 74..85, z 49..53; paddock fence x 74..85, z 28..48. `vision_stable.png` |
 
 ### Fountain plot, one plot (v9, `vision_modules.fountain_plot`)
 

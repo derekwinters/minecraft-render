@@ -1,4 +1,4 @@
-"""Modular castle vision v9: the one-plot modules (build-specific builders).
+"""Modular castle vision v9/v10: the one-plot modules (build-specific builders).
 
 Each builder draws one module in its own PLOT-LOCAL frame: x and z 0..15 is
 the 16 x 16 plot, 2..13 the 12 x 12 usable area (USER: 2-block border on
@@ -12,9 +12,10 @@ unless marked USER.
   kitchen_house  rooms.kitchen (12 x 8, loft, worker room) as a kit house on
                one plot, with a kitchen yard behind; replaces the short tower
                house (USER)
-  stable_paddock  4-stall stable (12 x 12) on one plot + a horse paddock on
-               the next, one two-plot module (USER: "3 or 4 stalls, so there
-               is more open space for the horses")
+  stable_paddock  compact 3-stall stable range (12 x 5) along the back edge
+               of a two-plot module, the rest one open paddock the stalls open
+               onto (USER: "3 or 4 stalls, so there is more open space for the
+               horses", "the stables can be relatively small")
   fountain_plot  a separate fountain plot instead of the well (USER)
   open_plot    a staked, empty plot (USER: "leave a few plots open")
 """
@@ -268,142 +269,181 @@ def kitchen_house(cw=KITCHEN_CW):
 
 
 # ================================================================ stable + paddock
-# The module is two plots in a column: local z 0..15 = the paddock plot (front),
-# z 16..31 = the stable plot (back); one module, so the borders between them
-# (z 14..17) are usable: usable x 2..13, z 2..29 (12 x 28).
-ST_Z0 = PLOT + U0           # stable building on the back plot's usable area: z 18..29
-ST_W = ST_D = 12            # ESTIMATE: 12 x 12 (the whole usable area of its plot)
-STALL = R.STALL             # function-rooms brief: stalls 3 x 3 clear
-ST_STALLS = 4               # USER: "a little smaller, maybe 3 or 4 stalls" -> 4
-ST_AISLE = (4, 5)           # interior ix of the aisle: 2 wide (3 + fence + 2 + fence + 3 = 10)
-ST_FENCE = (3, 6)           # stall-front fences (gates in the middle of each stall)
-ST_ROWS = ((0, 2), (4, 6))  # interior iz of the two stalls per side; divider iz 3
-ST_ROOM = (7, 9)            # interior iz of the tack corner (west) and feed bay (east)
-ST_LADDER = (9, 9)          # feed bay ladder against the east wall
+# The module is two plots in a column: local z 0..15 = the front plot, z 16..31 =
+# the back plot; one module, so the borders between them (z 14..17) are usable:
+# usable x 2..13, z 2..29 (12 x 28). v10 (USER: "for the stable I want more open
+# space. the stables can be relatively small."): a compact stable range along the
+# back edge, the rest one open paddock that the stalls open straight onto.
+ST_X0, ST_X1 = U0, U1       # ESTIMATE: range 12 long (x 2..13), the module's full width
+ST_Z0, ST_Z1 = 25, 29       # ESTIMATE: 5 deep (front post row z 25, back wall z 29 on the
+                            # back plot's last usable row); world z 49..53
+ST_W = ST_X1 - ST_X0 + 1    # 12
+ST_D = ST_Z1 - ST_Z0 + 1    # 5
+ST_STALLS = 3               # USER: "3 or 4 stalls", "relatively small" -> 3
+ST_STALL_X = ((5, 6), (8, 9), (11, 12))   # ESTIMATE: stalls 2 wide x 3 deep clear (z 26..28),
+                                          # the Minecraft horse stall (a horse is 1.4 wide)
+ST_DIVIDERS = (7, 10)       # spruce fence dividers between the stalls
+ST_TACK_X = 3               # tack bay 1 x 3 at the west end, ladder to the loft inside the door
+ST_PARTITION_X = 4          # plank partition between the tack bay and stall 1
+ST_LOFT_Y = 3               # loft floor blocks at g+3: 3 clear in the stalls (horse 1.6 tall)
+ST_EAVE_Z = ST_Z0 - 1       # front eave 1 out over the stall gates (inside the usable area)
 PADDOCK = dict(             # ESTIMATE, module-local
-    z0=4,                   # fence row; z 2..3 stay clear: the path from the corner
+    z0=4,                   # front fence row; z 2..3 stay clear: the path from the corner
                             # tower's ground door to the lane runs there
+    z1=ST_Z0 - 1,           # open right up to the stall gates
     gate_z=(9, 10),         # 2-wide gate in the west fence, onto the lane
-    trough=[(5, 5), (6, 5), (7, 5)],     # cauldron trough along the south fence
-    shelter=(10, 12, 6, 9),              # field shelter x0, x1, z0, z1 (spruce posts, slab roof)
-    hay=[(3, 15, 2), (4, 15, 1), (3, 14, 1)],   # (x, z, height) hay stacks by the stable door
-    horses=[(5, 9, '+z'), (8, 13, '-x'), (11, 11, '-z')],
-    worn=13)                # coarse dirt every n-th cell (grazed ground)
+    trough=[(13, 14), (13, 15), (13, 16)],      # cauldron trough against the curtain side
+    rack=(5, 7, 5),         # hay rack x0..x1 at z 5 (on the front fence), posts at x0-1, x1+1
+    trees=[(6, 17, 3), (10, 9, 5)],             # (x, z, seed) oaks for shade
+    horses=[(4, 13, '+z'), (9, 21, '-x'), (11, 15, '+x')],
+    stall_horses=(0, 2),    # stalls with a horse in
+    worn=11)                # coarse dirt every n-th cell (grazed ground)
 
 
 def stable_paddock():
-    """4-stall stable (12 x 12) on the back plot + a fenced horse paddock on
-    the front plot, one two-plot module. The stable: stone shell (rooms.shell:
-    cobble base course, stone brick, steep slate gable along z), 2-thick
-    loft floor at g+4..5, hay loft under the roof, a hay door with a hoist
-    beam in the front gable. Inside: a 2-wide aisle front to back (doors at
-    both ends: into the paddock and onto the back lane), 2 stalls each side
-    (3 x 3 clear, fence fronts with gates, hay bale + water cauldron), a tack
-    corner and a feed bay with the ladder to the loft. Free-standing: its
-    east wall stands against the curtain's inner face but nothing is joined
-    to the curtain or the walk. Returns (world, info) at g 0."""
+    """Compact stable range (12 x 5, 3 stalls) along the back edge of a two-plot
+    module + one open fenced paddock (12 x 21 inside the fence line) in front
+    of it. The range: stone-brick end walls and back wall on a cobblestone base
+    course, an open timber front (spruce log posts and lintel) where each stall
+    opens onto the paddock through two fence gates (the half-doors), a low slate
+    gable along x with the front eave over the gates, a hay loft over the stalls
+    (floor at g+3) with a hay door in the west gable onto the lane. Inside: 3
+    stalls 2 x 3 clear (fence dividers, hay bale + water cauldron at the back),
+    a 1-wide tack bay at the west end (door, ladder to the loft, armour stand,
+    chest). The paddock: fence on the front and west (the curtain closes the
+    east), 2-wide gate onto the lane, cauldron trough, covered hay rack, two
+    shade oaks. Free-standing: nothing is joined to the curtain. Returns
+    (world, info) at g 0."""
+    import farm_kit as F
     w = World()
     g = 0
-    H = K.STOREY
-    wins = [('left', iz, g + 1) for iz in (1, 5)]
-    t, ridge = R.shell(w, U0, ST_Z0, ST_W, ST_D, g, H, slabs=(1,), roof_axis='z',
-                       windows=wins)
-    ax0, ax1 = ST_AISLE
-    for z in (t.z0, t.z1):                                # aisle doors, both ends
-        f = '-z' if z == t.z0 else '+z'
-        for ix, hinge in ((ax0, 'left'), (ax1, 'right')):
-            w.clear(t.X(ix), g, z, t.X(ix), g + 1, z)
-            w.door(t.X(ix), g, z, K.DOOR, facing=f, hinge=hinge)
-            w.put(t.X(ix), g + 2, z, K.FEATURE)
+    x0, x1, z0, z1 = ST_X0, ST_X1, ST_Z0, ST_Z1
+    loft = g + ST_LOFT_Y
+    # ---- shell: end walls + back wall (stone brick, cobble base course) up to g+4
+    for x in range(x0, x1 + 1):
+        w.put(x, g, z1, K.BASE)
+        w.fill(x, g + 1, z1, x, g + 4, z1, K.BODY)
+    for x in (x0, x1):
+        for z in range(z0, z1):
+            w.put(x, g, z, K.BASE)
+            w.fill(x, g + 1, z, x, g + 4, z, K.BODY)
+    w.fill(x0 + 1, g - 1, z0, x1 - 1, g - 1, z1 - 1, 'smooth_stone')
+    for sx0, sx1 in ST_STALL_X:                           # stall floors: bedding
+        w.fill(sx0, g - 1, z0 + 1, sx1, g - 1, z1 - 1, 'coarse_dirt')
+    # ---- open timber front (z0): posts, gates, lintel, plank loft front
+    for x in (ST_PARTITION_X,) + ST_DIVIDERS:
+        w.fill(x, g, z0, x, g + 2, z0, 'spruce_log')
+    for sx0, sx1 in ST_STALL_X:
+        for x in (sx0, sx1):
+            w.put(x, g, z0, 'spruce_fence_gate', facing='-z')
+    w.door(ST_TACK_X, g, z0, K.DOOR, facing='-z', hinge='left')
+    w.fill(x0 + 1, g + 2, z0, x1 - 1, g + 2, z0, 'spruce_log', axis='x')
+    for x in (ST_PARTITION_X,) + ST_DIVIDERS:
+        w.put(x, g + 2, z0, 'spruce_log')
+    w.fill(x0 + 1, g + 3, z0, x1 - 1, g + 4, z0, 'spruce_planks')
+    for x in (ST_PARTITION_X,) + ST_DIVIDERS:
+        w.fill(x, g + 3, z0, x, g + 4, z0, 'spruce_log')
+    # ---- inside
+    w.fill(ST_PARTITION_X, g, z0 + 1, ST_PARTITION_X, g + 2, z1 - 1, 'spruce_planks')
+    for x in ST_DIVIDERS:
+        for z in range(z0 + 1, z1):
+            w.put(x, g, z, 'spruce_fence')
     stalls = []
-    for fx, side in ((ST_FENCE[0], range(0, 3)), (ST_FENCE[1], range(7, 10))):
-        for iz0, iz1 in ST_ROWS:
-            for iz in range(iz0, iz1 + 1):
-                if iz == iz0 + 1:
-                    R.P(w, t, fx, g, iz, 'spruce_fence_gate', facing='+x')
-                else:
-                    R.P(w, t, fx, g, iz, 'spruce_fence')
-            back = side.start if side.start == 0 else side.stop - 1
-            R.P(w, t, back, g, iz0, 'hay_block')
-            R.P(w, t, back, g, iz1, 'cauldron', level=3, fill='water')
-            stalls.append((side.start, iz0))
-        for ix in list(side) + [fx]:                      # divider between the 2 stalls
-            R.P(w, t, ix, g, ST_ROWS[0][1] + 1, 'spruce_fence')
-    R.P(w, t, 0, g, 9, 'chest', facing='+x')              # tack corner (west)
-    R.P(w, t, 1, g, 9, 'chest', facing='-z')
-    R.P(w, t, 0, g, 7, 'barrel')
-    R.P(w, t, 0, g + 1, 7, 'barrel')
-    R.P(w, t, 2, g, 9, 'armor_stand', facing='-z')
-    for ix, iz, h in ((7, 9, 2), (8, 9, 1), (9, 7, 2), (7, 7, 1)):
-        for y in range(g, g + h):
-            R.P(w, t, ix, y, iz, 'hay_block')
-    lx, lz = ST_LADDER
-    loft = K.floor_level(g, 1)
-    for y in range(g, loft):
-        R.P(w, t, lx, y, lz, 'ladder', wall='+x')
-    for y in K.slab_rows(g, 1):
-        R.P(w, t, lx, y, lz, 'ladder', wall='+x')
-    for iz in (2, 7):                                     # aisle lanterns
-        R.P(w, t, ax0, g + 3, iz, 'lantern', hanging=True)
-    # loft: hay along both low sides, clear down the middle to the hay door
-    for iz in range(0, 10):
-        for ix in (0, 9):
-            if (ix, iz) != (lx, lz):
-                R.P(w, t, ix, loft, iz, 'hay_block')
-        if iz % 3 == 0:
-            R.P(w, t, 1, loft, iz, 'hay_block')
-    R.P(w, t, 8, loft, 5, 'hay_block')
-    hx = (t.X(ax0), t.X(ax1))                             # hay door in the front gable
-    for x in hx:
-        w.clear(x, loft, t.z0, x, loft + 1, t.z0)
-        w.put(x, loft, t.z0, 'spruce_fence_gate', facing='-z')
-        w.put(x, loft + 2, t.z0, K.FEATURE)
-    for z in (t.z0, t.z0 - 1):                            # hoist beam over the hay door
-        w.put(hx[0], loft + 3, z, 'spruce_log', axis='z')
-    w.put(hx[0], loft + 2, t.z0 - 1, 'chain')
-    # ---- the paddock on the front plot
+    for k, (sx0, sx1) in enumerate(ST_STALL_X):
+        w.put(sx0, g, z1 - 1, 'hay_block')
+        w.put(sx1, g, z1 - 1, 'cauldron', level=3, fill='water')
+        w.put(sx0, g + 1, z1, K.GLASS, axis='x')         # small window per stall
+        w.put(sx1, g + 2, z0 + 1, 'lantern', hanging=True)
+        stalls.append((sx0, sx1))
+    for k in PADDOCK['stall_horses']:
+        w.put(ST_STALL_X[k][0], g, z0 + 1, 'horse', facing='-z')
+    tx = ST_TACK_X                                        # tack bay
+    for y in range(g, loft + 1):
+        w.put(tx, y, z0 + 1, 'ladder', wall='-x')
+    w.put(tx, g, z0 + 2, 'armor_stand', facing='-z')
+    w.put(tx, g, z1 - 1, 'chest', facing='-z')
+    w.put(tx, g + 1, z1 - 1, 'barrel')
+    w.put(tx, g + 2, z0 + 2, 'lantern', hanging=True)
+    # ---- loft (floor at g+3, ladder hole at the tack bay), hay stacked at the back
+    for x in range(x0 + 1, x1):
+        for z in range(z0 + 1, z1):
+            if (x, z) != (tx, z0 + 1):
+                w.put(x, loft, z, 'spruce_planks')
+    for x in range(x0 + 2, x1):
+        w.put(x, loft + 1, z1 - 1, 'hay_block')
+        if x % 3 == 0:
+            w.put(x, loft + 2, z1 - 1, 'hay_block')
+        if x % 4 == 1:
+            w.put(x, loft + 1, z1 - 2, 'hay_block')
+    # ---- roof: low slate gable along x, ridge at z 27; front eave over the gates,
+    #      back eave flush with the back wall (nothing over the lane)
+    rows = [(ST_EAVE_Z, g + 4, '+z'), (z0, g + 5, '+z'), (z0 + 1, g + 6, '+z'),
+            (z0 + 2, g + 7, None), (z0 + 3, g + 6, '-z'), (z1, g + 5, '-z')]
+    for z, y, f in rows:
+        for x in range(x0, x1 + 1):
+            if f is None:
+                w.put(x, y, z, K.SLATE)
+            else:
+                w.put(x, y, z, K.ROOF, facing=f)
+    for x in (x0, x1):                                    # stone gable triangles
+        for z, y, f in rows:
+            if z0 <= z <= z1:
+                for yy in range(g + 5, y):
+                    w.put(x, yy, z, K.BODY)
+    ridge = g + 8
+    hz = z0 + 2                                           # hay door in the west gable
+    w.clear(x0, loft + 1, hz, x0, loft + 2, hz)
+    w.put(x0, loft + 1, hz, 'spruce_fence_gate', facing='-x')
+    w.put(x0, loft + 3, hz, K.FEATURE)
+    # ---- the paddock
     pd = PADDOCK
-    z0, z1 = pd['z0'], ST_Z0 - 1
-    x0, x1 = U0, U1                                       # x 13: the curtain closes the east
+    pz0, pz1 = pd['z0'], pd['z1']
     gates = set(pd['gate_z'])
-    for z in range(z0, z1 + 1):
+    for z in range(pz0, pz1 + 1):                         # west fence, gate onto the lane
         if z in gates:
             w.put(x0, g, z, 'oak_fence_gate', facing='+x')
         else:
             w.put(x0, g, z, 'oak_fence')
-    for x in range(x0 + 1, x1 + 1):
-        w.put(x, g, z0, 'oak_fence')
-    for x in range(x0 + 1, x1 + 1):                       # grazed ground
-        for z in range(z0 + 1, z1 + 1):
-            if (x * 7 + z * 3) % pd['worn'] == 0:
+    for x in range(x0 + 1, x1 + 1):                       # front fence (x 13: the curtain
+        w.put(x, g, pz0, 'oak_fence')                     # closes the east side)
+    for z in (min(gates) - 1, max(gates) + 1):
+        w.put(x0, g + 1, z, 'lantern')
+    w.put(x0, g + 1, pz0, 'lantern')
+    for x in range(x0 + 1, x1 + 1):                       # grazed ground, worn by the gates
+        for z in range(pz0 + 1, pz1 + 1):
+            if z >= pz1 - 1 or (x * 7 + z * 3) % pd['worn'] == 0:
                 w.put(x, g - 1, z, 'coarse_dirt')
     for x, z in pd['trough']:
         w.put(x, g, z, 'cauldron', level=3, fill='water')
-    sx0, sx1, sz0, sz1 = pd['shelter']
-    for x in (sx0, sx1):
-        for z in (sz0, sz1):
-            w.fill(x, g, z, x, g + 2, z, 'spruce_fence')
-    for x in range(sx0, sx1 + 1):
-        for z in range(sz0, sz1 + 1):
-            w.put(x, g + 3, z, 'spruce_slab')
-    w.fill(sx1, g, sz0 + 1, sx1, g, sz1 - 1, 'hay_block')
-    for x, z, h in pd['hay']:
-        for y in range(g, g + h):
-            w.put(x, y, z, 'hay_block')
+        w.put(x - 1, g - 1, z, 'coarse_dirt')
+    rx0, rx1, rz = pd['rack']                             # covered hay rack
+    for x in (rx0 - 1, rx1 + 1):
+        w.fill(x, g, rz, x, g + 1, rz, 'spruce_fence')
+    w.fill(rx0, g, rz, rx1, g, rz, 'hay_block')
+    w.fill(rx0 - 1, g + 2, rz, rx1 + 1, g + 2, rz, 'spruce_slab')
+    for tx_, tz_, seed in pd['trees']:
+        F.grow(w, tx_, g, tz_, 'oak', seed=seed)
     for x, z, f in pd['horses']:
         w.put(x, g, z, 'horse', facing=f)
-    for ix, iz in ((0, 4), (8, 1)):                       # 2 horses in the stalls
-        R.P(w, t, ix + 1, g, iz + 1, 'horse', facing='-z')
-    for z in (z0,):
-        w.put(x0, g + 1, z, 'lantern')
     K.weather(w)
-    return w, dict(g=g, frame=t, ridge=ridge, loft=loft, box=(t.x0, t.x1, t.z0, t.z1),
-                   stalls=stalls, n_stalls=len(stalls), ladder=(lx, lz),
-                   door=(t.X(ax0) + 1.0, g + 1, t.z0), back_door=(t.X(ax0) + 1.0, g + 1, t.z1 + 1),
-                   hay_door=(hx[0] + 1.0, loft + 1, t.z0), fence=(x0, x1, z0, z1),
+    free = [(x, z) for x in range(x0 + 1, x1 + 1) for z in range(pz0 + 1, pz1 + 1)
+            if (x, g, z) not in w or w.get(x, g, z).name == 'horse']
+    return w, dict(g=g, ridge=ridge, loft=loft, box=(x0, x1, z0, z1),
+                   stalls=stalls, n_stalls=len(stalls), ladder=(tx, z0 + 1),
+                   door=(ST_STALL_X[1][0] + 1.0, g + 0.8, z0),
+                   stall=(ST_STALL_X[2][0] + 1.0, g + 0.6, z0 + 2.0),
+                   tack=(tx + 0.5, g + 1.2, z0),
+                   loft_pt=(x0 + 6.0, g + 4.0, z0),
+                   hay_door=(x0, loft + 1.5, hz + 0.5),
+                   back=(x0 + 6.0, g + 2.5, z1 + 1),
+                   roof=(x0 + 8.0, g + 6.5, z0 + 1.0),
+                   fence=(x0, x1, pz0, pz1),
+                   paddock=(x0 + 1, x1, pz0 + 1, pz1), paddock_free=len(free),
                    trough=(pd['trough'][1][0] + 0.5, g + 1, pd['trough'][1][1] + 0.5),
-                   shelter=((sx0 + sx1) / 2 + 0.5, g + 3.5, (sz0 + sz1) / 2 + 0.5),
-                   gate=(x0 + 0.5, g + 0.5, pd['gate_z'][0] + 1.0))
+                   rack=((rx0 + rx1) / 2 + 0.5, g + 1, rz + 0.5),
+                   tree=(pd['trees'][0][0] + 0.5, g + 5.0, pd['trees'][0][1] + 0.5),
+                   gate=(x0 + 0.5, g + 0.5, pd['gate_z'][0] + 1.0),
+                   shelter=(pd['trees'][0][0] + 0.5, g + 5.0, pd['trees'][0][1] + 0.5))
 
 
 # ================================================================ fountain plot

@@ -6,6 +6,12 @@ for the horses too.", "No garden and well on workshop. Let's make a
 separate fountain plot instead of the well." and "Let's make the starting
 build 64x64 but leave a few plots open."
 
+v10 (the stable only), Derek (USER): "for the stable I want more open
+space. the stables can be relatively small." The 4-stall 12 x 12 stable
+and the separate field shelter are replaced by a compact 3-stall range
+(12 x 5) along the back edge of the module, with one open paddock in front
+that the stalls open straight onto. Everything else is v9.
+
 Standing rules (USER, from v8): "You already decided the walls would be on
 the border so the build expands without becoming deformed. That's part of
 why the plots of a 2 block border so a 4 block wall connects between them."
@@ -66,7 +72,7 @@ front..back (z). Plot (i, j) spans x 24 + 16 i .. +15, z 24 + 16 j .. +15.
 |---|---|---|---|---|
 | **Back** (z 72..87) | Open (golem vault / storage?) | Enchanting tower J, 11 x 11 | Open (chapel?) | Open (orchard / bee yard?) |
 | **Row 3** (z 56..71) | Open (great hall, 2 plots with row 4?) | Kitchen house | Tall tower house | Open (armoury or a second stable?) |
-| **Row 2** (z 40..55) | Open (barracks?) | Workshop over vault U, 12 x 12 | Fountain plot | Stable, 4 stalls (2-plot module with the paddock) |
+| **Row 2** (z 40..55) | Open (barracks?) | Workshop over vault U, 12 x 12 | Fountain plot | Stable range, 3 stalls (2-plot module with the paddock) |
 | **Front** (z 24..39) | Open (lava house?) | Open (store house by the gate?) | Gate court + gatehouse | Horse paddock (same module) |
 
 **8 plots built** (gate court, workshop, fountain, stable + paddock as one
@@ -79,7 +85,7 @@ back / right plots stay open. Swap entries in `PLOT_MAP` to rearrange.
 | Module | Plot(s) | Footprint (world x, z) | Notes |
 |---|---|---|---|
 | Gate court | (2, 0) | usable x 58..69, z 26..37 | gatehouse inner rows z 26..28; path on to the fountain, posts, stores |
-| Horse paddock + stable (4 stalls) | (3, 0) + (3, 1) | stable x 74..85, z 42..53 (12 x 12); paddock fence x 74..85, z 28..41 | one 2-plot module; the right curtain closes the east side; FR tower door row z 27 kept clear |
+| Stable range (3 stalls) + open paddock | (3, 0) + (3, 1) | range x 74..85, z 49..53 (12 x 5); paddock fence x 74..85, z 28..48 (11 x 20 inside) | one 2-plot module; the right curtain closes the east side; FR tower door row z 27 kept clear |
 | Workshop over vault U (blacksmith, dark) | (1, 1) | x 42..53, z 42..53 (12 x 12) | double door on the front lane (x 47..48, z 42); vault 16 x 16 under the whole plot (x 40..55), down to g-9 |
 | Fountain plot (light) | (2, 1) | basin x 61..66, z 45..50 (6 x 6) in the 12 x 12 paving | front open to the route from the gate court |
 | Kitchen house (dark) | (1, 2) | house x 42..53, z 58..65 (12 x 8); yard z 66..69 | door on the front lane (x 50, z 58); back door onto the yard |
@@ -99,14 +105,22 @@ back / right plots stay open. Swap entries in `PLOT_MAP` to rearrange.
   window sills in accent B (polished diorite). Its own garden is dropped
   for a **kitchen yard** behind it (z 66..69: herb beds behind a low
   hurdle, woodpile, chopping block, barrels, composter, rain cauldron).
-- **Stable, 4 stalls + horse paddock** (one 2-plot module): stable 12 x
-  12 on the back plot, 6 high + hay loft, roof along z; 2-wide aisle with
-  double doors at both ends; 4 stalls 3 x 3 clear (2 each side, fence and
-  gate, hay bale, water cauldron); tack corner, feed bay with the ladder
-  to the loft, hay door with a hoist beam. The paddock (front plot, 12 x
-  14 fenced) has a 2-wide gate to the lane, a cauldron trough, a field
-  shelter and hay; 3 horses out, 2 in stalls. Not wall-attached, so no
-  walk link (the v8 loft doors onto the walk are gone).
+- **Stable range, 3 stalls + open paddock** (one 2-plot module; v10,
+  USER: "the stables can be relatively small"): a compact range **12 x 5**
+  along the back edge of the module's 12 x 28 (local z 25..29), single
+  storey + hay loft (floor g+3, 3 clear below), low slate gable along x
+  with the front eave over the stall gates and the back eave flush (nothing
+  over the lane). Stone-brick end and back walls on a cobblestone base
+  course; open timber front (spruce posts and lintel). **3 stalls, 2 x 3
+  clear** (the Minecraft horse stall), fence dividers, each opening
+  straight onto the paddock through 2 fence gates (half-doors); hay bale +
+  water cauldron at the back of each. Tack bay 1 x 3 at the west end (door,
+  ladder to the loft, armour stand, chest + barrel); hay door in the west
+  gable onto the lane. The rest is **one open paddock, 11 x 20 inside the
+  fence** (220 cells, 210 free at ground level; v9: 11 x 13 plus a
+  12 x 12 stable): 2-wide gate onto the lane, cauldron trough against the
+  curtain side, covered hay rack on the front fence, 2 shade oaks; the
+  field shelter is gone. 3 horses out, 2 stalled. Not wall-attached.
 - **Workshop over vault U, 12 x 12** (one plot): vault U's walls and bank
   rebuilt at 12 x 12 (the 4 blast furnaces + 4 deposit barrels still reach
   their copper chests; check below), no garden or well, blacksmith look:
@@ -142,13 +156,14 @@ the gatehouse's inner rows on the gate plot. Reported, not hidden:
   their ground doors; the walk passes through.
 - Workshop: 4 blast furnaces and 4 deposits reach their copper chests, 36
   hoppers, isolation OK, stair headroom OK, perimeter sealed.
-- Stable inside one usable area, 4 stalls, paddock clear of the FR tower's
-  door row. Enchanting tower octagon x 42..52, z 75..85 inside the usable
+- Stable range (12 x 5) inside one plot's usable area, 3 stalls, paddock
+  clear of the FR tower's door row; no new spills or overhangs. Enchanting tower octagon x 42..52, z 75..85 inside the usable
   area, 15 shelves.
 
 ## Compromises
 
-- Stable aisle 2 wide (4 stalls + a 2-wide aisle in 12).
+- Stalls 2 wide (not the 3 x 3 of the function-rooms brief) so 3 stalls
+  + the tack bay fit in the range's 10 inside; tack bay only 1 wide.
 - The kitchen's own garden is replaced by the smaller yard behind it.
 - Workshop 12 x 12: the cellar stair is re-routed (along z 14 under the
   back border at g-3, then up through the back wall row to (7, 11)), and
@@ -173,12 +188,12 @@ the gatehouse's inner rows on the gate plot. Reported, not hidden:
 
 ## Totals (whole castle, terrain and gravel lanes excluded)
 
-From `vision_materials.md` (v9): 1,290 polished diorite, 614 deepslate
-bricks, 11,472 stone bricks (all kinds), 9,617 cobblestone, **27,108
-blocks** in all (v8: 25,131). The **wall ring** (curtain, 4 corner
+From `vision_materials.md` (v10): 1,290 polished diorite, 614 deepslate
+bricks, 11,086 stone bricks (all kinds), 9,597 cobblestone, **26,382
+blocks** in all (v9: 27,108; v8: 25,131). The **wall ring** (curtain, 4 corner
 towers, 3 seam towers, gatehouse) is 12,862 (v8: 10,484). The 16 plot pads
 are 5,039. Kitchen 776, workshop 2,218, enchanting tower 1,994, stable +
-paddock 1,100, fountain 232, open-plot stakes 58.
+paddock 374 (v9: 1,100), fountain 232, open-plot stakes 58.
 
 ## Open points
 

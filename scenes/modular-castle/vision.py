@@ -5,7 +5,9 @@ replace the short tower with a kitchen", "Make the stable a little smaller,
 maybe 3 or 4 stalls, so there is more open space for the horses too.", "No
 garden and well on workshop. Let's make a separate fountain plot instead of
 the well." and "Let's make the starting build 64x64 but leave a few plots
-open." The v8 rules stay (USER):
+open." v10 (stable only): "for the stable I want more open space. the
+stables can be relatively small." -> a compact 3-stall range along the back
+edge of the stable module, one open paddock in front. The v8 rules stay (USER):
 
 - Every 16 x 16 plot has a **2-block border** on each side (local 0..1 and
   14..15) round a **12 x 12 usable area** (local 2..13).
@@ -29,7 +31,7 @@ Plot map (PLOT_MAP; i = left..right, j = front..back):
     | Back  | Open      | Enchanting     | Open               | Open             |
     |       |           | tower (J, 11)  |                    |                  |
     | 2     | Open      | Kitchen house  | Tall tower house   | Open             |
-    | 1     | Open      | Workshop (U12) | Fountain           | Stable (4 st.) =|
+    | 1     | Open      | Workshop (U12) | Fountain           | Stable (3 st.) =|
     | Front | Open      | Open           | Gate court         | Horse paddock  =|
 
 8 plots built (gate court, workshop, fountain, stable + paddock as one
@@ -85,7 +87,7 @@ PLOT_MAP = {
     (0, 1): ('open_l1', 'Row 2, left', 'open'),
     (1, 1): ('workshop', 'Row 2, centre-left', 'Workshop over vault U (12 x 12)'),
     (2, 1): ('fountain', 'Row 2, centre-right', 'Fountain'),
-    (3, 1): ('stable', 'Row 2, right', 'Stable, 4 stalls'),
+    (3, 1): ('stable', 'Row 2, right', 'Paddock + stable range, 3 stalls'),
     (0, 2): ('open_l2', 'Row 3, left', 'open'),
     (1, 2): ('kitchen', 'Row 3, centre-left', 'Kitchen house'),
     (2, 2): ('tall', 'Row 3, centre-right', 'Tall tower house'),
@@ -96,7 +98,7 @@ PLOT_MAP = {
     (3, 3): ('open_br', 'Back-right', 'open'),
 }
 MODULE_TITLE = {'court': 'Gate court', 'workshop': 'Workshop over vault U (blacksmith)',
-                'fountain': 'Fountain plot', 'stable': 'Stable (4 stalls) + horse paddock',
+                'fountain': 'Fountain plot', 'stable': 'Stable range (3 stalls) + open paddock',
                 'kitchen': 'Kitchen house', 'tall': 'Tall tower house',
                 'enchant': 'Enchanting tower (J, 11 x 11)'}
 OPEN_IDEAS = {              # ESTIMATE: what an open plot could take later (labels only)
@@ -984,10 +986,10 @@ def main_labels(info, ground):
         L('Fountain plot (replaces the well)', fo['pt'](fo['bowl']), 'right'),
         L('Tall tower house: 1 plot, on the main axis', (t['box'][0] + 4, t['top'] + 0.5,
                                                          t['box'][2]), 'right'),
-        L(f'Stable, 4 stalls (12 x 12), and its horse paddock: one 2-plot module',
-          st['pt']((8.0, st['ridge'] - 2, VM.ST_Z0 + 6.0)), 'right'),
-        L('Horse paddock: fenced, trough, field shelter, gate to the lane',
-          st['pt'](st['shelter']), 'right'),
+        L(f'Stable range, 3 stalls ({VM.ST_W} x {VM.ST_D}), on the back edge of a 2-plot module',
+          st['pt'](st['roof']), 'right'),
+        L('Open horse paddock: trough, hay rack, shade trees, gate to the lane',
+          st['pt'](st['tree']), 'right'),
         L('Corner tower (dark)', (fr['box'][1], fr['top'] - 2, fr['box'][2] + 3.5), 'right'),
     ]
 
@@ -1007,7 +1009,7 @@ def rear_labels(info, ground):
         L('Seam tower on the right side\'s middle seam', (sr['box'][1] + 1, sr['top'] - 3,
                                                           (sr['box'][2] + sr['box'][3]) / 2 + .5),
           'left'),
-        L('Stable: back door onto the lane', st['pt']((7.5, 1.5, VM.ST_Z0 + 12.0)), 'left'),
+        L('Stable range: back wall on the lane', st['pt'](st['back']), 'left'),
         L('Tall tower house (light)', (t['box'][1] + 1, t['top'] - 4, t['box'][2] + 5), 'left'),
         L('Open plot (back right): orchard / bee yard?', (ob['pt']((8.0, 0, 8.0))[0], PAD_G,
                                                           ob['pt']((8.0, 0, 8.0))[2]), 'left'),
@@ -1040,7 +1042,7 @@ MOD_NAMES = {
     'kitchen': ('Kitchen house (rooms.kitchen + yard)', CW['kitchen']),
     'workshop': ('Workshop over vault U, 12 x 12 (ore / blacksmith)', CW['workshop']),
     'enchant': ('Enchanting tower J, 11 x 11', 'own accents'),
-    'stable': ('Stable (4 stalls) + horse paddock, 2 plots', '-'),
+    'stable': ('Stable range (3 stalls) + open paddock, 2 plots', '-'),
     'fountain': ('Fountain plot', CW['fountain']),
     'court': ('Gate court dressing', '-'),
     'open': ('Open plots (8): stakes', '-'),
@@ -1114,7 +1116,7 @@ STYLE_TILES = [   # (key, title, style, colourway, view)
      'front-left'),
     ('enchant', 'Enchanting tower J, 11 x 11, one plot', 'enchanting tower', 'light',
      'front-left'),
-    ('stable', 'Stable, 4 stalls, + horse paddock (two plots)', 'stable', '-', 'front-left'),
+    ('stable', 'Stable range, 3 stalls, + open paddock (two plots)', 'stable', '-', 'front-left'),
     ('fountain', 'Fountain plot', 'fountain', VM.FOUNTAIN_CW, 'front-left'),
     ('gate', 'Gatehouse in the curtain', 'gatehouse', GATE_CW, 'front-left'),
     ('curtain', 'Curtain segment (16 long)', 'curtain', CURTAIN_CW, 'front-left'),
@@ -1172,12 +1174,11 @@ def standalone(key, cw):
     elif key == 'stable':
         w, inf = VM.stable_paddock()
         info = dict(labels=[
-            L('Cobblestone base course', (2, 0.5, VM.ST_Z0 + 4.5), 'left'),
-            L('Stone-brick gable ends, steep slate roof', (7.0, inf['ridge'] - 3, VM.ST_Z0),
-              'right'),
-            L('Hay door + hoist beam', inf['hay_door'], 'right'),
-            L('Aisle door into the paddock', inf['door'], 'right'),
-            L('Paddock: fence, trough, field shelter', inf['shelter'], 'left')])
+            L('Cobblestone base course, stone-brick gable', (2, 0.5, VM.ST_Z0 + 2.5), 'left'),
+            L('Low slate gable, eave over the stall gates', inf['roof'], 'right'),
+            L('Hay door (west gable)', inf['hay_door'], 'left'),
+            L('Stall gates open onto the paddock', inf['door'], 'right'),
+            L('Open paddock: trough, hay rack, shade oaks', inf['tree'], 'left')])
     elif key == 'fountain':
         w, inf = VM.fountain_plot(cw)
         info = dict(labels=[L(f'Basin coping ({p["a"]["name"]})', inf['rim'], 'left'),
@@ -1462,40 +1463,45 @@ def stable_closeup(w, info):
     st = info['stable']
     pt, g = st['pt'], st['g']
     mx0, mx1, mz0, mz1 = module_box('stable')
-    ward = [L('Stable 12 x 12 on one plot: 4 stalls, hay loft, steep slate gable',
-              pt((7.0, st['ridge'] - 2, VM.ST_Z0 + 3.0)), 'left'),
-            L('Hay door with a hoist beam (front gable)', pt(st['hay_door']), 'left'),
-            L('Aisle door into the paddock', st['door'], 'left'),
-            L('Horse paddock: the second plot (one module, no seam inside)',
-              pt((5.0, 0, 12.0)), 'left'),
+    ward = [L(f'Stable range {VM.ST_W} x {VM.ST_D}: {VM.ST_STALLS} stalls, low slate gable',
+              pt(st['roof']), 'left'),
+            L('Hay loft over the stalls; hay door in the west gable', pt(st['hay_door']), 'left'),
+            L('Tack bay: door, ladder to the loft', pt(st['tack']), 'left'),
             L('Gate (2 wide) to the lane', pt(st['gate']), 'left'),
+            L(f'Open paddock {st["paddock"][1] - st["paddock"][0] + 1} x '
+              f'{st["paddock"][3] - st["paddock"][2] + 1} inside the fence',
+              pt((5.5, 0, 9.5)), 'left'),
+            L('Hay rack (covered) on the front fence', pt(st['rack']), 'left'),
+            L('Stall gates open straight onto the paddock', st['door'], 'right'),
+            L('Shade oaks', pt(st['tree']), 'right'),
             L('Water trough (cauldrons)', pt(st['trough']), 'right'),
-            L('Field shelter: spruce posts, slab roof, hay', pt(st['shelter']), 'right'),
             L('Corner tower door path stays clear, outside the fence',
               info['corner_fr']['ground_door'], 'right'),
             L('Right curtain closes the east side', (RING[1] - 2, g + 6, mz0 + 10.5), 'right')]
     render(w, iso('front-left', pitch=50), f'{OUT}/_tiles/stable_ward.png', labels=ward,
-           scale=CLOSE_SCALE, clip={'x': (mx0 - 2, RING[1] + 3), 'z': (mz0 + BORDER, mz1 + 1),
-                                    'y': (g - 3, None)})   # the front curtain cut away
+           scale=CLOSE_SCALE, clip={'x': (mx0, RING[1] + 3), 'z': (mz0 + BORDER, mz1 + 1),
+                                    'y': (g - 3, None)})   # front curtain + gatehouse cut away
     src, inf = VM.stable_paddock()
-    t = inf['frame']
     gg = inf['g']
-    plan = [L('Stall 3 x 3 clear: hay bale, water cauldron, gate', (t.X(1), gg + 0.6, t.Z(1)),
+    z0, z1 = VM.ST_Z0, VM.ST_Z1
+    s0, s1, s2 = VM.ST_STALL_X
+    plan = [L('Stall 2 x 3 clear: hay bale, water cauldron', (s0[0] + 0.5, gg + 1, z1 - 0.5),
               'left'),
-            L('4 stalls, 2 each side of the aisle', (t.X(8) + 0.5, gg + 0.6, t.Z(5) + 0.5),
+            L('Tack bay: ladder, armour stand, chest + barrel', (VM.ST_TACK_X + 0.5, gg + 1,
+                                                                z0 + 2.5), 'left'),
+            L('Horse in its stall', (s0[0] + 0.5, gg + 1.2, z0 + 1.5), 'left'),
+            L('Two fence gates per stall (half-doors) onto the paddock',
+              (s1[1] + 0.5, gg + 1, z0 + 0.5), 'right'),
+            L('Fence dividers between the stalls', (VM.ST_DIVIDERS[1] + 0.5, gg + 1, z0 + 2.5),
               'right'),
-            L('Aisle 2 wide, doors at both ends', (t.X(4) + 1.0, gg, t.Z(3)), 'right'),
-            L('Tack corner: chests, barrels, armour stand', (t.X(0) + 0.5, gg + 1, t.Z(8)),
-              'left'),
-            L('Feed bay: hay, ladder to the loft', (t.X(8) + 0.5, gg + 1, t.Z(8) + 0.5),
-              'right'),
-            L('Horses in the stalls', (t.X(2) + 0.5, gg + 1, t.Z(5) + 0.5), 'left')]
+            L(f'{VM.ST_STALLS} stalls in one row along the back wall',
+              (s2[1] + 0.5, gg + 1, z1 - 0.5), 'right')]
     render(src, iso('front-left', pitch=55), f'{OUT}/_tiles/stable_plan.png', labels=plan,
-           scale=48, clip={'z': (VM.ST_Z0 - 1, None), 'y': (gg - 1, gg + 1)})
+           scale=48, clip={'z': (z0 - 1, None), 'y': (gg - 1, gg + 1)})
     stack([f'{OUT}/_tiles/stable_ward.png', f'{OUT}/_tiles/stable_plan.png'],
           f'{OUT}/vision_stable.png',
-          'Stable (4 stalls, 12 x 12) + horse paddock, one 2-plot module: '
-          'front curtain cut away; stall plan')
+          f'Stable range ({VM.ST_STALLS} stalls, {VM.ST_W} x {VM.ST_D}) + open paddock '
+          '(2 plots): curtain cut away; stall plan')
 
 
 ENCHANT_SCALE = 18
@@ -1659,7 +1665,7 @@ def exploded_labels(info):
         'court': (info['court']['path'], 'right'),
         'workshop': ((ws['box'][0], ws['g'] + 3, ws['box'][2] + 4.5), 'left'),
         'fountain': (fo['pt'](fo['bowl']), 'right'),
-        'stable': (st['pt']((8.0, st['ridge'] - 2, VM.ST_Z0 + 6.0)), 'right'),
+        'stable': (st['pt'](st['roof']), 'right'),
         'kitchen': ((kt['box'][0], kt['top'] - 3, kt['box'][2] + 3.0), 'left'),
         'tall': ((t['box'][0] + 4, t['top'] + 0.5, t['box'][2]), 'right'),
         'enchant': (en['at']((ET.XM + 0.5, EJ.J.TOP + 2, ET.Z0 + 2)), 'left'),
