@@ -490,6 +490,46 @@ def s_cauldron(world, pos, b, mat, cam):
     return _vessel(world, pos, b, mat, 2 / 16, 4 / 16, 'fill', .85)
 
 
+def s_ladder(world, pos, b, mat, cam):
+    """Ladder: a flat rail-and-rung panel against the `wall` side of its cell
+    (default '+z'), drawn two-sided with an alpha-tested texture."""
+    w = b.get('wall', '+z')
+    e = 1 / 16
+    o = np.array(pos, float)
+    t = mat.texture('all')
+    p0, e1 = {'+z': ((0, 1, 1 - e), (1, 0, 0)), '-z': ((1, 1, e), (-1, 0, 0)),
+              '+x': ((1 - e, 1, 1), (0, 0, -1)), '-x': ((e, 1, 0), (0, 0, 1))}[w]
+    return [Quad(o + p0, e1, (0, -1, 0), t, outline=False, two_sided=True)]
+
+
+def s_chest(world, pos, b, mat, cam):
+    """Chest: a box a little smaller than the cell, 'front' texture (latch)
+    on its `facing` side."""
+    f = b.get('facing', '-z')
+    return box(world, pos, mat, b, (1 / 16, 0, 1 / 16), (15 / 16, 14 / 16, 15 / 16),
+               face_tex={f: mat.texture('front')}, cull=False)
+
+
+def s_hopper(world, pos, b, mat, cam):
+    """Hopper: an open-topped bowl over a narrower body and a short spout
+    (straight down)."""
+    q = _vessel_walls(world, pos, b, mat, 2 / 16, 10 / 16, 1)
+    q += box(world, pos, mat, b, (0, 10 / 16, 0), (1, 11 / 16, 1), cull=False, skip=('+y',))
+    q += box(world, pos, mat, b, (2 / 16, 11 / 16 - 1e-3, 2 / 16), (14 / 16, 11 / 16, 14 / 16),
+             tex=mat.texture('inside'), cull=False, outline=False)
+    q += box(world, pos, mat, b, (4 / 16, 4 / 16, 4 / 16), (12 / 16, 10 / 16, 12 / 16), cull=False)
+    q += box(world, pos, mat, b, (6 / 16, 0, 6 / 16), (10 / 16, 4 / 16, 10 / 16), cull=False)
+    return q
+
+
+def _vessel_walls(world, pos, b, mat, w, y0, y1):
+    q = []
+    for lo, hi in (((0, y0, 0), (1, y1, w)), ((0, y0, 1 - w), (1, y1, 1)),
+                   ((0, y0, w), (w, y1, 1 - w)), ((1 - w, y0, w), (1, y1, 1 - w))):
+        q += box(world, pos, mat, b, lo, hi, cull=False)
+    return q
+
+
 # farm animals as low-poly block figures, in block units, facing +z (head at
 # +z). Each part: (texture key, (u0, y0, w0), (u1, y1, w1)); u across, w along.
 ANIMALS = {
@@ -521,7 +561,12 @@ ANIMALS = {
               ('face', (.4, .95, -.55), (.6, 1.55, -.4)),
               ('leg', (.12, 0, -.35), (.34, .95, -.13)), ('leg', (.66, 0, -.35), (.88, .95, -.13)),
               ('leg', (.12, 0, .8), (.34, .95, 1.02)), ('leg', (.66, 0, .8), (.88, .95, 1.02))],
+    # a bee hovers: small striped body, dark face, two pale wings
+    'bee': [('body', (.36, .55, .3), (.64, .8, .7)),
+            ('face', (.38, .57, .7), (.62, .78, .76)),
+            ('wing', (.18, .8, .42), (.46, .83, .62)), ('wing', (.54, .8, .42), (.82, .83, .62))],
 }
+ANIMALS['black_sheep'] = ANIMALS['sheep']     # same figure, black wool coat
 
 
 def s_animal(world, pos, b, mat, cam):
@@ -551,7 +596,7 @@ SHAPES = {
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
     'banner': s_banner, 'crop': s_crop, 'front': s_front, 'fence_gate': s_fence_gate,
     'trapdoor': s_trapdoor, 'composter': s_composter, 'cauldron': s_cauldron,
-    'animal': s_animal,
+    'animal': s_animal, 'ladder': s_ladder, 'chest': s_chest, 'hopper': s_hopper,
 }
 
 

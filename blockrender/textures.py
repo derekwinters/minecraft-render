@@ -1292,3 +1292,228 @@ def horse_mane():
 
 def hoof():
     return done(solid((58, 50, 44)))
+
+
+# ---------------------------------------------------------------- more flowers
+def _stem_leaves(t, cx, top, rng, leaf=(76, 140, 48)):
+    yy, xx = np.mgrid[0:N, 0:N]
+    stem = (np.abs(xx - cx) <= 0.5) & (yy >= top)
+    t[stem, :3] = (64, 128, 40); t[stem, 3] = 255
+    lf = (yy >= 11) & (np.abs(xx - cx) <= (yy - 10) * 0.9)
+    t[lf, :3] = leaf; t[lf, 3] = 255
+    return t
+
+
+def _tulip(petal, name):
+    """Tulip: one cup-shaped head with a notched top on a tall stem."""
+    rng = rng_for(name)
+    t = _stem_leaves(_sprite(), 7.5, 6, rng)
+    t[3:7, 6:10, :3] = petal; t[3:7, 6:10, 3] = 255
+    t[2, 6, :3] = petal; t[2, 6, 3] = 255
+    t[2, 9, :3] = petal; t[2, 9, 3] = 255
+    t[2, 7:9, 3] = 0
+    t[3:7, 6, :3] = np.array(petal) * 0.78
+    t[3, 7:9, :3] = np.minimum(np.array(petal) + 40, 255)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def red_tulip():
+    return _tulip((214, 40, 36), 'red_tulip')
+
+
+def orange_tulip():
+    return _tulip((236, 128, 34), 'orange_tulip')
+
+
+def pink_tulip():
+    return _tulip((236, 150, 190), 'pink_tulip')
+
+
+def white_tulip():
+    return _tulip((236, 236, 228), 'white_tulip')
+
+
+def allium():
+    """Allium: a round purple ball of florets on a tall bare stem."""
+    rng = rng_for('allium')
+    t = _stem_leaves(_sprite(), 7.5, 5, rng)
+    yy, xx = np.mgrid[0:N, 0:N]
+    ball = (yy - 3.5) ** 2 + (xx - 7.5) ** 2 <= 9
+    t[ball, :3] = (168, 96, 206); t[ball, 3] = 255
+    for r, c in ((2, 6), (3, 9), (5, 7), (4, 5)):
+        t[r, c, :3] = (206, 150, 236)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def oxeye_daisy():
+    """Oxeye daisy: white petals round a yellow centre."""
+    rng = rng_for('oxeye_daisy')
+    t = _stem_leaves(_sprite(), 7.5, 7, rng)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = (yy - 4.5) ** 2 + (xx - 7.5) ** 2
+    t[d <= 10, :3] = (240, 240, 232); t[d <= 10, 3] = 255
+    t[d <= 2.2, :3] = (236, 190, 40)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def lily_of_the_valley():
+    """Lily of the valley: broad leaves and an arched stem with white bells."""
+    rng = rng_for('lily_of_the_valley')
+    t = _sprite()
+    yy, xx = np.mgrid[0:N, 0:N]
+    lf = (yy >= 7) & (np.abs(xx - 5) <= (yy - 6) * 0.45)
+    t[lf, :3] = (60, 136, 52); t[lf, 3] = 255
+    lf2 = (yy >= 9) & (np.abs(xx - 11) <= (yy - 8) * 0.4)
+    t[lf2, :3] = (70, 150, 58); t[lf2, 3] = 255
+    for c, r in ((6, 3), (7, 3), (8, 3), (9, 4), (10, 5)):
+        t[r, c, :3] = (64, 128, 40); t[r, c, 3] = 255
+    for c, r in ((7, 4), (9, 5), (10, 6), (11, 7)):
+        t[r:r + 2, c, :3] = (246, 246, 240); t[r:r + 2, c, 3] = 255
+    noise(t, rng, 5)
+    return done(t)
+
+
+def azure_bluet():
+    """Azure bluet: a low tuft with small pale four-petal flowers."""
+    rng = rng_for('azure_bluet')
+    t = _sprite()
+    for cx in (3, 7, 12):
+        top = 7 + cx % 3
+        t[top:, cx, :3] = (70, 132, 44); t[top:, cx, 3] = 255
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            t[top - 1 + dr, cx + dc, :3] = (226, 232, 240); t[top - 1 + dr, cx + dc, 3] = 255
+        t[top - 1, cx, :3] = (230, 200, 60); t[top - 1, cx, 3] = 255
+    noise(t, rng, 5)
+    return done(t)
+
+
+def blue_orchid():
+    """Blue orchid: sky-blue star flowers on a leafy stem."""
+    return _flower((60, 170, 224), (30, 110, 170), 'blue_orchid')
+
+
+# ---------------------------------------------------------------- storage / redstone-free utility
+def ladder():
+    """Ladder: two side rails and five rungs; transparent between."""
+    rng = rng_for('ladder')
+    t = np.zeros((N, N, 4), np.float32)
+    wood = (150, 114, 64)
+    t[:, 1:3, :3] = wood; t[:, 1:3, 3] = 255
+    t[:, 13:15, :3] = wood; t[:, 13:15, 3] = 255
+    for r in (1, 5, 9, 13):
+        t[r:r + 2, 3:13, :3] = (166, 128, 74); t[r:r + 2, 3:13, 3] = 255
+        t[r + 1, 3:13, :3] = (112, 84, 44)
+    t[:, 1, :3] += 14; t[:, 14, :3] -= 18
+    noise(t, rng, 5)
+    return done(t)
+
+
+def _chest_wood(name):
+    rng = rng_for(name)
+    t = solid((160, 110, 48))
+    noise(t, rng, 6)
+    for r in (4, 9, 14):
+        t[r, :, :3] = (110, 72, 30)
+    t[0, :, :3] = (82, 54, 24); t[-1, :, :3] = (82, 54, 24)
+    t[:, 0, :3] = (82, 54, 24); t[:, -1, :3] = (82, 54, 24)
+    return t
+
+
+def chest_side():
+    t = _chest_wood('chest_side')
+    t[5, :, :3] = (70, 46, 20)                       # lid seam
+    return done(t)
+
+
+def chest_front():
+    t = _chest_wood('chest_front')
+    t[5, :, :3] = (70, 46, 20)
+    t[4:8, 7:9, :3] = (190, 190, 196)                # latch
+    t[7, 7:9, :3] = (110, 110, 118)
+    return done(t)
+
+
+def chest_top():
+    t = _chest_wood('chest_top')
+    t[:, 7, :3] -= 10
+    return done(t)
+
+
+def hopper():
+    """Hopper: dark iron plates with rivet dots and a lighter rim."""
+    rng = rng_for('hopper')
+    t = solid((70, 70, 76))
+    noise(t, rng, 5)
+    t[0:2, :, :3] = (96, 96, 104)
+    t[:, 0, :3] -= 16; t[:, -1, :3] -= 16
+    for c in (3, 8, 12):
+        t[4, c, :3] = (120, 120, 128)
+    return done(t)
+
+
+def hopper_inside():
+    rng = rng_for('hopper_inside')
+    t = solid((44, 44, 48))
+    noise(t, rng, 4)
+    t[6:10, 6:10, :3] = (24, 24, 28)
+    return done(t)
+
+
+def bee_nest_side():
+    """Bee nest: straw-yellow comb layers with darker bands."""
+    rng = rng_for('bee_nest_side')
+    t = solid((214, 170, 70))
+    noise(t, rng, 7)
+    for r in (3, 8, 13):
+        t[r, :, :3] = (166, 116, 40)
+    for r, c in ((5, 3), (6, 11), (10, 6), (11, 13), (1, 8)):
+        t[r, c, :3] = (240, 206, 110)
+    return done(t)
+
+
+def bee_nest_front():
+    t = bee_nest_side().astype(np.float32)
+    t[7:11, 5:11, :3] = (52, 34, 16)
+    t[7, 5:11, :3] = (30, 20, 10)
+    return done(t)
+
+
+def bee_nest_top():
+    rng = rng_for('bee_nest_top')
+    t = solid((200, 158, 64))
+    noise(t, rng, 6)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(yy - 7.5, xx - 7.5)
+    t[(d > 2.5) & (d < 3.5), :3] = (150, 106, 40)
+    t[(d > 5.5) & (d < 6.5), :3] = (150, 106, 40)
+    return done(t)
+
+
+def honey_block():
+    """Honey block: translucent amber with a lighter inner square."""
+    t = solid((236, 158, 36), 215)
+    t[2:14, 2:14, :3] = (248, 186, 60)
+    t[0, :, :3] = (200, 120, 20); t[-1, :, :3] = (200, 120, 20)
+    t[:, 0, :3] = (200, 120, 20); t[:, -1, :3] = (200, 120, 20)
+    return done(t)
+
+
+# ---------------------------------------------------------------- more animals
+def black_wool_coat():
+    return _coat((44, 42, 46), [(34, 32, 36), (58, 56, 60)], 'black_wool_coat',
+                 count=14, rmin=0.8, rmax=1.6)
+
+
+def bee_body():
+    """Bee: yellow with black stripes."""
+    t = solid((238, 192, 50))
+    for c in (4, 5, 10, 11):
+        t[:, c, :3] = (40, 30, 24)
+    return done(t)
+
+
+def bee_wing():
+    return done(solid((226, 238, 246), 200))

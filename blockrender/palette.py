@@ -277,6 +277,15 @@ block('cornflower', T.cornflower, shape='cross', opaque=False, outline=False)
 block('pumpkin', {'side': T.pumpkin_side, 'top': T.pumpkin_top})
 block('melon', {'side': T.melon_side, 'top': T.melon_top})
 block('mud', T.mud)
+block('red_tulip', T.red_tulip, shape='cross', opaque=False, outline=False)
+block('orange_tulip', T.orange_tulip, shape='cross', opaque=False, outline=False)
+block('pink_tulip', T.pink_tulip, shape='cross', opaque=False, outline=False)
+block('white_tulip', T.white_tulip, shape='cross', opaque=False, outline=False)
+block('allium', T.allium, shape='cross', opaque=False, outline=False)
+block('oxeye_daisy', T.oxeye_daisy, shape='cross', opaque=False, outline=False)
+block('lily_of_the_valley', T.lily_of_the_valley, shape='cross', opaque=False, outline=False)
+block('azure_bluet', T.azure_bluet, shape='cross', opaque=False, outline=False)
+block('blue_orchid', T.blue_orchid, shape='cross', opaque=False, outline=False)
 
 # --------------------------------------------------------------- farm: utility blocks
 block('composter', {'all': T.composter_side, 'fill': T.compost}, shape='composter', opaque=False)
@@ -288,6 +297,13 @@ block('oak_trapdoor', T.oak_trapdoor, shape='trapdoor', opaque=False)
 block('dark_oak_trapdoor', T.dark_oak_trapdoor, shape='trapdoor', opaque=False)
 block('cauldron', T.cauldron, shape='cauldron', opaque=False)
 block('water_cauldron', {'all': T.cauldron, 'fill': T.water}, shape='cauldron', opaque=False)
+block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
+block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_top}, shape='chest',
+      opaque=False)
+block('hopper', {'all': T.hopper, 'inside': T.hopper_inside}, shape='hopper', opaque=False)
+block('bee_nest', {'side': T.bee_nest_side, 'front': T.bee_nest_front, 'top': T.bee_nest_top},
+      shape='front')
+block('honey_block', T.honey_block, translucent=True, opaque=False)
 
 # --------------------------------------------------------------- farm animals (block figures)
 block('cow', {'body': T.cow_coat, 'head': T.cow_coat, 'face': T.cow_face, 'leg': T.cow_coat,
@@ -300,3 +316,6 @@ block('chicken', {'body': T.chicken_feathers, 'head': T.chicken_feathers, 'face'
                   'horn': T.wattle, 'leg': T.beak}, shape='animal', opaque=False)
 block('horse', {'body': T.horse_coat, 'head': T.horse_coat, 'face': T.horse_mane,
                 'leg': T.horse_coat}, shape='animal', opaque=False)
+block('black_sheep', {'body': T.black_wool_coat, 'head': T.horse_mane, 'leg': T.horse_mane}, shape='animal', opaque=False)
+block('bee', {'body': T.bee_body, 'face': T.horse_mane, 'wing': T.bee_wing},
+      shape='animal', opaque=False)
