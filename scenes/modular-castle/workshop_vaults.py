@@ -11,7 +11,6 @@ stone, ore:
                 the iron doors
     section     flat section through the hopper chain, with a ruler
     U only:
-    cut_vault   the vault storey with the workshop removed (cells from above)
     plan_shop   plan of the workshop level (g)
     plan_vault  plan of the vault level (g-6) with every slot code + slot table
     S only:
@@ -109,35 +108,39 @@ def ext(w, info):
     v, p, r = info['variant'], info['palette'], info['room']
     a_name, b_name = p['a']['name'], p['b']['name']
     labs = []
+    clip = None
     if kind == 'U':
         gl = g - V.STOREY
         x0, z0 = V.U_BX[0], V.U_BZ[0]
+        clip = {'x': (V.U_VAULT[0], V.PLOT + V.TER_SIDE)}
         labs += [
-            L('Upper terrace (walk g): workshop door at the back', (-2.5, g, V.PLOT + 2.5), 'left'),
-            L('Bank between the terraces: vault buried at the sides and back',
-              (-0.5, V.u_ground(g, -1, 9), 9.5), 'left'),
-            L(f'Floor band on the workshop slab (accent A: {a_name})', (x0, g - .5, z0 + 4.5),
-              'left'),
-            L('Vault storey g-6 .. g-3: vestibule + 2 golem cells', (x0, gl + 2.5, z0 + 1.5),
-              'left'),
-            L('Lower terrace (walk g-6), cobblestone apron', (2.5, gl, 0.5), 'left'),
-            L('Vault door from the lower terrace (vestibule, x 7-8)', (8.0, gl + 1.0, z0),
+            L('Terrain cut away at x 0 to show the buried vault', (0, gl - 2.5, -2.5), 'left'),
+            L('Vault perimeter wall (x 0 shown), 1 thick, all 4 sides, no openings',
+              (0, gl + 2.0, 5.0), 'left'),
+            L('Vault floor slab g-8, g-7 (whole 16 x 16)', (0, gl - 1.0, 5.0), 'left'),
+            L('Ground slab g-2, g-1 = vault ceiling; cobblestone apron on top',
+              (0, g - 1.5, 5.0), 'left'),
+            L('Cut pad: terrace level at g over the whole cell', (3.5, g, -2.5), 'left'),
+            L(f'Corner quoins (accent A: {a_name})', (x0, g + 2.5, z0), 'left'),
+            L('Workshop door x 7-8 (the only way in: stair inside)', (8.0, g + 1.0, z0),
               'right'),
-            L(f'Window lintels (accent B: {b_name})', (V.U_VAULT_WIN_X[1] + .5, gl + 3.5, z0),
-              'right'),
+            L(f'Window under an accent-B lintel ({b_name})', (V.U_SHOP_WIN_X[0] + .5, g + 2.0, z0),
+              'left'),
+            L('Retaining wall of the cut pad, hillside 2 higher', (0.5, g + 1.0, V.PLOT + 3),
+              'left'),
         ]
     else:
         x0, z0 = V.S_BX[0], V.S_BZ[0]
         labs += [
-            L('Workshop (left plot): door x 7-8, slot of the left plot', (8.0, g + 1.0, z0),
+            L('Workshop door x 7-8 (the left plot\'s door slot)', (8.0, g + 1.0, z0),
               'left'),
             L(f'Corner quoins (accent A: {a_name})', (x0, g + 2.5, z0), 'left'),
             L('Golem cells A and B (right plot), behind the cell wall', (25.5, g + 2.5, z0),
               'right'),
             L('Terrace (walk g), cobblestone apron', (3.5, g, 0.5), 'left'),
             L('Bank up to the next terrace behind', (-2.5, V.s_ground(g, -3, 19), 19.5), 'left'),
-            L(f'Window lintels (accent B: {b_name})', (V.S_SHOP_WIN_X[2] + .5, g + 3.5, z0),
-              'right'),
+            L(f'Window under an accent-B lintel ({b_name})', (V.S_SHOP_WIN_X[0] + .5, g + 2.0, z0),
+              'left'),
         ]
     labs.append(L('Steep slate gable (deepslate tiles), ridge along x',
                   (8.5 if kind == 'U' else 24.5, info['ridge'] - 4, 6.5), 'right'))
@@ -155,7 +158,7 @@ def ext(w, info):
     else:
         labs += [L('Chimney stack (cobblestone) over the smoke hood', r['chimney'], 'right')]
     render(w, iso('front-left'), f'{OUT}_{key}_{kind}_ext.png', labels=labs, style=STYLE,
-           scale=EXT_SCALE,
+           scale=EXT_SCALE, clip=clip,
            title=f'{name_of(info)}: exterior ({p["key"]} colourway)')
 
 
@@ -174,23 +177,31 @@ def cut(w, info):
               'left'),
             L(f'{f.capitalize()} bank (4), lit; fuel hoppers + barrels behind',
               (x(2), g + .5, z), 'left'),
-            L('Hopper line in the slab (g-1): +x to the chute', (x(3), g - .5, z), 'left'),
+            L('Hopper line in the ground slab (g-1): +x to the chute', (x(3), g - .5, z),
+              'left'),
             L('Chute A: 4 hoppers DOWN in the cell wall', (x(5), gl + 2.5, z), 'left'),
             L(f'Copper chest A = golem input, {cell_label(A, info["isle"])}',
               (x(5), gl + .45, z), 'left'),
-            L('Iron door, cell A (buttons on both sides)', (3.5, gl + 1.2, z), 'left'),
+            L('Iron door, cell A', (3.5, gl + 1.6, z), 'left'),
+            L('Button outside cell A', (A['b_out'][0] + .5, gl + 1.5, A['b_out'][2] + .9),
+              'left'),
+            L('Perimeter wall (x 0): sealed 16 x 16 section', (0, gl + 2.0, 4.0), 'left'),
             L('Drop-off barrel A on the line (hopper -x)', (x(V.U_DROP_A_X), g + .6, z), 'right'),
             L('Drop-off barrel B over its own chute', (x(V.U_DROP_B_X), g + .6, z), 'right'),
-            L('Chute B: hoppers DOWN through the slab and the wall', (x(10), gl + 2.5, z),
+            L('Button outside cell B', (B['b_out'][0] + .5, gl + 1.5, B['b_out'][2] + .9),
+              'right'),
+            L('Stair opening (stair along z 3 is cut away)', (9.5, g - 1.0, 4.0), 'right'),
+            L('Chute B: hoppers DOWN through the slab and the wall', (x(10), gl + 1.5, z),
               'right'),
             L(f'Copper chest B, {cell_label(B, info["isle"])}', (x(10), gl + .45, z), 'right'),
-            L('Iron door, cell B', (12.5, gl + 1.2, z), 'right'),
-            L('Workshop floor: 2-thick slab (g-2, g-1)', (V.U_BX[1] - 1.0, g - 1.0, z), 'right'),
+            L('Iron door, cell B (button each side)', (12.5, gl + 1.6, z), 'right'),
+            L('Ground slab g-2, g-1 (2 thick)', (V.U_BX[1] - .5, g - 1.0, 3.0), 'right'),
         ]
-        clip = {'x': (V.U_BX[0] - 1, V.U_BX[1] + 1), 'z': (V.U_BANK_Z, V.U_BZ[1] + 2),
+        clip = {'x': V.U_VAULT, 'z': (V.U_STAIR_Z + 1, V.U_VAULT[1]),
                 'y': (gl - 2, g + V.WALL_UP)}
-        note = ('Cut at the cell wall (z 5) and above g+3. The cells are behind the wall; see '
-                'cut_vault and plan_vault. The outer buttons hang on the cut-away vestibule side.')
+        note = ('Cut at z 4 (just behind the stair, which runs along z 3) and above g+3: the '
+                'cells are behind the cell wall (z 5); see plan_vault. The vault is reached only '
+                'by that stair, no exterior door.')
     else:
         x19, x20 = V.S_BANK_X + .02, V.S_CELLWALL_X
         labs += [
@@ -218,36 +229,6 @@ def cut(w, info):
            note=note)
 
 
-def cut_vault(w, info):
-    key, g = info['key'], info['g']
-    gl = g - V.STOREY
-    A, B = info['cells']
-    labs = [
-        L('Stair up to the workshop: 5 treads along the front row, climbing -x',
-          (10.5, gl + 2.5, V.U_STAIR_Z + .5), 'right'),
-        L('Vestibule (2 deep): fill the copper chests by hand here', (6.5, gl, 4.5), 'left'),
-        L('Copper chest A + item frame', (A['copper'][0] + .5, gl + .9, A['copper'][2]), 'left'),
-        L('Button outside cell A', (A['b_out'][0] + .5, gl + 1.5, A['b_out'][2] + .9), 'left'),
-        L('Iron door A', (A['door'][0] + .5, gl + 1.5, A['door'][2]), 'left'),
-        L(cell_label(A, info['isle']), (3.0, gl + 1.5, 12.0), 'left'),
-        L('Golem A', (A['golem_at'][0] + .5, gl + 1, A['golem_at'][2] + .5), 'left'),
-        L('Partition, 2 thick', (8.0, gl + 3.9, 11.5), 'right'),
-        L('Copper chest B (chute above)', (B['copper'][0] + .5, gl + .9, B['copper'][2]),
-          'right'),
-        L('Iron door B + buttons', (B['door'][0] + .5, gl + 1.5, B['door'][2]), 'right'),
-        L(cell_label(B, info['isle']), (12.0, gl + 1.5, 12.0), 'right'),
-        L('Slot: double chest (golem target) + 2 barrels + item frame on the band',
-          (13.0, gl + 2.5, 8.5), 'right'),
-    ]
-    render(w, iso('front-left', pitch=42), f'{OUT}_{key}_U_cut_vault.png',
-           clip={'x': (V.U_BX[0] - 1, V.U_BX[1] + 1), 'z': (V.U_BZ[0] + 1, V.U_BZ[1] + 1),
-                 'y': (gl - 2, gl + V.WALL_UP)},
-           labels=labs, style=STYLE, scale=CUT_SCALE,
-           title=f'{name_of(info)}: the vault storey (g-6), workshop removed',
-           note='Store house layout of the storage quarter: vestibule, cell wall with the copper '
-                'input chests, cells A and B (5 x 9) behind iron doors.')
-
-
 def section(w, info):
     key, kind, g = info['key'], info['kind'], info['g']
     f = info['variant']['furnace'].replace('_', ' ')
@@ -269,7 +250,11 @@ def section(w, info):
             L('Copper chest B at g-6', (10.5, gl + .5, z), 'right'),
             L('Iron door B', (12.5, gl + 1.0, z), 'right'),
         ]
-        cam, clip = ortho('front'), {'z': (z, z), 'x': (V.U_BX[0], V.U_BX[1]),
+        labs += [L('Perimeter wall x 0', (0.5, gl + 2.5, z), 'left'),
+                 L('Perimeter wall x 15', (15.5, gl + 2.5, z), 'right'),
+                 L('Floor slab g-8, g-7', (14.5, gl - 1.5, z), 'right'),
+                 L('Lining x 1 / x 14 beside the cells', (14.5, gl + 3.5, z), 'right')]
+        cam, clip = ortho('front'), {'z': (z, z), 'x': V.U_VAULT,
                                      'y': (gl - 2, g + V.WALL_UP + 1)}
         title = 'section through the cell wall (z 5), seen from the front'
     else:
@@ -309,9 +294,9 @@ def plan_shop(w, info):
         L('Fuel hoppers into the furnace backs, fuel barrels on them', c(3, 6, g + 1), 'left'),
         L('Drop-off barrel A -> copper chest A', c(V.U_DROP_A_X, 5), 'right'),
         L('Drop-off barrel B -> copper chest B', c(V.U_DROP_B_X, 5), 'right'),
-        L('Stair down to the vestibule (opening railed)', c(8.5, 3, g - 1), 'right'),
-        L('Landing (top of the stair)', c(7, 3, g - 1), 'left'),
-        L('Door from the upper terrace (x 7-8)', (8.0, g, V.U_BZ[1] + .5), 'right'),
+        L('Stair down to the vault (opening x 9-10, railed)', c(9.5, 3, g - 1), 'right'),
+        L('Landing (top of the stair), inside the door', c(8, 3, g - 1), 'right'),
+        L('Front door (x 7-8)', (7.5, g, V.U_BZ[0] + .5), 'left'),
         L('No plain or copper chests up here: barrels only', c(8, 9), 'right'),
     ]
     if key == 'portal':
@@ -335,8 +320,8 @@ def plan_shop(w, info):
                  L('Quench cauldron', r['quench'], 'left'), L('Armour stand', r['stand'], 'left'),
                  L('Smoke hood over the bank (g+3), chimney above', r['hood'], 'left')]
     render(w, ortho('top'), f'{OUT}_{key}_U_plan_shop.png',
-           clip={'x': (V.U_BX[0] - 1, V.U_BX[1] + 1), 'z': (V.U_BZ[0] - 1, V.U_BZ[1] + 1),
-                 'y': (g - 1, g)},
+           clip={'x': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1),
+                 'z': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1), 'y': (g - 1, g)},
            ruler=True, grid=True, labels=labs, style=STYLE, scale=PLAN_SCALE,
            title=f'{name_of(info)}: workshop level g (cut at g, front at the bottom)',
            note=f'{v["bank"]}.\nDrop-off A: {v["drop_a"]}. Drop-off B: {v["drop_b"]}.')
@@ -364,17 +349,19 @@ def plan_vault(w, info):
     gl = g - V.STOREY
     labs = cell_labels(info, gl)
     labs += [
-        L('Stair foot (x 12), climbing -x to the workshop', (12.5, gl, 3.5), 'right'),
-        L('Vault door to the lower terrace (x 7-8)', (8.0, gl, V.U_BZ[0] + .5), 'left'),
-        L('Vestibule', (6.5, gl, 4.5), 'left'),
+        L('Stair foot (x 13, step on from x 14), climbing -x to the workshop',
+          (13.5, gl, 3.5), 'right'),
+        L('Vestibule 14 x 4: fill the copper chests here', (5.5, gl, 2.5), 'left'),
+        L('Perimeter wall, rows 0 and 15: no openings', (0.5, gl, 8.5), 'left'),
+        L('Lining x 1 (and x 14) beside the cells', (1.5, gl, 10.5), 'left'),
     ]
     if info['cells'][1]['stair_barrels']:
         u, vv = info['cells'][1]['stair_barrels'][0]
         labs.append(L('Old stair bay 2.4: free wall = barrels', (u + .5, gl, vv + 2.0), 'right'))
     p = f'{OUT}_{key}_U_plan_vault.png'
     render(w, ortho('top'), p,
-           clip={'x': (V.U_BX[0] - 1, V.U_BX[1] + 1), 'z': (V.U_BZ[0] - 1, V.U_BZ[1] + 1),
-                 'y': (gl - 1, gl)},
+           clip={'x': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1),
+                 'z': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1), 'y': (gl - 1, gl)},
            ruler=True, grid=True, labels=labs, style=STYLE, scale=PLAN_SCALE,
            overlay=slot_overlay(info, gl),
            title=f'{name_of(info)}: vault level g-6 (front at the bottom)',
@@ -440,12 +427,12 @@ def compare(builds):
                 g = info['g']
                 tmp = f'{OUT}_tmp_{key}_{kind}_{view}.png'
                 if view == 'ext':
-                    render(w, iso('front-left'), tmp, style=STYLE, scale=EXT_SCALE)
+                    render(w, iso('front-left'), tmp, style=STYLE, scale=EXT_SCALE,
+                           clip={'x': (0, V.PLOT + V.TER_SIDE)} if kind == 'U' else None)
                 elif kind == 'U':
                     render(w, iso('front-left', pitch=CUT_PITCH), tmp, style=STYLE,
                            scale=CUT_SCALE,
-                           clip={'x': (V.U_BX[0] - 1, V.U_BX[1] + 1),
-                                 'z': (V.U_BANK_Z, V.U_BZ[1] + 2),
+                           clip={'x': V.U_VAULT, 'z': (V.U_STAIR_Z + 1, V.U_VAULT[1]),
                                  'y': (g - V.STOREY - 2, g + V.WALL_UP)})
                 else:
                     render(w, iso('front-left', pitch=CUT_PITCH), tmp, style=STYLE,
@@ -465,7 +452,7 @@ def compare(builds):
     H = head + sum(cap_h + max(im.height for im, _ in r) + gap for r in rows) + gap
     out = Image.new('RGB', (Wd, H), BG)
     d = ImageDraw.Draw(out)
-    d.text((gap, gap), 'Workshop + golem vault: U (vault underground, one plot) vs S (same '
+    d.text((gap, gap), 'Workshop + golem vault: U (sealed 16 x 16 vault underground, one plot) vs S (same '
            'level, two plots side by side)', font=font(40), fill=INK)
     d.text((gap, gap + 52), 'Rows: U exterior, U cutaway, S exterior, S cutaway. Columns: portal '
            'room / store house 7, stonemason / house 2, blacksmith / house 1.',
@@ -499,7 +486,6 @@ def main():
             cut(w, info)
             section(w, info)
             if kind == 'U':
-                cut_vault(w, info)
                 plan_shop(w, info)
                 plan_vault(w, info)
             else:

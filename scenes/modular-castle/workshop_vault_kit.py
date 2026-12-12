@@ -7,16 +7,18 @@ storage_quarter.py (5 x 9 cells, 8 double chests on the floor row, 2 barrels
 above, item frame band, copper input chest in the cell wall, 1 golem). Here
 every cell is closed by an IRON door with a button on each side.
 
-U (underground), one 16 x 16 plot cut into the bank between two terraces:
+U (underground), one 16 x 16 plot on a cut pad (level terrace at g). The
+vault storey fills the whole cell inside a 1-thick perimeter wall (rows 0
+and 15, USER), so it is a sealed, isolated section; no exterior door, the
+only way in is the stair from the workshop:
 
-    lower terrace (g - 6)              upper terrace (g)
-          |    +-------- slate roof --------+
-          |    | workshop g .. g+3          |  furnaces, drop-off barrels
-          |    |== slab g-2, g-1 ===========|  hopper line in the slab
-     door ---> | vestibule | cell wall | cells A, B  (g-6 .. g-3)
-    ===========+============================+
-               hoppers drop through the slab and the cell wall into
-               the copper input chests (g-6)
+          ground g      +-------- slate roof --------+
+    ====================| workshop g .. g+3          |=======  furnaces, drop-offs
+    |##################### ground slab g-2, g-1 ###########|  hopper line in g-1
+    |# vestibule z 1..4 | cell wall z 5 | cells A, B z 6..14 #|  (g-6 .. g-3)
+    |##################### floor slab g-8, g-7 #############|
+     x 0 / z 0 .. 15: perimeter wall; hoppers drop through the slab and the
+     cell wall into the copper input chests (g-6)
 
 S (same level), two plots side by side (32 x 16) on one terrace:
 
@@ -57,20 +59,26 @@ GOLEM_RANGE_UP = 8          # RESEARCH: golem search about 8 rows up / down ...
 GOLEM_RANGE_XZ = 32         # RESEARCH: ... and about 32 across
 
 # ---------------------------------------------------------------- U: underground (one plot)
-U_BX = (1, 14)              # SHEET: store-house footprint 14 x 14 (x 1..14), 1-row seam strips
-U_BZ = (2, 15)              # SHEET/CATALOG: front inset 2 (apron), back wall in the plot edge row
+U_VAULT = (0, PLOT - 1)     # USER: the underground storey fills the whole 16 x 16 cell ...
+U_PERIM = 1                 # USER/CATALOG (connections 9): ... except a 1-thick perimeter wall
+#                             in the edge rows 0 and 15; room inside 1..14 (14 x 14)
+U_BX = (1, 14)              # CATALOG/SHEET: workshop above ground keeps the store-house
+U_BZ = (2, 15)              # footprint 14 x 14 (x 1..14), front inset 2 (apron), back in row 15
+U_LINE_X = (1, 14)          # ESTIMATE: cells keep the store-house frame (u 2..13); the 1-row
+#                             strips at x 1 and x 14 are lined solid beside the cells
+U_VEST_Z = (1, 4)           # derived: vestibule z 1..4 (4 deep, 14 wide) in front of the cell wall
 U_TIE_X = (5, 10)           # ESTIMATE: dark oak tie beams at g+4 carry the workshop lanterns
-U_VAULT_WIN_X = (3, 12)     # ESTIMATE: vestibule windows (front wall, g-5 .. g-4)
 U_SHOP_WIN_X = (4, 11)      # ESTIMATE: workshop windows front and back (g+1 .. g+2)
 U_SIDE_WIN_Z = (6, 11)      # ESTIMATE: workshop side windows
-U_STAIR_Z = 3               # ESTIMATE: straight stair along the vestibule's front row ...
-U_STAIR_X0 = 12             # ... foot tread at x 12, climbing -x to x 8; landing x 7 (on the slab)
+U_STAIR_Z = 3               # ESTIMATE: straight stair along z 3 (vestibule / workshop front row)
+U_STAIR_X0 = 13             # ... foot tread at x 13 (from x 14), climbing -x to x 9; landing x 8
 U_STAIR_TREADS = STOREY - 1  # CATALOG: 6 rises = 1 storey (5 treads + the slab)
 U_BANK_X = (2, 3, 4, 5)     # ESTIMATE: 4 furnaces in the workshop, over the cell wall (z 5)
 U_BANK_Z = SQ.CELLWALL_V    # = 5: the bank stands right over the cell wall
 U_FUEL_Z = U_BANK_Z + 1     # fuel hoppers into the furnace backs, fuel barrels on them
 U_DROP_A_X = 6              # drop-off barrel for cell A, on the hopper line
 U_DROP_B_X = SQ.CU_CHEST_U[1]   # = 10: drop-off barrel for cell B, right over its chute
+U_CUT_BACK = 2              # ESTIMATE (scene): cut-pad retaining wall 2 high, 3 rows behind the plot
 
 # ---------------------------------------------------------------- S: same level (two plots)
 S_W = 2 * PLOT              # ESTIMATE (fit, see the notes): 2 plots side by side along the terrace
@@ -270,66 +278,78 @@ def furnace_column(w, x, z, y, furnace, front, out_facing):
 
 # ================================================================ U: terrain, shell, stair, chain
 def u_ground(g, x, z):
-    gl = g - STOREY
-    if z < U_BZ[0]:
-        return gl
-    if z > U_BZ[1]:
-        return g
-    f = (z - U_BZ[0] + 0.5) / (U_BZ[1] - U_BZ[0] + 1)
-    return gl + int(round(STOREY * f))
+    """Terrain top (walking level) around the U plot: a cut pad at g, the
+    hillside 2 higher behind the retaining wall."""
+    return g + U_CUT_BACK if z > PLOT + 2 else g
 
 
 def u_terrain(w, g):
+    """Cut pad: the terrace is level at g over the whole cell (ground above
+    the vault's ceiling everywhere, connections 9); a 2-high retaining wall
+    3 rows behind the plot holds the hillside. Soil to g-4, stone below."""
     gl = g - STOREY
     base = gl - SLAB - TER_DEPTH
     for x in range(-TER_SIDE, PLOT + TER_SIDE):
         for z in range(-TER_FRONT, PLOT + TER_BACK):
-            if U_BX[0] <= x <= U_BX[1] and U_BZ[0] <= z <= U_BZ[1]:
-                w.fill(x, base, z, x, gl - SLAB - 1, z, 'dirt')
+            if 0 <= x < PLOT and 0 <= z < PLOT:
+                w.fill(x, base, z, x, gl - SLAB - 1, z, 'stone')
                 continue
             h = u_ground(g, x, z)
-            w.fill(x, base, z, x, h - 2, z, 'dirt')
+            w.fill(x, base, z, x, g - 5, z, 'stone')
+            w.fill(x, g - 4, z, x, h - 2, z, 'dirt')
             w.put(x, h - 1, z, 'grass_block')
-    for x in range(U_BX[0], U_BX[1] + 1):             # front apron (the 2 inset rows)
-        for z in range(0, U_BZ[0]):
-            w.put(x, gl - 1, z, K.BASE)
+    zr = PLOT + 3                                       # retaining wall, slab cap
+    for x in range(-TER_SIDE, PLOT + TER_SIDE):
+        w.fill(x, g, zr, x, g + U_CUT_BACK - 1, zr, K.BODY)
+        w.put(x, g + U_CUT_BACK, zr, K.TRIM_SLAB, half='bottom')
+        for z in range(PLOT, zr):
+            w.put(x, g - 1, z, 'gravel')
     for x in DOOR_X:
         for z in range(-TER_FRONT, 0):
-            w.put(x, gl - 1, z, 'dirt_path')
-    for x in range(-TER_SIDE, PLOT + TER_SIDE):        # upper terrace path behind the back wall
-        for z in (U_BZ[1] + 1, U_BZ[1] + 2):
-            w.put(x, g - 1, z, 'gravel')
+            w.put(x, g - 1, z, 'dirt_path')
 
 
 def u_shell(w, g, p, key):
+    """Underground storey: the whole 16 x 16 cell, 1-thick perimeter wall in
+    rows 0 / 15, floor slab g-8..g-7, ceiling = the 2-thick ground slab
+    g-2..g-1. No exterior door: the vault is reached only by the stair.
+    Workshop above on the store-house footprint, front door at x 7-8."""
     a, b = p['a'], p['b']
     gl = g - STOREY
+    v0, v1 = U_VAULT
     x0, x1 = U_BX
     z0, z1 = U_BZ
     top = g + WALL_UP
-    w.fill(x0, gl - SLAB, z0, x1, gl - 1, z1, K.BODY)
-    w.fill(x0 + 1, gl - 1, z0 + 1, x1 - 1, gl - 1, z1 - 1, CELL_MATS['floor'])
-    walls(w, x0, x1, z0, z1, gl, top, K.BODY)
-    for y in K.slab_rows(gl, 1):                        # the 2-thick workshop floor
-        w.fill(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1, 'spruce_planks' if y == g - 1 else K.BODY)
-    K.band(w, x0, x1, z0, z1, gl, K.BASE)
-    vz = (SQ.VEST_V[0], SQ.VEST_V[1])                   # vestibule floor: line + door inlay (SHEET)
-    w.fill(x0 + 1, gl - 1, vz[1], x1 - 1, gl - 1, vz[1], CELL_MATS['floor_line'])
-    w.fill(DOOR_X[0], gl - 1, vz[0], DOOR_X[1], gl - 1, vz[0], CELL_MATS['inlay'])
+    w.fill(v0, gl - SLAB, v0, v1, gl - 1, v1, K.BODY)           # vault floor slab
+    w.fill(v0 + 1, gl - 1, v0 + 1, v1 - 1, gl - 1, v1 - 1, CELL_MATS['floor'])
+    walls(w, v0, v1, v0, v1, gl, g - SLAB - 1, K.BODY)          # perimeter wall
+    K.band(w, v0, v1, v0, v1, gl, CELL_MATS['wall_base'])
+    for x in U_LINE_X:                                          # lining beside the cells
+        w.fill(x, gl, SQ.CELLWALL_V, x, g - SLAB - 1, v1 - 1, K.BODY)
+    w.fill(v0, g - SLAB, v0, v1, g - 1, v1, K.BODY)             # ground slab = vault ceiling
+    w.fill(x0 + 1, g - 1, z0 + 1, x1 - 1, g - 1, z1 - 1, 'spruce_planks')
+    for x in range(v0, v1 + 1):                                 # apron + seam strips on top
+        for z in range(v0, v1 + 1):
+            if not (x0 <= x <= x1 and z0 <= z <= z1):
+                w.put(x, g - 1, z, K.BASE if z < z0 else 'gravel')
+    w.fill(v0 + 1, gl - 1, U_VEST_Z[1], v1 - 1, gl - 1, U_VEST_Z[1], CELL_MATS['floor_line'])
+    w.fill(DOOR_X[0], gl - 1, U_VEST_Z[0], DOOR_X[1], gl - 1, U_VEST_Z[1] - 1,
+           CELL_MATS['inlay'])
+    walls(w, x0, x1, z0, z1, g, top, K.BODY)                    # workshop
+    K.band(w, x0, x1, z0, z1, g, K.BASE)
     ridge = K.steep_gable(w, x0, x1, z0, z1, top + 1, 'x', K.BODY, eaves=ROOF_EAVES)
     for x in U_TIE_X:
         for z in range(z0 + 1, z1):
             w.put(x, top + 1, z, 'dark_oak_log', axis='z')
-    rows = K.slab_rows(gl, 1) if a['full'] == 'polished_diorite' else [g - 1]
-    for y in rows:
-        K.band(w, x0, x1, z0, z1, y, a['full'])
-    door_with_surround(w, DOOR_X, gl, z0, '-z', a['full'])
-    door_with_surround(w, DOOR_X, g, z1, '+z', a['full'])
-    wins = [(x, z0, gl, 'x') for x in U_VAULT_WIN_X] + \
-           [(x, z0, g, 'x') for x in U_SHOP_WIN_X] + \
-           [(x, z1, g, 'x') for x in U_SHOP_WIN_X] + \
+    for x in (x0, x1):                                          # accent A: corner quoins
+        for z in (z0, z1):
+            for y in range(g + 1, top + 1):
+                w.put(x, y, z, a['full'])
+    door_with_surround(w, DOOR_X, g, z0, '-z', a['full'])
+    wins = [(x, z0, g, 'x') for x in U_SHOP_WIN_X] + \
+           [(x, z1, g, 'x') for x in U_SHOP_WIN_X + DOOR_X] + \
            [(x1, z, g, 'z') for z in U_SIDE_WIN_Z]
-    if key != 'portal':                                  # portal room: tall gable window instead
+    if key != 'portal':                                          # portal room: tall gable window
         wins += [(x0, z, g, 'z') for z in U_SIDE_WIN_Z]
     for x, z, f, ax in wins:
         window(w, x, z, f, ax, b['full'])
@@ -337,9 +357,9 @@ def u_shell(w, g, p, key):
 
 
 def u_stair(w, g):
-    """Straight stair along the vestibule's front row (z 3): foot tread at
-    x 12 (g-6), climbing -x to x 8 (g-2); the 6th rise is the workshop floor
-    at x 7 (landing). Approach the foot from x 13."""
+    """Straight stair along z 3: foot tread at x 13 (g-6, entered from x 14
+    in the vestibule), climbing -x to x 9 (g-2); the 6th rise is the
+    workshop floor at x 8 (landing, just inside the front door)."""
     gl = g - STOREY
     z = U_STAIR_Z
     treads = []
@@ -386,8 +406,8 @@ def u_chain(w, g, furnace):
 
 def u_lights(w, g):
     gl = g - STOREY
-    for x in (4, 11):
-        w.put(x, gl + WALL_UP, SQ.VEST_V[1], 'lantern', hanging=True)
+    for x in (3, 7):
+        w.put(x, gl + WALL_UP, 2, 'lantern', hanging=True)
     for x in U_TIE_X:
         for z in (8, 12):
             w.put(x, g + WALL_UP, z, 'lantern', hanging=True)
@@ -556,7 +576,7 @@ def stonemason(w, g, kind, ridge):
     if kind == 'U':
         rx, zs = 13, (8, 9, 10, 11)
         bench, stock = [(5, 10), (6, 10)], [(2, 13), (3, 13)]
-        ay, x0 = g - STOREY, LEANTO_X[0]
+        ay, x0 = g, LEANTO_X[0]
     else:
         rx, zs = 2, (5, 6, 7, 8)
         bench, stock = [(8, 9), (9, 9)], [(2, 13), (3, 13)]
@@ -790,6 +810,19 @@ def check(w, info):
                      f'{"OK" if not hb else "BLOCKED " + str(hb)}')
         if hb:
             bad.append('stair')
+    if kind == 'U':                                         # sealed 16 x 16 section
+        gl = g - STOREY
+        v0, v1 = U_VAULT
+        gaps = [(x, y, z) for y in range(gl - SLAB, g - 1) for x in range(v0, v1 + 1)
+                for z in range(v0, v1 + 1)
+                if (x in U_VAULT or z in U_VAULT or y < gl) and
+                (w.get(x, y, z) is None or not w.get(x, y, z).name.startswith(
+                    ('stone', 'cobble', 'mossy', 'cracked', 'polished', 'deepslate',
+                     'smooth', 'chiseled', 'andesite', 'tuff', 'calcite')))]
+        lines.append(f'  perimeter wall + floor slab (16 x 16, g-8 .. g-2): '
+                     f'{"sealed OK" if not gaps else "GAPS " + str(gaps[:4])}')
+        if gaps:
+            bad.append('perimeter')
     n_h = sum(1 for _, b in w.items() if b.name == 'hopper')
     lines.append(f'  hoppers: {n_h}')
     info['hoppers'] = n_h
