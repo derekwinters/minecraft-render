@@ -999,7 +999,7 @@ def wall_attached(w, cx0, cz0, side, u0, g_wall, build, W, D, mode='into',
     between the walk and anything an 'abut' building opens onto it, so the
     kit takes it out there: in front of the 2 x 3 walk door, and over
     `rail_gap` = (xa, xb), a canonical x range of the building that is open
-    to the walk (the stable's hay loft between its gable ends). Build the
+    to the walk, or a list of such ranges (the stable's loft doors). Build the
     curtain before the building. Elsewhere the railing stays, also along a
     building whose roof stays under the walk. 'into' buildings replace the
     railing row with their own walls; the walk doors in their end walls are
@@ -1059,8 +1059,10 @@ def wall_attached(w, cx0, cz0, side, u0, g_wall, build, W, D, mode='into',
         xs = set()
         if walk_door:
             xs |= {W // 2 - 1, W // 2}
-        if rail_gap is not None:
-            xs |= set(range(rail_gap[0], rail_gap[1] + 1))
+        gaps = [] if rail_gap is None else (
+            [rail_gap] if isinstance(rail_gap[0], int) else list(rail_gap))
+        for xa, xb in gaps:
+            xs |= set(range(xa, xb + 1))
         for x in sorted(xs):
             X, Z = f(x, D)                         # canonical z D = curtain row d0 - 1
             b = w.get(X, walk, Z)

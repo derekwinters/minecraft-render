@@ -1,4 +1,4 @@
-# Modular castle: the vision (wall rules v5: 4-thick curtain with railing)
+# Modular castle: the vision (v6: enchanting tower, workshop, closed stable loft; wall rules v5)
 
 Derek (USER): "I want a outer wall with towers then the interior buildings
 can just have space between them"; few or no inner walls; don't keep
@@ -14,6 +14,59 @@ Every size is a proposal (ESTIMATE) except the 16 x 16 cell (USER), the
 2-block floors (USER), the growth rule (USER: push a side out, keep every
 tower), the 4-thick curtain with an inner railing and the 2 lane (USER, v5)
 and the 6-row storey standard agreed with the interiors thread.
+
+## What changed in v6
+
+Derek (USER): "I don't like the back of the stable being open. Skip the
+great hall in the first ward, what can we use instead? Let's do enchantment
+tower instead of chapel."
+
+- **Stable: back closed.** What was open: the hay loft's walk side. The
+  loft (floor 15 = the right walk) had no wall between its floor and the
+  roof's high edge (16..18) along its whole length, only the 3 roof posts,
+  and the curtain's railing was left out there, so from the walk (and from
+  outside, over the parapet) you looked straight into the loft. The ward
+  face, the gable ends and the roof were already closed. Now
+  (`rooms.stable_wall_a(closed=True)`): a stone-brick wall on the loft's
+  walk-side row (x 67), 3 high (15..17) up to the roof's underside, the 3
+  stripped-spruce posts kept in it, with **2 dark oak doors, 1 wide**, from
+  the walk (z 37 by the tack-room end, z 59 by the groom's room). The
+  railing (x 68) is back along the whole stable except in front of the 2
+  doors. The tack-room ladder moved off the walk-side row (it came up at the
+  wall's foot) to the partition to stall 1. Roof unchanged (top 18 = walk +
+  3). `vision.check_stable` now also checks the wall (no hole at 15..17)
+  and that the 2 railing gaps match the 2 doors.
+- **Chapel out, enchanting tower in** (back left). Option J of the
+  enchant-tower thread (`enchant_tower_j.py` on the F / H / I builders,
+  brought in as modules; the thread's library blocks diorite, diorite wall,
+  potion bottles, sand, sugar cane and a plain red `bed` added). Placed in
+  the ward without its own 16 x 16 plinth and gravel yard (the ward pad
+  replaces them): the 13 x 13 octagon at x 31..43, z 53..65 plus its door's
+  diorite-wall lantern posts at z 52, so a 13 x 14 footprint; g 13; 47 high
+  (finial at 57). Door on a new **back lane** (z 48..51, at 13). It sits
+  1 right of and 4 behind the chapel's old spot: x 31 keeps 2 from the BL
+  tower's proud corner (at x 30 the corner gap would be 1), z 52 is forced
+  by the workshop in front.
+- **Great hall out, `FRONT_LEFT` in** (front left). One switch in
+  `vision.py`: `'workshop'` (default; workshop over material vault, variant
+  U of the workshop-vaults thread, `WORKSHOP_KEY = 'ore'`, the blacksmith),
+  `'kitchen'` (kitchen house, `rooms.kitchen`), `'lava'` (lava house,
+  `lava_house.py` from the lava-house thread) or `'yard'` (open gravel yard
+  with stores and lanterns). All four build and pass every check. The
+  modules are turned a quarter (hands kept) so their front door faces +x
+  onto the main route. Workshop: building 14 x 14 at x 30..43, z 34..47,
+  plot 16 x 16 at x 30..45, z 33..48 with the golem vault under all of it
+  (down to 4 = g-9); its front 2 rows (x 44..45) are the route's left
+  strip. Library from that thread: copper chest, copper golem, furnace,
+  blast furnace, stonecutter, buttons, crying obsidian, nether portal, a
+  few accent stairs, and item frames lying flat (`wall='-y'`).
+- **Moves it forced** (the workshop needs 14 x 14; the hall had 13 x 10):
+  main route 1 right (x 43..48 -> 44..49; route head court, cross lane and
+  paths with it); the front-left slot runs to z 47, so the cross lane to the
+  tall house is now x 44..56 only and the back row's lane moved back to
+  z 48..51; the low-court steps arrive on the back lane. Nothing else
+  moved: tall and short tower houses, stable, gatehouse, garden, well, low
+  lane / court, lean-to, farm.
 
 ## What changed for wall rules v5
 
@@ -92,16 +145,16 @@ ESTIMATE.
   the FR and BR tower doors open along the front and back lanes, so their
   door courts (x 64..66) stay clear.
 - **How it joins:** `kit.wall_attached(..., mode='abut', walk_door=False,
-  rail_gap=(1, W-2))` with `vision.stable_canonical`, which draws
+  rail_gap=[the 2 loft doors])` with `vision.stable_canonical`, which draws
   `rooms.stable_wall_a` in the kit's canonical frame. The curtain stays whole
   and is the back wall of every stall.
-- **Loft = walk:** the loft floor is at 15, flush with the right walk
-  (x 69..70); the railing row (x 68) is left out between the gable ends, so
-  you step straight off the walk across the railing row onto the hay. The
-  walk itself is unchanged: 2 wide, 3 clear rows, continuous from the FR to
-  the BR tower. `vision.check_stable` checks the walk end to end, the loft
-  flush, the roof top, and the railing: out along z 32..63, in on z 29..31
-  and 64..66.
+- **Loft = walk, closed (v6):** the loft floor is at 15, flush with the
+  right walk (x 69..70). Its walk side is a stone-brick wall (x 67, 15..17)
+  with 2 doors (z 37, 59); the railing row (x 68) stands everywhere except
+  in front of the doors. The walk itself is unchanged: 2 wide, 3 clear
+  rows, continuous from the FR to the BR tower. `vision.check_stable`
+  checks the walk end to end, the loft flush, the roof top, the wall and
+  the railing: out at z 37 and 59, in on z 29..66 elsewhere.
 - **Roof (the exception):** mono-pitch slate, **top at 18 = walk + 3** over
   the loft's walk edge (on 3 stripped-spruce posts), falling to the ward wall
   (eave over x 59). The USER-approved exception to the lean-to rule (catalog,
@@ -116,14 +169,15 @@ ESTIMATE.
   inside the ward; hay and a barrel stand in the yard.
 - **Inside:** 7 stalls 3 x 3 against the curtain (gate, hay bale, water
   trough, lantern), 3-wide aisle, tack room at the back end with the ladder
-  up, groom's room in the loft at the front end. Close-up:
+  up (on the partition to stall 1), groom's room in the loft at the front
+  end. Close-up:
   `vision_stable.png`.
 
 ## Wall-attached short tower house (Derek: "The short tower house connected to the outer wall")
 
 - **Where:** built into the **back curtain** at x 48..55, z 64..71 (cell
   (2, 3), local u 8..15), behind the tall tower house (6 clear) and 4 clear
-  of the chapel. Back, not left: the left side is staked to be pushed out.
+  of the enchanting tower. Back, not left: the left side is staked to be pushed out.
   Seen in the main view behind the tall house, in the rear view from
   outside, and close up in `vision_wallhouse.png`.
 - **How it joins:** mode `'into'`: its back wall IS the curtain's field face
@@ -144,11 +198,15 @@ ESTIMATE.
 ## Renders
 
 - `vision_iso.png`: main view from the front left, labelled, with the staked
-  push on the left.
+  push on the left. (The short tower house is hidden behind the enchanting
+  tower from here; it is labelled in the rear view.)
 - `vision_rear.png`: from the back right: back curtain 6 lower stepping in
-  the corner towers, the right curtain with the stable roof, the short tower
-  house in the back curtain.
-- `vision_styles.png`: style sheet: the five building styles plus the two
+  the corner towers, the right curtain with the stable roof and its closed
+  loft wall, the short tower house in the back curtain, the enchanting
+  tower.
+- `vision_styles.png`: style sheet: the buildings of the first ward (tall
+  and short tower house, gatehouse, workshop U, enchanting tower J; the
+  great hall and chapel tiles are replaced) plus the two
   wall pieces (curtain segment with its railing, 8 x 8 corner tower with
   curtain stubs), each with its accent places.
 - `vision_gatehouse.png`: the gatehouse in the curtain.
@@ -157,14 +215,21 @@ ESTIMATE.
   inner railing, the proud row 4), and the back-left corner tower where the
   curtain steps 6 (the low lane's bank cut away so its door shows).
 - `vision_wallhouse.png`: the short tower house in the back curtain, from the
-  ward (walk doors, ground door, low court, steps, chimney; the chapel pad is
-  cut away in the first view), from the east (the other walk door, the walk
+  ward (walk doors, ground door, low court, steps, chimney; the enchanting
+  tower's pad is cut away in the first view), from the east (the other walk door, the walk
   and railing on to the BR tower, the lean-to; the stable is cut away in
   this panel) and from outside.
-- `vision_stable.png`: the stable from the ward, cut at the walk (loft open
-  to the walk where the railing is left out, railing resuming at the gable
-  end), cut at the stalls, and a section through a stall and a wagon door
-  (curtain 4 thick, railing row left out, walk 15 = loft floor, roof top 18).
+- `vision_stable.png`: the stable from the ward; from the walk side (field
+  parapet cut away: the closed loft wall, its 2 doors, the railing back on);
+  cut at the walk (the loft, the wall's bottom row and door sills); cut at
+  the stalls; and a section through a stall and a wagon door (curtain 4
+  thick, railing, loft wall up to the roof, walk 15 = loft floor, roof top
+  18).
+- `vision_enchant.png`: the enchanting tower in place (back lane, door,
+  gaps to the tall house, the steps in the alley) and its cutaway (option
+  J's four levels and the enchanting room).
+- `vision_front.png`: the front-left building (workshop) from the route
+  side and a section through its door and the golem vault.
 
 ## Ward and cell map
 
@@ -176,9 +241,9 @@ the bottom:
 ```
       new BL - - - - BL corner (dark, 3 st.) -- low lane (3) -- SHORT TOWER HOUSE (back curtain g 3) -- BR corner (light, 3 st.)
       :              |                         steps   |        lean-to               S |
-j=2   :  staked:     | chapel                  tall tower house                    T | right g 9
-      :  left side   | -- cross lane (central court 13) -----------  stable yd    A |
-j=1   :  pushed 32   | great hall    main route    garden + well                B |
+j=2   :  staked:     | ENCHANTING TOWER        tall tower house                    T | right g 9
+      :  left side   | -- back lane (13) --    cross lane (13) ---  stable yd    A |
+j=1   :  pushed 32   | WORKSHOP (FRONT_LEFT)  main route  garden + well          B |
       :              |  gate court (9) -------------------------->              L |
       new FL - - - - FL corner (light) -- front g 9 -- GATEHOUSE (2,1) -- FR corner (dark)
 j=0                       crop farm          approach ramp
@@ -212,31 +277,32 @@ j=0                       crop farm          approach ramp
 
 | Building | Footprint (x, z) | g | Colourway | Foundation |
 |---|---|---|---|---|
-| Great hall (door on the east gable, onto the main route) | 30..42, 35..42 (buttresses 34, 43) | 13 | dark | split pad |
-| Chapel (door onto the cross lane) | 30..43, 48..61 | 13 | light | plinth (back slope) |
+| Workshop over material vault, U (ore), `FRONT_LEFT` (door on the main route) | 30..43, 34..47 (plot 30..45, 33..48, vault under it) | 13 | dark | plot pad |
+| Enchanting tower, option J (door onto the back lane) | 31..43, 52..65 | 13 | own accents | plinth (no back apron) |
 | Tall tower house (door in the front, onto the cross lane) | 48..55, 48..57 | 13 | light | plinth |
 | Short tower house, **wall-attached** (into the back curtain; first floor = back walk 9) | 48..55, 64..71 | 3 | dark | cut |
-| Stable, **wall-attached** (abuts the right curtain; loft = right walk 15; roof top 18) | 60..67, 31..64 | 9 | - | cut / plinth |
+| Stable, **wall-attached** (abuts the right curtain; loft = right walk 15, closed, 2 doors; roof top 18) | 60..67, 31..64 | 9 | - | cut / plinth |
 | Kitchen garden (and well beside it) | 50..55, 34..39 | 13 | - | plinth |
 
 The gate court (9) runs along the front curtain from the gate to the stable
 yard; a 3-wide flight (x 46..48) climbs to the **central court** at 13: the
-main route (x 43..48, 6 wide) with the hall's door on it and the kitchen
-garden on its right, then the cross lane (z 44..47) with the chapel's and
-the tall tower house's doors on it, and the flight down to the low court
-between them.
+main route (x 44..49, 6 wide) with the workshop's door on it and the
+kitchen garden on its right, then the cross lane (z 44..47) to the tall
+tower house's door, and the back lane (z 48..51) to the enchanting tower's
+door, with the flight down to the low court in the alley (x 44..47)
+between the tower and the tall house.
 
 Gaps as built (clear blocks between footprints; `vision.check_gaps` checks
 every rule and prints `checks: ALL OK`):
 
 | Pair | Gap | Rule |
 |---|---:|---|
-| main route (x 43..48) | 6 wide, no building in it | 6+ |
-| hall - chapel, hall - gatehouse, tall - chapel, tall - stable, short - chapel, short - stable | 4 | 4+ |
-| hall - tall / tall - short / stable - gatehouse | 5 / 6 / 6 | 4+ |
-| hall - FL tower, chapel - BL tower | 5 | 2+ from the proud row |
+| main route (x 44..49) | 6 wide, no building in it | 6+ |
+| workshop - enchanting tower, workshop - gatehouse, workshop - tall, enchanting tower - tall, enchanting tower - short, tall - stable, short - stable | 4 | 4+ |
+| tall - short / stable - gatehouse / workshop - stable | 6 / 6 / 16 | 4+ |
+| workshop - FL tower / enchanting tower - BL tower | 5 / 2 | 2+ from the proud row |
 | stable - FR tower, stable - BR tower (end walls) | 2 | 2+ from the proud row |
-| hall, chapel to the curtain's inner face | 2 (zone from local 6) | 2+ |
+| workshop, enchanting tower to the curtain's inner face | 2 (zone from local 6) | 2+ |
 | tall tower house to the curtain's inner face | 10 | 2+ |
 | short tower house and stable to the curtain | attached | wall-attached |
 | tower door courts (3 in front of each ground door) | clear | spec |
@@ -271,30 +337,43 @@ at local 7..8; see `underground.py` (connections thread) and `catalog.md`.
 
 ## Totals (whole castle, terrain excluded)
 
-From `vision_materials.md`: 774 polished diorite, 599 deepslate bricks,
-9,899 stone bricks (all kinds), 4,538 cobblestone, **18,778 blocks** in all
-(v4 wall: 762 / 584 / 8,758 / 4,367, 17,344). The **wall ring** (curtain,
-4 corner towers, gatehouse) is 350 diorite, 144 deepslate bricks, 6,312
-stone bricks, 2,493 cobblestone, 105 stone trim (99 of it the railing),
-**9,566 blocks** (v4: 8,104). The stable is 1,641 blocks (459 stone bricks,
-206 cobblestone, 166 slate roof, 101 dressing, 687 other: planks, smooth
-stone, fence gates, cauldrons, the fit-out).
+From `vision_materials.md` (v6): 1,292 polished diorite, 737 deepslate
+bricks, 10,827 stone bricks (all kinds), 4,540 cobblestone, **22,262
+blocks** in all (v5: 774 / 599 / 9,899 / 4,538, 18,778). The **wall ring**
+(curtain, 4 corner towers, gatehouse) is 350 diorite, 144 deepslate bricks,
+6,312 stone bricks, 2,493 cobblestone, 135 stone trim (the railing now runs
+along the stable too), **9,596 blocks** (v5: 9,566). The enchanting tower
+is 3,572 blocks (541 diorite, 959 stone bricks, 607 cobblestone, 809 slate
+roof, 583 other: glass, amethyst, bookshelves, the fit-out); the workshop
+with its vault and plot pad 2,545 (119 diorite, 350 deepslate bricks, 816
+stone bricks, 600 slate roof, 469 other: chests, hoppers, furnaces, the
+fit-out). The stable is 1,711 blocks (542 stone bricks: +83 for the loft
+wall). The great hall and chapel are gone from the bill.
 
 ## Open points and compromises
 
-- The re-fit moves the tall tower house off the main route: the route is
-  now flanked by the hall and the kitchen garden, and the tall house and the
-  chapel face the cross lane side by side. If Derek prefers the tall house
-  on the route, the cost is one rule: the route between hall and tall house
-  would be 5 (spec 6), or the stable would have to lose its 4-gap.
+- The hall's replacement is open (USER may still pick): `FRONT_LEFT` in
+  `vision.py` ('workshop', 'kitchen', 'lava', 'yard'), and for the workshop
+  `WORKSHOP_KEY` ('ore', 'stone', 'portal'). The back-row layout (back lane
+  z 48..51, tower z 52..65) is the same for every choice; with 'kitchen',
+  'lava' or 'yard' the tower could move 4 forward again.
+- The enchanting tower is the tallest thing in the ward (finial 57, 20 above
+  the tall tower house's crown) and hides the short tower house from the
+  main view.
+- The workshop's vault runs under the route's left strip (x 44..45);
+  nothing else is dug there.
+- The tall tower house stays off the main route (v5 re-fit); if Derek wants
+  it on the route, the route between the front-left building and the tall
+  house would be 5 (spec 6), or the stable would lose its 4-gap.
 - The stable's roof is the one place where a roof rises above the walk
-  (walk + 3, USER-approved exception), and its loft is the one place where
-  the railing is left out (open to the walk, by design).
+  (walk + 3, USER-approved exception). Its loft is closed (v6); the railing
+  is out only at its 2 doors (1 wide each; 2 x 3 walk doors would take the
+  whole 3-row wall height).
 - The stable yard is 3 wide (x 57..59) between the garden's and the tall
   house's pads and the stable's ward wall: enough for a horse at the wagon
   doors, no paddock inside the ward.
 - The low lane along the back curtain is cut 2..3 into the slope (natural
-  5..6 down to 3); the 2-wide flight from it climbs 10 to the cross lane.
+  5..6 down to 3); the 2-wide flight from it climbs 10 to the back lane.
 - All sizes, levels and positions are proposals; correct them in the
   constants at the top of `kit.py` and `vision.py`, then update `catalog.md`.
 - With one g per side, the left curtain's field face on the crown stands

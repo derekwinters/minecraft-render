@@ -1096,6 +1096,10 @@ A_TACK = 4                    # ESTIMATE: A's tack room ix 0..3 in the stall row
 A_ROOF_UP = 3                 # ESTIMATE: A's roof springs 3 above the walk at its inner edge
 A_POSTS = (8, 16, 24)         # ESTIMATE: ix of the roof posts on the walk edge of A's loft
 A_WAGON = ((11, 13), (23, 25))   # ESTIMATE: ix spans of A's two 3-wide wagon doors (ward wall)
+A_LOFT_DOORS = (4, 26)        # ESTIMATE: closed back (closed=True): ix of the two 1-wide doors
+                              # from the walk into the loft (tack-room end, groom's-room end)
+A_CLOSED_LADDER = (3, 5)      # ESTIMATE: closed back: the tack-room ladder moves off the walk-side
+                              # row (0, 6) to (3, 5), on the partition to stall 1
 B_TOWER = (7, 13)             # ESTIMATE: stable tower x 7..13 (7 wide, interior 5)
 B_TOWER_OUT = 1               # ESTIMATE: 1 outside the curtain's field face (like the gatehouse)
 B_TOWER_STOREYS = 3           # ESTIMATE: tack g, walk + groom g + 6, hay loft g + 12, deck g + 18
@@ -1190,9 +1194,13 @@ def tack_fit(w, t, F, cells_x, iz_back, frame_wall_x, lect, light):
             it('Lectern (stud book)', (lect[0], 1, lect[1]), 'left', True)]
 
 
-def stable_wall_a(w, zc, g, roof=True):
+def stable_wall_a(w, zc, g, roof=True, closed=False):
     """Option A, lean-to range against the curtain (inner walk row z = zc).
-    Returns (t, items, info)."""
+    closed=True (Derek: "I don't like the back of the stable being open"):
+    the loft gets a stone-brick wall on its walk side (the row iz ID-1, up to
+    the roof's high edge, roof posts kept in it) with two 1-wide doors
+    (A_LOFT_DOORS) from the walk, and the tack-room ladder moves off that row
+    (A_CLOSED_LADDER). Returns (t, items, info)."""
     x0, x1 = WS_X0, WS_X1
     t = Frame(x0, zc - WS_DEPTH, x1 - x0 + 1, WS_DEPTH + 1, g, K.STOREY)
     F, loft = g, K.floor_level(g, 1)
@@ -1242,9 +1250,14 @@ def stable_wall_a(w, zc, g, roof=True):
     w.remove(*t.at(1, F, fz)); w.remove(*t.at(1, F + 1, fz))
     w.door(t.X(1), F, t.Z(fz), 'dark_oak_door', facing='-z')
     items += tack_fit(w, t, F, (1, 2, 3), t.ID - 1, (0, (4, 5)), lect=(3, 4), light=(2, 5))
-    ladder = (0, t.ID - 1)                                     # tack-room corner, up to the loft
-    for y in range(F, loft):
-        P(w, t, ladder[0], y, ladder[1], 'ladder', wall='+z')
+    if closed:                                                 # on the partition to stall 1
+        ladder = A_CLOSED_LADDER
+        for y in range(F, loft):
+            P(w, t, ladder[0], y, ladder[1], 'ladder', wall='+x')
+    else:
+        ladder = (0, t.ID - 1)                                 # tack-room corner, up to the loft
+        for y in range(F, loft):
+            P(w, t, ladder[0], y, ladder[1], 'ladder', wall='+z')
     for ix in (4, 12, 20, 28):
         lantern(w, t, ix, F, 1)                                # aisle lights
     items += [it('Tack room (closed, door to the aisle)', (1.5, 0.2, 4.5), 'left', only='plan'),
@@ -1268,15 +1281,30 @@ def stable_wall_a(w, zc, g, roof=True):
                          door=(wix - 1, 4), door_facing='-x', bed=(wix + 1, 5), bed_facing='+x',
                          chest=(t.IW - 1, 3), chest_facing='-x', light=(wix, 3),
                          hanging=False, mat='oak_planks', side='right')
+    loft_doors = []
+    if closed:                                                 # walk-side wall, 2 doors
+        iz = t.ID - 1
+        for ix in range(t.IW):
+            if ix in A_POSTS:
+                continue                                       # the posts stay in the wall
+            for y in range(loft, under[zc - 1]):
+                P(w, t, ix, y, iz, K.BODY)
+        for ix in A_LOFT_DOORS:
+            w.remove(*t.at(ix, loft, iz)); w.remove(*t.at(ix, loft + 1, iz))
+            w.door(t.X(ix), loft, t.Z(iz), 'dark_oak_door', facing='+z')
+            loft_doors.append(ix)
     loft_items = wi + [
         it('Hay loft floor = wall-walk level (g+6)', (12, 0, 4), 'left'),
-        it('Loft open to the walk: step straight off it', (4, 0.5, 6), 'left'),
+        (it('Loft closed on the walk side: stone-brick wall, 2 doors', (A_LOFT_DOORS[0], 1.5, 6),
+            'left') if closed else
+         it('Loft open to the walk: step straight off it', (4, 0.5, 6), 'left')),
         it('Hay bales under the low eaves', (hay[3], 1, 2), 'left', True),
         it('Ladder up from the tack room', (0, 0.5, 6), 'left'),
         it('Roof post on the walk edge', (A_POSTS[1], 1.5, 6), 'right'),
         it('Roof: 1 in 2 from 3 above the walk', (18, 3.2, 6), 'right', only='cut')]
     return t, items, dict(loft=loft, starts=starts, worker=wr, loft_items=loft_items,
-                          doors=doors, roof_top=y_hi, under=under, ladder=ladder)
+                          doors=doors, roof_top=y_hi, under=under, ladder=ladder,
+                          closed=closed, loft_doors=loft_doors)
 
 
 def stable_wall_b(w, zc, g, p, roof=True):

@@ -18,18 +18,23 @@ proud rows (zones start at local 6). Two buildings are WALL-ATTACHED
 the back curtain at the curtain's g 3, so its first floor (9) is the back
 walk, which runs through it; the STABLE (function-rooms option A,
 rooms.stable_wall_a, chosen by Derek) ABUTS the right curtain from local 4:
-7 stalls, its hay loft at the right walk (15) and open to it (the railing is
-left out along the loft), its roof topping out at walk + 3 (the catalog's
-approved exception to the lean-to rule).
+7 stalls, its hay loft at the right walk (15), CLOSED on the walk side (v6,
+Derek: "I don't like the back of the stable being open": a stone-brick wall
+with 2 doors, the railing back on except at the doors), its roof topping out
+at walk + 3 (the catalog's approved exception to the lean-to rule).
 
-Re-fit for v5: the stable abuts at local 4 (was 3), 1 further into the ward,
-so the old row hall | route 6 | tall house | 4 | stable no longer fits (41 for
-40). The tall tower house and the chapel moved to the back half, side by
-side (chapel back left, tall house back right, both doors on the cross lane),
-the short tower house moved along the back curtain to stay 4 clear of the
-chapel (and out of the BL tower's door court), and the kitchen garden and
-well took the tall house's old place right of the main route. The great hall
-did not move.
+v6 (Derek: "Skip the great hall in the first ward, what can we use instead?
+Let's do enchantment tower instead of chapel"): the great hall and the chapel
+are out. Front left of the main route: FRONT_LEFT, the hall's replacement, one
+switch ('workshop' = workshop over material vault, variant U, the default;
+'kitchen', 'lava' or 'yard'). The workshop's plot is 16 x 16 (building 14 x 14,
+vault under the whole plot), turned so its door faces the route; it needs a
+front-left slot of 14 x 14 (x 30..43, z 34..47; the hall's was 13 x 10), so
+the main route moved 1 right (x 44..49) and the back row's lane moved back to
+z 48..51. Back left, behind that lane: the ENCHANTING TOWER (option J of the
+enchant-tower thread, 13 x 13 octagon + its door's lantern posts, x 31..43,
+z 52..65, door on the back lane). The tall tower house, short tower house,
+stable, garden, well, low lane / court / steps and lean-to did not move.
 Outside: the approach ramp, one crop-farm module from farm_kit.py by the
 gate road, and the next growth step staked out: the left side pushed out 32.
 
@@ -38,9 +43,9 @@ bottom; g = curtain level per side):
 
           new BL - - - - - BL corner -- low lane (3) -- SHORT TOWER HOUSE - BR corner
           :  (staked)      |                 steps  (back curtain)  lean-to |
-    j=2   :  push the      | chapel                  tall tower house      S |
-          :  left side     | -- cross lane (central court 13) --------    T | right g 9
-    j=1   :  out 32        | great hall   route   garden + well   yard    B |
+    j=2   :  push the      | ENCHANTING TOWER        tall tower house      S |
+          :  left side     | -- back lane (13) --    cross lane (13)      T | right g 9
+    j=1   :  out 32        | WORKSHOP (front left)  route  garden + well  B |
           :                |  gate court (9) ---------------------->      L |
           new FL - - - - - FL corner -- front g 9 -- GATEHOUSE (2,1) -- FR corner
     j=0                    crop farm             approach ramp
@@ -52,8 +57,9 @@ Everything here is a PROPOSAL; every number is ESTIMATE unless marked USER.
 
 Writes out/vision_iso.png (main view, labelled), out/vision_rear.png,
 out/vision_styles.png (style sheet incl. curtain pieces), out/vision_gatehouse.png,
-out/vision_towers.png, out/vision_wallhouse.png and out/vision_stable.png
-(close-ups), and out/vision_materials.md.
+out/vision_towers.png, out/vision_wallhouse.png, out/vision_stable.png,
+out/vision_enchant.png and out/vision_front.png (close-ups), and
+out/vision_materials.md.
 """
 import os
 import sys
@@ -67,6 +73,10 @@ import castle_site as S                       # noqa: E402
 import farm_kit as F                          # noqa: E402
 import kit as K                               # noqa: E402
 import rooms as R                             # noqa: E402  (stable_wall_a, function-rooms thread)
+import enchant_tower as ET                    # noqa: E402  (enchant-tower thread: option J,
+import enchant_tower_j as EJ                  # noqa: E402   built on options F / H / I)
+import workshop_vault_kit as WV               # noqa: E402  (workshop-vaults thread, variant U)
+import lava_house as LH                       # noqa: E402  (lava-house thread)
 from blockrender import World, render, iso, ortho, L, Style  # noqa: E402
 from blockrender.render import BG, INK, font  # noqa: E402
 
@@ -98,40 +108,73 @@ CURTAIN_CW = 'light'        # one colourway for the whole curtain ring (diorite 
 GATE_CW = 'light'
 
 # Buildings: key -> (name, style, (x0, z0) footprint corner, g, colourway, foundation)
-# v5 re-fit (4-thick wall, stable from local 4): the hall stays front left of
-# the main route; the chapel (x 30..43) and the tall tower house (x 48..55) sit
-# side by side behind the cross lane, 4 apart, the tall house 4 clear of the
-# stable; their g is the central court's level (ESTIMATE).
+# v6 (Derek: "Skip the great hall in the first ward ... Let's do enchantment
+# tower instead of chapel"): the great hall and the chapel are out of the first
+# ward. Front left of the main route stands FRONT_LEFT (the hall's replacement,
+# one switch below); back left, behind a new back lane, the ENCHANTING TOWER
+# (option J of the enchant-tower thread). The workshop plot is 14 deep (the
+# hall was 10), so the front-left slot now runs to the cross lane (z 34..47),
+# the back lane moved to z 48..51 and the tower sits at z 52..65; the main
+# route moved 1 right (x 44..49) for the workshop's 14 width. g = the central
+# court's level (ESTIMATE).
+FRONT_LEFT = 'workshop'     # the great hall's replacement: 'workshop' (workshop over material
+                            # vault, variant U), 'kitchen' (kitchen house), 'lava' (lava house)
+                            # or 'yard' (open yard, no building). Derek may still pick.
+WORKSHOP_KEY = 'ore'        # ESTIMATE: which U workshop: 'ore' (blacksmith), 'stone'
+                            # (stonemason) or 'portal' (nether portal room)
+FRONT_SLOT = (30, 43, 34, 47)   # ESTIMATE: front-left slot x 30..43 (2 from the left curtain,
+                            # left of the route), z 34..47 (4 from the gatehouse body, z <= 29)
+FRONT_PLOT = (30, 33)       # rotated 16 x 16 module plots (workshop, kitchen, lava house):
+                            # world x = 45 - local z, z = 33 + local x, so the module's front
+                            # (door at local x 7..8) faces +x onto the route; plot x 30..45,
+                            # z 33..48 (its front 2 rows, x 44..45, are the route's left strip)
+ENCHANT_AT = (30, 51)       # enchanting tower module origin (its local x 1..13 = world 31..43,
+                            # local z 1 = the door's lantern posts = world 52, tower z 53..65)
+ENCHANT_BOX = (31, 43, 52, 65)  # tower 13 x 13 + the lantern-post row: 2 from the back curtain's
+                            # inner face (68), 2 from the BL tower's proud corner, 4 from the
+                            # tall tower house and the short tower house (x 48)
+FRONT_NAMES = {'workshop': 'Workshop over material vault (U)', 'kitchen': 'Kitchen house',
+               'lava': 'Lava house', 'yard': 'Open yard'}
+FRONT_BOX = {'workshop': (30, 43, 34, 47), 'kitchen': (30, 43, 34, 47),
+             'lava': (32, 43, 35, 46)}       # derived from FRONT_PLOT and each module
 BUILDINGS = {
     'tall': ('Tall tower house', 'tower house', (48, 48), 13, 'light', 'plinth'),
     'short': ('Short tower house', 'tower house', None, 3, 'dark', 'wall'),
-    'hall': ('Great hall', 'great hall', (30, 35), 13, 'dark', 'split'),
-    'chapel': ('Chapel', 'chapel', (30, 48), 13, 'light', 'plinth'),
+    'enchant': ('Enchanting tower', 'enchanting tower', ENCHANT_BOX[::2], 13, '-', 'plinth'),
     'stable': ('Stable', 'stable', None, 9, '-', 'wall'),
 }
-DOORS = {'tall': '-z', 'hall': '+x'}   # ground doors onto the cross lane / route (ESTIMATE)
+if FRONT_LEFT != 'yard':
+    BUILDINGS['front'] = (FRONT_NAMES[FRONT_LEFT], FRONT_LEFT, FRONT_BOX[FRONT_LEFT][::2], 13,
+                          'dark' if FRONT_LEFT == 'workshop' else 'light', 'plot')
+DOORS = {'tall': '-z'}     # ground door onto the cross lane (ESTIMATE)
 # Wall-attached (catalog "Wall-attached buildings"): key -> (wall cell, side, u0,
 # mode, ground door wall). The short tower house is built INTO the back curtain
 # (its back wall is the field face) at local u 8..15 of cell (2, 3), x 48..55,
 # z 64..71 (it protrudes 4 into the ward, to z 64): g = the back curtain's g 3,
 # so its first floor (9) is the back walk and the walk passes through it. Back,
 # not left: the left side is the one staked to be pushed out (its curtain comes
-# down). x 48..55 keeps it 4 clear of the chapel (x <= 43) and behind the tall
+# down). x 48..55 keeps it 4 clear of the enchanting tower (x <= 43) and behind the tall
 # house (6 clear); its -x ground door opens on the low court. (ESTIMATE)
 # The stable (rooms.stable_wall_a, option A, chosen by Derek) ABUTS the right
 # curtain's inner face (the curtain stays whole and is its back wall): 34 long
 # from local u STABLE_U0 of cell (3, 1), z 31..64, 8 deep (d 4..11, x 60..67),
 # at the right curtain's g 9, so its hay loft (g+6 = 15) is the right walk.
 # Right, not left (push-out side), front (gatehouse) or back (short tower house).
+# v6 (Derek: "I don't like the back of the stable being open"): the loft is
+# CLOSED on the walk side (rooms.stable_wall_a(closed=True): stone-brick wall up
+# to the roof's high edge, the roof posts kept in it, 2 doors from the walk);
+# the railing is back along the whole stable except in front of the 2 doors.
 STABLE_U0 = K.CORNER_IN + K.WALL_GAP + 1   # = 7: 2 clear of the FR corner tower's proud
                                 # row (u <= CORNER_IN), and 2 of the BR one at the far end;
                                 # both towers' doors open along the front / back lanes,
                                 # so their door courts stay clear (= rooms.py's u 7..40)
 STABLE_W = R.WS_X1 - R.WS_X0 + 1    # 34 (rooms.py, ESTIMATE)
 STABLE_D = R.WS_DEPTH               # 8 (rooms.py, ESTIMATE)
-STABLE_RAIL_GAP = (1, STABLE_W - 2)  # railing left out along the open loft, between the
-                                     # stone gable ends (canonical x 0 and W-1), which
-                                     # meet the railing at both ends
+STABLE_CLOSED = True        # USER (v6): the loft's walk side is walled, not open
+STABLE_RAIL_GAP = ([(1 + ix, 1 + ix) for ix in R.A_LOFT_DOORS] if STABLE_CLOSED else
+                   (1, STABLE_W - 2))   # railing out only in front of the 2 loft doors
+                                     # (canonical x = 1 + rooms ix); open loft: out between
+                                     # the stone gable ends (canonical x 0 and W-1)
 ATTACHED = {'short': ((2, 3), 'back', 8, 'into', '-x'),
             'stable': ((3, 1), 'right', STABLE_U0, 'abut', None)}
 ATTACHED_SIZE = {'short': (K.SHORT['W'], K.SHORT['D']), 'stable': (STABLE_W, STABLE_D)}
@@ -139,15 +182,17 @@ LOW_LANE = (29, 47, 66, 67)     # ESTIMATE: the back lane (local 4..5) cut to th
                                 # curtain's g 3, from the BL corner tower's door east ...
 LOW_COURT = (45, 47, 62, 67)    # ... to a court at g 3 by the short tower house's -x door
 LOW_STEPS = (45, 46, 61)        # ESTIMATE: 2-wide flight from it up into the ward (-z), in
-                                # the 4-wide alley between the chapel and tall house pads
+                                # the 4-wide alley between the enchanting tower and tall
+                                # house pads, up to the back lane
 GARDEN = (50, 55, 34, 39, 13)   # ESTIMATE: kitchen garden, right of the main route
 APRON = 1                   # foundation pad 1 wider than the footprint (spec margin 2
                             # incl. buttresses / retaining wall)
 GAP_MIN, GAP_ROUTE, GAP_WALL = 4, 6, K.WALL_GAP     # spec gaps (v5: 2 to the wall)
 GATE_COURT = (43, 59, 30, 32)   # cut pad behind the gate passage, at the gate's g; runs
                                 # right along the front curtain to the stable yard
-CENTRAL = [(43, 48, 38, 47), (30, 56, 44, 47)]   # ESTIMATE: central court at CENTRAL_G:
-CENTRAL_G = 13                  # the route beside the hall, and the cross lane
+CENTRAL = [(44, 49, 38, 47), (44, 56, 44, 47), (31, 47, 48, 51)]   # ESTIMATE: central
+CENTRAL_G = 13                  # court at CENTRAL_G: the route head, the cross lane to the
+                                # tall house door, the back lane to the enchanting tower
 STABLE_YARD = (57, 59, 30, 54)  # ESTIMATE: yard at the stable's g in front of its ward wall
 FR_LINK = (60, 66, 28, 30)      # ESTIMATE: gate-court level from the stable's end to the
                                 # FR corner tower's door lane
@@ -162,8 +207,9 @@ PUSH = 32                   # ... by whole cells, usually 2 (= 32); staked, not 
 STAKE_EVERY = 8             # cosmetic: a stake post every 8 along the new field faces
 SITE_X0 = -14               # site ground extended left so the staked push fits
 RAMP_W = 3
-ROUTE = (43, 48, 30, 47)    # main route from the gate passage to the central court, kept
-                            # clear of buildings (spec: 6 or more along it)
+ROUTE = (44, 49, 30, 47)    # main route from the gate passage to the central court, kept
+                            # clear of buildings (spec: 6 or more along it); v6: 1 right
+                            # (was x 43..48) for the 14-wide front-left plot
 DOOR_COURT = (K.WALL_THICK, K.ZONE_FROM - 1)   # spec: the lane rows (local 4..5) cut level
                             # for 3 clear in front of each tower's ground door
 
@@ -177,6 +223,8 @@ PAD = 2                     # grass round each style-sheet module
 TILE_W = 1500               # style-sheet tile width, px (2 columns)
 TILE_RENDER = 2600          # tile render long side before it is scaled to TILE_W
 TILE_LABEL = 40             # tile label font size before scaling
+STYLE_WORKSHOP_SCALE = 30   # px per block for the workshop tile (its long labels would
+                            # otherwise shrink the auto-fit scale to ~8)
 STYLE_SHORT_U = 4           # style sheet: short tower house at local u 4..11 of a 14-long curtain
 OUT = 'out'
 
@@ -195,6 +243,10 @@ def bbox_of(key):
     if key in ATTACHED:
         c, side, u0, mode, _ = ATTACHED[key]
         return K.wall_attached_box(*cell(*c), side, u0, *ATTACHED_SIZE[key], mode)
+    if key == 'enchant':
+        return ENCHANT_BOX
+    if key == 'front':
+        return FRONT_BOX[FRONT_LEFT]
     name, style, (x0, z0), g, cw, _ = BUILDINGS[key]
     if key == 'tall':
         return x0, x0 + K.TALL['W'] - 1, z0, z0 + K.TALL['D'] - 1
@@ -290,7 +342,8 @@ def stable_canonical(tw, g):
     WS_X0..WS_X1) and shifted to the kit's canonical frame (x 0..W-1, ward
     face z 0, curtain side z D-1; the eave overhangs to z -1)."""
     s = World()
-    t, items, info = R.stable_wall_a(s, STABLE_D, g)  # inner walk row zc = D: range z 0..D-1
+    t, items, info = R.stable_wall_a(s, STABLE_D, g, closed=STABLE_CLOSED)  # inner walk row
+                                                   # zc = D: range z 0..D-1
     assert t.z0 == 0 and info['loft'] == g + K.WALL_WALK
     for (x, y, z), b in s.items():
         tw.put(x - R.WS_X0, y, z, b.name, **b.props)
@@ -314,6 +367,128 @@ def stable_pt(ix, y, iz):
     """World point at the centre of stable cell (ix, iz) of rooms' frame
     (interior ix 0..31 from the end wall, iz 0..6 from the ward wall)."""
     return attach_pt('stable', (1 + ix + 0.5, y, 1 + iz + 0.5))
+
+
+# ---------------------------------------------------------------- placed modules
+TERRAIN = ('grass_block', 'dirt', 'dirt_path', 'gravel', 'farmland', 'water', 'coarse_dirt')
+ROT = {'+x': '+z', '-x': '-z', '+z': '-x', '-z': '+x'}   # local -> world, front turned to +x
+
+
+def place(w, src, at, dy, rotate=False, keep=None):
+    """Copy module world `src` into w: local (x, y, z) -> world (at[0] + x,
+    y + dy, at[1] + z), or with rotate=True (front turned to face +x):
+    (at[0] - z, y + dy, at[1] + x), a quarter turn that keeps hands (doors,
+    stairs). keep(pos, block) filters. Returns the placed world positions."""
+    out = []
+    for (x, y, z), b in src.items():
+        if keep is not None and not keep((x, y, z), b):
+            continue
+        props = dict(b.props)
+        if rotate:
+            X, Z = at[0] - z, at[1] + x
+            for k in ('facing', 'wall'):
+                if k in props:
+                    props[k] = ROT.get(props[k], props[k])
+            if 'axis' in props:
+                props['axis'] = {'x': 'z', 'z': 'x'}.get(props['axis'], props['axis'])
+            if 'corner' in props:
+                props['corner'] = (props['corner'][0], ROT.get(props['corner'][1],
+                                                               props['corner'][1]))
+        else:
+            X, Z = at[0] + x, at[1] + z
+        w.put(X, y + dy, Z, b.name, **props)
+        out.append((X, y + dy, Z))
+    return out
+
+
+def local_pt(q, at, dy, rotate):
+    """World point of a module's local point q (block-centre convention)."""
+    x, y, z = q
+    if rotate:
+        return (at[0] - (z - 0.5) + 0.5, y + dy, at[1] + x)
+    return (at[0] + x, y + dy, at[1] + z)
+
+
+def enchant_tower(w, g):
+    """Enchanting tower, option J (enchant_tower_j.build: the I rooms, H's
+    level 4 and roof, J's dialed-back diorite), in place: the module's own
+    16 x 16 plinth, gravel yard, front steps and grass are left out (the
+    ward pad replaces them); kept: the octagon (13 x 13, x 1..13, z 2..14 of
+    its cell) from the floor up, and everything from its walking level up
+    (the door's diorite lantern posts at z 1, the spire's eaves)."""
+    src, info = EJ.build()
+    gl = ET.walk_y(0)                             # the module's walking level (2)
+    dy = g - gl
+    cells = set(ET.CELLS)
+
+    def keep(p, b):
+        x, y, z = p
+        if b.name in TERRAIN or z < 1:
+            return False
+        return (x, z) in cells or y >= gl
+    pos = place(w, src, ENCHANT_AT, dy, keep=keep)
+    at = lambda q: local_pt(q, ENCHANT_AT, dy, False)   # noqa: E731
+    xs = [p[0] for p in pos]; zs = [p[2] for p in pos]
+    top = max(p[1] for p in pos)
+    return dict(info, g=g, top=top, box=ENCHANT_BOX, at=at,
+                door=at((ET.XM + 0.5, ET.walk_y(0) + 1, ET.Z0)),
+                table=at((EJ.TABLE[0] + 0.5, EJ.TABLE[1] + 0.5, EJ.TABLE[2] + 0.5)),
+                extent=(min(xs), max(xs), min(zs), max(zs)), top_world=top, dy=dy)
+
+
+def front_module(w, g):
+    """The great hall's replacement (FRONT_LEFT), turned so its front door
+    faces +x onto the main route, on the FRONT_PLOT 16 x 16 plot."""
+    k = FRONT_LEFT
+    if k == 'workshop':
+        src, info = WV.build(WORKSHOP_KEY, 'U', WV.U_G)
+        terr = World()
+        WV.u_terrain(terr, WV.U_G)
+        g0 = WV.U_G
+        low = g0 - WV.STOREY - WV.SLAB - 1        # g-9: the deepest slab / ring row
+
+        def keep(p, b):
+            x, y, z = p
+            t = terr.get(x, y, z)
+            if t is not None and t.name == b.name:
+                return False                      # the scene's terrain, not the module
+            if b.name in TERRAIN:
+                return False
+            if 0 <= x < WV.PLOT and 0 <= z < WV.PLOT:
+                return y >= low
+            return y >= g0 and -1 <= z <= WV.PLOT  # eaves only outside the plot
+    elif k == 'lava':
+        src = World()
+        info = LH.lava_house(src, 0, 0, 0, pal('light'))
+        g0 = 0
+
+        def keep(p, b):
+            return b.name not in TERRAIN
+    else:                                         # kitchen house (rooms.kitchen)
+        src = World()
+        t, items, info = R.kitchen(src, 0, 0, 0)
+        info = dict(info, frame=t, items=items)
+        g0 = 0
+
+        def keep(p, b):
+            return b.name not in ('grass_block',) and p[1] >= -1
+    dy = g - g0
+    at = (FRONT_PLOT[0] + WV.PLOT - 1, FRONT_PLOT[1])
+    lo = min(p[1] for p in src.blocks if keep(p, src.get(*p))) + dy
+    px0, pz0 = FRONT_PLOT
+    px1, pz1 = px0 + WV.PLOT - 1, pz0 + WV.PLOT - 1
+    if k == 'workshop':                           # room for the vault under the pad
+        w.clear(px0, lo, pz0, px1, g - 1, pz1)
+    pos = place(w, src, at, dy, rotate=True, keep=keep)
+    for x in range(px0, px1 + 1):                 # pad surface wherever the module left none
+        for z in range(pz0, pz1 + 1):
+            if w.get(x, g - 1, z) is None:
+                w.put(x, g - 1, z, 'grass_block')
+    top = max(p[1] for p in pos)
+    pt = lambda q: local_pt(q, at, dy, True)      # noqa: E731
+    door_x = R.KITCHEN_OFF[0] + 1 + R.KITCHEN_DOOR + 0.5 if k == 'kitchen' else 8.0
+    return dict(info, g=g, top=top, box=FRONT_BOX.get(k), pt=pt, key=k,
+                door=pt((door_x, g0 + 1, 2)), low=lo)
 
 
 def build_site():
@@ -405,11 +580,15 @@ def build():
 
     # ---- building pads (cut / split / plinth, spec table), then buildings
     for k, (name, style, _, g, cw, how) in BUILDINGS.items():
-        if k in ATTACHED:                          # own foundation in wall_attached
-            continue
+        if k in ATTACHED or k == 'front':          # own foundation in wall_attached; the
+            continue                               # front-left plot: below
         bx0, bx1, bz0, bz1 = bbox_of(k)
-        own.run(k, S.plinth, w, ground, bx0 - APRON, bx1 + APRON, bz0 - APRON, bz1 + APRON,
+        back = 0 if k == 'enchant' else APRON      # the low lane runs right behind the tower
+        own.run(k, S.plinth, w, ground, bx0 - APRON, bx1 + APRON, bz0 - APRON, bz1 + back,
                 g, top='grass_block')
+    px0, pz0 = FRONT_PLOT                          # front-left: the whole 16 x 16 plot, no apron
+    own.run('front', S.plinth, w, ground, px0, px0 + 15, pz0, pz0 + 15, CENTRAL_G,
+            top='grass_block')
     B = {k: BUILDINGS[k] for k in BUILDINGS}
     (x, z), g, cw = B['tall'][2], B['tall'][3], B['tall'][4]
     info['tall'] = own.run('tall', K.tower_house, w, x - K.TOWER_OFF[0], z - K.TOWER_OFF[1],
@@ -420,14 +599,12 @@ def build():
                             pal(B['short'][4]), K.SHORT, mode=mode, door=door,
                             ground=ground)
     assert info['short']['g'] == B['short'][3], 'BUILDINGS g must match the walk rule'
-    (x, z), g, cw = B['hall'][2], B['hall'][3], B['hall'][4]
-    info['hall'] = own.run('hall', K.great_hall, w, x - 1, z - 1, g, pal(cw),
-                           door=DOORS['hall'])
-    (x, z), g, cw = B['chapel'][2], B['chapel'][3], B['chapel'][4]
-    info['chapel'] = own.run('chapel', K.chapel, w, x - 1, z - 1, g, pal(cw))
+    info['enchant'] = own.run('enchant', enchant_tower, w, B['enchant'][3])
+    if FRONT_LEFT != 'yard':
+        info['front'] = own.run('front', front_module, w, B['front'][3])
     # stable: abuts the right curtain, loft floor = the right walk (wall_attached
-    # with walk_door=False: the loft is open to the walk along its whole length,
-    # so the railing is left out between its gable ends: STABLE_RAIL_GAP)
+    # with walk_door=False: v6 closes the loft's walk side with a wall and 2
+    # doors, so the railing is left out only in front of them: STABLE_RAIL_GAP)
     c, side, u0, mode, _ = ATTACHED['stable']
     gw = seg_g(c, side)
     info['stable'] = own.run('stable', K.wall_attached, w, *cell(*c), side, u0, gw,
@@ -476,12 +653,13 @@ def build():
         yx0, yx1, yz0, yz1 = STABLE_YARD
         for (x, y, z), key in list(own.of.items()):      # pad buttresses left in the yard
             if (yx0 <= x <= yx1 and yz0 <= z <= yz1 and sbg <= y <= CENTRAL_G
-                    and key in ('tall', 'chapel', 'hall')):    # (and pad bank facing)
+                    and key in ('tall', 'enchant', 'front')):  # (and pad bank facing)
                 w.remove(x, y, z)
         cut_court(*FR_LINK, sbg)
         S.plinth(w, ground, cx0, cx1, cz0, cz1, gg, top='grass_block', buttress=0)
-        # central court at CENTRAL_G: the route between the hall and the tall
-        # garden, and the cross lane to the chapel and tall tower house doors
+        # central court at CENTRAL_G: the route head beside the front-left plot,
+        # the cross lane to the tall tower house door, the back lane to the
+        # enchanting tower door
         for box in CENTRAL:
             cut_court(*box, CENTRAL_G)
         rz0 = CENTRAL[0][2]
@@ -491,11 +669,26 @@ def build():
                 ground[(x, cz1 + 1 + k)] = gg + k + 1
         # paths from the gate to every door (painted on grass)
         S.path(w, ground, [(46, 30), (46, 32)], width=3)
-        S.path(w, ground, [(46, rz0), (46, 45)], width=3)
-        S.path(w, ground, [(33, 45), (55, 45)], width=2)                # cross lane
+        S.path(w, ground, [(46, rz0), (46, 48)], width=3)
+        S.path(w, ground, [(46, 45), (55, 45)], width=2)                # cross lane
         S.path(w, ground, [(48, 30), (57, 30)], width=2)                # to the stable yard
         S.path(w, ground, [(57, 30), (57, 52)], width=2)
-        S.path(w, ground, [(33, 45), (33, 49)], width=2)                # to the chapel door
+        ex = int(info['enchant']['door'][0])                            # back lane to the
+        S.path(w, ground, [(46, 49), (ex, 49), (ex, 51)], width=1)      # enchanting tower
+        S.path(w, ground, [(46, 50), (ex, 50)], width=1)
+        if FRONT_LEFT != 'yard':                                        # to the front-left door
+            fz = int(info['front']['door'][2]) - 1
+            S.path(w, ground, [(44, fz), (45, fz)], width=2)
+        else:                                                           # open yard: gravel
+            fx0, fx1, fz0, fz1 = FRONT_SLOT
+            for x in range(fx0 + 1, fx1 + 1):
+                for z in range(fz0 + 1, fz1):
+                    if w.get(x, CENTRAL_G - 1, z) is not None and \
+                            w.get(x, CENTRAL_G - 1, z).name == 'grass_block':
+                        w.put(x, CENTRAL_G - 1, z, 'gravel')
+            for x, z in ((fx0 + 2, fz0 + 2), (fx0 + 2, fz1 - 2), (fx1 - 3, fz0 + 2)):
+                K.lantern_post(w, x, CENTRAL_G, z)
+            K.stores(w, fx0 + 1, fz0 + 6, CENTRAL_G, ['HhB', 'HbB'])
         # kitchen garden, right of the main route
         gx0, gx1, gz0, gz1, gg_ = GARDEN
         S.plinth(w, ground, gx0 - APRON, gx1 + APRON, gz0 - APRON, gz1 + APRON, gg_,
@@ -508,7 +701,7 @@ def build():
         cut_court(*LOW_COURT, sg)
         sx0, sx1, sz0 = LOW_STEPS
         climb(w, ground, range(sx0, sx1 + 1), sz0, sg, dz=-1)
-        S.path(w, ground, [(45, 47), (45, 49)], width=2)                # down to the low court
+        S.path(w, ground, [(45, 50), (45, 51)], width=2)                # down to the low court
         # well on a small pad at the west end of the cross lane
         wx, wz, wg = WELL
         S.plinth(w, ground, wx, wx + 2, wz, wz + 2, wg, top='grass_block', buttress=0)
@@ -528,10 +721,10 @@ def build():
         K.stores(w, lx0 + 1, lz1 - 1, lg, ['HhB.', 'Hhb.'])
         K.stores(w, lx1 - 2, lz1 - 1, lg, ['bH', '.H'])
         # lantern posts along the main route (subtle light)
-        for x, z in ((45, 38), (45, 43), (41, 46), (56, 46), (59, 34)):
+        for x, z in ((45, 37), (45, 44), (34, 48), (42, 48), (56, 46), (59, 34)):
             if w.get(x, ground[(x, z)], z) is None:
                 K.lantern_post(w, x, ground[(x, z)], z)
-        for x, z in ((59, 41), (29, 47), (37, 47)):
+        for x, z in ((59, 41), (30, 49), (30, 50)):
             if w.get(x, ground[(x, z)], z) is None:
                 w.put(x, ground[(x, z)], z, 'barrel')
         for x, z in ((59, 44), (59, 45), (59, 46)):                 # hay for the stable
@@ -651,18 +844,42 @@ ACCENT_RULE = {             # where each style puts its accents (for labels)
     'curtain': 'coping only',
     'corner tower': 'base batter + merlon caps',
     'stable': 'base course + stone gable ends',
+    'enchanting tower': 'diorite vertex quoins, string courses, sills; purple glass + amethyst',
+    'workshop': 'corner quoins + window lintels',
+    'kitchen': 'kitchen-house trim',
+    'lava': 'lava-house trim',
 }
 
 
 def building_label(k, short=False):
     name, style, _, g, cw, _ = BUILDINGS[k]
+    if k == 'enchant':
+        return name + (' (option J)' if short else
+                       ' (option J): stone brick, ' + ACCENT_RULE[style])
+    if k == 'front':
+        if short:
+            return f'{name} ({cw})'
+        if FRONT_LEFT == 'workshop':
+            return (f'{name}, {WORKSHOP_KEY} ({cw}): workshop at g {g}, golem vault under '
+                    'the whole 16 x 16 plot; door on the route')
+        return f'{name} ({cw}), in place of the great hall; door on the route'
     if short:
         return f'{name} ({cw})'
     return f'{name} - {cw}: {pal(cw)["a"]["short"]} {ACCENT_RULE[style]}'
 
 
+def front_label_pt(info):
+    """A point on the front-left building's route (+x) face, upper part."""
+    if FRONT_LEFT == 'yard':
+        fx0, fx1, fz0, fz1 = FRONT_SLOT
+        return ((fx0 + fx1) / 2 + 0.5, CENTRAL_G, (fz0 + fz1) / 2 + 0.5)
+    f = info['front']
+    bx0, bx1, bz0, bz1 = f['box']
+    return ((bx0 + bx1) / 2 + 0.5, CENTRAL_G + 5, bz0)    # its -z gable end (seen from the front)
+
+
 def main_labels(info, ground):
-    t, s, h, ch, gt = (info[k] for k in ('tall', 'short', 'hall', 'chapel', 'gate'))
+    t, s, en, gt = (info[k] for k in ('tall', 'short', 'enchant', 'gate'))
     fl, fr = info['corner_fl'], info['corner_fr']
     c11 = info['curtain'][((1, 1), 'front')]
     c31 = info['curtain'][((3, 1), 'front')]
@@ -672,6 +889,10 @@ def main_labels(info, ground):
     farm = info['farm']
     sb = bbox_of('short')
     X0 = push['X0']
+    ex0, ex1, ez0, ez1 = ENCHANT_BOX
+    front = (L(building_label('front'), front_label_pt(info), 'left') if FRONT_LEFT != 'yard'
+             else L('Open yard in place of the great hall (gravel, stores, lanterns)',
+                    front_label_pt(info), 'left'))
     return [
         L('Corner tower 8 x 8 at local -3..4 (light): diorite base batter + merlon caps',
           (fl['box'][0] + 2, fl['top'] - 2, fl['box'][2]), 'left'),
@@ -684,10 +905,9 @@ def main_labels(info, ground):
           (X0 + 1.5, ground[(X0 + 1, 52)] + 0.1, 52.5), 'left'),
         L('New corner tower staked (8 x 8)', ((nt[0] + nt[1]) / 2 + 0.5,
                                               ground[(nt[0] + 3, nt[2])] + 1, nt[2]), 'left'),
-        L(building_label('short') + ', built into the back curtain',
-          (sb[0], s['top'] + 1, sb[2] + 2), 'left'),
-        L('Kitchen garden and well, right of the main route',
-          (GARDEN[0] + 0.5, GARDEN[4] + 0.5, (GARDEN[2] + GARDEN[3]) / 2 + 0.5), 'left'),
+        L(building_label('enchant'), (ET.XM + ENCHANT_AT[0] + 0.5, EJ.EY + en['dy'] + 2,
+                                      ET.Z0 + ENCHANT_AT[1]), 'left'),
+        front,
         L(f'Crop farm module (farm_kit): outside the ward by the gate road',
           (farm['at'][0], farm['at'][1], farm['at'][2]) if farm.get('at') else (36, 6, 1),
           'left'),
@@ -695,15 +915,13 @@ def main_labels(info, ground):
         L('Gatehouse (light): replaces one curtain segment, diorite arch + machicolations',
           (gt['box'][0] + 1.5, gt['TT'] + 1, gt['box'][2]), 'right'),
         L(building_label('tall'), (t['box'][0] + 4, t['top'] + 0.5, t['box'][2]), 'right'),
-        L(building_label('chapel'), (ch['at'][0], ch['at'][1] + 1.5, ch['at'][2]), 'right'),
-        L(building_label('hall'), (h['box'][0] + 6.5, BUILDINGS['hall'][3] + 9.5,
-                                   h['box'][2]), 'left'),
-        L('Main route from the gate up to the central court (13): 6 wide, the hall door on '
-          'it', (48.5, CENTRAL_G, 39), 'right'),
-        L('Chapel and tall tower house side by side, doors on the cross lane, 4 apart',
-          (t['door'][0], BUILDINGS['tall'][3] + 11, t['box'][2]), 'right'),
-        L('Stable against the right curtain: loft at the walk; roof tops out at walk + 3 '
-          '(approved exception)', stable_pt(29, info['stable']['roof_top'] + 1, 6), 'right'),
+        L('Kitchen garden and well, right of the main route',
+          (GARDEN[0] + 0.5, GARDEN[4] + 0.5, (GARDEN[2] + GARDEN[3]) / 2 + 0.5), 'right'),
+        L('Main route from the gate up to the central court (13): 6 wide, x 44..49',
+          (49.5, CENTRAL_G, 39), 'right'),
+        L('Stable against the right curtain: loft closed on the walk side; roof tops out at '
+          'walk + 3 (approved exception)', stable_pt(29, info['stable']['roof_top'] + 1, 6),
+          'right'),
         L('Corner tower (dark): 48 to the next tower, so no interval towers',
           (fr['box'][0] + 3, fr['top'] - 2, fr['box'][2]), 'right'),
         L('Curtain plinth with batter on the slope',
@@ -713,8 +931,9 @@ def main_labels(info, ground):
 
 def rear_labels(info, ground):
     """Points on faces seen from the back right (+x and +z faces)."""
-    t, h, ch, sh = info['tall'], info['hall'], info['chapel'], info['short']
+    t, en, sh, st = info['tall'], info['enchant'], info['short'], info['stable']
     br, bl = info['corner_br'], info['corner_bl']
+    ex0, ex1, ez0, ez1 = ENCHANT_BOX
     return [
         L('Corner tower (light), 3 storeys: back curtain g, side curtain g+6',
           (br['box'][1] + 1, br['top'] - 3, br['box'][2] + 3.5), 'right'),
@@ -728,10 +947,11 @@ def rear_labels(info, ground):
           'left'),
         L('Short tower house (dark) built into the back curtain: its back wall is the '
           'field face', (sh['box'][0] + 2.5, sh['top'] - 4, sh['box'][3] + 1), 'right'),
-        L('Stable roof over the right curtain: tops out at walk + 3 (approved exception)',
-          stable_pt(8, info['stable']['roof_top'] + 1, 6), 'left'),
-        L(building_label('chapel', True), (40.5, BUILDINGS['chapel'][3] + 20, 55),
-          'right'),                                 # the bell tower's back (+z) face
+        L('Stable loft closed on the walk side: stone-brick wall, 2 doors, railing back on',
+          (st['box'][1] + 1, st['walk'] + 1.5, stable_pt(12, 0, 6)[2]), 'left'),
+        L(building_label('enchant', True) + ': enchanting room on level 4 (purple glass), '
+          'spire with the bell chamber', (ex1 + 1, EJ.EY + en['dy'] + 2,
+                                         ET.ZM + ENCHANT_AT[1] + 0.5), 'left'),
     ]
 
 
@@ -745,11 +965,14 @@ MOD_NAMES = {
     'corner_bl': ('Corner tower, back left (3 storeys)', CORNERS['bl'][2]),
     'tall': ('Tall tower house', BUILDINGS['tall'][4]),
     'short': ('Short tower house (in the back curtain)', BUILDINGS['short'][4]),
-    'hall': ('Great hall', BUILDINGS['hall'][4]),
-    'chapel': ('Chapel', BUILDINGS['chapel'][4]),
-    'stable': ('Stable (against the right curtain, 7 stalls + loft)', BUILDINGS['stable'][4]),
-    'yard': ('Ward yard (gate court, central court, stable yard, low lane + court, steps, well, '
-                 'garden, lean-to, dressing)',
+    'enchant': ('Enchanting tower (option J)', 'own accents'),
+    'front': (FRONT_NAMES[FRONT_LEFT] + (f' ({WORKSHOP_KEY})' if FRONT_LEFT == 'workshop' else '')
+              + ', front left (+ its 16 x 16 plot pad)',
+              BUILDINGS['front'][4] if 'front' in BUILDINGS else '-'),
+    'stable': ('Stable (against the right curtain, 7 stalls + closed loft)',
+               BUILDINGS['stable'][4]),
+    'yard': ('Ward yard (gate court, central court, back lane, stable yard, low lane + court, '
+             'steps, well, garden, lean-to, dressing)',
              '-'),
     'farm': ('Crop farm module (outside)', FARM[4]),
     'site': ('Approach + stake (ramp, posts, staked push)', '-'),
@@ -807,8 +1030,9 @@ STYLE_TILES = [   # (key, title, style, colourway, view)
     ('short', 'Tower house, short, built into the curtain', 'tower house', 'dark',
      'front-left'),
     ('gate', 'Gatehouse in the curtain', 'gatehouse', GATE_CW, 'front-left'),
-    ('hall', 'Great hall', 'great hall', 'dark', 'front-left'),
-    ('chapel', 'Chapel with bell tower', 'chapel', 'light', 'front-left'),
+    ('workshop', f'Workshop over material vault, U ({WORKSHOP_KEY})', 'workshop', 'dark',
+     'front-left'),
+    ('enchant', 'Enchanting tower, option J', 'enchanting tower', 'light', 'front-left'),
     ('curtain', 'Curtain segment (one cell side, 16 long)', 'curtain', CURTAIN_CW,
      'front-left'),
     ('corner', 'Corner tower 8 x 8 with curtain stubs', 'corner tower', 'light',
@@ -836,10 +1060,26 @@ def standalone(key, cw):
         skip = [K.gatehouse_box(0, 0)]
         K.curtain(w, 0, 0, 0, cp, 'front', u0=-3, u1=18, skip=skip)
         info = K.gatehouse(w, 0, 0, 0, p)
-    elif key == 'hall':
-        info = K.great_hall(w, 0, 0, 0, p)
-    elif key == 'chapel':
-        info = K.chapel(w, 0, 0, 0, p)
+    elif key == 'enchant':                        # the thread's own module, as built there
+        w, info = EJ.build()
+        info = dict(info, labels=EJ.iso_labels(info), cam=EJ.CAM, own=True)
+        return w, info, p
+    elif key == 'workshop':                       # the thread's own module (cut pad, vault)
+        w, info = WV.build(WORKSHOP_KEY, 'U', WV.U_G)
+        g, gl = info['g'], info['g'] - WV.STOREY
+        x0, z0 = WV.U_BX[0], WV.U_BZ[0]
+        a_name, b_name = info['palette']['a']['name'], info['palette']['b']['name']
+        labs = [L('Golem vault, whole plot (cut at x 0)', (0, gl + 2.0, 5.0), 'left'),
+                L('Vault ceiling = workshop floor', (0, g - 1.5, 5.0), 'left'),
+                L(f'Quoins ({a_name})', (x0, g + 2.5, z0), 'left'),
+                L('Door x 7-8', (8.0, g + 1.0, z0), 'right'),
+                L(f'Window lintel ({b_name})', (WV.U_SHOP_WIN_X[0] + .5, g + 2.0, z0), 'right'),
+                L('Steep slate gable', (8.5, info['ridge'] - 4, 6.5), 'right')]
+        if 'chimney' in info['room']:
+            labs.append(L('Forge chimney', info['room']['chimney'], 'right'))
+        info = dict(info, labels=labs, clip={'x': (WV.U_VAULT[0], WV.PLOT + WV.TER_SIDE)},
+                    own=True, scale=STYLE_WORKSHOP_SCALE)
+        return w, info, info['palette']
     elif key == 'curtain':
         info = K.curtain(w, 0, 0, 0, p, 'front')
         info['accents'].append(('Ends always meet a tower or the gatehouse',
@@ -868,17 +1108,26 @@ def style_sheet():
     tiles = []
     for key, title, style, cw, view in STYLE_TILES:
         w, info, p = standalone(key, cw)
-        labels = [L(K.accent_text(t, p), pt, side) for t, pt, side in info['accents']
-                  if pt is not None]
+        if 'labels' in info:
+            labels = info['labels']
+        else:
+            labels = [L(K.accent_text(t, p), pt, side) for t, pt, side in info['accents']
+                      if pt is not None]
         tmp = f'{OUT}/_tiles/vision_style_{key}.png'
-        render(w, iso(view), tmp, labels=labels, min_long_side=TILE_RENDER,
-               style=Style(label_size=TILE_LABEL))
+        render(w, info.get('cam', iso(view)), tmp, labels=labels, min_long_side=TILE_RENDER,
+               style=Style(label_size=TILE_LABEL), clip=info.get('clip'),
+               scale=info.get('scale'))
         im = Image.open(tmp).convert('RGB')
         im = im.resize((TILE_W, round(im.height * TILE_W / im.width)), Image.LANCZOS)
         c = K.grouped(K.count(w))
-        sub = (f'{cw} colourway: accent A {p["a"]["name"]}, accent B {p["b"]["name"]}.  '
-               f'{c["Polished diorite"]:,} diorite, {c["Deepslate bricks"]:,} deepslate '
-               f'brick, {c["Stone bricks (all kinds)"]:,} stone brick')
+        if key == 'enchant':
+            sub = ('own accent set (enchant-tower thread): polished diorite, purple stained '
+                   f'glass, amethyst.  {c["Polished diorite"]:,} diorite, '
+                   f'{c["Stone bricks (all kinds)"]:,} stone brick')
+        else:
+            sub = (f'{cw} colourway: accent A {p["a"]["name"]}, accent B {p["b"]["name"]}.  '
+                   f'{c["Polished diorite"]:,} diorite, {c["Deepslate bricks"]:,} deepslate '
+                   f'brick, {c["Stone bricks (all kinds)"]:,} stone brick')
         tiles.append((im, f'{title}: accents on {ACCENT_RULE[style]}', sub))
     cols, margin, gap_, title_h, head_h = 2, 40, 28, 104, 92
     rows_n = (len(tiles) + cols - 1) // cols
@@ -985,9 +1234,10 @@ def closeups(w, info):
             L('3 storeys from g 3: deck at 21', (bx1 + 1, bl['top'] - 2, bz0 + 2.5),
               'left')]
     render(w, iso('front-right', pitch=38), f'{OUT}/_tiles/towers_step.png', labels=step,
-           scale=CLOSE_SCALE, clip={'x': (16, 35), 'z': (66, 78), 'y': (0, None)})  # x 35: a
+           scale=CLOSE_SCALE, clip={'x': (16, 35), 'z': (66, 78), 'y': (0, 26)})  # x 35: a
     # stub of the back curtain (railing) and the low lane at g 3 in front of the door;
-    # z 66: the lane's bank (and the chapel's eaves) cut away so the door shows
+    # z 66: the lane's bank cut away so the door shows; y 26: the enchanting tower's
+    # spire eaves (over z 66) cut away
     stack([f'{OUT}/_tiles/towers_out.png', f'{OUT}/_tiles/towers_in.png',
            f'{OUT}/_tiles/towers_step.png'], f'{OUT}/vision_towers.png',
           'Corner towers 8 x 8 (local -3..4): front left outside and from the ward; '
@@ -995,14 +1245,15 @@ def closeups(w, info):
 
 
 # close-up of the wall-attached tower house (ESTIMATE clips, chosen to show it)
-WALLHOUSE_CLIP_IN = {'x': (45, 58), 'z': (59, 76), 'y': (0, None)}   # x 45: the chapel pad
+WALLHOUSE_CLIP_IN = {'x': (45, 58), 'z': (59, 76), 'y': (0, None)}   # x 45: the enchanting tower pad
                             # and the court's west bank cut away (they hide the low court);
                             # z 59: behind the tall house
 WALLHOUSE_PITCH = 55        # look down into the low court
 WALLHOUSE_CLIP_EAST = {'x': (44, 64), 'z': (64, 76), 'y': (0, None)}   # z 64: behind the
                             # tall house's pad; x 64: short of the BR corner tower (the
                             # stable is cut away in this panel)
-WALLHOUSE_CLIP_OUT = {'x': (40, 66), 'z': (64, 80), 'y': (0, None)}
+WALLHOUSE_CLIP_OUT = {'x': (44, 66), 'z': (64, 80), 'y': (0, None)}   # x 44: the enchanting
+                            # tower (x <= 43) cut away
 
 
 def wallhouse_closeup(w, info):
@@ -1063,9 +1314,10 @@ def wallhouse_closeup(w, info):
 
 # close-up of the stable (ESTIMATE clips, chosen to show it)
 STABLE_CLIP = {'x': (58, 76), 'z': (18, 72)}   # x 58: the stable yard, clear of the tall
-                            # tower house's turret and eaves and the chapel
+                            # tower house's turret and eaves
 STABLE_TOP = 24             # ward view: above the corner-tower merlons, below the tall
                             # tower house's turret roof (it overhangs x 58+)
+STABLE_BACK_X1 = 70         # 'from the walk' panel: the field parapet row (x 71) cut away
 STABLE_SECTION_SCALE = 64   # px per block on the section (so it matches the iso panels)
 STABLE_SECTION_IX = 13      # section through stall 3 and the near wagon door (rooms frame ix)
 
@@ -1092,20 +1344,37 @@ def stable_closeup(w, info):
     render(w, iso('front-left', pitch=35), f'{OUT}/_tiles/stable_ward.png', labels=ward,
            scale=CLOSE_SCALE, clip=dict(STABLE_CLIP, y=(0, STABLE_TOP)))
     lw = st['walk']
-    loftv = [L('Hay loft floor = wall-walk level (g+6): open to the walk along its length',
-               stable_pt(10, loft, 4), 'left'),
-             L('Walk runs on past the loft, 2 wide; the railing is left out along the loft',
-               (x1 + 2.5, lw, 40.5), 'right'),
-             L('Railing resumes at each gable end',
-               (st['rail_open'][0][0] + 0.5, lw + 0.6, z1 + 1.5), 'right'),
+    da, db = R.A_LOFT_DOORS
+    loftv = [L('Hay loft floor = wall-walk level (g+6)', stable_pt(10, loft, 4), 'left'),
+             L('Loft closed on the walk side: stone-brick wall up to the roof (posts kept)',
+               (x1 + 1, lw + 1.5, stable_pt(12, 0, 6)[2]), 'right'),
+             L('Door from the walk into the loft (1 of 2)', (x1 + 1, lw + 1, stable_pt(da, 0, 6)[2]),
+               'right'),
+             L('Second loft door, by the groom\'s room', (x1 + 1, lw + 1, stable_pt(db, 0, 6)[2]),
+               'right'),
+             L('Railing back on along the stable; out only at the 2 doors',
+               (x1 + 1.5, lw + 0.6, stable_pt(20, 0, 6)[2]), 'right'),
              L('Hay bales under the low eaves', stable_pt(13, loft + 1, 1), 'left'),
              L('Roof posts on the walk edge carry the high side', stable_pt(R.A_POSTS[1],
                                                                           loft + 1.5, 6),
                'right'),
              L("Groom's room: bed, chest, lantern", stable_pt(29, loft + 1, 4), 'left'),
-             L('Ladder up from the tack room', stable_pt(0, loft + 0.5, 6), 'right')]
+             L('Ladder up from the tack room (moved off the walk side)',
+               stable_pt(st['ladder'][0], loft + 0.5, st['ladder'][1]), 'left')]
     render(w, iso('front-left', pitch=52), f'{OUT}/_tiles/stable_loft.png', labels=loftv,
-           scale=CLOSE_SCALE, clip=dict(STABLE_CLIP, y=(0, loft)))
+           scale=CLOSE_SCALE, clip=dict(STABLE_CLIP, y=(0, loft)))   # roof off: the wall's
+    # bottom row (and the door sills) shows; the 'back' panel shows the wall whole
+    back = [L('Loft wall on the walk side: stone brick, 3 high, up to the roof\'s high edge',
+              (x1 + 1, lw + 2, stable_pt(16, 0, 6)[2] + 2), 'left'),
+            L('Loft doors (2): dark oak, 1 wide, from the walk',
+              (x1 + 1, lw + 1, stable_pt(db, 0, 6)[2]), 'left'),
+            L('Inner railing (row 3) back on in front of the wall',
+              (x1 + 1.5, lw + 0.6, stable_pt(8, 0, 6)[2]), 'right'),
+            L('Wall walk 2 wide at 15 (field parapet cut away in this view)',
+              (x1 + 2.5, lw, stable_pt(24, 0, 6)[2]), 'right')]
+    render(w, iso('back-right', pitch=35), f'{OUT}/_tiles/stable_back.png', labels=back,
+           scale=CLOSE_SCALE, clip={'x': (58, STABLE_BACK_X1), 'z': (26, 70),
+                                    'y': (0, STABLE_TOP)})
     ground_v = [L('7 stalls, 3 x 3 each: gate, hay bale, water trough', stable_pt(stall, g + 1,
                                                                                  5), 'left'),
                 L('Curtain = back wall of every stall', (x1 + 1, g + 2.5, 40.5), 'right'),
@@ -1121,8 +1390,10 @@ def stable_closeup(w, info):
            L(f'Wall walk {walk} = loft floor', (x1 + 1.5, walk, zs), 'right'),
            L('Field parapet + merlon', (x1 + 3.5, walk + 1.5, zs), 'right'),
            L('Curtain 4 thick: the stable\'s back wall', (x1 + 2.5, walk - 4, zs), 'right'),
-           L('Railing row 3: left out over the loft', (x1 + 1.5, walk + 0.5, zs), 'right'),
-           L('Hay loft (open to the walk)', stable_pt(STABLE_SECTION_IX, loft + 0.5, 3), 'left'),
+           L('Railing row 3 (out only at the 2 loft doors)', (x1 + 1.5, walk + 0.5, zs),
+             'right'),
+           L('Loft wall on the walk side, up to the roof', (x1 + 0.5, walk + 2.5, zs), 'right'),
+           L('Hay loft (closed)', stable_pt(STABLE_SECTION_IX, loft + 0.5, 3), 'left'),
            L('Stall: hay bale and trough against the curtain',
              stable_pt(STABLE_SECTION_IX, g + 0.5, 5), 'right'),
            L('Aisle', stable_pt(STABLE_SECTION_IX, g + 0.5, 1), 'left'),
@@ -1136,11 +1407,100 @@ def stable_closeup(w, info):
            scale=STABLE_SECTION_SCALE,
            clip={'x': (yx0 - 1, x1 + 5), 'z': (zs, zs), 'y': (g - 3, top + 2)}, ruler=True,
            grid=True)
-    stack([f'{OUT}/_tiles/stable_ward.png', f'{OUT}/_tiles/stable_loft.png',
-           f'{OUT}/_tiles/stable_stalls.png', f'{OUT}/_tiles/stable_section.png'],
+    stack([f'{OUT}/_tiles/stable_ward.png', f'{OUT}/_tiles/stable_back.png',
+           f'{OUT}/_tiles/stable_loft.png', f'{OUT}/_tiles/stable_stalls.png',
+           f'{OUT}/_tiles/stable_section.png'],
           f'{OUT}/vision_stable.png',
-          'Stable against the right curtain (rooms option A): from the ward, the loft at the '
-          'walk, the stalls, and a section')
+          'Stable against the right curtain (rooms option A): from the ward, the closed loft '
+          'from the walk, the loft, the stalls, and a section')
+
+
+# close-ups of the v6 buildings in place (ESTIMATE clips, chosen to show them)
+ENCHANT_CLIP = {'x': (28, 50), 'z': (48, 70), 'y': (9, None)}   # from the back lane (the
+                            # workshop and the left curtain cut away) to the low lane behind
+ENCHANT_SCALE = 18          # px per block (the tower is 47 high)
+FRONT_CLIP = {'x': (28, 45), 'z': (31, 47), 'y': (8, None)}   # the plot and the route strip;
+                            # the flight, the tall house's turrets (x 46+) and the tower cut away
+FRONT_SCALE = 24
+
+
+def moved(lab, f):
+    """A module label moved into the ward with point map f."""
+    return L(lab.text, f(lab.at), lab.side)
+
+
+def enchant_closeup(w, info):
+    en = info['enchant']
+    f = en['at']
+    g, dy = en['g'], en['dy']
+    ex0, ex1, ez0, ez1 = ENCHANT_BOX
+    tall = info['tall']
+    out = [L('Enchanting tower, option J (enchant-tower thread), 13 x 13 octagon, 47 high',
+             f((ET.XM + 0.5, EJ.TOP + 3, ET.Z0 + 2)), 'left'),
+           L('Door on the back lane: diorite jambs, keystone, diorite-wall lantern posts',
+             en['door'], 'left'),
+           L(f'Back lane at {CENTRAL_G}: 4 wide, from the route head to the tower door',
+             (37.5, CENTRAL_G, 50.5), 'left'),
+           L('Level 4 enchanting room: full-height purple glass',
+             f((ET.XM + 2, EJ.EY + 2.5, ET.Z0)), 'right'),
+           L('Diorite vertex quoins every other step, string courses, window sills (J)',
+             f((ET.X1 - ET.CHAMFER + 0.5, ET.walk_y(1) + 2.5, ET.Z0)), 'right'),
+           L(f'Tall tower house: 4 clear (x {ex1 + 1}..{tall["box"][0] - 1})',
+             (tall['box'][0], CENTRAL_G + 4, tall['box'][2] + 3.5), 'right'),
+           L('Steps down to the low court (g 3) in the alley', (45.5, CENTRAL_G - 3, 55.5),
+             'right')]
+    render(w, iso('front-left', pitch=30), f'{OUT}/_tiles/enchant_out.png', labels=out,
+           scale=ENCHANT_SCALE, clip=ENCHANT_CLIP)
+    zc = ET.ZM + ENCHANT_AT[1]
+    cut = [moved(lab, f) for lab in EJ.cut_labels(en)]
+    render(w, iso('front-left', yaw=ET.CUT_YAW, pitch=ET.CUT_PITCH),
+           f'{OUT}/_tiles/enchant_cut.png', labels=cut, scale=EJ.CUT_SCALE,
+           clip={'x': (ex0 - 1, ex1 + 1), 'z': (zc, ez1 + 1), 'y': (g - 3, EJ.TOP + dy)})
+    stack([f'{OUT}/_tiles/enchant_out.png', f'{OUT}/_tiles/enchant_cut.png'],
+          f'{OUT}/vision_enchant.png',
+          'Enchanting tower (option J) in place of the chapel: back left, door on the back '
+          'lane; cutaway of its four levels')
+
+
+def front_closeup(w, info):
+    if FRONT_LEFT == 'yard':
+        render(w, iso('front-right', pitch=40), f'{OUT}/vision_front.png',
+               labels=[L('Open yard in place of the great hall', front_label_pt(info), 'left')],
+               scale=FRONT_SCALE, clip=FRONT_CLIP, title='Front left: open yard')
+        return
+    fr = info['front']
+    pt, g = fr['pt'], fr['g']
+    g0 = WV.U_G if FRONT_LEFT == 'workshop' else 0
+    bx0, bx1, bz0, bz1 = fr['box']
+    out = [L(building_label('front'), (bx1 + 1, g + 3, bz0 + 2.5), 'right'),
+           L('Door on the main route (turned to face +x)', fr['door'], 'right'),
+           L(f'Plot pad at {g}: 16 x 16; its front 2 rows are the left strip of the route '
+             f'(x {ROUTE[0]}..{ROUTE[1]})', (bx1 + 2, g, bz0 + 1.5), 'right'),
+           L('4 clear of the gatehouse body', (bx0 + 9.5, g + 1, bz0), 'left')]
+    if FRONT_LEFT == 'workshop' and 'chimney' in fr['room']:
+        out.append(L('Forge chimney stack', pt(fr['room']['chimney']), 'left'))
+    render(w, iso('front-right', yaw=60, pitch=30), f'{OUT}/_tiles/front_out.png', labels=out,
+           scale=FRONT_SCALE, clip=FRONT_CLIP)
+    paths = [f'{OUT}/_tiles/front_out.png']
+    if FRONT_LEFT == 'workshop':
+        zc = FRONT_PLOT[1] + 7                     # cut through the door (local x 7)
+        c = lambda y, zl: pt((7.0, y, zl))         # noqa: E731  (points on the cut face)
+        cut = [L('Workshop (drop room) at g 13: forge, anvils, deposit barrels', c(g0, 9.5), 'left'),
+               L('Workshop floor = the vault\'s ceiling slab (g-2, g-1)', c(g0 - 1.5, 5.5), 'left'),
+               L('Golem vault, one room, chests 3 high round the walls (cellar walk g-6)',
+                 c(g0 - 6, 8.5), 'left'),
+               L('Vault perimeter wall, 1 thick, down to g-9, under the whole plot',
+                 c(g0 - 7, 15.5), 'left'),
+               L('Front strip on the route: the vault runs under it', c(g0 - 3, 0.5), 'right'),
+               L('Door from the route', fr['door'], 'right'),
+               L('Steep slate gable', c(fr['ridge'] - 2, 8.5), 'right')]
+        render(w, iso('front-right', pitch=24, yaw=20), f'{OUT}/_tiles/front_cut.png', labels=cut,
+               scale=FRONT_SCALE + 8, clip={'x': (28, 45), 'z': (zc, 49),
+                                            'y': (fr['low'], fr['ridge'] + g - g0 + 1)})
+        paths.append(f'{OUT}/_tiles/front_cut.png')
+    stack(paths, f'{OUT}/vision_front.png',
+          f'Front left, in place of the great hall: {FRONT_NAMES[FRONT_LEFT]}'
+          + ('; section through its door and vault' if FRONT_LEFT == 'workshop' else ''))
 
 
 def check_stable(w, info):
@@ -1178,11 +1538,25 @@ def check_stable(w, info):
         fails.append(f'railing missing at z {rail_in[:6]}')
     if rail_out:
         fails.append(f'railing blocks the loft at z {rail_out[:6]}')
+    holes, doors = [], []
+    if STABLE_CLOSED:                              # v6: the loft's walk side is walled
+        for z in range(z0 + 1, z1):
+            for y in range(walk, walk + R.A_ROOF_UP):   # up to the roof's high edge
+                b = w.get(x1, y, z)
+                if b is None:
+                    holes.append((x1, y, z))
+                elif b.name.endswith('_door') and y == walk:
+                    doors.append(z)
+        if holes:
+            fails.append(f'loft wall open at {holes[:6]}')
+        if len(doors) != len(R.A_LOFT_DOORS) or sorted(doors) != sorted(opening):
+            fails.append(f'loft doors {doors} do not match the railing gaps {sorted(opening)}')
     print(f'stable: walk x {xs}, z {zr.start}..{zr.stop - 1} at {walk}: '
           f'{"clear end to end" if not bad else f"BLOCKED {bad[:5]}"}; loft flush: '
           f'{"yes" if loft else "NO"}; roof top {top} = walk + {top - walk}; railing (x {rx}) '
-          f'out along the loft z {min(opening)}..{max(opening)}, in on z {lo}..{hi} '
-          f'elsewhere: {"OK" if not (rail_in or rail_out) else "FAIL"}')
+          f'out at z {sorted(opening)}, in on z {lo}..{hi} elsewhere: '
+          f'{"OK" if not (rail_in or rail_out) else "FAIL"}; loft wall (x {x1}) '
+          f'{"closed, doors at z " + str(sorted(doors)) if STABLE_CLOSED and not holes else "OPEN"}')
     return fails
 
 
@@ -1197,14 +1571,17 @@ def main():
     print('checks:', 'ALL OK' if not fails else 'FAIL\n  ' + '\n  '.join(fails))
     render(w, iso('front-left', pitch=MAIN_PITCH), f'{OUT}/vision_iso.png', labels=main_labels(info, ground),
            scale=SCALE, clip=MAIN_CLIP,
-           title='Modular castle: one walled ward, free-standing buildings inside, '
-                 'the short tower house built into the back curtain, the stable against '
-                 'the right curtain')
+           title='Modular castle: one walled ward, free-standing buildings inside (enchanting '
+                 f'tower back left, {FRONT_NAMES[FRONT_LEFT][0].lower() + FRONT_NAMES[FRONT_LEFT][1:]} '
+                 'front left), the short tower '
+                 'house in the back curtain, the stable against the right curtain')
     render(w, iso('back-right'), f'{OUT}/vision_rear.png', labels=rear_labels(info, ground),
            scale=SCALE, clip=REAR_CLIP, title='Modular castle: from the back right')
     closeups(w, info)
     wallhouse_closeup(w, info)
     stable_closeup(w, info)
+    enchant_closeup(w, info)
+    front_closeup(w, info)
     style_sheet()
     materials_md(w, own)
 
