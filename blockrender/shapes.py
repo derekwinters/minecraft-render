@@ -487,12 +487,34 @@ def s_armor_stand(world, pos, b, mat, cam):
     return q
 
 
+def s_copper_golem(world, pos, b, mat, cam):
+    """Copper golem stand-in: a small figure about 1 block tall (body, legs,
+    big head with a face on the `facing` side, lightning-rod antenna)."""
+    facing = b.get('facing', '-z')
+    body, face = mat.texture('all'), mat.texture('face')
+    parts = [((.30, 0, .38), (.45, .25, .62), body),                       # legs
+             ((.55, 0, .38), (.70, .25, .62), body),
+             ((.26, .25, .32), (.74, .62, .68), body),                     # body
+             ((.14, .30, .44), (.26, .58, .56), body),                     # arms
+             ((.74, .30, .44), (.86, .58, .56), body),
+             ((.20, .62, .24), (.80, 1.0, .76), body),                     # head
+             ((.46, 1.0, .46), (.54, 1.22, .54), body),                    # rod
+             ((.42, 1.22, .42), (.58, 1.32, .58), body)]
+    look = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[facing]
+    q = []
+    for i, (lo, hi, tex) in enumerate(parts):
+        lo, hi = _turn(lo, hi, look)
+        ft = {facing: face} if i == 5 else None
+        q += box(world, pos, mat, b, lo, hi, tex=tex, face_tex=ft, cull=False)
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
     'wall': s_wall, 'pane': s_pane, 'fence': s_fence, 'cross': s_cross,
     'carpet': s_carpet, 'bed': s_bed, 'chest': s_chest, 'trapdoor': s_trapdoor,
-    'armor_stand': s_armor_stand,
+    'armor_stand': s_armor_stand, 'copper_golem': s_copper_golem,
 }
 
 

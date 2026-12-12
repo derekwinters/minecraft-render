@@ -1143,3 +1143,55 @@ def item_frame():
                   '..##....',
                   '.##.....'], color=(220, 250, 255), origin=(4, 4))
     return done(t)
+
+
+# --------------------------------------------------------------- copper chest / copper golem
+def _copper_chest_base(name):
+    """Copper chest: copper plates with darker riveted edges."""
+    rng = rng_for(name)
+    t = bordered((200, 112, 74), rng, edge=-46, inner_hi=16, amp=5)
+    t[:, 7:9, :3] -= 18                  # vertical plate seam
+    for r, c in ((2, 2), (2, 13), (13, 2), (13, 13)):
+        t[r, c, :3] = (236, 170, 120)    # rivets
+    return t
+
+
+def copper_chest_side():
+    t = _copper_chest_base('copper_chest_side')
+    t[5, :, :3] = (110, 58, 36)          # lid seam
+    return done(t)
+
+
+def copper_chest_front():
+    t = _copper_chest_base('copper_chest_front')
+    t[5, :, :3] = (110, 58, 36)
+    t[4:8, 7:9, :3] = (226, 214, 200)    # latch
+    t[7, 7:9, :3] = (140, 120, 104)
+    return done(t)
+
+
+def copper_chest_top():
+    return done(_copper_chest_base('copper_chest_top'))
+
+
+def copper_golem_body():
+    """Copper golem stand-in: plain warm copper with a light top edge."""
+    rng = rng_for('copper_golem_body')
+    t = solid((206, 118, 78))
+    noise(t, rng, 6)
+    t[0, :, :3] += 24
+    t[-1, :, :3] -= 30
+    return done(t)
+
+
+def copper_golem_face():
+    """Head front: two dark eyes and a nose ridge."""
+    t = solid((206, 118, 78))
+    noise(t, rng_for('copper_golem_face'), 5)
+    t[0, :, :3] += 24
+    t[5:9, 3:6, :3] = (40, 34, 30)
+    t[5:9, 10:13, :3] = (40, 34, 30)
+    t[6:7, 4:5, :3] = (120, 220, 210)    # eye glint
+    t[6:7, 11:12, :3] = (120, 220, 210)
+    t[8:13, 7:9, :3] -= 26               # nose
+    return done(t)

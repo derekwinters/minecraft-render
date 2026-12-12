@@ -288,3 +288,9 @@ block('lime_concrete_stairs', T.lime_concrete, shape='stairs')
 block('red_nether_brick_stairs', T.red_nether_bricks, shape='stairs')
 block('purple_concrete_stairs', T.purple_concrete, shape='stairs')
 block('item_frame', T.item_frame, shape='trapdoor', opaque=False)  # place with open=True
+
+# --------------------------------------------------------------- copper chest / copper golem
+block('copper_chest', {'side': T.copper_chest_side, 'front': T.copper_chest_front,
+                       'top': T.copper_chest_top}, shape='chest', opaque=False)
+block('copper_golem', {'all': T.copper_golem_body, 'face': T.copper_golem_face},
+      shape='copper_golem', opaque=False)          # stand-in figure, `facing` = where it looks
