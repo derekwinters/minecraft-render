@@ -314,3 +314,12 @@ block('cartography_table', {'top': T.cartography_table_top, 'side': T.cartograph
                             'bottom': T.dark_oak_planks})
 block('sand', T.sand)
 block('sugar_cane', T.sugar_cane, shape='cross', opaque=False, outline=False)
+
+# --------------------------------------------------------------- bedroom
+block('bed', {'side': T.bed_blanket, 'top': T.bed_top_foot, 'head_+z': T.bed_top_head_pz,
+              'head_-z': T.bed_top_head_nz, 'head_+x': T.bed_top_head_px,
+              'head_-x': T.bed_top_head_nx, 'frame': T.oak_planks}, shape='bed', opaque=False)
+block('red_carpet', T.red_carpet, shape='carpet', opaque=False)
+block('blue_carpet', T.blue_carpet, shape='carpet', opaque=False)
+block('crafting_table', {'top': T.crafting_table_top, 'side': T.crafting_table_side,
+                         'bottom': T.oak_planks})

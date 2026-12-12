@@ -579,6 +579,24 @@ def s_bottles(world, pos, b, mat, cam):
     return q
 
 
+def s_carpet(world, pos, b, mat, cam):
+    """Carpet: a 1/16 high sheet."""
+    return box(world, pos, mat, b, (0, 0, 0), (1, 1 / 16, 1), cull=False)
+
+
+def s_bed(world, pos, b, mat, cam):
+    """One half of a bed: wooden frame plus a blanketed mattress. `facing` is the
+    direction the head points; part='head' puts the pillow on that half's
+    top, part='foot' (default) is the plain blanket."""
+    f = b.get('facing', '-z')
+    top = mat.texture('head_' + f) if b.get('part') == 'head' else mat.texture('top')
+    q = box(world, pos, mat, b, (0, 0, 0), (1, .1875, 1), tex=mat.texture('frame'),
+            cull=False)
+    q += box(world, pos, mat, b, (0, .1875, 0), (1, .5625, 1), tex=mat.texture('side'),
+             face_tex={'+y': top}, cull=False)
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
@@ -587,7 +605,7 @@ SHAPES = {
     'bell': s_bell, 'lectern': s_lectern, 'chest': s_chest,
     'anvil': s_anvil, 'grindstone': s_grindstone, 'armor_stand': s_armor_stand,
     'item_frame': s_item_frame, 'brewing_stand': s_brewing_stand, 'cauldron': s_cauldron,
-    'bottles': s_bottles,
+    'bottles': s_bottles, 'carpet': s_carpet, 'bed': s_bed,
 }
 
 

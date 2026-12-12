@@ -1416,3 +1416,93 @@ def sugar_cane():
             if 0 <= cc < N:
                 t[r - k // 2, cc, :3] = (96, 160, 64); t[r - k // 2, cc, 3] = 255
     return done(t)
+
+
+# ---------------------------------------------------------------- bedroom
+def _blanket(name, base=(168, 48, 52)):
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, 6)
+    for r in range(0, N, 4):
+        t[r, :, :3] += 7
+    return t
+
+
+def bed_blanket():
+    """Red wool blanket (also used for the bed's sides)."""
+    t = _blanket('bed_blanket')
+    t[-2:, :, :3] -= 22                      # darker hem at the bottom of the sides
+    return done(t)
+
+
+def _bed_top(head):
+    """Blanket top; head in '+z','-z','+x','-x' = side with the white pillow."""
+    t = _blanket('bed_top')
+    t[:, 0, :3] -= 18; t[:, -1, :3] -= 18    # border seams
+    t[0, :, :3] -= 18; t[-1, :, :3] -= 18
+    if head:                                 # pillow: rows 0-5 (the +z side) before rotation
+        t[1:6, 2:14, :3] = (232, 230, 224)
+        t[1, 2:14, :3] += 10
+        t[5, 2:14, :3] -= 24
+        t[1:6, 2, :3] -= 14; t[1:6, 13, :3] -= 14
+        k = {'+z': 0, '+x': 3, '-z': 2, '-x': 1}[head]   # quarter turns (counter-clockwise)
+        # +z: rows 0-5 as drawn; -z flips to the bottom; +x: columns 10-15; -x: columns 0-5
+        t = np.rot90(t, k, axes=(0, 1)).copy()
+    return done(t)
+
+
+def bed_top_foot():
+    return _bed_top(None)
+
+
+def bed_top_head_pz():
+    return _bed_top('+z')
+
+
+def bed_top_head_nz():
+    return _bed_top('-z')
+
+
+def bed_top_head_px():
+    return _bed_top('+x')
+
+
+def bed_top_head_nx():
+    return _bed_top('-x')
+
+
+def _carpet(name, base):
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, 5)
+    t[0, :, :3] += 10; t[:, 0, :3] += 6
+    return done(t)
+
+
+def red_carpet():
+    return _carpet('red_carpet', (158, 40, 44))
+
+
+def blue_carpet():
+    return _carpet('blue_carpet', (52, 70, 150))
+
+
+def crafting_table_top():
+    """Planks with a 3 x 3 crafting grid."""
+    t = planks((150, 112, 66), (84, 58, 32), rng_for('crafting_top'))
+    t[3:13, 3:13, :3] = (96, 68, 38)
+    for i in (3, 6, 9, 12):
+        t[i, 3:13, :3] = (52, 36, 20)
+        t[3:13, i, :3] = (52, 36, 20)
+    t[4:6, 4:6, :3] = (190, 150, 90)
+    return done(t)
+
+
+def crafting_table_side():
+    """Planks with a saw and hammer silhouette."""
+    t = planks((140, 104, 60), (80, 54, 30), rng_for('crafting_side'))
+    t[0:2, :, :3] = (96, 64, 36)
+    draw_mask(t, ['#####.', '.#....', '.#....', '.#....'], color=(190, 190, 196), origin=(5, 2))
+    draw_mask(t, ['.####.', '.####.', '..##..', '..##..', '..##..'], color=(60, 60, 66),
+              origin=(5, 9))
+    return done(t)
