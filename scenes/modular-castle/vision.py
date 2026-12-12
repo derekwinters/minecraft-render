@@ -349,8 +349,8 @@ def closeups(w, info):
            scale=CLOSE_SCALE, clip={'x': (20, 39), 'z': (12, 39), 'y': (2, None)},
            title='Gatehouse (light): diorite arch and machicolations')
     t, s = info['tall'], info['short']
-    lt = [(K.accent_text(a, pal('tall')), pt, 'right') for a, pt, _ in t['accents'][:4]]
-    ls = [(K.accent_text(a, pal('short')), pt, 'left') for a, pt, _ in s['accents'][:4]]
+    lt = [(K.accent_text(a, pal('tall')), pt, 'right') for a, pt, _ in t['accents'][:5]]
+    ls = [(K.accent_text(a, pal('short')), pt, 'left') for a, pt, _ in s['accents'][:5]]
     render(w, iso('front-left'), f'{OUT}/vision_towers.png',
            labels=[L(f'Tall, light: {a}', pt, sd) for a, pt, sd in lt] +
                   [L(f'Short, dark: {a}', pt, sd) for a, pt, sd in ls],
