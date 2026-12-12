@@ -1076,10 +1076,12 @@ def is_full(name):
 # ================================================================ wall-attached stable (A / B)
 # Derek: "The short tower house connected to the outer wall. That could be a
 # cool idea for how the stable works as well." Two proposals that use the
-# curtain (kit v4: 3 thick, walk at g + 6 on local rows 1..2, no yard rail)
-# as the stable's back wall. Both are drawn against a BACK curtain: the
-# curtain's inner (walk) row is z = zc, the ward lies at z < zc, and the
-# range runs along x between the two corner towers' door lanes.
+# curtain (kit v5: 4 thick, walk at g + 6 on local rows 1..2, railing on row 3)
+# as the stable's back wall. Both are drawn against a BACK curtain: z = zc
+# is the curtain's inner-face row (kit v5: the railing row, local d 3; the
+# walk is on the two rows behind it, zc + 1 .. zc + 2), the ward lies at
+# z < zc, and the range 'abuts' the curtain from d 4 (kit.wall_attached,
+# mode 'abut'), between the two corner towers' proud rows.
 #
 #   A  lean-to range: 7 stalls in one row against the wall, 3-wide aisle on
 #      the ward side, 2-block slab, hay loft at g + 6 = the walk level, open
@@ -1089,8 +1091,9 @@ def is_full(name):
 #      gatehouse: tack room (g), walk passage + groom's room (g + 6, the walk
 #      passes through), hay loft (g + 12), deck g + 18.
 # All sizes ESTIMATE (proposal) unless marked.
-WS_DEPTH = 8                  # ESTIMATE: range d 3..10: stalls 3 + fence 1 + aisle 3 + ward wall 1
-WS_X0, WS_X1 = 7, 40          # ESTIMATE: 3 clear of both corner towers' ground doors (u 4..6, 41..43)
+WS_DEPTH = 8                  # ESTIMATE: range d 4..11 (abut, v5): stalls 3 + fence 1 + aisle 3 + ward wall 1
+WS_X0, WS_X1 = 7, 40          # ESTIMATE: u 7..40 = from kit.CORNER_IN + WALL_GAP + 1, 2 clear of both
+                              # 8 x 8 corner towers' proud rows (u <= 4, >= 43), as vision.py
 A_STALLS = 7                  # ESTIMATE: 7 x 3 + 6 dividers + tack room 4 + partition = 32 inside
 A_TACK = 4                    # ESTIMATE: A's tack room ix 0..3 in the stall row
 A_ROOF_UP = 3                 # ESTIMATE: A's roof springs 3 above the walk at its inner edge
@@ -1191,7 +1194,10 @@ def tack_fit(w, t, F, cells_x, iz_back, frame_wall_x, lect, light):
 
 
 def stable_wall_a(w, zc, g, roof=True):
-    """Option A, lean-to range against the curtain (inner walk row z = zc).
+    """Option A, lean-to range against the curtain (z = zc: the curtain's
+    inner-face / railing row; the frame's back wall row is zc, so the range
+    itself is z zc - 8 .. zc - 1). The loft is open to the walk: the caller
+    takes the railing out along it (kit.wall_attached rail_gap).
     Returns (t, items, info)."""
     x0, x1 = WS_X0, WS_X1
     t = Frame(x0, zc - WS_DEPTH, x1 - x0 + 1, WS_DEPTH + 1, g, K.STOREY)
@@ -1281,7 +1287,8 @@ def stable_wall_a(w, zc, g, roof=True):
 
 def stable_wall_b(w, zc, g, p, roof=True):
     """Option B: low lean-to range under the walk + stable tower astride the
-    curtain (inner walk row z = zc). Returns (range frame, tower frame,
+    curtain (z = zc: the curtain's inner-face / railing row; the walk is on
+    zc + 1 .. zc + 2). Returns (range frame, tower frame,
     items by level, info)."""
     tx0, tx1 = B_TOWER
     z0 = zc - WS_DEPTH
@@ -1307,8 +1314,9 @@ def stable_wall_b(w, zc, g, p, roof=True):
     for y in range(g, top + 1):
         P(w, T, lad[0], y, lad[1], 'ladder', wall='+z')
     walk = g + K.WALL_WALK
+    zw0, zw1 = zc + K.RAIL_ROW - K.WALK_ROWS[1], zc + K.RAIL_ROW - K.WALK_ROWS[0]  # walk rows
     for x in (T.x0, T.x1):                                   # the walk passes through
-        w.clear(x, walk, zc, x, walk + K.WALK_DOOR_H - 1, zc + 1)
+        w.clear(x, walk, zw0, x, walk + K.WALK_DOOR_H - 1, zw1)
     # ward door + aisle door (ground), windows
     w.door(T.X(2), g, T.z0, K.DOOR, facing='-z')
     w.put(T.X(2), g + 2, T.z0, K.FEATURE)
@@ -1331,14 +1339,14 @@ def stable_wall_b(w, zc, g, p, roof=True):
                it('Ladder to the walk, groom, loft, deck', (lad[0], 1.5, lad[1]), 'left')]
     # ---- walk passage + groom's room (+6)
     F1 = K.floor_level(g, 1)
-    part = K.WALL_THICK                                      # partition 3 rows in from the field side
+    part = K.WALL_THICK                                      # partition 4 rows in from the field side
     piz = T.ID - 1 - part                                    # iz 6
     wi, wr = worker_room(w, T, F1, [(ix, iz) for ix in range(T.IW) for iz in range(piz)],
                          [(ix, piz) for ix in range(T.IW)], door=(2, piz), door_facing='+z',
                          bed=(0, 2), bed_facing='-z', chest=(0, 4), chest_facing='+x',
                          light=(T.IW - 1, 0), hanging=False, mat='oak_planks', side='right')
     witems = wi + [it('Walk passage: the walk runs through the tower', (2, 0.3, T.ID - 2), 'left'),
-                   it('Walk door (both side walls), 2 x 3', (0, 1.5, zc - T.Z(0)), 'left'),
+                   it('Walk door (both side walls), 2 x 3', (0, 1.5, zw0 - T.Z(0)), 'left'),
                    it("Door to the groom's room", (2, 1, piz), 'left'),
                    it('Ladder (through every floor)', (lad[0], 1.5, lad[1]), 'left')]
     # ---- hay loft (+12)

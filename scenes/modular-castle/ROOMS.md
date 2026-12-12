@@ -237,7 +237,7 @@ head toward the front (-z). All positions are ESTIMATE.
     - Carpet, frames, banners, crops and lanterns do not block.
 - Armory: the access walk runs three times, from each wall-walk door and from the ladder hatch (9, 4). Also checked: the hatch has ladder rungs from the ground floor up through the slab and 4 clear rows above it, and both wall-walk doors are open 3 high.
 - Smoker: the input hopper points down with a chest on it, the output hopper points sideways into a chest, and the fuel hopper points into a side with a chest on it and no hopper under it.
-- Stable (option A, from `rooms_stable_wall.checks_a`): each stall exactly 3 x 3 with one gate, a hay bale and a trough; ground access from a wagon door; the loft reached straight from the walk and by the ladder from the tack room; the groom's room; the wall walk clear end to end; the corner-tower door lanes clear; one of each. The roof is printed as an OPEN deviation (see below), not a failure.
+- Stable (option A, from `rooms_stable_wall.checks_a`): each stall exactly 3 x 3 with one gate, a hay bale and a trough; ground access from a wagon door; the loft reached straight from the walk and by the ladder from the tack room; the groom's room; the wall walk clear end to end; the railing out along the loft (v5 rail gap) and standing at the gable ends; the 8 x 8 corner towers' ground doors and door lanes clear; one of each. The roof is printed as an OPEN deviation (see below), not a failure.
 - Worker rooms: walked from the building's entry (front door, ladder top), each room is reached through its door. It holds exactly one bed, one chest and one lantern. Each bed cell has a reachable cell beside it and 2 free blocks above it (floor +1 and +2). The bed and the chest are also in the access check. A lantern standing on the floor counts as an obstacle; a hanging one does not.
 
 ## Block list (furnishing and working blocks per room)
@@ -336,15 +336,16 @@ After merging the interiors thread (kit v3 + gatehouse interiors):
 
 **Decision:** Derek chose **option A** (the lean-to range with 7 stalls). It
 replaces the freestanding two-cell stable in `rooms_function.py` and the
-overview. **Option B** is kept as the alternative (builder and renders
-unchanged).
+overview, and the vision uses it. **Option B** was not chosen; it is kept for
+comparison (refitted to the v5 wall, rendered only by `rooms_stable_wall.py`).
 
 **Open deviation (needs the catalog thread):** A's mono-pitch roof rises
 **3 above the walk** at its inner edge (roof top g+9 vs the walk at g+6),
 along 34 blocks. The catalog's lean-to rule says a lean-to's roof stays under
 the walk. The catalog thread must accept this as an exception for the stable
-(or ask for a change, e.g. B's low roof). Until then the check prints it as
-OPEN, not as a failure.
+(or ask for a change, e.g. B's low roof). catalog.md (v5) now lists it as a
+USER-approved exception for the stable only; the function-rooms check still
+prints it as OPEN, not as a failure.
 
 Derek: "The short tower house connected to the outer wall. That could be a
 cool idea for how the stable works as well." Scene:
@@ -352,41 +353,55 @@ cool idea for how the stable works as well." Scene:
 Renders: `stable_wall_{a,b}_iso`, `_cut`, `_section`, `_plan` (+ `a_plan_loft`,
 `b_plan_walk`, `b_plan_hay`) and `stable_wall_compare.png`.
 
-**How the wall joins (kit v4, catalog.md / kit.py).** The curtain is 3 thick
-(local rows 0..2), solid to g+5, with the walk at g+6 on rows 1..2: 2 wide, field
-parapet with merlons, and **no rail on the ward side**. The ward lies on the inner
-side (row 2). In the vision ward the short tower house stands free (x 30..37,
-3 clear of the left curtain at x 24..26); it only *looks* attached in the iso.
-The pieces that really join the wall are the gatehouse and the towers: they take
-the curtain's place over their width, and the walk passes through them by 2-wide x
-3-high walk doors in both side walls at g+6 (the gatehouse's upper floor is the walk
-level). The catalog lets a lean-to stand against the curtain if its roof stays
-under the walk and it keeps 3 clear in front of the tower doors. Option B uses the
-gatehouse join; option A bends the lean-to rule.
+**How the wall joins (kit v5, catalog.md / kit.py; refit from v4).** The
+curtain is **4 thick** (local rows 0..3, USER), solid to g+5, with the walk at
+g+6 on rows 1..2 (2 wide, field parapet with merlons) and an **inner railing**
+(a stone-brick wall block) on row 3 at walk level. The **corner towers are 8 x 8**
+at local -3..4 on both axes, so their row 4 stands 1 proud of the curtain's
+inner face; the ground door is 1 wide in the inner corner block (u 4, d 4),
+facing along one curtain's lane, with 3 clear in front of it (lane rows d 4..5).
+Option A is built the way the vision builds it: `kit.wall_attached`, mode
+`'abut'` (the back wall stands against the curtain's inner face, d 4..11; the
+curtain stays whole), u0 = `CORNER_IN + WALL_GAP + 1` = 7, 34 long, `walk_storey=1`
+(g = the curtain's g, so the loft is at the walk), no walk door, and
+`rail_gap=(1, W-2)`: the kit takes the railing out along the open loft between
+the stone gable ends, and it stands again from each gable to the tower.
 
 The scene draws one whole 48-long back side of the 3 x 3 ring with the real
-`kit.curtain` and `kit.corner_tower`. Both stables run from x 7 to x 40, which keeps
-the corner towers' door lanes (x 4..6 and 41..43) clear. All stable sizes are
-ESTIMATE.
+`kit.curtain` and `kit.corner_tower`, ward at -z: curtain z 12..15 (railing row
+z 12, walk z 13..14, parapet z 15), towers x -3..4 and 43..50. Both stables run
+from x 7 to x 40: the gables stop 2 short of each tower's proud row (x 4 and 43).
+The towers' ground doors open along the side curtains' lanes (x 4..5 and 42..43,
+z 8..10), away from the stable, as in the vision (where the stable's two corner
+towers open along the front and back lanes). All stable sizes are ESTIMATE.
+
+**Matches the vision.** `vision.py` places this same builder
+(`rooms.stable_wall_a` via `vision.stable_canonical`) on its right curtain, cell
+(3, 1): x 60..67 is the 8-deep axis (d 4..11), z 31..64 the 34-long run (u 7..40),
+g 9, loft and walk 15, roof top 18, railing out along x 68, z 32..63. Same
+footprint, 7 stalls, same u0, depth and rail gap; only the side differs (our
+scene uses a back curtain, so the vision is ours turned 90 degrees).
 
 ### A: lean-to range, loft off the walk (CHOSEN)
-- Range 34 x 9 (x 7..40, d 3..10 from the cell edge). The curtain is the back wall of every stall.
+- Range 34 x 8 (x 7..40, d 4..11 from the cell edge; scene z 4..11), plus a 1-row eave. The curtain's inner face is the back wall of every stall.
 - **7 stalls**, 3 x 3 clear, in one row against the curtain: fence-gate fronts, a hay bale and a water-cauldron trough against the curtain, a lantern over each. Aisle 3 wide (4 clear) on the ward side.
 - **Tack room** at the west end (4 x 3, plank wall, door): 2 chests, the golden-carrot barrel, a lectern, and item frames for the saddle, the lead and iron, gold and diamond horse armour. A ladder in its corner runs up through the slab.
-- 2-block slab at g+4..5, so the **hay loft floor is at g+6, flush with the walk**. The loft is open to the walk: you step straight off the walk onto it. Hay is stacked under the low eaves.
+- 2-block slab at g+4..5, so the **hay loft floor is at g+6, flush with the walk**. The loft is open to the walk: the railing (row 3) is left out along it (x 8..39), so you step straight off the walk onto it. Hay is stacked under the low eaves.
 - **Groom's room** in the loft's east end (4 x 3, oak-plank walls, door): 1 bed, 1 chest, 1 lantern. The bed lies along the 3-clear row under the high side of the roof.
 - Roof: mono-pitch slate at 1 in 2, springing **3 above the walk** at its inner edge on 3 posts and falling to the ward wall (6 high).
 - 2 wagon doors in the ward wall (3 fence gates, 3 high): one to a fenced paddock, one to the ward.
 - Pros: the most stalls (7). Tall ground storey with full-height wagon doors. Hay is unloaded straight off the wall walk. One simple building.
 - Cons: **breaks the lean-to rule**, because the roof stands 3 above the walk along 34 blocks and acts as a wall on the walk's ward side. The loft is also open to anyone on the walk.
 
-### B: low lean-to + stable tower (the gatehouse join; alternative)
-- **Stable tower** 7 x 12 (x 7..13). It stands astride the curtain like the gatehouse (1 row outside the field face) and reaches 8 into the ward. 3 storeys, deck at g+18 with merlons and diorite caps, light colourway.
+### B: low lean-to + stable tower (NOT chosen; kept for comparison)
+Refitted to v5 because it was cheap (the walk passage moved to the v5 walk rows); it is
+not in the vision or the function-rooms overview.
+- **Stable tower** 7 x 13 (x 7..13, z 4..16). It stands astride the curtain like the gatehouse (1 row outside the field face) and reaches 8 into the ward past the curtain's inner face. 3 storeys, deck at g+18 with merlons and diorite caps, light colourway.
     - Ground: **tack room** (same fit-out as A), with a door from the stable aisle and a ward door.
-    - g+6: the **walk passes through** a 3-row passage with walk doors in both side walls (2 x 3). A plank partition with a door leads to the **groom's room** (5 x 6): 1 bed, 1 chest, 1 lantern.
+    - g+6: the **walk passes through** a 4-row passage (the curtain's rows) with walk doors in both side walls on the walk rows (2 x 3). A plank partition with a door leads to the **groom's room** (5 x 6): 1 bed, 1 chest, 1 lantern.
     - g+12: **hay loft** (hay bales).
     - One ladder in the field-side corner runs from the ground to the deck.
-- Range 28 x 9 (x 13..40) as a **true lean-to**: the roof's top is flush with the walk surface (g+5), so the walk stays open to the ward along the range. **6 stalls** (same stall fit-out) and a 2-wide feed bay at the east end with hay stacks.
+- Range 28 x 8 (x 13..40, d 4..11) as a **true lean-to**: the roof's top is flush with the walk surface (g+5), so the walk stays open, behind the railing, along the range. **6 stalls** (same stall fit-out) and a 2-wide feed bay at the east end with hay stacks.
 - Wagon doors: one in the ward wall to a paddock, one in the east end to the lane. Both are 3 fence gates, only 2 high (under the low eave).
 - Pros: follows every catalog rule. It gives Derek the tower-on-the-wall look he liked, and the groom sleeps right on the walk. Tack, groom and hay are stacked in one tower.
 - Cons: 6 stalls, not 7. A low range: the aisle has 2 clear at the ward wall and the wagon doors are 2 high. Hay comes down a ladder from g+12, not straight from the walk. It adds a tower that the 48-apart rule does not need (more stone).
@@ -396,5 +411,6 @@ ESTIMATE.
 - Access: every working block is reachable, for A from a wagon door and for B from the wagon door and from the aisle door into the tower. The loft and the hay loft are checked from the walk or the ladder top.
 - Worker rooms: one bed, one chest and one lantern; the room is reached through its door; 2 free rows above both bed cells.
 - Ladders: A's runs from the tack room to the loft. B's runs from the ground to the deck and steps off at g+6 and g+12.
-- Wall walk: every cell of the 2-wide walk from the west corner tower's walk door to the east one (x 3..44) is standing room with 2 clear rows, end to end (through the stable tower in B).
-- Corner-tower door lanes are clear. One of each: 1 lectern, 1 golden-carrot barrel, 1 trough per stall, 1 bed. B's roof is under the walk. A's roof is reported as a deviation.
+- Wall walk: every cell of the 2-wide walk (z 13..14) from the west corner tower's walk door to the east one (x 4..43) is standing room with 2 clear rows, end to end (through the stable tower in B).
+- Railing (A): out along the loft (x 8..39 at z 12) and standing on x 5..7 and 40..42; the loft is reached from a walk cell (z 13) over the gap.
+- Corner-tower door lanes (8 x 8 towers): the ground door is in place at (4, 11) and (43, 11), and its 3-long lane on rows d 4..5 (x 4..5 / 42..43, z 8..10) is clear at the ground and the row above. One lane cell per tower holds the kit's base-batter stair ring, a 1-high step with 2 clear above it, which counts as clear. One of each: 1 lectern, 1 golden-carrot barrel, 1 trough per stall, 1 bed. B's roof is under the walk. A's roof is reported as a deviation.

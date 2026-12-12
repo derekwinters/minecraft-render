@@ -8,19 +8,26 @@ cool idea for how the stable works as well."
 Builders: rooms.stable_wall_a / rooms.stable_wall_b. Notes: ROOMS.md,
 section "Wall-attached stable".
 
-The wall is the REAL kit v4 wall (kit.curtain, kit.corner_tower): one whole
-48-long back side of the 3 x 3 first ring between two corner towers, with a
-stub of each side curtain (cut short; in the ward they run on to the front
-towers). The ward is at -z, so the iso views look at the wall's ward side.
+The wall is the REAL kit v5 wall (kit.curtain, kit.corner_tower): one whole
+48-long back side of the 3 x 3 first ring between two 8 x 8 corner towers,
+with a stub of each side curtain (cut short; in the ward they run on to the
+front towers). The ward is at -z, so the iso views look at the wall's ward
+side. Option A is placed exactly as vision.py places it on its right curtain:
+kit.wall_attached, mode 'abut' (d 4..11), from u = CORNER_IN + WALL_GAP + 1 = 7,
+34 long, with the railing left out along the open loft (rail_gap = (1, W-2)).
+The corner towers' ground doors open along the side curtains' lanes, away
+from the stable, as in the vision (where they open along the front / back
+lanes).
 
 Writes out/stable_wall_<a|b>_{iso,cut,section,plan,plan_<level>}.png and
 out/stable_wall_compare.png, and prints the stall, access, worker-room,
 ladder, one-of-each, tower-door and wall-walk checks.
 
 Sources: USER = 2-block floors, 16 x 16 cells. AGREED = 6-block storeys.
-Wall numbers from catalog.md v4 / kit.py (3 thick, walk at g+6 on local
-rows 1..2, no yard rail, corner towers 7 x 7 at local -3..3). Everything
-else is ESTIMATE (a proposal).
+Wall numbers from catalog.md v5 / kit.py (USER: 4 thick, walk at g+6 on
+local rows 1..2, railing on row 3; corner towers 8 x 8 at local -3..4).
+Everything else is ESTIMATE (a proposal). Option B (stable tower astride
+the curtain) was NOT chosen; it is kept refitted to v5 for comparison.
 """
 import os
 import sys
@@ -38,7 +45,7 @@ from blockrender import World, render, iso, ortho, L  # noqa: E402
 from blockrender.render import BG, INK, font  # noqa: E402
 
 G = 1                       # scene placement only: ground walking level = curtain g
-CELLS = 3                   # catalog v4: first ring 3 x 3 cells, so one side = 48
+CELLS = 3                   # catalog v4/v5: first ring 3 x 3 cells, so one side = 48
 CELL = K.MOD_N              # USER: 16 x 16 cells
 STUB = 6                    # scene only: side curtains drawn from local u 6 (cut short)
 WARD_PAD = 10               # scene only: ward ground shown in front of the range
@@ -52,8 +59,16 @@ STYLE = RF.STYLE
 PAL = K.PALETTES['light']   # curtain and towers: light colourway (vision.py)
 
 PFRAME, _ = K.frame(0, 0, 'back')
-ZC = PFRAME(0, 2)[1]        # inner walk row of the back curtain (d 2) = 13
-ZF = PFRAME(0, 0)[1]        # field face row (d 0) = 15
+ZC = PFRAME(0, K.RAIL_ROW)[1]       # curtain's inner-face row = railing row (d 3) = 12
+ZW = PFRAME(0, K.WALK_ROWS[1])[1]   # inner walk row (d 2) = 13; walk rows z 13..14
+ZF = PFRAME(0, 0)[1]                # field face row (d 0) = 15
+STABLE_U0 = K.CORNER_IN + K.WALL_GAP + 1   # = 7 (vision.py): 2 clear of the corner tower's proud row
+STABLE_W = R.WS_X1 - R.WS_X0 + 1    # 34 (rooms.py, ESTIMATE), as vision.py
+STABLE_D = R.WS_DEPTH               # 8 (rooms.py, ESTIMATE): d 4..11
+STABLE_RAIL_GAP = (1, STABLE_W - 2)  # vision.py: railing out along the loft, between the gables
+assert STABLE_U0 == R.WS_X0, 'rooms.WS_X0 must be the kit abut origin'
+TOWER_DOORS = [(0, 'left'), (CELL * (CELLS - 1), 'right')]   # corner towers: door lane along
+                                    # the side stub (cell x, side), 'end' of cell (cx, 0)
 WALK = G + K.WALL_WALK      # walk level g + 6
 X_END = CELLS * CELL - 1    # 47
 
@@ -74,9 +89,11 @@ def wall(w, skip=()):
         K.curtain(w, i * CELL, 0, G, PAL, 'back', skip=boxes)
     K.curtain(w, 0, 0, G, PAL, 'left', u0=STUB, skip=boxes)
     K.curtain(w, CELL * (CELLS - 1), 0, G, PAL, 'right', u0=STUB, skip=boxes)
-    K.corner_tower(w, [(0, 0, 'back', 'start', G), (0, 0, 'left', 'end', G)], PAL)
-    K.corner_tower(w, [(CELL * (CELLS - 1), 0, 'back', 'end', G),
-                       (CELL * (CELLS - 1), 0, 'right', 'end', G)], PAL)
+    # the side wall first: the ground door faces along the side curtain's
+    # lane, away from the stable (as in vision.py)
+    K.corner_tower(w, [(0, 0, 'left', 'end', G), (0, 0, 'back', 'start', G)], PAL)
+    K.corner_tower(w, [(CELL * (CELLS - 1), 0, 'right', 'end', G),
+                       (CELL * (CELLS - 1), 0, 'back', 'end', G)], PAL)
     return cl, cr
 
 
@@ -93,10 +110,27 @@ def paddock(w, x0, x1, z0, z1, gate_x):
 
 
 def build_a(roof=True):
+    """Option A through kit.wall_attached ('abut', as vision.py): the
+    builder draws rooms.stable_wall_a in the kit's canonical frame (x 0..W-1,
+    ward face z 0, curtain side z D-1, railing row z D); on a back curtain
+    that is a pure shift, so t is rooms' frame with its back row on ZC."""
     w = World()
     ground(w)
     wall(w)
-    t, items, info = R.stable_wall_a(w, ZC, G, roof=roof)
+    got = {}
+
+    def build(tw, g):
+        s = World()
+        got['r'] = R.stable_wall_a(s, STABLE_D, g, roof=roof)
+        for (x, y, z), b in s.items():
+            tw.put(x - R.WS_X0, y, z, b.name, **b.props)
+        return {}
+    att = K.wall_attached(w, 0, 0, 'back', STABLE_U0, G, build, STABLE_W, STABLE_D,
+                          mode='abut', walk_door=False, rail_gap=STABLE_RAIL_GAP)
+    t0, items, info = got['r']
+    t = R.Frame(att['box'][0], att['box'][2], t0.W, t0.D, t0.g, t0.H)
+    assert (t.x0, t.x1, t.z1) == (R.WS_X0, R.WS_X1, ZC) and att['g'] == G
+    info = dict(info, attach=att)
     a, b = R.A_WAGON[0]
     paddock(w, t.X(a) - 4, t.X(b) + 4, -WARD_PAD + 2, t.z0 - 2, t.X(a + 1))
     K.weather(w)
@@ -116,15 +150,63 @@ def build_b(roof=True):
 
 
 # ================================================================ checks
+def tower_lanes():
+    """Catalog v5: 3 clear in front of every corner tower's ground door. The
+    door is the inner corner block (u 4, d 4 of the lower segment's frame),
+    facing along that segment's lane; its lane cells are the next 3 columns
+    on the lane rows d 4..5. Here the doors face along the side stubs.
+    Returns [(door (x, z), [lane cells])]."""
+    out = []
+    for cx, side in TOWER_DOORS:
+        P, _ = K.frame(cx, 0, side)
+        uf, st = K.MOD_N - 1 - K.CORNER_IN, -1             # 'end' of the cell side
+        cells = [P(uf + st * k, d) for k in (1, 2, 3)
+                 for d in (K.CORNER_IN, K.CORNER_IN + 1)]
+        out.append((P(uf, K.CORNER_IN), cells))
+    return out
+
+
 def lanes_clear(w, name):
-    """Catalog v4: 3 clear in front of every tower's ground door (both back
-    corner towers: lane cells u 4..6 and 41..43 on the curtain's inner row
-    + 1, at the ground and the row above)."""
-    z = ZC - 1
-    cells = [(x, z) for x in list(range(4, 7)) + list(range(X_END - 6, X_END - 3))]
-    bad = [c for c in cells if not all(R.passable(w, (c[0], y, c[1])) for y in (G, G + 1))]
-    return [f'  {name}: corner-tower door lanes x 4..6 and {X_END - 6}..{X_END - 4} '
-            f'(z {z}) clear -> ' + ('OK' if not bad else f'FAIL {bad}')], ([name] if bad else [])
+    lines, bad = [], []
+    for door, cells in tower_lanes():
+        b = w.get(door[0], G, door[1])
+        is_door = b is not None and b.name.endswith('_door')
+        def clear(c):
+            if all(R.passable(w, (c[0], y, c[1])) for y in (G, G + 1)):
+                return True
+            s = w.get(c[0], G, c[1])                   # the kit's base-batter stair ring:
+            return s is not None and s.name.endswith('_stairs') and \
+                all(R.passable(w, (c[0], y, c[1])) for y in (G + 1, G + 2))   # a step up
+        blocked = [c for c in cells if not clear(c)]
+        steps = [c for c in cells if c not in blocked and w.get(c[0], G, c[1]) is not None]
+        ok = is_door and not blocked
+        xs = sorted({c[0] for c in cells})
+        zs = sorted({c[1] for c in cells})
+        lines.append(f'  {name}: corner-tower ground door {door} '
+                     f'{"present" if is_door else "MISSING"}, door lane x {xs[0]}..{xs[-1]}, '
+                     f'z {zs[0]}..{zs[-1]} clear'
+                     + (f' (batter step at {steps})' if steps else '')
+                     + ' -> ' + ('OK' if ok else f'FAIL {blocked}'))
+        if not ok:
+            bad.append(f'{name} tower door {door}')
+    return lines, bad
+
+
+def rail_gap_ok(w, t, name):
+    """Railing (v5, row d 3 = ZC) out along the open loft (the frame's
+    interior x), standing again between the gable ends and the towers."""
+    def rail(x):
+        b = w.get(x, WALK, ZC)
+        return b is not None and b.name == K.RAIL
+    gap = range(t.X(0), t.X(t.IW - 1) + 1)
+    stay = [x for x in range(K.CORNER_IN + 1, X_END - K.CORNER_IN) if x not in gap]
+    left = [x for x in gap if rail(x)]
+    miss = [x for x in stay if not rail(x)]
+    ok = not left and not miss
+    return [f'  {name}: railing (z {ZC}, y {WALK}) out along the loft x {gap[0]}..{gap[-1]}, '
+            f'standing on x {stay[0]}..{t.x0} and {t.x1}..{stay[-1]} -> '
+            + ('OK' if ok else f'FAIL rail left {left[:5]}, missing {miss[:5]}')], \
+        ([] if ok else [name])
 
 
 def one_of_each(w, box, n_stalls, name):
@@ -156,11 +238,14 @@ def checks_a(w, t, items, info):
     lines += ln
     bad += b
     loft = info['loft']
-    walk_row = {(ix, t.ID) for ix in range(t.IW)}              # curtain inner row z = ZC
-    ok = R.reach(w, t, loft, (10, t.ID), extra=walk_row)
+    ln, b = rail_gap_ok(w, t, 'A railing gap')
+    lines += ln
+    bad += b
+    walk_rows = {(ix, iz) for ix in range(t.IW) for iz in (t.ID, t.ID + 1)}   # z ZC, ZW
+    ok = R.reach(w, t, loft, (10, t.ID + 1), extra=walk_rows)
     from_walk = (10, t.ID - 1) in ok
-    lines.append(f'  A loft reached from the wall walk (walk cell z {ZC} straight onto the loft): '
-                 + ('OK' if from_walk else 'FAIL'))
+    lines.append(f'  A loft reached from the wall walk (walk cell z {ZW} over the railing gap '
+                 f'z {ZC} straight onto the loft): ' + ('OK' if from_walk else 'FAIL'))
     if not from_walk:
         bad.append('A loft from walk')
     lad = info['ladder']
@@ -175,7 +260,7 @@ def checks_a(w, t, items, info):
     ln, b = R.check_worker(w, t, loft, (10, t.ID - 1), info['worker'], "A groom's room (loft)")
     lines += ln
     bad += b
-    ln, b = R.check_walk(w, K.CORNER_IN, X_END - K.CORNER_IN, ZC, WALK, 'A wall walk')
+    ln, b = R.check_walk(w, K.CORNER_IN, X_END - K.CORNER_IN, ZW, WALK, 'A wall walk')
     lines += ln
     bad += b
     ln, b = lanes_clear(w, 'A')
@@ -191,7 +276,8 @@ def checks_a(w, t, items, info):
 
 
 def checks_b(w, rt, T, items, info):
-    lines, bad = ['Option B: low lean-to + stable tower astride the curtain'], []
+    lines, bad = ['Option B (NOT chosen, kept for comparison): low lean-to + stable tower '
+                  'astride the curtain'], []
     ln, b = R.check_stall_cells(w, rt, G, info['starts'], 'B')
     lines += ln
     bad += b
@@ -223,7 +309,7 @@ def checks_b(w, rt, T, items, info):
     ln, b = R.access(w, T, info['F2'], lad, items['hay'], '  B hay loft (tower +12)')
     lines += ln
     bad += b
-    ln, b = R.check_walk(w, K.CORNER_IN, X_END - K.CORNER_IN, ZC, WALK,
+    ln, b = R.check_walk(w, K.CORNER_IN, X_END - K.CORNER_IN, ZW, WALK,
                          'B wall walk (through the stable tower)')
     lines += ln
     bad += b
@@ -261,8 +347,9 @@ def lift_roof(w, x0, x1, z0, z1, y0):
 
 def iso_a(w, t, info):
     lift_roof(w, t.X(ROOF_LIFT_IX), t.x1, t.z0 - 1, ZC - 1, info['loft'])
-    lab = [L('Corner tower (kit v4): walk door at g+6, ladder inside', W(1, WALK + 7, ZC), 'left'),
-           L('Curtain 3 thick, walk at g+6, no yard rail', W(4, WALK, ZC + 1), 'left'),
+    lab = [L('Corner tower 8 x 8 (kit v5): walk door at g+6, ladder inside', W(1, WALK + 7, ZC), 'left'),
+           L('Curtain 4 thick: walk 2 wide at g+6, railing on row 3', W(6, WALK, ZW), 'left'),
+           L('Railing stands again at the gable end', W(6, WALK + .6, ZC), 'left'),
            L('Mono-pitch roof, 1 in 2, from 3 above the walk', W(20, info['roof_top'], ZC - 1),
              'left'),
            L('Roof post on the walk edge', W(t.X(R.A_POSTS[2]), WALK + 1.5, ZC - 1), 'right'),
@@ -272,32 +359,34 @@ def iso_a(w, t, info):
            L('Ward wall: 6 high to the loft floor', W(t.X(2), G + 2, t.z0), 'left'),
            L('Wagon door to the paddock (3 gates, 3 high)', W(t.X(12), G + 1, t.z0 - .4), 'left'),
            L('Paddock (oak fence)', W(t.X(12) - 3, G + .8, t.z0 - 6), 'left'),
-           L('Walk runs on, past the range, to the far tower', W(42, WALK, ZC + 1), 'right'),
-           L('Gable end, 3 clear of the tower door lane', W(t.x1, WALK + 1, ZC - 3), 'right'),
+           L('Walk runs on, past the range, to the far tower', W(42, WALK, ZW), 'right'),
+           L('Railing left out along the open loft', W(t.X(24), WALK + .3, ZC), 'right'),
+           L("Gable end, 2 clear of the corner tower's proud row", W(t.x1, WALK + 1, ZC - 3), 'right'),
            L('Wagon door to the ward (open gate shown)', W(t.X(24), G + 1, t.z0 - .4), 'right'),
            L('Range 34 x 9 against the curtain (7 stalls)', W(t.X(28), G + 3, t.z0), 'right')]
     render(w, iso('front-left'), f'{OUT}_a_iso.png', labels=lab, style=STYLE, min_long_side=2200,
            title='Option A: lean-to range against the curtain, hay loft off the wall walk',
-           note='Real kit v4 wall (kit.curtain + kit.corner_tower), one 48-long side. Roof lifted '
-                'over the east end to show the loft. All stable sizes ESTIMATE.')
+           note='Real kit v5 wall (kit.curtain + kit.corner_tower), one 48-long side; stable placed '
+                'by kit.wall_attached as in the vision. Roof lifted over the east end to show the '
+                'loft. All stable sizes ESTIMATE.')
 
 
 def iso_b(w, rt, T, info):
-    lab = [L('Corner tower (kit v4)', W(1, WALK + 7, ZC), 'left'),
+    lab = [L('Corner tower 8 x 8 (kit v5)', W(1, WALK + 7, ZC), 'left'),
            L('Stable tower astride the curtain, 3 storeys + deck', W(T.x0, G + 15, T.z0), 'left'),
-           L('Walk enters the tower: 2 x 3 walk door', W(T.x0, WALK + 1.5, ZC), 'left'),
+           L('Walk enters the tower: 2 x 3 walk door', W(T.x0, WALK + 1.5, ZW), 'left'),
            L('Ward door to the tack room', W(T.X(2), G + 1, T.z0), 'left'),
            L('Paddock (oak fence)', W(rt.X(R.B_WAGON[0]) - 3, G + .8, rt.z0 - 6), 'left'),
-           L('Walk leaves the tower and runs on, open to the ward', W(30, WALK, ZC), 'right'),
+           L('Walk leaves the tower and runs on behind the railing', W(30, WALK, ZW), 'right'),
            L('Lean-to roof: top flush with the walk (catalog rule)', W(24, WALK - 1, ZC - 1),
              'right'),
            L('Range 28 x 9 (6 stalls + feed bay)', W(34, G + 3.5, ZC - 5), 'right'),
            L('Low ward wall (2 high) under the eave', W(rt.X(20), G + .3, rt.z0), 'right'),
            L('Wagon door: 3 gates, 2 high', W(rt.X(R.B_WAGON[0] + 1), G + .5, rt.z0), 'right')]
     render(w, iso('front-left'), f'{OUT}_b_iso.png', labels=lab, style=STYLE, min_long_side=2200,
-           title='Option B: low lean-to + stable tower, the wall walk passes through the tower',
-           note='Real kit v4 wall (kit.curtain + kit.corner_tower), one 48-long side. '
-                'All stable sizes ESTIMATE.')
+           title='Option B (not chosen): low lean-to + stable tower, the wall walk passes through it',
+           note='Real kit v5 wall (kit.curtain + kit.corner_tower), one 48-long side. Option A was '
+                'chosen; B is kept for comparison. All stable sizes ESTIMATE.')
 
 
 def cut_labels(t, items, split, F=G, view='cut'):
@@ -348,8 +437,8 @@ def compare(paths, out):
     H = head + sum(rh) + (len(rs) + 1) * gap
     out_im = Image.new('RGB', (Wd, H), BG)
     d = ImageDraw.Draw(out_im)
-    d.text((gap, gap), 'Wall-attached stable: option A (left) vs option B (right). All stable '
-                       'sizes ESTIMATE', font=font(44), fill=INK)
+    d.text((gap, gap), 'Wall-attached stable: option A (left, CHOSEN) vs option B (right). Kit v5 '
+                       'wall; all stable sizes ESTIMATE', font=font(44), fill=INK)
     y = head + gap
     for r, h in zip(rs, rh):
         x = gap
@@ -385,7 +474,8 @@ def main():
             'Stalls against the curtain, aisle on the ward side, tack room at the west end.')
     xs = t.X(R.A_TACK + 1 + 3 * (R.STALL + 1) + 1)            # through the middle of stall 4
     sec = [L('Field side', W(xs, G + 2, ZF + 2), 'right'),
-           L('Walk g+6, 2 wide; parapet + merlons', W(xs, WALK, ZC + 1), 'right'),
+           L('Walk g+6, 2 wide; parapet + merlons', W(xs, WALK, ZW), 'right'),
+           L('Railing row (d 3): left out along the loft', W(xs, WALK, ZC), 'right'),
            L('Loft floor = walk level, open to it', W(xs, WALK, ZC - 2), 'left'),
            L('Mono-pitch roof (3 above the walk at the edge)', W(xs, info['roof_top'], ZC - 1),
              'left'),
@@ -409,7 +499,7 @@ def main():
     F1, F2 = info['F1'], info['F2']
     plan(w, F1, 2, cut_labels(T, items['walk'], T.X(2), F=F1, view='plan') +
          [L('Lean-to roof below the walk', W(28, WALK - 1, ZC - 3), 'right'),
-          L('Walk g+6 continues east', W(40, WALK, ZC), 'right')],
+          L('Walk g+6 continues east', W(40, WALK, ZW), 'right')],
          f'{OUT}_b_plan_walk.png', "Option B plan: walk level g+6 (groom's room in the tower)")
     plan(w, F2, 2, cut_labels(T, items['hay'], T.X(2), F=F2, view='plan'),
          f'{OUT}_b_plan_hay.png', 'Option B plan: tower hay loft g+12')
@@ -425,7 +515,7 @@ def main():
            L('Hay loft g+12', W(xs, F2 + .5, T.Z(2)), 'left'),
            L("Groom's room g+6", W(xs, F1 + .5, T.Z(2)), 'left'),
            L('Tack room g', W(xs, G + .5, T.Z(3)), 'left'),
-           L('Walk passage g+6 (walk doors in both side walls)', W(xs, F1 + .5, ZC + 1), 'right'),
+           L('Walk passage g+6 (walk doors in both side walls)', W(xs, F1 + .5, ZW), 'right'),
            L('2-block slabs at g+4, g+10, g+16', W(xs, G + 10.5, T.Z(5)), 'right'),
            L("Partition + door to the groom's room", W(xs, F1 + 2, ZC - 1), 'right')]
     section(w, xs, f'{OUT}_b_section.png', 'Option B section through the stable tower (looking west)',
