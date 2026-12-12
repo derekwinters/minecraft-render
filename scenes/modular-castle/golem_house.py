@@ -10,6 +10,9 @@ are locked in behind iron doors and fed by hoppers. Two variants (proposals):
        house_U(n, cells=2) builds the other cell model (2 x 8): 2 cells per
        house (A = bays 1+2, B = bays 3+4), 8 double chests each, overflow in
        barrel walls inside the cells (see golem_cells_compare.py).
+       house_U(n, cells=1[, inner=True]) builds model "one room": one open
+       room behind one iron door, 24 double chests round the walls, 1 copper
+       chest + golem per bay, optional inner ring of 16 (golem_oneroom.py).
     S  Same level: a front room (drop room) and the golem cells behind it on
        one storey. A deposit barrel set in the dividing wall feeds a hopper in
        the wall, which pushes into the cell's copper input chest.
@@ -126,6 +129,33 @@ U2_BARREL_UP = 2         # ESTIMATE: overflow barrels 2 high (C, C+1); never on 
 U2_VEST_V = (1, 4)       # ESTIMATE: barrel wall on the vestibule's outer (ring) side, v 1..4
 U2_BACK_V = (13, 14)     # ESTIMATE: barrel wall across the back: v 14 full width, v 13 in the
 #                          two chest columns (the aisle end v 13 stays free to reach them)
+# model one room (cells=1): USER "one large room, not smaller rooms, behind the iron doors
+# ... all the chests around the outside and maybe the inside could have a second ring".
+# The whole 14 x 14 inside the ring is one golem room, apart from a small stair vestibule.
+U1_VEST_WALL_V = 13      # ESTIMATE: 1-thick vestibule wall, u 1..6 at v 13, full height; it
+U1_VEST_U = (1, 6)       #   holds the iron door (u 1) and bay 1's copper chest + column (u 2)
+U1_STAIR_V = 14          # ESTIMATE: stair 1 wide along the back ring at v 14: treads u 2..6,
+U1_STAIR_U = (2, 6)      #   g-6 (u 2) .. g-2 (u 6), climbing +u to a landing in the drop room at
+#                          (u 7, v 14); bottom cell u 1 (the back-left corner); solid under the
+#                          treads, so the vestibule is just the stair + 1 cell (6 cells inside)
+U1_DOOR_U = 1            # ESTIMATE: iron door in the vestibule wall at u 1 -> room cell (1, 12)
+U1_CU = {1: (2, 13), 2: (2, 3), 3: (13, 3), 4: (13, 13)}   # ESTIMATE: copper input chest of
+#                          each bay (u, v). Bay 1: in the vestibule wall next to the door, its
+#                          column hidden in the wall (like the 4 x 6 cell walls). Bays 2-4:
+#                          free-standing at the inner corners of the walkway, under 3 open
+#                          hoppers; all 4 under the drop room (u 2..13, v 3..14) so each column
+#                          is straight: deposit barrel (g) -> hoppers g-1 .. g-5 -> copper chest
+U1_GOLEM = {1: (3, 11), 2: (3, 3), 3: (12, 3), 4: (12, 12)}   # ESTIMATE: golem start spots
+U1_RING_BAYS = (4, 1, 4, 3, 4, 2, 4, 2)   # ESTIMATE: going round the ring from the vestibule
+#                          face: bay 1 (4 double chests), 1 extra, bay 2, 3 extra, bay 3, 2 extra,
+#                          bay 4, 2 extra = 16 sheet + 8 extra = 24. Each bay wraps a corner
+U1_ISLAND_U = (4, 11)    # ESTIMATE (option "if needed"): inner ring = 2 freestanding spines of
+U1_SPINES_V = ((4, 5), (8, 9))   # back-to-back double chests, u 4..11, every chest facing out;
+#                          2-wide walkways to the outer ring (u 2..3, u 12..13, v 2..3, v 10..11)
+#                          and a 2-wide aisle between the spines (v 6..7)
+U1_GROUPS = (('furnace', 4, '-'), ('blast_furnace', 4, '+'))   # ESTIMATE: house 1's bank with
+#                          the groups swapped: blast furnaces at the back (v 9..12), so their
+#                          output reaches bay 1's column (u 2, v 13) through 1 hand-over hopper
 
 # ---------------------------------------------------------------- variant S (same level)
 S_DIV_V = 6              # ESTIMATE: dividing wall; front room v 3..5 (3 deep)
@@ -470,18 +500,209 @@ def u_cell_common(w, g, info, gol, lamps):
                 door=door, golem=gol)
 
 
-def house_U(n, opt=OPT, cells=U_CELLS):
+def u1_ring_positions():
+    """The 24 double-chest places of the one-room model's outer ring, in order
+    going round from the far end of the vestibule face: (cells, facing, frame
+    cell, frame facing, wall cell behind at the band)."""
+    out = []
+
+    def add(cells, face, wall):
+        (u, v) = cells[0]
+        du, dv = {'-x': (-1, 0), '+x': (1, 0), '-z': (0, -1), '+z': (0, 1)}[wall]
+        out.append(dict(cells=cells, facing=face, frame_at=(u, v), frame_facing=wall,
+                        wall=[(a + du, b + dv) for a, b in cells]))
+    vw = U1_VEST_WALL_V - 1
+    for u in (5, 3):                                              # vestibule face, toward door
+        add([(u, vw), (u + 1, vw)], '-z', '+z')
+    for v in (10, 8, 6, 4, 2):                                    # left, toward the front
+        add([(1, v), (1, v + 1)], '+x', '-x')
+    for u in range(1, 14, 2):                                     # front, left -> right
+        add([(u, 1), (u + 1, 1)], '+z', '-z')
+    for v in range(2, 13, 2):                                     # right, toward the back
+        add([(14, v), (14, v + 1)], '-x', '+x')
+    for u in (13, 11, 9, 7):                                      # back, toward the stair
+        add([(u, 14), (u + 1, 14)], '-z', '+z')
+    return out
+
+
+def u1_room(w, P, n, info, inner):
+    """Model one room: the whole cellar behind ONE iron door. Outer ring of
+    double chests against the perimeter wall (and the vestibule face), bays in
+    order round the ring, 1 copper chest + 1 golem per bay next to its bay;
+    optional inner ring (inner=True): 2 back-to-back spines in the middle."""
+    C = CELLAR
+    vw = U1_VEST_WALL_V
+    for y in range(C, G - 2):                                     # vestibule wall
+        w.fill(U1_VEST_U[0], y, vw, U1_VEST_U[1], y, vw, P['wall_base'] if y == C else P['wall'])
+    for y, mat in ((C + BAND_UP, P['frame']), (C + CORNICE_UP, P['trim'])):   # band + cornice
+        for a in U_RING:
+            w.fill(U_RING[0] + 1, y, a, U_RING[1] - 1, y, a, mat)
+            w.fill(a, y, U_RING[0] + 1, a, y, U_RING[1] - 1, mat)
+        w.fill(U1_VEST_U[0], y, vw, U1_VEST_U[1], y, vw, mat)
+    # stair: treads u 2..6 at v 14, g-6 .. g-2, climbing +u; solid under them
+    treads = []
+    for i, u in enumerate(range(U1_STAIR_U[0], U1_STAIR_U[1] + 1)):
+        p = (u, C + i, U1_STAIR_V)
+        w.clear(u, p[1] + 1, p[2], u, G - 1, p[2])
+        w.put(*p, stairs_for_floor(P), facing='+x')
+        for y in range(C, p[1]):
+            w.put(u, y, p[2], P['wall'])
+        treads.append(p)
+    info['stair'] = treads
+    info['landing'] = (U1_STAIR_U[1] + 1, G, U1_STAIR_V)
+    info['vest_bottom'] = (U1_VEST_U[0], C, U1_STAIR_V)
+    # iron door (vestibule -> room) and blackstone buttons
+    du = U1_DOOR_U
+    w.clear(du, C, vw, du, C + 1, vw)
+    w.door(du, C, vw, 'iron_door', facing='+z', hinge='left')
+    inner_b = (du, C + 2, vw - 1)
+    outer_b = (du, C + 1, U1_STAIR_V)
+    w.put(*inner_b, BUTTON, facing='+z')                          # room side, over the door
+    w.put(*outer_b, BUTTON, facing='-x')                          # vestibule, on the ring wall
+    info['iron_doors'] += 1
+    info['buttons'] += 2
+    info['door'] = dict(door=(du, C, vw), button=outer_b, inner=inner_b)
+    # outer ring
+    ring = u1_ring_positions()
+    assert len(ring) == sum(U1_RING_BAYS)
+    seq = []
+    for k, cnt in enumerate(U1_RING_BAYS):
+        bay_n = k // 2 + 1
+        seq += [(bay_n, 'sheet' if k % 2 == 0 else 'extra')] * cnt
+    bays = ISLE[n]['bays']
+    cells = {b: dict(bay=b, slots=[]) for b in (1, 2, 3, 4)}
+    sec_n = {b: 0 for b in cells}
+    for pos, (bay_n, kind) in zip(ring, seq):
+        bay = bays[bay_n - 1]
+        sec_n[bay_n] += 1
+        sec = sec_n[bay_n]
+        code = f"{n}.{bay_n}.{sec}"
+        have = {s['sec']: s for s in bay['slots']}
+        if kind == 'sheet' and sec in have:
+            s = dict(have[sec], kind='sheet')
+            info['sheet'] += 1
+        elif kind == 'sheet':
+            s = dict(sec=sec, code=code, title='Open (old stair slot)', short='Open (old stair)',
+                     frame='—', kind='stair')
+            info['open_stair'] += 1
+        elif code == U_FORGE_COPPER:
+            s = dict(sec=sec, code=code, title='Copper ingots from the forge',
+                     short='Copper ingots (forge)', frame='Copper Ingot', kind='extra')
+            info['extra'] += 1
+        else:
+            s = dict(sec=sec, code=code, title='Extra (golem-sorted overflow)', short='Extra',
+                     frame='—', kind='extra')
+            info['extra'] += 1
+        for u, v in pos['cells']:
+            w.put(u, C, v, 'chest', facing=pos['facing'])        # C+1 stays AIR (RULE)
+        w.put(pos['frame_at'][0], C + BAND_UP, pos['frame_at'][1], 'item_frame', open=True,
+              facing=pos['frame_facing'])
+        info['frames'] += 1
+        info['chests'] += 1
+        info['slots'] += 1
+        s = dict(s, cells=pos['cells'], frame_at=pos['frame_at'], bay=bay_n, ring='outer')
+        cells[bay_n]['slots'].append(s)
+        info['slot_list'].append(s)
+    # inner ring (option): 2 spines of back-to-back double chests, every chest facing out
+    island = []
+    if inner:
+        k = 0
+        for va, vb in U1_SPINES_V:
+            for v, face, fv in ((va, '-z', va - 1), (vb, '+z', vb + 1)):
+                for u in range(U1_ISLAND_U[0], U1_ISLAND_U[1] + 1, 2):
+                    k += 1
+                    cl = [(u, v), (u + 1, v)]
+                    for a, b in cl:
+                        w.put(a, C, b, 'chest', facing=face)
+                    w.put(u, C, fv, 'item_frame')                 # flat on the floor in front
+                    island.append(dict(code=f"{n}.I.{k}", short='Inner ring (if needed)',
+                                       title='Inner ring (if needed)', frame='—',
+                                       kind='inner', cells=cl, frame_at=(u, fv), ring='inner'))
+                    info['frames'] += 1
+                    info['chests'] += 1
+                    info['slots'] += 1
+                    info['inner'] += 1
+        info['slot_list'] += island
+    info['island'] = island
+    # copper chest + column + deposit + golem per bay
+    for b in (1, 2, 3, 4):
+        cu, cv = U1_CU[b]
+        w.put(cu, C, cv, 'copper_chest', facing='-z' if cv > 7 else '+z')
+        col = drop(w, (cu, G - 1, cv), C)
+        w.put(cu, G, cv, 'barrel')                                # deposit barrel, drop room
+        if b == 1:
+            fr = ((cu, G + 1, cv), None)                          # frame on its lid (top)
+            w.put(*fr[0], 'item_frame')
+        else:
+            fu = cu + 1 if cu < 7 else cu - 1
+            fr = ((fu, G, cv), '-x' if cu < 7 else '+x')
+            w.put(*fr[0], 'item_frame', open=True, facing=fr[1])
+        gol = (U1_GOLEM[b][0], C, U1_GOLEM[b][1])
+        w.put(*gol, 'copper_golem', facing='-x' if gol[0] > 7 else '+x')
+        info['copper'] += 1
+        info['golems'] += 1
+        info['hoppers'] += len(col)
+        info['col_hoppers'] += len(col)
+        info['deposits'] += 1
+        info['barrels'] += 1
+        cells[b].update(name=f"{n}.{b}", title=bays[b - 1]['name'], cu=(cu, C, cv), col=col,
+                        deposit=(cu, G, cv), deposit_frame=fr[0], golem=gol,
+                        targets=len(cells[b]['slots']), codes=f"{n}.{b}", door=info['door'])
+        info['cells'].append(cells[b])
+    for u, v in ((5, 3), (10, 3), (5, 11), (10, 12), (7, 7)):     # lanterns
+        w.put(u, C + CORNICE_UP, v, 'lantern', hanging=True)
+
+
+def u1_drop_room(w, P, n, info):
+    """Drop room bits of the one-room model: rail round the stair opening, the
+    manual shelf, lanterns and (house 1) the furnace bank."""
+    deposits = {cl['deposit'] for cl in info['cells']}
+    for u in range(U1_STAIR_U[0], U1_STAIR_U[1] + 1):             # rail on the room side
+        if (u, G, U1_STAIR_V - 1) not in deposits:
+            w.put(u, G, U1_STAIR_V - 1, 'stone_brick_wall')
+    shelf = []
+    for v in range(U_SHELF_V[0], U_SHELF_V[1] + 1):
+        for y in (G, G + 1):
+            w.put(U_SHELF_U, y, v, 'barrel', axis='x')
+            shelf.append((U_SHELF_U, y, v))
+    info['barrels'] += len(shelf)
+    info['shelf'] = shelf
+    for p in ((6, G + CORNICE_UP, 9), (11, G + CORNICE_UP, 6), (8, G + CORNICE_UP, 4)):
+        w.put(*p, 'lantern', hanging=True)
+    if n == 1:
+        cell_1 = info['cells'][0]
+        bank = furnace_bank(w, (U_FORGE_U, G, U_FORGE_V0), along='+z', back='-x',
+                            groups=U1_GROUPS, input_block='barrel', fuel_block='barrel')
+        furn, blast = bank['groups']
+        top = cell_1['col'][0]
+        out = blast['outlet']
+        assert out[1:] == top[1:] and out[0] > top[0], (out, top)
+        hand = [(u, out[1], out[2]) for u in range(out[0], top[0], -1)]
+        for p in hand:
+            w.put(*p, 'hopper', facing='-x')
+        w.put(*furn['outlet'], 'barrel')                          # flush in the floor
+        info['forge'] = dict(bank=bank, handover=hand, barrel=furn['outlet'],
+                             hoppers=bank['hoppers'] + len(hand),
+                             barrels=bank['containers'] + 1)
+        info['hoppers'] += info['forge']['hoppers']
+        info['barrels'] += info['forge']['barrels']
+
+
+def house_U(n, opt=OPT, cells=U_CELLS, inner=False):
     """House n, variant U: the drop room (ground storey, house walls as the
     quarter) over a golem cellar that fills the whole 16x16 plot inside one
     perimeter wall ring (USER), round a central corridor. cells=4: one cell
     per bay, 6 double chests each; cells=2: cell A = bays 1+2, cell B = bays
-    3+4, 8 double chests each and barrel overflow walls (model 2 x 8)."""
-    assert cells in (2, 4)
+    3+4, 8 double chests each and barrel overflow walls (model 2 x 8);
+    cells=1: one room behind one iron door, an outer ring of 24 double chests
+    and 4 copper chests / golems (one per bay); inner=True adds the optional
+    inner ring of 16 (model one room)."""
+    assert cells in (1, 2, 4)
     P = OPTIONS[opt]
     w = World()
     info = new_info()
     info.update(sheet=0, extra=0, open_stair=0, slot_list=[], overflow=0, col_hoppers=0,
-                model=cells)
+                model=cells, inner=0)
     C = CELLAR
     r0, r1 = U_RING
     i0, i1 = r0 + 1, r1 - 1
@@ -496,6 +717,13 @@ def house_U(n, opt=OPT, cells=U_CELLS):
     w.fill(i0, G - 2, i0, i1, G - 2, i1, P['slab'])              # ceiling slab (lower row)
     w.fill(HOUSE_U0, G - 1, FRONT_V, HOUSE_U1, G - 1, BACK_V, P['floor'])   # upper row under
     #   the house; over the yard and seam rows the ground's own top (lane, gravel) is the 2nd row
+    if cells == 1:                                                # model one room
+        u1_room(w, P, n, info, inner)
+        walls(w, P, G - 1, WALL_TOP, base=G)
+        w.fill(IN_U0, CEIL, FRONT_V + 1, IN_U1, CEIL + 1, BACK_V - 1, P['slab'])
+        u1_drop_room(w, P, n, info)
+        front_and_roof(w, P, n, info)
+        return w, info
     for y in range(C, G - 2):                                     # cell walls + partitions
         mat = P['wall_base'] if y == C else P['wall']
         for u in U_CELLWALL_U:

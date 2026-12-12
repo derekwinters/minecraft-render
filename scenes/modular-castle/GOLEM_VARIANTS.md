@@ -33,6 +33,9 @@ proposals (ESTIMATE) unless marked USER, CATALOG or SHEET.
   - `golem_cells_compare_plan`, `golem_cells_compare_iso`: the two cell
     models of the U cellar for house 1 side by side (see "Cell models
     compared" at the end). Scene: `golem_cells_compare.py`.
+  - `golem_oneroom_plan`, `golem_oneroom_iso`: the third U cellar model,
+    one room behind one iron door, with and without the inner ring (see
+    "Model one room" at the end). Scene: `golem_oneroom.py`.
 - New library block (generic): buttons (`stone_button`,
   `polished_blackstone_button`, shape `button`, `facing` = the wall it is on).
 
@@ -479,3 +482,183 @@ Short version: pick **4 x 6** if you want everything sorted by golems;
 pick **2 x 8** if you want fewer golems and machines and a large manual
 overflow next to the sorted chests.
 
+
+## Model one room (variant U, `cells=1`)
+
+You asked for this (USER): "I would have one large room, not smaller rooms,
+behind the iron doors. Inside would be room with all the chests around the
+outside and maybe the inside could have a second ring if I needed it."
+
+The cellar is the same as in the other models: it fills the 16 x 16 plot
+inside the 1-thick perimeter ring, the walking level is g-6 with 4 clear
+rows, and the slabs are 2 thick. The drop room above has the deposit
+barrels, the 8-barrel manual shelf and house 1's furnace bank. The
+corridor and the cell walls are gone. Behind **one iron door** the whole
+14 x 14 is one golem room, except for a small stair vestibule. The builder
+call is `house_U(n, cells=1, inner=False | True)` (constants `U1_*` in
+`golem_house.py`). The scene is `golem_oneroom.py`.
+
+- Renders:
+  - `golem_oneroom_plan`: plans of house 1 at one scale. Left: outer ring
+    only. Right: with the inner ring. Each panel has every slot code, a
+    coloured bar per bay, the copper chests (H1-H4) and golems (G1-G4), the
+    door, the stair and the walkway widths, plus a heading with the counts.
+  - `golem_oneroom_iso`: a cutaway iso of the room with the inner ring. The
+    ceiling is off, the walls are cut 2 high, and the front and left ring
+    are cut to the floor.
+- **Vestibule** (back left, kept small): a 1-wide stair along the back ring
+  at v 14. It has 5 treads (u 2..6, g-6 .. g-2) and climbs to a landing in
+  the drop room at (u 7, v 14). The space under the treads is solid. The
+  bottom cell is the corner (u 1, v 14), so 6 cells are inside. A 1-thick
+  wall at v 13 (u 1..6) separates the vestibule from the room. It holds
+  the **iron door** (u 1). It has blackstone buttons on both sides: one on
+  the ring wall in the vestibule, one over the door in the room. The same
+  wall holds bay 1's copper chest and column (u 2).
+- **Outer ring: 24 double chests**, on the floor along the walls. There are
+  7 on the front, 6 on the right, 5 on the left, 4 on the back and 2 on the
+  vestibule wall's face. Every chest has air above it. The ring wall gets a
+  frame band at g-4 with each chest's **item frame**, and a cornice at g-3.
+  Going round from the door, the 16 sheet slots sit in bay order and keep
+  their codes. Each bay wraps one corner (2 double chests on each wall).
+  The 8 extra chests fill the gaps between bays:
+  - bay 1.1 (back left, at the door): 1.1.1-1.1.2 on the vestibule face,
+    1.1.3-1.1.4 on the left wall; extra 1.1.5;
+  - bay 1.2 (front left): 1.2.1-1.2.2 on the left wall, 1.2.3-1.2.4 on the
+    front; extra 1.2.5-1.2.7 (front middle);
+  - bay 1.3 (front right): 1.3.1-1.3.2 on the front, 1.3.3-1.3.4 on the
+    right; extra 1.3.5-1.3.6;
+  - bay 1.4 (back right): 1.4.1-1.4.2 on the right, 1.4.3-1.4.4 on the back;
+    extra 1.4.5-1.4.6.
+- **Copper chests: 1 per bay, 4 in all, each beside its own bay.** Each one
+  is fed by its own deposit barrel in the drop room. Under the barrel a
+  straight column of 5 hoppers runs down to the chest (g-1, g-2 in the
+  slab, g-3 .. g-5 above the chest; a hopper on a chest is fine). The
+  item frame on the deposit barrel names its bay.
+  - H1 (bay 1.1) is in the vestibule wall next to the door (u 2, v 13). Its
+    column is hidden in the wall, as in the 4 x 6 cell walls.
+  - H2, H3 and H4 stand at the inner corners of the walkway: (u 2, v 3),
+    (u 13, v 3) and (u 13, v 13). Each sits under 3 open hoppers.
+  - All 4 columns are under the drop room floor (u 2..13, v 3..14), so none
+    of them needs a sideways hopper.
+- **Golems: 4, one per bay**, starting beside their copper chests. They all
+  share the room, so any golem can top up any chest. That is fine.
+- **Inner ring (if needed): +16 double chests.** It is built as 2
+  freestanding spines of back-to-back double chests, u 4..11 at v 4..5 and
+  v 8..9. Every chest faces out. The walkways to the outer ring are 2 wide
+  (u 2..3, u 12..13, v 2..3, v 10..11; 4 wide along the back right). The
+  aisle between the spines (v 6..7) is also 2 wide. These chests have
+  nothing on top, so each one's item frame lies flat on the floor in front
+  of it. That placement works in every version. A frame on the chest front
+  is not confirmed to work.
+- **Drop room:** 4 deposit barrels: bay 1 at (u 2, v 13) by the stair rail,
+  bays 2-4 at (2, 3), (13, 3) and (13, 13). It also has the railed stair
+  opening along the back wall (u 2..6, v 14) and the 8-barrel shelf.
+  There are **no plain chests** (barrels and hoppers only).
+- **Forge (house 1):** the bank's 2 groups are swapped. The furnaces are
+  now at the front (v 5..8), with their output into a barrel flush in the
+  floor at (u 3, v 4). The blast furnaces are at the back (v 9..12). Their
+  output line ends in **1 hand-over hopper** (u 3, v 13, g-1). It pushes
+  into the top of bay 1's column, so the output falls into **copper chest
+  H1**. Golem 1 sorts iron into Iron 1.1.2 and gold into Gold 1.1.4.
+  **Copper ingots** go to the extra **1.1.5** ("Copper ingots from the
+  forge"). Seed it with 1 copper ingot. It is on the left wall, 2 double
+  chests from H1. Copper 1.2.3 is in the next bay and further away. In one
+  room, golem 1 might also reach it on its own, but do not count on that.
+
+| Name | Value | Source |
+|---|---|---|
+| Cellar | whole 16 x 16 plot, ring u/v 0 and 15, 14 x 14 inside, walk g-6, 4 clear rows, 2-thick slabs | USER (full plot, 2-thick floors) + CATALOG (6-row storey) |
+| Room | one room behind one iron door, all of u, v 1..14 except the vestibule | USER |
+| Vestibule wall | v 13, u 1..6, 1 thick, full height | ESTIMATE |
+| Stair | 1 wide at v 14, treads u 2..6 (g-6 .. g-2), solid under them, bottom cell (1, 14), landing (7, 14) at g | ESTIMATE |
+| Iron door | (u 1, v 13); buttons: ring wall in the vestibule + over the door in the room | ESTIMATE |
+| Outer ring | 24 double chests on the floor round the walls; frame band g-4, cornice g-3; air above every chest | USER (chests round the outside) + ESTIMATE (layout) |
+| Ring order | from the door: bay 1 (4), 1 extra, bay 2 (4), 3 extra, bay 3 (4), 2 extra, bay 4 (4), 2 extra | USER (bay order) + ESTIMATE (spacing) |
+| Copper chests | H1 (2, 13) in the vestibule wall; H2 (2, 3), H3 (13, 3), H4 (13, 13) at the walkway corners | ESTIMATE |
+| Columns | 5 hoppers each, g-1 .. g-5, straight down from the deposit barrel | derived |
+| Golems | 4, one per bay; start (3, 11), (3, 3), (12, 3), (12, 12) | ESTIMATE (mitigation) |
+| Inner ring (option) | 2 spines, u 4..11 x v 4..5 and v 8..9, back to back, 16 double chests; frames flat on the floor in front | USER ("if needed") + ESTIMATE |
+| Walkways | 2 wide between the rings and between the spines (4 along the back right) | USER brief (at least 2) |
+| Forge (house 1) | groups swapped: furnaces v 5..8 -> floor barrel (3, 4); blast v 9..12 -> 1 hand-over hopper (3, 13) -> H1 | ESTIMATE |
+| Forge copper ingots | extra 1.1.5 | ESTIMATE |
+
+**Golem limit and the mitigation.** RESEARCH: a golem checks about 10
+chests per trip and then starts its loop again. The room has 24 or 40
+chests, so one golem would never reach them all. The mitigation is an
+ESTIMATE: one copper chest and one golem per bay, with each copper chest
+placed right beside its bay's 4 chests. Then a golem's nearest chests are
+its own bay plus the extras next to it (5-7 per bay). **We are relying on
+golems checking the nearest chests first. That is not confirmed.** If they
+still get lost (trips that end with items unsorted, items going to a far
+bay, or the copper chest filling up), the fallback is to put walls back
+between the bays. That is the 4 x 6 model, which keeps the same ring, slab
+and drop room. With the inner ring, the inner chests are nearer to each
+copper chest than some of its own bay's chests. So the inner ring raises
+the risk.
+
+**Counts, model one room.** Per house (houses 2 and 3: 14 sheet + 2 open
+old-stair slots instead of 16 sheet; house 1 adds the forge's 41 hoppers
+and 4 barrels):
+
+| | outer ring only | with the inner ring |
+|---|---|---|
+| Rooms / iron doors / blackstone buttons | 1 / 1 / 2 | 1 / 1 / 2 |
+| Copper chests / golems / deposit barrels | 4 / 4 / 4 | 4 / 4 / 4 |
+| Golem double chests | 24 (16 sheet + 8 extra) | 40 (24 outer + 16 inner) |
+| Golem-sorted capacity | 1,296 stacks | 2,160 stacks |
+| Manual (8-barrel shelf) | 216 stacks | 216 stacks |
+| Column hoppers | 20 | 20 |
+| Item frames on chests / deposits | 24 / 4 | 40 / 4 |
+
+Quarter (8 houses):
+
+| | outer ring only | with the inner ring |
+|---|---|---|
+| Golem double chests | 192 (124 sheet + 4 open old-stair + 64 extra) | 320 (+128 inner) |
+| Golem-sorted capacity | 10,368 stacks | 17,280 stacks |
+| Copper chests / golems / deposits | 32 / 32 / 32 | 32 / 32 / 32 |
+| Iron doors / blackstone buttons | 8 / 16 | 8 / 16 |
+| Hoppers | 201 (160 columns + 41 forge) | 201 |
+| Barrels (without the 8 drop-off) | 100 (32 deposit + 64 shelf + 4 forge) | 100 |
+| Manual capacity (shelves) | 1,728 stacks | 1,728 stacks |
+
+**Compared with the cell models (quarter):**
+
+| | 4 x 6 | 2 x 8 | one room | one room + inner ring |
+|---|---|---|---|---|
+| Iron doors | 32 | 16 | 8 | 8 |
+| Golems / copper chests | 32 | 16 | 32 | 32 |
+| Golem double chests | 192 | 124 | 192 | 320 |
+| Golem-sorted capacity | 10,368 | 6,696 | 10,368 | 17,280 |
+| Manual capacity | 1,728 | 11,664 | 1,728 | 1,728 |
+| Total capacity | 12,096 | 18,360 | 12,096 | 19,008 |
+| Golems kept to their own chests | yes, by walls | yes, by walls | no: nearest-first only (not confirmed) | no, and the inner ring is nearer |
+| Walking to a chest | through a cell door | through a cell door | one door, then any chest | one door, then any chest |
+
+**Pros**
+- One iron door per house instead of 4 (or 2). You walk in once and can
+  reach every chest, and you can see the whole room.
+- Same golem-sorted capacity as 4 x 6 with the outer ring alone. With the
+  inner ring it has the most golem-sorted storage of all the models (17,280
+  stacks in the quarter).
+- There are no cell walls or corridor. The 4 deposits and columns are
+  the same as in 4 x 6 (H1 is still hidden in a wall).
+- The inner ring is optional: add it later, house by house, when it is
+  needed.
+
+**Cons and risks**
+- The main risk is the golem limit. Nothing stops a golem from wandering
+  to another bay's chests. The layout only works if golems check the
+  nearest chests first, which is not confirmed. Test it with one house
+  before building the rest. The fallback is the 4 x 6 walls.
+- Empty extra chests (and the whole inner ring) are targets for any item
+  the golem cannot place ("or an empty one"). Seed each one with an item
+  and give it a frame before letting the golems run.
+- H2-H4 stand in the open with 3 hoppers above them (only H1 is hidden).
+  At the walkway corners they narrow the turn to 1 block where 2 walkways
+  meet.
+- With the inner ring, the inner chests are nearer to some copper chests
+  than parts of their own bay are.
+- The forge's groups had to be swapped (blast furnaces at the back) to reach
+  H1 by the door.
+- Golems can leave while the one door is open. Close it behind you.
