@@ -75,77 +75,109 @@ torches, red banners and the dark-oak well roof.
 | Interval tower | door surrounds: jambs and heads of both walk doors, jambs and head of the ground door | string course: the top wall row (deck level) all round |
 | Chapel / bell tower | 2-row base course g..g+1 on the tower and the nave; bell stage: jambs, lintel course, top course | bell-stage sill course (at the bell-stage floor) |
 
-## Layout: one walled ward (v3)
+## Layout: one walled ward (v4)
 
 Derek (USER): an outer wall with towers; the buildings inside stand free with
-space between them. **No walls connect buildings any more**: the old yard
-walls (barmkin) between plots and the wall bay used between buildings are
-retired. `kit.barmkin` stays only as the farm plots' low enclosure wall.
+space between them; few or no inner walls; don't keep tearing down wall
+towers. **No walls connect buildings**: the old yard walls (barmkin) between
+plots and the wall bay used between buildings are retired. `kit.barmkin`
+stays only as the farm plots' low enclosure wall.
 
-Full rules: `modular-castle/connections/connections_and_foundations.md` (v3,
+Full rules: `modular-castle/connections/connections_and_foundations.md` (v4,
 the connections thread). If that file and this summary differ, the file wins.
 All ESTIMATE unless marked.
 
-- A **ward** is a rectangle of whole 16 x 16 cells inside the curtain. Cells
-  on its edge are wall cells. The ring is always closed.
+- A **ward** (walled area) is a rectangle of whole 16 x 16 cells inside the
+  curtain. Cells on its edge are wall cells. The ring is always closed.
+  **First ring: 3 x 3 cells (48 x 48)**, gatehouse in the middle front cell.
 - **Curtain** in each wall cell's outer edge rows (local 0..2, outer face on
-  the cell edge), 3 thick, walk at g+6, one segment (`kit.curtain`) per cell
-  side, each with its own g. Neighbouring segments differ by 0 or 6; the step
-  happens inside a tower.
-- **Corner tower** 7 x 7 at every ward corner, local -4..2 on both axes.
-  **Interval towers** 5 x 6 on cell seams (local 14..15 + 0..2 of the next
-  cell, depth -3..2), at most 32 apart, and wherever the curtain steps.
+  the cell edge), 3 thick, walk at g+6: row 0 the field parapet, rows 1..2
+  the 2-wide walk, **no inner rail**. One segment (`kit.curtain`) per cell
+  side, each with its own g. Neighbouring segments differ by 0 or 6 (3 with a
+  stair); the step happens inside a tower.
+- **Corner tower** 7 x 7 at every ward corner, **local -3..3** on both axes:
+  3 rows project outward on both faces, 1 row stands proud of the curtain's
+  inner face; only its inner corner block meets the ward, so its ground door
+  is **1 wide in that inner corner block**.
+- **Towers at most 48 apart**, so the 3 x 3 first ring has **corner towers
+  only**. **Interval towers** (5 x 6 on a cell seam, `kit.interval_tower`)
+  come in only when a side grows past 48. Keep a side you plan to push out
+  free of interval towers.
 - **Gatehouse** replaces the curtain on one wall-cell segment (passage local
-  6..8), front 1 outside the field face, body back into the ward.
+  6..8), front 1 outside the field face, flanking towers project 3, body back
+  into the ward; the walk enters its upper floor at g+6.
 - **Buildings** free-standing: gap 4+ between buildings (6+ along the main
-  route from the gate), 3+ from the curtain's inner face (building zone from
-  local 6 on a wall side, 2..13 in an inner cell). Lean-tos may stand against
-  the curtain if their roof stays under the walk rail.
-- **Growth**: a new ward's curtain joins the old ring at existing towers; the
-  old segment becomes an inner wall with a 3-wide inner gate at local 6..8.
+  route from the gate), 3+ from the curtain's inner face and from a corner
+  tower's proud row (building zone from local 6 on a wall side, 2..13 in an
+  inner cell); 3 clear in front of every tower's ground door. Lean-tos may
+  stand against the curtain if their roof stays under the walk (g+6) and they
+  don't block a tower door.
+- **Growth** (USER chose: push a side out, keep every tower): push one side
+  of the wall out by whole cells (usually 2 = 32). Build the two lengthened
+  sides and the new far side first (new corner towers on it), then **remove
+  only the old side's curtain**. Towers are never torn down: the old side's
+  corner towers stay as mid-wall towers. **No inner walls.**
 - **Foundations** (spec table): cut pad (rise up to 4, drop up to 2), plinth
   (drop 2..8, cobblestone, stepping out 1 every 4 rows), split pad, step a
   terrace (move g 6), two-level plot. Wall pieces build their own plinth or
-  cut (`kit.foundation`).
+  cut (`kit.foundation`). Where the ground inside is higher than the curtain's
+  foot, the curtain is cut in and retains the yard.
+- **Underground sections** (spec section 9): a section fills its whole cell
+  inside a 1-thick perimeter wall at local 0 and 15 (room 14 x 14), levels at
+  g-6, g-12 ... under the 2-thick ground slab, openings only at local 7..8
+  (2 wide, 3 high). Access by a stair inside a building or tower in the same
+  cell, or a courtyard hatch. Scene: `underground.py` (connections thread).
+  Not drawn in the vision render.
+
+**Canonical builders.** `kit.py` (`curtain`, `corner_tower`,
+`interval_tower`, `gatehouse`, `foundation`) is the source of truth for the
+wall pieces and is what `vision.py` uses (per-segment g, hill foundations).
+`outer_wall.py` (connections thread, merged) draws the same v4 rules on flat
+ground with its own builders (spiral stairs inside the towers) for the rule
+renders; if the two ever differ, change `kit.py` to match the spec file.
 
 ### Assembled ward (vision.py)
 
-One ward of 3 x 3 cells, i 1..3, j 1..3 (x 24..71, z 24..71; towers reach
-x 20..75, z 20..75). Cell map, front (downhill, -z) at the bottom:
+One ward of 3 x 3 cells, i 1..3, j 1..3 (x 24..71, z 24..71; corner towers
+reach x 21..74, z 21..74). Cell map, front (downhill, -z) at the bottom:
 
 ```
-j=3   BL corner (dark, 3 st.) -- back curtain g 3 -- [int x56] -- BR corner (light, 3 st.)
-      |  lean-to (left wall)                                                   |
-j=2 [int z56]  yard / well      tall tower house (crown)   chapel             |
-      |  left curtain g 15                                                     |
-j=1 [int z40]  short tower house   main route   great hall          [int z40] right g 9
-      |                                                                        |
-      FL corner (light) -- front g 9 -- GATEHOUSE (2,1) -- front g 9 -- FR corner (dark)
-j=0   next ward staked (0,1)    crop farm      approach ramp
+      new BL - - - - - BL corner (dark, 3 st.) -- back curtain g 3 -- BR corner (light, 3 st.)
+      :                |                                     lean-to (back wall) |
+j=2   :  staked:       left curtain g 9   tall tower house (crown)   chapel      | right g 9
+      :  left side     |   well                                                  |
+j=1   :  pushed 32     |   short tower house   main route   great hall           |
+      new FL - - - - - FL corner (light) -- front g 9 -- GATEHOUSE (2,1) -- FR corner (dark)
+j=0                         crop farm          approach ramp
 ```
 
 | Piece | Where (world x, z) | g | Colourway | Foundation |
 |---|---|---|---|---|
 | Curtain, front cells (1..3, 1) | z 24..26 | 9 | light | plinth + batter on the slope |
-| Curtain, left (1, 1) / (1, 2) / (1, 3) | x 24..26 | 9 / 15 / 9 | light | cut / plinth / plinth |
+| Curtain, left (1, 1..3) | x 24..26 | 9 | light | plinth at both ends; cut into the crown in (1, 2), retaining the yard up to the walk (15) |
 | Curtain, right (3, 1..3) | x 69..71 | 9 | light | plinth + batter |
 | Curtain, back (1..3, 3) | z 69..71 | 3 | light | low plinth / cut |
 | Gatehouse | cell (2, 1): x 41..53, z 21..29, passage x 46..48 | 9 | light | plinth |
-| Corner towers FL / FR | x 20..26 / 69..75, z 20..26 | 9 | light / dark | plinth |
-| Corner towers BL / BR (3 storeys: back walk 9, side walk 15) | x 20..26 / 69..75, z 69..75 | 3 | dark / light | cut |
-| Interval towers left z 40 and z 56 (3 storeys: the curtain steps 6 in them) | x 21..26, z 38..42 / 54..58 | 9 | dark | plinth / cut |
-| Interval tower right z 40 | x 69..74, z 38..42 | 9 | dark | plinth |
-| Interval tower back x 56 | x 54..58, z 69..74 | 3 | dark | plinth |
+| Corner towers FL / FR | x 21..27 / 68..74, z 21..27 | 9 | light / dark | plinth |
+| Corner towers BL / BR (3 storeys: back walk 9, side walk 15) | x 21..27 / 68..74, z 68..74 | 3 | dark / light | cut |
 | Tall tower house | x 40..47, z 48..57 (crown) | 15 | light | plinth (back slope) |
 | Short tower house | x 30..37, z 34..41 | 13 | dark | split pad |
 | Great hall (door on the west gable) | x 53..65, z 35..42 (buttresses z 34, 43) | 13 | dark | split pad |
 | Chapel | x 52..65, z 48..61 | 13 | light | plinth |
+| Lean-to (stores) against the back curtain | x 33..41, z 65..67, roof top 8 | 5 | - | plinth |
 | Crop farm (`farm_kit.crop_farm`), outside | x 28..43, z 1..16 | 4 | dark | plinth |
+| Growth step, staked only | left side pushed out 32: new left curtain x -8..-6, new corner towers x -11..-5, z 21..27 / 68..74 | - | - | - |
+
+No interval towers: every side is 48 between corner towers. The curtain over
+the crown no longer steps up (v3 put the left middle segment at g 15 with two
+interval towers): each side has one g, so the only steps are the back's
+6-down inside the BL and BR corner towers.
 
 Gaps as built (checked by `vision.check_gaps`): tall-short 6, tall-hall 5,
 tall-chapel 4, short-hall 15 (the main route runs between them), short-gate
 4, hall-gate 4, hall-chapel 4; every building 3 from the curtain's inner face
-(tall 11).
+(tall 11) and 6 or more from a corner tower (short-FL 6, hall-FR 6,
+chapel-BR 6).
 
 Foundation helpers: `castle_site.plinth` / `castle_site.cut_pad` for the
 building pads, `kit.foundation` for wall pieces (plinth up from the terrain or
@@ -243,10 +275,9 @@ segment's g. Columns inside a tower or the gatehouse are left to that piece.
 |---|---|
 | Footprint | u 0..15, d 0..2 (3 thick, outer face on the cell edge) |
 | Body | solid, y 0..5; cobblestone foot on the field face (d 0, y 0) |
-| Wall walk | walking level 6, 2 wide (d 1..2) |
+| Wall walk | walking level 6, 2 wide (d 1..2), **no inner rail** (v4: a rail would leave only 1 clear) |
 | Parapet | field side d 0: y 6 all along, merlons at y 7 on even x (or even z on a left / right side) |
 | Coping (A) | slabs on the merlons at y 8 and on the crenels at y 7 |
-| Yard rail | stone-brick wall at d 3, y 6, on an upside-down stone-brick stair corbel at d 3, y 5 (so the walk keeps its 2 rows; the spec's 3 thick and 2-wide walk leave no room for a rail inside) |
 | Access | only through the towers' internal stairs (no stair on the curtain) |
 | Foundation | own plinth from the terrain to y -1 in cobblestone (or cut down to y 0); batter on the field face: 1 out below y -4, 2 out below y -8 |
 | Ends | always meet a tower or the gatehouse |
@@ -255,17 +286,20 @@ segment's g. Columns inside a tower or the gatehouse are left to that piece.
 
 | Item | Value |
 |---|---|
-| Footprint | 7 x 7 on the ward corner: local -4..2 on both axes (the inner 3 x 3 over the wall corner, 4 projecting on both faces) |
+| Footprint | 7 x 7 on the ward corner: **local -3..3** on both axes (3 rows project outward on both faces, 1 row stands proud of the curtain's inner face) |
 | Base level | the lower g of its two curtain segments |
 | Walls | 2 storeys: y 0..11, deck at 12 (walls to g+11); 3 storeys (y 0..17, deck 18) where the two segments differ by 6 |
-| Floors | 2-thick slabs at 4..5, 10..11 (deck) (and 16..17); ladder in the outer corner (internal stair) |
-| Walk doors | 2 wide (d 1..2) x 3 high at each segment's g + 6, in the face where the curtain meets the tower (u 2, or u 13 at a cell side's end) |
-| Ground door | 2-wide dark oak door in the same face at the base level, reached through a 2 x 2 x 3 lobby cut in the inner rows (d 1..2, u 3..4) of the lower curtain; the spec's 3 clear rows in front of it are cut to the base level |
-| Base batter + base course (A) | accent stair ring one block out at y 0 (high side to the wall), accent full blocks in the wall's bottom row |
+| Floors | 2-thick slabs at 4..5, 10..11 (deck) (and 16..17); ladder in an outer corner (internal stair) |
+| Walk doors | 2 wide (d 1..2) x 3 high at each segment's g + 6, in the tower's inner wall where the curtain meets it (u 3, or u 12 at a cell side's end) |
+| Ground door | **1 wide**, dark oak, in the inner corner block (u 3, d 3 of the lower segment's frame) at the base level, facing along that segment's lane; a 1-block passage through the proud wall row (u 2, d 3) leads to the landing; chiseled lintel at y 2; the spec's 3 clear rows in front of it are cut to the base level. No lobby in the curtain |
+| Base batter + base course (A) | accent stair ring one block out at y 0 (high side to the wall; left open in front of the ground door), accent full blocks in the wall's bottom row |
 | Merlons | on the deck rim (corners solid, alternate blocks) with accent slab caps (A) |
 | Banner | on the outermost face, 2 below the deck |
 
-### Interval tower (`kit.interval_tower`)
+### Interval tower (`kit.interval_tower`): only when a side passes 48
+
+Not in the 3 x 3 first ring (towers may be 48 apart). Use one on a side longer
+than 48, never on a side planned to be pushed out.
 
 | Item | Value |
 |---|---|
