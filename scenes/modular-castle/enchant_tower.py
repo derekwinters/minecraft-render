@@ -15,6 +15,9 @@ Renders (python -m blockrender scenes/modular-castle/enchant_tower.py):
     out/enchant_tower_enchant_plan.png   plan of the enchanting room
     out/enchant_tower_elevation.png      front elevation with storey heights
 and the notes file scenes/modular-castle/enchant_tower_notes.md (block bill).
+
+build(option) takes a facade option from OPTIONS ('A' = this design, the
+default); enchant_tower_options.py renders and compares the options.
 """
 import os
 import sys
@@ -155,8 +158,295 @@ def check_enchanting(w):
     return valid
 
 
+# ---------------------------------------------------------------- facade options
+# The tower body, floors, ladder, enchanting room, bell and spire are shared;
+# only the facade treatment changes. Option A is the original design. The
+# post-and-glass options follow Derek's brief (USER): "diorite posts with
+# purple glass in between; amethyst for post caps, roof trim". Their exact
+# layout is a PROPOSAL.
+#   lower:  'windows' 1 x 2 pane windows on the flat faces (A)
+#           'twin'    twin 1 x 2 lancets either side of a mid-face post (E)
+#   ench:   'windows' 3 x 3 windows in a stone wall (A)
+#           'posts'   posts at the 8 vertices + 4 mid-faces, glass in every bay
+#   glass:  'pane' or 'block' (purple glass in the enchanting bays)
+#   pilaster: posts project 1 block out on the enchanting storey
+#   quoins: how far up the vertex posts run: 'top' (to the cornice) or 'ench'
+#           (stop under the amethyst caps on top of the enchanting storey)
+#   caps:   amethyst post caps: 'ench' (on the enchanting-storey cornice),
+#           'top' (one block proud of each post in the cornice row) or None
+#   bell:   'arches' 3 x 4 arches (A), 'open' every bay open between the posts
+#           (belvedere), 'twin' twin 1 x 4 openings beside a mid post
+#   eaves:  amethyst trim ring on the spire eaves; hips: an amethyst stud on
+#           every step of the spire's 8 hip lines
+OPTIONS = {
+    'A': dict(title='A. Current', lower='windows', ench='windows', glass='pane',
+              pilaster=False, quoins='top', caps=None, bell='arches', eaves=False,
+              hips=False),
+    'B': dict(title='B. Post and glass band', lower='windows', ench='posts', glass='pane',
+              pilaster=False, quoins='ench', caps='ench', bell='arches', eaves=False,
+              hips=False),
+    'C': dict(title='C. Lantern crown', lower='windows', ench='posts', glass='block',
+              pilaster=True, quoins='ench', caps='ench', bell='arches', eaves=True,
+              hips=False),
+    'D': dict(title='D. Tall glass belvedere', lower='windows', ench='posts', glass='pane',
+              pilaster=False, quoins='top', caps=None, bell='open', eaves=True,
+              hips=True),
+    'E': dict(title='E. Posts on every storey', lower='twin', ench='posts', glass='pane',
+              pilaster=False, quoins='top', caps='top', bell='twin', eaves=False,
+              hips=False),
+}
+MIDS = [c for c, _, _ in FACES]          # the 4 mid-face cells
+POSTS = VERTS + MIDS                     # 12 posts
+POST_SET = set(POSTS)
+CAP_Y = BELL_FLOOR                       # cap row: the bottom row of the bell floor
+DOOR_HEAD = walk_y(0) + 2                # amethyst keystone row over the door
+
+
+def outward(c):
+    """Outward unit step of a flat-face cell (vertex or mid-face)."""
+    x, z = c
+    if z == Z0:
+        return 0, -1
+    if z == Z1:
+        return 0, 1
+    return (-1, 0) if x == X0 else (1, 0)
+
+
+def pane_axis(c):
+    x, z = c
+    if z in (Z0, Z1):
+        return 'x'
+    if x in (X0, X1):
+        return 'z'
+    return None                          # chamfer (diagonal) cell: use a glass block
+
+
+def _post_column(w, c, y0, y1):
+    x, z = c
+    if (x, z) == (XM, Z0):               # front mid post stands on the door keystone
+        y0 = max(y0, DOOR_HEAD + 1)
+    w.fill(x, y0, z, x, y1, z, DIO)
+
+
+def exterior(w, o):
+    """Base course, posts / quoins, string courses, lower windows, door and the
+    enchanting-storey wall for facade option `o`."""
+    # base course: cobblestone row, then a polished diorite row
+    for x, z in EDGE:
+        w.put(x, GROUND + 2, z, K.BASE)
+        w.put(x, GROUND + 3, z, DIO)
+    # diorite quoins / posts on the 8 octagon vertices
+    qtop = TOP if o['quoins'] == 'top' else CAP_Y - 1
+    for c in VERTS:
+        _post_column(w, c, GROUND + 3, qtop)
+    if o['lower'] == 'twin':             # E: mid-face posts from the base course up
+        for c in MIDS:
+            _post_column(w, c, GROUND + 3, TOP)
+    # floor string courses (diorite) at the top row of every floor
+    for k in range(1, len(STOREYS) + 1):
+        for x, z in EDGE:
+            w.put(x, floor_y(k) + 1, z, DIO)
+    # top course of the bell stage
+    for x, z in EDGE:
+        w.put(x, TOP, z, DIO)
+
+    # ---- lower storey windows (purple glass panes) and door
+    for k in range(ENCH):
+        y = walk_y(k) + 1
+        for c, ax, out in FACES:
+            if k == 0 and out == '-z':
+                continue
+            cells = [c] if o['lower'] == 'windows' else [along(c, ax, -1), along(c, ax, 1)]
+            for p in cells:
+                for dy in range(LOW_WIN_H):
+                    w.put(p[0], y + dy, p[1], PPANE, axis=ax)
+                w.put(p[0], y + LOW_WIN_H, p[1], DIO)    # diorite head
+                w.put(p[0], y - 1, p[1], DIO)            # diorite sill
+        for x, z in DIAG[::2]:                           # slit on each chamfer
+            w.put(x, y, z, PGLASS)
+    # door, front centre, with diorite surround and an amethyst keystone
+    g = walk_y(0)
+    w.clear(XM, g, Z0, XM, g + 1, Z0)
+    w.door(XM, g, Z0, K.DOOR, facing='-z')
+    for y in range(g, g + 3):
+        w.put(XM - 1, y, Z0, DIO)
+        w.put(XM + 1, y, Z0, DIO)
+    w.put(XM, DOOR_HEAD, Z0, AMETHYST)
+    for sx in (-2, 2):
+        w.put(XM + sx, g + 2, Z0 - 1, 'lantern')
+        w.put(XM + sx, g + 1, Z0 - 1, 'diorite_wall')
+        w.put(XM + sx, g, Z0 - 1, 'diorite_wall')
+
+    if o['ench'] == 'windows':
+        ench_windows(w)
+    else:
+        ench_posts(w, o)
+
+
+def ench_windows(w):
+    """Option A: 3 x 3 purple glass, diorite jambs, amethyst sills and keystone."""
+    half = ENCH_WIN_W // 2
+    for c, ax, out in FACES:
+        for d in range(-half, half + 1):
+            for dy in range(ENCH_WIN_H):
+                p = along(c, ax, d)
+                w.put(p[0], EY + 1 + dy, p[1], PPANE, axis=ax)
+            p = along(c, ax, d)
+            w.put(p[0], EY, p[1], AMETHYST)                       # amethyst sill
+        for d in (-half - 1, half + 1):
+            p = along(c, ax, d)
+            for dy in range(ENCH_WIN_H + 1):
+                w.put(p[0], EY + dy, p[1], DIO)                   # jambs
+        for d in range(-half - 1, half + 2):                      # diorite head
+            p = along(c, ax, d)
+            w.put(p[0], EY + ENCH_WIN_H + 1, p[1], DIO)
+        w.put(c[0], EY + ENCH_WIN_H + 1, c[1], AMETHYST)          # amethyst keystone
+    for x, z in DIAG:                                             # chamfer lights
+        for dy in (1, 2):
+            w.put(x, EY + dy, z, PGLASS)
+        w.put(x, EY, z, AMETHYST)
+    # projecting diorite sill ledge outside, amethyst clusters on its ends
+    for c, ax, out in FACES:
+        ox, oz = outward(c)
+        for d in range(-half, half + 1):
+            p = along(c, ax, d)
+            w.put(p[0] + ox, EY, p[1] + oz, DIO_STAIRS,
+                  facing={'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[out], half='top')
+            if d:
+                w.put(p[0] + ox, EY + 1, p[1] + oz, CLUSTER)
+
+
+def ench_posts(w, o):
+    """Options B-E: 12 full-height diorite posts round the enchanting storey
+    (8 vertices + 4 mid-faces) and purple glass filling every bay between
+    them, floor to ceiling (walk level to the row under the bell floor)."""
+    y0, y1 = EY, CAP_Y - 1
+    for c in POSTS:
+        _post_column(w, c, floor_y(ENCH) + 1, y1)
+    for c in EDGE:
+        if c in POST_SET:
+            continue
+        ax = pane_axis(c)
+        for y in range(y0, y1 + 1):
+            if ax and o['glass'] == 'pane':
+                w.put(c[0], y, c[1], PPANE, axis=ax)
+            else:
+                w.put(c[0], y, c[1], PGLASS)
+    if o['pilaster']:                    # C: posts stand 1 block proud of the wall
+        for c in POSTS:
+            ox, oz = outward(c)
+            x, z = c[0] + ox, c[1] + oz
+            back = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[(ox, oz)]
+            w.put(x, floor_y(ENCH), z, DIO_STAIRS, facing=back, half='top')   # corbel
+            w.fill(x, floor_y(ENCH) + 1, z, x, y1, z, DIO)
+            w.put(x, CAP_Y, z, AMETHYST)                                    # cap
+    if o['caps'] == 'ench':
+        for c in POSTS:
+            w.put(c[0], CAP_Y, c[1], AMETHYST)
+
+
+def upper(w, o):
+    """Bell stage, cornice and spire for facade option `o`; returns view info."""
+    ha = ARCH_W // 2
+    if o['bell'] == 'arches':
+        # open arches with diorite surrounds and amethyst keystones
+        for c, ax, out in FACES:
+            for d in range(-ha, ha + 1):
+                p = along(c, ax, d)
+                for dy in range(ARCH_H):
+                    w.remove(p[0], BY + dy, p[1])
+                w.put(p[0], BY + ARCH_H, p[1], DIO)               # arch head
+            for d in (-ha - 1, ha + 1):
+                p = along(c, ax, d)
+                for dy in range(ARCH_H + 1):
+                    w.put(p[0], BY + dy, p[1], DIO)               # jambs
+            w.put(c[0], BY + ARCH_H, c[1], AMETHYST)              # keystone
+            # inside corners: polished diorite upside-down stairs round the arch top
+            for d, f in ((-ha, '-' + ax), (ha, '+' + ax)):
+                p = along(c, ax, d)
+                w.put(p[0], BY + ARCH_H - 1, p[1], DIO_STAIRS, facing=f, half='top')
+    elif o['bell'] == 'open':
+        # D: belvedere - every bay between the 12 posts open, diorite head band
+        for c in POSTS:
+            _post_column(w, c, BY, TOP)
+        for c in EDGE:
+            if c in POST_SET:
+                continue
+            for dy in range(ARCH_H):
+                w.remove(c[0], BY + dy, c[1])
+            w.put(c[0], BY + ARCH_H, c[1], DIO)
+    else:
+        # E: twin 1-wide openings either side of the mid post, diorite heads
+        for c, ax, out in FACES:
+            for d in (-1, 1):
+                p = along(c, ax, d)
+                for dy in range(ARCH_H):
+                    w.remove(p[0], BY + dy, p[1])
+                w.put(p[0], BY + ARCH_H, p[1], DIO)
+            for d in (-2, 2):
+                p = along(c, ax, d)
+                for dy in range(ARCH_H + 1):
+                    w.put(p[0], BY + dy, p[1], DIO)               # outer jambs
+    if o['caps'] == 'top':               # E: amethyst caps project under the eaves
+        for c in POSTS:
+            ox, oz = outward(c)
+            w.put(c[0] + ox, TOP, c[1] + oz, AMETHYST)
+    # bell beam (spruce log) across the tower and the bell under it
+    for x in range(X0 + 1, X1):
+        w.put(x, BY + ARCH_H, ZM, 'spruce_log')
+    w.put(XM, BY + ARCH_H - 1, ZM, 'bell')
+    w.put(X0 + 2, BY, Z1 - 3, 'lantern')
+    # cornice: diorite corbels one block out under the spire eaves
+    for x, z in EDGE:
+        for dx, dz, f in ((0, -1, '+z'), (0, 1, '-z'), (-1, 0, '+x'), (1, 0, '-x')):
+            q = (x + dx, z + dz)
+            if q not in CELLS and w.get(q[0], TOP, q[1]) is None:
+                w.put(q[0], TOP, q[1], DIO_STAIRS, facing=f, half='top')
+
+    # ---- octagonal slate spire
+    y = TOP + 1
+    eaves = chamfered(X0 - 1, X1 + 1, Z0 - 1, Z1 + 1, CHAMFER + 1)
+    eaves_edge = set(ring(eaves))
+    for x, z in eaves:
+        w.put(x, y, z, AMETHYST if o['eaves'] and (x, z) in eaves_edge else K.SLATE)
+    y += 1
+    spire_base = y
+    for k, c, rows in SPIRE_STAGES:
+        x0, x1, z0, z1 = X0 + k, X1 - k, Z0 + k, Z1 - k
+        fp = chamfered(x0, x1, z0, z1, c)
+        edge = set(ring(fp))
+        hips = {(x0 + c, z0), (x1 - c, z0), (x0 + c, z1), (x1 - c, z1),
+                (x0, z0 + c), (x0, z1 - c), (x1, z0 + c), (x1, z1 - c)}
+        for r in range(rows):
+            for x, z in fp:
+                if r == rows - 1 and (x, z) in edge and len(fp) > 5:
+                    if o['hips'] and (x, z) in hips:
+                        w.put(x, y, z, AMETHYST)     # amethyst stud on each hip step
+                        continue
+                    dx, dz = XM - x, ZM - z          # stair rises toward the centre
+                    f = ('+x' if dx > 0 else '-x') if abs(dx) > abs(dz) else \
+                        ('+z' if dz > 0 else '-z')
+                    w.put(x, y, z, K.ROOF, facing=f)
+                else:
+                    w.put(x, y, z, K.SLATE)
+            y += 1
+    # small purple lucarnes on the first spire stage
+    k0 = SPIRE_STAGES[1][0]
+    ly = spire_base + SPIRE_STAGES[0][2]
+    for x, z in ((XM, Z0 + k0), (XM, Z1 - k0), (X0 + k0, ZM), (X1 - k0, ZM)):
+        w.put(x, ly + 1, z, PGLASS)
+        w.put(x, ly, z, DIO)
+    # finial: diorite, amethyst block, amethyst cluster
+    w.put(XM, y, ZM, DIO)
+    w.put(XM, y + 1, ZM, AMETHYST)
+    w.put(XM, y + 2, ZM, CLUSTER)
+    return dict(spire_base=spire_base, spire_top=y + 2, lucarne=ly)
+
+
 # ---------------------------------------------------------------- build
-def build():
+def build(option='A'):
+    """Build the tower with facade option `option` (a key of OPTIONS)."""
+    o = OPTIONS[option]
     w = World()
     # terrain and plinth (the yard): cobble plinth across the whole cell,
     # top at y GROUND + 1 so the yard walks at the ground-floor level
@@ -199,81 +489,7 @@ def build():
     for y in range(walk_y(0), BY):
         w.put(lx, y, lz, 'ladder', wall='+z')
 
-    # ---- exterior accents
-    # base course: cobblestone row, then a polished diorite row
-    for x, z in EDGE:
-        w.put(x, GROUND + 2, z, K.BASE)
-        w.put(x, GROUND + 3, z, DIO)
-    # diorite quoins on the 8 octagon vertices, full height
-    for x, z in VERTS:
-        w.fill(x, GROUND + 3, z, x, TOP, z, DIO)
-    # floor string courses (diorite) at the top row of every floor
-    for k in range(1, len(STOREYS) + 1):
-        for x, z in EDGE:
-            w.put(x, floor_y(k) + 1, z, DIO)
-    # top course of the bell stage
-    for x, z in EDGE:
-        w.put(x, TOP, z, DIO)
-
-    # ---- lower storey windows (purple glass panes) and door
-    for k in range(ENCH):
-        y = walk_y(k) + 1
-        for c, ax, out in FACES:
-            if k == 0 and out == '-z':
-                continue
-            for dy in range(LOW_WIN_H):
-                w.put(c[0], y + dy, c[1], PPANE, axis=ax)
-            w.put(c[0], y + LOW_WIN_H, c[1], DIO)        # diorite head
-            w.put(c[0], y - 1, c[1], DIO)                # diorite sill
-        for x, z in DIAG[::2]:                           # slit on each chamfer
-            w.put(x, y, z, PGLASS)
-    # door, front centre, with diorite surround and an amethyst keystone
-    g = walk_y(0)
-    w.clear(XM, g, Z0, XM, g + 1, Z0)
-    w.door(XM, g, Z0, K.DOOR, facing='-z')
-    for y in range(g, g + 3):
-        w.put(XM - 1, y, Z0, DIO)
-        w.put(XM + 1, y, Z0, DIO)
-    w.put(XM, g + 2, Z0, AMETHYST)
-    w.put(XM - 2, g + 2, Z0 - 1, 'lantern')
-    w.put(XM + 2, g + 2, Z0 - 1, 'lantern')
-    w.put(XM - 2, g + 1, Z0 - 1, 'diorite_wall')
-    w.put(XM + 2, g + 1, Z0 - 1, 'diorite_wall')
-    w.put(XM - 2, g, Z0 - 1, 'diorite_wall')
-    w.put(XM + 2, g, Z0 - 1, 'diorite_wall')
-
-    # ---- enchanting-room windows: 3 x 3 purple glass, diorite jambs,
-    #      amethyst sills and keystone
-    half = ENCH_WIN_W // 2
-    for c, ax, out in FACES:
-        for d in range(-half, half + 1):
-            for dy in range(ENCH_WIN_H):
-                p = along(c, ax, d)
-                w.put(p[0], EY + 1 + dy, p[1], PPANE, axis=ax)
-            p = along(c, ax, d)
-            w.put(p[0], EY, p[1], AMETHYST)                       # amethyst sill
-        for d in (-half - 1, half + 1):
-            p = along(c, ax, d)
-            for dy in range(ENCH_WIN_H + 1):
-                w.put(p[0], EY + dy, p[1], DIO)                   # jambs
-        for d in range(-half - 1, half + 2):                      # diorite head
-            p = along(c, ax, d)
-            w.put(p[0], EY + ENCH_WIN_H + 1, p[1], DIO)
-        w.put(c[0], EY + ENCH_WIN_H + 1, c[1], AMETHYST)          # amethyst keystone
-    for x, z in DIAG:                                             # chamfer lights
-        for dy in (1, 2):
-            w.put(x, EY + dy, z, PGLASS)
-        w.put(x, EY, z, AMETHYST)
-    # projecting diorite sill ledge outside, amethyst clusters on its ends
-    off = {'-z': (0, -1), '+z': (0, 1), '-x': (-1, 0), '+x': (1, 0)}
-    for c, ax, out in FACES:
-        ox, oz = off[out]
-        for d in range(-half, half + 1):
-            p = along(c, ax, d)
-            w.put(p[0] + ox, EY, p[1] + oz, DIO_STAIRS,
-                  facing={'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[out], half='top')
-            if d:
-                w.put(p[0] + ox, EY + 1, p[1] + oz, CLUSTER)
+    exterior(w, o)
 
     # ---- enchanting room contents
     w.put(tx, ty, tz, 'enchanting_table')
@@ -309,70 +525,13 @@ def build():
     w.put(X1 - 2, g1, ZM - 1, 'barrel')
     w.put(X1 - 2, g1 + 1, ZM - 2, 'barrel')
 
-    # ---- bell stage: open arches with diorite surrounds and amethyst keystones
-    ha = ARCH_W // 2
-    for c, ax, out in FACES:
-        for d in range(-ha, ha + 1):
-            p = along(c, ax, d)
-            for dy in range(ARCH_H):
-                w.remove(p[0], BY + dy, p[1])
-            w.put(p[0], BY + ARCH_H, p[1], DIO)               # arch head
-        for d in (-ha - 1, ha + 1):
-            p = along(c, ax, d)
-            for dy in range(ARCH_H + 1):
-                w.put(p[0], BY + dy, p[1], DIO)               # jambs
-        w.put(c[0], BY + ARCH_H, c[1], AMETHYST)              # keystone
-        # inside corners: polished diorite upside-down stairs round the arch top
-        for d, f in ((-ha, '-' + ax), (ha, '+' + ax)):
-            p = along(c, ax, d)
-            w.put(p[0], BY + ARCH_H - 1, p[1], DIO_STAIRS, facing=f, half='top')
-    # bell beam (spruce log) across the tower and the bell under it
-    for x in range(X0 + 1, X1):
-        w.put(x, BY + ARCH_H, ZM, 'spruce_log')
-    w.put(XM, BY + ARCH_H - 1, ZM, 'bell')
-    w.put(X0 + 2, BY, Z1 - 3, 'lantern')
-    # cornice: diorite corbels one block out under the spire eaves
-    for x, z in EDGE:
-        for dx, dz, f in ((0, -1, '+z'), (0, 1, '-z'), (-1, 0, '+x'), (1, 0, '-x')):
-            q = (x + dx, z + dz)
-            if q not in CELLS and w.get(q[0], TOP, q[1]) is None:
-                w.put(q[0], TOP, q[1], DIO_STAIRS, facing=f, half='top')
-
-    # ---- octagonal slate spire
-    y = TOP + 1
-    eaves = chamfered(X0 - 1, X1 + 1, Z0 - 1, Z1 + 1, CHAMFER + 1)
-    for x, z in eaves:
-        w.put(x, y, z, K.SLATE)
-    y += 1
-    spire_base = y
-    for k, c, rows in SPIRE_STAGES:
-        fp = chamfered(X0 + k, X1 - k, Z0 + k, Z1 - k, c)
-        edge = set(ring(fp))
-        for r in range(rows):
-            for x, z in fp:
-                if r == rows - 1 and (x, z) in edge and len(fp) > 5:
-                    dx, dz = XM - x, ZM - z          # stair rises toward the centre
-                    f = ('+x' if dx > 0 else '-x') if abs(dx) > abs(dz) else \
-                        ('+z' if dz > 0 else '-z')
-                    w.put(x, y, z, K.ROOF, facing=f)
-                else:
-                    w.put(x, y, z, K.SLATE)
-            y += 1
-    # small purple lucarnes on the first spire stage
-    k0 = SPIRE_STAGES[1][0]
-    ly = spire_base + SPIRE_STAGES[0][2]
-    for x, z in ((XM, Z0 + k0), (XM, Z1 - k0), (X0 + k0, ZM), (X1 - k0, ZM)):
-        w.put(x, ly + 1, z, PGLASS)
-        w.put(x, ly, z, DIO)
-    # finial: diorite, amethyst block, amethyst cluster
-    w.put(XM, y, ZM, DIO)
-    w.put(XM, y + 1, ZM, AMETHYST)
-    w.put(XM, y + 2, ZM, CLUSTER)
-    spire_top = y + 2
+    info = upper(w, o)
 
     K.weather(w)
     n = check_enchanting(w)
-    return w, dict(spire_base=spire_base, spire_top=spire_top, shelves=n, lucarne=ly)
+    info['shelves'] = n
+    info['option'] = option
+    return w, info
 
 
 # ---------------------------------------------------------------- views
