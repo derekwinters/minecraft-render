@@ -269,7 +269,6 @@ block('red_bed', {'all': T.red_wool, 'frame': T.oak_planks, 'pillow': T.white_wo
       shape='bed', opaque=False)
 block('blue_bed', {'all': T.blue_wool, 'frame': T.spruce_planks, 'pillow': T.white_wool},
       shape='bed', opaque=False)
-block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
 block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_top},
       shape='chest', opaque=False)
 block('bookshelf', {'side': T.bookshelf, 'top': T.oak_planks})
@@ -278,3 +277,10 @@ block('crafting_table', {'side': T.crafting_table_side, 'top': T.crafting_table_
 block('spruce_trapdoor', T.spruce_trapdoor, shape='trapdoor', opaque=False)
 block('armor_stand', {'all': T.iron_armour, 'stand': T.oak_planks}, shape='armor_stand',
       opaque=False)
+
+# --------------------------------------------------------------- banners / storage
+block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
+                     'bar': T.log_side}, shape='banner', opaque=False)
+block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
+                      'bar': T.log_side}, shape='banner', opaque=False)
+block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
