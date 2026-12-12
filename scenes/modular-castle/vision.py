@@ -1,28 +1,47 @@
 """Modular castle: the vision. One walled ward on the shared hill.
 
-v4 layout (Derek: "an outer wall with towers, then the interior buildings
-can just have space between them"; "don't keep tearing down wall towers").
-Connection rules: /mnt/project-files/modular-castle/connections/
-connections_and_foundations.md (v4), summarised in catalog.md. One ward of
-3 x 3 cells (48 x 48 to the curtain's outer faces) on the hill's crown; the
-curtain runs in the wall cells' outer edge rows (no inner rail) with a 7 x 7
-corner tower at every corner (local -3..3) and NO interval towers (towers may
-be up to 48 apart); the gatehouse is in the front-middle cell, facing
-downhill. Each side's curtain has one g, so it steps only inside the corner
-towers. Inside, four free-standing buildings with gaps of 4 or more (6 or
-more along the main route) and 3 or more from the curtain and the towers'
-proud rows. Outside: the approach ramp, one crop-farm module from
-farm_kit.py by the gate road, and the next growth step staked out: the left
-side pushed out 32.
+Layout (Derek: "an outer wall with towers, then the interior buildings can
+just have space between them"; "don't keep tearing down wall towers"), to the
+wall rules v5: /mnt/project-files/modular-castle/connections/
+connections_and_foundations.md, summarised in catalog.md. One ward of 3 x 3
+cells (48 x 48 to the curtain's outer faces) on the hill's crown. The curtain
+is 4 thick in the wall cells' outer edge rows (local 0..3: parapet, 2-wide
+walk on rows 1..2, stone-brick inner railing on row 3), with an 8 x 8 corner
+tower at every corner (local -3..4) and NO interval towers (towers may be up
+to 48 apart); the gatehouse is in the front-middle cell, facing downhill.
+Each side's curtain has one g, so it steps only inside the corner towers.
+Inside, free-standing buildings with gaps of 4 or more (6 or more along the
+main route) and 2 or more from the curtain's inner face and the towers'
+proud rows (zones start at local 6). Two buildings are WALL-ATTACHED
+(kit.wall_attached; catalog "Wall-attached buildings"): the short tower house
+(Derek: "the short tower house connected to the outer wall") is built INTO
+the back curtain at the curtain's g 3, so its first floor (9) is the back
+walk, which runs through it; the STABLE (function-rooms option A,
+rooms.stable_wall_a, chosen by Derek) ABUTS the right curtain from local 4:
+7 stalls, its hay loft at the right walk (15) and open to it (the railing is
+left out along the loft), its roof topping out at walk + 3 (the catalog's
+approved exception to the lean-to rule).
+
+Re-fit for v5: the stable abuts at local 4 (was 3), 1 further into the ward,
+so the old row hall | route 6 | tall house | 4 | stable no longer fits (41 for
+40). The tall tower house and the chapel moved to the back half, side by
+side (chapel back left, tall house back right, both doors on the cross lane),
+the short tower house moved along the back curtain to stay 4 clear of the
+chapel (and out of the BL tower's door court), and the kitchen garden and
+well took the tall house's old place right of the main route. The great hall
+did not move.
+Outside: the approach ramp, one crop-farm module from farm_kit.py by the
+gate road, and the next growth step staked out: the left side pushed out 32.
 
 Cell map (cells (i, j), x = 8 + 16 i, z = 8 + 16 j; front, downhill, at the
 bottom; g = curtain level per side):
 
-          new BL - - - - - BL corner -- back curtain g 3 ---------- BR corner
-          :  (staked)      |                                  lean-to  |
-    j=2   :  push the      left g 9   tall tower house (crown) chapel  | right g 9
-          :  left side     |  well                                     |
-    j=1   :  out 32        |  short tower house  route  great hall     |
+          new BL - - - - - BL corner -- low lane (3) -- SHORT TOWER HOUSE - BR corner
+          :  (staked)      |                 steps  (back curtain)  lean-to |
+    j=2   :  push the      | chapel                  tall tower house      S |
+          :  left side     | -- cross lane (central court 13) --------    T | right g 9
+    j=1   :  out 32        | great hall   route   garden + well   yard    B |
+          :                |  gate court (9) ---------------------->      L |
           new FL - - - - - FL corner -- front g 9 -- GATEHOUSE (2,1) -- FR corner
     j=0                    crop farm             approach ramp
          i=-1   i=0         i=1        i=2        i=3
@@ -32,8 +51,9 @@ Everything here is a PROPOSAL; every number is ESTIMATE unless marked USER.
     python -m blockrender scenes/modular-castle/vision.py
 
 Writes out/vision_iso.png (main view, labelled), out/vision_rear.png,
-out/vision_styles.png (style sheet incl. curtain pieces), out/vision_gatehouse.png
-and out/vision_towers.png (close-ups), and out/vision_materials.md.
+out/vision_styles.png (style sheet incl. curtain pieces), out/vision_gatehouse.png,
+out/vision_towers.png, out/vision_wallhouse.png and out/vision_stable.png
+(close-ups), and out/vision_materials.md.
 """
 import os
 import sys
@@ -46,13 +66,14 @@ sys.path.insert(0, HERE)
 import castle_site as S                       # noqa: E402
 import farm_kit as F                          # noqa: E402
 import kit as K                               # noqa: E402
-from blockrender import World, render, iso, L, Style  # noqa: E402
+import rooms as R                             # noqa: E402  (stable_wall_a, function-rooms thread)
+from blockrender import World, render, iso, ortho, L, Style  # noqa: E402
 from blockrender.render import BG, INK, font  # noqa: E402
 
 # ---------------------------------------------------------------- ward (ESTIMATE)
 WARD = (1, 3, 1, 3)         # cells i0..i1, j0..j1: 3 x 3 cells = 48 x 48 (ESTIMATE)
 GATE_CELL = (2, 1)          # spec: one wall-cell segment, front middle, faces downhill
-# Curtain g per segment (spec v4: neighbours differ by 0 or 6, the step inside
+# Curtain g per segment (spec: neighbours differ by 0 or 6, the step inside
 # a tower). With corner towers only, every segment of a side shares one g and
 # the sides step only inside the corner towers. Index = cell along the side
 # (i for front/back, j for left/right).
@@ -64,7 +85,7 @@ WALL_G = {
     'right': {1: 9, 2: 9, 3: 9},     # ESTIMATE: right edge ground 2..10
     'back': {1: 3, 2: 3, 3: 3},      # ESTIMATE: back edge ground 2..4: down 6, steps in
 }                                    # the back corner towers
-# No interval towers: v4 allows 48 between towers, so a 3 x 3 ring has corner
+# No interval towers: the spec allows 48 between towers, so a 3 x 3 ring has corner
 # towers only (interval towers come in when a side grows past 48).
 # Corner towers: key -> (walls [(cell, side, end)], storeys, colourway)
 CORNERS = {
@@ -77,27 +98,74 @@ CURTAIN_CW = 'light'        # one colourway for the whole curtain ring (diorite 
 GATE_CW = 'light'
 
 # Buildings: key -> (name, style, (x0, z0) footprint corner, g, colourway, foundation)
+# v5 re-fit (4-thick wall, stable from local 4): the hall stays front left of
+# the main route; the chapel (x 30..43) and the tall tower house (x 48..55) sit
+# side by side behind the cross lane, 4 apart, the tall house 4 clear of the
+# stable; their g is the central court's level (ESTIMATE).
 BUILDINGS = {
-    'tall': ('Tall tower house', 'tower house', (40, 48), 15, 'light', 'plinth'),
-    'short': ('Short tower house', 'tower house', (30, 34), 13, 'dark', 'split'),
-    'hall': ('Great hall', 'great hall', (53, 35), 13, 'dark', 'split'),
-    'chapel': ('Chapel', 'chapel', (52, 48), 13, 'light', 'plinth'),
+    'tall': ('Tall tower house', 'tower house', (48, 48), 13, 'light', 'plinth'),
+    'short': ('Short tower house', 'tower house', None, 3, 'dark', 'wall'),
+    'hall': ('Great hall', 'great hall', (30, 35), 13, 'dark', 'split'),
+    'chapel': ('Chapel', 'chapel', (30, 48), 13, 'light', 'plinth'),
+    'stable': ('Stable', 'stable', None, 9, '-', 'wall'),
 }
+DOORS = {'tall': '-z', 'hall': '+x'}   # ground doors onto the cross lane / route (ESTIMATE)
+# Wall-attached (catalog "Wall-attached buildings"): key -> (wall cell, side, u0,
+# mode, ground door wall). The short tower house is built INTO the back curtain
+# (its back wall is the field face) at local u 8..15 of cell (2, 3), x 48..55,
+# z 64..71 (it protrudes 4 into the ward, to z 64): g = the back curtain's g 3,
+# so its first floor (9) is the back walk and the walk passes through it. Back,
+# not left: the left side is the one staked to be pushed out (its curtain comes
+# down). x 48..55 keeps it 4 clear of the chapel (x <= 43) and behind the tall
+# house (6 clear); its -x ground door opens on the low court. (ESTIMATE)
+# The stable (rooms.stable_wall_a, option A, chosen by Derek) ABUTS the right
+# curtain's inner face (the curtain stays whole and is its back wall): 34 long
+# from local u STABLE_U0 of cell (3, 1), z 31..64, 8 deep (d 4..11, x 60..67),
+# at the right curtain's g 9, so its hay loft (g+6 = 15) is the right walk.
+# Right, not left (push-out side), front (gatehouse) or back (short tower house).
+STABLE_U0 = K.CORNER_IN + K.WALL_GAP + 1   # = 7: 2 clear of the FR corner tower's proud
+                                # row (u <= CORNER_IN), and 2 of the BR one at the far end;
+                                # both towers' doors open along the front / back lanes,
+                                # so their door courts stay clear (= rooms.py's u 7..40)
+STABLE_W = R.WS_X1 - R.WS_X0 + 1    # 34 (rooms.py, ESTIMATE)
+STABLE_D = R.WS_DEPTH               # 8 (rooms.py, ESTIMATE)
+STABLE_RAIL_GAP = (1, STABLE_W - 2)  # railing left out along the open loft, between the
+                                     # stone gable ends (canonical x 0 and W-1), which
+                                     # meet the railing at both ends
+ATTACHED = {'short': ((2, 3), 'back', 8, 'into', '-x'),
+            'stable': ((3, 1), 'right', STABLE_U0, 'abut', None)}
+ATTACHED_SIZE = {'short': (K.SHORT['W'], K.SHORT['D']), 'stable': (STABLE_W, STABLE_D)}
+LOW_LANE = (29, 47, 66, 67)     # ESTIMATE: the back lane (local 4..5) cut to the back
+                                # curtain's g 3, from the BL corner tower's door east ...
+LOW_COURT = (45, 47, 62, 67)    # ... to a court at g 3 by the short tower house's -x door
+LOW_STEPS = (45, 46, 61)        # ESTIMATE: 2-wide flight from it up into the ward (-z), in
+                                # the 4-wide alley between the chapel and tall house pads
+GARDEN = (50, 55, 34, 39, 13)   # ESTIMATE: kitchen garden, right of the main route
 APRON = 1                   # foundation pad 1 wider than the footprint (spec margin 2
                             # incl. buttresses / retaining wall)
-GAP_MIN, GAP_ROUTE, GAP_WALL = 4, 6, 3     # spec gaps
-GATE_COURT = (43, 51, 30, 32)   # cut pad behind the gate passage, at the gate's g
-WELL = (35, 44, 14)         # well corner (x, z) and its pad level
-LEAN_TO = (33, 41, 65, 67, 5)   # ESTIMATE: lean-to against the back curtain (inner face
-                                # z 68): x0, x1, z0, z1, floor; not on the left side, which
-                                # is the one staked to be pushed out; clear of door lanes
+GAP_MIN, GAP_ROUTE, GAP_WALL = 4, 6, K.WALL_GAP     # spec gaps (v5: 2 to the wall)
+GATE_COURT = (43, 59, 30, 32)   # cut pad behind the gate passage, at the gate's g; runs
+                                # right along the front curtain to the stable yard
+CENTRAL = [(43, 48, 38, 47), (30, 56, 44, 47)]   # ESTIMATE: central court at CENTRAL_G:
+CENTRAL_G = 13                  # the route beside the hall, and the cross lane
+STABLE_YARD = (57, 59, 30, 54)  # ESTIMATE: yard at the stable's g in front of its ward wall
+FR_LINK = (60, 66, 28, 30)      # ESTIMATE: gate-court level from the stable's end to the
+                                # FR corner tower's door lane
+WELL = (51, 41, 13)         # well corner (x, z) and its pad level, by the garden
+LEAN_TO = (57, 62, 66, 67, 5)   # ESTIMATE: lean-to against the back curtain (inner face
+                                # z 68, the railing row): x0, x1, z0, z1, floor; 2 deep,
+                                # in the lane behind the stable's end; clear of the BR
+                                # tower's door court (x 64..66)
 FARM = ('crop', 28, 1, 4, 'dark')   # farm_kit module, corner (x, z), g, colourway
-PUSH_SIDE = 'left'          # spec v4 growth: push one side out ...
+PUSH_SIDE = 'left'          # spec growth: push one side out ...
 PUSH = 32                   # ... by whole cells, usually 2 (= 32); staked, not built
 STAKE_EVERY = 8             # cosmetic: a stake post every 8 along the new field faces
 SITE_X0 = -14               # site ground extended left so the staked push fits
 RAMP_W = 3
-DOOR_COURT = (3, 5)         # spec: 3 clear rows (local 3..5) in front of tower doors
+ROUTE = (43, 48, 30, 47)    # main route from the gate passage to the central court, kept
+                            # clear of buildings (spec: 6 or more along it)
+DOOR_COURT = (K.WALL_THICK, K.ZONE_FROM - 1)   # spec: the lane rows (local 4..5) cut level
+                            # for 3 clear in front of each tower's ground door
 
 # ---------------------------------------------------------------- render settings
 SCALE = 20                  # px per block, main and rear views
@@ -109,6 +177,7 @@ PAD = 2                     # grass round each style-sheet module
 TILE_W = 1500               # style-sheet tile width, px (2 columns)
 TILE_RENDER = 2600          # tile render long side before it is scaled to TILE_W
 TILE_LABEL = 40             # tile label font size before scaling
+STYLE_SHORT_U = 4           # style sheet: short tower house at local u 4..11 of a 14-long curtain
 OUT = 'out'
 
 
@@ -123,6 +192,9 @@ def pal(cw):
 
 def bbox_of(key):
     """Ground footprint (x0, x1, z0, z1) of a building (buttresses included)."""
+    if key in ATTACHED:
+        c, side, u0, mode, _ = ATTACHED[key]
+        return K.wall_attached_box(*cell(*c), side, u0, *ATTACHED_SIZE[key], mode)
     name, style, (x0, z0), g, cw, _ = BUILDINGS[key]
     if key == 'tall':
         return x0, x0 + K.TALL['W'] - 1, z0, z0 + K.TALL['D'] - 1
@@ -178,6 +250,9 @@ def piece_boxes():
         c, side, end = walls[0]
         boxes[f'corner_{k}'] = K.corner_box(*cell(*c), side, end)
     boxes['gate'] = K.gatehouse_box(*cell(*GATE_CELL))
+    for k, (c, side, u0, mode, _) in ATTACHED.items():
+        if mode == 'into':                         # it replaces the curtain there
+            boxes[k] = bbox_of(k)
     return boxes
 
 
@@ -195,18 +270,50 @@ def flight_up(w, ground, xs, z_edge, g):
             ground[(x, z_edge - n + k)] = g - n + k + 1
 
 
-def climb(w, ground, xs, z, y):
-    """Stair flight from a pad at level y climbing +z into the rising
-    natural ground, until it reaches the surface."""
+def climb(w, ground, xs, z, y, dz=1):
+    """Stair flight from a pad at level y climbing +z (dz=-1: -z) into the
+    rising natural ground, until it reaches the surface."""
     while max(ground[(x, z)] for x in xs) > y:
         for x in xs:
             gr = ground[(x, z)]
             w.clear(x, y, z, x, gr + 4, z)
             w.fill(x, min(gr, y) - 1, z, x, y - 1, z, K.BASE)
-            w.put(x, y, z, K.TRIM_STAIRS, facing='+z')
+            w.put(x, y, z, K.TRIM_STAIRS, facing='+z' if dz > 0 else '-z')
             ground[(x, z)] = y + 1
         y += 1
-        z += 1
+        z += dz
+
+
+def stable_canonical(tw, g):
+    """kit.wall_attached builder for the stable: rooms.stable_wall_a (function
+    rooms thread, option A) drawn in its own frame (back curtain at +z, x
+    WS_X0..WS_X1) and shifted to the kit's canonical frame (x 0..W-1, ward
+    face z 0, curtain side z D-1; the eave overhangs to z -1)."""
+    s = World()
+    t, items, info = R.stable_wall_a(s, STABLE_D, g)  # inner walk row zc = D: range z 0..D-1
+    assert t.z0 == 0 and info['loft'] == g + K.WALL_WALK
+    for (x, y, z), b in s.items():
+        tw.put(x - R.WS_X0, y, z, b.name, **b.props)
+    info = dict(info, frame=t)
+    info.pop('under', None)
+    return info
+
+
+def attach_pt(key, q):
+    """World point of a canonical point q = (x, y, z) of a wall-attached
+    building (same map as kit.wall_attached)."""
+    c, side, u0, mode, _ = ATTACHED[key]
+    W, D = ATTACHED_SIZE[key]
+    f, (a, b, cc, e) = K._attach_map(*cell(*c), side, u0, W, D, mode)
+    X, Z = f(0, 0)
+    dx, dz = q[0] - 0.5, q[2] - 0.5
+    return (X + a * dx + b * dz + 0.5, q[1], Z + cc * dx + e * dz + 0.5)
+
+
+def stable_pt(ix, y, iz):
+    """World point at the centre of stable cell (ix, iz) of rooms' frame
+    (interior ix 0..31 from the end wall, iz 0..6 from the ward wall)."""
+    return attach_pt('stable', (1 + ix + 0.5, y, 1 + iz + 0.5))
 
 
 def build_site():
@@ -222,9 +329,9 @@ def build_site():
 
 
 def stake_push(w, ground):
-    """Stake the next growth step (spec v4 section 5): the left side pushed
+    """Stake the next growth step (spec section 5): the left side pushed
     out PUSH. Dashed strips where the lengthened front and back curtains and
-    the new left curtain will stand, dashed 7 x 7 outlines with fence posts
+    the new left curtain will stand, dashed 8 x 8 outlines with fence posts
     for the two new corner towers, posts on the cell seams. The old left
     curtain then comes down; the old FL / BL corner towers stay as mid-wall
     towers (48 and 32 from their neighbours)."""
@@ -256,7 +363,7 @@ def stake_push(w, ground):
     for x, z in strip:
         mark(x, z)
     towers = []
-    for zc in (Z0, Z1):                            # new corner towers, local -3..3
+    for zc in (Z0, Z1):                            # new corner towers, local -3..4
         tx0, tx1 = X0 + lo, X0 + hi
         tz0, tz1 = (zc + lo, zc + hi) if zc == Z0 else (zc - hi, zc - lo)
         towers.append((tx0, tx1, tz0, tz1))
@@ -297,27 +404,44 @@ def build():
                                       ground=ground)
 
     # ---- building pads (cut / split / plinth, spec table), then buildings
-    for k, (name, style, (x0, z0), g, cw, how) in BUILDINGS.items():
+    for k, (name, style, _, g, cw, how) in BUILDINGS.items():
+        if k in ATTACHED:                          # own foundation in wall_attached
+            continue
         bx0, bx1, bz0, bz1 = bbox_of(k)
         own.run(k, S.plinth, w, ground, bx0 - APRON, bx1 + APRON, bz0 - APRON, bz1 + APRON,
                 g, top='grass_block')
     B = {k: BUILDINGS[k] for k in BUILDINGS}
     (x, z), g, cw = B['tall'][2], B['tall'][3], B['tall'][4]
     info['tall'] = own.run('tall', K.tower_house, w, x - K.TOWER_OFF[0], z - K.TOWER_OFF[1],
-                           g, pal(cw), K.TALL)
-    (x, z), g, cw = B['short'][2], B['short'][3], B['short'][4]
-    info['short'] = own.run('short', K.tower_house, w, x - K.TOWER_OFF[0],
-                            z - K.TOWER_OFF[1], g, pal(cw), K.SHORT)
+                           g, pal(cw), K.TALL, door=DOORS['tall'])
+    c, side, u0, mode, door = ATTACHED['short']
+    gw = seg_g(c, side)                            # the curtain's g there
+    info['short'] = own.run('short', K.wall_tower_house, w, *cell(*c), side, u0, gw,
+                            pal(B['short'][4]), K.SHORT, mode=mode, door=door,
+                            ground=ground)
+    assert info['short']['g'] == B['short'][3], 'BUILDINGS g must match the walk rule'
     (x, z), g, cw = B['hall'][2], B['hall'][3], B['hall'][4]
-    info['hall'] = own.run('hall', K.great_hall, w, x - 1, z - 1, g, pal(cw), door='-x')
+    info['hall'] = own.run('hall', K.great_hall, w, x - 1, z - 1, g, pal(cw),
+                           door=DOORS['hall'])
     (x, z), g, cw = B['chapel'][2], B['chapel'][3], B['chapel'][4]
     info['chapel'] = own.run('chapel', K.chapel, w, x - 1, z - 1, g, pal(cw))
+    # stable: abuts the right curtain, loft floor = the right walk (wall_attached
+    # with walk_door=False: the loft is open to the walk along its whole length,
+    # so the railing is left out between its gable ends: STABLE_RAIL_GAP)
+    c, side, u0, mode, _ = ATTACHED['stable']
+    gw = seg_g(c, side)
+    info['stable'] = own.run('stable', K.wall_attached, w, *cell(*c), side, u0, gw,
+                             stable_canonical, STABLE_W, STABLE_D, mode=mode,
+                             walk_door=False, ground=ground, rail_gap=STABLE_RAIL_GAP)
+    assert info['stable']['g'] == B['stable'][3], 'BUILDINGS g must match the walk rule'
 
     # ---- yard: door courts, gate court, steps, paths, well, lean-to, dressing
     def door_court(c, side, us, g):
         P, _ = K.frame(*cell(*c), side)
         pts = [P(u, d) for u in us for d in DOOR_COURT]
-        x0, x1, z0, z1 = K._bbox(pts)
+        cut_court(*K._bbox(pts), g)
+
+    def cut_court(x0, x1, z0, z1, g):
         terrain = ('grass_block', 'dirt', 'stone')
         for x in range(x0 - 1, x1 + 2):            # only terrain is cut: turrets and
             for z in range(z0 - 1, z1 + 2):        # eaves overhead stay
@@ -345,22 +469,47 @@ def build():
             st = 1 if en == 'start' else -1
             door_court(c, sd, (uf + st, uf + st * 3), gb)
         cx0, cx1, cz0, cz1 = GATE_COURT
+        # stable yard at the stable's g (= the gate's g): horses walk in at the
+        # gate and along the front curtain, no climb; link on to the FR door lane
+        sbg = BUILDINGS['stable'][3]
+        cut_court(*STABLE_YARD, sbg)
+        yx0, yx1, yz0, yz1 = STABLE_YARD
+        for (x, y, z), key in list(own.of.items()):      # pad buttresses left in the yard
+            if (yx0 <= x <= yx1 and yz0 <= z <= yz1 and sbg <= y <= CENTRAL_G
+                    and key in ('tall', 'chapel', 'hall')):    # (and pad bank facing)
+                w.remove(x, y, z)
+        cut_court(*FR_LINK, sbg)
         S.plinth(w, ground, cx0, cx1, cz0, cz1, gg, top='grass_block', buttress=0)
-        climb(w, ground, range(46, 49), cz1 + 1, gg)
+        # central court at CENTRAL_G: the route between the hall and the tall
+        # garden, and the cross lane to the chapel and tall tower house doors
+        for box in CENTRAL:
+            cut_court(*box, CENTRAL_G)
+        rz0 = CENTRAL[0][2]
+        K.flight(w, 46, 48, cz1 + 1, gg, CENTRAL_G, '+z')       # gate court up to it
+        for k in range(rz0 - cz1 - 1):
+            for x in (46, 47, 48):
+                ground[(x, cz1 + 1 + k)] = gg + k + 1
         # paths from the gate to every door (painted on grass)
-        S.path(w, ground, [(46, 30), (46, 45)], width=3)
-        S.path(w, ground, [(46, 45), (43, 46)], width=2)
-        S.path(w, ground, [(46, 31), (33, 31), (33, 32)], width=2)
-        S.path(w, ground, [(48, 38), (51, 38)], width=2)
-        S.path(w, ground, [(48, 46), (55, 46), (55, 47)], width=2)
-        S.path(w, ground, [(38, 45), (39, 45)], width=2)
-        # steps up onto the building pads where a path meets a pad edge
-        hz0 = BUILDINGS['short'][2][1]
-        flight_up(w, ground, (33, 34), hz0 - APRON, BUILDINGS['short'][3])
-        flight_up(w, ground, (43, 44), BUILDINGS['tall'][2][1] - APRON, BUILDINGS['tall'][3])
-        flight_up(w, ground, (55,), BUILDINGS['chapel'][2][1] + 2 - APRON,
-                  BUILDINGS['chapel'][3])
-        # well on a small pad between the two tower houses
+        S.path(w, ground, [(46, 30), (46, 32)], width=3)
+        S.path(w, ground, [(46, rz0), (46, 45)], width=3)
+        S.path(w, ground, [(33, 45), (55, 45)], width=2)                # cross lane
+        S.path(w, ground, [(48, 30), (57, 30)], width=2)                # to the stable yard
+        S.path(w, ground, [(57, 30), (57, 52)], width=2)
+        S.path(w, ground, [(33, 45), (33, 49)], width=2)                # to the chapel door
+        # kitchen garden, right of the main route
+        gx0, gx1, gz0, gz1, gg_ = GARDEN
+        S.plinth(w, ground, gx0 - APRON, gx1 + APRON, gz0 - APRON, gz1 + APRON, gg_,
+                 top='grass_block', buttress=0)
+        K.garden(w, gx0, gx1, gz0, gz1, gg_)
+        # low lane and court at the back curtain's g: the BL corner door and the
+        # wall-attached tower house's ground door, with a flight up into the ward
+        sg = BUILDINGS['short'][3]
+        cut_court(*LOW_LANE, sg)
+        cut_court(*LOW_COURT, sg)
+        sx0, sx1, sz0 = LOW_STEPS
+        climb(w, ground, range(sx0, sx1 + 1), sz0, sg, dz=-1)
+        S.path(w, ground, [(45, 47), (45, 49)], width=2)                # down to the low court
+        # well on a small pad at the west end of the cross lane
         wx, wz, wg = WELL
         S.plinth(w, ground, wx, wx + 2, wz, wz + 2, wg, top='grass_block', buttress=0)
         K.well(w, wx, wz, wg)
@@ -379,13 +528,15 @@ def build():
         K.stores(w, lx0 + 1, lz1 - 1, lg, ['HhB.', 'Hhb.'])
         K.stores(w, lx1 - 2, lz1 - 1, lg, ['bH', '.H'])
         # lantern posts along the main route (subtle light)
-        for x, z in ((45, 36), (50, 36), (45, 44), (50, 44), (52, 46)):
+        for x, z in ((45, 38), (45, 43), (41, 46), (56, 46), (59, 34)):
             if w.get(x, ground[(x, z)], z) is None:
                 K.lantern_post(w, x, ground[(x, z)], z)
-        for x, z in ((62, 46), (31, 47), (34, 50)):
+        for x, z in ((59, 41), (29, 47), (37, 47)):
             if w.get(x, ground[(x, z)], z) is None:
                 w.put(x, ground[(x, z)], z, 'barrel')
-        w.put(37, ground[(37, 47)], 47, 'hay_block')
+        for x, z in ((59, 44), (59, 45), (59, 46)):                 # hay for the stable
+            if w.get(x, ground[(x, z)], z) is None:
+                w.put(x, ground[(x, z)], z, 'hay_block')
     own.run('yard', yard)
 
     # ---- outside: approach ramp, farm module, staked next ward, trees
@@ -408,15 +559,25 @@ def build():
     return w, ground, info, own
 
 
-def check_gaps():
-    """Spec gaps between the buildings, the gatehouse, the corner towers
-    (their proud rows) and the curtain."""
+def check_gaps(w=None, info=None):
+    """Spec v5 gaps and lanes. Returns (rows, wall, fails): rows = (a, b, gap,
+    need) for every pair with a building; wall = each free building's clear
+    to the curtain's inner face; fails = every rule broken:
+    - building to building and to the gatehouse >= GAP_MIN (4);
+    - building to a corner tower (its proud row 4) >= GAP_WALL (2), which also
+      keeps the corner cell's local (6, 6) out;
+    - free building to the curtain's inner face (row 3) >= GAP_WALL (2), so
+      wall-side zones start at local 6;
+    - the main route (ROUTE) clear of every building, >= GAP_ROUTE (6) wide;
+    - 3 clear in front of every tower's ground door (no building there);
+    - with w / info: the walk (rows 1..2 at g + 6) passable all round the
+      ring, through every tower's walk doors and the wall-attached house."""
     i0, i1, j0, j1 = WARD
     x0, _, z0, _ = S.cell(i0, j0)
     _, x1, _, z1 = S.cell(i1, j1)
-    inner = (x0 + K.WALL_THICK - 1, x1 - K.WALL_THICK + 1, z0 + K.WALL_THICK - 1,
-             z1 - K.WALL_THICK + 1)                      # the curtain's inner faces
-    rows = []
+    T = K.WALL_THICK
+    inner = (x0 + T - 1, x1 - T + 1, z0 + T - 1, z1 - T + 1)   # the curtain's inner faces
+    rows, fails = [], []
     boxes = {k: bbox_of(k) for k in BUILDINGS}
     boxes['gate'] = K.gatehouse_box(*cell(*GATE_CELL))
     for k, (walls, _, _) in CORNERS.items():
@@ -428,12 +589,57 @@ def check_gaps():
             ka, kb = keys[a], keys[b]
             if not (ka in BUILDINGS or kb in BUILDINGS):
                 continue
-            rows.append((ka, kb, gap(boxes[ka], boxes[kb])))
+            need = GAP_WALL if 'corner' in ka + kb else GAP_MIN
+            gp = gap(boxes[ka], boxes[kb])
+            rows.append((ka, kb, gp, need))
+            if gp < need:
+                fails.append(f'{ka} - {kb}: {gp} < {need}')
     wall = {}
     for k in BUILDINGS:
+        if k in ATTACHED:
+            wall[k] = 'attached'                   # stands in / against the curtain
+            continue
         bx0, bx1, bz0, bz1 = boxes[k]
         wall[k] = min(bx0 - inner[0], inner[1] - bx1, bz0 - inner[2], inner[3] - bz1) - 1
-    return rows, wall
+        if wall[k] < GAP_WALL:
+            fails.append(f'{k} - curtain inner face: {wall[k]} < {GAP_WALL}')
+    rx0, rx1, rz0, rz1 = ROUTE
+    if rx1 - rx0 + 1 < GAP_ROUTE:
+        fails.append(f'route {rx1 - rx0 + 1} wide < {GAP_ROUTE}')
+    for k in BUILDINGS:
+        bx0, bx1, bz0, bz1 = boxes[k]
+        if bx0 <= rx1 and rx0 <= bx1 and bz0 <= rz1 and rz0 <= bz1:
+            fails.append(f'{k} stands in the main route')
+    for k, (walls, _, _) in CORNERS.items():
+        gb = min(seg_g(c, sd) for c, sd, _ in walls)
+        c, sd, en = next((c, sd, en) for c, sd, en in walls if seg_g(c, sd) == gb)
+        P, _ = K.frame(*cell(*c), sd)
+        uf = K.CORNER_IN if en == 'start' else K.MOD_N - 1 - K.CORNER_IN
+        st = 1 if en == 'start' else -1
+        court = [P(uf + st * n, d) for n in (1, 2, 3) for d in range(DOOR_COURT[0],
+                                                                     DOOR_COURT[1] + 1)]
+        hit = [kk for kk in BUILDINGS if any(K._inside(x, z, [boxes[kk]]) for x, z in court)]
+        if hit:
+            fails.append(f'corner_{k} door court blocked by {hit}')
+    if w is not None:
+        for c, side, g in wall_segments():
+            P, _ = K.frame(*cell(*c), side)
+            walk = g + K.WALL_WALK
+            for u in range(K.MOD_N):
+                for d in K.WALK_ROWS:
+                    x, z = P(u, d)
+                    if K._inside(x, z, [boxes[f'corner_{k}'] for k in CORNERS] +
+                                 [boxes['gate']]):
+                        continue                   # tower / gatehouse inside: own stair
+                    if w.get(x, walk - 1, z) is None or not all(
+                            R.passable(w, (x, y, z)) for y in (walk, walk + 1)):
+                        fails.append(f'walk blocked at {(x, walk, z)} ({side} {c})')
+        for k in CORNERS:
+            for q in info[f'corner_{k}']['doors']:
+                x, y, z = int(q[0]), int(q[1] - 1.5), int(q[2])
+                if not all(R.passable(w, (x, yy, z)) for yy in range(y, y + K.WALK_DOOR_H)):
+                    fails.append(f'corner_{k} walk door blocked at {(x, y, z)}')
+    return rows, wall, fails
 
 
 # ---------------------------------------------------------------- labels
@@ -444,6 +650,7 @@ ACCENT_RULE = {             # where each style puts its accents (for labels)
     'chapel': 'base course + bell stage',
     'curtain': 'coping only',
     'corner tower': 'base batter + merlon caps',
+    'stable': 'base course + stone gable ends',
 }
 
 
@@ -466,18 +673,21 @@ def main_labels(info, ground):
     sb = bbox_of('short')
     X0 = push['X0']
     return [
-        L('Corner tower 7 x 7 at local -3..3 (light): diorite base batter + merlon caps',
+        L('Corner tower 8 x 8 at local -3..4 (light): diorite base batter + merlon caps',
           (fl['box'][0] + 2, fl['top'] - 2, fl['box'][2]), 'left'),
-        L('Curtain: 3 thick, walk at g+6, no inner rail, diorite coping only',
+        L('Curtain: 4 thick, 2-wide walk at g+6, stone-brick inner railing, diorite coping only',
           (34.5, c11['walk'] + 2, 24), 'left'),
         L('Left curtain at one g: cut into the crown, retains the yard; no interval towers',
           (24, c12['walk'] - 1.5, 46.5), 'left'),
         L(f'Growth staked: left side pushed out {PUSH}; old left curtain comes down, '
           'its corner towers stay as mid-wall towers',
           (X0 + 1.5, ground[(X0 + 1, 52)] + 0.1, 52.5), 'left'),
-        L('New corner tower staked (7 x 7)', ((nt[0] + nt[1]) / 2 + 0.5,
+        L('New corner tower staked (8 x 8)', ((nt[0] + nt[1]) / 2 + 0.5,
                                               ground[(nt[0] + 3, nt[2])] + 1, nt[2]), 'left'),
-        L(building_label('short'), (sb[0], s['top'] - 2, sb[2] + 2), 'left'),
+        L(building_label('short') + ', built into the back curtain',
+          (sb[0], s['top'] + 1, sb[2] + 2), 'left'),
+        L('Kitchen garden and well, right of the main route',
+          (GARDEN[0] + 0.5, GARDEN[4] + 0.5, (GARDEN[2] + GARDEN[3]) / 2 + 0.5), 'left'),
         L(f'Crop farm module (farm_kit): outside the ward by the gate road',
           (farm['at'][0], farm['at'][1], farm['at'][2]) if farm.get('at') else (36, 6, 1),
           'left'),
@@ -487,9 +697,13 @@ def main_labels(info, ground):
         L(building_label('tall'), (t['box'][0] + 4, t['top'] + 0.5, t['box'][2]), 'right'),
         L(building_label('chapel'), (ch['at'][0], ch['at'][1] + 1.5, ch['at'][2]), 'right'),
         L(building_label('hall'), (h['box'][0] + 6.5, BUILDINGS['hall'][3] + 9.5,
-                                   h['box'][2]), 'right'),
-        L('Main route from the gate: gaps 6+ along it, 4+ elsewhere',
-          (47.5, ground[(47, 40)] + 0.1, 40.5), 'right'),
+                                   h['box'][2]), 'left'),
+        L('Main route from the gate up to the central court (13): 6 wide, the hall door on '
+          'it', (48.5, CENTRAL_G, 39), 'right'),
+        L('Chapel and tall tower house side by side, doors on the cross lane, 4 apart',
+          (t['door'][0], BUILDINGS['tall'][3] + 11, t['box'][2]), 'right'),
+        L('Stable against the right curtain: loft at the walk; roof tops out at walk + 3 '
+          '(approved exception)', stable_pt(29, info['stable']['roof_top'] + 1, 6), 'right'),
         L('Corner tower (dark): 48 to the next tower, so no interval towers',
           (fr['box'][0] + 3, fr['top'] - 2, fr['box'][2]), 'right'),
         L('Curtain plinth with batter on the slope',
@@ -499,7 +713,7 @@ def main_labels(info, ground):
 
 def rear_labels(info, ground):
     """Points on faces seen from the back right (+x and +z faces)."""
-    t, h, ch = info['tall'], info['hall'], info['chapel']
+    t, h, ch, sh = info['tall'], info['hall'], info['chapel'], info['short']
     br, bl = info['corner_br'], info['corner_bl']
     return [
         L('Corner tower (light), 3 storeys: back curtain g, side curtain g+6',
@@ -508,15 +722,16 @@ def rear_labels(info, ground):
           (44.5, info['curtain'][((2, 3), 'back')]['walk'] + 1, 72), 'right'),
         L('Right curtain at one g, 48 between corner towers: no interval tower',
           (72, info['curtain'][((3, 2), 'right')]['walk'] - 2, 47.5), 'left'),
-        L('Lane 3+ wide inside the curtain', (28.5, ground[(28, 50)] + 0.1, 50.5), 'right'),
         L('Corner tower (dark), 3 storeys', (bl['box'][0] + 3.5, bl['top'] - 3,
                                              bl['box'][3] + 1), 'right'),
         L(building_label('tall', True), (t['box'][0] + 4, t['top'] - 4, t['box'][3] + 1),
           'left'),
-        L(building_label('chapel', True), (ch['box'][1] + 1, BUILDINGS['chapel'][3] + 3, 56),
-          'right'),
-        L(building_label('hall', True), (h['box'][1] - 2, h['ridge'] - 1, h['box'][3]),
-          'right'),
+        L('Short tower house (dark) built into the back curtain: its back wall is the '
+          'field face', (sh['box'][0] + 2.5, sh['top'] - 4, sh['box'][3] + 1), 'right'),
+        L('Stable roof over the right curtain: tops out at walk + 3 (approved exception)',
+          stable_pt(8, info['stable']['roof_top'] + 1, 6), 'left'),
+        L(building_label('chapel', True), (40.5, BUILDINGS['chapel'][3] + 20, 55),
+          'right'),                                 # the bell tower's back (+z) face
     ]
 
 
@@ -529,10 +744,13 @@ MOD_NAMES = {
     'corner_br': ('Corner tower, back right (3 storeys)', CORNERS['br'][2]),
     'corner_bl': ('Corner tower, back left (3 storeys)', CORNERS['bl'][2]),
     'tall': ('Tall tower house', BUILDINGS['tall'][4]),
-    'short': ('Short tower house', BUILDINGS['short'][4]),
+    'short': ('Short tower house (in the back curtain)', BUILDINGS['short'][4]),
     'hall': ('Great hall', BUILDINGS['hall'][4]),
     'chapel': ('Chapel', BUILDINGS['chapel'][4]),
-    'yard': ('Ward yard (gate court, steps, well, lean-to, dressing)', '-'),
+    'stable': ('Stable (against the right curtain, 7 stalls + loft)', BUILDINGS['stable'][4]),
+    'yard': ('Ward yard (gate court, central court, stable yard, low lane + court, steps, well, '
+                 'garden, lean-to, dressing)',
+             '-'),
     'farm': ('Crop farm module (outside)', FARM[4]),
     'site': ('Approach + stake (ramp, posts, staked push)', '-'),
 }
@@ -565,8 +783,9 @@ def materials_md(w, own):
         full.append(f'| {n} | ' + ' | '.join(f'{per[k][n]:,}' if per[k][n] else '-'
                                              for k in keys) + f' | {tot[n]:,} |')
     md = ['# Modular castle vision: bill of materials', '',
-          'Block counts for the walled ward (vision.py, layout v4: outer curtain with corner '
-          'towers, free-standing buildings inside), per module and in total. Terrain is '
+          'Block counts for the walled ward (vision.py, wall rules v5: 4-thick outer curtain '
+          'with an inner railing and 8 x 8 corner towers, free-standing buildings inside, the short tower house built into the back '
+          'curtain, the stable against the right curtain), per module and in total. Terrain is '
           'excluded (natural stone, dirt, grass, paths, trees, farmland, crops, water). '
           'Each module includes its own foundation (plinth, cut facing, batter, '
           'buttresses). A door counts once. "Stone bricks (all kinds)" is plain + cracked '
@@ -585,13 +804,14 @@ def materials_md(w, own):
 # ---------------------------------------------------------------- style sheet
 STYLE_TILES = [   # (key, title, style, colourway, view)
     ('tall', 'Tower house, tall', 'tower house', 'light', 'front-left'),
-    ('short', 'Tower house, short', 'tower house', 'dark', 'front-left'),
+    ('short', 'Tower house, short, built into the curtain', 'tower house', 'dark',
+     'front-left'),
     ('gate', 'Gatehouse in the curtain', 'gatehouse', GATE_CW, 'front-left'),
     ('hall', 'Great hall', 'great hall', 'dark', 'front-left'),
     ('chapel', 'Chapel with bell tower', 'chapel', 'light', 'front-left'),
     ('curtain', 'Curtain segment (one cell side, 16 long)', 'curtain', CURTAIN_CW,
      'front-left'),
-    ('corner', 'Corner tower 7 x 7 with curtain stubs', 'corner tower', 'light',
+    ('corner', 'Corner tower 8 x 8 with curtain stubs', 'corner tower', 'light',
      'front-right'),
 ]
 
@@ -601,8 +821,17 @@ def standalone(key, cw):
     w = World()
     p = pal(cw)
     cp = pal(CURTAIN_CW)
-    if key in ('tall', 'short'):
-        info = K.tower_house(w, 0, 0, 0, p, K.TALL if key == 'tall' else K.SHORT)
+    if key == 'tall':
+        info = K.tower_house(w, 0, 0, 0, p, K.TALL)
+    elif key == 'short':                          # as placed: built into a curtain
+        c, side, u0, mode, door = ATTACHED['short']
+        skip = [K.wall_attached_box(0, 0, side, STYLE_SHORT_U, K.SHORT['W'], K.SHORT['D'], mode)]
+        K.curtain(w, 0, 0, 0, cp, side, u0=0, u1=13, skip=skip)
+        info = K.wall_tower_house(w, 0, 0, side, STYLE_SHORT_U, 0, p, K.SHORT, mode=mode,
+                                  door=door)
+        info['accents'] = [t for t in info['accents'] if not t[0].startswith('Chimney')] + \
+            [('Walk door 2 x 3 at g+6',
+              info['walk_doors'][0], 'left')]
     elif key == 'gate':
         skip = [K.gatehouse_box(0, 0)]
         K.curtain(w, 0, 0, 0, cp, 'front', u0=-3, u1=18, skip=skip)
@@ -660,8 +889,9 @@ def style_sheet():
         ['Colourways swap only the two accents: light = diorite A / deepslate B, '
          'dark = deepslate A / diorite B. Same style, different colourway; different '
          'style, accents in a different place.',
-         'Wall pieces: curtain = coping only; corner tower = base batter + merlon caps; '
-         'gatehouse = arch + machicolations. (Interval towers only once a side passes 48.)']
+         'Wall pieces: curtain = coping only (plain stone-brick railing on the city face); '
+         'corner tower = base batter + merlon caps; gatehouse = arch + machicolations.',
+         '(Interval towers only once a side passes 48.)']
     foot_h = 40 + 36 * len(foot)
     W = 2 * margin + cols * TILE_W + (cols - 1) * gap_
     H = 2 * margin + head_h + sum(row_h) + (rows_n - 1) * gap_ + foot_h
@@ -729,7 +959,7 @@ def closeups(w, info):
     c11 = info['curtain'][((1, 1), 'front')]
     outside = [L('Corner: ' + K.accent_text(t, pl), pt, side)
                for t, pt, side in fl['accents'][:3]] + \
-              [L('Projects 3 on both faces (local -3..3)',
+              [L('8 x 8: projects 3 on both faces (local -3..4)',
                  (fl['box'][0], fl['g'] + 6, fl['box'][2] + 1.5), 'left'),
                L('Curtain coping (diorite), no interval towers on the run',
                  (34.5, c11['walk'] + 2.3, 24), 'right')]
@@ -738,41 +968,243 @@ def closeups(w, info):
     fx0, fx1, fz0, fz1 = fl['box']
     inside = [L('Ground door 1 wide in the inner corner (3 clear in front)',
                 fl['ground_door'], 'right'),
-              L('Tower stands 1 row proud of the curtain inner face',
+              L('Row 4 stands 1 row proud of the curtain inner face (row 3)',
                 (fx1 + 1, fl['g'] + 4, fz1 - 1.5), 'right'),
               L('Walk door 2 x 3 at g+6 (front)', fl['doors'][0], 'left'),
               L('Walk door 2 x 3 at g+6 (left)', fl['doors'][1], 'right'),
-              L('No inner rail: 2-wide walk open to the ward',
-                (33.5, c11['walk'] + 0.5, 27), 'left')]
+              L('Inner railing (stone-brick wall) on row 3; walk 2 wide on rows 1..2',
+                c11['rail'], 'left')]
     render(w, iso('back-right', pitch=42), f'{OUT}/_tiles/towers_in.png', labels=inside,
            scale=CLOSE_SCALE, clip={'x': (16, 34), 'z': (18, 33), 'y': (6, None)})
     bx0, bx1, bz0, bz1 = bl['box']
     step = [L('Back curtain g 3: walk door at 9', bl['doors'][0], 'right'),
             L('Left curtain g 9: walk door at 15 (the step is inside the tower)',
               bl['doors'][1], 'left'),
-            L('Ground door at the lower g, inner corner', bl['ground_door'], 'right'),
+            L('Ground door at the lower g, inner corner: the low lane (g 3) runs east from it',
+              bl['ground_door'], 'right'),
             L('3 storeys from g 3: deck at 21', (bx1 + 1, bl['top'] - 2, bz0 + 2.5),
               'left')]
     render(w, iso('front-right', pitch=38), f'{OUT}/_tiles/towers_step.png', labels=step,
-           scale=CLOSE_SCALE, clip={'x': (16, 32), 'z': (62, 78), 'y': (0, None)})
+           scale=CLOSE_SCALE, clip={'x': (16, 35), 'z': (66, 78), 'y': (0, None)})  # x 35: a
+    # stub of the back curtain (railing) and the low lane at g 3 in front of the door;
+    # z 66: the lane's bank (and the chapel's eaves) cut away so the door shows
     stack([f'{OUT}/_tiles/towers_out.png', f'{OUT}/_tiles/towers_in.png',
            f'{OUT}/_tiles/towers_step.png'], f'{OUT}/vision_towers.png',
-          'Corner towers 7 x 7 (local -3..3): front left outside and from the ward; '
+          'Corner towers 8 x 8 (local -3..4): front left outside and from the ward; '
           'back left, where the curtain steps 6')
+
+
+# close-up of the wall-attached tower house (ESTIMATE clips, chosen to show it)
+WALLHOUSE_CLIP_IN = {'x': (45, 58), 'z': (59, 76), 'y': (0, None)}   # x 45: the chapel pad
+                            # and the court's west bank cut away (they hide the low court);
+                            # z 59: behind the tall house
+WALLHOUSE_PITCH = 55        # look down into the low court
+WALLHOUSE_CLIP_EAST = {'x': (44, 64), 'z': (64, 76), 'y': (0, None)}   # z 64: behind the
+                            # tall house's pad; x 64: short of the BR corner tower (the
+                            # stable is cut away in this panel)
+WALLHOUSE_CLIP_OUT = {'x': (40, 66), 'z': (64, 80), 'y': (0, None)}
+
+
+def wallhouse_closeup(w, info):
+    sh = info['short']
+    x0, x1, z0, z1 = sh['box']
+    g, walk = sh['g'], sh['walk']
+    dl, dr = sh['walk_doors']
+    cz = (LOW_COURT[2] + LOW_COURT[3]) / 2 + 0.5
+    ward = [L(f'Walk door 2 x 3 at {walk} (back walk): the walk runs through the first floor',
+              dl, 'left'),
+            L(f'Ground door at g {g} in the side wall, into the ward', sh['door'], 'left'),
+            L(f'Low court at g {g}; the low lane runs west to the BL corner tower door',
+              (LOW_COURT[0] + 1.5, g, cz), 'left'),
+            L('Steps up into the ward', (LOW_STEPS[0] + 1.5, g + 3, LOW_STEPS[2] - 2.5),
+              'left'),
+            L('Crown and turrets stand clear above the parapet',
+              (x0 + 4, sh['top'] + 0.5, z0), 'right'),
+            L(f'g {g} = the back curtain\'s g, so the first floor ({walk}) is the walk level',
+              (x0 + 5.5, walk + 2, z0), 'right'),
+            L('Chimney on the side wall, not the curtain side',
+              sh['accents'][4][1], 'right'),
+            ]
+    clip_in = dict(WALLHOUSE_CLIP_IN, y=(0, sh['ridge'] + 3))
+    render(w, iso('front-left', pitch=WALLHOUSE_PITCH), f'{OUT}/_tiles/wallhouse_in.png', labels=ward,
+           scale=CLOSE_SCALE, clip=clip_in)
+    lx0, lx1, lz0, lz1, lg = LEAN_TO
+    east = [L(f'Walk door 2 x 3 at {walk} (other side): walk in one door, out the other',
+              dr, 'left'),
+            L('Chimney stack over the side wall', sh['accents'][4][1], 'left'),
+            L('Front: banners, windows from the first floor up', (x0 + 3.5, walk + 2, z0),
+              'left'),
+            L('Lean-to against the curtain, roof below the walk',
+              ((lx0 + lx1) / 2 + 0.5, lg + 3, lz0), 'right'),
+            L('Curtain walk continues to the corner tower, railing on the city face',
+              (lx1 + 1.5, walk + 0.6, 68.5), 'right')]
+    # the stable's south gable end (z 64) stands in front of the lean-to from
+    # this side: cut the stable away for this panel only
+    sx0, sx1, sz0, sz1 = info['stable']['box']
+    we = World()
+    for (x, y, z), b in w.items():
+        if not (sx0 - 1 <= x <= sx1 and sz0 <= z <= sz1 and y >= info['stable']['g']):
+            we.put(x, y, z, b.name, **b.props)
+    render(we, iso('front-right', pitch=40), f'{OUT}/_tiles/wallhouse_east.png', labels=east,
+           scale=CLOSE_SCALE, clip=dict(WALLHOUSE_CLIP_EAST, y=(0, sh['ridge'] + 3)))
+    outside = [L('Back wall = the curtain\'s field face: the curtain is continuous',
+                 (x0 + 2.5, walk - 3, z1 + 1), 'left'),
+               L('Parapet stops at the tower walls, like at any wall tower',
+                 (x1 + 3.5, walk + 1.5, z1 + 1), 'right'),
+               L('Turret corbelled out over the field face', (x0, sh['top'] + 2, z1 + 2),
+                 'left')]
+    render(w, iso('back-right', pitch=34), f'{OUT}/_tiles/wallhouse_out.png',
+           labels=outside, scale=CLOSE_SCALE,
+           clip=dict(WALLHOUSE_CLIP_OUT, y=(0, sh['ridge'] + 3)))
+    stack([f'{OUT}/_tiles/wallhouse_in.png', f'{OUT}/_tiles/wallhouse_east.png',
+           f'{OUT}/_tiles/wallhouse_out.png'], f'{OUT}/vision_wallhouse.png',
+          'Short tower house in the back curtain: ward side (cut-aways) and outside')
+
+
+# close-up of the stable (ESTIMATE clips, chosen to show it)
+STABLE_CLIP = {'x': (58, 76), 'z': (18, 72)}   # x 58: the stable yard, clear of the tall
+                            # tower house's turret and eaves and the chapel
+STABLE_TOP = 24             # ward view: above the corner-tower merlons, below the tall
+                            # tower house's turret roof (it overhangs x 58+)
+STABLE_SECTION_SCALE = 64   # px per block on the section (so it matches the iso panels)
+STABLE_SECTION_IX = 13      # section through stall 3 and the near wagon door (rooms frame ix)
+
+
+def stable_closeup(w, info):
+    st = info['stable']
+    g, walk, top, loft = st['g'], st['walk'], st['roof_top'], st['loft']
+    x0, x1, z0, z1 = st['box']
+    yx0, yx1, yz0, yz1 = STABLE_YARD
+    wa, wb = R.A_WAGON
+    stall = R.A_TACK + 1 + 2 * (R.STALL + 1) + 1          # stall 3, middle cell
+    ward = [L('Roof exception: tops out at walk + 3', stable_pt(16, top + 1, 6), 'left'),
+            L(f'Ward wall 6 high (g {g} to the loft floor), then the roof falls to it',
+              stable_pt(20, g + 4, -1.5), 'left'),
+            L('Wagon door to the ward: 3 fence gates, 3 high', stable_pt(wb[0] + 1, g + 1.2,
+                                                                         -1.5), 'left'),
+            L(f'Stable yard at g {g}, level with the gate court: horses never climb',
+              ((yx0 + yx1) / 2 + 0.5, g, yz0 + 3.5), 'left'),
+            L('Second wagon door', stable_pt(wa[0] + 1, g + 1.2, -1.5), 'left'),
+            L('Stone gable ends: 2 clear of each corner tower\'s proud row',
+              stable_pt(32.5, loft + 1.5, 3), 'right'),
+            L('Corner tower: the walk door is not touched', (x1, walk + 4, 24.5),
+              'right')]
+    render(w, iso('front-left', pitch=35), f'{OUT}/_tiles/stable_ward.png', labels=ward,
+           scale=CLOSE_SCALE, clip=dict(STABLE_CLIP, y=(0, STABLE_TOP)))
+    lw = st['walk']
+    loftv = [L('Hay loft floor = wall-walk level (g+6): open to the walk along its length',
+               stable_pt(10, loft, 4), 'left'),
+             L('Walk runs on past the loft, 2 wide; the railing is left out along the loft',
+               (x1 + 2.5, lw, 40.5), 'right'),
+             L('Railing resumes at each gable end',
+               (st['rail_open'][0][0] + 0.5, lw + 0.6, z1 + 1.5), 'right'),
+             L('Hay bales under the low eaves', stable_pt(13, loft + 1, 1), 'left'),
+             L('Roof posts on the walk edge carry the high side', stable_pt(R.A_POSTS[1],
+                                                                          loft + 1.5, 6),
+               'right'),
+             L("Groom's room: bed, chest, lantern", stable_pt(29, loft + 1, 4), 'left'),
+             L('Ladder up from the tack room', stable_pt(0, loft + 0.5, 6), 'right')]
+    render(w, iso('front-left', pitch=52), f'{OUT}/_tiles/stable_loft.png', labels=loftv,
+           scale=CLOSE_SCALE, clip=dict(STABLE_CLIP, y=(0, loft)))
+    ground_v = [L('7 stalls, 3 x 3 each: gate, hay bale, water trough', stable_pt(stall, g + 1,
+                                                                                 5), 'left'),
+                L('Curtain = back wall of every stall', (x1 + 1, g + 2.5, 40.5), 'right'),
+                L('Aisle 3 wide along the ward wall', stable_pt(16, g, 1), 'left'),
+                L('Tack room: chests, golden-carrot barrel, lectern, item frames',
+                  stable_pt(1.5, g + 0.5, 4.5), 'right'),
+                L('Wagon doors in the ward wall', stable_pt(wb[0] + 1, g + 0.5, -1), 'left')]
+    render(w, iso('front-left', pitch=55), f'{OUT}/_tiles/stable_stalls.png', labels=ground_v,
+           scale=CLOSE_SCALE, clip=dict(STABLE_CLIP, y=(0, g + 2)))
+    zs = int(stable_pt(STABLE_SECTION_IX, 0, 0)[2])
+    sec = [L(f'Roof exception: tops out at walk + 3 ({top}, walk {walk})',
+             stable_pt(STABLE_SECTION_IX, top + 1, 6), 'left'),
+           L(f'Wall walk {walk} = loft floor', (x1 + 1.5, walk, zs), 'right'),
+           L('Field parapet + merlon', (x1 + 3.5, walk + 1.5, zs), 'right'),
+           L('Curtain 4 thick: the stable\'s back wall', (x1 + 2.5, walk - 4, zs), 'right'),
+           L('Railing row 3: left out over the loft', (x1 + 1.5, walk + 0.5, zs), 'right'),
+           L('Hay loft (open to the walk)', stable_pt(STABLE_SECTION_IX, loft + 0.5, 3), 'left'),
+           L('Stall: hay bale and trough against the curtain',
+             stable_pt(STABLE_SECTION_IX, g + 0.5, 5), 'right'),
+           L('Aisle', stable_pt(STABLE_SECTION_IX, g + 0.5, 1), 'left'),
+           L('Wagon door in the ward wall (3 high)', stable_pt(STABLE_SECTION_IX, g + 2, -1),
+             'left'),
+           L(f'Stable yard (g {g})', (yx0 + 1.5, g, zs), 'left'),
+           L(f'Tall tower house pad ({CENTRAL_G}) behind its retaining wall',
+             (yx0 - 0.5, CENTRAL_G, zs),
+             'left')]
+    render(w, ortho('front'), f'{OUT}/_tiles/stable_section.png', labels=sec,
+           scale=STABLE_SECTION_SCALE,
+           clip={'x': (yx0 - 1, x1 + 5), 'z': (zs, zs), 'y': (g - 3, top + 2)}, ruler=True,
+           grid=True)
+    stack([f'{OUT}/_tiles/stable_ward.png', f'{OUT}/_tiles/stable_loft.png',
+           f'{OUT}/_tiles/stable_stalls.png', f'{OUT}/_tiles/stable_section.png'],
+          f'{OUT}/vision_stable.png',
+          'Stable against the right curtain (rooms option A): from the ward, the loft at the '
+          'walk, the stalls, and a section')
+
+
+def check_stable(w, info):
+    """The right walk stays continuous past the stable (every walk cell has a
+    floor and 3 clear rows: the roof's high edge is above that), the loft
+    floor is flush with it, the railing (row 3) is out along the open loft
+    and in everywhere else on the right curtain, and the roof tops out at
+    walk + 3. Returns a list of failures."""
+    st = info['stable']
+    walk, x0, x1, z0, z1 = st['walk'], *st['box']
+    P, _ = K.frame(*cell(3, 1), 'right')
+    xs = sorted({P(0, d)[0] for d in K.WALK_ROWS})
+    zr = range(z0 - 2, z1 + 3)
+    bad = [(x, z) for x in xs for z in zr
+           if w.get(x, walk - 1, z) is None
+           or not all(R.passable(w, (x, y, z)) for y in range(walk, walk + 3))]
+    loft = all(w.get(x1, walk - 1, z) is not None and R.passable(w, (x1, walk, z))
+               for z in range(z0 + 1, z1) if w.get(x1, walk, z) is None)
+    top = max(y for (x, y, z) in w.blocks if x0 - 1 <= x <= x1 and z0 <= z <= z1)
+    rx = P(0, K.RAIL_ROW)[0]
+    opening = {z for _, z in st['rail_open']}
+    lo = min(info['corner_fr']['box'][3], info['corner_br']['box'][3]) + 1
+    hi = max(info['corner_fr']['box'][2], info['corner_br']['box'][2]) - 1
+    rail_in = [z for z in range(lo, hi + 1) if z not in opening
+               and (w.get(rx, walk, z) is None or w.get(rx, walk, z).name != K.RAIL)]
+    rail_out = [z for z in opening if w.get(rx, walk, z) is not None]
+    fails = []
+    if bad:
+        fails.append(f'walk blocked {bad[:5]}')
+    if not loft:
+        fails.append('loft not flush')
+    if top - walk != 3:
+        fails.append(f'roof top walk + {top - walk}')
+    if rail_in:
+        fails.append(f'railing missing at z {rail_in[:6]}')
+    if rail_out:
+        fails.append(f'railing blocks the loft at z {rail_out[:6]}')
+    print(f'stable: walk x {xs}, z {zr.start}..{zr.stop - 1} at {walk}: '
+          f'{"clear end to end" if not bad else f"BLOCKED {bad[:5]}"}; loft flush: '
+          f'{"yes" if loft else "NO"}; roof top {top} = walk + {top - walk}; railing (x {rx}) '
+          f'out along the loft z {min(opening)}..{max(opening)}, in on z {lo}..{hi} '
+          f'elsewhere: {"OK" if not (rail_in or rail_out) else "FAIL"}')
+    return fails
 
 
 def main():
     w, ground, info, own = build()
-    rows, wall = check_gaps()
+    fails = check_stable(w, info)
+    rows, wall, f2 = check_gaps(w, info)
     for r in rows:
         print('gap', *r)
     print('to curtain', wall)
+    fails += f2
+    print('checks:', 'ALL OK' if not fails else 'FAIL\n  ' + '\n  '.join(fails))
     render(w, iso('front-left', pitch=MAIN_PITCH), f'{OUT}/vision_iso.png', labels=main_labels(info, ground),
            scale=SCALE, clip=MAIN_CLIP,
-           title='Modular castle: one walled ward, free-standing buildings inside')
+           title='Modular castle: one walled ward, free-standing buildings inside, '
+                 'the short tower house built into the back curtain, the stable against '
+                 'the right curtain')
     render(w, iso('back-right'), f'{OUT}/vision_rear.png', labels=rear_labels(info, ground),
            scale=SCALE, clip=REAR_CLIP, title='Modular castle: from the back right')
     closeups(w, info)
+    wallhouse_closeup(w, info)
+    stable_closeup(w, info)
     style_sheet()
     materials_md(w, own)
 

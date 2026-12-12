@@ -45,7 +45,9 @@ STYLES (each style puts its accents in its own place; that is the rule)
 
 LAYOUT (v3, connections_and_foundations.md): one walled ward; curtain in the
 wall cells' outer edge rows, corner and interval towers, gatehouse in one
-segment; buildings free-standing inside (no walls join buildings).
+segment; buildings free-standing inside (no walls join buildings), except
+WALL-ATTACHED buildings (wall_attached / wall_tower_house): back wall in or
+against the curtain, the walk at their walk storey (catalog.md).
     Chapel / bell tower         primary on the BASE COURSE (two rows, tower
                                 and nave) and the BELL STAGE; secondary on the
                                 bell-stage sills.
@@ -74,7 +76,7 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import castle_site as S                     # noqa: E402
-from blockrender.world import chamfered, ring  # noqa: E402
+from blockrender.world import World as _World, chamfered, ring  # noqa: E402
 
 # ---------------------------------------------------------------- material list
 BODY = 'stone_bricks'
@@ -171,18 +173,28 @@ HALL_BUTT_H = 8             # buttress rows (stair cap on top)
 HALL_CHIMNEY_W = 4          # west stack x offset (local x 5), in line with the
                             # interiors thread's fire at x 5 (stated by the interiors thread)
 
-# Curtain and wall towers: connections_and_foundations.md (v4); all ESTIMATE.
-# kit.py is the canonical builder for the vision; outer_wall.py (connections
-# thread) draws the same v4 rules on flat ground with its own spiral-stair builders.
-WALL_THICK = 3              # curtain 3 thick, in the wall cell's outer edge rows (local 0..2)
+# Curtain and wall towers: connections_and_foundations.md (v5); all ESTIMATE
+# unless marked USER. kit.py is the canonical builder for the vision;
+# outer_wall.py (connections thread) draws the same rules on flat ground with
+# its own spiral-stair builders. Every depth below derives from WALL_THICK and
+# CORNER_IN / CORNER_OUT.
+WALL_THICK = 4              # USER (v5, over 3): curtain 4 thick, local rows 0..3 of the wall
+                            # cell's outer edge: row 0 parapet, rows 1..2 the walk, row 3 railing
+WALK_ROWS = (1, 2)          # the walk, 2 wide (local rows 1..2)
+RAIL_ROW = WALL_THICK - 1   # USER (v5): inner railing on the city-face row ...
+RAIL = TRIM_WALL           # ... a stone-brick wall block at walk level (g + 6)
+WALL_GAP = 2                # v5 (USER chose the lane cut to 2): clear from the wall's inner
+                            # face (and a corner tower's proud row) to any free building
+ZONE_FROM = WALL_THICK + WALL_GAP   # = 6: building zone on a wall side starts at local 6
 WALL_WALK = STOREY          # walk surface at g + 6 (one storey up)
 WALK_DOOR_H = 3             # walk passes through towers by 2-wide, 3-high doors
 BATTER_EVERY = 4            # plinths step out 1 every 4 rows going down
-CORNER_IN, CORNER_OUT = 3, 3   # v4: corner tower 7 x 7 at local -3..3 on both axes
-                               # (3 out, 1 row proud of the curtain's inner face)
+CORNER_IN, CORNER_OUT = WALL_THICK, 3   # v5: corner tower 8 x 8 at local -3..4 on both axes
+                               # (3 out, row 4 = 1 row proud of the curtain's inner face)
+CORNER_SIZE = CORNER_IN + CORNER_OUT + 1    # = 8
 INTERVAL_W = 5              # interval tower 5 wide (local 14..15 + 0..2 of the next cell)
-INTERVAL_OUT = 3            # ... 6 deep: local -3..2, projecting 3
-MAX_TOWER_GAP = 48          # v4: towers at most 48 apart, so a 3 x 3 ring needs corners only
+INTERVAL_OUT = 3            # ... 7 deep: local -3..3 (WALL_THICK - 1), projecting 3
+MAX_TOWER_GAP = 48          # v4/v5: towers at most 48 apart, so a 3 x 3 ring needs corners only
 TOWER_STOREYS = 2           # wall towers: walls to g + 11, deck at g + 12
 
 CHAPEL_TOWER = 7            # octagonal bell tower 7 x 7, chamfer 2
@@ -325,9 +337,13 @@ def turret(w, x0, z0, y0, p):
     S.spire(w, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y0 + TURRET_H, ROOF, SLATE, steep=2)
 
 
-def tower_house(w, cx0, cz0, g, p, size=TALL):
+def tower_house(w, cx0, cz0, g, p, size=TALL, door='-z'):
     """Tower house: accents on the QUOINS and the CROWN.
-    Storeys walk at g + 6k; the top two wall rows are the garret floor."""
+    Storeys walk at g + 6k; the top two wall rows are the garret floor.
+    door: the wall the 2-wide ground door is in: '-z' (front, centred;
+    default) or '-x' (left side wall, front half, at local z 1..2, so it
+    misses the chimney breast and the back third, which a wall-attached
+    tower house gives to the wall-walk)."""
     a, b = p['a'], p['b']
     W, D, H, n = size['W'], size['D'], size['H'], size['storeys']
     x0, z0 = cx0 + TOWER_OFF[0], cz0 + TOWER_OFF[1]
@@ -366,13 +382,24 @@ def tower_house(w, cx0, cz0, g, p, size=TALL):
     for z in side_z:
         slit(w, x0, g + WIN_UP, z, h=WIN_H)
         slit(w, x1, g + WIN_UP, z, h=WIN_H)
-    w.clear(xm - 1, g, z0, xm, g + 1, z0)
-    w.door(xm - 1, g, z0, DOOR, facing='-z', hinge='left')
-    w.door(xm, g, z0, DOOR, facing='-z', hinge='right')
-    w.put(xm - 1, g + 2, z0, FEATURE)
-    w.put(xm, g + 2, z0, FEATURE)
-    w.put(xm - 2, g + 2, z0 - 1, 'torch', wall='+z')
-    w.put(xm + 1, g + 2, z0 - 1, 'torch', wall='+z')
+    if door == '-z':
+        w.clear(xm - 1, g, z0, xm, g + 1, z0)
+        w.door(xm - 1, g, z0, DOOR, facing='-z', hinge='left')
+        w.door(xm, g, z0, DOOR, facing='-z', hinge='right')
+        w.put(xm - 1, g + 2, z0, FEATURE)
+        w.put(xm, g + 2, z0, FEATURE)
+        w.put(xm - 2, g + 2, z0 - 1, 'torch', wall='+z')
+        w.put(xm + 1, g + 2, z0 - 1, 'torch', wall='+z')
+        door_pt = (xm, g + 1, z0)
+    else:                                                  # '-x': left side wall
+        dz0 = z0 + 1
+        w.clear(x0, g, dz0, x0, g + 1, dz0 + 1)
+        w.door(x0, g, dz0, DOOR, facing='-x', hinge='right')
+        w.door(x0, g, dz0 + 1, DOOR, facing='-x', hinge='left')
+        w.put(x0, g + 2, dz0, FEATURE)
+        w.put(x0, g + 2, dz0 + 1, FEATURE)
+        w.put(x0 - 1, g + 2, dz0 + 2, 'torch', wall='+x')
+        door_pt = (x0, g + 1, dz0 + 1)
     # turrets on the chosen corners (they replace the quoins up there)
     feet = {'fl': (x0 - 1, z0 - 1), 'fr': (x1 - 1, z0 - 1),
             'bl': (x0 - 1, z1 - 1), 'br': (x1 - 1, z1 - 1)}
@@ -405,7 +432,7 @@ def tower_house(w, cx0, cz0, g, p, size=TALL):
         w.put(cx, ridge + 2, cz, TRIM_SLAB)
     return dict(
         at=(x0 + W / 2, top - 4, z0),
-        top=top, ridge=ridge, box=(x0, x1, z0, z1),
+        top=top, ridge=ridge, box=(x0, x1, z0, z1), g=g, door=door_pt,
         chimney=(cx, chim_z[0], chim_z[-1]), side_z=side_z,
         accents=[('Quoins ({A})', (x0, g + 6.5, z0), 'left'),
                  ('Crown = garret floor, top 2 rows ({A})', (x0 + W / 2, top + 0.5, z0),
@@ -623,7 +650,8 @@ _VEC = {'-z': (0, -1), '+z': (0, 1), '-x': (-1, 0), '+x': (1, 0)}
 def frame(cx0, cz0, side):
     """Local frame of a wall cell side: (u, d) -> (x, z), with u along the side
     (0..15 in the cell, increasing with x or z) and d the depth from the
-    cell's outer edge into the ward (0..2 is the curtain, negative is outside).
+    cell's outer edge into the ward (0..WALL_THICK-1 is the curtain, negative
+    is outside).
     Returns (to_xz, outward direction)."""
     if side == 'front':
         return (lambda u, d: (cx0 + u, cz0 + d)), '-z'
@@ -647,19 +675,23 @@ def _inside(x, z, boxes):
     return any(x0 <= x <= x1 and z0 <= z <= z1 for x0, x1, z0, z1 in boxes)
 
 
-def curtain(w, cx0, cz0, g, p, side='front', u0=0, u1=MOD_N - 1, skip=(), ground=None):
-    """Curtain segment on one side of wall cell (cx0, cz0): local rows 0..2
-    from the cell's outer edge (outer face on the cell edge), solid to the
-    walk at g + 6, 2-wide walk (local 1..2), field-side parapet with merlons
-    on even blocks, NO yard-side rail (v4: a rail would leave 1 clear). Accent A
-    ONLY on the coping. Columns u whose walk cell lies in a `skip` box
-    (towers, gatehouse) are left to that piece. With `ground`, builds its
-    own plinth / cut and batter."""
+def curtain(w, cx0, cz0, g, p, side='front', u0=0, u1=MOD_N - 1, skip=(), ground=None,
+            rail=True):
+    """Curtain segment on one side of wall cell (cx0, cz0): WALL_THICK (4)
+    rows from the cell's outer edge (local 0..3, outer face on the cell edge),
+    solid to the walk at g + 6. Row 0: field-side parapet with merlons on
+    even blocks; rows 1..2: the 2-wide walk; row 3 (RAIL_ROW): the inner
+    railing, a stone-brick wall block at walk level along the city face (v5,
+    USER). Accent A ONLY on the coping. Columns u whose walk cell lies in a
+    `skip` box (towers, gatehouse, buildings built into the wall) are left to
+    that piece. A building that opens onto the walk (an 'abut' building's
+    walk door or open loft) takes the railing out in front of that opening
+    itself (wall_attached), so build the curtain first. With `ground`, builds
+    its own plinth / cut and batter."""
     a = p['a']
     P, out = frame(cx0, cz0, side)
     walk = g + WALL_WALK
-    inward = _INV[out]
-    us = [u for u in range(u0, u1 + 1) if not _inside(*P(u, 1), skip)]
+    us = [u for u in range(u0, u1 + 1) if not _inside(*P(u, WALK_ROWS[0]), skip)]
     if ground is not None:
         foundation(w, ground, [P(u, d) for u in us for d in range(WALL_THICK)], g,
                    batter=_VEC[out])
@@ -676,19 +708,22 @@ def curtain(w, cx0, cz0, g, p, side='front', u0=0, u1=MOD_N - 1, skip=(), ground
             w.put(fx, walk + 2, fz, a['slab'])
         else:                                                 # crenel coping
             w.put(fx, walk + 1, fz, a['slab'])
+        if rail:
+            rx, rz = cols[RAIL_ROW]
+            w.put(rx, walk, rz, RAIL)                         # inner railing (v5)
     if not us:
         return dict(walk=walk, accents=[])
     um = us[len(us) // 2]
     mx, mz = P(um, 0)
+    rx, rz = P(um, RAIL_ROW)
+    wx, wz = P(um, WALK_ROWS[1])
     return dict(
-        at=(mx + 0.5, walk + 1, mz), walk=walk, us=us,
+        at=(mx + 0.5, walk + 1, mz), walk=walk, us=us, rail=(rx + 0.5, walk + 0.6, rz + 0.5),
         accents=[('Coping on merlons and crenels ({A})', (mx + 0.5, walk + 2.3, mz),
                   'right'),
-                 ('2-wide walk at g+6', (P(um, 2)[0] + 0.5, walk, P(um, 2)[1] + 0.5),
-                  'right'),
-                 ('No yard rail: walk open to the ward',
-                  ((P(um, WALL_THICK - 1)[0] + P(um, WALL_THICK)[0]) / 2 + 0.5, walk + 0.5,
-                   (P(um, WALL_THICK - 1)[1] + P(um, WALL_THICK)[1]) / 2 + 0.5), 'left'),
+                 ('2-wide walk at g+6 (rows 1..2)', (wx + 0.5, walk, wz + 0.5), 'right'),
+                 ('Inner railing: stone-brick wall on row 3', (rx + 0.5, walk + 0.6, rz + 0.5),
+                  'left'),
                  ('Cobble foot + plinth (field face)', (mx + 0.5, g + 0.5, mz), 'left')])
 
 
@@ -712,7 +747,7 @@ def _tower_shell(w, box, gb, n, ladder_wall):
 
 def _walk_door(w, P, u, g_wall):
     walk = g_wall + WALL_WALK
-    for d in (1, 2):
+    for d in WALK_ROWS:
         x, z = P(u, d)
         w.clear(x, walk, z, x, walk + WALK_DOOR_H - 1, z)
 
@@ -731,9 +766,10 @@ def interval_box(cx0, cz0, side):
 
 
 def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None):
-    """Corner tower 7 x 7 at a ward corner (v4): local -3..3 on both axes, so
-    it projects 3 outward on both faces and stands 1 row proud of the
-    curtain's inner face; only its inner corner block meets the ward.
+    """Corner tower 8 x 8 at a ward corner (v5): local -CORNER_OUT..CORNER_IN
+    = -3..4 on both axes, so it projects 3 outward on both faces and its row 4
+    stands 1 row proud of the curtain's inner face (row 3, the railing row);
+    only its inner corner block (4, 4) meets the ward.
     walls = two (cx0, cz0, side, end, g) entries: the curtain segments that
     meet here ('start' / 'end' = which end of that cell side). The tower
     stands from the lower g; n storeys above it (deck at g_low + 6n). The
@@ -778,7 +814,8 @@ def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None):
         P, _ = frame(cx, cz, sd)
         uf = CORNER_IN if en == 'start' else MOD_N - 1 - CORNER_IN    # tower face
         _walk_door(w, P, uf, gw)
-        dx_, dz_ = P(uf, 2)
+        st_ = 1 if en == 'start' else -1          # point on the door's face toward the run
+        dx_, dz_ = P(uf + 0.5 * st_, sum(WALK_ROWS) / 2)
         doors.append((dx_ + 0.5, gw + WALL_WALK + 1.5, dz_ + 0.5))
     # ground door, 1 wide, in the inner corner block; passage through the
     # proud wall row beside it to the landing (the ladder is elsewhere)
@@ -799,7 +836,7 @@ def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None):
     xc = (x0 + x1) / 2 + 0.5
     zc = (z0 + z1) / 2 + 0.5
     ox, oz = _VEC[out]
-    face = (xc + ox * 3.5, zc + oz * 3.5)
+    face = (xc + ox * CORNER_SIZE / 2, zc + oz * CORNER_SIZE / 2)
     return dict(
         at=(face[0], top - 3, face[1]), box=box, top=top, g=gb, doors=doors,
         ground_door=(lx + 0.5, gb + 1, lz + 0.5), lane=step_in,
@@ -813,8 +850,9 @@ def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None):
 
 def interval_tower(w, cx0, cz0, side, g, p, ground=None, g_next=None):
     """Interval tower on the seam after cell (cx0, cz0) along `side`: 5 wide
-    (local 14..15 of this cell + 0..2 of the next), 6 deep (local -3..2,
-    projecting 3; its inner face flush with the curtain's inner face). Walls
+    (local 14..15 of this cell + 0..2 of the next), 7 deep (local
+    -3..WALL_THICK-1 = -3..3, projecting 3; its inner face flush with the
+    curtain's inner face, so the railing runs up to it). Walls
     to g + 11, deck at g + 12 with plain merlons. The walk passes through
     2 x 3 doors on both sides; ground door on the ward side. Accents: A on
     the DOOR SURROUNDS (walk doors and ground door), B on a STRING COURSE at
@@ -883,6 +921,171 @@ def interval_tower(w, cx0, cz0, side, g, p, ground=None, g_next=None):
 
 
 # ---------------------------------------------------------------- chapel
+# ---------------------------------------------------------------- wall-attached buildings
+# A building whose back stands in or against the curtain instead of free in
+# the ward (catalog.md, "Wall-attached buildings"). Reusable by any module
+# (short tower house here; the stable thread's stable next).
+WALL_MODES = {'into': 0, 'abut': WALL_THICK}   # depth d of the building's back wall
+ATTACH_ROT = {'back': (1, 0, 0, 1), 'front': (-1, 0, 0, -1),    # (a, b, c, e): canonical
+              'right': (0, 1, -1, 0), 'left': (0, -1, 1, 0)}    # (x, z) -> (ax + bz, cx + ez)
+
+
+def wall_attached_g(g_wall, walk_storey=1):
+    """Walking level g of a wall-attached building so that its storey
+    `walk_storey` walks at the curtain's walk (g_wall + 6). walk_storey=1
+    (default) puts g at the curtain's own g, the first floor on the walk."""
+    return g_wall + WALL_WALK - STOREY * walk_storey
+
+
+def _attach_map(cx0, cz0, side, u0, W, D, mode):
+    """Block map canonical (x, z) -> world (x, z), and the rotation."""
+    P, _ = frame(cx0, cz0, side)
+    d0 = WALL_MODES[mode]
+    flip_u = side in ('front', 'right')
+
+    def f(x, z):
+        u = u0 + (W - 1 - x if flip_u else x)
+        return P(u, d0 + D - 1 - z)
+    return f, ATTACH_ROT[side]
+
+
+def wall_attached_box(cx0, cz0, side, u0, W, D, mode='into'):
+    """World footprint (x0, x1, z0, z1) of a W x D wall-attached building on
+    `side` of wall cell (cx0, cz0), spanning local u0 .. u0 + W - 1 along the
+    side (it may run past 15 into the next cell). mode 'into': back wall on
+    the curtain's field face (local d 0 .. D-1; it replaces the curtain rows
+    there, so pass this box in the curtain's `skip`), so it protrudes
+    D - WALL_THICK into the plot. mode 'abut': back wall against the inner
+    face (d WALL_THICK .. D + WALL_THICK - 1 = 4 .. D+3); the curtain stays
+    whole."""
+    f, _ = _attach_map(cx0, cz0, side, u0, W, D, mode)
+    return _bbox([f(0, 0), f(W - 1, D - 1)])
+
+
+def _rot_dir(v, rot):
+    if v not in _VEC:
+        return v
+    a, b, c, e = rot
+    dx, dz = _VEC[v]
+    r = (a * dx + b * dz, c * dx + e * dz)
+    return next(k for k, vv in _VEC.items() if vv == r)
+
+
+def wall_attached(w, cx0, cz0, side, u0, g_wall, build, W, D, mode='into',
+                  walk_storey=1, walk_door=True, ground=None, rail_gap=None):
+    """Build a wall-attached building.
+
+    Inputs: the wall cell (cx0, cz0) and its curtain `side`; u0, the first
+    local column along that side; g_wall, that curtain segment's g (walk at
+    g_wall + 6); `build(tw, g)`, a builder that draws the building into a
+    scratch World in CANONICAL orientation: footprint x 0..W-1, z 0..D-1,
+    ward face (front) at z = 0, back wall (curtain side) at z = D-1, ground
+    walking level g, returning an info dict in those coordinates. The kit
+    turns it so the back faces the curtain (a rotation, so doors, stairs and
+    chimneys keep their hands; the canonical +x / -x walls become the two
+    walls along the curtain's run).
+
+    What it does: g = wall_attached_g(g_wall, walk_storey), so storey
+    `walk_storey` floors at the walk; with `ground`, a foundation under the
+    footprint (cut / plinth, batter on the field side). mode 'into': the
+    building replaces the curtain over its width (build the curtain with
+    wall_attached_box in `skip`), its back wall is the field face and the
+    walk runs THROUGH the walk storey: 2 x 3 walk doors in both end walls on
+    the walk rows (local d 1..2). mode 'abut': the curtain stays whole; one
+    2 x 3 door from the walk into the back wall at walk level (walk_door=
+    False for low buildings whose roof stays under the walk, like a lean-to).
+
+    Railing (v5): the curtain's inner railing (row 3, at the walk) would stand
+    between the walk and anything an 'abut' building opens onto it, so the
+    kit takes it out there: in front of the 2 x 3 walk door, and over
+    `rail_gap` = (xa, xb), a canonical x range of the building that is open
+    to the walk (the stable's hay loft between its gable ends). Build the
+    curtain before the building. Elsewhere the railing stays, also along a
+    building whose roof stays under the walk. 'into' buildings replace the
+    railing row with their own walls; the walk doors in their end walls are
+    on the walk rows 1..2, beside it.
+    Returns the builder's info with every point turned into world
+    coordinates, plus box, g, walk, walk_doors and mode."""
+    g = wall_attached_g(g_wall, walk_storey)
+    walk = g_wall + WALL_WALK
+    tw = _World()
+    info = build(tw, g) or {}
+    doors = []
+    if walk_door and mode == 'into':
+        for x in (0, W - 1):                       # walk rows d 1..2 -> z D-2, D-3
+            tw.clear(x, walk, D - 1 - 2, x, walk + WALK_DOOR_H - 1, D - 1 - 1)
+            doors.append((x + 0.5, walk + 1.5, D - 1 - 1.0))
+        for x in range(0, W):                      # walk floor solid through the storey
+            for z in (D - 3, D - 2):
+                if tw.get(x, walk - 1, z) is None:
+                    tw.put(x, walk - 1, z, FLOOR_MAT)
+    elif walk_door:
+        xm = W // 2
+        tw.clear(xm - 1, walk, D - 1, xm, walk + WALK_DOOR_H - 1, D - 1)
+        doors.append((xm, walk + 1.5, D - 0.5))
+    f, rot = _attach_map(cx0, cz0, side, u0, W, D, mode)
+    a, b, c, e = rot
+    box = _bbox([f(0, 0), f(W - 1, D - 1)])
+    if ground is not None:
+        foundation(w, ground, [(x, z) for x in range(box[0], box[1] + 1)
+                               for z in range(box[2], box[3] + 1)], g,
+                   batter=_VEC[frame(cx0, cz0, side)[1]])
+    for (x, y, z), blk in tw.items():
+        props = dict(blk.props)
+        for k in ('facing', 'wall'):
+            if k in props:
+                props[k] = _rot_dir(props[k], rot)
+        if 'axis' in props and b != 0:
+            props['axis'] = {'x': 'z', 'z': 'x'}.get(props['axis'], props['axis'])
+        if 'corner' in props:
+            props['corner'] = (props['corner'][0], _rot_dir(props['corner'][1], rot))
+        X, Z = f(x, z)
+        w.put(X, y, Z, blk.name, **props)
+
+    def pt(q):
+        x, y, z = q
+        X, Z = f(0, 0)
+        dx, dz = x - 0.5, z - 0.5
+        return (X + a * dx + b * dz + 0.5, y, Z + c * dx + e * dz + 0.5)
+    out = dict(info)
+    for k in ('at', 'door'):
+        if k in out and out[k] is not None:
+            out[k] = pt(out[k])
+    out['accents'] = [(t.replace('+x wall', 'side wall'), pt(q) if q else q, sd)
+                      for t, q, sd in info.get('accents', [])]
+    # railing out in front of what opens onto the walk ('abut' only)
+    rail_open = []
+    if mode == 'abut':
+        xs = set()
+        if walk_door:
+            xs |= {W // 2 - 1, W // 2}
+        if rail_gap is not None:
+            xs |= set(range(rail_gap[0], rail_gap[1] + 1))
+        for x in sorted(xs):
+            X, Z = f(x, D)                         # canonical z D = curtain row d0 - 1
+            b = w.get(X, walk, Z)
+            if b is not None and b.name == RAIL:
+                w.remove(X, walk, Z)
+            rail_open.append((X, Z))
+    out.update(box=box, g=g, walk=walk, walk_doors=[pt(q) for q in doors], mode=mode,
+               side=side, rail_open=rail_open)
+    return out
+
+
+def wall_tower_house(w, cx0, cz0, side, u0, g_wall, p, size=SHORT, mode='into',
+                     walk_storey=1, door='-z', ground=None):
+    """Tower house attached to the curtain (wall_attached): back wall on the
+    curtain, ground door into the ward ('-z' = the ward face, '-x' = the side
+    wall to the left as seen from the ward), chimney on the canonical +x
+    side wall (never the curtain side). With the default mode 'into' and
+    walk_storey 1 the tower stands at the curtain's g and the walk passes
+    through its first floor; the crown and turrets stay above the parapet."""
+    def build(tw, g):
+        return tower_house(tw, -TOWER_OFF[0], -TOWER_OFF[1], g, p, size, door=door)
+    return wall_attached(w, cx0, cz0, side, u0, g_wall, build, size['W'], size['D'],
+                         mode=mode, walk_storey=walk_storey, ground=ground)
+
+
 def chapel(w, cx0, cz0, g, p):
     """Chapel with octagonal bell tower: accents on the BASE COURSE and the
     BELL STAGE."""
