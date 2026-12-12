@@ -9,7 +9,7 @@ Nine working rooms (Minecraft Bedrock), fitted into the castle kit:
     gatehouse         +6   armory           (upper floor, 11 x 5 inside)
     workshop range    0    loom and fabric room   (NEW module, 13 x 8)
                       +6   cartography room
-    kitchen           0    kitchen + automatic smoker bank (NEW, 12 x 8, loft)
+    kitchen           0    kitchen + one automatic smoker (NEW, 12 x 8, loft)
     stable            0    8 stalls, tack room, hay loft (NEW, 21 x 13, two cells)
 
 The tower houses reuse interiors.py (shell, 2-block floors, newel stair,
@@ -182,9 +182,9 @@ INGREDIENTS = ['blaze_powder', 'nether_wart', 'glowstone', 'redstone', 'gunpowde
 def room_potion(w, t, F, top):
     """Potion room (+6 short). Front-right counter by the stair, ingredient
     barrels along the back wall, cauldron beside the counter."""
-    for ix in (3, 4, 5):                                      # counter with 3 brewing stands;
-        P(w, t, ix, F, 0, 'polished_deepslate')               # (3, 0) also guards the stair
-        P(w, t, ix, F + 1, 0, 'brewing_stand')
+    for ix in (3, 4, 5):                                      # counter; (3, 0) also guards the stair
+        P(w, t, ix, F, 0, 'polished_deepslate')
+    P(w, t, 4, F + 1, 0, 'brewing_stand')                     # one brewing stand, mid-counter
     P(w, t, 5, F, 1, 'cauldron', level=3, fill='water')       # water cauldron at the counter end
     for n, name in enumerate(INGREDIENTS):                    # ingredient barrels, back wall,
         P(w, t, n + 1, F, 5, 'barrel')                        # labels on their fronts
@@ -193,7 +193,7 @@ def room_potion(w, t, F, top):
     frame_on(w, t, 0, F + 1, 5, '+z', 'bottle')               # never pairs with a chest)
     P(w, t, 2, F, 3, 'lectern')                               # recipe book, at the stair head
     lantern(w, t, 3, F, 3)
-    return [it('3 brewing stands on a deepslate counter', (4, 1.5, 0), 'right', True),
+    return [it('Brewing stand on a deepslate counter', (4, 1.5, 0), 'right', True),
             it('Counter end guards the stair', (3, 0.5, 0), 'right', only='cut'),
             it('Water cauldron (fill bottles)', (5, 1, 1), 'right', True),
             it('5 ingredient barrels, item-frame labels (open from the top)', (3, 1, 5),
@@ -317,12 +317,14 @@ def gatehouse_armory(w, cx0, cz0, g, p):
     return t, F, items, info
 
 
+ARMOR_STANDS = (4, 6)     # ESTIMATE: pair flanking the back-wall centre (ix 5)
+
+
 def room_armory(w, t, F):
     """Armory (gatehouse +6, interior 11 x 5: ix 0..10, iz 0..4)."""
-    for ix in range(1, 7):                                    # 6 armour stands, one per set
-        P(w, t, ix, F, 4, 'armor_stand', facing='-z')
-    for ix, col in ((2, 'red_banner'), (4, 'blue_banner'), (6, 'red_banner')):
-        P(w, t, ix, F + 3, 4, col, wall='+z')                 # shield / heraldry display
+    for ix in ARMOR_STANDS:                                   # a symmetric pair of armour
+        P(w, t, ix, F, 4, 'armor_stand', facing='-z')         # stands, flanking the wall centre
+        P(w, t, ix, F + 3, 4, 'red_banner', wall='+z')        # banner above each stand
     weapons = ['sword', 'sword', 'bow', 'crossbow', 'trident', 'trident']
     for n, (iz, y) in enumerate([(2, F + 2), (3, F + 2), (4, F + 2), (2, F + 1), (3, F + 1),
                                  (4, F + 1)]):
@@ -342,8 +344,8 @@ def room_armory(w, t, F):
         P(w, t, 10, F, iz, 'chest', facing='-x')              # spare-gear double chest
     lantern(w, t, 3, F, 2)
     lantern(w, t, 8, F, 2)
-    return [it('6 armour stands, one per set', (3.5, 1.6, 4), 'left', True),
-            it('Banners: shield / heraldry display', (4, 2.6, 4), 'right'),
+    return [it('Armour stands: a pair flanking the back-wall centre', (4, 1.6, 4), 'left', True),
+            it('Banner above each stand', (6, 3.4, 4), 'right', only='cut'),
             it('Weapon rack: item frames (swords, bows, crossbow, tridents)', (0, 2.5, 3), 'left'),
             it('Spare-gear double chest + labels', (0, 1, 0.5), 'left', True),
             it('Smithing table', (2, 1, 0), 'left', True),
@@ -458,8 +460,7 @@ DYES = ['dye_red', 'dye_blue', 'dye_yellow', 'dye_green']
 
 def room_loom(w, t, F):
     """Loom and fabric room (workshop ground floor, inside 11 x 6)."""
-    for ix in (2, 3, 4):
-        P(w, t, ix, F, 0, 'loom', facing='+z')                # 3 looms on the front wall
+    P(w, t, 3, F, 0, 'loom', facing='+z')                     # one loom on the front wall
     P(w, t, 0, F, 0, 'cauldron', level=3, fill='water')       # Bedrock: dye leather armour
     for n, iz in enumerate(range(1, 5)):                      # banner display wall
         P(w, t, 0, F + 3, iz, 'red_banner' if n % 2 == 0 else 'blue_banner', wall='-x')
@@ -479,7 +480,7 @@ def room_loom(w, t, F):
         P(w, t, ix, F, iz, f'{c}_carpet')
     lantern(w, t, 3, F, 2)
     lantern(w, t, 8, F, 3)
-    return [it('3 looms', (3, 1, 0), 'left', True),
+    return [it('Loom', (3, 1, 0), 'left', True),
             it('Water cauldron (Bedrock: dye leather armour)', (0, 1, 0), 'left', True),
             it('Banner display wall', (0, 3, 2.5), 'left'),
             it('Carpet sampler', (4.5, 0.1, 2.5), 'left'),
@@ -532,9 +533,10 @@ def room_cartography(w, t, F):
 # ================================================================ kitchen
 KITCHEN = dict(W=12, D=8, H=K.STOREY)        # ESTIMATE (brief): 1 storey + loft under the roof
 KITCHEN_OFF = (2, 2)                         # ESTIMATE: in its cell; garden behind
-SMOKERS = (2, 3, 4, 5)                       # ix of the 4 automatic smokers
+SMOKERS = (3,)                               # ix of the one automatic smoker column
 BANK_IZ = 3                                  # smoker row (iz); output chests at iz 2, fuel row iz 4
 KITCHEN_DOOR = 7                             # ix of the front and back doors
+HEARTH_IZ = 2                                # the one campfire in the chimney breast (iz 2..3)
 
 
 def kitchen(w, cx0, cz0, g):
@@ -552,9 +554,9 @@ def kitchen(w, cx0, cz0, g):
             w.put(t.x1, y, t.Z(iz), 'stone_bricks')
         w.put(t.x1, top + 2, t.Z(iz), K.TRIM_SLAB)
         P(w, t, t.IW - 1, top + 2, iz, K.TRIM_SLAB)
-        for y in (F, F + 1):
-            w.remove(*t.at(t.IW - 1, y, iz))
-        P(w, t, t.IW - 1, F, iz, 'campfire')                  # cooking fire
+    for y in (F, F + 1):                                      # 1-wide fireplace in the breast
+        w.remove(*t.at(t.IW - 1, y, HEARTH_IZ))
+    P(w, t, t.IW - 1, F, HEARTH_IZ, 'campfire')               # one cooking fire
     items = room_kitchen(w, t, F)
     # loft: ladder up the left wall through a hole in the slab
     lx, lz = 0, t.ID - 1
@@ -584,14 +586,13 @@ def kitchen(w, cx0, cz0, g):
     w.put(dx, g, gz0, 'oak_fence_gate', facing='-z')
     for z in range(t.z1 + 1, gz0):
         w.put(dx, g - 1, z, 'dirt_path')
-    w.put(cx0 + 14, g, cz0 + 10, 'composter', level=2, fill='compost')
     return t, items, dict(garden=(gx0, gx1, gz0, gz1), loft=loft, ladder=(lx, lz))
 
 
 def room_kitchen(w, t, F):
     """Kitchen (interior 10 x 6: ix 0..9, iz 0..5)."""
     b = BANK_IZ
-    for ix in SMOKERS:                                        # automatic smoker bank
+    for ix in SMOKERS:                                        # automatic smoker column
         P(w, t, ix, F + 1, b, 'smoker', facing='-z', lit=True)
         P(w, t, ix, F + 2, b, 'hopper', facing='down')        # input hopper on top
         P(w, t, ix, F + 3, b, 'chest', facing='-z')           # raw-food chest on it
@@ -600,13 +601,12 @@ def room_kitchen(w, t, F):
         P(w, t, ix, F + 1, b + 1, 'hopper', facing='-z')      # fuel hopper into the back (side)
         P(w, t, ix, F + 2, b + 1, 'chest', facing='+z')       # fuel chest on it
         P(w, t, ix, F, b + 1, 'stone_bricks')                 # plinth under the fuel hopper
-    # left counter: water-cauldron sink, 2 manual smokers, counter slabs
+    for ix in (SMOKERS[0] - 1, SMOKERS[0] + 1):               # prep counter either side
+        P(w, t, ix, F, b, 'spruce_slab', half='top')
+    # left counter: water-cauldron sink, then a run of counter slabs
     P(w, t, 0, F, 0, 'cauldron', level=3, fill='water')
-    P(w, t, 0, F, 1, 'spruce_slab', half='top')
-    P(w, t, 0, F, 2, 'smoker', facing='+x', lit=True)
-    P(w, t, 0, F, 3, 'smoker', facing='+x')
-    P(w, t, 0, F, 4, 'spruce_slab', half='top')
-    P(w, t, 0, F + 1, 4, 'campfire')                          # second campfire on the counter end
+    for iz in (1, 2, 3, 4):
+        P(w, t, 0, F, iz, 'spruce_slab', half='top')
     # long serving table with a bench
     for iz in (1, 2, 3, 4):
         P(w, t, 6, F, iz, 'spruce_slab', half='top')
@@ -619,15 +619,16 @@ def room_kitchen(w, t, F):
     P(w, t, 8, F, 5, 'hay_block')
     lantern(w, t, 3, F, 1)
     lantern(w, t, 8, F, 2)
-    return [it('Input chest (raw food) on a hopper pointing DOWN', (3, 3.9, b), 'left', True),
-            it('4 smokers, raised 1 (smoker at floor + 1)', (2, 1.5, b), 'left', True, only='cut'),
-            it('Output chests (cooked food)', (2, 0.9, b - 1), 'left', True),
-            it('Fuel chest on a hopper into the smoker side (back)', (5, 2.9, b + 1), 'right', True),
-            it('Service aisle behind the bank (fuel)', (6.5, 0, 5), 'right', only='plan'),
+    s = SMOKERS[0]
+    return [it('Input chest (raw food) on a hopper pointing DOWN', (s, 3.9, b), 'left', True),
+            it('Smoker, raised 1 (smoker at floor + 1)', (s, 1.5, b), 'left', True, only='cut'),
+            it('Output chest (cooked food)', (s, 0.9, b - 1), 'left', True),
+            it('Fuel chest on a hopper into the smoker side (back)', (s, 2.9, b + 1), 'right', True),
+            it('Prep counter either side of the smoker', (s + 1, 1, b), 'right'),
+            it('Service aisle behind the smoker (fuel)', (4.5, 0, 5), 'right', only='plan'),
             it('Water cauldron = sink', (0, 1, 0), 'left', True),
-            it('2 manual smokers in the counter', (0, 1, 2.5), 'left', True),
-            it('Campfire on the counter end', (0, 1.4, 4), 'left', True, only='plan'),
-            it('Hearth: 2 campfires under the chimney', (9, 0.5, 2.5), 'right', True),
+            it('Counter (spruce top slabs)', (0, 1, 2.5), 'left'),
+            it('Hearth: one campfire under the chimney', (9, 0.5, HEARTH_IZ), 'right', True),
             it('Long serving table + bench', (6, 1, 1.5), 'right'),
             it('Cake', (6, 1.5, 2), 'right', True, only='plan'),
             it('Composter', (9, 1, 0), 'right', True, only='plan'),
@@ -855,7 +856,7 @@ def check_smokers(w, t, F):
     """Hopper rules (Java and Bedrock): a hopper pulls from the container
     above it and pushes toward its spout. Into a smoker: from the top =
     input slot, from a side = fuel slot; a hopper under the smoker pulls the
-    output. Checks every smoker of the bank."""
+    output. Checks every smoker in SMOKERS (now one)."""
     def b(p):
         return w.blocks.get(p)
     lines, bad = [], []

@@ -184,7 +184,7 @@ def main():
     lines += ln
     bad += b
     sl, sb = R.check_smokers(w, t, G)
-    lines += ['Smoker bank (hopper directions):'] + sl
+    lines += ['Automatic smoker (hopper directions):'] + sl
     bad += sb
     gx0, gx1, gz0, gz1 = kinfo['garden']
     garden = [R.it('Kitchen garden: wheat, carrots, potatoes, beetroot on farmland',
@@ -194,7 +194,7 @@ def main():
               R.it('Back door to the garden', (R.KITCHEN_DOOR, 1, 6.4), 'right')]
     title = 'Kitchen + smokehouse (new module)'
     plan(w, t, G, items, 'kitchen', title, extra_y=1,
-         note='Cut at floor +3 so the raw-food input chests on top of the bank show. '
+         note='Cut at floor +3 so the raw-food input chest on top of the smoker shows. '
               'The hopper stack is drawn in rooms_kitchen_smoker_section.png.')
     cuts.append((cut(w, t, G, items + garden, 'kitchen', title, scale=KITCHEN_CUT_SCALE), title))
     smoker_section(w, t)
@@ -227,7 +227,7 @@ def main():
 def smoker_section(w, t):
     """Side section through one smoker column, looking -x: the stack chest /
     hopper / smoker / hopper / chest and the fuel hopper behind."""
-    ix = R.SMOKERS[1]
+    ix = R.SMOKERS[0]
     x = t.X(ix)
     F = G
     b = R.BANK_IZ
