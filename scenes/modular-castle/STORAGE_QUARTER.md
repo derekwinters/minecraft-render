@@ -1,0 +1,214 @@
+# Storage quarter: the old vault split into 8 store houses for copper golems
+
+The single-hall vault (`STORAGE_VAULT.md`) keeps the old layout sheet in one
+32 x 48 room. Copper golems got lost when they had to sort a vault that big.
+This alternative splits the same layout into **8 store houses, one per isle
+(material group)**. Each house holds **2 walled golem cells**, and each cell
+has 1 golem, 1 copper input chest and up to 8 target double chests on one
+level. Every slot code, title and frame item from the sheet is kept
+(`vault_plan.py`), so the old layout sheet still applies.
+
+- Scene: `storage_quarter.py`. It imports the slot data (`vault_plan.py`), the
+  stone options (`vault_palettes.py`) and the plan helpers
+  (`storage_vault.py`).
+- Run: `python -m blockrender scenes/modular-castle/storage_quarter.py`
+- Renders (`out/`):
+  - `storage_quarter_B_iso`, `_A_iso`: the whole quarter. House 1 is shown with its roof off.
+  - `_B_cut`, `_A_cut`: close-up of house 1 with the roof off.
+  - `_plan`: top-down plan of the quarter.
+  - `_plan_buildings_1-4`, `_plan_buildings_5-8`: each house with every slot code, plus its slot table.
+- New library blocks (generic): `copper_chest` (chest shape) and
+  `copper_golem` (a small stand-in figure, about 1.3 blocks tall).
+
+## Copper golem rules (RESEARCH) and the design rules they lead to
+
+Copper golem behaviour (RESEARCH, from player reports and wiki notes; check in
+your Bedrock version):
+
+1. A golem takes items, up to 16 at a time, from a **copper chest**. It
+   carries them to a **plain chest that already holds that item**. If no
+   chest holds the item, it uses an **empty** chest.
+2. It only uses copper chests as sources and plain chests as targets. It
+   **ignores barrels, trapped chests, ender chests and shulker boxes**.
+3. It searches about **32 blocks horizontally and 8 blocks vertically**.
+4. In practice it checks about **10 chests per trip** and then starts again.
+   In big rooms, players see golems "stuck" re-checking the same chests.
+   That matches what happened in the old vault.
+
+Design rules used here (ESTIMATE, based on the above):
+
+- **One golem cell = at most ~8-10 target double chests + 1 copper input
+  chest, on one level, fully walled.** Here a cell is 8 double chests, or 6
+  in the two old stair bays.
+- **Cells are separated by solid walls**: a 2-thick partition inside a house,
+  and the house walls and lanes between houses. Golems cannot path from one
+  cell to another, even though every cell is within 32 blocks of others.
+- **No cells stacked vertically.** Every cell is on the ground storey, and
+  there are no golem chests in the roof space or in a loft. The rule is that
+  cells must be at least 9 rows apart vertically; here there is only one level.
+- **Barrels for anything that must not be golem-sorted.** Golems ignore
+  barrels, so the 2 barrels over each double chest are manual overflow. The
+  drop-off at the lane mouth is also barrels.
+- **The golem stays in its cell.** Each cell has its own door.
+  ESTIMATE: mobs like this do not open wooden doors. If a golem ever gets
+  out, swap to an iron door with a button.
+- **The copper input chest sits in the wall between the vestibule and the
+  cell.** The player fills it from the vestibule without entering the cell,
+  and the golem empties it from inside. A Bedrock chest opens with a block
+  above it, and from any side. The item frame above it on the vestibule side
+  is only for the player.
+- **Open slots stay as empty chests.** An item that no chest holds yet goes
+  into an empty chest, so the Open slots catch new items for that group.
+
+The golems only move items out of copper chests. The **player still has to
+carry each item to the right house** (the drop-off barrels are for loot you
+have not sorted yet). A later idea, not built: a hopper/redstone item-sorter
+hub at the lane mouth that sends items to each house's copper chests by
+minecart or water stream.
+
+## Layout
+
+Coordinates: x runs across the quarter's front (left to right), and z runs
+from the entrance (z = 0) into the quarter. Each house is drawn in its own
+frame and turned to face the lane. In that frame, u runs across the house's
+front (left to right) and v runs from the lane inward.
+
+- **Quarter: 2 x 4 plots (32 x 64).** A 4-wide lane runs at x 14..17 from
+  the front to the back. Isles 1-4 stand on the left side, front to back
+  (doors face +x). Isles 5-8 stand on the right side, front to back (doors
+  face -x). The sheet pairs 1-5, 2-6, 3-7 and 4-8 face each other across the
+  lane, as they faced each other across the old hall.
+- **Store house** on each 16 x 16 plot:
+  - Plot rows v 0..1 are its half of the lane.
+  - The house is 14 x 14 (u 1..14, v 2..15). The back wall stands in the
+    plot's edge row.
+  - The 1-row strips at the sides make 2-wide gravel seam paths between
+    neighbouring houses.
+- **Inside, from the lane inward:**
+  - 2-wide door (u 7..8), as in the catalog.
+  - Vestibule, 2 deep (v 3..4).
+  - Cell wall (v 5), with the 2 copper input chests (u 5 and 10, next to the
+    door) and the 2 cell doors (u 3 and 12).
+  - The 2 cells (v 6..14). Cell A is at u 2..6 and cell B at u 9..13. The
+    2-thick partition between them is at u 7..8.
+- **A cell** is laid out like 2 bays of the old isle: a chest column on the
+  left and one on the right, with a 3-wide aisle between them. Bay
+  (2k-1) is nearer the cell door and bay 2k is further in, with a
+  1-block frame pilaster between them.
+  - L (sec 1, 3) is always the left wall as you walk into the cell.
+  - sec 1/2 are nearer the cell door and sec 3/4 further in, as on the sheet.
+- **Each slot** is one stack of blocks in the chest column:
+  - floor row: 1 double chest (the golem target);
+  - row g+1: 2 barrels (manual overflow);
+  - frame band at g+2: the item frame with the sheet's frame item, on the
+    aisle side;
+  - trim cornice at g+3.
+- **Colour code:** the isle's accent stairs form an upside-down lintel over
+  the door. The same stairs make a band in both gables, so you can see the
+  colour from the lane and from outside the quarter.
+- **Drop-off:** 2 x 2 barrel stacks on each side of the lane mouth
+  (z 0..1), with lanterns on top.
+
+## Dimensions
+
+| Name | Value | Source |
+|---|---|---|
+| Plot | 16 x 16 | USER |
+| Quarter | 2 x 4 plots = 32 (x) x 64 (z) | ESTIMATE |
+| Lane | 4 wide (2 yard rows of each facing plot), x 14..17 | ESTIMATE |
+| Seam paths | 2 wide, gravel, between houses | CATALOG (connections 8: shared 2-wide path) |
+| House | 14 x 14, u 1..14, v 2..15 (back wall in the edge row) | ESTIMATE |
+| Walls | 1 thick, base course at g in wall_base | ESTIMATE |
+| Storey | floor slab 2 (g-2, g-1), 4 clear (g..g+3), ceiling slab 2 (g+4, g+5) | USER (2-thick floors) + CATALOG |
+| Roof | pitched deepslate-tile stairs, ridge front to back, 8 courses, 1 eaves overhang at the sides and front, none at the back | CATALOG (deepslate-tile roofs) / ESTIMATE |
+| Loft | none (the roof space has no chests, so the vertical rule holds) | ESTIMATE |
+| Door | 2 wide (u 7..8), 2 high, trim surround | CATALOG (door slot 7-8) |
+| Vestibule | 2 deep (v 3..4), full width | ESTIMATE |
+| Cell wall | v 5: copper chests at u 5 / 10, cell doors at u 3 / 12 | ESTIMATE |
+| Cells per house | 2 (A = bays 1+2, B = bays 3+4) | ESTIMATE (brief) |
+| Cell | 5 wide (chest 1 + aisle 3 + chest 1) x 9 deep | ESTIMATE (vault aisle kept) |
+| Partition between cells | 2 thick, full height to the ceiling slab | ESTIMATE |
+| Target chests per cell | 8 double chests (6 in cells 2.B and 3.B) | ESTIMATE (golem rule) |
+| Slot | 1 double chest (floor) + 2 barrels above + item frame on the band | ESTIMATE |
+| Bay divider | 1-block frame pilaster, g..g+2 | ESTIMATE (vault) |
+| Frame band / cornice | g+2 / g+3 | ESTIMATE (vault) |
+| Accent lintel | 4 upside-down accent stairs over the door, 1 out from the wall, g+3 | SHEET (accent) / ESTIMATE |
+| Gable accent band | 4 accent stairs in both gables at g+7 | ESTIMATE |
+| Windows | 2-high panes either side of the door (u 4, 11) | ESTIMATE |
+| Golem | 1 per cell, drawn mid-aisle (it walks about) | ESTIMATE |
+| Lights | 2 hanging lanterns per cell aisle, 2 in the vestibule, torches by the door | ESTIMATE |
+| Drop-off | barrels 2 long x 2 high on each side of the lane mouth | ESTIMATE |
+
+Scene placement only: the walking level is g = 2.
+
+## Slot-to-building mapping
+
+| House (plot) | Isle / accent | Cell A (bays) | Cell B (bays) | Notes |
+|---|---|---|---|---|
+| 1 (left, row 1) | Ores, Copper & Redstone / waxed cut copper | 1.1 Metals & Gems, 1.2 Copper | 1.3 Redstone, 1.4 Overflow | 1.4.3, 1.4.4 Open |
+| 2 (left, row 2) | Stone & Deepslate / deepslate tile | 2.1 Stone, 2.2 Deepslate | 2.3 Granite/Diorite/Andesite, 2.4 Overflow | 2.4 has 2 slots (old stair bay): its free L wall holds barrels; 6 targets in cell B |
+| 3 (left, row 3) | Timber / cherry | 3.1 Common Woods, 3.2 Biome Woods | 3.3 Special Woods, 3.4 Nether Woods | 3.4 has 2 slots (old stair bay): its free R wall holds barrels; 6 targets in cell B |
+| 4 (left, row 4) | Earth, Sand & Plants / sulfur brick | 4.1 Dirt & Clay, 4.2 Sand | 4.3 Cave & Cold, 4.4 Plants | |
+| 5 (right, row 1) | Farming & Ocean / prismarine brick | 5.1 Crops, 5.2 Animals & Ocean | 5.3 Overflow, 5.4 Open | cell B is mostly Open |
+| 6 (right, row 2) | Colored Blocks / lime concrete | 6.1 Wool, 6.2 Concrete & Terracotta | 6.3 Glass, 6.4 Open | |
+| 7 (right, row 3) | Nether, End & Mob Drops / red nether brick | 7.1 Nether, 7.2 Nether & End | 7.3 Mob Drops, 7.4 Open | |
+| 8 (right, row 4) | Travel, Utility & Decor / purple concrete | 8.1 Travel, 8.2 Utility & Decor | 8.3 Storage, 8.4 Open | |
+
+All 124 slots are kept with their codes, titles and frame items. None was
+dropped. Open and overflow slots stay as golem chests: Open ones catch new
+items, and "Extra ..." ones take the same item as their main chest. The full
+list per house is on the building sheets.
+
+## Counts
+
+| | Single hall | Storage quarter |
+|---|---|---|
+| Slots | 124 | 124 |
+| Double chests (golem targets) | 248 (2 per slot) | 124 (1 per slot) |
+| Barrels | drop-off only | 264 (2 per slot = 248, + 16 in the two old stair bays) + 8 drop-off |
+| Copper input chests | - | 16 |
+| Copper golems | - | 16 (2 per house) |
+| Item frames (slots) | 97 | 97 (+ 16 over the copper chests) |
+| Capacity | 248 x 54 = 13,392 stacks | 124 x 54 = 6,696 golem-sorted + 264 x 27 = 7,128 manual = 13,824 stacks |
+| Footprint | 2 x 3 plots (32 x 48), one 32 x 48 special module | 2 x 4 plots (32 x 64), 8 ordinary 16 x 16 modules |
+
+Half the capacity is golem-sorted (the floor-row chests). The other half is
+the barrel row above it, which you fill by hand. Golems ignore barrels, so
+they never scatter items there.
+
+## Pros and cons compared with the single hall
+
+**Pros**
+- Golems work: each one has a small, walled cell with 8 chests, within its
+  ~10-chests-per-trip habit. None can wander into another group.
+- 8 ordinary 16 x 16 modules instead of one 32 x 48 special module. The
+  houses can be built one at a time (start with the groups you use most), and
+  they follow the plot, seam and door rules without exceptions.
+- Colour-coded houses along a lane are easy to find, and the old sheet still
+  works house by house.
+- Each house has a pitched roof and fits the castle's look. The hall was a
+  bunker with a walk-on roof.
+- No stairs inside: the two old stair bays become barrel space.
+
+**Cons**
+- More walking: from the lane mouth to house 4 or 8 is about 55 blocks.
+  The hall was one room.
+- Golems only sort what you drop in the right house's copper chest. You
+  still pre-sort by group, unless the later sorter hub is built.
+- Golem-sorted capacity is half that of the hall's chests. The other half is
+  manual barrels. If you want everything golem-sorted, use 4 cells per house
+  (one per bay, 4 double chests each). That needs a deeper house, or a
+  second house per group.
+- 2 more plots (8 against 6) and more walls, roof and lighting to build.
+- The golem rules are from player reports (RESEARCH). Test one cell first
+  before building all 16.
+
+## Open points
+
+- Stone: option B (deep vault) is drawn first, as the likely choice. Option
+  A (castle standard) uses the same geometry. Option C from
+  `vault_palettes.py` would also work, without code changes.
+- The lane order (1-4 left, 5-8 right) is a proposal. You could put the
+  groups you use most (stone, timber, earth) nearest the entrance instead.
+- Java would need a non-solid block over each chest, so the barrel row
+  would not work there. In Bedrock, a chest opens with a barrel on top.
