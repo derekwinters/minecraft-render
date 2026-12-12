@@ -6,7 +6,9 @@ cut, section, long, plan_ground, plan_upper, plans). Sizes are proposals
 (ESTIMATE) built to the shared standard in `catalog.md`: 2-block floors
 (USER), 6-row storeys and windows at floor + 1..2 (AGREED). The column
 stack, the two cauldron rows, their length (5, from "about 15-20
-sources"), the aisles, the pools and their railings are USER (revision 3).
+sources"), the aisles and the railings are USER; revision 4 (USER) moves
+the lava down into the ground storey (cauldron y 0, dripstone y 1, root
+y 2, lava y 3) and opens a railed viewing hole over each lava strip.
 
 ## Purpose
 
@@ -37,14 +39,25 @@ storage vault (USER). Carry lava buckets there as fuel.
   bucket racks or other use. Dressing: dripstone-block benches against the
   side walls at x 3 and x 12, z 9..10, and a stalagmite cluster in the
   back-east corner (x 12, z 11..12). The stair runs along the back wall.
-- Upper storey (walks at y 6), lava cistern (USER): two 2 x 5 lava pools
-  over the cauldron rows (x 4..5 and x 10..11, z 3..7) on the dripstone
-  root blocks. Stone-brick-wall railing on y 6 along x 6 and x 9 (inner
-  sides), along the outer strips x 3 and x 12 (not walked) and across the
-  back ends of the pools at z 8 (x 3..6 and x 9..12). The four pool
-  corners on the outer strips, (3, 3), (12, 3), (3, 8), (12, 8), are
-  dripstone-block posts with a 2-high stalagmite. Walkway x 7..8 between
-  the pools, z 3..8. Floor finish is dripstone block.
+- Lava (USER, revision 4): two 2 x 5 strips of lava sources at y 3, the
+  top clear row of the ground storey, straight over the cauldron rows
+  (x 4..5 and x 10..11, z 3..7), each source on its own dripstone root
+  block (y 2). Each strip sits in a 1-block curb of polished deepslate at
+  y 3 (ESTIMATE, my choice: dark against the lava and distinct from the
+  dripstone roots): along x 3 and x 6 (west strip), x 9 and x 12 (east
+  strip), and across the back ends at z 8 (x 3..6 and x 9..12); the front
+  ends are closed by the front wall (z 2). 28 curb blocks. Under every
+  curb cell y 0..2 is air, so the aisles keep 3 clear rows of headroom.
+- Upper storey (walks at y 6), gallery (USER): a viewing hole 2 x 5
+  through both slab rows (y 4..5) straight over each lava strip, so you
+  look down onto the lava at y 3. Stone-brick-wall railing on y 6 on every
+  cell round each hole: along x 6 and x 9 (inner sides), along the outer
+  strips x 3 and x 12 (not walked) and across the back ends of the holes
+  at z 8 (x 3..6 and x 9..12). The four outer hole corners, (3, 3),
+  (12, 3), (3, 8), (12, 8), are dripstone-block posts with a 2-high
+  stalagmite. The rest of the upper storey is ordinary floor (dripstone
+  block finish): x 7..8 between the holes (z 3..8) and the whole back
+  room.
 - Back half, upper storey (z 9..12): free room, open dripstone floor, left
   empty for storage or other use. Dripstone benches against the side walls
   at x 3 and x 12, z 10..11, and a 2-high stalagmite in each back corner
@@ -56,35 +69,41 @@ storage vault (USER). Carry lava buckets there as fuel.
   upper slab at x 6..8, z 12 (2 clear blocks of headroom over every
   tread). Railing upstairs on every floor cell beside the opening: z 11
   at x 6..8 and x 5 at z 12. The opening is 4 solid cells away from the
-  nearest pool / root block (the builder checks at least 1).
+  nearest viewing hole / lava column (the builder checks at least 1).
 - Front door: front wall z 2, x 7..8, 3 high: iron double door (y 0..1),
   iron-bar transom (y 2), chiseled stone-brick lintel (y 3). Lanterns on
   stone-brick-wall posts either side (x 6 and 9, z 1).
 - Windows, all iron bars (no glass): ground floor in both side walls at
   z 5 (by the rows) and z 10 (back room), y 1..2. Upper storey y 7..8, in
-  each side wall: 3-wide over the pool (z 4..6) and 2-wide over the free
+  each side wall: 3-wide by the viewing hole (z 4..6) and 2-wide over the free
   back room (z 10..11); front and back walls x 7..8 (over the walkway and
   the stairwell). Chiseled lintels at y 9, diorite jambs.
-- Lanterns: hanging under the upper slab (x 7; z 5 and z 10) and under the
-  roof deck (x 7; z 5 and z 10).
+- Lanterns: hanging under the upper slab (x 7, y 3, between the curbs;
+  z 5 and z 10) and under the roof deck (x 7; z 5 and z 10).
 - Yard: cobblestone path x 7..8 from the plot edge to the door, gravel
   elsewhere, stalagmite clusters on dripstone patches in the four corners,
   lantern posts at (1, 7) and (14, 7).
 
 ## The lava column (one per cauldron, 20 in all)
 
-| y (rel. g) | Block | Where |
-|---|---|---|
-| 6 | lava source | upper storey, open pool |
-| 5 | dripstone block (the root) | upper slab, top row |
-| 4 | pointed dripstone, ONE, hanging (it is the tip) | upper slab, lower row |
-| 1..3 | air | ground-floor headroom |
-| 0 | cauldron | ground floor |
+| y (rel. g) | Block | Where | Source |
+|---|---|---|---|
+| 4..6 | air: open viewing hole, railed at y 6 | upper slab removed over the strip | USER |
+| 3 | lava source | ground storey, top clear row, in the curb | USER |
+| 2 | dripstone block (the root / safety block) | ground storey | USER |
+| 1 | pointed dripstone, ONE, hanging (it is the tip) | ground storey | USER |
+| 0 | cauldron | ground floor | USER |
 
-Tip (y 4) to cauldron (y 0): 3 air blocks between, well inside the Bedrock
-limit of 10 blocks. Under the pools the lower slab row (y 4) is the
-pointed dripstone, not stone bricks; everywhere else the slab is stone
-bricks (y 4) + dripstone block (y 5).
+The tip (y 1) sits right on the cauldron (y 0), no air between. This
+compact stack is a choice, not a rule: in Bedrock the cauldron can be
+anywhere up to 10 blocks below the tip, so the dripstone does not have to
+be right above the cauldron's top.
+
+Option B (USER): instead of leaving the viewing holes open, cover them:
+glass blocks flush in the slab at y 5 (the lava stays visible from the
+upper storey and the railings can go), or solid stone (the upper storey
+becomes one plain floor). Not drawn; the renders show the open, railed
+holes.
 
 ## Block counts (from the builder)
 
@@ -93,11 +112,12 @@ bricks (y 4) + dripstone block (y 5).
 | Lava sources | 20 (= 20 lava buckets to set up) |
 | Cauldrons | 20 (drawn 10 full, 10 empty) |
 | Pointed dripstone, hanging (1 per column) | 20 |
-| Pointed dripstone, stalagmites (decoration) | 33 (8 on the pool corner posts, 4 upstairs back corners, 3 ground back corner, 18 in the yard) |
+| Pointed dripstone, stalagmites (decoration) | 33 (8 on the hole corner posts, 4 upstairs back corners, 3 ground back corner, 18 in the yard) |
 | Dripstone blocks | 136: 20 root blocks, 76 more floor finish upstairs, 15 stair core, 4 corner posts, 8 benches, 13 yard patches |
 | Iron door | 1 double door (2 doors) |
 | Iron bars | 40 (windows 36, door transom 2, vent grate 2) |
 | Lanterns | 8 (4 on posts, 4 hanging) |
+| Polished deepslate (lava curb, y 3) | 28 |
 | Stone bricks, all kinds (body mix 70/18/12) | 652 |
 | Cobblestone (footing, ground slab, base course, path) | 232 |
 | Polished diorite (accent A) | 112 |
@@ -119,13 +139,15 @@ bricks (y 4) + dripstone block (y 5).
 ## Bedrock notes
 
 - The pointed dripstone must hang directly under the block that has the
-  lava source on top of it (here: dripstone block at y 5, lava at y 6).
-- The cauldron must be under the tip within 10 blocks (here: 4 blocks
-  below the tip, with 3 air blocks between).
+  lava source on top of it (here: dripstone block at y 2, lava at y 3).
+- The cauldron must be under the tip within 10 blocks; it does not have
+  to touch it. Here it is the block right below the tip (y 0 under y 1).
 - The lava must be a SOURCE block, not flowing lava. Place each with a
-  bucket into its pool cell. The pool cells are walled in by the exterior
-  wall, the railings and the corner posts, so nothing flows (the builder
-  checks that no source has an open side or bottom).
+  bucket from the upper storey, down through the viewing hole, onto its
+  root block. Each source is closed on five sides: the root block below,
+  and on the four sides other sources, the polished-deepslate curb or the
+  front wall; only the top is open (the hole), and lava does not flow
+  upwards. The builder checks that no source has an open side or bottom.
 - Place ONE pointed dripstone under each root block by hand. A single
   hanging dripstone is its own tip. Nothing has to grow.
 
@@ -135,9 +157,12 @@ bricks (y 4) + dripstone block (y 5).
   bars instead of glass, stone railings, lanterns (no torches), gravel and
   stone in the yard (no hay, fences, barrels or wood). The free back rooms
   are drawn empty; chests placed there later are wood, so keep them more
-  than 3 blocks from the pools (the back room's rear half, z 11..12, is).
-- Upstairs no walkable cell is next to lava without a railing between
-  (the builder checks this from the stair top).
+  than 3 blocks from the lava (the back room's rear half, z 11..12, is).
+- Upstairs no walkable cell is next to a viewing hole without a railing
+  between (the builder checks this from the stair top). On the ground
+  floor the lava is overhead at y 3, behind the curb; the aisles under
+  the curb keep y 0..2 clear and every cauldron touches a reachable aisle
+  (the builder checks both).
 - The builder checks this: no flammable block within 3 blocks of any lava
   or lava cauldron (result: none on the whole plot).
 
@@ -145,7 +170,7 @@ bricks (y 4) + dripstone block (y 5).
 
 | Style | Primary (A) | Secondary (B) |
 |---|---|---|
-| Lava house | 2-row band at the lava floor (y 4..5, the upper slab rows) all round the outside; jambs of the upper-storey windows (y 7..8) | 1-row eaves course (top wall row, y 11); front door jambs (y 0..2) |
+| Lava house | 2-row band at the upper slab (y 4..5) all round the outside; jambs of the upper-storey windows (y 7..8) | 1-row eaves course (top wall row, y 11); front door jambs (y 0..2) |
 
 Rendered in colourway light (A = polished diorite, B = deepslate bricks).
 Base: cobblestone footing y -2..-1 and base course y 0. Body: stone bricks
