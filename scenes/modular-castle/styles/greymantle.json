@@ -36,7 +36,10 @@
     "worn_ground": "coarse_dirt",
     "hay": "hay_block",
     "tree_log": "oak_log",
-    "tree_leaves": "oak_leaves"
+    "tree_leaves": "oak_leaves",
+    "pad": "grass_block",
+    "lane": "gravel",
+    "path": "dirt_path"
   },
   "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle",
 
@@ -53,6 +56,16 @@
     "dark": {"accent_a": "deepslate_brick", "accent_b": "diorite"}
   },
   "default_colourway": "light",
+
+  "terrain": {
+    "_note": "natural ground and growth: a foundation builds its plinth through these but leaves any other block (a lane, a built piece) alone (kit.py TERRAIN)",
+    "blocks": ["stone", "dirt", "grass_block", "dirt_path", "oak_leaves", "oak_log",
+               "farmland", "wheat", "sunflower", "water",
+               "birch_log", "dark_oak_log", "jungle_log", "cherry_log",
+               "birch_leaves", "spruce_leaves", "dark_oak_leaves", "jungle_leaves",
+               "cherry_leaves", "oak_sapling", "birch_sapling", "spruce_sapling",
+               "dark_oak_sapling", "jungle_sapling", "cherry_sapling", "podzol", "coarse_dirt"]
+  },
 
   "weathering": {
     "_note": "every plain wall block becomes one of these by a fixed hash of its design position (ESTIMATE mix, as tower-house rounds 2 and 3)",
@@ -95,6 +108,32 @@
           "opening_height": {"value": null, "note": "null = storey_clear (4)"}
         },
         "_todo": "barbican: not drawn yet; add castlekit/forms/gate_barbican.py and an entry here"
+      }
+    },
+    "curtain": {
+      "default": "walk_parapet",
+      "options": {"walk_parapet": {}},
+      "_options": "the curtain's sizes are the style's wall standard (proportions)"
+    },
+    "corner_tower": {
+      "default": "square_corner",
+      "options": {
+        "square_corner": {
+          "inn": {"value": 5, "source": "CODE", "note": "vision.py CORNER_INN = 8 // 2 + 2 - 1: inner face 1 proud of the curtain's inner face"},
+          "proj": {"value": 2, "source": "CODE", "note": "vision.py CORNER_PROJ = 8 // 2 - 2: projects 2 past both field faces"},
+          "storeys": {"value": 2, "source": "ESTIMATE", "note": "kit TOWER_STOREYS: walls to g + 11, deck at g + 12"},
+          "ground_door": {"value": true, "source": "CODE", "note": "vision.py TOWER_GROUND_DOOR"}
+        }
+      }
+    },
+    "wall_tower": {
+      "default": "seam_tower",
+      "options": {
+        "seam_tower": {
+          "width": {"value": 4, "source": "ESTIMATE", "note": "4 wide = the lane it closes (2 + 2 borders)"},
+          "proj": {"value": 2, "source": "ESTIMATE", "note": "projects 2 past the field face, like the corner towers"},
+          "storeys": {"value": 2, "source": "ESTIMATE", "note": "deck at g + 12"}
+        }
       }
     },
     "stable": {

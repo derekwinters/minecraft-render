@@ -88,7 +88,20 @@ from the ward, so nothing else changes.
 | building | spec | form | identity check (`check_identity.py --building ...`) |
 |---|---|---|---|
 | gatehouse | `buildings/gatehouse.json` | gate / `twin_tower_gatehouse` | 1,136 blocks alone, 1,514 with curtain stubs, against `kit.gatehouse` via `gatehouse_export.py`; `.nbt` and `.obj` byte-identical |
-| stable | `buildings/stable.json` | stable / `stable_paddock` | 548 blocks against `vision.stable_module` (`vision_modules.stable_paddock`); `.nbt` and `.obj` byte-identical |
+| stable | `buildings/stable.json` | stable / `stable_paddock` | 548 blocks against `vision.stable_module` (`vision_modules.stable_paddock`), alone and in the ward (18,821 blocks with pads, ring and lanes, against `module_export.build('stable')`'s path); files byte-identical |
+| curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` |
+| corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
+| seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
+| pads and lanes | ward `pads` | - | 8,132 blocks against `vision.plot_pads` / `paint_lanes`; the whole ring ward (18,355 blocks) and its files byte-identical |
+
+`Ward.assemble()` builds the ward as `vision.build()` lays it out on level
+ground: the plot pads, the curtain (one run per side, leaving the columns of
+every ring tower and wall building to them), the buildings in file order,
+the lanes and the weathering. Ring towers name the curtain runs they join
+(`"walls": [["front", "start"], ["left", "start"]]`) or the plot seam they
+stand on (`"side": "left", "seam": 2`); they draw in the ward frame with the
+kit's side frames (`parts.side_frame`), because the kit's merlon parity,
+ladder corners and midpoints are tied to the ward's axes.
 
 A plot building (`"plots": [[i, j], ...]` in the ward) is drawn in its
 module's own frame (x and z from the module's -x / -z corner, y 0 the

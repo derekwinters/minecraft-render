@@ -61,6 +61,9 @@ def available(kind=None):
 
 REQUIRED = {
     'stable': ('footprint', 'at', 'accents'),
+    'curtain': ('footprint', 'walk', 'at', 'accents'),
+    'corner_tower': ('footprint', 'top', 'walk', 'at', 'accents'),
+    'wall_tower': ('footprint', 'top', 'walk', 'at', 'accents'),
     'gate': ('footprint', 'passage', 'opening', 'passage_depth', 'wall_ends', 'walk', 'at',
              'accents'),
 }

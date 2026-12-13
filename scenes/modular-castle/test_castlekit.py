@@ -36,6 +36,33 @@ class TestLayers(unittest.TestCase):
     def test_stable_identical_to_vision(self):
         self._identical('stable', 548)
 
+    def test_ring_identical_to_vision(self):
+        # pads 8132, curtain 5900, gatehouse in the ward 1112, seams 257, corners 610
+        self._identical('ring', 8132, 5900, 1112, 257, 610, 18355)
+
+    def test_module_export_unchanged(self):
+        import contextlib
+        import io
+        import module_export as ME
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            fails = ME.check_vision()
+        self.assertEqual(fails, 0, out.getvalue())
+        from blockrender.export import Model
+        counts = {}
+        for name in ('stable', 'stonemason'):
+            w, own, _, spec = ME.build(name)
+            mine = ME.select(w, own, spec['key'])[0]
+            counts[name] = len(Model(ME.sub(w, mine), ME.GE.placement()).states)
+        self.assertEqual(counts, {'stable': 871, 'stonemason': 2241})
+
+    def test_every_ring_tower_keeps_the_contract(self):
+        wd = Ward('v10_ward')
+        w, own, infos, blds = wd.build(ids=['corner_fl', 'seam_left'])
+        self.assertEqual(infos['corner_fl']['footprint'], (20, 27, 20, 27))
+        self.assertEqual(infos['seam_left']['footprint'], (20, 25, 54, 57))
+        for i in ('corner_fl', 'seam_left'):
+            self.assertEqual(infos[i]['walk_y'], 15)
+
     def test_roles_and_colourways(self):
         st = Style('greymantle')
         light, dark = st.roles('light'), st.roles('dark')

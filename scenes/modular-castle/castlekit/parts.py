@@ -175,18 +175,16 @@ def tower(c, x0, x1, z0, z1, y0, y1, slit_ys=(), slit_h=2, slit_faces=(), base='
 
 
 # ---------------------------------------------------------------- foundations
-TERRAIN = {'stone', 'dirt', 'grass_block', 'dirt_path', 'gravel'}
-
-
 def foundation(c, cols, ground=None, batter=None, batter_every=4, role='base',
-               terrain=TERRAIN):
+               terrain=None):
     """Plinth under the columns `cols` (local (x, z)): built up in `role` from
     the terrain to y = -1, or the terrain cut down to y = 0. ground(x, z) ->
     local ground height (default flat at 0, the walking level). batter =
     (dx, dz): below -batter_every the plinth steps out 1, below
-    -2 * batter_every out 2. Columns that already carry a built block at
-    y -1..1 are left alone."""
+    -2 * batter_every out 2. Columns that already carry a block at y -1..1
+    that is not terrain (the style's terrain list) are left alone."""
     gnd = ground or (lambda x, z: 0)
+    terrain = c.R.style.terrain if terrain is None else terrain
     cols = [(x, z) for x, z in cols if not any(
         (b := c.get(x, y, z)) is not None and b.name not in terrain for y in (-1, 0, 1))]
     for x, z in cols:
@@ -328,3 +326,92 @@ def tree(c, x, y, z, seed=0, log='tree_log', leaves='tree_leaves', taller=0):
     for dy in range(h - 3, h + 1):
         _blob(c, x, x, z, z, y + dy, 2 if dy < h - 1 else 1, leaves, seed=seed)
     return y + h
+
+
+# ---------------------------------------------------------------- ring pieces
+OUT_VEC = {'-z': (0, -1), '+z': (0, 1), '-x': (-1, 0), '+x': (1, 0)}
+INV = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}
+
+
+def crenellate_alt(c, x0, x1, z0, z1, y, role='wall'):
+    """Merlons on the rim at y: the corners and every block with (x + z) even
+    (castle_site.crenellate; parity in the canvas frame)."""
+    for x, z in perimeter(x0, x1, z0, z1):
+        if (x in (x0, x1) and z in (z0, z1)) or (x + z) % 2 == 0:
+            c.put(x, y, z, role)
+
+
+def cap_merlons(c, x0, x1, z0, z1, y, role):
+    """A cap (slab) on every merlon standing on the rim at y."""
+    for x, z in perimeter(x0, x1, z0, z1):
+        if c.get(x, y, z) is not None:
+            c.put(x, y + 1, z, role)
+
+
+def tower_shell(c, box, y0, n, p, ladder_wall, role='wall', floor='floor', ladder='ladder'):
+    """Hollow tower box (x0, x1, z0, z1) from y0: n storeys of the style
+    (walls to y0 + n * storey - 1), floor slabs at every storey (the top one
+    the roof deck) and a ladder in the inner corner by `ladder_wall` up
+    through every floor onto the deck (kit._tower_shell). Returns the top
+    wall row."""
+    x0, x1, z0, z1 = box
+    top = y0 + p.storey * n - 1
+    shell(c, x0, x1, z0, z1, y0, top, role)
+    for k in range(1, n + 1):
+        for y in p.slab_rows(k):
+            c.fill(x0 + 1, y0 + y, z0 + 1, x1 - 1, y0 + y, z1 - 1, floor)
+    lx, lz = {'-x': (x0 + 1, z0 + 1), '+x': (x1 - 1, z1 - 1),
+              '-z': (x1 - 1, z0 + 1), '+z': (x0 + 1, z1 - 1)}[ladder_wall]
+    for y in range(y0, top + 1):
+        c.put(lx, y, lz, ladder, wall=ladder_wall)
+    return top
+
+
+def walk_door(c, xz, u, p, walk):
+    """2 x walk_door_h opening for the wall walk through a tower face at u
+    (xz(u, d) -> ward (x, z): a kit side frame)."""
+    for d in p.walk_rows:
+        x, z = xz(u, d)
+        c.clear(x, walk, z, x, walk + p.walk_door_h - 1, z)
+
+
+def side_frame(ring, side):
+    """The kit's frame of one side of a ring (x0, x1, z0, z1 = the field
+    faces): (u, d) -> ward (x, z), u along the side increasing with ward x
+    (front, back) or z (left, right), d from the field face into the ward;
+    plus the side's outward direction and length (kit.frame)."""
+    rx0, rx1, rz0, rz1 = ring
+    f = {'front': (lambda u, d: (rx0 + u, rz0 + d), '-z', rx1 - rx0 + 1),
+         'back': (lambda u, d: (rx0 + u, rz1 - d), '+z', rx1 - rx0 + 1),
+         'left': (lambda u, d: (rx0 + d, rz0 + u), '-x', rz1 - rz0 + 1),
+         'right': (lambda u, d: (rx1 - d, rz0 + u), '+x', rz1 - rz0 + 1)}
+    return f[side]
+
+
+def bbox(pts):
+    xs = [x for x, _ in pts]
+    zs = [z for _, z in pts]
+    return min(xs), max(xs), min(zs), max(zs)
+
+
+def pad(c, x0, x1, z0, z1, ground=None, top='pad', fill='base', edge=None, retain='wall'):
+    """Plot pad (castle_site.plinth without buttresses): every column of
+    x0..x1, z0..z1 cleared above y 0 and filled in `fill` from the terrain
+    (ground(x, z), default flat at 0) to y -2, with `top` at y -1 (`edge` on
+    the rim, default the same); banks left above y 0 just outside are faced
+    in `retain`."""
+    gnd = ground or (lambda x, z: 0)
+    for x in range(x0 - 1, x1 + 2):
+        for z in range(z0 - 1, z1 + 2):
+            if x0 <= x <= x1 and z0 <= z <= z1:
+                continue
+            gr = gnd(x, z)
+            if gr is not None and gr > 0:
+                c.fill(x, 0, z, x, gr - 1, z, retain)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            gr = gnd(x, z)
+            c.clear(x, 0, z, x, 40, z)
+            c.fill(x, min(gr, 0) - 1, z, x, -2, z, fill)
+            rim = x in (x0, x1) or z in (z0, z1)
+            c.put(x, -1, z, (edge or top) if rim else top)

@@ -78,6 +78,7 @@ class Style:
         self.name = name
         self.p = Proportions(self.data['proportions'])
         self.weathering = self.data.get('weathering')
+        self.terrain = set(self.data.get('terrain', {}).get('blocks', ()))
 
     def roles(self, colourway=None, overrides=None):
         return Roles(self, colourway, overrides)

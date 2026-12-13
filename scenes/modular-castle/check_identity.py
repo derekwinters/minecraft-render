@@ -19,6 +19,7 @@ Prints the counts and every difference; exits 1 if there is any.
 import argparse
 import filecmp
 import os
+import re
 import sys
 import tempfile
 
@@ -69,11 +70,21 @@ def compare_files(name, old, new, pl0, pl1):
             export(w, pre, ('litematic', 'nbt', 'obj'), placement=pl, name=name, quiet=True)
             paths[tag] = pre
         lo, ln = (read_litematic(paths[t] + '.litematic')[0] for t in ('old', 'new'))
-        so, sn = (read_structure(paths[t] + '.nbt')[0] for t in ('old', 'new'))
-        same = {ext: filecmp.cmp(paths['old'] + ext, paths['new'] + ext, shallow=False)
-                for ext in ('.nbt', '.obj')}
+        nbts = {t: sorted(f for f in os.listdir(os.path.dirname(paths[t]))
+                          if f.endswith('.nbt')) for t in ('old', 'new')}
+        so, sn = ({}, {}) if nbts['old'] != nbts['new'] else (
+            [read_structure(os.path.join(os.path.dirname(paths[t]), f))[0]
+             for f in nbts[t]] for t in ('old', 'new'))
+        same = {'.obj': filecmp.cmp(paths['old'] + '.obj', paths['new'] + '.obj',
+                                    shallow=False),
+                '.nbt': nbts['old'] == nbts['new'] and all(filecmp.cmp(
+                    os.path.join(os.path.dirname(paths['old']), f),
+                    os.path.join(os.path.dirname(paths['new']), f), shallow=False)
+                    for f in nbts['old'])}
+        so, sn = list(so), list(sn)
     print(f'files, {name:37s}: litematic blocks {len(lo)} / {len(ln)} '
-          f'{"equal" if lo == ln else "DIFFER"}, nbt blocks {len(so)} / {len(sn)} '
+          f'{"equal" if lo == ln else "DIFFER"}, nbt blocks {sum(map(len, so))} / '
+          f'{sum(map(len, sn))} in {len(so)} / {len(sn)} file(s) '
           f'{"equal" if so == sn else "DIFFER"}, .nbt bytes '
           f'{"identical" if same[".nbt"] else "DIFFER"}, .obj bytes '
           f'{"identical" if same[".obj"] else "DIFFER"}')
@@ -103,13 +114,61 @@ def _stable():
     K.weather(w0)
     ward = Ward(WARD)
     w1, own, _, _ = ward.build(ids=['stable'])
+    w2, k2 = old_ward([('stable', V.stable_module)])          # module_export.build('stable')
+    w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['stable'])
     return GE.placement(), ward.placement(), [
-        ('stable alone (vision.stable_module)', w0, sub(w1, own['stable']), True)]
+        ('stable alone (vision.stable_module)', w0, sub(w1, own['stable']), True)] + \
+        ward_sels(w2, k2, w3, k3, ['stable'], 'ward: pads + ring + stable + lanes')
+
+
+RING_IDS = ['gatehouse', 'seam_left', 'seam_right', 'seam_back',
+            'corner_fl', 'corner_fr', 'corner_br', 'corner_bl']
+OLD_KEY = {'gatehouse': 'gate'}                  # new id -> vision.Owner key, where they differ
+
+
+def old_ward(modules=()):
+    """The ward as module_export.build() makes it, generalised: vision's own
+    plot_pads, build_ring (curtain, gatehouse, seam and corner towers), the
+    given (key, builder(w, g)) modules, paint_lanes and kit.weather, on level
+    ground. Returns (world, {key: positions})."""
+    import kit as K
+    import module_export as ME
+    import vision as V
+    ground = ME.flat_ground()
+    w = World()
+    own = V.Owner(w)
+    V.plot_pads(w, ground, own)
+    V.build_ring(w, ground, own, {})
+    for key, fn in modules:
+        own.run(key, fn, w, V.PAD_G)
+    own.run('pads', V.paint_lanes, w, ground)
+    K.weather(w)
+    keys = {}
+    for pos, k in own.of.items():
+        if pos in w.blocks:
+            keys.setdefault(k, set()).add(pos)
+    return w, keys
+
+
+def ward_sels(w0, k0, w1, k1, names, whole):
+    sels = [(f'{n} in the ward', sub(w0, k0.get(OLD_KEY.get(n, n), ())), sub(w1, k1.get(n, ())),
+             False) for n in names]
+    return sels + [(whole, w0, w1, True)]
+
+
+def _ring():
+    import gatehouse_export as GE
+    w0, k0 = old_ward()
+    ward = Ward(WARD)
+    w1, k1, _, _ = ward.build(ids=RING_IDS, pads=True, curtain=True)
+    return GE.placement(), ward.placement(), ward_sels(
+        w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS, 'ward: pads + ring + lanes')
 
 
 CHECKS = {
     'gatehouse': _gatehouse,
     'stable': _stable,
+    'ring': _ring,
 }
 
 
@@ -123,8 +182,8 @@ def run(name):
         diff += compare(f'design frame, {label}', lib_set(w0), lib_set(w1))
         diff += compare(f'export states, {label}', mc_set(w0, pl0), mc_set(w1, pl1))
         if files:
-            diff += compare_files(label.replace(' ', '_').replace('(', '').replace(')', '')
-                                  .replace('.', '_'), w0, w1, pl0, pl1)
+            diff += compare_files(re.sub(r'[^a-z0-9]+', '_', label.lower()).strip('_'),
+                                  w0, w1, pl0, pl1)
     print(f'{name} DIFF: {diff}')
     return diff
 
