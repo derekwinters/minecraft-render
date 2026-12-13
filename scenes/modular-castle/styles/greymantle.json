@@ -226,6 +226,56 @@
         }
       }
     },
+    "tower": {
+      "default": "enchanting_bell_tower",
+      "options": {
+        "enchanting_bell_tower": {
+          "_note": "enchant_tower_j11 (option J on the 11 x 11 octagon). Coordinates are in the plot's frame: the old script's cell frame is x - 1, z - 1 from here, and its walking level (y 2) is y 0 here.",
+          "width": {"value": 11, "source": "ESTIMATE (v9)", "note": "octagon 11 x 11 (J: 13) so it and the door's lantern posts fit one plot's 12 x 12 usable area"},
+          "chamfer": {"value": 3, "source": "ESTIMATE", "note": "octagon corners cut 3"},
+          "offset": {"value": [2, 3], "source": "ESTIMATE", "note": "octagon corner in the plot: x 2..12, z 3..13; the door's lantern posts at z 2"},
+          "storeys": {"value": 4, "source": "USER", "note": "the enchanting room on level 4"},
+          "top_headroom": {"value": 5, "source": "ESTIMATE", "note": "clear rows in the enchanting room (one more than the style's 4)"},
+          "ceiling_rows": {"value": 1, "source": "ESTIMATE", "note": "ceiling and top-course row over the room"},
+          "quoin_rows": {"value": 3, "source": "CODE", "note": "kit.QUOIN_ROWS: rows per vertex quoin stone, every other step is stone"},
+          "quoin_from": {"value": 1, "source": "ESTIMATE", "note": "first quoin row, just above the cobblestone base course"},
+          "sill_levels": {"value": [0, 1], "source": "CODE", "note": "storeys whose windows get a diorite sill: enchant_tower_j.py loops over 2 storeys (the old script's own count), so level 3's windows have none; kept so the tower matches it block for block"},
+          "edge_frame": {"value": [-1, -1], "source": "CODE", "note": "the old script's cell frame (plot frame - 1, - 1): where two edge cells reach one corbel cell the first in that frame's set order wins (8 diagonal cells); kept so the corbel facings match block for block"},
+          "ladder_in": {"value": [3, 1], "source": "ESTIMATE", "note": "ladder column 3 in from the right face and 1 in from the back wall (outside the shelf ring)"},
+          "shelf_ring": {"value": 2, "source": "USER", "note": "bookshelves 2 blocks from the table (game rule)"},
+          "shelves": {"value": 15, "source": "USER", "note": "15 shelves for enchanting level 30 (game rule), checked on every build"},
+          "spire": {
+            "stages": {"value": [[0, 3, 2], [1, 3, 3], [2, 2, 3], [3, 2, 3], [4, 1, 3], [5, 0, 3]], "source": "ESTIMATE", "note": "(inset, chamfer, rows) per stage; the last is a 1 x 1 needle under the finial at 11 wide"},
+            "chamber_stages": {"value": 2, "source": "ESTIMATE", "note": "lowest spire stages hollowed into the bell chamber"},
+            "bell_above_base": {"value": 3, "source": "ESTIMATE", "note": "bell row above the first spire row, level with the lucarnes"}
+          },
+          "rooms": {
+            "lantern": {"value": [7, 8], "source": "ESTIMATE", "note": "one hanging lantern per lower room, at the centre"},
+            "level1": {
+              "rug_x": [6, 8], "rug_z": [7, 9], "rug_border": 1,
+              "bed_head": [3, 8], "bed_foot": [4, 8], "bed_facing": "-x",
+              "bed_barrel": [3, 7], "bed_chest": [3, 9],
+              "craft": [11, 7], "desk": [11, 9], "chair": [10, 9],
+              "barrels": [[11, 6], [11, 10]],
+              "_source": "ESTIMATE: entrance hall and worker's room, laid out for the 9 x 9 floor"
+            },
+            "level2": {
+              "counter": [[11, 6], [11, 7], [11, 9], [11, 10]],
+              "brew": [[11, 6], [11, 10]], "cauldron": [10, 11],
+              "wart": [[5, 12], [6, 12], [7, 12]],
+              "potion_chests": [[3, 7], [3, 9]], "barrels": [[4, 5], [4, 11]],
+              "_source": "ESTIMATE: potion room"
+            },
+            "level3": {
+              "shelves": [[5, 12], [6, 12], [7, 12], [8, 12]], "lectern": [3, 8],
+              "carto": [11, 7], "desk": [11, 9], "chair": [10, 9],
+              "chests": [[3, 6], [3, 10]],
+              "_source": "ESTIMATE: scriptorium"
+            }
+          }
+        }
+      }
+    },
     "stable": {
       "default": "stable_paddock",
       "options": {
