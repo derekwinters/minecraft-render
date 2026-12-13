@@ -204,11 +204,26 @@ def _tower_house():
     return GE.placement(), ward.placement(), sels
 
 
+def _hall():
+    import kit as K
+    sels = []
+    for door in ('+x', '-x'):
+        for cw in ('light', 'dark'):
+            w0 = World()
+            K.great_hall(w0, 0, 0, 0, K.PALETTES[cw], door=door)
+            K.weather(w0)
+            sels.append((f'great hall, {cw}, door {door}', w0,
+                         spec_alone('great_hall', (0, 0, 0), cw, door=door), door == '+x'))
+    pl = Ward(WARD).placement()
+    return pl, pl, sels
+
+
 CHECKS = {
     'gatehouse': _gatehouse,
     'stable': _stable,
     'ring': _ring,
     'tower_house': _tower_house,
+    'hall': _hall,
 }
 
 

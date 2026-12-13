@@ -43,6 +43,9 @@ class TestLayers(unittest.TestCase):
     def test_tower_houses_identical_to_kit(self):
         self._identical('tower_house', 1703, 20058, 1144, 1145)
 
+    def test_hall_identical_to_kit(self):
+        self._identical('hall', 866)
+
     def test_module_export_unchanged(self):
         import contextlib
         import io

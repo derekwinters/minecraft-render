@@ -155,6 +155,24 @@
         }
       }
     },
+    "hall": {
+      "default": "great_hall",
+      "options": {
+        "great_hall": {
+          "offset": {"value": [1, 1], "source": "CODE", "note": "kit.great_hall: corner at cell + 1"},
+          "length": {"value": 13, "source": "ESTIMATE", "note": "kit HALL_L (x)"},
+          "depth": {"value": 8, "source": "ESTIMATE", "note": "kit HALL_D (z)"},
+          "storeys": {"value": 2, "source": "agreed", "note": "one double-height storey, 12 wall rows"},
+          "windows": {"value": [2, 6, 10], "source": "ESTIMATE", "note": "window x offsets from the hall corner"},
+          "win_y": {"value": 2, "source": "ESTIMATE", "note": "tall windows from g + 2"},
+          "win_h": {"value": 7, "source": "ESTIMATE", "note": "7 rows of glass, head at g + 9"},
+          "buttresses": {"value": [0, 4, 8, 12], "source": "ESTIMATE", "note": "buttress x offsets, front and back"},
+          "buttress_h": {"value": 8, "source": "ESTIMATE", "note": "buttress rows (stair cap on top)"},
+          "chimney_x": {"value": 4, "source": "USER (interiors thread)", "note": "west stack over the fire at local x 5"},
+          "door": {"value": "+x", "source": "CODE", "note": "the gable with the double door"}
+        }
+      }
+    },
     "stable": {
       "default": "stable_paddock",
       "options": {
