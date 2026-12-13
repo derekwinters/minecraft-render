@@ -14,6 +14,8 @@ building in its ward context, the whole ward, ...):
 and for the selections marked `files` also the written files: the decoded
 .litematic and .nbt blocks must match and the .nbt and .obj files must be
 byte-identical. The world placements (design -> Minecraft) must be equal.
+Chimney fires (a style option the old builders do not have) are switched
+off for every comparison: IDENTITY_OVERRIDES.
 Prints the counts and every difference; exits 1 if there is any.
 """
 import argparse
@@ -31,6 +33,7 @@ os.environ.setdefault('GATEHOUSE_WALK_Y', '93')   # as gatehouse_export.py / mod
 from blockrender import World                    # noqa: E402
 from blockrender.export import Model, export, read_litematic, read_structure  # noqa: E402
 from castlekit import Ward                       # noqa: E402
+from castlekit.style import overrides as style_overrides  # noqa: E402
 
 WARD = 'v10_ward'
 SHOW = 20                                        # differences printed per comparison
@@ -274,9 +277,14 @@ CHECKS = {
 }
 
 
+# The old builders have no chimney fires: compare with them switched off.
+IDENTITY_OVERRIDES = {'chimney': {'fire': False}}
+
+
 def run(name):
     print(f'== {name}')
-    pl0, pl1, sels = CHECKS[name]()
+    with style_overrides(**IDENTITY_OVERRIDES):
+        pl0, pl1, sels = CHECKS[name]()
     diff = 0 if pl0 == pl1 else 1
     if diff:
         print(f'placement DIFFERS: old {pl0}, new {pl1}')

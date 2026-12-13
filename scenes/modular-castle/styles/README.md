@@ -129,6 +129,35 @@ nbt, viewer html, json and the placement note, in world coordinates), plus
 a close-up of the front wall, a wall section for each variant and two
 side-by-side sheets, all in `out/`.
 
+## Chimney fires
+
+Every chimney stack drawn by the layered tooling can hold a lit campfire in
+its flue, so smoke comes out of the top. The style switches it on in its
+`"chimney"` section (greymantle: on); a building turns it off, or changes
+it, with `"measurements": {"chimney": {"fire": false}}`.
+
+| option | greymantle | meaning |
+|---|---|---|
+| `fire` | `true` (USER) | a lit campfire (role `chimney_fire`) in the flue of the stack's first cell |
+| `signal_hay` | `true` (ESTIMATE) | a hay bale (role `chimney_fire_base`) under the campfire: Minecraft's signal fire, a much taller smoke column |
+| `fire_depth` | `1` (ESTIMATE) | the campfire is this many rows under the stack's top (cap) row; the stacks are 1 block thick, so a deeper fire leaves a notch open at the sides |
+| `facing` | `-z` | which way the campfire's logs face (looks only) |
+
+Campfire smoke only rises through open space, so every cell above the
+campfire, the cap included, is left empty. The rest of the stack is
+unchanged. The parts are `parts.chimney_stack(c, cells, y0, y1, opts)` (the
+stack, the cap and the fire) and `parts.chimney_fire(c, x, z, top, opts)`
+(the fire alone, for a form that draws its own stack and cap); a form gets
+`opts` from `parts.chimney_opts(p, m)`. The tall and short tower houses
+(one stack each) and the great hall (two stacks) use them.
+
+`check_identity.py` compares with the fires off (`IDENTITY_OVERRIDES`,
+through `castlekit.style.overrides`), because the old builders have none;
+`TestChimneyFire` in `test_castlekit.py` checks that with the fires on each
+chimney differs only by the campfire, the hay and the open cells above.
+
+    python scenes/modular-castle/chimney_fire.py   # ward export with the fires + renders
+
 ## Add a new ward or project
 
 Create `wards/<ward>.json` with `style`, `grid`, `curtain`, `world` and

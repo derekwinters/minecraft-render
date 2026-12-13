@@ -183,5 +183,90 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(specs.sources(raw), {'a': 'USER: n'})
 
 
+class TestChimneyFire(unittest.TestCase):
+    """Chimney fires (styles/greymantle.json "chimney", parts.chimney_fire):
+    each chimney gets exactly one lit campfire in its flue, open air above it
+    to the top, a hay bale under it, and nothing else changes versus the
+    fire switched off (which is what check_identity compares)."""
+
+    WOODY = ('log', 'planks', 'wool', 'fence', 'wood', 'door', 'carpet', 'banner')
+
+    def _pair(self, make):
+        from castlekit.style import overrides
+        with overrides(chimney={'fire': False}):
+            off = make()
+        return make(), off
+
+    def _check(self, on, off, n, depth=1, hay=True):
+        fires = sorted(p for p, b in on.blocks.items() if b.name == 'campfire' and
+                       off.blocks.get(p) != b)               # hearths indoors are not new
+        self.assertEqual(len(fires), n, fires)
+        top = max(y for _, y, _ in on.blocks)
+        expect = set()
+        for x, y, z in fires:
+            b = on.blocks[(x, y, z)]
+            self.assertEqual((b.props.get('lit'), b.props.get('facing')), (True, '-z'))
+            for yy in range(y + 1, top + 1):                   # open to the sky
+                self.assertNotIn((x, yy, z), on.blocks, (x, yy, z))
+            self.assertEqual(off.blocks[(x, y + depth, z)].name, 'stone_brick_slab')  # the cap
+            for yy in range(y + 1, y + depth + 1):
+                self.assertIn((x, yy, z), off.blocks)
+                expect.add((x, yy, z))
+            expect.add((x, y, z))
+            under = on.blocks.get((x, y - 1, z))
+            if hay:
+                self.assertEqual(under.name, 'hay_block')
+                expect.add((x, y - 1, z))
+            else:
+                self.assertEqual(under, off.blocks[(x, y - 1, z)])
+            for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0)):
+                nb = on.blocks.get((x + d[0], y + d[1], z + d[2]))
+                self.assertFalse(nb and any(k in nb.name for k in self.WOODY), nb)
+        changed = {p for p in set(on.blocks) | set(off.blocks)
+                   if on.blocks.get(p) != off.blocks.get(p)}
+        self.assertEqual(changed, expect)
+        return fires
+
+    def test_style_option(self):
+        st = Style('greymantle')
+        self.assertEqual(st.p.chimney, {'fire': True, 'signal_hay': True, 'fire_depth': 1,
+                                        'facing': '-z'})
+        self.assertEqual(st.roles()('chimney_fire'), 'campfire')
+        self.assertEqual(st.roles()('chimney_fire_base'), 'hay_block')
+
+    def test_tall_tower_house_in_ward(self):
+        on, off = self._pair(lambda: Ward('v10_ward').build(ids=['tall'])[0])
+        (fire,) = self._check(on, off, 1)
+        from blockrender.states import Mapper
+        name, props = Mapper(on).state(fire)
+        self.assertEqual((name, props['lit'], props['signal_fire']),
+                         ('minecraft:campfire', 'true', 'true'))
+
+    def test_whole_ward(self):
+        on, off = self._pair(lambda: Ward('v10_ward').assemble()[0])
+        self._check(on, off, 1)                       # the tall tower house's one stack
+
+    def test_short_tower_house_and_hall(self):
+        from check_identity import spec_alone
+        for door in ('-z', '-x'):
+            on, off = self._pair(lambda: spec_alone('short_tower_house', (0, 0, 0), door=door))
+            self._check(on, off, 1)
+        for cw in ('light', 'dark'):
+            for door in ('+x', '-x'):
+                on, off = self._pair(lambda: spec_alone('great_hall', (0, 0, 0), cw, door=door))
+                self._check(on, off, 2)
+
+    def test_building_options(self):
+        from check_identity import spec_alone
+        none = spec_alone('great_hall', (0, 0, 0), chimney={'fire': False})
+        self.assertFalse([b for b in none.blocks.values() if b.name == 'campfire'])
+        on, off = self._pair(lambda: spec_alone('tall_tower_house', (0, 0, 0),
+                                                chimney={'fire_depth': 2}))
+        self._check(on, off, 1, depth=2)
+        on, off = self._pair(lambda: spec_alone('tall_tower_house', (0, 0, 0),
+                                                chimney={'signal_hay': False}))
+        self._check(on, off, 1, hay=False)
+
+
 if __name__ == '__main__':
     unittest.main()

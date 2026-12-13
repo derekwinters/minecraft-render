@@ -10,7 +10,8 @@ ground floor; a 2-wide door in the front ('-z', centred) or in the left side
 wall ('-x', front half); corbelled turrets on the chosen corners; the crown
 (a B corbel course, then the top rows in A); two banners on the front; a
 steep crow-stepped roof along `axis` with garret windows in the gables that
-do not carry the chimney; the chimney stack over the breast in the +x wall.
+do not carry the chimney; the chimney stack over the breast in the +x wall
+(with the style's chimney fire, a lit campfire in its flue: parts.chimney_fire).
 
 Frame: the plot's own (x, z from the plot's -x / -z corner), y 0 = the
 walking level; the tower's corner sits at `offset`."""
@@ -94,13 +95,12 @@ def build(c, m, p):
             for z in (zc - 1, zc):
                 P.window(c, v, top + 2, z, h=p.win_h, axis='z')
     cx = x1 - 1
-    for cz in chim_z:
-        c.fill(cx, top + 1, cz, cx, ridge + 1, cz, 'wall')
-        c.put(cx, ridge + 2, cz, 'trim_slab')
+    fire = P.chimney_stack(c, [(cx, cz) for cz in chim_z], top + 1, ridge + 1,
+                           P.chimney_opts(p, m))
     return dict(
         footprint=footprint(m, p), at=(x0 + W / 2, top - 4, z0), top=top, ridge=ridge,
         box=(x0, x1, z0, z1), g=g, door=door_pt, chimney=(cx, chim_z[0], chim_z[-1]),
-        side_z=side_z,
+        side_z=side_z, fires=[fire] if fire else [],
         accents=[('Quoins ({A})', (x0, g + 6.5, z0), 'left'),
                  ('Crown = garret floor, top 2 rows ({A})', (x0 + W / 2, top + 0.5, z0), 'right'),
                  ('Turret heads ({A})', (x1 + 0.5, top + 1.5, z0 - 1), 'right'),
