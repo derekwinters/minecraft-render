@@ -151,6 +151,7 @@ def build(c, m, p):
         for x in (x1, X(IW - 1)):
             c.put(x, cap, Z(iz), 'accent_a_slab')
             c.put(x, cap - 1, Z(iz), 'accent_a')
+    P.chimney_fire(c, x1, Z(cz[0]), cap, P.chimney_opts(p, m))
     # ---- the kitchen yard behind
     yd = m['yard']
     for x, z in yd['herbs']:

@@ -211,7 +211,7 @@ class TestChimneyFire(unittest.TestCase):
             self.assertEqual((b.props.get('lit'), b.props.get('facing')), (True, '-z'))
             for yy in range(y + 1, top + 1):                   # open to the sky
                 self.assertNotIn((x, yy, z), on.blocks, (x, yy, z))
-            self.assertEqual(off.blocks[(x, y + depth, z)].name, 'stone_brick_slab')  # the cap
+            self.assertTrue(off.blocks[(x, y + depth, z)].name.endswith('_slab'))  # the cap
             for yy in range(y + 1, y + depth + 1):
                 self.assertIn((x, yy, z), off.blocks)
                 expect.add((x, yy, z))
@@ -247,7 +247,7 @@ class TestChimneyFire(unittest.TestCase):
 
     def test_whole_ward(self):
         on, off = self._pair(lambda: Ward('v10_ward').assemble()[0])
-        self._check(on, off, 1)                       # the tall tower house's one stack
+        self._check(on, off, 2)                       # the tall tower house's stack and the kitchen's
 
     def test_short_tower_house_and_hall(self):
         from check_identity import spec_alone
