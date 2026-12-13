@@ -102,6 +102,56 @@ inner and outer corners from their neighbours like in the game. A door's
 - The canvas is auto-fitted, and the scale is chosen so the long side is about
   `min_long_side` px (default 1800). Pass `scale=` to fix pixels per block.
 
+## 3D export (Litematica, structure block, browser viewer)
+
+`blockrender/export.py` writes the same `World` as files you can load in
+Minecraft Java Edition or open in a browser, so a build can be pasted or
+followed layer by layer instead of read off a picture:
+
+| format      | file                       | use |
+|-------------|----------------------------|-----|
+| `litematic` | `<name>.litematic`         | Litematica schematic (one region) |
+| `nbt`       | `<name>.nbt`               | vanilla structure-block file; split into `_tile_i_j_k.nbt` pieces when the build is larger than 48 x 48 x 48 |
+| `html`      | `<name>_viewer.html`       | one self-contained file (no network): orbit / zoom / pan, layer slider with "this layer only", block type and world X/Y/Z on hover, compass, chunk lines, material list per layer and for the whole build |
+| `obj`       | `<name>.obj` + `.mtl`      | flat-coloured mesh for Blender and other 3D tools |
+
+Every export also writes `<name>_placement.txt` with the world box and the
+corner to paste at.
+
+```python
+from blockrender.export import export, Placement
+export(w, 'out/hut', formats=('litematic', 'nbt', 'html'),
+       placement=Placement(offset=(2600, 63, -230)), name='hut')
+```
+
+```
+python -m blockrender.export scenes/<build>/<scene>.py --world build \
+    --offset 2600,63,-230 --formats litematic,nbt,html,obj --out out/hut
+python -m blockrender.export --info out/hut.litematic      # decode and list a file
+```
+
+- **World coordinates.** Minecraft uses +X = east, +Y = up, +Z = south.
+  `Placement(offset, rotate=0, mirror_x=False)` maps library coordinates to
+  the world: mirror x (optional), then `rotate` quarter turns clockwise seen
+  from above, then add `offset`. Facing, wall, axis, hinge and stair corners
+  turn with the blocks. All files are written in world coordinates, so the
+  schematic origin is the world corner (minimum X, Y, Z) to paste at.
+- **Block states.** `blockrender/states.py` maps library names to Minecraft
+  ids and turns the library's properties into block states: stairs
+  facing/half/shape (corners by Minecraft's rule), slab type, doors (the
+  library's `facing` is the side the panel is on, Minecraft's is the opposite
+  side; the hinge is worked out from the side the door swings to), wall
+  torches, wall banners, ladders, levers and buttons (Minecraft facing points
+  away from the wall), lanterns, beds, chests, trapdoors, and wall / pane /
+  iron bar / fence connections computed from the neighbours (Litematica
+  pastes states as they are stored). Entities (animals, armour stands, item
+  frames) and library-only decor are left out and listed in the placement
+  note; `fallback='minecraft:...'` substitutes a block instead.
+- **Data version.** Files carry Java data version 3953 (1.21) by default; newer
+  games upgrade them on load. Pass `data_version=` / `--data-version` to change it.
+- NBT is written with the standard library (`blockrender/nbt.py`); tests in
+  `tests/` decode the files again (`python -m unittest discover -s tests`).
+
 ## Adding a block
 
 Add one line to `blockrender/palette.py`:
@@ -123,6 +173,8 @@ the helpers there (`bricks`, `tiles`, `bordered`, `blobs`, `draw_mask`,
 ## Layout
 ```
 blockrender/       world.py  textures.py  palette.py  shapes.py  render.py  __main__.py
+                   export.py  states.py  nbt.py  viewer.html   (3D export)
+tests/             unit tests for the exporters
 scenes/examples/   blocks_demo.py
 scenes/<build>/    one folder per build, on its own branch (not on main)
 out/               rendered PNGs (git-ignored)

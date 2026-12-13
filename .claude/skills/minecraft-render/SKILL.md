@@ -1,6 +1,6 @@
 ---
 name: minecraft-render
-description: Render Minecraft builds as PNG images (3D views, front/side/top elevations, cutaways) with this repo's blockrender library. Use for any request to render, visualize or compare a Minecraft build design.
+description: Render Minecraft builds as PNG images (3D views, front/side/top elevations, cutaways) and export them as 3D files (Litematica, structure block, browser viewer) with this repo's blockrender library. Use for any request to render, visualize, compare or export a Minecraft build design.
 ---
 
 # Minecraft build renderer
@@ -25,6 +25,12 @@ Use this repo's `blockrender` library for every Minecraft build render instead o
 - Ask for a specific missing measurement rather than guessing. Counting blocks along smooth blocks (polished tuff, polished deepslate) in a screenshot is a reliable way to measure heights. The user counts rows from 1, the first block above the walkway.
 - Design studies and variants may use proposals, but say clearly which parts are proposals.
 - Ask questions in plain text; the question dialog doesn't work for this user.
+
+## 3D models
+- When the user wants something to build from or to paste, export the scene's World with `blockrender.export` (see README, "3D export"): a Litematica `.litematic`, a structure-block `.nbt` and a self-contained HTML viewer with a layer slider.
+- Pass a `Placement` so the files are in the user's world coordinates, and give the user the paste corner (minimum X, Y, Z) printed in `<name>_placement.txt`.
+- Check the export: `python -m blockrender.export --info <file>` must show the same block count as the World, the placement note must list no unexpected unexported blocks, and open the viewer in headless Chromium (Playwright) to screenshot it and check the console.
+- Minecraft is +X east, +Z south; the viewer shows the build as in game. The 2D renders draw x to the right when looking toward +z, which is mirrored left-right compared with the game.
 
 ## Delivering renders
 - Open every PNG and check it before sending: nothing clipped, labels pointing at the right things and not overlapping.
