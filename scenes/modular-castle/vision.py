@@ -340,11 +340,15 @@ def put_module(w, key, src, g0, keep=None):
     return pt, trimmed
 
 
-def workshop_module(w, g):
-    """The 12 x 12 workshop (vision_modules.workshop12) on its plot, door -z
-    onto the lane by the gate court's crossroads; its 16 x 16 vault fills
-    the plot underground."""
-    src, info = VM.workshop12()
+WORKSHOP_KEY = 'ore'        # which workshop_vault_kit variant the workshop plot takes:
+                            # 'ore' (blacksmith, the v10 vision) or 'stone' (stonemason)
+
+
+def workshop_module(w, g, key=None):
+    """The 12 x 12 workshop (vision_modules.workshop12, variant key, default
+    WORKSHOP_KEY) on its plot, door -z onto the lane by the gate court's
+    crossroads; its 16 x 16 vault fills the plot underground."""
+    src, info = VM.workshop12(WORKSHOP_KEY if key is None else key)
     lines, bad = VM.check_workshop12(src, info)
     g0 = info['g']
     lo = min(p[1] for p in src.blocks) + g - g0

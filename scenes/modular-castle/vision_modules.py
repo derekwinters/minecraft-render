@@ -66,7 +66,8 @@ W12_CAULDRON = (6, 9)
 
 
 def workshop12(key='ore'):
-    """The U workshop (blacksmith over the ore vault) as a 12 x 12 building
+    """The U workshop (key 'ore': blacksmith over the ore vault; 'stone':
+    stonemason over the stone vault) as a 12 x 12 building
     at local 2..13 over the 16 x 16 golem vault (golem_house's cellar via
     workshop_vault_kit, unchanged). Changes from U: walls 1 in on every side,
     furnace bank at x 4 (fuel x 3), z 8..11, its output line run on to the
@@ -101,7 +102,9 @@ def workshop12(key='ore'):
     w.put(dx, g, dz, 'barrel')
     w.put(dx, g + 1, dz, 'item_frame', wall='-y')
     stair = _w12_stair(w, g, vault)
-    room = _blacksmith12(w, g, ridge)
+    if key not in ROOMS12:
+        raise ValueError(f'no 12 x 12 fit-out for workshop {key!r}; have {sorted(ROOMS12)}')
+    room = ROOMS12[key](w, g, ridge)
     K.weather(w)
     return w, dict(key=key, kind='U12', g=g, vault_y=g - WV.STOREY, ridge=ridge, vault=vault,
                    stair=stair, chain=chain, room=room, palette=p, variant=v, isle=n,
@@ -178,6 +181,42 @@ def _blacksmith12(w, g, ridge):
                 hood=(hood[1][0] + .5, hy + .5, hood[1][1] + .5),
                 chimney=(fuel_x + 1.0, ridge + WV.CHIMNEY, bank_z[1] + 1.0),
                 bank=(bank_x + .5, g + 1, bank_z[1] + .5))
+
+
+W12_MASON_X = 12            # ESTIMATE: stonecutter row against the right wall (U: x 13)
+W12_MASON_BENCH = [(8, 8), (9, 8)]      # ESTIMATE: as U, a 2-long work bench (top slabs)
+W12_MASON_STOCK = [(11, 3), (12, 3)]    # ESTIMATE: stock barrels by the door (U: x 12-13, z 14,
+                                        # now outside the back wall)
+
+
+def _stonemason12(w, g, ridge):
+    """workshop_vault_kit.stonemason for the 12 x 12 room: stonecutter,
+    crafting table, stonecutter and a 2-high stock barrel along the right
+    wall (x 12), a work bench and stock barrels by the door. The U layout's
+    stone-yard lean-to stood on the front apron, which is the lane in the
+    ward (put_module trims it), so it is left out."""
+    rx, zs = W12_MASON_X, (8, 9, 10, 11)
+    cells = [(rx, g, z) for z in zs] + [(rx, g + 1, zs[3])] + \
+        [(x, g, z) for x, z in W12_MASON_BENCH + W12_MASON_STOCK]
+    taken = [c for c in cells if w.get(*c) is not None]
+    assert not taken, f'stonemason fit-out over existing blocks {taken}'
+    w.put(rx, g, zs[0], 'stonecutter', axis='z')
+    w.put(rx, g, zs[1], 'crafting_table')
+    w.put(rx, g, zs[2], 'stonecutter', axis='z')
+    w.put(rx, g, zs[3], 'barrel')
+    w.put(rx, g + 1, zs[3], 'barrel')
+    for x, z in W12_MASON_BENCH:
+        w.put(x, g, z, K.TRIM_SLAB, half='top')
+    for x, z in W12_MASON_STOCK:
+        w.put(x, g, z, 'barrel')
+    b, s = W12_MASON_BENCH[0], W12_MASON_STOCK[0]
+    return dict(cutter=(rx + .5, g + .8, zs[0] + .5), craft=(rx + .5, g + 1, zs[1] + .5),
+                cutter2=(rx + .5, g + .8, zs[2] + .5), stock_r=(rx + .5, g + 2, zs[3] + .5),
+                bench=(b[0] + 1, g + 1, b[1] + .5), stock=(s[0] + 1, g + 1, s[1] + .5),
+                stonecutters=2)
+
+
+ROOMS12 = {'ore': _blacksmith12, 'stone': _stonemason12}
 
 
 def check_workshop12(w, info):
