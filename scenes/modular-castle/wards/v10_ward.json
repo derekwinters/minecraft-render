@@ -3,7 +3,10 @@
     "The v10 ward (vision.py) as a project file. Only what has moved to the layered",
     "tooling is listed under buildings (the gatehouse, so far); the rest of the ward",
     "is still drawn by vision.py / kit.py. Design frame = vision.py's: x across the",
-    "front, z into the ward, plot grid 4 x 4 from (24, 24)."
+    "front, z into the ward, plot grid 4 x 4 from (24, 24).",
+    "Optional \"address\" on each entry of buildings (read by ward_map.py): a string, or an",
+    "object like {\"street\": \"Mason Row\", \"number\": 12, \"chunk\": \"166,-13\"}. It is shown beside the",
+    "chunk address derived from the footprint; it does not replace it."
   ],
   "style": "greymantle",
 

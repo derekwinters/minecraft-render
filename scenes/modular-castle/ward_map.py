@@ -16,6 +16,18 @@ The design -> world transform is a copy of castlekit.ward.Ward.xz(). Tower and
 gatehouse footprints come from the building forms, so they need the castlekit
 package importable (and its Pillow/numpy deps); without it only the curtain
 ring and plots are mapped and the towers are listed by position only.
+
+Addresses. Every building (plot buildings, free plots, gatehouse, towers, the four curtain walls)
+gets a chunk address derived from its world footprint: the chunk of its min-X/min-Z corner
+("167,-14"), plus a sub-position when it spans chunks ("168,-14 (+1 chunk S)"), and a separate
+"chunks covered" list. Each entry of `buildings` in the ward JSON may carry an optional "address"
+key that is shown beside the derived chunk address (it never replaces it in the output):
+    "address": "12 Mason Row"
+    "address": {"street": "Mason Row", "number": 12, "chunk": "168,-14"}   # any keys; "chunk" is
+                                                      # shown as a note if it differs from derived
+It rides along through overlays (an overlay entry without its own address keeps the earlier one).
+Paste corner = min X / lowest Y / min Z of the module (whole plot) or footprint, which is the
+origin blockrender.export writes into the litematic/.nbt (the min corner of the exported blocks).
 """
 import argparse
 import json
@@ -89,6 +101,8 @@ def overlay(ward, layer, label, only_new=None):
                 bl.remove(old)
         for k, old in enumerate(bl):
             if old['id'] == b['id']:
+                if 'address' in old and 'address' not in b:
+                    b['address'] = old['address']
                 bl[k] = b
                 break
         else:
@@ -182,6 +196,95 @@ def plot_of(d):
     return out
 
 
+# ----------------------------------------------------------------- addresses
+# Lowest design y of a module where it is below the pad (source: vision.workshop_module on the
+# stonemason branch: the golem vault's lowest block is design y 0, i.e. 8 below the pad at y 8).
+LOW_DESIGN_Y = {'stonemason': 0}
+
+
+def chunk_addr(wb):
+    """World box (X0, X1, Z0, Z1) -> (primary, covered, ncx, ncz). Primary = chunk of the min corner."""
+    cx0, cx1, cz0, cz1 = wb[0] // CHUNK, wb[1] // CHUNK, wb[2] // CHUNK, wb[3] // CHUNK
+    nx, nz = cx1 - cx0 + 1, cz1 - cz0 + 1
+    sub = [('+%d chunk%s %s' % (n, '' if n == 1 else 's', c)) for n, c in ((nx - 1, 'E'), (nz - 1, 'S')) if n]
+    primary = '%d,%d' % (cx0, cz0) + (' (%s)' % ', '.join(sub).replace(' chunks', '').replace(' chunk', '')
+                                      if sub else '')
+    rng = lambda a, b: str(a) if a == b else '%d..%d' % (a, b)    # noqa: E731
+    covered = ('chunk ' if nx * nz == 1 else 'chunks ') + '%s,%s' % (rng(cx0, cx1), rng(cz0, cz1))
+    return primary, covered
+
+
+def override_text(b, derived_chunk):
+    """The optional "address" field of a ward entry as text ('' if absent)."""
+    a = (b or {}).get('address')
+    if a is None or a == '':
+        return ''
+    if isinstance(a, dict):
+        parts = [str(a[k]) for k in ('number', 'street') if k in a]
+        parts += ['%s=%s' % (k, v) for k, v in a.items() if k not in ('number', 'street', 'chunk')]
+        if 'chunk' in a and str(a['chunk']) != derived_chunk:
+            parts.append('[chunk %s]' % a['chunk'])
+        return ' '.join(parts)
+    return str(a)
+
+
+def pad_y(geo, b):
+    """(lowest placed world Y, note) for a building's paste corner."""
+    y = geo.w['walk_y'] - 1
+    low = LOW_DESIGN_Y.get(b.get('spec') if b else None)
+    if low is not None:
+        return low + geo.dy, '*'
+    return y, ''
+
+
+def address_rows(d, geo):
+    """[(id, kind, world box, building entry)] for every building, in listing order."""
+    pm = plot_of(d)
+    rows, seen = [], set()
+    for j in range(geo.n[1]):
+        for i in range(geo.n[0]):
+            b = pm.get((i, j))
+            if b is None or b['id'] in seen:
+                continue
+            seen.add(b['id'])
+            qs = [tuple(q) for q in b['plots']]
+            bx = [geo.plot_box(*q) for q in qs]
+            box = (min(x[0] for x in bx), max(x[1] for x in bx), min(x[2] for x in bx), max(x[3] for x in bx))
+            rows.append((b['id'], 'free plot' if b['spec'] == 'open_plot' else b['spec'], geo.wbox(box), b))
+    for b in d['buildings']:
+        box = geo.boxes.get(b['id'])
+        if 'plots' not in b and box:
+            kind = 'gatehouse' if 'wall' in b else 'corner tower' if 'walls' in b else 'seam tower'
+            rows.append((b['id'], kind, geo.wbox(box), b))
+    rb, t = geo.ring, 4                       # curtain: 4 thick, centred on the plot seam (ASSUMPTION)
+    for name, box in (('wall_front', (rb[0], rb[1], rb[2], rb[2] + t - 1)),
+                      ('wall_back', (rb[0], rb[1], rb[3] - t + 1, rb[3])),
+                      ('wall_left', (rb[0], rb[0] + t - 1, rb[2], rb[3])),
+                      ('wall_right', (rb[1] - t + 1, rb[1], rb[2], rb[3]))):
+        rows.append((name, 'curtain wall', geo.wbox(box), None))
+    return rows
+
+
+def address_table(d, geo):
+    rows = address_rows(d, geo)
+    ov = {r[0]: override_text(r[3], chunk_addr(r[2])[0].split(' ')[0]) for r in rows}
+    out = ['%-11s %-21s %-25s %-17s%s' % ('building', 'address (chunk)', 'chunks covered',
+          'paste corner X,Y,Z', '  street/override' if any(ov.values()) else '')]
+    for id_, kind, wb, b in rows:
+        prim, cov = chunk_addr(wb)
+        y, star = pad_y(geo, b)
+        line = '%-11s %-21s %-25s %-17s' % (id_, prim, cov, '%d,%d,%d%s' % (wb[0], y, wb[2], star))
+        out.append((line + '  ' + ov[id_]).rstrip() if any(ov.values()) else line.rstrip())
+    out += ['paste corner = min X / lowest Y / min Z of the module or footprint (whole 16x16 plot for plot',
+            'buildings), = the origin blockrender.export writes (min corner of the exported blocks), pad Y %d.'
+            % (geo.w['walk_y'] - 1),
+            'ASSUMPTIONS: every Y is the pad Y except * (see below); tower/gatehouse corners are footprint',
+            'corners at pad Y; curtain walls assumed 4 thick (centred on the plot seam), full ring length.']
+    if any(r[3] and r[3].get('spec') == 'stonemason' for r in rows):
+        out.append('* stonemason: golem vault dug under the plot; lowest block = design y 0 = Y %d.' % geo.dy)
+    return out
+
+
 # ----------------------------------------------------------------- canvas
 class Grid:
     def __init__(self, w, h):
@@ -253,7 +356,7 @@ def header(d, geo, files_desc):
     return L
 
 
-CW, RH = 19, 7          # plot cell width / height in characters (borders shared)
+CW, RH = 19, 8          # plot cell width / height in characters (borders shared)
 
 
 def plot_map(d, geo):
@@ -262,7 +365,7 @@ def plot_map(d, geo):
     ML, TP = 18, 8                       # grid's left border column, top border row
     GR, GB = ML + CW * ni, TP + RH * nj  # right / bottom border
     LR, RR, TR, BR = ML - 5, GR + 5, TP - 3, GB + 3
-    g = Grid(RR + 12, BR + 6)
+    g = Grid(RR + 12, BR + 8)
     cx0, cz0 = geo.w['chunk']
     # rulers: world X at each plot boundary, chunk X per plot column
     for i in range(ni + 1):
@@ -287,20 +390,26 @@ def plot_map(d, geo):
         for i in range(ni):
             r0, c0 = TP + RH * j, ML + CW * i
             b = pm.get((i, j))
+            wb = geo.wbox(geo.plot_box(i, j))
+            at = '@%d,%d' % (wb[0] // CHUNK, wb[2] // CHUNK)
             if b is None:
-                lines = ['(%d,%d)' % (i, j), 'not in file', '', '', '']
+                lines = ['(%d,%d)' % (i, j), 'not in file', '', at]
             elif b['spec'] == 'open_plot':
-                lines = ['(%d,%d)' % (i, j), 'FREE', 'open_plot', b['id'], '']
+                lines = ['(%d,%d)' % (i, j), 'FREE', 'open_plot', b['id'], at]
             else:
                 lines = ['(%d,%d)' % (i, j), b['id'], short(b, False)]
                 if len(b['plots']) > 1:
+                    first = tuple(b['plots'][0]) == (i, j)
                     lines.append('plots ' + '+'.join('%d,%d' % tuple(q) for q in b['plots']))
+                    ab = [geo.wbox(geo.plot_box(*q)) for q in b['plots']]
+                    whole = (min(x[0] for x in ab), max(x[1] for x in ab),
+                             min(x[2] for x in ab), max(x[3] for x in ab))
+                    lines.append('@' + chunk_addr(whole)[0].replace(' chunks', '').replace(' chunk', '')
+                                 if first else '@(cont.)')
                 else:
-                    lines.append(SPEC_NOTE.get(b['spec'], ''))
-                lines.append('')
-            wb = geo.wbox(geo.plot_box(i, j))
-            lines[4] = 'X%d..%d' % (wb[0], wb[1])
-            lines.append('Z%d..%d' % (wb[2], wb[3]))
+                    lines += [SPEC_NOTE.get(b['spec'], ''), at]
+            lines = lines[:5] + [''] * (5 - len(lines)) if len(lines) < 5 else lines
+            lines += ['X%d..%d' % (wb[0], wb[1]), 'Z%d..%d' % (wb[2], wb[3])]
             g.box(r0, c0, r0 + RH, c0 + CW, [])
             for k, t in enumerate(lines[:RH - 1]):
                 g.put(r0 + 1 + k, c0 + 1 + (CW - 1 - len(t)) // 2, t[:CW - 1])
@@ -309,7 +418,9 @@ def plot_map(d, geo):
     for b in gh:
         i, j = b['plot']
         mid = ML + CW * i + CW // 2
-        g.box(TR - 1, mid - 9, TR + 1, mid + 9, [' %s ' % b['id'].upper()])
+        wb = geo.wbox(geo.boxes[b['id']]) if b['id'] in geo.boxes else None
+        ad = ' @%d,%d' % (wb[0] // CHUNK, wb[2] // CHUNK) if wb else ''
+        g.box(TR - 1, mid - 9, TR + 1, mid + 9, [b['id'].upper() + ad])
         g.put(TR - 3, mid - 8, '^ gate faces %s ^' % geo.compass(0, -1))
         g.put(TR + 2, mid - 3, '\\ | /')
     # ring towers
@@ -329,12 +440,13 @@ def plot_map(d, geo):
                 r, c = TR if s == 'front' else BR, ML + CW * b['seam']
         else:
             continue
-        g.box(r - 1, c - 4, r + 1, c + 4, [tag])
+        wb = geo.wbox(geo.boxes[b['id']]) if b['id'] in geo.boxes else None
+        g.box(r - 1, c - 4, r + 2, c + 4, [tag] + (['%d,%d' % (wb[0] // CHUNK, wb[2] // CHUNK)] if wb else []))
     g.put(TR - 3, 1, 'FRONT wall = %s' % geo.compass(0, -1))
-    g.put(BR + 2, 1, 'BACK wall = %s' % geo.compass(0, 1))
-    g.put(BR + 2, RR - 22, 'LEFT=%s  RIGHT=%s' % (geo.compass(-1, 0), geo.compass(1, 0)))
-    g.put(BR + 3, 1, '#=curtain ring  C:=corner tower  S:=seam tower  gate court / fountain = courtyard')
-    g.put(BR + 4, 1, 'plot edges are chunk lines; each plot has a 2-block lane border, usable 12x12 inside')
+    g.put(BR + 4, 1, 'BACK wall = %s' % geo.compass(0, 1))
+    g.put(BR + 4, RR - 22, 'LEFT=%s  RIGHT=%s' % (geo.compass(-1, 0), geo.compass(1, 0)))
+    g.put(BR + 5, 1, '#=curtain ring  C:=corner tower  S:=seam tower  gate court / fountain = courtyard')
+    g.put(BR + 6, 1, 'plot edges are chunk lines; each plot has a 2-block lane border, usable 12x12 inside')
     return str(g)
 
 
@@ -516,6 +628,8 @@ def main():
     sec('2. PLOT GRID (design frame, front/gate row at top, plot (0,0) top-left)', [plot_map(d, geo)])
     sec('3. PLOTS: BOX AND WORLD CORNERS (inclusive)', table(d, geo))
     rs, extent = ring_section(d, geo)
+    sec('3b. ADDRESSES (chunk addresses; "address" in the ward file adds a street/override)',
+        address_table(d, geo))
     sec('4. CURTAIN RING, TOWERS, EXTENT', rs)
     sec('5. CHUNK BOUNDARIES', chunk_section(geo, extent) + [''] + fine_map(d, geo, extent))
     print('\n'.join(out).lstrip('\n'))
