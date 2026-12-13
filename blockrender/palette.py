@@ -125,7 +125,7 @@ block('torch', {'all': T.stick, 'flame': T.flame}, shape='torch', opaque=False,
       emissive=2.2, glow=FIRE)
 block('lantern', {'all': T.lantern_body, 'cap': T.iron_dark}, shape='lantern',
       opaque=False, emissive=1.2, glow=FIRE)
-block('campfire', {'all': T.log_side, 'ash': T.ash, 'flame': T.flame}, shape='campfire',
+block('campfire', {'all': T.log_side, 'ash': T.ash, 'flame': T.flame, 'smoke': T.smoke}, shape='campfire',
       opaque=False, emissive=1.6, glow=FIRE)
 
 # --------------------------------------------------------------- other
