@@ -1,13 +1,19 @@
-"""Assemble the gatehouse build guide PDF from gatehouse_guide.py's output.
+"""Assemble the gatehouse build guide PDF (world coordinates) from
+gatehouse_guide.py's output.
 
     python -m blockrender scenes/modular-castle/gatehouse_guide.py   # renders + BOM
     python scenes/modular-castle/gatehouse_guide_pdf.py [OUT_DIR]
 
+or both in one step (and with another walking Y / gate direction):
+
+    python scenes/modular-castle/gatehouse_guide_world.py OUT_DIR [--walk-y 64] [--facing N]
+
 Reads out/gatehouse_guide_*.png and out/gatehouse_guide_bom.json, writes
-out/gatehouse_build_guide.pdf and, with OUT_DIR, copies the PDF and the key
-PNGs there. Uses ReportLab (as the kit materials PDF did); it is NOT a
-dependency of the repo (blockrender stays Pillow + numpy), only of this
-assembly script.
+out/gatehouse_build_guide_world.pdf and, with OUT_DIR, copies the PDF and the
+PNGs there. Every coordinate comes from gatehouse_world.py (the design ->
+world mapping, the same module the scene used; the two are checked to
+agree). Uses ReportLab; it is NOT a dependency of the repo (blockrender stays
+Pillow + numpy), only of this assembly script.
 """
 import json
 import os
@@ -24,10 +30,15 @@ from reportlab.platypus import (Image as RLImage, KeepTogether, PageBreak, Parag
                                 SimpleDocTemplate, Spacer, Table, TableStyle, ListFlowable,
                                 ListItem)
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, 'out')
-PDF = os.path.join(OUT, 'gatehouse_build_guide.pdf')
-TITLE = 'Modular castle: gatehouse build guide'
+sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)
+import gatehouse_world as GW                  # noqa: E402
+
+PDF = os.path.join(OUT, 'gatehouse_build_guide_world.pdf')
+TITLE = 'Modular castle: gatehouse build guide (world coordinates)'
 
 PAGE_W, PAGE_H = landscape(letter)
 MARGIN = 0.6 * inch
@@ -106,9 +117,18 @@ def stacks(n):
     return f'{r}' if not s else f'{s} x 64' + (f' + {r}' if r else '')
 
 
+
+
+def corners(wb):
+    """World box -> 'NW X, Z / NE ... / SW ... / SE ...' (compass in world terms)."""
+    X0, X1, Z0, Z1 = wb
+    return (f'NW {X0}, {Z0} &nbsp; NE {X1}, {Z0}<br/>SW {X0}, {Z1} &nbsp; SE {X1}, {Z1}')
+
+
 def build(d):
+    wd = d['world']
+    assert wd['summary'] == GW.summary(), (wd['summary'], GW.summary())
     g = d['g']
-    cx, cz = d['cell']
     x0, x1, bz0, bz1 = d['body']
     (tl0, tl1), (tr0, tr1) = d['towers']
     tz0, T, TT = d['tz0'], d['T'], d['TT']
@@ -118,240 +138,362 @@ def build(d):
     wz0, wz1 = d['walk_z']
     vis = d['vision']
     stg = {s['n']: s for s in d['stages']}
+    X_, Z_, Y_, XZ, YW, CP, fx = GW.tx, GW.tz, GW.ty, GW.txz, GW.Y, GW.compass, GW.fx
+    FIELD, WARD = CP('-z'), CP('+z')
+    WEST, EAST = CP('-x'), CP('+x')
+    boxes = {b['key']: b for b in wd['boxes']}
 
-    def lx(x):
-        return x - cx
+    def wr(key):
+        b = boxes[key]['world']
+        return f'X {b[0]}..{b[1]}, Z {b[2]}..{b[3]}'
 
-    def lz(z):
-        return z - cz
-
-    def ly(y):
-        return f'g{y - g:+d}' if y != g else 'g'
-
-    def W(x=None, y=None, z=None):
-        """'x 57 (1)' style: world with the local value in brackets."""
-        out = []
-        if x is not None:
-            out.append(f'x {x} ({lx(x)})')
-        if y is not None:
-            out.append(f'y {y} ({ly(y)})')
-        if z is not None:
-            out.append(f'z {z} ({lz(z)})')
-        return ', '.join(out)
-
-    def R(a, b, f):
-        return f'{a}..{b} ({f(a)}..{f(b)})'
-
+    gc = wd['gate_chunk']
     story = []
     # ------------------------------------------------------------ cover
     story += [P(TITLE, 'h1'),
-              P('The gatehouse of Derek\'s modular castle as currently approved for the v10 '
-                '64 x 64 starting ward (front curtain, gate plot). Built exactly as the kit\'s '
-                '<b>kit.gatehouse</b> builds it (scenes/modular-castle/kit.py), placed as '
-                '<b>vision.py</b> places it. Block counts come from the built world. Sizes are '
-                'design proposals; open points are listed on the last page.'),
-              Spacer(1, 6), img('iso', max_h=3.4 * inch), Spacer(1, 6)]
+              P(f'The gatehouse of Derek\'s modular castle as currently approved for the v10 '
+                f'64 x 64 starting ward, placed in the Minecraft world: the gate court plot is '
+                f'<b>chunk ({gc[0]}, {gc[1]})</b> (blocks {wr("gate_plot")}). Built exactly as '
+                f'the kit\'s <b>kit.gatehouse</b> builds it, placed as <b>vision.py</b> places it. '
+                f'All coordinates are world X / Y / Z as the F3 screen shows them. Open points are '
+                f'on the last page.'),
+              Spacer(1, 4), img('iso', max_h=3.2 * inch), Spacer(1, 4)]
     facts = [
         ['Item', 'Value'],
-        ['Location', f'v10 ward, front curtain, centred on the gate plot (2, 0) (front, '
-                     f'centre-right). Front wall cell origin x {cx}, z {cz}.'],
-        ['Coordinates', f'World x, y, z as in vision.py. Local (in brackets) = the catalog\'s '
-                        f'frame: x - {cx}, z - {cz}, y relative to g = {g}.'],
-        ['Footprint', f'13 x 9 overall: x {R(x0, x1, lx)}, z {R(tz0, bz1, lz)}. Body 13 wide x '
-                      f'7 deep (z {R(bz0, bz1, lz)}); two flanking towers 3 x 3 in front '
-                      f'(x {tl0}..{tl1} and {tr0}..{tr1}, z {tz0}..{bz0}).'],
-        ['Passage', f'3 wide x 4 high: x {R(ax0, ax1, lx)}, y {g}..{g + 3}, front to back.'],
-        ['Levels', f'Ground floor g = y {g} (floor blocks at y {g - 1}). Slab y {g + 4}..{g + 5}. '
-                   f'Upper floor y {walk} (g+6) = the wall walk. Roof deck slab y {g + 10}..{T}, '
-                   f'deck g+12 = y {T + 1}. Tower walls to y {TT - 1}, tower deck g+18 = y {TT + 1}. '
-                   f'Highest block y {TT + 2} (tower merlons).'],
-        ['Colourway', 'Light. Accent A polished diorite: arch voussoirs and all machicolation '
-                      'corbels. Accent B deepslate bricks: the 4 arch springers (stairs). Body '
-                      'stone bricks (plain / cracked / mossy), base cobblestone, roof deepslate '
-                      'tiles, red banners.'],
-        ['Blocks', f'{d["structure_above_g"]:,} above the foundation (fixed) + foundation '
-                   f'(site dependent). v10 ward total {vis["total"]:,} = published '
-                   f'{d["published_total"]:,}.'],
+        ['Location', f'Gate chunk ({gc[0]}, {gc[1]}) = the gate court plot, {wr("gate_plot")}. '
+                     f'The gatehouse stands on the ward\'s {FIELD} curtain, centred on that chunk, '
+                     f'and projects {FIELD} out of it into chunk Z {boxes["gate"]["chunks"][2]}.'],
+        ['Assumed (to confirm)', f'Gate faces <b>{wd["facing"]}</b> ({FIELD}); walking level '
+                                 f'(passage floor surface) <b>Y {wd["walk_y"]}</b>, so floor / '
+                                 f'foundation top blocks at Y {wd["walk_y"] - 1}. One setting each '
+                                 f'regenerates the whole guide.'],
+        ['Footprint', f'13 x 9 overall: {X_(x0, x1)}, {Z_(tz0, bz1)}. Body 13 x 7 '
+                      f'({Z_(bz0, bz1)}); two flanking towers 3 x 3 on the {FIELD} side '
+                      f'({X_(tl0, tl1)} and {fx(tr0)}..{fx(tr1)}, {Z_(tz0, bz0)}).'],
+        ['Passage', f'3 wide x 4 high: {X_(ax0, ax1)} (centre line {X_(xm)}), {Y_(g, g + 3)}, '
+                    f'{FIELD} to {WARD}.'],
+        ['Levels', f'Ground floor Y {YW(g)} (floor blocks Y {YW(g - 1)}). Slab {Y_(g + 4, g + 5)}. '
+                   f'Upper floor Y {YW(walk)} = the wall walk. Roof deck slab {Y_(g + 10, T)}, '
+                   f'deck Y {YW(T + 1)}. Tower walls to Y {YW(TT - 1)}, tower deck Y {YW(TT + 1)}. '
+                   f'Highest block Y {YW(TT + 2)} (tower merlons).'],
+        ['Reading the pictures', f'The renders are drawn as if seen from outside the gate. Because '
+                                 f'Minecraft\'s axes have the other handedness, every picture is '
+                                 f'<b>mirrored left-right</b> from what you see standing outside '
+                                 f'facing {WARD}. Always trust the coordinates and the compass '
+                                 f'words (and the N / E / S / W rose on each picture), never '
+                                 f'"left" or "right".'],
+        ['Blocks', f'{d["structure_above_g"]:,} above the foundation (fixed) + foundation: 117 on '
+                   f'level ground (total {d["level_ground_total"]:,}), more where the ground is '
+                   f'lower. Published v10 total {d["published_total"]:,} (checked on the Materials page).'],
     ]
-    story.append(table(facts, [1.15 * inch, TEXT_W - 1.15 * inch]))
+    story.append(table(facts, [1.45 * inch, TEXT_W - 1.45 * inch]))
     story.append(PageBreak())
 
+    # ------------------------------------------------------------ ward -> world: site plan
+    story += [P('Ward to world: site plan', 'h2'),
+              P(f'The whole v10 ward (vision.py) on the site. Each 16 x 16 plot is exactly one '
+                f'chunk (the plot grid starts on chunk edges), so the 4 x 4 ward is chunks X '
+                f'{boxes["ward"]["chunks"][0]}..{boxes["ward"]["chunks"][1]}, Z '
+                f'{boxes["ward"]["chunks"][2]}..{boxes["ward"]["chunks"][3]}; the curtain and '
+                f'towers, centred on the ward\'s outer seams, spill 2 to 4 blocks into the ring of '
+                f'chunks round it.', 'small'),
+              Spacer(1, 3), img('site', max_h=5.75 * inch), PageBreak()]
+    # ------------------------------------------------------------ mapping tables
+    mrows = [['Setting', 'Value', 'Source'],
+             ['Gate chunk', f'({gc[0]}, {gc[1]}) = X {gc[0] * 16}..{gc[0] * 16 + 15}, '
+                            f'Z {gc[1] * 16}..{gc[1] * 16 + 15}', 'Derek'],
+             ['Gate faces', f'{wd["facing"]} ({FIELD}): outside the gate is {FIELD}, the ward '
+                            f'lies {WARD} of the gatehouse', 'assumption, to confirm'],
+             ['Walking level', f'Y {wd["walk_y"]} (floor blocks / foundation top Y '
+                               f'{wd["walk_y"] - 1}); every plot, lane and wall walk base is at '
+                               f'this level', 'assumption, to confirm'],
+             ['Design to world', (f'X = x {wd["dx"]:+d}, Z = z {wd["dz"]:+d}, Y = y {wd["dy"]:+d} '
+                                  f'(pure shift, no turn or mirror)' if wd['dx'] is not None else
+                                  f'quarter turn to face {wd["facing"]}, Y = y {wd["dy"]:+d}'),
+              'derived (design = vision.py)']]
+    story += [P('Mapping', 'h2'),
+              table(mrows, [1.4 * inch, 6.0 * inch, TEXT_W - 7.4 * inch]), Spacer(1, 6)]
+    order = ['ward', 'ring', 'ring_in', 'corner_fl', 'corner_fr', 'corner_bl', 'corner_br',
+             'seam_left', 'seam_right', 'seam_back', 'gate', 'gate_body', 'passage', 'gate_plot',
+             'gate_usable', 'spill']
+    brows = [['Piece', 'X', 'Z', 'Chunks X', 'Chunks Z']]
+    for k in order:
+        b = boxes[k]
+        wb, ch = b['world'], b['chunks']
+        brows.append([b['name'], f'{wb[0]}..{wb[1]}' if wb[0] != wb[1] else f'{wb[0]}',
+                      f'{wb[2]}..{wb[3]}', f'{ch[0]}..{ch[1]}' if ch[0] != ch[1] else f'{ch[0]}',
+                      f'{ch[2]}..{ch[3]}' if ch[2] != ch[3] else f'{ch[2]}'])
+    story += [P('Where each piece lands (footprints; corbels and parapets overhang 1 more)', 'h3'),
+              table(brows, [3.6 * inch, 1.3 * inch, 1.3 * inch, 1.2 * inch, TEXT_W - 7.4 * inch]),
+              Spacer(1, 6)]
+    # chunks the walls touch, outside the ward's 16
+    wc = {(c[0], c[1]): c[2] for c in d['wall_chunks']}
+    wch = boxes['ward']['chunks']
+    outside = sorted(k for k in wc if not (wch[0] <= k[0] <= wch[1] and wch[2] <= k[1] <= wch[3]))
+    allx = sorted({k[0] for k in wc})
+    allz = sorted({k[1] for k in wc})
+    ext = wd['extents']
+    ex0 = min(e['world'][0] for e in ext.values())
+    ex1 = max(e['world'][1] for e in ext.values())
+    ez0 = min(e['world'][2] for e in ext.values())
+    ez1 = max(e['world'][3] for e in ext.values())
+
+    def side_of(k):
+        n = []
+        if k[1] < wch[2]:
+            n.append('north' if GW.GATE_FACING == 'N' else 'Z-')
+        if k[1] > wch[3]:
+            n.append('south' if GW.GATE_FACING == 'N' else 'Z+')
+        if k[0] < wch[0]:
+            n.append('west')
+        if k[0] > wch[1]:
+            n.append('east')
+        return '-'.join(n)
+    groups = {}
+    for k in outside:
+        groups.setdefault(side_of(k), []).append(k)
+    gtxt = '; '.join(f'<b>{s}</b>: ' + ', '.join(f'({a}, {b})' for a, b in v)
+                     for s, v in groups.items())
+    story += [P('Chunks the walls spill into', 'h3'),
+              P(f'Curtain, towers and gatehouse together stand in chunks X {allx[0]}..{allx[-1]}, '
+                f'Z {allz[0]}..{allz[-1]}: {len(wc)} chunks (the ward\'s edge chunks and the ring of '
+                f'chunks round the ward). Every '
+                f'block of them, corbels and plinths included, lies inside X {ex0}..{ex1}, '
+                f'Z {ez0}..{ez1}. Outside the ward\'s 16 chunks the walls touch {len(outside)} '
+                f'chunks: {gtxt}. The gatehouse alone reaches Z {ext["gate"]["world"][2]} '
+                f'(tower corbels) in chunk Z {ext["gate"]["chunks"][2]}. Keep these chunks clear '
+                f'(and loaded while building).', 'small'),
+              PageBreak()]
+
+    # ------------------------------------------------------------ staking
+    gb = boxes['gate']['world']
+    pb = boxes['passage']['world']
+    srows = [['#', 'Stake', 'Corners (X, Z)', 'Y', 'Notes']]
+
+    def srow(n, what, wb, y, note):
+        srows.append([str(n), what, corners(wb), y, note])
+    srow(1, 'Gate chunk (gate court plot)', boxes['gate_plot']['world'], '-',
+         'Chunk edges: F3 "Chunk" shows the chunk; the plot borders (2 wide) are the lanes.')
+    srow(2, 'Gatehouse footprint (13 x 9)', gb, f'{YW(g - 1)} top of cobblestone, {YW(g)} floor',
+         f'Includes the two flanking towers; the {FIELD} 2 rows ({Z_(tz0, bz0 - 1)}) are built '
+         f'only at the tower squares.')
+    srow(3, 'Gatehouse body (13 x 7)', boxes['gate_body']['world'], f'{YW(g)}',
+         f'{FIELD.capitalize()} wall Z {boxes["gate_body"]["world"][2]}, {WARD} wall Z '
+         f'{boxes["gate_body"]["world"][3]}.')
+    srows.append(['4', 'Passage centre line', f'X {pb[0] + 1}' if GW.AX_X == 'X' else X_(xm),
+                  f'{YW(g)} floor',
+                  f'Passage {X_(ax0, ax1)}, from Z {pb[2]} to Z {pb[3]}; carry the line {FIELD} '
+                  f'for the approach and {WARD} through the gate court.'])
+    srow(5, 'Gate plot usable area (12 x 12)', boxes['gate_usable']['world'], f'{YW(g)}',
+         'Buildings of the gate court stay inside this.')
+    srows.append(['6', 'Lane spill', f'X {boxes["spill"]["world"][0]}, Z '
+                  f'{boxes["spill"]["world"][2]}..{boxes["spill"]["world"][3]}', f'{YW(g)}',
+                  f'2 columns of the gatehouse body in the {WEST} lane (open question).'])
+    srow(7, 'Ward corners (plot grid)', boxes['ward']['world'], f'{YW(g)}', 'Lanes and plots inside.')
+    srow(8, 'Curtain outer (field) faces', boxes['ring']['world'], f'{YW(g)}',
+         f'4 thick; inner faces {wr("ring_in")}.')
+    n = 9
+    for k in ('corner_fl', 'corner_fr', 'corner_bl', 'corner_br'):
+        srow(n, boxes[k]['name'], boxes[k]['world'], f'{YW(g)}', '8 x 8, centred on the ring corner.')
+        n += 1
+    for k in ('seam_left', 'seam_right', 'seam_back'):
+        srow(n, boxes[k]['name'], boxes[k]['world'], f'{YW(g)}',
+             'Centred on the middle seam of its side.')
+        n += 1
+    story += [P('Staking out: corners to mark first', 'h2'),
+              P(f'Mark these on the ground first (a fence post or wool block on each corner). '
+                f'A coordinate is a block: stand on it and F3 "Block" shows that X, Y, Z. Start '
+                f'with 1 to 6 for the gatehouse; 7 to 15 lay out the whole ward. Y column: '
+                f'the level the stake marks (walking level Y {YW(g)}, foundation top '
+                f'Y {YW(g - 1)}).', 'small'), Spacer(1, 3),
+              table(srows, [0.35 * inch, 2.15 * inch, 2.35 * inch, 1.3 * inch,
+                            TEXT_W - 6.15 * inch]),
+              PageBreak()]
+
     # ------------------------------------------------------------ materials
-    names = list(vis['blocks'].keys())
-    rows = [['Block'] + [f'S{n}' for n in range(1, 8)] + ['Total (v10)', 'Stacks of 64']]
-    for n in names:
-        r = [NICE.get(n, n)]
+    names = list(d['total'].keys())
+    rows = [['Block'] + [f'S{n}' for n in range(1, 8)] + ['Total', 'Stacks of 64']]
+    for nm in names:
+        r = [NICE.get(nm, nm)]
         for s in range(1, 8):
-            v = stg[s]['blocks'].get(n, 0)
-            if s == 1 and n == 'cobblestone':
-                v = vis['foundation']
+            v = stg[s]['blocks'].get(nm, 0)
             r.append(str(v) if v else '-')
-        r += [f'{vis["blocks"][n]:,}', stacks(vis['blocks'][n])]
+        r += [f'{d["total"][nm]:,}', stacks(d['total'][nm])]
         rows.append(r)
-    tot = [vis['foundation']] + [stg[s]['total'] for s in range(2, 8)]
-    rows.append(['<b>Total</b>'] + [f'<b>{t:,}</b>' for t in tot] + [f'<b>{vis["total"]:,}</b>', ''])
-    # consistency: stage counts (with the v10 foundation) must add up to vision.py's count
-    for n in names:
-        s_sum = sum(stg[s]['blocks'].get(n, 0) for s in range(2, 8)) + \
-            (vis['foundation'] if n == 'cobblestone' else 0)
-        assert s_sum == vis['blocks'][n], n
-    assert sum(tot) == vis['total'] == d['published_total']
+    tot = [stg[s]['total'] for s in range(1, 8)]
+    rows.append(['<b>Total</b>'] + [f'<b>{t:,}</b>' for t in tot] +
+                [f'<b>{d["grand_total"]:,}</b>', ''])
+    # consistency: the structure above the floor is vision.py's, block for block
+    for nm in names:
+        s_sum = sum(stg[s]['blocks'].get(nm, 0) for s in range(1, 8))
+        assert s_sum == d['total'][nm], nm
+        v_struct = vis['blocks'].get(nm, 0) - (vis['foundation'] if nm == 'cobblestone' else 0)
+        g_struct = d['total'][nm] - (d['foundation'] if nm == 'cobblestone' else 0)
+        assert v_struct == g_struct, nm
+    assert vis['structure_identical']
+    assert d['structure_above_g'] + vis['foundation'] == vis['total'] == d['published_total']
+    assert sum(tot) == d['grand_total'] == d['level_ground_total']
     cw = [2.3 * inch] + [0.62 * inch] * 7 + [1.1 * inch, 1.4 * inch]
     story += [P('Materials', 'h2'),
-              P(f'Counted block by block from the built world (a door would count once; terrain '
-                f'excluded). Columns S1..S7 are the build stages on the following pages. The '
-                f'totals are the v10 ward\'s, which match the published bill '
-                f'(vision_materials.md, kit_building_materials.pdf): <b>{vis["total"]:,}</b>.'),
+              P(f'Counted block by block from the built world (terrain excluded), for <b>level '
+                f'ground</b>: the foundation (S1) is one layer of 117 cobblestone at Y {YW(g - 1)}. '
+                f'Where the ground is lower, add one cobblestone per column for every block it '
+                f'drops below Y {YW(g - 1)} (stage 1). Columns S1..S7 are the build stages on the '
+                f'following pages.'),
               Spacer(1, 4), table(rows, cw, bold_last=True), Spacer(1, 8),
-              P('Check against the published 1,457', 'h3'),
+              P(f'Check against the published {d["published_total"]:,}', 'h3'),
               P(f'Everything from the base course up (stages 2 to 7) is <b>{d["structure_above_g"]:,} '
-                f'blocks</b> and is block-for-block identical in this guide\'s build and in '
-                f'vision.py\'s v10 ward (checked by rebuilding the ward). Only the foundation '
-                f'(stage 1, cobblestone) depends on the ground:'),
+                f'blocks</b>, block-for-block identical in this guide\'s build and in vision.py\'s '
+                f'v10 ward (checked by rebuilding the ward). Only the foundation (stage 1, '
+                f'cobblestone) depends on the ground. The published figure was counted on the '
+                f'design\'s hill, where the gate plot\'s pad already filled under the back rows:'),
               table([['Foundation case', 'Foundation', 'Total'],
-                     [f'v10 ward as published (the gate plot\'s pad already fills under rows '
-                      f'z 24..27; {vis["pads_under"]} cells at y {g - 1} there belong to the pad '
-                      f'and lane, not the gatehouse)', f'{vis["foundation"]}',
-                      f'<b>{vis["total"]:,}</b>'],
-                     [f'Built first on the bare v10 hill (terrain {d["terrain"]["min"]}..'
-                      f'{d["terrain"]["max"]} under the footprint; 3 to 6 deep): every one of '
-                      f'the 117 columns from the ground up to y {g - 1} (as drawn in stage 1)',
-                      f'{d["foundation"]}', f'{d["grand_total"]:,}'],
-                     [f'Level ground at y {g - 1} (one layer of 13 x 9)', '117',
-                      f'{d["level_ground_total"]:,}']],
-                    [6.6 * inch, 1.2 * inch, TEXT_W - 7.8 * inch]),
+                     [f'<b>Real site, level ground</b>: the ground top is already at Y {YW(g - 1)} '
+                      f'under all 117 columns', '117', f'<b>{d["level_ground_total"]:,}</b>'],
+                     [f'Real site, lower ground: every column filled from solid ground up to '
+                      f'Y {YW(g - 1)}', f'117 + 1 per block of drop per column', 'more'],
+                     [f'Published v10 figure: design hill, gate plot pad already under the back '
+                      f'rows ({vis["pads_under"]} cells of pad and lane at the foundation level '
+                      f'count to the plot, not the gatehouse)', f'{vis["foundation"]}',
+                      f'{vis["total"]:,}'],
+                     [f'Design hill, built before the pad (ground {d["hill_terrain"]["min"] + GW.DY}'
+                      f'..{d["hill_terrain"]["max"] + GW.DY} in world Y under the footprint)',
+                      f'{d["hill_foundation"]}', f'{d["structure_above_g"] + d["hill_foundation"]:,}']],
+                    [6.6 * inch, 1.9 * inch, TEXT_W - 8.5 * inch]),
               Spacer(1, 4),
-              P(f'So the difference between this guide\'s stage-1 picture ({d["grand_total"]:,}) and '
-                f'1,457 is only foundation cobblestone ({d["foundation"] - vis["foundation"]}): who '
-                f'fills the ground under the back rows (the gate plot pad, or the gatehouse). The '
-                f'hill thread\'s "level ground" figure (1,202) and this table agree as well.',
-                'small'),
+              P(f'So {d["published_total"]:,} - {d["level_ground_total"]:,} = '
+                f'{d["published_total"] - d["level_ground_total"]} is foundation cobblestone '
+                f'only, needed on the design hill and not on level ground.', 'small'),
               P('Stone-brick mix: the kit weathers the body by a fixed hash of each position '
                 '(about 70 % plain, 18 % cracked, 12 % mossy). Any similar random mix is fine; '
-                'the three together are 848 blocks.', 'small'),
+                f'the three together are {sum(d["total"].get(k, 0) for k in ("stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks")):,} blocks.',
+                'small'),
               PageBreak()]
 
     # ------------------------------------------------------------ stages
     S = {}
     S[1] = dict(plans=['plan_y08'], steps=[
-        f'Mark out the footprint: 13 blocks along x ({R(x0, x1, lx)}) by 9 along z '
-        f'({R(tz0, bz1, lz)}). The front 3 rows (z {tz0}..{bz0 - 1}) are only built at the two '
-        f'tower squares later; the strip between them (x {tl1 + 1}..{tr0 - 1}) is the landing in '
-        f'front of the gate.',
-        f'Fill every one of the 117 columns with <b>cobblestone</b> from solid ground up to and '
-        f'including <b>y {g - 1}</b> (local -1). Where the ground is higher than y {g - 1}, dig '
-        f'down so that y {g} and above are clear and put one cobblestone at y {g - 1}.',
-        f'On the v10 hill the ground falls toward the front: columns are 3 to 6 blocks deep, '
-        f'deepest at the front-left (down to y 3). In the v10 ward the gate plot\'s pad '
-        f'already fills the back rows (z 24..27), which is why the published bill has only '
-        f'{vis["foundation"]} foundation blocks.',
+        f'Stake the footprint (staking list, rows 2 and 3): 13 x 9 blocks, {X_(x0, x1)}, '
+        f'{Z_(tz0, bz1)}. The {FIELD} 2 rows ({Z_(tz0, bz0 - 1)}) are only built at the '
+        f'two tower squares later; the strip between them ({X_(tl1 + 1, tr0 - 1)}) is the landing '
+        f'in front of the gate.',
+        f'Fill every one of the gatehouse\'s <b>117 columns</b> with <b>cobblestone</b> from solid '
+        f'ground up to and including <b>Y {YW(g - 1)}</b>. Clear everything above it to air: '
+        f'Y {YW(g)} and up must be empty over the whole footprint (dig away any higher ground, '
+        f'trees, grass).',
+        f'Count: <b>117</b> on level ground (ground top already at Y {YW(g - 1)}: one layer). '
+        f'Where the ground is lower, each column needs one more cobblestone for every block it '
+        f'drops (e.g. ground at Y {YW(g - 3)} under the whole footprint: 3 layers = 351). Fill '
+        f'soft ground (sand, gravel, water) out down to something solid.',
         'The top of this pad is the floor of the passage and of the ground floor; the kit '
         'puts no other floor there.',
-        f'The curtain on both sides (x up to {x0 - 1} and from {x1 + 1}, z 22..25) is a separate '
-        'piece with its own plinth and batter; it is drawn for context only and is not in this '
-        'bill.'])
+        f'The curtain on both sides (up to {X_(x0 - 1)} and from {fx(x1 + 1)}, '
+        f'{Z_(d["cell"][1], d["cell"][1] + 3)}) and the corner and seam towers have their own '
+        f'cobblestone plinths (same rule: up to Y {YW(g - 1)}, with batter steps where the '
+        f'ground is deep); drawn for context only and not in this bill.'])
     S[2] = dict(plans=['plan_y09', 'plan_y10', 'plan_y12'], steps=[
-        f'<b>Base course, y {g} (g)</b>: one ring of <b>cobblestone</b> round the body '
-        f'(x {x0}..{x1}, z {bz0}..{bz1}) and round each tower (x {tl0}..{tl1} / {tr0}..{tr1}, '
-        f'z {tz0}..{bz0}). Leave the passage x {ax0}..{ax1} open in the front wall (z {bz0}) and '
-        f'the back wall (z {bz1}), and leave the middle of each tower empty: a 1 x 1 shaft at '
-        f'{W(x=tl0 + 1, z=tz0 + 1)} and {W(x=tr0 + 1, z=tz0 + 1)}. 40 cobblestone.',
-        f'<b>Walls, y {g + 1}..{g + 3}</b> (3 rows): the same rings in <b>stone bricks</b> '
+        f'<b>Base course, Y {YW(g)}</b>: one ring of <b>cobblestone</b> round the body '
+        f'({X_(x0, x1)}, {Z_(bz0, bz1)}) and round each tower ({X_(tl0, tl1)} / '
+        f'{fx(tr0)}..{fx(tr1)}, {Z_(tz0, bz0)}). Leave the passage {X_(ax0, ax1)} open in the '
+        f'{FIELD} wall ({Z_(bz0)}) and the {WARD} wall ({Z_(bz1)}), and leave the middle of '
+        f'each tower empty: a 1 x 1 shaft at {XZ(tl0 + 1, tz0 + 1)} and {XZ(tr0 + 1, tz0 + 1)}. '
+        f'40 cobblestone.',
+        f'<b>Walls, {Y_(g + 1, g + 3)}</b> (3 rows): the same rings in <b>stone bricks</b> '
         f'(mixed plain / cracked / mossy). The inside of the body stays one open space, '
-        f'x {x0 + 1}..{x1 - 1}, z {bz0 + 1}..{bz1 - 1}, with the passage running straight '
+        f'{X_(x0 + 1, x1 - 1)}, {Z_(bz0 + 1, bz1 - 1)}, with the passage running straight '
         f'through it.',
-        f'<b>Arrow slits</b>: in each tower leave two blocks of air in rows y {g + 1}..{g + 2}: one '
-        f'in the front face ({W(x=tl0 + 1, z=tz0)} and {W(x=tr0 + 1, z=tz0)}) and one in the '
-        f'outer side face ({W(x=tl0, z=tz0 + 1)} and {W(x=tr1, z=tz0 + 1)}).',
-        f'<b>Arch, on both faces</b> (front z {bz0}, back z {bz1}): <b>polished diorite</b> jambs '
-        f'at x {ax0 - 1} and x {ax1 + 1}, rows y {g + 1}..{g + 4}; head row y {g + 4}: polished '
-        f'diorite at x {ax0} and {ax1} with a <b>chiseled stone brick</b> keystone at x {xm}; a '
-        f'polished diorite tip at x {xm}, y {g + 5}. (11 diorite + 1 keystone per face; the head '
-        f'and tip sit in the slab rows, set them now.)',
+        f'<b>Arrow slits</b>: in each tower leave two blocks of air in rows {Y_(g + 1, g + 2)}: '
+        f'one in the {FIELD} face ({XZ(tl0 + 1, tz0)} and {XZ(tr0 + 1, tz0)}) and one in the '
+        f'outer side face ({WEST} tower {XZ(tl0, tz0 + 1)}, {EAST} tower {XZ(tr1, tz0 + 1)}).',
+        f'<b>Arch, on both faces</b> ({FIELD} {Z_(bz0)}, {WARD} {Z_(bz1)}): <b>polished '
+        f'diorite</b> jambs at {X_(ax0 - 1)} and {fx(ax1 + 1)}, rows {Y_(g + 1, g + 4)}; head '
+        f'row Y {YW(g + 4)}: polished diorite at {X_(ax0)} and {fx(ax1)} with a <b>chiseled stone '
+        f'brick</b> keystone at {X_(xm)}; a polished diorite tip at {X_(xm)}, Y {YW(g + 5)}. '
+        f'(11 diorite + 1 keystone per face; the head and tip sit in the slab rows, set them now.)',
         f'<b>Springers</b> (accent B): on each face, one <b>deepslate brick stair</b> upside down '
-        f'at x {ax0}, y {g + 3} (back to -x) and one at x {ax1}, y {g + 3} (back to +x), with one '
-        f'<b>iron bar</b> between them at x {xm}. 4 stairs, 2 bars. The passage is then 3 wide '
-        f'and 4 high (y {g}..{g + 3}).'])
+        f'at {X_(ax0)}, Y {YW(g + 3)} (back to the {WEST}) and one at {X_(ax1)}, Y {YW(g + 3)} '
+        f'(back to the {EAST}), with one <b>iron bar</b> between them at {X_(xm)}. 4 stairs, '
+        f'2 bars. The passage is then 3 wide and 4 high ({Y_(g, g + 3)}).'])
     S[3] = dict(plans=['plan_y13'], steps=[
-        f'<b>Slab rows y {g + 4} and y {g + 5}</b>: fill the whole body solid, 13 x 7 '
-        f'(x {x0}..{x1}, z {bz0}..{bz1}), in stone bricks, round the arch blocks already placed. '
+        f'<b>Slab rows Y {YW(g + 4)} and Y {YW(g + 5)}</b>: fill the whole body solid, 13 x 7 '
+        f'({X_(x0, x1)}, {Z_(bz0, bz1)}), in stone bricks, round the arch blocks already placed. '
         f'This is the passage ceiling and the upper floor (2 thick, as every floor in the kit).',
-        f'Keep the towers rising as rings with the 1 x 1 shaft open (no slits in these rows).',
+        'Keep the towers rising as rings with the 1 x 1 shaft open (no slits in these rows).',
         'The kit leaves no hatch, stair or ladder through this slab: the upper floor is reached '
         'only from the wall walk (see the open questions).'])
     S[4] = dict(plans=['plan_y15', 'plan_y16'], steps=[
-        f'<b>Walls y {walk}..{walk + 3}</b> (4 rows, the upper storey\'s clear height) on the body '
-        f'ring; the upper floor is one room, inside x {x0 + 1}..{x1 - 1}, z {bz0 + 1}..{bz1 - 1} '
-        f'(11 x 5), walking on the slab at y {walk}.',
+        f'<b>Walls {Y_(walk, walk + 3)}</b> (4 rows, the upper storey\'s clear height) on the body '
+        f'ring; the upper floor is one room, inside {X_(x0 + 1, x1 - 1)}, {Z_(bz0 + 1, bz1 - 1)} '
+        f'(11 x 5), walking on the slab at Y {YW(walk)}.',
         f'<b>Wall-walk doors</b>: in both side walls leave an opening 2 wide and 3 high at '
-        f'z {R(wz0, wz1, lz)}, y {walk}..{walk + 2}: at x {x0} ({lx(x0)}) and x {x1} '
-        f'({lx(x1)}). They line up with the curtain\'s 2-wide walk (rows z {wz0}..{wz1}, '
-        f'walking surface y {walk}), so the walk runs straight through the upper floor.',
-        f'<b>Windows</b>: <b>glass panes</b> at x {xm - 2} and x {xm + 2}, rows y {walk + 1}..'
-        f'{walk + 2}, in the front wall (z {bz0}) and in the back wall (z {bz1}). 8 panes.',
-        f'<b>Towers</b>: keep rising; second pair of slits at rows y {walk + 1}..{walk + 2}, same '
+        f'{Z_(wz0, wz1)}, {Y_(walk, walk + 2)}: in the {WEST} wall ({X_(x0)}) and the {EAST} wall '
+        f'({X_(x1)}). They line up with the curtain\'s 2-wide walk ({Z_(wz0, wz1)}, walking '
+        f'surface Y {YW(walk)}), so the walk runs straight through the upper floor.',
+        f'<b>Windows</b>: <b>glass panes</b> at {X_(xm - 2)} and {fx(xm + 2)}, rows '
+        f'{Y_(walk + 1, walk + 2)}, in the {FIELD} wall ({Z_(bz0)}) and in the {WARD} wall '
+        f'({Z_(bz1)}). 8 panes.',
+        f'<b>Towers</b>: keep rising; second pair of slits at rows {Y_(walk + 1, walk + 2)}, same '
         f'places as on the ground storey.'])
     S[5] = dict(plans=['plan_y20', 'plan_y21', 'plan_y22'], steps=[
-        f'<b>Roof deck slab, y {g + 10} and y {T}</b>: fill the body solid, 13 x 7. y {T} is the '
-        f'top wall row (g+11). Towers keep rising as rings.',
-        f'<b>Machicolation corbels, y {T}</b> (accent A): a ring of <b>polished diorite stairs, '
-        f'upside down</b>, one block outside the body (x {x0 - 1}..{x1 + 1} along z {bz0 - 1} and '
-        f'z {bz1 + 1}; z {bz0}..{bz1} along x {x0 - 1} and x {x1 + 1}), back of each stair against '
-        f'the wall. Skip the cells the towers already fill. 40 stairs in the kit, of which 2 land '
-        f'inside the tower shafts (hidden; see open questions).',
-        f'<b>Parapet, y {T + 1}</b>: stone bricks on that same ring (x {x0 - 1}..{x1 + 1}, '
-        f'z {bz0 - 1}..{bz1 + 1}), wherever it is still empty.',
-        f'<b>Merlons, y {T + 2}</b>: on the ring, every other block (the kit uses the blocks where '
-        f'x + z is even) and always on the 4 corners.',
-        f'Tower walls reach y {T + 2} in this stage; the third pair of slits is at rows '
-        f'y {T + 2}..{T + 3} (y {T + 2} here, y {T + 3} in stage 6).',
-        f'Once the roof is on (stage 7) the only open deck is a 1-wide strip on top of the front '
-        f'wall: z {bz0}, x {tl1 + 1}..{tr0 - 1}, at y {T + 1}, behind the front parapet.'])
+        f'<b>Roof deck slab, Y {YW(g + 10)} and Y {YW(T)}</b>: fill the body solid, 13 x 7. '
+        f'Y {YW(T)} is the top wall row. Towers keep rising as rings.',
+        f'<b>Machicolation corbels, Y {YW(T)}</b> (accent A): a ring of <b>polished diorite '
+        f'stairs, upside down</b>, one block outside the body ({X_(x0 - 1, x1 + 1)} along '
+        f'{Z_(bz0 - 1)} and {Z_(bz1 + 1)}; {Z_(bz0, bz1)} along {X_(x0 - 1)} and {X_(x1 + 1)}), '
+        f'back of each stair against the wall. Skip the cells the towers already fill. 40 stairs '
+        f'in the kit, of which 2 land inside the tower shafts (hidden; see open questions).',
+        f'<b>Parapet, Y {YW(T + 1)}</b>: stone bricks on that same ring ({X_(x0 - 1, x1 + 1)}, '
+        f'{Z_(bz0 - 1, bz1 + 1)}), wherever it is still empty.',
+        f'<b>Merlons, Y {YW(T + 2)}</b>: on the ring, every other block (the kit uses the blocks '
+        f'where X + Z is '
+        f'{"even" if (GW.xz(0, 0)[0] + GW.xz(0, 0)[1]) % 2 == 0 else "odd"}) and always on the 4 '
+        f'corners.',
+        f'Tower walls reach Y {YW(T + 2)} in this stage; the third pair of slits is at rows '
+        f'{Y_(T + 2, T + 3)} (Y {YW(T + 2)} here, Y {YW(T + 3)} in stage 6).',
+        f'Once the roof is on (stage 7) the only open deck is a 1-wide strip on top of the '
+        f'{FIELD} wall: {Z_(bz0)}, {X_(tl1 + 1, tr0 - 1)}, at Y {YW(T + 1)}, behind the parapet.'])
     S[6] = dict(plans=['plan_y26', 'plan_y27'], steps=[
-        f'<b>Tower walls y {T + 3}..{TT - 1}</b>: carry both 3 x 3 rings up, shaft still open, '
-        f'slits at y {T + 3} (the top of the third pair).',
-        f'<b>Tower deck, y {TT}</b> (g+17): fill each tower solid 3 x 3, closing the shaft.',
-        f'<b>Tower corbels, y {TT}</b> (accent A): polished diorite stairs upside down, one out '
-        f'round each tower: a 5 x 5 ring (x {tl0 - 1}..{tl1 + 1} and {tr0 - 1}..{tr1 + 1}, '
-        f'z {tz0 - 1}..{bz0 + 1}). 16 per tower, 32 in all.',
-        f'<b>Tower parapet, y {TT + 1}</b>: stone bricks on the 5 x 5 ring; the 3 x 3 inside is '
-        f'the tower deck (g+18). <b>Merlons, y {TT + 2}</b>: every other block, corners solid.',
+        f'<b>Tower walls {Y_(T + 3, TT - 1)}</b>: carry both 3 x 3 rings up, shaft still open, '
+        f'slits at Y {YW(T + 3)} (the top of the third pair).',
+        f'<b>Tower deck, Y {YW(TT)}</b>: fill each tower solid 3 x 3, closing the shaft.',
+        f'<b>Tower corbels, Y {YW(TT)}</b> (accent A): polished diorite stairs upside down, one out '
+        f'round each tower: a 5 x 5 ring ({X_(tl0 - 1, tl1 + 1)} and {fx(tr0 - 1)}..{fx(tr1 + 1)}, '
+        f'{Z_(tz0 - 1, bz0 + 1)}). 16 per tower, 32 in all.',
+        f'<b>Tower parapet, Y {YW(TT + 1)}</b>: stone bricks on the 5 x 5 ring; the 3 x 3 inside '
+        f'is the tower deck. <b>Merlons, Y {YW(TT + 2)}</b>: every other block, corners solid.',
         'There is no stair, ladder or door to the tower decks in the kit (open question).'])
     S[7] = dict(plans=[], steps=[
-        f'<b>Hipped slate roof</b>, inside the body parapet: ring 1 at y {T + 1}: <b>deepslate '
-        f'tile stairs</b> on the rim of x {x0}..{x1}, z {bz0 + 1}..{bz1}, each stair\'s back to '
-        f'the middle (34 stairs). Ring 2 at y {T + 2}: x {x0 + 1}..{x1 - 1}, z {bz0 + 2}..'
-        f'{bz1 - 1} (26 stairs). Cap at y {T + 3}: <b>deepslate tiles</b> over x {x0 + 2}..'
-        f'{x1 - 2}, z {bz0 + 3}..{bz1 - 2} (9 x 2 = 18). The roof is hollow underneath.',
-        f'<b>Portcullis</b> (shown raised): <b>iron bars</b> at x {ax0}..{ax1}, '
-        f'{W(y=g + 3, z=bz0 + 1)}, just inside the front arch. 3 bars. The kit gives no '
-        f'mechanism and no lowered position.',
-        f'<b>Banners</b>: a <b>red banner</b> on each face over the gate, {W(x=xm, y=g + 9)}: on '
-        f'the front wall at z {bz0 - 1} and on the back wall at z {bz1 + 1}.',
-        f'<b>Torches</b>: wall torches beside both arches at y {g + 2}: x {ax0 - 1} and x '
-        f'{ax1 + 1}, in front of the front face (z {bz0 - 1}) and the back face (z {bz1 + 1}).'])
+        f'<b>Hipped slate roof</b>, inside the body parapet: ring 1 at Y {YW(T + 1)}: <b>deepslate '
+        f'tile stairs</b> on the rim of {X_(x0, x1)}, {Z_(bz0 + 1, bz1)}, each stair\'s back to '
+        f'the middle (34 stairs). Ring 2 at Y {YW(T + 2)}: {X_(x0 + 1, x1 - 1)}, '
+        f'{Z_(bz0 + 2, bz1 - 1)} (26 stairs). Cap at Y {YW(T + 3)}: <b>deepslate tiles</b> over '
+        f'{X_(x0 + 2, x1 - 2)}, {Z_(bz0 + 3, bz1 - 2)} (9 x 2 = 18). The roof is hollow underneath.',
+        f'<b>Portcullis</b> (shown raised): <b>iron bars</b> at {X_(ax0, ax1)}, Y {YW(g + 3)}, '
+        f'{Z_(bz0 + 1)}, just inside the {FIELD} arch. 3 bars. The kit gives no mechanism and no '
+        f'lowered position.',
+        f'<b>Banners</b>: a <b>red banner</b> on each face over the gate, {X_(xm)}, Y {YW(g + 9)}: '
+        f'on the {FIELD} wall at {Z_(bz0 - 1)} and on the {WARD} wall at {Z_(bz1 + 1)}.',
+        f'<b>Torches</b>: wall torches beside both arches at Y {YW(g + 2)}: {X_(ax0 - 1)} and '
+        f'{fx(ax1 + 1)}, in front of the {FIELD} face ({Z_(bz0 - 1)}) and the {WARD} face '
+        f'({Z_(bz1 + 1)}).'])
     for s in range(1, 8):
         st = stg[s]
         cnt = dict(st['blocks'])
         tot_s = st['total']
-        if s == 1:
-            cnt = {'cobblestone': vis['foundation']}
-            tot_s = vis['foundation']
         mat = ', '.join(f'{v} {NICE.get(k, k).lower()}' for k, v in cnt.items())
         if s == 1:
-            mat += (f' (v10 ward; {d["foundation"]} if built first on the bare hill, 117 on level '
-                    f'ground)')
+            mat += ' on level ground; 1 more per column for every block the ground is lower'
         head = [P(f'Stage {s}: {st["name"]}', 'h2'),
                 P(f'<b>Blocks in this stage ({tot_s:,}):</b> {mat}.', 'small'), Spacer(1, 4),
-                img(f'stage{s}', max_h=3.6 * inch)]
+                img(f'stage{s}', max_h=3.5 * inch)]
         story.append(KeepTogether(head))
         story += [P('Steps', 'h3'), steps(S[s]['steps'])]
         pls = S[s]['plans']
         for i in range(0, len(pls), 2):
             story.append(PageBreak())
             story.append(P(f'Stage {s}: layer plans' + (' (continued)' if i else '') +
-                           ' (one layer each; world coordinates on the rulers, local z in '
-                           'brackets; local x = world x - 56)', 'h3'))
+                           f' (one layer each; world {GW.AX_X} / {GW.AX_Z} on the rulers, '
+                           f'{FIELD} at the bottom, mirrored: go by the numbers)', 'h3'))
             for pl in pls[i:i + 2]:
                 story += [img(pl, max_h=3.25 * inch), Spacer(1, 4)]
         story.append(PageBreak())
@@ -364,46 +506,54 @@ def build(d):
               img('iso_ward', max_h=3.2 * inch), PageBreak()]
 
     # ------------------------------------------------------------ open questions
+    lx = lambda v: fx(d['cell'][0] + v)          # noqa: E731  catalog local x -> world
     oq = [
-        '<b>Interior fit-out not chosen.</b> The kit shell is two empty rooms: the ground floor '
-        'is one open space with the passage running through it (no partitions, no doors), the '
-        'upper floor one 11 x 5 room. The interiors thread proposed a fit-out '
-        '(interiors_modules.gatehouse: gatekeeper\'s room left, guardroom right, partitions at '
-        'local x 5 and 9 with doors, an armory upstairs from rooms.gatehouse_armory), but it is '
-        'not in the v10 vision build or its 1,457 count. Decide whether to use it.',
-        '<b>No way between the floors.</b> No stair, ladder or hatch joins the ground floor and '
-        'the upper floor; the upper floor is reached only from the wall walk. (The interiors '
-        'proposal adds a ladder at local (11, 4) through a 1 x 1 hatch.)',
-        '<b>No way onto the roof deck or the tower tops.</b> The deck slab is solid, the towers '
-        'are sealed 1 x 1 hollow shafts with no door, and nothing leads to the tower decks '
-        '(g+18). The tower slits look into an empty shaft.',
+        f'<b>Y level and gate direction are assumptions pending Derek\'s confirmation.</b> This '
+        f'guide assumes the gate faces <b>{wd["facing"]}</b> and the walking level (passage '
+        f'floor surface) is <b>Y {wd["walk_y"]}</b> (foundation top Y {wd["walk_y"] - 1}). The gate '
+        f'chunk ({gc[0]}, {gc[1]}) is Derek\'s. If either assumption changes, the whole guide is '
+        f'regenerated with one command; every coordinate here changes with it.',
+        f'<b>Interior fit-out not chosen.</b> The kit shell is two empty rooms: the ground floor '
+        f'is one open space with the passage running through it (no partitions, no doors), the '
+        f'upper floor one 11 x 5 room. The interiors thread proposed a fit-out '
+        f'(interiors_modules.gatehouse: gatekeeper\'s room on the {WEST} side, guardroom on the '
+        f'{EAST} side, partitions at X {lx(5)} and {lx(9)} with doors, an armory upstairs from '
+        f'rooms.gatehouse_armory), but it is not in the v10 vision build or its 1,457 count. '
+        f'Decide whether to use it.',
+        f'<b>No way between the floors.</b> No stair, ladder or hatch joins the ground floor and '
+        f'the upper floor; the upper floor is reached only from the wall walk. (The interiors '
+        f'proposal adds a ladder at {XZ(d["cell"][0] + 11, d["cell"][1] + 4)} through a 1 x 1 '
+        f'hatch.)',
+        f'<b>No way onto the roof deck or the tower tops.</b> The deck slab is solid, the towers '
+        f'are sealed 1 x 1 hollow shafts with no door, and nothing leads to the tower decks '
+        f'(Y {YW(TT + 1)}). The tower slits look into an empty shaft.',
         f'<b>The "roof deck" is mostly roof.</b> The hipped roof covers almost the whole deck; '
-        f'what stays walkable is a 7 x 1 strip on the front wall (z {bz0}, x {tl1 + 1}..'
-        f'{tr0 - 1}). The catalog\'s "roof deck walks at g+12" overstates it.',
+        f'what stays walkable is a 7 x 1 strip on the {FIELD} wall ({Z_(bz0)}, '
+        f'{X_(tl1 + 1, tr0 - 1)}). The catalog\'s "roof deck walks at g+12" overstates it.',
         '<b>Portcullis mechanism undefined.</b> The kit only shows a raised row of iron bars; there '
         'is no lowered state, mechanism (pistons, doors, fence gates) or gate leaf. As built the '
         'passage cannot be closed.',
-        '<b>Ground-floor surface undefined.</b> The kit puts no floor at y 8; the foundation top is '
-        'the floor. In vision.py\'s ward the gate plot\'s lane gravel shows through inside the '
-        'gatehouse (rows z 24..25 and x 57 at z 26..27).',
-        '<b>Foundation depth on the hill.</b> It depends on the terrain: 117 on level ground, 372 '
-        'in the published v10 ward, 553 if the gatehouse is built before the gate plot pad; the '
-        'hill thread\'s terraced hill (hill_notes.md) gives 1,206 in all. No batter is specified for the '
-        'gatehouse plinth (the curtain has one), and the approach in front of the gate (the ramp '
-        'down to the field, any ditch or bridge) is outside this guide.',
-        f'<b>Lane spill.</b> The 13-wide body puts 2 columns (x {x0}, z 26..27) into the gate '
-        'plot\'s west lane. Known since v8; a 12-wide body would fix it; not decided.',
-        f'<b>"13 x 9" vs "13 x 7".</b> Not a real conflict: the body is 13 x 7 (z {bz0}..{bz1}, '
-        f'local -1..5) in the code and in the catalog\'s module table; 13 x 9 is the whole '
-        f'footprint with the towers (z {tz0}..{bz1}), which is what the materials PDF calls '
-        f'"Body 13 x 9" and the catalog\'s layout section lists as "body x 57..69, z 19..27". '
-        f'Suggest wording both as "footprint 13 x 9, body 13 x 7".',
-        '<b>Hidden corbels.</b> The kit\'s body corbel ring also puts one polished diorite stair '
-        f'inside each tower shaft at y {T} (x {tl0 + 1} / {tr0 + 1}, z {tz0 + 1}). They are counted '
-        'in the 1,457 but cannot be seen; a builder can skip them (2 blocks).',
-        '<b>Walk step east of the gatehouse (hill version only).</b> The hill thread\'s layout '
-        'steps the front walk +3 at x 72, just east of the gatehouse (a 2-wide stair on the walk). '
-        'The v10 vision keeps the front walk level at y 15; this guide follows v10.',
+        f'<b>Ground-floor surface undefined.</b> The kit puts no floor at Y {YW(g - 1)}; the '
+        f'foundation top is the floor. In vision.py\'s ward the gate plot\'s lane gravel shows '
+        f'through inside the gatehouse ({Z_(bz0 + 3, bz0 + 4)}, and {X_(x0)} at '
+        f'{Z_(bz1 - 1, bz1)}).',
+        f'<b>Foundation on the real site.</b> 117 on level ground, more where the ground is lower '
+        f'(see stage 1); the published 1,457 counted the design hill. No batter is specified for '
+        f'the gatehouse plinth (the curtain has one), and the approach on the {FIELD} side of the '
+        f'gate (ramp, any ditch or bridge, the landing in front at {X_(tl1 + 1, tr0 - 1)}) is '
+        f'outside this guide.',
+        f'<b>Lane spill.</b> The 13-wide body puts 2 columns ({X_(x0)}, {Z_(bz1 - 1, bz1)}) into '
+        f'the gate plot\'s {WEST} lane. Known since v8; a 12-wide body would fix it; not decided.',
+        f'<b>"13 x 9" vs "13 x 7".</b> Not a real conflict: the body is 13 x 7 ({Z_(bz0, bz1)}) in '
+        f'the code and in the catalog\'s module table; 13 x 9 is the whole footprint with the '
+        f'towers ({Z_(tz0, bz1)}), which the materials PDF calls "Body 13 x 9". Suggest wording '
+        f'both as "footprint 13 x 9, body 13 x 7".',
+        f'<b>Hidden corbels.</b> The kit\'s body corbel ring also puts one polished diorite stair '
+        f'inside each tower shaft at Y {YW(T)} ({XZ(tl0 + 1, tz0 + 1)} / {XZ(tr0 + 1, tz0 + 1)}). '
+        f'They are counted in the 1,457 but cannot be seen; a builder can skip them (2 blocks).',
+        f'<b>Walk step {EAST} of the gatehouse (hill version only).</b> The hill thread\'s layout '
+        f'steps the {FIELD} walk +3 at {X_(72)}, just {EAST} of the gatehouse (a 2-wide stair on '
+        f'the walk). The v10 vision keeps the walk level at Y {YW(walk)}; this guide follows v10.',
         '<b>Colourway swap.</b> Light is used here. A dark gatehouse would turn the 94 diorite '
         'pieces into deepslate bricks and the 4 springers into polished diorite stairs.',
     ]
@@ -419,18 +569,16 @@ def main():
         d = json.load(f)
     doc = SimpleDocTemplate(PDF, pagesize=landscape(letter), leftMargin=MARGIN, rightMargin=MARGIN,
                             topMargin=MARGIN, bottomMargin=0.7 * inch, title=TITLE,
-                            author='modular-castle', subject='Gatehouse build guide (v10 ward)')
+                            author='modular-castle',
+                            subject=f'Gatehouse build guide, world coordinates ({GW.summary()})')
     doc.build(build(d), onFirstPage=footer, onLaterPages=footer)
     print('wrote', PDF)
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
         shutil.copy(PDF, os.path.join(out_dir, os.path.basename(PDF)))
-        keys = ['iso', 'iso_ward', 'front', 'section_x', 'section_z'] + \
-            [f'stage{s}' for s in range(1, 8)]
-        for k in keys:
-            shutil.copy(os.path.join(OUT, f'gatehouse_guide_{k}.png'), out_dir)
         for name in sorted(os.listdir(OUT)):
-            if name.startswith('gatehouse_guide_plan_') or name == 'gatehouse_guide_bom.md':
+            if name.startswith('gatehouse_guide_') and name.endswith('.png') or \
+                    name == 'gatehouse_guide_bom.md':
                 shutil.copy(os.path.join(OUT, name), out_dir)
         print('copied to', out_dir)
 
