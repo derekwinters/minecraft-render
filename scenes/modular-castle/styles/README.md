@@ -55,8 +55,12 @@ a key starting with `_` is a comment, and a number can be written as
    `forms.<kind>.options.<name>`.
 
 Forms are found automatically. `twin_tower_gatehouse` is complete, and
-`plain_arch` proves that forms can be swapped. A barbican is the next
-candidate (`gate_barbican.py`).
+`plain_arch` proves that forms can be swapped. `barbican` (a NEW DESIGN,
+proposal values) puts an outer gate block `project` rows out in the field,
+joined to the curtain by two side walls whose tops carry the walk, with an
+open killing ground between them and the inner arch in the curtain. Try it
+with `spec_export.py gatehouse --form barbican`; `gatehouse_spec.py` renders
+every gate form.
 
 ## Add a new building spec
 

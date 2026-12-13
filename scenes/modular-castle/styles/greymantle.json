@@ -107,7 +107,15 @@
           "opening_width": {"value": 4, "source": "USER (v2)"},
           "opening_height": {"value": null, "note": "null = storey_clear (4)"}
         },
-        "_todo": "barbican: not drawn yet; add castlekit/forms/gate_barbican.py and an entry here"
+        "barbican": {
+          "_note": "NEW DESIGN (proposal): outer gate work in front of an arch in the curtain",
+          "width": {"value": 12, "source": "PROPOSAL", "note": "= the plot's usable width, side walls 4 thick round a 4-wide passage"},
+          "opening_width": {"value": 4, "source": "USER (v2)"},
+          "opening_height": {"value": null, "note": "null = storey_clear (4)"},
+          "project": {"value": 9, "source": "PROPOSAL", "note": "reaches 9 past the field face"},
+          "gate_depth": {"value": 4, "source": "PROPOSAL", "note": "outer gate block 4 deep"},
+          "storeys": {"value": 2, "source": "PROPOSAL", "note": "deck at g + 12, level with the gatehouse body"}
+        }
       }
     },
     "curtain": {

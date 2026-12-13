@@ -89,6 +89,28 @@ class TestLayers(unittest.TestCase):
             self.assertEqual(info['passage'][:2], (62, 65), name)    # same centred passage
             self.assertGreater(len(own['gatehouse']), 0)
 
+    def test_barbican_contract(self):
+        wd = Ward('v10_ward')
+        w, own, infos, blds = wd.build(ids=['gatehouse'], forms={'gatehouse': 'barbican'})
+        info, p = infos['gatehouse'], wd.style.p
+        m = blds['gatehouse'].m
+        self.assertEqual(info['opening'], (4, p.clear))
+        self.assertEqual(info['passage_depth'], m['project'] + p.wall_thick)
+        self.assertEqual(info['passage'], (62, 65, wd.ring[2] - m['project'],
+                                           wd.ring[2] + p.wall_thick - 1))
+        self.assertEqual(info['walk_y'], wd.g + p.wall_walk)
+        x0 = info['footprint'][0]
+        for x in (x0, x0 + 11):                      # the walk is open on both side walls
+            for dx in (1, 2) if x == x0 else (-1, -2):
+                self.assertIsNone(w.get(x + dx, info['walk_y'], wd.ring[2]))
+                self.assertIsNotNone(w.get(x + dx, info['walk_y'] - 1, wd.ring[2] - 3))
+        for z in range(info['passage'][2], info['passage'][3] + 1):   # clear passage
+            for x in range(62, 66):
+                self.assertIsNone(w.get(x, wd.g, z), (x, z))
+        with self.assertRaises(ValueError):
+            from castlekit.forms import gate_barbican
+            gate_barbican.footprint(dict(m, width=13), p)
+
     def test_other_walls_rotate(self):
         wd = Ward('v10_ward')
         n_front = len(wd.build(ids=['gatehouse'])[1]['gatehouse'])
