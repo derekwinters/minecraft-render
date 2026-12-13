@@ -1,0 +1,501 @@
+"""Gatehouse build guide: the v10 ward's gatehouse, stage by stage.
+
+Builds the gatehouse exactly as `kit.gatehouse` builds it (the kit is called,
+nothing is re-implemented), on the v10 hill terrain at the place vision.py
+puts it (gate plot (2, 0), front curtain, g 9), with its foundation
+(`kit.foundation`) and a short stub of curtain (`kit.curtain`) on each side
+for context. Renders, for the build guide PDF (gatehouse_guide_pdf.py):
+
+    out/gatehouse_guide_iso.png            finished gatehouse, field side
+    out/gatehouse_guide_iso_ward.png       finished gatehouse, ward side
+    out/gatehouse_guide_stage<N>.png       cumulative build stages 1..7
+    out/gatehouse_guide_plan_y<YY>.png     one-layer plans with a block grid
+    out/gatehouse_guide_front.png          front elevation (field side)
+    out/gatehouse_guide_section_x.png      section through the passage (x 63)
+    out/gatehouse_guide_section_z.png      section through the walk doors (z 23)
+    out/gatehouse_guide_bom.json / .md     bill of materials per stage + check
+
+The bill of materials is counted from the built World, per stage and in
+total, and checked against the published v10 total (1,457, vision.py on its
+crowned hill, `vision_materials.md`) by rebuilding vision.py's ward and
+counting the blocks it attributes to the gatehouse.
+
+    python -m blockrender scenes/modular-castle/gatehouse_guide.py
+
+Coordinates: world x, y, z as in vision.py. "Local" = the catalog's frame
+for the gatehouse: x - 56, z - 22 (the front wall cell's origin) and y - g
+(g = 9), so the body is local x 1..13, z -1..5, walls y 0..11.
+"""
+import json
+import os
+import sys
+from collections import Counter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import kit as K                               # noqa: E402
+import vision as V                            # noqa: E402
+from blockrender import World, render as _render, iso, ortho, L, Style  # noqa: E402
+
+OUT = 'out'
+PREFIX = f'{OUT}/gatehouse_guide'
+
+# ---------------------------------------------------------------- placement (v10)
+G = V.WALL_G['front']           # CODE (vision.py v10): front wall and gatehouse at g 9
+CX0, CZ0 = V.gate_cell()        # CODE: front wall cell origin (56, 22) on gate plot (2, 0)
+COLOURWAY = V.GATE_CW           # CODE: 'light' (accent A diorite, accent B deepslate bricks)
+PUBLISHED_TOTAL = 1457          # vision_materials.md / kit_building_materials.pdf (v10)
+STUB = 6                        # ESTIMATE (view only): curtain shown 6 blocks past each side
+TERRAIN_PAD = 5                 # ESTIMATE (view only): terrain drawn this far round the footprint
+LABEL_SIZE = 38                 # ESTIMATE (view only): label font px, sized for the PDF pages
+PLAN_SCALE = 56                 # ESTIMATE (view only): px per block in the plans
+ISO_SCALE = 30                  # ESTIMATE (view only): px per block in the iso views
+TERRAIN_ROWS = 2                # ESTIMATE (view only): grass + dirt rows drawn under the surface
+
+# ---------------------------------------------------------------- derived sizes (from kit)
+X0 = CX0 + K.GATE_X                         # 57: body west wall
+X1 = X0 + K.GATE_W - 1                      # 69: body east wall (13 wide, CODE)
+BZ0 = CZ0 + K.GATE_FRONT                    # 21: body front wall (1 outside the field face)
+BZ1 = BZ0 + K.GATE_D - 1                    # 27: body back wall (7 deep, CODE)
+TZ0 = CZ0 - K.GATE_PROJECT                  # 19: flanking towers' front face
+T = G + K.GATE_H - 1                        # 20: top wall row of the body (g + 11)
+TT = T + K.GATE_TOWER_UP                    # 26: top wall row of the towers (g + 17)
+XM = (X0 + X1) // 2                         # 63: passage centre
+AX0, AX1 = XM - K.ARCH_W // 2, XM + K.ARCH_W // 2   # 62..64 passage
+WALK = G + K.WALL_WALK                      # 15: wall walk / upper floor
+TOWERS = [(X0, X0 + K.GATE_TOWER - 1), (X1 - K.GATE_TOWER + 1, X1)]   # x 57..59, 67..69
+RZ0 = V.RING[2]                             # 22: curtain field face
+WALK_Z = (CZ0 + K.WALK_ROWS[0], CZ0 + K.WALK_ROWS[1])   # 23..24
+FOOT = (X0, X1, TZ0, BZ1)                   # 13 x 9 footprint incl. the towers
+
+
+def render(*a, **k):
+    """blockrender.render with the guide's larger labels (readable on a PDF page)."""
+    k.setdefault('style', Style(label_size=LABEL_SIZE, label_gap=16))
+    return _render(*a, **k)
+
+
+def loc(x=None, y=None, z=None):
+    """World -> local (catalog frame) text."""
+    parts = []
+    if x is not None:
+        parts.append(f'x {x - CX0}')
+    if y is not None:
+        parts.append(f'y {y - G}')
+    if z is not None:
+        parts.append(f'z {z - CZ0}')
+    return ', '.join(parts)
+
+
+# ---------------------------------------------------------------- stages
+STAGES = [
+    (1, 'Foundation (cobblestone plinth)'),
+    (2, 'Ground storey walls, towers and the passage arch'),
+    (3, 'First floor slab (passage ceiling)'),
+    (4, 'Upper storey, windows and wall-walk doors'),
+    (5, 'Roof deck slab, machicolations and parapet'),
+    (6, 'Flanking tower tops'),
+    (7, 'Roof, portcullis, banners and torches'),
+]
+ROOF_BLOCKS = {K.SLATE, K.ROOF}
+DETAIL_BLOCKS = {'torch', K.BANNER}
+
+
+def stage_of(x, y, z, name):
+    """Build stage (1..7) of a gatehouse block. Stages are cumulative and
+    follow the build order a player would use: by height, with the arch
+    ring in stage 2 and the roof and small details last."""
+    if name in ROOF_BLOCKS or name in DETAIL_BLOCKS:
+        return 7
+    if name == K.BARS and z == BZ0 + 1:            # raised portcullis row
+        return 7
+    if y < G:
+        return 1
+    if y <= G + K.ARCH_H - 1:
+        return 2
+    if y <= G + K.STOREY - 1:                      # g+4..g+5: slab rows
+        arch = z in (BZ0, BZ1) and AX0 - 1 <= x <= AX1 + 1 and \
+            name in (K.DIORITE['full'], K.FEATURE)
+        return 2 if arch else 3
+    if y <= G + 2 * K.STOREY - 3:                  # g+6..g+9
+        return 4
+    if y <= T + 2:                                 # g+10..g+13
+        return 5
+    return 6
+
+
+# ---------------------------------------------------------------- build
+def natural_ground():
+    """The v10 terrain under and around the gatehouse (vision.build_site,
+    before the plot pads)."""
+    _, ground = V.build_site()
+    return ground
+
+
+def build():
+    """Fresh World: foundation + kit.gatehouse + curtain stubs, as vision.py
+    places them. Returns (world, gate positions, curtain positions, info, ground)."""
+    ground = natural_ground()
+    ground0 = dict(ground)
+    w = World()
+    p = K.PALETTES[COLOURWAY]
+    # curtain stubs first (as in vision.build_ring), skipping the gatehouse box
+    side_x0, side_z0 = V.side_cell('front')
+    skip = [K.gatehouse_box(CX0, CZ0)]
+    u_l = (X0 - STUB - side_x0, X0 - 1 - side_x0)
+    u_r = (X1 + 1 - side_x0, X1 + STUB - side_x0)
+    cur = set()
+    for u0, u1 in (u_l, u_r):
+        before = set(w.blocks)
+        K.curtain(w, side_x0, side_z0, G, K.PALETTES[V.CURTAIN_CW], 'front', u0=u0, u1=u1,
+                  skip=skip, ground=ground)
+        cur |= set(w.blocks) - before
+    before = set(w.blocks)
+    K.foundation(w, ground, [(x, z) for x in range(FOOT[0], FOOT[1] + 1)
+                             for z in range(FOOT[2], FOOT[3] + 1)], G)
+    info = K.gatehouse(w, CX0, CZ0, G, p)
+    gate = set(w.blocks) - before
+    cur -= gate
+    K.weather(w)
+    return w, gate, cur, info, ground0
+
+
+def terrain(w, ground0, taken):
+    """View-only terrain round the gatehouse: the v10 hill (natural ground in
+    front of the wall, the gate plot's pad at g behind the field face, as in
+    vision.py). Not counted in any bill."""
+    ter = World()
+    for x in range(FOOT[0] - STUB - 1, FOOT[1] + STUB + 2):
+        for z in range(FOOT[2] - TERRAIN_PAD, FOOT[3] + TERRAIN_PAD + 1):
+            gr = ground0[(x, z)]
+            if z >= V.GRID[2]:
+                gr = max(gr, G)
+            for k in range(TERRAIN_ROWS + 1):
+                y = gr - 1 - k
+                if (x, y, z) in taken or any((x, yy, z) in taken for yy in range(y, G)):
+                    continue
+                ter.put(x, y, z, 'grass_block' if k == 0 else 'dirt')
+    return ter
+
+
+def vision_check():
+    """Rebuild vision.py's ward and count what it attributes to the gatehouse."""
+    w, ground, info, own = V.build()
+
+    def mine(x, y, z):
+        return own.of.get((x, y, z)) == 'gate' and w.get(x, y, z).name != V.LANE
+    c = K.count(w, keep=mine)
+    pos = {p for p in w.blocks if mine(*p)}
+    pads_under = {p for p, k in own.of.items() if k == 'pads' and p[1] == G - 1 and
+                  FOOT[0] <= p[0] <= FOOT[1] and FOOT[2] <= p[2] <= FOOT[3]}
+    return c, pos, w, pads_under
+
+
+# ---------------------------------------------------------------- bill of materials
+def bom(w, gate):
+    per = {s: Counter() for s, _ in STAGES}
+    for (x, y, z) in gate:
+        b = w.get(x, y, z)
+        if b is None:
+            continue
+        if b.name.endswith('_door') and b.get('half') == 'upper':
+            continue
+        per[stage_of(x, y, z, b.name)][b.name] += 1
+    return per
+
+
+def stacks(n):
+    s, r = divmod(n, 64)
+    if s == 0:
+        return f'{r}'
+    return f'{s} x 64' + (f' + {r}' if r else '')
+
+
+# ---------------------------------------------------------------- render helpers
+def sub(w, keep):
+    out = World()
+    out.blocks = {p: b for p, b in w.blocks.items() if keep(p)}
+    return out
+
+
+def zfmt(z):
+    return f'{z} ({z - CZ0:+d})' if z != CZ0 else f'{z} (0)'
+
+
+def yfmt(y):
+    return f'{y}  g{y - G:+d}' if y != G else f'{y}  g'
+
+
+def labels_finished(p):
+    labs = [L(K.accent_text(t, p), pt, side) for t, pt, side in INFO['accents']
+            if not t.startswith('Hipped')]
+    labs += [
+        L(f'Body 13 wide (x {X0}..{X1}), 7 deep (z {BZ0}..{BZ1})', (X1 + 0.5, G + 6, BZ0), 'right'),
+        L(f'Flanking towers 3 x 3, project to z {TZ0}; deck g+18 (y {TT + 1})',
+          (X1 - 0.5, TT + 1, TZ0), 'right'),
+        L(f'Passage 3 wide x 4 high (x {AX0}..{AX1}, y {G}..{G + 3})', (AX1 + 0.5, G + 1, BZ0),
+          'right'),
+        L('Hipped slate roof inside the parapet', (XM + 3.5, T + 2.5, BZ0 + 4), 'right'),
+        L(f'Curtain stub (context, built with the wall)', (X1 + STUB - 1, WALK + 1, RZ0), 'right'),
+        L(f'Cobblestone foundation down to the terrain', (X0 + 2, G - 2, TZ0), 'left'),
+    ]
+    return labs
+
+
+def main():
+    global INFO
+    os.makedirs(OUT, exist_ok=True)
+    w, gate, cur, info, ground0 = build()
+    INFO = info
+    p = K.PALETTES[COLOURWAY]
+    full = sub(w, lambda q: q in gate or q in cur)
+    ter = terrain(w, ground0, set(full.blocks))
+
+    def with_ter(world):
+        out = World()
+        out.blocks = dict(ter.blocks)
+        out.blocks.update(world.blocks)
+        return out
+
+    # ---------------- check: the structure is block-for-block vision.py's
+    vc, vpos, vw, pads_under = vision_check()
+    above = {q for q in gate if q[1] >= G}
+    v_above = {q for q in vpos if q[1] >= G}
+    same = above == v_above and all(w.get(*q).name == vw.get(*q).name for q in above)
+
+    # ---------------- bill of materials
+    per = bom(w, gate)
+    total = Counter()
+    for c in per.values():
+        total.update(c)
+    found = sum(per[1].values())
+    struct = sum(total.values()) - found
+    v_found = sum(1 for q in vpos if q[1] < G)
+    depth = {}
+    for (x, y, z) in gate:
+        if y < G:
+            depth[(x, z)] = min(depth.get((x, z), G), y)
+    depths = Counter(G - d for d in depth.values())
+    data = dict(
+        g=G, cell=(CX0, CZ0), colourway=COLOURWAY, body=(X0, X1, BZ0, BZ1), towers=TOWERS,
+        tz0=TZ0, T=T, TT=TT, passage=(AX0, AX1), walk=WALK, walk_z=WALK_Z, footprint=FOOT,
+        stages=[dict(n=s, name=nm, blocks=dict(per[s].most_common()),
+                     total=sum(per[s].values())) for s, nm in STAGES],
+        total=dict(total.most_common()), grand_total=sum(total.values()),
+        structure_above_g=struct, foundation=found, foundation_depths=dict(sorted(depths.items())),
+        vision=dict(total=sum(vc.values()), blocks=dict(vc.most_common()),
+                    foundation=v_found, structure_above_g=sum(vc.values()) - v_found,
+                    structure_identical=same, pads_under=len(pads_under)),
+        published_total=PUBLISHED_TOTAL,
+        level_ground_total=struct + (FOOT[1] - FOOT[0] + 1) * (FOOT[3] - FOOT[2] + 1),
+        terrain=dict(min=min(ground0[(x, z)] for x in range(FOOT[0], FOOT[1] + 1)
+                             for z in range(FOOT[2], FOOT[3] + 1)),
+                     max=max(ground0[(x, z)] for x in range(FOOT[0], FOOT[1] + 1)
+                             for z in range(FOOT[2], FOOT[3] + 1))),
+    )
+    with open(f'{PREFIX}_bom.json', 'w') as f:
+        json.dump(data, f, indent=1)
+    names = [n for n, _ in total.most_common()]
+    rows = ['| Block | ' + ' | '.join(f'Stage {s}' for s, _ in STAGES) + ' | Total | Stacks |',
+            '|---|' + '---:|' * (len(STAGES) + 2)]
+    for n in names:
+        rows.append(f'| {n} | ' + ' | '.join(str(per[s][n] or '-') for s, _ in STAGES) +
+                    f' | {total[n]} | {stacks(total[n])} |')
+    rows.append('| **Total** | ' + ' | '.join(str(sum(per[s].values())) for s, _ in STAGES) +
+                f' | **{sum(total.values())}** | |')
+    with open(f'{PREFIX}_bom.md', 'w') as f:
+        f.write('# Gatehouse: bill of materials per build stage\n\n' + '\n'.join(rows) + '\n\n' +
+                f'vision.py v10 count: {sum(vc.values())} (published {PUBLISHED_TOTAL}); '
+                f'structure above g identical: {same}\n')
+    print(f'BOM: guide build {sum(total.values())} (structure {struct} + foundation {found}); '
+          f'vision.py v10 {sum(vc.values())} (structure {sum(vc.values()) - v_found} + '
+          f'foundation {v_found}); published {PUBLISHED_TOTAL}; structure identical: {same}')
+
+    # ---------------- finished views
+    render(with_ter(full), iso('front-left', yaw=30), f'{PREFIX}_iso.png', labels=labels_finished(p), scale=ISO_SCALE,
+           title='Gatehouse (light colourway), v10 ward: field side, from the front left')
+    wl = [L(f'Walk door 2 x 3 (x {X1}, z {WALK_Z[0]}..{WALK_Z[1]})', (X1 + 0.5, WALK + 1.5, WALK_Z[0] + 1), 'left'),
+          L(f'Back arch (z {BZ1})', (XM + 0.5, G + 4.5, BZ1 + 1), 'right'),
+          L('Banner over the gate', (XM + 0.5, G + 9.5, BZ1 + 1), 'left'),
+          L(f'Windows x {XM - 2} / {XM + 2}, y {G + 7}..{G + 8}',
+            (XM - 1.5, G + 7.5, BZ1 + 1), 'right'),
+          L('Inner railing (curtain row 3)', (X1 + 3.5, WALK + 0.5, RZ0 + 3.5),
+            'left'),
+          L(f'x {X0}, z 26..27: spill into the lane',
+            (X0 + 0.5, G + 2, BZ1 + 1), 'right')]
+    render(with_ter(full), iso('back-right', yaw=40), f'{PREFIX}_iso_ward.png', labels=wl, scale=ISO_SCALE,
+           title='Gatehouse, ward side (from the back right)')
+
+    # ---------------- stages
+    stage_labels = {
+        1: [L(f'Cobblestone, every column of the 13 x 9 footprint, terrain up to y {G - 1}',
+              (XM + 0.5, G, BZ0 + 2), 'right'),
+            L(f'Front face: up to 6 deep (y {min(y for (_, y, _) in gate)}..{G - 1}) on the v10 hill',
+              (X0 + 4.5, G - 3.5, TZ0), 'left'),
+            L('Curtain stubs (context only, not in this bill)', (X0 - 3, WALK, RZ0), 'left')],
+        2: [L(f'Cobblestone base course, row y {G} (g)', (X0 + 0.5, G + 0.5, BZ0 + 3), 'left'),
+            L(f'Arch: diorite jambs and head, chiseled keystone', (AX0 - 0.5, G + 4.5, BZ0), 'left'),
+            L(f'Springers (deepslate brick stairs) + 1 iron bar, y {G + 3}',
+              (AX1 + 0.5, G + 3.5, BZ0), 'right'),
+            L(f'Arrow slits: towers, rows y {G + 1}..{G + 2}', (X1 - 1 + 0.5, G + 1.5, TZ0), 'right'),
+            L(f'Passage x {AX0}..{AX1} left open, 4 high', (XM + 0.5, G, BZ0 + 3), 'right')],
+        3: [L(f'Slab: 2 solid rows y {G + 4}..{G + 5} over the whole body', (XM + 3.5, G + 6, BZ0 + 3),
+              'right'),
+            L('Tower walls keep rising (hollow 1 x 1 shaft)', (X0 + 1.5, G + 6, TZ0), 'left')],
+        4: [L(f'Walk door 2 wide x 3 high, z {WALK_Z[0]}..{WALK_Z[1]} (both side walls)',
+              (X0, WALK + 1.5, WALK_Z[0] + 1), 'left'),
+            L(f'Glass panes x {XM - 2} / {XM + 2}, y {G + 7}..{G + 8}, front and back',
+              (XM + 2.5, G + 7.5, BZ0), 'right'),
+            L(f'Second tower slits, y {G + 7}..{G + 8}', (X1 - 0.5, G + 7.5, TZ0), 'right')],
+        5: [L(f'Roof deck slab y {G + 10}..{G + 11}', (XM + 4.5, T + 1, BZ0 + 4), 'right'),
+            L(f'Machicolation corbels: diorite stairs upside down, y {T}',
+              (XM + 0.5, T + 0.5, BZ0 - 1), 'right'),
+            L(f'Parapet y {T + 1}, merlons y {T + 2}', (X0 - 0.5, T + 2.5, BZ0 + 3), 'left'),
+            L(f'Deck walk: 1-wide strip z {BZ0}, x {TOWERS[0][1] + 1}..{TOWERS[1][0] - 1}',
+              (XM + 0.5, T + 1, BZ0 + 0.5), 'left')],
+        6: [L(f'Tower walls y {G}..{TT - 1}, solid deck row y {TT} (g+17)', (X0 + 1.5, TT - 2, TZ0), 'left'),
+            L(f'Tower corbels y {TT}, parapet y {TT + 1}, merlons y {TT + 2}',
+              (X1 - 0.5, TT + 2.5, TZ0 - 1), 'right')],
+        7: [L(f'Hipped slate roof from y {T + 1}', (XM + 3.5, T + 2.5, BZ0 + 3), 'right'),
+            L(f'Raised portcullis: 3 iron bars, z {BZ0 + 1}, y {G + 3}', (XM + 0.5, G + 3.5, BZ0 + 1),
+              'right'),
+            L(f'Red banner over the gate, y {G + 9}', (XM + 0.5, G + 9.5, BZ0 - 1), 'left'),
+            L('Torches either side of both arches', (AX0 - 1 + 0.5, G + 2.5, BZ0 - 1), 'left')],
+    }
+    for s, nm in STAGES:
+        keep = {q for q in gate if stage_of(*q, w.get(*q).name) <= s} | cur
+        sw = sub(w, lambda q: q in keep)
+        render(with_ter(sw), iso('front-left', yaw=30), f'{PREFIX}_stage{s}.png', scale=ISO_SCALE,
+               labels=stage_labels[s], title=f'Stage {s}: {nm}')
+
+    # ---------------- plans (one layer each, block grid)
+    plans = plan_specs()
+    for y, title, labs in plans:
+        lw = sub(w, lambda q, y=y: q[1] == y and (q in gate or q in cur))
+        labs = [L(l.text, l.at, 'right') for l in labs]     # keep the z ruler clear
+        render(lw, ortho('top'), f'{PREFIX}_plan_y{y:02d}.png', labels=labs, ruler=True, scale=PLAN_SCALE,
+               grid=True, ruler_vfmt=zfmt, ruler_vtitle='z (local)',
+               title=f'Layer y {y} ({loc(y=y).replace("y ", "g+").replace("g+-", "g-")}): {title}',
+               note=f'One layer only; curtain stubs either side are context. Rulers: world x / world z (local z in brackets). '
+                    f'Local x = world x - {CX0}. Front (field side) at the bottom.')
+
+    # ---------------- elevation and sections
+    fl = [L(f'Body walls y {G}..{T} (g..g+11)', (X0 + 3.5, G + 8.5, BZ0), 'left'),
+          L(f'Tower walls to y {TT} (g+17), merlons y {TT + 2}', (X0, TT + 2.5, TZ0), 'left'),
+          L(f'Passage 3 x 4 (x {AX0}..{AX1})', (XM + 0.5, G + 2, BZ0), 'right'),
+          L(f'Curtain walk y {WALK}', (X1 + 3.5, WALK + 1, RZ0), 'right'),
+          L(f'Foundation (v10 terrain {data["terrain"]["min"]}..{data["terrain"]["max"]})',
+            (X0 + 3.5, G - 2, TZ0), 'left')]
+    render(with_ter(full).clipped(z=(None, BZ1)), ortho('front'), f'{PREFIX}_front.png', labels=right(fl), ruler=True, grid=True,
+           scale=46,
+           ruler_vfmt=yfmt, ruler_vtitle='y  (g = 9)',
+           title='Front elevation (field side, from -z)')
+    sx = sub(with_ter(full), lambda q: q[0] == XM and q[2] <= BZ1 + 2)
+    sxl = [L(f'Passage floor = foundation top y {G - 1}', (XM, G - 0.5, BZ0 + 3), 'left'),
+           L(f'Raised portcullis, z {BZ0 + 1}', (XM, G + 3.5, BZ0 + 1.5), 'left'),
+           L(f'Slab y {G + 4}..{G + 5}', (XM, G + 5, BZ0 + 4.5), 'right'),
+           L(f'Upper floor y {WALK}..{WALK + 3} (4 clear)', (XM, WALK + 1.5, BZ0 + 3.5), 'right'),
+           L(f'Roof deck slab y {G + 10}..{G + 11}', (XM, G + 10.5, BZ0 + 1.5), 'right'),
+           L('Hipped roof', (XM, T + 2.5, BZ0 + 3.5), 'right'),
+           L(f'Deck walk z {BZ0} behind the parapet', (XM, T + 1.2, BZ0 + 0.5), 'left'),
+           L(f'Machicolation corbel + parapet, field side', (XM, T + 0.5, BZ0 - 0.5), 'left'),
+           L(f'Banner over the gate', (XM, G + 9.5, BZ1 + 1.5), 'right')]
+    render(sx, ortho('right'), f'{PREFIX}_section_x.png', labels=right(sxl), ruler=True, grid=True,
+           scale=58,
+           ruler_vfmt=yfmt, ruler_vtitle='y  (g = 9)',
+           title=f'Section: one slice at x {XM} (passage centre); field side left',
+           note='Only the blocks in the slice are drawn (the towers stand outside it, at x 57..59 / 67..69).')
+    sz = sub(full, lambda q: q[2] == WALK_Z[0])
+    szl = [L(f'Upper floor: one room 11 x 5 (x {X0 + 1}..{X1 - 1}), y {WALK}..{WALK + 3}',
+             (X1 - 2.5, WALK + 2.5, WALK_Z[0]), 'right'),
+           L(f'Walk doors 2 x 3 in both side walls (x {X0} and x {X1}, y {WALK}..{WALK + 2})',
+             (X1 + 0.5, WALK + 1, WALK_Z[0]), 'right'),
+           L('No stair, ladder or hatch between the floors in the kit',
+             (X1 - 2.5, G + 4.5, WALK_Z[0]), 'right'),
+           L(f'Ground floor one open space; the passage (x {AX0}..{AX1}) runs through it',
+             (X1 - 2.5, G + 1.5, WALK_Z[0]), 'right')]
+    render(sz, ortho('front'), f'{PREFIX}_section_z.png', labels=right(szl), ruler=True, grid=True,
+           scale=50,
+           ruler_vfmt=yfmt, ruler_vtitle='y  (g = 9)',
+           title=f'Section: one slice at z {WALK_Z[0]} (through the wall-walk doors), looking into the ward',
+           note='Only the blocks in the slice are drawn. Either side: the curtain stubs, cut (solid to y 14, walk on top at y 15).')
+
+
+def right(labs):
+    """All labels in the right column (ortho views: keeps the y / z ruler clear)."""
+    return [L(l.text, l.at, 'right') for l in labs]
+
+
+def plan_specs():
+    """(y, title, labels) for each one-layer plan. Few labels per plan (all on
+    the right, clear of the z ruler); the guide's steps carry the rest."""
+    mx = XM + 0.5
+
+    def P(text, x, z):
+        return (text, x, z)
+
+    specs = [
+        (G - 1, 'top of the foundation: solid 13 x 9 cobblestone pad', [
+            P(f'Cobblestone pad 13 x 9 = 117 per layer (x {X0}..{X1}, z {TZ0}..{BZ1})',
+              X1 - 0.5, BZ0 + 3.5)]),
+        (G, 'base course: cobblestone ring, passage open', [
+            P(f'Passage x {AX0}..{AX1}, open front to back', mx, BZ1 + 0.5),
+            P(f'Ground floor: one open space x {X0 + 1}..{X1 - 1}, z {BZ0 + 1}..{BZ1 - 1} '
+              '(no partitions)', X1 - 1.5, BZ0 + 2.5),
+            P(f'Tower shaft x {X1 - 1}, z {TZ0 + 1}: hollow, no way in', X1 - 0.5, TZ0 + 1.5)]),
+        (G + 1, 'ground storey wall course (same for y 11), arch jambs, slits', [
+            P(f'Arch jamb, polished diorite (x {AX0 - 1} and x {AX1 + 1}, both faces)',
+              AX1 + 1.5, BZ1 + 0.5),
+            P(f'Slit: side face x {X1}, z {TZ0 + 1}', X1 + 0.5, TZ0 + 1.5),
+            P(f'Slit: front face x {X1 - 1}, z {TZ0}', X1 - 0.5, TZ0 + 0.5)]),
+        (G + 3, 'top course of the ground storey: springers, portcullis', [
+            P(f'Iron bar x {XM} between the springers, both faces', mx, BZ1 + 0.5),
+            P(f'Springers: deepslate brick stairs, upside down (x {AX0}, {AX1})', AX1 + 0.5,
+              BZ1 + 0.5),
+            P(f'Raised portcullis: iron bars x {AX0}..{AX1}, z {BZ0 + 1}', AX1 + 0.5, BZ0 + 1.5)]),
+        (G + 4, 'first slab, lower row: solid body, arch head on both faces', [
+            P(f'Solid 13 x 7 body (slab rows y {G + 4} and {G + 5})', X1 - 1.5, BZ0 + 3.5),
+            P(f'Arch head: diorite x {AX0 - 1}..{AX1 + 1}, chiseled keystone x {XM}', mx,
+              BZ0 + 0.5)]),
+        (WALK, 'upper floor, first row: wall-walk doors in both side walls', [
+            P(f'Upper room, interior 11 x 5 (x {X0 + 1}..{X1 - 1}, z {BZ0 + 1}..{BZ1 - 1})',
+              mx, BZ0 + 3.5),
+            P(f'Walk doors: x {X0} and x {X1}, z {WALK_Z[0]}..{WALK_Z[1]}, 3 high', X1 + 0.5,
+              WALK_Z[0] + 1)]),
+        (G + 7, 'upper floor window rows (same for y 17)', [
+            P(f'Glass panes x {XM - 2} and {XM + 2}, back wall z {BZ1}', XM + 2.5, BZ1 + 0.5),
+            P(f'Glass panes x {XM - 2} and {XM + 2}, front wall z {BZ0}', XM + 2.5, BZ0 + 0.5),
+            P(f'Tower slits again (x {X1}, z {TZ0 + 1} / x {X1 - 1}, z {TZ0})', X1 + 0.5,
+              TZ0 + 1.5)]),
+        (T, 'top wall row g+11: deck slab + machicolation corbels', [
+            P(f'Corbels: diorite stairs upside down, 1 out (ring x {X0 - 1}..{X1 + 1}, '
+              f'z {BZ0 - 1}..{BZ1 + 1})', X1 + 1.5, BZ0 + 3.5),
+            P(f'Hidden extra corbel inside each tower shaft (x {X1 - 1}, z {TZ0 + 1})',
+              X1 - 0.5, TZ0 + 1.5)]),
+        (T + 1, 'roof deck g+12: parapet, first roof ring, deck walk', [
+            P(f'Parapet ring on the corbels (x {X0 - 1}..{X1 + 1}, z {BZ0 - 1}..{BZ1 + 1})',
+              X1 + 1.5, BZ1 + 1.5),
+            P(f'Roof ring 1: slate stairs x {X0}..{X1}, z {BZ0 + 1}..{BZ1}', X1 - 0.5,
+              BZ0 + 3.5),
+            P(f'Deck walk: z {BZ0}, x {TOWERS[0][1] + 1}..{TOWERS[1][0] - 1} (7 x 1)', mx,
+              BZ0 + 0.5)]),
+        (T + 2, 'merlons g+13 and roof ring 2 (slate cap one row up)', [
+            P(f'Merlons on alternate blocks, corners solid', X1 + 1.5, BZ1 + 1.5),
+            P(f'Roof ring 2: x {X0 + 1}..{X1 - 1}, z {BZ0 + 2}..{BZ1 - 1}', X1 - 1.5,
+              BZ0 + 3.5)]),
+        (TT, 'tower top wall row g+17: solid deck + corbel ring', [
+            P(f'Solid 3 x 3 deck (x {TOWERS[1][0]}..{X1}, z {TZ0}..{BZ0})', X1 - 0.5,
+              TZ0 + 1.5),
+            P(f'Corbels: diorite stairs, ring 5 x 5 (x {TOWERS[1][0] - 1}..{X1 + 1})',
+              X1 + 1.5, TZ0 + 0.5)]),
+        (TT + 1, 'tower deck g+18: parapet (merlons on top at y 28)', [
+            P(f'Parapet ring 5 x 5 on the corbels', X1 + 1.5, TZ0 + 2.5),
+            P(f'Standing area 3 x 3 (no hatch or stair up to it)', X1 - 0.5, TZ0 + 1.5)]),
+    ]
+    return [(y, title, [L(t, (x, y + 1, z), 'right') for t, x, z in lst])
+            for y, title, lst in specs]
+
+
+if __name__ == '__main__':
+    main()
