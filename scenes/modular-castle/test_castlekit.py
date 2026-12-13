@@ -50,7 +50,7 @@ class TestLayers(unittest.TestCase):
         self._identical('plots', 280, 27, 30, 26)
 
     def test_ward_identical_to_vision(self):
-        self._identical('ward', 1703, 548, 280, 68, 20746)
+        self._identical('ward', 1703, 789, 548, 280, 68, 21463)
 
     def test_module_export_unchanged(self):
         import contextlib
@@ -74,6 +74,9 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(infos['seam_left']['footprint'], (20, 25, 54, 57))
         for i in ('corner_fl', 'seam_left'):
             self.assertEqual(infos[i]['walk_y'], 15)
+
+    def test_kitchen_house_identical_to_vision(self):
+        self._identical('kitchen_house', 789, 19072)
 
     def test_roles_and_colourways(self):
         st = Style('greymantle')
