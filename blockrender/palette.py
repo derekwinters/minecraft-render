@@ -198,3 +198,261 @@ STAIRS_FOR.update({'polished_diorite': 'polished_diorite_stairs',
 
 # natural deepslate (no stair variant in vanilla)
 block('deepslate', {'side': T.deepslate_side, 'top': T.deepslate_top})
+
+# --------------------------------------------------------------- overworld basics
+block('oak_planks', T.oak_planks)
+block('oak_stairs', T.oak_planks, shape='stairs')
+block('oak_slab', T.oak_planks, shape='slab')
+block('oak_fence', T.oak_planks, shape='fence', opaque=False)
+block('spruce_stairs', T.spruce_planks, shape='stairs')
+block('spruce_slab', T.spruce_planks, shape='slab')
+block('spruce_fence', T.spruce_planks, shape='fence', opaque=False)
+block('dark_oak_stairs', T.dark_oak_planks, shape='stairs')
+block('oak_log', {'side': T.oak_log_side, 'top': T.oak_log_top})
+block('spruce_log', {'side': T.spruce_log_side, 'top': T.spruce_log_top})
+block('cobblestone', T.cobblestone)
+block('cobblestone_stairs', T.cobblestone, shape='stairs')
+block('cobblestone_slab', T.cobblestone, shape='slab')
+block('cobblestone_wall', T.cobblestone, shape='wall')
+block('stone', T.stone)
+block('stone_brick_stairs', T.stone_bricks, shape='stairs')
+block('stone_brick_slab', T.stone_bricks, shape='slab')
+block('stone_brick_wall', T.stone_bricks, shape='wall')
+block('water', T.water, outline=False)
+block('oak_leaves', T.oak_leaves)
+block('cherry_leaves', T.cherry_leaves)
+block('gravel', T.gravel)
+block('dirt_path', {'top': T.dirt_path_top, 'side': T.dirt})
+block('farmland', {'top': T.farmland_top, 'side': T.dirt})
+block('wheat', T.wheat, shape='cross', opaque=False, outline=False)
+block('sunflower', T.sunflower, shape='cross', opaque=False, outline=False)
+block('hay_block', {'side': T.hay_side, 'top': T.hay_top})
+block('white_wool', T.white_wool)
+block('red_terracotta', T.red_terracotta)
+block('red_terracotta_stairs', T.red_terracotta, shape='stairs')
+STAIRS_FOR.update({'oak_planks': 'oak_stairs', 'spruce_planks': 'spruce_stairs',
+                   'dark_oak_planks': 'dark_oak_stairs', 'cobblestone': 'cobblestone_stairs',
+                   'stone_bricks': 'stone_brick_stairs', 'red_terracotta': 'red_terracotta_stairs'})
+
+# --------------------------------------------------------------- stone-brick variants / andesite / calcite
+block('cracked_stone_bricks', T.cracked_stone_bricks)
+block('mossy_stone_bricks', T.mossy_stone_bricks)
+block('andesite', T.andesite)
+block('polished_andesite', T.polished_andesite)
+block('calcite', T.calcite)
+block('polished_andesite_stairs', T.polished_andesite, shape='stairs')
+STAIRS_FOR.update({'polished_andesite': 'polished_andesite_stairs'})
+CRACKED_FOR.update({'stone_bricks': 'cracked_stone_bricks'})
+
+# --------------------------------------------------------------- clay / mud bricks, cut stone
+block('bricks', T.red_bricks)
+block('brick_stairs', T.red_bricks, shape='stairs')
+block('brick_slab', T.red_bricks, shape='slab')
+block('brick_wall', T.red_bricks, shape='wall')
+block('mud_bricks', T.mud_bricks)
+block('mud_brick_stairs', T.mud_bricks, shape='stairs')
+block('mud_brick_slab', T.mud_bricks, shape='slab')
+block('chiseled_stone_bricks', T.chiseled_stone_bricks)
+block('smooth_stone', T.smooth_stone)
+block('smooth_stone_slab', T.smooth_stone, shape='slab')
+block('polished_diorite_slab', T.polished_diorite, shape='slab')
+block('polished_deepslate_wall', T.polished_deepslate, shape='wall')
+STAIRS_FOR.update({'bricks': 'brick_stairs', 'mud_bricks': 'mud_brick_stairs'})
+
+# --------------------------------------------------------------- interiors / furniture
+block('dark_oak_log', {'side': T.dark_oak_log_side, 'top': T.dark_oak_log_top})
+block('red_wool', T.red_wool)
+block('blue_wool', T.blue_wool)
+block('red_carpet', T.red_wool, shape='carpet', opaque=False)
+block('blue_carpet', T.blue_wool, shape='carpet', opaque=False)
+block('red_bed', {'all': T.red_wool, 'frame': T.oak_planks, 'pillow': T.white_wool},
+      shape='bed', opaque=False)
+block('blue_bed', {'all': T.blue_wool, 'frame': T.spruce_planks, 'pillow': T.white_wool},
+      shape='bed', opaque=False)
+block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_top},
+      shape='chest', opaque=False)
+block('bookshelf', {'side': T.bookshelf, 'top': T.oak_planks})
+block('crafting_table', {'side': T.crafting_table_side, 'top': T.crafting_table_top,
+                         'bottom': T.oak_planks})
+block('spruce_trapdoor', T.spruce_trapdoor, shape='trapdoor', opaque=False)
+block('armor_stand', {'all': T.iron_armour, 'stand': T.oak_planks}, shape='armor_stand',
+      opaque=False)
+
+# --------------------------------------------------------------- concrete (flat colours, for plans and markers)
+for _c in ('white', 'yellow', 'orange', 'lime', 'light_blue', 'magenta', 'red'):
+    block(f'{_c}_concrete', getattr(T, f'{_c}_concrete'))
+
+# --------------------------------------------------------------- banners / storage
+block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
+                     'bar': T.log_side}, shape='banner', opaque=False)
+block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
+                      'bar': T.log_side}, shape='banner', opaque=False)
+
+# --------------------------------------------------------------- working blocks (job sites)
+block('smoker', {'side': T.smoker_side, 'front': T.smoker_front, 'front_lit': T.smoker_front_lit,
+                 'top': T.smoker_top}, shape='oriented', emissive=0.3, glow=FIRE)
+block('dispenser', {'all': T.cobblestone, 'front': T.dispenser_front}, shape='oriented')
+block('loom', {'side': T.loom_side, 'front': T.loom_front, 'top': T.loom_top}, shape='oriented')
+block('cartography_table', {'side': T.cartography_side, 'top': T.cartography_top,
+                            'bottom': T.dark_oak_planks})
+block('smithing_table', {'side': T.smithing_side, 'top': T.smithing_top,
+                         'bottom': T.dark_oak_planks})
+block('fletching_table', {'side': T.fletching_side, 'top': T.fletching_top})
+block('hopper', {'all': T.hopper_iron, 'top': T.hopper_inside}, shape='hopper', opaque=False)
+block('brewing_stand', {'base': T.brewing_base, 'rod': T.blaze_rod, 'bottle': T.potion_bottle},
+      shape='brewing_stand', opaque=False)
+block('cauldron', {'side': T.cauldron_side, 'inner': T.cauldron_inner, 'water': T.water,
+                   'potion': T.potion_liquid}, shape='cauldron', opaque=False)
+block('anvil', T.anvil_iron, shape='anvil', opaque=False)
+block('grindstone', {'wheel': T.grindstone_wheel, 'leg': T.dark_oak_planks}, shape='grindstone',
+      opaque=False)
+block('ender_chest', {'side': T.ender_side, 'front': T.ender_front, 'top': T.ender_side},
+      shape='chest', opaque=False)
+block('purple_shulker_box', {'side': T.shulker_purple_side, 'top': T.shulker_purple_top})
+block('soul_sand', T.soul_sand)
+block('nether_wart', T.nether_wart, shape='cross', opaque=False, outline=False)
+block('item_frame', dict({'frame': T.frame_wood, 'map': T.filled_map},
+                         **{'item:' + n: (lambda n=n: T.icon(n)) for n in T.ICONS}),
+      shape='item_frame', opaque=False)
+block('cake', {'top': T.cake_top, 'side': T.cake_side, 'bottom': T.cake_side}, shape='cake',
+      opaque=False)
+block('yellow_wool', T.yellow_wool)
+block('green_wool', T.green_wool)
+block('purple_wool', T.purple_wool)
+block('black_wool', T.black_wool)
+block('white_carpet', T.white_wool, shape='carpet', opaque=False)
+block('purple_carpet', T.purple_wool, shape='carpet', opaque=False)
+block('green_carpet', T.green_wool, shape='carpet', opaque=False)
+block('yellow_carpet', T.yellow_wool, shape='carpet', opaque=False)
+block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
+block('lever', {'base': T.cobblestone, 'handle': T.stick}, shape='lever', opaque=False)
+block('chain', T.iron_dark, shape='chain', opaque=False)
+
+# --------------------------------------------------------------- enchanting room / bell tower
+block('purple_stained_glass', T.purple_glass, translucent=True, opaque=False, outline=False)
+block('purple_stained_glass_pane', T.purple_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('amethyst_block', T.amethyst_block)
+block('amethyst_cluster', T.amethyst_cluster, shape='cross', opaque=False, outline=False,
+      emissive=0.35, glow=(190, 120, 255))
+block('obsidian', T.obsidian)
+block('enchanting_table', {'top': T.enchanting_table_top, 'side': T.enchanting_table_side,
+                           'bottom': T.obsidian, 'book': T.enchanting_book},
+      shape='enchanting_table', opaque=False)
+block('bell', {'all': T.bell, 'beam': T.dark_oak_log_side}, shape='bell', opaque=False)
+block('lectern', {'side': T.dark_oak_planks, 'top': T.lectern_top}, shape='lectern',
+      opaque=False)
+# --------------------------------------------------------------- farm: crops, flowers, produce
+block('carrots', T.carrots, shape='crop', opaque=False, outline=False)
+block('potatoes', T.potatoes, shape='crop', opaque=False, outline=False)
+block('beetroots', T.beetroots, shape='crop', opaque=False, outline=False)
+block('pumpkin_stem', T.pumpkin_stem, shape='cross', opaque=False, outline=False)
+block('poppy', T.poppy, shape='cross', opaque=False, outline=False)
+block('dandelion', T.dandelion, shape='cross', opaque=False, outline=False)
+block('cornflower', T.cornflower, shape='cross', opaque=False, outline=False)
+block('pumpkin', {'side': T.pumpkin_side, 'top': T.pumpkin_top})
+block('melon', {'side': T.melon_side, 'top': T.melon_top})
+block('mud', T.mud)
+block('red_tulip', T.red_tulip, shape='cross', opaque=False, outline=False)
+block('orange_tulip', T.orange_tulip, shape='cross', opaque=False, outline=False)
+block('pink_tulip', T.pink_tulip, shape='cross', opaque=False, outline=False)
+block('white_tulip', T.white_tulip, shape='cross', opaque=False, outline=False)
+block('allium', T.allium, shape='cross', opaque=False, outline=False)
+block('oxeye_daisy', T.oxeye_daisy, shape='cross', opaque=False, outline=False)
+block('lily_of_the_valley', T.lily_of_the_valley, shape='cross', opaque=False, outline=False)
+block('azure_bluet', T.azure_bluet, shape='cross', opaque=False, outline=False)
+block('blue_orchid', T.blue_orchid, shape='cross', opaque=False, outline=False)
+
+# --------------------------------------------------------------- farm: utility blocks
+block('composter', {'all': T.composter_side, 'fill': T.compost}, shape='composter', opaque=False)
+block('beehive', {'side': T.beehive_side, 'front': T.beehive_front, 'top': T.beehive_top},
+      shape='front')
+block('oak_fence_gate', T.oak_planks, shape='fence_gate', opaque=False)
+block('spruce_fence_gate', T.spruce_planks, shape='fence_gate', opaque=False)
+block('oak_trapdoor', T.oak_trapdoor, shape='trapdoor', opaque=False)
+block('dark_oak_trapdoor', T.dark_oak_trapdoor, shape='trapdoor', opaque=False)
+block('water_cauldron', {'side': T.cauldron_side, 'inner': T.cauldron_inner, 'water': T.water},
+      shape='cauldron', opaque=False)                       # full by default
+block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
+block('bee_nest', {'side': T.bee_nest_side, 'front': T.bee_nest_front, 'top': T.bee_nest_top},
+      shape='front')
+block('honey_block', T.honey_block, translucent=True, opaque=False)
+
+# --------------------------------------------------------------- farm animals (block figures)
+block('cow', {'body': T.cow_coat, 'head': T.cow_coat, 'face': T.cow_face, 'leg': T.cow_coat,
+              'horn': T.calcite}, shape='animal', opaque=False)
+block('sheep', {'body': T.sheep_wool, 'head': T.sheep_face, 'leg': T.sheep_face},
+      shape='animal', opaque=False)
+block('pig', {'body': T.pig_skin, 'head': T.pig_skin, 'face': T.pig_snout, 'leg': T.pig_skin},
+      shape='animal', opaque=False)
+block('chicken', {'body': T.chicken_feathers, 'head': T.chicken_feathers, 'face': T.beak,
+                  'horn': T.wattle, 'leg': T.beak}, shape='animal', opaque=False)
+block('horse', {'body': T.horse_coat, 'head': T.horse_coat, 'face': T.horse_mane,
+                'leg': T.horse_coat}, shape='animal', opaque=False)
+block('black_sheep', {'body': T.black_wool_coat, 'head': T.horse_mane, 'leg': T.horse_mane}, shape='animal', opaque=False)
+block('bee', {'body': T.bee_body, 'face': T.horse_mane, 'wing': T.bee_wing},
+      shape='animal', opaque=False)
+
+# --------------------------------------------------------------- forestry: logs, leaves, saplings
+block('birch_log', {'side': T.birch_log_side, 'top': T.birch_log_top})
+block('jungle_log', {'side': T.jungle_log_side, 'top': T.jungle_log_top})
+block('cherry_log', {'side': T.cherry_log_side, 'top': T.cherry_log_top})
+block('stripped_oak_log', {'side': T.stripped_oak_log_side, 'top': T.stripped_oak_log_top})
+block('stripped_spruce_log', {'side': T.stripped_spruce_log_side, 'top': T.stripped_spruce_log_top})
+block('birch_leaves', T.birch_leaves)
+block('spruce_leaves', T.spruce_leaves)
+block('dark_oak_leaves', T.dark_oak_leaves)
+block('jungle_leaves', T.jungle_leaves)
+block('oak_sapling', T.oak_sapling, shape='cross', opaque=False, outline=False)
+block('birch_sapling', T.birch_sapling, shape='cross', opaque=False, outline=False)
+block('spruce_sapling', T.spruce_sapling, shape='cross', opaque=False, outline=False)
+block('dark_oak_sapling', T.dark_oak_sapling, shape='cross', opaque=False, outline=False)
+block('jungle_sapling', T.jungle_sapling, shape='cross', opaque=False, outline=False)
+block('cherry_sapling', T.cherry_sapling, shape='cross', opaque=False, outline=False)
+block('podzol', {'top': T.podzol_top, 'side': T.podzol_side, 'bottom': T.dirt})
+block('coarse_dirt', T.coarse_dirt)
+block('log_pile', {'side': T.log_pile_side, 'top': T.log_pile_side, 'end': T.log_pile_end},
+      shape='log_pile')
+block('chopping_block', {'side': T.oak_log_side, 'top': T.oak_log_top, 'handle': T.oak_planks,
+                         'head': T.iron_axe_head}, shape='chopping_block', opaque=False)
+block('flower_pot', T.flower_pot, shape='pot', opaque=False)
+
+block('diorite', T.diorite)
+block('diorite_wall', T.diorite, shape='wall')
+block('potion_bottles', {'a': T.potion_red, 'b': T.potion_blue, 'c': T.potion_green,
+                         'neck': T.candle}, shape='bottles', opaque=False)
+block('sand', T.sand)
+block('sugar_cane', T.sugar_cane, shape='cross', opaque=False, outline=False)
+block('bed', {'all': T.red_wool, 'frame': T.oak_planks, 'pillow': T.white_wool},
+      shape='bed', opaque=False)                  # plain red bed (same as red_bed)
+
+block('stonecutter', {'side': T.stonecutter_side, 'top': T.stonecutter_top,
+                      'bottom': T.furnace_top, 'blade': T.saw_blade}, shape='stonecutter',
+      opaque=False)
+block('crying_obsidian', T.crying_obsidian, emissive=0.15, glow=(170, 80, 255))
+block('nether_portal', T.nether_portal, shape='portal', opaque=False, emissive=0.35,
+      glow=(170, 80, 255))
+block('waxed_cut_copper_stairs', T.cut_copper, shape='stairs')
+block('cherry_stairs', T.cherry_planks, shape='stairs')
+block('sulfur_brick_stairs', T.sulfur_bricks, shape='stairs')
+block('prismarine_brick_stairs', T.prismarine_bricks, shape='stairs')
+block('lime_concrete_stairs', T.lime_concrete, shape='stairs')
+block('red_nether_brick_stairs', T.red_nether_bricks, shape='stairs')
+block('purple_concrete_stairs', T.purple_concrete, shape='stairs')
+block('copper_chest', {'side': T.copper_chest_side, 'front': T.copper_chest_front,
+                       'top': T.copper_chest_top}, shape='chest', opaque=False)
+block('copper_golem', {'all': T.copper_golem_body, 'face': T.copper_golem_face},
+      shape='copper_golem', opaque=False)
+block('furnace', {'side': T.furnace_side, 'top': T.furnace_top, 'front': T.furnace_front,
+                  'front_lit': T.furnace_front_lit}, shape='oriented', emissive=0.3, glow=FIRE)
+block('blast_furnace', {'side': T.blast_furnace_side, 'top': T.blast_furnace_top,
+                        'front': T.blast_furnace_front, 'front_lit': T.blast_furnace_front_lit},
+      shape='oriented', emissive=0.3, glow=FIRE)
+block('stone_button', T.stone, shape='button', opaque=False)
+block('polished_blackstone_button', T.polished_blackstone, shape='button', opaque=False)
+
+block('dripstone_block', T.dripstone_block)
+block('pointed_dripstone', T.pointed_dripstone, shape='dripstone', opaque=False)
+block('lava_cauldron', {'side': T.cauldron_side, 'top': T.cauldron_top,
+                        'inner': T.cauldron_inner, 'fill': T.lava},
+      shape='cauldron', opaque=False, emissive=0.5, glow=LAVA)

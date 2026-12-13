@@ -423,11 +423,14 @@ def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), 
 # ======================================================================
 # Label layout
 # ======================================================================
-def _layout_column(items, top, bottom, h, gap):
+def _layout_column(items, top, bottom, h, gap, tie=None):
     """items: list of target y. Returns box top y for each, non-overlapping,
-    as close to the targets as possible (classic sweep both ways)."""
+    as close to the targets as possible (classic sweep both ways). `tie`
+    orders targets at (nearly) the same y: smaller first (higher up), so
+    leader lines to points on one row do not cross."""
     n = len(items)
-    order = sorted(range(n), key=lambda i: items[i])
+    tie = tie or [0.0] * n
+    order = sorted(range(n), key=lambda i: (round(items[i] / 4), tie[i]))
     ys = [items[i] - h / 2 for i in order]
     for k in range(n):
         lo = top if k == 0 else ys[k - 1] + h + gap
@@ -549,11 +552,15 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
         targets.append((x + gx, y + gy))
     top_lim = m + title_h
     bot_lim = H - m - note_h
+    boxes = []                       # drawn after every leader, so no line crosses a box
     for side in ('left', 'right'):
         idx = [i for i, s in enumerate(sides) if s == side]
         if not idx:
             continue
-        ys = _layout_column([targets[i][1] for i in idx], top_lim, bot_lim, lab_h, style.label_gap)
+        # on one row, the point nearest the label column gets the top label
+        tie = [-targets[i][0] if side == 'right' else targets[i][0] for i in idx]
+        ys = _layout_column([targets[i][1] for i in idx], top_lim, bot_lim, lab_h,
+                            style.label_gap, tie)
         for i, y in zip(idx, ys):
             lb = labels[i]
             tw = d.textlength(lb.text, font=fl)
@@ -567,9 +574,11 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             d.line([anchor, (tx, ty)], fill=(255, 255, 255, 255), width=5)
             d.line([anchor, (tx, ty)], fill=INK, width=2)
             d.ellipse([tx - 6, ty - 6, tx + 6, ty + 6], fill=INK, outline=(255, 255, 255), width=2)
-            d.rounded_rectangle([bx0, y, bx1, y + lab_h], 9, fill=(255, 255, 255),
-                                outline=(196, 192, 184), width=2)
-            d.text((bx0 + box_pad, y + box_pad - 2), lb.text, font=fl, fill=INK)
+            boxes.append((bx0, y, bx1, lb.text))
+    for bx0, y, bx1, text in boxes:
+        d.rounded_rectangle([bx0, y, bx1, y + lab_h], 9, fill=(255, 255, 255),
+                            outline=(196, 192, 184), width=2)
+        d.text((bx0 + box_pad, y + box_pad - 2), text, font=fl, fill=INK)
 
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     canvas.convert('RGB').save(path)
