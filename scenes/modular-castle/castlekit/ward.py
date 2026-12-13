@@ -34,18 +34,40 @@ def changed(w, before):
 class Building:
     """One building spec (buildings/<name>.json) resolved against a style."""
 
-    def __init__(self, name, style, form=None, colourway=None):
+    def __init__(self, name, style, form=None, colourway=None, variant=None):
         self.data, self.raw, self.path = specs.load(specs.BUILDING_DIR, name)
         self.name = name
         self.style = style
         self.kind = self.data['type']
-        self.form_name = style.form_name(self.kind, form or self.data.get('form'))
+        self.variant = variant
+        v = self.variant_data(variant)
+        self.form_name = style.form_name(self.kind, form or v.get('form') or self.data.get('form'))
         self.form = F.get(self.kind, self.form_name)
         m = style.form_defaults(self.kind, self.form_name)
         m = specs.merge(m, self.data.get('measurements', {}))
         m = specs.merge(m, self.data.get('form_measurements', {}).get(self.form_name, {}))
+        m = specs.merge(m, v.get('measurements', {}))
         self.m = m
-        self.roles = style.roles(colourway or self.data.get('colourway'), self.data.get('roles'))
+        roles = specs.merge(self.data.get('roles') or {}, v.get('roles') or {})
+        self.roles = style.roles(colourway or self.data.get('colourway'), roles)
+
+    def variants(self):
+        """Names of the named variants in the spec ("variants")."""
+        return sorted(self.data.get('variants', {}))
+
+    def variant_data(self, variant):
+        """A named variant of the spec (its "variants" entry, with any
+        "extends" chain merged in, parent first): {"measurements", "roles",
+        "form"}, merged over the spec. None -> the spec as written."""
+        if not variant:
+            return {}
+        have = self.data.get('variants', {})
+        if variant not in have:
+            raise KeyError(f'building {self.name!r} has no variant {variant!r}; '
+                           f'have: {", ".join(sorted(have)) or "none"}')
+        v = have[variant]
+        parent = self.variant_data(v['extends']) if v.get('extends') else {}
+        return specs.merge(parent, {k: x for k, x in v.items() if k != 'extends'})
 
     def footprint(self):
         return self.form.footprint(self.m, self.style.p)
@@ -107,9 +129,10 @@ class Ward:
         i = 0 if side in ('front', 'back') else 2
         return self.grid_box[i] + seam * self.plot - self.ring[i]
 
-    def building(self, bid, form=None):
+    def building(self, bid, form=None, variant=None):
         pl = self.placements[bid]
-        b = Building(pl['spec'], self.style, form or pl.get('form'), pl.get('colourway'))
+        b = Building(pl['spec'], self.style, form or pl.get('form'), pl.get('colourway'),
+                     variant or pl.get('variant'))
         if self.kind_of(bid) == 'plot':                # local cells under ring towers
             x0, _, z0, _ = self.module_box(bid)
             b.m = dict(b.m, tower_cells=sorted(
@@ -148,7 +171,7 @@ class Ward:
         return Canvas(world, origin, WALL_ROT[wall], b.roles)
 
     # ------------------------------------------------------------ assembly
-    def build(self, ids=None, forms=None, stubs=0, pads=False, curtain=False):
+    def build(self, ids=None, forms=None, stubs=0, pads=False, curtain=False, variants=None):
         """Fresh World with buildings `ids` (default all), in file order.
         pads: every plot's pad first and the lanes painted at the end
         (vision.plot_pads / paint_lanes). curtain: the ring's curtain before
@@ -158,11 +181,15 @@ class Ward:
         wall, built first (as the kit does). The style's weathering last.
         Returns (world, {key: positions}, {id: info}, {id: Building}); keys
         are the building ids plus 'pads' and 'curtain'; a position belongs
-        to the last piece that placed a block there (vision.Owner)."""
+        to the last piece that placed a block there (vision.Owner).
+        variants: {id: variant name} picks a named variant of a building's
+        spec for this build ('curtain' for the curtain), over any "variant"
+        in the ward file."""
         forms = forms or {}
+        variants = variants or {}
         ids = [p['id'] for p in self.data['buildings'] if ids is None or p['id'] in ids]
         w = World()
-        blds = {i: self.building(i, forms.get(i)) for i in ids}
+        blds = {i: self.building(i, forms.get(i), variants.get(i)) for i in ids}
         cans = {i: self.canvas(w, i, blds[i]) for i in ids}
         boxes = {i: cans[i].box(*blds[i].footprint()) for i in ids}
         of, infos = {}, {}
@@ -179,7 +206,7 @@ class Ward:
             for pos in self._stubs(w, ids, boxes, stubs):
                 of[pos] = 'curtain'
         if curtain:
-            infos['curtain'] = track('curtain', self._curtain, w)
+            infos['curtain'] = track('curtain', self._curtain, w, variants.get('curtain'))
         for i in ids:
             b, c = blds[i], cans[i]
             kind = self.kind_of(i)
@@ -251,13 +278,16 @@ class Ward:
             out.append(self.canvas(World(), pl['id'], b).box(*b.footprint()))
         return out
 
-    def curtain_spec(self):
+    def curtain_spec(self, variant=None):
+        """The curtain's Building; variant (else the ward's curtain "variant",
+        else none) picks a named variant of its spec."""
         cd = self.data['curtain']
-        return Building(cd.get('spec', 'curtain'), self.style, None, cd.get('colourway'))
+        return Building(cd.get('spec', 'curtain'), self.style, None, cd.get('colourway'),
+                        variant or cd.get('variant'))
 
-    def _curtain(self, w):
+    def _curtain(self, w, variant=None):
         p = self.style.p
-        b = self.curtain_spec()
+        b = self.curtain_spec(variant)
         skip = self.ring_boxes()
         infos = {}
         for side in self.data['curtain'].get('sides', ('front', 'back', 'left', 'right')):

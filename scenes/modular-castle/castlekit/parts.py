@@ -557,3 +557,99 @@ def paint_path(c, pts, width=2, role='path', over=('pad', 'path')):
         sz = 1 if bz >= az else -1
         for z in range(az, bz + sz, sz):
             paint(bx, z)
+
+
+# ---------------------------------------------------------------- wall-face texture
+# Parts for the field face of a wall run. Local frame as everywhere: x along
+# the wall, the field face is the plane z = 0 (its outermost row of blocks),
+# negative z is outside. "Toward the wall" is facing '+z'. Every part skips a
+# cell that already holds a block when skip_taken is set, so features laid
+# down earlier (a buttress) keep their blocks.
+
+def _put_free(c, x, y, z, role, skip_taken=True, **props):
+    if skip_taken and c.get(x, y, z) is not None:
+        return False
+    c.put(x, y, z, role, **props)
+    return True
+
+
+def corbel_row(c, xs, y, z=-1, role='trim_stairs', alt=None, every=1, phase=0,
+               skip_taken=True):
+    """Corbels: upside-down stairs at (x, y, z) facing the wall, carrying
+    whatever projects above them. every > 1: a corbel only on columns with
+    (x + phase) % every == 0; the others get `alt` as a top slab (a slab
+    gap), or nothing if alt is None."""
+    for x in xs:
+        if (x + phase) % every == 0:
+            _put_free(c, x, y, z, role, skip_taken, facing='+z', half='top')
+        elif alt:
+            _put_free(c, x, y, z, alt, skip_taken, type='top')
+
+
+def parapet(c, xs, y, z, phase=0, role='wall', coping='accent_a_slab'):
+    """A parapet row at y on the plane z with merlons on even (x + phase)
+    columns at y + 1 and coping on the merlons and crenels (the parapet of
+    wall_run, on any plane)."""
+    for x in xs:
+        c.put(x, y, z, role)
+        if (x + phase) % 2 == 0:
+            c.put(x, y + 1, z, role)
+            c.put(x, y + 2, z, coping)
+        else:
+            c.put(x, y + 1, z, coping)
+
+
+def buttress(c, x, heights, y0=0, role='wall', cap='trim_stairs', base='base', top_solid=False,
+             width=1):
+    """Stepped buttress against the field face at columns x..x+width-1:
+    heights[k] rows at z = -(k + 1) from y0 (a deeper step is lower), the
+    bottom row in `base`, the top row a `cap` stair facing the wall (a sloped
+    weathering) or, with top_solid on the first step, solid (for a corbel to
+    sit on). Returns the cells it filled."""
+    out = []
+    for dx in range(width):
+        for k, h in enumerate(heights):
+            z = -(k + 1)
+            for i in range(h):
+                y = y0 + i
+                top = i == h - 1
+                if i == 0 and h > 1:
+                    c.put(x + dx, y, z, base)
+                elif top and not (top_solid and k == 0):
+                    c.put(x + dx, y, z, cap, facing='+z')
+                else:
+                    c.put(x + dx, y, z, role)
+                out.append((x + dx, y, z))
+    return out
+
+
+def plinth(c, xs, rows=1, y0=0, z=-1, role='base', cap='base_stairs', skip_taken=True):
+    """Battered foot: `rows` rows of `role` one block out of the face from y0
+    with a `cap` stair on top facing the wall (rows = 0: the cap only)."""
+    for x in xs:
+        if skip_taken and c.get(x, y0, z) is not None:
+            continue
+        for i in range(rows):
+            c.put(x, y0 + i, z, role)
+        _put_free(c, x, y0 + rows, z, cap, skip_taken, facing='+z')
+
+
+def string_course(c, xs, y, mode='projecting', role='trim_stairs', band_role=None,
+                  skip_taken=True):
+    """Horizontal band at y. mode 'projecting': `role` stairs one out of the
+    face (z = -1), upside down, facing the wall (a drip moulding); 'ledge':
+    the same stairs right way up (a weathered ledge); 'flush': the face row
+    (z = 0) replaced by `band_role`. band_role with a projecting mode also
+    sets the face row behind it."""
+    for x in xs:
+        if mode in ('projecting', 'ledge'):
+            _put_free(c, x, y, -1, role, skip_taken, facing='+z',
+                      half='top' if mode == 'projecting' else 'bottom')
+        if band_role:
+            c.put(x, y, 0, band_role)
+
+
+def recess(c, xs, y0, y1, depth=1):
+    """Recessed panel: the face rows z 0..depth-1 cleared from y0 to y1."""
+    for x in xs:
+        c.clear(x, y0, 0, x, y1, depth - 1)

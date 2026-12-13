@@ -127,6 +127,56 @@ class TestLayers(unittest.TestCase):
         self.assertEqual((fp[1] - fp[0] + 1, fp[3] - fp[2] + 1), (9, 12))   # turned
         self.assertGreater(fp[1], wd.ring[1])               # towers project into the field (+x)
 
+    def test_curtain_variants_contract(self):
+        # every named curtain variant only adds texture on the field side:
+        # the ward side of the field face, every tower and the gate stay as
+        # built, nothing reaches more than 2 past a field face, and the ring's
+        # outer extents (the paste corner) do not move
+        from check_identity import RING_IDS
+        wd = Ward('v10_ward')
+        rx0, rx1, rz0, rz1 = wd.ring
+        w0, o0, _, _ = wd.build(ids=RING_IDS, curtain=True)
+        ext = lambda w: [f(p[i] for p in w.blocks) for i in range(3) for f in (min, max)]  # noqa
+        names = wd.curtain_spec().variants()
+        self.assertEqual(names, ['banded', 'buttressed', 'corbelled', 'full'])
+        inner = lambda p: rx0 < p[0] < rx1 and rz0 < p[2] < rz1   # noqa: E731
+        for v in names:
+            w1, o1, infos, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': v})
+            self.assertEqual(ext(w1), ext(w0), v)
+            for k in o0:
+                if k != 'curtain':
+                    self.assertTrue(all(w1.blocks.get(q) == w0.blocks[q] for q in o0[k]), (v, k))
+            for q in set(w0.blocks) | set(w1.blocks):
+                if inner(q):
+                    self.assertEqual(w0.blocks.get(q), w1.blocks.get(q), (v, q))
+                else:
+                    self.assertTrue(rx0 - 2 <= q[0] <= rx1 + 2 and rz0 - 2 <= q[2] <= rz1 + 2 or
+                                    q in w0.blocks, (v, q))
+            self.assertGreater(len(o1['curtain']), len(o0['curtain']), v)
+        # corbels: upside-down stairs under the overhang, facing the wall, on every side
+        w1, _, infos, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'corbelled'})
+        y = wd.g + wd.style.p.wall_walk - 1
+        x = infos['curtain']['front']['us'][0] + rx0
+        z = infos['curtain']['left']['us'][0] + rz0
+        for pos, facing in (((x, y, rz0 - 1), '+z'), ((x, y, rz1 + 1), '-z'),
+                            ((rx0 - 1, y, z), '+x'), ((rx1 + 1, y, z), '-x')):
+            b = w1.blocks[pos]
+            self.assertEqual((b.name, b.props.get('facing'), b.props.get('half')),
+                             ('stone_brick_stairs', facing, 'top'), pos)
+
+    def test_curtain_default_and_bad_variant(self):
+        from check_identity import RING_IDS
+        wd = Ward('v10_ward')
+        w0 = wd.build(ids=RING_IDS, curtain=True)[0]
+        w1 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': None})[0]
+        self.assertEqual(w0.blocks, w1.blocks)
+        with self.assertRaises(KeyError):
+            wd.build(ids=[], curtain=True, variants={'curtain': 'no_such_variant'})
+        from castlekit.forms import curtain_walk
+        with self.assertRaises(KeyError):
+            curtain_walk.features({'features': {'no_such_feature': {'on': True}}})
+        self.assertEqual(curtain_walk.features({}), {})
+
     def test_comments_and_sources(self):
         raw = {'_c': 1, 'a': {'value': 4, 'source': 'USER', 'note': 'n'}, 'b': [{'_x': 0, 'y': 2}]}
         self.assertEqual(specs.clean(raw), {'a': 4, 'b': [{'y': 2}]})

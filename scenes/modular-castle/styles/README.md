@@ -11,8 +11,8 @@ ones. Nothing existing has to change.
 
 | layer | where | what it holds |
 |---|---|---|
-| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, stores, paths, pads, foundation, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, plaza, open_plot, court. |
-| 2. building spec | `buildings/<name>.json` | One building: its type, chosen form, colourway, measurements, per-form measurements and role overrides. |
+| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, plaza, open_plot, court. |
+| 2. building spec | `buildings/<name>.json` | One building: its type, chosen form, colourway, measurements, per-form measurements, role overrides and optional named variants. |
 | 3. ward / project | `wards/<ward>.json` | The plot grid, which building goes on which plot and wall, the style used, and the world origin (anchor plot -> chunk, walking level -> Y, facing). |
 | 4. style | `styles/<style>.json` | Roles -> blocks, accent families and colourways, weathering mix, shared proportions (storey, walls), and per building type the available forms, the default form and each form's default measurements. |
 
@@ -70,6 +70,65 @@ the style's default for that type), `colourway`, `measurements` and any
 `{"id": ..., "spec": "<name>", "plot": [i, j], "wall": "front"}`.
 `along` is the offset along the plot, and `null` centres the building.
 
+## Named variants of a building spec
+
+A building spec can list named variants under `"variants"`. Each one holds
+`measurements` (merged over the spec's), and can also hold `roles`, `form`
+and `extends` (another variant of the same spec, merged in first). The spec
+as written, without a variant, is unchanged. Pick a variant:
+
+* for one build: `Ward.build(..., variants={'<id>': '<variant>'})`. Use
+  `'curtain'` as the id for the curtain;
+* in a ward file: `"variant": "<variant>"` on a building's placement, or in
+  the ward's `"curtain"` block.
+
+## Curtain field-face texture
+
+The curtain form (`castlekit/forms/curtain_walk.py`) has field-face
+features that can each be switched on separately. All of them are off by
+default, so the curtain as built (and every identity check) is unchanged. A
+feature is switched on in a spec or variant as
+`"features": {"<feature>": {"on": true, ...}}`, and any option left out
+takes its default from `FEATURES` in the form. The features are drawn with
+generic parts in `castlekit/parts.py` (`corbel_row`, `parapet`, `buttress`,
+`plinth`, `string_course`, `recess`; arrow slits use `slit`, banners use
+`banner`). The parts use the roles `trim_stairs`, `trim_slab`, `base`,
+`base_stairs`, `band` and `banner`.
+
+| feature | what it adds | main options (default) |
+|---|---|---|
+| `corbelled_parapet` | parapet, merlons and coping moved 1 out past the field face onto upside-down stairs, facing the wall, in the row under the walk | `every` (1: a corbel on every column; 2: a top slab every other column), `tiers` (1; 2 adds a second corbel under each merlon), `backing` (`walk`: the old parapet row is cleared and the walk becomes 3 wide; `solid`: the old row stays), `moulding` (none; a role puts a flush course behind the corbels) |
+| `buttresses` | stepped buttresses spaced evenly along each run between towers and gate, with stair caps | `spacing` 8, `margin` 2, `width` 1, `heights` [5, 2] (rows 1 out, 2 out). Under a corbelled parapet the first step is solid up to the corbel |
+| `plinth` | battered foot: base rows 1 out, capped with base stairs | `rows` 1, `end_gap` 1 (stops 1 short of each run end, where a corner tower wraps its own base skirt) |
+| `string_course` | band at row `y` | `y` 3, `mode` `projecting` (upside-down stairs 1 out), `ledge` (stairs the right way up) or `flush`; `band_role` (none; a role replaces the face row) |
+| `recessed_panels` | face row cleared 1 deep between buttresses | `y0` 1, `y1` 2, `inset` 1 (needs buttresses) |
+| `arrow_slits` | 1 x `h` openings in the face row, midway between buttresses (without buttresses, at the buttress rhythm) | `y` 1, `h` 2 |
+| `banners` | a banner on the front of every other buttress | `y` 3, `role` `banner` |
+
+What stays fixed: the inner face, the walk height, the inner rail, and every
+tower and gate block. Features are added only on the field side, at most 2
+blocks out, which is less than the towers project, so the ring's outer box
+and paste corner stay the same (`test_curtain_variants_contract`). The
+outermost face row changes only where a slit, recess or the walk backing
+cuts it.
+
+`buildings/curtain.json` defines four PROPOSAL variants:
+
+| variant | features | ring blocks (curtain, gate, towers; no pads) | extra blocks to gather vs the wall as built |
+|---|---|---|---|
+| (none, baseline) | as built | 10,719 | - |
+| `corbelled` | corbelled parapet (every column, 2 tiers, walk 3 wide) | 11,019 | +300 stone brick stairs |
+| `buttressed` | corbelled + buttresses every 8 + plinth | 11,691 | +300 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +about 96 stone bricks |
+| `banded` | corbelled + projecting string course with a polished andesite face band at g+3 + arrow slits | 11,171 | +500 stone brick stairs, +200 polished andesite (about 250 fewer stone bricks) |
+| `full` | buttressed + string course + slits + banners | 11,850 | +476 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +200 polished andesite, +15 red banners (about 136 fewer stone bricks) |
+
+    python scenes/modular-castle/curtain_variants.py     # export every variant + render
+
+This writes `out/curtain_variants/<variant>/ring_<variant>.*` (litematic,
+nbt, viewer html, json and the placement note, in world coordinates), plus
+a close-up of the front wall, a wall section for each variant and two
+side-by-side sheets, all in `out/`.
+
 ## Add a new ward or project
 
 Create `wards/<ward>.json` with `style`, `grid`, `curtain`, `world` and
@@ -93,7 +152,7 @@ from the ward, so nothing else changes.
 |---|---|---|---|
 | gatehouse | `buildings/gatehouse.json` | gate / `twin_tower_gatehouse` | 1,136 blocks alone, 1,514 with curtain stubs, against `kit.gatehouse` via `gatehouse_export.py`; `.nbt` and `.obj` byte-identical |
 | stable | `buildings/stable.json` | stable / `stable_paddock` | 548 blocks against `vision.stable_module` (`vision_modules.stable_paddock`), alone and in the ward (18,821 blocks with pads, ring and lanes, against `module_export.build('stable')`'s path); files byte-identical |
-| curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` |
+| curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (no variant; the texture variants are new designs) |
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
 | seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
 | tower houses | `buildings/tall_tower_house.json`, `short_tower_house.json` | tower_house / `crow_stepped` | tall: 1,703 blocks against `kit.tower_house(TALL)`, alone and in the ward (20,058); short: 1,144 / 1,145 (door `-z` / `-x`) against `kit.tower_house(SHORT)` |

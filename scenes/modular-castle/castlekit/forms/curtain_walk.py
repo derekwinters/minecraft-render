@@ -7,16 +7,198 @@ to that piece.
 
 Drawn on a kit side frame (Canvas.side): u along the side, d from the
 field face. The ward passes m['us'] (the columns to build) and
-m['merlon_phase'] (the side's ward offset along u)."""
+m['merlon_phase'] (the side's ward offset along u).
+
+FIELD-FACE TEXTURE (m['features'], all off by default; the default curtain
+is the kit's block for block). Each feature is switched on with
+{"on": true, ...} in a building spec or a named variant
+(buildings/curtain.json "variants"); options not given take FEATURES below.
+Everything is drawn after the plain run, on the field side only: the inner
+face, the footprint's inner plane and the walk height never move.
+
+  corbelled_parapet  the parapet (row, merlons, coping) carried 1 block out
+                     beyond the field face on upside-down stairs (corbels) at
+                     the row under it. every: corbel on every column (1) or
+                     every other one with a top slab between (2). tiers 2: a
+                     second corbel under each merlon. backing 'walk': the old
+                     parapet row is cleared and the walk is 3 wide; 'solid':
+                     it stays (a 2-thick parapet). moulding: a flush course
+                     of that role on the face at the corbel row (None = off).
+  buttresses         stepped buttresses on the field face every `spacing`
+                     columns, centred on each run between towers and gate,
+                     `margin` columns clear of them; heights[k] rows at
+                     1 + k out. Under a corbelled parapet the first step
+                     rises solid to the corbel.
+  plinth             battered foot: `rows` base rows 1 out of the face with a
+                     base-stair cap, stopping end_gap columns short of each
+                     run end (a corner tower wraps its own base skirt there).
+  string_course      a band at row y: 'projecting' (upside-down trim stairs
+                     1 out), 'ledge' (right-way-up stairs) or 'flush'
+                     (band_role in the face row).
+  recessed_panels    the face row cleared 1 deep over rows y0..y1 between
+                     buttresses (needs buttresses), `inset` columns from each.
+  arrow_slits        1 x h openings in the face row from row y, midway between
+                     buttresses (or at the buttress rhythm without them).
+  banners            banners at row y hung on the front of every other
+                     buttress (on the face at the buttress rhythm without
+                     buttresses, where the cell is free).
+"""
 from .. import parts as P
+from ..specs import merge
 
 KIND = 'curtain'
 NAME = 'walk_parapet'
+
+FEATURES = {
+    'corbelled_parapet': dict(on=False, every=1, tiers=1, corbel='trim_stairs', alt='trim_slab',
+                              backing='walk', moulding=None),
+    'buttresses': dict(on=False, spacing=8, margin=2, width=1, heights=[5, 2], cap='trim_stairs'),
+    'plinth': dict(on=False, rows=1, cap='base_stairs', end_gap=1),
+    'string_course': dict(on=False, y=3, mode='projecting', role='trim_stairs', band_role=None),
+    'recessed_panels': dict(on=False, y0=1, y1=2, inset=1),
+    'arrow_slits': dict(on=False, y=1, h=2),
+    'banners': dict(on=False, y=3, role='banner'),
+}
+
+
+def features(m):
+    """{name: options} of the features switched on in m['features']."""
+    got = m.get('features') or {}
+    unknown = set(got) - set(FEATURES)
+    if unknown:
+        raise KeyError(f'curtain: no feature {sorted(unknown)}; have {sorted(FEATURES)}')
+    return {k: merge(FEATURES[k], v) for k, v in got.items() if v.get('on')}
 
 
 def footprint(m, p):
     us = m['us']
     return (min(us), max(us), 0, p.wall_thick - 1) if us else (0, -1, 0, -1)
+
+
+def segments(us):
+    """Runs of consecutive columns in us."""
+    out = []
+    for u in sorted(us):
+        if out and u == out[-1][-1] + 1:
+            out[-1].append(u)
+        else:
+            out.append([u])
+    return out
+
+
+def rhythm(seg, spacing, width=1, margin=2):
+    """Columns (first column of each) of a row of width-wide features every
+    `spacing` columns, centred on the run seg, at least margin columns from
+    either end."""
+    a, b = seg[0] + margin, seg[-1] - margin - width + 1
+    if b < a:
+        return []
+    n = (b - a) // spacing + 1
+    start = a + ((b - a) - (n - 1) * spacing) // 2
+    return [start + i * spacing for i in range(n)]
+
+
+def texture(c, m, p, us):
+    """Draw the switched-on field-face features on the columns us. Returns
+    label accents [(text, (u, y, d), side)] in the local frame."""
+    F = features(m)
+    if not F or not us:
+        return []
+    walk, phase = p.wall_walk, m['merlon_phase']
+    acc = []                                     # labels anchored in the first run
+    s0 = segments(us)[0]
+    cp = F.get('corbelled_parapet')
+    bt = F.get('buttresses')
+    bays = []                                    # (buttress columns, segment) per run
+    for seg in segments(us):
+        o = bt or FEATURES['buttresses']
+        bays.append((rhythm(seg, o['spacing'], o['width'], o['margin']), seg))
+    if bt:
+        hs = list(bt['heights'])
+        if cp:                                   # the first step rises to the corbel row
+            hs[0] = walk - 1
+        for cols, _ in bays:
+            for u in cols:
+                cells = [(u + dx, -(k + 1)) for dx in range(bt['width']) for k in range(len(hs))]
+                P.foundation(c, cells, batter_every=p.batter_every)
+                P.buttress(c, u, hs, cap=bt['cap'], top_solid=bool(cp), width=bt['width'])
+        u = _mid(bays[:1])
+        if u is not None:
+            acc.append((f'Buttress every {bt["spacing"]}: {len(hs)} steps, stair caps',
+                        (u + 0.5, 1.5, -len(hs)), 'left'))
+    if 'plinth' in F:
+        o = F['plinth']
+        g = o['end_gap']
+        cols = [u for seg in segments(us) for u in seg[g:len(seg) - g]]
+        P.foundation(c, [(u, -1) for u in cols], batter_every=p.batter_every)
+        P.plinth(c, cols, rows=o['rows'], cap=o['cap'])
+        acc.append(('Battered plinth: base + base stairs, 1 out', (s0[len(s0) // 7] + 0.5,
+                                                                    o['rows'] + 0.5, -1), 'left'))
+    if 'recessed_panels' in F and bt:
+        o = F['recessed_panels']
+        for cols, _ in bays:
+            for a, b in zip(cols, cols[1:]):
+                P.recess(c, range(a + bt['width'] + o['inset'], b - o['inset']), o['y0'], o['y1'])
+        u = _mid(bays[:1], between=True)
+        if u is not None:
+            acc.append(('Recessed panel, 1 deep', (u + 0.5, o['y1'] + 0.5, 0), 'right'))
+    if 'arrow_slits' in F:
+        o = F['arrow_slits']
+        def slit_cols(bs):
+            return _between(bs) if bt else [u for cols, _ in bs for u in cols]
+        for u in slit_cols(bays):
+            P.slit(c, u, o['y'], 0, h=o['h'])
+        first = slit_cols(bays[:1])
+        if first:
+            u = first[len(first) // 2]
+            acc.append((f'Arrow slit 1 x {o["h"]}', (u + 0.5, o['y'] + o['h'] / 2, 0), 'right'))
+    if 'string_course' in F:
+        o = F['string_course']
+        P.string_course(c, us, o['y'], o['mode'], o['role'], o['band_role'])
+        acc.append((f'String course ({o["mode"]}) at g+{o["y"]}',
+                    (s0[3 * len(s0) // 4] + 0.5, o['y'] + 0.5, -1 if o['mode'] != 'flush' else 0),
+                    'right'))
+    if cp:
+        if cp['backing'] == 'walk':
+            for u in us:
+                c.clear(u, walk, 0, u, walk + 2, 0)
+        if cp['moulding']:
+            for u in us:
+                c.put(u, walk - 1, 0, cp['moulding'])
+        if cp['tiers'] >= 2:
+            P.corbel_row(c, [u for u in us if (u + phase) % 2 == 0], walk - 2, -1, cp['corbel'])
+        P.corbel_row(c, us, walk - 1, -1, cp['corbel'], alt=cp['alt'], every=cp['every'],
+                     phase=phase, skip_taken=False)
+        P.parapet(c, us, walk, -1, phase)
+        um = s0[len(s0) // 2]
+        acc.append(('Parapet corbelled 1 out on upside-down stairs',
+                    (um + 0.5, walk - 0.5, -1), 'right'))
+        if cp['backing'] == 'walk':
+            acc.append(('Walk 3 wide behind the overhang', (um + 0.5, walk, 0.5), 'left'))
+    if 'banners' in F:
+        o = F['banners']
+        y = o['y']
+        out = 1 + (sum(1 for h in hs if h > y) if bt else 0)   # in front of the buttress
+        hung = []
+        for cols, _ in bays:
+            hung.append([])
+            for i, u in enumerate(cols):
+                if i % 2 == 0 and c.get(u, y, -out) is None:
+                    P.banner(c, u, y, -out, '+z', o['role'])
+                    hung[-1].append(u)
+        if hung and hung[0]:
+            acc.append(('Banner on every other buttress', (hung[0][0] + 0.5, y + 0.5,
+                                                           -out + 0.5), 'left'))
+    return acc
+
+
+def _between(bays):
+    return [(a + b) // 2 for cols, _ in bays for a, b in zip(cols, cols[1:])]
+
+
+def _mid(bays, between=False):
+    cols = _between(bays) if between else [u for cs, _ in bays for u in cs]
+    return cols[max(0, (len(cols) - 1) // 2)] if cols else None
 
 
 def build(c, m, p):
@@ -27,7 +209,11 @@ def build(c, m, p):
     walk = p.wall_walk
     if not us:
         return dict(footprint=(0, -1, 0, -1), walk=walk, us=us, at=(0, 0, 0), accents=[])
+    tex = texture(c, m, p, us)
     um = us[len(us) // 2]
+    if tex:
+        return dict(footprint=footprint(m, p), walk=walk, us=us, at=(um + 0.5, walk + 1, 0),
+                    accents=tex, features=sorted(features(m)))
     return dict(
         footprint=footprint(m, p), walk=walk, us=us, at=(um + 0.5, walk + 1, 0),
         accents=[('Coping on merlons and crenels ({A})', (um + 0.5, walk + 2.3, 0), 'right'),

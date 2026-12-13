@@ -11,6 +11,9 @@
     "wall": "stone_bricks",
     "floor": "stone_bricks",
     "base": "cobblestone",
+    "base_stairs": "cobblestone_stairs",
+    "base_slab": "cobblestone_slab",
+    "band": "polished_andesite",
     "trim_stairs": "stone_brick_stairs",
     "trim_slab": "stone_brick_slab",
     "rail": "stone_brick_wall",
@@ -126,7 +129,7 @@
     "curtain": {
       "default": "walk_parapet",
       "options": {"walk_parapet": {}},
-      "_options": "the curtain's sizes are the style's wall standard (proportions)"
+      "_options": "the curtain's sizes are the style's wall standard (proportions); field-face texture features (castlekit/forms/curtain_walk.py FEATURES) are off unless a building spec or variant switches them on"
     },
     "corner_tower": {
       "default": "square_corner",
