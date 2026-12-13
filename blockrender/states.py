@@ -350,6 +350,10 @@ class Mapper:
         elif s == 'campfire':
             p['lit'] = 'true' if b.get('lit', True) else 'false'
             p['facing'] = MC_DIR[facing or '-z']
+            # Minecraft sets signal_fire over a hay bale (taller smoke column)
+            below = self._n(pos, '-y')
+            p['signal_fire'] = 'true' if below is not None and below.name == 'hay_block' \
+                else 'false'
         elif s == 'wall':
             p.update(self.wall_state(pos, b))
         elif s == 'pane':

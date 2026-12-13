@@ -5,6 +5,7 @@ Parts and forms never name a block. They ask for a ROLE ('wall', 'base',
 into a block id from the style, the building's colourway and any per-building
 role overrides.
 """
+import contextlib
 import random
 import zlib
 
@@ -72,11 +73,29 @@ class Proportions:
         return list(range(f - self.slab, f))
 
 
+_OVERRIDES = []
+
+
+@contextlib.contextmanager
+def overrides(**over):
+    """Inside the `with` block every Style loaded gets `over` deep-merged
+    into its data, e.g. overrides(chimney={'fire': False}): check_identity
+    compares with the old builders, which have no chimney fires."""
+    _OVERRIDES.append(over)
+    try:
+        yield
+    finally:
+        _OVERRIDES.pop()
+
+
 class Style:
     def __init__(self, name):
         self.data, self.raw, self.path = specs.load(specs.STYLE_DIR, name)
+        for over in _OVERRIDES:
+            self.data = specs.merge(self.data, over)
         self.name = name
         self.p = Proportions(self.data['proportions'])
+        self.p.chimney = dict(self.data.get('chimney', {}))   # parts.chimney_opts
         self.weathering = self.data.get('weathering')
         self.terrain = set(self.data.get('terrain', {}).get('blocks', ()))
 

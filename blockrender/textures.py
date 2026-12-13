@@ -395,6 +395,18 @@ def ash():
     return done(t)
 
 
+def smoke():
+    """Soft grey smoke puff with a translucent round edge (campfire smoke)."""
+    rng = rng_for('smoke')
+    t = np.zeros((N, N, 4), np.float32)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(xx - 7.5, yy - 7.5) / 7.5
+    t[..., :3] = (205, 203, 200)
+    t[..., :3] += rng.normal(0, 8, (N, N, 1))
+    t[..., 3] = np.clip(1.0 - d, 0, 1) ** 0.8 * 190
+    return done(t)
+
+
 # ---------------------------------------------------------------- misc
 def glass():
     t = solid((210, 232, 240), alpha=50)

@@ -511,6 +511,58 @@ def turret(c, x0, z0, y0, size, h, crown_rows, corbel='accent_b_stairs', head='a
     spire(c, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y0 + h, 'roof_stairs', 'roof', steep=2)
 
 
+# ---------------------------------------------------------------- chimneys
+# Defaults of the chimney options; a style's "chimney" section and a
+# building's "chimney" measurement override them (chimney_opts).
+CHIMNEY = dict(fire=False, signal_hay=False, fire_depth=1, facing='-z')
+
+
+def chimney_opts(p, m=None):
+    """The chimney options for one building: CHIMNEY, then the style's
+    "chimney" section (p.chimney), then the building's "chimney" measurement
+    (e.g. {"chimney": {"fire": false}} in a building spec)."""
+    o = dict(CHIMNEY)
+    o.update(getattr(p, 'chimney', None) or {})
+    o.update((m or {}).get('chimney') or {})
+    return o
+
+
+def chimney_fire(c, x, z, top, opts, fire='chimney_fire', base='chimney_fire_base'):
+    """A lit campfire in the flue of a chimney whose top block is at
+    (x, top, z), so smoke comes out of it. Off (returns None) unless
+    opts['fire']. The campfire goes opts['fire_depth'] rows under the top;
+    the cells above it, the top included, are cleared, because campfire smoke
+    only rises through open space. With opts['signal_hay'] the block under the
+    campfire is the `base` role (a hay bale: the smoke column rises much
+    higher). Returns the campfire's position."""
+    if not opts.get('fire'):
+        return None
+    yf = top - opts['fire_depth']
+    c.clear(x, yf + 1, z, x, top, z)
+    c.put(x, yf, z, fire, lit=True, facing=opts.get('facing', '-z'))
+    if opts.get('signal_hay'):
+        c.put(x, yf - 1, z, base, axis='y')
+    return (x, yf, z)
+
+
+def chimney_stack(c, cells, y0, y1, opts=None, role='wall', cap='trim_slab'):
+    """Chimney stack: each (x, z) cell filled with `role` from y0 to y1 and
+    capped with `cap` at y1 + 1; with opts['fire'], a lit campfire in the
+    flue of the first cell (chimney_fire). Returns the campfire's position
+    or None."""
+    for x, z in cells:
+        c.fill(x, y0, z, x, y1, z, role)
+        c.put(x, y1 + 1, z, cap)
+    opts = opts or {}
+    if opts.get('fire'):
+        low = y1 + 1 - opts['fire_depth'] - (1 if opts.get('signal_hay') else 0)
+        if low < y0:
+            raise ValueError(f'chimney fire_depth {opts["fire_depth"]} reaches below the '
+                             f'stack (rows {y0}..{y1 + 1})')
+    x, z = cells[0]
+    return chimney_fire(c, x, z, y1 + 1, opts)
+
+
 def door_pair(c, x, y, z, along, facing, hinges=('left', 'right'), lintel='feature'):
     """Double door at (x, y, z) and the next cell along `along` ('x' or 'z'),
     the wall opening cleared, a lintel row over it."""

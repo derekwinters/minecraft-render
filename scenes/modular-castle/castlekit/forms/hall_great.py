@@ -8,7 +8,8 @@ the `windows` offsets; plain buttresses (buttress_h rows, a trim stair cap)
 front and back at the `buttresses` offsets; a double door with a lintel and
 torches in the `door` gable ('+x' or '-x'); a steep roof along x with eaves
 and verges; gable windows with A surrounds at both ends; two chimney stacks
-by the back wall (one at the +x end, one over the fire at chimney_x).
+by the back wall (one at the +x end, one over the fire at chimney_x), each
+with the style's chimney fire (a lit campfire in the flue) when it is on.
 
 Frame: the plot's own, y 0 = the walking level; the hall's corner at
 `offset`."""
@@ -72,13 +73,13 @@ def build(c, m, p):
             c.put(xg, y, zm + 2, 'accent_a')
         for z in range(zm - 1, zm + 3):
             c.put(xg, top + 5, z, 'accent_a')
-    for xs in (x1 - 3, x0 + m['chimney_x']):            # chimney stacks
-        c.fill(xs, top + 1, z1 - 1, xs, ridge + 1, z1 - 1, 'wall')
-        c.put(xs, ridge + 2, z1 - 1, 'trim_slab')
+    ch = P.chimney_opts(p, m)
+    fires = [P.chimney_stack(c, [(xs, z1 - 1)], top + 1, ridge + 1, ch)   # chimney stacks
+             for xs in (x1 - 3, x0 + m['chimney_x'])]
     w0 = m['windows'][0]
     return dict(
         footprint=footprint(m, p), at=(x0 + 4.5, top, z0), top=top, ridge=ridge,
-        box=(x0, x1, z0, z1), door=(xd, zm),
+        box=(x0, x1, z0, z1), door=(xd, zm), fires=[f for f in fires if f],
         accents=[('Sill band ({A})', (x0 + 11.5, g + 1.5, z0), 'right'),
                  ('Eaves band ({A})', (x0, top + 0.5, z0 + 2.5), 'left'),
                  ('Window surrounds ({A})', (x0 + w0 + 1.5, g + 5.5, z0), 'left'),

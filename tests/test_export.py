@@ -106,6 +106,17 @@ class TestStates(unittest.TestCase):
         self.assertEqual(state(w, (0, 0, 0))[1], {'type': 'bottom'})
         self.assertEqual(state(w, (1, 0, 0))[1], {'type': 'top'})
 
+    def test_campfire(self):
+        w = World()
+        w.put(0, 0, 0, 'campfire', lit=True, facing='+x')
+        w.put(2, 0, 0, 'hay_block')
+        w.put(2, 1, 0, 'campfire', lit=True)
+        self.assertEqual(state(w, (0, 0, 0)),
+                         ('minecraft:campfire', {'lit': 'true', 'facing': 'east',
+                                                 'signal_fire': 'false'}))
+        self.assertEqual(state(w, (2, 1, 0))[1]['signal_fire'], 'true')
+        self.assertEqual(state(w, (2, 0, 0)), ('minecraft:hay_block', {'axis': 'y'}))
+
     def test_door(self):
         # library: panel flush with the north (-z) side; Minecraft: facing south.
         # hinge 'left' swings onto -x (west), which is the right hand of
