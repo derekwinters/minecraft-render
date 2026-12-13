@@ -123,6 +123,7 @@ def _stable():
 
 RING_IDS = ['gatehouse', 'seam_left', 'seam_right', 'seam_back',
             'corner_fl', 'corner_fr', 'corner_br', 'corner_bl']
+NEW_DESIGNS = {'armory': 'open_fcl'}             # ward pieces vision.py does not have -> the open plot they replace
 OLD_KEY = {'gatehouse': 'gate'}                  # new id -> vision.Owner key, where they differ
 
 
@@ -231,7 +232,8 @@ def vision_modules():
                                                        door='-z')),
             ('stable', lambda w, g, ctx: V.stable_module(w, g)),
             ('fountain', lambda w, g, ctx: V.fountain_module(w, g))]
-    mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]
+    mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS
+             if k not in NEW_DESIGNS.values()]
     mods.append(('court', lambda w, g, ctx: V.court_plot(w, ctx['ground'], ctx['info'])))
     return mods
 
@@ -243,7 +245,8 @@ def _plots():
     ward = Ward(WARD)
     sels = []
     for key, fn in [('fountain', V.fountain_module)] + \
-            [(k, (lambda k: lambda w, g: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]:
+            [(k, (lambda k: lambda w, g: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS
+             if k not in NEW_DESIGNS.values()]:
         w0 = World()
         fn(w0, V.PAD_G)
         K.weather(w0)
@@ -257,7 +260,8 @@ def _ward():
     mods = vision_modules()
     w0, k0 = old_ward(mods)
     ward = Ward(WARD)
-    w1, k1, _, _ = ward.assemble()
+    w1, k1, _, _ = ward.assemble(ids=[p['id'] for p in ward.data['buildings']
+                                      if p['id'] not in NEW_DESIGNS])
     return GE.placement(), ward.placement(), ward_sels(
         w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS + [k for k, _ in mods],
         'ward: every converted piece')

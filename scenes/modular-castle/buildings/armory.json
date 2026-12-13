@@ -1,0 +1,35 @@
+{
+  "_about": [
+    "Armory and smithy for the v10 ward: a NEW DESIGN (proposal, not a port) on the",
+    "front-row plot (1, 0), standing next to the gate court. Measurements left out come",
+    "from the style's defaults (forms.armory.options.armory_smithy). Frame: the plot's",
+    "own, x and z 0..15 from its -x / -z corner, y 0 the walking level.",
+    "Contents follow the earlier gatehouse armory (ROOMS.md: armour stands, smithing",
+    "table, anvil, grindstone, chests, barrels, item frames, lanterns) plus a forge with",
+    "the lava house's source module (lava_house.md), furnaces, a quench cauldron and a",
+    "chimney. Texture features (corbelled eaves, plinth, buttresses, string course) match",
+    "the curtain's and are chosen with the named variants below."
+  ],
+  "type": "armory",
+  "title": "Armory and smithy",
+  "form": "armory_smithy",
+  "colourway": {"value": "light", "source": "PROPOSAL", "note": "accents: polished diorite (door lintel), deepslate bricks"},
+  "measurements": {},
+  "roles": {},
+  "variants": {
+    "plain": {
+      "_about": "no texture features: the baseline form",
+      "title": "Armory and smithy, plain walls",
+      "measurements": {}
+    },
+    "textured": {
+      "_about": "PROPOSAL: the curtain's texture on the smithy: corbelled eaves, a battered cobblestone plinth, two buttresses on each end wall (the string_course feature stays off: at the eave row it would collide with the corbels; switch it on in a variant with a different y)",
+      "title": "Armory and smithy, textured walls",
+      "measurements": {"features": {
+        "corbelled_eaves": {"on": true},
+        "plinth": {"on": true},
+        "buttresses": {"on": true}
+      }}
+    }
+  }
+}

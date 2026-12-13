@@ -250,6 +250,55 @@
           }
         }
       }
+    },
+    "armory": {
+      "default": "armory_smithy",
+      "options": {
+        "armory_smithy": {
+          "_note": "NEW DESIGN (proposal): one-storey armourer and blacksmith hall on one plot, module frame (x, z from the plot's -x / -z corner, y 0 = walking level)",
+          "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border)"},
+          "body_x": {"value": [3, 12], "source": "PROPOSAL", "note": "10 long, 1 clear each side of the usable 12 for plinth / buttress texture"},
+          "body_z": {"value": [3, 11], "source": "PROPOSAL", "note": "9 deep (odd: the gable's ridge sits on the centre row z 7); back wall z 3 on the curtain side"},
+          "yard": {"value": 2, "source": "PROPOSAL", "note": "rows of yard in front of the door (z 12..13)"},
+          "wall_top": {"value": 5, "source": "PROPOSAL", "note": "base course y 0, stone-brick walls y 1..5: 5 clear in the hall"},
+          "door_x": {"value": 7, "source": "PROPOSAL", "note": "double door x 7..8, centred on the 10-long body"},
+          "front_windows": {"value": [5, 10], "source": "PROPOSAL", "note": "glass panes y 2..3 in the front wall"},
+          "side_windows": {"value": [7], "source": "PROPOSAL", "note": "glass panes y 2..3 in both end walls"},
+          "beams": {"value": [6, 9], "source": "PROPOSAL", "note": "spruce tie beams across the hall at y 5 (z 6..10), a lantern hanging from each"},
+          "hood_depth": {"value": 2, "source": "PROPOSAL", "note": "forge hood 2 deep over the hearth row (z 4..5)"},
+          "hood_root_y": {"value": 2, "source": "lava_house.md", "note": "root block of the lava source module at y 2 (lava house rev. 4: cauldron 0, dripstone 1, root 2, lava 3)"},
+          "lava_pots": {"value": [5, 10], "source": "PROPOSAL", "note": "two lava pots at the ends of the hearth row, each a closed source module"},
+          "blast_furnaces": {"value": [6, 9], "source": "PROPOSAL", "note": "blast furnaces either side of the flue"},
+          "flue_x": {"value": [7, 8], "source": "PROPOSAL", "note": "flue 2 wide over two campfires; walls 1 thick keep it clear of the lava pots"},
+          "stack_over": {"value": 1, "source": "PROPOSAL", "note": "stack rises 1 above the ridge row"},
+          "anvils": {"value": [[6, 7], [9, 7]], "source": "PROPOSAL", "note": "(x, z) two anvils either side of the 2-wide walk from the door"},
+          "quench": {"value": [5, 6], "source": "PROPOSAL", "note": "water quench cauldron next to the hearth, level 3"},
+          "furnaces": {"value": [6, 7], "source": "PROPOSAL", "note": "furnaces on the west wall (z)"},
+          "blast_west": {"value": [8], "source": "PROPOSAL"},
+          "west_chests": {"value": [9], "source": "PROPOSAL", "note": "chest with a barrel on it"},
+          "smithing": {"value": [6, 7], "source": "ROOMS.md", "note": "smithing tables on the east wall (the earlier gatehouse armory has one; two here for a working shop)"},
+          "grindstones": {"value": [8], "source": "ROOMS.md", "note": "grindstone on the east wall"},
+          "chests": {"value": [9], "source": "ROOMS.md", "note": "chests (the earlier armory has 6)"},
+          "barrels": {"value": [10], "source": "ROOMS.md", "note": "stacked 2 high"},
+          "armor_stands": {"value": [[4, 5, "+x"], [11, 5, "-x"], [4, 10, "+x"]], "source": "ROOMS.md", "note": "(x, z, facing); the earlier armory has 2 stands"},
+          "rack_west": {"value": [[6, "sword"], [7, "bow"], [8, "crossbow"], [9, "trident"]], "source": "ROOMS.md", "note": "(z, item) item frames at y 2 on the west wall (the earlier armory has 8)"},
+          "rack_east": {"value": [[6, "sword"], [7, "arrow"], [8, "chestplate"], [9, "shears"]], "source": "ROOMS.md"},
+          "rack_front": {"value": [[4, "sword"], [6, "chestplate"], [9, "chestplate"], [11, "sword"]], "source": "PROPOSAL", "note": "(x, item) item frames at y 3 on the inside of the front wall"},
+          "yard_lamps": {"value": [[2, 12], [13, 12]], "source": "PROPOSAL", "note": "lantern posts (x, z)"},
+          "trough": {"value": [9, 10], "source": "PROPOSAL", "note": "water trough cauldrons in the yard's back row (x)"},
+          "rack": {"value": [4, 6], "source": "PROPOSAL", "note": "covered armour rack: posts x 4 and 6, a stand between, slab roof"},
+          "logs": {"value": [12], "source": "PROPOSAL", "note": "log pile, 2 deep"},
+          "block": {"value": 11, "source": "PROPOSAL", "note": "chopping block x in the yard's first row"},
+          "yard_anvil": {"value": [4, 12], "source": "PROPOSAL"},
+          "features": {
+            "_note": "wall-face texture, matching the textured curtain; each is off unless on: true (see styles/README.md)",
+            "corbelled_eaves": {"on": false},
+            "plinth": {"on": false},
+            "buttresses": {"on": false},
+            "string_course": {"on": false}
+          }
+        }
+      }
     }
   }
 }
