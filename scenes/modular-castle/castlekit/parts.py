@@ -514,7 +514,11 @@ def turret(c, x0, z0, y0, size, h, crown_rows, corbel='accent_b_stairs', head='a
 # ---------------------------------------------------------------- chimneys
 # Defaults of the chimney options; a style's "chimney" section and a
 # building's "chimney" measurement override them (chimney_opts).
-CHIMNEY = dict(fire=False, signal_hay=False, fire_depth=1, facing='-z')
+CHIMNEY = dict(fire=False, signal_hay=False, fire_depth=1, facing='-z', housing='none')
+HOUSINGS = ('none', 'wide', 'trapdoor')
+H4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+H8 = tuple((dx, dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1) if dx or dz)
+DIR_OF = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
 
 
 def chimney_opts(p, m=None):
@@ -524,32 +528,108 @@ def chimney_opts(p, m=None):
     o = dict(CHIMNEY)
     o.update(getattr(p, 'chimney', None) or {})
     o.update((m or {}).get('chimney') or {})
+    if o['housing'] not in HOUSINGS:
+        raise ValueError(f'chimney housing {o["housing"]!r}: one of {HOUSINGS}')
     return o
 
 
-def chimney_fire(c, x, z, top, opts, fire='chimney_fire', base='chimney_fire_base'):
+def _solid(b):
+    """True if the block hides the faces next to it: a full, opaque block."""
+    from blockrender.palette import PALETTE
+    d = b is not None and PALETTE.get(b.name)
+    return bool(d) and d.shape == 'full' and d.opaque
+
+
+def chimney_fire(c, x, z, top, opts, fire='chimney_fire', base='chimney_fire_base',
+                 role='wall', cap='trim_slab', corbel='trim_stairs',
+                 trapdoor='chimney_trapdoor'):
     """A lit campfire in the flue of a chimney whose top block is at
     (x, top, z), so smoke comes out of it. Off (returns None) unless
     opts['fire']. The campfire goes opts['fire_depth'] rows under the top;
     the cells above it, the top included, are cleared, because campfire smoke
     only rises through open space. With opts['signal_hay'] the block under the
     campfire is the `base` role (a hay bale: the smoke column rises much
-    higher). Returns the campfire's position."""
+    higher). opts['housing'] hides the campfire and the hay from the sides:
+
+      'none'      nothing more (a 1-thick stack shows them at its sides)
+      'wide'      the stack's top widens to 3 x 3 round the flue, from the hay
+                  (or campfire) row to the row under the top: each of the 8
+                  cells round the flue that is not already a solid block gets
+                  the stack's masonry (`role`, or a copy of the stack's own
+                  block on that row where it is not `role`, such as an accent
+                  band), the top row gets `cap` slabs round the open flue, and
+                  a corbel of upside-down `corbel` stairs carries every new
+                  cell that has air under it
+      'trapdoor'  every open side of the flue from the hay (or campfire) row
+                  up to the top row (the open cap cell: the rim stands a full
+                  block over the campfire, hiding its flames) gets an OPEN
+                  `trapdoor` in the neighbouring cell, its panel against the
+                  flue (a neighbour that is there but not solid, such as a
+                  roof stair, becomes `role` masonry)
+
+    Returns the campfire's position."""
     if not opts.get('fire'):
         return None
     yf = top - opts['fire_depth']
+    low = yf - (1 if opts.get('signal_hay') else 0)
+    housing = opts.get('housing', 'none')
+    if housing == 'wide':
+        _wide_top(c, x, z, low, top, role, cap, corbel)
     c.clear(x, yf + 1, z, x, top, z)
     c.put(x, yf, z, fire, lit=True, facing=opts.get('facing', '-z'))
     if opts.get('signal_hay'):
         c.put(x, yf - 1, z, base, axis='y')
+    if housing == 'trapdoor':
+        for y in range(low, top + 1):
+            for dx, dz in H4:
+                b = c.get(x + dx, y, z + dz)
+                if b is None:
+                    # library facing: the side of its cell the open panel stands
+                    # against, i.e. the flue's side
+                    c.put(x + dx, y, z + dz, trapdoor, facing=DIR_OF[(-dx, -dz)],
+                          half='bottom', open=True)
+                elif not _solid(b):                    # a roof stair: half open
+                    c.put(x + dx, y, z + dz, role)
     return (x, yf, z)
+
+
+def _wide_top(c, x, z, low, top, role, cap, corbel):
+    """The 3 x 3 widened top of a stack round the flue (x, z), rows low..top-1,
+    cap slabs on `top`, corbels under the new cells (chimney_fire 'wide').
+    Each row takes the flue cell's own block on that row (read before the
+    fire replaces it) when that is a solid block other than `role`, such as
+    an accent band, else `role`; the top row likewise the flue's own cap
+    slab, else `cap`."""
+    new = set()
+    for y in range(low, top):
+        own = c.get(x, y, z)
+        copy = own if _solid(own) and own.name != c.R(role) else None
+        for dx, dz in H8:
+            if _solid(c.get(x + dx, y, z + dz)):
+                continue
+            if copy is not None:
+                c.world.blocks[c.pos(x + dx, y, z + dz)] = copy
+            else:
+                c.put(x + dx, y, z + dz, role)
+            new.add((dx, dz))
+    own = c.get(x, top, z)
+    for dx, dz in H8:
+        if c.get(x + dx, top, z + dz) is None:
+            if own is not None and own.name.endswith('_slab'):
+                c.world.blocks[c.pos(x + dx, top, z + dz)] = own
+            else:
+                c.put(x + dx, top, z + dz, cap)
+    for dx, dz in sorted(new):
+        if c.get(x + dx, low - 1, z + dz) is None:
+            f = DIR_OF[(0, -dz)] if dz else DIR_OF[(-dx, 0)]   # back to the stack (as course)
+            c.put(x + dx, low - 1, z + dz, corbel, facing=f, half='top')
 
 
 def chimney_stack(c, cells, y0, y1, opts=None, role='wall', cap='trim_slab'):
     """Chimney stack: each (x, z) cell filled with `role` from y0 to y1 and
     capped with `cap` at y1 + 1; with opts['fire'], a lit campfire in the
-    flue of the first cell (chimney_fire). Returns the campfire's position
-    or None."""
+    flue of the first cell (chimney_fire, with its housing). Returns the
+    campfire's position or None."""
     for x, z in cells:
         c.fill(x, y0, z, x, y1, z, role)
         c.put(x, y1 + 1, z, cap)
@@ -560,7 +640,7 @@ def chimney_stack(c, cells, y0, y1, opts=None, role='wall', cap='trim_slab'):
             raise ValueError(f'chimney fire_depth {opts["fire_depth"]} reaches below the '
                              f'stack (rows {y0}..{y1 + 1})')
     x, z = cells[0]
-    return chimney_fire(c, x, z, y1 + 1, opts)
+    return chimney_fire(c, x, z, y1 + 1, opts, role=role, cap=cap)
 
 
 def door_pair(c, x, y, z, along, facing, hinges=('left', 'right'), lintel='feature'):

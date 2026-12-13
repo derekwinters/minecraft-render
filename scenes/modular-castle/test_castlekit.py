@@ -200,7 +200,9 @@ class TestChimneyFire(unittest.TestCase):
             off = make()
         return make(), off
 
-    def _check(self, on, off, n, depth=1, hay=True):
+    def _check(self, on, off, n, depth=None, hay=True, housing='wide'):
+        if depth is None:
+            depth = Style('greymantle').p.chimney['fire_depth']
         fires = sorted(p for p, b in on.blocks.items() if b.name == 'campfire' and
                        off.blocks.get(p) != b)               # hearths indoors are not new
         self.assertEqual(len(fires), n, fires)
@@ -224,16 +226,72 @@ class TestChimneyFire(unittest.TestCase):
                 self.assertEqual(under, off.blocks[(x, y - 1, z)])
             for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0)):
                 nb = on.blocks.get((x + d[0], y + d[1], z + d[2]))
+                if nb is not None and nb.name == self.TRAPDOOR:
+                    continue                    # the trapdoor housing (campfires light nothing)
                 self.assertFalse(nb and any(k in nb.name for k in self.WOODY), nb)
         changed = {p for p in set(on.blocks) | set(off.blocks)
                    if on.blocks.get(p) != off.blocks.get(p)}
-        self.assertEqual(changed, expect)
+        housed = self._housing(on, fires, changed, depth, hay, housing)
+        self.assertEqual(changed - housed, expect)
         return fires
+
+    TRAPDOOR = 'spruce_trapdoor'
+    H4 = {(1, 0): '-x', (-1, 0): '+x', (0, 1): '-z', (0, -1): '+z'}   # offset -> panel side
+
+    def _housing(self, on, fires, changed, depth, hay, housing):
+        """Checks the housing round each flue and returns its changed cells.
+        Every flue cell from the hay (or campfire) row to the row under the
+        top has all 4 sides covered: a solid block or an open trapdoor whose
+        panel stands against the flue; 'wide' also has solid masonry on all 8
+        cells round the hay and the campfire, cap slabs round the open top,
+        and only upside-down stairs under it; 'trapdoor' adds nothing but
+        open trapdoors on the 4 sides, up to the open top row."""
+        from castlekit.parts import _solid
+        housed = set()
+        for x, y, z in fires:
+            low, top = y - (1 if hay else 0), y + depth
+            for yy in range(low, top):
+                for (dx, dz), side in self.H4.items():
+                    nb = on.blocks.get((x + dx, yy, z + dz))
+                    if housing == 'none':
+                        continue
+                    self.assertIsNotNone(nb, (x + dx, yy, z + dz))
+                    if nb.name == self.TRAPDOOR:
+                        self.assertEqual((nb.props.get('open'), nb.props.get('facing')),
+                                         (True, side), (x + dx, yy, z + dz))
+                    else:
+                        self.assertTrue(_solid(nb), (nb, (x + dx, yy, z + dz)))
+            if housing == 'wide':
+                for yy in (y, y - 1) if hay else (y,):
+                    for dx in (-1, 0, 1):
+                        for dz in (-1, 0, 1):
+                            if dx or dz:
+                                self.assertTrue(_solid(on.blocks.get((x + dx, yy, z + dz))))
+            region = {(x + dx, yy, z + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1)
+                      if dx or dz for yy in range(low - 1, top + 1)}
+            for p in changed & region:
+                b = on.blocks.get(p)
+                self.assertNotEqual(housing, 'none', p)
+                self.assertIsNotNone(b, p)                     # the housing only adds
+                if housing == 'trapdoor':
+                    self.assertTrue(b.name == self.TRAPDOOR or _solid(b), p)   # or over a stair
+                    self.assertIn((p[0] - x, p[2] - z), self.H4)
+                    self.assertTrue(low <= p[1] <= top, p)
+                elif p[1] == top:
+                    self.assertTrue(b.name.endswith('_slab'), (p, b))
+                elif p[1] == low - 1:
+                    self.assertTrue(b.name.endswith('_stairs') and b.props.get('half') == 'top',
+                                    (p, b))
+                else:
+                    self.assertTrue(_solid(b), (p, b))
+                housed.add(p)
+        return housed
 
     def test_style_option(self):
         st = Style('greymantle')
-        self.assertEqual(st.p.chimney, {'fire': True, 'signal_hay': True, 'fire_depth': 1,
-                                        'facing': '-z'})
+        self.assertEqual(st.p.chimney, {'fire': True, 'signal_hay': True, 'fire_depth': 2,
+                                        'facing': '-z', 'housing': 'wide'})
+        self.assertEqual(st.roles()('chimney_trapdoor'), 'spruce_trapdoor')
         self.assertEqual(st.roles()('chimney_fire'), 'campfire')
         self.assertEqual(st.roles()('chimney_fire_base'), 'hay_block')
 
@@ -264,11 +322,51 @@ class TestChimneyFire(unittest.TestCase):
         none = spec_alone('great_hall', (0, 0, 0), chimney={'fire': False})
         self.assertFalse([b for b in none.blocks.values() if b.name == 'campfire'])
         on, off = self._pair(lambda: spec_alone('tall_tower_house', (0, 0, 0),
-                                                chimney={'fire_depth': 2}))
-        self._check(on, off, 1, depth=2)
+                                                chimney={'fire_depth': 1}))
+        self._check(on, off, 1, depth=1)
         on, off = self._pair(lambda: spec_alone('tall_tower_house', (0, 0, 0),
                                                 chimney={'signal_hay': False}))
         self._check(on, off, 1, hay=False)
+
+    def test_housings(self):
+        """Every housing on every chimney: campfire and hay covered on all 4
+        sides, open above, nothing changed outside the housing."""
+        from check_identity import spec_alone
+        for h in ('wide', 'trapdoor', 'none'):
+            for spec, n in (('tall_tower_house', 1), ('short_tower_house', 1),
+                            ('great_hall', 2)):
+                on, off = self._pair(lambda: spec_alone(spec, (0, 0, 0), chimney={'housing': h}))
+                self._check(on, off, n, housing=h)
+            for kw in ({'fire_depth': 1}, {'fire_depth': 3}, {'signal_hay': False}):
+                on, off = self._pair(lambda: spec_alone('tall_tower_house', (0, 0, 0),
+                                                        chimney=dict(kw, housing=h)))
+                self._check(on, off, 1, depth=kw.get('fire_depth'),
+                            hay=kw.get('signal_hay', True), housing=h)
+        with self.assertRaises(ValueError):
+            spec_alone('great_hall', (0, 0, 0), chimney={'housing': 'tall'})
+
+    def test_trapdoor_states(self):
+        """The trapdoor housing exports as open, unpowered, dry trapdoors whose
+        Minecraft facing points away from the flue (the panel on the far side
+        of a trapdoor's facing)."""
+        from blockrender.states import Mapper
+        from check_identity import spec_alone
+        w = spec_alone('tall_tower_house', (0, 0, 0), chimney={'housing': 'trapdoor'})
+        (x, y, z), = [p for p, b in w.blocks.items() if b.name == 'campfire' and b.props['lit']
+                      and p[1] > 20]
+        mc = {(1, 0): 'east', (-1, 0): 'west', (0, 1): 'south', (0, -1): 'north'}
+        seen = 0
+        for (dx, dz), f in mc.items():
+            for yy in (y, y - 1):
+                if w.blocks.get((x + dx, yy, z + dz), None) is None or \
+                        w.blocks[(x + dx, yy, z + dz)].name != self.TRAPDOOR:
+                    continue
+                name, props = Mapper(w).state((x + dx, yy, z + dz))
+                self.assertEqual((name, props), ('minecraft:spruce_trapdoor', {
+                    'facing': f, 'half': 'bottom', 'open': 'true', 'powered': 'false',
+                    'waterlogged': 'false'}))
+                seen += 1
+        self.assertEqual(seen, 6)                  # 3 open sides x (campfire, hay)
 
 
 if __name__ == '__main__':

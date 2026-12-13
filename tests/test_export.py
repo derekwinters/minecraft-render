@@ -153,6 +153,25 @@ class TestStates(unittest.TestCase):
                     else:
                         self.assertEqual((round(lo[ax], 4), hi[ax]), (round(1 - DOOR_T, 4), 1), (f, hinge, op))
 
+    def test_trapdoor(self):
+        # library: an open trapdoor stands against its `facing` side; Minecraft's
+        # facing is the opposite side, and the state is written in full
+        mc = {'-z': 'south', '+z': 'north', '-x': 'east', '+x': 'west'}
+        for f, mf in mc.items():
+            w = World()
+            w.put(0, 0, 0, 'spruce_trapdoor', facing=f, open=True)
+            mid, props = state(w, (0, 0, 0))
+            self.assertEqual((mid, props), ('minecraft:spruce_trapdoor', {
+                'facing': mf, 'half': 'bottom', 'open': 'true', 'powered': 'false',
+                'waterlogged': 'false'}))
+            (lo, hi), = state_boxes(mid, tuple(props.items()))
+            ax = 0 if f[1] == 'x' else 2
+            self.assertEqual(lo[ax] == 0, f[0] == '-', f)     # panel on the library's side
+            self.assertAlmostEqual(hi[ax] - lo[ax], 3 / 16)
+        w = World()
+        w.put(0, 0, 0, 'oak_trapdoor', half='top')
+        self.assertEqual(state(w, (0, 0, 0))[1]['open'], 'false')
+
     def test_wall_mounted(self):
         w = World()
         w.put(0, 0, 0, 'torch', wall='+z')

@@ -334,6 +334,8 @@ class Mapper:
             p['facing'] = MC_DIR[OPP[facing or '-z']]
             p['half'] = b.get('half', 'bottom')
             p['open'] = 'true' if b.get('open') else 'false'
+            p['powered'] = 'true' if b.get('powered') else 'false'
+            p['waterlogged'] = 'true' if b.get('waterlogged') else 'false'
         elif s == 'torch':
             if wall:
                 mid = {'torch': 'wall_torch', 'soul_torch': 'soul_wall_torch',

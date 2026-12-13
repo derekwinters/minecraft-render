@@ -40,6 +40,7 @@
     "hay": "hay_block",
     "chimney_fire": "campfire",
     "chimney_fire_base": "hay_block",
+    "chimney_trapdoor": "spruce_trapdoor",
     "tree_log": "oak_log",
     "tree_leaves": "oak_leaves",
     "pad": "grass_block",
@@ -98,11 +99,12 @@
   },
 
   "chimney": {
-    "_about": "A lit campfire in the flue of every chimney stack (parts.chimney_fire), so smoke comes out of the top. The flue is open from the campfire to the sky (the cap slab over it is left out): campfire smoke only rises through open space. A building turns it off with \"measurements\": {\"chimney\": {\"fire\": false}}.",
+    "_about": "A lit campfire in the flue of every chimney stack (parts.chimney_fire), so smoke comes out of the top. The flue is open from the campfire to the sky (the cap slab over it is left out): campfire smoke only rises through open space. The housing hides the campfire and hay from the sides. A building turns it off with \"measurements\": {\"chimney\": {\"fire\": false}}.",
     "fire": {"value": true, "source": "USER", "note": "a campfire inside chimneys so there is smoke coming out"},
     "signal_hay": {"value": true, "source": "ESTIMATE", "note": "a hay bale (role chimney_fire_base) under the campfire: the smoke column rises much higher, so it shows over the roofs"},
-    "fire_depth": {"value": 1, "source": "ESTIMATE", "note": "campfire 1 row under the stack's top (cap) row, its top level with the stack: the stacks are 1 block thick, so a deeper fire leaves a notch open at the sides"},
-    "facing": {"value": "-z", "source": "ESTIMATE", "note": "campfire logs face the front; looks only"}
+    "fire_depth": {"value": 2, "source": "ESTIMATE", "note": "campfire 2 rows under the stack's top (cap) row: an open row of the housing over it, so the rim stands 1.5 blocks over the campfire and its flames do not show even from 35 degrees up (isometric); with housing 'none' a fire deeper than 1 leaves a notch open at the sides of a 1-thick stack"},
+    "facing": {"value": "-z", "source": "ESTIMATE", "note": "campfire logs face the front; looks only"},
+    "housing": {"value": "wide", "source": "USER (choice: 3 wide or trapdoors)", "note": "hide the campfire and hay, show only the smoke: 'wide' = the stack's top widens to 3 x 3 masonry round the flue at the hay and campfire rows, cap slabs round the open flue, corbelled out on upside-down stairs; 'trapdoor' = open spruce trapdoors (role chimney_trapdoor) on each open side of the flue; 'none' = campfire and hay show at the sides"}
   },
 
   "forms": {
