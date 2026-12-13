@@ -1,0 +1,93 @@
+# Styles, buildings and wards: the layered castle tooling
+
+The stone castle look built for the v10 ward is saved as the style
+**greymantle**: grey stone-brick walls weathered with cracked and mossy
+bricks, a cobblestone base, stone-brick trim, polished diorite and deepslate
+brick accents, and a mantle of deepslate-tile roofs.
+
+The tooling has four layers. Each layer only knows about the ones below it,
+so a new style, form, building or ward is a new file beside the existing
+ones. Nothing existing has to change.
+
+| layer | where | what it holds |
+|---|---|---|
+| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, arch, passage, machicolation, hip roof, slits, windows, foundation, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract. |
+| 2. building spec | `buildings/<name>.json` | One building: its type, chosen form, colourway, measurements, per-form measurements and role overrides. |
+| 3. ward / project | `wards/<ward>.json` | The plot grid, which building goes on which plot and wall, the style used, and the world origin (anchor plot -> chunk, walking level -> Y, facing). |
+| 4. style | `styles/<style>.json` | Roles -> blocks, accent families and colourways, weathering mix, shared proportions (storey, walls), and per building type the available forms, the default form and each form's default measurements. |
+
+Measurements are merged in this order: style form defaults, then the
+building's `measurements`, then its `form_measurements.<form>`. In any file,
+a key starting with `_` is a comment, and a number can be written as
+`{"value": 4, "source": "USER", "note": "..."}` to record where it came from.
+
+## Running
+
+    python scenes/modular-castle/spec_export.py --list          # styles, forms, buildings, wards
+    python scenes/modular-castle/spec_export.py                 # gatehouse -> out/gatehouse_spec_3d/
+    python scenes/modular-castle/spec_export.py gatehouse --form plain_arch
+    python -m blockrender scenes/modular-castle/gatehouse_spec.py   # renders
+    python scenes/modular-castle/check_gatehouse_identity.py    # old kit vs new: must print TOTAL DIFF: 0
+    python -m unittest discover -s scenes/modular-castle -p 'test_*.py'
+
+## Add a new style
+
+1. Copy `styles/greymantle.json` to `styles/<newname>.json`, then change the
+   blocks under `roles`, `accent_families` and `colourways`. You can also
+   change the weathering, proportions and form defaults.
+2. Keep every role name: the parts ask for them. A style can add roles of its
+   own for new parts.
+3. Use the new style by setting `"style": "<newname>"` in a ward file, or try
+   it once with `spec_export.py --style <newname>`.
+
+## Add a new gate form (or a form for another building type)
+
+1. Add a module `castlekit/forms/<kind>_<name>.py` that defines `KIND`,
+   `NAME`, `footprint(m, p)` and `build(c, m, p)`. Draw with the parts on the
+   Canvas `c`, in the building's local frame: x along the wall, y 0 at the
+   walking level, z 0 at the curtain's field face (negative z is the field
+   side).
+2. Return the contract's info keys (see `castlekit/forms/__init__.py`). For a
+   gate these are `footprint`, `passage`, `opening`, `passage_depth`,
+   `wall_ends`, `walk`, `at` and `accents`.
+3. List the form's default measurements in each style that offers it, under
+   `forms.<kind>.options.<name>`.
+
+Forms are found automatically. `twin_tower_gatehouse` is complete, and
+`plain_arch` proves that forms can be swapped. A barbican is the next
+candidate (`gate_barbican.py`).
+
+## Add a new building spec
+
+Create `buildings/<name>.json` with `type`, an optional `form` (otherwise
+the style's default for that type), `colourway`, `measurements` and any
+`roles` overrides. Then place it in a ward:
+`{"id": ..., "spec": "<name>", "plot": [i, j], "wall": "front"}`.
+`along` is the offset along the plot, and `null` centres the building.
+
+## Add a new ward or project
+
+Create `wards/<ward>.json` with `style`, `grid`, `curtain`, `world` and
+`buildings`. A different project with its own style is a new ward file plus
+a new style file. Its buildings can reuse the existing specs or add new ones.
+
+## Rename the style
+
+The style's name is its file name, and nothing inside the file repeats it.
+To rename it:
+
+    git mv scenes/modular-castle/styles/greymantle.json scenes/modular-castle/styles/<newname>.json
+    grep -rl '"greymantle"' scenes/modular-castle/wards      # change "style" in each ward listed
+
+Then run `check_gatehouse_identity.py`. Renders and exports print the name
+from the ward, so nothing else changes.
+
+## What has moved so far
+
+Only the gatehouse uses this tooling. `check_gatehouse_identity.py` proves
+it produces the same 1,136 blocks (1,514 with the curtain stubs) as
+`kit.gatehouse` via `gatehouse_export.py`, block for block, with the same
+Minecraft states. The `.nbt` and `.obj` files are byte-identical. The rest of
+the ward (curtain, towers, tower houses, hall, modules) is still drawn by
+`kit.py` / `vision.py`, and those scripts are unchanged. Weathering hashes
+design-frame positions, so the ward keeps vision.py's design frame.

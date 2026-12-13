@@ -1,0 +1,33 @@
+{
+  "_about": [
+    "The v10 ward (vision.py) as a project file. Only what has moved to the layered",
+    "tooling is listed under buildings (the gatehouse, so far); the rest of the ward",
+    "is still drawn by vision.py / kit.py. Design frame = vision.py's: x across the",
+    "front, z into the ward, plot grid 4 x 4 from (24, 24)."
+  ],
+  "style": "greymantle",
+
+  "grid": {
+    "origin": {"value": [24, 24], "source": "CODE", "note": "vision.py PLOT_CELL0 (1, 1) on castle_site's grid"},
+    "plot": {"value": 16, "source": "USER", "note": "plots are 16 x 16"},
+    "border": {"value": 2, "source": "USER", "note": "2-block border, usable 12 x 12"},
+    "plots": {"value": [4, 4], "source": "USER (v9)", "note": "starting build 64 x 64"},
+    "walk_level": {"value": 9, "source": "CODE", "note": "vision.py PAD_G: design walking level"}
+  },
+  "curtain": {
+    "offset_out": {"value": 2, "source": "USER (v8)", "note": "curtain centred on the plot seam: field face 2 outside the grid"},
+    "colourway": "light"
+  },
+
+  "world": {
+    "anchor_plot": {"value": [2, 0], "source": "CODE", "note": "the gate plot"},
+    "chunk": {"value": [167, -14], "source": "USER", "note": "chunk 167, -14 is the castle entrance / gate"},
+    "walk_y": {"value": 93, "source": "USER", "note": "y93 is my current ground level (foundation pad at Y 92)"},
+    "facing": {"value": "N", "source": "ASSUMPTION", "note": "the gate faces north (to confirm)"}
+  },
+
+  "buildings": [
+    {"id": "gatehouse", "spec": "gatehouse", "plot": [2, 0], "wall": "front",
+     "along": null, "_along": "null = centred on the plot ((16 - 12) / 2 = 2)"}
+  ]
+}

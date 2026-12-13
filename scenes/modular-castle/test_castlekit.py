@@ -1,0 +1,63 @@
+"""Tests for the layered tooling (castlekit + style / building / ward files).
+
+    python -m unittest discover -s scenes/modular-castle -p 'test_*.py'
+"""
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+
+from castlekit import Style, Ward, forms, specs         # noqa: E402
+
+
+class TestLayers(unittest.TestCase):
+    def test_gatehouse_identical_to_kit(self):
+        import contextlib
+        import io
+        import check_gatehouse_identity as C
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = C.main()
+        self.assertEqual(rc, 0, out.getvalue())
+        self.assertIn('old 1136, new 1136, only old 0, only new 0', out.getvalue())
+
+    def test_roles_and_colourways(self):
+        st = Style('greymantle')
+        light, dark = st.roles('light'), st.roles('dark')
+        self.assertEqual(light('accent_a'), 'polished_diorite')
+        self.assertEqual(dark('accent_a'), 'deepslate_bricks')
+        self.assertEqual(light('accent_b_stairs'), 'deepslate_brick_stairs')
+        self.assertEqual(st.roles('light', {'banner': 'blue_banner'})('banner'), 'blue_banner')
+        self.assertEqual(st.p.storey, 6)
+        with self.assertRaises(KeyError):
+            light('no_such_role')
+
+    def test_every_gate_form_keeps_the_contract(self):
+        wd = Ward('v10_ward')
+        for kind, name in forms.available('gate'):
+            w, own, infos, blds = wd.build(ids=['gatehouse'], forms={'gatehouse': name})
+            info = infos['gatehouse']
+            self.assertEqual(info['opening'][0], 4, name)            # spec opening width
+            self.assertEqual(info['passage'][:2], (62, 65), name)    # same centred passage
+            self.assertGreater(len(own['gatehouse']), 0)
+
+    def test_other_walls_rotate(self):
+        wd = Ward('v10_ward')
+        n_front = len(wd.build(ids=['gatehouse'])[1]['gatehouse'])
+        wd.placements['gatehouse'] = dict(wd.placements['gatehouse'], wall='right', plot=[3, 1])
+        w, own, infos, _ = wd.build(ids=['gatehouse'])
+        fp = infos['gatehouse']['footprint']
+        self.assertEqual(len(own['gatehouse']), n_front)
+        self.assertEqual((fp[1] - fp[0] + 1, fp[3] - fp[2] + 1), (9, 12))   # turned
+        self.assertGreater(fp[1], wd.ring[1])               # towers project into the field (+x)
+
+    def test_comments_and_sources(self):
+        raw = {'_c': 1, 'a': {'value': 4, 'source': 'USER', 'note': 'n'}, 'b': [{'_x': 0, 'y': 2}]}
+        self.assertEqual(specs.clean(raw), {'a': 4, 'b': [{'y': 2}]})
+        self.assertEqual(specs.sources(raw), {'a': 'USER: n'})
+
+
+if __name__ == '__main__':
+    unittest.main()

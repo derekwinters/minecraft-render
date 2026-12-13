@@ -1,0 +1,88 @@
+{
+  "_about": [
+    "Style 'greymantle': grey stone-brick walls (weathered with cracked and mossy",
+    "bricks) on a cobblestone base, stone-brick trim, polished diorite and deepslate",
+    "brick accents, and a mantle of deepslate-tile roofs. The castle kit style of",
+    "kit.py (MATERIAL LIST, COLOURWAYS, VERTICAL STANDARD, wall standard).",
+    "The style's name is this file's name; to rename it see styles/README.md."
+  ],
+
+  "roles": {
+    "wall": "stone_bricks",
+    "floor": "stone_bricks",
+    "base": "cobblestone",
+    "trim_stairs": "stone_brick_stairs",
+    "trim_slab": "stone_brick_slab",
+    "rail": "stone_brick_wall",
+    "feature": "chiseled_stone_bricks",
+    "roof": "deepslate_tiles",
+    "roof_stairs": "deepslate_tile_stairs",
+    "glass": "glass_pane",
+    "bars": "iron_bars",
+    "door": "dark_oak_door",
+    "banner": "red_banner",
+    "torch": "torch",
+    "lantern": "lantern",
+    "fence": "oak_fence"
+  },
+  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle",
+
+  "accent_families": {
+    "diorite": {"full": "polished_diorite", "stairs": "polished_diorite_stairs",
+                "slab": "polished_diorite_slab", "name": "polished diorite", "short": "diorite"},
+    "deepslate_brick": {"full": "deepslate_bricks", "stairs": "deepslate_brick_stairs",
+                        "slab": "deepslate_brick_slab", "name": "deepslate bricks",
+                        "short": "deepslate brick"}
+  },
+  "colourways": {
+    "_note": "accent_a = primary accent, accent_b = secondary. Two buildings of the same type get different colourways.",
+    "light": {"accent_a": "diorite", "accent_b": "deepslate_brick"},
+    "dark": {"accent_a": "deepslate_brick", "accent_b": "diorite"}
+  },
+  "default_colourway": "light",
+
+  "weathering": {
+    "_note": "every plain wall block becomes one of these by a fixed hash of its design position (ESTIMATE mix, as tower-house rounds 2 and 3)",
+    "role": "wall",
+    "salt": "kit",
+    "mix": [["stone_bricks", 0.70], ["cracked_stone_bricks", 0.18], ["mossy_stone_bricks", 0.12]]
+  },
+
+  "proportions": {
+    "floor_slab": {"value": 2, "source": "USER", "note": "floors are 2 blocks thick"},
+    "storey_clear": {"value": 4, "source": "agreed", "note": "4 clear rows per storey (storey = 6)"},
+    "window_up": {"value": 1, "source": "agreed", "note": "windows start at floor + 1"},
+    "window_h": {"value": 2, "source": "agreed", "note": "windows 2 rows tall, lintel at floor + 3"},
+    "wall_thick": {"value": 4, "source": "USER (v5)", "note": "curtain 4 thick: row 0 parapet, rows 1..2 walk, row 3 railing"},
+    "walk_rows": {"value": [1, 2], "source": "USER (v5)", "note": "the walk, 2 wide"},
+    "rail_row": {"value": 3, "source": "USER (v5)", "note": "inner railing on the city-face row"},
+    "walk_storeys": {"value": 1, "source": "agreed", "note": "wall walk one storey up (g + 6)"},
+    "walk_door_h": {"value": 3, "source": "ESTIMATE", "note": "the walk passes through towers by 3-high doors"},
+    "batter_every": {"value": 4, "source": "ESTIMATE", "note": "plinths step out 1 every 4 rows going down"}
+  },
+
+  "forms": {
+    "gate": {
+      "default": "twin_tower_gatehouse",
+      "options": {
+        "twin_tower_gatehouse": {
+          "width": {"value": 12, "source": "DERIVED", "note": "even, for the 4-wide passage centred between two blocks; = the plot's 12-wide usable area"},
+          "depth": {"value": 7, "source": "ESTIMATE", "note": "body depth into the ward"},
+          "front": {"value": -1, "source": "spec", "note": "body front 1 row outside the curtain's field face"},
+          "tower_project": {"value": 3, "source": "spec", "note": "flanking towers project 3 outside the field face"},
+          "tower_width": {"value": 3, "source": "ESTIMATE"},
+          "storeys": {"value": 2, "source": "agreed"},
+          "tower_up_storeys": {"value": 1, "source": "ESTIMATE", "note": "towers one storey taller than the body"},
+          "opening_width": {"value": 4, "source": "USER (v2)", "note": "gate opening 4 wide"},
+          "opening_height": {"value": null, "note": "null = storey_clear (4)"}
+        },
+        "plain_arch": {
+          "width": {"value": 8, "source": "ESTIMATE", "note": "stretch of curtain the arch owns"},
+          "opening_width": {"value": 4, "source": "USER (v2)"},
+          "opening_height": {"value": null, "note": "null = storey_clear (4)"}
+        },
+        "_todo": "barbican: not drawn yet; add castlekit/forms/gate_barbican.py and an entry here"
+      }
+    }
+  }
+}
