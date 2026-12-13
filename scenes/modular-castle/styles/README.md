@@ -151,6 +151,7 @@ from the ward, so nothing else changes.
 | building | spec | form | identity check (`check_identity.py --building ...`) |
 |---|---|---|---|
 | gatehouse | `buildings/gatehouse.json` | gate / `twin_tower_gatehouse` | 1,136 blocks alone, 1,514 with curtain stubs, against `kit.gatehouse` via `gatehouse_export.py`; `.nbt` and `.obj` byte-identical |
+| stonemason | `buildings/stonemason.json` | workshop / `vault_workshop` | 2,290 blocks alone (2,241 exported), against `vision.workshop_module(key='stone')` (`vision_modules.workshop12` on `workshop_vault_kit` and `golem_house.u1_cellar`); `.nbt` and `.obj` byte-identical, and equal to the files written earlier by `module_export.py` (`compare_export.py`) |
 | stable | `buildings/stable.json` | stable / `stable_paddock` | 548 blocks against `vision.stable_module` (`vision_modules.stable_paddock`), alone and in the ward (18,821 blocks with pads, ring and lanes, against `module_export.build('stable')`'s path); files byte-identical |
 | curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (no variant; the texture variants are new designs) |
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
@@ -185,17 +186,18 @@ ward file (`Ward.assemble()`) and compares it, piece by piece and whole
 
 Still drawn only by the old scripts, which stay unchanged as the references:
 
-* the stonemason / blacksmith workshop (`vision_modules.workshop12`): its
-  16 x 16 golem vault is `golem_house.u1_cellar` / `u1_room` with
-  `vault_palettes`, `vault_plan`, `furnace_bank`, `storage_quarter` and
-  `workshop_vault_kit`'s shell, chain and fit-outs, built by patching module
-  constants; a block-for-block port is a rewrite of that whole chain;
+* the blacksmith fit-out of the workshop (`vision_modules._blacksmith12`): the
+  stonemason is converted (the `vault_workshop` form carries the vault,
+  shell, furnace bank and stair; its fit-out is the `fitout` measurement,
+  `FITOUTS` in the form), the blacksmith's is the next entry in `FITOUTS`;
 * the kitchen house (`vision_modules.kitchen_house` on `rooms.kitchen`) and
   the enchanting tower (`enchant_tower_j11` on `enchant_tower.py`), for the
   same reason;
 * the site outside the ring (hill terrain, ramp, staked push, farm, trees)
   and the yard paths to the kitchen and tower-house doors.
 
-`module_export.py` still exports the stable (871 blocks) and stonemason
-(2,241) from vision's builders; `--check-vision` reports 0 differing. Weathering hashes design-frame positions, so the ward
+`module_export.py` exports the stable (871 blocks) from vision's builder and
+the stonemason (2,241) from the layered tooling (`--old` for vision's);
+`--check-vision` reports 0 differing. `compare_export.py OLD_DIR NEW_DIR NAME`
+compares two exports block for block (litematic, nbt, obj bytes). Weathering hashes design-frame positions, so the ward
 keeps vision.py's design frame.

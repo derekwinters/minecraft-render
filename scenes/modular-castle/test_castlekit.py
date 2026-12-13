@@ -36,6 +36,9 @@ class TestLayers(unittest.TestCase):
     def test_stable_identical_to_vision(self):
         self._identical('stable', 548)
 
+    def test_stonemason_identical_to_vision(self):
+        self._identical('stonemason', 2290, 2178)
+
     def test_ring_identical_to_vision(self):
         # pads 8132, curtain 5900, gatehouse in the ward 1112, seams 257, corners 610
         self._identical('ring', 8132, 5900, 1112, 257, 610, 18355)
@@ -50,7 +53,7 @@ class TestLayers(unittest.TestCase):
         self._identical('plots', 280, 27, 30, 26)
 
     def test_ward_identical_to_vision(self):
-        self._identical('ward', 1703, 548, 280, 68, 20746)
+        self._identical('ward', 1703, 548, 2178, 280, 68, 22524)
 
     def test_module_export_unchanged(self):
         import contextlib
