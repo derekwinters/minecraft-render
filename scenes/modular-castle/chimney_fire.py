@@ -7,7 +7,7 @@ parts.chimney_fire), so smoke comes out of the chimney tops; the housing
     python scenes/modular-castle/chimney_fire.py --no-render  # exports only
     python -m blockrender scenes/modular-castle/chimney_fire.py
 
-Writes, for each housing in HOUSINGS ('wide', 'trapdoor'):
+Writes, for each housing in HOUSINGS ('trapdoor', 'wide'):
 
     out/chimney_fire/<housing>/ward_chimneys.litematic / .nbt / _viewer.html /
         _blocks.json / _placement.txt   every converted piece of the v10 ward
@@ -46,7 +46,7 @@ FORMATS = ('litematic', 'nbt', 'html', 'json')
 AUTHOR = 'modular-castle'
 OUT = 'out'
 EXPORT_DIR = os.path.join(OUT, 'chimney_fire')
-HOUSINGS = ('wide', 'trapdoor')   # exported (chimney.housing values)
+HOUSINGS = ('trapdoor', 'wide')   # exported (chimney.housing values)
 COMPARE = ('none', 'wide', 'trapdoor')   # side by side in the compare render
 COMPARE_YAW = 65           # ESTIMATE (view only): compare camera yaw, from the chimney (+x) side
 COMPARE_ROWS = 6            # ESTIMATE (view only): rows under the campfire shown in the compare
@@ -90,8 +90,9 @@ HOUSING_TEXT = {
     'none': 'no housing: the 1-thick stack shows the campfire and hay at its sides',
     'wide': 'the stack top widens to 3 x 3 masonry round the hay and campfire, cap slabs '
             'round the open flue, corbelled on upside-down stairs',
-    'trapdoor': 'open spruce trapdoors on every open side of the hay and campfire, '
-                'panels against the flue'}
+    'trapdoor': 'the campfire takes the cap\'s place on the stack\'s top masonry, one ring '
+                'of open pale oak trapdoors round it on the same row (panels against it), '
+                'open sky above, no hay'}
 
 
 def built(housing, fn):
@@ -102,10 +103,13 @@ def built(housing, fn):
 
 def export_ward(wd, w, housing, quiet=True):
     ch = wd.style.p.chimney
+    if housing == 'trapdoor':
+        fire = 'a lit campfire on top of each chimney stack in place of its cap, open sky above'
+    else:
+        fire = (f'a lit campfire {ch["fire_depth"]} row(s) under each chimney top, open flue '
+                f'above, {"a hay bale under it (signal smoke)" if ch["signal_hay"] else "no hay"}')
     note = (f'Every converted piece of the v10 ward (Ward.assemble) with chimney fires: '
-            f'a lit campfire {ch["fire_depth"]} row(s) under each chimney top, open flue above, '
-            f'{"a hay bale under it (signal smoke)" if ch["signal_hay"] else "no hay"}; '
-            f'housing {housing}: {HOUSING_TEXT[housing]}. {wd.summary()}.')
+            f'{fire}; housing {housing}: {HOUSING_TEXT[housing]}. {wd.summary()}.')
     return export(w, os.path.join(EXPORT_DIR, housing, 'ward_chimneys'), FORMATS,
                   placement=wd.placement(), name='ward_chimneys', author=AUTHOR,
                   title=f'v10 ward: chimney fires, {housing} housing', note=note, quiet=quiet)
@@ -182,9 +186,11 @@ def tower_compare(st):
                     L('Cap slabs round the open flue', (x + 2, y + dep + 0.25, z - 0.5), 'right'),
                     L('Corbel: upside-down stairs', (x + 2, y - 1.5, z - 0.5), 'right')]
         else:
-            labs = [L('Open spruce trapdoors, panels on the flue', (x + 1.9, y + 0.5, z + 0.5),
+            labs = [L('One row of open pale oak trapdoors', (x + 1.9, y + 0.5, z + 0.5),
                       'right'),
-                    L('Hay row: trapdoors too', (x + 1.9, y - 0.5, z + 0.5), 'right')]
+                    L('Campfire on the stack top (no cap)', (x + 0.5, y + 0.2, z + 0.5),
+                      'right'),
+                    L('Stone brick stack, no hay', (x + 1, y - 1.5, z + 0.5), 'right')]
         labs.append(L('Smoke rises from the open top', (x + 0.5, y + 5.5, z + 0.5), 'right'))
         path = f'{OUT}/chimney_fire_tower_{h}.png'
         render(sub, iso('front-right', yaw=COMPARE_YAW), path, labels=labs,
@@ -203,7 +209,10 @@ def tower_compare(st):
             labs += [L('Masonry in front of the flue', (x + 1, y + 0.5, z - 0.5), 'right'),
                      L('Corbel', (x + 1, y - 1.5, z - 0.5), 'right')]
         elif h == 'trapdoor':
-            labs.append(L('Open trapdoor in front of the flue', (x + 1, y + 0.5, z - 0.1), 'right'))
+            labs += [L('Open trapdoor in front of the campfire', (x + 1, y + 0.8, z - 0.1),
+                       'left'),
+                     L('Open trapdoor behind', (x + 1, y + 0.5, z + 1.1), 'right'),
+                     L(f'Stack top masonry (Y {Y(y - 1)})', (x + 1, y - 0.5, z + 0.5), 'left')]
         path = f'{OUT}/chimney_fire_tower_section_{h}.png'
         render(sub, ortho('right'), path, labels=labs,
                title=f'Section, housing "{h}"{tag}',
@@ -223,10 +232,12 @@ def tower_views(wd, st):
     h = wd.style.p.chimney['housing']
     # close-up: the upper tower, roof and chimney, from the chimney (+x) side
     sub = with_smoke(crop(w, lambda x, y, z: (x, y, z) in mine and y >= fy - CLOSE_ROWS))
-    labs = [L(f'Lit campfire in the flue, hidden (Y {Y(fy)})', (fx + 0.5, fy + 0.3, fz + 0.5),
-              'right'),
+    lit = ('Lit campfire inside the trapdoor ring' if h == 'trapdoor' else
+           'Lit campfire in the flue, hidden')
+    labs = [L(f'{lit} (Y {Y(fy)})', (fx + 0.5, fy + 0.3, fz + 0.5), 'right'),
             L('Open top: no cap over the flue',
-              (fx + 0.5, fy + wd.style.p.chimney['fire_depth'] + 0.5, fz + 0.5), 'right'),
+              (fx + 0.5, fy + (1 if h == 'trapdoor' else
+                               wd.style.p.chimney['fire_depth']) + 0.5, fz + 0.5), 'right'),
             L('Smoke rises from the flue', (fx + 0.5, fy + 5.5, fz + 0.5), 'left'),
             L('Chimney stack, +x wall', (fx + 1, fy - 3.5, fz + 1), 'right')]
     if h == 'wide':
@@ -234,7 +245,7 @@ def tower_views(wd, st):
                    'right'),
                  L('Corbel: upside-down stone brick stairs', (fx + 2, fy - 1.5, fz - 0.5), 'right')]
     elif h == 'trapdoor':
-        labs.append(L('Open spruce trapdoors round the flue', (fx + 1.9, fy + 0.5, fz + 0.5),
+        labs.append(L('Ring of open pale oak trapdoors, one row', (fx + 1.9, fy + 0.5, fz + 0.5),
                       'right'))
     path = f'{OUT}/chimney_fire_tower_closeup.png'
     render(sub, iso('front-right', yaw=40), path, labels=labs,
@@ -248,17 +259,20 @@ def tower_views(wd, st):
 def hall_view(wd, st):
     from check_identity import spec_alone
     w = spec_alone('great_hall', (0, 0, 0))
+    h = wd.style.p.chimney['housing']
+    inside = {'trapdoor': 'campfire (y {y}) inside a ring of open trapdoors',
+              'wide': 'campfire (y {y}) and hay inside the 3 x 3 top'}.get(h, 'campfire (y {y})')
     fires = sorted(chimney_fires(w))
     top = min(y for _, y, _ in fires) - 9
     sub = with_smoke(crop(w, lambda x, y, z: y >= top))
     labs = []
     for k, (x, y, z) in enumerate(fires):
-        labs.append(L(f'Stack {k + 1}: campfire (y {y}) and hay inside the 3 x 3 top',
+        labs.append(L(f'Stack {k + 1}: ' + inside.format(y=y),
                       (x + 0.5, y + 1.0, z + 0.5),
                       'left' if k == len(fires) - 1 else 'right'))
     path = f'{OUT}/chimney_fire_hall_closeup.png'
     render(sub, iso('back-left', yaw=40), path, labels=labs,
-           title='Chimney fire: great hall, two stacks',
+           title=f'Chimney fire: great hall, two stacks ({h} housing)',
            note='Not placed in the v10 ward; drawn on its own (local y, 0 = walking level). '
                 'Smoke drawn to show it',
            scale=CLOSE_SCALE, style=st)

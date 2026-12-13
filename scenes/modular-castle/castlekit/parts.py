@@ -514,7 +514,8 @@ def turret(c, x0, z0, y0, size, h, crown_rows, corbel='accent_b_stairs', head='a
 # ---------------------------------------------------------------- chimneys
 # Defaults of the chimney options; a style's "chimney" section and a
 # building's "chimney" measurement override them (chimney_opts).
-CHIMNEY = dict(fire=False, signal_hay=False, fire_depth=1, facing='-z', housing='none')
+CHIMNEY = dict(fire=False, signal_hay=False, fire_depth=1, facing='-z', housing='none',
+               trapdoors={})
 HOUSINGS = ('none', 'wide', 'trapdoor')
 H4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 H8 = tuple((dx, dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1) if dx or dz)
@@ -543,54 +544,77 @@ def _solid(b):
 def chimney_fire(c, x, z, top, opts, fire='chimney_fire', base='chimney_fire_base',
                  role='wall', cap='trim_slab', corbel='trim_stairs',
                  trapdoor='chimney_trapdoor'):
-    """A lit campfire in the flue of a chimney whose top block is at
+    """A lit campfire in the flue of a chimney whose top block (the cap) is at
     (x, top, z), so smoke comes out of it. Off (returns None) unless
-    opts['fire']. The campfire goes opts['fire_depth'] rows under the top;
-    the cells above it, the top included, are cleared, because campfire smoke
-    only rises through open space. With opts['signal_hay'] the block under the
-    campfire is the `base` role (a hay bale: the smoke column rises much
-    higher). opts['housing'] hides the campfire and the hay from the sides:
+    opts['fire']. Every cell above the campfire is cleared, because campfire
+    smoke only rises through open space. opts['housing'] hides the campfire
+    (and its hay) from the sides:
 
-      'none'      nothing more (a 1-thick stack shows them at its sides)
-      'wide'      the stack's top widens to 3 x 3 round the flue, from the hay
-                  (or campfire) row to the row under the top: each of the 8
-                  cells round the flue that is not already a solid block gets
-                  the stack's masonry (`role`, or a copy of the stack's own
-                  block on that row where it is not `role`, such as an accent
-                  band), the top row gets `cap` slabs round the open flue, and
-                  a corbel of upside-down `corbel` stairs carries every new
-                  cell that has air under it
-      'trapdoor'  every open side of the flue from the hay (or campfire) row
-                  up to the top row (the open cap cell: the rim stands a full
-                  block over the campfire, hiding its flames) gets an OPEN
-                  `trapdoor` in the neighbouring cell, its panel against the
-                  flue (a neighbour that is there but not solid, such as a
-                  roof stair, becomes `role` masonry)
+      'none'      the campfire opts['fire_depth'] rows under the top, the cells
+                  above it cleared; nothing more (a 1-thick stack shows it, and
+                  the hay, at its sides)
+      'wide'      as 'none', and the stack's top widens to 3 x 3 round the
+                  flue, from the hay (or campfire) row to the row under the
+                  top: each of the 8 cells round the flue that is not already a
+                  solid block gets the stack's masonry (`role`, or a copy of the
+                  stack's own block on that row where it is not `role`, such as
+                  an accent band), the top row gets `cap` slabs round the open
+                  flue, and a corbel of upside-down `corbel` stairs carries
+                  every new cell that has air under it
+      'trapdoor'  ONE row: the campfire takes the cap's place, on the stack's
+                  top masonry, and each horizontal neighbour of it that is not
+                  a solid block gets an OPEN trapdoor, its panel against the
+                  campfire (a full block tall, so it hides the 7/16-tall
+                  campfire). opts['fire_depth'] is not used. The trapdoor is
+                  opts['trapdoors'][<the stack block under the campfire>],
+                  else the `trapdoor` role. A neighbour that is a roof stair
+                  becomes `role` masonry; a slab (the next stack cell's cap)
+                  becomes a trapdoor too.
+
+    opts['signal_hay'] puts the `base` role (a hay bale: a much taller smoke
+    column) under the campfire; with 'trapdoor' only where the stack's own
+    blocks hide it on all 4 sides (never on a 1-thick stack).
 
     Returns the campfire's position."""
     if not opts.get('fire'):
         return None
+    housing = opts.get('housing', 'none')
+    if housing == 'trapdoor':
+        _trapdoor_top(c, x, z, top, opts, fire, base, role, trapdoor)
+        return (x, top, z)
     yf = top - opts['fire_depth']
     low = yf - (1 if opts.get('signal_hay') else 0)
-    housing = opts.get('housing', 'none')
     if housing == 'wide':
         _wide_top(c, x, z, low, top, role, cap, corbel)
     c.clear(x, yf + 1, z, x, top, z)
     c.put(x, yf, z, fire, lit=True, facing=opts.get('facing', '-z'))
     if opts.get('signal_hay'):
         c.put(x, yf - 1, z, base, axis='y')
-    if housing == 'trapdoor':
-        for y in range(low, top + 1):
-            for dx, dz in H4:
-                b = c.get(x + dx, y, z + dz)
-                if b is None:
-                    # library facing: the side of its cell the open panel stands
-                    # against, i.e. the flue's side
-                    c.put(x + dx, y, z + dz, trapdoor, facing=DIR_OF[(-dx, -dz)],
-                          half='bottom', open=True)
-                elif not _solid(b):                    # a roof stair: half open
-                    c.put(x + dx, y, z + dz, role)
     return (x, yf, z)
+
+
+def _trapdoor_top(c, x, z, top, opts, fire, base, role, trapdoor):
+    """chimney_fire 'trapdoor': the campfire on the cap row (x, top, z), one
+    ring of open trapdoors round it on the same row, open sky above."""
+    under = c.get(x, top - 1, z)
+    door = (opts.get('trapdoors') or {}).get(under.name if under is not None else None)
+    c.put(x, top, z, fire, lit=True, facing=opts.get('facing', '-z'))
+    if opts.get('signal_hay') and _solid(under) and \
+            all(_solid(c.get(x + dx, top - 1, z + dz)) for dx, dz in H4):
+        c.put(x, top - 1, z, base, axis='y')
+    for dx, dz in H4:
+        b = c.get(x + dx, top, z + dz)
+        if b is not None and (_solid(b) or not b.name.endswith('_slab')):
+            if not _solid(b):                          # a roof stair: half open
+                c.put(x + dx, top, z + dz, role)
+            continue
+        # library facing: the side of its cell the open panel stands against,
+        # i.e. the campfire's side
+        props = dict(facing=DIR_OF[(-dx, -dz)], half='bottom', open=True)
+        if door:
+            c.put_block(x + dx, top, z + dz, door, **props)
+        else:
+            c.put(x + dx, top, z + dz, trapdoor, **props)
 
 
 def _wide_top(c, x, z, low, top, role, cap, corbel):
@@ -634,7 +658,7 @@ def chimney_stack(c, cells, y0, y1, opts=None, role='wall', cap='trim_slab'):
         c.fill(x, y0, z, x, y1, z, role)
         c.put(x, y1 + 1, z, cap)
     opts = opts or {}
-    if opts.get('fire'):
+    if opts.get('fire') and opts.get('housing') != 'trapdoor':
         low = y1 + 1 - opts['fire_depth'] - (1 if opts.get('signal_hay') else 0)
         if low < y0:
             raise ValueError(f'chimney fire_depth {opts["fire_depth"]} reaches below the '
