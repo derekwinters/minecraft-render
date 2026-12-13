@@ -13,8 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from blockrender import World                                         # noqa: E402
 from blockrender import nbt                                           # noqa: E402
 from blockrender.export import (Model, Placement, export, pack_bits, unpack_bits,  # noqa: E402
-                                litematic_bits, read_litematic, read_structure,
-                                structure_tiles, state_boxes)
+                                litematic_bits, read_litematic, read_snapshot, read_structure,
+                                structure_tiles, state_boxes, info)
 from blockrender.states import Mapper, item_count                    # noqa: E402
 
 
@@ -251,6 +251,22 @@ class TestFiles(unittest.TestCase):
             self.assertNotIn('http', html.split('<script>')[1].split('</script>')[0].replace(
                 'http-equiv', ''))
             self.assertIn('2600', html)
+
+    def test_snapshot_round_trip(self):
+        w = self.world()
+        with tempfile.TemporaryDirectory() as d:
+            r = export(w, os.path.join(d, 'hut'), ('json',),
+                       placement=Placement(offset=(2600, 92, -230)), quiet=True)
+            m = r['model']
+            path = os.path.join(d, 'hut_blocks.json')
+            self.assertIn(path, r['files'])
+            blocks, head = read_snapshot(path)
+            self.assertEqual(blocks, m.states)
+            self.assertEqual(head['count'], len(m.states))
+            self.assertEqual(tuple(head['min']), m.min)
+            with open(path) as f:
+                self.assertEqual(sum(1 for line in f), len(m.states) + 2)   # one block per line
+            self.assertIn(f'{len(m.states)} blocks', info(path))
 
     def test_tiles(self):
         w = World()
