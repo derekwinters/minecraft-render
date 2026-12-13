@@ -1,0 +1,265 @@
+"""Tests for the 3D exporters: NBT, Litematica bit packing, block states.
+
+    python -m unittest discover -s tests
+"""
+import os
+import random
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from blockrender import World                                         # noqa: E402
+from blockrender import nbt                                           # noqa: E402
+from blockrender.export import (Model, Placement, export, pack_bits, unpack_bits,  # noqa: E402
+                                litematic_bits, read_litematic, read_structure,
+                                structure_tiles, state_boxes)
+from blockrender.states import Mapper, item_count                    # noqa: E402
+
+
+def state(w, pos):
+    mid, props = Mapper(w).state(pos)
+    return mid, props
+
+
+class TestNBT(unittest.TestCase):
+    def test_round_trip(self):
+        root = {'b': nbt.Byte(-3), 's': nbt.Short(300), 'i': 7, 'l': nbt.Long(-2 ** 40),
+                'f': nbt.Float(1.5), 'd': 2.25, 'str': 'héllo', 'ba': nbt.ByteArray(b'\x01\x02'),
+                'ia': nbt.IntArray([1, -2]), 'la': nbt.LongArray([2 ** 62, -1]),
+                'list': [1, 2, 3], 'empty': nbt.List(nbt.COMPOUND), 'c': {'x': 'y'},
+                'lc': [{'a': 1}, {'a': 2}]}
+        name, back = nbt.loads(nbt.dumps(root, 'root'))
+        self.assertEqual(name, 'root')
+        self.assertEqual(back['b'], -3)
+        self.assertEqual(back['s'], 300)
+        self.assertEqual(back['l'], -2 ** 40)
+        self.assertEqual(back['f'], 1.5)
+        self.assertEqual(back['str'], 'héllo')
+        self.assertEqual(bytes(back['ba']), b'\x01\x02')
+        self.assertEqual(list(back['la']), [2 ** 62, -1])
+        self.assertEqual(back['empty'].tag_type, nbt.COMPOUND)
+        self.assertEqual(back['lc'][1]['a'], 2)
+
+    def test_gzip_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'a.nbt')
+            nbt.write(p, {'DataVersion': 3953})
+            with open(p, 'rb') as f:
+                self.assertEqual(f.read(2), b'\x1f\x8b')
+            self.assertEqual(nbt.read(p)['DataVersion'], 3953)
+
+
+class TestBitPacking(unittest.TestCase):
+    def test_known_values(self):
+        # 2 bits per entry, little-endian within the long
+        self.assertEqual(pack_bits([1, 2, 3], 2), [1 | 2 << 2 | 3 << 4])
+        # 5 bits: entry 12 starts at bit 60 and spans into the second long
+        vals = [0] * 12 + [0b11011]
+        longs = pack_bits(vals, 5)
+        self.assertEqual(len(longs), 2)
+        self.assertEqual((longs[0] & 0xFFFFFFFFFFFFFFFF) >> 60, 0b1011)
+        self.assertEqual(longs[1], 0b1)
+        self.assertLess(longs[0], 0)            # stored as signed 64-bit
+
+    def test_round_trip(self):
+        r = random.Random(1)
+        for bits in (2, 3, 5, 7, 13, 17):
+            vals = [r.randrange(1 << bits) for _ in range(1000)]
+            self.assertEqual(unpack_bits(pack_bits(vals, bits), bits, len(vals)), vals)
+
+    def test_bits(self):
+        self.assertEqual([litematic_bits(n) for n in (1, 2, 4, 5, 8, 9, 16, 17)],
+                         [2, 2, 2, 3, 3, 4, 4, 5])
+
+
+class TestStates(unittest.TestCase):
+    def test_stairs_facing_half(self):
+        w = World()
+        w.put(0, 0, 0, 'stone_brick_stairs', facing='+z', half='top')
+        self.assertEqual(state(w, (0, 0, 0)),
+                         ('minecraft:stone_brick_stairs',
+                          {'facing': 'south', 'half': 'top', 'shape': 'straight'}))
+
+    def test_stairs_corners(self):
+        # Minecraft: the block behind a north-facing stair faces east
+        # (= north.getClockWise()) -> outer_right
+        w = World()
+        w.put(0, 0, 0, 'stone_brick_stairs', facing='-z')
+        w.put(0, 0, -1, 'stone_brick_stairs', facing='+x')
+        self.assertEqual(state(w, (0, 0, 0))[1]['shape'], 'outer_right')
+        w = World()
+        w.put(0, 0, 0, 'stone_brick_stairs', facing='-z')
+        w.put(0, 0, -1, 'stone_brick_stairs', facing='-x')
+        self.assertEqual(state(w, (0, 0, 0))[1]['shape'], 'outer_left')
+        # in front (south) a stair facing west (= north.getCounterClockWise()) -> inner_left
+        w = World()
+        w.put(0, 0, 0, 'stone_brick_stairs', facing='-z')
+        w.put(0, 0, 1, 'stone_brick_stairs', facing='-x')
+        self.assertEqual(state(w, (0, 0, 0))[1]['shape'], 'inner_left')
+
+    def test_slab(self):
+        w = World()
+        w.put(0, 0, 0, 'stone_brick_slab')
+        w.put(1, 0, 0, 'stone_brick_slab', half='top')
+        self.assertEqual(state(w, (0, 0, 0))[1], {'type': 'bottom'})
+        self.assertEqual(state(w, (1, 0, 0))[1], {'type': 'top'})
+
+    def test_door(self):
+        # library: panel flush with the north (-z) side; Minecraft: facing south.
+        # hinge 'left' swings onto -x (west), which is the right hand of
+        # someone looking south -> Minecraft hinge=right
+        w = World()
+        w.door(0, 0, 0, 'dark_oak_door', facing='-z', hinge='left')
+        lo = state(w, (0, 0, 0))[1]
+        self.assertEqual(lo, {'facing': 'south', 'half': 'lower', 'hinge': 'right', 'open': 'false'})
+        self.assertEqual(state(w, (0, 1, 0))[1]['half'], 'upper')
+        w = World()
+        w.door(0, 0, 0, 'dark_oak_door', facing='+x', hinge='right')
+        # panel on the east side -> facing west; swings onto +z (south) = left of west
+        self.assertEqual(state(w, (0, 0, 0))[1]['facing'], 'west')
+        self.assertEqual(state(w, (0, 0, 0))[1]['hinge'], 'left')
+
+    def test_door_geometry_matches_library(self):
+        # the viewer's box for the Minecraft state sits where the library draws the panel
+        for f in ('-z', '+z', '-x', '+x'):
+            for hinge in ('left', 'right'):
+                for op in (False, True):
+                    w = World()
+                    w.door(0, 0, 0, 'iron_door', facing=f, hinge=hinge, open=op)
+                    mid, props = state(w, (0, 0, 0))
+                    (lo, hi), = state_boxes(mid, tuple(props.items()))
+                    from blockrender.shapes import DOOR_T
+                    side = f
+                    if op:
+                        side = {('-z', False): '-x', ('-z', True): '+x', ('+z', False): '+x',
+                                ('+z', True): '-x', ('-x', False): '+z', ('-x', True): '-z',
+                                ('+x', False): '-z', ('+x', True): '+z'}[(f, hinge == 'right')]
+                    ax = 0 if side[1] == 'x' else 2
+                    if side[0] == '-':
+                        self.assertEqual((lo[ax], round(hi[ax], 4)), (0, round(DOOR_T, 4)), (f, hinge, op))
+                    else:
+                        self.assertEqual((round(lo[ax], 4), hi[ax]), (round(1 - DOOR_T, 4), 1), (f, hinge, op))
+
+    def test_wall_mounted(self):
+        w = World()
+        w.put(0, 0, 0, 'torch', wall='+z')
+        w.put(1, 0, 0, 'torch')
+        w.put(2, 0, 0, 'red_banner', wall='-x')
+        w.put(3, 0, 0, 'ladder', wall='+x')
+        w.put(4, 0, 0, 'lantern', hanging=True)
+        self.assertEqual(state(w, (0, 0, 0)), ('minecraft:wall_torch', {'facing': 'north'}))
+        self.assertEqual(state(w, (1, 0, 0)), ('minecraft:torch', {}))
+        self.assertEqual(state(w, (2, 0, 0)), ('minecraft:red_wall_banner', {'facing': 'east'}))
+        self.assertEqual(state(w, (3, 0, 0)), ('minecraft:ladder', {'facing': 'west'}))
+        self.assertEqual(state(w, (4, 0, 0)), ('minecraft:lantern', {'hanging': 'true'}))
+
+    def test_connections(self):
+        w = World()
+        w.fill(0, 0, 0, 2, 0, 0, 'stone_brick_wall')
+        w.put(3, 0, 0, 'stone_bricks')
+        mid = state(w, (1, 0, 0))[1]
+        self.assertEqual(mid, {'east': 'low', 'west': 'low', 'north': 'none', 'south': 'none',
+                               'up': 'false'})
+        self.assertEqual(state(w, (0, 0, 0))[1]['up'], 'true')        # end post
+        w.put(1, 1, 0, 'stone_bricks')
+        self.assertEqual(state(w, (1, 0, 0))[1]['east'], 'tall')       # block on top
+        w = World()
+        w.put(0, 0, 0, 'stone_bricks')
+        w.put(1, 0, 0, 'iron_bars')
+        w.put(1, 0, 1, 'glass_pane')
+        p = state(w, (1, 0, 0))[1]
+        self.assertEqual(p, {'west': 'true', 'south': 'true', 'east': 'false', 'north': 'false'})
+        w = World()
+        w.put(0, 0, 0, 'oak_fence')
+        w.put(1, 0, 0, 'oak_fence')
+        self.assertEqual(state(w, (0, 0, 0))[1]['east'], 'true')
+
+    def test_unmapped(self):
+        w = World()
+        w.put(0, 0, 0, 'cow')
+        w.put(1, 0, 0, 'stone')
+        m = Model(w)
+        self.assertEqual(len(m.states), 1)
+        self.assertTrue(any(k.startswith('cow') for k in m.unmapped))
+        m = Model(w, fallback='minecraft:sponge')
+        self.assertEqual(m.states[(0, 0, 0)][0], 'minecraft:sponge')
+
+    def test_items(self):
+        self.assertEqual(item_count('minecraft:dark_oak_door', {'half': 'upper'}), ('dark_oak_door', 0))
+        self.assertEqual(item_count('minecraft:wall_torch', {'facing': 'north'}), ('torch', 1))
+        self.assertEqual(item_count('minecraft:red_wall_banner', {}), ('red_banner', 1))
+
+
+class TestPlacement(unittest.TestCase):
+    def test_offset_and_rotation(self):
+        pl = Placement(offset=(100, 60, -20))
+        self.assertEqual(pl.pos(1, 2, 3), (101, 62, -17))
+        r = Placement(rotate=1)
+        # east neighbour ends up south after a clockwise quarter turn
+        a, b = r.pos(0, 0, 0), r.pos(1, 0, 0)
+        self.assertEqual((b[0] - a[0], b[2] - a[2]), (0, 1))
+        self.assertEqual(r.dir('-z'), '+x')
+        w = World()
+        w.put(0, 0, 0, 'stone_brick_stairs', facing='-z')
+        w2 = r.apply(w)
+        self.assertEqual(state(w2, r.pos(0, 0, 0))[1]['facing'], 'east')
+
+    def test_mirror_flips_hinge(self):
+        w = World()
+        w.door(0, 0, 0, 'dark_oak_door', facing='-z', hinge='left')
+        w2 = Placement(mirror_x=True).apply(w)
+        self.assertEqual(state(w2, (-1, 0, 0))[1]['hinge'], 'left')
+
+
+class TestFiles(unittest.TestCase):
+    def world(self):
+        w = World()
+        w.fill(0, 0, 0, 4, 0, 3, 'cobblestone')
+        w.hollow(0, 1, 0, 4, 3, 3, 'stone_bricks')
+        w.clear(2, 1, 0, 2, 2, 0)
+        w.door(2, 1, 0, 'dark_oak_door', facing='-z')
+        w.put(1, 2, -1, 'torch', wall='+z')
+        w.put(2, 4, 1, 'stone_brick_stairs', facing='+z')
+        return w
+
+    def test_litematic_and_structure_round_trip(self):
+        w = self.world()
+        off = (2600, 92, -230)
+        with tempfile.TemporaryDirectory() as d:
+            r = export(w, os.path.join(d, 'hut'), ('litematic', 'nbt', 'html', 'obj'),
+                       placement=Placement(offset=off), quiet=True)
+            m = r['model']
+            self.assertEqual(m.min, (2600, 92, -231))      # torch sticks out at z -1
+            lit, root = read_litematic(os.path.join(d, 'hut.litematic'))
+            want = {tuple(p[a] - m.min[a] for a in range(3)): st for p, st in m.states.items()}
+            self.assertEqual(lit, want)
+            reg = root['Regions']['hut']
+            self.assertEqual(reg['BlockStatePalette'][0]['Name'], 'minecraft:air')
+            meta = root['Metadata']
+            self.assertEqual(meta['TotalBlocks'], len(w))
+            self.assertEqual(meta['EnclosingSize'], {'x': 5, 'y': 5, 'z': 5})
+            for k in ('TileEntities', 'Entities', 'PendingBlockTicks', 'PendingFluidTicks'):
+                self.assertEqual(list(reg[k]), [])
+            st, sroot = read_structure(os.path.join(d, 'hut.nbt'))
+            self.assertEqual(st, want)
+            self.assertEqual(list(sroot['size']), [5, 5, 5])
+            self.assertEqual(len(sroot['blocks']), 125)        # air included
+            with open(os.path.join(d, 'hut_viewer.html')) as f:
+                html = f.read()
+            self.assertNotIn('http', html.split('<script>')[1].split('</script>')[0].replace(
+                'http-equiv', ''))
+            self.assertIn('2600', html)
+
+    def test_tiles(self):
+        w = World()
+        w.fill(0, 0, 0, 99, 0, 0, 'stone')
+        m = Model(w)
+        tiles = structure_tiles(m)
+        self.assertEqual([t[1][0] for t in tiles], [0, 48, 96])
+        self.assertEqual([t[2][0] for t in tiles], [48, 48, 4])
+
+
+if __name__ == '__main__':
+    unittest.main()
