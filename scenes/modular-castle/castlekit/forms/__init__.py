@@ -60,6 +60,7 @@ def available(kind=None):
 
 
 REQUIRED = {
+    'stable': ('footprint', 'at', 'accents'),
     'gate': ('footprint', 'passage', 'opening', 'passage_depth', 'wall_ends', 'walk', 'at',
              'accents'),
 }

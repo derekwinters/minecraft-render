@@ -23,6 +23,19 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(rc, 0, out.getvalue())
         self.assertIn('old 1136, new 1136, only old 0, only new 0', out.getvalue())
 
+    def _identical(self, name, *counts):
+        import contextlib
+        import io
+        import check_identity as C
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            diff = C.run(name)
+        self.assertEqual(diff, 0, out.getvalue())
+        for n in counts:
+            self.assertIn(f'old {n}, new {n}, only old 0, only new 0', out.getvalue())
+
+    def test_stable_identical_to_vision(self):
+        self._identical('stable', 548)
+
     def test_roles_and_colourways(self):
         st = Style('greymantle')
         light, dark = st.roles('light'), st.roles('dark')

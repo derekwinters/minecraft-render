@@ -23,7 +23,20 @@
     "banner": "red_banner",
     "torch": "torch",
     "lantern": "lantern",
-    "fence": "oak_fence"
+    "fence": "oak_fence",
+    "fence_gate": "oak_fence_gate",
+    "ladder": "ladder",
+    "timber": "spruce_log",
+    "timber_planks": "spruce_planks",
+    "timber_fence": "spruce_fence",
+    "timber_gate": "spruce_fence_gate",
+    "timber_slab": "spruce_slab",
+    "paving": "smooth_stone",
+    "bedding": "coarse_dirt",
+    "worn_ground": "coarse_dirt",
+    "hay": "hay_block",
+    "tree_log": "oak_log",
+    "tree_leaves": "oak_leaves"
   },
   "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle",
 
@@ -82,6 +95,31 @@
           "opening_height": {"value": null, "note": "null = storey_clear (4)"}
         },
         "_todo": "barbican: not drawn yet; add castlekit/forms/gate_barbican.py and an entry here"
+      }
+    },
+    "stable": {
+      "default": "stable_paddock",
+      "options": {
+        "stable_paddock": {
+          "range_x": {"value": [2, 13], "source": "ESTIMATE", "note": "range 12 long, the module's full usable width"},
+          "range_z": {"value": [25, 29], "source": "ESTIMATE", "note": "5 deep: front post row z 25, back wall on the back plot's last usable row"},
+          "stalls": {"value": 3, "source": "USER", "note": "3 or 4 stalls, relatively small -> 3"},
+          "stall_width": {"value": 2, "source": "ESTIMATE", "note": "stalls 2 wide x 3 deep clear (a horse is 1.4 wide)"},
+          "tack_width": {"value": 1, "source": "ESTIMATE", "note": "tack bay 1 wide at the -x end, then a plank partition"},
+          "wall_h": {"value": 4, "source": "ESTIMATE", "note": "walls to g + 4 over the base course"},
+          "loft_y": {"value": 3, "source": "ESTIMATE", "note": "loft floor at g + 3: 3 clear in the stalls (a horse is 1.6 tall)"},
+          "eave_front": {"value": 1, "source": "ESTIMATE", "note": "front eave 1 out over the stall gates"},
+          "paddock": {
+            "z0": {"value": 4, "source": "ESTIMATE", "note": "front fence row; z 2..3 stay clear for the path from the corner tower's door"},
+            "gate_z": {"value": [9, 10], "source": "ESTIMATE", "note": "2-wide gate in the -x fence onto the lane"},
+            "trough": {"value": [[13, 14], [13, 15], [13, 16]], "source": "ESTIMATE", "note": "cauldron trough against the curtain side"},
+            "rack": {"value": [5, 7, 5], "source": "ESTIMATE", "note": "hay rack x 5..7 on the front fence (z 5)"},
+            "trees": {"value": [[6, 17, 3], [10, 9, 5]], "source": "ESTIMATE", "note": "(x, z, seed) shade oaks"},
+            "horses": {"value": [[4, 13, "+z"], [9, 21, "-x"], [11, 15, "+x"]], "source": "ESTIMATE"},
+            "stall_horses": {"value": [0, 2], "source": "ESTIMATE", "note": "stalls with a horse in"},
+            "worn": {"value": 11, "source": "ESTIMATE", "note": "coarse dirt every n-th cell (grazed ground)"}
+          }
+        }
       }
     }
   }

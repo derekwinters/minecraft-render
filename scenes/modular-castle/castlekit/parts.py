@@ -235,3 +235,96 @@ def wall_run(c, xs, p, phase=0, rail=True, coping='accent_a_slab'):
         if rail:
             c.put(x, walk, p.rail_row, 'rail')
     return dict(walk=walk)
+
+
+# ---------------------------------------------------------------- fences and stairs
+def fence(c, cells, y, role='fence', gates=None, gate_role='fence_gate'):
+    """Fence along the local cells [(x, z), ...] at y; gates = {(x, z): facing}
+    puts a fence gate (the gate role) there instead."""
+    gates = gates or {}
+    for x, z in cells:
+        if (x, z) in gates:
+            c.put(x, y, z, gate_role, facing=gates[(x, z)])
+        else:
+            c.put(x, y, z, role)
+
+
+def stair_flight(c, s0, s1, start, y_lo, y_hi, facing, step='trim_stairs', fill='base',
+                 headroom=4):
+    """Stair flight climbing toward `facing` from walking level y_lo to y_hi
+    (kit.flight). (s0..s1) is the flight's width across, `start` the first
+    (lowest) step's position along: for +z / -z facing s is x and start is z,
+    for +x / -x s is z and start is x. Each step is filled solid under it
+    down to y_lo - 1 and cleared `headroom` rows above."""
+    d = {'+z': (0, 1), '-z': (0, -1), '+x': (1, 0), '-x': (-1, 0)}[facing]
+    for k in range(y_hi - y_lo):
+        y = y_lo + k
+        for s in range(s0, s1 + 1):
+            if facing in ('+z', '-z'):
+                px, pz = s, start + d[1] * k
+            else:
+                px, pz = start + d[0] * k, s
+            if k:
+                c.fill(px, y_lo - 1, pz, px, y - 1, pz, fill)
+            c.put(px, y, pz, step, facing=facing)
+            c.clear(px, y + 1, pz, px, y + headroom, pz)
+
+
+# ---------------------------------------------------------------- roofs (profiles)
+def gable_profile(c, x0, x1, za, zb, zr, yr, stairs='roof_stairs', cap='roof'):
+    """Low gable along x over x0..x1: one row per z from za to zb, the ridge
+    row zr at yr in `cap`, each row away from it one lower in `stairs`
+    facing up the slope. Returns [(z, y, facing or None)] per row."""
+    rows = []
+    for z in range(za, zb + 1):
+        f = '+z' if z < zr else '-z' if z > zr else None
+        rows.append((z, yr - abs(z - zr), f))
+    for z, y, f in rows:
+        for x in range(x0, x1 + 1):
+            if f is None:
+                c.put(x, y, z, cap)
+            else:
+                c.put(x, y, z, stairs, facing=f)
+    return rows
+
+
+def gable_ends(c, xs, rows, z0, z1, y_from, role='wall'):
+    """Fill the gable triangles at the columns xs under a gable_profile's rows,
+    from y_from up to the row under the roof, between z0 and z1."""
+    for x in xs:
+        for z, y, _ in rows:
+            if z0 <= z <= z1:
+                for yy in range(y_from, y):
+                    c.put(x, yy, z, role)
+
+
+# ---------------------------------------------------------------- trees
+def _h(seed, lo, hi):
+    return lo + (seed * 2654435761 >> 7) % (hi - lo + 1)
+
+
+def _leaf(c, x, y, z, role):
+    if c.get(x, y, z) is None:
+        c.put(x, y, z, role)
+
+
+def _blob(c, x0, x1, z0, z1, y, r, role, seed=0):
+    for x in range(x0 - r, x1 + r + 1):
+        for z in range(z0 - r, z1 + r + 1):
+            dx = max(0, x0 - x, x - x1)
+            dz = max(0, z0 - z, z - z1)
+            if dx == r and dz == r and r > 0:
+                if r == 1 or (x * 7 + z * 13 + y + seed) % 3:
+                    continue
+            _leaf(c, x, y, z, role)
+
+
+def tree(c, x, y, z, seed=0, log='tree_log', leaves='tree_leaves', taller=0):
+    """Broadleaf tree (farm_kit.grow 'oak'; taller=1 for 'birch'): trunk at
+    (x, z) standing on y, ragged leaf layers seeded by `seed` and the local
+    position. Returns the top y."""
+    h = _h(seed, 4, 6) + taller
+    c.fill(x, y, z, x, y + h - 1, z, log)
+    for dy in range(h - 3, h + 1):
+        _blob(c, x, x, z, z, y + dy, 2 if dy < h - 1 else 1, leaves, seed=seed)
+    return y + h

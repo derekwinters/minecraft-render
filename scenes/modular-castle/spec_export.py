@@ -77,8 +77,9 @@ def main(argv=None):
     res, wd, info, b = run(a.building, a.ward, a.form, a.style, a.stub, a.out)
     print(wd.summary())
     print(f'{a.building}: form {b.form_name}, colourway {b.roles.colourway}, '
-          f'footprint X/Z (design) {info["footprint"]}, passage {info["passage"]}, '
-          f'opening {info["opening"]}, depth {info["passage_depth"]}')
+          f'footprint X/Z (design) {info["footprint"]}' +
+          (f', passage {info["passage"]}, opening {info["opening"]}, depth '
+           f'{info["passage_depth"]}' if 'passage' in info else ''))
     return 0
 
 

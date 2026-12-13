@@ -27,7 +27,8 @@ a key starting with `_` is a comment, and a number can be written as
     python scenes/modular-castle/spec_export.py                 # gatehouse -> out/gatehouse_spec_3d/
     python scenes/modular-castle/spec_export.py gatehouse --form plain_arch
     python -m blockrender scenes/modular-castle/gatehouse_spec.py   # renders
-    python scenes/modular-castle/check_gatehouse_identity.py    # old kit vs new: must print TOTAL DIFF: 0
+    python scenes/modular-castle/check_identity.py --all        # old builders vs new: must print TOTAL DIFF: 0
+    python scenes/modular-castle/check_identity.py --building stable
     python -m unittest discover -s scenes/modular-castle -p 'test_*.py'
 
 ## Add a new style
@@ -79,15 +80,22 @@ To rename it:
     git mv scenes/modular-castle/styles/greymantle.json scenes/modular-castle/styles/<newname>.json
     grep -rl '"greymantle"' scenes/modular-castle/wards      # change "style" in each ward listed
 
-Then run `check_gatehouse_identity.py`. Renders and exports print the name
+Then run `check_identity.py --all`. Renders and exports print the name
 from the ward, so nothing else changes.
 
 ## What has moved so far
 
-Only the gatehouse uses this tooling. `check_gatehouse_identity.py` proves
-it produces the same 1,136 blocks (1,514 with the curtain stubs) as
-`kit.gatehouse` via `gatehouse_export.py`, block for block, with the same
-Minecraft states. The `.nbt` and `.obj` files are byte-identical. The rest of
-the ward (curtain, towers, tower houses, hall, modules) is still drawn by
-`kit.py` / `vision.py`, and those scripts are unchanged. Weathering hashes
-design-frame positions, so the ward keeps vision.py's design frame.
+| building | spec | form | identity check (`check_identity.py --building ...`) |
+|---|---|---|---|
+| gatehouse | `buildings/gatehouse.json` | gate / `twin_tower_gatehouse` | 1,136 blocks alone, 1,514 with curtain stubs, against `kit.gatehouse` via `gatehouse_export.py`; `.nbt` and `.obj` byte-identical |
+| stable | `buildings/stable.json` | stable / `stable_paddock` | 548 blocks against `vision.stable_module` (`vision_modules.stable_paddock`); `.nbt` and `.obj` byte-identical |
+
+A plot building (`"plots": [[i, j], ...]` in the ward) is drawn in its
+module's own frame (x and z from the module's -x / -z corner, y 0 the
+walking level). With `"standalone": true` it is drawn and weathered on its
+own, then set on its plots with the blocks low in the outer borders trimmed,
+as `vision.put_module` does.
+
+The rest of the ward is still drawn by `kit.py` / `vision.py`, and those
+scripts are unchanged. Weathering hashes design-frame positions, so the ward
+keeps vision.py's design frame.

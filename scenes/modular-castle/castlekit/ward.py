@@ -25,6 +25,12 @@ QUARTERS = {'N': 0, 'E': 1, 'S': 2, 'W': 3}  # clockwise quarter turns seen from
 WALL_ROT = {'front': 0, 'right': 1, 'back': 2, 'left': 3}
 
 
+def changed(w, before):
+    """Positions whose block was placed since `before` (a copy of w.blocks),
+    as vision.Owner attributes them: the last builder to place a block owns it."""
+    return {p for p, b in w.blocks.items() if before.get(p) is not b}
+
+
 class Building:
     """One building spec (buildings/<name>.json) resolved against a style."""
 
@@ -63,6 +69,8 @@ class Ward:
         out = self.data['curtain']['offset_out']
         gb = self.grid_box
         self.ring = (gb[0] - out, gb[1] + out, gb[2] - out, gb[3] + out)
+        self.border = g.get('border', 2)
+        self.overhead = g.get('overhead', 4)
         self.placements = {p['id']: p for p in self.data['buildings']}
 
     # ------------------------------------------------------------ layout
@@ -71,13 +79,34 @@ class Ward:
         z0 = self.origin[1] + self.plot * j
         return x0, x0 + self.plot - 1, z0, z0 + self.plot - 1
 
+    def module_box(self, bid):
+        """Ward footprint (x0, x1, z0, z1) of a plot building's plots."""
+        boxes = [self.plot_box(*q) for q in self.placements[bid]['plots']]
+        return (min(b[0] for b in boxes), max(b[1] for b in boxes),
+                min(b[2] for b in boxes), max(b[3] for b in boxes))
+
+    def usable_box(self, bid):
+        """The module box less the border on its outside (the borders between
+        two plots of one module are usable)."""
+        x0, x1, z0, z1 = self.module_box(bid)
+        n = self.border
+        return x0 + n, x1 - n, z0 + n, z1 - n
+
+    def is_plot_building(self, bid):
+        return 'plots' in self.placements[bid]
+
     def building(self, bid, form=None):
         pl = self.placements[bid]
         return Building(pl['spec'], self.style, form or pl.get('form'))
 
     def canvas(self, world, bid, b):
-        """Canvas placing building `bid` (Building b) on its plot and wall."""
+        """Canvas placing building `bid` (Building b) on its plot and wall
+        (wall buildings) or on its plots (plot buildings: the module's own
+        frame, x and z from its -x / -z corner, y 0 the walking level)."""
         pl = self.placements[bid]
+        if 'plots' in pl:
+            x0, _, z0, _ = self.module_box(bid)
+            return Canvas(world, (x0, self.g, z0), 0, b.roles)
         px0, px1, pz0, pz1 = self.plot_box(*pl['plot'])
         fp = b.footprint()
         width = fp[1] - fp[0] + 1
@@ -109,18 +138,44 @@ class Ward:
             own['curtain'] = self._stubs(w, ids, boxes, stubs)
         for i in ids:
             b, c = blds[i], cans[i]
-            before = set(w.blocks)
-            fp = b.footprint()
-            P.foundation(c, P.cells(*fp), batter_every=self.style.p.batter_every)
-            m = dict(b.m, merlon_phase=c.origin[0])
-            info = F.check_contract(b.kind, b.form.build(c, m, self.style.p))
+            before = dict(w.blocks)
+            if self.is_plot_building(i):
+                info = self._plot_building(w, i, b, c)
+            else:
+                fp = b.footprint()
+                P.foundation(c, P.cells(*fp), batter_every=self.style.p.batter_every)
+                m = dict(b.m, merlon_phase=c.origin[0])
+                info = F.check_contract(b.kind, b.form.build(c, m, self.style.p))
             infos[i] = self._to_ward(c, info)
-            own[i] = set(w.blocks) - before
+            own[i] = changed(w, before)
         if 'curtain' in own:
             for i in ids:
                 own['curtain'] -= own[i]
         self.style.weather(w)
         return w, own, infos, blds
+
+    def _plot_building(self, w, bid, b, c):
+        """Draw a plot building. standalone (vision.put_module): drawn and
+        weathered on its own in the module frame, then set on its plots with
+        the blocks low in the outer borders (walking level - 1 up to
+        `overhead` rows above it) trimmed, as the borders are lanes.
+        Otherwise drawn in place."""
+        pl = self.placements[bid]
+        if not pl.get('standalone'):
+            return F.check_contract(b.kind, b.form.build(c, b.m, self.style.p))
+        scratch = World()
+        sc = Canvas(scratch, (0, 0, 0), 0, b.roles)
+        info = F.check_contract(b.kind, b.form.build(sc, b.m, self.style.p))
+        self.style.weather(scratch)
+        mx0, _, mz0, _ = self.module_box(bid)
+        ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
+        trimmed = 0
+        for (x, y, z), blk in scratch.items():
+            if not (ux0 <= x <= ux1 and uz0 <= z <= uz1) and -1 <= y < self.overhead:
+                trimmed += 1
+                continue
+            w.put(*c.pos(x, y, z), blk.name, **blk.props)
+        return dict(info, trimmed=trimmed)
 
     def _stubs(self, w, ids, boxes, n):
         p = self.style.p
@@ -128,7 +183,7 @@ class Ward:
         c = Canvas(w, (0, self.g, rz0), 0, self.style.roles(self.data['curtain'].get('colourway')))
         made = set()
         for i in ids:
-            if self.placements[i]['wall'] != 'front':
+            if self.placements[i].get('wall') != 'front':
                 continue
             x0, x1 = boxes[i][0], boxes[i][1]
             for a, b in ((x0 - n, x0 - 1), (x1 + 1, x1 + n)):
@@ -148,8 +203,10 @@ class Ward:
         out['local'] = info
         out['origin'], out['rotate'] = c.origin, c.rotate
         out['footprint'] = c.box(*info['footprint'])
-        out['passage'] = c.box(*info['passage'])
-        out['walk_y'] = c.origin[1] + info['walk']        # wall-walk level, ward frame
+        if 'passage' in info:
+            out['passage'] = c.box(*info['passage'])
+        if 'walk' in info:
+            out['walk_y'] = c.origin[1] + info['walk']    # wall-walk level, ward frame
         out['at'] = c.point(*info['at'])
         out['accents'] = [(t, c.point(*pt), side) for t, pt, side in info['accents']]
         return out

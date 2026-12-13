@@ -12,7 +12,8 @@
     "plot": {"value": 16, "source": "USER", "note": "plots are 16 x 16"},
     "border": {"value": 2, "source": "USER", "note": "2-block border, usable 12 x 12"},
     "plots": {"value": [4, 4], "source": "USER (v9)", "note": "starting build 64 x 64"},
-    "walk_level": {"value": 9, "source": "CODE", "note": "vision.py PAD_G: design walking level"}
+    "walk_level": {"value": 9, "source": "CODE", "note": "vision.py PAD_G: design walking level"},
+    "overhead": {"value": 4, "source": "CODE", "note": "vision.py OVERHEAD: eaves this far above the pad do not block a lane"}
   },
   "curtain": {
     "offset_out": {"value": 2, "source": "USER (v8)", "note": "curtain centred on the plot seam: field face 2 outside the grid"},
@@ -28,6 +29,8 @@
 
   "buildings": [
     {"id": "gatehouse", "spec": "gatehouse", "plot": [2, 0], "wall": "front",
-     "along": null, "_along": "null = centred on the plot ((16 - 12) / 2 = 2)"}
+     "along": null, "_along": "null = centred on the plot ((16 - 12) / 2 = 2)"},
+    {"id": "stable", "spec": "stable", "plots": [[3, 0], [3, 1]], "standalone": true,
+     "_standalone": "drawn and weathered in the module's own frame, then set on its plots with the low border blocks trimmed (vision.put_module)"}
   ]
 }
