@@ -1,0 +1,788 @@
+"""3D exporters: a World -> files you can load in Minecraft or open in a browser.
+
+The counterpart of render(): where render() draws a picture, export() writes
+the same blocks as
+
+    litematic  Litematica schematic (.litematic), one region
+    nbt        vanilla structure-block file (.nbt); split into 48x48x48 tiles
+               when the build is bigger than one structure block can load
+    html       self-contained interactive 3D viewer (one file, no network):
+               orbit / zoom / pan, layer slider, block info on hover,
+               material lists per layer and for the whole build
+    obj        Wavefront OBJ + MTL with flat block colours (for Blender etc.)
+
+plus a short placement note (<name>_placement.txt) with the world corner to
+paste at.
+
+Coordinates: a Placement maps library coordinates to Minecraft world
+coordinates (east = +X, up = +Y, south = +Z). By default library x -> X,
+y -> Y, z -> Z unchanged; give an offset (and optionally quarter turns or a
+mirror) to land the build at its real world position. Every file is written
+in world coordinates, so the schematic's origin IS the world corner to paste
+it at.
+
+From a scene, mirroring render():
+
+    from blockrender.export import export, Placement
+    export(w, 'out/gatehouse', placement=Placement(offset=(2616, 84, -248)),
+           name='Gatehouse', formats=('litematic', 'nbt', 'html'))
+
+From the command line (runs a scene file without its __main__ block and
+exports a World it defines):
+
+    python -m blockrender.export scenes/x/house.py --world build \\
+        --offset 2616,84,-248 --formats litematic,nbt,html --out out/house
+
+    python -m blockrender.export --info out/house.litematic   # decode a file
+
+--world names a World variable, or a function returning a World (or a tuple
+whose first item is one); by default the first `build()` or World found.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import runpy
+import sys
+import time
+from collections import Counter
+from dataclasses import dataclass
+
+from . import nbt
+from .nbt import Int, Long, LongArray, List, COMPOUND
+from .palette import PALETTE
+from .states import Mapper, item_count, CW
+from .world import World, Block
+
+# Java Edition data version written into the files. 3953 = 1.21 (newer
+# 1.21.x releases upgrade older files on load; a file newer than the game
+# may not load), so the default is the oldest 1.21 release.
+DATA_VERSION = 3953
+LITEMATIC_VERSION = 6              # Litematica schematic format version
+STRUCTURE_MAX = 48                 # structure block load limit per axis
+AIR = ('minecraft:air', ())
+
+
+# ====================================================================== placement
+_MIRROR = {'+x': '-x', '-x': '+x'}
+
+
+@dataclass
+class Placement:
+    """Library -> world coordinates: optional mirror of x, then `rotate`
+    quarter turns clockwise seen from above (north -> east -> south -> west),
+    then `offset` (dx, dy, dz) added. Direction properties (facing, wall,
+    axis, hinge, stair corners) are turned with the blocks."""
+    offset: tuple = (0, 0, 0)
+    rotate: int = 0
+    mirror_x: bool = False
+
+    def pos(self, x, y, z):
+        if self.mirror_x:
+            x = -1 - x
+        for _ in range(self.rotate % 4):
+            x, z = -1 - z, x
+        dx, dy, dz = self.offset
+        return x + dx, y + dy, z + dz
+
+    def dir(self, d):
+        if d not in _MIRROR and d not in CW:
+            return d
+        if self.mirror_x:
+            d = _MIRROR.get(d, d)
+        for _ in range(self.rotate % 4):
+            d = CW.get(d, d)
+        return d
+
+    def apply(self, world: World) -> World:
+        if self.offset == (0, 0, 0) and not self.rotate % 4 and not self.mirror_x:
+            return world
+        out = World()
+        for (x, y, z), b in world.items():
+            p = dict(b.props)
+            for k in ('facing', 'wall'):
+                if k in p:
+                    p[k] = self.dir(p[k])
+            if 'axis' in p and self.rotate % 2 and p['axis'] in ('x', 'z'):
+                p['axis'] = 'z' if p['axis'] == 'x' else 'x'
+            if 'corner' in p and p['corner']:
+                kind, side = p['corner']
+                p['corner'] = (kind, self.dir(side))
+            if self.mirror_x and 'hinge' in p:
+                p['hinge'] = 'right' if p['hinge'] == 'left' else 'left'
+            out.blocks[self.pos(x, y, z)] = Block(b.name, p)
+        return out
+
+
+# ====================================================================== model
+class Model:
+    """Block states of a World in world coordinates, ready to write."""
+
+    def __init__(self, world: World, placement: Placement | None = None, fallback=None,
+                 name='build'):
+        self.name = name
+        self.placement = placement or Placement()
+        self.world = self.placement.apply(world)
+        self.mapper = Mapper(self.world, fallback=fallback)
+        self.states = {}                     # pos -> (id, props tuple)
+        self.libname = {}                    # pos -> library block name
+        for pos in sorted(self.world.blocks, key=lambda p: (p[1], p[2], p[0])):
+            st = self.mapper.state(pos)
+            if st is None:
+                continue
+            mid, props = st
+            self.states[pos] = (mid, tuple(sorted(props.items())))
+            self.libname[pos] = self.world.blocks[pos].name
+        if not self.states:
+            raise ValueError('nothing to export: the world has no exportable blocks')
+        xs, ys, zs = zip(*self.states)
+        self.min = (min(xs), min(ys), min(zs))
+        self.max = (max(xs), max(ys), max(zs))
+        self.size = tuple(b - a + 1 for a, b in zip(self.min, self.max))
+        self.unmapped = self.mapper.unmapped
+        self.notes = self.mapper.notes
+
+    def palette(self, include_air=True):
+        """Ordered state list (air first) and state -> index."""
+        pal = [AIR] if include_air else []
+        seen = {AIR: 0} if include_air else {}
+        for st in self.states.values():
+            if st not in seen:
+                seen[st] = len(pal)
+                pal.append(st)
+        return pal, seen
+
+    def materials(self, ys=None):
+        c = Counter()
+        for pos, (mid, props) in self.states.items():
+            if ys is not None and pos[1] not in ys:
+                continue
+            item, n = item_count(mid, dict(props))
+            if n:
+                c[item] += n
+        return c
+
+
+def _state_nbt(st):
+    mid, props = st
+    d = {'Name': mid}
+    if props:
+        d['Properties'] = {k: str(v) for k, v in props}
+    return d
+
+
+# ====================================================================== litematic
+def pack_bits(values, bits):
+    """Litematica's LitematicaBitArray packing: value i occupies bits
+    [i*bits, (i+1)*bits) of a little-endian bit stream cut into 64-bit
+    longs; values may span two longs. Returns signed 64-bit ints."""
+    n = len(values)
+    longs = [0] * ((n * bits + 63) // 64)
+    mask = (1 << bits) - 1
+    for i, v in enumerate(values):
+        if v & ~mask:
+            raise ValueError(f'value {v} does not fit in {bits} bits')
+        start = i * bits
+        si, off = start >> 6, start & 63
+        longs[si] |= (v << off) & 0xFFFFFFFFFFFFFFFF
+        ei = ((i + 1) * bits - 1) >> 6
+        if ei != si:
+            longs[ei] |= v >> (64 - off)
+    return [x - (1 << 64) if x >= (1 << 63) else x for x in longs]
+
+
+def unpack_bits(longs, bits, n):
+    """Inverse of pack_bits."""
+    u = [x & 0xFFFFFFFFFFFFFFFF for x in longs]
+    mask = (1 << bits) - 1
+    out = []
+    for i in range(n):
+        start = i * bits
+        si, off = start >> 6, start & 63
+        ei = ((i + 1) * bits - 1) >> 6
+        v = u[si] >> off
+        if ei != si:
+            v |= u[ei] << (64 - off)
+        out.append(v & mask)
+    return out
+
+
+def litematic_bits(palette_len):
+    return max(2, (palette_len - 1).bit_length())
+
+
+def write_litematic(model: Model, path, author='blockrender', description='',
+                    data_version=DATA_VERSION, version=LITEMATIC_VERSION):
+    pal, idx = model.palette(include_air=True)
+    sx, sy, sz = model.size
+    x0, y0, z0 = model.min
+    vals = [0] * (sx * sy * sz)
+    for (x, y, z), st in model.states.items():
+        vals[((y - y0) * sz + (z - z0)) * sx + (x - x0)] = idx[st]
+    bits = litematic_bits(len(pal))
+    now = int(time.time() * 1000)
+    size = {'x': Int(sx), 'y': Int(sy), 'z': Int(sz)}
+    region = {
+        'Position': {'x': Int(0), 'y': Int(0), 'z': Int(0)},
+        'Size': dict(size),
+        'BlockStatePalette': List(COMPOUND, [_state_nbt(s) for s in pal]),
+        'BlockStates': LongArray(pack_bits(vals, bits)),
+        'TileEntities': List(COMPOUND),
+        'Entities': List(COMPOUND),
+        'PendingBlockTicks': List(COMPOUND),
+        'PendingFluidTicks': List(COMPOUND),
+    }
+    root = {
+        'Version': Int(version),
+        'MinecraftDataVersion': Int(data_version),
+        'Metadata': {
+            'Name': model.name,
+            'Author': author,
+            'Description': description,
+            'RegionCount': Int(1),
+            'TotalVolume': Int(sx * sy * sz),
+            'TotalBlocks': Int(len(model.states)),
+            'TimeCreated': Long(now),
+            'TimeModified': Long(now),
+            'EnclosingSize': size,
+        },
+        'Regions': {model.name: region},
+    }
+    nbt.write(path, root)
+    return path
+
+
+def read_litematic(path):
+    """{(x, y, z) relative to the schematic origin: (id, props tuple)} (air left
+    out), plus the root compound."""
+    root = nbt.read(path)
+    out = {}
+    for reg in root['Regions'].values():
+        P, S = reg['Position'], reg['Size']
+        sx, sy, sz = abs(S['x']), abs(S['y']), abs(S['z'])
+        pal = [(e['Name'], tuple(sorted(e.get('Properties', {}).items())))
+               for e in reg['BlockStatePalette']]
+        vals = unpack_bits(reg['BlockStates'], litematic_bits(len(pal)), sx * sy * sz)
+        for i, v in enumerate(vals):
+            if pal[v][0] == 'minecraft:air':
+                continue
+            x = i % sx
+            z = (i // sx) % sz
+            y = i // (sx * sz)
+            out[(P['x'] + x, P['y'] + y, P['z'] + z)] = pal[v]
+    return out, root
+
+
+# ====================================================================== structure nbt
+def structure_tiles(model: Model, limit=STRUCTURE_MAX):
+    """[(tile index (i, j, k), world min corner, size)] covering the build."""
+    out = []
+    n = [math.ceil(s / limit) for s in model.size]
+    for i in range(n[0]):
+        for j in range(n[1]):
+            for k in range(n[2]):
+                lo = (model.min[0] + i * limit, model.min[1] + j * limit, model.min[2] + k * limit)
+                sz = tuple(min(limit, model.max[a] - lo[a] + 1) for a in range(3))
+                out.append(((i, j, k), lo, sz))
+    return out
+
+
+def write_structure(model: Model, path_prefix, data_version=DATA_VERSION, include_air=True,
+                    limit=STRUCTURE_MAX):
+    """Write one .nbt (or one per 48-block tile). Returns [(path, corner, size)]."""
+    tiles = structure_tiles(model, limit)
+    written = []
+    for (i, j, k), lo, size in tiles:
+        pal, idx = [], {}
+        blocks = []
+        for y in range(size[1]):
+            for z in range(size[2]):
+                for x in range(size[0]):
+                    wp = (lo[0] + x, lo[1] + y, lo[2] + z)
+                    st = model.states.get(wp)
+                    if st is None:
+                        if not include_air:
+                            continue
+                        st = AIR
+                    if st not in idx:
+                        idx[st] = len(pal)
+                        pal.append(st)
+                    blocks.append({'pos': List(3, [Int(x), Int(y), Int(z)]),
+                                   'state': Int(idx[st])})
+        root = {
+            'DataVersion': Int(data_version),
+            'size': List(3, [Int(s) for s in size]),
+            'palette': List(COMPOUND, [_state_nbt(s) for s in pal]),
+            'blocks': List(COMPOUND, blocks),
+            'entities': List(COMPOUND),
+        }
+        p = f'{path_prefix}.nbt' if len(tiles) == 1 else f'{path_prefix}_tile_{i}_{j}_{k}.nbt'
+        nbt.write(p, root)
+        written.append((p, lo, size))
+    return written
+
+
+def read_structure(path):
+    """{(x, y, z) relative to the structure corner: (id, props tuple)} (air
+    left out), plus the root compound."""
+    root = nbt.read(path)
+    pal = [(e['Name'], tuple(sorted(e.get('Properties', {}).items()))) for e in root['palette']]
+    out = {}
+    for b in root['blocks']:
+        st = pal[b['state']]
+        if st[0] != 'minecraft:air':
+            out[tuple(b['pos'])] = st
+    return out, root
+
+
+# ====================================================================== geometry (viewer / obj)
+P16 = 1 / 16
+_HALF = {'+x': ((.5, 1), (0, 1)), '-x': ((0, .5), (0, 1)),
+         '+z': ((0, 1), (.5, 1)), '-z': ((0, 1), (0, .5))}
+_LIB = {'east': '+x', 'west': '-x', 'south': '+z', 'north': '-z'}
+_CCW = {v: k for k, v in CW.items()}
+
+
+def _isect(a, b):
+    return ((max(a[0][0], b[0][0]), min(a[0][1], b[0][1])),
+            (max(a[1][0], b[1][0]), min(a[1][1], b[1][1])))
+
+
+def _edge_box(side, t, y0=0.0, y1=1.0, a0=0.0, a1=1.0):
+    """Thin box of thickness t against cell side `side`, spanning a0..a1 along it."""
+    if side == '-z':
+        return (a0, y0, 0), (a1, y1, t)
+    if side == '+z':
+        return (a0, y0, 1 - t), (a1, y1, 1)
+    if side == '-x':
+        return (0, y0, a0), (t, y1, a1)
+    return (1 - t, y0, a0), (1, y1, a1)
+
+
+def state_boxes(mid, props):
+    """Axis-aligned boxes [(lo, hi)] in block units approximating a block state
+    (for the viewer and OBJ; Minecraft's own models are not used)."""
+    n = mid.split(':', 1)[-1]
+    p = dict(props)
+    f = _LIB.get(p.get('facing', ''), None)
+    if n.endswith('_slab'):
+        t = p.get('type', 'bottom')
+        return [((0, 0, 0), (1, 1, 1))] if t == 'double' else \
+            [((0, .5, 0), (1, 1, 1))] if t == 'top' else [((0, 0, 0), (1, .5, 1))]
+    if n.endswith('_stairs'):
+        top = p.get('half') == 'top'
+        shape = p.get('shape', 'straight')
+        fx = _HALF[f]
+        parts = []
+        if shape == 'straight':
+            parts = [fx]
+        else:
+            kind, lr = shape.split('_')
+            side = _CCW[f] if lr == 'left' else CW[f]
+            if kind == 'outer':
+                parts = [_isect(fx, _HALF[side])]
+            else:
+                parts = [fx, _isect(_HALF[{'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[f]],
+                                    _HALF[side])]
+        base = ((0, .5, 0), (1, 1, 1)) if top else ((0, 0, 0), (1, .5, 1))
+        y0, y1 = (0, .5) if top else (.5, 1)
+        return [base] + [((xr[0], y0, zr[0]), (xr[1], y1, zr[1])) for xr, zr in parts]
+    if n.endswith('_door'):
+        # Minecraft: the panel sits on the side opposite `facing`; open doors
+        # swing onto the hinge side
+        side = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[f]
+        if p.get('open') == 'true':
+            side = CW[f] if p.get('hinge') == 'right' else _CCW[f]
+        return [_edge_box(side, 3 / 16)]
+    if n.endswith('_trapdoor'):
+        if p.get('open') == 'true':
+            return [_edge_box({'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[f], 3 / 16)]
+        return [((0, 13 / 16, 0), (1, 1, 1))] if p.get('half') == 'top' else \
+            [((0, 0, 0), (1, 3 / 16, 1))]
+    if n.endswith('_wall') and not n.endswith(('_wall_torch', '_wall_banner')):
+        out = []
+        if p.get('up') == 'true':
+            out.append(((.25, 0, .25), (.75, 1, .75)))
+        arms = {'north': ((5 / 16, 0, 0), (11 / 16, 1, .5)), 'south': ((5 / 16, 0, .5), (11 / 16, 1, 1)),
+                'west': ((0, 0, 5 / 16), (.5, 1, 11 / 16)), 'east': ((.5, 0, 5 / 16), (1, 1, 11 / 16))}
+        for k, (lo, hi) in arms.items():
+            v = p.get(k, 'none')
+            if v != 'none':
+                h = 1 if v == 'tall' else 14 / 16
+                out.append((lo, (hi[0], h, hi[2])))
+        return out or [((.25, 0, .25), (.75, 1, .75))]
+    if n.endswith('_pane') or n == 'iron_bars':
+        out = [((7 / 16, 0, 7 / 16), (9 / 16, 1, 9 / 16))]
+        arms = {'north': ((7 / 16, 0, 0), (9 / 16, 1, 7 / 16)), 'south': ((7 / 16, 0, 9 / 16), (9 / 16, 1, 1)),
+                'west': ((0, 0, 7 / 16), (7 / 16, 1, 9 / 16)), 'east': ((9 / 16, 0, 7 / 16), (1, 1, 9 / 16))}
+        out += [arms[k] for k in arms if p.get(k) == 'true']
+        return out
+    if n.endswith('_fence'):
+        out = [((6 / 16, 0, 6 / 16), (10 / 16, 1, 10 / 16))]
+        for k, (lo, hi) in {'north': ((7 / 16, 0, 0), (9 / 16, 1, 6 / 16)),
+                            'south': ((7 / 16, 0, 10 / 16), (9 / 16, 1, 1)),
+                            'west': ((0, 0, 7 / 16), (6 / 16, 1, 9 / 16)),
+                            'east': ((10 / 16, 0, 7 / 16), (1, 1, 9 / 16))}.items():
+            if p.get(k) == 'true':
+                out += [((lo[0], 6 / 16, lo[2]), (hi[0], 9 / 16, hi[2])),
+                        ((lo[0], 12 / 16, lo[2]), (hi[0], 15 / 16, hi[2]))]
+        return out
+    if n.endswith('_fence_gate'):
+        if f in ('+z', '-z'):
+            return [((0, 5 / 16, 7 / 16), (1, 1, 9 / 16))]
+        return [((7 / 16, 5 / 16, 0), (9 / 16, 1, 1))]
+    if n in ('wall_torch', 'soul_wall_torch', 'redstone_wall_torch'):
+        w = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[f]
+        dx, dz = {'+x': (.3, 0), '-x': (-.3, 0), '+z': (0, .3), '-z': (0, -.3)}[w]
+        return [((.42 + dx, .2, .42 + dz), (.58 + dx, .85, .58 + dz))]
+    if n in ('torch', 'soul_torch', 'redstone_torch'):
+        return [((.42, 0, .42), (.58, .65, .58))]
+    if n.endswith('_wall_banner'):
+        w = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[f]
+        return [_edge_box(w, 2 / 16, -1 + 1 / 16, 1, 1 / 16, 15 / 16)]
+    if n.endswith('_banner'):
+        return [((7 / 16, 0, 7 / 16), (9 / 16, 1.9, 9 / 16)), ((1 / 16, .9, 7 / 16), (15 / 16, 1.9, 9 / 16))]
+    if n in ('lantern', 'soul_lantern'):
+        y0 = 1 / 16 if p.get('hanging') == 'true' else 0
+        return [((5 / 16, y0, 5 / 16), (11 / 16, y0 + 9 / 16, 11 / 16))]
+    if n == 'ladder':
+        w = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[f]
+        return [_edge_box(w, 2 / 16)]
+    if n.endswith('_carpet'):
+        return [((0, 0, 0), (1, 1 / 16, 1))]
+    if n.endswith('_bed'):
+        return [((0, 0, 0), (1, 9 / 16, 1))]
+    if n.endswith('chest'):
+        return [((1 / 16, 0, 1 / 16), (15 / 16, 14 / 16, 15 / 16))]
+    if n.endswith('candle'):
+        return [((7 / 16, 0, 7 / 16), (9 / 16, 6 / 16, 9 / 16))]
+    if n in ('chain', 'iron_chain'):
+        return [((7 / 16, 0, 7 / 16), (9 / 16, 1, 9 / 16))]
+    if n.endswith('_button'):
+        w = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[f]
+        return [_edge_box(w, 2 / 16, 6 / 16, 10 / 16, 5 / 16, 11 / 16)]
+    if n == 'lever':
+        return [((5 / 16, 4 / 16, 5 / 16), (11 / 16, 12 / 16, 11 / 16))]
+    if n in ('campfire', 'soul_campfire'):
+        return [((0, 0, 0), (1, 7 / 16, 1))]
+    if n in ('enchanting_table',):
+        return [((0, 0, 0), (1, 12 / 16, 1))]
+    if n in ('stonecutter',):
+        return [((0, 0, 0), (1, 9 / 16, 1))]
+    if n == 'flower_pot' or n.startswith('potted_'):
+        return [((5 / 16, 0, 5 / 16), (11 / 16, 6 / 16, 11 / 16))]
+    if n in ('cake',):
+        return [((1 / 16, 0, 1 / 16), (15 / 16, .5, 15 / 16))]
+    if n in ('bell', 'lectern', 'brewing_stand', 'grindstone', 'anvil', 'hopper',
+             'pointed_dripstone', 'nether_portal'):
+        return [((2 / 16, 0, 2 / 16), (14 / 16, 14 / 16, 14 / 16))]
+    if n in ('wheat', 'carrots', 'potatoes', 'beetroots', 'pumpkin_stem', 'nether_wart',
+             'sugar_cane') or n.endswith(('_sapling', '_tulip')) or n in (
+            'poppy', 'dandelion', 'cornflower', 'allium', 'oxeye_daisy', 'lily_of_the_valley',
+            'azure_bluet', 'blue_orchid', 'sunflower', 'amethyst_cluster'):
+        return [((3 / 16, 0, 7.5 / 16), (13 / 16, .8, 8.5 / 16)),
+                ((7.5 / 16, 0, 3 / 16), (8.5 / 16, .8, 13 / 16))]
+    if n in ('water', 'lava'):
+        return [((0, 0, 0), (1, 14 / 16, 1))]
+    return [((0, 0, 0), (1, 1, 1))]
+
+
+def _avg(arr):
+    import numpy as np
+    a = np.asarray(arr, float)
+    m = a[..., 3] > 16 if a.shape[-1] == 4 else np.ones(a.shape[:2], bool)
+    if not m.any():
+        return (150, 150, 150)
+    return tuple(int(round(v)) for v in a[..., :3][m].mean(0))
+
+
+def block_colours(libname):
+    """(top rgb, side rgb, alpha) averaged from the library's procedural
+    textures for a palette block."""
+    m = PALETTE.get(libname)
+    if m is None:
+        return (200, 60, 200), (200, 60, 200), 1.0
+    def tex(keys):
+        for k in keys:
+            try:
+                return m.texture(k)
+            except KeyError:
+                continue
+        return m.tex[next(iter(m.tex))]()
+    top = _avg(tex(['+y', 'upper', 'lower', 'all']))
+    side = _avg(tex(['+x', 'lower', 'upper', 'all']))
+    alpha = 0.45 if m.translucent else 1.0
+    return top, side, alpha
+
+
+# ====================================================================== html viewer
+def _viewer_data(model: Model, title, note):
+    pal, idx = model.palette(include_air=False)
+    first_lib = {}
+    for pos, st in model.states.items():
+        first_lib.setdefault(st, model.libname[pos])
+    entries = []
+    for st in pal:
+        mid, props = st
+        top, side, alpha = block_colours(first_lib[st])
+        boxes = state_boxes(mid, props)
+        full = boxes == [((0, 0, 0), (1, 1, 1))] and alpha == 1.0
+        item, cnt = item_count(mid, dict(props))
+        entries.append({
+            'id': mid, 'props': ','.join(f'{k}={v}' for k, v in props),
+            'item': item, 'count': cnt, 'top': top, 'side': side, 'alpha': alpha,
+            'full': full, 'boxes': [[*lo, *hi] for lo, hi in boxes],
+        })
+    blocks = []
+    for (x, y, z), st in model.states.items():
+        blocks += [x - model.min[0], y - model.min[1], z - model.min[2], idx[st]]
+    return {
+        'title': title, 'note': note, 'origin': list(model.min), 'size': list(model.size),
+        'max': list(model.max), 'palette': entries, 'blocks': blocks,
+        'total': len(model.states),
+        'unmapped': [f'{k}: {v}' for k, v in model.unmapped.items()],
+    }
+
+
+def write_html(model: Model, path, title=None, note=''):
+    tpl_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'viewer.html')
+    with open(tpl_path, encoding='utf-8') as f:
+        tpl = f.read()
+    data = _viewer_data(model, title or model.name, note)
+    js = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
+    html = tpl.replace('/*__DATA__*/null', js).replace('__TITLE__', _html_escape(title or model.name))
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(html)
+    return path
+
+
+def _html_escape(s):
+    return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+# ====================================================================== obj
+def write_obj(model: Model, path):
+    """Wavefront OBJ (+ .mtl next to it), one material per block id, in world
+    coordinates relative to the placement corner (vertex = world - corner)."""
+    base = os.path.splitext(path)[0]
+    mtl = base + '.mtl'
+    pal, _ = model.palette(include_air=False)
+    first_lib = {}
+    for pos, st in model.states.items():
+        first_lib.setdefault(st, model.libname[pos])
+    mats = {}
+    for st in pal:
+        mats.setdefault(st[0], block_colours(first_lib[st]))
+    with open(mtl, 'w') as f:
+        for mid, (top, side, alpha) in mats.items():
+            r, g, b = (c / 255 for c in side)
+            f.write(f'newmtl {mid.replace(":", "_")}\nKd {r:.3f} {g:.3f} {b:.3f}\nd {alpha:.2f}\n\n')
+    full = {st for st in pal if state_boxes(*st) == [((0, 0, 0), (1, 1, 1))]}
+    lines = [f'# {model.name}: world corner {model.min} = vertex (0, 0, 0)',
+             f'mtllib {os.path.basename(mtl)}']
+    nv = 0
+    faces = {'+x': [(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)],
+             '-x': [(0, 0, 1), (0, 1, 1), (0, 1, 0), (0, 0, 0)],
+             '+y': [(0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)],
+             '-y': [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)],
+             '+z': [(1, 0, 1), (1, 1, 1), (0, 1, 1), (0, 0, 1)],
+             '-z': [(0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0)]}
+    step = {'+x': (1, 0, 0), '-x': (-1, 0, 0), '+y': (0, 1, 0), '-y': (0, -1, 0),
+            '+z': (0, 0, 1), '-z': (0, 0, -1)}
+    cur = None
+    for pos, st in sorted(model.states.items(), key=lambda kv: kv[1][0]):
+        if st[0] != cur:
+            cur = st[0]
+            lines.append(f'usemtl {cur.replace(":", "_")}')
+        ox, oy, oz = (pos[a] - model.min[a] for a in range(3))
+        for lo, hi in state_boxes(*st):
+            for d, quad in faces.items():
+                if st in full:
+                    nb = model.states.get(tuple(pos[a] + step[d][a] for a in range(3)))
+                    if nb in full:
+                        continue
+                for c in quad:
+                    v = [lo[a] + c[a] * (hi[a] - lo[a]) for a in range(3)]
+                    lines.append(f'v {ox + v[0]:.4g} {oy + v[1]:.4g} {oz + v[2]:.4g}')
+                lines.append(f'f {nv + 1} {nv + 2} {nv + 3} {nv + 4}')
+                nv += 4
+    with open(path, 'w') as f:
+        f.write('\n'.join(lines) + '\n')
+    return path
+
+
+# ====================================================================== notes
+def placement_text(model: Model, files, structures=(), data_version=DATA_VERSION):
+    x, y, z = model.min
+    X, Y, Z = model.max
+    sx, sy, sz = model.size
+    lines = [
+        f'{model.name}: placement',
+        '',
+        f'World box: X {x}..{X}, Y {y}..{Y}, Z {z}..{Z}  (size {sx} x {sy} x {sz}: '
+        f'east-west x height x north-south)',
+        f'Placement corner (minimum X, Y, Z = north-west bottom corner): X {x}  Y {y}  Z {z}',
+        f'Blocks: {len(model.states)} (air not counted)',
+        f'Minecraft Java data version {data_version}; east = +X, south = +Z, up = +Y.',
+        '',
+        'Litematica: load the .litematic, then in the placement settings set the',
+        f'origin to X {x}, Y {y}, Z {z} (rotation none, mirror none).',
+    ]
+    if structures:
+        lines += ['', 'Structure block (vanilla): put the .nbt file(s) in',
+                  '  <world>/generated/minecraft/structures/  (name = file name without .nbt),',
+                  'place a structure block in Load mode, and set its relative position so the',
+                  'structure starts at the corner given below (the structure block itself must',
+                  'not be inside the box).']
+        for p, lo, size in structures:
+            lines.append(f'  {os.path.basename(p)}: corner X {lo[0]} Y {lo[1]} Z {lo[2]}, '
+                         f'size {size[0]} x {size[1]} x {size[2]}')
+    if model.unmapped:
+        lines += ['', 'Not exported (no Minecraft block, or an entity):']
+        lines += [f'  {k}: {v}' for k, v in sorted(model.unmapped.items())]
+    if model.notes:
+        lines += ['', 'Notes:'] + [f'  {k} (x{v})' for k, v in sorted(model.notes.items())]
+    lines += ['', 'Files:'] + [f'  {os.path.basename(f)}' for f in files]
+    return '\n'.join(lines) + '\n'
+
+
+# ====================================================================== entry point
+FORMATS = ('litematic', 'nbt', 'html', 'obj')
+
+
+def export(world: World, path_prefix, formats=('litematic', 'nbt', 'html'), placement=None,
+           name=None, author='blockrender', title=None, note='', data_version=DATA_VERSION,
+           fallback=None, include_air=True, quiet=False):
+    """Write `world` as <path_prefix>.litematic / .nbt / _viewer.html / .obj and
+    <path_prefix>_placement.txt. Returns a dict with the Model, the written files
+    and the structure tiles."""
+    for f in formats:
+        if f not in FORMATS:
+            raise ValueError(f'unknown format {f!r}; choose from {FORMATS}')
+    name = name or os.path.basename(path_prefix)
+    d = os.path.dirname(path_prefix)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    model = Model(world, placement, fallback=fallback, name=name)
+    files, tiles = [], []
+    if 'litematic' in formats:
+        files.append(write_litematic(model, path_prefix + '.litematic', author=author,
+                                     description=note, data_version=data_version))
+    if 'nbt' in formats:
+        tiles = write_structure(model, path_prefix, data_version, include_air=include_air)
+        files += [t[0] for t in tiles]
+    if 'html' in formats:
+        files.append(write_html(model, path_prefix + '_viewer.html', title=title or name,
+                                note=note))
+    if 'obj' in formats:
+        files.append(write_obj(model, path_prefix + '.obj'))
+        files.append(path_prefix + '.mtl')
+    txt = path_prefix + '_placement.txt'
+    with open(txt, 'w') as f:
+        f.write(placement_text(model, files, tiles, data_version))
+    files.append(txt)
+    if not quiet:
+        print(f'{name}: {len(model.states)} blocks, world X {model.min[0]}..{model.max[0]} '
+              f'Y {model.min[1]}..{model.max[1]} Z {model.min[2]}..{model.max[2]}, '
+              f'corner {model.min}')
+        if len(tiles) > 1:
+            print(f'  larger than {STRUCTURE_MAX}^3: structure split into {len(tiles)} tiles')
+        for k, v in sorted(model.unmapped.items()):
+            print(f'  WARNING not exported: {k} x{v}')
+        for k, v in sorted(model.notes.items()):
+            print(f'  note: {k} (x{v})')
+        for f_ in files:
+            print(f'  -> {f_}')
+    return {'model': model, 'files': files, 'tiles': tiles}
+
+
+# ====================================================================== cli
+def _find_world(ns, wanted):
+    def unwrap(v):
+        if callable(v) and not isinstance(v, type):
+            v = v()
+        if isinstance(v, tuple) and v and isinstance(v[0], World):
+            v = v[0]
+        return v if isinstance(v, World) else None
+    if wanted:
+        if wanted not in ns:
+            raise SystemExit(f'{wanted!r} not found in the scene')
+        w = unwrap(ns[wanted])
+        if w is None:
+            raise SystemExit(f'{wanted!r} is not a World or a function returning one')
+        return w
+    if callable(ns.get('build')):
+        w = unwrap(ns['build'])
+        if w is not None:
+            return w
+    for v in ns.values():
+        if isinstance(v, World):
+            return v
+    raise SystemExit('no World found; pass --world NAME')
+
+
+def _triple(s):
+    v = tuple(int(t) for t in s.replace(' ', '').split(','))
+    if len(v) != 3:
+        raise argparse.ArgumentTypeError('expected X,Y,Z')
+    return v
+
+
+def info(path):
+    """Short text summary of a .litematic or .nbt file."""
+    if path.endswith('.litematic'):
+        blocks, root = read_litematic(path)
+        meta = root['Metadata']
+        head = (f'{path}: litematic v{root["Version"]}, data version {root["MinecraftDataVersion"]}, '
+                f'{meta["Name"]!r}, size {meta["EnclosingSize"]}, {len(blocks)} blocks')
+    else:
+        blocks, root = read_structure(path)
+        head = (f'{path}: structure, data version {root["DataVersion"]}, size {list(root["size"])}, '
+                f'{len(blocks)} blocks')
+    c = Counter(st[0] for st in blocks.values())
+    return head + '\n' + '\n'.join(f'  {n:5d}  {k}' for k, n in c.most_common())
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='python -m blockrender.export', description=__doc__.split('\n')[0])
+    ap.add_argument('scene', nargs='?', help='scene .py file defining a World')
+    ap.add_argument('--world', help='World variable or function in the scene (default: build())')
+    ap.add_argument('--out', help='output path prefix (default out/<scene name>)')
+    ap.add_argument('--formats', default='litematic,nbt,html',
+                    help=f'comma list from {",".join(FORMATS)}')
+    ap.add_argument('--offset', type=_triple, default=(0, 0, 0),
+                    help='dx,dy,dz added to library coordinates to get world coordinates')
+    ap.add_argument('--rotate', type=int, default=0, help='quarter turns clockwise seen from above')
+    ap.add_argument('--mirror-x', action='store_true', help='mirror library x before rotating')
+    ap.add_argument('--name', help='schematic / region name')
+    ap.add_argument('--author', default='blockrender')
+    ap.add_argument('--data-version', type=int, default=DATA_VERSION)
+    ap.add_argument('--fallback', help='Minecraft id for unmapped blocks (default: leave out)')
+    ap.add_argument('--no-air', action='store_true', help='leave air out of the .nbt')
+    ap.add_argument('--info', metavar='FILE', help='decode a .litematic / .nbt and print a summary')
+    a = ap.parse_args(argv)
+    if a.info:
+        print(info(a.info))
+        return 0
+    if not a.scene:
+        ap.print_help()
+        return 2
+    scene = os.path.abspath(a.scene)
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = os.path.abspath(a.out) if a.out else None
+    os.chdir(root)
+    sys.path.insert(0, os.path.dirname(scene))
+    ns = runpy.run_path(scene, run_name='__export__')
+    w = _find_world(ns, a.world)
+    out = out or os.path.join('out', os.path.splitext(os.path.basename(scene))[0])
+    export(w, out, formats=tuple(f.strip() for f in a.formats.split(',') if f.strip()),
+           placement=Placement(a.offset, a.rotate, a.mirror_x), name=a.name,
+           author=a.author, data_version=a.data_version, fallback=a.fallback,
+           include_air=not a.no_air)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
