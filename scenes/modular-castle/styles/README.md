@@ -92,6 +92,7 @@ from the ward, so nothing else changes.
 | curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` |
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
 | seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
+| tower houses | `buildings/tall_tower_house.json`, `short_tower_house.json` | tower_house / `crow_stepped` | tall: 1,703 blocks against `kit.tower_house(TALL)`, alone and in the ward (20,058); short: 1,144 / 1,145 (door `-z` / `-x`) against `kit.tower_house(SHORT)` |
 | pads and lanes | ward `pads` | - | 8,132 blocks against `vision.plot_pads` / `paint_lanes`; the whole ring ward (18,355 blocks) and its files byte-identical |
 
 `Ward.assemble()` builds the ward as `vision.build()` lays it out on level

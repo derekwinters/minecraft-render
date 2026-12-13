@@ -415,3 +415,110 @@ def pad(c, x0, x1, z0, z1, ground=None, top='pad', fill='base', edge=None, retai
             c.fill(x, min(gr, 0) - 1, z, x, -2, z, fill)
             rim = x in (x0, x1) or z in (z0, z1)
             c.put(x, -1, z, (edge or top) if rim else top)
+
+
+# ---------------------------------------------------------------- steep roofs, spires
+def steep_gable(c, x0, x1, z0, z1, y, axis, gable='wall', eaves=0, verge=0, crow=None,
+                cap='roof', stairs='roof_stairs'):
+    """Steep roof (two rows per step) over x0..x1, z0..z1 from y (kit.steep_gable).
+    axis = ridge direction. Gable ends are the `gable` role; with verge > 0
+    the roof runs past the gables; with eaves > 0 it hangs past the side
+    walls. crow = role for crow steps on the gables. Returns the y just above
+    the ridge."""
+    if axis == 'x':
+        lo, hi, a0, a1 = z0, z1, x0, x1
+
+        def at(u, yy, v):
+            return (v, yy, u)
+        up, dn = '+z', '-z'
+    else:
+        lo, hi, a0, a1 = x0, x1, z0, z1
+
+        def at(u, yy, v):
+            return (u, yy, v)
+        up, dn = '+x', '-x'
+    top = y
+    for i in range(-eaves, (hi - lo) // 2 + 1):
+        lft, rgt = lo + i, hi - i
+        if lft > rgt:
+            break
+        rows = [(y + 2 * i + 1, True)] if i < 0 else [(y + 2 * i, False), (y + 2 * i + 1, True)]
+        for yy, stair_row in rows:
+            top = max(top, yy + 1)
+            for v in range(a0 - verge, a1 + verge + 1):
+                on_gable = v in (a0, a1) and not verge and lo <= lft
+                for u, f in ((lft, up), (rgt, dn)):
+                    if on_gable:
+                        c.put(*at(u, yy, v), gable)
+                    elif lft == rgt or not stair_row:
+                        c.put(*at(u, yy, v), cap)
+                    else:
+                        c.put(*at(u, yy, v), stairs, facing=f)
+                if v in (a0, a1):
+                    for u in range(max(lft + 1, lo), min(rgt - 1, hi) + 1):
+                        c.put(*at(u, yy, v), gable)
+    if crow:
+        for v in (a0, a1):
+            for u in range(lo, hi + 1):
+                d = min(u - lo, hi - u)
+                yy = y + 2 * d + 2
+                if yy <= top:
+                    c.put(*at(u, yy, v), crow)
+    return top
+
+
+def spire(c, x0, x1, z0, z1, y, stairs='roof_stairs', cap='roof', steep=2, finial='fence'):
+    """Steep pyramid: each stair ring repeated `steep` times with solid fill
+    under it, a cap and a finial (castle_site.spire). Returns the top y."""
+    yy = y
+    while x1 - x0 >= 2 and z1 - z0 >= 2:
+        for k in range(steep):
+            last = k == steep - 1
+            for x in range(x0, x1 + 1):
+                for z in range(z0, z1 + 1):
+                    edge = x in (x0, x1) or z in (z0, z1)
+                    if not edge:
+                        c.put(x, yy, z, cap)
+                    elif last:
+                        f = ('+z' if z == z0 else '-z' if z == z1 else
+                             '+x' if x == x0 else '-x')
+                        if x in (x0, x1) and z in (z0, z1):
+                            f = '+z' if z == z0 else '-z'
+                        c.put(x, yy, z, stairs, facing=f)
+                    else:
+                        c.put(x, yy, z, cap)
+            yy += 1
+        x0, x1, z0, z1 = x0 + 1, x1 - 1, z0 + 1, z1 - 1
+    c.fill(x0, yy, z0, x1, yy, z1, cap)
+    c.put((x0 + x1) // 2, yy + 1, (z0 + z1) // 2, finial)
+    return yy + 1
+
+
+def turret(c, x0, z0, y0, size, h, crown_rows, corbel='accent_b_stairs', head='accent_a',
+           role='wall'):
+    """Corbelled corner turret size x size from (x0, z0), walls y0..y0+h-1
+    on a corbel ring at y0 - 1, the top crown_rows in `head`, two windows and
+    a spire (kit.turret)."""
+    x1, z1 = x0 + size - 1, z0 + size - 1
+    course(c, x0 + 1, x1 - 1, z0 + 1, z1 - 1, y0 - 1, corbel, skip_taken=False)
+    c.put(x0 + 1, y0 - 1, z0 + 1, role)
+    shell(c, x0, x1, z0, z1, y0, y0 + h - 1, role)
+    for y in range(y0 + h - crown_rows, y0 + h):
+        for x, z in perimeter(x0, x1, z0, z1):
+            c.put(x, y, z, head)
+    c.put(x0 + 1, y0 + 2, z0, 'glass')
+    c.put(x0, y0 + 2, z0 + 1, 'glass', axis='z')
+    spire(c, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y0 + h, 'roof_stairs', 'roof', steep=2)
+
+
+def door_pair(c, x, y, z, along, facing, hinges=('left', 'right'), lintel='feature'):
+    """Double door at (x, y, z) and the next cell along `along` ('x' or 'z'),
+    the wall opening cleared, a lintel row over it."""
+    cells = [(x, z), (x + 1, z)] if along == 'x' else [(x, z), (x, z + 1)]
+    (ax, az), (bx, bz) = cells
+    c.clear(ax, y, az, bx, y + 1, bz)
+    for (cx, cz), h in zip(cells, hinges):
+        c.door(cx, y, cz, 'door', facing=facing, hinge=h)
+    for cx, cz in cells:
+        c.put(cx, y + 2, cz, lintel)
+    return cells

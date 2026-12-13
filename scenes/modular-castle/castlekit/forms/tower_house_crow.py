@@ -1,0 +1,110 @@
+"""Tower house form 'crow_stepped' (kit.tower_house): a stone tower house
+with its accents on the QUOINS and the CROWN.
+
+W x D walls `storeys` storeys of the style high (storeys walk at k *
+storey; the top crown_rows wall rows are the garret floor), floor slabs,
+a base course; long / short quoins (quoin_rows each) in accent A up to the
+corbel course; windows on every upper storey (front and back at x0 + 2 and
+x1 - 2, the sides flanking the chimney breast in the +x wall), slits on the
+ground floor; a 2-wide door in the front ('-z', centred) or in the left side
+wall ('-x', front half); corbelled turrets on the chosen corners; the crown
+(a B corbel course, then the top rows in A); two banners on the front; a
+steep crow-stepped roof along `axis` with garret windows in the gables that
+do not carry the chimney; the chimney stack over the breast in the +x wall.
+
+Frame: the plot's own (x, z from the plot's -x / -z corner), y 0 = the
+walking level; the tower's corner sits at `offset`."""
+from .. import parts as P
+
+KIND = 'tower_house'
+NAME = 'crow_stepped'
+
+
+def _box(m):
+    x0, z0 = m['offset']
+    return x0, x0 + m['width'] - 1, z0, z0 + m['depth'] - 1
+
+
+def footprint(m, p):
+    x0, x1, z0, z1 = _box(m)
+    return (x0 - 1, x1 + 1, z0 - 1, z1 + 1)
+
+
+def build(c, m, p):
+    W, D, n = m['width'], m['depth'], m['storeys']
+    H = n * p.storey
+    CR, QR, CW = m['crown_rows'], m['quoin_rows'], m['chimney_w']
+    x0, x1, z0, z1 = _box(m)
+    g = 0
+    top = g + H - 1
+    P.shell(c, x0, x1, z0, z1, g, top, 'wall')
+    for k in range(1, n + 1):                              # 2-thick floor slabs
+        P.floor_slabs(c, x0, x1, z0, z1, p.slab_rows(k), 'floor')
+    P.band(c, x0, x1, z0, z1, g, 'base')
+    for i, x in enumerate((x0, x1)):                       # quoins, long / short
+        for j, z in enumerate((z0, z1)):
+            dx, dz = (1 if i == 0 else -1), (1 if j == 0 else -1)
+            for y in range(g + 1, top - CR):
+                k = ((y - g) // QR) % 2
+                for q in [(x, y, z), (x + dx, y, z) if k == 0 else (x, y, z + dz)]:
+                    c.put(*q, 'accent_a')
+    zc = z0 + D // 2                                       # chimney breast in the +x wall
+    chim_z = list(range(zc - CW + 1, zc + 1))
+    side_z = (zc - CW, zc + 1)
+    xm = x0 + W // 2
+    for k in range(1, n):
+        y = p.floor_level(k) + p.win_up
+        for x in (x0 + 2, x1 - 2):
+            P.window(c, x, y, z0, h=p.win_h)
+            P.window(c, x, y, z1, h=p.win_h)
+        for z in side_z:
+            P.window(c, x0, y, z, h=p.win_h, axis='z')
+            P.window(c, x1, y, z, h=p.win_h, axis='z')
+    for z in side_z:
+        P.slit(c, x0, g + p.win_up, z, h=p.win_h)
+        P.slit(c, x1, g + p.win_up, z, h=p.win_h)
+    if m['door'] == '-z':
+        P.door_pair(c, xm - 1, g, z0, 'x', '-z', ('left', 'right'))
+        P.torch(c, xm - 2, g + 2, z0 - 1, '+z')
+        P.torch(c, xm + 1, g + 2, z0 - 1, '+z')
+        door_pt = (xm, g + 1, z0)
+    else:                                                  # '-x': left side wall
+        dz0 = z0 + 1
+        P.door_pair(c, x0, g, dz0, 'z', '-x', ('right', 'left'))
+        P.torch(c, x0 - 1, g + 2, dz0 + 2, '+x')
+        door_pt = (x0, g + 1, dz0 + 1)
+    feet = {'fl': (x0 - 1, z0 - 1), 'fr': (x1 - 1, z0 - 1),
+            'bl': (x0 - 1, z1 - 1), 'br': (x1 - 1, z1 - 1)}
+    for t in m['turrets']:
+        P.turret(c, *feet[t], top - 3, m['turret'], m['turret_h'], CR)
+    P.course(c, x0, x1, z0, z1, top - CR, 'accent_b_stairs')     # crown
+    for y in range(top - CR + 1, top + 1):
+        for x, z in P.perimeter(x0, x1, z0, z1):
+            if c.is_role(x, y, z, 'wall') or c.is_role(x, y, z, 'accent_a'):
+                c.put(x, y, z, 'accent_a')
+    P.banner(c, xm - 1, top - 3, z0 - 1, '+z')
+    P.banner(c, xm, top - 3, z0 - 1, '+z')
+    ridge = P.steep_gable(c, x0, x1, z0, z1, top + 1, m['axis'], 'wall', crow='wall')
+    gables = [('z', z0), ('z', z1)] if m['axis'] == 'z' else [('x', x0)]
+    for ax, v in gables:
+        if ax == 'z':
+            for x in (xm - 1, xm):
+                P.window(c, x, top + 2, v, h=p.win_h)
+        else:
+            for z in (zc - 1, zc):
+                P.window(c, v, top + 2, z, h=p.win_h, axis='z')
+    cx = x1 - 1
+    for cz in chim_z:
+        c.fill(cx, top + 1, cz, cx, ridge + 1, cz, 'wall')
+        c.put(cx, ridge + 2, cz, 'trim_slab')
+    return dict(
+        footprint=footprint(m, p), at=(x0 + W / 2, top - 4, z0), top=top, ridge=ridge,
+        box=(x0, x1, z0, z1), g=g, door=door_pt, chimney=(cx, chim_z[0], chim_z[-1]),
+        side_z=side_z,
+        accents=[('Quoins ({A})', (x0, g + 6.5, z0), 'left'),
+                 ('Crown = garret floor, top 2 rows ({A})', (x0 + W / 2, top + 0.5, z0), 'right'),
+                 ('Turret heads ({A})', (x1 + 0.5, top + 1.5, z0 - 1), 'right'),
+                 ('Corbel course ({B})', (x0 + 3.5, top - CR + 0.7, z0 - 1), 'right'),
+                 ('Chimney stack, +x wall', (cx + 0.5, ridge + 1.5, chim_z[0]), 'right'),
+                 ('Crow-stepped slate roof', (x0 + W / 2, ridge - 3, z0 + D / 2), 'left'),
+                 ('Stone body + cobble base', (x1 - 1.5, g + 3.5, z0), 'right')])

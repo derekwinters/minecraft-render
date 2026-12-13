@@ -46,6 +46,8 @@
     {"id": "corner_fr", "spec": "corner_tower", "walls": [["front", "end"], ["right", "start"]], "colourway": "dark"},
     {"id": "corner_br", "spec": "corner_tower", "walls": [["right", "end"], ["back", "end"]], "colourway": "light"},
     {"id": "corner_bl", "spec": "corner_tower", "walls": [["back", "start"], ["left", "end"]], "colourway": "dark"},
+    {"id": "tall", "spec": "tall_tower_house", "plots": [[2, 2]],
+     "_plots": "drawn in place in the plot's frame (vision.build: kit.tower_house into the ward)"},
     {"id": "stable", "spec": "stable", "plots": [[3, 0], [3, 1]], "standalone": true,
      "_standalone": "drawn and weathered in the module's own frame, then set on its plots with the low border blocks trimmed (vision.put_module)"}
   ]

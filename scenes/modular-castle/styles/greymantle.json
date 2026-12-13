@@ -136,6 +136,25 @@
         }
       }
     },
+    "tower_house": {
+      "default": "crow_stepped",
+      "options": {
+        "crow_stepped": {
+          "offset": {"value": [4, 3], "source": "ESTIMATE", "note": "kit TOWER_OFF: the tower's corner inside its plot (x, z)"},
+          "width": {"value": 8, "source": "ESTIMATE", "note": "kit TALL W"},
+          "depth": {"value": 10, "source": "ESTIMATE", "note": "kit TALL D"},
+          "storeys": {"value": 4, "source": "agreed", "note": "kit TALL: 24 wall rows"},
+          "axis": {"value": "z", "source": "ESTIMATE", "note": "ridge direction"},
+          "turrets": {"value": ["fl", "fr", "bl"], "source": "ESTIMATE", "note": "corbelled turrets on these corners"},
+          "door": {"value": "-z", "source": "CODE", "note": "'-z' front, centred; '-x' left side wall, front half"},
+          "turret": {"value": 3, "source": "ESTIMATE", "note": "turret 3 x 3"},
+          "turret_h": {"value": 6, "source": "ESTIMATE", "note": "turret walls, rows from wall head - 3"},
+          "crown_rows": {"value": 2, "source": "agreed", "note": "crown = top 2 wall rows = the garret floor slab"},
+          "quoin_rows": {"value": 3, "source": "ESTIMATE", "note": "rows per quoin stone: half a storey"},
+          "chimney_w": {"value": 2, "source": "agreed", "note": "stack 1 x 2 over the breast in the +x wall"}
+        }
+      }
+    },
     "stable": {
       "default": "stable_paddock",
       "options": {

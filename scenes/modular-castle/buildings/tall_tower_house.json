@@ -1,0 +1,22 @@
+{
+  "_about": [
+    "The v10 ward's tall tower house (kit.tower_house with kit.TALL) on plot (2, 2).",
+    "Values left out come from the style's crow_stepped defaults (= kit.TALL)."
+  ],
+  "type": "tower_house",
+  "title": "Tall tower house",
+  "form": "crow_stepped",
+  "colourway": {
+    "value": "light",
+    "source": "CODE",
+    "note": "vision.py CW['tall']"
+  },
+  "measurements": {
+    "door": {
+      "value": "-z",
+      "source": "CODE",
+      "note": "vision.build: door onto the lane in front"
+    }
+  },
+  "roles": {}
+}

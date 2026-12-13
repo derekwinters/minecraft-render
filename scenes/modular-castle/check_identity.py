@@ -165,10 +165,50 @@ def _ring():
         w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS, 'ward: pads + ring + lanes')
 
 
+def spec_alone(name, origin, colourway=None, **over):
+    """A building spec drawn on its own at `origin` (ward frame) with the
+    ward's style, weathered: for buildings not placed in the ward file."""
+    from castlekit import Canvas
+    from castlekit.ward import Building
+    ward = Ward(WARD)
+    b = Building(name, ward.style, None, colourway)
+    w = World()
+    b.form.build(Canvas(w, origin, 0, b.roles), dict(b.m, **over), ward.style.p)
+    ward.style.weather(w)
+    return w
+
+
+def _tower_house():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+    x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
+
+    def tall(w, g):
+        return K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL, door='-z')
+    w0 = World()
+    tall(w0, V.PAD_G)
+    K.weather(w0)
+    ward = Ward(WARD)
+    w1, own, _, _ = ward.build(ids=['tall'])
+    sels = [('tall tower house alone (kit.tower_house)', w0, sub(w1, own['tall']), True)]
+    w2, k2 = old_ward([('tall', tall)])
+    w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['tall'])
+    sels += ward_sels(w2, k2, w3, k3, ['tall'], 'ward: pads + ring + tall + lanes')
+    for door in ('-z', '-x'):                       # the short tower house, both doors
+        w4 = World()
+        K.tower_house(w4, 0, 0, 0, K.PALETTES['dark'], K.SHORT, door=door)
+        K.weather(w4)
+        sels.append((f'short tower house, door {door}', w4,
+                     spec_alone('short_tower_house', (0, 0, 0), door=door), False))
+    return GE.placement(), ward.placement(), sels
+
+
 CHECKS = {
     'gatehouse': _gatehouse,
     'stable': _stable,
     'ring': _ring,
+    'tower_house': _tower_house,
 }
 
 

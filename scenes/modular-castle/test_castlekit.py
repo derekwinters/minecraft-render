@@ -40,6 +40,9 @@ class TestLayers(unittest.TestCase):
         # pads 8132, curtain 5900, gatehouse in the ward 1112, seams 257, corners 610
         self._identical('ring', 8132, 5900, 1112, 257, 610, 18355)
 
+    def test_tower_houses_identical_to_kit(self):
+        self._identical('tower_house', 1703, 20058, 1144, 1145)
+
     def test_module_export_unchanged(self):
         import contextlib
         import io
