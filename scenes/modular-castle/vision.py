@@ -250,11 +250,12 @@ FARM = ('crop', 24, -2, 4, 'dark')  # farm_kit module outside the front-left, by
 PUSH_SIDE = 'left'          # spec growth: push one side out ...
 PUSH = 2 * PLOT             # ... by 2 plots (32)
 STAKE_EVERY = 8
-RAMP_W = 3
+RAMP_W = K.ARCH_W              # approach ramp as wide as the gate passage (v2: 4)
 TREES = [(-14, 4), (-6, -2), (8, 2), (44, -4), (84, 2), (98, 6), (104, 20), (102, 44),
          (104, 70), (100, 96), (84, 104), (60, 106), (30, 104), (6, 100), (-16, 96),
          (-17, 80), (-8, 10), (96, -3), (104, 102), (14, 104)]
-COURT_PATH_X = (6, 8)       # main route: gate passage straight back through the court
+COURT_PATH_X = (6, 5 + K.ARCH_W)   # main route: gate passage straight back through the court
+                            # (plot-local x; v2: 6..9 = the 4-wide passage)
 
 # ---------------------------------------------------------------- render settings
 SCALE = 16                  # px per block, main and rear views
@@ -669,7 +670,7 @@ def court_plot(w, ground, info):
     hitching rail, the 3-wide main route from the passage to the lane)."""
     g = plot_g(*GATE_PLOT)
     gz1 = info['gate']['box'][3]
-    for lx, lz in ((3, 5), (11, 5), (3, 12), (11, 12)):
+    for lx, lz in ((3, 5), (12, 5), (3, 12), (12, 12)):    # symmetric about the gate (v2)
         x, z = M2W('court', lx, lz)
         K.lantern_post(w, x, g, z)
     K.stores(w, *M2W('court', 2, 8), g, ['Bh', 'hb', 'B.'])
@@ -679,7 +680,7 @@ def court_plot(w, ground, info):
         w.put(x, g, z, 'oak_fence')
     x0, _ = M2W('court', COURT_PATH_X[0], 0)
     zl = usable_box('court')[3]
-    S.path(w, ground, [(x0, gz1 + 1), (x0, zl - 1)], width=3)
+    S.path(w, ground, [(x0, gz1 + 1), (x0, zl - 1)], width=COURT_PATH_X[1] - COURT_PATH_X[0] + 1)
     return dict(path=(x0 + 1.5, g, zl - 3.5))
 
 

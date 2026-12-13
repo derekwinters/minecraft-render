@@ -176,13 +176,14 @@ def site_boxes():
     add('gate', 'Gatehouse footprint (body + flanking towers)', gb)
     cx0, cz0 = V.gate_cell()
     bz0 = cz0 + K.GATE_FRONT
-    add('gate_body', 'Gatehouse body (13 x 7)', (gb[0], gb[1], bz0, gb[3]))
-    xm = (gb[0] + gb[1]) // 2
-    add('passage', 'Gate passage (3 wide)', (xm - K.ARCH_W // 2, xm + K.ARCH_W // 2, bz0, gb[3]))
+    add('gate_body', f'Gatehouse body ({K.GATE_W} x {K.GATE_D})', (gb[0], gb[1], bz0, gb[3]))
+    ax0 = gb[0] + (K.GATE_W - K.ARCH_W) // 2
+    add('passage', f'Gate passage ({K.ARCH_W} wide)', (ax0, ax0 + K.ARCH_W - 1, bz0, gb[3]))
     add('gate_plot', 'Gate plot (2, 0) = the gate chunk', DESIGN_PLOT)
     add('gate_usable', 'Gate plot usable area (12 x 12)', V.usable_box('court'))
     ub = V.usable_box('court')
-    add('spill', 'Gatehouse spill into the lane', (gb[0], ub[0] - 1, ub[2], gb[3]))
+    if gb[0] < ub[0]:                            # none since v2 (12-wide body = usable width)
+        add('spill', 'Gatehouse spill into the lane', (gb[0], ub[0] - 1, ub[2], gb[3]))
     return out
 
 

@@ -94,9 +94,10 @@ notes: `vision_notes.md`. Placement and every size not quoted are ESTIMATE.
   (world 56): 4 wide (u 54..57 = the 2 + 2 borders of the lane it closes),
   projecting 2 (d -2..3), 2 storeys, deck g+12. In borders only. The front
   is split by the gatehouse instead. Largest gaps: front 40, sides 32.
-- **Gatehouse** centred on the gate plot (2, 0): body x 57..69, z 19..27,
-  passage x 62..64; inner rows z 26..28 count as the gate plot's building.
-  Spill: 2 columns (x 57, z 26..27) in the gate plot's west lane.
+- **Gatehouse** centred on the gate plot (2, 0) (v2: centre line between
+  x 63 | 64): body x 58..69 (12 wide = the plot's usable width), z 19..27,
+  passage x 62..65 (4 wide, USER); inner rows z 26..28 count as the gate
+  plot's building. No lane spill (the 13-wide v1 body put x 57 in the lane).
 - **8 plots built, 8 open.** Open plots are staked (oak fence posts at the
   usable corners, dashed dirt-path edge) and labelled with a suggestion.
 
@@ -447,21 +448,21 @@ z 0). Local x and z from that cell.
 
 | Item | Value |
 |---|---|
-| Body | 13 (x) x 7 (z), at x 1..13, z -1..5: front 1 row outside the curtain's field face, the body back into the ward |
+| Body | 12 (x) x 7 (z), at x 2..13, z -1..5: front 1 row outside the curtain's field face, the body back into the ward. Symmetric about the line between x 7 and 8 (v2; v1 was 13 wide at x 1..13) |
 | Body walls | 12 rows, y 0..11 (2 storeys) |
 | Storeys / walking levels | 0 (gate passage and guard rooms), 6 (upper floor = the wall walk's level); roof deck at 12 |
 | Slabs | 4..5 (the ceiling of the gate passage), 10..11 (the roof deck) |
-| Flanking towers | 3 wide, x 1..3 and x 11..13, z -3..-1 (projecting 3 outside the field face, 2 in front of the body). Walls y 0..17, deck at 18: one storey above the body |
-| Wall walk doors | both side walls (x 1, x 13) at z 1..2, y 6..8: the walk enters the upper floor |
-| Gate passage | x 6..8 (3 wide), y 0..3 (4 tall = the ground storey's clear rows), through z -1..5 |
-| Arch (A) | jambs x 5 and 9 at y 1..4; head y 4 across x 6..8; tip at x 7, y 5; keystone (chiseled) at x 7, y 4; on both faces (z -1 and z 5) |
-| Springers (B) | x 6 and 8 at y 3, on both faces |
-| Portcullis | iron bars, raised: row y 3 at z 0, plus x 7 y 3 on each face |
-| Windows, storey 1 | front and back (z = -1, z = 5) at x 5 and 9, rows 7..8, lintel 9 |
-| Tower slits | each tower: front face (x 2 or x 12, z -3) and outer side face (x 1 or x 13, z -2), rows 1..2, 7..8, 13..14 |
-| Machicolations (A) | corbel ring one block out: body at y 11, towers at y 17. Stone parapet one row above, merlons one row above that |
-| Roof | hipped slate roof inside the body parapet, over x 1..13, z 0..5, from y 12 |
-| Banners | over the gate, front and back (z -2, z 6), x 7, y 9 |
+| Flanking towers | 3 wide, x 2..4 and x 11..13, z -3..-1 (projecting 3 outside the field face, 2 in front of the body). Walls y 0..17, deck at 18: one storey above the body |
+| Wall walk doors | both side walls (x 2, x 13) at z 1..2, y 6..8: the walk enters the upper floor |
+| Gate passage | x 6..9 (4 wide, USER v2: centred between two blocks), y 0..3 (4 tall = the ground storey's clear rows), through z -1..5 |
+| Arch (A) | jambs x 5 and 10 at y 1..4; head y 4 across x 6..9; tip pair at x 7..8, y 5; keystone pair (chiseled) at x 7..8, y 4; on both faces (z -1 and z 5) |
+| Springers (B) | x 6 and 9 at y 3, on both faces |
+| Portcullis | iron bars, raised: row y 3 at z 0 (x 6..9), plus x 7..8 y 3 on each face |
+| Windows, storey 1 | front and back (z = -1, z = 5) at x 5 and 10 (over the jambs), rows 7..8, lintel 9 |
+| Tower slits | each tower: front face (x 3 or x 12, z -3) and outer side face (x 2 or x 13, z -2), rows 1..2, 7..8, 13..14 |
+| Machicolations (A) | corbel ring one block out: body at y 11, towers at y 17. Stone parapet one row above, merlons one row above that, counted from each corner so every edge is mirror-symmetric (2-wide merlon over the centre) |
+| Roof | hipped slate roof inside the body parapet, over x 2..13, z 0..5, from y 12 |
+| Banners | a pair over the gate, front and back (z -2, z 6), x 7 and 8, y 9 |
 
 ### Great hall (`kit.great_hall`)
 

@@ -153,8 +153,12 @@ QUOIN_ROWS = 3              # rows per quoin stone: half a storey, so long / sho
 CHIMNEY_W = 2               # stack 1 (x) by 2 (z), over the chimney breast inside the
                             # +x wall (agreed: +x side wall of both tower houses)
 
-GATE_W, GATE_D = 13, 7      # gatehouse body (x by z)
-GATE_X = 1                  # body x local 1..13, so the passage is local 6..8 (spec)
+GATE_W, GATE_D = 12, 7      # gatehouse body (x by z). Width 12 (v2, was 13): DERIVED from the
+                            # USER's 4-wide opening centred between two blocks (an even
+                            # passage needs an even body to stay symmetric) and = the gate
+                            # plot's 12-wide usable area, so nothing spills into the lanes
+GATE_X = 2                  # DERIVED: body x local 2..13 = the plot's usable columns; centre
+                            # line between local 7 | 8 (the plot's and the chunk's centre)
 GATE_FRONT = -1             # spec: body front 1 row outside the curtain's field face
 GATE_PROJECT = 3            # spec: flanking towers project 3 outside the field face
                             # (2 in front of the body front)
@@ -162,7 +166,9 @@ GATE_STOREYS = 2            # agreed: 2 storeys
 GATE_H = GATE_STOREYS * STOREY   # body wall rows = 12; roof deck walks at g + 12
 GATE_TOWER = 3              # flanking towers 3 wide ...
 GATE_TOWER_UP = STOREY      # ... one whole storey taller than the body (deck g + 18)
-ARCH_W, ARCH_H = 3, CLEAR   # gate passage 3 wide, 4 tall (= the ground storey's clear rows)
+ARCH_W, ARCH_H = 4, CLEAR   # USER (v2): gate opening 4 wide, centred between two blocks;
+                            # 4 tall (= the ground storey's clear rows, unchanged)
+assert (GATE_W - ARCH_W) % 2 == 0, 'passage and body widths must have the same parity'
 
 HALL_L, HALL_D = 13, 8      # great hall (x by z), at cell (1, 1)
 HALL_H = 2 * STOREY         # agreed: one double-height storey, 12 wall rows
@@ -458,7 +464,11 @@ def gatehouse(w, cx0, cz0, g, p):
     bz1 = bz0 + GATE_D - 1
     tz0 = cz0 - GATE_PROJECT            # flanking towers' front face
     T = g + GATE_H - 1                  # top wall row; the roof deck walks at g + 12
+    # symmetric about the body's centre line: for an even width it runs
+    # BETWEEN the two middle columns (mid = both), for an odd one through mid
     xm = (x0 + x1) // 2
+    mid = sorted({xm, x0 + x1 - xm})
+    xc = (x0 + x1 + 1) / 2              # the centre line itself (block edge if even)
     S.box(w, x0, x1, bz0, bz1, g, T, BODY)
     for k in range(1, GATE_STOREYS + 1):                   # 2-thick slabs: upper
         for y in slab_rows(g, k):                          # floor and roof deck
@@ -480,34 +490,42 @@ def gatehouse(w, cx0, cz0, g, p):
     walk = g + WALL_WALK
     for xs in (x0, x1):
         w.clear(xs, walk, cz0 + 1, xs, walk + WALK_DOOR_H - 1, cz0 + 2)
-    # gate passage through the body
-    ax0, ax1 = xm - ARCH_W // 2, xm + ARCH_W // 2
+    # gate passage through the body, ARCH_W wide on the centre line
+    ax0 = x0 + (GATE_W - ARCH_W) // 2
+    ax1 = ax0 + ARCH_W - 1
     w.clear(ax0, g, bz0, ax1, g + ARCH_H - 1, bz1)
     for z in range(bz0, bz1 + 1):
-        w.put(ax0 - 1, g + ARCH_H, z, BODY)
+        for x in (ax0 - 1, ax1 + 1):
+            w.put(x, g + ARCH_H, z, BODY)
     for zf, out in ((bz0, -1), (bz1, 1)):
-        # voussoirs: the ring round the opening, plus a pointed tip
+        # voussoirs: jambs, the head row over the opening, a pointed tip
+        # over the centre (1 block for an odd passage, a pair for an even one)
         ringc = [(ax0 - 1, y) for y in range(g + 1, g + ARCH_H + 1)] + \
                 [(ax1 + 1, y) for y in range(g + 1, g + ARCH_H + 1)] + \
-                [(x, g + ARCH_H) for x in range(ax0, ax1 + 1)] + [(xm, g + ARCH_H + 1)]
+                [(x, g + ARCH_H) for x in range(ax0, ax1 + 1)] + \
+                [(x, g + ARCH_H + 1) for x in mid]
         for x, y in ringc:
             w.put(x, y, zf, a['full'])
-        w.put(xm, g + ARCH_H, zf, FEATURE)                     # keystone
+        for x in mid:
+            w.put(x, g + ARCH_H, zf, FEATURE)                  # keystone(s)
         # springers (secondary) round the top corners of the opening
         w.put(ax0, g + ARCH_H - 1, zf, b['stairs'], facing='-x', half='top')
         w.put(ax1, g + ARCH_H - 1, zf, b['stairs'], facing='+x', half='top')
-        w.put(xm, g + ARCH_H - 1, zf, BARS)
+        for x in range(ax0 + 1, ax1):                          # portcullis teeth
+            w.put(x, g + ARCH_H - 1, zf, BARS)
         w.put(ax0 - 1, g + 2, zf + out, 'torch', wall='+z' if out < 0 else '-z')
         w.put(ax1 + 1, g + 2, zf + out, 'torch', wall='+z' if out < 0 else '-z')
     for x in range(ax0, ax1 + 1):                               # raised portcullis
         w.put(x, g + ARCH_H - 1, bz0 + 1, BARS)
-    # upper floor windows and a banner over the gate (front and back)
+    # upper floor windows over the jambs and banner(s) over the gate's
+    # centre (front and back)
     yw = floor_level(g, 1) + WIN_UP
     for zf in (bz0, bz1):
-        for x in (xm - 2, xm + 2):
+        for x in (ax0 - 1, ax1 + 1):
             window(w, x, yw, zf, h=WIN_H)
-    banner(w, xm, yw + WIN_H, bz0 - 1, '+z')
-    banner(w, xm, yw + WIN_H, bz1 + 1, '-z')
+    for x in mid:
+        banner(w, x, yw + WIN_H, bz0 - 1, '+z')
+        banner(w, x, yw + WIN_H, bz1 + 1, '-z')
     # machicolation: accent corbels one block out, stone parapet on top
     for (cx0_, cx1_, cz0_, cz1_, yy) in [(x0, x1, bz0, bz1, T)] + \
             [(tx0, tx1, tz0, bz0, TT) for tx0, tx1 in towers]:
@@ -515,20 +533,32 @@ def gatehouse(w, cx0, cz0, g, p):
         for x, z in perimeter(cx0_ - 1, cx1_ + 1, cz0_ - 1, cz1_ + 1):
             if w.get(x, yy + 1, z) is None:
                 w.put(x, yy + 1, z, BODY)
-        S.crenellate(w, cx0_ - 1, cx1_ + 1, cz0_ - 1, cz1_ + 1, yy + 2)
+        crenellate_sym(w, cx0_ - 1, cx1_ + 1, cz0_ - 1, cz1_ + 1, yy + 2)
     # hipped slate roof inside the body parapet
     S.pyramid_roof(w, x0, x1, bz0 + 1, bz1, T + 1, ROOF, SLATE)
     return dict(
-        at=(xm + 0.5, T, bz0 - 1), gate=(ax0, ax1, bz0, bz1), T=T, TT=TT,
+        at=(xc, T, bz0 - 1), gate=(ax0, ax1, bz0, bz1), T=T, TT=TT, mid=mid, xc=xc,
         box=(x0, x1, tz0, bz1), walk=walk,
         accents=[('Arch voussoirs ({A})', (ax0 - 0.5, g + ARCH_H + 0.5, bz0), 'left'),
-                 ('Keystone (chiseled)', (xm + 0.5, g + ARCH_H + 0.5, bz0), 'left'),
+                 ('Keystone (chiseled)' if len(mid) == 1 else 'Keystones (chiseled, a pair)',
+                  (xc, g + ARCH_H + 0.5, bz0), 'left'),
                  ('Springers ({B})', (ax1 + 0.5, g + ARCH_H - 0.4, bz0), 'right'),
-                 ('Machicolation corbels ({A})', (xm + 0.5, T + 0.7, bz0 - 1), 'right'),
+                 ('Machicolation corbels ({A})', (xc, T + 0.7, bz0 - 1), 'right'),
                  ('Tower machicolations ({A})', (x0 + 1.5, TT + 0.7, tz0 - 1), 'left'),
                  ('Wall walk enters the upper floor (g+6)', (x0, walk + 1.5, cz0 + 2),
                   'left'),
-                 ('Hipped slate roof', (xm + 3.5, T + 3.5, bz0 + GATE_D / 2), 'left')])
+                 ('Hipped slate roof', (xc + 3, T + 3.5, bz0 + GATE_D / 2), 'left')])
+
+
+def crenellate_sym(w, x0, x1, z0, z1, y, mat=BODY):
+    """Merlons on the rim of x0..x1, z0..z1 at y, counted from the nearer
+    corner of each edge (corners solid, then every other block), so the
+    pattern is mirror-symmetric on every edge whatever its length; an
+    even-length edge gets a 2-wide merlon in its middle."""
+    for x, z in perimeter(x0, x1, z0, z1):
+        d = min(x - x0, x1 - x) if z in (z0, z1) else min(z - z0, z1 - z)
+        if d % 2 == 0:
+            w.put(x, y, z, mat)
 
 
 def gatehouse_box(cx0, cz0):

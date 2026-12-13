@@ -123,11 +123,21 @@ def main():
             py = TOP + j * CELL
             for xx in range(LM - 10, LM + GWID + 10, 24):
                 d.line([xx, py, xx + 12, py], fill=(40, 90, 200), width=4)
-    # gate centre line
-    ic = [GW.xz(x, z0)[0] for x in cols].index(STAND[0])
-    cx = LM + ic * CELL + CELL / 2
+    # gate centre line: world X of the body's centre (a block edge when the
+    # body is an even number of blocks wide). Columns run world X descending
+    # (east on the left), so the edge X = c is the left edge of column c - 1.
+    colX = [GW.xz(x, z0)[0] for x in cols]
+    wx0, wx1 = sorted((GW.xz(GG.X0, z0)[0], GW.xz(GG.X1, z0)[0]))
+    XC2 = wx0 + wx1 + 1                                   # 2 x the centre line's X
+    if XC2 % 2 == 0:
+        cx = LM + colX.index(XC2 // 2 - 1) * CELL
+        ctxt = f'between X {XC2 // 2 - 1} | {XC2 // 2}'
+    else:
+        cx = LM + colX.index(XC2 // 2) * CELL + CELL / 2
+        ctxt = f'X {XC2 // 2}'
     for yy in range(TOP - 40, TOP + GHGT + 40, 30):
         d.line([cx, yy, cx, yy + 18], fill=(200, 30, 30), width=5)
+    sx = LM + colX.index(STAND[0]) * CELL + CELL / 2      # where Derek stands (block centre)
     # X labels top and bottom (rotated), Z labels both sides
     for i, x in enumerate(cols):
         X = GW.xz(x, z0)[0]
@@ -139,7 +149,7 @@ def main():
         c = TOP + j * CELL + CELL / 2
         ctext((LM - 12, c), f'Z {Z}', fz, anchor='rm')
         ctext((LM + GWID + 12, c), f'Z {Z}', fz, anchor='lm')
-    ctext((cx, TOP - 135), f'gate centre X {STAND[0]}', flab, (200, 30, 30))
+    ctext((cx, TOP - 135), f'gate centre line {ctxt}', flab, (200, 30, 30))
     # compass
     ctext((LM + GWID / 2, TOP - 165), 'SOUTH  (into the ward)', fbig, (60, 60, 60))
     ctext((LM + GWID / 2, TOP + GHGT + 150), 'NORTH  (outside, your side)', fbig, (60, 60, 60))
@@ -147,11 +157,15 @@ def main():
     vtext(LM + GWID + 205, TOP + GHGT / 2, 'WEST  (-X, your right)', fbig)
     # you + arrow (pointing up = south)
     ay0, ay1 = TOP + GHGT + 420, TOP + GHGT + 200
-    d.line([cx, ay0, cx, ay1 + 30], fill=(200, 30, 30), width=10)
-    d.polygon([(cx - 26, ay1 + 40), (cx + 26, ay1 + 40), (cx, ay1)], fill=(200, 30, 30))
-    d.ellipse([cx - 16, ay0 - 16, cx + 16, ay0 + 16], fill=(200, 30, 30))
-    ctext((cx + 40, ay0), f'You ({STAND[0]}, {STAND[1]}), looking south', fbig, (200, 30, 30),
+    d.line([sx, ay0, sx, ay1 + 30], fill=(200, 30, 30), width=10)
+    d.polygon([(sx - 26, ay1 + 40), (sx + 26, ay1 + 40), (sx, ay1)], fill=(200, 30, 30))
+    d.ellipse([sx - 16, ay0 - 16, sx + 16, ay0 + 16], fill=(200, 30, 30))
+    ctext((sx + 40, ay0), f'You ({STAND[0]}, {STAND[1]}), looking south', fbig, (200, 30, 30),
           anchor='lm')
+    if XC2 % 2 == 0:
+        ctext((sx + 40, ay0 + 48), f'Block {STAND[0]} is the first block WEST of the centre '
+              f'line; stand at X {XC2 // 2}.0 to be exactly centred', fleg, (200, 30, 30),
+              anchor='lm')
     # legend
     y = TOP - 40
     ctext((LEG_X, y), f'Blocks at Y {WY} (this layer)', fbig, anchor='lm')
@@ -183,10 +197,16 @@ def main():
     y += 50
     for xx in range(LEG_X, LEG_X + 44, 16):
         d.line([xx, y, xx + 8, y], fill=(200, 30, 30), width=5)
-    ctext((LEG_X + 62, y), f'gate centre line X {STAND[0]}', fleg, anchor='lm')
+    ctext((LEG_X + 62, y), f'gate centre line {ctxt}', fleg, anchor='lm')
+    y += 40
+    ctext((LEG_X + 62, y), f'(passage {wx0 + (wx1 - wx0 + 1 - GG.K.ARCH_W) // 2}..'
+          f'{wx0 + (wx1 - wx0 + 1 - GG.K.ARCH_W) // 2 + GG.K.ARCH_W - 1}, '
+          f'{GG.K.ARCH_W} wide)', fleg, (90, 90, 90), anchor='lm')
     y += 70
+    found = sum(1 for p in gate if p[1] == ys - 1 and w.get(*p) is not None)
     for line in (f'Under this layer (Y {WY - 1}): cobblestone', 'foundation under the whole',
-                 'footprint and curtain stubs.', 'Stone-brick mix (S/K/M) is',
+                 f'footprint ({wx1 - wx0 + 1} x {GG.FOOT_D} = {found})',
+                 'and the curtain stubs.', 'Stone-brick mix (S/K/M) is',
                  'random: any mix is fine.'):
         ctext((LEG_X, y), line, fleg, (90, 90, 90), anchor='lm')
         y += 38
