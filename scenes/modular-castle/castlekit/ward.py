@@ -110,6 +110,11 @@ class Ward:
     def building(self, bid, form=None):
         pl = self.placements[bid]
         b = Building(pl['spec'], self.style, form or pl.get('form'), pl.get('colourway'))
+        if self.kind_of(bid) == 'plot':                # local cells under ring towers
+            x0, _, z0, _ = self.module_box(bid)
+            b.m = dict(b.m, tower_cells=sorted(
+                (x - x0, z - z0) for a, b_, cc, d in self.tower_boxes()
+                for x in range(a, b_ + 1) for z in range(cc, d + 1)))
         if self.kind_of(bid) == 'ring':                # ring geometry for ring forms
             b.m = dict(b.m, ring=self.ring)
             if 'walls' in pl:
@@ -224,6 +229,17 @@ class Ward:
                 w.remove(x, y, z)
 
     # ------------------------------------------------------------ ring, pads, lanes
+    def tower_boxes(self):
+        """Ward footprints of the ring towers in the file."""
+        if not hasattr(self, '_tower_boxes'):
+            self._tower_boxes = []
+            for pl in self.data['buildings']:
+                if self.kind_of(pl['id']) == 'ring':
+                    b = self.building(pl['id'])
+                    self._tower_boxes.append(
+                        self.canvas(World(), pl['id'], b).box(*b.footprint()))
+        return self._tower_boxes
+
     def ring_boxes(self):
         """Ward footprints of every ring tower and wall building in the file
         (the curtain leaves their columns to them)."""
@@ -309,10 +325,11 @@ class Ward:
                 c.put(x, -1, z, 'lane')
 
     def _plot_building(self, w, bid, b, c):
-        """Draw a plot building. standalone (vision.put_module): drawn and
-        weathered on its own in the module frame, then set on its plots with
-        the blocks low in the outer borders (walking level - 1 up to
-        `overhead` rows above it) trimmed, as the borders are lanes.
+        """Draw a plot building. standalone (vision.put_module): drawn on its
+        own in the module frame (and weathered there first with
+        weather_alone, as vision_modules' stable and workshop do), then set on
+        its plots with the blocks low in the outer borders (walking level - 1
+        up to `overhead` rows above it) trimmed, as the borders are lanes.
         Otherwise drawn in place."""
         pl = self.placements[bid]
         if not pl.get('standalone'):
@@ -320,7 +337,8 @@ class Ward:
         scratch = World()
         sc = Canvas(scratch, (0, 0, 0), 0, b.roles)
         info = F.check_contract(b.kind, b.form.build(sc, b.m, self.style.p))
-        self.style.weather(scratch)
+        if pl.get('weather_alone'):
+            self.style.weather(scratch)
         mx0, _, mz0, _ = self.module_box(bid)
         ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
         trimmed = 0

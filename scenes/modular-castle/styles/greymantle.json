@@ -39,7 +39,12 @@
     "tree_leaves": "oak_leaves",
     "pad": "grass_block",
     "lane": "gravel",
-    "path": "dirt_path"
+    "path": "dirt_path",
+    "pave": "stone_bricks",
+    "pave_band": "polished_andesite",
+    "basin_floor": "stone",
+    "water": "water",
+    "bench": "spruce_stairs"
   },
   "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle",
 
@@ -178,6 +183,43 @@
           "buttress_h": {"value": 8, "source": "ESTIMATE", "note": "buttress rows (stair cap on top)"},
           "chimney_x": {"value": 4, "source": "USER (interiors thread)", "note": "west stack over the fire at local x 5"},
           "door": {"value": "+x", "source": "CODE", "note": "the gable with the double door"}
+        }
+      }
+    },
+    "plaza": {
+      "default": "fountain",
+      "options": {
+        "fountain": {
+          "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border)"},
+          "basin": {"value": [5, 10], "source": "ESTIMATE", "note": "basin 6 x 6, corners cut"},
+          "pedestal": {"value": [7, 8], "source": "ESTIMATE", "note": "2 x 2 pedestal, 3 high, upper bowl 4 x 4"},
+          "benches": {"value": [[2, 6, "-x"], [2, 7, "-x"], [2, 8, "-x"], [2, 9, "-x"],
+                                [13, 6, "+x"], [13, 7, "+x"], [13, 8, "+x"], [13, 9, "+x"],
+                                [6, 13, "+z"], [7, 13, "+z"], [8, 13, "+z"], [9, 13, "+z"]],
+                      "source": "ESTIMATE", "note": "stair benches on 3 sides facing the fountain"},
+          "planters": {"value": [[2, 2], [12, 2], [2, 12], [12, 12]], "source": "ESTIMATE", "note": "2 x 2 raised flower beds"},
+          "posts": {"value": [[2, 4], [13, 4], [2, 11], [13, 11]], "source": "ESTIMATE", "note": "lantern posts"},
+          "flowers": {"value": ["poppy", "dandelion", "cornflower", "allium"], "source": "ESTIMATE"}
+        }
+      }
+    },
+    "open_plot": {
+      "default": "staked",
+      "options": {
+        "staked": {
+          "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border)"},
+          "stake_h": {"value": 2, "source": "ESTIMATE", "note": "cosmetic: corner stakes this high"}
+        }
+      }
+    },
+    "court": {
+      "default": "gate_court",
+      "options": {
+        "gate_court": {
+          "posts": {"value": [[3, 5], [12, 5], [3, 12], [12, 12]], "source": "ESTIMATE", "note": "lantern posts, symmetric about the gate (v2)"},
+          "stores": {"value": [[2, 8, ["Bh", "hb", "B."]], [12, 8, ["bB", "hH"]]], "source": "ESTIMATE", "note": "yard stores: h hay, H hay x 2, b barrel, B barrel x 2"},
+          "rail": {"value": [[3, 13], [4, 13], [5, 13]], "source": "ESTIMATE", "note": "hitching rail"},
+          "route": {"value": [6, 4, 4, 12], "source": "DERIVED", "note": "x 6..9 = the 4-wide passage, from behind the gatehouse (local z 4) to the lane (z 12)"}
         }
       }
     },

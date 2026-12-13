@@ -98,6 +98,9 @@ from the ward, so nothing else changes.
 | seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
 | tower houses | `buildings/tall_tower_house.json`, `short_tower_house.json` | tower_house / `crow_stepped` | tall: 1,703 blocks against `kit.tower_house(TALL)`, alone and in the ward (20,058); short: 1,144 / 1,145 (door `-z` / `-x`) against `kit.tower_house(SHORT)` |
 | great hall | `buildings/great_hall.json` | hall / `great_hall` | 866 blocks against `kit.great_hall`, both colourways, door `+x` and `-x` (not placed in the v10 ward) |
+| fountain | `buildings/fountain.json` | plaza / `fountain` | 280 blocks against `vision.fountain_module`, alone and in the ward |
+| open plots (8) | `buildings/open_plot.json` | open_plot / `staked` | 26 to 30 blocks each against `vision.open_module` (corners under a ring tower left out) |
+| gate court | `buildings/gate_court.json` | court / `gate_court` | 68 blocks in the ward against `vision.court_plot` |
 | pads and lanes | ward `pads` | - | 8,132 blocks against `vision.plot_pads` / `paint_lanes`; the whole ring ward (18,355 blocks) and its files byte-identical |
 
 `Ward.assemble()` builds the ward as `vision.build()` lays it out on level
@@ -111,10 +114,29 @@ ladder corners and midpoints are tied to the ward's axes.
 
 A plot building (`"plots": [[i, j], ...]` in the ward) is drawn in its
 module's own frame (x and z from the module's -x / -z corner, y 0 the
-walking level). With `"standalone": true` it is drawn and weathered on its
-own, then set on its plots with the blocks low in the outer borders trimmed,
-as `vision.put_module` does.
+walking level). With `"standalone": true` it is drawn on its own, then set
+on its plots with the blocks low in the outer borders trimmed, as
+`vision.put_module` does; `"weather_alone": true` also weathers it in its
+own frame first (the stable, as `vision_modules.stable_paddock` does).
 
-The rest of the ward is still drawn by `kit.py` / `vision.py`, and those
-scripts are unchanged. Weathering hashes design-frame positions, so the ward
+`check_identity.py --building ward` assembles everything above from the
+ward file (`Ward.assemble()`) and compares it, piece by piece and whole
+(20,746 blocks, files byte-identical), with vision's own builders in
+`vision.build()`'s order on level ground.
+
+Still drawn only by the old scripts, which stay unchanged as the references:
+
+* the stonemason / blacksmith workshop (`vision_modules.workshop12`): its
+  16 x 16 golem vault is `golem_house.u1_cellar` / `u1_room` with
+  `vault_palettes`, `vault_plan`, `furnace_bank`, `storage_quarter` and
+  `workshop_vault_kit`'s shell, chain and fit-outs, built by patching module
+  constants; a block-for-block port is a rewrite of that whole chain;
+* the kitchen house (`vision_modules.kitchen_house` on `rooms.kitchen`) and
+  the enchanting tower (`enchant_tower_j11` on `enchant_tower.py`), for the
+  same reason;
+* the site outside the ring (hill terrain, ramp, staked push, farm, trees)
+  and the yard paths to the kitchen and tower-house doors.
+
+`module_export.py` still exports the stable (871 blocks) and stonemason
+(2,241) from vision's builders; `--check-vision` reports 0 differing. Weathering hashes design-frame positions, so the ward
 keeps vision.py's design frame.

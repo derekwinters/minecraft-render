@@ -49,6 +49,18 @@
     {"id": "tall", "spec": "tall_tower_house", "plots": [[2, 2]],
      "_plots": "drawn in place in the plot's frame (vision.build: kit.tower_house into the ward)"},
     {"id": "stable", "spec": "stable", "plots": [[3, 0], [3, 1]], "standalone": true,
-     "_standalone": "drawn and weathered in the module's own frame, then set on its plots with the low border blocks trimmed (vision.put_module)"}
+     "weather_alone": true,
+     "_standalone": "drawn on its own in the module's frame, then set on its plots with the low border blocks trimmed (vision.put_module); weather_alone: weathered in its own frame first, as vision_modules.stable_paddock does"},
+    {"id": "fountain", "spec": "fountain", "plots": [[2, 1]], "standalone": true},
+    {"id": "open_fl", "spec": "open_plot", "plots": [[0, 0]], "standalone": true},
+    {"id": "open_fcl", "spec": "open_plot", "plots": [[1, 0]], "standalone": true},
+    {"id": "open_l1", "spec": "open_plot", "plots": [[0, 1]], "standalone": true},
+    {"id": "open_l2", "spec": "open_plot", "plots": [[0, 2]], "standalone": true},
+    {"id": "open_r2", "spec": "open_plot", "plots": [[3, 2]], "standalone": true},
+    {"id": "open_bl", "spec": "open_plot", "plots": [[0, 3]], "standalone": true},
+    {"id": "open_bcr", "spec": "open_plot", "plots": [[2, 3]], "standalone": true},
+    {"id": "open_br", "spec": "open_plot", "plots": [[3, 3]], "standalone": true},
+    {"id": "court", "spec": "gate_court", "plots": [[2, 0]],
+     "_plots": "drawn in place after the other plots, so its route is painted on the pad (vision.build order)"}
   ]
 }

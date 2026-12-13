@@ -114,7 +114,7 @@ def _stable():
     K.weather(w0)
     ward = Ward(WARD)
     w1, own, _, _ = ward.build(ids=['stable'])
-    w2, k2 = old_ward([('stable', V.stable_module)])          # module_export.build('stable')
+    w2, k2 = old_ward([('stable', lambda w, g, ctx: V.stable_module(w, g))])          # module_export.build('stable')
     w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['stable'])
     return GE.placement(), ward.placement(), [
         ('stable alone (vision.stable_module)', w0, sub(w1, own['stable']), True)] + \
@@ -129,8 +129,8 @@ OLD_KEY = {'gatehouse': 'gate'}                  # new id -> vision.Owner key, w
 def old_ward(modules=()):
     """The ward as module_export.build() makes it, generalised: vision's own
     plot_pads, build_ring (curtain, gatehouse, seam and corner towers), the
-    given (key, builder(w, g)) modules, paint_lanes and kit.weather, on level
-    ground. Returns (world, {key: positions})."""
+    given (key, builder(w, g, ctx)) modules (ctx: ground, info), paint_lanes
+    and kit.weather, on level ground. Returns (world, {key: positions})."""
     import kit as K
     import module_export as ME
     import vision as V
@@ -138,9 +138,11 @@ def old_ward(modules=()):
     w = World()
     own = V.Owner(w)
     V.plot_pads(w, ground, own)
-    V.build_ring(w, ground, own, {})
+    info = {}
+    V.build_ring(w, ground, own, info)
+    ctx = dict(ground=ground, info=info)
     for key, fn in modules:
-        own.run(key, fn, w, V.PAD_G)
+        info[key] = own.run(key, fn, w, V.PAD_G, ctx)
     own.run('pads', V.paint_lanes, w, ground)
     K.weather(w)
     keys = {}
@@ -184,7 +186,7 @@ def _tower_house():
     import vision as V
     x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
 
-    def tall(w, g):
+    def tall(w, g, ctx=None):
         return K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL, door='-z')
     w0 = World()
     tall(w0, V.PAD_G)
@@ -218,12 +220,57 @@ def _hall():
     return pl, pl, sels
 
 
+def vision_modules():
+    """(key, builder) of every module the ward file now builds, in
+    vision.build()'s order (the kitchen, enchanting tower and workshop are
+    not converted and left out)."""
+    import kit as K
+    import vision as V
+    x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
+    mods = [('tall', lambda w, g, ctx: K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL,
+                                                       door='-z')),
+            ('stable', lambda w, g, ctx: V.stable_module(w, g)),
+            ('fountain', lambda w, g, ctx: V.fountain_module(w, g))]
+    mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]
+    mods.append(('court', lambda w, g, ctx: V.court_plot(w, ctx['ground'], ctx['info'])))
+    return mods
+
+
+def _plots():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+    ward = Ward(WARD)
+    sels = []
+    for key, fn in [('fountain', V.fountain_module)] + \
+            [(k, (lambda k: lambda w, g: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]:
+        w0 = World()
+        fn(w0, V.PAD_G)
+        K.weather(w0)
+        w1, own, _, _ = ward.build(ids=[key])
+        sels.append((f'{key} alone', w0, sub(w1, own[key]), key == 'fountain'))
+    return GE.placement(), ward.placement(), sels
+
+
+def _ward():
+    import gatehouse_export as GE
+    mods = vision_modules()
+    w0, k0 = old_ward(mods)
+    ward = Ward(WARD)
+    w1, k1, _, _ = ward.assemble()
+    return GE.placement(), ward.placement(), ward_sels(
+        w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS + [k for k, _ in mods],
+        'ward: every converted piece')
+
+
 CHECKS = {
     'gatehouse': _gatehouse,
     'stable': _stable,
     'ring': _ring,
     'tower_house': _tower_house,
     'hall': _hall,
+    'plots': _plots,
+    'ward': _ward,
 }
 
 

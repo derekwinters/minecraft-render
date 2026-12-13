@@ -522,3 +522,38 @@ def door_pair(c, x, y, z, along, facing, hinges=('left', 'right'), lintel='featu
     for cx, cz in cells:
         c.put(cx, y + 2, cz, lintel)
     return cells
+
+
+# ---------------------------------------------------------------- yard dressing
+def stores(c, x, z, y, pattern, hay='hay', barrel='barrel'):
+    """Yard stores (kit.stores): pattern rows along z of 'h' hay, 'H' hay x 2,
+    'b' barrel, 'B' barrel x 2, anything else empty."""
+    for dz, row in enumerate(pattern):
+        for dx, ch in enumerate(row):
+            if ch in 'hH':
+                c.put(x + dx, y, z + dz, hay)
+                if ch == 'H':
+                    c.put(x + dx, y + 1, z + dz, hay)
+            elif ch in 'bB':
+                c.put_block(x + dx, y, z + dz, barrel)
+                if ch == 'B':
+                    c.put_block(x + dx, y + 1, z + dz, barrel)
+
+
+def paint_path(c, pts, width=2, role='path', over=('pad', 'path')):
+    """Paint a path on open ground through local points (x, z), x first then
+    z (castle_site.path): each step paints a width x width square at y -1
+    where the ground is one of the `over` roles and nothing stands on it."""
+    def paint(x, z):
+        for dx in range(width):
+            for dz in range(width):
+                if any(c.is_role(x + dx, -1, z + dz, r) for r in over) and \
+                        c.get(x + dx, 0, z + dz) is None:
+                    c.put(x + dx, -1, z + dz, role)
+    for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+        sx = 1 if bx >= ax else -1
+        for x in range(ax, bx + sx, sx):
+            paint(x, az)
+        sz = 1 if bz >= az else -1
+        for z in range(az, bz + sz, sz):
+            paint(bx, z)

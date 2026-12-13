@@ -61,6 +61,9 @@ def available(kind=None):
 
 REQUIRED = {
     'stable': ('footprint', 'at', 'accents'),
+    'plaza': ('footprint', 'at', 'accents'),
+    'open_plot': ('footprint', 'at', 'accents'),
+    'court': ('footprint', 'at', 'accents'),
     'hall': ('footprint', 'top', 'ridge', 'door', 'at', 'accents'),
     'tower_house': ('footprint', 'top', 'ridge', 'door', 'at', 'accents'),
     'curtain': ('footprint', 'walk', 'at', 'accents'),

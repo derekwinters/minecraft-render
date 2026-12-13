@@ -46,6 +46,12 @@ class TestLayers(unittest.TestCase):
     def test_hall_identical_to_kit(self):
         self._identical('hall', 866)
 
+    def test_plots_identical_to_vision(self):
+        self._identical('plots', 280, 27, 30, 26)
+
+    def test_ward_identical_to_vision(self):
+        self._identical('ward', 1703, 548, 280, 68, 20746)
+
     def test_module_export_unchanged(self):
         import contextlib
         import io
