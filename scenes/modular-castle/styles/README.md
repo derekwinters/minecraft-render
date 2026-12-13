@@ -131,64 +131,81 @@ side-by-side sheets, all in `out/`.
 
 ## Chimney fires
 
-Every chimney stack drawn by the layered tooling can hold a lit campfire in
-its flue, so smoke comes out of the top, inside a housing that hides the
-campfire and its hay bale so only the smoke shows. The style switches it on
-in its `"chimney"` section (greymantle: on, housing `wide`); a building
-turns it off, or changes it, with
-`"measurements": {"chimney": {"fire": false}}` (or `{"housing": "trapdoor"}`).
+Every chimney stack drawn by the layered tooling can hold a lit campfire, so
+smoke comes out of the top, inside a housing that hides the campfire so
+only the smoke shows. The style switches it on in its `"chimney"` section
+(greymantle: on, housing `trapdoor`); a building turns it off, or changes
+it, with `"measurements": {"chimney": {"fire": false}}` (or
+`{"housing": "wide"}`).
 
 | option | greymantle | meaning |
 |---|---|---|
-| `fire` | `true` (USER) | a lit campfire (role `chimney_fire`) in the flue of the stack's first cell |
-| `signal_hay` | `true` (ESTIMATE) | a hay bale (role `chimney_fire_base`) under the campfire: Minecraft's signal fire, a much taller smoke column |
-| `fire_depth` | `2` (ESTIMATE) | the campfire is this many rows under the stack's top (cap) row; at 2 the housing's rim stands 1.5 blocks over the campfire, so its flames do not show even from 35 degrees up |
+| `fire` | `true` (USER) | a lit campfire (role `chimney_fire`) on the stack's first cell |
+| `housing` | `trapdoor` (USER: "just one trap door row") | `trapdoor`, `wide` or `none`, below |
+| `trapdoors` | stone_bricks / polished_diorite: `pale_oak_trapdoor`, deepslate_bricks: `dark_oak_trapdoor` (ESTIMATE) | `trapdoor` housing: the trapdoor for the stack block under the campfire; any other block takes role `chimney_trapdoor` (greymantle `pale_oak_trapdoor`) |
+| `signal_hay` | `true` (ESTIMATE) | a hay bale (role `chimney_fire_base`) under the campfire: Minecraft's signal fire, a much taller smoke column. `trapdoor`: only where the stack's own blocks hide it on all 4 sides |
+| `fire_depth` | `2` (ESTIMATE) | `wide` / `none`: the campfire is this many rows under the stack's top (cap) row |
 | `facing` | `-z` | which way the campfire's logs face (looks only) |
-| `housing` | `wide` (USER choice: "3 wide or trapdoors") | `wide`, `trapdoor` or `none`, below |
 
-Housings (rows: from the hay, or the campfire without hay, up to the row
-under the top):
+Housings:
 
-- `wide`: the stack's top widens to 3 x 3 round the flue. On those rows each
-  of the 8 cells round the flue that is not already a solid block gets the
-  stack's masonry (`wall`, or a copy of the flue's own block on that row
-  where it is not `wall`, such as an accent band); the top row gets cap
-  slabs round the open flue (a copy of the stack's own cap slab where there
-  is one); every new cell with air under it sits on a corbel of upside-down
-  `trim_stairs` facing back to the stack. A roof stair in the way becomes
-  masonry; solid roof and gable blocks are kept. Greymantle tall tower
-  house: +21 stone bricks, +7 slabs, +7 stairs (3 rows x 7 cells; the
-  stack's second cell is already there); great hall, per stack: +24, +8, +8.
-- `trapdoor`: the 1-thick stack keeps its shape; every open side of the flue
-  from the hay up to the top row gets an OPEN trapdoor (role
-  `chimney_trapdoor`, greymantle `spruce_trapdoor`: solid boards, no holes)
-  in the neighbouring cell, its panel against the flue (Minecraft
-  `open=true`, `half=bottom`, `powered=false`, `waterlogged=false`, `facing`
-  pointing away from the flue). A neighbour that is there but not solid (a
-  roof stair, the other stack cell's cap slab) becomes masonry. Tall tower
-  house: +12 trapdoors. Campfires light nothing, so wood next to one is safe.
+- `trapdoor` (greymantle): ONE row. The campfire takes the cap's place, on
+  the stack's top masonry, with open sky above, and every horizontal
+  neighbour of it that is not a solid block gets an OPEN trapdoor on the
+  same row, its panel against the campfire (Minecraft `open=true`,
+  `half=bottom`, `powered=false`, `waterlogged=false`, `facing` pointing
+  away from the campfire). On a 1 x 2 stack the other cell's cap slab
+  becomes a trapdoor too, so the ring is always 4; a roof stair in the way
+  would become masonry. No trapdoor on any other row. No hay: every
+  greymantle stack is 1 thick, so a hay bale under the campfire would show
+  at the sides (the plain campfire's smoke still rises several blocks).
+  Per chimney: +1 campfire, +4 trapdoors, the cap slab(s) gone; the tall
+  tower house's campfire is at world X 2682 Y 127 Z -185.
+  The panel is a full block tall, so it hides the campfire from the side and
+  from below (from the ground: nothing of it shows); looking DOWN into the
+  ring from above the chimney top the flame tips show (the flames reach
+  the top of the cell).
+- `wide`: the campfire `fire_depth` rows down, the stack's top widened to
+  3 x 3 round the flue. On the rows from the hay (or the campfire without
+  hay) up to the row under the top, each of the 8 cells round the flue that
+  is not already a solid block gets the stack's masonry (`wall`, or a copy
+  of the flue's own block on that row where it is not `wall`, such as an
+  accent band); the top row gets cap slabs round the open flue (a copy of
+  the stack's own cap slab where there is one); every new cell with air
+  under it sits on a corbel of upside-down `trim_stairs` facing back to the
+  stack. A roof stair in the way becomes masonry; solid roof and gable
+  blocks are kept. Hides the fire from every angle. Tall tower house: +21
+  stone bricks, +7 slabs, +7 stairs; great hall, per stack: +24, +8, +8.
 - `none`: the campfire and hay show at the sides of a 1-thick stack.
 
-Greymantle uses `wide`: stone hides the fire and hay from every side, suits
-a stone castle, and reads as a proper chimney head; the trapdoors also hide
-them but put a tall wooden box on a stone stack.
+Trapdoor material: vanilla has no stone trapdoor, and `iron_trapdoor` only
+stays open while redstone powers it, so the trapdoors are hand-openable
+ones matched to the stack: `pale_oak_trapdoor` (near-white grey, Minecraft
+1.21.4+) reads closest to stone bricks and diorite; waxed weathered /
+oxidized copper trapdoors (1.21+) read green and their slots show the fire;
+spruce and dark oak are brown, dark oak the nearest to deepslate. On a game
+older than 1.21.4 set role `chimney_trapdoor` and the `trapdoors` map to
+`spruce_trapdoor`.
 
 Campfire smoke only rises through open space, so every cell above the
-campfire, the cap included, is left empty. The parts are
-`parts.chimney_stack(c, cells, y0, y1, opts)` (the stack, the cap, the fire
-and its housing) and `parts.chimney_fire(c, x, z, top, opts)` (the fire and
-its housing alone, for a form that draws its own stack and cap; optional
-`role`, `cap`, `corbel`, `trapdoor` roles); a form gets `opts` from
-`parts.chimney_opts(p, m)`. The tall and short tower houses (one stack each)
-and the great hall (two stacks) use them.
+campfire is left empty. The parts are `parts.chimney_stack(c, cells, y0,
+y1, opts)` (the stack, the cap, the fire and its housing) and
+`parts.chimney_fire(c, x, z, top, opts)` (the fire and its housing alone,
+for a form that draws its own stack and cap, `top` being the cap row;
+optional `role`, `cap`, `corbel`, `trapdoor` roles); a form gets `opts`
+from `parts.chimney_opts(p, m)`. The tall and short tower houses (one stack
+each) and the great hall (two stacks) use them.
 
 `check_identity.py` compares with the fires off (`IDENTITY_OVERRIDES`,
 through `castlekit.style.overrides`), because the old builders have none;
-`TestChimneyFire` in `test_castlekit.py` checks, for every housing, that
-each flue cell from the hay to the top has all 4 sides covered (a solid
-block or an open trapdoor against it), the air above the campfire to the
-sky, and that nothing changes against the fires off except the campfire,
-the hay, the open cells and the housing's own cells.
+`TestChimneyFire` in `test_castlekit.py` checks, for every housing, the air
+above the campfire to the sky and that nothing changes against the fires
+off except the campfire, the hay, the open cells and the housing's own
+cells; for `wide`, that each flue cell from the hay to the top has all 4
+sides covered; for `trapdoor`, that the campfire stands where the cap was,
+all 4 sides are a solid block or an open trapdoor (the stack's material)
+against it, the new trapdoors are exactly one row at the campfire's Y, and
+any hay is hidden on all 4 sides.
 
     python scenes/modular-castle/chimney_fire.py   # ward export per housing + renders
 
