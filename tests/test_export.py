@@ -168,6 +168,13 @@ class TestStates(unittest.TestCase):
             ax = 0 if f[1] == 'x' else 2
             self.assertEqual(lo[ax] == 0, f[0] == '-', f)     # panel on the library's side
             self.assertAlmostEqual(hi[ax] - lo[ax], 3 / 16)
+        for name in ('pale_oak_trapdoor', 'waxed_weathered_copper_trapdoor',
+                     'waxed_oxidized_copper_trapdoor'):
+            w = World()
+            w.put(0, 0, 0, name, facing='+x', open=True)
+            self.assertEqual(state(w, (0, 0, 0)), (f'minecraft:{name}', {
+                'facing': 'west', 'half': 'bottom', 'open': 'true', 'powered': 'false',
+                'waterlogged': 'false'}))
         w = World()
         w.put(0, 0, 0, 'oak_trapdoor', half='top')
         self.assertEqual(state(w, (0, 0, 0))[1]['open'], 'false')
