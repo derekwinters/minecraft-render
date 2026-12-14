@@ -3,17 +3,18 @@ standalone plot file wards/farmhouse_plot.json + castlekit parts):
 
     python -m blockrender scenes/modular-castle/farmhouse_spec.py
 
-    out/farmhouse_iso_door.png         door side (north) and the west gable: door, chimney, roof
-    out/farmhouse_iso_farm.png         back and east side: the farm door, loft window, rear wall
-    out/farmhouse_elevation_front.png  north elevation with world rulers
-    out/farmhouse_plan_ground.png      ground floor plan (upper floors off)
-    out/farmhouse_plan_upper.png       upper floor plan (roof and ceiling off)
-    out/farmhouse_plan_loft.png        loft plan (roof above the loft floor mostly off)
-    out/farmhouse_cutaway.png          ground floor cut low: sorter cells, kitchen, compost bay, seed and tool store
-    out/farmhouse_section_sorter.png   section along the partition: copper input chests, iron doors
-    out/farmhouse_section_cells.png    section through the back row of target chests
-    out/farmhouse_section_hall.png     section along the front wall: kitchen corner, compost columns
-    out/farmhouse_section_east.png     section down the east column: ladder, tool chest, meat chests, loft feed barrels
+    out/farmhouse_iso_door.png            door side (north) and the west gable: door, chimney, roof
+    out/farmhouse_iso_farm.png            back and east side: the farm door, back windows, rear wall
+    out/farmhouse_elevation_front.png     north elevation with world rulers (basement below grade)
+    out/farmhouse_plan_basement.png       basement plan: sorter cells, seed and tool store, compost, feed
+    out/farmhouse_plan_ground.png         ground floor plan: kitchen and hearth, table, stair hall
+    out/farmhouse_plan_upper.png          upper floor plan: three beds
+    out/farmhouse_cutaway_basement.png    basement cutaway (everything above it off)
+    out/farmhouse_cutaway.png             ground floor cutaway (walls cut 2 high)
+    out/farmhouse_section_stairs.png      section down the stair hall: cellar stair and the upper stair over it
+    out/farmhouse_section_sorter.png      basement: the partition from the hall (copper input chests, iron doors)
+    out/farmhouse_section_cells.png       basement: the cells' front-wall chests, seen from the hall side
+    out/farmhouse_section_hall.png        basement: the hall's back wall (seed and tool store, compost bay)
 
 Every dimension comes from the data files (style forms.farmhouse, buildings/farmhouse.json,
 wards/farmhouse_plot.json); the constants here only say what to show.
@@ -49,9 +50,12 @@ def main():
     rose = wd.rose()
     st = Style(label_size=LABEL_SIZE, label_gap=14)
     x0, x1, z0, z1 = f['box']
-    f1, loft, cap = f['f1'], f['loft'], f['cap']
+    f1, cap, B = f['f1'], f['cap'], f['basement']
     m = b.m
-    PI = m['partition_iz']                        # the partition row (hall = rows 0..PI-1)
+    bm = m['basement']
+    gm = m['ground']
+    PI = bm['partition_iz']                       # the basement partition row (cells in front of it)
+    SX = m['stairs']['ix']
 
     def P(x, y, z):                               # plot frame (local) -> design frame
         return (gx + x, g + y, gz + z)
@@ -69,7 +73,8 @@ def main():
     cw, ca = cells['crops'], cells['animal']
     title = 'Farmhouse'
     note = (f'{wd.summary()}; standalone plot, chunk {tuple(wk["chunk"])}; {len(mine)} blocks with '
-            f'the ground layer; style {wd.style.name}. Proposal: interior layout is ESTIMATE')
+            f'the ground layer; style {wd.style.name}. Storage in the basement, stairs not ladders (USER); '
+            f'layout PROPOSAL')
     acc = {t: (t, pt, side) for t, pt, side in info['accents']}
 
     def lab(key, side=None):
@@ -77,6 +82,8 @@ def main():
         return L(b.roles.text(t), pt, side or s)
 
     Y = lambda y: y + wd.dy()                     # noqa: E731  world Y of a design y
+    WB = wk['walk_y'] + B                         # basement walking level, world Y
+    kw = dict(note=note, style=st, compass=rose)
 
     # ---- door side
     render(alone, iso('front-left', yaw=YAW), f'{OUT}/farmhouse_iso_door.png',
@@ -90,165 +97,167 @@ def main():
                      P(x0 + 2.0, 5.0, z0), 'left'),
                    L(f'Ridge Y {Y(g + f["ridge"] - 1)}, ground floor Y {wk["walk_y"]}',
                      P(x0 + 6.0, f['ridge'] - 0.5, (z0 + z1) / 2 + 0.5), 'right'),
+                   L(f'Basement under the house, floor Y {WB} (below the ground layer)',
+                     P(x0 + 0.5, B + 1.0, z0), 'left'),
                    L('Ground layer: 16 x 16 plot, 2-block gravel lane border',
                      P(0.5, -0.5, 6.0), 'left')],
-           title=f'{title}: door side (north) and west gable', note=note, scale=ISO_SCALE,
-           style=st, compass=rose)
+           title=f'{title}: door side (north) and west gable', scale=ISO_SCALE, **kw)
     # ---- farm side
     render(alone, iso('back-right', yaw=YAW), f'{OUT}/farmhouse_iso_farm.png',
            labels=[lab('Farm door (east wall)', 'left'),
                    L('Loft window in the east gable', P(x1 + 1.0, f['loft'] + 2.0, Z(4) + 1.0), 'left'),
-                   L('Back wall: no openings behind the golem cells at ground level',
-                     P((x0 + x1) / 2 + 0.5, 3.0, z1 + 1.0), 'right'),
+                   L('Back wall: living-room windows on the ground floor',
+                     P(X(m['windows']['ground_back'][1]) + 0.5, 2.0, z1 + 1.0), 'right'),
                    L('Upper-floor windows (guest room, keeper\'s room)', P(x0 + 4.5, 8.5, z1 + 1.0), 'right'),
                    L('Chimney (west gable)', P(X(0) + 0.5, cap, Z(1) + 0.5), 'right'),
-                   L('Deepslate-tile roof', P((x0 + x1) / 2, f['top'] + 5.0, z1 - 1.0), 'right')],
-           title=f'{title}: east side and rear', note=note, scale=ISO_SCALE, style=st, compass=rose)
+                   L('Deepslate-tile roof', P((x0 + x1) / 2, f['top'] + 5.0, z1 - 1.0), 'right'),
+                   L('Basement walls (deepslate bricks), below grade', P(x1 + 1.0, B + 1.0, z1 - 1.0), 'left')],
+           title=f'{title}: east side and rear', scale=ISO_SCALE, **kw)
     # ---- front elevation
     render(alone, ortho('front'), f'{OUT}/farmhouse_elevation_front.png',
            labels=[lab('Front door ({A} surrounds)', 'left'),
-                   L('Ground-floor windows over the crafting table and furnace',
-                     P(X(1) + 0.5, 2.0, z0), 'left'),
+                   L('Ground-floor windows: the kitchen run', P(X(1) + 0.5, 2.0, z0), 'left'),
                    L('Upper-floor windows: keeper\'s room and guest room', P(X(2) + 0.5, f1 + 2.0, z0), 'left'),
                    L('Polished andesite floor band', P(x0 + 1.0, 5.0, z0), 'left'),
                    L(f'Roof ridge Y {Y(g + f["ridge"] - 1)}', P(x0 + 5.0, f['ridge'] - 0.5, z0), 'right'),
                    L('Chimney stack', P(X(0) + 0.5, cap - 0.5, Z(1) + 0.5), 'right'),
-                   L(f'Wall head Y {Y(g + f["top"] + 1)}', P(x1 + 0.5, f['top'] + 0.5, z0), 'right')],
-           title=f'{title}: north elevation (door side)', note=note, scale=ELEV_SCALE, style=st,
-           compass=rose, ruler=True, ruler_hmap=lambda x: wd.xz(x, 0)[0],
-           ruler_vmap=lambda y: y + wd.dy(),
+                   L(f'Wall head Y {Y(g + f["top"] + 1)}', P(x1 + 0.5, f['top'] + 0.5, z0), 'right'),
+                   L(f'Basement (below grade), floor Y {WB}', P(x1 + 0.5, B + 1.5, z0), 'right')],
+           title=f'{title}: north elevation (door side)', scale=ELEV_SCALE, ruler=True,
+           ruler_hmap=lambda x: wd.xz(x, 0)[0], ruler_vmap=lambda y: y + wd.dy(),
            ruler_hfmt=lambda v: str(wd.xz(v, 0)[0]) if wd.xz(v, 0)[0] % 5 == 0 else '',
-           ruler_htitle='X (world)', ruler_vtitle='Y (world)')
+           ruler_htitle='X (world)', ruler_vtitle='Y (world)', **kw)
     # ---- plans
+    st_ = bm['store']
+    render(alone, ortho('top'), f'{OUT}/farmhouse_plan_basement.png', clip={'y': (None, g + B + CUT_Y)},
+           labels=[L('Cellar stair: up to the ground floor by the farm door', C(SX, 7, B + 1.5), 'right'),
+                   L('Foot of the stair (landing)', C(SX, 9, B), 'right'),
+                   L('Copper input chest, crops cell (glass over it)', C(cw['copper'], PI, B + 0.5), 'left'),
+                   L('Copper input chest, animal cell', C(ca['copper'], PI, B + 0.5), 'right'),
+                   L('Iron door and buttons, crops cell', C(cw['door'], PI, B + 0.5), 'left'),
+                   L('Iron door and buttons, animal cell', C(ca['door'], PI, B + 0.5), 'right'),
+                   L('Copper golem, crops cell', C(*cw['golem'], B + 0.5), 'left'),
+                   L('Copper golem, animal cell', C(*ca['golem'], B + 0.5), 'right'),
+                   L('Crops: wheat, carrots, potatoes, beets and gourds', C(1.5, 0, B + 0.5), 'left'),
+                   L('Seeds: wheat, beetroot, pumpkin and melon', C(0, 2, B + 0.5), 'left'),
+                   L('Eggs, feathers, leather, wool', C(7.5, 0, B + 0.5), 'right'),
+                   L('Meat (and a spare chest)', C(9, 1.5, B + 0.5), 'right'),
+                   L('2-thick wall between the cells', C(4.5, 3, B + 0.5), 'right'),
+                   L('Seed chests and barrels (frames label them)', C(1.5, 9, B + 0.5), 'left'),
+                   L('Tool chest and tool racks (frames on the wall)', C(4, 9, B + 0.5), 'left'),
+                   L('Compost bay: 2 composters into the bone meal chest', C(6, 9, B + 0.5), 'right'),
+                   L('Feed store: wheat and bone meal barrels', C(4.5, 7, B + 0.5), 'right'),
+                   L('Hay', C(0, 8, B + 0.5), 'left')],
+           title=f'{title}: basement plan, all the storage (floor Y {WB}, walls cut 2 high)',
+           scale=CUT_SCALE, **kw)
     render(alone, ortho('top'), f'{OUT}/farmhouse_plan_ground.png', clip={'y': (None, g + CUT_Y)},
-           labels=[L('Front door', P(X(5) + 0.5, 0.5, z0), 'left'),
-                   L('Kitchen corner: cauldron, crafting table, smoker, furnace, barrel',
-                     C(2, 0), 'left'),
-                   L('Fireplace in the chimney breast', C(0, 1), 'left'),
-                   L('Composters (surplus barrels above, cut off here)', C(6, 0), 'right'),
-                   L('Bone meal chest (hoppers feed it from both sides)', C(7, 0), 'right'),
-                   L('Farm door, east wall', P(x1, 0.5, Z(1) + 0.5), 'right'),
-                   L('Ladder to the upper floor and loft', C(9, 2), 'right'),
-                   L('Copper input chest, crops cell (glass over it)', C(cw['copper'], PI), 'left'),
-                   L('Copper input chest, animal cell', C(ca['copper'], PI), 'right'),
-                   L('Iron door and button, crops cell', C(3, PI), 'left'),
-                   L('Iron door and button, animal cell', C(6, PI), 'right'),
-                   L('Copper golem, crops cell', C(*cw['golem']), 'left'),
-                   L('Copper golem, animal cell', C(*ca['golem']), 'right'),
-                   L('Crops: wheat, carrots, potatoes, beets and gourds', C(1.5, 9), 'left'),
-                   L('Seeds: wheat, beetroot, pumpkin and melon', C(0, 7), 'left'),
-                   L('Eggs, feathers, leather, wool', C(7.5, 9), 'right'),
-                   L('Meat: red meat, poultry, and a spare', C(9, 7), 'right'),
-                   L('2-thick wall between the cells', C(4.5, 6), 'right'),
-                   L('Seed chests: wheat seeds, beetroot seeds (frames above)', C(4, 3), 'left'),
-                   L('Tool racks: item frames on the wall above the seed chests', C(5, 3, 2.5), 'right'),
-                   L('Seed and tool barrels (lids labelled)', C(0, 3), 'left'),
-                   L('Tool chest (shears) and rack, east wall', C(9, 0), 'right')],
-           title=f'{title}: ground floor plan (walls cut 2 high, upper floors and roof off)', note=note,
-           scale=CUT_SCALE, style=st, compass=rose)
+           labels=[L('Front door', P(X(m['door_ix']) + 0.5, 0.5, z0), 'left'),
+                   L('Kitchen run: sink, crafting table, smoker, furnace, counter', C(2, 0), 'left'),
+                   L('Hearth: fireplace in the chimney breast, rug, two chairs', C(0, 1), 'left'),
+                   L('Dining table with benches', C(3, 5), 'left'),
+                   L('Lectern (farm ledger) and bookshelves', C(0, 6.5), 'left'),
+                   L('Window seat under the back window', C(4.5, 9), 'left'),
+                   L('Entry: boot bench, tool pegs', C(6.5, 0), 'right'),
+                   L("Farmer's kit (armour stand)", C(9, 0), 'right'),
+                   L('Farm door, east wall', P(x1, 0.5, Z(m['farm_door_iz']) + 0.5), 'right'),
+                   L('Down to the basement (cellar stair starts here)', C(SX, 3, -0.5), 'right'),
+                   L('Stair hall: the stair up runs over the cellar stair', C(SX, 6, 2.0), 'right'),
+                   L('Up to the upper floor (stair starts here)', C(SX, 8, 0.5), 'right'),
+                   L('Stair-hall partition', C(SX - 1, 5, 1.0), 'right')],
+           title=f'{title}: ground floor plan, living space (walls cut 2 high)', scale=CUT_SCALE, **kw)
+    u = m['upper']
     render(alone, ortho('top'), f'{OUT}/farmhouse_plan_upper.png', clip={'y': (None, g + f1 + 3)},
            labels=[L('Keeper\'s bed (red, head against the back wall)', C(1, 8, f1 + 0.5), 'left'),
-                   L('Keeper\'s chest beside the bed', C(2, 9, f1 + 0.5), 'left'),
                    L('Lectern (ledger) and loom', C(2.5, 0, f1 + 0.5), 'left'),
                    L('Bookshelves', C(0, 5, f1 + 0.5), 'left'),
                    L('Door between the keeper\'s room and the guest room', C(5, 2, f1 + 0.5), 'right'),
-                   L('Guest beds two and three (blue)', C(6, 8, f1 + 0.5), 'right'),
-                   L('Chest between the guest beds', C(7, 9, f1 + 0.5), 'right'),
-                   L('Ladder shaft (continues to the loft)', C(9, 2, f1 + 0.5), 'right'),
+                   L('Guest beds two and three (blue)', C(6.5, 8, f1 + 0.5), 'right'),
+                   L('Top of the stair from the ground floor', C(SX, 3, f1 - 0.5), 'right'),
+                   L('Stairwell (rail where the floor stops)', C(SX, 5, f1 - 0.5), 'right'),
                    L('Chimney breast (fireplace below)', C(0, 1.5, f1 + 0.5), 'left')],
-           title=f'{title}: upper floor plan, three beds (roof and ceiling off)', note=note,
-           scale=CUT_SCALE, style=st, compass=rose)
-    render(alone, ortho('top'), f'{OUT}/farmhouse_plan_loft.png', clip={'y': (None, g + loft + 1)},
-           labels=[L('Hay for the animals (up to 2 high, under the roof)', C(2, 5, loft + 0.5), 'left'),
-                   L('Hay, 1 high', C(6.5, 3.5, loft + 0.5), 'right'),
-                   L('Feed store: barrels of bone meal, wheat, carrots (lid frames)', C(8, 6, loft + 0.5), 'right'),
-                   L('Ladder up through the ceiling slab', C(9, 2, loft + 0.5), 'right'),
-                   L('Gable window (east)', P(x1, loft + 1.0, Z(4) + 1.0), 'right'),
-                   L('Chimney breast', C(0, 1.5, loft + 0.5), 'left')],
-           title=f'{title}: loft plan (roof rows above the loft floor mostly off)', note=note,
-           scale=CUT_SCALE, style=st, compass=rose)
-    # ---- ground floor cutaway: walls cut to g + 1 so every chest shows
+           title=f'{title}: upper floor plan, three beds (roof and ceiling off)', scale=CUT_SCALE, **kw)
+    # ---- cutaways
+    render(alone, iso('front-left', yaw=YAW), f'{OUT}/farmhouse_cutaway_basement.png',
+           clip={'y': (None, g + B + 2), 'z': (gz + Z(0), None), 'x': (gx + X(0), None)},
+           labels=[L('Copper input chest (crops cell), glass over it', C(cw['copper'], PI, B + 0.5), 'right'),
+                   L('Iron door with buttons, crops cell', C(cw['door'], PI, B + 1.0), 'right'),
+                   L('Crop chests on the front wall', C(1.5, 0, B + 0.5), 'left'),
+                   L('Seed chests on the west wall', C(0, 2, B + 0.5), 'left'),
+                   L('Copper golem files each item into its chest', C(*cw['golem'], B + 0.8), 'left'),
+                   L('Animal products cell', C(7, 1, B + 0.5), 'right'),
+                   L('Cellar stair (polished diorite stairs, as the vault)', C(SX, 6, B + 2.5), 'right'),
+                   L('Compost bay and bone meal chest', C(6, 9, B + 1.5), 'right'),
+                   L('Seed and tool store: labelled chests, tool racks (back wall)', C(1, 9, B + 2.5), 'left'),
+                   L('Feed store: hay and labelled barrels', C(0, 8, B + 1.8), 'left')],
+           title=f'{title}: basement cutaway (above Y {WB + 2}, the front and west walls off)', scale=ISO_SCALE + 14, **kw)
     render(alone, iso('front-left', yaw=YAW), f'{OUT}/farmhouse_cutaway.png',
-           clip={'y': (None, g + CUT_Y)},
-           labels=[L('Copper input chest (crops cell), glass window over it', C(1, PI, 0.5), 'left'),
-                   L('Iron door with buttons, crops cell', C(3, PI, 1.0), 'left'),
-                   L('Crop chests: wheat, carrots, potatoes, beets and gourds', C(1.5, 9, 0.5), 'left'),
-                   L('Seed chests: wheat, beetroot, pumpkin and melon', C(0, 7, 0.5), 'left'),
-                   L('Copper golem files the input into the chest that already holds the item',
-                     C(*cw['golem'], 0.8), 'left'),
-                   L('Copper input chest (animal cell)', C(8, PI, 0.5), 'right'),
-                   L('Egg, feather, leather and wool chests', C(7.5, 9, 0.5), 'right'),
-                   L('Meat chests and a spare', C(9, 7, 0.5), 'right'),
-                   L('Copper golem, animal cell', C(*ca['golem'], 0.8), 'right'),
-                   L('Composters (surplus barrels above, cut)', C(6, 0, 1.0), 'right'),
-                   L('Bone meal chest', C(7, 0, 0.5), 'right'),
-                   L('Kitchen corner (sink, crafting table, smoker, furnace)', C(2, 0, 0.5), 'left'),
-                   L('Ladder shaft', C(9, 2, 0.5), 'right'),
-                   L('Seed store: chests and barrels, frames label the seeds', C(4.5, 3, 0.5), 'left'),
-                   L('Tool chest with shears frame (racks above are cut off)', C(9, 0, 0.5), 'right')],
-           title=f'{title}: ground floor cutaway (walls cut 2 high)', note=note, scale=ISO_SCALE + 14,
-           style=st, compass=rose)
-    # ---- section along the partition (copper chests, glass, iron doors), looking from the hall
-    pz = Z(m['partition_iz'])
-    render(alone, ortho('front'), f'{OUT}/farmhouse_section_sorter.png',
-           clip={'y': (None, g + 3), 'z': (pz - 1, pz)},
-           labels=[L('Copper input chest, crops cell', C(1, PI, 0.5), 'left'),
-                   L('Glass over the chest, item frame over the glass', C(1, PI, 1.5), 'left'),
-                   L('Iron door, crops cell', C(3, PI, 1.0), 'left'),
-                   L('2-thick wall between the cells', C(4.5, PI, 1.5), 'right'),
-                   L('Iron door, animal cell', C(6, PI, 1.0), 'right'),
-                   L('Copper input chest, animal cell', C(8, PI, 0.5), 'right'),
-                   L('Partition wall: a copper golem cannot leave', C(9, PI, 2.5), 'right'),
-                   L('Seed chests with frames, tool racks above (hall side)', C(4.5, PI, 3.0), 'left')],
-           title=f'{title}: section along the partition wall (Z {wd.xz(0, pz)[1]})',
-           note=note, scale=CUT_SCALE + 14, style=st, compass=rose, ruler=True,
-           ruler_hmap=lambda x: wd.xz(x, 0)[0], ruler_vmap=lambda y: y + wd.dy(),
-           ruler_hfmt=lambda v: str(wd.xz(v, 0)[0]) if wd.xz(v, 0)[0] % 2 == 0 else '',
-           ruler_htitle='X (world)', ruler_vtitle='Y (world)')
-    # ---- section through the back row of target chests
-    bz = Z(9)
-    render(alone, ortho('front'), f'{OUT}/farmhouse_section_cells.png',
-           clip={'y': (None, g + 3), 'z': (bz, bz)},
-           labels=[L('Wheat', C(0, 9, 0.5), 'left'),
-                   L('Carrots', C(1, 9, 0.5), 'left'),
-                   L('Potatoes', C(2, 9, 0.5), 'left'),
-                   L('Beetroots, pumpkins, melons', C(3, 9, 0.5), 'left'),
-                   L('Eggs', C(6, 9, 0.5), 'right'),
-                   L('Feathers', C(7, 9, 0.5), 'right'),
-                   L('Leather', C(8, 9, 0.5), 'right'),
-                   L('Wool', C(9, 9, 0.5), 'right'),
-                   L('Item frame over each chest shows its item', C(2, 9, 1.5), 'left')],
-           title=f'{title}: section through the back row of target chests',
-           note=note, scale=CUT_SCALE + 14, style=st, compass=rose)
-    # ---- section along the front wall row: kitchen corner and compost columns
-    hz = Z(0)
+           clip={'y': (g - 1, g + CUT_Y), 'z': (gz + Z(0), None), 'x': (gx + X(0), None)},
+           labels=[L('Hearth: fireplace, rug, two chairs', C(1, 1.5, 0.5), 'left'),
+                   L('Kitchen run on the front wall', C(2, 0, 0.5), 'left'),
+                   L('Dining table, benches, candles and a cake', C(3, 5, 0.6), 'left'),
+                   L('Lectern and bookshelves', C(0, 6.5, 0.8), 'left'),
+                   L('Window seat', C(4.5, 9, 0.5), 'left'),
+                   L('Boot bench and tool pegs by the entry', C(6.5, 0, 0.5), 'right'),
+                   L('Stair down to the basement', C(SX, 3.5, -0.3), 'right'),
+                   L('Stair up (first steps)', C(SX, 8, 0.5), 'right'),
+                   L('Stair-hall partition', C(SX - 1, 6, 1.0), 'right')],
+           title=f'{title}: ground floor cutaway (walls cut 2 high, front and west walls off): living space, no storage',
+           scale=ISO_SCALE + 14, **kw)
+    # ---- section down the stair hall, looking from the west
+    ex = X(SX)
+    down, up = f['down'], f['up']
+    render(alone, ortho('left'), f'{OUT}/farmhouse_section_stairs.png',
+           clip={'x': (ex, ex), 'y': (None, g + f1 + 4)},
+           labels=[L(f'Cellar stair: 6 steps, Y {WB} to {wk["walk_y"]}', P(down[2][0] + 0.5, down[2][1] + 0.5, down[2][2] + 0.5), 'left'),
+                   L('Basement landing (foot of the stair)', C(SX, 9, B + 0.3), 'left'),
+                   L('Top of the cellar stair, by the farm door', P(down[-1][0] + 0.5, 0.3, down[-1][2] - 0.5), 'right'),
+                   L(f'Stair up: 6 steps to the upper floor, Y {f1 + wk["walk_y"]}', P(up[2][0] + 0.5, up[2][1] + 0.5, up[2][2] + 0.5), 'right'),
+                   L('Foot of the stair up (back of the room)', C(SX, 9, 0.3), 'left'),
+                   L('Upper landing', P(up[-1][0] + 0.5, f1 + 0.3, up[-1][2] - 0.5), 'right'),
+                   L('3 clear rows over every step', P(down[1][0] + 0.5, down[1][1] + 2.5, down[1][2] + 0.5), 'left'),
+                   L('Ground floor slab (2 thick)', C(SX, 1, -1.0), 'right'),
+                   L('Animal cell chests beside the stair (basement)', C(SX, 1, B + 0.5), 'right')],
+           title=f'{title}: section down the stair hall (X {wd.xz(ex, 0)[0]}), seen from the west',
+           scale=CUT_SCALE, **kw)
+    # ---- basement sections
+    pz = Z(PI)
+    render(alone, ortho('back'), f'{OUT}/farmhouse_section_sorter.png',
+           clip={'y': (g + B - 2, g + B + 3), 'z': (None, pz + 1)},
+           labels=[L('Copper input chest, crops cell', C(cw['copper'], PI, B + 0.5), 'right'),
+                   L('Glass over the chest, frame over the glass', C(cw['copper'], PI + 1, B + 2.0), 'right'),
+                   L('Iron door, crops cell (buttons both sides)', C(cw['door'], PI, B + 1.0), 'right'),
+                   L('2-thick wall between the cells', C(4.5, PI, B + 2.0), 'left'),
+                   L('Iron door, animal cell', C(ca['door'], PI, B + 1.0), 'left'),
+                   L('Copper input chest, animal cell', C(ca['copper'], PI, B + 0.5), 'left'),
+                   L('Feed barrels (bone meal) at the partition', C(4.5, 7, B + 0.5), 'left'),
+                   L('Stair flight (solid under the steps)', C(SX, 6, B + 2.0), 'left')],
+           title=f'{title}: basement, the partition seen from the hall (Z {wd.xz(0, pz)[1]})',
+           scale=CUT_SCALE + 14, **kw)
+    render(alone, ortho('back'), f'{OUT}/farmhouse_section_cells.png',
+           clip={'y': (g + B - 2, g + B + 3), 'z': (None, Z(0))},
+           labels=[L('Wheat', C(0, 0, B + 0.5), 'right'), L('Carrots', C(1, 0, B + 0.5), 'right'),
+                   L('Potatoes', C(2, 0, B + 0.5), 'right'),
+                   L('Beetroots, pumpkins, melons', C(3, 0, B + 0.5), 'right'),
+                   L('Eggs', C(6, 0, B + 0.5), 'left'), L('Feathers', C(7, 0, B + 0.5), 'left'),
+                   L('Leather', C(8, 0, B + 0.5), 'left'), L('Wool', C(9, 0, B + 0.5), 'left'),
+                   L('Item frame over each chest shows its item', C(2, 0, B + 1.5), 'right')],
+           title=f'{title}: basement, the cells\' front-wall chests seen from inside',
+           scale=CUT_SCALE + 14, **kw)
+    hz = Z(9)
     render(alone, ortho('front'), f'{OUT}/farmhouse_section_hall.png',
-           clip={'z': (hz, hz), 'y': (None, g + 3)},
-           labels=[L('Water cauldron (sink)', C(0, 0, 0.5), 'left'),
-                   L('Crafting table', C(1, 0, 0.5), 'left'),
-                   L('Smoker', C(2, 0, 0.5), 'left'),
-                   L('Furnace', C(3, 0, 0.5), 'left'),
-                   L('Barrel', C(4, 0, 0.5), 'left'),
-                   L('Surplus barrel', C(6, 0, 3.5), 'right'),
-                   L('Hopper, barrel into composter', C(6, 0, 2.5), 'right'),
-                   L('Composter', C(6, 0, 1.5), 'right'),
-                   L('Hopper under it, points into the chest', C(6, 0, 0.5), 'right'),
-                   L('Bone meal chest (both hoppers point into it)', C(7, 0, 0.5), 'right'),
-                   L('Second composter column', C(8, 0, 1.5), 'right')],
-           title=f'{title}: section along the front row (kitchen corner and compost bay)',
-           note=note, scale=CUT_SCALE + 14, style=st, compass=rose)
-    # ---- section down the east column, looking from the west
-    ex = X(9)
-    render(alone, ortho('left'), f'{OUT}/farmhouse_section_east.png',
-           clip={'x': (ex, ex)},
-           labels=[L('Ladder shaft: ground floor, upper floor, loft', C(9, 2, 4.0), 'left'),
-                   L('Meat chests with item frames (east wall)', C(9, 7, 0.5), 'left'),
-                   L('Tool chest and seed barrel with frames (east wall)', C(9, 3, 0.5), 'left'),
-                   L('Floor slab, 2 thick', C(9, 5, 4.5), 'left'),
-                   L('Ceiling slab / loft floor', C(9, 5, f1 + 4.5 + 0.5), 'left'),
-                   L('Roof ridge over the loft', P(x1 + 0.5, f['ridge'] - 0.5, (z0 + z1) / 2 + 1.0), 'left')],
-           title=f'{title}: section down the east column (X {wd.xz(ex, 0)[0]}), seen from the west',
-           note=note, scale=CUT_SCALE - 14, style=st, compass=rose)
+           clip={'z': (hz, None), 'y': (g + B - 2, g + B + 4)},
+           labels=[L('Seed barrel: pumpkin and melon seeds', C(0, 9, B + 0.5), 'left'),
+                   L('Seed chests: wheat, beetroot seeds', C(1.5, 9, B + 0.5), 'left'),
+                   L('Seed barrel: seed potatoes', C(3, 9, B + 0.5), 'left'),
+                   L('Tool chest (shears, buckets)', C(4, 9, B + 0.5), 'left'),
+                   L('Tool racks: item frames on the wall', C(1.5, 9, B + 2.5), 'left'),
+                   L('Surplus barrel', C(5, 9, B + 3.5), 'right'),
+                   L('Hopper into the composter', C(5, 9, B + 2.5), 'right'),
+                   L('Composter', C(5, 9, B + 1.5), 'right'),
+                   L('Hoppers under both point into the bone meal chest', C(6, 9, B + 0.5), 'right'),
+                   L('Foot of the cellar stair', C(SX, 9, B + 0.5), 'right')],
+           title=f'{title}: basement hall, back wall (seed and tool store, compost bay)',
+           scale=CUT_SCALE + 14, **kw)
 
 
 if __name__ == '__main__':

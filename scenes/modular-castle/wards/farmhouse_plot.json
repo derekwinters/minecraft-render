@@ -34,7 +34,8 @@
 
   "buildings": [
     {"id": "farmhouse", "spec": "farmhouse", "plots": [[0, 0]], "standalone": true,
-     "weather_alone": true,
-     "_standalone": "drawn and weathered on its own in the plot's frame, then set on its plot with the low border blocks trimmed (as the kitchen and stable)"}
+     "weather_alone": true, "clear_below": true,
+     "_standalone": "drawn and weathered on its own in the plot's frame, then set on its plot with the low border blocks trimmed (as the kitchen and stable)",
+     "_clear_below": "the basement: the plot is dug out from the cellar floor up to the pad before the house is set (as the stonemason's vault), so the stairwell through the pad stays open. No ground_top: the house fills the usable area and the lanes are painted after, so nothing refills the stairwell"}
   ]
 }

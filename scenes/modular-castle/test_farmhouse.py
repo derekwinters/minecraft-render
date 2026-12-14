@@ -1,5 +1,6 @@
-"""Farmhouse (a NEW DESIGN, no old builder): contract, plot fit, sorter cells, compost bay,
-chunk-aligned export, and that the v10 ward is untouched."""
+"""Farmhouse (a NEW DESIGN, no old builder): contract, plot fit, the basement store (sorter
+cells, seed and tool store, compost bay, feed), stairs and no ladders, chunk-aligned export,
+and that the v10 ward is untouched."""
 import contextlib
 import io
 import os
@@ -12,7 +13,8 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
 import farmhouse_export as FE                    # noqa: E402
-from castlekit import Ward, specs                # noqa: E402
+from castlekit import Canvas, Ward, specs        # noqa: E402
+from castlekit import parts as P                 # noqa: E402
 
 
 class TestFarmhouse(unittest.TestCase):
@@ -22,6 +24,10 @@ class TestFarmhouse(unittest.TestCase):
         cls.w, cls.own, cls.infos, cls.blds = cls.wd.build(ids=['farmhouse'], pads=True)
         cls.info = cls.infos['farmhouse']
         cls.m = cls.blds['farmhouse'].m
+        cls.bm = cls.m['basement']
+        cls.B = cls.info['local']['basement']
+        mx0, _, mz0, _ = cls.wd.module_box('farmhouse')
+        cls.c = Canvas(cls.w, (mx0, cls.wd.g, mz0), 0, cls.blds['farmhouse'].roles)
 
     def name(self, x, y, z):
         b = self.w.blocks.get((x, self.wd.g + y, z))
@@ -42,69 +48,96 @@ class TestFarmhouse(unittest.TestCase):
         self.assertTrue(d.name.endswith('_door') and d.props['facing'] == '-z')
         self.assertEqual(self.info['local']['top'] + 1, 12)          # two storeys
 
-    def test_sorter_cells(self):
+    def test_sorter_cells_in_the_basement(self):
+        B, pi = self.B, self.bm['partition_iz']
+        self.assertEqual(B, -6)
         for c in self.info['cells']:
             self.assertEqual(len(c['chests']), 7)
-            self.assertEqual(self.m['partition_iz'], 4)
-            self.assertEqual(self.cell(c['copper'], 0, self.m['partition_iz']), 'copper_chest')
-            self.assertEqual(self.cell(c['copper'], 1, self.m['partition_iz']), 'glass')
-            self.assertEqual(self.cell(c['door'], 0, self.m['partition_iz']), 'iron_door')
-            self.assertEqual(self.cell(*(c['golem'][0], 0, c['golem'][1])), 'copper_golem')
+            self.assertEqual(self.cell(c['copper'], B, pi), 'copper_chest')
+            self.assertEqual(self.cell(c['copper'], B + 1, pi), 'glass')
+            self.assertEqual(self.cell(c['door'], B, pi), 'iron_door')
+            self.assertEqual(self.cell(c['golem'][0], B, c['golem'][1]), 'copper_golem')
             for ix, iz, face, item in c['chests']:
-                self.assertEqual(self.cell(ix, 0, iz), 'chest')
-                self.assertIn(self.cell(ix, 1, iz), ('item_frame',))      # label, nothing solid on the chest
-                self.assertIsNone(self.cell(ix, 2, iz))
-        # the partition and the 2-thick wall close the cells: no air column through them
-        for ix in self.m['cell_wall']:
-            for iz in range(self.m['partition_iz'], 10):   # cells are 4 x 5 inside
-                self.assertIsNotNone(self.cell(ix, 0, iz))
-                self.assertIsNotNone(self.cell(ix, 3, iz))
-        # no opening in the back wall behind the cells
-        x0, x1, z0, z1 = self.info['local']['box']
-        self.assertTrue(all(self.name(x, y, z1) not in (None, 'glass_pane') for x in range(x0, x1 + 1)
-                            for y in range(0, 4)))
+                self.assertEqual(self.cell(ix, B, iz), 'chest')
+                self.assertEqual(self.cell(ix, B + 1, iz), 'item_frame')   # label, nothing solid on the chest
+                self.assertIsNone(self.cell(ix, B + 2, iz))
+            # the hall-side access cells of the copper chest and the door stay free
+            for ix in (c['copper'], c['door']):
+                self.assertIsNone(self.cell(ix, B, pi + 1))
+        # the cells are closed: the 2-thick wall, and the stair flight walls the east cell at row 3
+        for ix in self.bm['cell_wall']:
+            for iz in range(pi):
+                for y in range(B, B + 4):
+                    self.assertIsNotNone(self.cell(ix, y, iz))
+        sx = self.m['stairs']['ix']
+        for y in range(B, B + 4):
+            self.assertIsNotNone(self.cell(sx, y, 3))
 
-    def test_seed_and_tool_store(self):
-        st = self.m['store']
+    def test_storage_only_in_the_basement(self):
+        # every container is below the ground floor; above it only beds, furniture and decoration
+        loc = self.info['local']
+        mx0, _, mz0, _ = self.wd.module_box('farmhouse')
+        store = {'chest', 'barrel', 'copper_chest', 'hopper', 'composter', 'hay_block', 'trapped_chest'}
+        above = [(p, b.name) for p, b in self.w.blocks.items() if p in self.own['farmhouse']
+                 and b.name in store and p[1] >= self.wd.g]
+        self.assertEqual(above, [])
+        below = [b.name for p, b in self.w.blocks.items() if p in self.own['farmhouse']
+                 and b.name in store and p[1] < self.wd.g]
+        self.assertEqual(below.count('chest'), 14 + 2 + 1 + 1)      # 2 cells x 7, seeds, tools, bone meal
+        self.assertEqual(below.count('copper_chest'), 2)
+        self.assertEqual(below.count('barrel'), 2 + 3 + 2)          # seed, feed, compost surplus
+        st = self.bm['store']
         for ix, iz, face, item in st['chests'] + [st['tool_chest']]:
-            self.assertEqual(self.cell(ix, 0, iz), 'chest')
-            self.assertEqual(self.cell(ix, 1, iz), 'item_frame')
-        for ix, iz, item in st['barrels']:
-            self.assertEqual(self.cell(ix, 0, iz), 'barrel')
-            self.assertEqual(self.cell(ix, 1, iz), 'item_frame')
-        racks = 0
+            self.assertEqual(self.cell(ix, self.B, iz), 'chest')
+            self.assertEqual(self.cell(ix, self.B + 1, iz), 'item_frame')
         for ix, iz, wall, items in st['racks']:
             for y in (2, 3):
-                self.assertEqual(self.cell(ix, y, iz), 'item_frame')
-                racks += 1
-        self.assertEqual(racks, 8)
-        # the walk paths stay free: access cells of the copper chests and the iron doors
-        for c in self.info['cells']:
-            for ix in (c['copper'], c['door']):
-                self.assertIsNone(self.cell(ix, 0, self.m['partition_iz'] - 1))
-        self.assertIsNone(self.cell(self.m['door_ix'], 0, 0))
-        self.assertEqual(len(self.info['store']), 5)
+                self.assertEqual(self.cell(ix, self.B + y, iz), 'item_frame')
+        self.assertEqual(len(self.info['store']), 5 + 3)
+        self.assertLess(loc['basement'], 0)
 
-    def test_three_beds_and_feed_loft(self):
+    def test_no_ladders_and_the_stairs_connect(self):
+        names = {b.name for p, b in self.w.blocks.items() if p in self.own['farmhouse']}
+        self.assertNotIn('ladder', names)
+        loc = self.info['local']
+        # cellar flight: basement -> ground floor; upper flight: ground floor -> upper floor
+        self.assertEqual(P.check_stair(self.c, loc['down'], '-z', headroom=3), 6)
+        self.assertEqual(P.check_stair(self.c, loc['up'], '-z', headroom=3), 6)
+        self.assertEqual(loc['down'][0][1], loc['basement'])
+        self.assertEqual(loc['down'][-1][1] + 1, 0)                # top tread flush with the ground floor
+        self.assertEqual(loc['up'][-1][1] + 1, loc['f1'])          # top tread flush with the upper floor
+        for (x, y, z) in loc['down']:
+            self.assertEqual(self.c.get(x, y, z).name, 'polished_diorite_stairs')   # the vault's stairs
+
+    def test_ground_floor_is_living_space(self):
+        g = self.m['ground']
+        self.assertEqual(self.cell(0, 0, self.m['hearth_iz']), 'campfire')
+        for ix, iz in g['table']['top']:
+            self.assertEqual(self.cell(ix, 0, iz), 'spruce_slab')
+        for ix, iz, f in g['table']['benches'] + g['chairs']:
+            self.assertEqual(self.cell(ix, 0, iz), 'spruce_stairs')
+        self.assertEqual(self.cell(*g['crafting'][:1], 0, g['crafting'][1]), 'crafting_table')
+        self.assertIsNone(self.cell(self.m['door_ix'], 0, 0))
+        self.assertIsNone(self.cell(self.m['stairs']['ix'], 0, self.m['farm_door_iz']))
+
+    def test_three_beds_and_closed_loft(self):
         beds = self.m['upper']['beds']
         self.assertEqual(len(beds), 3)
-        for ix, iz, blk in beds:
-            self.assertEqual(self.cell(ix, self.info['local']['f1'], iz), blk)
-            self.assertEqual(self.cell(ix, self.info['local']['f1'], iz + 1), blk)
-        self.assertEqual(self.cell(*self.m['upper']['guest_chest'][:1], self.info['local']['f1'], self.m['upper']['guest_chest'][1]), 'chest')
-        # the feed store moved to the loft: no hay on the upper floor, labelled barrels in the loft
         f1, loft = self.info['local']['f1'], self.info['local']['loft']
-        self.assertTrue(all(self.cell(ix, f1, iz) != 'hay_block' for ix in range(10) for iz in range(10)))
-        for ix, iz, item in self.m['loft']['barrels']:
-            self.assertEqual(self.cell(ix, loft, iz), 'barrel')
-            self.assertEqual(self.cell(ix, loft + 1, iz), 'item_frame')
+        for ix, iz, blk in beds:
+            self.assertEqual(self.cell(ix, f1, iz), blk)
+            self.assertEqual(self.cell(ix, f1, iz + 1), blk)
+        chimney = {(0, iz) for iz in self.m['chimney_iz']}
+        self.assertTrue(all(self.cell(ix, loft, iz) is None for ix in range(10) for iz in range(10)
+                            if (ix, iz) not in chimney))
 
     def test_compost_bay(self):
-        cp = self.m['compost']
+        cp = self.bm['compost']
+        bx, bz = cp['bone_chest']
         for cx in cp['columns']:
-            self.assertEqual([self.cell(cx, y, 0) for y in (3, 2, 1, 0)],
+            self.assertEqual([self.cell(cx, self.B + y, bz) for y in (3, 2, 1, 0)],
                              ['barrel', 'hopper', 'composter', 'hopper'])
-        self.assertEqual(self.cell(cp['bone_chest'], 0, 0), 'chest')
+        self.assertEqual(self.cell(bx, self.B, bz), 'chest')
 
     def test_world_placement_chunk_aligned(self):
         wd = FE.with_chunk((169, -11))
@@ -118,12 +151,12 @@ class TestFarmhouse(unittest.TestCase):
             self.assertTrue({'farmhouse.litematic', 'farmhouse.nbt', 'farmhouse_viewer.html',
                              'farmhouse.obj', 'farmhouse_placement.txt', 'README.md'} <= set(os.listdir(d)))
             m = res['model']
-            self.assertEqual(m.min, (2704, 92, -176))
+            self.assertEqual(m.min, (2704, 85, -176))            # the basement slab is the lowest row
             self.assertLessEqual(m.max[0] - m.min[0], 15)
             self.assertLessEqual(m.max[2] - m.min[2], 15)
-            self.assertEqual(set(k.split(' ')[0] for k in m.unmapped), {'copper_golem', 'item_frame'})
+            self.assertEqual(set(k.split(' ')[0] for k in m.unmapped), {'copper_golem', 'item_frame', 'armor_stand'})
             self.assertEqual(m.unmapped['copper_golem (an entity, place it by hand)'], 2)
-            self.assertEqual(m.unmapped['item_frame (an entity, place it by hand)'], 34)
+            self.assertEqual(m.unmapped['item_frame (an entity, place it by hand)'], 35)
             # playwright-free viewer check: one balanced script, valid embedded data, same block count
             import json
             import re
@@ -136,7 +169,7 @@ class TestFarmhouse(unittest.TestCase):
             self.assertTrue(all(0 <= data['blocks'][i + 3] < len(data['palette'])
                                 for i in range(0, len(data['blocks']), 4)))
             r2 = FE.export_all(os.path.join(d, 'b'), (167, -10))[0]['model']
-            self.assertEqual(r2.min, (167 * 16, 92, -160))
+            self.assertEqual(r2.min, (167 * 16, 85, -160))
 
     def test_deterministic(self):
         w2 = Ward('farmhouse_plot').build(ids=['farmhouse'], pads=True)[0]

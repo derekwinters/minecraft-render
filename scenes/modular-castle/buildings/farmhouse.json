@@ -1,13 +1,16 @@
 {
   "_about": [
     "The farmhouse: a NEW DESIGN (proposal) on one standalone 16 x 16 plot, the keeper's",
-    "house and the store for everything from the farms: two copper-golem sorting cells",
-    "(crops and seeds; eggs, wool, leather, feathers and meat), a farm kitchen corner,",
-    "composters feeding a bone meal chest, hay and feed storage, a bed. Measurements left",
-    "out come from the style's defaults (forms.farmhouse.options.farmhouse_keeper). Frame:",
-    "the plot's own, x and z 0..15 from its -x / -z corner, y 0 the walking level. Front",
-    "(door) = -z like every plot building. It is not on the v10 ward (every ward plot is",
-    "claimed); wards/farmhouse_plot.json places it alone for export, beside the food farm."
+    "house and the store for everything from the farms. USER decision (Dec 2026): ALL the",
+    "storage is in a basement like the other ward buildings (two copper-golem sorting cells",
+    "for crops and seeds and for eggs, wool, leather, feathers and meat; the seed and tool",
+    "store; composters feeding a bone meal chest; hay and feed), reached by stairs, no",
+    "ladders; the ground floor is living and working space (farm kitchen, hearth, table,",
+    "tool corner) and the upper floor holds three beds. Measurements left out come from the",
+    "style's defaults (forms.farmhouse.options.farmhouse_keeper). Frame: the plot's own, x",
+    "and z 0..15 from its -x / -z corner, y 0 the walking level. Front (door) = -z like",
+    "every plot building. It is not on the v10 ward (every ward plot is claimed);",
+    "wards/farmhouse_plot.json places it alone for export, beside the food farm."
   ],
   "type": "farmhouse",
   "title": "Farmhouse",
