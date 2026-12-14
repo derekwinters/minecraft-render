@@ -14,6 +14,9 @@ tall tower and the curtain.
     out/lava_house_cutaway.png         interior: roof and the near walls off
     out/lava_house_section.png         section along the north cauldron row
     out/lava_house_cross.png           cross-section through both rows (lava, curb, aisles)
+    out/lava_house_hall_cutaway.png    smelting hall close-up: furnaces, hoppers, chests
+    out/lava_house_hall_plan.png       smelting hall plan (ground, chests and hoppers)
+    out/lava_house_hall_elevation.png  smelting hall seen from the aisle: ore / fuel / output stacks
     out/lava_house_stack.png           close-up of the trapdoor-ring chimney on the vent stack
     out/lava_house_context.png         the plot in the ward beside the tall tower and the curtain
 
@@ -35,6 +38,7 @@ LABEL_SIZE = 28             # ESTIMATE (view only): label font px
 ISO_SCALE = 44              # ESTIMATE (view only): px per block, isometric views
 CUT_SCALE = 58              # ESTIMATE (view only): px per block, cutaway / plan / section
 ELEV_SCALE = 62             # ESTIMATE (view only): px per block, elevation
+SMELT_SCALE = 90           # ESTIMATE (view only): px per block, smelting hall close-ups
 STACK_SCALE = 90            # ESTIMATE (view only): px per block, the chimney close-up
 CONTEXT_SCALE = 30          # ESTIMATE (view only): px per block, context view
 YAW = 55                    # ESTIMATE (view only): camera turned toward the side faces
@@ -111,7 +115,7 @@ def main():
                    L('South row: 10 cauldrons under 10 lava sources', P(rs[0] + 2.5, 3.5, rs[2] + 1.0), 'left'),
                    L('Curb, polished deepslate (28)', P(rn[0] + 0.5, 3.5, rn[3] + 1.5), 'right'),
                    L('Stair along the back wall', P(ix1 + 0.5, 1.5, 8.5), 'left'),
-                   L('Free back room', P(ix1 - 1.0, 0.0, (bz0 + bz1) / 2 + 0.5), 'right'),
+                   L('Smelting hall in the back room (close-ups below)', P(ix1 - 1.0, 0.0, (bz0 + bz1) / 2 + 0.5), 'right'),
                    L('Lava strips are 2 x 5, 20 sources', P(rn[0] + 4.5, 3.5, rn[2] + 0.5), 'right')],
            title=f'{title}: ground floor plan (upper slab and roof off)', note=note,
            scale=CUT_SCALE, style=st, compass=rose)
@@ -136,10 +140,48 @@ def main():
                    L('Curb, polished deepslate', P(rs[0] + 1.5, 3.5, rs[3] + 1.5), 'right'),
                    L('Central aisle, 4 wide', P(rn[0] + 3.5, 0.0, (rn[3] + rs[2]) / 2 + 0.5), 'left'),
                    L('Stair along the back wall', P(ix1 + 0.5, 2.5, 8.5), 'left'),
-                   L('Free back room', P(ix1 - 1.0, 0.2, (bz0 + bz1) / 2 + 0.5), 'left'),
+                   L('Smelting hall in the back room', P(ix1 - 1.0, 0.2, (bz0 + bz1) / 2 + 0.5), 'left'),
                    L('Stairwell, railed', P(ix1 + 0.5, upper + 0.6, 8.5), 'left')],
            title=f'{title}: interior cutaway', note=note + ' (roof, west wall and south wall off)',
            scale=CUT_SCALE, style=st, compass=rose)
+    # ---- smelting hall (USER request): close-up cutaway, plan and elevation from the aisle
+    h = f['hall']
+    hx0, hx1, hz0, hz1 = h['box']
+    hall_clip = {'x': (gx + hx0, gx + hx1 + 1), 'z': (gz + hz0, None)}
+    hall_clip = {'x': (gx + hx0, None), 'z': (gz + hz0, gz + hz1)}
+    fr = h['furnaces']
+    hall_labels = [L('Blast furnaces and furnaces, fronts to the aisle', P(*fr[1]), 'left'),
+                   L('Ore-in chest over a down hopper (y 2 / 1)', P(*h['ore'][2]), 'right'),
+                   L('Fuel chest (lava buckets) over a side hopper', P(*h['fuel'][1]), 'right'),
+                   L('Output hoppers under the furnaces (floor layer)', P(fr[3][0], fr[3][1] - 1.0, fr[3][2]), 'left'),
+                   L('Output chain to the ingot-out chest', P(*h['chain']), 'right'),
+                   L('Ingot-out chest', P(*h['out']), 'right'),
+                   L('Aisle in front of the furnaces', P(*h['stand']), 'left')]
+    render(alone, iso('back-left', yaw=45, pitch=CUT_PITCH), f'{OUT}/lava_house_hall_cutaway.png',
+           clip={'y': (None, g + 3), **hall_clip}, labels=hall_labels,
+           title=f'{title}: smelting hall, close-up (upper floor, roof and the west wall off)',
+           note=note, scale=SMELT_SCALE, style=st, compass=rose)
+    render(alone, ortho('top'), f'{OUT}/lava_house_hall_plan.png',
+           clip={'y': (None, g), **hall_clip},
+           labels=[L('Furnace row: 2 blast furnaces + 2 furnaces (y 0)', P(*fr[1]), 'left'),
+                   L('Fuel hoppers beside the furnaces, pointing in (chests above cut off)', P(h['fuel'][2][0], 0.5, h['fuel'][2][2]), 'right'),
+                   L('Ore hoppers and chests sit over the furnaces (cut off here)', P(fr[3][0], 0.9, fr[3][2]), 'left'),
+                   L('Output hopper chain (floor layer), pointing east', P(*h['chain']), 'right'),
+                   L('Ingot-out chest', P(*h['out']), 'right'),
+                   L('Standing cell in front of the ingot-out chest', P(*h['stand']), 'left')],
+           title=f'{title}: smelting hall plan (cut at the furnace row, y 0)',
+           note=note, scale=SMELT_SCALE, style=st, compass=rose)
+    render(alone, ortho('left'), f'{OUT}/lava_house_hall_elevation.png',
+           clip={'y': (None, g + 3), 'x': (gx + hx0 + 1, None)},
+           labels=[L('Ore-in chest', P(*h['ore'][0]), 'left'),
+                   L('Ore hopper, pointing down into the furnace', P(h['ore'][1][0], h['ore'][1][1] - 1.0, h['ore'][1][2]), 'right'),
+                   L('Blast furnace', P(*fr[0]), 'left'),
+                   L('Furnace', P(*fr[1]), 'right'),
+                   L('Fuel chest, lava buckets', P(*h['fuel'][0]), 'right'),
+                   L('Fuel hopper pointing into the furnace side', P(h['fuel'][0][0], h['fuel'][0][1] - 1.0, h['fuel'][0][2]), 'left'),
+                   L('Output hopper in the floor layer', P(fr[2][0], fr[2][1] - 1.0, fr[2][2]), 'left')],
+           title=f'{title}: smelting hall seen from the aisle',
+           note=note, scale=SMELT_SCALE, style=st, compass=rose)
     # ---- section along the north row (looking from the north, row cell z at rn[2] + 1)
     zc = rn[2] + 1
     render(alone, ortho('front'), f'{OUT}/lava_house_section.png',

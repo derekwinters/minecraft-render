@@ -207,7 +207,21 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(w.blocks[(gx + fx, g + fy, gz + fz)].name, 'campfire')
         self.assertEqual(sum(1 for b in w.blocks.values() if b.name == 'pale_oak_trapdoor'), 3)
         self.assertTrue(all(b.get('open') for b in w.blocks.values() if b.name == 'pale_oak_trapdoor'))
-        self.assertEqual(len(info['checks']), 6)
+        self.assertEqual(len(info['checks']), 9)
+        self.assertTrue(any(c.startswith('smelting hall') for c in info['checks']))
+        # smelting hall: 2 blast furnaces + 2 furnaces facing the aisle, hopper-fed, 9 chests
+        names = [b.name for b in w.blocks.values()]
+        self.assertEqual(names.count('blast_furnace'), 2)
+        self.assertEqual(names.count('furnace'), 2)
+        self.assertEqual(names.count('hopper'), info['hall']['hoppers'])
+        self.assertEqual(names.count('chest'), info['hall']['chests'])
+        for pos, b in w.blocks.items():
+            if b.name in ('furnace', 'blast_furnace'):
+                above, side = w.blocks[(pos[0], pos[1] + 1, pos[2])], None
+                self.assertEqual(above.name, 'hopper')              # ore hopper on top
+                self.assertEqual(above.get('facing'), 'down')
+                self.assertEqual(w.blocks[(pos[0], pos[1] + 2, pos[2])].name, 'chest')   # ore chest over it
+                self.assertEqual(w.blocks[(pos[0], pos[1] - 1, pos[2])].name, 'hopper')  # output hopper under
 
     def test_lava_house_turns(self):
         # the same house turned any way keeps its 20 columns inside the plot

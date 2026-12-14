@@ -26,7 +26,12 @@ level, x and z from the plot's -x / -z corner:
                                   on the cap row, one ring of open trapdoors round
                                   it (no visible fire), open sky above
 
-Furnaces and blast furnaces are not here: they live by the storage vault (USER).
+SMELTING HALL (USER request): the ground back room z 9..12 holds one row of 2 blast
+furnaces + 2 furnaces (z 10, y 0, facing the aisle) with hoppers: ore chest (y 2) ->
+hopper (y 1) -> furnace; fuel chest (y 1) -> hopper (y 0, beside) -> furnace fuel slot;
+furnace -> hopper (y -1, in the floor layer) -> hopper chain (z 11, y -1) -> ingot-out chest. Vanilla has no way to
+feed lava straight in: lava BUCKETS in the fuel chests are the lava fuel (hopper -> fuel
+slot). The earlier storage-vault furnace bank is a separate build.
 Nothing flammable is within `fire_range` of any lava (checked, see `check`).
 Ground floor: the house stands on the plot pad, so its floor is the stone-brick
 layer at y -1 on the pad's cobblestone (y -2): two blocks, nothing below the pad.
@@ -195,6 +200,8 @@ def build(c, m, p):
                 t.put_block(x, floor + k, z, 'pointed_dripstone', direction='up')
     for x, y, z in list(map(tuple, m['lanterns_ground'])) + list(map(tuple, m['lanterns_upper'])):
         t.put(x, y, z, 'lantern', hanging=True)
+    # ---- smelting hall in the ground back room (see the module docstring)
+    hall = _hall(t, m, g)
     # ---- front door: iron double door, iron-bar transom, chiseled lintel, B jambs
     dxs = tuple(m['door_x'])
     for y in range(m['door_h']):
@@ -252,7 +259,7 @@ def build(c, m, p):
     fire = P.chimney_fire(t, vx0, vz, y_top + 1, opts)
     # ---- self-checks
     report, ok = check(t, m, dict(columns=columns, curb=curb, stair=stair, well=well,
-                                  rails=rails, drow=drow, upper=upper, hole_y=hole_y, g=g,
+                                  rails=rails, drow=drow, upper=upper, hole_y=hole_y, g=g, hall=hall,
                                   inner=(ix0, ix1, iz0, iz1)))
     if not ok:
         raise ValueError('lava house checks failed:\n  ' + '\n  '.join(report))
@@ -268,6 +275,14 @@ def build(c, m, p):
         door=(cell(dxs[0], z0), cell(dxs[1], z0)), vent=[cell(x, vz) for x in (vx0, vx1)],
         fire=None if fire is None else (cell(fire[0], fire[2])[0], fire[1], cell(fire[0], fire[2])[1]),
         stack_top=y_top + 1, turn=m['turn'], checks=report,
+        hall=dict(box=t.box(m['smelt_x0'] - 1, m['smelt_out_chest'][0], m['smelt_row_z'] - 1, iz1),
+                  furnaces=[T(u['x'] + .5, hall['fy'] + .5, hall['rz'] + .5) for u in hall['units']],
+                  ore=[T(u['x'] + .5, hall['fy'] + 2.5, hall['rz'] + .5) for u in hall['units']],
+                  fuel=[T(u['x'] + 1.5, hall['fy'] + 1.5, hall['rz'] + .5) for u in hall['units']],
+                  chain=T(hall['x0'] + 3.0, hall['fy'] - 0.5, hall['cz'] + .5),
+                  out=T(hall['out'][0] + .5, hall['out'][1] + .5, hall['out'][2] + .5),
+                  stand=T(hall['out'][0] + .5, 0, hall['rz'] + .5),
+                  hoppers=hall['hoppers'], chests=hall['chests'], blocks=hall['blocks']),
         at=T(mid, g + 3.0, z0),
         accents=[
             ('Iron double door, iron-bar transom, chiseled lintel', T(dxs[1], g + 1.2, z0), 'left'),
@@ -283,8 +298,89 @@ def build(c, m, p):
             ('Viewing hole and railing', T(aisle_c[1] + .5, upper + 1.0, rz0 + 1.5), 'left'),
             ('Cauldron rows: 2 x 10', T(xr + 1.0, cy + 0.5, rz0 + 2.5), 'left'),
             ('Stair along the back wall', T(sx0 + 2.5, 2.5, sz + 0.5), 'left'),
-            ('Free back room', T(ix0 + 3.0, g + 0.2, rz1 + 3.0), 'left')],
+            ('Smelting hall: furnaces and blast furnaces on hoppers', T(hall['x0'] + 3.0, hall['fy'] + 0.5, hall['rz'] + .5), 'left')],
         extra=dict(vent_cap=(vx0, y_top + 1, vz), stalag=m['stalag_ground']))
+
+
+def _hall(t, m, g):
+    """Smelting hall, own frame. Returns the cells for checks and labels."""
+    x0, rz, cz, fy = m['smelt_x0'], m['smelt_row_z'], m['smelt_chain_z'], m['smelt_furnace_y']
+    kinds = m['smelt_kinds']
+    units, hoppers, chests = [], 0, 0
+    for i, kind in enumerate(kinds):
+        x = x0 + 2 * i
+        t.put_block(x, fy, rz, kind, facing='-z')                  # furnace, front to the aisle
+        t.put_block(x, fy + 1, rz, 'hopper', facing='down')        # ore hopper -> input slot
+        t.put_block(x, fy + 2, rz, 'chest', facing='-z')           # ore-in chest
+        t.put_block(x + 1, fy, rz, 'hopper', facing='-x')          # side hopper -> fuel slot
+        t.put_block(x + 1, fy + 1, rz, 'chest', facing='-z')       # fuel chest (lava buckets)
+        t.put_block(x, fy - 1, rz, 'hopper', facing='+z')          # output hopper under the furnace
+        hoppers += 3
+        chests += 2
+        units.append(dict(x=x, kind=kind))
+    last = x0 + 2 * len(kinds) - 1
+    for x in range(x0, last + 1):                                  # output chain, +x
+        t.put_block(x, fy - 1, cz, 'hopper', facing='+x')
+        hoppers += 1
+    ox, oy, oz = m['smelt_out_chest']
+    t.put_block(ox, oy, oz, 'chest', facing='-z')                  # ingot-out chest
+    chests += 1
+    return dict(units=units, x0=x0, last=last, rz=rz, cz=cz, fy=fy, out=(ox, oy, oz),
+                hoppers=hoppers, chests=chests, blocks=len(kinds) + hoppers + chests)
+
+
+def _check_hall(t, m, d, seen, name):
+    """Smelting hall: furnace placement, fuel / ore / output paths, chest access."""
+    h = d['hall']
+    rz, cz, fy, ox = h['rz'], h['cz'], h['fy'], h['out']
+    reach = m['smelt_reach']
+    ok, out = True, []
+
+    def blk(x, y, z):
+        return t.get(x, y, z)
+
+    def is_(x, y, z, nm, facing=None):
+        b = blk(x, y, z)
+        return b is not None and b.name == nm and (facing is None or b.get('facing') == facing)
+    bad = []
+    for u in h['units']:
+        x = u['x']
+        if not is_(x, fy, rz, u['kind'], t.dir('-z')) or not ((x, rz - 1) in seen):
+            bad.append(('furnace', x))
+        if not is_(x, fy - 1, rz, 'hopper', t.dir('+z')) or not is_(x, fy - 1, cz, 'hopper', t.dir('+x')):
+            bad.append(('output', x))
+        if not is_(x, fy + 1, rz, 'hopper', 'down') or not is_(x, fy + 2, rz, 'chest', t.dir('-z')):
+            bad.append(('ore', x))
+        if not is_(x + 1, fy, rz, 'hopper', t.dir('-x')) or not is_(x + 1, fy + 1, rz, 'chest', t.dir('-z')):
+            bad.append(('fuel', x))
+        if blk(x + 1, fy - 1, rz) is None or blk(x + 1, fy - 1, rz).name == 'hopper':
+            bad.append(('leak', x))             # a hopper under the fuel hopper would drain the fuel
+    out.append(f'smelting hall: {len(h["units"])} furnaces ({sum(u["kind"] == "blast_furnace" for u in h["units"])} blast), '
+               f'each facing the aisle with a clear walkable cell in front; ore chest -> down hopper -> furnace, '
+               f'fuel chest -> side hopper -> fuel slot, output hopper -> chain; bad {bad}')
+    ok &= not bad and len(h['units']) >= 1
+    chain = [x for x in range(h['x0'], h['last'] + 1) if is_(x, fy - 1, cz, 'hopper', t.dir('+x'))]
+    end = is_(*h['out'], 'chest', t.dir('-z')) and h['out'] == (h['last'] + 1, fy - 1, cz)
+    nothing_above = all(blk(x, fy, cz) is None for x in range(h['x0'], h['last'] + 1))
+    out.append(f'output chain: {len(chain)} hoppers x {h["x0"]}..{h["last"]} all pointing along the row into the '
+               f'ingot-out chest {h["out"]}: {end}; nothing above the chain to leak into it: {nothing_above}')
+    ok &= len(chain) == h['last'] - h['x0'] + 1 and end and nothing_above
+    chests = [(u['x'], fy + 2, rz) for u in h['units']] + [(u['x'] + 1, fy + 1, rz) for u in h['units']] + [h['out']]
+    inaccessible = []
+    for cx, cy, cz_ in chests:
+        stand = (cx, cz_ - 1)                       # chest faces -z: the cell in front
+        eye = (cx + .5, 1.62, cz_ - .5)
+        dist = ((eye[0] - cx - .5) ** 2 + (eye[1] - cy - .5) ** 2 + (eye[2] - cz_ - .5) ** 2) ** .5
+        front_air = blk(cx, cy + 1, cz_) is None        # a chest opens only with air above it
+        if stand not in seen or dist > reach or not front_air:
+            inaccessible.append((cx, cy, cz_))
+    merged = [(a, b) for a in chests for b in chests if a < b and a[1] == b[1] and a[2] == b[2]
+              and abs(a[0] - b[0]) == 1]
+    out.append(f'chests: {len(chests)} (ore-in {len(h["units"])}, fuel {len(h["units"])}, ingot-out 1) all with a '
+               f'reachable standing cell in front, air above (so it opens) and within {reach} blocks: inaccessible '
+               f'{inaccessible}; neighbouring chests that would merge into doubles: {len(merged)}')
+    ok &= not inaccessible and not merged
+    return out, ok
 
 
 def check(t, m, d):
@@ -373,7 +469,8 @@ def check(t, m, d):
             any(max(abs(p[i] - q[i]) for i in range(3)) <= m['fire_range'] for q in lava)]
     out.append(f'flammable within {m["fire_range"]} of lava: {len(flam)} {flam[:3]}')
     ok &= not flam
-    return out, ok
+    h_out, h_ok = _check_hall(t, m, d, seen, name)
+    return out + h_out, ok and h_ok
 
 
 def counts(world):

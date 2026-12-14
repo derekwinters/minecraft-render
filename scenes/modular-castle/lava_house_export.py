@@ -79,6 +79,11 @@ def readme(wd, b, model, model_ctx, info, stem):
     rng = lambda f, a, b: f'{min(f(a), f(b))}..{max(f(a), f(b))}'   # noqa: E731
     bx0, bx1, bz0, bz1 = info['box']
     r0, r1 = info['rows']
+    hb = info['hall']['box']                        # plot-frame cells: x0, x1, z0, z1
+    hall_x, hall_chain = hb[0] + 1, hb[1] - 1       # furnace row x, chain x (turned frame)
+    hall_z0, hall_z1 = hb[2] + 1, hb[3] - 1
+    hall_out_z = hb[2]
+    hall_n, hall_hop, hall_ch = info['hall']['blocks'], info['hall']['hoppers'], info['hall']['chests']
     fx, fy, fz = info['fire']
     dz = sorted(Z(d[1]) for d in info['door'])
     mats_d = model.materials()
@@ -121,7 +126,18 @@ What is where (Y relative to walking level {walk}, so Y {walk} = y 0):
 
 - **Cauldron hall** (ground floor): 20 cauldrons in two 2 x 5 rows (USER), both X {rng(X, r0[0], r0[1])}; the rows are at
   Z {rng(Z, r0[2], r0[3])} and Z {rng(Z, r1[2], r1[3])}; the central aisle is 4 wide from the door, the side aisles 1 wide.
-  Free back room with the stair (and room for chests / bucket racks).
+  The back room (X {rng(X, hb[0], hb[1])}, the four rows against the east back wall) holds the stair and the smelting hall (next).
+- **Smelting hall** (USER request, layout ESTIMATE): one row of 2 blast furnaces + 2 furnaces on the floor (Y {walk}), X {X(hall_x)} (the row runs
+  along Z {rng(Z, hall_z0, hall_z1)}), fronts toward the aisle (west, to the door). Per unit: ore-in chest (Y {walk + 2}) over a hopper pointing down (Y {walk + 1})
+  into the furnace's input slot; fuel chest (Y {walk + 1}) over a hopper (Y {walk}) pointing into the furnace's side = fuel slot; an output hopper
+  under the furnace, in the floor layer (Y {walk - 1}), pointing into a hopper chain (X {X(hall_chain)}) that runs to the ingot-out chest at
+  X {X(hall_chain)}, Y {walk - 1}, Z {Z(hall_out_z)}, opened from the aisle cell beside it. {hall_n} blocks, {hall_hop} hoppers, {hall_ch} chests.
+  Use: put raw ore / raw metal / food in the ore-in chests; put lava buckets (or coal) in the fuel chests; take ingots from the ingot-out chest.
+  **Lava as fuel, honestly**: vanilla cannot pipe lava into a furnace. A lava BUCKET is a fuel item (1000 s, 100 items), so a hopper puts it into the
+  fuel slot like coal; the empty bucket comes out of the fuel slot into the output hopper under the furnace (Java behaviour) and ends up in the ingot-out chest, so you refill the fuel chests
+  from the cauldrons above with the buckets you collect there (fuel chests hold lava buckets; they do not stack, 27 per chest). Blast furnaces
+  take ores and raw metal only; the furnaces take everything smeltable (food, sand, logs). Put only smeltable items in an ore-in chest: the hopper pulls any item and a
+  non-smeltable one would jam that unit (a blast furnace unit jams on food, for example). Hopper behaviour is Java's; check it on Bedrock before relying on it.
 - **Lava columns** (20, one per cauldron): cauldron (Y {walk}), ONE pointed dripstone hanging (Y {walk + 1}), dripstone-block
   root (Y {walk + 2}), lava SOURCE (Y {walk + 3}) in a 1-block polished-deepslate curb. Each source is closed on five sides (root
   below, neighbouring sources, curb or the wall); only the top is open.
@@ -145,7 +161,9 @@ Nothing goes below Y {walk - 1}: no cellar, no foundation needed on level ground
    down through the viewing hole, onto its dripstone root block (20 lava buckets). Place the lava LAST.
 3. Pointed dripstone hanging under each root block, one per column: a single hanging dripstone is its own tip. The cauldrons fill
    at random (the files show {n("lava_cauldron")} full and {n("cauldron")} empty); take lava with an empty bucket from any full cauldron.
-4. Smelting is not done here: furnaces live by the storage vault (USER). Carry lava buckets there.
+4. The smelting hall is in the file: exported with real block states (furnace and blast furnace facing, hopper facing, chest facing). Chests are
+   exported as single chests; if you build the hall by hand, place the chests with sneak held (or place them one block apart as in the file) so
+   neighbouring chests do not merge into double chests. Put lava buckets into the fuel chests after the cauldrons have some.
 
 Bedrock Edition: the cauldron must be under the tip within 10 blocks (here it is right under it). The sources must be source
 blocks. In Java the dripstone-lava-cauldron trick works too (the tip fills the cauldron every few minutes).
@@ -198,7 +216,9 @@ Form `castlekit/forms/lava_house_cauldron.py` (KIND `lava_house`), spec `buildin
 `forms.lava_house` in `styles/greymantle.json`, placement `lava_house` in `wards/v10_ward.json`. Every number in the style entry
 carries its source (USER / AGREED / ESTIMATE). USER: 20 cauldrons in two 2 x 5 rows, the column stack (cauldron, one dripstone,
 root, lava at y 0..3), 2-block floors, the viewing holes and railings, 4-wide central aisle, the plot size and border. ESTIMATE:
-the 12 x 12 body, windows, door lanterns, benches, stalagmites, the curb block, the turn (door west) and the vent stack.
+the 12 x 12 body, windows, door lanterns, benches, stalagmites, the curb block, the turn (door west) and the vent stack, and the smelting hall layout
+(USER asked for the hall: furnaces, blast furnaces, hopper feed, ore-in and ingot-out chests; where and how it is laid out is ESTIMATE). The ground
+benches and the 1-high stalagmite at the back-east corner were removed to make room for the hall's aisles and the ingot-out chest.
 Dropped from the earlier design because the plot's border is the ward's lane: the stalagmite clusters and lantern posts in the yard
 ring (the door lanterns hang from brackets instead) and the second footing row under the floor (the pad's cobblestone is the
 second floor row).

@@ -221,7 +221,11 @@ the old yard ring is dropped (the border is the ward's lane); the form draws in 
 by `turn` quarter turns so the iron door faces the lane (west) and the vent stack the curtain. The stone
 heat-vent stack carries the ward's chimney: a campfire on the cap row inside one ring of open trapdoors
 (`parts.chimney_fire`, housing `trapdoor`). The form checks itself at build (column stacks, lava closed
-on five sides, access, railings, fire safety) and raises if one fails. Every number in
+on five sides, access, railings, fire safety, and the smelting hall's furnace placement, hopper feed paths and
+chest access) and raises if one fails. **Smelting hall** (USER request, layout ESTIMATE, in the ground back
+room): 2 blast furnaces + 2 furnaces facing the aisle, each with an ore-in chest over a down hopper, a fuel chest
+over a side hopper (lava buckets or coal) and an output hopper in the floor layer feeding a chain to one
+ingot-out chest. Vanilla cannot pipe lava into a furnace: the lava is carried as buckets, which are fuel. Every number in
 `styles/greymantle.json` (`forms.lava_house`) carries its source (USER / AGREED / ESTIMATE).
 
     python scenes/modular-castle/lava_house_export.py            # out/lava_house_3d/ (files + README)
