@@ -85,6 +85,31 @@ class TestLayers(unittest.TestCase):
     def test_kitchen_house_identical_to_vision(self):
         self._identical('kitchen_house', 789, 19072)
 
+    def test_keepers_house_on_the_animal_farm(self):
+        import farmhouse_export as FE
+        wd = Ward('v10_ward')
+        w, mine, ctx, info, b = FE.build(wd)
+        lines, fails = FE.check_crops(wd, w)
+        self.assertEqual(fails, [], lines)
+        x0, x1, z0, z1 = wd.usable_box('animal_farm')           # nothing outside the usable area
+        g = wd.g
+        for (x, y, z) in set(FE.sub(w, mine).blocks):
+            if g <= y < g + wd.overhead:                          # the chimney's trapdoor ring may overhang the lane
+                self.assertTrue(x0 <= x <= x1 and z0 <= z <= z1, (x, y, z))
+        self.assertEqual(info['local']['box'], (2, 13, 2, 9))   # 12 x 8 house
+
+    def test_portal_room_in_the_lava_house(self):
+        import kit as K
+        import lava_house as LH
+        import portal_room as PR
+        from blockrender import World
+        w, info = PR.build(True)
+        w0, _ = PR.build(False)
+        lines, fails = PR.portal_checks(w, info, w0)
+        self.assertEqual(fails, [], lines)
+        plain = LH.check(w0, LH.lava_house(World(), 0, 0, 0, K.PALETTES['light']))
+        self.assertTrue(all('bad []' in plain[0] for _ in [0]), plain)
+
     def test_roles_and_colourways(self):
         st = Style('greymantle')
         light, dark = st.roles('light'), st.roles('dark')

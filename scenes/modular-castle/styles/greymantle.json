@@ -355,6 +355,70 @@
         }
       }
     },
+    "farmhouse": {
+      "default": "keepers_house",
+      "options": {
+        "keepers_house": {
+          "_note": "The keeper's house on the 1 x 3 animal farm (plots (0,1)+(0,2)+(0,3)). Frame: the module's own, x 0..15, z 0..47 from its -x / -z corner (usable x 2..13, z 2..45), y 0 the walking level. Inside coordinates (ix, iz) are from the house's inside corner.",
+          "offset": {"value": [2, 2], "source": "ESTIMATE", "note": "house corner at the usable area's front-left: the gate end of the farm, nearest the armory and the gate court"},
+          "width": {"value": 12, "source": "BRIEF", "note": "roughly 12 x 8 (the usable width, as the kitchen house)"},
+          "depth": {"value": 8, "source": "BRIEF"},
+          "storeys": {"value": 1, "source": "ESTIMATE", "note": "one 6-row storey + hay loft under the steep gable"},
+          "windows": {
+            "front": {"value": [1, 8], "source": "ESTIMATE", "note": "inside columns, floor + 1..2; not 4 (the ladder stands behind it)"},
+            "left": {"value": [2, 3], "source": "ESTIMATE", "note": "inside rows on the -x wall (keeper's room)"},
+            "back": {"value": [1, 4, 8], "source": "ESTIMATE"}
+          },
+          "door_ix": {"value": 6, "source": "ESTIMATE", "note": "inside column of the front and back doors; a clear aisle runs between them"},
+          "hearth_iz": {"value": 2, "source": "ESTIMATE", "note": "the one campfire in the chimney breast on the +x gable"},
+          "chimney_iz": {"value": [2, 3], "source": "ESTIMATE"},
+          "keeper": {
+            "partition_ix": {"value": 3, "source": "ESTIMATE", "note": "plank-free stone partition: the keeper's room is ix 0..2, the whole depth"},
+            "door": {"value": [3, 3], "source": "ESTIMATE"},
+            "bed": {"value": [0, 4], "source": "ESTIMATE", "note": "foot cell, head toward +z"},
+            "bed_facing": {"value": "+z", "source": "ESTIMATE"},
+            "chest": {"value": [2, 5], "source": "ESTIMATE"},
+            "chest_facing": {"value": "-z", "source": "ESTIMATE"},
+            "light": {"value": [1, 2], "source": "ESTIMATE", "note": "hanging lantern"}
+          },
+          "store": {
+            "hay": {"value": [[4, 4, 2], [4, 5, 2]], "source": "ESTIMATE", "note": "(ix, iz, height) hay bales: animal feed"},
+            "barrels": {"value": [[5, 4, 2], [5, 5, 2], [5, 3, 1]], "source": "ESTIMATE", "note": "(ix, iz, height) barrels of crop and seed stores"},
+            "composter": {"value": [4, 3], "source": "ESTIMATE"}
+          },
+          "kitchen": {
+            "bank_iz": {"value": 5, "source": "ESTIMATE", "note": "furnace, smoker and barrel along the back wall"},
+            "furnace_ix": {"value": 7, "source": "ESTIMATE"},
+            "smoker_ix": {"value": 8, "source": "ESTIMATE"},
+            "barrel_ix": {"value": 9, "source": "ESTIMATE"},
+            "sink": {"value": [9, 0], "source": "ESTIMATE", "note": "water cauldron"},
+            "table_ix": {"value": [7, 8], "source": "ESTIMATE"},
+            "table_iz": {"value": 1, "source": "ESTIMATE"}
+          },
+          "lanterns": {"value": [[5, 2], [8, 3]], "source": "ESTIMATE", "note": "hanging, hall and kitchen"},
+          "ladder": {"value": [4, 0], "source": "ESTIMATE", "note": "against the partition, free cell ix 5 beside it"},
+          "loft": {
+            "hay": {"value": [[6, 0, 2], [7, 0, 2], [8, 0, 2], [9, 0, 1], [5, 5, 2], [6, 5, 2], [7, 5, 1]], "source": "ESTIMATE", "note": "(ix, iz, height) hay bales on the loft floor"},
+            "barrels": {"value": [[8, 5], [9, 5]], "source": "ESTIMATE"},
+            "lantern": {"value": [9, 4], "source": "ESTIMATE", "note": "standing lantern"}
+          },
+          "yard": {
+            "x": {"value": [2, 13], "source": "USER", "note": "the farm's usable width, 12 (16 less the 2-block lane border each side)"},
+            "z_end": {"value": 20, "source": "ESTIMATE", "note": "fence line behind the yard: 10 rows (z 10..19) of keeper's yard; the rest, z 21..45, is open for pens"},
+            "crops": {
+              "rows": {"value": {"wheat": 3, "carrots": 4, "potatoes": 6, "beetroots": 7}, "source": "USER", "note": "one crop per row along z (module x)"},
+              "water_x": {"value": 5, "source": "ESTIMATE", "note": "water channel between the carrot and potato rows"},
+              "z": {"value": [11, 18], "source": "ESTIMATE"},
+              "length": {"value": 8, "source": "USER", "note": "farm convention: crops in multiples of 8 (8 of each), water within 4 (checked on every build)"}
+            },
+            "trough": {"value": [[11, 12], [12, 12]], "source": "ESTIMATE", "note": "water cauldrons"},
+            "composters": {"value": [[10, 11], [12, 15]], "source": "ESTIMATE"},
+            "hay": {"value": [[11, 18, 2], [12, 18, 2], [12, 17, 1]], "source": "ESTIMATE", "note": "(x, z, height) feed hay"},
+            "barrels": {"value": [[10, 18]], "source": "ESTIMATE"}
+          }
+        }
+      }
+    },
     "armory": {
       "default": "armory_smithy",
       "options": {

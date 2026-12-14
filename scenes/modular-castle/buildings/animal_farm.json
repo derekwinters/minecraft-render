@@ -1,0 +1,16 @@
+{
+  "_about": [
+    "The keeper's house at the gate end of the v10 ward's 1 x 3 animal farm, plots",
+    "(0, 1) + (0, 2) + (0, 3) (design x 24..39, z 40..87; usable 12 x 44): a NEW DESIGN",
+    "(proposal) farmhouse with a keeper's room, kitchen corner, feed store and hay loft,",
+    "a fenced keeper's yard with a crop bed behind it, and the rest of the plot left",
+    "open for pens. Measurements left out come from the style's defaults",
+    "(forms.farmhouse.options.keepers_house). Frame: the module's own."
+  ],
+  "type": "farmhouse",
+  "title": "Keeper's house (animal farm)",
+  "form": "keepers_house",
+  "colourway": {"value": "light", "source": "ESTIMATE", "note": "beside the light armory and the dark kitchen house"},
+  "measurements": {},
+  "roles": {}
+}
