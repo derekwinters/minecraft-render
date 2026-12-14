@@ -1,0 +1,40 @@
+{
+  "_about": [
+    "The farmhouse alone on one standalone plot, placed beside the 1x3 food farm strip",
+    "(chunks 166..168, -11) of the v10 ward. It is NOT part of v10_ward.json (every ward",
+    "plot is claimed; ward_map.py and the ward grid are untouched): this file only gives",
+    "the farmhouse's own 16 x 16 plot, pad and lanes, and a chunk-aligned world mapping,",
+    "so export and renders use the same Ward machinery as the other plot buildings.",
+    "Design frame = the plot's own: x across the front, z into the plot, plot (0, 0) at 0..15."
+  ],
+  "style": "greymantle",
+
+  "grid": {
+    "origin": {"value": [0, 0], "source": "DERIVED", "note": "the plot's own frame"},
+    "plot": {"value": 16, "source": "USER", "note": "plots are 16 x 16 (one chunk)"},
+    "border": {"value": 2, "source": "USER", "note": "2-block lane border, usable 12 x 12"},
+    "plots": {"value": [1, 1], "source": "USER", "note": "the farmhouse is one plot"},
+    "walk_level": {"value": 9, "source": "CODE", "note": "design walking level, as the v10 ward (any value works; only the DY below matters)"},
+    "overhead": {"value": 4, "source": "CODE", "note": "as the v10 ward"}
+  },
+  "curtain": {
+    "offset_out": {"value": 2, "source": "CODE", "note": "unused: no curtain is built in this file"},
+    "colourway": "light",
+    "spec": "curtain",
+    "sides": []
+  },
+  "pads": {"colourway": "light"},
+
+  "world": {
+    "anchor_plot": {"value": [0, 0], "source": "DERIVED"},
+    "chunk": {"value": [169, -11], "source": "ESTIMATE", "note": "PLACEMENT OPTION: the chunk just east of the food farm strip (chunks 166..168, -11), same row, so the plot sits flush beside it once the ward is widened. Any chunk works: the files are chunk-aligned, the paste corner is (16 x chunk X, Y 92, 16 x chunk Z). Alternative: chunk 167, -10 (south of the strip)"},
+    "walk_y": {"value": 93, "source": "USER", "note": "y93 is my current ground level (foundation pad at Y 92)"},
+    "facing": {"value": "N", "source": "ASSUMPTION", "note": "front (door, design -z) faces north like every plot building of the ward"}
+  },
+
+  "buildings": [
+    {"id": "farmhouse", "spec": "farmhouse", "plots": [[0, 0]], "standalone": true,
+     "weather_alone": true,
+     "_standalone": "drawn and weathered on its own in the plot's frame, then set on its plot with the low border blocks trimmed (as the kitchen and stable)"}
+  ]
+}
