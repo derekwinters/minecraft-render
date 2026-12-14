@@ -11,7 +11,7 @@ ones. Nothing existing has to change.
 
 | layer | where | what it holds |
 |---|---|---|
-| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, kitchen, plaza, open_plot, court. |
+| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, octagon footprint, octagonal stepped roof, octagon corbel ring, enchanting table and bookshelf ring with its game-rule check, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, kitchen, plaza, open_plot, court, tower (enchanting_bell_tower). |
 | 2. building spec | `buildings/<name>.json` | One building: its type, chosen form, colourway, measurements, per-form measurements, role overrides and optional named variants. |
 | 3. ward / project | `wards/<ward>.json` | The plot grid, which building goes on which plot and wall, the style used, and the world origin (anchor plot -> chunk, walking level -> Y, facing). |
 | 4. style | `styles/<style>.json` | Roles -> blocks, accent families and colourways, weathering mix, shared proportions (storey, walls), and per building type the available forms, the default form and each form's default measurements. |
@@ -238,6 +238,7 @@ from the ward, so nothing else changes.
 | kitchen house | `buildings/kitchen_house.json` | kitchen / `kitchen_house_yard` | 789 blocks against `vision_modules.kitchen_house` as `vision.kitchen_module` sets it on plot (1, 2), alone and in the ward (19,072 with pads, ring and lanes); files byte-identical. No deliberate differences. The house's own garden (`rooms.kitchen`, behind the house) is not drawn, as in the old builder |
 | tower houses | `buildings/tall_tower_house.json`, `short_tower_house.json` | tower_house / `crow_stepped` | tall: 1,703 blocks against `kit.tower_house(TALL)`, alone and in the ward (20,058); short: 1,144 / 1,145 (door `-z` / `-x`) against `kit.tower_house(SHORT)` |
 | great hall | `buildings/great_hall.json` | hall / `great_hall` | 866 blocks against `kit.great_hall`, both colourways, door `+x` and `-x` (not placed in the v10 ward) |
+| enchanting tower | `buildings/enchant_tower.json` | tower / `enchanting_bell_tower` | 1,995 blocks against `enchant_tower_j11.build()` (less plinth and yard), and in the ward against `vision.enchant_module` with pads, ring and lanes (20,156); files byte-identical |
 | fountain | `buildings/fountain.json` | plaza / `fountain` | 280 blocks against `vision.fountain_module`, alone and in the ward |
 | open plots (8) | `buildings/open_plot.json` | open_plot / `staked` | 26 to 30 blocks each against `vision.open_module` (corners under a ring tower left out) |
 | gate court | `buildings/gate_court.json` | court / `gate_court` | 68 blocks in the ward against `vision.court_plot` |
@@ -271,8 +272,6 @@ Still drawn only by the old scripts, which stay unchanged as the references:
   `vault_palettes`, `vault_plan`, `furnace_bank`, `storage_quarter` and
   `workshop_vault_kit`'s shell, chain and fit-outs, built by patching module
   constants; a block-for-block port is a rewrite of that whole chain;
-* the enchanting tower (`enchant_tower_j11` on `enchant_tower.py`), for the
-  same reason;
 * the site outside the ring (hill terrain, ramp, staked push, farm, trees)
   and the yard paths to the kitchen and tower-house doors.
 
@@ -283,3 +282,33 @@ house and the stable, as `vision.build()` orders them.
 `module_export.py` still exports the stable (871 blocks) and stonemason
 (2,241) from vision's builders; `--check-vision` reports 0 differing. Weathering hashes design-frame positions, so the ward
 keeps vision.py's design frame.
+
+## Enchanting tower: how it was converted, and the differences
+
+`enchant_tower_j11.py` (option J on the 11 x 11 octagon, a chain of six
+scripts) is the form `castlekit/forms/tower_enchanting.py`, spec
+`buildings/enchant_tower.json`, ward entry `enchant` on plot (1, 3). New
+parts: `Octagon` (footprint, edge, vertices, posts), `octagon_stages`
+(stepped octagonal roof), `corbel_ring`, `enchanting_ring` and
+`check_enchanting` (table, 15 shelves, game-rule check). The tower's own
+accents are roles in the spec (amethyst, amethyst_cluster, purple_glass,
+ceiling, timber_slab_dark, post_wall); polished diorite is accent A.
+`python scenes/modular-castle/check_identity.py --building enchant` prints
+DIFF 0. Deliberate differences and quirks:
+
+* The form draws no plinth, yard, steps or grass (the old script's 16 x 16
+  cell): `vision.enchant_module` drops them for the ward's pad, so the check
+  compares the old World less those blocks. The frame is the plot's (old
+  x + 1, z + 1, y - 2 from the old cell frame).
+* Weathering: the old script weathers in its own frame, then the ward again.
+  The ward entry's `weather_shift` repeats that (new generic key of
+  `weather_alone` plot buildings).
+* Kept from the old script so the blocks match: level 3's windows have no
+  diorite sill (`sill_levels` [0, 1]; the old loop counts 2 storeys), and
+  the corbel stair facing at 8 diagonal cells follows the old frame's set
+  order (`edge_frame`). Both are measurements and can be corrected.
+* Not exported as blocks: 2 potion_bottles (no vanilla block); the bell is
+  exported hanging from the ceiling.
+* Renders: `python -m blockrender scenes/modular-castle/enchant_tower_spec.py`.
+  Export: `python scenes/modular-castle/module_export.py enchant OUT_DIR`
+  (built from the ward file).

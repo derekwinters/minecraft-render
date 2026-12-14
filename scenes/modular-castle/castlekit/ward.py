@@ -360,7 +360,9 @@ class Ward:
         weather_alone, as vision_modules' stable and workshop do), then set on
         its plots with the blocks low in the outer borders (walking level - 1
         up to `overhead` rows above it) trimmed, as the borders are lanes.
-        Otherwise drawn in place."""
+        weather_shift [dx, dy, dz]: with weather_alone, weather the module as if
+        drawn shifted by that much (the old builder's own frame). Otherwise drawn
+        in place."""
         pl = self.placements[bid]
         if not pl.get('standalone'):
             return F.check_contract(b.kind, b.form.build(c, b.m, self.style.p))
@@ -368,7 +370,17 @@ class Ward:
         sc = Canvas(scratch, (0, 0, 0), 0, b.roles)
         info = F.check_contract(b.kind, b.form.build(sc, b.m, self.style.p))
         if pl.get('weather_alone'):
-            self.style.weather(scratch)
+            shift = pl.get('weather_shift')
+            if shift:                  # weathered in the frame the old builder drew in
+                moved = World()
+                for pos, blk in scratch.items():
+                    moved.put(*(a + d for a, d in zip(pos, shift)), blk.name, **blk.props)
+                self.style.weather(moved)
+                scratch = World()
+                for pos, blk in moved.items():
+                    scratch.put(*(a - d for a, d in zip(pos, shift)), blk.name, **blk.props)
+            else:
+                self.style.weather(scratch)
         mx0, _, mz0, _ = self.module_box(bid)
         ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
         trimmed = 0

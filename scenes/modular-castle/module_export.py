@@ -55,6 +55,12 @@ MODULES = {
         what="vision.py workshop_module with workshop_vault_kit variant 'stone' "
              "(vision_modules.workshop12('stone')), plot (1, 1)",
         context=False),
+    'enchant': dict(
+        key='enchant', layered='enchant',
+        title='Enchanting bell tower (J, 11 x 11)',
+        what="the layered tooling's tower / enchanting_bell_tower form (identical to "
+             "enchant_tower_j11 as vision.py places it), plot (1, 3)",
+        context=True),       # the back curtain and a seam tower stand close by
 }
 RING_KEYS = ('curtain', 'gate')
 RING_PREFIX = ('corner_', 'seam_')
@@ -70,10 +76,35 @@ def flat_ground():
             for z in range(V.SITE[2], V.SITE[3] + 1)}
 
 
+class _Owner:
+    """vision.Owner's `of` map (position -> piece) from a Ward.build() result,
+    ring pieces named as vision names them."""
+    NAMES = {'gatehouse': 'gate'}
+
+    def __init__(self, own):
+        self.of = {p: self.NAMES.get(k, k) for k, ps in own.items() for p in ps}
+
+
+def build_layered(name):
+    """As build(), from the layered tooling (style + building spec + ward file):
+    Ward.assemble() of the ring and the module on level ground. Same World as
+    vision's builders make (check_identity.py --building enchant)."""
+    from castlekit import Ward
+    from check_identity import RING_IDS
+    spec = MODULES[name]
+    key = spec['key']
+    ward = Ward('v10_ward')
+    w, own, infos, _ = ward.assemble(ids=RING_IDS + [spec['layered']])
+    return w, _Owner(own), {key: infos[spec['layered']]}, spec
+
+
 def build(name, build_fn=None):
     """Fresh World with the plot pads, the ring and module `name`, in
-    vision.build()'s order, on level ground. Returns (w, own, info, spec)."""
+    vision.build()'s order, on level ground. Returns (w, own, info, spec).
+    Modules marked `layered` are built by the layered tooling."""
     spec = MODULES[name]
+    if spec.get('layered') and build_fn is None:
+        return build_layered(name)
     key = spec['key']
     ground = flat_ground()
     w = World()
