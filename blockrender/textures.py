@@ -311,6 +311,32 @@ def dark_oak_door(half='lower'):
     return done(t)
 
 
+def oak_door(half='lower'):
+    rng = rng_for('oak_door' + half)
+    t = _door((132, 102, 58), (170, 136, 84), (100, 76, 42), half, rng,
+              window_color=(92, 110, 120))
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (40, 40, 44)
+    return done(t)
+
+
+def spruce_door(half='lower'):
+    rng = rng_for('spruce_door' + half)
+    t = _door((84, 60, 34), (114, 82, 48), (62, 42, 22), half, rng)
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (34, 34, 38)
+    return done(t)
+
+
+def pale_oak_door(half='lower'):
+    rng = rng_for('pale_oak_door' + half)
+    t = _door((178, 168, 162), (220, 213, 207), (160, 150, 144), half, rng,
+              window_color=(120, 130, 136))
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (70, 70, 74)
+    return done(t)
+
+
 # ---------------------------------------------------------------- gold
 def gold_block():
     rng = rng_for('gold_block')
@@ -846,6 +872,14 @@ def white_wool():
 def red_terracotta():
     rng = rng_for('red_terracotta')
     t = solid((176, 64, 48))
+    noise(t, rng, 6)
+    return done(t)
+
+
+def light_blue_terracotta():
+    """Dusty grey-blue (the in-game colour is muted, not sky blue)."""
+    rng = rng_for('light_blue_terracotta')
+    t = solid((116, 112, 142))
     noise(t, rng, 6)
     return done(t)
 
@@ -1404,6 +1438,17 @@ def mud():
     noise(t, rng, 4)
     return done(t)
 
+
+def packed_mud():
+    """Packed mud: warm light-brown earth with darker clods and pale straw flecks."""
+    rng = rng_for('packed_mud')
+    t = blobs((152, 112, 80), [(136, 98, 70), (166, 124, 90), (128, 92, 66)], rng, count=16,
+              rmin=0.8, rmax=2.2)
+    noise(t, rng, 5)
+    for _ in range(7):                       # straw flecks: short pale strokes
+        x, y = int(rng.integers(0, 15)), int(rng.integers(0, 16))
+        t[y, x:x + 2, :3] = (196, 170, 110)
+    return done(t)
 
 # ---------------------------------------------------------------- farm: utility blocks
 def compost():
@@ -2544,6 +2589,34 @@ def cut_copper():
 def cherry_planks():
     """Pale pink planks."""
     return done(planks((228, 180, 174), (176, 120, 118), rng_for('cherry')))
+
+
+def mangrove_planks():
+    """Deep red-brown planks."""
+    return done(planks((122, 56, 50), (78, 32, 30), rng_for('mangrove')))
+
+
+def pale_oak_planks():
+    """Pale oak planks (1.21.4+): near off-white with a faint warm grey, grey seams so
+    the boards still read on a white wall."""
+    return done(planks((224, 217, 210), (160, 150, 144), rng_for('pale_oak'), board=4))
+
+
+def pale_oak_log_side():
+    """Pale oak bark: dark warm grey-brown with lighter vertical furrows."""
+    return _log_side((92, 82, 76), (64, 56, 52), 'pale_oak_log')
+
+
+def pale_oak_log_top():
+    return _log_top((92, 82, 76), (222, 214, 206), (196, 186, 178), 'pale_oak_log_top')
+
+
+def stripped_pale_oak_log_side():
+    return _stripped_side((226, 218, 210), 'stripped_pale_oak_log', 14)
+
+
+def stripped_pale_oak_log_top():
+    return _log_top((214, 206, 198), (230, 222, 214), (200, 190, 182), 'stripped_pale_oak_log_top')
 
 
 def sulfur_bricks():
