@@ -17,8 +17,10 @@ Pointed dripstone hangs from the underside of that block. An empty cauldron
 under the dripstone tip slowly fills with lava. The lava source is never
 used up, so the house supplies lava for ever after a 20-bucket setup.
 
-Smelting is not done here: the furnaces and blast furnaces live by the
-storage vault (USER). Carry lava buckets there as fuel.
+Smelting: the furnaces and blast furnaces also live by the storage vault (USER).
+The ward version of this house (castlekit form `cauldron_hall`) adds a small smelting
+hall in the ground back room (see styles/README.md); this older module does not.
+Carry lava buckets there as fuel.
 
 ## Layout (x, z local to the cell, y relative to g)
 

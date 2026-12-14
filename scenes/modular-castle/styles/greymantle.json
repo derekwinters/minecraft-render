@@ -50,9 +50,20 @@
     "pave_band": "polished_andesite",
     "basin_floor": "stone",
     "water": "water",
-    "bench": "spruce_stairs"
+    "bench": "spruce_stairs",
+    "beam": "dark_oak_log",
+    "iron_door": "iron_door",
+    "vault_wall": "deepslate_bricks",
+    "vault_wall_base": "deepslate_tiles",
+    "vault_frame": "polished_diorite",
+    "vault_trim": "deepslate_tiles",
+    "vault_floor": "polished_deepslate",
+    "vault_floor_line": "polished_diorite",
+    "vault_slab": "stone_bricks",
+    "vault_stairs": "polished_diorite_stairs",
+    "vault_button": "stone_button"
   },
-  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle",
+  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door",
 
   "accent_families": {
     "diorite": {"full": "polished_diorite", "stairs": "polished_diorite_stairs",
@@ -240,6 +251,153 @@
         }
       }
     },
+    "tower": {
+      "default": "enchanting_bell_tower",
+      "options": {
+        "enchanting_bell_tower": {
+          "_note": "enchant_tower_j11 (option J on the 11 x 11 octagon). Coordinates are in the plot's frame: the old script's cell frame is x - 1, z - 1 from here, and its walking level (y 2) is y 0 here.",
+          "width": {"value": 11, "source": "ESTIMATE (v9)", "note": "octagon 11 x 11 (J: 13) so it and the door's lantern posts fit one plot's 12 x 12 usable area"},
+          "chamfer": {"value": 3, "source": "ESTIMATE", "note": "octagon corners cut 3"},
+          "offset": {"value": [2, 3], "source": "ESTIMATE", "note": "octagon corner in the plot: x 2..12, z 3..13; the door's lantern posts at z 2"},
+          "storeys": {"value": 4, "source": "USER", "note": "the enchanting room on level 4"},
+          "top_headroom": {"value": 5, "source": "ESTIMATE", "note": "clear rows in the enchanting room (one more than the style's 4)"},
+          "ceiling_rows": {"value": 1, "source": "ESTIMATE", "note": "ceiling and top-course row over the room"},
+          "quoin_rows": {"value": 3, "source": "CODE", "note": "kit.QUOIN_ROWS: rows per vertex quoin stone, every other step is stone"},
+          "quoin_from": {"value": 1, "source": "ESTIMATE", "note": "first quoin row, just above the cobblestone base course"},
+          "sill_levels": {"value": [0, 1], "source": "CODE", "note": "storeys whose windows get a diorite sill: enchant_tower_j.py loops over 2 storeys (the old script's own count), so level 3's windows have none; kept so the tower matches it block for block"},
+          "edge_frame": {"value": [-1, -1], "source": "CODE", "note": "the old script's cell frame (plot frame - 1, - 1): where two edge cells reach one corbel cell the first in that frame's set order wins (8 diagonal cells); kept so the corbel facings match block for block"},
+          "ladder_in": {"value": [3, 1], "source": "ESTIMATE", "note": "ladder column 3 in from the right face and 1 in from the back wall (outside the shelf ring)"},
+          "shelf_ring": {"value": 2, "source": "USER", "note": "bookshelves 2 blocks from the table (game rule)"},
+          "shelves": {"value": 15, "source": "USER", "note": "15 shelves for enchanting level 30 (game rule), checked on every build"},
+          "spire": {
+            "stages": {"value": [[0, 3, 2], [1, 3, 3], [2, 2, 3], [3, 2, 3], [4, 1, 3], [5, 0, 3]], "source": "ESTIMATE", "note": "(inset, chamfer, rows) per stage; the last is a 1 x 1 needle under the finial at 11 wide"},
+            "chamber_stages": {"value": 2, "source": "ESTIMATE", "note": "lowest spire stages hollowed into the bell chamber"},
+            "bell_above_base": {"value": 3, "source": "ESTIMATE", "note": "bell row above the first spire row, level with the lucarnes"}
+          },
+          "rooms": {
+            "lantern": {"value": [7, 8], "source": "ESTIMATE", "note": "one hanging lantern per lower room, at the centre"},
+            "level1": {
+              "rug_x": [6, 8], "rug_z": [7, 9], "rug_border": 1,
+              "bed_head": [3, 8], "bed_foot": [4, 8], "bed_facing": "-x",
+              "bed_barrel": [3, 7], "bed_chest": [3, 9],
+              "craft": [11, 7], "desk": [11, 9], "chair": [10, 9],
+              "barrels": [[11, 6], [11, 10]],
+              "_source": "ESTIMATE: entrance hall and worker's room, laid out for the 9 x 9 floor"
+            },
+            "level2": {
+              "counter": [[11, 6], [11, 7], [11, 9], [11, 10]],
+              "brew": [[11, 6], [11, 10]], "cauldron": [10, 11],
+              "wart": [[5, 12], [6, 12], [7, 12]],
+              "potion_chests": [[3, 7], [3, 9]], "barrels": [[4, 5], [4, 11]],
+              "_source": "ESTIMATE: potion room"
+            },
+            "level3": {
+              "shelves": [[5, 12], [6, 12], [7, 12], [8, 12]], "lectern": [3, 8],
+              "carto": [11, 7], "desk": [11, 9], "chair": [10, 9],
+              "chests": [[3, 6], [3, 10]],
+              "_source": "ESTIMATE: scriptorium"
+            }
+          }
+        }
+      }
+    },
+    "workshop": {
+      "default": "vault_workshop",
+      "options": {
+        "vault_workshop": {
+          "_about": "A 12 x 12 workshop over a 16 x 16 golem vault (workshop_vault_kit / golem_house.u1_cellar through vision_modules.workshop12), module frame: x, z 0..15 on one plot, y 0 the walking level, the vault below it.",
+          "fitout": {"value": "stonemason", "source": "USER", "note": "the stonemason over the stone vault; the blacksmith fit-out is not ported"},
+          "plot": {"value": 16, "source": "USER", "note": "plots are 16 x 16"},
+          "vault_ring": {"value": [0, 15], "source": "USER", "note": "the vault fills the whole plot inside a 1-thick perimeter wall in rows 0 and 15 (golem_house U_RING)"},
+          "vault_floor_box": {"value": [1, 14, 2, 15], "source": "ESTIMATE", "note": "store-house footprint whose floor the vault ceiling carries (golem_house HOUSE_U0..U1, FRONT_V..BACK_V)"},
+          "building_x": {"value": [2, 13], "source": "USER", "note": "12 x 12 workshop on the plot's usable area (2-block border); vision_modules W12 U_BX"},
+          "building_z": {"value": [2, 13], "source": "USER", "note": "vision_modules W12 U_BZ"},
+          "roof_eaves": {"value": 1, "source": "ESTIMATE", "note": "slate eaves 1 out over the front and back walls (ROOF_EAVES)"},
+          "door_x": {"value": [7, 8], "source": "CATALOG", "note": "2-wide front door slots at local 7-8 (connections 4)"},
+          "tie_x": {"value": [5, 10], "source": "ESTIMATE", "note": "dark oak tie beams at the first roof row carry the lanterns (W12 U_TIE_X)"},
+          "lantern_z": {"value": [8, 12], "source": "ESTIMATE", "note": "lanterns hang under each tie beam at these z (u_lights)"},
+          "window_x": {"value": [4, 11], "source": "ESTIMATE", "note": "front and back windows (W12 U_SHOP_WIN_X); the back also gets the door slots"},
+          "window_side_z": {"value": [5, 10], "source": "ESTIMATE", "note": "right wall windows (W12 U_SIDE_WIN_Z)"},
+          "window_left_z": {"value": [4, 6], "source": "ESTIMATE", "note": "left wall windows, clear of the bank (W12 U_LEFT_WIN_Z)"},
+          "bank_x": {"value": 4, "source": "ESTIMATE", "note": "furnace bank column, 1 further in than the U layout (W12 U_BANK_X)"},
+          "fuel_x": {"value": 3, "source": "ESTIMATE", "note": "fuel hoppers and barrels behind the furnaces (W12 U_FUEL_X)"},
+          "bank_z": {"value": [8, 11], "source": "ESTIMATE", "note": "4 furnaces z 8..11, 1 forward of the U layout (W12 U_BANK_Z)"},
+          "handover": {"value": [3, 13], "source": "DERIVED", "note": "hand-over hopper into bay 1's column top at x 2 (workshop_vault_kit U_HANDOVER)"},
+          "deposit_1": {"value": [3, 12], "source": "ESTIMATE", "note": "bay 1's deposit barrel inside the room (W12_DEPOSIT1)"},
+          "stair_turn": {"value": 7, "source": "ESTIMATE", "note": "the vestibule stair runs along z 14 at g-3 to x 7, then up through z 13 (W12_STAIR_TURN)"},
+          "storey_drop": {"value": 1, "source": "CATALOG", "note": "the vault walking level is one storey (6 rows) under the workshop's"},
+          "band_up": {"value": 2, "source": "ESTIMATE", "note": "frame band at the vault floor + 2 (golem_house BAND_UP)"},
+          "cornice_up": {"value": 3, "source": "ESTIMATE", "note": "trim course at the vault floor + 3 (golem_house CORNICE_UP)"},
+          "chest_high": {"value": 3, "source": "USER", "note": "chests 3 high over a sunken strip, golems reach all (storage-vault thread)"},
+          "spacer": {"value": true, "source": "USER", "note": "a full block between chest columns"},
+          "inner_ring": {"value": true, "source": "USER", "note": "the optional inner spine of double chests is drawn"},
+          "inner_high": {"value": 2, "source": "USER", "note": "the inner ring 2 high (golem_house U1_INNER_HIGH)"},
+          "vest_wall": {"value": [13, 1, 6], "source": "ESTIMATE", "note": "vestibule wall at z 13, x 1..6, full height (U1_VEST_WALL_V, U1_VEST_U)"},
+          "vest_stair": {"value": [14, 2, 6], "source": "ESTIMATE", "note": "stair along z 14, treads x 2..6, 5 treads from the vault floor up (U1_STAIR_V, U1_STAIR_U)"},
+          "vest_door_x": {"value": 1, "source": "ESTIMATE", "note": "iron door in the vestibule wall at x 1 (U1_DOOR_U)"},
+          "runs": {"value": [
+              [1, [[1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10]], "+x", "-x", [1, 0]],
+              [2, [[3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1]], "+z", "-z", [0, 1]],
+              [3, [[14, 3], [14, 4], [14, 5], [14, 6], [14, 7], [14, 8], [14, 9], [14, 10], [14, 11], [14, 12]], "-x", "+x", [-1, 0]],
+              [4, [[8, 14], [9, 14], [10, 14], [11, 14], [12, 14]], "-z", "+z", [0, -1]]],
+            "source": "ESTIMATE", "note": "one bay per wall: (bay, chest-row cells, chest facing, wall side, inward) (U1_RUNS)"},
+          "corners": {"value": [[1, 1], [2, 1], [1, 2], [13, 1], [14, 1], [14, 2], [13, 14], [14, 14], [14, 13]], "source": "USER", "note": "no chest in or round a corner: L-pillars (U1_CORNERS)"},
+          "ends": {"value": [[1, 11], [7, 14]], "source": "ESTIMATE", "note": "end pillars at the door landing and the stair notch (U1_ENDS)"},
+          "strip_range": {"value": [2, 13], "source": "ESTIMATE", "note": "the sunken strip runs on the room's outer rows 2 and 13, one in from the pillars of the ring (golem_house u1_room)"},
+          "step_stairs": {"value": [[[2, 11], "+z"], [[7, 13], "-z"]], "source": "ESTIMATE", "note": "a stair at each end of the sunken strip (U1_STEP_STAIRS)"},
+          "copper_chest": {"value": {"1": [2, 13], "2": [6, 3], "3": [12, 6], "4": [10, 12]}, "source": "ESTIMATE", "note": "copper input chest of each bay (U1_CU)"},
+          "copper_facing": {"value": {"1": "-z", "2": "+z", "3": "-x", "4": "-z"}, "source": "ESTIMATE", "note": "latch toward the room (golem_house u1_room)"},
+          "golem": {"value": {"1": [3, 12], "2": [6, 4], "3": [11, 6], "4": [10, 11]}, "source": "ESTIMATE", "note": "golem start beside each copper chest (U1_GOLEM)"},
+          "spine_x": {"value": [5, 10], "source": "ESTIMATE", "note": "inner spine columns (U1_SPINE_U)"},
+          "spine_z": {"value": [6, 7, 8], "source": "ESTIMATE", "note": "chest row, wall row, chest row (U1_SPINE_V)"},
+          "vault_lanterns": {"value": [[4, 4], [11, 4], [4, 10], [11, 11]], "source": "ESTIMATE", "note": "lanterns under the cornice (golem_house u1_room)"},
+          "mason_x": {"value": 12, "source": "ESTIMATE", "note": "stonecutter row against the right wall (W12_MASON_X)"},
+          "mason_z": {"value": [8, 9, 10, 11], "source": "ESTIMATE", "note": "stonecutter, crafting table, stonecutter, 2-high stock barrel"},
+          "mason_bench": {"value": [[8, 8], [9, 8]], "source": "ESTIMATE", "note": "2-long work bench of top slabs (W12_MASON_BENCH)"},
+          "mason_stock": {"value": [[11, 3], [12, 3]], "source": "ESTIMATE", "note": "stock barrels by the door (W12_MASON_STOCK)"}
+        }
+      }
+    },
+    "kitchen": {
+      "default": "kitchen_house_yard",
+      "options": {
+        "kitchen_house_yard": {
+          "offset": {"value": [2, 2], "source": "CODE", "note": "rooms.KITCHEN_OFF: the house's corner in its plot (usable area starts at 2)"},
+          "width": {"value": 12, "source": "ESTIMATE", "note": "rooms.KITCHEN W (brief): 12 x 8"},
+          "depth": {"value": 8, "source": "ESTIMATE", "note": "rooms.KITCHEN D"},
+          "storeys": {"value": 1, "source": "ESTIMATE", "note": "one storey + loft under the roof"},
+          "windows": {
+            "front": {"value": [1, 3, 5], "source": "ESTIMATE", "note": "inside columns, g + 1"},
+            "left": {"value": [2, 3], "source": "ESTIMATE", "note": "inside rows on the -x wall"},
+            "back": {"value": [0], "source": "ESTIMATE"}
+          },
+          "door_ix": {"value": 7, "source": "ESTIMATE", "note": "rooms.KITCHEN_DOOR: inside column of the front and back doors"},
+          "smoker_ix": {"value": 3, "source": "ESTIMATE", "note": "rooms.SMOKERS: the one automatic smoker column"},
+          "bank_iz": {"value": 3, "source": "ESTIMATE", "note": "rooms.BANK_IZ: smoker row; output chest at 2, fuel row at 4"},
+          "hearth_iz": {"value": 2, "source": "ESTIMATE", "note": "rooms.HEARTH_IZ: the one campfire in the breast"},
+          "chimney_iz": {"value": [2, 3], "source": "ESTIMATE", "note": "chimney breast rows on the +x gable wall"},
+          "worker": {
+            "walls": {"value": [[3, 0], [3, 1], [3, 2], [3, 3], [3, 4], [0, 4], [1, 4], [2, 4]], "source": "ESTIMATE", "note": "partition cells of the loft worker room at the ladder end (ix 0..2, iz 0..3)"},
+            "door": {"value": [1, 4], "source": "ESTIMATE"},
+            "bed": {"value": [0, 2], "source": "ESTIMATE", "note": "foot cell, head toward -z"},
+            "chest": {"value": [0, 3], "source": "ESTIMATE"},
+            "light": {"value": [0, 0], "source": "ESTIMATE"}
+          },
+          "yard": {
+            "herbs": {"value": [[3, 12], [3, 13], [4, 12], [4, 13], [5, 12], [5, 13], [6, 12], [6, 13]], "source": "ESTIMATE", "note": "vision_modules.KITCHEN_YARD: herb beds on farmland, carrots on odd x, beetroots on even"},
+            "hurdle_x": {"value": [2, 7], "source": "ESTIMATE", "note": "low fence round the beds"},
+            "hurdle_z": {"value": 11, "source": "ESTIMATE", "note": "front hurdle row"},
+            "hurdle_gap": {"value": 4, "source": "ESTIMATE", "note": "gap in the front hurdle"},
+            "hurdle_sides": {"value": [12, 13], "source": "ESTIMATE"},
+            "logs": {"value": [[10, 13], [11, 13], [12, 13], [12, 12]], "source": "ESTIMATE"},
+            "block": {"value": [10, 11], "source": "ESTIMATE", "note": "chopping block"},
+            "barrels": {"value": [[13, 13], [13, 12]], "source": "ESTIMATE"},
+            "compost": {"value": [13, 11], "source": "ESTIMATE"},
+            "cauldron": {"value": [9, 13], "source": "ESTIMATE", "note": "rain cauldron"}
+          }
+        }
+      }
+    },
     "stable": {
       "default": "stable_paddock",
       "options": {
@@ -262,6 +420,108 @@
             "stall_horses": {"value": [0, 2], "source": "ESTIMATE", "note": "stalls with a horse in"},
             "worn": {"value": 11, "source": "ESTIMATE", "note": "coarse dirt every n-th cell (grazed ground)"}
           }
+        }
+      }
+    },
+    "lava_house": {
+      "default": "cauldron_hall",
+      "options": {
+        "cauldron_hall": {
+          "_note": "the lava supply (lava_house.md, rev. 4) moved into the ward tooling. Drawn in the form's own frame (door in the z 2 wall, stair and vent at the back) and turned by `turn` quarter turns into the plot frame (x, z from the plot's -x / -z corner, y 0 = walking level). Sources: USER = stated by the user; AGREED = the shared 6-row standard; ESTIMATE = proposal in lava_house.md or this port",
+          "plot": {"value": 16, "source": "USER", "note": "plots are 16 x 16"},
+          "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border)"},
+          "body_x": {"value": [2, 13], "source": "ESTIMATE", "note": "12 x 12 body, 1-thick walls, fills the usable area (interior 3..12 holds the 10-wide cauldron hall)"},
+          "body_z": {"value": [2, 13], "source": "ESTIMATE"},
+          "turn": {"value": 3, "source": "ESTIMATE", "note": "quarter turns clockwise from above: 3 puts the door on the plot's -x (west, ward) side and the heat-vent stack on the +x side, toward the curtain; the field-side curtain stands against the back wall"},
+          "storeys": {"value": 2, "source": "ESTIMATE", "note": "ground + upper (6-row standard: walls y 0..11, upper floor y 6)"},
+          "roof_overhang": {"value": 0, "source": "ESTIMATE", "note": "flush hipped roof, as the gatehouse"},
+          "rows_x": {"value": [[4, 5], [10, 11]], "source": "USER", "note": "two 2-wide cauldron rows"},
+          "row_z": {"value": [3, 7], "source": "USER", "note": "5 long: 2 rows x 2 wide x 5 long = 20 cauldrons (about 15-20 sources)"},
+          "aisle_c": {"value": [6, 9], "source": "USER", "note": "central aisle 4 wide from the door; west aisle x 3 and east aisle x 12 are 1 wide"},
+          "cauldron_y": {"value": 0, "source": "USER", "note": "rev. 4: cauldron on the ground floor"},
+          "drip_y": {"value": 1, "source": "USER", "note": "ONE pointed dripstone, hanging, right on the cauldron"},
+          "root_y": {"value": 2, "source": "USER", "note": "dripstone block, the root / safety block"},
+          "lava_y": {"value": 3, "source": "USER", "note": "lava source, top clear row of the ground storey"},
+          "drip_reach": {"value": 10, "source": "USER", "note": "Bedrock rule: cauldron at most 10 blocks below the tip"},
+          "hole_y": {"value": [4, 5], "source": "USER", "note": "viewing hole through both upper-slab rows over each lava strip, railed upstairs"},
+          "curb": {"value": "polished_deepslate", "source": "ESTIMATE", "note": "1-block curb round each strip at y 3, dark against the lava and distinct from the dripstone roots (28 blocks)"},
+          "fill_rule": {"value": [2, 3, 4, 2], "source": "ESTIMATE", "note": "(a, b, mod, lt): the cauldron at (x, z) is drawn full when (a x + b z) mod `mod` < lt (about half; they fill at random)"},
+          "door_x": {"value": [7, 8], "source": "AGREED", "note": "front door at local 7..8, centred"},
+          "door_h": {"value": 3, "source": "AGREED", "note": "iron double door 2 + iron-bar transom, chiseled lintel at y 3"},
+          "door_lamps": {"value": [6, 9], "source": "ESTIMATE", "note": "lanterns hung from stair brackets at y 5 either side of the door (the border is the ward's lane, nothing may stand there below y 4; replaces the lantern posts of lava_house.md)"},
+          "lamp_bracket_y": {"value": 5, "source": "ESTIMATE", "note": "bracket row of the door lanterns (the lantern hangs at y 4)"},
+          "ground_win_z": {"value": [5, 10], "source": "ESTIMATE", "note": "ground windows in both side walls: by the rows, in the back room (iron bars, y 1..2)"},
+          "up_win_side": {"value": [[4, 6], [10, 11]], "source": "ESTIMATE", "note": "upper windows per side wall: 3-wide by the hole, 2-wide over the back room (y 7..8, chiseled lintel y 9)"},
+          "up_win_fb": {"value": [7, 8], "source": "ESTIMATE", "note": "upper windows in the front and back walls over the walkway / stairwell"},
+          "stair_x0": {"value": 4, "source": "ESTIMATE", "note": "straight 1-wide stair along the back wall (z 12), first tread x 4, 6 rises climbing +x on a dripstone core, arriving upstairs at x 10"},
+          "well_gap": {"value": 1, "source": "USER", "note": "at least 1 solid cell between the stairwell and any hole / lava column"},
+          "lanterns_ground": {"value": [[7, 3, 5], [7, 3, 10]], "source": "ESTIMATE", "note": "(x, y, z) hanging under the upper slab"},
+          "lanterns_upper": {"value": [[7, 9, 5], [7, 9, 10]], "source": "ESTIMATE", "note": "hanging under the roof deck"},
+          "corner_stalag_h": {"value": 2, "source": "ESTIMATE", "note": "2-high stalagmite on each hole corner post"},
+          "bench_ground": {"value": [], "source": "ESTIMATE", "note": "ground-floor dripstone benches removed: the smelting hall needs x 3 free for the stair foot and x 12 free to reach the ingot-out chest (was (3, 9), (3, 10), (12, 9), (12, 10))"},
+          "bench_upper": {"value": [[3, 10], [3, 11], [12, 10], [12, 11]], "source": "ESTIMATE"},
+          "stalag_ground": {"value": [[12, 12, 2]], "source": "ESTIMATE", "note": "(x, z, height) stalagmite in the back-east corner; the 1-high one at (12, 11) gave way to the ingot-out chest"},
+          "stalag_upper": {"value": [[3, 12, 2], [12, 12, 2]], "source": "ESTIMATE", "note": "stalagmites in the free back corners upstairs"},
+          "smelt_kinds": {"value": ["blast_furnace", "furnace", "blast_furnace", "furnace"], "source": "ESTIMATE", "note": "SMELTING HALL (USER request, Derek): 2 blast furnaces + 2 furnaces in one row, each unit 2 cells wide (furnace + its fuel hopper), at y 0, facing the aisle (own -z)"},
+          "smelt_x0": {"value": 4, "source": "ESTIMATE", "note": "first furnace x; the row runs x 4..11 (4 units x 2). x 3 and x 12 stay free as the side aisles to the stair foot and the ingot-out chest"},
+          "smelt_row_z": {"value": 10, "source": "ESTIMATE", "note": "z of the furnace row; the working aisle is z 9 in front of it, 1 clear row (curb at z 8, y 3 only)"},
+          "smelt_chain_z": {"value": 11, "source": "ESTIMATE", "note": "z of the output hopper chain (y 0), behind the furnaces; the stair stays at z 12"},
+          "smelt_furnace_y": {"value": 0, "source": "ESTIMATE", "note": "furnaces on the floor at y 0: output hopper under them in the floor layer (y -1), ore hopper y 1 and ore chest y 2 over them (a chest opens only with air above, so not y 3 under the slab); fuel hopper at y 0 beside, fuel chest y 1"},
+          "smelt_out_chest": {"value": [12, -1, 11], "source": "ESTIMATE", "note": "ingot-out chest at the east end of the output chain, sunk in the floor layer, opened from (12, 0, 10) / (12, 0, 11)"},
+          "smelt_reach": {"value": 4.5, "source": "ESTIMATE", "note": "survival reach in blocks used by the chest access check (Java 4.5)"},
+          "vent_x": {"value": [7, 8], "source": "ESTIMATE", "note": "heat-vent stack 2 x 1 at the back, over an iron-bar grate in the roof deck; the campfire (ward trapdoor chimney) stands on its first cell"},
+          "vent_z": {"value": 11, "source": "ESTIMATE"},
+          "vent_top": {"value": 18, "source": "ESTIMATE", "note": "stack masonry to y 18; the campfire and its trapdoor ring sit on the cap row y 19"},
+          "fire_range": {"value": 3, "source": "ESTIMATE", "note": "no flammable block within 3 blocks of any lava (checked at build)"}
+        }
+      }
+    },
+    "lumber_store": {
+      "default": "logging_hut",
+      "options": {
+        "logging_hut": {
+          "_note": "NEW DESIGN (proposal): logging hut and lumber store on one 16 x 16 plot module, module frame (x, z from the module's -x / -z corner, y 0 = walking level). Standalone: every ward plot is taken, so it has no placement in wards/v10_ward.json yet.",
+          "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border); the hut and its yards stay inside it"},
+          "body_x": {"value": [2, 10], "source": "PROPOSAL", "note": "hut 9 wide; x 11..13 is the east lean-to log yard"},
+          "body_z": {"value": [2, 10], "source": "PROPOSAL", "note": "hut 9 deep (odd: the ridge sits on the centre row z 6); z 11..13 is the front yard"},
+          "yard": {
+            "depth_x": {"value": 3, "source": "PROPOSAL", "note": "east lean-to is 3 wide (x 11..13)"},
+            "depth_z": {"value": 3, "source": "PROPOSAL", "note": "front yard is 3 deep (z 11..13)"},
+            "stack_len": {"value": 2, "source": "PROPOSAL", "note": "log stacks 2 long (x 12..13) beside a 1-wide aisle"}
+          },
+          "wall_top": {"value": 5, "source": "PROPOSAL", "note": "base course y 0, walls y 1..5, like the armory"},
+          "woods": {"value": ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry"], "source": "PROPOSAL", "note": "7 wood types, one bay and one log stack each, in this order from the west/north"},
+          "front_door": {"value": 6, "source": "PROPOSAL", "note": "single door centred on the 9-wide hut"},
+          "loading_door": {"value": 5, "source": "PROPOSAL", "note": "east double door at z 5..6 onto the log yard aisle"},
+          "front_windows": {"value": [4, 8], "source": "PROPOSAL", "note": "glass panes y 2..3 in the front wall"},
+          "side_windows": {"value": [7], "source": "PROPOSAL", "note": "glass panes y 2..3 in the west wall"},
+          "beams": {"value": [4, 6, 8], "source": "PROPOSAL", "note": "spruce tie beams at y 5 with a lantern hanging from the ridge-row of each"},
+          "sawmill": {
+            "stonecutters": {"value": [4, 5], "source": "PROPOSAL", "note": "stonecutters = the saws (z, west wall)"},
+            "crafting": {"value": 6, "source": "PROPOSAL"},
+            "grindstone": {"value": 7, "source": "PROPOSAL", "note": "sharpens axes and saw blades"},
+            "fletching": {"value": 8, "source": "PROPOSAL", "note": "handles and sticks"},
+            "offcuts": {"value": 9, "source": "PROPOSAL", "note": "barrel stack of offcuts / sawdust"}
+          },
+          "pallets": {"value": [[4, "spruce", 3], [7, "birch", 2], [8, "dark_oak", 3]], "source": "PROPOSAL", "note": "(z, wood, height) plank pallets on the east wall inside; z 5..6 stays clear for the loading door"},
+          "axe_rack": {"value": [3, 4, 5], "source": "PROPOSAL", "note": "item-frame columns on the inside of the front wall, 2 axes each (y 2 and 3)"},
+          "armor_stands": {"value": [[4, 9, "+z"]], "source": "PROPOSAL", "note": "(x, z, facing) lumberjack's kit on a stand under the rack"},
+          "lectern": {"value": [7, 9], "source": "PROPOSAL", "note": "(x, z) tally book beside the door"},
+          "bench": {"value": [4, 5, 6], "source": "PROPOSAL", "note": "planing bench: stripped log along x"},
+          "bench_z": {"value": 6, "source": "PROPOSAL"},
+          "stack_z0": {"value": 4, "source": "PROPOSAL", "note": "first log stack row; 7 rows z 4..10 beside the hut's east wall"},
+          "stack_heights": {"value": [3, 3, 3, 2, 3, 2, 3], "source": "PROPOSAL", "note": "stack heights in logs, uneven like a real yard"},
+          "cart": {"value": [12, 11], "source": "PROPOSAL", "note": "(x, z) corner of the 2 x 3 hand cart in the cart bay, at the south end of the aisle"},
+          "chopping_blocks": {"value": [[3, 12], [5, 12]], "source": "PROPOSAL"},
+          "stripped_offcuts": {"value": [[4, 13], [2, 12]], "source": "PROPOSAL"},
+          "sawbuck": {
+            "posts": {"value": [8, 10], "source": "PROPOSAL", "note": "x of the two trestle ends"},
+            "z": {"value": 12, "source": "PROPOSAL", "note": "two rows z 12 and 13"},
+            "log": {"value": "oak_log", "source": "PROPOSAL"},
+            "stripped": {"value": "stripped_spruce_log", "source": "PROPOSAL", "note": "the row already stripped"}
+          },
+          "water": {"value": [2, 11], "source": "PROPOSAL", "note": "fire-safety water cauldron"},
+          "lamps": {"value": [[2, 13], [7, 13]], "source": "PROPOSAL", "note": "lantern posts (x, z)"}
         }
       }
     }

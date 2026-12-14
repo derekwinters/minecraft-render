@@ -124,9 +124,29 @@ def _stable():
         ward_sels(w2, k2, w3, k3, ['stable'], 'ward: pads + ring + stable + lanes')
 
 
+def _stonemason():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+
+    def workshop(w, g, ctx=None):
+        return V.workshop_module(w, g, key='stone')
+    w0 = World()                                    # vision.workshop_module on its own
+    workshop(w0, V.PAD_G)
+    K.weather(w0)
+    ward = Ward(WARD)
+    w1, own, _, _ = ward.build(ids=['stonemason'])
+    w2, k2 = old_ward([('workshop', workshop)])     # module_export.build('stonemason')
+    w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['stonemason'])
+    return GE.placement(), ward.placement(), [
+        ('stonemason alone (vision.workshop_module)', w0, sub(w1, own['stonemason']), True)] + \
+        ward_sels(w2, k2, w3, k3, ['stonemason'], 'ward: pads + ring + stonemason + lanes')
+
+
 RING_IDS = ['gatehouse', 'seam_left', 'seam_right', 'seam_back',
             'corner_fl', 'corner_fr', 'corner_br', 'corner_bl']
-OLD_KEY = {'gatehouse': 'gate'}                  # new id -> vision.Owner key, where they differ
+NEW_DESIGNS = {'lava_house': 'open_r2'}          # ward pieces vision.py does not have -> the open plot they replace
+OLD_KEY = {'gatehouse': 'gate', 'stonemason': 'workshop'}                  # new id -> vision.Owner key, where they differ
 
 
 def old_ward(modules=()):
@@ -225,16 +245,20 @@ def _hall():
 
 def vision_modules():
     """(key, builder) of every module the ward file now builds, in
-    vision.build()'s order (the kitchen, enchanting tower and workshop are
-    not converted and left out)."""
+    vision.build()'s order (the kitchen house is the _kitchen check, the
+    workshop the stonemason, the enchanting tower the _enchant check)."""
     import kit as K
     import vision as V
     x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
     mods = [('tall', lambda w, g, ctx: K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL,
                                                        door='-z')),
+            ('kitchen', lambda w, g, ctx: V.kitchen_module(w, g)),
+            ('enchant', lambda w, g, ctx: V.enchant_module(w, g)),
             ('stable', lambda w, g, ctx: V.stable_module(w, g)),
             ('fountain', lambda w, g, ctx: V.fountain_module(w, g))]
-    mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]
+    mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS
+             if k not in NEW_DESIGNS.values()]
+    mods.append(('workshop', lambda w, g, ctx: V.workshop_module(w, g, key='stone')))
     mods.append(('court', lambda w, g, ctx: V.court_plot(w, ctx['ground'], ctx['info'])))
     return mods
 
@@ -246,7 +270,8 @@ def _plots():
     ward = Ward(WARD)
     sels = []
     for key, fn in [('fountain', V.fountain_module)] + \
-            [(k, (lambda k: lambda w, g: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]:
+            [(k, (lambda k: lambda w, g: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS
+             if k not in NEW_DESIGNS.values()]:
         w0 = World()
         fn(w0, V.PAD_G)
         K.weather(w0)
@@ -260,18 +285,83 @@ def _ward():
     mods = vision_modules()
     w0, k0 = old_ward(mods)
     ward = Ward(WARD)
-    w1, k1, _, _ = ward.assemble()
+    w1, k1, _, _ = ward.assemble(ids=[p['id'] for p in ward.data['buildings']
+                                      if p['id'] not in NEW_DESIGNS])
     return GE.placement(), ward.placement(), ward_sels(
-        w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS + [k for k, _ in mods],
+        w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS +
+        ['stonemason' if k == 'workshop' else k for k, _ in mods],
         'ward: every converted piece')
+
+
+def _kitchen():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+    ward = Ward(WARD)
+    w1, own, _, _ = ward.build(ids=['kitchen'])
+    sels = []
+    w2 = World()                                    # as set on its plot by vision.kitchen_module
+    V.kitchen_module(w2, V.PAD_G)
+    K.weather(w2)
+    sels.append(('kitchen alone, on its plot (vision.kitchen_module)', w2,
+                 sub(w1, own['kitchen']), True))
+    w3, k3 = old_ward([('kitchen', lambda w, g, ctx: V.kitchen_module(w, g))])
+    w4, k4, _, _ = ward.assemble(ids=RING_IDS + ['kitchen'])
+    sels += ward_sels(w3, k3, w4, k4, ['kitchen'], 'ward: pads + ring + kitchen + lanes')
+    return GE.placement(), ward.placement(), sels
+
+
+def _enchant():
+    """The enchanting tower: against the old script's own World
+    (enchant_tower_j11.build), and in the ward against vision.enchant_module."""
+    import enchant_tower_j11 as EJ
+    import gatehouse_export as GE
+    import vision as V
+    ward = Ward(WARD)
+    sels = []
+    # (a) the old script's whole World less what vision leaves out (terrain, the
+    # 16 x 16 plinth and yard), set in the plot's frame (x + 1, y - walking level, z + 1)
+    src, _ = EJ.build()
+    et, gl = EJ.ET, EJ.ET.walk_y(0)
+    cells = set(et.CELLS)
+    old = World()
+    for (x, y, z), b in src.items():
+        if b.name in V.TERRAIN or z < 1:
+            continue
+        if (x, z) in cells or (y >= gl and et.X0 - 1 <= x <= et.X1 + 1 and z <= et.Z1 + 1):
+            old.put(x + 1, y - gl, z + 1, b.name, **b.props)
+    new = World()
+    from castlekit import Canvas
+    from castlekit.ward import Building
+    b = Building('enchant_tower', ward.style, None, None)
+    new.blocks = {}
+    b.form.build(Canvas(new, (0, 0, 0), 0, b.roles), b.m, ward.style.p)
+    scratch = World()
+    for (x, y, z), blk in new.items():                 # weathered in the old script's frame
+        scratch.put(x - 1, y + gl, z - 1, blk.name, **blk.props)
+    ward.style.weather(scratch)
+    new = World()
+    for (x, y, z), blk in scratch.items():
+        new.put(x + 1, y - gl, z + 1, blk.name, **blk.props)
+    # the old World was weathered once in its own frame (kit.weather), so compare
+    # the old script's World to the form's, both before the ward's second pass
+    sels.append(('enchant tower, enchant_tower_j11.build() less plinth and yard', old, new, False))
+    # (b) in the ward, against vision.enchant_module and its whole-ward order
+    w0, k0 = old_ward([('enchant', lambda w, g, ctx: V.enchant_module(w, g))])
+    w1, k1, _, _ = ward.assemble(ids=RING_IDS + ['enchant'])
+    sels += ward_sels(w0, k0, w1, k1, ['enchant'], 'ward: pads + ring + enchant + lanes')
+    return GE.placement(), ward.placement(), sels
 
 
 CHECKS = {
     'gatehouse': _gatehouse,
     'stable': _stable,
+    'stonemason': _stonemason,
+    'kitchen_house': _kitchen,
     'ring': _ring,
     'tower_house': _tower_house,
     'hall': _hall,
+    'enchant': _enchant,
     'plots': _plots,
     'ward': _ward,
 }
