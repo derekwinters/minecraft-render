@@ -84,13 +84,13 @@ def deep_merge(a, b):
 
 def overlay(ward, layer, label, only_new=None):
     """Merge `layer` (a cleaned ward dict) into `ward`. only_new: the base's
-    buildings by id; layer entries identical to the base's are skipped."""
+    buildings by id; layer entries whose id exists in the base are skipped."""
     rest = {k: v for k, v in layer.items() if k != 'buildings'}
     if only_new is None:
         ward.update(deep_merge({k: v for k, v in ward.items() if k != 'buildings'}, rest))
     bl = ward['buildings']
     for b in layer.get('buildings', []):
-        if only_new is not None and only_new.get(b['id']) == b:
+        if only_new is not None and b['id'] in only_new:
             continue
         b = dict(b, _from=label)
         if 'plots' in b:                       # replaces any other building on its plots
