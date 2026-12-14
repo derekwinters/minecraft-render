@@ -360,7 +360,8 @@ class Ward:
         weather_alone, as vision_modules' stable and workshop do), then set on
         its plots with the blocks low in the outer borders (walking level - 1
         up to `overhead` rows above it) trimmed, as the borders are lanes.
-        Otherwise drawn in place.
+        weather_shift [dx, dy, dz]: with weather_alone, weather the module as if
+        drawn shifted by that much (the old builder's own frame).
 
         Placement keys for a standalone building: alone_g (the walking level
         of its own frame, default 0: weathering hashes y, and an old builder
@@ -368,7 +369,7 @@ class Ward:
         from the building's lowest block up to the pad, as an underground
         vault replaces the pad's plinth), ground_top (pad cells the building
         leaves empty at the pad level get the pad block, as the old
-        workshop module fills them)."""
+        workshop module fills them). Otherwise drawn in place."""
         pl = self.placements[bid]
         if not pl.get('standalone'):
             return F.check_contract(b.kind, b.form.build(c, b.m, self.style.p))
@@ -377,7 +378,17 @@ class Ward:
         sc = Canvas(scratch, (0, ag, 0), 0, b.roles)
         info = F.check_contract(b.kind, b.form.build(sc, b.m, self.style.p))
         if pl.get('weather_alone'):
-            self.style.weather(scratch)
+            shift = pl.get('weather_shift')
+            if shift:                  # weathered in the frame the old builder drew in
+                moved = World()
+                for pos, blk in scratch.items():
+                    moved.put(*(a + d for a, d in zip(pos, shift)), blk.name, **blk.props)
+                self.style.weather(moved)
+                scratch = World()
+                for pos, blk in moved.items():
+                    scratch.put(*(a - d for a, d in zip(pos, shift)), blk.name, **blk.props)
+            else:
+                self.style.weather(scratch)
         mx0, mx1, mz0, mz1 = self.module_box(bid)
         ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
         if pl.get('clear_below') and scratch.blocks:

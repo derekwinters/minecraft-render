@@ -59,6 +59,12 @@ MODULES = {
         context=False,
         ward_id='stonemason'),   # built from the layered tooling (buildings/stonemason.json +
                                  # wards/v10_ward.json); --old draws it with vision.py instead
+    'enchant': dict(
+        key='enchant', build=V.enchant_module, ward_id='enchant',
+        title='Enchanting bell tower (J, 11 x 11)',
+        what="the layered tooling's tower / enchanting_bell_tower form (identical to "
+             "enchant_tower_j11 as vision.py places it), plot (1, 3)",
+        context=True),       # the back curtain and a seam tower stand close by
 }
 RING_KEYS = ('curtain', 'gate')
 RING_PREFIX = ('corner_', 'seam_')
