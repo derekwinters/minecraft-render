@@ -1,0 +1,277 @@
+"""Renders of the two approved kit cottages (cottage_kit.py): the spruce original and the
+white pale-oak farmhouse, with their interiors and basement.
+
+    python -m blockrender scenes/modular-castle/farmhouse_ranch/cottage_views.py     (both + sheet)
+    python scenes/modular-castle/farmhouse_ranch/cottage_views.py [base a] [--no-compare]
+
+For each design (<k> = base or a), in out/:
+
+    cottage_kit_<k>_iso_front.png         front (north) and the west side
+    cottage_kit_<k>_iso_rear.png          back (south) and the east side
+    cottage_kit_<k>_elevation_front.png   north elevation with world rulers (cellar below grade)
+    cottage_kit_<k>_plan_basement.png     basement plan: all the storage
+    cottage_kit_<k>_plan_main.png         main floor plan: kitchen, hearth, dining, stairs
+    cottage_kit_<k>_plan_upper.png        upper floor plan: three beds under the dormers
+    cottage_kit_<k>_cutaway_basement.png  basement cutaway (front and west walls off)
+    cottage_kit_<k>_cutaway_main.png      main floor cutaway (walls cut 2 high)
+    cottage_kit_<k>_cutaway_upper.png     upper floor cutaway (roof off)
+    cottage_kit_<k>_section_stairs.png    section down the cellar stair (east column, x 10)
+    cottage_kit_<k>_section_upstairs.png  section along the main stair (back row, z 10)
+
+and out/cottage_kit_compare.png: both designs side by side (iso front, main floor plan).
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import cottage_kit as CK                                 # noqa: E402
+import exterior_kit as X                                 # noqa: E402
+import exterior_studies as S                             # noqa: E402
+from blockrender import render, iso, ortho, L, Style    # noqa: E402
+
+OUT = 'out'
+LABEL_SIZE = 28              # ESTIMATE (view only): label font px
+ISO_SCALE = 56               # ESTIMATE (view only): px per block, isometric views
+CUT_SCALE = 70               # ESTIMATE (view only): px per block, plans and sections
+ELEV_SCALE = 70              # ESTIMATE (view only): px per block, elevation
+TILE_ISO_SCALE = 34          # ESTIMATE (view only): comparison sheet, iso tiles
+TILE_PLAN_SCALE = 44         # ESTIMATE (view only): comparison sheet, plan tiles
+YAW = 35                     # ESTIMATE (view only): turn toward the front face
+CUT_PITCH = 55               # ESTIMATE (view only): steeper look down into cutaways
+CAP_LINES_H = 140            # ESTIMATE (layout only, px): three caption lines per tile
+
+
+def setup(key):
+    w, wd, c, info, mine = CK.assemble(key)
+    return X.sub(w, mine), wd, info, mine, c
+
+
+def views(key):
+    alone, wd, info, mine, c = setup(key)
+    g = wd.g
+    gx, _, gz, _ = wd.module_box('farmhouse')
+    wk = wd.world()
+    st = Style(label_size=LABEL_SIZE, label_gap=14)
+    stem = f'{OUT}/cottage_kit_{key}'
+    D = info['design']
+    I = info['interior']
+    pal = info['palette']
+    title = D['name']
+    F, U, B = CK.F, CK.UP, CK.B
+    t = info['tops']
+    hx, hz = CK.CHIMNEY
+    stack = info['stack_top']
+
+    def Q(x, z, y):
+        return (gx + x + 0.5, g + y, gz + z + 0.5)
+
+    def Y(y):
+        return y + wk['walk_y']
+
+    def nm(b):
+        return b.replace('_', ' ')
+
+    note = (f'Approved kit design, farmhouse plot (single 16 x 16, chunk {tuple(wk["chunk"])}), '
+            f'ground Y {wk["walk_y"]}, front faces {wk["facing"]}; house 8 x 6 + porch 8 x 2, '
+            f'1.5 storeys over a basement; {len(mine)} blocks. Interior and basement PROPOSAL')
+    kw = dict(note=note, style=st, compass=wd.rose())
+    ut, ct = info['up_treads'], info['treads']
+    ulx, ulz = info['up_landing']
+    fx, fz = info['foot']
+    walls = CP_caption(key)
+
+    # ---------------------------------------------------------------- exterior
+    front = [
+        L(walls[0], Q(3.05, 7, 3.0), 'left'),
+        L(f'Two dormers light the bedrooms (ridge Y {Y(info["ridge"])})',
+          Q(5, 4.6, S.D1_DORMER_WIN_Y + 1), 'left'),
+        L(f'Plinth: {nm(pal["plinth"])}', Q(3.05, 11, 0.4), 'left'),
+        L(f'Basement under the house, porch and yard (floor Y {Y(B)})', Q(1.6, 6, B + 1.0), 'left'),
+        L(f'Porch: {nm(pal["porch_deck"])} deck, {nm(pal["posts"])} posts and rails',
+          Q(6, 4, 1.6), 'right'),
+        L(f'Front door: {nm(pal["door"])}', Q(8, 5.6, 2.0), 'right'),
+        L(f'Chimney: {pal["chimney"]} (hearth inside)', Q(hx, hz, stack - 1.5), 'right'),
+        L('Grass ring, path, picket and flowers', Q(7.5, 2, 0.3), 'right'),
+    ]
+    rear = [
+        L('Back door: the hall runs straight through', Q(8, 11.4, 2.0), 'left'),
+        L(walls[0], Q(11.55, 10, 4.0), 'left'),
+        L(f'Roof: {nm(pal["roof"][0].replace("_stairs", ""))}', Q(6, 10, t[(6, 10)] + 0.6), 'right'),
+        L(f'Chimney: {pal["chimney"]}', Q(hx, hz, stack - 0.5), 'left'),
+        L(f'Cellar walls: {nm(I["cellar_wall"])}, under the back yard too', Q(11.2, 13.4, B + 1.5),
+          'right'),
+    ]
+    render(alone, iso('front-left', yaw=YAW), f'{stem}_iso_front.png', labels=front,
+           title=f'{title}: front (north) and the west side', scale=ISO_SCALE, **kw)
+    render(alone, iso('back-right', yaw=YAW), f'{stem}_iso_rear.png', labels=rear,
+           title=f'{title}: back (south) and the east side', scale=ISO_SCALE, **kw)
+    elev = [
+        L(f'Ridge Y {Y(info["ridge"])}', Q(7, 8, info['ridge'] + 0.5), 'right'),
+        L(f'Upper floor Y {Y(U)} (bedrooms)', Q(10, 5, U + 0.5), 'right'),
+        L(f'Main floor Y {Y(F)}, one step above the yard (Y {Y(0)})', Q(8, 6, F + 0.1), 'right'),
+        L('Porch roof eave', Q(4, 4, S.D1_PORCH_EAVE + 0.5), 'left'),
+        L(f'Basement below grade: floor Y {Y(B)}, 4 clear rows', Q(3, 2, B + 1.0), 'left'),
+    ]
+    render(alone, ortho('front'), f'{stem}_elevation_front.png', labels=elev,
+           title=f'{title}: north elevation (basement below grade shown)', scale=ELEV_SCALE,
+           ruler=True, ruler_hmap=lambda x: wd.xz(x, 0)[0], ruler_vmap=lambda y: y + wd.dy(),
+           ruler_hfmt=lambda v: str(wd.xz(v, 0)[0]) if wd.xz(v, 0)[0] % 5 == 0 else '',
+           ruler_htitle='X (world)', ruler_vtitle='Y (world)', **kw)
+
+    # ---------------------------------------------------------------- basement
+    cr, an = CK.SORTER
+    pz = CK.PARTITION_Z
+    base = [
+        L(f'Cellar stair up to the main floor (7 steps, no ladders)', Q(CK.CELLAR_X, 5, B + 1.0),
+          'right'),
+        L('Foot of the stair: the hall under the porch', Q(fx, fz, B + 0.2), 'right'),
+        L('Feed store: hay, wheat and bone meal barrels', Q(9, 4.5, B + 1.0), 'right'),
+        L('Compost bay: 2 composters into the bone meal chest', Q(7, 3, B + 1.0), 'right'),
+        L('Animal cell: copper chest, golem, 7 chests', Q(8, 10, B + 0.5), 'right'),
+        L('Eggs, feathers, leather, wool, meat, paper', Q(8, 12, B + 0.5), 'right'),
+        L('Seed barrels and tool chest, tool racks above', Q(4, 3, B + 1.0), 'left'),
+        L('Seed chests: wheat and beetroot seeds', Q(3, 4.5, B + 1.0), 'left'),
+        L('Iron doors with buttons both sides', Q(cr['door'], pz, B + 1.0), 'left'),
+        L('Crops cell: copper chest, golem, 7 chests', Q(4, 10, B + 0.5), 'left'),
+        L('Wheat, carrots, potatoes, beets and seeds', Q(4, 12, B + 0.5), 'left'),
+    ]
+    render(alone, ortho('top'), f'{stem}_plan_basement.png', clip={'y': (None, g + B + 1)},
+           labels=base, scale=CUT_SCALE,
+           title=f'{title}: basement plan, all the storage (floor Y {Y(B)}, walls cut 2 high)',
+           **kw)
+    cut_b = [lb for lb in base if not lb.text.startswith(('Seed chests', 'Eggs', 'Wheat'))]
+    render(alone, iso('front-left', yaw=YAW, pitch=CUT_PITCH), f'{stem}_cutaway_basement.png',
+           clip={'y': (None, g + B + 1), 'z': (gz + 3, None), 'x': (gx + 3, None)},
+           labels=cut_b, scale=ISO_SCALE + 10,
+           title=f'{title}: basement cutaway (walls cut 2 high, front and west walls off)', **kw)
+
+    # ---------------------------------------------------------------- main floor
+    k = {n: (x, z) for x, z, n, _ in CK.KITCHEN}
+    main = [
+        L('Kitchen: sink under the window, smoker, furnace (crafting table under the stair)',
+          Q(*k['smoker'], F + 0.5), 'left'),
+        L(f'Dining table, three {nm(I["chair"].replace("_stairs", ""))} chairs', Q(6, 8.5, F + 0.5), 'left'),
+        L('Main stair up (5 steps, foot here)', Q(*CK.UP_FOOT, F + 0.1), 'left'),
+        L('Front door, hall runner to the back door', Q(8, 7, F + 0.1), 'right'),
+        L(f'Hearth: campfire in the chimney, {I["hearth"]} breast', Q(hx, hz, F + 0.5), 'right'),
+        L('Open well: cellar stair down (railed)', Q(10, 8, F - 0.5), 'right'),
+        L('Top of the cellar stair, under the upper landing', Q(10, 10, F - 0.1), 'right'),
+        L('Back door (under the stair, 3 clear rows)', Q(8, 10, F + 0.1), 'right'),
+    ]
+    render(alone, ortho('top'), f'{stem}_plan_main.png', clip={'y': (None, g + F + 1)},
+           labels=main, scale=CUT_SCALE,
+           title=f'{title}: main floor plan (Y {Y(F)}, walls cut 2 high): living, no storage',
+           **kw)
+    house = {'x': (gx + 3, gx + 12), 'z': (gz + 3, gz + 12)}
+    render(alone, iso('front-left', yaw=YAW, pitch=CUT_PITCH), f'{stem}_cutaway_main.png',
+           clip=dict(house, y=(g - 1, g + F + 1)), labels=main, scale=CUT_SCALE * 2,
+           title=f'{title}: main floor cutaway (walls cut 2 high, seen from above)', **kw)
+
+    # ---------------------------------------------------------------- upper floor
+    b1, b2, b3 = info['beds']
+    up = [
+        L(f'Bed 1 ({nm(b1[2])}), head under the west dormer', Q(5.5, 7, U + 0.5), 'left'),
+        L(f'Dormer alcove: window and flowers', Q(5, 6, U + 0.3), 'left'),
+        L('Bedside table and candle', Q(*CK.UP_TABLE, U + 0.6), 'left'),
+        L('Bookshelf closes the well', Q(*CK.UP_SHELF, U + 0.5), 'left'),
+        L(f'Bed 2 ({nm(b2[2])})', Q(7.5, 7, U + 0.5), 'right'),
+        L(f'Bed 3 ({nm(b3[2])}), under the east dormer', Q(9.5, 7, U + 0.5), 'right'),
+        L('Chimney stack', Q(hx, hz, U + 0.5), 'right'),
+        L('Rail along the stair well', Q(7, 9, U + 0.5), 'right'),
+        L(f'Upper landing: top of the main stair (Y {Y(U)})', Q(ulx, ulz, U + 0.1), 'right'),
+    ]
+    render(alone, ortho('top'), f'{stem}_plan_upper.png', clip={'y': (None, g + U + 1)},
+           labels=up, scale=CUT_SCALE,
+           title=f'{title}: upper floor plan, three beds (Y {Y(U)}, walls cut 2 high)', **kw)
+    render(alone, iso('back-right', yaw=YAW, pitch=CUT_PITCH), f'{stem}_cutaway_upper.png',
+           clip=dict(house, y=(g + U - 1, g + U + 1)), labels=flip(up), scale=CUT_SCALE * 2,
+           title=f'{title}: upper floor cutaway (roof off, walls cut 2 high, seen from the '
+                 f'back)', **kw)
+
+    # ---------------------------------------------------------------- stairs
+    sx = CK.CELLAR_X
+    sec = [
+        L(f'Cellar stair: 7 treads, Y {Y(B)} to {Y(0)}, 3 clear rows over each',
+          Q(sx, ct[3][2], ct[3][1] + 0.5), 'left'),
+        L('Foot: the basement hall under the porch', Q(sx, fz, B + 0.2), 'left'),
+        L('Solid under every step', Q(sx, ct[4][2], B + 0.5), 'left'),
+        L('Top: flush with the main floor', Q(sx, ct[-1][2], 0.5), 'right'),
+        L(f'Upper landing over it (Y {Y(U)})', Q(sx, ulz, U + 0.2), 'right'),
+        L('Front wall and porch above the flight', Q(sx, 5, 0.5), 'left'),
+        L('Solid behind the flight: the animal cell\'s east wall', Q(sx, 11, B + 1.5), 'right'),
+    ]
+    render(alone, ortho('right'), f'{stem}_section_stairs.png',
+           clip={'x': (gx + sx, gx + sx)}, labels=sec, scale=CUT_SCALE,
+           title=f'{title}: section down the cellar stair (X {wd.xz(sx, 0)[0]}), seen from the east',
+           **kw)
+    sz = CK.STAIR_ROW
+    sec2 = [
+        L(f'Main stair: 5 treads, Y {Y(F)} to {Y(U)}, 3 clear rows over each',
+          Q(ut[2][0], sz, ut[2][1] + 0.5), 'left'),
+        L('Foot (from beside the dining table)', Q(ut[0][0], sz, F + 0.3), 'left'),
+        L('Crafting table under the 2nd step', Q(6, sz, F + 0.5), 'left'),
+        L('Back-door passage under the 4th step', Q(8, sz, F + 1.0), 'left'),
+        L(f'Upper landing (Y {Y(U)})', Q(ulx, sz, U + 0.2), 'right'),
+        L('Top of the cellar stair under the landing', Q(sx, sz, 0.3), 'right'),
+        L('Solid under the cellar stair (it runs down toward the front)', Q(sx, sz, B + 2.5), 'right'),
+        L(f'Sorter cells, floor Y {Y(B)}', Q(7, sz, B + 0.5), 'right'),
+    ]
+    render(alone, ortho('front'), f'{stem}_section_upstairs.png',
+           clip={'z': (gz + sz, gz + sz)}, labels=sec2, scale=CUT_SCALE,
+           title=f'{title}: section along the main stair (Z {wd.xz(0, sz)[1]}), seen from the north',
+           **kw)
+    return info
+
+
+def flip(labels):
+    """The same labels with sides swapped (for views from the back, mirrored left-right)."""
+    return [L(lb.text, lb.at, {'left': 'right', 'right': 'left'}.get(lb.side, lb.side))
+            for lb in labels]
+
+
+def CP_caption(key):
+    import cottage_palettes as CP
+    return CP.OPTIONS[key][2]
+
+
+def compare():
+    import ranch_compare as RC
+    RC.CAP_H = CAP_LINES_H
+    t = f'{OUT}/_cottage_kit_tiles'
+    os.makedirs(t, exist_ok=True)
+    fronts, plans = [], []
+    for key in CK.DESIGNS:
+        alone, wd, info, mine, c = setup(key)
+        g = wd.g
+        I = info['interior']
+        cap = CP_caption(key)
+        d = dict(world=alone)
+        fronts.append((info['design']['name'], cap,
+                       RC.tile(d, iso('front-left', yaw=YAW), f'{t}/{key}_front.png',
+                               TILE_ISO_SCALE)))
+        plans.append((f'{info["design"]["short"]}: main floor',
+                      ['Same plan: kitchen, hearth, dining, both stairs',
+                       I['summary'].split(';')[0],
+                       'Cellar: ' + I['summary'].split(';')[1].strip()],
+                      RC.tile(d, ortho('top'), f'{t}/{key}_main.png', TILE_PLAN_SCALE,
+                              clip={'y': (None, g + CK.F + 1)})))
+    RC.sheet([('Front (north) and west side, same camera and scale', fronts),
+              ('Main floor plans, same scale (front = north at the bottom)', plans)],
+             'Farmhouse cottage kit: the two approved designs (same plan, own materials)',
+             f'{OUT}/cottage_kit_compare.png')
+
+
+def main(argv=None):
+    args = argv if argv is not None else sys.argv[1:]
+    keys = [a for a in args if a in CK.DESIGNS] or list(CK.DESIGNS)
+    os.makedirs(OUT, exist_ok=True)
+    for k in keys:
+        views(k)
+    if '--no-compare' not in args:
+        compare()
+
+
+if __name__ == '__main__':
+    main()
