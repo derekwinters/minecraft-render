@@ -94,8 +94,8 @@ def main():
                    L('Chimney stack', (hx + 0.5, yr + 1.0, hz + 0.5), 'left'),
                    L(f'Basement (below grade), floor Y {wy + B}', (X0 + 1.0, B + 1.5, Z1), 'left')],
            title=f'{title}: front elevation (door side)', scale=ELEV_SCALE, ruler=True,
-           ruler_hmap=lambda x: S.SITE_CHUNK[0] * 16 + x, ruler_vmap=lambda y: y + wy,
-           ruler_hfmt=lambda v: str(S.SITE_CHUNK[0] * 16 + v) if v % 2 == 0 else '', ruler_htitle='X (world, placeholder site)',
+           ruler_hmap=lambda x: x, ruler_vmap=lambda y: y + wy,
+           ruler_hfmt=lambda v: str(v) if v % 2 == 0 else '', ruler_htitle='X (from the plot corner; new ward, site not set)',
            ruler_vtitle='Y (world)', **kw)
     # ---- ground floor plan, roof and beams off
     render(both, ortho('top'), f'{OUT}/logging_hut_plan.png', clip={'y': (None, PLAN_CUT)},

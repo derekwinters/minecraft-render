@@ -10,11 +10,12 @@ Writes, in OUT_DIR (default out/farmhouse_3d/):
                          one chunk (16 x 16) in plan
     README.md            paste corner, footprint, materials, the basement store, stairs, what to place by hand
 
-The plot is wards/farmhouse_plot.json (one standalone plot, NOT part of the v10 ward:
-every ward plot is claimed). Its world mapping is chunk-aligned (ground Y 93, gate side
-facing north): the default chunk is the one just east of the food farm strip
-(169, -11); pass --chunk to place it on another chunk (the model is the same, only
-the paste corner moves).
+The plot is wards/farmhouse_plot.json (one standalone plot for a NEW farm ward that is
+not laid out yet; NOT in ward 1, whose layout is final). Its mapping is chunk-aligned
+(ground Y 93, door side facing north) and by default in the MODULE FRAME (chunk 0, 0:
+X and Z count from the plot's north-west corner). Once the farm ward is laid out, pass
+--chunk CX CZ (or set the chunk in the plot file): the model is the same, only the paste
+corner moves.
 """
 import argparse
 import os
@@ -32,8 +33,6 @@ WARD = 'farmhouse_plot'
 BID = 'farmhouse'
 FORMATS = ('litematic', 'nbt', 'html', 'obj')
 AUTHOR = 'modular-castle'
-FOOD_FARM_CHUNKS = ((166, -11), (167, -11), (168, -11))    # ward_map.md: food farm, plots (1,3)+(2,3)+(3,3)
-ALT_CHUNK = (167, -10)                                     # south of the strip (placement option)
 
 
 def sub(w, pos):
@@ -76,6 +75,17 @@ LABELS = {
     'pickaxe': 'pickaxe', 'axe': 'axe', 'shovel': 'shovel', 'hoe': 'hoe'}
 
 
+MODULE_NOTE = '''
+  X and Z count from the plot's **north-west corner**, so in the world:
+  **paste corner = plot corner X, pad Y - 7 (Y 85 with the pad at Y 92), plot corner Z**.
+  Every X and Z in this README is from that corner too. The world paste corner is set once the
+  new farm ward is laid out; then re-export with `farmhouse_export.py --chunk CX CZ` (paste corner
+  16 x CX, 85, 16 x CZ).'''
+
+
+FRAME = ' (module frame: add the plot corner X and Z once the farm ward has a site)'
+
+
 def readme(wd, b, model, info, stem, chunk):
     wk = wd.world()
     f = info['local']
@@ -92,7 +102,6 @@ def readme(wd, b, model, info, stem, chunk):
         for ix, iz, face, item in c['chests']:
             cell_rows.append(f'| {c["title"]} | X {X(x0 + 1 + ix)}, Z {Z(z0 + 1 + iz)} | {LABELS[item]} |')
     cell_table = '\n'.join(cell_rows)
-    alt = ALT_CHUNK
     n_frames = sum(v for k, v in model.unmapped.items() if k.startswith('item_frame'))
     n_golems = sum(v for k, v in model.unmapped.items() if k.startswith('copper_golem'))
     sm = b.m['basement']['store']
@@ -124,20 +133,15 @@ every plot building.
 
 - **Plot: 16 x 16 = one chunk**, ground layer included (grass, with the 2-block gravel lane
   border). **The house fills the 12 x 12 usable area** inside the border: X {X(x0)}..{X(x1)},
-  Z {Z(z0)}..{Z(z1)} in the default placement. A basement, two storeys and a closed roof space,
+  Z {Z(z0)}..{Z(z1)}. A basement, two storeys and a closed roof space,
   ridge at Y {wk["walk_y"] + f["ridge"] - 1}, ground floor walking level Y {wk["walk_y"]}, ground layer
   Y {wk["walk_y"] - 1}, **basement floor (walking level) Y {wk["walk_y"] + B}**, its floor slab down to
   Y {wk["walk_y"] + B - 2}: dig the 12 x 12 under the house {-(B - 2)} blocks below the ground layer.
 - Model box: {size} (east-west x up x north-south); {len(model.states):,} blocks.
-- **Paste corner (minimum X, Y, Z): X {mn[0]}, Y {mn[1]}, Z {mn[2]}** = chunk **{cx}, {cz}**
-  (X {mn[0]}..{mx[0]}, Z {mn[2]}..{mx[2]}).
-- **Beside the food farm:** the 1 x 3 food farm strip is chunks 166, -11 to 168, -11 (ward_map.md).
-  Default placement: **chunk {cx}, {cz}**, the chunk just east of the strip's end, in the same row,
-  so the farm's collection lines reach the house's input chests along one lane. Option: chunk
-  {alt[0]}, {alt[1]} (directly south of the strip's middle plot). Any chunk works: the paste corner
-  is always `16 x chunk X, {mn[1]}, 16 x chunk Z`. Both options are outside the v10 ward's curtain ring today
-  (every ward plot is claimed, ward_map.py and the ward grid are untouched), so they need the ward
-  to be widened first. The door faces north on either; the farm door is in the east wall.
+- **Ward: a new farm ward (not laid out yet). The farmhouse is not in ward 1** (its layout is
+  final, Dec 2026), so it has **no world site yet**.
+- **Paste corner (minimum X, Y, Z): X {mn[0]}, Y {mn[1]}, Z {mn[2]}**{' in the MODULE FRAME' if (cx, cz) == (0, 0) else f' = chunk **{cx}, {cz}**'}
+  (box X {mn[0]}..{mx[0]}, Z {mn[2]}..{mx[2]}).{MODULE_NOTE if (cx, cz) == (0, 0) else ''}
 
 Minecraft directions: +X east, -Z north, +Z south. The files show the build as it looks in the game.
 
@@ -252,7 +256,7 @@ build up to a Y.
 
 1. Copy `{stem}.litematic` into `.minecraft/schematics/`.
 2. **M** > **Load Schematics**, pick `{stem}`, **Load Schematic**.
-3. **Schematic Placements** > the placement > **Configure**, origin **X {mn[0]}, Y {mn[1]}, Z {mn[2]}**.
+3. **Schematic Placements** > the placement > **Configure**, origin **X {mn[0]}, Y {mn[1]}, Z {mn[2]}**{FRAME if (cx, cz) == (0, 0) else ''}.
    Rotation none, mirror none.
 4. Use the render layer mode to build layer by layer, or paste in creative.
 
@@ -260,7 +264,7 @@ build up to a Y.
 
 1. Copy `{stem}.nbt` to `<world>/generated/minecraft/structures/{stem}.nbt`.
 2. `/give @s minecraft:structure_block`, place it OUTSIDE the box, for example at
-   **X {mn[0] - 2}, Y {mn[1]}, Z {mn[2]}**.
+   **X {mn[0] - 2}, Y {mn[1]}, Z {mn[2]}**{FRAME if (cx, cz) == (0, 0) else ''}.
 3. Right-click it, mode **Load**, name `minecraft:{stem}`, **Relative Position 2, 0, 0**. Rotation none,
    mirror none.
 4. **Load** once to see the outline, again to place it. Break the structure block afterwards.
@@ -292,13 +296,18 @@ def export_all(out, chunk=None, quiet=True):
     pl = wd.placement()
     wk = wd.world()
     title = 'Farmhouse'
-    note = (f'{title}: {b.form_name} in style {wd.style.name}, standalone plot at chunk '
-            f'{chunk[0]}, {chunk[1]}, walking level Y {wk["walk_y"]}, ground layer Y '
+    site = ('MODULE FRAME (new farm ward, not laid out yet; not in ward 1): X, Z from the plot\'s '
+            'north-west corner, paste at plot corner X, Y 85, plot corner Z; the world corner is set once '
+            'the new ward is laid out' if chunk == (0, 0) else f'chunk {chunk[0]}, {chunk[1]}')
+    note = (f'{title}: {b.form_name} in style {wd.style.name}, standalone plot, {site}, walking level Y {wk["walk_y"]}, ground layer Y '
             f'{wk["walk_y"] - 1}, door facing {wk["facing"]}.')
     stem = 'farmhouse'
     os.makedirs(out, exist_ok=True)
     res = export(sub(w, mine), os.path.join(out, stem), FORMATS, placement=pl, name=stem,
                  author=AUTHOR, title=title, note=note, quiet=quiet)
+    if chunk == (0, 0):
+        from logging_hut_export import frame_note
+        frame_note(os.path.join(out, f'{stem}_placement.txt'), 'farm', res['model'].min[1])
     with open(os.path.join(out, 'README.md'), 'w') as f:
         f.write(readme(wd, b, res['model'], info, stem, chunk))
     return res, info, b, wd

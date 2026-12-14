@@ -131,7 +131,7 @@ class _Concept:
                              f'{stem}.obj', f'{stem}.mtl', f'{stem}_placement.txt',
                              'README.md'} <= set(os.listdir(out)))
             m = res['model']
-            self.assertEqual(m.min, (169 * 16, 93 + K.B - 2, -11 * 16))
+            self.assertEqual(m.min, (0, 93 + K.B - 2, 0))
             self.assertEqual((m.max[0] - m.min[0], m.max[2] - m.min[2]), (15, 15))
             ents = sum(m.unmapped.values())
             self.assertEqual(len(m.states) + ents, len(mine))

@@ -26,6 +26,12 @@ class TestLoggingHut(unittest.TestCase):
         cls.c = Canvas(cls.w, (0, 0, 0), 0, cls.b.roles)
         cls.hut = {p: cls.w.blocks[p] for p in cls.own['hut']}
 
+    def test_placement_is_module_frame(self):
+        # new tree-plot ward, not laid out yet (USER Dec 2026): no world site
+        from blockrender.export import Model
+        m = Model(self.w, S.placement())
+        self.assertEqual(m.min, (0, 85, 0))          # plot corner X, pad Y - 7, plot corner Z
+
     def test_basement_depth(self):
         self.assertEqual(self.info['basement'], -6)
 

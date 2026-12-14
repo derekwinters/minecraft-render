@@ -24,8 +24,9 @@ chests or barrels on it.
   Same materials as the stonemason's vault: deepslate-brick walls on a
   deepslate-tile course, polished deepslate floor, stone-brick ceiling.
 - East lean-to log yard 3 x 12 (x 11..13), front yard 9 x 3 (z 11..13).
-- Every ward plot is taken, so it is **standalone**: not in `wards/v10_ward.json`.
-  The ward may grow; the module drops onto any free plot.
+- It belongs to a **new tree-plot ward** (lumber / forestry, with tree plots), not
+  laid out yet; it is **not in ward 1** (`wards/v10_ward.json`, layout final, USER
+  Dec 2026). It is a standalone module that drops onto its plot there.
 
 ## What is in it
 
@@ -101,17 +102,22 @@ The export holds **1165 blocks**.
 
 ## Placement
 
-- The export is in world coordinates. **Paste corner (min X, Y, Z) = X 2720,
-  Y 85, Z -224**, box X 2720..2735, Y 85..104, Z -224..-209, no rotation, no
-  mirror. Y 85 is the bottom of the basement slab, Y 87 the basement floor you
+- **Ward: a new tree-plot ward** (a lumber / forestry ward with tree plots), not
+  laid out yet. The hut is **not in ward 1**: ward 1's layout is final (USER, Dec
+  2026). So it has **no world site yet**.
+- The export is in the **module frame**: X and Z count from the plot's north-west
+  corner, Y is world Y. **Paste corner (min X, Y, Z) = X 0, Y 85, Z 0** in that
+  frame, box X 0..15, Y 85..104, Z 0..15, no rotation, no mirror. In the world:
+  **paste corner = plot corner X, pad Y - 7 (Y 85 with the pad at Y 92), plot
+  corner Z**. Y 85 is the bottom of the basement slab, Y 87 the basement floor you
   walk on, Y 92 the pad layer, Y 93 the walking level (USER: ground level 93).
 - **Dig first**: the basement needs a pit under the hut body (9 x 9, Y 85..92)
   before pasting, or paste with Litematica's replace-all so the ground there is
   replaced.
-- That corner is a PLACEHOLDER (ESTIMATE): chunk (170, -14), the chunk just east of
-  the ward walls (ward chunks 164..168), because no plot is free. Change
-  `SITE_CHUNK` in `logging_hut_site.py` and re-export, or paste the schematic at
-  the corner you choose (any 16 x 16 spot; the numbers just shift).
+- The world paste corner is set once the new tree-plot ward is laid out: set
+  `PLOT_CORNER` in `logging_hut_site.py` to the plot's world X, Z and re-export,
+  or set the Litematica origin to the plot corner by hand (any 16 x 16 plot; the
+  numbers just shift).
 - **Orientation**: the front door, front yard and cart bay face **+Z (south)**;
   the quiet back wall with the sorting wall is on the north (-Z); the log yard is
   on the east. To turn the build, rotate the Litematica placement.

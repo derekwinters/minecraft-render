@@ -5,7 +5,7 @@ standalone plot file wards/farmhouse_plot.json + castlekit parts):
 
     out/farmhouse_iso_door.png            door side (north) and the west gable: door, chimney, roof
     out/farmhouse_iso_farm.png            back and east side: the farm door, back windows, rear wall
-    out/farmhouse_elevation_front.png     north elevation with world rulers (basement below grade)
+    out/farmhouse_elevation_front.png     north elevation with rulers (X from the plot corner, world Y) (basement below grade)
     out/farmhouse_plan_basement.png       basement plan: sorter cells, seed and tool store, compost, feed
     out/farmhouse_plan_ground.png         ground floor plan: kitchen and hearth, table, stair hall
     out/farmhouse_plan_upper.png          upper floor plan: three beds
@@ -72,7 +72,8 @@ def main():
     cells = {c['id']: c for c in f['cells']}
     cw, ca = cells['crops'], cells['animal']
     title = 'Farmhouse'
-    note = (f'{wd.summary()}; standalone plot, chunk {tuple(wk["chunk"])}; {len(mine)} blocks with '
+    note = (f'standalone plot for a new farm ward (not laid out yet; not in ward 1), X and Z from the plot '
+            f'corner, walking level Y {wk["walk_y"]}; {len(mine)} blocks with '
             f'the ground layer; style {wd.style.name}. Storage in the basement, stairs not ladders (USER); '
             f'layout PROPOSAL')
     acc = {t: (t, pt, side) for t, pt, side in info['accents']}
@@ -126,7 +127,7 @@ def main():
            title=f'{title}: north elevation (door side)', scale=ELEV_SCALE, ruler=True,
            ruler_hmap=lambda x: wd.xz(x, 0)[0], ruler_vmap=lambda y: y + wd.dy(),
            ruler_hfmt=lambda v: str(wd.xz(v, 0)[0]) if wd.xz(v, 0)[0] % 5 == 0 else '',
-           ruler_htitle='X (world)', ruler_vtitle='Y (world)', **kw)
+           ruler_htitle='X (from the plot corner; new ward, site not set)', ruler_vtitle='Y (world)', **kw)
     # ---- plans
     st_ = bm['store']
     render(alone, ortho('top'), f'{OUT}/farmhouse_plan_basement.png', clip={'y': (None, g + B + CUT_Y)},

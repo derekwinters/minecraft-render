@@ -9,7 +9,7 @@ Writes OUT_DIR/<slug>/ (default OUT_DIR out/cottage_kit_3d; slug spruce or white
     farmhouse_cottage_<s>.litematic / .nbt / .obj / .mtl / _viewer.html / _placement.txt
     README.md      paste corner, footprint, layout, stairs, materials, what to place by hand
 
-The plot is wards/farmhouse_plot.json (unchanged): default chunk 169, -11, ground Y 93, door
+The plot is wards/farmhouse_plot.json (unchanged): module frame (no world site yet; new farm ward not laid out), ground Y 93, door
 side facing north; --chunk moves it.
 """
 import argparse

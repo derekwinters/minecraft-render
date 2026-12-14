@@ -139,11 +139,18 @@ class TestFarmhouse(unittest.TestCase):
                              ['barrel', 'hopper', 'composter', 'hopper'])
         self.assertEqual(self.cell(bx, self.B, bz), 'chest')
 
-    def test_world_placement_chunk_aligned(self):
-        wd = FE.with_chunk((169, -11))
-        self.assertEqual(wd.xz(0, 0), (169 * 16, -11 * 16))
-        self.assertEqual(wd.xz(15, 15), (169 * 16 + 15, -11 * 16 + 15))
+    def test_placement_is_module_frame(self):
+        # new farm ward, not laid out yet (USER Dec 2026): no world site, X/Z from the plot corner
+        wd = FE.with_chunk(None)
+        self.assertEqual(tuple(wd.world()['chunk']), (0, 0))
+        self.assertEqual(wd.xz(0, 0), (0, 0))
+        self.assertEqual(wd.xz(15, 15), (15, 15))
         self.assertEqual(wd.dy(), 84)
+
+    def test_chunk_option_is_chunk_aligned(self):
+        wd = FE.with_chunk((3, -2))                       # any chunk, once the farm ward has a site
+        self.assertEqual(wd.xz(0, 0), (3 * 16, -2 * 16))
+        self.assertEqual(wd.xz(15, 15), (3 * 16 + 15, -2 * 16 + 15))
 
     def test_export_set_and_footprint(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
@@ -151,7 +158,7 @@ class TestFarmhouse(unittest.TestCase):
             self.assertTrue({'farmhouse.litematic', 'farmhouse.nbt', 'farmhouse_viewer.html',
                              'farmhouse.obj', 'farmhouse_placement.txt', 'README.md'} <= set(os.listdir(d)))
             m = res['model']
-            self.assertEqual(m.min, (2704, 85, -176))            # the basement slab is the lowest row
+            self.assertEqual(m.min, (0, 85, 0))                  # module frame; the basement slab is the lowest row
             self.assertLessEqual(m.max[0] - m.min[0], 15)
             self.assertLessEqual(m.max[2] - m.min[2], 15)
             self.assertEqual(set(k.split(' ')[0] for k in m.unmapped), {'copper_golem', 'item_frame', 'armor_stand'})
@@ -168,8 +175,12 @@ class TestFarmhouse(unittest.TestCase):
             self.assertEqual(len(data['blocks']), 4 * len(m.states))
             self.assertTrue(all(0 <= data['blocks'][i + 3] < len(data['palette'])
                                 for i in range(0, len(data['blocks']), 4)))
-            r2 = FE.export_all(os.path.join(d, 'b'), (167, -10))[0]['model']
-            self.assertEqual(r2.min, (167 * 16, 85, -160))
+            with open(os.path.join(d, 'README.md')) as fh:
+                rd = fh.read()
+            self.assertIn('plot corner X, pad Y - 7', rd)
+            self.assertNotIn('169, -11', rd)
+            r2 = FE.export_all(os.path.join(d, 'b'), (3, -2))[0]['model']
+            self.assertEqual(r2.min, (3 * 16, 85, -32))
 
     def test_deterministic(self):
         w2 = Ward('farmhouse_plot').build(ids=['farmhouse'], pads=True)[0]
