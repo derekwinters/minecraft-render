@@ -472,12 +472,12 @@ def table(d, geo):
     pm = plot_of(d)
     rows, free = [], []
     seen = set()
-    hdr = '%-7s %-11s %-16s %-15s %-14s %-13s %s' % ('plot', 'id', 'spec', 'design x/z', 'WORLD X', 'WORLD Z', 'from')
+    hdr = '%-12s %-11s %-16s %-15s %-14s %-13s %s' % ('plot', 'id', 'spec', 'design x/z', 'WORLD X', 'WORLD Z', 'from')
     for j in range(geo.n[1]):
         for i in range(geo.n[0]):
             b = pm.get((i, j))
             if b is None:
-                rows.append('%-7s %-11s' % ('%d,%d' % (i, j), '--- not in file ---'))
+                rows.append('%-12s %-11s' % ('%d,%d' % (i, j), '--- not in file ---'))
                 continue
             if b['spec'] == 'open_plot':
                 free.append((i, j, b))
@@ -489,16 +489,18 @@ def table(d, geo):
             bx = [geo.plot_box(*q) for q in qs]
             box = (min(x[0] for x in bx), max(x[1] for x in bx), min(x[2] for x in bx), max(x[3] for x in bx))
             wb = geo.wbox(box)
-            rows.append('%-7s %-11s %-16s %-15s %-14s %-13s %s' % (
+            rows.append('%-12s %-11s %-16s %-15s %-14s %-13s %s' % (
                 '+'.join('%d,%d' % q for q in qs), b['id'], b['spec'],
                 'x%d..%d z%d..%d' % box, 'X %d..%d' % wb[:2], 'Z %d..%d' % wb[2:], b.get('_from', '')))
     out = ['PLOT BUILDINGS (module = whole plot incl. 2-block lane border; usable 12x12 inside)', hdr] + sorted(
         rows, key=lambda r: r)
-    out += ['', 'FREE PLOTS (open_plot)', hdr]
+    out += ['', 'FREE PLOTS (open_plot)' if free else 'FREE PLOTS: none']
+    if free:
+        out.append(hdr)
     for i, j, b in free:
         box = geo.plot_box(i, j)
         wb = geo.wbox(box)
-        out.append('%-7s %-11s %-16s %-15s %-14s %-13s %s' % (
+        out.append('%-12s %-11s %-16s %-15s %-14s %-13s %s' % (
             '%d,%d' % (i, j), b['id'], 'FREE', 'x%d..%d z%d..%d' % box,
             'X %d..%d' % wb[:2], 'Z %d..%d' % wb[2:], b.get('_from', '')))
     return out

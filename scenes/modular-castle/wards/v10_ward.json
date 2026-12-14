@@ -6,7 +6,9 @@
     "front, z into the ward, plot grid 4 x 4 from (24, 24).",
     "Optional \"address\" on each entry of buildings (read by ward_map.py): a string, or an",
     "object like {\"street\": \"Mason Row\", \"number\": 12, \"chunk\": \"166,-13\"}. It is shown beside the",
-    "chunk address derived from the footprint; it does not replace it."
+    "chunk address derived from the footprint; it does not replace it.",
+    "Farms (USER, Dec 2026): food farm = 1x3 row, plots (1,3)+(2,3)+(3,3) = chunks 166..168,-11;",
+    "animal pen = 1x3 column, plots (0,1)+(0,2)+(0,3) = chunk 165,-13..-11. No free plots left."
   ],
   "style": "greymantle",
 
@@ -66,14 +68,12 @@
     {"id": "enchant", "spec": "enchant_tower", "plots": [[1, 1]], "standalone": true,
      "weather_alone": true, "weather_shift": [-1, 2, -1],
      "_standalone": "drawn on its own in the plot's frame, then set on the plot with the low border blocks trimmed (vision.put_module). weather_alone + weather_shift: weathered first in the old script's cell frame (enchant_tower_j11, x + 1, y - 2, z + 1 from the plot's frame), then again with the ward, as vision.enchant_module does. Chunk 166,-13 (user); claimed in the base file so the dstlzq overlay (plot [1,3]) does not move it"},
-    {"id": "open_l1", "spec": "open_plot", "plots": [[0, 1]], "standalone": true},
-    {"id": "open_l2", "spec": "open_plot", "plots": [[0, 2]], "standalone": true},
     {"id": "lava_house", "spec": "lava_house", "plots": [[3, 2]], "standalone": true,
      "_about": "layout placeholder (chunk 168,-12, user); no ward-style (greymantle) design yet. An older lava_house.py exists in scenes/modular-castle but is not in the layered tooling"},
-    {"id": "animal_farm", "spec": "animal_farm", "plots": [[0, 3], [1, 3]], "standalone": true,
-     "_about": "layout placeholder (chunks 165-166,-11); spec not built yet"},
-    {"id": "food_farm", "spec": "food_farm", "plots": [[2, 3], [3, 3]], "standalone": true,
-     "_about": "layout placeholder (chunks 167-168,-11); spec not built yet"},
+    {"id": "animal_farm", "spec": "animal_farm", "plots": [[0, 1], [0, 2], [0, 3]], "standalone": true,
+     "_about": "animal pen, a 1x3 column along the west curtain: chunk 165,-13..-11 (USER: 165, -11..-13); takes the old free plots open_l1 (0,1) and open_l2 (0,2); spec not built yet"},
+    {"id": "food_farm", "spec": "food_farm", "plots": [[1, 3], [2, 3], [3, 3]], "standalone": true,
+     "_about": "food farm, a 1x3 row along the south curtain: chunks 166..168,-11 (USER: 168-166, -11); layout = food_farm_plan_d.py; spec not built yet"},
     {"id": "court", "spec": "gate_court", "plots": [[2, 0]],
      "_plots": "drawn in place after the other plots, so its route is painted on the pad (vision.build order)"}
   ]
