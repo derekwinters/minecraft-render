@@ -1405,6 +1405,17 @@ def mud():
     return done(t)
 
 
+def packed_mud():
+    """Packed mud: warm light-brown earth with darker clods and pale straw flecks."""
+    rng = rng_for('packed_mud')
+    t = blobs((152, 112, 80), [(136, 98, 70), (166, 124, 90), (128, 92, 66)], rng, count=16,
+              rmin=0.8, rmax=2.2)
+    noise(t, rng, 5)
+    for _ in range(7):                       # straw flecks: short pale strokes
+        x, y = int(rng.integers(0, 15)), int(rng.integers(0, 16))
+        t[y, x:x + 2, :3] = (196, 170, 110)
+    return done(t)
+
 # ---------------------------------------------------------------- farm: utility blocks
 def compost():
     rng = rng_for('compost')
