@@ -1,0 +1,14 @@
+{
+  "_about": [
+    "The v10 ward's fountain plot (vision_modules.fountain_plot), plot (2, 1)."
+  ],
+  "type": "plaza",
+  "title": "Fountain plot",
+  "colourway": {
+    "value": "light",
+    "source": "CODE",
+    "note": "vision_modules.FOUNTAIN_CW"
+  },
+  "measurements": {},
+  "roles": {}
+}

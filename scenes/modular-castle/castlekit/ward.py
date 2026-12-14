@@ -1,0 +1,467 @@
+"""Layer 3 in code: a ward / project file (wards/<ward>.json) assembled into a
+World, plus its design -> Minecraft world transform.
+
+The ward is laid out in its own DESIGN frame (x across the front, y up,
+z into the ward; for the v10 ward this is vision.py's frame). Buildings are
+placed in it on plots, against a curtain wall, and the whole ward is then
+mapped to the Minecraft world by one transform: the anchor plot's centre
+goes to the centre of a given chunk, the design walking level to a given Y,
+and the front (field side, design -z) is turned to face a compass direction.
+The style's weathering is hashed on design positions, so moving or turning
+the ward in the world never reshuffles it.
+"""
+from blockrender import World
+from blockrender.export import Placement
+
+from . import forms as F
+from . import parts as P
+from . import specs
+from .canvas import Canvas
+from .style import Style
+
+CHUNK = 16                                  # Minecraft chunk size (fixed)
+QUARTERS = {'N': 0, 'E': 1, 'S': 2, 'W': 3}  # clockwise quarter turns seen from above
+# local-frame rotation for a building against each wall (local +z = into the ward)
+WALL_ROT = {'front': 0, 'right': 1, 'back': 2, 'left': 3}
+
+
+def changed(w, before):
+    """Positions whose block was placed since `before` (a copy of w.blocks),
+    as vision.Owner attributes them: the last builder to place a block owns it."""
+    return {p for p, b in w.blocks.items() if before.get(p) is not b}
+
+
+class Building:
+    """One building spec (buildings/<name>.json) resolved against a style."""
+
+    def __init__(self, name, style, form=None, colourway=None, variant=None):
+        self.data, self.raw, self.path = specs.load(specs.BUILDING_DIR, name)
+        self.name = name
+        self.style = style
+        self.kind = self.data['type']
+        self.variant = variant
+        v = self.variant_data(variant)
+        self.form_name = style.form_name(self.kind, form or v.get('form') or self.data.get('form'))
+        self.form = F.get(self.kind, self.form_name)
+        m = style.form_defaults(self.kind, self.form_name)
+        m = specs.merge(m, self.data.get('measurements', {}))
+        m = specs.merge(m, self.data.get('form_measurements', {}).get(self.form_name, {}))
+        m = specs.merge(m, v.get('measurements', {}))
+        self.m = m
+        roles = specs.merge(self.data.get('roles') or {}, v.get('roles') or {})
+        self.roles = style.roles(colourway or self.data.get('colourway'), roles)
+
+    def variants(self):
+        """Names of the named variants in the spec ("variants")."""
+        return sorted(self.data.get('variants', {}))
+
+    def variant_data(self, variant):
+        """A named variant of the spec (its "variants" entry, with any
+        "extends" chain merged in, parent first): {"measurements", "roles",
+        "form"}, merged over the spec. None -> the spec as written."""
+        if not variant:
+            return {}
+        have = self.data.get('variants', {})
+        if variant not in have:
+            raise KeyError(f'building {self.name!r} has no variant {variant!r}; '
+                           f'have: {", ".join(sorted(have)) or "none"}')
+        v = have[variant]
+        parent = self.variant_data(v['extends']) if v.get('extends') else {}
+        return specs.merge(parent, {k: x for k, x in v.items() if k != 'extends'})
+
+    def footprint(self):
+        return self.form.footprint(self.m, self.style.p)
+
+    def sources(self):
+        return specs.sources(self.raw)
+
+
+class Ward:
+    def __init__(self, name, style=None):
+        self.data, self.raw, self.path = specs.load(specs.WARD_DIR, name)
+        self.name = name
+        self.style = Style(style or self.data['style'])
+        g = self.data['grid']
+        self.g = g['walk_level']
+        self.plot = g['plot']
+        self.origin = tuple(g['origin'])
+        self.n = tuple(g['plots'])
+        x0, z0 = self.origin
+        self.grid_box = (x0, x0 + self.plot * self.n[0] - 1, z0, z0 + self.plot * self.n[1] - 1)
+        out = self.data['curtain']['offset_out']
+        gb = self.grid_box
+        self.ring = (gb[0] - out, gb[1] + out, gb[2] - out, gb[3] + out)
+        self.border = g.get('border', 2)
+        self.overhead = g.get('overhead', 4)
+        self.placements = {p['id']: p for p in self.data['buildings']}
+
+    # ------------------------------------------------------------ layout
+    def plot_box(self, i, j):
+        x0 = self.origin[0] + self.plot * i
+        z0 = self.origin[1] + self.plot * j
+        return x0, x0 + self.plot - 1, z0, z0 + self.plot - 1
+
+    def module_box(self, bid):
+        """Ward footprint (x0, x1, z0, z1) of a plot building's plots."""
+        boxes = [self.plot_box(*q) for q in self.placements[bid]['plots']]
+        return (min(b[0] for b in boxes), max(b[1] for b in boxes),
+                min(b[2] for b in boxes), max(b[3] for b in boxes))
+
+    def usable_box(self, bid):
+        """The module box less the border on its outside (the borders between
+        two plots of one module are usable)."""
+        x0, x1, z0, z1 = self.module_box(bid)
+        n = self.border
+        return x0 + n, x1 - n, z0 + n, z1 - n
+
+    def is_plot_building(self, bid):
+        return 'plots' in self.placements[bid]
+
+    def kind_of(self, bid):
+        """'plot', 'ring' (a tower on the ring: 'walls' or 'side') or 'wall'."""
+        pl = self.placements[bid]
+        return 'plot' if 'plots' in pl else 'ring' if ('walls' in pl or 'side' in pl) \
+            else 'wall'
+
+    def seam_u(self, side, seam):
+        """Position along a ring side (kit side frame u) of the plot seam
+        before plot `seam`."""
+        i = 0 if side in ('front', 'back') else 2
+        return self.grid_box[i] + seam * self.plot - self.ring[i]
+
+    def building(self, bid, form=None, variant=None):
+        pl = self.placements[bid]
+        b = Building(pl['spec'], self.style, form or pl.get('form'), pl.get('colourway'),
+                     variant or pl.get('variant'))
+        if self.kind_of(bid) == 'plot':                # local cells under ring towers
+            x0, _, z0, _ = self.module_box(bid)
+            b.m = dict(b.m, tower_cells=sorted(
+                (x - x0, z - z0) for a, b_, cc, d in self.tower_boxes()
+                for x in range(a, b_ + 1) for z in range(cc, d + 1)))
+        if self.kind_of(bid) == 'ring':                # ring geometry for ring forms
+            b.m = dict(b.m, ring=self.ring)
+            if 'walls' in pl:
+                b.m['walls'] = [tuple(x) for x in pl['walls']]
+            else:
+                b.m.update(side=pl['side'], u=self.seam_u(pl['side'], pl['seam']))
+        return b
+
+    def canvas(self, world, bid, b):
+        """Canvas placing building `bid` (Building b) on its plot and wall
+        (wall buildings) or on its plots (plot buildings: the module's own
+        frame, x and z from its -x / -z corner, y 0 the walking level)."""
+        pl = self.placements[bid]
+        if 'plots' in pl:
+            x0, _, z0, _ = self.module_box(bid)
+            return Canvas(world, (x0, self.g, z0), 0, b.roles)
+        if self.kind_of(bid) == 'ring':                # ring towers draw in the ward frame
+            return Canvas(world, (0, self.g, 0), 0, b.roles)
+        px0, px1, pz0, pz1 = self.plot_box(*pl['plot'])
+        fp = b.footprint()
+        width = fp[1] - fp[0] + 1
+        along = pl.get('along')
+        if along is None:                              # centred on the plot
+            along = (self.plot - width) // 2
+        rx0, rx1, rz0, rz1 = self.ring
+        wall = pl['wall']
+        origin = {'front': (px0 + along, self.g, rz0),
+                  'right': (rx1 + 1, self.g, pz0 + along),
+                  'back': (px1 - along + 1, self.g, rz1 + 1),
+                  'left': (rx0, self.g, pz1 - along + 1)}[wall]
+        return Canvas(world, origin, WALL_ROT[wall], b.roles)
+
+    # ------------------------------------------------------------ assembly
+    def build(self, ids=None, forms=None, stubs=0, pads=False, curtain=False, variants=None):
+        """Fresh World with buildings `ids` (default all), in file order.
+        pads: every plot's pad first and the lanes painted at the end
+        (vision.plot_pads / paint_lanes). curtain: the ring's curtain before
+        the buildings, leaving the columns of every ring tower and wall
+        building in the ward file to them. stubs > 0: view-only curtain runs
+        that many columns past each side of every wall building on the front
+        wall, built first (as the kit does). The style's weathering last.
+        Returns (world, {key: positions}, {id: info}, {id: Building}); keys
+        are the building ids plus 'pads' and 'curtain'; a position belongs
+        to the last piece that placed a block there (vision.Owner).
+        variants: {id: variant name} picks a named variant of a building's
+        spec for this build ('curtain' for the curtain), over any "variant"
+        in the ward file."""
+        forms = forms or {}
+        variants = variants or {}
+        ids = [p['id'] for p in self.data['buildings'] if ids is None or p['id'] in ids]
+        w = World()
+        blds = {i: self.building(i, forms.get(i), variants.get(i)) for i in ids}
+        cans = {i: self.canvas(w, i, blds[i]) for i in ids}
+        boxes = {i: cans[i].box(*blds[i].footprint()) for i in ids}
+        of, infos = {}, {}
+
+        def track(key, fn, *a):
+            before = dict(w.blocks)
+            out = fn(*a)
+            for pos in changed(w, before):
+                of[pos] = key
+            return out
+        if pads:
+            track('pads', self._pads, w)
+        if stubs:
+            for pos in self._stubs(w, ids, boxes, stubs):
+                of[pos] = 'curtain'
+        if curtain:
+            infos['curtain'] = track('curtain', self._curtain, w, variants.get('curtain'))
+        for i in ids:
+            b, c = blds[i], cans[i]
+            kind = self.kind_of(i)
+            if kind == 'plot':
+                info = track(i, self._plot_building, w, i, b, c)
+            elif kind == 'ring':
+                info = track(i, self._ring_tower, w, i, b, c)
+            else:
+                info = track(i, self._wall_building, b, c)
+            infos[i] = self._to_ward(c, info)
+        if pads:
+            track('pads', self._lanes, w)
+        self.style.weather(w)
+        own = {}
+        for pos, key in of.items():
+            if pos in w.blocks:
+                own.setdefault(key, set()).add(pos)
+        return w, own, infos, blds
+
+    def assemble(self, ids=None, forms=None):
+        """The ward as vision.build() lays it out on level ground: pads,
+        curtain, the buildings in file order, lanes, weathering."""
+        return self.build(ids, forms, pads=True, curtain=True)
+
+    def _wall_building(self, b, c):
+        P.foundation(c, P.cells(*b.footprint()), batter_every=self.style.p.batter_every)
+        m = dict(b.m, merlon_phase=c.origin[0])
+        return F.check_contract(b.kind, b.form.build(c, m, self.style.p))
+
+    def _ring_tower(self, w, bid, b, c):
+        before = dict(w.blocks)
+        info = F.check_contract(b.kind, b.form.build(c, b.m, self.style.p))
+        if b.kind == 'corner_tower':
+            self._trim_to_usable(w, changed(w, before), c.box(*info['footprint']))
+        return info
+
+    def _trim_to_usable(self, w, mine, box):
+        """A corner tower's base batter stops at the usable areas: its blocks
+        outside its own box, from the walking level up, on a usable area are
+        removed (vision.build_ring)."""
+        usable = self.usable_boxes()
+        x0, x1, z0, z1 = box
+        for (x, y, z) in mine:
+            if (x0 <= x <= x1 and z0 <= z <= z1) or y < self.g:
+                continue
+            if any(a <= x <= b_ and cc <= z <= d for a, b_, cc, d in usable):
+                w.remove(x, y, z)
+
+    # ------------------------------------------------------------ ring, pads, lanes
+    def tower_boxes(self):
+        """Ward footprints of the ring towers in the file."""
+        if not hasattr(self, '_tower_boxes'):
+            self._tower_boxes = []
+            for pl in self.data['buildings']:
+                if self.kind_of(pl['id']) == 'ring':
+                    b = self.building(pl['id'])
+                    self._tower_boxes.append(
+                        self.canvas(World(), pl['id'], b).box(*b.footprint()))
+        return self._tower_boxes
+
+    def ring_boxes(self):
+        """Ward footprints of every ring tower and wall building in the file
+        (the curtain leaves their columns to them)."""
+        out = []
+        for pl in self.data['buildings']:
+            if self.kind_of(pl['id']) == 'plot':
+                continue
+            b = self.building(pl['id'])
+            out.append(self.canvas(World(), pl['id'], b).box(*b.footprint()))
+        return out
+
+    def curtain_spec(self, variant=None):
+        """The curtain's Building; variant (else the ward's curtain "variant",
+        else none) picks a named variant of its spec."""
+        cd = self.data['curtain']
+        return Building(cd.get('spec', 'curtain'), self.style, None, cd.get('colourway'),
+                        variant or cd.get('variant'))
+
+    def _curtain(self, w, variant=None):
+        p = self.style.p
+        b = self.curtain_spec(variant)
+        skip = self.ring_boxes()
+        infos = {}
+        for side in self.data['curtain'].get('sides', ('front', 'back', 'left', 'right')):
+            c = Canvas.side(w, self.ring, side, self.g, b.roles)
+            n = (self.ring[1] - self.ring[0] if side in ('front', 'back')
+                 else self.ring[3] - self.ring[2]) + 1
+            us = []
+            for u in range(n):
+                x, _, z = c.pos(u, 0, p.walk_rows[0])
+                if not any(a <= x <= b_ and cc <= z <= d for a, b_, cc, d in skip):
+                    us.append(u)
+            phase = c.origin[0] if side in ('front', 'back') else c.origin[2]
+            info = b.form.build(c, dict(b.m, us=us, merlon_phase=phase), p)
+            infos[side] = dict(info, at=c.point(*info['at']), local=info,
+                               accents=[(t, c.point(*q), sd) for t, q, sd in info['accents']])
+        return infos
+
+    def plot_modules(self):
+        """[(plots, usable box)] for every module: each plot building's plots
+        as one, every other plot on its own."""
+        taken, out = set(), []
+        for pl in self.data['buildings']:
+            if 'plots' in pl:
+                qs = [tuple(q) for q in pl['plots']]
+                taken |= set(qs)
+                out.append((qs, self.usable_box(pl['id'])))
+        n = self.border
+        for j in range(self.n[1]):
+            for i in range(self.n[0]):
+                if (i, j) not in taken:
+                    x0, x1, z0, z1 = self.plot_box(i, j)
+                    out.append(([(i, j)], (x0 + n, x1 - n, z0 + n, z1 - n)))
+        return out
+
+    def usable_boxes(self):
+        return [u for _, u in self.plot_modules()]
+
+    def border_cells(self):
+        """Every plot cell outside its module's usable area (lanes, or under
+        the curtain)."""
+        out = []
+        for qs, (ux0, ux1, uz0, uz1) in self.plot_modules():
+            for q in qs:
+                x0, x1, z0, z1 = self.plot_box(*q)
+                out += [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
+                        if not (ux0 <= x <= ux1 and uz0 <= z <= uz1)]
+        return out
+
+    def _pad_canvas(self, w):
+        return Canvas(w, (0, self.g, 0), 0, self.style.roles(self.data['pads'].get('colourway')))
+
+    def _pads(self, w):
+        c = self._pad_canvas(w)
+        for j in range(self.n[1]):
+            for i in range(self.n[0]):
+                P.pad(c, *self.plot_box(i, j), top='pad', fill='base')
+        self._lanes(w)
+
+    def _lanes(self, w):
+        c = self._pad_canvas(w)
+        for x, z in self.border_cells():
+            b = c.get(x, -1, z)
+            if (b is None or c.is_role(x, -1, z, 'pad') or c.is_role(x, -1, z, 'path')) and \
+                    c.get(x, 0, z) is None:
+                c.put(x, -1, z, 'lane')
+
+    def _plot_building(self, w, bid, b, c):
+        """Draw a plot building. standalone (vision.put_module): drawn on its
+        own in the module frame (and weathered there first with
+        weather_alone, as vision_modules' stable and workshop do), then set on
+        its plots with the blocks low in the outer borders (walking level - 1
+        up to `overhead` rows above it) trimmed, as the borders are lanes.
+        Otherwise drawn in place."""
+        pl = self.placements[bid]
+        if not pl.get('standalone'):
+            return F.check_contract(b.kind, b.form.build(c, b.m, self.style.p))
+        scratch = World()
+        sc = Canvas(scratch, (0, 0, 0), 0, b.roles)
+        info = F.check_contract(b.kind, b.form.build(sc, b.m, self.style.p))
+        if pl.get('weather_alone'):
+            self.style.weather(scratch)
+        mx0, _, mz0, _ = self.module_box(bid)
+        ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
+        trimmed = 0
+        for (x, y, z), blk in scratch.items():
+            if not (ux0 <= x <= ux1 and uz0 <= z <= uz1) and -1 <= y < self.overhead:
+                trimmed += 1
+                continue
+            w.put(*c.pos(x, y, z), blk.name, **blk.props)
+        return dict(info, trimmed=trimmed)
+
+    def _stubs(self, w, ids, boxes, n):
+        p = self.style.p
+        rx0, rx1, rz0, rz1 = self.ring
+        c = Canvas(w, (0, self.g, rz0), 0, self.style.roles(self.data['curtain'].get('colourway')))
+        made = set()
+        for i in ids:
+            if self.placements[i].get('wall') != 'front':
+                continue
+            x0, x1 = boxes[i][0], boxes[i][1]
+            for a, b in ((x0 - n, x0 - 1), (x1 + 1, x1 + n)):
+                xs = [x for x in range(a, b + 1) if not any(
+                    bx[0] <= x <= bx[1] and bx[2] <= rz0 + p.walk_rows[0] <= bx[3]
+                    for bx in boxes.values())]
+                before = set(w.blocks)
+                P.foundation(c, [(x, z) for x in xs for z in range(p.wall_thick)],
+                             batter=(0, -1), batter_every=p.batter_every)
+                P.wall_run(c, xs, p, phase=0)
+                made |= set(w.blocks) - before
+        return made
+
+    @staticmethod
+    def _to_ward(c, info):
+        out = dict(info)
+        out['local'] = info
+        out['origin'], out['rotate'] = c.origin, c.rotate
+        out['footprint'] = c.box(*info['footprint'])
+        if 'passage' in info:
+            out['passage'] = c.box(*info['passage'])
+        if 'walk' in info:
+            out['walk_y'] = c.origin[1] + info['walk']    # wall-walk level, ward frame
+        out['at'] = c.point(*info['at'])
+        out['accents'] = [(t, c.point(*pt), side) for t, pt, side in info['accents']]
+        return out
+
+    # ------------------------------------------------------------ world transform
+    def world(self):
+        return self.data['world']
+
+    def quarter(self):
+        return QUARTERS[self.world()['facing'].upper()]
+
+    def anchor_box(self):
+        return self.plot_box(*self.world()['anchor_plot'])
+
+    def dy(self):
+        return self.world()['walk_y'] - self.g
+
+    def xz(self, x, z):
+        """Design block (x, z) -> world block (X, Z): anchor plot centre -> chunk centre."""
+        a = self.anchor_box()
+        cx, cz = self.world()['chunk']
+        dx, dz = 2 * x - (a[0] + a[1]), 2 * z - (a[2] + a[3])
+        for _ in range(self.quarter()):
+            dx, dz = -dz, dx
+        return (dx + 2 * cx * CHUNK + CHUNK - 1) // 2, (dz + 2 * cz * CHUNK + CHUNK - 1) // 2
+
+    def placement(self):
+        """blockrender Placement equal to xz() / dy() (checked on the anchor plot)."""
+        q = self.quarter()
+        a = self.anchor_box()
+        X, Z = self.xz(a[0], a[2])
+        px, _, pz = Placement(rotate=q).pos(a[0], 0, a[2])
+        pl = Placement(offset=(X - px, self.dy(), Z - pz), rotate=q)
+        for x, z in ((a[0], a[2]), (a[1], a[3]), (a[0], a[3])):
+            X, Z = self.xz(x, z)
+            assert pl.pos(x, 0, z)[0::2] == (X, Z), (x, z)
+        return pl
+
+    def compass(self, d):
+        """Design direction '+x' / '-x' / '+z' / '-z' -> 'N' / 'E' / 'S' / 'W'."""
+        v = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}[d]
+        for _ in range(self.quarter()):
+            v = (-v[1], v[0])
+        return {(0, -1): 'N', (1, 0): 'E', (0, 1): 'S', (-1, 0): 'W'}[v]
+
+    def rose(self):
+        """blockrender compass dict (design direction -> N/E/S/W), north first."""
+        out = {d: self.compass(d) for d in ('-z', '+x', '+z', '-x')}
+        first = [k for k, v in out.items() if v == 'N'][0]
+        return {first: 'N', **{k: v for k, v in out.items() if k != first}}
+
+    def summary(self):
+        wd = self.world()
+        return (f'ward {self.name!r}, style {self.style.name!r}: anchor plot '
+                f'{tuple(wd["anchor_plot"])} on chunk {tuple(wd["chunk"])}, facing '
+                f'{wd["facing"]}, walking level Y {wd["walk_y"]} (DY {self.dy():+d})')

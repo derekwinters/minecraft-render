@@ -1,0 +1,317 @@
+"""Block-for-block checks: buildings from the layered tooling (style +
+building spec + ward file + castlekit parts) against the original builders
+(kit.py, vision.py, vision_modules.py), which stay as the references.
+
+    python scenes/modular-castle/check_identity.py --building gatehouse
+    python scenes/modular-castle/check_identity.py --all
+    python scenes/modular-castle/check_identity.py --list
+
+Every check compares, for each named selection (a building alone, the
+building in its ward context, the whole ward, ...):
+  * the library World in the design frame: (x, y, z, block, properties)
+  * the exported Minecraft states in world coordinates: (X, Y, Z, id, state)
+    exactly as the .litematic / .nbt / viewer / .obj writers receive them
+and for the selections marked `files` also the written files: the decoded
+.litematic and .nbt blocks must match and the .nbt and .obj files must be
+byte-identical. The world placements (design -> Minecraft) must be equal.
+Chimney fires (a style option the old builders do not have) are switched
+off for every comparison: IDENTITY_OVERRIDES.
+Prints the counts and every difference; exits 1 if there is any.
+"""
+import argparse
+import filecmp
+import os
+import re
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+os.environ.setdefault('GATEHOUSE_WALK_Y', '93')   # as gatehouse_export.py / module_export.py
+
+from blockrender import World                    # noqa: E402
+from blockrender.export import Model, export, read_litematic, read_structure  # noqa: E402
+from castlekit import Ward                       # noqa: E402
+from castlekit.style import overrides as style_overrides  # noqa: E402
+
+WARD = 'v10_ward'
+SHOW = 20                                        # differences printed per comparison
+
+
+def sub(w, keep):
+    out = World()
+    out.blocks = {p: w.blocks[p] for p in keep if p in w.blocks}
+    return out
+
+
+def lib_set(w):
+    return {(*p, b.name, tuple(sorted(b.props.items()))) for p, b in w.blocks.items()}
+
+
+def mc_set(w, pl):
+    m = Model(w, pl)
+    return {(*p, mid, props) for p, (mid, props) in m.states.items()}
+
+
+def compare(label, a, b):
+    only_a, only_b = sorted(a - b), sorted(b - a)
+    print(f'{label:44s}: old {len(a)}, new {len(b)}, only old {len(only_a)}, '
+          f'only new {len(only_b)}')
+    for t in only_a[:SHOW]:
+        print('   - old', t)
+    for t in only_b[:SHOW]:
+        print('   + new', t)
+    return len(only_a) + len(only_b)
+
+
+def compare_files(name, old, new, pl0, pl1):
+    with tempfile.TemporaryDirectory() as d:
+        paths = {}
+        for tag, w, pl in (('old', old, pl0), ('new', new, pl1)):
+            pre = os.path.join(d, tag, name)
+            export(w, pre, ('litematic', 'nbt', 'obj'), placement=pl, name=name, quiet=True)
+            paths[tag] = pre
+        lo, ln = (read_litematic(paths[t] + '.litematic')[0] for t in ('old', 'new'))
+        nbts = {t: sorted(f for f in os.listdir(os.path.dirname(paths[t]))
+                          if f.endswith('.nbt')) for t in ('old', 'new')}
+        so, sn = ({}, {}) if nbts['old'] != nbts['new'] else (
+            [read_structure(os.path.join(os.path.dirname(paths[t]), f))[0]
+             for f in nbts[t]] for t in ('old', 'new'))
+        same = {'.obj': filecmp.cmp(paths['old'] + '.obj', paths['new'] + '.obj',
+                                    shallow=False),
+                '.nbt': nbts['old'] == nbts['new'] and all(filecmp.cmp(
+                    os.path.join(os.path.dirname(paths['old']), f),
+                    os.path.join(os.path.dirname(paths['new']), f), shallow=False)
+                    for f in nbts['old'])}
+        so, sn = list(so), list(sn)
+    print(f'files, {name:37s}: litematic blocks {len(lo)} / {len(ln)} '
+          f'{"equal" if lo == ln else "DIFFER"}, nbt blocks {sum(map(len, so))} / '
+          f'{sum(map(len, sn))} in {len(so)} / {len(sn)} file(s) '
+          f'{"equal" if so == sn else "DIFFER"}, .nbt bytes '
+          f'{"identical" if same[".nbt"] else "DIFFER"}, .obj bytes '
+          f'{"identical" if same[".obj"] else "DIFFER"}')
+    return (lo != ln) + (so != sn) + (not same['.nbt']) + (not same['.obj'])
+
+
+# ---------------------------------------------------------------- the checks
+# Each returns (old placement, new placement, [(label, old World, new World, files)]).
+
+def _gatehouse():
+    import gatehouse_export as GE
+    import gatehouse_guide as GG
+    w0, gate0, _, _, _ = GG.build()                 # kit.foundation + kit.gatehouse + stubs
+    ward = Ward(WARD)
+    w1, own, _, _ = ward.build(ids=['gatehouse'], stubs=GG.STUB)
+    return GE.placement(), ward.placement(), [
+        ('gatehouse alone', sub(w0, gate0), sub(w1, own['gatehouse']), True),
+        ('gatehouse with curtain stubs', w0, w1, True)]
+
+
+def _stable():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+    w0 = World()                                    # vision.stable_module on its own
+    V.stable_module(w0, V.PAD_G)
+    K.weather(w0)
+    ward = Ward(WARD)
+    w1, own, _, _ = ward.build(ids=['stable'])
+    w2, k2 = old_ward([('stable', lambda w, g, ctx: V.stable_module(w, g))])          # module_export.build('stable')
+    w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['stable'])
+    return GE.placement(), ward.placement(), [
+        ('stable alone (vision.stable_module)', w0, sub(w1, own['stable']), True)] + \
+        ward_sels(w2, k2, w3, k3, ['stable'], 'ward: pads + ring + stable + lanes')
+
+
+RING_IDS = ['gatehouse', 'seam_left', 'seam_right', 'seam_back',
+            'corner_fl', 'corner_fr', 'corner_br', 'corner_bl']
+OLD_KEY = {'gatehouse': 'gate'}                  # new id -> vision.Owner key, where they differ
+
+
+def old_ward(modules=()):
+    """The ward as module_export.build() makes it, generalised: vision's own
+    plot_pads, build_ring (curtain, gatehouse, seam and corner towers), the
+    given (key, builder(w, g, ctx)) modules (ctx: ground, info), paint_lanes
+    and kit.weather, on level ground. Returns (world, {key: positions})."""
+    import kit as K
+    import module_export as ME
+    import vision as V
+    ground = ME.flat_ground()
+    w = World()
+    own = V.Owner(w)
+    V.plot_pads(w, ground, own)
+    info = {}
+    V.build_ring(w, ground, own, info)
+    ctx = dict(ground=ground, info=info)
+    for key, fn in modules:
+        info[key] = own.run(key, fn, w, V.PAD_G, ctx)
+    own.run('pads', V.paint_lanes, w, ground)
+    K.weather(w)
+    keys = {}
+    for pos, k in own.of.items():
+        if pos in w.blocks:
+            keys.setdefault(k, set()).add(pos)
+    return w, keys
+
+
+def ward_sels(w0, k0, w1, k1, names, whole):
+    sels = [(f'{n} in the ward', sub(w0, k0.get(OLD_KEY.get(n, n), ())), sub(w1, k1.get(n, ())),
+             False) for n in names]
+    return sels + [(whole, w0, w1, True)]
+
+
+def _ring():
+    import gatehouse_export as GE
+    w0, k0 = old_ward()
+    ward = Ward(WARD)
+    w1, k1, _, _ = ward.build(ids=RING_IDS, pads=True, curtain=True)
+    return GE.placement(), ward.placement(), ward_sels(
+        w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS, 'ward: pads + ring + lanes')
+
+
+def spec_alone(name, origin, colourway=None, **over):
+    """A building spec drawn on its own at `origin` (ward frame) with the
+    ward's style, weathered: for buildings not placed in the ward file."""
+    from castlekit import Canvas
+    from castlekit.ward import Building
+    ward = Ward(WARD)
+    b = Building(name, ward.style, None, colourway)
+    w = World()
+    b.form.build(Canvas(w, origin, 0, b.roles), dict(b.m, **over), ward.style.p)
+    ward.style.weather(w)
+    return w
+
+
+def _tower_house():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+    x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
+
+    def tall(w, g, ctx=None):
+        return K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL, door='-z')
+    w0 = World()
+    tall(w0, V.PAD_G)
+    K.weather(w0)
+    ward = Ward(WARD)
+    w1, own, _, _ = ward.build(ids=['tall'])
+    sels = [('tall tower house alone (kit.tower_house)', w0, sub(w1, own['tall']), True)]
+    w2, k2 = old_ward([('tall', tall)])
+    w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['tall'])
+    sels += ward_sels(w2, k2, w3, k3, ['tall'], 'ward: pads + ring + tall + lanes')
+    for door in ('-z', '-x'):                       # the short tower house, both doors
+        w4 = World()
+        K.tower_house(w4, 0, 0, 0, K.PALETTES['dark'], K.SHORT, door=door)
+        K.weather(w4)
+        sels.append((f'short tower house, door {door}', w4,
+                     spec_alone('short_tower_house', (0, 0, 0), door=door), False))
+    return GE.placement(), ward.placement(), sels
+
+
+def _hall():
+    import kit as K
+    sels = []
+    for door in ('+x', '-x'):
+        for cw in ('light', 'dark'):
+            w0 = World()
+            K.great_hall(w0, 0, 0, 0, K.PALETTES[cw], door=door)
+            K.weather(w0)
+            sels.append((f'great hall, {cw}, door {door}', w0,
+                         spec_alone('great_hall', (0, 0, 0), cw, door=door), door == '+x'))
+    pl = Ward(WARD).placement()
+    return pl, pl, sels
+
+
+def vision_modules():
+    """(key, builder) of every module the ward file now builds, in
+    vision.build()'s order (the kitchen, enchanting tower and workshop are
+    not converted and left out)."""
+    import kit as K
+    import vision as V
+    x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
+    mods = [('tall', lambda w, g, ctx: K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL,
+                                                       door='-z')),
+            ('stable', lambda w, g, ctx: V.stable_module(w, g)),
+            ('fountain', lambda w, g, ctx: V.fountain_module(w, g))]
+    mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]
+    mods.append(('court', lambda w, g, ctx: V.court_plot(w, ctx['ground'], ctx['info'])))
+    return mods
+
+
+def _plots():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+    ward = Ward(WARD)
+    sels = []
+    for key, fn in [('fountain', V.fountain_module)] + \
+            [(k, (lambda k: lambda w, g: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]:
+        w0 = World()
+        fn(w0, V.PAD_G)
+        K.weather(w0)
+        w1, own, _, _ = ward.build(ids=[key])
+        sels.append((f'{key} alone', w0, sub(w1, own[key]), key == 'fountain'))
+    return GE.placement(), ward.placement(), sels
+
+
+def _ward():
+    import gatehouse_export as GE
+    mods = vision_modules()
+    w0, k0 = old_ward(mods)
+    ward = Ward(WARD)
+    w1, k1, _, _ = ward.assemble()
+    return GE.placement(), ward.placement(), ward_sels(
+        w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS + [k for k, _ in mods],
+        'ward: every converted piece')
+
+
+CHECKS = {
+    'gatehouse': _gatehouse,
+    'stable': _stable,
+    'ring': _ring,
+    'tower_house': _tower_house,
+    'hall': _hall,
+    'plots': _plots,
+    'ward': _ward,
+}
+
+
+# The old builders have no chimney fires: compare with them switched off.
+IDENTITY_OVERRIDES = {'chimney': {'fire': False}}
+
+
+def run(name):
+    print(f'== {name}')
+    with style_overrides(**IDENTITY_OVERRIDES):
+        pl0, pl1, sels = CHECKS[name]()
+    diff = 0 if pl0 == pl1 else 1
+    if diff:
+        print(f'placement DIFFERS: old {pl0}, new {pl1}')
+    for label, w0, w1, files in sels:
+        diff += compare(f'design frame, {label}', lib_set(w0), lib_set(w1))
+        diff += compare(f'export states, {label}', mc_set(w0, pl0), mc_set(w1, pl1))
+        if files:
+            diff += compare_files(re.sub(r'[^a-z0-9]+', '_', label.lower()).strip('_'),
+                                  w0, w1, pl0, pl1)
+    print(f'{name} DIFF: {diff}')
+    return diff
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--building', action='append', choices=sorted(CHECKS))
+    ap.add_argument('--all', action='store_true')
+    ap.add_argument('--list', action='store_true')
+    a = ap.parse_args(argv)
+    if a.list:
+        print('\n'.join(CHECKS))
+        return 0
+    names = list(CHECKS) if a.all or not a.building else a.building
+    total = sum(run(n) for n in names)
+    print(f'TOTAL DIFF: {total}')
+    return 1 if total else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

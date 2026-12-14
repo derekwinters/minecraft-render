@@ -343,16 +343,25 @@ def _axis(vec):
 
 
 def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), fnt=None,
-               geo_box=None, vfmt=None, vtitle=None):
+               geo_box=None, vfmt=None, vtitle=None, hfmt=None, htitle=None, hmap=None,
+               vmap=None, every=1, major=5, size=None):
     """Block ruler along the bottom and left edge of an ortho view.
 
     Numbers are world block coordinates (each number sits in the middle of
     its block); every 5th tick is longer. `grid` draws faint block lines over
-    the drawing.
+    the drawing. hmap / vmap map a block coordinate to the number shown
+    (e.g. a site's world coordinates); ticks are major where the shown
+    number is a multiple of `major`, and numbers are printed only where it
+    is a multiple of `every`. hfmt / vfmt (raw coordinate -> text) override
+    the text; an empty string prints nothing.
     """
-    fnt = fnt or font(max(11, int(scale * 0.42)), bold=False)
+    hmap = hmap or (lambda v: v)
+    vmap = vmap or (lambda v: v)
+    major_n = major
+    fs = size or max(11, int(scale * 0.42))
+    fnt = fnt or font(fs, bold=False)
     draw = ImageDraw.Draw(canvas)
-    fb = font(max(11, int(scale * 0.42)), bold=True)
+    fb = font(fs, bold=True)
     hi_axis, hs = _axis(cam.right)
     vi_axis, vs = _axis(-cam.down)
     (lo, hi) = world.bounds()
@@ -390,15 +399,20 @@ def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), 
     draw.line([(left, by), (right, by)], fill=line, width=2)
     for i, h in enumerate(range(lo[hi_axis], hi[hi_axis] + 2)):
         x = pt(h, 0)[0]
-        major = h % 5 == 0
+        major = hmap(h) % major_n == 0
         draw.line([(x, by), (x, by + (12 if major else 6))], fill=line, width=2 if major else 1)
     for h in hvals:
         xa, xb = pt(h, 0)[0], pt(h + 1, 0)[0]
-        s = str(h)
-        f = fb if h % 5 == 0 else fnt
+        if hfmt:
+            s = hfmt(h)
+        else:
+            s = str(hmap(h)) if hmap(h) % every == 0 else ''
+        if not s:
+            continue
+        f = fb if hmap(h) % major_n == 0 else fnt
         tw = draw.textlength(s, font=f)
         draw.text(((xa + xb) / 2 - tw / 2, by + 14), s, font=f, fill=INK)
-    lab = f'{names[hi_axis]} (blocks)'
+    lab = htitle or f'{names[hi_axis]} (blocks)'
     tw = draw.textlength(lab, font=fnt)
     draw.text(((left + right) / 2 - tw / 2, by + 16 + fb.size * 1.3), lab, font=fnt,
               fill=(90, 90, 98))
@@ -407,12 +421,17 @@ def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), 
     draw.line([(lx, top), (lx, bottom)], fill=line, width=2)
     for v in range(lo[vi_axis], hi[vi_axis] + 2):
         y = pt(0, v)[1]
-        major = v % 5 == 0
+        major = vmap(v) % major_n == 0
         draw.line([(lx - (12 if major else 6), y), (lx, y)], fill=line, width=2 if major else 1)
     for v in vvals:
         ya, yb = pt(0, v)[1], pt(0, v + 1)[1]
-        s = vfmt(v) if vfmt else str(v)
-        f = fb if v % 5 == 0 else fnt
+        if vfmt:
+            s = vfmt(v)
+        else:
+            s = str(vmap(v)) if vmap(v) % every == 0 else ''
+        if not s:
+            continue
+        f = fb if vmap(v) % major_n == 0 else fnt
         tw = draw.textlength(s, font=f)
         draw.text((lx - 16 - tw, (ya + yb) / 2 - f.size * 0.6), s, font=f, fill=INK)
     vt = vtitle or names[vi_axis]
@@ -420,14 +439,67 @@ def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), 
               vt, font=fnt, fill=(90, 90, 98))
 
 
+def _draw_guides(canvas, segs, off, dash=14, gap=9):
+    """Dashed guide lines (screen segments, offset by the picture origin)."""
+    overlay = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    for seg in segs:
+        (ax, ay), (bx, by) = seg[0], seg[1]
+        col = tuple(seg[2]) if len(seg) > 2 else (40, 40, 120)
+        ax, ay, bx, by = ax + off[0], ay + off[1], bx + off[0], by + off[1]
+        n = max(abs(bx - ax), abs(by - ay))
+        if n < 1:
+            continue
+        t = 0.0
+        while t < n:
+            t1 = min(n, t + dash)
+            p0 = (ax + (bx - ax) * t / n, ay + (by - ay) * t / n)
+            p1 = (ax + (bx - ax) * t1 / n, ay + (by - ay) * t1 / n)
+            od.line([p0, p1], fill=(255, 255, 255, 210), width=9)
+            od.line([p0, p1], fill=col + (240,), width=5)
+            t += dash + gap
+    canvas.alpha_composite(overlay)
+
+
+def _draw_compass(canvas, cam, compass, c, r, fnt):
+    """Small direction rose: one arm per {'+x': 'E', ...} entry, drawn along
+    the direction's screen projection (arms seen end-on are skipped)."""
+    d = ImageDraw.Draw(canvas)
+    cx, cy = c
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255), outline=(196, 192, 184),
+              width=2)
+    o = cam.project(np.zeros(3))
+    first = True
+    for key, text in compass.items():
+        v = np.zeros(3)
+        v['xyz'.index(key[1])] = 1.0 if key[0] == '+' else -1.0
+        p = cam.project(v)
+        sx, sy = float(p[0] - o[0]), float(p[1] - o[1])
+        n = (sx * sx + sy * sy) ** 0.5
+        if n < 0.25:
+            continue
+        sx, sy = sx / n, sy / n
+        arm = r * 0.52
+        d.line([(cx, cy), (cx + sx * arm, cy + sy * arm)], fill=INK if first else (90, 90, 98),
+               width=4 if first else 2)
+        tw = d.textlength(text, font=fnt)
+        tx, ty = cx + sx * r * 0.76, cy + sy * r * 0.76
+        d.text((tx - tw / 2, ty - fnt.size * 0.62), text, font=fnt, fill=INK)
+        first = False
+    d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=INK)
+
+
 # ======================================================================
 # Label layout
 # ======================================================================
-def _layout_column(items, top, bottom, h, gap):
+def _layout_column(items, top, bottom, h, gap, tie=None):
     """items: list of target y. Returns box top y for each, non-overlapping,
-    as close to the targets as possible (classic sweep both ways)."""
+    as close to the targets as possible (classic sweep both ways). `tie`
+    orders targets at (nearly) the same y: smaller first (higher up), so
+    leader lines to points on one row do not cross."""
     n = len(items)
-    order = sorted(range(n), key=lambda i: items[i])
+    tie = tie or [0.0] * n
+    order = sorted(range(n), key=lambda i: (round(items[i] / 4), tie[i]))
     ys = [items[i] - h / 2 for i in order]
     for k in range(n):
         lo = top if k == 0 else ys[k - 1] + h + gap
@@ -448,8 +520,9 @@ def _layout_column(items, top, bottom, h, gap):
 # ======================================================================
 def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
            scale=None, min_long_side=1800, ruler=False, grid=False, clip=None,
-           ruler_vfmt=None, ruler_vtitle=None,
-           style: Style | None = None):
+           ruler_vfmt=None, ruler_vtitle=None, ruler_hfmt=None, ruler_htitle=None,
+           ruler_hmap=None, ruler_vmap=None, ruler_every=1, ruler_major=5, ruler_size=None,
+           compass=None, guides=(), style: Style | None = None):
     """Render `world` with `camera` to the PNG at `path`.
 
     labels: list of Label / L(text, (x, y, z)) anchored to world points.
@@ -458,6 +531,13 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     ruler:  block ruler along bottom/left (ortho views). grid: faint block grid.
     clip:   dict like {'x': (4, None), 'y': (None, 11)} - keep only blocks in
             these inclusive ranges (cutaways).
+    ruler_hmap / ruler_vmap / ruler_every / ruler_major / ruler_hfmt /
+    ruler_htitle: see draw_ruler (e.g. show a site's world coordinates);
+            ruler_size: ruler font px (default from the scale).
+    compass: {'+x': 'E', '-z': 'N', ...} draws a small direction rose in the
+            top right corner (directions seen end-on are left out).
+    guides: [((x, y, z), (x, y, z)[, (r, g, b)]), ...] dashed lines between
+            world points drawn over the picture (e.g. chunk or plot boundaries).
     """
     style = style or Style()
     if clip:
@@ -506,22 +586,27 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     left_w = (colw['left'] + 2 * box_pad + col_gap) if colw['left'] else 0
     right_w = (colw['right'] + 2 * box_pad + col_gap) if colw['right'] else 0
     title_h = int(ft.size * 1.9) if title else 0
+    rose = int(ft.size * 3.6) if compass else 0
+    if compass:
+        title_h = max(title_h, rose + 16)
     note_lines = note.split('\n') if note else []
     note_h = int(fn.size * (0.6 + 1.4 * len(note_lines))) if note else 0
     r_left = 70 if ruler else 0
-    if ruler and (ruler_vfmt or ruler_vtitle):
-        rf = font(max(11, int(scale * 0.42)), bold=True)
+    if ruler and (ruler_vfmt or ruler_vtitle or ruler_vmap):
+        rf = font(ruler_size or max(11, int(scale * 0.42)), bold=True)
         (lo, hi) = world.bounds()
-        texts = [ruler_vfmt(v) if ruler_vfmt else str(v) for v in range(lo[1], hi[1] + 1)]
+        vi = _axis(-camera.down)[0]
+        texts = [ruler_vfmt(v) if ruler_vfmt else str((ruler_vmap or (lambda q: q))(v))
+                 for v in range(lo[vi], hi[vi] + 1)]
         texts.append(ruler_vtitle or '')
         r_left = int(max(tmp.textlength(t, font=rf) for t in texts) + 40)
-    r_bot = 100 if ruler else 0
+    r_bot = max(100, int((ruler_size or max(11, int(scale * 0.42))) * 3.4) + 24) if ruler else 0
     n_left = sum(1 for s in sides if s == 'left')
     n_right = len(sides) - n_left
     stack_h = max(n_left, n_right) * (lab_h + style.label_gap)
     body_h = max(GH + r_bot, stack_h)
     W = int(m + left_w + r_left + GW + right_w + m)
-    text_w = max([tmp.textlength(title, font=ft) if title else 0] +
+    text_w = max([(tmp.textlength(title, font=ft) if title else 0) + (rose + 40 if rose else 0)] +
                  [tmp.textlength(t, font=fn) for t in note_lines])
     extra = max(0, int(text_w + 2 * m - W))
     W += extra                                    # widen so title/note fit
@@ -533,7 +618,14 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
 
     if ruler:
         draw_ruler(canvas, camera, to_screen, world, scale, grid=grid, img_off=(gx, gy),
-                   geo_box=(gx, gy, gx + GW, gy + GH), vfmt=ruler_vfmt, vtitle=ruler_vtitle)
+                   geo_box=(gx, gy, gx + GW, gy + GH), vfmt=ruler_vfmt, vtitle=ruler_vtitle,
+                   hfmt=ruler_hfmt, htitle=ruler_htitle, hmap=ruler_hmap, vmap=ruler_vmap,
+                   every=ruler_every, major=ruler_major, size=ruler_size)
+    if guides:
+        _draw_guides(canvas, [(to_screen(g[0]), to_screen(g[1])) + tuple(g[2:]) for g in guides],
+                     (gx, gy))
+    if compass:
+        _draw_compass(canvas, camera, compass, (W - m - rose / 2, m + rose / 2), rose / 2, fl)
 
     d = ImageDraw.Draw(canvas)
     if title:
@@ -549,11 +641,15 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
         targets.append((x + gx, y + gy))
     top_lim = m + title_h
     bot_lim = H - m - note_h
+    boxes = []                       # drawn after every leader, so no line crosses a box
     for side in ('left', 'right'):
         idx = [i for i, s in enumerate(sides) if s == side]
         if not idx:
             continue
-        ys = _layout_column([targets[i][1] for i in idx], top_lim, bot_lim, lab_h, style.label_gap)
+        # on one row, the point nearest the label column gets the top label
+        tie = [-targets[i][0] if side == 'right' else targets[i][0] for i in idx]
+        ys = _layout_column([targets[i][1] for i in idx], top_lim, bot_lim, lab_h,
+                            style.label_gap, tie)
         for i, y in zip(idx, ys):
             lb = labels[i]
             tw = d.textlength(lb.text, font=fl)
@@ -567,9 +663,11 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             d.line([anchor, (tx, ty)], fill=(255, 255, 255, 255), width=5)
             d.line([anchor, (tx, ty)], fill=INK, width=2)
             d.ellipse([tx - 6, ty - 6, tx + 6, ty + 6], fill=INK, outline=(255, 255, 255), width=2)
-            d.rounded_rectangle([bx0, y, bx1, y + lab_h], 9, fill=(255, 255, 255),
-                                outline=(196, 192, 184), width=2)
-            d.text((bx0 + box_pad, y + box_pad - 2), lb.text, font=fl, fill=INK)
+            boxes.append((bx0, y, bx1, lb.text))
+    for bx0, y, bx1, text in boxes:
+        d.rounded_rectangle([bx0, y, bx1, y + lab_h], 9, fill=(255, 255, 255),
+                            outline=(196, 192, 184), width=2)
+        d.text((bx0 + box_pad, y + box_pad - 2), text, font=fl, fill=INK)
 
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     canvas.convert('RGB').save(path)

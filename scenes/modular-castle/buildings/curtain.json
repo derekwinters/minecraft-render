@@ -1,0 +1,54 @@
+{
+  "_about": [
+    "The v10 ward's curtain: one run per ring side (kit.curtain), 4 thick with the",
+    "walk at g + 6, merlons with accent coping and the inner railing. Sizes are",
+    "the style's wall standard.",
+    "As written (no variant) this is the curtain as built: plain field face.",
+    "Named variants add field-face texture (castlekit/forms/curtain_walk.py,",
+    "FEATURES). Pick one with the ward's curtain \"variant\", or",
+    "Ward.build(..., variants={'curtain': name}); curtain_variants.py exports them all.",
+    "Every variant keeps the inner face, the walk height and the towers and gate;",
+    "features only add blocks on the field side (1 to 2 blocks out)."
+  ],
+  "type": "curtain",
+  "title": "Curtain wall (the ring)",
+  "measurements": {},
+  "roles": {},
+  "variants": {
+    "corbelled": {
+      "_about": "PROPOSAL (Derek's idea): the parapet carried 1 out on upside-down stone-brick stairs, a second corbel under each merlon; the walk widens to 3",
+      "title": "Corbelled parapet",
+      "measurements": {"features": {
+        "corbelled_parapet": {"on": true, "every": 1, "tiers": 2, "backing": "walk"}
+      }}
+    },
+    "buttressed": {
+      "_about": "PROPOSAL: corbelled parapet + stepped buttresses every 8 + a battered cobblestone plinth",
+      "title": "Corbelled parapet, buttresses, battered plinth",
+      "extends": "corbelled",
+      "measurements": {"features": {
+        "buttresses": {"on": true, "spacing": 8, "margin": 2, "heights": [5, 2]},
+        "plinth": {"on": true, "rows": 1}
+      }}
+    },
+    "banded": {
+      "_about": "PROPOSAL: corbelled parapet + a projecting string course + arrow slits",
+      "title": "Corbelled parapet, string course, arrow slits",
+      "extends": "corbelled",
+      "measurements": {"features": {
+        "string_course": {"on": true, "y": 3, "mode": "projecting", "band_role": "band"},
+        "arrow_slits": {"on": true, "y": 1, "h": 2}
+      }}
+    },
+    "full": {
+      "_about": "PROPOSAL: everything that works together: corbels, buttresses, plinth, string course, slits between the buttresses, banners on every other buttress",
+      "title": "Full texture",
+      "extends": "buttressed",
+      "measurements": {"features": {
+        "string_course": {"on": true, "y": 3, "mode": "projecting", "band_role": "band"},
+        "arrow_slits": {"on": true, "y": 1, "h": 2},
+        "banners": {"on": true, "y": 3}
+      }}
+    }
+  }
+}

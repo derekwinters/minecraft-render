@@ -10,6 +10,9 @@ the same blocks as
                orbit / zoom / pan, layer slider, block info on hover,
                material lists per layer and for the whole build
     obj        Wavefront OBJ + MTL with flat block colours (for Blender etc.)
+    json       block snapshot (<name>_blocks.json): every block as
+               [X, Y, Z, "minecraft:id", {state}], one per line, sorted;
+               for diffs and tests (not loadable in game)
 
 plus a short placement note (<name>_placement.txt) with the world corner to
 paste at.
@@ -613,6 +616,36 @@ def write_obj(model: Model, path):
     return path
 
 
+# ====================================================================== json snapshot
+SNAPSHOT_FORMAT = 'blockrender-snapshot'
+
+
+def write_snapshot(model: Model, path, data_version=DATA_VERSION):
+    """Every exported block state in world coordinates, one block per line
+    (sorted by Y, Z, X), so two snapshots diff line by line."""
+    head = {'format': SNAPSHOT_FORMAT, 'version': 1, 'name': model.name,
+            'data_version': data_version, 'count': len(model.states),
+            'min': list(model.min), 'max': list(model.max), 'size': list(model.size)}
+    rows = [json.dumps([*pos, mid, dict(props)], separators=(', ', ': '))
+            for pos, (mid, props) in sorted(model.states.items(),
+                                            key=lambda kv: (kv[0][1], kv[0][2], kv[0][0]))]
+    body = json.dumps(head)[:-1] + ', "blocks": [\n' + ',\n'.join(rows) + '\n]}\n'
+    with open(path, 'w') as f:
+        f.write(body)
+    return path
+
+
+def read_snapshot(path):
+    """{(X, Y, Z): (id, props tuple)} and the header, like read_litematic."""
+    with open(path) as f:
+        root = json.load(f)
+    if root.get('format') != SNAPSHOT_FORMAT:
+        raise ValueError(f'{path}: not a {SNAPSHOT_FORMAT} file')
+    blocks = {(x, y, z): (mid, tuple(sorted(props.items())))
+              for x, y, z, mid, props in root.pop('blocks')}
+    return blocks, root
+
+
 # ====================================================================== notes
 def placement_text(model: Model, files, structures=(), data_version=DATA_VERSION):
     x, y, z = model.min
@@ -649,7 +682,7 @@ def placement_text(model: Model, files, structures=(), data_version=DATA_VERSION
 
 
 # ====================================================================== entry point
-FORMATS = ('litematic', 'nbt', 'html', 'obj')
+FORMATS = ('litematic', 'nbt', 'html', 'obj', 'json')
 
 
 def export(world: World, path_prefix, formats=('litematic', 'nbt', 'html'), placement=None,
@@ -679,6 +712,8 @@ def export(world: World, path_prefix, formats=('litematic', 'nbt', 'html'), plac
     if 'obj' in formats:
         files.append(write_obj(model, path_prefix + '.obj'))
         files.append(path_prefix + '.mtl')
+    if 'json' in formats:
+        files.append(write_snapshot(model, path_prefix + '_blocks.json', data_version))
     txt = path_prefix + '_placement.txt'
     with open(txt, 'w') as f:
         f.write(placement_text(model, files, tiles, data_version))
@@ -731,8 +766,12 @@ def _triple(s):
 
 
 def info(path):
-    """Short text summary of a .litematic or .nbt file."""
-    if path.endswith('.litematic'):
+    """Short text summary of a .litematic, .nbt or _blocks.json file."""
+    if path.endswith('.json'):
+        blocks, root = read_snapshot(path)
+        head = (f'{path}: block snapshot, data version {root["data_version"]}, '
+                f'{root["name"]!r}, size {root["size"]}, corner {root["min"]}, {len(blocks)} blocks')
+    elif path.endswith('.litematic'):
         blocks, root = read_litematic(path)
         meta = root['Metadata']
         head = (f'{path}: litematic v{root["Version"]}, data version {root["MinecraftDataVersion"]}, '
@@ -761,7 +800,7 @@ def main(argv=None):
     ap.add_argument('--data-version', type=int, default=DATA_VERSION)
     ap.add_argument('--fallback', help='Minecraft id for unmapped blocks (default: leave out)')
     ap.add_argument('--no-air', action='store_true', help='leave air out of the .nbt')
-    ap.add_argument('--info', metavar='FILE', help='decode a .litematic / .nbt and print a summary')
+    ap.add_argument('--info', metavar='FILE', help="decode a .litematic / .nbt / _blocks.json and print a summary")
     a = ap.parse_args(argv)
     if a.info:
         print(info(a.info))

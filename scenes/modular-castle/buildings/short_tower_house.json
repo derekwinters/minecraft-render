@@ -1,0 +1,43 @@
+{
+  "_about": [
+    "The short tower house (kit.tower_house with kit.SHORT), used by underground.py and",
+    "the wall-attached tower house; not placed in the v10 ward."
+  ],
+  "type": "tower_house",
+  "title": "Short tower house",
+  "form": "crow_stepped",
+  "colourway": {
+    "value": "dark",
+    "source": "CODE",
+    "note": "underground.py: PALETTES['dark']"
+  },
+  "measurements": {
+    "width": {
+      "value": 8,
+      "source": "ESTIMATE",
+      "note": "kit SHORT W"
+    },
+    "depth": {
+      "value": 8,
+      "source": "ESTIMATE",
+      "note": "kit SHORT D"
+    },
+    "storeys": {
+      "value": 3,
+      "source": "agreed",
+      "note": "kit SHORT: 18 wall rows"
+    },
+    "axis": {
+      "value": "x",
+      "source": "ESTIMATE"
+    },
+    "turrets": {
+      "value": [
+        "fr",
+        "bl"
+      ],
+      "source": "ESTIMATE"
+    }
+  },
+  "roles": {}
+}

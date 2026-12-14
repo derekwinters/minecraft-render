@@ -1,0 +1,811 @@
+"""Layer 1: reusable parts, style-agnostic.
+
+Every part draws on a Canvas (castlekit.canvas) in the building's local frame
+and names ROLES, never blocks: 'wall', 'base', 'floor', 'feature', 'roof',
+'roof_stairs', 'accent_a', 'accent_a_stairs', 'accent_b_stairs', 'bars',
+'glass', 'banner', 'torch', 'rail', ... The style (styles/<name>.json) says
+which block each role is. Measurements come in as plain arguments; forms
+(castlekit.forms) read them from the building spec and the style.
+
+The geometry here is the castle kit's (kit.py, castle_site.py), moved
+unchanged so existing designs rebuild block for block.
+"""
+
+
+# ---------------------------------------------------------------- footprints
+def perimeter(x0, x1, z0, z1):
+    """Rim cells of a rectangle, (x, z), in a fixed order."""
+    return [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
+            if x in (x0, x1) or z in (z0, z1)]
+
+
+def cells(x0, x1, z0, z1):
+    return [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)]
+
+
+# ---------------------------------------------------------------- masses
+def shell(c, x0, x1, z0, z1, y0, y1, role='wall', deck=True):
+    """Hollow walls y0..y1 with a solid deck at y1 (a closed, capped box)."""
+    c.hollow(x0, y0, z0, x1, y1, z1, role)
+    if x1 - x0 >= 2 and z1 - z0 >= 2 and y1 - y0 >= 1:
+        c.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1 - 1, z1 - 1)
+    if deck:
+        c.fill(x0, y1, z0, x1, y1, z1, role)
+
+
+def floor_slabs(c, x0, x1, z0, z1, ys, role='floor'):
+    """Floor slab rows inside a shell (x0..x1, z0..z1 are the walls)."""
+    for y in ys:
+        c.fill(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1, role)
+
+
+def band(c, x0, x1, z0, z1, y, role, only='wall'):
+    """Flush course on the rectangle's rim at y, replacing only `only` blocks."""
+    for x, z in perimeter(x0, x1, z0, z1):
+        if c.is_role(x, y, z, only):
+            c.put(x, y, z, role)
+
+
+def course(c, x0, x1, z0, z1, y, role, skip_taken=True):
+    """Projecting upside-down stair ring one block out of a rectangle
+    (corbel course, machicolation corbels)."""
+    ring = [(x, z0 - 1, '+z') for x in range(x0 - 1, x1 + 2)] + \
+           [(x, z1 + 1, '-z') for x in range(x0 - 1, x1 + 2)] + \
+           [(x0 - 1, z, '+x') for z in range(z0, z1 + 1)] + \
+           [(x1 + 1, z, '-x') for z in range(z0, z1 + 1)]
+    for x, z, f in ring:
+        if skip_taken and c.get(x, y, z) is not None:
+            continue
+        c.put(x, y, z, role, facing=f, half='top')
+
+
+def crenellate(c, x0, x1, z0, z1, y, role='wall'):
+    """Merlons on the rim, counted from the nearer corner of each edge
+    (corners solid, then every other block): mirror-symmetric on every edge;
+    an even-length edge gets a 2-wide merlon in its middle."""
+    for x, z in perimeter(x0, x1, z0, z1):
+        d = min(x - x0, x1 - x) if z in (z0, z1) else min(z - z0, z1 - z)
+        if d % 2 == 0:
+            c.put(x, y, z, role)
+
+
+def machicolation(c, x0, x1, z0, z1, y, corbel='accent_a_stairs', parapet='wall'):
+    """Corbel ring one block out at y, a parapet row on it at y + 1 and
+    symmetric merlons at y + 2 (wall head of a tower or gate body)."""
+    course(c, x0, x1, z0, z1, y, corbel)
+    for x, z in perimeter(x0 - 1, x1 + 1, z0 - 1, z1 + 1):
+        if c.get(x, y + 1, z) is None:
+            c.put(x, y + 1, z, parapet)
+    crenellate(c, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y + 2, parapet)
+
+
+# ---------------------------------------------------------------- roofs
+def hip_roof(c, x0, x1, z0, z1, y, stairs='roof_stairs', cap='roof', overhang=0):
+    """Hipped / pyramid roof of stair rings over x0..x1, z0..z1 from y up.
+    Square footprints give a spire; long ones a ridge. Returns top y."""
+    x0, x1, z0, z1 = x0 - overhang, x1 + overhang, z0 - overhang, z1 + overhang
+    yy = y
+    while x0 <= x1 and z0 <= z1:
+        if x1 - x0 <= 1 or z1 - z0 <= 1:
+            c.fill(x0, yy, z0, x1, yy, z1, cap)
+            break
+        for x in range(x0, x1 + 1):
+            c.put(x, yy, z0, stairs, facing='+z')
+            c.put(x, yy, z1, stairs, facing='-z')
+        for z in range(z0 + 1, z1):
+            c.put(x0, yy, z, stairs, facing='+x')
+            c.put(x1, yy, z, stairs, facing='-x')
+        x0, x1, z0, z1 = x0 + 1, x1 - 1, z0 + 1, z1 - 1
+        yy += 1
+    return yy
+
+
+# ---------------------------------------------------------------- openings
+def slit(c, x, y, z, h=2):
+    """Arrow slit: an open gap h rows tall."""
+    for k in range(h):
+        c.remove(x, y + k, z)
+
+
+def window(c, x, y, z, h=2, axis='x', role='glass'):
+    for k in range(h):
+        c.put(x, y + k, z, role, axis=axis)
+
+
+def arch(c, x0, x1, y0, h, z, ring='accent_a', key='feature', springer='accent_b_stairs',
+         teeth='bars'):
+    """Voussoir ring round an opening x0..x1, y0..y0+h-1 on the plane z:
+    jambs, the head row over the opening and a pointed tip over the centre
+    (1 block for an odd width, a pair for an even one), keystone(s) in the
+    head row, springers in the top corners and portcullis teeth between.
+    Returns the centre columns."""
+    xm = (x0 + x1) // 2
+    mid = sorted({xm, x0 + x1 - xm})
+    pts = [(x0 - 1, y) for y in range(y0 + 1, y0 + h + 1)] + \
+          [(x1 + 1, y) for y in range(y0 + 1, y0 + h + 1)] + \
+          [(x, y0 + h) for x in range(x0, x1 + 1)] + \
+          [(x, y0 + h + 1) for x in mid]
+    for x, y in pts:
+        c.put(x, y, z, ring)
+    for x in mid:
+        c.put(x, y0 + h, z, key)
+    c.put(x0, y0 + h - 1, z, springer, facing='-x', half='top')
+    c.put(x1, y0 + h - 1, z, springer, facing='+x', half='top')
+    if teeth:
+        for x in range(x0 + 1, x1):
+            c.put(x, y0 + h - 1, z, teeth)
+    return mid
+
+
+def passage(c, x0, x1, z0, z1, y0, h, lintel='wall'):
+    """Cut a passage x0..x1 through z0..z1, h rows from y0, with a solid
+    lintel row over both side jambs along its whole depth."""
+    c.clear(x0, y0, z0, x1, y0 + h - 1, z1)
+    for z in range(z0, z1 + 1):
+        for x in (x0 - 1, x1 + 1):
+            c.put(x, y0 + h, z, lintel)
+
+
+# ---------------------------------------------------------------- dressing
+def banner(c, x, y, z, wall, role='banner'):
+    """Banner hanging on the wall at side `wall` of cell (x, y, z)."""
+    c.put(x, y, z, role, wall=wall)
+
+
+def torch(c, x, y, z, wall, role='torch'):
+    c.put(x, y, z, role, wall=wall)
+
+
+def lantern_post(c, x, y, z, h=2, post='fence', light='lantern'):
+    c.fill(x, y, z, x, y + h - 1, z, post)
+    c.put(x, y + h, z, light)
+
+
+# ---------------------------------------------------------------- towers
+def tower(c, x0, x1, z0, z1, y0, y1, slit_ys=(), slit_h=2, slit_faces=(), base='base',
+          role='wall'):
+    """Square tower shell with a base course and arrow slits.
+    slit_faces: (x, z) cells on the shell's rim that get a slit at every y in
+    slit_ys."""
+    shell(c, x0, x1, z0, z1, y0, y1, role)
+    band(c, x0, x1, z0, z1, y0, base, only=role)
+    for y in slit_ys:
+        for x, z in slit_faces:
+            slit(c, x, y, z, h=slit_h)
+
+
+# ---------------------------------------------------------------- foundations
+def foundation(c, cols, ground=None, batter=None, batter_every=4, role='base',
+               terrain=None):
+    """Plinth under the columns `cols` (local (x, z)): built up in `role` from
+    the terrain to y = -1, or the terrain cut down to y = 0. ground(x, z) ->
+    local ground height (default flat at 0, the walking level). batter =
+    (dx, dz): below -batter_every the plinth steps out 1, below
+    -2 * batter_every out 2. Columns that already carry a block at y -1..1
+    that is not terrain (the style's terrain list) are left alone."""
+    gnd = ground or (lambda x, z: 0)
+    terrain = c.R.style.terrain if terrain is None else terrain
+    cols = [(x, z) for x, z in cols if not any(
+        (b := c.get(x, y, z)) is not None and b.name not in terrain for y in (-1, 0, 1))]
+    for x, z in cols:
+        gr = gnd(x, z)
+        if gr is None:
+            continue
+        if gr <= 0:
+            c.fill(x, gr - 1, z, x, -1, z, role)
+        else:
+            c.clear(x, 0, z, x, gr - 1, z)
+            c.put(x, -1, z, role)
+    if not batter:
+        return
+    have = set(cols)
+    dx, dz = batter
+    for x, z in cols:
+        for k in (1, 2):
+            px, pz = x + dx * k, z + dz * k
+            if (px, pz) in have:
+                break
+            gr = gnd(px, pz)
+            top = -1 - batter_every * k
+            if gr is None or gr - 1 > top:
+                break
+            c.fill(px, gr - 1, pz, px, top, pz, role)
+
+
+# ---------------------------------------------------------------- walls
+def wall_run(c, xs, p, phase=0, rail=True, coping='accent_a_slab'):
+    """Curtain run on the local columns xs (a run, or a run with gaps):
+    p.wall_thick rows from the field face (z 0) into the ward, solid to the walk at p.wall_walk; z 0 the field-side
+    parapet with merlons on even columns ((x + phase) even), the walk on
+    p.walk_rows, the inner railing on p.rail_row. Coping in `coping` on the
+    merlons and crenels, a 'base' foot on the field face."""
+    walk = p.wall_walk
+    for x in xs:
+        for z in range(p.wall_thick):
+            c.fill(x, 0, z, x, walk - 1, z, 'wall')
+        c.put(x, 0, 0, 'base')
+        c.put(x, walk, 0, 'wall')
+        if (x + phase) % 2 == 0:
+            c.put(x, walk + 1, 0, 'wall')
+            c.put(x, walk + 2, 0, coping)
+        else:
+            c.put(x, walk + 1, 0, coping)
+        if rail:
+            c.put(x, walk, p.rail_row, 'rail')
+    return dict(walk=walk)
+
+
+# ---------------------------------------------------------------- fences and stairs
+def fence(c, cells, y, role='fence', gates=None, gate_role='fence_gate'):
+    """Fence along the local cells [(x, z), ...] at y; gates = {(x, z): facing}
+    puts a fence gate (the gate role) there instead."""
+    gates = gates or {}
+    for x, z in cells:
+        if (x, z) in gates:
+            c.put(x, y, z, gate_role, facing=gates[(x, z)])
+        else:
+            c.put(x, y, z, role)
+
+
+def stair_flight(c, s0, s1, start, y_lo, y_hi, facing, step='trim_stairs', fill='base',
+                 headroom=4):
+    """Stair flight climbing toward `facing` from walking level y_lo to y_hi
+    (kit.flight). (s0..s1) is the flight's width across, `start` the first
+    (lowest) step's position along: for +z / -z facing s is x and start is z,
+    for +x / -x s is z and start is x. Each step is filled solid under it
+    down to y_lo - 1 and cleared `headroom` rows above."""
+    d = {'+z': (0, 1), '-z': (0, -1), '+x': (1, 0), '-x': (-1, 0)}[facing]
+    for k in range(y_hi - y_lo):
+        y = y_lo + k
+        for s in range(s0, s1 + 1):
+            if facing in ('+z', '-z'):
+                px, pz = s, start + d[1] * k
+            else:
+                px, pz = start + d[0] * k, s
+            if k:
+                c.fill(px, y_lo - 1, pz, px, y - 1, pz, fill)
+            c.put(px, y, pz, step, facing=facing)
+            c.clear(px, y + 1, pz, px, y + headroom, pz)
+
+
+# ---------------------------------------------------------------- roofs (profiles)
+def gable_profile(c, x0, x1, za, zb, zr, yr, stairs='roof_stairs', cap='roof'):
+    """Low gable along x over x0..x1: one row per z from za to zb, the ridge
+    row zr at yr in `cap`, each row away from it one lower in `stairs`
+    facing up the slope. Returns [(z, y, facing or None)] per row."""
+    rows = []
+    for z in range(za, zb + 1):
+        f = '+z' if z < zr else '-z' if z > zr else None
+        rows.append((z, yr - abs(z - zr), f))
+    for z, y, f in rows:
+        for x in range(x0, x1 + 1):
+            if f is None:
+                c.put(x, y, z, cap)
+            else:
+                c.put(x, y, z, stairs, facing=f)
+    return rows
+
+
+def gable_ends(c, xs, rows, z0, z1, y_from, role='wall'):
+    """Fill the gable triangles at the columns xs under a gable_profile's rows,
+    from y_from up to the row under the roof, between z0 and z1."""
+    for x in xs:
+        for z, y, _ in rows:
+            if z0 <= z <= z1:
+                for yy in range(y_from, y):
+                    c.put(x, yy, z, role)
+
+
+# ---------------------------------------------------------------- trees
+def _h(seed, lo, hi):
+    return lo + (seed * 2654435761 >> 7) % (hi - lo + 1)
+
+
+def _leaf(c, x, y, z, role):
+    if c.get(x, y, z) is None:
+        c.put(x, y, z, role)
+
+
+def _blob(c, x0, x1, z0, z1, y, r, role, seed=0):
+    for x in range(x0 - r, x1 + r + 1):
+        for z in range(z0 - r, z1 + r + 1):
+            dx = max(0, x0 - x, x - x1)
+            dz = max(0, z0 - z, z - z1)
+            if dx == r and dz == r and r > 0:
+                if r == 1 or (x * 7 + z * 13 + y + seed) % 3:
+                    continue
+            _leaf(c, x, y, z, role)
+
+
+def tree(c, x, y, z, seed=0, log='tree_log', leaves='tree_leaves', taller=0):
+    """Broadleaf tree (farm_kit.grow 'oak'; taller=1 for 'birch'): trunk at
+    (x, z) standing on y, ragged leaf layers seeded by `seed` and the local
+    position. Returns the top y."""
+    h = _h(seed, 4, 6) + taller
+    c.fill(x, y, z, x, y + h - 1, z, log)
+    for dy in range(h - 3, h + 1):
+        _blob(c, x, x, z, z, y + dy, 2 if dy < h - 1 else 1, leaves, seed=seed)
+    return y + h
+
+
+# ---------------------------------------------------------------- ring pieces
+OUT_VEC = {'-z': (0, -1), '+z': (0, 1), '-x': (-1, 0), '+x': (1, 0)}
+INV = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}
+
+
+def crenellate_alt(c, x0, x1, z0, z1, y, role='wall'):
+    """Merlons on the rim at y: the corners and every block with (x + z) even
+    (castle_site.crenellate; parity in the canvas frame)."""
+    for x, z in perimeter(x0, x1, z0, z1):
+        if (x in (x0, x1) and z in (z0, z1)) or (x + z) % 2 == 0:
+            c.put(x, y, z, role)
+
+
+def cap_merlons(c, x0, x1, z0, z1, y, role):
+    """A cap (slab) on every merlon standing on the rim at y."""
+    for x, z in perimeter(x0, x1, z0, z1):
+        if c.get(x, y, z) is not None:
+            c.put(x, y + 1, z, role)
+
+
+def tower_shell(c, box, y0, n, p, ladder_wall, role='wall', floor='floor', ladder='ladder'):
+    """Hollow tower box (x0, x1, z0, z1) from y0: n storeys of the style
+    (walls to y0 + n * storey - 1), floor slabs at every storey (the top one
+    the roof deck) and a ladder in the inner corner by `ladder_wall` up
+    through every floor onto the deck (kit._tower_shell). Returns the top
+    wall row."""
+    x0, x1, z0, z1 = box
+    top = y0 + p.storey * n - 1
+    shell(c, x0, x1, z0, z1, y0, top, role)
+    for k in range(1, n + 1):
+        for y in p.slab_rows(k):
+            c.fill(x0 + 1, y0 + y, z0 + 1, x1 - 1, y0 + y, z1 - 1, floor)
+    lx, lz = {'-x': (x0 + 1, z0 + 1), '+x': (x1 - 1, z1 - 1),
+              '-z': (x1 - 1, z0 + 1), '+z': (x0 + 1, z1 - 1)}[ladder_wall]
+    for y in range(y0, top + 1):
+        c.put(lx, y, lz, ladder, wall=ladder_wall)
+    return top
+
+
+def walk_door(c, xz, u, p, walk):
+    """2 x walk_door_h opening for the wall walk through a tower face at u
+    (xz(u, d) -> ward (x, z): a kit side frame)."""
+    for d in p.walk_rows:
+        x, z = xz(u, d)
+        c.clear(x, walk, z, x, walk + p.walk_door_h - 1, z)
+
+
+def side_frame(ring, side):
+    """The kit's frame of one side of a ring (x0, x1, z0, z1 = the field
+    faces): (u, d) -> ward (x, z), u along the side increasing with ward x
+    (front, back) or z (left, right), d from the field face into the ward;
+    plus the side's outward direction and length (kit.frame)."""
+    rx0, rx1, rz0, rz1 = ring
+    f = {'front': (lambda u, d: (rx0 + u, rz0 + d), '-z', rx1 - rx0 + 1),
+         'back': (lambda u, d: (rx0 + u, rz1 - d), '+z', rx1 - rx0 + 1),
+         'left': (lambda u, d: (rx0 + d, rz0 + u), '-x', rz1 - rz0 + 1),
+         'right': (lambda u, d: (rx1 - d, rz0 + u), '+x', rz1 - rz0 + 1)}
+    return f[side]
+
+
+def bbox(pts):
+    xs = [x for x, _ in pts]
+    zs = [z for _, z in pts]
+    return min(xs), max(xs), min(zs), max(zs)
+
+
+def pad(c, x0, x1, z0, z1, ground=None, top='pad', fill='base', edge=None, retain='wall'):
+    """Plot pad (castle_site.plinth without buttresses): every column of
+    x0..x1, z0..z1 cleared above y 0 and filled in `fill` from the terrain
+    (ground(x, z), default flat at 0) to y -2, with `top` at y -1 (`edge` on
+    the rim, default the same); banks left above y 0 just outside are faced
+    in `retain`."""
+    gnd = ground or (lambda x, z: 0)
+    for x in range(x0 - 1, x1 + 2):
+        for z in range(z0 - 1, z1 + 2):
+            if x0 <= x <= x1 and z0 <= z <= z1:
+                continue
+            gr = gnd(x, z)
+            if gr is not None and gr > 0:
+                c.fill(x, 0, z, x, gr - 1, z, retain)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            gr = gnd(x, z)
+            c.clear(x, 0, z, x, 40, z)
+            c.fill(x, min(gr, 0) - 1, z, x, -2, z, fill)
+            rim = x in (x0, x1) or z in (z0, z1)
+            c.put(x, -1, z, (edge or top) if rim else top)
+
+
+# ---------------------------------------------------------------- steep roofs, spires
+def steep_gable(c, x0, x1, z0, z1, y, axis, gable='wall', eaves=0, verge=0, crow=None,
+                cap='roof', stairs='roof_stairs'):
+    """Steep roof (two rows per step) over x0..x1, z0..z1 from y (kit.steep_gable).
+    axis = ridge direction. Gable ends are the `gable` role; with verge > 0
+    the roof runs past the gables; with eaves > 0 it hangs past the side
+    walls. crow = role for crow steps on the gables. Returns the y just above
+    the ridge."""
+    if axis == 'x':
+        lo, hi, a0, a1 = z0, z1, x0, x1
+
+        def at(u, yy, v):
+            return (v, yy, u)
+        up, dn = '+z', '-z'
+    else:
+        lo, hi, a0, a1 = x0, x1, z0, z1
+
+        def at(u, yy, v):
+            return (u, yy, v)
+        up, dn = '+x', '-x'
+    top = y
+    for i in range(-eaves, (hi - lo) // 2 + 1):
+        lft, rgt = lo + i, hi - i
+        if lft > rgt:
+            break
+        rows = [(y + 2 * i + 1, True)] if i < 0 else [(y + 2 * i, False), (y + 2 * i + 1, True)]
+        for yy, stair_row in rows:
+            top = max(top, yy + 1)
+            for v in range(a0 - verge, a1 + verge + 1):
+                on_gable = v in (a0, a1) and not verge and lo <= lft
+                for u, f in ((lft, up), (rgt, dn)):
+                    if on_gable:
+                        c.put(*at(u, yy, v), gable)
+                    elif lft == rgt or not stair_row:
+                        c.put(*at(u, yy, v), cap)
+                    else:
+                        c.put(*at(u, yy, v), stairs, facing=f)
+                if v in (a0, a1):
+                    for u in range(max(lft + 1, lo), min(rgt - 1, hi) + 1):
+                        c.put(*at(u, yy, v), gable)
+    if crow:
+        for v in (a0, a1):
+            for u in range(lo, hi + 1):
+                d = min(u - lo, hi - u)
+                yy = y + 2 * d + 2
+                if yy <= top:
+                    c.put(*at(u, yy, v), crow)
+    return top
+
+
+def spire(c, x0, x1, z0, z1, y, stairs='roof_stairs', cap='roof', steep=2, finial='fence'):
+    """Steep pyramid: each stair ring repeated `steep` times with solid fill
+    under it, a cap and a finial (castle_site.spire). Returns the top y."""
+    yy = y
+    while x1 - x0 >= 2 and z1 - z0 >= 2:
+        for k in range(steep):
+            last = k == steep - 1
+            for x in range(x0, x1 + 1):
+                for z in range(z0, z1 + 1):
+                    edge = x in (x0, x1) or z in (z0, z1)
+                    if not edge:
+                        c.put(x, yy, z, cap)
+                    elif last:
+                        f = ('+z' if z == z0 else '-z' if z == z1 else
+                             '+x' if x == x0 else '-x')
+                        if x in (x0, x1) and z in (z0, z1):
+                            f = '+z' if z == z0 else '-z'
+                        c.put(x, yy, z, stairs, facing=f)
+                    else:
+                        c.put(x, yy, z, cap)
+            yy += 1
+        x0, x1, z0, z1 = x0 + 1, x1 - 1, z0 + 1, z1 - 1
+    c.fill(x0, yy, z0, x1, yy, z1, cap)
+    c.put((x0 + x1) // 2, yy + 1, (z0 + z1) // 2, finial)
+    return yy + 1
+
+
+def turret(c, x0, z0, y0, size, h, crown_rows, corbel='accent_b_stairs', head='accent_a',
+           role='wall'):
+    """Corbelled corner turret size x size from (x0, z0), walls y0..y0+h-1
+    on a corbel ring at y0 - 1, the top crown_rows in `head`, two windows and
+    a spire (kit.turret)."""
+    x1, z1 = x0 + size - 1, z0 + size - 1
+    course(c, x0 + 1, x1 - 1, z0 + 1, z1 - 1, y0 - 1, corbel, skip_taken=False)
+    c.put(x0 + 1, y0 - 1, z0 + 1, role)
+    shell(c, x0, x1, z0, z1, y0, y0 + h - 1, role)
+    for y in range(y0 + h - crown_rows, y0 + h):
+        for x, z in perimeter(x0, x1, z0, z1):
+            c.put(x, y, z, head)
+    c.put(x0 + 1, y0 + 2, z0, 'glass')
+    c.put(x0, y0 + 2, z0 + 1, 'glass', axis='z')
+    spire(c, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y0 + h, 'roof_stairs', 'roof', steep=2)
+
+
+# ---------------------------------------------------------------- chimneys
+# Defaults of the chimney options; a style's "chimney" section and a
+# building's "chimney" measurement override them (chimney_opts).
+CHIMNEY = dict(fire=False, signal_hay=False, fire_depth=1, facing='-z', housing='none',
+               trapdoors={})
+HOUSINGS = ('none', 'wide', 'trapdoor')
+H4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+H8 = tuple((dx, dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1) if dx or dz)
+DIR_OF = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
+
+
+def chimney_opts(p, m=None):
+    """The chimney options for one building: CHIMNEY, then the style's
+    "chimney" section (p.chimney), then the building's "chimney" measurement
+    (e.g. {"chimney": {"fire": false}} in a building spec)."""
+    o = dict(CHIMNEY)
+    o.update(getattr(p, 'chimney', None) or {})
+    o.update((m or {}).get('chimney') or {})
+    if o['housing'] not in HOUSINGS:
+        raise ValueError(f'chimney housing {o["housing"]!r}: one of {HOUSINGS}')
+    return o
+
+
+def _solid(b):
+    """True if the block hides the faces next to it: a full, opaque block."""
+    from blockrender.palette import PALETTE
+    d = b is not None and PALETTE.get(b.name)
+    return bool(d) and d.shape == 'full' and d.opaque
+
+
+def chimney_fire(c, x, z, top, opts, fire='chimney_fire', base='chimney_fire_base',
+                 role='wall', cap='trim_slab', corbel='trim_stairs',
+                 trapdoor='chimney_trapdoor'):
+    """A lit campfire in the flue of a chimney whose top block (the cap) is at
+    (x, top, z), so smoke comes out of it. Off (returns None) unless
+    opts['fire']. Every cell above the campfire is cleared, because campfire
+    smoke only rises through open space. opts['housing'] hides the campfire
+    (and its hay) from the sides:
+
+      'none'      the campfire opts['fire_depth'] rows under the top, the cells
+                  above it cleared; nothing more (a 1-thick stack shows it, and
+                  the hay, at its sides)
+      'wide'      as 'none', and the stack's top widens to 3 x 3 round the
+                  flue, from the hay (or campfire) row to the row under the
+                  top: each of the 8 cells round the flue that is not already a
+                  solid block gets the stack's masonry (`role`, or a copy of the
+                  stack's own block on that row where it is not `role`, such as
+                  an accent band), the top row gets `cap` slabs round the open
+                  flue, and a corbel of upside-down `corbel` stairs carries
+                  every new cell that has air under it
+      'trapdoor'  ONE row: the campfire takes the cap's place, on the stack's
+                  top masonry, and each horizontal neighbour of it that is not
+                  a solid block gets an OPEN trapdoor, its panel against the
+                  campfire (a full block tall, so it hides the 7/16-tall
+                  campfire). opts['fire_depth'] is not used. The trapdoor is
+                  opts['trapdoors'][<the stack block under the campfire>],
+                  else the `trapdoor` role. A neighbour that is a roof stair
+                  becomes `role` masonry; a slab (the next stack cell's cap)
+                  becomes a trapdoor too.
+
+    opts['signal_hay'] puts the `base` role (a hay bale: a much taller smoke
+    column) under the campfire; with 'trapdoor' only where the stack's own
+    blocks hide it on all 4 sides (never on a 1-thick stack).
+
+    Returns the campfire's position."""
+    if not opts.get('fire'):
+        return None
+    housing = opts.get('housing', 'none')
+    if housing == 'trapdoor':
+        _trapdoor_top(c, x, z, top, opts, fire, base, role, trapdoor)
+        return (x, top, z)
+    yf = top - opts['fire_depth']
+    low = yf - (1 if opts.get('signal_hay') else 0)
+    if housing == 'wide':
+        _wide_top(c, x, z, low, top, role, cap, corbel)
+    c.clear(x, yf + 1, z, x, top, z)
+    c.put(x, yf, z, fire, lit=True, facing=opts.get('facing', '-z'))
+    if opts.get('signal_hay'):
+        c.put(x, yf - 1, z, base, axis='y')
+    return (x, yf, z)
+
+
+def _trapdoor_top(c, x, z, top, opts, fire, base, role, trapdoor):
+    """chimney_fire 'trapdoor': the campfire on the cap row (x, top, z), one
+    ring of open trapdoors round it on the same row, open sky above."""
+    under = c.get(x, top - 1, z)
+    door = (opts.get('trapdoors') or {}).get(under.name if under is not None else None)
+    c.put(x, top, z, fire, lit=True, facing=opts.get('facing', '-z'))
+    if opts.get('signal_hay') and _solid(under) and \
+            all(_solid(c.get(x + dx, top - 1, z + dz)) for dx, dz in H4):
+        c.put(x, top - 1, z, base, axis='y')
+    for dx, dz in H4:
+        b = c.get(x + dx, top, z + dz)
+        if b is not None and (_solid(b) or not b.name.endswith('_slab')):
+            if not _solid(b):                          # a roof stair: half open
+                c.put(x + dx, top, z + dz, role)
+            continue
+        # library facing: the side of its cell the open panel stands against,
+        # i.e. the campfire's side
+        props = dict(facing=DIR_OF[(-dx, -dz)], half='bottom', open=True)
+        if door:
+            c.put_block(x + dx, top, z + dz, door, **props)
+        else:
+            c.put(x + dx, top, z + dz, trapdoor, **props)
+
+
+def _wide_top(c, x, z, low, top, role, cap, corbel):
+    """The 3 x 3 widened top of a stack round the flue (x, z), rows low..top-1,
+    cap slabs on `top`, corbels under the new cells (chimney_fire 'wide').
+    Each row takes the flue cell's own block on that row (read before the
+    fire replaces it) when that is a solid block other than `role`, such as
+    an accent band, else `role`; the top row likewise the flue's own cap
+    slab, else `cap`."""
+    new = set()
+    for y in range(low, top):
+        own = c.get(x, y, z)
+        copy = own if _solid(own) and own.name != c.R(role) else None
+        for dx, dz in H8:
+            if _solid(c.get(x + dx, y, z + dz)):
+                continue
+            if copy is not None:
+                c.world.blocks[c.pos(x + dx, y, z + dz)] = copy
+            else:
+                c.put(x + dx, y, z + dz, role)
+            new.add((dx, dz))
+    own = c.get(x, top, z)
+    for dx, dz in H8:
+        if c.get(x + dx, top, z + dz) is None:
+            if own is not None and own.name.endswith('_slab'):
+                c.world.blocks[c.pos(x + dx, top, z + dz)] = own
+            else:
+                c.put(x + dx, top, z + dz, cap)
+    for dx, dz in sorted(new):
+        if c.get(x + dx, low - 1, z + dz) is None:
+            f = DIR_OF[(0, -dz)] if dz else DIR_OF[(-dx, 0)]   # back to the stack (as course)
+            c.put(x + dx, low - 1, z + dz, corbel, facing=f, half='top')
+
+
+def chimney_stack(c, cells, y0, y1, opts=None, role='wall', cap='trim_slab'):
+    """Chimney stack: each (x, z) cell filled with `role` from y0 to y1 and
+    capped with `cap` at y1 + 1; with opts['fire'], a lit campfire in the
+    flue of the first cell (chimney_fire, with its housing). Returns the
+    campfire's position or None."""
+    for x, z in cells:
+        c.fill(x, y0, z, x, y1, z, role)
+        c.put(x, y1 + 1, z, cap)
+    opts = opts or {}
+    if opts.get('fire') and opts.get('housing') != 'trapdoor':
+        low = y1 + 1 - opts['fire_depth'] - (1 if opts.get('signal_hay') else 0)
+        if low < y0:
+            raise ValueError(f'chimney fire_depth {opts["fire_depth"]} reaches below the '
+                             f'stack (rows {y0}..{y1 + 1})')
+    x, z = cells[0]
+    return chimney_fire(c, x, z, y1 + 1, opts, role=role, cap=cap)
+
+
+def door_pair(c, x, y, z, along, facing, hinges=('left', 'right'), lintel='feature'):
+    """Double door at (x, y, z) and the next cell along `along` ('x' or 'z'),
+    the wall opening cleared, a lintel row over it."""
+    cells = [(x, z), (x + 1, z)] if along == 'x' else [(x, z), (x, z + 1)]
+    (ax, az), (bx, bz) = cells
+    c.clear(ax, y, az, bx, y + 1, bz)
+    for (cx, cz), h in zip(cells, hinges):
+        c.door(cx, y, cz, 'door', facing=facing, hinge=h)
+    for cx, cz in cells:
+        c.put(cx, y + 2, cz, lintel)
+    return cells
+
+
+# ---------------------------------------------------------------- yard dressing
+def stores(c, x, z, y, pattern, hay='hay', barrel='barrel'):
+    """Yard stores (kit.stores): pattern rows along z of 'h' hay, 'H' hay x 2,
+    'b' barrel, 'B' barrel x 2, anything else empty."""
+    for dz, row in enumerate(pattern):
+        for dx, ch in enumerate(row):
+            if ch in 'hH':
+                c.put(x + dx, y, z + dz, hay)
+                if ch == 'H':
+                    c.put(x + dx, y + 1, z + dz, hay)
+            elif ch in 'bB':
+                c.put_block(x + dx, y, z + dz, barrel)
+                if ch == 'B':
+                    c.put_block(x + dx, y + 1, z + dz, barrel)
+
+
+def paint_path(c, pts, width=2, role='path', over=('pad', 'path')):
+    """Paint a path on open ground through local points (x, z), x first then
+    z (castle_site.path): each step paints a width x width square at y -1
+    where the ground is one of the `over` roles and nothing stands on it."""
+    def paint(x, z):
+        for dx in range(width):
+            for dz in range(width):
+                if any(c.is_role(x + dx, -1, z + dz, r) for r in over) and \
+                        c.get(x + dx, 0, z + dz) is None:
+                    c.put(x + dx, -1, z + dz, role)
+    for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+        sx = 1 if bx >= ax else -1
+        for x in range(ax, bx + sx, sx):
+            paint(x, az)
+        sz = 1 if bz >= az else -1
+        for z in range(az, bz + sz, sz):
+            paint(bx, z)
+
+
+# ---------------------------------------------------------------- wall-face texture
+# Parts for the field face of a wall run. Local frame as everywhere: x along
+# the wall, the field face is the plane z = 0 (its outermost row of blocks),
+# negative z is outside. "Toward the wall" is facing '+z'. Every part skips a
+# cell that already holds a block when skip_taken is set, so features laid
+# down earlier (a buttress) keep their blocks.
+
+def _put_free(c, x, y, z, role, skip_taken=True, **props):
+    if skip_taken and c.get(x, y, z) is not None:
+        return False
+    c.put(x, y, z, role, **props)
+    return True
+
+
+def corbel_row(c, xs, y, z=-1, role='trim_stairs', alt=None, every=1, phase=0,
+               skip_taken=True):
+    """Corbels: upside-down stairs at (x, y, z) facing the wall, carrying
+    whatever projects above them. every > 1: a corbel only on columns with
+    (x + phase) % every == 0; the others get `alt` as a top slab (a slab
+    gap), or nothing if alt is None."""
+    for x in xs:
+        if (x + phase) % every == 0:
+            _put_free(c, x, y, z, role, skip_taken, facing='+z', half='top')
+        elif alt:
+            _put_free(c, x, y, z, alt, skip_taken, type='top')
+
+
+def parapet(c, xs, y, z, phase=0, role='wall', coping='accent_a_slab'):
+    """A parapet row at y on the plane z with merlons on even (x + phase)
+    columns at y + 1 and coping on the merlons and crenels (the parapet of
+    wall_run, on any plane)."""
+    for x in xs:
+        c.put(x, y, z, role)
+        if (x + phase) % 2 == 0:
+            c.put(x, y + 1, z, role)
+            c.put(x, y + 2, z, coping)
+        else:
+            c.put(x, y + 1, z, coping)
+
+
+def buttress(c, x, heights, y0=0, role='wall', cap='trim_stairs', base='base', top_solid=False,
+             width=1):
+    """Stepped buttress against the field face at columns x..x+width-1:
+    heights[k] rows at z = -(k + 1) from y0 (a deeper step is lower), the
+    bottom row in `base`, the top row a `cap` stair facing the wall (a sloped
+    weathering) or, with top_solid on the first step, solid (for a corbel to
+    sit on). Returns the cells it filled."""
+    out = []
+    for dx in range(width):
+        for k, h in enumerate(heights):
+            z = -(k + 1)
+            for i in range(h):
+                y = y0 + i
+                top = i == h - 1
+                if i == 0 and h > 1:
+                    c.put(x + dx, y, z, base)
+                elif top and not (top_solid and k == 0):
+                    c.put(x + dx, y, z, cap, facing='+z')
+                else:
+                    c.put(x + dx, y, z, role)
+                out.append((x + dx, y, z))
+    return out
+
+
+def plinth(c, xs, rows=1, y0=0, z=-1, role='base', cap='base_stairs', skip_taken=True):
+    """Battered foot: `rows` rows of `role` one block out of the face from y0
+    with a `cap` stair on top facing the wall (rows = 0: the cap only)."""
+    for x in xs:
+        if skip_taken and c.get(x, y0, z) is not None:
+            continue
+        for i in range(rows):
+            c.put(x, y0 + i, z, role)
+        _put_free(c, x, y0 + rows, z, cap, skip_taken, facing='+z')
+
+
+def string_course(c, xs, y, mode='projecting', role='trim_stairs', band_role=None,
+                  skip_taken=True):
+    """Horizontal band at y. mode 'projecting': `role` stairs one out of the
+    face (z = -1), upside down, facing the wall (a drip moulding); 'ledge':
+    the same stairs right way up (a weathered ledge); 'flush': the face row
+    (z = 0) replaced by `band_role`. band_role with a projecting mode also
+    sets the face row behind it."""
+    for x in xs:
+        if mode in ('projecting', 'ledge'):
+            _put_free(c, x, y, -1, role, skip_taken, facing='+z',
+                      half='top' if mode == 'projecting' else 'bottom')
+        if band_role:
+            c.put(x, y, 0, band_role)
+
+
+def recess(c, xs, y0, y1, depth=1):
+    """Recessed panel: the face rows z 0..depth-1 cleared from y0 to y1."""
+    for x in xs:
+        c.clear(x, y0, 0, x, y1, depth - 1)

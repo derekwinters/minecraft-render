@@ -114,6 +114,7 @@ followed layer by layer instead of read off a picture:
 | `nbt`       | `<name>.nbt`               | vanilla structure-block file; split into `_tile_i_j_k.nbt` pieces when the build is larger than 48 x 48 x 48 |
 | `html`      | `<name>_viewer.html`       | one self-contained file (no network): orbit / zoom / pan, layer slider with "this layer only", block type and world X/Y/Z on hover, compass, chunk lines, material list per layer and for the whole build |
 | `obj`       | `<name>.obj` + `.mtl`      | flat-coloured mesh for Blender and other 3D tools |
+| `json`      | `<name>_blocks.json`       | block snapshot: one `[X, Y, Z, id, state]` per line, for diffs and tests |
 
 Every export also writes `<name>_placement.txt` with the world box and the
 corner to paste at.

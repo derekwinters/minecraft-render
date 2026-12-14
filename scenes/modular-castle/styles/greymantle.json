@@ -1,0 +1,269 @@
+{
+  "_about": [
+    "Style 'greymantle': grey stone-brick walls (weathered with cracked and mossy",
+    "bricks) on a cobblestone base, stone-brick trim, polished diorite and deepslate",
+    "brick accents, and a mantle of deepslate-tile roofs. The castle kit style of",
+    "kit.py (MATERIAL LIST, COLOURWAYS, VERTICAL STANDARD, wall standard).",
+    "The style's name is this file's name; to rename it see styles/README.md."
+  ],
+
+  "roles": {
+    "wall": "stone_bricks",
+    "floor": "stone_bricks",
+    "base": "cobblestone",
+    "base_stairs": "cobblestone_stairs",
+    "base_slab": "cobblestone_slab",
+    "band": "polished_andesite",
+    "trim_stairs": "stone_brick_stairs",
+    "trim_slab": "stone_brick_slab",
+    "rail": "stone_brick_wall",
+    "feature": "chiseled_stone_bricks",
+    "roof": "deepslate_tiles",
+    "roof_stairs": "deepslate_tile_stairs",
+    "glass": "glass_pane",
+    "bars": "iron_bars",
+    "door": "dark_oak_door",
+    "banner": "red_banner",
+    "torch": "torch",
+    "lantern": "lantern",
+    "fence": "oak_fence",
+    "fence_gate": "oak_fence_gate",
+    "ladder": "ladder",
+    "timber": "spruce_log",
+    "timber_planks": "spruce_planks",
+    "timber_fence": "spruce_fence",
+    "timber_gate": "spruce_fence_gate",
+    "timber_slab": "spruce_slab",
+    "paving": "smooth_stone",
+    "bedding": "coarse_dirt",
+    "worn_ground": "coarse_dirt",
+    "hay": "hay_block",
+    "chimney_fire": "campfire",
+    "chimney_fire_base": "hay_block",
+    "chimney_trapdoor": "pale_oak_trapdoor",
+    "tree_log": "oak_log",
+    "tree_leaves": "oak_leaves",
+    "pad": "grass_block",
+    "lane": "gravel",
+    "path": "dirt_path",
+    "pave": "stone_bricks",
+    "pave_band": "polished_andesite",
+    "basin_floor": "stone",
+    "water": "water",
+    "bench": "spruce_stairs"
+  },
+  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle",
+
+  "accent_families": {
+    "diorite": {"full": "polished_diorite", "stairs": "polished_diorite_stairs",
+                "slab": "polished_diorite_slab", "name": "polished diorite", "short": "diorite"},
+    "deepslate_brick": {"full": "deepslate_bricks", "stairs": "deepslate_brick_stairs",
+                        "slab": "deepslate_brick_slab", "name": "deepslate bricks",
+                        "short": "deepslate brick"}
+  },
+  "colourways": {
+    "_note": "accent_a = primary accent, accent_b = secondary. Two buildings of the same type get different colourways.",
+    "light": {"accent_a": "diorite", "accent_b": "deepslate_brick"},
+    "dark": {"accent_a": "deepslate_brick", "accent_b": "diorite"}
+  },
+  "default_colourway": "light",
+
+  "terrain": {
+    "_note": "natural ground and growth: a foundation builds its plinth through these but leaves any other block (a lane, a built piece) alone (kit.py TERRAIN)",
+    "blocks": ["stone", "dirt", "grass_block", "dirt_path", "oak_leaves", "oak_log",
+               "farmland", "wheat", "sunflower", "water",
+               "birch_log", "dark_oak_log", "jungle_log", "cherry_log",
+               "birch_leaves", "spruce_leaves", "dark_oak_leaves", "jungle_leaves",
+               "cherry_leaves", "oak_sapling", "birch_sapling", "spruce_sapling",
+               "dark_oak_sapling", "jungle_sapling", "cherry_sapling", "podzol", "coarse_dirt"]
+  },
+
+  "weathering": {
+    "_note": "every plain wall block becomes one of these by a fixed hash of its design position (ESTIMATE mix, as tower-house rounds 2 and 3)",
+    "role": "wall",
+    "salt": "kit",
+    "mix": [["stone_bricks", 0.70], ["cracked_stone_bricks", 0.18], ["mossy_stone_bricks", 0.12]]
+  },
+
+  "proportions": {
+    "floor_slab": {"value": 2, "source": "USER", "note": "floors are 2 blocks thick"},
+    "storey_clear": {"value": 4, "source": "agreed", "note": "4 clear rows per storey (storey = 6)"},
+    "window_up": {"value": 1, "source": "agreed", "note": "windows start at floor + 1"},
+    "window_h": {"value": 2, "source": "agreed", "note": "windows 2 rows tall, lintel at floor + 3"},
+    "wall_thick": {"value": 4, "source": "USER (v5)", "note": "curtain 4 thick: row 0 parapet, rows 1..2 walk, row 3 railing"},
+    "walk_rows": {"value": [1, 2], "source": "USER (v5)", "note": "the walk, 2 wide"},
+    "rail_row": {"value": 3, "source": "USER (v5)", "note": "inner railing on the city-face row"},
+    "walk_storeys": {"value": 1, "source": "agreed", "note": "wall walk one storey up (g + 6)"},
+    "walk_door_h": {"value": 3, "source": "ESTIMATE", "note": "the walk passes through towers by 3-high doors"},
+    "batter_every": {"value": 4, "source": "ESTIMATE", "note": "plinths step out 1 every 4 rows going down"}
+  },
+
+  "chimney": {
+    "_about": "A lit campfire in the flue of every chimney stack (parts.chimney_fire), so smoke comes out of the top. The flue is open from the campfire to the sky (the cap slab over it is left out): campfire smoke only rises through open space. The housing hides the campfire and hay from the sides. A building turns it off with \"measurements\": {\"chimney\": {\"fire\": false}}.",
+    "fire": {"value": true, "source": "USER", "note": "a campfire inside chimneys so there is smoke coming out"},
+    "signal_hay": {"value": true, "source": "ESTIMATE", "note": "a hay bale (role chimney_fire_base) under the campfire: the smoke column rises much higher. Housing 'wide' and 'none' always; 'trapdoor' only where the stack's own blocks hide the hay on all 4 sides, which no greymantle stack has (all are 1 thick), so the trapdoor chimneys have no hay: plain campfire smoke, still several blocks tall"},
+    "fire_depth": {"value": 2, "source": "ESTIMATE", "note": "housing 'wide' / 'none' only: campfire 2 rows under the stack's top (cap) row, so the wide rim stands 1.5 blocks over it and its flames do not show even from 35 degrees up; 'trapdoor' always puts the campfire on the cap row"},
+    "facing": {"value": "-z", "source": "ESTIMATE", "note": "campfire logs face the front; looks only"},
+    "housing": {"value": "trapdoor", "source": "USER (\"I like the trapdoor look better ... just one trap door row\")", "note": "hide the campfire, show only the smoke: 'trapdoor' = the campfire takes the cap's place on the stack's top masonry, one ring of open trapdoors round it on the same row (panels against it, a full block tall), open sky above; 'wide' = the stack's top widens to 3 x 3 masonry round the hay and campfire, cap slabs round the open flue, corbelled out on upside-down stairs; 'none' = campfire and hay show at the sides"},
+    "trapdoors": {"value": {"stone_bricks": "pale_oak_trapdoor", "polished_diorite": "pale_oak_trapdoor", "deepslate_bricks": "dark_oak_trapdoor"}, "source": "ESTIMATE (compare render)", "note": "trapdoor per stack block (the block under the campfire); any other block takes role chimney_trapdoor"},
+    "_trapdoors": "Vanilla has no stone trapdoor; iron_trapdoor is out (it only stays open while powered by redstone). Hand-openable candidates compared on stone-brick, deepslate-brick and diorite stacks: pale_oak_trapdoor (near-white grey, Minecraft 1.21.4+) reads closest to grey stone and to diorite; waxed weathered / oxidized copper trapdoors (1.21+, waxed so they keep their colour) read clearly green and their slots show the fire; spruce and dark oak are brown. Deepslate bricks take dark_oak_trapdoor, the nearest in tone (alternatives: spruce_trapdoor, waxed_oxidized_copper_trapdoor). On a game older than 1.21.4 use spruce_trapdoor instead of pale oak."
+  },
+
+  "forms": {
+    "gate": {
+      "default": "twin_tower_gatehouse",
+      "options": {
+        "twin_tower_gatehouse": {
+          "width": {"value": 12, "source": "DERIVED", "note": "even, for the 4-wide passage centred between two blocks; = the plot's 12-wide usable area"},
+          "depth": {"value": 7, "source": "ESTIMATE", "note": "body depth into the ward"},
+          "front": {"value": -1, "source": "spec", "note": "body front 1 row outside the curtain's field face"},
+          "tower_project": {"value": 3, "source": "spec", "note": "flanking towers project 3 outside the field face"},
+          "tower_width": {"value": 3, "source": "ESTIMATE"},
+          "storeys": {"value": 2, "source": "agreed"},
+          "tower_up_storeys": {"value": 1, "source": "ESTIMATE", "note": "towers one storey taller than the body"},
+          "opening_width": {"value": 4, "source": "USER (v2)", "note": "gate opening 4 wide"},
+          "opening_height": {"value": null, "note": "null = storey_clear (4)"}
+        },
+        "plain_arch": {
+          "width": {"value": 8, "source": "ESTIMATE", "note": "stretch of curtain the arch owns"},
+          "opening_width": {"value": 4, "source": "USER (v2)"},
+          "opening_height": {"value": null, "note": "null = storey_clear (4)"}
+        },
+        "barbican": {
+          "_note": "NEW DESIGN (proposal): outer gate work in front of an arch in the curtain",
+          "width": {"value": 12, "source": "PROPOSAL", "note": "= the plot's usable width, side walls 4 thick round a 4-wide passage"},
+          "opening_width": {"value": 4, "source": "USER (v2)"},
+          "opening_height": {"value": null, "note": "null = storey_clear (4)"},
+          "project": {"value": 9, "source": "PROPOSAL", "note": "reaches 9 past the field face"},
+          "gate_depth": {"value": 4, "source": "PROPOSAL", "note": "outer gate block 4 deep"},
+          "storeys": {"value": 2, "source": "PROPOSAL", "note": "deck at g + 12, level with the gatehouse body"}
+        }
+      }
+    },
+    "curtain": {
+      "default": "walk_parapet",
+      "options": {"walk_parapet": {}},
+      "_options": "the curtain's sizes are the style's wall standard (proportions); field-face texture features (castlekit/forms/curtain_walk.py FEATURES) are off unless a building spec or variant switches them on"
+    },
+    "corner_tower": {
+      "default": "square_corner",
+      "options": {
+        "square_corner": {
+          "inn": {"value": 5, "source": "CODE", "note": "vision.py CORNER_INN = 8 // 2 + 2 - 1: inner face 1 proud of the curtain's inner face"},
+          "proj": {"value": 2, "source": "CODE", "note": "vision.py CORNER_PROJ = 8 // 2 - 2: projects 2 past both field faces"},
+          "storeys": {"value": 2, "source": "ESTIMATE", "note": "kit TOWER_STOREYS: walls to g + 11, deck at g + 12"},
+          "ground_door": {"value": true, "source": "CODE", "note": "vision.py TOWER_GROUND_DOOR"}
+        }
+      }
+    },
+    "wall_tower": {
+      "default": "seam_tower",
+      "options": {
+        "seam_tower": {
+          "width": {"value": 4, "source": "ESTIMATE", "note": "4 wide = the lane it closes (2 + 2 borders)"},
+          "proj": {"value": 2, "source": "ESTIMATE", "note": "projects 2 past the field face, like the corner towers"},
+          "storeys": {"value": 2, "source": "ESTIMATE", "note": "deck at g + 12"}
+        }
+      }
+    },
+    "tower_house": {
+      "default": "crow_stepped",
+      "options": {
+        "crow_stepped": {
+          "offset": {"value": [4, 3], "source": "ESTIMATE", "note": "kit TOWER_OFF: the tower's corner inside its plot (x, z)"},
+          "width": {"value": 8, "source": "ESTIMATE", "note": "kit TALL W"},
+          "depth": {"value": 10, "source": "ESTIMATE", "note": "kit TALL D"},
+          "storeys": {"value": 4, "source": "agreed", "note": "kit TALL: 24 wall rows"},
+          "axis": {"value": "z", "source": "ESTIMATE", "note": "ridge direction"},
+          "turrets": {"value": ["fl", "fr", "bl"], "source": "ESTIMATE", "note": "corbelled turrets on these corners"},
+          "door": {"value": "-z", "source": "CODE", "note": "'-z' front, centred; '-x' left side wall, front half"},
+          "turret": {"value": 3, "source": "ESTIMATE", "note": "turret 3 x 3"},
+          "turret_h": {"value": 6, "source": "ESTIMATE", "note": "turret walls, rows from wall head - 3"},
+          "crown_rows": {"value": 2, "source": "agreed", "note": "crown = top 2 wall rows = the garret floor slab"},
+          "quoin_rows": {"value": 3, "source": "ESTIMATE", "note": "rows per quoin stone: half a storey"},
+          "chimney_w": {"value": 2, "source": "agreed", "note": "stack 1 x 2 over the breast in the +x wall"}
+        }
+      }
+    },
+    "hall": {
+      "default": "great_hall",
+      "options": {
+        "great_hall": {
+          "offset": {"value": [1, 1], "source": "CODE", "note": "kit.great_hall: corner at cell + 1"},
+          "length": {"value": 13, "source": "ESTIMATE", "note": "kit HALL_L (x)"},
+          "depth": {"value": 8, "source": "ESTIMATE", "note": "kit HALL_D (z)"},
+          "storeys": {"value": 2, "source": "agreed", "note": "one double-height storey, 12 wall rows"},
+          "windows": {"value": [2, 6, 10], "source": "ESTIMATE", "note": "window x offsets from the hall corner"},
+          "win_y": {"value": 2, "source": "ESTIMATE", "note": "tall windows from g + 2"},
+          "win_h": {"value": 7, "source": "ESTIMATE", "note": "7 rows of glass, head at g + 9"},
+          "buttresses": {"value": [0, 4, 8, 12], "source": "ESTIMATE", "note": "buttress x offsets, front and back"},
+          "buttress_h": {"value": 8, "source": "ESTIMATE", "note": "buttress rows (stair cap on top)"},
+          "chimney_x": {"value": 4, "source": "USER (interiors thread)", "note": "west stack over the fire at local x 5"},
+          "door": {"value": "+x", "source": "CODE", "note": "the gable with the double door"}
+        }
+      }
+    },
+    "plaza": {
+      "default": "fountain",
+      "options": {
+        "fountain": {
+          "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border)"},
+          "basin": {"value": [5, 10], "source": "ESTIMATE", "note": "basin 6 x 6, corners cut"},
+          "pedestal": {"value": [7, 8], "source": "ESTIMATE", "note": "2 x 2 pedestal, 3 high, upper bowl 4 x 4"},
+          "benches": {"value": [[2, 6, "-x"], [2, 7, "-x"], [2, 8, "-x"], [2, 9, "-x"],
+                                [13, 6, "+x"], [13, 7, "+x"], [13, 8, "+x"], [13, 9, "+x"],
+                                [6, 13, "+z"], [7, 13, "+z"], [8, 13, "+z"], [9, 13, "+z"]],
+                      "source": "ESTIMATE", "note": "stair benches on 3 sides facing the fountain"},
+          "planters": {"value": [[2, 2], [12, 2], [2, 12], [12, 12]], "source": "ESTIMATE", "note": "2 x 2 raised flower beds"},
+          "posts": {"value": [[2, 4], [13, 4], [2, 11], [13, 11]], "source": "ESTIMATE", "note": "lantern posts"},
+          "flowers": {"value": ["poppy", "dandelion", "cornflower", "allium"], "source": "ESTIMATE"}
+        }
+      }
+    },
+    "open_plot": {
+      "default": "staked",
+      "options": {
+        "staked": {
+          "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border)"},
+          "stake_h": {"value": 2, "source": "ESTIMATE", "note": "cosmetic: corner stakes this high"}
+        }
+      }
+    },
+    "court": {
+      "default": "gate_court",
+      "options": {
+        "gate_court": {
+          "posts": {"value": [[3, 5], [12, 5], [3, 12], [12, 12]], "source": "ESTIMATE", "note": "lantern posts, symmetric about the gate (v2)"},
+          "stores": {"value": [[2, 8, ["Bh", "hb", "B."]], [12, 8, ["bB", "hH"]]], "source": "ESTIMATE", "note": "yard stores: h hay, H hay x 2, b barrel, B barrel x 2"},
+          "rail": {"value": [[3, 13], [4, 13], [5, 13]], "source": "ESTIMATE", "note": "hitching rail"},
+          "route": {"value": [6, 4, 4, 12], "source": "DERIVED", "note": "x 6..9 = the 4-wide passage, from behind the gatehouse (local z 4) to the lane (z 12)"}
+        }
+      }
+    },
+    "stable": {
+      "default": "stable_paddock",
+      "options": {
+        "stable_paddock": {
+          "range_x": {"value": [2, 13], "source": "ESTIMATE", "note": "range 12 long, the module's full usable width"},
+          "range_z": {"value": [25, 29], "source": "ESTIMATE", "note": "5 deep: front post row z 25, back wall on the back plot's last usable row"},
+          "stalls": {"value": 3, "source": "USER", "note": "3 or 4 stalls, relatively small -> 3"},
+          "stall_width": {"value": 2, "source": "ESTIMATE", "note": "stalls 2 wide x 3 deep clear (a horse is 1.4 wide)"},
+          "tack_width": {"value": 1, "source": "ESTIMATE", "note": "tack bay 1 wide at the -x end, then a plank partition"},
+          "wall_h": {"value": 4, "source": "ESTIMATE", "note": "walls to g + 4 over the base course"},
+          "loft_y": {"value": 3, "source": "ESTIMATE", "note": "loft floor at g + 3: 3 clear in the stalls (a horse is 1.6 tall)"},
+          "eave_front": {"value": 1, "source": "ESTIMATE", "note": "front eave 1 out over the stall gates"},
+          "paddock": {
+            "z0": {"value": 4, "source": "ESTIMATE", "note": "front fence row; z 2..3 stay clear for the path from the corner tower's door"},
+            "gate_z": {"value": [9, 10], "source": "ESTIMATE", "note": "2-wide gate in the -x fence onto the lane"},
+            "trough": {"value": [[13, 14], [13, 15], [13, 16]], "source": "ESTIMATE", "note": "cauldron trough against the curtain side"},
+            "rack": {"value": [5, 7, 5], "source": "ESTIMATE", "note": "hay rack x 5..7 on the front fence (z 5)"},
+            "trees": {"value": [[6, 17, 3], [10, 9, 5]], "source": "ESTIMATE", "note": "(x, z, seed) shade oaks"},
+            "horses": {"value": [[4, 13, "+z"], [9, 21, "-x"], [11, 15, "+x"]], "source": "ESTIMATE"},
+            "stall_horses": {"value": [0, 2], "source": "ESTIMATE", "note": "stalls with a horse in"},
+            "worn": {"value": 11, "source": "ESTIMATE", "note": "coarse dirt every n-th cell (grazed ground)"}
+          }
+        }
+      }
+    }
+  }
+}
