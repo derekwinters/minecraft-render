@@ -882,6 +882,23 @@ on a multi-plot side) and y is relative to g.
 | Path | dirt path from the foot of the castle ramp east along z 2..3, north at x 74..75, east along z 26..27 between the rows; spurs to the openings; lantern posts every 8 |
 | Floors | grass; podzol in the giant spruce grove; coarse dirt patches in the dark oak grove; 2 x 2 squares levelled with dirt to their highest block |
 
+## Standalone builds (outside the ward)
+
+### Cliffside dock and boathouse (`scenes/cliff-dock/`, branch `build/cliff-dock`)
+
+Not part of the castle. On a small cliff in front of the castle, a little away.
+greymantle style (castlekit roles, Canvas and parts). Cliff 7 high (USER); every
+other size is an ESTIMATE (see `scenes/cliff-dock/README.md` and the tagged
+constants in `dock.py`).
+
+| Item | Value |
+|---|---|
+| Site | water surface y=63 (parameter), clifftop y=70; x runs along the face, z into the cliff, z 0 = face |
+| Stairway | open notch cut into the face, 2 wide, parapet wall on the face; 3 flights of 2 stairs, 2 landings of 2, rise 6, descends toward +x from x=11 to a 3-high foot tunnel (x 21..22) |
+| Dock | spruce deck y=63 on piles; walkway 3 wide x 46 long along the cliff foot; **4 slips**, 3 wide x 9 long, between 5 finger piers 2 wide; mooring posts and lanterns; block-hull boats in slips 1 and 3 |
+| Boathouse | 9 x 7 on the clifftop at the stair head: cobble + stone-brick base (3 rows), 2 timber rows, deepslate-tile gable roof (ridge y=79), door facing the stair head, 3-wide loading bay, hoist arm and chain over the cliff edge |
+| Files | renders `out/cliff_dock_*.png`, `cliff_dock.litematic`, `.nbt` tiles, `cliff_dock_viewer.html`, 12810 blocks incl. cliff and water context |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are
