@@ -264,6 +264,52 @@
           }
         }
       }
+    },
+    "lava_house": {
+      "default": "cauldron_hall",
+      "options": {
+        "cauldron_hall": {
+          "_note": "the lava supply (lava_house.md, rev. 4) moved into the ward tooling. Drawn in the form's own frame (door in the z 2 wall, stair and vent at the back) and turned by `turn` quarter turns into the plot frame (x, z from the plot's -x / -z corner, y 0 = walking level). Sources: USER = stated by the user; AGREED = the shared 6-row standard; ESTIMATE = proposal in lava_house.md or this port",
+          "plot": {"value": 16, "source": "USER", "note": "plots are 16 x 16"},
+          "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border)"},
+          "body_x": {"value": [2, 13], "source": "ESTIMATE", "note": "12 x 12 body, 1-thick walls, fills the usable area (interior 3..12 holds the 10-wide cauldron hall)"},
+          "body_z": {"value": [2, 13], "source": "ESTIMATE"},
+          "turn": {"value": 3, "source": "ESTIMATE", "note": "quarter turns clockwise from above: 3 puts the door on the plot's -x (west, ward) side and the heat-vent stack on the +x side, toward the curtain; the field-side curtain stands against the back wall"},
+          "storeys": {"value": 2, "source": "ESTIMATE", "note": "ground + upper (6-row standard: walls y 0..11, upper floor y 6)"},
+          "roof_overhang": {"value": 0, "source": "ESTIMATE", "note": "flush hipped roof, as the gatehouse"},
+          "rows_x": {"value": [[4, 5], [10, 11]], "source": "USER", "note": "two 2-wide cauldron rows"},
+          "row_z": {"value": [3, 7], "source": "USER", "note": "5 long: 2 rows x 2 wide x 5 long = 20 cauldrons (about 15-20 sources)"},
+          "aisle_c": {"value": [6, 9], "source": "USER", "note": "central aisle 4 wide from the door; west aisle x 3 and east aisle x 12 are 1 wide"},
+          "cauldron_y": {"value": 0, "source": "USER", "note": "rev. 4: cauldron on the ground floor"},
+          "drip_y": {"value": 1, "source": "USER", "note": "ONE pointed dripstone, hanging, right on the cauldron"},
+          "root_y": {"value": 2, "source": "USER", "note": "dripstone block, the root / safety block"},
+          "lava_y": {"value": 3, "source": "USER", "note": "lava source, top clear row of the ground storey"},
+          "drip_reach": {"value": 10, "source": "USER", "note": "Bedrock rule: cauldron at most 10 blocks below the tip"},
+          "hole_y": {"value": [4, 5], "source": "USER", "note": "viewing hole through both upper-slab rows over each lava strip, railed upstairs"},
+          "curb": {"value": "polished_deepslate", "source": "ESTIMATE", "note": "1-block curb round each strip at y 3, dark against the lava and distinct from the dripstone roots (28 blocks)"},
+          "fill_rule": {"value": [2, 3, 4, 2], "source": "ESTIMATE", "note": "(a, b, mod, lt): the cauldron at (x, z) is drawn full when (a x + b z) mod `mod` < lt (about half; they fill at random)"},
+          "door_x": {"value": [7, 8], "source": "AGREED", "note": "front door at local 7..8, centred"},
+          "door_h": {"value": 3, "source": "AGREED", "note": "iron double door 2 + iron-bar transom, chiseled lintel at y 3"},
+          "door_lamps": {"value": [6, 9], "source": "ESTIMATE", "note": "lanterns hung from stair brackets at y 5 either side of the door (the border is the ward's lane, nothing may stand there below y 4; replaces the lantern posts of lava_house.md)"},
+          "lamp_bracket_y": {"value": 5, "source": "ESTIMATE", "note": "bracket row of the door lanterns (the lantern hangs at y 4)"},
+          "ground_win_z": {"value": [5, 10], "source": "ESTIMATE", "note": "ground windows in both side walls: by the rows, in the back room (iron bars, y 1..2)"},
+          "up_win_side": {"value": [[4, 6], [10, 11]], "source": "ESTIMATE", "note": "upper windows per side wall: 3-wide by the hole, 2-wide over the back room (y 7..8, chiseled lintel y 9)"},
+          "up_win_fb": {"value": [7, 8], "source": "ESTIMATE", "note": "upper windows in the front and back walls over the walkway / stairwell"},
+          "stair_x0": {"value": 4, "source": "ESTIMATE", "note": "straight 1-wide stair along the back wall (z 12), first tread x 4, 6 rises climbing +x on a dripstone core, arriving upstairs at x 10"},
+          "well_gap": {"value": 1, "source": "USER", "note": "at least 1 solid cell between the stairwell and any hole / lava column"},
+          "lanterns_ground": {"value": [[7, 3, 5], [7, 3, 10]], "source": "ESTIMATE", "note": "(x, y, z) hanging under the upper slab"},
+          "lanterns_upper": {"value": [[7, 9, 5], [7, 9, 10]], "source": "ESTIMATE", "note": "hanging under the roof deck"},
+          "corner_stalag_h": {"value": 2, "source": "ESTIMATE", "note": "2-high stalagmite on each hole corner post"},
+          "bench_ground": {"value": [[3, 9], [3, 10], [12, 9], [12, 10]], "source": "ESTIMATE", "note": "dripstone benches in the free back room"},
+          "bench_upper": {"value": [[3, 10], [3, 11], [12, 10], [12, 11]], "source": "ESTIMATE"},
+          "stalag_ground": {"value": [[12, 12, 2], [12, 11, 1]], "source": "ESTIMATE", "note": "(x, z, height) stalagmites in the free back-east corner"},
+          "stalag_upper": {"value": [[3, 12, 2], [12, 12, 2]], "source": "ESTIMATE", "note": "stalagmites in the free back corners upstairs"},
+          "vent_x": {"value": [7, 8], "source": "ESTIMATE", "note": "heat-vent stack 2 x 1 at the back, over an iron-bar grate in the roof deck; the campfire (ward trapdoor chimney) stands on its first cell"},
+          "vent_z": {"value": 11, "source": "ESTIMATE"},
+          "vent_top": {"value": 18, "source": "ESTIMATE", "note": "stack masonry to y 18; the campfire and its trapdoor ring sit on the cap row y 19"},
+          "fire_range": {"value": 3, "source": "ESTIMATE", "note": "no flammable block within 3 blocks of any lava (checked at build)"}
+        }
+      }
     }
   }
 }

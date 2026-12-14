@@ -63,6 +63,7 @@ REQUIRED = {
     'stable': ('footprint', 'at', 'accents'),
     'plaza': ('footprint', 'at', 'accents'),
     'open_plot': ('footprint', 'at', 'accents'),
+    'lava_house': ('footprint', 'at', 'accents', 'box', 'interior', 'columns', 'vent'),
     'court': ('footprint', 'at', 'accents'),
     'hall': ('footprint', 'top', 'ridge', 'door', 'at', 'accents'),
     'tower_house': ('footprint', 'top', 'ridge', 'door', 'at', 'accents'),
