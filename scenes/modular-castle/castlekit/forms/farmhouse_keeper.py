@@ -38,6 +38,14 @@ KIND = 'farmhouse'
 NAME = 'farmhouse_keeper'
 
 
+def _bed(c, x, y, z, block, facing='+z'):
+    """2-long bed of the literal block id `block`: foot at (x, y, z), head one block
+    toward `facing` (the pillow end)."""
+    dx, dz = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}[facing]
+    c.put_block(x, y, z, block, facing=facing, part='foot')
+    c.put_block(x + dx, y, z + dz, block, facing=facing, part='head')
+
+
 def _box(m):
     x0, z0 = m['offset']
     return x0, x0 + m['width'] - 1, z0, z0 + m['depth'] - 1
@@ -245,7 +253,7 @@ def build(c, m, p):
     c.remove(X(u['wall_ix']), f1 + 1, Z(u['door_iz']))
     c.door(X(u['wall_ix']), f1, Z(u['door_iz']), 'door', facing='-x')
     for bx_, bz_, blk in u['beds']:
-        P.bed(c, X(bx_), f1, Z(bz_), blk, '+z')
+        _bed(c, X(bx_), f1, Z(bz_), blk, '+z')
     pb(u['chest'][0], f1, u['chest'][1], 'chest', facing='-z')
     pb(u['guest_chest'][0], f1, u['guest_chest'][1], 'chest', facing='-z')
     pb(u['lectern'][0], f1, u['lectern'][1], 'lectern', facing='+z')
