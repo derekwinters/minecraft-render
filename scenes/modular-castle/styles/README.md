@@ -11,7 +11,7 @@ ones. Nothing existing has to change.
 
 | layer | where | what it holds |
 |---|---|---|
-| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, plaza, open_plot, court. |
+| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, kitchen, plaza, open_plot, court. |
 | 2. building spec | `buildings/<name>.json` | One building: its type, chosen form, colourway, measurements, per-form measurements, role overrides and optional named variants. |
 | 3. ward / project | `wards/<ward>.json` | The plot grid, which building goes on which plot and wall, the style used, and the world origin (anchor plot -> chunk, walking level -> Y, facing). |
 | 4. style | `styles/<style>.json` | Roles -> blocks, accent families and colourways, weathering mix, shared proportions (storey, walls), and per building type the available forms, the default form and each form's default measurements. |
@@ -129,6 +129,86 @@ nbt, viewer html, json and the placement note, in world coordinates), plus
 a close-up of the front wall, a wall section for each variant and two
 side-by-side sheets, all in `out/`.
 
+## Chimney fires
+
+Every chimney stack drawn by the layered tooling can hold a lit campfire, so
+smoke comes out of the top, inside a housing that hides the campfire so
+only the smoke shows. The style switches it on in its `"chimney"` section
+(greymantle: on, housing `trapdoor`); a building turns it off, or changes
+it, with `"measurements": {"chimney": {"fire": false}}` (or
+`{"housing": "wide"}`).
+
+| option | greymantle | meaning |
+|---|---|---|
+| `fire` | `true` (USER) | a lit campfire (role `chimney_fire`) on the stack's first cell |
+| `housing` | `trapdoor` (USER: "just one trap door row") | `trapdoor`, `wide` or `none`, below |
+| `trapdoors` | stone_bricks / polished_diorite: `pale_oak_trapdoor`, deepslate_bricks: `dark_oak_trapdoor` (ESTIMATE) | `trapdoor` housing: the trapdoor for the stack block under the campfire; any other block takes role `chimney_trapdoor` (greymantle `pale_oak_trapdoor`) |
+| `signal_hay` | `true` (ESTIMATE) | a hay bale (role `chimney_fire_base`) under the campfire: Minecraft's signal fire, a much taller smoke column. `trapdoor`: only where the stack's own blocks hide it on all 4 sides |
+| `fire_depth` | `2` (ESTIMATE) | `wide` / `none`: the campfire is this many rows under the stack's top (cap) row |
+| `facing` | `-z` | which way the campfire's logs face (looks only) |
+
+Housings:
+
+- `trapdoor` (greymantle): ONE row. The campfire takes the cap's place, on
+  the stack's top masonry, with open sky above, and every horizontal
+  neighbour of it that is not a solid block gets an OPEN trapdoor on the
+  same row, its panel against the campfire (Minecraft `open=true`,
+  `half=bottom`, `powered=false`, `waterlogged=false`, `facing` pointing
+  away from the campfire). On a 1 x 2 stack the other cell's cap slab
+  becomes a trapdoor too, so the ring is always 4; a roof stair in the way
+  would become masonry. No trapdoor on any other row. No hay: every
+  greymantle stack is 1 thick, so a hay bale under the campfire would show
+  at the sides (the plain campfire's smoke still rises several blocks).
+  Per chimney: +1 campfire, +4 trapdoors, the cap slab(s) gone; the tall
+  tower house's campfire is at world X 2682 Y 127 Z -185.
+  The panel is a full block tall, so it hides the campfire from the side and
+  from below (from the ground: nothing of it shows); looking DOWN into the
+  ring from above the chimney top the flame tips show (the flames reach
+  the top of the cell).
+- `wide`: the campfire `fire_depth` rows down, the stack's top widened to
+  3 x 3 round the flue. On the rows from the hay (or the campfire without
+  hay) up to the row under the top, each of the 8 cells round the flue that
+  is not already a solid block gets the stack's masonry (`wall`, or a copy
+  of the flue's own block on that row where it is not `wall`, such as an
+  accent band); the top row gets cap slabs round the open flue (a copy of
+  the stack's own cap slab where there is one); every new cell with air
+  under it sits on a corbel of upside-down `trim_stairs` facing back to the
+  stack. A roof stair in the way becomes masonry; solid roof and gable
+  blocks are kept. Hides the fire from every angle. Tall tower house: +21
+  stone bricks, +7 slabs, +7 stairs; great hall, per stack: +24, +8, +8.
+- `none`: the campfire and hay show at the sides of a 1-thick stack.
+
+Trapdoor material: vanilla has no stone trapdoor, and `iron_trapdoor` only
+stays open while redstone powers it, so the trapdoors are hand-openable
+ones matched to the stack: `pale_oak_trapdoor` (near-white grey, Minecraft
+1.21.4+) reads closest to stone bricks and diorite; waxed weathered /
+oxidized copper trapdoors (1.21+) read green and their slots show the fire;
+spruce and dark oak are brown, dark oak the nearest to deepslate. On a game
+older than 1.21.4 set role `chimney_trapdoor` and the `trapdoors` map to
+`spruce_trapdoor`.
+
+Campfire smoke only rises through open space, so every cell above the
+campfire is left empty. The parts are `parts.chimney_stack(c, cells, y0,
+y1, opts)` (the stack, the cap, the fire and its housing) and
+`parts.chimney_fire(c, x, z, top, opts)` (the fire and its housing alone,
+for a form that draws its own stack and cap, `top` being the cap row;
+optional `role`, `cap`, `corbel`, `trapdoor` roles); a form gets `opts`
+from `parts.chimney_opts(p, m)`. The tall and short tower houses (one stack
+each) and the great hall (two stacks) use them.
+
+`check_identity.py` compares with the fires off (`IDENTITY_OVERRIDES`,
+through `castlekit.style.overrides`), because the old builders have none;
+`TestChimneyFire` in `test_castlekit.py` checks, for every housing, the air
+above the campfire to the sky and that nothing changes against the fires
+off except the campfire, the hay, the open cells and the housing's own
+cells; for `wide`, that each flue cell from the hay to the top has all 4
+sides covered; for `trapdoor`, that the campfire stands where the cap was,
+all 4 sides are a solid block or an open trapdoor (the stack's material)
+against it, the new trapdoors are exactly one row at the campfire's Y, and
+any hay is hidden on all 4 sides.
+
+    python scenes/modular-castle/chimney_fire.py   # ward export per housing + renders
+
 ## Add a new ward or project
 
 Create `wards/<ward>.json` with `style`, `grid`, `curtain`, `world` and
@@ -156,6 +236,7 @@ from the ward, so nothing else changes.
 | curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (no variant; the texture variants are new designs) |
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
 | seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
+| kitchen house | `buildings/kitchen_house.json` | kitchen / `kitchen_house_yard` | 789 blocks against `vision_modules.kitchen_house` as `vision.kitchen_module` sets it on plot (1, 2), alone and in the ward (19,072 with pads, ring and lanes); files byte-identical. No deliberate differences. The house's own garden (`rooms.kitchen`, behind the house) is not drawn, as in the old builder |
 | tower houses | `buildings/tall_tower_house.json`, `short_tower_house.json` | tower_house / `crow_stepped` | tall: 1,703 blocks against `kit.tower_house(TALL)`, alone and in the ward (20,058); short: 1,144 / 1,145 (door `-z` / `-x`) against `kit.tower_house(SHORT)` |
 | great hall | `buildings/great_hall.json` | hall / `great_hall` | 866 blocks against `kit.great_hall`, both colourways, door `+x` and `-x` (not placed in the v10 ward) |
 | fountain | `buildings/fountain.json` | plaza / `fountain` | 280 blocks against `vision.fountain_module`, alone and in the ward |
@@ -181,7 +262,7 @@ own frame first (the stable, as `vision_modules.stable_paddock` does).
 
 `check_identity.py --building ward` assembles everything above from the
 ward file (`Ward.assemble()`) and compares it, piece by piece and whole
-(20,746 blocks, files byte-identical), with vision's own builders in
+(23,241 blocks, files byte-identical), with vision's own builders in
 `vision.build()`'s order on level ground.
 
 Still drawn only by the old scripts, which stay unchanged as the references:
@@ -190,11 +271,14 @@ Still drawn only by the old scripts, which stay unchanged as the references:
   stonemason is converted (the `vault_workshop` form carries the vault,
   shell, furnace bank and stair; its fit-out is the `fitout` measurement,
   `FITOUTS` in the form), the blacksmith's is the next entry in `FITOUTS`;
-* the kitchen house (`vision_modules.kitchen_house` on `rooms.kitchen`) and
-  the enchanting tower (`enchant_tower_j11` on `enchant_tower.py`), for the
+* the enchanting tower (`enchant_tower_j11` on `enchant_tower.py`), for the
   same reason;
 * the site outside the ring (hill terrain, ramp, staked push, farm, trees)
   and the yard paths to the kitchen and tower-house doors.
+
+The kitchen house stands on plot (1, 2) in `wards/v10_ward.json` as a
+`standalone` plot building with `weather_alone`, between the tall tower
+house and the stable, as `vision.build()` orders them.
 
 `module_export.py` exports the stable (871 blocks) from vision's builder and
 the stonemason (2,241) from the layered tooling (`--old` for vision's);

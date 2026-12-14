@@ -395,6 +395,18 @@ def ash():
     return done(t)
 
 
+def smoke():
+    """Soft grey smoke puff with a translucent round edge (campfire smoke)."""
+    rng = rng_for('smoke')
+    t = np.zeros((N, N, 4), np.float32)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(xx - 7.5, yy - 7.5) / 7.5
+    t[..., :3] = (205, 203, 200)
+    t[..., :3] += rng.normal(0, 8, (N, N, 1))
+    t[..., 3] = np.clip(1.0 - d, 0, 1) ** 0.8 * 190
+    return done(t)
+
+
 # ---------------------------------------------------------------- misc
 def glass():
     t = solid((210, 232, 240), alpha=50)
@@ -1462,6 +1474,40 @@ def oak_trapdoor():
 
 def dark_oak_trapdoor():
     return trapdoor((72, 47, 24), (38, 24, 12), 'dark_oak_trapdoor')
+
+
+def pale_oak_trapdoor():
+    """Pale oak trapdoor (1.21.4+): near-white grey boards in a frame, drawn
+    solid (no see-through pixels)."""
+    rng = rng_for('pale_oak_trapdoor')
+    t = planks((214, 206, 200), (164, 154, 148), rng, board=4)
+    t[0:2, :, :3] = (174, 164, 158); t[14:16, :, :3] = (174, 164, 158)
+    t[:, 0:2, :3] = (174, 164, 158); t[:, 14:16, :3] = (174, 164, 158)
+    t[7:9, 2:14, :3] = (184, 174, 168)
+    return done(t)
+
+
+def _copper_trapdoor(base, dark, spots, name):
+    """Copper trapdoor (1.21+): riveted plate frame with four small slots."""
+    rng = rng_for(name)
+    t = blobs(base, spots, rng, count=8, rmin=1, rmax=2.5)
+    noise(t, rng, 4)
+    t[0:2, :, :3] = dark; t[14:16, :, :3] = dark
+    t[:, 0:2, :3] = dark; t[:, 14:16, :3] = dark
+    t[7:9, :, :3] = dark; t[:, 7:9, :3] = dark
+    for r, c in ((3, 3), (3, 10), (10, 3), (10, 10)):
+        t[r:r + 3, c:c + 3, 3] = 0
+    return done(t)
+
+
+def weathered_copper_trapdoor():
+    return _copper_trapdoor((108, 150, 112), (72, 104, 78),
+                            [(96, 160, 128), (150, 120, 84)], 'weathered_copper_trapdoor')
+
+
+def oxidized_copper_trapdoor():
+    return _copper_trapdoor((82, 162, 132), (52, 116, 94),
+                            [(96, 176, 146), (70, 140, 116)], 'oxidized_copper_trapdoor')
 
 
 def cauldron():

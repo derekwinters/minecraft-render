@@ -125,7 +125,7 @@ block('torch', {'all': T.stick, 'flame': T.flame}, shape='torch', opaque=False,
       emissive=2.2, glow=FIRE)
 block('lantern', {'all': T.lantern_body, 'cap': T.iron_dark}, shape='lantern',
       opaque=False, emissive=1.2, glow=FIRE)
-block('campfire', {'all': T.log_side, 'ash': T.ash, 'flame': T.flame}, shape='campfire',
+block('campfire', {'all': T.log_side, 'ash': T.ash, 'flame': T.flame, 'smoke': T.smoke}, shape='campfire',
       opaque=False, emissive=1.6, glow=FIRE)
 
 # --------------------------------------------------------------- other
@@ -371,6 +371,13 @@ block('oak_fence_gate', T.oak_planks, shape='fence_gate', opaque=False)
 block('spruce_fence_gate', T.spruce_planks, shape='fence_gate', opaque=False)
 block('oak_trapdoor', T.oak_trapdoor, shape='trapdoor', opaque=False)
 block('dark_oak_trapdoor', T.dark_oak_trapdoor, shape='trapdoor', opaque=False)
+block('pale_oak_trapdoor', T.pale_oak_trapdoor, shape='trapdoor', opaque=False)
+block('weathered_copper_trapdoor', T.weathered_copper_trapdoor, shape='trapdoor', opaque=False)
+block('waxed_weathered_copper_trapdoor', T.weathered_copper_trapdoor, shape='trapdoor',
+      opaque=False)                                         # waxed: keeps its colour
+block('oxidized_copper_trapdoor', T.oxidized_copper_trapdoor, shape='trapdoor', opaque=False)
+block('waxed_oxidized_copper_trapdoor', T.oxidized_copper_trapdoor, shape='trapdoor',
+      opaque=False)
 block('water_cauldron', {'side': T.cauldron_side, 'inner': T.cauldron_inner, 'water': T.water},
       shape='cauldron', opaque=False)                       # full by default
 block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
