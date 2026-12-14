@@ -48,7 +48,8 @@ DEFAULT_BRANCHES = [
 CHUNK = 16
 QUARTERS = {'N': 0, 'E': 1, 'S': 2, 'W': 3}
 SPEC_NOTE = {'gate_court': 'gate court', 'fountain': 'courtyard fountain',
-             'open_plot': 'open plot', 'stable': 'stable (2 plots)'}
+             'open_plot': 'open plot', 'stable': 'stable (2 plots)',
+             'food_farm': 'food farm (placeholder)', 'animal_farm': 'animal farm (placeholder)'}
 
 
 # ----------------------------------------------------------------- loading
@@ -82,7 +83,7 @@ def deep_merge(a, b):
     return b
 
 
-def overlay(ward, layer, label, only_new=None):
+def overlay(ward, layer, label, only_new=None, unplaced=()):
     """Merge `layer` (a cleaned ward dict) into `ward`. only_new: the base's
     buildings by id; layer entries whose id exists in the base are skipped."""
     rest = {k: v for k, v in layer.items() if k != 'buildings'}
@@ -90,8 +91,10 @@ def overlay(ward, layer, label, only_new=None):
         ward.update(deep_merge({k: v for k, v in ward.items() if k != 'buildings'}, rest))
     bl = ward['buildings']
     for b in layer.get('buildings', []):
-        if only_new is not None and b['id'] in only_new:
+        if (only_new is not None and b['id'] in only_new) or b['id'] in unplaced:
             continue
+        if only_new is not None and b.get('spec') == 'open_plot':
+            continue                  # a branch's free plots are stale: the base file owns the free plots
         b = dict(b, _from=label)
         if 'plots' in b:                       # replaces any other building on its plots
             claimed = {tuple(q) for q in b['plots']}
@@ -119,10 +122,11 @@ def load(files, branches):
             ward = dict(layer, buildings=[dict(b, _from=label) for b in layer['buildings']])
             base_ids = {b['id']: b for b in layer['buildings']}
         else:
-            overlay(ward, layer, label)
+            overlay(ward, layer, label, unplaced=set(ward.get('unplaced', [])))
     for br in branches:
         overlay(ward, read_branch(br), br.replace('origin/claude/', '').replace('origin/', ''),
-                only_new=base_ids if base_ids is not None else {})
+                only_new=base_ids if base_ids is not None else {},
+                unplaced=set(ward.get('unplaced', [])))
     return ward
 
 
@@ -334,6 +338,8 @@ def header(d, geo, files_desc):
     gb = geo.grid_box
     L = ['WARD MAP  style=%s' % d.get('style'), 'sources (later overlays earlier):'] + \
         ['  ' + f for f in files_desc]
+    if d.get('unplaced'):
+        L.append('UNPLACED (dropped from the map): ' + ', '.join(d['unplaced']))
     for o in d.get('_replaced', []):
         L.append('  overlay: %s replaced %s (from %s)' % o)
     L += ['',
