@@ -15,11 +15,16 @@ The interior only adds blocks inside the walls, opens the knee wall behind each 
 window (hidden from outside) and digs the basement under the plot.
 
 The settled requirements (USER, Dec 2026) and how they are met:
-  * all storage in a BASEMENT reached by real stairs, no ladders: the current farmhouse's
-    whole program (two copper-golem sorter cells with 7 labelled chests each, seed store,
-    tool store and tool racks, compost bay, feed store) in a 8 x 10 cellar under the house,
-    the porch and the grass ring (x 3..10, z 3..12 inside), reached by a straight cellar
-    stair of 7 steps;
+  * all storage in a BASEMENT reached by real stairs, no ladders, built like the castle's
+    other storage cellars (USER: "Basement storage should look [like the] others. One section,
+    not two, with the iron door entrance. Double chests along the walls"): the golem cellar's
+    "one room" model in a 8 x 10 cellar under the house, the porch and the grass ring (x 3..10,
+    z 3..12 inside). The straight cellar stair of 7 steps runs down a vestibule along the east
+    wall; ONE iron door (a button each side) at its foot opens into the one storage room: 14
+    labelled double chests 2 high along the walls (crops and seeds on the west wall, animal
+    products on the east, pumpkin seeds and paper on the back), frames on a band, corner
+    pillars, a copper input chest and a golem for each wall, the compost bay on the front
+    wall, the tool barrel and racks and the feed store in the back corners;
   * main level decorative and functional: kitchen run (sink, smoker, furnace, crafting
     table), the hearth in the existing chimney, a dining table with three chairs;
   * three beds upstairs in the half storey, under the dormers, reached by a straight
@@ -30,7 +35,7 @@ The settled requirements (USER, Dec 2026) and how they are met:
 The two stairs share the back row (z 10): the main stair climbs east along the back wall,
 from beside the dining table to the upper landing in the south-east corner (x 10, z 10);
 the cellar stair starts under that landing, past the main stair's tall end, and runs down
-toward the front along the east wall (x 10) into the basement hall under the porch.
+toward the front along the east wall (x 10) to the iron door under the porch.
 
 Frame: the plot's (exterior_kit / ranch_kit): x 0..15 west -> east, z 0..15 north (front,
 -z) -> south, y 0 = the yard's walking level (grass top; grass blocks at y -1). Inclusive
@@ -47,6 +52,7 @@ import exterior_studies as S                             # noqa: E402
 import cottage_palettes as CP                            # noqa: E402
 import ranch_kit as K                                    # noqa: E402
 from castlekit import parts as P                         # noqa: E402
+import golem_house as GH                                 # noqa: E402
 
 # ---------------------------------------------------------------- the two kit designs
 DESIGNS = {                  # USER (approved): palette key in cottage_palettes.OPTIONS
@@ -109,59 +115,86 @@ UP_TABLE = (5, 9)            # bedside table with a candle
 UP_LAMPS = [(7, 8), (10, 9)]             # lanterns hung under the roof (y 9)
 
 # ---------------------------------------------------------------- basement (all PROPOSAL)
-CELLAR = (2, 11, 2, 13)      # PROPOSAL: outer walls x 2..11, z 2..13: inside x 3..10, z 3..12
-                             # (8 x 10), under the house, the porch and the front and back grass
-                             # ring; the east wall is under the house's east wall. Inside the
+# USER (Derek, Dec 2026): "Basement storage should look [like the] others. One section, not
+# two, with the iron door entrance. Double chests along the walls." The house style is the
+# castle's golem cellar, "model one room" (GOLEM_VARIANTS.md; golem_house.u1_room, the
+# stonemason's vault castlekit/forms/workshop_vault._vault_room): one room behind ONE iron door
+# off the stair vestibule, a button each side; double-chest columns along the walls, stopped
+# short of the corners by L-pillars; the item frames on a frame band 2 rows over the floor
+# (left cell = lower chest, right cell = upper chest); a cornice course over the band; one
+# copper input chest and one golem per bay, in front of its own wall; lanterns hung from the
+# cornice row; walk 4 clear rows on a 2-thick floor under a 2-thick ceiling (as B here).
+CELLAR = (2, 11, 2, 13)      # PROPOSAL (unchanged): outer walls x 2..11, z 2..13: inside x 3..10,
+                             # z 3..12 (8 x 10), under the house, the porch and the front and back
+                             # grass ring; the east wall is under the house's east wall. Inside the
                              # plot's usable 12 x 12 (x, z 2..13): the lanes are untouched
-PARTITION_Z = 7              # PROPOSAL: wall closing the two sorter cells (z 8..12) from the hall
-CELL_DIVIDER_X = 6           # PROPOSAL: 1-thick wall between the cells (3 x 5 inside each)
-SORTER = [                   # PROPOSAL: the current farmhouse's two sorter cells and their items
-    dict(id='crops', title='Crops and seeds', door=3, button=4, copper=5, golem=(4, 10),
-         chests=[(3, 12, '-z', 'wheat'), (4, 12, '-z', 'carrot'), (5, 12, '-z', 'potato'),
-                 (3, 11, '+x', 'beetroot'), (3, 10, '+x', 'wheat_seeds'),
-                 (3, 9, '+x', 'beetroot_seeds'), (5, 11, '-x', 'pumpkin_seeds')]),
-    dict(id='animal', title='Animal products', door=9, button=8, copper=7, golem=(8, 10),
-         chests=[(7, 12, '-z', 'egg'), (8, 12, '-z', 'feather'), (9, 12, '-z', 'leather'),
-                 (9, 11, '-x', 'wool_white'), (9, 10, '-x', 'raw_meat'),
-                 (9, 9, '-x', 'raw_chicken'), (7, 11, '+x', 'paper')]),
+VEST_WALL_X = CELLAR_X - 1   # HOUSE STYLE (the model's vestibule wall): 1-thick wall x 9, z 3..12,
+                             # between the stair (x 10, along the east ring) and the room
+ROOM = (CELLAR[0] + 1, VEST_WALL_X - 1, CELLAR[2] + 1, CELLAR[3] - 1)   # DERIVED: x 3..8, z 3..12
+                             # (6 x 10), the ONE storage room
+IRON_DOOR = (VEST_WALL_X, CELLAR[2] + 1)   # HOUSE STYLE: the iron door (9, 3), beside the stair's
+                             # foot (10, 3); you step through onto (8, 3)
+BAND_UP = GH.BAND_UP         # HOUSE STYLE (golem_house): frame band at floor + 2 (y -4)
+CORNICE_UP = GH.CORNICE_UP   # HOUSE STYLE (golem_house): cornice course at floor + 3 (y -3)
+CHEST_HIGH = 2               # HOUSE STYLE (the model's 2-high version): chests at y -6 and -5, a
+                             # golem on the floor reaches both. (3 high needs a sunken strip and
+                             # spacers cost a column per long wall: too much for a 6-wide room)
+SPACER = False               # HOUSE STYLE option (USER "may even want" spacers): off here, see above
+PILLARS = [(3, 3), (3, 12), (4, 12), (8, 12)]  # HOUSE STYLE: corner L-pillars (trim, y -6..-3);
+                             # their other arms are stores: (4, 3) the compost column, (3, 4) the
+                             # crops copper chest, (3, 11) the tool barrel, (8, 11) the feed barrels,
+                             # (7, 12) the hay stack. The front-east corner is the door landing
+BAYS = [                     # PROPOSAL: one bay per long wall, the farmhouse's two sorted groups
+    dict(id='crops', title='Crops and seeds', wall='-x', face='+x',
+         run=[(3, z) for z in range(5, 11)], copper=(3, 4), copper_face='+x', golem=(4, 4), sign='wheat',
+         items=['wheat', 'carrot', 'potato', 'beetroot', 'wheat_seeds', 'beetroot_seeds']),
+    dict(id='animal', title='Animal products', wall='+x', face='-x',
+         run=[(8, z) for z in range(5, 11)], copper=(8, 4), copper_face='-x', golem=(7, 4), sign='egg',
+         items=['egg', 'feather', 'leather', 'wool_white', 'raw_meat', 'raw_chicken']),
 ]
-SEED_STORE = dict(           # PROPOSAL: seed chests on the hall's west wall, seed barrels in the
-    chests=[(3, 4, '+x', 'wheat_seeds'), (3, 5, '+x', 'beetroot_seeds')],   # front corner
-    barrels=[(3, 3, 'pumpkin_seeds'), (4, 3, 'potato')])
-TOOL_STORE = dict(chest=(5, 3, '+z', 'shears'),     # PROPOSAL: tool chest and racks (item frames)
-                  racks=[(3, ('axe', 'shovel')), (4, ('pickaxe', 'shovel')),
-                         (5, ('axe', 'hoe')), (7, ('hoe', 'pickaxe'))])
-COMPOST = dict(columns=(6, 8), chest=7, z=3)   # PROPOSAL: barrel > hopper > composter > hopper
-                                               # into the bone meal chest, front wall
-FEED = dict(barrels=(9, 4, ('wheat', 'bone_meal')), hay=(9, 5, 2))   # PROPOSAL: two stacked barrels,
-                                               # a 2-high hay stack, beside the foot of the stair
-CELLAR_LAMPS = [(5, 5), (8, 5)]                # PROPOSAL: hall lanterns (each cell has one too)
-BUTTON = K.BUTTON
+BACK_RUN = dict(wall='+z', face='-z', run=[(5, 12), (6, 12)],    # PROPOSAL: the back wall's column:
+                items=['pumpkin_seeds', 'paper'])   # each bay's 7th item (crops below, animals above)
+COMPOST = dict(columns=(4, 6), chest=5, z=3)   # PROPOSAL: front wall: barrel > hopper > composter >
+                             # hopper into the bone meal chest (5, 3); (7, 3) stays clear, the way
+                             # in from the door landing
+TOOL_STORE = dict(barrel=(3, 11, 'shears'),    # PROPOSAL: tool barrel (golems ignore barrels) with
+                  racks=[((3, 11), '-x', ('axe', 'shovel')),   # a rack of frames on the band and
+                         ((4, 11), '+z', ('pickaxe', 'hoe'))])  # cornice over it, one on the pillar
+FEED = dict(barrels=(8, 11, ('wheat', 'bone_meal')), hay=(7, 12, 2))   # PROPOSAL: two stacked
+                             # barrels (frame on the lid) and a 2-high hay stack in the back corner
+CELLAR_LAMPS = [(5, 6), (6, 9)]                # PROPOSAL: lanterns hung at the cornice row
+VEST_LAMP = (CELLAR_X, CELLAR[2] + 1)          # PROPOSAL: lantern over the stair's foot (y -3)
+BUTTON = K.BUTTON            # HOUSE STYLE: polished blackstone (golems press copper buttons only)
 
 # ---------------------------------------------------------------- interior materials per design
 INTERIORS = {
     # PROPOSAL: warm oak floors and dark-oak furniture against the spruce walls, spruce stairs,
-    # red rugs; brick hearth (its chimney); mud-brick cellar (its plinth) with spruce boards
+    # red rugs; brick hearth (its chimney); mud-brick cellar (its plinth) with spruce boards,
+    # a packed-mud frame band and spruce-log pillars and cornice (the vault's band and trim)
     'base': dict(floor='oak_planks', subfloor='spruce_planks', loft='oak_planks',
                  chair='dark_oak_stairs', table='dark_oak_slab', rail='oak_fence',
                  tread='spruce_stairs', carpet='red_carpet',
                  beds=('red_bed', 'blue_bed', 'red_bed'), hearth='bricks',
                  cellar_wall='mud_bricks', cellar_base='packed_mud', cellar_floor='spruce_planks',
                  cellar_slab='packed_mud', cellar_ceiling='spruce_planks', fill='mud_bricks',
+                 cellar_band='packed_mud', cellar_trim='spruce_log',
                  summary='Oak floors, dark-oak table and chairs, spruce stairs, red rugs, red and '
-                         'blue beds; mud-brick cellar with spruce floor and ceiling'),
+                         'blue beds; mud-brick cellar with spruce floor, ceiling, posts and '
+                         'cornice'),
     # PROPOSAL: spruce floors (its spruce porch deck), pale-oak furniture and rails, dark-oak
     # stairs (its roof and door), green rugs (its green shutters), white and green beds;
-    # red-brick hearth and cellar (its plinth and chimney) with pale-oak ceiling
+    # red-brick hearth and cellar (its plinth and chimney) with pale-oak ceiling and frame band,
+    # dark-oak log pillars and cornice (its roof)
     'a': dict(floor='spruce_planks', subfloor='spruce_planks', loft='spruce_planks',
               chair='pale_oak_stairs', table='pale_oak_slab', rail='pale_oak_fence',
               tread='dark_oak_stairs', carpet='green_carpet',
               beds=('white_bed', 'green_bed', 'white_bed'), hearth='bricks',
               cellar_wall='bricks', cellar_base='bricks', cellar_floor='spruce_planks',
               cellar_slab='bricks', cellar_ceiling='pale_oak_planks', fill='bricks',
+              cellar_band='pale_oak_planks', cellar_trim='dark_oak_log',
               summary='Spruce floors, pale-oak table, chairs and rails, dark-oak stairs, green '
-                      'rugs, white and green beds; red-brick cellar with spruce floor and '
-                      'pale-oak ceiling'),
+                      'rugs, white and green beds; red-brick cellar with spruce floor, pale-oak '
+                      'ceiling and band, dark-oak posts'),
 }
 STORE_BLOCKS = K.STORE_BLOCKS
 FRAME_WALL = K.FRAME_WALL
@@ -292,67 +325,89 @@ def interior(c, info, I):
                 front_door=FRONT_DOOR, back_door=BACK_DOOR)
 
 
+def _left_right(cells, wall):
+    """The two cells of a double-chest column as (left, right), facing the wall (the vault's
+    frame rule: the left frame labels the lower chest, the right one the upper chest)."""
+    lx, lz = GH._LEFT_OF[wall]
+    return sorted(cells, key=lambda q: -(q[0] * lx + q[1] * lz))
+
+
 def basement(c, I):
-    """The cellar under CELLAR with the whole storage program. Returns info."""
+    """The cellar under CELLAR in the house storage style: the stair vestibule along the east
+    ring, ONE storage room behind one iron door, double chests along the walls with their
+    frames on the band. Returns info."""
     x0, x1, z0, z1 = CELLAR
+    rx0, rx1, rz0, rz1 = ROOM
     c.clear(x0, B - 2, z0, x1, -2, z1)                  # dig (the yard's ground y -1 stays)
-    for y in range(B - 2, -1):
+    band, corn = B + BAND_UP, B + CORNICE_UP
+
+    def course(y):
+        return I['cellar_base'] if y == B else I['cellar_wall']
+
+    for y in range(B - 2, -1):                          # the ring, 1 thick
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
                 if x in (x0, x1) or z in (z0, z1):
-                    c.put(x, y, z, I['cellar_base'] if y == B else I['cellar_wall'])
+                    c.put(x, y, z, course(y))
     c.fill(x0 + 1, B - 2, z0 + 1, x1 - 1, B - 2, z1 - 1, I['cellar_slab'])
     c.fill(x0 + 1, B - 1, z0 + 1, x1 - 1, B - 1, z1 - 1, I['cellar_floor'])
     c.fill(x0 + 1, -2, z0 + 1, x1 - 1, -2, z1 - 1, I['cellar_ceiling'])
-
-    def wall(x, z):
+    for z in range(z0 + 1, z1):                         # the vestibule wall (x 9)
         for y in range(B, -2):
-            c.put(x, y, z, I['cellar_base'] if y == B else I['cellar_wall'])
+            c.put(VEST_WALL_X, y, z, course(y))
+    for z in range(CELLAR_TOP_Z + 1, z1):               # solid behind the top of the flight
+        for y in range(B, -2):
+            c.put(CELLAR_X, y, z, course(y))
+    # the room's walls: frame band and cornice (logs laid along the wall)
+    faces = ([(x0, z, 'z') for z in range(z0, z1 + 1)] +
+             [(x, z, 'x') for x in range(x0 + 1, VEST_WALL_X + 1) for z in (z0, z1)] +
+             [(VEST_WALL_X, z, 'z') for z in range(z0 + 1, z1)])
+    for x, z, ax in faces:
+        c.put(x, band, z, I['cellar_band'])
+        c.put(x, corn, z, I['cellar_trim'], axis=ax)
+    for x, z in PILLARS:                                # corner L-pillars
+        for y in range(B, corn + 1):
+            c.put(x, y, z, I['cellar_trim'], axis='y')
 
     def frame(x, y, z, w, item):
         c.put(x, y, z, 'item_frame', wall=w, item=item)
 
-    for x in range(x0 + 1, CELLAR_X):                   # partition x 3..9 (the stair is x 10)
-        wall(x, PARTITION_Z)
-    for z in range(PARTITION_Z + 1, z1):
-        wall(CELL_DIVIDER_X, z)
-    for z in range(CELLAR_TOP_Z + 1, z1):               # solid behind the top of the flight
-        wall(CELLAR_X, z)
-    hall = '-z'
-    cells = []
-    for cell in SORTER:
-        cx, dx, bx = cell['copper'], cell['door'], cell['button']
-        c.put(cx, B, PARTITION_Z, 'copper_chest', facing=hall)
-        c.put(cx, B + 1, PARTITION_Z, 'glass')
-        frame(cx, B + 2, PARTITION_Z - 1, '+z', 'paper')
-        for half, dy in (('lower', 0), ('upper', 1)):
-            c.put(dx, B + dy, PARTITION_Z, 'iron_door', facing=hall, hinge='left', open=False,
-                  half=half)
-        c.put(bx, B + 1, PARTITION_Z - 1, BUTTON, facing='-z')
-        c.put(bx, B + 1, PARTITION_Z + 1, BUTTON, facing='+z')
-        gx, gz = cell['golem']
-        c.put(gx, B, gz, 'copper_golem', facing='-z')
-        c.put(gx, B + 3, gz, 'lantern', hanging=True)
-        for x, z, f, item in cell['chests']:
-            c.put(x, B, z, 'chest', facing=f)
-            frame(x, B + 1, z, FRAME_WALL[f], item)
-        cells.append(cell)
+    # ---- the iron door off the stair's foot, a button each side
+    dx, dz = IRON_DOOR
+    for half, dy in (('lower', 0), ('upper', 1)):
+        c.put(dx, B + dy, dz, 'iron_door', facing='+x', hinge='left', open=False, half=half)
+    door_buttons = [(dx - 1, band, dz), (CELLAR_X, band, dz)]   # room side over the door's
+    for bx, by, bz in door_buttons:                             # landing; on the ring wall
+        c.put(bx, by, bz, BUTTON, facing='+x')                  # at the stair's foot
+    # ---- the double-chest runs, frames on the band
+    columns = []
+
+    def run(cells, wall, face, items, bay):
+        cols, extra = GH.u1_columns(cells, SPACER)
+        assert not extra, extra
+        it = iter(items)
+        for cl in cols:
+            left, right = _left_right(cl, wall)
+            for k, fa in enumerate((left, right)[:CHEST_HIGH]):
+                item = next(it)
+                for x, z in cl:
+                    c.put(x, B + k, z, 'chest', facing=face)
+                frame(fa[0], band, fa[1], wall, item)
+                columns.append(dict(cells=tuple(cl), y=B + k, item=item, bay=bay,
+                                    frame=(fa[0], band, fa[1])))
+
+    bays = []
+    for bay in BAYS:
+        run(bay['run'], bay['wall'], bay['face'], bay['items'], bay['id'])
+        cx, cz = bay['copper']
+        c.put(cx, B, cz, 'copper_chest', facing=bay['copper_face'])
+        frame(cx, band, cz, bay['wall'], bay['sign'])
+        gx, gz = bay['golem']
+        c.put(gx, B, gz, 'copper_golem', facing='+z')
+        bays.append(dict(bay, chests=[q for q in columns if q['bay'] == bay['id']]))
+    run(BACK_RUN['run'], BACK_RUN['wall'], BACK_RUN['face'], BACK_RUN['items'], 'back')
+    # ---- compost bay (front wall), tool store, feed store
     store = []
-    for x, z, f, item in SEED_STORE['chests']:
-        c.put(x, B, z, 'chest', facing=f)
-        frame(x, B + 1, z, FRAME_WALL[f], item)
-        store.append((x, z, 'seed', item))
-    for x, z, item in SEED_STORE['barrels']:
-        c.put(x, B, z, 'barrel')
-        frame(x, B + 1, z, '-y', item)
-        store.append((x, z, 'seed', item))
-    tx, tz, tf, titem = TOOL_STORE['chest']
-    c.put(tx, B, tz, 'chest', facing=tf)
-    frame(tx, B + 1, tz, FRAME_WALL[tf], titem)
-    store.append((tx, tz, 'tool', titem))
-    for x, (lo, hi) in TOOL_STORE['racks']:
-        frame(x, B + 2, z0 + 1, '-z', lo)
-        frame(x, B + 3, z0 + 1, '-z', hi)
     bz, bx = COMPOST['z'], COMPOST['chest']
     for cx in COMPOST['columns']:
         c.put(cx, B + 3, bz, 'barrel')
@@ -360,7 +415,15 @@ def basement(c, I):
         c.put(cx, B + 1, bz, 'composter', level=3, fill='compost')
         c.put(cx, B, bz, 'hopper', facing='+x' if cx < bx else '-x')
     c.put(bx, B, bz, 'chest', facing='+z')
-    frame(bx, B + 1, bz, '-z', 'bone_meal')
+    frame(bx, band, bz, '-z', 'bone_meal')
+    store.append((bx, bz, 'compost', 'bone_meal'))
+    tx, tz, titem = TOOL_STORE['barrel']
+    c.put(tx, B, tz, 'barrel')
+    frame(tx, B + 1, tz, '-y', titem)
+    store.append((tx, tz, 'tool', titem))
+    for (x, z), w, (lo, hi) in TOOL_STORE['racks']:
+        frame(x, band, z, w, lo)
+        frame(x, corn, z, w, hi)
     fx, fz, items = FEED['barrels']
     for k, item in enumerate(items):
         c.put(fx, B + k, fz, 'barrel')
@@ -369,9 +432,13 @@ def basement(c, I):
     hx, hz, hh = FEED['hay']
     for k in range(hh):
         c.put(hx, B + k, hz, 'hay_block', axis='y')
+    for y in range(B + hh, corn + 1):                   # the hay stands in a pillar's arm
+        c.put(hx, y, hz, I['cellar_trim'], axis='y')
     for x, z in CELLAR_LAMPS:
-        c.put(x, B + 3, z, 'lantern', hanging=True)
-    return dict(cells=cells, store=store, box=CELLAR)
+        c.put(x, corn, z, 'lantern', hanging=True)
+    c.put(VEST_LAMP[0], corn, VEST_LAMP[1], 'lantern', hanging=True)
+    return dict(box=CELLAR, room=ROOM, door=IRON_DOOR, buttons=door_buttons, bays=bays,
+                columns=columns, store=store)
 
 
 # ---------------------------------------------------------------- the exterior zone (tests, docs)

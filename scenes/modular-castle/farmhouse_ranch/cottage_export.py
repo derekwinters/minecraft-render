@@ -111,19 +111,39 @@ Interior (PROPOSAL): {I["summary"]}.
   rows). 3 clear rows over every step.
 - **Cellar stair**: 7 steps down the east column (X {Xw(ct[0][0])}): the top step (Z {Zw(ct[-1][2])})
   is flush with the main floor under the upper landing, reached from beside the hearth; it
-  runs down toward the front, under the front wall and porch, to the basement hall
+  runs down toward the front, under the front wall and porch, to the vestibule and its iron door
   (foot at Z {Zw(fz)}, Y {Y(CK.B)}). Solid under every step, 3 clear rows over each, the open
   well railed by a fence, the chimney breast and the stack.
 
-## Basement: all the storage
+## Basement: all the storage, one room
 
-The current farmhouse's whole program: two closed copper-golem sorter cells (crops and
-seeds; eggs, feathers, leather, wool, meat and paper), each with a copper input chest in the
-partition (glass over it), an iron door with a button on each side, a golem and 7 labelled
-chests; in the hall in front of them the seed store (2 chests, 2 barrels), the tool chest
-with 4 tool racks of item frames, the compost bay (two composters into one bone meal
-chest) and the feed store (hay, stacked wheat and bone meal barrels). Nothing dropped; the
-only change from the current layout is size: 3 x 5 cells with a 1-thick wall between them.
+Built like the castle's other storage cellars (Derek: "Basement storage should look [like
+the] others. One section, not two, with the iron door entrance. Double chests along the
+walls"): the golem cellar's "one room" model.
+
+- **Vestibule**: the cellar stair runs down along the east wall behind a 1-thick wall. At its
+  foot (X {Xw(fx)}, Z {Zw(fz)}) **one iron door** (X {Xw(CK.IRON_DOOR[0])}) opens west into
+  the storage room, with a polished blackstone button on each side (golems press only copper
+  buttons, so they stay in).
+- **One storage room** ({CK.ROOM[1] - CK.ROOM[0] + 1} x {CK.ROOM[3] - CK.ROOM[2] + 1} inside, 4 clear rows):
+  **14 double chests**, 2 high, along the walls, each labelled by an item frame on the
+  {I["cellar_band"].replace("_", " ")} frame band over its column (left frame = lower chest,
+  right frame = upper chest), a {I["cellar_trim"].replace("_", " ")} cornice above, and
+  {I["cellar_trim"].replace("_", " ")} pillars in the corners so no chest wraps a corner.
+  - West wall, crops and seeds (6): wheat, carrots, potatoes, beetroot, wheat seeds,
+    beetroot seeds.
+  - East wall, animal products (6): eggs, feathers, leather, wool, raw meat, raw chicken.
+  - Back wall (2): pumpkin seeds, paper.
+- **Golem sorter**: a copper input chest at the head of each long wall, by the door, with a
+  copper golem beside it (2 of each); each golem's nearest chests are its own wall.
+- **Compost bay** on the front wall: two composters fed by surplus barrels, both emptying
+  through hoppers into one bone meal chest.
+- **Tool store** in the back-west corner: a tool barrel (shears) with tool racks of item
+  frames over it (axe, shovel, pickaxe, hoe). **Feed store** in the back-east corner: stacked
+  wheat and bone meal barrels and a 2-high hay stack.
+- Changed from the earlier two closed cells: one room, one iron door; the separate seed
+  chests and seed barrels are folded into the crops wall's seed chests; the tool chest is a
+  barrel (golems ignore barrels).
 
 ## Not in the files (place by hand)
 

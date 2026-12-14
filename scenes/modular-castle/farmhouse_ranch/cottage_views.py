@@ -9,7 +9,7 @@ For each design (<k> = base or a), in out/:
     cottage_kit_<k>_iso_front.png         front (north) and the west side
     cottage_kit_<k>_iso_rear.png          back (south) and the east side
     cottage_kit_<k>_elevation_front.png   north elevation with world rulers (cellar below grade)
-    cottage_kit_<k>_plan_basement.png     basement plan: all the storage
+    cottage_kit_<k>_plan_basement.png     basement plan: the one storage room
     cottage_kit_<k>_plan_main.png         main floor plan: kitchen, hearth, dining, stairs
     cottage_kit_<k>_plan_upper.png        upper floor plan: three beds under the dormers
     cottage_kit_<k>_cutaway_basement.png  basement cutaway (front and west walls off)
@@ -121,31 +121,40 @@ def views(key):
            ruler_htitle='X (world)', ruler_vtitle='Y (world)', **kw)
 
     # ---------------------------------------------------------------- basement
-    cr, an = CK.SORTER
-    pz = CK.PARTITION_Z
+    cel = info['cellar']
+    dx, dz = CK.IRON_DOOR
+    cr, an = CK.BAYS
+    n_dbl = len(cel['columns'])
     base = [
-        L(f'Cellar stair up to the main floor (7 steps, no ladders)', Q(CK.CELLAR_X, 5, B + 1.0),
+        L('Cellar stair up to the main floor (7 steps, no ladders)', Q(CK.CELLAR_X, 5, B + 1.5),
           'right'),
-        L('Foot of the stair: the hall under the porch', Q(fx, fz, B + 0.2), 'right'),
-        L('Feed store: hay, wheat and bone meal barrels', Q(9, 4.5, B + 1.0), 'right'),
-        L('Compost bay: 2 composters into the bone meal chest', Q(7, 3, B + 1.0), 'right'),
-        L('Animal cell: copper chest, golem, 7 chests', Q(8, 10, B + 0.5), 'right'),
-        L('Eggs, feathers, leather, wool, meat, paper', Q(8, 12, B + 0.5), 'right'),
-        L('Seed barrels and tool chest, tool racks above', Q(4, 3, B + 1.0), 'left'),
-        L('Seed chests: wheat and beetroot seeds', Q(3, 4.5, B + 1.0), 'left'),
-        L('Iron doors with buttons both sides', Q(cr['door'], pz, B + 1.0), 'left'),
-        L('Crops cell: copper chest, golem, 7 chests', Q(4, 10, B + 0.5), 'left'),
-        L('Wheat, carrots, potatoes, beets and seeds', Q(4, 12, B + 0.5), 'left'),
+        L('Iron door off the stair foot, a button each side', Q(dx, dz, B + 0.4), 'right'),
+        L('Animal products: copper chest and golem', Q(*an['copper'], B + 1.0), 'right'),
+        L('Eggs, feathers, leather, wool, meat: 6 double chests',
+          Q(an['run'][3][0], an['run'][3][1], B + 0.5), 'right'),
+        L('Feed store: wheat and bone meal barrels, hay', Q(*CK.FEED['barrels'][:2], B + 1.0),
+          'right'),
+        L('Compost bay: 2 composters into the bone meal chest', Q(CK.COMPOST['chest'], 3, B + 0.5),
+          'left'),
+        L('Crops and seeds: copper chest and golem', Q(*cr['copper'], B + 0.5), 'left'),
+        L('Wheat, carrots, potatoes, beets, seeds: 6 double chests',
+          Q(cr['run'][3][0], cr['run'][3][1], B + 0.5), 'left'),
+        L('Tool barrel and tool racks', Q(*CK.TOOL_STORE['barrel'][:2], B + 0.5), 'left'),
+        L('Back wall: pumpkin seeds and paper (2 double chests)', Q(5.5, 12, B + 0.5), 'left'),
     ]
     render(alone, ortho('top'), f'{stem}_plan_basement.png', clip={'y': (None, g + B + 1)},
            labels=base, scale=CUT_SCALE,
-           title=f'{title}: basement plan, all the storage (floor Y {Y(B)}, walls cut 2 high)',
+           title=f'{title}: basement plan: one storage room, {n_dbl} double chests (floor Y {Y(B)}, '
+                 f'walls cut 2 high)',
            **kw)
-    cut_b = [lb for lb in base if not lb.text.startswith(('Seed chests', 'Eggs', 'Wheat'))]
+    cut_b = [lb for lb in base if not lb.text.startswith(('Back wall',))]
+    band = [L(f'Item frames on the {nm(I["cellar_band"])} band, {nm(I["cellar_trim"])} cornice '
+              f'and corner posts', Q(5, 12.5, B + CK.BAND_UP + 0.5), 'left')]
     render(alone, iso('front-left', yaw=YAW, pitch=CUT_PITCH), f'{stem}_cutaway_basement.png',
-           clip={'y': (None, g + B + 1), 'z': (gz + 3, None), 'x': (gx + 3, None)},
-           labels=cut_b, scale=ISO_SCALE + 10,
-           title=f'{title}: basement cutaway (walls cut 2 high, front and west walls off)', **kw)
+           clip={'y': (None, g + B + CK.CORNICE_UP), 'z': (gz + 3, None), 'x': (gx + 3, None)},
+           labels=cut_b + band, scale=ISO_SCALE + 10,
+           title=f'{title}: basement cutaway (ceiling off, front and west walls off): the one '
+                 f'storage room', **kw)
 
     # ---------------------------------------------------------------- main floor
     k = {n: (x, z) for x, z, n, _ in CK.KITCHEN}
@@ -195,12 +204,12 @@ def views(key):
     sec = [
         L(f'Cellar stair: 7 treads, Y {Y(B)} to {Y(0)}, 3 clear rows over each',
           Q(sx, ct[3][2], ct[3][1] + 0.5), 'left'),
-        L('Foot: the basement hall under the porch', Q(sx, fz, B + 0.2), 'left'),
+        L('Foot: the vestibule, iron door to the storage room', Q(sx, fz, B + 0.2), 'left'),
         L('Solid under every step', Q(sx, ct[4][2], B + 0.5), 'left'),
         L('Top: flush with the main floor', Q(sx, ct[-1][2], 0.5), 'right'),
         L(f'Upper landing over it (Y {Y(U)})', Q(sx, ulz, U + 0.2), 'right'),
         L('Front wall and porch above the flight', Q(sx, 5, 0.5), 'left'),
-        L('Solid behind the flight: the animal cell\'s east wall', Q(sx, 11, B + 1.5), 'right'),
+        L('Solid behind the flight', Q(sx, 11, B + 1.5), 'right'),
     ]
     render(alone, ortho('right'), f'{stem}_section_stairs.png',
            clip={'x': (gx + sx, gx + sx)}, labels=sec, scale=CUT_SCALE,
@@ -216,7 +225,7 @@ def views(key):
         L(f'Upper landing (Y {Y(U)})', Q(ulx, sz, U + 0.2), 'right'),
         L('Top of the cellar stair under the landing', Q(sx, sz, 0.3), 'right'),
         L('Solid under the cellar stair (it runs down toward the front)', Q(sx, sz, B + 2.5), 'right'),
-        L(f'Sorter cells, floor Y {Y(B)}', Q(7, sz, B + 0.5), 'right'),
+        L(f'Storage room, floor Y {Y(B)}: chests along the walls', Q(8, sz, B + 0.5), 'right'),
     ]
     render(alone, ortho('front'), f'{stem}_section_upstairs.png',
            clip={'z': (gz + sz, gz + sz)}, labels=sec2, scale=CUT_SCALE,
