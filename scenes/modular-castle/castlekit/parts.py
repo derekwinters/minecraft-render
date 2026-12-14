@@ -985,3 +985,42 @@ def check_enchanting(c, table, ring=2, y=0, shelves=15, table_block='enchanting_
     assert corner == 0, 'corner shelves used'
     assert c.get(tx, y + 2, tz) is None, 'block on top of the table'
     return valid
+
+
+# ---------------------------------------------------------------- freestanding buildings
+def face_canvas(c, box, face, y0=0):
+    """A Canvas on the same world looking at one outer face of the box
+    (x0, x1, z0, z1) (inclusive, in c's local frame): local z 0 is the wall
+    plane of the face, local z -1 the first row outside it, local x runs along
+    the face (face '-z': +x; '+x': +z; '+z': -x; '-x': -z), so the wall-face
+    parts (corbel_row, plinth, buttress, string_course, ...) draw on any wall.
+    Directions given to the sub-canvas ('+z' = toward the wall) are turned with
+    it. The parent must be an unrotated building canvas."""
+    from .canvas import Canvas
+    if c.rotate or c.axes:
+        raise ValueError('face_canvas needs an unrotated building canvas')
+    x0, x1, z0, z1 = box
+    ox, oy, oz = c.origin
+    turns, (px, pz) = {'-z': (0, (x0, z0)), '+x': (1, (x1 + 1, z0)),
+                       '+z': (2, (x1 + 1, z1 + 1)), '-x': (3, (x0, z1 + 1))}[face]
+    return Canvas(c.world, (ox + px, oy + y0, oz + pz), turns, c.R)
+
+
+def face_length(box, face):
+    """Number of columns along a face of the box (x0, x1, z0, z1)."""
+    x0, x1, z0, z1 = box
+    return (x1 - x0 + 1) if face in ('-z', '+z') else (z1 - z0 + 1)
+
+
+def chimney(c, x0, x1, z0, z1, y0, y1, flue, role='wall', cap='trim_slab'):
+    """Chimney stack: solid role block over x0..x1 by z0..z1 from y0 to y1,
+    the flue cells (a list of (x, z)) left open the whole way, and a `cap`
+    slab on the top row round the flue. Returns the top y (the cap row)."""
+    c.fill(x0, y0, z0, x1, y1, z1, role)
+    for fx, fz in flue:
+        c.clear(fx, y0, fz, fx, y1 + 1, fz)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if (x, z) not in flue:
+                c.put(x, y1 + 1, z, cap, type='bottom')
+    return y1 + 1
