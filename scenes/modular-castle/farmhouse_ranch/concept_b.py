@@ -1,20 +1,21 @@
-"""Ranch farmhouse, CONCEPT B: "Adobe courtyard ranch" (a PROPOSAL, an alternative to
+"""Ranch farmhouse, CONCEPT B: "Brick courtyard ranch" (a PROPOSAL, an alternative to
 the current farmhouse, which is unchanged).
 
 An L-shaped single-storey house wrapped round a small front courtyard: a bedroom wing
 (6 wide) runs from the front of the plot to the back along the west side, and the
 main range (8 deep) runs across the back. The courtyard in the inside corner has
-flower beds behind a low mud-brick wall, a path and steps up to a covered veranda
+flower beds behind a low brick wall, a path and steps up to a covered veranda
 (acacia posts and beam, slab roof) along the range's front, where the front door
 is. Inside: the master bedroom at the front of the wing, a hall, the guest room
 with two beds, and the great room in the range (hearth on the back wall, kitchen
 run, a small table, the railed cellar stair well along the east wall). All storage
 in the basement (ranch_kit.basement).
 
-Materials: packed-mud walls on a mud-brick base course, stripped-acacia corner posts
-and window lintels, red-terracotta sills, acacia vigas (beam ends) under the eaves,
-clay-tile roof (brick stairs, full-pitch gables meeting in a valley), acacia floors
-and veranda, mud-brick chimney, mud-brick basement on a packed-mud floor.
+Materials: solid red-brick walls and gables on a tan mud-brick base course,
+stripped-acacia corner posts and window lintels, mud-brick sills, acacia vigas (beam
+ends) under the eaves, a dark-oak shingle roof (dark-oak stairs, full-pitch gables
+meeting in a valley; no brick on the roof), acacia floors and veranda under a
+dark-oak slab roof, brick chimney, mud-brick basement on a packed-mud floor.
 
 Frame: the plot's (ranch_kit): x west -> east, z north (front, -z) -> south, y 0 the
 yard's walking level. Inclusive ranges throughout.
@@ -24,7 +25,7 @@ from ranch_kit import (FLOOR, WALL_TOP, B, STAIR_X, basement, shell,  # noqa: F4
                        chimney, yard)
 
 NAME = 'concept_b'
-TITLE = 'Concept B: adobe courtyard ranch'
+TITLE = 'Concept B: brick courtyard ranch'
 
 # ---------------------------------------------------------------- dimensions (plot frame)
 WING = (2, 7, 2, 13)         # PROPOSAL: bedroom wing, walls x 2..7 (6 wide), z 2..13 (front to back)
@@ -48,15 +49,16 @@ WINDOWS = {                  # ESTIMATE: 1-wide windows, 2 rows tall (y 2..3)
 }
 VIGAS = {'west': [4, 6, 8, 10, 12], 'back': [3, 5, 7, 11], 'east': [8, 10, 12]}  # ESTIMATE
 
-M = dict(                    # PROPOSAL: the material set (Concept B)
-    base='mud_bricks', wall='packed_mud', post='stripped_acacia_log', partition='packed_mud',
+M = dict(                    # PROPOSAL: the material set (Concept B; USER: brick structure,
+                             # a roof that is not brick)
+    base='mud_bricks', wall='bricks', post='stripped_acacia_log', partition='bricks',
     floor='acacia_planks', ceiling='acacia_planks', ceiling_slab='acacia_planks',
-    glass='glass_pane', door='dark_oak_door', gable='packed_mud', roof_stairs='brick_stairs',
-    roof_block='bricks', roof_slab='brick_slab', sill='red_terracotta',
+    glass='glass_pane', door='dark_oak_door', gable='bricks', roof_stairs='dark_oak_stairs',
+    roof_block='dark_oak_planks', roof_slab='dark_oak_slab', sill='mud_bricks',
     lintel='stripped_acacia_log', viga='acacia_log', deck='acacia_planks',
-    porch_post='acacia_log', beam='stripped_acacia_log', porch_roof='acacia_slab',
-    rail='acacia_fence', steps='acacia_stairs', garden_wall='mud_brick_slab',
-    chimney='mud_bricks', chimney_trapdoor='oak_trapdoor', seat='acacia_stairs',
+    porch_post='acacia_log', beam='stripped_acacia_log', porch_roof='dark_oak_slab',
+    rail='acacia_fence', steps='acacia_stairs', garden_wall='brick_slab',
+    chimney='bricks', chimney_trapdoor='oak_trapdoor', seat='acacia_stairs',
     table='acacia_slab', cellar_wall='mud_bricks', cellar_base='mud_bricks',
     cellar_slab='mud_bricks', cellar_floor='packed_mud', stair='acacia_stairs',
     stair_fill='mud_bricks')
@@ -100,7 +102,7 @@ def build(c):
     door(c, *MASTER['door'], '+z', M)
     door(c, *GUEST['door'], '+z', M)
     door(c, *FRONT_DOOR, '-z', M)
-    # ---- windows: red-terracotta sill under, stripped-acacia lintel over
+    # ---- windows: mud-brick sill under, stripped-acacia lintel over
     wins = ([(x, wz0, 'x') for x in WINDOWS['front']] + [(wx1, z, 'z') for z in WINDOWS['court']]
             + [(x, rz0, 'x') for x in WINDOWS['range_front']]
             + [(x, rz1, 'x') for x in WINDOWS['back']]
@@ -116,7 +118,7 @@ def build(c):
         c.put(x, WALL_TOP, rz1 + 1, M['viga'], axis='z')
     for z in VIGAS['east']:
         c.put(rx1 + 1, WALL_TOP, z, M['viga'], axis='x')
-    # ---- roof: clay tiles, two gables meeting in a valley
+    # ---- roof: dark-oak shingles, two gables meeting in a valley
     tops = roof(c, _levels(), M, 'full', gable=per)
     # ---- veranda: deck, posts, beam and slab roof, rails, steps
     vx0, vx1, vz0, vz1 = VERANDA
@@ -141,7 +143,7 @@ def build(c):
     veranda_lamps = [(10, 5), (11, 5)]
     for x, z in veranda_lamps:
         c.put(x, VERANDA_ROOF_Y - 1, z, 'lantern', hanging=True)
-    # ---- courtyard: flower beds behind a low mud-brick wall, a path to the steps
+    # ---- courtyard: flower beds behind a low brick wall, a path to the steps
     cx0, cx1, cz0, cz1 = COURT
     court = [(x, z) for x in range(cx0, cx1 + 1) for z in range(cz0, cz1 + 1)]
     yard(c, court)

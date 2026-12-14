@@ -1,5 +1,6 @@
-"""Ranch farmhouse concepts A and B (PROPOSALS beside the current farmhouse): plot fit,
-single main level, all storage in the basement, the stair (no ladders), three beds,
+"""Farmhouse concepts A and B (ranches) and C (story-and-a-half), PROPOSALS beside the
+current farmhouse: plot fit, the ranches' single main level and C's upper floor and
+inside stair, all storage in the basement, the stairs (no ladders), three beds,
 kitchen and hearth, the chunk-aligned export, and that the current farmhouse and the
 ward are untouched. Mirrors scenes/modular-castle/test_farmhouse.py.
 
@@ -20,6 +21,7 @@ sys.path.insert(0, HERE)
 import ranch_kit as K                            # noqa: E402
 import concept_a                                 # noqa: E402
 import concept_b                                 # noqa: E402
+import concept_c                                 # noqa: E402
 import ranch_export as RE                        # noqa: E402
 from castlekit import parts as P, specs         # noqa: E402
 
@@ -49,13 +51,6 @@ class _Concept:
             self.assertTrue(0 <= x <= 15 and 0 <= z <= 15, (x, y, z))
             if not (u0 <= x <= u1 and u0 <= z <= u1):          # over the lane: eaves only
                 self.assertGreaterEqual(y, K.OVERHEAD, ((x, y, z), b.name))
-
-    def test_single_main_level(self):
-        beds = [(p, b) for p, b in self.blocks() if b.name in BEDS]
-        self.assertTrue(all(p[1] == K.FLOOR for p, _ in beds))
-        self.assertLessEqual(self.info['ridge'] - 1, 8)          # ridge at most Y 101
-        # no floor above the main level: nothing walkable stacked over the ceiling
-        self.assertFalse([p for p, b in self.blocks() if b.name in BEDS | KITCHEN and p[1] > K.FLOOR])
 
     def test_three_beds(self):
         heads = [p for p, b in self.blocks() if b.name in BEDS and b.props.get('part') == 'head']
@@ -155,7 +150,16 @@ class _Concept:
                          {p: (b.name, b.props) for p, b in w2.blocks.items()})
 
 
-class TestConceptA(_Concept, unittest.TestCase):
+class _Ranch:
+    def test_single_main_level(self):
+        beds = [(p, b) for p, b in self.blocks() if b.name in BEDS]
+        self.assertTrue(all(p[1] == K.FLOOR for p, _ in beds))
+        self.assertLessEqual(self.info['ridge'] - 1, 8)          # ridge at most Y 101
+        # no floor above the main level: nothing walkable stacked over the ceiling
+        self.assertFalse([p for p, b in self.blocks() if b.name in BEDS | KITCHEN and p[1] > K.FLOOR])
+
+
+class TestConceptA(_Concept, _Ranch, unittest.TestCase):
     MOD = concept_a
     KEY = 'a'
 
@@ -171,7 +175,7 @@ class TestConceptA(_Concept, unittest.TestCase):
         self.assertTrue(all(self.c.get(x, 0, sz).name.endswith('_stairs') for x in range(sx0, sx1 + 1)))
 
 
-class TestConceptB(_Concept, unittest.TestCase):
+class TestConceptB(_Concept, _Ranch, unittest.TestCase):
     MOD = concept_b
     KEY = 'b'
 
@@ -185,6 +189,79 @@ class TestConceptB(_Concept, unittest.TestCase):
         vx0, vx1, vz0, vz1 = concept_b.VERANDA
         self.assertEqual(self.c.get(vx0, K.FLOOR, vz0).name, concept_b.M['porch_post'])
 
+    def test_brick_walls_not_a_brick_roof(self):
+        """USER: brick structure and a different roof, not a brick roof."""
+        M = concept_b.M
+        self.assertEqual((M['wall'], M['gable'], M['partition']), ('bricks', 'bricks', 'bricks'))
+        trim = {M['glass'], M['post'], M['door']}
+        walls = [self.c.get(x, y, z).name for x, z in self.info['per'] for y in range(2, K.WALL_TOP)
+                 if self.c.get(x, y, z) is not None and self.c.get(x, y, z).name not in trim]
+        self.assertEqual(set(walls), {'bricks'})            # the solid wall is all brick
+        for (x, z), top in self.info['tops'].items():
+            if (x, z) == self.info['hearth']:                   # the chimney stack goes through
+                continue
+            b = self.c.get(x, top - 1, z)
+            self.assertIn(b.name, {M['roof_stairs'], M['roof_block']}, ((x, top - 1, z), b.name))
+        self.assertNotIn('brick', M['roof_stairs'] + M['roof_block'] + M['roof_slab'] + M['porch_roof'])
+        names = {b.name for _, b in self.blocks()}
+        self.assertNotIn('brick_stairs', names)
+        self.assertFalse({n for n in names if 'slate' in n})
+
+
+class TestConceptC(_Concept, unittest.TestCase):
+    MOD = concept_c
+    KEY = 'c'
+
+    def test_story_and_a_half(self):
+        U = concept_c.UP
+        beds = [(p, b) for p, b in self.blocks() if b.name in BEDS]
+        self.assertTrue(all(p[1] == U for p, _ in beds))           # all three beds upstairs
+        self.assertGreaterEqual(U - K.FLOOR, 4 + 2)                 # 4 clear rows + a 2-thick floor
+        x0, x1, z0, z1 = concept_c.MAIN
+        for x in range(x0 + 1, x1):                                  # upper floor over the main block
+            for z in range(z0 + 1, z1):
+                if (x, z) not in [(t[0], t[2]) for t in self.info['up_treads']]:
+                    self.assertIsNotNone(self.c.get(x, U - 1, z), (x, z))
+        # the ell is one storey: nothing above its roof
+        ex0, ex1, ez0, ez1 = concept_c.ELL
+        self.assertLessEqual(max(t for (x, z), t in self.info['tops'].items() if x > ex0), 9)
+        self.assertGreater(self.info['ridge'] - 1, 9)               # the main roof rises well above
+        self.assertTrue(KITCHEN <= {b.name for p, b in self.blocks() if p[1] == K.FLOOR})
+
+    def test_inside_stair(self):
+        ut = self.info['up_treads']
+        self.assertEqual(P.check_stair(self.c, ut, '+x', headroom=K.HEADROOM,
+                                       landings=(None, (ut[0][0], ut[0][2] - 1))), 6)
+        self.assertEqual(ut[0][1], K.FLOOR)
+        self.assertEqual(ut[-1][1] + 1, concept_c.UP)
+        lx, lz = self.info['up_landing']
+        U = concept_c.UP
+        self.assertIsNotNone(self.c.get(lx, U - 1, lz))
+        for dz in (-1, 1):                                          # a door to each bedroom
+            self.assertTrue(self.c.get(lx, U, lz + dz).name.endswith('_door'))
+        for wz in concept_c.BEDROOM_WALLS:                          # the flight is boxed in
+            for x, y, z in ut[1:]:
+                self.assertIsNotNone(self.c.get(x, U, wz))
+
+    def test_porch(self):
+        qx0, qx1, qz0, qz1 = concept_c.PORCH
+        s0, s1 = concept_c.STEPS
+        for x in range(qx0, qx1 + 1):
+            for z in range(qz0, qz1 + 1):
+                b = self.c.get(x, 0, z).name
+                self.assertEqual(b, concept_c.M['steps' if z == qz0 and s0 <= x <= s1 else 'deck'])
+        for x, z in self.info['posts']:
+            self.assertEqual(self.c.get(x, K.FLOOR, z).name, concept_c.M['porch_post'])
+        for x in range(qx0, qx1 + 1):                               # roofed over
+            self.assertTrue(any(self.c.get(x, y, qz0) for y in range(K.FLOOR + 3, 8)))
+
+    def test_materials_distinct(self):
+        names = {b.name for _, b in self.blocks()}
+        for m in ('birch', 'spruce', 'brick', 'acacia', 'mud', 'slate', 'cobble'):
+            self.assertFalse({n for n in names if m in n}, m)
+        self.assertEqual(concept_c.M['wall'], 'calcite')
+        self.assertTrue(concept_c.M['roof_stairs'].startswith('cherry'))
+
 
 class TestUntouched(unittest.TestCase):
     def test_current_farmhouse_and_ward(self):
@@ -197,6 +274,11 @@ class TestUntouched(unittest.TestCase):
         b = K.assemble(concept_b.build)[3]
         self.assertNotEqual(a['cells'], b['cells'])
         self.assertNotEqual(set(a['M'].values()) & {'birch_planks'}, set(b['M'].values()) & {'birch_planks'})
+        c = K.assemble(concept_c.build)[3]
+        self.assertNotEqual(c['cells'], a['cells'])
+        self.assertNotEqual(c['cells'], b['cells'])
+        roofs = {a['M']['roof_slab'], b['M']['roof_stairs'], c['M']['roof_stairs']}
+        self.assertEqual(len(roofs), 3)
 
 
 if __name__ == '__main__':

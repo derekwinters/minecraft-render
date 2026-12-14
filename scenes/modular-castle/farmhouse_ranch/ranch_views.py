@@ -1,8 +1,9 @@
-"""Renders of the two ranch farmhouse concepts (PROPOSALS beside the current farmhouse):
+"""Renders of the three farmhouse concepts (PROPOSALS beside the current farmhouse):
 
-    python -m blockrender scenes/modular-castle/farmhouse_ranch/ranch_views.py [a|b]
+    python -m blockrender scenes/modular-castle/farmhouse_ranch/ranch_views.py [a|b|c]
 
-For each concept (a = birch porch ranch, b = adobe courtyard ranch), in out/:
+For each concept (a = birch porch ranch, b = brick courtyard ranch, c = white farmhouse
+with a kitchen ell, a story-and-a-half), in out/:
 
     ranch_<c>_iso_front.png         porch / courtyard side (north) and the west end
     ranch_<c>_iso_rear.png          back (south) and the east end
@@ -13,6 +14,13 @@ For each concept (a = birch porch ranch, b = adobe courtyard ranch), in out/:
     ranch_<c>_cutaway_basement.png  basement cutaway (front and west walls off)
     ranch_<c>_cutaway_stairs.png    cut down the stair column: basement, stair, main level
     ranch_<c>_section_stairs.png    section along the stair (X of the stair column)
+
+and for c only (it has an upper floor):
+
+    ranch_c_plan_upper.png          upper floor plan: bedrooms, landing
+    ranch_c_cutaway_upper.png       upper floor cutaway (roof off)
+    ranch_c_cutaway_upstairs.png    3D cut along the inside stair (basement to the bedrooms)
+    ranch_c_section_upstairs.png    section along the inside stair (Z of its row)
 """
 import os
 import sys
@@ -23,6 +31,7 @@ sys.path.insert(0, HERE)
 import ranch_kit as K                                    # noqa: E402
 import concept_a                                         # noqa: E402
 import concept_b                                         # noqa: E402
+import concept_c                                         # noqa: E402
 from blockrender import render, iso, ortho, L, Style    # noqa: E402
 
 OUT = 'out'
@@ -32,7 +41,7 @@ CUT_SCALE = 64               # ESTIMATE (view only): px per block, cutaways, pla
 ELEV_SCALE = 72              # ESTIMATE (view only): px per block, elevation
 YAW = 35                     # ESTIMATE (view only): turn toward the front face
 CUT_PITCH = 55               # ESTIMATE (view only): steeper look down into the main-level cutaway
-CONCEPTS = {'a': concept_a, 'b': concept_b}
+CONCEPTS = {'a': concept_a, 'b': concept_b, 'c': concept_c}
 
 
 def setup(mod):
@@ -142,19 +151,19 @@ def views(key):
             L('Railed well over the cellar stair', Q(12, 8.5, F - 0.5), 'right'),
             L('Covered porch', Q(10.5, 4, F + 0.2), 'right'),
         ]
-    else:
+    elif key == 'b':
         front = [
-            L('Front courtyard: flower beds, low mud-brick wall, path', Q(12.5, 2.5, 0.5), 'right'),
+            L('Front courtyard: flower beds, low brick wall, path', Q(12.5, 2.5, 0.5), 'right'),
             L('Steps up to the covered veranda', Q(10.5, 3, 0.5), 'right'),
-            L(f'Veranda: {M["deck"]} deck, acacia posts, beam and slab roof', Q(13, 4, F + 1.5), 'right'),
+            L(f'Veranda: acacia deck and posts, dark-oak slab roof', Q(13, 4, F + 1.5), 'right'),
             L('Bedroom wing gable: master bedroom windows', Q(4.5, 2, F + 2.0), 'left'),
-            L('Walls: packed mud on a mud-brick base, stripped-acacia corners',
+            L('Walls: solid red brick on a mud-brick base, stripped-acacia corners',
               P(2, 2.5, 11.5), 'left'),
             L('Acacia vigas (beam ends) under the eaves', Q(1, 8, 4.5), 'left'),
-            L('Red-terracotta sills, stripped-acacia lintels', P(2, F + 0.5, 7.5), 'left'),
-            L(f'Clay-tile roof (brick stairs): two gables, ridge Y {Y(info["ridge"] - 1)}',
+            L('Mud-brick sills, stripped-acacia lintels', P(2, F + 0.5, 7.5), 'left'),
+            L(f'Dark-oak shingle roof (not brick): two gables, ridge Y {Y(info["ridge"] - 1)}',
               Q(10, 9, info['tops'][(10, 9)]), 'right'),
-            L('Mud-brick chimney over the hearth', Q(hx, hz, stack - 0.5), 'right'),
+            L('Brick chimney over the hearth', Q(hx, hz, stack - 0.5), 'right'),
             L(f'Basement under the whole plot, floor Y {WB}', P(2, K.B + 1.0, 4.5), 'left'),
         ]
         rear = [
@@ -170,7 +179,7 @@ def views(key):
             L('Hall to the great room (a bench)', Q(3, 7, F + 0.5), 'left'),
             L('Guest room: two blue beds', Q(3, 11.5, F + 0.5), 'left'),
             L('Kitchen run: sink, crafting table, smoker, furnace', Q(7, 10.5, F + 0.5), 'left'),
-            L('Hearth on the back wall, rug and two chairs', Q(hx, hz, F + 0.5), 'right'),
+            L('Hearth on the back wall, rug and two chairs', Q(hx, hz, F + 0.5), 'left'),
             L('Table with two seats and a cake', Q(10, 8, F + 0.5), 'right'),
             L('Railed stair well: down to the basement', Q(12, 9, F - 0.5), 'right'),
             L('Top of the cellar stair (landing)', Q(lx, lz, F + 0.2), 'right'),
@@ -187,22 +196,84 @@ def views(key):
             L('Railed well over the cellar stair', Q(12, 8.5, F - 0.5), 'right'),
             L('Veranda and courtyard', Q(12, 4.5, F + 0.2), 'right'),
         ]
+    else:
+        U = concept_c.UP
+        front = [
+            L('Covered front porch, 3 deep: oak deck, stripped-oak posts, oak railings',
+              Q(3, 3.5, F + 0.1), 'left'),
+            L('Porch steps set into the deck (the lane stays clear)', Q(5, 2, 0.5), 'left'),
+            L('Sloping cherry porch roof', Q(2.5, 3, 5.3), 'left'),
+            L('Walls: white-washed calcite on a polished-granite plinth', P(2, 2.5, 9.5), 'left'),
+            L(f'Stripped-oak girt at the upper floor (Y {Y(U)}), corner posts',
+              P(2, concept_c.GIRT_Y + 0.5, 11.5), 'left'),
+            L('Bedroom windows in the front gable', Q(8, 5, U + 1.5), 'right'),
+            L(f'Steep cherry-shingle roof, ridge Y {Y(info["ridge"] - 1)}',
+              Q(3, 9, info['tops'][(3, 9)]), 'left'),
+            L('Granite chimney over the hearth', Q(hx, hz, stack - 0.5), 'right'),
+            L('One-storey kitchen ell (mudroom, cellar stair)', Q(13, 8, info['tops'][(13, 8)]), 'right'),
+            L('Flower garden, path and bench in front of the ell', Q(12.5, 3.5, 0.3), 'right'),
+            L(f'Basement under the whole plot, floor Y {WB}', P(2, K.B + 1.0, 4.5), 'left'),
+        ]
+        rear = [
+            L('Guest room window in the back gable', Q(4, 13, U + 1.5), 'right'),
+            L('Keeping room windows', Q(8, 13, F + 1.5), 'right'),
+            L(f'Back eave over the lane (from Y {Y(concept_c.MAIN_ROOF0)})', Q(4, 14, concept_c.MAIN_ROOF0 + 2.5), 'left'),
+            L('Ell: gable roof, ridge across, mudroom windows', Q(13, 11, F + 1.5), 'right'),
+            L(f'Ell eave over the lane (Y {Y(4)}: the lane stays clear below)', Q(12, 14, 4.5), 'right'),
+            L('Chimney with trapdoor-housed fire (smoke only)', Q(hx, hz, stack + 0.5), 'left'),
+            L('Stripped-oak girt and corner posts', Q(10, 13, concept_c.GIRT_Y + 0.5), 'left'),
+        ]
+        plan_main = [
+            L('Parlour: reading chairs, candle table, bookshelf', Q(4, 6.5, F + 0.5), 'left'),
+            L('Inside stair up to the bedrooms (6 steps, climbing east)', Q(5, 9, F + 3.0), 'left'),
+            L('Dining table with two seats, cake and candle', Q(3.5, 10.5, F + 0.5), 'left'),
+            L('Kitchen run: sink and crafting table', Q(3.5, 12, F + 0.5), 'left'),
+            L('Hearth on the back wall, rug and two chairs', Q(hx, hz, F + 0.5), 'left'),
+            L('Kitchen run: smoker and furnace', Q(8.5, 12, F + 0.5), 'right'),
+            L('Passage under the upper landing', Q(9, 9, F + 0.2), 'right'),
+            L('Entry: boot bench, tool peg, farmer\'s kit', Q(8.5, 6.5, F + 0.5), 'right'),
+            L('Front door', Q(6, 5, F + 0.5), 'right'),
+            L('Mudroom door into the ell', Q(10, 11, F + 0.5), 'right'),
+            L('Railed well: cellar stair down to the basement', Q(12, 8.5, F - 0.5), 'right'),
+            L('Top of the cellar stair (landing)', Q(lx, lz, F + 0.2), 'right'),
+            L('Covered porch with rocking chairs', Q(3, 4, F + 0.5), 'left'),
+            L('Porch steps', Q(6, 2, 0.5), 'left'),
+            L('Flower garden', Q(12.5, 4, 0.3), 'right'),
+        ]
+        cut_main = [
+            L('Parlour', Q(4, 6.5, F + 0.6), 'left'),
+            L('Inside stair to the bedrooms', Q(5, 9, F + 2.5), 'left'),
+            L('Keeping room: dining table', Q(3.5, 10.5, F + 0.6), 'left'),
+            L('Hearth and fireside chairs', Q(hx, hz, F + 0.8), 'right'),
+            L('Kitchen run on the back wall', Q(8.5, 12, F + 1.0), 'right'),
+            L('Railed well over the cellar stair (ell)', Q(12, 8.5, F - 0.5), 'right'),
+            L('Covered porch', Q(9, 3, F + 0.2), 'right'),
+        ]
 
     render(alone, iso('front-left', yaw=YAW), f'{stem}_iso_front.png', labels=front,
            title=f'{title}: front (north) and the west end', scale=ISO_SCALE, **kw)
     render(alone, iso('back-right', yaw=YAW), f'{stem}_iso_rear.png', labels=rear,
            title=f'{title}: back (south) and the east end', scale=ISO_SCALE, **kw)
-    elev = [L(f'Main level Y {Y(F)} (one step above the yard, Y {Y(0)})', Q(fx1, 6, F + 0.2) if key == 'a' else Q(6, 2, F + 0.1), 'right'),
-            L(f'Ridge Y {Y(info["ridge"] - 1)}', Q(9, 9, info['ridge'] - 0.5), 'right'),
+    mlab = {'a': Q(fx1, 6, F + 0.2), 'b': Q(6, 2, F + 0.1), 'c': Q(10, 5, F + 0.2)}[key]
+    rx = {'a': 9, 'b': 9, 'c': 6}[key]
+    elev = [L(f'Main level Y {Y(F)} (one step above the yard, Y {Y(0)})', mlab, 'right'),
+            L(f'Ridge Y {Y(info["ridge"] - 1)}', Q(rx, 9, info['ridge'] - 0.5), 'right'),
             L(f'Wall head Y {Y(K.WALL_TOP)}', Q(fx0, 6, K.WALL_TOP + 0.5), 'left'),
             L(f'Basement (below grade), floor Y {WB}', Q(fx0, 3, K.B + 0.5), 'left'),
             L('Chimney stack', Q(hx, hz, stack - 0.5), 'right')]
     if key == 'a':
         elev += [L('Porch posts and railing', Q(2, 3, F + 1.5), 'left'),
                  L('Porch steps', Q(7.5, 2, 0.5), 'left')]
-    else:
+    elif key == 'b':
         elev += [L('Bedroom wing gable (front)', Q(4.5, 2, 6.0), 'left'),
                  L('Veranda beyond the courtyard wall', Q(12, 4, 2.0), 'right')]
+    else:
+        U = concept_c.UP
+        elev[2] = L(f'Ell eave Y {Y(4)} (wall head behind it)', Q(13, 5, 4.5), 'right')
+        elev += [L(f'Upper floor Y {Y(U)} (bedrooms in the roof storey)', Q(4, 5, U + 0.5), 'left'),
+                 L('Porch posts, railing and steps', Q(2, 2, F + 1.5), 'left'),
+                 L('Sloping porch roof', Q(3, 3, 5.5), 'left'),
+                 L('Kitchen ell (one storey)', Q(12, 6, 3.0), 'right')]
     render(alone, ortho('front'), f'{stem}_elevation_front.png', labels=elev,
            title=f'{title}: north elevation', scale=ELEV_SCALE, ruler=True,
            ruler_hmap=lambda x: wd.xz(x, 0)[0], ruler_vmap=lambda y: y + wd.dy(),
@@ -249,11 +320,80 @@ def views(key):
            clip={'x': (gx + sx, gx + sx)}, labels=sec, scale=CUT_SCALE,
            title=f'{title}: section along the cellar stair (X {wd.xz(sx, 0)[0]}), seen from the east',
            **kw)
+    if key == 'c':
+        upper_views(alone, wd, info, kw, stem, title, P, Q, Y, WB)
+
+
+def upper_views(alone, wd, info, kw, stem, title, P, Q, Y, WB):
+    """Concept C's upper floor and its inside stair."""
+    g = wd.g
+    gx, _, gz, _ = wd.module_box(K.BID)
+    U = concept_c.UP
+    F = K.FLOOR
+    ut = info['up_treads']
+    ulx, ulz = info['up_landing']
+    hx, hz = info['hearth']
+    w8, w10 = concept_c.BEDROOM_WALLS
+    plan = [
+        L('Master bedroom: red bed, lectern (farm ledger), loom', Q(5, 6.5, U + 0.5), 'left'),
+        L('Guest room: two blue beds, candle table', Q(4, 11.5, U + 0.5), 'left'),
+        L('Stair well, boxed in by the two bedroom walls', Q(5, 9, U - 1.0), 'left'),
+        L('Chimney stack through the guest room', Q(hx, hz, U + 0.5), 'right'),
+        L('Upper landing (top of the inside stair)', Q(ulx, ulz, U + 0.2), 'right'),
+        L('Door to the master bedroom', Q(ulx, w8, U + 0.5), 'right'),
+        L('Door to the guest room', Q(ulx, w10, U + 0.5), 'right'),
+        L('Ell roof (one storey) below', Q(12, 9.5, 8.5), 'right'),
+        L('Porch roof below', Q(6, 3, 6.5), 'right'),
+        L('Low side (2 clear rows) under the roof slope', Q(3, 6.5, U + 0.3), 'left'),
+    ]
+    render(alone, ortho('top'), f'{stem}_plan_upper.png', clip={'y': (None, g + U + 1)},
+           labels=plan, scale=CUT_SCALE,
+           title=f'{title}: upper floor plan, the bedrooms (Y {Y(U)}, walls cut 2 high)', **kw)
+    cut = [
+        L('Master bedroom over the parlour', Q(5, 6.5, U + 0.6), 'left'),
+        L('Guest room over the keeping room, two beds', Q(4, 11.5, U + 0.6), 'left'),
+        L('Boxed stair well (the gap between the two bedroom walls)', Q(4.5, 9, U + 1.2), 'left'),
+        L('Landing and the two bedroom doors', Q(ulx, ulz, U + 0.3), 'right'),
+        L('Chimney stack', Q(hx, hz, U + 1.0), 'right'),
+        L('Kitchen ell roof', Q(12, 10, 8.0), 'right'),
+    ]
+    render(alone, iso('front-left', yaw=YAW, pitch=CUT_PITCH), f'{stem}_cutaway_upper.png',
+           clip={'y': (g + U - 1, g + U + 1)}, labels=cut, scale=ISO_SCALE + 10,
+           title=f'{title}: upper floor cutaway (roof off, walls cut 2 high, seen from above)', **kw)
+    sz = concept_c.UP_STAIR_Z
+    st = [
+        L(f'Inside stair: 6 steps, Y {Y(F)} to {Y(U)}, 3 clear rows over each', Q(ut[4][0] + 0.5, sz, ut[4][1] + 0.9), 'left'),
+        L('Foot of the stair (from the parlour)', Q(ut[0][0], sz, F + 0.3), 'left'),
+        L('Upper landing, doors to both bedrooms', Q(ulx, sz, U + 0.3), 'right'),
+        L('Solid under every step (no gaps)', Q(ut[4][0], sz, F + 1.0), 'right'),
+        L('Guest room: two beds', Q(8, 12, U + 0.6), 'left'),
+        L('Keeping room and hearth', Q(hx, hz, F + 0.5), 'right'),
+        L('Basement (storage) below', Q(6, 11, K.B + 0.5), 'left'),
+    ]
+    render(alone, iso('front-left', yaw=YAW), f'{stem}_cutaway_upstairs.png',
+           clip={'z': (gz + sz, None), 'y': (None, g + U + 1)}, labels=st,
+           scale=ISO_SCALE + 6,
+           title=f'{title}: 3D cut along the inside stair (front half off, upstairs walls cut 2 high)',
+           **kw)
+    sec = [
+        L(f'Inside stair: 6 treads, Y {Y(F)} to {Y(U)}', Q(ut[2][0], sz, ut[2][1] + 0.5), 'left'),
+        L('Main-level landing (foot)', Q(ut[0][0], sz, F + 0.2), 'left'),
+        L('Upper landing', Q(ulx, sz, U + 0.2), 'right'),
+        L('3 clear rows over every step', Q(ut[3][0], sz, ut[3][1] + 2.5), 'right'),
+        L('Upper floor (2 thick: ceiling and boards)', Q(3, sz, U - 1.0), 'left'),
+        L('Steep cherry roof over the bedrooms', Q(4, sz, info['tops'][(4, sz)] - 0.5), 'left'),
+        L('Ell and the cellar stair well', Q(12, sz, F + 0.5), 'right'),
+        L(f'Basement, floor Y {WB}', Q(6, sz, K.B + 0.5), 'right'),
+    ]
+    render(alone, ortho('front'), f'{stem}_section_upstairs.png',
+           clip={'z': (gz + sz, gz + sz)}, labels=sec, scale=CUT_SCALE,
+           title=f'{title}: section along the inside stair (Z {wd.xz(0, sz)[1]}), seen from the north',
+           **kw)
 
 
 def main(argv=None):
     args = argv if argv is not None else sys.argv[1:]
-    keys = [a for a in args if a in CONCEPTS] or ['a', 'b']
+    keys = [a for a in args if a in CONCEPTS] or ['a', 'b', 'c']
     os.makedirs(OUT, exist_ok=True)
     for k in keys:
         views(k)

@@ -1,19 +1,20 @@
-"""Shared kit for the two ranch farmhouse concepts (farmhouse_ranch/concept_a.py and
-concept_b.py): ALTERNATIVES to the current farmhouse (castlekit form farmhouse_keeper),
-which they do not change. Both sit on the farmhouse's own standalone plot
+"""Shared kit for the farmhouse concepts (farmhouse_ranch/concept_a.py and concept_b.py,
+the two ranches, and concept_c.py, a story-and-a-half that adds an upper floor and an
+inside stair on top of this kit): ALTERNATIVES to the current farmhouse (castlekit form
+farmhouse_keeper), which they do not change. All sit on the farmhouse's own standalone plot
 (wards/farmhouse_plot.json: one 16 x 16 chunk, 2-block lane border, usable 12 x 12).
 
 Frame: the plot's own, as the farmhouse form: x 0..15 across the front (west -> east),
 z 0..15 into the plot (front = -z = north, the door side), y 0 = the plot's walking
 level (world Y 93, the grass top at y -1).
 
-What the two concepts share (the settled brief):
-  * single main level one step above the yard (FLOOR = 1), walls 4 rows clear;
+What the concepts share (the settled brief):
+  * a main level one step above the yard (FLOOR = 1), walls 4 rows clear;
   * ALL storage in a basement under the whole 12 x 12 usable area, reached by a real
     straight stair (no ladders): two copper-golem sorting cells (crops and seeds,
     animal products), the seed and tool store, the compost bay and the feed store,
     the same program as the current farmhouse's basement;
-  * three beds, a kitchen, a hearth and living space on the main level.
+  * three beds, a kitchen, a hearth and living space (C puts the beds upstairs).
 
 Every block here is a literal block id (the concepts pass their own material sets);
 the drawing goes through a castlekit Canvas so castlekit's parts (stair_flight,
@@ -41,7 +42,7 @@ USABLE = (2, 13)             # USER: 16 x 16 plot, 2-block lane border -> usable
 OVERHEAD = 4                 # CODE (ward rule): lane cells stay clear from y -1 to y 3; eaves may
                              # overhang the lane from y 4 up
 
-# ---------------------------------------------------------------- vertical frame (both concepts)
+# ---------------------------------------------------------------- vertical frame (all concepts)
 FLOOR = 1                    # ESTIMATE: main-level walking level, one step above the yard (a ranch
                              # on a low stem wall; the porch steps make up the one block)
 WALL_TOP = 4                 # ESTIMATE: last wall row: 4 clear rows inside (y 1..4), the style's

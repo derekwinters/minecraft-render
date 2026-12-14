@@ -1,8 +1,9 @@
-"""The two ranch farmhouse concepts as 3D files in the world's coordinates (the same
-pipeline and plot placement as farmhouse_export.py for the current farmhouse):
+"""The three farmhouse concepts (ranches A and B, story-and-a-half C) as 3D files in the
+world's coordinates (the same pipeline and plot placement as farmhouse_export.py for the
+current farmhouse):
 Litematica, structure .nbt, OBJ/MTL, HTML viewer, placement note and a README.
 
-    python scenes/modular-castle/farmhouse_ranch/ranch_export.py [OUT_DIR] [--chunk CX CZ] [a|b ...]
+    python scenes/modular-castle/farmhouse_ranch/ranch_export.py [OUT_DIR] [--chunk CX CZ] [a|b|c ...]
 
 Writes OUT_DIR/concept_<c>/ (default OUT_DIR out/farmhouse_ranch_3d):
 
@@ -22,11 +23,12 @@ sys.path.insert(0, HERE)
 import ranch_kit as K                            # noqa: E402
 import concept_a                                 # noqa: E402
 import concept_b                                 # noqa: E402
+import concept_c                                 # noqa: E402
 from blockrender.export import export            # noqa: E402
 
 FORMATS = ('litematic', 'nbt', 'html', 'obj')
 AUTHOR = 'modular-castle'
-CONCEPTS = {'a': concept_a, 'b': concept_b}
+CONCEPTS = {'a': concept_a, 'b': concept_b, 'c': concept_c}
 
 
 def with_chunk(chunk):
@@ -51,11 +53,22 @@ def readme(key, wd, info, model, stem):
     lx, lz = info['landing']
     desc = CONCEPTS[key].__doc__.split('\n\n')[1].replace('\n', ' ')
     mat = CONCEPTS[key].__doc__.split('\n\n')[2].replace('\n', ' ')
+    upper, inside = '', ''
+    if 'up_treads' in info:
+        ut = info['up_treads']
+        ux, uz = info['up_landing']
+        upper = (f'\n- **Upper floor** (bedrooms in the roof storey) walking level **Y {Y(info["up"])}**; '
+                 f'the floor is 2 thick (Y {Y(info["up"] - 2)}..{Y(info["up"] - 1)}).')
+        inside = (f'The inside stair: 6 steps up the middle of the house (row Z {Z(ut[0][2])}), from '
+                  f'X {X(ut[0][0])} at the main level (Y {Y(K.FLOOR)}) climbing east to the upper landing '
+                  f'(X {X(ux)}, Z {Z(uz)}, Y {Y(info["up"])}), solid under every step, 3 clear rows over '
+                  f'each, boxed in by the two bedroom walls upstairs, a door from the landing to each '
+                  f'bedroom.\n\n')
     return f'''# {info["title"]} (3D files)
 
-A PROPOSAL: one of two ranch-style alternatives to the current farmhouse (which is not
-changed). Same plot as the current farmhouse: one standalone 16 x 16 chunk with a 2-block
-gravel lane border. Front (door side) faces north.
+A PROPOSAL: one of three alternatives to the current farmhouse (which is not changed):
+two single-storey ranches (A, B) and a story-and-a-half farmhouse (C). Same plot as the
+current farmhouse: one standalone 16 x 16 chunk with a 2-block gravel lane border. Front (door side) faces north.
 
 {desc}
 
@@ -67,7 +80,7 @@ gravel lane border. Front (door side) faces north.
   (default placement). Only roof eaves or beam ends reach over the lane, from Y {Y(4)} up,
   so the lane stays clear to walk.
 - Main level walking level **Y {Y(K.FLOOR)}** (one step above the yard, Y {Y(0)}), wall head
-  Y {Y(K.WALL_TOP)}, ridge Y {Y(info["ridge"] - 1)}.
+  Y {Y(K.WALL_TOP)}, ridge Y {Y(info["ridge"] - 1)}.{upper}
 - **Basement** under the whole 12 x 12, walking level **Y {Y(K.B)}**, its floor slab down to
   Y {Y(K.B - 2)}: dig the 12 x 12 down to Y {Y(K.B - 2)} before pasting.
 - Model box: {size} (east-west x up x north-south); {len(model.states):,} blocks.
@@ -84,7 +97,7 @@ gravel lane border. Front (door side) faces north.
 
 ## Stairs, no ladders
 
-One straight stair of 6 steps along the east wall (X {X(tr[0][0])}), from the basement hall
+{inside}The cellar stair: one straight stair of 6 steps along the east wall (X {X(tr[0][0])}), from the basement hall
 (foot at Z {Z(tr[0][2] - 1)}, Y {Y(K.B)}) up toward the back to the main-level landing
 (X {X(lx)}, Z {Z(lz)}, Y {Y(K.FLOOR)}); solid under every step, 3 clear rows over each, a
 fence rail round the open well upstairs.
@@ -135,10 +148,10 @@ def export_concept(key, out, chunk=None, quiet=True):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('args', nargs='*', help='OUT_DIR and/or concept keys a, b')
+    ap.add_argument('args', nargs='*', help='OUT_DIR and/or concept keys a, b, c')
     ap.add_argument('--chunk', nargs=2, type=int, metavar=('CX', 'CZ'))
     a = ap.parse_args(argv)
-    keys = [x for x in a.args if x in CONCEPTS] or ['a', 'b']
+    keys = [x for x in a.args if x in CONCEPTS] or ['a', 'b', 'c']
     outs = [x for x in a.args if x not in CONCEPTS]
     out = outs[0] if outs else os.path.join('out', 'farmhouse_ranch_3d')
     for k in keys:
