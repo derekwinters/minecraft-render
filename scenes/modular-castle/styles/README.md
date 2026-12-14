@@ -11,7 +11,7 @@ ones. Nothing existing has to change.
 
 | layer | where | what it holds |
 |---|---|---|
-| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, octagon footprint, octagonal stepped roof, octagon corbel ring, enchanting table and bookshelf ring with its game-rule check, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, kitchen, plaza, open_plot, court, tower (enchanting_bell_tower). |
+| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, octagon footprint, octagonal stepped roof, octagon corbel ring, enchanting table and bookshelf ring with its game-rule check, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, kitchen, lava_house (cauldron_hall), plaza, open_plot, court, tower (enchanting_bell_tower). |
 | 2. building spec | `buildings/<name>.json` | One building: its type, chosen form, colourway, measurements, per-form measurements, role overrides and optional named variants. |
 | 3. ward / project | `wards/<ward>.json` | The plot grid, which building goes on which plot and wall, the style used, and the world origin (anchor plot -> chunk, walking level -> Y, facing). |
 | 4. style | `styles/<style>.json` | Roles -> blocks, accent families and colourways, weathering mix, shared proportions (storey, walls), and per building type the available forms, the default form and each form's default measurements. |
@@ -209,6 +209,31 @@ any hay is hidden on all 4 sides.
 
     python scenes/modular-castle/chimney_fire.py   # ward export per housing + renders
 
+## Lava house (the lava supply, moved into the ward style)
+
+`buildings/lava_house.json` (type `lava_house`, form `cauldron_hall`,
+`castlekit/forms/lava_house_cauldron.py`) is the earlier lava house module (`lava_house.md`, revision 4,
+builder `lava_house.py`) on ward plot (3, 2) = chunk 168, -12, between the tall tower house and the
+right-hand curtain (it replaces the open plot `open_r2`). The USER numbers are kept: 20 cauldrons in two
+2 x 5 rows, the cauldron / one pointed dripstone / root / lava column at y 0..3 with the lava in a
+polished-deepslate curb, 2-block floors, railed viewing holes. The body (12 x 12) fills the usable area, so
+the old yard ring is dropped (the border is the ward's lane); the form draws in its own frame and turns it
+by `turn` quarter turns so the iron door faces the lane (west) and the vent stack the curtain. The stone
+heat-vent stack carries the ward's chimney: a campfire on the cap row inside one ring of open trapdoors
+(`parts.chimney_fire`, housing `trapdoor`). The form checks itself at build (column stacks, lava closed
+on five sides, access, railings, fire safety, and the smelting hall's furnace placement, hopper feed paths and
+chest access) and raises if one fails. **Smelting hall** (USER request, layout ESTIMATE, in the ground back
+room): 2 blast furnaces + 2 furnaces facing the aisle, each with an ore-in chest over a down hopper, a fuel chest
+over a side hopper (lava buckets or coal) and an output hopper in the floor layer feeding a chain to one
+ingot-out chest. Vanilla cannot pipe lava into a furnace: the lava is carried as buckets, which are fuel. Every number in
+`styles/greymantle.json` (`forms.lava_house`) carries its source (USER / AGREED / ESTIMATE).
+
+    python scenes/modular-castle/lava_house_export.py            # out/lava_house_3d/ (files + README)
+    python -m blockrender scenes/modular-castle/lava_house_spec.py   # renders
+
+`check_identity.py` leaves the lava house and the open plot it replaces out of the comparison
+(`NEW_DESIGNS`).
+
 ## Add a new ward or project
 
 Create `wards/<ward>.json` with `style`, `grid`, `curtain`, `world` and
@@ -263,7 +288,7 @@ own frame first (the stable, as `vision_modules.stable_paddock` does).
 
 `check_identity.py --building ward` assembles everything above from the
 ward file (`Ward.assemble()`) and compares it, piece by piece and whole
-(25,042 blocks, files byte-identical), with vision's own builders in
+(25,034 blocks, files byte-identical), with vision's own builders in
 `vision.build()`'s order on level ground.
 
 Still drawn only by the old scripts, which stay unchanged as the references:

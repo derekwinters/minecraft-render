@@ -65,6 +65,7 @@ REQUIRED = {
     'kitchen': ('footprint', 'top', 'ridge', 'door', 'at', 'accents'),
     'plaza': ('footprint', 'at', 'accents'),
     'open_plot': ('footprint', 'at', 'accents'),
+    'lava_house': ('footprint', 'at', 'accents', 'box', 'interior', 'columns', 'vent'),
     'court': ('footprint', 'at', 'accents'),
     'tower': ('footprint', 'top', 'ridge', 'door', 'table', 'at', 'accents'),
     'hall': ('footprint', 'top', 'ridge', 'door', 'at', 'accents'),
