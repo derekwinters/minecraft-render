@@ -274,6 +274,8 @@ block('red_bed', {'all': T.red_wool, 'frame': T.oak_planks, 'pillow': T.white_wo
       shape='bed', opaque=False)
 block('blue_bed', {'all': T.blue_wool, 'frame': T.spruce_planks, 'pillow': T.white_wool},
       shape='bed', opaque=False)
+block('white_bed', {'all': T.white_wool, 'frame': T.oak_planks, 'pillow': T.white_wool}, shape='bed', opaque=False)
+block('green_bed', {'all': T.green_wool, 'frame': T.spruce_planks, 'pillow': T.white_wool}, shape='bed', opaque=False)
 block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_top},
       shape='chest', opaque=False)
 block('bookshelf', {'side': T.bookshelf, 'top': T.oak_planks})
