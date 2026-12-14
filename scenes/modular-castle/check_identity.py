@@ -225,13 +225,14 @@ def _hall():
 
 def vision_modules():
     """(key, builder) of every module the ward file now builds, in
-    vision.build()'s order (the kitchen, enchanting tower and workshop are
-    not converted and left out)."""
+    vision.build()'s order (the enchanting tower and workshop are not
+    converted and left out)."""
     import kit as K
     import vision as V
     x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
     mods = [('tall', lambda w, g, ctx: K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL,
                                                        door='-z')),
+            ('kitchen', lambda w, g, ctx: V.kitchen_module(w, g)),
             ('stable', lambda w, g, ctx: V.stable_module(w, g)),
             ('fountain', lambda w, g, ctx: V.fountain_module(w, g))]
     mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]
@@ -266,9 +267,28 @@ def _ward():
         'ward: every converted piece')
 
 
+def _kitchen():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+    ward = Ward(WARD)
+    w1, own, _, _ = ward.build(ids=['kitchen'])
+    sels = []
+    w2 = World()                                    # as set on its plot by vision.kitchen_module
+    V.kitchen_module(w2, V.PAD_G)
+    K.weather(w2)
+    sels.append(('kitchen alone, on its plot (vision.kitchen_module)', w2,
+                 sub(w1, own['kitchen']), True))
+    w3, k3 = old_ward([('kitchen', lambda w, g, ctx: V.kitchen_module(w, g))])
+    w4, k4, _, _ = ward.assemble(ids=RING_IDS + ['kitchen'])
+    sels += ward_sels(w3, k3, w4, k4, ['kitchen'], 'ward: pads + ring + kitchen + lanes')
+    return GE.placement(), ward.placement(), sels
+
+
 CHECKS = {
     'gatehouse': _gatehouse,
     'stable': _stable,
+    'kitchen_house': _kitchen,
     'ring': _ring,
     'tower_house': _tower_house,
     'hall': _hall,

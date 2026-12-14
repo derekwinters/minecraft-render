@@ -1,0 +1,15 @@
+{
+  "_about": [
+    "The v10 ward's kitchen house (vision_modules.kitchen_house on rooms.kitchen),",
+    "plot (1, 2): a 12 x 8 one-storey stone house with a loft, worker room and a",
+    "kitchen yard behind. Measurements left out come from the style's defaults",
+    "(forms.kitchen.options.kitchen_house_yard). Frame: the plot's own, x and z",
+    "0..15 from its -x / -z corner, y 0 the walking level."
+  ],
+  "type": "kitchen",
+  "title": "Kitchen house",
+  "form": "kitchen_house_yard",
+  "colourway": {"value": "dark", "source": "CODE", "note": "vision_modules.KITCHEN_CW (ESTIMATE): beside the light tall tower"},
+  "measurements": {},
+  "roles": {}
+}
