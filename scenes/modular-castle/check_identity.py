@@ -14,6 +14,8 @@ building in its ward context, the whole ward, ...):
 and for the selections marked `files` also the written files: the decoded
 .litematic and .nbt blocks must match and the .nbt and .obj files must be
 byte-identical. The world placements (design -> Minecraft) must be equal.
+Chimney fires (a style option the old builders do not have) are switched
+off for every comparison: IDENTITY_OVERRIDES.
 Prints the counts and every difference; exits 1 if there is any.
 """
 import argparse
@@ -31,6 +33,7 @@ os.environ.setdefault('GATEHOUSE_WALK_Y', '93')   # as gatehouse_export.py / mod
 from blockrender import World                    # noqa: E402
 from blockrender.export import Model, export, read_litematic, read_structure  # noqa: E402
 from castlekit import Ward                       # noqa: E402
+from castlekit.style import overrides as style_overrides  # noqa: E402
 
 WARD = 'v10_ward'
 SHOW = 20                                        # differences printed per comparison
@@ -121,9 +124,28 @@ def _stable():
         ward_sels(w2, k2, w3, k3, ['stable'], 'ward: pads + ring + stable + lanes')
 
 
+def _stonemason():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+
+    def workshop(w, g, ctx=None):
+        return V.workshop_module(w, g, key='stone')
+    w0 = World()                                    # vision.workshop_module on its own
+    workshop(w0, V.PAD_G)
+    K.weather(w0)
+    ward = Ward(WARD)
+    w1, own, _, _ = ward.build(ids=['stonemason'])
+    w2, k2 = old_ward([('workshop', workshop)])     # module_export.build('stonemason')
+    w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['stonemason'])
+    return GE.placement(), ward.placement(), [
+        ('stonemason alone (vision.workshop_module)', w0, sub(w1, own['stonemason']), True)] + \
+        ward_sels(w2, k2, w3, k3, ['stonemason'], 'ward: pads + ring + stonemason + lanes')
+
+
 RING_IDS = ['gatehouse', 'seam_left', 'seam_right', 'seam_back',
             'corner_fl', 'corner_fr', 'corner_br', 'corner_bl']
-OLD_KEY = {'gatehouse': 'gate'}                  # new id -> vision.Owner key, where they differ
+OLD_KEY = {'gatehouse': 'gate', 'stonemason': 'workshop'}                  # new id -> vision.Owner key, where they differ
 
 
 def old_ward(modules=()):
@@ -222,17 +244,19 @@ def _hall():
 
 def vision_modules():
     """(key, builder) of every module the ward file now builds, in
-    vision.build()'s order (the kitchen and workshop are not converted and
-    left out)."""
+    vision.build()'s order (the kitchen house is the _kitchen check, the
+    workshop the stonemason, the enchanting tower the _enchant check)."""
     import kit as K
     import vision as V
     x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
     mods = [('tall', lambda w, g, ctx: K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL,
                                                        door='-z')),
+            ('kitchen', lambda w, g, ctx: V.kitchen_module(w, g)),
             ('enchant', lambda w, g, ctx: V.enchant_module(w, g)),
             ('stable', lambda w, g, ctx: V.stable_module(w, g)),
             ('fountain', lambda w, g, ctx: V.fountain_module(w, g))]
     mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]
+    mods.append(('workshop', lambda w, g, ctx: V.workshop_module(w, g, key='stone')))
     mods.append(('court', lambda w, g, ctx: V.court_plot(w, ctx['ground'], ctx['info'])))
     return mods
 
@@ -260,8 +284,27 @@ def _ward():
     ward = Ward(WARD)
     w1, k1, _, _ = ward.assemble()
     return GE.placement(), ward.placement(), ward_sels(
-        w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS + [k for k, _ in mods],
+        w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS +
+        ['stonemason' if k == 'workshop' else k for k, _ in mods],
         'ward: every converted piece')
+
+
+def _kitchen():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+    ward = Ward(WARD)
+    w1, own, _, _ = ward.build(ids=['kitchen'])
+    sels = []
+    w2 = World()                                    # as set on its plot by vision.kitchen_module
+    V.kitchen_module(w2, V.PAD_G)
+    K.weather(w2)
+    sels.append(('kitchen alone, on its plot (vision.kitchen_module)', w2,
+                 sub(w1, own['kitchen']), True))
+    w3, k3 = old_ward([('kitchen', lambda w, g, ctx: V.kitchen_module(w, g))])
+    w4, k4, _, _ = ward.assemble(ids=RING_IDS + ['kitchen'])
+    sels += ward_sels(w3, k3, w4, k4, ['kitchen'], 'ward: pads + ring + kitchen + lanes')
+    return GE.placement(), ward.placement(), sels
 
 
 def _enchant():
@@ -309,6 +352,8 @@ def _enchant():
 CHECKS = {
     'gatehouse': _gatehouse,
     'stable': _stable,
+    'stonemason': _stonemason,
+    'kitchen_house': _kitchen,
     'ring': _ring,
     'tower_house': _tower_house,
     'hall': _hall,
@@ -318,9 +363,14 @@ CHECKS = {
 }
 
 
+# The old builders have no chimney fires: compare with them switched off.
+IDENTITY_OVERRIDES = {'chimney': {'fire': False}}
+
+
 def run(name):
     print(f'== {name}')
-    pl0, pl1, sels = CHECKS[name]()
+    with style_overrides(**IDENTITY_OVERRIDES):
+        pl0, pl1, sels = CHECKS[name]()
     diff = 0 if pl0 == pl1 else 1
     if diff:
         print(f'placement DIFFERS: old {pl0}, new {pl1}')

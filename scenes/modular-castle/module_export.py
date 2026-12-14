@@ -5,8 +5,10 @@ schematic, vanilla structure .nbt, interactive HTML viewer and OBJ.
     python scenes/modular-castle/module_export.py --list
     python scenes/modular-castle/module_export.py --check-vision
 
-MODULE is a key of MODULES below (stable, stonemason, ...). Nothing is
-re-implemented: the module is built with vision.py's own module builder on
+MODULE is a key of MODULES below (stable, stonemason, ...). The stonemason
+is built from the layered tooling (style greymantle, buildings/stonemason.json,
+wards/v10_ward.json; pass --old for vision.py's own builder, the reference);
+the others are built with vision.py's own module builder on
 its own plot(s), in a fresh World on level ground at the walking level
 (USER: "y93 is my current ground level"), together with vision.py's plot
 pads (one grass layer at g-1, gravel lanes in the borders) and the ring
@@ -54,9 +56,11 @@ MODULES = {
         title='Stonemason over the stone vault',
         what="vision.py workshop_module with workshop_vault_kit variant 'stone' "
              "(vision_modules.workshop12('stone')), plot (1, 1)",
-        context=False),
+        context=False,
+        ward_id='stonemason'),   # built from the layered tooling (buildings/stonemason.json +
+                                 # wards/v10_ward.json); --old draws it with vision.py instead
     'enchant': dict(
-        key='enchant', layered='enchant',
+        key='enchant', build=V.enchant_module, ward_id='enchant',
         title='Enchanting bell tower (J, 11 x 11)',
         what="the layered tooling's tower / enchanting_bell_tower form (identical to "
              "enchant_tower_j11 as vision.py places it), plot (1, 3)",
@@ -76,35 +80,34 @@ def flat_ground():
             for z in range(V.SITE[2], V.SITE[3] + 1)}
 
 
-class _Owner:
-    """vision.Owner's `of` map (position -> piece) from a Ward.build() result,
-    ring pieces named as vision names them."""
-    NAMES = {'gatehouse': 'gate'}
+class WardOwner:
+    """The ward's ownership map in vision.Owner's terms (`of`: position -> key)."""
+    RENAME = {'gatehouse': 'gate', 'stonemason': 'workshop'}      # ward id -> vision.py key
 
     def __init__(self, own):
-        self.of = {p: self.NAMES.get(k, k) for k, ps in own.items() for p in ps}
+        self.of = {p: self.RENAME.get(k, k) for k, ps in own.items() for p in ps}
 
 
-def build_layered(name):
-    """As build(), from the layered tooling (style + building spec + ward file):
-    Ward.assemble() of the ring and the module on level ground. Same World as
-    vision's builders make (check_identity.py --building enchant)."""
+def build_ward(name):
+    """As build(), from the layered tooling: castlekit's Ward (style greymantle,
+    buildings/<ward_id>.json, wards/v10_ward.json) lays out the pads, the ring,
+    the module and the lanes. Returns (w, own, info, spec)."""
     from castlekit import Ward
-    from check_identity import RING_IDS
     spec = MODULES[name]
-    key = spec['key']
     ward = Ward('v10_ward')
-    w, own, infos, _ = ward.assemble(ids=RING_IDS + [spec['layered']])
-    return w, _Owner(own), {key: infos[spec['layered']]}, spec
+    ids = [p['id'] for p in ward.data['buildings'] if ward.kind_of(p['id']) != 'plot']
+    w, own, infos, _ = ward.assemble(ids=ids + [spec['ward_id']])
+    return w, WardOwner(own), {spec['key']: infos[spec['ward_id']]}, spec
 
 
-def build(name, build_fn=None):
+def build(name, build_fn=None, old=False):
     """Fresh World with the plot pads, the ring and module `name`, in
     vision.build()'s order, on level ground. Returns (w, own, info, spec).
-    Modules marked `layered` are built by the layered tooling."""
+    Modules with a ward_id build from the layered tooling unless build_fn or
+    old is given."""
     spec = MODULES[name]
-    if spec.get('layered') and build_fn is None:
-        return build_layered(name)
+    if spec.get('ward_id') and build_fn is None and not old:
+        return build_ward(name)
     key = spec['key']
     ground = flat_ground()
     w = World()
@@ -153,8 +156,8 @@ def plots_and_chunks(key):
     return rows
 
 
-def main(name, out):
-    w, own, info, spec = build(name)
+def main(name, out, old=False):
+    w, own, info, spec = build(name, old=old)
     key = spec['key']
     pl = GE.placement()
     mine, ctx = select(w, own, key)
@@ -186,7 +189,7 @@ def check_vision():
     fails = 0
     for name, key, fn in (('stable', 'stable', None),
                           ('stonemason', 'workshop', lambda w, g: V.workshop_module(w, g))):
-        w, own, _, _ = build(name, fn)
+        w, own, _, _ = build(name, fn, old=True)
         a = {p: vw.blocks[p] for p, k in vown.of.items() if k == key and p in vw.blocks}
         b = {p: w.blocks[p] for p, k in own.of.items() if k == key and p in w.blocks}
         diff = [p for p in set(a) | set(b) if (a.get(p) and a[p].name, a.get(p) and a[p].props)
@@ -204,4 +207,6 @@ if __name__ == '__main__':
     elif args[0] == '--check-vision':
         sys.exit(check_vision())
     else:
-        main(args[0], args[1] if len(args) > 1 else f'out/{args[0]}_3d')
+        old = '--old' in args
+        args = [a for a in args if a != '--old']
+        main(args[0], args[1] if len(args) > 1 else f'out/{args[0]}_3d', old=old)

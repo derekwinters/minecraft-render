@@ -361,13 +361,21 @@ class Ward:
         its plots with the blocks low in the outer borders (walking level - 1
         up to `overhead` rows above it) trimmed, as the borders are lanes.
         weather_shift [dx, dy, dz]: with weather_alone, weather the module as if
-        drawn shifted by that much (the old builder's own frame). Otherwise drawn
-        in place."""
+        drawn shifted by that much (the old builder's own frame).
+
+        Placement keys for a standalone building: alone_g (the walking level
+        of its own frame, default 0: weathering hashes y, and an old builder
+        drew at another level), clear_below (the module's plots are dug out
+        from the building's lowest block up to the pad, as an underground
+        vault replaces the pad's plinth), ground_top (pad cells the building
+        leaves empty at the pad level get the pad block, as the old
+        workshop module fills them). Otherwise drawn in place."""
         pl = self.placements[bid]
         if not pl.get('standalone'):
             return F.check_contract(b.kind, b.form.build(c, b.m, self.style.p))
         scratch = World()
-        sc = Canvas(scratch, (0, 0, 0), 0, b.roles)
+        ag = pl.get('alone_g', 0)
+        sc = Canvas(scratch, (0, ag, 0), 0, b.roles)
         info = F.check_contract(b.kind, b.form.build(sc, b.m, self.style.p))
         if pl.get('weather_alone'):
             shift = pl.get('weather_shift')
@@ -381,14 +389,23 @@ class Ward:
                     scratch.put(*(a - d for a, d in zip(pos, shift)), blk.name, **blk.props)
             else:
                 self.style.weather(scratch)
-        mx0, _, mz0, _ = self.module_box(bid)
+        mx0, mx1, mz0, mz1 = self.module_box(bid)
         ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
+        if pl.get('clear_below') and scratch.blocks:
+            lo = min(y for _, y, _ in scratch.blocks) - ag
+            c.clear(0, lo, 0, mx1 - mx0, -1, mz1 - mz0)
         trimmed = 0
         for (x, y, z), blk in scratch.items():
+            y -= ag
             if not (ux0 <= x <= ux1 and uz0 <= z <= uz1) and -1 <= y < self.overhead:
                 trimmed += 1
                 continue
             w.put(*c.pos(x, y, z), blk.name, **blk.props)
+        if pl.get('ground_top'):
+            for x in range(mx1 - mx0 + 1):
+                for z in range(mz1 - mz0 + 1):
+                    if c.get(x, -1, z) is None:
+                        c.put(x, -1, z, pl['ground_top'])
         return dict(info, trimmed=trimmed)
 
     def _stubs(self, w, ids, boxes, n):
