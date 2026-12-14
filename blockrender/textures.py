@@ -311,6 +311,32 @@ def dark_oak_door(half='lower'):
     return done(t)
 
 
+def oak_door(half='lower'):
+    rng = rng_for('oak_door' + half)
+    t = _door((132, 102, 58), (170, 136, 84), (100, 76, 42), half, rng,
+              window_color=(92, 110, 120))
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (40, 40, 44)
+    return done(t)
+
+
+def spruce_door(half='lower'):
+    rng = rng_for('spruce_door' + half)
+    t = _door((84, 60, 34), (114, 82, 48), (62, 42, 22), half, rng)
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (34, 34, 38)
+    return done(t)
+
+
+def pale_oak_door(half='lower'):
+    rng = rng_for('pale_oak_door' + half)
+    t = _door((178, 168, 162), (220, 213, 207), (160, 150, 144), half, rng,
+              window_color=(120, 130, 136))
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (70, 70, 74)
+    return done(t)
+
+
 # ---------------------------------------------------------------- gold
 def gold_block():
     rng = rng_for('gold_block')
@@ -846,6 +872,14 @@ def white_wool():
 def red_terracotta():
     rng = rng_for('red_terracotta')
     t = solid((176, 64, 48))
+    noise(t, rng, 6)
+    return done(t)
+
+
+def light_blue_terracotta():
+    """Dusty grey-blue (the in-game colour is muted, not sky blue)."""
+    rng = rng_for('light_blue_terracotta')
+    t = solid((116, 112, 142))
     noise(t, rng, 6)
     return done(t)
 
