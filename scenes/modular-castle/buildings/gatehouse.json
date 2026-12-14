@@ -1,0 +1,21 @@
+{
+  "_about": [
+    "The v10 ward's gatehouse (v2: 12 wide, 4-wide gate centred between two blocks).",
+    "Values left out here come from the style's form defaults (styles/<style>.json,",
+    "forms.gate.options.<form>). Swap the form with \"form\" (or --form on the export)."
+  ],
+  "type": "gate",
+  "title": "Gatehouse (v2)",
+  "form": "twin_tower_gatehouse",
+  "colourway": {"value": "light", "source": "CODE", "note": "vision.py GATE_CW: accent A diorite, accent B deepslate bricks"},
+  "measurements": {
+    "opening_width": {"value": 4, "source": "USER (v2)", "note": "gate opening 4 wide, centred between two blocks"}
+  },
+  "form_measurements": {
+    "twin_tower_gatehouse": {
+      "width": {"value": 12, "source": "DERIVED", "note": "v2, was 13"},
+      "depth": {"value": 7, "source": "ESTIMATE"}
+    }
+  },
+  "roles": {}
+}

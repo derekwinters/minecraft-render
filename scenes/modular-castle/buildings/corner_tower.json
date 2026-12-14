@@ -1,0 +1,10 @@
+{
+  "_about": [
+    "The v10 ward's corner towers (kit.corner_tower, as vision.py places them):",
+    "8 x 8 at -2..5 on both sides' frames, 2 storeys, ground door in the inner corner."
+  ],
+  "type": "corner_tower",
+  "title": "Corner tower",
+  "measurements": {},
+  "roles": {}
+}

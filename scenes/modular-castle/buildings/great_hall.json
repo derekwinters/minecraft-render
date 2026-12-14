@@ -1,0 +1,16 @@
+{
+  "_about": [
+    "The great hall (kit.great_hall): 13 x 8, one double-height storey, accents as",
+    "bands and window surrounds. Not placed in the v10 ward (an open plot's idea)."
+  ],
+  "type": "hall",
+  "title": "Great hall",
+  "form": "great_hall",
+  "colourway": {
+    "value": "light",
+    "source": "CODE",
+    "note": "interiors_modules_render.py PALETTE great_hall"
+  },
+  "measurements": {},
+  "roles": {}
+}

@@ -1,0 +1,14 @@
+{
+  "_about": [
+    "The court behind the gatehouse on plot (2, 0) (vision.court_plot)."
+  ],
+  "type": "court",
+  "title": "Gate court",
+  "colourway": {
+    "value": "light",
+    "source": "CODE",
+    "note": "no accents"
+  },
+  "measurements": {},
+  "roles": {}
+}

@@ -1,0 +1,88 @@
+# Cliffside dock and boathouse
+
+A standalone build, NOT part of the castle ward. It stands on a small cliff in
+front of the castle, a little away from it. Built in the `greymantle` style of
+the modular castle (roles, Canvas and parts from `scenes/modular-castle/castlekit`,
+nothing in that folder changed).
+
+Branch `build/cliff-dock`, based on the modular-castle tooling branch (PR 6,
+`claude/project-thread-bqcnw0`): it has the layered tooling, the greymantle
+style, the 3D exporter and the responsive viewer, without the later
+single-building additions.
+
+## Layout (x left to right along the cliff face seen from the water, y up, z into the cliff)
+
+- z = 0 is the cliff-face plane, negative z is the water. The stairway descends toward +x.
+- **Cliff**: water surface y=63, clifftop y=70 (7 high, USER), rock (stone, andesite,
+  cobblestone) under 1 dirt + 1 grass row, face a few blocks recessed for texture.
+- **Stairway**: cut into the face as an open notch, 2 wide (z 1..2) with a stone-brick
+  wall parapet on the face line (z 0). Descends along the face from x=11 to the dock:
+  flight 1 (2 stairs, y 69..68), landing 1 (x 13..14, top y=68), flight 2 (y 67..66),
+  landing 2 (x 17..18, top y=66), flight 3 (y 65..64), then 2 blocks of deck inside a
+  3-high tunnel mouth under a rock roof (x 21..22) that opens onto the walkway.
+  Rise 6 (clifftop 70 to deck 64). Lantern gateposts (cobble, stone brick, polished
+  diorite, lantern) at the head, lanterns on the landing parapets and in the tunnel.
+- **Dock** (spruce deck on spruce piles, deck blocks at y=63, walking level y=64):
+  main walkway x 0..45, z -3..-1 (3 wide) along the cliff foot, fence rail on the
+  water edge (gap under the hoist hook); **4 slips**, each a 3-wide channel x 26..28,
+  31..33, 36..38, 41..43, between 5 finger piers 2 wide, 9 long (z -4..-12). Mooring
+  posts at the finger tips (one lantern per finger) and cleats mid-finger. Boats
+  (1 wide, 5 long block hulls: oak slabs, stair bow and stern, mast and lantern) in
+  slips 1 and 3; slips 2 and 4 are empty. Boats are blocks, the library and
+  the exporter have no boat entity.
+- **Boathouse** on the clifftop at the stair head: footprint x 0..8, z 2..8 (9 x 7).
+  Cobblestone course + 2 stone-brick rows (greymantle wall), 2 timber rows (spruce
+  logs and planks, glass windows), deepslate-tile gable roof with the ridge along x
+  (ridge y=79), timber gable ends. Door in the east gable wall (dark oak, faces the
+  stair head, paved forecourt), 3-wide loading bay in the front wall facing the cliff
+  edge. Hoist: spruce post in front of the bay wall at x=7, jib arm out over the edge
+  to z=-4, brace, chain down to a hanging barrel over the walkway (crates on deck
+  below). Inside: chests, crates, tie beam with a hanging lantern.
+- **Context**: rock mass x -6..51, z 0..12, water z -16..-1 (3 deep) on a gravel bed,
+  a few oak trees on the clifftop. All of it is also in the 3D export.
+
+## Constants (all in `dock.py`, each tagged)
+
+USER: `CLIFF_HEIGHT = 7`. Everything else is an ESTIMATE or COUNT (derived):
+
+| Constant | Value | Source |
+|---|---|---|
+| CLIFF_HEIGHT | 7 | USER |
+| WATER_SURFACE | 63 | ESTIMATE (parameter; the water's top face is y=63) |
+| TOP (clifftop), RISE, SEABED, DECK_TOP, FOOT_X, SLIPS_X0, WALK_X1 | 70, 6, 59, 64, 21, 24, 45 | COUNT (derived) |
+| SLIP_COUNT | 4 | ESTIMATE (proposal) |
+| SLIP_WIDTH, FINGER_WIDTH, SLIP_LENGTH | 3, 2, 9 | ESTIMATE |
+| WALK_W, WALK_X0 | 3, 0 | ESTIMATE |
+| STAIR_WIDTH, HEAD_X, RUN_STAIRS, RUNS, LANDING_LEN | 2, 11, 2, 3, 2 | ESTIMATE |
+| FOOT_LEN, FOOT_CLEAR | 2, 3 | ESTIMATE |
+| BH_X0..BH_X1, BH_Z0..BH_Z1 | 0..8, 2..8 | ESTIMATE |
+| STONE_ROWS, TIMBER_ROWS, DOOR_Z, BAY_X, HOIST_X, HOOK_Z | 3, 2, 5, 3..5, 7, -3 | ESTIMATE |
+| BOAT_SLIPS, BOAT_LEN, PILE_EVERY, WATER_DEPTH, WATER_REACH, CLIFF_DEPTH, CLIFF_X0/X1, FACE_RECESS | (0, 2), 5, 3, 3, 16, 13, -6/51, 0.12 | ESTIMATE |
+
+Open questions for the user: the real water level, which way the stair should
+run (it descends toward +x here), slip count and size, and where on the real
+cliff the boathouse goes.
+
+## Renders
+
+`python -m blockrender scenes/cliff-dock/cliff_dock.py` writes `out/cliff_dock_*.png`:
+front, iso_water, iso_land, plan_dock, plan_top, section_stair (cut along the
+stairway at z=1), cutaway_boathouse.
+
+## 3D export
+
+`python scenes/cliff-dock/export_dock.py [OUT_DIR] [X,Y,Z]` writes `cliff_dock.litematic`,
+`cliff_dock_tile_*.nbt` (2 tiles, larger than 48 wide), `cliff_dock_viewer.html` and
+`cliff_dock_placement.txt`. Design y is in-game y, default offset (0, 0, 0), so the
+paste corner is X -6, Y 59, Z -16 (58 x 21 x 29). Set `WATER_SURFACE` to your sea
+level or pass an offset. Verified with `python -m blockrender.export --info`:
+12810 blocks in the litematic and in the two nbt tiles (10641 + 2169).
+
+## Block counts (12810 total)
+
+Terrain: stone 4418, water 2616, andesite 1331, cobblestone 972, gravel 928, dirt 728,
+grass 652, oak leaves 260, oak log 23. Build: spruce planks 365, spruce log 217,
+deepslate tile stairs 88, spruce fence 57, stone bricks 33 (+ 10 cracked, 3 mossy),
+lanterns 19, smooth stone 13, stone-brick stairs 12, deepslate tiles 11, stone-brick
+wall 10, barrels 9, chain 7, oak slab 6, glass pane 6, oak stairs 4, oak fence 4,
+dark oak door 2, chests 2, polished diorite 2, chiseled stone bricks 1, spruce stairs 1.

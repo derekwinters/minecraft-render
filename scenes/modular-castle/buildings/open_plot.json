@@ -1,0 +1,14 @@
+{
+  "_about": [
+    "An open plot (vision_modules.open_plot): staked, left for later."
+  ],
+  "type": "open_plot",
+  "title": "Open plot",
+  "colourway": {
+    "value": "light",
+    "source": "CODE",
+    "note": "no accents"
+  },
+  "measurements": {},
+  "roles": {}
+}

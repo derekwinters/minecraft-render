@@ -13,8 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from blockrender import World                                         # noqa: E402
 from blockrender import nbt                                           # noqa: E402
 from blockrender.export import (Model, Placement, export, pack_bits, unpack_bits,  # noqa: E402
-                                litematic_bits, read_litematic, read_structure,
-                                structure_tiles, state_boxes)
+                                litematic_bits, read_litematic, read_snapshot, read_structure,
+                                structure_tiles, state_boxes, info)
 from blockrender.states import Mapper, item_count                    # noqa: E402
 
 
@@ -106,6 +106,17 @@ class TestStates(unittest.TestCase):
         self.assertEqual(state(w, (0, 0, 0))[1], {'type': 'bottom'})
         self.assertEqual(state(w, (1, 0, 0))[1], {'type': 'top'})
 
+    def test_campfire(self):
+        w = World()
+        w.put(0, 0, 0, 'campfire', lit=True, facing='+x')
+        w.put(2, 0, 0, 'hay_block')
+        w.put(2, 1, 0, 'campfire', lit=True)
+        self.assertEqual(state(w, (0, 0, 0)),
+                         ('minecraft:campfire', {'lit': 'true', 'facing': 'east',
+                                                 'signal_fire': 'false'}))
+        self.assertEqual(state(w, (2, 1, 0))[1]['signal_fire'], 'true')
+        self.assertEqual(state(w, (2, 0, 0)), ('minecraft:hay_block', {'axis': 'y'}))
+
     def test_door(self):
         # library: panel flush with the north (-z) side; Minecraft: facing south.
         # hinge 'left' swings onto -x (west), which is the right hand of
@@ -141,6 +152,32 @@ class TestStates(unittest.TestCase):
                         self.assertEqual((lo[ax], round(hi[ax], 4)), (0, round(DOOR_T, 4)), (f, hinge, op))
                     else:
                         self.assertEqual((round(lo[ax], 4), hi[ax]), (round(1 - DOOR_T, 4), 1), (f, hinge, op))
+
+    def test_trapdoor(self):
+        # library: an open trapdoor stands against its `facing` side; Minecraft's
+        # facing is the opposite side, and the state is written in full
+        mc = {'-z': 'south', '+z': 'north', '-x': 'east', '+x': 'west'}
+        for f, mf in mc.items():
+            w = World()
+            w.put(0, 0, 0, 'spruce_trapdoor', facing=f, open=True)
+            mid, props = state(w, (0, 0, 0))
+            self.assertEqual((mid, props), ('minecraft:spruce_trapdoor', {
+                'facing': mf, 'half': 'bottom', 'open': 'true', 'powered': 'false',
+                'waterlogged': 'false'}))
+            (lo, hi), = state_boxes(mid, tuple(props.items()))
+            ax = 0 if f[1] == 'x' else 2
+            self.assertEqual(lo[ax] == 0, f[0] == '-', f)     # panel on the library's side
+            self.assertAlmostEqual(hi[ax] - lo[ax], 3 / 16)
+        for name in ('pale_oak_trapdoor', 'waxed_weathered_copper_trapdoor',
+                     'waxed_oxidized_copper_trapdoor'):
+            w = World()
+            w.put(0, 0, 0, name, facing='+x', open=True)
+            self.assertEqual(state(w, (0, 0, 0)), (f'minecraft:{name}', {
+                'facing': 'west', 'half': 'bottom', 'open': 'true', 'powered': 'false',
+                'waterlogged': 'false'}))
+        w = World()
+        w.put(0, 0, 0, 'oak_trapdoor', half='top')
+        self.assertEqual(state(w, (0, 0, 0))[1]['open'], 'false')
 
     def test_wall_mounted(self):
         w = World()
@@ -251,6 +288,22 @@ class TestFiles(unittest.TestCase):
             self.assertNotIn('http', html.split('<script>')[1].split('</script>')[0].replace(
                 'http-equiv', ''))
             self.assertIn('2600', html)
+
+    def test_snapshot_round_trip(self):
+        w = self.world()
+        with tempfile.TemporaryDirectory() as d:
+            r = export(w, os.path.join(d, 'hut'), ('json',),
+                       placement=Placement(offset=(2600, 92, -230)), quiet=True)
+            m = r['model']
+            path = os.path.join(d, 'hut_blocks.json')
+            self.assertIn(path, r['files'])
+            blocks, head = read_snapshot(path)
+            self.assertEqual(blocks, m.states)
+            self.assertEqual(head['count'], len(m.states))
+            self.assertEqual(tuple(head['min']), m.min)
+            with open(path) as f:
+                self.assertEqual(sum(1 for line in f), len(m.states) + 2)   # one block per line
+            self.assertIn(f'{len(m.states)} blocks', info(path))
 
     def test_tiles(self):
         w = World()
