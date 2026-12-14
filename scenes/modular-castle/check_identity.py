@@ -124,9 +124,28 @@ def _stable():
         ward_sels(w2, k2, w3, k3, ['stable'], 'ward: pads + ring + stable + lanes')
 
 
+def _stonemason():
+    import gatehouse_export as GE
+    import kit as K
+    import vision as V
+
+    def workshop(w, g, ctx=None):
+        return V.workshop_module(w, g, key='stone')
+    w0 = World()                                    # vision.workshop_module on its own
+    workshop(w0, V.PAD_G)
+    K.weather(w0)
+    ward = Ward(WARD)
+    w1, own, _, _ = ward.build(ids=['stonemason'])
+    w2, k2 = old_ward([('workshop', workshop)])     # module_export.build('stonemason')
+    w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['stonemason'])
+    return GE.placement(), ward.placement(), [
+        ('stonemason alone (vision.workshop_module)', w0, sub(w1, own['stonemason']), True)] + \
+        ward_sels(w2, k2, w3, k3, ['stonemason'], 'ward: pads + ring + stonemason + lanes')
+
+
 RING_IDS = ['gatehouse', 'seam_left', 'seam_right', 'seam_back',
             'corner_fl', 'corner_fr', 'corner_br', 'corner_bl']
-OLD_KEY = {'gatehouse': 'gate'}                  # new id -> vision.Owner key, where they differ
+OLD_KEY = {'gatehouse': 'gate', 'stonemason': 'workshop'}                  # new id -> vision.Owner key, where they differ
 
 
 def old_ward(modules=()):
@@ -225,8 +244,8 @@ def _hall():
 
 def vision_modules():
     """(key, builder) of every module the ward file now builds, in
-    vision.build()'s order (the enchanting tower and workshop are not
-    converted and left out)."""
+    vision.build()'s order (the enchanting tower is not converted and left
+    out; the kitchen house is the _kitchen check, the workshop the stonemason)."""
     import kit as K
     import vision as V
     x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
@@ -236,6 +255,7 @@ def vision_modules():
             ('stable', lambda w, g, ctx: V.stable_module(w, g)),
             ('fountain', lambda w, g, ctx: V.fountain_module(w, g))]
     mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS]
+    mods.append(('workshop', lambda w, g, ctx: V.workshop_module(w, g, key='stone')))
     mods.append(('court', lambda w, g, ctx: V.court_plot(w, ctx['ground'], ctx['info'])))
     return mods
 
@@ -263,7 +283,8 @@ def _ward():
     ward = Ward(WARD)
     w1, k1, _, _ = ward.assemble()
     return GE.placement(), ward.placement(), ward_sels(
-        w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS + [k for k, _ in mods],
+        w0, k0, w1, k1, ['pads', 'curtain'] + RING_IDS +
+        ['stonemason' if k == 'workshop' else k for k, _ in mods],
         'ward: every converted piece')
 
 
@@ -288,6 +309,7 @@ def _kitchen():
 CHECKS = {
     'gatehouse': _gatehouse,
     'stable': _stable,
+    'stonemason': _stonemason,
     'kitchen_house': _kitchen,
     'ring': _ring,
     'tower_house': _tower_house,
