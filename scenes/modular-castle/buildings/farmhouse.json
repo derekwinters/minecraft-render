@@ -9,8 +9,10 @@
     "tool corner) and the upper floor holds three beds. Measurements left out come from the",
     "style's defaults (forms.farmhouse.options.farmhouse_keeper). Frame: the plot's own, x",
     "and z 0..15 from its -x / -z corner, y 0 the walking level. Front (door) = -z like",
-    "every plot building. It is not on the v10 ward (every ward plot is claimed);",
-    "wards/farmhouse_plot.json places it alone for export, beside the food farm."
+    "every plot building. It belongs to a NEW farm ward that is not laid out yet; it is",
+    "not in ward 1 (v10_ward.json, layout final, USER Dec 2026). wards/farmhouse_plot.json",
+    "places it alone for export in the module frame (no world site yet; paste corner =",
+    "plot corner X, pad Y - 7, plot corner Z)."
   ],
   "type": "farmhouse",
   "title": "Farmhouse",

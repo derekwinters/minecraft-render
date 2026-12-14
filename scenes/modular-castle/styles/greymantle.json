@@ -615,7 +615,7 @@
       "default": "logging_hut",
       "options": {
         "logging_hut": {
-          "_note": "NEW DESIGN (proposal): logging hut and lumber store on one 16 x 16 plot module, module frame (x, z from the module's -x / -z corner, y 0 = walking level). Standalone: every ward plot is taken, so it has no placement in wards/v10_ward.json. USER (Dec 2026): storage in a basement like the other ward buildings, stairs not ladders, main level decorative and functional.",
+          "_note": "NEW DESIGN (proposal): logging hut and lumber store on one 16 x 16 plot module, module frame (x, z from the module's -x / -z corner, y 0 = walking level). Standalone: it goes in a new tree-plot ward (not laid out yet), not in ward 1 (wards/v10_ward.json, layout final, USER Dec 2026). USER (Dec 2026): storage in a basement like the other ward buildings, stairs not ladders, main level decorative and functional.",
           "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border); the hut and its yards stay inside it"},
           "body_x": {"value": [2, 10], "source": "PROPOSAL", "note": "hut 9 wide; x 11..13 is the east lean-to log yard"},
           "body_z": {"value": [2, 10], "source": "PROPOSAL", "note": "hut 9 deep (odd: the ridge sits on the centre row z 6); z 11..13 is the front yard"},

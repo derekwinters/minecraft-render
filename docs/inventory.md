@@ -9,7 +9,9 @@ Placement comes from `ward-layout/ward_map.md` (project files). Plot (i, j) is
 chunk (165 + i, -14 + j); plots are 16 x 16 (usable 12 x 12 inside a 2-block
 lane border). Paste corner = min X, lowest Y, min Z. Pad Y is 92 (walking level
 Y 93); a building with a basement pastes from below the pad (logging hut and
-farmhouse: Y 85).
+farmhouse: Y 85, i.e. pad Y - 7). The logging hut and the farmhouse are not in
+this ward: each goes in a new ward that is not laid out yet, so their paste
+corners are given relative to their plot's north-west corner.
 
 ## Greymantle ward and related builds
 
@@ -21,8 +23,8 @@ farmhouse: Y 85).
 | Enchanting tower | 1 plot, 16 x 16; 11 x 11 tower, box Y 91..137; 2,120 blocks | Plot 1,1; chunk 166,-13; paste 2656,91,-208 | merged (PR 10) | PR 10; `claude/project-thread-dstlzq` | `modular-castle/3d/enchant-tower/enchant_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `enchant_with_curtain.*`); `modular-castle/enchant-tower/` |
 | Lava house with smelting hall | 1 plot, 16 x 16; box Y 92..112 | Plot 3,2; chunk 168,-12; paste 2688,92,-192 | merged (PR 12) | PR 12; `build/lava-house` | `modular-castle/3d/lava-house/lava_house_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `_with_curtain.*`); `modular-castle/lava-house/` |
 | Nether portal room (lava house variant) | 1 plot (lava house plot), 16 x 16; size otherwise unknown | Plot 3,2 (alternative to the lava house); chunk 168,-12; paste 2688,92,-192 | merged (PR 13) | PR 13; `build/portal-room` | `modular-castle/portal-room/lava_house_portal_room_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `_with_curtain.*`); `modular-castle/portal-room-v2/` |
-| Logging hut and lumber store | Plot module 16 x 16; hut 9 x 9, interior 7 x 7, walls to +5, ridge +10; basement under the hut (floor Y 87); log yard 3 x 12; box 16 x 20 x 16, 1,165 blocks | Not placed in the ward map (no free plot); placeholder chunk 170,-14; paste 2720,85,-224 | first design merged (PR 11); basement redesign (storage in the basement, stairs, no ladders) built, PR to come | PR 11; basement redesign on `claude/project-thread-ua5kbp` | `logging-hut/basement/logging_hut_viewer.html` (+ `logging_hut.litematic`, `.nbt`, `.obj`, placement note); `logging-hut/basement/LOGGING_HUT.md` |
-| Farmhouse: keeper's house and farm store (designs A and B merged into one) | Plot 16 x 16, house 12 x 12, two storeys and a loft over a basement (floor Y 87); box 16 x 29 x 16, 2,333 blocks | Not in the ward map (no free plot; placing it needs a plot decision); default chunk 169,-11; paste 2704,85,-176 | designed: storage in the basement, stairs, no ladders; PR to come | `claude/project-thread-ua5kbp` | `farmhouse/basement/farmhouse_viewer.html` (+ `farmhouse.litematic`, `.nbt`, `.obj`, placement note); `farmhouse/basement/README.md` |
+| Logging hut and lumber store | Plot module 16 x 16; hut 9 x 9, interior 7 x 7, walls to +5, ridge +10; basement under the hut (floor Y 87); log yard 3 x 12; box 16 x 20 x 16, 1,165 blocks | New tree-plot ward (not laid out yet); not in ward 1. No world site yet: paste corner = plot corner X, Y 85 (pad Y - 7), plot corner Z | first design merged (PR 11); basement redesign (storage in the basement, stairs, no ladders) built, PR to come | PR 11; basement redesign on `claude/project-thread-ua5kbp` | `logging-hut/basement/logging_hut_viewer.html` (+ `logging_hut.litematic`, `.nbt`, `.obj`, placement note); `logging-hut/basement/LOGGING_HUT.md` |
+| Farmhouse: keeper's house and farm store (designs A and B merged into one) | Plot 16 x 16, house 12 x 12, two storeys and a loft over a basement (floor Y 87); box 16 x 29 x 16, 2,333 blocks | New farm ward (not laid out yet); not in ward 1. No world site yet: paste corner = plot corner X, Y 85 (pad Y - 7), plot corner Z | designed: storage in the basement, stairs, no ladders; PR to come | `claude/project-thread-ua5kbp` | `farmhouse/basement/farmhouse_viewer.html` (+ `farmhouse.litematic`, `.nbt`, `.obj`, placement note); `farmhouse/basement/README.md` |
 | Food farm (1 x 3 layout) | Plots 1,3+2,3+3,3: 48 x 16 (usable 44 x 12 approx.) | Plots 1,3+2,3+3,3; chunk 166,-11 (+2 E); paste 2656,92,-176 | designed (placed in ward map; no PR of its own found) | settled ward layout on `claude/project-thread-ua5kbp`; plans in `modular-castle/farms/` | `modular-castle/farms/` (renders); `ward-layout/ward_map.md` |
 | Animal pen / farm | Plots 0,1-0,3: 16 x 48 (usable 12 x 44) | Plots 0,1+0,2+0,3; chunk 165,-13 (+2 S); paste 2640,92,-208 | designed (placed in ward map; no PR of its own found) | settled ward layout on `claude/project-thread-ua5kbp` | `modular-castle/farms/` (renders); `ward-layout/ward_map.md` |
 | Fountain (courtyard) | 1 plot, 16 x 16; height unknown | Plot 1,0; chunk 166,-14; paste 2656,92,-224 | designed (placed in ward map; no PR of its own found) | in the ward file (`wards/v10_ward.json`, settled layout on `claude/project-thread-ua5kbp`); no PR of its own | none found in project files |
@@ -43,6 +45,10 @@ farmhouse: Y 85).
 - Dec 2026, Derek: the logging hut and the farmhouse keep all their storage in a
   basement like the other ward buildings, reached by stairs (no ladders); their
   main level is decorative and functional space.
+- Dec 2026, Derek: ward 1's layout is final; nothing is added to it. The logging
+  hut goes in a new tree-plot ward and the farmhouse in a new farm ward; neither
+  new ward is laid out yet, so neither building has a world site (placeholder
+  sites beside ward 1 removed).
 - The ward map follows the settled plot layout (`ward-layout/ward_map.md`).
 
 ## Pending changes (not applied)

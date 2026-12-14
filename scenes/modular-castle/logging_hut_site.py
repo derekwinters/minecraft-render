@@ -2,8 +2,9 @@
 logging_hut) built on its own 16 x 16 plot module, shared by the renders
 (logging_hut_scene.py) and the export (logging_hut_export.py).
 
-Every ward plot is taken, so the hut is not in wards/v10_ward.json: it is
-built standalone in the module frame (x, z 0..15 from the module's -x / -z
+The hut belongs to a NEW tree-plot ward (a lumber / forestry ward with tree
+plots), not laid out yet; it is not in ward 1 (wards/v10_ward.json, whose
+layout is final, USER Dec 2026). It is built standalone in the module frame (x, z 0..15 from the module's -x / -z
 corner, y 0 = walking level) with the style's pad layer (grass, gravel lanes
 in the 2-block border) at y -1.
 """
@@ -24,14 +25,16 @@ SPEC = 'logging_hut'
 MODULE = 16                 # USER: plots are 16 x 16 (usable 12 x 12)
 BORDER = 2                  # USER: 2-block border
 WALK_Y = 93                 # USER: "y93 is my current ground level" (pad at Y 92)
-# Where the module sits in the world. NOT decided: every ward plot is taken.
-# PLACEHOLDER (ESTIMATE): the chunk just east of the ward's walls (ward chunks 164..168),
-# in line with the gate row; change it to the real site. +z (the door side) points south.
-SITE_CHUNK = (170, -14)
+# Where the module sits in the world: NOT SET. The hut goes in a new tree-plot ward
+# (USER, Dec 2026) that is not laid out yet. The export uses the MODULE FRAME: X and Z
+# count from the plot's north-west corner (X 0, Z 0), Y is world Y with the ground at
+# WALK_Y. Once the new ward is laid out, set PLOT_CORNER to the plot's world (X, Z).
+# +z (the door side) points south.
+PLOT_CORNER = (0, 0)        # module frame, NOT a world site
 
 
 def placement():
-    return Placement(offset=(SITE_CHUNK[0] * 16, WALK_Y, SITE_CHUNK[1] * 16), rotate=0)
+    return Placement(offset=(PLOT_CORNER[0], WALK_Y, PLOT_CORNER[1]), rotate=0)
 
 
 def build(variant=None):

@@ -168,9 +168,10 @@ Renders: `tree_farm_a_iso.png`, `tree_farm_b_iso.png`,
 - Ground: grass with dirt paths; coarse dirt round the hut; podzol under the
   giant spruces.
 
-> The ward's lumber store is the standalone logging hut (`LOGGING_HUT.md`,
+> The lumber store is the standalone logging hut (`LOGGING_HUT.md`,
 > form `logging_hut`): its storage is in a basement reached by stairs
-> (USER, Dec 2026). The small tree-farm hut below is the earlier concept
+> (USER, Dec 2026). It goes in a new tree-plot ward (not laid out yet), not
+> in ward 1, whose layout is final. The small tree-farm hut below is the earlier concept
 > for the tree-farm options and keeps its chests on the floor; it is not
 > on any ward plot.
 
