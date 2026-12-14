@@ -63,20 +63,49 @@ D1_WIN_BACK = (5, 7, 10)     # PROPOSAL: back windows (x), ground floor
 D1_BACK_DOOR_X = 8           # PROPOSAL: back door (z 11)
 D1_CHIMNEY = (9, 9)          # PROPOSAL: inside chimney stack through the back slope
 D1_BATTEN_EVERY = 2          # PROPOSAL: a batten (stripped spruce) every 2nd column
-D1_M = dict(                 # PROPOSAL: spruce board-and-batten, birch trim, dark-oak roof
-    base='mud_bricks', wall='spruce_planks', batten='stripped_spruce_log',
-    post='stripped_spruce_log', girt='stripped_spruce_log', gable='spruce_planks',
-    roof_stairs='dark_oak_stairs', roof_block='dark_oak_planks', roof_slab='dark_oak_slab',
-    glass='glass_pane', shutter='oak_trapdoor', door='dark_oak_door', sill='oak_slab', deck='birch_planks',
-    porch_post='stripped_birch_log', rail='oak_fence', steps='oak_stairs',
-    porch_roof='dark_oak_stairs', chimney='bricks', chimney_trapdoor='dark_oak_trapdoor',
+D1_PALETTE = dict(           # PROPOSAL (the baseline; USER liked it as "design 1"): spruce
+                             # board-and-batten, birch porch, dark-oak roof. Every material of
+                             # design 1 comes from a palette like this one (cottage_palettes.py
+                             # holds the colour options); d1_materials() expands it.
+    walls='spruce_planks',                 # boards between the battens, gables, dormer cheeks
+    battens='stripped_spruce_log',         # a batten every D1_BATTEN_EVERY columns
+    plinth='mud_bricks',                   # the one-step base course (y 0)
+    trim='stripped_spruce_log',            # corner posts and the girt at the upper floor
+    roof=('dark_oak_stairs', 'dark_oak_planks', 'dark_oak_slab'),   # stairs, ridge, dormer cap
+    porch_roof='dark_oak_stairs',
+    porch_deck='birch_planks',
+    posts='stripped_birch_log',            # porch posts
+    railings='oak_fence',                  # porch rails and the picket fence along the lane
+    steps='oak_stairs',                    # porch steps and the two rockers
+    shutters='oak_trapdoor',
+    door='dark_oak_door',
+    window_frame='oak_slab',               # sills under the ground-floor windows
+    chimney='bricks',
+    chimney_cap='dark_oak_trapdoor',
+    glass='glass_pane',
     floor='oak_planks')
+
+
+def d1_materials(P):
+    """Palette (D1_PALETTE keys) -> the material dict M design1() and the kit read."""
+    stairs, block, slab = P['roof']
+    return dict(base=P['plinth'], wall=P['walls'], batten=P['battens'], post=P['trim'],
+                girt=P['trim'], gable=P['walls'], roof_stairs=stairs, roof_block=block,
+                roof_slab=slab, glass=P['glass'], shutter=P['shutters'], door=P['door'],
+                sill=P['window_frame'], deck=P['porch_deck'], porch_post=P['posts'],
+                rail=P['railings'], steps=P['steps'], porch_roof=P['porch_roof'],
+                chimney=P['chimney'], chimney_trapdoor=P['chimney_cap'], floor=P['floor'])
+
+
+D1_M = d1_materials(D1_PALETTE)
 D1_TITLE = 'Design 1: dormer cottage (1.5 storeys)'
 D1_MATERIALS = 'Spruce board-and-batten, birch porch, dark-oak roof'
 
 
-def design1(c):
-    M = D1_M
+def design1(c, palette=None, title=D1_TITLE, materials=D1_MATERIALS, fence=None):
+    """Design 1 in a palette (D1_PALETTE keys; None = the baseline). fence: the lane picket
+    (default: the palette's railings)."""
+    M = d1_materials(palette) if palette else D1_M
     x0, x1, z0, z1 = D1_BODY
     walls = box_walls(c, M, D1_BODY, D1_WALL_TOP)
     for x, z in walls:                                   # board-and-batten: battens on even
@@ -158,8 +187,8 @@ def design1(c):
                (6, 3): 'oxeye_daisy', (9, 3): 'oxeye_daisy', (10, 3): 'red_tulip',
                (3, 7): 'azure_bluet', (3, 10): 'cornflower', (12, 7): 'poppy',
                (12, 12): 'oak_leaves', (3, 12): 'oak_leaves'})
-    plants(c, {(x, 2): 'oak_fence' for x in (3, 4, 5, 6, 9, 10, 11, 12)})
-    return dict(title=D1_TITLE, materials=D1_MATERIALS, M=M, tops=tops,
+    plants(c, {(x, 2): fence or M['rail'] for x in (3, 4, 5, 6, 9, 10, 11, 12)})
+    return dict(title=title, materials=materials, M=M, tops=tops,
                 body=(x1 - x0 + 1, z1 - z0 + 1), porch=f'front porch {px1 - px0 + 1} x {pz1 - pz0 + 1}',
                 extent=(px0, px1, pz0, z1), ridge=max(tops.values()), stack_top=stack_top,
                 chimney=D1_CHIMNEY, door=(D1_DOOR_X, z0), storeys='1.5 storeys')
