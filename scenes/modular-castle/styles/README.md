@@ -11,7 +11,7 @@ ones. Nothing existing has to change.
 
 | layer | where | what it holds |
 |---|---|---|
-| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, plaza, open_plot, court. |
+| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, kitchen, plaza, open_plot, court. |
 | 2. building spec | `buildings/<name>.json` | One building: its type, chosen form, colourway, measurements, per-form measurements, role overrides and optional named variants. |
 | 3. ward / project | `wards/<ward>.json` | The plot grid, which building goes on which plot and wall, the style used, and the world origin (anchor plot -> chunk, walking level -> Y, facing). |
 | 4. style | `styles/<style>.json` | Roles -> blocks, accent families and colourways, weathering mix, shared proportions (storey, walls), and per building type the available forms, the default form and each form's default measurements. |
@@ -235,6 +235,7 @@ from the ward, so nothing else changes.
 | curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (no variant; the texture variants are new designs) |
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
 | seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
+| kitchen house | `buildings/kitchen_house.json` | kitchen / `kitchen_house_yard` | 789 blocks against `vision_modules.kitchen_house` as `vision.kitchen_module` sets it on plot (1, 2), alone and in the ward (19,072 with pads, ring and lanes); files byte-identical. No deliberate differences. The house's own garden (`rooms.kitchen`, behind the house) is not drawn, as in the old builder |
 | tower houses | `buildings/tall_tower_house.json`, `short_tower_house.json` | tower_house / `crow_stepped` | tall: 1,703 blocks against `kit.tower_house(TALL)`, alone and in the ward (20,058); short: 1,144 / 1,145 (door `-z` / `-x`) against `kit.tower_house(SHORT)` |
 | great hall | `buildings/great_hall.json` | hall / `great_hall` | 866 blocks against `kit.great_hall`, both colourways, door `+x` and `-x` (not placed in the v10 ward) |
 | fountain | `buildings/fountain.json` | plaza / `fountain` | 280 blocks against `vision.fountain_module`, alone and in the ward |
@@ -260,7 +261,7 @@ own frame first (the stable, as `vision_modules.stable_paddock` does).
 
 `check_identity.py --building ward` assembles everything above from the
 ward file (`Ward.assemble()`) and compares it, piece by piece and whole
-(20,746 blocks, files byte-identical), with vision's own builders in
+(21,463 blocks, files byte-identical), with vision's own builders in
 `vision.build()`'s order on level ground.
 
 Still drawn only by the old scripts, which stay unchanged as the references:
@@ -270,11 +271,14 @@ Still drawn only by the old scripts, which stay unchanged as the references:
   `vault_palettes`, `vault_plan`, `furnace_bank`, `storage_quarter` and
   `workshop_vault_kit`'s shell, chain and fit-outs, built by patching module
   constants; a block-for-block port is a rewrite of that whole chain;
-* the kitchen house (`vision_modules.kitchen_house` on `rooms.kitchen`) and
-  the enchanting tower (`enchant_tower_j11` on `enchant_tower.py`), for the
+* the enchanting tower (`enchant_tower_j11` on `enchant_tower.py`), for the
   same reason;
 * the site outside the ring (hill terrain, ramp, staked push, farm, trees)
   and the yard paths to the kitchen and tower-house doors.
+
+The kitchen house stands on plot (1, 2) in `wards/v10_ward.json` as a
+`standalone` plot building with `weather_alone`, between the tall tower
+house and the stable, as `vision.build()` orders them.
 
 `module_export.py` still exports the stable (871 blocks) and stonemason
 (2,241) from vision's builders; `--check-vision` reports 0 differing. Weathering hashes design-frame positions, so the ward

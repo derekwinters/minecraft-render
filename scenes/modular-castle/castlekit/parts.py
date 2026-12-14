@@ -809,3 +809,37 @@ def recess(c, xs, y0, y1, depth=1):
     """Recessed panel: the face rows z 0..depth-1 cleared from y0 to y1."""
     for x in xs:
         c.clear(x, y0, 0, x, y1, depth - 1)
+
+
+# ---------------------------------------------------------------- rooms inside a shell
+def bed(c, x, y, z, block, facing='+z'):
+    """2-long bed of the literal block id `block`: foot at (x, y, z), head one
+    block toward `facing` (the pillow end), as World.bed."""
+    dx, dz = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}[facing]
+    c.put_block(x, y, z, block, facing=facing, part='foot')
+    c.put_block(x + dx, y, z + dz, block, facing=facing, part='head')
+
+
+def worker_room(c, ox, oz, y, walls, door, door_facing, bed_at, bed_facing, chest, chest_facing,
+                light, hanging, clear=4, rise=8, mat='wall', bed_block='red_bed'):
+    """A small worker room on the floor at y (rooms.worker_room): (ox, oz) is
+    the shell's inside cell (0, 0), cells below are inside coordinates.
+    walls: partition cells, built up from y until they meet a block (at most
+    `rise` rows) in role `mat`; door: a cell of `walls` that gets a 2-high
+    door (role 'door'); bed: the foot cell, the head one step toward
+    bed_facing; chest; light: a lantern, hung at y + clear - 1 or standing on
+    the floor."""
+    for ix, iz in walls:
+        for yy in range(y, y + rise):
+            if c.get(ox + ix, yy, oz + iz) is not None:
+                break
+            c.put(ox + ix, yy, oz + iz, mat)
+    dx, dz = door
+    c.clear(ox + dx, y, oz + dz, ox + dx, y + 1, oz + dz)
+    c.door(ox + dx, y, oz + dz, 'door', facing=door_facing)
+    bed(c, ox + bed_at[0], y, oz + bed_at[1], bed_block, bed_facing)
+    c.put_block(ox + chest[0], y, oz + chest[1], 'chest', facing=chest_facing)
+    if hanging:
+        c.put(ox + light[0], y + clear - 1, oz + light[1], 'lantern', hanging=True)
+    else:
+        c.put(ox + light[0], y, oz + light[1], 'lantern')
