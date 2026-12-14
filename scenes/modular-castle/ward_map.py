@@ -49,7 +49,8 @@ CHUNK = 16
 QUARTERS = {'N': 0, 'E': 1, 'S': 2, 'W': 3}
 SPEC_NOTE = {'gate_court': 'gate court', 'fountain': 'courtyard fountain',
              'open_plot': 'open plot', 'stable': 'stable (2 plots)',
-             'food_farm': 'food farm (placeholder)', 'animal_farm': 'animal farm (placeholder)'}
+             'food_farm': 'food farm (placeholder)', 'animal_farm': 'animal farm (placeholder)',
+             'lava_house': 'no design yet'}
 
 
 # ----------------------------------------------------------------- loading
@@ -85,7 +86,8 @@ def deep_merge(a, b):
 
 def overlay(ward, layer, label, only_new=None, unplaced=()):
     """Merge `layer` (a cleaned ward dict) into `ward`. only_new: the base's
-    buildings by id; layer entries whose id exists in the base are skipped."""
+    buildings by id; layer entries whose id exists in the base are skipped, and so are
+    entries that claim a plot held by a base building (base ids and plots win)."""
     rest = {k: v for k, v in layer.items() if k != 'buildings'}
     if only_new is None:
         ward.update(deep_merge({k: v for k, v in ward.items() if k != 'buildings'}, rest))
@@ -95,6 +97,11 @@ def overlay(ward, layer, label, only_new=None, unplaced=()):
             continue
         if only_new is not None and b.get('spec') == 'open_plot':
             continue                  # a branch's free plots are stale: the base file owns the free plots
+        if only_new is not None and 'plots' in b:
+            held = {tuple(q) for o in only_new.values() if o['spec'] != 'open_plot'
+                    for q in o.get('plots', [])}
+            if held & {tuple(q) for q in b['plots']}:
+                continue                  # plot belongs to a base building
         b = dict(b, _from=label)
         if 'plots' in b:                       # replaces any other building on its plots
             claimed = {tuple(q) for q in b['plots']}
@@ -203,7 +210,9 @@ def plot_of(d):
 # ----------------------------------------------------------------- addresses
 # Lowest design y of a module where it is below the pad (source: vision.workshop_module on the
 # stonemason branch: the golem vault's lowest block is design y 0, i.e. 8 below the pad at y 8).
-LOW_DESIGN_Y = {'stonemason': 0}
+# enchant_tower: the octagon's footing course sits 1 below the pad (module y 0 vs walking level y 2,
+# vision.enchant_module / put_module) -> design y 7 = Y 91.
+LOW_DESIGN_Y = {'stonemason': 0, 'enchant_tower': 7}
 
 
 def chunk_addr(wb):
@@ -286,6 +295,9 @@ def address_table(d, geo):
             'corners at pad Y; curtain walls assumed 4 thick (centred on the plot seam), full ring length.']
     if any(r[3] and r[3].get('spec') == 'stonemason' for r in rows):
         out.append('* stonemason: golem vault dug under the plot; lowest block = design y 0 = Y %d.' % geo.dy)
+    if any(r[3] and r[3].get('spec') == 'enchant_tower' for r in rows):
+        out.append('* enchant: octagon footing course one block below the pad; lowest block = design y 7 = Y %d.'
+                   % (7 + geo.dy))
     return out
 
 
@@ -551,7 +563,7 @@ def fine_map(d, geo, extent):
     X0, Z0 = x0 - 2, (z0 - 2) // 2 * 2
     W, H = x1 + 3 - X0, (z1 + 3 - Z0) // 2 + 1
     LM = 7
-    g = Grid(130, H + 4)
+    g = Grid(130, H + 6)
 
     def cells(wb, ch, only=None):
         for Z in range(wb[2], wb[3] + 1):
@@ -595,9 +607,15 @@ def fine_map(d, geo, extent):
     for Z in range(Z0, Z0 + 2 * H, 2):
         if Z % CHUNK == 0:
             g.put(2 + (Z - Z0) // 2, 0, ('Z%d' % Z).rjust(LM - 1))
-    key = '  '.join('%s=%s' % (v, k) for k, v in letters.items())
     g.put(H + 2, 0, '#=ring  %=corner tower  &=seam tower  @=gatehouse  .=free plot')
-    g.put(H + 3, 0, key)
+    key, row, line = [], H + 3, ''
+    for v, k in letters.items():                      # wrap the key to <= 100 columns
+        item = '%s=%s' % (k, v)
+        if line and len(line) + len(item) + 2 > 100:
+            g.put(row, 0, line)
+            row, line = row + 1, ''
+        line += ('  ' if line else '') + item
+    g.put(row, 0, line)
     top = geo.compass(0, -1)
     return ['north is up only if facing N (here the front faces %s); 1 col = 1 block X, 1 row = 2 blocks Z'
             % top, str(g)]
