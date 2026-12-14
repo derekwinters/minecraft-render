@@ -99,3 +99,21 @@ interior cutaways, section through the log yard. The 3D viewer
 All sizes are PROPOSAL values except the plot size and usable area (USER) and
 the ground level Y 93 (USER); each has its source in the style file. View-only
 constants in the scene files are ESTIMATE.
+
+## Warm palette (style only)
+
+USER request: "a little more welcoming ... too many buildings feel industrial
+with the stone and deep slate". `buildings/logging_hut.json` `roles` turn the
+hut into a timber-framed cabin (block choices PROPOSAL): birch-plank walls and
+gables (`wall`), stripped-spruce corner posts, wall plate and door lintel
+(`frame_post`, `frame_plate`, `feature`), dark-oak shingle roofs on the gable and
+the log-yard lean-to (`roof`, `roof_stairs`), dark-oak tie beams and yard posts
+(`timber`), a mud-brick apron (`paving`), spruce shutters beside the windows
+(`shutter`) and two potted red tulips by the front door (`flower_pot_plant`).
+The cobblestone base course stays. The frame, shutters and pots are drawn by
+`logging_hut_decor.py` (called from `logging_hut_site.build()`), which only
+re-materials existing wall blocks or fills empty cells, so the layout, openings
+and every functional block are unchanged. The wall is no longer stone bricks,
+so the style's weathering leaves it alone. The block counts above are the
+greymantle palette's; the export now holds 763 blocks (751 before: +10 shutters,
++2 flower pots, and the materials swap 1 for 1).

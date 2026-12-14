@@ -11,5 +11,17 @@
     "note": "matches the armory and kitchen"
   },
   "measurements": {},
-  "roles": {}
+  "roles": {
+    "wall": "birch_planks",
+    "feature": "stripped_spruce_log",
+    "roof": "dark_oak_planks",
+    "roof_stairs": "dark_oak_stairs",
+    "timber": "dark_oak_log",
+    "paving": "mud_bricks",
+    "frame_post": "stripped_spruce_log",
+    "frame_plate": "stripped_spruce_log",
+    "shutter": "spruce_trapdoor",
+    "flower_pot_plant": "red_tulip"
+  },
+  "_roles": "WARM STYLE (USER request: 'a little more welcoming ... too many buildings feel industrial with the stone and deep slate'; block choices PROPOSAL): a timber-framed cabin. Birch-plank infill walls and gables in stripped-spruce corner posts and wall plate, on the cobblestone base course; dark-oak shingle roof (main gable and the log-yard lean-to); dark-oak tie beams and yard posts; mud-brick paving apron. Style only: no measurement, opening or functional block changes. frame_post, frame_plate, shutter and flower_pot_plant are building-only roles read by logging_hut_decor.py (leave one out to switch that piece off). Plain 'wall' is no longer stone bricks, so the style's stone weathering does not touch it."
 }

@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from blockrender import World                    # noqa: E402
 from blockrender.export import Placement         # noqa: E402
 from castlekit import Building, Canvas, Style    # noqa: E402
+import logging_hut_decor                         # noqa: E402
 
 STYLE = 'greymantle'
 SPEC = 'logging_hut'
@@ -46,6 +47,7 @@ def build(variant=None):
             c.put(x, -1, z, 'lane' if edge else 'pad')
     info = b.form.build(c, b.m, style.p)
     style.weather(w)
+    logging_hut_decor.logging_hut(w, info, b)      # warm trim: frame, shutters, pots (roles)
     return w, info, b, {'hut': {p for p in w.blocks if p[1] >= 0},
                         'pad': {p for p in w.blocks if p[1] == -1}}
 

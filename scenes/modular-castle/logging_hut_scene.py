@@ -44,7 +44,13 @@ def main():
     both = w
     st = Style(label_size=LABEL_SIZE, label_gap=14)
     acc = {t: (t, pt, side) for t, pt, side in info['accents']}
-    lab = lambda key, side=None: L(*(lambda t, pt, s: (t, pt, side or s))(*acc[key]))   # noqa: E731
+    nm = lambda role: b.roles(role).replace('_', ' ')                                  # noqa: E731
+    roof_text = f'{nm("roof_stairs").replace(" stairs", "").capitalize()} gable roof'
+    text = {'Deepslate-tile gable roof': roof_text}     # the form's label key -> what the roles draw
+    lab = lambda key, side=None: L(*(lambda t, pt, s: (text.get(t, t), pt, side or s))(*acc[key]))   # noqa: E731
+    frame = b.roles.map.get('frame_post')
+    walls_text = (f'Walls: {nm("wall")} in a {frame.replace("_", " ")} frame on {nm("base")}' if frame
+                  else f'Walls: {nm("wall")} on {nm("base")}')
     X0, X1, Z0, Z1 = info['box']
     ix0, ix1, iz0, iz1 = info['interior']
     wt, yr = info['wall_top'], info['ridge']
@@ -60,7 +66,7 @@ def main():
                    lab('Covered log yard: a stack per wood', 'right'),
                    lab('Hand cart in the cart bay', 'right'),
                    lab('Chopping blocks', 'left'), lab('Sawbuck: logs being stripped', 'left'),
-                   L(f'Walls: weathered stone bricks on cobblestone, to Y {wy + wt}',
+                   L(f'{walls_text}, to Y {wy + wt}',
                      (X0 + 2.5, 4.2, Z1 + 1.0), 'left'),
                    L(f'Ridge Y {wy + yr}, walking level Y {wy}', (X0 + 4.5, yr + 0.5, 6.5), 'left')],
            title=f'{title}: door side (front-left)', scale=ISO_SCALE, **kw)
