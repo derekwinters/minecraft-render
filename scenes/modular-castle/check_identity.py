@@ -145,7 +145,9 @@ def _stonemason():
 
 RING_IDS = ['gatehouse', 'seam_left', 'seam_right', 'seam_back',
             'corner_fl', 'corner_fr', 'corner_br', 'corner_bl']
-NEW_DESIGNS = {'armory': 'open_fcl', 'lava_house': 'open_r2'}   # ward pieces vision.py does not have -> the open plot they replace
+NEW_DESIGNS = {'armory': 'open_fcl', 'lava_house': 'open_r2',
+               'animal_farm': ('open_l1', 'open_l2', 'open_bl')}   # ward pieces vision.py does not have -> the open plot(s) they replace
+REPLACED = {k for v in NEW_DESIGNS.values() for k in ((v,) if isinstance(v, str) else v)}
 OLD_KEY = {'gatehouse': 'gate', 'stonemason': 'workshop'}                  # new id -> vision.Owner key, where they differ
 
 
@@ -257,7 +259,7 @@ def vision_modules():
             ('stable', lambda w, g, ctx: V.stable_module(w, g)),
             ('fountain', lambda w, g, ctx: V.fountain_module(w, g))]
     mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS
-             if k not in NEW_DESIGNS.values()]
+             if k not in REPLACED]
     mods.append(('workshop', lambda w, g, ctx: V.workshop_module(w, g, key='stone')))
     mods.append(('court', lambda w, g, ctx: V.court_plot(w, ctx['ground'], ctx['info'])))
     return mods
@@ -271,7 +273,7 @@ def _plots():
     sels = []
     for key, fn in [('fountain', V.fountain_module)] + \
             [(k, (lambda k: lambda w, g: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS
-             if k not in NEW_DESIGNS.values()]:
+             if k not in REPLACED]:
         w0 = World()
         fn(w0, V.PAD_G)
         K.weather(w0)
@@ -371,6 +373,18 @@ CHECKS = {
 IDENTITY_OVERRIDES = {'chimney': {'fire': False}}
 
 
+def unfarm(w):
+    """The animal farm's three plots are one module, so the lanes between them (the old open plots'
+    borders) are pen ground there, not gravel: leave the pad layer in that module's box out of every
+    comparison (vision.py has no animal pens)."""
+    wd = Ward(WARD)
+    x0, x1, z0, z1 = wd.module_box('animal_farm')
+    out = World()
+    out.blocks = {p: b for p, b in w.blocks.items()
+                  if not (p[1] == wd.g - 1 and x0 <= p[0] <= x1 and z0 <= p[2] <= z1)}
+    return out
+
+
 def run(name):
     print(f'== {name}')
     with style_overrides(**IDENTITY_OVERRIDES):
@@ -379,6 +393,7 @@ def run(name):
     if diff:
         print(f'placement DIFFERS: old {pl0}, new {pl1}')
     for label, w0, w1, files in sels:
+        w0, w1 = unfarm(w0), unfarm(w1)
         diff += compare(f'design frame, {label}', lib_set(w0), lib_set(w1))
         diff += compare(f'export states, {label}', mc_set(w0, pl0), mc_set(w1, pl1))
         if files:
