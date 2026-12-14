@@ -12,9 +12,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from blockrender import World, render, L, ortho, Style
 from animal_pen_plan import (WORLD_X0, WORLD_Z0, PASTE, WALK_Y, USABLE, NOTCH, CURTAIN_W, CURTAIN_S,
                              CORNER_TOWER, SEAM_TOWER, CURTAIN_H, TOWER_H, ARMORY, ENCHANT, KITCHEN,
-                             FOODFARM, GATE_X, FENCE_N_Z, FENCE_E_X, CHUNK_LZ, PLAN_SCALE, TOP,
+                             FOODFARM, GATE_X, CHUNK_LZ, PLAN_SCALE, TOP,
                              in_box, rng)
 
+BORDER = 2                  # clear border around the OUTSIDE of a plot group only, not per chunk (USER)
+FENCE_N_Z = 2               # north fence row = first row of the usable box, border lz 0..1 stays clear (USER rule)
+FENCE_E_X = 13              # east fence column = last column of the usable box, border lx 14..15 stays clear (USER rule)
+ENTRY_Z = (3, 4)            # 2-wide entry lane inside the gate, lz 3..4 (CHOSEN, as the old entry lane)
+SERVICE = (10, 12, 3, 4)    # small keeper service spot beside the entry lane, 3 x 2 (CHOSEN; replaces the yard reserve)
+SERVICE_ITEMS = {(12, 3): 'water_cauldron', (12, 4): 'water_cauldron', (11, 3): 'barrel', (11, 4): 'chest',
+                 (10, 3): 'composter', (10, 4): 'hay_block'}
+FIRST_RING = 5              # first pen fence row, right under the entry lane (CHOSEN)
 X_MAX = 21                  # right-most drawn lx (east neighbours) (CHOSEN, as the current plan)
 Z_MIN, Z_MAX = -6, 51       # drawn lz range (CHOSEN, as the current plan)
 CRAMMING = ('Cramming rule (maxEntityCramming 24): mobs sharing one block-sized volume take damage; every pen is far '
@@ -23,11 +31,11 @@ CRAMMING = ('Cramming rule (maxEntityCramming 24): mobs sharing one block-sized 
 # species: name, breeding item, size class, min floor blocks per animal (CHOSEN, from the cramming rule), stand-in block
 SPECIES = {
     'cow': dict(name='Cows', item='wheat', min=5, block='cow'),
-    'sheep': dict(name='Sheep', item='wheat', min=4, block='sheep'),
-    'pig': dict(name='Pigs', item='carrots/potatoes/beetroot', min=4, block='pig'),
+    'sheep': dict(name='Sheep', item='wheat', min=3, block='sheep'),
+    'pig': dict(name='Pigs', item='carrots/potatoes/beetroot', min=3, block='pig'),
     'chicken': dict(name='Chickens', item='seeds', min=3, block='chicken'),
-    'horse': dict(name='Horses', item='golden apple/carrot, hay', min=8, block='horse'),
-    'llama': dict(name='Llamas', item='hay bale', min=8, block='black_sheep'),   # llama drawn as a dark sheep stand-in
+    'horse': dict(name='Horses', item='golden apple/carrot, hay', min=6, block='horse'),
+    'llama': dict(name='Llamas', item='hay bale', min=6, block='black_sheep'),   # llama drawn as a dark sheep stand-in
 }
 
 
@@ -79,7 +87,7 @@ class Layout:
         if tall:
             self.tall.add((x, z))
 
-    def pen(self, key, box, n, gate=None, tall=False, floor='grass_block', kind='open', num=None,
+    def pen(self, key, box, n=None, gate=None, tall=False, floor='grass_block', kind='open', num=None,
             blocked=(), trough=True, shade=True, tag='', per=None):
         """Add a pen with interior `box` = (x0, x1, z0, z1); fence ring around it. gate = (side, offset)."""
         x0, x1, z0, z1 = box
@@ -140,13 +148,15 @@ class Layout:
                 for z in (z0 + 2, z0 + 3):
                     used[(x, z)] = 'dust'
                     self.floor(x, z, ['gravel', 'coarse_dirt'][(x + z) % 2])
+        fl_cells = [c for c in cells if used.get(c) in (None, 'shade')]
+        if n is None:           # as many animals as the per-animal floor minimum allows
+            n = int(len(fl_cells) // (per or sp['min']))
         gate_in = (x0, z0 + gate[1]) if gate and gate[0] == 'w' else None
         free = sorted((c for c in cells if c not in used and c != gate_in), key=lambda c: (c[1], c[0]))
         step = len(free) / n
         picks = [free[int(step * k + step / 2)] for k in range(n)]
         for x, z in picks:
             self.put(x, z, 1, sp['block'])
-        fl_cells = [c for c in cells if used.get(c) in (None, 'shade')]
         grass_like = floor == 'grass_block'
         free_floor = len(fl_cells)
         p = dict(key=key, n=n, box=box, w=w, h=h, area=len(cells), grass=free_floor, covered=(kind == 'barn'),
@@ -243,15 +253,29 @@ def chunk_guides(lxs, ox=0):
 
 
 def plot_basics(lay):
-    """Entry fence, gate, lanes and yard of the 1x3 plot shared by the plans (lane = dirt_path)."""
+    """Entry fence, gate, east fence, clear border lanes and service spot of the 1x3 plot (lane = dirt_path)."""
     lay.fence_line(USABLE[0], FENCE_N_Z, FENCE_E_X, FENCE_N_Z)
     for x in GATE_X:
         lay.gate(x, FENCE_N_Z, 'x')
+    lay.fence_line(FENCE_E_X, FENCE_N_Z, FENCE_E_X, USABLE[3])
+    border_lanes(lay)
+    lay.lane(SERVICE, 'gravel')
+    for (x, z), b in SERVICE_ITEMS.items():
+        lay.put(x, z, 1, b)
+
+
+def border_lanes(lay, x_west=2):
+    """Gravel lanes on the 2-block border (north and east of the plot; west and south are the curtain wall)."""
+    lay.lane((x_west, 15, 0, 1), 'gravel')
+    lay.lane((14, 15, 2, USABLE[3]), 'gravel')
 
 
 def plot_labels(lay, side_far='left'):
     return [
-        L('Main gate, 2-wide oak fence gate (north)', lay.pt(7.5, 2, FENCE_N_Z), side='right'),
+        L('Main gate, 2-wide oak fence gate in the north fence (lz 2)', lay.pt(7.5, 2, FENCE_N_Z), side='right'),
+        L('2-block border (lz 0..1), kept clear: nothing built on it', lay.pt(11, 0.2, 0.5), side='right'),
+        L('2-block border (lx 14..15), kept clear', lay.pt(14.5, 0.2, 24), side='left'),
+        L('Service spot 3x2: trough, barrel, chest, composter, hay (replaces the yard reserve)', lay.pt(11, 1, 3.5), side='left'),
         L('Corner tower; its 2x2 notch stays empty', lay.pt(2.5, 1, 44.5), side='right'),
         L('Armory plot (0,0) across the street', lay.pt(8, 1, -4), side='right'),
         L('Enchant plot (1,1) to the east', lay.pt(20, 1, 8), side='left'),
