@@ -35,7 +35,7 @@ from blockrender.export import Model, export, read_litematic, read_structure  # 
 from castlekit import Ward                       # noqa: E402
 from castlekit.style import overrides as style_overrides  # noqa: E402
 
-WARD = 'v10_ward'
+WARD = 'v10_vision'                              # vision.py's plot layout (reference); the settled layout is v10_ward
 SHOW = 20                                        # differences printed per comparison
 
 

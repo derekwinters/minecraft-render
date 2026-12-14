@@ -1,0 +1,12 @@
+{
+  "_about": [
+    "Food farm: the 1x3 row along the south curtain, plots (1,3)+(2,3)+(3,3), chunks 166..168,-11",
+    "(USER, settled layout Dec 2026); crop layout = food_farm_plan_d.py. PLACEHOLDER: the ward",
+    "tooling draws it as a staked open plot (form open_plot / staked) until its spec is built."
+  ],
+  "type": "open_plot",
+  "title": "Food farm (placeholder)",
+  "colourway": {"value": "light", "source": "CODE", "note": "no accents"},
+  "measurements": {},
+  "roles": {}
+}

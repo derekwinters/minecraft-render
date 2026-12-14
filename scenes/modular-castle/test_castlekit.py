@@ -238,7 +238,7 @@ class TestLayers(unittest.TestCase):
             names = set(os.listdir(d))
             self.assertTrue({'armory.litematic', 'armory.nbt', 'armory_viewer.html', 'armory.obj',
                              'armory_placement.txt', 'README.md'} <= names)
-            self.assertEqual(res['model'].min, (2656, 92, -222))
+            self.assertEqual(res['model'].min, (2642, 92, -222))   # armory on plot (0, 0), settled layout
             self.assertEqual(res['model'].unmapped.get('log_pile (no vanilla block)'), None)
 
     def test_lava_house_contract_and_columns(self):

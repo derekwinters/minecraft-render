@@ -1,0 +1,12 @@
+{
+  "_about": [
+    "Animal pen: the 1x3 column along the west curtain, plots (0,1)+(0,2)+(0,3), chunk 165,-13..-11",
+    "(USER, settled layout Dec 2026). PLACEHOLDER: no design built yet, so the ward tooling draws it",
+    "as a staked open plot (form open_plot / staked) to keep the plots claimed."
+  ],
+  "type": "open_plot",
+  "title": "Animal pen (placeholder)",
+  "colourway": {"value": "light", "source": "CODE", "note": "no accents"},
+  "measurements": {},
+  "roles": {}
+}
