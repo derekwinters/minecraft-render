@@ -15,6 +15,13 @@ from animal_pen_plan import (WALK_Y, USABLE, NOTCH, CURTAIN_W, CURTAIN_S,
                              FOODFARM, GATE_X, CHUNK_LZ, PLAN_SCALE, TOP,
                              in_box, rng)
 
+# ---- Relocating to ward 3 ---------------------------------------------------------------------------------
+# 1. Here: PLOT_ORIGIN_X / PLOT_ORIGIN_Z / PASTE_Y (ruler, captions and paste corner follow); PLOT_CHUNK_* derive.
+# 2. animal_pen_plan.py: USABLE, NOTCH, CURTAIN_W / CURTAIN_S, CORNER_TOWER / SEAM_TOWER, ARMORY / ENCHANT /
+#    KITCHEN / FOODFARM (neighbour context drawn by draw_context), GATE_X, CHUNK_LZ, TOP.
+# 3. Here: FENCE_N_Z, FENCE_E_X, ENTRY_Z, SERVICE, FIRST_RING, X_MAX, Z_MIN / Z_MAX if the plot box differs;
+#    functions border_lanes, plot_labels (neighbour names and positions) and draw_context (context list).
+# 4. animal_pen_plan_a.py: PEN_X, PENS rows, SPUR_X, PLOT_BLOCKS. Pen contents and species need no change.
 # ---- SITE / RELOCATION CONSTANTS -------------------------------------------------------------------
 # Changing PLOT_ORIGIN_* (and PASTE_Y) relocates the plan's world coordinates: the ruler, the captions and the
 # paste corner all derive from them. The border lanes, curtain walls, towers and the armory / enchant / kitchen /
@@ -192,8 +199,12 @@ class Layout:
             mark(x1 - 2, z, 'spruce_fence', 'perch')     # roost rail posts
         mark(x1 - 1, z1, 'composter', 'feed')
         mark(x1, z1, 'barrel', 'feed')
+        if z1 - z0 >= 6:            # roomy run (>= 7 rows): second perch rail and a bigger dust bath
+            for x in (x0 + 5, x0 + 6):
+                mark(x, z1 - 4, 'spruce_fence', 'perch')
+        dust_rows = (z1 - 4, z1 - 3, z1 - 2, z1 - 1) if z1 - z0 >= 6 else (z1 - 2, z1 - 1)
         for x in (x1 - 1, x1):
-            for z in (z1 - 2, z1 - 1):
+            for z in dust_rows:
                 used[(x, z)] = 'dust'
                 self.floor(x, z, ['gravel', 'coarse_dirt'][(x + z) % 2])
 
