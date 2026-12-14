@@ -20,12 +20,12 @@ DECK_OX = -30               # deck panel drawn 30 blocks west of the ground pane
 DECK_H = 4                  # deck floor 4 above ground: 3 clear blocks under it + 1 deck (CHOSEN)
 PEN_X = (4, 12)             # pen interior, 9 wide (CHOSEN, as option A)
 SPUR_X = 2                  # 1-wide keeper spur, on both levels (CHOSEN)
-OLD_TOTAL = 89              # previous round (caption only)
+OLD_TOTAL = 100              # previous round (caption only)
 RAMP_X, RAMP_Z = (11, 12), (36, 40)    # animal ramp: 4 oak stairs + 1 flat run, 2 wide, climbs north (CHOSEN)
 LAWN = (4, 12, 36, 44)      # ramp lawn / holding apron at the foot of the ramp (CHOSEN)
 LOFT = (4, 12, 32, 34)      # hay loft on the deck, keeper storage + ramp landing (CHOSEN)
-# ground: horses open air (ring lz 5); the other three under the deck, roofed, torch-lit, coarse dirt/straw floor
-GROUND = [('horse', 6, 5, 'grass_block', 'open'), ('cow', 12, 7, 'coarse_dirt', 'barn'),
+# ground: sheep open air (ring lz 5); the other three under the deck, roofed, torch-lit, coarse dirt/straw floor
+GROUND = [('sheep', 6, 5, 'grass_block', 'open'), ('cow', 12, 7, 'coarse_dirt', 'barn'),
           ('pig', 20, 7, 'coarse_dirt', 'barn'), ('chicken', 28, 7, 'dirt_path', 'barn')]
 # deck lz 11..35: grass-topped sheep pen and a plank-floored chicken loft
 DECK = [('sheep', 12, 11, 'grass_block', 'deck'), ('chicken', 24, 7, 'oak_planks', 'deck')]
@@ -43,8 +43,7 @@ def ground():
     lay.fence_line(3, 45, 13, 45)
     lay.gate(3, 38, 'z')
     for key, z0, rows, fl, kind in GROUND:
-        lay.pen(key, (PEN_X[0], PEN_X[1], z0, z0 + rows - 1), gate=('w', 1), tall=(key == 'horse'),
-                floor=fl, kind=kind, shade=(kind == 'open'))
+        lay.pen(key, (PEN_X[0], PEN_X[1], z0, z0 + rows - 1), gate=('w', 1), floor=fl, kind=kind, shade=(kind == 'open'))
     for x in range(RAMP_X[0], RAMP_X[1] + 1):
         for z in range(RAMP_Z[0], RAMP_Z[1] + 1):
             lay.put(x, z, 1, 'oak_stairs' if z < RAMP_Z[1] else 'oak_slab')
@@ -77,7 +76,7 @@ def deck():
 def labels(g, d):
     labs = []
     for p in g.pens:
-        extra = {'horse': '2-high fence, open sky', 'cow': 'roofed barn, torch-lit', 'pig': 'roofed barn, torch-lit',
+        extra = {'sheep': 'open sky', 'cow': 'roofed barn, torch-lit', 'pig': 'roofed barn, torch-lit',
                  'chicken': 'roofed barn, torch-lit'}[p['key']]
         labs.append(g.label_pen(p, 'GROUND, ' + extra, side='left'))
     labs.append(d.label_pen(d.pens[0], 'DECK +4, grass-topped, open sky', side='right'))
@@ -116,7 +115,7 @@ def main():
     chickens = sum(p['n'] for p in g.pens + d.pens if p['key'] == 'chicken')
     gc = ', '.join(f"{SPECIES[p['key']]['name'].lower()} {p['n']}" for p in g.pens)
     dc = ', '.join(f"{SPECIES[p['key']]['name'].lower()} {p['n']}" for p in d.pens)
-    note = (f'Option B, two levels on the 1x3 plot (chunks 165,-11..-13), X {WORLD_X0}..{WORLD_X0 + 15} Z {WORLD_Z0}..{WORLD_Z0 + 47}; '
+    note = (f'Option B, two levels on the 1x3 plot (chunks {PLOT_CHUNK_X},{PLOT_CHUNK_Z}), X {WORLD_X0}..{WORLD_X0 + 15} Z {WORLD_Z0}..{WORLD_Z0 + 47}; '
             f'paste corner {PASTE[0]}, {PASTE[1]}, {PASTE[2]}; walk Y {WALK_Y}; deck floor at Y {WALK_Y + DECK_H}. Dashed box on the ground panel = deck footprint above.\n'
             f'Total animals {tg + td} (was {OLD_TOTAL}; ground {tg}: {gc}; deck {td}: {dc}; chickens {chickens} in all). '
             f'Everything stands inside the usable box lx 2..13, lz 2..45; the 2-block border around the plot stays clear (gravel); no yard reserve. Plot area required: footprint 1x3 chunks = {PLOT_BLOCKS} blocks, two levels = {2 * PLOT_BLOCKS} block-levels.\n' + CRAMMING +
@@ -124,7 +123,7 @@ def main():
             'Rule risks: animals fall 4 blocks off the deck (about 1 heart damage; chickens take none), so the deck edge needs a 2-high fence with a trapdoor lip; '
             'fences are 1.5 high and sheep, cows, pigs and chickens cannot jump them; animals climb slabs/stairs (1 block per step) but never ladders; '
             'roofed barn and loft pens need torches or lanterns every 5 blocks (light 8+) so hostile mobs cannot spawn; grass only stays alive under open sky, so the barn floors are coarse dirt/straw and fed by hay; '
-            'the ruler shows the ground panel only (the deck panel is the same plan shifted 30 blocks west); keep ceilings 3 blocks clear (cobweb-free) so cows and horses do not suffocate or get stuck.')
+            'the ruler shows the ground panel only (the deck panel is the same plan shifted 30 blocks west); keep ceilings 3 blocks clear (cobweb-free) so cows do not suffocate or get stuck.')
     do_render(w, labels(g, d), 'animal_pen_plan_b', 'Animal pens, option B: two levels on the 1x3 west plot', note, guides)
 
 

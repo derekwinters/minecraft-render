@@ -10,10 +10,23 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from blockrender import World, render, L, ortho, Style
-from animal_pen_plan import (WORLD_X0, WORLD_Z0, PASTE, WALK_Y, USABLE, NOTCH, CURTAIN_W, CURTAIN_S,
+from animal_pen_plan import (WALK_Y, USABLE, NOTCH, CURTAIN_W, CURTAIN_S,
                              CORNER_TOWER, SEAM_TOWER, CURTAIN_H, TOWER_H, ARMORY, ENCHANT, KITCHEN,
                              FOODFARM, GATE_X, CHUNK_LZ, PLAN_SCALE, TOP,
                              in_box, rng)
+
+# ---- SITE / RELOCATION CONSTANTS -------------------------------------------------------------------
+# Changing PLOT_ORIGIN_* (and PASTE_Y) relocates the plan's world coordinates: the ruler, the captions and the
+# paste corner all derive from them. The border lanes, curtain walls, towers and the armory / enchant / kitchen /
+# food-farm neighbours are drawn from SEPARATE constants in animal_pen_plan.py (CURTAIN_*, *_TOWER, ARMORY,
+# ENCHANT, KITCHEN, FOODFARM, USABLE, NOTCH); for another ward those must be replaced with that ward's context.
+PLOT_ORIGIN_X = 2640        # world X of lx 0 = west edge of the 1x3 plot (USER / MAP)
+PLOT_ORIGIN_Z = -208        # world Z of lz 0 = north (gate) edge of the plot (USER / MAP)
+PASTE_Y = 92                # paste corner Y (USER)
+WORLD_X0, WORLD_Z0 = PLOT_ORIGIN_X, PLOT_ORIGIN_Z
+PASTE = (PLOT_ORIGIN_X, PASTE_Y, PLOT_ORIGIN_Z)
+PLOT_CHUNK_X = PLOT_ORIGIN_X // 16                                  # 165 (derived)
+PLOT_CHUNK_Z = f"{PLOT_ORIGIN_Z // 16 + 2}..{PLOT_ORIGIN_Z // 16}"  # '-11..-13' (derived, three chunks in a column)
 
 BORDER = 2                  # clear border around the OUTSIDE of a plot group only, not per chunk (USER)
 FENCE_N_Z = 2               # north fence row = first row of the usable box, border lz 0..1 stays clear (USER rule)
@@ -34,8 +47,6 @@ SPECIES = {
     'sheep': dict(name='Sheep', item='wheat', min=3, block='sheep'),
     'pig': dict(name='Pigs', item='carrots/potatoes/beetroot', min=3, block='pig'),
     'chicken': dict(name='Chickens', item='seeds', min=3, block='chicken'),
-    'horse': dict(name='Horses', item='golden apple/carrot, hay', min=6, block='horse'),
-    'llama': dict(name='Llamas', item='hay bale', min=6, block='black_sheep'),   # llama drawn as a dark sheep stand-in
 }
 
 
@@ -124,12 +135,9 @@ class Layout:
             for x in (x1 - 1, x1):
                 mark(x, z0, 'water_cauldron', 'trough')
         fx = x0 + (s + 1 if shade else 1)
-        if key in ('cow', 'sheep', 'horse', 'llama'):
+        if key in ('cow', 'sheep'):
             for x in (fx, fx + 1):
                 mark(x, z1, 'hay_block', 'feed')
-            if key == 'horse':
-                for x in (x1 - 1, x1):
-                    mark(x, z1, 'oak_fence', 'hitch')
         elif key == 'pig':
             mark(fx, z1, 'composter', 'feed')
             for x in (fx + 1, fx + 2):
@@ -175,7 +183,7 @@ class Layout:
         sh = f"oak {p['shade']}x{p['shade']}" if p['shade'] else 'barn roof'
         water = '2 water cauldrons'
         fl = 'grass' if p['grass_like'] else 'floor'
-        feed = {'cow': 'hay', 'sheep': 'hay', 'horse': 'hay', 'llama': 'hay', 'pig': 'composter + carrot trough',
+        feed = {'cow': 'hay', 'sheep': 'hay', 'pig': 'composter + carrot trough',
                 'chicken': 'barrel + hopper (seeds)'}[p['key']]
         return (f"{p['num']}. {sp['name']} x{p['n']}  |  {p['w']}x{p['h']} = {p['area']}  |  {fl} {p['grass']} "
                 f"({p['grass'] / p['n']:.1f} each)  |  water: {water}  |  feed: {feed}  |  shade: {sh}"

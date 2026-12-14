@@ -20,9 +20,9 @@ SPUR_X = 2                  # 1-wide keeper spur, replaces the 2-wide keeper pat
 PEN_X = (4, 12)             # pen interior, 9 wide: usable lx 2..13 minus spur, west fence lx 3 and east fence lx 13 (CHOSEN)
 # (species, first interior lz, interior rows); fence rows sit between, first at lz 5, last at lz 45 (CHOSEN).
 # Counts are the most each pen holds at its per-animal floor minimum (cramming rule); yard rows now pen floor.
-PENS = [('horse', 6, 5), ('chicken', 12, 7), ('cow', 20, 8), ('sheep', 29, 8), ('pig', 38, 7)]
+PENS = [('sheep', 6, 5), ('chicken', 12, 7), ('cow', 20, 8), ('sheep', 29, 8), ('pig', 38, 7)]
 X_MIN_DRAW = -4             # drawn lx range (CHOSEN, as the current plan)
-OLD_TOTAL = 58              # previous round, for the caption (USER-visible history)
+OLD_TOTAL = 76              # previous round, for the caption (USER-visible history)
 
 
 def build():
@@ -31,17 +31,14 @@ def build():
     lay.lane(USABLE)
     plot_basics(lay)
     for key, z0, rows in PENS:
-        lay.pen(key, (PEN_X[0], PEN_X[1], z0, z0 + rows - 1), gate=('w', 1), tall=(key == 'horse'))
+        lay.pen(key, (PEN_X[0], PEN_X[1], z0, z0 + rows - 1), gate=('w', 1))
     return lay
 
 
 def labels(lay):
     labs = []
     for i, p in enumerate(lay.pens):
-        extra = ''
-        if p['key'] == 'horse':
-            extra = '2-high fence (cobble wall + oak fence)'
-        labs.append(lay.label_pen(p, extra, side='left'))
+        labs.append(lay.label_pen(p, '', side='left'))
     p1 = lay.pens[0]
     labs += [
         L('Keeper spur, 1 wide: one 1-wide gate per pen opens onto it', lay.pt(SPUR_X, 1, 24), side='right'),
@@ -65,11 +62,11 @@ def main():
     place_layout(w, lay)
     guides = chunk_guides((0, 16)) + [((0, 5.1, cz + 6), (26, 5.1, cz + 6)) for cz in (0, 16, 32, 48)] + notch_guides() + rect_guide(2, 13, 2, 45)
     cnt = ', '.join(f"{SPECIES[p['key']]['name'].lower()} {p['n']}" for p in lay.pens)
-    note = (f'Option A, flat and dense, 1x3 plot (chunks 165,-11..-13), X {WORLD_X0}..{WORLD_X0 + 15} Z {WORLD_Z0}..{WORLD_Z0 + 47}; '
+    note = (f'Option A, flat and dense, 1x3 plot (chunks {PLOT_CHUNK_X},{PLOT_CHUNK_Z}), X {WORLD_X0}..{WORLD_X0 + 15} Z {WORLD_Z0}..{WORLD_Z0 + 47}; '
             f'paste corner {PASTE[0]}, {PASTE[1]}, {PASTE[2]}; walk Y {WALK_Y}. North (gate) at the bottom, east on the left.\n'
             f'Total animals {tot} ({cnt}; was {OLD_TOTAL}). Everything stands inside the usable box lx 2..13, lz 2..45; the 2-block border around the plot stays clear (gravel). The yard reserve is gone, its rows are pen floor. Plot area required: 1x3 chunks = {PLOT_BLOCKS} blocks (pen floor {area}). '
             f'The 24-mob cramming rule is stated below.\n' + CRAMMING +
-            ' Horses jump 1.5 blocks: 2-high fence on their pen; all others 1.5-high oak fence.')
+            ' No horses or llamas (horses live at the stable): every fence is 1.5-high oak, and the old horse pen is now a sheep pen.')
     do_render(w, labels(lay), 'animal_pen_plan_a', 'Animal pens, option A: flat and dense on the 1x3 west plot', note, guides)
 
 
