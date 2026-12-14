@@ -864,6 +864,10 @@ on a multi-plot side) and y is relative to g.
 
 ### Logging hut plot, 16 x 16 (`hut`, `farm_kit.hut_plot`)
 
+The tree-farm hut concept. The ward's lumber store is the standalone logging
+hut (`LOGGING_HUT.md`, form `logging_hut`), with its storage in a basement
+reached by stairs (USER, Dec 2026).
+
 | Item | Value |
 |---|---|
 | Use | the end of a row of tree plots (option B); its +x slot opens onto the first plot's lane |
