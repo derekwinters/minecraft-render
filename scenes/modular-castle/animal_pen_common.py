@@ -32,7 +32,7 @@ BORDER = 2                  # clear border around the OUTSIDE of a plot group on
 FENCE_N_Z = 2               # north fence row = first row of the usable box, border lz 0..1 stays clear (USER rule)
 FENCE_E_X = 13              # east fence column = last column of the usable box, border lx 14..15 stays clear (USER rule)
 ENTRY_Z = (3, 4)            # 2-wide entry lane inside the gate, lz 3..4 (CHOSEN, as the old entry lane)
-SERVICE = (10, 12, 3, 4)    # small keeper service spot beside the entry lane, 3 x 2 (CHOSEN; replaces the yard reserve)
+SERVICE = (10, 12, 3, 4)    # small keeper service spot beside the entry lane, 3 x 2 (CHOSEN)
 SERVICE_ITEMS = {(12, 3): 'water_cauldron', (12, 4): 'water_cauldron', (11, 3): 'barrel', (11, 4): 'chest',
                  (10, 3): 'composter', (10, 4): 'hay_block'}
 FIRST_RING = 5              # first pen fence row, right under the entry lane (CHOSEN)
@@ -135,6 +135,8 @@ class Layout:
         if trough and w >= 4:
             for x in (x1 - 1, x1):
                 mark(x, z0, 'water_cauldron', 'trough')
+        elif trough and w == 3:     # narrow stall: a single cauldron in the north-east corner
+            mark(x1, z0, 'water_cauldron', 'trough')
         fx = x0 + (s + 1 if shade else 1)
         if key in ('cow', 'sheep'):
             for x in (fx, fx + 1):
@@ -198,7 +200,8 @@ class Layout:
     def pen_text(self, p, extra=''):
         sp = SPECIES[p['key']]
         sh = f"oak {p['shade']}x{p['shade']}" if p['shade'] else 'barn roof'
-        water = '2 water cauldrons'
+        ntr = sum(1 for v in p['used'].values() if v == 'trough')
+        water = f"{ntr} water cauldron{'s' if ntr != 1 else ''}"
         if p['key'] == 'chicken':
             sh = 'coop roof + stilts'
         fl = 'grass' if p['grass_like'] else 'floor'
@@ -301,7 +304,7 @@ def plot_labels(lay, side_far='left'):
         L('Main gate, 2-wide oak fence gate in the north fence (lz 2)', lay.pt(7.5, 2, FENCE_N_Z), side='right'),
         L('2-block border (lz 0..1), kept clear: nothing built on it', lay.pt(11, 0.2, 0.5), side='right'),
         L('2-block border (lx 14..15), kept clear', lay.pt(14.5, 0.2, 24), side='left'),
-        L('Service spot 3x2: trough, barrel, chest, composter, hay (replaces the yard reserve)', lay.pt(11, 1, 3.5), side='left'),
+        L('Service spot 3x2: trough, barrel, chest, composter, hay', lay.pt(11, 1, 3.5), side='left'),
         L('Corner tower; its 2x2 notch stays empty', lay.pt(2.5, 1, 44.5), side='right'),
         L('Armory plot (0,0) across the street', lay.pt(8, 1, -4), side='right'),
         L('Enchant plot (1,1) to the east', lay.pt(20, 1, 8), side='left'),

@@ -90,7 +90,7 @@ def labels(lay):
         L('Seam tower (stays; closes the pasture fence)', lay.pt(-3, TOWER_H, 15.5), side='right'),
         L('West curtain wall (4 thick)', lay.pt(-1, CURTAIN_H, 10), side='right'),
         L('OUTSIDE chunk column 164,-13..-11 (X 2624..2639)', lay.pt(-10, 1, -3), side='right'),
-        L('Water trough: 2 water cauldrons (every pen)', lay.pt(-4.5, 2, 3), side='right'),
+        L('Water trough: 2 water cauldrons (1 in the 3-wide sheep stall)', lay.pt(-4.5, 2, 3), side='right'),
         L('Lantern on fence post (2 per pen)', lay.pt(-3, 3.2, 2), side='right'),
     ] + plot_labels(lay)
     return labs
