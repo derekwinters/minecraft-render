@@ -1,12 +1,18 @@
 {
   "_about": [
-    "Animal pen: the 1x3 column along the west curtain, plots (0,1)+(0,2)+(0,3), chunk 165,-13..-11",
-    "(USER, settled layout Dec 2026). PLACEHOLDER: no design built yet, so the ward tooling draws it",
-    "as a staked open plot (form open_plot / staked) to keep the plots claimed."
+    "The animal pens for the v10 ward's 1 x 3 west plot, plots (0, 1) + (0, 2) + (0, 3)",
+    "(chunks 165, -13..-11, design x 24..39, z 40..87): a NEW DESIGN (proposal), option A",
+    "of animal_pen_plan_a.py. It replaces the three open plots open_l1, open_l2, open_bl.",
+    "Chicken pen with a raised coop, sheep pen, one continuous cow pen, a double-gate",
+    "airlock per pen off a 1-wide keeper spur, and a 2-wide entry lane under the main",
+    "gate with a second gate. Measurements left out come from the style's defaults",
+    "(forms.animal_farm.options.animal_farm_pens); the pen layout comes from the plan",
+    "files. Frame: the module's own."
   ],
-  "type": "open_plot",
-  "title": "Animal pen (placeholder)",
-  "colourway": {"value": "light", "source": "CODE", "note": "no accents"},
+  "type": "animal_farm",
+  "title": "Animal pens (chickens, sheep, cows)",
+  "form": "animal_farm_pens",
+  "colourway": {"value": "light", "source": "ESTIMATE", "note": "no accents used"},
   "measurements": {},
   "roles": {}
 }

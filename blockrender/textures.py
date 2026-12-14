@@ -698,15 +698,24 @@ def oak_planks():
 
 
 def _log_side(base, dark, name):
+    """Bark: irregular vertical furrows that wander by a pixel, lit ridges beside them
+    and a knot."""
     rng = rng_for(name)
+    base = np.array(base, np.float32); dark = np.array(dark, np.float32)
     t = solid(base)
     noise(t, rng, 6)
-    for c in range(0, N, 3):
-        t[:, c, :3] = dark
-        t[:, c, :3] += rng.uniform(-6, 6)
-    for _ in range(5):
+    for c in range(1, N, 3):
+        cc = c
+        for r in range(N):
+            if rng.random() < .18:
+                cc = (cc + int(rng.choice([-1, 1]))) % N
+            t[r, cc, :3] = dark + rng.uniform(-5, 5)
+            t[r, (cc + 1) % N, :3] += 9                  # lit ridge
+    for _ in range(4):
         r, c = rng.integers(0, N - 3), rng.integers(0, N)
-        t[r:r + 3, c, :3] -= 14
+        t[r:r + 3, c, :3] -= 16
+    r, c = rng.integers(3, N - 3), rng.integers(2, N - 3)  # knot
+    t[r:r + 2, c:c + 2, :3] = dark * 0.8
     return done(t)
 
 
@@ -766,19 +775,48 @@ def stone():
 
 
 def water():
+    """Water: deep blue with soft diagonal wave bands, pale crests and a few dark troughs."""
     rng = rng_for('water')
-    t = solid((58, 104, 176))
-    noise(t, rng, 6)
-    for _ in range(7):   # light ripple streaks
-        r, c = rng.integers(0, N), rng.integers(0, N - 5)
-        t[r, c:c + rng.integers(3, 6), :3] += 30
+    yy, xx = np.mgrid[0:N, 0:N]
+    t = solid((52, 98, 172))
+    wave = np.sin((xx + 0.6 * yy) * 2 * np.pi / 8.0) + 0.6 * np.sin((yy - 0.5 * xx) * 2 * np.pi / 16.0 + 1)
+    t[..., :3] += (wave * 7)[..., None]
+    noise(t, rng, 4)
+    for _ in range(6):                      # pale crest streaks
+        r, c = rng.integers(0, N), rng.integers(0, N)
+        for k in range(rng.integers(3, 6)):
+            t[r, (c + k) % N, :3] += (34, 36, 30)
+            if k in (1, 2):
+                t[(r + 1) % N, (c + k) % N, :3] += (10, 12, 10)
+    for _ in range(4):                      # dark troughs
+        r, c = rng.integers(0, N), rng.integers(0, N)
+        t[r, c:c + 2, :3] -= (14, 18, 22)
     return done(t)
 
 
 def _leaves(base, colors, name):
+    """Leaf block: overlapping small leaf clusters, each with a lit upper-left edge, plus
+    dark gaps (shadowed holes) so it reads as foliage rather than flat noise."""
     rng = rng_for(name)
-    t = blobs(base, colors, rng, count=26, rmin=0.8, rmax=1.8)
-    noise(t, rng, 10)
+    b = np.array(base, np.float32)
+    t = solid(b * 0.62)                      # deep shade between the leaves
+    yy, xx = np.mgrid[0:N, 0:N]
+    for _ in range(34):
+        cy, cx = rng.uniform(0, N, 2)
+        r = rng.uniform(1.3, 2.3)
+        col = np.array(colors[rng.integers(len(colors))], np.float32)
+        for oy in (-N, 0, N):
+            for ox in (-N, 0, N):
+                dy, dx = yy - cy - oy, xx - cx - ox
+                m = dy * dy + dx * dx <= r * r
+                if not m.any():
+                    continue
+                t[m, :3] = col
+                lit = m & (dy + dx < -r * 0.5)
+                t[lit, :3] = col * 1.16 + 6
+                dk = m & (dy + dx > r * 0.9)
+                t[dk, :3] = col * 0.86
+    noise(t, rng, 7)
     return done(t)
 
 
@@ -817,16 +855,30 @@ def farmland_top():
 
 
 def wheat():
-    """Crop sprite (alpha-tested): golden stalks with heads."""
+    """Crop sprite (alpha-tested): dense green-gold stalks with grain heads and
+    angled leaves, varying in height."""
     rng = rng_for('wheat')
     t = np.zeros((N, N, 4), np.float32)
-    for c in range(1, N, 3):
-        top = rng.integers(1, 5)
-        t[top:, c, :3] = (150, 160, 60)
-        t[top:, c, 3] = 255
-        t[top:top + 5, c - 1:c + 2, :3] = (214, 180, 76)
-        t[top:top + 5, max(c - 1, 0):c + 2, 3] = 255
-    noise(t, rng, 8)
+
+    def px(r, c, col):
+        if 0 <= r < N and 0 <= c < N:
+            t[r, c, :3] = col
+            t[r, c, 3] = 255
+    for c in range(0, N, 2):
+        top = int(rng.integers(2, 6))
+        lean = int(rng.integers(-1, 2))
+        for r in range(top + 3, N):
+            px(r, c, (118, 142, 52) if r > 10 else (160, 156, 60))
+        for k in range(5):                              # grain head: zig-zag kernels
+            r = top + k
+            px(r, c, (224, 188, 82))
+            px(r, c + (1 if k % 2 == 0 else -1), (196, 156, 56))
+        px(top - 1, c + lean, (236, 206, 110))
+        if rng.random() < .6:                           # blade leaf
+            r = int(rng.integers(8, 13))
+            d = 1 if rng.random() < .5 else -1
+            px(r, c + d, (104, 140, 48)); px(r - 1, c + 2 * d, (104, 140, 48))
+    noise(t, rng, 7)
     return done(t)
 
 

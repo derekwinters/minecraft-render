@@ -677,6 +677,28 @@
           "lamps": {"value": [[2, 13], [7, 13]], "source": "PROPOSAL", "note": "lantern posts (x, z)"}
         }
       }
+    },
+    "animal_farm": {
+      "default": "animal_farm_pens",
+      "options": {
+        "animal_farm_pens": {
+          "_note": "NEW DESIGN (proposal): option A of the animal pen plans (animal_pen_plan_a.py + animal_pen_common.py) in 3D on the 1 x 3 west plot. Geometry (pens, fences, gates, airlocks, trough and feed cells, lanterns, service spot) comes from the plan's Layout so the plan and the 3D agree; the numbers here are only the vertical design. Module frame: x 0..15, z 0..47 from the module's -x / -z corner, y 0 = walking level, ground at y -1. Animals are entities and are not exported.",
+          "fence_h": {"value": 1, "source": "USER", "note": "one standard oak fence block at pad level, no sill: its 1.5 collision height already stops animals jumping, so no double height; gates stay single oak gates"},
+          "pergola": {
+            "post_h": {"value": 3, "source": "USER", "note": "oak log posts 3 high at the corners of the 3 x 3 shade cells"},
+            "roof_y": {"value": 3, "source": "USER", "note": "oak slab roof on top of the posts (not trees)"}
+          },
+          "coop": {
+            "floor_y": {"value": 1, "source": "PROPOSAL", "note": "spruce plank floor at y 1 on four oak log stilts at y 0 (clear gap under the house); a slab ramp climbs to the pop hole slab at 1.5"},
+            "wall_top": {"value": 3, "source": "PROPOSAL", "note": "spruce plank walls y 1..3 on the 3 x 3 house footprint, pop hole at y 2 on the east side"},
+            "roof_y": {"value": 4, "source": "USER", "note": "spruce stair gable (ridge slab at y 5), not deepslate"},
+            "ramp": {"value": 2, "source": "PROPOSAL", "note": "ramp 2 cells deep: a top slab then a bottom slab, two blocks wide"}
+          },
+          "gate_pier_h": {"value": 3, "source": "ESTIMATE", "note": "stone brick piers either side of the 2-wide main gate, like the farm modules, a lantern on top; inside the usable area"},
+          "lantern_y": {"value": 2, "source": "USER", "note": "lanterns on fence posts, on top of sill + fence"},
+          "animals": {"value": true, "source": "PROPOSAL", "note": "draw the stand-in animal entities (cow, sheep, chicken) for renders; the exporter leaves them out"}
+        }
+      }
     }
   }
 }
