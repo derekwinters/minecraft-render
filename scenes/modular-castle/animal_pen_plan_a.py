@@ -18,13 +18,13 @@ from animal_pen_common import do_render, summary, chunk_guides, notch_guides, re
 PLOT_BLOCKS = 16 * 48       # 1x3 chunks = 768 blocks (USER)
 SPUR_X = 2                  # 1-wide keeper spur, replaces the 2-wide keeper path (CHOSEN)
 PEN_X = (4, 12)             # pen interior, 9 wide: usable lx 2..13 minus spur, west fence lx 3 and east fence lx 13 (CHOSEN)
-# (species, first interior lz, interior rows); fence rows sit between, first at lz 5, last at lz 45; chicken run 7 rows (was 5), sheep 11 (was 12), cow pens 8 and 10 (were 9 and 10) (CHOSEN).
+# (species, first interior lz, interior rows); fence rows sit between, first at lz 5, last at lz 45; chicken run 7 rows (was 5), sheep 11 (was 12), ONE continuous cow pen of 19 rows (the two cow pens merged, fence row between them removed) (CHOSEN, USER: one pen, continuous grass, one trough).
 # Counts are the most each pen holds at its per-animal floor minimum (cramming rule); yard rows now pen floor.
 # Start species only: chicken coop pen at the gate (eggs), then sheep, then cows; any later species go in ward 3.
-PENS = [('chicken', 6, 7), ('sheep', 14, 11), ('cow', 26, 8), ('cow', 35, 10)]
+PENS = [('chicken', 6, 7), ('sheep', 14, 11), ('cow', 26, 19)]
 CHICKENS = 12               # chickens kept roomy (~3.9 blocks each), below the 15 the floor minimum would allow (CHOSEN)
 X_MIN_DRAW = -4             # drawn lx range (CHOSEN, as the current plan)
-OLD_TOTAL = 73              # previous round, for the caption (USER-visible history)
+OLD_TOTAL = 69              # previous round, for the caption (USER-visible history)
 
 
 def build():
@@ -50,7 +50,6 @@ def labels(lay):
         L('Outer pen gate from the spur (every pen); inner gate is offset in the vestibule south wall', lay.pt(3, 2, p1['box'][2] + 0.5), side='right'),
         L('Double-gate airlock: close the outer gate before opening the inner', lay.pt(5, 2, lay.pens[1]['box'][2] + 0.5), side='right'),
         L('Double-gate airlock: close the outer gate before opening the inner', lay.pt(5, 2, lay.pens[2]['box'][2] + 0.5), side='right'),
-        L('Double-gate airlock: close the outer gate before opening the inner', lay.pt(5, 2, lay.pens[3]['box'][2] + 0.5), side='right'),
         L('Main-gate airlock: 2nd 2-wide gate; keep the main gate shut while this one is open', lay.pt(AIRLOCK_X, 2, 4), side='right'),
         L('Water trough: 2 water cauldrons (every pen)', lay.pt(p1['box'][1] - 0.5, 2, p1['box'][2]), side='right'),
         L('Lantern on fence post (2 per pen)', lay.pt(13, 3.2, p1['box'][2] - 1), side='left'),
