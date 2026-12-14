@@ -40,6 +40,7 @@ from collections import Counter, deque
 
 from ..canvas import Canvas
 from .. import parts as P
+from . import lava_house_portal as PR
 
 KIND = 'lava_house'
 NAME = 'cauldron_hall'
@@ -202,6 +203,10 @@ def build(c, m, p):
         t.put(x, y, z, 'lantern', hanging=True)
     # ---- smelting hall in the ground back room (see the module docstring)
     hall = _hall(t, m, g)
+    # ---- optional portal-room overlay (upper storey back room; off unless m['portal'])
+    portal = None
+    if m.get('portal'):
+        portal = PR.build(t, m, upper, drow, (ix0, ix1, iz0, iz1), stair, well)
     # ---- front door: iron double door, iron-bar transom, chiseled lintel, B jambs
     dxs = tuple(m['door_x'])
     for y in range(m['door_h']):
@@ -261,6 +266,9 @@ def build(c, m, p):
     report, ok = check(t, m, dict(columns=columns, curb=curb, stair=stair, well=well,
                                   rails=rails, drow=drow, upper=upper, hole_y=hole_y, g=g, hall=hall,
                                   inner=(ix0, ix1, iz0, iz1)))
+    if portal:
+        report = report + portal['report']
+        ok &= portal['ok']
     if not ok:
         raise ValueError('lava house checks failed:\n  ' + '\n  '.join(report))
     T = lambda x, y, z: t.point(x, y, z)                           # noqa: E731  own frame -> base frame
@@ -275,6 +283,7 @@ def build(c, m, p):
         door=(cell(dxs[0], z0), cell(dxs[1], z0)), vent=[cell(x, vz) for x in (vx0, vx1)],
         fire=None if fire is None else (cell(fire[0], fire[2])[0], fire[1], cell(fire[0], fire[2])[1]),
         stack_top=y_top + 1, turn=m['turn'], checks=report,
+        portal=None if not portal else _portal_info(portal, m, upper, T, cell),
         hall=dict(box=t.box(m['smelt_x0'] - 1, m['smelt_out_chest'][0], m['smelt_row_z'] - 1, iz1),
                   furnaces=[T(u['x'] + .5, hall['fy'] + .5, hall['rz'] + .5) for u in hall['units']],
                   ore=[T(u['x'] + .5, hall['fy'] + 2.5, hall['rz'] + .5) for u in hall['units']],
@@ -300,6 +309,35 @@ def build(c, m, p):
             ('Stair along the back wall', T(sx0 + 2.5, 2.5, sz + 0.5), 'left'),
             ('Smelting hall: furnaces and blast furnaces on hoppers', T(hall['x0'] + 3.0, hall['fy'] + 0.5, hall['rz'] + .5), 'left')],
         extra=dict(vent_cap=(vx0, y_top + 1, vz), stalag=m['stalag_ground']))
+
+
+def _portal_info(pr, m, upper, T, cell):
+    """Plot-frame points of the portal overlay for views and labels."""
+    pm = m['portal']
+    fx0, yb, fz, fx1, top = pr['frame']
+    return dict(
+        frame=(fx0, yb, fz, fx1, top), blocks=len(pr['placed']), checks=pr['report'],
+        centre=T((fx0 + fx1 + 1) / 2, yb + 3.0, fz + .5),
+        bottom=T((fx0 + fx1 + 1) / 2, yb + .5, fz + .5),
+        top=T((fx0 + fx1 + 1) / 2, top + .5, fz + .5),
+        column=T(fx0 + .5, yb + 2.5, fz + .5),
+        approach=T((fx0 + fx1 + 1) / 2, upper, fz - .5), back=T((fx0 + fx1 + 1) / 2, upper, fz + 1.5),
+        corridor=T(fx1 + 1.5, upper, fz + .5),
+        work=T(pm['work_x'] + .5, upper + 1.0, (pm['work_z'][0] + pm['work_z'][1]) / 2 + .5),
+        smith=T(pm['work_x'] + .5, upper + 1.0, pm['work_z'][0] + .5),
+        craft=T(pm['work_x'] + .5, upper + 1.0, pm['work_z'][0] + 1.5),
+        barrels=T(pm['work_x'] + .5, upper + 1.5, pm['work_z'][1] + .5),
+        drop_barrel=T(pm['barrel'][0] + .5, upper + 1.0, pm['barrel'][1] + .5),
+        drop_hopper=T(pm['barrel'][0] + .5, upper - .5, pm['barrel'][1] + .5),
+        chest=T(pm['chest'][0] + .5, upper - .5, pm['chest'][1] + .5),
+        stand=T(pm['stand'][0] + .5, upper + 1.0, pm['stand'][1] + .5),
+        slab=T(pm['frame_x'][0] + .5, yb - .5, pm['frame_z'] + .5),
+        cells=dict(approach=[cell(x, pm['frame_z'] - 1) for x in range(pm['frame_x'][0] + 1, pm['frame_x'][1])],
+                   exit=[cell(x, pm['frame_z'] + 1) for x in range(pm['frame_x'][0] + 1, pm['frame_x'][1])],
+                   corridor=cell(pm['frame_x'][1] + 1, pm['frame_z']),
+                   work=[cell(pm['work_x'], z) for z in range(pm['work_z'][0], pm['work_z'][1] + 1)],
+                   barrel=cell(*pm['barrel']), chest=cell(*pm['chest']), stand=cell(*pm['stand']),
+                   frame=[cell(x, pm['frame_z']) for x in range(pm['frame_x'][0], pm['frame_x'][1] + 1)]))
 
 
 def _hall(t, m, g):
