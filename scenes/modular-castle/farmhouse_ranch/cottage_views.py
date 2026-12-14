@@ -18,7 +18,9 @@ For each design (<k> = base or a), in out/:
     cottage_kit_<k>_section_stairs.png    section down the cellar stair (east column, x 10)
     cottage_kit_<k>_section_upstairs.png  section along the main stair (back row, z 10)
 
-and out/cottage_kit_compare.png: both designs side by side (iso front, main floor plan).
+and out/cottage_kit_compare.png: both designs side by side (iso front, main floor plan), and
+out/cottage_basement_vs_reference.png: the castle's golem one-room cellar (the reference) and
+the cottage basement, same camera, scale and cut.
 """
 import os
 import sys
@@ -100,8 +102,8 @@ def views(key):
         L(walls[0], Q(11.55, 10, 4.0), 'left'),
         L(f'Roof: {nm(pal["roof"][0].replace("_stairs", ""))}', Q(6, 10, t[(6, 10)] + 0.6), 'right'),
         L(f'Chimney: {pal["chimney"]}', Q(hx, hz, stack - 0.5), 'left'),
-        L(f'Cellar walls: {nm(I["cellar_wall"])}, under the back yard too', Q(11.2, 13.4, B + 1.5),
-          'right'),
+        L(f'Cellar walls: {nm(CK.VAULT["wall"])} (castle storage cellar), under the back yard '
+          f'too', Q(11.2, 13.4, B + 1.5), 'right'),
     ]
     render(alone, iso('front-left', yaw=YAW), f'{stem}_iso_front.png', labels=front,
            title=f'{title}: front (north) and the west side', scale=ISO_SCALE, **kw)
@@ -125,36 +127,44 @@ def views(key):
     dx, dz = CK.IRON_DOOR
     cr, an = CK.BAYS
     n_dbl = len(cel['columns'])
+    lo = CK.LOW
+    sx_, sz_, _ = CK.BACK_STORE['barrels']
     base = [
-        L('Cellar stair up to the main floor (7 steps, no ladders)', Q(CK.CELLAR_X, 5, B + 1.5),
+        L('Cellar stair up to the main floor (7 steps, polished diorite, no ladders)',
+          Q(CK.CELLAR_X, 6, B + 1.5), 'right'),
+        L('Iron door off the stair foot, a blackstone button each side', Q(dx, dz, B + 0.4),
           'right'),
-        L('Iron door off the stair foot, a button each side', Q(dx, dz, B + 0.4), 'right'),
-        L('Animal products: copper chest and golem', Q(*an['copper'], B + 1.0), 'right'),
-        L('Eggs, feathers, leather, wool, meat: 6 double chests',
-          Q(an['run'][3][0], an['run'][3][1], B + 0.5), 'right'),
-        L('Feed store: wheat and bone meal barrels, hay', Q(*CK.FEED['barrels'][:2], B + 1.0),
-          'right'),
+        L('Animal products: copper chest in the vestibule wall, glass over it, and golem',
+          Q(*an['copper'], B + 0.5), 'right'),
+        L(f'Eggs, feathers, leather, wool, meat: {len(an["items"])} double chests '
+          f'(2 columns x 3)', Q(8, 6.5, B + 1.0), 'right'),
+        L('Spacer pillar (full block, not a stair)', Q(*cel['spacers'][-2], B + 1.5), 'right'),
+        L('Sunken strip: the golem reaches the bottom 2 chests', Q(7, 10, lo + 0.1), 'right'),
+        L('Tool and feed barrels, hay, tool racks (back wall)', Q(sx_, sz_, B + 1.0), 'left'),
+        L('Corner pillar', Q(3, 12, B + 2.5), 'left'),
+        L(f'Crops, seeds, sugar, paper: {len(cr["items"])} double chests (3 columns x 3)',
+          Q(3, 8, B + 0.5), 'left'),
+        L('Crops and seeds: copper chest and golem', Q(*cr['copper'], B + 0.5), 'left'),
         L('Compost bay: 2 composters into the bone meal chest', Q(CK.COMPOST['chest'], 3, B + 0.5),
           'left'),
-        L('Crops and seeds: copper chest and golem', Q(*cr['copper'], B + 0.5), 'left'),
-        L('Wheat, carrots, potatoes, beets, seeds: 6 double chests',
-          Q(cr['run'][3][0], cr['run'][3][1], B + 0.5), 'left'),
-        L('Tool barrel and tool racks', Q(*CK.TOOL_STORE['barrel'][:2], B + 0.5), 'left'),
-        L('Back wall: pumpkin seeds and paper (2 double chests)', Q(5.5, 12, B + 0.5), 'left'),
     ]
     render(alone, ortho('top'), f'{stem}_plan_basement.png', clip={'y': (None, g + B + 1)},
            labels=base, scale=CUT_SCALE,
-           title=f'{title}: basement plan: one storage room, {n_dbl} double chests (floor Y {Y(B)}, '
-                 f'walls cut 2 high)',
+           title=f'{title}: basement plan: one storage room, {n_dbl} double chests 3 high '
+                 f'(floor Y {Y(B)}, walls cut 2 high)',
            **kw)
-    cut_b = [lb for lb in base if not lb.text.startswith(('Back wall',))]
-    band = [L(f'Item frames on the {nm(I["cellar_band"])} band, {nm(I["cellar_trim"])} cornice '
-              f'and corner posts', Q(5, 12.5, B + CK.BAND_UP + 0.5), 'left')]
-    render(alone, iso('front-left', yaw=YAW, pitch=CUT_PITCH), f'{stem}_cutaway_basement.png',
-           clip={'y': (None, g + B + CK.CORNICE_UP), 'z': (gz + 3, None), 'x': (gx + 3, None)},
-           labels=cut_b + band, scale=ISO_SCALE + 10,
-           title=f'{title}: basement cutaway (ceiling off, front and west walls off): the one '
-                 f'storage room', **kw)
+    cut_b = [lb for lb in base if not lb.text.startswith(('Corner pillar',))]
+    band = [L(f'Item frames on the {nm(CK.VAULT["frame"])} band (2 per column), '
+              f'{nm(CK.VAULT["trim"])} cornice and pillars', Q(8, 9.5, B + CK.BAND_UP + 0.5),
+              'right'),
+            L('Corner pillar', Q(3, 12, B + 2.5), 'left')]
+    order = ('Cellar stair', 'Item frames', 'Eggs', 'Spacer', 'Animal', 'Iron door', 'Sunken',
+             'Tool', 'Corner', 'Crops,', 'Crops and', 'Compost')
+    cut_b = sorted(cut_b + band, key=lambda lb: [lb.text.startswith(o) for o in order].index(True))
+    render(cellar_cut(alone, gx, gz, g), iso('front-left', yaw=YAW, pitch=CUT_PITCH),
+           f'{stem}_cutaway_basement.png', labels=cut_b, scale=ISO_SCALE + 10,
+           title=f'{title}: basement cutaway (ceiling off, walls cut at the frame band, front '
+                 f'and west walls off): the one storage room', **kw)
 
     # ---------------------------------------------------------------- main floor
     k = {n: (x, z) for x, z, n, _ in CK.KITCHEN}
@@ -234,6 +244,31 @@ def views(key):
     return info
 
 
+def cellar_cut(world, gx, gz, g, x0=CK.CELLAR[0] + 1, z0=CK.CELLAR[2] + 1,
+               top=CK.B + CK.BAND_UP, bottom=CK.LOW - 2):
+    """The basement cutaway's world: ceiling off, walls cut at the frame band (as the golem
+    one-room cutaway, golem_oneroom.ISO_CUT_UP), the front
+    and west walls off (x >= x0, z >= z0), nothing below the lowered slab, and no item frame
+    left hanging on a wall that was cut away (as golem_oneroom.iso_world). Plot frame."""
+    return cut_world(world, gx + x0, gz + z0, g + bottom, g + top)
+
+
+def cut_world(world, x0, z0, y0, y1):
+    """World-frame cut (see cellar_cut); shared by the reference sheet."""
+    from blockrender import World
+    keep = {p: b for p, b in world.blocks.items()
+            if p[0] >= x0 and p[2] >= z0 and y0 <= p[1] <= y1}
+    out = World()
+    d = {'+x': (1, 0, 0), '-x': (-1, 0, 0), '+z': (0, 0, 1), '-z': (0, 0, -1), '-y': (0, -1, 0)}
+    for p, b in keep.items():
+        if b.name == 'item_frame':
+            v = d[b.props.get('wall', '+z')]
+            if (p[0] + v[0], p[1] + v[1], p[2] + v[2]) not in keep:
+                continue
+        out.blocks[p] = b
+    return out
+
+
 def flip(labels):
     """The same labels with sides swapped (for views from the back, mirrored left-right)."""
     return [L(lb.text, lb.at, {'left': 'right', 'right': 'left'}.get(lb.side, lb.side))
@@ -272,6 +307,72 @@ def compare():
              f'{OUT}/cottage_kit_compare.png')
 
 
+REF_SCALE = 40               # ESTIMATE (view only): px per block, both tiles of the reference sheet
+REF_PLAN_SCALE = 40          # ESTIMATE (view only): px per block, both plan tiles
+
+
+def golem_reference():
+    """The reference ward cellar: the golem house's "one room" model (golem_house.house_U,
+    house 1, 3 high with spacer pillars, no inner ring), the model the cottage follows.
+    Its item frames carry the golem scenes' `facing`; they are turned into the renderer's
+    `wall` here (band frames on the wall, bottom frames on the chest front, lid frames flat)."""
+    import golem_house as GH
+    from blockrender.world import Block
+    w, info = GH.house_U(1, cells=1, inner=False, high=3, spacer=True)
+    opp = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}
+    C = GH.CELLAR
+    for p, b in list(w.blocks.items()):
+        if b.name == 'item_frame' and 'wall' not in b.props:
+            f = b.props.get('facing')
+            wall = '-y' if f is None else (opp[f] if p[1] == C - 1 else f)
+            props = {k: v for k, v in b.props.items() if k != 'facing'}
+            w.blocks[p] = Block('item_frame', dict(props, wall=wall))
+    return w, info, C
+
+
+def reference():
+    """out/cottage_basement_vs_reference.png: the golem one-room cellar (left) and the
+    cottage basement (right), same camera, scale and cut (ceiling off, walls cut at the
+    frame band, front and west walls off), and both plans at one scale."""
+    import ranch_compare as RC
+    RC.CAP_H = CAP_LINES_H
+    t = f'{OUT}/_cottage_ref_tiles'
+    os.makedirs(t, exist_ok=True)
+    gw, ginfo, C = golem_reference()
+    cam = iso('front-left', yaw=YAW, pitch=CUT_PITCH)
+    g_cut = cut_world(gw, 1, 1, C - 3, C + CK.BAND_UP)
+    g_plan = cut_world(gw, 0, 0, C - 3, C + 1)
+    n_g = ginfo['slots']
+    alone, wd, info, mine, c = setup('base')
+    g = wd.g
+    gx, _, gz, _ = wd.module_box('farmhouse')
+    x0, _, z0, _ = CK.CELLAR
+    k_cut = cellar_cut(alone, gx, gz, g)
+    k_plan = cut_world(alone, gx + x0, gz + z0, g + CK.LOW - 2, g + CK.B + 1)
+    cel = info['cellar']
+    n_k = len(cel['columns'])
+    shared = 'Deepslate bricks, tile base and pillars, diorite band and strip, polished deepslate'
+    ref_t = 'Reference: golem house, one room (castle ward)'
+    cot_t = 'Farmhouse cottage basement (both designs)'
+    ref_cap = [f'16 x 16 plot cellar: {n_g} double chests 3 high, 4 bays, 4 copper chests '
+               f'under hopper columns, 4 golems', shared]
+    cot_cap = [f'8 x 10 cellar: {n_k} double chests 3 high, 2 bays, 2 copper chests (no hopper '
+               f'column: the house is above), 2 golems', shared]
+    isos = [(ref_t, ref_cap, RC.tile(dict(world=g_cut), cam, f'{t}/ref_iso.png', REF_SCALE)),
+            (cot_t, cot_cap, RC.tile(dict(world=k_cut), cam, f'{t}/cot_iso.png', REF_SCALE))]
+    plans = [(f'{ref_t}: plan', ['One iron door off the stair vestibule, a button each side',
+                                 'Spacer pillar between columns, solid corner pillars'],
+              RC.tile(dict(world=g_plan), ortho('top'), f'{t}/ref_plan.png', REF_PLAN_SCALE)),
+             (f'{cot_t}: plan', ['One iron door off the stair vestibule, a button each side',
+                                 'Spacer pillar between columns, solid corner pillars'],
+              RC.tile(dict(world=k_plan), ortho('top'), f'{t}/cot_plan.png', REF_PLAN_SCALE))]
+    RC.sheet([('Cutaway: ceiling off, walls cut at the frame band, front and west walls off '
+               '(same camera and scale)', isos),
+              ('Plans, walls cut 2 high (same scale; front = north at the bottom)', plans)],
+             'Cottage basement vs the castle\'s storage cellar (golem house, one room)',
+             f'{OUT}/cottage_basement_vs_reference.png')
+
+
 def main(argv=None):
     args = argv if argv is not None else sys.argv[1:]
     keys = [a for a in args if a in CK.DESIGNS] or list(CK.DESIGNS)
@@ -280,6 +381,7 @@ def main(argv=None):
         views(k)
     if '--no-compare' not in args:
         compare()
+        reference()
 
 
 if __name__ == '__main__':

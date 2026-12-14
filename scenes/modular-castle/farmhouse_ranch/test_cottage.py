@@ -1,8 +1,9 @@
 """The two approved kit cottages (cottage_kit.py): the spruce original and the white pale-oak
 farmhouse, with their interiors and basement. Plot fit and the lanes, no ladders, both
 stairs, three beds upstairs, kitchen and hearth on the main level, storage only in the
-basement (one room behind one iron door, double chests along the walls), no slate, deepslate
-or cobble, the approved exterior block for block (and the original's oak porch posts), and the
+basement (one room behind one iron door, double chests 3 high in columns along the walls),
+built like the castle's storage cellars (the golem house's one-room model, in its castle stone),
+no slate, deepslate or cobble in the house above, the approved exterior block for block (and the original's oak porch posts), and the
 export. Mirrors test_ranch.py.
 
     python -m unittest scenes/modular-castle/farmhouse_ranch/test_cottage.py
@@ -29,6 +30,10 @@ import ranch_kit as K                            # noqa: E402
 from castlekit import parts as P                 # noqa: E402
 
 KITCHEN = {'crafting_table', 'smoker', 'furnace', 'cauldron'}
+# The castle's storage cellars (golem_house option B = the greymantle style's vault_* roles)
+HOUSE_STYLE = dict(wall='deepslate_bricks', wall_base='deepslate_tiles', frame='polished_diorite',
+                   trim='deepslate_tiles', floor='polished_deepslate', floor_line='polished_diorite',
+                   slab='stone_bricks')
 HEAVY = ('slate', 'deepslate', 'cobble')
 
 # The approved exteriors (Derek, Dec 2026), as palettes: the original with its oak porch posts
@@ -144,17 +149,20 @@ class _Cottage:
             for y in (U, U + 1):
                 b = self.c.get(x, y, CK.INNER[2] + 1)
                 self.assertTrue(b is None or b.name.endswith('_carpet'), (x, y))
-        # basement: from the stair's foot through the iron door into the room, and the aisle
+        # basement: from the stair's foot through the iron door into the room, the floor
+        # down the middle and the sunken strip in front of the runs (one row lower)
         B = CK.B
         dx, dz = CK.IRON_DOOR
-        rx0, rx1, rz0, rz1 = CK.ROOM
-        way = [(dx - 1, dz), (dx - 2, dz)] + [(x, z) for x in range(rx0 + 1, rx1)
-                                              for z in range(rz0 + 1, rz1)]
-        for x, z in way:
-            for y in (B, B + 1):
-                b = self.c.get(x, y, z)
-                self.assertTrue(b is None or b.name == 'copper_golem', ((x, y, z), b))
-            self.assertIsNotNone(self.c.get(x, B - 1, z))
+        way = [(dx - 1, dz), (dx - 1, dz + 1), (dx - 2, dz + 1), (dx - 3, dz + 1)] + \
+            [(x, z) for x in (5, 6) for z in range(5, 12)]
+        steps = {q for q, _ in CK.STEP_STAIRS}
+        for floor, cells in ((B, way), (CK.LOW, [q for q in CK.STRIP if q not in steps])):
+            for x, z in cells:
+                for y in (floor, floor + 1):
+                    b = self.c.get(x, y, z)
+                    self.assertTrue(b is None or b.name in ('copper_golem', 'item_frame'),
+                                    ((x, y, z), b))
+                self.assertIsNotNone(self.c.get(x, floor - 1, z))
 
     # ---------------------------------------------------------------- program
     def test_three_beds_upstairs(self):
@@ -180,12 +188,15 @@ class _Cottage:
         self.assertEqual(above, [])
         rx0, rx1, rz0, rz1 = CK.ROOM
         store = [(p, b.name) for p, b in self.blocks() if b.name in CK.STORE_BLOCKS]
-        for (x, y, z), n in store:                               # all inside the one room
-            self.assertTrue(rx0 <= x <= rx1 and rz0 <= z <= rz1 and CK.B <= y < -2, ((x, y, z), n))
+        for (x, y, z), n in store:                               # all in the one room (an input
+            inside = rx0 <= x <= rx1 and rz0 <= z <= rz1        # chest may sit in its wall)
+            if n == 'copper_chest':
+                inside = inside or (x, z) in [b['copper'] for b in CK.BAYS]
+            self.assertTrue(inside and CK.LOW <= y < -2, ((x, y, z), n))
         below = [n for _, n in store]
-        self.assertEqual(below.count('chest'), 14 * 2 + 1)      # 14 double chests + bone meal
+        self.assertEqual(below.count('chest'), 15 * 2 + 1)      # 15 double chests + bone meal
         self.assertEqual(below.count('copper_chest'), 2)
-        self.assertEqual(below.count('barrel'), 2 + 1 + 2)      # compost surplus, tools, feed
+        self.assertEqual(below.count('barrel'), 2 + 1 + 1)      # compost surplus, tools, feed
         self.assertEqual(below.count('composter'), 2)
         self.assertEqual(below.count('hopper'), 4)
         self.assertEqual(below.count('hay_block'), 2)
@@ -239,10 +250,11 @@ class _Cottage:
 
     def test_double_chests_along_the_walls(self):
         """Every plain chest but the compost's is half of a double chest (a pair along a wall,
-        same facing), 2 high, with its item frame on the band over the column."""
-        B, band = CK.B, CK.B + CK.BAND_UP
+        same facing), 3 high in its column (the bottom one over the sunken strip), with its
+        item frame on the band over the column (the bottom one on its front)."""
+        B, band, low = CK.B, CK.B + CK.BAND_UP, CK.LOW
         cols = self.info['cellar']['columns']
-        self.assertEqual(len(cols), 14)
+        self.assertEqual(len(cols), 15)
         seen = set()
         for col in cols:
             (ax, az), (bx, bz) = col['cells']
@@ -252,9 +264,9 @@ class _Cottage:
             self.assertEqual(a.props['facing'], b.props['facing'])
             along = 'x' if ax != bx else 'z'                   # the pair runs along its wall,
             self.assertNotIn(along, a.props['facing'])         # the chests face the room
-            self.assertIn(col['y'], (B, B + 1))
+            self.assertIn(col['y'], (low, B, B + 1))
             fx, fy, fz = col['frame']
-            self.assertEqual(fy, band)
+            self.assertEqual(fy, low if col['y'] == low else band)
             fr = self.c.get(fx, fy, fz)
             self.assertEqual((fr.name, fr.props['item']), ('item_frame', col['item']))
             wall = fr.props['wall']
@@ -269,23 +281,85 @@ class _Cottage:
             self.assertTrue(above is None or above.name in ('chest', 'item_frame'), (x, y, z))
         # no chest in a corner: the corner cells are pillars
         rx0, rx1, rz0, rz1 = CK.ROOM
+        trim = CK.VAULT['trim']
         for x, z in ((rx0, rz0), (rx0, rz1), (rx1, rz1)):
-            self.assertEqual(self.c.get(x, B, z).name, self.info['interior']['cellar_trim'])
+            self.assertEqual(self.c.get(x, B, z).name, trim)
+
+    def test_columns_three_high_with_spacers(self):
+        """House style (golem_house.u1_room, 3 high, spacer): each column is 3 double chests
+        (y -7, -6, -5); neighbouring columns along a wall are split by one full-block pillar
+        from the bottom chest row to the cornice; the strip in front is one row down."""
+        low, B, corn = CK.LOW, CK.B, CK.B + CK.CORNICE_UP
+        trim = CK.VAULT['trim']
+        self.assertEqual(CK.CHEST_HIGH, 3)
+        self.assertEqual(low, B - 1)
+        by_cells = {}
+        for col in self.info['cellar']['columns']:
+            by_cells.setdefault(col['cells'], []).append(col['y'])
+        self.assertEqual(len(by_cells), 5)                      # 3 + 2 columns
+        for cells, ys in by_cells.items():
+            self.assertEqual(sorted(ys), [low, B, B + 1], cells)
+        for bay in CK.BAYS:
+            run = bay['run']
+            cols = [cl for cl in by_cells if cl[0] in run]
+            for a, b in zip(sorted(cols), sorted(cols)[1:]):
+                gap = [q for q in run if sorted(a)[-1] < q < sorted(b)[0]]
+                self.assertEqual(len(gap), 1, (a, b))            # one spacer between columns
+                x, z = gap[0]
+                for y in range(low, corn + 1):
+                    self.assertEqual(self.c.get(x, y, z).name, trim, (x, y, z))
+            for x, z in run:                                    # nothing in the run but
+                self.assertIn(self.c.get(x, B, z).name, ('chest', trim))   # chests and pillars
+        for x, z in CK.STRIP:                                   # the sunken strip
+            b = self.c.get(x, B - 1, z)
+            if (x, z) in dict(CK.STEP_STAIRS):
+                self.assertEqual(b.name, CK.VAULT_STAIRS)
+            else:
+                self.assertTrue(b is None or b.name == 'item_frame', (x, z, b))
+            self.assertEqual(self.c.get(x, low - 1, z).name, CK.VAULT['floor_line'])
+
+    def test_house_style_materials(self):
+        """The cellar is built of the castle cellars' materials, the same in both designs."""
+        V = CK.VAULT
+        self.assertEqual({k: V[k] for k in HOUSE_STYLE}, HOUSE_STYLE)
+        x0, x1, z0, z1 = CK.CELLAR
+        B, low = CK.B, CK.LOW
+        for x in range(x0, x1 + 1):                             # the ring
+            for z in (z0, z1):
+                self.assertEqual(self.c.get(x, B, z).name, V['wall_base'])
+                self.assertEqual(self.c.get(x, B + 1, z).name, V['wall'])
+                self.assertEqual(self.c.get(x, low - 2, z).name, V['wall'])
+        for z in range(z0 + 1, z1):                             # band and cornice on the walls
+            for x in (x0, x1, CK.VEST_WALL_X):
+                self.assertEqual(self.c.get(x, B + CK.BAND_UP, z).name, V['frame'])
+                self.assertEqual(self.c.get(x, B + CK.CORNICE_UP, z).name, V['trim'])
+        self.assertEqual(self.c.get(6, B - 1, 8).name, V['floor'])
+        self.assertEqual(self.c.get(6, -2, 8).name, V['slab'])
+        self.assertEqual(self.c.get(6, B - 2, 8).name, V['slab'])
+        below = {b.name for (x, y, z), b in self.blocks() if y <= -2}
+        structural = below - CK.STORE_BLOCKS - {
+            'item_frame', 'copper_golem', 'lantern', 'iron_door', CK.BUTTON, 'glass',
+            CK.VAULT_STAIRS, 'hay_block'}
+        self.assertEqual(structural, set(HOUSE_STYLE.values()))
+        self.assertEqual(CK.VAULT_STAIRS, 'polished_diorite_stairs')
+        self.assertEqual(CK.BUTTON, 'polished_blackstone_button')
 
     def test_sorter_bays(self):
         B = CK.B
         for bay in CK.BAYS:
             cx, cz = bay['copper']
             self.assertEqual(self.c.get(cx, B, cz).name, 'copper_chest')
-            self.assertIsNone(self.c.get(cx, B + 1, cz))
+            above = self.c.get(cx, B + 1, cz)                   # it opens: air or glass over it
+            self.assertTrue(above is None or above.name == 'glass', (cx, cz, above))
             gx, gz = bay['golem']
             self.assertEqual(self.c.get(gx, B, gz).name, 'copper_golem')
             self.assertEqual(abs(gx - cx) + abs(gz - cz), 1)    # beside its copper chest
             items = [col['item'] for col in self.info['cellar']['columns']
                      if col['bay'] == bay['id']]
             self.assertEqual(items, bay['items'])
-            for x, z in bay['run']:                             # its run is along its own wall
-                self.assertEqual(self.c.get(x, B, z).name, 'chest')
+            for col in self.info['cellar']['columns']:          # its chests are on its own wall
+                if col['bay'] == bay['id']:
+                    self.assertTrue(set(col['cells']) <= set(bay['run']))
 
     def test_headroom(self):
         """4 clear rows in the room (floor to ceiling), the ceiling at y -2."""
@@ -295,13 +369,17 @@ class _Cottage:
                 self.assertIsNotNone(self.c.get(x, -2, z))
                 for y in range(CK.B, CK.B + 3):
                     b = self.c.get(x, y, z)
-                    self.assertTrue(b is None or b.name in ('copper_golem', 'item_frame'), (x, y, z))
+                    self.assertTrue(b is None or b.name in ('copper_golem', 'copper_chest',
+                                                            'item_frame'), (x, y, z))
         self.assertEqual(-2 - CK.B, 4)
 
     def test_welcoming_materials(self):
-        heavy = {n for n in self.names() if any(s in n for s in HEAVY)}
+        """The house (everything from the yard's ground up) has no slate, deepslate, cobble
+        or stone bricks; the castle stone is only in the storage cellar underground."""
+        house = {b.name for (x, y, z), b in self.blocks() if y >= -1}
+        heavy = {n for n in house if any(s in n for s in HEAVY)}
         self.assertEqual(heavy, set())
-        self.assertNotIn('stone_bricks', self.names())
+        self.assertNotIn('stone_bricks', house)
 
     # ---------------------------------------------------------------- the approved exterior
     def test_palette_is_the_approved_one(self):
@@ -335,7 +413,7 @@ class _Cottage:
                               f'{stem}.obj', f'{stem}.mtl', f'{stem}_placement.txt',
                               'README.md'}, set(os.listdir(out)))
             m = res['model']
-            self.assertEqual(m.min, (169 * 16, 93 + CK.B - 2, -11 * 16))
+            self.assertEqual(m.min, (169 * 16, 93 + CK.LOW - 2, -11 * 16))
             self.assertEqual((m.max[0] - m.min[0], m.max[2] - m.min[2]), (15, 15))
             self.assertEqual(len(m.states) + sum(m.unmapped.values()), len(mine))
             self.assertEqual({k.split(' ')[0] for k in m.unmapped}, {'copper_golem', 'item_frame'})
