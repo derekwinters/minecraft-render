@@ -13,6 +13,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from castlekit import Style, Ward, forms, specs         # noqa: E402
 
 
+def blds_m(wd):
+    return wd.building('armory').m
+
+
 class TestLayers(unittest.TestCase):
     def test_gatehouse_identical_to_kit(self):
         import contextlib
@@ -56,7 +60,7 @@ class TestLayers(unittest.TestCase):
         self._identical('plots', 280, 27, 30, 26)
 
     def test_ward_identical_to_vision(self):
-        self._identical('ward', 1703, 789, 1995, 548, 2178, 280, 68, 25034)   # less the open plot the lava house replaces
+        self._identical('ward', 1703, 789, 1995, 548, 2178, 280, 68, 25026)   # less the open plots the armory and the lava house replace
 
     def test_module_export_unchanged(self):
         import contextlib
@@ -185,6 +189,57 @@ class TestLayers(unittest.TestCase):
         with self.assertRaises(KeyError):
             curtain_walk.features({'features': {'no_such_feature': {'on': True}}})
         self.assertEqual(curtain_walk.features({}), {})
+
+    def test_armory_contract_and_forge(self):
+        # NEW DESIGN (no old builder): it fits the plot's usable area, the lava pots are the
+        # lava house's source module (cauldron, one dripstone, root, source) sealed on all
+        # sides, the flue is open to the sky, and the texture features stay inside the plot
+        wd = Ward('v10_ward')
+        w, own, infos, blds = wd.build(ids=['armory'])
+        info = infos['armory']
+        ux0, ux1, uz0, uz1 = wd.usable_box('armory')
+        x0, x1, z0, z1 = info['footprint']
+        self.assertTrue(ux0 <= x0 and x1 <= ux1 and uz0 <= z0 and z1 <= uz1, info['footprint'])
+        self.assertTrue(all(ux0 <= x <= ux1 and uz0 <= z <= uz1 for x, _, z in own['armory']))
+        self.assertEqual(info['trimmed'], 0)
+        g = wd.g
+        for x, z in info['lava_pots']:
+            wx, wz = wd.module_box('armory')[0] + x, wd.module_box('armory')[2] + z
+            names = [w.blocks[(wx, g + k, wz)].name for k in range(4)]
+            self.assertEqual(names, ['lava_cauldron', 'pointed_dripstone', 'dripstone_block', 'lava'])
+            for dx, dy, dz in ((1, 3, 0), (-1, 3, 0), (0, 3, 1), (0, 3, -1), (0, 4, 0)):
+                self.assertNotIn(w.blocks[(wx + dx, g + dy, wz + dz)].name, ('air', 'lava'))
+        for x, z in info['flue']:                      # open from the fire to above the stack
+            wx, wz = wd.module_box('armory')[0] + x, wd.module_box('armory')[2] + z
+            self.assertTrue(all((wx, y, wz) not in w.blocks for y in range(g + 1, g + info['stack_top'] + 3)))
+        self.assertEqual(blds['armory'].kind, 'armory')
+
+    def test_armory_features_switch(self):
+        from castlekit.forms import armory_smithy
+        wd = Ward('v10_ward')
+        base = len(wd.build(ids=['armory'])[1]['armory'])
+        counts = {v: len(wd.build(ids=['armory'], variants={'armory': v})[1]['armory'])
+                  for v in ('plain', 'textured')}
+        self.assertEqual(counts['plain'], base)
+        self.assertGreater(counts['textured'], base)
+        with self.assertRaises(KeyError):
+            armory_smithy.features({'features': {'no_such_feature': {'on': True}}})
+        with self.assertRaises(ValueError):            # a body wider than the usable area
+            armory_smithy.footprint(dict(blds_m(wd), body_x=[1, 14]), wd.style.p)
+
+    def test_armory_export_set(self):
+        import contextlib
+        import io
+        import tempfile
+        import armory_export as AE
+        wd = Ward('v10_ward')
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            res, res2, info, b = AE.export_variant(wd, 'plain', d)
+            names = set(os.listdir(d))
+            self.assertTrue({'armory.litematic', 'armory.nbt', 'armory_viewer.html', 'armory.obj',
+                             'armory_placement.txt', 'README.md'} <= names)
+            self.assertEqual(res['model'].min, (2656, 92, -222))
+            self.assertEqual(res['model'].unmapped.get('log_pile (no vanilla block)'), None)
 
     def test_lava_house_contract_and_columns(self):
         # the lava supply (lava_house.md rev. 4 in the ward tooling): fits the plot's usable

@@ -11,7 +11,7 @@ ones. Nothing existing has to change.
 
 | layer | where | what it holds |
 |---|---|---|
-| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, octagon footprint, octagonal stepped roof, octagon corbel ring, enchanting table and bookshelf ring with its game-rule check, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, kitchen, lava_house (cauldron_hall), plaza, open_plot, court, tower (enchanting_bell_tower). |
+| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, face canvas, chimney, octagon footprint, octagonal stepped roof, octagon corbel ring, enchanting table and bookshelf ring with its game-rule check, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, armory (armory_smithy), kitchen, lava_house (cauldron_hall), plaza, open_plot, court, tower (enchanting_bell_tower). |
 | 2. building spec | `buildings/<name>.json` | One building: its type, chosen form, colourway, measurements, per-form measurements, role overrides and optional named variants. |
 | 3. ward / project | `wards/<ward>.json` | The plot grid, which building goes on which plot and wall, the style used, and the world origin (anchor plot -> chunk, walking level -> Y, facing). |
 | 4. style | `styles/<style>.json` | Roles -> blocks, accent families and colourways, weathering mix, shared proportions (storey, walls), and per building type the available forms, the default form and each form's default measurements. |
@@ -128,6 +128,32 @@ This writes `out/curtain_variants/<variant>/ring_<variant>.*` (litematic,
 nbt, viewer html, json and the placement note, in world coordinates), plus
 a close-up of the front wall, a wall section for each variant and two
 side-by-side sheets, all in `out/`.
+
+## Armory and smithy (a new design)
+
+`buildings/armory.json` (type `armory`, form `armory_smithy`, `castlekit/forms/armory_smithy.py`) is a
+NEW DESIGN, not a port: a one-storey armourer's and blacksmith's hall on ward plot (1, 0), the
+front-row plot beside the gate court (it replaces the open plot `open_fcl`; chosen because it is next to
+the gate, its door faces the lane and the yard to the south, and the chimney backs onto the curtain
+without blocking a lane or the gate court's route). Body 10 x 9 (x 3..12, z 3..11 of the plot, inside
+the usable 2..13), 2-row yard, stone-brick walls on a cobblestone base to g + 5, deepslate-tile gable
+(ridge g + 10) open to the rafters, chimney to g + 11. Inside: a forge hood with two blast furnaces and
+two campfires under the flue, and two lava pots built as the lava house's source module (cauldron,
+one pointed dripstone, root, lava source, sealed in the hood), furnaces, two anvils, a water quench
+cauldron, smithing tables, a grindstone, chests and barrels, armour stands, item-frame weapon racks,
+lanterns. All sizes are PROPOSAL values with sources in `styles/greymantle.json` (`forms.armory`).
+
+Texture features (`features` in a spec or variant, all off by default, drawn with `face_canvas` and the
+curtain's wall-face parts): `corbelled_eaves`, `plinth`, `buttresses`, `string_course`. Named variants:
+`plain` (as written) and `textured` (corbelled eaves, plinth, buttresses on the end walls, +104
+blocks). The ward uses the plain spec, matching the curtain as built. Generic parts added:
+`face_canvas`, `face_length`, `chimney`.
+
+    python scenes/modular-castle/armory_export.py --all          # out/armory_3d/<variant>/ (files + README)
+    python -m blockrender scenes/modular-castle/armory_spec.py   # renders
+
+`check_identity.py` leaves the armory and the open plot it replaces out of the comparison
+(`NEW_DESIGNS`): the ward then totals 25,026 blocks.
 
 ## Chimney fires
 
@@ -288,7 +314,7 @@ own frame first (the stable, as `vision_modules.stable_paddock` does).
 
 `check_identity.py --building ward` assembles everything above from the
 ward file (`Ward.assemble()`) and compares it, piece by piece and whole
-(25,034 blocks, files byte-identical), with vision's own builders in
+(25,026 blocks, files byte-identical), with vision's own builders in
 `vision.build()`'s order on level ground.
 
 Still drawn only by the old scripts, which stay unchanged as the references:

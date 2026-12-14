@@ -145,7 +145,7 @@ def _stonemason():
 
 RING_IDS = ['gatehouse', 'seam_left', 'seam_right', 'seam_back',
             'corner_fl', 'corner_fr', 'corner_br', 'corner_bl']
-NEW_DESIGNS = {'lava_house': 'open_r2'}          # ward pieces vision.py does not have -> the open plot they replace
+NEW_DESIGNS = {'armory': 'open_fcl', 'lava_house': 'open_r2'}   # ward pieces vision.py does not have -> the open plot they replace
 OLD_KEY = {'gatehouse': 'gate', 'stonemason': 'workshop'}                  # new id -> vision.Owner key, where they differ
 
 
