@@ -239,6 +239,31 @@ class TestLayers(unittest.TestCase):
             b = wd.building('lava_house')
             b.form.footprint(dict(b.m, body_x=[1, 14]), wd.style.p)
 
+    def test_lava_house_portal_room_overlay(self):
+        # the portal room is an option: the default house is unchanged, the variant only adds
+        # or replaces blocks at y >= 5 (upper slab top row and above), nothing of the lava
+        # supply, the smelting hall or the stair is touched, and its own checks pass
+        wd = Ward('v10_ward')
+        w0, _, i0, _ = wd.build(ids=['lava_house'])
+        w1, _, i1, _ = wd.build(ids=['lava_house'], variants={'lava_house': 'portal_room'})
+        self.assertIsNone(i0['lava_house']['portal'])
+        pr = i1['lava_house']['portal']
+        self.assertIsNotNone(pr)
+        g = wd.g
+        diff = [p for p in set(w0.blocks) | set(w1.blocks)
+                if (w0.blocks.get(p) and (w0.blocks[p].name, w0.blocks[p].props)) !=
+                (w1.blocks.get(p) and (w1.blocks[p].name, w1.blocks[p].props))]
+        self.assertTrue(diff)
+        self.assertGreaterEqual(min(p[1] for p in diff), g + 5)
+        gone = {w0.blocks[p].name for p in diff if p in w0.blocks}
+        self.assertFalse(gone & {'lava', 'lava_cauldron', 'cauldron', 'polished_deepslate', 'furnace',
+                                 'blast_furnace', 'hopper', 'chest'})
+        names = [b.name for b in w1.blocks.values()]
+        self.assertEqual(names.count('obsidian'), 14)
+        self.assertEqual(names.count('nether_portal'), 6)
+        self.assertEqual(names.count('lava'), 20)
+        self.assertEqual(sum(1 for n in names if n in ('furnace', 'blast_furnace')), 4)
+
     def test_lava_house_export_set(self):
         import contextlib
         import io
