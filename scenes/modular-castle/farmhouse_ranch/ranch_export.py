@@ -11,7 +11,7 @@ Writes OUT_DIR/concept_<c>/ (default OUT_DIR out/farmhouse_ranch_3d):
     README.md      paste corner, footprint, materials, what to place by hand
 
 The plot is wards/farmhouse_plot.json (the current farmhouse's standalone plot, unchanged):
-module frame (no world site yet; new farm ward not laid out), ground Y 93, door side facing north; --chunk moves it.
+module frame (standalone plot module, not in ward 1; no world site set), ground Y 93, door side facing north; --chunk moves it.
 """
 import argparse
 import os

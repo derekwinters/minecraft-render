@@ -1,9 +1,9 @@
 {
   "_about": [
-    "The farmhouse alone on one standalone plot. It belongs to a NEW farm ward that is not",
-    "laid out yet (USER, Dec 2026): it is NOT in ward 1 (v10_ward.json, whose layout is final;",
-    "ward_map.py and the ward grid are untouched). This file only gives the farmhouse's own",
-    "16 x 16 plot, pad and lanes, and a MODULE-FRAME world mapping (no world site yet), so",
+    "The farmhouse alone on one standalone 16 x 16 plot module (USER, Dec 2026): it is NOT in",
+    "ward 1 (v10_ward.json, whose layout is final; ward_map.py and the ward grid are",
+    "untouched). This file only gives the farmhouse's own 16 x 16 plot, pad and lanes, and a",
+    "MODULE-FRAME world mapping (no world site set; paste corner = plot corner X, Y 85, plot corner Z), so",
     "export and renders use the same Ward machinery as the other plot buildings.",
     "Design frame = the plot's own: x across the front, z into the plot, plot (0, 0) at 0..15."
   ],
@@ -27,7 +27,7 @@
 
   "world": {
     "anchor_plot": {"value": [0, 0], "source": "DERIVED"},
-    "chunk": {"value": [0, 0], "source": "MODULE FRAME", "note": "NOT a world site: the farm ward is not laid out yet, so X and Z count from the plot's north-west corner (X 0, Z 0). Set the plot's real chunk here once the new farm ward is laid out; the files are chunk-aligned, the paste corner is then (16 x chunk X, Y 85, 16 x chunk Z)"},
+    "chunk": {"value": [0, 0], "source": "MODULE FRAME", "note": "NOT a world site: no world site is set, so X and Z count from the plot's north-west corner (X 0, Z 0). To give it a world site, set the plot's real chunk here; the files are chunk-aligned, the paste corner is then (16 x chunk X, Y 85, 16 x chunk Z)"},
     "walk_y": {"value": 93, "source": "USER", "note": "y93 is my current ground level (foundation pad at Y 92)"},
     "facing": {"value": "N", "source": "ASSUMPTION", "note": "front (door, design -z) faces north like every plot building of the ward"}
   },

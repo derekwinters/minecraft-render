@@ -27,7 +27,7 @@ class TestLoggingHut(unittest.TestCase):
         cls.hut = {p: cls.w.blocks[p] for p in cls.own['hut']}
 
     def test_placement_is_module_frame(self):
-        # new tree-plot ward, not laid out yet (USER Dec 2026): no world site
+        # standalone plot module, not in ward 1 (USER Dec 2026): no world site set
         from blockrender.export import Model
         m = Model(self.w, S.placement())
         self.assertEqual(m.min, (0, 85, 0))          # plot corner X, pad Y - 7, plot corner Z

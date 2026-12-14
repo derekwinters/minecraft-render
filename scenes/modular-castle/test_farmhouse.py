@@ -140,7 +140,7 @@ class TestFarmhouse(unittest.TestCase):
         self.assertEqual(self.cell(bx, self.B, bz), 'chest')
 
     def test_placement_is_module_frame(self):
-        # new farm ward, not laid out yet (USER Dec 2026): no world site, X/Z from the plot corner
+        # standalone plot module, not in ward 1 (USER Dec 2026): no world site set, X/Z from the plot corner
         wd = FE.with_chunk(None)
         self.assertEqual(tuple(wd.world()['chunk']), (0, 0))
         self.assertEqual(wd.xz(0, 0), (0, 0))
@@ -148,7 +148,7 @@ class TestFarmhouse(unittest.TestCase):
         self.assertEqual(wd.dy(), 84)
 
     def test_chunk_option_is_chunk_aligned(self):
-        wd = FE.with_chunk((3, -2))                       # any chunk, once the farm ward has a site
+        wd = FE.with_chunk((3, -2))                       # any chunk, for a world site
         self.assertEqual(wd.xz(0, 0), (3 * 16, -2 * 16))
         self.assertEqual(wd.xz(15, 15), (3 * 16 + 15, -2 * 16 + 15))
 

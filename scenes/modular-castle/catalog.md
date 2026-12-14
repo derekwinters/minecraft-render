@@ -866,8 +866,8 @@ on a multi-plot side) and y is relative to g.
 
 The tree-farm hut concept. The lumber store is the standalone logging hut
 (`LOGGING_HUT.md`, form `logging_hut`), with its storage in a basement reached
-by stairs (USER, Dec 2026). It goes in a new tree-plot ward (not laid out yet),
-not in ward 1.
+by stairs (USER, Dec 2026). It is a standalone 16 x 16 plot module, not in
+ward 1, with no world site set.
 
 | Item | Value |
 |---|---|

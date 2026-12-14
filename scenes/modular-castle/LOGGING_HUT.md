@@ -24,9 +24,8 @@ chests or barrels on it.
   Same materials as the stonemason's vault: deepslate-brick walls on a
   deepslate-tile course, polished deepslate floor, stone-brick ceiling.
 - East lean-to log yard 3 x 12 (x 11..13), front yard 9 x 3 (z 11..13).
-- It belongs to a **new tree-plot ward** (lumber / forestry, with tree plots), not
-  laid out yet; it is **not in ward 1** (`wards/v10_ward.json`, layout final, USER
-  Dec 2026). It is a standalone module that drops onto its plot there.
+- It is a **standalone 16 x 16 plot module**, **not in ward 1** (`wards/v10_ward.json`,
+  layout final, USER Dec 2026), with no world site set.
 
 ## What is in it
 
@@ -102,9 +101,8 @@ The export holds **1165 blocks**.
 
 ## Placement
 
-- **Ward: a new tree-plot ward** (a lumber / forestry ward with tree plots), not
-  laid out yet. The hut is **not in ward 1**: ward 1's layout is final (USER, Dec
-  2026). So it has **no world site yet**.
+- **Standalone 16 x 16 plot module.** The hut is **not in ward 1**: ward 1's
+  layout is final (USER, Dec 2026). **No world site is set**.
 - The export is in the **module frame**: X and Z count from the plot's north-west
   corner, Y is world Y. **Paste corner (min X, Y, Z) = X 0, Y 85, Z 0** in that
   frame, box X 0..15, Y 85..104, Z 0..15, no rotation, no mirror. In the world:
@@ -114,7 +112,7 @@ The export holds **1165 blocks**.
 - **Dig first**: the basement needs a pit under the hut body (9 x 9, Y 85..92)
   before pasting, or paste with Litematica's replace-all so the ground there is
   replaced.
-- The world paste corner is set once the new tree-plot ward is laid out: set
+- To give it a world site, set
   `PLOT_CORNER` in `logging_hut_site.py` to the plot's world X, Z and re-export,
   or set the Litematica origin to the plot corner by hand (any 16 x 16 plot; the
   numbers just shift).

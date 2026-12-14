@@ -10,10 +10,10 @@ Writes, in OUT_DIR (default out/farmhouse_3d/):
                          one chunk (16 x 16) in plan
     README.md            paste corner, footprint, materials, the basement store, stairs, what to place by hand
 
-The plot is wards/farmhouse_plot.json (one standalone plot for a NEW farm ward that is
-not laid out yet; NOT in ward 1, whose layout is final). Its mapping is chunk-aligned
+The plot is wards/farmhouse_plot.json (one standalone 16 x 16 plot module; NOT in
+ward 1, whose layout is final; no world site set). Its mapping is chunk-aligned
 (ground Y 93, door side facing north) and by default in the MODULE FRAME (chunk 0, 0:
-X and Z count from the plot's north-west corner). Once the farm ward is laid out, pass
+X and Z count from the plot's north-west corner). To give it a world site, pass
 --chunk CX CZ (or set the chunk in the plot file): the model is the same, only the paste
 corner moves.
 """
@@ -78,12 +78,11 @@ LABELS = {
 MODULE_NOTE = '''
   X and Z count from the plot's **north-west corner**, so in the world:
   **paste corner = plot corner X, pad Y - 7 (Y 85 with the pad at Y 92), plot corner Z**.
-  Every X and Z in this README is from that corner too. The world paste corner is set once the
-  new farm ward is laid out; then re-export with `farmhouse_export.py --chunk CX CZ` (paste corner
-  16 x CX, 85, 16 x CZ).'''
+  Every X and Z in this README is from that corner too. No world site is set; to give it one,
+  re-export with `farmhouse_export.py --chunk CX CZ` (paste corner 16 x CX, 85, 16 x CZ).'''
 
 
-FRAME = ' (module frame: add the plot corner X and Z once the farm ward has a site)'
+FRAME = ' (module frame: add the plot corner X and Z for a world site)'
 
 
 def readme(wd, b, model, info, stem, chunk):
@@ -138,8 +137,8 @@ every plot building.
   Y {wk["walk_y"] - 1}, **basement floor (walking level) Y {wk["walk_y"] + B}**, its floor slab down to
   Y {wk["walk_y"] + B - 2}: dig the 12 x 12 under the house {-(B - 2)} blocks below the ground layer.
 - Model box: {size} (east-west x up x north-south); {len(model.states):,} blocks.
-- **Ward: a new farm ward (not laid out yet). The farmhouse is not in ward 1** (its layout is
-  final, Dec 2026), so it has **no world site yet**.
+- **Standalone 16 x 16 plot module. The farmhouse is not in ward 1** (its layout is
+  final, Dec 2026), and **no world site is set**.
 - **Paste corner (minimum X, Y, Z): X {mn[0]}, Y {mn[1]}, Z {mn[2]}**{' in the MODULE FRAME' if (cx, cz) == (0, 0) else f' = chunk **{cx}, {cz}**'}
   (box X {mn[0]}..{mx[0]}, Z {mn[2]}..{mx[2]}).{MODULE_NOTE if (cx, cz) == (0, 0) else ''}
 
@@ -296,9 +295,9 @@ def export_all(out, chunk=None, quiet=True):
     pl = wd.placement()
     wk = wd.world()
     title = 'Farmhouse'
-    site = ('MODULE FRAME (new farm ward, not laid out yet; not in ward 1): X, Z from the plot\'s '
-            'north-west corner, paste at plot corner X, Y 85, plot corner Z; the world corner is set once '
-            'the new ward is laid out' if chunk == (0, 0) else f'chunk {chunk[0]}, {chunk[1]}')
+    site = ('MODULE FRAME (standalone plot module; not in ward 1; no world site set): X, Z from the '
+            'plot\'s north-west corner, paste at plot corner X, Y 85, plot corner Z'
+            if chunk == (0, 0) else f'chunk {chunk[0]}, {chunk[1]}')
     note = (f'{title}: {b.form_name} in style {wd.style.name}, standalone plot, {site}, walking level Y {wk["walk_y"]}, ground layer Y '
             f'{wk["walk_y"] - 1}, door facing {wk["facing"]}.')
     stem = 'farmhouse'
@@ -307,7 +306,7 @@ def export_all(out, chunk=None, quiet=True):
                  author=AUTHOR, title=title, note=note, quiet=quiet)
     if chunk == (0, 0):
         from logging_hut_export import frame_note
-        frame_note(os.path.join(out, f'{stem}_placement.txt'), 'farm', res['model'].min[1])
+        frame_note(os.path.join(out, f'{stem}_placement.txt'), res['model'].min[1])
     with open(os.path.join(out, 'README.md'), 'w') as f:
         f.write(readme(wd, b, res['model'], info, stem, chunk))
     return res, info, b, wd
