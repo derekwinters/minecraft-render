@@ -463,3 +463,12 @@ block('pointed_dripstone', T.pointed_dripstone, shape='dripstone', opaque=False)
 block('lava_cauldron', {'side': T.cauldron_side, 'top': T.cauldron_top,
                         'inner': T.cauldron_inner, 'fill': T.lava},
       shape='cauldron', opaque=False, emissive=0.5, glow=LAVA)
+
+# --------------------------------------------------------------- more woods
+block('acacia_log', {'side': T.acacia_log_side, 'top': T.acacia_log_top})
+for _w in ('dark_oak', 'birch', 'jungle', 'acacia'):
+    block(f'stripped_{_w}_log', {'side': getattr(T, f'stripped_{_w}_log_side'),
+                                 'top': getattr(T, f'stripped_{_w}_log_top')})
+for _w in ('birch', 'jungle', 'acacia'):
+    block(f'{_w}_planks', getattr(T, f'{_w}_planks'))
+block('cherry_planks', T.cherry_planks)
