@@ -2752,3 +2752,153 @@ def cauldron_top():
     t = solid((96, 96, 104))
     noise(t, rng, 5)
     return done(t)
+
+
+# ---------------------------------------------------------------- food-farm plants
+def _px(t, r, c, col):
+    if 0 <= r < N and 0 <= c < N:
+        t[r, c, :3] = col
+        t[r, c, 3] = 255
+
+
+def cactus_side():
+    """Green ribbed body with pale spine dots."""
+    rng = rng_for('cactus_side')
+    t = solid((38, 120, 48))
+    for c in (3, 7, 11):
+        t[:, c, :3] = (30, 98, 40)
+    t[:, 0, :3] = (24, 80, 34); t[:, -1, :3] = (24, 80, 34)
+    for r in range(1, N, 4):
+        for c in (1, 5, 9, 13):
+            _px(t, r + (c // 4) % 2 * 2, c, (226, 224, 170))
+    noise(t, rng, 6)
+    return done(t)
+
+
+def cactus_top():
+    rng = rng_for('cactus_top')
+    t = solid((52, 140, 58))
+    t[0:2, :, :3] = (30, 98, 40); t[-2:, :, :3] = (30, 98, 40)
+    t[:, 0:2, :3] = (30, 98, 40); t[:, -2:, :3] = (30, 98, 40)
+    t[5:11, 5:11, :3] = (78, 168, 76)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def bamboo():
+    """Two slim jointed green canes with small leaves."""
+    rng = rng_for('bamboo')
+    t = _sprite()
+    for c, off in ((4, 0), (10, 3)):
+        for r in range(N):
+            for k in range(2):
+                _px(t, r, c + k, (126, 170, 56) if k == 0 else (96, 140, 40))
+        for r in range(2 + off, N, 6):
+            for k in range(-1, 3):
+                _px(t, r, c + k, (70, 104, 30))
+    for r, c, d in ((3, 5, 1), (7, 9, -1), (11, 5, 1)):
+        for k in range(1, 4):
+            _px(t, r + k // 2, c + d * k, (86, 150, 52))
+            _px(t, r + k // 2 - 1, c + d * k, (110, 176, 66))
+    noise(t, rng, 6)
+    return done(t)
+
+
+def torchflower():
+    """Orange torch-shaped blooms on green stems."""
+    rng = rng_for('torchflower')
+    t = _sprite()
+    for cx, top in ((4, 4), (11, 6)):
+        for r in range(top + 3, N):
+            _px(t, r, cx, (64, 128, 40))
+        for r in range(top, top + 4):
+            for c in range(cx - 1, cx + 2):
+                _px(t, r, c, (236, 120, 24) if r > top else (250, 196, 60))
+        _px(t, top - 1, cx, (252, 224, 90))
+    leaf = [(13, 6), (13, 7), (12, 8), (14, 7), (14, 9)]
+    for r, c in leaf:
+        _px(t, r, c, (58, 118, 40))
+    noise(t, rng, 6)
+    return done(t)
+
+
+def pitcher_plant():
+    """Blue-green pitcher pods with a pink lip."""
+    rng = rng_for('pitcher_plant')
+    t = _sprite()
+    for cx, top in ((5, 3), (11, 7)):
+        for r in range(top + 4, N):
+            _px(t, r, cx, (60, 122, 74))
+        for r in range(top, top + 5):
+            w = 2 if r < top + 3 else 1
+            for c in range(cx - w, cx + w + 1):
+                _px(t, r, c, (64, 150, 168) if r > top else (222, 120, 170))
+        _px(t, top, cx, (110, 40, 70))
+    for r, c in ((13, 3), (13, 4), (12, 8), (13, 8), (14, 9), (13, 13)):
+        _px(t, r, c, (54, 112, 66))
+    noise(t, rng, 6)
+    return done(t)
+
+
+def sweet_berry_bush():
+    """Dense green bush with red berries."""
+    rng = rng_for('sweet_berry_bush')
+    t = _sprite()
+    for r in range(3, N):
+        half = min(7, 2 + (r - 3))
+        for c in range(8 - half, 8 + half):
+            _px(t, r, c, (48, 112, 52) if (r + c) % 3 else (62, 132, 60))
+    for r, c in ((6, 5), (8, 10), (9, 4), (11, 8), (12, 12), (13, 3), (5, 9), (10, 6)):
+        _px(t, r, c, (196, 36, 44)); _px(t, r, c + 1, (150, 24, 36))
+    noise(t, rng, 8)
+    return done(t)
+
+
+def _mushroom(cap, dark, name):
+    rng = rng_for(name)
+    t = _sprite()
+    for cx, top in ((5, 8), (11, 5)):
+        for r in range(top + 3, N):
+            _px(t, r, cx, (226, 220, 200)); _px(t, r, cx + 1, (196, 188, 168))
+        for r in range(top, top + 3):
+            w = 3 if r > top else 2
+            for c in range(cx - w, cx + w + 2):
+                _px(t, r, c, cap if r > top else dark)
+        if name == 'red_mushroom':
+            _px(t, top + 1, cx - 1, (244, 240, 230)); _px(t, top + 1, cx + 2, (244, 240, 230))
+    noise(t, rng, 6)
+    return done(t)
+
+
+def red_mushroom():
+    return _mushroom((200, 36, 38), (160, 24, 30), 'red_mushroom')
+
+
+def brown_mushroom():
+    return _mushroom((150, 110, 78), (118, 84, 58), 'brown_mushroom')
+
+
+def melon_stem():
+    """Attached stem / vine, a paler green than the pumpkin's."""
+    rng = rng_for('melon_stem')
+    t = _sprite()
+    for r in range(8, N):
+        c = int(6 + 4 * np.sin(r * 0.6 + 1))
+        t[r, c:c + 2, :3] = (110, 158, 60)
+        t[r, c:c + 2, 3] = 255
+    for r0, c0 in ((9, 10), (12, 3), (14, 8)):
+        t[r0:r0 + 2, c0:c0 + 3, :3] = (84, 140, 52)
+        t[r0:r0 + 2, c0:c0 + 3, 3] = 255
+    noise(t, rng, 6)
+    return done(t)
+
+
+def cocoa():
+    """Cocoa pod: orange-brown ribbed pod with a green stalk."""
+    rng = rng_for('cocoa')
+    t = solid((176, 104, 40))
+    for c in (3, 8, 12):
+        t[:, c, :3] = (136, 78, 28)
+    t[0:3, :, :3] = (88, 132, 44)
+    noise(t, rng, 8)
+    return done(t)

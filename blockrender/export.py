@@ -481,8 +481,17 @@ def state_boxes(mid, props):
     if n in ('bell', 'lectern', 'brewing_stand', 'grindstone', 'anvil', 'hopper',
              'pointed_dripstone', 'nether_portal'):
         return [((2 / 16, 0, 2 / 16), (14 / 16, 14 / 16, 14 / 16))]
-    if n in ('wheat', 'carrots', 'potatoes', 'beetroots', 'pumpkin_stem', 'nether_wart',
-             'sugar_cane') or n.endswith(('_sapling', '_tulip')) or n in (
+    if n == 'cactus':
+        return [((1 / 16, 0, 1 / 16), (15 / 16, 1, 15 / 16))]
+    if n == 'cocoa':
+        lo, hi = {'-z': ((5 / 16, 5 / 16, 0), (11 / 16, 12 / 16, 6 / 16)),
+                  '+z': ((5 / 16, 5 / 16, 10 / 16), (11 / 16, 12 / 16, 1)),
+                  '-x': ((0, 5 / 16, 5 / 16), (6 / 16, 12 / 16, 11 / 16)),
+                  '+x': ((10 / 16, 5 / 16, 5 / 16), (1, 12 / 16, 11 / 16))}[f]
+        return [(lo, hi)]
+    if n in ('wheat', 'carrots', 'potatoes', 'beetroots', 'pumpkin_stem', 'melon_stem', 'nether_wart',
+             'sugar_cane', 'bamboo', 'torchflower', 'pitcher_plant', 'sweet_berry_bush',
+             'red_mushroom', 'brown_mushroom') or n.endswith(('_sapling', '_tulip')) or n in (
             'poppy', 'dandelion', 'cornflower', 'allium', 'oxeye_daisy', 'lily_of_the_valley',
             'azure_bluet', 'blue_orchid', 'sunflower', 'amethyst_cluster'):
         return [((3 / 16, 0, 7.5 / 16), (13 / 16, .8, 8.5 / 16)),

@@ -463,3 +463,14 @@ block('pointed_dripstone', T.pointed_dripstone, shape='dripstone', opaque=False)
 block('lava_cauldron', {'side': T.cauldron_side, 'top': T.cauldron_top,
                         'inner': T.cauldron_inner, 'fill': T.lava},
       shape='cauldron', opaque=False, emissive=0.5, glow=LAVA)
+
+# food-farm plants (cross sprites; cactus and cocoa have their own shapes)
+block('cactus', {'side': T.cactus_side, 'top': T.cactus_top}, shape='cactus')
+block('bamboo', T.bamboo, shape='cross', opaque=False, outline=False)
+block('torchflower', T.torchflower, shape='cross', opaque=False, outline=False)
+block('pitcher_plant', T.pitcher_plant, shape='cross', opaque=False, outline=False)
+block('sweet_berry_bush', T.sweet_berry_bush, shape='cross', opaque=False, outline=False)
+block('red_mushroom', T.red_mushroom, shape='cross', opaque=False, outline=False)
+block('brown_mushroom', T.brown_mushroom, shape='cross', opaque=False, outline=False)
+block('melon_stem', T.melon_stem, shape='cross', opaque=False, outline=False)
+block('cocoa', T.cocoa, shape='cocoa', opaque=False)

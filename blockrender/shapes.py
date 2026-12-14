@@ -1083,3 +1083,22 @@ def s_dripstone(world, pos, b, mat, cam):
 
 
 SHAPES['dripstone'] = s_dripstone
+
+
+def s_cactus(world, pos, b, mat, cam):
+    """Cactus: a full-height column inset 1/16 on its four sides."""
+    return box(world, pos, mat, b, (1 / 16, 0, 1 / 16), (15 / 16, 1, 15 / 16), cull=False)
+
+
+def s_cocoa(world, pos, b, mat, cam):
+    """Cocoa pod hanging on the log at its `facing` side (the direction toward
+    the log), as Minecraft's age 2 pod: 6 wide, 7 tall, 6 deep."""
+    lo, hi = {'-z': ((5 / 16, 5 / 16, 0), (11 / 16, 12 / 16, 6 / 16)),
+              '+z': ((5 / 16, 5 / 16, 10 / 16), (11 / 16, 12 / 16, 1)),
+              '-x': ((0, 5 / 16, 5 / 16), (6 / 16, 12 / 16, 11 / 16)),
+              '+x': ((10 / 16, 5 / 16, 5 / 16), (1, 12 / 16, 11 / 16))}[b.get('facing', '-z')]
+    return box(world, pos, mat, b, lo, hi, cull=False)
+
+
+SHAPES['cactus'] = s_cactus
+SHAPES['cocoa'] = s_cocoa
