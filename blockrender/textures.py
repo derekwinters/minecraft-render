@@ -395,6 +395,18 @@ def ash():
     return done(t)
 
 
+def smoke():
+    """Soft grey smoke puff with a translucent round edge (campfire smoke)."""
+    rng = rng_for('smoke')
+    t = np.zeros((N, N, 4), np.float32)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(xx - 7.5, yy - 7.5) / 7.5
+    t[..., :3] = (205, 203, 200)
+    t[..., :3] += rng.normal(0, 8, (N, N, 1))
+    t[..., 3] = np.clip(1.0 - d, 0, 1) ** 0.8 * 190
+    return done(t)
+
+
 # ---------------------------------------------------------------- misc
 def glass():
     t = solid((210, 232, 240), alpha=50)
@@ -1464,6 +1476,40 @@ def dark_oak_trapdoor():
     return trapdoor((72, 47, 24), (38, 24, 12), 'dark_oak_trapdoor')
 
 
+def pale_oak_trapdoor():
+    """Pale oak trapdoor (1.21.4+): near-white grey boards in a frame, drawn
+    solid (no see-through pixels)."""
+    rng = rng_for('pale_oak_trapdoor')
+    t = planks((214, 206, 200), (164, 154, 148), rng, board=4)
+    t[0:2, :, :3] = (174, 164, 158); t[14:16, :, :3] = (174, 164, 158)
+    t[:, 0:2, :3] = (174, 164, 158); t[:, 14:16, :3] = (174, 164, 158)
+    t[7:9, 2:14, :3] = (184, 174, 168)
+    return done(t)
+
+
+def _copper_trapdoor(base, dark, spots, name):
+    """Copper trapdoor (1.21+): riveted plate frame with four small slots."""
+    rng = rng_for(name)
+    t = blobs(base, spots, rng, count=8, rmin=1, rmax=2.5)
+    noise(t, rng, 4)
+    t[0:2, :, :3] = dark; t[14:16, :, :3] = dark
+    t[:, 0:2, :3] = dark; t[:, 14:16, :3] = dark
+    t[7:9, :, :3] = dark; t[:, 7:9, :3] = dark
+    for r, c in ((3, 3), (3, 10), (10, 3), (10, 10)):
+        t[r:r + 3, c:c + 3, 3] = 0
+    return done(t)
+
+
+def weathered_copper_trapdoor():
+    return _copper_trapdoor((108, 150, 112), (72, 104, 78),
+                            [(96, 160, 128), (150, 120, 84)], 'weathered_copper_trapdoor')
+
+
+def oxidized_copper_trapdoor():
+    return _copper_trapdoor((82, 162, 132), (52, 116, 94),
+                            [(96, 176, 146), (70, 140, 116)], 'oxidized_copper_trapdoor')
+
+
 def cauldron():
     """Dark iron with a lighter rim and rivets."""
     rng = rng_for('cauldron')
@@ -2269,6 +2315,10 @@ def _paint(t, rows, color, origin=(0, 0)):
 
 
 ICON_SHAPES = {
+    'axe': ['    ####   ', '   #####+  ', '   ####+#  ', '   ### #   ', '      #    ', '     #     ',
+            '    #      ', '   #       ', '  #        '],
+    'saw': ['  #       ', ' ###      ', '#####     ', ' ## ##    ', '  #  ###  ', '      ### ',
+            '        ##'],
     'sword': ['           +#', '          +#-', '         +#- ', '        +#-  ', '       +#-   ',
               '      +#-    ', '  #  +#-     ', '   #+#-      ', '    #-       ', '   # #       ',
               '  #   #      ', ' #           '],
@@ -2299,6 +2349,7 @@ ICON_SHAPES = {
 
 
 ICONS = {   # name: (shape, colour)
+    'axe': ('axe', (150, 156, 166)), 'saw': ('saw', (190, 194, 200)),
     'sword': ('sword', (210, 214, 222)), 'bow': ('bow', (130, 90, 50)),
     'crossbow': ('bow', (90, 64, 40)), 'trident': ('trident', (70, 160, 150)),
     'potion': ('bottle', (170, 64, 196)), 'bottle': ('bottle', (200, 220, 230)),
@@ -2688,3 +2739,71 @@ def cauldron_top():
     t = solid((96, 96, 104))
     noise(t, rng, 5)
     return done(t)
+
+
+# ---------------------------------------------------------------- more woods: logs, stripped logs, planks
+def acacia_log_side():
+    """Acacia bark: grey-brown with orange-ish streaks."""
+    t = _log_side((104, 94, 86), (72, 64, 58), 'acacia_log').astype(np.float32)
+    rng = rng_for('acacia_log_streak')
+    for _ in range(5):
+        r, c = rng.integers(0, N - 2), rng.integers(0, N)
+        t[r:r + 2, c, :3] = (150, 92, 54)
+    return done(t)
+
+
+def acacia_log_top():
+    return _log_top((98, 90, 82), (186, 106, 62), (154, 84, 48), 'acacia_log_top')
+
+
+def _stripped_side(base, name, step=16):
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, 5)
+    for c in range(1, N, 4):
+        t[:, c, :3] -= step
+    return done(t)
+
+
+def stripped_dark_oak_log_side():
+    return _stripped_side((84, 60, 34), 'stripped_dark_oak_log', 12)
+
+
+def stripped_dark_oak_log_top():
+    return _log_top((76, 54, 30), (96, 70, 40), (68, 48, 26), 'stripped_dark_oak_log_top')
+
+
+def stripped_birch_log_side():
+    return _stripped_side((196, 176, 122), 'stripped_birch_log')
+
+
+def stripped_birch_log_top():
+    return _log_top((186, 166, 114), (204, 184, 130), (170, 150, 100), 'stripped_birch_log_top')
+
+
+def stripped_jungle_log_side():
+    return _stripped_side((172, 132, 86), 'stripped_jungle_log')
+
+
+def stripped_jungle_log_top():
+    return _log_top((160, 120, 76), (182, 142, 96), (146, 108, 66), 'stripped_jungle_log_top')
+
+
+def stripped_acacia_log_side():
+    return _stripped_side((172, 96, 58), 'stripped_acacia_log')
+
+
+def stripped_acacia_log_top():
+    return _log_top((160, 88, 52), (180, 106, 66), (142, 78, 46), 'stripped_acacia_log_top')
+
+
+def birch_planks():
+    return done(planks((198, 178, 122), (140, 120, 78), rng_for('birch')))
+
+
+def jungle_planks():
+    return done(planks((172, 128, 90), (112, 78, 52), rng_for('jungle')))
+
+
+def acacia_planks():
+    return done(planks((176, 94, 52), (116, 58, 30), rng_for('acacia')))

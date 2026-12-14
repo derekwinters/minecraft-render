@@ -511,6 +511,162 @@ def turret(c, x0, z0, y0, size, h, crown_rows, corbel='accent_b_stairs', head='a
     spire(c, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y0 + h, 'roof_stairs', 'roof', steep=2)
 
 
+# ---------------------------------------------------------------- chimneys
+# Defaults of the chimney options; a style's "chimney" section and a
+# building's "chimney" measurement override them (chimney_opts).
+CHIMNEY = dict(fire=False, signal_hay=False, fire_depth=1, facing='-z', housing='none',
+               trapdoors={})
+HOUSINGS = ('none', 'wide', 'trapdoor')
+H4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+H8 = tuple((dx, dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1) if dx or dz)
+DIR_OF = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
+
+
+def chimney_opts(p, m=None):
+    """The chimney options for one building: CHIMNEY, then the style's
+    "chimney" section (p.chimney), then the building's "chimney" measurement
+    (e.g. {"chimney": {"fire": false}} in a building spec)."""
+    o = dict(CHIMNEY)
+    o.update(getattr(p, 'chimney', None) or {})
+    o.update((m or {}).get('chimney') or {})
+    if o['housing'] not in HOUSINGS:
+        raise ValueError(f'chimney housing {o["housing"]!r}: one of {HOUSINGS}')
+    return o
+
+
+def _solid(b):
+    """True if the block hides the faces next to it: a full, opaque block."""
+    from blockrender.palette import PALETTE
+    d = b is not None and PALETTE.get(b.name)
+    return bool(d) and d.shape == 'full' and d.opaque
+
+
+def chimney_fire(c, x, z, top, opts, fire='chimney_fire', base='chimney_fire_base',
+                 role='wall', cap='trim_slab', corbel='trim_stairs',
+                 trapdoor='chimney_trapdoor'):
+    """A lit campfire in the flue of a chimney whose top block (the cap) is at
+    (x, top, z), so smoke comes out of it. Off (returns None) unless
+    opts['fire']. Every cell above the campfire is cleared, because campfire
+    smoke only rises through open space. opts['housing'] hides the campfire
+    (and its hay) from the sides:
+
+      'none'      the campfire opts['fire_depth'] rows under the top, the cells
+                  above it cleared; nothing more (a 1-thick stack shows it, and
+                  the hay, at its sides)
+      'wide'      as 'none', and the stack's top widens to 3 x 3 round the
+                  flue, from the hay (or campfire) row to the row under the
+                  top: each of the 8 cells round the flue that is not already a
+                  solid block gets the stack's masonry (`role`, or a copy of the
+                  stack's own block on that row where it is not `role`, such as
+                  an accent band), the top row gets `cap` slabs round the open
+                  flue, and a corbel of upside-down `corbel` stairs carries
+                  every new cell that has air under it
+      'trapdoor'  ONE row: the campfire takes the cap's place, on the stack's
+                  top masonry, and each horizontal neighbour of it that is not
+                  a solid block gets an OPEN trapdoor, its panel against the
+                  campfire (a full block tall, so it hides the 7/16-tall
+                  campfire). opts['fire_depth'] is not used. The trapdoor is
+                  opts['trapdoors'][<the stack block under the campfire>],
+                  else the `trapdoor` role. A neighbour that is a roof stair
+                  becomes `role` masonry; a slab (the next stack cell's cap)
+                  becomes a trapdoor too.
+
+    opts['signal_hay'] puts the `base` role (a hay bale: a much taller smoke
+    column) under the campfire; with 'trapdoor' only where the stack's own
+    blocks hide it on all 4 sides (never on a 1-thick stack).
+
+    Returns the campfire's position."""
+    if not opts.get('fire'):
+        return None
+    housing = opts.get('housing', 'none')
+    if housing == 'trapdoor':
+        _trapdoor_top(c, x, z, top, opts, fire, base, role, trapdoor)
+        return (x, top, z)
+    yf = top - opts['fire_depth']
+    low = yf - (1 if opts.get('signal_hay') else 0)
+    if housing == 'wide':
+        _wide_top(c, x, z, low, top, role, cap, corbel)
+    c.clear(x, yf + 1, z, x, top, z)
+    c.put(x, yf, z, fire, lit=True, facing=opts.get('facing', '-z'))
+    if opts.get('signal_hay'):
+        c.put(x, yf - 1, z, base, axis='y')
+    return (x, yf, z)
+
+
+def _trapdoor_top(c, x, z, top, opts, fire, base, role, trapdoor):
+    """chimney_fire 'trapdoor': the campfire on the cap row (x, top, z), one
+    ring of open trapdoors round it on the same row, open sky above."""
+    under = c.get(x, top - 1, z)
+    door = (opts.get('trapdoors') or {}).get(under.name if under is not None else None)
+    c.put(x, top, z, fire, lit=True, facing=opts.get('facing', '-z'))
+    if opts.get('signal_hay') and _solid(under) and \
+            all(_solid(c.get(x + dx, top - 1, z + dz)) for dx, dz in H4):
+        c.put(x, top - 1, z, base, axis='y')
+    for dx, dz in H4:
+        b = c.get(x + dx, top, z + dz)
+        if b is not None and (_solid(b) or not b.name.endswith('_slab')):
+            if not _solid(b):                          # a roof stair: half open
+                c.put(x + dx, top, z + dz, role)
+            continue
+        # library facing: the side of its cell the open panel stands against,
+        # i.e. the campfire's side
+        props = dict(facing=DIR_OF[(-dx, -dz)], half='bottom', open=True)
+        if door:
+            c.put_block(x + dx, top, z + dz, door, **props)
+        else:
+            c.put(x + dx, top, z + dz, trapdoor, **props)
+
+
+def _wide_top(c, x, z, low, top, role, cap, corbel):
+    """The 3 x 3 widened top of a stack round the flue (x, z), rows low..top-1,
+    cap slabs on `top`, corbels under the new cells (chimney_fire 'wide').
+    Each row takes the flue cell's own block on that row (read before the
+    fire replaces it) when that is a solid block other than `role`, such as
+    an accent band, else `role`; the top row likewise the flue's own cap
+    slab, else `cap`."""
+    new = set()
+    for y in range(low, top):
+        own = c.get(x, y, z)
+        copy = own if _solid(own) and own.name != c.R(role) else None
+        for dx, dz in H8:
+            if _solid(c.get(x + dx, y, z + dz)):
+                continue
+            if copy is not None:
+                c.world.blocks[c.pos(x + dx, y, z + dz)] = copy
+            else:
+                c.put(x + dx, y, z + dz, role)
+            new.add((dx, dz))
+    own = c.get(x, top, z)
+    for dx, dz in H8:
+        if c.get(x + dx, top, z + dz) is None:
+            if own is not None and own.name.endswith('_slab'):
+                c.world.blocks[c.pos(x + dx, top, z + dz)] = own
+            else:
+                c.put(x + dx, top, z + dz, cap)
+    for dx, dz in sorted(new):
+        if c.get(x + dx, low - 1, z + dz) is None:
+            f = DIR_OF[(0, -dz)] if dz else DIR_OF[(-dx, 0)]   # back to the stack (as course)
+            c.put(x + dx, low - 1, z + dz, corbel, facing=f, half='top')
+
+
+def chimney_stack(c, cells, y0, y1, opts=None, role='wall', cap='trim_slab'):
+    """Chimney stack: each (x, z) cell filled with `role` from y0 to y1 and
+    capped with `cap` at y1 + 1; with opts['fire'], a lit campfire in the
+    flue of the first cell (chimney_fire, with its housing). Returns the
+    campfire's position or None."""
+    for x, z in cells:
+        c.fill(x, y0, z, x, y1, z, role)
+        c.put(x, y1 + 1, z, cap)
+    opts = opts or {}
+    if opts.get('fire') and opts.get('housing') != 'trapdoor':
+        low = y1 + 1 - opts['fire_depth'] - (1 if opts.get('signal_hay') else 0)
+        if low < y0:
+            raise ValueError(f'chimney fire_depth {opts["fire_depth"]} reaches below the '
+                             f'stack (rows {y0}..{y1 + 1})')
+    x, z = cells[0]
+    return chimney_fire(c, x, z, y1 + 1, opts, role=role, cap=cap)
+
+
 def door_pair(c, x, y, z, along, facing, hinges=('left', 'right'), lintel='feature'):
     """Double door at (x, y, z) and the next cell along `along` ('x' or 'z'),
     the wall opening cleared, a lintel row over it."""
@@ -692,3 +848,181 @@ def chimney(c, x0, x1, z0, z1, y0, y1, flue, role='wall', cap='trim_slab'):
             if (x, z) not in flue:
                 c.put(x, y1 + 1, z, cap, type='bottom')
     return y1 + 1
+
+
+# ---------------------------------------------------------------- octagonal towers
+class Octagon:
+    """An octagonal footprint: a width x width square at (x0, z0) with
+    `chamfer`-block cut corners (blockrender.world.chamfered), its edge ring
+    (walls), inner cells (floors), the 8 vertices where a flat face meets a
+    chamfer, and the 4 flat-face middles. `edge` is a set built the same way
+    as the enchant tower's own, so loops over it keep that order."""
+
+    def __init__(self, x0, z0, width, chamfer):
+        from blockrender.world import chamfered, ring
+        self.x0, self.z0, self.width, self.chamfer = x0, z0, width, chamfer
+        self.x1, self.z1 = x0 + width - 1, z0 + width - 1
+        self.xm, self.zm = x0 + width // 2, z0 + width // 2
+        self.cells = chamfered(self.x0, self.x1, self.z0, self.z1, chamfer)
+        self.edge = set(ring(self.cells))
+        self.inner = set(self.cells) - self.edge
+        x0, x1, z0, z1, ch = self.x0, self.x1, self.z0, self.z1, chamfer
+        self.verts = [(x0 + ch, z0), (x1 - ch, z0), (x0 + ch, z1), (x1 - ch, z1),
+                      (x0, z0 + ch), (x0, z1 - ch), (x1, z0 + ch), (x1, z1 - ch)]
+        self.faces = [(self.xm, z0), (self.xm, z1), (x0, self.zm), (x1, self.zm)]
+        self.posts = self.verts + self.faces
+        self.post_set = set(self.posts)
+
+    def edge_order(self, shift=(0, 0)):
+        """The edge cells in the iteration order of an edge set built in a frame
+        moved by `shift` (a set of int tuples iterates by hash, so the order
+        depends on the coordinates). It only matters where two edge cells
+        compete for one free cell, as at the corbel ring's diagonals; a build
+        that has to match another frame's picks passes that frame's shift."""
+        from blockrender.world import ring
+        sx, sz = shift
+        return [(x - sx, z - sz) for x, z in set((x + sx, z + sz) for x, z in ring(self.cells))]
+
+    def outward(self, cell):
+        """Outward unit step of a flat-face cell (a vertex or a face middle)."""
+        x, z = cell
+        if z == self.z0:
+            return 0, -1
+        if z == self.z1:
+            return 0, 1
+        return (-1, 0) if x == self.x0 else (1, 0)
+
+    def pane_axis(self, cell):
+        """Axis of a glass pane in a flat-face cell (None on a chamfer)."""
+        x, z = cell
+        if z in (self.z0, self.z1):
+            return 'x'
+        if x in (self.x0, self.x1):
+            return 'z'
+        return None
+
+
+def octagon_stages(c, o, y, stages, stairs='roof_stairs', cap='roof'):
+    """Stepped octagonal roof from row y: stages (inset k, chamfer, rows), each
+    the octagon pulled in k with its own chamfer; the edge cells of a stage's
+    last row are stairs rising toward the centre (stages of 5 cells or fewer
+    stay solid). Returns the next free row."""
+    from blockrender.world import chamfered, ring
+    for k, ch, rows in stages:
+        fp = chamfered(o.x0 + k, o.x1 - k, o.z0 + k, o.z1 - k, ch)
+        edge = set(ring(fp))
+        for r in range(rows):
+            for x, z in fp:
+                if r == rows - 1 and (x, z) in edge and len(fp) > 5:
+                    dx, dz = o.xm - x, o.zm - z
+                    f = ('+x' if dx > 0 else '-x') if abs(dx) > abs(dz) else \
+                        ('+z' if dz > 0 else '-z')
+                    c.put(x, y, z, stairs, facing=f)
+                else:
+                    c.put(x, y, z, cap)
+            y += 1
+    return y
+
+
+def corbel_ring(c, o, y, role='accent_a_stairs', order=None):
+    """Upside-down stairs one block out round an octagon's edge in row y,
+    facing the wall, on every free cell outside it (cells already taken in
+    that row, such as post caps, are left alone). Where two edge cells reach
+    the same free cell the first in `order` (default: the octagon's edge)
+    wins."""
+    cells = set(o.cells)
+    for x, z in (o.edge if order is None else order):
+        for dx, dz, f in ((0, -1, '+z'), (0, 1, '-z'), (-1, 0, '+x'), (1, 0, '-x')):
+            q = (x + dx, z + dz)
+            if q not in cells and c.get(q[0], y, q[1]) is None:
+                c.put(q[0], y, q[1], role, facing=f, half='top')
+
+
+def enchanting_ring(c, table, ring=2, y=0, table_block='enchanting_table',
+                    shelf='bookshelf'):
+    """An enchanting table at `table` (x, z; walking row y) with its bookshelf
+    ring `ring` blocks away: every side cell of the ring (no corners, so it is
+    valid however the corners are treated) except the entrance gap in the
+    front middle, plus the outer cells of the left and right sides one block
+    up. 15 shelves for ring 2. The 3 x 3 round the table stays air."""
+    tx, tz = table
+    c.put_block(tx, y, tz, table_block)
+    gap = (tx, tz - ring)
+    low = [(tx + dx, y, tz + dz) for dx in range(-ring, ring + 1)
+           for dz in range(-ring, ring + 1)
+           if max(abs(dx), abs(dz)) == ring and min(abs(dx), abs(dz)) < ring]
+    low = [p for p in low if (p[0], p[2]) != gap]
+    high = [(tx + sx * ring, y + 1, tz + sz) for sx in (-1, 1) for sz in (-1, 1)]
+    for p in low + high:
+        c.put_block(*p, shelf)
+    return gap
+
+
+def check_enchanting(c, table, ring=2, y=0, shelves=15, table_block='enchanting_table',
+                     shelf='bookshelf'):
+    """Count the valid shelves with the game rule (a shelf `ring` away, at the
+    table's row or one up, counts if the block halfway to the table is air)
+    and check the 3 x 3 x 2 block round the table is air, the entrance gap is
+    walkable and nothing sits on the table. Returns the count."""
+    tx, tz = table
+    gap = (tx, tz - ring)
+    b = c.get(tx, y, tz)
+    assert b is not None and b.name == table_block
+    valid = corner = 0
+    for dy in (0, 1):
+        for dx in range(-ring, ring + 1):
+            for dz in range(-ring, ring + 1):
+                if max(abs(dx), abs(dz)) != ring:
+                    continue
+                s = c.get(tx + dx, y + dy, tz + dz)
+                if s is None or s.name != shelf:
+                    continue
+                mx = tx + (dx // 2 if dx > 0 else -((-dx) // 2))
+                mz = tz + (dz // 2 if dz > 0 else -((-dz) // 2))
+                if c.get(mx, y + dy, mz) is None:
+                    valid += 1
+                    corner += abs(dx) == ring and abs(dz) == ring
+    for dy in (0, 1):
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                if (dx, dz) != (0, 0):
+                    assert c.get(tx + dx, y + dy, tz + dz) is None, 'block between table and shelves'
+        assert c.get(gap[0], y + dy, gap[1]) is None, 'entrance gap blocked'
+    assert valid == shelves, f'{valid} valid bookshelves, expected {shelves}'
+    assert corner == 0, 'corner shelves used'
+    assert c.get(tx, y + 2, tz) is None, 'block on top of the table'
+    return valid
+
+
+# ---------------------------------------------------------------- rooms inside a shell
+def bed(c, x, y, z, block, facing='+z'):
+    """2-long bed of the literal block id `block`: foot at (x, y, z), head one
+    block toward `facing` (the pillow end), as World.bed."""
+    dx, dz = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}[facing]
+    c.put_block(x, y, z, block, facing=facing, part='foot')
+    c.put_block(x + dx, y, z + dz, block, facing=facing, part='head')
+
+
+def worker_room(c, ox, oz, y, walls, door, door_facing, bed_at, bed_facing, chest, chest_facing,
+                light, hanging, clear=4, rise=8, mat='wall', bed_block='red_bed'):
+    """A small worker room on the floor at y (rooms.worker_room): (ox, oz) is
+    the shell's inside cell (0, 0), cells below are inside coordinates.
+    walls: partition cells, built up from y until they meet a block (at most
+    `rise` rows) in role `mat`; door: a cell of `walls` that gets a 2-high
+    door (role 'door'); bed: the foot cell, the head one step toward
+    bed_facing; chest; light: a lantern, hung at y + clear - 1 or standing on
+    the floor."""
+    for ix, iz in walls:
+        for yy in range(y, y + rise):
+            if c.get(ox + ix, yy, oz + iz) is not None:
+                break
+            c.put(ox + ix, yy, oz + iz, mat)
+    dx, dz = door
+    c.clear(ox + dx, y, oz + dz, ox + dx, y + 1, oz + dz)
+    c.door(ox + dx, y, oz + dz, 'door', facing=door_facing)
+    bed(c, ox + bed_at[0], y, oz + bed_at[1], bed_block, bed_facing)
+    c.put_block(ox + chest[0], y, oz + chest[1], 'chest', facing=chest_facing)
+    if hanging:
+        c.put(ox + light[0], y + clear - 1, oz + light[1], 'lantern', hanging=True)
+    else:
+        c.put(ox + light[0], y, oz + light[1], 'lantern')
