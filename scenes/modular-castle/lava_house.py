@@ -123,6 +123,37 @@ STALAG_YARD = [((0, 0), 2), ((1, 0), 1), ((0, 1), 1),
 LANTERN_POSTS = [(6, 1), (9, 1), (1, 7), (14, 7)]   # stone-brick-wall posts, 2 high
 PATH_X = DOOR_X             # cobblestone path from the plot edge to the door
 
+# ---------------------------------------------------------------- portal room (optional overlay)
+# lava_house(..., portal_room=True) fits a Nether portal room into the back half of the ground
+# floor (z 9..12), over the lava house's dressing. The lava supply (z 3..8) is not touched.
+# Sources: USER = stated by the user; BRIEF = the design brief for this build (modular-castle
+# WORKSHOP_VAULTS.md portal room); ESTIMATE = my layout choice, to be corrected.
+PORTAL_X = (6, 9)           # BRIEF: portal 4 wide (frame x 6..9, inner 2 wide x 7..8), centred on the
+                            #   central aisle x 6..9 (door x 7..8); ESTIMATE for the exact x
+PORTAL_Z = 10               # ESTIMATE: frame plane z 10; approach z 9 in front, back exit z 11
+PORTAL_FRAME_H = 5          # BRIEF: 4 x 5 obsidian frame (inner 2 x 3)
+PORTAL_BOTTOM = -1          # BRIEF: bottom frame row sunk into the ground slab (y -1), frame y -1..3
+THRESHOLD_Y = -1            # BRIEF: blackstone thresholds are the floor's top row, z 9 and z 11
+THRESHOLD = 'polished_blackstone_bricks'    # BRIEF (old design); ESTIMATE colour
+DROP_BARREL = (6, 11)       # ESTIMATE: drop-off barrel at the back exit (x 6, z 11, y 0) ...
+DROP_HOPPER_Y = -1          # ... on a hopper sunk in the slab's top row (as the old design) ...
+DROP_CHEST = (5, 11)        # ESTIMATE: ... pointing -x into a collection chest sunk beside it
+                            #   (y -1, nothing above it); in the whole castle this hopper would run on
+                            #   into the storage vault's line instead (WORKSHOP_VAULTS.md)
+SMITH_WALL = [(12, 9, 'smithing_table'), (12, 10, 'crafting_table'), (12, 11, 'barrel')]
+                            # ESTIMATE: smithing + crafting wall on the east wall x 12, z 9..11
+                            #   (replaces the east dripstone bench and the 1-high stalagmite at z 11)
+SMITH_BARREL_UP = (12, 11)  # ESTIMATE: second barrel stacked on the z 11 barrel (y 1)
+ARMOUR_STAND = (11, 12)     # ESTIMATE: armour stand in the back-east corner (x 11, z 12), faces -z
+BENCH_PORTAL = [(IN_X0, 9), (IN_X0, 10)]    # ESTIMATE: the west bench x 3, z 9..10 becomes a
+                            #   polished blackstone bench (stairs, back to the west wall)
+LANTERN_MOVED = ((7, 3, 10), (7, 3, 9))     # ESTIMATE: the back-room hanging lantern at z 10 would
+                            #   hang inside the frame's top row (y 3), so it moves to z 9, the approach
+WIN_PORTAL_Z = 10           # the ground windows at z 10 (both side walls) get a blackstone surround
+                            #   and a crying obsidian keystone (BRIEF: only if it fits: it does at
+                            #   this height, y 1..2 + sill y 0 + lintel y 3; the old 7-high gable
+                            #   window does not fit under the upper slab band, y 4..5)
+
 FLAMMABLE = ('planks', 'log', 'wool', 'hay', 'fence', 'leaves', 'barrel', 'banner',
              'oak', 'spruce', 'wheat', 'sunflower', 'campfire')
 FIRE_RANGE = 3              # no flammable block within this many blocks of lava
@@ -139,9 +170,11 @@ CUT_SCALE = 56              # px per block on the cutaway (the stack is small)
 
 
 # ================================================================ builder
-def lava_house(w, cx0, cz0, g, p):
+def lava_house(w, cx0, cz0, g, p, portal_room=False):
     """Lava house on the cell at (cx0, cz0), ground floor walking at g,
-    colourway p (kit.PALETTES). Returns an info dict of key points."""
+    colourway p (kit.PALETTES). portal_room=True also fits the Nether portal
+    room into the back half of the ground floor (portal_fit). Returns an info
+    dict of key points."""
     a, b = p['a'], p['b']
 
     def P(x, y, z):
@@ -245,7 +278,9 @@ def lava_house(w, cx0, cz0, g, p):
         for (x, z), h in stal:
             for k in range(h):
                 put(x, floor + k, z, 'pointed_dripstone', direction='up')
-    for x, y, z in LANTERNS_GROUND + LANTERNS_UPPER:
+    lanterns = [LANTERN_MOVED[1] if (portal_room and q == LANTERN_MOVED[0]) else q
+                for q in LANTERNS_GROUND] + LANTERNS_UPPER
+    for x, y, z in lanterns:
         put(x, y, z, 'lantern', hanging=True)
     # ---- front door: iron door, iron-bar transom, chiseled lintel, B jambs
     zf = BLD_Z0
@@ -297,9 +332,52 @@ def lava_house(w, cx0, cz0, g, p):
     for x, z in LANTERN_POSTS:
         fill(x, 0, z, x, 1, z, K.TRIM_WALL)
         put(x, 2, z, 'lantern')
+    portal = portal_fit(w, P) if portal_room else None
     K.weather(w)
-    return dict(P=P, columns=columns, curb=sorted(curb), rails=sorted(rails), hole=sorted(hole),
+    return dict(P=P, portal=portal, columns=columns, curb=sorted(curb), rails=sorted(rails), hole=sorted(hole),
                 roof_top=S_roof_top, stair=stair)
+
+
+def portal_fit(w, P):
+    """The Nether portal room in the back half of the ground floor: a 4 x 5
+    obsidian frame (inner 2 x 3 portal) across the central aisle at z 10 with
+    its bottom row sunk into the slab, blackstone thresholds at the approach
+    (z 9) and the back exit (z 11), a drop-off barrel on a hopper at the exit, a
+    smithing + crafting + barrel wall on the east wall, a polished blackstone
+    bench on the west wall, an armour stand, and a blackstone surround with
+    crying obsidian keystones on the two z 10 side windows. Nothing at z <= 8
+    is touched. Returns the key points (design frame via P)."""
+    x0, x1 = PORTAL_X
+    z = PORTAL_Z
+    top = PORTAL_BOTTOM + PORTAL_FRAME_H - 1
+    for x in range(x0, x1 + 1):                          # frame + portal, plane along x
+        for y in range(PORTAL_BOTTOM, top + 1):
+            edge = x in (x0, x1) or y in (PORTAL_BOTTOM, top)
+            w.put(*P(x, y, z), 'obsidian' if edge else 'nether_portal', axis='x')
+    for x in range(x0, x1 + 1):                          # thresholds (floor top row)
+        for tz in (z - 1, z + 1):
+            w.put(*P(x, THRESHOLD_Y, tz), THRESHOLD)
+    bx, bz = DROP_BARREL
+    w.put(*P(bx, 0, bz), 'barrel')                       # drop-off barrel on a sunk hopper
+    w.put(*P(bx, DROP_HOPPER_Y, bz), 'hopper', facing='-x')
+    cx, cz = DROP_CHEST
+    w.put(*P(cx, DROP_HOPPER_Y, cz), 'chest', facing='+z')
+    for x, tz, name in SMITH_WALL:                       # smithing + crafting wall (east)
+        w.put(*P(x, 0, tz), name)
+    w.put(*P(SMITH_BARREL_UP[0], 1, SMITH_BARREL_UP[1]), 'barrel')
+    w.put(*P(ARMOUR_STAND[0], 0, ARMOUR_STAND[1]), 'armor_stand', facing='-z')
+    for x, tz in BENCH_PORTAL:                           # blackstone bench (west)
+        w.put(*P(x, 0, tz), 'polished_blackstone_stairs', facing='-x')
+    for xs in (BLD_X0, BLD_X1):                          # window surround + keystone
+        for y in range(0, 4):
+            for dz in (-1, 1):
+                if y in GROUND_WIN_Y or y in (0, 3):
+                    w.put(*P(xs, y, WIN_PORTAL_Z + dz), THRESHOLD)
+        w.put(*P(xs, 0, WIN_PORTAL_Z), THRESHOLD)
+        w.put(*P(xs, 3, WIN_PORTAL_Z), 'crying_obsidian')
+    return dict(frame=(x0, PORTAL_BOTTOM, z, x1, top), portal=((x0 + 1, 0, z), (x1 - 1, 2, z)),
+                barrel=(bx, 0, bz), hopper=(bx, DROP_HOPPER_Y, bz), chest=(cx, DROP_HOPPER_Y, cz),
+                smith=SMITH_WALL, stand=ARMOUR_STAND, bench=BENCH_PORTAL)
 
 
 def _hipped(w, P, x0, x1, z0, z1, y, over):
