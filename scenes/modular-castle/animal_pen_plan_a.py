@@ -24,7 +24,7 @@ PEN_X = (4, 12)             # pen interior, 9 wide: usable lx 2..13 minus spur, 
 PENS = [('chicken', 6, 7), ('sheep', 14, 11), ('cow', 26, 8), ('cow', 35, 10)]
 CHICKENS = 12               # chickens kept roomy (~3.9 blocks each), below the 15 the floor minimum would allow (CHOSEN)
 X_MIN_DRAW = -4             # drawn lx range (CHOSEN, as the current plan)
-OLD_TOTAL = 76              # previous round, for the caption (USER-visible history)
+OLD_TOTAL = 73              # previous round, for the caption (USER-visible history)
 
 
 def build():
@@ -33,7 +33,7 @@ def build():
     lay.lane(USABLE)
     plot_basics(lay)
     for key, z0, rows in PENS:
-        lay.pen(key, (PEN_X[0], PEN_X[1], z0, z0 + rows - 1), gate=('w', 1), shade=(key != 'chicken'), n=CHICKENS if key == 'chicken' else None)
+        lay.pen(key, (PEN_X[0], PEN_X[1], z0, z0 + rows - 1), gate=('w', 0), vest=True, shade=(key != 'chicken'), n=CHICKENS if key == 'chicken' else None)
     return lay
 
 
@@ -43,10 +43,15 @@ def labels(lay):
         labs.append(lay.label_pen(p, '', side='left'))
     p1 = lay.pens[0]
     labs += [
-        L('Keeper spur, 1 wide: one 1-wide gate per pen opens onto it', lay.pt(SPUR_X, 1, 24), side='right'),
+        L('Keeper spur, 1 wide: each pen has a double-gate airlock off it', lay.pt(SPUR_X, 1, 24), side='right'),
         L('Entry lane, 2 wide (lz 3..4), under the main gate', lay.pt(5, 1, 3.5), side='right'),
         L('Chicken coop: raised spruce hen house on stilts, slab step, 2 nest hoppers feeding an egg chest, 2 perches, seed feeder, large dust bath', lay.pt(6, 4, 9), side='right'),
-        L('Pen gate (1-wide fence gate on the spur side, every pen)', lay.pt(3, 2, p1['box'][2] + 1), side='right'),
+        L('Double-gate airlock: close the outer gate before opening the inner', lay.pt(5, 2, p1['box'][2] + 0.5), side='right'),
+        L('Outer pen gate from the spur (every pen); inner gate is offset in the vestibule south wall', lay.pt(3, 2, p1['box'][2] + 0.5), side='right'),
+        L('Double-gate airlock: close the outer gate before opening the inner', lay.pt(5, 2, lay.pens[1]['box'][2] + 0.5), side='right'),
+        L('Double-gate airlock: close the outer gate before opening the inner', lay.pt(5, 2, lay.pens[2]['box'][2] + 0.5), side='right'),
+        L('Double-gate airlock: close the outer gate before opening the inner', lay.pt(5, 2, lay.pens[3]['box'][2] + 0.5), side='right'),
+        L('Main-gate airlock: 2nd 2-wide gate; keep the main gate shut while this one is open', lay.pt(AIRLOCK_X, 2, 4), side='right'),
         L('Water trough: 2 water cauldrons (every pen)', lay.pt(p1['box'][1] - 0.5, 2, p1['box'][2]), side='right'),
         L('Lantern on fence post (2 per pen)', lay.pt(13, 3.2, p1['box'][2] - 1), side='left'),
         L('Seam tower (west)', lay.pt(-2, TOWER_H, 15.5), side='right'),
@@ -69,7 +74,7 @@ def main():
             f'paste corner {PASTE[0]}, {PASTE[1]}, {PASTE[2]}; walk Y {WALK_Y}. North (gate) at the bottom, east on the left.\n'
             f'Total animals {tot} ({cnt}; was {OLD_TOTAL}). Everything stands inside the usable box lx 2..13, lz 2..45; the 2-block border around the plot stays clear (gravel). Plot area required: 1x3 chunks = {PLOT_BLOCKS} blocks (pen floor {area}). '
             f'The 24-mob cramming rule is stated below.\n' + CRAMMING +
-            ' Start species are sheep, cows and chickens only (no pigs, horses or llamas): other animals come later in a ward 3 expansion. Every fence is 1.5-high oak.')
+            ' Start species are sheep, cows and chickens only (no pigs, horses or llamas): other animals come later in a ward 3 expansion. Every fence and gate is 1.5-high oak; each pen has a double-gate airlock (2x1 vestibule in its north-west corner) and the main gate has a second 2-wide gate.')
     do_render(w, labels(lay), 'animal_pen_plan_a', 'Animal pens, option A: flat and dense on the 1x3 west plot', note, guides)
 
 

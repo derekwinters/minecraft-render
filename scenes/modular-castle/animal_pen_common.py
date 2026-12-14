@@ -39,6 +39,7 @@ BORDER = 2                  # clear border around the OUTSIDE of a plot group on
 FENCE_N_Z = 2               # north fence row = first row of the usable box, border lz 0..1 stays clear (USER rule)
 FENCE_E_X = 13              # east fence column = last column of the usable box, border lx 14..15 stays clear (USER rule)
 ENTRY_Z = (3, 4)            # 2-wide entry lane inside the gate, lz 3..4 (CHOSEN, as the old entry lane)
+AIRLOCK_X = 6               # second 2-wide gate column; vestibule lx 7..9 x lz 3..4 between it and the main gate (CHOSEN)
 SERVICE = (10, 12, 3, 4)    # small keeper service spot beside the entry lane, 3 x 2 (CHOSEN)
 SERVICE_ITEMS = {(12, 3): 'water_cauldron', (12, 4): 'water_cauldron', (11, 3): 'barrel', (11, 4): 'chest',
                  (10, 3): 'composter', (10, 4): 'hay_block'}
@@ -107,7 +108,7 @@ class Layout:
             self.tall.add((x, z))
 
     def pen(self, key, box, n=None, gate=None, tall=False, floor='grass_block', kind='open', num=None,
-            blocked=(), trough=True, shade=True, tag='', per=None):
+            blocked=(), trough=True, shade=True, tag='', per=None, vest=False):
         """Add a pen with interior `box` = (x0, x1, z0, z1); fence ring around it. gate = (side, offset)."""
         x0, x1, z0, z1 = box
         sp = SPECIES[key]
@@ -121,6 +122,19 @@ class Layout:
             gx, gz = {'w': (x0 - 1, z0 + off), 'e': (x1 + 1, z0 + off),
                       'n': (x0 + off, z0 - 1), 's': (x0 + off, z1 + 1)}[side]
             self.gate(gx, gz, 'z' if side in 'we' else 'x', tall)
+        vest_cells = vest_walls = ()
+        if vest:    # double-gate airlock in the pen's own north-west corner, outer gate (x0-1, z0) from the spur
+            vest_cells = [(x0, z0), (x0 + 1, z0)]
+            vest_walls = [(x0 + 2, z0), (x0, z0 + 1), (x0 + 2, z0 + 1)]
+            for c in vest_walls:
+                self.fence.add(c)
+            for c in vest_cells:
+                self.floor(c[0], c[1], 'dirt_path')
+            for c in vest_walls:
+                self.floor(c[0], c[1], floor)
+            self.gate(x0 + 1, z0 + 1, 'x', tall)        # inner gate in the south wall, offset from the outer gate
+            self.vest = getattr(self, 'vest', []) + [dict(cells=vest_cells, outer=(x0 - 1, z0), inner=(x0 + 1, z0 + 1))]
+            blocked = tuple(blocked) + tuple(vest_cells) + tuple(vest_walls) + ((x0 + 1, z0 + 1),)
         used = {}
         cells = [(x, z) for x in rng(x0, x1) for z in rng(z0, z1) if (x, z) not in blocked and not self.skip(x, z)]
         for x, z in cells:
@@ -153,7 +167,7 @@ class Layout:
         fl_cells = [c for c in cells if used.get(c) in (None, 'shade', 'under', 'dust')]
         if n is None:           # as many animals as the per-animal floor minimum allows
             n = int(len(fl_cells) // (per or sp['min']))
-        gate_in = (x0, z0 + gate[1]) if gate and gate[0] == 'w' else None
+        gate_in = None
         free = sorted((c for c in cells if c not in used and c != gate_in), key=lambda c: (c[1], c[0]))
         step = len(free) / n
         picks = [free[int(step * k + step / 2)] for k in range(n)]
@@ -297,6 +311,8 @@ def plot_basics(lay):
     lay.fence_line(USABLE[0], FENCE_N_Z, FENCE_E_X, FENCE_N_Z)
     for x in GATE_X:
         lay.gate(x, FENCE_N_Z, 'x')
+    for z in ENTRY_Z:       # second 2-wide gate at the west end of the entry vestibule (main-gate airlock)
+        lay.gate(AIRLOCK_X, z, 'z')
     lay.fence_line(FENCE_E_X, FENCE_N_Z, FENCE_E_X, USABLE[3])
     border_lanes(lay)
     lay.lane(SERVICE, 'gravel')
