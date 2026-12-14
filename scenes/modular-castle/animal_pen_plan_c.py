@@ -18,7 +18,7 @@ from animal_pen_common import do_render, summary, chunk_guides, notch_guides, re
 from animal_pen_plan import CURTAIN_W, SEAM_TOWER, CORNER_TOWER, in_box     # noqa: E402
 
 PLOT_BLOCKS = 2 * 16 * 48   # 2x3 chunks = 1536 blocks (USER)
-OLD_TOTAL = 123              # previous round (caption only)
+OLD_TOTAL = 151              # previous round (caption only)
 OUT_X = (-16, -1)           # outside chunk column lx (X 2624..2639) (USER / MAP)
 X_MIN_DRAW = -20            # drawn lx range (CHOSEN)
 WALL_GATE = (-2, 1, 30, 31)  # NEW 2-wide opening through the 4-thick west curtain, lz 30..31 = Z -178..-177 (CHOSEN, needs a new gate)
@@ -27,9 +27,9 @@ OUT_FENCE_X = -14           # outer pasture fence, first usable column (CHOSEN)
 OUT_LANE_X = -13            # 1-wide pasture lane along the outer fence; pen gates open onto it (CHOSEN)
 OUT_X_PEN = (-11, -4)       # pasture pen interior, 8 wide; ring at lx -12 (lane side) and -3 (wall side) (CHOSEN)
 DRIVE_LANE_Z = (30, 31)     # east-west drive lane from the new wall gate to the pasture lane, and inside to the plot spur (CHOSEN)
-# outside pasture pens: (species, first interior lz, rows); rings at lz 2, 17, 29, 32, 39, 45. Seam tower (lx -4..-3, lz 14..17)
+# outside pasture pens: (species, first interior lz, rows); rings at lz 2, 17, 29, 32, 45. Seam tower (lx -4..-3, lz 14..17)
 # and corner tower (lz 44..45) cut a few cells and close the fence there (MAP)
-OUTSIDE = [('cow', 3, 14), ('sheep', 18, 11), ('sheep', 33, 6), ('sheep', 40, 5)]
+OUTSIDE = [('cow', 3, 14), ('sheep', 18, 11), ('cow', 33, 12)]   # rings at lz 2, 17, 29, 32, 45
 
 
 def solid(x, z):
@@ -43,12 +43,11 @@ def build():
     plot_basics(lay)
     lay.lane((2, 12, DRIVE_LANE_Z[0], DRIVE_LANE_Z[1]))
     # inside pens (plot lx 4..12)
-    lay.pen('pig', (4, 12, 6, 12), gate=('w', 1), num=1)
-    lay.pen('chicken', (4, 12, 14, 21), gate=('w', 1), num=2)
-    lay.pen('cow', (4, 8, 23, 28), gate=('w', 1), num=3, tag='breeding')
-    lay.pen('sheep', (10, 12, 23, 28), gate=('s', 1), num=4, tag='breeding', shade=False)
-    lay.pen('sheep', (4, 8, 33, 44), gate=('w', 1), num=5, tag='breeding', shade=False)
-    lay.pen('sheep', (10, 12, 33, 44), gate=('n', 1), num=6, tag='breeding', shade=False)
+    lay.pen('chicken', (4, 12, 6, 10), gate=('w', 1), num=1, shade=False)       # coop pen by the gate (eggs)
+    lay.pen('sheep', (4, 12, 12, 20), gate=('w', 1), num=2, tag='breeding')
+    lay.pen('cow', (4, 12, 22, 28), gate=('w', 1), num=3, tag='breeding')
+    lay.pen('cow', (4, 8, 33, 44), gate=('w', 1), num=4, tag='breeding', shade=False)
+    lay.pen('sheep', (10, 12, 33, 44), gate=('n', 1), num=5, tag='breeding', shade=False)
     # outside pasture, inside the group's own 2-block outer border
     lay.lane((OUT_LANE_X, OUT_LANE_X, 3, 44))
     lay.lane((OUT_LANE_X, -3, DRIVE_LANE_Z[0], DRIVE_LANE_Z[1]))
@@ -59,7 +58,7 @@ def build():
     lay.fence_line(OUT_FENCE_X, 45, OUT_FENCE_X + 1, 45)
     for i, (key, z0, rows) in enumerate(OUTSIDE):
         lay.pen(key, (OUT_X_PEN[0], OUT_X_PEN[1], z0, z0 + rows - 1), gate=('w', 1),
-                num=7 + i, tag='pasture')
+                num=6 + i, tag='pasture')
     # new gate through the curtain wall (two leaves, drawn as fence gates), connecting the two drive lanes
     for x in (WALL_GATE[0], WALL_GATE[1]):
         for z in DRIVE_LANE_Z:
@@ -78,6 +77,7 @@ def labels(lay):
         side = 'right' if p['tag'] == 'pasture' else 'left'
         labs.append(lay.label_pen(p, extra, side=side))
     labs += [
+        L('Chicken coop: raised spruce hen house on stilts, slab step, 2 nest hoppers feeding an egg chest, perch, seed feeder, dust bath', lay.pt(6, 4, 9), side='left'),
         L('NEW 2-wide gate through the west curtain wall (needs a gatehouse or portcullis; wall opening 4 deep)', lay.pt(-0.5, 2, 30.5), side='right'),
         L('Pasture drive lane, 2 wide, from the new gate west to the pasture lane', lay.pt(-8, 1, 30.5), side='right'),
         L('Pasture lane, 1 wide: every pasture gate opens onto it', lay.pt(-13, 1, 22), side='right'),
@@ -113,9 +113,9 @@ def main():
     bc = nm([p for p in lay.pens if p['tag'] == 'breeding'])
     note = (f'Option C, 2x3 chunks: inside plot {PLOT_CHUNK_X},{PLOT_CHUNK_Z} (X {WORLD_X0}..{WORLD_X0 + 15}) plus outside column {PLOT_CHUNK_X - 1},{PLOT_CHUNK_Z} (X {WORLD_X0 - 16}..{WORLD_X0 - 1}), Z {WORLD_Z0}..{WORLD_Z0 + 47}; '
             f'paste corner {PASTE[0]}, {PASTE[1]}, {PASTE[2]}; walk Y {WALK_Y}. North (gate) at the bottom, east on the left.\n'
-            f'Total animals {tot} (was {OLD_TOTAL}): pasture outside the wall {out} ({pc}), inside {tot - out - brd} ({ic}) plus {brd} in {nb} holding/breeding pens ({bc}). Group border: X 2624..2625 west, lz 0..1 north, lz 46..47 south, lx 14..15 east stay clear (gravel); the curtain wall and seam tower stay as they are; pasture usable X 2626..2637. No yard reserve. Plot area required: 2x3 chunks = {PLOT_BLOCKS} blocks.\n' + CRAMMING +
+            f'Total animals {tot} (was {OLD_TOTAL}): pasture outside the wall {out} ({pc}), inside {tot - out - brd} ({ic}) plus {brd} in {nb} holding/breeding pens ({bc}). Group border: X 2624..2625 west, lz 0..1 north, lz 46..47 south, lx 14..15 east stay clear (gravel); the curtain wall and seam tower stay as they are; pasture usable X 2626..2637. Plot area required: 2x3 chunks = {PLOT_BLOCKS} blocks.\n' + CRAMMING +
             ' Defence: this puts the herds outside the curtain wall and needs a new gate in it; the pasture fence is a wooden line mobs can break, '
-            'so light it fully and treat the wall gate as a second entrance. No horses or llamas (horses live at the stable): all pens are sheep, cows, pigs and chickens with 1.5-high oak fences.')
+            'so light it fully and treat the wall gate as a second entrance. start species are sheep, cows and chickens only (other animals later in a ward 3 expansion), all in 1.5-high oak fences.')
     do_render(w, labels(lay), 'animal_pen_plan_c', 'Animal pens, option C: 2x3 with an outside pasture', note, guides)
 
 

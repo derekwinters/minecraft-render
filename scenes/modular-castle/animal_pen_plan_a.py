@@ -20,9 +20,10 @@ SPUR_X = 2                  # 1-wide keeper spur, replaces the 2-wide keeper pat
 PEN_X = (4, 12)             # pen interior, 9 wide: usable lx 2..13 minus spur, west fence lx 3 and east fence lx 13 (CHOSEN)
 # (species, first interior lz, interior rows); fence rows sit between, first at lz 5, last at lz 45 (CHOSEN).
 # Counts are the most each pen holds at its per-animal floor minimum (cramming rule); yard rows now pen floor.
-PENS = [('sheep', 6, 5), ('chicken', 12, 7), ('cow', 20, 8), ('sheep', 29, 8), ('pig', 38, 7)]
+# Start species only: chicken coop pen at the gate (eggs), then sheep, then cows; any later species go in ward 3.
+PENS = [('chicken', 6, 5), ('sheep', 12, 12), ('cow', 25, 9), ('cow', 35, 10)]
 X_MIN_DRAW = -4             # drawn lx range (CHOSEN, as the current plan)
-OLD_TOTAL = 76              # previous round, for the caption (USER-visible history)
+OLD_TOTAL = 83              # previous round, for the caption (USER-visible history)
 
 
 def build():
@@ -31,7 +32,7 @@ def build():
     lay.lane(USABLE)
     plot_basics(lay)
     for key, z0, rows in PENS:
-        lay.pen(key, (PEN_X[0], PEN_X[1], z0, z0 + rows - 1), gate=('w', 1))
+        lay.pen(key, (PEN_X[0], PEN_X[1], z0, z0 + rows - 1), gate=('w', 1), shade=(key != 'chicken'))
     return lay
 
 
@@ -43,6 +44,7 @@ def labels(lay):
     labs += [
         L('Keeper spur, 1 wide: one 1-wide gate per pen opens onto it', lay.pt(SPUR_X, 1, 24), side='right'),
         L('Entry lane, 2 wide (lz 3..4), under the main gate', lay.pt(5, 1, 3.5), side='right'),
+        L('Chicken coop: raised spruce hen house on stilts, slab step, 2 nest hoppers feeding an egg chest, perch, seed feeder, dust bath', lay.pt(6, 4, 9), side='right'),
         L('Pen gate (1-wide fence gate on the spur side, every pen)', lay.pt(3, 2, p1['box'][2] + 1), side='right'),
         L('Water trough: 2 water cauldrons (every pen)', lay.pt(p1['box'][1] - 0.5, 2, p1['box'][2]), side='right'),
         L('Lantern on fence post (2 per pen)', lay.pt(13, 3.2, p1['box'][2] - 1), side='left'),
@@ -64,9 +66,9 @@ def main():
     cnt = ', '.join(f"{SPECIES[p['key']]['name'].lower()} {p['n']}" for p in lay.pens)
     note = (f'Option A, flat and dense, 1x3 plot (chunks {PLOT_CHUNK_X},{PLOT_CHUNK_Z}), X {WORLD_X0}..{WORLD_X0 + 15} Z {WORLD_Z0}..{WORLD_Z0 + 47}; '
             f'paste corner {PASTE[0]}, {PASTE[1]}, {PASTE[2]}; walk Y {WALK_Y}. North (gate) at the bottom, east on the left.\n'
-            f'Total animals {tot} ({cnt}; was {OLD_TOTAL}). Everything stands inside the usable box lx 2..13, lz 2..45; the 2-block border around the plot stays clear (gravel). The yard reserve is gone, its rows are pen floor. Plot area required: 1x3 chunks = {PLOT_BLOCKS} blocks (pen floor {area}). '
+            f'Total animals {tot} ({cnt}; was {OLD_TOTAL}). Everything stands inside the usable box lx 2..13, lz 2..45; the 2-block border around the plot stays clear (gravel). Plot area required: 1x3 chunks = {PLOT_BLOCKS} blocks (pen floor {area}). '
             f'The 24-mob cramming rule is stated below.\n' + CRAMMING +
-            ' No horses or llamas (horses live at the stable): every fence is 1.5-high oak, and the old horse pen is now a sheep pen.')
+            ' Start species are sheep, cows and chickens only (no pigs, horses or llamas): other animals come later in a ward 3 expansion. Every fence is 1.5-high oak.')
     do_render(w, labels(lay), 'animal_pen_plan_a', 'Animal pens, option A: flat and dense on the 1x3 west plot', note, guides)
 
 

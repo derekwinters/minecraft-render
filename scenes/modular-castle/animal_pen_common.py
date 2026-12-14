@@ -41,11 +41,12 @@ Z_MIN, Z_MAX = -6, 51       # drawn lz range (CHOSEN, as the current plan)
 CRAMMING = ('Cramming rule (maxEntityCramming 24): mobs sharing one block-sized volume take damage; every pen is far '
             'below it because each gets at least ~3 blocks (small mobs) or ~5+ blocks (large mobs) of floor.')
 
+# Start species: sheep, cows, chickens only. To add a species later (ward 3 expansion): one SPECIES entry, a feed
+# line in pen_text, and a pen() call; the Layout code needs no other change.
 # species: name, breeding item, size class, min floor blocks per animal (CHOSEN, from the cramming rule), stand-in block
 SPECIES = {
     'cow': dict(name='Cows', item='wheat', min=5, block='cow'),
     'sheep': dict(name='Sheep', item='wheat', min=3, block='sheep'),
-    'pig': dict(name='Pigs', item='carrots/potatoes/beetroot', min=3, block='pig'),
     'chicken': dict(name='Chickens', item='seeds', min=3, block='chicken'),
 }
 
@@ -138,25 +139,9 @@ class Layout:
         if key in ('cow', 'sheep'):
             for x in (fx, fx + 1):
                 mark(x, z1, 'hay_block', 'feed')
-        elif key == 'pig':
-            mark(fx, z1, 'composter', 'feed')
-            for x in (fx + 1, fx + 2):
-                mark(x, z1, TOP['carrot_trough'], 'feed', fl='dirt')
-            for x in (x0 + 1, x0 + 2):
-                for z in (z0 + 2, z0 + 3):
-                    used[(x, z)] = 'mud'
-                    self.floor(x, z, 'mud')
         elif key == 'chicken':
-            for x in (x1 - 1, x1):
-                for z in (z1 - 1, z1):
-                    mark(x, z, 'spruce_planks', 'coop')
-            mark(fx, z1, 'barrel', 'feed')
-            mark(fx + 1, z1, 'hopper', 'feed')
-            for x in (x0 + 1, x0 + 2):
-                for z in (z0 + 2, z0 + 3):
-                    used[(x, z)] = 'dust'
-                    self.floor(x, z, ['gravel', 'coarse_dirt'][(x + z) % 2])
-        fl_cells = [c for c in cells if used.get(c) in (None, 'shade')]
+            self.coop(x0, x1, z0, z1, cells, used, mark)
+        fl_cells = [c for c in cells if used.get(c) in (None, 'shade', 'under', 'dust')]
         if n is None:           # as many animals as the per-animal floor minimum allows
             n = int(len(fl_cells) // (per or sp['min']))
         gate_in = (x0, z0 + gate[1]) if gate and gate[0] == 'w' else None
@@ -178,13 +163,46 @@ class Layout:
                 self.lanterns.append(yx)
         return p
 
+
+    def coop(self, x0, x1, z0, z1, cells, used, mark):
+        """Compact chicken pen furniture (needs interior >= 9 x 5): a raised spruce hen house on stilts in the
+        south-west corner, a slab step on its east side, a nest-box row on its north face (hopper, egg chest,
+        hopper: both hoppers feed the chest), a perch, a seed feeder, water and a dust bath."""
+        cx = range(x0 + 1, x0 + 4)
+        cz = range(z1 - 2, z1 + 1)
+        for x in cx:
+            for z in cz:
+                corner = x in (x0 + 1, x0 + 3) and z in (z1 - 2, z1)
+                if corner:
+                    mark(x, z, 'spruce_fence', 'stilt')
+                    self.put(x, z, 2, 'spruce_fence')
+                else:
+                    used[(x, z)] = 'under'
+                self.put(x, z, 3, 'spruce_planks')      # house body (floor + walls in one drawn block)
+                self.put(x, z, 4, 'spruce_slab')        # roof
+        for z in (z1 - 1, z1):
+            mark(x0 + 4, z, 'spruce_slab', 'ramp')       # slab step up to the pop hole
+            used[(x0 + 4, z)] = 'dust'                   # still walkable floor for the hens
+        mark(x0 + 1, z1 - 3, 'hopper', 'nest')
+        mark(x0 + 2, z1 - 3, 'chest', 'egg chest')
+        mark(x0 + 3, z1 - 3, 'hopper', 'nest')
+        for z in cz:
+            mark(x1 - 2, z, 'spruce_fence', 'perch')     # roost rail posts
+        mark(x1 - 1, z1, 'composter', 'feed')
+        mark(x1, z1, 'barrel', 'feed')
+        for x in (x1 - 1, x1):
+            for z in (z1 - 2, z1 - 1):
+                used[(x, z)] = 'dust'
+                self.floor(x, z, ['gravel', 'coarse_dirt'][(x + z) % 2])
+
     def pen_text(self, p, extra=''):
         sp = SPECIES[p['key']]
         sh = f"oak {p['shade']}x{p['shade']}" if p['shade'] else 'barn roof'
         water = '2 water cauldrons'
+        if p['key'] == 'chicken':
+            sh = 'coop roof + stilts'
         fl = 'grass' if p['grass_like'] else 'floor'
-        feed = {'cow': 'hay', 'sheep': 'hay', 'pig': 'composter + carrot trough',
-                'chicken': 'barrel + hopper (seeds)'}[p['key']]
+        feed = {'cow': 'hay', 'sheep': 'hay', 'chicken': 'composter + barrel (seeds)'}[p['key']]
         return (f"{p['num']}. {sp['name']} x{p['n']}  |  {p['w']}x{p['h']} = {p['area']}  |  {fl} {p['grass']} "
                 f"({p['grass'] / p['n']:.1f} each)  |  water: {water}  |  feed: {feed}  |  shade: {sh}"
                 + (f"  |  {extra}" if extra else ''))
