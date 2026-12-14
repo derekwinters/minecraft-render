@@ -45,6 +45,7 @@ class TestFarmhouse(unittest.TestCase):
     def test_sorter_cells(self):
         for c in self.info['cells']:
             self.assertEqual(len(c['chests']), 7)
+            self.assertEqual(self.m['partition_iz'], 4)
             self.assertEqual(self.cell(c['copper'], 0, self.m['partition_iz']), 'copper_chest')
             self.assertEqual(self.cell(c['copper'], 1, self.m['partition_iz']), 'glass')
             self.assertEqual(self.cell(c['door'], 0, self.m['partition_iz']), 'iron_door')
@@ -55,13 +56,48 @@ class TestFarmhouse(unittest.TestCase):
                 self.assertIsNone(self.cell(ix, 2, iz))
         # the partition and the 2-thick wall close the cells: no air column through them
         for ix in self.m['cell_wall']:
-            for iz in range(self.m['partition_iz'], 10):
+            for iz in range(self.m['partition_iz'], 10):   # cells are 4 x 5 inside
                 self.assertIsNotNone(self.cell(ix, 0, iz))
                 self.assertIsNotNone(self.cell(ix, 3, iz))
         # no opening in the back wall behind the cells
         x0, x1, z0, z1 = self.info['local']['box']
         self.assertTrue(all(self.name(x, y, z1) not in (None, 'glass_pane') for x in range(x0, x1 + 1)
                             for y in range(0, 4)))
+
+    def test_seed_and_tool_store(self):
+        st = self.m['store']
+        for ix, iz, face, item in st['chests'] + [st['tool_chest']]:
+            self.assertEqual(self.cell(ix, 0, iz), 'chest')
+            self.assertEqual(self.cell(ix, 1, iz), 'item_frame')
+        for ix, iz, item in st['barrels']:
+            self.assertEqual(self.cell(ix, 0, iz), 'barrel')
+            self.assertEqual(self.cell(ix, 1, iz), 'item_frame')
+        racks = 0
+        for ix, iz, wall, items in st['racks']:
+            for y in (2, 3):
+                self.assertEqual(self.cell(ix, y, iz), 'item_frame')
+                racks += 1
+        self.assertEqual(racks, 8)
+        # the walk paths stay free: access cells of the copper chests and the iron doors
+        for c in self.info['cells']:
+            for ix in (c['copper'], c['door']):
+                self.assertIsNone(self.cell(ix, 0, self.m['partition_iz'] - 1))
+        self.assertIsNone(self.cell(self.m['door_ix'], 0, 0))
+        self.assertEqual(len(self.info['store']), 5)
+
+    def test_three_beds_and_feed_loft(self):
+        beds = self.m['upper']['beds']
+        self.assertEqual(len(beds), 3)
+        for ix, iz, blk in beds:
+            self.assertEqual(self.cell(ix, self.info['local']['f1'], iz), blk)
+            self.assertEqual(self.cell(ix, self.info['local']['f1'], iz + 1), blk)
+        self.assertEqual(self.cell(*self.m['upper']['guest_chest'][:1], self.info['local']['f1'], self.m['upper']['guest_chest'][1]), 'chest')
+        # the feed store moved to the loft: no hay on the upper floor, labelled barrels in the loft
+        f1, loft = self.info['local']['f1'], self.info['local']['loft']
+        self.assertTrue(all(self.cell(ix, f1, iz) != 'hay_block' for ix in range(10) for iz in range(10)))
+        for ix, iz, item in self.m['loft']['barrels']:
+            self.assertEqual(self.cell(ix, loft, iz), 'barrel')
+            self.assertEqual(self.cell(ix, loft + 1, iz), 'item_frame')
 
     def test_compost_bay(self):
         cp = self.m['compost']
@@ -87,6 +123,18 @@ class TestFarmhouse(unittest.TestCase):
             self.assertLessEqual(m.max[2] - m.min[2], 15)
             self.assertEqual(set(k.split(' ')[0] for k in m.unmapped), {'copper_golem', 'item_frame'})
             self.assertEqual(m.unmapped['copper_golem (an entity, place it by hand)'], 2)
+            self.assertEqual(m.unmapped['item_frame (an entity, place it by hand)'], 34)
+            # playwright-free viewer check: one balanced script, valid embedded data, same block count
+            import json
+            import re
+            with open(os.path.join(d, 'farmhouse_viewer.html')) as fh:
+                h = fh.read()
+            self.assertEqual((h.count('<script'), h.count('</script>')), (1, 1))
+            data = json.loads(re.search(r'const D = (\{.*?\});\n', h, re.S).group(1))
+            self.assertEqual(data['total'], len(m.states))
+            self.assertEqual(len(data['blocks']), 4 * len(m.states))
+            self.assertTrue(all(0 <= data['blocks'][i + 3] < len(data['palette'])
+                                for i in range(0, len(data['blocks']), 4)))
             r2 = FE.export_all(os.path.join(d, 'b'), (167, -10))[0]['model']
             self.assertEqual(r2.min, (167 * 16, 92, -160))
 

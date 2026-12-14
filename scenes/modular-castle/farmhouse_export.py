@@ -71,7 +71,9 @@ LABELS = {
     'wheat_seeds': 'wheat seeds', 'beetroot_seeds': 'beetroot seeds', 'pumpkin_seeds': 'pumpkin and melon seeds',
     'egg': 'eggs', 'feather': 'feathers', 'leather': 'leather', 'wool_white': 'wool (all colours)',
     'raw_meat': 'raw beef, pork, mutton', 'raw_chicken': 'raw chicken and rabbit',
-    'paper': 'spare: catches any new item', 'bone_meal': 'bone meal'}
+    'paper': 'spare: catches any new item', 'bone_meal': 'bone meal',
+    'shears': 'shears',
+    'pickaxe': 'pickaxe', 'axe': 'axe', 'shovel': 'shovel', 'hoe': 'hoe'}
 
 
 def readme(wd, b, model, info, stem, chunk):
@@ -91,10 +93,26 @@ def readme(wd, b, model, info, stem, chunk):
             cell_rows.append(f'| {c["title"]} | X {X(x0 + 1 + ix)}, Z {Z(z0 + 1 + iz)} | {LABELS[item]} |')
     cell_table = '\n'.join(cell_rows)
     alt = ALT_CHUNK
+    n_frames = sum(v for k, v in model.unmapped.items() if k.startswith('item_frame'))
+    n_golems = sum(v for k, v in model.unmapped.items() if k.startswith('copper_golem'))
+    sm = b.m['store']
+    SL = dict(LABELS, potato='seed potatoes')
+    store_rows = '\n'.join(
+        [f'| Seed chest | X {X(x0 + 1 + ix)}, Z {Z(z0 + 1 + iz)} | {SL[item]} |'
+         for ix, iz, _f, item in sm['chests']] +
+        [f'| Seed barrel | X {X(x0 + 1 + ix)}, Z {Z(z0 + 1 + iz)} | {SL[item]} |'
+         for ix, iz, item in sm['barrels']] +
+        [f'| Tool chest | X {X(x0 + 1 + sm["tool_chest"][0])}, Z {Z(z0 + 1 + sm["tool_chest"][1])} | '
+         f'{SL[sm["tool_chest"][3]]}, buckets, spare tools |'] +
+        [f'| Tool rack (2 frames) | X {X(x0 + 1 + ix)}, Z {Z(z0 + 1 + iz)} | {lo}, {hi} |'
+         for ix, iz, _w, (lo, hi) in sm['racks']])
+    feed_rows = '\n'.join(f'| Loft barrel | X {X(x0 + 1 + ix)}, Z {Z(z0 + 1 + iz)} | {LABELS[item]} |'
+                           for ix, iz, item in b.m['loft']['barrels'])
     return f'''# Farmhouse: the keeper's house and the farm store (3D files)
 
 A NEW DESIGN (proposal) in the greymantle ward style: one standalone plot, exactly one chunk,
-for everything that comes off the farms. Front (door) side faces north, like every plot building.
+for everything that comes off the farms: the farm's storage is on the ground floor, the sleeping
+and living rooms are upstairs. Front (door) side faces north, like every plot building.
 
 ## Footprint and where it goes
 
@@ -125,20 +143,24 @@ Minecraft directions: +X east, -Z north, +Z south. The files show the build as i
 
 ## What is inside
 
-Ground floor (10 x 10 inside):
+Ground floor (10 x 10 inside), all storage:
 
-- **Hall** (the 3 rows behind the front door): the farm kitchen corner on the west and front wall
+- **Hall** (the 4 rows behind the front door): the farm kitchen corner on the west and front wall
   (water cauldron sink, crafting table, smoker, furnace, barrel, a spruce-slab counter, the fireplace in
-  the chimney breast) and the **compost bay** on the east: two composters, each with a barrel of
-  surplus crops or seeds on a hopper above it and a hopper under it that points into the one
+  the chimney breast: the hearth) and the **compost bay** on the east: two composters, each with a
+  barrel of surplus crops or seeds on a hopper above it and a hopper under it that points into the one
   **bone meal chest** between them. Farm door in the east wall, ladder to the upper floor and loft.
+- **Seed and tool store**, the hall's back row and east wall: seed chests and barrels with item-frame
+  labels, a tool chest, and four **tool racks**: item frames stacked on the wall (pickaxe, shovel, axe,
+  hoe), nothing to bump into and no anvil.
 - **Two sorting cells** behind the partition (see below): crops and seeds in the west cell,
-  animal products in the east cell. Each has an iron door with a button on each side, one copper
-  golem and 7 labelled chests.
+  animal products in the east cell. Each is 4 x 5 inside with an iron door with a button on each side,
+  one copper golem and 7 labelled chests.
 
-Upper floor: the **keeper's room** (red bed, chest, lectern ledger, loom, bookshelves) in the west half,
-the **feed store** in the east half (hay bales 2 high, 5 barrels: bone meal x2, wheat, carrots, seeds),
-with a door between. **Loft** under the roof: more hay and barrels, a gable window.
+Upper floor (sleeping and living): the **keeper's room** (red bed, the keeper's chest, lectern ledger,
+loom, bookshelves) in the west half and the **guest room** with **two more beds** (blue) and a chest
+between them in the east half, a door between: **three beds**. **Loft**: the **feed store** under the
+roof, hay for the animals and four barrels of bone meal and feed with lid frames, a gable window.
 
 Roof: deepslate-tile low gable along X with a 2-wide ridge. Chimney on the west gable with the style's
 campfire smoke (trapdoor housing). Walls: weathered stone bricks on a cobblestone base, polished
@@ -173,6 +195,13 @@ item frames for the labels.
 |---|---|---|
 {cell_table}
 
+## Seed and tool store, and the feed store
+
+| What | At | Holds / shows |
+|---|---|---|
+{store_rows}
+{feed_rows}
+
 ## Composters and bone meal
 
 Composter column (front wall, x2): barrel -> hopper -> composter -> hopper -> bone meal chest.
@@ -187,10 +216,11 @@ wall; the fireplace (campfire) is in the chimney breast. Smoker and furnace are 
 
 ## Not in the files (place by hand)
 
-- **Copper golems (2)**: entities. Build each from a copper block with a carved pumpkin on top,
+- **Copper golems ({n_golems})**: entities. Build each from a copper block with a carved pumpkin on top,
   inside the cell at the spot marked in the plan (the cell's middle).
-- **Item frames (22)**: entities, listed in the placement note. Hang them where the model shows them
-  and put the item in: one frame per chest, per barrel lid and over each copper chest.
+- **Item frames ({n_frames})**: entities, listed in the placement note. Hang them where the model shows them
+  and put the item in: one frame per chest, per barrel lid, over each copper chest, and two per tool rack
+  (pickaxe, shovel, axe, hoe, shears are the items). Entities in the list: golems and item frames only.
 - The two **cauldrons** export as water cauldrons; the **composters** at level 3 (fill to 8 by use).
 
 ## 1. The browser viewer (no install)

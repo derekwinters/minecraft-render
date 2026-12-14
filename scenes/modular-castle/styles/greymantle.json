@@ -259,7 +259,7 @@
             "left": {"value": [3, 7], "source": "ESTIMATE", "note": "inside rows on the -x wall (upper floor)"},
             "right": {"value": [3, 7], "source": "ESTIMATE", "note": "inside rows on the +x wall (upper floor)"}
           },
-          "partition_iz": {"value": 3, "source": "ESTIMATE", "note": "the wall row that closes the two golem cells; hall = rows 0..2 in front of it"},
+          "partition_iz": {"value": 4, "source": "ESTIMATE", "note": "the wall row that closes the two golem cells; hall = rows 0..3 in front of it (the cells are 4 x 5 inside, the fourth hall row is the seed and tool store)"},
           "cell_wall": {"value": [4, 5], "source": "ESTIMATE", "note": "2-thick wall between the cells (golem_house.md: cells are separated by solid walls)"},
           "ladder": {"value": [9, 2], "source": "ESTIMATE", "note": "(ix, iz) one ladder shaft ground -> upper floor -> loft against the east wall"},
           "hearth_iz": {"value": 1, "source": "ESTIMATE", "note": "campfire nook in the chimney breast (inside column 0)"},
@@ -272,7 +272,16 @@
             "furnace": {"value": [3, 0], "source": "ESTIMATE"},
             "barrel": {"value": [4, 0], "source": "ESTIMATE"},
             "counter": {"value": [[1, 1], [2, 1], [3, 1]], "source": "ESTIMATE", "note": "spruce slab prep counter in front of the crafting table, smoker and furnace"},
-            "lanterns": {"value": [[3, 1], [7, 1]], "source": "ESTIMATE"}
+            "lanterns": {"value": [[3, 1], [7, 1], [5, 2]], "source": "ESTIMATE"}
+          },
+          "store": {
+            "chests": {"value": [[4, 3, "-z", "wheat_seeds"], [5, 3, "-z", "beetroot_seeds"]], "source": "ESTIMATE",
+                       "note": "seed store: (ix, iz, facing, frame item) on the hall side of the 2-thick cell wall; plain chests, the frame above each shows its seed"},
+            "barrels": {"value": [[0, 3, "pumpkin_seeds"], [9, 3, "potato"]], "source": "ESTIMATE",
+                        "note": "seed store: (ix, iz, frame item on the lid): pumpkin and melon seeds, seed potatoes"},
+            "tool_chest": {"value": [9, 0, "-x", "shears"], "source": "ESTIMATE", "note": "tool chest against the east wall (ix, iz, facing, frame item); shears, buckets, spare tools"},
+            "racks": {"value": [[4, 3, "+z", ["pickaxe", "shovel"]], [5, 3, "+z", ["axe", "hoe"]], [0, 3, "-x", ["axe", "shovel"]], [9, 0, "+x", ["hoe", "pickaxe"]]], "source": "ESTIMATE",
+                      "note": "tool racks = item frames stacked on the wall, no solid blocks: (ix, iz, wall the frames hang on, [item at 2 above the floor, item at 3 above]); anvil-free"}
           },
           "compost": {
             "columns": {"value": [6, 8], "source": "ESTIMATE", "note": "inside columns of the two composters on the front wall (row 0)"},
@@ -293,20 +302,19 @@
             "note": "chests are (ix, iz, facing, frame item); the copper input chest sits in the partition at `copper`, the iron door at `door` (golem_house.md rules: at most ~8 target chests per cell, one level, fully walled, nothing solid on a chest). 7 target chests per cell: crops 4 + seeds 3; eggs, feathers, leather, wool + 2 meat + 1 spare that catches new items"
           },
           "upper": {
-            "wall_ix": {"value": 5, "source": "ESTIMATE", "note": "wall between the keeper's room (west) and the feed store (east)"},
+            "wall_ix": {"value": 5, "source": "ESTIMATE", "note": "wall between the keeper's room (west) and the guest room with two beds (east)"},
             "door_iz": {"value": 2, "source": "ESTIMATE"},
-            "bed": {"value": [1, 8], "source": "ESTIMATE", "note": "foot cell, head toward +z against the back wall"},
-            "chest": {"value": [2, 9], "source": "ESTIMATE"},
+            "beds": {"value": [[1, 8, "red_bed"], [6, 8, "blue_bed"], [8, 8, "blue_bed"]], "source": "USER", "note": "THREE beds (the farm design): the keeper's (west room) and two (east room); (ix, iz, block) = foot cell, head toward +z against the back wall"},
+            "chest": {"value": [2, 9], "source": "ESTIMATE", "note": "the keeper's chest"},
+            "guest_chest": {"value": [7, 9], "source": "ESTIMATE", "note": "chest between the two guest beds"},
             "lectern": {"value": [2, 0], "source": "ESTIMATE", "note": "the keeper's ledger, under the front window"},
             "loom": {"value": [3, 0], "source": "ESTIMATE", "note": "for the wool"},
             "bookshelves": {"value": [[0, 4], [0, 5], [0, 6]], "source": "ESTIMATE"},
-            "lamps": {"value": [[2, 5], [7, 3]], "source": "ESTIMATE"},
-            "hay": {"value": [[6, 8, 6, 9]], "source": "ESTIMATE", "note": "(ix0, ix1, iz0, iz1) hay bales 2 high: 6 x 2 x 3 = hay storage in the feed store"},
-            "barrels": {"value": [[9, 4, "bone_meal"], [9, 5, "bone_meal"], [9, 6, "wheat"], [9, 7, "carrot"], [9, 8, "wheat_seeds"]], "source": "ESTIMATE", "note": "(ix, iz, frame item on the lid) bone meal and animal feed"}
+            "lamps": {"value": [[2, 5], [7, 3], [7, 6]], "source": "ESTIMATE"}
           },
           "loft": {
-            "hay": {"value": [[1, 4, 3, 7, 2], [6, 7, 3, 4, 1]], "source": "ESTIMATE", "note": "(ix0, ix1, iz0, iz1, height); cells under the roof stay open"},
-            "barrels": {"value": [[8, 3], [8, 4], [8, 6], [8, 7]], "source": "ESTIMATE"},
+            "hay": {"value": [[1, 4, 3, 7, 2], [6, 7, 3, 4, 1], [6, 7, 6, 7, 1]], "source": "ESTIMATE", "note": "(ix0, ix1, iz0, iz1, height); hay for the animals, cells under the roof stay open"},
+            "barrels": {"value": [[8, 3, "bone_meal"], [8, 4, "bone_meal"], [8, 6, "wheat"], [8, 7, "carrot"]], "source": "ESTIMATE", "note": "the feed store moved up here: (ix, iz, frame item on the lid) bone meal and animal feed"},
             "windows": {"value": [4, 5], "source": "ESTIMATE", "note": "inside rows of the gable window in the east wall"},
             "lamp": {"value": [5, 4], "source": "ESTIMATE", "note": "(ix, iz) lantern hung from the roof"}
           }
