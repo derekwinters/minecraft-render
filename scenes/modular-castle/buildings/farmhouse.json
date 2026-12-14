@@ -12,7 +12,44 @@
   "type": "farmhouse",
   "title": "Farmhouse",
   "form": "farmhouse_keeper",
-  "colourway": {"value": "light", "source": "PROPOSAL", "note": "accents: polished diorite door surrounds, deepslate brick sills"},
+  "colourway": {
+    "value": "light",
+    "source": "PROPOSAL",
+    "note": "the light colourway's accent families are replaced by this building's own 'accents' below (warm style); before: polished diorite door surrounds, deepslate brick sills"
+  },
   "measurements": {},
-  "roles": {}
+  "roles": {
+    "wall": "oak_planks",
+    "floor": "spruce_planks",
+    "band": "spruce_log",
+    "feature": "stripped_spruce_log",
+    "roof": "dark_oak_planks",
+    "roof_stairs": "dark_oak_stairs",
+    "trim_slab": "brick_slab",
+    "chimney_trapdoor": "spruce_trapdoor",
+    "frame_post": "spruce_log",
+    "frame_plate": "spruce_log",
+    "chimney_masonry": "bricks",
+    "chimney_cap": "brick_slab",
+    "shutter": "spruce_trapdoor",
+    "flower_pot_plant": "red_tulip"
+  },
+  "accents": {
+    "accent_a": {
+      "full": "stripped_spruce_log",
+      "stairs": "spruce_stairs",
+      "slab": "spruce_slab",
+      "name": "stripped spruce logs",
+      "short": "stripped spruce"
+    },
+    "accent_b": {
+      "full": "spruce_planks",
+      "stairs": "spruce_stairs",
+      "slab": "spruce_slab",
+      "name": "spruce planks",
+      "short": "spruce plank"
+    }
+  },
+  "_roles": "WARM STYLE (USER request: 'a little more welcoming ... too many buildings feel industrial with the stone and deep slate'; block choices PROPOSAL): a half-timbered farmhouse. Oak-plank infill in a spruce-log frame (corner posts, wall plate and the band at the upper floor line) on the cobblestone base course, a dark-oak shingle roof, a red-brick chimney breast and stack with a brick cap, spruce plank floors, spruce shutters beside the windows and potted tulips by the front door. Style only: no measurement, opening or functional block changes. frame_post, frame_plate, chimney_masonry, chimney_cap, shutter and flower_pot_plant are building-only roles read by farmhouse_decor.py (leave one out to switch that piece off). Plain 'wall' is no longer stone bricks, so the style's stone weathering does not touch it.",
+  "_accents": "this building's own accent families (castlekit Roles `accents`), replacing the colourway's: door surrounds and the lintels in stripped spruce (A), window sills in spruce planks (B)"
 }
