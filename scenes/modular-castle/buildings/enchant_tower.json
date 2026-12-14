@@ -1,0 +1,21 @@
+{
+  "_about": [
+    "The v10 ward's enchanting bell tower: option J of the enchant-tower thread on the",
+    "11 x 11 octagon (enchant_tower_j11), on plot (1, 3). Values left out come from the",
+    "style's enchanting_bell_tower defaults. The tower's own accent set (amethyst,",
+    "purple glass, a dark oak ceiling and slabs, diorite wall posts) is set in roles."
+  ],
+  "type": "tower",
+  "title": "Enchanting bell tower (J, 11 x 11)",
+  "form": "enchanting_bell_tower",
+  "colourway": {"value": "light", "source": "CODE", "note": "vision.py CW['enchant'] is '-'; the tower names its accents itself: polished diorite as accent A"},
+  "measurements": {},
+  "roles": {
+    "amethyst": "amethyst_block",
+    "amethyst_cluster": "amethyst_cluster",
+    "purple_glass": "purple_stained_glass",
+    "ceiling": "dark_oak_planks",
+    "timber_slab_dark": "dark_oak_slab",
+    "post_wall": "diorite_wall"
+  }
+}
