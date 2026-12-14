@@ -74,7 +74,8 @@ D1_PALETTE = dict(           # PROPOSAL (the baseline; USER liked it as "design 
     roof=('dark_oak_stairs', 'dark_oak_planks', 'dark_oak_slab'),   # stairs, ridge, dormer cap
     porch_roof='dark_oak_stairs',
     porch_deck='birch_planks',
-    posts='stripped_birch_log',            # porch posts
+    posts='birch_fence',                   # porch posts: stacked fence blocks (USER: "fence
+                                           # posts stacked for the porch instead of stripped logs")
     railings='oak_fence',                  # porch rails and the picket fence along the lane
     steps='oak_stairs',                    # porch steps and the two rockers
     shutters='oak_trapdoor',
@@ -160,9 +161,10 @@ def design1(c, palette=None, title=D1_TITLE, materials=D1_MATERIALS, fence=None)
     px0, px1, pz0, pz1 = D1_PORCH
     for x, z in rect_cells(*D1_PORCH):
         c.put(x, 0, z, M['deck'])
-    for x in D1_PORCH_POSTS:
+    post_kw = {} if M['porch_post'].endswith('_fence') else dict(axis='y')
+    for x in D1_PORCH_POSTS:                             # a stack of fences (or a log column)
         for y in range(1, D1_PORCH_EAVE):
-            c.put(x, y, pz0, M['porch_post'], axis='y')
+            c.put(x, y, pz0, M['porch_post'], **post_kw)
     for x in range(px0, px1 + 1):
         if x not in D1_PORCH_POSTS and x not in D1_STEPS:
             c.put(x, F, pz0, M['rail'])

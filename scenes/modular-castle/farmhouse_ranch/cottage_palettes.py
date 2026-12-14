@@ -51,49 +51,51 @@ OPTIONS = {
     # PROPOSAL (baseline, design 1 as shown): spruce board-and-batten, dark-oak roof
     'base': ('Original: spruce and dark oak', P(), [
         'Walls: spruce boards, stripped-spruce battens and trim',
-        'Roof: dark oak; porch: birch deck and posts, oak rails',
+        'Roof: dark oak; porch: birch deck, birch fence posts, oak rails',
         'Mud-brick plinth; oak shutters, dark-oak door']),
-    # PROPOSAL A: the classic white farmhouse
+    # PROPOSAL A: the classic white farmhouse, in pale oak (USER: "Pale oak would be better
+    # for the white farmhouse")
     'a': ('A: White farmhouse', P(
-        walls='calcite', battens='white_concrete', trim='white_concrete', plinth='bricks',
+        walls='pale_oak_planks', battens='stripped_pale_oak_log',
+        trim='stripped_pale_oak_log', plinth='bricks',
         roof=('dark_oak_stairs', 'dark_oak_planks', 'dark_oak_slab'),
-        porch_roof='dark_oak_stairs', porch_deck='spruce_planks', posts='white_concrete',
-        railings='birch_fence', steps='spruce_stairs', shutters='oxidized_copper_trapdoor',
-        door='dark_oak_door', window_frame='birch_slab', chimney='bricks'), [
-        'Walls: calcite boards, white battens and corner trim',
-        'Roof: dark oak; porch: spruce deck, white posts, birch rails',
+        porch_roof='dark_oak_stairs', porch_deck='spruce_planks', posts='pale_oak_fence',
+        railings='pale_oak_fence', steps='spruce_stairs', shutters='oxidized_copper_trapdoor',
+        door='dark_oak_door', window_frame='pale_oak_slab', chimney='bricks'), [
+        'Walls: pale oak boards, stripped pale-oak battens and trim',
+        'Roof: dark oak; porch: spruce deck, pale oak fence posts and rails',
         'Red-brick plinth and chimney; green shutters, dark door']),
     # PROPOSAL B: a red barn-style cottage with white trim
     'b': ('B: Red barn', P(
         walls='red_terracotta', battens='mangrove_planks', trim='stripped_birch_log',
         plinth='mud_bricks', roof=('dark_oak_stairs', 'dark_oak_planks', 'dark_oak_slab'),
-        porch_roof='dark_oak_stairs', porch_deck='spruce_planks', posts='stripped_birch_log',
+        porch_roof='dark_oak_stairs', porch_deck='spruce_planks', posts='birch_fence',
         railings='birch_fence', steps='spruce_stairs', shutters='pale_oak_trapdoor',
         door='pale_oak_door', window_frame='birch_slab', chimney='bricks'), [
         'Walls: red terracotta, darker mangrove battens, white birch trim',
-        'Roof: dark oak; porch: spruce deck, birch posts and rails',
+        'Roof: dark oak; porch: spruce deck, birch fence posts and rails',
         'Mud-brick plinth; white (pale-oak) shutters and door']),
     # PROPOSAL C: warm honey oak with a red mangrove roof and spruce trim
     'c': ('C: Honey oak', P(
         walls='oak_planks', battens='stripped_oak_log', trim='stripped_spruce_log',
         plinth='packed_mud',
         roof=('mangrove_stairs', 'mangrove_planks', 'mangrove_slab'),
-        porch_roof='mangrove_stairs', porch_deck='spruce_planks', posts='stripped_spruce_log',
+        porch_roof='mangrove_stairs', porch_deck='spruce_planks', posts='spruce_fence',
         railings='spruce_fence', steps='spruce_stairs', shutters='spruce_trapdoor',
         door='spruce_door', window_frame='spruce_slab', chimney='bricks'), [
         'Walls: oak boards, stripped-oak battens, stripped-spruce trim',
-        'Roof: mangrove (red); porch: spruce deck, posts and rails',
+        'Roof: mangrove (red); porch: spruce deck, spruce fence posts and rails',
         'Packed-mud plinth; spruce shutters and door']),
     # PROPOSAL D: a soft-colour cottage, dusty blue with cream trim
     'd': ('D: Dusty blue cottage', P(
         walls='light_blue_terracotta', battens='light_blue_terracotta',
         trim='stripped_birch_log', plinth='bricks',
         roof=('spruce_stairs', 'spruce_planks', 'spruce_slab'),
-        porch_roof='spruce_stairs', porch_deck='birch_planks', posts='stripped_birch_log',
+        porch_roof='spruce_stairs', porch_deck='birch_planks', posts='birch_fence',
         railings='birch_fence', steps='oak_stairs', shutters='pale_oak_trapdoor',
         door='oak_door', window_frame='birch_slab', chimney='bricks'), [
         'Walls: light-blue terracotta, cream birch trim and girt',
-        'Roof: spruce; porch: birch deck, posts and rails',
+        'Roof: spruce; porch: birch deck, birch fence posts and rails',
         'Red-brick plinth and chimney; cream shutters, oak door']),
 }
 
@@ -124,7 +126,7 @@ def labels(key, info, Q, Y):
         L('Trim: corner posts and the girt at the upper floor', Q(4, 10.5, S.D1_GIRT_Y + 0.5),
           'left'),
         L(f'Plinth: {pal["plinth"].replace("_", " ")}', Q(3.05, 11, 0.4), 'left'),
-        L('Porch: ' + roof.split('porch: ')[1], Q(6, 4.5, 1.2), 'right'),
+        L('Porch: ' + roof.split('porch: ')[1], Q(6, 4, 1.6), 'right'),
         L(f'Shutters: {pal["shutters"].replace("_", " ")}', Q(4, 5.4, 2.5), 'right'),
         L(f'Door: {pal["door"].replace("_", " ")}', Q(dx, dz - 0.4, 2.0), 'right'),
         L(f'Chimney: {pal["chimney"]}', Q(hx, hz, st - 1.5), 'right'),
