@@ -54,6 +54,7 @@ NAME = {
     'stable': 'Stable', 'stonemason': 'Stonemason', 'kitchen_house': 'Kitchen',
     'tall_tower_house': 'Tall tower house', 'open_plot': 'Free plot',
     'animal_farm': 'Animal pen', 'food_farm': 'Food farm', 'farmhouse': 'Farmhouse',
+    'lava_house': 'Lava house', 'enchant_tower': 'Enchanting tower', 'enchant': 'Enchanting tower',
 }
 TOWER_NAME = {'corner_fl': 'NW corner tower', 'corner_fr': 'NE corner tower',
               'corner_br': 'SE corner tower', 'corner_bl': 'SW corner tower',
@@ -200,10 +201,10 @@ def main():
             guides.append(((0, gy, lz), (X_HI - X_LO + 1, gy, lz)))
 
     free = [f'{r[0]} {chunk_text(r[2])}' for r in plot_rows if r[3]['spec'] == 'open_plot']
-    note = (f'Read from wards/v10_ward.json + branch overlays (as ward_map.py; enchant tower unplaced). '
+    note = (f'Read from wards/v10_ward.json + branch overlays (as ward_map.py). '
             f'Curtain ring X {rb[0]}..{rb[1]} Z {rb[2]}..{rb[3]}; plot grid X {grid_w[0]}..{grid_w[1]} '
             f'Z {grid_w[2]}..{grid_w[3]}; walk Y {geo.w["walk_y"]}, pad Y {geo.w["walk_y"] - 1}.\n'
-            f'Free plots: {", ".join(free)}. Pads = usable area of each module; dashed lines = chunk '
+            f'Free plots: {", ".join(free) or "none"}. Pads = usable area of each module; dashed lines = chunk '
             f'lines (each plot is one chunk). North (gate) at the bottom, east on the left.')
     os.makedirs('out', exist_ok=True)
     render(w, ortho('top'), 'out/ward_plan_top.png', title='Greymantle ward: top-down map', note=note,
