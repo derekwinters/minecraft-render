@@ -198,3 +198,20 @@ STAIRS_FOR.update({'polished_diorite': 'polished_diorite_stairs',
 
 # natural deepslate (no stair variant in vanilla)
 block('deepslate', {'side': T.deepslate_side, 'top': T.deepslate_top})
+
+# --------------------------------------------------------------- aged copper
+for _stage in ('weathered', 'oxidized'):
+    _door = getattr(T, f'{_stage}_copper_door')
+    block(f'{_stage}_copper_grate', getattr(T, f'{_stage}_copper_grate'), opaque=False)
+    block(f'{_stage}_copper_door', {'lower': lower(_door), 'upper': upper(_door),
+                                    'side': lower(_door)}, shape='door', opaque=False)
+    block(f'{_stage}_lightning_rod', getattr(T, f'{_stage}_lightning_rod'), shape='rod',
+          opaque=False)
+block('lightning_rod', T.lightning_rod, shape='rod', opaque=False)
+
+# --------------------------------------------------------------- obsidian / gems / tiles
+block('obsidian', T.obsidian)
+block('crying_obsidian', T.crying_obsidian, emissive=0.22, glow=(170, 80, 255))
+block('emerald_block', T.emerald_block)
+block('lapis_block', T.lapis_block)
+block('cracked_deepslate_tiles', T.cracked_deepslate_tiles)
