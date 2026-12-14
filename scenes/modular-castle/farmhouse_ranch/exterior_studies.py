@@ -74,8 +74,10 @@ D1_PALETTE = dict(           # PROPOSAL (the baseline; USER liked it as "design 
     roof=('dark_oak_stairs', 'dark_oak_planks', 'dark_oak_slab'),   # stairs, ridge, dormer cap
     porch_roof='dark_oak_stairs',
     porch_deck='birch_planks',
-    posts='birch_fence',                   # porch posts: stacked fence blocks (USER: "fence
-                                           # posts stacked for the porch instead of stripped logs")
+    posts='oak_fence',                     # porch posts: stacked fence blocks (USER: "fence
+                                           # posts stacked for the porch instead of stripped logs";
+                                           # oak to match the oak railings, USER: "Original porch
+                                           # posts should match its other color")
     railings='oak_fence',                  # porch rails and the picket fence along the lane
     steps='oak_stairs',                    # porch steps and the two rockers
     shutters='oak_trapdoor',
@@ -100,7 +102,7 @@ def d1_materials(P):
 
 D1_M = d1_materials(D1_PALETTE)
 D1_TITLE = 'Design 1: dormer cottage (1.5 storeys)'
-D1_MATERIALS = 'Spruce board-and-batten, birch porch, dark-oak roof'
+D1_MATERIALS = 'Spruce board-and-batten, birch deck, oak porch fence, dark-oak roof'
 
 
 def design1(c, palette=None, title=D1_TITLE, materials=D1_MATERIALS, fence=None):

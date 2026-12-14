@@ -57,7 +57,7 @@ def labels(key, info, Q, Y):
             L('Spruce board-and-batten walls (stripped-spruce battens)', Q(4, 8, 3.0), 'left'),
             L('Stripped-spruce girt at the upper floor', Q(4, 10.5, S.D1_GIRT_Y + 0.5), 'left'),
             L('Mud-brick plinth, one step up', Q(4, 11, 0.5), 'left'),
-            L('Full-width front porch, 2 deep: birch deck and posts', Q(6, 4.5, 1.2), 'right'),
+            L('Full-width front porch, 2 deep: birch deck, oak fence posts', Q(6, 4.5, 1.2), 'right'),
             L('Shed porch roof, lanterns, two rockers', Q(9, 4, S.D1_PORCH_EAVE + 0.6), 'right'),
             L('Dark-oak door, oak shutters', Q(dx, dz - 0.4, 2.0), 'right'),
             L('Brick chimney', Q(hx, hz, st - 1.5), 'right'),

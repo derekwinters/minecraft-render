@@ -51,7 +51,7 @@ OPTIONS = {
     # PROPOSAL (baseline, design 1 as shown): spruce board-and-batten, dark-oak roof
     'base': ('Original: spruce and dark oak', P(), [
         'Walls: spruce boards, stripped-spruce battens and trim',
-        'Roof: dark oak; porch: birch deck, birch fence posts, oak rails',
+        'Roof: dark oak; porch: birch deck, oak fence posts and rails',
         'Mud-brick plinth; oak shutters, dark-oak door']),
     # PROPOSAL A: the classic white farmhouse, in pale oak (USER: "Pale oak would be better
     # for the white farmhouse")
