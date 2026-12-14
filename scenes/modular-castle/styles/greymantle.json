@@ -264,6 +264,55 @@
           }
         }
       }
+    },
+    "lumber_store": {
+      "default": "logging_hut",
+      "options": {
+        "logging_hut": {
+          "_note": "NEW DESIGN (proposal): logging hut and lumber store on one 16 x 16 plot module, module frame (x, z from the module's -x / -z corner, y 0 = walking level). Standalone: every ward plot is taken, so it has no placement in wards/v10_ward.json yet.",
+          "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border); the hut and its yards stay inside it"},
+          "body_x": {"value": [2, 10], "source": "PROPOSAL", "note": "hut 9 wide; x 11..13 is the east lean-to log yard"},
+          "body_z": {"value": [2, 10], "source": "PROPOSAL", "note": "hut 9 deep (odd: the ridge sits on the centre row z 6); z 11..13 is the front yard"},
+          "yard": {
+            "depth_x": {"value": 3, "source": "PROPOSAL", "note": "east lean-to is 3 wide (x 11..13)"},
+            "depth_z": {"value": 3, "source": "PROPOSAL", "note": "front yard is 3 deep (z 11..13)"},
+            "stack_len": {"value": 2, "source": "PROPOSAL", "note": "log stacks 2 long (x 12..13) beside a 1-wide aisle"}
+          },
+          "wall_top": {"value": 5, "source": "PROPOSAL", "note": "base course y 0, walls y 1..5, like the armory"},
+          "woods": {"value": ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry"], "source": "PROPOSAL", "note": "7 wood types, one bay and one log stack each, in this order from the west/north"},
+          "front_door": {"value": 6, "source": "PROPOSAL", "note": "single door centred on the 9-wide hut"},
+          "loading_door": {"value": 5, "source": "PROPOSAL", "note": "east double door at z 5..6 onto the log yard aisle"},
+          "front_windows": {"value": [4, 8], "source": "PROPOSAL", "note": "glass panes y 2..3 in the front wall"},
+          "side_windows": {"value": [7], "source": "PROPOSAL", "note": "glass panes y 2..3 in the west wall"},
+          "beams": {"value": [4, 6, 8], "source": "PROPOSAL", "note": "spruce tie beams at y 5 with a lantern hanging from the ridge-row of each"},
+          "sawmill": {
+            "stonecutters": {"value": [4, 5], "source": "PROPOSAL", "note": "stonecutters = the saws (z, west wall)"},
+            "crafting": {"value": 6, "source": "PROPOSAL"},
+            "grindstone": {"value": 7, "source": "PROPOSAL", "note": "sharpens axes and saw blades"},
+            "fletching": {"value": 8, "source": "PROPOSAL", "note": "handles and sticks"},
+            "offcuts": {"value": 9, "source": "PROPOSAL", "note": "barrel stack of offcuts / sawdust"}
+          },
+          "pallets": {"value": [[4, "spruce", 3], [7, "birch", 2], [8, "dark_oak", 3]], "source": "PROPOSAL", "note": "(z, wood, height) plank pallets on the east wall inside; z 5..6 stays clear for the loading door"},
+          "axe_rack": {"value": [3, 4, 5], "source": "PROPOSAL", "note": "item-frame columns on the inside of the front wall, 2 axes each (y 2 and 3)"},
+          "armor_stands": {"value": [[4, 9, "+z"]], "source": "PROPOSAL", "note": "(x, z, facing) lumberjack's kit on a stand under the rack"},
+          "lectern": {"value": [7, 9], "source": "PROPOSAL", "note": "(x, z) tally book beside the door"},
+          "bench": {"value": [4, 5, 6], "source": "PROPOSAL", "note": "planing bench: stripped log along x"},
+          "bench_z": {"value": 6, "source": "PROPOSAL"},
+          "stack_z0": {"value": 4, "source": "PROPOSAL", "note": "first log stack row; 7 rows z 4..10 beside the hut's east wall"},
+          "stack_heights": {"value": [3, 3, 3, 2, 3, 2, 3], "source": "PROPOSAL", "note": "stack heights in logs, uneven like a real yard"},
+          "cart": {"value": [12, 11], "source": "PROPOSAL", "note": "(x, z) corner of the 2 x 3 hand cart in the cart bay, at the south end of the aisle"},
+          "chopping_blocks": {"value": [[3, 12], [5, 12]], "source": "PROPOSAL"},
+          "stripped_offcuts": {"value": [[4, 13], [2, 12]], "source": "PROPOSAL"},
+          "sawbuck": {
+            "posts": {"value": [8, 10], "source": "PROPOSAL", "note": "x of the two trestle ends"},
+            "z": {"value": 12, "source": "PROPOSAL", "note": "two rows z 12 and 13"},
+            "log": {"value": "oak_log", "source": "PROPOSAL"},
+            "stripped": {"value": "stripped_spruce_log", "source": "PROPOSAL", "note": "the row already stripped"}
+          },
+          "water": {"value": [2, 11], "source": "PROPOSAL", "note": "fire-safety water cauldron"},
+          "lamps": {"value": [[2, 13], [7, 13]], "source": "PROPOSAL", "note": "lantern posts (x, z)"}
+        }
+      }
     }
   }
 }
