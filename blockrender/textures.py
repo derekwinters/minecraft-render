@@ -2557,6 +2557,11 @@ def cherry_planks():
     return done(planks((228, 180, 174), (176, 120, 118), rng_for('cherry')))
 
 
+def mangrove_planks():
+    """Deep red-brown planks."""
+    return done(planks((122, 56, 50), (78, 32, 30), rng_for('mangrove')))
+
+
 def sulfur_bricks():
     """Approximation of the modded/new sulfur bricks: mustard-yellow bricks."""
     return done(bricks((204, 176, 46), (140, 116, 26), rng_for('sulfur_bricks'),
