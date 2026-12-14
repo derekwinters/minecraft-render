@@ -36,6 +36,9 @@ class TestLayers(unittest.TestCase):
     def test_stable_identical_to_vision(self):
         self._identical('stable', 548)
 
+    def test_stonemason_identical_to_vision(self):
+        self._identical('stonemason', 2290, 2178)
+
     def test_ring_identical_to_vision(self):
         # pads 8132, curtain 5900, gatehouse in the ward 1112, seams 257, corners 610
         self._identical('ring', 8132, 5900, 1112, 257, 610, 18355)
@@ -46,11 +49,14 @@ class TestLayers(unittest.TestCase):
     def test_hall_identical_to_kit(self):
         self._identical('hall', 866)
 
+    def test_enchant_tower_identical_to_old_script(self):
+        self._identical('enchant', 1995, 20156)
+
     def test_plots_identical_to_vision(self):
         self._identical('plots', 280, 27, 30, 26)
 
     def test_ward_identical_to_vision(self):
-        self._identical('ward', 1703, 548, 280, 68, 20738)   # less the open plot the lava house replaces
+        self._identical('ward', 1703, 789, 1995, 548, 2178, 280, 68, 25034)   # less the open plot the lava house replaces
 
     def test_module_export_unchanged(self):
         import contextlib
@@ -74,6 +80,9 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(infos['seam_left']['footprint'], (20, 25, 54, 57))
         for i in ('corner_fl', 'seam_left'):
             self.assertEqual(infos[i]['walk_y'], 15)
+
+    def test_kitchen_house_identical_to_vision(self):
+        self._identical('kitchen_house', 789, 19072)
 
     def test_roles_and_colourways(self):
         st = Style('greymantle')
@@ -289,7 +298,7 @@ class TestChimneyFire(unittest.TestCase):
             self.assertEqual((b.props.get('lit'), b.props.get('facing')), (True, '-z'))
             for yy in range(y + 1, top + 1):                   # open to the sky
                 self.assertNotIn((x, yy, z), on.blocks, (x, yy, z))
-            self.assertEqual(off.blocks[(x, y + depth, z)].name, 'stone_brick_slab')  # the cap
+            self.assertTrue(off.blocks[(x, y + depth, z)].name.endswith('_slab'))  # the cap
             for yy in range(y + 1, y + depth + 1):
                 self.assertIn((x, yy, z), off.blocks)
                 expect.add((x, yy, z))
@@ -455,7 +464,7 @@ class TestChimneyFire(unittest.TestCase):
 
     def test_whole_ward(self):
         on, off = self._pair(lambda: Ward('v10_ward').assemble()[0])
-        self._check(on, off, 2)                       # the tall tower house's stack and the lava house's vent
+        self._check(on, off, 3)                       # the tall tower house's stack, the kitchen's and the lava house's vent
 
     def test_short_tower_house_and_hall(self):
         from check_identity import spec_alone
