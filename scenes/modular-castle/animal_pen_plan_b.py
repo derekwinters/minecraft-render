@@ -124,7 +124,7 @@ def main():
             f'Everything stands inside the usable box lx 2..13, lz 2..45; the 2-block border around the plot stays clear (gravel). Plot area required: footprint 1x3 chunks = {PLOT_BLOCKS} blocks, two levels = {2 * PLOT_BLOCKS} block-levels.\n' + CRAMMING +
             ' Stacked levels do not add up: cramming counts one block volume, so each pen is judged on its own floor.\n'
             'Rule risks: animals fall 4 blocks off the deck (about 1 heart damage; chickens take none), so the deck edge needs a 2-high fence with a trapdoor lip; '
-            'fences are 1.5 high and sheep, cows and chickens cannot jump them; animals climb slabs/stairs (1 block per step) but never ladders; '
+            'oak fences (1.5 collision height) stop jumping and sheep, cows and chickens cannot jump them; animals climb slabs/stairs (1 block per step) but never ladders; '
             'roofed cow barns need torches or lanterns every 5 blocks (light 8+) so hostile mobs cannot spawn; grass only stays alive under open sky, so the barn floors are coarse dirt/straw and fed by hay; start species are sheep, cows and chickens only (other animals later in a ward 3 expansion); '
             'the ruler shows the ground panel only (the deck panel is the same plan shifted 30 blocks west); keep ceilings 3 blocks clear (cobweb-free) so cows do not suffocate or get stuck.')
     do_render(w, labels(g, d), 'animal_pen_plan_b', 'Animal pens, option B: two levels on the 1x3 west plot', note, guides)

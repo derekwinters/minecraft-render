@@ -83,8 +83,8 @@ def main():
            title='Animal pens: from the gate side', scale=ISO_SCALE, **kw)
     render(w, iso('back-left', yaw=YAW), f'{OUT}/animal_pen_iso_back.png',
            labels=[L('Corner tower notch (2 x 2) left empty', P(3, 0, 45), 'left'),
-                   L('Cobblestone sill + oak fence, 2 blocks high', P(8, 1, 45), 'right'),
-                   L('Lanterns on the fence posts', P(13.5, 3, 45), 'left'),
+                   L('Oak fence (1.5 collision height stops jumping)', P(8, 1, 45), 'right'),
+                   L('Lanterns on the fence posts', P(13.5, 2, 45), 'left'),
                    L('Cow pen: one trough, no fence inside', P(11.5, 1, 26.5), 'right'),
                    L('Pergola (shade)', P(5, 4, 43), 'left'),
                    L('Chicken coop, raised spruce hen house', P(6, 5, 11), 'right'),
@@ -94,7 +94,7 @@ def main():
                L('Main gate between stone brick piers', P(8, 1, C.FENCE_N_Z), 'left'),
                L('Coop roof', P(6, 5.5, 11), 'right'),
                L('Pergola roofs', P(5.5, 3.5, 23), 'right'),
-               L('Fence: 1 block cobblestone sill + 1 oak fence', P(11, 1, 13), 'left')],
+               L('Fence: single oak fence (1.5 collision stops jumping)', P(11, 1, 13), 'left')],
            title='Animal pens: front elevation (looking south from the gate)', scale=ELEV_SCALE, ruler=True,
            ruler_hmap=DX, ruler_vmap=lambda y: y + wd.dy(),
            ruler_htitle='X (world)', ruler_vtitle='Y (world)', ruler_every=2, **kw)

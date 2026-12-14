@@ -579,8 +579,7 @@
       "options": {
         "animal_farm_pens": {
           "_note": "NEW DESIGN (proposal): option A of the animal pen plans (animal_pen_plan_a.py + animal_pen_common.py) in 3D on the 1 x 3 west plot. Geometry (pens, fences, gates, airlocks, trough and feed cells, lanterns, service spot) comes from the plan's Layout so the plan and the 3D agree; the numbers here are only the vertical design. Module frame: x 0..15, z 0..47 from the module's -x / -z corner, y 0 = walking level, ground at y -1. Animals are entities and are not exported.",
-          "sill_h": {"value": 1, "source": "USER", "note": "1 block cobblestone wall sill under the oak fence"},
-          "fence_h": {"value": 1, "source": "USER", "note": "oak fence on the sill: sill + fence = 2 blocks, the 1.5-high pen fence made safe; gates stay single 1.5-high oak gates (animals cannot clear them, players pass)"},
+          "fence_h": {"value": 1, "source": "USER", "note": "one standard oak fence block at pad level, no sill: its 1.5 collision height already stops animals jumping, so no double height; gates stay single oak gates"},
           "pergola": {
             "post_h": {"value": 3, "source": "USER", "note": "oak log posts 3 high at the corners of the 3 x 3 shade cells"},
             "roof_y": {"value": 3, "source": "USER", "note": "oak slab roof on top of the posts (not trees)"}

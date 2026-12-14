@@ -663,7 +663,7 @@ class TestAnimalPens(unittest.TestCase):
             if x == self.info['spur_x'] + 1:
                 self.assertIn((x, z), outer)
         for z in range(5, 44):                                   # and no pen floor touches the spur
-            self.assertIn(self.at(self.info['spur_x'] + 1, 0, z), ('cobblestone_wall', 'oak_fence_gate'))
+            self.assertIn(self.at(self.info['spur_x'] + 1, 0, z), ('oak_fence', 'oak_fence_gate'))
         # the main gate has a second 2-wide gate behind it
         for z in self.C.ENTRY_Z:
             self.assertEqual(self.at(self.C.AIRLOCK_X, 0, z), 'oak_fence_gate')
@@ -681,7 +681,7 @@ class TestAnimalPens(unittest.TestCase):
             if x0 <= x <= x0 + 2 and z0 <= z <= z0 + 1:        # the airlock vestibule in the corner
                 continue
             for y in (0, 1):
-                self.assertNotIn(self.at(x, y, z), ('oak_fence', 'cobblestone_wall', 'oak_fence_gate'), (x, y, z))
+                self.assertNotIn(self.at(x, y, z), ('oak_fence', 'oak_fence_gate'), (x, y, z))
         self.assertEqual([t for t in self.info['troughs'] if t[0] == 'cow'].__len__(), 2)
         self.assertEqual(len({p['box'] for p in self.info['pens'] if p['key'] == 'cow'}), 1)
 
@@ -691,18 +691,21 @@ class TestAnimalPens(unittest.TestCase):
             x0, x1, z0, z1 = p['box']
             floor = sum(1 for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
                         if self.at(x, -1, z) in ('grass_block', 'gravel', 'coarse_dirt')
-                        and self.at(x, 0, z) not in ('cobblestone_wall', 'oak_fence_gate'))
+                        and self.at(x, 0, z) not in ('oak_fence', 'oak_fence_gate'))
             self.assertEqual(p['n'], counts[p['key']])
             self.assertGreaterEqual(floor / p['n'], self.C.SPECIES[p['key']]['min'], p['key'])
             self.assertEqual(len(p['picks']), p['n'])
             placed = [c for c in p['picks'] if self.at(c[0], 0, c[1]) == p['key']]
             self.assertEqual(len(placed), p['n'])
 
-    def test_fences_two_high(self):
+    def test_fences_single_oak(self):
         gates = {g['cell'] for g in self.info['gates']}
         self.assertTrue(self.info['fences'])
         for x, z in set(self.info['fences']) - set(self.info['piers']):
-            self.assertEqual((self.at(x, 0, z), self.at(x, 1, z)), ('cobblestone_wall', 'oak_fence'), (x, z))
+            self.assertEqual(self.at(x, 0, z), 'oak_fence', (x, z))
+            self.assertNotEqual(self.at(x, 1, z), 'oak_fence', (x, z))
+            self.assertNotEqual(self.at(x, 0, z), 'cobblestone_wall', (x, z))
+            self.assertNotEqual(self.at(x, -1, z), 'cobblestone_wall', (x, z))
         for x, z in gates:
             self.assertEqual(self.at(x, 0, z), 'oak_fence_gate')
         self.assertEqual(self.infos['animal_farm']['footprint'], self.wd.usable_box('animal_farm'))

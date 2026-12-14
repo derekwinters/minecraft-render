@@ -138,7 +138,7 @@ Total {sum(p["n"] for p in info["pens"])} animals. Every pen holds at most what 
 - **Service spot** 3 x 2 (X {wx(C.SERVICE[0])}..{wx(C.SERVICE[1])}, Z {wz(C.SERVICE[2])}..{wz(C.SERVICE[3])}): trough of 2 water cauldrons, barrel, chest, composter, hay bale.
 - **Keeper spur**: 1 wide dirt path at X {wx(info["spur_x"])}, Z {wz(5)}..{wz(43)}. Each pen has a double-gate airlock: a 2 x 1 vestibule in its north-west corner,
   outer gate onto the spur ({", ".join(f"X {wx(q['outer'][0])}, Z {wz(q['outer'][1])}" for q in v)}), inner gate in the vestibule's south wall ({", ".join(f"X {wx(q['inner'][0])}, Z {wz(q['inner'][1])}" for q in v)}), not in line with it.
-- **Fences**: a cobblestone wall sill with an oak fence on top (2 blocks high), single oak fence gates, lanterns on the corner posts. No fence inside the cow pen.
+- **Fences**: a standard single oak fence (1.5 collision height stops jumping; no sill, not double height), single oak fence gates, lanterns on the corner posts. No fence inside the cow pen.
 - **Troughs**: 2 water cauldrons per pen (one trough each). **Hay**: hay bales in the sheep and cow pens.
 - **Shade**: slab and log pergolas (oak log posts 3 high, oak slab roof, 3 x 3) in the sheep and cow pens.
 - **Chicken coop**: spruce hen house on four oak log stilts, spruce stair gable roof, two-block slab ramp to the pop hole, two nest-box hoppers

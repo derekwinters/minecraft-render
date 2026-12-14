@@ -22,8 +22,8 @@ gate in the vestibule's south wall, not in line with it. The 2-wide entry lane
 under the main gate has a second 2-wide gate (3 x 2 vestibule) and the service
 spot (3 x 2: trough, barrel, chest, composter, hay).
 
-Fences: a cobblestone wall sill with an oak fence on top (2 blocks high), oak
-fence gates (single, 1.5 high), lanterns on the fence posts, stone brick piers
+Fences: a standard single oak fence (1 block, 1.5 collision height stops jumping,
+no sill, no double height), oak fence gates (single, 1.5 high), lanterns on the fence posts, stone brick piers
 at the main gate. Shade: oak log posts 3 high with an oak slab roof (pergolas).
 Animals are entities: the stand-in blocks (cow, sheep, chicken) are drawn for
 renders only; the exporters leave them out.
@@ -72,27 +72,25 @@ def build(c, m, p):
         raise ValueError(f'the ward has a tower in the usable area at {sorted(in_usable)} but the '
                          f'plan leaves {sorted(notch)} empty')
     g = 0
-    sill_h, fence_h = m['sill_h'], m['fence_h']
+    fence_h = m['fence_h']
     info = dict(pens=[], gates=[], vest=[], troughs=[], feeds=[], pergolas=[], lanterns=[],
                 piers=[], animals={}, fences=sorted(lay.fence - set(lay.gates)))
     # ---- ground (y -1): the plan's floors (grass in the pens, dirt path lanes, gravel service spot)
     for (x, z), layers in lay.cells.items():
         if 0 in layers and ux0 <= x <= ux1 and uz0 <= z <= uz1:      # the border lanes are the ward's
             c.put_block(x, g - 1, z, layers[0][0])
-    # ---- fences: cobblestone sill + oak fence; gates single oak fence gates
+    # ---- fences: one standard oak fence block (1.5 collision stops jumping); gates single oak fence gates
     for x, z in lay.fence:
         if (x, z) in lay.gates:
             c.put_block(x, g, z, 'oak_fence_gate', axis=lay.gates[(x, z)])
             continue
-        for k in range(sill_h):
-            c.put_block(x, g + k, z, 'cobblestone_wall')
         for k in range(fence_h):
-            c.put_block(x, g + sill_h + k, z, 'oak_fence')
+            c.put_block(x, g + k, z, 'oak_fence')
     info['gates'] = [dict(cell=cell, axis=ax) for cell, ax in sorted(lay.gates.items())]
     for v in getattr(lay, 'vest', []):
         info['vest'].append(dict(v))
     # ---- lanterns on the fence posts
-    top = g + sill_h + fence_h
+    top = g + fence_h
     for x, z in sorted(set(lay.lanterns)):
         c.put_block(x, top, z, 'lantern')
         info['lanterns'].append((x, z))

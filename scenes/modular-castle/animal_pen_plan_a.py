@@ -73,7 +73,7 @@ def main():
             f'paste corner {PASTE[0]}, {PASTE[1]}, {PASTE[2]}; walk Y {WALK_Y}. North (gate) at the bottom, east on the left.\n'
             f'Total animals {tot} ({cnt}; was {OLD_TOTAL}). Everything stands inside the usable box lx 2..13, lz 2..45; the 2-block border around the plot stays clear (gravel). Plot area required: 1x3 chunks = {PLOT_BLOCKS} blocks (pen floor {area}). '
             f'The 24-mob cramming rule is stated below.\n' + CRAMMING +
-            ' Start species are sheep, cows and chickens only (no pigs, horses or llamas): other animals come later in a ward 3 expansion. Every fence and gate is 1.5-high oak; each pen has a double-gate airlock (2x1 vestibule in its north-west corner) and the main gate has a second 2-wide gate.')
+            ' Start species are sheep, cows and chickens only (no pigs, horses or llamas): other animals come later in a ward 3 expansion. Every pen fence is a single oak fence (1.5 collision height stops jumping) and every gate a single oak gate; each pen has a double-gate airlock (2x1 vestibule in its north-west corner) and the main gate has a second 2-wide gate.')
     do_render(w, labels(lay), 'animal_pen_plan_a', 'Animal pens, option A: flat and dense on the 1x3 west plot', note, guides)
 
 
