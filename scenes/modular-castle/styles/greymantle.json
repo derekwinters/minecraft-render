@@ -615,7 +615,7 @@
       "default": "logging_hut",
       "options": {
         "logging_hut": {
-          "_note": "NEW DESIGN (proposal): logging hut and lumber store on one 16 x 16 plot module, module frame (x, z from the module's -x / -z corner, y 0 = walking level). Standalone: every ward plot is taken, so it has no placement in wards/v10_ward.json yet.",
+          "_note": "NEW DESIGN (proposal): logging hut and lumber store on one 16 x 16 plot module, module frame (x, z from the module's -x / -z corner, y 0 = walking level). Standalone: every ward plot is taken, so it has no placement in wards/v10_ward.json. USER (Dec 2026): storage in a basement like the other ward buildings, stairs not ladders, main level decorative and functional.",
           "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (2-block border); the hut and its yards stay inside it"},
           "body_x": {"value": [2, 10], "source": "PROPOSAL", "note": "hut 9 wide; x 11..13 is the east lean-to log yard"},
           "body_z": {"value": [2, 10], "source": "PROPOSAL", "note": "hut 9 deep (odd: the ridge sits on the centre row z 6); z 11..13 is the front yard"},
@@ -631,19 +631,37 @@
           "front_windows": {"value": [4, 8], "source": "PROPOSAL", "note": "glass panes y 2..3 in the front wall"},
           "side_windows": {"value": [7], "source": "PROPOSAL", "note": "glass panes y 2..3 in the west wall"},
           "beams": {"value": [4, 6, 8], "source": "PROPOSAL", "note": "spruce tie beams at y 5 with a lantern hanging from the ridge-row of each"},
-          "sawmill": {
-            "stonecutters": {"value": [4, 5], "source": "PROPOSAL", "note": "stonecutters = the saws (z, west wall)"},
-            "crafting": {"value": 6, "source": "PROPOSAL"},
-            "grindstone": {"value": 7, "source": "PROPOSAL", "note": "sharpens axes and saw blades"},
-            "fletching": {"value": 8, "source": "PROPOSAL", "note": "handles and sticks"},
-            "offcuts": {"value": 9, "source": "PROPOSAL", "note": "barrel stack of offcuts / sawdust"}
+          "basement": {
+            "depth": {"value": 6, "source": "PROPOSAL", "note": "one storey down under the hut (4 clear rows over a 2-thick slab), as the stonemason vault (USER: floors 2 thick)"},
+            "sorting_x": {"value": 9, "source": "PROPOSAL", "note": "the SORTING WALL moved down: one bay per wood along the east wall, z 3..9 in the order of woods, each a chest (planks) under a barrel (logs / offcuts) with a plank and a log sample above"},
+            "pallets": {"value": [[5, "spruce", 3], [6, "birch", 2], [7, "dark_oak", 3]], "source": "PROPOSAL", "note": "(x, wood, height) plank pallets on the north wall (z 3)"},
+            "offcuts": {"value": [8, 3], "source": "PROPOSAL", "note": "(x, z) two stacked offcut / sawdust barrels"},
+            "tool_chest": {"value": [5, 9, "-z", "axe"], "source": "PROPOSAL", "note": "(x, z, facing, frame item) spare axes and saw blades"},
+            "lanterns": {"value": [[6, 5], [6, 8]], "source": "PROPOSAL"}
           },
-          "pallets": {"value": [[4, "spruce", 3], [7, "birch", 2], [8, "dark_oak", 3]], "source": "PROPOSAL", "note": "(z, wood, height) plank pallets on the east wall inside; z 5..6 stays clear for the loading door"},
+          "stairs": {
+            "x": {"value": 3, "source": "PROPOSAL", "note": "the cellar stair along the inside of the west wall"},
+            "z": {"value": [3, 8], "source": "PROPOSAL", "note": "6 treads, climbing toward the front (+z): the top tread at z 8, the landing at z 9 beside the front door; the foot at z 3 steps off east onto (4, 3)"},
+            "rail": {"value": [[3, 4], [4, 5], [4, 6], [4, 7]], "source": "PROPOSAL", "note": "spruce fence round the stairwell on the ground floor"}
+          },
+          "hearth": {
+            "x": {"value": 6, "source": "PROPOSAL", "note": "fireplace in the middle of the back wall (where the sorting wall was): campfire in a nook, the stack up through the roof with the style chimney fire"},
+            "cheeks": {"value": [5, 7], "source": "PROPOSAL", "note": "stone cheeks either side, the mantel row over the nook at y 2"},
+            "rug": {"value": [[5, 4], [6, 4], [7, 4]], "source": "PROPOSAL", "note": "red carpet in front of the fire"},
+            "seats": {"value": [[5, 5, "+z"], [7, 5, "+z"]], "source": "PROPOSAL", "note": "two chairs (spruce stairs) facing the fire"}
+          },
+          "sawmill": {
+            "x": {"value": 9, "source": "PROPOSAL", "note": "the sawmill moved to the east wall (the stair took the west wall)"},
+            "stonecutters": {"value": [3, 4], "source": "PROPOSAL", "note": "stonecutters = the saws (z), saw frames above"},
+            "crafting": {"value": 7, "source": "PROPOSAL"},
+            "fletching": {"value": 8, "source": "PROPOSAL", "note": "handles and sticks"}
+          },
+          "grindstone": {"value": [3, 3], "source": "PROPOSAL", "note": "(x, z) axes and saw blades, in the corner beside the stairwell"},
           "axe_rack": {"value": [3, 4, 5], "source": "PROPOSAL", "note": "item-frame columns on the inside of the front wall, 2 axes each (y 2 and 3)"},
-          "armor_stands": {"value": [[4, 9, "+z"]], "source": "PROPOSAL", "note": "(x, z, facing) lumberjack's kit on a stand under the rack"},
+          "armor_stands": {"value": [[8, 9, "-z"]], "source": "PROPOSAL", "note": "(x, z, facing) lumberjack's kit on a stand by the front door (the stair landing took its old spot)"},
           "lectern": {"value": [7, 9], "source": "PROPOSAL", "note": "(x, z) tally book beside the door"},
-          "bench": {"value": [4, 5, 6], "source": "PROPOSAL", "note": "planing bench: stripped log along x"},
-          "bench_z": {"value": 6, "source": "PROPOSAL"},
+          "bench": {"value": [6, 7, 8], "source": "PROPOSAL", "note": "planing bench: stripped log along x"},
+          "bench_z": {"value": 7, "source": "PROPOSAL"},
           "stack_z0": {"value": 4, "source": "PROPOSAL", "note": "first log stack row; 7 rows z 4..10 beside the hut's east wall"},
           "stack_heights": {"value": [3, 3, 3, 2, 3, 2, 3], "source": "PROPOSAL", "note": "stack heights in logs, uneven like a real yard"},
           "cart": {"value": [12, 11], "source": "PROPOSAL", "note": "(x, z) corner of the 2 x 3 hand cart in the cart bay, at the south end of the aisle"},

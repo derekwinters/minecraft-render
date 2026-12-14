@@ -6,8 +6,9 @@ armory's and the stable's sets.
 
 Writes OUT_DIR/logging_hut.{litematic,nbt,obj,mtl}, logging_hut_viewer.html and
 logging_hut_placement.txt (default OUT_DIR out/logging_hut_3d). The files hold
-the hut, its yards and the module's pad layer (grass, gravel lanes in the
-2-block border at Y 92). The module sits at SITE_CHUNK of logging_hut_site.py
+the hut with its basement (floor Y 87, slab down to Y 85, so the paste corner
+is at Y 85), its yards and the module's pad layer (gravel lanes in the 2-block
+border at Y 92). The module sits at SITE_CHUNK of logging_hut_site.py
 (a PLACEHOLDER: every ward plot is taken); change that constant, or just paste at
 the corner you choose, the files are plain blocks.
 """

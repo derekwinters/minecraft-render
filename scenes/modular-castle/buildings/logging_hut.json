@@ -1,6 +1,6 @@
 {
   "_about": [
-    "Logging hut and lumber store: a NEW DESIGN (proposal) for a standalone 16 x 16 plot module (usable 12 x 12). Every ward plot is taken, so it is not placed in wards/v10_ward.json; export it with logging_hut_export.py. Measurements left out come from the style's defaults (forms.lumber_store.options.logging_hut). Frame: the module's own, x and z 0..15, y 0 the walking level."
+    "Logging hut and lumber store: a NEW DESIGN (proposal) for a standalone 16 x 16 plot module (usable 12 x 12). Every ward plot is taken, so it is not placed in wards/v10_ward.json; export it with logging_hut_export.py. Measurements left out come from the style's defaults (forms.lumber_store.options.logging_hut). Frame: the module's own, x and z 0..15, y 0 the walking level. USER decision (Dec 2026): all the storage in a basement reached by stairs (no ladders); the main level is the hearth, sawmill and tool space."
   ],
   "type": "lumber_store",
   "title": "Logging hut and lumber store",

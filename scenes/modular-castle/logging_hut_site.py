@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from blockrender import World                    # noqa: E402
 from blockrender.export import Placement         # noqa: E402
 from castlekit import Building, Canvas, Style    # noqa: E402
+from castlekit.ward import changed               # noqa: E402
 
 STYLE = 'greymantle'
 SPEC = 'logging_hut'
@@ -34,8 +35,9 @@ def placement():
 
 
 def build(variant=None):
-    """(world, info, building, own): the hut plus the module's pad layer. own =
-    {'hut': positions the hut placed, 'pad': pad layer positions kept}."""
+    """(world, info, building, own): the hut (with its basement) plus the module's
+    pad layer. own = {'hut': positions the hut placed or changed, 'pad': pad layer
+    positions kept}."""
     style = Style(STYLE)
     b = Building(SPEC, style, variant=variant)
     w = World()
@@ -44,10 +46,12 @@ def build(variant=None):
         for z in range(MODULE):
             edge = not (BORDER <= x < MODULE - BORDER and BORDER <= z < MODULE - BORDER)
             c.put(x, -1, z, 'lane' if edge else 'pad')
+    before = dict(w.blocks)
     info = b.form.build(c, b.m, style.p)
+    hut = set(changed(w, before))
     style.weather(w)
-    return w, info, b, {'hut': {p for p in w.blocks if p[1] >= 0},
-                        'pad': {p for p in w.blocks if p[1] == -1}}
+    return w, info, b, {'hut': {p for p in hut if p in w.blocks},
+                        'pad': {p for p in w.blocks if p not in hut}}
 
 
 def sub(w, pos):
