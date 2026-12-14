@@ -2596,6 +2596,29 @@ def mangrove_planks():
     return done(planks((122, 56, 50), (78, 32, 30), rng_for('mangrove')))
 
 
+def pale_oak_planks():
+    """Pale oak planks (1.21.4+): near off-white with a faint warm grey, grey seams so
+    the boards still read on a white wall."""
+    return done(planks((224, 217, 210), (160, 150, 144), rng_for('pale_oak'), board=4))
+
+
+def pale_oak_log_side():
+    """Pale oak bark: dark warm grey-brown with lighter vertical furrows."""
+    return _log_side((92, 82, 76), (64, 56, 52), 'pale_oak_log')
+
+
+def pale_oak_log_top():
+    return _log_top((92, 82, 76), (222, 214, 206), (196, 186, 178), 'pale_oak_log_top')
+
+
+def stripped_pale_oak_log_side():
+    return _stripped_side((226, 218, 210), 'stripped_pale_oak_log', 14)
+
+
+def stripped_pale_oak_log_top():
+    return _log_top((214, 206, 198), (230, 222, 214), (200, 190, 182), 'stripped_pale_oak_log_top')
+
+
 def sulfur_bricks():
     """Approximation of the modded/new sulfur bricks: mustard-yellow bricks."""
     return done(bricks((204, 176, 46), (140, 116, 26), rng_for('sulfur_bricks'),
