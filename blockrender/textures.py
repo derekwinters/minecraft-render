@@ -2734,3 +2734,71 @@ def cauldron_top():
     t = solid((96, 96, 104))
     noise(t, rng, 5)
     return done(t)
+
+
+# ---------------------------------------------------------------- more woods: logs, stripped logs, planks
+def acacia_log_side():
+    """Acacia bark: grey-brown with orange-ish streaks."""
+    t = _log_side((104, 94, 86), (72, 64, 58), 'acacia_log').astype(np.float32)
+    rng = rng_for('acacia_log_streak')
+    for _ in range(5):
+        r, c = rng.integers(0, N - 2), rng.integers(0, N)
+        t[r:r + 2, c, :3] = (150, 92, 54)
+    return done(t)
+
+
+def acacia_log_top():
+    return _log_top((98, 90, 82), (186, 106, 62), (154, 84, 48), 'acacia_log_top')
+
+
+def _stripped_side(base, name, step=16):
+    rng = rng_for(name)
+    t = solid(base)
+    noise(t, rng, 5)
+    for c in range(1, N, 4):
+        t[:, c, :3] -= step
+    return done(t)
+
+
+def stripped_dark_oak_log_side():
+    return _stripped_side((84, 60, 34), 'stripped_dark_oak_log', 12)
+
+
+def stripped_dark_oak_log_top():
+    return _log_top((76, 54, 30), (96, 70, 40), (68, 48, 26), 'stripped_dark_oak_log_top')
+
+
+def stripped_birch_log_side():
+    return _stripped_side((196, 176, 122), 'stripped_birch_log')
+
+
+def stripped_birch_log_top():
+    return _log_top((186, 166, 114), (204, 184, 130), (170, 150, 100), 'stripped_birch_log_top')
+
+
+def stripped_jungle_log_side():
+    return _stripped_side((172, 132, 86), 'stripped_jungle_log')
+
+
+def stripped_jungle_log_top():
+    return _log_top((160, 120, 76), (182, 142, 96), (146, 108, 66), 'stripped_jungle_log_top')
+
+
+def stripped_acacia_log_side():
+    return _stripped_side((172, 96, 58), 'stripped_acacia_log')
+
+
+def stripped_acacia_log_top():
+    return _log_top((160, 88, 52), (180, 106, 66), (142, 78, 46), 'stripped_acacia_log_top')
+
+
+def birch_planks():
+    return done(planks((198, 178, 122), (140, 120, 78), rng_for('birch')))
+
+
+def jungle_planks():
+    return done(planks((172, 128, 90), (112, 78, 52), rng_for('jungle')))
+
+
+def acacia_planks():
+    return done(planks((176, 94, 52), (116, 58, 30), rng_for('acacia')))
