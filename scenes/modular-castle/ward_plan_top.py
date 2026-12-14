@@ -47,12 +47,13 @@ PAD = {                   # pad block per building spec (chosen colours)
     'open_plot': 'gravel',
     'animal_farm': 'grass_block',
     'food_farm': 'farmland',
+    'farmhouse': 'grass_block',
 }
 NAME = {
     'armory': 'Armory', 'fountain': 'Courtyard fountain', 'gate_court': 'Gate court',
     'stable': 'Stable', 'stonemason': 'Stonemason', 'kitchen_house': 'Kitchen',
     'tall_tower_house': 'Tall tower house', 'open_plot': 'Free plot',
-    'animal_farm': 'Animal pen', 'food_farm': 'Food farm',
+    'animal_farm': 'Animal pen', 'food_farm': 'Food farm', 'farmhouse': 'Farmhouse',
 }
 TOWER_NAME = {'corner_fl': 'NW corner tower', 'corner_fr': 'NE corner tower',
               'corner_br': 'SE corner tower', 'corner_bl': 'SW corner tower',
@@ -65,6 +66,15 @@ def load_plan_d():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def farmhouse_box():
+    """World box (X0, X1, Z0, Z1) of the farmhouse's outer walls, from farmhouse_plan.py."""
+    spec = importlib.util.spec_from_file_location('farmhouse_plan', os.path.join(HERE, 'farmhouse_plan.py'))
+    F = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(F)
+    x0, x1, z0, z1 = F.HOUSE
+    return (F.wx(x0), F.wx(x1), F.wz(z0), F.wz(z1))
 
 
 def chunk_text(wb):
@@ -115,6 +125,8 @@ def main():
         if b['spec'] == 'food_farm':
             continue
         fill(u, 0, 0, PAD.get(b['spec'], 'oak_planks'))
+        if b['spec'] == 'farmhouse':      # the house footprint (farmhouse_plan.py), one block high
+            fill(farmhouse_box(), 0, 1, 'stone_bricks')
         if b['spec'] == 'fountain':
             cx, cz = (u[0] + u[1]) // 2, (u[2] + u[3]) // 2
             h = FOUNTAIN_POOL // 2

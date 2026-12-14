@@ -49,7 +49,8 @@ CHUNK = 16
 QUARTERS = {'N': 0, 'E': 1, 'S': 2, 'W': 3}
 SPEC_NOTE = {'gate_court': 'gate court', 'fountain': 'courtyard fountain',
              'open_plot': 'open plot', 'stable': 'stable (2 plots)',
-             'food_farm': 'food farm (placeholder)', 'animal_farm': 'animal farm (placeholder)'}
+             'food_farm': 'food farm (placeholder)', 'farmhouse': 'farmhouse, planned',
+             'animal_farm': 'animal farm (placeholder)'}
 
 
 # ----------------------------------------------------------------- loading

@@ -8,8 +8,9 @@
     "object like {\"street\": \"Mason Row\", \"number\": 12, \"chunk\": \"166,-13\"}. It is shown beside the",
     "chunk address derived from the footprint; it does not replace it.",
     "Farms (USER, Dec 2026): food farm = 1x3 row, plots (1,3)+(2,3)+(3,3) = chunks 166..168,-11;",
-    "animal pen = 1x3 column, plots (0,1)+(0,2)+(0,3) = chunk 165,-13..-11. Free plots left:",
-    "open_fcl2 (2,1) and open_r2 (3,2)."
+    "animal pen = 1x3 column, plots (0,1)+(0,2)+(0,3) = chunk 165,-13..-11.",
+    "Farmhouse (USER request, Dec 2026) on plot (3,2) = chunk 168,-12, north of the food farm",
+    "(farmhouse_plan.py). Free plot left: open_fcl2 (2,1)."
   ],
   "style": "greymantle",
 
@@ -65,7 +66,8 @@
      "_about": "claimed in the base file so the vboszw overlay (which only adds ids not in base) does not move it"},
     {"id": "open_fcl2", "spec": "open_plot", "plots": [[2, 1]], "standalone": true,
      "_about": "the old fountain plot, now free"},
-    {"id": "open_r2", "spec": "open_plot", "plots": [[3, 2]], "standalone": true},
+    {"id": "farmhouse", "spec": "farmhouse", "plots": [[3, 2]], "standalone": true,
+     "_about": "farmhouse for the food farm, chunk 168,-12 (was the free plot open_r2): two storeys, 11 x 8 at world X 2690..2700 Z -190..-183, front door south toward the farm, porch and front garden; layout = farmhouse_plan.py; spec not built yet"},
     {"id": "animal_farm", "spec": "animal_farm", "plots": [[0, 1], [0, 2], [0, 3]], "standalone": true,
      "_about": "animal pen, a 1x3 column along the west curtain: chunk 165,-13..-11 (USER: 165, -11..-13); takes the old free plots open_l1 (0,1) and open_l2 (0,2); spec not built yet"},
     {"id": "food_farm", "spec": "food_farm", "plots": [[1, 3], [2, 3], [3, 3]], "standalone": true,
