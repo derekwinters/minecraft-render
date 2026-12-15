@@ -1,7 +1,8 @@
 """Dwarven deepslate bridge: one parametric builder for every span.
 
     build_bridge(span, deck_w=DECK_W, ground='water' | 'land',
-                 deck_profile='flat' | 'stepped') -> (World, info)
+                 deck_profile='flat' | 'stepped',
+                 parapet='merlon' | 'railing') -> (World, info)
 
 The same code gives the short, shore-only bridge and the long, piered one:
 a span up to MAX_CLEAR is one arch between the two abutments; a longer span
@@ -25,6 +26,11 @@ STEP_RISE_SHORT rows at the crown of a single arch, STEP_RISE_LONG rows over
 the middle of a piered bridge. The landings and gate towers stay at bank
 level; ledge, corbels and fill follow the deck, the parapets, merlons and
 lantern posts follow it in whole rows. See deck_levels().
+
+parapet='railing' (the user's "fences in the bridge's materials"; stone has
+no fences, so wall blocks) swaps the merlon parapet for a deepslate brick wall
+rail on the deck ledge with tuff brick wall posts (see rail_posts()); lantern
+posts and gate towers stay as they are.
 
 Palette: copied from the dwarven castle (scenes/dwarven_castle on the
 build/dwarven-castle branch, palette B as chosen by the user, plus the
@@ -51,6 +57,13 @@ CROWN_Y = 4          # ESTIMATE: highest open row under the arch crown (5 rows c
 BASE_TOP = 1         # ESTIMATE: cobbled deepslate base on piers and abutments up to this row
 CUT_TOP = 1          # ESTIMATE: cutwater solid up to this row, sloped stair cap on the row above
 PARAPET_H = 2        # ESTIMATE: solid parapet row + merlon row above the walking surface
+
+# ------------------------------------------------------------------ railing parapet (parapet='railing')
+# User: "try fences on the dwarven bridge, same materials as the bridge". Stone has no
+# fences in Minecraft, so the railing is wall blocks in the bridge's deepslate and tuff.
+RAIL_CURB = 0        # ESTIMATE: solid deepslate brick rows under the railing; 0 = the walls stand straight
+                     # on the deck ledge (chosen: reads as a fence); 1 = on a one-row curb (heavier, tried)
+RAIL_POST_H = 2      # ESTIMATE: posts stand this many rows (the rail itself is 1 row)
 WATER_DEPTH = 3      # ESTIMATE: water y -3..-1, gravel bed below
 
 # ------------------------------------------------------------------ stepped deck (deck_profile='stepped')
@@ -88,6 +101,8 @@ P = {
     'copper': 'weathered_cut_copper',     # trim: tower crown band, lantern post caps
     'metal': 'gold_block',                # one gold cap per tower (outer corner over the span)
     'light': 'lantern',
+    'rail': 'deepslate_brick_wall',       # railing run (parapet='railing')
+    'post': 'tuff_brick_wall',            # railing posts: arch ends, arch crowns, parapet steps
 }
 
 
@@ -169,8 +184,28 @@ def deck_levels(span, profile='flat'):
     return lv
 
 
-def build_bridge(span, deck_w=DECK_W, ground='water', deck_profile='flat'):
+def rail_posts(span, deck_profile='flat'):
+    """x of the railing posts over the clear span. A post stands on the low
+    side of every parapet step (it is RAIL_POST_H high, so the rail one row
+    up meets it), at each arch's end columns and at its crown (the keystone
+    column, both for an even arch), except where that would stand right next
+    to a step post. The pier lantern posts sit between them."""
+    arches, _ = layout(span)
+    lv = deck_levels(span, deck_profile)
+    prow = {x: (v + 1) // 2 for x, v in lv.items()}
+    steps = {x for x in range(span)
+             if any(nx in prow and prow[nx] == prow[x] + 1 for nx in (x - 1, x + 1))}
+    xs = set(steps)
+    for (a0, a1) in arches:
+        for x in (a0, a1, (a0 + a1) // 2, (a0 + a1 + 1) // 2):
+            if not (steps & {x - 1, x + 1}):
+                xs.add(x)
+    return sorted(xs)
+
+
+def build_bridge(span, deck_w=DECK_W, ground='water', deck_profile='flat', parapet='merlon'):
     assert ground in ('water', 'land')
+    assert parapet in ('merlon', 'railing')
     w = World()
     zf, zb = 0, deck_w + 1                 # front and back parapet planes
     dk = DECK_TOP - 1                       # deck block row
@@ -241,7 +276,14 @@ def build_bridge(span, deck_w=DECK_W, ground='water', deck_profile='flat'):
         # low parapet along the landing's outer edge, behind the towers
         for x in xs[TOWER_W:]:
             for zface in (zf - ABUT_OUT, zb + ABUT_OUT):
-                w.put(x, DECK_TOP, zface, P['wall'])
+                if parapet == 'merlon':
+                    w.put(x, DECK_TOP, zface, P['wall'])
+                    continue
+                for y in range(DECK_TOP, DECK_TOP + RAIL_CURB):
+                    w.put(x, y, zface, P['wall'])
+                post = x == x_land_end
+                for k in range(RAIL_POST_H if post else 1):
+                    w.put(x, DECK_TOP + RAIL_CURB + k, zface, P['post' if post else 'rail'])
         # gate towers on the span end of the landing
         txs = xs[:TOWER_W]
         for (zface, out) in faces():
@@ -306,6 +348,9 @@ def build_bridge(span, deck_w=DECK_W, ground='water', deck_profile='flat'):
                     w.put(x, CUT_TOP + 1, z, P['cap'], facing=zfacing(out))
             # lantern post on the parapet over the pier centre
             pt = DECK_TOP + prow(mid)
+            if parapet == 'railing':      # the post stands on the curb, its top where the merlon version's is
+                for y in range(DECK_TOP + prow(mid) + RAIL_CURB, pt + 1):
+                    w.put(mid, y, zface, P['structure'])
             w.put(mid, pt + 1, zface, P['structure'])
             w.put(mid, pt + 2, zface, P['copper'])
             w.put(mid, pt + 3, zface, P['light'])
@@ -355,6 +400,7 @@ def build_bridge(span, deck_w=DECK_W, ground='water', deck_profile='flat'):
         """True if the parapet at x is one row below a neighbour's."""
         return any(nx in lv and prow(nx) == prow(x) + 1 for nx in (x - 1, x + 1))
 
+    posts = set(rail_posts(span, deck_profile))
     for x in range(0, span):
         dkx = dk + row(x)
         for z in range(zf + 1, zb):
@@ -364,6 +410,20 @@ def build_bridge(span, deck_w=DECK_W, ground='water', deck_profile='flat'):
         # parapet from the deck's top row (it closes the face beside a slab)
         # up to its solid row at DECK_TOP + prow(x), then the merlon row
         pt = DECK_TOP + prow(x)
+        if parapet == 'railing':
+            # curb from the deck's top row (it closes the face beside a slab) up
+            # to RAIL_CURB rows over the parapet level, then a wall-block rail;
+            # a post is RAIL_POST_H high, so on the low side of a step it meets
+            # the rail one row up and the railing has no gap
+            rail = pt + RAIL_CURB
+            post = x in posts
+            for zface in (zf, zb):
+                for y in range(dkx + 1, rail):
+                    w.put(x, y, zface, P['wall'])
+                for k in range(RAIL_POST_H if post else 1):
+                    if w.get(x, rail + k, zface) is None:
+                        w.put(x, rail + k, zface, P['post' if post else 'rail'])
+            continue
         for zface in (zf, zb):
             for y in range(dkx + 1, pt + PARAPET_H - 1):
                 w.put(x, y, zface, P['wall'])
@@ -384,6 +444,8 @@ def build_bridge(span, deck_w=DECK_W, ground='water', deck_profile='flat'):
         'arches': arches, 'piers': piers, 'keystones': keystones,
         'zf': zf, 'zb': zb, 'dk': dk,
         'deck_profile': deck_profile,
+        'parapet': parapet,
+        'rail_posts': rail_posts(span, deck_profile) if parapet == 'railing' else [],
         'half_levels': lv,                                   # deck rise per x in half rows
         'levels': {x: v / 2 for x, v in lv.items()},         # the same in rows (walking surface - DECK_TOP)
         'rise': max(lv.values()) / 2,

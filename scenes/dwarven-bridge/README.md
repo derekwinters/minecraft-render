@@ -10,12 +10,13 @@ walkways, gold caps) and the copper accent study. The palette is copied into
 
 ```
 python -m blockrender scenes/dwarven-bridge/bridge_renders.py
+python -m blockrender scenes/dwarven-bridge/compare.py    # parapet comparison sheet
 ```
 
 ## One builder for every span
 
 `bridge.build_bridge(span, deck_w=DECK_W, ground='water' | 'land',
-deck_profile='flat' | 'stepped')` returns `(World, info)`. A clear span up to `MAX_CLEAR` is one arch between the two
+deck_profile='flat' | 'stepped', parapet='merlon' | 'railing')` returns `(World, info)`. A clear span up to `MAX_CLEAR` is one arch between the two
 abutments (shore only); a longer span gets piers `PIER_W` wide so no arch is
 wider than `MAX_CLEAR`, with the arches as equal as the span allows. Over
 water the piers have pointed cutwaters on both faces; over land they stand on
@@ -92,6 +93,40 @@ Rise per x across the clear span, in half rows (2 = one block):
   every-other-block rhythm on the level runs. The pier lantern posts stand
   on the raised parapet.
 
+## Wall railing (`parapet='railing'`)
+
+The user asked to try fences on the bridge in the bridge's own materials.
+Minecraft has no stone fences, so the stone equivalent is wall blocks. The
+default `'merlon'` parapet is unchanged.
+
+- **Rail**: `deepslate_brick_wall`, one row, standing straight on the
+  polished tuff deck ledge (`RAIL_CURB = 0`), so the parapet reads as an open
+  fence over the arches rather than a solid wall. The wall blocks connect to
+  each other, to the lantern posts and to the gate towers (full blocks).
+- **Posts**: `tuff_brick_wall`, `RAIL_POST_H` (2) rows high, over each
+  arch's end columns (in line with the tuff frame columns of the abutments
+  and piers) and over its crown (the keystone column). Over the 11-wide
+  arches that is a post every 5 blocks, with the pier lantern posts
+  (unchanged: polished deepslate, copper cap, lantern) between the arch-end
+  posts. `bridge.rail_posts(span, profile)` lists them.
+- **Stepped deck**: on a slab cell the parapet face is closed by a full
+  deepslate brick block beside the slab (as on the merlon version) and the
+  rail stands on it, so the rail always sits on a full block. Where the
+  parapet steps up a row, the post on the low side is two high and the
+  higher rail connects to its top: no gaps. A crown or arch-end post right
+  next to such a step post is left out, so posts never pair up.
+- **Landings**: the low parapet behind the gate towers becomes the same
+  rail, with a post at the landing's land end. The gate towers are
+  unchanged.
+- **Alternative tried**: the railing on a one-row deepslate brick curb
+  (`RAIL_CURB = 1`). It keeps the bridge as heavy as the merlon parapet and
+  the rail reads as a different crenellation rather than a fence;
+  `compare.py` shows all three side by side.
+- **Library note**: `blockrender` draws a wall block's centre post on every
+  block, so a straight run renders slightly toothed (post, arm, post). In
+  game, a straight wall run with nothing above has no posts and its top is
+  flat between the tuff posts.
+
 ## Constants (`bridge.py`)
 
 | Constant | Value | Source |
@@ -102,6 +137,7 @@ Rise per x across the clear span, in half rows (2 = one block):
 | DECK_TOP, SPRING_Y, CROWN_Y | 7, 1, 4 | ESTIMATE |
 | BASE_TOP, CUT_TOP, PARAPET_H | 1, 1, 2 | ESTIMATE |
 | WATER_DEPTH | 3 | ESTIMATE |
+| RAIL_CURB, RAIL_POST_H | 0, 2 | user asked for fences in the bridge's materials (wall blocks); sizes ESTIMATE |
 | STEP_RISE_SHORT, STEP_RISE_LONG | 2, 3 | the pale oak bridge's stepped deck (user liked it); climbed in half-row slab steps (user's choice) |
 | ABUT_LEN, ABUT_OUT, TOWER_W, TOWER_BODY | 5, 2, 3, 3 | ESTIMATE |
 | ROAD_LEN, Z_PAD | 8, 8 | ESTIMATE (context terrain) |
@@ -120,6 +156,11 @@ Rise per x across the clear span, in half rows (2 = one block):
 | `out/dwarven_bridge_short_stepped_iso.png` | Short span, stepped deck, over water, front-left |
 | `out/dwarven_bridge_long_stepped_side.png` | Long span, stepped deck, side elevation |
 | `out/dwarven_bridge_long_stepped_iso.png` | Long span, stepped deck, over water, front-left |
+| `out/dwarven_bridge_short_railing_iso.png` | Short span, wall railing, over water, front-left |
+| `out/dwarven_bridge_long_railing_iso.png` | Long span, wall railing, over water, front-left |
+| `out/dwarven_bridge_long_railing_side.png` | Long span, wall railing, side elevation |
+| `out/dwarven_bridge_long_stepped_railing_iso.png` | Long span, stepped deck with the wall railing, front-left |
+| `out/dwarven_bridge_parapet_compare.png` | Long span: merlon parapet, wall railing, railing on a curb (`compare.py`) |
 
 ## Substitutions and open questions
 
@@ -131,5 +172,7 @@ Rise per x across the clear span, in half rows (2 = one block):
 - Stepped deck checker line: the library has no `polished_granite_slab`,
   so the renders use `brick_slab` (the nearest colour) on the slab cells of
   the granite checker line. In game, use polished granite slabs.
+- Railing: open whether the user prefers it on a curb (`RAIL_CURB = 1`),
+  and posts in polished deepslate wall instead of tuff brick wall.
 - Open: road width, clearance under the arches, pier spacing, whether the
   gate towers should carry an arch over the road, and the copper stage.

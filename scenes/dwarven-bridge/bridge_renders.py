@@ -11,6 +11,10 @@
     out/dwarven_bridge_short_stepped_iso.png    the same, iso from the front-left
     out/dwarven_bridge_long_stepped_side.png    long span, stepped deck, side elevation
     out/dwarven_bridge_long_stepped_iso.png     the same, iso from the front-left (over water)
+    out/dwarven_bridge_short_railing_iso.png    short span, wall railing parapet (parapet='railing'), front-left
+    out/dwarven_bridge_long_railing_iso.png     long span, wall railing, front-left (over water)
+    out/dwarven_bridge_long_railing_side.png    long span, wall railing, side elevation
+    out/dwarven_bridge_long_stepped_railing_iso.png  long span, stepped deck with the wall railing, front-left
 
 All dimensions are the named constants in bridge.py (sources tagged there).
 """
@@ -82,14 +86,26 @@ def labels_common(info, iso_view=False):
         L('Tuff brick arch ring (segmental)', (a0 + 1.5, B.SPRING_Y + 2, zf), 'left'),
         L('Polished tuff deck ledge on deepslate brick corbels',
           (kx + 3.5, dk + deck_row(info, kx + 3) + 0.5, zf), 'right'),
-        L('Parapet: deepslate bricks, merlon every other block',
-          (a1 - 0.5, B.DECK_TOP + 1.5, zf) if info['deck_profile'] == 'flat'
-          # stepped: the solid row near the right bank, so the leader does not run along the parapet
-          else (span - 2.5, B.DECK_TOP + parapet_row(info, span - 3) + 0.5, zf), 'right'),
+        parapet_label(info),
     ]
     if not iso_view:     # the tower lantern hides behind the merlons in the iso views
         out.insert(1, L('Lantern on the gate tower', (-1.5, tl + 2.5, zf - 0.5), 'left'))
     return out
+
+
+def parapet_label(info):
+    zf, span = info['zf'], info['span']
+    a1 = info['arches'][0][1]
+    # flat: over the first arch; stepped: near the right bank, so the leader
+    # does not run along the parapet
+    x = a1 - 1 if info['deck_profile'] == 'flat' else span - 3
+    if info['parapet'] == 'merlon':
+        return L('Parapet: deepslate bricks, merlon every other block',
+                 (a1 - 0.5, B.DECK_TOP + 1.5, zf) if info['deck_profile'] == 'flat'
+                 else (x + 0.5, B.DECK_TOP + parapet_row(info, x) + 0.5, zf), 'right')
+    assert x not in info['rail_posts']     # point at the rail, not at a post
+    return L('Railing: deepslate brick wall on the deck ledge, tuff brick wall posts',
+             (x + 0.5, B.DECK_TOP + parapet_row(info, x) + B.RAIL_CURB + 0.4, zf + 0.5), 'right')
 
 
 def section_terrain(w, info):
@@ -148,6 +164,7 @@ def main():
              f'Dwarven bridge, long span ({B.LONG_SPAN}) over a dry valley: same design', SC_ISO_LONG,
              pier_labels(info, 'land'))
     stepped()
+    railing()
 
 
 def step_label(info, view):
@@ -184,6 +201,24 @@ def stepped():
         iso_view(w, info, f'{OUT}/dwarven_bridge_{name}_stepped_iso.png',
                  f'Dwarven bridge, {kind} ({span}) over water, stepped deck', sc_iso,
                  extra(info) + [step_label(info, 'iso')])
+
+
+def railing():
+    """parapet='railing': the user's "fences in the bridge's materials" as wall blocks."""
+    w, info = B.build_bridge(B.SHORT_SPAN, ground='water', parapet='railing')
+    iso_view(w, info, f'{OUT}/dwarven_bridge_short_railing_iso.png',
+             f'Dwarven bridge, short span ({B.SHORT_SPAN}) over water, wall railing', SC_ISO_SHORT)
+    w, info = B.build_bridge(B.LONG_SPAN, ground='water', parapet='railing')
+    iso_view(w, info, f'{OUT}/dwarven_bridge_long_railing_iso.png',
+             f'Dwarven bridge, long span ({B.LONG_SPAN}) over water, wall railing', SC_ISO_LONG,
+             pier_labels(info, 'water'))
+    w, info = B.build_bridge(B.LONG_SPAN, ground='water', parapet='railing')
+    side(w, info, 'long_railing', SC_SIDE_LONG,
+         f'Dwarven bridge, long span ({B.LONG_SPAN}), wall railing: side elevation', pier_labels(info, 'water'))
+    w, info = B.build_bridge(B.LONG_SPAN, ground='water', deck_profile='stepped', parapet='railing')
+    iso_view(w, info, f'{OUT}/dwarven_bridge_long_stepped_railing_iso.png',
+             f'Dwarven bridge, long span ({B.LONG_SPAN}) over water, stepped deck, wall railing', SC_ISO_LONG,
+             pier_labels(info, 'water') + [step_label(info, 'iso')])
 
 
 if __name__ == '__main__':
