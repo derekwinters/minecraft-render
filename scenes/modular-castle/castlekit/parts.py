@@ -268,6 +268,83 @@ def stair_flight(c, s0, s1, start, y_lo, y_hi, facing, step='trim_stairs', fill=
             c.clear(px, y + 1, pz, px, y + headroom, pz)
 
 
+def cellar(c, x0, x1, z0, z1, depth, top='base', wall='vault_wall', wall_base='vault_wall_base',
+           floor='vault_floor', slab='vault_slab', ceiling='vault_slab'):
+    """Basement (storage cellar) under a building whose outer walls stand on
+    x0..x1, z0..z1, in the stonemason vault's roles (workshop_vault): the
+    cellar walks at y B = -depth on a 2-thick floor (`slab` at B - 2, `floor`
+    at B - 1); a 1-thick perimeter ring on the wall line from B - 2 up to
+    y -2 (`wall_base` on the walking row, `wall` above) and `top` at y -1
+    under the walls; the inside cleared from B to y -3; the ceiling's lower
+    row (y -2) in `ceiling`. y -1 inside (the ground floor's own floor) is
+    left to the caller. depth = one storey (4 clear rows over a 2-thick
+    slab) by default in the forms that use it. Returns B."""
+    B = -depth
+    for y in range(B - 2, 0):
+        role = top if y == -1 else (wall_base if y == B else wall)
+        for x in range(x0, x1 + 1):
+            for z in (z0, z1):
+                c.put(x, y, z, role)
+        for z in range(z0, z1 + 1):
+            for x in (x0, x1):
+                c.put(x, y, z, role)
+    c.fill(x0 + 1, B - 2, z0 + 1, x1 - 1, B - 2, z1 - 1, slab)
+    c.fill(x0 + 1, B - 1, z0 + 1, x1 - 1, B - 1, z1 - 1, floor)
+    c.clear(x0 + 1, B, z0 + 1, x1 - 1, -3, z1 - 1)
+    c.fill(x0 + 1, -2, z0 + 1, x1 - 1, -2, z1 - 1, ceiling)
+    return B
+
+
+def cellar_stair(c, s, start, depth, facing, step='vault_stairs', fill='vault_wall', headroom=3):
+    """The stair down to a cellar(): a straight flight 1 wide (s is the
+    across coordinate, x for a +z / -z flight, z for a +x / -x flight),
+    `depth` steps climbing toward `facing` from the cellar's walking level
+    (-depth, the lowest tread at `start` along) to the ground floor (the top
+    tread at y -1, flush with the floor; the ground-floor landing is the next
+    cell on). Solid `fill` under every tread (stair_flight), `headroom` clear
+    rows above each tread (through the ground floor slab where the flight
+    passes under it). Returns the treads [(x, y, z)], lowest first."""
+    stair_flight(c, s, s, start, -depth, 0, facing, step=step, fill=fill, headroom=headroom)
+    d = {'+z': (0, 1), '-z': (0, -1), '+x': (1, 0), '-x': (-1, 0)}[facing]
+    out = []
+    for k in range(depth):
+        if facing in ('+z', '-z'):
+            out.append((s, -depth + k, start + d[1] * k))
+        else:
+            out.append((start + d[0] * k, -depth + k, s))
+    return out
+
+
+def check_stair(c, treads, facing, headroom=3, step=None, landings=None):
+    """Assert a straight flight is walkable: consecutive treads rise by 1
+    toward `facing`, each tread is a stair block facing that way, `headroom`
+    rows above every tread are clear, and the cells one past the top and one
+    before the bottom tread (the landings) are clear for 2 rows over a solid
+    floor. landings = ((x, z) beside the top tread, (x, z) beside the bottom
+    tread) names landings off to the side instead (a flight that turns).
+    Returns the number of treads."""
+    d = {'+z': (0, 1), '-z': (0, -1), '+x': (1, 0), '-x': (-1, 0)}[facing]
+    for k, (x, y, z) in enumerate(treads):
+        b = c.get(x, y, z)
+        assert b is not None and b.name.endswith('_stairs') and b.props.get('facing') == facing, \
+            f'tread {k} at {(x, y, z)}: {b}'
+        if step is not None:
+            assert c.is_role(x, y, z, step), f'tread {k}: not {step}'
+        if k:
+            px, py, pz = treads[k - 1]
+            assert (x - px, y - py, z - pz) == (d[0], 1, d[1]), f'tread {k} does not follow {k - 1}'
+        for dy in range(1, headroom + 1):
+            assert c.get(x, y + dy, z) is None, f'headroom blocked over tread {k} at y {y + dy}'
+    for k, ((x, y, z), sgn, dy) in enumerate(((treads[-1], 1, 1), (treads[0], -1, 0))):
+        lx, lz = x + sgn * d[0], z + sgn * d[1]
+        if landings and landings[k]:
+            lx, lz = landings[k]
+        assert c.get(lx, y + dy, lz) is None and c.get(lx, y + dy + 1, lz) is None, \
+            f'landing at {(lx, y + dy, lz)} blocked'
+        assert c.get(lx, y + dy - 1, lz) is not None, f'landing at {(lx, y + dy, lz)} has no floor'
+    return len(treads)
+
+
 # ---------------------------------------------------------------- roofs (profiles)
 def gable_profile(c, x0, x1, za, zb, zr, yr, stairs='roof_stairs', cap='roof'):
     """Low gable along x over x0..x1: one row per z from za to zb, the ridge

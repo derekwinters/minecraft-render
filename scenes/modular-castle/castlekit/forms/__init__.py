@@ -61,6 +61,7 @@ def available(kind=None):
 
 REQUIRED = {
     'stable': ('footprint', 'at', 'accents'),
+    'farmhouse': ('footprint', 'top', 'ridge', 'door', 'at', 'accents'),
     'armory': ('footprint', 'at', 'accents', 'box', 'interior', 'lava_pots'),
     'workshop': ('footprint', 'at', 'accents'),
     'kitchen': ('footprint', 'top', 'ridge', 'door', 'at', 'accents'),

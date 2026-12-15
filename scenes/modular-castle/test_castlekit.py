@@ -44,23 +44,23 @@ class TestLayers(unittest.TestCase):
         self._identical('stonemason', 2290, 2178)
 
     def test_ring_identical_to_vision(self):
-        # pads 7373 (the animal farm's box left out), curtain 5900, gatehouse 1112, seams 257, corners 610
-        self._identical('ring', 7373, 5900, 1112, 257, 610, 17587)
+        # pads 8132, curtain 5900, gatehouse in the ward 1112, seams 257, corners 610
+        self._identical('ring', 8132, 5900, 1112, 257, 610, 18355)
 
     def test_tower_houses_identical_to_kit(self):
-        self._identical('tower_house', 1703, 19290, 1144, 1145)
+        self._identical('tower_house', 1703, 20058, 1144, 1145)
 
     def test_hall_identical_to_kit(self):
         self._identical('hall', 866)
 
     def test_enchant_tower_identical_to_old_script(self):
-        self._identical('enchant', 1995, 19388)
+        self._identical('enchant', 1995, 20156)
 
     def test_plots_identical_to_vision(self):
-        self._identical('plots', 280, 27, 30)
+        self._identical('plots', 280, 27, 30, 26)
 
     def test_ward_identical_to_vision(self):
-        self._identical('ward', 1703, 789, 1995, 548, 2178, 280, 68, 24236)   # less the open plots the armory, the lava house and the animal farm replace (the farm's module box pad layer is left out of the pads count)
+        self._identical('ward', 1703, 789, 1995, 548, 2178, 280, 68, 25026)   # less the open plots the armory and the lava house replace
 
     def test_module_export_unchanged(self):
         import contextlib
@@ -86,7 +86,7 @@ class TestLayers(unittest.TestCase):
             self.assertEqual(infos[i]['walk_y'], 15)
 
     def test_kitchen_house_identical_to_vision(self):
-        self._identical('kitchen_house', 789, 18304)
+        self._identical('kitchen_house', 789, 19072)
 
     def test_roles_and_colourways(self):
         st = Style('greymantle')
@@ -238,7 +238,7 @@ class TestLayers(unittest.TestCase):
             names = set(os.listdir(d))
             self.assertTrue({'armory.litematic', 'armory.nbt', 'armory_viewer.html', 'armory.obj',
                              'armory_placement.txt', 'README.md'} <= names)
-            self.assertEqual(res['model'].min, (2656, 92, -222))
+            self.assertEqual(res['model'].min, (2642, 92, -222))   # armory on plot (0, 0), settled layout
             self.assertEqual(res['model'].unmapped.get('log_pile (no vanilla block)'), None)
 
     def test_lava_house_contract_and_columns(self):
