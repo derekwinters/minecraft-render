@@ -1,0 +1,40 @@
+# The ward stone bridge: a standalone stone bridge concept in the modular castle's
+# ward stone style (greymantle), in a short span and a long span. One scene renders
+# everything; concept renders only, no 3D exports yet.
+# Spec: docs/tools/blueprint-manifest.md.
+title = "Ward Stone Bridge"
+summary = "A crenellated stone-brick bridge in the castle's ward stone style: one arch on shore abutments, or three arches on cutwater piers."
+order = 30
+hero = "site/ward_bridge_site.png"
+
+[[render]]
+id = "site"
+title = "Both spans"
+scene = "bridge_concept.py"
+outputs = [
+  { glob = "out/ward_bridge_site.png", caption = "Short span over a stream and long span over a river, from downstream" },
+]
+
+[[module]]
+id = "short-span"
+title = "Short span"
+summary = "One segmental arch, 9 clear, on shore abutments with wingwalls; no piers."
+scene = "bridge_concept.py"
+outputs = [
+  { glob = "out/ward_bridge_short_iso.png", caption = "Over water, from downstream left" },
+  { glob = "out/ward_bridge_short_front.png", caption = "Front elevation, in-game Y" },
+  { glob = "out/ward_bridge_short_land.png", caption = "The same span over a dry gully with a road" },
+]
+hero = "ward_bridge_short_iso.png"
+
+[[module]]
+id = "long-span"
+title = "Long span"
+summary = "Three arches, 35 clear, on two piers with cutwaters and lantern refuges."
+scene = "bridge_concept.py"
+outputs = [
+  { glob = "out/ward_bridge_long_iso.png", caption = "Over water, from downstream left" },
+  { glob = "out/ward_bridge_long_front.png", caption = "Front elevation, in-game Y" },
+  { glob = "out/ward_bridge_long_plan.png", caption = "Plan from above" },
+]
+hero = "ward_bridge_long_iso.png"

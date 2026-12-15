@@ -1,0 +1,317 @@
+"""Ward stone bridge: the build itself (constants + build functions).
+
+A standalone stone bridge in the modular castle's ward stone style (the
+`greymantle` style: weathered stone bricks, polished diorite accent, deepslate
+brick second accent, chiseled keystones, cobblestone foot). Two spans:
+
+    short  one segmental arch on shore abutments, no piers
+    long   three arches on two river piers with pointed cutwaters, a lantern
+           refuge in the parapet over each pier
+
+Frame (the repo's): x runs along the bridge, left bank -> right bank, seen
+from downstream; y is up; z runs INTO the build across the deck, z = 0 the
+downstream (front) face, negative z downstream of the bridge. The clear river
+channel is x = 0 .. SPAN-1; the abutments and their wingwalls run back into the
+banks from x = -1 and x = SPAN.
+
+Materials come from scenes/modular-castle/styles/greymantle.json through the
+castlekit Roles resolver, Canvas and parts (parts.parapet is the curtain wall's
+crenellated parapet). Terrain roles are added as overrides here; nothing in the
+castle folder changes.
+
+Every number is a named constant. Source tags:
+    COUNT     derived from other constants
+    ESTIMATE  a design proposal (change freely; the build re-derives from it)
+"""
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CASTLE = os.path.join(os.path.dirname(HERE), 'modular-castle')
+sys.path.insert(0, CASTLE)
+sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+
+from blockrender import World                        # noqa: E402
+from castlekit import Style, Canvas, parts as P      # noqa: E402
+
+# ---------------------------------------------------------------- the site
+WATER_SURFACE = 63      # ESTIMATE: water's top face at y=63 (vanilla sea level); top water blocks y=62
+WATER_DEPTH = 3         # ESTIMATE: water blocks deep in the channel
+SEABED = WATER_SURFACE - WATER_DEPTH - 1   # COUNT: y of the gravel bed (59)
+DECK_HEIGHT = 6         # ESTIMATE: deck walking level above the water surface
+DECK_TOP = WATER_SURFACE + DECK_HEIGHT     # COUNT: walking level y=69, paving blocks at y=68
+BANK_TOP = DECK_TOP     # ESTIMATE: the banks' walking level, flush with the deck (no ramps)
+APPROACH = BANK_TOP - WATER_SURFACE        # COUNT: 6; the banks slope 1:1, so the
+                                           # wingwalls run 6 blocks back into each bank
+REACH = 9               # ESTIMATE: river / banks shown upstream and downstream of the deck
+BANK_EXTRA = 4          # ESTIMATE: bank top shown beyond each wing end
+
+# ---------------------------------------------------------------- deck and parapet
+DECK_W = 5              # ESTIMATE: overall width, z 0..4 (as concept 4's BRIDGE_W)
+WALK_W = DECK_W - 2     # COUNT: 3 wide walk between the parapets (z 1..3): a cart or two people
+PARAPET_PHASE = None    # COUNT (None): merlon phase chosen so both ends are merlons
+POST_H = 2              # ESTIMATE: lantern post rows above the deck (wall, diorite), lantern on top
+END_POST_H = 3          # ESTIMATE: taller bank-end gateposts (cobble, wall, diorite), lantern on top
+
+# ---------------------------------------------------------------- arches
+SPRING = WATER_SURFACE  # COUNT: arches spring at the waterline (first open row y=63)
+ARCH_RISE = 4           # ESTIMATE: open rows at the crown; every arch has the same crown, so
+                        # the soffit crown block is at y=67 and the deck slab is 2 thick there
+SHORT_SPAN = 9          # ESTIMATE: short span clear width (abutment face to face), no piers
+LONG_ARCHES = (9, 11, 9)   # ESTIMATE: long span clear arch widths, left to right
+PIER_T = 3              # ESTIMATE: pier thickness along the bridge
+LONG_SPAN = sum(LONG_ARCHES) + PIER_T * (len(LONG_ARCHES) - 1)   # COUNT: 35 between abutments
+
+# ---------------------------------------------------------------- piers
+NOSE = 2                # ESTIMATE: cutwater nose length beyond each face (z -1, -2 / z 5, 6)
+CUTWATER_TOP = WATER_SURFACE + 2   # ESTIMATE: y of the sloped deepslate-brick cap on the nose tip
+REFUGE = True           # ESTIMATE (proposal): the pier's first nose row rises to the deck as a
+                        # pilaster and the parapet steps out over it (a refuge with a lantern)
+
+# ---------------------------------------------------------------- dry crossing (same short span)
+ROAD_W = 3              # ESTIMATE: road under the arch in the dry-gully version
+GULLY_FLOOR = WATER_SURFACE - 1   # COUNT: the gully floor's top block sits where the water was
+
+ROLES = {                # ESTIMATE: terrain and deck roles added to the greymantle style
+    'soil': 'dirt', 'rock': 'stone', 'bed': 'gravel', 'grass': 'grass_block',
+    'road': 'dirt_path', 'deck_kerb': 'polished_andesite',
+}
+
+
+def roles():
+    st = Style('greymantle')
+    return st, st.roles('light', overrides=ROLES)
+
+
+# ---------------------------------------------------------------- geometry
+def arch_profile(n, rise=ARCH_RISE):
+    """Open rows above SPRING for each of n columns of a segmental arch:
+    the circle through both springing edges and the crown, sampled at the
+    column centres and rounded (at least 1)."""
+    a = n / 2
+    r = (a * a + rise * rise) / (2 * rise)
+    yc = rise - r
+    out = []
+    for i in range(n):
+        dx = i + 0.5 - a
+        out.append(max(1, min(rise, round(yc + math.sqrt(max(0.0, r * r - dx * dx))))))
+    return out
+
+
+def layout(arches, pier_t=PIER_T):
+    """[(x0, x1)] of the arches and of the piers between them."""
+    spans, piers, x = [], [], 0
+    for k, n in enumerate(arches):
+        spans.append((x, x + n - 1))
+        x += n
+        if k < len(arches) - 1:
+            piers.append((x, x + pier_t - 1))
+            x += pier_t
+    return spans, piers, x
+
+
+def bank_top(d):
+    """Top block y of the natural bank d columns back from the water's edge."""
+    return min(WATER_SURFACE - 1 + d, BANK_TOP - 1)
+
+
+# ---------------------------------------------------------------- terrain
+def terrain(c, span, dry=False):
+    """River (or dry gully) between x 0..span-1, sloped banks either side."""
+    x0, x1 = -APPROACH - BANK_EXTRA, span + APPROACH + BANK_EXTRA - 1
+    z0, z1 = -REACH, DECK_W - 1 + REACH
+    road = range((span - ROAD_W) // 2, (span - ROAD_W) // 2 + ROAD_W)
+    for x in range(x0, x1 + 1):
+        d = -1 - x if x < 0 else x - span if x >= span else None
+        for z in range(z0, z1 + 1):
+            if d is None:                      # channel
+                if dry:
+                    for y in range(SEABED, GULLY_FLOOR):
+                        c.put(x, y, z, 'soil')
+                    c.put(x, GULLY_FLOOR, z, 'road' if x in road else 'grass')
+                else:
+                    c.put(x, SEABED, z, 'bed')
+                    for y in range(SEABED + 1, WATER_SURFACE):
+                        c.put(x, y, z, 'water')
+                continue
+            top = bank_top(d)
+            for y in range(SEABED, top + 1):
+                c.put(x, y, z, 'grass' if y == top else 'soil' if y >= top - 2 else 'rock')
+    return x0, x1, z0, z1
+
+
+# ---------------------------------------------------------------- the bridge
+def _zface(side, k=0):
+    """z of the row k blocks out from the front (side -1) or back (+1) face."""
+    return -k if side < 0 else DECK_W - 1 + k
+
+
+def _in(side):
+    return '+z' if side < 0 else '-z'
+
+
+def _post(c, x, z):
+    """Pier lantern post: POST_H rows (stone brick, diorite on top), lantern above."""
+    c.fill(x, DECK_TOP, z, x, DECK_TOP + POST_H - 2, z, 'wall')
+    c.put(x, DECK_TOP + POST_H - 1, z, 'accent_a')
+    c.put(x, DECK_TOP + POST_H, z, 'lantern')
+
+
+def build_bridge(c, arches, dry=False):
+    """One bridge on Canvas c. arches: clear widths, left to right. Returns info
+    for labels: spans, piers, span, profiles, post positions."""
+    spans, piers, span = layout(arches)
+    xa, xb = -APPROACH, span + APPROACH - 1          # wing ends, deck x range
+    body = range(0, DECK_W)
+
+    # solid masonry: abutments + wingwalls + spandrels + piers, waterline to deck
+    # (under the arches only from the springing line up, so the water or the
+    # gully floor runs on underneath)
+    under = {x for (s0, s1) in spans for x in range(s0, s1 + 1)}
+    for x in range(xa, xb + 1):
+        for z in body:
+            c.fill(x, SPRING if x in under else SEABED + 1, z, x, DECK_TOP - 2, z, 'wall')
+    # cut the arches
+    profiles = []
+    for (s0, s1) in spans:
+        prof = arch_profile(s1 - s0 + 1)
+        profiles.append(prof)
+        for i, h in enumerate(prof):
+            c.clear(s0 + i, SPRING, 0, s0 + i, SPRING + h - 1, DECK_W - 1)
+    # pier cutwaters (both faces): row 1 full width, row 2 the tip
+    for (p0, p1) in piers:
+        pm = (p0 + p1) // 2
+        for side in (-1, 1):
+            z1, z2 = _zface(side, 1), _zface(side, 2)
+            top1 = DECK_TOP - 2 if REFUGE else CUTWATER_TOP
+            for x in range(p0, p1 + 1):
+                c.fill(x, SEABED + 1, z1, x, top1, z1, 'wall')
+            c.fill(pm, SEABED + 1, z2, pm, CUTWATER_TOP - 1, z2, 'wall')
+            # sloped caps: the tip, and the shoulders of row 1 when it stops low
+            c.put(pm, CUTWATER_TOP, z2, 'accent_b_stairs', facing=_in(side))
+            for x in (p0, p1):
+                c.put(x, CUTWATER_TOP - 1, z2, 'accent_b_stairs', facing=_in(side))
+            if not REFUGE:
+                for x in range(p0, p1 + 1):
+                    c.put(x, CUTWATER_TOP + 1, z1, 'accent_b_stairs', facing=_in(side))
+    # weather this bridge's plain masonry (not the terrain, not another bridge)
+    _weather(c, xa, xb, piers)
+    # cobblestone foot where the wingwall faces meet the bank slope
+    for x in list(range(xa, 0)) + list(range(span, xb + 1)):
+        d = -1 - x if x < 0 else x - span
+        y = (GULLY_FLOOR if dry else bank_top(d)) + 1
+        if y <= DECK_TOP - 3:
+            for side in (-1, 1):
+                c.put(x, y, _zface(side), 'base')
+
+    # arch rings on the faces, keystones, springers; soffit smoothing stairs
+    for (s0, s1), prof in zip(spans, profiles):
+        n = s1 - s0 + 1
+        top = {s0 + i: SPRING + h for i, h in enumerate(prof)}   # first solid row per column
+        mid = sorted({s0 + (n - 1) // 2, s0 + n // 2})
+        for z in body:
+            face = z in (0, DECK_W - 1)
+            for x in range(s0, s1 + 1):
+                if face:                                   # voussoir ring
+                    c.put(x, top[x], z, 'feature' if x in mid else 'accent_a')
+                # step stairs: in the higher column's top open cell
+                for nb, toward in ((x - 1, '-x'), (x + 1, '+x')):
+                    if nb in top and top[nb] < top[x]:
+                        for y in range(top[nb], top[x]):
+                            if face:
+                                c.put(nb, y, z, 'accent_a')
+                        c.put(x, top[x] - 1, z, 'accent_a_stairs' if face else 'trim_stairs',
+                              facing=toward, half='top')
+            if face:
+                # ring up the jambs where the edge columns meet the abutment/pier
+                for x, nb in ((s0, s0 - 1), (s1, s1 + 1)):
+                    for y in range(SPRING, top[x] + 1):
+                        c.put(nb, y, z, 'accent_a')
+                    if top[x] - SPRING >= 2:            # springer in the corner
+                        c.put(x, top[x] - 1, z, 'accent_b_stairs',
+                              facing='-x' if x == s0 else '+x', half='top')
+
+    # deck: paving, andesite kerbs along the parapets
+    for x in range(xa, xb + 1):
+        for z in range(1, DECK_W - 1):
+            c.put(x, DECK_TOP - 1, z, 'deck_kerb' if z in (1, DECK_W - 2) else 'pave')
+    # cornice: upside-down trim stairs one out from each face on the deck row, under the
+    # parapet (one row above the arch crowns, so the keystones stay in view)
+    for side in (-1, 1):
+        zc = _zface(side, 1)
+        for x in range(xa, xb + 1):
+            c.put(x, DECK_TOP - 1, _zface(side), 'wall')
+            if c.get(x, DECK_TOP - 1, zc) is None:
+                c.put(x, DECK_TOP - 1, zc, 'trim_stairs', facing=_in(side), half='top')
+    # crenellated parapet (the curtain wall's), both faces
+    phase = (-xa) % 2 if PARAPET_PHASE is None else PARAPET_PHASE
+    posts = []
+    for side in (-1, 1):
+        zf = _zface(side)
+        P.parapet(c, range(xa, xb + 1), DECK_TOP, zf, phase=phase)
+        # bank-end gateposts with lanterns
+        for x in (xa, xb):
+            c.clear(x, DECK_TOP, zf, x, DECK_TOP + 3, zf)
+            c.put(x, DECK_TOP, zf, 'base')
+            c.fill(x, DECK_TOP + 1, zf, x, DECK_TOP + END_POST_H - 2, zf, 'wall')
+            c.put(x, DECK_TOP + END_POST_H - 1, zf, 'accent_a')
+            c.put(x, DECK_TOP + END_POST_H, zf, 'lantern')
+            posts.append((x, zf, END_POST_H))
+        # refuges over the piers
+        for (p0, p1) in piers:
+            pm = (p0 + p1) // 2
+            if not REFUGE:
+                c.clear(pm, DECK_TOP, zf, pm, DECK_TOP + 2, zf)
+                _post(c, pm, zf)
+                posts.append((pm, zf, POST_H))
+                continue
+            z1 = _zface(side, 1)
+            for x in range(p0, p1 + 1):
+                c.clear(x, DECK_TOP, zf, x, DECK_TOP + 2, zf)
+                c.put(x, DECK_TOP - 1, zf, 'deck_kerb')
+                c.put(x, DECK_TOP - 1, z1, 'wall')
+            c.clear(p0, DECK_TOP - 2, z1, p1, DECK_TOP - 2, z1)
+            c.fill(p0, DECK_TOP - 2, z1, p1, DECK_TOP - 2, z1, 'wall')
+            for x in (p0, p1):
+                c.put(x, DECK_TOP, z1, 'wall')
+                c.put(x, DECK_TOP + 1, z1, 'accent_a_slab')
+            _post(c, pm, z1)
+            posts.append((pm, z1, POST_H))
+            # corbels under the refuge's outer edge
+            z2 = _zface(side, 2)
+            for x in range(p0, p1 + 1):
+                if c.get(x, DECK_TOP - 2, z2) is None:
+                    c.put(x, DECK_TOP - 2, z2, 'trim_stairs', facing=_in(side), half='top')
+    return dict(spans=spans, piers=piers, span=span, profiles=profiles, posts=posts,
+                wing=(xa, xb))
+
+
+def _weather(c, xa, xb, piers):
+    """The style's weathering mix (stone / cracked / mossy bricks) on this
+    bridge's own masonry only, by a fixed hash of the design position."""
+    style = Style('greymantle')
+    tmp = World()
+    zs = range(-NOSE, DECK_W + NOSE)
+    for x in range(xa, xb + 1):
+        for y in range(SEABED + 1, DECK_TOP):
+            for z in zs:
+                b = c.get(x, y, z)
+                if b is not None:
+                    tmp.blocks[(x, y, z)] = b
+    style.weather(tmp)
+    for (x, y, z), b in tmp.blocks.items():
+        c.put_block(x, y, z, b.name, **b.props)
+
+
+def build(arches, dry=False, origin=(0, 0, 0), world=None):
+    """World with terrain and one bridge. Returns (world, info)."""
+    _, R = roles()
+    w = world if world is not None else World()
+    c = Canvas(w, origin=origin, roles=R)
+    span = layout(arches)[2]
+    box = terrain(c, span, dry=dry)
+    info = build_bridge(c, arches, dry=dry)
+    info['box'] = box
+    info['origin'] = origin
+    return w, info
