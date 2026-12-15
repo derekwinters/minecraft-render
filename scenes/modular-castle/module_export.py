@@ -7,7 +7,7 @@ schematic, vanilla structure .nbt, interactive HTML viewer and OBJ.
 
 MODULE is a key of MODULES below (stable, stonemason, ...). The stonemason
 is built from the layered tooling (style greymantle, buildings/stonemason.json,
-wards/v10_ward.json; pass --old for vision.py's own builder, the reference);
+wards/v10_vision.json, vision.py's plot layout; pass --old for vision.py's own builder, the reference);
 the others are built with vision.py's own module builder on
 its own plot(s), in a fresh World on level ground at the walking level
 (USER: "y93 is my current ground level"), together with vision.py's plot
@@ -58,7 +58,7 @@ MODULES = {
              "(vision_modules.workshop12('stone')), plot (1, 1)",
         context=False,
         ward_id='stonemason'),   # built from the layered tooling (buildings/stonemason.json +
-                                 # wards/v10_ward.json); --old draws it with vision.py instead
+                                 # wards/v10_vision.json); --old draws it with vision.py instead
     'enchant': dict(
         key='enchant', build=V.enchant_module, ward_id='enchant',
         title='Enchanting bell tower (J, 11 x 11)',
@@ -90,11 +90,11 @@ class WardOwner:
 
 def build_ward(name):
     """As build(), from the layered tooling: castlekit's Ward (style greymantle,
-    buildings/<ward_id>.json, wards/v10_ward.json) lays out the pads, the ring,
+    buildings/<ward_id>.json, wards/v10_vision.json: vision.py's plot layout) lays out the pads, the ring,
     the module and the lanes. Returns (w, own, info, spec)."""
     from castlekit import Ward
     spec = MODULES[name]
-    ward = Ward('v10_ward')
+    ward = Ward('v10_vision')     # vision.py's plot layout, so the module matches the reference builder
     ids = [p['id'] for p in ward.data['buildings'] if ward.kind_of(p['id']) != 'plot']
     w, own, infos, _ = ward.assemble(ids=ids + [spec['ward_id']])
     return w, WardOwner(own), {spec['key']: infos[spec['ward_id']]}, spec

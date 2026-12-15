@@ -51,9 +51,13 @@ def shutters(w, windows, out, along, block, wall_blocks):
     wall ('+z' ...); along: 'x' or 'z', the wall's run. A shutter goes in the
     empty cell in front of the wall cell beside the glass, and only where that
     wall cell is plain wall (not another window, door or post) and not the
-    only cell between two windows."""
+    only cell between two windows. A side is skipped whole when any cell of
+    the shutter's height is already taken (a door torch)."""
     ox, oz = SIDE[out]
     back = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[out]
+    heights = {}
+    for x, y, z in windows:
+        heights.setdefault((x, z), []).append(y)
     for x, y, z in windows:
         for d in (-1, 1):
             wx, wz = (x + d, z) if along == 'x' else (x, z + d)
@@ -64,8 +68,10 @@ def shutters(w, windows, out, along, block, wall_blocks):
             if nxt is not None and nxt.name.startswith('glass'):
                 continue                       # one wall cell between two windows: no shared shutter
             cx, cz = wx + ox, wz + oz
-            if w.get(cx, y, cz) is None:
-                w.put(cx, y, cz, block, open=True, facing=back, half='bottom')
+            if any(w.get(cx, yy, cz) is not None and w.get(cx, yy, cz).name != block
+                   for yy in heights[(x, z)]):
+                continue                       # a torch etc. in front: no half-height shutter
+            w.put(cx, y, cz, block, open=True, facing=back, half='bottom')
 
 
 def flower_pots(w, cells, plant):

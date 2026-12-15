@@ -311,6 +311,32 @@ def dark_oak_door(half='lower'):
     return done(t)
 
 
+def oak_door(half='lower'):
+    rng = rng_for('oak_door' + half)
+    t = _door((132, 102, 58), (170, 136, 84), (100, 76, 42), half, rng,
+              window_color=(92, 110, 120))
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (40, 40, 44)
+    return done(t)
+
+
+def spruce_door(half='lower'):
+    rng = rng_for('spruce_door' + half)
+    t = _door((84, 60, 34), (114, 82, 48), (62, 42, 22), half, rng)
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (34, 34, 38)
+    return done(t)
+
+
+def pale_oak_door(half='lower'):
+    rng = rng_for('pale_oak_door' + half)
+    t = _door((178, 168, 162), (220, 213, 207), (160, 150, 144), half, rng,
+              window_color=(120, 130, 136))
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (70, 70, 74)
+    return done(t)
+
+
 # ---------------------------------------------------------------- gold
 def gold_block():
     rng = rng_for('gold_block')
@@ -672,15 +698,24 @@ def oak_planks():
 
 
 def _log_side(base, dark, name):
+    """Bark: irregular vertical furrows that wander by a pixel, lit ridges beside them
+    and a knot."""
     rng = rng_for(name)
+    base = np.array(base, np.float32); dark = np.array(dark, np.float32)
     t = solid(base)
     noise(t, rng, 6)
-    for c in range(0, N, 3):
-        t[:, c, :3] = dark
-        t[:, c, :3] += rng.uniform(-6, 6)
-    for _ in range(5):
+    for c in range(1, N, 3):
+        cc = c
+        for r in range(N):
+            if rng.random() < .18:
+                cc = (cc + int(rng.choice([-1, 1]))) % N
+            t[r, cc, :3] = dark + rng.uniform(-5, 5)
+            t[r, (cc + 1) % N, :3] += 9                  # lit ridge
+    for _ in range(4):
         r, c = rng.integers(0, N - 3), rng.integers(0, N)
-        t[r:r + 3, c, :3] -= 14
+        t[r:r + 3, c, :3] -= 16
+    r, c = rng.integers(3, N - 3), rng.integers(2, N - 3)  # knot
+    t[r:r + 2, c:c + 2, :3] = dark * 0.8
     return done(t)
 
 
@@ -740,19 +775,48 @@ def stone():
 
 
 def water():
+    """Water: deep blue with soft diagonal wave bands, pale crests and a few dark troughs."""
     rng = rng_for('water')
-    t = solid((58, 104, 176))
-    noise(t, rng, 6)
-    for _ in range(7):   # light ripple streaks
-        r, c = rng.integers(0, N), rng.integers(0, N - 5)
-        t[r, c:c + rng.integers(3, 6), :3] += 30
+    yy, xx = np.mgrid[0:N, 0:N]
+    t = solid((52, 98, 172))
+    wave = np.sin((xx + 0.6 * yy) * 2 * np.pi / 8.0) + 0.6 * np.sin((yy - 0.5 * xx) * 2 * np.pi / 16.0 + 1)
+    t[..., :3] += (wave * 7)[..., None]
+    noise(t, rng, 4)
+    for _ in range(6):                      # pale crest streaks
+        r, c = rng.integers(0, N), rng.integers(0, N)
+        for k in range(rng.integers(3, 6)):
+            t[r, (c + k) % N, :3] += (34, 36, 30)
+            if k in (1, 2):
+                t[(r + 1) % N, (c + k) % N, :3] += (10, 12, 10)
+    for _ in range(4):                      # dark troughs
+        r, c = rng.integers(0, N), rng.integers(0, N)
+        t[r, c:c + 2, :3] -= (14, 18, 22)
     return done(t)
 
 
 def _leaves(base, colors, name):
+    """Leaf block: overlapping small leaf clusters, each with a lit upper-left edge, plus
+    dark gaps (shadowed holes) so it reads as foliage rather than flat noise."""
     rng = rng_for(name)
-    t = blobs(base, colors, rng, count=26, rmin=0.8, rmax=1.8)
-    noise(t, rng, 10)
+    b = np.array(base, np.float32)
+    t = solid(b * 0.62)                      # deep shade between the leaves
+    yy, xx = np.mgrid[0:N, 0:N]
+    for _ in range(34):
+        cy, cx = rng.uniform(0, N, 2)
+        r = rng.uniform(1.3, 2.3)
+        col = np.array(colors[rng.integers(len(colors))], np.float32)
+        for oy in (-N, 0, N):
+            for ox in (-N, 0, N):
+                dy, dx = yy - cy - oy, xx - cx - ox
+                m = dy * dy + dx * dx <= r * r
+                if not m.any():
+                    continue
+                t[m, :3] = col
+                lit = m & (dy + dx < -r * 0.5)
+                t[lit, :3] = col * 1.16 + 6
+                dk = m & (dy + dx > r * 0.9)
+                t[dk, :3] = col * 0.86
+    noise(t, rng, 7)
     return done(t)
 
 
@@ -791,16 +855,30 @@ def farmland_top():
 
 
 def wheat():
-    """Crop sprite (alpha-tested): golden stalks with heads."""
+    """Crop sprite (alpha-tested): dense green-gold stalks with grain heads and
+    angled leaves, varying in height."""
     rng = rng_for('wheat')
     t = np.zeros((N, N, 4), np.float32)
-    for c in range(1, N, 3):
-        top = rng.integers(1, 5)
-        t[top:, c, :3] = (150, 160, 60)
-        t[top:, c, 3] = 255
-        t[top:top + 5, c - 1:c + 2, :3] = (214, 180, 76)
-        t[top:top + 5, max(c - 1, 0):c + 2, 3] = 255
-    noise(t, rng, 8)
+
+    def px(r, c, col):
+        if 0 <= r < N and 0 <= c < N:
+            t[r, c, :3] = col
+            t[r, c, 3] = 255
+    for c in range(0, N, 2):
+        top = int(rng.integers(2, 6))
+        lean = int(rng.integers(-1, 2))
+        for r in range(top + 3, N):
+            px(r, c, (118, 142, 52) if r > 10 else (160, 156, 60))
+        for k in range(5):                              # grain head: zig-zag kernels
+            r = top + k
+            px(r, c, (224, 188, 82))
+            px(r, c + (1 if k % 2 == 0 else -1), (196, 156, 56))
+        px(top - 1, c + lean, (236, 206, 110))
+        if rng.random() < .6:                           # blade leaf
+            r = int(rng.integers(8, 13))
+            d = 1 if rng.random() < .5 else -1
+            px(r, c + d, (104, 140, 48)); px(r - 1, c + 2 * d, (104, 140, 48))
+    noise(t, rng, 7)
     return done(t)
 
 
@@ -846,6 +924,14 @@ def white_wool():
 def red_terracotta():
     rng = rng_for('red_terracotta')
     t = solid((176, 64, 48))
+    noise(t, rng, 6)
+    return done(t)
+
+
+def light_blue_terracotta():
+    """Dusty grey-blue (the in-game colour is muted, not sky blue)."""
+    rng = rng_for('light_blue_terracotta')
+    t = solid((116, 112, 142))
     noise(t, rng, 6)
     return done(t)
 
@@ -1404,6 +1490,17 @@ def mud():
     noise(t, rng, 4)
     return done(t)
 
+
+def packed_mud():
+    """Packed mud: warm light-brown earth with darker clods and pale straw flecks."""
+    rng = rng_for('packed_mud')
+    t = blobs((152, 112, 80), [(136, 98, 70), (166, 124, 90), (128, 92, 66)], rng, count=16,
+              rmin=0.8, rmax=2.2)
+    noise(t, rng, 5)
+    for _ in range(7):                       # straw flecks: short pale strokes
+        x, y = int(rng.integers(0, 15)), int(rng.integers(0, 16))
+        t[y, x:x + 2, :3] = (196, 170, 110)
+    return done(t)
 
 # ---------------------------------------------------------------- farm: utility blocks
 def compost():
@@ -2345,6 +2442,15 @@ ICON_SHAPES = {
     'dye': ['  ##  ', ' #### ', '######', '######', ' #### '],
     'shears': ['#     #', ' #   # ', '  # #  ', '   #   ', ' ## ## ', '#  #  #', ' ##  ## '],
     'food': ['  ####  ', ' #+++### ', '#++#####', '########', ' ###### ', '   ## '],
+    'ear': ['   +#  ', '  +#+# ', ' +#+#  ', '  +#+# ', ' +#+#  ', '  +#+# ', '   #   ', '   #   ',
+            '   #   '],
+    'egg': ['  ++  ', ' ++## ', '+#####', '######', '######', '######', ' #### '],
+    'pickaxe': [' #######', '##     ##', '#   +#   #', '    #+', '    #+', '    #+', '    #+', '    #+'],
+    'axe': ['   ###   ', '  ######', '  #######', '  ## #+#', '     #+', '     #+', '     #+', '     #+'],
+    'shovel': ['   ##', '  ####', '  ####', '  ####', '   #+', '   #+', '   #+', '   #+', '   #+'],
+    'hoe': ['  ####### ', ' ##     ##', '#    #+', '     #+', '     #+', '     #+', '     #+'],
+    'feather': ['      ##', '     ###', '    ### ', '   ###  ', '  ###   ', ' ###    ', '###     ',
+                '#       '],
 }
 
 
@@ -2372,6 +2478,15 @@ ICONS = {   # name: (shape, colour)
     'dye_red': ('dye', (190, 40, 40)), 'dye_blue': ('dye', (50, 70, 170)),
     'dye_yellow': ('dye', (240, 200, 40)), 'dye_green': ('dye', (90, 130, 40)),
     'dye_white': ('dye', (236, 236, 236)), 'dye_black': ('dye', (30, 30, 36)),
+    # farm goods
+    'pickaxe': ('pickaxe', (150, 150, 160)), 'axe': ('axe', (150, 150, 160)),
+    'shovel': ('shovel', (150, 150, 160)), 'hoe': ('hoe', (150, 150, 160)),
+    'wheat': ('ear', (214, 178, 66)), 'wheat_seeds': ('dust', (126, 150, 52)),
+    'beetroot_seeds': ('dust', (150, 110, 70)), 'pumpkin_seeds': ('dust', (226, 220, 170)),
+    'potato': ('blob', (196, 150, 86)), 'beetroot': ('blob', (140, 28, 52)),
+    'egg': ('egg', (218, 190, 150)), 'feather': ('feather', (236, 236, 232)),
+    'leather': ('square', (150, 92, 50)), 'raw_meat': ('food', (200, 90, 90)),
+    'raw_chicken': ('food', (232, 190, 160)), 'bone_meal': ('dust', (238, 238, 226)),
 }
 
 
@@ -2526,6 +2641,34 @@ def cut_copper():
 def cherry_planks():
     """Pale pink planks."""
     return done(planks((228, 180, 174), (176, 120, 118), rng_for('cherry')))
+
+
+def mangrove_planks():
+    """Deep red-brown planks."""
+    return done(planks((122, 56, 50), (78, 32, 30), rng_for('mangrove')))
+
+
+def pale_oak_planks():
+    """Pale oak planks (1.21.4+): near off-white with a faint warm grey, grey seams so
+    the boards still read on a white wall."""
+    return done(planks((224, 217, 210), (160, 150, 144), rng_for('pale_oak'), board=4))
+
+
+def pale_oak_log_side():
+    """Pale oak bark: dark warm grey-brown with lighter vertical furrows."""
+    return _log_side((92, 82, 76), (64, 56, 52), 'pale_oak_log')
+
+
+def pale_oak_log_top():
+    return _log_top((92, 82, 76), (222, 214, 206), (196, 186, 178), 'pale_oak_log_top')
+
+
+def stripped_pale_oak_log_side():
+    return _stripped_side((226, 218, 210), 'stripped_pale_oak_log', 14)
+
+
+def stripped_pale_oak_log_top():
+    return _log_top((214, 206, 198), (230, 222, 214), (200, 190, 182), 'stripped_pale_oak_log_top')
 
 
 def sulfur_bricks():
