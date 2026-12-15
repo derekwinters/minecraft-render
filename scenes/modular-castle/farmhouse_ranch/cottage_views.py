@@ -9,10 +9,11 @@ For each design (<k> = base or a), in out/:
     cottage_kit_<k>_iso_front.png         front (north) and the west side
     cottage_kit_<k>_iso_rear.png          back (south) and the east side
     cottage_kit_<k>_elevation_front.png   north elevation with world rulers (cellar below grade)
-    cottage_kit_<k>_plan_basement.png     basement plan: the one storage room
+    cottage_kit_<k>_plan_basement.png     basement plan: the vault under the whole plot
     cottage_kit_<k>_plan_main.png         main floor plan: kitchen, hearth, dining, stairs
     cottage_kit_<k>_plan_upper.png        upper floor plan: three beds under the dormers
     cottage_kit_<k>_cutaway_basement.png  basement cutaway (front and west walls off)
+    cottage_kit_<k>_cutaway_vault.png     the house cut in half (z 8) over the whole-plot vault
     cottage_kit_<k>_cutaway_main.png      main floor cutaway (walls cut 2 high)
     cottage_kit_<k>_cutaway_upper.png     upper floor cutaway (roof off)
     cottage_kit_<k>_section_stairs.png    section down the cellar stair (east column, x 10)
@@ -33,7 +34,7 @@ import exterior_kit as X                                 # noqa: E402
 import exterior_studies as S                             # noqa: E402
 from blockrender import render, iso, ortho, L, Style    # noqa: E402
 
-OUT = 'out'
+OUT = os.environ.get('OUT', 'out')
 LABEL_SIZE = 28              # ESTIMATE (view only): label font px
 ISO_SCALE = 56               # ESTIMATE (view only): px per block, isometric views
 CUT_SCALE = 70               # ESTIMATE (view only): px per block, plans and sections
@@ -41,6 +42,7 @@ ELEV_SCALE = 70              # ESTIMATE (view only): px per block, elevation
 TILE_ISO_SCALE = 34          # ESTIMATE (view only): comparison sheet, iso tiles
 TILE_PLAN_SCALE = 44         # ESTIMATE (view only): comparison sheet, plan tiles
 YAW = 35                     # ESTIMATE (view only): turn toward the front face
+VAULT_CUT_Z = 8                # ESTIMATE (view only): the vault cutaway cuts the plot at this z
 CUT_PITCH = 55               # ESTIMATE (view only): steeper look down into cutaways
 CAP_LINES_H = 140            # ESTIMATE (layout only, px): three caption lines per tile
 
@@ -90,7 +92,7 @@ def views(key):
         L(f'Two dormers light the bedrooms (ridge Y {Y(info["ridge"])})',
           Q(5, 4.6, S.D1_DORMER_WIN_Y + 1), 'left'),
         L(f'Plinth: {nm(pal["plinth"])}', Q(3.05, 11, 0.4), 'left'),
-        L(f'Basement under the house, porch and yard (floor Y {Y(B)})', Q(1.6, 6, B + 1.0), 'left'),
+        L(f'Storage vault under the whole plot (floor Y {Y(B)})', Q(1.6, 6, B + 1.0), 'left'),
         L(f'Porch: {nm(pal["porch_deck"])} deck, {nm(pal["posts"])} posts and rails',
           Q(6, 4, 1.6), 'right'),
         L(f'Front door: {nm(pal["door"])}', Q(8, 5.6, 2.0), 'right'),
@@ -102,8 +104,8 @@ def views(key):
         L(walls[0], Q(11.55, 10, 4.0), 'left'),
         L(f'Roof: {nm(pal["roof"][0].replace("_stairs", ""))}', Q(6, 10, t[(6, 10)] + 0.6), 'right'),
         L(f'Chimney: {pal["chimney"]}', Q(hx, hz, stack - 0.5), 'left'),
-        L(f'Cellar walls: {nm(CK.VAULT["wall"])} (castle storage cellar), under the back yard '
-          f'too', Q(11.2, 13.4, B + 1.5), 'right'),
+        L(f'Cellar walls: {nm(CK.VAULT["wall"])} (the stonemason vault), under the '
+          f'whole plot', Q(11.2, 13.4, B + 1.5), 'right'),
     ]
     render(alone, iso('front-left', yaw=YAW), f'{stem}_iso_front.png', labels=front,
            title=f'{title}: front (north) and the west side', scale=ISO_SCALE, **kw)
@@ -125,46 +127,75 @@ def views(key):
     # ---------------------------------------------------------------- basement
     cel = info['cellar']
     dx, dz = CK.IRON_DOOR
-    cr, an = CK.BAYS
+    bay = {b['id']: b for b in cel['bays']}
     n_dbl = len(cel['columns'])
+    n_gol = len(cel['coppers'])
     lo = CK.LOW
     sx_, sz_, _ = CK.BACK_STORE['barrels']
+    cr, an = bay['back'], bay['east']
+    n_sp = sum(1 for q in cel['columns'] if q['kind'] == 'spine')
+
+    def n_of(b):
+        return len(b['chests'])
+
+    def run_mid(b):
+        r = b['run']
+        return ((r[0][0] + r[-1][0]) / 2, (r[0][1] + r[-1][1]) / 2)
+
+    def cop(b, text, side):
+        return L(f'{text}: copper chest and golem ({n_of(b)} double chests)', Q(*b['copper'], B + 0.5), side)
+
     base = [
-        L('Cellar stair up to the main floor (7 steps, polished diorite, no ladders)',
-          Q(CK.CELLAR_X, 6, B + 1.5), 'right'),
-        L('Iron door off the stair foot, a blackstone button each side', Q(dx, dz, B + 0.4),
+        L('Cellar stair (unchanged) down the vestibule, no ladders',
+          Q(CK.CELLAR_X, 9, B + 1.5), 'right'),
+        L('ONE iron door off the stair foot, a blackstone button each side', Q(dx, dz, B + 0.4),
           'right'),
-        L('Animal products: copper chest in the vestibule wall, glass over it, and golem',
-          Q(*an['copper'], B + 0.5), 'right'),
-        L(f'Eggs, feathers, leather, wool, meat: {len(an["items"])} double chests '
-          f'(2 columns x 3)', Q(8, 6.5, B + 1.0), 'right'),
-        L('Spacer pillar (full block, not a stair)', Q(*cel['spacers'][-2], B + 1.5), 'right'),
-        L('Sunken strip: the golem reaches the bottom 2 chests', Q(7, 10, lo + 0.1), 'right'),
-        L('Tool and feed barrels, hay, tool racks (back wall)', Q(sx_, sz_, B + 1.0), 'left'),
-        L('Corner pillar', Q(3, 12, B + 2.5), 'left'),
-        L(f'Crops, seeds, sugar, paper: {len(cr["items"])} double chests (3 columns x 3)',
-          Q(3, 8, B + 0.5), 'left'),
-        L('Crops and seeds: copper chest and golem', Q(*cr['copper'], B + 0.5), 'left'),
-        L('Compost bay: 2 composters into the bone meal chest', Q(CK.COMPOST['chest'], 3, B + 0.5),
-          'left'),
+        L(f'Animal products: {n_of(an)} double chests on the east ring', Q(*run_mid(an), B + 1.0), 'right'),
+        cop(an, 'Animal products', 'right'),
+        L('Compost bay: 2 composters into the bone meal chest', Q(CK.COMPOST['chest'], CK.COMPOST['z'], B + 0.5),
+          'right'),
+        L('Tool and feed barrels, hay, tool racks', Q(sx_, sz_, B + 1.0), 'right'),
+        L(f'Crops and seeds: {n_of(cr)} double chests on the back ring', Q(*run_mid(cr), B + 1.0), 'right'),
+        L('Crops: copper chest fed by the kitchen drop (deposit barrel, hopper column), and golem',
+          Q(*cr['copper'], B + 0.5), 'right'),
+        cop(bay['spine_east'], 'Spine, east face', 'right'),
+        L(f'Inner chest spine (the stonemason\'s): {n_sp} double chests 2 high', Q(5, 9.5, B + 1.0), 'left'),
+        cop(bay['spine_west'], 'Spine, west face', 'left'),
+        cop(bay['front'], 'Front ring (spare)', 'left'),
+        L(f'Front ring: {n_of(bay["front"])} spare double chests', Q(*run_mid(bay['front']), B + 1.0), 'left'),
+        cop(bay['west'], 'West ring (spare)', 'left'),
+        L(f'West ring: {n_of(bay["west"])} spare double chests', Q(*run_mid(bay['west']), B + 1.0), 'left'),
+        L('Sunken strip: the golem reaches the bottom 2 chests', Q(2, 11, lo + 0.1), 'left'),
+        L('Corner pillar', Q(1, 14, B + 2.5), 'left'),
     ]
     render(alone, ortho('top'), f'{stem}_plan_basement.png', clip={'y': (None, g + B + 1)},
            labels=base, scale=CUT_SCALE,
-           title=f'{title}: basement plan: one storage room, {n_dbl} double chests 3 high '
-                 f'(floor Y {Y(B)}, walls cut 2 high)',
+           title=f'{title}: basement plan: the stonemason vault under the whole plot, '
+                 f'{n_dbl} double chests, {n_gol} copper golems (floor Y {Y(B)}, walls cut 2 high)',
            **kw)
-    cut_b = [lb for lb in base if not lb.text.startswith(('Corner pillar',))]
-    band = [L(f'Item frames on the {nm(CK.VAULT["frame"])} band (2 per column), '
-              f'{nm(CK.VAULT["trim"])} cornice and pillars', Q(8, 9.5, B + CK.BAND_UP + 0.5),
-              'right'),
-            L('Corner pillar', Q(3, 12, B + 2.5), 'left')]
-    order = ('Cellar stair', 'Item frames', 'Eggs', 'Spacer', 'Animal', 'Iron door', 'Sunken',
-             'Tool', 'Corner', 'Crops,', 'Crops and', 'Compost')
-    cut_b = sorted(cut_b + band, key=lambda lb: [lb.text.startswith(o) for o in order].index(True))
+    cut_b = [lb for lb in base if not lb.text.startswith(('Corner pillar', 'Front ring', 'West ring',
+                                                         'Animal products:', 'Tool', 'Compost',
+                                                         'Spine, east'))
+             or lb.text.endswith('east ring')]
+    cut_b.append(L(f'Item frames on the {nm(CK.VAULT["frame"])} band (2 per column), '
+                   f'{nm(CK.VAULT["trim"])} cornice and pillars', Q(14, 9.5, B + CK.BAND_UP + 0.5),
+                   'right'))
     render(cellar_cut(alone, gx, gz, g), iso('front-left', yaw=YAW, pitch=CUT_PITCH),
            f'{stem}_cutaway_basement.png', labels=cut_b, scale=ISO_SCALE + 10,
            title=f'{title}: basement cutaway (ceiling off, walls cut at the frame band, front '
-                 f'and west walls off): the one storage room', **kw)
+                 f'and west rings off): the vault under the whole plot', **kw)
+    zc = VAULT_CUT_Z
+    render(alone, iso('back-right', yaw=YAW), f'{stem}_cutaway_vault.png',
+           clip={'z': (None, gz + zc)},
+           labels=[L('House above (unchanged)', Q(7, zc, F + 2.5), 'left'),
+                   L('Grass ring and lanes over the vault (unchanged)', Q(13, 6, 0.1), 'left'),
+                   L('Cellar stair (unchanged) in its vestibule', Q(CK.CELLAR_X, zc, B + 2.0), 'right'),
+                   L(f'Inner chest spine (cut)', Q(5, zc, B + 1.0), 'right'),
+                   L(f'Vault under the whole 16 x 16 plot: {n_dbl} double chests, {n_gol} golems',
+                     Q(15, zc, B + 1.0), 'left'),
+                   L('West ring (cut)', Q(1, zc, B + 1.5), 'right')],
+           title=f'{title}: the house cut at z {zc}, the stonemason-style vault under the whole plot',
+           scale=ISO_SCALE, **kw)
 
     # ---------------------------------------------------------------- main floor
     k = {n: (x, z) for x, z, n, _ in CK.KITCHEN}
@@ -356,8 +387,9 @@ def reference():
     cot_t = 'Farmhouse cottage basement (both designs)'
     ref_cap = [f'16 x 16 plot cellar: {n_g} double chests 3 high, 4 bays, 4 copper chests '
                f'under hopper columns, 4 golems', shared]
-    cot_cap = [f'8 x 10 cellar: {n_k} double chests 3 high, 2 bays, 2 copper chests (no hopper '
-               f'column: the house is above), 2 golems', shared]
+    n_c = len(cel['coppers'])
+    cot_cap = [f'16 x 16 plot vault (the stonemason\'s): {n_k} double chests, {n_c} copper chests, '
+               f'{n_c} golems, 1 drop from the kitchen', shared]
     isos = [(ref_t, ref_cap, RC.tile(dict(world=g_cut), cam, f'{t}/ref_iso.png', REF_SCALE)),
             (cot_t, cot_cap, RC.tile(dict(world=k_cut), cam, f'{t}/cot_iso.png', REF_SCALE))]
     plans = [(f'{ref_t}: plan', ['One iron door off the stair vestibule, a button each side',

@@ -1103,3 +1103,238 @@ def worker_room(c, ox, oz, y, walls, door, door_facing, bed_at, bed_facing, ches
         c.put(ox + light[0], y + clear - 1, oz + light[1], 'lantern', hanging=True)
     else:
         c.put(ox + light[0], y, oz + light[1], 'lantern')
+
+
+# ---------------------------------------------------------------- storage cellar (vault)
+# The ward's storage cellar: the golem store house 'one room' cellar
+# (golem_house.u1_room) as the stonemason vault builds it
+# (forms/workshop_vault), one builder for every building that has one (the
+# stonemason vault, the logging hut, the farmhouse cottages). Each building
+# gives its own box, vestibule, stair, runs, spines and copper chests (a spec
+# dict, below); the rules and the order of the steps are the vault's.
+VAULT_ROLES = ('vault_wall', 'vault_wall_base', 'vault_slab', 'vault_floor', 'vault_floor_line',
+               'vault_frame', 'vault_trim', 'vault_stairs', 'vault_button', 'lantern')
+VAULT_LEFT_OF = {'+z': (-1, 0), '-z': (1, 0), '+x': (0, 1), '-x': (0, -1)}   # viewer facing that way
+VAULT_DIRN = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
+
+
+def vault_columns(cells, spacer):
+    """Split a straight run of chest-row cells into double-chest columns (2
+    cells each); with a spacer, 1 solid cell between neighbouring columns and
+    the left-over cells become pillars (golem_house.u1_columns). Returns
+    (columns, pillars)."""
+    n = len(cells)
+    step = 3 if spacer else 2
+    k = (n + 1) // 3 if spacer else n // 2
+    used = 3 * k - 1 if spacer else 2 * k
+    lead = (n - used) // 2
+    cols, pillars = [], []
+    for i in range(k):
+        j = lead + i * step
+        cols.append(list(cells[j:j + 2]))
+        if spacer and i < k - 1:
+            pillars.append(cells[j + 2])
+    return cols, pillars + list(cells[:lead]) + list(cells[lead + used:])
+
+
+def storage_cellar_shell(c, ring, C, roles=None, dig=False, low=None):
+    """The cellar's shell (golem_house.u_cellar_shell): a 1-thick ring on
+    ring = (x0, x1, z0, z1) from C - 2 up to y -2 (`vault_wall_base` on the
+    walking row C), the floor slab (C - 2) and floor (C - 1), the ceiling
+    slab's lower row (y -2); y -1 is left to the building above. dig: clear
+    the box from `low` - 2 up to y -2 first (a plot whose pad fills the
+    ground). Returns C."""
+    R = dict({r: r for r in VAULT_ROLES}, **(roles or {}))
+    x0, x1, z0, z1 = ring
+    if dig:
+        c.clear(x0, (C if low is None else low) - 2, z0, x1, -2, z1)
+    for y in range(C - 2, -1):
+        role = R['vault_wall_base'] if y == C else R['vault_wall']
+        for az, ax in ((z0, x0), (z1, x1)):                        # (the vault's order)
+            c.fill(x0, y, az, x1, y, az, role)
+            c.fill(ax, y, z0, ax, y, z1, role)
+    c.fill(x0 + 1, C - 2, z0 + 1, x1 - 1, C - 2, z1 - 1, R['vault_slab'])
+    c.fill(x0 + 1, C - 1, z0 + 1, x1 - 1, C - 1, z1 - 1, R['vault_floor'])
+    c.fill(x0 + 1, -2, z0 + 1, x1 - 1, -2, z1 - 1, R['vault_slab'])
+    return C
+
+
+def storage_cellar(c, S, C):
+    """The one storage room of a storage cellar, on a storage_cellar_shell,
+    walking level C. S (spec dict; cells are (x, z), ranges inclusive):
+
+      ring         (x0, x1, z0, z1): the shell's ring
+      chest_high   3 (bottom chest one row down over the sunken strip) or 2
+      spacer       a full block between double-chest columns
+      band_up, cornice_up   frame band and cornice rows above C (2, 3)
+      solid        vestibule walls and fills, C .. -3 (base course on C)
+      band_cells   cells besides the ring sides that carry band and cornice
+      treads       [(x, y, z, facing)] the stair, built here (cleared to y -1
+                   above, solid under), or [] when the building builds it
+      door         (x, z, facing, hinge): the ONE iron door
+      buttons      [((x, y, z), facing)]
+      runs         [dict(bay, cells, face, wall, into, items=None)] wall runs:
+                   the chest-row cells in order, chest facing, the wall side
+                   behind, the step into the room; items: frame icons in fill
+                   order (labelled frames), or col_items: per column in cell order,
+                   (floor row, row above, bottom row) icons
+      pillars      corner and end pillars (spacers are added from the runs)
+      strip        sunken-strip cells; step_stairs [((x, z), facing)]
+      spines       [dict(along 'x'|'z', span (lo, hi), mid, sides [(line, chest
+                   facing, frame wall)], high, bay or (bay_a, bay_b), items)]:
+                   an inner spine wall (band on top) with chests on both sides
+      coppers      {bay: dict(at, facing, golem, golem_facing, drop, barrel)}:
+                   copper chest and golem per bay; drop = a hopper column from
+                   `top` (default y -1) down into the copper chest, barrel = a
+                   deposit barrel on the floor above (top + 1) with a frame on
+                   its lid (barrel_item: the frame's icon)
+      lanterns     cells hung at the cornice row
+      frames       'open' (the stonemason's plain frames) or 'labelled' (a
+                   frame with an item icon, `wall` side)
+      roles        role -> block or role (VAULT_ROLES), for a canvas without
+                   the vault roles
+    Returns info: runs, columns (one record per double chest), pillars,
+    strip, coppers, hopper tops, door, buttons, band, cornice, low."""
+    R = dict({r: r for r in VAULT_ROLES}, **(S.get('roles') or {}))
+    high, spacer = S['chest_high'], S['spacer']
+    r0x, r1x, r0z, r1z = S['ring']
+    band, corn = C + S['band_up'], C + S['cornice_up']
+    low = C - 1 if high == 3 else C
+    labelled = S.get('frames', 'open') == 'labelled'
+    for x, z in S['solid']:                                        # vestibule walls and fills
+        for y in range(C, -2):
+            c.put(x, y, z, R['vault_wall_base'] if y == C else R['vault_wall'])
+    for y, role in ((band, R['vault_frame']), (corn, R['vault_trim'])):
+        for az, ax in ((r0z, r0x), (r1z, r1x)):
+            c.fill(r0x + 1, y, az, r1x - 1, y, az, role)
+            c.fill(ax, y, r0z + 1, ax, y, r1z - 1, role)
+        for x, z in S.get('band_cells', ()):
+            c.put(x, y, z, role)
+    for x, y, z, f in S.get('treads', ()):                         # stair, solid under the treads
+        c.clear(x, y + 1, z, x, -1, z)
+        c.put(x, y, z, R['vault_stairs'], facing=f)
+        for yy in range(C, y):
+            c.put(x, yy, z, R['vault_wall'])
+    dx, dz, df, dh = S['door']                                     # the iron door and its buttons
+    c.clear(dx, C, dz, dx, C + 1, dz)
+    c.door(dx, C, dz, 'iron_door', facing=df, hinge=dh)
+    for q, f in S['buttons']:
+        c.put(*q, R['vault_button'], facing=f)
+    runs, pillars = [], [tuple(q) for q in S.get('pillars', ())]
+    for r in S['runs']:                                            # wall runs -> columns, pillars
+        cells = [tuple(q) for q in r['cells']]
+        cols, pil = vault_columns(cells, spacer)
+        pillars += pil
+        runs.append(dict(r, cells=cells, cols=cols, into=tuple(r['into']), spacers=pil))
+    strip = {tuple(q) for q in S.get('strip', ())}
+    if high == 3:                                                  # the sunken strip
+        rows = {q for r in runs for q in r['cells']} | set(pillars)
+        for u, v in strip | rows:                                  # slab stepped down one row
+            c.remove(u, C - 1, v)
+            c.put(u, C - 2, v, R['vault_floor_line'] if (u, v) in strip else R['vault_floor'])
+            c.put(u, C - 3, v, R['vault_slab'])
+        for q, f in S.get('step_stairs', ()):
+            c.put(q[0], C - 1, q[1], R['vault_stairs'], facing=f)
+    for u, v in pillars:                                           # corner / end / spacer pillars
+        for y in range(low, corn + 1):
+            c.put(u, y, v, R['vault_trim'])
+
+    def frame(x, y, z, wall, item):
+        if labelled:
+            c.put_block(x, y, z, 'item_frame', wall=wall, item=item)
+        else:
+            c.put_block(x, y, z, 'item_frame', open=True, facing=wall)
+
+    # chests: per bay, columns nearest the copper chest first; the two floor-level rows take
+    # the first chests, then the bottom row (3 high)
+    coppers = S['coppers']
+    columns = []
+    for r in runs:
+        cu = tuple(coppers[r['bay']]['at'])
+        order = sorted(r['cols'], key=lambda cl: (abs((cl[0][0] + cl[1][0]) / 2 - cu[0]) +
+                                                   abs((cl[0][1] + cl[1][1]) / 2 - cu[1])))
+        lx, lz = VAULT_LEFT_OF[r['wall']]
+        seq = [(cl, y) for cl in order for y in (C, C + 1)]
+        if high == 3:
+            seq += [(cl, low) for cl in order]
+        if r.get('col_items'):                                     # icons per column (run order)
+            if len(r['col_items']) != len(r['cols']):
+                raise ValueError(f'run {r["bay"]}: {len(r["col_items"])} icon sets for '
+                                 f'{len(r["cols"])} columns')
+            ci = {tuple(map(tuple, cl)): its for cl, its in zip(r['cols'], r['col_items'])}
+            rows_ = {C: 0, C + 1: 1, low: 2}
+            items = [ci[tuple(map(tuple, cl))][rows_[y]] for cl, y in seq]
+        else:
+            items = r.get('items') or [None] * len(seq)
+        if len(items) != len(seq):
+            raise ValueError(f'run {r["bay"]}: {len(items)} items for {len(seq)} chests')
+        for (cl, y), item in zip(seq, items):
+            for u, v in cl:
+                c.put_block(u, y, v, 'chest', facing=r['face'])
+            left, right = sorted(cl, key=lambda q: -(q[0] * lx + q[1] * lz))
+            if y == C:                                             # band frame, left cell
+                fa, fy, ff = left, band, r['wall']
+            elif y == C + 1:                                       # band frame, right cell
+                fa, fy, ff = right, band, r['wall']
+            else:                                                  # bottom: on its front, in the strip
+                fa = (left[0] + r['into'][0], left[1] + r['into'][1])
+                fy, ff = low, (r['wall'] if labelled else VAULT_DIRN[r['into']])
+            frame(fa[0], fy, fa[1], ff, item)
+            columns.append(dict(cells=tuple(cl), y=y, item=item, bay=r['bay'], kind='run',
+                                frame=(fa[0], fy, fa[1])))
+    spines = []
+    for sp in S.get('spines', ()):                                 # inner spine, chests both sides
+        u0, u1 = sp['span']
+        vm = sp['mid']
+        P_ = (lambda u, v: (u, v)) if sp['along'] == 'x' else (lambda u, v: (v, u))
+        for y in range(C, band + 1):
+            for u in range(u0, u1 + 1):
+                c.put(*_at(P_(u, vm), y), R['vault_frame'] if y == band else R['vault_wall'])
+        bays = sp.get('bays') or [sp.get('bay')] * len(sp['sides'])
+        items = list(sp.get('items') or [])
+        for (v, face, ff), bay in zip(sp['sides'], bays):
+            cols, pil = vault_columns([P_(u, v) for u in range(u0, u1 + 1)], spacer)
+            for q in pil:
+                for y in range(C, band + 1):
+                    c.put(*_at(q, y), R['vault_trim'])
+            lx, lz = VAULT_LEFT_OF[ff]
+            for cl in cols:
+                left, right = sorted(cl, key=lambda q: -(q[0] * lx + q[1] * lz))
+                for y, fa in ((C, left), (C + 1, right))[:sp['high']]:
+                    for a, bb in cl:
+                        c.put_block(a, y, bb, 'chest', facing=face)
+                    item = items.pop(0) if items else None
+                    frame(fa[0], band, fa[1], ff, item)
+                    columns.append(dict(cells=tuple(cl), y=y, item=item, bay=bay, kind='spine',
+                                        frame=(fa[0], band, fa[1])))
+            spines.append(dict(line=v, face=face, cols=cols, pillars=pil, bay=bay))
+    tops, cps = {}, {}
+    for bay, cp in coppers.items():                                # copper chest, column, golem
+        cu, cv = cp['at']
+        c.put_block(cu, C, cv, 'copper_chest', facing=cp['facing'])
+        top = cp.get('top', -1)                                    # the column's top (y -1, or
+        if cp.get('drop'):                                         # the floor of a raised floor)
+            for y in range(top, C, -1):                            # hopper column to the chest
+                c.put_block(cu, y, cv, 'hopper', facing='-y')
+            tops[bay] = (cu, top, cv)
+            if cp.get('barrel'):                                   # deposit barrel, frame on the lid
+                c.put_block(cu, top + 1, cv, 'barrel')
+                c.put_block(cu, top + 2, cv, 'item_frame', wall='-y', **(
+                    {'item': cp['barrel_item']} if cp.get('barrel_item') else {}))
+        gx, gz = cp['golem']
+        c.put_block(gx, C, gz, 'copper_golem', facing=cp['golem_facing'])
+        cps[bay] = dict(copper=(cu, C, cv), golem=(gx, C, gz), drop=bool(cp.get('drop')),
+                        barrel=(cu, top + 1, cv) if cp.get('drop') and cp.get('barrel') else None)
+    for u, v in S.get('lanterns', ()):
+        c.put(u, corn, v, R['lantern'], hanging=True)
+    if high == 3:                                                  # ring down to the lowered slab
+        for az, ax in ((r0z, r0x), (r1z, r1x)):
+            c.fill(r0x, C - 3, az, r1x, C - 3, az, R['vault_wall'])
+            c.fill(ax, C - 3, r0z, ax, C - 3, r1z, R['vault_wall'])
+    return dict(runs=runs, spines=spines, columns=columns, pillars=pillars, strip=strip,
+                coppers=cps, tops=tops, door=(dx, C, dz), buttons=[q for q, _ in S['buttons']],
+                band=band, cornice=corn, low=low, ring=tuple(S['ring']))
+
+
+def _at(q, y):
+    return q[0], y, q[1]
