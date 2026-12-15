@@ -49,7 +49,8 @@ class Building:
         m = specs.merge(m, v.get('measurements', {}))
         self.m = m
         roles = specs.merge(self.data.get('roles') or {}, v.get('roles') or {})
-        self.roles = style.roles(colourway or self.data.get('colourway'), roles)
+        accents = specs.merge(self.data.get('accents') or {}, v.get('accents') or {})
+        self.roles = style.roles(colourway or self.data.get('colourway'), roles, accents)
 
     def variants(self):
         """Names of the named variants in the spec ("variants")."""

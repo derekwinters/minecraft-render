@@ -70,6 +70,13 @@ the style's default for that type), `colourway`, `measurements` and any
 `{"id": ..., "spec": "<name>", "plot": [i, j], "wall": "front"}`.
 `along` is the offset along the plot, and `null` centres the building.
 
+A building can also replace its colourway's accent families with its own
+under `"accents"`: `{"accent_a": {"full", "stairs", "slab", "name", "short"},
+...}` (or the name of one of the style's `accent_families`), so the roles
+`accent_a`, `accent_a_stairs`, `accent_a_slab` and the `{A}` / `{B}` label
+names follow it. A variant may set `accents` too. The farmhouse uses it for
+its warm palette (stripped spruce door surrounds, spruce plank sills).
+
 ## Named variants of a building spec
 
 A building spec can list named variants under `"variants"`. Each one holds

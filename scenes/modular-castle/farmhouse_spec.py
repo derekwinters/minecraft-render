@@ -78,6 +78,10 @@ def main():
             f'layout PROPOSAL')
     acc = {t: (t, pt, side) for t, pt, side in info['accents']}
 
+    nm = lambda r: b.roles(r).replace('_', ' ')   # noqa: E731
+    walls = (f'{nm("wall")} in a {nm("frame_post")} frame on a {nm("base")} base' if 'frame_post' in b.roles.map
+             else f'{nm("wall")} on a {nm("base")} base')
+
     def lab(key, side=None):
         t, pt, s = acc[key]
         return L(b.roles.text(t), pt, side or s)
@@ -92,9 +96,9 @@ def main():
                    lab('Low gable roof, 2-wide ridge', 'right'),
                    lab('Chimney on the west gable', 'right'),
                    lab('Window sills ({B})', 'left'),
-                   L(f'Walls: weathered stone bricks on a cobblestone base, to Y {Y(g + f["top"])}',
+                   L(f'Walls: {walls}, to Y {Y(g + f["top"])}',
                      P(x0 + 0.5, 8.0, z0 + 0.5), 'left'),
-                   L('Floor bands: polished andesite between the storeys',
+                   L(f'Floor bands: {nm("band")} between the storeys',
                      P(x0 + 2.0, 5.0, z0), 'left'),
                    L(f'Ridge Y {Y(g + f["ridge"] - 1)}, ground floor Y {wk["walk_y"]}',
                      P(x0 + 6.0, f['ridge'] - 0.5, (z0 + z1) / 2 + 0.5), 'right'),
@@ -111,7 +115,7 @@ def main():
                      P(X(m['windows']['ground_back'][1]) + 0.5, 2.0, z1 + 1.0), 'right'),
                    L('Upper-floor windows (guest room, keeper\'s room)', P(x0 + 4.5, 8.5, z1 + 1.0), 'right'),
                    L('Chimney (west gable)', P(X(0) + 0.5, cap, Z(1) + 0.5), 'right'),
-                   L('Deepslate-tile roof', P((x0 + x1) / 2, f['top'] + 5.0, z1 - 1.0), 'right'),
+                   L(f'{nm("roof_stairs").replace(" stairs", "").capitalize()} roof', P((x0 + x1) / 2, f['top'] + 5.0, z1 - 1.0), 'right'),
                    L('Basement walls (deepslate bricks), below grade', P(x1 + 1.0, B + 1.0, z1 - 1.0), 'left')],
            title=f'{title}: east side and rear', scale=ISO_SCALE, **kw)
     # ---- front elevation
@@ -119,7 +123,7 @@ def main():
            labels=[lab('Front door ({A} surrounds)', 'left'),
                    L('Ground-floor windows: the kitchen run', P(X(1) + 0.5, 2.0, z0), 'left'),
                    L('Upper-floor windows: keeper\'s room and guest room', P(X(2) + 0.5, f1 + 2.0, z0), 'left'),
-                   L('Polished andesite floor band', P(x0 + 1.0, 5.0, z0), 'left'),
+                   L(f'{nm("band").capitalize()} floor band', P(x0 + 1.0, 5.0, z0), 'left'),
                    L(f'Roof ridge Y {Y(g + f["ridge"] - 1)}', P(x0 + 5.0, f['ridge'] - 0.5, z0), 'right'),
                    L('Chimney stack', P(X(0) + 0.5, cap - 0.5, Z(1) + 0.5), 'right'),
                    L(f'Wall head Y {Y(g + f["top"] + 1)}', P(x1 + 0.5, f['top'] + 0.5, z0), 'right'),

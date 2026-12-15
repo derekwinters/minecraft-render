@@ -17,14 +17,15 @@ ACCENT_KEYS = ('full', 'stairs', 'slab')
 class Roles:
     """role name -> block id for one building (style + colourway + overrides)."""
 
-    def __init__(self, style, colourway=None, overrides=None):
+    def __init__(self, style, colourway=None, overrides=None, accents=None):
         self.style = style
         self.colourway = colourway or style.data['default_colourway']
-        cw = style.data['colourways'][self.colourway]
+        cw = dict(style.data['colourways'][self.colourway])
+        cw.update(accents or {})                     # a building's own accent families, by slot
         self.map = dict(style.data['roles'])
         self.accent = {}
         for slot, fam in cw.items():                 # accent_a -> 'diorite' family
-            f = style.data['accent_families'][fam]
+            f = fam if isinstance(fam, dict) else style.data['accent_families'][fam]
             self.accent[slot] = f
             self.map[slot] = f['full']
             for k in ACCENT_KEYS[1:]:
@@ -99,8 +100,8 @@ class Style:
         self.weathering = self.data.get('weathering')
         self.terrain = set(self.data.get('terrain', {}).get('blocks', ()))
 
-    def roles(self, colourway=None, overrides=None):
-        return Roles(self, colourway, overrides)
+    def roles(self, colourway=None, overrides=None, accents=None):
+        return Roles(self, colourway, overrides, accents)
 
     def form_name(self, kind, override=None):
         return override or self.data['forms'][kind]['default']

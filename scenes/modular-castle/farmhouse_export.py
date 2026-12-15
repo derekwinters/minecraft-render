@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from blockrender import World                    # noqa: E402
 from blockrender.export import export            # noqa: E402
 from castlekit import Ward                       # noqa: E402
+import farmhouse_decor                           # noqa: E402
 
 WARD = 'farmhouse_plot'
 BID = 'farmhouse'
@@ -45,6 +46,7 @@ def build(wd):
     """(world, mine, info, building): the farmhouse plus its plot's pad layer
     (`mine`), in the plot's design frame."""
     w, own, infos, blds = wd.build(ids=[BID], pads=True)
+    own[BID] = set(own[BID]) | farmhouse_decor.farmhouse(w, infos[BID], blds[BID])   # warm trim (roles)
     x0, x1, z0, z1 = wd.module_box(BID)
     g = wd.g
     mine = set(own[BID]) | {p for p in own.get('pads', ()) if p[1] == g - 1 and
@@ -104,6 +106,10 @@ def readme(wd, b, model, info, stem, chunk):
     n_frames = sum(v for k, v in model.unmapped.items() if k.startswith('item_frame'))
     n_golems = sum(v for k, v in model.unmapped.items() if k.startswith('copper_golem'))
     sm = b.m['basement']['store']
+    nm = lambda r: b.roles(r).replace('_', ' ')     # noqa: E731
+    chim = nm('chimney_masonry') if 'chimney_masonry' in b.roles.map else nm('wall')
+    walls = (f"{nm('wall')} in a {nm('frame_post')} frame on a {nm('base')} base" if 'frame_post' in b.roles.map
+             else f"{nm('wall')} on a {nm('base')} base")
     SL = dict(LABELS, potato='seed potatoes')
     store_rows = '\n'.join(
         [f'| Seed chest | X {X(x0 + 1 + ix)}, Z {Z(z0 + 1 + iz)} | {SL[item]} |'
@@ -182,9 +188,9 @@ the farmer's kit on an armour stand by the **farm door** (east wall).
 half and the **guest room** with **two more beds** (blue) in the east half, a door between:
 **three beds**. The roof space over it is closed (no loft store any more).
 
-Roof: deepslate-tile low gable along X with a 2-wide ridge. Chimney on the west gable with the style's
-campfire smoke (trapdoor housing). Walls: weathered stone bricks on a cobblestone base, polished
-andesite floor bands, diorite door surrounds, deepslate-brick window sills.
+Roof: {nm('roof_stairs').replace(' stairs', '')} low gable along X with a 2-wide ridge. Chimney on the west gable ({chim}) with
+the style's campfire smoke (trapdoor housing). Walls: {walls}, {nm('band')} floor bands, {nm('accent_a')}
+door surrounds, {nm('accent_b')} window sills.
 
 ## The sorter: copper golems and labelled chests (no redstone)
 
