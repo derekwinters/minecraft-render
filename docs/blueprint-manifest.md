@@ -95,7 +95,8 @@ uses every field.
   is usually the scene's own file prefix, for example `out/logging_hut_*.png`.
   Make a glob specific enough that it does not catch another module's files.
 - R7. Globs are not checked against files by `check` (nothing is rendered
-  then); the render tool reports a declared output that matched nothing.
+  then); the render tool (`docs/render-cli.md`) reports a declared output
+  that matched nothing.
 
 ## Top level
 
