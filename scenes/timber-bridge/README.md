@@ -26,15 +26,20 @@ river or gully runs along z.
 
 - Water surface at y = 0 (3 deep, gravel bed); bank grass top at y = 3.
 - Deck planks at y = 3, so the walking level (y = 4) is **one stone stair** up from the bank.
-- Stringers at y = 2 leave **2 clear rows** over the water.
+- The sill logs and the middle stringer at y = 2 leave **2 clear rows** over the water.
 
 ## Cross-section and timber
 
-- **Deck 5 wide** (z 0..4), **3 clear inside**, spruce planks on three stripped-spruce
-  stringers over the open span.
-- **Truss sides**: a stripped-spruce post every 4 blocks, a spruce-plank knee wall at
-  railing height, an open window row with upside-down spruce stairs as knee braces at each
-  post (arched openings), and a dark-oak log top plate. Clear height 3 to the plate.
+- **Deck 5 wide** (z 0..4), **3 clear inside**, spruce planks on three horizontal
+  stripped-spruce logs: a **sill log** under each truss side running the full length of the
+  bridge (one long log, laid along the bridge, resting on the abutments and piers), and a
+  middle stringer over the open span.
+- **Truss sides**: a stripped-spruce post every 4 blocks, running down through the deck
+  edge to stand **directly on the sill log** (no block between); **spruce fences** between
+  the posts at railing height (an open railing, no solid knee wall); an open window row
+  with upside-down spruce stairs as knee braces at each post (arched openings), and a
+  dark-oak log top plate. Clear height 3 to the plate. The fences stand only on the two
+  truss sides, so the 3 x 3 portals stay open.
 - **Dark-oak tie beams** across each inner post pair, with a hanging lantern under every
   other one (inside, not visible in these renders).
 - **Roof**: dark-oak stair gable, ridge along the bridge, dark-oak plank ridge with a slab
@@ -48,7 +53,7 @@ river or gully runs along z.
   river bed to the water line, stone bricks (a little mossy and cracked) up to the deck
   seat, stone-brick slab caps on the wings.
 - **Piers** (long span): 3 thick, cobblestone footing and a cutwater nose on both faces,
-  stone bricks above, a dark-oak log cap beam under the stringers.
+  stone bricks above, a dark-oak log cap beam under the sills and stringer.
 - **Approach**: one stone-brick stair across the deck width, an oak-fence lantern post each
   side of each portal (the farm's lantern post), a dirt path up to the step.
 
@@ -62,8 +67,9 @@ ends; the long span's piers stand on the ground.
 
 | Role | Block | From |
 |---|---|---|
-| Walls, deck | spruce planks | spruce cottage |
-| Posts, stringers | stripped spruce log | logging hut frame posts |
+| Deck, gable infill | spruce planks | spruce cottage |
+| Side railing | spruce fence | spruce cottage (same wood) |
+| Posts, sill logs, stringer | stripped spruce log | logging hut frame posts |
 | Plate, ties, lintel, pier caps | dark oak log | logging hut timber |
 | Roof | dark oak stairs, planks, slab | logging hut and spruce cottage roofs |
 | Footing | cobblestone | farm walls and outbuildings |

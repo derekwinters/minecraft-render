@@ -11,8 +11,9 @@ Every number is a named constant below. The user gave no measurements, so every 
 an ESTIMATE (design proposal) unless tagged otherwise.
 
 Palette (PROPOSAL), taken from the modular castle's warm timber buildings:
-    spruce planks walls and deck         the spruce cottage (cottage_palettes 'base')
-    stripped spruce log posts            the logging hut (frame_post / frame_plate)
+    spruce planks deck, gable infill     the spruce cottage (cottage_palettes 'base')
+    spruce fence sides                   the spruce cottage's planks, as an open railing
+    stripped spruce log posts and sills  the logging hut (frame_post / frame_plate)
     dark oak log plate, sills, ties      the logging hut (timber)
     dark oak stairs and planks roof      the logging hut and the spruce cottage (roof)
     cobblestone footing, stone bricks    the farm walls and outbuildings (cobble base row)
@@ -31,7 +32,7 @@ GABLE_OUT = 1         # ESTIMATE: roof hood past each portal
 WATER_DEPTH = 3       # ESTIMATE: water rows (y -3..-1); surface top at y = 0
 BANK_TOP = 3          # ESTIMATE: top of the bank grass (grass blocks at y = 2), 3 above the water
 DECK_Y = 3            # ESTIMATE: deck plank row; walking level y = 4, one stair up from the bank
-                      # (stringers at y = 2 leave 2 clear rows over the water for a boat)
+                      # (sill logs and stringer at y = 2 leave 2 clear rows over the water for a boat)
 
 # ------------------------------------------------------------------ ends and piers (x)
 ABUT_LEN = 3          # ESTIMATE: stone abutment length under each end of the deck
@@ -42,8 +43,10 @@ SITE_Z = 6            # ESTIMATE: ground and water shown on each side of the dec
 
 # ------------------------------------------------------------------ blocks (PROPOSAL)
 DECK = 'spruce_planks'
-STRINGER = 'stripped_spruce_log'
-WALL = 'spruce_planks'
+STRINGER = 'stripped_spruce_log'   # laid along x (axis='x'), like the sills
+SILL = 'stripped_spruce_log'       # one long horizontal log under each truss side, full length
+RAIL = 'spruce_fence'              # the sides between the posts (user: fences, not blocks)
+WALL = 'spruce_planks'             # portal gable infill
 POST = 'stripped_spruce_log'
 PLATE = 'dark_oak_log'
 BRACE = 'spruce_stairs'
@@ -98,15 +101,18 @@ def _pier(w, px):
 
 
 def _truss_side(w, x0, x1, z):
-    """One truss side at row z: posts every POST_EVERY, a solid knee row, an open window
-    row braced by upside-down stairs at each post, a solid row, the top plate."""
+    """One truss side at row z: a horizontal stripped-spruce sill log the full length
+    under the deck edge, posts every POST_EVERY standing straight on the sill (down
+    through the deck row, no block between), a spruce-fence railing between the posts,
+    an open window row braced by upside-down stairs at each post, the top plate."""
     y0 = DECK_Y + 1
+    w.fill(x0, DECK_Y - 1, z, x1, DECK_Y - 1, z, SILL, axis='x')   # sill log
     for x in range(x0, x1 + 1):
-        w.put(x, y0, z, WALL)                         # knee wall (railing height)
         w.put(x, y0 + WALL_H - 1, z, PLATE)           # top plate
         if (x - x0) % POST_EVERY == 0:
-            w.fill(x, y0, z, x, y0 + WALL_H - 2, z, POST)
+            w.fill(x, DECK_Y, z, x, y0 + WALL_H - 2, z, POST)    # post down to the sill
             continue
+        w.put(x, y0, z, RAIL)                         # fence railing between posts
         k = (x - x0) % POST_EVERY
         if k == 1:
             w.put(x, y0 + 2, z, BRACE, facing='-x', half='top')
@@ -177,12 +183,12 @@ def build(w, x0, clear, piers=0, over='water'):
             px = wa + bay * (i + 1) + PIER_W * i
             _pier(w, px)
             pier_xs.append(px)
-    for z in (0, DECK_W // 2, DECK_W - 1):    # stringers over the open span
-        for x in range(wa, wb + 1):
-            if w.get(x, DECK_Y - 1, z) is None:
-                w.put(x, DECK_Y - 1, z, STRINGER)
+    z = DECK_W // 2                           # middle stringer over the open span
+    for x in range(wa, wb + 1):               # (the two sides are the sill logs below)
+        if w.get(x, DECK_Y - 1, z) is None:
+            w.put(x, DECK_Y - 1, z, STRINGER, axis='x')
 
-    # ---- deck, truss sides, portals, roof
+    # ---- deck, truss sides (sills overwrite the abutment and pier tops), portals, roof
     w.fill(x0, DECK_Y, 0, x1, DECK_Y, DECK_W - 1, DECK)
     _truss_side(w, x0, x1, 0)
     _truss_side(w, x0, x1, DECK_W - 1)

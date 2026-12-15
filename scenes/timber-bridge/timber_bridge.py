@@ -49,19 +49,22 @@ def labels_common(i, side_view=False):
         ('lamp', L('Lantern posts at each portal', (x0 - 1 + 0.5, K.BANK_TOP + 2.5, -0.5), 'left')),
         ('step', L('One stone step up from the bank', (x0 - 0.5, K.BANK_TOP + 0.5, 0.5), 'left')),
         ('abut', L(f'Stone abutment, cobblestone footing ({K.ABUT_LEN} long)', (wa - 1.5, -1.5, -1), 'left')),
-        ('truss', L(f'Truss side: post every {K.POST_EVERY}, knee wall, braced window bays',
-                    (i['x1'] - 2.5, walk + 0.5, 0), 'right')),
-        ('post', L('Stripped-spruce posts', (x0 + K.POST_EVERY + 0.5, walk + 1.5, 0), 'left')),
+        ('truss', L(f'Truss side: post every {K.POST_EVERY}, braced window bays',
+                    (i['x1'] - 2.5, walk + 1.5, 0), 'right')),
+        ('post', L('Stripped-spruce posts, standing on the sill', (x0 + K.POST_EVERY + 0.5, walk + 1.5, 0), 'left')),
+        ('rail', L('Spruce fence sides between the posts', (i['x1'] - K.POST_EVERY - 1.5, walk + 0.5, 0.5), 'right')),
+        ('sill', L('Stripped-spruce sill log, full length (horizontal)', (i['x1'] - 5.5, K.DECK_Y - 0.5, 0), 'right')),
     ]
     if side_view:
         # right-hand anchors so the leader lines run to the column without crossing
         x1, wb = i['x1'], i['wb']
         at = dict(lamp=(x1 + 1.5, K.BANK_TOP + 2.5, -0.5),
                   truss=(x1 - 0.5, walk + 2.5, 0),
-                  post=(x1 - K.POST_EVERY + 0.5, walk + 0.8, 0),
-                  abut=(wb + 2.5, -2.5, -1))
+                  post=(x1 - K.POST_EVERY + 0.5, walk + 1.5, 0),
+                  rail=(x1 - 6.5, walk + 0.5, 0.5),
+                  abut=(wb + 2.5, -3.5, -1))
         return [L(l.text, at.get(k, l.at), 'right')
-                for k, l in out if k not in ('portal', 'step')]
+                for k, l in out if k not in ('portal', 'step', 'sill')]
     return [l for k, l in out]
 
 
@@ -94,7 +97,7 @@ def main():
            title='Short span: side elevation (front truss)', note=note,
            labels=labels_common(i, side_view=True) + [
                L('Water surface', (i['wa'] + 2, -0.5, -1), 'right'),
-               L('Stringers: 2 clear rows over the water', (i['mid'], K.DECK_Y - 0.5, 0), 'right'),
+               L('Horizontal sill log: 2 clear rows over the water', (i['mid'], K.DECK_Y - 0.5, 0), 'right'),
            ])
     wl, il = single(SHORT_CLEAR, 0, over='land')
     render(wl, iso('front-left', yaw=YAW, pitch=PITCH), f'{OUT}/timber_bridge_short_land.png', style=style, clip={'z': (ISO_CUT_Z, None)}, scale=SC_SHORT,
@@ -117,10 +120,10 @@ def main():
            title=f'Timber covered bridge: long span ({LONG_PIERS} piers in the water)',
            note=note, labels=labs, scale=SC_LONG)
     render(w, ortho('front'), f'{OUT}/timber_bridge_long_side.png', style=style,
-           ruler=True, grid=True, clip={'z': (-2, None)}, scale=SC_LONG,
+           ruler=True, grid=True, clip={'z': (-1, None)}, scale=SC_LONG,
            title='Long span: side elevation (front truss)', note=note,
            labels=labels_common(i, side_view=True) + [
-               L('Piers: cutwater nose on both faces', (p1 + 1.5, -1.5, -2), 'right'),
+               L('Piers: cobblestone footing, stone bricks, dark-oak cap', (p1 + 1.5, 1.5, -1), 'right'),
                L('Water surface', (p1 + 6, -0.3, -1), 'right'),
            ])
 
