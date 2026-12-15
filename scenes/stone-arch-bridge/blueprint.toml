@@ -1,17 +1,26 @@
 # The stone arch bridge: a sibling of the ward stone bridge in the same castle stone
-# palette, with switchable arch shapes (round, segmental, pointed, flat lintel) and
-# parapets (fence, posts, solid; no merlons), a flat or stepped deck, over water or
-# land, as a short span (shore abutments only) or a long span (piers with upstream
+# palette. Derek chose pointed (gothic) arches with the fence parapet: the default and
+# the headline design. The other arch shapes (round, segmental, flat lintel) and
+# parapets (posts, solid; no merlons) stay as switches. Flat or stepped deck, over
+# water or land, short span (shore abutments only) or long span (piers with upstream
 # cutwaters). One scene renders everything; concept renders only, no 3D exports yet.
 # Every size is an ESTIMATE, recorded in arch_kit.py. Spec: docs/tools/blueprint-manifest.md.
 title = "Stone Arch Bridge"
-summary = "A ward-palette stone bridge with switchable arches (round, segmental, pointed, lintel) and parapets (fence, posts, solid), flat or stepped deck, short or long span."
+summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice), short or long span, flat or stepped deck; round, segmental and lintel arches and posts or solid parapets stay as options."
 order = 30
-hero = "lineup/arch_bridge_lineup.png"
+hero = "chosen/arch_bridge_chosen_site.png"
+
+[[render]]
+id = "chosen"
+title = "Chosen design"
+scene = "arch_bridge.py"
+outputs = [
+  { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet: short span, long span, stepped long span" },
+]
 
 [[render]]
 id = "lineup"
-title = "Arch styles"
+title = "Arch and parapet options"
 scene = "arch_bridge.py"
 outputs = [
   { glob = "out/arch_bridge_lineup.png", caption = "The four arch styles as short spans, fence parapet" },
@@ -22,18 +31,18 @@ outputs = [
 [[module]]
 id = "short-span"
 title = "Short span"
-summary = "One arch on two shore abutments, no piers: round 9, segmental 13, pointed 8 or lintel 6 clear."
+summary = "One pointed arch, 8 clear, rise 6, on two shore abutments, no piers; fence parapet."
 scene = "arch_bridge.py"
 outputs = [
-  { glob = "out/arch_bridge_short_segmental_iso.png", caption = "Segmental arch, fence parapet, over water" },
-  { glob = "out/arch_bridge_short_land.png", caption = "Pointed arch, posts parapet, over a dry hollow with a lane" },
+  { glob = "out/arch_bridge_short_pointed_iso.png", caption = "Pointed arch, fence parapet, over water" },
+  { glob = "out/arch_bridge_short_land.png", caption = "The same over a dry hollow with a lane" },
 ]
-hero = "arch_bridge_short_segmental_iso.png"
+hero = "arch_bridge_short_pointed_iso.png"
 
 [[module.variants]]
 id = "stepped"
 title = "Stepped deck"
-summary = "Round arch, solid parapet: two slab steps up on each abutment to a crown 2 above the banks; every walking slope is slabs."
+summary = "Pointed arch, fence parapet: two slab steps up on each abutment to a crown 2 above the banks; every walking slope is slabs."
 outputs = [
   { glob = "out/arch_bridge_short_stepped_iso.png", caption = "Over water, from downstream left" },
 ]
@@ -41,26 +50,26 @@ outputs = [
 [[module]]
 id = "long-span"
 title = "Long span"
-summary = "Several arches on 3-thick piers with upstream cutwaters: round 5-7-9-7-5, segmental 11-13-11, pointed 6-8-8-8-6 or lintel 5 x 5."
+summary = "Five pointed arches (6, 8, 8, 8, 6 clear) on 3-thick piers with upstream cutwaters, fence parapet, flat deck at y=71."
 scene = "arch_bridge.py"
 outputs = [
-  { glob = "out/arch_bridge_long_round_iso.png", caption = "Round arches, fence parapet, from downstream left" },
-  { glob = "out/arch_bridge_long_round_upstream.png", caption = "Round arches from upstream: the cutwaters" },
+  { glob = "out/arch_bridge_long_pointed_iso.png", caption = "Pointed arches, fence parapet, from downstream left" },
+  { glob = "out/arch_bridge_long_pointed_upstream.png", caption = "From upstream: the cutwaters" },
 ]
-hero = "arch_bridge_long_round_iso.png"
+hero = "arch_bridge_long_pointed_iso.png"
+
+[[module.variants]]
+id = "pointed-stepped"
+title = "Stepped deck"
+summary = "The same five pointed arches and fence parapet, the deck stepped in slabs to a crown 3 above the banks."
+outputs = [
+  { glob = "out/arch_bridge_long_pointed_stepped_iso.png", caption = "From downstream left" },
+]
 
 [[module.variants]]
 id = "segmental-posts"
 title = "Segmental arches, posts parapet"
-summary = "Three wide segmental arches (11, 13, 11 clear, rise 3) with a deepslate-brick hood; low capped posts."
+summary = "Option: three wide segmental arches (11, 13, 11 clear, rise 3) with a deepslate-brick hood; low capped posts."
 outputs = [
   { glob = "out/arch_bridge_long_segmental_iso.png", caption = "From downstream left" },
-]
-
-[[module.variants]]
-id = "pointed-stepped"
-title = "Pointed arches, stepped deck"
-summary = "Five pointed arches on a taller deck, fence parapet, stepped in slabs to a crown 3 above the banks."
-outputs = [
-  { glob = "out/arch_bridge_long_pointed_stepped_iso.png", caption = "From downstream left" },
 ]

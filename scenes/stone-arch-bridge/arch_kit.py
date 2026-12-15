@@ -5,11 +5,11 @@ stone bricks, polished diorite accent, deepslate-brick second accent, chiseled
 keystones, cobblestone foot, polished andesite kerbs) with different details:
 the arch shape and the parapet are switches, and there are no merlons.
 
-    ARCH_STYLE  'round'      semicircular arches; narrower arches spring higher
+    ARCH_STYLE  'pointed'    (default, Derek's choice) gothic two-centred arches on a taller deck
+                'round'      semicircular arches; narrower arches spring higher
                 'segmental'  wide, flat arches with a deepslate-brick hood course
-                'pointed'    gothic two-centred arches on a taller deck
                 'lintel'     flat smooth-stone lintels (the clapper bridge)
-    PARAPET     'fence'      a stone-brick wall railing between stone-brick posts
+    PARAPET     'fence'      (default, Derek's choice) a stone-brick wall railing between stone-brick posts
                 'posts'      low capped stone-brick posts with gaps between
                 'solid'      a plain low wall with diorite slab coping
     stepped     (option) the deck climbs one block at a time from each bank to
@@ -31,6 +31,7 @@ Design y is in-game y (water surface at sea level, 63).
 
 Source tags on every constant:
     COUNT     derived from other constants
+    user      chosen by the user (Derek)
     ESTIMATE  a design proposal: the user gave no measurements for this concept
 """
 import math
@@ -38,8 +39,8 @@ import math
 from blockrender import World
 
 # ---------------------------------------------------------------- switches
-ARCH_STYLE = 'round'    # ESTIMATE (proposal): default arch; 'round' | 'segmental' | 'pointed' | 'lintel'
-PARAPET = 'fence'       # ESTIMATE (proposal): default parapet; 'fence' | 'posts' | 'solid'
+ARCH_STYLE = 'pointed'  # user (Derek chose): default arch; 'round' | 'segmental' | 'pointed' | 'lintel'
+PARAPET = 'fence'       # user (Derek chose): default parapet; 'fence' | 'posts' | 'solid'
 STEPPED = False         # ESTIMATE: default deck is flat; the scene renders both
 DRY = False             # ESTIMATE: default is over water; the scene renders one span over land
 

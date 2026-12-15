@@ -2,16 +2,20 @@
 
     python -m blockrender scenes/stone-arch-bridge/arch_bridge.py
 
+    Chosen design (Derek): pointed arches, fence parapet (the arch_kit defaults)
+    out/arch_bridge_chosen_site.png            short span, long span, stepped long span together
+    out/arch_bridge_long_pointed_iso.png       long span, flat deck
+    out/arch_bridge_long_pointed_upstream.png  the same from upstream: the cutwaters
+    out/arch_bridge_long_pointed_stepped_iso.png  long span, stepped deck
+    out/arch_bridge_short_pointed_iso.png      short span
+    out/arch_bridge_short_stepped_iso.png      short span, stepped deck
+    out/arch_bridge_short_land.png             short span over land
+
+    Comparisons and variants
     out/arch_bridge_lineup.png                 the four arch styles side by side (short spans)
     out/arch_bridge_elevations.png             the four long spans, front elevations, one sheet
     out/arch_bridge_parapets.png               close-up: fence, posts and solid parapets
-    out/arch_bridge_long_round_iso.png         long span: round arches, fence parapet
-    out/arch_bridge_long_round_upstream.png    the same from upstream: the cutwaters
-    out/arch_bridge_long_segmental_iso.png     long span: segmental arches, posts parapet
-    out/arch_bridge_long_pointed_stepped_iso.png  long span: pointed arches, fence, stepped deck
-    out/arch_bridge_short_segmental_iso.png    short span: segmental arch, fence parapet
-    out/arch_bridge_short_stepped_iso.png      short span: round arch, solid parapet, stepped deck
-    out/arch_bridge_short_land.png             short span over land: pointed arch, posts parapet
+    out/arch_bridge_long_segmental_iso.png     variant: long span, segmental arches, posts parapet
 
 Every dimension is a named constant in arch_kit.py (COUNT / ESTIMATE tags there).
 """
@@ -33,6 +37,9 @@ SC_SHORT = 40            # ESTIMATE (view only): px per block, short span views
 SC_LONG = 28             # ESTIMATE (view only): px per block, long span views
 SC_LINEUP = 26           # ESTIMATE (view only): px per block, lineup
 SC_SHEET = 22            # ESTIMATE (view only): px per block, elevation sheet
+SC_SITE = 20            # ESTIMATE (view only): px per block, chosen-design site
+SITE_ROW_GAP = 16       # ESTIMATE (view only): empty rows between the bridges of the chosen-design site
+SITE_PITCH = 34          # ESTIMATE (view only): steeper, to separate the three rows of the site
 SC_PARAPET = 40          # ESTIMATE (view only): px per block, parapet close-up
 PARAPET_DZ = 9           # ESTIMATE (view only): rows between the three decks of the parapet close-up
 SHEET_DY = 20            # ESTIMATE (view only): rows between the bridges of the elevation sheet
@@ -108,7 +115,7 @@ def long_labels(info):
         arch_label(info, k, 'right'),
         L('Cornice: upside-down stone-brick stairs', (bays[-1][0] + 1.5, info['walk'][bays[-1][0]] - 0.5, -1), 'right'),
         L('Walk: stone-brick paving, polished andesite kerbs',
-          (bays[-1][0] + 2.5, info['walk'][bays[-1][0]], 1.5), 'right'),
+          (bays[-1][0] + (4.5 if info['stepped'] else 2.5), info['walk'][bays[-1][0]], 1.5), 'right'),
     ]
     if info['arch'] in ('round', 'pointed') and len(set(info['springs'])) > 1 and not info['stepped']:
         lab.append(L(f'Narrower arch springs higher (y={info["springs"][0]}), same crown',
@@ -119,7 +126,7 @@ def long_labels(info):
         lab += [
             L('Slab step over the abutment: stone-brick and andesite slabs', (s0 + 0.5, info['walk'][s0] + 0.5, 1.5), 'left'),
             L(f'Slab step over each pier; crown +{info["crown"]}, every arch rises with its bay',
-              (sp + 0.5, info['walk'][sp] + 0.5, 1.5), 'right'),
+              (sp + 0.5, info['walk'][sp] + 0.5, 0.5), 'right'),
         ]
     return lab
 
@@ -214,15 +221,57 @@ def main():
                  'parapet stays the ward bridge\'s look; all dimensions ESTIMATE'),
            labels=lab)
 
-    # --- long span: round arches, fence parapet -----------------------------------------
-    w, info = K.build(K.long('round'), arch='round', parapet='fence')
+    # --- the chosen design: pointed arches, fence parapet --------------------------------
+    # Front to back: the short span, the long span (flat deck), the stepped long span.
+    site, lab = World(), []
+    parts = [(K.build(K.short()), 'short'), (K.build(K.long()), 'long'),
+             (K.build(K.long(), stepped=True), 'stepped')]
+    cx = max(i['box'][1] for (_, i), _ in parts) / 2
+    dz = 0
+    for (w, info), kind in parts:
+        dx = round(cx - (info['box'][0] + info['box'][1]) / 2)
+        z0 = dz - info['box'][2]
+        shifted(site, w, dx, 0, z0)
+        k = len(info['bays']) // 2
+        ops = ', '.join(str(o) for o in info['openings'])
+        if kind == 'short':
+            lab += [
+                L(f'Short span: one pointed arch, {ops} clear, on shore abutments',
+                  sh(crown_pt(info, 0), dx, 0, z0), 'right'),
+            ]
+        elif kind == 'long':
+            b0 = info['bays'][0][0]
+            lab += [
+                L('Bank-end post with lantern', sh(lantern_pt(info), dx, 0, z0), 'left'),
+                L('Fence parapet: stone-brick wall railing between posts',
+                  sh(parapet_pt(info, b0 + 1), dx, 0, z0), 'left'),
+                L(f'Long span, flat deck: pointed arches {ops} clear on {len(info["piers"])} piers',
+                  sh(crown_pt(info, k), dx, 0, z0), 'right'),
+            ]
+        else:
+            s0 = info['steps'][0]
+            lab += [
+                L('Slab steps over the abutment and piers', sh((s0 + 0.5, info['walk'][s0] + 0.5, 1.5), dx, 0, z0), 'left'),
+                L(f'Long span, stepped deck: crown +{info["crown"]}, every arch rises with its bay',
+                  sh(crown_pt(info, k), dx, 0, z0), 'right'),
+            ]
+        dz = z0 + info['box'][3] + 1 + SITE_ROW_GAP
+    render(site, iso('front-left', yaw=ISO_YAW, pitch=SITE_PITCH), f'{OUT}/{P}_chosen_site.png', style=style, scale=SC_SITE,
+           title='Chosen design: pointed (gothic) arches, fence parapet',
+           note=('Front to back: short span, long span with a flat deck, long span with a stepped '
+                 'deck (every slope in slabs); ward castle palette; the gaps between them are a '
+                 'drawing gap only; all dimensions ESTIMATE'),
+           labels=lab)
+
+    # --- long span: pointed arches, fence parapet (the chosen design) ----------------------
+    w, info = K.build(K.long())
     s = sub(info, w)
-    render(w, fl, f'{OUT}/{P}_long_round_iso.png', style=style, scale=SC_LONG,
-           title='Long span: round arches, fence parapet', note=s, labels=long_labels(info))
+    render(w, fl, f'{OUT}/{P}_long_pointed_iso.png', style=style, scale=SC_LONG,
+           title='Long span: pointed arches, fence parapet (chosen design)', note=s, labels=long_labels(info))
     piers = info['piers']
     tip = W + 1
-    render(w, iso('back-right', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/{P}_long_round_upstream.png',
-           style=style, scale=SC_LONG, title='Long span, round arches, from upstream: the cutwaters', note=s,
+    render(w, iso('back-right', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/{P}_long_pointed_upstream.png',
+           style=style, scale=SC_LONG, title='Long span, pointed arches, from upstream: the cutwaters', note=s,
            labels=[
                L(f'Cutwater nose, deepslate-brick stair caps, top y={K.CUTWATER_TOP + 1}',
                  (mid(piers[2]) - 0.5, K.CUTWATER_TOP + 1.5, W + 0.5), 'left'),
@@ -232,58 +281,57 @@ def main():
                L('Wingwall and abutment into the bank', (info['xa'] + 1.5, info['walk0'] - 2.5, W), 'right'),
            ])
 
-    # --- long span: segmental arches, posts parapet --------------------------------------
-    w, info = K.build(K.long('segmental'), arch='segmental', parapet='posts')
-    render(w, fl, f'{OUT}/{P}_long_segmental_iso.png', style=style, scale=SC_LONG,
-           title='Long span: segmental arches, posts parapet', note=sub(info, w),
-           labels=long_labels(info))
-
     # --- long span: pointed arches, fence, stepped deck ------------------------------------
-    w, info = K.build(K.long('pointed'), arch='pointed', parapet='fence', stepped=True)
+    w, info = K.build(K.long(), stepped=True)
     render(w, fl, f'{OUT}/{P}_long_pointed_stepped_iso.png', style=style, scale=SC_LONG,
            title='Long span: pointed arches, fence parapet, stepped deck', note=sub(info, w),
            labels=long_labels(info))
 
+    # --- variant: long span, segmental arches, posts parapet -------------------------------
+    w, info = K.build(K.long('segmental'), arch='segmental', parapet='posts')
+    render(w, fl, f'{OUT}/{P}_long_segmental_iso.png', style=style, scale=SC_LONG,
+           title='Variant: long span, segmental arches, posts parapet', note=sub(info, w),
+           labels=long_labels(info))
+
     # --- short spans ------------------------------------------------------------------
-    w, info = K.build(K.short('segmental'), arch='segmental', parapet='fence')
+    w, info = K.build(K.short())
     b0, b1 = info['bays'][0]
-    render(w, fl, f'{OUT}/{P}_short_segmental_iso.png', style=style, scale=SC_SHORT,
-           title='Short span: one segmental arch on shore abutments, fence parapet', note=sub(info, w),
+    render(w, fl, f'{OUT}/{P}_short_pointed_iso.png', style=style, scale=SC_SHORT,
+           title='Short span: one pointed arch on shore abutments, fence parapet (chosen design)',
+           note=sub(info, w),
            labels=[
                L('Bank-end post: cobble, brick wall, diorite, lantern', lantern_pt(info), 'left'),
-               parapet_label(info, b0 + 2, 'left'),
+               parapet_label(info, b0 + 1, 'left'),
                L('Cobblestone foot where the wall meets the bank', (-2.5, K.WATER_SURFACE + 1.5, 0), 'left'),
                arch_label(info, 0, 'right'),
-               L('Deepslate-brick hood course over the ring', (b0 + 2.5, info['springs'][0] + 2.5, 0), 'right'),
+               L('Deepslate-brick springer', (b1 + 0.5, info['springs'][0] + 0.5, 0), 'right'),
                L('Abutment and wingwall, weathered stone bricks', (b1 + 3.5, info['walk0'] - 2.5, 0), 'right'),
            ])
 
-    w, info = K.build(K.short('round'), arch='round', parapet='solid', stepped=True)
+    w, info = K.build(K.short(), stepped=True)
     st = info['steps']
     render(w, fl, f'{OUT}/{P}_short_stepped_iso.png', style=style, scale=SC_SHORT,
-           title='Short span, stepped deck: round arch, solid parapet', note=sub(info, w),
+           title='Short span, stepped deck: pointed arch, fence parapet', note=sub(info, w),
            labels=[
                L('Bank-end post at bank level', lantern_pt(info), 'left'),
                L(f'Two slab steps up on the abutment, crown +{info["crown"]}', (st[0] + 0.5, info['walk'][st[0]] + 0.5, 1.5), 'left'),
-               L('Parapet steps with the deck', parapet_pt(info, st[1]), 'left'),
                arch_label(info, 0, 'right'),
-               parapet_label(info, b0 + 6, 'right'),
+               L('Parapet steps with the deck', parapet_pt(info, st[-1]), 'right'),
                L('Slab steps down to the bank (half a block each)', (st[-1] + 0.5, info['walk'][st[-1]] + 0.5, 1.5), 'right'),
            ])
 
-    w, info = K.build(K.short('pointed'), arch='pointed', parapet='posts', dry=True)
+    w, info = K.build(K.short(), dry=True)
     b0, b1 = info['bays'][0]
     render(w, fl, f'{OUT}/{P}_short_land.png', style=style, scale=SC_SHORT,
-           title='Short span over land: pointed arch, posts parapet', note=sub(info, w),
+           title='Short span over land: pointed arch, fence parapet', note=sub(info, w),
            labels=[
                L('Bank-end post with lantern', lantern_pt(info), 'left'),
                parapet_label(info, b0, 'left'),
-               L('Deepslate-brick springer', (b0 + 0.5, info['springs'][0] + 1.5, 0), 'left'),
+               L('Deepslate-brick springer', (b0 + 0.5, info['springs'][0] + 0.5, 0), 'left'),
                arch_label(info, 0, 'right'),
-               L(f'Lane under the bridge, {K.ROAD_W} wide', (mid((b0, b1)), K.FLOOR_TOP + 1, -4), 'right'),
+               L(f'Lane under the bridge, {K.ROAD_W} wide', (mid((b0, b1)), K.FLOOR_TOP + 1, -4), 'left'),
                L('Dry hollow at the old water level', (b1 + 0.5, K.FLOOR_TOP + 1, -5), 'right'),
            ])
-
 
 if __name__ == '__main__':
     main()

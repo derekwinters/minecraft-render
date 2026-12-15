@@ -1,5 +1,12 @@
 # Stone arch bridge
 
+**Chosen design (Derek): pointed (gothic) arches with the fence parapet**, a
+stone-brick wall railing between stone-brick posts. These are the defaults
+(`ARCH_STYLE = 'pointed'`, `PARAPET = 'fence'`) and every headline render shows
+them: the short span, the long span with a flat deck and the stepped long span,
+together in `arch_bridge_chosen_site.png`. The other arch shapes and parapets
+stay as switches and comparison renders.
+
 A sibling of the ward stone bridge: the same castle stone palette, different
 details. The arch shape and the parapet are switches, so one builder makes every
 combination: round, segmental, pointed (gothic) or flat-lintel openings, and a
@@ -45,9 +52,9 @@ folder:
 
 | Arch style (`ARCH_STYLE`) | Deck above water | Short span | Long span | Arch |
 |---|---|---|---|---|
-| `round` (default) | 7 (walk y=70) | 9 clear, rise 5 | 5, 7, 9, 7, 5 on 4 piers (45 clear, 59 long) | semicircle; narrower arches spring higher (y=64, 65) so all share the crown |
+| `round` | 7 (walk y=70) | 9 clear, rise 5 | 5, 7, 9, 7, 5 on 4 piers (45 clear, 59 long) | semicircle; narrower arches spring higher (y=64, 65) so all share the crown |
 | `segmental` | 6 (walk y=69) | 13 clear, rise 3 | 11, 13, 11 on 2 piers (41 clear, 53 long) | flat circular segment, springs at the waterline, hood course over the ring |
-| `pointed` | 8 (walk y=71) | 8 clear, rise 6 | 6, 8, 8, 8, 6 on 4 piers (48 clear, 64 long) | two-centred, radius 0.8 x width; the two apex columns meet in stairs |
+| `pointed` (default, chosen) | 8 (walk y=71) | 8 clear, rise 6 | 6, 8, 8, 8, 6 on 4 piers (48 clear, 64 long) | two-centred, radius 0.8 x width; the two apex columns meet in stairs |
 | `lintel` | 5 (walk y=68) | 6 clear | 5 x 5 on 4 piers (37 clear, 47 long) | flat smooth-stone lintel, bearing 1 on each support |
 
 The deck sits on the ring at the crown (one course; two for the segmental, whose
@@ -57,7 +64,7 @@ is high.
 
 | Parapet (`PARAPET`) | Blocks |
 |---|---|
-| `fence` (default) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier |
+| `fence` (default, chosen) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier |
 | `posts` | stone-brick posts with diorite slab caps every 3 columns, 2-wide gaps between |
 | `solid` | a plain stone-brick wall 1 high with polished diorite slab coping |
 
@@ -93,7 +100,8 @@ is high.
 
 | Constant | Value | Source |
 |---|---|---|
-| ARCH_STYLE, PARAPET, STEPPED, DRY | 'round', 'fence', False, False (all rendered) | ESTIMATE |
+| ARCH_STYLE, PARAPET | 'pointed', 'fence' | user (Derek chose) |
+| STEPPED, DRY | False, False (both rendered) | ESTIMATE |
 | ARCH_STYLES (deck_h, crown, short, long, rise, ratio) | see the table above | ESTIMATE |
 | WATER_SURFACE, WATER_DEPTH, BED | 63, 3, 59 | ESTIMATE, ESTIMATE, COUNT |
 | DECK_W, WALK_W | 5, 3 | ESTIMATE, COUNT |
@@ -107,7 +115,7 @@ is high.
 | REACH, LAND (terrain shown) | 6, 3 | ESTIMATE |
 | WEATHER (block mix) | stone / cracked / mossy bricks 70 / 18 / 12 | ESTIMATE |
 
-Open questions: which arch and parapet combination to build; the real crossing
+Open questions: the real crossing
 widths and bank heights (each style here sets its own deck height); deck width
 (3-wide walk, or wider for carts); whether the pointed and round arches should
 spring from the waterline on every pier (a hump or a stepped deck instead of a
@@ -117,6 +125,8 @@ shared crown); lanterns over the piers too.
 
 `python -m blockrender scenes/stone-arch-bridge/arch_bridge.py` writes
 `out/arch_bridge_*.png`: lineup (the four arch styles), elevations (the four long
-spans on one sheet), parapets (fence, posts, solid), long_round_iso,
-long_round_upstream, long_segmental_iso, long_pointed_stepped_iso,
-short_segmental_iso, short_stepped_iso, short_land.
+spans on one sheet), parapets (fence, posts, solid), and long_segmental_iso
+(a segmental, posts-parapet variant). Every other render shows the chosen
+pointed arches and fence parapet: chosen_site (short span, long span and
+stepped long span together), long_pointed_iso, long_pointed_upstream,
+long_pointed_stepped_iso, short_pointed_iso, short_stepped_iso, short_land.
