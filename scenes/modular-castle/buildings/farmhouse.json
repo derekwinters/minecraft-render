@@ -26,6 +26,8 @@
   "roles": {
     "wall": "oak_planks",
     "floor": "spruce_planks",
+    "paving": "spruce_planks",
+    "trim_stairs": "spruce_stairs",
     "band": "spruce_log",
     "feature": "stripped_spruce_log",
     "roof": "dark_oak_planks",
@@ -55,6 +57,6 @@
       "short": "spruce plank"
     }
   },
-  "_roles": "WARM STYLE (USER request: 'a little more welcoming ... too many buildings feel industrial with the stone and deep slate'; block choices PROPOSAL): a half-timbered farmhouse. Oak-plank infill in a spruce-log frame (corner posts, wall plate and the band at the upper floor line) on the cobblestone base course, a dark-oak shingle roof, a red-brick chimney breast and stack with a brick cap, spruce plank floors, spruce shutters beside the windows and potted tulips by the front door. Style only: no measurement, opening or functional block changes. frame_post, frame_plate, chimney_masonry, chimney_cap, shutter and flower_pot_plant are building-only roles read by farmhouse_decor.py (leave one out to switch that piece off). Plain 'wall' is no longer stone bricks, so the style's stone weathering does not touch it.",
+  "_roles": "WARM STYLE (USER request: 'a little more welcoming ... too many buildings feel industrial with the stone and deep slate'; block choices PROPOSAL): a half-timbered farmhouse. Oak-plank infill in a spruce-log frame (corner posts, wall plate and the band at the upper floor line) on the cobblestone base course, a dark-oak shingle roof, a red-brick chimney breast and stack with a brick cap, spruce plank floors (the ground floor too, now living space) and a spruce stair to the upper floor, spruce shutters beside the windows and potted tulips by the front door. Style only: no measurement, opening or functional block changes. frame_post, frame_plate, chimney_masonry, chimney_cap, shutter and flower_pot_plant are building-only roles read by farmhouse_decor.py (leave one out to switch that piece off). Plain 'wall' is no longer stone bricks, so the style's stone weathering does not touch it.",
   "_accents": "this building's own accent families (castlekit Roles `accents`), replacing the colourway's: door surrounds and the lintels in stripped spruce (A), window sills in spruce planks (B)"
 }

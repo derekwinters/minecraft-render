@@ -175,7 +175,7 @@ polished deepslate floor, as the stonemason's vault): **all the storage**.
 **Stairs, no ladders:** a 1-wide stair hall along the east wall (X {stair_x}, {stair_z}), closed
 from the rooms by a partition. The **cellar stair** (polished diorite stairs, as the stonemason's
 vault) starts by the farm door and runs down toward the back; the **stair to the upper floor**
-(stone-brick stairs) starts at the back of the room and runs up over it toward the front. Both:
+({nm('trim_stairs')}) starts at the back of the room and runs up over it toward the front. Both:
 6 steps, 1 wide, at least 3 clear rows above every step.
 
 **Ground floor** (living and working, no storage): the **farm kitchen and hearth** (fireplace in
