@@ -2426,6 +2426,13 @@ ICON_SHAPES = {
     'bottle': ['  ##  ', '  ##  ', ' #### ', '######', '######', '######', '######', ' #### '],
     'dust': ['   ##   ', '  ####  ', ' ###### ', '########', '########'],
     'square': ['########'] * 8,
+    # wood items: a log end (bark ring, growth rings), a stripped log end, a plank
+    'log': ['  ----  ', ' -####- ', '-##++##-', '-#+##+#-', '-#+##+#-', '-##++##-',
+            ' -####- ', '  ----  '],
+    'stripped_log': ['  ####  ', ' #++++# ', '#+####+#', '#+#++#+#', '#+#++#+#', '#+####+#',
+                     ' #++++# ', '  ####  '],
+    'planks': ['###-####', '###-####', '--------', '#######-', '#######-', '--------',
+               '####-###', '####-###'],
     'blob': ['  ####  ', ' ###### ', '########', '########', '########', ' ###### ', '  ####  '],
     'rod': ['  ##', ' ## ', ' ## ', '##  ', '##  ', '#   '],
     'carrot': ['    ##', '   ## ', '  ### ', ' #### ', '####  ', '###   ', '##    ', '#     '],
@@ -2488,6 +2495,18 @@ ICONS = {   # name: (shape, colour)
     'leather': ('square', (150, 92, 50)), 'raw_meat': ('food', (200, 90, 90)),
     'raw_chicken': ('food', (232, 190, 160)), 'bone_meal': ('dust', (238, 238, 226)),
 }
+# wood goods: <wood>_log, stripped_<wood>_log and <wood>_planks for each wood, in the
+# wood's plank colour (the log's bark ring is drawn darker)
+WOOD_ICON_COLOURS = {
+    'oak': (184, 148, 92), 'spruce': (122, 90, 52), 'birch': (214, 198, 138),
+    'jungle': (180, 128, 90), 'acacia': (176, 92, 52), 'dark_oak': (86, 58, 32),
+    'cherry': (226, 178, 172), 'mangrove': (118, 54, 48), 'pale_oak': (226, 216, 208),
+}
+for _w, _c in WOOD_ICON_COLOURS.items():
+    ICONS[f'{_w}_log'] = ('log', _c)
+    ICONS[f'stripped_{_w}_log'] = ('stripped_log', _c)
+    ICONS[f'{_w}_planks'] = ('planks', _c)
+del _w, _c
 
 
 def icon(name):

@@ -19,6 +19,7 @@ from blockrender import World                    # noqa: E402
 from blockrender.export import Placement         # noqa: E402
 from castlekit import Building, Canvas, Style    # noqa: E402
 from castlekit.ward import changed               # noqa: E402
+import logging_hut_decor                         # noqa: E402
 
 STYLE = 'greymantle'
 SPEC = 'logging_hut'
@@ -52,7 +53,12 @@ def build(variant=None):
     before = dict(w.blocks)
     info = b.form.build(c, b.m, style.p)
     hut = set(changed(w, before))
-    style.weather(w)
+    cellar = {p: b for p, b in w.blocks.items() if p[1] <= -2}
+    style.weather(w)                               # weathering is for the hut above grade:
+    w.blocks.update(cellar)                        # the storage cellar stays plain stone (as the ward's)
+    before = dict(w.blocks)
+    logging_hut_decor.logging_hut(w, info, b)      # warm trim: frame, shutters, pots (roles)
+    hut |= set(changed(w, before))
     return w, info, b, {'hut': {p for p in hut if p in w.blocks},
                         'pad': {p for p in w.blocks if p not in hut}}
 

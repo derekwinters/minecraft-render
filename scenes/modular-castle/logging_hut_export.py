@@ -6,12 +6,12 @@ armory's and the stable's sets.
 
 Writes OUT_DIR/logging_hut.{litematic,nbt,obj,mtl}, logging_hut_viewer.html and
 logging_hut_placement.txt (default OUT_DIR out/logging_hut_3d). The files hold
-the hut with its basement (floor Y 87, slab down to Y 85, so the paste corner
-is at Y 85), its yards and the module's pad layer (gravel lanes in the 2-block
+the hut with its basement (floor Y 87, the sunken strip's slab down to Y 84, so
+the paste corner is at Y 84), its yards and the module's pad layer (gravel lanes in the 2-block
 border at Y 92). The hut is a standalone 16 x 16 plot module, not in ward 1, with
 no world site set, so the files are in the MODULE FRAME: X and Z count from the
 plot's north-west corner, Y is world Y (ground Y 93). Paste corner = plot corner X,
-pad Y - 7 (Y 85 with the pad at Y 92), plot corner Z (PLOT_CORNER in
+pad Y - 8 (Y 84 with the pad at Y 92), plot corner Z (PLOT_CORNER in
 logging_hut_site.py sets a world corner).
 """
 import os
@@ -34,7 +34,7 @@ def frame_note(path, y):
     lines[1:1] = ['', 'MODULE FRAME, NOT A WORLD SITE: this building is a standalone 16 x 16 plot',
                   'module; it is not in ward 1 and has no world site set. X and Z below count from',
                   'the plot\'s north-west corner; Y is world Y (ground Y 93, pad Y 92). In the world:',
-                  f'  paste corner = plot corner X, pad Y - 7 (Y {y}), plot corner Z.']
+                  f'  paste corner = plot corner X, pad Y - {S.WALK_Y - 1 - y} (Y {y}), plot corner Z.']
     with open(path, 'w') as f:
         f.write('\n'.join(lines))
 
@@ -44,7 +44,7 @@ def main(out='out/logging_hut_3d'):
     title = 'Logging hut and lumber store'
     note = (f'{title}: form {b.form_name} in style {S.STYLE}. 16 x 16 plot module (usable 12 x 12) '
             f'(standalone; not in ward 1; no world site set). MODULE FRAME: X, Z from the plot\'s '
-            f'north-west corner, so paste at plot corner X, Y {S.WALK_Y - 8}, plot corner Z. '
+            f'north-west corner, so paste at plot corner X, Y {S.WALK_Y + info["cellar"]["low"] - 2}, plot corner Z. '
             f'Walking level Y {S.WALK_Y}, pad top Y '
             f'{S.WALK_Y - 1}. Door side +Z (south); hut body x 2..10, z 2..10 of the module.')
     res = export(w, os.path.join(out, 'logging_hut'), FORMATS, placement=S.placement(),
