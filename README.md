@@ -92,8 +92,9 @@ from the manifests and the renders in `site-renders/`; run
   generated from the manifests and `index.json`.
 - [Exports](docs/tools/exports.md): Litematica, structure block, OBJ, block
   snapshot and the browser 3D viewer.
-- [GitHub Actions](docs/tools/github-actions.md): the reusable actions and
-  workflows.
+- [GitHub Actions](docs/tools/github-actions.md): the reusable actions
+  (`setup-blockrender`, `render-blueprints`, `build-docs`), the reusable
+  render workflow and the pull request CI.
 
 ## Layout
 ```
@@ -111,4 +112,6 @@ site-renders/      render CLI output and index.json (git-ignored)
 docs/              docs site pages (tools/), gen_pages.py (generates blueprints/),
                    hooks.py; mkdocs.yml at the root
 site/              built docs site (git-ignored)
+.github/actions/   composite actions: setup-blockrender, render-blueprints, build-docs
+.github/workflows/ ci.yml (pull request gate), render.yml (reusable render)
 ```

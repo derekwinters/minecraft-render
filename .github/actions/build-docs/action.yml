@@ -1,0 +1,86 @@
+name: Build docs
+description: >-
+  Build the MkDocs site. The Blueprints pages are generated from the
+  blueprint.toml manifests and a render CLI output folder (render-blueprints)
+  during the build. Run setup-blockrender with docs 'true' first.
+inputs:
+  renders:
+    description: Render CLI output folder with index.json, relative to the workspace or absolute (a missing folder builds pages with "not rendered yet" notes)
+    required: false
+    default: site-renders
+  root:
+    description: Folder that holds scenes/, relative to the workspace (empty uses the repo root)
+    required: false
+    default: ''
+  strict:
+    description: "'true' to run mkdocs build --strict (warnings fail the build)"
+    required: false
+    default: 'true'
+  config-file:
+    description: MkDocs configuration file, relative to the workspace
+    required: false
+    default: mkdocs.yml
+  site-dir:
+    description: Folder to write the built site to, relative to the workspace or absolute
+    required: false
+    default: site
+  artifact-name:
+    description: Name of the workflow artifact to upload the built site as (empty skips the upload)
+    required: false
+    default: ''
+  retention-days:
+    description: Days to keep the uploaded artifact (0 uses the repository default)
+    required: false
+    default: '7'
+outputs:
+  site-dir:
+    description: Absolute path of the built site
+    value: ${{ steps.build.outputs.site-dir }}
+  artifact-id:
+    description: ID of the uploaded artifact (empty when nothing was uploaded)
+    value: ${{ steps.upload.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+    - name: mkdocs build
+      id: build
+      shell: bash
+      env:
+        RENDERS: ${{ inputs.renders }}
+        ROOT: ${{ inputs.root }}
+        STRICT: ${{ inputs.strict }}
+        CONFIG: ${{ inputs.config-file }}
+        SITE_DIR: ${{ inputs.site-dir }}
+        # Keep the build log free of the MkDocs 2.0 / end-of-life notices
+        # (DISABLE_MKDOCS_2_WARNING for the plugin notice, NO_MKDOCS_2_WARNING
+        # for Material's own). They are not build warnings, so --strict is
+        # unaffected either way.
+        DISABLE_MKDOCS_2_WARNING: 'true'
+        NO_MKDOCS_2_WARNING: '1'
+      run: |
+        set -u
+        built="$(realpath -m "$SITE_DIR")"
+        echo "site-dir=$built" >> "$GITHUB_OUTPUT"
+        BLOCKRENDER_RENDERS="$(realpath -m "$RENDERS")"
+        export BLOCKRENDER_RENDERS
+        if [ -n "$ROOT" ]; then
+          BLOCKRENDER_SITE_ROOT="$(realpath -m "$ROOT")"
+          export BLOCKRENDER_SITE_ROOT
+        fi
+        if [ ! -f "$BLOCKRENDER_RENDERS/index.json" ]; then
+          echo "::notice::no index.json in $BLOCKRENDER_RENDERS; blueprint pages say 'not rendered yet'"
+        fi
+        args=(build --config-file "$CONFIG" --site-dir "$built")
+        if [ "$STRICT" = true ]; then args+=(--strict); fi
+        echo "mkdocs ${args[*]}"
+        mkdocs "${args[@]}"
+
+    - name: Upload site
+      id: upload
+      if: ${{ inputs.artifact-name != '' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.build.outputs.site-dir }}
+        retention-days: ${{ inputs.retention-days }}
+        if-no-files-found: error

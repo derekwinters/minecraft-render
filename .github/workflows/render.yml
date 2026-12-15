@@ -1,0 +1,145 @@
+name: Render blueprints
+
+# Reusable render: checkout, setup-blockrender, render-blueprints, upload the
+# render folder (with index.json) as an artifact. Called by ci.yml (fixture
+# smoke test) and by the Pages deploy workflow; also runnable by hand from the
+# Actions tab. Inputs mirror .github/actions/render-blueprints.
+
+on:
+  workflow_call:
+    inputs:
+      blueprints:
+        description: "Space-separated blueprint slugs, or 'all'"
+        type: string
+        default: all
+      modules:
+        description: Space-separated render or module ids (empty renders every group)
+        type: string
+        default: ''
+      root:
+        description: Folder that holds scenes/ (tests/fixtures/blueprints for the fixture)
+        type: string
+        default: .
+      out:
+        description: Output folder, relative to the workspace
+        type: string
+        default: site-renders
+      jobs:
+        description: Scenes to run at once (empty uses the CPU count)
+        type: string
+        default: ''
+      keep-going:
+        description: Run every scene even after one fails
+        type: boolean
+        default: false
+      fail-on-error:
+        description: Fail the job when the render CLI exits non-zero (after uploading)
+        type: boolean
+        default: true
+      artifact-name:
+        description: Name of the uploaded render artifact
+        type: string
+        default: blueprint-renders
+      retention-days:
+        description: Days to keep the artifact (0 uses the repository default)
+        type: number
+        default: 7
+      python-version:
+        description: Python version
+        type: string
+        default: '3.12'
+      ref:
+        description: Git ref to render (empty uses the triggering ref)
+        type: string
+        default: ''
+    outputs:
+      status:
+        description: ok, problems or error (see render-blueprints)
+        value: ${{ jobs.render.outputs.status }}
+      exit-code:
+        description: Exit code of the render CLI
+        value: ${{ jobs.render.outputs.exit-code }}
+      artifact-name:
+        description: Name of the uploaded render artifact
+        value: ${{ inputs.artifact-name }}
+  workflow_dispatch:
+    inputs:
+      blueprints:
+        description: "Space-separated blueprint slugs, or 'all'"
+        type: string
+        default: all
+      modules:
+        description: Space-separated render or module ids (empty renders every group)
+        type: string
+        default: ''
+      root:
+        description: Folder that holds scenes/ (tests/fixtures/blueprints for the fixture)
+        type: string
+        default: .
+      out:
+        description: Output folder, relative to the workspace
+        type: string
+        default: site-renders
+      jobs:
+        description: Scenes to run at once (empty uses the CPU count)
+        type: string
+        default: ''
+      keep-going:
+        description: Run every scene even after one fails
+        type: boolean
+        default: false
+      fail-on-error:
+        description: Fail the job when the render CLI exits non-zero (after uploading)
+        type: boolean
+        default: true
+      artifact-name:
+        description: Name of the uploaded render artifact
+        type: string
+        default: blueprint-renders
+      retention-days:
+        description: Days to keep the artifact (0 uses the repository default)
+        type: number
+        default: 7
+      python-version:
+        description: Python version
+        type: string
+        default: '3.12'
+      ref:
+        description: Git ref to render (empty uses the selected branch)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      status: ${{ steps.render.outputs.status }}
+      exit-code: ${{ steps.render.outputs.exit-code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-blockrender
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - id: render
+        uses: ./.github/actions/render-blueprints
+        with:
+          blueprints: ${{ inputs.blueprints }}
+          modules: ${{ inputs.modules }}
+          root: ${{ inputs.root }}
+          out: ${{ inputs.out }}
+          jobs: ${{ inputs.jobs }}
+          keep-going: ${{ inputs.keep-going }}
+          clean: 'true'
+          fail-on-error: ${{ inputs.fail-on-error }}
+          artifact-name: ${{ inputs.artifact-name }}
+          retention-days: ${{ inputs.retention-days }}
