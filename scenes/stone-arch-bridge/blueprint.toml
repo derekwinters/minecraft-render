@@ -1,0 +1,66 @@
+# The stone arch bridge: a sibling of the ward stone bridge in the same castle stone
+# palette, with switchable arch shapes (round, segmental, pointed, flat lintel) and
+# parapets (fence, posts, solid; no merlons), a flat or stepped deck, over water or
+# land, as a short span (shore abutments only) or a long span (piers with upstream
+# cutwaters). One scene renders everything; concept renders only, no 3D exports yet.
+# Every size is an ESTIMATE, recorded in arch_kit.py. Spec: docs/tools/blueprint-manifest.md.
+title = "Stone Arch Bridge"
+summary = "A ward-palette stone bridge with switchable arches (round, segmental, pointed, lintel) and parapets (fence, posts, solid), flat or stepped deck, short or long span."
+order = 30
+hero = "lineup/arch_bridge_lineup.png"
+
+[[render]]
+id = "lineup"
+title = "Arch styles"
+scene = "arch_bridge.py"
+outputs = [
+  { glob = "out/arch_bridge_lineup.png", caption = "The four arch styles as short spans, fence parapet" },
+  { glob = "out/arch_bridge_elevations.png", caption = "The four long spans, front elevations on one sheet" },
+  { glob = "out/arch_bridge_parapets.png", caption = "Parapet options: fence, posts, solid" },
+]
+
+[[module]]
+id = "short-span"
+title = "Short span"
+summary = "One arch on two shore abutments, no piers: round 9, segmental 13, pointed 8 or lintel 6 clear."
+scene = "arch_bridge.py"
+outputs = [
+  { glob = "out/arch_bridge_short_segmental_iso.png", caption = "Segmental arch, fence parapet, over water" },
+  { glob = "out/arch_bridge_short_land.png", caption = "Pointed arch, posts parapet, over a dry hollow with a lane" },
+]
+hero = "arch_bridge_short_segmental_iso.png"
+
+[[module.variants]]
+id = "stepped"
+title = "Stepped deck"
+summary = "Round arch, solid parapet: two steps up on each abutment to a crown 2 above the banks."
+outputs = [
+  { glob = "out/arch_bridge_short_stepped_iso.png", caption = "Over water, from downstream left" },
+]
+
+[[module]]
+id = "long-span"
+title = "Long span"
+summary = "Several arches on 3-thick piers with upstream cutwaters: round 5-7-9-7-5, segmental 11-13-11, pointed 6-8-8-8-6 or lintel 5 x 5."
+scene = "arch_bridge.py"
+outputs = [
+  { glob = "out/arch_bridge_long_round_iso.png", caption = "Round arches, fence parapet, from downstream left" },
+  { glob = "out/arch_bridge_long_round_upstream.png", caption = "Round arches from upstream: the cutwaters" },
+]
+hero = "arch_bridge_long_round_iso.png"
+
+[[module.variants]]
+id = "segmental-posts"
+title = "Segmental arches, posts parapet"
+summary = "Three wide segmental arches (11, 13, 11 clear, rise 3) with a deepslate-brick hood; low capped posts."
+outputs = [
+  { glob = "out/arch_bridge_long_segmental_iso.png", caption = "From downstream left" },
+]
+
+[[module.variants]]
+id = "pointed-stepped"
+title = "Pointed arches, stepped deck"
+summary = "Five pointed arches on a taller deck, fence parapet, stepped to a crown 3 above the banks."
+outputs = [
+  { glob = "out/arch_bridge_long_pointed_stepped_iso.png", caption = "From downstream left" },
+]
