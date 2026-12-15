@@ -39,6 +39,18 @@ run back into the banks from x = -1 and x = SPAN.
   upstream and downstream (2 deep, sloped deepslate-brick cap at y=65); its
   first nose row rises to the deck as a pilaster and the parapet steps out over
   it into a refuge bay with a lantern post, on corbels.
+- **Deck style**: flat (the default, `DECK_STYLE = 'flat'`) or stepped
+  (`build(arches, deck='stepped')`). The stepped walk stays level with the bank
+  for 2 columns at each end (gatepost + one), then climbs in one-block steps
+  along a parabolic hump to +2 over the short span's arch (y=71) or +3 over the
+  long span's centre arch and both piers (y=72; +2 over most of each side arch).
+  Each rise is a row of stone-brick stairs across the walk (polished andesite
+  stairs on the kerbs), on the low column. The crenellated parapet steps up one
+  block beside each stair (the merlon rhythm carries across the steps), the
+  cornice steps with the deck, and the deck is kept level across each pier so
+  the refuges sit on a flat top. The arches rise with the deck, by its level at
+  the crown less `STEP_SPANDREL` (1): short arch rise 5, long arches 5, 6, 5, so
+  the spandrel over each crown is one course thicker than on the flat deck.
 - **Over land**: the same bridge works unchanged over a dry gully or road
   (`build(..., dry=True)`): the gully floor sits where the water surface was,
   with a 3-wide road under the arch.
@@ -58,13 +70,22 @@ run back into the banks from x = -1 and x = SPAN.
 | POST_H, END_POST_H | 2, 3 | ESTIMATE |
 | ROAD_W, GULLY_FLOOR | 3, 62 | ESTIMATE, COUNT |
 | REACH, BANK_EXTRA (terrain shown) | 9, 4 | ESTIMATE |
+| DECK_STYLE | 'flat' ('stepped' the option) | ESTIMATE |
+| STEP_RISE_SHORT, STEP_RISE_LONG | 2, 3 | ESTIMATE |
+| STEP_LANDING, STEP_SPANDREL | 2, 1 | ESTIMATE |
 
 Open questions: the real crossing widths and bank heights, deck width (3-wide
 walk or wider for carts both ways), crenellated or plain parapet, and whether the
-long span wants a hump or a higher centre arch for boats.
+long span wants a hump or a higher centre arch for boats (the stepped deck is
+one answer), and flat or stepped deck.
 
 ## Renders
 
 `python -m blockrender scenes/ward-bridge/bridge_concept.py` writes
 `out/ward_bridge_*.png`: site (both spans), short_iso, short_front, short_land,
 long_iso, long_front, long_plan.
+
+`python -m blockrender scenes/ward-bridge/bridge_stepped.py` writes the stepped
+deck variant: short_stepped_iso, short_stepped_front, short_stepped_walk,
+long_stepped_iso, long_stepped_front, long_stepped_walk (`_walk` is a cutaway
+with the front parapet removed, so the steps on the walk show).

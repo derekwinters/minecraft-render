@@ -8,6 +8,11 @@ brick second accent, chiseled keystones, cobblestone foot). Two spans:
     long   three arches on two river piers with pointed cutwaters, a lantern
            refuge in the parapet over each pier
 
+Deck: flat at walking level y=69 by default (DECK_STYLE), or stepped
+(build(..., deck='stepped')): the walk climbs in one-block steps from the banks
+to STEP_RISE_SHORT / STEP_RISE_LONG over the crown, the parapet and cornice step
+with it, and the arches rise with the deck.
+
 Frame (the repo's): x runs along the bridge, left bank -> right bank, seen
 from downstream; y is up; z runs INTO the build across the deck, z = 0 the
 downstream (front) face, negative z downstream of the bridge. The clear river
@@ -54,6 +59,18 @@ PARAPET_PHASE = None    # COUNT (None): merlon phase chosen so both ends are mer
 POST_H = 2              # ESTIMATE: lantern post rows above the deck (wall, diorite), lantern on top
 END_POST_H = 3          # ESTIMATE: taller bank-end gateposts (cobble, wall, diorite), lantern on top
 
+# ---------------------------------------------------------------- deck style
+DECK_STYLE = 'flat'     # ESTIMATE (proposal): 'flat' = walking level y=69 end to end (the default);
+                        # 'stepped' = the walk climbs in one-block steps (stone-brick stairs) from
+                        # the banks to a level over the crown; pass build(..., deck='stepped')
+STEP_RISE_SHORT = 2     # ESTIMATE: stepped deck, short span: +2 over the arch (walking level y=71)
+STEP_RISE_LONG = 3      # ESTIMATE: stepped deck, long span: +3 over the centre arch and both
+                        # piers (y=72), +2 over most of each side arch
+STEP_LANDING = 2        # ESTIMATE: level columns at each bank end (gatepost row + one) before the
+                        # first step; the steps follow a parabolic hump between the landings
+STEP_SPANDREL = 1       # ESTIMATE: an arch under a raised deck rises by (deck level at its crown
+                        # - STEP_SPANDREL), so its spandrel is this many courses thicker than flat
+
 # ---------------------------------------------------------------- arches
 SPRING = WATER_SURFACE  # COUNT: arches spring at the waterline (first open row y=63)
 ARCH_RISE = 4           # ESTIMATE: open rows at the crown; every arch has the same crown, so
@@ -76,6 +93,7 @@ GULLY_FLOOR = WATER_SURFACE - 1   # COUNT: the gully floor's top block sits wher
 ROLES = {                # ESTIMATE: terrain and deck roles added to the greymantle style
     'soil': 'dirt', 'rock': 'stone', 'bed': 'gravel', 'grass': 'grass_block',
     'road': 'dirt_path', 'deck_kerb': 'polished_andesite',
+    'deck_kerb_stairs': 'polished_andesite_stairs',
 }
 
 
@@ -109,6 +127,41 @@ def layout(arches, pier_t=PIER_T):
             piers.append((x, x + pier_t - 1))
             x += pier_t
     return spans, piers, x
+
+
+def step_rise(arches):
+    """The stepped deck's rise for a bridge of these arches (short or long span)."""
+    return STEP_RISE_SHORT if len(arches) == 1 else STEP_RISE_LONG
+
+
+def deck_levels(span, piers, deck=DECK_STYLE, rise=None):
+    """Walking level above DECK_TOP for each deck column x (wing end to wing
+    end). 'flat': 0 everywhere. 'stepped': a parabolic hump of `rise` between
+    STEP_LANDING level columns at each bank end, rounded to whole blocks, level
+    across each pier (for the refuge) and never dipping toward the middle."""
+    xa, xb = -APPROACH, span + APPROACH - 1
+    lv = {x: 0 for x in range(xa, xb + 1)}
+    if deck == 'flat':
+        return lv
+    if deck != 'stepped':
+        raise ValueError(f'deck must be "flat" or "stepped", not {deck!r}')
+    lo, hi = xa + STEP_LANDING - 0.5, xb - STEP_LANDING + 0.5
+    c, a = (lo + hi) / 2, (hi - lo) / 2
+    for x in lv:
+        t = min(1.0, abs(x - c) / a)
+        lv[x] = int(rise * (1 - t * t) + 0.5)
+    for (p0, p1) in piers:                     # a refuge needs a level pier top
+        top = max(lv[x] for x in range(p0, p1 + 1))
+        for x in range(p0, p1 + 1):
+            lv[x] = top
+    xs = sorted(lv)                            # running max from each end: no dips
+    mid = (xa + xb) / 2
+    for seq in ([x for x in xs if x <= mid], [x for x in reversed(xs) if x > mid]):
+        run = 0
+        for x in seq:
+            run = max(run, lv[x])
+            lv[x] = run
+    return lv
 
 
 def bank_top(d):
@@ -151,19 +204,29 @@ def _in(side):
     return '+z' if side < 0 else '-z'
 
 
-def _post(c, x, z):
-    """Pier lantern post: POST_H rows (stone brick, diorite on top), lantern above."""
-    c.fill(x, DECK_TOP, z, x, DECK_TOP + POST_H - 2, z, 'wall')
-    c.put(x, DECK_TOP + POST_H - 1, z, 'accent_a')
-    c.put(x, DECK_TOP + POST_H, z, 'lantern')
+def _post(c, x, z, y=DECK_TOP):
+    """Pier lantern post on walking level y: POST_H rows (stone brick, diorite
+    on top), lantern above."""
+    c.fill(x, y, z, x, y + POST_H - 2, z, 'wall')
+    c.put(x, y + POST_H - 1, z, 'accent_a')
+    c.put(x, y + POST_H, z, 'lantern')
 
 
-def build_bridge(c, arches, dry=False):
-    """One bridge on Canvas c. arches: clear widths, left to right. Returns info
-    for labels: spans, piers, span, profiles, post positions."""
+def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None):
+    """One bridge on Canvas c. arches: clear widths, left to right; deck: 'flat'
+    or 'stepped' (rise: the stepped deck's levels, default step_rise(arches)).
+    Returns info for labels: spans, piers, span, profiles, arch rises, walking
+    level and parapet base per x, post positions."""
     spans, piers, span = layout(arches)
     xa, xb = -APPROACH, span + APPROACH - 1          # wing ends, deck x range
     body = range(0, DECK_W)
+    lv = deck_levels(span, piers, deck, step_rise(arches) if rise is None else rise)
+    walk = {x: DECK_TOP + v for x, v in lv.items()}  # walking level per column (paving at walk-1)
+    # parapet base: one up on the low column of each step, beside the stair
+    para = {x: max(walk[n] for n in (x - 1, x, x + 1) if n in walk) for x in walk}
+    for x in walk:
+        if x + 1 in walk:
+            assert abs(walk[x + 1] - walk[x]) <= 1, 'deck steps must be one block'
 
     # solid masonry: abutments + wingwalls + spandrels + piers, waterline to deck
     # (under the arches only from the springing line up, so the water or the
@@ -171,20 +234,23 @@ def build_bridge(c, arches, dry=False):
     under = {x for (s0, s1) in spans for x in range(s0, s1 + 1)}
     for x in range(xa, xb + 1):
         for z in body:
-            c.fill(x, SPRING if x in under else SEABED + 1, z, x, DECK_TOP - 2, z, 'wall')
-    # cut the arches
-    profiles = []
+            c.fill(x, SPRING if x in under else SEABED + 1, z, x, walk[x] - 2, z, 'wall')
+    # cut the arches; under a raised deck an arch rises with it (STEP_SPANDREL)
+    profiles, rises = [], []
     for (s0, s1) in spans:
-        prof = arch_profile(s1 - s0 + 1)
+        crown = min(lv[s0 + (s1 - s0) // 2], lv[s0 + (s1 - s0 + 1) // 2])
+        rises.append(ARCH_RISE + max(0, crown - STEP_SPANDREL))
+        prof = arch_profile(s1 - s0 + 1, rises[-1])
         profiles.append(prof)
         for i, h in enumerate(prof):
+            assert SPRING + h <= walk[s0 + i] - 2, 'arch ring would cut the deck'
             c.clear(s0 + i, SPRING, 0, s0 + i, SPRING + h - 1, DECK_W - 1)
     # pier cutwaters (both faces): row 1 full width, row 2 the tip
     for (p0, p1) in piers:
         pm = (p0 + p1) // 2
         for side in (-1, 1):
             z1, z2 = _zface(side, 1), _zface(side, 2)
-            top1 = DECK_TOP - 2 if REFUGE else CUTWATER_TOP
+            top1 = walk[pm] - 2 if REFUGE else CUTWATER_TOP
             for x in range(p0, p1 + 1):
                 c.fill(x, SEABED + 1, z1, x, top1, z1, 'wall')
             c.fill(pm, SEABED + 1, z2, pm, CUTWATER_TOP - 1, z2, 'wall')
@@ -196,7 +262,7 @@ def build_bridge(c, arches, dry=False):
                 for x in range(p0, p1 + 1):
                     c.put(x, CUTWATER_TOP + 1, z1, 'accent_b_stairs', facing=_in(side))
     # weather this bridge's plain masonry (not the terrain, not another bridge)
-    _weather(c, xa, xb, piers)
+    _weather(c, xa, xb, piers, max(walk.values()))
     # cobblestone foot where the wingwall faces meet the bank slope
     for x in list(range(xa, 0)) + list(range(span, xb + 1)):
         d = -1 - x if x < 0 else x - span
@@ -233,68 +299,88 @@ def build_bridge(c, arches, dry=False):
                               facing='-x' if x == s0 else '+x', half='top')
 
     # deck: paving, andesite kerbs along the parapets
+    kerb = (1, DECK_W - 2)
     for x in range(xa, xb + 1):
         for z in range(1, DECK_W - 1):
-            c.put(x, DECK_TOP - 1, z, 'deck_kerb' if z in (1, DECK_W - 2) else 'pave')
+            c.put(x, walk[x] - 1, z, 'deck_kerb' if z in kerb else 'pave')
+    # steps: a stair across the walk on the low column of each rise (kerbs in andesite)
+    for x in range(xa, xb):
+        if walk[x + 1] != walk[x]:
+            lo, toward = (x, '+x') if walk[x + 1] > walk[x] else (x + 1, '-x')
+            for z in range(1, DECK_W - 1):
+                c.put(lo, walk[lo], z, 'deck_kerb_stairs' if z in kerb else 'trim_stairs',
+                      facing=toward)
     # cornice: upside-down trim stairs one out from each face on the deck row, under the
     # parapet (one row above the arch crowns, so the keystones stay in view)
     for side in (-1, 1):
         zc = _zface(side, 1)
         for x in range(xa, xb + 1):
-            c.put(x, DECK_TOP - 1, _zface(side), 'wall')
-            if c.get(x, DECK_TOP - 1, zc) is None:
-                c.put(x, DECK_TOP - 1, zc, 'trim_stairs', facing=_in(side), half='top')
-    # crenellated parapet (the curtain wall's), both faces
+            c.put(x, walk[x] - 1, _zface(side), 'wall')
+            if c.get(x, walk[x] - 1, zc) is None:
+                c.put(x, walk[x] - 1, zc, 'trim_stairs', facing=_in(side), half='top')
+    # crenellated parapet (the curtain wall's), both faces; on a stepped deck one
+    # run per parapet level, the merlon rhythm kept across the steps
     phase = (-xa) % 2 if PARAPET_PHASE is None else PARAPET_PHASE
+    runs, x0 = [], xa
+    for x in range(xa, xb + 1):
+        if x == xb or para[x + 1] != para[x]:
+            runs.append((range(x0, x + 1), para[x]))
+            x0 = x + 1
     posts = []
     for side in (-1, 1):
         zf = _zface(side)
-        P.parapet(c, range(xa, xb + 1), DECK_TOP, zf, phase=phase)
+        for xs, y in runs:
+            for x in xs:
+                if y > walk[x]:                    # beside a stair: wall under the raised run
+                    c.fill(x, walk[x], zf, x, y - 1, zf, 'wall')
+            P.parapet(c, xs, y, zf, phase=phase)
         # bank-end gateposts with lanterns
         for x in (xa, xb):
-            c.clear(x, DECK_TOP, zf, x, DECK_TOP + 3, zf)
-            c.put(x, DECK_TOP, zf, 'base')
-            c.fill(x, DECK_TOP + 1, zf, x, DECK_TOP + END_POST_H - 2, zf, 'wall')
-            c.put(x, DECK_TOP + END_POST_H - 1, zf, 'accent_a')
-            c.put(x, DECK_TOP + END_POST_H, zf, 'lantern')
+            y = walk[x]
+            c.clear(x, y, zf, x, y + 3, zf)
+            c.put(x, y, zf, 'base')
+            c.fill(x, y + 1, zf, x, y + END_POST_H - 2, zf, 'wall')
+            c.put(x, y + END_POST_H - 1, zf, 'accent_a')
+            c.put(x, y + END_POST_H, zf, 'lantern')
             posts.append((x, zf, END_POST_H))
-        # refuges over the piers
+        # refuges over the piers (the deck is level across each pier)
         for (p0, p1) in piers:
             pm = (p0 + p1) // 2
+            y = walk[pm]
             if not REFUGE:
-                c.clear(pm, DECK_TOP, zf, pm, DECK_TOP + 2, zf)
-                _post(c, pm, zf)
+                c.clear(pm, y, zf, pm, y + 2, zf)
+                _post(c, pm, zf, y)
                 posts.append((pm, zf, POST_H))
                 continue
             z1 = _zface(side, 1)
             for x in range(p0, p1 + 1):
-                c.clear(x, DECK_TOP, zf, x, DECK_TOP + 2, zf)
-                c.put(x, DECK_TOP - 1, zf, 'deck_kerb')
-                c.put(x, DECK_TOP - 1, z1, 'wall')
-            c.clear(p0, DECK_TOP - 2, z1, p1, DECK_TOP - 2, z1)
-            c.fill(p0, DECK_TOP - 2, z1, p1, DECK_TOP - 2, z1, 'wall')
+                c.clear(x, y, zf, x, y + 2, zf)
+                c.put(x, y - 1, zf, 'deck_kerb')
+                c.put(x, y - 1, z1, 'wall')
+            c.clear(p0, y - 2, z1, p1, y - 2, z1)
+            c.fill(p0, y - 2, z1, p1, y - 2, z1, 'wall')
             for x in (p0, p1):
-                c.put(x, DECK_TOP, z1, 'wall')
-                c.put(x, DECK_TOP + 1, z1, 'accent_a_slab')
-            _post(c, pm, z1)
+                c.put(x, y, z1, 'wall')
+                c.put(x, y + 1, z1, 'accent_a_slab')
+            _post(c, pm, z1, y)
             posts.append((pm, z1, POST_H))
             # corbels under the refuge's outer edge
             z2 = _zface(side, 2)
             for x in range(p0, p1 + 1):
-                if c.get(x, DECK_TOP - 2, z2) is None:
-                    c.put(x, DECK_TOP - 2, z2, 'trim_stairs', facing=_in(side), half='top')
-    return dict(spans=spans, piers=piers, span=span, profiles=profiles, posts=posts,
-                wing=(xa, xb))
+                if c.get(x, y - 2, z2) is None:
+                    c.put(x, y - 2, z2, 'trim_stairs', facing=_in(side), half='top')
+    return dict(spans=spans, piers=piers, span=span, profiles=profiles, rises=rises,
+                posts=posts, wing=(xa, xb), deck=deck, walk=walk, parapet=para)
 
 
-def _weather(c, xa, xb, piers):
+def _weather(c, xa, xb, piers, ytop=DECK_TOP):
     """The style's weathering mix (stone / cracked / mossy bricks) on this
     bridge's own masonry only, by a fixed hash of the design position."""
     style = Style('greymantle')
     tmp = World()
     zs = range(-NOSE, DECK_W + NOSE)
     for x in range(xa, xb + 1):
-        for y in range(SEABED + 1, DECK_TOP):
+        for y in range(SEABED + 1, ytop):
             for z in zs:
                 b = c.get(x, y, z)
                 if b is not None:
@@ -304,14 +390,15 @@ def _weather(c, xa, xb, piers):
         c.put_block(x, y, z, b.name, **b.props)
 
 
-def build(arches, dry=False, origin=(0, 0, 0), world=None):
-    """World with terrain and one bridge. Returns (world, info)."""
+def build(arches, dry=False, origin=(0, 0, 0), world=None, deck=DECK_STYLE, rise=None):
+    """World with terrain and one bridge. deck: 'flat' (DECK_STYLE's default) or
+    'stepped'; rise overrides the stepped deck's STEP_RISE_*. Returns (world, info)."""
     _, R = roles()
     w = world if world is not None else World()
     c = Canvas(w, origin=origin, roles=R)
     span = layout(arches)[2]
     box = terrain(c, span, dry=dry)
-    info = build_bridge(c, arches, dry=dry)
+    info = build_bridge(c, arches, dry=dry, deck=deck, rise=rise)
     info['box'] = box
     info['origin'] = origin
     return w, info
