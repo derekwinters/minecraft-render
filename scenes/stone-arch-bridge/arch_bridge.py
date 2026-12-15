@@ -114,11 +114,11 @@ def long_labels(info):
         lab.append(L(f'Narrower arch springs higher (y={info["springs"][0]}), same crown',
                      (bays[-1][1] + 0.8, info['springs'][-1] + 0.5, 0), 'right'))
     if info['stepped']:
-        s0 = info['stairs'][0]
+        s0 = info['steps'][0]
         sp = piers[-1][1]                    # the right-hand pier's step (mirrored)
         lab += [
-            L('Step up over the abutment (stone-brick stairs)', (s0 + 0.5, info['walk'][s0] + 0.5, 1.5), 'left'),
-            L(f'Step over each pier; crown +{info["crown"]}, every arch rises with its bay',
+            L('Slab step over the abutment: stone-brick and andesite slabs', (s0 + 0.5, info['walk'][s0] + 0.5, 1.5), 'left'),
+            L(f'Slab step over each pier; crown +{info["crown"]}, every arch rises with its bay',
               (sp + 0.5, info['walk'][sp] + 0.5, 1.5), 'right'),
         ]
     return lab
@@ -259,16 +259,16 @@ def main():
            ])
 
     w, info = K.build(K.short('round'), arch='round', parapet='solid', stepped=True)
-    st, lev = info['stairs'], info['lev']
+    st = info['steps']
     render(w, fl, f'{OUT}/{P}_short_stepped_iso.png', style=style, scale=SC_SHORT,
            title='Short span, stepped deck: round arch, solid parapet', note=sub(info, w),
            labels=[
                L('Bank-end post at bank level', lantern_pt(info), 'left'),
-               L(f'Two steps up on the abutment, crown +{info["crown"]}', (st[0] + 0.5, info['walk'][st[0]] + 0.5, 1.5), 'left'),
+               L(f'Two slab steps up on the abutment, crown +{info["crown"]}', (st[0] + 0.5, info['walk'][st[0]] + 0.5, 1.5), 'left'),
                L('Parapet steps with the deck', parapet_pt(info, st[1]), 'left'),
                arch_label(info, 0, 'right'),
                parapet_label(info, b0 + 6, 'right'),
-               L('Steps down to the bank', (st[-1] + 0.5, info['walk'][st[-1]] + 0.5, 1.5), 'right'),
+               L('Slab steps down to the bank (half a block each)', (st[-1] + 0.5, info['walk'][st[-1]] + 0.5, 1.5), 'right'),
            ])
 
     w, info = K.build(K.short('pointed'), arch='pointed', parapet='posts', dry=True)

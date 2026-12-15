@@ -13,8 +13,10 @@ the arch shape and the parapet are switches, and there are no merlons.
                 'posts'      low capped stone-brick posts with gaps between
                 'solid'      a plain low wall with diorite slab coping
     stepped     (option) the deck climbs one block at a time from each bank to
-                a raised crown; the steps sit over the supports, so every bay
-                is level and its arch simply rises with the deck
+                a raised crown in half-block slab steps (no stairs on the walk):
+                each rise is a bottom-slab cell, then the full block; the steps
+                sit over the supports, so every bay is level and its arch
+                simply rises with the deck
     dry         (option) the same bridge over a dry hollow with a lane
 
     short span  one opening on shore abutments, no piers
@@ -63,6 +65,7 @@ BATTER = 1              # ESTIMATE: the cobblestone footing stands 1 proud of ev
 FOOTING_TOP = WATER_SURFACE                # COUNT: footing course (cobble stairs) at y=63, one row out
 CUTWATER_TOP = WATER_SURFACE + 2           # COUNT: y=65, deepslate-brick stair cap on the nose
 SHORT_ABUT_STEPS = 2    # ESTIMATE: stepped short span: 2 steps on each abutment (crown +2)
+STEP_PITCH = 2          # COUNT (user: every slope is slabs): a 1-block rise takes 2 columns, slab then full
 LONG_ABUT_STEPS = 1     # ESTIMATE: stepped long span: 1 step on each abutment, 1 over each pier
 
 # ---------------------------------------------------------------- arch styles
@@ -88,7 +91,8 @@ PALETTE = {
     'wall': 'stone_bricks',                 # masonry body (weathered by WEATHER)
     'base': 'cobblestone',                  # footings, foot of the abutments, end-post base
     'base_stairs': 'cobblestone_stairs',    # footing ledge
-    'trim_stairs': 'stone_brick_stairs',    # cornice, soffit smoothing, deck steps
+    'trim_stairs': 'stone_brick_stairs',    # cornice, soffit smoothing (never on the walk)
+    'pave_slab': 'stone_brick_slab',        # deck steps: every walking slope is a slab
     'rail': 'stone_brick_wall',             # fence railing, end-post shaft
     'feature': 'chiseled_stone_bricks',     # keystones
     'accent_a': 'polished_diorite',         # voussoir ring, end-post head
@@ -97,7 +101,7 @@ PALETTE = {
     'accent_b': 'deepslate_bricks',         # segmental hood course
     'accent_b_stairs': 'deepslate_brick_stairs',  # springers, cutwater caps
     'pave': 'stone_bricks', 'kerb': 'polished_andesite',
-    'kerb_stairs': 'polished_andesite_stairs',
+    'kerb_slab': 'polished_andesite_slab',  # kerb on the deck steps
     'lintel': 'smooth_stone',               # the lintel style's deck slabs (the castle's paving)
     'light': 'lantern',
     'bank_top': 'grass_block', 'bank_soil': 'dirt', 'bank_rock': 'stone',
@@ -166,24 +170,28 @@ def layout(openings, pier_t=PIER_T):
 
 def deck_levels(span, piers, stepped, abut_steps, abut_len):
     """Deck level (0 = flat) for every x from -abut_len to span+abut_len-1, and
-    the stair cells [(x, facing)].
+    the step cells [(x, facing)].
 
-    Stepped: from each bank the deck climbs one block at each step cell; the
-    step cells are the last `abut_steps` cells of the abutment and the first
-    (bank-side) cell of every pier up to the middle. Left half computed, right
-    half mirrored, so the crown sits in the middle and every bay is level."""
+    Stepped: from each bank the deck climbs one block at each step cell, which
+    carries a bottom slab (half a block) on its level, so the walk grades
+    level, slab, level + 1. The step cells are every STEP_PITCH-th cell of the
+    abutment counted back from the channel (so each slab has a full cell
+    above it before the next one) and the first (bank-side) cell of every
+    pier up to the middle. Left half computed, right half mirrored, so the
+    crown sits in the middle and every bay is level."""
     xs = range(-abut_len, span + abut_len)
     if not stepped:
         return {x: 0 for x in xs}, []
     mid = (span - 1) / 2
-    steps = [-1 - k for k in range(abut_steps)]
+    steps = [-1 - STEP_PITCH * k for k in range(abut_steps)]
+    assert not steps or steps[-1] > -abut_len + 1, 'abutment too short for its slab steps'
     steps += [p0 for (p0, p1) in piers if p1 < mid]
     lev = {}
     for x in xs:
         m = x if x <= mid else span - 1 - x
         lev[x] = sum(1 for s in steps if s < m)
-    stairs = [(s, '+x') for s in steps] + [(span - 1 - s, '-x') for s in steps]
-    return lev, sorted(stairs)
+    cells = [(s, '+x') for s in steps] + [(span - 1 - s, '-x') for s in steps]
+    return lev, sorted(cells)
 
 
 # ---------------------------------------------------------------- terrain
@@ -233,7 +241,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     bays, piers, span = layout(openings)
     if abut_steps is None:
         abut_steps = SHORT_ABUT_STEPS if not piers else LONG_ABUT_STEPS
-    lev, stairs = deck_levels(span, piers, stepped, abut_steps, app)
+    lev, steps = deck_levels(span, piers, stepped, abut_steps, app)
     xa, xb = -app, span + app - 1
     walk = {x: walk0 + lev[x] for x in lev}
     box = terrain(w, span, walk0, dry, p)
@@ -355,12 +363,13 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
         for zc, f in ((-1, '+z'), (W, '-z')):
             if w.get(x, y, zc) is None:
                 w.put(x, y, zc, p['trim_stairs'], facing=f, half='top')
-    # steps: a stair across the walk on the low cell before each rise
-    stair_x = {}
-    for x, f in stairs:
-        stair_x[x] = f
+    # steps: a bottom slab across the walk (kerbs included) on the low cell before
+    # each rise, so every walking slope is half-block slabs, never stairs
+    step_x = {}
+    for x, f in steps:
+        step_x[x] = f
         for z in range(1, W - 1):
-            w.put(x, walk[x], z, p['kerb_stairs'] if z in (1, W - 2) else p['trim_stairs'], facing=f)
+            w.put(x, walk[x], z, p['kerb_slab'] if z in (1, W - 2) else p['pave_slab'], half='bottom')
 
     # --- parapet on both faces: base level beside a step is the higher neighbour's
     para = {x: max(walk[n] for n in (x - 1, x, x + 1) if n in walk) for x in walk}
@@ -368,14 +377,14 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     post_x = set()
     if parapet == 'fence':
         post_x = {x for x in range(xa, xb + 1) if (x - xa) % FENCE_POST_EVERY == 0}
-        post_x |= set(pier_mid) | set(stair_x)
+        post_x |= set(pier_mid) | set(step_x)
     elif parapet == 'posts':
         post_x = {x for x in range(xa, xb + 1) if (x - xa) % POSTS_EVERY == 0}
-        post_x |= set(stair_x) | {xb}
+        post_x |= set(step_x) | {xb}
     for z in (0, W - 1):
         for x in range(xa + 1, xb):
             y = para[x]
-            for yy in range(walk[x], y):         # beside a stair: wall under the raised piece
+            for yy in range(walk[x], y):         # beside a step: wall under the raised piece
                 _wall(w, x, yy, z)
             if parapet == 'solid':
                 _wall(w, x, y, z)
@@ -395,7 +404,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
 
     crown = max(lev.values())
     return dict(bays=bays, piers=piers, span=span, lev=lev, walk=walk, walk0=walk0,
-                stairs=sorted(stair_x), crown=crown, xa=xa, xb=xb, length=xb - xa + 1,
+                steps=sorted(step_x), crown=crown, xa=xa, xb=xb, length=xb - xa + 1,
                 springs=springs, rises=rises, profiles=profiles, box=box, arch=arch,
                 parapet=parapet, stepped=stepped, dry=dry, openings=list(openings),
                 deck_h=S['deck_h'], posts=sorted(post_x))

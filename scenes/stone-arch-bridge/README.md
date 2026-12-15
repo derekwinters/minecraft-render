@@ -10,7 +10,8 @@ an option, a stepped deck. No suspension.
 
 Concept renders only: no 3D exports yet. The user gave no measurements: every
 dimension is an ESTIMATE (a design proposal), recorded with its tag in
-`arch_kit.py`. Only blocks already in `blockrender/palette.py` are used.
+`arch_kit.py`. Every block is in `blockrender/palette.py`; the polished
+andesite slab (kerbs on the deck steps) was added for this blueprint.
 
 ## Frame
 
@@ -31,8 +32,8 @@ folder:
 - **Arch ring**: polished diorite voussoirs and stairs, chiseled stone-brick
   keystones, deepslate-brick stair springers; the segmental arches add a
   deepslate-brick hood course over the ring.
-- **Deck**: stone-brick paving, polished andesite kerbs (andesite stairs on the
-  steps), a cornice of upside-down stone-brick stairs on both faces; the lintel
+- **Deck**: stone-brick paving, polished andesite kerbs (stone-brick and
+  polished andesite slabs on the steps), a cornice of upside-down stone-brick stairs on both faces; the lintel
   style uses smooth-stone lintels (the castle's paving block).
 - **Feet**: cobblestone footings with a cobblestone-stair ledge, a cobblestone
   foot where the abutment faces meet the bank, deepslate-brick stair caps on the
@@ -61,12 +62,19 @@ is high.
 | `solid` | a plain stone-brick wall 1 high with polished diorite slab coping |
 
 - **Stepped deck** (`stepped=True`): from each bank the deck climbs one block at
-  a time to a raised crown, a row of stairs across the walk at each step
-  (stone-brick, andesite on the kerbs). The steps sit over the supports, so every
-  bay stays level and its arch rises with it: on the long span one step on each
-  abutment and one on the bank-side cell of each pier up to the middle (crown +3);
-  on the short span two steps on each abutment (crown +2). The parapet steps with
-  the deck (a post or a raised piece of wall beside each stair).
+  a time to a raised crown. Every walking slope is built from slabs, never
+  stairs (Derek's rule for all bridges, as on the ward 1 castle entrance): each
+  1-block rise is a row of bottom slabs across the full deck width (stone-brick
+  slabs, polished andesite slabs on the kerbs) and then the full block, so the
+  walk climbs in half-block steps over 2 columns (`STEP_PITCH`). The steps sit
+  over the supports, so every bay stays level and its arch rises with it: on the
+  long span one slab step on each abutment and one on the bank-side cell of each
+  pier up to the middle (crown +3); on the short span two slab steps on each
+  abutment, 2 columns apart (crown +2). The parapet steps with the deck (a post
+  or a raised piece of wall beside each slab step). The approaches meet the deck
+  level with the bank, so there are no ramps. Stairs stay only where nobody
+  walks: the arch rings and soffits, the springers, the upside-down cornice, the
+  cutwater caps and the footing ledges.
 - **Over land** (`dry=True`): the channel becomes a dry grassy hollow at the old
   water level with a 3-wide lane under the bridge; the bridge is unchanged.
 
@@ -94,6 +102,7 @@ is high.
 | PIER_T, BATTER | 3, 1 | ESTIMATE |
 | FOOTING_TOP, CUTWATER_TOP | 63, 65 | COUNT |
 | SHORT_ABUT_STEPS, LONG_ABUT_STEPS | 2, 1 | ESTIMATE |
+| STEP_PITCH (columns per 1-block slab rise) | 2 | COUNT (user: every slope is slabs) |
 | ROAD_W, FLOOR_TOP (over land) | 3, 62 | ESTIMATE, COUNT |
 | REACH, LAND (terrain shown) | 6, 3 | ESTIMATE |
 | WEATHER (block mix) | stone / cracked / mossy bricks 70 / 18 / 12 | ESTIMATE |
