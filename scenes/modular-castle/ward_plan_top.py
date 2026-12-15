@@ -150,9 +150,10 @@ def main():
         if len(qs) > 1:
             ii = {q[0] for q in qs}
             jj = {q[1] for q in qs}
-            shape = f' {len(ii)}x{len(jj)}' if len(ii) > 1 else f' 1x{len(jj)}'
-            if spec == 'food_farm':
-                shape = f' 1x{len(ii)}'
+            if len(ii) > 1 and len(jj) > 1:
+                shape = f' {len(ii)}x{len(jj)}'
+            else:                         # a row or a column: Derek writes both as 1xN
+                shape = f' 1x{max(len(ii), len(jj))}'
         extra = ' (plan D crops)' if spec == 'food_farm' else ''
         txt = f'{nm}{shape}, {chunk_text(wb)}{extra}'
         u = pads[bid]
