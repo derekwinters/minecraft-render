@@ -1,0 +1,43 @@
+# The dwarven bridge: a concept in the dwarven castle's deepslate style (palette B and
+# the copper accent study). One parametric builder (bridge.py) makes every span; one
+# scene renders the short and the long bridge. All sizes are ESTIMATE proposals.
+# Spec: docs/tools/blueprint-manifest.md.
+title = "Dwarven Bridge"
+summary = "A heavy deepslate arch bridge with gate towers, from one parametric builder: a shore-only short span and a piered long span, over water or land."
+order = 30
+hero = "overview/dwarven_bridge_long_iso.png"
+
+[[render]]
+id = "overview"
+title = "The long bridge over water"
+scene = "bridge_renders.py"
+outputs = [
+  { glob = "out/dwarven_bridge_long_iso.png", caption = "Long span (43): three arches on two piers with cutwaters, from the front-left" },
+]
+
+[[module]]
+id = "short-span"
+title = "Short span"
+summary = "One 11-wide segmental arch between the shore abutments, no piers."
+scene = "bridge_renders.py"
+outputs = [
+  { glob = "out/dwarven_bridge_short_iso.png", caption = "From the front-left, over water" },
+  { glob = "out/dwarven_bridge_short_side.png", caption = "Side elevation, banks cut at the abutment face" },
+]
+
+[[module]]
+id = "long-span"
+title = "Long span"
+summary = "A 43 clear span: three 11-wide arches on two 5-wide piers with pointed cutwaters."
+scene = "bridge_renders.py"
+outputs = [
+  { glob = "out/dwarven_bridge_long_side.png", caption = "Side elevation over water" },
+]
+
+[[module.variants]]
+id = "land"
+title = "Over land"
+summary = "The same bridge over a dry valley: square buttress footings replace the cutwaters."
+outputs = [
+  { glob = "out/dwarven_bridge_long_land_iso.png", caption = "From the front-left, over a dry valley" },
+]
