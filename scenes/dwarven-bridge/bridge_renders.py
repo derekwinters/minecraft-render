@@ -7,6 +7,10 @@
     out/dwarven_bridge_long_side.png       long span (2 piers, 3 arches) over water, side elevation
     out/dwarven_bridge_long_iso.png        the same, iso from the front-left
     out/dwarven_bridge_long_land_iso.png   the long span over a dry valley: same design, buttress footings
+    out/dwarven_bridge_short_stepped_side.png   short span, stepped deck (deck_profile='stepped'), side elevation
+    out/dwarven_bridge_short_stepped_iso.png    the same, iso from the front-left
+    out/dwarven_bridge_long_stepped_side.png    long span, stepped deck, side elevation
+    out/dwarven_bridge_long_stepped_iso.png     the same, iso from the front-left (over water)
 
 All dimensions are the named constants in bridge.py (sources tagged there).
 """
@@ -30,12 +34,23 @@ SC_ISO_LONG = 19             # ESTIMATE (view only): px per block, long iso
 style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)
 
 
+def lift(info, x):
+    """Deck rise (rows) at x: 0 on the landings and everywhere on a flat deck."""
+    return info['levels'].get(int(x), 0)
+
+
 def sub(info):
     a = info['arches']
     widths = ', '.join(str(x1 - x0 + 1) for x0, x1 in a)
     piers = f"{len(info['piers'])} piers {B.PIER_W} wide" if info['piers'] else 'no piers (shore abutments only)'
     return (f"clear span {info['span']}, road {info['deck_w']} wide, arches {widths}; {piers}; "
-            f"walking surface y={B.DECK_TOP}, water surface (or valley floor) y=0; {info['count']} blocks. All sizes ESTIMATE (proposal).")
+            f"walking surface y={walk(info)}, water surface (or valley floor) y=0; {info['count']} blocks. All sizes ESTIMATE (proposal).")
+
+
+def walk(info):
+    if info['deck_profile'] == 'flat':
+        return B.DECK_TOP
+    return f"{B.DECK_TOP} at the banks, stepping up to {B.DECK_TOP + info['rise']}"
 
 
 def labels_common(info, iso_view=False):
@@ -49,8 +64,12 @@ def labels_common(info, iso_view=False):
         L('Abutment: tuff frame columns, brick panel, cobbled base', (-0.5, 4.5, zf - B.ABUT_OUT), 'left'),
         L('Chiseled tuff keystone', (kx + 0.5, ky + 0.5, kz), 'right'),
         L('Tuff brick arch ring (segmental)', (a0 + 1.5, B.SPRING_Y + 2, zf), 'left'),
-        L('Polished tuff deck ledge on deepslate brick corbels', (kx + 3.5, dk + 0.5, zf), 'right'),
-        L('Parapet: deepslate bricks, merlon every other block', (a1 - 0.5, B.DECK_TOP + 1.5, zf), 'right'),
+        L('Polished tuff deck ledge on deepslate brick corbels',
+          (kx + 3.5, dk + lift(info, kx + 3) + 0.5, zf), 'right'),
+        L('Parapet: deepslate bricks, merlon every other block',
+          (a1 - 0.5, B.DECK_TOP + 1.5, zf) if info['deck_profile'] == 'flat'
+          # stepped: the solid row near the right bank, so the leader does not run along the parapet
+          else (span - 2.5, B.DECK_TOP + lift(info, span - 3) + 0.5, zf), 'right'),
     ]
     if not iso_view:     # the tower lantern hides behind the merlons in the iso views
         out.insert(1, L('Lantern on the gate tower', (-1.5, tl + 2.5, zf - 0.5), 'left'))
@@ -83,7 +102,8 @@ def pier_labels(info, ground):
     p0, p1 = info['piers'][0]
     mid = (p0 + p1) / 2 + 0.5
     zf = info['zf']
-    lab = [L('Lantern post over each pier: polished deepslate, copper cap', (mid, B.DECK_TOP + 3.5, zf), 'right')]
+    lab = [L('Lantern post over each pier: polished deepslate, copper cap',
+             (mid, B.DECK_TOP + lift(info, mid) + 3.5, zf), 'right')]
     if ground == 'water':
         lab.append(L('Pier with pointed cutwater, polished deepslate cap', (mid, B.CUT_TOP + 1.5, zf - 2.5), 'right'))
     else:
@@ -111,6 +131,40 @@ def main():
     iso_view(w, info, f'{OUT}/dwarven_bridge_long_land_iso.png',
              f'Dwarven bridge, long span ({B.LONG_SPAN}) over a dry valley: same design', SC_ISO_LONG,
              pier_labels(info, 'land'))
+    stepped()
+
+
+def step_label(info, view):
+    """Side view: the parapet's first step up from the left bank (the stairs are
+    behind it). Iso: a stair of a step down right of the middle (the middle one of
+    those steps), on the checker line, where the walkway shows over the parapet."""
+    lv, zf = info['levels'], info['zf']
+    if view == 'side':
+        x = next(x for x in sorted(lv) if lv.get(x + 1, -1) == lv[x] + 1)
+        return L(f"Stepped deck: parapet, ledge and corbels step up with the walkway, "
+                 f"+{info['rise']} at the middle", (x + 0.5, B.DECK_TOP + lv[x] + 1.5, zf), 'left')
+    mid = (info['span'] - 1) / 2
+    downs = [x for x in sorted(lv) if x > mid and lv.get(x - 1, -1) == lv[x] + 1]
+    x = downs[(len(downs) - 1) // 2]     # clear of the gate tower and the pier lantern posts
+    centre = zf + (info['deck_w'] + 1) // 2
+    return L("Walkway steps: deepslate tile, polished deepslate and granite stairs",
+             (x + 0.5, info['dk'] + lv[x] + 1.5, centre + 0.5), 'right')
+
+
+def stepped():
+    """deck_profile='stepped': the pale oak bridge's stepped walkway in dwarven stone."""
+    for name, span, sc_side, sc_iso in (('short', B.SHORT_SPAN, SC_SIDE_SHORT, SC_ISO_SHORT),
+                                         ('long', B.LONG_SPAN, SC_SIDE_LONG, SC_ISO_LONG)):
+        kind = 'short span' if name == 'short' else 'long span'
+        extra = (lambda i: pier_labels(i, 'water')) if name == 'long' else (lambda i: [])
+        w, info = B.build_bridge(span, ground='water', deck_profile='stepped')
+        side(w, info, f'{name}_stepped', sc_side,
+             f'Dwarven bridge, {kind} ({span}), stepped deck: side elevation',
+             extra(info) + [step_label(info, 'side')])
+        w, info = B.build_bridge(span, ground='water', deck_profile='stepped')
+        iso_view(w, info, f'{OUT}/dwarven_bridge_{name}_stepped_iso.png',
+                 f'Dwarven bridge, {kind} ({span}) over water, stepped deck', sc_iso,
+                 extra(info) + [step_label(info, 'iso')])
 
 
 if __name__ == '__main__':

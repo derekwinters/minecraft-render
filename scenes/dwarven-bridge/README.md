@@ -14,8 +14,8 @@ python -m blockrender scenes/dwarven-bridge/bridge_renders.py
 
 ## One builder for every span
 
-`bridge.build_bridge(span, deck_w=DECK_W, ground='water' | 'land')` returns
-`(World, info)`. A clear span up to `MAX_CLEAR` is one arch between the two
+`bridge.build_bridge(span, deck_w=DECK_W, ground='water' | 'land',
+deck_profile='flat' | 'stepped')` returns `(World, info)`. A clear span up to `MAX_CLEAR` is one arch between the two
 abutments (shore only); a longer span gets piers `PIER_W` wide so no arch is
 wider than `MAX_CLEAR`, with the arches as equal as the span allows. Over
 water the piers have pointed cutwaters on both faces; over land they stand on
@@ -52,6 +52,33 @@ walking surface is y = 7.
   A lantern post over each pier: polished deepslate, weathered cut copper
   cap, lantern.
 
+## Stepped deck (`deck_profile='stepped'`)
+
+The multi-level walkway of the pale oak bridge, which the user liked, in the
+dwarven materials (the default `'flat'` is unchanged). The deck climbs in
+one-row steps from bank level to `STEP_RISE_SHORT` (2) over the crown of the
+single arch, or `STEP_RISE_LONG` (3) over the middle of the piered bridge.
+`bridge.deck_levels(span, profile)` gives the rise per x; it follows the
+pale oak bridge's profile logic (a camber rounded to whole rows, never
+dipping toward the middle) with two changes: the steps stay inside the clear
+span, so the landings and gate towers stay at bank level, and each pier is
+flat at its highest level, so no step lands on a pier's lantern post.
+
+| Span | Rise per x across the clear span |
+|---|---|
+| Short (11) | `0 1 1 2 2 2 2 2 1 1 0` |
+| Long (43) | `0 0 1 1 1 1 2 2 2 2 2` on the left arch, 3 over both piers and the middle arch, mirrored on the right arch |
+
+- **Steps**: a stair on the low cell of each step, the deck pattern kept:
+  deepslate tile stairs, polished deepslate stairs on the border, polished
+  granite stairs on the checker line.
+- **Below the deck**: the spandrel fill, the pier fill, the corbels and the
+  polished tuff ledge all rise with the deck, so nothing opens under it.
+- **Parapets**: the solid row and merlons follow the deck; on the low side of
+  each step the parapet is always two high so the solid rows meet. Merlons
+  keep their every-other-block rhythm on the level runs. The pier lantern
+  posts stand on the raised parapet.
+
 ## Constants (`bridge.py`)
 
 | Constant | Value | Source |
@@ -62,6 +89,7 @@ walking surface is y = 7.
 | DECK_TOP, SPRING_Y, CROWN_Y | 7, 1, 4 | ESTIMATE |
 | BASE_TOP, CUT_TOP, PARAPET_H | 1, 1, 2 | ESTIMATE |
 | WATER_DEPTH | 3 | ESTIMATE |
+| STEP_RISE_SHORT, STEP_RISE_LONG | 2, 3 | the pale oak bridge's stepped deck (user liked it) |
 | ABUT_LEN, ABUT_OUT, TOWER_W, TOWER_BODY | 5, 2, 3, 3 | ESTIMATE |
 | ROAD_LEN, Z_PAD | 8, 8 | ESTIMATE (context terrain) |
 | CRACKED | 0.12 | castle palette B |
@@ -75,6 +103,10 @@ walking surface is y = 7.
 | `out/dwarven_bridge_long_side.png` | Long span over water, side elevation |
 | `out/dwarven_bridge_long_iso.png` | Long span over water, front-left |
 | `out/dwarven_bridge_long_land_iso.png` | Long span over a dry valley, front-left |
+| `out/dwarven_bridge_short_stepped_side.png` | Short span, stepped deck, side elevation |
+| `out/dwarven_bridge_short_stepped_iso.png` | Short span, stepped deck, over water, front-left |
+| `out/dwarven_bridge_long_stepped_side.png` | Long span, stepped deck, side elevation |
+| `out/dwarven_bridge_long_stepped_iso.png` | Long span, stepped deck, over water, front-left |
 
 ## Substitutions and open questions
 
@@ -83,5 +115,7 @@ walking surface is y = 7.
 - Gold: the castle uses one gold cap per corner pillar. On these small towers
   that read as a cluster, so each tower has a single gold cap and the other
   merlons get polished deepslate slabs. Open for the user.
+- Stepped deck: the steps (one row each) are walkable but not cart- or
+  horse-friendly; slabs instead of stairs would make a gentler ramp. Open.
 - Open: road width, clearance under the arches, pier spacing, whether the
   gate towers should carry an arch over the road, and the copper stage.

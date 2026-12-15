@@ -1,6 +1,7 @@
 """Dwarven deepslate bridge: one parametric builder for every span.
 
-    build_bridge(span, deck_w=DECK_W, ground='water' | 'land') -> (World, info)
+    build_bridge(span, deck_w=DECK_W, ground='water' | 'land',
+                 deck_profile='flat' | 'stepped') -> (World, info)
 
 The same code gives the short, shore-only bridge and the long, piered one:
 a span up to MAX_CLEAR is one arch between the two abutments; a longer span
@@ -15,6 +16,13 @@ face, so the river flows from -z to +z. The clear span is x = 0 .. span-1
 right one x >= span. The water's top face is y = 0 (water blocks y <= -1);
 over land the valley floor's grass top is y = 0 too. The walking surface is
 y = DECK_TOP (deck blocks at y = DECK_TOP - 1).
+
+deck_profile='stepped' (the pale oak bridge's walkway, which the user liked)
+lifts the deck over the clear span in one-block steps, with stairs on the
+walkway: level 0 at the banks, STEP_RISE_SHORT at the crown of a single arch,
+STEP_RISE_LONG over the middle of a piered bridge. The landings and gate
+towers stay at bank level; ledge, corbels, parapets, merlons and lantern
+posts follow the deck. See deck_levels().
 
 Palette: copied from the dwarven castle (scenes/dwarven_castle on the
 build/dwarven-castle branch, palette B as chosen by the user, plus the
@@ -43,6 +51,10 @@ CUT_TOP = 1          # ESTIMATE: cutwater solid up to this row, sloped stair cap
 PARAPET_H = 2        # ESTIMATE: solid parapet row + merlon row above the walking surface
 WATER_DEPTH = 3      # ESTIMATE: water y -3..-1, gravel bed below
 
+# ------------------------------------------------------------------ stepped deck (deck_profile='stepped')
+STEP_RISE_SHORT = 2  # PALE OAK BRIDGE (user liked it): rows the deck climbs bank -> crown, single arch
+STEP_RISE_LONG = 3   # PALE OAK BRIDGE (user liked it): rows the deck climbs bank -> middle, piered span
+
 # ------------------------------------------------------------------ abutments and gate towers
 ABUT_LEN = 5         # ESTIMATE: abutment length along x, behind each arch springing
 ABUT_OUT = 2         # ESTIMATE: abutment (and gate towers) stand this far outside the parapet line
@@ -66,6 +78,9 @@ P = {
     'cap': 'polished_deepslate_stairs',   # cutwater / buttress caps
     'path': 'deepslate_tiles',            # walkway
     'path_accent': 'polished_granite',    # checker centre line (castle roof checker)
+    'path_stair': 'deepslate_tile_stairs',          # walkway steps (stepped deck)
+    'structure_stair': 'polished_deepslate_stairs',  # border steps (stepped deck)
+    'accent_stair': 'polished_granite_stairs',      # checker line steps (stepped deck)
     'copper': 'weathered_cut_copper',     # trim: tower crown band, lantern post caps
     'metal': 'gold_block',                # one gold cap per tower (outer corner over the span)
     'light': 'lantern',
@@ -110,13 +125,47 @@ def arch_tops(width):
     return tops
 
 
-def build_bridge(span, deck_w=DECK_W, ground='water'):
+def deck_levels(span, profile='flat'):
+    """Deck rise (rows above DECK_TOP) for each x of the clear span 0 .. span-1.
+
+    'flat': 0 everywhere. 'stepped': the pale oak bridge's profile logic, a
+    camber of STEP_RISE_SHORT (one arch) or STEP_RISE_LONG (piers) rounded to
+    whole rows, never dipping toward the middle (running max from each end).
+    Two dwarven adjustments: the steps stay inside the clear span (x = 0 and
+    span-1 are at bank level, so the landings and gate towers do not move),
+    and each pier is flat at its highest level, so no step lands on a pier's
+    lantern post."""
+    assert profile in ('flat', 'stepped')
+    if profile == 'flat':
+        return {x: 0 for x in range(span)}
+    arches, piers = layout(span)
+    rise = STEP_RISE_LONG if piers else STEP_RISE_SHORT
+    c, a = (span - 1) / 2, span / 2
+    lv = {x: int(rise * max(0.0, 1 - ((x - c) / a) ** 2) + 0.5) for x in range(span)}
+    lv[0] = lv[span - 1] = 0
+    for (p0, p1) in piers:
+        top = max(lv[x] for x in range(p0, p1 + 1))
+        for x in range(p0, p1 + 1):
+            lv[x] = top
+    run = 0
+    for x in range(span):                       # no dips: running max from each end
+        if x <= c:
+            run = max(run, lv[x]); lv[x] = run
+    run = 0
+    for x in reversed(range(span)):
+        if x > c:
+            run = max(run, lv[x]); lv[x] = run
+    return lv
+
+
+def build_bridge(span, deck_w=DECK_W, ground='water', deck_profile='flat'):
     assert ground in ('water', 'land')
     w = World()
     zf, zb = 0, deck_w + 1                 # front and back parapet planes
     dk = DECK_TOP - 1                       # deck block row
     found = -WATER_DEPTH - 1                # foundations reach the bed
     arches, piers = layout(span)
+    lv = deck_levels(span, deck_profile)    # deck rise per clear-span x
     x_lo = -ABUT_LEN - ROAD_LEN
     x_hi = span + ABUT_LEN + ROAD_LEN - 1
     z_lo, z_hi = zf - Z_PAD, zb + Z_PAD
@@ -205,11 +254,11 @@ def build_bridge(span, deck_w=DECK_W, ground='water'):
     for (p0, p1) in piers:
         for x in range(p0, p1 + 1):
             for z in range(zf, zb + 1):
-                for y in range(found, dk):
+                for y in range(found, dk + lv[x]):
                     w.put(x, y, z, P['base'] if y <= BASE_TOP else P['wall'])
             for zface in (zf, zb):
                 if x in (p0, p1):
-                    for y in range(BASE_TOP + 1, dk):
+                    for y in range(BASE_TOP + 1, dk + lv[x]):
                         w.put(x, y, zface, P['frame'])
         mid = (p0 + p1) // 2
         half = (p1 - p0) // 2
@@ -236,9 +285,10 @@ def build_bridge(span, deck_w=DECK_W, ground='water'):
                     w.fill(x, found, z, x, CUT_TOP, z, P['base'])
                     w.put(x, CUT_TOP + 1, z, P['cap'], facing=zfacing(out))
             # lantern post on the parapet over the pier centre
-            w.put(mid, DECK_TOP + 1, zface, P['structure'])
-            w.put(mid, DECK_TOP + 2, zface, P['copper'])
-            w.put(mid, DECK_TOP + 3, zface, P['light'])
+            pt = DECK_TOP + lv[mid]
+            w.put(mid, pt + 1, zface, P['structure'])
+            w.put(mid, pt + 2, zface, P['copper'])
+            w.put(mid, pt + 3, zface, P['light'])
 
     # ---------------------------------------------------------------- arches and spandrels
     keystones = []
@@ -247,6 +297,7 @@ def build_bridge(span, deck_w=DECK_W, ground='water'):
         n = len(tops)
         for i, t in enumerate(tops):
             x = a0 + i
+            dkx = dk + lv[x]                       # deck row at this x
             nb = [tops[j] for j in (i - 1, i + 1) if 0 <= j < n]
             ring_hi = max([t + 1] + [v for v in nb])     # close vertical steps in the ring
             ring_hi = min(ring_hi, dk - 1)
@@ -255,37 +306,52 @@ def build_bridge(span, deck_w=DECK_W, ground='water'):
                 for y in range(t + 1, ring_hi + 1):
                     w.put(x, y, zface, P['key'] if is_key else P['arch'])
                 # recessed spandrel panel above the ring, corbel under the deck ledge
-                if ring_hi < dk - 1:
-                    w.put(x, dk - 1, zface, P['bracket'], half='top', facing=zfacing(out))
-                w.put(x, dk, zface, P['frame'])
+                if ring_hi < dkx - 1:
+                    w.put(x, dkx - 1, zface, P['bracket'], half='top', facing=zfacing(out))
+                w.put(x, dkx, zface, P['frame'])
             if is_key:
                 keystones.append((x, ring_hi, zf))
             # body behind the faces: spandrel fill / barrel vault
             for z in range(zf + 1, zb):
-                for y in range(t + 1, dk):
+                for y in range(t + 1, dkx):
                     w.put(x, y, z, P['wall'])
     # deck ledge over the piers
     for (p0, p1) in piers:
         for x in range(p0, p1 + 1):
             for zface in (zf, zb):
-                w.put(x, dk, zface, P['frame'])
+                w.put(x, dk + lv[x], zface, P['frame'])
 
     # ---------------------------------------------------------------- deck, parapets
     centre = zf + (deck_w + 1) // 2
+
+    def surface(x, z, stair=False):
+        if z in (zf + 1, zb - 1):
+            return P['structure_stair' if stair else 'structure']
+        if z == centre and x % 2 == 0:
+            return P['accent_stair' if stair else 'path_accent']
+        return P['path_stair' if stair else 'path']
+
+    def step_dir(x):
+        """'+x' / '-x' if the deck at x is one row below its neighbour that way."""
+        for nx, d in ((x + 1, '+x'), (x - 1, '-x')):
+            if nx in lv and lv[nx] == lv[x] + 1:
+                return d
+        return None
+
     for x in range(0, span):
+        dkx, wt = dk + lv[x], DECK_TOP + lv[x]
+        up = step_dir(x)
         for z in range(zf + 1, zb):
-            if z in (zf + 1, zb - 1):
-                b = P['structure']
-            elif z == centre and x % 2 == 0:
-                b = P['path_accent']
-            else:
-                b = P['path']
-            w.put(x, dk, z, b)
+            w.put(x, dkx, z, surface(x, z))
+            if up:                                  # step: a stair on the low cell
+                w.put(x, dkx + 1, z, surface(x, z, stair=True), facing=up)
         for zface in (zf, zb):
-            for y in range(DECK_TOP, DECK_TOP + PARAPET_H - 1):
+            for y in range(wt, wt + PARAPET_H - 1):
                 w.put(x, y, zface, P['wall'])
-            top = DECK_TOP + PARAPET_H - 1          # merlon row
-            if x % 2 == 0 and w.get(x, top, zface) is None:
+            top = wt + PARAPET_H - 1                # merlon row
+            # merlon every other block; on the low side of a step the parapet is
+            # always two high, so its solid row meets the higher one next to it
+            if (x % 2 == 0 or up) and w.get(x, top, zface) is None:
                 w.put(x, top, zface, P['wall'])
     # centre line continues across the landings
     for x in list(range(-ABUT_LEN, 0)) + list(range(span, span + ABUT_LEN)):
@@ -298,6 +364,7 @@ def build_bridge(span, deck_w=DECK_W, ground='water'):
         'span': span, 'deck_w': deck_w, 'ground': ground,
         'arches': arches, 'piers': piers, 'keystones': keystones,
         'zf': zf, 'zb': zb, 'dk': dk,
+        'deck_profile': deck_profile, 'levels': lv, 'rise': max(lv.values()),
         'tower_ledge': DECK_TOP + TOWER_BODY,
         'count': len(w.blocks),
     }
