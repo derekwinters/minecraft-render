@@ -1,7 +1,9 @@
 {
   "_about": [
-    "Armory and smithy for the v10 ward: a NEW DESIGN (proposal, not a port) on the",
-    "front-row plot (1, 0), standing next to the gate court. Measurements left out come",
+    "Armory and smithy for the v10 ward: a NEW DESIGN (proposal, not a port) for a",
+    "front-row plot next to the gate court, drawn with the curtain on its north (back)",
+    "and west sides; the ward file places it (wards/v10_ward.json: plot (3, 0), mirrored",
+    "east-west because the curtain is on its north and east there). Measurements left out come",
     "from the style's defaults (forms.armory.options.armory_smithy). Frame: the plot's",
     "own, x and z 0..15 from its -x / -z corner, y 0 the walking level.",
     "Contents follow the earlier gatehouse armory (ROOMS.md: armour stands, smithing",

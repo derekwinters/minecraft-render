@@ -115,7 +115,7 @@ def main():
             f'paste corner {PASTE[0]}, {PASTE[1]}, {PASTE[2]}; walk Y {WALK_Y}. North (gate) at the bottom, east on the left.\n'
             f'Total animals {tot} (was {OLD_TOTAL}): pasture outside the wall {out} ({pc}), inside {tot - out - brd} ({ic}) plus {brd} in {nb} holding/breeding pens ({bc}). Group border: X 2624..2625 west, lz 0..1 north, lz 46..47 south, lx 14..15 east stay clear (gravel); the curtain wall and seam tower stay as they are; pasture usable X 2626..2637. Plot area required: 2x3 chunks = {PLOT_BLOCKS} blocks.\n' + CRAMMING +
             ' Defence: this puts the herds outside the curtain wall and needs a new gate in it; the pasture fence is a wooden line mobs can break, '
-            'so light it fully and treat the wall gate as a second entrance. start species are sheep, cows and chickens only (other animals later in a ward 3 expansion), all in single oak fences (1.5 collision height stops jumping).')
+            'so light it fully and treat the wall gate as a second entrance. start species are sheep, cows and chickens only (other animals in a later expansion), all in single oak fences (1.5 collision height stops jumping).')
     do_render(w, labels(lay), 'animal_pen_plan_c', 'Animal pens, option C: 2x3 with an outside pasture', note, guides)
 
 

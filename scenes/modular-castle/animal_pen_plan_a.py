@@ -20,7 +20,7 @@ SPUR_X = 2                  # 1-wide keeper spur, replaces the 2-wide keeper pat
 PEN_X = (4, 12)             # pen interior, 9 wide: usable lx 2..13 minus spur, west fence lx 3 and east fence lx 13 (CHOSEN)
 # (species, first interior lz, interior rows); fence rows sit between, first at lz 5, last at lz 45; chicken run 7 rows (was 5), sheep 11 (was 12), ONE continuous cow pen of 19 rows (the two cow pens merged, fence row between them removed) (CHOSEN, USER: one pen, continuous grass, one trough).
 # Counts are the most each pen holds at its per-animal floor minimum (cramming rule); yard rows now pen floor.
-# Start species only: chicken coop pen at the gate (eggs), then sheep, then cows; any later species go in ward 3.
+# Start species only: chicken coop pen at the gate (eggs), then sheep, then cows; any later species come in a later expansion.
 PENS = [('chicken', 6, 7), ('sheep', 14, 11), ('cow', 26, 19)]
 CHICKENS = 12               # chickens kept roomy (~3.9 blocks each), below the 15 the floor minimum would allow (CHOSEN)
 X_MIN_DRAW = -4             # drawn lx range (CHOSEN, as the current plan)
@@ -73,7 +73,7 @@ def main():
             f'paste corner {PASTE[0]}, {PASTE[1]}, {PASTE[2]}; walk Y {WALK_Y}. North (gate) at the bottom, east on the left.\n'
             f'Total animals {tot} ({cnt}; was {OLD_TOTAL}). Everything stands inside the usable box lx 2..13, lz 2..45; the 2-block border around the plot stays clear (gravel). Plot area required: 1x3 chunks = {PLOT_BLOCKS} blocks (pen floor {area}). '
             f'The 24-mob cramming rule is stated below.\n' + CRAMMING +
-            ' Start species are sheep, cows and chickens only (no pigs, horses or llamas): other animals come later in a ward 3 expansion. Every pen fence is a single oak fence (1.5 collision height stops jumping) and every gate a single oak gate; each pen has a double-gate airlock (2x1 vestibule in its north-west corner) and the main gate has a second 2-wide gate.')
+            ' Start species are sheep, cows and chickens only (no pigs, horses or llamas): other animals come later in an expansion. Every pen fence is a single oak fence (1.5 collision height stops jumping) and every gate a single oak gate; each pen has a double-gate airlock (2x1 vestibule in its north-west corner) and the main gate has a second 2-wide gate.')
     do_render(w, labels(lay), 'animal_pen_plan_a', 'Animal pens, option A: flat and dense on the 1x3 west plot', note, guides)
 
 
