@@ -134,8 +134,10 @@ side-by-side sheets, all in `out/`.
 `buildings/armory.json` (type `armory`, form `armory_smithy`, `castlekit/forms/armory_smithy.py`) is a
 NEW DESIGN, not a port: a one-storey armourer's and blacksmith's hall on ward plot (3, 0), chunk 168,-14, in
 the settled layout (`wards/v10_ward.json`; moved there in Dec 2026 from plot (0, 0) when the stable was built
-in-game on the old armory and fountain plots; the curtain is now on its north and east sides, not north and
-west, so the door / chimney sides may need mirroring). It was first designed for plot (1, 0), the front-row
+in-game on the old armory and fountain plots). The form is drawn with the curtain on its north (back) and
+west sides; on plot (3, 0) the curtain is on its north and east sides, so the ward places it with
+`"mirror": true` (east-west): the forge and chimney stay centred on the north wall against the curtain,
+the furnace wall backs onto the east curtain, and the door and yard still face south onto the lane. It was first designed for plot (1, 0), the front-row
 plot beside the gate court (there it replaced the open plot `open_fcl`; chosen because it is next to
 the gate, its door faces the lane and the yard to the south, and the chimney backs onto the curtain
 without blocking a lane or the gate court's route). Body 10 x 9 (x 3..12, z 3..11 of the plot, inside
@@ -314,6 +316,21 @@ walking level). With `"standalone": true` it is drawn on its own, then set
 on its plots with the blocks low in the outer borders trimmed, as
 `vision.put_module` does; `"weather_alone": true` also weathers it in its
 own frame first (the stable, as `vision_modules.stable_paddock` does).
+A standalone plot building can also be turned and mirrored onto its plots
+(`Ward.module_transform`): `"turn": k` (quarter turns clockwise seen from
+above) and `"mirror": true` (its own x mirrored first). The module is drawn
+and weathered in its own frame (the module box with x and z swapped after
+an odd turn), then turned with `blockrender.export.Placement` (facing, axis,
+hinges and stair corners turn with the blocks) and trimmed to the usable
+area as usual; its info (footprint, label points) is mapped with
+`Ward.module_canvas`, and `Ward.module_pos` / `module_point` map any
+own-frame block or point to the ward. In `wards/v10_ward.json` the stable
+(a 1 x 2 column module) stands with `"turn": 3` in the 1 x 2 row (0, 0) +
+(1, 0) along the front curtain, and the armory with `"mirror": true`.
+
+    python -m blockrender scenes/modular-castle/stable_spec.py       # the stable in its row
+    python -m blockrender scenes/modular-castle/ward_gate_front.py   # the front row: stable, gate court, armory, fountain
+    python scenes/modular-castle/module_export.py stable             # out/stable_3d/ (files + README)
 
 `check_identity.py --building ward` assembles everything above from the
 ward file (`Ward.assemble()`) and compares it, piece by piece and whole
@@ -333,8 +350,10 @@ The kitchen house stands on plot (1, 2) in `wards/v10_ward.json` as a
 `standalone` plot building with `weather_alone`, between the tall tower
 house and the stable, as `vision.build()` orders them.
 
-`module_export.py` exports the stable (871 blocks) from vision's builder and
-the stonemason (2,241) from the layered tooling (`--old` for vision's);
+`module_export.py` exports the stable (871 blocks) from the layered tooling
+on its settled plots in `wards/v10_ward.json` (turned; a README with the
+paste corner, plots and chunks) and the stonemason (2,241) from the layered
+tooling on vision's plots (`--old` for vision's builders and plots);
 `--check-vision` reports 0 differing. `compare_export.py OLD_DIR NEW_DIR NAME`
 compares two exports block for block (litematic, nbt, obj bytes). Weathering hashes design-frame positions, so the ward
 keeps vision.py's design frame.

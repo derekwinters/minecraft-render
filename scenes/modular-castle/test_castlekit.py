@@ -71,11 +71,14 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(fails, 0, out.getvalue())
         from blockrender.export import Model
         counts = {}
-        for name in ('stable', 'stonemason'):
-            w, own, _, spec = ME.build(name)
-            mine = ME.select(w, own, spec['key'])[0]
-            counts[name] = len(Model(ME.sub(w, mine), ME.GE.placement()).states)
-        self.assertEqual(counts, {'stable': 871, 'stonemason': 2241})
+        for name, old in (('stable', True), ('stable', False), ('stonemason', False)):
+            w, own, _, spec = ME.build(name, old=old)
+            mine = ME.select(w, own, spec['key'], spec['box'])[0]
+            counts[name, old] = len(Model(ME.sub(w, mine), ME.GE.placement()).states)
+        # the stable: vision's builder on vision's plots (old), and turned on the settled
+        # plots (0, 0) + (1, 0) of wards/v10_ward.json: the same blocks, turned
+        self.assertEqual(counts, {('stable', True): 871, ('stable', False): 871,
+                                  ('stonemason', False): 2241})
 
     def test_every_ring_tower_keeps_the_contract(self):
         wd = Ward('v10_ward')
@@ -214,6 +217,90 @@ class TestLayers(unittest.TestCase):
             self.assertTrue(all((wx, y, wz) not in w.blocks for y in range(g + 1, g + info['stack_top'] + 3)))
         self.assertEqual(blds['armory'].kind, 'armory')
 
+    def test_armory_mirrored_for_the_east_curtain(self):
+        # plot (3, 0) has the curtain on its north and east: the ward mirrors the form
+        # east-west, so the furnace wall backs onto the east curtain, the forge and chimney
+        # stay on the north (curtain) wall and the double door still faces the +z lane
+        wd = Ward('v10_ward')
+        self.assertTrue(wd.placements['armory'].get('mirror'))
+        w, own, infos, _ = wd.build(ids=['armory'])
+        f, g = infos['armory']['local'], wd.g
+        x0, x1, z0, z1 = wd.module_box('armory')
+        ix0, ix1, iz0, iz1 = f['interior']
+        east = max(x for x, _, _ in own['armory'])
+        self.assertEqual(wd.module_pos('armory', 0, 0, 0)[0], x1)          # own x 0 -> east edge
+        furn = [p for p in own['armory'] if w.blocks[p].name == 'furnace']
+        self.assertTrue(furn)
+        self.assertTrue(all(p[0] == wd.module_pos('armory', ix0, 0, 0)[0] for p in furn))
+        self.assertTrue(all(p[0] > (x0 + x1) / 2 for p in furn))          # east half
+        self.assertTrue(all(w.blocks[p].props['facing'] == '-x' for p in furn))   # facing into the hall
+        smith = [p for p in own['armory'] if w.blocks[p].name == 'smithing_table']
+        self.assertTrue(smith and all(p[0] < (x0 + x1) / 2 for p in smith))
+        stack = [p for p in own['armory'] if p[1] > g + f['ridge']]           # the chimney stack top
+        self.assertTrue(stack)
+        self.assertTrue(all(p[2] < (z0 + z1) / 2 for p in stack))         # on the north (curtain) wall
+        sx = sorted({p[0] for p in stack})
+        self.assertGreater(min(sx), x0 + 2)                                # inside the body, not
+        self.assertLess(max(sx), east)                                     # on the plot edge
+        door = [p for p in own['armory'] if 'door' in w.blocks[p].name]
+        self.assertTrue(door and all(p[2] == z0 + f['box'][3] for p in door))      # +z wall
+        self.assertTrue(all(w.blocks[p].props['facing'] == '+z' for p in door))
+        # mirroring is generic: the same form unmirrored is its exact mirror image
+        import json
+        data = json.loads(json.dumps(wd.data))
+        wd2 = Ward('v10_ward')
+        wd2.placements['armory'] = dict(wd2.placements['armory'], mirror=False)
+        w2, own2, _, _ = wd2.build(ids=['armory'])
+        self.assertEqual({(x0 + x1 - x, y, z) for x, y, z in own2['armory']}, set(own['armory']))
+        self.assertEqual(data, wd.data)
+
+    def test_stable_turned_in_its_row(self):
+        # the stable (a 1 x 2 column module) is set a quarter turn anticlockwise in the
+        # 1 x 2 row (0, 0) + (1, 0): everything inside those plots (nothing in (0, 1) /
+        # (1, 1) behind), the paddock gate on the +z (lane) side, the range at the east end
+        wd = Ward('v10_ward')
+        pl = wd.placements['stable']
+        self.assertEqual([tuple(q) for q in pl['plots']], [(0, 0), (1, 0)])
+        self.assertEqual(pl.get('turn'), 3)
+        self.assertEqual(wd.module_frame('stable'), (16, 32))
+        w, own, infos, _ = wd.build(ids=['stable'])
+        info = infos['stable']
+        self.assertEqual(info['trimmed'], 0)
+        ux0, ux1, uz0, uz1 = wd.usable_box('stable')
+        self.assertTrue(all(ux0 <= x <= ux1 and uz0 <= z <= uz1 for x, _, z in own['stable']))
+        x0, x1, z0, z1 = info['footprint']
+        self.assertTrue(ux0 <= x0 and x1 <= ux1 and uz0 <= z0 and z1 <= uz1, info['footprint'])
+        bx0, bx1, bz0, bz1 = wd.module_canvas(None, 'stable').box(*info['local']['box'])
+        gates = [p for p in own['stable'] if w.blocks[p].name.endswith('fence_gate')
+                 and p[1] == wd.g and p[0] < bx0]                         # paddock gates (not the stalls')
+        self.assertEqual(len(gates), 2)
+        self.assertTrue(all(p[2] == uz1 for p in gates))                   # on the south edge
+        self.assertTrue(all(w.blocks[p].props['facing'] in ('+z', '-z') for p in gates))
+        _, gy, gz = info['accents'][-1][1]
+        self.assertEqual(info['accents'][-1][0], 'Paddock gate onto the lane')
+        self.assertGreater(gz, uz1)                                       # label point on the lane face
+        self.assertEqual(bx1, ux1)                                        # range at the east end
+        self.assertEqual((bz0, bz1), (uz0, uz1))                          # spanning the row's depth
+        # same blocks as the unturned module, turned
+        wd2 = Ward('v10_ward')
+        wd2.placements['stable'] = dict(pl, turn=0, plots=[[3, 0], [3, 1]])
+        w2, own2, _, _ = wd2.build(ids=['stable'])
+        self.assertEqual(len(own2['stable']), len(own['stable']))
+        keep = ('fence_gate', 'hay', 'cauldron', 'ladder', 'door', 'lantern', 'glass')  # not weathered
+        names = lambda ww, ps: sorted(ww.blocks[p].name for p in ps          # noqa: E731
+                                      if any(k in ww.blocks[p].name for k in keep))
+        self.assertEqual(names(w2, own2['stable']), names(w, own['stable']))
+
+    def test_module_transform_inverse(self):
+        wd = Ward('v10_ward')
+        for bid in ('stable', 'armory', 'fountain'):
+            wf, df = wd.module_frame(bid)
+            for x, z in ((0, 0), (wf - 1, 0), (3, df - 2), (wf - 1, df - 1)):
+                X, _, Z = wd.module_pos(bid, x, 0, z)
+                self.assertEqual(wd.module_cell(bid, X, Z), (x, z))
+                px, _, pz = wd.module_point(bid, x + 0.5, 0, z + 0.5)
+                self.assertEqual((px, pz), (X + 0.5, Z + 0.5))
+
     def test_armory_features_switch(self):
         from castlekit.forms import armory_smithy
         wd = Ward('v10_ward')
@@ -238,7 +325,7 @@ class TestLayers(unittest.TestCase):
             names = set(os.listdir(d))
             self.assertTrue({'armory.litematic', 'armory.nbt', 'armory_viewer.html', 'armory.obj',
                              'armory_placement.txt', 'README.md'} <= names)
-            self.assertEqual(res['model'].min, (2688, 92, -222))   # armory on plot (3, 0), chunk 168,-14 (Dec 2026); the curtain is now on its east, not west, side
+            self.assertEqual(res['model'].min, (2688, 92, -222))   # armory on plot (3, 0), chunk 168,-14 (Dec 2026), mirrored: the curtain is on its east side
             self.assertEqual(res['model'].unmapped.get('log_pile (no vanilla block)'), None)
 
     def test_lava_house_contract_and_columns(self):

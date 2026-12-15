@@ -81,11 +81,14 @@ def readme(wd, b, model, model_ctx, info, variant, stem):
     Z = lambda z: wd.xz(0, z)[1]                    # noqa: E731
     bx0, bx1, bz0, bz1 = f['box']
     yx0, yx1, yz0, yz1 = f['yard']
-    gx0, _, gz0, _ = wd.module_box(BID)
-    lx = lambda v: X(gx0 + v)                       # noqa: E731
-    lz = lambda v: Z(gz0 + v)                       # noqa: E731
+    lx = lambda v: X(wd.module_pos(BID, v, 0, 0)[0])   # noqa: E731  own frame -> world (mirror followed)
+    lz = lambda v: Z(wd.module_pos(BID, 0, 0, v)[2])   # noqa: E731
+    span = lambda f_, a, b: '..'.join(map(str, sorted((f_(a), f_(b)))))   # noqa: E731
     pots = ', '.join(f'X {lx(a)}, Z {lz(bz)}' for a, bz in f['lava_pots'])
     flue = f['flue'][0]
+    mirrored = bool(wd.placements[BID].get('mirror'))
+    furnace_side = 'east' if lx(f['interior'][0]) > lx(f['interior'][1]) else 'west'
+    store_side = 'west' if furnace_side == 'east' else 'east'
     return f'''# Armory and smithy ({variant} walls) as 3D files
 
 A NEW DESIGN (proposal) for the v10 ward: a one-storey armourer's and blacksmith's hall on
@@ -95,7 +98,9 @@ Plot {plot} = chunk **{chunk[0]}, {chunk[1]}** (X {min(X0, X1)}..{max(X0, X1)}, 
 
 Minecraft directions: +X east, -Z north, +Z south. The files show the build as it looks in the game.
 The hall's back wall (the chimney side) is on the north, against the curtain wall; the double
-door and the small yard face south, onto the lane toward the fountain.
+door and the small yard face south, onto the lane toward the fountain. The furnace wall is on the
+{furnace_side} side{" (the design is mirrored east-west here, so it backs onto the east curtain)" if mirrored else ""};
+the smithing tables, grindstone and storage are on the {store_side} side.
 
 | File | What it is |
 |------|------------|
@@ -116,24 +121,24 @@ door and the small yard face south, onto the lane toward the fountain.
 | Blocks (air not counted) | {len(model.states):,} | {len(model_ctx.states):,} |
 
 Anchor: the gate plot (2, 0) is chunk 167, -14; this file is at plot {plot}, one plot east,
-so chunk {chunk[0]}, {chunk[1]}. The body is X {lx(bx0)}..{lx(bx1)}, Z {lz(bz0)}..{lz(bz1)}
-({bx1 - bx0 + 1} x {bz1 - bz0 + 1}), the yard X {lx(yx0)}..{lx(yx1)}, Z {lz(yz0)}..{lz(yz1)}.
+so chunk {chunk[0]}, {chunk[1]}. The body is X {span(lx, bx0, bx1)}, Z {span(lz, bz0, bz1)}
+({bx1 - bx0 + 1} x {bz1 - bz0 + 1}), the yard X {span(lx, yx0, yx1)}, Z {span(lz, yz0, yz1)}.
 
 What is where (all at walking level Y {wk["walk_y"]} unless noted):
 
 - **Hall**: stone-brick walls (weathered mix) on a cobblestone base course, walls to Y {wk["walk_y"] + f["wall_top"]},
   deepslate-tile gable roof along X (ridge Y {wk["walk_y"] + f["ridge"]}), open to the rafters over spruce tie beams.
-- **Door**: double dark-oak door at X {lx(f["door"][0])}..{lx(f["door"][0] + 1)}, Z {lz(bz1)} (south wall), chiseled
+- **Door**: double dark-oak door at X {span(lx, f["door"][0], f["door"][0] + 1)}, Z {lz(bz1)} (south wall), chiseled
   stone-brick lintel, torches either side.
 - **Forge** on the north wall (Z {lz(f["hearth_row"])}): a stone hood over the hearth row (Y {wk["walk_y"] + 2}..{wk["walk_y"] + f["wall_top"]}),
-  two blast furnaces, two campfires under the flue (X {lx(flue[0])}..{lx(flue[0] + 1)}), a barrel at each end, and the
+  two blast furnaces, two campfires under the flue (X {span(lx, flue[0], flue[0] + 1)}), a barrel at each end, and the
   chimney stack rising to Y {wk["walk_y"] + f["stack_top"]}.
 - **Lava pots** ({pots}): the lava house's source module closed in the hood: lava cauldron (Y {wk["walk_y"]}),
   one pointed dripstone hanging (Y {wk["walk_y"] + 1}), dripstone-block root (Y {wk["walk_y"] + 2}) and a lava SOURCE
   (Y {wk["walk_y"] + 3}) sealed in stone on all six sides. Place the lava source LAST (after the walls are up)
   and fill the cauldron once with a bucket if you do not want to wait: it refills itself
   from the dripstone. Glow is low (a cauldron and two campfires).
-- **Work floor**: two anvils, a water quench cauldron, furnaces, smithing tables, a grindstone, chests,
+- **Work floor**: two anvils, a water quench cauldron, furnaces (on the {furnace_side} wall), smithing tables, a grindstone, chests,
   barrels, 3 armour stands (entities, see below), sword / bow / crossbow / trident / arrow / chestplate
   item frames as weapon racks (entities), lanterns hanging from the tie beams.
 - **Yard** (2 rows): water trough, a covered armour rack with a stand, log pile, chopping block, an

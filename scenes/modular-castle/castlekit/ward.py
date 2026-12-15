@@ -107,6 +107,66 @@ class Ward:
         return (min(b[0] for b in boxes), max(b[1] for b in boxes),
                 min(b[2] for b in boxes), max(b[3] for b in boxes))
 
+    def module_transform(self, bid):
+        """Placement (blockrender.export.Placement) from a standalone plot
+        building's own frame to its plots, for the ward placement keys
+        "turn" (quarter turns clockwise seen from above, 0..3) and "mirror"
+        (true: the module's x is mirrored first, before turning). The own
+        frame is the module box with x and z swapped after an odd turn (a
+        1 x 2 column module drawn once, set turned in a 1 x 2 row). The
+        Placement maps own-frame blocks to positions from the module box's
+        -x / -z corner (offset added by the caller). None when unturned."""
+        pl = self.placements[bid]
+        k, m = pl.get('turn', 0) % 4, bool(pl.get('mirror'))
+        if not k and not m:
+            return None
+        wf, df = self.module_frame(bid)
+        t = Placement(rotate=k, mirror_x=m)
+        cs = [t.pos(x, 0, z) for x in (0, wf - 1) for z in (0, df - 1)]
+        return Placement(offset=(-min(c[0] for c in cs), 0, -min(c[2] for c in cs)),
+                         rotate=k, mirror_x=m)
+
+    def module_frame(self, bid):
+        """(width along x, depth along z) of a plot building's own frame: the
+        module box, swapped by an odd "turn"."""
+        x0, x1, z0, z1 = self.module_box(bid)
+        wx, wz = x1 - x0 + 1, z1 - z0 + 1
+        return (wz, wx) if self.placements[bid].get('turn', 0) % 2 else (wx, wz)
+
+    def module_pos(self, bid, x, y, z):
+        """Own-frame block (x, y, z) of plot building `bid` (y 0 = walking
+        level) -> ward block, turned / mirrored as placed."""
+        x0, _, z0, _ = self.module_box(bid)
+        t = self.module_transform(bid)
+        if t:
+            x, y, z = t.pos(x, y, z)
+        return x0 + x, self.g + y, z0 + z
+
+    def module_cell(self, bid, X, Z):
+        """Ward cell (X, Z) -> own-frame cell (x, z) of plot building `bid`
+        (the inverse of module_pos; the turn / mirror is a signed permutation)."""
+        lo = self.module_pos(bid, 0, 0, 0)
+        ux = [a - b for a, b in zip(self.module_pos(bid, 1, 0, 0), lo)]
+        uz = [a - b for a, b in zip(self.module_pos(bid, 0, 0, 1), lo)]
+        d = (X - lo[0], Z - lo[2])
+        return d[0] * ux[0] + d[1] * ux[2], d[0] * uz[0] + d[1] * uz[2]
+
+    def module_canvas(self, world, bid, roles=None):
+        """Canvas from a plot building's own frame to the ward: origin at the
+        module box's -x / -z corner on the walking level, turned / mirrored
+        as placed (a kit-style axes frame when turned)."""
+        x0, _, z0, _ = self.module_box(bid)
+        if self.module_transform(bid) is None:
+            return Canvas(world, (x0, self.g, z0), 0, roles)
+        lo = self.module_pos(bid, 0, 0, 0)
+        ux = [a - b for a, b in zip(self.module_pos(bid, 1, 0, 0), lo)]
+        uz = [a - b for a, b in zip(self.module_pos(bid, 0, 0, 1), lo)]
+        return Canvas(world, lo, 0, roles, axes=(ux[0], uz[0], ux[2], uz[2]))
+
+    def module_point(self, bid, x, y, z):
+        """Own-frame continuous point (labels) -> ward point, turned / mirrored as placed."""
+        return self.module_canvas(None, bid).point(x, y, z)
+
     def usable_box(self, bid):
         """The module box less the border on its outside (the borders between
         two plots of one module are usable)."""
@@ -135,9 +195,10 @@ class Ward:
                      variant or pl.get('variant'))
         if self.kind_of(bid) == 'plot':                # local cells under ring towers
             x0, _, z0, _ = self.module_box(bid)
-            b.m = dict(b.m, tower_cells=sorted(
-                (x - x0, z - z0) for a, b_, cc, d in self.tower_boxes()
-                for x in range(a, b_ + 1) for z in range(cc, d + 1)))
+            under = {(x, z) for a, b_, cc, d in self.tower_boxes()
+                     for x in range(a, b_ + 1) for z in range(cc, d + 1)}
+            cells = [self.module_cell(bid, x, z) for x, z in under]
+            b.m = dict(b.m, tower_cells=sorted(cells))
         if self.kind_of(bid) == 'ring':                # ring geometry for ring forms
             b.m = dict(b.m, ring=self.ring)
             if 'walls' in pl:
@@ -152,8 +213,7 @@ class Ward:
         frame, x and z from its -x / -z corner, y 0 the walking level)."""
         pl = self.placements[bid]
         if 'plots' in pl:
-            x0, _, z0, _ = self.module_box(bid)
-            return Canvas(world, (x0, self.g, z0), 0, b.roles)
+            return self.module_canvas(world, bid, b.roles)
         if self.kind_of(bid) == 'ring':                # ring towers draw in the ward frame
             return Canvas(world, (0, self.g, 0), 0, b.roles)
         px0, px1, pz0, pz1 = self.plot_box(*pl['plot'])
@@ -363,7 +423,10 @@ class Ward:
         weather_shift [dx, dy, dz]: with weather_alone, weather the module as if
         drawn shifted by that much (the old builder's own frame).
 
-        Placement keys for a standalone building: alone_g (the walking level
+        Placement keys for a standalone building: turn / mirror (the module
+        is drawn and weathered in its own frame, then turned a number of
+        quarter turns clockwise seen from above and / or mirrored in its own
+        x: see module_transform), alone_g (the walking level
         of its own frame, default 0: weathering hashes y, and an old builder
         drew at another level), clear_below (the module's plots are dug out
         from the building's lowest block up to the pad, as an underground
@@ -371,7 +434,10 @@ class Ward:
         leaves empty at the pad level get the pad block, as the old
         workshop module fills them). Otherwise drawn in place."""
         pl = self.placements[bid]
+        t = self.module_transform(bid)
         if not pl.get('standalone'):
+            if t is not None:
+                raise ValueError(f'{bid}: "turn" / "mirror" need a standalone placement')
             return F.check_contract(b.kind, b.form.build(c, b.m, self.style.p))
         scratch = World()
         ag = pl.get('alone_g', 0)
@@ -389,7 +455,10 @@ class Ward:
                     scratch.put(*(a - d for a, d in zip(pos, shift)), blk.name, **blk.props)
             else:
                 self.style.weather(scratch)
+        if t is not None:              # turned / mirrored onto the plots, after weathering
+            scratch = t.apply(scratch)
         mx0, mx1, mz0, mz1 = self.module_box(bid)
+        c = Canvas(c.world, (mx0, self.g, mz0), 0, b.roles)   # module box frame, unturned
         ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
         if pl.get('clear_below') and scratch.blocks:
             lo = min(y for _, y, _ in scratch.blocks) - ag
