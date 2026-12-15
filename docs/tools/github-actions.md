@@ -1,25 +1,21 @@
 # GitHub Actions
 
 The tools on the other pages run in GitHub Actions as three reusable
-composite actions (under `.github/actions/`) and two workflows (under
+composite actions (under `.github/actions/`) and three workflows (under
 `.github/workflows/`). Each workflow is a short chain of the actions, so a
 new workflow, or later another repository, reuses the same steps.
-
-!!! note "Deploy workflow"
-    The workflow that renders every blueprint on each push to `main` and
-    publishes this site to GitHub Pages arrives in #36. It chains the same
-    pieces: the `render.yml` workflow, then `build-docs` on its artifact,
-    then a push of the site folder to the `gh-pages` branch.
 
 ## Workflows
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `ci.yml` | every pull request (any base branch, so stacked PRs too) and pushes to `main` | The pull request gate (below) |
+| `ci.yml` | every pull request (any base branch, so stacked PRs too) and pushes to `main` | The pull request gate (below), including a full render and a site preview |
 | `render.yml` | `workflow_call` from another workflow, or by hand (`workflow_dispatch`, Actions tab > Render blueprints > Run workflow) | Checkout, `setup-blockrender`, `render-blueprints`, upload the render folder as an artifact |
+| `docs-deploy.yml` | every push to `main`, or by hand (Actions tab > Deploy docs > Run workflow) | Renders every blueprint, builds this site and publishes it to the `gh-pages` branch ([below](#deploy-workflow-docs-deployyml)) |
 
-Both run with `permissions: contents: read`. `ci.yml` cancels an older run on
-the same branch when a new commit arrives.
+All three run with `permissions: contents: read`; only the deploy's publish
+job gets `contents: write`. `ci.yml` cancels an older run on the same branch
+when a new commit arrives; deploys never cancel each other.
 
 ### CI jobs (`ci.yml`)
 
@@ -28,9 +24,72 @@ the same branch when a new commit arrives.
 | Unit tests | `python -m unittest discover -s tests` with the docs toolchain installed, so the end-to-end site test runs too |
 | Blueprint manifests | `python -m blockrender.blueprint check` on the repository and on the fixture root |
 | Render smoke test | Calls `render.yml` on the fixture blueprint (`tests/fixtures/blueprints`) and uploads `fixture-renders` |
-| Render smoke test (examples) | Calls `render.yml` on the repository's `examples` blueprint (`scenes/examples/`, seconds) and uploads `example-renders`, so a library change that breaks a real scene fails the PR |
-| Docs build (strict) | `mkdocs build --strict` of the real site, without renders (every blueprint page shows "not rendered yet") |
-| Docs build from fixture renders | Downloads `fixture-renders` and builds the site from the fixture blueprint and its renders with `--strict`: the same chain the deploy workflow uses |
+| Render every blueprint | Calls `render.yml` on every real blueprint (about two minutes) and uploads `blueprint-renders`, so a scene or library change that breaks any render fails the PR |
+| Docs build (strict) and site preview | Downloads `blueprint-renders`, builds the real site with `--strict` and uploads it as the `site-preview` artifact (kept 7 days) |
+| Docs build from fixture renders | Downloads `fixture-renders` and builds the site from the fixture blueprint and its renders with `--strict` |
+
+The full render and site build run on every pull request, with no path
+filter: they take a few minutes, and a check that is sometimes skipped is
+harder to require than one that always runs.
+
+To look at a pull request's site: open the CI run's summary page, download
+`site-preview` under Artifacts, unzip it and serve the folder
+(`python -m http.server -d site-preview`, then open `localhost:8000`). The
+pages use absolute links from `site_url`, so open them through a server
+rather than as files.
+
+### Deploy workflow (`docs-deploy.yml`)
+
+Every push to `main` re-renders **every** blueprint with the tools on that
+commit, builds the site and replaces the published one. There is no path
+filter and no render cache, so an improvement to a render tool, a texture or
+a shape regenerates every picture on the site on the next merge. Renders are
+never committed to `main`.
+
+| Job | Permissions | What it does |
+|---|---|---|
+| Render every blueprint | `contents: read` | `render.yml` with `blueprints: all`, one scene per runner core, `keep-going: false`; uploads `deploy-renders` |
+| Build site (strict) | `contents: read` | `build-docs` with `--strict` on those renders; uploads `deploy-site` |
+| Publish to gh-pages | `contents: write` | Downloads `deploy-site` and runs `ghp-import --no-jekyll --no-history --force --push --branch gh-pages` as `github-actions[bot]` |
+
+- A render failure or a strict build warning fails the run before the
+  publish job, so the live site is never replaced by a half-rendered one.
+  The render logs are in the `deploy-renders` artifact (`_logs/`).
+- `gh-pages` holds one commit, replaced on every deploy (`--no-history`), so
+  re-rendered PNGs do not pile up in the repository's history. The commit
+  message names the `main` commit and the run. A `.nojekyll` file is always
+  included, so Pages serves the folder as built.
+- `concurrency: pages` with `cancel-in-progress: false`: deploys queue and
+  never stop half-way through a push.
+- The publish job installs only `ghp-import`, at the version pinned in
+  `docs/requirements.txt`, and runs nothing from the site build.
+
+#### Re-rendering everything by hand
+
+Actions tab > **Deploy docs** > **Run workflow**, pick `main`, optionally
+fill in `reason` (it goes into the `gh-pages` commit message) and run. Every
+run is already a clean, full re-render, so there is no "force" option. The
+same from a terminal:
+
+```
+gh workflow run docs-deploy.yml --ref main -f reason="new stone textures"
+```
+
+To render without publishing (for example a branch, or a few blueprints),
+run **Render blueprints** (`render.yml`) instead and download its artifact.
+
+#### GitHub Pages setup
+
+One-time, in the repository settings: **Settings > Pages > Build and
+deployment > Source: Deploy from a branch**, branch **`gh-pages`**, folder
+**`/ (root)`**. The branch exists after the first deploy run; run the
+workflow by hand once if Pages does not offer it yet. The site's address is
+`site_url` in `mkdocs.yml`.
+
+The repository is private, and Pages for a private repository needs a
+GitHub plan that supports it (Pro, Team or Enterprise). On Enterprise Cloud
+a private site can also be limited to people with read access, and may get a
+different address than `site_url`; if so, update `site_url`.
 
 ### Render workflow (`render.yml`)
 
@@ -164,4 +223,16 @@ BLOCKRENDER_SITE_ROOT=tests/fixtures/blueprints BLOCKRENDER_RENDERS=/tmp/fixture
     mkdocs build --strict --site-dir /tmp/fixture-site        # site from the fixture
 python -m blockrender.tools render --all                      # every blueprint into site-renders/
 mkdocs build --strict                                         # the real site
+```
+
+The publish step can be rehearsed against a throwaway repository, never the
+real `origin`:
+
+```
+git init --bare /tmp/pages.git
+git clone . /tmp/pages-work && cd /tmp/pages-work
+git remote set-url origin /tmp/pages.git
+ghp-import --no-jekyll --no-history --force --push --branch gh-pages \
+    --message "Deploy test" /path/to/minecraft-render/site
+git --git-dir /tmp/pages.git ls-tree gh-pages --name-only
 ```

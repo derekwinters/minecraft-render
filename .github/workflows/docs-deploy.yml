@@ -1,0 +1,117 @@
+name: Deploy docs
+
+# Publishes the docs site to the gh-pages branch (GitHub Pages serves it from
+# there). Every run is a clean, full re-render of every blueprint with the
+# tools on the commit being deployed, so improving a render tool regenerates
+# every picture on the site. Renders are never committed to main.
+#
+# render (contents: read)  -> render.yml on every blueprint, uploads renders
+# build  (contents: read)  -> build-docs --strict from those renders, uploads site
+# publish (contents: write) -> ghp-import the site onto gh-pages and push
+#
+# A failed render fails the run before anything is published, so the live
+# site is never replaced by a half-rendered one.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Why this redeploy (shown in the gh-pages commit message; every run re-renders everything)
+        type: string
+        default: manual re-render
+
+permissions:
+  contents: read
+
+# One deploy at a time, and never cancel one half-way through a push.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render every blueprint
+    uses: ./.github/workflows/render.yml
+    with:
+      blueprints: all
+      # Empty: one scene per runner core.
+      jobs: ''
+      keep-going: false
+      fail-on-error: true
+      artifact-name: deploy-renders
+      retention-days: 3
+
+  build:
+    name: Build site (strict)
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-blockrender
+        with:
+          docs: 'true'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.render.outputs.artifact-name }}
+          path: ${{ runner.temp }}/renders
+      - uses: ./.github/actions/build-docs
+        with:
+          renders: ${{ runner.temp }}/renders
+          site-dir: ${{ runner.temp }}/site
+          strict: 'true'
+          artifact-name: deploy-site
+          retention-days: 3
+
+  publish:
+    name: Publish to gh-pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # Credentials are kept (the push needs them). Nothing from the site
+      # build runs in this job: it only installs ghp-import and pushes the
+      # prebuilt folder.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: deploy-site
+          path: ${{ runner.temp }}/site
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      # The version comes from the docs toolchain pins.
+      - name: Install ghp-import
+        run: python -m pip install --disable-pip-version-check -c docs/requirements.txt ghp-import
+      - name: Publish
+        env:
+          SITE: ${{ runner.temp }}/site
+          REASON: ${{ inputs.reason }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -eu
+          test -f "$SITE/index.html" || { echo "::error::no index.html in $SITE"; exit 1; }
+          msg="Deploy ${SHA} (${EVENT}, run ${RUN_ID})"
+          if [ -n "${REASON:-}" ]; then msg="$msg: $REASON"; fi
+          # --no-history: gh-pages is one commit, replaced on every deploy, so
+          # re-rendered PNGs never pile up in the repository's history.
+          # --no-jekyll: keep a .nojekyll so Pages serves the folder as is.
+          ghp-import --no-jekyll --no-history --force --push \
+            --branch gh-pages --message "$msg" "$SITE"
+          {
+            echo "### Published to gh-pages"
+            echo
+            echo "$msg"
+          } >> "$GITHUB_STEP_SUMMARY"

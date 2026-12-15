@@ -94,11 +94,13 @@ plugins:
       skip_classes:
         - no-lightbox
 
-# The docs toolchain pins live next to the pages but are not a page.
+# The docs toolchain pins and build scripts live next to the pages but are
+# not pages (nor is the bytecode cache Python writes when it loads hooks.py).
 exclude_docs: |
   /requirements.txt
   /gen_pages.py
   /hooks.py
+  __pycache__/
 
 # inventory.md is the modular castle's working index (plots, paste corners,
 # branches); it stays reachable by URL and search but is not a nav entry
