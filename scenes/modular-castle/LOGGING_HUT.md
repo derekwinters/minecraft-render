@@ -162,5 +162,6 @@ The cobblestone base course stays. The frame, shutters and pots are drawn by
 re-materials existing wall blocks or fills empty cells, so the layout, openings
 and every functional block are unchanged. The wall is no longer stone bricks,
 so the style's weathering leaves it alone. The block counts above are the
-greymantle palette's; the export now holds 763 blocks (751 before: +10 shutters,
-+2 flower pots, and the materials swap 1 for 1).
+greymantle palette's; the export now holds 1175 blocks (1165 before: +8 shutters,
++2 flower pots, and the materials swap 1 for 1). A window side whose shutter
+cells are partly taken (the door torches) gets no shutter.
