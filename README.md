@@ -24,7 +24,8 @@ Renders go to `out/`, which is ignored by git. PNGs are never committed.
 ## Repo workflow
 
 - Every blueprint lives on `main` in `scenes/<blueprint>/`, described by a
-  `blueprint.toml` manifest, next to the library (`blockrender/`), the
+  `blueprint.toml` manifest (spec: `docs/blueprint-manifest.md`; validate
+  with `python -m blockrender.blueprint check`), next to the library (`blockrender/`), the
   generic examples (`scenes/examples/`) and the docs.
 - All changes go on a branch and reach `main` through a pull request.
 - Blueprint-specific helpers (material role palettes, shared builders) stay
@@ -199,7 +200,9 @@ the helpers there (`bricks`, `tiles`, `bordered`, `blobs`, `draw_mask`,
 ```
 blockrender/       world.py  textures.py  palette.py  shapes.py  render.py  __main__.py
                    export.py  states.py  nbt.py  viewer.html   (3D export)
-tests/             unit tests for the exporters
+                   blueprint.py   (blueprint.toml loader: list / check)
+tests/             unit tests (exporters, manifest loader); fixtures/ holds a
+                   tiny test blueprint
 scenes/examples/   blocks_demo.py
 scenes/<blueprint>/  one folder per blueprint, with its blueprint.toml
 out/               rendered PNGs (git-ignored)
