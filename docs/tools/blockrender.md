@@ -1,0 +1,138 @@
+# blockrender library
+
+`blockrender/` draws a `World` of blocks as a PNG: textured isometric and
+axonometric views, orthographic elevations with block rulers, and cutaways.
+It needs only Python 3, Pillow and numpy.
+
+```
+blockrender/   world.py     World and footprint helpers
+               render.py    views, render(), labels, Style
+               palette.py   block definitions (one block(...) line each)
+               textures.py  procedural 16 x 16 texture generators
+               shapes.py    block shapes (SHAPES)
+               __main__.py  scene runner: python -m blockrender <scene.py>
+               export.py  states.py  nbt.py  viewer.html   (see Exports)
+               blueprint.py (blueprint.toml loader)
+blockrender/tools/          render CLI
+```
+
+## Coordinate system
+
+```
+        y (up)
+        |
+        |    z (into the build)
+        |   /
+        |  /
+        | /
+        +----------- x (left -> right across the front)
+   z = 0 is the front face plane; z < 0 is outside, in front of the build
+```
+
+- A block at `(x, y, z)` fills the unit cube from `(x, y, z)` to
+  `(x+1, y+1, z+1)`.
+- All ranges (`fill`, `hollow`, `clear`, clip ranges) are **inclusive**.
+- A floor whose walking surface is at y = N has its blocks at y = N-1.
+
+These rules are fixed; every scene relies on them.
+
+## World
+
+`World` (`blockrender/world.py`) holds the blocks.
+
+| Method | Does |
+|---|---|
+| `put(x, y, z, block, **props)` / `get` / `remove` | one block |
+| `fill(x0, y0, z0, x1, y1, z1, block, **props)` | a solid box (inclusive) |
+| `hollow(...)` | a box shell |
+| `clear(...)` | empties a box |
+| `replace(old, new, fraction, seed=0)` | swaps a random, seeded share of one block for another |
+| `door(x, y, z, block, facing=, hinge=)` | places both halves of a door |
+| `put_cells(cells, y, block, **props)` | places one block at height `y` on each `(x, z)` cell of a footprint |
+| `mirror_x(plane)` | copies x < plane onto the other side, flipping facing and hinge |
+| `clipped(x=, y=, z=)` | a copy with only the blocks in the given ranges |
+| `bounds()` | the occupied box |
+
+Footprint helpers: `rect`, `chamfered`, `ring`, `span`.
+
+Block properties are keyword arguments to `put` and `fill`:
+
+- `facing` (`'+x' '-x' '+z' '-z'`). Stairs `facing` is the side of the tall
+  back half, as in Minecraft; stairs form inner and outer corners from their
+  neighbours like in the game. A door's `facing` is the side of its cell the
+  thin panel sits against.
+- `half` (`bottom` or `top`, slabs and stairs), `open`, `hinge` (doors),
+  `lit`, `wall` (the side a candle or torch is mounted on), `hanging`
+  (lanterns), `corner` (force a stair corner shape) and `shape` (override the
+  palette shape).
+
+## Views and `render`
+
+```python
+from blockrender import World, render, iso, ortho, L, Style
+```
+
+- `iso(view, yaw=45, pitch=35.26, tones=None)`: `view` is `front-left`,
+  `front-right`, `back-left` or `back-right`. A `yaw` below 45 turns toward
+  the front or back face, which helps when looking into recesses. A lower
+  `pitch` gives a flatter view; a negative one looks up. `tones=LOW_SUN`
+  (`from blockrender.render import LOW_SUN`) gives raking light so insets
+  read.
+- `ortho('front' | 'back' | 'left' | 'right' | 'top')`: one block is one
+  square.
+
+`render(world, camera, path, ...)` writes the PNG at `path`:
+
+| Argument | Does |
+|---|---|
+| `labels=[L(...), ...]` | labels with leader lines (below) |
+| `title=`, `note=` | heading and a note line |
+| `ruler=True`, `grid=True` | block rulers and a faint grid (ortho views); `ruler_vfmt=lambda y: ...` relabels the vertical ruler, for example with in-game Y |
+| `clip={'x': (4, None), 'y': (None, 11)}` | cutaway: keep only blocks in these inclusive ranges |
+| `compass={'+x': 'E', '-z': 'N'}` | a small direction rose |
+| `guides=[((x, y, z), (x, y, z)), ...]` | dashed lines between world points, for example chunk or plot edges |
+| `min_long_side=1800` / `scale=` | the canvas auto-fits; the long side is about `min_long_side` px unless `scale` fixes pixels per block |
+| `style=Style(...)` | glow strength, edge ambient occlusion (`ao`, off by default), outline darkness, margins, label font size |
+
+## Labels
+
+```python
+labels=[L('Door', (3, 1, 0)), L('Chimney', (5, 9, 2), side='right')]
+```
+
+`L(text, (x, y, z), side='auto' | 'left' | 'right')` anchors a label to a 3D
+world point. Labels are white rounded boxes stacked in a column at the side
+of the picture without overlapping, with a leader line to the point. Never
+place labels by hand in pixel coordinates.
+
+## Style
+
+Keep the house style so every render on the site matches:
+
+- Neutral light background (236, 233, 226), three-tone face shading (top
+  brightest, then the two side faces), crisp outlines.
+- Labels in a side column with leader lines, as above.
+- Glow from lava, candles, torches, lanterns and fire stays subtle.
+- Renders are at least about 1600 px on the long side.
+
+## Adding a block or a shape
+
+A new block is one line in `blockrender/palette.py`:
+
+```python
+block('mossy_stone_bricks', T.stone_bricks)                       # reuse a texture
+block('tuff_stairs', T.tuff_bricks, shape='stairs')               # other shapes
+block('grass_block', {'top': T.grass_top, 'side': T.grass_side, 'bottom': T.dirt})
+block('glowstone', T.gold_block, emissive=1.0, glow=(255, 210, 120))
+```
+
+Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
+`campfire`, `wall`, `pane`, `lava`. `stairs_for(block)` and
+`cracked_for(block)` look up a block's stair and cracked variants
+(`STAIRS_FOR`, `CRACKED_FOR`).
+
+A new texture is a 16 x 16 RGBA generator in `blockrender/textures.py`,
+built from the helpers there (`bricks`, `tiles`, `bordered`, `blobs`,
+`draw_mask`, `noise`). Textures are drawn procedurally; never copy Minecraft
+assets. A new shape is a function in `blockrender/shapes.py`, registered in
+`SHAPES`.

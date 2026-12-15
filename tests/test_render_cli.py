@@ -1,4 +1,4 @@
-"""Tests for the render CLI (blockrender/tools/render.py), spec docs/render-cli.md.
+"""Tests for the render CLI (blockrender/tools/render.py), spec docs/tools/render-cli.md.
 
     python -m unittest discover -s tests
 """
@@ -336,7 +336,7 @@ class TestDeterminismAndIncremental(FixtureCase):
         ta, tb = tree(a), tree(b)
         self.assertTrue(any(p.endswith('.png') for p in ta))
         self.assertTrue(any(p.endswith('.litematic') for p in ta))
-        # Renders and exports are byte-identical (docs/render-cli.md, Determinism).
+        # Renders and exports are byte-identical (docs/tools/render-cli.md, Determinism).
         self.assertEqual(ta, tb)
         self.assertEqual(self.index(a), self.index(b))
 

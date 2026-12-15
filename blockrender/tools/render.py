@@ -8,7 +8,7 @@ working directory (the `python -m blockrender` contract). After every scene has
 finished, the files each group's `outputs` / `exports` globs matched are copied
 to `<out>/<blueprint>/<group>/` (variants: `<out>/<blueprint>/<module>/<variant>/`)
 and described in `<out>/index.json`. The specification, with a requirement per
-behaviour, is docs/render-cli.md. Standard library plus Pillow only.
+behaviour, is docs/tools/render-cli.md. Standard library plus Pillow only.
 """
 from __future__ import annotations
 
@@ -454,7 +454,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         prog='python -m blockrender.tools render',
         description='Render blueprints from their manifests into <out>/<blueprint>/<group>/ '
-                    'with an index.json (docs/render-cli.md).')
+                    'with an index.json (docs/tools/render-cli.md).')
     ap.add_argument('--all', action='store_true', help='render every blueprint')
     ap.add_argument('--blueprint', action='append', metavar='SLUG',
                     help='render this blueprint (repeatable)')

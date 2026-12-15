@@ -9,7 +9,7 @@ adding a blueprint is "add a folder with a blueprint.toml", nothing else.
     python -m blockrender.blueprint list [--root DIR] [--json]
     python -m blockrender.blueprint check [--root DIR]
 
-The full specification, with a requirement per field, is docs/blueprint-manifest.md.
+The full specification, with a requirement per field, is docs/tools/blueprint-manifest.md.
 In short (paths: `scene` is relative to the blueprint folder; output and export
 globs are relative to the root, the folder that holds `scenes/`, because scenes
 run with the root as working directory and write to `out/...`):

@@ -1,0 +1,95 @@
+# Exports
+
+`blockrender/export.py` writes the same `World` a scene renders as files you
+can load in Minecraft Java Edition or open in a browser, so a design can be
+pasted or followed layer by layer instead of read off a picture.
+
+| Format | File | Use |
+|---|---|---|
+| `litematic` | `<name>.litematic` | Litematica schematic (one region) |
+| `nbt` | `<name>.nbt` | vanilla structure-block file; split into `_tile_i_j_k.nbt` pieces when the build is larger than 48 x 48 x 48 |
+| `html` | `<name>_viewer.html` | browser 3D viewer (below) |
+| `obj` | `<name>.obj` + `.mtl` | flat-coloured mesh for Blender and other 3D tools |
+| `json` | `<name>_blocks.json` | block snapshot: one `[X, Y, Z, id, state]` per line, sorted, for diffs and tests (not loadable in game) |
+
+Every export also writes `<name>_placement.txt` with the world box and the
+corner to paste at. The default formats are `litematic`, `nbt` and `html`.
+
+## From a scene
+
+```python
+from blockrender.export import export, Placement
+
+export(w, 'out/hut', formats=('litematic', 'nbt', 'html'),
+       placement=Placement(offset=(2600, 63, -230)), name='hut')
+```
+
+`export(...)` returns a dict with the model, the written files and the
+structure tiles. Other arguments: `title=` (viewer title), `note=` (written
+into the schematic description and shown in the viewer), `author=`,
+`data_version=`, `fallback=` and `include_air=`.
+
+## From the command line
+
+```
+python -m blockrender.export scenes/<blueprint>/<scene>.py --world build \
+    --offset 2600,63,-230 --formats litematic,nbt,html,obj --out out/hut
+python -m blockrender.export --info out/hut.litematic      # decode and list a file
+```
+
+The CLI runs the scene file without its `__main__` block and exports a
+`World` it defines. `--world` names a `World` variable, or a function that
+returns a `World` (or a tuple whose first item is one); by default it takes
+the first `build()` or `World` it finds. Other options: `--rotate`,
+`--mirror-x`, `--name`, `--author`, `--data-version`, `--fallback`,
+`--no-air` (leave air out of the `.nbt`). `--info` decodes a `.litematic`,
+`.nbt` or `_blocks.json` and prints a summary.
+
+## World coordinates
+
+Minecraft uses +X = east, +Y = up, +Z = south.
+`Placement(offset, rotate=0, mirror_x=False)` maps library coordinates to
+the world: mirror x (optional), then `rotate` quarter turns clockwise seen
+from above, then add `offset`. Facing, wall, axis, hinge and stair corners
+turn with the blocks. All files are written in world coordinates, so the
+schematic origin is the world corner (minimum X, Y, Z) to paste at.
+
+## Block states
+
+`blockrender/states.py` maps library names to Minecraft ids and turns the
+library's properties into block states:
+
+- stairs facing, half and shape (corners by Minecraft's rule) and slab type;
+- doors: the library's `facing` is the side the panel is on, Minecraft's is
+  the opposite side, and the hinge is worked out from the side the door
+  swings to;
+- wall torches, wall banners, ladders, levers and buttons (Minecraft facing
+  points away from the wall), lanterns, beds, chests and trapdoors;
+- wall, pane, iron bar and fence connections computed from the neighbours,
+  because Litematica pastes states as they are stored.
+
+Entities (animals, armour stands, item frames) and library-only decor are
+left out and listed in the placement note; `fallback='minecraft:...'`
+substitutes a block instead.
+
+## Data version
+
+Files carry Java data version 3953 (1.21) by default; newer games upgrade
+them on load. Pass `data_version=` or `--data-version` to change it.
+
+## Browser viewer
+
+`<name>_viewer.html` is one self-contained file that needs no network:
+orbit, zoom and pan; a layer slider with "this layer only"; block type and
+world X/Y/Z on hover; a compass and chunk lines; and a material list per
+layer and for the whole build.
+
+## Reproducible files
+
+The same world gives the same bytes. NBT files are gzip with `mtime=0`, and
+the `.litematic` creation and modification times come from
+`SOURCE_DATE_EPOCH` (seconds) when it is set, else 0, never from the clock
+([Render CLI, Determinism](render-cli.md#determinism)).
+
+NBT is written with the standard library (`blockrender/nbt.py`); the tests
+in `tests/` decode the files again (`python -m unittest discover -s tests`).

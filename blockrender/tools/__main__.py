@@ -1,7 +1,7 @@
 """python -m blockrender.tools <command> [options]
 
 Commands:
-    render   render blueprints from their manifests (docs/render-cli.md)
+    render   render blueprints from their manifests (docs/tools/render-cli.md)
 """
 import sys
 

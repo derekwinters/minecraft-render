@@ -13,9 +13,7 @@ updates:
     commit-message:
       prefix: build
       include: scope
-  # Library dependencies (requirements.txt). The docs site's
-  # docs/requirements.txt gets its own pip entry (directory: /docs) in the
-  # change that adds that file.
+  # Library dependencies (requirements.txt).
   - package-ecosystem: pip
     directory: /
     schedule:
@@ -24,6 +22,20 @@ updates:
       default-days: 14
     groups:
       python-dependencies:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: build
+      include: scope
+  # Docs site toolchain (docs/requirements.txt).
+  - package-ecosystem: pip
+    directory: /docs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      docs-dependencies:
         patterns:
           - "*"
     commit-message:

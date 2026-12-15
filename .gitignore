@@ -5,3 +5,5 @@ __pycache__/
 *.png
 # render CLI output (python -m blockrender.tools render)
 site-renders/
+# docs site build output (mkdocs build)
+site/

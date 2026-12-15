@@ -1,0 +1,8 @@
+# Docs site toolchain (mkdocs build --strict). Separate from the library's
+# requirements.txt, which stays Python 3 + Pillow + numpy.
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+pymdown-extensions==14.0
+mkdocs-gen-files==0.6.1
+mkdocs-literate-nav==0.6.3
+mkdocs-glightbox==0.5.3
