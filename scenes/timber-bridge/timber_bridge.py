@@ -53,7 +53,7 @@ def labels_common(i, side_view=False):
                     (i['x1'] - 2.5, walk + 1.5, 0), 'right')),
         ('post', L('Stripped-spruce posts, standing on the sill', (x0 + K.POST_EVERY + 0.5, walk + 1.5, 0), 'left')),
         ('rail', L('Spruce fence sides between the posts', (i['x1'] - K.POST_EVERY - 1.5, walk + 0.5, 0.5), 'right')),
-        ('sill', L('Stripped-spruce sill log, full length (horizontal)', (i['x1'] - 5.5, K.DECK_Y - 0.5, 0), 'right')),
+        ('sill', L('Stripped-spruce sill log, full length (horizontal)', (i['x1'] - 5.5, K.DECK_Y + 0.5, 0), 'right')),
     ]
     if side_view:
         # right-hand anchors so the leader lines run to the column without crossing
@@ -87,7 +87,7 @@ def main():
     note = note_for(i, 0)
     labs = labels_common(i) + [
         L('River (works the same over dry land)', (i['wa'] + 4, -0.5, ISO_CUT_Z), 'left'),
-        L('Deck: spruce planks on the abutment seats', (i['x1'] - 3, i['walk'] - 0.5, 0), 'right'),
+        L('Deck: spruce planks between the sill logs', (i['x0'] + 6.5, i['walk'], 1.5), 'right'),
     ]
     render(w, iso('front-left', yaw=YAW, pitch=PITCH), f'{OUT}/timber_bridge_short_iso.png', style=style, clip={'z': (ISO_CUT_Z, None)}, scale=SC_SHORT,
            title='Timber covered bridge: short span (shore abutments only)', note=note,
@@ -97,7 +97,8 @@ def main():
            title='Short span: side elevation (front truss)', note=note,
            labels=labels_common(i, side_view=True) + [
                L('Water surface', (i['wa'] + 2, -0.5, -1), 'right'),
-               L('Horizontal sill log: 2 clear rows over the water', (i['mid'], K.DECK_Y - 0.5, 0), 'right'),
+               L('Horizontal sill log, fences straight on it; 3 clear rows under it',
+                 (i['mid'], K.DECK_Y + 0.5, 0), 'right'),
            ])
     wl, il = single(SHORT_CLEAR, 0, over='land')
     render(wl, iso('front-left', yaw=YAW, pitch=PITCH), f'{OUT}/timber_bridge_short_land.png', style=style, clip={'z': (ISO_CUT_Z, None)}, scale=SC_SHORT,

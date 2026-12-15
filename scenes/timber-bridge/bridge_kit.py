@@ -31,8 +31,11 @@ GABLE_OUT = 1         # ESTIMATE: roof hood past each portal
 # ------------------------------------------------------------------ levels (y)
 WATER_DEPTH = 3       # ESTIMATE: water rows (y -3..-1); surface top at y = 0
 BANK_TOP = 3          # ESTIMATE: top of the bank grass (grass blocks at y = 2), 3 above the water
-DECK_Y = 3            # ESTIMATE: deck plank row; walking level y = 4, one stair up from the bank
-                      # (sill logs and stringer at y = 2 leave 2 clear rows over the water for a boat)
+DECK_Y = 3            # ESTIMATE: deck row; walking level y = 4, one stair up from the bank.
+                      # The two outer deck-edge blocks of this row (z 0 and z DECK_W-1) are the
+                      # sill logs, so the fences and posts sit straight on them; planks z 1..3.
+                      # (middle stringer at y = 2 leaves 2 clear rows over the water for a boat,
+                      # 3 under the sills)
 
 # ------------------------------------------------------------------ ends and piers (x)
 ABUT_LEN = 3          # ESTIMATE: stone abutment length under each end of the deck
@@ -44,7 +47,8 @@ SITE_Z = 6            # ESTIMATE: ground and water shown on each side of the dec
 # ------------------------------------------------------------------ blocks (PROPOSAL)
 DECK = 'spruce_planks'
 STRINGER = 'stripped_spruce_log'   # laid along x (axis='x'), like the sills
-SILL = 'stripped_spruce_log'       # one long horizontal log under each truss side, full length
+SILL = 'stripped_spruce_log'       # deck-edge course: one long horizontal log per truss side,
+                                   # full length, fences and posts directly on it
 RAIL = 'spruce_fence'              # the sides between the posts (user: fences, not blocks)
 WALL = 'spruce_planks'             # portal gable infill
 POST = 'stripped_spruce_log'
@@ -101,16 +105,17 @@ def _pier(w, px):
 
 
 def _truss_side(w, x0, x1, z):
-    """One truss side at row z: a horizontal stripped-spruce sill log the full length
-    under the deck edge, posts every POST_EVERY standing straight on the sill (down
-    through the deck row, no block between), a spruce-fence railing between the posts,
-    an open window row braced by upside-down stairs at each post, the top plate."""
+    """One truss side at row z: a horizontal stripped-spruce sill log the full length as
+    the deck-edge course (it replaces the edge planks), posts every POST_EVERY standing
+    straight on the sill, a spruce-fence railing between the posts also directly on the
+    sill (no block between), an open window row braced by upside-down stairs at each
+    post, the top plate."""
     y0 = DECK_Y + 1
-    w.fill(x0, DECK_Y - 1, z, x1, DECK_Y - 1, z, SILL, axis='x')   # sill log
+    w.fill(x0, DECK_Y, z, x1, DECK_Y, z, SILL, axis='x')   # sill log = deck edge
     for x in range(x0, x1 + 1):
         w.put(x, y0 + WALL_H - 1, z, PLATE)           # top plate
         if (x - x0) % POST_EVERY == 0:
-            w.fill(x, DECK_Y, z, x, y0 + WALL_H - 2, z, POST)    # post down to the sill
+            w.fill(x, y0, z, x, y0 + WALL_H - 2, z, POST)        # post on the sill
             continue
         w.put(x, y0, z, RAIL)                         # fence railing between posts
         k = (x - x0) % POST_EVERY
@@ -184,12 +189,12 @@ def build(w, x0, clear, piers=0, over='water'):
             _pier(w, px)
             pier_xs.append(px)
     z = DECK_W // 2                           # middle stringer over the open span
-    for x in range(wa, wb + 1):               # (the two sides are the sill logs below)
+    for x in range(wa, wb + 1):               # (the two edges are the sill logs, in the deck row)
         if w.get(x, DECK_Y - 1, z) is None:
             w.put(x, DECK_Y - 1, z, STRINGER, axis='x')
 
-    # ---- deck, truss sides (sills overwrite the abutment and pier tops), portals, roof
-    w.fill(x0, DECK_Y, 0, x1, DECK_Y, DECK_W - 1, DECK)
+    # ---- deck planks between the sills, truss sides (sill logs at the deck edges), portals, roof
+    w.fill(x0, DECK_Y, 1, x1, DECK_Y, DECK_W - 2, DECK)
     _truss_side(w, x0, x1, 0)
     _truss_side(w, x0, x1, DECK_W - 1)
     _portal(w, x0)

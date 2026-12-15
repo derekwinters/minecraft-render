@@ -25,18 +25,21 @@ x runs along the bridge, y is up, z runs across the deck (z = 0 is the front tru
 river or gully runs along z.
 
 - Water surface at y = 0 (3 deep, gravel bed); bank grass top at y = 3.
-- Deck planks at y = 3, so the walking level (y = 4) is **one stone stair** up from the bank.
-- The sill logs and the middle stringer at y = 2 leave **2 clear rows** over the water.
+- Deck row at y = 3 (planks inside, the sill logs at the two edges), so the walking level
+  (y = 4) is **one stone stair** up from the bank.
+- The sill logs at y = 3 leave **3 clear rows** over the water at the sides; the middle
+  stringer at y = 2 leaves 2.
 
 ## Cross-section and timber
 
-- **Deck 5 wide** (z 0..4), **3 clear inside**, spruce planks on three horizontal
-  stripped-spruce logs: a **sill log** under each truss side running the full length of the
-  bridge (one long log, laid along the bridge, resting on the abutments and piers), and a
-  middle stringer over the open span.
-- **Truss sides**: a stripped-spruce post every 4 blocks, running down through the deck
-  edge to stand **directly on the sill log** (no block between); **spruce fences** between
-  the posts at railing height (an open railing, no solid knee wall); an open window row
+- **Deck 5 wide** (z 0..4), **3 clear inside**: the two outer deck-edge blocks are a
+  horizontal stripped-spruce **sill log** on each truss side, running the full length of the
+  bridge (one long log laid along the bridge, resting on the abutments and pier caps), with
+  3 rows of spruce planks between them on a middle stringer log over the open span.
+- **Truss sides**: seen from outside, the side reads bottom to top as the sill log, then
+  the fences and posts standing **directly on it** (no plank row or other block between).
+  A stripped-spruce post every 4 blocks; **spruce fences** between the posts at railing
+  height (an open railing, no solid knee wall); an open window row
   with upside-down spruce stairs as knee braces at each post (arched openings), and a
   dark-oak log top plate. Clear height 3 to the plate. The fences stand only on the two
   truss sides, so the 3 x 3 portals stay open.
