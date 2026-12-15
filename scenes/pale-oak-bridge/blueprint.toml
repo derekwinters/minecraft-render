@@ -1,0 +1,37 @@
+# The pale oak bridge: a light masonry arch bridge in the white pale-oak farmhouse palette.
+# One scene renders everything (concept renders only, no 3D exports yet). The full render
+# shows both crossings; each module holds one crossing's elevation and views.
+# Spec: docs/tools/blueprint-manifest.md.
+title = "Pale Oak Bridge"
+summary = "A pale-stone arch bridge with a pale-oak deck and railings: one arch on shore abutments for a short crossing, three arches on two piers for a long one."
+order = 30
+hero = "bridges/pale_oak_bridge_both_iso.png"
+
+[[render]]
+id = "bridges"
+title = "Both crossings"
+scene = "pale_oak_bridge.py"
+outputs = [
+  { glob = "out/pale_oak_bridge_both_iso.png", caption = "The long crossing (front) and the short one (behind), same scale" },
+]
+
+[[module]]
+id = "short-span"
+title = "Short span"
+summary = "One 11-wide arch between two shore abutments, no piers; the same bridge over water or land."
+scene = "pale_oak_bridge.py"
+outputs = [
+  { glob = "out/pale_oak_bridge_short_side.png", caption = "Side elevation" },
+  { glob = "out/pale_oak_bridge_short_iso.png", caption = "Over water, from the front-left" },
+  { glob = "out/pale_oak_bridge_short_land.png", caption = "Over land: a dry hollow below" },
+]
+
+[[module]]
+id = "long-span"
+title = "Long span"
+summary = "Three arches (10, 14 and 10 open) on two piers with pointed cutwaters, 40 blocks between the banks."
+scene = "pale_oak_bridge.py"
+outputs = [
+  { glob = "out/pale_oak_bridge_long_side.png", caption = "Side elevation" },
+  { glob = "out/pale_oak_bridge_long_iso.png", caption = "From the front-left" },
+]

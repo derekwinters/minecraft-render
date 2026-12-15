@@ -41,6 +41,7 @@ paste corners are given relative to their plot's north-west corner.
 | Building | Footprint / size | Placement | Status | PR / branch | Viewer / files |
 |---|---|---|---|---|---|
 | Dwarven castle | unknown | Own build, not in the ward map | built (PR 1, open) | PR 1; `build/dwarven-castle` | `dwarven-castle/` (renders: plan, elevation, isometrics); scenes in `scenes/dwarven_castle/` on the branch |
+| Pale oak bridge (concept) | Deck 5 wide. Short span: one 11-wide arch on shore abutments, deck 17 long; long span: arches 10 + 14 + 10 on two 3-thick piers, 40 between the banks, deck 46 long. Polished diorite arch rings and coping, calcite spandrels, pale-oak deck, fence railings and lantern posts (all sizes estimates) | None: standalone bridge, no site set; works over water or land | concept renders (in progress) | `claude/project-thread-tm8y9a` | `bridges/pale-oak/` (renders); `scenes/pale-oak-bridge/README.md` |
 | Ward framework: greymantle style and layered tooling | Not a structure (shared style and tooling) | Defines the ward grid used above | merged (PR 6) | PR 6; `claude/project-thread-bqcnw0` | `modular-castle/catalog.md` (spec) |
 
 ## Decisions applied
