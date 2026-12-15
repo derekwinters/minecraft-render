@@ -38,7 +38,8 @@ One of `--all` or `--blueprint` is required.
 - R2. **Same contract as `python -m blockrender`.** A scene runs in its own
   Python process with the root as working directory, `out/` created, the repo
   on `PYTHONPATH`, `sys.argv = [scene, *args]` and the manifest's `env` added
-  to the environment. A crash in one scene does not stop the others.
+  to the environment. `OUT` is removed from the inherited environment (scenes
+  read it as their output folder); only the manifest's `env` can set it. A crash in one scene does not stop the others.
 - R3. **Parallel.** Up to `--jobs` scenes run at once. Files are collected
   only after every scene has finished, so a parallel and a serial run give the
   same files and the same `index.json`.
