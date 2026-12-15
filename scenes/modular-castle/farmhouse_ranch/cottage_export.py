@@ -59,8 +59,12 @@ def readme(key, wd, info, model, stem):
     ulx, ulz = info['up_landing']
     fx, fz = info['foot']
     other = [d['name'] for k, d in CK.DESIGNS.items() if k != key][0]
-    cr, an = CK.BAYS
-    n_dbl = len(info['cellar']['columns'])
+    cel = info['cellar']
+    by = {b['id']: b for b in cel['bays']}
+    n_dbl = len(cel['columns'])
+    n_gol = len(cel['coppers'])
+    n_spine = len([q for q in cel['columns'] if q['kind'] == 'spine'])
+    dx_, dy_, dz_ = next(c['barrel'] for c in cel['coppers'].values() if c['barrel'])
     nm = lambda b: b.replace('_', ' ')            # noqa: E731
     V = CK.VAULT
     return f'''# {D["name"]} (3D files)
@@ -80,11 +84,11 @@ Interior (PROPOSAL): {I["summary"]}.
   Z {Zw(pz0)}..{Zw(pz1)}. At least 2 blocks of grass all round inside the lane.
 - Main floor **Y {Y(CK.F)}** (one step above the yard, Y {Y(0)}); upper floor **Y {Y(CK.UP)}**;
   ridge Y {Y(info["ridge"])}.
-- **Basement** walking level **Y {Y(CK.B)}** (4 clear rows), under the house, the porch and the
-  grass ring: walls X {Xw(cx0)}..{Xw(cx1)}, Z {Zw(cz0)}..{Zw(cz1)}, floor slab down to
-  Y {Y(CK.LOW - 2)} (under the sunken strip and the bottom chests). Dig that box down to
-  Y {Y(CK.LOW - 2)} before pasting; the yard's grass (Y {Y(-1)})
-  stays on top of the cellar ceiling. The lanes are not touched.
+- **Basement** walking level **Y {Y(CK.B)}** (4 clear rows), under the WHOLE plot (house,
+  porch, grass ring and lanes): walls X {Xw(cx0)}..{Xw(cx1)}, Z {Zw(cz0)}..{Zw(cz1)}, floor slab
+  down to Y {Y(CK.LOW - 2)} (under the sunken strip and the bottom chests). Dig the whole
+  chunk down to Y {Y(CK.LOW - 2)} before pasting; the yard's grass and the lanes' gravel
+  (Y {Y(-1)}) stay on top of the cellar ceiling.
 - Model box: {size} (east-west x up x north-south); {len(model.states):,} blocks.
 - **Paste corner (minimum X, Y, Z): X {mn[0]}, Y {mn[1]}, Z {mn[2]}**.
 
@@ -120,51 +124,50 @@ Interior (PROPOSAL): {I["summary"]}.
   (foot at Z {Zw(fz)}, Y {Y(CK.B)}). Solid under every step, 3 clear rows over each, the open
   well railed by a fence, the chimney breast and the stack.
 
-## Basement: all the storage, one room
+## Basement: all the storage, one room under the whole plot
 
-Built like the castle's other storage cellars (Derek: "Basement storage should look [like
-the] others. One section, not two, with the iron door entrance. Double chests along the
-walls"; then "That doesn't look like the other basements"): the golem house's "one room"
-cellar (golem_house.u1_room, the same model as the stonemason's vault), in the castle's
-own stone, the same in both designs. Underground the castle stone is fine; the house above
-keeps its wood and brick.
+Built like the stonemason vault (Derek, Dec 2026: "I want the big stonemason basement
+everywhere"), by the same builder as the castle's other storage cellars (the golem house's
+"one room" cellar, golem_house.u1_room, as castlekit's workshop vault builds it), in the
+castle's own stone, the same in both designs. Underground the castle stone is fine; the
+house above keeps its wood and brick. The cellar now runs under the whole 16 x 16 plot
+(it was an 8 x 10 room under the house and porch with 15 double chests).
 
 - **Materials** (the golem vaults' "deep vault" option, the ward style's vault roles):
   {nm(V["wall"])} walls on a {nm(V["wall_base"])} base course, {nm(V["floor"])} floor,
   a {nm(V["frame"])} frame band, {nm(V["trim"])} pillars and cornice, a {nm(V["floor_line"])}
   floor in the sunken strip, {nm(V["slab"])} floor and ceiling slabs, {nm(CK.VAULT_STAIRS)}
   on the cellar flight.
-- **Vestibule**: the cellar stair runs down along the east wall behind a 1-thick wall. At its
-  foot (X {Xw(fx)}, Z {Zw(fz)}) **one iron door** (X {Xw(CK.IRON_DOOR[0])}) opens west into
-  the storage room, with a polished blackstone button on each side (golems press only copper
+- **Vestibule**: the cellar stair (unchanged) runs down between two walls. At its foot
+  (X {Xw(fx)}, Z {Zw(fz)}) **one iron door** (X {Xw(CK.IRON_DOOR[0])}) opens west into the
+  storage room, with a polished blackstone button on each side (golems press only copper
   buttons, so they stay in).
-- **One storage room** ({CK.ROOM[1] - CK.ROOM[0] + 1} x {CK.ROOM[3] - CK.ROOM[2] + 1} inside, 4 clear rows):
-  **{n_dbl} double chests, 3 high**, in columns along the two long walls, a full-block spacer
-  pillar between neighbouring columns and solid pillars in the corners, so no chest wraps a
-  corner. The bottom chest of each column sits one row down (Y {Y(CK.LOW)}) over a 1-wide
-  sunken strip in front of the run: a golem in the strip reaches the bottom two chests, a
-  golem on the floor the top two. Each chest is labelled by an item frame: the two upper ones
-  on the frame band over the column (left frame = lower chest, right frame = upper chest),
-  the bottom one on its front in the strip.
-  - West wall, crops and seeds ({len(cr["items"])}, 3 columns): wheat, carrots, potatoes,
-    beetroot, wheat seeds, beetroot seeds, pumpkin seeds, sugar, paper.
-  - East wall, animal products ({len(an["items"])}, 2 columns): eggs, feathers, leather, wool,
-    raw meat, raw chicken.
-- **Golem sorter**: a copper input chest for each wall, with a copper golem beside it (2 of
-  each): the crops chest on the floor at the front of the room, the animal-products chest in
-  the vestibule wall beside the door with glass over it (as the farmhouse's input chests).
-  No hopper column feeds them (the castle's golem cellars have a drop room above; here the
-  house's rooms are above), so you carry the harvest down and drop it in.
-- **Compost bay** on the front wall: two composters fed by surplus barrels, both emptying
-  through hoppers into one bone meal chest.
-- **Tool and feed store** on the back wall: a tool barrel (shears) under a feed barrel
-  (wheat), a 2-high hay stack, and tool racks of item frames over them (axe, shovel, pickaxe,
-  hoe). Barrels, so the golems leave them alone.
-- Changed from the first one-room version: castle stone instead of cottage materials, chests
-  3 high with spacer pillars over a sunken strip (15 double chests instead of 14), the back
-  wall's two chests folded into the crops wall, the tool and feed store moved from the back
-  corners onto the back wall, the bone meal feed barrel dropped (the compost chest is next
-  to it).
+- **One storage room** ({CK.ROOM[1] - CK.ROOM[0] + 1} x {CK.ROOM[3] - CK.ROOM[2] + 1} inside the
+  ring, 4 clear rows, wrapped round the vestibule): **{n_dbl} double chests** and
+  **{n_gol} copper golems**.
+  - Wall runs, 3 high: double-chest columns along the west, back (south), east and front
+    rings, a full-block spacer pillar between neighbouring columns and solid pillars in the
+    corners. The bottom chest of each column sits one row down (Y {Y(CK.LOW)}) over a 1-wide
+    sunken strip in front of the run. Two frames per column on the frame band (left = the
+    floor-row chest, right = the one above), the bottom chest's on its front in the strip.
+  - The stonemason's inner spine: a wall down the west half with the frame band on top and
+    chests 2 high on both faces ({n_spine} double chests), a frame over each.
+  - Back ring, crops and seeds ({len(by["back"]["items"])}): wheat, carrots, potatoes, beetroot,
+    wheat seeds, beetroot seeds, pumpkin seeds, sugar, paper.
+  - East ring, animal products: eggs, feathers, leather, wool, raw meat, raw chicken, and 3
+    spare chests. Every other chest is spare (empty frames: label them in game).
+- **Golem sorter**: one copper input chest with a copper golem beside it for each group of at
+  most 9 double chests ({n_gol}: back, east, west and front rings, the two spine faces).
+- **Drop** (the stonemason's deposit barrel): a barrel on the main floor (X {Xw(dx_)},
+  Z {Zw(dz_)}, under the main stair's third step, beside the crafting table) with a wheat
+  frame on its lid; a hopper column through the floor feeds the crops' copper chest below.
+  The other copper chests sit under the porch, the walls, the furniture or the approved yard,
+  so for them you carry it down and drop it in.
+- **Compost bay** in the front-east corner: two composters fed by surplus barrels, both
+  emptying through hoppers into one bone meal chest.
+- **Tool and feed store** beside it on the east ring: a tool barrel (shears) under a feed
+  barrel (wheat), a 2-high hay stack, and tool racks of item frames over them (axe, shovel,
+  pickaxe, hoe). Barrels, so the golems leave them alone.
 
 ## Not in the files (place by hand)
 

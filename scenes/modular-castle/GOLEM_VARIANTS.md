@@ -730,3 +730,23 @@ H2-H4 as their own walls, so the inner ring raises the risk.
   golem cannot place ("or an empty one"). Seed each one with an item and
   give it a frame before letting the golems run.
 - Golems can leave while the one door is open. Close it behind you.
+
+## Used by: the stonemason vault everywhere (Dec 2026)
+
+USER (Dec 2026): "I want the big stonemason basement everywhere." Every
+in-use building with a basement now has the stonemason's vault under its
+whole plot, built by one shared builder (`castlekit/parts.py`,
+`storage_cellar_shell` and `storage_cellar`): a vestibule behind one iron
+door with a button each side, double chests 3 high in columns with spacer
+pillars over the sunken strip, corner pillars, one copper chest and golem
+per run of at most 9 double chests, frames on the diorite band, the
+deepslate-tile base course and cornice, lanterns, and an inner chest spine.
+Where the main floor allows, a deposit barrel on the main level drops
+through a hopper column into a copper chest.
+
+| Building | Before | After | Deposit barrels |
+|---|---|---|---|
+| Stonemason (ward 1) | 41 double chests, 4 golems | unchanged (the reference; renders identical) | 4 (one per copper chest) |
+| Logging hut | 21 double chests, 2 golems; room 10 x 10 inside | 54 double chests, 7 golems; vault 16 x 16 (14 x 14 inside) | 7 (hut, front yard, log yard) |
+| Cottage, spruce and white pale oak | 15 double chests, 2 golems; room 8 x 10 inside | 45 double chests, 6 golems; vault 16 x 16 (14 x 14 inside) | 1 (kitchen, under the main stair) |
+| Old oak farmhouse, ranch concepts A/B/C | - | retired (USER: "let's close the oak one"); left as they are | - |

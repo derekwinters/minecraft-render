@@ -11,10 +11,11 @@ ground floor and the basement, front elevation, cutaways and sections.
     out/logging_hut_plan_basement.png    basement plan: the one storage room, vestibule, iron door
     out/logging_hut_cutaway.png          ground floor A: hearth, seating, stairwell (front and east wall off)
     out/logging_hut_cutaway_b.png        ground floor B: sawmill, axe rack, loading door (back and west wall off)
-    out/logging_hut_cutaway_basement.png the basement store from the north-west (ceiling, west and back rings off)
-    out/logging_hut_cutaway_basement_b.png the basement store from the north-east (the west run's fronts)
+    out/logging_hut_cutaway_basement.png the basement store from the south-west (ceiling, west and front rings off)
+    out/logging_hut_cutaway_basement_b.png the basement store from the north-east (east and back rings off)
+    out/logging_hut_cutaway_vault.png    the hut cut in half (z 7) with the vault under the whole plot
     out/logging_hut_section_stair.png    section down the cellar stair (west wall off)
-    out/logging_hut_section_chests.png   section through the east chest run (basement, from the west)
+    out/logging_hut_section_chests.png   section through the north chest run (basement, from the south)
     out/logging_hut_section.png          section through the hut and the covered log yard
 
 USER (Dec 2026): storage in the basement, stairs not ladders, main level decorative
@@ -72,14 +73,16 @@ def main():
     fox, foz = cel['foot']
     col = {}                                         # wood -> its double-chest column
     for q in cel['columns']:
-        col.setdefault(q['wood'], q)
+        if q['wood']:
+            col.setdefault(q['wood'], q)
     ccx = lambda k: sum(c[0] for c in col[k]['cells']) / 2 + 0.5                       # noqa: E731
     ccz = lambda k: sum(c[1] for c in col[k]['cells']) / 2 + 0.5                       # noqa: E731
-    run_of = {q['wood']: q['run'] for q in cel['columns']}
+    run_of = {q['wood']: q['run'] for q in cel['columns'] if q['wood']}
     gol = cel['golems']
     tcx, _, tcz = cel['tool_chest']
     n_dc = len(cel['columns'])
-    ex = RX1 - 1                                     # the east run's chest row
+    n_sp = len([q for q in cel['columns'] if q['kind'] == 'spine'])
+    runs = {r['id']: r for r in cel['runs']}
     m_stand = m['armor_stands'][0]
     title = 'Logging hut and lumber store'
     note = (f'standalone 16 x 16 plot module (usable 12 x 12), hut {X1 - X0 + 1} x {Z1 - Z0 + 1}, '
@@ -95,7 +98,7 @@ def main():
                    L(f'{walls_text}, to Y {wy + wt}',
                      (X0 + 2.5, 4.2, Z1 + 1.0), 'left'),
                    L(f'Chimney (hearth inside), ridge Y {wy + yr}', (hx + 0.5, yr + 1.5, hz + 0.5), 'left'),
-                   L(f'Basement under the plot (12 x 12), floor Y {wy + B} (below grade)', (RX1 + 1.0, B + 1.0, RZ1 - 1.0), 'right')],
+                   L(f'Basement under the whole plot (16 x 16), floor Y {wy + B} (below grade)', (RX1 + 1.0, B + 1.0, RZ1 - 1.0), 'right')],
            title=f'{title}: door side (front-left)', scale=ISO_SCALE, **kw)
     # ---- rear iso
     render(both, iso('front-left', yaw=YAW), f'{OUT}/logging_hut_iso_rear.png',
@@ -131,27 +134,45 @@ def main():
                    L(f'Axe rack above (frames at Y {wy + 2}..{wy + 3})', (m['axe_rack'][1] + 0.5, 0.5, iz1 + 0.5), 'left'),
                    lab('Loading doors to the log yard', 'right'),
                    lab('Covered log yard: a stack per wood', 'right'),
+                   L('Deposit barrels: hoppers down to the copper chests in the vault',
+                     (gol['E']['barrel'][0] + 0.5, gol['E']['barrel'][1] + 1.0, gol['E']['barrel'][2] + 0.5), 'right'),
                    lab('Hand cart in the cart bay', 'right'), lab('Front door', 'left'),
                    lab('Chopping blocks', 'left'), lab('Sawbuck: logs being stripped', 'left')],
            title=f'{title}: ground floor plan, workshop and hearth (cut at Y {wy + PLAN_CUT}, roof off)',
            scale=CUT_SCALE, **kw)
     # ---- basement plan
-    wood_labels = lambda y: [L(f'{NAMES[k]}: logs, planks, stripped logs',                # noqa: E731
-                               (ccx(k), y, ccz(k)),
-                               'right' if run_of[k] == 'east' else 'left')
-                             for k in m['woods']]
+    where = {'N': 'north ring', 'V': 'vestibule wall', 'E': 'east ring', 'S': 'south ring',
+             'W': 'annex', 'P': 'spine, west face', 'Q': 'spine, east face'}
+    above = {}
+    for bay, g_ in gol.items():
+        x, _, z = g_['barrel']
+        above[bay] = ('in the hut' if 3 <= x <= 9 and 3 <= z <= 9 else
+                      'in the log yard' if x >= 11 else 'in the front yard')
+    per = {}
+    for q in cel['columns']:
+        per[q['bay']] = per.get(q['bay'], 0) + 1
+    run_lab = lambda rid, text, side: L(text, (lambda r: (sum(c[0] for c in r['cells']) / len(r['cells']) + 0.5,   # noqa: E731
+                                                          B + 1.0,
+                                                          sum(c[1] for c in r['cells']) / len(r['cells']) + 0.5))(runs[rid]), side)
+    cop_lab = lambda bay, side, y=B + 1.0: L(                                                   # noqa: E731
+        f'Copper chest + golem {bay} ({where[bay]}, {per[bay]}): drop from a barrel {above[bay]}',
+        (gol[bay]['copper'][0] + 0.5, y, gol[bay]['copper'][2] + 0.5), side)
     render(both, ortho('top'), f'{OUT}/logging_hut_plan_basement.png', clip={'y': (None, B + 1)},
-           labels=wood_labels(B + 1.0) + [
-                   L('ONE iron door, a polished-blackstone button each side', (dx_ + 0.5, B + 1.0, dz_ + 0.2), 'left'),
-                   L('Vestibule: cellar stair up to the front door', (sx + 0.5, tr[1][1] + 1.0, tr[1][2] + 0.5), 'left'),
-                   L('Foot of the stair, a lantern over it', (fox + 0.5, B, foz + 0.8), 'left'),
-                   L('Copper chest + golem (west and front runs)', (gol['A']['copper'][0] + 0.5, B + 1.0, gol['A']['copper'][2] + 0.2), 'right'),
-                   L('Tool chest: spare axes and saw blades', (tcx + 0.5, B + 1.0, tcz + 0.5), 'right'),
-                   L('Copper chest + golem (east run)', (gol['B']['copper'][0] + 0.5, B + 1.0, gol['B']['copper'][2] + 0.8), 'right'),
-                   L('Sunken strip (one row down), diorite', (ex - 0.5, B - 1.0, 9.5), 'right'),
+           labels=[run_lab('north', 'North ring: oak, spruce, birch (a column each: logs, planks, stripped)', 'right'),
+                   run_lab('vestibule', 'Vestibule wall: jungle, acacia, dark oak', 'left'),
+                   run_lab('east', 'East ring: cherry + 2 spare columns', 'right'),
+                   run_lab('south', 'South ring: 3 spare columns', 'left'),
+                   L(f'Inner chest spine (the stonemason\'s): {n_sp} double chests 2 high', (10.5, B + 2.0, 7.5), 'right'),
+                   L('ONE iron door, a polished-blackstone button each side', (dx_ + 0.5, B + 1.0, dz_ + 0.5), 'left'),
+                   L('Vestibule: cellar stair up to the front door (unchanged)', (sx + 0.5, tr[2][1] + 1.0, tr[2][2] + 0.5), 'left'),
+                   L('Foot of the stair, a lantern over it', (fox + 0.5, B, foz + 0.5), 'left'),
+                   L('Tool chest: spare axes and saw blades', (tcx + 0.5, B + 1.0, tcz + 0.5), 'left'),
+                   cop_lab('N', 'left'), cop_lab('P', 'left'), cop_lab('V', 'left'),
+                   cop_lab('W', 'left'), cop_lab('S', 'left'), cop_lab('Q', 'right'), cop_lab('E', 'right'),
+                   L('Sunken strip (one row down), diorite', (13.5, B - 1.0, 9.5), 'right'),
                    L('Corner pillar (deepslate tiles)', (RX1 - 0.5, B + 1.0, RZ1 - 0.5), 'right')],
-           title=f'{title}: basement plan, the lumber store (floor Y {wy + B}, walls cut 2 high): '
-                 f'{n_dc // 3} chest columns, {n_dc} double chests',
+           title=f'{title}: basement plan, the lumber store under the whole plot (floor Y {wy + B}, walls cut 2 high): '
+                 f'{n_dc} double chests, {len(gol)} copper golems',
            scale=CUT_SCALE, **kw)
     # ---- interior cutaway A: roof, tie beams, front wall and east wall off (back wall: hearth, stairwell)
     render(both, iso('back-right', yaw=YAW), f'{OUT}/logging_hut_cutaway.png',
@@ -176,62 +197,73 @@ def main():
                    L('Chairs at the hearth', (hx + 1.5, 0.6, hz + 2.5), 'left'),
                    L('Cellar stair (stairwell)', (sx + 0.5, -0.5, tr[4][2] + 0.5), 'left')],
            title=f'{title}: interior cutaway B, sawmill, axe rack and loading door', scale=CUT_SCALE, **kw)
-    # ---- basement cutaways: the ceiling off (cut at the cornice row); A from the north-west
-    # (west and back rings off: east and front runs, stair, door, copper chests), B from the
-    # north-east (east run and back ring off: the west run's fronts, the door from inside)
-    spacer = lambda rid: [q for r in cel['runs'] if r['id'] == rid for q in r['spacers']][0]   # noqa: E731
-    render(both, iso('front-left', yaw=YAW, pitch=BASEMENT_PITCH), f'{OUT}/logging_hut_cutaway_basement.png',
-           clip={'y': (None, B + 3), 'x': (RX0 + 1, None), 'z': (RZ0 + 1, None)},
+    # ---- basement cutaways: the ceiling off (cut at the cornice row); A from the south-west
+    # (the west and front rings off), B from the north-east (the east and back rings off)
+    spacer = lambda rid: runs[rid]['spacers'][0]                                        # noqa: E731
+    render(both, iso('back-left', yaw=YAW, pitch=BASEMENT_PITCH), f'{OUT}/logging_hut_cutaway_basement.png',
+           clip={'y': (None, B + 3), 'x': (RX0 + 1, None), 'z': (None, RZ1 - 1)},
            labels=[L(f'{NAMES[k]} column (3 double chests)', (ccx(k), B + 2.0, ccz(k)),
-                     'left' if run_of[k] == 'front' else 'right')
-                   for k in m['woods'] if run_of[k] != 'west'] + [
-                   L('Frames on the diorite band: logs, planks', (ex + 0.9, B + 2.5, ccz('dark_oak')), 'right'),
-                   L('Spacer pillar (deepslate tiles); cornice above the band', (spacer('east')[0] + 0.5, B + 4.0, spacer('east')[1] + 0.5), 'right'),
-                   L('Iron door to the stair vestibule', (dx_ + 0.5, B + 1.0, dz_ + 0.5), 'left'),
-                   L('Vestibule wall (the west run is behind it: view B)', (RX0 + 3.5, B + 4.0, 8.5), 'left'),
-                   L('Copper chests and golems; tool chest between', (tcx + 0.5, B + 1.0, tcz + 0.5), 'left'),
-                   L('Cellar stair (solid under every step)', (sx + 0.5, tr[2][1] + 1.0, tr[2][2] + 0.5), 'left')],
-           title=f'{title}: basement cutaway A from the north-west (above Y {wy + B + 3}, the west and back rings off)',
+                     'right' if run_of[k] == 'north' else 'left')
+                   for k in m['woods'] if run_of[k] in ('north', 'vestibule')] + [
+                   L('Inner spine: a wall with the frame band on top, chests 2 high both faces', (10.5, B + 2.5, 9.5), 'right'),
+                   L('Spacer pillar (deepslate tiles); cornice above the band', (spacer('north')[0] + 0.5, B + 3.0, spacer('north')[1] + 0.5), 'right'),
+                   L('Iron door from the vestibule', (dx_ + 0.5, B + 1.0, dz_ + 0.5), 'left'),
+                   L('Hopper columns from the deposit barrels into the copper chests', (gol['N']['copper'][0] + 0.5, B + 2.5, gol['N']['copper'][2] + 0.5), 'right'),
+                   L('Copper golem at its copper chest', (gol['V']['golem'][0] + 0.5, B + 0.8, gol['V']['golem'][2] + 0.5), 'left'),
+                   L('Annex: tool chest and two spare columns', (tcx + 0.5, B + 1.0, tcz + 0.5), 'left'),
+                   L('Cellar stair in its vestibule (solid round it)', (sx + 0.5, tr[2][1] + 1.0, tr[2][2] + 0.5), 'left')],
+           title=f'{title}: basement cutaway A from the south-west (above Y {wy + B + 3}, the west and front rings off)',
            scale=CUT_SCALE, **kw)
-    sx_w = cel['strip']
     render(both, iso('front-right', yaw=YAW, pitch=BASEMENT_PITCH), f'{OUT}/logging_hut_cutaway_basement_b.png',
-           clip={'y': (None, B + 3), 'x': (None, ex - 2), 'z': (RZ0 + 1, None)},
-           labels=[L(f'{NAMES[k]} column (3 double chests)', (ccx(k), B + 2.0, ccz(k)),
-                     'right' if run_of[k] == 'front' else 'left')
-                   for k in m['woods'] if run_of[k] != 'east'] + [
-                   L('Bottom chest: frame on its front, in the sunken strip', (lambda f: (f[0] + 0.1, f[1] + 0.5, f[2] + 0.5))(
-                       [q for q in cel['columns'] if q['wood'] == 'spruce' and q['y'] == cel['low']][0]['frame']), 'right'),
-                   L('Iron door from the room, a button over it', (dx_ + 0.9, B + 1.0, dz_ + 0.5), 'right'),
-                   L('Step stair out of the strip', (bm['step_stairs'][0][0][0] + 0.5, B - 0.5, bm['step_stairs'][0][0][1] + 0.5), 'right'),
-                   L('Copper golem at its copper chest', (gol['B']['golem'][0] + 0.5, B + 0.8, gol['B']['golem'][2] + 0.5), 'right')],
-           title=f'{title}: basement cutaway B from the north-east (the east run, its strip and the back ring off)',
+           clip={'y': (None, B + 3), 'x': (None, RX1 - 1), 'z': (RZ0 + 1, None)},
+           labels=[L('South ring: 3 spare columns, 3 high', (lambda r: (r['cells'][3][0] + 0.5, B + 2.0, r['cells'][3][1] + 0.5))(runs['south']), 'left'),
+                   L('Bottom chest: frame on its front, in the sunken strip', (lambda f: (f[0] + 0.5, f[1] + 0.5, f[2] + 0.1))(
+                       [q for q in cel['columns'] if q['run'] == 'south' and q['y'] == cel['low']][0]['frame']), 'left'),
+                   L('Spine east face: 6 double chests, frames on its band', (11.5, B + 2.0, 6.5), 'right'),
+                   L('Step stair out of the strip', (bm['step_stairs'][1][0][0] + 0.5, B - 0.5, bm['step_stairs'][1][0][1] + 0.5), 'right'),
+                   cop_lab('Q', 'right', B + 0.8), cop_lab('E', 'right', B + 0.8),
+                   L('Vestibule wall: jungle, acacia, dark oak columns', (5.5, B + 2.0, 6.5), 'left')],
+           title=f'{title}: basement cutaway B from the north-east (above Y {wy + B + 3}, the east and back rings off)',
            scale=CUT_SCALE, **kw)
+    # ---- the hut cut in half with the vault under the whole plot (from the door side)
+    zc = 7
+    render(both, iso('back-right', yaw=YAW), f'{OUT}/logging_hut_cutaway_vault.png',
+           clip={'z': (None, zc)},
+           labels=[L(f'Vault under the whole 16 x 16 plot: {n_dc} double chests, {len(gol)} golems', (RX1 + 0.5, B + 1.0, zc + 0.5), 'left'),
+                   L('Inner chest spine (cut)', (10.5, B + 1.5, zc + 0.5), 'left'),
+                   L('Vestibule wall: dark oak, acacia columns', (5.5, B + 1.5, zc + 0.5), 'right'),
+                   L('Cellar stair (unchanged), solid round it', (sx + 0.5, -3.0, zc + 0.5), 'right'),
+                   L('Hut and log yard above (unchanged)', (6.5, 4.0, zc + 0.5), 'left'),
+                   L('Gravel lane over the vault ring', (0.5, -0.5, zc + 0.5), 'right')],
+           title=f'{title}: the hut cut at z {zc}, the stonemason-style vault under the whole plot',
+           scale=ISO_SCALE, **kw)
     # ---- section down the stair (west wall off), seen from the west
     render(both, ortho('left'), f'{OUT}/logging_hut_section_stair.png', clip={'x': (sx, sx), 'y': (None, wt)},
            labels=[L(f'Cellar stair: 6 steps, Y {wy + B} to {wy}', (sx + 0.5, tr[2][1] + 0.5, tr[2][2] + 0.5), 'left'),
                    L('3 clear rows over every step', (sx + 0.5, tr[1][1] + 2.5, tr[1][2] + 0.5), 'left'),
                    L('Top tread, flush with the floor; landing by the front door', (sx + 0.5, -0.5, tr[-1][2] + 0.5), 'right'),
-                   L('Foot: step off east to the iron door', (sx + 0.5, B + 0.3, tr[0][2] + 0.5), 'right'),
+                   L('Foot: step off onto it, the iron door beside it', (sx + 0.5, B + 0.3, foz + 0.5), 'right'),
                    L('Solid under every step', (sx + 0.5, B + 1.0, tr[3][2] + 0.5), 'right'),
                    L('Ground floor (spruce planks on a 2-thick slab)', (sx + 0.5, -1.0, 4.5), 'left'),
                    L('Stairwell rail', (sx + 0.5, 0.5, tr[1][2] + 0.5), 'right')],
            title=f'{title}: section down the cellar stair (x {sx}), seen from the west', scale=CUT_SCALE, **kw)
-    # ---- section through the east chest run, seen from the west
-    east = [k for k in m['woods'] if run_of[k] == 'east']
-    render(both, ortho('left'), f'{OUT}/logging_hut_section_chests.png',
-           clip={'x': (ex - 1, RX1), 'y': (cel['low'] - 2, -1), 'z': (RZ0 + 1, RZ1 - 1)},
-           labels=[L(f'{NAMES[k]}', (ex + 0.5, B + 2.5, ccz(k)), 'right' if i == 2 else 'left')
-                   for i, k in enumerate(east)] + [
-                   L('Logs (floor row; frame on the band, left)', (ex + 0.5, B + 0.5, ccz(east[0]) - 0.5), 'right'),
-                   L('Planks (above; frame on the band, right)', (ex + 0.5, B + 1.5, ccz(east[0]) + 0.5), 'right'),
-                   L('Stripped logs (bottom row; frame on its front)', (ex + 0.5, B - 0.5, ccz(east[1])), 'right'),
-                   L('Spacer pillar between columns', (ex + 0.5, B + 1.0, ccz(east[1]) + 1.5), 'right')],
-           title=f'{title}: the east chest run in the basement (x {ex}), seen from the west: '
+    # ---- section through the north chest run, seen from the south
+    north = [k for k in m['woods'] if run_of[k] == 'north']
+    nz = runs['north']['cells'][0][1]
+    render(both, ortho('back'), f'{OUT}/logging_hut_section_chests.png',
+           clip={'z': (RZ0, nz + 1), 'y': (cel['low'] - 2, -1), 'x': (RX0 + 1, RX1 - 1)},
+           labels=[L(f'{NAMES[k]}', (ccx(k), B + 2.5, nz + 1.0), 'right' if i == 0 else 'left')
+                   for i, k in enumerate(north)] + [
+                   L('Logs (floor row; frame on the band, left)', (ccx(north[2]), B + 0.5, nz + 1.0), 'left'),
+                   L('Planks (above; frame on the band, right)', (ccx(north[2]), B + 1.5, nz + 1.0), 'left'),
+                   L('Spacer pillar between columns', (ccx(north[1]) + 1.5, B + 1.0, nz + 1.0), 'left'),
+                   L('Stripped logs (bottom row; frame on its front)', (ccx(north[0]), B - 0.5, nz + 1.0), 'right')],
+           title=f'{title}: the north chest run in the basement (z {nz}), seen from the south: '
                  f'a column of 3 double chests per wood', scale=CUT_SCALE + 12, **kw)
     # ---- section looking along z through the middle of the hut and the log yard
     zc = info['stack_z0'] + 3
     render(both, ortho('back'), f'{OUT}/logging_hut_section.png', clip={'z': (None, zc)},
-           labels=[L('Basement chest column (dark oak): 3 double chests', (ex + 0.5, B + 1.0, zc + 0.5), 'right'),
+           labels=[L('Basement: the inner chest spine and the east ring (cut)', (12.5, B + 1.0, zc + 0.5), 'right'),
                    L('Open rafters, tie beams and lanterns', (X0 + 4.5, wt, 6.5), 'left'),
                    L('Stair hall: cellar stair under the rail', (sx + 0.5, -2.0, zc + 0.5), 'left'),
                    L('Aisle along the hut wall', (X1 + 1.5, 0.0, 6.5), 'right'),

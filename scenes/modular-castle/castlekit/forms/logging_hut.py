@@ -15,19 +15,23 @@ Layout (default numbers, all in the style file):
            stone-brick walls (weathered by the style) to y 5, gable roof along
            x (deepslate tile, ridge on the centre row), open rafters over
            spruce tie beams and hanging lanterns, spruce plank floor.
-  basement ALL the storage, one storey down, rebuilt (USER Dec 2026) to the ward's
-           storage-cellar design: the golem house 'one room' cellar
-           (golem_house.u1_room / forms.workshop_vault._vault_room) as the cottage kit
-           basement copies it (farmhouse_ranch/cottage_kit.basement). A ring on the
-           plot's usable 12 x 12 (x, z 2..13, under the hut and both yards); the stair
-           in a vestibule behind a wall (x 5) with ONE iron door and a
-           polished-blackstone button each side, a lantern over its foot; one room
-           x 6..12, z 3..12: double chests 3 high in columns along the west, front
-           and east walls over a 1-row sunken strip, spacer and corner pillars, a
-           polished-diorite frame band (floor + 2) and deepslate-tile cornice
-           (floor + 3); ONE COLUMN PER WOOD (logs, planks, stripped logs) with a
-           frame per chest; two copper input chests and copper golems on the back
-           wall with the tool chest (spare axes and saw blades) between them.
+  basement ALL the storage, one storey down, the ward's storage cellar built like the
+           stonemason vault (USER Dec 2026, Derek: 'I want the big stonemason basement
+           everywhere'; castlekit/forms/workshop_vault, the golem house 'one room' cellar),
+           by the shared builder parts.storage_cellar. A ring on the plot EDGE (x, z
+           0..15, under the hut, both yards and the lane); the stair in a vestibule
+           (walls x 1..2 and x 4, z 1..10) with ONE iron door off its foot and a
+           polished-blackstone button each side, a lantern over the foot; one room
+           round it: double chests 3 high in columns along the walls (north ring, the
+           vestibule wall, east ring, south ring and a small annex) over a 1-row
+           sunken strip, spacer and corner pillars, a polished-diorite frame band
+           (floor + 2) and deepslate-tile cornice (floor + 3); the stonemason's inner
+           chest spine (x 9..11, chests 2 high both sides); ONE COLUMN PER WOOD (logs,
+           planks, stripped logs) with a frame per chest, spare columns unlabelled; a
+           copper input chest and copper golem per group of at most 9 double chests,
+           each fed by a hopper column from a deposit barrel on a free floor cell
+           above (inside the hut by the sawmill, in the front yard, in the log yard);
+           a tool chest in the annex.
   stair    the cellar stair (parts.cellar_stair, vault stairs) along the inside
            of the west wall, 6 treads climbing toward the front door, solid under
            every tread; a spruce fence round the stairwell.
@@ -50,7 +54,6 @@ Layout (default numbers, all in the style file):
            being stripped, stripped-log offcuts, a water barrel, lantern posts.
 """
 from .. import parts as P
-from .workshop_vault import DIRN, LEFT_OF, _columns
 
 KIND = 'lumber_store'
 NAME = 'logging_hut'
@@ -98,7 +101,7 @@ def build(c, m, p):
     H = m['wall_top']
     ix0, ix1, iz0, iz1 = x0 + 1, x1 - 1, z0 + 1, z1 - 1
     woods = m['woods']
-    if sorted(k for r in m['basement']['runs'] for k in r[5]) != sorted(woods):
+    if sorted(k for r in m['basement']['runs'] for k in r['woods'] if k) != sorted(woods):
         raise ValueError('every wood needs exactly one chest column in the basement runs')
     # ---- basement: the ward's storage cellar (shell first: it digs under the plot)
     bm = m['basement']
@@ -194,10 +197,7 @@ def build(c, m, p):
     for x in m['bench']:
         c.put_block(x, g, m['bench_z'], 'stripped_spruce_log', axis='x')
     # ---- basement: the one storage room behind the iron door
-    cel = _cellar_room(c, bm, B, woods)
-    for z in range(sz1 + 1, bm['ring'][1]):                      # solid behind the flight's top
-        for y in range(B, -2):
-            c.put(sx, y, z, 'vault_wall_base' if y == B else 'vault_wall')
+    cel = _cellar_room(c, bm, B)
     # ---- east lean-to: log yard under a falling roof
     ya, yb = ex0, ux1
     for k, (x, yy) in enumerate(((ex0, g + H), (ex0 + 1, g + H - 1), (ex0 + 2, g + H - 2))):
@@ -272,118 +272,106 @@ def build(c, m, p):
 
 
 # ---------------------------------------------------------------- the storage cellar
+INTO = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
+BACK = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}
+
+
+def _cells(a, b):
+    """Cells from a to b (inclusive) along a straight line, in order."""
+    (x0, z0), (x1, z1) = a, b
+    n = max(abs(x1 - x0), abs(z1 - z0))
+    dx, dz = (x1 > x0) - (x1 < x0), (z1 > z0) - (z1 < z0)
+    return [(x0 + dx * k, z0 + dz * k) for k in range(n + 1)]
+
+
+def _boxes(boxes):
+    return [(x, z) for x0, x1, z0, z1 in boxes for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)]
+
+
 def _cellar_shell(c, bm):
-    """Ring, slabs and the dig for the cellar (golem_house.u_cellar_shell as the cottage
-    kit's basement draws it): a 1-thick ring on bm['ring'] from the lowered slab
-    (bottom chest row - 2) up to y -2, deepslate tiles on the walking row; floor slab
-    and floor; the ceiling slab at y -2 under the ground (y -1 is left to the ground
-    above). Returns the walking level C."""
+    """Ring, slabs and the dig for the cellar (parts.storage_cellar_shell, as the
+    stonemason vault): the plot is cleared under the ring from the lowered slab up to
+    y -2 first (the pad fills it). Returns the walking level C."""
     C = -bm['depth']
+    r0, r1 = bm['ring']
     low = C - 1 if bm['chest_high'] == 3 else C
+    return P.storage_cellar_shell(c, (r0, r1, r0, r1), C, dig=True, low=low)
+
+
+def cellar_spec(bm, C):
+    """The basement as a parts.storage_cellar spec (the stonemason vault's builder):
+    the vestibule round the hut's stair, the wall runs (a column per wood), the inner
+    spine, the copper chests with their drops."""
     r0, r1 = bm['ring']
-    c.clear(r0, low - 2, r0, r1, -2, r1)
-    for y in range(low - 2, -1):
-        role = 'vault_wall_base' if y == C else 'vault_wall'
-        for a in (r0, r1):
-            c.fill(r0, y, a, r1, y, a, role)
-            c.fill(a, y, r0, a, y, r1, role)
-    c.fill(r0 + 1, C - 2, r0 + 1, r1 - 1, C - 2, r1 - 1, 'vault_slab')
-    c.fill(r0 + 1, C - 1, r0 + 1, r1 - 1, C - 1, r1 - 1, 'vault_floor')
-    c.fill(r0 + 1, -2, r0 + 1, r1 - 1, -2, r1 - 1, 'vault_slab')
-    return C
-
-
-def _cellar_room(c, bm, C, woods):
-    """The one storage room, the ward's storage-cellar design (golem_house.u1_room via
-    castlekit/forms/workshop_vault._vault_room, as farmhouse_ranch/cottage_kit.basement
-    copies it), step for step: vestibule wall and the solid beside / behind the flight,
-    frame band and cornice, ONE iron door with a button each side, wall runs split into
-    double-chest columns with spacers (workshop_vault._columns), the sunken strip,
-    pillars, chests and a frame per chest, copper chests and golems, the tool chest,
-    lanterns. One column per wood: logs on the floor row, planks above, stripped logs in
-    the bottom row. Call after the cellar stair. Returns info."""
-    r0, r1 = bm['ring']
-    band, corn = C + bm['band_up'], C + bm['cornice_up']
-    high = bm['chest_high']
-    low = C - 1 if high == 3 else C
-    vx, fx = bm['vest_wall_x'], bm['vest_fill_x']
-    fox, foz = bm['foot']
-
-    def wall(x, z, y0=C, y1=-3):
-        for y in range(y0, y1 + 1):
-            c.put(x, y, z, 'vault_wall_base' if y == C else 'vault_wall')
-
-    for z in range(r0 + 1, r1):                                   # vestibule wall
-        wall(vx, z)
-    for z in range(foz + 1, r1):                                  # solid beside the flight
-        wall(fx, z)
-    for y, role in ((band, 'vault_frame'), (corn, 'vault_trim')):  # band and cornice
-        for a in (r0, r1):
-            c.fill(r0 + 1, y, a, r1 - 1, y, a, role)
-            c.fill(a, y, r0 + 1, a, y, r1 - 1, role)
-        c.fill(vx, y, r0 + 1, vx, y, r1 - 1, role)
-    dx, dz = bm['door']                                           # the iron door, buttons
-    c.clear(dx, C, dz, dx, C + 1, dz)
-    c.door(dx, C, dz, 'iron_door', facing='-x', hinge='left')
-    inner_b, outer_b = (dx + 1, band, dz), (fox, band, foz)
-    c.put(*inner_b, 'vault_button', facing='-x')                  # room side, over the door
-    c.put(*outer_b, 'vault_button', facing='-z')                  # at the foot, on the back ring
-    # wall runs -> columns and pillars
-    runs, pillars = [], [tuple(q) for q in bm['corners']]
-    for rid, cells, face, wside, into, rwoods, bay in bm['runs']:
-        cells = [tuple(q) for q in cells]
-        cols, pil = _columns(cells, bm['spacer'])
-        if len(cols) != len(rwoods):
-            raise ValueError(f'run {rid}: {len(cols)} columns for {len(rwoods)} woods')
-        pillars += pil
-        runs.append(dict(id=rid, cells=cells, cols=cols, face=face, wall=wside,
-                         into=tuple(into), woods=rwoods, bay=bay, spacers=pil))
-    strip = {tuple(q) for q in bm['strip']}
-    if high == 3:                                                 # the sunken strip
-        rows = {q for r in runs for q in r['cells']} | set(pillars)
-        for x, z in strip | rows:
-            c.remove(x, C - 1, z)
-            c.put(x, C - 2, z, 'vault_floor_line' if (x, z) in strip else 'vault_floor')
-            c.put(x, C - 3, z, 'vault_slab')
-        for (x, z), f in bm['step_stairs']:
-            c.put(x, C - 1, z, 'vault_stairs', facing=f)
-    for x, z in pillars:                                          # corner / end / spacer pillars
-        for y in range(low, corn + 1):
-            c.put(x, y, z, 'vault_trim')
-    # chests: one column per wood, 3 double chests, a frame per chest (the vault's rule:
-    # band frames left = floor-row chest, right = the chest above; the bottom chest's on
-    # its front in the strip)
-    columns = []
+    solid = _boxes(bm['vestibule'])
+    inside = {(x, z) for x in range(r0 + 1, r1) for z in range(r0 + 1, r1)}
+    room = inside - set(solid)
+    band_cells = [q for q in solid if any((q[0] + a, q[1] + b) in room for a, b in INTO.values())]
+    runs = []
+    for r in bm['runs']:
+        f = r['face']
+        cells = _cells(r['from'], r['to'])
+        runs.append(dict(bay=r['bay'], id=r['id'], cells=cells, face=f, wall=BACK[f], into=INTO[f],
+                         woods=list(r['woods']),
+                         col_items=[(WOODS[k][0], WOODS[k][2], f'stripped_{k}_log') if k else
+                                    (None, None, None) for k in r['woods']]))
+    sp = bm['spine']
+    spine = dict(along=sp['along'], span=tuple(sp['span']), mid=sp['mid'], high=sp['high'],
+                 sides=[(v, face, ff) for v, face, ff, _ in sp['sides']],
+                 bays=[bay for *_, bay in sp['sides']])
+    first = {}                                                    # a bay's first wood: its barrel's icon
     for r in runs:
-        lx, lz = LEFT_OF[r['wall']]
-        for cl, key in zip(r['cols'], r['woods']):
-            log, _, planks = WOODS[key]
-            left, right = sorted(cl, key=lambda q: -(q[0] * lx + q[1] * lz))
-            for y, item, (fa, fy, fw) in (
-                    (C, log, (left, band, r['wall'])),
-                    (C + 1, planks, (right, band, r['wall'])),
-                    (low, f'stripped_{key}_log', ((left[0] + r['into'][0], left[1] + r['into'][1]),
-                                                  low, r['wall']))):
-                for x, z in cl:
-                    c.put_block(x, y, z, 'chest', facing=r['face'])
-                c.put_block(fa[0], fy, fa[1], 'item_frame', wall=fw, item=item)
-                columns.append(dict(cells=tuple(cl), y=y, item=item, wood=key, run=r['id'],
-                                    bay=r['bay'], frame=(fa[0], fy, fa[1])))
-    golems = {}
-    for bay, ((cx, cz), cf, (gx, gz)) in bm['copper'].items():    # copper chest and golem
-        c.put_block(cx, C, cz, 'copper_chest', facing=cf)
-        c.put_block(gx, C, gz, 'copper_golem', facing=cf)
-        golems[bay] = dict(copper=(cx, C, cz), golem=(gx, C, gz))
+        for k in r['woods']:
+            if k:
+                first.setdefault(r['bay'], WOODS[k][0])
+    coppers = {bay: dict(at=tuple(q['at']), facing=q['facing'], golem=tuple(q['golem']),
+                         golem_facing=q.get('golem_facing', q['facing']), drop=q.get('drop', True),
+                         barrel=q.get('drop', True), barrel_item=first.get(bay))
+               for bay, q in bm['copper'].items()}
+    dx, dz = bm['door']
+    fx, fz = bm['foot']
+    side = (dx - fx, dz - fz)                                     # foot -> door: the room side
+    face_out = {(1, 0): '-x', (-1, 0): '+x', (0, 1): '-z', (0, -1): '+z'}[side]
+    band = C + bm['band_up']
+    return dict(
+        ring=(r0, r1, r0, r1), chest_high=bm['chest_high'], spacer=bm['spacer'],
+        band_up=bm['band_up'], cornice_up=bm['cornice_up'], solid=solid, band_cells=band_cells,
+        treads=[], door=(dx, dz, face_out, 'left'),
+        buttons=[((dx + side[0], band, dz + side[1]), face_out),   # room side, over the door
+                 ((fx, band, fz), bm['foot_button'])],             # vestibule, over the foot
+        runs=runs, pillars=[tuple(q) for q in bm['pillars']], strip=set(_boxes(bm['strip'])),
+        step_stairs=[(tuple(q), f) for q, f in bm['step_stairs']], spines=[spine],
+        coppers=coppers, lanterns=[tuple(q) for q in bm['lanterns']], frames='labelled')
+
+
+def _cellar_room(c, bm, C):
+    """The one storage room, the stonemason vault's design (parts.storage_cellar): the
+    vestibule round the flight, band and cornice, ONE iron door with a button each side,
+    the wall runs (one column per wood: logs on the floor row, planks above, stripped
+    logs in the bottom row), the sunken strip, pillars, the inner spine, a copper chest,
+    golem, hopper column and deposit barrel per bay; then the tool chest and the
+    lanterns. Call after the cellar stair and the floors above. Returns info."""
+    S = cellar_spec(bm, C)
+    out = P.storage_cellar(c, S, C)
+    wood_of = {}
+    for k, (log, _, planks) in WOODS.items():
+        for item in (log, planks, f'stripped_{k}_log'):
+            wood_of.setdefault(item, k)
+    run_of = {}
+    for r in out['runs']:
+        for cl in r['cols']:
+            run_of[tuple(map(tuple, cl))] = r['id']
+    for q in out['columns']:
+        q['wood'] = wood_of.get(q['item'])
+        q['run'] = run_of.get(q['cells'], 'spine')
     tx, tz, tf, titems = bm['tool_chest']                         # spare axes and saw blades
     c.put_block(tx, C, tz, 'chest', facing=tf)
-    back = {'+z': '-z', '-z': '+z', '+x': '-x', '-x': '+x'}[tf]
-    for y, item in zip((band, corn), titems):
-        c.put_block(tx, y, tz, 'item_frame', wall=back, item=item)
-    for x, z in bm['lanterns']:
-        c.put(x, corn, z, 'lantern', hanging=True)
+    for y, item in zip((out['band'], out['cornice']), titems):
+        c.put_block(tx, y, tz, 'item_frame', wall=BACK[tf], item=item)
     lx_, lz_ = bm['vest_lantern']
-    c.put(lx_, corn, lz_, 'lantern', hanging=True)
-    return dict(box=(r0, r1, r0, r1), room=(vx + 1, r1 - 1, r0 + 1, r1 - 1), door=(dx, C, dz),
-                buttons=[inner_b, outer_b], columns=columns, golems=golems, low=low,
-                pillars=pillars, strip=strip, runs=runs, tool_chest=(tx, C, tz), band=band,
-                cornice=corn, foot=(fox, foz))
+    c.put(lx_, out['cornice'], lz_, 'lantern', hanging=True)
+    r0, r1 = bm['ring']
+    vx = bm['door'][0]
+    return dict(out, box=(r0, r1, r0, r1), room=(r0 + 1, r1 - 1, r0 + 1, r1 - 1),
+                golems=out['coppers'], tool_chest=(tx, C, tz), foot=tuple(bm['foot']),
+                vestibule=S['solid'], vest_wall_x=vx)

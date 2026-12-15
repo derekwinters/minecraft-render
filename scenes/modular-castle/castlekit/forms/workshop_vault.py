@@ -28,8 +28,9 @@ from .. import parts as P
 KIND = 'workshop'
 NAME = 'vault_workshop'
 
-LEFT_OF = {'+z': (-1, 0), '-z': (1, 0), '+x': (0, 1), '-x': (0, -1)}   # viewer looking that way
-DIRN = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
+LEFT_OF = P.VAULT_LEFT_OF          # viewer looking that way (kept for the forms that import it)
+DIRN = P.VAULT_DIRN
+_columns = P.vault_columns         # golem_house.u1_columns (shared: parts.vault_columns)
 
 
 def footprint(m, p):
@@ -38,163 +39,81 @@ def footprint(m, p):
     return (x0, x1, z0, z1)
 
 
-def _columns(cells, spacer):
-    """Split a straight run of chest-row cells into double-chest columns (2
-    cells each); with a spacer, 1 solid cell between neighbouring columns and
-    the left-over cells become pillars (golem_house.u1_columns)."""
-    n = len(cells)
-    step = 3 if spacer else 2
-    k = (n + 1) // 3 if spacer else n // 2
-    used = 3 * k - 1 if spacer else 2 * k
-    lead = (n - used) // 2
-    cols, pillars = [], []
-    for i in range(k):
-        j = lead + i * step
-        cols.append(list(cells[j:j + 2]))
-        if spacer and i < k - 1:
-            pillars.append(cells[j + 2])
-    return cols, pillars + list(cells[:lead]) + list(cells[lead + used:])
-
-
 def _vault_shell(c, m, p, C):
-    """Perimeter ring, cellar floor slab, ceiling slab and the floor under the
-    workshop (golem_house.u_cellar_shell)."""
+    """Perimeter ring, cellar floor slab, ceiling slab (parts.storage_cellar_shell,
+    golem_house.u_cellar_shell) and the floor under the workshop."""
     r0, r1 = m['vault_ring']
-    i0, i1 = r0 + 1, r1 - 1
-    for y in range(C - 2, -1):
-        role = 'vault_wall_base' if y == C else 'vault_wall'
-        for a in (r0, r1):
-            c.fill(r0, y, a, r1, y, a, role)
-            c.fill(a, y, r0, a, y, r1, role)
-    c.fill(i0, C - 2, i0, i1, C - 2, i1, 'vault_slab')            # cellar floor slab
-    c.fill(i0, C - 1, i0, i1, C - 1, i1, 'vault_floor')
-    c.fill(i0, -2, i0, i1, -2, i1, 'vault_slab')                  # ceiling slab (lower row)
+    P.storage_cellar_shell(c, (r0, r1, r0, r1), C)
     fx0, fx1, fz0, fz1 = m['vault_floor_box']
     c.fill(fx0, -1, fz0, fx1, -1, fz1, 'vault_floor')
 
 
-def _vault_room(c, m, p, C):
-    """The one-room vault behind one iron door (golem_house.u1_room); also the
-    ring taken down to the lowered slab (u1_cellar). Returns the hopper
-    column tops by bay."""
-    high, spacer = m['chest_high'], m['spacer']
-    r0, r1 = m['vault_ring']
+def _strip(m, C, runs, pillars):
+    """The sunken strip ("stair drop"): the floor cells beside the runs and pillars on the
+    strip ring (strip_range), outside the vestibule, plus the corner diagonals and the step
+    stairs (golem_house.u1_room)."""
     i0, i1 = m['strip_range']
-    band_up, corn_up = m['band_up'], m['cornice_up']
-    low = C - 1 if high == 3 else C
+    vw, vu0, vu1 = m['vest_wall']
+    rows = {q for r in runs for q in r} | set(pillars)
+    strip = set()
+    for u, v in rows:
+        for du_, dv_ in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (u + du_, v + dv_)
+            if i0 <= q[0] <= i1 and i0 <= q[1] <= i1 and q not in rows and \
+                    not (q[0] <= vu1 and q[1] >= vw - 1):
+                strip.add(q)
+    strip |= {(i0, i0), (i1, i0), (i1, i1)}                       # corner diagonals join the runs
+    strip = {q for q in strip if q[0] in (i0, i1) or q[1] in (i0, i1)}
+    return strip | {tuple(q) for q, _ in m['step_stairs']}
+
+
+def vault_spec(m, C):
+    """The stonemason vault as a parts.storage_cellar spec (golem_house.u1_room, 'one
+    room' model): vestibule at the back left, the stair along the back ring, one bay per
+    wall, the inner spine, a copper chest, golem and hopper column per bay."""
+    r0, r1 = m['vault_ring']
     vw, vu0, vu1 = m['vest_wall']
     sv, su0, su1 = m['vest_stair']
-    for y in range(C, -2):                                        # vestibule wall
-        c.fill(vu0, y, vw, vu1, y, vw, 'vault_wall_base' if y == C else 'vault_wall')
-    for y, role in ((C + band_up, 'vault_frame'), (C + corn_up, 'vault_trim')):
-        for a in (r0, r1):
-            c.fill(r0 + 1, y, a, r1 - 1, y, a, role)
-            c.fill(a, y, r0 + 1, a, y, r1 - 1, role)
-        c.fill(vu0, y, vw, vu1, y, vw, role)
-    for i, u in enumerate(range(su0, su1 + 1)):                   # stair, solid under the treads
-        y = C + i
-        c.clear(u, y + 1, sv, u, -1, sv)
-        c.put(u, y, sv, 'vault_stairs', facing='+x')
-        for yy in range(C, y):
-            c.put(u, yy, sv, 'vault_wall')
-    du = m['vest_door_x']                                         # iron door and its buttons
-    c.clear(du, C, vw, du, C + 1, vw)
-    c.door(du, C, vw, 'iron_door', facing='+z', hinge='left')
-    c.put(du, C + 2, vw - 1, 'vault_button', facing='+z')         # room side, over the door
-    c.put(du, C + 1, sv, 'vault_button', facing='-x')             # vestibule, on the ring wall
-    # wall runs -> columns and pillars
+    du = m['vest_door_x']
+    band_up = m['band_up']
     runs, pillars = [], [tuple(q) for q in m['corners']] + [tuple(q) for q in m['ends']]
     for bay, cells, face, wall, into in m['runs']:
         cells = [tuple(q) for q in cells]
-        cols, pil = _columns(cells, spacer)
-        pillars += pil
-        runs.append(dict(bay=bay, cols=cols, face=face, wall=wall, into=tuple(into), cells=cells))
-    strip, steps = set(), {}
-    if high == 3:                                                 # the sunken strip ("stair drop")
-        rows = {q for r in runs for q in r['cells']} | set(pillars)
-        for u, v in rows:
-            for du_, dv_ in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                q = (u + du_, v + dv_)
-                if i0 <= q[0] <= i1 and i0 <= q[1] <= i1 and q not in rows and \
-                        not (q[0] <= vu1 and q[1] >= vw - 1):
-                    strip.add(q)
-        strip |= {(i0, i0), (i1, i0), (i1, i1)}                   # corner diagonals join the runs
-        strip = {q for q in strip if q[0] in (i0, i1) or q[1] in (i0, i1)}
-        for q, f in m['step_stairs']:
-            steps[tuple(q)] = f
-            strip.add(tuple(q))
-        for u, v in strip | rows:                                 # slab stepped down one row
-            if c.get(u, C - 1, v) is not None:
-                c.remove(u, C - 1, v)
-            c.put(u, C - 2, v, 'vault_floor_line' if (u, v) in strip else 'vault_floor')
-            c.put(u, C - 3, v, 'vault_slab')
-        for q, f in steps.items():
-            c.put(q[0], C - 1, q[1], 'vault_stairs', facing=f)
-    for u, v in pillars:                                          # corner / end / spacer pillars
-        for y in range(low, C + corn_up + 1):
-            c.put(u, y, v, 'vault_trim')
-    # chests: per bay, columns nearest the copper chest first; the two floor-level
-    # rows take the first chests, then the bottom row (3 high)
-    cu_of = {int(k): tuple(v) for k, v in m['copper_chest'].items()}
-    rows_up = [C, C + 1]
-    for r in runs:
-        cu = cu_of[r['bay']]
-        order = sorted(r['cols'], key=lambda cl: (abs((cl[0][0] + cl[1][0]) / 2 - cu[0]) +
-                                                   abs((cl[0][1] + cl[1][1]) / 2 - cu[1])))
-        lx, lz = LEFT_OF[r['wall']]
-        seq = [(cl, y) for cl in order for y in rows_up]
-        if high == 3:
-            seq += [(cl, low) for cl in order]
-        for cl, y in seq:
-            for u, v in cl:
-                c.put_block(u, y, v, 'chest', facing=r['face'])
-            left, right = sorted(cl, key=lambda q: -(q[0] * lx + q[1] * lz))
-            if y == C:                                            # band frame, left cell
-                fa, fy, ff = left, C + band_up, r['wall']
-            elif y == C + 1:                                      # band frame, right cell
-                fa, fy, ff = right, C + band_up, r['wall']
-            else:                                                 # bottom: on the strip's riser
-                fa = (left[0] + r['into'][0], left[1] + r['into'][1])
-                fy, ff = low, DIRN[r['into']]
-            c.put_block(fa[0], fy, fa[1], 'item_frame', open=True, facing=ff)
-    if m['inner_ring']:                                           # inner spine, chests both sides
+        pillars += P.vault_columns(cells, m['spacer'])[1]
+        runs.append(dict(bay=bay, cells=cells, face=face, wall=wall, into=tuple(into)))
+    strip = _strip(m, C, [r['cells'] for r in runs], pillars) if m['chest_high'] == 3 else set()
+    spines = []
+    if m['inner_ring']:
         va, vm, vb = m['spine_z']
-        u0, u1 = m['spine_x']
-        for y in range(C, C + band_up + 1):
-            c.fill(u0, y, vm, u1, y, vm, 'vault_frame' if y == C + band_up else 'vault_wall')
-        for v, face, ff in ((va, '-z', '+z'), (vb, '+z', '-z')):
-            cols, pil = _columns([(u, v) for u in range(u0, u1 + 1)], spacer)
-            for u, vv in pil:
-                for y in range(C, C + band_up + 1):
-                    c.put(u, y, vv, 'vault_trim')
-            lx, lz = LEFT_OF[ff]
-            for cl in cols:
-                left, right = sorted(cl, key=lambda q: -(q[0] * lx + q[1] * lz))
-                for y, fa in ((C, left), (C + 1, right))[:m['inner_high']]:
-                    for a, bb in cl:
-                        c.put_block(a, y, bb, 'chest', facing=face)
-                    c.put_block(fa[0], C + band_up, fa[1], 'item_frame', open=True, facing=ff)
-    copper_face = {int(k): v for k, v in m['copper_facing'].items()}
-    golem_at = {int(k): tuple(v) for k, v in m['golem'].items()}
-    tops = {}
-    for b in (1, 2, 3, 4):                                        # copper chest, column, golem
-        cu, cv = cu_of[b]
-        c.put_block(cu, C, cv, 'copper_chest', facing=copper_face[b])
-        for y in range(-1, C, -1):                                # hopper column to the chest
-            c.put_block(cu, y, cv, 'hopper', facing='-y')
-        tops[b] = (cu, -1, cv)
-        if b != 1:       # bay 1's barrel and frame stand in the workshop's wall corner: walled over
-            c.put_block(cu, 0, cv, 'barrel')
-            c.put_block(cu, 1, cv, 'item_frame', wall='-y')           # lies flat on the lid
-        gx, gz = golem_at[b]
-        c.put_block(gx, C, gz, 'copper_golem', facing='-x' if gx > 7 else '+x')
-    for u, v in m['vault_lanterns']:
-        c.put(u, C + corn_up, v, 'lantern', hanging=True)
-    if high == 3:                                                 # ring down to the lowered slab
-        for a in (r0, r1):
-            c.fill(r0, C - 3, a, r1, C - 3, a, 'vault_wall')
-            c.fill(a, C - 3, r0, a, C - 3, r1, 'vault_wall')
-    return tops
+        spines.append(dict(along='x', span=tuple(m['spine_x']), mid=vm, high=m['inner_high'],
+                           sides=[(va, '-z', '+z'), (vb, '+z', '-z')]))
+    cu = {int(k): tuple(v) for k, v in m['copper_chest'].items()}
+    cf = {int(k): v for k, v in m['copper_facing'].items()}
+    gl = {int(k): tuple(v) for k, v in m['golem'].items()}
+    coppers = {b: dict(at=cu[b], facing=cf[b], golem=gl[b],
+                       golem_facing='-x' if gl[b][0] > 7 else '+x', drop=True,
+                       barrel=b != 1)     # bay 1's barrel stands in the workshop's wall corner
+               for b in (1, 2, 3, 4)}
+    return dict(
+        ring=(r0, r1, r0, r1), chest_high=m['chest_high'], spacer=m['spacer'],
+        band_up=band_up, cornice_up=m['cornice_up'],
+        solid=[(u, vw) for u in range(vu0, vu1 + 1)],
+        band_cells=[(u, vw) for u in range(vu0, vu1 + 1)],
+        treads=[(u, C + i, sv, '+x') for i, u in enumerate(range(su0, su1 + 1))],
+        door=(du, vw, '+z', 'left'),
+        buttons=[((du, C + 2, vw - 1), '+z'),                     # room side, over the door
+                 ((du, C + 1, sv), '-x')],                        # vestibule, on the ring wall
+        runs=runs, pillars=pillars, strip=strip,
+        step_stairs=[(tuple(q), f) for q, f in m['step_stairs']] if m['chest_high'] == 3 else [],
+        spines=spines, coppers=coppers, lanterns=[tuple(q) for q in m['vault_lanterns']],
+        frames='open')
+
+
+def _vault_room(c, m, p, C):
+    """The one-room vault behind one iron door (golem_house.u1_room, built by the shared
+    parts.storage_cellar); also the ring taken down to the lowered slab (u1_cellar).
+    Returns the hopper column tops by bay."""
+    return P.storage_cellar(c, vault_spec(m, C), C)['tops']
 
 
 def _door(c, x_pair, y, z, facing):

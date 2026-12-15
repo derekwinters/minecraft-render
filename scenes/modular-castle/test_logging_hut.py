@@ -1,9 +1,12 @@
 """Logging hut and lumber store: the storage is in the basement, the main
 level is living and work space, and stairs (no ladders) lead down. The
-basement is the ward's storage cellar (the golem house 'one room' cellar as the
-cottage kit copies it): the stair in a vestibule behind ONE iron door with a
-button each side, double chests 3 high over a sunken strip, a frame per chest,
-copper chests and golems that can reach every chest."""
+basement is the ward's storage cellar built like the stonemason vault, under the
+whole plot (USER, Derek: "I want the big stonemason basement everywhere"; the
+shared builder parts.storage_cellar): the stair in a vestibule behind ONE iron
+door with a button each side, double chests 3 high over a sunken strip, the inner
+chest spine, a frame per chest, a copper chest and golem per group of at most 9
+double chests that can reach every chest, each fed by a hopper column from a
+deposit barrel on the floor above."""
 import os
 import sys
 import unittest
@@ -54,11 +57,17 @@ class TestLoggingHut(unittest.TestCase):
         self.assertEqual(self.B, -6)
         self.assertEqual(self.cel['low'], -7)        # bottom chest row over the sunken strip
 
-    def test_cellar_inside_usable_area(self):
-        u0, u1 = self.b.m['usable']
+    def test_cellar_under_the_whole_plot(self):
+        # USER (Derek): "the big stonemason basement everywhere": the ring on the plot edge
         below = [p for p in self.w.blocks if p[1] <= -2]
         self.assertTrue(below)
-        self.assertFalse([p for p in below if not (u0 <= p[0] <= u1 and u0 <= p[2] <= u1)])
+        self.assertFalse([p for p in below if not (0 <= p[0] <= 15 and 0 <= p[2] <= 15)])
+        self.assertEqual(self.cel['box'], (0, 15, 0, 15))
+        for x in range(16):
+            for z in (0, 15):
+                self.assertEqual(self.name(x, self.B, z), 'deepslate_tiles', (x, z))
+                self.assertEqual(self.name(z, self.B, x), 'deepslate_tiles', (z, x))
+        self.assertEqual(self.name(0, -1, 0), 'gravel')          # the lane's own ground stays
 
     def test_cellar_is_plain_stone(self):
         weathered = [p for p, b in self.w.blocks.items()
@@ -69,16 +78,39 @@ class TestLoggingHut(unittest.TestCase):
         self.assertFalse([p for p, b in self.w.blocks.items() if 'ladder' in b.name])
 
     def test_storage_only_in_the_basement(self):
+        # above grade only the deposit barrels of the drops (each over a hopper column)
         store = [(p, b.name) for p, b in self.hut.items() if is_storage(b.name)]
-        self.assertEqual([s for s in store if s[0][1] >= 0], [], 'storage on the main level')
+        up = sorted(p for p, nm in store if p[1] >= 0)
+        drops = sorted(g['barrel'] for g in self.cel['golems'].values() if g['barrel'])
+        self.assertEqual(up, drops)
+        self.assertEqual({nm for p, nm in store if p[1] >= 0}, {'barrel'})
         n = Counter(nm for _, nm in store)
-        self.assertEqual(n['chest'], 7 * 3 * 2 + 1)  # a column of 3 double chests per wood + tool chest
-        self.assertEqual(n['copper_chest'], 2)
-        self.assertEqual(n['barrel'], 0)
+        self.assertEqual(n['chest'], 54 * 2 + 1)     # 54 double chests + the tool chest
+        self.assertEqual(n['copper_chest'], 7)
+        self.assertEqual(n['barrel'], 7)
+
+    def test_chest_and_golem_counts(self):
+        cols = self.cel['columns']
+        self.assertEqual(len(cols), 54)              # was 21 (one room on the usable 12 x 12)
+        self.assertEqual(len([q for q in cols if q['kind'] == 'spine']), 12)
+        per = Counter(q['bay'] for q in cols)
+        self.assertEqual(len(per), 7)
+        self.assertLessEqual(max(per.values()), 9)   # at most 9 double chests per golem
+        self.assertEqual(sorted(per), sorted(self.cel['golems']))
+
+    def test_every_copper_chest_has_a_drop(self):
+        for bay, g in self.cel['golems'].items():
+            cx, cy, cz = g['copper']
+            self.assertEqual(g['barrel'], (cx, 0, cz), bay)
+            self.assertEqual(self.name(cx, 0, cz), 'barrel')
+            f = self.w.get(cx, 1, cz)
+            self.assertEqual((f.name, f.props.get('wall')), ('item_frame', '-y'))
+            for y in range(cy + 1, 0):
+                b = self.w.get(cx, y, cz)
+                self.assertEqual((b.name, b.props.get('facing')), ('hopper', '-y'), (bay, y))
 
     def test_a_column_per_wood_with_a_frame_per_chest(self):
         cols = self.cel['columns']
-        self.assertEqual(len(cols), 21)
         for wood in self.b.m['woods']:
             mine = [q for q in cols if q['wood'] == wood]
             self.assertEqual(len(mine), 3, wood)
@@ -90,13 +122,14 @@ class TestLoggingHut(unittest.TestCase):
                 f = self.w.get(*q['frame'])
                 self.assertEqual(f.name, 'item_frame', q)
                 self.assertEqual(f.props.get('item'), q['item'])
+        for q in cols:                               # a frame per chest, spare ones empty
+            self.assertEqual(self.name(*q['frame']), 'item_frame', q)
         band = [q for q in cols if q['frame'][1] == self.cel['band']]
-        self.assertEqual(len(band), 14)              # two band frames per column
+        self.assertEqual(len(band), 14 * 2 + 12)     # two per wall column, one per spine chest
         for q in band:
-            self.assertEqual(self.name(q['frame'][0] + SIDE[self.w.get(*q['frame']).props['wall']][0],
-                                       q['frame'][1],
-                                       q['frame'][2] + SIDE[self.w.get(*q['frame']).props['wall']][1]),
-                             'polished_diorite')
+            dx, dz = SIDE[self.w.get(*q['frame']).props['wall']]
+            self.assertEqual(self.name(q['frame'][0] + dx, q['frame'][1], q['frame'][2] + dz),
+                             'polished_diorite', q)
 
     def test_double_chests_pair_up(self):
         # game rule: a chest joins ONE neighbour of the same kind and facing beside it
@@ -135,8 +168,9 @@ class TestLoggingHut(unittest.TestCase):
             b = self.w.get(x, self.B - 1, z)
             self.assertEqual(b.name, 'polished_diorite_stairs', (x, z))
             self.assertEqual(b.props.get('facing'), f)
-            dx, dz = SIDE[f]
-            self.assertEqual(self.name(x - dx, self.B, z - dz), 'deepslate_tiles')   # backs onto a pillar
+            dx, dz = SIDE[f]                         # it climbs onto the room's floor
+            self.assertEqual(self.name(x + dx, self.B - 1, z + dz), 'polished_deepslate')
+            self.assertIsNone(self.w.get(x + dx, self.B, z + dz))
 
     def test_stair_connects_main_level_and_basement(self):
         treads = self.info['treads']
@@ -175,14 +209,19 @@ class TestLoggingHut(unittest.TestCase):
         self.assertEqual(lan.name, 'lantern')        # a lantern over the foot
 
     def test_the_stair_is_behind_the_vestibule_wall(self):
+        # the flight and its foot are closed on every side but the iron door
+        treads = self.info['treads']
+        vest = {(x, z) for x, _, z in treads} | {self.cel['foot']}
         dx, dy, dz = self.cel['door']
-        rz0, rz1 = self.cel['room'][2:]
-        for z in range(rz0, rz1 + 1):
-            if z != dz:
+        for x, z in vest:
+            for sx, sz in SIDE.values():
+                q = (x + sx, z + sz)
+                if q in vest or q == (dx, dz):
+                    continue
                 for y in (self.B, self.B + 1):
-                    self.assertTrue(self.solid(dx, y, z), (dx, y, z))
-        for x, y, z in self.info['treads']:
-            self.assertLess(x, dx)
+                    if any(t[::2] == q for t in treads):
+                        continue
+                    self.assertTrue(self.solid(q[0], y, q[1]), (q, y))
 
     def _walk(self, start):
         """Cells (x, y_feet, z) a 1-high mob reaches from `start` (feet cell): 4-way
@@ -206,9 +245,9 @@ class TestLoggingHut(unittest.TestCase):
 
     def test_golems_reach_every_chest(self):
         g = self.cel['golems']
-        self.assertEqual(len(g), 2)
+        self.assertEqual(len(g), 7)
         golems = [p for p, b in self.w.blocks.items() if b.name == 'copper_golem']
-        self.assertEqual(len(golems), 2)
+        self.assertEqual(len(golems), 7)
         for bay, rec in g.items():
             self.assertEqual(self.name(*rec['copper']), 'copper_chest')
             self.assertEqual(self.name(*rec['golem']), 'copper_golem')
@@ -222,8 +261,9 @@ class TestLoggingHut(unittest.TestCase):
                 for x, z in q['cells'][:1]:
                     near = [(x + dx, yy, z + dz) for dx, dz in SIDE.values()
                             for yy in range(y - 2, y + 1)]
-                    self.assertTrue(any(p in walk for p in near), (bay, q['wood'], q['y']))
-            self.assertFalse(any(p[0] < self.cel['door'][0] for p in walk), 'golem left the room')
+                    self.assertTrue(any(p in walk for p in near), (bay, q['cells'], q['y']))
+            vest = {(x, z) for x, _, z in self.info['treads']} | {self.cel['foot']}
+            self.assertFalse(any((p[0], p[2]) in vest for p in walk), 'golem left the room')
 
     def test_main_level_is_living_and_work_space(self):
         names = {b.name for p, b in self.hut.items() if 0 <= p[1] <= 3}
