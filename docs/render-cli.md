@@ -183,3 +183,51 @@ Scenes are started with `python -m blockrender.tools.run_scene <scene.py>
 [args...]`, which is `python -m blockrender` for one scene plus
 `sys.argv = [scene, *args]`; it can be run by hand to reproduce one scene of
 a manifest.
+
+## Determinism
+
+The same scene gives byte-identical files in every run: PNGs and every export
+format, in any process, with any `PYTHONHASHSEED`, serial or parallel. The
+deploy workflow re-renders everything on each push, so an unchanged file
+means an unchanged design or tool, and a changed one is a real change.
+
+- **Textures** use one NumPy generator per texture, seeded with
+  `crc32(name)` (`blockrender/textures.py`, `rng_for`), never `hash()` or an
+  unseeded RNG. `World.replace` uses `random.Random(seed)` (default 0).
+- **PNGs** carry only `IHDR`, `IDAT` and `IEND` chunks: Pillow writes no
+  time or text metadata.
+- **NBT** (`.nbt`, `.litematic`) is gzip with `mtime=0`.
+- **`.litematic` times.** `TimeCreated` and `TimeModified` are
+  `SOURCE_DATE_EPOCH` (seconds, the reproducible-builds convention) times
+  1000 when that variable is set to an integer, else 0. They were the clock
+  before, which made every `.litematic` differ in every run. Litematica only
+  shows these times in its schematic browser; 0 reads as 1 January 1970.
+  `write_litematic(..., time_ms=...)` sets them explicitly.
+
+Measured by running each scene twice in separate processes
+(`PYTHONHASHSEED=1` and `12345`, then `7` and `99999` after the fix) and
+comparing SHA-256 and pixels; a third run with all scenes in parallel and
+`PYTHONHASHSEED=random` matched too. Python 3.13, Pillow 13.0, NumPy 2.5.
+
+| Scene | Outputs | Before | After |
+|---|---|---|---|
+| `scenes/examples/blocks_demo.py` | 3 PNG | identical | identical |
+| `scenes/modular-castle/logging_hut_scene.py` | 13 PNG | identical | identical |
+| `scenes/modular-castle/farmhouse_ranch/cottage_views.py` | 34 PNG (incl. comparison tiles) | identical | identical |
+| `scenes/cliff-dock/cliff_dock.py` | 7 PNG | identical | identical |
+| `scenes/cliff-dock/export_dock.py` | `.litematic`, `.nbt`, `_viewer.html`, placement | `.litematic` differs (time) | identical |
+| `scenes/modular-castle/logging_hut_export.py` | `.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html` | `.litematic` differs (time) | identical |
+| `scenes/modular-castle/farmhouse_ranch/cottage_export.py` | 2 designs: `.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, README | `.litematic` differs (time) | identical |
+
+In total 57 PNGs and 25 export files; all 57 PNGs were already identical, and
+the fix changed no pixel (before against after: 0 differing pixels) and no
+byte outside the two `.litematic` time fields.
+
+Bytes are only guaranteed for the same Python, Pillow and NumPy versions:
+another zlib or Pillow version may compress a PNG differently with the same
+pixels. Compare pixels, not bytes, across machines.
+
+`tests/test_determinism.py` renders and exports a small scene twice in
+separate processes with different `PYTHONHASHSEED` values and asserts
+identical bytes; `tests/test_render_cli.py` checks that a serial and a
+parallel run of the fixture blueprint give the same files and `index.json`.

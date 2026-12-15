@@ -44,15 +44,6 @@ def tree(d):
     return out
 
 
-def strip_bytes(obj):
-    """The index without export sizes."""
-    if isinstance(obj, dict):
-        return {k: strip_bytes(v) for k, v in obj.items() if k != 'bytes'}
-    if isinstance(obj, list):
-        return [strip_bytes(v) for v in obj]
-    return obj
-
-
 class FixtureCase(unittest.TestCase):
     """Each test gets its own copy of the fixture root, so out/ never collides."""
 
@@ -343,13 +334,11 @@ class TestDeterminismAndIncremental(FixtureCase):
         self.assertEqual(self.render('--all', '--jobs', '1', out=a)[0], 0)
         self.assertEqual(self.render('--all', '--jobs', '4', out=b)[0], 0)
         ta, tb = tree(a), tree(b)
-        self.assertEqual(set(ta), set(tb))
-        # .litematic files embed their creation time (render determinism is #31),
-        # so export sizes may differ by a byte; everything else must match.
-        self.assertEqual(strip_bytes(self.index(a)), strip_bytes(self.index(b)))
-        pngs = [p for p in ta if p.endswith('.png')]
-        self.assertTrue(pngs)
-        self.assertEqual({p: ta[p] for p in pngs}, {p: tb[p] for p in pngs})
+        self.assertTrue(any(p.endswith('.png') for p in ta))
+        self.assertTrue(any(p.endswith('.litematic') for p in ta))
+        # Renders and exports are byte-identical (docs/render-cli.md, Determinism).
+        self.assertEqual(ta, tb)
+        self.assertEqual(self.index(a), self.index(b))
 
     def test_partial_render_keeps_other_groups(self):
         self.assertEqual(self.render('--all')[0], 0)
