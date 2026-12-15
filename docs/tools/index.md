@@ -6,8 +6,10 @@ The tools that turn a Python scene into the pictures and files on this site.
 |---|---|
 | [blockrender library](blockrender.md) | `World`, views, `render`, labels, the coordinate system and the house style |
 | [Writing a scene](writing-a-scene.md) | How a scene file is laid out, run and checked |
+| [Adding a blueprint](adding-a-blueprint.md) | The steps from a new scene folder to its pages on this site |
 | [Blueprint manifest](blueprint-manifest.md) | `blueprint.toml`: how a blueprint lists its full renders, modules and variants |
 | [Render CLI](render-cli.md) | `python -m blockrender.tools render`: renders blueprints from their manifests |
+| [Site pages](site-pages.md) | How the Blueprints pages are generated from the manifests and renders |
 | [Exports](exports.md) | Litematica, structure block, OBJ and the browser 3D viewer |
 | [GitHub Actions](github-actions.md) | The reusable actions and workflows that render and publish the site |
 

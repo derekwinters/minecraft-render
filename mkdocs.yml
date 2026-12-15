@@ -72,6 +72,9 @@ markdown_extensions:
   - toc:
       permalink: true
 
+hooks:
+  - docs/hooks.py
+
 plugins:
   - search:
       lang: en
@@ -79,7 +82,8 @@ plugins:
   # blueprint.toml manifests (gen-files writes them, literate-nav turns the
   # generated blueprints/SUMMARY.md into the Blueprints nav section).
   - gen-files:
-      scripts: []
+      scripts:
+        - docs/gen_pages.py
   - literate-nav:
       nav_file: SUMMARY.md
   # Click a render to open it full size.
@@ -93,6 +97,8 @@ plugins:
 # The docs toolchain pins live next to the pages but are not a page.
 exclude_docs: |
   /requirements.txt
+  /gen_pages.py
+  /hooks.py
 
 # inventory.md is the modular castle's working index (plots, paste corners,
 # branches); it stays reachable by URL and search but is not a nav entry
@@ -107,8 +113,10 @@ nav:
       - tools/index.md
       - blockrender library: tools/blockrender.md
       - Writing a scene: tools/writing-a-scene.md
+      - Adding a blueprint: tools/adding-a-blueprint.md
       - Blueprint manifest: tools/blueprint-manifest.md
       - Render CLI: tools/render-cli.md
+      - Site pages: tools/site-pages.md
       - Exports: tools/exports.md
       - GitHub Actions: tools/github-actions.md
 

@@ -1,0 +1,333 @@
+"""Tests for the site page generator (blockrender/tools/site.py), spec docs/tools/site-pages.md.
+
+    python -m unittest discover -s tests
+
+The end-to-end case renders the fixture blueprint and runs `mkdocs build --strict`
+with and without renders; it is skipped when MkDocs is not installed.
+"""
+import importlib.util
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout, redirect_stderr
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+sys.path.insert(0, REPO)
+
+from blockrender import blueprint as B                               # noqa: E402
+from blockrender.tools import site as S                              # noqa: E402
+from blockrender.tools import render as R                            # noqa: E402
+
+FIXTURE_ROOT = os.path.join(HERE, 'fixtures', 'blueprints')
+REPO_URL = 'https://example.invalid/owner/repo'
+
+
+def read(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
+def write(path, text):
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+def quiet(fn, *a, **kw):
+    buf = io.StringIO()
+    with redirect_stdout(buf), redirect_stderr(buf):
+        return fn(*a, **kw)
+
+
+class RenderedFixture(unittest.TestCase):
+    """Render the fixture once (into a copy of the fixture root) for the class."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root = os.path.join(cls.tmp.name, 'root')
+        shutil.copytree(FIXTURE_ROOT, cls.root,
+                        ignore=shutil.ignore_patterns('out', '__pycache__'))
+        cls.renders = os.path.join(cls.tmp.name, 'renders')
+        code = quiet(R.render_blueprints, root=cls.root, out=cls.renders, jobs=2)
+        assert code == 0, 'fixture render failed'
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def gen(self, **kw):
+        kw.setdefault('repo_url', REPO_URL)
+        return S.generate(self.root, self.renders, **kw)
+
+
+class TestWithRenders(RenderedFixture):
+
+    def setUp(self):
+        self.pages = self.gen()
+        self.f = self.pages.files
+
+    def test_page_set(self):                                          # S1, S3
+        self.assertEqual(sorted(self.f), [
+            'blueprints/SUMMARY.md',
+            'blueprints/fixture-tiny/index.md',
+            'blueprints/fixture-tiny/stone-hut/index.md',
+            'blueprints/fixture-tiny/wood-hut/index.md',
+            'blueprints/index.md',
+        ])
+
+    def test_nav(self):                                               # S4
+        self.assertEqual(self.f['blueprints/SUMMARY.md'], '\n'.join([
+            '* [Blueprints](index.md)',
+            '* Fixture: tiny yard',
+            '    * [Overview](fixture-tiny/index.md)',
+            '    * [Stone hut](fixture-tiny/stone-hut/index.md)',
+            '    * [Wood hut](fixture-tiny/wood-hut/index.md)',
+        ]) + '\n')
+
+    def test_copies_are_the_used_files(self):                         # S3
+        self.assertEqual(sorted(self.pages.copies), [
+            'blueprints/fixture-tiny/stone-hut/fixture_stone_hut_iso.png',
+            'blueprints/fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png',
+            'blueprints/fixture-tiny/wood-hut/spruce/fixture_wood_hut_spruce_iso.png',
+            'blueprints/fixture-tiny/wood-hut/wood_hut.litematic',
+            'blueprints/fixture-tiny/wood-hut/wood_hut.nbt',
+            'blueprints/fixture-tiny/wood-hut/wood_hut_viewer.html',
+            'blueprints/fixture-tiny/yard/fixture_yard_iso.png',
+            'blueprints/fixture-tiny/yard/fixture_yard_top.png',
+        ])
+        for rel, src in self.pages.copies.items():
+            self.assertTrue(os.path.isfile(src), src)
+            self.assertTrue(src.startswith(self.renders), src)
+
+    def test_index_page(self):
+        p = self.f['blueprints/index.md']
+        self.assertIn('<a class="mr-card" href="fixture-tiny/">', p)
+        self.assertIn('src="fixture-tiny/yard/fixture_yard_iso.png"', p)   # blueprint hero
+        self.assertIn('Two one-block-high huts on a grass pad, for tests.', p)
+        self.assertIn('2 modules', p)
+        self.assertIn('../tools/adding-a-blueprint.md', p)
+        self.assertNotIn('Not rendered yet', p)
+
+    def test_overview(self):                                          # S5, S7
+        p = self.f['blueprints/fixture-tiny/index.md']
+        self.assertTrue(p.startswith('# Fixture: tiny yard\n'))
+        hero = p.index('class="mr-hero"')
+        prose = p.index('Prose for the blueprint overview page')
+        full = p.index('## Full render')
+        mods = p.index('## Modules')
+        self.assertLess(hero, prose)
+        self.assertLess(prose, full)
+        self.assertLess(full, mods)
+        self.assertNotIn('# Fixture: tiny yard\n\nProse', p)          # README H1 dropped
+        self.assertIn('![Isometric, from the front left](yard/fixture_yard_iso.png)', p)
+        self.assertIn('<figcaption>top</figcaption>', p)
+        self.assertIn('mr-gallery--wide', p)
+        self.assertIn('<a class="mr-card" href="stone-hut/">', p)
+        self.assertIn('src="wood-hut/fixture_wood_hut_oak_iso.png"', p)
+        self.assertIn('1 variant', p)
+        self.assertIn('3D viewer', p)
+
+    def test_module_page(self):                                       # S6
+        p = self.f['blueprints/fixture-tiny/wood-hut/index.md']
+        self.assertTrue(p.startswith('# Wood hut\n\nA plank hut, in oak and spruce.'))
+        self.assertIn('![Wood hut](fixture_wood_hut_oak_iso.png)', p)
+        self.assertIn('Prose for the wood hut module page', p)
+        self.assertIn('## Renders', p)
+        self.assertIn('<figcaption>iso</figcaption>', p)
+        self.assertIn('=== "Spruce"', p)
+        self.assertIn('    ![iso](spruce/fixture_wood_hut_spruce_iso.png)', p)
+        self.assertIn('[`wood_hut.litematic`](wood_hut.litematic){ download } | '
+                      'Litematica schematic |', p)
+        self.assertIn('[`wood_hut.nbt`](wood_hut.nbt){ download } | Structure block (NBT)', p)
+        self.assertIn('<iframe src="wood_hut_viewer.html"', p)
+        self.assertIn('[Open the 3D viewer full screen](wood_hut_viewer.html)', p)
+        s = self.f['blueprints/fixture-tiny/stone-hut/index.md']
+        self.assertNotIn('## Variants', s)
+        self.assertNotIn('## Downloads', s)
+        self.assertNotIn('iframe', s)
+
+    def test_footer(self):                                            # S9
+        idx = json.loads(read(os.path.join(self.renders, 'index.json')))
+        short = (idx['commit'] or 'unknown')[:7]
+        h = idx['blockrender_hash'].split(':', 1)[1][:12]
+        for path in ('blueprints/fixture-tiny/index.md',
+                     'blueprints/fixture-tiny/wood-hut/index.md'):
+            p = self.f[path]
+            m = re.search(r'Rendered from commit `([^`]+)` · blockrender `([^`]+)`', p)
+            self.assertIsNotNone(m, path)
+            self.assertTrue(m.group(1).startswith(short))
+            self.assertEqual(m.group(2), h)
+
+    def test_deterministic(self):                                     # S10
+        self.assertEqual(self.gen().files, self.f)
+
+    def test_directory_urls_off(self):                                # S3
+        p = self.gen(directory_urls=False).files['blueprints/index.md']
+        self.assertIn('href="fixture-tiny/index.html"', p)
+
+    def test_write(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.pages.write(d)
+            self.assertTrue(os.path.isfile(os.path.join(d, 'blueprints', 'SUMMARY.md')))
+            self.assertTrue(os.path.isfile(os.path.join(
+                d, 'blueprints', 'fixture-tiny', 'wood-hut', 'wood_hut_viewer.html')))
+
+
+class TestManifestChanges(RenderedFixture):
+    """Edits to a copy of the rendered fixture's manifest."""
+
+    def edit(self, old, new):
+        path = os.path.join(self.root, 'scenes', 'fixture-tiny', 'blueprint.toml')
+        text = read(path)
+        self.addCleanup(write, path, text)
+        write(path, text.replace(old, new) if old else text + new)
+
+    def test_new_module_gets_a_page(self):                            # S1, S2
+        self.edit(None, '\n[[module]]\nid = "well"\ntitle = "Well"\nsummary = "A well."\n'
+                        'scene = "yard.py"\noutputs = ["out/fixture_well_*.png"]\n')
+        f = self.gen().files
+        self.assertIn('    * [Well](fixture-tiny/well/index.md)', f['blueprints/SUMMARY.md'])
+        p = f['blueprints/fixture-tiny/well/index.md']
+        self.assertTrue(p.startswith('# Well\n'))
+        self.assertIn('Not rendered yet', p)                          # not in the index yet
+        self.assertIn('href="well/"', f['blueprints/fixture-tiny/index.md'])
+        self.assertIn('mr-card__placeholder', f['blueprints/fixture-tiny/index.md'])
+
+    def test_invalid_manifest_raises(self):                           # S11
+        self.edit('title = "Fixture: tiny yard"', 'titel = "typo"')
+        with self.assertRaises(B.ManifestError):
+            self.gen()
+
+    def test_problems_are_shown(self):                                # S8
+        src = os.path.join(self.renders, 'index.json')
+        idx = json.loads(read(src))
+        wood = idx['blueprints'][0]['modules'][1]
+        wood['status'] = 'incomplete'
+        wood['problems'] = ["outputs glob 'out/x_*.png' matched no file written by this run"]
+        with tempfile.TemporaryDirectory() as d:
+            for name in os.listdir(self.renders):
+                s = os.path.join(self.renders, name)
+                (shutil.copytree if os.path.isdir(s) else shutil.copy)(s, os.path.join(d, name))
+            write(os.path.join(d, 'index.json'), json.dumps(idx))
+            p = S.generate(self.root, d).files['blueprints/fixture-tiny/wood-hut/index.md']
+        self.assertIn('!!! warning "Wood hut: render incomplete"', p)
+        self.assertIn("matched no file", p)
+
+
+class TestWithoutRenders(unittest.TestCase):                          # S2
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.pages = S.generate(FIXTURE_ROOT, os.path.join(self.tmp.name, 'none'))
+
+    def test_pages_still_generated(self):
+        self.assertEqual(len(self.pages.files), 5)
+        self.assertEqual(self.pages.copies, {})
+
+    def test_placeholders(self):
+        f = self.pages.files
+        self.assertIn('Not rendered yet', f['blueprints/index.md'])
+        self.assertIn('Not rendered yet', f['blueprints/fixture-tiny/index.md'])
+        self.assertIn('Not rendered yet', f['blueprints/fixture-tiny/wood-hut/index.md'])
+        self.assertNotIn('Rendered from commit', f['blueprints/fixture-tiny/index.md'])
+        for page in f.values():
+            self.assertNotIn('.png', page)                            # no image links
+            self.assertNotIn('iframe', page)
+
+    def test_no_blueprints(self):
+        empty = os.path.join(self.tmp.name, 'empty')
+        os.makedirs(empty)
+        f = S.generate(empty, os.path.join(self.tmp.name, 'none')).files
+        self.assertIn('No blueprints yet', f['blueprints/index.md'])
+        self.assertEqual(f['blueprints/SUMMARY.md'], '* [Blueprints](index.md)\n')
+
+
+class TestHelpers(unittest.TestCase):
+
+    def test_resolve_inputs(self):
+        root, renders = S.resolve_inputs(environ={})
+        self.assertEqual(root, B.REPO_ROOT)
+        self.assertEqual(renders, os.path.join(B.REPO_ROOT, 'site-renders'))
+        root, renders = S.resolve_inputs(environ={S.ROOT_ENV: '/a', S.RENDERS_ENV: '/b'})
+        self.assertEqual((root, renders), ('/a', '/b'))
+        root, renders = S.resolve_inputs(environ={S.ROOT_ENV: '/a'})
+        self.assertEqual(renders, '/a/site-renders')
+
+    def test_prose_links(self):                                       # S7
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'scenes', 'x'))
+            with open(os.path.join(d, 'scenes', 'x', 'README.md'), 'w') as f:
+                f.write('# X\n\nSee [the plan](PLAN.md), [up](../y/A.md), '
+                        '[web](https://e.invalid/) and [here](#top).\n')
+            text = S.read_prose(d, 'scenes/x/README.md', REPO_URL)
+            self.assertFalse(text.startswith('# X'))
+            self.assertIn(f'[the plan]({REPO_URL}/blob/main/scenes/x/PLAN.md)', text)
+            self.assertIn(f'[up]({REPO_URL}/blob/main/scenes/y/A.md)', text)
+            self.assertIn('[web](https://e.invalid/)', text)
+            self.assertIn('[here](#top)', text)
+            self.assertIn('[the plan](PLAN.md)', S.read_prose(d, 'scenes/x/README.md', None))
+
+    def test_export_kind_and_size(self):
+        self.assertEqual(S.export_kind('a_viewer.html'), '3D viewer (opens in the browser)')
+        self.assertEqual(S.export_kind('a.zip', 'Bundle'), 'Bundle')
+        self.assertEqual(S.export_kind('a.zip'), 'ZIP')
+        self.assertEqual(S.size_text(512), '512 B')
+        self.assertEqual(S.size_text(2048), '2.0 KB')
+
+    def test_cli(self):
+        from blockrender.tools.__main__ import main
+        with tempfile.TemporaryDirectory() as d:
+            code = quiet(main, ['site', '--root', FIXTURE_ROOT, '--renders',
+                                os.path.join(d, 'none'), '--out', d])
+            self.assertEqual(code, 0)
+            self.assertTrue(os.path.isfile(os.path.join(d, 'blueprints', 'index.md')))
+
+
+@unittest.skipUnless(importlib.util.find_spec('mkdocs') and
+                     importlib.util.find_spec('mkdocs_gen_files') and
+                     importlib.util.find_spec('material'),
+                     'mkdocs and the docs toolchain (docs/requirements.txt) are not installed')
+class TestMkdocsBuild(RenderedFixture):
+    """Render fixture -> mkdocs build --strict, with and without renders."""
+
+    def build(self, renders):
+        site = os.path.join(self.tmp.name, 'site-' + os.path.basename(renders))
+        env = dict(os.environ, BLOCKRENDER_SITE_ROOT=self.root, BLOCKRENDER_RENDERS=renders,
+                   NO_MKDOCS_2_WARNING='1', DISABLE_MKDOCS_2_WARNING='true')
+        r = subprocess.run([sys.executable, '-m', 'mkdocs', 'build', '--strict', '-q',
+                            '-f', os.path.join(REPO, 'mkdocs.yml'), '-d', site],
+                           cwd=REPO, env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return site
+
+    def test_with_renders(self):
+        site = self.build(self.renders)
+        b = os.path.join(site, 'blueprints')
+        for rel in ('index.html', 'fixture-tiny/index.html', 'fixture-tiny/wood-hut/index.html',
+                    'fixture-tiny/wood-hut/wood_hut.litematic',
+                    'fixture-tiny/wood-hut/wood_hut_viewer.html',
+                    'fixture-tiny/yard/fixture_yard_iso.png'):
+            self.assertTrue(os.path.isfile(os.path.join(b, rel)), rel)
+        self.assertFalse(os.path.exists(os.path.join(b, 'SUMMARY')))
+        self.assertFalse(os.path.islink(os.path.join(b, 'fixture-tiny', 'yard',
+                                                     'fixture_yard_iso.png')))
+        html = read(os.path.join(b, 'fixture-tiny', 'index.html'))
+        self.assertIn('href="wood-hut/"', html)                       # nav + card
+        self.assertIn('Stone hut', html)
+
+    def test_without_renders(self):
+        site = self.build(os.path.join(self.tmp.name, 'none'))
+        html = read(os.path.join(site, 'blueprints', 'fixture-tiny', 'wood-hut', 'index.html'))
+        self.assertIn('Not rendered yet', html)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -37,17 +37,20 @@
 /* ---------------------------------------------------------------- gallery */
 .md-typeset .mr-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
   gap: var(--mr-gap);
   margin: 1em 0;
 }
 
 .md-typeset .mr-gallery--wide {
-  grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
 }
 
 .md-typeset .mr-gallery figure {
   margin: 0;
+  width: auto;          /* Material sizes figures to fit their content */
+  max-width: none;
+  align-items: stretch;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--md-default-fg-color--lightest);
@@ -57,9 +60,11 @@
 }
 
 .md-typeset .mr-gallery figure > a,
-.md-typeset .mr-gallery figure > p {
+.md-typeset .mr-gallery figure > p,
+.md-typeset .mr-gallery figure > p > a {
   margin: 0;
   display: block;
+  width: 100%;
 }
 
 .md-typeset .mr-gallery img {
@@ -86,6 +91,8 @@
   display: block;
   width: 100%;
   height: auto;
+  max-height: 75vh;
+  object-fit: contain;
   border-radius: var(--mr-radius);
   background: var(--mr-render-bg);
 }
@@ -148,4 +155,40 @@
 /* keep short code (file names, option names) in table cells on one line */
 .md-typeset td:not(:last-child) code {
   white-space: nowrap;
+}
+
+/* card without a render yet */
+.md-typeset .mr-card__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light);
+  background: var(--mr-render-bg);
+}
+
+.md-typeset .mr-card__chips {
+  padding: 0 0.7rem 0.4rem;
+}
+
+/* ---------------------------------------------------- 3D viewer and footer */
+.md-typeset .mr-viewer {
+  margin: 1em 0;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: var(--mr-radius);
+  overflow: hidden;
+  background: var(--mr-render-bg);
+}
+
+.md-typeset .mr-viewer iframe {
+  display: block;
+  width: 100%;
+  height: min(70vh, 36rem);
+  border: 0;
+}
+
+.md-typeset .mr-provenance {
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
 }
