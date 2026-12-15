@@ -15,7 +15,7 @@ from animal_pen_plan import (WALK_Y, USABLE, NOTCH, CURTAIN_W, CURTAIN_S,
                              FOODFARM, GATE_X, CHUNK_LZ, PLAN_SCALE, TOP,
                              in_box, rng)
 
-# ---- Relocating to ward 3 ---------------------------------------------------------------------------------
+# ---- Relocating the pens ---------------------------------------------------------------------------------
 # 1. Here: PLOT_ORIGIN_X / PLOT_ORIGIN_Z / PASTE_Y (ruler, captions and paste corner follow); PLOT_CHUNK_* derive.
 # 2. animal_pen_plan.py: USABLE, NOTCH, CURTAIN_W / CURTAIN_S, CORNER_TOWER / SEAM_TOWER, ARMORY / ENCHANT /
 #    KITCHEN / FOODFARM (neighbour context drawn by draw_context), GATE_X, CHUNK_LZ, TOP.
@@ -49,7 +49,7 @@ Z_MIN, Z_MAX = -6, 51       # drawn lz range (CHOSEN, as the current plan)
 CRAMMING = ('Cramming rule (maxEntityCramming 24): mobs sharing one block-sized volume take damage; every pen is far '
             'below it because each gets at least ~3 blocks (small mobs) or ~5+ blocks (large mobs) of floor.')
 
-# Start species: sheep, cows, chickens only. To add a species later (ward 3 expansion): one SPECIES entry, a feed
+# Start species: sheep, cows, chickens only. To add a species later (a later expansion): one SPECIES entry, a feed
 # line in pen_text, and a pen() call; the Layout code needs no other change.
 # species: name, breeding item, size class, min floor blocks per animal (CHOSEN, from the cramming rule), stand-in block
 SPECIES = {

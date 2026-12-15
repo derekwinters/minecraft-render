@@ -628,6 +628,7 @@ more open space. the stables can be relatively small."
 | Walk link | none (not wall-attached) |
 | Blocks | 374 (terrain and trees excluded; v9: 1,100): 82 stone bricks (all kinds), 20 cobblestone, 72 slate (60 stairs + 12 tiles), 22 spruce logs, 52 spruce planks, 22 smooth stone, 30 oak fence + 2 gates, 10 spruce fence + 7 gates, 6 cauldrons, 20 hay, 7 lanterns |
 | Vision | plots (3, 0) + (3, 1): range x 74..85, z 49..53; paddock fence x 74..85, z 28..48. `vision_stable.png` |
+| Settled ward | `wards/v10_ward.json` (Dec 2026): plots (0, 0) + (1, 0), the 1 x 2 row along the front curtain west of the gate court, the module turned a quarter turn anticlockwise (`"turn": 3`): range at the row's east end (x 49..53, z 26..37) backing onto the lane to the gate court, paddock gate onto the south lane, trough against the front curtain, the clear strip by the NW corner tower. The west / east / front words in the rows above are the module's own frame. `stable_spec.py`, `module_export.py stable` |
 
 ### Fountain plot, one plot (v9, `vision_modules.fountain_plot`)
 
