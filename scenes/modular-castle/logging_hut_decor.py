@@ -8,8 +8,8 @@ the door); it never moves a wall, opening or functional block, so it follows
 whatever layout the form draws.
 
 Every block it uses is a role of the building (buildings/logging_hut.json
-`roles`): frame_post, frame_plate, shutter, flower_pot_plant. A role left out
-switches that piece off.
+`roles`): frame_post, frame_plate, shutter, flower_pot_plant, front_path. A role
+left out switches that piece off.
 
 Frame: the module's (the same as the form's canvas, origin 0).
 """
@@ -102,3 +102,16 @@ def logging_hut(w, info, b):
     if plant:
         fx = info['front_door']
         flower_pots(w, [(fx - 1, g, z1 + 1), (fx + 1, g, z1 + 1)], plant)
+    path = _role(b, 'front_path')
+    if path:
+        front_path(w, info['front_door'], g - 1, z1 + 1, m['usable'][1], b.roles('paving'), path)
+
+
+def front_path(w, x, y, z0, z1, ground, block):
+    """A 1-wide walk from the front door (z0) out to the plot's lane (z1, the
+    last usable row), replacing only open ground (`ground` blocks with
+    nothing standing on them)."""
+    for z in range(z0, z1 + 1):
+        b = w.get(x, y, z)
+        if b is not None and b.name == ground and w.get(x, y + 1, z) is None:
+            w.put(x, y, z, block)

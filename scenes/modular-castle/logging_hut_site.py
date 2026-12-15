@@ -53,7 +53,9 @@ def build(variant=None):
     before = dict(w.blocks)
     info = b.form.build(c, b.m, style.p)
     hut = set(changed(w, before))
-    style.weather(w)
+    cellar = {p: b for p, b in w.blocks.items() if p[1] <= -2}
+    style.weather(w)                               # weathering is for the hut above grade:
+    w.blocks.update(cellar)                        # the storage cellar stays plain stone (as the ward's)
     before = dict(w.blocks)
     logging_hut_decor.logging_hut(w, info, b)      # warm trim: frame, shutters, pots (roles)
     hut |= set(changed(w, before))
