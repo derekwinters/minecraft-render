@@ -72,7 +72,9 @@ surface is at y = N has its blocks at y = N-1.
 The docs site (MkDocs Material, sources in `docs/`) has the Blueprints and the
 full tool reference. Build it locally with
 `pip install -r docs/requirements.txt` and `mkdocs serve`
-(`mkdocs build --strict` is the check).
+(`mkdocs build --strict` is the check). The Blueprints pages are generated
+from the manifests and the renders in `site-renders/`; run
+`python -m blockrender.tools render --all` first to see the pictures.
 
 - [blockrender library](docs/tools/blockrender.md): `World` helpers and
   block properties, views and `render(...)` options, labels, the house
@@ -80,10 +82,14 @@ full tool reference. Build it locally with
 - [Writing a scene](docs/tools/writing-a-scene.md): a sample scene, the rules
   for constants, output names and checking renders, sharing code between
   scenes.
+- [Adding a blueprint](docs/tools/adding-a-blueprint.md): from a scene
+  folder to its pages on the site.
 - [Blueprint manifest](docs/tools/blueprint-manifest.md): the
   `blueprint.toml` spec.
 - [Render CLI](docs/tools/render-cli.md): rendering blueprints from their
   manifests, `index.json`, determinism.
+- [Site pages](docs/tools/site-pages.md): how the Blueprints pages are
+  generated from the manifests and `index.json`.
 - [Exports](docs/tools/exports.md): Litematica, structure block, OBJ, block
   snapshot and the browser 3D viewer.
 - [GitHub Actions](docs/tools/github-actions.md): the reusable actions and
@@ -95,13 +101,14 @@ blockrender/       world.py  textures.py  palette.py  shapes.py  render.py  __ma
                    export.py  states.py  nbt.py  viewer.html   (3D export)
                    blueprint.py   (blueprint.toml loader: list / check)
 blockrender/tools/ render.py (render CLI: python -m blockrender.tools render),
-                   run_scene.py
-tests/             unit tests (exporters, manifest loader, render CLI); fixtures/ holds a
+                   site.py (Blueprints pages for the docs site), run_scene.py
+tests/             unit tests (exporters, manifest loader, render CLI, site pages); fixtures/ holds a
                    tiny test blueprint
 scenes/examples/   blocks_demo.py
 scenes/<blueprint>/  one folder per blueprint, with its blueprint.toml
 out/               rendered PNGs (git-ignored)
 site-renders/      render CLI output and index.json (git-ignored)
-docs/              docs site pages (tools/, blueprints/), mkdocs.yml at the root
+docs/              docs site pages (tools/), gen_pages.py (generates blueprints/),
+                   hooks.py; mkdocs.yml at the root
 site/              built docs site (git-ignored)
 ```

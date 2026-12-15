@@ -160,7 +160,9 @@ class TestFixtureRender(FixtureCase):
         wood = self.group('wood-hut')
         self.assertEqual(wood['readme'], 'scenes/fixture-tiny/WOOD_HUT.md')
         self.assertEqual([i['caption'] for i in wood['images']], ['iso'])
-        exp, = wood['exports']
+        exp, nbt, viewer = wood['exports']
+        self.assertEqual(nbt['file'], 'wood_hut.nbt')
+        self.assertEqual(viewer['file'], 'wood_hut_viewer.html')
         self.assertEqual(exp['path'], 'fixture-tiny/wood-hut/wood_hut.litematic')
         self.assertEqual(exp['caption'], 'Litematica schematic')
         self.assertGreater(exp['bytes'], 0)

@@ -32,7 +32,11 @@ title = "Wood hut"
 summary = "A plank hut, in oak and spruce."
 scene = [{ path = "wood_hut.py", args = ["--all"], env = { FIXTURE = "1" } }]
 outputs = ["out/fixture_wood_hut_oak_*.png"]
-exports = [{ glob = "out/fixture_wood_hut/*.litematic", caption = "Litematica schematic" }]
+exports = [
+  { glob = "out/fixture_wood_hut/*.litematic", caption = "Litematica schematic" },
+  "out/fixture_wood_hut/*.nbt",
+  "out/fixture_wood_hut/*_viewer.html",
+]
 readme = "WOOD_HUT.md"
 
 [[module.variants]]

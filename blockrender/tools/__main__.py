@@ -2,11 +2,13 @@
 
 Commands:
     render   render blueprints from their manifests (docs/tools/render-cli.md)
+    site     write the generated Blueprints pages (docs/tools/site-pages.md)
 """
 import sys
 
 COMMANDS = {
     'render': 'blockrender.tools.render',
+    'site': 'blockrender.tools.site',
 }
 
 

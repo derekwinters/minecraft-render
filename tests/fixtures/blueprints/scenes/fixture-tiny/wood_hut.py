@@ -1,10 +1,10 @@
-"""Fixture wood hut in oak and spruce, plus a Litematica export (test fixture).
+"""Fixture wood hut in oak and spruce, plus Litematica, structure block and viewer exports (test fixture).
 
     python -m blockrender tests/fixtures/blueprints/scenes/fixture-tiny/wood_hut.py
     (the manifest runs it with --all)
 
     out/fixture_wood_hut_<wood>_iso.png   one per wood
-    out/fixture_wood_hut/wood_hut.litematic
+    out/fixture_wood_hut/wood_hut.litematic, .nbt and _viewer.html
 """
 import sys
 
@@ -26,7 +26,7 @@ def main(argv):
     woods = WOODS if '--all' in argv else WOODS[:1]
     for wood in woods:
         render(build(wood), iso('front-left'), f'out/fixture_wood_hut_{wood}_iso.png', scale=SCALE)
-    export(build('oak'), 'out/fixture_wood_hut/wood_hut', ('litematic',), quiet=True)
+    export(build('oak'), 'out/fixture_wood_hut/wood_hut', ('litematic', 'nbt', 'html'), quiet=True)
 
 
 if __name__ == '__main__':
