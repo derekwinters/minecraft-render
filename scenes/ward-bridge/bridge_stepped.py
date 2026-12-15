@@ -6,13 +6,14 @@
     out/ward_bridge_short_stepped_front.png  short span, stepped deck, front elevation
     out/ward_bridge_long_stepped_iso.png     long span, stepped deck, from downstream left
     out/ward_bridge_long_stepped_front.png   long span, stepped deck, front elevation
-    out/ward_bridge_short_stepped_walk.png   short span cutaway (front parapet removed): the steps
-    out/ward_bridge_long_stepped_walk.png    long span cutaway (front parapet removed): the steps
+    out/ward_bridge_short_stepped_walk.png   short span cutaway (front parapet removed): the slab steps
+    out/ward_bridge_long_stepped_walk.png    long span cutaway (front parapet removed): the slab steps
 
 The same bridges as bridge_concept.py built with build(..., deck='stepped'):
-the walk climbs in one-block steps (stone-brick stairs, andesite stairs at the
-kerbs) from the banks to STEP_RISE_SHORT / STEP_RISE_LONG over the crown, the
-crenellated parapet and cornice step with it, and each arch rises with the deck
+the walk climbs in half-block slab steps (a row of stone-brick slabs, andesite
+slabs at the kerbs, then a full block, then a slab, ...) from the banks to
+STEP_RISE_SHORT / STEP_RISE_LONG over the crown, the crenellated parapet and
+cornice step with it one full block at a time, and each arch rises with the deck
 (STEP_SPANDREL). All dimensions are the named constants in bridge.py.
 """
 import os
@@ -39,19 +40,24 @@ def _sub(info, w):
     rises = ', '.join(str(r) for r in info['rises'])
     return (f'{len(w.blocks)} blocks with terrain; {info["span"]} clear, {n} arch{"es" if n > 1 else ""} '
             f'(rise {rises}); stepped deck: walking level y={lo} at the banks up to y={hi} '
-            f'(+{hi - lo}) in one-block steps; water surface y={B.WATER_SURFACE}; all dimensions ESTIMATE')
+            f'(+{hi - lo}) in half-block slab steps; water surface y={B.WATER_SURFACE}; all dimensions ESTIMATE')
 
 
-def _steps(info):
-    """[(x of the stair column, walking level below it, toward)] along the deck."""
+def _slabs(info, up=True):
+    """x of the slab (half-step) columns on the rising (left) or falling (right) side."""
+    walk, slab = info['walk'], info['slab']
+    xs = [x for x in sorted(walk) if slab[x]]
+    mid = sum(info['wing']) / 2
+    return [x for x in xs if (x < mid) == up]
+
+
+def _rises(info, up=True):
+    """x of the full-block columns one block above their bank-side neighbour
+    (where the parapet and cornice step), on the rising or falling side."""
     walk = info['walk']
-    out = []
-    for x in sorted(walk)[:-1]:
-        if walk[x + 1] > walk[x]:
-            out.append((x, walk[x], '+x'))
-        elif walk[x + 1] < walk[x]:
-            out.append((x + 1, walk[x + 1], '-x'))
-    return out
+    if up:
+        return [x for x in sorted(walk) if x - 1 in walk and walk[x] > walk[x - 1]]
+    return [x for x in sorted(walk) if x + 1 in walk and walk[x] > walk[x + 1]]
 
 
 def _crown(info, k):
@@ -63,20 +69,19 @@ def short_labels(info, front=False):
     xa, xb = info['wing']
     walk = info['walk']
     s0, s1 = info['spans'][0]
-    up = [s for s in _steps(info) if s[2] == '+x']
-    down = [s for s in _steps(info) if s[2] == '-x']
+    up, down = _rises(info), _slabs(info, up=False)
     mx, cy = _crown(info, 0)
     top = max(walk.values())
     lab = [
         L(f'Bank end: level with the bank, y={walk[xa]}', (xa + 0.5, walk[xa] + 3.5, 0.5), 'left'),
-        L('Parapet steps up one block beside each stair', (up[0][0] + 0.5, walk[up[0][0]] + 1.5, 0), 'left'),
-        L('Cornice steps with the deck', (up[1][0] + 0.5, walk[up[1][0]] - 0.5, -1), 'left'),
+        L('Parapet steps up one block per full-block rise', (up[1] + 0.5, walk[up[1]] + 0.5, 0), 'left'),
+        L('Cornice steps with the deck', (up[0] + 0.5, walk[up[0]] - 0.5, -1), 'left'),
         L(f'Keystone; arch rise {info["rises"][0]} (the arch rises with the deck)', (mx, cy + 0.5, 0), 'right'),
         L(f'Crown level y={top}, +{top - walk[xa]} over the banks', (mx + 1.5, top + 1.5, 0), 'right'),
         L('Arch ring: polished diorite voussoirs', (s1 + 0.5, S + info['profiles'][0][-1] + 0.5, 0), 'right'),
     ]
     if front:
-        lab.append(L('Step down to the bank (riser behind the parapet)', (down[-1][0] + 0.5, walk[down[-1][0]] + 1.5, 0), 'right'))
+        lab.append(L('Slab ramp down to the bank (behind the parapet)', (down[-1] + 0.5, walk[down[-1]] + 1.5, 0), 'right'))
         lab.append(L(f'Water surface y={B.WATER_SURFACE}', (mx, B.WATER_SURFACE, -2), 'right'))
     else:
         lab.append(L('Bank slopes 1:1 to the water', (xb + 1.5, B.DECK_TOP - 3, -5), 'right'))
@@ -88,9 +93,7 @@ def long_labels(info, front=False):
     walk = info['walk']
     (p0, p1), (q0, q1) = info['piers']
     pm, qm = (p0 + p1) / 2 + 0.5, (q0 + q1) / 2 + 0.5
-    steps = _steps(info)
-    up = [s for s in steps if s[2] == '+x']
-    down = [s for s in steps if s[2] == '-x']
+    up, down = _rises(info), _rises(info, up=False)
     ax, ay = _crown(info, 0)
     bx, by = _crown(info, 1)
     top = max(walk.values())
@@ -101,16 +104,16 @@ def long_labels(info, front=False):
     if front:
         return [
             L(f'Bank end level with the bank, y={walk[xa]}', (xa + 0.5, walk[xa] + 3.5, 0.5), 'left'),
-            L('Parapet and cornice step one block at each stair', (up[0][0] + 0.5, walk[up[0][0]] + 1.5, 0), 'left'),
+            L('Parapet and cornice step one block per full-block rise', (up[0] + 0.5, walk[up[0]] + 0.5, 0), 'left'),
             side,
             L(f'Cutwater nose, cap y={B.CUTWATER_TOP}', (pm, B.CUTWATER_TOP + 0.5, -1.5), 'left'),
             centre, rings, refuge,
-            L('Steps down to the right bank', (down[1][0] + 0.5, walk[down[1][0]] + 1.5, 0), 'right'),
+            L('Slab ramp down to the right bank', (down[-1] + 0.5, walk[down[-1]] + 1.5, 0), 'right'),
             L(f'Water surface y={B.WATER_SURFACE}', (bx + 2, B.WATER_SURFACE - 1, -2), 'right'),
         ]
     return [
         L(f'Bank end level with the bank, y={walk[xa]}', (xa + 0.5, walk[xa] + 3.5, 0.5), 'left'),
-        L('Parapet steps up beside each stair', (up[1][0] + 0.5, walk[up[1][0]] + 1.5, 0), 'left'),
+        L('Parapet steps up one block per full-block rise', (up[1] + 0.5, walk[up[1]] + 0.5, 0), 'left'),
         side,
         centre, rings, refuge,
         L('Wingwall and abutment', (xb - 2.5, B.DECK_TOP - 2.5, 0), 'right'),
@@ -118,21 +121,22 @@ def long_labels(info, front=False):
 
 
 def walk_labels(info):
-    """Cutaway (front parapet removed): the walk and its steps."""
+    """Cutaway (front parapet removed): the walk and its slab half-steps."""
     xa, xb = info['wing']
     walk = info['walk']
-    steps = _steps(info)
-    up = [s for s in steps if s[2] == '+x']
-    down = [s for s in steps if s[2] == '-x']
+    sl, sr = _slabs(info), _slabs(info, up=False)
+    up = _rises(info)
     top = max(walk.values())
-    xt = [x for x in sorted(walk) if walk[x] == top]
+    xt = [x for x in sorted(walk) if walk[x] == top and not info['slab'][x]]
     lab = [
         L(f'Bank end, walk y={walk[xa]}', (xa + 1.5, walk[xa], 2.5), 'left'),
-        L('Step: stone-brick stairs across the walk', (up[0][0] + 0.5, up[0][1] + 0.5, 2.5), 'left'),
-        L('Andesite stairs on the kerbs', (up[1][0] + 0.5, up[1][1] + 0.5, 1.5), 'left'),
-        L('Back parapet steps beside each stair', (up[-1][0] + 0.5, up[-1][1] + 1.5, W - 1), 'left'),
+        L('Half-step: a row of stone-brick slabs across the walk', (sl[0] + 0.5, walk[sl[0]] + 0.5, 2.5), 'left'),
+
+        L('Full block: the walk one up, then the next slab', (up[0] + 0.5, walk[up[0]], 2.5), 'left'),
+        L('Back parapet steps one block per full-block rise', (up[-1] + 0.5, walk[up[-1]] + 0.5, W - 1), 'left'),
         L(f'Level walk over the crown, y={top}', ((xt[0] + xt[-1]) / 2 + 0.5, top, 2.5), 'right'),
-        L('Steps down to the far bank', (down[-1][0] + 0.5, down[-1][1] + 0.5, 2.5), 'right'),
+        L('Slab half-steps down to the far bank', (sr[-1] + 0.5, walk[sr[-1]] + 0.5, 2.5), 'right'),
+        L('Polished andesite slabs on the kerbs', (sr[0] + 0.5, walk[sr[0]] + 0.5, W - 1.5), 'right'),
     ]
     if info['piers']:
         q0, q1 = info['piers'][1]
@@ -147,7 +151,7 @@ def main():
     sub = _sub(info, w)
     render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/ward_bridge_short_stepped_iso.png',
            style=style, scale=SC_SHORT,
-           title='Ward stone bridge, short span, stepped deck: the walk climbs to the crown', note=sub,
+           title='Ward stone bridge, short span, stepped deck: slab half-steps up to the crown', note=sub,
            labels=short_labels(info))
     render(w, ortho('front'), f'{OUT}/ward_bridge_short_stepped_front.png', style=style, scale=SC_SHORT_FRONT,
            ruler=True, grid=True, ruler_vfmt=yfmt, ruler_vtitle='in-game Y', clip={'z': (-1, None)},
@@ -155,14 +159,14 @@ def main():
            labels=short_labels(info, front=True))
     render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH_WALK), f'{OUT}/ward_bridge_short_stepped_walk.png',
            style=style, scale=SC_SHORT, clip={'z': (WALK_CUT, None)},
-           title='Short span, stepped deck: cutaway with the front parapet removed, showing the steps', note=sub,
+           title='Short span, stepped deck: cutaway with the front parapet removed, showing the slab steps', note=sub,
            labels=walk_labels(info))
     # --- long span ----------------------------------------------------------
     w, info = B.build(B.LONG_ARCHES, deck=DECK)
     sub = _sub(info, w)
     render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/ward_bridge_long_stepped_iso.png',
            style=style, scale=SC_LONG,
-           title='Ward stone bridge, long span, stepped deck: three levels up to the centre arch', note=sub,
+           title='Ward stone bridge, long span, stepped deck: slab half-steps up to the centre arch', note=sub,
            labels=long_labels(info))
     render(w, ortho('front'), f'{OUT}/ward_bridge_long_stepped_front.png', style=style, scale=SC_LONG_FRONT,
            ruler=True, grid=True, ruler_vfmt=yfmt, ruler_vtitle='in-game Y', clip={'z': (-B.NOSE, None)},
@@ -170,7 +174,7 @@ def main():
            labels=long_labels(info, front=True))
     render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH_WALK), f'{OUT}/ward_bridge_long_stepped_walk.png',
            style=style, scale=SC_LONG, clip={'z': (WALK_CUT, None)},
-           title='Long span, stepped deck: cutaway with the front parapet removed, showing the steps', note=sub,
+           title='Long span, stepped deck: cutaway with the front parapet removed, showing the slab steps', note=sub,
            labels=walk_labels(info))
 
 

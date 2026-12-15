@@ -9,9 +9,10 @@ brick second accent, chiseled keystones, cobblestone foot). Two spans:
            refuge in the parapet over each pier
 
 Deck: flat at walking level y=69 by default (DECK_STYLE), or stepped
-(build(..., deck='stepped')): the walk climbs in one-block steps from the banks
-to STEP_RISE_SHORT / STEP_RISE_LONG over the crown, the parapet and cornice step
-with it, and the arches rise with the deck.
+(build(..., deck='stepped')): the walk climbs in half-block slab steps (a row of
+bottom slabs, then a full block, then a slab, ...) from the banks to
+STEP_RISE_SHORT / STEP_RISE_LONG over the crown, the parapet and cornice step
+with it one full block at a time, and the arches rise with the deck.
 
 Frame (the repo's): x runs along the bridge, left bank -> right bank, seen
 from downstream; y is up; z runs INTO the build across the deck, z = 0 the
@@ -61,13 +62,15 @@ END_POST_H = 3          # ESTIMATE: taller bank-end gateposts (cobble, wall, dio
 
 # ---------------------------------------------------------------- deck style
 DECK_STYLE = 'flat'     # ESTIMATE (proposal): 'flat' = walking level y=69 end to end (the default);
-                        # 'stepped' = the walk climbs in one-block steps (stone-brick stairs) from
-                        # the banks to a level over the crown; pass build(..., deck='stepped')
+                        # 'stepped' = the walk climbs in half-block slab steps (stone-brick slabs,
+                        # andesite slabs at the kerbs) from the banks to a level over the crown;
+                        # pass build(..., deck='stepped'). USER: all bridge slopes are slabs, not stairs
 STEP_RISE_SHORT = 2     # ESTIMATE: stepped deck, short span: +2 over the arch (walking level y=71)
 STEP_RISE_LONG = 3      # ESTIMATE: stepped deck, long span: +3 over the centre arch and both
-                        # piers (y=72), +2 over most of each side arch
+                        # piers (y=72), +2 over each side arch's crown (+1 to +2.5 along it)
 STEP_LANDING = 2        # ESTIMATE: level columns at each bank end (gatepost row + one) before the
-                        # first step; the steps follow a parabolic hump between the landings
+                        # parabolic hump starts; its first half-step rounds to 0, so the first
+                        # slab sits on the 4th column in from each end
 STEP_SPANDREL = 1       # ESTIMATE: an arch under a raised deck rises by (deck level at its crown
                         # - STEP_SPANDREL), so its spandrel is this many courses thicker than flat
 
@@ -93,7 +96,7 @@ GULLY_FLOOR = WATER_SURFACE - 1   # COUNT: the gully floor's top block sits wher
 ROLES = {                # ESTIMATE: terrain and deck roles added to the greymantle style
     'soil': 'dirt', 'rock': 'stone', 'bed': 'gravel', 'grass': 'grass_block',
     'road': 'dirt_path', 'deck_kerb': 'polished_andesite',
-    'deck_kerb_stairs': 'polished_andesite_stairs',
+    'deck_slab': 'stone_brick_slab', 'deck_kerb_slab': 'polished_andesite_slab',
 }
 
 
@@ -135,10 +138,12 @@ def step_rise(arches):
 
 
 def deck_levels(span, piers, deck=DECK_STYLE, rise=None):
-    """Walking level above DECK_TOP for each deck column x (wing end to wing
-    end). 'flat': 0 everywhere. 'stepped': a parabolic hump of `rise` between
-    STEP_LANDING level columns at each bank end, rounded to whole blocks, level
-    across each pier (for the refuge) and never dipping toward the middle."""
+    """Walking level above DECK_TOP in HALF blocks for each deck column x (wing
+    end to wing end): even = a full-block column, odd = a bottom slab on top.
+    'flat': 0 everywhere. 'stepped': a parabolic hump of `rise` blocks between
+    STEP_LANDING level columns at each bank end, rounded to half blocks, level
+    across each pier at a whole block (for the refuge), never more than one
+    half-step between neighbours and never dipping toward the middle."""
     xa, xb = -APPROACH, span + APPROACH - 1
     lv = {x: 0 for x in range(xa, xb + 1)}
     if deck == 'flat':
@@ -149,11 +154,19 @@ def deck_levels(span, piers, deck=DECK_STYLE, rise=None):
     c, a = (lo + hi) / 2, (hi - lo) / 2
     for x in lv:
         t = min(1.0, abs(x - c) / a)
-        lv[x] = int(rise * (1 - t * t) + 0.5)
-    for (p0, p1) in piers:                     # a refuge needs a level pier top
+        lv[x] = int(2 * rise * (1 - t * t) + 0.5)
+    for (p0, p1) in piers:                     # a refuge needs a level, full-block pier top
         top = max(lv[x] for x in range(p0, p1 + 1))
+        top += top % 2
         for x in range(p0, p1 + 1):
             lv[x] = top
+    changed = True                             # at most one half-step between neighbours
+    while changed:
+        changed = False
+        for x in lv:
+            for n in (x - 1, x + 1):
+                if n in lv and lv[x] < lv[n] - 1:
+                    lv[x], changed = lv[n] - 1, True
     xs = sorted(lv)                            # running max from each end: no dips
     mid = (xa + xb) / 2
     for seq in ([x for x in xs if x <= mid], [x for x in reversed(xs) if x > mid]):
@@ -214,19 +227,22 @@ def _post(c, x, z, y=DECK_TOP):
 
 def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None):
     """One bridge on Canvas c. arches: clear widths, left to right; deck: 'flat'
-    or 'stepped' (rise: the stepped deck's levels, default step_rise(arches)).
-    Returns info for labels: spans, piers, span, profiles, arch rises, walking
-    level and parapet base per x, post positions."""
+    or 'stepped' (rise: the stepped deck's rise in blocks, default
+    step_rise(arches)). Returns info for labels: spans, piers, span, profiles,
+    arch rises, per x the full-block level `walk` (paving at walk-1), `slab`
+    (a bottom slab on top) and `level` (the walking surface, walk + 0.5 on a
+    slab), the parapet base, post positions."""
     spans, piers, span = layout(arches)
     xa, xb = -APPROACH, span + APPROACH - 1          # wing ends, deck x range
     body = range(0, DECK_W)
     lv = deck_levels(span, piers, deck, step_rise(arches) if rise is None else rise)
-    walk = {x: DECK_TOP + v for x, v in lv.items()}  # walking level per column (paving at walk-1)
-    # parapet base: one up on the low column of each step, beside the stair
-    para = {x: max(walk[n] for n in (x - 1, x, x + 1) if n in walk) for x in walk}
-    for x in walk:
-        if x + 1 in walk:
-            assert abs(walk[x + 1] - walk[x]) <= 1, 'deck steps must be one block'
+    walk = {x: DECK_TOP + v // 2 for x, v in lv.items()}   # full-block level (paving at walk-1)
+    slab = {x: v % 2 == 1 for x, v in lv.items()}          # a bottom slab on top of the paving
+    level = {x: walk[x] + (0.5 if slab[x] else 0) for x in walk}   # the walking surface
+    para = dict(walk)                                      # parapet base: steps per full block
+    for x in lv:
+        if x + 1 in lv:
+            assert abs(lv[x + 1] - lv[x]) <= 1, 'deck steps must be half a block'
 
     # solid masonry: abutments + wingwalls + spandrels + piers, waterline to deck
     # (under the arches only from the springing line up, so the water or the
@@ -238,7 +254,7 @@ def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None):
     # cut the arches; under a raised deck an arch rises with it (STEP_SPANDREL)
     profiles, rises = [], []
     for (s0, s1) in spans:
-        crown = min(lv[s0 + (s1 - s0) // 2], lv[s0 + (s1 - s0 + 1) // 2])
+        crown = min(lv[s0 + (s1 - s0) // 2], lv[s0 + (s1 - s0 + 1) // 2]) // 2
         rises.append(ARCH_RISE + max(0, crown - STEP_SPANDREL))
         prof = arch_profile(s1 - s0 + 1, rises[-1])
         profiles.append(prof)
@@ -303,13 +319,11 @@ def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None):
     for x in range(xa, xb + 1):
         for z in range(1, DECK_W - 1):
             c.put(x, walk[x] - 1, z, 'deck_kerb' if z in kerb else 'pave')
-    # steps: a stair across the walk on the low column of each rise (kerbs in andesite)
-    for x in range(xa, xb):
-        if walk[x + 1] != walk[x]:
-            lo, toward = (x, '+x') if walk[x + 1] > walk[x] else (x + 1, '-x')
+    # half-steps: a row of bottom slabs across the walk on each odd column (andesite kerbs)
+    for x in range(xa, xb + 1):
+        if slab[x]:
             for z in range(1, DECK_W - 1):
-                c.put(lo, walk[lo], z, 'deck_kerb_stairs' if z in kerb else 'trim_stairs',
-                      facing=toward)
+                c.put(x, walk[x], z, 'deck_kerb_slab' if z in kerb else 'deck_slab', half='bottom')
     # cornice: upside-down trim stairs one out from each face on the deck row, under the
     # parapet (one row above the arch crowns, so the keystones stay in view)
     for side in (-1, 1):
@@ -319,7 +333,8 @@ def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None):
             if c.get(x, walk[x] - 1, zc) is None:
                 c.put(x, walk[x] - 1, zc, 'trim_stairs', facing=_in(side), half='top')
     # crenellated parapet (the curtain wall's), both faces; on a stepped deck one
-    # run per parapet level, the merlon rhythm kept across the steps
+    # run per full-block level (beside a slab it starts at the slab's base), the
+    # merlon rhythm kept across the steps
     phase = (-xa) % 2 if PARAPET_PHASE is None else PARAPET_PHASE
     runs, x0 = [], xa
     for x in range(xa, xb + 1):
@@ -330,9 +345,6 @@ def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None):
     for side in (-1, 1):
         zf = _zface(side)
         for xs, y in runs:
-            for x in xs:
-                if y > walk[x]:                    # beside a stair: wall under the raised run
-                    c.fill(x, walk[x], zf, x, y - 1, zf, 'wall')
             P.parapet(c, xs, y, zf, phase=phase)
         # bank-end gateposts with lanterns
         for x in (xa, xb):
@@ -370,7 +382,8 @@ def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None):
                 if c.get(x, y - 2, z2) is None:
                     c.put(x, y - 2, z2, 'trim_stairs', facing=_in(side), half='top')
     return dict(spans=spans, piers=piers, span=span, profiles=profiles, rises=rises,
-                posts=posts, wing=(xa, xb), deck=deck, walk=walk, parapet=para)
+                posts=posts, wing=(xa, xb), deck=deck, walk=walk, slab=slab, level=level,
+                parapet=para)
 
 
 def _weather(c, xa, xb, piers, ytop=DECK_TOP):

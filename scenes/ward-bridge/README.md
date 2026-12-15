@@ -40,15 +40,21 @@ run back into the banks from x = -1 and x = SPAN.
   first nose row rises to the deck as a pilaster and the parapet steps out over
   it into a refuge bay with a lantern post, on corbels.
 - **Deck style**: flat (the default, `DECK_STYLE = 'flat'`) or stepped
-  (`build(arches, deck='stepped')`). The stepped walk stays level with the bank
-  for 2 columns at each end (gatepost + one), then climbs in one-block steps
-  along a parabolic hump to +2 over the short span's arch (y=71) or +3 over the
-  long span's centre arch and both piers (y=72; +2 over most of each side arch).
-  Each rise is a row of stone-brick stairs across the walk (polished andesite
-  stairs on the kerbs), on the low column. The crenellated parapet steps up one
-  block beside each stair (the merlon rhythm carries across the steps), the
-  cornice steps with the deck, and the deck is kept level across each pier so
-  the refuges sit on a flat top. The arches rise with the deck, by its level at
+  (`build(arches, deck='stepped')`). All slopes are slabs, not stairs (as on
+  the castle entrance in-game). The stepped walk stays level with the bank for
+  3 columns at each end (gatepost + two), then climbs in half-block steps along
+  a parabolic hump to +2 over the short span's arch (y=71) or +3 over the long
+  span's centre arch and both piers (y=72; +2 over each side arch's crown). A
+  half-step is a row of bottom stone-brick slabs across the walk (polished
+  andesite slabs on the kerbs) on top of the column's paving; the next column up
+  is a full block. Neighbouring columns differ by at most half a block. Short
+  span, bank to crown: level, slab, full, slab, slab, full (+2). Long span:
+  level, slab, slab, full, full, slab, slab, slab, full, full, full, slab, slab,
+  full (+3) at the first pier. The crenellated parapet and the cornice step one
+  full block where the full-block level changes (beside a slab the parapet
+  starts at the slab's base; the merlon rhythm carries across the steps), and
+  the deck is kept level across each pier at a whole block so the refuges sit
+  on a flat top. The arches rise with the deck, by its level at
   the crown less `STEP_SPANDREL` (1): short arch rise 5, long arches 5, 6, 5, so
   the spandrel over each crown is one course thicker than on the flat deck.
 - **Over land**: the same bridge works unchanged over a dry gully or road
@@ -88,4 +94,4 @@ long_iso, long_front, long_plan.
 `python -m blockrender scenes/ward-bridge/bridge_stepped.py` writes the stepped
 deck variant: short_stepped_iso, short_stepped_front, short_stepped_walk,
 long_stepped_iso, long_stepped_front, long_stepped_walk (`_walk` is a cutaway
-with the front parapet removed, so the steps on the walk show).
+with the front parapet removed, so the slab steps on the walk show).
