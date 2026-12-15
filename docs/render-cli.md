@@ -1,0 +1,185 @@
+# Render CLI (`python -m blockrender.tools render`)
+
+One command renders blueprints from their manifests
+([blueprint-manifest.md](blueprint-manifest.md)) and collects the images and
+3D exports into a fixed folder layout with an `index.json`. The docs site and
+the CI workflows read only that layout, so this is the tool they wrap.
+
+```
+python -m blockrender.tools render --all                       # every blueprint
+python -m blockrender.tools render --blueprint modular-castle  # one blueprint
+python -m blockrender.tools render --blueprint modular-castle --module logging-hut
+python -m blockrender.tools render --all --jobs 4 --out site-renders --keep-going
+python -m blockrender.tools render --root tests/fixtures/blueprints --all --out /tmp/r
+```
+
+`python -m blockrender <scene.py>` is unchanged; this CLI is an addition.
+
+## Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--all` | | Render every blueprint (`scenes/*/blueprint.toml`). |
+| `--blueprint SLUG` | | Render this blueprint; repeat for several. |
+| `--module ID` | all | Only these render or module ids (repeatable) in the selected blueprints. Variants come with their module. |
+| `--jobs N` | CPU count | Scenes run at the same time. `--jobs 1` runs them one after another. |
+| `--out DIR` | `<root>/site-renders` | Output folder (git-ignored by default). Relative to the current directory when given. |
+| `--root DIR` | the repo root | The folder that holds `scenes/` (tests use the fixture root). |
+| `--keep-going` | off | Run every scene even after one fails. |
+| `--clean` | off | Delete the whole output folder first, so nothing from an earlier run is kept. |
+
+One of `--all` or `--blueprint` is required.
+
+## Requirements
+
+- R1. **Each scene runs once.** The scenes of the selected groups are
+  de-duplicated across all blueprints by (path, args, env), so a scene shared
+  by a full render and several modules runs once.
+- R2. **Same contract as `python -m blockrender`.** A scene runs in its own
+  Python process with the root as working directory, `out/` created, the repo
+  on `PYTHONPATH`, `sys.argv = [scene, *args]` and the manifest's `env` added
+  to the environment. A crash in one scene does not stop the others.
+- R3. **Parallel.** Up to `--jobs` scenes run at once. Files are collected
+  only after every scene has finished, so a parallel and a serial run give the
+  same files and the same `index.json`.
+- R4. **Logs.** Each scene's stdout and stderr go to
+  `<out>/_logs/<scene path with / as __>.log` (plus a short hash when the
+  scene has args or env). The log starts with the command line and ends with
+  the exit code.
+- R5. **Fresh files only.** Before running, the tool records the modification
+  time of every file under `<root>/out/`. Only files that are new or changed
+  after that count as outputs of this run. A file left by an earlier run that
+  matches a glob is ignored (and reported as stale), so a scene that stopped
+  writing a file is caught.
+- R6. **Layout.** For each selected group the folder `<out>/<blueprint>/<id>/`
+  is deleted and refilled with the files its `outputs` and `exports` globs
+  matched; a variant's files go to `<out>/<blueprint>/<module>/<variant>/`.
+  Files are copied flat by base name (an `.obj` and its `.mtl` stay side by
+  side). Two matched files with the same base name in one folder is a problem.
+- R7. **Missing outputs and failures are reported per module.** A failed scene
+  (non-zero exit) marks every group that uses it `failed`. An `outputs` or
+  `exports` glob that matched no fresh file marks the group (or variant)
+  `incomplete`. Each problem is listed under its group in the summary and in
+  `index.json`. Files that were found are still collected.
+- R8. **Stopping early.** Without `--keep-going`, no new scene starts after
+  the first failure (running scenes finish). Groups whose scenes never ran are
+  `skipped`: their folders and earlier `index.json` entries are left alone.
+- R9. **Duplicate claims warn.** A file matched by more than one group or
+  variant is a warning (globs should not overlap). When the claimants are
+  rendered by different scenes the warning says so: two scenes writing one
+  file at the same time can clobber each other.
+- R10. **Exit status.** `0` when every selected scene succeeded and every glob
+  matched; `1` when any scene failed, any glob matched nothing or anything was
+  skipped; `2` for usage or manifest errors (nothing is rendered).
+- R11. **Incremental index.** `index.json` lists every blueprint that has a
+  manifest now. Groups rendered in this run get fresh entries; groups rendered
+  by an earlier run into the same `--out` (and whose folder still exists) keep
+  their earlier entry, with the commit and library hash that produced them.
+  Blueprints and groups that no longer exist in the manifests are dropped
+  (and so are their folders). `--clean` starts from nothing.
+
+## `index.json`
+
+Paths are relative to the output folder with `/` separators. Titles,
+summaries and order always come from the current manifests.
+
+```json
+{
+  "schema": 1,
+  "commit": "b8fee90...",
+  "dirty": false,
+  "blockrender_hash": "sha256:4c1f...",
+  "warnings": ["..."],
+  "blueprints": [
+    {
+      "slug": "fixture-tiny",
+      "title": "Fixture: tiny yard",
+      "summary": "...",
+      "order": 900,
+      "dir": "scenes/fixture-tiny",
+      "readme": "scenes/fixture-tiny/README.md",
+      "hero": "fixture-tiny/yard/fixture_yard_iso.png",
+      "renders": [ GROUP, ... ],
+      "modules": [ GROUP, ... ]
+    }
+  ]
+}
+```
+
+A `GROUP` (render or module):
+
+```json
+{
+  "kind": "module",
+  "id": "wood-hut",
+  "title": "Wood hut",
+  "summary": "...",
+  "readme": "scenes/fixture-tiny/WOOD_HUT.md",
+  "status": "ok",
+  "problems": [],
+  "commit": "b8fee90...",
+  "blockrender_hash": "sha256:4c1f...",
+  "scenes": ["scenes/fixture-tiny/wood_hut.py --all"],
+  "logs": ["_logs/scenes__fixture-tiny__wood_hut.py-1a2b3c4d.log"],
+  "hero": "fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png",
+  "images": [
+    {"path": "fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png",
+     "file": "fixture_wood_hut_oak_iso.png", "source": "out/fixture_wood_hut_oak_iso.png",
+     "view": "iso", "caption": "iso", "width": 1600, "height": 1200}
+  ],
+  "exports": [
+    {"path": "fixture-tiny/wood-hut/wood_hut.litematic", "file": "wood_hut.litematic",
+     "source": "out/fixture_wood_hut/wood_hut.litematic",
+     "caption": "Litematica schematic", "bytes": 1234}
+  ],
+  "variants": [
+    {"id": "spruce", "title": "Spruce", "summary": "...", "status": "ok", "problems": [],
+     "hero": "...", "images": [...], "exports": [...]}
+  ]
+}
+```
+
+- `status` is `ok`, `incomplete` (a glob matched nothing), `failed` (a scene
+  failed) or `skipped` (only when no earlier entry exists).
+- `scenes` lists the group's scenes as `path args...`; `logs` the matching log
+  files of the run that produced the entry.
+- `commit` is `git rev-parse HEAD` of the root (`null` outside git) and
+  `dirty` is true when the work tree had uncommitted changes.
+  `blockrender_hash` is a SHA-256 over the relative path and bytes of every
+  file in `blockrender/` (`__pycache__` and `*.pyc` excluded), so the site can
+  show which library version drew each render.
+- **Images** are the files matched by `outputs`; `width` and `height` are read
+  with Pillow (`null` when the file is not an image). **Exports** are the
+  files matched by `exports`, with their size in `bytes`.
+- **View and caption.** `view` is derived from the file name: the base name
+  without extension, minus the glob's literal prefix (`logging_hut_*.png`
+  gives `plan basement` for `logging_hut_plan_basement.png`). For a glob
+  without wildcards the prefix is the part up to and including the group id
+  (`ward_plan.png` in group `ward` gives `plan`), else the whole name.
+  Underscores become spaces. `caption` is the manifest's caption when the
+  output entry has one, else the view. Exports get a `caption` the same way
+  (no `view`).
+- **Heroes.** A group's or variant's `hero` is the first image whose file
+  name matches the manifest's `hero` (a name or pattern), else its first
+  image. The blueprint's `hero` resolves `"<id>/<name>"` the same way in that
+  group, else it is the first image of the first full render. A `hero` that
+  matches no image is a warning and falls back to the first image.
+- `warnings` lists duplicate claims, stale files and heroes that matched
+  nothing.
+
+## Python API
+
+```python
+from blockrender.tools.render import render_blueprints
+
+code = render_blueprints(root=None, out='site-renders', blueprints=['fixture-tiny'],
+                         modules=None, jobs=4, keep_going=False, clean=False)
+```
+
+`blueprints=None` renders every blueprint and `modules=None` every group.
+It returns the exit status (R10) and prints the same summary as the CLI.
+
+Scenes are started with `python -m blockrender.tools.run_scene <scene.py>
+[args...]`, which is `python -m blockrender` for one scene plus
+`sys.argv = [scene, *args]`; it can be run by hand to reproduce one scene of
+a manifest.

@@ -27,6 +27,10 @@ Renders go to `out/`, which is ignored by git. PNGs are never committed.
   `blueprint.toml` manifest (spec: `docs/blueprint-manifest.md`; validate
   with `python -m blockrender.blueprint check`), next to the library (`blockrender/`), the
   generic examples (`scenes/examples/`) and the docs.
+- Render blueprints from their manifests with
+  `python -m blockrender.tools render --all` (or `--blueprint SLUG`): every
+  render, module and variant lands in `site-renders/<blueprint>/<module>/`
+  with an `index.json` (spec: `docs/render-cli.md`).
 - All changes go on a branch and reach `main` through a pull request.
 - Blueprint-specific helpers (material role palettes, shared builders) stay
   in the blueprint's folder. Only genuinely generic code moves into
@@ -201,9 +205,12 @@ the helpers there (`bricks`, `tiles`, `bordered`, `blobs`, `draw_mask`,
 blockrender/       world.py  textures.py  palette.py  shapes.py  render.py  __main__.py
                    export.py  states.py  nbt.py  viewer.html   (3D export)
                    blueprint.py   (blueprint.toml loader: list / check)
-tests/             unit tests (exporters, manifest loader); fixtures/ holds a
+blockrender/tools/ render.py (render CLI: python -m blockrender.tools render),
+                   run_scene.py
+tests/             unit tests (exporters, manifest loader, render CLI); fixtures/ holds a
                    tiny test blueprint
 scenes/examples/   blocks_demo.py
 scenes/<blueprint>/  one folder per blueprint, with its blueprint.toml
 out/               rendered PNGs (git-ignored)
+site-renders/      render CLI output and index.json (git-ignored)
 ```

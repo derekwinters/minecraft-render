@@ -1,0 +1,27 @@
+"""python -m blockrender.tools <command> [options]
+
+Commands:
+    render   render blueprints from their manifests (docs/render-cli.md)
+"""
+import sys
+
+COMMANDS = {
+    'render': 'blockrender.tools.render',
+}
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if not argv or argv[0] in ('-h', '--help'):
+        print(__doc__)
+        return 0 if argv else 2
+    cmd, rest = argv[0], argv[1:]
+    if cmd not in COMMANDS:
+        print(f'unknown command {cmd!r}\n{__doc__}', file=sys.stderr)
+        return 2
+    import importlib
+    return importlib.import_module(COMMANDS[cmd]).main(rest)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
