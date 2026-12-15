@@ -1,0 +1,98 @@
+name: CI
+
+# Pull request gate. No branch filter, so stacked pull requests (based on
+# another feature branch) are checked too.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # docs 'true' so the end-to-end site test (render + mkdocs build) runs
+      # instead of being skipped.
+      - uses: ./.github/actions/setup-blockrender
+        with:
+          docs: 'true'
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  blueprints:
+    name: Blueprint manifests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-blockrender
+      - name: Check every blueprint.toml
+        run: python -m blockrender.blueprint check
+      - name: Check the fixture blueprint
+        run: python -m blockrender.blueprint --root tests/fixtures/blueprints check
+
+  render-smoke:
+    name: Render smoke test
+    uses: ./.github/workflows/render.yml
+    with:
+      root: tests/fixtures/blueprints
+      blueprints: all
+      artifact-name: fixture-renders
+      retention-days: 3
+
+  docs:
+    name: Docs build (strict)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-blockrender
+        with:
+          docs: 'true'
+      # The real site without renders: every blueprint page builds with its
+      # "not rendered yet" note. The full render is the deploy workflow's job.
+      - uses: ./.github/actions/build-docs
+        with:
+          strict: 'true'
+
+  docs-smoke:
+    name: Docs build from fixture renders
+    needs: render-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-blockrender
+        with:
+          docs: 'true'
+      # The same chain the deploy workflow uses: download the render artifact,
+      # then build the pages from its index.json.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.render-smoke.outputs.artifact-name }}
+          path: ${{ runner.temp }}/fixture-renders
+      - uses: ./.github/actions/build-docs
+        with:
+          root: tests/fixtures/blueprints
+          renders: ${{ runner.temp }}/fixture-renders
+          site-dir: ${{ runner.temp }}/fixture-site
+          strict: 'true'

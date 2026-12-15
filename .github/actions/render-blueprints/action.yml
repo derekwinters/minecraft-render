@@ -1,0 +1,139 @@
+name: Render blueprints
+description: >-
+  Render blueprints from their blueprint.toml manifests with the render CLI
+  (python -m blockrender.tools render) into a folder with an index.json, and
+  optionally upload that folder as a workflow artifact. Run setup-blockrender
+  first.
+inputs:
+  blueprints:
+    description: "Space-separated blueprint slugs, or 'all' for every blueprint"
+    required: false
+    default: all
+  modules:
+    description: Space-separated render or module ids to limit the render to (empty renders every group)
+    required: false
+    default: ''
+  root:
+    description: Folder that holds scenes/, relative to the workspace (the fixture root is tests/fixtures/blueprints)
+    required: false
+    default: .
+  out:
+    description: Output folder, relative to the workspace or absolute
+    required: false
+    default: site-renders
+  jobs:
+    description: Scenes to run at once (empty uses the CPU count)
+    required: false
+    default: ''
+  keep-going:
+    description: "'true' to run every scene even after one fails"
+    required: false
+    default: 'false'
+  clean:
+    description: "'true' to delete the output folder before rendering"
+    required: false
+    default: 'false'
+  fail-on-error:
+    description: "'true' to fail the step when the render CLI exits non-zero (after the artifact upload); 'false' to only report it in the status output"
+    required: false
+    default: 'true'
+  artifact-name:
+    description: Name of the workflow artifact to upload the output folder as (empty skips the upload)
+    required: false
+    default: ''
+  retention-days:
+    description: Days to keep the uploaded artifact (0 uses the repository default)
+    required: false
+    default: '7'
+outputs:
+  out:
+    description: Absolute path of the output folder (holds index.json)
+    value: ${{ steps.render.outputs.out }}
+  status:
+    description: "ok (exit 0), problems (exit 1: a scene failed, a glob matched nothing or a group was skipped) or error (exit 2: usage or manifest error)"
+    value: ${{ steps.render.outputs.status }}
+  exit-code:
+    description: Exit code of the render CLI
+    value: ${{ steps.render.outputs.exit-code }}
+  artifact-id:
+    description: ID of the uploaded artifact (empty when nothing was uploaded)
+    value: ${{ steps.upload.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+    - name: Render
+      id: render
+      shell: bash
+      env:
+        BLUEPRINTS: ${{ inputs.blueprints }}
+        MODULES: ${{ inputs.modules }}
+        ROOT: ${{ inputs.root }}
+        OUT: ${{ inputs.out }}
+        JOBS: ${{ inputs.jobs }}
+        KEEP_GOING: ${{ inputs.keep-going }}
+        CLEAN: ${{ inputs.clean }}
+      run: |
+        set -u
+        # Reproducible exports: .litematic times come from SOURCE_DATE_EPOCH
+        # (docs/tools/render-cli.md, Determinism). Use the commit time unless
+        # the caller set it.
+        if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct 2>/dev/null || echo 0)"
+        fi
+        export SOURCE_DATE_EPOCH
+        echo "SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH"
+
+        out="$(realpath -m "$OUT")"
+        echo "out=$out" >> "$GITHUB_OUTPUT"
+
+        args=(--root "$ROOT" --out "$out")
+        if [ -z "${BLUEPRINTS// /}" ] || [ "$BLUEPRINTS" = all ]; then
+          args+=(--all)
+        else
+          for b in $BLUEPRINTS; do args+=(--blueprint "$b"); done
+        fi
+        for m in $MODULES; do args+=(--module "$m"); done
+        if [ -n "$JOBS" ]; then args+=(--jobs "$JOBS"); fi
+        if [ "$KEEP_GOING" = true ]; then args+=(--keep-going); fi
+        if [ "$CLEAN" = true ]; then args+=(--clean); fi
+
+        echo "python -m blockrender.tools render ${args[*]}"
+        set +e
+        python -m blockrender.tools render "${args[@]}"
+        code=$?
+        set -e
+        case "$code" in
+          0) status=ok ;;
+          1) status=problems ;;
+          *) status=error ;;
+        esac
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+        {
+          echo "### Render: $status (exit $code)"
+          echo
+          echo "Output: \`$out\`"
+        } >> "$GITHUB_STEP_SUMMARY"
+        if [ "$code" -ne 0 ]; then
+          echo "::warning::render CLI exited $code ($status); see the render summary above and the scene logs in $out/_logs"
+        fi
+
+    - name: Upload renders
+      id: upload
+      if: ${{ always() && inputs.artifact-name != '' && steps.render.outputs.out != '' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.render.outputs.out }}
+        retention-days: ${{ inputs.retention-days }}
+        if-no-files-found: warn
+
+    - name: Fail on render problems
+      if: ${{ inputs.fail-on-error == 'true' && steps.render.outputs.exit-code != '0' }}
+      shell: bash
+      env:
+        CODE: ${{ steps.render.outputs.exit-code }}
+        STATUS: ${{ steps.render.outputs.status }}
+      run: |
+        echo "::error::render CLI exited $CODE ($STATUS)"
+        exit 1
