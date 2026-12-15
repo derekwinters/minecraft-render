@@ -14,8 +14,9 @@ python -m blockrender.blueprint check           # validate; exit 1 on any proble
 python -m blockrender.blueprint --root DIR check   # another root (tests, fixtures)
 ```
 
-Folders in `scenes/` without a `blueprint.toml` (for example
-`scenes/examples/` before it gets one) are ignored.
+Folders in `scenes/` without a `blueprint.toml` are ignored. The repo's
+manifests: `scenes/modular-castle/`, `scenes/cliff-dock/` and the tiny
+`scenes/examples/` (the one CI renders on every pull request).
 
 ## Words
 

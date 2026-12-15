@@ -13,10 +13,11 @@ Use this repo's `blockrender` library for every Minecraft build render instead o
 - The user's standing preference: delegate development work in the repo to a development or implementation agent rather than editing directly, and pass it CLAUDE.md's conventions.
 
 ## Repo workflow
-- `main` holds only the library and generic examples (`scenes/examples/`).
-- Each build has its own branch `build/<build-name>` and its own pull request into main. Its scenes live in `scenes/<build-name>/`, with a README (as-built numbers, decisions, open estimates) and, where the build has one, DESIGN_NOTES.md (principles, preferences, rejected ideas). Read both before working on a build.
-- To continue a build, check out its branch. To start a new one, branch from main and open a new PR.
-- Never commit rendered PNGs; `out/` is git-ignored. Re-render with `python -m blockrender scenes/<build-name>/<scene>.py`.
+- A complete design is a **blueprint**, each building in it a **module**, and a material or colour alternative of a module a **variant** ("kit" only names code helpers such as `castlekit`).
+- Every blueprint lives on `main` in `scenes/<blueprint>/`, described by a `blueprint.toml` manifest (docs/tools/blueprint-manifest.md), next to the library and the generic examples (`scenes/examples/`). Its folder has a README (as-built numbers, decisions, open estimates) and, where it has one, DESIGN_NOTES.md (principles, preferences, rejected ideas). Read both before working on a blueprint.
+- All work goes on a branch with its own pull request into main (Conventional Commit title, squash merge); never push to main directly.
+- A new module or variant also needs an entry in the blueprint's `blueprint.toml` (`[[module]]` or `[[module.variants]]`: its scene, the PNGs it writes and its 3D exports), so the docs site shows it. A new blueprint needs a new `scenes/<blueprint>/blueprint.toml`. Check with `python -m blockrender.blueprint check` and render it with `python -m blockrender.tools render --blueprint <slug>` (docs/tools/render-cli.md).
+- Never commit rendered PNGs; `out/` is git-ignored. Re-render with `python -m blockrender scenes/<blueprint>/<scene>.py`.
 - Never put Claude session links or claude.ai URLs in commits, PR bodies or docs.
 
 ## Faithfulness

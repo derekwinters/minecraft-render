@@ -55,6 +55,16 @@ jobs:
       artifact-name: fixture-renders
       retention-days: 3
 
+  # The real repo's smallest blueprint (scenes/examples), so a scene or
+  # library change that breaks a real render fails the PR, in seconds.
+  render-examples:
+    name: Render smoke test (examples)
+    uses: ./.github/workflows/render.yml
+    with:
+      blueprints: examples
+      artifact-name: example-renders
+      retention-days: 3
+
   docs:
     name: Docs build (strict)
     runs-on: ubuntu-latest

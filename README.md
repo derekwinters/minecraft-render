@@ -105,7 +105,7 @@ blockrender/tools/ render.py (render CLI: python -m blockrender.tools render),
                    site.py (Blueprints pages for the docs site), run_scene.py
 tests/             unit tests (exporters, manifest loader, render CLI, site pages); fixtures/ holds a
                    tiny test blueprint
-scenes/examples/   blocks_demo.py
+scenes/examples/   blocks_demo.py and a tiny blueprint.toml (the CI render smoke test)
 scenes/<blueprint>/  one folder per blueprint, with its blueprint.toml
 out/               rendered PNGs (git-ignored)
 site-renders/      render CLI output and index.json (git-ignored)

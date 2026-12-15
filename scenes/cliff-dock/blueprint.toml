@@ -1,0 +1,36 @@
+# The cliffside dock and boathouse: a standalone build in the greymantle style, on a
+# small cliff in front of the castle. One scene renders everything; the full render
+# shows the whole site and the one module holds the detail views and the 3D files.
+# Spec: docs/tools/blueprint-manifest.md.
+title = "Cliff Dock"
+summary = "A four-slip dock at the foot of a 7-high cliff, a stairway cut into the face and a boathouse with a hoist on top."
+order = 20
+hero = "site/cliff_dock_iso_water.png"
+
+[[render]]
+id = "site"
+title = "The whole dock"
+scene = "cliff_dock.py"
+outputs = [
+  { glob = "out/cliff_dock_iso_water.png", caption = "From the water side (front-left)" },
+  { glob = "out/cliff_dock_iso_land.png", caption = "From the clifftop (back-left)" },
+  { glob = "out/cliff_dock_front.png", caption = "Front elevation from the water, in-game Y" },
+]
+
+[[module]]
+id = "dock-and-boathouse"
+title = "Dock and boathouse"
+summary = "The slips and finger piers, the stairway down the cliff face and the boathouse with its hoist."
+scene = ["cliff_dock.py", "export_dock.py"]
+outputs = [
+  { glob = "out/cliff_dock_plan_dock.png", caption = "Plan at dock level" },
+  { glob = "out/cliff_dock_plan_top.png", caption = "Clifftop plan: boathouse floor, stair notch, hoist" },
+  { glob = "out/cliff_dock_section_stair.png", caption = "Section along the stairway" },
+  { glob = "out/cliff_dock_cutaway_boathouse.png", caption = "The boathouse cut open at its ridge line" },
+]
+hero = "cliff_dock_cutaway_boathouse.png"
+exports = [
+  "out/cliff_dock/cliff_dock.litematic",
+  "out/cliff_dock/cliff_dock_viewer.html",
+  "out/cliff_dock/cliff_dock_placement.txt",
+]

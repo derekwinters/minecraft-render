@@ -5,11 +5,6 @@ front of the castle, a little away from it. Built in the `greymantle` style of
 the modular castle (roles, Canvas and parts from `scenes/modular-castle/castlekit`,
 nothing in that folder changed).
 
-Branch `build/cliff-dock`, based on the modular-castle tooling branch (PR 6,
-`claude/project-thread-bqcnw0`): it has the layered tooling, the greymantle
-style, the 3D exporter and the responsive viewer, without the later
-single-building additions.
-
 ## Layout (x left to right along the cliff face seen from the water, y up, z into the cliff)
 
 - z = 0 is the cliff-face plane, negative z is the water. The stairway descends toward +x.

@@ -28,6 +28,7 @@ the same branch when a new commit arrives.
 | Unit tests | `python -m unittest discover -s tests` with the docs toolchain installed, so the end-to-end site test runs too |
 | Blueprint manifests | `python -m blockrender.blueprint check` on the repository and on the fixture root |
 | Render smoke test | Calls `render.yml` on the fixture blueprint (`tests/fixtures/blueprints`) and uploads `fixture-renders` |
+| Render smoke test (examples) | Calls `render.yml` on the repository's `examples` blueprint (`scenes/examples/`, seconds) and uploads `example-renders`, so a library change that breaks a real scene fails the PR |
 | Docs build (strict) | `mkdocs build --strict` of the real site, without renders (every blueprint page shows "not rendered yet") |
 | Docs build from fixture renders | Downloads `fixture-renders` and builds the site from the fixture blueprint and its renders with `--strict`: the same chain the deploy workflow uses |
 
