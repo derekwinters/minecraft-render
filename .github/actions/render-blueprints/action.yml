@@ -68,7 +68,7 @@ runs:
         BLUEPRINTS: ${{ inputs.blueprints }}
         MODULES: ${{ inputs.modules }}
         ROOT: ${{ inputs.root }}
-        OUT: ${{ inputs.out }}
+        OUT_DIR: ${{ inputs.out }}
         JOBS: ${{ inputs.jobs }}
         KEEP_GOING: ${{ inputs.keep-going }}
         CLEAN: ${{ inputs.clean }}
@@ -83,7 +83,7 @@ runs:
         export SOURCE_DATE_EPOCH
         echo "SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH"
 
-        out="$(realpath -m "$OUT")"
+        out="$(realpath -m "$OUT_DIR")"
         echo "out=$out" >> "$GITHUB_OUTPUT"
 
         args=(--root "$ROOT" --out "$out")
