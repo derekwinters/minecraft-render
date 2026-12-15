@@ -54,30 +54,43 @@ walking surface is y = 7.
 
 ## Stepped deck (`deck_profile='stepped'`)
 
-The multi-level walkway of the pale oak bridge, which the user liked, in the
-dwarven materials (the default `'flat'` is unchanged). The deck climbs in
-one-row steps from bank level to `STEP_RISE_SHORT` (2) over the crown of the
-single arch, or `STEP_RISE_LONG` (3) over the middle of the piered bridge.
-`bridge.deck_levels(span, profile)` gives the rise per x; it follows the
-pale oak bridge's profile logic (a camber rounded to whole rows, never
-dipping toward the middle) with two changes: the steps stay inside the clear
-span, so the landings and gate towers stay at bank level, and each pier is
-flat at its highest level, so no step lands on a pier's lantern post.
+The multi-level walkway of the pale oak bridge, which the user liked, built
+as a slab ramp in the dwarven materials (the default `'flat'` is unchanged).
+The user chose slabs for every bridge slope (as on the ward 1 castle
+entrance): each step rises half a block, full block, bottom slab, full block
+one row higher, and so on, at most one half step per block along the
+bridge. The deck climbs from bank level to `STEP_RISE_SHORT` (2) over the
+crown of the single arch, or `STEP_RISE_LONG` (3) over the middle of the
+piered bridge; both rises fit in the spans. `bridge.deck_levels(span,
+profile)` gives the rise per x in half rows: the pale oak bridge's camber
+rounded to half rows, never dipping toward the middle, with these rules:
+the ramp stays inside the clear span, so the landings and gate towers stay
+at bank level; no x is higher than its distance from the nearer bank in
+half rows; each pier is level at its highest level, so no step lands on a
+pier's lantern post, and the cells toward the bank are raised where a pier
+would otherwise leave a step of more than half a row. If a span is too short
+for the full rise, the ramp tops out lower.
 
-| Span | Rise per x across the clear span |
+Rise per x across the clear span, in half rows (2 = one block):
+
+| Span | Rise per x (half rows) |
 |---|---|
-| Short (11) | `0 1 1 2 2 2 2 2 1 1 0` |
-| Long (43) | `0 0 1 1 1 1 2 2 2 2 2` on the left arch, 3 over both piers and the middle arch, mirrored on the right arch |
+| Short (11) | `0 1 2 3 4 4 4 3 2 1 0` |
+| Long (43) | `0 1 1 2 2 3 3 3 4 4 5` on the left arch, 6 over both piers and the middle arch (x = 11 .. 31), mirrored on the right arch |
 
-- **Steps**: a stair on the low cell of each step, the deck pattern kept:
-  deepslate tile stairs, polished deepslate stairs on the border, polished
-  granite stairs on the checker line.
+- **Ramp**: on a half-row cell a bottom slab sits on the full deck block,
+  the deck pattern kept: deepslate tile slabs, polished deepslate slabs on
+  the border, and brick slabs on the checker line (the library has no
+  polished granite slab; brick is the nearest colour, see below).
 - **Below the deck**: the spandrel fill, the pier fill, the corbels and the
-  polished tuff ledge all rise with the deck, so nothing opens under it.
-- **Parapets**: the solid row and merlons follow the deck; on the low side of
-  each step the parapet is always two high so the solid rows meet. Merlons
-  keep their every-other-block rhythm on the level runs. The pier lantern
-  posts stand on the raised parapet.
+  polished tuff ledge rise with the full deck block, so nothing opens under
+  it; beside a slab the parapet closes the face.
+- **Parapets**: step in whole rows, once per whole row of the ramp (a slab
+  cell takes the parapet of the next row up, so the solid row stands 1 to
+  1.5 above the walking surface). On the low side of each parapet step the
+  parapet is always two high so the solid rows meet. Merlons keep their
+  every-other-block rhythm on the level runs. The pier lantern posts stand
+  on the raised parapet.
 
 ## Constants (`bridge.py`)
 
@@ -89,7 +102,7 @@ flat at its highest level, so no step lands on a pier's lantern post.
 | DECK_TOP, SPRING_Y, CROWN_Y | 7, 1, 4 | ESTIMATE |
 | BASE_TOP, CUT_TOP, PARAPET_H | 1, 1, 2 | ESTIMATE |
 | WATER_DEPTH | 3 | ESTIMATE |
-| STEP_RISE_SHORT, STEP_RISE_LONG | 2, 3 | the pale oak bridge's stepped deck (user liked it) |
+| STEP_RISE_SHORT, STEP_RISE_LONG | 2, 3 | the pale oak bridge's stepped deck (user liked it); climbed in half-row slab steps (user's choice) |
 | ABUT_LEN, ABUT_OUT, TOWER_W, TOWER_BODY | 5, 2, 3, 3 | ESTIMATE |
 | ROAD_LEN, Z_PAD | 8, 8 | ESTIMATE (context terrain) |
 | CRACKED | 0.12 | castle palette B |
@@ -103,7 +116,7 @@ flat at its highest level, so no step lands on a pier's lantern post.
 | `out/dwarven_bridge_long_side.png` | Long span over water, side elevation |
 | `out/dwarven_bridge_long_iso.png` | Long span over water, front-left |
 | `out/dwarven_bridge_long_land_iso.png` | Long span over a dry valley, front-left |
-| `out/dwarven_bridge_short_stepped_side.png` | Short span, stepped deck, side elevation |
+| `out/dwarven_bridge_short_stepped_side.png` | Short span, stepped deck (slab ramp), side elevation |
 | `out/dwarven_bridge_short_stepped_iso.png` | Short span, stepped deck, over water, front-left |
 | `out/dwarven_bridge_long_stepped_side.png` | Long span, stepped deck, side elevation |
 | `out/dwarven_bridge_long_stepped_iso.png` | Long span, stepped deck, over water, front-left |
@@ -115,7 +128,8 @@ flat at its highest level, so no step lands on a pier's lantern post.
 - Gold: the castle uses one gold cap per corner pillar. On these small towers
   that read as a cluster, so each tower has a single gold cap and the other
   merlons get polished deepslate slabs. Open for the user.
-- Stepped deck: the steps (one row each) are walkable but not cart- or
-  horse-friendly; slabs instead of stairs would make a gentler ramp. Open.
+- Stepped deck checker line: the library has no `polished_granite_slab`,
+  so the renders use `brick_slab` (the nearest colour) on the slab cells of
+  the granite checker line. In game, use polished granite slabs.
 - Open: road width, clearance under the arches, pier spacing, whether the
   gate towers should carry an arch over the road, and the copper stage.

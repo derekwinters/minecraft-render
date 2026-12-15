@@ -28,7 +28,7 @@ outputs = [
 [[module.variants]]
 id = "stepped"
 title = "Stepped deck"
-summary = "deck_profile='stepped': the walkway climbs in one-row stairs from the banks to +2 over the crown (the pale oak bridge's walkway); towers stay at bank level."
+summary = "deck_profile='stepped': the walkway climbs a half-block slab ramp from the banks to +2 over the crown (the pale oak bridge's walkway, slabs by the user's choice); towers stay at bank level."
 outputs = [
   { glob = "out/dwarven_bridge_short_stepped_iso.png", caption = "Stepped deck, from the front-left, over water" },
   { glob = "out/dwarven_bridge_short_stepped_side.png", caption = "Stepped deck, side elevation" },
@@ -54,7 +54,7 @@ outputs = [
 [[module.variants]]
 id = "stepped"
 title = "Stepped deck"
-summary = "deck_profile='stepped': one-row stairs up over the outer arches to +3 over the piers and the middle arch (the pale oak bridge's walkway); towers stay at bank level."
+summary = "deck_profile='stepped': a half-block slab ramp up over the outer arches to +3 over the piers and the middle arch (the pale oak bridge's walkway, slabs by the user's choice); towers stay at bank level."
 outputs = [
   { glob = "out/dwarven_bridge_long_stepped_iso.png", caption = "Stepped deck, from the front-left, over water" },
   { glob = "out/dwarven_bridge_long_stepped_side.png", caption = "Stepped deck, side elevation" },
