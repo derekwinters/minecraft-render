@@ -41,6 +41,7 @@ paste corners are given relative to their plot's north-west corner.
 | Building | Footprint / size | Placement | Status | PR / branch | Viewer / files |
 |---|---|---|---|---|---|
 | Dwarven castle | unknown | Own build, not in the ward map | built (PR 1, open) | PR 1; `build/dwarven-castle` | `dwarven-castle/` (renders: plan, elevation, isometrics); scenes in `scenes/dwarven_castle/` on the branch |
+| Stone arch bridge (concept: a ward-palette sibling of the ward stone bridge; chosen design pointed (gothic) arches with the fence parapet; round, segmental and flat-lintel arches and posts or solid parapets kept as options; flat or stepped deck) | Deck 5 wide (walk 3); deck 5 to 8 above the water by arch style; short span 6 to 13 clear on shore abutments; long span 37 to 48 clear on 2 or 4 piers with upstream cutwaters (47 to 64 long); stepped deck crowns +2 (short) and +3 (long); all sizes estimates | None: standalone, no site chosen; same design over water or over land | concept renders only (Dec 2026); PR open | `claude/project-thread-btw2lf` | `bridges/stone-arch/` (renders); scenes in `scenes/stone-arch-bridge/` |
 | Ward framework: greymantle style and layered tooling | Not a structure (shared style and tooling) | Defines the ward grid used above | merged (PR 6) | PR 6; `claude/project-thread-bqcnw0` | `modular-castle/catalog.md` (spec) |
 
 ## Decisions applied

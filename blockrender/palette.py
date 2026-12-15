@@ -245,6 +245,7 @@ block('andesite', T.andesite)
 block('polished_andesite', T.polished_andesite)
 block('calcite', T.calcite)
 block('polished_andesite_stairs', T.polished_andesite, shape='stairs')
+block('polished_andesite_slab', T.polished_andesite, shape='slab')
 STAIRS_FOR.update({'polished_andesite': 'polished_andesite_stairs'})
 CRACKED_FOR.update({'stone_bricks': 'cracked_stone_bricks'})
 
