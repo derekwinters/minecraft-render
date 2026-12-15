@@ -1,8 +1,8 @@
 name: Render blueprints
 
 # Reusable render: checkout, setup-blockrender, render-blueprints, upload the
-# render folder (with index.json) as an artifact. Called by ci.yml (fixture
-# smoke test) and by the Pages deploy workflow; also runnable by hand from the
+# render folder (with index.json) as an artifact. Called by ci.yml (fixture and
+# full renders) and by docs-deploy.yml; also runnable by hand from the
 # Actions tab. Inputs mirror .github/actions/render-blueprints.
 
 on:

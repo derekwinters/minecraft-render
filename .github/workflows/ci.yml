@@ -55,18 +55,24 @@ jobs:
       artifact-name: fixture-renders
       retention-days: 3
 
-  # The real repo's smallest blueprint (scenes/examples), so a scene or
-  # library change that breaks a real render fails the PR, in seconds.
-  render-examples:
-    name: Render smoke test (examples)
+  # Every real blueprint, exactly as the deploy workflow renders it (about two
+  # minutes), so a scene or library change that breaks any real render fails
+  # the PR. Runs on every PR with no path filter: a skipped required check
+  # is more trouble than two minutes of runner time.
+  render-all:
+    name: Render every blueprint
     uses: ./.github/workflows/render.yml
     with:
-      blueprints: examples
-      artifact-name: example-renders
+      blueprints: all
+      artifact-name: blueprint-renders
       retention-days: 3
 
+  # The real site from those renders, with --strict: the same chain as the
+  # deploy workflow, minus the publish. The built site is uploaded as
+  # site-preview so a PR's pages can be downloaded and opened locally.
   docs:
-    name: Docs build (strict)
+    name: Docs build (strict) and site preview
+    needs: render-all
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -76,11 +82,17 @@ jobs:
       - uses: ./.github/actions/setup-blockrender
         with:
           docs: 'true'
-      # The real site without renders: every blueprint page builds with its
-      # "not rendered yet" note. The full render is the deploy workflow's job.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.render-all.outputs.artifact-name }}
+          path: ${{ runner.temp }}/renders
       - uses: ./.github/actions/build-docs
         with:
+          renders: ${{ runner.temp }}/renders
+          site-dir: ${{ runner.temp }}/site
           strict: 'true'
+          artifact-name: site-preview
+          retention-days: 7
 
   docs-smoke:
     name: Docs build from fixture renders

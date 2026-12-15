@@ -76,6 +76,15 @@ full tool reference. Build it locally with
 from the manifests and the renders in `site-renders/`; run
 `python -m blockrender.tools render --all` first to see the pictures.
 
+The site is published to GitHub Pages from the `gh-pages` branch by the
+`docs-deploy.yml` workflow. Every push to `main` re-renders every blueprint
+with the current tools and redeploys, so a render tool improvement
+regenerates every hosted picture. To re-render and redeploy by hand: Actions
+tab > Deploy docs > Run workflow (or `gh workflow run docs-deploy.yml --ref
+main`). Pages setup: Settings > Pages > Deploy from a branch > `gh-pages`,
+`/ (root)`; the repository is private, so Pages needs a plan that supports
+private Pages.
+
 - [blockrender library](docs/tools/blockrender.md): `World` helpers and
   block properties, views and `render(...)` options, labels, the house
   style, adding a block, texture or shape.
@@ -94,7 +103,8 @@ from the manifests and the renders in `site-renders/`; run
   snapshot and the browser 3D viewer.
 - [GitHub Actions](docs/tools/github-actions.md): the reusable actions
   (`setup-blockrender`, `render-blueprints`, `build-docs`), the reusable
-  render workflow and the pull request CI.
+  render workflow, the pull request CI (with a `site-preview` artifact) and
+  the deploy workflow.
 
 ## Layout
 ```
@@ -105,7 +115,7 @@ blockrender/tools/ render.py (render CLI: python -m blockrender.tools render),
                    site.py (Blueprints pages for the docs site), run_scene.py
 tests/             unit tests (exporters, manifest loader, render CLI, site pages); fixtures/ holds a
                    tiny test blueprint
-scenes/examples/   blocks_demo.py and a tiny blueprint.toml (the CI render smoke test)
+scenes/examples/   blocks_demo.py and a tiny blueprint.toml (the smallest blueprint)
 scenes/<blueprint>/  one folder per blueprint, with its blueprint.toml
 out/               rendered PNGs (git-ignored)
 site-renders/      render CLI output and index.json (git-ignored)
@@ -113,5 +123,6 @@ docs/              docs site pages (tools/), gen_pages.py (generates blueprints/
                    hooks.py; mkdocs.yml at the root
 site/              built docs site (git-ignored)
 .github/actions/   composite actions: setup-blockrender, render-blueprints, build-docs
-.github/workflows/ ci.yml (pull request gate), render.yml (reusable render)
+.github/workflows/ ci.yml (pull request gate, full render, site preview), render.yml (reusable
+                   render), docs-deploy.yml (render everything, publish to gh-pages)
 ```
