@@ -1,7 +1,8 @@
 # Collection inventory
 
 Index of every structure designed for the collection. One row per structure.
-Index only: no build code lives here. Build code stays on each build's branch.
+Index only: no build code lives here. Each blueprint's code lives on main in
+`scenes/<blueprint>/`.
 All paths are relative: "project files" means the shared project folder
 (`modular-castle/`, `farmhouse/`, `logging-hut/` and so on).
 
