@@ -49,7 +49,6 @@ import math
 import os
 import runpy
 import sys
-import time
 from collections import Counter
 from dataclasses import dataclass
 
@@ -216,8 +215,20 @@ def litematic_bits(palette_len):
     return max(2, (palette_len - 1).bit_length())
 
 
+def source_date_ms():
+    """Timestamp for exported files, in milliseconds: SOURCE_DATE_EPOCH (seconds,
+    the reproducible-builds convention) when set to an integer, else 0. Never the
+    clock, so the same world always gives the same bytes."""
+    try:
+        return max(0, int(os.environ.get('SOURCE_DATE_EPOCH', ''))) * 1000
+    except ValueError:
+        return 0
+
+
 def write_litematic(model: Model, path, author='blockrender', description='',
-                    data_version=DATA_VERSION, version=LITEMATIC_VERSION):
+                    data_version=DATA_VERSION, version=LITEMATIC_VERSION, time_ms=None):
+    """Write a Litematica schematic. TimeCreated/TimeModified are `time_ms`, else
+    source_date_ms() (SOURCE_DATE_EPOCH or 0), so the output is reproducible."""
     pal, idx = model.palette(include_air=True)
     sx, sy, sz = model.size
     x0, y0, z0 = model.min
@@ -225,7 +236,7 @@ def write_litematic(model: Model, path, author='blockrender', description='',
     for (x, y, z), st in model.states.items():
         vals[((y - y0) * sz + (z - z0)) * sx + (x - x0)] = idx[st]
     bits = litematic_bits(len(pal))
-    now = int(time.time() * 1000)
+    now = source_date_ms() if time_ms is None else int(time_ms)
     size = {'x': Int(sx), 'y': Int(sy), 'z': Int(sz)}
     region = {
         'Position': {'x': Int(0), 'y': Int(0), 'z': Int(0)},

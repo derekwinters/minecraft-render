@@ -147,6 +147,9 @@ followed layer by layer instead of read off a picture:
 
 Every export also writes `<name>_placement.txt` with the world box and the
 corner to paste at.
+Exports are reproducible: the same world gives the same bytes. The `.litematic`
+creation and modification times come from `SOURCE_DATE_EPOCH` (seconds) when
+it is set, else 0, never from the clock (docs/render-cli.md, Determinism).
 
 ```python
 from blockrender.export import export, Placement
