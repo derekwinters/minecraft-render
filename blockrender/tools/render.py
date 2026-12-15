@@ -32,6 +32,7 @@ INDEX_SCHEMA = 1
 LIB_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # blockrender/
 REPO_DIR = os.path.dirname(LIB_DIR)                                     # holds blockrender/
 DEFAULT_OUT = 'site-renders'
+SCENE_ENV_RESERVED = ('OUT',)   # dropped from the inherited environment (R2)
 LOG_DIR = '_logs'
 GLOB_RE = re.compile(r'[*?\[]')
 
@@ -130,6 +131,11 @@ def run_scene(scene, root, log_path):
     """Run one scene in its own process; return its exit code."""
     cmd = [sys.executable, '-m', 'blockrender.tools.run_scene', scene.path, *scene.args]
     env = dict(os.environ)
+    # Scenes write to <root>/out/ (R2); several read OUT (default 'out') to
+    # allow a different folder by hand. A caller's OUT must not leak in and
+    # move their files elsewhere; only the manifest's env may set it.
+    for k in SCENE_ENV_RESERVED:
+        env.pop(k, None)
     env.update(dict(scene.env))
     env['PYTHONPATH'] = os.pathsep.join(p for p in (REPO_DIR, env.get('PYTHONPATH')) if p)
     shown = ' '.join(['python -m blockrender.tools.run_scene', scene.path, *scene.args])

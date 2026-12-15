@@ -1,0 +1,15 @@
+# The library's block and shape demo, as a tiny blueprint: the smallest complete
+# manifest, and the one CI smoke tests render. Spec: docs/tools/blueprint-manifest.md.
+title = "Examples"
+summary = "Every shape type and a selection of blocks: the blockrender demo scene."
+order = 900
+
+[[render]]
+id = "blocks-demo"
+title = "Blocks demo"
+scene = "blocks_demo.py"
+outputs = [
+  { glob = "out/blocks_demo_iso.png", caption = "Isometric view" },
+  { glob = "out/blocks_demo_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/blocks_demo_top.png", caption = "Top view with rulers" },
+]

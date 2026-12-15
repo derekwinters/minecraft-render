@@ -285,6 +285,36 @@ class TestSelectionAndErrors(FixtureCase):
         self.assertEqual(full['images'], [])
         self.assertTrue(any('stale' in w for w in self.index()['warnings']))
 
+    def test_inherited_out_env_does_not_redirect_scenes(self):
+        # Scenes may read OUT (default 'out'); a caller's OUT (the render action
+        # used to export OUT=site-renders) must not move their files out of out/.
+        self.add_blueprint('demo', '''
+            title = "Demo"
+            summary = "OUT env."
+            [[render]]
+            id = "full"
+            scene = "outenv.py"
+            outputs = ["out/demo_env.png"]
+            ''', {'outenv.py': '''
+            import os
+            d = os.environ.get('OUT', 'out')
+            os.makedirs(d, exist_ok=True)
+            open(os.path.join(d, 'demo_env.png'), 'w').close()
+            '''})
+        old = os.environ.get('OUT')
+        os.environ['OUT'] = 'elsewhere'
+        try:
+            code, log = self.render('--blueprint', 'demo')
+        finally:
+            if old is None:
+                del os.environ['OUT']
+            else:
+                os.environ['OUT'] = old
+        self.assertEqual(code, 0, log)
+        self.assertFalse(os.path.exists(os.path.join(self.root, 'elsewhere')))
+        full = self.index()['blueprints'][0]['renders'][0]
+        self.assertEqual(full['status'], 'ok')
+
     def test_duplicate_claims_warn(self):
         self.add_blueprint('demo', '''
             title = "Demo"
