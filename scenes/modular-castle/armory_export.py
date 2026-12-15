@@ -89,7 +89,7 @@ def readme(wd, b, model, model_ctx, info, variant, stem):
     return f'''# Armory and smithy ({variant} walls) as 3D files
 
 A NEW DESIGN (proposal) for the v10 ward: a one-storey armourer's and blacksmith's hall on
-plot {plot}, the front-row plot just west of the gate court, in your world's coordinates:
+plot {plot}, the front-row east corner plot just east of the gate court, in your world's coordinates:
 walking level Y {wk["walk_y"]}, ground (plot pad) top Y {wk["walk_y"] - 1}, gate facing north.
 Plot {plot} = chunk **{chunk[0]}, {chunk[1]}** (X {min(X0, X1)}..{max(X0, X1)}, Z {min(Z0, Z1)}..{max(Z0, Z1)}).
 
@@ -115,7 +115,7 @@ door and the small yard face south, onto the lane toward the fountain.
 | Size (east-west x up x north-south) | {size(mn, mx)} | {size(mc, xc)} |
 | Blocks (air not counted) | {len(model.states):,} | {len(model_ctx.states):,} |
 
-Anchor: the gate plot (2, 0) is chunk 167, -14; this file is at plot {plot}, one plot west,
+Anchor: the gate plot (2, 0) is chunk 167, -14; this file is at plot {plot}, one plot east,
 so chunk {chunk[0]}, {chunk[1]}. The body is X {lx(bx0)}..{lx(bx1)}, Z {lz(bz0)}..{lz(bz1)}
 ({bx1 - bx0 + 1} x {bz1 - bz0 + 1}), the yard X {lx(yx0)}..{lx(yx1)}, Z {lz(yz0)}..{lz(yz1)}.
 
@@ -139,7 +139,7 @@ What is where (all at walking level Y {wk["walk_y"]} unless noted):
 - **Yard** (2 rows): water trough, a covered armour rack with a stand, log pile, chopping block, an
   outdoor anvil, two lantern posts.
 - The ground layer (Y {wk["walk_y"] - 1}) is included: grass, gravel lanes in the borders, smooth stone in
-  the hall and yard. The north border (z 0..1 of the plot) is under the curtain wall and not in this file.
+  the hall and yard. The north and east borders of the plot are under the curtain wall and not in this file.
 
 Nothing goes below Y {wk["walk_y"] - 1}: no cellar, no foundation needed on level ground.
 

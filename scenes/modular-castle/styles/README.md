@@ -132,9 +132,11 @@ side-by-side sheets, all in `out/`.
 ## Armory and smithy (a new design)
 
 `buildings/armory.json` (type `armory`, form `armory_smithy`, `castlekit/forms/armory_smithy.py`) is a
-NEW DESIGN, not a port: a one-storey armourer's and blacksmith's hall on ward plot (0, 0) in the settled
-layout (`wards/v10_ward.json`). It was first designed for plot (1, 0), the front-row plot beside the gate
-court, which now holds the fountain (there it replaced the open plot `open_fcl`; chosen because it is next to
+NEW DESIGN, not a port: a one-storey armourer's and blacksmith's hall on ward plot (3, 0), chunk 168,-14, in
+the settled layout (`wards/v10_ward.json`; moved there in Dec 2026 from plot (0, 0) when the stable was built
+in-game on the old armory and fountain plots; the curtain is now on its north and east sides, not north and
+west, so the door / chimney sides may need mirroring). It was first designed for plot (1, 0), the front-row
+plot beside the gate court (there it replaced the open plot `open_fcl`; chosen because it is next to
 the gate, its door faces the lane and the yard to the south, and the chimney backs onto the curtain
 without blocking a lane or the gate court's route). Body 10 x 9 (x 3..12, z 3..11 of the plot, inside
 the usable 2..13), 2-row yard, stone-brick walls on a cobblestone base to g + 5, deepslate-tile gable

@@ -129,8 +129,9 @@ def main():
         # ---- context in the ward
         ctxw = A.sub(w, mine | ctx)
         render(ctxw, iso('back-right', yaw=YAW), f'{OUT}/armory_{variant}_context.png',
-               labels=[L('Armory and smithy (plot 1, 0)', P(7.5, f['ridge'], 7.5), 'right'),
-                       L('Curtain wall, front run', (gx - 3.5, g + 3.5, wd.ring[2] + 0.5), 'left')],
+               labels=[L(f'Armory and smithy (plot {tuple(wd.placements[A.BID]["plots"][0])})', P(7.5, f['ridge'], 7.5), 'right'),
+                       L('Curtain wall, east run', (wd.ring[1] - 1.5, g + 3.5, gz + 10.5), 'left'),
+                       L('NE corner tower', (wd.ring[1] - 3.5, g + 9.5, wd.ring[2] + 3.5), 'left')],
                title=f'{title}: beside the curtain wall', note=note, scale=CONTEXT_SCALE,
                style=st, compass=rose)
 
