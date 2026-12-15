@@ -111,6 +111,9 @@ block('iron_door', {'lower': lower(T.iron_door), 'upper': upper(T.iron_door),
                     'side': lower(T.iron_door)}, shape='door', opaque=False)
 block('dark_oak_door', {'lower': lower(T.dark_oak_door), 'upper': upper(T.dark_oak_door),
                         'side': T.dark_oak_planks}, shape='door', opaque=False)
+block('oak_door', {'lower': lower(T.oak_door), 'upper': upper(T.oak_door), 'side': T.oak_planks}, shape='door', opaque=False)
+block('spruce_door', {'lower': lower(T.spruce_door), 'upper': upper(T.spruce_door), 'side': T.spruce_planks}, shape='door', opaque=False)
+block('pale_oak_door', {'lower': lower(T.pale_oak_door), 'upper': upper(T.pale_oak_door), 'side': lower(T.pale_oak_door)}, shape='door', opaque=False)
 
 # --------------------------------------------------------------- gold
 block('gold_block', T.gold_block)
@@ -230,6 +233,7 @@ block('hay_block', {'side': T.hay_side, 'top': T.hay_top})
 block('white_wool', T.white_wool)
 block('red_terracotta', T.red_terracotta)
 block('red_terracotta_stairs', T.red_terracotta, shape='stairs')
+block('light_blue_terracotta', T.light_blue_terracotta)
 STAIRS_FOR.update({'oak_planks': 'oak_stairs', 'spruce_planks': 'spruce_stairs',
                    'dark_oak_planks': 'dark_oak_stairs', 'cobblestone': 'cobblestone_stairs',
                    'stone_bricks': 'stone_brick_stairs', 'red_terracotta': 'red_terracotta_stairs'})
@@ -252,6 +256,7 @@ block('brick_wall', T.red_bricks, shape='wall')
 block('mud_bricks', T.mud_bricks)
 block('mud_brick_stairs', T.mud_bricks, shape='stairs')
 block('mud_brick_slab', T.mud_bricks, shape='slab')
+block('packed_mud', T.packed_mud)
 block('chiseled_stone_bricks', T.chiseled_stone_bricks)
 block('smooth_stone', T.smooth_stone)
 block('smooth_stone_slab', T.smooth_stone, shape='slab')
@@ -269,6 +274,8 @@ block('red_bed', {'all': T.red_wool, 'frame': T.oak_planks, 'pillow': T.white_wo
       shape='bed', opaque=False)
 block('blue_bed', {'all': T.blue_wool, 'frame': T.spruce_planks, 'pillow': T.white_wool},
       shape='bed', opaque=False)
+block('white_bed', {'all': T.white_wool, 'frame': T.oak_planks, 'pillow': T.white_wool}, shape='bed', opaque=False)
+block('green_bed', {'all': T.green_wool, 'frame': T.spruce_planks, 'pillow': T.white_wool}, shape='bed', opaque=False)
 block('chest', {'side': T.chest_side, 'front': T.chest_front, 'top': T.chest_top},
       shape='chest', opaque=False)
 block('bookshelf', {'side': T.bookshelf, 'top': T.oak_planks})
@@ -474,3 +481,31 @@ block('red_mushroom', T.red_mushroom, shape='cross', opaque=False, outline=False
 block('brown_mushroom', T.brown_mushroom, shape='cross', opaque=False, outline=False)
 block('melon_stem', T.melon_stem, shape='cross', opaque=False, outline=False)
 block('cocoa', T.cocoa, shape='cocoa', opaque=False)
+
+
+# --------------------------------------------------------------- more woods
+block('acacia_log', {'side': T.acacia_log_side, 'top': T.acacia_log_top})
+for _w in ('dark_oak', 'birch', 'jungle', 'acacia'):
+    block(f'stripped_{_w}_log', {'side': getattr(T, f'stripped_{_w}_log_side'),
+                                 'top': getattr(T, f'stripped_{_w}_log_top')})
+for _w in ('birch', 'jungle', 'acacia'):
+    block(f'{_w}_planks', getattr(T, f'{_w}_planks'))
+block('cherry_planks', T.cherry_planks)
+block('birch_slab', T.birch_planks, shape='slab')
+block('birch_fence', T.birch_planks, shape='fence', opaque=False)
+block('acacia_stairs', T.acacia_planks, shape='stairs')
+block('acacia_slab', T.acacia_planks, shape='slab')
+block('acacia_fence', T.acacia_planks, shape='fence', opaque=False)
+block('mangrove_planks', T.mangrove_planks)
+block('mangrove_stairs', T.mangrove_planks, shape='stairs')
+block('mangrove_slab', T.mangrove_planks, shape='slab')
+STAIRS_FOR.update({'mangrove_planks': 'mangrove_stairs'})
+block('pale_oak_planks', T.pale_oak_planks)
+block('pale_oak_stairs', T.pale_oak_planks, shape='stairs')
+block('pale_oak_slab', T.pale_oak_planks, shape='slab')
+block('pale_oak_fence', T.pale_oak_planks, shape='fence', opaque=False)
+block('pale_oak_fence_gate', T.pale_oak_planks, shape='fence_gate', opaque=False)
+block('pale_oak_log', {'side': T.pale_oak_log_side, 'top': T.pale_oak_log_top})
+block('stripped_pale_oak_log', {'side': T.stripped_pale_oak_log_side,
+                                'top': T.stripped_pale_oak_log_top})
+STAIRS_FOR.update({'pale_oak_planks': 'pale_oak_stairs'})

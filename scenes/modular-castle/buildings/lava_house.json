@@ -1,0 +1,126 @@
+{
+  "_about": [
+    "The lava house (the castle's lava supply) for the v10 ward, on plot (3, 2) = chunk",
+    "168, -12, between the tall tower house (2, 2) and the right-hand curtain wall.",
+    "Design: lava_house.md (rev. 4), moved into the layered tooling; the old builder is",
+    "lava_house.py. Measurements left out come from the style's defaults",
+    "(forms.lava_house.options.cauldron_hall). Frame: the plot's own, x and z 0..15 from",
+    "its -x / -z corner, y 0 the walking level; the form turns its own frame into it."
+  ],
+  "type": "lava_house",
+  "title": "Lava house (20 cauldrons, infinite lava)",
+  "form": "cauldron_hall",
+  "colourway": {"value": "light", "source": "lava_house.md", "note": "A = polished diorite, B = deepslate bricks"},
+  "measurements": {
+    "rows_x": {"value": [[4, 5], [10, 11]], "source": "USER", "note": "two 2-wide cauldron rows"},
+    "row_z": {"value": [3, 7], "source": "USER", "note": "5 long: 20 cauldrons in all"}
+  },
+  "roles": {
+    "door": {"value": "iron_door", "source": "lava_house.md", "note": "iron double door, no wood on the plot"}
+  },
+  "variants": {
+    "portal_room": {
+      "_about": "Nether portal room as an option: the portal, a drop-off barrel, a smithing / crafting wall and an armour stand in the UPPER storey's back room (the ground back room is the smelting hall's). Select with Ward.build(variants={'lava_house': 'portal_room'}). Only blocks at y >= 5 change; the default house is untouched. Layout notes: castlekit/forms/lava_house_portal.py. Sources: BRIEF = the design brief (WORKSHOP_VAULTS.md portal room: 4 x 5 obsidian frame, bottom row sunk in the slab, thresholds, drop-off barrel, smithing and crafting tables); ESTIMATE = my layout choice",
+      "measurements": {
+        "bench_upper": {
+          "value": [],
+          "source": "ESTIMATE",
+          "note": "the dripstone benches upstairs make room: x 3 becomes the work wall, x 12 (z 10..11) is the corridor round the frame"
+        },
+        "portal": {
+          "frame_x": {
+            "value": [
+              8,
+              11
+            ],
+            "source": "ESTIMATE",
+            "note": "frame 4 wide (BRIEF) at x 8..11, inner portal x 9..10: x 12 stays a 1-wide corridor round the frame, so the stair arrival (x 10, z 12) and the walkway x 7..8 stay connected"
+          },
+          "frame_z": {
+            "value": 10,
+            "source": "ESTIMATE",
+            "note": "frame plane z 10 in the upper back room; approach z 9, back exit z 11"
+          },
+          "bottom_y": {
+            "value": 5,
+            "source": "BRIEF",
+            "note": "bottom row sunk into the upper slab's top row (y 5); the slab's lower row y 4 stays, so the ground ceiling is unchanged"
+          },
+          "frame_h": {
+            "value": 5,
+            "source": "BRIEF",
+            "note": "4 x 5 frame, inner 2 x 3: y 5..9, top row under the roof deck (y 10)"
+          },
+          "headroom": {
+            "value": 3,
+            "source": "AGREED",
+            "note": "every walked cell keeps y 6..8 clear (2-high player plus a block)"
+          },
+          "threshold": {
+            "value": "polished_blackstone_bricks",
+            "source": "BRIEF",
+            "note": "thresholds in the floor's top row at the approach and the back exit"
+          },
+          "barrel": {
+            "value": [
+              5,
+              11
+            ],
+            "source": "ESTIMATE",
+            "note": "drop-off barrel at (5, 6, 11) on a hopper sunk in y 5 pointing -x; z 11 keeps the barrel more than 3 blocks from the lava (fire range)"
+          },
+          "hopper_facing": {
+            "value": "-x",
+            "source": "ESTIMATE"
+          },
+          "chest": {
+            "value": [
+              4,
+              11
+            ],
+            "source": "ESTIMATE",
+            "note": "collection chest sunk in y 5 beside the hopper, walkable air above it"
+          },
+          "chest_facing": {
+            "value": "-z",
+            "source": "ESTIMATE"
+          },
+          "work_x": {
+            "value": 3,
+            "source": "ESTIMATE",
+            "note": "work wall on the west wall x 3 (replaces the upper dripstone bench)"
+          },
+          "work_z": {
+            "value": [
+              9,
+              11
+            ],
+            "source": "ESTIMATE"
+          },
+          "work": {
+            "value": [
+              "smithing_table",
+              "crafting_table",
+              "barrel"
+            ],
+            "source": "ESTIMATE",
+            "note": "z 9, 10, 11"
+          },
+          "barrel_stack": {
+            "value": 2,
+            "source": "ESTIMATE",
+            "note": "barrels stacked 2 high at z 11"
+          },
+          "stand": {
+            "value": [
+              11,
+              12
+            ],
+            "source": "ESTIMATE",
+            "note": "armour stand in the corner behind the frame, facing -z"
+          }
+        }
+      }
+    }
+  }
+}

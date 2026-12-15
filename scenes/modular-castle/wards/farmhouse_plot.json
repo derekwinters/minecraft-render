@@ -1,10 +1,10 @@
 {
   "_about": [
-    "The farmhouse alone on one standalone plot, placed beside the 1x3 food farm strip",
-    "(chunks 166..168, -11) of the v10 ward. It is NOT part of v10_ward.json (every ward",
-    "plot is claimed; ward_map.py and the ward grid are untouched): this file only gives",
-    "the farmhouse's own 16 x 16 plot, pad and lanes, and a chunk-aligned world mapping,",
-    "so export and renders use the same Ward machinery as the other plot buildings.",
+    "The farmhouse alone on one standalone 16 x 16 plot module (USER, Dec 2026): it is NOT in",
+    "ward 1 (v10_ward.json, whose layout is final; ward_map.py and the ward grid are",
+    "untouched). This file only gives the farmhouse's own 16 x 16 plot, pad and lanes, and a",
+    "MODULE-FRAME world mapping (no world site set; paste corner = plot corner X, Y 85, plot corner Z), so",
+    "export and renders use the same Ward machinery as the other plot buildings.",
     "Design frame = the plot's own: x across the front, z into the plot, plot (0, 0) at 0..15."
   ],
   "style": "greymantle",
@@ -27,14 +27,15 @@
 
   "world": {
     "anchor_plot": {"value": [0, 0], "source": "DERIVED"},
-    "chunk": {"value": [169, -11], "source": "ESTIMATE", "note": "PLACEMENT OPTION: the chunk just east of the food farm strip (chunks 166..168, -11), same row, so the plot sits flush beside it once the ward is widened. Any chunk works: the files are chunk-aligned, the paste corner is (16 x chunk X, Y 92, 16 x chunk Z). Alternative: chunk 167, -10 (south of the strip)"},
+    "chunk": {"value": [0, 0], "source": "MODULE FRAME", "note": "NOT a world site: no world site is set, so X and Z count from the plot's north-west corner (X 0, Z 0). To give it a world site, set the plot's real chunk here; the files are chunk-aligned, the paste corner is then (16 x chunk X, Y 85, 16 x chunk Z)"},
     "walk_y": {"value": 93, "source": "USER", "note": "y93 is my current ground level (foundation pad at Y 92)"},
     "facing": {"value": "N", "source": "ASSUMPTION", "note": "front (door, design -z) faces north like every plot building of the ward"}
   },
 
   "buildings": [
     {"id": "farmhouse", "spec": "farmhouse", "plots": [[0, 0]], "standalone": true,
-     "weather_alone": true,
-     "_standalone": "drawn and weathered on its own in the plot's frame, then set on its plot with the low border blocks trimmed (as the kitchen and stable)"}
+     "weather_alone": true, "clear_below": true,
+     "_standalone": "drawn and weathered on its own in the plot's frame, then set on its plot with the low border blocks trimmed (as the kitchen and stable)",
+     "_clear_below": "the basement: the plot is dug out from the cellar floor up to the pad before the house is set (as the stonemason's vault), so the stairwell through the pad stays open. No ground_top: the house fills the usable area and the lanes are painted after, so nothing refills the stairwell"}
   ]
 }

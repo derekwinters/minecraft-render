@@ -6,31 +6,38 @@ walking level. The body fills the usable area (12 x 12, walls 1 thick, so a
 10 x 10 interior). Front = -z (the door, as every plot building). Everything
 stays inside the usable area, so a standalone placement trims nothing.
 
-Ground floor (inside cells ix 0..9 left -> right, iz 0..9 front -> back):
-  * hall (iz 0..3): the farm kitchen corner on the west and front wall (cauldron
-    sink, crafting table, smoker, furnace, barrel, a counter and the fireplace in
-    the chimney breast) and, on the east, the compost bay: two composters with a
-    barrel of surplus on a hopper above each, a hopper under each feeding the one
-    bone meal chest between them. Front door at `door_ix`, a farm door in the east
-    wall, the ladder to the upper floor and the loft.
-  * the seed and tool store fills the hall's back row and east wall: seed chests
-    and barrels with item-frame labels, a tool chest, and tool racks (item frames
-    stacked on the wall, no blocks to bump into).
-  * the partition row iz 4 closes the two sorting cells behind it. Each cell is a
-    copper golem cell (golem_house.md rules): a copper INPUT chest set in the
-    partition (glass over it, an item frame over the glass on the hall side), an
-    iron door with a stone button on each side, one copper golem inside, and the
-    plain target chests on the floor along the back and one side wall, each with an
-    item frame above it showing what it holds. West cell: crops and seeds. East
-    cell: eggs, feathers, leather, wool and meat. A 2-thick wall keeps the cells
-    apart.
-Upper floor (sleeping and living): the keeper's room (bed, chest, lectern, loom,
-bookshelves) in the west half and the guest room with two more beds and a chest
-in the east half, a door between them: three beds. Loft: the feed store, hay and
-barrels of bone meal and feed with frame labels, under the roof.
+USER decision (Dec 2026): storage goes in a basement, like the stonemason's vault;
+stairs, not ladders; the main level is decorative and functional living space.
+
+Inside cells ix 0..9 run left -> right (west -> east), iz 0..9 front -> back.
+
+Basement (walks one storey down, at y -basement['depth']; parts.cellar in the vault
+roles): ALL the storage.
+  * two copper-golem sorting cells at the front (iz 0..5), closed by the partition
+    row iz 6: a copper INPUT chest set in the partition (glass over it, an item
+    frame over the glass on the hall side), an iron door with a stone button on
+    each side, one copper golem, the plain target chests along the walls each with
+    an item frame above it. West cell: crops and seeds. East cell: eggs, feathers,
+    leather, wool and meat. A 2-thick wall keeps the cells apart.
+  * the hall behind (iz 7..9): the seed and tool store (seed chests and barrels,
+    a tool chest, tool racks of item frames), the compost bay (two composters fed
+    by surplus barrels, both emptying into one bone meal chest) and the feed store
+    (labelled barrels, hay).
+Stairs (no ladders): a stacked pair in a 1-wide stair hall along the east wall
+(inside column `stairs.ix`, partition walls on ix - 1): the cellar stair goes
+down toward the front (vault stairs), the stair to the upper floor runs straight
+over it in the same direction (stone-brick stairs), so the cellar stair starts
+at the farm door and the upper stair starts at the back of the room.
+Ground floor (living): the farm kitchen and hearth (fireplace in the chimney
+breast, a rug and two chairs), the kitchen run on the front wall (sink, crafting
+table, smoker, furnace, counter), a dining table with benches, a lectern and
+bookshelves, a window seat, an entry with a boot bench and the farmer's kit.
+Upper floor (sleeping): the keeper's room (bed, lectern, loom, bookshelves) and
+the guest room with two more beds: three beds.
+Loft: the closed roof space over the upper floor (no access, nothing stored).
 
 Roof: low gable along x (one row per step, a 2-wide ridge as the depth is even),
-chimney on the west gable over the kitchen corner, with the style's chimney fire.
+chimney on the west gable over the hearth, with the style's chimney fire.
 """
 from .. import parts as P
 
@@ -53,6 +60,9 @@ def _box(m):
 
 def footprint(m, p):
     return _box(m)
+
+
+FRAME_WALL = {'-z': '+z', '+z': '-z', '+x': '-x', '-x': '+x'}     # chest facing -> wall its label hangs on
 
 
 def build(c, m, p):
@@ -88,11 +98,14 @@ def build(c, m, p):
     def lantern(ix, y, iz):
         pr(ix, y + p.clear - 1, iz, 'lantern', hanging=True)
 
-    def iron_door(ix, iz, facing):
+    def iron_door(ix, y, iz, facing):
         for half, dy in (('lower', 0), ('upper', 1)):
-            pb(ix, g + dy, iz, 'iron_door', facing=facing, hinge='left', open=False, half=half)
+            pb(ix, y + dy, iz, 'iron_door', facing=facing, hinge='left', open=False, half=half)
 
-    # ---- shell: walls (top row open inside), paving, the floor slabs, base course
+    # ---- basement: the vault-style cellar under the whole house (parts.cellar)
+    bm = m['basement']
+    B = P.cellar(c, x0, x1, z0, z1, bm['depth'])
+    # ---- shell: walls (top row open inside), the ground floor, the floor slabs, base course
     c.hollow(x0, g, z0, x1, top, z1, 'wall')
     c.clear(x0 + 1, g, z0 + 1, x1 - 1, top, z1 - 1)
     c.fill(x0 + 1, g - 1, z0 + 1, x1 - 1, g - 1, z1 - 1, 'paving')
@@ -117,6 +130,8 @@ def build(c, m, p):
 
     for i in m['windows']['ground_front']:
         win('front', i, g + p.win_up)
+    for i in m['windows']['ground_back']:
+        win('back', i, g + p.win_up)
     for face in ('front', 'back', 'left', 'right'):
         for i in m['windows'][face]:
             win(face, i, f1 + p.win_up)
@@ -158,91 +173,142 @@ def build(c, m, p):
         pr(0, ridge + 2, iz, 'trim_slab')
     for y in (g, g + 1):
         c.remove(X(0), y, Z(hz))
-    pb(0, g, hz, 'campfire')                         # the kitchen's cooking fire
+    pb(0, g, hz, 'campfire')                         # the hearth: the kitchen's fire
 
-    # ---- hall: the farm kitchen corner
-    h = m['hall']
-    pb(h['sink'][0], g, h['sink'][1], 'cauldron', level=3, fill='water')
-    pb(h['crafting'][0], g, h['crafting'][1], 'crafting_table')
-    pb(h['smoker'][0], g, h['smoker'][1], 'smoker', facing='+z', lit=True)
-    pb(h['furnace'][0], g, h['furnace'][1], 'furnace', facing='+z', lit=True)
-    pb(h['barrel'][0], g, h['barrel'][1], 'barrel')
-    for ix, iz in h['counter']:
+    # ---- stairs: the cellar stair, and the upper-floor stair straight over it
+    stq = m['stairs']
+    sx, s_lo, s_hi = stq['ix'], stq['iz'][0], stq['iz'][1]
+    n = bm['depth']
+    if s_hi - s_lo + 1 != n or p.floor_level(1) != n:
+        raise ValueError(f'stairs iz {s_lo}..{s_hi} must be {n} long (cellar depth = storey)')
+    # the cellar flight climbs toward the front (-z): its lowest tread at the back
+    down = P.cellar_stair(c, X(sx), Z(s_hi), n, '-z', step='vault_stairs', fill='vault_wall')
+    up = []
+    for k in range(n):                               # upper flight: one storey higher, same cells
+        x, y, z = down[k]
+        yu = y + n
+        c.put(x, yu, z, 'trim_stairs', facing='-z')
+        up.append((x, yu, z))
+        for yy in range(y + 4, yu):                  # solid under the upper treads, above the
+            c.put(x, yy, z, 'wall')                  # cellar flight's headroom
+        c.clear(x, yu + 1, z, x, yu + 3, z)
+    for iz in range(s_lo, s_hi + 1):                 # stair-hall partition, ground and upper floor
+        for y in range(g, g + p.clear):
+            pr(sx - 1, y, iz, 'wall')
+    for iz in range(s_lo, ID):
+        for y in range(f1, f1 + p.clear):
+            pr(sx - 1, y, iz, 'wall')
+    # rail on the upper floor where the stair hall's floor stops over the open flight
+    for iz in range(s_lo + 1, ID):
+        if c.get(X(sx), f1 - 1, Z(iz)) is not None and c.get(X(sx), f1 - 1, Z(iz - 1)) is None \
+                and c.get(X(sx), f1, Z(iz)) is None:
+            pr(sx, f1, iz, 'timber_fence')
+
+    # ---- ground floor: kitchen and hearth, dining table, entry
+    gm = m['ground']
+    ix, iz = gm['sink']
+    pb(ix, g, iz, 'cauldron', level=3, fill='water')
+    ix, iz = gm['crafting']
+    pb(ix, g, iz, 'crafting_table')
+    ix, iz = gm['smoker']
+    pb(ix, g, iz, 'smoker', facing='+z', lit=True)
+    ix, iz = gm['furnace']
+    pb(ix, g, iz, 'furnace', facing='+z', lit=True)
+    for ix, iz in gm['counter']:
         pr(ix, g, iz, 'timber_slab', half='top')
-    for ix, iz in h['lanterns']:
+        pb(ix, g + 1, iz, 'candle', lit=True)
+    for ix, iz in gm['rug']:
+        pb(ix, g, iz, 'red_carpet')
+    for ix, iz, f in gm['chairs']:
+        pr(ix, g, iz, 'bench', facing=f)
+    tb = gm['table']
+    for ix, iz in tb['top']:
+        pr(ix, g, iz, 'timber_slab', half='top')
+    for ix, iz, f in tb['benches']:
+        pr(ix, g, iz, 'bench', facing=f)
+    for ix, iz in tb['candles']:
+        pb(ix, g + 1, iz, 'candle', lit=True)
+    ix, iz = tb['cake']
+    pb(ix, g + 1, iz, 'cake')
+    ix, iz, f = gm['lectern']
+    pb(ix, g, iz, 'lectern', facing=f)
+    for ix, iz in gm['bookshelves']:
+        pb(ix, g, iz, 'bookshelf')
+        pb(ix, g + 1, iz, 'bookshelf')
+    for ix, iz, f in gm['seats']:                    # window seat and boot bench
+        pr(ix, g, iz, 'bench', facing=f)
+    for ix, iz, wall, item in gm['frames']:          # everyday tools on pegs by the door
+        frame(ix, g + 2, iz, wall, item)
+    ix, iz, f = gm['kit']
+    pb(ix, g, iz, 'armor_stand', facing=f)
+    for ix, iz in gm['lanterns']:
         lantern(ix, g, iz)
-    # ---- seed and tool store: chests and barrels with frame labels, tool racks of frames
-    st = m['store']
-    store_items = []
-    for ix, iz, face, item in st['chests']:
-        pb(ix, g, iz, 'chest', facing=face)
-        frame(ix, g + 1, iz, {'-z': '+z', '+x': '-x', '-x': '+x'}[face], item)
-        store_items.append((ix, iz, item))
-    ix, iz, face, item = st['tool_chest']
-    pb(ix, g, iz, 'chest', facing=face)
-    frame(ix, g + 1, iz, {'-z': '+z', '+x': '-x', '-x': '+x'}[face], item)
-    store_items.append((ix, iz, item))
-    for ix, iz, item in st['barrels']:
-        pb(ix, g, iz, 'barrel')
-        frame(ix, g + 1, iz, '-y', item)
-        store_items.append((ix, iz, item))
-    for ix, iz, wall, (lo_, hi_) in st['racks']:     # tool racks: frames on the wall
-        frame(ix, g + 2, iz, wall, lo_)
-        frame(ix, g + 3, iz, wall, hi_)
-    # compost bay: surplus barrel -> hopper -> composter -> hopper -> bone meal chest
-    cp = m['compost']
-    bx = cp['bone_chest']
-    for cx in cp['columns']:
-        pb(cx, g + 3, 0, 'barrel')
-        pb(cx, g + 2, 0, 'hopper', facing='down')
-        pb(cx, g + 1, 0, 'composter', level=3, fill='compost')
-        pb(cx, g, 0, 'hopper', facing='+x' if cx < bx else '-x')
-    pb(bx, g, 0, 'chest', facing='+z')
-    frame(bx, g + 1, 0, '-z', 'bone_meal')
 
-    # ---- ladder shaft: ground -> upper floor -> loft, holes through every slab
-    lx, lz = m['ladder']
-    for rows_ in slabs:
-        for y in rows_:
-            c.remove(X(lx), y, Z(lz))
-    for y in range(g, loft + p.clear - 1):
-        pr(lx, y, lz, 'ladder', wall='+x')
-
-    # ---- partition row: two golem cells behind it
-    pi = m['partition_iz']
+    # ---- basement: two golem cells at the front, closed by the partition row
+    pi = bm['partition_iz']
+    side = '+z'                                      # the hall is behind the partition
+    for ix in range(0, sx):                          # partition row: wall, copper chests, doors
+        for y in range(B, B + p.clear):
+            pr(ix, y, pi, 'vault_wall_base' if y == B else 'vault_wall')
+    for ix in bm['cell_wall']:                       # the 2-thick wall between the cells
+        for iz in range(0, pi):
+            for y in range(B, B + p.clear):
+                pr(ix, y, iz, 'vault_wall_base' if y == B else 'vault_wall')
     info_cells = []
-    for cell in m['cells']:
-        a, b = cell['ix']
+    for cell in bm['cells']:
         cinfo = dict(id=cell['id'], title=cell['title'], chests=[], copper=cell['copper'],
                      door=cell['door'], golem=tuple(cell['golem']))
-        for ix in range(a, b + 1):                   # the partition row: wall, copper chest, door
-            for y in range(g, g + p.clear):
-                pr(ix, y, pi, 'wall')
         ci = cell['copper']
-        pb(ci, g, pi, 'copper_chest', facing='-z')
-        pb(ci, g + 1, pi, 'glass')
-        frame(ci, g + 2, pi - 1, '+z', cell['input_item'])
+        pb(ci, B, pi, 'copper_chest', facing=side)
+        pb(ci, B + 1, pi, 'glass')
+        frame(ci, B + 2, pi + 1, '-z', cell['input_item'])
         di = cell['door']
-        c.remove(X(di), g, Z(pi))
-        c.remove(X(di), g + 1, Z(pi))
-        iron_door(di, pi, '-z')
-        pb(cell['button_out'], g + 1, pi - 1, m['button'], facing='+z')
-        pb(cell['button_in'], g + 1, pi + 1, m['button'], facing='-z')
+        c.remove(X(di), B, Z(pi))
+        c.remove(X(di), B + 1, Z(pi))
+        iron_door(di, B, pi, side)
+        pb(cell['button_out'], B + 1, pi + 1, m['button'], facing='+z')
+        pb(cell['button_in'], B + 1, pi - 1, m['button'], facing='-z')
         gx, gz = cell['golem']
-        pb(gx, g, gz, 'copper_golem', facing='-z')
-        lantern(gx, g, gz)
+        pb(gx, B, gz, 'copper_golem', facing='+z')
+        lantern(gx, B, gz)
         for ix, iz, face, item in cell['chests']:
-            pb(ix, g, iz, 'chest', facing=face)
-            # the frame hangs on the wall behind the chest, one row up
-            fw = {'-z': '+z', '+x': '-x', '-x': '+x'}[face]
-            frame(ix, g + 1, iz, fw, item)
+            pb(ix, B, iz, 'chest', facing=face)
+            frame(ix, B + 1, iz, FRAME_WALL[face], item)
             cinfo['chests'].append((ix, iz, face, item))
         info_cells.append(cinfo)
-    # the 2-thick wall between the cells
-    for ix in m['cell_wall']:
-        for iz in range(pi, ID):
-            for y in range(g, g + p.clear):
-                pr(ix, y, iz, 'wall')
+    # ---- basement hall: seed and tool store, compost bay, feed store
+    st = bm['store']
+    store_items = []
+    for ix, iz, face, item in st['chests'] + [st['tool_chest']]:
+        pb(ix, B, iz, 'chest', facing=face)
+        frame(ix, B + 1, iz, FRAME_WALL[face], item)
+        store_items.append((ix, iz, item))
+    for ix, iz, item in st['barrels']:
+        pb(ix, B, iz, 'barrel')
+        frame(ix, B + 1, iz, '-y', item)
+        store_items.append((ix, iz, item))
+    for ix, iz, wall, (lo_, hi_) in st['racks']:     # tool racks: frames on the wall
+        frame(ix, B + 2, iz, wall, lo_)
+        frame(ix, B + 3, iz, wall, hi_)
+    cp = bm['compost']                               # barrel -> hopper -> composter -> hopper -> chest
+    bx, bz = cp['bone_chest']
+    for cx in cp['columns']:
+        pb(cx, B + 3, bz, 'barrel')
+        pb(cx, B + 2, bz, 'hopper', facing='down')
+        pb(cx, B + 1, bz, 'composter', level=3, fill='compost')
+        pb(cx, B, bz, 'hopper', facing='+x' if cx < bx else '-x')
+    pb(bx, B, bz, 'chest', facing='-z')
+    frame(bx, B + 1, bz, '+z', 'bone_meal')
+    feed = bm['feed']
+    for ix, iz, item in feed['barrels']:
+        pb(ix, B, iz, 'barrel')
+        frame(ix, B + 1, iz, '-y', item)
+        store_items.append((ix, iz, item))
+    for ix, iz, hh in feed['hay']:
+        for k in range(hh):
+            pr(ix, B + k, iz, 'hay')
+    for ix, iz in bm['lanterns']:
+        lantern(ix, B, iz)
 
     # ---- upper floor: keeper's room (west), guest room with two beds (east)
     u = m['upper']
@@ -254,30 +320,20 @@ def build(c, m, p):
     c.door(X(u['wall_ix']), f1, Z(u['door_iz']), 'door', facing='-x')
     for bx_, bz_, blk in u['beds']:
         _bed(c, X(bx_), f1, Z(bz_), blk, '+z')
-    pb(u['chest'][0], f1, u['chest'][1], 'chest', facing='-z')
-    pb(u['guest_chest'][0], f1, u['guest_chest'][1], 'chest', facing='-z')
     pb(u['lectern'][0], f1, u['lectern'][1], 'lectern', facing='+z')
     pb(u['loom'][0], f1, u['loom'][1], 'loom', facing='+z')
     for ix, iz in u['bookshelves']:
         pb(ix, f1, iz, 'bookshelf')
         pb(ix, f1 + 1, iz, 'bookshelf')
+    for ix, iz, blk in u['rugs']:
+        pb(ix, f1, iz, blk)
+    for ix, iz in u['candles']:
+        pb(ix, f1, iz, 'candle', lit=True)
     for ix, iz in u['lamps']:
         lantern(ix, f1, iz)
-    # ---- loft: hay and barrels under the roof
-    lo = m['loft']
-    for ix0_, ix1_, iz0_, iz1_, hh in lo['hay']:
-        for ix in range(ix0_, ix1_ + 1):
-            for iz in range(iz0_, iz1_ + 1):
-                for k in range(hh):
-                    if c.get(X(ix), loft + k, Z(iz)) is None:
-                        pr(ix, loft + k, iz, 'hay')
-    for ix, iz, item in lo['barrels']:               # the feed store: barrels with lid frames
-        pb(ix, loft, iz, 'barrel')
-        frame(ix, loft + 1, iz, '-y', item)
-    for i in lo['windows']:                          # gable window east
+    # ---- loft: the closed roof space; only the east gable window
+    for i in m['loft']['windows']:
         P.window(c, x1, loft + 1, Z(i), h=2, axis='z')
-    lx_, lz_ = lo['lamp']
-    pr(lx_, dict(rows)[Z(lz_)] - 1, lz_, 'lantern', hanging=True)
 
     # ---- accents: door surrounds (A), window sills (B), chimney cap (A)
     for x in (dx - 1, dx + 1):
@@ -302,5 +358,6 @@ def build(c, m, p):
         ('Window sills ({B})', (X(m['windows']['ground_front'][0]) + 0.5, g + 0.5, z0), 'left')]
     return dict(
         footprint=footprint(m, p), g=g, top=top, ridge=ridge, loft=loft, f1=f1, box=(x0, x1, z0, z1),
+        basement=B, down=down, up=up, stairs_ix=sx,
         door=(dx + 0.5, g + 1, z0), cells=info_cells, cap=cap, store=store_items,
         at=(x0 + W / 2, g + 3.5, z0), accents=accents)

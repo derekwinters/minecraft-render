@@ -1,0 +1,77 @@
+# Collection inventory
+
+Index of every structure designed for the collection. One row per structure.
+Index only: no build code lives here. Build code stays on each build's branch.
+All paths are relative: "project files" means the shared project folder
+(`modular-castle/`, `farmhouse/`, `logging-hut/` and so on).
+
+Placement comes from `ward-layout/ward_map.md` (project files). Plot (i, j) is
+chunk (165 + i, -14 + j); plots are 16 x 16 (usable 12 x 12 inside a 2-block
+lane border). Paste corner = min X, lowest Y, min Z. Pad Y is 92 (walking level
+Y 93); a building with a basement pastes from below the pad (logging hut and
+farmhouse: Y 85, i.e. pad Y - 7). The logging hut and the farmhouse are not in
+ward 1: each is a standalone 16 x 16 plot module with no world site set, so their
+paste corners are given relative to their plot's north-west corner.
+
+## Greymantle ward and related builds
+
+| Building | Footprint / size | Ward plot / chunk address / paste corner | Status | PR / branch | Viewer / files |
+|---|---|---|---|---|---|
+| Armory (and smithy) | 1 plot, 16 x 16 (12 x 12 usable); model height unknown | Plot 0,0; chunk 165,-14; paste 2640,92,-224 | merged (PR 9) | PR 9; `claude/project-thread-vboszw` | `modular-castle/3d/armory/armory_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `_with_curtain.*`); `modular-castle/armory/` |
+| Stonemason (over the stone vault) | 1 plot, 16 x 16; vault dug to Y 84, box Y 84..108 | Plot 2,1; chunk 167,-13; paste 2672,84,-208 | merged (PR 8) | PR 8; `claude/stonemason-greymantle` | `modular-castle/3d/stonemason/stonemason_viewer.html` (+ `.litematic`, `.nbt`, `.obj`); `modular-castle/golem-vaults/` |
+| Kitchen house | 1 plot, 16 x 16; 786 blocks | Plot 1,2; chunk 166,-12; paste 2656,92,-192 | merged (PR 7) | PR 7; `claude/project-thread-u106r0` | `modular-castle/3d/kitchen-house/kitchen_viewer.html` (+ `.litematic`, `.nbt`, `.obj`) |
+| Enchanting tower | 1 plot, 16 x 16; 11 x 11 tower, box Y 91..137; 2,120 blocks | Plot 1,1; chunk 166,-13; paste 2656,91,-208 | merged (PR 10) | PR 10; `claude/project-thread-dstlzq` | `modular-castle/3d/enchant-tower/enchant_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `enchant_with_curtain.*`); `modular-castle/enchant-tower/` |
+| Lava house with smelting hall | 1 plot, 16 x 16; box Y 92..112 | Plot 3,2; chunk 168,-12; paste 2688,92,-192 | merged (PR 12) | PR 12; `build/lava-house` | `modular-castle/3d/lava-house/lava_house_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `_with_curtain.*`); `modular-castle/lava-house/` |
+| Nether portal room (lava house variant) | 1 plot (lava house plot), 16 x 16; size otherwise unknown | Plot 3,2 (alternative to the lava house); chunk 168,-12; paste 2688,92,-192 | merged (PR 13) | PR 13; `build/portal-room` | `modular-castle/portal-room/lava_house_portal_room_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `_with_curtain.*`); `modular-castle/portal-room-v2/` |
+| Logging hut and lumber store | Plot module 16 x 16; hut 9 x 9, interior 7 x 7, walls to +5, ridge +10; basement under the hut (floor Y 87); log yard 3 x 12; box 16 x 20 x 16, 1,165 blocks | Standalone 16 x 16 plot module; not in ward 1; no world site set: paste corner = plot corner X, Y 85 (pad Y - 7), plot corner Z | first design merged (PR 11); basement redesign (storage in the basement, stairs, no ladders) built, PR to come | PR 11; basement redesign on `claude/project-thread-ua5kbp` | `logging-hut/basement/logging_hut_viewer.html` (+ `logging_hut.litematic`, `.nbt`, `.obj`, placement note); `logging-hut/basement/LOGGING_HUT.md` |
+| Farmhouse: keeper's house and farm store (designs A and B merged into one) | Plot 16 x 16, house 12 x 12, two storeys and a loft over a basement (floor Y 87); box 16 x 29 x 16, 2,333 blocks | Standalone 16 x 16 plot module; not in ward 1; no world site set: paste corner = plot corner X, Y 85 (pad Y - 7), plot corner Z | designed: storage in the basement, stairs, no ladders; PR to come | `claude/project-thread-ua5kbp` | `farmhouse/basement/farmhouse_viewer.html` (+ `farmhouse.litematic`, `.nbt`, `.obj`, placement note); `farmhouse/basement/README.md` |
+| Farmhouse cottage, spruce (approved kit design; an alternative to the farmhouse above, which is unchanged) | Plot 16 x 16 with a grass ring; house 8 x 6 + full-width front porch 8 x 2, 1.5 storeys with two dormers (ridge Y 103), basement 10 x 12 outside (8 x 10 inside, floor Y 87) under the house, porch and yard; box 16 x 23 x 16, 1,500 blocks + 24 hand-placed entities. Materials: spruce board-and-batten, stripped-spruce trim, mud-brick plinth, dark-oak roof, birch porch deck with oak fence posts and rails; inside oak floors, dark-oak furniture. Function: kitchen, hearth and dining on the main floor, three beds upstairs, all the farm storage in the basement, built as the castle's storage cellars (golem house one-room model, in its castle stone: deepslate-brick walls, diorite frame band, polished-deepslate floor): one room behind one iron door, 15 labelled double chests 3 high in columns along the walls with spacer pillars over a sunken strip, 2 copper chests with golems, compost bay, tool and feed store; stairs, no ladders | Same plot as the farmhouse: standalone 16 x 16 plot module; not in ward 1; no world site set: paste corner = plot corner X, Y 85 (pad Y - 7), plot corner Z | approved design for the kit (Dec 2026, Derek); interior and basement designed; PR to come | `claude/project-thread-qjdqic` (PR 22) | `farmhouse/cottage-kit/spruce/farmhouse_cottage_spruce_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, placement note, renders); `farmhouse/cottage-kit/spruce/README.md`; `farmhouse/cottage-kit/compare/` |
+| Farmhouse cottage, white pale oak (approved kit design; same plan as the spruce cottage) | As the spruce cottage: house 8 x 6 + porch 8 x 2, 1.5 storeys, basement floor Y 87; box 16 x 23 x 16, 1,500 blocks + 24 hand-placed entities. Materials: pale-oak boards, stripped pale-oak trim, red-brick plinth and chimney, dark-oak roof, green (oxidized copper) shutters, spruce porch deck with pale-oak fence posts and rails; inside spruce floors, pale-oak furniture; the same castle-stone storage cellar. Function: as the spruce cottage | Same plot as the farmhouse: standalone 16 x 16 plot module; not in ward 1; no world site set: paste corner = plot corner X, Y 85 (pad Y - 7), plot corner Z | approved design for the kit (Dec 2026, Derek); interior and basement designed; PR to come | `claude/project-thread-qjdqic` (PR 22) | `farmhouse/cottage-kit/white-pale-oak/farmhouse_cottage_white_pale_oak_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, placement note, renders); `farmhouse/cottage-kit/white-pale-oak/README.md`; `farmhouse/cottage-kit/compare/` |
+| Food farm (1 x 3 layout) | Plots 1,3+2,3+3,3: 48 x 16 (usable 44 x 12 approx.) | Plots 1,3+2,3+3,3; chunk 166,-11 (+2 E); paste 2656,92,-176 | designed (placed in ward map; no PR of its own found) | settled ward layout on `claude/project-thread-ua5kbp`; plans in `modular-castle/farms/` | `modular-castle/farms/` (renders); `ward-layout/ward_map.md` |
+| Animal pen / farm | Plots 0,1-0,3: 16 x 48 (usable 12 x 44) | Plots 0,1+0,2+0,3; chunk 165,-13 (+2 S); paste 2640,92,-208 | designed (placed in ward map; no PR of its own found) | settled ward layout on `claude/project-thread-ua5kbp` | `modular-castle/farms/` (renders); `ward-layout/ward_map.md` |
+| Fountain (courtyard) | 1 plot, 16 x 16; height unknown | Plot 1,0; chunk 166,-14; paste 2656,92,-224 | designed (placed in ward map; no PR of its own found) | in the ward file (`wards/v10_ward.json`, settled layout on `claude/project-thread-ua5kbp`); no PR of its own | none found in project files |
+| Gate court | 1 plot, 16 x 16; height unknown | Plot 2,0; chunk 167,-14; paste 2672,92,-224 | designed (placed in ward map; no PR of its own found) | in the ward file (`wards/v10_ward.json`, settled layout on `claude/project-thread-ua5kbp`); no PR of its own | `modular-castle/gatehouse-guide/` (gatehouse, related) |
+| Tall tower house | 1 plot, 16 x 16; storeys of 6 rows (catalog); total height unknown | Plot 2,2; chunk 167,-12; paste 2672,92,-192 | designed (placed in ward map; no PR of its own found) | in the ward file (`wards/v10_ward.json`, settled layout on `claude/project-thread-ua5kbp`); no PR of its own | `modular-castle/tower-house/` (renders) |
+| Stable (3 stalls and paddock) | Plots 3,0+3,1: 16 x 32; box 14 x 9 x 30, 871 blocks | Plots 3,0+3,1; chunk 168,-14 (+1 S); paste 2688,92,-224 | designed (placed in ward map; no PR of its own found) | in the ward file (`wards/v10_ward.json`, settled layout on `claude/project-thread-ua5kbp`); no PR of its own | `modular-castle/3d/stable/stable_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `stable_with_curtain.*`) |
+| Cliffside dock and boathouse | Cliff 7 blocks above the water; other sizes unknown | None: not part of the castle ward; site is a small cliff in front of the castle | merged (PR 15); not part of the castle ward | PR 15; `build/cliff-dock` | `cliff-concepts/` (project files; concept material, not confirmed to be this design) |
+
+## Other builds
+
+| Building | Footprint / size | Placement | Status | PR / branch | Viewer / files |
+|---|---|---|---|---|---|
+| Dwarven castle | unknown | Own build, not in the ward map | built (PR 1, open) | PR 1; `build/dwarven-castle` | `dwarven-castle/` (renders: plan, elevation, isometrics); scenes in `scenes/dwarven_castle/` on the branch |
+| Ward framework: greymantle style and layered tooling | Not a structure (shared style and tooling) | Defines the ward grid used above | merged (PR 6) | PR 6; `claude/project-thread-bqcnw0` | `modular-castle/catalog.md` (spec) |
+
+## Decisions applied
+
+- Dec 2026, Derek: the logging hut and the farmhouse keep all their storage in a
+  basement like the other ward buildings, reached by stairs (no ladders); their
+  main level is decorative and functional space.
+- Dec 2026, Derek: ward 1's layout is final; nothing is added to it. Buildings
+  not in ward 1 (logging hut, farmhouse, cottages) are standalone plot modules
+  with no world site; ward planning beyond ward 1 is out of scope here.
+- The ward map follows the settled plot layout (`ward-layout/ward_map.md`).
+- Dec 2026, Derek: the dormer cottage is approved for the kit in two finishes, the
+  original spruce one (with oak porch posts to match its oak railings) and the white
+  pale-oak farmhouse. Both are listed beside the current farmhouse, which stays as it is.
+- Dec 2026, Derek: the cottages' basement storage looks like the other storage cellars:
+  one room, not two, entered through an iron door, with double chests along the walls;
+  then "That doesn't look like the other basements": the cellar is now the golem house's
+  one-room model in the castle's own stone (chests 3 high, spacer pillars, sunken strip).
+
+## Pending changes (not applied)
+
+- Kitchen house: Derek may replace the back mini farm (herb and crop yard) with
+  outdoor seating, or with a small crop corner with a table. Not to be applied
+  until Derek confirms.
+
+## Keeping this inventory updated
+
+- Every new structure gets a row in the same change that adds it (or as soon as
+  its design thread starts, with status "in progress").
+- Update the row when status moves: in progress, designed, built in ward style
+  (PR n, open), merged.
+- Fill the plot, chunk address and paste corner from the ward map; write
+  "unknown" instead of guessing a size.
+- Use relative paths only. No URLs and no session links in this file.
+- Queue anything Derek has not confirmed under "Pending changes (not applied)".

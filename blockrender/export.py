@@ -530,12 +530,69 @@ def block_colours(libname):
 
 
 # ====================================================================== html viewer
+class _Atlas:
+    """The library's procedural textures for the viewer: one 16x16 tile for the
+    top and one for the side of every palette block, packed into a PNG (base64)."""
+    T = 16
+
+    def __init__(self):
+        self.tiles, self.index = [], {}
+
+    def _tile(self, m, keys):
+        import numpy as np
+        for k in keys:
+            try:
+                a = np.asarray(m.texture(k))
+                break
+            except KeyError:
+                continue
+        else:
+            return None
+        if a.ndim != 3 or a.shape[0] < 1:
+            return None
+        if a.shape[2] == 3:
+            a = np.dstack([a, np.full(a.shape[:2] + (1,), 255, a.dtype)])
+        h, w = a.shape[:2]
+        ys, xs = np.arange(self.T) * h // self.T, np.arange(self.T) * w // self.T
+        return a[ys][:, xs].astype('uint8')
+
+    def add(self, libname):
+        if libname in self.index:
+            return self.index[libname]
+        m = PALETTE.get(libname)
+        top = self._tile(m, ['+y', 'upper', 'lower', 'all']) if m else None
+        side = self._tile(m, ['+x', 'lower', 'upper', 'all']) if m else None
+        if top is None or side is None:
+            self.index[libname] = None
+            return None
+        self.index[libname] = len(self.tiles)
+        self.tiles += [top, side]
+        return self.index[libname]
+
+    def pack(self):
+        if not self.tiles:
+            return None
+        import base64, io
+        import numpy as np
+        from PIL import Image
+        cols = 32
+        rows = -(-len(self.tiles) // cols)
+        img = np.zeros((rows * self.T, cols * self.T, 4), 'uint8')
+        for i, t in enumerate(self.tiles):
+            r, c = divmod(i, cols)
+            img[r * self.T:(r + 1) * self.T, c * self.T:(c + 1) * self.T] = t
+        buf = io.BytesIO()
+        Image.fromarray(img, 'RGBA').save(buf, 'PNG', optimize=True)
+        return {'png': base64.b64encode(buf.getvalue()).decode(), 'cols': cols, 'rows': rows}
+
+
 def _viewer_data(model: Model, title, note):
     pal, idx = model.palette(include_air=False)
     first_lib = {}
     for pos, st in model.states.items():
         first_lib.setdefault(st, model.libname[pos])
     entries = []
+    atlas = _Atlas()
     for st in pal:
         mid, props = st
         top, side, alpha = block_colours(first_lib[st])
@@ -547,13 +604,16 @@ def _viewer_data(model: Model, title, note):
             'item': item, 'count': cnt, 'top': top, 'side': side, 'alpha': alpha,
             'full': full, 'boxes': [[*lo, *hi] for lo, hi in boxes],
         })
+        tile = atlas.add(first_lib[st])
+        if tile is not None:
+            entries[-1]['tile'] = tile
     blocks = []
     for (x, y, z), st in model.states.items():
         blocks += [x - model.min[0], y - model.min[1], z - model.min[2], idx[st]]
     return {
         'title': title, 'note': note, 'origin': list(model.min), 'size': list(model.size),
         'max': list(model.max), 'palette': entries, 'blocks': blocks,
-        'total': len(model.states),
+        'total': len(model.states), 'atlas': atlas.pack(),
         'unmapped': [f'{k}: {v}' for k, v in model.unmapped.items()],
     }
 

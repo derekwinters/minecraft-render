@@ -268,6 +268,83 @@ def stair_flight(c, s0, s1, start, y_lo, y_hi, facing, step='trim_stairs', fill=
             c.clear(px, y + 1, pz, px, y + headroom, pz)
 
 
+def cellar(c, x0, x1, z0, z1, depth, top='base', wall='vault_wall', wall_base='vault_wall_base',
+           floor='vault_floor', slab='vault_slab', ceiling='vault_slab'):
+    """Basement (storage cellar) under a building whose outer walls stand on
+    x0..x1, z0..z1, in the stonemason vault's roles (workshop_vault): the
+    cellar walks at y B = -depth on a 2-thick floor (`slab` at B - 2, `floor`
+    at B - 1); a 1-thick perimeter ring on the wall line from B - 2 up to
+    y -2 (`wall_base` on the walking row, `wall` above) and `top` at y -1
+    under the walls; the inside cleared from B to y -3; the ceiling's lower
+    row (y -2) in `ceiling`. y -1 inside (the ground floor's own floor) is
+    left to the caller. depth = one storey (4 clear rows over a 2-thick
+    slab) by default in the forms that use it. Returns B."""
+    B = -depth
+    for y in range(B - 2, 0):
+        role = top if y == -1 else (wall_base if y == B else wall)
+        for x in range(x0, x1 + 1):
+            for z in (z0, z1):
+                c.put(x, y, z, role)
+        for z in range(z0, z1 + 1):
+            for x in (x0, x1):
+                c.put(x, y, z, role)
+    c.fill(x0 + 1, B - 2, z0 + 1, x1 - 1, B - 2, z1 - 1, slab)
+    c.fill(x0 + 1, B - 1, z0 + 1, x1 - 1, B - 1, z1 - 1, floor)
+    c.clear(x0 + 1, B, z0 + 1, x1 - 1, -3, z1 - 1)
+    c.fill(x0 + 1, -2, z0 + 1, x1 - 1, -2, z1 - 1, ceiling)
+    return B
+
+
+def cellar_stair(c, s, start, depth, facing, step='vault_stairs', fill='vault_wall', headroom=3):
+    """The stair down to a cellar(): a straight flight 1 wide (s is the
+    across coordinate, x for a +z / -z flight, z for a +x / -x flight),
+    `depth` steps climbing toward `facing` from the cellar's walking level
+    (-depth, the lowest tread at `start` along) to the ground floor (the top
+    tread at y -1, flush with the floor; the ground-floor landing is the next
+    cell on). Solid `fill` under every tread (stair_flight), `headroom` clear
+    rows above each tread (through the ground floor slab where the flight
+    passes under it). Returns the treads [(x, y, z)], lowest first."""
+    stair_flight(c, s, s, start, -depth, 0, facing, step=step, fill=fill, headroom=headroom)
+    d = {'+z': (0, 1), '-z': (0, -1), '+x': (1, 0), '-x': (-1, 0)}[facing]
+    out = []
+    for k in range(depth):
+        if facing in ('+z', '-z'):
+            out.append((s, -depth + k, start + d[1] * k))
+        else:
+            out.append((start + d[0] * k, -depth + k, s))
+    return out
+
+
+def check_stair(c, treads, facing, headroom=3, step=None, landings=None):
+    """Assert a straight flight is walkable: consecutive treads rise by 1
+    toward `facing`, each tread is a stair block facing that way, `headroom`
+    rows above every tread are clear, and the cells one past the top and one
+    before the bottom tread (the landings) are clear for 2 rows over a solid
+    floor. landings = ((x, z) beside the top tread, (x, z) beside the bottom
+    tread) names landings off to the side instead (a flight that turns).
+    Returns the number of treads."""
+    d = {'+z': (0, 1), '-z': (0, -1), '+x': (1, 0), '-x': (-1, 0)}[facing]
+    for k, (x, y, z) in enumerate(treads):
+        b = c.get(x, y, z)
+        assert b is not None and b.name.endswith('_stairs') and b.props.get('facing') == facing, \
+            f'tread {k} at {(x, y, z)}: {b}'
+        if step is not None:
+            assert c.is_role(x, y, z, step), f'tread {k}: not {step}'
+        if k:
+            px, py, pz = treads[k - 1]
+            assert (x - px, y - py, z - pz) == (d[0], 1, d[1]), f'tread {k} does not follow {k - 1}'
+        for dy in range(1, headroom + 1):
+            assert c.get(x, y + dy, z) is None, f'headroom blocked over tread {k} at y {y + dy}'
+    for k, ((x, y, z), sgn, dy) in enumerate(((treads[-1], 1, 1), (treads[0], -1, 0))):
+        lx, lz = x + sgn * d[0], z + sgn * d[1]
+        if landings and landings[k]:
+            lx, lz = landings[k]
+        assert c.get(lx, y + dy, lz) is None and c.get(lx, y + dy + 1, lz) is None, \
+            f'landing at {(lx, y + dy, lz)} blocked'
+        assert c.get(lx, y + dy - 1, lz) is not None, f'landing at {(lx, y + dy, lz)} has no floor'
+    return len(treads)
+
+
 # ---------------------------------------------------------------- roofs (profiles)
 def gable_profile(c, x0, x1, za, zb, zr, yr, stairs='roof_stairs', cap='roof'):
     """Low gable along x over x0..x1: one row per z from za to zb, the ridge
@@ -809,3 +886,220 @@ def recess(c, xs, y0, y1, depth=1):
     """Recessed panel: the face rows z 0..depth-1 cleared from y0 to y1."""
     for x in xs:
         c.clear(x, y0, 0, x, y1, depth - 1)
+
+
+# ---------------------------------------------------------------- freestanding buildings
+def face_canvas(c, box, face, y0=0):
+    """A Canvas on the same world looking at one outer face of the box
+    (x0, x1, z0, z1) (inclusive, in c's local frame): local z 0 is the wall
+    plane of the face, local z -1 the first row outside it, local x runs along
+    the face (face '-z': +x; '+x': +z; '+z': -x; '-x': -z), so the wall-face
+    parts (corbel_row, plinth, buttress, string_course, ...) draw on any wall.
+    Directions given to the sub-canvas ('+z' = toward the wall) are turned with
+    it. The parent must be an unrotated building canvas."""
+    from .canvas import Canvas
+    if c.rotate or c.axes:
+        raise ValueError('face_canvas needs an unrotated building canvas')
+    x0, x1, z0, z1 = box
+    ox, oy, oz = c.origin
+    turns, (px, pz) = {'-z': (0, (x0, z0)), '+x': (1, (x1 + 1, z0)),
+                       '+z': (2, (x1 + 1, z1 + 1)), '-x': (3, (x0, z1 + 1))}[face]
+    return Canvas(c.world, (ox + px, oy + y0, oz + pz), turns, c.R)
+
+
+def face_length(box, face):
+    """Number of columns along a face of the box (x0, x1, z0, z1)."""
+    x0, x1, z0, z1 = box
+    return (x1 - x0 + 1) if face in ('-z', '+z') else (z1 - z0 + 1)
+
+
+def chimney(c, x0, x1, z0, z1, y0, y1, flue, role='wall', cap='trim_slab'):
+    """Chimney stack: solid role block over x0..x1 by z0..z1 from y0 to y1,
+    the flue cells (a list of (x, z)) left open the whole way, and a `cap`
+    slab on the top row round the flue. Returns the top y (the cap row)."""
+    c.fill(x0, y0, z0, x1, y1, z1, role)
+    for fx, fz in flue:
+        c.clear(fx, y0, fz, fx, y1 + 1, fz)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if (x, z) not in flue:
+                c.put(x, y1 + 1, z, cap, type='bottom')
+    return y1 + 1
+
+
+# ---------------------------------------------------------------- octagonal towers
+class Octagon:
+    """An octagonal footprint: a width x width square at (x0, z0) with
+    `chamfer`-block cut corners (blockrender.world.chamfered), its edge ring
+    (walls), inner cells (floors), the 8 vertices where a flat face meets a
+    chamfer, and the 4 flat-face middles. `edge` is a set built the same way
+    as the enchant tower's own, so loops over it keep that order."""
+
+    def __init__(self, x0, z0, width, chamfer):
+        from blockrender.world import chamfered, ring
+        self.x0, self.z0, self.width, self.chamfer = x0, z0, width, chamfer
+        self.x1, self.z1 = x0 + width - 1, z0 + width - 1
+        self.xm, self.zm = x0 + width // 2, z0 + width // 2
+        self.cells = chamfered(self.x0, self.x1, self.z0, self.z1, chamfer)
+        self.edge = set(ring(self.cells))
+        self.inner = set(self.cells) - self.edge
+        x0, x1, z0, z1, ch = self.x0, self.x1, self.z0, self.z1, chamfer
+        self.verts = [(x0 + ch, z0), (x1 - ch, z0), (x0 + ch, z1), (x1 - ch, z1),
+                      (x0, z0 + ch), (x0, z1 - ch), (x1, z0 + ch), (x1, z1 - ch)]
+        self.faces = [(self.xm, z0), (self.xm, z1), (x0, self.zm), (x1, self.zm)]
+        self.posts = self.verts + self.faces
+        self.post_set = set(self.posts)
+
+    def edge_order(self, shift=(0, 0)):
+        """The edge cells in the iteration order of an edge set built in a frame
+        moved by `shift` (a set of int tuples iterates by hash, so the order
+        depends on the coordinates). It only matters where two edge cells
+        compete for one free cell, as at the corbel ring's diagonals; a build
+        that has to match another frame's picks passes that frame's shift."""
+        from blockrender.world import ring
+        sx, sz = shift
+        return [(x - sx, z - sz) for x, z in set((x + sx, z + sz) for x, z in ring(self.cells))]
+
+    def outward(self, cell):
+        """Outward unit step of a flat-face cell (a vertex or a face middle)."""
+        x, z = cell
+        if z == self.z0:
+            return 0, -1
+        if z == self.z1:
+            return 0, 1
+        return (-1, 0) if x == self.x0 else (1, 0)
+
+    def pane_axis(self, cell):
+        """Axis of a glass pane in a flat-face cell (None on a chamfer)."""
+        x, z = cell
+        if z in (self.z0, self.z1):
+            return 'x'
+        if x in (self.x0, self.x1):
+            return 'z'
+        return None
+
+
+def octagon_stages(c, o, y, stages, stairs='roof_stairs', cap='roof'):
+    """Stepped octagonal roof from row y: stages (inset k, chamfer, rows), each
+    the octagon pulled in k with its own chamfer; the edge cells of a stage's
+    last row are stairs rising toward the centre (stages of 5 cells or fewer
+    stay solid). Returns the next free row."""
+    from blockrender.world import chamfered, ring
+    for k, ch, rows in stages:
+        fp = chamfered(o.x0 + k, o.x1 - k, o.z0 + k, o.z1 - k, ch)
+        edge = set(ring(fp))
+        for r in range(rows):
+            for x, z in fp:
+                if r == rows - 1 and (x, z) in edge and len(fp) > 5:
+                    dx, dz = o.xm - x, o.zm - z
+                    f = ('+x' if dx > 0 else '-x') if abs(dx) > abs(dz) else \
+                        ('+z' if dz > 0 else '-z')
+                    c.put(x, y, z, stairs, facing=f)
+                else:
+                    c.put(x, y, z, cap)
+            y += 1
+    return y
+
+
+def corbel_ring(c, o, y, role='accent_a_stairs', order=None):
+    """Upside-down stairs one block out round an octagon's edge in row y,
+    facing the wall, on every free cell outside it (cells already taken in
+    that row, such as post caps, are left alone). Where two edge cells reach
+    the same free cell the first in `order` (default: the octagon's edge)
+    wins."""
+    cells = set(o.cells)
+    for x, z in (o.edge if order is None else order):
+        for dx, dz, f in ((0, -1, '+z'), (0, 1, '-z'), (-1, 0, '+x'), (1, 0, '-x')):
+            q = (x + dx, z + dz)
+            if q not in cells and c.get(q[0], y, q[1]) is None:
+                c.put(q[0], y, q[1], role, facing=f, half='top')
+
+
+def enchanting_ring(c, table, ring=2, y=0, table_block='enchanting_table',
+                    shelf='bookshelf'):
+    """An enchanting table at `table` (x, z; walking row y) with its bookshelf
+    ring `ring` blocks away: every side cell of the ring (no corners, so it is
+    valid however the corners are treated) except the entrance gap in the
+    front middle, plus the outer cells of the left and right sides one block
+    up. 15 shelves for ring 2. The 3 x 3 round the table stays air."""
+    tx, tz = table
+    c.put_block(tx, y, tz, table_block)
+    gap = (tx, tz - ring)
+    low = [(tx + dx, y, tz + dz) for dx in range(-ring, ring + 1)
+           for dz in range(-ring, ring + 1)
+           if max(abs(dx), abs(dz)) == ring and min(abs(dx), abs(dz)) < ring]
+    low = [p for p in low if (p[0], p[2]) != gap]
+    high = [(tx + sx * ring, y + 1, tz + sz) for sx in (-1, 1) for sz in (-1, 1)]
+    for p in low + high:
+        c.put_block(*p, shelf)
+    return gap
+
+
+def check_enchanting(c, table, ring=2, y=0, shelves=15, table_block='enchanting_table',
+                     shelf='bookshelf'):
+    """Count the valid shelves with the game rule (a shelf `ring` away, at the
+    table's row or one up, counts if the block halfway to the table is air)
+    and check the 3 x 3 x 2 block round the table is air, the entrance gap is
+    walkable and nothing sits on the table. Returns the count."""
+    tx, tz = table
+    gap = (tx, tz - ring)
+    b = c.get(tx, y, tz)
+    assert b is not None and b.name == table_block
+    valid = corner = 0
+    for dy in (0, 1):
+        for dx in range(-ring, ring + 1):
+            for dz in range(-ring, ring + 1):
+                if max(abs(dx), abs(dz)) != ring:
+                    continue
+                s = c.get(tx + dx, y + dy, tz + dz)
+                if s is None or s.name != shelf:
+                    continue
+                mx = tx + (dx // 2 if dx > 0 else -((-dx) // 2))
+                mz = tz + (dz // 2 if dz > 0 else -((-dz) // 2))
+                if c.get(mx, y + dy, mz) is None:
+                    valid += 1
+                    corner += abs(dx) == ring and abs(dz) == ring
+    for dy in (0, 1):
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                if (dx, dz) != (0, 0):
+                    assert c.get(tx + dx, y + dy, tz + dz) is None, 'block between table and shelves'
+        assert c.get(gap[0], y + dy, gap[1]) is None, 'entrance gap blocked'
+    assert valid == shelves, f'{valid} valid bookshelves, expected {shelves}'
+    assert corner == 0, 'corner shelves used'
+    assert c.get(tx, y + 2, tz) is None, 'block on top of the table'
+    return valid
+
+
+# ---------------------------------------------------------------- rooms inside a shell
+def bed(c, x, y, z, block, facing='+z'):
+    """2-long bed of the literal block id `block`: foot at (x, y, z), head one
+    block toward `facing` (the pillow end), as World.bed."""
+    dx, dz = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}[facing]
+    c.put_block(x, y, z, block, facing=facing, part='foot')
+    c.put_block(x + dx, y, z + dz, block, facing=facing, part='head')
+
+
+def worker_room(c, ox, oz, y, walls, door, door_facing, bed_at, bed_facing, chest, chest_facing,
+                light, hanging, clear=4, rise=8, mat='wall', bed_block='red_bed'):
+    """A small worker room on the floor at y (rooms.worker_room): (ox, oz) is
+    the shell's inside cell (0, 0), cells below are inside coordinates.
+    walls: partition cells, built up from y until they meet a block (at most
+    `rise` rows) in role `mat`; door: a cell of `walls` that gets a 2-high
+    door (role 'door'); bed: the foot cell, the head one step toward
+    bed_facing; chest; light: a lantern, hung at y + clear - 1 or standing on
+    the floor."""
+    for ix, iz in walls:
+        for yy in range(y, y + rise):
+            if c.get(ox + ix, yy, oz + iz) is not None:
+                break
+            c.put(ox + ix, yy, oz + iz, mat)
+    dx, dz = door
+    c.clear(ox + dx, y, oz + dz, ox + dx, y + 1, oz + dz)
+    c.door(ox + dx, y, oz + dz, 'door', facing=door_facing)
+    bed(c, ox + bed_at[0], y, oz + bed_at[1], bed_block, bed_facing)
+    c.put_block(ox + chest[0], y, oz + chest[1], 'chest', facing=chest_facing)
+    if hanging:
+        c.put(ox + light[0], y + clear - 1, oz + light[1], 'lantern', hanging=True)
+    else:
+        c.put(ox + light[0], y, oz + light[1], 'lantern')
