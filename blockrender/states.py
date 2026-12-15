@@ -52,8 +52,8 @@ AXIS_NAMES = {'deepslate', 'basalt', 'polished_basalt', 'hay_block', 'bone_block
               'quartz_pillar', 'crimson_stem', 'warped_stem', 'stripped_crimson_stem',
               'stripped_warped_stem', 'muddy_mangrove_roots'}
 CROP_AGE = {'wheat': 7, 'carrots': 7, 'potatoes': 7, 'beetroots': 3, 'pumpkin_stem': 7,
-            'nether_wart': 3}
-TALL_PLANTS = {'sunflower', 'lilac', 'rose_bush', 'peony', 'tall_grass', 'large_fern'}
+            'melon_stem': 7, 'nether_wart': 3, 'sweet_berry_bush': 3}
+TALL_PLANTS = {'pitcher_plant', 'sunflower', 'lilac', 'rose_bush', 'peony', 'tall_grass', 'large_fern'}
 # full-cube blocks Minecraft's walls / panes / fences do NOT attach to
 NO_ATTACH = ('_leaves', 'pumpkin', 'melon', 'shulker_box', 'barrier')
 
@@ -309,6 +309,8 @@ class Mapper:
         if s in ('full', 'lava'):
             if name in ('water', 'lava'):
                 p['level'] = '0'
+            elif name == 'farmland':
+                p['moisture'] = '7'
             elif name.endswith(AXIS_SUFFIX) or name in AXIS_NAMES:
                 p['axis'] = b.get('axis', 'y')
         elif s == 'slab':
@@ -415,8 +417,9 @@ class Mapper:
                 p['age'] = str(b.get('age', CROP_AGE[name]))
         elif s == 'cross':
             if name in TALL_PLANTS:
-                p['half'] = 'lower'
-                self._note(f'{name}: 2-tall plant, only the lower half is exported')
+                p['half'] = b.get('half', 'lower')
+                if p['half'] == 'lower' and self._n(pos, '+y') is None:
+                    self._note(f'{name}: 2-tall plant, only the lower half is exported')
         elif s == 'cauldron':
             if name == 'cauldron' and b.get('level', 0):
                 fill = b.get('fill', 'water')
@@ -429,6 +432,9 @@ class Mapper:
             p['level'] = str(max(0, min(8, int(round(float(b.get('level', .8)) * 7)))))
         elif s == 'chain':
             p['axis'] = 'y'
+        elif s == 'cocoa':
+            p['facing'] = MC_DIR[facing or '-z']
+            p['age'] = str(b.get('age', 2))
         elif s == 'portal':
             p['axis'] = b.get('axis', 'x')
         elif s == 'anvil':
