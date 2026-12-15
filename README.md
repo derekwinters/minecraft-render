@@ -11,15 +11,39 @@ python -m blockrender scenes/examples/blocks_demo.py     # writes out/blocks_dem
 
 Renders go to `out/`, which is ignored by git. PNGs are never committed.
 
+## Vocabulary
+
+- **Blueprint**: a complete design with a full render (layout, ward or site)
+  and a set of buildings, for example the modular castle or the cliff dock.
+- **Module**: one building inside a blueprint.
+- **Variant**: a material or colour alternative of a module (for example a
+  spruce and a white pale oak cottage).
+
+"Kit" is kept for code helpers such as `castlekit` or `cottage_kit.py`.
+
 ## Repo workflow
 
-- `main` holds only the library (`blockrender/`) and generic examples
-  (`scenes/examples/`).
-- Each build lives on its own branch, `build/<build-name>`, with its scenes
-  in `scenes/<build-name>/`, and is tracked in its own pull request.
-- Build-specific helpers (material role palettes, shared builders) stay in
-  the build's folder. Only genuinely generic code moves into `blockrender/`,
-  and that lands on main in a separate commit or PR.
+- Every blueprint lives on `main` in `scenes/<blueprint>/`, described by a
+  `blueprint.toml` manifest, next to the library (`blockrender/`), the
+  generic examples (`scenes/examples/`) and the docs.
+- All changes go on a branch and reach `main` through a pull request.
+- Blueprint-specific helpers (material role palettes, shared builders) stay
+  in the blueprint's folder. Only genuinely generic code moves into
+  `blockrender/`, in a separate commit or PR.
+
+## Contributing
+
+- Commits and PR titles follow Conventional Commits (`feat:`, `fix:`,
+  `docs:`, `ci:`, `test:`, `refactor:`, `build:`, `chore:`). PRs are
+  squash-merged, so the PR title becomes the commit on `main`.
+- One issue per PR, closed with exactly one closing keyword.
+- The PR body follows `.github/pull_request_template.md`: a plain-English
+  lead, `## Renders` (screenshots of the visual result whenever renders or
+  the site change), `## Deviations and Decisions` (`None.` when empty),
+  `## Tests`, a `**Docs:**` line, then `Closes #N`.
+- Third-party GitHub Actions are pinned by full commit SHA with the version
+  in a comment; Dependabot keeps the pins and pip dependencies current.
+- No session links or URLs in commits, PR bodies or docs.
 
 ## Coordinate system
 
@@ -60,7 +84,7 @@ render(w, ortho('front'), 'out/hut_front.png', ruler=True, grid=True)
 render(w, iso('front-left'), 'out/hut_cut.png', clip={'x': (3, None)})
 ```
 
-Run it with `python -m blockrender scenes/<build-name>/hut.py`. The runner sets
+Run it with `python -m blockrender scenes/<blueprint>/hut.py`. The runner sets
 the working directory to the repo root, so `out/...` always lands in
 `<repo>/out/`. Scenes in the same folder can import each other (the runner
 puts nothing on the path, so add the scene's own folder:
@@ -126,7 +150,7 @@ export(w, 'out/hut', formats=('litematic', 'nbt', 'html'),
 ```
 
 ```
-python -m blockrender.export scenes/<build>/<scene>.py --world build \
+python -m blockrender.export scenes/<blueprint>/<scene>.py --world build \
     --offset 2600,63,-230 --formats litematic,nbt,html,obj --out out/hut
 python -m blockrender.export --info out/hut.litematic      # decode and list a file
 ```
@@ -177,6 +201,6 @@ blockrender/       world.py  textures.py  palette.py  shapes.py  render.py  __ma
                    export.py  states.py  nbt.py  viewer.html   (3D export)
 tests/             unit tests for the exporters
 scenes/examples/   blocks_demo.py
-scenes/<build>/    one folder per build, on its own branch (not on main)
+scenes/<blueprint>/  one folder per blueprint, with its blueprint.toml
 out/               rendered PNGs (git-ignored)
 ```

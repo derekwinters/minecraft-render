@@ -3,15 +3,22 @@
 This repo renders Minecraft-style block builds as PNG images with the
 `blockrender` package. Render every build with it, in the established style.
 
+## Vocabulary
+- **Blueprint**: a complete design with a full render (layout, ward, site)
+  and its buildings, e.g. the modular castle or the cliff dock.
+- **Module**: one building in a blueprint.
+- **Variant**: a material or colour alternative of a module.
+- "Kit" means a code helper (`castlekit`, `cottage_kit.py`), never a design.
+
 ## Repo workflow
-- `main` holds only the library (`blockrender/`), generic examples
-  (`scenes/examples/`) and docs. No build-specific content on main.
-- Each build lives on its own branch `build/<build-name>`, with its scenes in
-  `scenes/<build-name>/`, and has its own pull request into main. Keep
-  changes to a build on its branch and PR.
-- Build-specific code (role palettes, shared builders) stays in the build's
-  folder. Only genuinely generic library changes go to main, in their own
-  commit or PR.
+- Every blueprint lives on `main` in `scenes/<blueprint>/`, described by a
+  `blueprint.toml` manifest. `main` also holds the library (`blockrender/`),
+  generic examples (`scenes/examples/`) and docs.
+- All work goes on a branch with its own pull request into main; never push
+  to main directly.
+- Blueprint-specific code (role palettes, shared builders) stays in the
+  blueprint's folder. Only genuinely generic library changes go into
+  `blockrender/`, in their own commit or PR.
 - Never commit rendered PNGs; `out/` is git-ignored.
 
 ## Coordinates (do not change)
@@ -32,7 +39,7 @@ This repo renders Minecraft-style block builds as PNG images with the
 
 ## Scenes
 - Plain Python: build a `World`, call `render(...)`. Run with
-  `python -m blockrender scenes/<build-name>/<scene>.py`.
+  `python -m blockrender scenes/<blueprint>/<scene>.py`.
 - Every dimension goes in a named UPPER_CASE constant at the top of the scene;
   users correct these numbers often. Record each value's source: stated by
   the user, counted from screenshots, or an estimate.
@@ -47,7 +54,18 @@ This repo renders Minecraft-style block builds as PNG images with the
 - New shape: a function in `blockrender/shapes.py`, registered in `SHAPES`.
 - Dependencies: Python 3, Pillow, numpy only (`requirements.txt`).
 
-## Git
+## Git and pull requests
+- Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`, `test:`,
+  `refactor:`, `build:`, `chore:`). PRs merge by squash, so the PR title is
+  the commit on main and must be a Conventional Commit too.
+- One issue, one branch, one PR, with exactly one closing keyword.
+- PR body (see `.github/pull_request_template.md`): a plain-English lead,
+  `## Renders` (required when renders or the site change),
+  `## Deviations and Decisions` (`None.` when empty), `## Tests`, a
+  `**Docs:**` line, then `Closes #N`.
+- Reconcile the docs a change affects in the same PR.
+- Pin third-party GitHub Actions by full commit SHA with the version in a
+  comment: `uses: owner/repo@<sha> # vX.Y.Z`.
 - Commit messages, PR bodies and docs must contain no session links or URLs.
   A plain `Co-Authored-By:` trailer is fine. A PR body may end with the plain
   "Generated with Claude Code" line.
