@@ -1,6 +1,6 @@
 """Determinism: the same scene gives byte-identical files in every run.
 
-Spec: docs/render-cli.md, "Determinism". A scene is rendered and exported twice,
+Spec: docs/tools/render-cli.md, "Determinism". A scene is rendered and exported twice,
 each time in a fresh Python process with a different PYTHONHASHSEED (so set and
 dict-of-str ordering and hash() differ), and every output file must match
 byte for byte.

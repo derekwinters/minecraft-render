@@ -1,0 +1,120 @@
+site_name: Minecraft Render
+site_description: Minecraft blueprints rendered with the blockrender library, and the tools that render them
+site_url: https://derekwinters.github.io/minecraft-render/
+repo_url: https://github.com/derekwinters/minecraft-render
+repo_name: minecraft-render
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - content.code.annotate
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - search.highlight
+  palette:
+    - scheme: default
+      primary: brown
+      accent: green
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: brown
+      accent: green
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  icon:
+    logo: material/cube-outline
+    repo: fontawesome/brands/github
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      use_pygments: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.magiclink:
+      provider: github
+      user: derekwinters
+      repo: minecraft-render
+  - pymdownx.mark
+  - pymdownx.snippets:
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+  - tables
+  - toc:
+      permalink: true
+
+plugins:
+  - search:
+      lang: en
+  # Blueprint and module pages are generated at build time from the
+  # blueprint.toml manifests (gen-files writes them, literate-nav turns the
+  # generated blueprints/SUMMARY.md into the Blueprints nav section).
+  - gen-files:
+      scripts: []
+  - literate-nav:
+      nav_file: SUMMARY.md
+  # Click a render to open it full size.
+  - glightbox:
+      auto_caption: false
+      zoomable: true
+      draggable: false
+      skip_classes:
+        - no-lightbox
+
+# The docs toolchain pins live next to the pages but are not a page.
+exclude_docs: |
+  /requirements.txt
+
+# inventory.md is the modular castle's working index (plots, paste corners,
+# branches); it stays reachable by URL and search but is not a nav entry
+# until it moves into the Modular Castle blueprint pages.
+not_in_nav: |
+  /inventory.md
+
+nav:
+  - Home: index.md
+  - Blueprints: blueprints/
+  - Tools:
+      - tools/index.md
+      - blockrender library: tools/blockrender.md
+      - Writing a scene: tools/writing-a-scene.md
+      - Blueprint manifest: tools/blueprint-manifest.md
+      - Render CLI: tools/render-cli.md
+      - Exports: tools/exports.md
+      - GitHub Actions: tools/github-actions.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/derekwinters/minecraft-render
+
+copyright: Renders and textures are drawn procedurally; no Minecraft assets are used.

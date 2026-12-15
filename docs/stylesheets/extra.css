@@ -1,0 +1,151 @@
+/*
+ * Site styles: render galleries and module cards for the Blueprints pages.
+ * Pure CSS. Click-to-zoom on images comes from the glightbox plugin
+ * (mkdocs.yml); add class "no-lightbox" to an image to opt out.
+ *
+ * Render gallery (md_in_html):
+ *
+ *   <div class="mr-gallery" markdown>
+ *   <figure markdown>
+ *   ![Ward from the gate side](ward_iso.png)
+ *   <figcaption>Ward from the gate side</figcaption>
+ *   </figure>
+ *   ...
+ *   </div>
+ *
+ *   Add "mr-gallery--wide" for fewer, larger columns (full renders).
+ *
+ * Module cards:
+ *
+ *   <div class="mr-cards" markdown>
+ *   <a class="mr-card" href="logging-hut/">
+ *     <img src="logging-hut/hero.png" alt="" class="no-lightbox">
+ *     <span class="mr-card__title">Logging hut</span>
+ *     <span class="mr-card__summary">A timber workshop with a sawmill.</span>
+ *   </a>
+ *   ...
+ *   </div>
+ */
+
+:root {
+  /* the renders' own background, so thumbnails sit on matching tiles */
+  --mr-render-bg: rgb(236, 233, 226);
+  --mr-gap: 1rem;
+  --mr-radius: 0.4rem;
+}
+
+/* ---------------------------------------------------------------- gallery */
+.md-typeset .mr-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--mr-gap);
+  margin: 1em 0;
+}
+
+.md-typeset .mr-gallery--wide {
+  grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr));
+}
+
+.md-typeset .mr-gallery figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: var(--mr-radius);
+  overflow: hidden;
+  background: var(--mr-render-bg);
+}
+
+.md-typeset .mr-gallery figure > a,
+.md-typeset .mr-gallery figure > p {
+  margin: 0;
+  display: block;
+}
+
+.md-typeset .mr-gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.md-typeset .mr-gallery figcaption {
+  margin: 0;
+  max-width: none;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.75rem;
+  text-align: left;
+  color: var(--md-default-fg-color--light);
+  background: var(--md-default-bg-color);
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+/* a single hero render across the content width */
+.md-typeset .mr-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--mr-radius);
+  background: var(--mr-render-bg);
+}
+
+/* ------------------------------------------------------------------ cards */
+.md-typeset .mr-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--mr-gap);
+  margin: 1em 0;
+}
+
+.md-typeset .mr-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: var(--mr-radius);
+  overflow: hidden;
+  color: inherit;
+  background: var(--md-default-bg-color);
+  transition: border-color 125ms, box-shadow 125ms;
+}
+
+.md-typeset .mr-card:hover,
+.md-typeset .mr-card:focus {
+  color: inherit;
+  border-color: var(--md-accent-fg-color);
+  box-shadow: var(--md-shadow-z2);
+}
+
+.md-typeset .mr-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--mr-render-bg);
+}
+
+.md-typeset .mr-card__title {
+  padding: 0.5rem 0.7rem 0;
+  font-weight: 700;
+}
+
+.md-typeset .mr-card__summary {
+  padding: 0.2rem 0.7rem 0.6rem;
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* small label chips, e.g. "3 variants" or "litematic" downloads */
+.md-typeset .mr-chip {
+  display: inline-block;
+  margin: 0 0.3rem 0.3rem 0;
+  padding: 0.05rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.7rem;
+  background: var(--md-default-fg-color--lightest);
+}
+
+/* keep short code (file names, option names) in table cells on one line */
+.md-typeset td:not(:last-child) code {
+  white-space: nowrap;
+}
