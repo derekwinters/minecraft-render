@@ -14,7 +14,7 @@ Writes, in OUT_DIR (default out/animal_pen_3d/):
 and copies the files to COPY_TO (default the project files folder) when that folder exists.
 Animals are entities and are NOT in the files (the stand-in blocks are left out here).
 
-Relocation (ward 3): the pens' position comes from wards/<ward>.json (plots of 'animal_farm'); the
+Relocation: the pens' position comes from wards/<ward>.json (plots of 'animal_farm'); the
 plan constants PLOT_ORIGIN_X / PLOT_ORIGIN_Z / PASTE_Y in animal_pen_common.py must match (check_site()).
 """
 import argparse
@@ -165,7 +165,7 @@ If the curtain already stands, use the alone file (the with-curtain file overlap
 
 Form `castlekit/forms/animal_farm_pens.py` (KIND `animal_farm`), spec `buildings/animal_farm.json`, style entry `forms.animal_farm` in
 `styles/greymantle.json`, placement `animal_farm` in `wards/v10_ward.json`; the layout comes from `animal_pen_plan_a.py` and `animal_pen_common.py`.
-To move the pens to ward 3, change the plots of `animal_farm` in the ward file and `PLOT_ORIGIN_X / PLOT_ORIGIN_Z / PASTE_Y` in `animal_pen_common.py`.
+To move the pens, change the plots of `animal_farm` in the ward file and `PLOT_ORIGIN_X / PLOT_ORIGIN_Z / PASTE_Y` in `animal_pen_common.py`.
 '''
 
 
