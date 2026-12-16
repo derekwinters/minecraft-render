@@ -1,0 +1,586 @@
+# The greymantle style: the stone castle look (styles/greymantle.json: weathered grey
+# stone bricks, cobblestone base, polished diorite and deepslate-brick accents,
+# deepslate-tile roofs) and every building and structure built in it. The one
+# whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
+# or structure is a module: the ward's walls, gate and buildings, then the standalone
+# ones (logging hut, ward keep, cliff dock, bridges), each standalone design with its
+# kit code and README in its own subfolder.
+#
+# Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
+# studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
+# the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
+title = "Greymantle"
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the cliff dock, the logging hut and the bridges."
+order = 10
+hero = "ward/ward_iso_gate.png"
+readme = "README.md"
+
+# ------------------------------------------------------------------ whole-style render
+[[render]]
+id = "ward"
+title = "Ward 1"
+scene = ["ward_scene.py", "ward_plan_top.py", "ward_gate_front.py"]
+outputs = [
+  { glob = "out/ward_iso_gate.png", caption = "The whole ward from outside the gate (north-west)" },
+  { glob = "out/ward_iso_back.png", caption = "The whole ward from the back (south-east)" },
+  { glob = "out/ward_plan.png", caption = "Top view: north (gate) at the bottom, east on the left" },
+  { glob = "out/ward_plan_top.png", caption = "Plot map: every plot's use, the lanes and the ring" },
+  { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court with the fountain, armory" },
+  { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the armory" },
+]
+
+# ------------------------------------------------------------------ ward 1 modules
+[[module]]
+id = "gatehouse"
+title = "Gatehouse"
+summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0)."
+scene = ["gatehouse_spec.py", { path = "spec_export.py", args = ["gatehouse"] }]
+outputs = [
+  { glob = "out/gatehouse_spec_iso.png", caption = "Field side" },
+  { glob = "out/gatehouse_spec_iso_ward.png", caption = "Ward side" },
+  { glob = "out/gatehouse_spec_front.png", caption = "Front elevation with world rulers" },
+]
+exports = [
+  "out/gatehouse_spec_3d/gatehouse.litematic",
+  "out/gatehouse_spec_3d/gatehouse.nbt",
+  "out/gatehouse_spec_3d/gatehouse_viewer.html",
+  "out/gatehouse_spec_3d/gatehouse_placement.txt",
+  "out/gatehouse_spec_3d/gatehouse_with_curtain.litematic",
+]
+
+[[module.variants]]
+id = "plain-arch"
+title = "Plain arch"
+summary = "The plain-arch gate form on the same opening."
+outputs = ["out/gatehouse_spec_plain_arch_iso.png"]
+
+[[module.variants]]
+id = "barbican"
+title = "Barbican"
+summary = "A barbican gate form (proposal): an outer gate block with a killing ground."
+outputs = ["out/gatehouse_spec_barbican_iso.png", "out/gatehouse_spec_barbican_iso_ward.png"]
+
+[[module]]
+id = "curtain"
+title = "Curtain wall and towers"
+summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants."
+scene = ["ward_scene.py", "curtain_variants.py"]
+outputs = [
+  { glob = "out/ward_ring_iso.png", caption = "The ring as built: curtain, corner and seam towers, gatehouse" },
+  { glob = "out/curtain_variants_baseline_closeup.png", caption = "Front wall as built, close up" },
+  { glob = "out/curtain_variants_baseline_profile.png", caption = "Wall section as built" },
+  { glob = "out/curtain_variants_compare.png", caption = "Every texture variant side by side" },
+  { glob = "out/curtain_variants_profiles.png", caption = "Every variant's wall section" },
+]
+exports = [
+  "out/curtain_variants/baseline/ring_baseline.litematic",
+  "out/curtain_variants/baseline/ring_baseline_viewer.html",
+  "out/curtain_variants/baseline/ring_baseline_placement.txt",
+]
+
+[[module.variants]]
+id = "corbelled"
+title = "Corbelled parapet"
+outputs = ["out/curtain_variants_corbelled_*.png"]
+exports = ["out/curtain_variants/corbelled/ring_corbelled.litematic", "out/curtain_variants/corbelled/ring_corbelled_viewer.html"]
+
+[[module.variants]]
+id = "buttressed"
+title = "Buttressed"
+outputs = ["out/curtain_variants_buttressed_*.png"]
+exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/curtain_variants/buttressed/ring_buttressed_viewer.html"]
+
+[[module.variants]]
+id = "banded"
+title = "Banded"
+outputs = ["out/curtain_variants_banded_*.png"]
+exports = ["out/curtain_variants/banded/ring_banded.litematic", "out/curtain_variants/banded/ring_banded_viewer.html"]
+
+[[module.variants]]
+id = "full"
+title = "Full texture"
+outputs = ["out/curtain_variants_full_*.png"]
+exports = ["out/curtain_variants/full/ring_full.litematic", "out/curtain_variants/full/ring_full_viewer.html"]
+
+[[module]]
+id = "stable"
+title = "Stable and paddock"
+summary = "A 3-stall stable range with a hay loft in the north-west corner and an open paddock, its gate on the gate court side, on plots (0, 0) + (1, 0)."
+scene = ["stable_spec.py", { path = "module_export.py", args = ["stable"] }]
+outputs = [
+  { glob = "out/stable_iso_lane.png", caption = "From the south lane (south-west): hay-door gable and back wall" },
+  { glob = "out/stable_iso_court.png", caption = "From the gate court side (south-east): paddock gate and stall fronts" },
+  { glob = "out/stable_plan.png", caption = "Plan, roof and loft off" },
+  { glob = "out/stable_context.png", caption = "The row in the ward, from the south-east" },
+]
+exports = [
+  "out/stable_3d/stable.litematic",
+  "out/stable_3d/stable.nbt",
+  "out/stable_3d/stable_viewer.html",
+  "out/stable_3d/stable_placement.txt",
+  "out/stable_3d/stable_with_curtain.litematic",
+]
+
+[[module]]
+id = "armory"
+title = "Armory and smithy"
+summary = "A one-storey armourer's and blacksmith's hall with a forge hood and lava pots, plot (3, 0)."
+scene = ["armory_spec.py", { path = "armory_export.py", args = ["--all"] }]
+outputs = [
+  "out/armory_plain_iso_ward.png",
+  "out/armory_plain_iso_field.png",
+  "out/armory_plain_elevation.png",
+  "out/armory_plain_plan.png",
+  "out/armory_plain_cutaway.png",
+  "out/armory_plain_section.png",
+  "out/armory_plain_context.png",
+]
+hero = "armory_plain_iso_ward.png"
+exports = [
+  "out/armory_3d/plain/armory.litematic",
+  "out/armory_3d/plain/armory.nbt",
+  "out/armory_3d/plain/armory_viewer.html",
+  "out/armory_3d/plain/armory_placement.txt",
+  "out/armory_3d/plain/armory_with_curtain.litematic",
+]
+
+[[module.variants]]
+id = "textured"
+title = "Textured walls"
+summary = "Corbelled eaves, plinth and buttresses on the end walls."
+outputs = [
+  "out/armory_textured_iso_ward.png",
+  "out/armory_textured_iso_field.png",
+  "out/armory_textured_elevation.png",
+  "out/armory_textured_plan.png",
+  "out/armory_textured_cutaway.png",
+  "out/armory_textured_section.png",
+  "out/armory_textured_context.png",
+]
+hero = "armory_textured_iso_ward.png"
+exports = [
+  "out/armory_3d/textured/armory.litematic",
+  "out/armory_3d/textured/armory.nbt",
+  "out/armory_3d/textured/armory_viewer.html",
+  "out/armory_3d/textured/armory_placement.txt",
+]
+
+[[module]]
+id = "gate-court"
+title = "Gate court and fountain"
+summary = "The court behind the gatehouse with the main route, yard stores and the courtyard fountain basin, plot (2, 0)."
+scene = ["ward_scene.py", { path = "spec_export.py", args = ["court"] }]
+outputs = ["out/ward_court_iso.png"]
+exports = [
+  "out/court_spec_3d/court_gate_court.litematic",
+  "out/court_spec_3d/court_gate_court.nbt",
+  "out/court_spec_3d/court_gate_court_viewer.html",
+  "out/court_spec_3d/court_gate_court_placement.txt",
+]
+
+[[module]]
+id = "stonemason"
+title = "Stonemason"
+summary = "A 12 x 12 stonemason's workshop over a golem storage vault that fills the plot, plot (2, 1)."
+scene = ["stonemason_spec.py", { path = "module_export.py", args = ["stonemason"] }]
+outputs = [
+  { glob = "out/stonemason_spec_iso.png", caption = "The workshop over its plot, lane side" },
+  { glob = "out/stonemason_spec_iso_back.png", caption = "From the ward side" },
+  { glob = "out/stonemason_spec_vault.png", caption = "The golem vault from above" },
+  { glob = "out/stonemason_spec_front.png", caption = "Front elevation" },
+]
+exports = [
+  "out/stonemason_3d/stonemason.litematic",
+  "out/stonemason_3d/stonemason.nbt",
+  "out/stonemason_3d/stonemason_viewer.html",
+  "out/stonemason_3d/stonemason_placement.txt",
+]
+
+[[module]]
+id = "enchanting-tower"
+title = "Enchanting bell tower"
+summary = "An 11 x 11 octagonal tower: potion room, scriptorium, enchanting room and a bell spire, plot (1, 1)."
+scene = ["enchant_tower_spec.py", { path = "spec_export.py", args = ["enchant"] }, "enchant_tower_short.py"]
+outputs = [
+  { glob = "out/enchant_tower_spec_iso.png", caption = "From the front-left" },
+  { glob = "out/enchant_tower_spec_cut.png", caption = "Cutaway: the four levels, ladder and bell chamber" },
+]
+exports = [
+  "out/enchant_spec_3d/enchant.litematic",
+  "out/enchant_spec_3d/enchant.nbt",
+  "out/enchant_spec_3d/enchant_viewer.html",
+  "out/enchant_spec_3d/enchant_placement.txt",
+]
+
+[[module.variants]]
+id = "short"
+title = "Short (3 storeys)"
+summary = "One storey less: 35 rows to the finial (J: 45), potion room and scriptorium merged into one workroom."
+outputs = [
+  { glob = "out/enchant_tower_short_iso.png", caption = "From the front-left" },
+  { glob = "out/enchant_tower_short_front.png", caption = "Front elevation, rows above the walking level" },
+  { glob = "out/enchant_tower_short_cut.png", caption = "Cutaway: the three levels, ladder and bell chamber" },
+  { glob = "out/enchant_tower_J_vs_short.png", caption = "J (left) and the short variant at the same scale" },
+]
+hero = "enchant_tower_short_iso.png"
+
+[[module]]
+id = "kitchen"
+title = "Kitchen house"
+summary = "A kitchen house with a big gable chimney and a kitchen yard behind, plot (1, 2)."
+scene = ["ward_scene.py", { path = "spec_export.py", args = ["kitchen"] }]
+outputs = ["out/ward_kitchen_iso.png"]
+exports = [
+  "out/kitchen_spec_3d/kitchen.litematic",
+  "out/kitchen_spec_3d/kitchen.nbt",
+  "out/kitchen_spec_3d/kitchen_viewer.html",
+  "out/kitchen_spec_3d/kitchen_placement.txt",
+]
+
+[[module]]
+id = "tall-tower-house"
+title = "Tall tower house"
+summary = "A four-storey crow-stepped tower house with corner turrets, plot (2, 2)."
+scene = ["ward_scene.py", { path = "spec_export.py", args = ["tall"] }]
+outputs = ["out/ward_tall_iso.png"]
+exports = [
+  "out/tall_spec_3d/tall.litematic",
+  "out/tall_spec_3d/tall.nbt",
+  "out/tall_spec_3d/tall_viewer.html",
+  "out/tall_spec_3d/tall_placement.txt",
+]
+
+[[module]]
+id = "lava-house"
+title = "Lava house"
+summary = "The castle's infinite lava supply: 20 cauldrons under dripstone, a smelting hall and a heat-vent stack, plot (3, 1)."
+scene = ["lava_house_spec.py", "lava_house_export.py", "portal_room.py", "portal_room_export.py"]
+outputs = [
+  { glob = "out/lava_house_iso_ward.png", caption = "From the ward side (west)" },
+  { glob = "out/lava_house_iso_field.png", caption = "From the field side (east): the heat-vent stack" },
+  { glob = "out/lava_house_elevation.png", caption = "West elevation with world rulers" },
+  { glob = "out/lava_house_plan_ground.png", caption = "Ground floor plan" },
+  { glob = "out/lava_house_plan_upper.png", caption = "Upper storey plan" },
+  { glob = "out/lava_house_cutaway.png", caption = "Interior cutaway" },
+  { glob = "out/lava_house_section.png", caption = "Section along a cauldron row" },
+  { glob = "out/lava_house_cross.png", caption = "Cross-section through both rows" },
+  { glob = "out/lava_house_hall_cutaway.png", caption = "Smelting hall: furnaces, hoppers, chests" },
+  { glob = "out/lava_house_hall_plan.png", caption = "Smelting hall plan" },
+  { glob = "out/lava_house_hall_elevation.png", caption = "Smelting hall from the aisle" },
+  { glob = "out/lava_house_stack.png", caption = "The trapdoor-ring chimney on the vent stack" },
+  { glob = "out/lava_house_context.png", caption = "The plot in the ward" },
+]
+exports = [
+  "out/lava_house_3d/lava_house.litematic",
+  "out/lava_house_3d/lava_house.nbt",
+  "out/lava_house_3d/lava_house_viewer.html",
+  "out/lava_house_3d/lava_house_placement.txt",
+  "out/lava_house_3d/lava_house_with_curtain.litematic",
+]
+
+[[module.variants]]
+id = "portal-room"
+title = "With the Nether portal room"
+summary = "A 4 x 5 portal, drop-off barrel and smithing wall in the upper storey's back room."
+outputs = [
+  "out/portal_room_iso_ward.png",
+  "out/portal_room_cutaway.png",
+  "out/portal_room_plan_upper.png",
+  "out/portal_room_plan_ground.png",
+  "out/portal_room_section_ew.png",
+  "out/portal_room_section_ns.png",
+  "out/portal_room_wall.png",
+]
+hero = "portal_room_cutaway.png"
+exports = [
+  "out/portal_room_3d/lava_house_portal_room.litematic",
+  "out/portal_room_3d/lava_house_portal_room.nbt",
+  "out/portal_room_3d/lava_house_portal_room_viewer.html",
+  "out/portal_room_3d/lava_house_portal_room_placement.txt",
+  "out/portal_room_3d/portal_room_changes.txt",
+]
+
+[[module]]
+id = "animal-pens"
+title = "Animal pens"
+summary = "Chicken, sheep and cow pens with airlock gates and a raised coop on the west column, plots (0, 1) to (0, 3)."
+scene = ["animal_pen_scene.py", { path = "animal_pen_export.py", args = ["--copy-to", ""] }]
+outputs = [
+  { glob = "out/animal_pen_iso_gate.png", caption = "From the gate (north) side" },
+  { glob = "out/animal_pen_iso_back.png", caption = "From the back (south) side" },
+  { glob = "out/animal_pen_front.png", caption = "Front elevation, looking south from the gate" },
+  { glob = "out/animal_pen_top.png", caption = "Top plan" },
+  { glob = "out/animal_pen_coop_section.png", caption = "Section through the chicken coop" },
+  { glob = "out/animal_pen_closeup.png", caption = "An airlock and the coop, close up" },
+]
+exports = [
+  "out/animal_pen_3d/animal_pen.litematic",
+  "out/animal_pen_3d/animal_pen.nbt",
+  "out/animal_pen_3d/animal_pen_viewer.html",
+  "out/animal_pen_3d/animal_pen_placement.txt",
+]
+
+[[module]]
+id = "food-farm"
+title = "Food farm"
+summary = "Sixteen crop plots, one crop each, in a 48 x 16 strip along the back curtain, plots (1, 3) to (3, 3)."
+scene = ["food_farm.py", "food_farm_export.py"]
+outputs = [
+  { glob = "out/food_farm_iso_front.png", caption = "The whole farm from the front-left" },
+  { glob = "out/food_farm_iso_west.png", caption = "West half" },
+  { glob = "out/food_farm_iso_east.png", caption = "East half" },
+  { glob = "out/food_farm_iso_gate.png", caption = "Gate and plot rows" },
+  { glob = "out/food_farm_iso_back.png", caption = "From the back, curtain and towers left out" },
+  { glob = "out/food_farm_plan_top.png", caption = "Plan with the crops as stand-in colours" },
+  { glob = "out/food_farm_front.png", caption = "Front elevation" },
+  { glob = "out/food_farm_section.png", caption = "Section" },
+]
+exports = [
+  "out/food_farm_3d/food_farm.litematic",
+  "out/food_farm_3d/food_farm.nbt",
+  "out/food_farm_3d/food_farm_viewer.html",
+  "out/food_farm_3d/food_farm_placement.txt",
+]
+readme = "food_farm.md"
+
+[[module]]
+id = "cottage"
+title = "Farmhouse cottage"
+summary = "A two-storey dormer cottage with a golem storage vault under the plot, in two approved finishes, plot (3, 2). Each finish's tab has a 3D viewer to build it layer by layer, from the vault up."
+scene = ["farmhouse_ranch/cottage_views.py", "farmhouse_ranch/cottage_export.py", "ward_scene.py"]
+outputs = [
+  { glob = "out/ward_farmhouse_iso.png", caption = "On its ward plot (3, 2), white pale-oak finish, with the storage cellar" },
+  { glob = "out/cottage_kit_compare.png", caption = "Both finishes side by side: front and main floor plan" },
+  { glob = "out/cottage_basement_vs_reference.png", caption = "The basement beside the castle's one-room cellar (reference)" },
+]
+
+[[module.variants]]
+id = "spruce"
+title = "Spruce"
+summary = "The original cottage in spruce. Build it layer by layer in the 3D viewer below the downloads: the slider starts at the storage vault's floor slab and climbs through the basement, main floor and upper floor to the ridge."
+outputs = [
+  "out/cottage_kit_base_iso_front.png",
+  "out/cottage_kit_base_iso_rear.png",
+  "out/cottage_kit_base_elevation_front.png",
+  "out/cottage_kit_base_plan_basement.png",
+  "out/cottage_kit_base_plan_main.png",
+  "out/cottage_kit_base_plan_upper.png",
+  "out/cottage_kit_base_cutaway_vault.png",
+  "out/cottage_kit_base_cutaway_basement.png",
+  "out/cottage_kit_base_cutaway_main.png",
+  "out/cottage_kit_base_cutaway_upper.png",
+  "out/cottage_kit_base_section_stairs.png",
+  "out/cottage_kit_base_section_upstairs.png",
+]
+hero = "cottage_kit_base_iso_front.png"
+exports = [
+  "out/cottage_kit_3d/spruce/farmhouse_cottage_spruce.litematic",
+  "out/cottage_kit_3d/spruce/farmhouse_cottage_spruce.nbt",
+  "out/cottage_kit_3d/spruce/farmhouse_cottage_spruce_viewer.html",
+  "out/cottage_kit_3d/spruce/farmhouse_cottage_spruce_placement.txt",
+]
+
+[[module.variants]]
+id = "white-pale-oak"
+title = "White pale oak"
+summary = "The white pale-oak farmhouse finish. Build it layer by layer in the 3D viewer below the downloads: the slider starts at the storage vault's floor slab and climbs through the basement, main floor and upper floor to the ridge."
+outputs = [
+  "out/cottage_kit_a_iso_front.png",
+  "out/cottage_kit_a_iso_rear.png",
+  "out/cottage_kit_a_elevation_front.png",
+  "out/cottage_kit_a_plan_basement.png",
+  "out/cottage_kit_a_plan_main.png",
+  "out/cottage_kit_a_plan_upper.png",
+  "out/cottage_kit_a_cutaway_vault.png",
+  "out/cottage_kit_a_cutaway_basement.png",
+  "out/cottage_kit_a_cutaway_main.png",
+  "out/cottage_kit_a_cutaway_upper.png",
+  "out/cottage_kit_a_section_stairs.png",
+  "out/cottage_kit_a_section_upstairs.png",
+]
+hero = "cottage_kit_a_iso_front.png"
+exports = [
+  "out/cottage_kit_3d/white-pale-oak/farmhouse_cottage_white_pale_oak.litematic",
+  "out/cottage_kit_3d/white-pale-oak/farmhouse_cottage_white_pale_oak.nbt",
+  "out/cottage_kit_3d/white-pale-oak/farmhouse_cottage_white_pale_oak_viewer.html",
+  "out/cottage_kit_3d/white-pale-oak/farmhouse_cottage_white_pale_oak_placement.txt",
+]
+
+# ------------------------------------------------------------------ standalone buildings and structures (not in ward 1)
+[[module]]
+id = "logging-hut"
+title = "Logging hut"
+summary = "A timber lumber store with a sawmill, a covered log yard and a golem storage vault under the plot."
+scene = ["logging_hut_scene.py", "logging_hut_export.py"]
+outputs = [
+  "out/logging_hut_iso_front_left.png",
+  "out/logging_hut_iso_rear.png",
+  "out/logging_hut_front_elevation.png",
+  "out/logging_hut_plan.png",
+  "out/logging_hut_plan_basement.png",
+  "out/logging_hut_cutaway.png",
+  "out/logging_hut_cutaway_b.png",
+  "out/logging_hut_cutaway_basement.png",
+  "out/logging_hut_cutaway_basement_b.png",
+  "out/logging_hut_cutaway_vault.png",
+  "out/logging_hut_section.png",
+  "out/logging_hut_section_stair.png",
+  "out/logging_hut_section_chests.png",
+]
+hero = "logging_hut_iso_front_left.png"
+exports = [
+  "out/logging_hut_3d/logging_hut.litematic",
+  "out/logging_hut_3d/logging_hut.nbt",
+  "out/logging_hut_3d/logging_hut_viewer.html",
+  "out/logging_hut_3d/logging_hut_placement.txt",
+]
+readme = "LOGGING_HUT.md"
+
+# The ward keep: a 100-block keep tower on a 2 x 2 plot
+# (32 x 32). keep_concept.py renders every view; keep_export.py writes the 3D files.
+# Interior: floors only, no furnishings or stairs yet.
+[[module]]
+id = "ward-keep"
+title = "Ward keep"
+summary = "A 100-block keep tower in the greymantle (ward stone) style: a 24 x 24 base on a 2 x 2 plot, three 24-tall tiers of two 12-tall storeys with Gothic windows, a spire with a beacon at the tip."
+scene = ["ward-keep/keep_concept.py", "ward-keep/keep_export.py"]
+outputs = [
+  { glob = "out/ward_keep_iso.png", caption = "The keep on its 32 x 32 plot, from the front-left" },
+  { glob = "out/ward_keep_iso_rear.png", caption = "From the back-right: the plain back face and the right face" },
+  { glob = "out/ward_keep_front.png", caption = "Front elevation with heights above the ground" },
+  { glob = "out/ward_keep_plan_ground.png", caption = "Ground storey plan, cut through the gate passage" },
+  { glob = "out/ward_keep_plan_middle.png", caption = "Middle shaft plan (storey 3), cut through the windows, over the first setback walk" },
+  { glob = "out/ward_keep_plan_upper.png", caption = "Upper shaft plan (storey 5), cut through the windows, over the second setback walk" },
+  { glob = "out/ward_keep_plan_roof.png", caption = "Roof plan: the setback walks and the spire from above" },
+  { glob = "out/ward_keep_section.png", caption = "Section through the middle: storey floors and the Gothic windows from inside" },
+  { glob = "out/ward_keep_cutaway.png", caption = "Cutaway: the back half in 3D, storeys and windows from inside" },
+]
+hero = "ward_keep_iso.png"
+exports = [
+  "out/ward_keep_3d/ward_keep.litematic",
+  "out/ward_keep_3d/ward_keep_tile_*.nbt",
+  "out/ward_keep_3d/ward_keep_viewer.html",
+  "out/ward_keep_3d/ward_keep_placement.txt",
+]
+readme = "ward-keep/README.md"
+
+# The cliffside dock and boathouse: a standalone build in
+# the greymantle style on a small cliff in front of the castle. cliff_dock.py
+# renders every view; export_dock.py writes the 3D files.
+[[module]]
+id = "cliff-dock"
+title = "Cliff dock"
+summary = "A four-slip dock at the foot of a 7-high cliff, a stairway cut into the face and a boathouse with a hoist on top."
+scene = ["cliff-dock/cliff_dock.py", "cliff-dock/export_dock.py"]
+outputs = [
+  { glob = "out/cliff_dock_iso_water.png", caption = "From the water side (front-left)" },
+  { glob = "out/cliff_dock_iso_land.png", caption = "From the clifftop (back-left)" },
+  { glob = "out/cliff_dock_front.png", caption = "Front elevation from the water, in-game Y" },
+  { glob = "out/cliff_dock_plan_dock.png", caption = "Plan at dock level" },
+  { glob = "out/cliff_dock_plan_top.png", caption = "Clifftop plan: boathouse floor, stair notch, hoist" },
+  { glob = "out/cliff_dock_section_stair.png", caption = "Section along the stairway" },
+  { glob = "out/cliff_dock_cutaway_boathouse.png", caption = "The boathouse cut open at its ridge line" },
+]
+hero = "cliff_dock_iso_water.png"
+exports = [
+  "out/cliff_dock/cliff_dock.litematic",
+  "out/cliff_dock/cliff_dock_viewer.html",
+  "out/cliff_dock/cliff_dock_placement.txt",
+]
+readme = "cliff-dock/README.md"
+
+# ------------------------------------------------------------------ bridges (concepts, renders only)
+# One module per bridge design. The short and the
+# long span are both on the module page; deck, parapet and terrain options are
+# variants. Every size is an ESTIMATE, recorded in each bridge's kit.
+
+# The ward stone bridge: greymantle stone, flat deck by default; the stepped deck
+# comes from bridge_stepped.py (build(..., deck="stepped")).
+[[module]]
+id = "ward-stone-bridge"
+title = "Ward stone bridge"
+summary = "A crenellated stone-brick bridge in the ward stone style: one segmental arch (9 clear) on shore abutments with wingwalls, or three arches (35 clear) on two piers with cutwaters and lantern refuges."
+scene = ["bridges/ward-stone/bridge_concept.py", "bridges/ward-stone/bridge_stepped.py"]
+outputs = [
+  { glob = "out/ward_bridge_site.png", caption = "Short span over a stream and long span over a river, from downstream" },
+  { glob = "out/ward_bridge_short_iso.png", caption = "Short span over water, from downstream left" },
+  { glob = "out/ward_bridge_short_front.png", caption = "Short span, front elevation, in-game Y" },
+  { glob = "out/ward_bridge_short_land.png", caption = "Short span over a dry gully with a road" },
+  { glob = "out/ward_bridge_long_iso.png", caption = "Long span over water, from downstream left" },
+  { glob = "out/ward_bridge_long_front.png", caption = "Long span, front elevation, in-game Y" },
+  { glob = "out/ward_bridge_long_plan.png", caption = "Long span, plan from above" },
+]
+hero = "ward_bridge_site.png"
+readme = "bridges/ward-stone/README.md"
+
+[[module.variants]]
+id = "stepped"
+title = "Stepped deck"
+summary = "The walk climbs in half-block slab steps from the banks: to +2 over the short span's arch (rise 5), to +3 over the long span's centre arch and both piers (arches rise 5, 6, 5)."
+outputs = [
+  { glob = "out/ward_bridge_short_stepped_iso.png", caption = "Short span, stepped deck over water, from downstream left" },
+  { glob = "out/ward_bridge_short_stepped_front.png", caption = "Short span, stepped deck, front elevation, in-game Y" },
+  { glob = "out/ward_bridge_short_stepped_walk.png", caption = "Short span cutaway, front parapet removed: the slab steps on the walk", kind = "section" },
+  { glob = "out/ward_bridge_long_stepped_iso.png", caption = "Long span, stepped deck over water, from downstream left" },
+  { glob = "out/ward_bridge_long_stepped_front.png", caption = "Long span, stepped deck, front elevation, in-game Y" },
+  { glob = "out/ward_bridge_long_stepped_walk.png", caption = "Long span cutaway, front parapet removed: the slab steps on the walk", kind = "section" },
+]
+hero = "ward_bridge_short_stepped_iso.png"
+
+# The stone arch bridge: a sibling of the ward stone bridge in the same palette.
+# Derek chose pointed (gothic) arches with the fence parapet: the default and the
+# headline design. The other arch shapes (round, segmental, flat lintel) and
+# parapets (posts, solid; no merlons) stay as switches.
+[[module]]
+id = "stone-arch-bridge"
+title = "Stone arch bridge"
+summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice): one arch (8 clear) on shore abutments, or five arches on piers with upstream cutwaters."
+scene = "bridges/stone-arch/arch_bridge.py"
+outputs = [
+  { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet: short span, long span, stepped long span" },
+  { glob = "out/arch_bridge_short_pointed_iso.png", caption = "Short span: one pointed arch, 8 clear, rise 6, over water" },
+  { glob = "out/arch_bridge_short_land.png", caption = "Short span over a dry hollow with a lane" },
+  { glob = "out/arch_bridge_long_pointed_iso.png", caption = "Long span: five pointed arches (6, 8, 8, 8, 6 clear), from downstream left" },
+  { glob = "out/arch_bridge_long_pointed_upstream.png", caption = "Long span from upstream: the cutwaters" },
+]
+hero = "arch_bridge_chosen_site.png"
+readme = "bridges/stone-arch/README.md"
+
+[[module.variants]]
+id = "stepped"
+title = "Stepped deck"
+summary = "Pointed arches and fence parapet, the deck stepped in slabs: two steps up on each abutment to a crown 2 above the banks on the short span, a crown 3 above the banks on the long span; every walking slope is slabs."
+outputs = [
+  { glob = "out/arch_bridge_short_stepped_iso.png", caption = "Short span, stepped deck, over water from downstream left" },
+  { glob = "out/arch_bridge_long_pointed_stepped_iso.png", caption = "Long span, stepped deck, from downstream left" },
+]
+
+[[module.variants]]
+id = "options"
+title = "Other arches and parapets"
+summary = "The options not chosen: round, segmental and flat-lintel arches; posts and solid parapets. On the long span, three wide segmental arches (11, 13, 11 clear, rise 3) with a deepslate-brick hood and low capped posts."
+outputs = [
+  { glob = "out/arch_bridge_lineup.png", caption = "The four arch styles as short spans, fence parapet" },
+  { glob = "out/arch_bridge_elevations.png", caption = "The four long spans, front elevations on one sheet" },
+  { glob = "out/arch_bridge_parapets.png", caption = "Parapet options: fence, posts, solid" },
+  { glob = "out/arch_bridge_long_segmental_iso.png", caption = "Long span, segmental arches and posts parapet, from downstream left" },
+]
+
+# Timber covered bridge (CONCEPT): spruce and dark oak in the palette of greymantle's
+# timber buildings (the farmhouse cottage and the logging hut) on cobblestone and
+# stone-brick abutments. The user gave no measurements.
+[[module]]
+id = "timber-bridge"
+title = "Timber covered bridge"
+summary = "A concept covered bridge in spruce and dark oak on stone abutments: a short shore-only span (11 clear) and a long span on two river piers (39 clear, three 11-block bays)."
+scene = "bridges/timber/timber_bridge.py"
+outputs = [
+  { glob = "out/timber_bridge_compare.png", caption = "The short and the long span side by side, same camera and scale" },
+  { glob = "out/timber_bridge_short_iso.png", caption = "Short span over a river (front cut open at the abutment face)" },
+  { glob = "out/timber_bridge_short_side.png", caption = "Short span, side elevation of the front truss" },
+  { glob = "out/timber_bridge_short_land.png", caption = "Short span over a dry gully" },
+  { glob = "out/timber_bridge_long_iso.png", caption = "Long span over a river (front cut open at the abutment face)" },
+  { glob = "out/timber_bridge_long_side.png", caption = "Long span, side elevation of the front truss" },
+]
+hero = "timber_bridge_compare.png"
+readme = "bridges/timber/README.md"

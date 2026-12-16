@@ -1,7 +1,7 @@
 name: Build docs
 description: >-
-  Build the MkDocs site. The Blueprints pages are generated from the
-  blueprint.toml manifests and a render CLI output folder (render-blueprints)
+  Build the MkDocs site. The Styles pages are generated from the
+  style.toml manifests and a render CLI output folder (render-styles)
   during the build. Run setup-blockrender with docs 'true' first.
 inputs:
   renders:
@@ -68,7 +68,7 @@ runs:
           export BLOCKRENDER_SITE_ROOT
         fi
         if [ ! -f "$BLOCKRENDER_RENDERS/index.json" ]; then
-          echo "::notice::no index.json in $BLOCKRENDER_RENDERS; blueprint pages say 'not rendered yet'"
+          echo "::notice::no index.json in $BLOCKRENDER_RENDERS; style pages say 'not rendered yet'"
         fi
         args=(build --config-file "$CONFIG" --site-dir "$built")
         if [ "$STRICT" = true ]; then args+=(--strict); fi

@@ -1,0 +1,225 @@
+# Style manifest (`style.toml`)
+
+Every style is a folder `scenes/<style>/` with a `style.toml`
+manifest. The manifest is the only thing tools, workflows and the docs site
+read to find a style, its modules and its whole-style renders: adding a style
+is "add a folder with a `style.toml`", and adding a module is "add a
+`[[module]]` table". This page is the contract; the loader is
+`blockrender/style.py`.
+
+```
+python -m blockrender.style list            # styles, renders, modules
+python -m blockrender.style list --json     # the loaded manifests as JSON
+python -m blockrender.style check           # validate; exit 1 on any problem
+python -m blockrender.style --root DIR check   # another root (tests, fixtures)
+```
+
+Folders in `scenes/` without a `style.toml` are ignored. The repo's
+styles are `scenes/greymantle/` (the grey stone castle style: ward 1 as its
+whole-style render, and every greymantle building and structure as a module,
+standalone ones in subfolders such as `ward-keep/`, `cliff-dock/` and
+`bridges/ward-stone/`) and `scenes/dwarven/` (the dwarven bridge in
+`bridge/`), plus the tiny `scenes/examples/` (generic examples rather than a
+build style; the one CI renders on every pull request);
+`python -m blockrender.style list` shows them all.
+
+## Words
+
+- **Style**: one look and palette (for example greymantle stone or
+  dwarven) and every build made in it. One top-level folder per style.
+- **Module** (`[[module]]`): one building or structure of the style (a
+  gatehouse, a curtain wall, a bridge, a dock).
+- **Render group** (`[[render]]`): an optional whole-style render that shows
+  several modules together, such as a ward layout.
+- **Variant** (`[[module.variants]]`): a material or colour alternative of a
+  module.
+- **Root**: the folder that holds `scenes/` (the repo root). Scenes run with
+  the root as working directory (as `python -m blockrender` does), so their
+  output paths such as `out/logging_hut_plan.png` are relative to the root.
+
+## Example
+
+```toml
+# scenes/greymantle/style.toml
+title = "Greymantle"
+summary = "The grey stone castle style: a walled ward of 16 x 16 plot modules and more."
+order = 10
+hero = "ward/ward_iso.png"
+
+[[render]]
+id = "ward"
+title = "The ward"
+scene = "ward_scene.py"
+outputs = [
+  { glob = "out/ward_iso.png", caption = "The whole ward from the gate side" },
+  "out/ward_plan.png",
+]
+
+[[module]]
+id = "logging-hut"
+title = "Logging hut"
+summary = "A timber workshop with a sawmill and a vaulted basement store."
+scene = "logging_hut_scene.py"
+outputs = ["out/logging_hut_*.png"]
+hero = "logging_hut_iso_front_left.png"
+exports = ["out/logging_hut_3d/*.litematic", "out/logging_hut_3d/*_viewer.html"]
+readme = "LOGGING_HUT.md"
+
+[[module]]
+id = "armory"
+title = "Armory and smithy"
+summary = "..."
+scene = ["armory_spec.py", { path = "armory_export.py", args = ["--all"] }]
+outputs = ["out/armory_*.png"]
+exports = [{ glob = "out/armory_3d/plain/armory.litematic", caption = "Litematica schematic" }]
+
+[[module.variants]]                 # belongs to the armory above
+id = "textured"
+title = "Textured walls"
+outputs = ["out/armory_textured_*.png"]
+exports = ["out/armory_3d/textured/armory.litematic"]
+```
+
+The test fixture `tests/fixtures/styles/scenes/fixture-tiny/style.toml`
+uses every field.
+
+## General rules
+
+- R1. The file is TOML (read with the standard library `tomllib`). Comments
+  are encouraged: record where a value comes from.
+- R2. Every key not listed on this page is an error, at every level, so a
+  typo never passes silently.
+- R3. Every error names the manifest (relative to the root) and the field,
+  for example `scenes/demo/style.toml: module[1].outputs[0]: glob must
+  start with "out/" ...`. The loader reports every problem of a manifest at
+  once, and `check` reports every manifest.
+- R4. An **id** (`slug`, render, module and variant ids) is lowercase letters
+  and digits in groups joined by single hyphens: `logging-hut`, `v2`.
+- R5. **Scene and readme paths** are relative to the style folder and must
+  stay inside it.
+- R6. **Output and export globs** are relative to the root, start with `out/`
+  and contain no `..`. They use Python `glob` syntax (`*`, `?`, `[...]`,
+  `**` for any depth). Scenes write to fixed `out/...` paths today, so a glob
+  is usually the scene's own file prefix, for example `out/logging_hut_*.png`.
+  Make a glob specific enough that it does not catch another module's files.
+- R7. Globs are not checked against files by `check` (nothing is rendered
+  then); the render tool ([Render CLI](render-cli.md)) reports a declared output
+  that matched nothing.
+- R8. **Every render is listed.** Together, the `outputs` globs of a
+  style must match every image its scenes write under `out/`, so every
+  render is on the docs site. Intermediate images go under an `out/_<name>/`
+  folder (scratch, not renders). The render tool records any image no glob
+  lists, and `python -m blockrender.tools site-coverage` (a pull request
+  check) fails on it ([Render CLI](render-cli.md#every-render-on-the-site-site-coverage)).
+
+## Top level
+
+| Field | Required | Type | Rule |
+|---|---|---|---|
+| `schema` | no | integer | Must be `1` (the default). A future incompatible format bumps it. |
+| `slug` | no | id | The style's URL and output folder name. Defaults to the folder name, which then must be a valid id. Unique across all styles. |
+| `title` | yes | string | Display name: nav entry and page title. |
+| `summary` | yes | string | One line, shown on the Styles index and under the title. |
+| `order` | no | integer | Nav position; lower first, ties sorted by slug. Default `100`. |
+| `hero` | no | string | The style's headline image: `"<render or module id>/<file name>"`. The id must exist; a plain file name must match the base name of one of that group's output globs; a pattern (`*`, `?`, `[`) is not checked. Default: the first image of the first `[[render]]`, or of the first module when there is no `[[render]]`. |
+| `readme` | no | path | Hand-written prose for the style page. Default `README.md` in the style folder if it exists. Must exist when given. |
+| `[[render]]` | no | tables | Whole-style renders (several modules together, e.g. a layout); see below. |
+| `[[module]]` | no | tables | One per building or structure; see below. A style needs at least one `[[module]]` or `[[render]]`. |
+
+## `[[render]]` and `[[module]]`
+
+Render groups and modules share these fields. Their ids share one namespace
+within a style, because each becomes the output folder
+`<out-dir>/<style>/<id>/` of the render tool and a page of the site.
+
+| Field | Render | Module | Type | Rule |
+|---|---|---|---|---|
+| `id` | required | required | id | Unique among the style's renders and modules. |
+| `title` | optional (default: id in title case) | required | string | Page or gallery title. |
+| `summary` | optional | required | string | One line, shown on the module card. |
+| `scene` | required | required | scene or list | What to run; see *Scenes*. |
+| `outputs` | required, non-empty | required, non-empty | list of outputs | The images the scenes write; see *Outputs*. Order is gallery order; on a module page each image goes to the section of its `kind`. |
+| `hero` | optional | optional | file name | The headline image: a file name (not a path) that matches the base name of one output glob, or a pattern (not checked). Default: the first image the first output matches. |
+| `exports` | optional | optional | list of outputs | 3D files to offer for download: `.litematic`, `.nbt`, `.obj`, `_viewer.html` (embedded or linked), placement notes. Same forms as `outputs`. |
+| `readme` | optional | optional | path | Hand-written prose: the *Notes* section of the module page (for example `LOGGING_HUT.md`). Must exist. |
+| `variants` | not allowed | optional | tables | `[[module.variants]]`; see *Variants*. |
+
+## Scenes
+
+`scene` is one entry or a list of entries. An entry is either:
+
+- a path string, `"logging_hut_scene.py"`, or
+- a table `{ path = "armory_export.py", args = ["--all"], env = { OUT = "out" } }`,
+  where `args` (list of strings) are command-line arguments and `env` (table of
+  strings) are extra environment variables.
+
+Rules: the path ends in `.py`, exists, and is inside the style folder. A
+scene runs with the root as working directory. The same scene (same path,
+args and env) used by several groups runs once: one scene may render the full
+render and several modules, each group then picking its files with its own
+output globs.
+
+## Outputs
+
+`outputs` and `exports` are lists whose entries are either:
+
+- a glob string, `"out/logging_hut_*.png"`, or
+- a table `{ glob = "out/logging_hut_plan.png", caption = "Ground floor plan" }`;
+  an `outputs` table may also set `kind`.
+
+The `caption` (optional) applies to every file the glob matches, so give
+captions on single-file globs. Without a caption, the site derives one from
+the file name (the view name, for example `plan basement` from
+`logging_hut_plan_basement.png`). Captions were chosen per entry, rather than
+as a separate captions table, so a file, its order and its caption are
+written in one place.
+
+`kind` (`outputs` only, optional) says what the images show, and so which
+section of the [module page](module-page.md) they appear in: `view`
+(exterior views, elevations), `plan` (floor plans, top views), `section`
+(sections and cutaways) or `layer` (layer-by-layer build). Any other value is
+an error, and `kind` on an `exports` entry is an unknown key. Without it the
+kind is inferred from the file name (`..._plan_basement.png` is a plan,
+`..._cutaway.png` a section, `..._layer_03.png` a layer, anything else a
+view; the full word list is in [Module page layout](module-page.md#image-kinds)),
+so set it only when the name misleads:
+
+```toml
+outputs = [
+  "out/ward_bridge_short_iso.png",                       # view (inferred)
+  { glob = "out/ward_bridge_short_stepped_walk.png",     # a cutaway the name hides
+    caption = "Cutaway: the slab steps on the walk", kind = "section" },
+]
+```
+
+## Variants
+
+`[[module.variants]]` tables belong to the `[[module]]` above them. A variant
+shares the module's scenes (list the scene that renders the variant in the
+module's `scene`); it declares only its own files.
+
+| Field | Required | Type | Rule |
+|---|---|---|---|
+| `id` | yes | id | Unique within the module. Output folder `<out-dir>/<style>/<module>/<variant>/`. |
+| `title` | yes | string | Shown on the variant's tab or section. |
+| `summary` | no | string | One line. |
+| `outputs` | yes, non-empty | list of outputs | The variant's images. |
+| `exports` | no | list of outputs | The variant's 3D files. |
+| `hero` | no | file name | As for modules, matched against the variant's outputs. |
+
+## Python API
+
+```python
+from blockrender.style import discover, load, ManifestError
+
+for bp in discover():                 # every scenes/*/style.toml, by (order, slug)
+    print(bp.slug, bp.title, bp.hero_ref)
+    for g in bp.groups:               # renders first, then modules, in file order
+        print(g.kind, g.id, [o.glob for o in g.outputs], [v.id for v in g.variants])
+    print([s.path for s in bp.scenes()])   # each scene once, paths relative to the root
+```
+
+All paths in the loaded objects (`BuildStyle.path`, `BuildStyle.dir`,
+`BuildStyle.readme`, `Scene.path`, `Group.readme`) are relative to the root
+with `/` separators. `ManifestError.problems` is a list of
+`(file, field, message)`.

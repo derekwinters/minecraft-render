@@ -1,4 +1,4 @@
-"""Generate the docs site's Blueprints pages from the manifests and the render index.
+"""Generate the docs site's Styles pages from the manifests and the render index.
 
     python -m blockrender.tools site --out DIR [--root DIR] [--renders DIR]
 
@@ -18,14 +18,14 @@ import shutil
 import sys
 from dataclasses import dataclass, field
 
-from blockrender import blueprint as B
+from blockrender import style as B
 
-DOCS_DIR = 'blueprints'
+DOCS_DIR = 'styles'
 ROOT_ENV = 'BLOCKRENDER_SITE_ROOT'
 RENDERS_ENV = 'BLOCKRENDER_RENDERS'
 DEFAULT_RENDERS = 'site-renders'
 RENDER_CMD = 'python -m blockrender.tools render --all'
-HOWTO = '../tools/adding-a-blueprint.md'
+HOWTO = '../tools/adding-a-style.md'
 PROBLEM_STATUSES = ('failed', 'incomplete')
 
 # (test on the file name, kind shown in the downloads table), first match wins
@@ -38,6 +38,22 @@ EXPORT_KINDS = [
     (lambda f: f.endswith('_placement.txt'), 'Placement notes'),
     (lambda f: f.endswith('_blocks.json'), 'Block list (JSON)'),
 ]
+# The module page's sections, in their fixed order (docs/tools/module-page.md):
+# (image kind, heading, the note shown when the module has no image of the kind)
+KIND_SECTIONS = [
+    ('view', 'Views', 'no exterior views or elevations of this module.'),
+    ('plan', 'Plans', 'no floor plans of this module.'),
+    ('section', 'Sections and cutaways', 'no sections or cutaways of this module.'),
+    ('layer', 'Layer-by-layer build', 'no layer-by-layer build of this module.'),
+]
+GAP = 'Not yet available'
+IN_VARIANTS = 'See Variants'
+LAYER_VIEWER = ('See 3D viewer: its layer slider builds the module one layer at a time; '
+                'no layer-by-layer images yet.')
+LAYER_VARIANTS = ('See Variants: each variant tab\'s 3D viewer builds it one layer at a '
+                  'time; no layer-by-layer images yet.')
+IN_TABS = {'view': 'the views are', 'plan': 'the plans are',
+           'section': 'the sections and cutaways are', 'layer': 'the layer-by-layer build is'}
 LINK_RE = re.compile(r'(!?\[[^\]]*\]\()([^)\s]+)((?:\s+"[^"]*")?\))')
 SCHEME_RE = re.compile(r'^[a-zA-Z][a-zA-Z0-9+.-]*:')
 
@@ -102,9 +118,36 @@ def short_hash(h):
 
 
 def rel_to(path, page_dir):
-    """`path` (relative to the renders folder, i.e. to blueprints/) relative to the
-    page folder `page_dir` (also relative to blueprints/)."""
+    """`path` (relative to the renders folder, i.e. to styles/) relative to the
+    page folder `page_dir` (also relative to styles/)."""
     return os.path.relpath(path, page_dir or '.').replace(os.sep, '/')
+
+
+def image_kind(im):
+    """An index image's kind: the one the render CLI recorded, else inferred from
+    its file name (an index written before kinds existed)."""
+    k = im.get('kind')
+    if k in B.IMAGE_KINDS:
+        return k
+    return B.infer_kind(im.get('file') or im.get('path') or '')
+
+
+def demote_headings(text, levels=1):
+    """Every ATX heading `levels` deeper (outside fenced code), so prose placed under
+    a page section keeps its outline below that section."""
+    out, fence = [], None
+    for line in text.splitlines():
+        m = re.match(r'^\s{0,3}(`{3,}|~{3,})', line)
+        if m:
+            mark = m.group(1)[0]
+            if fence is None:
+                fence = mark
+            elif fence == mark:
+                fence = None
+        elif fence is None and re.match(r'^#{1,5}\s', line):
+            line = '#' * levels + line
+        out.append(line)
+    return '\n'.join(out)
 
 
 def read_prose(root, rel, repo_url):
@@ -164,8 +207,8 @@ class _Gen:
         self.repo_url = repo_url
         self.directory_urls = directory_urls
         self.pages = Pages()
-        self.entries = {}          # slug -> index blueprint entry
-        for b in (index or {}).get('blueprints', []) or []:
+        self.entries = {}          # slug -> index style entry
+        for b in (index or {}).get('styles', []) or []:
             if isinstance(b, dict) and b.get('slug'):
                 self.entries[b['slug']] = b
 
@@ -204,18 +247,36 @@ class _Gen:
                 f'![{alt(caption)}]({rel_to(path, page_dir)})', '', '</div>', '']
 
     def gallery(self, images, page_dir, wide=False):
+        """A grid of figures in plain HTML (one block, no blank lines), so it lays out
+        the same at the top level and inside a variant tab."""
         imgs = [im for im in images or [] if self.use(im.get('path'))]
         if not imgs:
             return []
         cls = 'mr-gallery mr-gallery--wide' if wide else 'mr-gallery'
-        out = [f'<div class="{cls}" markdown>', '']
+        out = [f'<div class="{cls}">']
         for im in imgs:
             cap = im.get('caption') or im.get('view') or im.get('file')
-            out += ['<figure markdown>', '',
-                    f'![{alt(cap)}]({rel_to(im["path"], page_dir)}){{ loading=lazy }}', '',
-                    f'<figcaption>{esc(cap)}</figcaption>', '</figure>', '']
+            out.append(f'<figure><img src="{esc(rel_to(im["path"], page_dir))}" '
+                       f'alt="{esc(alt(cap))}" loading="lazy">'
+                       f'<figcaption>{esc(cap)}</figcaption></figure>')
         out += ['</div>', '']
         return out
+
+    @staticmethod
+    def gap(text, in_variants=None):
+        """The one-line note under a module page section that has no content: a gap,
+        or, when only the variants have it, a pointer to their tabs."""
+        if in_variants:
+            return [f'<p class="mr-gap">{IN_VARIANTS}: {esc(in_variants)}</p>', '']
+        return [f'<p class="mr-gap">{GAP}: {esc(text)}</p>', '']
+
+    def by_kind(self, images):
+        """{kind: [image]} in manifest order, only images that are there to copy."""
+        groups = {k: [] for k in B.IMAGE_KINDS}
+        for im in images or []:
+            if im.get('path') and os.path.isfile(os.path.join(self.renders, im['path'])):
+                groups[image_kind(im)].append(im)
+        return groups
 
     def card(self, href, img, title, summary, chips=(), page_dir=''):
         if img and self.use(img):
@@ -288,7 +349,7 @@ class _Gen:
 
     # ---- pages
 
-    def blueprint_hero(self, b, entry):
+    def style_hero(self, b, entry):
         if entry and entry.get('hero'):
             return entry['hero']
         for g in b.renders + b.modules:
@@ -298,24 +359,28 @@ class _Gen:
         return None
 
     def index_page(self, bps):
-        out = ['# Blueprints', '',
-               'A **blueprint** is a complete design: full renders of the whole layout '
-               'and one page per **module** (building), with its renders, variants and '
-               'downloads. Every page here is generated from the blueprint\'s '
-               '`blueprint.toml` and redrawn on every change.', '',
-               f'[Add a blueprint]({HOWTO}) · [Blueprint manifest]'
-               '(../tools/blueprint-manifest.md) · [Render CLI](../tools/render-cli.md)', '']
+        out = ['# Styles', '',
+               'A **style** is one look and palette, such as the greymantle stone '
+               'castle. Each style page holds every **module** built in it (each '
+               'building or structure, with its renders, variants and downloads) and '
+               'any whole-style renders, such as a layout of several modules. Every '
+               'page here is generated from the style\'s `style.toml` and redrawn on '
+               'every change.', '',
+               f'[Add a style]({HOWTO}) · [Style manifest]'
+               '(../tools/style-manifest.md) · [Render CLI](../tools/render-cli.md)', '']
         if not bps:
-            out += ['!!! note "No blueprints yet"', '',
-                    '    No `scenes/*/blueprint.toml` manifests were found. '
-                    f'See [Adding a blueprint]({HOWTO}).', '']
+            out += ['!!! note "No styles yet"', '',
+                    '    No `scenes/*/style.toml` manifests were found. '
+                    f'See [Adding a style]({HOWTO}).', '']
         else:
             out += ['<div class="mr-cards">']
             for b in bps:
                 e = self.entries.get(b.slug)
                 n = len(b.modules)
-                chips = [f'{n} module' + ('' if n == 1 else 's')]
-                out += self.card(self.href(b.slug), self.blueprint_hero(b, e), b.title,
+                chips = [f'{n} module' + ('' if n == 1 else 's')] if n or not b.renders \
+                    else [f'{len(b.renders)} whole-style render'
+                          + ('' if len(b.renders) == 1 else 's')]
+                out += self.card(self.href(b.slug), self.style_hero(b, e), b.title,
                                  b.summary, chips)
             out += ['</div>', '']
             if self.index is None:
@@ -328,13 +393,15 @@ class _Gen:
         d = b.slug
         e = self.entries.get(b.slug)
         out = [f'# {b.title}', '', b.summary, '']
-        hero = self.blueprint_hero(b, e)
+        hero = self.style_hero(b, e)
         out += self.hero(hero, b.title, d)
         prose = read_prose(self.root, b.readme, self.repo_url)
         if prose:
             out += [prose, '']
         shown = []
-        out += ['## Full renders' if len(b.renders) > 1 else '## Full render', '']
+        if b.renders:
+            out += ['## Whole-style renders' if len(b.renders) > 1
+                    else '## Whole-style render', '']
         for g in b.renders:
             ge = self.group_entry(b.slug, g.id)
             if len(b.renders) > 1:
@@ -343,7 +410,7 @@ class _Gen:
                 out += [g.summary, '']
             out += self.problems(ge, g.title)
             gal = self.gallery(ge.get('images') if ge else None, d, wide=True)
-            out += gal or self.not_rendered('full render')
+            out += gal or self.not_rendered('whole-style render')
             shown.append(ge)
         if b.modules:
             out += ['## Modules', '', '<div class="mr-cards">']
@@ -364,6 +431,8 @@ class _Gen:
         self.pages.files[f'{DOCS_DIR}/{d}/index.md'] = '\n'.join(out).rstrip() + '\n'
 
     def module_page(self, b, g):
+        """Every module page has the same sections in the same order; a section with
+        nothing to show keeps its heading and says so (docs/tools/module-page.md)."""
         d = f'{b.slug}/{g.id}'
         ge = self.group_entry(b.slug, g.id)
         out = [f'# {g.title}', '', g.summary, '']
@@ -372,52 +441,93 @@ class _Gen:
             out += self.not_rendered('module')
         else:
             out += self.hero(ge.get('hero'), g.title, d)
-        prose = read_prose(self.root, g.readme, self.repo_url)
-        if prose:
-            out += [prose, '']
-        if ge:
-            gal = self.gallery(ge.get('images'), d)
-            if gal:
-                out += ['## Renders', ''] + gal
+        kinds = self.by_kind(ge.get('images') if ge else None)
         variants = {v.get('id'): v for v in (ge or {}).get('variants') or []}
-        if g.variants:
-            out += ['## Variants', '']
-            for v in g.variants:
-                ve = variants.get(v.id)
-                body = [v.summary, ''] if v.summary else []
-                body += self.problems(ve, v.title)
-                gal = self.gallery(ve.get('images') if ve else None, d)
-                body += gal or self.not_rendered('variant')
-                table, _ = self.downloads(ve.get('exports') if ve else None, d)
-                if table:
-                    body += ['**Downloads**', ''] + table
-                out += [f'=== "{v.title.replace(chr(34), chr(39))}"', '']
-                out += [('    ' + line) if line else '' for line in body]
-        viewer = None
-        if ge:
-            table, viewer = self.downloads(ge.get('exports'), d)
-            if table:
-                out += ['## Downloads', '',
-                        'Build it in game with Litematica or a structure block; see '
-                        '[Exports](../../../tools/exports.md).', ''] + table
-        if viewer:
-            out += ['## 3D viewer', ''] + self.viewer_block(viewer, g.title)
+        ventries = [variants[v.id] for v in g.variants if v.id in variants]
+        vkinds = {k for ve in ventries for k, ims in self.by_kind(ve.get('images')).items()
+                  if ims}
+        vexports = [e for ve in ventries for e in ve.get('exports') or []
+                    if self.use(e.get('path'))]
+        table, viewer = self.downloads(ge.get('exports') if ge else None, d)
+        vviewer = any(e['path'].endswith('_viewer.html') for e in vexports)
+        for kind, heading, missing in KIND_SECTIONS:
+            out += [f'## {heading}', '']
+            gal = self.gallery(kinds[kind], d)
+            if gal:
+                out += gal
+            elif kind in vkinds:
+                out += self.gap(missing, f'{IN_TABS[kind]} in the variant tabs.')
+            elif kind == 'layer' and (viewer or vviewer):
+                # every 3D viewer has a layer slider: the layer-by-layer build
+                out += [f'<p class="mr-gap">{LAYER_VIEWER if viewer else LAYER_VARIANTS}</p>',
+                        '']
+            else:
+                out += self.gap(missing)
+        out += ['## Variants', '']
+        if not g.variants:
+            out += ['<p class="mr-gap">None: this module has no variants.</p>', '']
+        for v in g.variants:
+            body = self.variant_body(g, v, variants.get(v.id), d)
+            out += [f'=== "{v.title.replace(chr(34), chr(39))}"', '']
+            out += [('    ' + line) if line else '' for line in body]
+        out += ['## Downloads', '']
+        if table:
+            out += ['Build it in game with Litematica or a structure block; see '
+                    '[Exports](../../../tools/exports.md).', ''] + table
+        else:
+            out += self.gap('no 3D files (Litematica, structure block) for this module.',
+                            vexports and 'the 3D files are in the variant tabs.')
+        out += ['## 3D viewer', '']
+        out += self.viewer_block(viewer, g.title) if viewer else self.gap(
+            'no 3D viewer for this module.',
+            vviewer and 'each variant tab has its own 3D viewer.')
+        out += ['## Notes', '']
+        prose = read_prose(self.root, g.readme, self.repo_url)
+        out += [demote_headings(prose), ''] if prose else self.gap(
+            'no design notes for this module.')
         out += self.footer([ge])
         self.pages.files[f'{DOCS_DIR}/{d}/index.md'] = '\n'.join(out).rstrip() + '\n'
 
+    def variant_body(self, g, v, ve, page_dir):
+        """A variant tab: summary, then the module page's image sections that the
+        variant has (in the same order, as labels), then its downloads and its 3D
+        viewer."""
+        body = [v.summary, ''] if v.summary else []
+        body += self.problems(ve, v.title)
+        kinds = self.by_kind(ve.get('images') if ve else None)
+        shown = False
+        for kind, heading, _ in KIND_SECTIONS:
+            gal = self.gallery(kinds[kind], page_dir)
+            if gal:
+                body += [f'**{heading}**', ''] + gal
+                shown = True
+        if not shown:
+            body += self.not_rendered('variant')
+        table, vviewer = self.downloads(ve.get('exports') if ve else None, page_dir)
+        if table:
+            body += ['**Downloads**', ''] + table
+        if vviewer:
+            # Inside a content tab, so a bold label rather than a heading (a
+            # heading would land in the page's table of contents once per tab).
+            # The iframe is lazy: it loads when its tab is first shown.
+            body += ['**3D viewer (layer by layer)**', '']
+            body += self.viewer_block(vviewer, f'{g.title}, {v.title}')
+        return body
+
     def summary(self, bps):
-        lines = ['* [Blueprints](index.md)']
+        lines = ['* [Styles](index.md)']
         for b in bps:
-            lines.append(f'* {b.title}')
-            lines.append(f'    * [Overview]({b.slug}/index.md)')
+            # A section whose index page is the style page (navigation.indexes):
+            # Styles > <style> > its modules.
+            lines.append(f'* [{b.title}]({b.slug}/index.md)')
             for g in b.modules:
                 lines.append(f'    * [{g.title}]({b.slug}/{g.id}/index.md)')
         self.pages.files[f'{DOCS_DIR}/SUMMARY.md'] = '\n'.join(lines) + '\n'
 
 
 def generate(root=None, renders=None, repo_url=None, directory_urls=True):
-    """Build every Blueprints page in memory. Returns a Pages. Raises
-    blueprint.ManifestError on any invalid manifest (S11)."""
+    """Build every Styles page in memory. Returns a Pages. Raises
+    style.ManifestError on any invalid manifest (S11)."""
     root, renders = resolve_inputs(root, renders)
     bps = B.discover(root)
     gen = _Gen(root, renders, load_index(renders), repo_url, directory_urls)
@@ -430,11 +540,71 @@ def generate(root=None, renders=None, repo_url=None, directory_urls=True):
     return gen.pages
 
 
+# --------------------------------------------------------------------------- redirects
+
+# Pages that moved, so old links and bookmarks still land: old page folder ->
+# new page folder, both relative to the site root. The top-level design unit
+# was a "blueprint" (pages under blueprints/); it is a style now (styles/), and
+# the standalone greymantle and dwarven blueprints became modules of those two
+# styles (a blueprint's own modules, such as a bridge's short and long span,
+# all land on the one module page that holds them now). docs/hooks.py writes a
+# stub page at each old address after the build (S12).
+REDIRECTS = {
+    'blueprints': 'styles',
+    'blueprints/examples': 'styles/examples',
+    'blueprints/modular-castle': 'styles/greymantle',
+    **{f'blueprints/modular-castle/{m}': f'styles/greymantle/{m}' for m in (
+        'animal-pens', 'armory', 'cottage', 'curtain', 'enchanting-tower',
+        'food-farm', 'gate-court', 'gatehouse', 'kitchen', 'lava-house',
+        'logging-hut', 'stable', 'stonemason', 'tall-tower-house')},
+    'blueprints/cliff-dock': 'styles/greymantle/cliff-dock',
+    'blueprints/cliff-dock/dock-and-boathouse': 'styles/greymantle/cliff-dock',
+    'blueprints/ward-keep': 'styles/greymantle/ward-keep',
+    'blueprints/ward-keep/keep-tower': 'styles/greymantle/ward-keep',
+    **{f'blueprints/{old}{span}': f'styles/{new}' for old, new in (
+        ('ward-bridge', 'greymantle/ward-stone-bridge'),
+        ('stone-arch-bridge', 'greymantle/stone-arch-bridge'),
+        ('timber-bridge', 'greymantle/timber-bridge'),
+        ('dwarven-bridge', 'dwarven/dwarven-bridge'))
+       for span in ('', '/short-span', '/long-span')},
+    'tools/adding-a-blueprint': 'tools/adding-a-style',
+    'tools/blueprint-manifest': 'tools/style-manifest',
+}
+
+
+def redirect_href(old, new, directory_urls=True):
+    """The link from the stub page at `old` to the page at `new` (relative, so the
+    site works under any base path)."""
+    rel = os.path.relpath(new, old).replace(os.sep, '/')
+    return rel + ('/' if directory_urls else '/index.html')
+
+
+def redirect_html(old, new, site_url=None, directory_urls=True):
+    """A stub page for the old folder `old`: a meta refresh, a script that keeps the
+    #anchor, a canonical link to the new page and a plain link for the reader."""
+    href = redirect_href(old, new, directory_urls)
+    canon = (site_url.rstrip('/') + '/' + new + '/') if site_url else href
+    return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            f'<title>Moved</title>\n<link rel="canonical" href="{esc(canon)}">\n'
+            '<meta name="robots" content="noindex">\n'
+            f'<meta http-equiv="refresh" content="0; url={esc(href)}">\n'
+            f'<script>location.replace({json.dumps(href)} + location.hash);</script>\n'
+            '</head>\n<body>\n'
+            f'<p>This page moved to <a href="{esc(href)}">{esc(new)}/</a>.</p>\n'
+            '</body>\n</html>\n')
+
+
+def redirect_files(site_url=None, directory_urls=True, redirects=None):
+    """{site path of the old page's index.html: stub HTML} for every redirect."""
+    return {f'{old}/index.html': redirect_html(old, new, site_url, directory_urls)
+            for old, new in (REDIRECTS if redirects is None else redirects).items()}
+
+
 # --------------------------------------------------------------------------- CLI
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python -m blockrender.tools site',
-                                 description='Write the generated Blueprints pages into a '
+                                 description='Write the generated Styles pages into a '
                                              'folder (what mkdocs build generates).')
     ap.add_argument('--out', required=True, help='folder to write into (acts as docs/)')
     ap.add_argument('--root', help=f'folder that holds scenes/ (default: ${ROOT_ENV} or '

@@ -1,6 +1,6 @@
 # Composite actions
 
-Reusable steps for rendering blueprints and building the docs site. The
+Reusable steps for rendering styles and building the docs site. The
 workflows in `.github/workflows/` are made of these, and any other workflow
 (or, later, another repository) can chain them the same way. The full guide,
 with the workflows, is `docs/tools/github-actions.md` (Tools > GitHub Actions
@@ -9,8 +9,8 @@ on the site).
 | Path | Purpose |
 |---|---|
 | `setup-blockrender` | Python with a pip cache keyed on the requirements files; installs the library requirements and, optionally, the docs toolchain |
-| `render-blueprints` | Runs the render CLI (`python -m blockrender.tools render`) and optionally uploads the render folder as an artifact |
-| `build-docs` | Runs `mkdocs build` (which generates the Blueprints pages from the manifests and a render folder) and optionally uploads the site as an artifact |
+| `render-styles` | Runs the render CLI (`python -m blockrender.tools render`) and optionally uploads the render folder as an artifact |
+| `build-docs` | Runs `mkdocs build` (which generates the Styles pages from the manifests and a render folder) and optionally uploads the site as an artifact |
 
 In this repository they are used with a local path after `actions/checkout`:
 
@@ -23,18 +23,18 @@ steps:
     with:
       docs: 'true'
   - id: render
-    uses: ./.github/actions/render-blueprints
+    uses: ./.github/actions/render-styles
     with:
-      blueprints: all
+      styles: all
       clean: 'true'
-      artifact-name: blueprint-renders
+      artifact-name: style-renders
   - uses: ./.github/actions/build-docs
     with:
       renders: ${{ steps.render.outputs.out }}
 ```
 
 From another repository, reference them by full commit SHA:
-`derekwinters/minecraft-render/.github/actions/render-blueprints@<sha>`.
+`derekwinters/minecraft-render/.github/actions/render-styles@<sha>`.
 
 All inputs are strings (composite actions have no typed inputs), so booleans
 are `'true'` or `'false'`. Inputs reach the shell through environment
@@ -60,19 +60,19 @@ is `'true'`). The cache key covers the files that are installed.
 | `python-version` | The Python version installed |
 | `cache-hit` | Whether the pip cache was restored |
 
-## render-blueprints
+## render-styles
 
 Runs `python -m blockrender.tools render` (see `docs/tools/render-cli.md`)
-and writes the folder with `index.json`, one folder per blueprint and group,
+and writes the folder with `index.json`, one folder per style and group,
 and the scene logs in `_logs/`. `SOURCE_DATE_EPOCH` is set to the commit time
 of `HEAD` (unless the caller set it), so `.litematic` exports are
 reproducible. A one-line result goes to the job summary.
 
 | Input | Default | Meaning |
 |---|---|---|
-| `blueprints` | `all` | Space-separated blueprint slugs, or `all` (`--all`) |
+| `styles` | `all` | Space-separated style slugs, or `all` (`--all`) |
 | `modules` | `''` | Space-separated render or module ids (`--module`); empty renders every group |
-| `root` | `.` | Folder that holds `scenes/` (`tests/fixtures/blueprints` for the fixture) |
+| `root` | `.` | Folder that holds `scenes/` (`tests/fixtures/styles` for the fixture) |
 | `out` | `site-renders` | Output folder, relative to the workspace or absolute |
 | `jobs` | `''` | Scenes at once (`--jobs`); empty uses the CPU count |
 | `keep-going` | `'false'` | `'true'` runs every scene even after a failure |
@@ -94,7 +94,7 @@ The artifact is uploaded even when the render failed, so the scene logs in
 ## build-docs
 
 Runs `mkdocs build` with `BLOCKRENDER_RENDERS` (and `BLOCKRENDER_SITE_ROOT`
-when `root` is set) pointing at absolute paths, so the Blueprints pages are
+when `root` is set) pointing at absolute paths, so the Styles pages are
 generated from the manifests and the render folder (see
 `docs/tools/site-pages.md`). Without an `index.json` the pages still build,
 each with a "not rendered yet" note. `DISABLE_MKDOCS_2_WARNING` and

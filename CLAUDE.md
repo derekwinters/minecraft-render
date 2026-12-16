@@ -4,24 +4,27 @@ This repo renders Minecraft-style block builds as PNG images with the
 `blockrender` package. Render every build with it, in the established style.
 
 ## Vocabulary
-- **Blueprint**: a complete design with a full render (layout, ward, site)
-  and its buildings, e.g. the modular castle or the cliff dock.
-- **Module**: one building in a blueprint.
+- **Style**: one look and palette and every build made in it, e.g. the
+  greymantle stone style or the dwarven style. Each style is a top-level
+  folder `scenes/<style>/`; it may have whole-style renders (a layout such
+  as ward 1).
+- **Module**: one building or structure in a style (a gatehouse, a wall, a
+  bridge, a dock).
 - **Variant**: a material or colour alternative of a module.
 - "Kit" means a code helper (`castlekit`, `cottage_kit.py`), never a design.
 
 ## Repo workflow
-- Every blueprint lives on `main` in `scenes/<blueprint>/`, described by a
-  `blueprint.toml` manifest. `main` also holds the library (`blockrender/`),
+- Every style lives on `main` in `scenes/<style>/`, described by a
+  `style.toml` manifest. `main` also holds the library (`blockrender/`),
   generic examples (`scenes/examples/`) and docs.
 - All work goes on a branch with its own pull request into main; never push
   to main directly.
-- Blueprint-specific code (role palettes, shared builders) stays in the
-  blueprint's folder. Only genuinely generic library changes go into
+- Style-specific code (role palettes, shared builders) stays in the
+  style's folder. Only genuinely generic library changes go into
   `blockrender/`, in their own commit or PR.
 - Never commit rendered PNGs; `out/` is git-ignored.
-- Every render must be on the docs site: each image a blueprint's scenes
-  write under `out/` needs an `outputs` entry in its `blueprint.toml`
+- Every render must be on the docs site: each image a style's scenes
+  write under `out/` needs an `outputs` entry in its `style.toml`
   (intermediate tiles go under `out/_<name>/`). CI's "Docs site includes
   every render" check fails otherwise; run it locally with
   `python -m blockrender.tools render --all --clean` then
@@ -45,7 +48,7 @@ This repo renders Minecraft-style block builds as PNG images with the
 
 ## Scenes
 - Plain Python: build a `World`, call `render(...)`. Run with
-  `python -m blockrender scenes/<blueprint>/<scene>.py`.
+  `python -m blockrender scenes/<style>/<scene>.py`.
 - Every dimension goes in a named UPPER_CASE constant at the top of the scene;
   users correct these numbers often. Record each value's source: stated by
   the user, counted from screenshots, or an estimate.

@@ -49,22 +49,22 @@ class TestFixturePasses(FixtureCase):
 
 
 class TestUnlistedRenderFails(FixtureCase):
-    """The fixture plus a blueprint whose scene writes one image no glob lists."""
+    """The fixture plus a style whose scene writes one image no glob lists."""
 
     def setUp(self):
         super().setUp()
-        self.add_blueprint('demo', T.TestRenderCheck.MANIFEST,
+        self.add_style('demo', T.TestRenderCheck.MANIFEST,
                            {'scene.py': T.TestRenderCheck.SCENE, 'other.py': 'pass\n'})
         code, log = self.render('--all', '--jobs', '2')
         self.assertEqual(code, 0, log)
 
-    def test_fails_and_names_file_scene_and_blueprint(self):
+    def test_fails_and_names_file_scene_and_style(self):
         code, out = check('--renders', self.out, '--no-github')
         self.assertEqual(code, 1, out)
         self.assertIn('1 render missing from the docs site', out)
         self.assertIn('out/demo_extra_iso.png', out)
         self.assertIn('written by: scenes/demo/scene.py', out)
-        self.assertIn('blueprint:  demo  (scenes/demo/blueprint.toml)', out)
+        self.assertIn('style:      demo  (scenes/demo/style.toml)', out)
         self.assertIn('demo/full', out)
         self.assertIn('outputs', out)                     # how to fix
         self.assertNotIn('_demo_tiles', out)               # scratch is not a render
@@ -81,7 +81,7 @@ class TestUnlistedRenderFails(FixtureCase):
             errors = [l for l in out.splitlines() if l.startswith('::error ')]
             self.assertEqual(len(errors), 1, out)
             self.assertTrue(errors[0].startswith(
-                '::error file=scenes/demo/blueprint.toml,title=Render missing from the docs site::'
+                '::error file=scenes/demo/style.toml,title=Render missing from the docs site::'
                 'out/demo_extra_iso.png is written by scenes/demo/scene.py'), errors[0])
             with open(summary) as f:
                 md = f.read()
@@ -101,7 +101,7 @@ class TestCannotCheck(FixtureCase):
     def test_old_index_without_render_check(self):
         os.makedirs(self.out)
         with open(os.path.join(self.out, 'index.json'), 'w') as f:
-            json.dump({'schema': 1, 'blueprints': []}, f)
+            json.dump({'schema': 1, 'styles': []}, f)
         code, out = check('--renders', self.out, '--no-github')
         self.assertEqual(code, 2)
         self.assertIn('older render CLI', out)
@@ -117,14 +117,14 @@ class TestCannotCheck(FixtureCase):
 
 class TestFormatting(unittest.TestCase):
     def test_manifest_of(self):
-        self.assertEqual(C.manifest_of({'blueprints': ['a-b']}), 'scenes/a-b/blueprint.toml')
+        self.assertEqual(C.manifest_of({'styles': ['a-b']}), 'scenes/a-b/style.toml')
         self.assertEqual(C.manifest_of({'scenes': ['scenes/x/y.py --all']}),
-                         'scenes/x/blueprint.toml')
+                         'scenes/x/style.toml')
         self.assertIsNone(C.manifest_of({'source': 'out/a.png'}))
 
     def test_unknown_writer(self):
         code, text = C.report({'selection': 'all', 'scenes_run': 1, 'unlisted': [
-            {'source': 'out/a.png', 'scenes': [], 'blueprints': [], 'groups': []}]})
+            {'source': 'out/a.png', 'scenes': [], 'styles': [], 'groups': []}]})
         self.assertEqual(code, 1)
         self.assertIn('written by: unknown', text)
 

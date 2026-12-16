@@ -1,0 +1,37 @@
+{
+  "_about": [
+    "The v10 ward's stable: a compact 3-stall range along the back of a two-plot",
+    "module and one open paddock in front of it (vision_modules.stable_paddock).",
+    "Measurements left out here come from the style's defaults",
+    "(forms.stable.options.stable_paddock). Frame: the module's own, a 1 x 2 column,",
+    "x 0..15 and z 0..31 from its lane-side corner, y 0 the walking level. Where it",
+    "stands and how it is turned is the ward's business: in wards/v10_ward.json the",
+    "\"stable\" placement (plots, \"turn\", \"mirror\", \"variant\") sets it, as variant",
+    "\"corner\", in the 1 x 2 row along the front curtain with the range in the north-west",
+    "corner (module_export.py stable writes the paste corner, plots and chunks from there);",
+    "vision.py's reference layout keeps the spec as written, unturned on its own plots."
+  ],
+  "type": "stable",
+  "title": "Stable range (3 stalls) + open paddock",
+  "form": "stable_paddock",
+  "colourway": {"value": "light", "source": "CODE", "note": "the stable has no accents (vision.py CW '-')"},
+  "measurements": {
+    "stalls": {"value": 3, "source": "USER", "note": "3 or 4 stalls, so there is more open space for the horses"},
+    "range_z": {"value": [25, 29], "source": "ESTIMATE", "note": "the stables can be relatively small (USER): range on the back edge"}
+  },
+  "variants": {
+    "corner": {
+      "_about": "USER, Dec 2026: \"the stable should be in the corner of the castle, and the gate entrance to the stable is on the castle gate entrance side of the fenced pen\". The range sits at the paddock's far end from the gate court (the north-west corner, by the NW corner tower) and the paddock gate moves into the front fence, which faces the lane to the gate court. Placed with turn 1 + mirror in wards/v10_ward.json",
+      "measurements": {
+        "range_z": {"value": [23, 27], "source": "ESTIMATE", "note": "range 5 deep, two rows short of the module's back edge: z 28..29 (ward x 26..27) stay clear by the NW corner tower, whose footprint reaches ward x 27"},
+        "paddock": {
+          "z0": {"value": 2, "source": "ESTIMATE", "note": "front fence on the first usable row (ward x 53), next to the lane to the gate court"},
+          "gate_side": {"value": "-z", "source": "USER", "note": "the paddock gate on the castle gate side of the pen: in the front fence"},
+          "gate_x": {"value": [9, 10], "source": "ESTIMATE", "note": "2-wide gate in the front fence (ward z 29..30), a little north of the row's middle, toward the castle gate"},
+          "rack": {"value": [5, 7, 3], "source": "ESTIMATE", "note": "hay rack x 5..7 just inside the front fence (z 3), clear of the gate"}
+        }
+      }
+    }
+  },
+  "roles": {}
+}

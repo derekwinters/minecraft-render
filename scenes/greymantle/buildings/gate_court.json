@@ -1,0 +1,25 @@
+{
+  "_about": [
+    "The court behind the gatehouse on plot (2, 0) (vision.court_plot).",
+    "Variant \"fountain\" (USER, Dec 2026: \"let's get rid of the fountain or move it to the gate",
+    "courtyard\"): the courtyard fountain moved off its own plot into the court, as a small",
+    "basin on the east side of the main route; the east yard stores move behind it."
+  ],
+  "type": "court",
+  "title": "Gate court",
+  "colourway": {
+    "value": "light",
+    "source": "CODE",
+    "note": "no accents"
+  },
+  "measurements": {},
+  "variants": {
+    "fountain": {
+      "measurements": {
+        "fountain": {"value": [10, 13, 6, 9], "source": "PROPOSAL", "note": "4 x 4 basin (2 x 2 water) in the 4-wide strip east of the route (route x 6..9), between the lantern posts at z 5 and z 12: the old fountain plot's 6 x 6 basin, benches and beds do not fit beside the route"},
+        "stores": {"value": [[2, 8, ["Bh", "hb", "B."]], [12, 10, ["bB", "hH"]]], "source": "PROPOSAL", "note": "west stores unchanged; the east stores move from z 8..9 to z 10..11, behind the basin"}
+      }
+    }
+  },
+  "roles": {}
+}

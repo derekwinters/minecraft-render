@@ -1,11 +1,11 @@
 name: Deploy docs
 
 # Publishes the docs site to the gh-pages branch (GitHub Pages serves it from
-# there). Every run is a clean, full re-render of every blueprint with the
+# there). Every run is a clean, full re-render of every style with the
 # tools on the commit being deployed, so improving a render tool regenerates
 # every picture on the site. Renders are never committed to main.
 #
-# render (contents: read)  -> render.yml on every blueprint, uploads renders
+# render (contents: read)  -> render.yml on every style, uploads renders
 # build  (contents: read)  -> build-docs --strict from those renders, uploads site
 # publish (contents: write) -> ghp-import the site onto gh-pages and push
 #
@@ -32,10 +32,10 @@ concurrency:
 
 jobs:
   render:
-    name: Render every blueprint
+    name: Render every style
     uses: ./.github/workflows/render.yml
     with:
-      blueprints: all
+      styles: all
       # Empty: one scene per runner core.
       jobs: ''
       keep-going: false
