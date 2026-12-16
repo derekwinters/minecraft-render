@@ -37,7 +37,11 @@ The tower:
 The climb: a newel stair in a 3 x 3 well round a solid centre column. In
 stage 1 the 12 cells round the well are the rooms; in stage 2 the well is the
 whole inside. Edges are treads, corners are landings, rise 4 per turn, 3 clear
-rows over every tread. Seven and a half turns (30 treads) carry it all the way
+rows over every tread. Every flat section (the corner landings and the top
+landing) is a top-half polished-andesite slab, not a full block (user: "Use
+slabs instead of blocks for the flat sections of stairs so it doesn't feel as
+cramped"): the walking level is the same, the underside is half a block
+thinner, so there are 3.5 clear rows under every landing. Seven and a half turns (30 treads) carry it all the way
 up through the lantern floor: the last turn arrives through a stairwell opening
 in the 3 x 3 lantern room, onto a landing at the lantern floor (walking y 100).
 The newel keeps rising through that opening as the lamp's column, so the lamp
@@ -106,6 +110,7 @@ ROOF_Y = F_LANTERN + LANTERN_ROWS   # COUNT: first roof row = 104
 LAMP_ROWS = 2           # ESTIMATE: sea lanterns stacked on the pedestal on the newel top (y 101, 102), chain above
 FINIAL_Y = ROOF_Y + len(ROOF_STAGES)  # COUNT: finial block = 107, its top 38 above the clifftop
 STAIR_RISE_PER_TURN = 4      # COUNT: 3 x 3 newel stair, 4 treads + 4 corner landings per turn
+LANDING_HALF = 'top'    # USER: flat sections of the stair are slabs ("so it doesn't feel as cramped"); upper half keeps the walk level
 STAIR_TOP = F_LANTERN   # COUNT: the stair runs all the way up: its top landing is the lantern floor, walking y 100
 STAIR_TREADS = STAIR_TOP - F_STORE   # COUNT: 30 treads, 7.5 turns
 STAIR_START = (-1, -1)  # ESTIMATE: corner of the well (relative to the centre) the stair starts on
@@ -177,7 +182,7 @@ LOOP = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
 def helix():
     """The newel stair: [(x, y, z, kind, facing)] from the store floor to the
     top landing in the lantern floor. kind 'tread' (a stair block facing the way up) or 'landing'
-    (a full block on a corner, flush with the tread before it)."""
+    (a top-half slab on a corner, its walking surface flush with the tread before it)."""
     i = LOOP.index(STAIR_START)
     level, out = F_STORE, []
     while level < STAIR_TOP:
@@ -237,7 +242,7 @@ def build():
     R = st.roles('light', overrides={
         'rock': 'stone', 'rock_b': 'andesite', 'rock_c': 'cobblestone',
         'soil': 'dirt', 'bed': 'gravel',
-        'tread': 'polished_andesite_stairs', 'landing': 'polished_andesite', 'newel': 'deepslate_bricks',
+        'tread': 'polished_andesite_stairs', 'landing': 'polished_andesite_slab', 'newel': 'deepslate_bricks',
         'room_floor': 'spruce_planks', 'store_floor': 'smooth_stone',
         'lantern_floor': 'polished_deepslate', 'pedestal': 'polished_diorite',
         'lamp': 'sea_lantern', 'finial': 'deepslate_brick_wall', 'chain': 'chain',
@@ -288,7 +293,7 @@ def build():
         if kind == 'tread':
             c.put(x, y, z, 'tread', facing=f, half='bottom')
         else:
-            c.put(x, y, z, 'landing')
+            c.put(x, y, z, 'landing', half=LANDING_HALF)   # upper slab: walk level as a full block, thinner underneath
     for p in keep:                                       # nothing in the headroom
         c.remove(*p)
 
@@ -620,6 +625,8 @@ def check_helix(w):
             if last is not None:
                 assert y == last + 1, (x, y, z, last)
             last = y
+        else:
+            assert b.name.endswith('_slab') and b.props.get('half') == LANDING_HALF, (x, y, z, b)
         for dy in range(1, STAIR_RISE_PER_TURN):
             assert w.get(x, y + dy, z) is None, f'headroom over {(x, y, z)}'
     return sum(1 for h in hx if h[3] == 'tread')

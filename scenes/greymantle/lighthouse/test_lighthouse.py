@@ -1,6 +1,6 @@
 """Lighthouse checks: a player can walk from the door up the newel stair
 into the lantern room (stairs only, no ladder), every tread has 3 clear rows
-over it, each room can be stepped into from the stair, the lamp sits on the
+over it, every landing is a top slab, each room can be stepped into from the stair, the lamp sits on the
 newel and stays out of the stair's headroom, the lantern is closed (no door in the glass), nothing rings
 out past the shaft above the setback (no walkway, railing or fences), and the tower stays tall and thin (top 34..40 above the clifftop,
 shaft at most 7 wide).
@@ -27,6 +27,17 @@ class TestLighthouse(unittest.TestCase):
         self.assertEqual((kind, y + 1), ('landing', K.F_LANTERN))
         self.assertEqual(y, K.SILL_Y)                # the top landing is in the lantern floor
         self.assertIn((x, z), K.LANTERN_IN)
+
+    def test_slab_landings(self):
+        """Every flat section of the stair (corner landings and the top
+        landing) is a top-half slab: same walking level as a full block,
+        half a block thinner underneath, so 3.5 clear rows under it."""
+        lands = [h for h in INFO['helix'] if h[3] == 'landing']
+        self.assertEqual(len(lands), K.STAIR_TREADS)          # one per tread, the top landing included
+        for x, y, z, _, _ in lands:
+            b = W.get(x, y, z)
+            self.assertEqual((b.name, b.get('half')), ('polished_andesite_slab', 'top'), (x, y, z))
+        self.assertFalse(any(b.name == 'polished_andesite' for b in W.blocks.values()))
 
     def test_no_ladder(self):
         self.assertFalse(any(b.name in ('ladder', 'scaffolding', 'vine') for b in W.blocks.values()))

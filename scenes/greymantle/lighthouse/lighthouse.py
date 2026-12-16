@@ -170,7 +170,7 @@ def main():
                L('Sea-lantern lamp on the newel top (diorite pedestal)', (TX + 0.5, FL + 2, TZ + 0.5), 'left'),
                L('Stairwell opening: the last turn of the stair below', (TX - 0.5, K.SILL_Y - 1, TZ - 0.5), 'left'),
                L(f'Last tread y={last[1]}, in the floor line', (last[0] + 0.5, last[1] + 1, last[2] + 0.5), 'right'),
-               L(f'Top landing: the stair arrives, walking y={FL}', (arrive[0] + 0.5, arrive[1] + 1, arrive[2] + 0.5), 'right'),
+               L(f'Top slab landing: the stair arrives, walking y={FL}', (arrive[0] + 0.5, arrive[1] + 1, arrive[2] + 0.5), 'right'),
                L(f'Glass panes, {K.LANTERN_W} wide ring, nothing outside it', (TX - 2 + 0.5, FL + 2, TZ + 1.5), 'left'),
            ])
     # --- section and cutaways -------------------------------------------------
@@ -181,7 +181,7 @@ def main():
            ruler_vfmt=yfmt, ruler_vtitle='in-game Y', style=style,
            clip={'z': (TZ - 1, None), 'x': (TX - RX - 1, K.COT_X1 + 2), 'y': (TOP - 3, None)},
            title=f'Section through the tower (cut at z={TZ - 1}, the front row of the stair well)',
-           note=(f'newel stair: 3 x 3 well round a solid newel, {K.STAIR_RISE_PER_TURN} treads per turn, '
+           note=(f'newel stair: 3 x 3 well round a solid newel, {K.STAIR_RISE_PER_TURN} treads and 4 top-slab landings per turn, '
                  f'3 clear rows over every tread; {K.STAIR_TREADS} treads from y={FS} up through the '
                  f'lantern floor to a top landing at walking y={FL}, the lantern room; no ladder'),
            labels=[
@@ -194,7 +194,7 @@ def main():
                L('Lamp: sea lanterns on a diorite pedestal on the newel top', (TX + 0.5, FL + 2, TZ - 1), 'right'),
                L(f'Lantern glass y {FL}..{K.ROOF_Y - 1}, no walkway or railing', (TX + 2.5, FL + 3, TZ - 1), 'right'),
                L(f'Tread y={ft[1]} (polished-andesite stairs)', (ft[0] + 0.5, ft[1] + 0.5, TZ - 1), 'right'),
-               L(f'Corner landing y={fl[1]} (polished andesite)', (fl[0] + 0.5, fl[1] + 0.5, TZ - 1), 'right'),
+               L(f'Slab landing y={fl[1]} (polished-andesite top slab)', (fl[0] + 0.5, fl[1] + 0.75, TZ - 1), 'right'),
                L('Newel (deepslate bricks) behind the stair', (TX + 0.5, FK + 2.5, TZ - 1), 'right'),
                L("Keeper's cottage", (K.COT_X0 + 3, TOP + 1, CZ), 'right'),
            ])
@@ -210,7 +210,7 @@ def main():
                L("Keeper's room: bed, chest, bookshelves", (TX - 2, FK + 1, TZ + 0.5), 'left'),
                L('Store room: barrels and chests', (TX - 2, FS + 1.5, TZ + 1), 'left'),
                L('Newel stair winding up round the newel', (TX, 82, TZ), 'right'),
-               L('Treads facing the way up, landings on the corners', (TX + 1, 77, TZ), 'right'),
+               L('Treads facing the way up, slab landings on the corners', (TX + 1, 77, TZ), 'right'),
                L(f'First tread y={first[1]}', (first[0] + 0.5, first[1] + 0.5, first[2] + 0.5), 'right'),
                L('Lantern glass on the deepslate-brick sill', (TX + 2.5, FL + 1.5, TZ - 1), 'right'),
            ])
@@ -225,9 +225,9 @@ def main():
                L('Chain to the roof', (TX + 0.5, K.ROOF_Y - 0.5, TZ + 0.5), 'left'),
                L('Two sea lanterns (the lamp)', (TX + 0.5, FL + 2, TZ), 'left'),
                L('Diorite pedestal on the newel top: the newel rises through the stairwell', (TX + 1, FL + 0.5, TZ + 0.5), 'right'),
-               L(f'Top landing: the stair arrives in the lantern room (walking y={FL})', (arrive[0] + 0.5, arrive[1] + 1, arrive[2] + 0.5), 'right'),
+               L(f'Top slab landing: the stair arrives in the lantern room (walking y={FL})', (arrive[0] + 0.5, arrive[1] + 1, arrive[2] + 0.5), 'right'),
                L(f'Last tread y={last[1]}, in the lantern floor line', (last[0] + 1, last[1] + 0.5, last[2] + 0.5), 'right'),
-               L(f'Landing y={hx[-3][1]}, under the opening', (hx[-3][0] + 1, hx[-3][1] + 0.5, hx[-3][2] + 0.5), 'right'),
+               L(f'Slab landing y={hx[-3][1]}, under the opening', (hx[-3][0] + 1, hx[-3][1] + 0.75, hx[-3][2] + 0.5), 'right'),
                L('Last turn winds up round the newel', (hx[-6][0] + 0.5, hx[-6][1] + 1, hx[-6][2] + 0.5), 'left'),
                L('Glass panes', (TX - 1.5, FL + 3, TZ + 0.5), 'left'),
                L('Deepslate-brick sill (lantern floor edge)', (TX - 1.5, K.SILL_Y + 0.5, TZ + 0.5), 'left'),

@@ -52,12 +52,15 @@ tagged constants in `lighthouse_kit.py`).
 - **The climb**: a **newel stair** in a 3 x 3 well round a solid deepslate-brick
   newel that runs from y 70 to the lantern floor (y 99). The four edge cells are
   polished-andesite stair treads facing the way up, the four corners
-  polished-andesite landings flush with the tread before, so each turn rises 4 and
-  every tread has **3 clear rows** over it. In stage 1 the well is open to the
+  polished-andesite **slab landings** (top-half slabs) flush with the tread
+  before, so each turn rises 4 and every tread has **3 clear rows** over it.
+  Every flat section of the stair, the top landing included, is a slab: the
+  walking level is that of a full block, but the underside is half a block
+  thinner, so there are 3.5 clear rows under every landing. In stage 1 the well is open to the
   rooms; in stage 2 the well is the whole inside. **30 treads, 7.5 turns, all
   the way up with no ladder**: from the store floor (first tread y 70, sea
   side) round and round the newel, the last turn winding up through the
-  lantern floor (treads y 94..99) to a **top landing** in the floor line at
+  lantern floor (treads y 94..99) to a **top slab landing** in the floor line at
   x 1, z -6 (block y 99, walking y 100), beside the lamp. A player walks from
   the door to the lantern room without jumping (route checked in the build:
   2 clear rows everywhere, steps of one, up only onto stairs) and can step off
@@ -135,6 +138,17 @@ tagged constants in `lighthouse_kit.py`).
   headroom. Height and lantern size are unchanged (top y 108). The well is open
   to the rooms at every floor and to the lantern room (a drop next to the
   stair), as in most Minecraft spiral stairs; no railings round it.
+- **Slab landings.** The user asked "Use slabs instead of blocks for the flat
+  sections of stairs so it doesn't feel as cramped": the 30 landings (the 29
+  corner landings and the top landing in the lantern floor) are top-half
+  polished-andesite slabs instead of full blocks. Top slabs keep every walking
+  level, so the route, the rise per turn and the tower height (top y 108) are
+  unchanged; each landing's underside rises half a block, giving 3.5 clear
+  rows to anyone passing beneath and a lighter look from below. The treads stay
+  stair blocks (their underside is already a half step). There were no filler
+  blocks under the stair to remove: the only solid core is the newel. The
+  lantern room keeps its 2 cells to stand on (the last tread and the top slab
+  landing).
 - **Three rooms**, small: the keeper's room and watch room are the 12 cells round
   the well, so the bed, chest and bookshelves stand on the flats the stair does
   not meet and are used from the next cell. The oil store of the first version is
@@ -155,7 +169,7 @@ tagged constants in `lighthouse_kit.py`).
 `python -m blockrender scenes/greymantle/lighthouse/lighthouse.py` writes
 `out/lighthouse_*.png`: iso_sea, iso_land, front (in-game Y rulers), plan_entry,
 plan_keeper, plan_lantern (lamp, stairwell opening, top landing, glass ring),
-section (cut through the front row of the stair well: treads, landings, the last
+section (cut through the front row of the stair well: treads, slab landings, the last
 turn rising into the lantern room), cutaway_tower (front-left quarter taken
 away), cutaway_lantern (front and east walls taken away from y 90 up: the last
 turn, top landing, lamp on the newel, glass, sill).
@@ -173,7 +187,7 @@ litematic and the nbt.
 ## Checks
 
 `python -m unittest scenes/greymantle/lighthouse/test_lighthouse.py`: the stair
-treads and headroom, the stair's top landing in the lantern floor, no ladder
+treads and headroom, every landing a top-half slab, the stair's top landing in the lantern floor, no ladder
 anywhere, at least 2 cells to stand on in the lantern room, the walk from the
 door into the lantern room by stairs only (2 clear rows at every step), every room
 reachable from the stair, the lamp on the newel and clear of every step's
@@ -188,8 +202,8 @@ Terrain: stone 4266, andesite 1259, water 1107, cobblestone 957 (with the plinth
 and boulders), dirt 807, grass 704, gravel 558, oak leaves 256, oak log 23, dirt
 path 48. Build: stone bricks 233 (+ 63 cracked, 40 mossy), glass pane 88,
 deepslate tile stairs 66, deepslate bricks 58, spruce planks 57, polished diorite
-29, spruce fence 4 (the lantern posts), polished andesite 30, polished andesite
-stairs 30, smooth stone 22, deepslate tiles 17, stone-brick stairs 16, cobblestone
+29, spruce fence 4 (the lantern posts), polished andesite slab 30 (top half, the
+landings), polished andesite stairs 30, smooth stone 22, deepslate tiles 17, stone-brick stairs 16, cobblestone
 stairs 13, barrels 12, dark oak door 6 (3 doors), chests 6, lanterns 5, spruce stairs 3, chiseled stone
 bricks 2, sea lanterns 2, spruce slab 2, red bed 2, bookshelves 2, and one each of
 chain, deepslate-brick wall, stone-brick slab, smoker, crafting table, lectern,

@@ -23,7 +23,7 @@ w, info = K.build()
 note = (f'Tall, skinny lighthouse on a sea-cliff headland (standalone, greymantle style). Cliff {K.CLIFF_HEIGHT} high, '
         f'water surface y={K.WATER_SURFACE}, clifftop y={K.TOP}; floors y {", ".join(map(str, K.FLOORS))}; '
         f'top y={K.FINIAL_Y + 1}. Newel stair ({K.STAIR_TREADS} treads) from the door (y={K.TOP}) all the way up '
-        f'into the lantern room (y={K.F_LANTERN}), round the newel that carries the lamp; nothing outside the glass. '
+        f'into the lantern room (y={K.F_LANTERN}), landings are top-half slabs, round the newel that carries the lamp; nothing outside the glass. '
         'All sizes are estimates.')
 export(w, os.path.join(out, 'lighthouse'), ('litematic', 'nbt', 'html'), placement=Placement(offset=off),
        name='lighthouse', author='modular-castle', title='Lighthouse', note=note)
