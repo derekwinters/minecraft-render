@@ -182,6 +182,14 @@ class TestFixtureRender(FixtureCase):
         self.assertIn('fixture-tiny', self.log)
         self.assertIn('2 scene(s)', self.log)
 
+    def test_render_check_every_image_listed(self):
+        check = self.idx['render_check']
+        self.assertEqual(check['selection'], 'all')
+        self.assertEqual(check['scenes_run'], 2)
+        self.assertEqual(check['scenes_failed'], 0)
+        self.assertEqual(check['unlisted'], [])
+        self.assertEqual(check['scratch'], [])
+
 
 class TestSelectionAndErrors(FixtureCase):
     def test_requires_selection(self):
@@ -358,6 +366,86 @@ class TestSelectionAndErrors(FixtureCase):
         self.assertEqual(code, 1, log)
         full = self.index()['blueprints'][0]['renders'][0]
         self.assertTrue(any('notes.txt' in p for p in full['problems']), full['problems'])
+
+
+class TestRenderCheck(FixtureCase):
+    """R12: images written under out/ that no outputs glob lists."""
+
+    SCENE = '''
+        import os
+        from blockrender import World, render, iso
+        w = World()
+        w.put(0, 0, 0, 'stone')
+        render(w, iso('front-left'), 'out/demo_full_iso.png', scale=8)
+        render(w, iso('back-right'), 'out/demo_extra_iso.png', scale=8)
+        render(w, iso('front-right'), 'out/demo_mod_iso.png', scale=8)
+        os.makedirs('out/_demo_tiles', exist_ok=True)
+        render(w, iso('front-left'), 'out/_demo_tiles/tile.png', scale=8)
+        open('out/demo_notes.txt', 'w').close()
+        '''
+    MANIFEST = '''
+        title = "Demo"
+        summary = "Unlisted renders."
+        [[render]]
+        id = "full"
+        scene = "scene.py"
+        outputs = ["out/demo_full_*.png"]
+        [[module]]
+        id = "mod"
+        title = "Mod"
+        summary = "Listed by a module only."
+        scene = "other.py"
+        outputs = ["out/demo_mod_*.png"]
+        '''
+
+    def setUp(self):
+        super().setUp()
+        self.add_blueprint('demo', self.MANIFEST,
+                           {'scene.py': self.SCENE, 'other.py': 'pass\n'})
+
+    def test_unlisted_image_is_recorded_with_its_scene(self):
+        code, log = self.render('--all', '--jobs', '2')
+        self.assertEqual(code, 0, log)        # unlisted renders do not change the exit status
+        check = self.index()['render_check']
+        self.assertEqual(check['selection'], 'all')
+        # demo_mod_iso.png is listed (by another group's glob) and the tile is scratch;
+        # demo_notes.txt is not an image. Only demo_extra_iso.png is missing.
+        self.assertEqual(check['unlisted'], [{
+            'source': 'out/demo_extra_iso.png',
+            'scenes': ['scenes/demo/scene.py'],
+            'blueprints': ['demo'],
+            'groups': ['demo/full'],
+        }])
+        self.assertEqual(check['scratch'], ['out/_demo_tiles/tile.png'])
+        self.assertTrue(any(w.startswith('unlisted: out/demo_extra_iso.png')
+                            for w in self.index()['warnings']))
+        self.assertIn('unlisted: out/demo_extra_iso.png', log)
+
+    def test_unlisted_does_not_change_the_exit_status(self):
+        # Only the site-coverage command fails on unlisted renders (R10 unchanged).
+        code, log = self.render('--blueprint', 'demo', '--module', 'full')
+        self.assertEqual(code, 0, log)
+        check = self.index()['render_check']
+        self.assertEqual(check['selection'], 'partial')
+        self.assertEqual([u['source'] for u in check['unlisted']], ['out/demo_extra_iso.png'])
+
+    def test_inherited_writes_env_is_ignored(self):
+        os.environ[R.WRITES_ENV] = os.path.join(self.tmp.name, 'leak.writes')
+        try:
+            self.render('--blueprint', 'demo', '--module', 'full')
+        finally:
+            del os.environ[R.WRITES_ENV]
+        self.assertFalse(os.path.exists(os.path.join(self.tmp.name, 'leak.writes')))
+        self.assertEqual(self.index()['render_check']['unlisted'][0]['scenes'],
+                         ['scenes/demo/scene.py'])
+
+    def test_helpers(self):
+        self.assertTrue(R.is_render('out/a.PNG'))
+        self.assertTrue(R.is_render('out/a/b.webp'))
+        self.assertFalse(R.is_render('out/a.litematic'))
+        self.assertTrue(R.is_scratch('out/_tiles/a.png'))
+        self.assertTrue(R.is_scratch('out/_a.png'))
+        self.assertFalse(R.is_scratch('out/a_b/c_.png'))
 
 
 class TestDeterminismAndIncremental(FixtureCase):

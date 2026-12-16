@@ -46,7 +46,18 @@ per module, the navigation and every image are generated
 
     Open every render and check it (clipping, overlapping labels, labels that
     point at the wrong thing), then open the blueprint's pages.
-5. **Open a pull request.** The site is rendered again from every manifest
+5. **List every render.** Every image the blueprint's scenes write under
+   `out/` must be listed by an `outputs` glob, or it never appears on the
+   site, and the pull request check *Docs site includes every render* fails
+   and names it. Intermediate images (tiles pasted into a comparison sheet)
+   go under an `out/_<name>/` folder instead. Check it locally:
+
+    ```
+    python -m blockrender.tools render --all --clean
+    python -m blockrender.tools site-coverage
+    ```
+
+6. **Open a pull request.** The site is rendered again from every manifest
    when the change reaches `main`.
 
 Adding a module later is the same: add a `[[module]]` table, and its page and

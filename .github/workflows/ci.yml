@@ -94,6 +94,28 @@ jobs:
           artifact-name: site-preview
           retention-days: 7
 
+  # Every image the real blueprints' scenes write under out/ must be listed by
+  # an outputs glob in its blueprint.toml, or it never reaches a page. Reads the
+  # render_check that render-all wrote into index.json, so nothing is rendered
+  # twice. Prints each missing render with its scene, blueprint and the fix,
+  # plus ::error annotations on the blueprint.toml and a job summary.
+  site-coverage:
+    name: Docs site includes every render
+    needs: render-all
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-blockrender
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.render-all.outputs.artifact-name }}
+          path: ${{ runner.temp }}/renders
+      - name: Check that every render is on the docs site
+        run: python -m blockrender.tools site-coverage --renders "$RUNNER_TEMP/renders" --github
+
   docs-smoke:
     name: Docs build from fixture renders
     needs: render-smoke
