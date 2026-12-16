@@ -27,8 +27,8 @@ run with the root as working directory and write to `out/...`):
     title = "The ward"                 # optional (default: id in title case)
     summary = "..."                    # optional
     scene = "ward_scene.py"            # required: a path, a {path, args, env} table, or a list
-    outputs = ["out/ward_*.png",       # required: globs, or {glob, caption} tables
-               {glob = "out/ward_plan.png", caption = "Top plan"}]
+    outputs = ["out/ward_*.png",       # required: globs, or {glob, caption, kind} tables
+               {glob = "out/ward_plan.png", caption = "Top plan", kind = "plan"}]
     hero = "ward_iso.png"              # optional: file name (or pattern) of one output
     exports = ["out/ward.litematic"]   # optional: 3D files, same forms as outputs
 
@@ -74,7 +74,16 @@ GROUP_KEYS = {'id', 'title', 'summary', 'scene', 'outputs', 'hero', 'exports', '
 MODULE_KEYS = GROUP_KEYS | {'variants'}
 VARIANT_KEYS = {'id', 'title', 'summary', 'outputs', 'hero', 'exports'}
 SCENE_KEYS = {'path', 'args', 'env'}
-OUTPUT_KEYS = {'glob', 'caption'}
+OUTPUT_KEYS = {'glob', 'caption', 'kind'}
+EXPORT_KEYS = {'glob', 'caption'}
+# What an image shows; a module page has one section per kind (docs/tools/module-page.md).
+IMAGE_KINDS = ('view', 'plan', 'section', 'layer')
+_KIND_WORDS = [            # (kind, words in the file name), first match wins
+    ('layer', {'layer', 'layers'}),
+    ('section', {'section', 'sections', 'cutaway', 'cutaways', 'cut', 'cross',
+                 'profile', 'profiles'}),
+    ('plan', {'plan', 'plans', 'top'}),
+]
 
 
 # --------------------------------------------------------------------------- data
@@ -94,9 +103,11 @@ class Scene:
 
 @dataclass(frozen=True)
 class Output:
-    """A glob relative to the root, with an optional caption for every file it matches."""
+    """A glob relative to the root, with an optional caption and image kind for every
+    file it matches (`kind` is None when the manifest does not set it)."""
     glob: str
     caption: str | None = None
+    kind: str | None = None
 
 
 @dataclass
@@ -169,6 +180,19 @@ class Blueprint:
 
     def to_dict(self):
         return asdict(self)
+
+
+def infer_kind(name):
+    """The image kind of a render file name when the manifest gives none: a word
+    (split on anything but letters and digits) of `layer`, then section words
+    (`section`, `cutaway`, `cut`, `cross`, `profile`), then plan words (`plan`,
+    `top`); otherwise `view`."""
+    stem = os.path.splitext(os.path.basename(name))[0].lower()
+    words = set(re.split(r'[^a-z0-9]+', stem))
+    for kind, ws in _KIND_WORDS:
+        if words & ws:
+            return kind
+    return 'view'
 
 
 # --------------------------------------------------------------------------- errors
@@ -274,6 +298,8 @@ def _scenes(c, raw, where, bdir, root):
 
 
 def _outputs(c, table, key, where, required):
+    """`outputs` (images, may set `kind`) or `exports` (3D files, no `kind`)."""
+    images = key == 'outputs'
     fld = f'{where}{key}'
     if key not in table:
         if required:
@@ -281,22 +307,29 @@ def _outputs(c, table, key, where, required):
         return []
     raw = table[key]
     if not isinstance(raw, list):
-        c.err(fld, 'must be a list of globs or {glob, caption} tables')
+        c.err(fld, 'must be a list of globs or {glob, caption%s} tables'
+              % (', kind' if images else ''))
         return []
     if required and not raw:
         c.err(fld, 'must list at least one glob')
     out = []
     for i, item in enumerate(raw):
         f = f'{fld}[{i}]'
-        cap = None
+        cap = kind = None
         if isinstance(item, dict):
-            c.keys(item, OUTPUT_KEYS, f + '.')
+            c.keys(item, OUTPUT_KEYS if images else EXPORT_KEYS, f + '.')
             g = c.string(item, 'glob', f + '.', required=True)
             cap = c.string(item, 'caption', f + '.')
+            if images:
+                kind = c.string(item, 'kind', f + '.')
+                if kind is not None and kind not in IMAGE_KINDS:
+                    c.err(f + '.kind', f'{kind!r} must be one of {", ".join(IMAGE_KINDS)}')
+                    kind = None
         elif isinstance(item, str) and item.strip():
             g = item
         else:
-            c.err(f, 'must be a glob string or a {glob, caption} table')
+            c.err(f, 'must be a glob string or a {glob, caption%s} table'
+                  % (', kind' if images else ''))
             continue
         if g is None:
             continue
@@ -304,7 +337,7 @@ def _outputs(c, table, key, where, required):
             c.err(f, f'glob {g!r} must start with "{OUT_PREFIX}" and stay inside it '
                      '(scenes write their renders and exports under out/)')
             continue
-        out.append(Output(g, cap))
+        out.append(Output(g, cap, kind))
     return out
 
 

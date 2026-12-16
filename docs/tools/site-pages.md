@@ -60,19 +60,22 @@ The `site` command takes the same values as `--root` and `--renders`.
   README prose (`readme`, default `README.md`), a wide gallery per full
   render (`[[render]]`) with captions, and a card grid of the modules (hero,
   title, summary, variant count) linking to the module pages.
-- S6. **Module page.** Title, summary, the hero render, the module's
-  `readme` prose, a gallery of its renders with captions, one tab per variant
-  (summary, gallery, downloads), a downloads table of its exports (file,
-  kind, size) and, when there is a `*_viewer.html` export, the 3D viewer in
-  an iframe with a link to open it full screen. The viewer goes where its
-  export is: a module-level viewer under a `## 3D viewer` heading after the
-  downloads, a variant's viewer inside that variant's tab under a
-  **3D viewer (layer by layer)** label (a label, not a heading, so the
-  table of contents does not list it once per tab). The iframe loads lazily,
-  so a viewer in a tab that is hidden at load only loads when its tab is
-  opened, and it fits itself to the tab when shown.
+- S6. **Module page.** Every module page has the same sections in the same
+  order, specified in [Module page layout](module-page.md): title and
+  summary, hero, Views, Plans, Sections and cutaways, Layer-by-layer build
+  (the images sorted by their kind), Variants (one tab per variant),
+  Downloads, 3D viewer, Notes (the module's `readme`) and the provenance
+  footer. A section with nothing to show keeps its heading and says
+  *Not yet available: ...* in one line. The viewer goes where its export
+  is: a module-level viewer under the `## 3D viewer` heading, a variant's
+  viewer inside that variant's tab under a **3D viewer (layer by layer)**
+  label after its downloads (a label, not a heading, so the table of
+  contents does not list it once per tab). The iframe loads lazily, so a
+  viewer in a tab that is hidden at load only loads when its tab is opened,
+  and it fits itself to the tab when shown.
 - S7. **Prose.** A README's first `# heading` is dropped (the page has its own
-  title). Relative links in it point at the file in the repository
+  title); on a module page its other headings move one level down, under
+  *Notes*. Relative links in it point at the file in the repository
   (`<repo_url>/blob/main/<blueprint dir>/<link>`) when `repo_url` is set, so
   they never break the strict build.
 - S8. **Problems are shown.** A group or variant whose status is `failed` or

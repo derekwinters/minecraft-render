@@ -15,7 +15,7 @@ title = "The whole yard"
 scene = "yard.py"
 outputs = [
   { glob = "out/fixture_yard_iso.png", caption = "Isometric, from the front left" },
-  "out/fixture_yard_top.png",
+  { glob = "out/fixture_yard_top.png", kind = "plan" },   # kind: else inferred
 ]
 
 [[module]]

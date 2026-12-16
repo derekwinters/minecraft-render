@@ -119,6 +119,7 @@ nav:
       - Blueprint manifest: tools/blueprint-manifest.md
       - Render CLI: tools/render-cli.md
       - Site pages: tools/site-pages.md
+      - Module page layout: tools/module-page.md
       - Exports: tools/exports.md
       - GitHub Actions: tools/github-actions.md
 

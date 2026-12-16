@@ -126,7 +126,8 @@ class TestWithRenders(RenderedFixture):
         self.assertLess(prose, full)
         self.assertLess(full, mods)
         self.assertNotIn('# Fixture: tiny yard\n\nProse', p)          # README H1 dropped
-        self.assertIn('![Isometric, from the front left](yard/fixture_yard_iso.png)', p)
+        self.assertIn('<img src="yard/fixture_yard_iso.png" alt="Isometric, from the front '
+                      'left" loading="lazy">', p)
         self.assertIn('<figcaption>top</figcaption>', p)
         self.assertIn('mr-gallery--wide', p)
         self.assertIn('<a class="mr-card" href="stone-hut/">', p)
@@ -139,19 +140,66 @@ class TestWithRenders(RenderedFixture):
         self.assertTrue(p.startswith('# Wood hut\n\nA plank hut, in oak and spruce.'))
         self.assertIn('![Wood hut](fixture_wood_hut_oak_iso.png)', p)
         self.assertIn('Prose for the wood hut module page', p)
-        self.assertIn('## Renders', p)
         self.assertIn('<figcaption>iso</figcaption>', p)
         self.assertIn('=== "Spruce"', p)
-        self.assertIn('    ![iso](spruce/fixture_wood_hut_spruce_iso.png)', p)
+        self.assertIn('    <figure><img src="spruce/fixture_wood_hut_spruce_iso.png" alt="iso"', p)
         self.assertIn('[`wood_hut.litematic`](wood_hut.litematic){ download } | '
                       'Litematica schematic |', p)
         self.assertIn('[`wood_hut.nbt`](wood_hut.nbt){ download } | Structure block (NBT)', p)
         self.assertIn('<iframe src="wood_hut_viewer.html"', p)
         self.assertIn('[Open the 3D viewer full screen](wood_hut_viewer.html)', p)
         s = self.f['blueprints/fixture-tiny/stone-hut/index.md']
-        self.assertNotIn('## Variants', s)
-        self.assertNotIn('## Downloads', s)
         self.assertNotIn('iframe', s)
+
+    def test_module_layout(self):                          # S6, module-page.md M1-M3
+        heads = ['## Views', '## Plans', '## Sections and cutaways',
+                 '## Layer-by-layer build', '## Variants', '## Downloads', '## 3D viewer',
+                 '## Notes']
+        for mod in ('wood-hut', 'stone-hut'):
+            p = self.f[f'blueprints/fixture-tiny/{mod}/index.md']
+            found = re.findall(r'^## .*$', p, re.M)
+            self.assertEqual(found, heads, mod)                      # same sections, same order
+            self.assertLess(p.index('class="mr-hero"'), p.index('## Views'))
+            self.assertLess(p.index('## Notes'), p.index('Rendered from commit'))
+        s = self.f['blueprints/fixture-tiny/stone-hut/index.md']
+        for gap in ('no floor plans', 'no sections or cutaways', 'no layer-by-layer build',
+                    'no 3D viewer', 'no 3D files', 'no design notes'):
+            self.assertIn(f'<p class="mr-gap">Not yet available: {gap}', s)
+        self.assertIn('<p class="mr-gap">None: this module has no variants.</p>', s)
+        w = self.f['blueprints/fixture-tiny/wood-hut/index.md']
+        self.assertNotIn('no 3D viewer', w)
+        self.assertNotIn('no design notes', w)
+        self.assertIn('<p class="mr-gap">See 3D viewer: its layer slider', w)   # has a viewer
+        self.assertNotIn('See 3D viewer', s)
+        self.assertLess(w.index('## Downloads'), w.index('## 3D viewer'))
+        self.assertLess(w.index('## 3D viewer'), w.index('<iframe'))
+        self.assertLess(w.index('## Notes'), w.index('Prose for the wood hut module page'))
+
+    def test_gap_points_at_variants(self):                           # module-page.md
+        idx = json.loads(read(os.path.join(self.renders, 'index.json')))
+        wood = idx['blueprints'][0]['modules'][1]
+        wood['variants'][0]['images'][0]['kind'] = 'plan'        # only the variant has a plan
+        with tempfile.TemporaryDirectory() as d:
+            for name in os.listdir(self.renders):
+                s = os.path.join(self.renders, name)
+                (shutil.copytree if os.path.isdir(s) else shutil.copy)(s, os.path.join(d, name))
+            write(os.path.join(d, 'index.json'), json.dumps(idx))
+            p = S.generate(self.root, d).files['blueprints/fixture-tiny/wood-hut/index.md']
+        self.assertIn('<p class="mr-gap">See Variants: the plans are in the variant tabs.</p>', p)
+        self.assertIn('Not yet available: no sections or cutaways', p)
+
+    def test_images_grouped_by_kind(self):                           # module-page.md M4
+        ge = S._Gen(self.root, self.renders, S.load_index(self.renders), None, True)
+        entry = ge.group_entry('fixture-tiny', 'wood-hut')
+        iso = entry['images'][0]
+        imgs = [dict(iso, kind='plan', caption='as plan'),        # recorded kind wins
+                dict(iso, caption='recorded view'),
+                {k: v for k, v in iso.items() if k != 'kind'}]    # old index: inferred
+        groups = ge.by_kind(imgs)
+        self.assertEqual([i['caption'] for i in groups['plan']], ['as plan'])
+        self.assertEqual(len(groups['view']), 2)
+        self.assertEqual(S.image_kind({'file': 'x_cutaway_b.png'}), 'section')
+        self.assertEqual(S.image_kind({'file': 'x_layer_03.png'}), 'layer')
 
     def test_footer(self):                                            # S9
         idx = json.loads(read(os.path.join(self.renders, 'index.json')))
@@ -303,6 +351,11 @@ class TestHelpers(unittest.TestCase):
             self.assertIn('[web](https://e.invalid/)', text)
             self.assertIn('[here](#top)', text)
             self.assertIn('[the plan](PLAN.md)', S.read_prose(d, 'scenes/x/README.md', None))
+
+    def test_demote_headings(self):
+        text = '## A\n\n```\n# not a heading\n```\n### B\n#tag'
+        self.assertEqual(S.demote_headings(text),
+                         '### A\n\n```\n# not a heading\n```\n#### B\n#tag')
 
     def test_export_kind_and_size(self):
         self.assertEqual(S.export_kind('a_viewer.html'), '3D viewer (opens in the browser)')

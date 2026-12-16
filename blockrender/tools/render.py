@@ -299,7 +299,8 @@ class Collector:
                 if kind == 'outputs':
                     view = view_name(name, e.glob, gid)
                     w, h = image_size(full)
-                    item.update(view=view, caption=e.caption or view, width=w, height=h)
+                    item.update(view=view, caption=e.caption or view,
+                                kind=e.kind or B.infer_kind(name), width=w, height=h)
                 else:
                     item.update(caption=e.caption or view_name(name, e.glob, gid),
                                 bytes=os.path.getsize(full))

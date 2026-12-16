@@ -69,7 +69,7 @@ class TestFixture(unittest.TestCase):
         yard = b.group('yard')
         self.assertEqual(yard.outputs[0], B.Output('out/fixture_yard_iso.png',
                                                    'Isometric, from the front left'))
-        self.assertEqual(yard.outputs[1], B.Output('out/fixture_yard_top.png', None))
+        self.assertEqual(yard.outputs[1], B.Output('out/fixture_yard_top.png', None, 'plan'))
         self.assertEqual(yard.summary, '')
         wood = b.group('wood-hut')
         self.assertEqual(wood.scenes, [B.Scene('scenes/fixture-tiny/wood_hut.py', ('--all',),
@@ -290,6 +290,25 @@ class TestValidation(unittest.TestCase):
                            'render[0].outputs[0].cap', 'unknown key')
         self.assertProblem(MINIMAL.replace('["out/demo_*.png"]', '[3]'),
                            'render[0].outputs[0]', 'glob string or')
+
+    def test_output_kind(self):
+        bp = B.load(self.t.add('demo', MINIMAL.replace(
+            '["out/demo_*.png"]', '[{glob = "out/demo_a.png", kind = "section"}]')))
+        self.assertEqual(bp.renders[0].outputs[0].kind, 'section')
+        self.assertProblem(MINIMAL.replace('["out/demo_*.png"]',
+                                           '[{glob = "out/a.png", kind = "elevation"}]'),
+                           'render[0].outputs[0].kind', 'must be one of view, plan, section')
+        self.assertProblem(MINIMAL + 'exports = [{glob = "out/a.nbt", kind = "plan"}]\n',
+                           'render[0].exports[0].kind', 'unknown key')
+
+    def test_infer_kind(self):
+        for name, kind in [('hut_iso_front.png', 'view'), ('hut_front_elevation.png', 'view'),
+                           ('hut_plan_basement.png', 'plan'), ('pen_top.png', 'plan'),
+                           ('hut_cutaway_b.png', 'section'), ('tower_spec_cut.png', 'section'),
+                           ('lava_cross.png', 'section'), ('wall_profiles.png', 'section'),
+                           ('hut_layer_03.png', 'layer'), ('hut_layers_plan.png', 'layer'),
+                           ('cutting_room.png', 'view')]:
+            self.assertEqual(B.infer_kind(name), kind, name)
 
     def test_exports_validated_like_outputs(self):
         self.assertProblem(MINIMAL + 'exports = ["x.litematic"]\n', 'render[0].exports[0]',

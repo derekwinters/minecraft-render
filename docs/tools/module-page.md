@@ -1,0 +1,94 @@
+# Module page layout
+
+Every module of every blueprint gets a page with the **same sections in the
+same order**, whatever the module is: a ward building, a bridge, the dock or
+the keep. A reader learns the layout once and finds the plans, the 3D viewer
+or the downloads in the same place on every page, and a missing piece shows
+up as a gap instead of a page that is simply shorter.
+
+Nobody writes these pages: the [site generator](site-pages.md) builds them
+from the module's `[[module]]` table in its
+[blueprint manifest](blueprint-manifest.md) and the renders in `index.json`.
+The template is the lava house page (views, plans, sections and cutaways, a
+variant with its own 3D files, downloads and the 3D viewer); this page is the
+contract, `module_page()` in `blockrender/tools/site.py` implements it.
+
+## Sections, in order
+
+| # | Section | Heading | What goes in it | Source |
+|---|---|---|---|---|
+| 1 | Title and summary | the page title | The module title and its one-line summary. | `title`, `summary` |
+| 2 | Hero | none | The headline render, full width. | `hero` (default: the first image) |
+| 3 | Views | `## Views` | Exterior views: isometric views, elevations, the module in its setting, comparison sheets. | `outputs` of kind `view` |
+| 4 | Plans | `## Plans` | Floor plans and top views, one per level. | `outputs` of kind `plan` |
+| 5 | Sections and cutaways | `## Sections and cutaways` | Sections, cross-sections, wall profiles and cutaways that show the inside. | `outputs` of kind `section` |
+| 6 | Layer-by-layer build | `## Layer-by-layer build` | One image per layer (or a few layers), bottom up, to build from. | `outputs` of kind `layer` |
+| 7 | Variants | `## Variants` | One tab per variant: its summary, then its images under the labels **Views**, **Plans**, **Sections and cutaways**, **Layer-by-layer build** (only the ones it has, in this order), then its **Downloads** and, when it has a `*_viewer.html` export, its **3D viewer (layer by layer)**: the same order as the page. | `[[module.variants]]` |
+| 8 | Downloads | `## Downloads` | A table of the module's 3D files: file, kind, size. | `exports` |
+| 9 | 3D viewer | `## 3D viewer` | The browser viewer of the first `*_viewer.html` export, embedded, with a link to open it full screen. | `exports` |
+| 10 | Notes | `## Notes` | The module's hand-written prose: sizes and their sources, design decisions, placement, commands. Its headings are moved one level down so they sit under *Notes*. | `readme` |
+| 11 | Provenance | none | "Rendered from commit ... · blockrender ..." under a rule. | `index.json` |
+
+Images keep their manifest order within a section; captions come from the
+manifest or the file name ([Blueprint manifest: Outputs](blueprint-manifest.md#outputs)).
+Galleries are the same grid at the top level and inside a variant tab.
+
+## Image kinds
+
+Each image belongs to exactly one of the sections 3 to 6, by its **kind**:
+`view`, `plan`, `section` or `layer`. Set it on an output entry with
+`kind = "..."`; without it the kind is inferred from the words of the file
+name (split at `_`, `-` and `.`):
+
+| Kind | Words in the file name |
+|---|---|
+| `layer` | `layer`, `layers` |
+| `section` | `section`, `sections`, `cutaway`, `cutaways`, `cut`, `cross`, `profile`, `profiles` |
+| `plan` | `plan`, `plans`, `top` |
+| `view` | anything else (`iso`, `front`, `elevation`, `context`, `compare`, ...) |
+
+The first row that matches wins. Set `kind` explicitly when the file name
+misleads, for example a cutaway named `..._walk.png`.
+
+## Empty sections
+
+A section with nothing to show **keeps its heading** and shows one short
+line instead of content, so gaps are obvious and every page has the same
+outline (and the same table of contents):
+
+> *Not yet available: no floor plans of this module.*
+
+The wording is fixed per section: `no exterior views or elevations`, `no
+floor plans`, `no sections or cutaways`, `no layer-by-layer build`, `no 3D
+viewer`, `no 3D files (Litematica, structure block)`, `no design notes`. A
+module without variants says *None: this module has no variants.* (a missing
+variant is not a gap). The note is styled as a muted line (`.mr-gap`).
+
+When the module itself has nothing for an image section, the 3D viewer or the
+downloads but one of its variants does (the farmhouse cottage keeps its plans
+and 3D files per finish), the line points there instead of reporting a gap:
+
+> *See Variants: the plans are in the variant tabs.*
+
+Every 3D viewer has a layer slider, so the *Layer-by-layer build* section of a
+module without layer images but with a viewer points to it (*See 3D viewer:
+its layer slider builds the module one layer at a time; no layer-by-layer
+images yet.*), or to the variant tabs when only the variants have viewers.
+
+Inside a variant tab, image sections the variant does not have are left out:
+a variant is an alternative of the module, whose own sections already show
+any gap.
+
+A module that has not been rendered at all (no entry in `index.json`) gets
+the "Not rendered yet" note under its title, and every section shows its gap
+line. A render that failed or is incomplete gets a warning box under the
+title (S8 in [Site pages](site-pages.md)).
+
+## Filling a gap
+
+| Section | How to fill it |
+|---|---|
+| Views, Plans, Sections and cutaways, Layer-by-layer build | Render the views in a scene and list them in the module's `outputs`, with `kind` where the file name does not say it. |
+| Variants | Add a `[[module.variants]]` table. |
+| 3D viewer, Downloads | Export the module (`blockrender.export`, see [Exports](exports.md)) and list the files in `exports`, including the `*_viewer.html`. |
+| Notes | Write a Markdown file in the blueprint folder and set the module's `readme`. |

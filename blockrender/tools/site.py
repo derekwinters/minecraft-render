@@ -38,6 +38,22 @@ EXPORT_KINDS = [
     (lambda f: f.endswith('_placement.txt'), 'Placement notes'),
     (lambda f: f.endswith('_blocks.json'), 'Block list (JSON)'),
 ]
+# The module page's sections, in their fixed order (docs/tools/module-page.md):
+# (image kind, heading, the note shown when the module has no image of the kind)
+KIND_SECTIONS = [
+    ('view', 'Views', 'no exterior views or elevations of this module.'),
+    ('plan', 'Plans', 'no floor plans of this module.'),
+    ('section', 'Sections and cutaways', 'no sections or cutaways of this module.'),
+    ('layer', 'Layer-by-layer build', 'no layer-by-layer build of this module.'),
+]
+GAP = 'Not yet available'
+IN_VARIANTS = 'See Variants'
+LAYER_VIEWER = ('See 3D viewer: its layer slider builds the module one layer at a time; '
+                'no layer-by-layer images yet.')
+LAYER_VARIANTS = ('See Variants: each variant tab\'s 3D viewer builds it one layer at a '
+                  'time; no layer-by-layer images yet.')
+IN_TABS = {'view': 'the views are', 'plan': 'the plans are',
+           'section': 'the sections and cutaways are', 'layer': 'the layer-by-layer build is'}
 LINK_RE = re.compile(r'(!?\[[^\]]*\]\()([^)\s]+)((?:\s+"[^"]*")?\))')
 SCHEME_RE = re.compile(r'^[a-zA-Z][a-zA-Z0-9+.-]*:')
 
@@ -105,6 +121,33 @@ def rel_to(path, page_dir):
     """`path` (relative to the renders folder, i.e. to blueprints/) relative to the
     page folder `page_dir` (also relative to blueprints/)."""
     return os.path.relpath(path, page_dir or '.').replace(os.sep, '/')
+
+
+def image_kind(im):
+    """An index image's kind: the one the render CLI recorded, else inferred from
+    its file name (an index written before kinds existed)."""
+    k = im.get('kind')
+    if k in B.IMAGE_KINDS:
+        return k
+    return B.infer_kind(im.get('file') or im.get('path') or '')
+
+
+def demote_headings(text, levels=1):
+    """Every ATX heading `levels` deeper (outside fenced code), so prose placed under
+    a page section keeps its outline below that section."""
+    out, fence = [], None
+    for line in text.splitlines():
+        m = re.match(r'^\s{0,3}(`{3,}|~{3,})', line)
+        if m:
+            mark = m.group(1)[0]
+            if fence is None:
+                fence = mark
+            elif fence == mark:
+                fence = None
+        elif fence is None and re.match(r'^#{1,5}\s', line):
+            line = '#' * levels + line
+        out.append(line)
+    return '\n'.join(out)
 
 
 def read_prose(root, rel, repo_url):
@@ -204,18 +247,36 @@ class _Gen:
                 f'![{alt(caption)}]({rel_to(path, page_dir)})', '', '</div>', '']
 
     def gallery(self, images, page_dir, wide=False):
+        """A grid of figures in plain HTML (one block, no blank lines), so it lays out
+        the same at the top level and inside a variant tab."""
         imgs = [im for im in images or [] if self.use(im.get('path'))]
         if not imgs:
             return []
         cls = 'mr-gallery mr-gallery--wide' if wide else 'mr-gallery'
-        out = [f'<div class="{cls}" markdown>', '']
+        out = [f'<div class="{cls}">']
         for im in imgs:
             cap = im.get('caption') or im.get('view') or im.get('file')
-            out += ['<figure markdown>', '',
-                    f'![{alt(cap)}]({rel_to(im["path"], page_dir)}){{ loading=lazy }}', '',
-                    f'<figcaption>{esc(cap)}</figcaption>', '</figure>', '']
+            out.append(f'<figure><img src="{esc(rel_to(im["path"], page_dir))}" '
+                       f'alt="{esc(alt(cap))}" loading="lazy">'
+                       f'<figcaption>{esc(cap)}</figcaption></figure>')
         out += ['</div>', '']
         return out
+
+    @staticmethod
+    def gap(text, in_variants=None):
+        """The one-line note under a module page section that has no content: a gap,
+        or, when only the variants have it, a pointer to their tabs."""
+        if in_variants:
+            return [f'<p class="mr-gap">{IN_VARIANTS}: {esc(in_variants)}</p>', '']
+        return [f'<p class="mr-gap">{GAP}: {esc(text)}</p>', '']
+
+    def by_kind(self, images):
+        """{kind: [image]} in manifest order, only images that are there to copy."""
+        groups = {k: [] for k in B.IMAGE_KINDS}
+        for im in images or []:
+            if im.get('path') and os.path.isfile(os.path.join(self.renders, im['path'])):
+                groups[image_kind(im)].append(im)
+        return groups
 
     def card(self, href, img, title, summary, chips=(), page_dir=''):
         if img and self.use(img):
@@ -364,6 +425,8 @@ class _Gen:
         self.pages.files[f'{DOCS_DIR}/{d}/index.md'] = '\n'.join(out).rstrip() + '\n'
 
     def module_page(self, b, g):
+        """Every module page has the same sections in the same order; a section with
+        nothing to show keeps its heading and says so (docs/tools/module-page.md)."""
         d = f'{b.slug}/{g.id}'
         ge = self.group_entry(b.slug, g.id)
         out = [f'# {g.title}', '', g.summary, '']
@@ -372,44 +435,78 @@ class _Gen:
             out += self.not_rendered('module')
         else:
             out += self.hero(ge.get('hero'), g.title, d)
-        prose = read_prose(self.root, g.readme, self.repo_url)
-        if prose:
-            out += [prose, '']
-        if ge:
-            gal = self.gallery(ge.get('images'), d)
-            if gal:
-                out += ['## Renders', ''] + gal
+        kinds = self.by_kind(ge.get('images') if ge else None)
         variants = {v.get('id'): v for v in (ge or {}).get('variants') or []}
-        if g.variants:
-            out += ['## Variants', '']
-            for v in g.variants:
-                ve = variants.get(v.id)
-                body = [v.summary, ''] if v.summary else []
-                body += self.problems(ve, v.title)
-                gal = self.gallery(ve.get('images') if ve else None, d)
-                body += gal or self.not_rendered('variant')
-                table, vviewer = self.downloads(ve.get('exports') if ve else None, d)
-                if table:
-                    body += ['**Downloads**', ''] + table
-                if vviewer:
-                    # Inside a content tab, so a bold label rather than a heading (a
-                    # heading would land in the page's table of contents once per tab).
-                    # The iframe is lazy: it loads when its tab is first shown.
-                    body += ['**3D viewer (layer by layer)**', '']
-                    body += self.viewer_block(vviewer, f'{g.title}, {v.title}')
-                out += [f'=== "{v.title.replace(chr(34), chr(39))}"', '']
-                out += [('    ' + line) if line else '' for line in body]
-        viewer = None
-        if ge:
-            table, viewer = self.downloads(ge.get('exports'), d)
-            if table:
-                out += ['## Downloads', '',
-                        'Build it in game with Litematica or a structure block; see '
-                        '[Exports](../../../tools/exports.md).', ''] + table
-        if viewer:
-            out += ['## 3D viewer', ''] + self.viewer_block(viewer, g.title)
+        ventries = [variants[v.id] for v in g.variants if v.id in variants]
+        vkinds = {k for ve in ventries for k, ims in self.by_kind(ve.get('images')).items()
+                  if ims}
+        vexports = [e for ve in ventries for e in ve.get('exports') or []
+                    if self.use(e.get('path'))]
+        table, viewer = self.downloads(ge.get('exports') if ge else None, d)
+        vviewer = any(e['path'].endswith('_viewer.html') for e in vexports)
+        for kind, heading, missing in KIND_SECTIONS:
+            out += [f'## {heading}', '']
+            gal = self.gallery(kinds[kind], d)
+            if gal:
+                out += gal
+            elif kind in vkinds:
+                out += self.gap(missing, f'{IN_TABS[kind]} in the variant tabs.')
+            elif kind == 'layer' and (viewer or vviewer):
+                # every 3D viewer has a layer slider: the layer-by-layer build
+                out += [f'<p class="mr-gap">{LAYER_VIEWER if viewer else LAYER_VARIANTS}</p>',
+                        '']
+            else:
+                out += self.gap(missing)
+        out += ['## Variants', '']
+        if not g.variants:
+            out += ['<p class="mr-gap">None: this module has no variants.</p>', '']
+        for v in g.variants:
+            body = self.variant_body(g, v, variants.get(v.id), d)
+            out += [f'=== "{v.title.replace(chr(34), chr(39))}"', '']
+            out += [('    ' + line) if line else '' for line in body]
+        out += ['## Downloads', '']
+        if table:
+            out += ['Build it in game with Litematica or a structure block; see '
+                    '[Exports](../../../tools/exports.md).', ''] + table
+        else:
+            out += self.gap('no 3D files (Litematica, structure block) for this module.',
+                            vexports and 'the 3D files are in the variant tabs.')
+        out += ['## 3D viewer', '']
+        out += self.viewer_block(viewer, g.title) if viewer else self.gap(
+            'no 3D viewer for this module.',
+            vviewer and 'each variant tab has its own 3D viewer.')
+        out += ['## Notes', '']
+        prose = read_prose(self.root, g.readme, self.repo_url)
+        out += [demote_headings(prose), ''] if prose else self.gap(
+            'no design notes for this module.')
         out += self.footer([ge])
         self.pages.files[f'{DOCS_DIR}/{d}/index.md'] = '\n'.join(out).rstrip() + '\n'
+
+    def variant_body(self, g, v, ve, page_dir):
+        """A variant tab: summary, then the module page's image sections that the
+        variant has (in the same order, as labels), then its downloads and its 3D
+        viewer."""
+        body = [v.summary, ''] if v.summary else []
+        body += self.problems(ve, v.title)
+        kinds = self.by_kind(ve.get('images') if ve else None)
+        shown = False
+        for kind, heading, _ in KIND_SECTIONS:
+            gal = self.gallery(kinds[kind], page_dir)
+            if gal:
+                body += [f'**{heading}**', ''] + gal
+                shown = True
+        if not shown:
+            body += self.not_rendered('variant')
+        table, vviewer = self.downloads(ve.get('exports') if ve else None, page_dir)
+        if table:
+            body += ['**Downloads**', ''] + table
+        if vviewer:
+            # Inside a content tab, so a bold label rather than a heading (a
+            # heading would land in the page's table of contents once per tab).
+            # The iframe is lazy: it loads when its tab is first shown.
+            body += ['**3D viewer (layer by layer)**', '']
+            body += self.viewer_block(vviewer, f'{g.title}, {v.title}')
+        return body
 
     def summary(self, bps):
         lines = ['* [Blueprints](index.md)']

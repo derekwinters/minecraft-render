@@ -33,9 +33,13 @@ per module, the navigation and every image are generated
     ```
 
     A `README.md` next to the manifest becomes the overview page's prose; a
-    module's `readme` becomes its page's prose. List `*_viewer.html` in a
-    module's `exports` to embed the 3D viewer on its page, or in a variant's
-    `exports` to embed that variant's viewer in its tab.
+    module's `readme` becomes the *Notes* section of its page. List
+    `*_viewer.html` in a module's `exports` to embed the 3D viewer on its
+    page, or in a variant's `exports` to embed that variant's viewer in its
+    tab. Every module page has the same sections
+    ([Module page layout](module-page.md)); a module's images are sorted into
+    Views, Plans, Sections and cutaways and Layer-by-layer build by their
+    `kind`.
 3. **Check it.** `python -m blockrender.blueprint check` validates every
    manifest and names the file and field of any problem.
 4. **Render and preview.**

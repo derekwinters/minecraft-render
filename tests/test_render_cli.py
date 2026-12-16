@@ -148,6 +148,8 @@ class TestFixtureRender(FixtureCase):
         self.assertEqual(iso['source'], 'out/fixture_yard_iso.png')
         self.assertEqual(iso['view'], 'iso')
         self.assertEqual(top['caption'], 'top')       # derived: group id prefix stripped
+        self.assertEqual(iso['kind'], 'view')         # inferred from the file name
+        self.assertEqual(top['kind'], 'plan')         # set in the manifest
         for im in yard['images']:
             self.assertGreater(im['width'], 0)
             self.assertGreater(im['height'], 0)

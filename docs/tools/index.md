@@ -10,6 +10,7 @@ The tools that turn a Python scene into the pictures and files on this site.
 | [Blueprint manifest](blueprint-manifest.md) | `blueprint.toml`: how a blueprint lists its full renders, modules and variants |
 | [Render CLI](render-cli.md) | `python -m blockrender.tools render`: renders blueprints from their manifests; `site-coverage` checks that every render is on the site |
 | [Site pages](site-pages.md) | How the Blueprints pages are generated from the manifests and renders |
+| [Module page layout](module-page.md) | The fixed sections of every module page, image kinds and what an empty section shows |
 | [Exports](exports.md) | Litematica, structure block, OBJ and the browser 3D viewer |
 | [GitHub Actions](github-actions.md) | The reusable actions and workflows that render and publish the site |
 

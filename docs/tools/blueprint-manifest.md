@@ -134,10 +134,10 @@ within a blueprint, because each becomes the output folder
 | `title` | optional (default: id in title case) | required | string | Page or gallery title. |
 | `summary` | optional | required | string | One line, shown on the module card. |
 | `scene` | required | required | scene or list | What to run; see *Scenes*. |
-| `outputs` | required, non-empty | required, non-empty | list of outputs | The images the scenes write; see *Outputs*. Order is gallery order. |
+| `outputs` | required, non-empty | required, non-empty | list of outputs | The images the scenes write; see *Outputs*. Order is gallery order; on a module page each image goes to the section of its `kind`. |
 | `hero` | optional | optional | file name | The headline image: a file name (not a path) that matches the base name of one output glob, or a pattern (not checked). Default: the first image the first output matches. |
 | `exports` | optional | optional | list of outputs | 3D files to offer for download: `.litematic`, `.nbt`, `.obj`, `_viewer.html` (embedded or linked), placement notes. Same forms as `outputs`. |
-| `readme` | optional | optional | path | Hand-written prose for the module page (for example `LOGGING_HUT.md`). Must exist. |
+| `readme` | optional | optional | path | Hand-written prose: the *Notes* section of the module page (for example `LOGGING_HUT.md`). Must exist. |
 | `variants` | not allowed | optional | tables | `[[module.variants]]`; see *Variants*. |
 
 ## Scenes
@@ -160,7 +160,8 @@ output globs.
 `outputs` and `exports` are lists whose entries are either:
 
 - a glob string, `"out/logging_hut_*.png"`, or
-- a table `{ glob = "out/logging_hut_plan.png", caption = "Ground floor plan" }`.
+- a table `{ glob = "out/logging_hut_plan.png", caption = "Ground floor plan" }`;
+  an `outputs` table may also set `kind`.
 
 The `caption` (optional) applies to every file the glob matches, so give
 captions on single-file globs. Without a caption, the site derives one from
@@ -168,6 +169,24 @@ the file name (the view name, for example `plan basement` from
 `logging_hut_plan_basement.png`). Captions were chosen per entry, rather than
 as a separate captions table, so a file, its order and its caption are
 written in one place.
+
+`kind` (`outputs` only, optional) says what the images show, and so which
+section of the [module page](module-page.md) they appear in: `view`
+(exterior views, elevations), `plan` (floor plans, top views), `section`
+(sections and cutaways) or `layer` (layer-by-layer build). Any other value is
+an error, and `kind` on an `exports` entry is an unknown key. Without it the
+kind is inferred from the file name (`..._plan_basement.png` is a plan,
+`..._cutaway.png` a section, `..._layer_03.png` a layer, anything else a
+view; the full word list is in [Module page layout](module-page.md#image-kinds)),
+so set it only when the name misleads:
+
+```toml
+outputs = [
+  "out/ward_bridge_short_iso.png",                       # view (inferred)
+  { glob = "out/ward_bridge_short_stepped_walk.png",     # a cutaway the name hides
+    caption = "Cutaway: the slab steps on the walk", kind = "section" },
+]
+```
 
 ## Variants
 

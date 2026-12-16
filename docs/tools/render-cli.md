@@ -149,7 +149,7 @@ A `GROUP` (render or module):
   "images": [
     {"path": "fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png",
      "file": "fixture_wood_hut_oak_iso.png", "source": "out/fixture_wood_hut_oak_iso.png",
-     "view": "iso", "caption": "iso", "width": 1600, "height": 1200}
+     "view": "iso", "caption": "iso", "kind": "view", "width": 1600, "height": 1200}
   ],
   "exports": [
     {"path": "fixture-tiny/wood-hut/wood_hut.litematic", "file": "wood_hut.litematic",
@@ -182,7 +182,9 @@ A `GROUP` (render or module):
   (`ward_plan.png` in group `ward` gives `plan`), else the whole name.
   Underscores become spaces. `caption` is the manifest's caption when the
   output entry has one, else the view. Exports get a `caption` the same way
-  (no `view`).
+  (no `view`). `kind` (`view`, `plan`, `section` or `layer`) is the output
+  entry's `kind`, else inferred from the file name; the module page puts each
+  image in the section of its kind ([Module page layout](module-page.md#image-kinds)).
 - **Heroes.** A group's or variant's `hero` is the first image whose file
   name matches the manifest's `hero` (a name or pattern), else its first
   image. The blueprint's `hero` resolves `"<id>/<name>"` the same way in that
