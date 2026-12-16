@@ -1,6 +1,8 @@
-# The ward keep: a quick concept of a 100-block keep tower on a 2 x 2 plot
-# (32 x 32) in the modular castle's ward stone style (greymantle). One scene
-# renders all three views; concept renders only (floors, no furnishings), no 3D exports.
+# The ward keep: a 100-block keep tower on a 2 x 2 plot (32 x 32) in the
+# modular castle's ward stone style (greymantle). keep_concept.py renders every
+# view; keep_export.py writes the 3D files. The render group shows the keep on
+# its plot from outside; the one module holds the plans, the section, the
+# cutaway and the 3D files. Interior: floors only, no furnishings or stairs yet.
 # Spec: docs/tools/blueprint-manifest.md.
 title = "Ward Keep"
 summary = "A 100-block keep tower in the castle's ward stone style: a 24 x 24 base on a 2 x 2 plot, three 24-tall tiers of two 12-tall storeys with Gothic windows, a spire with a beacon at the tip."
@@ -13,6 +15,27 @@ title = "The keep"
 scene = "keep_concept.py"
 outputs = [
   { glob = "out/ward_keep_iso.png", caption = "The keep on its 32 x 32 plot, from the front-left" },
+  { glob = "out/ward_keep_iso_rear.png", caption = "From the back-right: the plain back face and the right face" },
   { glob = "out/ward_keep_front.png", caption = "Front elevation with heights above the ground" },
+]
+
+[[module]]
+id = "keep-tower"
+title = "Keep tower"
+summary = "The tower's storeys, Gothic windows, setback walks and spire, level by level, with the 3D files."
+scene = ["keep_concept.py", "keep_export.py"]
+outputs = [
+  { glob = "out/ward_keep_plan_ground.png", caption = "Ground storey plan, cut through the gate passage" },
+  { glob = "out/ward_keep_plan_middle.png", caption = "Middle shaft plan (storey 3), cut through the windows, over the first setback walk" },
+  { glob = "out/ward_keep_plan_upper.png", caption = "Upper shaft plan (storey 5), cut through the windows, over the second setback walk" },
+  { glob = "out/ward_keep_plan_roof.png", caption = "Roof plan: the setback walks and the spire from above" },
   { glob = "out/ward_keep_section.png", caption = "Section through the middle: storey floors and the Gothic windows from inside" },
+  { glob = "out/ward_keep_cutaway.png", caption = "Cutaway: the back half in 3D, storeys and windows from inside" },
+]
+hero = "ward_keep_cutaway.png"
+exports = [
+  "out/ward_keep_3d/ward_keep.litematic",
+  "out/ward_keep_3d/ward_keep_tile_*.nbt",
+  "out/ward_keep_3d/ward_keep_viewer.html",
+  "out/ward_keep_3d/ward_keep_placement.txt",
 ]

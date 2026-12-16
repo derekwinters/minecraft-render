@@ -9,9 +9,11 @@ materials as the castle's curtain walls and ward buildings. Materials come from
 `Roles`, `Canvas` and `parts`, as the ward stone bridge does; nothing in the
 castle folder changes.
 
-Concept renders: the outside massing and detailing and the interior floors
-(two 12-tall storeys in each 24-tall tier). No furnishings, stairs between
-storeys or 3D exports yet.
+The design is approved (100-block keep). The full render set covers the
+outside (front-left and back-right isos, front elevation), a plan per tier and
+a roof plan, a section and a cutaway, and the 3D files (Litematica, structure
+block, browser viewer and a placement note). The interior is the storey floors
+only: no furnishings or stairs between storeys yet.
 
 ## Frame
 
@@ -86,6 +88,21 @@ is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
   of the hollow drum. The section is built without them. They are render
   stand-ins, not part of the design.
 - **Library**: `beacon` and `iron_block` were added to the palette for the tip.
+- **3D files frame**: no plot is chosen, so the files are in the plot frame:
+  X and Z count from the 32 x 32 plot's north-west corner, the gate faces north
+  (-Z), and the walking level is the ward's Y 93 (pad Y 92), like the ward's
+  plot modules. The ground storey's slab is below grade, so the paste corner is
+  plot corner X, Y 91, plot corner Z. `WALK_Y` and `PLOT_CORNER` in
+  `keep_export.py` move it once a plot is chosen.
+- **What the 3D files hold**: the keep and its plot's grass pad with the gate
+  path. The render-only parts are left out: the gravel strip outside the plot
+  and the dark `shadow` stand-ins behind the back openings.
+- **Plans**: the ground storey is cut at y 3, through the gate passage under the
+  arch (a cut through the slits at y 6..8 would hide the passage under the arch
+  top); the middle and upper shafts are cut 5 above their lower storey's floor,
+  through the windows' glass, so each also shows the setback walk below. The
+  plans and the cutaway are built without the shadow stand-ins. The compass
+  follows the export's placement (gate to the north).
 
 ## Constants (all in `keep_concept.py`)
 
@@ -112,15 +129,40 @@ is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
 | SPIRE_TIP | 4 (iron layer) | COUNT |
 | BEACON | 2 (2 x 2 beacons) | ESTIMATE (USER: a beacon at the tip) |
 | SPIRE_W, PYR_Y, PYR_RINGS, PYR_STEEP | 12, 86, 4, 3 | COUNT |
-| SECTION_Z | 16 (view only) | ESTIMATE |
+| SECTION_Z | 16 (view only; also the cutaway's cut) | ESTIMATE |
+| SCALE_PLAN, PLAN_CUTS | 40 px; 3 (ground), 5 (shafts) above the floor (view only) | ESTIMATE |
+| ROSE | gate faces north (view only, matches the export) | ESTIMATE |
+| WALK_Y, PLOT_CORNER (`keep_export.py`) | 93 (ward walking level), (0, 0) = plot frame | ESTIMATE (no plot chosen) |
 
 Open questions: plain door or gatehouse; whether the 2 x 2 beacon tip is
-wanted or a single off-centre beacon; stairs between storeys and furnishings.
+wanted or a single off-centre beacon; stairs between storeys and furnishings;
+which plot the keep goes on (the 3D files are in the plot frame until then).
 
 ## Renders
 
-`python -m blockrender scenes/ward-keep/keep_concept.py` writes
-`out/ward_keep_iso.png` (the keep on its plot from the front-left) and
-`out/ward_keep_front.png` (front elevation with a height ruler) and
-`out/ward_keep_section.png` (the back half seen from the front: storey floors
-and levels, and the Gothic windows from inside).
+`python -m blockrender scenes/ward-keep/keep_concept.py` writes, in `out/`:
+
+- `ward_keep_iso.png`: the keep on its plot from the front-left;
+- `ward_keep_iso_rear.png`: from the back-right (the plain back face);
+- `ward_keep_front.png`: front elevation with a height ruler;
+- `ward_keep_plan_ground.png`: ground storey plan, cut at y 3 through the gate
+  passage;
+- `ward_keep_plan_middle.png`, `ward_keep_plan_upper.png`: storeys 3 and 5,
+  cut through the windows, over the setback walk below;
+- `ward_keep_plan_roof.png`: the setback walks and the spire from above;
+- `ward_keep_section.png`: the back half seen from the front: storey floors and
+  levels, and the Gothic windows from inside;
+- `ward_keep_cutaway.png`: the same back half in 3D from the front-left.
+
+On the docs site the outside views are the "The keep" render group and the
+plans, section, cutaway and 3D files the "Keep tower" module.
+
+## 3D files
+
+`python scenes/ward-keep/keep_export.py [OUT_DIR]` writes, in
+`out/ward_keep_3d/`: `ward_keep.litematic`, the structure-block pieces
+`ward_keep_tile_0_{0,1,2}_0.nbt` (the keep is 102 tall, so the `.nbt` is split
+into 48-high tiles), `ward_keep_viewer.html` (a self-contained browser viewer
+with a layer slider) and `ward_keep_placement.txt` (the paste corner and the
+tile corners). 17,228 blocks, box 32 x 102 x 32, paste corner X 0, Y 91, Z 0
+in the plot frame (see Decisions).

@@ -2,13 +2,21 @@
 
     python -m blockrender scenes/ward-keep/keep_concept.py
 
-    out/ward_keep_iso.png     the keep on its 32 x 32 plot, from the front-left
-    out/ward_keep_front.png   front elevation with a height ruler
-    out/ward_keep_section.png section through the middle: storeys and windows
+    out/ward_keep_iso.png          the keep on its 32 x 32 plot, from the front-left
+    out/ward_keep_iso_rear.png     the keep from the back-right
+    out/ward_keep_front.png        front elevation with a height ruler
+    out/ward_keep_section.png      section through the middle: storeys and windows
+    out/ward_keep_cutaway.png      the back half in 3D: storeys and windows from inside
+    out/ward_keep_plan_ground.png  plan of the ground storey (through the gate passage)
+    out/ward_keep_plan_middle.png  plan of the middle shaft (storey 3, through the windows)
+    out/ward_keep_plan_upper.png   plan of the upper shaft (storey 5, through the windows)
+    out/ward_keep_plan_roof.png    roof plan: the setback walks and the spire from above
 
-Concept: the outside massing and detailing, and the interior floors (two
-12-tall storeys per 24-tall tier, a 2-thick slab over 10 clear rows); no
-furnishings or stairs yet, no 3D exports.
+The 3D files (Litematica, structure .nbt, viewer) come from keep_export.py.
+
+The outside massing and detailing, and the interior floors (two 12-tall
+storeys per 24-tall tier, a 2-thick slab over 10 clear rows); no furnishings
+or stairs yet.
 
 Materials: the modular castle's ward stone style ('greymantle', light
 colourway: stone bricks weathered with cracked and mossy ones, cobblestone
@@ -132,6 +140,12 @@ SCALE_FRONT = 21        # ESTIMATE (view only): px per block, front elevation an
 SECTION_Z = PLOT // 2   # ESTIMATE (view only): the section keeps z >= 16 (the back half)
 ISO_YAW = 35            # ESTIMATE (view only): turned a little toward the front face
 ISO_PITCH = 24          # ESTIMATE (view only): flatter than isometric so the tall shaft reads
+SCALE_PLAN = 40         # ESTIMATE (view only): px per block, plans
+PLAN_CUTS = (3, 5)      # ESTIMATE (view only): plan cut heights above the storey floor: the
+                        # ground storey at y 3 (through the gate passage, under the arch), the
+                        # shafts 5 above the floor (through the windows' glass)
+ROSE = {'-z': 'N', '+x': 'E', '+z': 'S', '-x': 'W'}   # ESTIMATE: compass with the export's
+                        # placement (rotate 0): the gate faces north; no plot chosen yet
 
 
 def roles():
@@ -145,14 +159,17 @@ def tier_box(k):
     return i, PLOT - 1 - i, i, PLOT - 1 - i, k * SETBACK_EVERY, (k + 1) * SETBACK_EVERY - 1
 
 
-def ground(c):
-    for x in range(-CONTEXT, PLOT + CONTEXT):
-        for z in range(-CONTEXT, PLOT + CONTEXT):
+def ground(c, context=True):
+    """The plot's grass pad (y = -1) with the path to the gate; with context,
+    also the gravel strip outside the plot edge (view only, not exported)."""
+    m = CONTEXT if context else 0
+    for x in range(-m, PLOT + m):
+        for z in range(-m, PLOT + m):
             inside = 0 <= x < PLOT and 0 <= z < PLOT
             c.put(x, -1, z, 'pad' if inside else 'lane')
     gx = (PLOT - GATE_W) // 2
     for x in range(gx, gx + GATE_W):                 # path from the gate across the ring
-        for z in range(-CONTEXT, X0):
+        for z in range(-m, X0):
             c.put(x, -1, z, 'path')
 
 
@@ -364,14 +381,16 @@ def spire(c, shadows=True):
     return x0, x1, a, b, bo
 
 
-def build(shadows=True):
+def build(shadows=True, context=True):
     """The keep. shadows: a dark block just inside each back-face opening, so
     the exterior views do not see the background straight through the aligned
-    front and back openings (a render stand-in; the section is built without)."""
+    front and back openings (a render stand-in; the section is built without).
+    context: the gravel strip outside the plot edge (view only). The 3D export
+    (keep_export.py) builds with neither."""
     st, R = roles()
     w = World()
     c = Canvas(w, roles=R)
-    ground(c)
+    ground(c, context)
     for k in range(TIERS):
         tier(c, k, shadows)
     gate = gatehouse(c) if GATEHOUSE else None
@@ -451,6 +470,142 @@ def main():
            ruler=True, grid=True, ruler_vtitle='height above ground',
            title='Ward keep: front elevation', note=note, labels=front_labels)
     section(style)
+    rear(w, style, note)
+    plans(style)
+    cutaway(style)
+
+
+def rear(w, style, note):
+    """The keep from the back-right: the plain back face (no gate) and the
+    right face, the same tiers, walks and windows as the front."""
+    sx0, sx1, ta, tb, bo = build_info(w)
+    t0, t1, t2 = (tier_box(k) for k in range(3))
+    mid = PLOT / 2
+    bz = lambda t: t[3] + 1                          # noqa: E731  outer plane of a back face
+    labels = [
+        L(f'Beacon: {BEACON} x {BEACON} beacons on {SPIRE_TIP} x {SPIRE_TIP} iron, top y={TOTAL_HEIGHT}',
+          (bo + 1, TOP_Y + 1, bo + 1), 'left'),
+        L(f'Spire pyramid, deepslate tiles, y {PYR_Y}..{IRON_Y - 1}', (mid, PYR_Y + 6.5, sx1 - 1), 'left'),
+        L('Belfry openings on every face of the drum', (sx1 + 1, SPIRE_Y + 6, mid + 0.5), 'left'),
+        L(f'Setback 3, y={SPIRE_Y}: walk round the spire', (t2[1] + 0.5, SPIRE_Y + 1.5, t2[3] + 0.5), 'right'),
+        L('Upper shaft: Gothic windows on every face', (t2[1] + 1, storey_floors(2)[0] + WIN_SILL + 3, t2[3] - WIN_COLS[2][0] - 0.5), 'left'),
+        L(f'Back face: the same pair of windows per storey', (t1[1] - WIN_COLS[1][0] - 0.5, storey_floors(1)[1] + WIN_SILL + 3, t1[3]), 'left'),
+        L(f'Setback 1, y={t1[4]}: lantern pinnacle at each corner', (t0[1] + 0.5, t1[4] + 4.5, t0[3] + 0.5), 'right'),
+        L('String course at each setback', (t0[0] + 5, t0[5] - 0.5, t0[3] + 1), 'right'),
+        L('Back face: no gate, arrow slits on both storeys', (t0[1] - SLIT_COLS[0] + 0.5, SLIT_YS[1] + 1.5, t0[3] - 0.5), 'left'),
+        L(f'Cobblestone base course, {BASE_COURSE} rows', (t0[0] + 6, 0.5, t0[3] + 1), 'right'),
+        L(f'{RING}-block free ring inside the plot', (2, 0, PLOT - 2), 'right'),
+        L(f'Plot edge: {PLOT} x {PLOT} (2 x 2 plots), dashed', (PLOT, 0, 10), 'left'),
+    ]
+    corners = [(0, 0, 0), (PLOT, 0, 0), (PLOT, 0, PLOT), (0, 0, PLOT)]
+    guides = [(corners[i], corners[(i + 1) % 4], (40, 40, 40)) for i in (1, 2)]
+    render(w, iso('back-right', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/ward_keep_iso_rear.png',
+           style=style, scale=SCALE_ISO, guides=guides,
+           title='Ward keep: from the back-right', note=note, labels=labels)
+
+
+def build_info(w):
+    """The spire numbers main() and rear() label (x0, x1, tip a, tip b, beacon)."""
+    i = X0 + SPIRE_INSET
+    a = i + PYR_RINGS
+    return i, PLOT - 1 - i, a, a + SPIRE_TIP - 1, a + (SPIRE_TIP - BEACON) // 2
+
+
+def plans(style):
+    """Plans (top views) cut above one storey of each tier, and the roof plan.
+    Built without the shadow stand-ins (they would show as dark blocks)."""
+    w, _ = build(shadows=False)
+    t0, t1, t2 = (tier_box(k) for k in range(3))
+    sx0, sx1, ta, tb, bo = build_info(w)
+    gx0, gx1 = (PLOT - GATEHOUSE_W) // 2, (PLOT + GATEHOUSE_W) // 2 - 1
+    mid = PLOT / 2
+    kw = dict(style=style, scale=SCALE_PLAN, ruler=True, grid=True, compass=ROSE,
+              ruler_vfmt=lambda z: f'z{z}')
+
+    def inner(t, fl, cut):
+        n = t[1] - t[0] + 1 - 2 * WALL_T
+        return L(f'Storey floor y={fl}: {n} x {n} inside a {WALL_T}-thick shell; '
+                 f'no stairs or furnishings yet', (mid, fl, mid), 'right')
+
+    def win(t, k, cut, side):
+        return L(f'Gothic window pair: glass {WIN_W} wide in the panel plane, 1-deep reveal inside',
+                 (t[0] + WIN_COLS[k][0] + 1, cut, t[2] + 1.5), side)
+
+    def walk(t, below, y, side):
+        return L(f'Setback walk y={y} on the deck below, crenellated parapet',
+                 (below[0] + 1.5, y, mid + 2.5), side)
+
+    cut = PLAN_CUTS[0]
+    pin = lambda t, y: L('Corner pinnacle with a lantern', (t[1] + 0.5, y, t[3] + 0.5), 'right')  # noqa: E731
+    render(w, ortho('top'), f'{OUT}/ward_keep_plan_ground.png', clip={'y': (None, cut)},
+           title=f'Ward keep: ground storey plan (floor y=0, cut at y={cut})',
+           note=f'Storey 1 of the base tier ({BASE} x {BASE}); front (gate) at the bottom', labels=[
+               inner(t0, 0, cut),
+               L('Gate passage under a diorite arch; oak doors 3 in',
+                 (mid + 1, cut, X0 + 2.5), 'left'),
+               L(f'Gatehouse (ASSUMPTION): {GATEHOUSE_W}-wide frontispiece, flanking towers',
+                 (gx0 + 1.5, cut, X0 + 0.5), 'left'),
+               L(f'Gate towers: arrow slits from y 6 (above this cut)',
+                 (gx1 - 1, cut, X0 + 0.5), 'right'),
+               L('Portcullis (iron bars), 1 in from the face', (mid - 1.5, cut, X0 + PORTCULLIS_IN + 0.5), 'right'),
+               L(f'Corner pilasters {PILASTER_W} wide; panels recessed 1',
+                 (t0[0] + 1.5, cut, t0[3] - 0.5), 'left'),
+               L(f'{RING}-block free ring (grass) inside the plot', (2, -1, mid), 'left'),
+               L('Path from the gate across the ring', (mid + 1, -1, 1.5), 'right'),
+           ], **kw)
+    for k, t, below, name, side in ((1, t1, t0, 'middle', 'right'), (2, t2, t1, 'upper', 'right')):
+        fl = storey_floors(k)[0]
+        cut = fl + PLAN_CUTS[1]
+        n = t[1] - t[0] + 1
+        render(w, ortho('top'), f'{OUT}/ward_keep_plan_{name}.png', clip={'y': (None, cut)},
+               title=f'Ward keep: {name} shaft plan (storey {2 * k + 1}, floor y={fl}, cut at y={cut})',
+               note=f'The {name} shaft ({n} x {n}) over the walk on the tier below; front at the bottom',
+               labels=[inner(t, fl, cut), win(t, k, cut, 'left'), walk(t, below, fl, 'left'),
+                       pin(below, fl + 4),
+                       L('Parapet: merlons with diorite slab coping',
+                         (below[1] + 0.5, fl + 2, below[2] + 6.5), 'right')], **kw)
+    render(w, ortho('top'), f'{OUT}/ward_keep_plan_roof.png',
+           title='Ward keep: roof plan, the setbacks from above',
+           note=f'Setbacks every {SETBACK_EVERY} rows, in {SETBACK_STEP} per side: '
+                f'{BASE}, {BASE - 2 * SETBACK_STEP}, {BASE - 4 * SETBACK_STEP}, then the {SPIRE_W}-wide spire',
+           labels=[
+               L(f'Beacons ({BEACON} x {BEACON}) on the iron layer, y {TOP_Y}', (bo + 1, TOP_Y + 1, bo + 1), 'right'),
+               L(f'Spire pyramid: rings {SPIRE_W}, {SPIRE_W - 2}, {SPIRE_W - 4}, {SPIRE_W - 2 * (PYR_RINGS - 1)} wide',
+                 (sx0 + 0.5, PYR_Y, mid), 'left'),
+               L(f'Walk y={SPIRE_Y} round the spire', (t2[0] + 1.5, SPIRE_Y, mid + 2.5), 'left'),
+               L(f'Walk y={t2[4]} round the upper shaft', (t1[1] - 0.5, t2[4], mid - 2.5), 'right'),
+               L(f'Walk y={t1[4]} round the middle shaft', (t0[0] + 1.5, t1[4], mid + 6.5), 'left'),
+               L('Corner pinnacles with lanterns', (t0[1] + 0.5, t1[4] + 4, t0[3] + 0.5), 'right'),
+           ], **kw)
+
+
+def cutaway(style):
+    """The back half (z >= SECTION_Z) in 3D from the front-left: storey floors,
+    the windows' reveals and the hollow spire drum."""
+    w, info = build(shadows=False)
+    t0, t1, t2 = (tier_box(k) for k in range(3))
+    sx0, sx1, ta, tb, bo = info['spire']
+    zc = SECTION_Z
+    fl3 = storey_floors(1)[0]
+    labels = [
+        L(f'Beacon, top y={TOTAL_HEIGHT}', (bo + 1, TOP_Y + 1, bo + 1.5), 'right'),
+        L(f'Hollow spire drum, belfry openings (y {SPIRE_Y}..{PYR_Y - 1})', (sx0 + 2.5, SPIRE_Y + 6, zc), 'left'),
+        L(f'Spire walk y={SPIRE_Y} on the upper shaft deck', (t2[0] + 0.5, SPIRE_Y, zc + 2), 'left'),
+        L(f'Storeys {STOREY_H} floor to floor: {CLEAR_H} clear, {FLOOR_T}-thick slab',
+          (t2[0] + WALL_T + 2, storey_floors(2)[1] - 0.5, zc), 'left'),
+        L('Spruce plank floor over a stone slab', (t1[0] + WALL_T + 3, storey_floors(1)[1], zc + 3), 'left'),
+        L('Gothic windows from inside: 1-deep reveal, stair point, keystone',
+          (t1[1] - WIN_COLS[1][0] - 0.5, fl3 + WIN_SILL + 4, t1[3] - 1), 'right'),
+        L('Windows in the left face, cut through', (t1[0] + 1, fl3 + WIN_SILL + 3, t1[3] - WIN_COLS[1][0] - 0.5), 'left'),
+        L('Arrow slits in the base, both storeys', (t0[1] - SLIT_COLS[0] + 0.5, SLIT_YS[1] + 1.5, t0[3] - 2), 'right'),
+        L(f'Ground storey: floor y=0, slab below grade', (t0[0] + WALL_T + 3, 0, zc + 3), 'left'),
+        L(f'Shell {WALL_T} thick, cut at z={zc}', (t0[0] + 1.5, 6, zc), 'left'),
+    ]
+    note = (f'Cutaway: the back half of the keep (z >= {zc}) from the front-left. '
+            f'Concept interior: floors only, no stairs or furnishings yet')
+    render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/ward_keep_cutaway.png',
+           clip={'z': (zc, None)}, style=style, scale=SCALE_ISO,
+           title='Ward keep: cutaway, storeys and windows from inside', note=note, labels=labels)
 
 
 def section(style):
