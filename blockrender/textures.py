@@ -369,6 +369,22 @@ def beacon():
     return done(t)
 
 
+def sea_lantern():
+    """Pale blue-white glowing block: a light frame, four bright panes and a
+    soft cross between them."""
+    rng = rng_for('sea_lantern')
+    t = solid((196, 222, 216))
+    noise(t, rng, 5)
+    t[0, :, :3] = t[-1, :, :3] = (150, 184, 182)
+    t[:, 0, :3] = t[:, -1, :3] = (150, 184, 182)
+    for r0, c0 in ((2, 2), (2, 9), (9, 2), (9, 9)):
+        t[r0:r0 + 5, c0:c0 + 5, :3] = (232, 246, 240)
+        t[r0 + 1:r0 + 4, c0 + 1:c0 + 4, :3] = (250, 255, 252)
+    t[7:9, 1:15, :3] = (176, 208, 204)
+    t[1:15, 7:9, :3] = (176, 208, 204)
+    return done(t)
+
+
 def raw_gold_block():
     rng = rng_for('raw_gold')
     t = blobs((214, 158, 40), [(240, 196, 70), (178, 120, 30), (250, 220, 110)], rng, count=14)
