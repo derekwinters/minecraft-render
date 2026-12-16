@@ -142,6 +142,7 @@ block('stone_bricks', T.stone_bricks)
 block('copper_block', T.copper_block)
 block('shroomlight', T.shroomlight, emissive=0.6, glow=FIRE)
 block('beacon', T.beacon, emissive=0.5, glow=(170, 235, 255))
+block('sea_lantern', T.sea_lantern, emissive=0.55, glow=(200, 235, 240))
 
 # --------------------------------------------------------------- blackstone / basalt / misc
 block('blackstone', {'side': T.blackstone, 'top': T.blackstone_top})

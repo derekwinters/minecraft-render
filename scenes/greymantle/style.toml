@@ -3,14 +3,14 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, bridges), each standalone design with its
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, bridges), each standalone design with its
 # kit code and README in its own subfolder.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -531,6 +531,34 @@ exports = [
   "out/cliff_dock/cliff_dock_placement.txt",
 ]
 readme = "cliff-dock/README.md"
+
+# The lighthouse: a standalone build in the greymantle style on a sea-cliff headland
+# (the cliff dock's 7-high cliff). lighthouse.py renders every view;
+# export_lighthouse.py writes the 3D files. Every size is an estimate.
+[[module]]
+id = "lighthouse"
+title = "Lighthouse"
+summary = "A tall, skinny round stone lighthouse (7 wide, 5 above the setback, 38 tall) on a sea-cliff headland: a newel (spiral) stair with slab landings from the door all the way up into a small glass lantern, winding round the newel that carries the sea-lantern lamp, the shaft running straight into it with no gallery and bare glass (no walkway, no railing), and a small keeper's cottage at its foot."
+scene = ["lighthouse/lighthouse.py", "lighthouse/export_lighthouse.py"]
+outputs = [
+  { glob = "out/lighthouse_iso_sea.png", caption = "From the sea (front-left): headland, tower and cottage" },
+  { glob = "out/lighthouse_iso_land.png", caption = "From the land (back-right): path, tower door, cottage door, the bare lantern glass on its sill" },
+  { glob = "out/lighthouse_front.png", caption = "Front elevation from the sea, in-game Y" },
+  { glob = "out/lighthouse_plan_entry.png", caption = "Entry level plan: store room, start of the stair, cottage and path" },
+  { glob = "out/lighthouse_plan_keeper.png", caption = "Keeper's room plan: bed, chest, table round the open stair well" },
+  { glob = "out/lighthouse_plan_lantern.png", caption = "Lantern room plan: lamp on the newel, the stairwell opening where the stair arrives, the glass ring" },
+  { glob = "out/lighthouse_section.png", caption = "Section through the front row of the stair well: rooms, treads, slab landings, newel, the last turn rising into the lantern room" },
+  { glob = "out/lighthouse_cutaway_tower.png", caption = "The tower with its front-left quarter cut away: the newel stair through every room up into the lantern" },
+  { glob = "out/lighthouse_cutaway_lantern.png", caption = "Top of the shaft and the lantern room cut open: the last turn of the stair, top slab landing, lamp on the newel, glass, sill" },
+]
+hero = "lighthouse_iso_sea.png"
+exports = [
+  "out/lighthouse/lighthouse.litematic",
+  "out/lighthouse/lighthouse.nbt",
+  "out/lighthouse/lighthouse_viewer.html",
+  "out/lighthouse/lighthouse_placement.txt",
+]
+readme = "lighthouse/README.md"
 
 # ------------------------------------------------------------------ bridges (concepts, renders only)
 # One module per bridge design. The short and the

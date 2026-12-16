@@ -907,6 +907,22 @@ constants in `dock.py`).
 | Boathouse | 9 x 7 on the clifftop at the stair head: cobble + stone-brick base (3 rows), 2 timber rows, deepslate-tile gable roof (ridge y=79), door facing the stair head, 3-wide loading bay, hoist arm and chain over the cliff edge |
 | Files | renders `out/cliff_dock_*.png`, `cliff_dock.litematic`, `.nbt` tiles, `cliff_dock_viewer.html`, 12810 blocks incl. cliff and water context |
 
+### Lighthouse (`scenes/greymantle/lighthouse/`)
+
+Not part of the castle. A proposal on a sea-cliff headland (the cliff dock's 7-high
+cliff), greymantle style (castlekit roles, Canvas and parts). Every size is an
+ESTIMATE (see `scenes/greymantle/lighthouse/README.md` and the tagged constants in
+`lighthouse_kit.py`).
+
+| Item | Value |
+|---|---|
+| Site | water surface y=63 (parameter, 2 deep), clifftop y=70; headland x -8..12 out to z -13 from the main face (z 0) |
+| Tower | tall and skinny, round (Minecraft circles): stage 1 7 wide y 70..84 (cobblestone plinth and 9-wide skirt, deepslate-brick band y 79, diorite band y 84), ledge y 85, stage 2 5 wide y 85..98 (diorite band y 92), deepslate-brick sill y 99 (no gallery: the shaft runs straight into the lantern), glass lantern 5 wide y 100..103 (bare glass: no walkway, railing or fences), slim stepped deepslate-tile cap y 104..106, finial y 107 (top 38 above the clifftop) |
+| Floors | store y 70, keeper's room y 75, watch room y 80 (on the 12 cells round the stair well), lantern room y 100 (no outside walkway) |
+| Climb | newel stair, 3 x 3 well round a solid newel, 4 treads + 4 corner landings per turn (landings are top-half polished-andesite slabs, so 3.5 clear rows under each), 3 clear rows over every tread, 30 treads (7.5 turns) from the door level all the way up through a stairwell opening in the lantern floor to a top slab landing at walking y 100 (no ladder; 2 cells to stand on beside the lamp); lamp (2 sea lanterns) on a diorite pedestal on the newel, which rises through the opening |
+| Cottage | 7 x 5 against the tower's east flat, stone walls, deepslate-tile gable (ridge y 76), chimney over a smoker hearth, door to the land and into the tower |
+| Files | renders `out/lighthouse_*.png`, `lighthouse.litematic`, `lighthouse.nbt`, `lighthouse_viewer.html`, 10800 blocks incl. headland and sea context |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are
