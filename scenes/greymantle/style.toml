@@ -3,14 +3,14 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, bridges), each standalone design with its
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, bridges), each standalone design with its
 # kit code and README in its own subfolder.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -587,6 +587,34 @@ exports = [
   "out/lighthouse_round/lighthouse_round_viewer.html",
   "out/lighthouse_round/lighthouse_round_placement.txt",
 ]
+
+# The Nether portal hall: a standalone module on one 16 x 16 plot, separate from the
+# lava house's "With the Nether portal room" variant. nether_portal.py renders every
+# view; export_nether_portal.py writes the 3D files. Every size is an estimate.
+[[module]]
+id = "nether-portal"
+title = "Nether portal hall"
+summary = "A 13 x 12 stone hall under a steep deepslate-tile gable on one 16 x 16 plot, housing a working Nether portal (3 x 4 inside a 5 x 6 obsidian frame with crying-obsidian corners, sunk in the floor on a polished blackstone pad, soul lanterns beside it) on its main floor, and below it a storage vault for Nether materials (double chests 2 high, a blast furnace and smithing table for netherite, and a display island of netherrack, blackstone, quartz, glowstone, nether wart on soul sand, ancient debris and netherite) reached by a 6-tread stair from the portal floor."
+scene = ["nether-portal/nether_portal.py", "nether-portal/export_nether_portal.py"]
+outputs = [
+  { glob = "out/nether_portal_iso.png", caption = "From the front-left: the hall, its gable front, door and path" },
+  { glob = "out/nether_portal_iso_rear.png", caption = "From the back-right: the back gable and the side windows" },
+  { glob = "out/nether_portal_front.png", caption = "Front elevation with heights above the main floor" },
+  { glob = "out/nether_portal_plan_main.png", caption = "Main floor plan: the portal and its pad, the stair opening with its rail, the travel kit" },
+  { glob = "out/nether_portal_plan_vault.png", caption = "Vault plan: every chest pair with its contents, the work row, the display island, the stair foot" },
+  { glob = "out/nether_portal_section_stair.png", caption = "Section along the stair: the 6 treads from the portal floor down to the vault" },
+  { glob = "out/nether_portal_section_portal.png", caption = "Section through the portal's plane: the frame sunk in the floor, the vault below" },
+  { glob = "out/nether_portal_cutaway_hall.png", caption = "The portal floor in 3D, front and left walls taken away" },
+  { glob = "out/nether_portal_cutaway_vault.png", caption = "The vault in 3D, ceiling and front and left walls taken away: the display rows and the chests" },
+]
+hero = "nether_portal_iso.png"
+exports = [
+  "out/nether_portal_3d/nether_portal.litematic",
+  "out/nether_portal_3d/nether_portal.nbt",
+  "out/nether_portal_3d/nether_portal_viewer.html",
+  "out/nether_portal_3d/nether_portal_placement.txt",
+]
+readme = "nether-portal/README.md"
 
 # ------------------------------------------------------------------ bridges (concepts, renders only)
 # One module per bridge design. The short and the

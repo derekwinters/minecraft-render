@@ -934,6 +934,23 @@ inside, stair, rooms, lamp, cottage and site; only the exterior changes.
 | Cottage | moved 1 east (x 4..10) to meet the 9-wide base's east flat; door x 7 |
 | Files | renders `out/lighthouse_round_*.png` (with a base-vs-round comparison sheet), `out/lighthouse_round/lighthouse_round.litematic`, `.nbt`, `_viewer.html`, 11460 blocks |
 
+### Nether portal hall (`scenes/greymantle/nether-portal/`)
+
+Not part of the castle ward; a module on one 16 x 16 plot, separate from the lava
+house's portal room variant. greymantle style (castlekit roles, Canvas and parts; the
+vault is `parts.cellar`). Every size is an ESTIMATE (see
+`scenes/greymantle/nether-portal/README.md` and the tagged constants in
+`nether_portal_kit.py`).
+
+| Item | Value |
+|---|---|
+| Frame | plot x, z 0..15, front z 0; main floor walking level y 0 (floor blocks y -1) |
+| Hall | outer walls x 1..13, z 3..14 (13 x 12), walls y 0..7: cobblestone plinth y 0..1, diorite quoins, diorite band y 7; 45-degree deepslate-tile gable along z, eaves y 8, ridge y 15, overhang 1; dark-oak door x 7 in diorite jambs; windows y 2..3 |
+| Portal | obsidian frame 5 x 6 (14 obsidian, crying-obsidian corners decorative), portal 3 x 4, plane along x at z 10, frame x 5..9, y -1..4 (bottom row in the floor); polished blackstone brick pad x 4..10, z 9..11; soul lanterns on blackstone posts |
+| Stair | 6 polished diorite stairs along x 2, top tread z 5 (y -1, flush with the floor), bottom tread z 10 (y -6), landing z 11; 3 clear rows; wall rail round the opening; walled slot in the vault |
+| Vault | under the whole hall: walking level y -6 (floor y -7, slab y -8), 4 clear, ceiling y -2; ten double-chest pairs 2 high, drop-off barrel, blast furnace, smithing table; display island x 5..9, z 8..10 (netherrack, blackstone, quartz, glowstone, magma; nether wart on soul sand; basalt, nether bricks, ancient debris, netherite block, gilded blackstone) |
+| Files | renders `out/nether_portal_*.png`, `out/nether_portal_3d/nether_portal.litematic`, `.nbt`, `_viewer.html`, 1787 blocks (plot frame, paste corner Y 85) |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are
