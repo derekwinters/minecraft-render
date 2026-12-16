@@ -3,14 +3,14 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, cliff dock, bridges), each standalone design with its
+# ones (logging hut, ward keep, watch tower, cliff dock, bridges), each standalone design with its
 # kit code and README in its own subfolder.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the cliff dock, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -463,6 +463,34 @@ exports = [
   "out/ward_keep_3d/ward_keep_placement.txt",
 ]
 readme = "ward-keep/README.md"
+
+# The watch tower: a frontier sentry outpost on one 16 x 16 plot. watch_tower.py
+# renders every view; watch_tower_export.py writes the 3D files. Design proposal:
+# every size is an estimate.
+[[module]]
+id = "watch-tower"
+title = "Watch tower"
+summary = "A frontier sentry outpost on one 16 x 16 plot: a 7 x 7 stone tower 30 tall with a guard room, a bunk room and an armoury on one ladder, a corbelled lookout platform with a bell, a signal brazier and a deepslate-tile roof, in a walled yard with a gate, a well and a lean-to shed."
+scene = ["watch-tower/watch_tower.py", "watch-tower/watch_tower_export.py"]
+outputs = [
+  { glob = "out/watch_tower_iso.png", caption = "The outpost from the front-left: the tower, the yard wall and gate, the shed and the well" },
+  { glob = "out/watch_tower_iso_rear.png", caption = "From the back-right: the back of the tower and the yard" },
+  { glob = "out/watch_tower_front.png", caption = "Front elevation with heights above the ground" },
+  { glob = "out/watch_tower_plan_ground.png", caption = "Ground plan: the yard and the guard room, cut at y 2" },
+  { glob = "out/watch_tower_plan_bunk.png", caption = "Bunk room plan (storey 2): three beds, the ladder hole, the arrow slits" },
+  { glob = "out/watch_tower_plan_armoury.png", caption = "Armoury plan (storey 3): armour stands, anvil, grindstone, fletching table" },
+  { glob = "out/watch_tower_plan_lookout.png", caption = "Lookout platform plan: the parapet, the signal brazier, the roof posts and the bell" },
+  { glob = "out/watch_tower_section.png", caption = "Section through the tower's centre line: the floors and the ladder" },
+  { glob = "out/watch_tower_cutaway.png", caption = "Cutaway: the back half in 3D, the storeys from inside" },
+]
+hero = "watch_tower_iso.png"
+exports = [
+  "out/watch_tower_3d/watch_tower.litematic",
+  "out/watch_tower_3d/watch_tower.nbt",
+  "out/watch_tower_3d/watch_tower_viewer.html",
+  "out/watch_tower_3d/watch_tower_placement.txt",
+]
+readme = "watch-tower/README.md"
 
 # The cliffside dock and boathouse: a standalone build in
 # the greymantle style on a small cliff in front of the castle. cliff_dock.py
