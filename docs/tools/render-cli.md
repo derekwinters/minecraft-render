@@ -7,8 +7,8 @@ the CI workflows read only that layout, so this is the tool they wrap.
 
 ```
 python -m blockrender.tools render --all                       # every style
-python -m blockrender.tools render --style modular-castle  # one style
-python -m blockrender.tools render --style modular-castle --module logging-hut
+python -m blockrender.tools render --style greymantle          # one style
+python -m blockrender.tools render --style greymantle --module logging-hut
 python -m blockrender.tools render --all --jobs 4 --out site-renders --keep-going
 python -m blockrender.tools render --root tests/fixtures/styles --all --out /tmp/r
 ```
@@ -279,12 +279,12 @@ comparing SHA-256 and pixels; a third run with all scenes in parallel and
 | Scene | Outputs | Before | After |
 |---|---|---|---|
 | `scenes/examples/blocks_demo.py` | 3 PNG | identical | identical |
-| `scenes/modular-castle/logging_hut_scene.py` | 13 PNG | identical | identical |
-| `scenes/modular-castle/farmhouse_ranch/cottage_views.py` | 34 PNG (incl. comparison tiles) | identical | identical |
-| `scenes/cliff-dock/cliff_dock.py` | 7 PNG | identical | identical |
-| `scenes/cliff-dock/export_dock.py` | `.litematic`, `.nbt`, `_viewer.html`, placement | `.litematic` differs (time) | identical |
-| `scenes/modular-castle/logging_hut_export.py` | `.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html` | `.litematic` differs (time) | identical |
-| `scenes/modular-castle/farmhouse_ranch/cottage_export.py` | 2 designs: `.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, README | `.litematic` differs (time) | identical |
+| `scenes/greymantle/logging_hut_scene.py` | 13 PNG | identical | identical |
+| `scenes/greymantle/farmhouse_ranch/cottage_views.py` | 34 PNG (incl. comparison tiles) | identical | identical |
+| `scenes/greymantle/cliff-dock/cliff_dock.py` | 7 PNG | identical | identical |
+| `scenes/greymantle/cliff-dock/export_dock.py` | `.litematic`, `.nbt`, `_viewer.html`, placement | `.litematic` differs (time) | identical |
+| `scenes/greymantle/logging_hut_export.py` | `.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html` | `.litematic` differs (time) | identical |
+| `scenes/greymantle/farmhouse_ranch/cottage_export.py` | 2 designs: `.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, README | `.litematic` differs (time) | identical |
 
 In total 57 PNGs and 25 export files; all 57 PNGs were already identical, and
 the fix changed no pixel (before against after: 0 differing pixels) and no

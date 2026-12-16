@@ -1,0 +1,60 @@
+# The dwarven style: the dwarven castle's deepslate look (its palette B: deepslate
+# bricks with cracked bricks, deepslate tiles, tuff frames and arch rings, chiseled tuff
+# keystones, plus the copper accent study) and every build made in it on main. The
+# dwarven castle itself is on the build/dwarven-castle branch, not on main, so for now
+# the style holds one structure, the dwarven bridge (bridge/), and no whole-style
+# render. Spec: docs/tools/style-manifest.md.
+title = "Dwarven"
+summary = "The dwarven castle's deepslate style: deepslate bricks and tiles, tuff frames and weathered copper. On main so far: the dwarven bridge."
+order = 20
+hero = "dwarven-bridge/dwarven_bridge_long_iso.png"
+
+# ------------------------------------------------------------------ bridge (concept, renders only)
+# One parametric builder (bridge/bridge.py) makes every span; the short and the long
+# span share the module page, and deck, parapet and terrain options are variants.
+# All sizes are ESTIMATE proposals.
+[[module]]
+id = "dwarven-bridge"
+title = "Dwarven bridge"
+summary = "A heavy deepslate arch bridge with gate towers: a shore-only short span (one 11-wide segmental arch) and a long span (43 clear: three arches on two piers with pointed cutwaters)."
+scene = ["bridge/bridge_renders.py", "bridge/compare.py"]
+outputs = [
+  { glob = "out/dwarven_bridge_long_iso.png", caption = "Long span (43): three arches on two piers with cutwaters, from the front-left" },
+  { glob = "out/dwarven_bridge_long_side.png", caption = "Long span, side elevation over water" },
+  { glob = "out/dwarven_bridge_short_iso.png", caption = "Short span, from the front-left, over water" },
+  { glob = "out/dwarven_bridge_short_side.png", caption = "Short span, side elevation, banks cut at the abutment face" },
+]
+hero = "dwarven_bridge_long_iso.png"
+readme = "bridge/README.md"
+
+[[module.variants]]
+id = "stepped"
+title = "Stepped deck"
+summary = "deck_profile='stepped': the walkway climbs a half-block slab ramp from the banks, to +2 over the short span's crown and to +3 over the long span's piers and middle arch (the pale oak bridge's walkway, slabs by the user's choice); towers stay at bank level."
+outputs = [
+  { glob = "out/dwarven_bridge_short_stepped_iso.png", caption = "Short span, stepped deck, from the front-left, over water" },
+  { glob = "out/dwarven_bridge_short_stepped_side.png", caption = "Short span, stepped deck, side elevation" },
+  { glob = "out/dwarven_bridge_long_stepped_iso.png", caption = "Long span, stepped deck, from the front-left, over water" },
+  { glob = "out/dwarven_bridge_long_stepped_side.png", caption = "Long span, stepped deck, side elevation" },
+]
+
+[[module.variants]]
+id = "railing"
+title = "Wall railing"
+summary = "parapet='railing': the user's fences in the bridge's materials, a deepslate brick wall railing on the deck ledge with tuff brick wall posts at the arch ends and crowns and at each parapet step; lantern posts and towers unchanged; works on the flat and the stepped deck."
+outputs = [
+  { glob = "out/dwarven_bridge_short_railing_iso.png", caption = "Short span, wall railing, from the front-left, over water" },
+  { glob = "out/dwarven_bridge_long_railing_iso.png", caption = "Long span, wall railing, from the front-left, over water" },
+  { glob = "out/dwarven_bridge_long_railing_side.png", caption = "Long span, wall railing, side elevation" },
+  { glob = "out/dwarven_bridge_long_stepped_railing_iso.png", caption = "Long span, wall railing on the stepped deck, from the front-left" },
+  { glob = "out/dwarven_bridge_parapet_compare.png", caption = "Merlon parapet vs wall railing vs railing on a curb (RAIL_CURB = 1)" },
+]
+
+[[module.variants]]
+id = "land"
+title = "Over land"
+summary = "The long span over a dry valley: square buttress footings replace the cutwaters."
+outputs = [
+  { glob = "out/dwarven_bridge_long_land_iso.png", caption = "Long span, from the front-left, over a dry valley" },
+]
+

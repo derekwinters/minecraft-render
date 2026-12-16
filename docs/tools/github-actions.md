@@ -106,7 +106,7 @@ jobs:
   render:
     uses: ./.github/workflows/render.yml
     with:
-      styles: modular-castle cliff-dock
+      styles: greymantle dwarven
       keep-going: true
 
   site:

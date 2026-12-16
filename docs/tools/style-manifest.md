@@ -15,10 +15,12 @@ python -m blockrender.style --root DIR check   # another root (tests, fixtures)
 ```
 
 Folders in `scenes/` without a `style.toml` are ignored. The repo's
-manifests include `scenes/modular-castle/`, `scenes/cliff-dock/`,
-`scenes/ward-bridge/`, `scenes/stone-arch-bridge/`,
-`scenes/dwarven-bridge/`, `scenes/ward-keep/` and the tiny
-`scenes/examples/` (the one CI renders on every pull request);
+styles are `scenes/greymantle/` (the grey stone castle style: ward 1 as its
+whole-style render, and every greymantle building and structure as a module,
+standalone ones in subfolders such as `ward-keep/`, `cliff-dock/` and
+`bridges/ward-stone/`) and `scenes/dwarven/` (the dwarven bridge in
+`bridge/`), plus the tiny `scenes/examples/` (generic examples rather than a
+build style; the one CI renders on every pull request);
 `python -m blockrender.style list` shows them all.
 
 ## Words
@@ -38,9 +40,9 @@ manifests include `scenes/modular-castle/`, `scenes/cliff-dock/`,
 ## Example
 
 ```toml
-# scenes/modular-castle/style.toml
-title = "Modular Castle"
-summary = "A walled ward of standalone 16 x 16 plot modules."
+# scenes/greymantle/style.toml
+title = "Greymantle"
+summary = "The grey stone castle style: a walled ward of 16 x 16 plot modules and more."
 order = 10
 hero = "ward/ward_iso.png"
 
