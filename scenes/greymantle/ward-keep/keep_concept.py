@@ -15,9 +15,9 @@
 The 3D files (Litematica, structure .nbt, viewer) come from keep_export.py.
 
 The height plan (tier heights, spire drum, belfry, spire inset, which tiers
-have windows, total height) is a Keep; build(kp=...) and views(kp, ...) take
-one, so keep75_concept.py and keep75_two_tier_concept.py render the 75-block
-variants from the same code. KEEP, the default, is the 100-block keep.
+have windows, total height, belfry columns) is a Keep; build(kp=...) takes
+one, so keep75_concept.py renders the 75-block variant (two tiers, a 16-wide
+spire) from the same code. KEEP, the default, is the 100-block keep.
 
 The outside massing and detailing, and the interior floors (two 12-tall
 storeys per 24-tall tier, a 2-thick slab over 10 clear rows); no furnishings
@@ -471,7 +471,7 @@ def storeys_txt(n):
 
 def plan_txt(kp):
     """The tier plan for notes: 'setbacks every 24 (in 2 per side)' or
-    'tiers 24 / 12 / 12 tall, setbacks in 2 per side'."""
+    'tiers 24 / 12 tall, setbacks in 2 per side'."""
     hs = kp.tier_heights
     if len(set(hs)) == 1:
         return f'setbacks every {hs[0]} (in {SETBACK_STEP} per side)'

@@ -438,15 +438,15 @@ readme = "LOGGING_HUT.md"
 
 # The ward keep: a 100-block keep tower on a 2 x 2 plot
 # (32 x 32). keep_concept.py renders every view; keep_export.py writes the 3D files.
-# Interior: floors only, no furnishings or stairs yet. Two 75-block height
-# alternatives are variants (concept renders only, no plans or 3D files):
-# keep75_concept.py (tiers 24 / 12 / 12) and keep75_two_tier_concept.py
-# (tiers 24 / 24), each with a same-scale comparison sheet (tiles in out/_<name>/).
+# Interior: floors only, no furnishings or stairs yet. The 75-block keep is a
+# variant (concept renders only, no plans or 3D files): keep75_concept.py, two
+# 24-tall tiers under a 16-wide spire, with a same-scale 100-vs-75 sheet (tiles
+# in out/_ward_keep_100_vs_75/).
 [[module]]
 id = "ward-keep"
 title = "Ward keep"
 summary = "A 100-block keep tower in the greymantle (ward stone) style: a 24 x 24 base on a 2 x 2 plot, three 24-tall tiers of two 12-tall storeys with Gothic windows, a spire with a beacon at the tip."
-scene = ["ward-keep/keep_concept.py", "ward-keep/keep_export.py", "ward-keep/keep75_concept.py", "ward-keep/keep75_two_tier_concept.py"]
+scene = ["ward-keep/keep_concept.py", "ward-keep/keep_export.py", "ward-keep/keep75_concept.py"]
 outputs = [
   { glob = "out/ward_keep_iso.png", caption = "The keep on its 32 x 32 plot, from the front-left" },
   { glob = "out/ward_keep_iso_rear.png", caption = "From the back-right: the plain back face and the right face" },
@@ -469,27 +469,15 @@ readme = "ward-keep/README.md"
 
 [[module.variants]]
 id = "keep-75"
-title = "75 blocks, three tiers"
-summary = "The same keep at 75 blocks to the top of the beacon: tiers 24 / 12 / 12 (four storeys), the same spire pyramid on a 13-row drum."
+title = "75 blocks"
+summary = "The keep at 75 blocks to the top of the beacon, in two 24-tall tiers (24 x 24 base, 20 x 20 upper shaft, four storeys) under a bigger spire: a 16 x 16 drum with paired belfry openings and a six-ring pyramid, 2 rows per ring."
 outputs = [
-  { glob = "out/ward_keep75_iso.png", caption = "The 75-block keep on its 32 x 32 plot, from the front-left: tiers 24 / 12 / 12, the same spire" },
+  { glob = "out/ward_keep75_iso.png", caption = "The 75-block keep on its 32 x 32 plot, from the front-left: two 24-tall tiers under a 16 x 16 spire drum, in 2 per side from the upper deck" },
   { glob = "out/ward_keep75_front.png", caption = "75-block keep: front elevation with heights above the ground" },
   { glob = "out/ward_keep75_section.png", caption = "75-block keep: section through the middle, four storeys and the Gothic windows from inside" },
-  { glob = "out/ward_keep_100_vs_75.png", caption = "The 100 and the 75 side by side at one scale: front elevations and from the front-left" },
+  { glob = "out/ward_keep_100_vs_75.png", caption = "The 100 (tiers 24 / 24 / 24, 12-wide spire) and the 75 (tiers 24 / 24, 16-wide spire) side by side at one scale: front elevations and from the front-left" },
 ]
 hero = "ward_keep75_iso.png"
-
-[[module.variants]]
-id = "keep-75-two-tier"
-title = "75 blocks, two tiers"
-summary = "75 blocks in two 24-tall tiers (24 x 24 base, 20 x 20 upper shaft, four storeys) under a bigger spire: a 16 x 16 drum with paired belfry openings and a six-ring pyramid, 2 rows per ring."
-outputs = [
-  { glob = "out/ward_keep75_two_tier_iso.png", caption = "The two-tier 75-block keep on its 32 x 32 plot, from the front-left: two 24-tall tiers under a 16 x 16 spire drum, in 2 per side from the upper deck" },
-  { glob = "out/ward_keep75_two_tier_front.png", caption = "Two-tier 75-block keep: front elevation with heights above the ground" },
-  { glob = "out/ward_keep75_two_tier_section.png", caption = "Two-tier 75-block keep: section through the middle, four storeys and the Gothic windows from inside" },
-  { glob = "out/ward_keep_three_way.png", caption = "The 100, the three-tier 75 and the two-tier 75 (16-wide spire) side by side at one scale: front elevations and from the front-left" },
-]
-hero = "ward_keep75_two_tier_iso.png"
 
 # The cliffside dock and boathouse: a standalone build in
 # the greymantle style on a small cliff in front of the castle. cliff_dock.py
