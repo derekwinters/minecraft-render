@@ -195,7 +195,7 @@ exports = [
 id = "enchanting-tower"
 title = "Enchanting bell tower"
 summary = "An 11 x 11 octagonal tower: potion room, scriptorium, enchanting room and a bell spire, plot (1, 1)."
-scene = ["enchant_tower_spec.py", { path = "spec_export.py", args = ["enchant"] }]
+scene = ["enchant_tower_spec.py", { path = "spec_export.py", args = ["enchant"] }, "enchant_tower_short.py"]
 outputs = [
   { glob = "out/enchant_tower_spec_iso.png", caption = "From the front-left" },
   { glob = "out/enchant_tower_spec_cut.png", caption = "Cutaway: the four levels, ladder and bell chamber" },
@@ -206,6 +206,18 @@ exports = [
   "out/enchant_spec_3d/enchant_viewer.html",
   "out/enchant_spec_3d/enchant_placement.txt",
 ]
+
+[[module.variants]]
+id = "short"
+title = "Short (3 storeys)"
+summary = "One storey less: 35 rows to the finial (J: 45), potion room and scriptorium merged into one workroom."
+outputs = [
+  { glob = "out/enchant_tower_short_iso.png", caption = "From the front-left" },
+  { glob = "out/enchant_tower_short_front.png", caption = "Front elevation, rows above the walking level" },
+  { glob = "out/enchant_tower_short_cut.png", caption = "Cutaway: the three levels, ladder and bell chamber" },
+  { glob = "out/enchant_tower_J_vs_short.png", caption = "J (left) and the short variant at the same scale" },
+]
+hero = "enchant_tower_short_iso.png"
 
 [[module]]
 id = "kitchen"

@@ -369,3 +369,28 @@ H are 145 blocks against I's 328, about
 | Amethyst blocks | 25 | 25 | +0 |
 | Stone bricks (+ cracked, mossy) | 921 | 738 | +183 |
 | **Total blocks** | **3,165** | **3,165** | +0 |
+
+## Short variant: J one storey lower
+
+Derek (USER): "a shorter version of the enchanting tower". Scene:
+`enchant_tower_short.py`, the `short` variant of `buildings/enchant_tower.json`
+(the ward's J on the 11 x 11 octagon, built by the same form). Renders:
+`enchant_tower_short_iso.png`, `enchant_tower_short_front.png`,
+`enchant_tower_short_cut.png`, `enchant_tower_J_vs_short.png`.
+
+Height, walking level to the finial tip: **35 rows** (J: 45), the same as
+the tall tower house. What was trimmed (all ESTIMATE):
+
+- **One storey less (-6):** J's potion room (level 2) and scriptorium
+  (level 3) are merged into one workroom on level 2: the brewing counter,
+  cauldron and nether wart of the potion room, the west-wall bookshelves and
+  lectern of the scriptorium, a desk by the front wall. The enchanting room
+  is level 3.
+- **Enchanting room headroom 5 -> 4 rows (-1):** the style's storey headroom;
+  the table, the 15-shelf ring (checked) and the lanterns are unchanged.
+- **Spire needle (-3):** the last spire stage, the 1 x 1 needle under the
+  finial, is left off; the finial sits on the 3-wide top stage. The other
+  five stages, the bell chamber, eaves and cornice are J's.
+
+Storey height (6 = 2 floor + 4 headroom), octagon, materials and the diorite
+accents (vertex quoins, string courses, window sills, door) are J's.
