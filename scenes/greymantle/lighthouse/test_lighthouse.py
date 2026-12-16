@@ -1,7 +1,7 @@
-"""Lighthouse checks: a player can walk and climb from the door into the
-lantern room (newel stair, then the ladder through the hatch), every tread has
-3 clear rows over it, each room can be stepped into from the stair, the lamp
-sits on the newel, the lantern is closed (no door in the glass), nothing rings
+"""Lighthouse checks: a player can walk from the door up the newel stair
+into the lantern room (stairs only, no ladder), every tread has 3 clear rows
+over it, each room can be stepped into from the stair, the lamp sits on the
+newel and stays out of the stair's headroom, the lantern is closed (no door in the glass), nothing rings
 out past the shaft above the setback (no walkway, railing or fences), and the tower stays tall and thin (top 34..40 above the clifftop,
 shaft at most 7 wide).
 
@@ -21,26 +21,23 @@ W, INFO = K.build()
 
 class TestLighthouse(unittest.TestCase):
     def test_helix(self):
-        self.assertEqual(K.check_helix(W), K.STAIR_TOP - K.F_STORE)
-        self.assertEqual(K.STAIR_TOP, K.F_STORE + K.STAIR_TURNS * K.STAIR_RISE_PER_TURN)
+        self.assertEqual(K.check_helix(W), K.STAIR_TREADS)
+        self.assertEqual(K.STAIR_TOP, K.F_LANTERN)
         x, y, z, kind, _ = INFO['helix'][-1]
-        self.assertEqual((kind, y + 1), ('landing', K.STAIR_TOP))
+        self.assertEqual((kind, y + 1), ('landing', K.F_LANTERN))
+        self.assertEqual(y, K.SILL_Y)                # the top landing is in the lantern floor
+        self.assertIn((x, z), K.LANTERN_IN)
 
-    def test_stair_stays_under_the_lantern_floor(self):
-        for x, y, z, _, _ in INFO['helix']:
-            self.assertLess(y + K.STAIR_RISE_PER_TURN - 1, K.SILL_Y)
+    def test_no_ladder(self):
+        self.assertFalse(any(b.name in ('ladder', 'scaffolding', 'vine') for b in W.blocks.values()))
 
-    def test_ladder(self):
-        lx, lz = K.LADDER
-        for y in K.LADDER_Y:
-            self.assertEqual(W.get(lx, y, lz).name, 'ladder')
-        dx, dz = K.FACE_DIR[K.LADDER_WALL]
-        for y in K.LADDER_Y:                     # every rung hangs on a solid block
-            self.assertIsNotNone(W.get(lx + dx, y, lz + dz))
-        # the ladder starts beside the top landing and ends in the lantern floor
-        x, y, z, _, _ = INFO['helix'][-1]
-        self.assertEqual(abs(x - lx) + abs(z - lz), 1)
-        self.assertEqual((K.LADDER_Y[0], K.LADDER_Y[-1]), (y + 1, K.SILL_Y))
+    def test_lantern_standing_area(self):
+        """At least 2 cells of the lantern room to stand on at walking level,
+        with 2 clear rows over them."""
+        stand = [p for p in K.LANTERN_IN - {K.NEWEL}
+                 if W.get(p[0], K.SILL_Y, p[1]) is not None
+                 and all(W.get(p[0], K.F_LANTERN + d, p[1]) is None for d in (0, 1))]
+        self.assertGreaterEqual(len(stand), 2)
 
     def test_walk_door_to_lantern_room(self):
         route = INFO['walk']
@@ -50,9 +47,10 @@ class TestLighthouse(unittest.TestCase):
         for (x0, l0, z0), (x1, l1, z1) in zip(route, route[1:]):
             self.assertLessEqual(abs(x1 - x0) + abs(z1 - z0) + abs(l1 - l0), 2)
             self.assertLessEqual(abs(l1 - l0), 1)
-        # the route uses the ladder
-        lx, lz = K.LADDER
-        self.assertTrue(any((x, z) == (lx, lz) and L > K.STAIR_TOP for x, L, z in route))
+        # stairs only: every rise of one is onto a stair block
+        for (x0, l0, z0), (x1, l1, z1) in zip(route, route[1:]):
+            if l1 > l0:
+                self.assertTrue(W.get(x1, l0, z1).name.endswith('_stairs'), (x1, l0, z1))
 
     def test_headroom_on_route(self):
         for x, L, z in INFO['walk']:
@@ -67,7 +65,18 @@ class TestLighthouse(unittest.TestCase):
 
     def test_lamp_on_newel(self):
         self.assertEqual(W.get(K.TX, K.SILL_Y, K.TZ).name, 'deepslate_bricks')
-        self.assertEqual(W.get(K.TX, K.F_LANTERN + 1, K.TZ).name, 'sea_lantern')
+        for k in range(K.LAMP_ROWS):
+            self.assertEqual(W.get(K.TX, K.F_LANTERN + 1 + k, K.TZ).name, 'sea_lantern')
+
+    def test_lamp_clear_of_headroom(self):
+        """No lamp, pedestal or chain stands in any stair cell's headroom or
+        over the walking route."""
+        lamp = {p for p, b in W.blocks.items()
+                if b.name in ('sea_lantern', 'chain', 'polished_diorite') and p[1] >= K.F_LANTERN}
+        self.assertTrue(lamp)
+        self.assertFalse(lamp & K.stair_clear())
+        route = {(x, L + d, z) for x, L, z in INFO['walk'] for d in (0, 1, 2)}
+        self.assertFalse(lamp & route)
 
     def test_tall_and_thin(self):
         self.assertTrue(34 <= K.FINIAL_Y + 1 - K.TOP <= 40)

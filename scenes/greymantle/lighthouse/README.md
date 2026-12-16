@@ -27,8 +27,8 @@ tagged constants in `lighthouse_kit.py`).
     watch-room floor line) and a polished-diorite band at y 84.
   - **Ledge** at y 85: stone-brick stairs round the setback from 7 to 5.
   - **Stage 2**, 5 wide (rows 3-5-5-5-3), y 85..98, a polished-diorite band at y 92.
-  - **Sill**: a deepslate-brick row at y 99 on the 5-wide shaft wall, the
-    lantern floor inside. No gallery: the shaft runs straight up into the
+  - **Sill**: a deepslate-brick row at y 99 on the 5-wide shaft wall, at
+    the lantern floor level inside (the stair's top). No gallery: the shaft runs straight up into the
     lantern, so nothing rings out past the 5-wide silhouette.
   - **Lantern**: 5-wide circle of glass panes (3 x 3 inside), y 100..103, no door.
   - **Nothing outside the glass**: no walkway, no railing, no fences; the glass
@@ -45,26 +45,32 @@ tagged constants in `lighthouse_kit.py`).
     (top slab) with a lantern, a chair, a barrel.
   - **y 80, watch room** (spruce floor): lectern, cartography table, chest, chair;
     1 x 2 windows on all four flats. Its ceiling is the stage 2 wall.
-  - **y 100, lantern room**: polished-deepslate floor, the **lamp**: a
-    polished-diorite pedestal on the newel, two sea lanterns (y 101..102) and a
-    chain to the roof.
+  - **y 100, lantern room**: the stair arrives through a stairwell opening in
+    its floor; the **lamp** stands on the newel, which rises through the
+    opening as the lamp's column: a polished-diorite pedestal on the newel top
+    (y 100), two sea lanterns (y 101..102) and a chain to the roof.
 - **The climb**: a **newel stair** in a 3 x 3 well round a solid deepslate-brick
   newel that runs from y 70 to the lantern floor (y 99). The four edge cells are
   polished-andesite stair treads facing the way up, the four corners
   polished-andesite landings flush with the tread before, so each turn rises 4 and
   every tread has **3 clear rows** over it. In stage 1 the well is open to the
-  rooms; in stage 2 the well is the whole inside. 24 treads, 6 full turns: from
-  the store floor (first tread y 70, sea side) to a **top landing** at walking
-  y 94 on the corner it started from (x -1, z -8). From there a **6-rung ladder**
-  (y 94..99) on the sea-side wall at x 0, z -8 climbs through a 1-block **hatch**
-  in the lantern floor and step off beside the lamp: the climb ends in the
-  lantern room. A player walks and climbs from the door to the lantern room without jumping
-  (route checked in the build: 2 clear rows everywhere, steps of one, up only
-  onto stairs or off the ladder) and can step off the stair into every room.
+  rooms; in stage 2 the well is the whole inside. **30 treads, 7.5 turns, all
+  the way up with no ladder**: from the store floor (first tread y 70, sea
+  side) round and round the newel, the last turn winding up through the
+  lantern floor (treads y 94..99) to a **top landing** in the floor line at
+  x 1, z -6 (block y 99, walking y 100), beside the lamp. A player walks from
+  the door to the lantern room without jumping (route checked in the build:
+  2 clear rows everywhere, steps of one, up only onto stairs) and can step off
+  the stair into every room.
+- **Lantern floor**: the last turn's headroom (3 clear rows over every tread)
+  leaves the lantern floor open round the newel, so the floor is the stair's
+  top: the last tread (x 1, z -7, y 99) and the top landing (x 1, z -6), 2
+  cells to stand on along the east side of the lamp; the other 6 cells of the
+  3 x 3 are the stairwell opening, with the newel and lamp in the middle.
 - **Slit windows**: a 1 x 2 glass slit on the flat face behind each tread, at the
   height of a player on it, so the slits climb round the tower with the stair;
   left out where they would cut a band, the ledge, a door, the watch-room
-  windows or the cottage (11 slits).
+  windows, the sill or the cottage (14 slits).
 - **Keeper's cottage** x 3..9, z -9..-5 (7 x 5), its west wall merging with the
   tower's east flat: a cobblestone course and 2 stone-brick rows (y 70..72), a
   deepslate-tile gable roof with the ridge along x (ridge y 76) butting the tower,
@@ -94,8 +100,7 @@ tagged constants in `lighthouse_kit.py`).
 | PLINTH_ROWS, LANTERN_ROWS, LAMP_ROWS | 2, 4, 2 | ESTIMATE |
 | BAND_1, BAND_2, BAND_3 | 79, 84, 92 | COUNT, COUNT, ESTIMATE |
 | LEDGE_Y, SILL_Y, ROOF_Y, FINIAL_Y | 85, 99, 104, 107 | COUNT |
-| STAIR_START, STAIR_TURNS, STAIR_RISE_PER_TURN, STAIR_TOP | corner (-1, -1), 6, 4, 94 | ESTIMATE, ESTIMATE, COUNT, COUNT |
-| LADDER, LADDER_Y | x 0, z -8 on the -z wall, y 94..99 | COUNT |
+| STAIR_START, STAIR_RISE_PER_TURN, STAIR_TOP, STAIR_TREADS | corner (-1, -1), 4, 100 (= F_LANTERN), 30 | ESTIMATE, COUNT, COUNT, COUNT |
 | SLIT_H, WATCH_WIN, DOOR_SIDE | 2, 1 x 2, land side | ESTIMATE |
 | COT_X0..X1, COT_Z0..Z1, COT_STONE_ROWS, COT_RIDGE, COT_DOOR_X | 3..9, -9..-5, 3, 76, 6 | ESTIMATE / COUNT |
 | PATH_W, PATH_X | 2, 0..1 | ESTIMATE |
@@ -117,14 +122,19 @@ tagged constants in `lighthouse_kit.py`).
   bottom pane row; the user then said "No fence", so the ring is gone and the
   lantern is bare glass on the sill, flush with the 5-wide shaft. The lantern
   has no outside access.
-- **Newel stair, then a ladder.** A 3 x 3 newel stair is the smallest real stair
-  round a centre column and fits the 5-wide shaft exactly. Carried up to the
-  lantern floor, its last turn's headroom would cut 6 of the 8 floor cells round
-  the lamp out of the 3 x 3 lantern room; so the stair stops at a landing 6 below
-  the lantern floor and a ladder climbs the rest through a 1-block hatch. The well
-  is open to the rooms at every floor (a 1..3 block drop next to the stair), as in
-  most Minecraft spiral stairs; no railings round it. No trapdoor on the hatch
-  (could be added).
+- **Spiral stair all the way up.** A 3 x 3 newel stair is the smallest real
+  stair round a centre column and fits the 5-wide shaft exactly. The user asked
+  "What's the inside? I'm leaning spiral staircase. Can we fit that?": the
+  stair now runs all the way into the lantern room (30 treads, 7.5 turns); the
+  earlier version stopped at a landing at y 94 and finished with a 6-rung ladder
+  through a hatch. Trade-off: the last turn's headroom opens the lantern floor
+  round the newel, so the lantern room is a stairwell with 2 cells to stand on
+  (the last tread and the top landing) instead of 8 floor cells round the lamp.
+  The lamp did not move: the newel rises through the opening as its column, so
+  the lamp, pedestal and chain stand in the middle, clear of every step's
+  headroom. Height and lantern size are unchanged (top y 108). The well is open
+  to the rooms at every floor and to the lantern room (a drop next to the
+  stair), as in most Minecraft spiral stairs; no railings round it.
 - **Three rooms**, small: the keeper's room and watch room are the 12 cells round
   the well, so the bed, chest and bookshelves stand on the flats the stair does
   not meet and are used from the next cell. The oil store of the first version is
@@ -137,16 +147,18 @@ tagged constants in `lighthouse_kit.py`).
 - Open questions for the user: the real sea level and cliff height at the site,
   whether the cottage should be on the other side or detached, a white (diorite or
   calcite) tower instead of grey stone, red-and-white stripes, a bigger lamp, and
-  whether a ladder for the last 6 blocks is acceptable.
+  whether the lantern room wants more floor (it could be raised a turn, 4 blocks,
+  or given a wider lantern).
 
 ## Renders
 
 `python -m blockrender scenes/greymantle/lighthouse/lighthouse.py` writes
 `out/lighthouse_*.png`: iso_sea, iso_land, front (in-game Y rulers), plan_entry,
-plan_keeper, plan_lantern (lamp, hatch, glass ring), section (cut through the front row of
-the stair well: treads, landings, ladder), cutaway_tower (front-left quarter taken
-away), cutaway_lantern (everything in front of the well's front row taken away
-from y 90 up: top landing, ladder, lamp, glass, sill).
+plan_keeper, plan_lantern (lamp, stairwell opening, top landing, glass ring),
+section (cut through the front row of the stair well: treads, landings, the last
+turn rising into the lantern room), cutaway_tower (front-left quarter taken
+away), cutaway_lantern (front and east walls taken away from y 90 up: the last
+turn, top landing, lamp on the newel, glass, sill).
 
 ## 3D export
 
@@ -155,30 +167,30 @@ from y 90 up: top landing, ladder, lamp, glass, sill).
 `lighthouse_placement.txt` into `out/lighthouse/`. Design y is in-game y, default
 offset (0, 0, 0), so the paste corner is X -16, Y 60, Z -21 (39 x 48 x 35, one
 structure tile). Set `WATER_SURFACE` to your sea level or pass an offset.
-Verified with `python -m blockrender.export --info`: 10801 blocks in the
+Verified with `python -m blockrender.export --info`: 10800 blocks in the
 litematic and the nbt.
 
 ## Checks
 
 `python -m unittest scenes/greymantle/lighthouse/test_lighthouse.py`: the stair
-treads and headroom, the stair staying under the lantern floor, the ladder (every
-rung on a solid wall, from beside the top landing up into the hatch), the walk and
-climb from the door into the lantern room (2 clear rows at every step), every room
-reachable from the stair, the lamp on the newel, the closed lantern with no door,
+treads and headroom, the stair's top landing in the lantern floor, no ladder
+anywhere, at least 2 cells to stand on in the lantern room, the walk from the
+door into the lantern room by stairs only (2 clear rows at every step), every room
+reachable from the stair, the lamp on the newel and clear of every step's
+headroom and the route, the closed lantern with no door,
 nothing at all past the 5-wide shaft footprint above the setback (no deck,
 corbels, railing or fences), and the proportions (top 34..40 above the clifftop, shaft at most 7 then
 5 wide, lantern as wide as the shaft).
 
-## Block counts (10801 total)
+## Block counts (10800 total)
 
 Terrain: stone 4266, andesite 1259, water 1107, cobblestone 957 (with the plinth
 and boulders), dirt 807, grass 704, gravel 558, oak leaves 256, oak log 23, dirt
-path 48. Build: stone bricks 238 (+ 63 cracked, 41 mossy), glass pane 82,
+path 48. Build: stone bricks 233 (+ 63 cracked, 40 mossy), glass pane 88,
 deepslate tile stairs 66, deepslate bricks 58, spruce planks 57, polished diorite
-29, spruce fence 4 (the lantern posts), polished andesite 24, polished andesite
-stairs 24, smooth stone 22, deepslate tiles 17, stone-brick stairs 16, cobblestone
-stairs 13, barrels 12, dark oak door 6 (3 doors), polished deepslate 7, ladder 6,
-chests 6, lanterns 5, spruce stairs 3, chiseled stone
+29, spruce fence 4 (the lantern posts), polished andesite 30, polished andesite
+stairs 30, smooth stone 22, deepslate tiles 17, stone-brick stairs 16, cobblestone
+stairs 13, barrels 12, dark oak door 6 (3 doors), chests 6, lanterns 5, spruce stairs 3, chiseled stone
 bricks 2, sea lanterns 2, spruce slab 2, red bed 2, bookshelves 2, and one each of
 chain, deepslate-brick wall, stone-brick slab, smoker, crafting table, lectern,
 cartography table.

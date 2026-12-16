@@ -30,15 +30,18 @@ The tower:
     sill     deepslate-brick row at y 99 under the glass (the lantern floor
              inside): the shaft runs straight up into the lantern, no gallery
     lantern  5-wide circle of glass panes, y 100..103, sea-lantern lamp on
-             the newel; nothing outside the glass (no walkway, no railing)
+             the newel, which rises through the stairwell opening; nothing
+             outside the glass (no walkway, no railing)
     roof     slim stepped deepslate-tile cap 5, 3, 1 wide, y 104..106;
              finial y 107, top y 108 (38 above the clifftop)
 The climb: a newel stair in a 3 x 3 well round a solid centre column. In
 stage 1 the 12 cells round the well are the rooms; in stage 2 the well is the
 whole inside. Edges are treads, corners are landings, rise 4 per turn, 3 clear
-rows over every tread. Six full turns bring it to a landing at y 94 (walking
-level) on the corner it started from; from there a 6-rung ladder against the
-sea-side wall climbs through a hatch into the lantern room, where the climb ends (the
+rows over every tread. Seven and a half turns (30 treads) carry it all the way
+up through the lantern floor: the last turn arrives through a stairwell opening
+in the 3 x 3 lantern room, onto a landing at the lantern floor (walking y 100).
+The newel keeps rising through that opening as the lamp's column, so the lamp
+stands beside the stair, not over it. The climb ends in the lantern room (the
 user asked for no outward ring: no gallery walkway, no door in the glass).
 
 Every number is a named constant. Source tags:
@@ -100,13 +103,12 @@ BAND_3 = 92             # ESTIMATE: polished-diorite band half way up stage 2
 LEDGE_Y = SETBACK_Y     # COUNT: setback ledge stairs = 85
 LANTERN_ROWS = 4        # ESTIMATE: glass rows y 100..103
 ROOF_Y = F_LANTERN + LANTERN_ROWS   # COUNT: first roof row = 104
-LAMP_ROWS = 2           # ESTIMATE: sea lanterns stacked on the pedestal (y 101, 102), chain above
+LAMP_ROWS = 2           # ESTIMATE: sea lanterns stacked on the pedestal on the newel top (y 101, 102), chain above
 FINIAL_Y = ROOF_Y + len(ROOF_STAGES)  # COUNT: finial block = 107, its top 38 above the clifftop
 STAIR_RISE_PER_TURN = 4      # COUNT: 3 x 3 newel stair, 4 treads + 4 corner landings per turn
-STAIR_TURNS = 6         # ESTIMATE: full turns of the stair: 24 treads, top landing walking y 94
-STAIR_TOP = F_STORE + STAIR_TURNS * STAIR_RISE_PER_TURN   # COUNT: walking level of the top landing = 94
-STAIR_START = (-1, -1)  # ESTIMATE: corner of the well (relative to the centre) the stair starts and
-                        # ends on; the ladder is in the edge cell after it, against the sea-side wall
+STAIR_TOP = F_LANTERN   # COUNT: the stair runs all the way up: its top landing is the lantern floor, walking y 100
+STAIR_TREADS = STAIR_TOP - F_STORE   # COUNT: 30 treads, 7.5 turns
+STAIR_START = (-1, -1)  # ESTIMATE: corner of the well (relative to the centre) the stair starts on
 SLIT_H = 2              # ESTIMATE: slit windows, 1 wide x 2 high, one per tread on its side's face
 WATCH_WIN = (1, 2)      # ESTIMATE: watch-room windows on the four flats, width x height
 DOOR_SIDE = '+z'        # ESTIMATE: tower door faces the land
@@ -170,15 +172,11 @@ ROOM = BASE_IN - WELL            # the 12 room cells round the well in stage 1 (
 
 # well cells in walking order (anticlockwise seen from above, x right, z up the page)
 LOOP = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
-_L = LOOP[(LOOP.index(STAIR_START) + 1) % 8]
-LADDER = (TX + _L[0], TZ + _L[1])                     # COUNT: ladder / hatch cell (edge after the start corner)
-LADDER_WALL = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[_L]   # COUNT: wall it hangs on
-LADDER_Y = range(STAIR_TOP, SILL_Y + 1)               # COUNT: rungs y 94..99 (the top rung in the hatch)
 
 
 def helix():
     """The newel stair: [(x, y, z, kind, facing)] from the store floor to the
-    top landing. kind 'tread' (a stair block facing the way up) or 'landing'
+    top landing in the lantern floor. kind 'tread' (a stair block facing the way up) or 'landing'
     (a full block on a corner, flush with the tread before it)."""
     i = LOOP.index(STAIR_START)
     level, out = F_STORE, []
@@ -192,7 +190,7 @@ def helix():
             f = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(nx - dx, nz - dz)]
             out.append((TX + dx, level, TZ + dz, 'tread', f))
             level += 1
-    # the corner after the last tread is the top landing, below the ladder
+    # the corner after the last tread is the top landing, in the lantern floor
     i = (i + 1) % 8
     dx, dz = LOOP[i]
     out.append((TX + dx, level - 1, TZ + dz, 'landing', None))
@@ -240,7 +238,7 @@ def build():
         'rock': 'stone', 'rock_b': 'andesite', 'rock_c': 'cobblestone',
         'soil': 'dirt', 'bed': 'gravel',
         'tread': 'polished_andesite_stairs', 'landing': 'polished_andesite', 'newel': 'deepslate_bricks',
-        'room_floor': 'spruce_planks', 'store_floor': 'smooth_stone', 'ladder': 'ladder',
+        'room_floor': 'spruce_planks', 'store_floor': 'smooth_stone',
         'lantern_floor': 'polished_deepslate', 'pedestal': 'polished_diorite',
         'lamp': 'sea_lantern', 'finial': 'deepslate_brick_wall', 'chain': 'chain',
         'barrel': 'barrel', 'chest': 'chest', 'bedding_bed': 'red_bed', 'bookshelf': 'bookshelf',
@@ -278,11 +276,11 @@ def build():
     for F in (F_KEEPER, F_WATCH):
         for x, z in ROOM:
             c.put(x, F - 1, z, 'room_floor')
-    for x, z in LANTERN_IN:
-        if (x, z) not in (NEWEL, LADDER):
+    for x, z in LANTERN_IN:                              # the stair's headroom cuts the opening
+        if (x, z) != NEWEL:
             c.put(x, SILL_Y, z, 'lantern_floor')
 
-    # ---- newel stair and ladder -----------------------------------------------
+    # ---- newel stair -----------------------------------------------------------
     for y in range(F_STORE, SILL_Y + 1):
         c.put(TX, y, TZ, 'newel')
     hx = helix()
@@ -293,8 +291,6 @@ def build():
             c.put(x, y, z, 'landing')
     for p in keep:                                       # nothing in the headroom
         c.remove(*p)
-    for y in LADDER_Y:
-        c.put(LADDER[0], y, LADDER[1], 'ladder', wall=LADDER_WALL)
 
     # ---- lantern room ------------------------------------------------------
     for x, z in LANTERN_RING:
@@ -553,7 +549,7 @@ def path(c):
 
 
 # ---------------------------------------------------------------- checks
-PASSABLE = ('_door', 'ladder')
+PASSABLE = ('_door',)
 
 
 def _free(w, x, y, z):
@@ -561,26 +557,21 @@ def _free(w, x, y, z):
     return b is None or b.name.endswith(PASSABLE)
 
 
-def _ladder(w, x, y, z):
-    b = w.get(x, y, z)
-    return b is not None and b.name == 'ladder'
-
-
 def walk_check(w):
-    """Walk and climb from the path outside the tower door into the lantern
-    room, as a player without jumping: 2 clear rows at every step, a step up
-    of one only onto a stair block or off a ladder, a step down of at most
-    one, up and down a ladder rung by rung. Returns (route [(x, level, z)],
+    """Walk from the path outside the tower door up the stair into the
+    lantern room, as a player without jumping: 2 clear rows at every step
+    (3 at the cell a step up starts from), a step up of one only onto a stair
+    block, a step down of at most one. Returns (route [(x, level, z)],
     every position reached) or raises AssertionError."""
     gx, gz = face_cell(DOOR_SIDE, TOP)
     dx, dz = FACE_DIR[DOOR_SIDE]
     start = (gx + dx, TOP, gz + dz)
-    walk = LANTERN_IN - {NEWEL, LADDER}
+    walk = LANTERN_IN - {NEWEL}
 
     def ok(x, L, z):
         under = w.get(x, L - 1, z)
         on_floor = under is not None and not under.name.endswith(PASSABLE) and under.name != 'water'
-        return (on_floor or _ladder(w, x, L, z)) and _free(w, x, L, z) and _free(w, x, L + 1, z)
+        return on_floor and _free(w, x, L, z) and _free(w, x, L + 1, z)
 
     assert ok(*start), f'cannot stand at the door step {start}'
     prev = {start: None}
@@ -591,17 +582,14 @@ def walk_check(w):
         x, L, z = p
         if L == F_LANTERN and (x, z) in walk and goal is None:
             goal = p
-        climbing = _ladder(w, x, L, z)
         nxt = []
-        if climbing:
-            nxt += [(x, L + 1, z), (x, L - 1, z)]
         for ddx, ddz in N4:
             nx, nz = x + ddx, z + ddz
             for nL in (L, L + 1, L - 1):
                 if nL == L + 1:
                     b = w.get(nx, L, nz)
                     up_stair = b is not None and b.name.endswith('_stairs')
-                    if not (up_stair or climbing) or not _free(w, x, L + 2, z):
+                    if not up_stair or not _free(w, x, L + 2, z):
                         continue
                 if nL == L - 1 and not _free(w, nx, L + 1, nz):
                     continue
