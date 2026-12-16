@@ -20,9 +20,10 @@ from blockrender.export import export, Placement     # noqa: E402
 out = sys.argv[1] if len(sys.argv) > 1 else 'out/lighthouse'
 off = tuple(int(v) for v in sys.argv[2].split(',')) if len(sys.argv) > 2 else (0, 0, 0)
 w, info = K.build()
-note = (f'Lighthouse on a sea-cliff headland (standalone, greymantle style). Cliff {K.CLIFF_HEIGHT} high, '
+note = (f'Tall, skinny lighthouse on a sea-cliff headland (standalone, greymantle style). Cliff {K.CLIFF_HEIGHT} high, '
         f'water surface y={K.WATER_SURFACE}, clifftop y={K.TOP}; floors y {", ".join(map(str, K.FLOORS))}; '
-        f'top y={K.FINIAL_Y + 1}. Newel stair from the door (y={K.TOP}) to the gallery (y={K.F_LANTERN}). '
+        f'top y={K.FINIAL_Y + 1}. Newel stair from the door (y={K.TOP}) to a landing at y={K.STAIR_TOP}, '
+        f'then a ladder through a hatch to the lantern room and gallery (y={K.F_LANTERN}). '
         'All sizes are estimates.')
 export(w, os.path.join(out, 'lighthouse'), ('litematic', 'nbt', 'html'), placement=Placement(offset=off),
        name='lighthouse', author='modular-castle', title='Lighthouse', note=note)
