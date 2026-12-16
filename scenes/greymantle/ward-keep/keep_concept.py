@@ -14,6 +14,11 @@
 
 The 3D files (Litematica, structure .nbt, viewer) come from keep_export.py.
 
+The height plan (tier heights, spire drum, belfry, spire inset, which tiers
+have windows, total height, belfry columns) is a Keep; build(kp=...) takes
+one, so keep75_concept.py renders the 75-block variant (two tiers, a 16-wide
+spire) from the same code. KEEP, the default, is the 100-block keep.
+
 The outside massing and detailing, and the interior floors (two 12-tall
 storeys per 24-tall tier, a 2-thick slab over 10 clear rows); no furnishings
 or stairs yet.
@@ -58,6 +63,7 @@ SETBACK_EVERY = 24      # USER: each tier is 24 tall (was 25): tiers y 0..23, 24
 SETBACK_STEP = 2        # USER (approved; was an estimate): each setback steps in 2 per side
                         # (24 -> 20 -> 16 -> 12)
 TIERS = 3               # COUNT: three walled tiers below the spire (3 x 24 = 72 rows)
+TIER_HEIGHTS = (SETBACK_EVERY,) * TIERS   # COUNT: (24, 24, 24)
 WALL_T = 3              # ESTIMATE: shell thickness
 PILASTER_W = 3          # ESTIMATE: corner pilasters 3 wide on each face; panels between are
                         # recessed 1 block
@@ -68,8 +74,8 @@ BASE_COURSE = 2         # ESTIMATE: cobblestone base course rows at the foot of 
 STOREY_H = 12           # USER: floor to floor; two storeys per 24-tall tier
 FLOOR_T = 2             # USER: each floor slab is 2 blocks thick
 CLEAR_H = STOREY_H - FLOOR_T   # COUNT: 10 clear rows above each floor (USER: 10)
-STOREYS_PER_TIER = SETBACK_EVERY // STOREY_H   # COUNT: 2
-assert STOREYS_PER_TIER * STOREY_H == SETBACK_EVERY
+STOREYS_PER_TIER = SETBACK_EVERY // STOREY_H   # COUNT: 2 (Keep checks every tier holds
+                                                # whole storeys)
 # Layout (ESTIMATE): each storey is its 10 clear rows with its 2-thick slab ABOVE them,
 # so the upper slab of every tier is the setback deck and the walks sit on storey floors.
 # Floor levels (walking y): 0, 12, 24, 36, 48, 60, then 72 (the spire walk). The ground
@@ -115,7 +121,7 @@ BEACON = 2              # ESTIMATE: 2 x 2 beacons on the 4 x 4 iron layer (the s
                         # so no single block sits on its centre line; each beacon has a full
                         # 3 x 3 iron base under it). USER: a beacon at the tip, not a battlement crown
 
-# ---------------------------------------------------------------- derived heights
+# ---------------------------------------------------------------- derived heights (the 100; a Keep derives its own)
 X0 = RING                                     # COUNT: footprint x, z 4..27
 TOP_Y = TOTAL_HEIGHT - 1                      # COUNT: the beacon row (y 99; its top face at 100)
 SPIRE_Y = TIERS * SETBACK_EVERY               # COUNT: 72, the spire's first row
@@ -125,6 +131,56 @@ SPIRE_W = BASE - 2 * SPIRE_INSET              # COUNT: 12
 PYR_RINGS = (SPIRE_W - SPIRE_TIP) // 2        # COUNT: 4 rings, 12, 10, 8, 6 wide
 PYR_STEEP = (IRON_Y - PYR_Y) // PYR_RINGS     # COUNT: 3 rows per ring
 assert PYR_STEEP * PYR_RINGS == IRON_Y - PYR_Y, 'spire rows must divide into whole rings'
+
+
+class Keep:
+    """A keep's height plan: the tier heights (bottom up), the spire drum and
+    belfry rows, the total height, the spire drum's inset from the base and
+    the tiers with Gothic windows. Everything else derives (COUNT); the asserts
+    check that every tier holds whole storeys, the spire rows divide into whole
+    pyramid rings and the drum fits the top deck. KEEP (the 100) matches the
+    module constants above: tiers y 0..23, 24..47, 48..71; spire 72, drum
+    72..85, pyramid 86..97, iron 98, beacon 99."""
+
+    def __init__(self, total_height, tier_heights, spire_drum, belfry_h,
+                 spire_inset=None, win_tiers=WIN_TIERS, belfry_cols=None):
+        self.total_height = total_height
+        self.tier_heights = tuple(tier_heights)
+        self.spire_drum = spire_drum
+        self.belfry_h = belfry_h
+        self.tiers = len(self.tier_heights)
+        self.tier_y0 = [sum(self.tier_heights[:k]) for k in range(self.tiers)]
+        for h in self.tier_heights:
+            assert h % STOREY_H == 0, f'tier of {h} rows is not whole {STOREY_H}-tall storeys'
+        self.storeys = sum(self.tier_heights) // STOREY_H
+        self.spire_y = sum(self.tier_heights)                 # the spire's first row
+        # the drum's inset from the base, per side: by default one SETBACK_STEP
+        # past the top tier; a plan with fewer tiers can pass a deeper inset to
+        # keep a narrower drum
+        self.spire_inset = self.tiers * SETBACK_STEP if spire_inset is None else spire_inset
+        self.win_tiers = tuple(win_tiers)                      # tiers with Gothic windows
+        self.spire_w = BASE - 2 * self.spire_inset
+        # belfry opening columns along each drum face (0 = the face's left
+        # corner); by default one 2-wide opening on the centre line
+        mid = (self.spire_w - 1) // 2
+        self.belfry_cols = (mid, mid + 1) if belfry_cols is None else tuple(belfry_cols)
+        assert all(2 <= x < self.spire_w - 2 for x in self.belfry_cols), \
+            'belfry openings must clear the drum corners'
+        self.top_y = total_height - 1                         # the beacon row
+        self.iron_y = self.top_y - 1
+        self.pyr_y = self.spire_y + spire_drum                # the pyramid's first row
+        self.pyr_rings = (self.spire_w - SPIRE_TIP) // 2
+        self.pyr_steep = (self.iron_y - self.pyr_y) // self.pyr_rings
+        assert self.pyr_steep * self.pyr_rings == self.iron_y - self.pyr_y, \
+            'spire rows must divide into whole rings'
+        assert self.spire_y + 2 + belfry_h < self.pyr_y - 1, 'belfry must stay under the drum band'
+        assert self.spire_inset >= self.tiers * SETBACK_STEP, 'the drum must fit the top deck'
+        assert all(k < self.tiers for k in self.win_tiers)
+
+
+KEEP = Keep(TOTAL_HEIGHT, TIER_HEIGHTS, SPIRE_DRUM, BELFRY_H)   # the 100-block keep
+assert (KEEP.spire_y, KEEP.pyr_y, KEEP.iron_y, KEEP.top_y, KEEP.spire_w, KEEP.spire_inset) == \
+    (SPIRE_Y, PYR_Y, IRON_Y, TOP_Y, SPIRE_W, SPIRE_INSET)
 
 ROLES = {'iron': 'iron_block', 'beacon': 'beacon',   # ESTIMATE: beacon roles added to the style
          'storey_floor': 'spruce_planks',   # ESTIMATE: top row of the interior slabs
@@ -153,10 +209,11 @@ def roles():
     return st, st.roles('light', overrides=ROLES)
 
 
-def tier_box(k):
-    """(x0, x1, z0, z1, y0, y1) of tier k (y1 its deck row)."""
+def tier_box(k, kp=KEEP):
+    """(x0, x1, z0, z1, y0, y1) of tier k of keep kp (y1 its deck row)."""
     i = X0 + k * SETBACK_STEP
-    return i, PLOT - 1 - i, i, PLOT - 1 - i, k * SETBACK_EVERY, (k + 1) * SETBACK_EVERY - 1
+    y0 = kp.tier_y0[k]
+    return i, PLOT - 1 - i, i, PLOT - 1 - i, y0, y0 + kp.tier_heights[k] - 1
 
 
 def ground(c, context=True):
@@ -197,10 +254,10 @@ def parapet_ring(c, x0, x1, z0, z1, y):
                 c.put(x, y + 1, z, 'accent_a_slab', half='bottom')
 
 
-def storey_floors(k):
-    """Walking levels of the storeys of tier k (each with CLEAR_H rows above it)."""
-    y0 = k * SETBACK_EVERY
-    return [y0 + i * STOREY_H for i in range(STOREYS_PER_TIER)]
+def storey_floors(k, kp=KEEP):
+    """Walking levels of the storeys of tier k of keep kp (each with CLEAR_H rows above it)."""
+    y0 = kp.tier_y0[k]
+    return [y0 + i * STOREY_H for i in range(kp.tier_heights[k] // STOREY_H)]
 
 
 def gothic_window(f, x, fl):
@@ -226,18 +283,18 @@ def gothic_window(f, x, fl):
             f.put(xx, yy, 1, 'feature')                           # keystone over the point
 
 
-def tier(c, k, shadows):
-    x0, x1, z0, z1, y0, y1 = tier_box(k)
+def tier(c, k, shadows, kp=KEEP):
+    x0, x1, z0, z1, y0, y1 = tier_box(k, kp)
     n = x1 - x0 + 1
     for y in range(y0, y1 + 1):                      # shell, WALL_T thick
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
                 if min(x - x0, x1 - x, z - z0, z1 - z) < WALL_T:
                     c.put(x, y, z, 'wall')
-    for fl in storey_floors(k):                      # slab over each storey (the top one is
+    for fl in storey_floors(k, kp):                  # slab over each storey (the top one is
         sy = fl + CLEAR_H                            # the setback deck)
         c.fill(x0, sy, z0, x1, sy + FLOOR_T - 1, z1, 'floor')
-    for fl in storey_floors(k):                      # plank finish on each storey's floor
+    for fl in storey_floors(k, kp):                  # plank finish on each storey's floor
         i = WALL_T
         c.fill(x0 + i, fl - 1, z0 + i, x1 - i, fl - 1, z1 - i, 'storey_floor')
         if fl == 0:                                  # ground storey slab below grade
@@ -266,15 +323,15 @@ def tier(c, k, shadows):
                     f.clear(x, y, 1, x, y + SLIT_H - 1, WALL_T - 1)
                     if shadows and face == '+z':
                         f.fill(x, y, WALL_T, x, y + SLIT_H - 1, WALL_T, 'shadow')
-        if k in WIN_TIERS:
+        if k in kp.win_tiers:
             for x in WIN_COLS[k]:
-                for fl in storey_floors(k):
+                for fl in storey_floors(k, kp):
                     gothic_window(f, x, fl)
                     if shadows and face == '+z':
                         y = fl + WIN_SILL
                         f.fill(x, y, WALL_T, x + WIN_W - 1, y + WIN_H, WALL_T, 'shadow')
     if k > 0:                                        # the setback walk below this tier
-        px0, px1, pz0, pz1, _, _ = tier_box(k - 1)
+        px0, px1, pz0, pz1, _, _ = tier_box(k - 1, kp)
         parapet_ring(c, px0, px1, pz0, pz1, y0)
     return box
 
@@ -334,10 +391,11 @@ def gatehouse(c):
     return gx0, gx1, ax0, ax1
 
 
-def spire(c, shadows=True):
-    i = X0 + SPIRE_INSET
+def spire(c, shadows=True, kp=KEEP):
+    i = X0 + kp.spire_inset
     x0, x1 = i, PLOT - 1 - i
-    y0 = SPIRE_Y
+    y0 = kp.spire_y
+    PYR_Y, IRON_Y, TOP_Y, BELFRY_H = kp.pyr_y, kp.iron_y, kp.top_y, kp.belfry_h   # noqa: N806
     for y in range(y0, PYR_Y):                        # drum
         for x in range(x0, x1 + 1):
             for z in range(x0, x1 + 1):
@@ -350,20 +408,19 @@ def spire(c, shadows=True):
                 c.put(x, y0, z, 'accent_b')
                 c.put(x, PYR_Y - 1, z, 'accent_a')
     box = (x0, x1, x0, x1)
-    mid = (x1 - x0) // 2
-    for face in ('-z', '+x', '+z', '-x'):             # belfry openings, 2 wide
+    for face in ('-z', '+x', '+z', '-x'):             # belfry openings (kp.belfry_cols)
         f = P.face_canvas(c, box, face, y0=0)
-        for x in (mid, mid + 1):
+        for x in kp.belfry_cols:
             f.put(x, y0 + 1, 0, 'accent_a_slab', half='bottom')
             f.clear(x, y0 + 2, 0, x, y0 + 2 + BELFRY_H - 1, 1)
             if shadows:                               # the drum is hollow: see-through
                 f.fill(x, y0 + 2, 2, x, y0 + 2 + BELFRY_H - 1, 2, 'shadow')
             f.put(x, y0 + 2 + BELFRY_H, 0, 'feature')
-    # steep pyramid: rings SPIRE_W, SPIRE_W - 2, ... each PYR_STEEP rows
+    # steep pyramid: rings spire_w, spire_w - 2, ... each pyr_steep rows
     a, b, y = x0, x1, PYR_Y
-    for r in range(PYR_RINGS):
-        for k in range(PYR_STEEP):
-            last = k == PYR_STEEP - 1
+    for r in range(kp.pyr_rings):
+        for k in range(kp.pyr_steep):
+            last = k == kp.pyr_steep - 1
             for x in range(a, b + 1):
                 for z in range(a, b + 1):
                     edge = x in (a, b) or z in (a, b)
@@ -381,8 +438,8 @@ def spire(c, shadows=True):
     return x0, x1, a, b, bo
 
 
-def build(shadows=True, context=True):
-    """The keep. shadows: a dark block just inside each back-face opening, so
+def build(shadows=True, context=True, kp=KEEP):
+    """The keep kp (default KEEP, the 100). shadows: a dark block just inside each back-face opening, so
     the exterior views do not see the background straight through the aligned
     front and back openings (a render stand-in; the section is built without).
     context: the gravel strip outside the plot edge (view only). The 3D export
@@ -391,11 +448,11 @@ def build(shadows=True, context=True):
     w = World()
     c = Canvas(w, roles=R)
     ground(c, context)
-    for k in range(TIERS):
-        tier(c, k, shadows)
+    for k in range(kp.tiers):
+        tier(c, k, shadows, kp)
     gate = gatehouse(c) if GATEHOUSE else None
-    sp = spire(c, shadows)
-    parapet_ring(c, *tier_box(TIERS - 1)[:4], SPIRE_Y)    # walk round the spire drum
+    sp = spire(c, shadows, kp)
+    parapet_ring(c, *tier_box(kp.tiers - 1, kp)[:4], kp.spire_y)   # walk round the spire drum
     # weather the keep's plain stone bricks (not the ground)
     tmp = World()
     for pos, b in w.items():
@@ -404,72 +461,106 @@ def build(shadows=True, context=True):
     st.weather(tmp)
     for pos, b in tmp.items():
         w.put(*pos, b.name, **b.props)
+    assert max(y for _, y, _ in w.blocks) + 1 == kp.total_height, 'beacon top must be the total height'
     return w, dict(gate=gate, spire=sp)
 
 
-def main():
+def storeys_txt(n):
+    return f'{n} storeys' if n != 1 else '1 storey'
+
+
+def plan_txt(kp):
+    """The tier plan for notes: 'setbacks every 24 (in 2 per side)' or
+    'tiers 24 / 12 tall, setbacks in 2 per side'."""
+    hs = kp.tier_heights
+    if len(set(hs)) == 1:
+        return f'setbacks every {hs[0]} (in {SETBACK_STEP} per side)'
+    return 'tiers ' + ' / '.join(str(h) for h in hs) + f' tall, setbacks in {SETBACK_STEP} per side'
+
+
+def render_style():
+    return RenderStyle(label_size=LABEL_SIZE, label_gap=14, ao=0.30, glow=0.40)
+
+
+def plot_guides(dx=0):
+    """Dashed plot edges in front of the keep (guides draw over everything);
+    dx shifts them with a keep placed dx along x."""
+    corners = [(dx, 0, 0), (dx + PLOT, 0, 0), (dx + PLOT, 0, PLOT), (dx, 0, PLOT)]
+    return [(corners[i], corners[(i + 1) % 4], (40, 40, 40)) for i in (3, 0)]
+
+
+def views(kp=KEEP, prefix='ward_keep', name='Ward keep'):
+    """The three main views of a three-tier keep kp: out/<prefix>_iso.png,
+    _front.png and _section.png. Returns (world, style, note) for main()."""
+    assert kp.tiers == 3, 'the labels name three tiers'
     os.makedirs(OUT, exist_ok=True)
-    w, info = build()
+    w, info = build(kp=kp)
     gx0, gx1, ax0, ax1 = info['gate']
     sx0, sx1, ta, tb, bo = info['spire']
-    style = RenderStyle(label_size=LABEL_SIZE, label_gap=14, ao=0.30, glow=0.40)
+    style = render_style()
     note = (f'{len(w)} blocks; plot {PLOT} x {PLOT} (2 x 2 plots), base {BASE} x {BASE} centred, '
-            f'{RING}-block free ring; setbacks every {SETBACK_EVERY} (in {SETBACK_STEP} per side); '
-            f'top of the beacon {TOTAL_HEIGHT} above the ground; storeys {STOREY_H} floor to floor '
+            f'{RING}-block free ring; {plan_txt(kp)}; '
+            f'top of the beacon {kp.total_height} above the ground; storeys {STOREY_H} floor to floor '
             f'({FLOOR_T}-thick slabs, {CLEAR_H} clear). Concept: no furnishings')
-    t0, t1, t2 = (tier_box(k) for k in range(3))
+    t0, t1, t2 = (tier_box(k, kp) for k in range(3))
+    h1, h2 = kp.tier_heights[1], kp.tier_heights[2]
     mid = PLOT / 2
-    bt = TOP_Y + 0.5
     gate_lab = L('Gatehouse (ASSUMPTION): portcullis in a diorite arch',
                  (mid, 2.5, X0 + PORTCULLIS_IN + 0.5), 'right')
     tower_lab = L('Gate towers flank the arch',
                   (gx0 + 1.5, GATE_TOWER_H - 3, X0), 'right')
     common = [
-        L(f'Beacon: {BEACON} x {BEACON} beacons on {SPIRE_TIP} x {SPIRE_TIP} iron, top y={TOTAL_HEIGHT}', (bo + 1, TOP_Y + 1, bo + 1), 'right'),
-        L(f'Spire: deepslate tiles, {SPIRE_W} wide, y {PYR_Y}..{IRON_Y - 1}',
-          (mid, PYR_Y + 6, sx0 + 2), 'right'),
-        L(f'Spire drum with belfry openings, y {SPIRE_Y}..{PYR_Y - 1}',
-          (mid, SPIRE_Y + 3, sx0), 'right'),
-        L(f'Setback 3, y={SPIRE_Y}: crenellated walk round the spire',
-          (t2[0] + 3.5, SPIRE_Y + 1.5, t2[2]), 'left'),
-        L(f'Upper shaft {t2[1] - t2[0] + 1} x {t2[1] - t2[0] + 1}, y {t2[4]}..{t2[5]}: 2 storeys, Gothic windows',
-          (t2[0] + 5.5, t2[4] + 12, t2[2] + 1), 'left'),
+        L(f'Beacon: {BEACON} x {BEACON} beacons on {SPIRE_TIP} x {SPIRE_TIP} iron, top y={kp.total_height}',
+          (bo + 1, kp.top_y + 1, bo + 1), 'right'),
+        L(f'Spire: deepslate tiles, {kp.spire_w} wide, y {kp.pyr_y}..{kp.iron_y - 1}',
+          (mid, kp.pyr_y + 6, sx0 + 2), 'right'),
+        L(f'Spire drum with belfry openings, y {kp.spire_y}..{kp.pyr_y - 1}',
+          (mid, kp.spire_y + 3, sx0), 'right'),
+        L(f'Setback 3, y={kp.spire_y}: crenellated walk round the spire',
+          (t2[0] + 3.5, kp.spire_y + 1.5, t2[2]), 'left'),
+        L(f'Upper shaft {t2[1] - t2[0] + 1} x {t2[1] - t2[0] + 1}, y {t2[4]}..{t2[5]}: '
+          f'{storeys_txt(h2 // STOREY_H)}, Gothic windows',
+          (t2[0] + 5.5, t2[4] + h2 // 2, t2[2] + 1), 'left'),
         L(f'Setback 2, y={t2[4]}: walk, lantern pinnacles',
           (t1[0] + 0.5, t2[4] + 3, t1[2] + 0.5), 'left'),
         L('String course: diorite band, deepslate-brick edge',
           (t1[1] - 5.5, t1[5] - 0.5, t1[2]), 'right'),
-        L(f'Middle shaft {t1[1] - t1[0] + 1} x {t1[1] - t1[0] + 1}, y {t1[4]}..{t1[5]}: 2 storeys, Gothic windows',
-          (t1[0] + 6.5, t1[4] + 7, t1[2] + 1), 'left'),
+        L(f'Middle shaft {t1[1] - t1[0] + 1} x {t1[1] - t1[0] + 1}, y {t1[4]}..{t1[5]}: '
+          f'{storeys_txt(h1 // STOREY_H)}, Gothic windows',
+          (t1[0] + 6.5, t1[4] + min(7, h1 // 2), t1[2] + 1), 'left'),
         L(f'Setback 1, y={t1[4]}: in {SETBACK_STEP} per side',
           (t0[0] + 0.5, t1[4] + 3, t0[2] + 0.5), 'left'),
         L('Corner pilasters, diorite quoins',
           (t0[0] + 0.5, 14, t0[2]), 'left'),
         tower_lab, gate_lab,
     ]
-    slit_lab = f'Base {BASE} x {BASE}, y 0..{t0[5]}: 2 storeys, arrow slits'
+    slit_lab = (f'Base {BASE} x {BASE}, y 0..{t0[5]}: '
+                f'{storeys_txt(kp.tier_heights[0] // STOREY_H)}, arrow slits')
     iso_labels = common + [
         L(slit_lab, (X0, SLIT_YS[1] + 1.5, t0[3] - SLIT_COLS[0] + 0.5), 'left'),
         L(f'{RING}-block free ring inside the plot', (2, 0, 20), 'left'),
         L(f'Plot edge: {PLOT} x {PLOT} (2 x 2 plots), dashed', (0, 0, 6), 'left'),
         L('Outside the plot (gravel, context)', (PLOT + 1, 0, 4), 'right'),
     ]
-    guides = []
-    corners = [(0, 0, 0), (PLOT, 0, 0), (PLOT, 0, PLOT), (0, 0, PLOT)]
-    for i in (3, 0):   # the two edges in front of the keep (guides draw over everything)
-        guides.append((corners[i], corners[(i + 1) % 4], (40, 40, 40)))
-    render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/ward_keep_iso.png',
-           style=style, scale=SCALE_ISO, guides=guides,
-           title=f'Ward keep: a {TOTAL_HEIGHT}-block keep tower on a 2 x 2 plot (concept)',
+    render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/{prefix}_iso.png',
+           style=style, scale=SCALE_ISO, guides=plot_guides(),
+           title=f'{name}: a {kp.total_height}-block keep tower on a 2 x 2 plot (concept)',
            note=note, labels=iso_labels)
     front_labels = common + [
         L(slit_lab, (X0 + SLIT_COLS[0] + 0.5, SLIT_YS[2] + 1.5, X0), 'left'),
         L(f'{RING}-block free ring (left)', (2, -0.5, 0), 'left'),
         L(f'{RING}-block free ring (right)', (PLOT - 2, -0.5, 0), 'right'),
     ]
-    render(w, ortho('front'), f'{OUT}/ward_keep_front.png', style=style, scale=SCALE_FRONT,
+    render(w, ortho('front'), f'{OUT}/{prefix}_front.png', style=style, scale=SCALE_FRONT,
            ruler=True, grid=True, ruler_vtitle='height above ground',
-           title='Ward keep: front elevation', note=note, labels=front_labels)
-    section(style)
+           title=f'{name}: front elevation', note=note, labels=front_labels)
+    section(style, kp, prefix, name)
+    return w, style, note
+
+
+def main():
+    """Every view of the 100-block keep."""
+    w, style, note = views()
     rear(w, style, note)
     plans(style)
     cutaway(style)
@@ -608,27 +699,31 @@ def cutaway(style):
            title='Ward keep: cutaway, storeys and windows from inside', note=note, labels=labels)
 
 
-def section(style):
-    """Front view of the back half (z >= SECTION_Z): the floors cut through,
-    the back wall's Gothic windows seen from inside, storey levels labelled."""
-    w, info = build(shadows=False)
+def section(style, kp=KEEP, prefix='ward_keep', name='Ward keep'):
+    """Front view of the back half (z >= SECTION_Z) of a three-tier keep kp:
+    the floors cut through, the back wall's Gothic windows seen from inside,
+    storey levels labelled."""
+    w, info = build(shadows=False, kp=kp)
     sx0, sx1, ta, tb, bo = info['spire']
-    t0, t1, t2 = (tier_box(k) for k in range(3))
+    t0, t1, t2 = (tier_box(k, kp) for k in range(3))
     zc = SECTION_Z
     labels = []
+    n = 0
     for k, t in enumerate((t0, t1, t2)):
-        for i, fl in enumerate(storey_floors(k)):
-            n = k * STOREYS_PER_TIER + i + 1
+        for i, fl in enumerate(storey_floors(k, kp)):
+            n += 1
             if fl == 0:
                 txt = f'Storey 1: floor y=0 (slab below grade), {CLEAR_H} clear to y={CLEAR_H}'
             else:
                 deck = ' (setback deck)' if i == 0 else ''
                 txt = f'Storey {n}: floor y={fl}{deck}, slab y {fl - FLOOR_T}..{fl - 1}'
             labels.append(L(txt, (t[0] + WALL_T + 1.5, fl - 0.5, zc), 'left'))
-    labels.append(L(f'Spire walk y={SPIRE_Y} on the upper shaft deck; hollow drum above',
-                    (sx0 + 3.5, SPIRE_Y - 0.5, zc), 'left'))
-    # one back-wall window of the middle shaft, storey 3 (floor y=24), seen from inside
-    fl = storey_floors(1)[0]
+    assert n == kp.storeys
+    labels.append(L(f'Spire walk y={kp.spire_y} on the upper shaft deck; hollow drum above',
+                    (sx0 + 3.5, kp.spire_y - 0.5, zc), 'left'))
+    # one back-wall window of the middle shaft, its first storey, seen from inside
+    fl = storey_floors(1, kp)[0]
+    up = storey_floors(2, kp)[-1]
     wx = t1[1] - WIN_COLS[1][0] - 0.5            # the '+z' face runs right to left
     wz = t1[3] - 1
     gy = fl + WIN_SILL
@@ -640,8 +735,8 @@ def section(style):
           (wx, gy + WIN_H + 0.5, wz - 1), 'right'),
         L(f'Then the {FLOOR_T}-thick slab, y {fl + CLEAR_H}..{fl + STOREY_H - 1} (bare wall outside)',
           (wx + 2, fl + CLEAR_H + 0.5, wz - 1), 'right'),
-        L(f'Same window from inside, upper shaft (floor y={storey_floors(2)[1]})',
-          (t2[1] - WIN_COLS[2][0] - 0.5, storey_floors(2)[1] + WIN_SILL + 3, t2[3] - 1), 'right'),
+        L(f'Same window from inside, upper shaft (floor y={up})',
+          (t2[1] - WIN_COLS[2][0] - 0.5, up + WIN_SILL + 3, t2[3] - 1), 'right'),
         L(f'Arrow slits in the base still fit both storeys',
           (t0[1] - SLIT_COLS[0] + 0.5, SLIT_YS[1] + 1.5, t0[3] - 1), 'right'),
         L(f'Shell {WALL_T} thick, cut at z={zc}', (t0[0] + 1.5, 16, zc), 'left'),
@@ -649,9 +744,9 @@ def section(style):
     note = (f'Section: the back half of the keep (z >= {zc}) seen from the front. Storeys '
             f'{STOREY_H} floor to floor: {CLEAR_H} clear rows under a {FLOOR_T}-thick slab '
             f'(stone, spruce plank finish); the top slab of each tier is the setback deck')
-    render(w, ortho('front'), f'{OUT}/ward_keep_section.png', style=style, scale=SCALE_FRONT,
+    render(w, ortho('front'), f'{OUT}/{prefix}_section.png', style=style, scale=SCALE_FRONT,
            clip={'z': (zc, None)}, ruler=True, grid=True, ruler_vtitle='height above ground',
-           title='Ward keep: section through the middle, storeys and windows',
+           title=f'{name}: section through the middle, storeys and windows',
            note=note, labels=labels)
 
 
