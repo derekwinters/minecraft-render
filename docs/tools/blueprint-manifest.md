@@ -101,6 +101,12 @@ uses every field.
 - R7. Globs are not checked against files by `check` (nothing is rendered
   then); the render tool ([Render CLI](render-cli.md)) reports a declared output
   that matched nothing.
+- R8. **Every render is listed.** Together, the `outputs` globs of a
+  blueprint must match every image its scenes write under `out/`, so every
+  render is on the docs site. Intermediate images go under an `out/_<name>/`
+  folder (scratch, not renders). The render tool records any image no glob
+  lists, and `python -m blockrender.tools site-coverage` (a pull request
+  check) fails on it ([Render CLI](render-cli.md#every-render-on-the-site-site-coverage)).
 
 ## Top level
 

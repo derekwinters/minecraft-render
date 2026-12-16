@@ -27,6 +27,7 @@ when a new commit arrives; deploys never cancel each other.
 | Render every blueprint | Calls `render.yml` on every real blueprint (about two minutes) and uploads `blueprint-renders`, so a scene or library change that breaks any render fails the PR |
 | Docs build (strict) and site preview | Downloads `blueprint-renders`, builds the real site with `--strict` and uploads it as the `site-preview` artifact (kept 7 days) |
 | Docs build from fixture renders | Downloads `fixture-renders` and builds the site from the fixture blueprint and its renders with `--strict` |
+| Docs site includes every render | Downloads `blueprint-renders` and runs `python -m blockrender.tools site-coverage --github`: fails when a scene of a blueprint writes an image under `out/` that no `outputs` glob in its `blueprint.toml` lists (so it would never appear on the site). Each missing render is printed with its scene, blueprint and the fix, annotated on the `blueprint.toml` and listed in the job summary ([Render CLI](render-cli.md#every-render-on-the-site-site-coverage)) |
 
 The full render and site build run on every pull request, with no path
 filter: they take a few minutes, and a check that is sometimes skipped is
@@ -222,6 +223,7 @@ python -m blockrender.tools render --root tests/fixtures/blueprints --all --out 
 BLOCKRENDER_SITE_ROOT=tests/fixtures/blueprints BLOCKRENDER_RENDERS=/tmp/fixture-renders \
     mkdocs build --strict --site-dir /tmp/fixture-site        # site from the fixture
 python -m blockrender.tools render --all                      # every blueprint into site-renders/
+python -m blockrender.tools site-coverage                     # every render is on the site
 mkdocs build --strict                                         # the real site
 ```
 

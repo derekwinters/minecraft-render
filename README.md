@@ -31,6 +31,9 @@ Renders go to `out/`, which is ignored by git. PNGs are never committed.
   `python -m blockrender.tools render --all` (or `--blueprint SLUG`): every
   render, module and variant lands in `site-renders/<blueprint>/<module>/`
   with an `index.json` (spec: [docs/tools/render-cli.md](docs/tools/render-cli.md)).
+- Every image a blueprint's scenes write must be listed by an `outputs` glob
+  in its `blueprint.toml`, so it is on the docs site; the pull request check
+  `python -m blockrender.tools site-coverage` fails on any that is not.
 - All changes go on a branch and reach `main` through a pull request.
 - Blueprint-specific helpers (material role palettes, shared builders) stay
   in the blueprint's folder. Only genuinely generic code moves into
@@ -112,8 +115,9 @@ blockrender/       world.py  textures.py  palette.py  shapes.py  render.py  __ma
                    export.py  states.py  nbt.py  viewer.html   (3D export)
                    blueprint.py   (blueprint.toml loader: list / check)
 blockrender/tools/ render.py (render CLI: python -m blockrender.tools render),
-                   site.py (Blueprints pages for the docs site), run_scene.py
-tests/             unit tests (exporters, manifest loader, render CLI, site pages); fixtures/ holds a
+                   site.py (Blueprints pages for the docs site), run_scene.py,
+                   site_coverage.py (fails when a render is missing from the site)
+tests/             unit tests (exporters, manifest loader, render CLI, site pages, site coverage); fixtures/ holds a
                    tiny test blueprint
 scenes/examples/   blocks_demo.py and a tiny blueprint.toml (the smallest blueprint)
 scenes/<blueprint>/  one folder per blueprint, with its blueprint.toml

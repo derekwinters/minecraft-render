@@ -20,6 +20,12 @@ This repo renders Minecraft-style block builds as PNG images with the
   blueprint's folder. Only genuinely generic library changes go into
   `blockrender/`, in their own commit or PR.
 - Never commit rendered PNGs; `out/` is git-ignored.
+- Every render must be on the docs site: each image a blueprint's scenes
+  write under `out/` needs an `outputs` entry in its `blueprint.toml`
+  (intermediate tiles go under `out/_<name>/`). CI's "Docs site includes
+  every render" check fails otherwise; run it locally with
+  `python -m blockrender.tools render --all --clean` then
+  `python -m blockrender.tools site-coverage`.
 
 ## Coordinates (do not change)
 - x: left -> right across the build's front. y: up. z: INTO the build.

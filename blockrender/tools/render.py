@@ -7,7 +7,9 @@ Each selected scene runs once, in its own process, with the blueprint root as
 working directory (the `python -m blockrender` contract). After every scene has
 finished, the files each group's `outputs` / `exports` globs matched are copied
 to `<out>/<blueprint>/<group>/` (variants: `<out>/<blueprint>/<module>/<variant>/`)
-and described in `<out>/index.json`. The specification, with a requirement per
+and described in `<out>/index.json`. Images the scenes wrote that no manifest
+`outputs` glob lists are recorded under `render_check` in index.json (R12); the
+`site-coverage` command fails on them. The specification, with a requirement per
 behaviour, is docs/tools/render-cli.md. Standard library plus Pillow only.
 """
 from __future__ import annotations
@@ -22,18 +24,21 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 from blockrender import blueprint as B
+from blockrender.tools.run_scene import WRITES_ENV
 
 INDEX_SCHEMA = 1
 LIB_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # blockrender/
 REPO_DIR = os.path.dirname(LIB_DIR)                                     # holds blockrender/
 DEFAULT_OUT = 'site-renders'
-SCENE_ENV_RESERVED = ('OUT',)   # dropped from the inherited environment (R2)
+SCENE_ENV_RESERVED = ('OUT', WRITES_ENV)   # dropped from the inherited environment (R2)
 LOG_DIR = '_logs'
+IMAGE_EXTS = ('.png', '.jpg', '.jpeg', '.gif', '.webp')   # files that count as renders (R12)
 GLOB_RE = re.compile(r'[*?\[]')
 
 
@@ -127,8 +132,9 @@ def _rmtree(p):
 
 # --------------------------------------------------------------------------- running
 
-def run_scene(scene, root, log_path):
-    """Run one scene in its own process; return its exit code."""
+def run_scene(scene, root, log_path, writes_path=None):
+    """Run one scene in its own process; return its exit code. With writes_path, the
+    scene appends the path of every image it saves through Pillow to that file."""
     cmd = [sys.executable, '-m', 'blockrender.tools.run_scene', scene.path, *scene.args]
     env = dict(os.environ)
     # Scenes write to <root>/out/ (R2); several read OUT (default 'out') to
@@ -137,6 +143,8 @@ def run_scene(scene, root, log_path):
     for k in SCENE_ENV_RESERVED:
         env.pop(k, None)
     env.update(dict(scene.env))
+    if writes_path:
+        env[WRITES_ENV] = writes_path
     env['PYTHONPATH'] = os.pathsep.join(p for p in (REPO_DIR, env.get('PYTHONPATH')) if p)
     shown = ' '.join(['python -m blockrender.tools.run_scene', scene.path, *scene.args])
     with open(log_path, 'w') as log:
@@ -154,9 +162,11 @@ def run_scene(scene, root, log_path):
     return code
 
 
-def run_all(scenes, root, log_dir, jobs, keep_going):
+def run_all(scenes, root, log_dir, jobs, keep_going, writes_dir=None):
     """Run scenes (at most `jobs` at once). Returns {scene key: exit code or None
-    when skipped}. Without keep_going no new scene starts after a failure."""
+    when skipped}. Without keep_going no new scene starts after a failure. With
+    writes_dir, each scene records the images it saves in
+    <writes_dir>/<log name>.writes (see read_writes)."""
     stop = threading.Event()
     results = {}
 
@@ -164,7 +174,8 @@ def run_all(scenes, root, log_dir, jobs, keep_going):
         if stop.is_set():
             results[s.key] = None
             return
-        code = run_scene(s, root, os.path.join(log_dir, log_name(s)))
+        wp = os.path.join(writes_dir, log_name(s) + '.writes') if writes_dir else None
+        code = run_scene(s, root, os.path.join(log_dir, log_name(s)), wp)
         results[s.key] = code
         if code != 0 and not keep_going:
             stop.set()
@@ -172,6 +183,78 @@ def run_all(scenes, root, log_dir, jobs, keep_going):
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:
         list(ex.map(one, scenes))
     return results
+
+
+def read_writes(scenes, root, writes_dir):
+    """{scene key: set of 'out/...' paths} of the images each scene saved (R12)."""
+    writes = {}
+    for s in scenes:
+        paths = set()
+        p = os.path.join(writes_dir, log_name(s) + '.writes')
+        if os.path.isfile(p):
+            with open(p) as f:
+                for line in f:
+                    line = line.strip()
+                    if line:
+                        paths.add(os.path.relpath(line, root).replace(os.sep, '/'))
+        writes[s.key] = paths
+    return writes
+
+
+def is_render(path):
+    """True for an image file ('out/...') by its extension."""
+    return path.lower().endswith(IMAGE_EXTS)
+
+
+def is_scratch(path):
+    """True when a folder or file name under out/ starts with '_' (out/_tiles/x.png):
+    the convention for intermediate images, such as the tiles a scene pastes into a
+    comparison sheet. Scratch images are not renders and need no manifest entry."""
+    return any(part.startswith('_') for part in path.split('/')[1:])
+
+
+def listed_outputs(found, root):
+    """Every file under root matched by an `outputs` glob of any render, module or
+    variant of any blueprint (all manifests, whatever was selected)."""
+    listed = set()
+    for b in found:
+        for g in b.groups:
+            for e in g.outputs + [o for v in g.variants for o in v.outputs]:
+                listed.update(p.replace(os.sep, '/') for p in
+                              globmod.glob(e.glob, root_dir=root, recursive=True))
+    return listed
+
+
+def render_check(found, scenes, results, fresh, writes, root, selection):
+    """The `render_check` entry of index.json (R12): every fresh image that no
+    `outputs` glob lists, with the scenes, blueprints and groups that wrote it."""
+    listed = listed_outputs(found, root)
+    images = sorted(p for p in fresh if is_render(p))
+    scratch = [p for p in images if is_scratch(p)]
+    owner = {}                     # scene key -> (blueprint slug, [group labels])
+    for b in found:
+        for g in b.groups:
+            for s in g.scenes:
+                owner.setdefault(s.key, (b.slug, []))[1].append(f'{b.slug}/{g.id}')
+    unlisted = []
+    for p in images:
+        if p in listed or is_scratch(p):
+            continue
+        by = [s for s in scenes if p in writes.get(s.key, ())]
+        slugs, groups = [], []
+        for s in by:
+            slug, gl = owner.get(s.key, (None, []))
+            if slug and slug not in slugs:
+                slugs.append(slug)
+            groups += [x for x in gl if x not in groups]
+        unlisted.append({'source': p, 'scenes': [scene_label(s) for s in by],
+                         'blueprints': slugs, 'groups': groups})
+    codes = list(results.values())
+    return {'selection': selection,
+            'scenes_run': sum(1 for c in codes if c is not None),
+            'scenes_failed': sum(1 for c in codes if c not in (0, None)),
+            'scenes_skipped': sum(1 for c in codes if c is None),
+            'unlisted': unlisted, 'scratch': scratch}
 
 
 # --------------------------------------------------------------------------- collecting
@@ -306,10 +389,14 @@ def render_blueprints(root=None, out=None, blueprints=None, modules=None, jobs=N
 
     before = snapshot(root)
     t0 = time.time()
-    results = run_all(scenes, root, log_dir, jobs, keep_going)
+    with tempfile.TemporaryDirectory(prefix='blockrender-writes-') as writes_dir:
+        results = run_all(scenes, root, log_dir, jobs, keep_going, writes_dir)
+        writes = read_writes(scenes, root, writes_dir)
     elapsed = time.time() - t0
     after = snapshot(root)
     fresh = {p for p, m in after.items() if before.get(p) != m}
+    check = render_check(found, scenes, results, fresh, writes, root,
+                         'partial' if (blueprints or modules) else 'all')
 
     commit, dirty = git_state(root)
     lib_hash = library_hash()
@@ -417,9 +504,13 @@ def render_blueprints(root=None, out=None, blueprints=None, modules=None, jobs=N
                           'order': b.order, 'dir': b.dir, 'readme': b.readme, 'hero': hero,
                           'renders': groups['render'], 'modules': groups['module']})
 
+    for u in check['unlisted']:
+        by = ', '.join(u['scenes']) or 'an unknown scene'
+        col.warnings.append(f'unlisted: {u["source"]} was written by {by} but no outputs '
+                            'glob lists it, so it is not on the docs site')
     index = {'schema': INDEX_SCHEMA, 'commit': commit, 'dirty': dirty,
              'blockrender_hash': lib_hash, 'warnings': col.warnings,
-             'blueprints': index_bps}
+             'render_check': check, 'blueprints': index_bps}
     with open(ipath, 'w') as f:
         json.dump(index, f, indent=2)
         f.write('\n')
