@@ -9,8 +9,9 @@ materials as the castle's curtain walls and ward buildings. Materials come from
 `Roles`, `Canvas` and `parts`, as the ward stone bridge does; nothing in the
 castle folder changes.
 
-Concept renders only: the outside massing and detailing. No interiors (each
-tier is a hollow shell closed by its deck) and no 3D exports yet.
+Concept renders: the outside massing and detailing and the interior floors
+(two 12-tall storeys in each 24-tall tier). No furnishings, stairs between
+storeys or 3D exports yet.
 
 ## Frame
 
@@ -26,20 +27,29 @@ is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
   path crosses the ring to the gate.
 - **Height**: 100 blocks from the ground to the top of the beacon, spire
   included.
-- **Setbacks**: every 25 blocks the shaft steps in 2 blocks per side: base
-  24 x 24 (y 0..24), middle shaft 20 x 20 (y 25..49), upper shaft 16 x 16
-  (y 50..74), spire drum 12 x 12 from y 75. Each setback is a crenellated walk
+- **Setbacks**: every 24 blocks the shaft steps in 2 blocks per side: base
+  24 x 24 (y 0..23), middle shaft 20 x 20 (y 24..47), upper shaft 16 x 16
+  (y 48..71), spire drum 12 x 12 from y 72.
+- **Storeys**: each tier holds two storeys, 12 floor to floor: 10 clear rows
+  under a 2-thick slab (stone bricks with a spruce plank finish inside). The
+  upper slab of each tier is the setback deck, so the walks sit on storey
+  floors. Floor levels: 0, 12, 24, 36, 48, 60, and 72 (the spire walk). The
+  ground storey's slab is below grade (y -2..-1), so the gate stays at grade. Each setback is a crenellated walk
   (merlons with diorite slab coping, one walk row inside the parapet) on the deck
   of the tier below, with a corner pinnacle and a lantern at each corner.
 - **Detailing**: 3-wide corner pilasters on every face with diorite quoins on
   the arris; the panels between them recessed 1 block. A string course at each
   setback: a diorite band under a deepslate-brick deck edge. A cobblestone base
   course (2 rows) at the foot, a deepslate-brick plinth row on each upper tier.
-  Arrow slits (3 tall) in the base, single glazed windows with diorite sill and
-  hood in the middle shaft, paired 4-tall windows with chiseled heads in the upper
-  shaft.
-- **Spire**: a 12 x 12 drum (y 75..85) with 2-wide belfry openings on each face
-  and a diorite band, then a steep deepslate tile pyramid (rings 12, 10, 8 and 6
+  Arrow slits (3 tall) in the base. In the middle and upper shafts, a pair of
+  Gothic windows on every face of every storey: a projecting diorite sill,
+  glass 2 wide and 6 tall from 2 above the floor, a point of two upside-down
+  diorite stairs (glass behind, half a block of glass at the apex) and a
+  chiseled keystone, so the head reaches 8 above the sill; bare wall (the slab)
+  above. The glass sits in the panel plane, with a 1-deep reveal inside.
+- **Spire**: a 12 x 12 drum (y 72..85, stretched from 11 to 14 rows so the top
+  stays at 100 with 24-tall tiers) with 2-wide, 8-tall belfry openings on each
+  face and a diorite band, then a steep deepslate tile pyramid (rings 12, 10, 8 and 6
   wide, 3 rows each, y 86..97), ending on a 4 x 4 iron block layer (y 98) that
   carries the beacons (y 99, top face at 100). No battlement crown.
 - **Gatehouse (ASSUMPTION)**: the user has not chosen between a plain door and a
@@ -59,10 +69,22 @@ is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
   block sits on its centre line. The tip is a 2 x 2 of beacons on a 4 x 4 iron
   block layer: each beacon has the full 3 x 3 iron base it needs under it. A
   single beacon would sit half a block off centre.
-- **Openings**: a dark block (`polished_blackstone`, role `shadow`) stands just
-  inside each slit, window and belfry opening as a stand-in for the unlit
-  interior, because the shells are hollow and empty. It is a render stand-in,
-  not part of the design.
+- **Storey layout**: each storey is its 10 clear rows with its slab above, not
+  below, so each tier's top slab doubles as the setback deck and the gate and
+  ground floor stay at grade (the ground slab is below grade).
+- **Base openings**: the arrow slits still fit (rows 6..8 in storey 1, 12..14 and
+  18..20 in storey 2, all clear of the slabs at 10..11 and 22..23), so the base
+  keeps slits on both storeys; the Gothic windows are in the middle and upper
+  shafts only.
+- **Window point**: a 2-wide opening cannot hold a true point, so the stairs
+  narrow it to a half-block notch and a chiseled keystone over it carries the
+  head to 8 above the sill.
+- **Openings and shadows**: the interiors are real floors now, so the dark
+  `shadow` blocks (`polished_blackstone`) are gone except where the background
+  would show through: just inside the back face's slits and windows (they line
+  up with the front ones in the front elevation) and behind the belfry openings
+  of the hollow drum. The section is built without them. They are render
+  stand-ins, not part of the design.
 - **Library**: `beacon` and `iron_block` were added to the palette for the tip.
 
 ## Constants (all in `keep_concept.py`)
@@ -73,27 +95,32 @@ is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
 | BASE | 24 | USER |
 | RING | 4 | COUNT (USER: 4-block free ring) |
 | TOTAL_HEIGHT | 100 (spire included) | USER |
-| SETBACK_EVERY | 25 | USER ("about every 25") |
-| SETBACK_STEP | 2 per side | ESTIMATE |
+| SETBACK_EVERY | 24 (tier height) | USER |
+| SETBACK_STEP | 2 per side | USER (approved) |
+| STOREY_H, FLOOR_T, CLEAR_H | 12, 2, 10 | USER |
+| STOREYS_PER_TIER | 2 | COUNT |
 | TIERS, SPIRE_INSET | 3, 6 | COUNT |
 | WALL_T, PILASTER_W, QUOIN_ROWS, BASE_COURSE | 3, 3, 3, 2 | ESTIMATE |
 | SLIT_COLS, SLIT_YS, SLIT_H | (4, 8, 15, 19), (6, 12, 18), 3 | ESTIMATE |
-| MID_WIN_COLS, MID_WIN_UP, MID_WIN_H | (6, 13), (5, 14), 3 | ESTIMATE |
-| TOP_WIN_COLS, TOP_WIN_UP, TOP_WIN_H | ((5, 6), (9, 10)), (6, 15), 4 | ESTIMATE |
+| WIN_W, WIN_H, WIN_SILL, WIN_REACH | 2, 6, 2, 8 | USER |
+| WIN_COLS | middle (5, 13), upper (4, 10) | ESTIMATE |
+| WIN_TIERS | middle and upper | ESTIMATE (slits fit the base) |
 | GATEHOUSE | True | ASSUMPTION (door or gatehouse still open) |
 | GATEHOUSE_W, GATE_TOWER_W, GATE_TOWER_H, GATE_WALL_H | 12, 3, 20, 14 | ESTIMATE |
 | GATE_W, GATE_H, PORTCULLIS_IN, DOORS_IN | 4, 4, 1, 3 | ESTIMATE |
-| SPIRE_DRUM, BELFRY_H | 11, 6 | ESTIMATE |
+| SPIRE_DRUM, BELFRY_H | 14, 8 (were 11, 6) | ESTIMATE |
 | SPIRE_TIP | 4 (iron layer) | COUNT |
 | BEACON | 2 (2 x 2 beacons) | ESTIMATE (USER: a beacon at the tip) |
 | SPIRE_W, PYR_Y, PYR_RINGS, PYR_STEEP | 12, 86, 4, 3 | COUNT |
+| SECTION_Z | 16 (view only) | ESTIMATE |
 
-Open questions: plain door or gatehouse; the setback step (2 per side here);
-whether the 2 x 2 beacon tip is wanted or a single off-centre beacon; window
-pattern and how many floors the tiers hold once interiors are designed.
+Open questions: plain door or gatehouse; whether the 2 x 2 beacon tip is
+wanted or a single off-centre beacon; stairs between storeys and furnishings.
 
 ## Renders
 
 `python -m blockrender scenes/ward-keep/keep_concept.py` writes
 `out/ward_keep_iso.png` (the keep on its plot from the front-left) and
-`out/ward_keep_front.png` (front elevation with a height ruler).
+`out/ward_keep_front.png` (front elevation with a height ruler) and
+`out/ward_keep_section.png` (the back half seen from the front: storey floors
+and levels, and the Gothic windows from inside).
