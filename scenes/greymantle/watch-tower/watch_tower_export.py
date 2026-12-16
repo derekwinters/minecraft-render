@@ -50,7 +50,7 @@ def main(out='out/watch_tower_3d'):
             f'plot: a {K.TOWER_W} x {K.TOWER_W} stone tower (guard room, bunk room, armoury, '
             f'lookout platform with a bell and a signal brazier) in a walled yard. PLOT FRAME: X, Z '
             f'from the plot\'s north-west corner, gate to the north. Walking level Y {WALK_Y}. '
-            'Design proposal: every size is an estimate.')
+            'Design proposal: every size but the plot and the roof posts\' height is an estimate.')
     res = export(w, os.path.join(out, 'watch_tower'), FORMATS,
                  placement=Placement(offset=(PLOT_CORNER[0], WALK_Y, PLOT_CORNER[1])),
                  name='watch_tower', author=AUTHOR, title=title, note=note, quiet=True)

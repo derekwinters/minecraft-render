@@ -37,7 +37,7 @@ Every number is a named constant. Source tags:
     ESTIMATE    a design proposal (change freely; the build re-derives from it)
 Everything here is a design proposal: the user asked for "a watch tower /
 sentry outpost" and gave no sizes, so every size is an ESTIMATE except the
-plot (the style's 16 x 16 plot module).
+plot (the style's 16 x 16 plot module) and the roof posts' height (ROOF_CLEAR).
 """
 import os
 import sys
@@ -86,13 +86,14 @@ SLIT_COLS = {0: (3,), 1: (2, 4), 2: (2, 4)}   # ESTIMATE: slit columns along eac
 OVERHANG = 1            # ESTIMATE: the platform is corbelled out 1 block on every side (9 x 9)
 PARAPET = 2             # ESTIMATE: merlons 2 rows plus a diorite slab coping; crenels 1 row
                         # plus the coping (chest high)
-ROOF_CLEAR = 4          # ESTIMATE: clear rows under the lookout roof (posts y 21..24)
+ROOF_CLEAR = 5          # USER (stated by the user: the posts one log higher than the first
+                        # proposal's 4): clear rows under the lookout roof (posts y 21..25)
 ROOF_W = TOWER_W        # ESTIMATE: the roof covers the walk inside the parapet (7 x 7) on
                         # four corner posts, leaving the parapet and the brazier open to the sky
-ROOF_Y = DECK_Y + ROOF_CLEAR             # COUNT: 25, the eaves row
+ROOF_Y = DECK_Y + ROOF_CLEAR             # COUNT: 26, the eaves row
 ROOF_RINGS = (ROOF_W + 1) // 2           # COUNT: 4 rings, 7, 5, 3, 1 wide, one row each
 FINIAL = 1              # ESTIMATE: a spruce fence finial on the apex
-TOP_Y = ROOF_Y + ROOF_RINGS - 1 + FINIAL  # COUNT: 29, the finial row (its top face at 30)
+TOP_Y = ROOF_Y + ROOF_RINGS - 1 + FINIAL  # COUNT: 30, the finial row (its top face at 31)
 
 # ---------------------------------------------------------------- yard
 YARD_WALL_H = 3         # ESTIMATE: yard wall rows y 0..2 (a cobblestone row, 2 stone rows),
@@ -139,7 +140,7 @@ SECTION_Z = MID         # COUNT (view only): the section and cutaway keep z >= 1
 PLAN_CUT = 3            # ESTIMATE (view only): tower plans cut 3 above each floor, through the slits
 GROUND_CUT = 2          # ESTIMATE (view only): the ground plan is cut at y 2, under the shed and
                         # well roofs
-LOOKOUT_CUT = DECK_Y + ROOF_CLEAR - 1   # COUNT (view only): 24, under the roof's eaves
+LOOKOUT_CUT = DECK_Y + ROOF_CLEAR - 1   # COUNT (view only): 25, under the roof's eaves
 ROSE = {'-z': 'N', '+x': 'E', '+z': 'S', '-x': 'W'}   # ESTIMATE: compass with the export's
                         # placement (rotate 0): the gate faces north; no site chosen yet
 
@@ -437,7 +438,7 @@ def note_for(w):
     return (f'{len(w)} blocks; one {PLOT} x {PLOT} plot. Tower {TOWER_W} x {TOWER_W}, '
             f'{STOREYS} storeys of {STOREY_H} ({STOREY_CLEAR} clear, {FLOOR_T}-thick floors), '
             f'lookout deck y={DECK_Y}, roof finial top y={TOP_Y + 1}. Design proposal: every size '
-            f'is an estimate')
+            f'but the plot and the roof posts\' height is an estimate')
 
 
 def outside_labels():

@@ -9,8 +9,9 @@ deepslate tile roof, spruce and dark oak timber). Materials come from
 folder changes.
 
 This is a **design proposal**: the brief was "a watch tower / sentry outpost"
-with no sizes, so every number except the plot is an estimate, ready to be
-corrected.
+with no sizes, so every number except the plot and the roof posts' height
+(stated by the user: one log higher than first proposed) is an estimate, ready
+to be corrected.
 
 ## Frame
 
@@ -26,7 +27,7 @@ ground.
   left of the plot are the yard. The renders show a gravel strip outside the
   plot for context only.
 - **Tower**: 7 x 7, a 1-thick stone-brick shell (5 x 5 inside each storey),
-  30 tall to the top of the roof finial. Three cobblestone rows at the foot and
+  31 tall to the top of the roof finial. Three cobblestone rows at the foot and
   a battered foot one block out all round (a full cobblestone ring, then a
   ring of cobblestone stairs). Diorite quoins on the corners, every other 2
   rows, and a deepslate-brick band at each floor line.
@@ -52,8 +53,9 @@ ground.
   (1 row and a diorite slab, chest high). The front-left corner is the
   **signal brazier**: a lit campfire on a hay bale (Minecraft makes it a signal
   fire with a tall smoke column). The other three corners carry lantern
-  pinnacles. Four dark oak posts at the corners of the 7 x 7 walk carry a
-  deepslate-tile pyramid roof (rings 7, 5, 3, 1, one row each, eaves at y 25)
+  pinnacles. Four dark oak posts, 5 logs tall (y 21..25), at the corners of the
+  7 x 7 walk carry a deepslate-tile pyramid roof (rings 7, 5, 3, 1, one row
+  each, eaves at y 26)
   with a spruce fence finial; the brazier and the parapet stay open to the
   sky. The **bell** hangs from the roof's underside on the centre line.
 - **Yard**: the wall is a cobblestone row, two stone-brick rows, then merlons
@@ -109,8 +111,8 @@ ground.
 | DOOR_COL | 3 (x 10) | ESTIMATE |
 | SLIT_UP, SLIT_H, SLIT_COLS | 1, 3; one per face (guard room), two per face above | ESTIMATE |
 | OVERHANG, PARAPET | 1 (9 x 9 platform), 2 | ESTIMATE |
-| ROOF_CLEAR, ROOF_W, ROOF_Y, ROOF_RINGS | 4, 7, 25, 4 | ESTIMATE, COUNT |
-| FINIAL, TOP_Y | 1, 29 (top face at 30) | ESTIMATE, COUNT |
+| ROOF_CLEAR, ROOF_W, ROOF_Y, ROOF_RINGS | 5 (posts y 21..25), 7, 26, 4 | USER (one log higher than the first proposal's 4), ESTIMATE, COUNT |
+| FINIAL, TOP_Y | 1, 30 (top face at 31) | ESTIMATE, COUNT |
 | LADDER | (12, 12), on the back wall | ESTIMATE |
 | YARD_WALL_H | 3 rows plus merlons and coping | ESTIMATE |
 | GATE_X, GATE_POST_H | x 9..11, 4 | ESTIMATE |
@@ -118,7 +120,7 @@ ground.
 | SHED, SHED_FRONT_H | x 1..4, z 12..14; 3 | ESTIMATE |
 | TROUGH, WOODPILE, LAMP_POSTS | (1, 9..10); x 14, z 1..4, 2 high; (7, 4), (13, 4) | ESTIMATE |
 | SECTION_Z | 10, the tower's centre line (view only) | COUNT |
-| PLAN_CUT, GROUND_CUT, LOOKOUT_CUT | 3 above each storey floor; y 2; y 24 (view only) | ESTIMATE, COUNT |
+| PLAN_CUT, GROUND_CUT, LOOKOUT_CUT | 3 above each storey floor; y 2; y 25 (view only) | ESTIMATE, COUNT |
 | ROSE | gate faces north (view only, matches the export) | ESTIMATE |
 | WALK_Y, PLOT_CORNER (`watch_tower_export.py`) | 93 (ward walking level), (0, 0) = plot frame | ESTIMATE (no site chosen) |
 
@@ -137,7 +139,7 @@ or a horse in the shed.
 - `watch_tower_plan_ground.png`: the yard and the guard room, cut at y 2;
 - `watch_tower_plan_bunk.png`, `watch_tower_plan_armoury.png`: the bunk room
   and the armoury, cut 3 above their floors through the slits;
-- `watch_tower_plan_lookout.png`: the lookout platform, cut at y 24 under the
+- `watch_tower_plan_lookout.png`: the lookout platform, cut at y 25 under the
   roof;
 - `watch_tower_section.png`: the back half seen from the front, cut on the
   tower's centre line: the floors, the ladder and the bell;
@@ -148,5 +150,5 @@ or a horse in the shed.
 `python scenes/greymantle/watch-tower/watch_tower_export.py [OUT_DIR]` writes,
 in `out/watch_tower_3d/`: `watch_tower.litematic`, `watch_tower.nbt`,
 `watch_tower_viewer.html` (a self-contained browser viewer with a layer
-slider) and `watch_tower_placement.txt` (the paste corner). 1,588 blocks, box
-16 x 34 x 16, paste corner X 0, Y 89, Z 0 in the plot frame (see Decisions).
+slider) and `watch_tower_placement.txt` (the paste corner). 1,592 blocks, box
+16 x 35 x 16, paste corner X 0, Y 89, Z 0 in the plot frame (see Decisions).

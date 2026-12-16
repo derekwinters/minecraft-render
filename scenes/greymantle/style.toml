@@ -466,7 +466,7 @@ readme = "ward-keep/README.md"
 
 # The watch tower: a frontier sentry outpost on one 16 x 16 plot. watch_tower.py
 # renders every view; watch_tower_export.py writes the 3D files. Design proposal:
-# every size is an estimate.
+# every size but the plot and the roof posts' height (stated by the user) is an estimate.
 [[module]]
 id = "watch-tower"
 title = "Watch tower"
