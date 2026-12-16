@@ -118,6 +118,7 @@ block('pale_oak_door', {'lower': lower(T.pale_oak_door), 'upper': upper(T.pale_o
 # --------------------------------------------------------------- gold
 block('gold_block', T.gold_block)
 block('raw_gold_block', T.raw_gold_block)
+block('iron_block', T.iron_block)
 block('gilded_blackstone', T.gilded_blackstone)
 
 # --------------------------------------------------------------- fluid / light
@@ -140,6 +141,7 @@ block('dirt', T.dirt)
 block('stone_bricks', T.stone_bricks)
 block('copper_block', T.copper_block)
 block('shroomlight', T.shroomlight, emissive=0.6, glow=FIRE)
+block('beacon', T.beacon, emissive=0.5, glow=(170, 235, 255))
 
 # --------------------------------------------------------------- blackstone / basalt / misc
 block('blackstone', {'side': T.blackstone, 'top': T.blackstone_top})

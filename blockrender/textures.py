@@ -347,6 +347,28 @@ def gold_block():
     return done(t)
 
 
+def iron_block():
+    rng = rng_for('iron_block')
+    t = bordered((214, 216, 218), rng, edge=-34, inner_hi=16, amp=3)
+    for r in (5, 10):
+        t[r, 2:14, :3] -= 12
+    return done(t)
+
+
+def beacon():
+    """Glassy shell (pale cyan frame) round a bright cyan-white core."""
+    rng = rng_for('beacon')
+    t = solid((150, 214, 222))
+    noise(t, rng, 4)
+    t[0, :, :3] = t[-1, :, :3] = (232, 248, 250)
+    t[:, 0, :3] = t[:, -1, :3] = (232, 248, 250)
+    t[1, 1:15, :3] += 18
+    t[4:12, 4:12, :3] = (70, 92, 104)          # obsidian base glimpsed through the glass
+    t[5:11, 5:11, :3] = (178, 246, 250)        # the core
+    t[6:10, 6:10, :3] = (236, 255, 255)
+    return done(t)
+
+
 def raw_gold_block():
     rng = rng_for('raw_gold')
     t = blobs((214, 158, 40), [(240, 196, 70), (178, 120, 30), (250, 220, 110)], rng, count=14)
