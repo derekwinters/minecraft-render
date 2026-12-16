@@ -64,7 +64,13 @@ The `site` command takes the same values as `--root` and `--renders`.
   `readme` prose, a gallery of its renders with captions, one tab per variant
   (summary, gallery, downloads), a downloads table of its exports (file,
   kind, size) and, when there is a `*_viewer.html` export, the 3D viewer in
-  an iframe with a link to open it full screen.
+  an iframe with a link to open it full screen. The viewer goes where its
+  export is: a module-level viewer under a `## 3D viewer` heading after the
+  downloads, a variant's viewer inside that variant's tab under a
+  **3D viewer (layer by layer)** label (a label, not a heading, so the
+  table of contents does not list it once per tab). The iframe loads lazily,
+  so a viewer in a tab that is hidden at load only loads when its tab is
+  opened, and it fits itself to the tab when shown.
 - S7. **Prose.** A README's first `# heading` is dropped (the page has its own
   title). Relative links in it point at the file in the repository
   (`<repo_url>/blob/main/<blueprint dir>/<link>`) when `repo_url` is set, so

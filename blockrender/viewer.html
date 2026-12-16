@@ -146,9 +146,9 @@ function program(vs, fs) {
 const VS = `
 attribute vec3 aPos; attribute float aFace; attribute vec4 aCol; attribute float aId; attribute float aY; attribute float aCap; attribute float aTile;
 uniform mat4 uMVP; uniform float uMaxY; uniform float uOnly; uniform float uPick; uniform vec3 uBg; uniform float uSel;
-varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT;
+varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT; varying float vG;
 void main() {
-  vP = aPos; vF = aFace; vT = aTile;
+  vP = aPos; vF = aFace; vT = aTile; vG = 0.0;
   if (aY > uMaxY + 0.5 || (aCap > 0.5 && abs(aY - uMaxY) > 0.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vCol = vec4(0.0); return; }
   gl_Position = uMVP * vec4(aPos, 1.0);
   if (uPick > 0.5) {
@@ -161,12 +161,13 @@ void main() {
   vec3 c = aCol.rgb * sh;
   float a = aCol.a;
   if (abs(aId - uSel) < 0.5) c = mix(c, vec3(1.0, 0.85, 0.2), 0.45);
-  if (uOnly > 0.5 && aY < uMaxY - 0.5) { c = mix(c, uBg, 0.78); }
+  // ghost the layers below: the fragment stage fades the final (textured) colour
+  if (uOnly > 0.5 && aY < uMaxY - 0.5) vG = 1.0;
   vCol = vec4(c, a);
 }`;
 // block outlines: darken within a thin band of every whole-block edge on the face
-const FS = `precision highp float; varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT; uniform float uPick;
-uniform sampler2D uAtlas; uniform vec3 uAtlasN;   // tiles per row, rows, 1 when the atlas is loaded
+const FS = `precision highp float; varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT; varying float vG; uniform float uPick;
+uniform vec3 uBg; uniform sampler2D uAtlas; uniform vec3 uAtlasN;   // tiles per row, rows, 1 when the atlas is loaded
 void main() {
   vec4 c = vCol;
   if (uPick < 0.5 && uAtlasN.z > 0.5 && vT > -0.5) {
@@ -184,6 +185,7 @@ void main() {
     vec2 q = vF < 1.5 ? vP.yz : vF < 3.5 ? vP.xz : vP.xy;
     vec2 d = abs(fract(q + 0.5) - 0.5);
     if (min(d.x, d.y) < 0.028) c.rgb *= 0.62;
+    if (vG > 0.5) c.rgb = mix(c.rgb, uBg, 0.78);
   }
   gl_FragColor = c;
 }`;

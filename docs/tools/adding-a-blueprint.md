@@ -34,7 +34,8 @@ per module, the navigation and every image are generated
 
     A `README.md` next to the manifest becomes the overview page's prose; a
     module's `readme` becomes its page's prose. List `*_viewer.html` in a
-    module's `exports` to embed the 3D viewer on its page.
+    module's `exports` to embed the 3D viewer on its page, or in a variant's
+    `exports` to embed that variant's viewer in its tab.
 3. **Check it.** `python -m blockrender.blueprint check` validates every
    manifest and names the file and field of any problem.
 4. **Render and preview.**
