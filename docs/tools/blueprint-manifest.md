@@ -17,7 +17,7 @@ python -m blockrender.blueprint --root DIR check   # another root (tests, fixtur
 Folders in `scenes/` without a `blueprint.toml` are ignored. The repo's
 manifests include `scenes/modular-castle/`, `scenes/cliff-dock/`,
 `scenes/ward-bridge/`, `scenes/stone-arch-bridge/`,
-`scenes/dwarven-bridge/` and the tiny
+`scenes/dwarven-bridge/`, `scenes/ward-keep/` and the tiny
 `scenes/examples/` (the one CI renders on every pull request);
 `python -m blockrender.blueprint list` shows them all.
 
