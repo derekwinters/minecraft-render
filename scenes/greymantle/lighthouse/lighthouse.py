@@ -7,7 +7,7 @@
     out/lighthouse_front.png             front elevation from the sea, with rulers (in-game Y)
     out/lighthouse_plan_entry.png        plan at the entry level: store room, cottage, path
     out/lighthouse_plan_keeper.png       plan at the keeper's room
-    out/lighthouse_plan_lantern.png      plan at the lantern room: lamp, hatch, fence railing on the glass
+    out/lighthouse_plan_lantern.png      plan at the lantern room: lamp, hatch, glass ring
     out/lighthouse_section.png           section through the front row of the stair well
     out/lighthouse_cutaway_tower.png     the tower with a quarter cut away, in 3D: stair and rooms
     out/lighthouse_cutaway_lantern.png   the top of the shaft and the lantern room, cut open
@@ -36,12 +36,12 @@ yfmt = lambda y: f'y{y}'                          # design y == in-game y   # no
 zfmt = lambda z: f'z{z}'                          # noqa: E731
 HEIGHT = K.FINIAL_Y + 1 - TOP
 sub = (f'{info["count"]} blocks; cliff {K.CLIFF_HEIGHT} high, water y={WS}, clifftop y={TOP}; '
-       f'tower {K.BASE_W} wide tapering to {K.SHAFT_W}, lantern {K.LANTERN_W} with a fence railing on the glass, '
+       f'tower {K.BASE_W} wide tapering to {K.SHAFT_W}, lantern {K.LANTERN_W} (bare glass), '
        f'top y={K.FINIAL_Y + 1} ({HEIGHT} above the clifftop); all sizes ESTIMATE')
 DOOR = K.face_cell(K.DOOR_SIDE, TOP)               # tower door (x, z)
 LAD = K.LADDER                                     # ladder / hatch cell
 CZ = (K.COT_Z0 + K.COT_Z1) // 2
-RX = K.RAIL_W // 2                                 # fence railing half width
+RX = K.BASE_W // 2                                 # view clip half width: the stage-1 radius
 first = next(h for h in hx if h[3] == 'tread')
 arrive = hx[-1]                                    # top landing under the ladder
 
@@ -79,7 +79,6 @@ def main():
                L(f'Stepped deepslate-tile cap, finial (top y={K.FINIAL_Y + 1})', (TX, K.FINIAL_Y + 0.5, TZ), 'left'),
                L(f'Lantern room: {K.LANTERN_W}-wide ring of glass panes, sea-lantern lamp',
                  (TX - 2, FL + 2, TZ + 0.5), 'left'),
-               L('Spruce-fence railing clinging to the glass, no walkway', (TX - RX + 0.5, FL + 0.7, TZ + 0.5), 'left'),
                L('Deepslate-brick sill: the shaft runs straight into the lantern', (TX - 2, K.SILL_Y + 0.5, TZ + 0.5), 'left'),
                L(f'Upper shaft {K.SHAFT_W} wide: only the stair inside', (TX - 2, 89, TZ + 0.5), 'left'),
                L('Polished-diorite band', (TX - 2, K.BAND_3 + 0.5, TZ + 0.5), 'left'),
@@ -98,7 +97,7 @@ def main():
            labels=[
                L('Finial', (TX + 1, K.FINIAL_Y + 0.5, TZ + 1), 'right'),
                L('Lantern glass, no door (reached by the inside ladder)', (TX + 0.5, FL + 2.5, TZ + 2.5), 'right'),
-               L('Fence railing on the glass', (TX - 1.5, FL + 0.7, TZ + RX + 0.5), 'right'),
+               L('Deepslate-brick sill under the glass', (TX - 0.5, K.SILL_Y + 0.5, TZ + 3), 'right'),
                L('Slit windows on every face', (TX + 0.5, 90, TZ + 3), 'right'),
                L('Watch room', (TX + 0.5, FW + 2, TZ + 4), 'right'),
                L("Keeper's room", (TX + 0.5, FK + 2, TZ + 4), 'right'),
@@ -116,7 +115,6 @@ def main():
                L(f'Finial y={K.FINIAL_Y}', (TX + 0.5, K.FINIAL_Y + 0.5, TZ - 1), 'left'),
                L(f'Roof y {K.ROOF_Y}..{K.FINIAL_Y - 1}', (TX - 2, K.ROOF_Y + 0.5, TZ - 3), 'left'),
                L(f'Lantern glass y {FL}..{K.ROOF_Y - 1}, lamp on the newel', (TX - 1.5, FL + 2, TZ - 3), 'left'),
-               L(f'Fence railing y={FL}, hung on the glass', (TX - RX + 0.5, FL + 0.7, TZ), 'left'),
                L(f'Sill y={K.SILL_Y}, lantern floor inside', (TX - 2, K.SILL_Y + 0.5, TZ), 'left'),
                L(f'Band y={K.BAND_3}', (TX - 2, K.BAND_3 + 0.5, TZ), 'left'),
                L(f'Setback ledge y={K.LEDGE_Y}', (TX - 3, K.LEDGE_Y + 0.5, TZ), 'left'),
@@ -165,14 +163,12 @@ def main():
            ])
     render(w, ortho('top'), f'{OUT}/lighthouse_plan_lantern.png', scale=SC_ROOM, ruler=True, grid=True, style=style,
            clip={'x': (TX - RX - 1, TX + RX + 1), 'z': (TZ - RX - 1, TZ + RX + 1), 'y': (None, FL + 1)},
-           ruler_vfmt=zfmt, title=f'Lantern room plan (cut at y={FL + 2}): lamp, hatch, fence railing on the glass', note=sub,
+           ruler_vfmt=zfmt, title=f'Lantern room plan (cut at y={FL + 2}): lamp, hatch, glass ring', note=sub,
            labels=[
                L('Sea-lantern lamp on the newel', (TX + 0.5, FL + 2, TZ + 0.5), 'left'),
                L(f'Hatch: ladder up from the top landing (y={K.STAIR_TOP})', (LAD[0] + 0.5, K.SILL_Y + 1, LAD[1] + 0.5), 'left'),
                L(f'Polished-deepslate floor y={K.SILL_Y}', (TX + 1.5, FL, TZ - 0.5), 'right'),
-               L(f'Glass panes, {K.LANTERN_W} wide ring', (TX - 2 + 0.5, FL + 2, TZ + 1.5), 'left'),
-               L(f'Spruce-fence railing, {K.RAIL_W} wide, right against the glass', (TX + 2.5, FL + 1, TZ - 2.5), 'right'),
-               L('No deck under the fences: they hang free', (TX + RX + 0.5, FL + 1, TZ + 1.5), 'right'),
+               L(f'Glass panes, {K.LANTERN_W} wide ring, nothing outside it', (TX - 2 + 0.5, FL + 2, TZ + 1.5), 'left'),
            ])
     # --- section and cutaways -------------------------------------------------
     front_treads = [h for h in hx if h[3] == 'tread' and h[2] == TZ - 1]
@@ -194,7 +190,7 @@ def main():
                L(f"Keeper's room, y={FK}", (TX - 2, FK + 1, TZ), 'left'),
                L(f'Store room, y={FS}', (TX - 2, FS + 1, TZ), 'left'),
                L('Lamp: sea lanterns on a diorite pedestal', (TX + 0.5, FL + 2, TZ - 1), 'right'),
-               L(f'Fence railing y={FL}, hanging free on the glass', (TX + RX + 0.5, FL + 0.6, TZ - 1), 'right'),
+               L(f'Lantern glass y {FL}..{K.ROOF_Y - 1}, no walkway or railing', (TX + 2.5, FL + 3, TZ - 1), 'right'),
                L(f'Tread y={ft[1]} (polished-andesite stairs)', (ft[0] + 0.5, ft[1] + 0.5, TZ - 1), 'right'),
                L(f'Corner landing y={fl[1]} (polished andesite)', (fl[0] + 0.5, fl[1] + 0.5, TZ - 1), 'right'),
                L('Newel (deepslate bricks) behind the stair', (TX + 0.5, FK + 2.5, TZ - 1), 'right'),
@@ -213,7 +209,7 @@ def main():
                L('Newel stair winding up round the newel', (TX, 82, TZ), 'right'),
                L('Treads facing the way up, landings on the corners', (TX + 1, 77, TZ), 'right'),
                L(f'First tread y={first[1]}', (first[0] + 0.5, first[1] + 0.5, first[2] + 0.5), 'right'),
-               L('Fence railing on the lantern glass', (TX + RX + 0.5, FL + 0.7, TZ + 0.5), 'right'),
+               L('Lantern glass on the deepslate-brick sill', (TX + 2.5, FL + 1.5, TZ - 1), 'right'),
            ])
     y_lan = K.STAIR_TOP - 4
     wq = front_cut(w, y_lan)
@@ -231,7 +227,6 @@ def main():
                L('Last treads round the newel', (TX + 1.5, K.STAIR_TOP - 2, TZ - 1), 'right'),
                L('Polished-deepslate lantern floor', (TX - 1, K.SILL_Y + 1, TZ - 0.5), 'left'),
                L('Glass panes', (TX + 2, FL + 3, TZ - 0.5), 'right'),
-               L('Spruce-fence railing on the glass, hanging free', (TX + RX + 0.5, FL + 0.7, TZ - 0.5), 'right'),
                L('Deepslate-brick sill', (TX + 2.5, K.SILL_Y + 0.5, TZ - 1), 'right'),
                L('Upper shaft wall, 5 wide', (TX + 2.5, K.STAIR_TOP + 1, TZ - 1), 'right'),
            ])

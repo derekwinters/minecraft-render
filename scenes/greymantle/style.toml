@@ -495,18 +495,18 @@ readme = "cliff-dock/README.md"
 [[module]]
 id = "lighthouse"
 title = "Lighthouse"
-summary = "A tall, skinny round stone lighthouse (7 wide, 5 above the setback, 38 tall) on a sea-cliff headland: a newel stair and a ladder from the door to a small glass lantern with a sea-lantern lamp, the shaft running straight into it with no gallery and a spruce-fence railing clinging to the glass, and a small keeper's cottage at its foot."
+summary = "A tall, skinny round stone lighthouse (7 wide, 5 above the setback, 38 tall) on a sea-cliff headland: a newel stair and a ladder from the door to a small glass lantern with a sea-lantern lamp, the shaft running straight into it with no gallery and bare glass (no walkway, no railing), and a small keeper's cottage at its foot."
 scene = ["lighthouse/lighthouse.py", "lighthouse/export_lighthouse.py"]
 outputs = [
   { glob = "out/lighthouse_iso_sea.png", caption = "From the sea (front-left): headland, tower and cottage" },
-  { glob = "out/lighthouse_iso_land.png", caption = "From the land (back-right): path, tower door, cottage door, fence railing on the lantern glass" },
+  { glob = "out/lighthouse_iso_land.png", caption = "From the land (back-right): path, tower door, cottage door, the bare lantern glass on its sill" },
   { glob = "out/lighthouse_front.png", caption = "Front elevation from the sea, in-game Y" },
   { glob = "out/lighthouse_plan_entry.png", caption = "Entry level plan: store room, start of the stair, cottage and path" },
   { glob = "out/lighthouse_plan_keeper.png", caption = "Keeper's room plan: bed, chest, table round the open stair well" },
-  { glob = "out/lighthouse_plan_lantern.png", caption = "Lantern room plan: lamp, ladder hatch and the fence railing on the glass" },
+  { glob = "out/lighthouse_plan_lantern.png", caption = "Lantern room plan: lamp, ladder hatch and the glass ring" },
   { glob = "out/lighthouse_section.png", caption = "Section through the front row of the stair well: rooms, treads, landings, newel, ladder" },
   { glob = "out/lighthouse_cutaway_tower.png", caption = "The tower with its front-left quarter cut away: the newel stair through every room" },
-  { glob = "out/lighthouse_cutaway_lantern.png", caption = "Top of the shaft and the lantern room cut open: top landing, ladder, lamp, fence railing" },
+  { glob = "out/lighthouse_cutaway_lantern.png", caption = "Top of the shaft and the lantern room cut open: top landing, ladder, lamp, glass, sill" },
 ]
 hero = "lighthouse_iso_sea.png"
 exports = [

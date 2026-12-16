@@ -12,7 +12,7 @@ shaft is 7 wide at the base and 5 wide above the setback, 38 tall.
 
 Materials come from the 'greymantle' style (scenes/greymantle/styles/
 greymantle.json) through its Roles resolver and the castlekit Canvas / parts.
-Build-specific roles (rock, newel, lamp, rail, ...) are role overrides here;
+Build-specific roles (rock, newel, lamp, ...) are role overrides here;
 nothing in castlekit changes.
 
 Every footprint is a Minecraft "circle": an odd-width square with its corners
@@ -30,8 +30,7 @@ The tower:
     sill     deepslate-brick row at y 99 under the glass (the lantern floor
              inside): the shaft runs straight up into the lantern, no gallery
     lantern  5-wide circle of glass panes, y 100..103, sea-lantern lamp on
-             the newel; a spruce-fence railing rings the glass at y 100, in
-             the cells right outside it, with no deck under it
+             the newel; nothing outside the glass (no walkway, no railing)
     roof     slim stepped deepslate-tile cap 5, 3, 1 wide, y 104..106;
              finial y 107, top y 108 (38 above the clifftop)
 The climb: a newel stair in a 3 x 3 well round a solid centre column. In
@@ -82,8 +81,6 @@ BASE_W, BASE_CH = 7, 2       # ESTIMATE: stage 1 circle width / corner cut (rows
 SHAFT_W, SHAFT_CH = 5, 1     # ESTIMATE: stage 2 circle width / corner cut (rows 3-5-5-5-3): the taper
 SKIRT_W, SKIRT_CH = 9, 3     # ESTIMATE: plinth skirt of cobblestone stairs round the base
 LANTERN_W, LANTERN_CH = 5, 1    # ESTIMATE: lantern glass circle (3 x 3 inside), as the shaft
-RAIL_W, RAIL_CH = 7, 1          # ESTIMATE: fence railing circle: the cells right outside the glass, a
-                                # closed ring (corner cut 1, so the diagonals join up and no post stands alone)
 ROOF_STAGES = ((5, 1), (3, 0), (1, 0))   # ESTIMATE: slim cap, roof circles one row each, no overhang
 
 # ---------------------------------------------------------------- tower heights (walking levels)
@@ -101,7 +98,6 @@ BAND_1 = F_WATCH - 1    # COUNT: deepslate-brick band = 79, at the watch-room fl
 BAND_2 = SETBACK_Y - 1  # COUNT: polished-diorite band = 84, the top row of stage 1
 BAND_3 = 92             # ESTIMATE: polished-diorite band half way up stage 2
 LEDGE_Y = SETBACK_Y     # COUNT: setback ledge stairs = 85
-RAIL_ROWS = (F_LANTERN,)   # ESTIMATE: fence railing rows on the glass: one row, at the bottom pane (y 100)
 LANTERN_ROWS = 4        # ESTIMATE: glass rows y 100..103
 ROOF_Y = F_LANTERN + LANTERN_ROWS   # COUNT: first roof row = 104
 LAMP_ROWS = 2           # ESTIMATE: sea lanterns stacked on the pedestal (y 101, 102), chain above
@@ -168,7 +164,6 @@ BASE_IN, SHAFT_IN = BASE - BASE_WALL, SHAFT - SHAFT_WALL
 LANTERN = octagon(LANTERN_W, LANTERN_CH)
 LANTERN_RING = ring4(LANTERN)
 LANTERN_IN = LANTERN - LANTERN_RING
-RAIL = octagon(RAIL_W, RAIL_CH) - LANTERN     # fence railing cells, each touching the glass or the next fence
 WELL = {(TX + dx, TZ + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1)}
 NEWEL = (TX, TZ)
 ROOM = BASE_IN - WELL            # the 12 room cells round the well in stage 1 (= the stage 2 wall)
@@ -246,7 +241,6 @@ def build():
         'soil': 'dirt', 'bed': 'gravel',
         'tread': 'polished_andesite_stairs', 'landing': 'polished_andesite', 'newel': 'deepslate_bricks',
         'room_floor': 'spruce_planks', 'store_floor': 'smooth_stone', 'ladder': 'ladder',
-        'rail': 'spruce_fence',
         'lantern_floor': 'polished_deepslate', 'pedestal': 'polished_diorite',
         'lamp': 'sea_lantern', 'finial': 'deepslate_brick_wall', 'chain': 'chain',
         'barrel': 'barrel', 'chest': 'chest', 'bedding_bed': 'red_bed', 'bookshelf': 'bookshelf',
@@ -306,9 +300,6 @@ def build():
     for x, z in LANTERN_RING:
         for y in range(F_LANTERN, ROOF_Y):
             c.put(x, y, z, 'glass')
-    for y in RAIL_ROWS:                                  # fence railing on the glass, hanging free
-        for x, z in RAIL:
-            c.put(x, y, z, 'rail')
     c.put(TX, F_LANTERN, TZ, 'pedestal')
     for k in range(LAMP_ROWS):
         c.put(TX, F_LANTERN + 1 + k, TZ, 'lamp')

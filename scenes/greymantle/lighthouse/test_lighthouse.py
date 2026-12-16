@@ -2,8 +2,7 @@
 lantern room (newel stair, then the ladder through the hatch), every tread has
 3 clear rows over it, each room can be stepped into from the stair, the lamp
 sits on the newel, the lantern is closed (no door in the glass), nothing rings
-out past the shaft above the setback except the fence railing, which clings to
-the glass, and the tower stays tall and thin (top 34..40 above the clifftop,
+out past the shaft above the setback (no walkway, railing or fences), and the tower stays tall and thin (top 34..40 above the clifftop,
 shaft at most 7 wide).
 
     python -m unittest scenes/greymantle/lighthouse/test_lighthouse.py
@@ -84,33 +83,16 @@ class TestLighthouse(unittest.TestCase):
                 self.assertFalse(b.name.endswith('_door'), (x, y, z))
 
     def test_no_ring_past_the_shaft(self):
-        """Above the setback ledge nothing stands outside the 5-wide shaft
-        footprint (no deck, corbels or wall railing) except the fence ring."""
+        """Above the setback ledge nothing at all stands outside the 5-wide
+        shaft footprint: no deck, corbels, railing or fences."""
         near = 6
         for (x, y, z), b in W.blocks.items():
             if y <= K.LEDGE_Y or abs(x - K.TX) > near or abs(z - K.TZ) > near:
                 continue
-            if (x, z) in K.SHAFT:
-                continue
-            self.assertIn(y, K.RAIL_ROWS, (x, y, z, b))
-            self.assertIn((x, z), K.RAIL, (x, y, z, b))
-            self.assertTrue(b.name.endswith('_fence'), (x, y, z, b))
-            self.assertIsNone(W.get(x, y - 1, z), f'no deck under the fence at {(x, y, z)}')
-
-    def test_fences_cling_to_the_glass(self):
-        for y in K.RAIL_ROWS:
-            for x, z in K.RAIL:
-                self.assertTrue(W.get(x, y, z).name.endswith('_fence'))
-                n = [W.get(x + dx, y, z + dz) for dx, dz in K.N4]
-                # each fence touches the glass, or is a corner piece between two fences
-                # that do (a closed ring: no post stands alone on a diagonal)
-                glass = [(x + dx, z + dz) for dx, dz in K.N4 if (x + dx, z + dz) in K.LANTERN_RING]
-                fences = [b for b in n if b is not None and b.name.endswith('_fence')]
-                self.assertTrue(glass or len(fences) == 2, (x, y, z))
-                self.assertGreaterEqual(len(fences), 1, (x, y, z))
-                # and is no more than one cell out from the glass ring (diagonal counts)
-                self.assertTrue(any(max(abs(x - gx), abs(z - gz)) == 1 for gx, gz in K.LANTERN_RING), (x, z))
-
+            self.assertIn((x, z), K.SHAFT, (x, y, z, b))
+        for y in range(K.F_LANTERN, K.ROOF_Y):
+            for (x, z), b in ((p, W.get(p[0], y, p[1])) for p in K.SHAFT):
+                self.assertFalse(b is not None and b.name.endswith('_fence'), (x, y, z))
 
 if __name__ == '__main__':
     unittest.main()
