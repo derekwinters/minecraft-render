@@ -13,9 +13,11 @@ stalls (floor at loft_y) with a hay door in the -x gable. Inside, from x0:
 a tack bay (tack_width wide: door, ladder to the loft, armour stand, chest),
 a plank partition, then `stalls` stalls stall_width wide with timber-fence
 dividers, hay and a water trough at the back, a window each.
-Paddock: fence on the front (z = paddock.z0) and the -x side with a gate onto
-the lane (the curtain closes the +x side), grazed ground, a trough of
-cauldrons, a covered hay rack on the front fence, shade trees and horses.
+Paddock: fence on the front (z = paddock.z0) and the -x side with a 2-wide
+gate onto the lane (the curtain closes the +x side): in the -x fence at
+paddock.gate_z, or with paddock.gate_side "-z" in the front fence at
+paddock.gate_x; grazed ground, a trough of cauldrons, a covered hay rack
+inside the front fence, shade trees and horses.
 """
 from .. import parts as P
 
@@ -120,13 +122,17 @@ def build(c, m, p):
     c.put(x0, loft + 3, hz, 'feature')
     # ---- the paddock
     pz0, pz1 = pd['z0'], z0 - 1
-    gates = set(pd['gate_z'])
+    front = pd.get('gate_side', '-x') == '-z'             # gate in the front fence, else the -x one
+    gates = set(pd['gate_x'] if front else pd['gate_z'])
     P.fence(c, [(x0, z) for z in range(pz0, pz1 + 1)], g, 'fence',
-            gates={(x0, z): '+x' for z in gates}, gate_role='fence_gate')
-    P.fence(c, [(x, pz0) for x in range(x0 + 1, x1 + 1)], g, 'fence')
-    for z in (min(gates) - 1, max(gates) + 1):
-        c.put(x0, g + 1, z, 'lantern')
+            gates={} if front else {(x0, z): '+x' for z in gates}, gate_role='fence_gate')
+    P.fence(c, [(x, pz0) for x in range(x0 + 1, x1 + 1)], g, 'fence',
+            gates={(x, pz0): '+z' for x in gates} if front else {}, gate_role='fence_gate')
+    for k in (min(gates) - 1, max(gates) + 1):            # lanterns on the gate posts
+        c.put(*((k, g + 1, pz0) if front else (x0, g + 1, k)), 'lantern')
     c.put(x0, g + 1, pz0, 'lantern')
+    gate_at = ((min(gates) + 1.0, g + 0.5, pz0) if front     # outer face, between the two gates
+               else (x0 + 0.5, g + 0.5, min(gates) + 1.0))
     for x in range(x0 + 1, x1 + 1):                       # grazed ground, worn by the gates
         for z in range(pz0 + 1, pz1 + 1):
             if z >= pz1 - 1 or (x * 7 + z * 3) % pd['worn'] == 0:
@@ -153,5 +159,4 @@ def build(c, m, p):
                  ('Hay loft over the stalls', (x0 + 6.0, loft + 1.0, z0), 'left'),
                  ('Hay door in the gable', (x0, loft + 1.5, hz + 0.5), 'left'),
                  ('Low slate gable', (x0 + 8.0, g + 6.5, z0 + 1.0), 'right'),
-                 ('Paddock gate onto the lane', (x0 + 0.5, g + 0.5, pd['gate_z'][0] + 1.0),
-                  'left')])
+                 ('Paddock gate onto the lane', gate_at, 'left')])

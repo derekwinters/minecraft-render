@@ -105,13 +105,13 @@ exports = ["out/curtain_variants/full/ring_full.litematic", "out/curtain_variant
 [[module]]
 id = "stable"
 title = "Stable and paddock"
-summary = "A 3-stall stable range with a hay loft and an open paddock on plots (0, 0) + (1, 0)."
+summary = "A 3-stall stable range with a hay loft in the north-west corner and an open paddock, its gate on the gate court side, on plots (0, 0) + (1, 0)."
 scene = ["stable_spec.py", { path = "module_export.py", args = ["stable"] }]
 outputs = [
-  { glob = "out/stable_iso_lane.png", caption = "From the south-west, over the lane" },
-  { glob = "out/stable_iso_court.png", caption = "From the south-east: back wall and hay-door gable" },
+  { glob = "out/stable_iso_lane.png", caption = "From the south lane (south-west): hay-door gable and back wall" },
+  { glob = "out/stable_iso_court.png", caption = "From the gate court side (south-east): paddock gate and stall fronts" },
   { glob = "out/stable_plan.png", caption = "Plan, roof and loft off" },
-  { glob = "out/stable_context.png", caption = "The row in the ward" },
+  { glob = "out/stable_context.png", caption = "The row in the ward, from the south-east" },
 ]
 exports = [
   "out/stable_3d/stable.litematic",
