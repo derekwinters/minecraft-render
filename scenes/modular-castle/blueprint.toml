@@ -329,7 +329,7 @@ readme = "food_farm.md"
 [[module]]
 id = "cottage"
 title = "Farmhouse cottage"
-summary = "A two-storey dormer cottage with a golem storage vault under the plot, in two approved finishes, plot (3, 2)."
+summary = "A two-storey dormer cottage with a golem storage vault under the plot, in two approved finishes, plot (3, 2). Each finish's tab has a 3D viewer to build it layer by layer, from the vault up."
 scene = ["farmhouse_ranch/cottage_views.py", "farmhouse_ranch/cottage_export.py", "ward_scene.py"]
 outputs = [
   { glob = "out/ward_farmhouse_iso.png", caption = "On its ward plot (3, 2), white pale-oak finish, with the storage cellar" },
@@ -340,7 +340,7 @@ outputs = [
 [[module.variants]]
 id = "spruce"
 title = "Spruce"
-summary = "The original cottage in spruce."
+summary = "The original cottage in spruce. Build it layer by layer in the 3D viewer below the downloads: the slider starts at the storage vault's floor slab and climbs through the basement, main floor and upper floor to the ridge."
 outputs = [
   "out/cottage_kit_base_iso_front.png",
   "out/cottage_kit_base_iso_rear.png",
@@ -366,7 +366,7 @@ exports = [
 [[module.variants]]
 id = "white-pale-oak"
 title = "White pale oak"
-summary = "The white pale-oak farmhouse finish."
+summary = "The white pale-oak farmhouse finish. Build it layer by layer in the 3D viewer below the downloads: the slider starts at the storage vault's floor slab and climbs through the basement, main floor and upper floor to the ridge."
 outputs = [
   "out/cottage_kit_a_iso_front.png",
   "out/cottage_kit_a_iso_rear.png",
