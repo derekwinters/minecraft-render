@@ -13,7 +13,7 @@ an ESTIMATE (design proposal) unless tagged otherwise.
 Palette (PROPOSAL), taken from the modular castle's warm timber buildings:
     spruce planks deck, gable infill     the spruce cottage (cottage_palettes 'base')
     spruce fence sides                   the spruce cottage's planks, as an open railing
-    stripped spruce log posts and sills  the logging hut (frame_post / frame_plate)
+    stripped spruce log posts, base logs the logging hut (frame_post / frame_plate)
     dark oak log plate, sills, ties      the logging hut (timber)
     dark oak stairs and planks roof      the logging hut and the spruce cottage (roof)
     cobblestone footing, stone bricks    the farm walls and outbuildings (cobble base row)
@@ -32,10 +32,12 @@ GABLE_OUT = 1         # ESTIMATE: roof hood past each portal
 WATER_DEPTH = 3       # ESTIMATE: water rows (y -3..-1); surface top at y = 0
 BANK_TOP = 3          # ESTIMATE: top of the bank grass (grass blocks at y = 2), 3 above the water
 DECK_Y = 3            # ESTIMATE: deck row; walking level y = 4, one stair up from the bank.
-                      # The two outer deck-edge blocks of this row (z 0 and z DECK_W-1) are the
-                      # sill logs, so the fences and posts sit straight on them; planks z 1..3.
-                      # (middle stringer at y = 2 leaves 2 clear rows over the water for a boat,
-                      # 3 under the sills)
+                      # Planks z 1..3 in this row. The two outer edges (z 0 and z DECK_W-1)
+                      # are a two-log base (user: "the posts should go down one more row, the
+                      # base can be thicker"): the full-length sill log one row lower at
+                      # y = DECK_Y - 1, and in this row the posts standing on it with an upper
+                      # log course between them; the fences sit on that course.
+                      # (sill logs and middle stringer at y = 2 leave 2 clear rows over the water)
 
 # ------------------------------------------------------------------ ends and piers (x)
 ABUT_LEN = 3          # ESTIMATE: stone abutment length under each end of the deck
@@ -47,8 +49,10 @@ SITE_Z = 6            # ESTIMATE: ground and water shown on each side of the dec
 # ------------------------------------------------------------------ blocks (PROPOSAL)
 DECK = 'spruce_planks'
 STRINGER = 'stripped_spruce_log'   # laid along x (axis='x'), like the sills
-SILL = 'stripped_spruce_log'       # deck-edge course: one long horizontal log per truss side,
-                                   # full length, fences and posts directly on it
+SILL = 'stripped_spruce_log'       # bottom base log: one long horizontal log per truss side,
+                                   # full length at y = DECK_Y - 1, the posts stand on it
+BASE_LOG = 'stripped_spruce_log'   # upper base course at y = DECK_Y between the posts (axis x),
+                                   # the fences sit directly on it
 RAIL = 'spruce_fence'              # the sides between the posts (user: fences, not blocks)
 WALL = 'spruce_planks'             # portal gable infill
 POST = 'stripped_spruce_log'
@@ -77,7 +81,9 @@ def _ground(w, xa, xb, z0, z1):
 
 def _abutment(w, xa, xb, face):
     """Stone abutment under one end: cobblestone footing to the water line, stone-brick
-    courses above to the deck seat; slab caps on the wings beside the deck."""
+    courses above to the deck seat (y = DECK_Y - 1, flush with the bank grass, with the
+    sill logs set into its top so they bear on stone); slab caps on the wings beside the
+    deck."""
     z0, z1 = -ABUT_WING, DECK_W - 1 + ABUT_WING
     bot = -WATER_DEPTH - 1
     w.fill(xa, bot, z0, xb, 0, z1, FOOTING)
@@ -91,33 +97,37 @@ def _abutment(w, xa, xb, face):
 
 def _pier(w, px):
     """Pier px..px+PIER_W-1: cobblestone from the river bed to the water line with a
-    cutwater nose upstream (+z), stone bricks to y 1, a dark-oak cap beam across."""
+    cutwater nose on both faces, one stone-brick course at y 0, a dark-oak cap beam across
+    at y = DECK_Y - 2 = 1 under the sill logs and stringer."""
     z0, z1 = -ABUT_WING, DECK_W - 1 + ABUT_WING
     bot = -WATER_DEPTH - 1
     xe = px + PIER_W - 1
     mid = px + PIER_W // 2
-    w.fill(px, bot, z0, xe, 0, z1, FOOTING)
-    w.fill(px, 1, z0, xe, DECK_Y - 2, z1, ABUTMENT)
+    cap = DECK_Y - 2
+    w.fill(px, bot, z0, xe, -1, z1, FOOTING)
+    w.fill(px, 0, z0, xe, cap - 1, z1, ABUTMENT)
     for nz, face in ((z1 + 1, '-z'), (z0 - 1, '+z')):     # cutwater noses, both sides
-        w.fill(mid, bot, nz, mid, 0, nz, FOOTING)
-        w.put(mid, 1, nz, STEP, facing=face)
-    w.fill(px, DECK_Y - 1, z0, xe, DECK_Y - 1, z1, PIER_CAP)
+        w.fill(mid, bot, nz, mid, -1, nz, FOOTING)
+        w.put(mid, 0, nz, STEP, facing=face)
+    w.fill(px, cap, z0, xe, cap, z1, PIER_CAP)
 
 
 def _truss_side(w, x0, x1, z):
-    """One truss side at row z: a horizontal stripped-spruce sill log the full length as
-    the deck-edge course (it replaces the edge planks), posts every POST_EVERY standing
-    straight on the sill, a spruce-fence railing between the posts also directly on the
-    sill (no block between), an open window row braced by upside-down stairs at each
-    post, the top plate."""
+    """One truss side at row z on a two-log base: a horizontal stripped-spruce sill log
+    the full length one row under the deck (y = DECK_Y - 1); posts every POST_EVERY
+    dropping into the deck row and standing straight on the sill; an upper course of
+    horizontal logs between the posts in the deck row (it replaces the edge planks); a
+    spruce-fence railing between the posts directly on that course; an open window row
+    braced by upside-down stairs at each post; the top plate."""
     y0 = DECK_Y + 1
-    w.fill(x0, DECK_Y, z, x1, DECK_Y, z, SILL, axis='x')   # sill log = deck edge
+    w.fill(x0, DECK_Y - 1, z, x1, DECK_Y - 1, z, SILL, axis='x')   # bottom base log
     for x in range(x0, x1 + 1):
         w.put(x, y0 + WALL_H - 1, z, PLATE)           # top plate
         if (x - x0) % POST_EVERY == 0:
-            w.fill(x, y0, z, x, y0 + WALL_H - 2, z, POST)        # post on the sill
+            w.fill(x, DECK_Y, z, x, y0 + WALL_H - 2, z, POST)    # post on the sill log
             continue
-        w.put(x, y0, z, RAIL)                         # fence railing between posts
+        w.put(x, DECK_Y, z, BASE_LOG, axis='x')       # upper base course between posts
+        w.put(x, y0, z, RAIL)                         # fence railing on the upper course
         k = (x - x0) % POST_EVERY
         if k == 1:
             w.put(x, y0 + 2, z, BRACE, facing='-x', half='top')
@@ -189,11 +199,11 @@ def build(w, x0, clear, piers=0, over='water'):
             _pier(w, px)
             pier_xs.append(px)
     z = DECK_W // 2                           # middle stringer over the open span
-    for x in range(wa, wb + 1):               # (the two edges are the sill logs, in the deck row)
+    for x in range(wa, wb + 1):               # (beside the two sill logs, same row)
         if w.get(x, DECK_Y - 1, z) is None:
             w.put(x, DECK_Y - 1, z, STRINGER, axis='x')
 
-    # ---- deck planks between the sills, truss sides (sill logs at the deck edges), portals, roof
+    # ---- deck planks between the truss sides (two-log base at each edge), portals, roof
     w.fill(x0, DECK_Y, 1, x1, DECK_Y, DECK_W - 2, DECK)
     _truss_side(w, x0, x1, 0)
     _truss_side(w, x0, x1, DECK_W - 1)

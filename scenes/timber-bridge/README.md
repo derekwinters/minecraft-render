@@ -25,19 +25,21 @@ x runs along the bridge, y is up, z runs across the deck (z = 0 is the front tru
 river or gully runs along z.
 
 - Water surface at y = 0 (3 deep, gravel bed); bank grass top at y = 3.
-- Deck row at y = 3 (planks inside, the sill logs at the two edges), so the walking level
-  (y = 4) is **one stone stair** up from the bank.
-- The sill logs at y = 3 leave **3 clear rows** over the water at the sides; the middle
-  stringer at y = 2 leaves 2.
+- Deck row at y = 3 (planks inside, the upper base course and post feet at the two edges),
+  so the walking level (y = 4) is **one stone stair** up from the bank.
+- The sill logs and the middle stringer at y = 2 leave **2 clear rows** over the water.
 
 ## Cross-section and timber
 
-- **Deck 5 wide** (z 0..4), **3 clear inside**: the two outer deck-edge blocks are a
-  horizontal stripped-spruce **sill log** on each truss side, running the full length of the
-  bridge (one long log laid along the bridge, resting on the abutments and pier caps), with
-  3 rows of spruce planks between them on a middle stringer log over the open span.
-- **Truss sides**: seen from outside, the side reads bottom to top as the sill log, then
-  the fences and posts standing **directly on it** (no plank row or other block between).
+- **Deck 5 wide** (z 0..4), **3 clear inside**: 3 rows of spruce planks at y = 3 on a
+  middle stringer log (y = 2) over the open span, between the two truss sides.
+- **Two-log base** on each truss side, all horizontal stripped spruce laid along the
+  bridge: the bottom **sill log** at y = 2 runs continuously the full length (resting on
+  the abutments and pier caps), and the **posts drop one row** to y = 3 to stand directly
+  on it, with an **upper log course** at y = 3 filling between the posts. The base reads
+  two logs thick with the post feet set into the upper course.
+- **Truss sides**: seen from outside, the side reads bottom to top as the two-log base,
+  then the fences standing **directly on the upper log course** (no other block between).
   A stripped-spruce post every 4 blocks; **spruce fences** between the posts at railing
   height (an open railing, no solid knee wall); an open window row
   with upside-down spruce stairs as knee braces at each post (arched openings), and a
@@ -53,10 +55,12 @@ river or gully runs along z.
 ## Stone
 
 - **Abutments**: 3 long, 1 wider than the deck on each side; cobblestone footing from the
-  river bed to the water line, stone bricks (a little mossy and cracked) up to the deck
-  seat, stone-brick slab caps on the wings.
-- **Piers** (long span): 3 thick, cobblestone footing and a cutwater nose on both faces,
-  stone bricks above, a dark-oak log cap beam under the sills and stringer.
+  river bed to the water line, stone bricks (a little mossy and cracked) up to y = 2, flush
+  with the bank grass; the sill logs are set into its top course so they bear on stone at
+  y = 1, and stone-brick slab caps on the wings sit beside the upper log course.
+- **Piers** (long span): 3 thick, cobblestone footing and a cutwater nose on both faces to
+  the water line, one stone-brick course at y = 0, and a dark-oak log cap beam at y = 1
+  under the sill logs and stringer (one row lower than before, to carry the lowered sill).
 - **Approach**: one stone-brick stair across the deck width, an oak-fence lantern post each
   side of each portal (the farm's lantern post), a dirt path up to the step.
 
@@ -72,7 +76,7 @@ ends; the long span's piers stand on the ground.
 |---|---|---|
 | Deck, gable infill | spruce planks | spruce cottage |
 | Side railing | spruce fence | spruce cottage (same wood) |
-| Posts, sill logs, stringer | stripped spruce log | logging hut frame posts |
+| Posts, sill and base logs, stringer | stripped spruce log | logging hut frame posts |
 | Plate, ties, lintel, pier caps | dark oak log | logging hut timber |
 | Roof | dark oak stairs, planks, slab | logging hut and spruce cottage roofs |
 | Footing | cobblestone | farm walls and outbuildings |
