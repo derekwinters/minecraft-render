@@ -907,6 +907,22 @@ constants in `dock.py`).
 | Boathouse | 9 x 7 on the clifftop at the stair head: cobble + stone-brick base (3 rows), 2 timber rows, deepslate-tile gable roof (ridge y=79), door facing the stair head, 3-wide loading bay, hoist arm and chain over the cliff edge |
 | Files | renders `out/cliff_dock_*.png`, `cliff_dock.litematic`, `.nbt` tiles, `cliff_dock_viewer.html`, 12810 blocks incl. cliff and water context |
 
+### Lighthouse (`scenes/greymantle/lighthouse/`)
+
+Not part of the castle. A proposal on a sea-cliff headland (the cliff dock's 7-high
+cliff), greymantle style (castlekit roles, Canvas and parts). Every size is an
+ESTIMATE (see `scenes/greymantle/lighthouse/README.md` and the tagged constants in
+`lighthouse_kit.py`).
+
+| Item | Value |
+|---|---|
+| Site | water surface y=63 (parameter), clifftop y=70; headland x -9..16 out to z -16 from the main face (z 0) |
+| Tower | octagonal: stage 1 11 wide y 70..79 (cobblestone plinth and skirt, diorite band), ledge y 80, stage 2 9 wide y 80..88 (deepslate-brick band y 84), gallery deck 15 wide y 89 on 2 corbel rows with a stone-brick wall railing, glass lantern 7 wide y 90..93, stepped deepslate-tile cap y 94..98, finial y 99 (top 30 above the clifftop) |
+| Floors | store y 70, keeper's room y 75, oil store y 80, watch room y 85, lantern room and gallery y 90 |
+| Stair | newel stair, 3 x 3 well round a solid newel, 4 treads + 4 corner landings per turn, 3 clear rows over every tread, 20 treads from the door level to the lantern floor; lamp (2 sea lanterns) on top of the newel |
+| Cottage | 9 x 7 against the tower's east flat, stone walls, deepslate-tile gable (ridge y 77), chimney over a smoker hearth, door to the land and into the tower |
+| Files | renders `out/lighthouse_*.png`, `lighthouse.litematic`, `lighthouse.nbt`, `lighthouse_viewer.html`, 16840 blocks incl. headland and sea context |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are

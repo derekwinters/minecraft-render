@@ -58,6 +58,9 @@ files (where it has them) in its own frame:
 - **Ward keep**: a 100-block keep tower on a 2 x 2 plot (`ward-keep/`).
 - **Cliff dock**: a dock, cliff stairway and boathouse on a small cliff in
   front of the castle (`cliff-dock/`).
+- **Lighthouse**: a tapering octagonal stone lighthouse with a newel stair, a
+  corbelled gallery and a glass lantern, and a keeper's cottage, on a sea-cliff
+  headland (`lighthouse/`, a proposal; every size an estimate).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak
