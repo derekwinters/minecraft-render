@@ -1,12 +1,12 @@
-"""Render blueprints from their manifests into a site layout with an index.json.
+"""Render styles from their manifests into a site layout with an index.json.
 
     python -m blockrender.tools render --all [--jobs N] [--out DIR] [--keep-going]
-    python -m blockrender.tools render --blueprint SLUG [--module ID ...]
+    python -m blockrender.tools render --style SLUG [--module ID ...]
 
-Each selected scene runs once, in its own process, with the blueprint root as
+Each selected scene runs once, in its own process, with the style root as
 working directory (the `python -m blockrender` contract). After every scene has
 finished, the files each group's `outputs` / `exports` globs matched are copied
-to `<out>/<blueprint>/<group>/` (variants: `<out>/<blueprint>/<module>/<variant>/`)
+to `<out>/<style>/<group>/` (variants: `<out>/<style>/<module>/<variant>/`)
 and described in `<out>/index.json`. Images the scenes wrote that no manifest
 `outputs` glob lists are recorded under `render_check` in index.json (R12); the
 `site-coverage` command fails on them. The specification, with a requirement per
@@ -29,7 +29,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from blockrender import blueprint as B
+from blockrender import style as B
 from blockrender.tools.run_scene import WRITES_ENV
 
 INDEX_SCHEMA = 1
@@ -215,7 +215,7 @@ def is_scratch(path):
 
 def listed_outputs(found, root):
     """Every file under root matched by an `outputs` glob of any render, module or
-    variant of any blueprint (all manifests, whatever was selected)."""
+    variant of any style (all manifests, whatever was selected)."""
     listed = set()
     for b in found:
         for g in b.groups:
@@ -227,11 +227,11 @@ def listed_outputs(found, root):
 
 def render_check(found, scenes, results, fresh, writes, root, selection):
     """The `render_check` entry of index.json (R12): every fresh image that no
-    `outputs` glob lists, with the scenes, blueprints and groups that wrote it."""
+    `outputs` glob lists, with the scenes, styles and groups that wrote it."""
     listed = listed_outputs(found, root)
     images = sorted(p for p in fresh if is_render(p))
     scratch = [p for p in images if is_scratch(p)]
-    owner = {}                     # scene key -> (blueprint slug, [group labels])
+    owner = {}                     # scene key -> (style slug, [group labels])
     for b in found:
         for g in b.groups:
             for s in g.scenes:
@@ -248,7 +248,7 @@ def render_check(found, scenes, results, fresh, writes, root, selection):
                 slugs.append(slug)
             groups += [x for x in gl if x not in groups]
         unlisted.append({'source': p, 'scenes': [scene_label(s) for s in by],
-                         'blueprints': slugs, 'groups': groups})
+                         'styles': slugs, 'groups': groups})
     codes = list(results.values())
     return {'selection': selection,
             'scenes_run': sum(1 for c in codes if c is not None),
@@ -345,9 +345,9 @@ def group_entry(bp, g, status, problems, commit, lib_hash, results_logs, images,
 
 # --------------------------------------------------------------------------- main entry
 
-def render_blueprints(root=None, out=None, blueprints=None, modules=None, jobs=None,
+def render_styles(root=None, out=None, styles=None, modules=None, jobs=None,
                       keep_going=False, clean=False):
-    """Render the selected blueprints (None: all) and groups (None: all) into `out`.
+    """Render the selected styles (None: all) and groups (None: all) into `out`.
     Returns the exit status: 0 ok, 1 failures or missing outputs, 2 usage errors."""
     root = os.path.abspath(root or B.REPO_ROOT)
     out = os.path.abspath(out or os.path.join(root, DEFAULT_OUT))
@@ -359,13 +359,13 @@ def render_blueprints(root=None, out=None, blueprints=None, modules=None, jobs=N
         print(f'{len(e.problems)} manifest problem(s); nothing rendered', file=sys.stderr)
         return 2
     by_slug = {b.slug: b for b in found}
-    if blueprints:
-        unknown = [s for s in blueprints if s not in by_slug]
+    if styles:
+        unknown = [s for s in styles if s not in by_slug]
         if unknown:
-            print(f'unknown blueprint(s): {", ".join(unknown)} '
+            print(f'unknown style(s): {", ".join(unknown)} '
                   f'(known: {", ".join(by_slug) or "none"})', file=sys.stderr)
             return 2
-        chosen = [b for b in found if b.slug in set(blueprints)]
+        chosen = [b for b in found if b.slug in set(styles)]
     else:
         chosen = list(found)
     if modules:
@@ -397,7 +397,7 @@ def render_blueprints(root=None, out=None, blueprints=None, modules=None, jobs=N
     after = snapshot(root)
     fresh = {p for p, m in after.items() if before.get(p) != m}
     check = render_check(found, scenes, results, fresh, writes, root,
-                         'partial' if (blueprints or modules) else 'all')
+                         'partial' if (styles or modules) else 'all')
 
     commit, dirty = git_state(root)
     lib_hash = library_hash()
@@ -454,7 +454,7 @@ def render_blueprints(root=None, out=None, blueprints=None, modules=None, jobs=N
         try:
             with open(ipath) as f:
                 prev = json.load(f)
-            for pb in prev.get('blueprints', []):
+            for pb in prev.get('styles', []):
                 for pg in pb.get('renders', []) + pb.get('modules', []):
                     old[(pb['slug'], pg['id'])] = pg
         except (OSError, ValueError, KeyError, TypeError):
@@ -511,7 +511,7 @@ def render_blueprints(root=None, out=None, blueprints=None, modules=None, jobs=N
                             'glob lists it, so it is not on the docs site')
     index = {'schema': INDEX_SCHEMA, 'commit': commit, 'dirty': dirty,
              'blockrender_hash': lib_hash, 'warnings': col.warnings,
-             'render_check': check, 'blueprints': index_bps}
+             'render_check': check, 'styles': index_bps}
     with open(ipath, 'w') as f:
         json.dump(index, f, indent=2)
         f.write('\n')
@@ -551,11 +551,11 @@ def render_blueprints(root=None, out=None, blueprints=None, modules=None, jobs=N
 def main(argv=None):
     ap = argparse.ArgumentParser(
         prog='python -m blockrender.tools render',
-        description='Render blueprints from their manifests into <out>/<blueprint>/<group>/ '
+        description='Render styles from their manifests into <out>/<style>/<group>/ '
                     'with an index.json (docs/tools/render-cli.md).')
-    ap.add_argument('--all', action='store_true', help='render every blueprint')
-    ap.add_argument('--blueprint', action='append', metavar='SLUG',
-                    help='render this blueprint (repeatable)')
+    ap.add_argument('--all', action='store_true', help='render every style')
+    ap.add_argument('--style', action='append', metavar='SLUG',
+                    help='render this style (repeatable)')
     ap.add_argument('--module', action='append', metavar='ID',
                     help='only these render or module ids (repeatable)')
     ap.add_argument('--jobs', type=int, default=None, metavar='N',
@@ -572,16 +572,16 @@ def main(argv=None):
         a = ap.parse_args(argv)
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 2
-    if not a.all and not a.blueprint:
-        print('choose --all or --blueprint SLUG', file=sys.stderr)
+    if not a.all and not a.style:
+        print('choose --all or --style SLUG', file=sys.stderr)
         return 2
-    if a.all and a.blueprint:
-        print('use either --all or --blueprint, not both', file=sys.stderr)
+    if a.all and a.style:
+        print('use either --all or --style, not both', file=sys.stderr)
         return 2
     if a.jobs is not None and a.jobs < 1:
         print('--jobs must be at least 1', file=sys.stderr)
         return 2
-    return render_blueprints(root=a.root, out=a.out, blueprints=a.blueprint,
+    return render_styles(root=a.root, out=a.out, styles=a.style,
                              modules=a.module, jobs=a.jobs, keep_going=a.keep_going,
                              clean=a.clean)
 

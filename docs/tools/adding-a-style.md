@@ -1,38 +1,41 @@
-# Adding a blueprint
+# Adding a style
 
-A blueprint appears on this site as soon as its folder has a
-`blueprint.toml`. No docs page is written by hand: the overview page, one page
+A style appears on this site as soon as its folder has a
+`style.toml`. No docs page is written by hand: the style page, one page
 per module, the navigation and every image are generated
 ([Site pages](site-pages.md)).
 
-1. **Make the folder and scenes.** Put the scenes in `scenes/<blueprint>/`
+1. **Make the folder and scenes.** Put the scenes in `scenes/<style>/`
    ([Writing a scene](writing-a-scene.md)). Each scene writes its PNGs, and
    any 3D exports, under `out/`.
-2. **Write the manifest.** Add `scenes/<blueprint>/blueprint.toml` with a
-   title, a one-line summary, at least one `[[render]]` (the full render of
-   the whole design) and a `[[module]]` per building
-   ([Blueprint manifest](blueprint-manifest.md)):
+2. **Write the manifest.** Add `scenes/<style>/style.toml` with a
+   title, a one-line summary, a `[[module]]` per building or structure and,
+   if the style has one, a `[[render]]` per whole-style render (several
+   modules together, such as a layout)
+   ([Style manifest](style-manifest.md)). A new building in an existing
+   style is one more `[[module]]` in that style's manifest, with its scenes
+   in a subfolder of the style:
 
     ```toml
-    title = "Cliff Dock"
-    summary = "A boathouse cut into a cliff face."
+    title = "Harbour Stone"
+    summary = "Quays and boathouses in pale sandstone."
 
     [[render]]
-    id = "site"
-    scene = "cliff_dock.py"
-    outputs = ["out/cliff_dock_*.png"]
+    id = "harbour"
+    scene = "harbour.py"
+    outputs = ["out/harbour_*.png"]
 
     [[module]]
     id = "boathouse"
     title = "Boathouse"
     summary = "The covered dock and its winch room."
-    scene = "export_dock.py"
+    scene = "boathouse/boathouse.py"
     outputs = ["out/boathouse_*.png"]
-    exports = ["out/dock_3d/*.litematic", "out/dock_3d/*.nbt",
-               "out/dock_3d/*_viewer.html"]
+    exports = ["out/boathouse_3d/*.litematic", "out/boathouse_3d/*.nbt",
+               "out/boathouse_3d/*_viewer.html"]
     ```
 
-    A `README.md` next to the manifest becomes the overview page's prose; a
+    A `README.md` next to the manifest becomes the style page's prose; a
     module's `readme` becomes the *Notes* section of its page. List
     `*_viewer.html` in a module's `exports` to embed the 3D viewer on its
     page, or in a variant's `exports` to embed that variant's viewer in its
@@ -40,18 +43,18 @@ per module, the navigation and every image are generated
     ([Module page layout](module-page.md)); a module's images are sorted into
     Views, Plans, Sections and cutaways and Layer-by-layer build by their
     `kind`.
-3. **Check it.** `python -m blockrender.blueprint check` validates every
+3. **Check it.** `python -m blockrender.style check` validates every
    manifest and names the file and field of any problem.
 4. **Render and preview.**
 
     ```
-    python -m blockrender.tools render --blueprint <blueprint>
+    python -m blockrender.tools render --style <style>
     mkdocs serve
     ```
 
     Open every render and check it (clipping, overlapping labels, labels that
-    point at the wrong thing), then open the blueprint's pages.
-5. **List every render.** Every image the blueprint's scenes write under
+    point at the wrong thing), then open the style's pages.
+5. **List every render.** Every image the style's scenes write under
    `out/` must be listed by an `outputs` glob, or it never appears on the
    site, and the pull request check *Docs site includes every render* fails
    and names it. Intermediate images (tiles pasted into a comparison sheet)

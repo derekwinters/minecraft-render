@@ -1,6 +1,6 @@
 """Fixture wood hut in oak and spruce, plus Litematica, structure block and viewer exports (test fixture).
 
-    python -m blockrender tests/fixtures/blueprints/scenes/fixture-tiny/wood_hut.py
+    python -m blockrender tests/fixtures/styles/scenes/fixture-tiny/wood_hut.py
     (the manifest runs it with --all)
 
     out/fixture_wood_hut_<wood>_iso.png   one per wood

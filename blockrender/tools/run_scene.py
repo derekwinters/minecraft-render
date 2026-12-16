@@ -3,7 +3,7 @@
 The same contract as `python -m blockrender <scene.py>` (run as __main__, `out/`
 created in the working directory), plus `sys.argv = [scene, *args]` so a scene
 can take options. The render CLI starts one of these per scene, with the
-blueprint root as working directory.
+style root as working directory.
 
 When BLOCKRENDER_WRITES names a file, the absolute path of every image the scene
 saves through Pillow is appended to it, one per line. The render CLI uses this

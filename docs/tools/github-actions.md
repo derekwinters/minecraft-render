@@ -10,8 +10,8 @@ new workflow, or later another repository, reuses the same steps.
 | Workflow | Runs on | What it does |
 |---|---|---|
 | `ci.yml` | every pull request (any base branch, so stacked PRs too) and pushes to `main` | The pull request gate (below), including a full render and a site preview |
-| `render.yml` | `workflow_call` from another workflow, or by hand (`workflow_dispatch`, Actions tab > Render blueprints > Run workflow) | Checkout, `setup-blockrender`, `render-blueprints`, upload the render folder as an artifact |
-| `docs-deploy.yml` | every push to `main`, or by hand (Actions tab > Deploy docs > Run workflow) | Renders every blueprint, builds this site and publishes it to the `gh-pages` branch ([below](#deploy-workflow-docs-deployyml)) |
+| `render.yml` | `workflow_call` from another workflow, or by hand (`workflow_dispatch`, Actions tab > Render styles > Run workflow) | Checkout, `setup-blockrender`, `render-styles`, upload the render folder as an artifact |
+| `docs-deploy.yml` | every push to `main`, or by hand (Actions tab > Deploy docs > Run workflow) | Renders every style, builds this site and publishes it to the `gh-pages` branch ([below](#deploy-workflow-docs-deployyml)) |
 
 All three run with `permissions: contents: read`; only the deploy's publish
 job gets `contents: write`. `ci.yml` cancels an older run on the same branch
@@ -22,12 +22,12 @@ when a new commit arrives; deploys never cancel each other.
 | Job | Checks |
 |---|---|
 | Unit tests | `python -m unittest discover -s tests` with the docs toolchain installed, so the end-to-end site test runs too |
-| Blueprint manifests | `python -m blockrender.blueprint check` on the repository and on the fixture root |
-| Render smoke test | Calls `render.yml` on the fixture blueprint (`tests/fixtures/blueprints`) and uploads `fixture-renders` |
-| Render every blueprint | Calls `render.yml` on every real blueprint (about two minutes) and uploads `blueprint-renders`, so a scene or library change that breaks any render fails the PR |
-| Docs build (strict) and site preview | Downloads `blueprint-renders`, builds the real site with `--strict` and uploads it as the `site-preview` artifact (kept 7 days) |
-| Docs build from fixture renders | Downloads `fixture-renders` and builds the site from the fixture blueprint and its renders with `--strict` |
-| Docs site includes every render | Downloads `blueprint-renders` and runs `python -m blockrender.tools site-coverage --github`: fails when a scene of a blueprint writes an image under `out/` that no `outputs` glob in its `blueprint.toml` lists (so it would never appear on the site). Each missing render is printed with its scene, blueprint and the fix, annotated on the `blueprint.toml` and listed in the job summary ([Render CLI](render-cli.md#every-render-on-the-site-site-coverage)) |
+| Style manifests | `python -m blockrender.style check` on the repository and on the fixture root |
+| Render smoke test | Calls `render.yml` on the fixture style (`tests/fixtures/styles`) and uploads `fixture-renders` |
+| Render every style | Calls `render.yml` on every real style (about two minutes) and uploads `style-renders`, so a scene or library change that breaks any render fails the PR |
+| Docs build (strict) and site preview | Downloads `style-renders`, builds the real site with `--strict` and uploads it as the `site-preview` artifact (kept 7 days) |
+| Docs build from fixture renders | Downloads `fixture-renders` and builds the site from the fixture style and its renders with `--strict` |
+| Docs site includes every render | Downloads `style-renders` and runs `python -m blockrender.tools site-coverage --github`: fails when a scene of a style writes an image under `out/` that no `outputs` glob in its `style.toml` lists (so it would never appear on the site). Each missing render is printed with its scene, style and the fix, annotated on the `style.toml` and listed in the job summary ([Render CLI](render-cli.md#every-render-on-the-site-site-coverage)) |
 
 The full render and site build run on every pull request, with no path
 filter: they take a few minutes, and a check that is sometimes skipped is
@@ -41,7 +41,7 @@ rather than as files.
 
 ### Deploy workflow (`docs-deploy.yml`)
 
-Every push to `main` re-renders **every** blueprint with the tools on that
+Every push to `main` re-renders **every** style with the tools on that
 commit, builds the site and replaces the published one. There is no path
 filter and no render cache, so an improvement to a render tool, a texture or
 a shape regenerates every picture on the site on the next merge. Renders are
@@ -49,7 +49,7 @@ never committed to `main`.
 
 | Job | Permissions | What it does |
 |---|---|---|
-| Render every blueprint | `contents: read` | `render.yml` with `blueprints: all`, one scene per runner core, `keep-going: false`; uploads `deploy-renders` |
+| Render every style | `contents: read` | `render.yml` with `styles: all`, one scene per runner core, `keep-going: false`; uploads `deploy-renders` |
 | Build site (strict) | `contents: read` | `build-docs` with `--strict` on those renders; uploads `deploy-site` |
 | Publish to gh-pages | `contents: write` | Downloads `deploy-site` and runs `ghp-import --no-jekyll --no-history --force --push --branch gh-pages` as `github-actions[bot]` |
 
@@ -76,8 +76,8 @@ same from a terminal:
 gh workflow run docs-deploy.yml --ref main -f reason="new stone textures"
 ```
 
-To render without publishing (for example a branch, or a few blueprints),
-run **Render blueprints** (`render.yml`) instead and download its artifact.
+To render without publishing (for example a branch, or a few styles),
+run **Render styles** (`render.yml`) instead and download its artifact.
 
 #### GitHub Pages setup
 
@@ -94,10 +94,10 @@ different address than `site_url`; if so, update `site_url`.
 
 ### Render workflow (`render.yml`)
 
-Inputs mirror the `render-blueprints` action: `blueprints` (`all`),
+Inputs mirror the `render-styles` action: `styles` (`all`),
 `modules`, `root` (`.`), `out` (`site-renders`), `jobs`, `keep-going`
 (boolean), `fail-on-error` (boolean, `true`), `artifact-name`
-(`blueprint-renders`), `retention-days` (`7`), plus `python-version`
+(`style-renders`), `retention-days` (`7`), plus `python-version`
 (`'3.12'`) and `ref` (empty: the triggering ref). The output folder is always
 cleaned first. Outputs: `status`, `exit-code` and `artifact-name`.
 
@@ -106,7 +106,7 @@ jobs:
   render:
     uses: ./.github/workflows/render.yml
     with:
-      blueprints: modular-castle cliff-dock
+      styles: modular-castle cliff-dock
       keep-going: true
 
   site:
@@ -149,7 +149,7 @@ Python with a pip cache keyed on the files it installs, then
 
 Outputs: `python-version`, `cache-hit`.
 
-### `render-blueprints`
+### `render-styles`
 
 Runs the [Render CLI](render-cli.md). Sets `SOURCE_DATE_EPOCH` to the
 commit time of `HEAD` unless the caller set it, so `.litematic` exports are
@@ -160,7 +160,7 @@ scene logs in `_logs/` can be downloaded; the step fails afterwards when
 
 | Input | Default | Meaning |
 |---|---|---|
-| `blueprints` | `all` | Space-separated blueprint slugs, or `all` |
+| `styles` | `all` | Space-separated style slugs, or `all` |
 | `modules` | `''` | Space-separated render or module ids; empty renders every group |
 | `root` | `.` | Folder that holds `scenes/` |
 | `out` | `site-renders` | Output folder |
@@ -180,7 +180,7 @@ scene logs in `_logs/` can be downloaded; the step fails afterwards when
 
 ### `build-docs`
 
-Runs `mkdocs build`, which generates the Blueprints pages from the manifests
+Runs `mkdocs build`, which generates the Styles pages from the manifests
 and a render folder ([Site pages](site-pages.md)). `renders` and `root` are
 passed as absolute `BLOCKRENDER_RENDERS` and `BLOCKRENDER_SITE_ROOT`.
 Without an `index.json` the pages still build, with a "not rendered yet"
@@ -218,11 +218,11 @@ actionlint
 
 ```
 python -m unittest discover -s tests                          # unit tests
-python -m blockrender.blueprint check                         # every blueprint.toml
-python -m blockrender.tools render --root tests/fixtures/blueprints --all --out /tmp/fixture-renders
-BLOCKRENDER_SITE_ROOT=tests/fixtures/blueprints BLOCKRENDER_RENDERS=/tmp/fixture-renders \
+python -m blockrender.style check                         # every style.toml
+python -m blockrender.tools render --root tests/fixtures/styles --all --out /tmp/fixture-renders
+BLOCKRENDER_SITE_ROOT=tests/fixtures/styles BLOCKRENDER_RENDERS=/tmp/fixture-renders \
     mkdocs build --strict --site-dir /tmp/fixture-site        # site from the fixture
-python -m blockrender.tools render --all                      # every blueprint into site-renders/
+python -m blockrender.tools render --all                      # every style into site-renders/
 python -m blockrender.tools site-coverage                     # every render is on the site
 mkdocs build --strict                                         # the real site
 ```

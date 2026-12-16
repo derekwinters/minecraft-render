@@ -4,7 +4,7 @@
 # parapets (posts, solid; no merlons) stay as switches. Flat or stepped deck, over
 # water or land, short span (shore abutments only) or long span (piers with upstream
 # cutwaters). One scene renders everything; concept renders only, no 3D exports yet.
-# Every size is an ESTIMATE, recorded in arch_kit.py. Spec: docs/tools/blueprint-manifest.md.
+# Every size is an ESTIMATE, recorded in arch_kit.py. Spec: docs/tools/style-manifest.md.
 title = "Stone Arch Bridge"
 summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice), short or long span, flat or stepped deck; round, segmental and lintel arches and posts or solid parapets stay as options."
 order = 30

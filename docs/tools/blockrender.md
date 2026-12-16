@@ -12,7 +12,7 @@ blockrender/   world.py     World and footprint helpers
                shapes.py    block shapes (SHAPES)
                __main__.py  scene runner: python -m blockrender <scene.py>
                export.py  states.py  nbt.py  viewer.html   (see Exports)
-               blueprint.py (blueprint.toml loader)
+               style.py (style.toml loader)
 blockrender/tools/          render CLI
 ```
 

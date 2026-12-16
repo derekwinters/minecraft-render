@@ -3,7 +3,7 @@
 # view; keep_export.py writes the 3D files. The render group shows the keep on
 # its plot from outside; the one module holds the plans, the section, the
 # cutaway and the 3D files. Interior: floors only, no furnishings or stairs yet.
-# Spec: docs/tools/blueprint-manifest.md.
+# Spec: docs/tools/style-manifest.md.
 title = "Ward Keep"
 summary = "A 100-block keep tower in the castle's ward stone style: a 24 x 24 base on a 2 x 2 plot, three 24-tall tiers of two 12-tall storeys with Gothic windows, a spire with a beacon at the tip."
 order = 40

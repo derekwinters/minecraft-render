@@ -1,12 +1,12 @@
 """MkDocs hooks (mkdocs.yml `hooks:`).
 
-The generated blueprints/SUMMARY.md is only the literate-nav navigation
+The generated styles/SUMMARY.md is only the literate-nav navigation
 source; exclude_docs cannot reach it because mkdocs-gen-files adds it after
 exclusion, so mark it excluded here (it is still read for the nav).
 """
 from mkdocs.structure.files import InclusionLevel
 
-NAV_FILES = ('blueprints/SUMMARY.md',)
+NAV_FILES = ('styles/SUMMARY.md',)
 
 
 def on_files(files, config):

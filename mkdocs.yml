@@ -1,5 +1,5 @@
 site_name: Minecraft Render
-site_description: Minecraft blueprints rendered with the blockrender library, and the tools that render them
+site_description: Minecraft build styles rendered with the blockrender library, and the tools that render them
 site_url: https://derekwinters.github.io/minecraft-render/
 repo_url: https://github.com/derekwinters/minecraft-render
 repo_name: minecraft-render
@@ -78,9 +78,9 @@ hooks:
 plugins:
   - search:
       lang: en
-  # Blueprint and module pages are generated at build time from the
-  # blueprint.toml manifests (gen-files writes them, literate-nav turns the
-  # generated blueprints/SUMMARY.md into the Blueprints nav section).
+  # Style and module pages are generated at build time from the
+  # style.toml manifests (gen-files writes them, literate-nav turns the
+  # generated styles/SUMMARY.md into the Styles nav section).
   - gen-files:
       scripts:
         - docs/gen_pages.py
@@ -104,19 +104,19 @@ exclude_docs: |
 
 # inventory.md is the modular castle's working index (plots, paste corners,
 # branches); it stays reachable by URL and search but is not a nav entry
-# until it moves into the Modular Castle blueprint pages.
+# until it moves into its style's pages.
 not_in_nav: |
   /inventory.md
 
 nav:
   - Home: index.md
-  - Blueprints: blueprints/
+  - Styles: styles/
   - Tools:
       - tools/index.md
       - blockrender library: tools/blockrender.md
       - Writing a scene: tools/writing-a-scene.md
-      - Adding a blueprint: tools/adding-a-blueprint.md
-      - Blueprint manifest: tools/blueprint-manifest.md
+      - Adding a style: tools/adding-a-style.md
+      - Style manifest: tools/style-manifest.md
       - Render CLI: tools/render-cli.md
       - Site pages: tools/site-pages.md
       - Module page layout: tools/module-page.md

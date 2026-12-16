@@ -1,32 +1,34 @@
-# Blueprint manifest (`blueprint.toml`)
+# Style manifest (`style.toml`)
 
-Every blueprint is a folder `scenes/<blueprint>/` with a `blueprint.toml`
+Every style is a folder `scenes/<style>/` with a `style.toml`
 manifest. The manifest is the only thing tools, workflows and the docs site
-read to find a blueprint, its full renders and its modules: adding a blueprint
-is "add a folder with a `blueprint.toml`", and adding a module is "add a
+read to find a style, its modules and its whole-style renders: adding a style
+is "add a folder with a `style.toml`", and adding a module is "add a
 `[[module]]` table". This page is the contract; the loader is
-`blockrender/blueprint.py`.
+`blockrender/style.py`.
 
 ```
-python -m blockrender.blueprint list            # blueprints, renders, modules
-python -m blockrender.blueprint list --json     # the loaded manifests as JSON
-python -m blockrender.blueprint check           # validate; exit 1 on any problem
-python -m blockrender.blueprint --root DIR check   # another root (tests, fixtures)
+python -m blockrender.style list            # styles, renders, modules
+python -m blockrender.style list --json     # the loaded manifests as JSON
+python -m blockrender.style check           # validate; exit 1 on any problem
+python -m blockrender.style --root DIR check   # another root (tests, fixtures)
 ```
 
-Folders in `scenes/` without a `blueprint.toml` are ignored. The repo's
+Folders in `scenes/` without a `style.toml` are ignored. The repo's
 manifests include `scenes/modular-castle/`, `scenes/cliff-dock/`,
 `scenes/ward-bridge/`, `scenes/stone-arch-bridge/`,
 `scenes/dwarven-bridge/`, `scenes/ward-keep/` and the tiny
 `scenes/examples/` (the one CI renders on every pull request);
-`python -m blockrender.blueprint list` shows them all.
+`python -m blockrender.style list` shows them all.
 
 ## Words
 
-- **Blueprint**: a complete design, with one or more full renders of the whole
-  thing (layout, ward, site) and its buildings.
-- **Render group** (`[[render]]`): a full render of the whole blueprint.
-- **Module** (`[[module]]`): one building of the blueprint.
+- **Style**: one look and palette (for example greymantle stone or
+  dwarven) and every build made in it. One top-level folder per style.
+- **Module** (`[[module]]`): one building or structure of the style (a
+  gatehouse, a curtain wall, a bridge, a dock).
+- **Render group** (`[[render]]`): an optional whole-style render that shows
+  several modules together, such as a ward layout.
 - **Variant** (`[[module.variants]]`): a material or colour alternative of a
   module.
 - **Root**: the folder that holds `scenes/` (the repo root). Scenes run with
@@ -36,7 +38,7 @@ manifests include `scenes/modular-castle/`, `scenes/cliff-dock/`,
 ## Example
 
 ```toml
-# scenes/modular-castle/blueprint.toml
+# scenes/modular-castle/style.toml
 title = "Modular Castle"
 summary = "A walled ward of standalone 16 x 16 plot modules."
 order = 10
@@ -76,7 +78,7 @@ outputs = ["out/armory_textured_*.png"]
 exports = ["out/armory_3d/textured/armory.litematic"]
 ```
 
-The test fixture `tests/fixtures/blueprints/scenes/fixture-tiny/blueprint.toml`
+The test fixture `tests/fixtures/styles/scenes/fixture-tiny/style.toml`
 uses every field.
 
 ## General rules
@@ -86,12 +88,12 @@ uses every field.
 - R2. Every key not listed on this page is an error, at every level, so a
   typo never passes silently.
 - R3. Every error names the manifest (relative to the root) and the field,
-  for example `scenes/demo/blueprint.toml: module[1].outputs[0]: glob must
+  for example `scenes/demo/style.toml: module[1].outputs[0]: glob must
   start with "out/" ...`. The loader reports every problem of a manifest at
   once, and `check` reports every manifest.
 - R4. An **id** (`slug`, render, module and variant ids) is lowercase letters
   and digits in groups joined by single hyphens: `logging-hut`, `v2`.
-- R5. **Scene and readme paths** are relative to the blueprint folder and must
+- R5. **Scene and readme paths** are relative to the style folder and must
   stay inside it.
 - R6. **Output and export globs** are relative to the root, start with `out/`
   and contain no `..`. They use Python `glob` syntax (`*`, `?`, `[...]`,
@@ -102,7 +104,7 @@ uses every field.
   then); the render tool ([Render CLI](render-cli.md)) reports a declared output
   that matched nothing.
 - R8. **Every render is listed.** Together, the `outputs` globs of a
-  blueprint must match every image its scenes write under `out/`, so every
+  style must match every image its scenes write under `out/`, so every
   render is on the docs site. Intermediate images go under an `out/_<name>/`
   folder (scratch, not renders). The render tool records any image no glob
   lists, and `python -m blockrender.tools site-coverage` (a pull request
@@ -113,24 +115,24 @@ uses every field.
 | Field | Required | Type | Rule |
 |---|---|---|---|
 | `schema` | no | integer | Must be `1` (the default). A future incompatible format bumps it. |
-| `slug` | no | id | The blueprint's URL and output folder name. Defaults to the folder name, which then must be a valid id. Unique across all blueprints. |
+| `slug` | no | id | The style's URL and output folder name. Defaults to the folder name, which then must be a valid id. Unique across all styles. |
 | `title` | yes | string | Display name: nav entry and page title. |
-| `summary` | yes | string | One line, shown on the Blueprints index and under the title. |
+| `summary` | yes | string | One line, shown on the Styles index and under the title. |
 | `order` | no | integer | Nav position; lower first, ties sorted by slug. Default `100`. |
-| `hero` | no | string | The blueprint's headline image: `"<render or module id>/<file name>"`. The id must exist; a plain file name must match the base name of one of that group's output globs; a pattern (`*`, `?`, `[`) is not checked. Default: the first image of the first `[[render]]`. |
-| `readme` | no | path | Hand-written prose for the overview page. Default `README.md` in the blueprint folder if it exists. Must exist when given. |
-| `[[render]]` | yes, one or more | tables | Full renders of the whole blueprint; see below. |
-| `[[module]]` | no | tables | One per building; see below. |
+| `hero` | no | string | The style's headline image: `"<render or module id>/<file name>"`. The id must exist; a plain file name must match the base name of one of that group's output globs; a pattern (`*`, `?`, `[`) is not checked. Default: the first image of the first `[[render]]`, or of the first module when there is no `[[render]]`. |
+| `readme` | no | path | Hand-written prose for the style page. Default `README.md` in the style folder if it exists. Must exist when given. |
+| `[[render]]` | no | tables | Whole-style renders (several modules together, e.g. a layout); see below. |
+| `[[module]]` | no | tables | One per building or structure; see below. A style needs at least one `[[module]]` or `[[render]]`. |
 
 ## `[[render]]` and `[[module]]`
 
 Render groups and modules share these fields. Their ids share one namespace
-within a blueprint, because each becomes the output folder
-`<out-dir>/<blueprint>/<id>/` of the render tool and a page of the site.
+within a style, because each becomes the output folder
+`<out-dir>/<style>/<id>/` of the render tool and a page of the site.
 
 | Field | Render | Module | Type | Rule |
 |---|---|---|---|---|
-| `id` | required | required | id | Unique among the blueprint's renders and modules. |
+| `id` | required | required | id | Unique among the style's renders and modules. |
 | `title` | optional (default: id in title case) | required | string | Page or gallery title. |
 | `summary` | optional | required | string | One line, shown on the module card. |
 | `scene` | required | required | scene or list | What to run; see *Scenes*. |
@@ -149,7 +151,7 @@ within a blueprint, because each becomes the output folder
   where `args` (list of strings) are command-line arguments and `env` (table of
   strings) are extra environment variables.
 
-Rules: the path ends in `.py`, exists, and is inside the blueprint folder. A
+Rules: the path ends in `.py`, exists, and is inside the style folder. A
 scene runs with the root as working directory. The same scene (same path,
 args and env) used by several groups runs once: one scene may render the full
 render and several modules, each group then picking its files with its own
@@ -196,7 +198,7 @@ module's `scene`); it declares only its own files.
 
 | Field | Required | Type | Rule |
 |---|---|---|---|
-| `id` | yes | id | Unique within the module. Output folder `<out-dir>/<blueprint>/<module>/<variant>/`. |
+| `id` | yes | id | Unique within the module. Output folder `<out-dir>/<style>/<module>/<variant>/`. |
 | `title` | yes | string | Shown on the variant's tab or section. |
 | `summary` | no | string | One line. |
 | `outputs` | yes, non-empty | list of outputs | The variant's images. |
@@ -206,16 +208,16 @@ module's `scene`); it declares only its own files.
 ## Python API
 
 ```python
-from blockrender.blueprint import discover, load, ManifestError
+from blockrender.style import discover, load, ManifestError
 
-for bp in discover():                 # every scenes/*/blueprint.toml, by (order, slug)
+for bp in discover():                 # every scenes/*/style.toml, by (order, slug)
     print(bp.slug, bp.title, bp.hero_ref)
     for g in bp.groups:               # renders first, then modules, in file order
         print(g.kind, g.id, [o.glob for o in g.outputs], [v.id for v in g.variants])
     print([s.path for s in bp.scenes()])   # each scene once, paths relative to the root
 ```
 
-All paths in the loaded objects (`Blueprint.path`, `Blueprint.dir`,
-`Blueprint.readme`, `Scene.path`, `Group.readme`) are relative to the root
+All paths in the loaded objects (`BuildStyle.path`, `BuildStyle.dir`,
+`BuildStyle.readme`, `Scene.path`, `Group.readme`) are relative to the root
 with `/` separators. `ManifestError.problems` is a list of
 `(file, field, message)`.

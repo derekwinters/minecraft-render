@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from blockrender.tools import render as R                            # noqa: E402
 from blockrender.tools.__main__ import main as tools_main            # noqa: E402
 
-FIXTURE_ROOT = os.path.join(HERE, 'fixtures', 'blueprints')
+FIXTURE_ROOT = os.path.join(HERE, 'fixtures', 'styles')
 
 
 def run(*argv):
@@ -64,13 +64,13 @@ class FixtureCase(unittest.TestCase):
         with open(os.path.join(out or self.out, 'index.json')) as f:
             return json.load(f)
 
-    def add_blueprint(self, name, manifest, scenes):
+    def add_style(self, name, manifest, scenes):
         d = os.path.join(self.root, 'scenes', name)
         os.makedirs(d, exist_ok=True)
         for fname, body in scenes.items():
             with open(os.path.join(d, fname), 'w') as f:
                 f.write(textwrap.dedent(body))
-        with open(os.path.join(d, 'blueprint.toml'), 'w') as f:
+        with open(os.path.join(d, 'style.toml'), 'w') as f:
             f.write(textwrap.dedent(manifest))
 
 
@@ -126,7 +126,7 @@ class TestFixtureRender(FixtureCase):
         self.assertTrue(self.idx['blockrender_hash'].startswith('sha256:'))
         self.assertEqual(self.idx['blockrender_hash'], R.library_hash())
         self.assertEqual(self.idx['warnings'], [])
-        bp, = self.idx['blueprints']
+        bp, = self.idx['styles']
         self.assertEqual(bp['slug'], 'fixture-tiny')
         self.assertEqual(bp['title'], 'Fixture: tiny yard')
         self.assertEqual(bp['order'], 900)
@@ -136,7 +136,7 @@ class TestFixtureRender(FixtureCase):
         self.assertEqual([g['id'] for g in bp['modules']], ['stone-hut', 'wood-hut'])
 
     def group(self, gid):
-        bp = self.idx['blueprints'][0]
+        bp = self.idx['styles'][0]
         return next(g for g in bp['renders'] + bp['modules'] if g['id'] == gid)
 
     def test_images_and_captions(self):
@@ -199,27 +199,27 @@ class TestSelectionAndErrors(FixtureCase):
         self.assertEqual(code, 2)
         self.assertIn('--all', log)
 
-    def test_unknown_blueprint_or_module(self):
-        self.assertEqual(self.render('--blueprint', 'nope')[0], 2)
+    def test_unknown_style_or_module(self):
+        self.assertEqual(self.render('--style', 'nope')[0], 2)
         self.assertEqual(self.render('--all', '--module', 'nope')[0], 2)
 
     def test_manifest_error_is_usage_error(self):
-        self.add_blueprint('broken', 'title = "x"\n', {})
+        self.add_style('broken', 'title = "x"\n', {})
         code, log = self.render('--all')
         self.assertEqual(code, 2)
-        self.assertIn('scenes/broken/blueprint.toml', log)
+        self.assertIn('scenes/broken/style.toml', log)
 
     def test_module_filter_runs_only_its_scenes(self):
         code, log = self.render('--all', '--module', 'wood-hut')
         self.assertEqual(code, 0, log)
         self.assertEqual(len(os.listdir(os.path.join(self.out, '_logs'))), 1)
-        bp, = self.index()['blueprints']
+        bp, = self.index()['styles']
         self.assertEqual(bp['renders'], [])
         self.assertEqual([g['id'] for g in bp['modules']], ['wood-hut'])
         self.assertFalse(os.path.exists(os.path.join(self.out, 'fixture-tiny', 'yard')))
 
     def test_failing_scene_and_missing_output_reported_per_module(self):
-        self.add_blueprint('demo', '''
+        self.add_style('demo', '''
             title = "Demo"
             summary = "Failure cases."
             [[render]]
@@ -241,9 +241,9 @@ class TestSelectionAndErrors(FixtureCase):
                 ''',
             'bad.py': 'raise SystemExit("boom from bad.py")\n',
         })
-        code, log = self.render('--blueprint', 'demo', '--keep-going', '--jobs', '1')
+        code, log = self.render('--style', 'demo', '--keep-going', '--jobs', '1')
         self.assertEqual(code, 1, log)
-        bp, = self.index()['blueprints']
+        bp, = self.index()['styles']
         full, = bp['renders']
         bad, = bp['modules']
         self.assertEqual(full['status'], 'incomplete')
@@ -256,7 +256,7 @@ class TestSelectionAndErrors(FixtureCase):
             self.assertIn('boom from bad.py', f.read())
 
     def test_stop_on_first_failure_skips_the_rest(self):
-        self.add_blueprint('demo', '''
+        self.add_style('demo', '''
             title = "Demo"
             summary = "Stops early."
             [[render]]
@@ -270,16 +270,16 @@ class TestSelectionAndErrors(FixtureCase):
             scene = "later.py"
             outputs = ["out/demo_later_*.png"]
             ''', {'bad.py': 'raise SystemExit(3)\n', 'later.py': 'open("out/demo_later_x.png", "w").close()\n'})
-        code, log = self.render('--blueprint', 'demo', '--jobs', '1')
+        code, log = self.render('--style', 'demo', '--jobs', '1')
         self.assertEqual(code, 1)
-        bp, = self.index()['blueprints']
+        bp, = self.index()['styles']
         self.assertEqual(bp['renders'][0]['status'], 'failed')
         self.assertEqual(bp['modules'][0]['status'], 'skipped')
         self.assertFalse(os.path.exists(os.path.join(self.root, 'out', 'demo_later_x.png')))
 
     def test_stale_files_are_not_outputs(self):
         os.makedirs(os.path.join(self.root, 'out'), exist_ok=True)
-        self.add_blueprint('demo', '''
+        self.add_style('demo', '''
             title = "Demo"
             summary = "Stale."
             [[render]]
@@ -288,9 +288,9 @@ class TestSelectionAndErrors(FixtureCase):
             outputs = ["out/demo_old_*.png"]
             ''', {'noop.py': 'pass\n'})
         open(os.path.join(self.root, 'out', 'demo_old_iso.png'), 'w').close()
-        code, log = self.render('--blueprint', 'demo')
+        code, log = self.render('--style', 'demo')
         self.assertEqual(code, 1)
-        full = self.index()['blueprints'][0]['renders'][0]
+        full = self.index()['styles'][0]['renders'][0]
         self.assertEqual(full['status'], 'incomplete')
         self.assertEqual(full['images'], [])
         self.assertTrue(any('stale' in w for w in self.index()['warnings']))
@@ -298,7 +298,7 @@ class TestSelectionAndErrors(FixtureCase):
     def test_inherited_out_env_does_not_redirect_scenes(self):
         # Scenes may read OUT (default 'out'); a caller's OUT (the render action
         # used to export OUT=site-renders) must not move their files out of out/.
-        self.add_blueprint('demo', '''
+        self.add_style('demo', '''
             title = "Demo"
             summary = "OUT env."
             [[render]]
@@ -314,7 +314,7 @@ class TestSelectionAndErrors(FixtureCase):
         old = os.environ.get('OUT')
         os.environ['OUT'] = 'elsewhere'
         try:
-            code, log = self.render('--blueprint', 'demo')
+            code, log = self.render('--style', 'demo')
         finally:
             if old is None:
                 del os.environ['OUT']
@@ -322,11 +322,11 @@ class TestSelectionAndErrors(FixtureCase):
                 os.environ['OUT'] = old
         self.assertEqual(code, 0, log)
         self.assertFalse(os.path.exists(os.path.join(self.root, 'elsewhere')))
-        full = self.index()['blueprints'][0]['renders'][0]
+        full = self.index()['styles'][0]['renders'][0]
         self.assertEqual(full['status'], 'ok')
 
     def test_duplicate_claims_warn(self):
-        self.add_blueprint('demo', '''
+        self.add_style('demo', '''
             title = "Demo"
             summary = "Overlapping globs."
             [[render]]
@@ -341,7 +341,7 @@ class TestSelectionAndErrors(FixtureCase):
             outputs = ["out/demo_hut.png"]
             ''', {'a.py': 'open("out/demo_full.png", "w").close()\n',
                   'b.py': 'open("out/demo_hut.png", "w").close()\n'})
-        code, log = self.render('--blueprint', 'demo')
+        code, log = self.render('--style', 'demo')
         self.assertEqual(code, 0, log)
         warns = self.index()['warnings']
         self.assertTrue(any('out/demo_hut.png' in w and 'different scenes' in w
@@ -349,7 +349,7 @@ class TestSelectionAndErrors(FixtureCase):
         self.assertIn('warning', log.lower())
 
     def test_same_base_name_twice_in_a_group_is_a_problem(self):
-        self.add_blueprint('demo', '''
+        self.add_style('demo', '''
             title = "Demo"
             summary = "Name clash."
             [[render]]
@@ -364,9 +364,9 @@ class TestSelectionAndErrors(FixtureCase):
                     os.makedirs(f"out/demo_3d/{d}", exist_ok=True)
                     open(f"out/demo_3d/{d}/notes.txt", "w").close()
                 '''})
-        code, log = self.render('--blueprint', 'demo')
+        code, log = self.render('--style', 'demo')
         self.assertEqual(code, 1, log)
-        full = self.index()['blueprints'][0]['renders'][0]
+        full = self.index()['styles'][0]['renders'][0]
         self.assertTrue(any('notes.txt' in p for p in full['problems']), full['problems'])
 
 
@@ -402,7 +402,7 @@ class TestRenderCheck(FixtureCase):
 
     def setUp(self):
         super().setUp()
-        self.add_blueprint('demo', self.MANIFEST,
+        self.add_style('demo', self.MANIFEST,
                            {'scene.py': self.SCENE, 'other.py': 'pass\n'})
 
     def test_unlisted_image_is_recorded_with_its_scene(self):
@@ -415,7 +415,7 @@ class TestRenderCheck(FixtureCase):
         self.assertEqual(check['unlisted'], [{
             'source': 'out/demo_extra_iso.png',
             'scenes': ['scenes/demo/scene.py'],
-            'blueprints': ['demo'],
+            'styles': ['demo'],
             'groups': ['demo/full'],
         }])
         self.assertEqual(check['scratch'], ['out/_demo_tiles/tile.png'])
@@ -425,7 +425,7 @@ class TestRenderCheck(FixtureCase):
 
     def test_unlisted_does_not_change_the_exit_status(self):
         # Only the site-coverage command fails on unlisted renders (R10 unchanged).
-        code, log = self.render('--blueprint', 'demo', '--module', 'full')
+        code, log = self.render('--style', 'demo', '--module', 'full')
         self.assertEqual(code, 0, log)
         check = self.index()['render_check']
         self.assertEqual(check['selection'], 'partial')
@@ -434,7 +434,7 @@ class TestRenderCheck(FixtureCase):
     def test_inherited_writes_env_is_ignored(self):
         os.environ[R.WRITES_ENV] = os.path.join(self.tmp.name, 'leak.writes')
         try:
-            self.render('--blueprint', 'demo', '--module', 'full')
+            self.render('--style', 'demo', '--module', 'full')
         finally:
             del os.environ[R.WRITES_ENV]
         self.assertFalse(os.path.exists(os.path.join(self.tmp.name, 'leak.writes')))
@@ -465,7 +465,7 @@ class TestDeterminismAndIncremental(FixtureCase):
     def test_partial_render_keeps_other_groups(self):
         self.assertEqual(self.render('--all')[0], 0)
         self.assertEqual(self.render('--all', '--module', 'stone-hut')[0], 0)
-        bp, = self.index()['blueprints']
+        bp, = self.index()['styles']
         self.assertEqual([g['id'] for g in bp['renders']], ['yard'])
         self.assertEqual([g['id'] for g in bp['modules']], ['stone-hut', 'wood-hut'])
         self.assertTrue(os.path.isfile(os.path.join(
@@ -473,14 +473,14 @@ class TestDeterminismAndIncremental(FixtureCase):
 
     def test_removed_group_is_dropped(self):
         self.assertEqual(self.render('--all')[0], 0)
-        p = os.path.join(self.root, 'scenes', 'fixture-tiny', 'blueprint.toml')
+        p = os.path.join(self.root, 'scenes', 'fixture-tiny', 'style.toml')
         with open(p) as f:
             text = f.read()
         head, _, _ = text.partition('[[module]]\nid = "wood-hut"')
         with open(p, 'w') as f:
             f.write(head)
         self.assertEqual(self.render('--all', '--module', 'yard')[0], 0)
-        bp, = self.index()['blueprints']
+        bp, = self.index()['styles']
         self.assertEqual([g['id'] for g in bp['modules']], ['stone-hut'])
         self.assertFalse(os.path.exists(os.path.join(self.out, 'fixture-tiny', 'wood-hut')))
 

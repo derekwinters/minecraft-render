@@ -1,12 +1,12 @@
-name: Render blueprints
+name: Render styles
 description: >-
-  Render blueprints from their blueprint.toml manifests with the render CLI
+  Render styles from their style.toml manifests with the render CLI
   (python -m blockrender.tools render) into a folder with an index.json, and
   optionally upload that folder as a workflow artifact. Run setup-blockrender
   first.
 inputs:
-  blueprints:
-    description: "Space-separated blueprint slugs, or 'all' for every blueprint"
+  styles:
+    description: "Space-separated style slugs, or 'all' for every style"
     required: false
     default: all
   modules:
@@ -14,7 +14,7 @@ inputs:
     required: false
     default: ''
   root:
-    description: Folder that holds scenes/, relative to the workspace (the fixture root is tests/fixtures/blueprints)
+    description: Folder that holds scenes/, relative to the workspace (the fixture root is tests/fixtures/styles)
     required: false
     default: .
   out:
@@ -65,7 +65,7 @@ runs:
       id: render
       shell: bash
       env:
-        BLUEPRINTS: ${{ inputs.blueprints }}
+        STYLES: ${{ inputs.styles }}
         MODULES: ${{ inputs.modules }}
         ROOT: ${{ inputs.root }}
         OUT_DIR: ${{ inputs.out }}
@@ -87,10 +87,10 @@ runs:
         echo "out=$out" >> "$GITHUB_OUTPUT"
 
         args=(--root "$ROOT" --out "$out")
-        if [ -z "${BLUEPRINTS// /}" ] || [ "$BLUEPRINTS" = all ]; then
+        if [ -z "${STYLES// /}" ] || [ "$STYLES" = all ]; then
           args+=(--all)
         else
-          for b in $BLUEPRINTS; do args+=(--blueprint "$b"); done
+          for b in $STYLES; do args+=(--style "$b"); done
         fi
         for m in $MODULES; do args+=(--module "$m"); done
         if [ -n "$JOBS" ]; then args+=(--jobs "$JOBS"); fi

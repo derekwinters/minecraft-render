@@ -2,7 +2,7 @@
 # ward stone style (greymantle), in a short span and a long span. One scene renders
 # everything; concept renders only, no 3D exports yet. Each span has a stepped-deck
 # variant (bridge_stepped.py, build(..., deck="stepped")); the flat deck is the default.
-# Spec: docs/tools/blueprint-manifest.md.
+# Spec: docs/tools/style-manifest.md.
 title = "Ward Stone Bridge"
 summary = "A crenellated stone-brick bridge in the castle's ward stone style: one arch on shore abutments, or three arches on cutwater piers."
 order = 30

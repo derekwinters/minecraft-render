@@ -2,7 +2,7 @@
 
     python -m unittest discover -s tests
 
-The end-to-end case renders the fixture blueprint and runs `mkdocs build --strict`
+The end-to-end case renders the fixture style and runs `mkdocs build --strict`
 with and without renders; it is skipped when MkDocs is not installed.
 """
 import importlib.util
@@ -21,11 +21,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 
-from blockrender import blueprint as B                               # noqa: E402
+from blockrender import style as B                               # noqa: E402
 from blockrender.tools import site as S                              # noqa: E402
 from blockrender.tools import render as R                            # noqa: E402
 
-FIXTURE_ROOT = os.path.join(HERE, 'fixtures', 'blueprints')
+FIXTURE_ROOT = os.path.join(HERE, 'fixtures', 'styles')
 REPO_URL = 'https://example.invalid/owner/repo'
 
 
@@ -55,7 +55,7 @@ class RenderedFixture(unittest.TestCase):
         shutil.copytree(FIXTURE_ROOT, cls.root,
                         ignore=shutil.ignore_patterns('out', '__pycache__'))
         cls.renders = os.path.join(cls.tmp.name, 'renders')
-        code = quiet(R.render_blueprints, root=cls.root, out=cls.renders, jobs=2)
+        code = quiet(R.render_styles, root=cls.root, out=cls.renders, jobs=2)
         assert code == 0, 'fixture render failed'
 
     @classmethod
@@ -75,52 +75,51 @@ class TestWithRenders(RenderedFixture):
 
     def test_page_set(self):                                          # S1, S3
         self.assertEqual(sorted(self.f), [
-            'blueprints/SUMMARY.md',
-            'blueprints/fixture-tiny/index.md',
-            'blueprints/fixture-tiny/stone-hut/index.md',
-            'blueprints/fixture-tiny/wood-hut/index.md',
-            'blueprints/index.md',
+            'styles/SUMMARY.md',
+            'styles/fixture-tiny/index.md',
+            'styles/fixture-tiny/stone-hut/index.md',
+            'styles/fixture-tiny/wood-hut/index.md',
+            'styles/index.md',
         ])
 
     def test_nav(self):                                               # S4
-        self.assertEqual(self.f['blueprints/SUMMARY.md'], '\n'.join([
-            '* [Blueprints](index.md)',
-            '* Fixture: tiny yard',
-            '    * [Overview](fixture-tiny/index.md)',
+        self.assertEqual(self.f['styles/SUMMARY.md'], '\n'.join([
+            '* [Styles](index.md)',
+            '* [Fixture: tiny yard](fixture-tiny/index.md)',
             '    * [Stone hut](fixture-tiny/stone-hut/index.md)',
             '    * [Wood hut](fixture-tiny/wood-hut/index.md)',
         ]) + '\n')
 
     def test_copies_are_the_used_files(self):                         # S3
         self.assertEqual(sorted(self.pages.copies), [
-            'blueprints/fixture-tiny/stone-hut/fixture_stone_hut_iso.png',
-            'blueprints/fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png',
-            'blueprints/fixture-tiny/wood-hut/spruce/fixture_wood_hut_spruce_iso.png',
-            'blueprints/fixture-tiny/wood-hut/wood_hut.litematic',
-            'blueprints/fixture-tiny/wood-hut/wood_hut.nbt',
-            'blueprints/fixture-tiny/wood-hut/wood_hut_viewer.html',
-            'blueprints/fixture-tiny/yard/fixture_yard_iso.png',
-            'blueprints/fixture-tiny/yard/fixture_yard_top.png',
+            'styles/fixture-tiny/stone-hut/fixture_stone_hut_iso.png',
+            'styles/fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png',
+            'styles/fixture-tiny/wood-hut/spruce/fixture_wood_hut_spruce_iso.png',
+            'styles/fixture-tiny/wood-hut/wood_hut.litematic',
+            'styles/fixture-tiny/wood-hut/wood_hut.nbt',
+            'styles/fixture-tiny/wood-hut/wood_hut_viewer.html',
+            'styles/fixture-tiny/yard/fixture_yard_iso.png',
+            'styles/fixture-tiny/yard/fixture_yard_top.png',
         ])
         for rel, src in self.pages.copies.items():
             self.assertTrue(os.path.isfile(src), src)
             self.assertTrue(src.startswith(self.renders), src)
 
     def test_index_page(self):
-        p = self.f['blueprints/index.md']
+        p = self.f['styles/index.md']
         self.assertIn('<a class="mr-card" href="fixture-tiny/">', p)
-        self.assertIn('src="fixture-tiny/yard/fixture_yard_iso.png"', p)   # blueprint hero
+        self.assertIn('src="fixture-tiny/yard/fixture_yard_iso.png"', p)   # style hero
         self.assertIn('Two one-block-high huts on a grass pad, for tests.', p)
         self.assertIn('2 modules', p)
-        self.assertIn('../tools/adding-a-blueprint.md', p)
+        self.assertIn('../tools/adding-a-style.md', p)
         self.assertNotIn('Not rendered yet', p)
 
     def test_overview(self):                                          # S5, S7
-        p = self.f['blueprints/fixture-tiny/index.md']
+        p = self.f['styles/fixture-tiny/index.md']
         self.assertTrue(p.startswith('# Fixture: tiny yard\n'))
         hero = p.index('class="mr-hero"')
-        prose = p.index('Prose for the blueprint overview page')
-        full = p.index('## Full render')
+        prose = p.index('Prose for the style overview page')
+        full = p.index('## Whole-style render')
         mods = p.index('## Modules')
         self.assertLess(hero, prose)
         self.assertLess(prose, full)
@@ -136,7 +135,7 @@ class TestWithRenders(RenderedFixture):
         self.assertIn('3D viewer', p)
 
     def test_module_page(self):                                       # S6
-        p = self.f['blueprints/fixture-tiny/wood-hut/index.md']
+        p = self.f['styles/fixture-tiny/wood-hut/index.md']
         self.assertTrue(p.startswith('# Wood hut\n\nA plank hut, in oak and spruce.'))
         self.assertIn('![Wood hut](fixture_wood_hut_oak_iso.png)', p)
         self.assertIn('Prose for the wood hut module page', p)
@@ -148,7 +147,7 @@ class TestWithRenders(RenderedFixture):
         self.assertIn('[`wood_hut.nbt`](wood_hut.nbt){ download } | Structure block (NBT)', p)
         self.assertIn('<iframe src="wood_hut_viewer.html"', p)
         self.assertIn('[Open the 3D viewer full screen](wood_hut_viewer.html)', p)
-        s = self.f['blueprints/fixture-tiny/stone-hut/index.md']
+        s = self.f['styles/fixture-tiny/stone-hut/index.md']
         self.assertNotIn('iframe', s)
 
     def test_module_layout(self):                          # S6, module-page.md M1-M3
@@ -156,17 +155,17 @@ class TestWithRenders(RenderedFixture):
                  '## Layer-by-layer build', '## Variants', '## Downloads', '## 3D viewer',
                  '## Notes']
         for mod in ('wood-hut', 'stone-hut'):
-            p = self.f[f'blueprints/fixture-tiny/{mod}/index.md']
+            p = self.f[f'styles/fixture-tiny/{mod}/index.md']
             found = re.findall(r'^## .*$', p, re.M)
             self.assertEqual(found, heads, mod)                      # same sections, same order
             self.assertLess(p.index('class="mr-hero"'), p.index('## Views'))
             self.assertLess(p.index('## Notes'), p.index('Rendered from commit'))
-        s = self.f['blueprints/fixture-tiny/stone-hut/index.md']
+        s = self.f['styles/fixture-tiny/stone-hut/index.md']
         for gap in ('no floor plans', 'no sections or cutaways', 'no layer-by-layer build',
                     'no 3D viewer', 'no 3D files', 'no design notes'):
             self.assertIn(f'<p class="mr-gap">Not yet available: {gap}', s)
         self.assertIn('<p class="mr-gap">None: this module has no variants.</p>', s)
-        w = self.f['blueprints/fixture-tiny/wood-hut/index.md']
+        w = self.f['styles/fixture-tiny/wood-hut/index.md']
         self.assertNotIn('no 3D viewer', w)
         self.assertNotIn('no design notes', w)
         self.assertIn('<p class="mr-gap">See 3D viewer: its layer slider', w)   # has a viewer
@@ -177,14 +176,14 @@ class TestWithRenders(RenderedFixture):
 
     def test_gap_points_at_variants(self):                           # module-page.md
         idx = json.loads(read(os.path.join(self.renders, 'index.json')))
-        wood = idx['blueprints'][0]['modules'][1]
+        wood = idx['styles'][0]['modules'][1]
         wood['variants'][0]['images'][0]['kind'] = 'plan'        # only the variant has a plan
         with tempfile.TemporaryDirectory() as d:
             for name in os.listdir(self.renders):
                 s = os.path.join(self.renders, name)
                 (shutil.copytree if os.path.isdir(s) else shutil.copy)(s, os.path.join(d, name))
             write(os.path.join(d, 'index.json'), json.dumps(idx))
-            p = S.generate(self.root, d).files['blueprints/fixture-tiny/wood-hut/index.md']
+            p = S.generate(self.root, d).files['styles/fixture-tiny/wood-hut/index.md']
         self.assertIn('<p class="mr-gap">See Variants: the plans are in the variant tabs.</p>', p)
         self.assertIn('Not yet available: no sections or cutaways', p)
 
@@ -205,8 +204,8 @@ class TestWithRenders(RenderedFixture):
         idx = json.loads(read(os.path.join(self.renders, 'index.json')))
         short = (idx['commit'] or 'unknown')[:7]
         h = idx['blockrender_hash'].split(':', 1)[1][:12]
-        for path in ('blueprints/fixture-tiny/index.md',
-                     'blueprints/fixture-tiny/wood-hut/index.md'):
+        for path in ('styles/fixture-tiny/index.md',
+                     'styles/fixture-tiny/wood-hut/index.md'):
             p = self.f[path]
             m = re.search(r'Rendered from commit `([^`]+)` · blockrender `([^`]+)`', p)
             self.assertIsNotNone(m, path)
@@ -217,22 +216,22 @@ class TestWithRenders(RenderedFixture):
         self.assertEqual(self.gen().files, self.f)
 
     def test_directory_urls_off(self):                                # S3
-        p = self.gen(directory_urls=False).files['blueprints/index.md']
+        p = self.gen(directory_urls=False).files['styles/index.md']
         self.assertIn('href="fixture-tiny/index.html"', p)
 
     def test_write(self):
         with tempfile.TemporaryDirectory() as d:
             self.pages.write(d)
-            self.assertTrue(os.path.isfile(os.path.join(d, 'blueprints', 'SUMMARY.md')))
+            self.assertTrue(os.path.isfile(os.path.join(d, 'styles', 'SUMMARY.md')))
             self.assertTrue(os.path.isfile(os.path.join(
-                d, 'blueprints', 'fixture-tiny', 'wood-hut', 'wood_hut_viewer.html')))
+                d, 'styles', 'fixture-tiny', 'wood-hut', 'wood_hut_viewer.html')))
 
 
 class TestManifestChanges(RenderedFixture):
     """Edits to a copy of the rendered fixture's manifest."""
 
     def edit(self, old, new):
-        path = os.path.join(self.root, 'scenes', 'fixture-tiny', 'blueprint.toml')
+        path = os.path.join(self.root, 'scenes', 'fixture-tiny', 'style.toml')
         text = read(path)
         self.addCleanup(write, path, text)
         write(path, text.replace(old, new) if old else text + new)
@@ -241,12 +240,12 @@ class TestManifestChanges(RenderedFixture):
         self.edit(None, '\n[[module]]\nid = "well"\ntitle = "Well"\nsummary = "A well."\n'
                         'scene = "yard.py"\noutputs = ["out/fixture_well_*.png"]\n')
         f = self.gen().files
-        self.assertIn('    * [Well](fixture-tiny/well/index.md)', f['blueprints/SUMMARY.md'])
-        p = f['blueprints/fixture-tiny/well/index.md']
+        self.assertIn('    * [Well](fixture-tiny/well/index.md)', f['styles/SUMMARY.md'])
+        p = f['styles/fixture-tiny/well/index.md']
         self.assertTrue(p.startswith('# Well\n'))
         self.assertIn('Not rendered yet', p)                          # not in the index yet
-        self.assertIn('href="well/"', f['blueprints/fixture-tiny/index.md'])
-        self.assertIn('mr-card__placeholder', f['blueprints/fixture-tiny/index.md'])
+        self.assertIn('href="well/"', f['styles/fixture-tiny/index.md'])
+        self.assertIn('mr-card__placeholder', f['styles/fixture-tiny/index.md'])
 
     def test_invalid_manifest_raises(self):                           # S11
         self.edit('title = "Fixture: tiny yard"', 'titel = "typo"')
@@ -256,7 +255,7 @@ class TestManifestChanges(RenderedFixture):
     def test_problems_are_shown(self):                                # S8
         src = os.path.join(self.renders, 'index.json')
         idx = json.loads(read(src))
-        wood = idx['blueprints'][0]['modules'][1]
+        wood = idx['styles'][0]['modules'][1]
         wood['status'] = 'incomplete'
         wood['problems'] = ["outputs glob 'out/x_*.png' matched no file written by this run"]
         with tempfile.TemporaryDirectory() as d:
@@ -264,13 +263,13 @@ class TestManifestChanges(RenderedFixture):
                 s = os.path.join(self.renders, name)
                 (shutil.copytree if os.path.isdir(s) else shutil.copy)(s, os.path.join(d, name))
             write(os.path.join(d, 'index.json'), json.dumps(idx))
-            p = S.generate(self.root, d).files['blueprints/fixture-tiny/wood-hut/index.md']
+            p = S.generate(self.root, d).files['styles/fixture-tiny/wood-hut/index.md']
         self.assertIn('!!! warning "Wood hut: render incomplete"', p)
         self.assertIn("matched no file", p)
 
     def test_variant_viewer_in_its_tab(self):                         # S6
         idx = json.loads(read(os.path.join(self.renders, 'index.json')))
-        wood = idx['blueprints'][0]['modules'][1]
+        wood = idx['styles'][0]['modules'][1]
         spruce = wood['variants'][0]
         rel = 'fixture-tiny/wood-hut/spruce/wood_hut_spruce_viewer.html'
         spruce['exports'] = [{'path': rel, 'file': 'wood_hut_spruce_viewer.html', 'bytes': 10}]
@@ -282,8 +281,8 @@ class TestManifestChanges(RenderedFixture):
                         os.path.join(d, rel))
             write(os.path.join(d, 'index.json'), json.dumps(idx))
             pages = S.generate(self.root, d)
-        p = pages.files['blueprints/fixture-tiny/wood-hut/index.md']
-        self.assertIn(f'blueprints/{rel}', pages.copies)
+        p = pages.files['styles/fixture-tiny/wood-hut/index.md']
+        self.assertIn(f'styles/{rel}', pages.copies)
         tab = p[p.index('=== "Spruce"'):p.index('## Downloads')]
         self.assertIn('    **3D viewer (layer by layer)**', tab)
         self.assertIn('    <div class="mr-viewer">', tab)
@@ -311,20 +310,38 @@ class TestWithoutRenders(unittest.TestCase):                          # S2
 
     def test_placeholders(self):
         f = self.pages.files
-        self.assertIn('Not rendered yet', f['blueprints/index.md'])
-        self.assertIn('Not rendered yet', f['blueprints/fixture-tiny/index.md'])
-        self.assertIn('Not rendered yet', f['blueprints/fixture-tiny/wood-hut/index.md'])
-        self.assertNotIn('Rendered from commit', f['blueprints/fixture-tiny/index.md'])
+        self.assertIn('Not rendered yet', f['styles/index.md'])
+        self.assertIn('Not rendered yet', f['styles/fixture-tiny/index.md'])
+        self.assertIn('Not rendered yet', f['styles/fixture-tiny/wood-hut/index.md'])
+        self.assertNotIn('Rendered from commit', f['styles/fixture-tiny/index.md'])
         for page in f.values():
             self.assertNotIn('.png', page)                            # no image links
             self.assertNotIn('iframe', page)
 
-    def test_no_blueprints(self):
+    def test_no_styles(self):
         empty = os.path.join(self.tmp.name, 'empty')
         os.makedirs(empty)
         f = S.generate(empty, os.path.join(self.tmp.name, 'none')).files
-        self.assertIn('No blueprints yet', f['blueprints/index.md'])
-        self.assertEqual(f['blueprints/SUMMARY.md'], '* [Blueprints](index.md)\n')
+        self.assertIn('No styles yet', f['styles/index.md'])
+        self.assertEqual(f['styles/SUMMARY.md'], '* [Styles](index.md)\n')
+
+    def test_style_without_whole_style_render(self):
+        """A style with modules only: no whole-style render section on its page."""
+        root = os.path.join(self.tmp.name, 'modules-only')
+        d = os.path.join(root, 'scenes', 'huts')
+        os.makedirs(d)
+        write(os.path.join(d, 'hut.py'), '')
+        write(os.path.join(d, 'style.toml'), '\n'.join([
+            'title = "Huts"', 'summary = "Huts only."',
+            '[[module]]', 'id = "hut"', 'title = "Hut"', 'summary = "A hut."',
+            'scene = "hut.py"', 'outputs = ["out/hut_*.png"]', '']))
+        f = S.generate(root, os.path.join(self.tmp.name, 'none')).files
+        page = f['styles/huts/index.md']
+        self.assertNotIn('Whole-style render', page)
+        self.assertIn('## Modules', page)
+        self.assertEqual(f['styles/SUMMARY.md'], '\n'.join([
+            '* [Styles](index.md)', '* [Huts](huts/index.md)',
+            '    * [Hut](huts/hut/index.md)']) + '\n')
 
 
 class TestHelpers(unittest.TestCase):
@@ -370,7 +387,7 @@ class TestHelpers(unittest.TestCase):
             code = quiet(main, ['site', '--root', FIXTURE_ROOT, '--renders',
                                 os.path.join(d, 'none'), '--out', d])
             self.assertEqual(code, 0)
-            self.assertTrue(os.path.isfile(os.path.join(d, 'blueprints', 'index.md')))
+            self.assertTrue(os.path.isfile(os.path.join(d, 'styles', 'index.md')))
 
 
 @unittest.skipUnless(importlib.util.find_spec('mkdocs') and
@@ -392,7 +409,7 @@ class TestMkdocsBuild(RenderedFixture):
 
     def test_with_renders(self):
         site = self.build(self.renders)
-        b = os.path.join(site, 'blueprints')
+        b = os.path.join(site, 'styles')
         for rel in ('index.html', 'fixture-tiny/index.html', 'fixture-tiny/wood-hut/index.html',
                     'fixture-tiny/wood-hut/wood_hut.litematic',
                     'fixture-tiny/wood-hut/wood_hut_viewer.html',
@@ -407,7 +424,7 @@ class TestMkdocsBuild(RenderedFixture):
 
     def test_without_renders(self):
         site = self.build(os.path.join(self.tmp.name, 'none'))
-        html = read(os.path.join(site, 'blueprints', 'fixture-tiny', 'wood-hut', 'index.html'))
+        html = read(os.path.join(site, 'styles', 'fixture-tiny', 'wood-hut', 'index.html'))
         self.assertIn('Not rendered yet', html)
 
 

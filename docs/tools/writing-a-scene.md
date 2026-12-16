@@ -1,8 +1,8 @@
 # Writing a scene
 
-A scene is a plain Python file in `scenes/<blueprint>/` that builds a
-`World` and calls `render(...)`. The [blueprint manifest](blueprint-manifest.md)
-lists which scenes make a blueprint's full renders and modules.
+A scene is a plain Python file in `scenes/<style>/` that builds a
+`World` and calls `render(...)`. The [style manifest](style-manifest.md)
+lists which scenes make a style's modules and whole-style renders.
 
 ## A small scene
 
@@ -46,11 +46,11 @@ render(w, iso('front-left'), 'out/hut_cut.png', clip={'x': (3, None)})
 ## Running it
 
 ```
-python -m blockrender scenes/<blueprint>/hut.py [more scenes...]
+python -m blockrender scenes/<style>/hut.py [more scenes...]
 ```
 
 The runner sets the working directory to the repo root, so `out/...` always
-lands in `<repo>/out/`. To render a whole blueprint, or every blueprint, from
+lands in `<repo>/out/`. To render a whole style, or every style, from
 its manifest, use the [Render CLI](render-cli.md).
 
 ## Sharing code between scenes
@@ -64,8 +64,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shared_builders import build_tower
 ```
 
-Blueprint-specific helpers (material role palettes, shared builders) stay in
-the blueprint's folder. Only genuinely generic code moves into
+Style-specific helpers (material role palettes, shared builders) stay in
+the style's folder. Only genuinely generic code moves into
 `blockrender/`, in its own commit or pull request.
 
 ## Exporting the build

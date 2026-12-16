@@ -1,15 +1,15 @@
-name: Render blueprints
+name: Render styles
 
-# Reusable render: checkout, setup-blockrender, render-blueprints, upload the
+# Reusable render: checkout, setup-blockrender, render-styles, upload the
 # render folder (with index.json) as an artifact. Called by ci.yml (fixture and
 # full renders) and by docs-deploy.yml; also runnable by hand from the
-# Actions tab. Inputs mirror .github/actions/render-blueprints.
+# Actions tab. Inputs mirror .github/actions/render-styles.
 
 on:
   workflow_call:
     inputs:
-      blueprints:
-        description: "Space-separated blueprint slugs, or 'all'"
+      styles:
+        description: "Space-separated style slugs, or 'all'"
         type: string
         default: all
       modules:
@@ -17,7 +17,7 @@ on:
         type: string
         default: ''
       root:
-        description: Folder that holds scenes/ (tests/fixtures/blueprints for the fixture)
+        description: Folder that holds scenes/ (tests/fixtures/styles for the fixture)
         type: string
         default: .
       out:
@@ -39,7 +39,7 @@ on:
       artifact-name:
         description: Name of the uploaded render artifact
         type: string
-        default: blueprint-renders
+        default: style-renders
       retention-days:
         description: Days to keep the artifact (0 uses the repository default)
         type: number
@@ -54,7 +54,7 @@ on:
         default: ''
     outputs:
       status:
-        description: ok, problems or error (see render-blueprints)
+        description: ok, problems or error (see render-styles)
         value: ${{ jobs.render.outputs.status }}
       exit-code:
         description: Exit code of the render CLI
@@ -64,8 +64,8 @@ on:
         value: ${{ inputs.artifact-name }}
   workflow_dispatch:
     inputs:
-      blueprints:
-        description: "Space-separated blueprint slugs, or 'all'"
+      styles:
+        description: "Space-separated style slugs, or 'all'"
         type: string
         default: all
       modules:
@@ -73,7 +73,7 @@ on:
         type: string
         default: ''
       root:
-        description: Folder that holds scenes/ (tests/fixtures/blueprints for the fixture)
+        description: Folder that holds scenes/ (tests/fixtures/styles for the fixture)
         type: string
         default: .
       out:
@@ -95,7 +95,7 @@ on:
       artifact-name:
         description: Name of the uploaded render artifact
         type: string
-        default: blueprint-renders
+        default: style-renders
       retention-days:
         description: Days to keep the artifact (0 uses the repository default)
         type: number
@@ -131,9 +131,9 @@ jobs:
           python-version: ${{ inputs.python-version }}
 
       - id: render
-        uses: ./.github/actions/render-blueprints
+        uses: ./.github/actions/render-styles
         with:
-          blueprints: ${{ inputs.blueprints }}
+          styles: ${{ inputs.styles }}
           modules: ${{ inputs.modules }}
           root: ${{ inputs.root }}
           out: ${{ inputs.out }}

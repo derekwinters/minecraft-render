@@ -1,5 +1,6 @@
-# The library's block and shape demo, as a tiny blueprint: the smallest complete
-# manifest, and the one CI smoke tests render. Spec: docs/tools/blueprint-manifest.md.
+# The library's block and shape demo: generic examples rather than a build style,
+# kept as the smallest complete manifest, and the one CI smoke tests render.
+# Spec: docs/tools/style-manifest.md.
 title = "Examples"
 summary = "Every shape type and a selection of blocks: the blockrender demo scene."
 order = 900

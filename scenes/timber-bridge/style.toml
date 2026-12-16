@@ -1,7 +1,7 @@
 # Timber covered bridge (CONCEPT): a warm spruce and dark-oak covered bridge in the
 # palette of the modular castle's farmhouse, spruce cottage and logging hut. One scene
 # renders everything. The user gave no measurements: every size is an ESTIMATE, recorded
-# in bridge_kit.py and timber_bridge.py. Spec: docs/tools/blueprint-manifest.md.
+# in bridge_kit.py and timber_bridge.py. Spec: docs/tools/style-manifest.md.
 title = "Timber Covered Bridge"
 summary = "A concept covered bridge in spruce and dark oak on stone abutments: a short shore-only span and a long span on two river piers."
 order = 30

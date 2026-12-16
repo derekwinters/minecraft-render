@@ -1,6 +1,6 @@
-# Test fixture blueprint: two tiny modules on a pad. Used by the manifest
+# Test fixture style: two tiny modules on a pad. Used by the manifest
 # loader tests (#29) and the render CLI tests. Every field of the spec in
-# docs/tools/blueprint-manifest.md appears at least once.
+# docs/tools/style-manifest.md appears at least once.
 schema = 1
 slug = "fixture-tiny"
 title = "Fixture: tiny yard"

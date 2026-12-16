@@ -3,7 +3,7 @@
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
-# the folder but are not rendered for the site. Spec: docs/tools/blueprint-manifest.md.
+# the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Modular Castle"
 summary = "A walled 64 x 64 ward of 16 x 16 plot modules in the greymantle stone style, plus a standalone plot module."
 order = 10

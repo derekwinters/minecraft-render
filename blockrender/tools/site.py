@@ -1,4 +1,4 @@
-"""Generate the docs site's Blueprints pages from the manifests and the render index.
+"""Generate the docs site's Styles pages from the manifests and the render index.
 
     python -m blockrender.tools site --out DIR [--root DIR] [--renders DIR]
 
@@ -18,14 +18,14 @@ import shutil
 import sys
 from dataclasses import dataclass, field
 
-from blockrender import blueprint as B
+from blockrender import style as B
 
-DOCS_DIR = 'blueprints'
+DOCS_DIR = 'styles'
 ROOT_ENV = 'BLOCKRENDER_SITE_ROOT'
 RENDERS_ENV = 'BLOCKRENDER_RENDERS'
 DEFAULT_RENDERS = 'site-renders'
 RENDER_CMD = 'python -m blockrender.tools render --all'
-HOWTO = '../tools/adding-a-blueprint.md'
+HOWTO = '../tools/adding-a-style.md'
 PROBLEM_STATUSES = ('failed', 'incomplete')
 
 # (test on the file name, kind shown in the downloads table), first match wins
@@ -118,8 +118,8 @@ def short_hash(h):
 
 
 def rel_to(path, page_dir):
-    """`path` (relative to the renders folder, i.e. to blueprints/) relative to the
-    page folder `page_dir` (also relative to blueprints/)."""
+    """`path` (relative to the renders folder, i.e. to styles/) relative to the
+    page folder `page_dir` (also relative to styles/)."""
     return os.path.relpath(path, page_dir or '.').replace(os.sep, '/')
 
 
@@ -207,8 +207,8 @@ class _Gen:
         self.repo_url = repo_url
         self.directory_urls = directory_urls
         self.pages = Pages()
-        self.entries = {}          # slug -> index blueprint entry
-        for b in (index or {}).get('blueprints', []) or []:
+        self.entries = {}          # slug -> index style entry
+        for b in (index or {}).get('styles', []) or []:
             if isinstance(b, dict) and b.get('slug'):
                 self.entries[b['slug']] = b
 
@@ -349,7 +349,7 @@ class _Gen:
 
     # ---- pages
 
-    def blueprint_hero(self, b, entry):
+    def style_hero(self, b, entry):
         if entry and entry.get('hero'):
             return entry['hero']
         for g in b.renders + b.modules:
@@ -359,24 +359,28 @@ class _Gen:
         return None
 
     def index_page(self, bps):
-        out = ['# Blueprints', '',
-               'A **blueprint** is a complete design: full renders of the whole layout '
-               'and one page per **module** (building), with its renders, variants and '
-               'downloads. Every page here is generated from the blueprint\'s '
-               '`blueprint.toml` and redrawn on every change.', '',
-               f'[Add a blueprint]({HOWTO}) · [Blueprint manifest]'
-               '(../tools/blueprint-manifest.md) · [Render CLI](../tools/render-cli.md)', '']
+        out = ['# Styles', '',
+               'A **style** is one look and palette, such as the greymantle stone '
+               'castle. Each style page holds every **module** built in it (each '
+               'building or structure, with its renders, variants and downloads) and '
+               'any whole-style renders, such as a layout of several modules. Every '
+               'page here is generated from the style\'s `style.toml` and redrawn on '
+               'every change.', '',
+               f'[Add a style]({HOWTO}) · [Style manifest]'
+               '(../tools/style-manifest.md) · [Render CLI](../tools/render-cli.md)', '']
         if not bps:
-            out += ['!!! note "No blueprints yet"', '',
-                    '    No `scenes/*/blueprint.toml` manifests were found. '
-                    f'See [Adding a blueprint]({HOWTO}).', '']
+            out += ['!!! note "No styles yet"', '',
+                    '    No `scenes/*/style.toml` manifests were found. '
+                    f'See [Adding a style]({HOWTO}).', '']
         else:
             out += ['<div class="mr-cards">']
             for b in bps:
                 e = self.entries.get(b.slug)
                 n = len(b.modules)
-                chips = [f'{n} module' + ('' if n == 1 else 's')]
-                out += self.card(self.href(b.slug), self.blueprint_hero(b, e), b.title,
+                chips = [f'{n} module' + ('' if n == 1 else 's')] if n or not b.renders \
+                    else [f'{len(b.renders)} whole-style render'
+                          + ('' if len(b.renders) == 1 else 's')]
+                out += self.card(self.href(b.slug), self.style_hero(b, e), b.title,
                                  b.summary, chips)
             out += ['</div>', '']
             if self.index is None:
@@ -389,13 +393,15 @@ class _Gen:
         d = b.slug
         e = self.entries.get(b.slug)
         out = [f'# {b.title}', '', b.summary, '']
-        hero = self.blueprint_hero(b, e)
+        hero = self.style_hero(b, e)
         out += self.hero(hero, b.title, d)
         prose = read_prose(self.root, b.readme, self.repo_url)
         if prose:
             out += [prose, '']
         shown = []
-        out += ['## Full renders' if len(b.renders) > 1 else '## Full render', '']
+        if b.renders:
+            out += ['## Whole-style renders' if len(b.renders) > 1
+                    else '## Whole-style render', '']
         for g in b.renders:
             ge = self.group_entry(b.slug, g.id)
             if len(b.renders) > 1:
@@ -404,7 +410,7 @@ class _Gen:
                 out += [g.summary, '']
             out += self.problems(ge, g.title)
             gal = self.gallery(ge.get('images') if ge else None, d, wide=True)
-            out += gal or self.not_rendered('full render')
+            out += gal or self.not_rendered('whole-style render')
             shown.append(ge)
         if b.modules:
             out += ['## Modules', '', '<div class="mr-cards">']
@@ -509,18 +515,19 @@ class _Gen:
         return body
 
     def summary(self, bps):
-        lines = ['* [Blueprints](index.md)']
+        lines = ['* [Styles](index.md)']
         for b in bps:
-            lines.append(f'* {b.title}')
-            lines.append(f'    * [Overview]({b.slug}/index.md)')
+            # A section whose index page is the style page (navigation.indexes):
+            # Styles > <style> > its modules.
+            lines.append(f'* [{b.title}]({b.slug}/index.md)')
             for g in b.modules:
                 lines.append(f'    * [{g.title}]({b.slug}/{g.id}/index.md)')
         self.pages.files[f'{DOCS_DIR}/SUMMARY.md'] = '\n'.join(lines) + '\n'
 
 
 def generate(root=None, renders=None, repo_url=None, directory_urls=True):
-    """Build every Blueprints page in memory. Returns a Pages. Raises
-    blueprint.ManifestError on any invalid manifest (S11)."""
+    """Build every Styles page in memory. Returns a Pages. Raises
+    style.ManifestError on any invalid manifest (S11)."""
     root, renders = resolve_inputs(root, renders)
     bps = B.discover(root)
     gen = _Gen(root, renders, load_index(renders), repo_url, directory_urls)
@@ -537,7 +544,7 @@ def generate(root=None, renders=None, repo_url=None, directory_urls=True):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python -m blockrender.tools site',
-                                 description='Write the generated Blueprints pages into a '
+                                 description='Write the generated Styles pages into a '
                                              'folder (what mkdocs build generates).')
     ap.add_argument('--out', required=True, help='folder to write into (acts as docs/)')
     ap.add_argument('--root', help=f'folder that holds scenes/ (default: ${ROOT_ENV} or '

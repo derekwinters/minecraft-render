@@ -1,7 +1,7 @@
 # The cliffside dock and boathouse: a standalone build in the greymantle style, on a
 # small cliff in front of the castle. One scene renders everything; the full render
 # shows the whole site and the one module holds the detail views and the 3D files.
-# Spec: docs/tools/blueprint-manifest.md.
+# Spec: docs/tools/style-manifest.md.
 title = "Cliff Dock"
 summary = "A four-slip dock at the foot of a 7-high cliff, a stairway cut into the face and a boathouse with a hoist on top."
 order = 20

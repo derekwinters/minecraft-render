@@ -32,8 +32,8 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
 
-  blueprints:
-    name: Blueprint manifests
+  styles:
+    name: Style manifests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -41,30 +41,30 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-blockrender
-      - name: Check every blueprint.toml
-        run: python -m blockrender.blueprint check
-      - name: Check the fixture blueprint
-        run: python -m blockrender.blueprint --root tests/fixtures/blueprints check
+      - name: Check every style.toml
+        run: python -m blockrender.style check
+      - name: Check the fixture style
+        run: python -m blockrender.style --root tests/fixtures/styles check
 
   render-smoke:
     name: Render smoke test
     uses: ./.github/workflows/render.yml
     with:
-      root: tests/fixtures/blueprints
-      blueprints: all
+      root: tests/fixtures/styles
+      styles: all
       artifact-name: fixture-renders
       retention-days: 3
 
-  # Every real blueprint, exactly as the deploy workflow renders it (about two
+  # Every real style, exactly as the deploy workflow renders it (about two
   # minutes), so a scene or library change that breaks any real render fails
   # the PR. Runs on every PR with no path filter: a skipped required check
   # is more trouble than two minutes of runner time.
   render-all:
-    name: Render every blueprint
+    name: Render every style
     uses: ./.github/workflows/render.yml
     with:
-      blueprints: all
-      artifact-name: blueprint-renders
+      styles: all
+      artifact-name: style-renders
       retention-days: 3
 
   # The real site from those renders, with --strict: the same chain as the
@@ -94,11 +94,11 @@ jobs:
           artifact-name: site-preview
           retention-days: 7
 
-  # Every image the real blueprints' scenes write under out/ must be listed by
-  # an outputs glob in its blueprint.toml, or it never reaches a page. Reads the
+  # Every image the real styles' scenes write under out/ must be listed by
+  # an outputs glob in its style.toml, or it never reaches a page. Reads the
   # render_check that render-all wrote into index.json, so nothing is rendered
-  # twice. Prints each missing render with its scene, blueprint and the fix,
-  # plus ::error annotations on the blueprint.toml and a job summary.
+  # twice. Prints each missing render with its scene, style and the fix,
+  # plus ::error annotations on the style.toml and a job summary.
   site-coverage:
     name: Docs site includes every render
     needs: render-all
@@ -136,7 +136,7 @@ jobs:
           path: ${{ runner.temp }}/fixture-renders
       - uses: ./.github/actions/build-docs
         with:
-          root: tests/fixtures/blueprints
+          root: tests/fixtures/styles
           renders: ${{ runner.temp }}/fixture-renders
           site-dir: ${{ runner.temp }}/fixture-site
           strict: 'true'

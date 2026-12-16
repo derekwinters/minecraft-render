@@ -10,20 +10,20 @@ procedural textures; no Minecraft assets are used.
 
 <div class="grid cards" markdown>
 
--   :material-castle:{ .lg .middle } **Blueprints**
+-   :material-castle:{ .lg .middle } **Styles**
 
     ---
 
-    Every design: a full render of the whole blueprint, then a page per
-    building with its own renders and downloads.
+    Every build style: its whole-style renders, then a page per building
+    or structure with its own renders and downloads.
 
-    [:octicons-arrow-right-24: Browse the blueprints](blueprints/index.md)
+    [:octicons-arrow-right-24: Browse the styles](styles/index.md)
 
 -   :material-tools:{ .lg .middle } **Tools**
 
     ---
 
-    The `blockrender` library, how to write a scene, the `blueprint.toml`
+    The `blockrender` library, how to write a scene, the `style.toml`
     manifest, the render CLI, the exporters and the GitHub workflows.
 
     [:octicons-arrow-right-24: Read about the tools](tools/index.md)
@@ -32,12 +32,13 @@ procedural textures; no Minecraft assets are used.
 
 ## Words
 
-Blueprint
-:   A complete design with one or more full renders (layout, ward or site)
-    and its buildings, for example the modular castle or the cliff dock.
+Style
+:   One look and palette and every build made in it, for example the
+    greymantle stone style or the dwarven style, with optional whole-style
+    renders such as a layout.
 
 Module
-:   One building inside a blueprint.
+:   One building or structure inside a style.
 
 Variant
 :   A material or colour alternative of a module, for example a spruce and a
@@ -48,8 +49,8 @@ for a design.
 
 ## How the site is made
 
-Every blueprint lives on `main` in `scenes/<blueprint>/` with a
-`blueprint.toml` manifest. The site build renders every blueprint from its
-manifest ([Render CLI](tools/render-cli.md)) and generates the Blueprints
+Every style lives on `main` in `scenes/<style>/` with a
+`style.toml` manifest. The site build renders every style from its
+manifest ([Render CLI](tools/render-cli.md)) and generates the Styles
 pages from the same manifests, so when a render tool improves, every picture
 on the site is drawn again with it. Renders are never committed to the repo.

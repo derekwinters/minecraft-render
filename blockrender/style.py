@@ -1,28 +1,30 @@
-"""Blueprint manifests: find, validate and load every `scenes/<blueprint>/blueprint.toml`.
+"""Style manifests: find, validate and load every `scenes/<style>/style.toml`.
 
-A *blueprint* is a complete design (for example the modular castle). It has one
-or more full renders (`[[render]]`) and a set of *modules*, one per building
-(`[[module]]`). A module may have *variants* (material or colour alternatives).
-Tools, workflows and the docs site read blueprints only through this module, so
-adding a blueprint is "add a folder with a blueprint.toml", nothing else.
+A *style* is a family of builds in one look and palette (for example the
+greymantle stone style). It has a set of *modules*, one per building or
+structure (`[[module]]`), and may have whole-style renders (`[[render]]`, for
+example a layout of several modules together). A module may have *variants*
+(material or colour alternatives).
+Tools, workflows and the docs site read styles only through this module, so
+adding a style is "add a folder with a style.toml", nothing else.
 
-    python -m blockrender.blueprint list [--root DIR] [--json]
-    python -m blockrender.blueprint check [--root DIR]
+    python -m blockrender.style list [--root DIR] [--json]
+    python -m blockrender.style check [--root DIR]
 
-The full specification, with a requirement per field, is docs/tools/blueprint-manifest.md.
-In short (paths: `scene` is relative to the blueprint folder; output and export
+The full specification, with a requirement per field, is docs/tools/style-manifest.md.
+In short (paths: `scene` is relative to the style folder; output and export
 globs are relative to the root, the folder that holds `scenes/`, because scenes
 run with the root as working directory and write to `out/...`):
 
     schema = 1                         # optional, the only version is 1
-    slug = "modular-castle"            # optional, defaults to the folder name
-    title = "Modular Castle"           # required
+    slug = "greymantle"                # optional, defaults to the folder name
+    title = "Greymantle"               # required
     summary = "One line."              # required
     order = 10                         # optional nav order (default 100), ties by slug
     hero = "ward/ward_iso.png"         # optional "<render or module id>/<file name>"
     readme = "README.md"               # optional prose page (default README.md if present)
 
-    [[render]]                         # full render(s) of the whole blueprint: one or more
+    [[render]]                         # optional whole-style render(s), e.g. a layout
     id = "ward"                        # required, lowercase-kebab, unique among renders+modules
     title = "The ward"                 # optional (default: id in title case)
     summary = "..."                    # optional
@@ -47,7 +49,7 @@ run with the root as working directory and write to `out/...`):
 
 Every unknown key is an error, so a typo never passes silently. Errors name the
 manifest file and the field, for example
-`scenes/demo/blueprint.toml: module[1].outputs[0]: glob must start with "out/"`.
+`scenes/demo/style.toml: module[1].outputs[0]: glob must start with "out/"`.
 Standard library only (tomllib, Python 3.11+).
 """
 from __future__ import annotations
@@ -61,7 +63,7 @@ import sys
 import tomllib
 from dataclasses import dataclass, field, asdict
 
-MANIFEST = 'blueprint.toml'
+MANIFEST = 'style.toml'
 SCHEMA = 1
 DEFAULT_ORDER = 100
 OUT_PREFIX = 'out/'
@@ -122,7 +124,7 @@ class Variant:
 
 @dataclass
 class Group:
-    """A full render (`kind == 'render'`) or a module (`kind == 'module'`)."""
+    """A whole-style render (`kind == 'render'`) or a module (`kind == 'module'`)."""
     kind: str
     id: str
     title: str
@@ -136,13 +138,13 @@ class Group:
 
 
 @dataclass
-class Blueprint:
+class BuildStyle:
     slug: str
     title: str
     summary: str
     order: int
     path: str                    # manifest path relative to the root
-    dir: str                     # blueprint folder relative to the root
+    dir: str                     # style folder relative to the root
     hero: str | None = None      # "<group id>/<file name or pattern>"
     readme: str | None = None    # path relative to the root
     renders: list = field(default_factory=list)      # [Group]
@@ -150,7 +152,7 @@ class Blueprint:
 
     @property
     def groups(self):
-        """Full renders first, then modules, in manifest order."""
+        """Whole-style renders first, then modules, in manifest order."""
         return self.renders + self.modules
 
     def group(self, gid):
@@ -160,7 +162,7 @@ class Blueprint:
         raise KeyError(gid)
 
     def scenes(self):
-        """Every scene of the blueprint once, in first-use order (a scene shared by
+        """Every scene of the style once, in first-use order (a scene shared by
         several modules runs once)."""
         seen, out = set(), []
         for g in self.groups:
@@ -287,7 +289,7 @@ def _scenes(c, raw, where, bdir, root):
             continue
         full = os.path.normpath(os.path.join(bdir, p))
         if os.path.isabs(p) or not _inside(full, bdir):
-            c.err(f, f'{p!r} must be a path inside the blueprint folder')
+            c.err(f, f'{p!r} must be a path inside the style folder')
         elif not p.endswith('.py'):
             c.err(f, f'{p!r} must be a .py scene file')
         elif not os.path.isfile(full):
@@ -360,7 +362,7 @@ def _readme(c, table, where, bdir, root):
         return None
     full = os.path.normpath(os.path.join(bdir, p))
     if os.path.isabs(p) or not _inside(full, bdir):
-        c.err(f'{where}readme', f'{p!r} must be a path inside the blueprint folder')
+        c.err(f'{where}readme', f'{p!r} must be a path inside the style folder')
     elif not os.path.isfile(full):
         c.err(f'{where}readme', f'{p!r} does not exist')
     else:
@@ -453,8 +455,9 @@ def load(path, root=None):
             g = _group(c, t, kind, i, bdir, root)
             if g is not None:
                 groups[kind].append(g)
-    if not data.get('render') and 'render' not in [p[1] for p in c.problems]:
-        c.err('render', 'at least one [[render]] (the full render of the blueprint) is required')
+    if not groups['render'] and not groups['module'] and not [
+            p for p in c.problems if p[1].startswith(('render', 'module'))]:
+        c.err('module', 'at least one [[module]] or [[render]] is required')
 
     seen = {}
     for g in groups['render'] + groups['module']:
@@ -481,12 +484,12 @@ def load(path, root=None):
 
     if c.problems:
         raise ManifestError(c.problems)
-    return Blueprint(slug, title, summary, order, rel, _rel(bdir, root), hero, readme,
-                     groups['render'], groups['module'])
+    return BuildStyle(slug, title, summary, order, rel, _rel(bdir, root), hero, readme,
+                      groups['render'], groups['module'])
 
 
 def manifests(root=None):
-    """Paths of every scenes/*/blueprint.toml under `root` (default: the repo root), sorted."""
+    """Paths of every scenes/*/style.toml under `root` (default: the repo root), sorted."""
     root = os.path.abspath(root or REPO_ROOT)
     sdir = os.path.join(root, 'scenes')
     if not os.path.isdir(sdir):
@@ -496,7 +499,7 @@ def manifests(root=None):
 
 
 def discover(root=None):
-    """Load every blueprint under `root`, sorted by (order, slug). Raises one
+    """Load every style under `root`, sorted by (order, slug). Raises one
     ManifestError with the problems of every manifest, including duplicate slugs."""
     root = os.path.abspath(root or REPO_ROOT)
     found, problems = [], []
@@ -518,13 +521,13 @@ def discover(root=None):
 # --------------------------------------------------------------------------- CLI
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog='python -m blockrender.blueprint',
-                                 description='List or check blueprint manifests '
-                                             '(scenes/*/blueprint.toml).')
+    ap = argparse.ArgumentParser(prog='python -m blockrender.style',
+                                 description='List or check style manifests '
+                                             '(scenes/*/style.toml).')
     ap.add_argument('--root', default=REPO_ROOT,
                     help='folder that holds scenes/ (default: the repo root)')
     sub = ap.add_subparsers(dest='cmd', required=True)
-    ls = sub.add_parser('list', help='list blueprints, renders and modules')
+    ls = sub.add_parser('list', help='list styles, renders and modules')
     ls.add_argument('--json', action='store_true', help='print the loaded manifests as JSON')
     sub.add_parser('check', help='validate every manifest; exit 1 on any problem')
     a = ap.parse_args(argv)
@@ -536,13 +539,13 @@ def main(argv=None):
         return 1
     if a.cmd == 'check':
         n = sum(len(b.groups) for b in bps)
-        print(f'ok: {len(bps)} blueprint(s), {n} render(s) and module(s)')
+        print(f'ok: {len(bps)} style(s), {n} render(s) and module(s)')
         return 0
     if a.json:
         print(json.dumps([b.to_dict() for b in bps], indent=2))
         return 0
     if not bps:
-        print('no blueprints (no scenes/*/blueprint.toml)')
+        print('no styles (no scenes/*/style.toml)')
     for b in bps:
         print(f'{b.slug}  [{b.order}]  {b.title}  ({b.path})')
         for g in b.groups:

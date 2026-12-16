@@ -1,6 +1,6 @@
 # Module page layout
 
-Every module of every blueprint gets a page with the **same sections in the
+Every module of every style gets a page with the **same sections in the
 same order**, whatever the module is: a ward building, a bridge, the dock or
 the keep. A reader learns the layout once and finds the plans, the 3D viewer
 or the downloads in the same place on every page, and a missing piece shows
@@ -8,7 +8,7 @@ up as a gap instead of a page that is simply shorter.
 
 Nobody writes these pages: the [site generator](site-pages.md) builds them
 from the module's `[[module]]` table in its
-[blueprint manifest](blueprint-manifest.md) and the renders in `index.json`.
+[style manifest](style-manifest.md) and the renders in `index.json`.
 The template is the lava house page (views, plans, sections and cutaways, a
 variant with its own 3D files, downloads and the 3D viewer); this page is the
 contract, `module_page()` in `blockrender/tools/site.py` implements it.
@@ -30,7 +30,7 @@ contract, `module_page()` in `blockrender/tools/site.py` implements it.
 | 11 | Provenance | none | "Rendered from commit ... · blockrender ..." under a rule. | `index.json` |
 
 Images keep their manifest order within a section; captions come from the
-manifest or the file name ([Blueprint manifest: Outputs](blueprint-manifest.md#outputs)).
+manifest or the file name ([Style manifest: Outputs](style-manifest.md#outputs)).
 Galleries are the same grid at the top level and inside a variant tab.
 
 ## Image kinds
@@ -91,4 +91,4 @@ title (S8 in [Site pages](site-pages.md)).
 | Views, Plans, Sections and cutaways, Layer-by-layer build | Render the views in a scene and list them in the module's `outputs`, with `kind` where the file name does not say it. |
 | Variants | Add a `[[module.variants]]` table. |
 | 3D viewer, Downloads | Export the module (`blockrender.export`, see [Exports](exports.md)) and list the files in `exports`, including the `*_viewer.html`. |
-| Notes | Write a Markdown file in the blueprint folder and set the module's `readme`. |
+| Notes | Write a Markdown file in the style folder and set the module's `readme`. |

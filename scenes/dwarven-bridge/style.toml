@@ -1,7 +1,7 @@
 # The dwarven bridge: a concept in the dwarven castle's deepslate style (palette B and
 # the copper accent study). One parametric builder (bridge.py) makes every span; one
 # scene renders the short and the long bridge. All sizes are ESTIMATE proposals.
-# Spec: docs/tools/blueprint-manifest.md.
+# Spec: docs/tools/style-manifest.md.
 title = "Dwarven Bridge"
 summary = "A heavy deepslate arch bridge with gate towers, from one parametric builder: a shore-only short span and a piered long span, over water or land."
 order = 30

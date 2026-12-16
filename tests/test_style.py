@@ -1,4 +1,4 @@
-"""Tests for the blueprint manifest loader (blockrender/blueprint.py).
+"""Tests for the style manifest loader (blockrender/style.py).
 
     python -m unittest discover -s tests
 """
@@ -14,9 +14,9 @@ from contextlib import redirect_stdout, redirect_stderr
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from blockrender import blueprint as B                               # noqa: E402
+from blockrender import style as B                               # noqa: E402
 
-FIXTURE_ROOT = os.path.join(HERE, 'fixtures', 'blueprints')
+FIXTURE_ROOT = os.path.join(HERE, 'fixtures', 'styles')
 
 MINIMAL = '''
 title = "Demo"
@@ -29,7 +29,7 @@ outputs = ["out/demo_*.png"]
 
 
 class TempRoot:
-    """A throwaway root with scenes/<name>/blueprint.toml plus any scene files."""
+    """A throwaway root with scenes/<name>/style.toml plus any scene files."""
 
     def __init__(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -57,7 +57,7 @@ class TestFixture(unittest.TestCase):
         b = bps[0]
         self.assertEqual(b.title, 'Fixture: tiny yard')
         self.assertEqual(b.order, 900)
-        self.assertEqual(b.path, 'scenes/fixture-tiny/blueprint.toml')
+        self.assertEqual(b.path, 'scenes/fixture-tiny/style.toml')
         self.assertEqual(b.dir, 'scenes/fixture-tiny')
         self.assertEqual(b.readme, 'scenes/fixture-tiny/README.md')
         self.assertEqual(b.hero_ref, ('yard', 'fixture_yard_iso.png'))
@@ -142,7 +142,7 @@ class TestDiscovery(unittest.TestCase):
         self.t.add('folder', 'slug = "other"\n' + MINIMAL)
         self.assertEqual(B.discover(self.t.root)[0].slug, 'other')
 
-    def test_duplicate_slug_across_blueprints(self):
+    def test_duplicate_slug_across_styles(self):
         self.t.add('one', 'slug = "same"\n' + MINIMAL)
         self.t.add('two', 'slug = "same"\n' + MINIMAL)
         with self.assertRaises(B.ManifestError) as cm:
@@ -155,7 +155,7 @@ class TestDiscovery(unittest.TestCase):
         with self.assertRaises(B.ManifestError) as cm:
             B.discover(self.t.root)
         files = {p[0] for p in cm.exception.problems}
-        self.assertEqual(files, {'scenes/one/blueprint.toml', 'scenes/two/blueprint.toml'})
+        self.assertEqual(files, {'scenes/one/style.toml', 'scenes/two/style.toml'})
 
 
 class TestValidation(unittest.TestCase):
@@ -172,7 +172,7 @@ class TestValidation(unittest.TestCase):
         with self.assertRaises(B.ManifestError) as cm:
             B.load(p)
         for f, _, _ in cm.exception.problems:
-            self.assertEqual(f, f'scenes/{name}/blueprint.toml')
+            self.assertEqual(f, f'scenes/{name}/style.toml')
         return {fld: msg for _, fld, msg in cm.exception.problems}
 
     def assertProblem(self, manifest, fld, text, **kw):
@@ -187,7 +187,7 @@ class TestValidation(unittest.TestCase):
         p = self.t.add('demo', MINIMAL.replace('title = "Demo"', ''))
         with self.assertRaises(B.ManifestError) as cm:
             B.load(p)
-        self.assertEqual(str(cm.exception), 'scenes/demo/blueprint.toml: title: is required')
+        self.assertEqual(str(cm.exception), 'scenes/demo/style.toml: title: is required')
 
     def test_missing_title_and_summary(self):
         probs = self.problems('[[render]]\nid = "f"\nscene = "full.py"\noutputs = ["out/a.png"]\n')
@@ -212,8 +212,29 @@ class TestValidation(unittest.TestCase):
     def test_order_must_be_int(self):
         self.assertProblem('order = "1"\n' + MINIMAL, 'order', 'integer')
 
-    def test_render_required(self):
-        self.assertProblem('title = "x"\nsummary = "y"\n', 'render', 'at least one [[render]]')
+    def test_module_or_render_required(self):
+        self.assertProblem('title = "x"\nsummary = "y"\n', 'module',
+                           'at least one [[module]] or [[render]]')
+
+    def test_render_optional(self):
+        """A style may have modules only, with no whole-style render."""
+        t = TempRoot()
+        try:
+            p = t.add('demo', '''
+                title = "Demo"
+                summary = "A demo."
+                [[module]]
+                id = "hut"
+                title = "Hut"
+                summary = "A hut."
+                scene = "full.py"
+                outputs = ["out/hut_*.png"]
+                ''')
+            b = B.load(p, t.root)
+        finally:
+            t.close()
+        self.assertEqual(b.renders, [])
+        self.assertEqual([g.id for g in b.modules], ['hut'])
 
     def test_render_not_array(self):
         self.assertProblem('title = "x"\nsummary = "y"\n[render]\nid = "a"\n', 'render',
@@ -245,7 +266,7 @@ class TestValidation(unittest.TestCase):
 
     def test_scene_outside_folder(self):
         self.assertProblem(MINIMAL.replace('"full.py"', '"../other/full.py"'),
-                           'render[0].scene', 'inside the blueprint folder')
+                           'render[0].scene', 'inside the style folder')
 
     def test_scene_must_be_python(self):
         self.assertProblem(MINIMAL.replace('"full.py"', '"notes.md"'), 'render[0].scene',
@@ -323,14 +344,14 @@ class TestValidation(unittest.TestCase):
         p = self.t.add('ok2', MINIMAL + 'hero = "demo_iso*"\n')      # patterns are not checked
         self.assertEqual(B.load(p).renders[0].hero, 'demo_iso*')
 
-    def test_blueprint_hero(self):
+    def test_style_hero(self):
         self.assertProblem('hero = "full"\n' + MINIMAL, 'hero', '"<render or module id>/<file name>"')
         self.assertProblem('hero = "nope/demo_a.png"\n' + MINIMAL, 'hero', "no render or module 'nope'")
         self.assertProblem('hero = "full/zzz.png"\n' + MINIMAL, 'hero', 'matches none')
 
     def test_readme(self):
         self.assertProblem('readme = "GONE.md"\n' + MINIMAL, 'readme', 'does not exist')
-        self.assertProblem(MINIMAL + 'readme = "../x.md"\n', 'render[0].readme', 'inside the blueprint')
+        self.assertProblem(MINIMAL + 'readme = "../x.md"\n', 'render[0].readme', 'inside the style')
 
     def test_variants(self):
         base = MINIMAL + ('[[module]]\nid = "m"\ntitle = "M"\nsummary = "s"\n'
@@ -363,7 +384,7 @@ class TestCLI(unittest.TestCase):
     def test_check_ok(self):
         code, out, _ = self.run_cli('--root', FIXTURE_ROOT, 'check')
         self.assertEqual(code, 0)
-        self.assertIn('ok: 1 blueprint(s), 3 render(s) and module(s)', out)
+        self.assertIn('ok: 1 style(s), 3 render(s) and module(s)', out)
 
     def test_list(self):
         code, out, _ = self.run_cli('--root', FIXTURE_ROOT, 'list')
@@ -385,7 +406,7 @@ class TestCLI(unittest.TestCase):
         finally:
             t.close()
         self.assertEqual(code, 1)
-        self.assertIn('scenes/demo/blueprint.toml: summary: is required', err)
+        self.assertIn('scenes/demo/style.toml: summary: is required', err)
 
 
 if __name__ == '__main__':
