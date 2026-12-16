@@ -923,6 +923,17 @@ ESTIMATE (see `scenes/greymantle/lighthouse/README.md` and the tagged constants 
 | Cottage | 7 x 5 against the tower's east flat, stone walls, deepslate-tile gable (ridge y 76), chimney over a smoker hearth, door to the land and into the tower |
 | Files | renders `out/lighthouse_*.png`, `lighthouse.litematic`, `lighthouse.nbt`, `lighthouse_viewer.html`, 10800 blocks incl. headland and sea context |
 
+**Round-outline variant** (`lighthouse_round.py`, `build('round')`): the same
+inside, stair, rooms, lamp, cottage and site; only the exterior changes.
+
+| Item | Value |
+|---|---|
+| Outline | true Minecraft circles, a 3-block flat on each cardinal face: stage 1 9 wide (rows 3-7-7-9-9-9-7-7-3), stage 2 7 wide (rows 3-5-7-7-7-5-3), skirt 11 wide (rows 3-7-9-9-11-11-11-9-9-7-3) |
+| Walls | filled solid from the circle to the base design's interior: 2 thick on every face, no cells meeting only at a corner; doors, windows and slits pass through both cells (glass or door in the outer cell, a deep reveal inside) |
+| Lantern and cap | lantern 7 wide (rows 3-5-7-7-7-5-3), flush with the 7-wide shaft, an edge-joined ring of glass panes (no mullions); its floor gains a cell on each flat (6 cells to stand on); stepped round cap 7, 5, 3 wide y 104..106, finial y 107 (top y 108, as the base) |
+| Cottage | moved 1 east (x 4..10) to meet the 9-wide base's east flat; door x 7 |
+| Files | renders `out/lighthouse_round_*.png` (with a base-vs-round comparison sheet), `out/lighthouse_round/lighthouse_round.litematic`, `.nbt`, `_viewer.html`, 11460 blocks |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are

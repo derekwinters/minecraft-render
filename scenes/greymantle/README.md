@@ -65,7 +65,9 @@ files (where it has them) in its own frame:
 - **Lighthouse**: a tall, skinny round stone lighthouse with a newel (spiral)
   stair all the way up into a small bare glass lantern (no gallery,
   no railing), and a keeper's cottage, on a sea-cliff headland (`lighthouse/`, a
-  proposal; every size an estimate).
+  proposal; every size an estimate). Its **round-outline** variant keeps the
+  inside and makes the exterior rounder: circles with a 3-block flat on every
+  face, 9 wide to 7, walls 2 thick, a 7-wide round lantern.
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak
