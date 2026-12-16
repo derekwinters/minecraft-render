@@ -4,11 +4,12 @@ tooling, with every plot module in place. This is the blueprint's full render.
     python -m blockrender scenes/modular-castle/ward_scene.py
 
     out/ward_iso_gate.png      the whole ward from outside the gate (north-west)
-    out/ward_iso_back.png      the whole ward from the back (south-east): food farm, lava house
+    out/ward_iso_back.png      the whole ward from the back (south-east): food farm, farmhouse
     out/ward_plan.png          top view, north (gate) at the bottom, east on the left
     out/ward_kitchen_iso.png   the kitchen house on its plot (no scene of its own)
     out/ward_tall_iso.png      the tall tower house on its plot (no scene of its own)
-    out/ward_fountain_iso.png  the fountain plot (no scene of its own)
+    out/ward_court_iso.png     the gate court with the fountain (no scene of its own)
+    out/ward_farmhouse_iso.png the farmhouse cottage on its ward plot
     out/ward_ring_iso.png      the curtain, the corner and seam towers and the gatehouse
 
 The food farm placement in the ward file is still a staked placeholder (its spec is not
@@ -38,7 +39,8 @@ RING_SCALE = 16             # ESTIMATE (view only): px per block, ring view
 CLOSE_UPS = (               # (placement id, file stem, title): plot buildings with no scene of their own
     ('kitchen', 'ward_kitchen', 'Kitchen house'),
     ('tall', 'ward_tall', 'Tall tower house'),
-    ('fountain', 'ward_fountain', 'Fountain plot'),
+    ('court', 'ward_court', 'Gate court with the fountain'),
+    ('farmhouse', 'ward_farmhouse', 'Farmhouse cottage'),
 )
 
 
@@ -85,6 +87,8 @@ def main():
     def title(bid):
         if bid == 'food_farm':                           # the spec's title still says placeholder
             return 'Food farm (16 crops)'
+        if bid == 'court':
+            return 'Gate court + fountain'
         return blds[bid].data.get('title', bid) if bid in blds else bid
 
     def at(bid):
@@ -96,6 +100,8 @@ def main():
         return centre(_box(own[bid]), g + up * (top(own, bid) - g))
 
     # -------------------------------------------------- whole ward from the gate side
+    fx0, fx1, fz0, fz1 = infos['court']['fountain']                     # court frame -> ward
+    fountain_pt = wd.module_point('court', (fx0 + fx1 + 1) / 2, 1.0, (fz0 + fz1 + 1) / 2)
     kx0, kx1, kz0, kz1 = _box(own['kitchen'])
     kitchen_roof = (kx0 + 1.5, (g + top(own, 'kitchen')) / 2, (kz0 + kz1 + 1) / 2)  # its door side hides behind the tower
     gate = [
@@ -107,10 +113,13 @@ def main():
         L(f'Stonemason over the golem vault, plot {plots(wd, "stonemason")}', at('stonemason'), 'right'),
         L(f'Tall tower house, plot {plots(wd, "tall")}', at('tall'), 'right'),
         L(f'Armory and smithy, plot {plots(wd, "armory")}', at('armory'), 'right'),
-        L(f'Fountain, plot {plots(wd, "fountain")}', at('fountain'), 'right'),
+        L(f'Gate court + fountain (behind the gatehouse), plot {plots(wd, "court")}', fountain_pt, 'right'),
         L(f'Lava house, plot {plots(wd, "lava_house")}', at('lava_house'), 'right'),
+        L(f'Farmhouse cottage, plot {plots(wd, "farmhouse")}', at('farmhouse'), 'right'),
     ]
-    render(w, iso('front-left'), f'{OUT}/ward_iso_gate.png', labels=gate,
+    under = {'y': (g - 2, None)}       # the storage cellars and vaults under the plots are not shown
+    note += '; cellars and vaults under the plots not shown'
+    render(w, iso('front-left'), f'{OUT}/ward_iso_gate.png', labels=gate, clip=under,
            title='Ward 1: the whole ward from outside the gate', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 
@@ -119,17 +128,17 @@ def main():
     # gate side on the left, so the labels go to the side their building is on.
     back = [
         L('Gatehouse', mid('gatehouse'), 'left'),
+        L('Stonemason', mid('stonemason', 0.9), 'left'),
         L('Tall tower house', mid('tall'), 'left'),
         L('Armory and smithy', mid('armory'), 'left'),
-        L('Stonemason', mid('stonemason', 0.9), 'left'),
-        L('Fountain', mid('fountain'), 'left'),
-        L('Lava house: heat-vent stack on the curtain side', mid('lava_house', 0.9), 'left'),
+        L('Lava house: heat-vent stack on the curtain side', mid('lava_house', 0.6), 'left'),
+        L('Farmhouse cottage (storage cellar under the plot)', mid('farmhouse', 0.7), 'left'),
         L('Enchanting bell tower', mid('enchant'), 'right'),
         L('Animal pens: chickens, sheep, cows', mid('animal_farm'), 'right'),
         L('Kitchen house and yard', mid('kitchen'), 'right'),
         L(f'Food farm (16 crops), plots {plots(wd, "food_farm")}', mid('food_farm'), 'right'),
     ]
-    render(w, iso('back-right'), f'{OUT}/ward_iso_back.png', labels=back,
+    render(w, iso('back-right'), f'{OUT}/ward_iso_back.png', labels=back, clip=under,
            title='Ward 1: the whole ward from the back (south-east)', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 
@@ -138,7 +147,7 @@ def main():
     # view draws +x to the right with -z at the bottom, so x is mirrored for this view only.
     m = lambda q: (-q[0], q[1], q[2])                   # noqa: E731
     plan_ids_r = ('stable', 'animal_farm', 'enchant', 'kitchen')
-    plan_ids_l = ('court', 'armory', 'stonemason', 'fountain', 'tall', 'lava_house', 'food_farm')
+    plan_ids_l = ('court', 'armory', 'stonemason', 'lava_house', 'tall', 'farmhouse', 'food_farm')
     plan = ([L(f'{title(b)} {plots(wd, b)}', m(centre(wd.module_box(b), g)), 'right') for b in plan_ids_r]
             + [L(f'{title(b)} {plots(wd, b)}', m(centre(wd.module_box(b), g)), 'left') for b in plan_ids_l])
     flip = {'+x': '-x', '-x': '+x'}

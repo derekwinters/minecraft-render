@@ -1,7 +1,7 @@
 {
   "_about": [
-    "The lava house (the castle's lava supply) for the v10 ward, on plot (3, 2) = chunk",
-    "168, -12, between the tall tower house (2, 2) and the right-hand curtain wall.",
+    "The lava house (the castle's lava supply) for the v10 ward, on plot (3, 1) = chunk",
+    "168, -13 (moved from (3, 2), USER Dec 2026), between the stonemason (2, 1) and the right-hand curtain wall.",
     "Design: lava_house.md (rev. 4), moved into the layered tooling; the old builder is",
     "lava_house.py. Measurements left out come from the style's defaults",
     "(forms.lava_house.options.cauldron_hall). Frame: the plot's own, x and z 0..15 from",

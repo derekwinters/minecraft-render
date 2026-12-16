@@ -77,7 +77,7 @@ def views(key):
     def nm(b):
         return b.replace('_', ' ')
 
-    note = (f'Approved kit design, farmhouse plot (single 16 x 16, chunk {tuple(wk["chunk"])}), '
+    note = (f'Approved kit design, ward 1 farmhouse plot (3, 2) (16 x 16, chunk {tuple(wk["chunk"])}), '
             f'ground Y {wk["walk_y"]}, front faces {wk["facing"]}; house 8 x 6 + porch 8 x 2, '
             f'1.5 storeys over a basement; {len(mine)} blocks. Interior and basement PROPOSAL')
     kw = dict(note=note, style=st, compass=wd.rose())

@@ -430,7 +430,9 @@ class Ward:
         of its own frame, default 0: weathering hashes y, and an old builder
         drew at another level), clear_below (the module's plots are dug out
         from the building's lowest block up to the pad, as an underground
-        vault replaces the pad's plinth), ground_top (pad cells the building
+        vault replaces the pad's plinth; under a column where something already
+        stands on the pad, such as the curtain over an outer border, the pad
+        level itself is kept), ground_top (pad cells the building
         leaves empty at the pad level get the pad block, as the old
         workshop module fills them). Otherwise drawn in place."""
         pl = self.placements[bid]
@@ -462,7 +464,12 @@ class Ward:
         ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
         if pl.get('clear_below') and scratch.blocks:
             lo = min(y for _, y, _ in scratch.blocks) - ag
-            c.clear(0, lo, 0, mx1 - mx0, -1, mz1 - mz0)
+            for x in range(mx1 - mx0 + 1):
+                for z in range(mz1 - mz0 + 1):
+                    # the pad level stays under anything already standing on it (the curtain
+                    # or a ring tower over the plot's outer border): only dig below it there
+                    top = -2 if c.get(x, 0, z) is not None else -1
+                    c.clear(x, lo, z, x, top, z)
         trimmed = 0
         for (x, y, z), blk in scratch.items():
             y -= ag

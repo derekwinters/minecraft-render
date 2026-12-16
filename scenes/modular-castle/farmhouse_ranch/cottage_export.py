@@ -9,8 +9,8 @@ Writes OUT_DIR/<slug>/ (default OUT_DIR out/cottage_kit_3d; slug spruce or white
     farmhouse_cottage_<s>.litematic / .nbt / .obj / .mtl / _viewer.html / _placement.txt
     README.md      paste corner, footprint, layout, stairs, materials, what to place by hand
 
-The plot is wards/farmhouse_plot.json (unchanged): module frame (standalone plot module, not in ward 1; no world site set), ground Y 93, door
-side facing north; --chunk moves it.
+The plot is wards/farmhouse_plot.json, set where ward 1 places the farmhouse (plot (3, 2), chunk
+168, -12: cottage_kit.ward()), ground Y 93, door side facing north; --chunk moves it.
 """
 import argparse
 import os
@@ -33,7 +33,7 @@ def stem_of(key):
 
 
 def with_chunk(chunk):
-    wd = K.ward()
+    wd = CK.ward()
     if chunk:
         wd.data['world']['chunk'] = list(chunk)
     return wd
@@ -78,8 +78,12 @@ Interior (PROPOSAL): {I["summary"]}.
 
 ## Footprint and where it goes
 
-- Plot: one standalone 16 x 16 chunk (wards/farmhouse_plot.json), 2-block lane border, front
-  (door side) facing {wk["facing"]}. Default chunk {wk["chunk"][0]}, {wk["chunk"][1]}.
+- Plot: ward 1 plot (3, 2), one 16 x 16 chunk (wards/v10_ward.json placement `farmhouse`; the
+  plot itself is wards/farmhouse_plot.json), 2-block lane border, front (door side) facing
+  {wk["facing"]} onto the lane to the lava house. Chunk {wk["chunk"][0]}, {wk["chunk"][1]}.
+  The cellar runs under the whole plot, so on the east its ring wall and the room's outer
+  column lie under the inner half of the curtain: dig them before the curtain's footing
+  goes in (or under it, keeping the curtain's pad row).
 - House 8 x 6: X {Xw(bx0)}..{Xw(bx1)}, Z {Zw(bz0)}..{Zw(bz1)}; full-width front porch 8 x 2:
   Z {Zw(pz0)}..{Zw(pz1)}. At least 2 blocks of grass all round inside the lane.
 - Main floor **Y {Y(CK.F)}** (one step above the yard, Y {Y(0)}); upper floor **Y {Y(CK.UP)}**;

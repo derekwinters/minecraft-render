@@ -1,0 +1,20 @@
+{
+  "_about": [
+    "The farmhouse cottage (the approved kit design, farmhouse_ranch/cottage_kit.py) as a ward",
+    "plot building: the dormer cottage with its interior and the stonemason-style storage",
+    "cellar under the whole 16 x 16 plot. USER (Dec 2026): \"put the farmhouse where the lava",
+    "house was\": ward 1 plot (3, 2), chunk 168,-12 (wards/v10_ward.json). Its own scenes and",
+    "3D files (farmhouse_ranch/cottage_views.py, cottage_export.py) use the same plot in the",
+    "same world place (wards/farmhouse_plot.json). Frame: the plot's own, front (door) = -z."
+  ],
+  "type": "farmhouse",
+  "title": "Farmhouse cottage",
+  "form": "cottage",
+  "colourway": {"value": "light", "source": "CODE", "note": "unused: the cottage draws its own materials"},
+  "measurements": {},
+  "variants": {
+    "spruce": {"measurements": {"design": {"value": "base", "source": "USER", "note": "the original spruce cottage (approved, Dec 2026)"}}},
+    "white-pale-oak": {"measurements": {"design": {"value": "a", "source": "USER", "note": "the white pale-oak farmhouse (approved, Dec 2026)"}}}
+  },
+  "roles": {}
+}

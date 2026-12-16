@@ -119,7 +119,7 @@ The files show the build as it looks in the game.
 | Size (E-W x up x N-S) | {size(mn, mx)} | {size(mc, xc)} |
 | Blocks (air not counted) | {len(model.states):,} | {len(model_ctx.states):,} |
 
-Same paste corner as the plain lava house (X 2688, Y 92, Z -192), so you can paste this file over the plain one.
+Same paste corner as the plain lava house (X 2688, Y 92, Z -208), so you can paste this file over the plain one.
 
 ## Where the portal is, and why
 

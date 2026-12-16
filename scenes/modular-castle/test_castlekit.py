@@ -293,7 +293,7 @@ class TestLayers(unittest.TestCase):
 
     def test_module_transform_inverse(self):
         wd = Ward('v10_ward')
-        for bid in ('stable', 'armory', 'fountain'):
+        for bid in ('stable', 'armory', 'lava_house', 'farmhouse'):
             wf, df = wd.module_frame(bid)
             for x, z in ((0, 0), (wf - 1, 0), (3, df - 2), (wf - 1, df - 1)):
                 X, _, Z = wd.module_pos(bid, x, 0, z)
@@ -426,8 +426,67 @@ class TestLayers(unittest.TestCase):
             names = set(os.listdir(d))
             self.assertTrue({'lava_house.litematic', 'lava_house.nbt', 'lava_house_viewer.html',
                              'lava_house.obj', 'lava_house_placement.txt', 'README.md'} <= names)
-            self.assertEqual(res['model'].min, (2688, 92, -192))
+            self.assertEqual(res['model'].min, (2688, 92, -208))   # plot (3, 1), chunk 168,-13 (Dec 2026)
             self.assertFalse(res['model'].unmapped)
+
+    def test_rearranged_plots(self):
+        # USER (Dec 2026): fountain into the gate court, lava house to (3, 1), farmhouse to (3, 2)
+        wd = Ward('v10_ward')
+        held = {tuple(q): p['id'] for p in wd.data['buildings'] for q in p.get('plots', [])}
+        self.assertEqual((held[(3, 1)], held[(3, 2)], held[(2, 0)]), ('lava_house', 'farmhouse', 'court'))
+        self.assertNotIn('fountain', wd.placements)
+        self.assertEqual(len(held), 16)                               # every plot taken, once
+
+    def test_court_fountain_variant(self):
+        from castlekit.forms import court_gate
+        wd = Ward('v10_ward')
+        w, own, infos, blds = wd.build(ids=['court'], pads=True)
+        info = infos['court']['local']
+        fx0, fx1, fz0, fz1 = info['fountain']
+        x0, width, za, zb = blds['court'].m['route']
+        self.assertTrue(fx0 > x0 + width - 1)                         # east of the route, off it
+        ux0, ux1, uz0, uz1 = wd.usable_box('court')
+        gx, _, gz, _ = wd.module_box('court')
+        self.assertTrue(ux0 <= gx + fx0 and gx + fx1 <= ux1 and uz0 <= gz + fz0 and gz + fz1 <= uz1)
+        water = [p for p in own['court'] if w.blocks[p].name == 'water']
+        self.assertEqual(len(water), (fx1 - fx0 - 1) * (fz1 - fz0 - 1))
+        for x in range(x0, x0 + width):                               # the route stays clear and painted
+            for z in range(za, zb + 1):
+                self.assertNotIn((gx + x, wd.g, gz + z), w.blocks)
+        stores = {(p[0] - gx, p[2] - gz) for p in own['court'] if w.blocks[p].name in ('barrel', 'hay_block')}
+        self.assertFalse(stores & {(x, z) for x in range(fx0, fx1 + 1) for z in range(fz0, fz1 + 1)})
+        with self.assertRaises(ValueError):                           # a basin over the route
+            court_gate.fountain(None, (5, 8, 6, 9), (6, 9))
+        base = Ward('v10_vision').build(ids=['court'], pads=True)[2]['court']   # reference: no fountain
+        self.assertNotIn('fountain', base)
+
+    def test_farmhouse_in_ward(self):
+        # the cottage on plot (3, 2): house, porch and yard in the usable area (nothing trimmed),
+        # the same blocks as the cottage kit's own plot (lanes and the style's stone-brick
+        # weathering aside), and the curtain keeps its pad row over the cellar
+        from castlekit.forms import farmhouse_cottage
+        CK = farmhouse_cottage._ck()
+        wd = Ward('v10_ward')
+        ring = [p['id'] for p in wd.data['buildings'] if wd.kind_of(p['id']) != 'plot']
+        w, own, infos, _ = wd.build(ids=ring + ['farmhouse'], pads=True, curtain=True)
+        self.assertEqual(infos['farmhouse']['trimmed'], 0)
+        mx0, mx1, mz0, mz1 = wd.module_box('farmhouse')
+        X, Z = wd.xz(mx0, mz0)
+        self.assertEqual((X // 16, Z // 16), (168, -12))
+        sw, swd, _, _, mine = CK.assemble('a')
+        self.assertEqual(swd.xz(0, 0), (X, Z))                          # its own files: same place
+        sx, _, sz, _ = swd.module_box('farmhouse')
+        plain = lambda b: 'stone_bricks' if b.name.endswith('stone_bricks') else b.name   # noqa: E731
+        kit = {(p[0] - sx, p[1] - swd.g, p[2] - sz): plain(sw.blocks[p]) for p in mine
+               if sw.blocks[p].name != 'gravel'}
+        ward = {(p[0] - mx0, p[1] - wd.g, p[2] - mz0): plain(w.blocks[p]) for p in own['farmhouse']}
+        self.assertEqual(kit, ward)
+        self.assertEqual(min(p[1] for p in own['farmhouse']) - wd.g + wd.world()['walk_y'], 84)
+        curtain = own['curtain']
+        under = [(x, z) for x in range(mx0, mx1 + 1) for z in range(mz0, mz1 + 1)
+                 if (x, wd.g, z) in curtain]
+        self.assertTrue(under)
+        self.assertTrue(all((x, wd.g - 1, z) in w.blocks for x, z in under))
 
     def test_comments_and_sources(self):
         raw = {'_c': 1, 'a': {'value': 4, 'source': 'USER', 'note': 'n'}, 'b': [{'_x': 0, 'y': 2}]}

@@ -8,7 +8,7 @@ responsive viewer, placement note, README).
 
 ## Where
 1 x 3 strip on chunks 166..168, -11 (ward_map.md): X 2656..2703, Z -176..-161. Paste corner 2656, 92, -176.
-Ground layer Y 92, walking level Y 93, gate faces north. The farmhouse is not part of this model.
+Ground layer Y 92, walking level Y 93, gate faces north. The farmhouse (plot (3, 2), across the street) is not part of this model.
 
 ## Layout (local x 0..47 west to east, z 0..15 north to south)
 - Lane border 2 wide (gravel); oak fence on z 1 (north, 2-wide gate at x 23..24) and x 1 (west).

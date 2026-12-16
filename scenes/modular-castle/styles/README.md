@@ -11,7 +11,7 @@ ones. Nothing existing has to change.
 
 | layer | where | what it holds |
 |---|---|---|
-| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, cellar (basement) and cellar stair with its walkability check, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, face canvas, chimney, octagon footprint, octagonal stepped roof, octagon corbel ring, enchanting table and bookshelf ring with its game-rule check, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, armory (armory_smithy), kitchen, lava_house (cauldron_hall), plaza, open_plot, court, tower (enchanting_bell_tower), farmhouse (farmhouse_keeper). |
+| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, cellar (basement) and cellar stair with its walkability check, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, face canvas, chimney, octagon footprint, octagonal stepped roof, octagon corbel ring, enchanting table and bookshelf ring with its game-rule check, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, armory (armory_smithy), kitchen, lava_house (cauldron_hall), plaza, open_plot, court, tower (enchanting_bell_tower), farmhouse (farmhouse_keeper, cottage). |
 | 2. building spec | `buildings/<name>.json` | One building: its type, chosen form, colourway, measurements, per-form measurements, role overrides and optional named variants. |
 | 3. ward / project | `wards/<ward>.json` | The plot grid, which building goes on which plot and wall, the style used, and the world origin (anchor plot -> chunk, walking level -> Y, facing). |
 | 4. style | `styles/<style>.json` | Roles -> blocks, accent families and colourways, weathering mix, shared proportions (storey, walls), and per building type the available forms, the default form and each form's default measurements. |
@@ -244,8 +244,8 @@ any hay is hidden on all 4 sides.
 
 `buildings/lava_house.json` (type `lava_house`, form `cauldron_hall`,
 `castlekit/forms/lava_house_cauldron.py`) is the earlier lava house module (`lava_house.md`, revision 4,
-builder `lava_house.py`) on ward plot (3, 2) = chunk 168, -12, between the tall tower house and the
-right-hand curtain (it replaces the open plot `open_r2`). The USER numbers are kept: 20 cauldrons in two
+builder `lava_house.py`) on ward plot (3, 1) = chunk 168, -13, between the stonemason and the
+right-hand curtain (Dec 2026: moved from (3, 2), where it replaced the open plot `open_r2`, into the old fountain plot). The USER numbers are kept: 20 cauldrons in two
 2 x 5 rows, the cauldron / one pointed dripstone / root / lava column at y 0..3 with the lava in a
 polished-deepslate curb, 2-block floors, railed viewing holes. The body (12 x 12) fills the usable area, so
 the old yard ring is dropped (the border is the ward's lane); the form draws in its own frame and turns it
@@ -264,6 +264,28 @@ ingot-out chest. Vanilla cannot pipe lava into a furnace: the lava is carried as
 
 `check_identity.py` leaves the lava house and the open plot it replaces out of the comparison
 (`NEW_DESIGNS`).
+
+## Gate court fountain and the farmhouse in the ward (Dec 2026)
+
+USER: "let's get rid of the fountain or move it to the gate courtyard. Move the lava house down, and
+put the farmhouse where the lava house was." In `wards/v10_ward.json`:
+
+* The fountain plot is gone. The gate court takes the variant `fountain` of `buildings/gate_court.json`:
+  a 4 x 4 basin (2 x 2 water, wall rim with an accent-slab coping) in the 4-wide strip east of the
+  main route (`court_gate.fountain`, which refuses a basin over the route), and the east yard stores
+  move behind it. The old plot's 6 x 6 basin, benches and flower beds do not fit beside the route.
+  The fountain spec and form stay for `wards/v10_vision.json` (the identity reference).
+* The lava house moved from plot (3, 2) to (3, 1), the old fountain plot (chunk 168, -13).
+* The farmhouse cottage (`buildings/farmhouse_cottage.json`, form farmhouse / `cottage`,
+  `castlekit/forms/farmhouse_cottage.py`) is on plot (3, 2) (chunk 168, -12). The form draws the
+  approved kit cottage (`farmhouse_ranch/cottage_kit.py`) unchanged, through an identity role
+  resolver; the spec's variants `spruce` and `white-pale-oak` pick the finish (the ward uses
+  `white-pale-oak`). It is `standalone` with `clear_below`, as the stonemason, so the storage cellar
+  under the whole plot is dug out first. `clear_below` keeps the pad level under any column where
+  something already stands (here the right-hand curtain over the plot's east border), so the
+  cellar's east ring runs under the curtain without cutting its footing. The cottage's own scenes
+  and 3D files (`farmhouse_ranch/cottage_views.py`, `cottage_export.py`) place its plot
+  (`wards/farmhouse_plot.json`) at the same chunk through `cottage_kit.ward()`.
 
 ## Add a new ward or project
 
@@ -329,7 +351,7 @@ own-frame block or point to the ward. In `wards/v10_ward.json` the stable
 (1, 0) along the front curtain, and the armory with `"mirror": true`.
 
     python -m blockrender scenes/modular-castle/stable_spec.py       # the stable in its row
-    python -m blockrender scenes/modular-castle/ward_gate_front.py   # the front row: stable, gate court, armory, fountain
+    python -m blockrender scenes/modular-castle/ward_gate_front.py   # the front row: stable, gate court with the fountain, armory, lava house
     python scenes/modular-castle/module_export.py stable             # out/stable_3d/ (files + README)
 
 `check_identity.py --building ward` assembles everything above from the

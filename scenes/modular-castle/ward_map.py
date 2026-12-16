@@ -46,7 +46,8 @@ QUARTERS = {'N': 0, 'E': 1, 'S': 2, 'W': 3}
 SPEC_NOTE = {'gate_court': 'gate court', 'fountain': 'courtyard fountain',
              'open_plot': 'open plot', 'stable': 'stable (2 plots)',
              'food_farm': 'food farm (placeholder)', 'animal_farm': 'animal farm (placeholder)',
-             'lava_house': 'smelting hall'}
+             'lava_house': 'smelting hall', 'farmhouse_cottage': 'farmhouse cottage'}
+VARIANT_NOTE = {('gate_court', 'fountain'): 'court + fountain'}
 
 
 # ----------------------------------------------------------------- loading
@@ -208,7 +209,9 @@ def plot_of(d):
 # stonemason branch: the golem vault's lowest block is design y 0, i.e. 8 below the pad at y 8).
 # enchant_tower: the octagon's footing course sits 1 below the pad (module y 0 vs walking level y 2,
 # vision.enchant_module / put_module) -> design y 7 = Y 91.
-LOW_DESIGN_Y = {'stonemason': 0, 'enchant_tower': 7}
+# farmhouse_cottage: the storage cellar's floor slab under the sunken strip is 9 below the pad top
+# (cottage_kit LOW - 2 = y -9 from the walking level) -> design y 0 = Y 84, as its own export.
+LOW_DESIGN_Y = {'stonemason': 0, 'enchant_tower': 7, 'farmhouse_cottage': 0}
 
 
 def chunk_addr(wb):
@@ -291,6 +294,9 @@ def address_table(d, geo):
             'corners at pad Y; curtain walls assumed 4 thick (centred on the plot seam), full ring length.']
     if any(r[3] and r[3].get('spec') == 'stonemason' for r in rows):
         out.append('* stonemason: golem vault dug under the plot; lowest block = design y 0 = Y %d.' % geo.dy)
+    if any(r[3] and r[3].get('spec') == 'farmhouse_cottage' for r in rows):
+        out.append('* farmhouse: storage cellar dug under the whole plot; lowest block = design y 0 = Y %d.'
+                   % geo.dy)
     if any(r[3] and r[3].get('spec') == 'enchant_tower' for r in rows):
         out.append('* enchant: octagon footing course one block below the pad; lowest block = design y 7 = Y %d.'
                    % (7 + geo.dy))
@@ -421,7 +427,7 @@ def plot_map(d, geo):
                     lines.append('@' + chunk_addr(whole)[0].replace(' chunks', '').replace(' chunk', '')
                                  if first else '@(cont.)')
                 else:
-                    lines += [SPEC_NOTE.get(b['spec'], ''), at]
+                    lines += [VARIANT_NOTE.get((b['spec'], b.get('variant')), SPEC_NOTE.get(b['spec'], '')), at]
             lines = lines[:5] + [''] * (5 - len(lines)) if len(lines) < 5 else lines
             lines += ['X%d..%d' % (wb[0], wb[1]), 'Z%d..%d' % (wb[2], wb[3])]
             g.box(r0, c0, r0 + RH, c0 + CW, [])
@@ -459,7 +465,7 @@ def plot_map(d, geo):
     g.put(TR - 3, 1, 'FRONT wall = %s' % geo.compass(0, -1))
     g.put(BR + 4, 1, 'BACK wall = %s' % geo.compass(0, 1))
     g.put(BR + 4, RR - 22, 'LEFT=%s  RIGHT=%s' % (geo.compass(-1, 0), geo.compass(1, 0)))
-    g.put(BR + 5, 1, '#=curtain ring  C:=corner tower  S:=seam tower  gate court / fountain = courtyard')
+    g.put(BR + 5, 1, '#=curtain ring  C:=corner tower  S:=seam tower  gate court (with the fountain) = courtyard')
     g.put(BR + 6, 1, 'plot edges are chunk lines; each plot has a 2-block lane border, usable 12x12 inside')
     return str(g)
 
@@ -468,7 +474,7 @@ def table(d, geo):
     pm = plot_of(d)
     rows, free = [], []
     seen = set()
-    hdr = '%-12s %-11s %-16s %-15s %-14s %-13s %s' % ('plot', 'id', 'spec', 'design x/z', 'WORLD X', 'WORLD Z', 'from')
+    hdr = '%-12s %-11s %-17s %-15s %-14s %-13s %s' % ('plot', 'id', 'spec', 'design x/z', 'WORLD X', 'WORLD Z', 'from')
     for j in range(geo.n[1]):
         for i in range(geo.n[0]):
             b = pm.get((i, j))
@@ -485,7 +491,7 @@ def table(d, geo):
             bx = [geo.plot_box(*q) for q in qs]
             box = (min(x[0] for x in bx), max(x[1] for x in bx), min(x[2] for x in bx), max(x[3] for x in bx))
             wb = geo.wbox(box)
-            rows.append('%-12s %-11s %-16s %-15s %-14s %-13s %s' % (
+            rows.append('%-12s %-11s %-17s %-15s %-14s %-13s %s' % (
                 '+'.join('%d,%d' % q for q in qs), b['id'], b['spec'],
                 'x%d..%d z%d..%d' % box, 'X %d..%d' % wb[:2], 'Z %d..%d' % wb[2:], b.get('_from', '')))
     out = ['PLOT BUILDINGS (module = whole plot incl. 2-block lane border; usable 12x12 inside)', hdr] + sorted(
@@ -496,7 +502,7 @@ def table(d, geo):
     for i, j, b in free:
         box = geo.plot_box(i, j)
         wb = geo.wbox(box)
-        out.append('%-12s %-11s %-16s %-15s %-14s %-13s %s' % (
+        out.append('%-12s %-11s %-17s %-15s %-14s %-13s %s' % (
             '%d,%d' % (i, j), b['id'], 'FREE', 'x%d..%d z%d..%d' % box,
             'X %d..%d' % wb[:2], 'Z %d..%d' % wb[2:], b.get('_from', '')))
     return out

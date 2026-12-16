@@ -401,6 +401,11 @@
     "farmhouse": {
       "default": "farmhouse_keeper",
       "options": {
+        "cottage": {
+          "_note": "The approved kit cottage (farmhouse_ranch/cottage_kit.py: dormer cottage, interior and the stonemason-style storage cellar under the whole plot) as a ward plot building; the kit's named constants hold every dimension. Frame = the plot's own.",
+          "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (16 x 16 plot, 2-block lane border): the house, porch and yard stay inside it"},
+          "design": {"value": "a", "source": "PROPOSAL", "note": "cottage_kit.DESIGNS key: 'a' = white pale oak, 'base' = spruce (both approved, USER Dec 2026)"}
+        },
         "farmhouse_keeper": {
           "_note": "NEW DESIGN (proposal): the keeper's house and farm store. Frame = the plot's own, inside cells ix 0..9 (left to right) and iz 0..9 (front to back); inside cell (ix, iz) is design cell (offset x + 1 + ix, offset z + 1 + iz). USER (Dec 2026): all storage in the basement (like the other ward buildings' vaults), stairs not ladders, main level decorative and functional.",
           "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (16 x 16 plot, 2-block lane border): the house must stay inside it"},

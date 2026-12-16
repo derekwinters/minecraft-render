@@ -1,6 +1,6 @@
 """The settled ward's front (gate) row from the layered tooling (wards/v10_ward.json):
-the stable turned into its 1 x 2 row west of the gate court, the armory (mirrored)
-in the east gate corner and the fountain behind it, with the pads, lanes, curtain,
+the stable turned into its 1 x 2 row west of the gate court with its fountain, the
+armory (mirrored) in the east gate corner and the lava house behind it, with the pads, lanes, curtain,
 towers and the gatehouse. The other plots are left as bare pads so nothing hides
 the front row.
 
@@ -24,7 +24,8 @@ from castlekit import Ward                             # noqa: E402
 
 OUT = 'out'
 WARD = 'v10_ward'
-SHOW = ['stable', 'armory', 'fountain', 'court']        # plot buildings drawn (the rest: bare pads)
+SHOW = ['stable', 'armory', 'lava_house', 'court']        # plot buildings drawn (the rest: bare pads)
+ISO_HIDE = ['lava_house']    # left out of the view from inside the ward: it stands in front of the armory
 ROWS = 2                    # plot rows shown, from the front (gate) curtain
 LABEL_SIZE = 26             # ESTIMATE (view only): label font px
 ISO_SCALE = 20              # ESTIMATE (view only): px per block, isometric view
@@ -37,6 +38,7 @@ def main():
     wd = Ward(WARD)
     ring = [p['id'] for p in wd.data['buildings'] if wd.kind_of(p['id']) != 'plot']
     w, own, infos, _ = wd.build(ids=ring + SHOW, pads=True, curtain=True)
+    wi = wd.build(ids=ring + [b for b in SHOW if b not in ISO_HIDE], pads=True, curtain=True)[0]
     st = Style(label_size=LABEL_SIZE, label_gap=12)
     rose = wd.rose()
     g = wd.g
@@ -46,12 +48,15 @@ def main():
     sp = lambda x, y, z: wd.module_point('stable', x, y, z)     # noqa: E731  own frame -> ward
     ap = lambda x, y, z: wd.module_point('armory', x, y, z)     # noqa: E731
     plots = lambda b: ' + '.join(str(tuple(q)) for q in wd.placements[b]['plots'])   # noqa: E731
-    fx0, fx1, fz0, fz1 = wd.usable_box('fountain')
+    fb = infos['court']['fountain']                             # court frame
+    fpt = wd.module_point('court', (fb[0] + fb[1] + 1) / 2, 1.0, (fb[2] + fb[3] + 1) / 2)
+    lh = infos['lava_house']['at']
     gx0, gx1, gz0, gz1 = wd.module_box('court')
     ix0 = A['interior'][0]
     note = (f'{wd.summary()}. Stable on plots {plots("stable")} (turn '
             f'{wd.placements["stable"].get("turn", 0)}), armory on {plots("armory")} (mirrored), '
-            f'fountain on {plots("fountain")}; the other plots are shown as bare pads.')
+            f'fountain in the gate court, lava house on {plots("lava_house")}; the other plots are shown '
+            f'as bare pads.')
     sx0 = S['box'][0]
     labels_iso = [
         L(f'Stable range (plots {plots("stable")}), stall fronts facing west',
@@ -64,13 +69,12 @@ def main():
         L('Armory chimney on the north (curtain) wall', acc['armory', 'Chimney stack'], 'left'),
         L('Armory furnace wall on the east curtain', ap(ix0 + 0.5, 1.5, 7.5), 'left'),
         L('Armory door and yard onto the lane', acc['armory', 'Double door onto the yard'], 'left'),
-        L(f'Fountain (plot {plots("fountain")})', ((fx0 + fx1) / 2 + 0.5, g + 1.0, (fz0 + fz1) / 2 + 0.5),
-          'left'),
+        L('Fountain basin in the gate court, east of the route', fpt, 'left'),
     ]
-    render(w, iso('back-right', yaw=YAW), f'{OUT}/ward_gate_front_iso.png',
+    render(wi, iso('back-right', yaw=YAW), f'{OUT}/ward_gate_front_iso.png',
            clip={'z': (None, zcut)}, labels=labels_iso,
-           title='Ward 1, front row: stable, gate court, armory and fountain (from inside the ward)',
-           note=note, scale=ISO_SCALE, style=st, compass=rose)
+           title='Ward 1, front row: stable, gate court with the fountain, armory (from inside the ward)',
+           note=note.replace('the other plots', 'the lava house (in front of the armory from here) and the other plots'), scale=ISO_SCALE, style=st, compass=rose)
     # plan in Derek's orientation (as ward_plan_top.py): north (gate) at the bottom, east on
     # the left. The library's top view draws +x to the right with -z at the bottom, so the
     # ward is mirrored in x for this view only (x -> -x - 1; label points x -> -x).
@@ -83,7 +87,8 @@ def main():
         L('Armory chimney (north wall, curtain side)', m(acc['armory', 'Chimney stack']), 'left'),
         L('Armory furnace wall on the east curtain', m(ap(ix0 + 0.5, 1.0, 7.5)), 'left'),
         L('Armory door + yard onto the lane', m(acc['armory', 'Double door onto the yard']), 'left'),
-        L('Fountain', m(((fx0 + fx1) / 2 + 0.5, g + 1.0, (fz0 + fz1) / 2 + 0.5)), 'left'),
+        L('Fountain basin (gate court)', m(fpt), 'left'),
+        L('Lava house', m(lh), 'left'),
         L('Gate court', m(((gx0 + gx1) / 2 + 0.5, g, gz1 - 3.5)), 'left'),
     ]
     flip = {'+x': '-x', '-x': '+x'}
