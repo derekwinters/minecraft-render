@@ -58,6 +58,8 @@ files (where it has them) in its own frame:
 - **Ward keep**: a 100-block keep tower on a 2 x 2 plot, with a 75-block
   variant (two 24-tall tiers under a 16-wide spire) as concept renders
   (`ward-keep/`).
+- **Watch tower**: a frontier sentry outpost on one plot: a 31-tall stone
+  watch tower in a walled yard (`watch-tower/`, a design proposal).
 - **Cliff dock**: a dock, cliff stairway and boathouse on a small cliff in
   front of the castle (`cliff-dock/`).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
