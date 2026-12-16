@@ -12,7 +12,7 @@ shaft is 7 wide at the base and 5 wide above the setback, 38 tall.
 
 Materials come from the 'greymantle' style (scenes/greymantle/styles/
 greymantle.json) through its Roles resolver and the castlekit Canvas / parts.
-Build-specific roles (rock, newel, lamp, deck, ...) are role overrides here;
+Build-specific roles (rock, newel, lamp, rail, ...) are role overrides here;
 nothing in castlekit changes.
 
 Every footprint is a Minecraft "circle": an odd-width square with its corners
@@ -27,10 +27,11 @@ The tower:
     ledge    stone-brick stairs round the setback at y 85
     stage 2  5 wide (rows 3-5-5-5-3), y 85..98: only the stair inside;
              a diorite band at y 92
-    gallery  9-wide circle, polished-diorite deck at y 99 on two rows of
-             deepslate-brick corbels (y 97, 98), stone-brick wall railing at y 100
+    sill     deepslate-brick row at y 99 under the glass (the lantern floor
+             inside): the shaft runs straight up into the lantern, no gallery
     lantern  5-wide circle of glass panes, y 100..103, sea-lantern lamp on
-             the newel
+             the newel; a spruce-fence railing rings the glass at y 100, in
+             the cells right outside it, with no deck under it
     roof     slim stepped deepslate-tile cap 5, 3, 1 wide, y 104..106;
              finial y 107, top y 108 (38 above the clifftop)
 The climb: a newel stair in a 3 x 3 well round a solid centre column. In
@@ -38,8 +39,8 @@ stage 1 the 12 cells round the well are the rooms; in stage 2 the well is the
 whole inside. Edges are treads, corners are landings, rise 4 per turn, 3 clear
 rows over every tread. Six full turns bring it to a landing at y 94 (walking
 level) on the corner it started from; from there a 6-rung ladder against the
-sea-side wall climbs through a hatch into the lantern room. A door in the
-lantern glass opens onto the gallery.
+sea-side wall climbs through a hatch into the lantern room, where the climb ends (the
+user asked for no outward ring: no gallery walkway, no door in the glass).
 
 Every number is a named constant. Source tags:
     USER      stated by the user
@@ -80,9 +81,9 @@ TX, TZ = 0, -7          # ESTIMATE: tower centre cell (front of the shaft 3 back
 BASE_W, BASE_CH = 7, 2       # ESTIMATE: stage 1 circle width / corner cut (rows 3-5-7-7-7-5-3)
 SHAFT_W, SHAFT_CH = 5, 1     # ESTIMATE: stage 2 circle width / corner cut (rows 3-5-5-5-3): the taper
 SKIRT_W, SKIRT_CH = 9, 3     # ESTIMATE: plinth skirt of cobblestone stairs round the base
-GALLERY_W, GALLERY_CH = 9, 2    # ESTIMATE: gallery deck (2 wider than the shaft each side; 1-wide walk)
-CORBEL_W, CORBEL_CH = 7, 2      # ESTIMATE: inner corbel row under the deck (the stage 1 circle)
 LANTERN_W, LANTERN_CH = 5, 1    # ESTIMATE: lantern glass circle (3 x 3 inside), as the shaft
+RAIL_W, RAIL_CH = 7, 1          # ESTIMATE: fence railing circle: the cells right outside the glass, a
+                                # closed ring (corner cut 1, so the diagonals join up and no post stands alone)
 ROOF_STAGES = ((5, 1), (3, 0), (1, 0))   # ESTIMATE: slim cap, roof circles one row each, no overhang
 
 # ---------------------------------------------------------------- tower heights (walking levels)
@@ -92,15 +93,15 @@ F_KEEPER = F_STORE + STOREY_RISE       # COUNT: keeper's room = 75
 F_WATCH = F_KEEPER + STOREY_RISE       # COUNT: watch room = 80
 SETBACK_Y = F_WATCH + STOREY_RISE      # COUNT: first row of stage 2 = 85 (its wall is the watch-room ceiling)
 SHAFT_ROWS = 14         # ESTIMATE: stage 2 rows, y 85..98 (sets the height)
-DECK_Y = SETBACK_Y + SHAFT_ROWS        # COUNT: gallery deck and lantern floor blocks = 99
-F_LANTERN = DECK_Y + 1                 # COUNT: lantern room and gallery walking level = 100
+SILL_Y = SETBACK_Y + SHAFT_ROWS        # COUNT: deepslate-brick sill under the glass, lantern floor inside = 99
+F_LANTERN = SILL_Y + 1                 # COUNT: lantern room walking level = 100
 FLOORS = (F_STORE, F_KEEPER, F_WATCH, F_LANTERN)
 PLINTH_ROWS = 2         # ESTIMATE: cobblestone rows at the foot of stage 1
 BAND_1 = F_WATCH - 1    # COUNT: deepslate-brick band = 79, at the watch-room floor
 BAND_2 = SETBACK_Y - 1  # COUNT: polished-diorite band = 84, the top row of stage 1
 BAND_3 = 92             # ESTIMATE: polished-diorite band half way up stage 2
 LEDGE_Y = SETBACK_Y     # COUNT: setback ledge stairs = 85
-CORBEL_ROWS = 2         # ESTIMATE: corbel rows under the gallery deck (y 97, 98)
+RAIL_ROWS = (F_LANTERN,)   # ESTIMATE: fence railing rows on the glass: one row, at the bottom pane (y 100)
 LANTERN_ROWS = 4        # ESTIMATE: glass rows y 100..103
 ROOF_Y = F_LANTERN + LANTERN_ROWS   # COUNT: first roof row = 104
 LAMP_ROWS = 2           # ESTIMATE: sea lanterns stacked on the pedestal (y 101, 102), chain above
@@ -112,7 +113,7 @@ STAIR_START = (-1, -1)  # ESTIMATE: corner of the well (relative to the centre) 
                         # ends on; the ladder is in the edge cell after it, against the sea-side wall
 SLIT_H = 2              # ESTIMATE: slit windows, 1 wide x 2 high, one per tread on its side's face
 WATCH_WIN = (1, 2)      # ESTIMATE: watch-room windows on the four flats, width x height
-DOOR_SIDE = '+z'        # ESTIMATE: tower door and gallery door face the land
+DOOR_SIDE = '+z'        # ESTIMATE: tower door faces the land
 
 # ---------------------------------------------------------------- keeper's cottage (east of the tower)
 COT_X0, COT_X1 = 3, 9   # ESTIMATE: footprint x (7 long; west wall merges with the tower's east flat)
@@ -167,8 +168,7 @@ BASE_IN, SHAFT_IN = BASE - BASE_WALL, SHAFT - SHAFT_WALL
 LANTERN = octagon(LANTERN_W, LANTERN_CH)
 LANTERN_RING = ring4(LANTERN)
 LANTERN_IN = LANTERN - LANTERN_RING
-GALLERY = octagon(GALLERY_W, GALLERY_CH)
-RAIL = ring4(GALLERY)
+RAIL = octagon(RAIL_W, RAIL_CH) - LANTERN     # fence railing cells, each touching the glass or the next fence
 WELL = {(TX + dx, TZ + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1)}
 NEWEL = (TX, TZ)
 ROOM = BASE_IN - WELL            # the 12 room cells round the well in stage 1 (= the stage 2 wall)
@@ -178,7 +178,7 @@ LOOP = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
 _L = LOOP[(LOOP.index(STAIR_START) + 1) % 8]
 LADDER = (TX + _L[0], TZ + _L[1])                     # COUNT: ladder / hatch cell (edge after the start corner)
 LADDER_WALL = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[_L]   # COUNT: wall it hangs on
-LADDER_Y = range(STAIR_TOP, DECK_Y + 1)               # COUNT: rungs y 94..99 (the top rung in the hatch)
+LADDER_Y = range(STAIR_TOP, SILL_Y + 1)               # COUNT: rungs y 94..99 (the top rung in the hatch)
 
 
 def helix():
@@ -246,8 +246,7 @@ def build():
         'soil': 'dirt', 'bed': 'gravel',
         'tread': 'polished_andesite_stairs', 'landing': 'polished_andesite', 'newel': 'deepslate_bricks',
         'room_floor': 'spruce_planks', 'store_floor': 'smooth_stone', 'ladder': 'ladder',
-        'deck': 'polished_diorite', 'deck_rail': 'stone_brick_wall',
-        'corbel': 'deepslate_brick_stairs',
+        'rail': 'spruce_fence',
         'lantern_floor': 'polished_deepslate', 'pedestal': 'polished_diorite',
         'lamp': 'sea_lantern', 'finial': 'deepslate_brick_wall', 'chain': 'chain',
         'barrel': 'barrel', 'chest': 'chest', 'bedding_bed': 'red_bed', 'bookshelf': 'bookshelf',
@@ -274,21 +273,10 @@ def build():
         c.put(x, TOP, z, 'base_stairs', facing=to_centre(x, z))
     for x, z in BASE - SHAFT:                            # setback ledge
         c.put(x, LEDGE_Y, z, 'trim_stairs', facing=to_centre(x, z))
-    for y in range(SETBACK_Y, DECK_Y):                   # stage 2, y 85..97
-        role = 'accent_a' if y == BAND_3 else 'wall'
+    for y in range(SETBACK_Y, SILL_Y + 1):               # stage 2, y 85..98, and the sill y 99
+        role = 'accent_b' if y == SILL_Y else 'accent_a' if y == BAND_3 else 'wall'
         for x, z in SHAFT_WALL:
             c.put(x, y, z, role)
-    # gallery corbels (two rows) and deck
-    y1, y2 = DECK_Y - 2, DECK_Y - 1
-    for x, z in BASE - SHAFT:
-        c.put(x, y1, z, 'corbel', facing=to_centre(x, z), half='top')
-        c.put(x, y2, z, 'accent_b')
-    for x, z in GALLERY - octagon(CORBEL_W, CORBEL_CH):
-        c.put(x, y2, z, 'corbel', facing=to_centre(x, z), half='top')
-    for x, z in GALLERY:
-        c.put(x, DECK_Y, z, 'deck')
-    for x, z in RAIL:                                    # railing
-        c.put(x, F_LANTERN, z, 'deck_rail')
 
     # ---- floors (the well stays open: every well cell is stair or headroom) --
     for x, z in BASE_IN:
@@ -298,10 +286,10 @@ def build():
             c.put(x, F - 1, z, 'room_floor')
     for x, z in LANTERN_IN:
         if (x, z) not in (NEWEL, LADDER):
-            c.put(x, DECK_Y, z, 'lantern_floor')
+            c.put(x, SILL_Y, z, 'lantern_floor')
 
     # ---- newel stair and ladder -----------------------------------------------
-    for y in range(F_STORE, DECK_Y + 1):
+    for y in range(F_STORE, SILL_Y + 1):
         c.put(TX, y, TZ, 'newel')
     hx = helix()
     for x, y, z, kind, f in hx:
@@ -318,6 +306,9 @@ def build():
     for x, z in LANTERN_RING:
         for y in range(F_LANTERN, ROOF_Y):
             c.put(x, y, z, 'glass')
+    for y in RAIL_ROWS:                                  # fence railing on the glass, hanging free
+        for x, z in RAIL:
+            c.put(x, y, z, 'rail')
     c.put(TX, F_LANTERN, TZ, 'pedestal')
     for k in range(LAMP_ROWS):
         c.put(TX, F_LANTERN + 1 + k, TZ, 'lamp')
@@ -330,8 +321,6 @@ def build():
     c.put(gx, TOP - 1, gz, 'store_floor')                     # door sill
     c.door(gx, TOP, gz, facing=DOOR_SIDE, hinge='left')       # tower door
     c.put(gx, TOP + 2, gz, 'feature')
-    lz = TZ + LANTERN_W // 2
-    c.door(TX, F_LANTERN, lz, facing=DOOR_SIDE, hinge='left')  # gallery door in the glass
     # watch-room windows on the four flats
     ww, wh = WATCH_WIN
     for side in FACE_DIR:
@@ -373,7 +362,7 @@ def slit_windows(c, hx):
     stair. Skipped where it would cut a band, the ledge, a door, the
     watch-room windows or a face covered by the cottage."""
     side_of = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
-    no_rows = {BAND_1, BAND_2, BAND_3, LEDGE_Y, DECK_Y - 2, DECK_Y - 1}
+    no_rows = {BAND_1, BAND_2, BAND_3, LEDGE_Y}
     no_rows |= set(range(TOP, TOP + PLINTH_ROWS)) | set(range(F_WATCH + 1, F_WATCH + 1 + WATCH_WIN[1]))
     out = []
     for x, y, z, kind, _ in hx:
@@ -381,7 +370,7 @@ def slit_windows(c, hx):
             continue
         side = side_of[(x - TX, z - TZ)]
         rows = range(y + 1, y + 1 + SLIT_H)
-        if any(r in no_rows or r >= DECK_Y for r in rows):
+        if any(r in no_rows or r >= SILL_Y for r in rows):
             continue
         if wall_at(rows[0])[2] != wall_at(rows[-1])[2]:
             continue
@@ -587,15 +576,15 @@ def _ladder(w, x, y, z):
 
 
 def walk_check(w):
-    """Walk and climb from the path outside the tower door to the gallery
-    deck, as a player without jumping: 2 clear rows at every step, a step up
+    """Walk and climb from the path outside the tower door into the lantern
+    room, as a player without jumping: 2 clear rows at every step, a step up
     of one only onto a stair block or off a ladder, a step down of at most
     one, up and down a ladder rung by rung. Returns (route [(x, level, z)],
     every position reached) or raises AssertionError."""
     gx, gz = face_cell(DOOR_SIDE, TOP)
     dx, dz = FACE_DIR[DOOR_SIDE]
     start = (gx + dx, TOP, gz + dz)
-    walk = GALLERY - LANTERN - RAIL
+    walk = LANTERN_IN - {NEWEL, LADDER}
 
     def ok(x, L, z):
         under = w.get(x, L - 1, z)
@@ -630,7 +619,7 @@ def walk_check(w):
             if n not in prev and ok(*n):
                 prev[n] = p
                 q.append(n)
-    assert goal is not None, 'no route from the tower door to the gallery'
+    assert goal is not None, 'no route from the tower door to the lantern room'
     route = []
     g = goal
     while g:
@@ -659,5 +648,5 @@ def check_helix(w):
 
 if __name__ == '__main__':
     w, info = build()
-    print(len(w.blocks), 'blocks;', check_helix(w), 'treads;', len(info['walk']), 'steps door -> gallery;',
+    print(len(w.blocks), 'blocks;', check_helix(w), 'treads;', len(info['walk']), 'steps door -> lantern room;',
           len(info['slits']), 'slits')

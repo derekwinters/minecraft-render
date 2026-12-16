@@ -27,12 +27,14 @@ tagged constants in `lighthouse_kit.py`).
     watch-room floor line) and a polished-diorite band at y 84.
   - **Ledge** at y 85: stone-brick stairs round the setback from 7 to 5.
   - **Stage 2**, 5 wide (rows 3-5-5-5-3), y 85..98, a polished-diorite band at y 92.
-  - **Gallery**: polished-diorite deck at y 99, a 9-wide circle (2 wider than the
-    shaft each side), on two rows of deepslate-brick corbels (upside-down stairs
-    and blocks, y 97..98), stone-brick wall railing at y 100. The walk round the
-    lantern is 1 wide and goes all the way round.
-  - **Lantern**: 5-wide circle of glass panes (3 x 3 inside), y 100..103; a door
-    in the land-side glass onto the gallery.
+  - **Sill**: a deepslate-brick row at y 99 on the 5-wide shaft wall, the
+    lantern floor inside. No gallery: the shaft runs straight up into the
+    lantern, so nothing rings out past the 5-wide silhouette.
+  - **Lantern**: 5-wide circle of glass panes (3 x 3 inside), y 100..103, no door.
+  - **Fence railing**: one row of spruce fences at y 100 (the bottom pane row) in
+    the cells right outside the glass, a closed 7-wide ring (corner cut 1: three
+    fences on each flat, two more running on to a corner fence on each
+    diagonal). Nothing under it: the fences hang free, as fences can in Minecraft.
   - **Roof**: slim stepped deepslate-tile cap, one row per stage (5, 3, 1 wide),
     y 104..106, a deepslate-brick wall finial at y 107. **Top y 108, 38 above the
     clifftop**, 7 wide at the base: about 5 times as tall as it is wide.
@@ -57,14 +59,14 @@ tagged constants in `lighthouse_kit.py`).
   the store floor (first tread y 70, sea side) to a **top landing** at walking
   y 94 on the corner it started from (x -1, z -8). From there a **6-rung ladder**
   (y 94..99) on the sea-side wall at x 0, z -8 climbs through a 1-block **hatch**
-  in the lantern floor; step off beside the lamp, walk round it to the gallery
-  door. A player walks and climbs from the door to the gallery without jumping
+  in the lantern floor and step off beside the lamp: the climb ends in the
+  lantern room. A player walks and climbs from the door to the lantern room without jumping
   (route checked in the build: 2 clear rows everywhere, steps of one, up only
   onto stairs or off the ladder) and can step off the stair into every room.
 - **Slit windows**: a 1 x 2 glass slit on the flat face behind each tread, at the
   height of a player on it, so the slits climb round the tower with the stair;
-  left out where they would cut a band, the ledge, the corbels, a door, the
-  watch-room windows or the cottage (11 slits).
+  left out where they would cut a band, the ledge, a door, the watch-room
+  windows or the cottage (11 slits).
 - **Keeper's cottage** x 3..9, z -9..-5 (7 x 5), its west wall merging with the
   tower's east flat: a cobblestone course and 2 stone-brick rows (y 70..72), a
   deepslate-tile gable roof with the ridge along x (ridge y 76) butting the tower,
@@ -87,13 +89,13 @@ tagged constants in `lighthouse_kit.py`).
 | HEAD_X0..X1, HEAD_Z0, HEAD_CHAMFER | -8..12, -13, 3 | ESTIMATE |
 | TX, TZ | 0, -7 | ESTIMATE |
 | BASE_W/CH, SHAFT_W/CH, SKIRT_W/CH | 7/2, 5/1, 9/3 | ESTIMATE (user asked for a much thinner, tall skinny tower) |
-| GALLERY_W/CH, CORBEL_W/CH, LANTERN_W/CH | 9/2, 7/2, 5/1 | ESTIMATE |
+| LANTERN_W/CH, RAIL_W/CH | 5/1, 7/1 | ESTIMATE |
 | ROOF_STAGES | (5, 1), (3, 0), (1, 0) | ESTIMATE |
 | STOREY_RISE, SHAFT_ROWS | 5, 14 | ESTIMATE |
 | F_STORE, F_KEEPER, F_WATCH, SETBACK_Y, F_LANTERN | 70, 75, 80, 85, 100 | COUNT |
-| PLINTH_ROWS, CORBEL_ROWS, LANTERN_ROWS, LAMP_ROWS | 2, 2, 4, 2 | ESTIMATE |
+| PLINTH_ROWS, RAIL_ROWS, LANTERN_ROWS, LAMP_ROWS | 2, (100,), 4, 2 | ESTIMATE |
 | BAND_1, BAND_2, BAND_3 | 79, 84, 92 | COUNT, COUNT, ESTIMATE |
-| LEDGE_Y, DECK_Y, ROOF_Y, FINIAL_Y | 85, 99, 104, 107 | COUNT |
+| LEDGE_Y, SILL_Y, ROOF_Y, FINIAL_Y | 85, 99, 104, 107 | COUNT |
 | STAIR_START, STAIR_TURNS, STAIR_RISE_PER_TURN, STAIR_TOP | corner (-1, -1), 6, 4, 94 | ESTIMATE, ESTIMATE, COUNT, COUNT |
 | LADDER, LADDER_Y | x 0, z -8 on the -z wall, y 94..99 | COUNT |
 | SLIT_H, WATCH_WIN, DOOR_SIDE | 2, 1 x 2, land side | ESTIMATE |
@@ -105,7 +107,21 @@ tagged constants in `lighthouse_kit.py`).
 - **Thin, after feedback.** The first version (11 wide stepping to 9, 15-wide
   gallery, 7-wide lantern, 30 tall, five floors) read as too stout; the user
   asked for "a lot thinner of a structure. Tall skinny tower". Now 7 wide to 5,
-  gallery 9, lantern 5, 38 tall.
+  lantern 5, 38 tall.
+- **No gallery, fences on the glass.** The second version had a 9-wide gallery
+  deck on two corbel rows with a stone-brick wall railing and a door in the
+  glass. The user asked: "make the top of the lighthouse not have the outward
+  ring. Maybe remove the walkway but it could look good to still have the fences
+  just cling directly to the glass." The deck, corbels, wall railing and door
+  are gone; a deepslate-brick sill row takes the corbels' place as the line
+  between shaft and lantern; the overall height is unchanged (top y 108).
+  The railing is one row of spruce fences (the style's timber fence) at the
+  bottom pane row. Compared: one row, two rows (y 100..101) and a second ring at
+  the top pane row; two rows read as a cage and the top ring crowds the roof,
+  so one row. The ring uses corner cut 1 rather than the lantern's own circle
+  outline so the diagonal fences connect and no post stands alone; it is 7
+  wide, so the silhouette at the top is the base width, not wider. No player
+  can stand on it, so the lantern has no outside access.
 - **Newel stair, then a ladder.** A 3 x 3 newel stair is the smallest real stair
   round a centre column and fits the 5-wide shaft exactly. Carried up to the
   lantern floor, its last turn's headroom would cut 6 of the 8 floor cells round
@@ -132,10 +148,10 @@ tagged constants in `lighthouse_kit.py`).
 
 `python -m blockrender scenes/greymantle/lighthouse/lighthouse.py` writes
 `out/lighthouse_*.png`: iso_sea, iso_land, front (in-game Y rulers), plan_entry,
-plan_keeper, plan_gallery (with the hatch), section (cut through the front row of
+plan_keeper, plan_lantern (lamp, hatch, fence railing), section (cut through the front row of
 the stair well: treads, landings, ladder), cutaway_tower (front-left quarter taken
 away), cutaway_lantern (everything in front of the well's front row taken away
-from y 90 up: top landing, ladder, lamp).
+from y 90 up: top landing, ladder, lamp, fence railing).
 
 ## 3D export
 
@@ -144,7 +160,7 @@ from y 90 up: top landing, ladder, lamp).
 `lighthouse_placement.txt` into `out/lighthouse/`. Design y is in-game y, default
 offset (0, 0, 0), so the paste corner is X -16, Y 60, Z -21 (39 x 48 x 35, one
 structure tile). Set `WATER_SURFACE` to your sea level or pass an offset.
-Verified with `python -m blockrender.export --info`: 10937 blocks in the
+Verified with `python -m blockrender.export --info`: 10825 blocks in the
 litematic and the nbt.
 
 ## Checks
@@ -152,21 +168,23 @@ litematic and the nbt.
 `python -m unittest scenes/greymantle/lighthouse/test_lighthouse.py`: the stair
 treads and headroom, the stair staying under the lantern floor, the ladder (every
 rung on a solid wall, from beside the top landing up into the hatch), the walk and
-climb from the door to the gallery (2 clear rows at every step), every room
-reachable from the stair, the lamp on the newel, the closed lantern, and the
-proportions (top 34..40 above the clifftop, shaft at most 7 then 5 wide, gallery
-at most 4 wider than the shaft).
+climb from the door into the lantern room (2 clear rows at every step), every room
+reachable from the stair, the lamp on the newel, the closed lantern with no door,
+no deck, corbel or railing ring past the shaft above the setback except the fence
+ring, every fence touching the glass or joining two fences that do, with nothing
+under it, and the proportions (top 34..40 above the clifftop, shaft at most 7 then
+5 wide, lantern as wide as the shaft).
 
-## Block counts (10937 total)
+## Block counts (10825 total)
 
 Terrain: stone 4266, andesite 1259, water 1107, cobblestone 957 (with the plinth
 and boulders), dirt 807, grass 704, gravel 558, oak leaves 256, oak log 23, dirt
-path 48. Build: stone bricks 238 (+ 63 cracked, 41 mossy), polished diorite 89,
-glass pane 80, deepslate tile stairs 66, deepslate bricks 62, spruce planks 57,
-deepslate brick stairs 48, stone-brick wall 24, polished andesite 24, polished
-andesite stairs 24, smooth stone 22, deepslate tiles 17, stone-brick stairs 16,
-cobblestone stairs 13, barrels 12, dark oak door 8 (4 doors), polished deepslate
-7, ladder 6, chests 6, lanterns 5, spruce fence 4, spruce stairs 3, chiseled stone
+path 48. Build: stone bricks 238 (+ 63 cracked, 41 mossy), glass pane 82,
+deepslate tile stairs 66, deepslate bricks 58, spruce planks 57, polished diorite
+29, spruce fence 28 (24 in the railing), polished andesite 24, polished andesite
+stairs 24, smooth stone 22, deepslate tiles 17, stone-brick stairs 16, cobblestone
+stairs 13, barrels 12, dark oak door 6 (3 doors), polished deepslate 7, ladder 6,
+chests 6, lanterns 5, spruce stairs 3, chiseled stone
 bricks 2, sea lanterns 2, spruce slab 2, red bed 2, bookshelves 2, and one each of
 chain, deepslate-brick wall, stone-brick slab, smoker, crafting table, lectern,
 cartography table.

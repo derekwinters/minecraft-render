@@ -917,11 +917,11 @@ ESTIMATE (see `scenes/greymantle/lighthouse/README.md` and the tagged constants 
 | Item | Value |
 |---|---|
 | Site | water surface y=63 (parameter, 2 deep), clifftop y=70; headland x -8..12 out to z -13 from the main face (z 0) |
-| Tower | tall and skinny, round (Minecraft circles): stage 1 7 wide y 70..84 (cobblestone plinth and 9-wide skirt, deepslate-brick band y 79, diorite band y 84), ledge y 85, stage 2 5 wide y 85..98 (diorite band y 92), gallery deck 9 wide y 99 on 2 corbel rows with a stone-brick wall railing, glass lantern 5 wide y 100..103, slim stepped deepslate-tile cap y 104..106, finial y 107 (top 38 above the clifftop) |
-| Floors | store y 70, keeper's room y 75, watch room y 80 (on the 12 cells round the stair well), lantern room and gallery y 100 |
+| Tower | tall and skinny, round (Minecraft circles): stage 1 7 wide y 70..84 (cobblestone plinth and 9-wide skirt, deepslate-brick band y 79, diorite band y 84), ledge y 85, stage 2 5 wide y 85..98 (diorite band y 92), deepslate-brick sill y 99 (no gallery: the shaft runs straight into the lantern), glass lantern 5 wide y 100..103 with a ring of spruce fences on the glass at y 100 (7 wide, hanging free), slim stepped deepslate-tile cap y 104..106, finial y 107 (top 38 above the clifftop) |
+| Floors | store y 70, keeper's room y 75, watch room y 80 (on the 12 cells round the stair well), lantern room y 100 (no outside walkway) |
 | Climb | newel stair, 3 x 3 well round a solid newel, 4 treads + 4 corner landings per turn, 3 clear rows over every tread, 24 treads from the door level to a top landing at walking y 94; then a 6-rung ladder through a hatch in the lantern floor; lamp (2 sea lanterns) on top of the newel |
 | Cottage | 7 x 5 against the tower's east flat, stone walls, deepslate-tile gable (ridge y 76), chimney over a smoker hearth, door to the land and into the tower |
-| Files | renders `out/lighthouse_*.png`, `lighthouse.litematic`, `lighthouse.nbt`, `lighthouse_viewer.html`, 10937 blocks incl. headland and sea context |
+| Files | renders `out/lighthouse_*.png`, `lighthouse.litematic`, `lighthouse.nbt`, `lighthouse_viewer.html`, 10825 blocks incl. headland and sea context |
 
 ## Not in this round
 

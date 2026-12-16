@@ -59,9 +59,9 @@ files (where it has them) in its own frame:
 - **Cliff dock**: a dock, cliff stairway and boathouse on a small cliff in
   front of the castle (`cliff-dock/`).
 - **Lighthouse**: a tall, skinny round stone lighthouse with a newel stair and
-  a ladder, a corbelled gallery and a small glass lantern, and a keeper's
-  cottage, on a sea-cliff headland (`lighthouse/`, a proposal; every size an
-  estimate).
+  a ladder, a small glass lantern with a fence railing on the glass (no
+  gallery), and a keeper's cottage, on a sea-cliff headland (`lighthouse/`, a
+  proposal; every size an estimate).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak
