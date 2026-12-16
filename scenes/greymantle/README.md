@@ -55,7 +55,9 @@ Greymantle builds that are not placed in ward 1, each with its renders and 3D
 files (where it has them) in its own frame:
 
 - **Logging hut**: a plot module (`logging_hut_*.py`, `LOGGING_HUT.md`).
-- **Ward keep**: a 100-block keep tower on a 2 x 2 plot (`ward-keep/`).
+- **Ward keep**: a 100-block keep tower on a 2 x 2 plot, with a 75-block
+  variant (two 24-tall tiers under a 16-wide spire) as concept renders
+  (`ward-keep/`).
 - **Cliff dock**: a dock, cliff stairway and boathouse on a small cliff in
   front of the castle (`cliff-dock/`).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
