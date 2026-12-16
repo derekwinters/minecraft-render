@@ -78,6 +78,20 @@ One of `--all` or `--blueprint` is required.
   their earlier entry, with the commit and library hash that produced them.
   Blueprints and groups that no longer exist in the manifests are dropped
   (and so are their folders). `--clean` starts from nothing.
+- R12. **Unlisted renders are recorded.** After the run, every fresh image
+  under `<root>/out/` (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`) that no
+  `outputs` glob of any render, module or variant in any manifest matches is
+  *unlisted*: it is never copied, so it can never be on the docs site. Each
+  one is recorded in `index.json` under `render_check.unlisted`, with the
+  scenes that wrote it, their blueprint and the groups that use those scenes,
+  and is printed as an `unlisted:` warning. Images under a folder or with a
+  file name starting with `_` (`out/_tiles/a.png`) are *scratch*
+  (intermediate tiles pasted into a sheet), not renders; they are listed under
+  `render_check.scratch` and need no manifest entry. To name the writer, each
+  scene process records every path it saves through Pillow
+  (`BLOCKRENDER_WRITES`, set by the CLI and removed from the inherited
+  environment). Unlisted renders do not change the exit status (R10); the
+  `site-coverage` command below fails on them.
 
 ## `index.json`
 
@@ -91,6 +105,15 @@ summaries and order always come from the current manifests.
   "dirty": false,
   "blockrender_hash": "sha256:4c1f...",
   "warnings": ["..."],
+  "render_check": {
+    "selection": "all",
+    "scenes_run": 2, "scenes_failed": 0, "scenes_skipped": 0,
+    "unlisted": [
+      {"source": "out/fixture_yard_back.png", "scenes": ["scenes/fixture-tiny/yard.py"],
+       "blueprints": ["fixture-tiny"], "groups": ["fixture-tiny/yard", "fixture-tiny/stone-hut"]}
+    ],
+    "scratch": ["out/_tiles/a.png"]
+  },
   "blueprints": [
     {
       "slug": "fixture-tiny",
@@ -165,8 +188,48 @@ A `GROUP` (render or module):
   image. The blueprint's `hero` resolves `"<id>/<name>"` the same way in that
   group, else it is the first image of the first full render. A `hero` that
   matches no image is a warning and falls back to the first image.
-- `warnings` lists duplicate claims, stale files and heroes that matched
-  nothing.
+- `warnings` lists duplicate claims, stale files, heroes that matched
+  nothing and unlisted renders.
+- `render_check` describes this run only (R12): `selection` is `all`, or
+  `partial` when `--blueprint` or `--module` limited it; `unlisted` and
+  `scratch` are sorted by path. An unlisted image that was not saved through
+  Pillow has empty `scenes`, `blueprints` and `groups`.
+
+## Every render on the site (`site-coverage`)
+
+Every image a blueprint's scenes write must appear on the docs site. A
+picture appears only when an `outputs` glob in the blueprint's
+`blueprint.toml` lists it, so a scene that gains a view without a manifest
+entry would quietly leave it off the site. This command turns that into a
+failing check, and CI runs it on every pull request (job *Docs site includes
+every render*, [GitHub Actions](github-actions.md)).
+
+```
+python -m blockrender.tools render --all --clean        # writes site-renders/index.json
+python -m blockrender.tools site-coverage               # [--renders DIR] [--github]
+```
+
+It reads `render_check` from `<renders>/index.json` and renders nothing
+itself.
+
+| Exit | Meaning |
+|---|---|
+| `0` | Every image the scenes wrote is listed by an `outputs` glob (scratch images under `out/_*` excepted). |
+| `1` | At least one render is missing from the site. Each is printed with its file, the scene that wrote it, its blueprint and `blueprint.toml`, and the groups it can be added to, followed by how to fix it. |
+| `2` | The index cannot answer: no `index.json`, one from an older render CLI (no `render_check`), or a partial render (`--blueprint` / `--module`). Re-render with `--all --clean`. |
+
+With `--github` (the default when `GITHUB_ACTIONS` is `true`), each missing
+render is also an `::error` annotation on its `blueprint.toml`, and a table of
+them goes to the job summary. When scenes failed or were skipped, the output
+notes that their images could not be checked.
+
+To fix a failure, for each file either add it to the `outputs` of the
+`[[render]]`, `[[module]]` or `[[module.variants]]` it belongs to (ideally with
+a `caption`), write it under an `out/_<name>/` folder if it is only an
+intermediate image, or stop the scene from writing it. A scene that no
+manifest runs (a concept or study kept in the folder) writes nothing during
+the render, so it is outside this check: list its scene in a manifest to put
+it on the site.
 
 ## Python API
 
