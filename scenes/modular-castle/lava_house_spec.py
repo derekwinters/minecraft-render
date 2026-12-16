@@ -2,7 +2,7 @@
 ward file + castlekit parts): isometric views from the ward and field sides, the
 west elevation, the ground and upper plans, an interior cutaway, a section along a
 cauldron row, a cross-section through both rows, and the plot in the ward beside the
-tall tower and the curtain.
+stonemason and the curtain.
 
     python -m blockrender scenes/modular-castle/lava_house_spec.py
 
@@ -18,7 +18,7 @@ tall tower and the curtain.
     out/lava_house_hall_plan.png       smelting hall plan (ground, chests and hoppers)
     out/lava_house_hall_elevation.png  smelting hall seen from the aisle: ore / fuel / output stacks
     out/lava_house_stack.png           close-up of the trapdoor-ring chimney on the vent stack
-    out/lava_house_context.png         the plot in the ward beside the tall tower and the curtain
+    out/lava_house_context.png         the plot in the ward beside the stonemason and the curtain
 
 Every number comes from the data files; the constants here only say what to show.
 """
@@ -42,6 +42,8 @@ SMELT_SCALE = 90           # ESTIMATE (view only): px per block, smelting hall c
 STACK_SCALE = 90            # ESTIMATE (view only): px per block, the chimney close-up
 CONTEXT_SCALE = 30          # ESTIMATE (view only): px per block, context view
 YAW = 55                    # ESTIMATE (view only): camera turned toward the side faces
+NEIGHBOUR = 'stonemason'    # ward file: the plot across the west lane, (2, 1) (USER, Dec 2026: lava house moved to (3, 1))
+NEIGHBOUR_NAME = 'Stonemason'
 CUT_PITCH = 30              # ESTIMATE (view only): cutaway camera pitch, degrees
 
 
@@ -229,21 +231,33 @@ def main():
                    L('Hipped deepslate-tile roof', P(bx1 - 4.0, top + 3.0, bz0 + 4.0), 'left')],
            title=f'{title}: vent stack with the ward chimney (trapdoor ring)', note=note,
            scale=STACK_SCALE, style=st, compass=rose)
-    # ---- context in the ward: tall tower, curtain, lava house
-    w2, own2, _, _ = wd.build(ids=A.RING_IDS + ['tall', A.BID], pads=True, curtain=True)
-    tx0, tx1, tz0, tz1 = wd.module_box('tall')
+    # ---- context in the ward: the neighbour across the lane, the curtain, the lava house
+    nb = NEIGHBOUR
+    w2, own2, _, _ = wd.build(ids=A.RING_IDS + [nb, A.BID], pads=True, curtain=True)
+    tx0, tx1, tz0, tz1 = wd.module_box(nb)
     pads = {p for p in own2.get('pads', ()) if p[1] == g - 1 and tx0 <= p[0] <= gx + 15
             and gz - 1 <= p[2] <= gz + 15}
     ring = set(own2['curtain']) | set().union(*(own2.get(k, set()) for k in A.RING_IDS))
     near = {p for p in ring if tx0 - 2 <= p[0] <= gx + 21 and gz - 8 <= p[2] <= gz + 22}
-    ctxw = A.sub(w2, set(own2[A.BID]) | set(own2['tall']) | pads | near)
+    ctxw = A.sub(w2, {p for p in own2[nb] if p[1] >= g - 1} | set(own2[A.BID]) | pads | near)
+    ntop = max(p[1] for p in own2[nb] if tx0 + 2 <= p[0] <= tx1 - 2 and tz0 + 2 <= p[2] <= tz1 - 2)
+    here, there = plot_text(wd, A.BID), plot_text(wd, nb)
     render(ctxw, iso('back-left', yaw=12), f'{OUT}/lava_house_context.png',
-           labels=[L('Lava house (plot 3, 2 = chunk 168, -12)', P(7.5, f['ridge'], 7.5), 'right'),
-                   L('Tall tower house (plot 2, 2 = chunk 167, -12)', (tx0 + 8, g + 14, tz0 + 8), 'left'),
-                   L('Curtain wall, right-hand run', (gx + 15.0, g + 6.5, gz + 14.0), 'right'),
-                   L('Lane between the tower and the lava house', (gx - 1.0, g, gz + 8.0), 'left')],
-           title=f'{title}: beside the tall tower and the curtain wall', note=note,
+           labels=[L(f'Lava house ({here})', P(7.5, f['ridge'], 7.5), 'left'),
+                   L(f'{NEIGHBOUR_NAME} ({there})', (tx0 + 8, ntop - 1.0, tz0 + 8), 'right'),
+                   L('Curtain wall, right-hand run', (gx + 15.5, g + 7.0, gz + 3.0), 'left'),
+                   L(f'Lane between the {NEIGHBOUR_NAME.lower()} and the lava house', (gx, g, gz + 15.0),
+                     'right')],
+           title=f'{title}: beside the {NEIGHBOUR_NAME.lower()} and the curtain wall', note=note,
            scale=CONTEXT_SCALE, style=st, compass=rose)
+
+
+def plot_text(wd, bid):
+    """'plot 3, 1 = chunk 168, -13' from the ward file."""
+    i, j = wd.placements[bid]['plots'][0]
+    x0, _, z0, _ = wd.module_box(bid)
+    X, Z = wd.xz(x0, z0)
+    return f'plot {i}, {j} = chunk {X // 16}, {Z // 16}'
 
 
 if __name__ == '__main__':

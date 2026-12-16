@@ -1,10 +1,12 @@
 {
   "_about": [
-    "The farmhouse alone on one standalone 16 x 16 plot module (USER, Dec 2026): it is NOT in",
-    "ward 1 (v10_ward.json, whose layout is final; ward_map.py and the ward grid are",
-    "untouched). This file only gives the farmhouse's own 16 x 16 plot, pad and lanes, and a",
-    "MODULE-FRAME world mapping (no world site set; paste corner = plot corner X, Y 85, plot corner Z), so",
-    "export and renders use the same Ward machinery as the other plot buildings.",
+    "The farmhouse alone on one 16 x 16 plot module. This file only gives the farmhouse's own",
+    "16 x 16 plot, pad and lanes, and a MODULE-FRAME world mapping (no world site set; paste",
+    "corner = plot corner X, Y 85, plot corner Z), so export and renders use the same Ward",
+    "machinery as the other plot buildings. The retired keeper's farmhouse and the ranch",
+    "concepts use it as it is. The farmhouse cottage (the current farmhouse) is in ward 1 on",
+    "plot (3, 2) since Dec 2026 (v10_ward.json, placement farmhouse); its own scenes and files",
+    "use this plot with the ward's chunk, walking level and facing (cottage_kit.ward()).",
     "Design frame = the plot's own: x across the front, z into the plot, plot (0, 0) at 0..15."
   ],
   "style": "greymantle",

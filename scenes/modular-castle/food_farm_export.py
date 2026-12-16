@@ -53,7 +53,7 @@ def readme(model, model_ctx, info):
 
 The Greymantle ward's food farm, plan D: a 1 x 3 strip on chunks {F.CHUNKS[0][0]}..{F.CHUNKS[-1][0]}, {F.CHUNKS[0][1]}
 (ward_map.md), 16 plots each growing a different crop, water channels between them, a 2-wide
-gate in the middle of the north side. The farmhouse is NOT part of this model (its placement is open).
+gate in the middle of the north side. The farmhouse is NOT part of this model (it stands across the street on plot (3, 2)).
 
 Minecraft directions: +X east, -Z north, +Z south. The files show the build as it looks in the game.
 

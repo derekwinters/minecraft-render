@@ -12,13 +12,14 @@ mirrored). A block at world (X, Z) goes on library x = X_HI - X, z = Z - Z_LO.
 Drawn: the curtain ring (4 thick, centred on the plot seam: ward_map.py ASSUMPTION),
 the corner and seam towers and the gatehouse in grey stone; every plot module's usable
 area as a flat coloured pad (one colour per building, gravel for free plots, light stone
-for the gate court and fountain, grass for the animal pen); the 2-block lanes as path;
+for the gate court with its fountain basin, grass for the animal pen); the 2-block lanes as path;
 the food farm with plan D's crop layout (food_farm_plan_d.py).
 
 Sources: ward file and branches (USER decisions recorded there), tower footprints from
 the building forms (CODE), heights below are drawing choices (ESTIMATE).
 """
 import importlib.util
+import json
 import os
 import sys
 
@@ -34,7 +35,7 @@ TOWER_H = 3               # drawn height of towers and the gatehouse (ESTIMATE)
 MARGIN = 2                # blocks of empty ground drawn around the ward extent (chosen)
 PLAN_SCALE = 26           # px per block (layout only)
 RULER_PX = 20             # ruler font size (layout only)
-FOUNTAIN_POOL = 4         # side of the water square drawn in the fountain pad (ESTIMATE)
+FOUNTAIN_POOL = 4         # side of the water square drawn in the fountain pad (ESTIMATE; old fountain plot)
 
 PAD = {                   # pad block per building spec (chosen colours)
     'armory': 'polished_blackstone_bricks',
@@ -49,6 +50,7 @@ PAD = {                   # pad block per building spec (chosen colours)
     'food_farm': 'farmland',
     'lava_house': 'polished_deepslate',
     'enchant_tower': 'amethyst_block',
+    'farmhouse_cottage': 'pale_oak_planks',
 }
 NAME = {
     'armory': 'Armory', 'fountain': 'Courtyard fountain', 'gate_court': 'Gate court',
@@ -56,6 +58,7 @@ NAME = {
     'tall_tower_house': 'Tall tower house', 'open_plot': 'Free plot',
     'animal_farm': 'Animal pen', 'food_farm': 'Food farm',
     'lava_house': 'Lava house', 'enchant_tower': 'Enchanting tower', 'enchant': 'Enchanting tower',
+    'farmhouse_cottage': 'Farmhouse',
 }
 TOWER_NAME = {'corner_fl': 'NW corner tower', 'corner_fr': 'NE corner tower',
               'corner_br': 'SE corner tower', 'corner_bl': 'SW corner tower',
@@ -68,6 +71,13 @@ def load_plan_d():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def court_fountain():
+    """The fountain basin (x0, x1, z0, z1) in the gate court's frame, from the court's
+    "fountain" variant (buildings/gate_court.json)."""
+    with open(os.path.join(HERE, 'buildings', 'gate_court.json')) as f:
+        return WM.clean(json.load(f))['variants']['fountain']['measurements']['fountain']
 
 
 def chunk_text(wb):
@@ -122,6 +132,12 @@ def main():
             cx, cz = (u[0] + u[1]) // 2, (u[2] + u[3]) // 2
             h = FOUNTAIN_POOL // 2
             fill((cx - h + 1, cx + h, cz - h + 1, cz + h), 0, 0, 'water')
+        if b['spec'] == 'gate_court' and b.get('variant') == 'fountain':
+            fb = court_fountain()                    # court frame (x, z from the plot's -x / -z corner)
+            px0, _, pz0, _ = geo.plot_box(*b['plots'][0])
+            rim = geo.wbox((px0 + fb[0], px0 + fb[1], pz0 + fb[2], pz0 + fb[3]))
+            fill(rim, 0, 0, 'stone_bricks')
+            fill((rim[0] + 1, rim[1] - 1, rim[2] + 1, rim[3] - 1), 0, 0, 'water')
 
     # the food farm: plan D's layout (local frame lx 0 = world X 2656, lz 0 = world Z -176)
     ff = next(r for r in plot_rows if r[3]['spec'] == 'food_farm')
@@ -155,6 +171,8 @@ def main():
             else:                         # a row or a column: Derek writes both as 1xN
                 shape = f' 1x{max(len(ii), len(jj))}'
         extra = ' (plan D crops)' if spec == 'food_farm' else ''
+        if spec == 'gate_court' and b.get('variant') == 'fountain':
+            nm = 'Gate court + fountain'
         txt = f'{nm}{shape}, {chunk_text(wb)}{extra}'
         u = pads[bid]
         side = 'left' if (wb[0] + wb[1]) / 2 > mid_x else 'right'

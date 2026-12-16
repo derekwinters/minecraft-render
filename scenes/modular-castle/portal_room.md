@@ -1,6 +1,6 @@
 # Nether portal room in the lava house (variant `portal_room`)
 
-Plot (3, 2), chunk 168, -12. Built on the real ward-style lava house (form `cauldron_hall`, with the
+Plot (3, 1), chunk 168, -13 (the lava house moved there from (3, 2) in Dec 2026; paste corner X 2688, Y 92, Z -208). Built on the real ward-style lava house (form `cauldron_hall`, with the
 smelting hall), as an option: the spec variant `portal_room` in `buildings/lava_house.json`, drawn by
 `castlekit/forms/lava_house_portal.py`. Without the variant the house is unchanged.
 

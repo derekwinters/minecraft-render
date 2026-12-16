@@ -288,8 +288,26 @@ def builder(key):
     return b
 
 
+WARD_ID = 'farmhouse'         # USER (Dec 2026, "put the farmhouse where the lava house was"): the
+                             # cottage's placement id in ward 1 (wards/v10_ward.json, plot (3, 2))
+
+
+def ward():
+    """The cottage's own plot (wards/farmhouse_plot.json: pads, lanes, plot frame) set in the
+    world where ward 1 places the farmhouse (its chunk, walking level and facing), so the
+    cottage's renders and 3D files use the ward's world coordinates."""
+    from castlekit import Ward
+    wd = K.ward()
+    v10 = Ward('v10_ward')
+    x0, _, z0, _ = v10.module_box(WARD_ID)
+    X0, Z0 = v10.xz(x0, z0)
+    vw = v10.world()
+    wd.data['world'].update(chunk=[X0 // 16, Z0 // 16], walk_y=vw['walk_y'], facing=vw['facing'])
+    return wd
+
+
 def assemble(key, wd=None):
-    return X.assemble(builder(key), wd)
+    return X.assemble(builder(key), wd or ward())
 
 
 def interior(c, info, I):

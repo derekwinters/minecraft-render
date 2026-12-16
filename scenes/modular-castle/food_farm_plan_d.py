@@ -487,7 +487,7 @@ def labels(p):
         L('SE corner tower (2x2 notch stays empty)', pt(46, TOWER_H, 14), side='left'),
         L('Back seam tower', pt(15.5, TOWER_H, 16), side='right'),
         L('Side paths (1 wide; 2 wide by the bamboo)', pt(43, 1, 11.6), side='left'),
-        L('Free plot 3,2 (chunk 168,-12) across the street', pt(40, 1, -5), side='left'),
+        L('Farmhouse cottage, plot 3,2 (chunk 168,-12), across the street', pt(40, 1, -5), side='left'),
         L('Tall tower house (plot 2,2) across the street', pt(24, 1, -5), side='left'),
         L('Kitchen (plot 1,2) across the street', pt(8, 1, -5), side='right'),
         L('Street (lanes)', pt(10, 1, -1), side='right'),

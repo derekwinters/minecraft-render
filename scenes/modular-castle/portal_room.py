@@ -1,4 +1,4 @@
-"""Nether portal room in the lava house (plot (3, 2), chunk 168, -12): checks and renders.
+"""Nether portal room in the lava house (plot (3, 1), chunk 168, -13): checks and renders.
 
 The room is the `portal_room` variant of buildings/lava_house.json (overlay
 castlekit/forms/lava_house_portal.py): the real ward-style lava house with its smelting hall,

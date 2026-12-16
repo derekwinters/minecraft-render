@@ -14,7 +14,7 @@ Writes, in OUT_DIR (default out/lava_house_3d/):
 The ward is built with Ward.build(pads=True, curtain=True) (the ring and pads as in
 assemble()), so the building, the lanes and the curtain are exactly as in the ward.
 World mapping from wards/v10_ward.json (ground Y 93, gate facing north, gate plot =
-chunk 167, -14); the lava house is plot (3, 2) = chunk 168, -12.
+chunk 167, -14); the lava house is plot (3, 1) = chunk 168, -13 (moved from (3, 2), Dec 2026).
 """
 import argparse
 import os
@@ -92,10 +92,11 @@ def readme(wd, b, model, model_ctx, info, stem):
 
 The lava house for the v10 ward, built in the layered ward style (form `cauldron_hall`, spec
 `buildings/lava_house.json`), on plot {plot}: chunk **{chunk[0]}, {chunk[1]}**
-(X {min(X0, X1)}..{max(X0, X1)}, Z {min(Z0, Z1)}..{max(Z0, Z1)}), between the tall tower house at chunk
-167, -12 and the right-hand curtain wall. Walking level Y {walk}, plot pad top Y {walk - 1}, gate facing north.
+(X {min(X0, X1)}..{max(X0, X1)}, Z {min(Z0, Z1)}..{max(Z0, Z1)}), between the stonemason at chunk
+167, -13 and the right-hand curtain wall, behind the armory. (It moved here from plot (3, 2) in Dec 2026; the farmhouse
+took that plot.) Walking level Y {walk}, plot pad top Y {walk - 1}, gate facing north.
 The design is the earlier "lava house" module (lava_house.md, revision 4), moved into the ward
-tooling and turned so the iron door faces west onto the lane (toward the tall tower) and the
+tooling and turned so the iron door faces west onto the lane (toward the stonemason) and the
 heat-vent stack with its chimney stands on the east side, against the curtain.
 
 Minecraft directions: +X east, -Z north, +Z south. The files show the build as it looks in the game.

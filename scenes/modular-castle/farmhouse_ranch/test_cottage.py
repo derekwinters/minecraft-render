@@ -446,7 +446,7 @@ class _Cottage:
                               f'{stem}.obj', f'{stem}.mtl', f'{stem}_placement.txt',
                               'README.md'}, set(os.listdir(out)))
             m = res['model']
-            self.assertEqual(m.min, (0, 93 + CK.LOW - 2, 0))
+            self.assertEqual(m.min, (168 * 16, 93 + CK.LOW - 2, -12 * 16))   # ward 1 plot (3, 2)
             self.assertEqual((m.max[0] - m.min[0], m.max[2] - m.min[2]), (15, 15))
             self.assertEqual(len(m.states) + sum(m.unmapped.values()), len(mine))
             self.assertEqual({k.split(' ')[0] for k in m.unmapped}, {'copper_golem', 'item_frame'})

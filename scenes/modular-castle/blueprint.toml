@@ -1,11 +1,11 @@
 # The modular castle: ward 1 (the settled layout, wards/v10_ward.json) and the
-# standalone plot modules built in the same greymantle style.
+# standalone plot module (the logging hut) built in the same greymantle style.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/blueprint-manifest.md.
 title = "Modular Castle"
-summary = "A walled 64 x 64 ward of 16 x 16 plot modules in the greymantle stone style, plus standalone plot modules."
+summary = "A walled 64 x 64 ward of 16 x 16 plot modules in the greymantle stone style, plus a standalone plot module."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -20,8 +20,8 @@ outputs = [
   { glob = "out/ward_iso_back.png", caption = "The whole ward from the back (south-east)" },
   { glob = "out/ward_plan.png", caption = "Top view: north (gate) at the bottom, east on the left" },
   { glob = "out/ward_plan_top.png", caption = "Plot map: every plot's use, the lanes and the ring" },
-  { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court, armory, fountain" },
-  { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above" },
+  { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court with the fountain, armory" },
+  { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the armory" },
 ]
 
 # ------------------------------------------------------------------ ward 1 modules
@@ -161,16 +161,16 @@ exports = [
 ]
 
 [[module]]
-id = "fountain"
-title = "Fountain"
-summary = "A paved fountain plot with benches and flower beds, plot (3, 1)."
-scene = ["ward_scene.py", { path = "spec_export.py", args = ["fountain"] }]
-outputs = ["out/ward_fountain_iso.png"]
+id = "gate-court"
+title = "Gate court and fountain"
+summary = "The court behind the gatehouse with the main route, yard stores and the courtyard fountain basin, plot (2, 0)."
+scene = ["ward_scene.py", { path = "spec_export.py", args = ["court"] }]
+outputs = ["out/ward_court_iso.png"]
 exports = [
-  "out/fountain_spec_3d/fountain_fountain.litematic",
-  "out/fountain_spec_3d/fountain_fountain.nbt",
-  "out/fountain_spec_3d/fountain_fountain_viewer.html",
-  "out/fountain_spec_3d/fountain_fountain_placement.txt",
+  "out/court_spec_3d/court_gate_court.litematic",
+  "out/court_spec_3d/court_gate_court.nbt",
+  "out/court_spec_3d/court_gate_court_viewer.html",
+  "out/court_spec_3d/court_gate_court_placement.txt",
 ]
 
 [[module]]
@@ -236,7 +236,7 @@ exports = [
 [[module]]
 id = "lava-house"
 title = "Lava house"
-summary = "The castle's infinite lava supply: 20 cauldrons under dripstone, a smelting hall and a heat-vent stack, plot (3, 2)."
+summary = "The castle's infinite lava supply: 20 cauldrons under dripstone, a smelting hall and a heat-vent stack, plot (3, 1)."
 scene = ["lava_house_spec.py", "lava_house_export.py", "portal_room.py", "portal_room_export.py"]
 outputs = [
   { glob = "out/lava_house_iso_ward.png", caption = "From the ward side (west)" },
@@ -326,42 +326,13 @@ exports = [
 ]
 readme = "food_farm.md"
 
-# ------------------------------------------------------------------ standalone plot modules (not in ward 1)
-[[module]]
-id = "logging-hut"
-title = "Logging hut"
-summary = "A timber lumber store with a sawmill, a covered log yard and a golem storage vault under the plot."
-scene = ["logging_hut_scene.py", "logging_hut_export.py"]
-outputs = [
-  "out/logging_hut_iso_front_left.png",
-  "out/logging_hut_iso_rear.png",
-  "out/logging_hut_front_elevation.png",
-  "out/logging_hut_plan.png",
-  "out/logging_hut_plan_basement.png",
-  "out/logging_hut_cutaway.png",
-  "out/logging_hut_cutaway_b.png",
-  "out/logging_hut_cutaway_basement.png",
-  "out/logging_hut_cutaway_basement_b.png",
-  "out/logging_hut_cutaway_vault.png",
-  "out/logging_hut_section.png",
-  "out/logging_hut_section_stair.png",
-  "out/logging_hut_section_chests.png",
-]
-hero = "logging_hut_iso_front_left.png"
-exports = [
-  "out/logging_hut_3d/logging_hut.litematic",
-  "out/logging_hut_3d/logging_hut.nbt",
-  "out/logging_hut_3d/logging_hut_viewer.html",
-  "out/logging_hut_3d/logging_hut_placement.txt",
-]
-readme = "LOGGING_HUT.md"
-
 [[module]]
 id = "cottage"
 title = "Farmhouse cottage"
-summary = "A two-storey dormer cottage with a golem storage vault under the plot, in two approved finishes."
-scene = ["farmhouse_ranch/cottage_views.py", "farmhouse_ranch/cottage_export.py"]
+summary = "A two-storey dormer cottage with a golem storage vault under the plot, in two approved finishes, plot (3, 2)."
+scene = ["farmhouse_ranch/cottage_views.py", "farmhouse_ranch/cottage_export.py", "ward_scene.py"]
 outputs = [
+  { glob = "out/ward_farmhouse_iso.png", caption = "On its ward plot (3, 2), white pale-oak finish, with the storage cellar" },
   { glob = "out/cottage_kit_compare.png", caption = "Both finishes side by side: front and main floor plan" },
   { glob = "out/cottage_basement_vs_reference.png", caption = "The basement beside the castle's one-room cellar (reference)" },
 ]
@@ -417,3 +388,33 @@ exports = [
   "out/cottage_kit_3d/white-pale-oak/farmhouse_cottage_white_pale_oak_viewer.html",
   "out/cottage_kit_3d/white-pale-oak/farmhouse_cottage_white_pale_oak_placement.txt",
 ]
+
+# ------------------------------------------------------------------ standalone plot modules (not in ward 1)
+[[module]]
+id = "logging-hut"
+title = "Logging hut"
+summary = "A timber lumber store with a sawmill, a covered log yard and a golem storage vault under the plot."
+scene = ["logging_hut_scene.py", "logging_hut_export.py"]
+outputs = [
+  "out/logging_hut_iso_front_left.png",
+  "out/logging_hut_iso_rear.png",
+  "out/logging_hut_front_elevation.png",
+  "out/logging_hut_plan.png",
+  "out/logging_hut_plan_basement.png",
+  "out/logging_hut_cutaway.png",
+  "out/logging_hut_cutaway_b.png",
+  "out/logging_hut_cutaway_basement.png",
+  "out/logging_hut_cutaway_basement_b.png",
+  "out/logging_hut_cutaway_vault.png",
+  "out/logging_hut_section.png",
+  "out/logging_hut_section_stair.png",
+  "out/logging_hut_section_chests.png",
+]
+hero = "logging_hut_iso_front_left.png"
+exports = [
+  "out/logging_hut_3d/logging_hut.litematic",
+  "out/logging_hut_3d/logging_hut.nbt",
+  "out/logging_hut_3d/logging_hut_viewer.html",
+  "out/logging_hut_3d/logging_hut_placement.txt",
+]
+readme = "LOGGING_HUT.md"
