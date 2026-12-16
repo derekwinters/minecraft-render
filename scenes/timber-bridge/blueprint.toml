@@ -1,0 +1,37 @@
+# Timber covered bridge (CONCEPT): a warm spruce and dark-oak covered bridge in the
+# palette of the modular castle's farmhouse, spruce cottage and logging hut. One scene
+# renders everything. The user gave no measurements: every size is an ESTIMATE, recorded
+# in bridge_kit.py and timber_bridge.py. Spec: docs/tools/blueprint-manifest.md.
+title = "Timber Covered Bridge"
+summary = "A concept covered bridge in spruce and dark oak on stone abutments: a short shore-only span and a long span on two river piers."
+order = 30
+hero = "site/timber_bridge_compare.png"
+
+[[render]]
+id = "site"
+title = "Both spans"
+scene = "timber_bridge.py"
+outputs = [
+  { glob = "out/timber_bridge_compare.png", caption = "The short and the long span side by side, same camera and scale" },
+]
+
+[[module]]
+id = "short-span"
+title = "Short span"
+summary = "17-block deck over an 11-block clear span on two stone shore abutments, no piers."
+scene = "timber_bridge.py"
+outputs = [
+  { glob = "out/timber_bridge_short_iso.png", caption = "Over a river (front cut open at the abutment face)" },
+  { glob = "out/timber_bridge_short_side.png", caption = "Side elevation of the front truss" },
+  { glob = "out/timber_bridge_short_land.png", caption = "The same bridge over a dry gully" },
+]
+
+[[module]]
+id = "long-span"
+title = "Long span"
+summary = "45-block deck over a 39-block clear span: two stone river piers make three 11-block bays."
+scene = "timber_bridge.py"
+outputs = [
+  { glob = "out/timber_bridge_long_iso.png", caption = "Over a river (front cut open at the abutment face)" },
+  { glob = "out/timber_bridge_long_side.png", caption = "Side elevation of the front truss" },
+]
