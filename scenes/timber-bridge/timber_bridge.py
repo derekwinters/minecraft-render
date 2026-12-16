@@ -51,9 +51,11 @@ def labels_common(i, side_view=False):
         ('abut', L(f'Stone abutment, cobblestone footing ({K.ABUT_LEN} long)', (wa - 1.5, -1.5, -1), 'left')),
         ('truss', L(f'Truss side: post every {K.POST_EVERY}, braced window bays',
                     (i['x1'] - 2.5, walk + 1.5, 0), 'right')),
-        ('post', L('Posts drop to the sill log', (i['x1'] - 2 * K.POST_EVERY + 0.5, K.DECK_Y + 0.5, 0), 'right')),
         ('rail', L('Spruce fence sides between the posts', (i['x1'] - K.POST_EVERY - 1.5, walk + 0.5, 0.5), 'right')),
-        ('sill', L('Two-log base: continuous sill log, upper log course between posts',
+        ('edge', L('Spruce plank deck edge under the fences',
+                   (i['x1'] - 5.5, K.DECK_Y + 0.7, 0), 'right')),
+        ('post', L('Posts drop to the sill log', (i['x1'] - 2 * K.POST_EVERY + 0.5, K.DECK_Y + 0.5, 0), 'right')),
+        ('sill', L('One long stripped-spruce sill log along the bottom',
                    (i['x1'] - 5.5, K.DECK_Y - 0.5, 0), 'right')),
     ]
     if side_view:
@@ -61,7 +63,8 @@ def labels_common(i, side_view=False):
         x1, wb = i['x1'], i['wb']
         at = dict(lamp=(x1 + 1.5, K.BANK_TOP + 2.5, -0.5),
                   truss=(x1 - 0.5, walk + 2.5, 0),
-                  post=(x1 - K.POST_EVERY + 0.5, K.DECK_Y + 0.5, 0),
+                  post=(x1 - K.POST_EVERY + 0.5, K.DECK_Y + 0.3, 0),
+                  edge=(x1 - 5.5, K.DECK_Y + 0.7, 0),
                   rail=(x1 - 6.5, walk + 0.5, 0.5),
                   abut=(wb + 2.5, -3.5, -1))
         return [L(l.text, at.get(k, l.at), 'right')
@@ -88,7 +91,7 @@ def main():
     note = note_for(i, 0)
     labs = labels_common(i) + [
         L('River (works the same over dry land)', (i['wa'] + 4, -0.5, ISO_CUT_Z), 'left'),
-        L('Deck: spruce planks between the two-log bases', (i['x0'] + 6.5, i['walk'], 1.5), 'right'),
+        L('Deck: spruce planks, out to the posts', (i['x0'] + 13.5, i['walk'], 1.5), 'right'),
     ]
     render(w, iso('front-left', yaw=YAW, pitch=PITCH), f'{OUT}/timber_bridge_short_iso.png', style=style, clip={'z': (ISO_CUT_Z, None)}, scale=SC_SHORT,
            title='Timber covered bridge: short span (shore abutments only)', note=note,
@@ -98,7 +101,7 @@ def main():
            title='Short span: side elevation (front truss)', note=note,
            labels=labels_common(i, side_view=True) + [
                L('Water surface', (i['wa'] + 2, -0.5, -1), 'right'),
-               L('Two-log base: continuous sill log, upper log course between posts; '
+               L('One long stripped-spruce sill log along the bottom; '
                  '2 clear rows under it', (i['mid'] - 1.5, K.DECK_Y - 0.5, 0), 'right'),
            ])
     wl, il = single(SHORT_CLEAR, 0, over='land')

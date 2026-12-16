@@ -32,11 +32,11 @@ GABLE_OUT = 1         # ESTIMATE: roof hood past each portal
 WATER_DEPTH = 3       # ESTIMATE: water rows (y -3..-1); surface top at y = 0
 BANK_TOP = 3          # ESTIMATE: top of the bank grass (grass blocks at y = 2), 3 above the water
 DECK_Y = 3            # ESTIMATE: deck row; walking level y = 4, one stair up from the bank.
-                      # Planks z 1..3 in this row. The two outer edges (z 0 and z DECK_W-1)
-                      # are a two-log base (user: "the posts should go down one more row, the
-                      # base can be thicker"): the full-length sill log one row lower at
-                      # y = DECK_Y - 1, and in this row the posts standing on it with an upper
-                      # log course between them; the fences sit on that course.
+                      # Planks across the full width in this row. At the two outer edges
+                      # (z 0 and z DECK_W-1) the posts drop into this row and stand on the
+                      # full-length sill log one row lower at y = DECK_Y - 1; between the
+                      # posts the edge is deck planks (user: "Under the fence should be
+                      # planks like the bridge floor"), and the fences sit on those planks.
                       # (sill logs and middle stringer at y = 2 leave 2 clear rows over the water)
 
 # ------------------------------------------------------------------ ends and piers (x)
@@ -49,10 +49,11 @@ SITE_Z = 6            # ESTIMATE: ground and water shown on each side of the dec
 # ------------------------------------------------------------------ blocks (PROPOSAL)
 DECK = 'spruce_planks'
 STRINGER = 'stripped_spruce_log'   # laid along x (axis='x'), like the sills
-SILL = 'stripped_spruce_log'       # bottom base log: one long horizontal log per truss side,
+SILL = 'stripped_spruce_log'       # user: "One long, stripped log, runs along the bottom of
+                                   # the whole bridge": one horizontal log per truss side,
                                    # full length at y = DECK_Y - 1, the posts stand on it
-BASE_LOG = 'stripped_spruce_log'   # upper base course at y = DECK_Y between the posts (axis x),
-                                   # the fences sit directly on it
+EDGE = DECK                        # user: planks under the fences, like the bridge floor:
+                                   # the deck row at the edges between the posts
 RAIL = 'spruce_fence'              # the sides between the posts (user: fences, not blocks)
 WALL = 'spruce_planks'             # portal gable infill
 POST = 'stripped_spruce_log'
@@ -113,11 +114,11 @@ def _pier(w, px):
 
 
 def _truss_side(w, x0, x1, z):
-    """One truss side at row z on a two-log base: a horizontal stripped-spruce sill log
+    """One truss side at row z: a horizontal stripped-spruce sill log
     the full length one row under the deck (y = DECK_Y - 1); posts every POST_EVERY
-    dropping into the deck row and standing straight on the sill; an upper course of
-    horizontal logs between the posts in the deck row (it replaces the edge planks); a
-    spruce-fence railing between the posts directly on that course; an open window row
+    dropping into the deck row and standing straight on the sill; deck planks between
+    the posts in the deck row (the floor runs out to the edge); a spruce-fence railing
+    between the posts directly on those planks; an open window row
     braced by upside-down stairs at each post; the top plate."""
     y0 = DECK_Y + 1
     w.fill(x0, DECK_Y - 1, z, x1, DECK_Y - 1, z, SILL, axis='x')   # bottom base log
@@ -126,8 +127,8 @@ def _truss_side(w, x0, x1, z):
         if (x - x0) % POST_EVERY == 0:
             w.fill(x, DECK_Y, z, x, y0 + WALL_H - 2, z, POST)    # post on the sill log
             continue
-        w.put(x, DECK_Y, z, BASE_LOG, axis='x')       # upper base course between posts
-        w.put(x, y0, z, RAIL)                         # fence railing on the upper course
+        w.put(x, DECK_Y, z, EDGE)                     # deck planks under the fences
+        w.put(x, y0, z, RAIL)                         # fence railing on the planks
         k = (x - x0) % POST_EVERY
         if k == 1:
             w.put(x, y0 + 2, z, BRACE, facing='-x', half='top')
@@ -203,7 +204,7 @@ def build(w, x0, clear, piers=0, over='water'):
         if w.get(x, DECK_Y - 1, z) is None:
             w.put(x, DECK_Y - 1, z, STRINGER, axis='x')
 
-    # ---- deck planks between the truss sides (two-log base at each edge), portals, roof
+    # ---- deck planks (the truss sides add the edge planks between posts), portals, roof
     w.fill(x0, DECK_Y, 1, x1, DECK_Y, DECK_W - 2, DECK)
     _truss_side(w, x0, x1, 0)
     _truss_side(w, x0, x1, DECK_W - 1)
