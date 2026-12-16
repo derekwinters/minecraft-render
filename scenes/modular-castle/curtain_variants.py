@@ -31,9 +31,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
-from blockrender import World, render, iso, ortho, L, Style   # noqa: E402
+from blockrender import World, render, iso, ortho, Style      # noqa: E402
 from blockrender.export import Model, export                 # noqa: E402
 from castlekit import Ward                                   # noqa: E402
+from castlekit import handed as H                            # noqa: E402
 from check_identity import RING_IDS                          # noqa: E402
 
 WARD = 'v10_ward'
@@ -95,19 +96,21 @@ def closeup(wd, variant, w, infos, spec, st):
                z <= rz0 + CLOSE_IN - 1 and y >= wd.g)
     R = spec.roles
     acc = infos['curtain']['front']['accents']
-    labs = [L(R.text(t), pt, side) for t, pt, side in acc
+    swap = {'left': 'right', 'right': 'left'}        # world-true view: the form's sides swap
+    labs = [H.L(R.text(t), pt, swap.get(side, side)) for t, pt, side in acc
             if x0 <= pt[0] <= x1 + 1 and not t.startswith('Walk')]   # the walk: see the section
     if variant == BASELINE:
-        labs = [L(R.text(t), pt, side) for t, pt, side in acc[:1]] + [
-            L('Plain field face: stone bricks, cobble foot', (40.5, wd.g + 2.5, rz0), 'left'),
-            L('Parapet flush with the face', (44.5, wd.g + 6.5, rz0), 'right')]
+        labs = [H.L(R.text(t), pt, swap.get(side, side)) for t, pt, side in acc[:1]] + [
+            H.L('Plain field face: stone bricks, cobble foot', (40.5, wd.g + 2.5, rz0), 'right'),
+            H.L('Parapet flush with the face', (44.5, wd.g + 6.5, rz0), 'left')]
     path = f'{OUT}/curtain_variants_{variant}_closeup.png'
-    render(sub, iso('front-left', yaw=CLOSE_YAW, pitch=CLOSE_PITCH), path, labels=labs,
+    # world-true (castlekit/handed.py): from outside the front (north) wall, west on the right
+    render(H.world(sub), iso('front-right', yaw=CLOSE_YAW, pitch=CLOSE_PITCH), path, labels=labs,
            title=f'Curtain texture: {title_of(spec, variant)}',
            note=f'Front wall between the corner tower and the gatehouse (design x {x0}..{x1}, '
                 f'curtain blocks only), from ground level Y {wd.world()["walk_y"]}; '
                 f'style {wd.style.name}',
-           scale=CLOSE_SCALE, style=st, compass=wd.rose())
+           scale=CLOSE_SCALE, style=st, compass=H.rose(wd.rose()))
     return path
 
 
@@ -117,13 +120,13 @@ def profile(wd, variant, w, spec, st):
                and y >= wd.g - 1)
     Y = lambda y: y + wd.dy()                        # noqa: E731
     cp = 'corbelled_parapet' in (spec.form.features(spec.m) if variant != BASELINE else {})
-    labs = [L(f'Walk on Y {Y(wd.g + wd.style.p.wall_walk)}' + (', 3 wide' if cp else ''),
+    labs = [H.L(f'Walk on Y {Y(wd.g + wd.style.p.wall_walk)}' + (', 3 wide' if cp else ''),
               (SECTION_X + 0.5, wd.g + wd.style.p.wall_walk, rz0 + 2.5), 'right'),
-            L(f'Field face (Z {wd.xz(0, rz0)[1]})', (SECTION_X + 0.5, wd.g + 1.5, rz0), 'right')]
+            H.L(f'Field face (Z {wd.xz(0, rz0)[1]})', (SECTION_X + 0.5, wd.g + 1.5, rz0), 'right')]
     path = f'{OUT}/curtain_variants_{variant}_profile.png'
-    render(sub, ortho('left'), path, labels=labs,
+    render(H.world(sub), ortho('left'), path, labels=labs,    # world-true, seen from the east
            title=f'Section: {variant}',
-           note=f'Slice through design x {SECTION_X}; field side on the right, ward side on the left', scale=SECTION_SCALE, style=st)
+           note=f'Slice through design x {SECTION_X}, seen from the east; field (north) side on the right, ward side on the left', scale=SECTION_SCALE, style=st)
     return path
 
 

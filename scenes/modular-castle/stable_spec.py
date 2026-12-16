@@ -22,9 +22,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
-from blockrender import World, render, iso, ortho, L, Style   # noqa: E402
-from blockrender.export import Placement                      # noqa: E402
+from blockrender import World, render, iso, ortho, Style      # noqa: E402
 from castlekit import Ward                                    # noqa: E402
+from castlekit import handed as H                             # noqa: E402
+from castlekit.handed import L                                # noqa: E402  label points mirrored
 
 OUT = 'out'
 WARD = 'v10_ward'
@@ -52,7 +53,7 @@ def main():
     f = info['local']
     g = wd.g
     st = Style(label_size=LABEL_SIZE, label_gap=14)
-    rose = wd.rose()
+    rose = H.rose(wd.rose())        # every view is drawn world-true: see castlekit/handed.py
     P = lambda x, y, z: wd.module_point(BID, x, y, z)       # noqa: E731  own frame -> ward
     acc = {t: pt for t, pt, _ in info['accents']}
     x0, x1, z0, z1 = wd.module_box(BID)
@@ -72,47 +73,45 @@ def main():
     tr = wd.building(BID).m['paddock']['trough']
     loft = f['loft']
     # ---- from the lane (south-west): paddock, its gate, the open stall fronts
-    render(alone, iso('back-left', yaw=YAW), f'{OUT}/stable_iso_lane.png',
-           labels=[L('Paddock gate onto the south lane', acc['Paddock gate onto the lane'], 'left'),
-                   L('Open timber front, a gate pair per stall', acc['Open timber front, a gate pair per stall'], 'right'),
-                   L('Hay loft over the stalls', acc['Hay loft over the stalls'], 'right'),
-                   L('Low slate gable', acc['Low slate gable'], 'right'),
-                   L('Covered hay rack on the paddock fence', P(rx0 + 1.5, 1.0, rz + 0.5), 'left'),
-                   L('Cauldron trough on the curtain side (north)', P(tr[1][0] + 0.5, 0.8, tr[1][1] + 0.5), 'left')],
+    render(H.world(alone), iso('back-right', yaw=YAW), f'{OUT}/stable_iso_lane.png',
+           labels=[L('Paddock gate onto the south lane', acc['Paddock gate onto the lane'], 'right'),
+                   L('Open timber front, a gate pair per stall', acc['Open timber front, a gate pair per stall'], 'left'),
+                   L('Hay loft over the stalls', acc['Hay loft over the stalls'], 'left'),
+                   L('Low slate gable', acc['Low slate gable'], 'left'),
+                   L('Covered hay rack on the paddock fence', P(rx0 + 1.5, 1.0, rz + 0.5), 'right'),
+                   L('Cauldron trough on the curtain side (north)', P(tr[1][0] + 0.5, 0.8, tr[1][1] + 0.5), 'right')],
            title=f'{title}: from the lane (south-west)', note=note, scale=ISO_SCALE, style=st,
            compass=rose)
     # ---- from the south-east: back wall on the lane to the gate court, hay door gable
-    render(alone, iso('back-right', yaw=YAW), f'{OUT}/stable_iso_court.png',
-           labels=[L('Hay door in the south gable', acc['Hay door in the gable'], 'right'),
-                   L('Back wall on the lane to the gate court (east)', P(bx0 + 6.0, 2.5, bz1 + 1.0), 'left'),
-                   L('Low slate gable', acc['Low slate gable'], 'left'),
-                   L('Paddock gate onto the south lane', acc['Paddock gate onto the lane'], 'right')],
+    render(H.world(alone), iso('back-left', yaw=YAW), f'{OUT}/stable_iso_court.png',
+           labels=[L('Hay door in the south gable', acc['Hay door in the gable'], 'left'),
+                   L('Back wall on the lane to the gate court (east)', P(bx0 + 6.0, 2.5, bz1 + 1.0), 'right'),
+                   L('Low slate gable', acc['Low slate gable'], 'right'),
+                   L('Paddock gate onto the south lane', acc['Paddock gate onto the lane'], 'left')],
            title=f'{title}: from the south-east (gate court side)', note=note, scale=ISO_SCALE,
            style=st, compass=rose)
     # ---- plan, roof and loft off; in Derek's orientation (as ward_plan_top.py): north at
-    #      the bottom, east on the left, so the ward is mirrored in x for this view only
-    m = lambda q: (-q[0], q[1], q[2])                                    # noqa: E731
-    flip = {'+x': '-x', '-x': '+x'}
-    render(Placement(mirror_x=True).apply(alone), ortho('top'), f'{OUT}/stable_plan.png',
+    #      the bottom, east on the left (the world-true top view)
+    render(H.world(alone), ortho('top'), f'{OUT}/stable_plan.png',
            clip={'y': (None, g + loft - 1)},
-           labels=[L('Tack bay: door, ladder, armour stand, chest', m(P(f['ladder'][0] + 0.5, 1.0, bz0 + 2.5)), 'left'),
-                   L('Stall 1', m(P(stalls[0][0] + 1.0, 0.5, bz0 + 2.5)), 'left'),
-                   L('Stall 2', m(P(stalls[1][0] + 1.0, 0.5, bz0 + 2.5)), 'left'),
-                   L('Stall 3', m(P(stalls[2][0] + 1.0, 0.5, bz0 + 2.5)), 'left'),
-                   L('Paddock gate (south lane)', m(acc['Paddock gate onto the lane']), 'right'),
-                   L('Cauldron trough (curtain side)', m(P(tr[1][0] + 0.5, 0.8, tr[1][1] + 0.5)), 'right'),
-                   L('Hay rack', m(P(rx0 + 1.5, 1.0, rz + 0.5)), 'right')],
+           labels=[L('Tack bay: door, ladder, armour stand, chest', P(f['ladder'][0] + 0.5, 1.0, bz0 + 2.5), 'left'),
+                   L('Stall 1', P(stalls[0][0] + 1.0, 0.5, bz0 + 2.5), 'left'),
+                   L('Stall 2', P(stalls[1][0] + 1.0, 0.5, bz0 + 2.5), 'left'),
+                   L('Stall 3', P(stalls[2][0] + 1.0, 0.5, bz0 + 2.5), 'left'),
+                   L('Paddock gate (south lane)', acc['Paddock gate onto the lane'], 'right'),
+                   L('Cauldron trough (curtain side)', P(tr[1][0] + 0.5, 0.8, tr[1][1] + 0.5), 'right'),
+                   L('Hay rack', P(rx0 + 1.5, 1.0, rz + 0.5), 'right')],
            title=f'{title}: plan (roof and loft off; north at the bottom, east on the left)', note=note,
-           scale=PLAN_SCALE, style=st, compass={flip.get(k, k): v for k, v in rose.items()})
+           scale=PLAN_SCALE, style=st, compass=rose)
     # ---- context: the row with the curtain and the towers near it
     r = CONTEXT_REACH
     ctx = {p for p in ringp if x0 - r <= p[0] <= x1 + r and z0 - r <= p[2] <= z1 + r}
-    render(sub(w, mine | ctx), iso('back-left', yaw=YAW), f'{OUT}/stable_context.png',
-           labels=[L(f'Stable (plots {plots})', acc['Hay loft over the stalls'], 'left'),
-                   L('Front (north) curtain', ((x0 + x1) / 2, g + 4.5, wd.ring[2] + 3.0), 'left'),
-                   L('West curtain', (wd.ring[0] + 3.0, g + 4.5, z1 - 2.5), 'right'),
-                   L('NW corner tower', (wd.ring[0] + 3.0, g + 10.0, wd.ring[2] + 3.0), 'right'),
-                   L('Gatehouse tower', (x1 + 4.0, g + 8.0, wd.ring[2] + 2.0), 'left')],
+    render(H.world(sub(w, mine | ctx)), iso('back-right', yaw=YAW), f'{OUT}/stable_context.png',
+           labels=[L(f'Stable (plots {plots})', acc['Hay loft over the stalls'], 'right'),
+                   L('Front (north) curtain', ((x0 + x1) / 2, g + 4.5, wd.ring[2] + 3.0), 'right'),
+                   L('West curtain', (wd.ring[0] + 3.0, g + 4.5, z1 - 2.5), 'left'),
+                   L('NW corner tower', (wd.ring[0] + 3.0, g + 10.0, wd.ring[2] + 3.0), 'left'),
+                   L('Gatehouse tower', (x1 + 4.0, g + 8.0, wd.ring[2] + 2.0), 'right')],
            title=f'{title}: in its row along the front curtain', note=note, scale=CONTEXT_SCALE,
            style=st, compass=rose)
 
