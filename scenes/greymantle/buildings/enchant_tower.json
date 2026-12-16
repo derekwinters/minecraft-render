@@ -17,5 +17,29 @@
     "ceiling": "dark_oak_planks",
     "timber_slab_dark": "dark_oak_slab",
     "post_wall": "diorite_wall"
+  },
+  "variants": {
+    "short": {
+      "_about": "PROPOSAL (Derek: \"a shorter version of the enchanting tower\"): 35 rows from the walking level to the finial tip (J: 45), the height of the tall tower house. One storey less (J's potion room and scriptorium merged into one workroom on level 2, the enchanting room on level 3), the enchanting room's headroom 5 -> 4 rows, and the spire's 1 x 1 needle stage left off (the finial sits on the 3-wide top stage). Storey height, octagon, accents, bell chamber and the other spire stages are J's. Select with Ward.build(variants={'enchant': 'short'}); scene enchant_tower_short.py.",
+      "title": "Enchanting bell tower, short (3 storeys)",
+      "measurements": {
+        "storeys": {"value": 3, "source": "USER (shorter) / ESTIMATE", "note": "J's 4 less one: entrance + worker's room, workroom, enchanting room"},
+        "top_headroom": {"value": 4, "source": "ESTIMATE", "note": "enchanting room 4 clear rows (J: 5), the style's storey headroom"},
+        "lower_rooms": {"value": ["level1", "workroom"], "source": "ESTIMATE", "note": "level 2 merges J's potion room and scriptorium"},
+        "spire": {
+          "stages": {"value": [[0, 3, 2], [1, 3, 3], [2, 2, 3], [3, 2, 3], [4, 1, 3]], "source": "ESTIMATE", "note": "J's stages without the last (the 1 x 1 needle, 3 rows); the stages kept are unchanged"}
+        },
+        "rooms": {
+          "workroom": {
+            "counter": [[11, 6], [11, 7], [11, 9], [11, 10]], "brew": [[11, 6], [11, 10]], "cauldron": [10, 11],
+            "wart": [[5, 12], [6, 12], [7, 12]],
+            "shelves": [[3, 6], [3, 7], [3, 9], [3, 10]], "lectern": [3, 8],
+            "desk": [9, 4], "chair": [9, 5], "chair_facing": "+z",
+            "potion_chests": [[4, 5], [4, 11]],
+            "_source": "ESTIMATE: J's potion room (east counter, cauldron, nether wart on the back wall) and scriptorium (west-wall shelves and lectern, a desk by the front wall) on one floor; the ladder's access cell x 9, z 11 stays clear"
+          }
+        }
+      }
+    }
   }
 }

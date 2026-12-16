@@ -12,7 +12,9 @@ Level 4 (the enchanting room, top_headroom rows, a ceiling row over it): the
 12 accent-A posts (8 vertices, 4 face middles), purple glass blocks in every
 bay, a table with its bookshelf ring (15 shelves, checked), a lectern, chests,
 amethyst ring corners and floor inlay, hanging lanterns. Levels 1-3 are
-furnished as an entrance and worker's room, a potion room and a scriptorium.
+furnished as an entrance and worker's room, a potion room and a scriptorium
+(lower_rooms: one room spec per storey under the enchanting room, so the
+short variant's 3 storeys use 'level1' and 'workroom', the two merged).
 One ladder column against the back wall runs through every 2-thick floor.
 Roof: amethyst post caps, an accent-A corbel cornice, slate eaves, the
 stepped octagonal spire with four purple lucarnes, a bell chamber hollowed
@@ -142,8 +144,8 @@ def build(c, m, p):
                  (XM, ZM)):
         c.put(x, CEIL - 1, z, 'lantern', hanging=True)
 
-    # ---- the three lower rooms
-    _rooms(c, rooms, walk, p)
+    # ---- the lower rooms (one per storey under the enchanting room)
+    _rooms(c, rooms, walk[:ENCH], p, m.get('lower_rooms', ROOMS_DEFAULT))
 
     # ---- roof: caps, corbel cornice, eaves, spire, lucarnes, finial, bell chamber
     for cell in o.posts:
@@ -203,23 +205,32 @@ def build(c, m, p):
         spire_top=spire_top, bell=bell, ceil=CEIL, octagon=(X0, X1, Z0, Z1),
         at=(XM + 0.5, TOP + 2, Z0 + 2),
         accents=[('Amethyst finial', (XM + 0.5, spire_top - 0.5, ZM + 0.5), 'right'),
-                 ('Polished {A} posts and purple glass: level 4, the enchanting room',
+                 (f'Polished {{A}} posts and purple glass: level {n}, the enchanting room',
                   (XM + 2, EY + 2.5, Z0), 'right'),
                  ('Deepslate-tile spire with the bell chamber', (XM + 0.5, spire_base + 9, Z0 + 4),
                   'left'),
-                 ('String courses in {A} at each floor band', (cx - 1, floor0[2] + 1.5, Z0 + 3),
+                 ('String courses in {A} at each floor band',
+                  (cx - 1, floor0[min(2, ENCH - 1)] + 1.5, Z0 + 3),
                   'left'),
                  ('Door: {A} jambs, chiseled head, lantern posts', (XM + 0.5, g + 1, Z0 - 1),
                   'left')])
 
 
-def _rooms(c, r, walk, p):
-    """The three lower rooms (measurements in the plot's frame)."""
-    g0, g1, g2 = walk[0], walk[1], walk[2]
-    for g in (g0, g1, g2):
+ROOMS_DEFAULT = ('level1', 'level2', 'level3')   # entrance, potion room, scriptorium
+
+
+def _rooms(c, r, walk, p, kinds=ROOMS_DEFAULT):
+    """The lower rooms, one per storey: kinds[k] names the room spec (a key of
+    r) furnished on storey k (measurements in the plot's frame)."""
+    assert len(kinds) == len(walk), f'{len(walk)} lower storeys but rooms {kinds}'
+    for g in walk:
         c.put(r['lantern'][0], g + p.clear - 1, r['lantern'][1], 'lantern', hanging=True)
-    # level 1: entrance + worker's room
-    l1 = r['level1']
+    for kind, g in zip(kinds, walk):
+        ROOM_BUILDERS[kind](c, r[kind], g)
+
+
+def _entrance(c, l1, g0):
+    """Level 1: entrance + worker's room."""
     (rx0, rx1), (rz0, rz1), rb = l1['rug_x'], l1['rug_z'], l1['rug_border']
     for x in range(rx0 - rb, rx1 + rb + 1):
         for z in range(rz0 - rb, rz1 + rb + 1):
@@ -242,8 +253,10 @@ def _rooms(c, r, walk, p):
     c.put(*_at(l1['chair'], g0), 'bench', facing='-x')
     for b in l1['barrels']:
         c.put_block(*_at(b, g0), 'barrel')
-    # level 2: potion room
-    l2 = r['level2']
+
+
+def _potion(c, l2, g1):
+    """Level 2: potion room."""
     for b in l2['counter']:
         c.put(*_at(b, g1), 'timber_slab_dark', half='top')
     for b in l2['brew']:
@@ -257,8 +270,10 @@ def _rooms(c, r, walk, p):
         c.put_block(b[0], g1 + 1, b[1], 'potion_bottles')
     for b in l2['barrels']:
         c.put_block(*_at(b, g1), 'barrel')
-    # level 3: scriptorium
-    l3 = r['level3']
+
+
+def _scriptorium(c, l3, g2):
+    """Level 3: scriptorium."""
     for b in l3['shelves']:
         c.put_block(*_at(b, g2), 'bookshelf')
         c.put_block(b[0], g2 + 1, b[1], 'bookshelf')
@@ -270,3 +285,32 @@ def _rooms(c, r, walk, p):
     c.put(*_at(l3['chair'], g2), 'bench', facing='-x')
     for b in l3['chests']:
         c.put_block(*_at(b, g2), 'chest', facing='+x')
+
+
+def _workroom(c, w, g):
+    """Potion room and scriptorium merged on one storey (the short variant):
+    a brewing counter, cauldron and nether wart with a lectern, desk and
+    bookshelves."""
+    for b in w['counter']:
+        c.put(*_at(b, g), 'timber_slab_dark', half='top')
+    for b in w['brew']:
+        c.put_block(b[0], g + 1, b[1], 'brewing_stand')
+    c.put_block(*_at(w['cauldron'], g), 'cauldron', level=3, fill='water')
+    for b in w['wart']:
+        c.put_block(*_at(b, g), 'soul_sand')
+        c.put_block(b[0], g + 1, b[1], 'nether_wart')
+    for b in w['shelves']:
+        c.put_block(*_at(b, g), 'bookshelf')
+        c.put_block(b[0], g + 1, b[1], 'bookshelf')
+    c.put_block(*_at(w['lectern'], g), 'lectern', facing='+x')
+    d = w['desk']
+    c.put(*_at(d, g), 'timber_slab_dark', half='top')
+    c.put_block(d[0], g + 1, d[1], 'candle')
+    c.put(*_at(w['chair'], g), 'bench', facing=w.get('chair_facing', '-x'))
+    for b in w['potion_chests']:
+        c.put_block(*_at(b, g), 'chest', facing='+x')
+        c.put_block(b[0], g + 1, b[1], 'potion_bottles')
+
+
+ROOM_BUILDERS = {'level1': _entrance, 'level2': _potion, 'level3': _scriptorium,
+                 'workroom': _workroom}
