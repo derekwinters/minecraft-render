@@ -1,16 +1,16 @@
 # Render CLI (`python -m blockrender.tools render`)
 
-One command renders blueprints from their manifests
-([blueprint-manifest.md](blueprint-manifest.md)) and collects the images and
+One command renders styles from their manifests
+([style-manifest.md](style-manifest.md)) and collects the images and
 3D exports into a fixed folder layout with an `index.json`. The docs site and
 the CI workflows read only that layout, so this is the tool they wrap.
 
 ```
-python -m blockrender.tools render --all                       # every blueprint
-python -m blockrender.tools render --blueprint modular-castle  # one blueprint
-python -m blockrender.tools render --blueprint modular-castle --module logging-hut
+python -m blockrender.tools render --all                       # every style
+python -m blockrender.tools render --style greymantle          # one style
+python -m blockrender.tools render --style greymantle --module logging-hut
 python -m blockrender.tools render --all --jobs 4 --out site-renders --keep-going
-python -m blockrender.tools render --root tests/fixtures/blueprints --all --out /tmp/r
+python -m blockrender.tools render --root tests/fixtures/styles --all --out /tmp/r
 ```
 
 `python -m blockrender <scene.py>` is unchanged; this CLI is an addition.
@@ -19,22 +19,22 @@ python -m blockrender.tools render --root tests/fixtures/blueprints --all --out 
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--all` | | Render every blueprint (`scenes/*/blueprint.toml`). |
-| `--blueprint SLUG` | | Render this blueprint; repeat for several. |
-| `--module ID` | all | Only these render or module ids (repeatable) in the selected blueprints. Variants come with their module. |
+| `--all` | | Render every style (`scenes/*/style.toml`). |
+| `--style SLUG` | | Render this style; repeat for several. |
+| `--module ID` | all | Only these render or module ids (repeatable) in the selected styles. Variants come with their module. |
 | `--jobs N` | CPU count | Scenes run at the same time. `--jobs 1` runs them one after another. |
 | `--out DIR` | `<root>/site-renders` | Output folder (git-ignored by default). Relative to the current directory when given. |
 | `--root DIR` | the repo root | The folder that holds `scenes/` (tests use the fixture root). |
 | `--keep-going` | off | Run every scene even after one fails. |
 | `--clean` | off | Delete the whole output folder first, so nothing from an earlier run is kept. |
 
-One of `--all` or `--blueprint` is required.
+One of `--all` or `--style` is required.
 
 ## Requirements
 
 - R1. **Each scene runs once.** The scenes of the selected groups are
-  de-duplicated across all blueprints by (path, args, env), so a scene shared
-  by a full render and several modules runs once.
+  de-duplicated across all styles by (path, args, env), so a scene shared
+  by a whole-style render and several modules runs once.
 - R2. **Same contract as `python -m blockrender`.** A scene runs in its own
   Python process with the root as working directory, `out/` created, the repo
   on `PYTHONPATH`, `sys.argv = [scene, *args]` and the manifest's `env` added
@@ -52,9 +52,9 @@ One of `--all` or `--blueprint` is required.
   after that count as outputs of this run. A file left by an earlier run that
   matches a glob is ignored (and reported as stale), so a scene that stopped
   writing a file is caught.
-- R6. **Layout.** For each selected group the folder `<out>/<blueprint>/<id>/`
+- R6. **Layout.** For each selected group the folder `<out>/<style>/<id>/`
   is deleted and refilled with the files its `outputs` and `exports` globs
-  matched; a variant's files go to `<out>/<blueprint>/<module>/<variant>/`.
+  matched; a variant's files go to `<out>/<style>/<module>/<variant>/`.
   Files are copied flat by base name (an `.obj` and its `.mtl` stay side by
   side). Two matched files with the same base name in one folder is a problem.
 - R7. **Missing outputs and failures are reported per module.** A failed scene
@@ -72,18 +72,18 @@ One of `--all` or `--blueprint` is required.
 - R10. **Exit status.** `0` when every selected scene succeeded and every glob
   matched; `1` when any scene failed, any glob matched nothing or anything was
   skipped; `2` for usage or manifest errors (nothing is rendered).
-- R11. **Incremental index.** `index.json` lists every blueprint that has a
+- R11. **Incremental index.** `index.json` lists every style that has a
   manifest now. Groups rendered in this run get fresh entries; groups rendered
   by an earlier run into the same `--out` (and whose folder still exists) keep
   their earlier entry, with the commit and library hash that produced them.
-  Blueprints and groups that no longer exist in the manifests are dropped
+  Styles and groups that no longer exist in the manifests are dropped
   (and so are their folders). `--clean` starts from nothing.
 - R12. **Unlisted renders are recorded.** After the run, every fresh image
   under `<root>/out/` (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`) that no
   `outputs` glob of any render, module or variant in any manifest matches is
   *unlisted*: it is never copied, so it can never be on the docs site. Each
   one is recorded in `index.json` under `render_check.unlisted`, with the
-  scenes that wrote it, their blueprint and the groups that use those scenes,
+  scenes that wrote it, their style and the groups that use those scenes,
   and is printed as an `unlisted:` warning. Images under a folder or with a
   file name starting with `_` (`out/_tiles/a.png`) are *scratch*
   (intermediate tiles pasted into a sheet), not renders; they are listed under
@@ -110,11 +110,11 @@ summaries and order always come from the current manifests.
     "scenes_run": 2, "scenes_failed": 0, "scenes_skipped": 0,
     "unlisted": [
       {"source": "out/fixture_yard_back.png", "scenes": ["scenes/fixture-tiny/yard.py"],
-       "blueprints": ["fixture-tiny"], "groups": ["fixture-tiny/yard", "fixture-tiny/stone-hut"]}
+       "styles": ["fixture-tiny"], "groups": ["fixture-tiny/yard", "fixture-tiny/stone-hut"]}
     ],
     "scratch": ["out/_tiles/a.png"]
   },
-  "blueprints": [
+  "styles": [
     {
       "slug": "fixture-tiny",
       "title": "Fixture: tiny yard",
@@ -149,7 +149,7 @@ A `GROUP` (render or module):
   "images": [
     {"path": "fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png",
      "file": "fixture_wood_hut_oak_iso.png", "source": "out/fixture_wood_hut_oak_iso.png",
-     "view": "iso", "caption": "iso", "width": 1600, "height": 1200}
+     "view": "iso", "caption": "iso", "kind": "view", "width": 1600, "height": 1200}
   ],
   "exports": [
     {"path": "fixture-tiny/wood-hut/wood_hut.litematic", "file": "wood_hut.litematic",
@@ -182,24 +182,27 @@ A `GROUP` (render or module):
   (`ward_plan.png` in group `ward` gives `plan`), else the whole name.
   Underscores become spaces. `caption` is the manifest's caption when the
   output entry has one, else the view. Exports get a `caption` the same way
-  (no `view`).
+  (no `view`). `kind` (`view`, `plan`, `section` or `layer`) is the output
+  entry's `kind`, else inferred from the file name; the module page puts each
+  image in the section of its kind ([Module page layout](module-page.md#image-kinds)).
 - **Heroes.** A group's or variant's `hero` is the first image whose file
   name matches the manifest's `hero` (a name or pattern), else its first
-  image. The blueprint's `hero` resolves `"<id>/<name>"` the same way in that
-  group, else it is the first image of the first full render. A `hero` that
+  image. The style's `hero` resolves `"<id>/<name>"` the same way in that
+  group, else it is the first image of the first whole-style render (or, with
+  none, of the first module). A `hero` that
   matches no image is a warning and falls back to the first image.
 - `warnings` lists duplicate claims, stale files, heroes that matched
   nothing and unlisted renders.
 - `render_check` describes this run only (R12): `selection` is `all`, or
-  `partial` when `--blueprint` or `--module` limited it; `unlisted` and
+  `partial` when `--style` or `--module` limited it; `unlisted` and
   `scratch` are sorted by path. An unlisted image that was not saved through
-  Pillow has empty `scenes`, `blueprints` and `groups`.
+  Pillow has empty `scenes`, `styles` and `groups`.
 
 ## Every render on the site (`site-coverage`)
 
-Every image a blueprint's scenes write must appear on the docs site. A
-picture appears only when an `outputs` glob in the blueprint's
-`blueprint.toml` lists it, so a scene that gains a view without a manifest
+Every image a style's scenes write must appear on the docs site. A
+picture appears only when an `outputs` glob in the style's
+`style.toml` lists it, so a scene that gains a view without a manifest
 entry would quietly leave it off the site. This command turns that into a
 failing check, and CI runs it on every pull request (job *Docs site includes
 every render*, [GitHub Actions](github-actions.md)).
@@ -215,11 +218,11 @@ itself.
 | Exit | Meaning |
 |---|---|
 | `0` | Every image the scenes wrote is listed by an `outputs` glob (scratch images under `out/_*` excepted). |
-| `1` | At least one render is missing from the site. Each is printed with its file, the scene that wrote it, its blueprint and `blueprint.toml`, and the groups it can be added to, followed by how to fix it. |
-| `2` | The index cannot answer: no `index.json`, one from an older render CLI (no `render_check`), or a partial render (`--blueprint` / `--module`). Re-render with `--all --clean`. |
+| `1` | At least one render is missing from the site. Each is printed with its file, the scene that wrote it, its style and `style.toml`, and the groups it can be added to, followed by how to fix it. |
+| `2` | The index cannot answer: no `index.json`, one from an older render CLI (no `render_check`), or a partial render (`--style` / `--module`). Re-render with `--all --clean`. |
 
 With `--github` (the default when `GITHUB_ACTIONS` is `true`), each missing
-render is also an `::error` annotation on its `blueprint.toml`, and a table of
+render is also an `::error` annotation on its `style.toml`, and a table of
 them goes to the job summary. When scenes failed or were skipped, the output
 notes that their images could not be checked.
 
@@ -234,13 +237,13 @@ it on the site.
 ## Python API
 
 ```python
-from blockrender.tools.render import render_blueprints
+from blockrender.tools.render import render_styles
 
-code = render_blueprints(root=None, out='site-renders', blueprints=['fixture-tiny'],
+code = render_styles(root=None, out='site-renders', styles=['fixture-tiny'],
                          modules=None, jobs=4, keep_going=False, clean=False)
 ```
 
-`blueprints=None` renders every blueprint and `modules=None` every group.
+`styles=None` renders every style and `modules=None` every group.
 It returns the exit status (R10) and prints the same summary as the CLI.
 
 Scenes are started with `python -m blockrender.tools.run_scene <scene.py>
@@ -276,12 +279,12 @@ comparing SHA-256 and pixels; a third run with all scenes in parallel and
 | Scene | Outputs | Before | After |
 |---|---|---|---|
 | `scenes/examples/blocks_demo.py` | 3 PNG | identical | identical |
-| `scenes/modular-castle/logging_hut_scene.py` | 13 PNG | identical | identical |
-| `scenes/modular-castle/farmhouse_ranch/cottage_views.py` | 34 PNG (incl. comparison tiles) | identical | identical |
-| `scenes/cliff-dock/cliff_dock.py` | 7 PNG | identical | identical |
-| `scenes/cliff-dock/export_dock.py` | `.litematic`, `.nbt`, `_viewer.html`, placement | `.litematic` differs (time) | identical |
-| `scenes/modular-castle/logging_hut_export.py` | `.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html` | `.litematic` differs (time) | identical |
-| `scenes/modular-castle/farmhouse_ranch/cottage_export.py` | 2 designs: `.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, README | `.litematic` differs (time) | identical |
+| `scenes/greymantle/logging_hut_scene.py` | 13 PNG | identical | identical |
+| `scenes/greymantle/farmhouse_ranch/cottage_views.py` | 34 PNG (incl. comparison tiles) | identical | identical |
+| `scenes/greymantle/cliff-dock/cliff_dock.py` | 7 PNG | identical | identical |
+| `scenes/greymantle/cliff-dock/export_dock.py` | `.litematic`, `.nbt`, `_viewer.html`, placement | `.litematic` differs (time) | identical |
+| `scenes/greymantle/logging_hut_export.py` | `.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html` | `.litematic` differs (time) | identical |
+| `scenes/greymantle/farmhouse_ranch/cottage_export.py` | 2 designs: `.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, README | `.litematic` differs (time) | identical |
 
 In total 57 PNGs and 25 export files; all 57 PNGs were already identical, and
 the fix changed no pixel (before against after: 0 differing pixels) and no
@@ -294,4 +297,4 @@ pixels. Compare pixels, not bytes, across machines.
 `tests/test_determinism.py` renders and exports a small scene twice in
 separate processes with different `PYTHONHASHSEED` values and asserts
 identical bytes; `tests/test_render_cli.py` checks that a serial and a
-parallel run of the fixture blueprint give the same files and `index.json`.
+parallel run of the fixture style give the same files and `index.json`.

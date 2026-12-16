@@ -32,7 +32,7 @@ into the schematic description and shown in the viewer), `author=`,
 ## From the command line
 
 ```
-python -m blockrender.export scenes/<blueprint>/<scene>.py --world build \
+python -m blockrender.export scenes/<style>/<scene>.py --world build \
     --offset 2600,63,-230 --formats litematic,nbt,html,obj --out out/hut
 python -m blockrender.export --info out/hut.litematic      # decode and list a file
 ```

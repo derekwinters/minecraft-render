@@ -1,15 +1,12 @@
 /*
- * Site styles: render galleries and module cards for the Blueprints pages.
+ * Site styles: render galleries and module cards for the Styles pages.
  * Pure CSS. Click-to-zoom on images comes from the glightbox plugin
  * (mkdocs.yml); add class "no-lightbox" to an image to opt out.
  *
- * Render gallery (md_in_html):
+ * Render gallery (plain HTML, one block, so it also works inside a tab):
  *
- *   <div class="mr-gallery" markdown>
- *   <figure markdown>
- *   ![Ward from the gate side](ward_iso.png)
- *   <figcaption>Ward from the gate side</figcaption>
- *   </figure>
+ *   <div class="mr-gallery">
+ *   <figure><img src="ward_iso.png" alt="Ward" loading="lazy"><figcaption>Ward</figcaption></figure>
  *   ...
  *   </div>
  *
@@ -95,6 +92,16 @@
   object-fit: contain;
   border-radius: var(--mr-radius);
   background: var(--mr-render-bg);
+}
+
+/* a module page section with nothing to show yet (docs/tools/module-page.md) */
+.md-typeset .mr-gap {
+  margin: 0.5em 0 1em;
+  padding: 0.4rem 0.7rem;
+  border-left: 0.2rem solid var(--md-default-fg-color--lightest);
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--md-default-fg-color--light);
 }
 
 /* ------------------------------------------------------------------ cards */

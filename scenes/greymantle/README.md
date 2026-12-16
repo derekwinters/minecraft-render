@@ -1,0 +1,80 @@
+# Greymantle
+
+The *greymantle* style is the grey stone castle look: stone-brick walls
+weathered with cracked and mossy bricks, a cobblestone base, polished diorite
+and deepslate-brick accents and a mantle of deepslate-tile roofs
+(`styles/greymantle.json`). Everything built in it is here: the modular castle's
+ward 1 with its curtain walls, gatehouse and buildings on **16 x 16 plot
+modules**, and the standalone buildings and structures in the same stone.
+
+## Ward 1
+
+The first ward is a **4 x 4 grid of plots (64 x 64)** inside a 4-thick curtain
+that stands centred on the plot seams, with an 8 x 8 corner tower at each
+corner, a seam tower in the middle of the left, right and back sides and a
+twin-tower gatehouse on the gate plot. Every plot has a 2-block border, so
+two neighbouring plots leave a 4-wide gravel lane between them and every
+building stands on its plot's 12 x 12 usable area (or on whole plots).
+
+The layout is settled (`wards/v10_ward.json`, Dec 2026). Plot (i, j) counts
+from the front-left: i runs west to east, j from the gate (north) to the back.
+Plot (i, j) is chunk (165 + i, -14 + j).
+
+| | West (i 0) | i 1 | i 2 | East (i 3) |
+|---|---|---|---|---|
+| **Back (j 3)** | Animal pens | Food farm | Food farm | Food farm |
+| **j 2** | Animal pens | Kitchen house | Tall tower house | Farmhouse cottage |
+| **j 1** | Animal pens | Enchanting bell tower | Stonemason | Lava house |
+| **Front (j 0)** | Stable and paddock | Stable and paddock | Gate court + gatehouse + fountain | Armory and smithy |
+
+Rearranged in Dec 2026 (Derek: "let's get rid of the fountain or move it to the gate
+courtyard. Move the lava house down, and put the farmhouse where the lava house was"):
+
+- The fountain plot is gone; the fountain is a 4 x 4 basin in the gate court, east of the
+  main route (the old plot's 6 x 6 basin, benches and flower beds do not fit beside it).
+- The lava house moved from (3, 2) to (3, 1), chunk 168, -13 (paste corner X 2688, Y 92, Z -208).
+- The farmhouse cottage, until then a standalone plot module, is on (3, 2), chunk 168, -12, in
+  the white pale-oak finish (the spruce finish is one key in the ward file). Its storage cellar
+  runs under the whole plot, so on the east side it reaches under the inner half of the curtain.
+  Paste corner X 2688, Y 84, Z -192 (the cellar's floor slab is the lowest row).
+
+The stable (Dec 2026, Derek: "the stable should be in the corner of the castle, and the
+gate entrance to the stable is on the castle gate entrance side of the fenced pen"): the
+range stands at the west end of its row, in the north-west corner by the corner tower,
+with its stall fronts facing east into the paddock. The paddock runs east to the lane
+beside the gate court, and its gate is in that east fence. The hay door is in the south
+gable and the trough is against the front curtain. Before, the range stood at the east end
+by the gate court and the paddock gate opened onto the south lane.
+
+The views draw the ward the right way round: looking south from outside the gate, east is
+on the left, as in game (see `castlekit/handed.py`).
+
+## Standalone buildings and structures
+
+Greymantle builds that are not placed in ward 1, each with its renders and 3D
+files (where it has them) in its own frame:
+
+- **Logging hut**: a plot module (`logging_hut_*.py`, `LOGGING_HUT.md`).
+- **Ward keep**: a 100-block keep tower on a 2 x 2 plot (`ward-keep/`).
+- **Cliff dock**: a dock, cliff stairway and boathouse on a small cliff in
+  front of the castle (`cliff-dock/`).
+- **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
+  the stone arch bridge (`stone-arch/`, the same stone palette with its own
+  role table) and the timber covered bridge (`timber/`, spruce and dark oak
+  from the farmhouse cottage and logging hut, on stone abutments). Each is
+  one module with a short and a long span; deck, parapet and terrain options
+  are its variants.
+
+Each of these folders keeps its own builder ("kit") code and README, which is
+the module page's notes. The farmhouse cottage's own renders and 3D files use
+its ward plot (3, 2).
+
+## How it is built
+
+- Styles, building specs and ward files drive the layered tooling in
+  `castlekit/` (see `styles/README.md`); a few modules have their own builder
+  scripts (`food_farm.py`, `farmhouse_ranch/cottage_kit.py`).
+- `ward_scene.py` renders the whole ward; each module page lists the scene
+  that renders it and offers its Litematica, structure-block and viewer files.
+- Background and history: `catalog.md` (grid, storey standard, materials and
+  earlier layouts), `GOLEM_VARIANTS.md` (the storage vaults).

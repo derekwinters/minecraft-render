@@ -1,5 +1,5 @@
 <!--
-Title: a Conventional Commit, e.g. "feat: add the cliff dock blueprint".
+Title: a Conventional Commit, e.g. "feat: add the cliff dock module".
 PRs are squash-merged, so the title becomes the commit on main.
 Lead: two or three plain-English sentences on what changed and why,
 before any file or class name. No heading above it.

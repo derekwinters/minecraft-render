@@ -1,8 +1,8 @@
 """python -m blockrender.tools <command> [options]
 
 Commands:
-    render   render blueprints from their manifests (docs/tools/render-cli.md)
-    site     write the generated Blueprints pages (docs/tools/site-pages.md)
+    render   render styles from their manifests (docs/tools/render-cli.md)
+    site     write the generated Styles pages (docs/tools/site-pages.md)
     site-coverage
              fail when a render is missing from the docs site (docs/tools/render-cli.md)
 """
