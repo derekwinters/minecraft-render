@@ -539,7 +539,10 @@ readme = "cliff-dock/README.md"
 id = "lighthouse"
 title = "Lighthouse"
 summary = "A tall, skinny round stone lighthouse (7 wide, 5 above the setback, 38 tall) on a sea-cliff headland: a newel (spiral) stair with slab landings from the door all the way up into a small glass lantern, winding round the newel that carries the sea-lantern lamp, the shaft running straight into it with no gallery and bare glass (no walkway, no railing), and a small keeper's cottage at its foot."
-scene = ["lighthouse/lighthouse.py", "lighthouse/export_lighthouse.py"]
+scene = [
+  "lighthouse/lighthouse.py", "lighthouse/export_lighthouse.py",
+  "lighthouse/lighthouse_round.py", { path = "lighthouse/export_lighthouse.py", args = ["--outline", "round"] },
+]
 outputs = [
   { glob = "out/lighthouse_iso_sea.png", caption = "From the sea (front-left): headland, tower and cottage" },
   { glob = "out/lighthouse_iso_land.png", caption = "From the land (back-right): path, tower door, cottage door, the bare lantern glass on its sill" },
@@ -559,6 +562,31 @@ exports = [
   "out/lighthouse/lighthouse_placement.txt",
 ]
 readme = "lighthouse/README.md"
+
+# The round-outline variant: the same lighthouse (inside, stair, rooms, cottage, site) with a
+# rounder exterior. lighthouse_round.py renders it; export_lighthouse.py --outline round exports it.
+[[module.variants]]
+id = "round"
+title = "Round outline"
+summary = "The same lighthouse with a rounder exterior: true Minecraft circles with a 3-block flat on every face (9 wide, rows 3-7-7-9-9-9-7-7-3, to 7 wide, rows 3-5-7-7-7-5-3), walls filled solid 2 thick to the unchanged interior, a 7-wide round glass lantern flush with the shaft and a 7-5-3 round cap; top still y 108."
+outputs = [
+  { glob = "out/lighthouse_round_iso_sea.png", caption = "From the sea (front-left): the round shaft, setback and lantern" },
+  { glob = "out/lighthouse_round_iso_land.png", caption = "From the land (back-right): door through the 2-thick wall, cottage, path" },
+  { glob = "out/lighthouse_round_front.png", caption = "Front elevation from the sea, in-game Y" },
+  { glob = "out/lighthouse_round_plan_entry.png", caption = "Entry level plan: the 9-wide round base with its 3-block flats, 11-wide skirt, cottage" },
+  { glob = "out/lighthouse_round_plan_keeper.png", caption = "Keeper's room plan: the same room inside a 2-thick round wall" },
+  { glob = "out/lighthouse_round_plan_shaft.png", caption = "Plan in the upper shaft: the 7-wide shaft, the 9-wide ledge and the 11-wide skirt nested" },
+  { glob = "out/lighthouse_round_plan_lantern.png", caption = "Lantern room plan: the 7-wide round glass ring, lamp, stairwell opening, the extra floor cells" },
+  { glob = "out/lighthouse_round_cutaway_tower.png", caption = "Front-left quarter cut away: the same stair and rooms inside 2-thick walls" },
+  { glob = "out/lighthouse_round_compare.png", caption = "Base design and round outline side by side, same scale: from the sea and the entry plan" },
+]
+hero = "lighthouse_round_iso_sea.png"
+exports = [
+  "out/lighthouse_round/lighthouse_round.litematic",
+  "out/lighthouse_round/lighthouse_round.nbt",
+  "out/lighthouse_round/lighthouse_round_viewer.html",
+  "out/lighthouse_round/lighthouse_round_placement.txt",
+]
 
 # ------------------------------------------------------------------ bridges (concepts, renders only)
 # One module per bridge design. The short and the

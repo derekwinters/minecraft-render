@@ -48,6 +48,13 @@ The newel keeps rising through that opening as the lamp's column, so the lamp
 stands beside the stair, not over it. The climb ends in the lantern room (the
 user asked for no outward ring: no gallery walkway, no door in the glass).
 
+Round-outline variant: build('round') keeps all of the above inside the
+walls and swaps the exterior (the Outline object, ROUND_* constants): true
+circles with a 3-block flat on every face, 9 wide (3-7-7-9-9-9-7-7-3) to 7
+wide (3-5-7-7-7-5-3), walls filled solid 2 thick, a 7-wide glass lantern
+flush with the shaft, a 7-5-3 cap; openings pass through the whole wall.
+build() with no argument is the base design, unchanged.
+
 Every number is a named constant. Source tags:
     USER      stated by the user
     COUNT     counted / derived from other constants
@@ -128,6 +135,23 @@ PATH_W = 2              # ESTIMATE: dirt path width
 PATH_X = (0, 1)         # ESTIMATE: path from the land straight to the tower door
 PATH_Z1 = LAND_DEPTH - 1     # COUNT: the path runs back to the end of the land
 
+# ---------------------------------------------------------------- round-outline variant (exterior only)
+# The user asked for "a second design that makes the exterior more circular.
+# Interior can be the same but maybe have 3 blocks on the outer walls to make
+# it more circular in appearance". Each footprint is given by its row widths
+# (top row to bottom row, symmetric both ways), every cardinal face a 3-block
+# flat (USER), the steps between them ESTIMATE. The walls are filled solid
+# from the outer circle to the same interior as the base design, so they are
+# 2 thick and every cell meets its neighbours edge to edge.
+ROUND_BASE_ROWS = (3, 7, 7, 9, 9, 9, 7, 7, 3)            # ESTIMATE: stage 1, 9 wide round round the 5 x 5 rooms
+ROUND_SHAFT_ROWS = (3, 5, 7, 7, 7, 5, 3)                 # ESTIMATE: stage 2, 7 wide round round the 3 x 3 well
+ROUND_SKIRT_ROWS = (3, 7, 9, 9, 11, 11, 11, 9, 9, 7, 3)  # ESTIMATE: plinth skirt, 11 wide round
+ROUND_LANTERN_ROWS = ROUND_SHAFT_ROWS                    # ESTIMATE: lantern 7 wide, flush with the shaft
+ROUND_MULLIONS = False  # ESTIMATE: all glass, as the base; deepslate-brick mullions on the 4 diagonals were tried and read as a closed room
+ROUND_ROOF_ROWS = ((3, 5, 7, 7, 7, 5, 3), (3, 5, 5, 5, 3), (3, 3, 3))   # ESTIMATE: cap 7, 5, 3 wide, top y 108 as the base
+ROUND_COT_X0, ROUND_COT_X1 = 4, 10   # ESTIMATE: cottage moved 1 east to meet the 9-wide base's east flat (7 long)
+ROUND_COT_DOOR_X = 7    # COUNT: cottage door in the middle of its land-side wall, as the base
+
 
 def _hash(*a, salt=''):
     return (zlib.crc32(f'{a}{salt}{SEED}'.encode()) % 10000) / 10000.0
@@ -156,6 +180,33 @@ def ring4(cells):
     return {(x, z) for x, z in s if any((x + dx, z + dz) not in s for dx, dz in N4)}
 
 
+N8 = N4 + [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+
+
+def ring8(cells):
+    """Wall cells of a footprint, joined edge to edge: every cell with any of
+    its 8 neighbours outside it (on the diagonals the ring steps, 2 cells)."""
+    s = set(cells)
+    return {(x, z) for x, z in s if any((x + dx, z + dz) not in s for dx, dz in N8)}
+
+
+def circle(rows, cx=TX, cz=TZ):
+    """Cells of a round footprint from its row widths (odd, top to bottom),
+    centred on (cx, cz). The rows must be symmetric both ways (a true circle:
+    the columns have the same widths as the rows)."""
+    n = len(rows)
+    h = n // 2
+    out = {(cx - w // 2 + i, cz - h + r) for r, w in enumerate(rows) for i in range(w)}
+    assert {(cx + (z - cz), cz + (x - cx)) for x, z in out} == out, f'not a circle: {rows}'
+    return out
+
+
+def profile(cells):
+    """Row widths of a footprint, top row (smallest z) first."""
+    zs = sorted({z for _, z in cells})
+    return tuple(sum(1 for _, z in cells if z == r) for r in zs)
+
+
 def to_centre(x, z, cx=TX, cz=TZ):
     """Facing toward the centre (dominant axis), for stairs round a circle."""
     dx, dz = cx - x, cz - z
@@ -174,6 +225,63 @@ LANTERN_IN = LANTERN - LANTERN_RING
 WELL = {(TX + dx, TZ + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1)}
 NEWEL = (TX, TZ)
 ROOM = BASE_IN - WELL            # the 12 room cells round the well in stage 1 (= the stage 2 wall)
+
+
+class Outline:
+    """The tower's exterior plan: every footprint that differs between the
+    base design and the round-outline variant. The inside (the well, the
+    rooms, the stair, the lamp) is the same for both, so each stage's
+    interior must be the base design's.
+
+    base, shaft    stage 1 and stage 2 footprints (outer outline)
+    base_in, shaft_in   their interiors (the walls are the rest, solid)
+    skirt          plinth-skirt cells (outside base)
+    lantern, lantern_in the lantern footprint and its inside; the ring
+                   between is glass, except the mullion cells
+    roof           footprint of each roof row, bottom up
+    cot_x, cot_door_x   the cottage's x range and door x
+    """
+
+    def __init__(self, name, base, base_in, shaft, shaft_in, skirt, lantern, lantern_in, roof,
+                 mullions=(), cot_x=(COT_X0, COT_X1), cot_door_x=COT_DOOR_X):
+        assert base_in == BASE_IN and shaft_in <= base_in and WELL <= shaft_in, 'the interior must be the base design\'s'
+        self.name = name
+        self.base, self.base_in, self.base_wall = base, base_in, base - base_in
+        self.shaft, self.shaft_in, self.shaft_wall = shaft, shaft_in, shaft - shaft_in
+        self.skirt = skirt
+        self.lantern, self.lantern_in, self.lantern_ring = lantern, lantern_in, lantern - lantern_in
+        self.mullions = set(mullions)
+        self.roof = list(roof)
+        self.cot_x0, self.cot_x1 = cot_x
+        self.cot_door_x = cot_door_x
+        self.base_w = max(x for x, _ in base) - min(x for x, _ in base) + 1
+        self.shaft_w = max(x for x, _ in shaft) - min(x for x, _ in shaft) + 1
+        self.lantern_w = max(x for x, _ in lantern) - min(x for x, _ in lantern) + 1
+
+
+BASE_OUTLINE = Outline(
+    'base', BASE, BASE_IN, SHAFT, SHAFT_IN, octagon(SKIRT_W, SKIRT_CH) - BASE, LANTERN, LANTERN_IN,
+    [octagon(wdt, ch) for wdt, ch in ROOF_STAGES])
+
+
+def _round_outline():
+    lantern = circle(ROUND_LANTERN_ROWS)
+    ring = ring8(lantern)
+    h = len(ROUND_LANTERN_ROWS) // 2
+    # mullions: the outermost diagonal cell of each quarter of the lantern ring
+    mull = {max((c for c in ring if (c[0] - TX) * sx > 0 and (c[1] - TZ) * sz > 0),
+                key=lambda c: abs(c[0] - TX) + abs(c[1] - TZ) - abs(abs(c[0] - TX) - abs(c[1] - TZ)))
+            for sx in (-1, 1) for sz in (-1, 1)}
+    assert all(abs(x - TX) == abs(z - TZ) < h for x, z in mull), mull
+    base = circle(ROUND_BASE_ROWS)
+    return Outline(
+        'round', base, BASE_IN, circle(ROUND_SHAFT_ROWS), WELL, circle(ROUND_SKIRT_ROWS) - base,
+        lantern, lantern - ring, [circle(r) for r in ROUND_ROOF_ROWS], mullions=mull if ROUND_MULLIONS else (),
+        cot_x=(ROUND_COT_X0, ROUND_COT_X1), cot_door_x=ROUND_COT_DOOR_X)
+
+
+ROUND_OUTLINE = _round_outline()
+OUTLINES = {'base': BASE_OUTLINE, 'round': ROUND_OUTLINE}
 
 # well cells in walking order (anticlockwise seen from above, x right, z up the page)
 LOOP = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
@@ -211,23 +319,38 @@ def stair_clear():
     return keep
 
 
-def wall_at(y):
+def wall_at(y, o=None):
     """(wall cells, interior cells, half width) of the tower stage at row y."""
+    o = o or BASE_OUTLINE
     if y < SETBACK_Y:
-        return BASE_WALL, BASE_IN, BASE_W // 2
-    return SHAFT_WALL, SHAFT_IN, SHAFT_W // 2
+        return o.base_wall, o.base_in, o.base_w // 2
+    return o.shaft_wall, o.shaft_in, o.shaft_w // 2
 
 
 FACE_DIR = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
 
 
-def face_cell(side, y, along=0):
-    """Wall cell on the flat face `side` at row y, `along` cells off its centre."""
-    _, _, h = wall_at(y)
+def face_cell(side, y, along=0, o=None):
+    """Outer wall cell on the flat face `side` at row y, `along` cells off its centre."""
+    _, _, h = wall_at(y, o)
     dx, dz = FACE_DIR[side]
     if dx:
         return TX + dx * h, TZ + along
     return TX + along, TZ + dz * h
+
+
+def through(side, y, along=0, o=None):
+    """The wall cells an opening on face `side` at row y passes through,
+    outer face first, inward up to the interior (1 for the base design's
+    1-thick walls, 2 for the round variant's)."""
+    wall, _, _ = wall_at(y, o)
+    dx, dz = FACE_DIR[side]
+    x, z = face_cell(side, y, along, o)
+    out = []
+    while (x, z) in wall:
+        out.append((x, z))
+        x, z = x - dx, z - dz
+    return out
 
 
 def T(dx, dz):
@@ -236,8 +359,10 @@ def T(dx, dz):
 
 
 # ---------------------------------------------------------------- build
-def build():
-    """Returns (World, info)."""
+def build(outline='base'):
+    """Returns (World, info). `outline` is 'base' (the default design) or
+    'round' (the round-outline variant: same inside, round 2-thick walls)."""
+    o = OUTLINES[outline] if isinstance(outline, str) else outline
     st = Style('greymantle')
     R = st.roles('light', overrides={
         'rock': 'stone', 'rock_b': 'andesite', 'rock_c': 'cobblestone',
@@ -261,27 +386,27 @@ def build():
     for y in range(TOP, SETBACK_Y):                      # stage 1, y 70..84
         role = 'base' if y < TOP + PLINTH_ROWS else 'accent_b' if y == BAND_1 \
             else 'accent_a' if y == BAND_2 else 'wall'
-        for x, z in BASE_WALL:
+        for x, z in o.base_wall:
             c.put(x, y, z, role)
-    gx, gz = face_cell(DOOR_SIDE, TOP)
-    for x, z in octagon(SKIRT_W, SKIRT_CH) - BASE:       # plinth skirt (not at the door or cottage)
-        if x == gx and z > gz or (COT_X0 <= x <= COT_X1 and COT_Z0 <= z <= COT_Z1):
+    gx, gz = face_cell(DOOR_SIDE, TOP, o=o)
+    for x, z in o.skirt:                                 # plinth skirt (not at the door or cottage)
+        if x == gx and z > gz or (o.cot_x0 <= x <= o.cot_x1 and COT_Z0 <= z <= COT_Z1):
             continue
         c.put(x, TOP, z, 'base_stairs', facing=to_centre(x, z))
-    for x, z in BASE - SHAFT:                            # setback ledge
+    for x, z in o.base - o.shaft:                        # setback ledge
         c.put(x, LEDGE_Y, z, 'trim_stairs', facing=to_centre(x, z))
     for y in range(SETBACK_Y, SILL_Y + 1):               # stage 2, y 85..98, and the sill y 99
         role = 'accent_b' if y == SILL_Y else 'accent_a' if y == BAND_3 else 'wall'
-        for x, z in SHAFT_WALL:
+        for x, z in o.shaft_wall:
             c.put(x, y, z, role)
 
     # ---- floors (the well stays open: every well cell is stair or headroom) --
-    for x, z in BASE_IN:
+    for x, z in o.base_in:
         c.put(x, F_STORE - 1, z, 'store_floor')
     for F in (F_KEEPER, F_WATCH):
         for x, z in ROOM:
             c.put(x, F - 1, z, 'room_floor')
-    for x, z in LANTERN_IN:                              # the stair's headroom cuts the opening
+    for x, z in o.lantern_in:                            # the stair's headroom cuts the opening
         if (x, z) != NEWEL:
             c.put(x, SILL_Y, z, 'lantern_floor')
 
@@ -298,46 +423,65 @@ def build():
         c.remove(*p)
 
     # ---- lantern room ------------------------------------------------------
-    for x, z in LANTERN_RING:
+    for x, z in o.lantern_ring:                          # glass, deepslate-brick mullions (round variant)
         for y in range(F_LANTERN, ROOF_Y):
-            c.put(x, y, z, 'glass')
+            c.put(x, y, z, 'accent_b' if (x, z) in o.mullions else 'glass')
     c.put(TX, F_LANTERN, TZ, 'pedestal')
     for k in range(LAMP_ROWS):
         c.put(TX, F_LANTERN + 1 + k, TZ, 'lamp')
     for y in range(F_LANTERN + 1 + LAMP_ROWS, ROOF_Y):
         c.put(TX, y, TZ, 'chain')
-    roof(c)
+    roof(c, o)
 
-    # ---- openings ----------------------------------------------------------
-    gx, gz = face_cell(DOOR_SIDE, TOP)
-    c.put(gx, TOP - 1, gz, 'store_floor')                     # door sill
+    # ---- openings (through the whole wall: glass or door in the outer cell) --
+    openings = []
+    door = through(DOOR_SIDE, TOP, o=o)
+    gx, gz = door[0]
+    for x, z in door:
+        c.put(x, TOP - 1, z, 'store_floor')                   # door sill
     c.door(gx, TOP, gz, facing=DOOR_SIDE, hinge='left')       # tower door
+    for x, z in door[1:]:                                     # passage through a thick wall
+        for y in (TOP, TOP + 1):
+            c.remove(x, y, z)
     c.put(gx, TOP + 2, gz, 'feature')
+    openings.append(('door', DOOR_SIDE, TOP, 2, door))
     # watch-room windows on the four flats
     ww, wh = WATCH_WIN
     for side in FACE_DIR:
         for a in range(-(ww // 2), ww // 2 + 1):
-            x, z = face_cell(side, F_WATCH, a)
+            cells = through(side, F_WATCH, a, o)
             for y in range(F_WATCH + 1, F_WATCH + 1 + wh):
-                c.put(x, y, z, 'glass')
-    slits = slit_windows(c, hx)
+                glaze(c, cells, y)
+            openings.append(('window', side, F_WATCH + 1, wh, cells))
+    slits = slit_windows(c, hx, o)
+    openings += [('slit', side, y, SLIT_H, cells) for side, y, cells in slits]
 
-    cottage(c)
+    openings.append(cottage(c, o))
     furnish(c)
-    path(c)
+    path(c, o)
     st.weather(w)
 
-    walk, seen = walk_check(w)
-    info = dict(helix=hx, slits=slits, walk=walk, seen=seen, count=len(w.blocks))
+    walk, seen = walk_check(w, o)
+    info = dict(helix=hx, slits=[s[:2] for s in slits], walk=walk, seen=seen, count=len(w.blocks),
+                outline=o, openings=openings)
     return w, info
 
 
-def roof(c):
+def glaze(c, cells, y):
+    """Glass in the outer cell of an opening at row y, the rest of the wall
+    depth cleared (a deep reveal in the round variant's 2-thick wall)."""
+    c.put(cells[0][0], y, cells[0][1], 'glass')
+    for x, z in cells[1:]:
+        c.remove(x, y, z)
+
+
+def roof(c, o=None):
     """Stepped cap: one row per stage, edge cells stairs rising to the
     centre, the inside solid; finial on top."""
+    o = o or BASE_OUTLINE
     y = ROOF_Y
-    for wdt, ch in ROOF_STAGES:
-        cells = octagon(wdt, ch)
+    for cells in o.roof:
+        wdt = max(x for x, _ in cells) - min(x for x, _ in cells) + 1
         edge = ring4(cells) if wdt > 1 else set()
         for x, z in cells:
             if (x, z) in edge and wdt > 3 or (wdt == 3 and (x, z) != (TX, TZ)):
@@ -348,11 +492,13 @@ def roof(c):
     c.put(TX, y, TZ, 'finial')
 
 
-def slit_windows(c, hx):
+def slit_windows(c, hx, o=None):
     """A 1 x SLIT_H glass slit on the flat face behind every tread, at the
     height of the player on it: the slits climb round the tower with the
     stair. Skipped where it would cut a band, the ledge, a door, the
-    watch-room windows or a face covered by the cottage."""
+    watch-room windows or a face covered by the cottage. Returns
+    [(side, first row, wall cells it passes through)]."""
+    o = o or BASE_OUTLINE
     side_of = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
     no_rows = {BAND_1, BAND_2, BAND_3, LEDGE_Y}
     no_rows |= set(range(TOP, TOP + PLINTH_ROWS)) | set(range(F_WATCH + 1, F_WATCH + 1 + WATCH_WIN[1]))
@@ -364,22 +510,26 @@ def slit_windows(c, hx):
         rows = range(y + 1, y + 1 + SLIT_H)
         if any(r in no_rows or r >= SILL_Y for r in rows):
             continue
-        if wall_at(rows[0])[2] != wall_at(rows[-1])[2]:
+        if wall_at(rows[0], o)[2] != wall_at(rows[-1], o)[2]:
             continue
-        cells = [face_cell(side, r) + (r,) for r in rows]
+        depth = through(side, rows[0], o=o)
         ok = True
-        for fx, fz, r in cells:
-            b = c.get(fx, r, fz)
+        for r in rows:
+            for fx, fz in depth:
+                b = c.get(fx, r, fz)
+                if b is None or b.name.endswith('_door'):
+                    ok = False
+            fx, fz = depth[0]
             dx, dz = FACE_DIR[side]
-            if b is None or b.name.endswith('_door') or c.get(fx + dx, r, fz + dz) is not None \
-                    or COT_X0 <= fx + dx <= COT_X1 + 1 and COT_Z0 - 1 <= fz + dz <= COT_Z1 + 1 \
+            if c.get(fx + dx, r, fz + dz) is not None \
+                    or o.cot_x0 <= fx + dx <= o.cot_x1 + 1 and COT_Z0 - 1 <= fz + dz <= COT_Z1 + 1 \
                     and r < COT_RIDGE + 1:
                 ok = False
         if not ok:
             continue
-        for fx, fz, r in cells:
-            c.put(fx, r, fz, 'glass')
-        out.append((side, rows[0]))
+        for r in rows:
+            glaze(c, depth, r)
+        out.append((side, rows[0], depth))
     return out
 
 
@@ -425,12 +575,14 @@ def terrain(c):
         parts.tree(c, x, TOP, z, seed=s)
 
 
-def cottage(c):
+def cottage(c, o=None):
     """Keeper's cottage: stone walls, deepslate-tile gable roof (ridge along x)
-    butting the tower's east flat, door to the land, inner door into the tower."""
-    x0, x1, z0, z1 = COT_X0, COT_X1, COT_Z0, COT_Z1
+    butting the tower's east flat, door to the land, inner door into the tower
+    (through the whole wall). Returns the inner door as an opening."""
+    o = o or BASE_OUTLINE
+    x0, x1, z0, z1 = o.cot_x0, o.cot_x1, COT_Z0, COT_Z1
     zm = TZ
-    tower = BASE
+    tower = o.base
 
     def free(x, y, z, role, **p):
         if (x, z) in tower and y < SETBACK_Y:
@@ -466,13 +618,20 @@ def cottage(c):
         c.put(x1, y, zm, 'wall' if y > TOP else 'base')
     c.put(x1, COT_RIDGE + 2, zm, 'trim_slab')
     # doors and windows
-    c.door(COT_DOOR_X, TOP, z1, facing='+z', hinge='left')
-    c.put(COT_DOOR_X, TOP + 2, z1, 'feature')
+    dx_ = o.cot_door_x
+    c.door(dx_, TOP, z1, facing='+z', hinge='left')
+    c.put(dx_, TOP + 2, z1, 'feature')
     c.put(x0, TOP - 1, zm, 'cot_floor')                  # sill
     c.door(x0, TOP, zm, facing='+x', hinge='left')       # into the tower (through its east flat)
+    inner = through('+x', TOP, o=o)
+    assert inner[0] == (x0, zm), (inner, x0)
+    for x, z in inner[1:]:                               # passage through a thick wall
+        c.put(x, TOP - 1, z, 'store_floor')
+        for y in (TOP, TOP + 1):
+            c.remove(x, y, z)
     for x in (x0 + 2, x1 - 1):
         for z in (z0, z1):
-            if not (z == z1 and abs(x - COT_DOOR_X) < 1):
+            if not (z == z1 and abs(x - dx_) < 1):
                 c.put(x, TOP + 1, z, 'glass', axis='x')
     # inside (x x0+1 .. x1-1, z z0+1 .. z1-1); the row in front of the inner door stays clear
     c.put(x1 - 1, TOP, zm, 'smoker', facing='-x')
@@ -484,7 +643,8 @@ def cottage(c):
     c.put(x0 + 2, TOP, z1 - 1, 'chair', facing='+x')
     c.put(x0 + 1, TOP + 1, z1 - 1, 'lantern')
     # a lantern post by the door
-    parts.lantern_post(c, COT_DOOR_X + 2, TOP, z1 + 1, h=2, post='timber_fence')
+    parts.lantern_post(c, dx_ + 2, TOP, z1 + 1, h=2, post='timber_fence')
+    return ('cottage door', '+x', TOP, 2, inner)
 
 
 def furnish(c):
@@ -533,19 +693,20 @@ def furnish(c):
     c.put(x, y, z, 'chair', facing='+z')
 
 
-def path(c):
+def path(c, o=None):
     """Dirt path from the land to the tower door, branch to the cottage door,
     lantern post at the tower door."""
-    gx, gz = face_cell(DOOR_SIDE, TOP)
+    o = o or BASE_OUTLINE
+    gx, gz = face_cell(DOOR_SIDE, TOP, o=o)
     cells = set()
     for x in PATH_X:
         for z in range(gz + 1, PATH_Z1 + 1):
             cells.add((x, z))
-    for x in range(PATH_X[1] + 1, COT_DOOR_X + 2):
+    for x in range(PATH_X[1] + 1, o.cot_door_x + 2):
         for z in (gz + 1, gz + 2):
             cells.add((x, z))
     for z in range(COT_Z1 + 1, gz + 1):
-        for x in (COT_DOOR_X - 1, COT_DOOR_X, COT_DOOR_X + 1):
+        for x in (o.cot_door_x - 1, o.cot_door_x, o.cot_door_x + 1):
             cells.add((x, z))
     for x, z in cells:
         if c.is_role(x, TOP - 1, z, 'pad') and c.get(x, TOP, z) is None:
@@ -562,16 +723,17 @@ def _free(w, x, y, z):
     return b is None or b.name.endswith(PASSABLE)
 
 
-def walk_check(w):
+def walk_check(w, o=None):
     """Walk from the path outside the tower door up the stair into the
     lantern room, as a player without jumping: 2 clear rows at every step
     (3 at the cell a step up starts from), a step up of one only onto a stair
     block, a step down of at most one. Returns (route [(x, level, z)],
     every position reached) or raises AssertionError."""
-    gx, gz = face_cell(DOOR_SIDE, TOP)
+    o = o or BASE_OUTLINE
+    gx, gz = face_cell(DOOR_SIDE, TOP, o=o)
     dx, dz = FACE_DIR[DOOR_SIDE]
     start = (gx + dx, TOP, gz + dz)
-    walk = LANTERN_IN - {NEWEL}
+    walk = o.lantern_in - {NEWEL}
 
     def ok(x, L, z):
         under = w.get(x, L - 1, z)
@@ -633,6 +795,6 @@ def check_helix(w):
 
 
 if __name__ == '__main__':
-    w, info = build()
+    w, info = build(sys.argv[1] if len(sys.argv) > 1 else 'base')
     print(len(w.blocks), 'blocks;', check_helix(w), 'treads;', len(info['walk']), 'steps door -> lantern room;',
           len(info['slits']), 'slits')

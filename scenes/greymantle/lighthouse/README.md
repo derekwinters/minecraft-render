@@ -164,6 +164,76 @@ tagged constants in `lighthouse_kit.py`).
   whether the lantern room wants more floor (it could be raised a turn, 4 blocks,
   or given a wider lantern).
 
+## Round outline variant
+
+The user asked: "start a second design that makes the exterior more circular.
+Interior can be the same but maybe have 3 blocks on the outer walls to make it
+more circular in appearance". `build('round')` in `lighthouse_kit.py` builds it;
+the default `build()` is the design above, block for block unchanged. Every
+footprint that differs is in one `Outline` object (`BASE_OUTLINE`,
+`ROUND_OUTLINE`); the interior code (stair, floors, rooms, lamp, route check) is
+shared, and the outline asserts that its interiors are the base design's.
+
+| Part | Base design | Round outline (row widths, top to bottom) |
+|---|---|---|
+| Stage 1, y 70..84 | 7 wide, 3-5-7-7-7-5-3, walls 1 thick | **9 wide, 3-7-7-9-9-9-7-7-3**, walls 2 thick |
+| Stage 2, y 85..98 | 5 wide, 3-5-5-5-3, walls 1 thick | **7 wide, 3-5-7-7-7-5-3**, walls 2 thick |
+| Skirt, y 70 | 9 wide, 3-5-7-9-9-9-7-5-3 | 11 wide, 3-7-9-9-11-11-11-9-9-7-3 |
+| Ledge, y 85 | 7 to 5 | 9 to 7 (1 cell, 2 on the diagonal steps) |
+| Lantern, y 100..103 | 5 wide, 3 x 3 inside | 7 wide, 3-5-7-7-7-5-3, flush with the shaft; 13 cells inside |
+| Cap, y 104..106 | 5, 3, 1 wide | 7, 5, 3 wide (round rows); finial y 107, top y 108 in both |
+| Cottage | x 3..9, door x 6 | x 4..10, door x 7 |
+| Blocks | 10800 | 11460 |
+
+- **Profile.** Every footprint is symmetric both ways (a true circle: the
+  columns have the row widths) and has a 3-block flat on each cardinal face,
+  as asked. For 9 wide, 3-7-7-9-9-9-7-7-3 is the only such circle with
+  smooth steps (2, then 1, then 1, then 2 round each quarter); the octagon
+  3-5-7-9-9-9-7-5-3 has long 45-degree runs and reads as an octagon. For 7 wide
+  3-5-7-7-7-5-3 is the only circle with 3-block flats.
+- **Same inside, so wider outside.** The rooms (5 x 5 less the corners) and the
+  3 x 3 well cannot be ringed by a rounder outline at 7 and 5 wide, so each stage
+  grows by 2: 9 and 7 wide. The walls are filled solid from the circle to the
+  unchanged interior, so they are 2 thick on every face and no two wall cells
+  meet only at a corner (the 1-thick base walls do on the diagonals, which is
+  what made the base read square / octagonal). The tower is still 38 tall, about
+  4 times its base width (base design: 5 times).
+- **Openings through the whole wall.** The tower door and the door from the
+  cottage sit in the outer cell with a 1 x 2 passage behind them (store floor
+  under it); the watch-room windows and the 14 slits have the glass pane in the
+  outer cell and the inner cell left open (a deep reveal). The slits are in the
+  same places as the base.
+- **Lantern 7 wide, all glass.** A 5-wide lantern on the 7-wide shaft would have
+  left a 1-block ring round its foot, the outward ring the user asked to remove,
+  so the lantern is 7 wide and flush, as the base's is flush on its shaft. Its
+  ring is joined edge to edge (2 cells on each diagonal step), so the panes
+  connect all the way round. Deepslate-brick mullions on the 4 diagonals were
+  tried (`ROUND_MULLIONS`) and read as a closed room with windows; left off. The
+  wider lantern adds a floor cell on each flat (6 cells to stand on instead of 2)
+  round the same stairwell opening.
+- **Cap** 7, 5, 3 wide, one row each, so the top stays at y 108.
+- **Cottage** moved 1 east (x 4..10) so its west wall line is again the tower's
+  east flat; its inner door opens into the same store-room cell.
+- Open: whether the 9-wide base is still "skinny" enough; a thinner option would
+  need a smaller interior (the rooms are the limit).
+
+Renders: `python -m blockrender scenes/greymantle/lighthouse/lighthouse_round.py`
+writes `out/lighthouse_round_*.png`: iso_sea, iso_land, front, plan_entry (the
+round base, 3-block flats, skirt), plan_keeper, plan_shaft (the three nested
+circles), plan_lantern, cutaway_tower, and compare (base and round side by side
+at one scale: from the sea and the entry plan; tiles in `out/_lighthouse_round/`).
+3D: `python scenes/greymantle/lighthouse/export_lighthouse.py --outline round`
+writes `out/lighthouse_round/lighthouse_round.litematic`, `.nbt`, `_viewer.html`
+and `_placement.txt` (11460 blocks, the same box and paste corner as the base:
+X -16, Y 60, Z -21). Checks:
+`python -m unittest scenes/greymantle/lighthouse/test_lighthouse_round.py` (the
+profiles, a 3-block flat on each face, symmetric circles, no corner-only joins,
+edge-connected solid walls, 2 thick, the interior block for block the base's,
+every opening through the whole wall, the walk from the door to the lantern
+room with headroom, every room reached, the closed 7-wide lantern, nothing past
+the shaft above the ledge, the cottage meeting the east flat, the base design
+unchanged).
+
 ## Renders
 
 `python -m blockrender scenes/greymantle/lighthouse/lighthouse.py` writes
