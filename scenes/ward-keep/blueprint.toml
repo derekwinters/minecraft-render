@@ -1,0 +1,17 @@
+# The ward keep: a quick concept of a 100-block keep tower on a 2 x 2 plot
+# (32 x 32) in the modular castle's ward stone style (greymantle). One scene
+# renders both views; concept renders only, no interiors, no 3D exports.
+# Spec: docs/tools/blueprint-manifest.md.
+title = "Ward Keep"
+summary = "A 100-block keep tower in the castle's ward stone style: a 24 x 24 base on a 2 x 2 plot, setbacks every 25 blocks, a spire with a beacon at the tip."
+order = 40
+hero = "keep/ward_keep_iso.png"
+
+[[render]]
+id = "keep"
+title = "The keep"
+scene = "keep_concept.py"
+outputs = [
+  { glob = "out/ward_keep_iso.png", caption = "The keep on its 32 x 32 plot, from the front-left" },
+  { glob = "out/ward_keep_front.png", caption = "Front elevation with heights above the ground" },
+]
