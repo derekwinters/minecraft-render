@@ -390,6 +390,65 @@ class TestHelpers(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(d, 'styles', 'index.md')))
 
 
+class TestRedirects(unittest.TestCase):                           # S12
+    """Every page address of the site before the blueprint -> style rename (built
+    from main at that time) lands on the page that holds it now."""
+
+    OLD_PAGES = (
+        ['blueprints', 'blueprints/examples', 'blueprints/modular-castle',
+         'blueprints/cliff-dock', 'blueprints/cliff-dock/dock-and-boathouse',
+         'blueprints/ward-keep', 'blueprints/ward-keep/keep-tower',
+         'tools/adding-a-blueprint', 'tools/blueprint-manifest']
+        + [f'blueprints/modular-castle/{m}' for m in (
+            'animal-pens', 'armory', 'cottage', 'curtain', 'enchanting-tower', 'food-farm',
+            'gate-court', 'gatehouse', 'kitchen', 'lava-house', 'logging-hut', 'stable',
+            'stonemason', 'tall-tower-house')]
+        + [f'blueprints/{b}{s}' for b in ('ward-bridge', 'stone-arch-bridge',
+                                          'timber-bridge', 'dwarven-bridge')
+           for s in ('', '/short-span', '/long-span')])
+
+    def test_every_old_page_redirects(self):
+        self.assertEqual(sorted(S.REDIRECTS), sorted(self.OLD_PAGES))
+        self.assertEqual(len(S.REDIRECTS), 35)
+
+    def test_mapping(self):
+        self.assertEqual(S.REDIRECTS['blueprints/modular-castle/gatehouse'],
+                         'styles/greymantle/gatehouse')
+        self.assertEqual(S.REDIRECTS['blueprints/ward-bridge/long-span'],
+                         'styles/greymantle/ward-stone-bridge')
+        self.assertEqual(S.REDIRECTS['blueprints/dwarven-bridge/short-span'],
+                         'styles/dwarven/dwarven-bridge')
+        self.assertEqual(S.REDIRECTS['blueprints/cliff-dock/dock-and-boathouse'],
+                         'styles/greymantle/cliff-dock')
+
+    def test_targets_are_pages_now(self):
+        """Each new address is a page of this repository's site, and no old address
+        is one."""
+        with tempfile.TemporaryDirectory() as d:
+            pages = S.generate(REPO, os.path.join(d, 'none'))
+        now = {os.path.dirname(f) for f in pages.files if f.endswith('/index.md')}
+        now |= {'styles'}
+        now |= {'tools/' + f[:-3] for f in os.listdir(os.path.join(REPO, 'docs', 'tools'))
+                if f.endswith('.md') and f != 'index.md'}
+        for old, new in S.REDIRECTS.items():
+            self.assertIn(new, now, old)
+            self.assertNotIn(old, now)
+
+    def test_stub_page(self):
+        files = S.redirect_files('https://e.invalid/site/')
+        html = files['blueprints/modular-castle/gatehouse/index.html']
+        href = '../../../styles/greymantle/gatehouse/'
+        self.assertIn(f'<meta http-equiv="refresh" content="0; url={href}">', html)
+        self.assertIn('<link rel="canonical" '
+                      'href="https://e.invalid/site/styles/greymantle/gatehouse/">', html)
+        self.assertIn(f'<a href="{href}">', html)
+        self.assertIn('location.hash', html)
+        self.assertEqual(S.redirect_href('blueprints', 'styles'), '../styles/')
+        self.assertEqual(S.redirect_href('tools/adding-a-blueprint', 'tools/adding-a-style',
+                                         directory_urls=False),
+                         '../adding-a-style/index.html')
+
+
 @unittest.skipUnless(importlib.util.find_spec('mkdocs') and
                      importlib.util.find_spec('mkdocs_gen_files') and
                      importlib.util.find_spec('material'),
@@ -421,6 +480,12 @@ class TestMkdocsBuild(RenderedFixture):
         html = read(os.path.join(b, 'fixture-tiny', 'index.html'))
         self.assertIn('href="wood-hut/"', html)                       # nav + card
         self.assertIn('Stone hut', html)
+        # S12: the tools pages are in every build, so their redirects are too;
+        # the fixture has no greymantle pages, so those redirects are skipped
+        stub = read(os.path.join(site, 'tools', 'blueprint-manifest', 'index.html'))
+        self.assertIn('url=../style-manifest/', stub)
+        self.assertTrue(os.path.isfile(os.path.join(site, 'blueprints', 'index.html')))
+        self.assertFalse(os.path.exists(os.path.join(site, 'blueprints', 'modular-castle')))
 
     def test_without_renders(self):
         site = self.build(os.path.join(self.tmp.name, 'none'))

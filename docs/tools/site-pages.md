@@ -92,6 +92,25 @@ The `site` command takes the same values as `--root` and `--renders`.
 - S11. **Manifest errors fail the build.** An invalid manifest raises the
   loader's `ManifestError`, so a broken manifest never deploys a site with a
   style silently missing.
+- S12. **Old addresses redirect.** Pages that moved keep their old address:
+  `REDIRECTS` maps each old page folder to the page that holds it now, and
+  `docs/hooks.py` writes a stub `index.html` at every old address after the
+  build (a meta refresh and a script that keep any `#anchor`, a canonical
+  link to the new page, `noindex`, and a plain link). The table covers every
+  page of the site from before blueprints were renamed styles:
+  `blueprints/` goes to `styles/`, `blueprints/modular-castle/<module>/` to
+  `styles/greymantle/<module>/`, the standalone blueprints (and their old
+  modules, such as a bridge's `short-span/` and `long-span/`) to the one
+  module page that holds them now (`blueprints/ward-bridge/long-span/` to
+  `styles/greymantle/ward-stone-bridge/`, `blueprints/dwarven-bridge/` to
+  `styles/dwarven/dwarven-bridge/`, `blueprints/cliff-dock/dock-and-boathouse/`
+  to `styles/greymantle/cliff-dock/`), and `tools/adding-a-blueprint/` and
+  `tools/blueprint-manifest/` to `tools/adding-a-style/` and
+  `tools/style-manifest/`. The build fails when an old address is a real page
+  again, or, built from this repository's scenes, when a new page is
+  missing; a build from another root (the test fixture) skips the redirects
+  whose page it does not have. When you move or rename a style or module
+  page, add its old folder to `REDIRECTS`.
 
 ## Python API
 
@@ -102,4 +121,8 @@ pages = site.generate(root=None, renders=None, repo_url=None, directory_urls=Tru
 pages.files      # {docs path: str} Markdown pages and SUMMARY.md
 pages.copies     # {docs path: absolute source path} images and exports to copy
 pages.write(out_dir)   # write both into a folder
+
+site.REDIRECTS         # {old page folder: new page folder}, from the site root
+site.redirect_files(site_url=None, directory_urls=True)
+                       # {old folder/index.html: stub HTML} (S12)
 ```

@@ -540,6 +540,66 @@ def generate(root=None, renders=None, repo_url=None, directory_urls=True):
     return gen.pages
 
 
+# --------------------------------------------------------------------------- redirects
+
+# Pages that moved, so old links and bookmarks still land: old page folder ->
+# new page folder, both relative to the site root. The top-level design unit
+# was a "blueprint" (pages under blueprints/); it is a style now (styles/), and
+# the standalone greymantle and dwarven blueprints became modules of those two
+# styles (a blueprint's own modules, such as a bridge's short and long span,
+# all land on the one module page that holds them now). docs/hooks.py writes a
+# stub page at each old address after the build (S12).
+REDIRECTS = {
+    'blueprints': 'styles',
+    'blueprints/examples': 'styles/examples',
+    'blueprints/modular-castle': 'styles/greymantle',
+    **{f'blueprints/modular-castle/{m}': f'styles/greymantle/{m}' for m in (
+        'animal-pens', 'armory', 'cottage', 'curtain', 'enchanting-tower',
+        'food-farm', 'gate-court', 'gatehouse', 'kitchen', 'lava-house',
+        'logging-hut', 'stable', 'stonemason', 'tall-tower-house')},
+    'blueprints/cliff-dock': 'styles/greymantle/cliff-dock',
+    'blueprints/cliff-dock/dock-and-boathouse': 'styles/greymantle/cliff-dock',
+    'blueprints/ward-keep': 'styles/greymantle/ward-keep',
+    'blueprints/ward-keep/keep-tower': 'styles/greymantle/ward-keep',
+    **{f'blueprints/{old}{span}': f'styles/{new}' for old, new in (
+        ('ward-bridge', 'greymantle/ward-stone-bridge'),
+        ('stone-arch-bridge', 'greymantle/stone-arch-bridge'),
+        ('timber-bridge', 'greymantle/timber-bridge'),
+        ('dwarven-bridge', 'dwarven/dwarven-bridge'))
+       for span in ('', '/short-span', '/long-span')},
+    'tools/adding-a-blueprint': 'tools/adding-a-style',
+    'tools/blueprint-manifest': 'tools/style-manifest',
+}
+
+
+def redirect_href(old, new, directory_urls=True):
+    """The link from the stub page at `old` to the page at `new` (relative, so the
+    site works under any base path)."""
+    rel = os.path.relpath(new, old).replace(os.sep, '/')
+    return rel + ('/' if directory_urls else '/index.html')
+
+
+def redirect_html(old, new, site_url=None, directory_urls=True):
+    """A stub page for the old folder `old`: a meta refresh, a script that keeps the
+    #anchor, a canonical link to the new page and a plain link for the reader."""
+    href = redirect_href(old, new, directory_urls)
+    canon = (site_url.rstrip('/') + '/' + new + '/') if site_url else href
+    return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            f'<title>Moved</title>\n<link rel="canonical" href="{esc(canon)}">\n'
+            '<meta name="robots" content="noindex">\n'
+            f'<meta http-equiv="refresh" content="0; url={esc(href)}">\n'
+            f'<script>location.replace({json.dumps(href)} + location.hash);</script>\n'
+            '</head>\n<body>\n'
+            f'<p>This page moved to <a href="{esc(href)}">{esc(new)}/</a>.</p>\n'
+            '</body>\n</html>\n')
+
+
+def redirect_files(site_url=None, directory_urls=True, redirects=None):
+    """{site path of the old page's index.html: stub HTML} for every redirect."""
+    return {f'{old}/index.html': redirect_html(old, new, site_url, directory_urls)
+            for old, new in (REDIRECTS if redirects is None else redirects).items()}
+
+
 # --------------------------------------------------------------------------- CLI
 
 def main(argv=None):
