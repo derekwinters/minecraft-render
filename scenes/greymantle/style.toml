@@ -470,12 +470,12 @@ hero = "ward_keep75_iso.png"
 [[module.variants]]
 id = "keep-75-two-tier"
 title = "75 blocks, two tiers"
-summary = "75 blocks in two 24-tall tiers (24 x 24 base, 20 x 20 upper shaft, four storeys) under the three-tier 75's spire, the 12 x 12 drum in 4 per side."
+summary = "75 blocks in two 24-tall tiers (24 x 24 base, 20 x 20 upper shaft, four storeys) under a bigger spire: a 16 x 16 drum with paired belfry openings and a six-ring pyramid, 2 rows per ring."
 outputs = [
-  { glob = "out/ward_keep75_two_tier_iso.png", caption = "The two-tier 75-block keep on its 32 x 32 plot, from the front-left: two 24-tall tiers, the same spire, the drum in 4 per side" },
+  { glob = "out/ward_keep75_two_tier_iso.png", caption = "The two-tier 75-block keep on its 32 x 32 plot, from the front-left: two 24-tall tiers under a 16 x 16 spire drum, in 2 per side from the upper deck" },
   { glob = "out/ward_keep75_two_tier_front.png", caption = "Two-tier 75-block keep: front elevation with heights above the ground" },
   { glob = "out/ward_keep75_two_tier_section.png", caption = "Two-tier 75-block keep: section through the middle, four storeys and the Gothic windows from inside" },
-  { glob = "out/ward_keep_three_way.png", caption = "The 100, the three-tier 75 and the two-tier 75 side by side at one scale: front elevations and from the front-left" },
+  { glob = "out/ward_keep_three_way.png", caption = "The 100, the three-tier 75 and the two-tier 75 (16-wide spire) side by side at one scale: front elevations and from the front-left" },
 ]
 hero = "ward_keep75_two_tier_iso.png"
 

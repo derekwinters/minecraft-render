@@ -15,11 +15,14 @@ Same keep as keep_concept.py (plot, 24 x 24 base, ward stone palette and
 detailing, 12-tall storeys, 2-per-side setback, Gothic windows, arrow slits,
 gatehouse, parapets, spire and beacon). The height plan follows the user's
 question "what if 75 block was just two stacks instead of 3 and kept the 24
-height": two 24-tall tiers (base 24 x 24, upper shaft 20 x 20), four storeys,
-then the three-tier 75's spire group unchanged (13-row drum, 12-row pyramid,
-iron, beacons). The drum stays 12 x 12, so it steps in 4 per side from the
-20 x 20 deck instead of 2. Every other number, and its source tag, is in
-keep_concept.py; the three-tier 75 is keep75_concept.py.
+height": two 24-tall tiers (base 24 x 24, upper shaft 20 x 20), four storeys.
+With two sections the steeple needs to be bigger (USER), so the spire drum is
+16 x 16 (was 12 x 12), one more 2-per-side setback from the 20 x 20 deck like the others,
+13 rows (y 48..60) with paired belfry openings on each face; the pyramid
+rises in six 2-row rings (16, 14, 12, 10, 8, 6; y 61..72) to the same 4 x 4
+iron layer (y 73) and 2 x 2 beacons (y 74), top at 75. Every other number,
+and its source tag, is in keep_concept.py; the three-tier 75 is
+keep75_concept.py.
 
 Concept renders only: no plans, cutaway or 3D files (keep_export.py is the 100).
 """
@@ -40,23 +43,34 @@ from blockrender.render import BG, INK, font                    # noqa: E402
 TOTAL_HEIGHT = 75       # USER: ground to the top of the beacon, spire included
 TIER_HEIGHTS = (24, 24)  # USER: "two stacks instead of 3 and kept the 24 height": base
                         # y 0..23, upper shaft y 24..47, 2 storeys each
-PYR_ROWS = 12           # COUNT: the pyramid of the other keeps (4 rings of 3 rows)
-SPIRE_DRUM = TOTAL_HEIGHT - 2 - PYR_ROWS - sum(TIER_HEIGHTS)   # COUNT: 13 (y 48..60), as the
-                        # three-tier 75; the 2 is the iron layer and the beacon row
-BELFRY_H = K75.BELFRY_H  # ESTIMATE: 7 (y 50..56), as the three-tier 75
-SPIRE_W = 12            # ESTIMATE: the drum stays 12 x 12 so the spire group is unchanged
-SPIRE_INSET = (K.BASE - SPIRE_W) // 2   # COUNT: 6 per side from the base, so the drum steps
-                        # in 4 per side from the 20 x 20 deck (was 2); the walk round it is
-                        # 3 rows wide inside the parapet (was 1)
+SPIRE_W = 16            # ESTIMATE for the USER's "with two sections the steeple needs to be
+                        # bigger" (was 12): the drum steps in SETBACK_STEP (2) per side from
+                        # the 20 x 20 deck, as every other setback
+SPIRE_INSET = (K.BASE - SPIRE_W) // 2   # COUNT: 4 per side from the base (the default for
+                        # two tiers), so the walk round the drum is 1 row inside the parapet,
+                        # as on the other setbacks
+PYR_RINGS = (SPIRE_W - K.SPIRE_TIP) // 2   # COUNT: 6 rings, 16, 14, 12, 10, 8, 6 wide
+PYR_STEEP = 2           # ESTIMATE: 2 rows per ring (the other keeps have 3), so the pyramid
+                        # stays 12 rows and the drum keeps its 13; 3 per ring would need 18
+PYR_ROWS = PYR_RINGS * PYR_STEEP   # COUNT: 12 (y 61..72)
+SPIRE_DRUM = TOTAL_HEIGHT - 2 - PYR_ROWS - sum(TIER_HEIGHTS)   # COUNT: 13 (y 48..60); the 2
+                        # is the iron layer (y 73) and the beacon row (y 74)
+BELFRY_H = 7            # ESTIMATE: belfry openings y 50..56, as the three-tier 75
+BELFRY_COLS = (4, 5, 10, 11)   # ESTIMATE: paired 2-wide openings on each 16-wide drum face
+                        # (columns from the face's left corner): 4-wide piers at the
+                        # corners (with the dark corner column) and between the pair
 WIN_TIERS = (1,)        # ESTIMATE: Gothic windows in the upper shaft; the base keeps its slits
-assert SPIRE_DRUM == 13
+assert SPIRE_DRUM == 13 and PYR_RINGS == 6
 
 KEEP75_2T = K.Keep(TOTAL_HEIGHT, TIER_HEIGHTS, SPIRE_DRUM, BELFRY_H,
-                   spire_inset=SPIRE_INSET, win_tiers=WIN_TIERS)
+                   spire_inset=SPIRE_INSET, win_tiers=WIN_TIERS, belfry_cols=BELFRY_COLS)
 assert KEEP75_2T.spire_w == SPIRE_W and KEEP75_2T.storeys == 4
-assert KEEP75_2T.pyr_steep * KEEP75_2T.pyr_rings == PYR_ROWS
-assert KEEP75_2T.spire_y + SPIRE_DRUM + PYR_ROWS + 2 == TOTAL_HEIGHT
-DRUM_STEP = SPIRE_INSET - (KEEP75_2T.tiers - 1) * K.SETBACK_STEP   # COUNT: 4
+assert all(h % K.STOREY_H == 0 for h in KEEP75_2T.tier_heights)   # whole storeys
+assert (KEEP75_2T.pyr_rings, KEEP75_2T.pyr_steep) == (PYR_RINGS, PYR_STEEP)
+assert (KEEP75_2T.spire_y, KEEP75_2T.pyr_y, KEEP75_2T.iron_y, KEEP75_2T.top_y) == (48, 61, 73, 74)
+assert KEEP75_2T.top_y + 1 == TOTAL_HEIGHT == 75
+DRUM_STEP = SPIRE_INSET - (KEEP75_2T.tiers - 1) * K.SETBACK_STEP   # COUNT: 2
+assert DRUM_STEP == K.SETBACK_STEP
 PREFIX = 'ward_keep75_two_tier'
 NAME = 'Ward keep, 75 two-tier variant'
 
@@ -83,7 +97,7 @@ def views(kp=KEEP75_2T, prefix=PREFIX, name=NAME):
     style = K.render_style()
     note = (f'{len(w)} blocks; plot {K.PLOT} x {K.PLOT} (2 x 2 plots), base {K.BASE} x {K.BASE} '
             f'centred, {K.RING}-block free ring; tiers {" / ".join(map(str, kp.tier_heights))} tall, '
-            f'setback in {K.SETBACK_STEP} per side, spire drum in {DRUM_STEP} per side; '
+            f'setbacks in {K.SETBACK_STEP} per side, spire drum {kp.spire_w} x {kp.spire_w}; '
             f'top of the beacon {kp.total_height} above the ground; storeys {K.STOREY_H} floor to '
             f'floor ({K.FLOOR_T}-thick slabs, {K.CLEAR_H} clear). Concept: no furnishings')
     t0, t1 = (K.tier_box(k, kp) for k in range(2))
@@ -92,11 +106,12 @@ def views(kp=KEEP75_2T, prefix=PREFIX, name=NAME):
     common = [
         L(f'Beacon: {K.BEACON} x {K.BEACON} beacons on {K.SPIRE_TIP} x {K.SPIRE_TIP} iron, '
           f'top y={kp.total_height}', (bo + 1, kp.top_y + 1, bo + 1), 'right'),
-        L(f'Spire: deepslate tiles, {kp.spire_w} wide, y {kp.pyr_y}..{kp.iron_y - 1}',
-          (mid, kp.pyr_y + 6, sx0 + 2), 'right'),
-        L(f'Spire drum {kp.spire_w} x {kp.spire_w} with belfry openings, '
-          f'y {kp.spire_y}..{kp.pyr_y - 1}', (mid, kp.spire_y + 3, sx0), 'right'),
-        L(f'Setback 2, y={kp.spire_y}: wide walk round the spire, drum in {DRUM_STEP} per side',
+        L(f'Spire: deepslate tiles, {kp.spire_w} wide, {kp.pyr_rings} rings of {kp.pyr_steep} rows, '
+          f'y {kp.pyr_y}..{kp.iron_y - 1}', (mid, kp.pyr_y + 6, sx0 + 3), 'right'),
+        L(f'Spire drum {kp.spire_w} x {kp.spire_w}, y {kp.spire_y}..{kp.pyr_y - 1}: '
+          f'paired belfry openings, {kp.belfry_h} tall',
+          (sx0 + BELFRY_COLS[-1] + 0.5, kp.spire_y + 5, sx0), 'right'),
+        L(f'Setback 2, y={kp.spire_y}: walk round the spire, drum in {DRUM_STEP} per side',
           (t1[0] + 2.5, kp.spire_y + 1.5, t1[2]), 'left'),
         L(f'Upper shaft {t1[1] - t1[0] + 1} x {t1[1] - t1[0] + 1}, y {t1[4]}..{t1[5]}: '
           f'{K.storeys_txt(h1 // K.STOREY_H)}, Gothic windows',
@@ -153,7 +168,7 @@ def section(kp, style, prefix, name):
             labels.append(L(txt, (t[0] + K.WALL_T + 1.5, fl - 0.5, zc), 'left'))
     assert n == kp.storeys
     labels.append(L(f'Spire walk y={kp.spire_y} on the upper shaft deck, {DRUM_STEP} in to the '
-                    f'drum; hollow drum above', (sx0 - 1.5, kp.spire_y - 0.5, zc), 'left'))
+                    f'{kp.spire_w}-wide drum; hollow drum above', (sx0 - 1.5, kp.spire_y - 0.5, zc), 'left'))
     fl, up = K.storey_floors(1, kp)
     wx = t1[1] - K.WIN_COLS[1][0] - 0.5          # the '+z' face runs right to left
     wz = t1[3] - 1
@@ -223,7 +238,7 @@ def three_way():
     d = ImageDraw.Draw(sheet)
     d.text((CMP_MARGIN, CMP_MARGIN),
            'Ward keep: 100 blocks (24 / 24 / 24), 75 blocks in three tiers (24 / 12 / 12) and '
-           '75 blocks in two tiers (24 / 24); same spire pyramid, same scale per row',
+           '75 blocks in two tiers (24 / 24, 16-wide spire); same scale per row',
            font=font(40), fill=INK)
     top = CMP_MARGIN + CMP_HEAD
     paste_row(sheet, fronts, CMP_MARGIN, top + fh)

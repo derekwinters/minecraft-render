@@ -143,7 +143,7 @@ class Keep:
     72..85, pyramid 86..97, iron 98, beacon 99."""
 
     def __init__(self, total_height, tier_heights, spire_drum, belfry_h,
-                 spire_inset=None, win_tiers=WIN_TIERS):
+                 spire_inset=None, win_tiers=WIN_TIERS, belfry_cols=None):
         self.total_height = total_height
         self.tier_heights = tuple(tier_heights)
         self.spire_drum = spire_drum
@@ -156,10 +156,16 @@ class Keep:
         self.spire_y = sum(self.tier_heights)                 # the spire's first row
         # the drum's inset from the base, per side: by default one SETBACK_STEP
         # past the top tier; a plan with fewer tiers can pass a deeper inset to
-        # keep the 12-wide drum (and so the pyramid)
+        # keep a narrower drum
         self.spire_inset = self.tiers * SETBACK_STEP if spire_inset is None else spire_inset
         self.win_tiers = tuple(win_tiers)                      # tiers with Gothic windows
         self.spire_w = BASE - 2 * self.spire_inset
+        # belfry opening columns along each drum face (0 = the face's left
+        # corner); by default one 2-wide opening on the centre line
+        mid = (self.spire_w - 1) // 2
+        self.belfry_cols = (mid, mid + 1) if belfry_cols is None else tuple(belfry_cols)
+        assert all(2 <= x < self.spire_w - 2 for x in self.belfry_cols), \
+            'belfry openings must clear the drum corners'
         self.top_y = total_height - 1                         # the beacon row
         self.iron_y = self.top_y - 1
         self.pyr_y = self.spire_y + spire_drum                # the pyramid's first row
@@ -402,10 +408,9 @@ def spire(c, shadows=True, kp=KEEP):
                 c.put(x, y0, z, 'accent_b')
                 c.put(x, PYR_Y - 1, z, 'accent_a')
     box = (x0, x1, x0, x1)
-    mid = (x1 - x0) // 2
-    for face in ('-z', '+x', '+z', '-x'):             # belfry openings, 2 wide
+    for face in ('-z', '+x', '+z', '-x'):             # belfry openings (kp.belfry_cols)
         f = P.face_canvas(c, box, face, y0=0)
-        for x in (mid, mid + 1):
+        for x in kp.belfry_cols:
             f.put(x, y0 + 1, 0, 'accent_a_slab', half='bottom')
             f.clear(x, y0 + 2, 0, x, y0 + 2 + BELFRY_H - 1, 1)
             if shadows:                               # the drum is hollow: see-through

@@ -150,18 +150,32 @@ just two stacks instead of 3 and kept the 24 height" (USER): the same keep at
 75 blocks in two 24-tall tiers, base 24 x 24 (y 0..23) and upper shaft 20 x 20
 (y 24..47), two 12-tall storeys in each (floor levels 0, 12, 24, 36), with the
 same windows, slits, gatehouse, parapets and palette. Gothic windows are in the
-upper shaft only; the base keeps its slits. The spire group is the three-tier
-75's unchanged: a 12 x 12 drum (y 48..60, 13 rows, belfry 7 tall, y 50..56), the
-pyramid (rings 12, 10, 8, 6, 3 rows each, y 61..72), iron at y 73 and the
-beacons at y 74 (top 75).
+upper shaft only; the base keeps its slits. With two sections the steeple
+needs to be bigger (USER), so the spire is widened to 16 (ESTIMATE): the drum
+is 16 x 16 (x, z 8..23), one more 2-per-side setback from the 20 x 20 deck
+like every other setback, so the walk round it is 1 row inside the parapet
+with lantern pinnacles at the corners, as on the other keeps.
 
-Keeping the 12-wide drum on a 20 x 20 deck means the drum steps in 4 per side,
-not 2, so the walk round the spire is 3 rows wide inside the parapet (1 on the
-other keeps). The `Keep` takes this as an explicit `spire_inset` (6 from the
-base, ESTIMATE via SPIRE_W 12) and the windowed tiers as `win_tiers`; both
-default to the old behaviour, so the 100 and three-tier 75 renders are
-unchanged. The code asserts the top is 75, every tier holds whole storeys, the
-spire rows divide into whole rings and the drum fits the top deck.
+Row breakdown (top at exactly 75, asserted):
+
+- base y 0..23 and upper shaft y 24..47 (2 storeys each, floors 0, 12, 24, 36);
+- spire walk on the upper shaft deck at y 48;
+- drum y 48..60 (13 rows), deepslate-brick plinth row and diorite top band;
+  paired belfry openings on each face, two 2-wide openings (face columns 4..5
+  and 10..11) 7 tall (y 50..56), each with a diorite sill and chiseled
+  keystones, 4-wide piers between them (ESTIMATE);
+- pyramid y 61..72: six rings 16, 14, 12, 10, 8, 6 wide, 2 rows each
+  (ESTIMATE: the other keeps use 3 rows per ring, which here would need 18
+  rows and a 7-row drum);
+- iron layer 4 x 4 at y 73, 2 x 2 beacons at y 74.
+
+The `Keep` takes the windowed tiers as `win_tiers` and the belfry opening
+columns as `belfry_cols`; both default to the old behaviour (one 2-wide opening
+on the centre line), so the 100 and three-tier 75 renders are unchanged. The
+pyramid's rows per ring are derived from the rows left for it. The code
+asserts the top is 75, every tier holds whole storeys, the spire rows divide
+into whole rings, the belfry clears the drum corners and the drum fits the
+top deck.
 
 | Part | 100 keep | 75, three tiers | 75, two tiers |
 |---|---|---|---|
@@ -171,18 +185,19 @@ spire rows divide into whole rings and the drum fits the top deck.
 | Upper shaft 16 x 16 | y 48..71, 2 storeys | y 36..47, 1 storey | none |
 | Storeys (floor levels) | 6 (0, 12, 24, 36, 48, 60) | 4 (0, 12, 24, 36) | 4 (0, 12, 24, 36) |
 | Setback walks | 3 (y 24, 48, 72) | 3 (y 24, 36, 48) | 2 (y 24, 48) |
-| Drum step from the top deck | 2 per side | 2 per side | 4 per side |
-| Spire drum 12 x 12 | y 72..85 (14 rows) | y 48..60 (13 rows) | y 48..60 (13 rows) |
-| Belfry openings | 8 tall | 7 tall | 7 tall |
-| Pyramid (rings 12, 10, 8, 6) | y 86..97 | y 61..72 | y 61..72 |
+| Drum step from the top deck | 2 per side | 2 per side | 2 per side |
+| Spire drum | 12 x 12, y 72..85 (14 rows) | 12 x 12, y 48..60 (13 rows) | 16 x 16, y 48..60 (13 rows) |
+| Belfry openings | one 2-wide, 8 tall | one 2-wide, 7 tall | two 2-wide, 7 tall |
+| Pyramid rings | 12, 10, 8, 6; 3 rows each; y 86..97 | 12, 10, 8, 6; 3 rows each; y 61..72 | 16, 14, 12, 10, 8, 6; 2 rows each; y 61..72 |
 | Iron layer, beacons | y 98, y 99 (top 100) | y 73, y 74 (top 75) | y 73, y 74 (top 75) |
 
 In `keep75_two_tier_concept.py`: TOTAL_HEIGHT 75 and TIER_HEIGHTS (24, 24)
-(USER), PYR_ROWS 12, SPIRE_DRUM 13, SPIRE_INSET 6 and DRUM_STEP 4 (COUNT),
-SPIRE_W 12, BELFRY_H 7 and WIN_TIERS (upper shaft) (ESTIMATE), and the
-three-way comparison's view-only scales. The comparison sheet renders one front
-tile and one front-left tile per keep, every tile in a row at the same scale,
-bottom-aligned on the ground (tiles in `out/_ward_keep_three_way/`).
+(USER), SPIRE_INSET 4, PYR_RINGS 6, PYR_ROWS 12, SPIRE_DRUM 13 and DRUM_STEP 2
+(COUNT), SPIRE_W 16 (ESTIMATE for the user's "bigger steeple"), PYR_STEEP 2,
+BELFRY_H 7, BELFRY_COLS (4, 5, 10, 11) and WIN_TIERS (upper shaft) (ESTIMATE),
+and the three-way comparison's view-only scales. The comparison sheet renders
+one front tile and one front-left tile per keep, every tile in a row at the
+same scale, bottom-aligned on the ground (tiles in `out/_ward_keep_three_way/`).
 
 ## Constants (all in `keep_concept.py`)
 
