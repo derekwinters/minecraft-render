@@ -35,6 +35,17 @@ courtyard. Move the lava house down, and put the farmhouse where the lava house 
   runs under the whole plot, so on the east side it reaches under the inner half of the curtain.
   Paste corner X 2688, Y 84, Z -192 (the cellar's floor slab is the lowest row).
 
+The stable (Dec 2026, Derek: "the stable should be in the corner of the castle, and the
+gate entrance to the stable is on the castle gate entrance side of the fenced pen"): the
+range stands at the west end of its row, in the north-west corner by the corner tower,
+with its stall fronts facing east into the paddock. The paddock runs east to the lane
+beside the gate court, and its gate is in that east fence. The hay door is in the south
+gable and the trough is against the front curtain. Before, the range stood at the east end
+by the gate court and the paddock gate opened onto the south lane.
+
+The views draw the ward the right way round: looking south from outside the gate, east is
+on the left, as in game (see `castlekit/handed.py`).
+
 ## Standalone plot modules
 
 The logging hut is a plot module in the same style that is not placed in ward 1;
