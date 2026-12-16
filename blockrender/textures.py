@@ -1283,6 +1283,38 @@ def purple_glass():
     return done(t)
 
 
+def quartz_bricks():
+    """Quartz bricks: warm off-white stacked bricks with pale grey joints."""
+    return done(bricks((232, 226, 216), (196, 188, 178), rng_for('quartz_bricks'),
+                       row_h=8, brick_w=16, offset=8, amp=4, hi=8, lo=-10))
+
+
+def tinted_glass():
+    """Tinted glass: near-black smoky glass with a slightly lighter frame."""
+    t = solid((38, 34, 44), alpha=225)
+    t[0, :, 3] = t[-1, :, 3] = 245
+    t[:, 0, 3] = t[:, -1, 3] = 245
+    t[0, :, :3] = t[-1, :, :3] = (62, 58, 70)
+    t[:, 0, :3] = t[:, -1, :3] = (62, 58, 70)
+    for i in range(4):
+        t[3 + i, 9 - i, :3] = (86, 82, 96)
+        t[9 + i, 12 - i, :3] = (76, 72, 86)
+    return done(t)
+
+
+def yellow_glass():
+    """Yellow stained glass: a warm, fairly opaque pane with a darker frame."""
+    t = solid((232, 196, 92), alpha=200)
+    t[0, :, 3] = t[-1, :, 3] = 240
+    t[:, 0, 3] = t[:, -1, 3] = 240
+    t[0, :, :3] = t[-1, :, :3] = (176, 138, 52)
+    t[:, 0, :3] = t[:, -1, :3] = (176, 138, 52)
+    for i in range(4):
+        t[3 + i, 9 - i, :3] = (252, 236, 170)
+        t[9 + i, 12 - i, :3] = (250, 228, 150)
+    return done(t)
+
+
 def amethyst_block():
     """Faceted purple crystal: shards in two tones with pale highlights."""
     rng = rng_for('amethyst_block')
