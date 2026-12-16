@@ -254,36 +254,47 @@ class TestLayers(unittest.TestCase):
         self.assertEqual({(x0 + x1 - x, y, z) for x, y, z in own2['armory']}, set(own['armory']))
         self.assertEqual(data, wd.data)
 
-    def test_stable_turned_in_its_row(self):
-        # the stable (a 1 x 2 column module) is set a quarter turn anticlockwise in the
-        # 1 x 2 row (0, 0) + (1, 0): everything inside those plots (nothing in (0, 1) /
-        # (1, 1) behind), the paddock gate on the +z (lane) side, the range at the east end
+    def test_stable_in_the_north_west_corner(self):
+        # the stable (a 1 x 2 column module, variant "corner") is mirrored and set a quarter
+        # turn clockwise in the 1 x 2 row (0, 0) + (1, 0): everything inside those plots,
+        # the range at the west end by the NW corner tower (clear of its footprint), stall
+        # fronts facing east, the paddock gate in the east fence onto the gate court's lane
         wd = Ward('v10_ward')
         pl = wd.placements['stable']
         self.assertEqual([tuple(q) for q in pl['plots']], [(0, 0), (1, 0)])
-        self.assertEqual(pl.get('turn'), 3)
+        self.assertEqual((pl.get('turn'), pl.get('mirror'), pl.get('variant')), (1, True, 'corner'))
         self.assertEqual(wd.module_frame('stable'), (16, 32))
-        w, own, infos, _ = wd.build(ids=['stable'])
+        w, own, infos, _ = wd.build(ids=['stable', 'corner_fl'])
         info = infos['stable']
         self.assertEqual(info['trimmed'], 0)
         ux0, ux1, uz0, uz1 = wd.usable_box('stable')
         self.assertTrue(all(ux0 <= x <= ux1 and uz0 <= z <= uz1 for x, _, z in own['stable']))
-        x0, x1, z0, z1 = info['footprint']
-        self.assertTrue(ux0 <= x0 and x1 <= ux1 and uz0 <= z0 and z1 <= uz1, info['footprint'])
+        cx0, cx1, cz0, cz1 = infos['corner_fl']['footprint']
+        self.assertFalse(any(cx0 <= x <= cx1 and cz0 <= z <= cz1 for x, _, z in own['stable']))
         bx0, bx1, bz0, bz1 = wd.module_canvas(None, 'stable').box(*info['local']['box'])
-        gates = [p for p in own['stable'] if w.blocks[p].name.endswith('fence_gate')
-                 and p[1] == wd.g and p[0] < bx0]                         # paddock gates (not the stalls')
-        self.assertEqual(len(gates), 2)
-        self.assertTrue(all(p[2] == uz1 for p in gates))                   # on the south edge
-        self.assertTrue(all(w.blocks[p].props['facing'] in ('+z', '-z') for p in gates))
-        _, gy, gz = info['accents'][-1][1]
-        self.assertEqual(info['accents'][-1][0], 'Paddock gate onto the lane')
-        self.assertGreater(gz, uz1)                                       # label point on the lane face
-        self.assertEqual(bx1, ux1)                                        # range at the east end
+        self.assertEqual(bx0, cx1 + 1)                                    # west end, by the tower
         self.assertEqual((bz0, bz1), (uz0, uz1))                          # spanning the row's depth
-        # same blocks as the unturned module, turned
+        stall = [p for p in own['stable'] if w.blocks[p].name.endswith('fence_gate')
+                 and p[1] == wd.g and p[0] <= bx1]
+        self.assertTrue(stall and all(w.blocks[p].props['facing'] == '+x' for p in stall))  # face east
+        gates = [p for p in own['stable'] if w.blocks[p].name.endswith('fence_gate')
+                 and p[1] == wd.g and p[0] > bx1]                         # paddock gates (not the stalls')
+        self.assertEqual(len(gates), 2)
+        self.assertTrue(all(p[0] == ux1 for p in gates))                   # in the east fence
+        self.assertTrue(all(w.blocks[p].props['facing'] in ('+x', '-x') for p in gates))
+        gx, _, _ = info['accents'][-1][1]
+        self.assertEqual(info['accents'][-1][0], 'Paddock gate onto the lane')
+        self.assertEqual(gx, ux1 + 1)                                     # label point on the lane face
+        # the paddock's +x side (the curtain side) is the north one: no fence along the south lane
+        south = [p for p in own['stable'] if p[2] == uz1 and p[1] == wd.g and p[0] > bx1
+                 and w.blocks[p].name.endswith('fence')]
+        self.assertGreater(len(south), 15)
+        north = [p for p in own['stable'] if p[2] == uz0 and p[1] == wd.g and p[0] > bx1
+                 and w.blocks[p].name.endswith('fence')]
+        self.assertEqual(north, [(ux1, wd.g, uz0)])                       # only the front fence's end post
+        # the same as the corner variant drawn unturned, turned
         wd2 = Ward('v10_ward')
-        wd2.placements['stable'] = dict(pl, turn=0, plots=[[3, 0], [3, 1]])
+        wd2.placements['stable'] = dict(pl, turn=0, mirror=False, plots=[[3, 0], [3, 1]])
         w2, own2, _, _ = wd2.build(ids=['stable'])
         self.assertEqual(len(own2['stable']), len(own['stable']))
         keep = ('fence_gate', 'hay', 'cauldron', 'ladder', 'door', 'lantern', 'glass')  # not weathered

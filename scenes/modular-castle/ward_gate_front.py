@@ -1,5 +1,6 @@
 """The settled ward's front (gate) row from the layered tooling (wards/v10_ward.json):
-the stable turned into its 1 x 2 row west of the gate court with its fountain, the
+the stable in its 1 x 2 row west of the gate court (range in the north-west corner, paddock
+gate on the gate court side), the gate court with its fountain, the
 armory (mirrored) in the east gate corner and the lava house behind it, with the pads, lanes, curtain,
 towers and the gatehouse. The other plots are left as bare pads so nothing hides
 the front row.
@@ -55,16 +56,16 @@ def main():
     gx0, gx1, gz0, gz1 = wd.module_box('court')
     ix0 = A['interior'][0]
     note = (f'{wd.summary()}. Stable on plots {plots("stable")} (turn '
-            f'{wd.placements["stable"].get("turn", 0)}), armory on {plots("armory")} (mirrored), '
+            f'{wd.placements["stable"].get("turn", 0)}{" + mirror" if wd.placements["stable"].get("mirror") else ""}), armory on {plots("armory")} (mirrored), '
             f'fountain in the gate court, lava house on {plots("lava_house")}; the other plots are shown '
             f'as bare pads.')
     sx0 = S['box'][0]
     labels_iso = [
-        L(f'Stable range (plots {plots("stable")}), stall fronts facing west',
+        L(f'Stable range in the NW corner (plots {plots("stable")}), stall fronts facing east',
           acc['stable', 'Open timber front, a gate pair per stall'], 'left'),
         L('Hay door in the south gable', acc['stable', 'Hay door in the gable'], 'left'),
-        L('Paddock gate onto the south lane', acc['stable', 'Paddock gate onto the lane'], 'left'),
-        L('Paddock trough against the front curtain', sp(13.5, 0.8, 15.5), 'left'),
+        L('Paddock gate onto the lane to the gate court', acc['stable', 'Paddock gate onto the lane'], 'left'),
+        L('Paddock trough against the front curtain', sp(13.5, 0.8, 15.5), 'right'),
         L('Gatehouse', (wd.module_box('court')[0] + 8.0, g + 12.0, wd.ring[2] + 2.0), 'right'),
         L(f'Gate court (plot {plots("court")})', ((gx0 + gx1) / 2 + 0.5, g, gz1 - 3.5), 'right'),
         L('Armory chimney on the north (curtain) wall', acc['armory', 'Chimney stack'], 'right'),
@@ -81,8 +82,8 @@ def main():
     labels_plan = [
         L('Stable range: tack bay + 3 stalls, loft over', sp(sx0 + 10.0, 4.0, S['box'][2] + 2.5), 'right'),
         L('Paddock (grazed ground, trough, hay rack, oaks)', sp(5.0, 0.0, 12.0), 'right'),
-        L('Paddock gate onto the south lane', acc['stable', 'Paddock gate onto the lane'], 'right'),
-        L('Strip kept clear by the NW corner tower', sp(9.0, 0.0, 2.5), 'right'),
+        L('Paddock gate onto the lane to the gate court', acc['stable', 'Paddock gate onto the lane'], 'right'),
+        L('Strip kept clear by the NW corner tower', sp(9.0, 0.0, S['box'][3] + 2.0), 'right'),
         L('Armory chimney (north wall, curtain side)', acc['armory', 'Chimney stack'], 'left'),
         L('Armory furnace wall on the east curtain', ap(ix0 + 0.5, 1.0, 7.5), 'left'),
         L('Armory door + yard onto the lane', acc['armory', 'Double door onto the yard'], 'left'),

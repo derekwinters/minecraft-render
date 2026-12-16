@@ -347,8 +347,10 @@ hinges and stair corners turn with the blocks) and trimmed to the usable
 area as usual; its info (footprint, label points) is mapped with
 `Ward.module_canvas`, and `Ward.module_pos` / `module_point` map any
 own-frame block or point to the ward. In `wards/v10_ward.json` the stable
-(a 1 x 2 column module) stands with `"turn": 3` in the 1 x 2 row (0, 0) +
-(1, 0) along the front curtain, and the armory with `"mirror": true`.
+(a 1 x 2 column module, variant `corner`) stands with `"turn": 1, "mirror":
+true` in the 1 x 2 row (0, 0) + (1, 0) along the front curtain: the range in
+the north-west corner, the paddock gate in its east fence onto the lane to the
+gate court. The armory stands with `"mirror": true`.
 
 The ward's design frame is the world's (x east, z south), which is right-handed,
 while the library draws +x to the right looking along +z. A render straight

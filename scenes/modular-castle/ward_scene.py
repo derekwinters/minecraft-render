@@ -106,9 +106,12 @@ def main():
     fountain_pt = wd.module_point('court', (fx0 + fx1 + 1) / 2, 1.0, (fz0 + fz1 + 1) / 2)
     kx0, kx1, kz0, kz1 = _box(own['kitchen'])
     kitchen_roof = (kx0 + 1.5, (g + top(own, 'kitchen')) / 2, (kz0 + kz1 + 1) / 2)  # its door side hides behind the tower
+    sb, sl = infos['stable']['local']['box'], infos['stable']['local']
+    stable_roof = wd.module_point('stable', (sb[0] + sb[1] + 1) / 2, sl['ridge'] - 0.5,
+                                  (sb[2] + sb[3] + 1) / 2)          # its ridge: the walls hide the rest
     gate = [
-        L(f'Stable range + paddock, plots {plots(wd, "stable")}', at('stable'), 'right'),
-        L(f'Animal pens, plots {plots(wd, "animal_farm")}', at('animal_farm'), 'right'),
+        L(f'Stable range in the NW corner + paddock, plots {plots(wd, "stable")}', stable_roof, 'right'),
+        L(f'Animal pens, plots {plots(wd, "animal_farm")}', centre(wd.plot_box(0, 1), g + 1), 'right'),
         L(f'Enchanting bell tower, plot {plots(wd, "enchant")}', at('enchant'), 'right'),
         L(f'Kitchen house, plot {plots(wd, "kitchen")}', kitchen_roof, 'right'),
         L('Gatehouse (twin towers)', infos['gatehouse']['at'], 'left'),
