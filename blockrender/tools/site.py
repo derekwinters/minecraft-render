@@ -388,9 +388,15 @@ class _Gen:
                 body += self.problems(ve, v.title)
                 gal = self.gallery(ve.get('images') if ve else None, d)
                 body += gal or self.not_rendered('variant')
-                table, _ = self.downloads(ve.get('exports') if ve else None, d)
+                table, vviewer = self.downloads(ve.get('exports') if ve else None, d)
                 if table:
                     body += ['**Downloads**', ''] + table
+                if vviewer:
+                    # Inside a content tab, so a bold label rather than a heading (a
+                    # heading would land in the page's table of contents once per tab).
+                    # The iframe is lazy: it loads when its tab is first shown.
+                    body += ['**3D viewer (layer by layer)**', '']
+                    body += self.viewer_block(vviewer, f'{g.title}, {v.title}')
                 out += [f'=== "{v.title.replace(chr(34), chr(39))}"', '']
                 out += [('    ' + line) if line else '' for line in body]
         viewer = None

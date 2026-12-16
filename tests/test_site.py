@@ -220,6 +220,35 @@ class TestManifestChanges(RenderedFixture):
         self.assertIn('!!! warning "Wood hut: render incomplete"', p)
         self.assertIn("matched no file", p)
 
+    def test_variant_viewer_in_its_tab(self):                         # S6
+        idx = json.loads(read(os.path.join(self.renders, 'index.json')))
+        wood = idx['blueprints'][0]['modules'][1]
+        spruce = wood['variants'][0]
+        rel = 'fixture-tiny/wood-hut/spruce/wood_hut_spruce_viewer.html'
+        spruce['exports'] = [{'path': rel, 'file': 'wood_hut_spruce_viewer.html', 'bytes': 10}]
+        with tempfile.TemporaryDirectory() as d:
+            for name in os.listdir(self.renders):
+                s = os.path.join(self.renders, name)
+                (shutil.copytree if os.path.isdir(s) else shutil.copy)(s, os.path.join(d, name))
+            shutil.copy(os.path.join(d, 'fixture-tiny', 'wood-hut', 'wood_hut_viewer.html'),
+                        os.path.join(d, rel))
+            write(os.path.join(d, 'index.json'), json.dumps(idx))
+            pages = S.generate(self.root, d)
+        p = pages.files['blueprints/fixture-tiny/wood-hut/index.md']
+        self.assertIn(f'blueprints/{rel}', pages.copies)
+        tab = p[p.index('=== "Spruce"'):p.index('## Downloads')]
+        self.assertIn('    **3D viewer (layer by layer)**', tab)
+        self.assertIn('    <div class="mr-viewer">', tab)
+        self.assertIn('    <iframe src="spruce/wood_hut_spruce_viewer.html" '
+                      'title="Wood hut, Spruce 3D viewer" loading="lazy">', tab)
+        self.assertIn('    [Open the 3D viewer full screen]'
+                      '(spruce/wood_hut_spruce_viewer.html){ .md-button }', tab)
+        for line in tab.splitlines()[1:]:                             # all inside the tab
+            self.assertTrue(line == '' or line.startswith('    '), line)
+        # the module's own viewer is unchanged, once, after the downloads
+        self.assertEqual(p.count('## 3D viewer'), 1)
+        self.assertIn('<iframe src="wood_hut_viewer.html"', p[p.index('## 3D viewer'):])
+
 
 class TestWithoutRenders(unittest.TestCase):                          # S2
 
