@@ -36,15 +36,23 @@ Massing (a T in plan, two roofs crossing):
     stair      a straight 1-wide flight along the hall's left wall (x 3): 6
                treads from the main floor (top tread z 5, flush with the
                floor) down to the vault (bottom tread z 10, landing z 11)
-The vault (under the whole footprint, x 2..12, z 3..14; the greymantle cellar:
-castlekit parts.cellar, deepslate-brick walls on a deepslate-tile base row,
-polished deepslate floor, stone-brick ceiling, the floor slab 2 thick):
+The vault (under the whole plot, walls on x 0..15, z 0..15, 14 x 14 inside;
+the greymantle cellar: castlekit parts.cellar, deepslate-brick walls on a
+deepslate-tile base row, polished deepslate floor, stone-brick ceiling, the
+floor slab 2 thick; its ceiling under the grass and the forecourt):
     floor y -7, walking level y -6, 4 clear rows (y -6..-3), ceiling y -2
-    storage  double chests 2 high along the right, back and front walls; a
-             work row (drop-off barrel, blast furnace, smithing table)
-    display  a 3 x 4 island in the middle: netherrack, blackstone, magma;
-             nether wart on soul sand; quartz, glowstone, basalt; ancient
-             debris, a netherite block, gilded blackstone
+    stair    the flight in a walled slot (x 2 and x 4), a 2-thick wall
+             (x 1..2) under the hall's left wall beside it
+    storage  eighteen double-chest pairs 2 high along the front, right and
+             back walls; overflow barrels in the corners; the work row
+             (drop-off barrel, blast furnace, smithing table) on the left
+             wall at the stair foot
+    display  a 4 x 4 island in the middle: netherrack, blackstone, magma,
+             nether bricks; nether wart on soul sand; quartz, glowstone,
+             basalt, shroomlight; ancient debris, a netherite block, gilded
+             blackstone, crying obsidian
+    pillars  deepslate-brick pillars under the hall's front corners and its
+             back right corner
 
 Materials: the greymantle style (styles/greymantle.json, light colourway)
 through castlekit's Style, Roles, Canvas and parts, as the watch tower and the
@@ -54,10 +62,11 @@ style roles. Nothing in castlekit changes.
 Every number is a named constant. Source tags:
     USER      stated by the user (the brief: a portal on the main floor, a
               Nether storage vault below, a stair between them; v2: "a little
-              more flair but not extreme")
+              more flair but not extreme"; v3: "the vault is underground it
+              should take the whole chunk")
     COUNT     derived from other constants
     ESTIMATE  a design proposal (change freely; the build re-derives from it)
-Everything but the plot is a design proposal (ESTIMATE).
+Everything but the plot and the vault's extent is a design proposal (ESTIMATE).
 """
 import os
 import sys
@@ -131,8 +140,9 @@ DAIS_LANTERNS = ((ARCH_X0, BZ0 + 1), (ARCH_X1, BZ0 + 1))   # COUNT: soul lantern
 CHAIN_LANTERN = (MID, BZ0 + 1, 9)  # ESTIMATE: (x, z, y) a lantern on a chain from under the bay ridge
 
 # ---------------------------------------------------------------- vault
-VX0, VX1, VZ0, VZ1 = HX0, HX1, HZ0, BZ1   # COUNT: vault walls on x 2..12, z 3..14 (inside x 3..11, z 4..13)
-VAULT_DEPTH = 6         # ESTIMATE: the style's storey: 4 clear rows over a 2-thick slab (parts.cellar)
+VX0, VX1, VZ0, VZ1 = 0, PLOT - 1, 0, PLOT - 1   # USER (stated by the user: whole chunk): vault walls on the plot edge,
+                                                # x 0..15, z 0..15 (inside x 1..14, z 1..14, 14 x 14)
+VAULT_DEPTH = 6         # ESTIMATE (kept from v2): the style's storey: 4 clear rows over a 2-thick slab (parts.cellar)
 VB = -VAULT_DEPTH       # COUNT: vault walking level y -6 (floor y -7, slab y -8)
 VAULT_TOP = -3          # COUNT: last clear row; ceiling y -2, main floor y -1
 CHEST_STACK = 2         # ESTIMATE: chests 2 high (y -6, -5)
@@ -145,30 +155,46 @@ STAIR_TOP_Z = STAIR_BOTTOM_Z - STAIR_TREADS + 1   # COUNT: 5
 HEADROOM = 3            # ESTIMATE: clear rows over every tread (parts.cellar_stair)
 
 # ---------------------------------------------------------------- storage (vault)
+STAIR_WALL = (1, 2, STAIR_TOP_Z - 1, STAIR_BOTTOM_Z)   # ESTIMATE: x 1..2, z 4..10: a 2-thick wall under the hall's
+                        # left wall, the stair slot's left side (a 1-wide strip beside it would be dead space)
+PILLARS = ((MID, HZ0), (HX1, HZ0), (HX1, HZ1))   # ESTIMATE: deepslate-brick pillars under the hall's front wall
+                        # (centre and right corner) and its back right corner, polished-diorite caps
 # double chests (2 cells) 2 high; (first cell, second cell, facing, label)
 CHESTS = (
-    ((11, 5), (11, 6), '-x', 'Netherrack and blackstone'),
-    ((11, 7), (11, 8), '-x', 'Basalt, soul sand and soul soil'),
-    ((11, 9), (11, 10), '-x', 'Nether quartz and glowstone dust'),
-    ((11, 11), (11, 12), '-x', 'Nether bricks and magma blocks'),
-    ((5, 13), (6, 13), '-z', 'Nether wart, fungi, crimson and warped stems'),
-    ((7, 13), (8, 13), '-z', 'Blaze rods, magma cream, ghast tears'),
-    ((9, 13), (10, 13), '-z', 'Gold nuggets and ingots (bartering)'),
-    ((8, 4), (9, 4), '+z', 'Ancient debris, netherite scrap and ingots'),
-    ((10, 4), (11, 4), '+z', 'Portal spares: obsidian, flint and steel'),
+    # right wall (x 14), front to back
+    ((14, 2), (14, 3), '-x', 'Netherrack'),
+    ((14, 4), (14, 5), '-x', 'Blackstone and polished blackstone'),
+    ((14, 6), (14, 7), '-x', 'Basalt and smooth basalt'),
+    ((14, 8), (14, 9), '-x', 'Soul sand and soul soil'),
+    ((14, 10), (14, 11), '-x', 'Nether quartz and quartz blocks'),
+    ((14, 12), (14, 13), '-x', 'Glowstone and glowstone dust'),
+    # back wall (z 14), left to right
+    ((2, 14), (3, 14), '-z', 'Nether bricks'),
+    ((4, 14), (5, 14), '-z', 'Magma blocks and magma cream'),
+    ((6, 14), (7, 14), '-z', 'Nether wart and wart blocks'),
+    ((8, 14), (9, 14), '-z', 'Crimson and warped stems and planks'),
+    ((10, 14), (11, 14), '-z', 'Fungi, roots, vines and shroomlights'),
+    ((12, 14), (13, 14), '-z', 'Blaze rods and blaze powder'),
+    # front wall (z 1), left to right
+    ((2, 1), (3, 1), '+z', 'Ghast tears and fire charges'),
+    ((4, 1), (5, 1), '+z', 'Gold nuggets and ingots (bartering)'),
+    ((6, 1), (7, 1), '+z', 'Barter loot: pearls, string, crying obsidian'),
+    ((8, 1), (9, 1), '+z', 'Ancient debris and netherite scrap'),
+    ((10, 1), (11, 1), '+z', 'Netherite ingots and upgrade templates'),
+    ((12, 1), (13, 1), '+z', 'Portal spares: obsidian, flint and steel'),
 )                       # ESTIMATE: contents are suggestions
-DROP_OFF = (5, 4)       # ESTIMATE: drop-off barrel beside the stair's nook
-BLAST = (6, 4)          # ESTIMATE: blast furnace (ancient debris -> netherite scrap)
-SMITHING = (7, 4)       # ESTIMATE: smithing table (netherite upgrades)
-BARRELS = ((3, 12), (3, 13), (4, 13), (11, 13))   # ESTIMATE: overflow barrels in the back corners
-ISLAND = (6, 8, 7, 10)  # ESTIMATE: display island x 6..8, z 7..10, in the middle of the vault
+DROP_OFF = (1, 11)      # ESTIMATE: drop-off barrel on the left wall, beside the stair foot
+BLAST = (1, 12)         # ESTIMATE: blast furnace (ancient debris -> netherite scrap)
+SMITHING = (1, 13)      # ESTIMATE: smithing table (netherite upgrades)
+BARRELS = ((1, 1), (14, 1), (1, 14), (14, 14))   # ESTIMATE: overflow barrels 2 high in the four corners
+ISLAND = (7, 10, 6, 9)  # ESTIMATE: display island x 7..10, z 6..9, in the middle of the vault (2-wide aisles round it)
 DISPLAY_ROWS = (        # ESTIMATE: (z, blocks left to right); the wart row is WART_Z
-    (7, ('netherrack', 'blackstone', 'magma_block')),
-    (9, ('quartz_block', 'glowstone', 'polished_basalt')),
-    (10, ('ancient_debris', 'netherite_block', 'gilded_blackstone')),
+    (6, ('netherrack', 'blackstone', 'magma_block', 'nether_bricks')),
+    (8, ('quartz_block', 'glowstone', 'polished_basalt', 'shroomlight')),
+    (9, ('ancient_debris', 'netherite_block', 'gilded_blackstone', 'crying_obsidian')),
 )
-WART_Z = 8              # ESTIMATE: nether wart on soul sand sunk in the floor, the island's second row
-VAULT_LANTERNS = ((5, 6), (10, 6), (5, 11), (10, 11))   # ESTIMATE: hanging lanterns (x, z) on the ceiling
+WART_Z = 7              # ESTIMATE: nether wart on soul sand sunk in the floor, the island's second row
+VAULT_LANTERNS = ((5, 2), (10, 2), (13, 7), (5, 7), (5, 12), (10, 12))   # ESTIMATE: hanging lanterns (x, z) on the ceiling
 
 # ---------------------------------------------------------------- main-floor fittings
 KIT_CHESTS = ((11, 5), (11, 6))   # ESTIMATE: "going through" chest (fire resistance, gold armour), right wall
@@ -188,6 +214,19 @@ def roles():
 
 
 # ---------------------------------------------------------------- pieces
+def ground_role(x, z):
+    """The ground row's (y -1) role on a plot cell: the cobbled forecourt
+    (andesite path, stone-brick kerb, cobbles) or the grass pad."""
+    x0, x1, z0, z1 = COURT
+    if x0 <= x <= x1 and z0 <= z <= z1:
+        if MID - 1 <= x <= MID + 1:
+            return 'pave_band'                           # the path to the door
+        if x in (x0, x1) or z == z0:
+            return 'pave'                                # stone-brick kerb
+        return 'base'                                    # cobbles
+    return 'pad'
+
+
 def ground(c, context=True):
     """Grass pad (y -1) on the plot, the cobbled forecourt and its lantern
     posts; with context a gravel strip outside the plot (view only)."""
@@ -195,26 +234,17 @@ def ground(c, context=True):
     for x in range(-m, PLOT + m):
         for z in range(-m, PLOT + m):
             inside = 0 <= x < PLOT and 0 <= z < PLOT
-            c.put(x, -1, z, 'pad' if inside else 'lane')
-    x0, x1, z0, z1 = COURT
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            if MID - 1 <= x <= MID + 1:
-                c.put(x, -1, z, 'pave_band')             # the path to the door
-            elif x in (x0, x1) or z == z0:
-                c.put(x, -1, z, 'pave')                  # stone-brick kerb
-            else:
-                c.put(x, -1, z, 'base')                  # cobbles
+            c.put(x, -1, z, ground_role(x, z) if inside else 'lane')
     for x in range(MID - 1, MID + 2):                    # the path on out to the lane
-        for z in range(-m, z0):
+        for z in range(-m, COURT[2]):
             c.put(x, -1, z, 'path')
     for x, z in LAMP_POSTS:
         P.lantern_post(c, x, 0, z, h=2, post='timber_fence')
 
 
 def vault(c):
-    """The greymantle cellar under the whole footprint, then the stair down
-    along the hall's left wall."""
+    """The greymantle cellar under the whole plot, then the stair down along
+    the hall's left wall in a walled slot, and the pillars."""
     b = P.cellar(c, VX0, VX1, VZ0, VZ1, VAULT_DEPTH)
     assert b == VB
     treads = P.cellar_stair(c, STAIR_X, STAIR_BOTTOM_Z, VAULT_DEPTH, '-z', headroom=HEADROOM)
@@ -227,6 +257,13 @@ def vault(c):
             c.put(STAIR_X + 1, VB, z, 'vault_wall')
             c.put(STAIR_X + 1, VB + 1, z, 'rail')
     c.fill(STAIR_X, VB, STAIR_TOP_Z - 1, STAIR_X + 1, VAULT_TOP, STAIR_TOP_Z - 1, 'vault_wall')  # nook under the top landing
+    x0, x1, z0, z1 = STAIR_WALL                          # the slot's left side, under the hall's left wall
+    c.fill(x0, VB, z0, x1, VAULT_TOP, z1, 'vault_wall')
+    c.fill(x0, VB, z0, x1, VB, z1, 'vault_wall_base')
+    for x, z in PILLARS:
+        c.put(x, VB, z, 'vault_wall_base')
+        c.fill(x, VB + 1, z, x, VAULT_TOP - 1, z, 'vault_wall')
+        c.put(x, VAULT_TOP, z, 'vault_frame')
     return treads
 
 
@@ -268,6 +305,8 @@ def hall(c, treads):
     for x, z in P.perimeter(BX0, BX1, BZ0, BZ1):        # the bay walls' footing on the vault ceiling
         c.put(x, -1, z, 'base')
     walls(c, HX0, HX1, HZ0, HZ1, WALL_TOP, 'accent_a')
+    for x, z in P.perimeter(HX0, HX1, HZ0, HZ1):        # the hall walls' footing on the vault ceiling
+        c.put(x, -1, z, 'base')
     on_stair = {(x, z) for x, y, z in treads if y == -1}
     floor = [(x, z) for x in range(IX0, IX1 + 1) for z in range(IZ0, IZ1 + 1)]
     floor += [(x, z) for x in range(ARCH_X0, ARCH_X1 + 1) for z in range(BZ0, BZ1)]
@@ -471,7 +510,7 @@ def storage(c):
             for k in range(CHEST_STACK):
                 c.put_block(x, VB + k, z, 'chest', facing=facing)
     c.put_block(*_at(DROP_OFF, VB), 'barrel', facing='+y')
-    c.put_block(*_at(BLAST, VB), 'blast_furnace', facing='+z')
+    c.put_block(*_at(BLAST, VB), 'blast_furnace', facing='+x')
     c.put_block(*_at(SMITHING, VB), 'smithing_table')
     for x, z in BARRELS:
         for k in range(CHEST_STACK):
@@ -488,12 +527,12 @@ def storage(c):
 
 
 def regrass(c):
-    """The cellar's top ring (y -1) where it runs outside the building (beside
-    the bay) goes back under the grass."""
+    """The cellar's top ring (y -1) runs round the plot edge, outside the
+    building: it goes back under the grass and the forecourt."""
     for x, z in P.perimeter(VX0, VX1, VZ0, VZ1):
         inside = (HX0 <= x <= HX1 and HZ0 <= z <= HZ1) or in_bay(x, z)
         if not inside:
-            c.put(x, -1, z, 'pad')
+            c.put(x, -1, z, ground_role(x, z))
 
 
 def build(context=True):

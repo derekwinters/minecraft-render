@@ -12,8 +12,9 @@ the plot.
 No site is chosen yet, so the files are in the PLOT FRAME, as the watch
 tower's: X and Z count from the plot's north-west corner, the door faces
 north (-Z), and Y is world Y with the main floor's walking level at the
-ward's Y 93 (pad Y 92). The vault goes down to its slab at Y 85, so dig the
-plot out to Y 85 (or paste over open ground) before pasting.
+ward's Y 93 (pad Y 92). The vault takes the whole 16 x 16 plot and goes down
+to its slab at Y 85, so dig the whole plot out to Y 85 (or paste over open
+ground) before pasting.
 """
 import os
 import sys
@@ -38,7 +39,8 @@ def frame_note(path, y):
     lines[1:1] = ['', 'PLOT FRAME, NOT A WORLD SITE: no site is chosen for the portal hall yet. X and Z',
                   'below count from the 16 x 16 plot\'s north-west corner; the door faces north (-Z).',
                   f'Y is world Y (main floor walking level Y {WALK_Y}, pad Y {WALK_Y - 1}; vault walking',
-                  f'level Y {WALK_Y + K.VB}). The vault is below ground: dig the plot out first. In the world:',
+                  f'level Y {WALK_Y + K.VB}). The vault is below ground under the whole plot: dig the',
+                  f'whole {K.PLOT} x {K.PLOT} plot out to Y {y} first. In the world:',
                   f'  paste corner = plot corner X, Y {y}, plot corner Z.']
     with open(path, 'w') as f:
         f.write('\n'.join(lines))
@@ -50,7 +52,8 @@ def main(out='out/nether_portal_3d'):
     note = (f'{title}: a cross-gabled greymantle stone hall on one {K.PLOT} x {K.PLOT} plot whose taller '
             f'portal bay houses a working Nether portal ({K.PORTAL_IN_W} x {K.PORTAL_IN_H} inside a '
             f'{K.FRAME_W} x {K.FRAME_H} obsidian frame, on a one-step blackstone dais under a pointed '
-            f'blackstone arch) on its main floor, and below it a storage vault for Nether materials reached by a '
+            f'blackstone arch) on its main floor, and below it, under the whole plot, a '
+            f'{K.VX1 - K.VX0 - 1} x {K.VZ1 - K.VZ0 - 1} storage vault for Nether materials reached by a '
             f'{K.STAIR_TREADS}-tread stair. PLOT FRAME: X, Z from the plot\'s north-west corner, door to '
             f'the north. Main floor Y {WALK_Y}, vault floor Y {WALK_Y + K.VB}. '
             'Design proposal: every size is an estimate.')

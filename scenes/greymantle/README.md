@@ -71,8 +71,9 @@ files (where it has them) in its own frame:
 - **Nether portal hall**: a cross-gabled stone hall on one plot whose taller
   portal bay houses a working Nether portal (3 x 4 inside a 5 x 6 obsidian
   frame) on a one-step blackstone dais under a pointed blackstone arch, with
-  a storage vault for Nether materials below it, reached by a 6-tread stair
-  (`nether-portal/`, a proposal; every size an estimate). Separate from the
+  a storage vault for Nether materials under the whole plot below it,
+  reached by a 6-tread stair (`nether-portal/`, a proposal; every size but
+  the vault's extent an estimate). Separate from the
   lava house's portal room variant.
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own

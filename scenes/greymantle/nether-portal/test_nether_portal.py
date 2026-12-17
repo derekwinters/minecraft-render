@@ -4,8 +4,10 @@ on the dais in the portal bay, reached from the door up the step, against
 the bay's back wall; the pointed blackstone arch frames it; the bay rises
 above the hall roof; a player can walk from the door down the stair into the
 vault (stairs only, no ladder) with 3 clear rows over every tread; the stair
-opening is railed; every chest, the work row and the display island stand
-in the vault; the display holds the Nether materials the brief asks for.
+opening is railed; the vault takes the whole plot under the ground (v3)
+with nothing poking through the grass or the forecourt; every chest, the
+work row and the display island stand in the vault and every one is reached
+on foot; the display holds the Nether materials the brief asks for.
 
     python -m unittest scenes/greymantle/nether-portal/test_nether_portal.py
 """
@@ -118,6 +120,57 @@ class TestNetherPortal(unittest.TestCase):
                     self.assertEqual(W.get(x, K.VB + k, z).name, 'chest', (x, z, k))
         self.assertEqual(W.get(K.BLAST[0], K.VB, K.BLAST[1]).name, 'blast_furnace')
         self.assertEqual(W.get(K.SMITHING[0], K.VB, K.SMITHING[1]).name, 'smithing_table')
+
+    def test_vault_whole_plot(self):
+        """v3: the vault's walls stand on the plot edge (14 x 14 inside), at
+        the style's depth; deepslate walls round a stone-brick ceiling (y -2)
+        and slab, the inside clear but for what the plan puts there."""
+        self.assertEqual((K.VX0, K.VX1, K.VZ0, K.VZ1), (0, K.PLOT - 1, 0, K.PLOT - 1))
+        self.assertEqual((K.VB, K.VAULT_TOP), (-6, -3))
+        for x in range(K.PLOT):
+            for z in range(K.PLOT):
+                edge = x in (0, K.PLOT - 1) or z in (0, K.PLOT - 1)
+                for y in (-2, K.VB - 2):
+                    b = W.get(x, y, z)
+                    if edge:
+                        self.assertTrue(b.name.startswith('deepslate'), (x, y, z, b))
+                    elif not (x == K.STAIR_X and y == -2):          # the stair cuts the ceiling
+                        self.assertTrue(b.name.endswith('stone_bricks'), (x, y, z, b))
+
+    def test_vault_under_the_ground(self):
+        """Outside the building the ground row (y -1) is the grass pad or the
+        forecourt (no vault masonry shows), and nothing stands on it but the
+        forecourt's lantern posts and the bay's buttresses."""
+        st, R = K.roles()
+        for x in range(K.PLOT):
+            for z in range(K.PLOT):
+                if (K.HX0 <= x <= K.HX1 and K.HZ0 <= z <= K.HZ1) or K.in_bay(x, z):
+                    continue
+                b = W.get(x, -1, z)
+                want = R(K.ground_role(x, z))
+                self.assertTrue(b is not None and (b.name == want or b.name.split('_')[-1] == want.split('_')[-1]),
+                                (x, z, b, want))
+                for y in range(0, 3):
+                    b = W.get(x, y, z)
+                    if b is None:
+                        continue
+                    buttress = z in (K.BUTTRESS_SIDE_Z, K.BZ1 + 1)
+                    self.assertTrue((x, z) in K.LAMP_POSTS or buttress or z == K.HZ0 - 1, (x, y, z, b))
+
+    def test_vault_storage_reached(self):
+        """Eighteen chest pairs; the cell in front of every chest, the work
+        row and the corner barrels is walked to from the door."""
+        self.assertEqual(len(K.CHESTS), 18)
+        step = {'-x': (-1, 0), '+x': (1, 0), '-z': (0, -1), '+z': (0, 1)}
+        for a, b, facing, _ in K.CHESTS:
+            dx, dz = step[facing]
+            for x, z in (a, b):
+                self.assertIn((x + dx, K.VB, z + dz), INFO['seen'], (x, z))
+        for x, z in (K.DROP_OFF, K.BLAST, K.SMITHING):
+            self.assertIn((x + 1, K.VB, z), INFO['seen'], (x, z))
+        self.assertEqual(W.get(K.DROP_OFF[0], K.VB, K.DROP_OFF[1]).name, 'barrel')
+        for x, z in K.PILLARS:
+            self.assertEqual(W.get(x, K.VAULT_TOP - 1, z).name, 'deepslate_bricks', (x, z))
 
     def test_nether_materials_on_display(self):
         names = {b.name for b in W.blocks.values()}

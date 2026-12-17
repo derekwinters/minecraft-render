@@ -41,7 +41,8 @@ yfmt = lambda y: f'y{y}'                          # noqa: E731
 sub = (f'{info["count"]} blocks; one {K.PLOT} x {K.PLOT} plot. Hall {K.HX1 - K.HX0 + 1} x {K.HZ1 - K.HZ0 + 1} '
        f'(ridge y={K.RIDGE_Y}) and a {K.BX1 - K.BX0 + 1} x {K.BZ1 - K.BZ0 + 1} portal bay (ridge y={K.BAY_RIDGE_Y}), '
        f'main floor y=0; portal {K.PORTAL_IN_W} x {K.PORTAL_IN_H} in a {K.FRAME_W} x {K.FRAME_H} obsidian frame '
-       f'on a one-step dais; vault floor y={VB}, {K.VAULT_TOP - VB + 1} clear; {K.STAIR_TREADS}-tread stair. '
+       f'on a one-step dais; vault under the whole plot, {K.VX1 - K.VX0 - 1} x {K.VZ1 - K.VZ0 - 1} inside, floor y={VB}, '
+       f'{K.VAULT_TOP - VB + 1} clear; {K.STAIR_TREADS}-tread stair. '
        f'Design proposal: every size an estimate')
 TRIM = 'polished blackstone brick'
 
@@ -142,21 +143,26 @@ def main():
     right = [i for i, ch in enumerate(K.CHESTS) if ch[2] == '-x']
     back = [i for i, ch in enumerate(K.CHESTS) if ch[2] == '-z']
     front = [i for i, ch in enumerate(K.CHESTS) if ch[2] == '+z']
+    vw = K.VX1 - K.VX0 - 1
     render(w, ortho('top'), f'{OUT}/nether_portal_plan_vault.png', clip=dict(plan_clip, y=(None, vcut)),
-           title=f'Vault plan (floor y={VB}, cut at y={vcut + 1}): Nether storage', note=sub,
+           title=(f'Vault plan (floor y={VB}, cut at y={vcut + 1}): Nether storage under the whole plot, '
+                  f'{vw} x {K.VZ1 - K.VZ0 - 1} inside'), note=sub,
            labels=[L(K.CHESTS[i][3], chest_point(i, vcut), 'right') for i in right] + [
-               L(K.CHESTS[i][3], chest_point(i, vcut, dz), side)
-               for i, dz, side in zip(back, (0.3, 0.6, 0.85), ('left', 'right', 'right'))] + [
-               L(K.CHESTS[i][3], chest_point(i, vcut, dz), 'right') for i, dz in zip(front, (0.3, 0.7))] + [
-               L('Smithing table: netherite upgrades', (K.SMITHING[0] + 0.5, VB + 1, K.SMITHING[1] + 0.2), 'left'),
+               L(K.CHESTS[i][3], chest_point(i, vcut, 0.75), 'left' if k < 3 else 'right')
+               for k, i in enumerate(back)] + [
+               L(K.CHESTS[i][3], chest_point(i, vcut, 0.25), 'left' if k < 3 else 'right')
+               for k, i in enumerate(front)] + [
+               L('Smithing table: netherite upgrades', (K.SMITHING[0] + 0.5, VB + 1, K.SMITHING[1] + 0.5), 'left'),
                L('Blast furnace: ancient debris to scrap', (K.BLAST[0] + 0.5, VB + 1, K.BLAST[1] + 0.5), 'left'),
-               L('Drop-off barrel', (K.DROP_OFF[0] + 0.5, VB + 1, K.DROP_OFF[1] + 0.8), 'left'),
+               L('Drop-off barrel at the stair foot', (K.DROP_OFF[0] + 0.5, VB + 1, K.DROP_OFF[1] + 0.5), 'left'),
                L(f'Stair: {K.STAIR_TREADS} treads up to the portal floor, in a walled slot', (K.STAIR_X + 0.5, vcut, 7.5), 'left'),
                L(f'Stair foot: landing z={t_bot[2] + 1}', (K.STAIR_X + 0.5, VB, t_bot[2] + 1.5), 'left'),
-               L('Overflow barrels in the corners', (K.BARRELS[1][0] + 0.5, VB + 2, K.BARRELS[1][1] + 0.6), 'left'),
+               L('2-thick wall under the hall\'s left wall', (K.STAIR_WALL[0] + 1, vcut, 6.5), 'left'),
+               L('Overflow barrels in the four corners', (K.BARRELS[0][0] + 0.5, VB + 2, K.BARRELS[0][1] + 0.5), 'left'),
                L('Display island (see the vault cutaway)', (ix0 + 0.5, VB + 1, iz0 + 0.5), 'left'),
                L('Nether wart on soul sand', (ix0 + 1.5, VB + 0.5, K.WART_Z + 0.5), 'left'),
-               L('Hanging lanterns', (K.VAULT_LANTERNS[1][0] + 0.5, vcut, K.VAULT_LANTERNS[1][1] + 0.5), 'right'),
+               L('Pillars under the hall walls', (K.PILLARS[1][0] + 0.5, vcut, K.PILLARS[1][1] + 0.5), 'right'),
+               L('Hanging lanterns', (K.VAULT_LANTERNS[2][0] + 0.5, vcut, K.VAULT_LANTERNS[2][1] + 0.5), 'right'),
            ], **kw)
     # --- sections ---------------------------------------------------------------------
     sx = K.STAIR_X
@@ -166,7 +172,8 @@ def main():
            title=f'Section along the stair (cut at x={sx}, seen from the left; front of the hall on the right)',
            note=(f'{K.STAIR_TREADS} treads, rise 1 run 1, from the main floor (y=0, top tread z={t_top[2]}) '
                  f'down to the vault (y={VB}, landing z={t_bot[2] + 1}, under the portal bay); {K.HEADROOM} clear rows '
-                 f'over every tread; vault {K.VAULT_TOP - VB + 1} clear under a 2-thick floor'),
+                 f'over every tread; vault {K.VAULT_TOP - VB + 1} clear under a 2-thick floor, '
+                 f'from the plot\'s front edge to its back edge'),
            labels=[
                L('Main floor y=0 (floor blocks y=-1)', (sx, -0.9, K.IZ0 + 0.5), 'right'),
                L(f'Vault walking level y={VB}: polished deepslate floor y={VB - 1}, slab under', (sx, VB - 0.5, K.IZ1 + 3.5), 'left'),
@@ -181,6 +188,7 @@ def main():
                L('Lancet window', (K.BX0, K.LANCET_Y + 2, K.LANCET_Z + 0.5), 'left'),
                L('Arch from the hall into the bay', (K.ARCH_X0, K.ARCH_H + 0.5, bz0 + 0.5), 'left'),
                L('Back-wall chests in the vault', (sx, VB + 1.5, K.CHESTS[back[0]][0][1] + 0.5), 'left'),
+               L('Front-wall chests, under the forecourt', (sx, VB + 1.5, K.CHESTS[front[0]][0][1] + 0.5), 'right'),
            ])
     render(w, ortho('front'), f'{OUT}/nether_portal_section_portal.png', scale=SC_SEC, ruler=True, grid=True,
            ruler_vfmt=yfmt, ruler_vtitle='height above the main floor', style=style,
@@ -198,10 +206,12 @@ def main():
                L('Lantern on a chain from the ridge', (MID + 0.5, K.CHAIN_LANTERN[2] + 0.5, K.CHAIN_LANTERN[1] + 0.5), 'right'),
                L('Back gable and its round window', (MID + 1.5, K.BAY_GABLE_WIN + 0.5, bz1), 'right'),
                L(f'Blackstone band y={K.BAY_TOP}', (K.BX0 + 0.5, K.BAY_TOP + 0.5, PZ - 2), 'left'),
-               L('Back-wall chests, 2 high', (K.CHESTS[back[-1]][1][0] + 0.5, VB + 0.5, K.IZ1 + 4.5), 'right'),
-               L('Right-wall chests', (K.IX1 + 0.5, VB + 1.8, PZ - 2), 'right'),
-               L(f'Vault: {K.VAULT_TOP - VB + 1} clear, deepslate-brick walls', (K.HX0 + 0.5, VB + 2.5, PZ - 2), 'left'),
-               L('Stair foot landing under the bay, corner barrels behind', (K.STAIR_X + 0.5, VB + 0.3, K.STAIR_BOTTOM_Z + 1.5), 'left'),
+               L('Back-wall chests, 2 high', (K.CHESTS[back[-1]][1][0] + 0.5, VB + 0.5, K.VZ1), 'right'),
+               L('Right-wall chests', (K.VX1 - 0.5, VB + 1.5, PZ - 2), 'right'),
+               L(f'Vault: {K.VX1 - K.VX0 - 1} wide inside, {K.VAULT_TOP - VB + 1} clear, deepslate-brick walls on the plot edge',
+                 (K.VX0 + 0.5, VB + 2.5, PZ - 2), 'left'),
+               L('Stair foot landing under the bay', (K.STAIR_X + 0.5, VB + 0.3, K.STAIR_BOTTOM_Z + 1.5), 'left'),
+               L('Drop-off barrel on the left wall', (K.DROP_OFF[0] + 0.5, VB + 0.5, K.DROP_OFF[1]), 'left'),
            ])
     # --- cutaways ---------------------------------------------------------------------
     def hall_keep(x, y, z, b):
@@ -237,15 +247,17 @@ def main():
            title=f'The vault cut at y={K.VAULT_TOP - 1}, its front and left walls taken away: Nether storage',
            note=sub,
            labels=[
-               L('Front row: netherrack, blackstone, magma', (ix0 + 0.5, VB + 0.5, iz0), 'left'),
+               L('Front row: netherrack, blackstone, magma, nether bricks', (ix0 + 0.5, VB + 1, iz0 + 0.5), 'left'),
                L('Nether wart on soul sand, sunk in the floor', (ix0 + 1.5, VB + 0.4, K.WART_Z + 0.6), 'left'),
-               L('Quartz block, glowstone, polished basalt', (ix0 + 0.5, VB + 1, K.DISPLAY_ROWS[1][0] + 0.5), 'left'),
-               L('Back row: ancient debris, netherite block, gilded blackstone', (ix1 + 0.5, VB + 1, iz1 + 0.5), 'right'),
-               L('Drop-off barrel, blast furnace, smithing table', (K.BLAST[0] + 0.5, VB + 1, K.BLAST[1] + 0.5), 'right'),
-               L('Front-wall chests: debris and portal spares', (K.CHESTS[front[0]][1][0] + 0.5, VB + 2, K.VZ0 + 1), 'right'),
-               L('Right-wall chests, 2 high (contents on the plan)', (K.IX1 + 0.5, VB + 2, 7), 'right'),
-               L('Back-wall chests, 2 high', (K.CHESTS[back[0]][0][0] + 0.5, VB + 2, K.VZ1), 'left'),
-               L('Stair down from the portal floor in a walled slot, landing at its foot', (K.STAIR_X + 0.5, VB + 2, K.STAIR_BOTTOM_Z - 0.5), 'left'),
+               L('Quartz block, glowstone, polished basalt, shroomlight', (ix0 + 0.5, VB + 1, K.DISPLAY_ROWS[1][0] + 0.5), 'left'),
+               L('Back row: ancient debris, netherite, gilded blackstone, crying obsidian', (ix1 + 0.5, VB + 1, iz1 + 0.5), 'right'),
+               L('Work row at the stair foot: drop-off barrel, blast furnace, smithing table', (K.BLAST[0] + 0.5, VB + 1, K.BLAST[1] + 0.5), 'left'),
+               L(f'Front-wall chests, {len(front)} pairs (contents on the plan)', (K.CHESTS[front[0]][1][0] + 0.5, VB + 2, K.VZ0 + 1), 'left'),
+               L(f'Right-wall chests, {len(right)} pairs, 2 high', (K.VX1 - 0.5, VB + 2, 7), 'right'),
+               L(f'Back-wall chests, {len(back)} pairs, 2 high', (K.CHESTS[back[0]][0][0] + 0.5, VB + 2, K.VZ1), 'left'),
+               L('Stair down from the portal floor in a walled slot', (K.STAIR_X + 0.5, VB + 1, K.STAIR_BOTTOM_Z + 0.5), 'left'),
+               L('Pillars under the hall walls', (K.PILLARS[1][0] + 0.5, K.VAULT_TOP, K.PILLARS[1][1] + 0.5), 'right'),
+               L('Overflow barrels in the corners', (K.BARRELS[1][0] + 0.5, VB + 2, K.BARRELS[1][1] + 0.5), 'right'),
            ])
 
 

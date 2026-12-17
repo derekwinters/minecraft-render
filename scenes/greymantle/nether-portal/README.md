@@ -19,7 +19,8 @@ furniture are literal block ids; nothing in castlekit changes.
 
 This is a **design proposal**: the brief asked for a portal on the main floor,
 a Nether storage vault below it and a stair between them, with no sizes, so
-every number except the plot is an estimate, ready to be corrected.
+every number except the plot and the vault's extent (the whole plot, stated
+by the user) is an estimate, ready to be corrected.
 
 ## Frame
 
@@ -29,6 +30,11 @@ level (floor blocks at y = -1), as the watch tower; the vault is below, at
 negative y.
 
 ## Design
+
+Vault widened (v3, Dec 2026): the user said "The vault is underground it
+should take the whole chunk." The vault's walls now stand on the plot edge
+(x 0..15, z 0..15, 14 x 14 inside) at the same depth, with twice the
+storage; the building above, the stair and its landing are unchanged.
 
 Second design (v2, Dec 2026): the user asked for "a little more flair but
 not extreme". The plain front-gabled hall of the first design is replaced by
@@ -91,33 +97,55 @@ place and its stair.
   along its open side (x 4) and across its far end (x 3, z 9). In the vault
   the flight's open side is a solid deepslate-brick wall (x 4, z 5..8) and a
   rail on a block at z 9, so the flight runs in a walled slot.
-- **Vault**: under the whole footprint (walls on x 2..12, z 3..14; inside
-  x 3..11, z 4..13), walking level y -6 on a polished deepslate floor
-  (y -7) over a stone-brick slab (y -8); 4 clear rows (y -6..-3) under a
-  stone-brick ceiling (y -2), which with the main floor (y -1) is 2 thick.
-  Four hanging lanterns. Where the vault's wall line runs outside the
-  building (beside the bay) its top row is under the grass.
-  - **Chests**: double chests 2 high, nine pairs, contents suggested on the
-    vault plan: right wall (x 11): netherrack and blackstone; basalt, soul
-    sand and soul soil; nether quartz and glowstone dust; nether bricks and
-    magma blocks. Back wall (z 13): nether wart, fungi, crimson and warped
-    stems; blaze rods, magma cream and ghast tears; gold nuggets and ingots
-    (bartering). Front wall (z 4): ancient debris, netherite scrap and
-    ingots; portal spares (obsidian, flint and steel). Barrels 2 high in the
-    back corners for overflow.
-  - **Work row** (front wall): a drop-off barrel, a blast furnace (ancient
-    debris to netherite scrap) and a smithing table (netherite upgrades).
-  - **Display island** (x 6..8, z 7..10, the middle of the vault): a front
-    row of netherrack, blackstone and a magma block; a row of nether wart
-    growing on soul sand sunk in the floor; quartz block, glowstone and
-    polished basalt; a back row of ancient debris, a netherite block and
-    gilded blackstone. A clear aisle at least 1 wide all round it.
+- **Vault**: under the whole plot (walls on the plot edge, x 0..15,
+  z 0..15; inside x 1..14, z 1..14, 14 x 14), walking level y -6 on a
+  polished deepslate floor (y -7) over a stone-brick slab (y -8); 4 clear
+  rows (y -6..-3) under a stone-brick ceiling (y -2). Under the building the
+  main floor (y -1) sits on the ceiling, 2 thick; outside it the ceiling is
+  under the grass pad and the cobbled forecourt (y -1), and the walls' top
+  row round the plot edge is under them too, so nothing of the vault shows
+  above ground. The hall and bay walls stand on a cobblestone footing row
+  (y -1) on the ceiling.
+  - **Stair slot**: the flight runs in a walled slot: the deepslate-brick
+    wall on its right (x 4) and, on its left, a 2-thick wall (x 1..2,
+    z 4..10) under the hall's left wall (a 1-wide strip beside the flight
+    would be dead space). The landing (z 11) opens into the back of the
+    vault.
+  - **Pillars**: three deepslate-brick pillars (deepslate-tile foot,
+    polished-diorite cap) under the hall's walls: the front wall's centre
+    (x 7, z 3), its front right corner (x 12, z 3) and its back right corner
+    (x 12, z 10).
+  - **Chests**: double chests 2 high, eighteen pairs, six on each of the
+    front, right and back walls, contents suggested on the vault plan.
+    Right wall (x 14, front to back): netherrack; blackstone and polished
+    blackstone; basalt and smooth basalt; soul sand and soul soil; nether
+    quartz and quartz blocks; glowstone and glowstone dust. Back wall (z 14,
+    left to right): nether bricks; magma blocks and magma cream; nether wart
+    and wart blocks; crimson and warped stems and planks; fungi, roots, vines
+    and shroomlights; blaze rods and blaze powder. Front wall (z 1, left to
+    right, under the forecourt): ghast tears and fire charges; gold nuggets
+    and ingots (bartering); barter loot (pearls, string, crying obsidian);
+    ancient debris and netherite scrap; netherite ingots and upgrade
+    templates; portal spares (obsidian, flint and steel). Overflow barrels
+    2 high in the four corners.
+  - **Work row** (left wall, at the stair foot, z 11..13): a drop-off barrel,
+    a blast furnace (ancient debris to netherite scrap) and a smithing table
+    (netherite upgrades).
+  - **Display island** (x 7..10, z 6..9, the middle of the vault, 4 x 4): a
+    front row of netherrack, blackstone, a magma block and nether bricks; a
+    row of nether wart growing on soul sand sunk in the floor; quartz block,
+    glowstone, polished basalt and a shroomlight; a back row of ancient
+    debris, a netherite block, gilded blackstone and crying obsidian. Aisles
+    2 wide all round it.
+  - **Aisles**: at least 1 clear row in front of every chest, the work row
+    and the barrels, all reached on foot from the stair foot; six hanging
+    lanterns on the ceiling.
 - **Glow**: lanterns, soul lanterns, torches, glowstone, magma and the portal
   at the render's subtle glow (`glow=0.40`).
 
-## What changed from the first design
+## What changed from the earlier designs
 
-| | First design (v1) | This design (v2) |
+| | First design (v1) | Second design (v2) |
 |---|---|---|
 | Massing | one 13 x 12 box, front-facing gable, ridge y 15 | 11 x 8 hall (ridge along x, y 11) + 9 x 5 portal bay (ridge along z, y 15): cross gable |
 | Portal | 3 x 4, free-standing at z 10 on a flat blackstone pad, both sides open | 3 x 4 against the bay's back wall (z 13) on a one-step dais, under a pointed blackstone arch with a gilded key |
@@ -126,6 +154,18 @@ place and its stair.
 | Buttresses | none | two-step on the bay sides, one-step either side of the portal |
 | Vault | 11 x 10 inside, ten chest pairs, a 5 x 3 island under the portal | 9 x 10 inside, nine chest pairs (crimson/warped wood merged with wart and fungi), a 3 x 4 island in the middle |
 | Blocks | 1,787 exported | 1,741 exported |
+
+v3 changes only the vault:
+
+| | v2 | v3 (this design) |
+|---|---|---|
+| Vault extent | under the footprint: walls x 2..12, z 3..14, 9 x 10 inside | the whole plot: walls x 0..15, z 0..15, 14 x 14 inside (stated by the user: whole chunk) |
+| Depth | floor y -6, 4 clear | unchanged |
+| Chests | nine pairs on the right, back and front walls | eighteen pairs, six each on the front, right and back walls |
+| Work row | front wall (z 4), beside the stair's nook | left wall at the stair foot (x 1, z 11..13) |
+| Island | 3 x 4, x 6..8, z 7..10 | 4 x 4, x 7..10, z 6..9 (a fourth column: nether bricks, shroomlight, crying obsidian) |
+| Supports | the cellar walls under the hall walls | a 2-thick wall beside the stair under the hall's left wall, three pillars under the others |
+| Blocks | 1,741 exported | 2,295 exported |
 
 ## Decisions
 
@@ -145,9 +185,17 @@ place and its stair.
 - **Stair by the door**: the flight starts beside the door and runs along the
   left wall, so the vault is reached without crossing the portal floor; it
   lands under the bay.
-- **Smaller vault**: the vault follows the hall's narrower walls (11 wide
-  instead of 13), so one chest pair less and a smaller island; storage can
-  grow by adding chest rows on the island's sides if needed.
+- **Vault under the whole plot (v3)**: the user asked for the vault to take
+  the whole chunk, so its walls stand on the plot edge at the same depth
+  (nothing forced a change). Its ceiling stays at y -2 under the grass and
+  the forecourt, so it shows nowhere above ground. Storage stays on the
+  walls (six chest pairs a wall) so the middle stays open round the island;
+  the left wall carries the work row at the stair foot instead of chests,
+  since the stair and its 2-thick wall take most of it.
+- **Supports**: Minecraft needs none, but an 11 x 8 hall standing on an open
+  14 x 14 ceiling looks wrong in the cutaways, so the hall's left wall stands
+  on the 2-thick wall beside the stair and three modest pillars stand under
+  its other walls; the bay's walls stand on the back aisle's ceiling.
 - **Survival**: every block is obtainable in survival. Crying obsidian
   (corners), gilded blackstone (keystone and display), ancient debris and the
   netherite block are the rarer ones; the corners can be plain obsidian, the
@@ -159,7 +207,8 @@ place and its stair.
   as the watch tower's: X and Z count from the plot's north-west corner, the
   door faces north (-Z), the main floor is at the ward's Y 93 (pad Y 92), the
   vault's walking level is Y 87 and its slab Y 85, so the paste corner is
-  plot corner X, Y 85, plot corner Z. Dig the plot out to Y 85 first.
+  plot corner X, Y 85, plot corner Z. The vault takes the whole plot, so
+  dig the whole 16 x 16 plot out to Y 85 first.
   `WALK_Y` and `PLOT_CORNER` in `export_nether_portal.py` move it once a site
   is chosen.
 - **What the 3D files hold**: the hall, the bay, the vault and the plot's
@@ -189,13 +238,15 @@ place and its stair.
 | DAIS, DAIS_Y, STEP_Z | x 4..10, z 11..13; y 0; z 10 | COUNT, ESTIMATE |
 | CORNERS, SURROUND_X, SURROUND_KEY_Y | crying obsidian (decorative); x 4, 10; y 8 | ESTIMATE, COUNT |
 | DAIS_LANTERNS, CHAIN_LANTERN | (4, 11), (10, 11); x 7, z 11, y 9 | COUNT, ESTIMATE |
-| VX0..VZ1, VAULT_DEPTH, VB, VAULT_TOP | x 2..12, z 3..14; 6; walking level y -6; last clear row y -3 | COUNT, ESTIMATE |
+| VX0..VZ1 | walls x 0..15, z 0..15 (14 x 14 inside) | USER (stated by the user: whole chunk) |
+| VAULT_DEPTH, VB, VAULT_TOP | 6; walking level y -6; last clear row y -3 | ESTIMATE (kept from v2), COUNT |
+| STAIR_WALL, PILLARS | x 1..2, z 4..10; (7, 3), (12, 3), (12, 10) | ESTIMATE |
 | CHEST_STACK | 2 | ESTIMATE |
 | STAIR_X, STAIR_BOTTOM_Z, STAIR_TREADS, STAIR_TOP_Z, HEADROOM | x 3; z 10; 6; z 5; 3 | ESTIMATE, COUNT |
-| CHESTS | nine double-chest pairs and their contents | ESTIMATE |
-| DROP_OFF, BLAST, SMITHING, BARRELS | (5, 4), (6, 4), (7, 4); four back-corner barrels | ESTIMATE |
-| ISLAND, DISPLAY_ROWS, WART_Z | x 6..8, z 7..10; three rows of three; z 8 | ESTIMATE |
-| VAULT_LANTERNS | four, on the ceiling | ESTIMATE |
+| CHESTS | eighteen double-chest pairs and their contents | ESTIMATE |
+| DROP_OFF, BLAST, SMITHING, BARRELS | (1, 11), (1, 12), (1, 13); barrels in the four corners | ESTIMATE |
+| ISLAND, DISPLAY_ROWS, WART_Z | x 7..10, z 6..9; three rows of four; z 7 | ESTIMATE |
+| VAULT_LANTERNS | six, on the ceiling | ESTIMATE |
 | KIT_CHESTS, BREWING, ARMOUR | (11, 5..6); (11, 8); (11, 9) | ESTIMATE |
 | COURT, LAMP_POSTS | x 3..11, z 0..2; (3, 0), (11, 0) | ESTIMATE |
 | TRIM, TRIM_STAIRS | polished blackstone bricks (and stairs) | ESTIMATE |
@@ -214,8 +265,8 @@ into the vault.
   portal bay from the front-left and the back-right;
 - `nether_portal_front.png`: front elevation with a height ruler;
 - `nether_portal_plan_main.png`: the main floor and the bay, cut at y 4;
-- `nether_portal_plan_vault.png`: the vault, cut at y -2, every chest pair
-  labelled with its contents;
+- `nether_portal_plan_vault.png`: the vault under the whole plot, cut at
+  y -2, every chest pair labelled with its contents;
 - `nether_portal_section_stair.png`: section along the stair (cut at x 3,
   seen from the left): the 6 treads from the portal floor to the vault;
 - `nether_portal_section_portal.png`: section across the portal bay (cut at
@@ -232,7 +283,7 @@ into the vault.
 writes, in `out/nether_portal_3d/`: `nether_portal.litematic`,
 `nether_portal.nbt`, `nether_portal_viewer.html` (a self-contained browser
 viewer with a layer slider) and `nether_portal_placement.txt` (the paste
-corner). 1,741 blocks, box 16 x 24 x 16, paste corner X 0, Y 85, Z 0 in the
+corner). 2,295 blocks, box 16 x 24 x 16, paste corner X 0, Y 85, Z 0 in the
 plot frame (see Decisions).
 
 ## Checks
@@ -244,6 +295,9 @@ the door and the back wall stands behind it, the pointed arch has its jambs,
 keystone and open point, the bay ridge stands above the hall ridge and
 everything stays on the plot, the stair passes `parts.check_stair` (6
 treads, 3 clear rows, landings clear), a player walks from the door down
-into the vault on stairs only, the stair opening is railed, every chest and
-the work row are in place, the display island holds every Nether material
+into the vault on stairs only, the stair opening is railed, the vault's
+walls stand on the plot edge with its ceiling and slab whole, outside the
+building the ground row is the grass or the forecourt with nothing of the
+vault above it, every chest and the work row are in place and the cell in
+front of each (eighteen pairs, the work row) is reached on foot, the display island holds every Nether material
 the brief names and has a clear aisle all round.
