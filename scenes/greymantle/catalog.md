@@ -934,6 +934,25 @@ inside, stair, rooms, lamp, cottage and site; only the exterior changes.
 | Cottage | moved 1 east (x 4..10) to meet the 9-wide base's east flat; door x 7 |
 | Files | renders `out/lighthouse_round_*.png` (with a base-vs-round comparison sheet), `out/lighthouse_round/lighthouse_round.litematic`, `.nbt`, `_viewer.html`, 11460 blocks |
 
+### Tavern (`scenes/greymantle/tavern/`)
+
+Not part of the castle. A proposal for a drinking and lodging house on flat
+ground, greymantle style (castlekit roles, Canvas and parts). Every size is an
+ESTIMATE (see `scenes/greymantle/tavern/README.md` and the tagged constants in
+`tavern_kit.py`).
+
+| Item | Value |
+|---|---|
+| Site | flat grass y 63 (walking level y 64, a parameter), x -7..23, z -10..17 |
+| Stone storey | 17 x 11 (x 0..16, z 0..10), y 64..68: cobblestone plinth, stone bricks, diorite band y 68; spruce floor y 63; front door x 5, kitchen door x 13 |
+| Cellar | under the whole stone storey, walking y 59 (smooth stone y 58), 4 clear rows; barrel racks 2 high with slab shelves round the walls and down the middle, chests |
+| Taproom and bar | three tables with benches and candles, hearth (campfire) in the west wall with a mantel; stripped-spruce counter x 11, z 1..6 with stools; back bar of barrels, brewing stands and a cauldron; kitchen at the back |
+| Upper storey | jettied 1 out front and back (z -1..11) on dark-oak corbels, y 70..73: dark-oak frame, calcite infill; corridor z 5..6, five guest rooms (A, B, C at the front, D, E at the back) each with a bed, chest and candle; stair hall at the back-west |
+| Roof and chimney | 45-degree deepslate-tile gable, ridge along x y 81, eaves at the plate y 74; stone chimney outside the west wall to y 82, campfire on top y 83 |
+| Stairs | one strip z 8..9: 6 spruce treads up (x 8..3) to the landing x 2 at y 70; 4 stone-brick treads down from the same landing cell (x 3..6) to the cellar under the up flight; 3 clear rows over every tread |
+| Entrance | lantern hung under the jetty over the door, spruce hanging sign on a fence arm (x 7), lantern posts at the path |
+| Files | renders `out/tavern_*.png`, `tavern.litematic`, `tavern.nbt`, `tavern_viewer.html`, 8365 blocks incl. the ground |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are

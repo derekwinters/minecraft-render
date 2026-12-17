@@ -472,6 +472,10 @@ def state_boxes(mid, props):
         return [((1 / 16, 0, 1 / 16), (15 / 16, 14 / 16, 15 / 16))]
     if n.endswith('candle'):
         return [((7 / 16, 0, 7 / 16), (9 / 16, 6 / 16, 9 / 16))]
+    if n.endswith('_hanging_sign') and not n.endswith('_wall_hanging_sign'):
+        if p.get('rotation', '0') in ('4', '12'):
+            return [((7 / 16, 0, 1 / 16), (9 / 16, 10 / 16, 15 / 16))]
+        return [((1 / 16, 0, 7 / 16), (15 / 16, 10 / 16, 9 / 16))]
     if n in ('chain', 'iron_chain'):
         return [((7 / 16, 0, 7 / 16), (9 / 16, 1, 9 / 16))]
     if n.endswith('_button'):

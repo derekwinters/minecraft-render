@@ -17,9 +17,9 @@ python -m blockrender.style --root DIR check   # another root (tests, fixtures)
 Folders in `scenes/` without a `style.toml` are ignored. The repo's
 styles are `scenes/greymantle/` (the grey stone castle style: ward 1 as its
 whole-style render, and every greymantle building and structure as a module,
-standalone ones in subfolders such as `ward-keep/`, `cliff-dock/`, `lighthouse/` and
+standalone ones in subfolders such as `ward-keep/`, `cliff-dock/`, `lighthouse/`, `tavern/` and
 `bridges/ward-stone/`), `scenes/dwarven/` (the dwarven bridge in
-`bridge/`) and `scenes/palespire/` (the pale gothic twin-tower castle and its
+`bridge/`) and `scenes/palespire/` (the stone gothic twin-tower castle and its
 tower in `castle/`), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request);
 `python -m blockrender.style list` shows them all.
