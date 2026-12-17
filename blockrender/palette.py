@@ -515,3 +515,7 @@ block('stripped_pale_oak_log', {'side': T.stripped_pale_oak_log_side,
 STAIRS_FOR.update({'pale_oak_planks': 'pale_oak_stairs'})
 block('spruce_hanging_sign', {'all': T.spruce_planks, 'chain': T.iron_dark}, shape='hanging_sign',
       opaque=False)
+block('soul_lantern', {'all': T.soul_lantern_body, 'cap': T.iron_dark}, shape='lantern',
+      opaque=False, emissive=0.9, glow=(110, 210, 220))
+block('cobweb', T.cobweb, shape='cross', opaque=False, outline=False)
+block('hanging_roots', T.hanging_roots, shape='cross', opaque=False, outline=False)
