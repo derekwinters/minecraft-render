@@ -646,21 +646,21 @@ readme = "tavern/README.md"
 
 # The apiary: a beekeeper's yard on one 16 x 16 plot (no site chosen yet; the 3D
 # files are in the plot frame). apiary.py renders every view; apiary_export.py writes the
-# 3D files. The hive stack (campfire, carpet, hive), the flowers, the honey house's
-# 2 x 8 inside floor and the shelter roof's tall front are the user's; every other
-# size is an estimate.
+# 3D files. The hive stack (campfire, carpet, hive), the flowers, the 2 x 8 hives under a
+# double-sided tile gable and the lean-to's roof flipped tall to the front are the user's;
+# every other size is an estimate.
 [[module]]
 id = "apiary"
 title = "Apiary"
-summary = "A beekeeper's yard on one 16 x 16 plot: six beehives in two back-to-back rows, each on a yellow carpet laid on a lit campfire, under an open timber shelter with a deepslate-tile shed roof, tall at the front; flower beds, tall flowers and flowering azaleas round it, a spruce fence with a gate, and a stone-brick honey house along the back (inside 2 x 8, a honeycomb course round its walls) with a cauldron, barrels, a chest, a honey block, a honeycomb counter and a bench."
+summary = "A beekeeper's yard on one 16 x 16 plot: sixteen beehives in two back-to-back rows of eight, each on a yellow carpet laid on a lit campfire, under an open timber shelter with a low double-sided deepslate-tile gable across the yard; flower beds, tall flowers and flowering azaleas round it, a spruce fence with a gate, and a small stone-brick lean-to, its spruce roof tall at the open front, with a cauldron, barrels, a chest, a honey block and a bench."
 scene = ["apiary/apiary.py", "apiary/apiary_export.py"]
 outputs = [
-  { glob = "out/apiary_iso.png", caption = "From the front-left (the gate side): the hive shelter with its roof tall at the front, the flower beds, the fence and gate, the honey house behind" },
-  { glob = "out/apiary_iso_rear.png", caption = "From the back-right: the shed roof rising to the front, the honey house's back wall with its honeycomb course, the tall flowers in the corner" },
+  { glob = "out/apiary_iso.png", caption = "From the front-left (the gate side): the hive shelter (two rows of eight under a double-sided gable), the flower beds, the fence and gate, the lean-to behind with its roof tall at the front" },
+  { glob = "out/apiary_iso_rear.png", caption = "From the back-right: the back hive row facing the back beds, the lean-to's roof falling to its back wall, the tall flowers in the corner" },
   { glob = "out/apiary_front.png", caption = "Front elevation with heights above the ground" },
-  { glob = "out/apiary_plan.png", caption = "Plan cut at y 2: the hive rows, the keeper's walk, the flower beds (drawn flat), the paths and the honey house" },
-  { glob = "out/apiary_section.png", caption = "Section through the middle hive column and the honey house door: campfire y 0, carpet y 1, hive y 2, the shed roof from y 10 at the front to y 5 at the back" },
-  { glob = "out/apiary_honey_house.png", caption = "Cutaway of the honey house (inside 2 x 8): cauldron, chest, barrels, honey block, honeycomb counter, bench" },
+  { glob = "out/apiary_plan.png", caption = "Plan cut at y 2: the hive rows, the keeper's walk, the flower beds (drawn flat), the paths and the lean-to" },
+  { glob = "out/apiary_section.png", caption = "Section through a middle hive column: campfire y 0, carpet y 1, hive y 2, measured against the campfire's reach" },
+  { glob = "out/apiary_cutaway.png", caption = "Cutaway of the beekeeper's lean-to: cauldron, chest, barrels, honey block and bench" },
 ]
 hero = "apiary_iso.png"
 exports = [

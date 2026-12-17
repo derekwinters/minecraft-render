@@ -1,9 +1,10 @@
 """Apiary checks: every hive column is campfire, carpet, hive (USER) with the
-hive within the campfire's reach; the hive entrances face outward with a
-walkable cell under the roof in front; the roof covers every hive; flowers
-fill the beds round the shelter; tall flowers have both halves; the honey
-house has an inside floor of 2 x 8 (USER), its fittings and a door; the shelter
-roof rises to the front (USER); the fence closes the usable area with a
+hive within the campfire's reach; 16 hives in two back-to-back rows of 8
+(USER: "2x8"); the hive entrances face outward with a walkable cell under
+the roof in front; the shelter roof is a symmetric double-sided gable (USER)
+over every hive; flowers fill the beds round the shelter; tall flowers have
+both halves; the lean-to keeps its spot (x 2..6, z 11..13) and fittings,
+with an open front and its roof higher at the front than the back (USER); the fence closes the usable area with a
 gate on the front; the plot keeps the ward's lane; the glow stays subtle;
 every block exports to a vanilla block with the right state.
 
@@ -30,7 +31,7 @@ def name(x, y, z):
 
 class TestApiary(unittest.TestCase):
     def test_hive_stack(self):
-        self.assertEqual(len(INFO['hives']), 6)
+        self.assertEqual(len(INFO['hives']), 16)
         for x, z, facing in INFO['hives']:
             self.assertEqual(name(x, K.CAMPFIRE_Y, z), 'campfire')
             self.assertEqual(name(x, K.CARPET_Y, z), 'yellow_carpet')
@@ -39,47 +40,54 @@ class TestApiary(unittest.TestCase):
             self.assertLessEqual(K.HIVE_Y - K.CAMPFIRE_Y, K.SMOKE_REACH)
             self.assertTrue(W.get(x, K.CAMPFIRE_Y, z).get('lit', True))
 
+    def test_two_rows_of_eight(self):
+        rows = {}
+        for x, z, facing in INFO['hives']:
+            rows.setdefault((z, facing), []).append(x)
+        self.assertEqual(len(rows), 2)
+        for xs in rows.values():
+            self.assertEqual(sorted(xs), list(range(xs[0], xs[0] + 8)))
+        (za, fa), (zb, fb) = sorted(rows)
+        self.assertEqual((zb - za, fa, fb), (1, '-z', '+z'), 'back-to-back, facing outward')
+        for p, b in W.items():
+            if b.name == 'beehive':
+                self.assertEqual(name(p[0], K.CAMPFIRE_Y, p[2]), 'campfire', 'every hive calmed')
+        self.assertEqual(sum(b.name == 'beehive' for b in W.blocks.values()), 16)
+
     def test_hives_face_outward_onto_the_walk(self):
         mid = (K.HIVE_ROWS[0][1] + K.HIVE_ROWS[1][1]) / 2
         for x, z, facing in INFO['hives']:
             self.assertEqual(W.get(x, K.HIVE_Y, z).get('facing'), facing)
             dz = OUT[facing]
             self.assertGreater((z + dz - mid) * dz, 0, 'entrance must face away from the other row')
-            for y in range(0, K.BACK_BEAM_Y):                 # the cell in front is open to walk in
+            for y in range(0, K.BEAM_Y):                 # the cell in front is open to walk in
                 self.assertIsNone(name(x, y, z + dz), (x, y, z + dz))
             self.assertEqual(name(x, -1, z + dz), 'dirt_path')
 
+    def test_gable_roof_is_symmetric(self):
+        z0, z1 = K.ROOF_Z
+        for x in range(K.ROOF_X[0], K.ROOF_X[1] + 1):
+            for i in range((z1 - z0 + 1) // 2):
+                y = K.EAVE_Y + i
+                a, b = W.get(x, y, z0 + i), W.get(x, y, z1 - i)
+                self.assertEqual((a.name, b.name), ('deepslate_tile_stairs',) * 2, (x, y))
+                self.assertEqual((a.get('facing'), b.get('facing')), ('+z', '-z'), 'two sides')
+        self.assertEqual(K.RIDGE_Y, K.EAVE_Y + 2)
+        self.assertEqual(K.ROOF_X, (K.U0, K.U1), 'the gable spans the usable width')
+
     def test_roof_covers_the_hives(self):
         for x, z, _ in INFO['hives']:
-            above = [y for y in range(K.HIVE_Y + 1, K.FRONT_EAVE_Y + 1)
+            above = [y for y in range(K.HIVE_Y + 1, K.RIDGE_Y + 1)
                      if name(x, y, z) and name(x, y, z).endswith('_stairs')]
             self.assertTrue(above, (x, z))
 
-    def test_shed_roof_rises_to_the_front(self):
-        # USER review: a single-pitch roof, tall part in the front (low z)
-        def roof_top(z):
-            ys = [y for y in range(0, 16) if name(K.MID, y, z) == 'deepslate_tile_stairs']
-            self.assertEqual(len(ys), 1, (z, ys))
-            return ys[0]
-        tops = [roof_top(z) for z in range(K.ROOF_Z[0], K.ROOF_Z[1] + 1)]
-        self.assertEqual(tops, sorted(tops, reverse=True))
-        self.assertGreater(tops[0], tops[-1])
-        self.assertEqual((tops[0], tops[-1]), (K.FRONT_EAVE_Y, K.BACK_EAVE_Y))
-        for x in range(K.ROOF_X[0], K.ROOF_X[1] + 1):
-            for z in range(K.ROOF_Z[0], K.ROOF_Z[1] + 1):
-                self.assertEqual(W.get(x, K.roof_y(z), z).get('facing'), '-z', (x, z))
-        # the front posts are taller than the back ones
-        def post_top(z):
-            return max(y for y in range(16) if name(K.POST_X[0], y, z) == 'spruce_log')
-        self.assertGreater(post_top(K.POST_Z[0]), post_top(K.POST_Z[1]))
-
     def test_flowers_round_the_shelter(self):
-        self.assertGreater(INFO['flowers'], 40)
+        self.assertGreater(INFO['flowers'], 36)
         kinds = {name(x, 0, z) for x in range(K.U0, K.U1 + 1) for z in range(K.U0, K.U1 + 1)}
         for f in K.FLOWERS:
             self.assertIn(f, kinds, f)
         for side in ((K.U0 + 1, K.HIVE_ROWS[0][1]), (K.U1 - 1, K.HIVE_ROWS[1][1]),
-                     (K.MID - 2, K.U0 + 2), (K.MID + 3, K.HOUSE_Z0 - 1)):
+                     (K.MID - 2, K.U0 + 2), (K.MID + 3, K.U1 - 2)):
             self.assertIn(name(side[0], 0, side[1]), set(K.FLOWERS) | set(K.TALL_CORNERS.values()),
                           side)
 
@@ -89,34 +97,25 @@ class TestApiary(unittest.TestCase):
             self.assertEqual(name(x, 1, z), n)
             self.assertEqual(W.get(x, 1, z).get('half'), 'upper')
 
-    def test_honey_house(self):
-        x0, x1, z0, z1 = K.HOUSE
-        # USER review: the inside floor is 2 x 8
-        floor = [(x, z) for x in range(x0 + 1, x1) for z in range(z0 + 1, z1)]
-        self.assertEqual((x1 - x0 - 1, z1 - z0 - 1), (K.HOUSE_IN_W, K.HOUSE_IN_D))
-        self.assertEqual((K.HOUSE_IN_W, K.HOUSE_IN_D), (8, 2))
-        self.assertEqual(len(floor), 16)
-        for x in range(x0, x1 + 1):                       # walls closed round the floor
+    def test_leanto(self):
+        x0, x1, z0, z1 = K.LEANTO
+        self.assertEqual(K.LEANTO, (2, 6, 11, 13), 'the shed keeps its size and spot (USER)')
+        front, back = K.leanto_roof_y(z0), K.leanto_roof_y(z1)
+        self.assertGreater(front, back, 'the lean-to roof is tall at the front (USER)')
+        for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
-                if (x, z) in floor or (x, z) == (K.HOUSE_DOOR_X, z0):
-                    continue
-                self.assertIsNotNone(name(x, 0, z), (x, z))
-        inside = {name(x, y, z) for x, z in floor for y in (0, 1)}
-        for n in ('water_cauldron', 'chest', 'barrel', 'honey_block', 'honeycomb_block',
-                  'spruce_stairs'):
+                b = W.get(x, K.leanto_roof_y(z), z)
+                self.assertEqual(b.name, 'spruce_stairs', (x, z))
+                self.assertEqual(b.get('facing'), '-z')
+            self.assertIn('stone_bricks', name(x, back - 1, z1), 'back wall under the low edge')
+        for x in range(x0 + 1, x1):
+            for y in range(0, front):
+                self.assertNotIn('stone_bricks', name(x, y, z0) or '', 'open front')
+        inside = {name(x, y, z) for x in range(x0 + 1, x1) for y in (0, 1) for z in range(z0, z1)}
+        for n in ('water_cauldron', 'chest', 'barrel', 'honey_block', 'spruce_stairs'):
             self.assertIn(n, inside, n)
-        self.assertEqual(name(K.HOUSE_DOOR_X, 0, z0), 'spruce_door')
-        self.assertEqual(name(K.HOUSE_DOOR_X, 1, z0), 'spruce_door')
-        self.assertIsNone(name(K.HOUSE_DOOR_X, 0, z0 + 1), 'a free cell inside the door')
-        for z in range(K.POST_Z[1] + 1, z0):              # path from the keeper's walk to the door
-            self.assertEqual(name(K.HOUSE_DOOR_X, -1, z), 'dirt_path')
-            self.assertIsNone(name(K.HOUSE_DOOR_X, 0, z))
-        self.assertEqual(name(x0 + 4, K.HONEYCOMB_Y, z1), 'honeycomb_block')
-        for x in range(x0, x1 + 1):                       # roofed, inside the usable area
-            for z in range(z0, z1 + 1):
-                self.assertTrue(any(name(x, y, z) == 'spruce_stairs' for y in range(3, 8)), (x, z))
-        self.assertTrue(K.U0 <= x0 and x1 <= K.U1 and K.U0 <= z0 and z1 <= K.U1)
-        self.assertLess(K.ROOF_Z[1], z0, 'the shelter roof stays clear of the honey house')
+        free = [x for x in range(x0 + 1, x1) if name(x, 0, z0) is None and name(x, 1, z0) is None]
+        self.assertTrue(free, 'the lean-to needs an open way in at the front')
 
     def test_fence_and_gate(self):
         self.assertEqual(name(K.GATE_X, 0, K.FENCE[0]), 'spruce_fence_gate')

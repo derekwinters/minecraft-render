@@ -49,12 +49,13 @@ def main(out='out/apiary_3d'):
     w, info = K.build(with_bees=False)
     title = 'Apiary'
     note = (f'{title}: a beekeeper\'s yard in the greymantle style on one {K.PLOT} x {K.PLOT} plot: '
-            f'{len(info["hives"])} beehives in two back-to-back rows, each on a yellow carpet on a lit '
-            f'campfire, under an open timber shelter with a deepslate-tile shed roof, tall at the front; flower '
-            f'beds, tall flowers and flowering azaleas round it; a spruce fence and gate; a '
-            f'stone-brick honey house (inside {K.HOUSE_IN_D} x {K.HOUSE_IN_W}) along the back. No site chosen yet: PLOT FRAME, X, Z from the plot\'s north-west corner, '
+            f'{len(info["hives"])} beehives in two back-to-back rows of {K.HIVES_PER_ROW}, each on a '
+            f'yellow carpet on a lit campfire, under an open timber shelter with a double-sided '
+            f'deepslate-tile gable; flower beds, tall flowers and flowering azaleas round it; a spruce '
+            f'fence and gate; a beekeeper\'s lean-to with its roof tall at the open front. No site chosen yet: PLOT FRAME, X, Z from the plot\'s north-west corner, '
             f'gate to the north. Walking level Y {WALK_Y}. '
-            'Hive stack, flowers, the 2 x 8 honey house and the front-high roof: the user; every other size an estimate.')
+            'Hive stack, flowers, 2 x 8 hives, the gable and the lean-to\'s front-high roof: the user; '
+            'every other size an estimate.')
     res = export(w, os.path.join(out, 'apiary'), FORMATS,
                  placement=Placement(offset=(PLOT_CORNER[0], WALK_Y, PLOT_CORNER[1])),
                  name='apiary', author=AUTHOR, title=title, note=note, quiet=True)
