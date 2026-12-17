@@ -1,71 +1,50 @@
 """Apothecary: the build itself (constants + build()).
 
-A standalone build in the greymantle style (NOT part of the castle ward): a
-shop and workroom for brewing, with the resident cleric's corner, a herb-drying
-loft above and a walled herb garden behind. A grey stone ground storey (the
-shop at the front, the workroom behind the counter) under a jettied
-timber-and-plaster loft and a steep deepslate-tile gable roof, a stone chimney
-on the east wall over a simmering cauldron. The 'dark' colourway (deepslate-
-brick band) sets it apart from the tavern (the 'light' one) and suits the
-slightly eerie trade.
+A standalone build in the greymantle style (NOT part of the castle ward),
+designed as an OAST HOUSE so it reads apart from the tavern: an L of two joined
+masses round a walled physic garden.
+
+  * The DRYING KILN (the landmark): a round stone drum 9 wide, two storeys,
+    under a steep conical roof of deepslate tiles topped by a white calcite
+    oast cowl with a vane. Ground floor: the low vaulted stillroom, cauldrons
+    ringed round a sunken fire pit, a copper still whose pipe runs out through
+    the wall; upper floor: the slatted drying floor hung with herbs, reached by
+    a curved stair that hugs the inside of the drum wall.
+  * The SHOP RANGE: a low single-storey rectangular rubble-stone range (13 x 7)
+    under a low hipped roof of deepslate-tile slabs: no timber frame, no
+    plaster, no jetty, no gable. Polished-andesite quoins and window
+    surrounds, a deep stone porch with a hanging sign and a soul lantern. The
+    potion shop at the front, and at the back the cleric's corner: the one bed
+    right beside the one brewing stand (the cleric's job block) in a stone
+    alcove under an arch with a candle. A doorway at the back-east leads into
+    the kiln.
+  * The PHYSIC GARDEN in the crook of the L, behind the range and west of the
+    kiln: a low stone wall, a glass cold frame leaning on the range with
+    mushrooms on podzol under it, nether wart on soul sand, flower beds, sweet
+    berries, a rain cauldron, paths and a gate.
+
 Looking at the front: x runs left -> right along the front, y is up, z runs
-INTO the building (z = 0 is the stone front face plane; the loft juts out one
-block in front of it, to z = -1, and one behind, to z = 11).
+INTO the building (z = 0 is the range's front face plane; the porch stands in
+front of it, z -3..-1). In game x runs east and z south: the shop door faces
+north, the garden lies to the south.
 
 Materials come from the 'greymantle' style (scenes/greymantle/styles/
-greymantle.json) through its Roles resolver and the castlekit Canvas / parts.
-Build-specific roles (plaster, frame, counter, ...) are role overrides here;
-nothing in castlekit changes.
-
-The building (x 0..14, z 0..10 stone; the loft z -1..11):
-    ground     y 63..68: spruce floor y 63, walking y 64; cobblestone plinth,
-               stone-brick walls (weathered as the style), a deepslate-brick
-               band at y 68.
-               shop (z 1..3): display ledges in the front windows with potions
-               in item frames, potion shelves (bookshelves with item frames)
-               on the west wall, a customers' bench, a warm lantern.
-               counter (z 4): stripped spruce x 2..9 with pots, a candle, a
-               potion frame and an amethyst cluster on it; the gap at x 10
-               leads behind it; shelves x 11..13 face the shop.
-               workroom (z 5..9): three cauldrons (water, potion, empty), a
-               work table and lectern, shelves, herbs hung to dry from the
-               ceiling, a soul lantern, and the simmering cauldron over a
-               campfire in the east-wall hearth.
-               CLERIC'S CORNER (back-west, x 1..3, z 8..9): the bed (x 1, head
-               against the back wall) under a low dark-oak canopy, the brewing
-               stand (the cleric's job block) right beside the bed's head, a
-               water cauldron next to it.
-               Barrels of ingredients are stacked under the stair.
-    jetty      y 69: the loft floor, its dark-oak sill beams jutting one block
-               out over the front and the back on dark-oak corbels
-    loft       y 70..73: timber frame (dark-oak posts, sill and plate) with
-               calcite plaster infill; one open drying loft and store: herbs
-               (hanging roots) hung from the ceiling, barrels and chests on the
-               west wall, the ingredient library (bookshelves with labelled
-               item frames, an amethyst cluster) on the east wall, a writing
-               desk under the front windows, a soul lantern, cobwebs.
-    roof       45-degree deepslate-tile gable, ridge along x at y 81, eaves at
-               the plate (y 74) one block out past the jetty; plastered gables,
-               a purple-glass window in the west gable (the odd accent)
-    chimney    3 wide outside the east wall, up from the hearth to y 82, a
-               campfire between two slabs on top (y 83)
-    garden     walled kitchen garden behind (x 0..14, z 11..21): nether wart
-               on soul sand, flower beds, sweet berry bushes, mushrooms on
-               podzol in the shade of the back jetty and a slab pergola, a
-               potting bench, a composter, a rain cauldron, a soul lantern on a
-               post, a gate in the back wall.
-The stair: one straight spruce flight along the back wall (z 9) rises west
-from x 12 (approached from x 13) to the loft (top tread x 7, landing x 6).
+greymantle.json, the 'dark' colourway: deepslate-brick bands) through its Roles
+resolver and the castlekit Canvas / parts. Build-specific roles (the rubble
+mix, the copper still, the cowl, ...) are role overrides here; nothing in
+castlekit changes.
 
 Every number is a named constant. Source tags:
     USER      stated by the user
     COUNT     counted / derived from other constants
     ESTIMATE  a design guess (change freely; the build re-derives from it)
-The issue gave no measurements: every size here is an ESTIMATE. The one bed
-near the brewing stand is from the issue (USER).
+The issue gave no measurements: every size is an ESTIMATE (the concept's
+"about 9 wide" kiln and "roughly 13 x 7" range are the user's rough sizes,
+tagged ESTIMATE). The one bed beside the one brewing stand is from the issue.
 """
 import os
 import sys
+import zlib
 from collections import deque
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,118 +56,184 @@ from blockrender import World                        # noqa: E402
 from castlekit import Style, parts, Canvas           # noqa: E402
 
 # ---------------------------------------------------------------- the site
-GROUND = 64             # ESTIMATE: walking level outside, in the shop and the garden (grass at y 63); parameter
+GROUND = 64             # ESTIMATE: walking level outside, in the shop, the stillroom and the garden (grass y 63); parameter
 SOIL_DEPTH = 3          # ESTIMATE: dirt rows under the grass (y 60..62); no cellar
-SITE_X0, SITE_X1 = -6, 20    # ESTIMATE: context ground x range (27 wide)
-SITE_Z0, SITE_Z1 = -8, 24    # ESTIMATE: context ground z range (front yard 8 deep, 3 behind the garden)
+SITE_X0, SITE_X1 = -5, 25    # ESTIMATE: context ground x range (31 wide)
+SITE_Z0, SITE_Z1 = -9, 19    # ESTIMATE: context ground z range (front yard 9 deep, 3 behind the garden)
 
-# ---------------------------------------------------------------- footprint
-X0, X1 = 0, 14          # ESTIMATE: stone storey x range (15 wide, walls 1 thick); smaller than the tavern
-Z0, Z1 = 0, 10          # ESTIMATE: stone storey z range (11 deep, as the tavern)
-JETTY = 1               # ESTIMATE: the loft juts this far out over the front and the back
+# ---------------------------------------------------------------- the shop range (low, hipped)
+X0, X1 = 0, 12          # ESTIMATE: range x range (13 long, walls 1 thick; "roughly 13 x 7")
+Z0, Z1 = 0, 6           # ESTIMATE: range z range (7 deep)
+RANGE_ROWS = 5          # ESTIMATE: wall rows y 64..68, single storey
+CEIL_Y = GROUND + RANGE_ROWS            # COUNT: ceiling / roof base y 69
+PLINTH_ROWS = 1         # ESTIMATE: cobblestone rows at the foot of the range and the drum
+HIP_OVERHANG = 1        # ESTIMATE: hip eaves one block past the walls (x -1..13, z -1..7)
+HIP_RINGS = (min(X1 - X0, Z1 - Z0) + 2 * HIP_OVERHANG) // 2   # COUNT: 4 rings inside the eave ring, ridge line at z 3
+# the low pitch: half a block up per block in (slabs, then full tiles): 26.5 degrees, against the tavern's 45
+RIDGE_TOP = CEIL_Y + (HIP_RINGS + 1) / 2   # COUNT: top of the ridge slab, y 71.5
 
-# ---------------------------------------------------------------- heights (walking levels)
-STONE_ROWS = 5          # ESTIMATE: stone storey rows y 64..68 (5 clear under the loft floor)
-F_UPPER = GROUND + STONE_ROWS + 1       # COUNT: loft walking level = 70 (floor / jetty y 69)
-UPPER_ROWS = 4          # ESTIMATE: loft wall rows y 70..73
-PLATE_Y = F_UPPER + UPPER_ROWS          # COUNT: wall plate and ceiling y 74
-PLINTH_ROWS = 1         # ESTIMATE: cobblestone rows at the foot of the stone storey
-BAND_Y = GROUND + STONE_ROWS - 1        # COUNT: deepslate-brick band y 68, the top stone row
-ROOF_OVERHANG = 1       # ESTIMATE: eaves one block past the jetty
-EAVE_Z0 = Z0 - JETTY - ROOF_OVERHANG    # COUNT: front eave row z = -2
-EAVE_Z1 = Z1 + JETTY + ROOF_OVERHANG    # COUNT: back eave row z = 12
-RIDGE_Z = (EAVE_Z0 + EAVE_Z1) // 2      # COUNT: ridge row z = 5
-RIDGE_Y = PLATE_Y + (RIDGE_Z - EAVE_Z0)   # COUNT: 45-degree roof, ridge y = 81
-VERGE = 1               # ESTIMATE: roof runs one block past each gable
+# ---------------------------------------------------------------- the drying kiln (round drum, conical roof)
+KX, KZ = X1 + 4, 6      # ESTIMATE: drum centre (16, 6): its west wall shares the range's back-east corner
+DRUM_ROWS = (3, 7, 7, 9, 9, 9, 7, 7, 3)   # ESTIMATE: 9-wide circle (as the round lighthouse), rows along x
+CORE_ROWS = (3, 5, 7, 7, 7, 5, 3)         # COUNT: the 7-wide room inside the 1-thick wall
+STILL_ROWS = 5          # ESTIMATE: stillroom rows y 64..68 (low, corbelled)
+F_DRY = GROUND + STILL_ROWS + 1         # COUNT: drying floor walking level 70 (slats y 69)
+DRY_ROWS = 6            # ESTIMATE: drying room rows y 70..75 (drum top y 75)
+DRUM_TOP = F_DRY + DRY_ROWS - 1         # COUNT: last drum row y 75
+BEAM_Y = DRUM_TOP       # COUNT: herb beams across the drum at y 75
+# cone: (circle rows, how many block rows) bottom up from DRUM_TOP + 1: 11 wide eave ring, then
+# each circle two rows high: a steep (63 degree) cone
+CONE = (((3, 7, 9, 9, 11, 11, 11, 9, 9, 7, 3), 1),
+        (DRUM_ROWS, 2),
+        (CORE_ROWS, 2),
+        ((3, 5, 5, 5, 3), 2),
+        ((3, 3, 3), 2))                                  # ESTIMATE
+CONE_Y0 = DRUM_TOP + 1                                   # COUNT: y 76
+CONE_TOP = CONE_Y0 + sum(n for _, n in CONE) - 1         # COUNT: y 84
+COWL_Y = CONE_TOP + 1   # COUNT: calcite cowl y 85..86, cap y 87
+COWL_ROWS = 2           # ESTIMATE
+COWL_CAP = COWL_Y + COWL_ROWS          # COUNT: y 87
+VENT = ((KX + 1, COWL_Y, KZ), (KX + 1, COWL_Y + 1, KZ))   # ESTIMATE: the cowl's open side faces east (+x)
+VANE_ROWS = 2           # ESTIMATE: spruce-fence vane post y 88..89
 
-# ---------------------------------------------------------------- frame and openings
-POSTS_X = (0, 5, 9, 14)      # ESTIMATE: loft posts on the front and back walls
-POSTS_Z = (-1, 5, 11)        # ESTIMATE: loft posts on the gable walls
-DOOR_X = 7              # ESTIMATE: front door (shop), centred
-BACK_DOOR_X = 5         # ESTIMATE: back door from the workroom into the garden
-WIN_H = 2               # ESTIMATE: window height, both storeys
-WIN_FRONT = (2, 3, 4, 10, 11, 12)       # ESTIMATE: shop display windows, three either side of the door
-WIN_BACK = (2,)                         # ESTIMATE: small window over the brewing stand
-WIN_WEST = (2, 8)                       # ESTIMATE: west windows (z): shop, over the cleric's bed
-WIN_EAST = (2, 9)                       # ESTIMATE: east windows (z): shop, stair foot
-UP_WIN_FRONT = (2, 3, 7, 11, 12)        # ESTIMATE: loft front windows (x)
-UP_WIN_BACK = (2, 3, 11, 12)            # ESTIMATE: loft back windows (x), over the garden
-UP_WIN_WEST = (2, 8)                    # ESTIMATE: loft west windows (z)
-UP_WIN_EAST = (9,)                      # ESTIMATE: loft east window (z), clear of the library shelves
-
-# ---------------------------------------------------------------- shop and counter
-SHOP_Z = (1, 3)         # ESTIMATE: shop floor between the front wall and the counter line
-COUNTER_Z = 4           # ESTIMATE: the counter / shelf line dividing shop and workroom
-COUNTER_X = (2, 9)      # ESTIMATE: stripped-spruce counter x 2..9 (8 long)
-GAP_X = 10              # COUNT: the gap behind the counter (one cell)
-SHELF_X = (11, 13)      # COUNT: bookshelves 2 high on the counter line, east of the gap, facing the shop
-LEDGE_X = ((3, 4), (10, 12))            # ESTIMATE: display ledges in the front windows (dark-oak slabs)
-BENCH_Z = (2, 3)        # ESTIMATE: customers' bench against the east wall (x 13)
-
-# ---------------------------------------------------------------- workroom
-WORK_Z = (COUNTER_Z + 1, Z1 - 1)        # COUNT: workroom z 5..9
-CAULDRONS_X = (4, 5, 6)                 # ESTIMATE: three cauldrons at z 6 (water, potion, empty)
-CAULDRON_Z = 6          # ESTIMATE
-TABLE_X = (8, 9)        # ESTIMATE: work table (dark-oak top slabs) at z 6
-LECTERN_X = 10          # ESTIMATE: recipe lectern at z 6
-HEARTH_Z = 6            # ESTIMATE: simmering cauldron over a campfire in the east wall
-CHIMNEY_X = X1 + 1      # COUNT: the stack stands against the east wall outside, x = 15
-CHIMNEY_Z = (HEARTH_Z - 1, HEARTH_Z + 1)   # COUNT: 3 wide, z 5..7
-CHIMNEY_TOP = RIDGE_Y + 1               # COUNT: last stack row y 82; campfire y 83
-
-# ---------------------------------------------------------------- the cleric's corner
-BED_X = 1               # ESTIMATE: the bed along the west wall
-BED_Z = (8, 9)          # ESTIMATE: foot z 8, head z 9 against the back wall
-BREW = (2, Z1 - 1)      # ESTIMATE: the brewing stand (job block) right beside the bed's head, (x, z) = (2, 9)
-BREW_WATER_X = 3        # ESTIMATE: water cauldron beside the brewing stand
-CANOPY_Y = GROUND + 2   # ESTIMATE: low dark-oak canopy (top slabs) over the nook, y 66
-CANOPY_X = (1, 3)       # ESTIMATE: canopy x 1..3 over z 8..9
-
-# ---------------------------------------------------------------- the stair (straight, along the back wall)
-STAIR_Z = Z1 - 1        # COUNT: 1-wide stair strip z 9
-UP_X = 12               # ESTIMATE: first tread (block y 64), approached from x 13; rises toward -x
-UP_TREADS = F_UPPER - GROUND             # COUNT: 6 treads, x 12..7
-LANDING_X = UP_X - UP_TREADS             # COUNT: loft landing x = 6
+# the curved stair: (dx, dz) from the centre, rising one per tread round the back-east of the
+# drum, every tread against the wall or one in at the circle's corners
+STAIR = ((-1, 3), (0, 3), (1, 3), (1, 2), (2, 2), (2, 1))   # ESTIMATE
 HEADROOM = 3            # ESTIMATE: clear rows over every tread
+LANDING = (3, 1)        # ESTIMATE: (dx, dz) of the drying-floor cell at the top of the stair
 
-# ---------------------------------------------------------------- the walled garden
-GARDEN_Z1 = 21          # ESTIMATE: garden back wall z 21 (garden z 11..20 inside, 10 deep)
-GARDEN_WALL_ROWS = 2    # ESTIMATE: a cobblestone row with a stone-brick wall coping (y 64..65): low enough to see the beds over
-GARDEN_PATH_X = BACK_DOOR_X              # COUNT: path from the back door straight to the gate
-GARDEN_CROSS_Z = 16     # ESTIMATE: cross path along x
-WART_BED = (1, 4, 12, 15)               # ESTIMATE: nether wart on soul sand, x 1..4, z 12..15
-FLOWER_BEDS = (6, 9, 12, 15)            # ESTIMATE: flower beds x 6..9, z 12..15
-SHADE = (10, 13, 11, 14)                # ESTIMATE: mushroom corner under the jetty and a slab pergola, x 10..13, z 11..14
-PERGOLA_Y = GROUND + 3                  # ESTIMATE: pergola slabs y 67 (2 clear rows under, plus one)
-BERRY_ROWS = ((1, 17), (1, 20))         # ESTIMATE: sweet berry bushes along x 1..4 at z 17..20 (west wall side)
-LIGHTS_MAX = 16         # ESTIMATE: cap on light sources (lanterns, candles, fires): glow stays subtle
+# stillroom
+CAULDRONS = ((-1, 0), (1, 0), (0, -1), (0, 1))   # ESTIMATE: four cauldrons ringed round the fire pit
+STILL = (0, -3)         # ESTIMATE: the copper still against the front wall of the drum
+PIPE_Y = GROUND + 2     # ESTIMATE: the still's pipe runs out through the wall at y 66 ...
+DRIP = (KX, GROUND, KZ - 5)   # COUNT: ... over a cauldron outside, in front of the drum (16, 64, 1)
 
-INSIDE_X = (X0 + 1, X1 - 1)              # COUNT: interior x 1..13
-INSIDE_Z = (Z0 + 1, Z1 - 1)              # COUNT: ground interior z 1..9
-UP_Z = (Z0 - JETTY, Z1 + JETTY)          # COUNT: loft walls z -1 and 11
-SIGN_X = 9              # ESTIMATE: hanging sign on a fence arm right of the door
-SIGN_Y = GROUND + 2     # ESTIMATE: sign block y 66 (arm y 67)
-PATH_X = (6, 8)         # ESTIMATE: 3-wide dirt path to the front door
+# ---------------------------------------------------------------- openings
+DOOR_X = 5              # ESTIMATE: shop door, under the porch
+BACK_DOOR_X = 7         # ESTIMATE: back door from the range into the garden
+KILN_DOOR = (X1, KZ - 1)   # COUNT: open doorway range -> kiln at (12, 5), through the shared wall
+WIN_ROWS = (GROUND + 1, GROUND + 2)      # ESTIMATE: windows y 65..66 (sill y 64, lintel y 67)
+WIN_FRONT = ((2, 3), (7, 8))             # ESTIMATE: shop display windows either side of the door
+WIN_BACK = ((9, 10),)                    # ESTIMATE: back window over the garden
+WIN_WEST = ((4, 4),)                     # ESTIMATE: west window (z) over the cleric's bed
+OCULUS_Y = F_DRY + 2    # ESTIMATE: purple-glass oculus (a plus of 5) centred at y 72 on the drum's front face
+
+# ---------------------------------------------------------------- porch
+PORCH_X = (3, 7)        # ESTIMATE: porch x 3..7 (piers at the ends)
+PORCH_Z = -3            # ESTIMATE: porch front (piers) z -3; 3 deep
+PORCH_ROWS = 3          # ESTIMATE: pier rows y 64..66, lintel y 67, tile deck y 68
+
+# ---------------------------------------------------------------- range interior
+SHOP_Z = (1, 2)         # ESTIMATE: shop floor between the front wall and the counter line
+COUNTER_Z = 3           # ESTIMATE: the counter line
+COUNTER_X = (4, 8)      # ESTIMATE: polished-andesite counter x 4..8
+GAP_X = 9               # COUNT: the way behind the counter
+SHELF_X = (10, 11)      # COUNT: potion shelves on the counter line east of the gap
+# the cleric's corner (back-west), in a stone alcove
+ALCOVE_X = (1, 2)       # ESTIMATE: alcove x 1..2, z 4..5, walled off from the shop at z 3
+ARCH_X = 3              # COUNT: the arch on the alcove's east side, x 3, z 4..5
+ARCH_Y = GROUND + 2     # ESTIMATE: arch soffit (upside-down stairs) y 66: 2 clear rows under it
+BED_X = 1               # ESTIMATE: the bed along the west wall
+BED_Z = (4, 5)          # ESTIMATE: foot z 4, head z 5 against the back wall
+BREW = (2, 5)           # ESTIMATE: the brewing stand (job block) right beside the bed's head
+CANDLE = (1, GROUND + 4, 4)   # ESTIMATE: candle on a stone bracket high over the bed's foot
+
+# ---------------------------------------------------------------- the physic garden (in the crook)
+GARDEN_X = (0, 15)      # ESTIMATE: garden wall x 0 (west) .. x 15 (east, meeting the drum)
+GARDEN_Z1 = 15          # ESTIMATE: garden back wall z 15 (garden z 7..14 inside)
+GARDEN_WALL_ROWS = 2    # ESTIMATE: a cobblestone row with a stone-brick wall coping
+GARDEN_PATH_X = BACK_DOOR_X              # COUNT: path from the back door to the gate
+GARDEN_CROSS_Z = 12     # ESTIMATE: cross path along x
+FRAME_X = (1, 6)        # ESTIMATE: cold frame x 1..6 (glazed ends), leaning on the range's back wall
+FRAME_Z = (7, 9)        # ESTIMATE: cold frame z 7..9 (podzol and mushrooms x 2..5, z 7..8)
+WART_BED = (1, 5, 13, 14)               # ESTIMATE: nether wart on soul sand, x 1..5, z 13..14
+FLOWER_BEDS = ((1, 6, 10, 11), (8, 11, 8, 10))   # ESTIMATE: two flower beds
+BERRIES = (8, 11, 13, 14)               # ESTIMATE: sweet berry bushes x 8..11, z 13..14
+RAIN = (12, 8)          # ESTIMATE: rain cauldron (x, z) in the corner against the drum
+LIGHTS_MAX = 12         # ESTIMATE: cap on light sources (lanterns, candles, fires): glow stays subtle
+PATH_X = (4, 6)         # ESTIMATE: 3-wide dirt path to the porch
+
+INSIDE_X = (X0 + 1, X1 - 1)              # COUNT: range interior x 1..11
+INSIDE_Z = (Z0 + 1, Z1 - 1)              # COUNT: range interior z 1..5
 
 
-def roof_y(z):
-    """Roof row height over row z (eaves at the plate, 45 degrees to the ridge)."""
-    return RIDGE_Y - abs(z - RIDGE_Z)
+# ---------------------------------------------------------------- geometry
+def circle(rows, cx=KX, cz=KZ):
+    """Cells (x, z) of a round footprint from its row widths (odd, along x),
+    centred on (cx, cz)."""
+    h = len(rows) // 2
+    out = set()
+    for i, wd in enumerate(rows):
+        x = cx - h + i
+        for z in range(cz - wd // 2, cz + wd // 2 + 1):
+            out.add((x, z))
+    return out
 
 
-def up_flight():
-    """[(x, y, z)] of the treads, lowest first: block y GROUND .. F_UPPER-1,
-    rising toward -x along z = STAIR_Z."""
-    return [(UP_X - k, GROUND + k, STAIR_Z) for k in range(UP_TREADS)]
+def ring(cells):
+    """The cells of a footprint with a 4-neighbour outside it (the wall)."""
+    return {(x, z) for x, z in cells
+            if any((x + dx, z + dz) not in cells for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+
+
+DRUM = circle(DRUM_ROWS)                 # COUNT: 61 cells
+CORE = DRUM - ring(DRUM)                 # COUNT: the 7-wide room
+assert CORE == circle(CORE_ROWS), 'CORE_ROWS must be the drum minus its wall'
+
+
+def to_centre(x, z):
+    """Facing toward the drum's axis (dominant direction), for stairs round the cone."""
+    dx, dz = KX - x, KZ - z
+    if abs(dx) >= abs(dz):
+        return '+x' if dx > 0 else '-x'
+    return '+z' if dz > 0 else '-z'
+
+
+def cone_layers():
+    """[(y, cells)] of the cone footprint, bottom up, then the cowl (3 x 3)."""
+    out, y = [], CONE_Y0
+    for rows, n in CONE:
+        for _ in range(n):
+            out.append((y, circle(rows)))
+            y += 1
+    return out
+
+
+def flight():
+    """[(x, y, z, facing)] of the curved stair's treads, lowest first: block y
+    GROUND .. F_DRY - 1. Each faces the way to the next tread (the last toward
+    the landing)."""
+    cells = [(KX + dx, KZ + dz) for dx, dz in STAIR] + [(KX + LANDING[0], KZ + LANDING[1])]
+    out = []
+    for k, ((x, z), (nx, nz)) in enumerate(zip(cells, cells[1:])):
+        f = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(nx - x, nz - z)]
+        out.append((x, GROUND + k, z, f))
+    return out
 
 
 def stair_clear():
     """Cells that must stay empty: HEADROOM rows over every tread."""
-    keep = set()
-    for x, y, z in up_flight():
-        for dy in range(1, HEADROOM + 1):
-            keep.add((x, y + dy, z))
-    return keep
+    return {(x, y + dy, z) for x, y, z, _ in flight() for dy in range(1, HEADROOM + 1)}
+
+
+def hip_cells():
+    """[(x, z, k)] of the hipped roof, k = ring number from the eaves (0) in."""
+    out = []
+    xa, xb = X0 - HIP_OVERHANG, X1 + HIP_OVERHANG
+    za, zb = Z0 - HIP_OVERHANG, Z1 + HIP_OVERHANG
+    for x in range(xa, xb + 1):
+        for z in range(za, zb + 1):
+            out.append((x, z, min(x - xa, xb - x, z - za, zb - z)))
+    return out
+
+
+def hip_block(k):
+    """(y, kind) of ring k: even rings bottom slabs, odd rings full tiles: half a block per ring."""
+    return CEIL_Y + k // 2, ('slab' if k % 2 == 0 else 'full')
+
+
+def _hash(*a):
+    return zlib.crc32(repr(a).encode()) % 100
 
 
 # ---------------------------------------------------------------- build
@@ -197,181 +242,292 @@ def build():
     st = Style('greymantle')
     R = st.roles('dark', overrides={
         'soil': 'dirt',
-        'floor_boards': 'spruce_planks', 'ceiling': 'spruce_planks',
-        'frame': 'dark_oak_log', 'plaster': 'calcite', 'corbel': 'dark_oak_stairs',
-        'counter': 'stripped_spruce_log', 'table': 'dark_oak_slab', 'canopy': 'dark_oak_slab',
-        'bench': 'spruce_stairs', 'tread': 'spruce_stairs', 'railing': 'spruce_fence',
-        'sign': 'spruce_hanging_sign', 'arm': 'spruce_fence', 'shelf': 'bookshelf',
+        'rubble': 'cobblestone', 'rubble_stone': 'stone', 'rubble_andesite': 'andesite',
+        'rubble_moss': 'mossy_stone_bricks',
+        'quoin': 'polished_andesite', 'quoin_slab': 'polished_andesite_slab',
+        'quoin_stairs': 'polished_andesite_stairs',
+        'roof_slab': 'deepslate_tile_slab',
+        'floor_boards': 'spruce_planks', 'ceiling': 'spruce_planks', 'still_floor': 'smooth_stone',
+        'pit': 'deepslate_bricks', 'slat': 'spruce_trapdoor', 'slat_slab': 'spruce_slab',
+        'beam_x': 'spruce_log', 'railing': 'spruce_fence', 'tread': 'spruce_stairs',
+        'counter': 'polished_andesite', 'ledge': 'spruce_slab',
+        'sign': 'spruce_hanging_sign', 'shelf': 'bookshelf',
         'barrel': 'barrel', 'chest': 'chest', 'brewing': 'brewing_stand', 'cauldron': 'cauldron',
         'lectern': 'lectern', 'pot': 'flower_pot', 'frame_item': 'item_frame',
-        'candle': 'candle', 'fire': 'campfire', 'hearth': 'deepslate_bricks',
+        'candle': 'candle', 'fire': 'campfire',
+        'still': 'copper_block', 'still_cap': 'waxed_cut_copper_stairs', 'pipe': 'weathered_cut_copper',
+        'vent_grate': 'copper_grate',
+        'cowl': 'calcite', 'vane': 'spruce_fence', 'vane_blade': 'spruce_trapdoor',
         'soul_lantern': 'soul_lantern', 'herbs': 'hanging_roots', 'cobweb': 'cobweb',
-        'amethyst': 'amethyst_cluster', 'odd_glass': 'purple_stained_glass_pane',
+        'odd_glass': 'purple_stained_glass_pane', 'frame_glass': 'glass',
         'cleric_bed': 'white_bed',
         'soul_sand': 'soul_sand', 'wart': 'nether_wart', 'berries': 'sweet_berry_bush',
         'mush_bed': 'podzol', 'mush_red': 'red_mushroom', 'mush_brown': 'brown_mushroom',
         'composter': 'composter', 'garden_gate': 'spruce_fence_gate',
-        'pergola': 'dark_oak_slab', 'pergola_post': 'spruce_fence',
     })
     w = World()
     c = Canvas(w, roles=R)
 
     terrain(c)
-    ground_storey(c)
-    upper_storey(c)
-    roof(c)
-    chimney(c)
-    stairs(c)
+    range_walls(c)
+    hip_roof(c)
+    porch(c)
+    drum(c)
+    cone(c)
+    stair(c)
+    stillroom(c)
+    drying_floor(c)
     shop(c)
-    workroom(c)
     cleric_corner(c)
-    loft(c)
     garden(c)
-    entrance(c)
     st.weather(w)
 
     walk, seen = walk_check(w)
-    info = dict(walk=walk, seen=seen, count=len(w.blocks), up=up_flight())
+    info = dict(walk=walk, seen=seen, count=len(w.blocks), flight=flight())
     return w, info
 
 
 def terrain(c):
-    """Flat grass with dirt below; a few oaks round the plot."""
+    """Flat grass with dirt below; two oaks."""
     for x in range(SITE_X0, SITE_X1 + 1):
         for z in range(SITE_Z0, SITE_Z1 + 1):
             c.put(x, GROUND - 1, z, 'pad')
             for y in range(GROUND - 1 - SOIL_DEPTH, GROUND - 1):
                 c.put(x, y, z, 'soil')
-    for x, z, s in ((-4, 19, 4), (18, -5, 5)):
+    for x, z, s in ((-3, -7, 4), (23, 16, 5)):
         parts.tree(c, x, GROUND, z, seed=s)
+    for x in range(PATH_X[0], PATH_X[1] + 1):
+        for z in range(SITE_Z0, PORCH_Z):
+            c.put(x, GROUND - 1, z, 'path')
 
 
-def ground_storey(c):
-    """Stone walls y 64..68, spruce floor y 63, the jetty / loft floor y 69."""
+def range_walls(c):
+    """Rubble-stone walls y 64..68 on a cobblestone plinth, polished-andesite
+    quoins (long and short on alternate rows) and window surrounds; spruce
+    floor y 63 and ceiling y 69; the doors."""
+    mix = ('rubble', 'rubble', 'rubble_stone', 'rubble_stone', 'rubble_andesite', 'rubble_moss', 'wall')
     for x in range(X0, X1 + 1):
         for z in range(Z0, Z1 + 1):
-            if x in (X0, X1) or z in (Z0, Z1):
-                for y in range(GROUND, GROUND + STONE_ROWS):
-                    role = 'base' if y < GROUND + PLINTH_ROWS else 'accent_a' if y == BAND_Y else 'wall'
-                    c.put(x, y, z, role)
-            else:
+            edge = x in (X0, X1) or z in (Z0, Z1)
+            if not edge:
                 c.put(x, GROUND - 1, z, 'floor_boards')
-    for y in range(GROUND + 1, GROUND + 1 + WIN_H):
-        for x in WIN_FRONT:
-            c.put(x, y, Z0, 'glass', axis='x')
-        for x in WIN_BACK:
-            c.put(x, y, Z1, 'glass', axis='x')
-        for z in WIN_WEST:
-            c.put(X0, y, z, 'glass', axis='z')
-        for z in WIN_EAST:
-            c.put(X1, y, z, 'glass', axis='z')
-    c.door(DOOR_X, GROUND, Z0, facing='-z', hinge='left')
-    c.put(DOOR_X, GROUND + 2, Z0, 'feature')
-    c.door(BACK_DOOR_X, GROUND, Z1, facing='+z', hinge='right')
-    c.put(BACK_DOOR_X, GROUND + 2, Z1, 'feature')
-    y = F_UPPER - 1                                   # loft floor / jetty
-    for x in range(X0, X1 + 1):
-        for z in range(UP_Z[0], UP_Z[1] + 1):
-            if z in UP_Z:
-                c.put(x, y, z, 'frame', axis='x')
-            elif x in (X0, X1):
-                c.put(x, y, z, 'frame', axis='z')
-            else:
-                c.put(x, y, z, 'floor_boards')
-    for x in POSTS_X:                                 # corbels under the jetty
-        c.put(x, y - 1, UP_Z[0], 'corbel', facing='+z', half='top')
-        c.put(x, y - 1, UP_Z[1], 'corbel', facing='-z', half='top')
-
-
-def upper_storey(c):
-    """Timber-framed loft walls y 70..73 (posts, plaster infill), plate and
-    ceiling y 74, windows."""
-    zf, zb = UP_Z
-    for y in range(F_UPPER, PLATE_Y):
-        for x in range(X0, X1 + 1):
-            for z in (zf, zb):
-                c.put(x, y, z, 'frame' if x in POSTS_X else 'plaster')
-        for z in range(zf + 1, zb):
-            for x in (X0, X1):
-                c.put(x, y, z, 'frame' if z in POSTS_Z else 'plaster')
-    for x in range(X0, X1 + 1):                      # plate
-        for z in (zf, zb):
-            c.put(x, PLATE_Y, z, 'frame', axis='x')
-    for z in range(zf + 1, zb):
-        for x in (X0, X1):
-            c.put(x, PLATE_Y, z, 'frame', axis='z')
-        for x in range(X0 + 1, X1):
-            c.put(x, PLATE_Y, z, 'ceiling')
-    for y in range(F_UPPER + 1, F_UPPER + 1 + WIN_H):
-        for x in UP_WIN_FRONT:
-            c.put(x, y, zf, 'glass', axis='x')
-        for x in UP_WIN_BACK:
-            c.put(x, y, zb, 'glass', axis='x')
-        for z in UP_WIN_WEST:
-            c.put(X0, y, z, 'glass', axis='z')
-        for z in UP_WIN_EAST:
-            c.put(X1, y, z, 'glass', axis='z')
-
-
-def roof(c):
-    """45-degree deepslate-tile gable, ridge along x; plastered gable ends
-    with a centre post; the chimney stack keeps its cells; the west gable
-    window has purple glass (the east one is behind the chimney)."""
-    for z in range(EAVE_Z0, EAVE_Z1 + 1):
-        y = roof_y(z)
-        f = '+z' if z < RIDGE_Z else '-z' if z > RIDGE_Z else None
-        for x in range(X0 - VERGE, X1 + VERGE + 1):
-            if x == CHIMNEY_X and CHIMNEY_Z[0] <= z <= CHIMNEY_Z[1]:
+                c.put(x, CEIL_Y, z, 'ceiling')
                 continue
-            if f is None:
+            c.put(x, GROUND - 1, z, 'base')               # foundation course (and door thresholds)
+            for y in range(GROUND, CEIL_Y):
+                if y < GROUND + PLINTH_ROWS:
+                    role = 'base'
+                else:
+                    role = mix[_hash(x, y, z) % len(mix)]
+                c.put(x, y, z, role)
+    # quoins: the corner stone every row, and alternately the stone beside it on one face or the other
+    for cx, cz, sx, sz in ((X0, Z0, 1, 1), (X1, Z0, -1, 1), (X0, Z1, 1, -1)):
+        for y in range(GROUND + PLINTH_ROWS, CEIL_Y):
+            c.put(cx, y, cz, 'quoin')
+            if (y - GROUND) % 2:
+                c.put(cx + sx, y, cz, 'quoin')
+            else:
+                c.put(cx, y, cz + sz, 'quoin')
+
+    def window(cells, fixed, along_x):
+        lo, hi = min(cells), max(cells)
+        for v in range(lo - 1, hi + 2):
+            for y in range(WIN_ROWS[0] - 1, WIN_ROWS[1] + 2):
+                p = (v, y, fixed) if along_x else (fixed, y, v)
+                if lo <= v <= hi and y in WIN_ROWS:
+                    c.put(*p, 'glass', axis='x' if along_x else 'z')
+                else:
+                    c.put(*p, 'quoin')
+    for xa, xb in WIN_FRONT:
+        window(range(xa, xb + 1), Z0, True)
+    for xa, xb in WIN_BACK:
+        window(range(xa, xb + 1), Z1, True)
+    for za, zb in WIN_WEST:
+        window(range(za, zb + 1), X0, False)
+    c.door(DOOR_X, GROUND, Z0, facing='-z', hinge='left')
+    c.put(DOOR_X - 1, GROUND + 2, Z0, 'quoin_stairs', facing='+x', half='top')   # a flat stone arch over the door
+    c.put(DOOR_X, GROUND + 2, Z0, 'feature')
+    c.put(DOOR_X + 1, GROUND + 2, Z0, 'quoin_stairs', facing='-x', half='top')
+    c.door(BACK_DOOR_X, GROUND, Z1, facing='+z', hinge='right')
+    c.put(BACK_DOOR_X, GROUND + 2, Z1, 'quoin')
+
+
+def hip_roof(c):
+    """Low hipped roof: deepslate-tile slab and tile rings, half a block up per
+    ring, on all four sides (no gable); round the drum where they meet."""
+    top = None
+    for x, z, k in hip_cells():
+        if (x, z) in DRUM:
+            continue
+        y, kind = hip_block(min(k, HIP_RINGS))
+        if k > HIP_RINGS:
+            continue
+        c.put(x, y, z, 'roof_slab' if kind == 'slab' else 'roof', **({'half': 'bottom'} if kind == 'slab' else {}))
+        top = y
+    return top
+
+
+def porch(c):
+    """The deep stone porch over the shop door: rail piers with
+    polished-andesite caps and lintels, a deck of deepslate tiles with a slab
+    eave, the hanging sign under the front lintel and a soul lantern within."""
+    xa, xb = PORCH_X
+    zf = PORCH_Z
+    yl = GROUND + PORCH_ROWS                          # lintel y 67
+    for x in (xa, xb):
+        for y in range(GROUND, yl):
+            c.put(x, y, zf, 'rail' if y > GROUND else 'base')
+    for x in range(xa, xb + 1):
+        c.put(x, yl, zf, 'quoin')
+    for x in (xa, xb):
+        for z in range(zf + 1, Z0):
+            c.put(x, yl, z, 'quoin')
+    for x in range(xa - 1, xb + 2):                   # deck: tiles over, a slab eave round the front and sides
+        for z in range(zf - 1, Z0):
+            edge = x in (xa - 1, xb + 1) or z == zf - 1
+            c.put(x, yl + 1, z, 'roof_slab' if edge else 'roof', **({'half': 'bottom'} if edge else {}))
+    c.put(DOOR_X, yl - 1, zf, 'sign', facing='-z')    # hanging sign under the front lintel (2 clear rows below)
+    c.put(DOOR_X, yl, zf + 2, 'soul_lantern', hanging=True)
+    c.put(xa + 1, GROUND, zf + 1, 'pot', plant='red_mushroom')
+    c.put(xb - 1, GROUND, zf + 1, 'pot', plant='allium')
+
+
+def drum(c):
+    """The kiln's round stone drum y 64..75: a cobblestone plinth, stone
+    bricks (weathered), deepslate-brick bands at the drying floor and the
+    top; the stillroom floor; slit windows; the purple-glass oculus; the open
+    doorway from the range."""
+    wall = ring(DRUM)
+    for x, z in DRUM:
+        if (x, z) in wall:
+            c.put(x, GROUND - 1, z, 'base')               # foundation course
+            for y in range(GROUND, DRUM_TOP + 1):
+                role = 'base' if y < GROUND + PLINTH_ROWS else \
+                    'accent_a' if y in (F_DRY - 1, DRUM_TOP) else 'wall'
+                c.put(x, y, z, role)
+        else:
+            c.put(x, GROUND - 1, z, 'still_floor')
+    for x, z, dx, dz in ((KX + 4, KZ, 1, 0), (KX, KZ + 4, 0, 1)):   # slit windows, stillroom and drying floor
+        for y in (GROUND + 1, GROUND + 2, F_DRY + 1, F_DRY + 2):
+            c.put(x, y, z, 'glass', axis='x' if dz else 'z')
+    for dx, dy in ((0, -1), (-1, 0), (0, 0), (1, 0), (0, 1)):        # the oculus on the front face
+        c.put(KX + dx, OCULUS_Y + dy, KZ - 4, 'odd_glass', axis='x')
+    kx, kz = KILN_DOOR
+    for y in (GROUND, GROUND + 1):
+        c.remove(kx, y, kz)
+    c.put(kx, GROUND + 2, kz, 'quoin')
+
+
+def cone(c):
+    """The steep cone: each circle two rows high, the wall rows full tiles,
+    the steps stairs facing the axis; hollow inside, closed at the top by the
+    calcite cowl (open only on its vent side), a spruce-fence vane on top."""
+    layers = cone_layers()
+    cowl = circle((3, 3, 3))
+    for i, (y, cells) in enumerate(layers):
+        above = layers[i + 1][1] if i + 1 < len(layers) else cowl
+        core = above - ring(above)
+        for x, z in cells - core:
+            if (x, z) in above:
                 c.put(x, y, z, 'roof')
             else:
-                c.put(x, y, z, 'roof_stairs', facing=f)
-    for x in (X0, X1):
-        for z in range(UP_Z[0] + 1, UP_Z[1]):
-            for y in range(PLATE_Y + 1, roof_y(z)):
-                c.put(x, y, z, 'frame' if z == RIDGE_Z else 'plaster', **({'axis': 'y'} if z == RIDGE_Z else {}))
-    for y in (PLATE_Y + 3, PLATE_Y + 4):
-        for z in (RIDGE_Z - 1, RIDGE_Z + 1):
-            c.put(X0, y, z, 'odd_glass', axis='z')
-            c.put(X1, y, z, 'glass', axis='z')
+                c.put(x, y, z, 'roof_stairs', facing=to_centre(x, z))
+    for y in range(COWL_Y, COWL_CAP):
+        for x, z in ring(cowl):
+            if (x, y, z) not in VENT:
+                c.put(x, y, z, 'cowl')
+    for x, z in cowl:
+        c.put(x, COWL_CAP, z, 'cowl')
+    for y in range(COWL_CAP + 1, COWL_CAP + 1 + VANE_ROWS):
+        c.put(KX, y, KZ, 'vane')
+    c.put(KX + 1, COWL_CAP + VANE_ROWS, KZ, 'vane_blade', open=True, facing='-x')
 
 
-def chimney(c):
-    """Stack outside the east wall from the ground to y 82, a campfire on
-    top; the hearth in the wall: a campfire with a filled cauldron simmering
-    on it, deepslate-brick jambs and lintel, a hearthstone and a mantel."""
-    z0, z1 = CHIMNEY_Z
-    for y in range(GROUND - 1, CHIMNEY_TOP + 1):
-        for z in range(z0, z1 + 1):
-            c.put(CHIMNEY_X, y, z, 'base' if y < GROUND + PLINTH_ROWS else 'wall')
-    c.put(CHIMNEY_X, CHIMNEY_TOP + 1, z0, 'trim_slab')
-    c.put(CHIMNEY_X, CHIMNEY_TOP + 1, z1, 'trim_slab')
-    c.put(CHIMNEY_X, CHIMNEY_TOP + 1, HEARTH_Z, 'fire', facing='-x')
-    c.put(X1, GROUND, HEARTH_Z, 'fire', facing='-x')
-    c.put(X1, GROUND + 1, HEARTH_Z, 'cauldron', level=2, fill='potion')
-    for z in (HEARTH_Z - 1, HEARTH_Z + 1):
-        for y in (GROUND, GROUND + 1, GROUND + 2):
-            c.put(X1, y, z, 'hearth')
-    c.put(X1, GROUND + 2, HEARTH_Z, 'hearth')
-    for z in (HEARTH_Z - 1, HEARTH_Z, HEARTH_Z + 1):
-        c.put(X1 - 1, GROUND - 1, z, 'hearth')                        # hearthstone
-        c.put(X1 - 1, GROUND + 2, z, 'trim_stairs', facing='+x', half='top')   # mantel
-
-
-def stairs(c):
-    """The spruce flight along the back wall; barrels of ingredients stacked
-    under it (2 high where the tread allows); the loft floor cut away over
-    it and a railing round the opening."""
-    keep = stair_clear()
-    for p in keep:
+def stair(c):
+    """The curved spruce stair round the back-east of the drum, barrels
+    stacked under the higher treads, a railing on the drying floor."""
+    for p in stair_clear():
         c.remove(*p)
-    for x, y, z in up_flight():
-        c.put(x, y, z, 'tread', facing='-x', half='bottom')
+    for x, y, z, f in flight():
+        c.put(x, y, z, 'tread', facing=f, half='bottom')
         for yy in range(GROUND, min(y, GROUND + 2)):
             c.put(x, yy, z, 'barrel', facing='+y')
-    for x in range(LANDING_X + 2, UP_X + 1):           # railing on the loft side of the opening
-        c.put(x, F_UPPER, STAIR_Z - 1, 'railing')
+    for dx, dz in ((0, 2), (-1, 2), (1, 1)):
+        c.put(KX + dx, F_DRY, KZ + dz, 'railing')
+
+
+def stillroom(c):
+    """The low vaulted stillroom: a sunken campfire in a deepslate-brick pit
+    ringed by four cauldrons, a copper still against the front wall with its
+    pipe out through the wall to a cauldron outside, corbels round the wall
+    (the vault), herbs, a shelf of ingredients."""
+    c.put(KX, GROUND - 2, KZ, 'pit')
+    c.put(KX, GROUND - 1, KZ, 'fire', facing='-z')
+    for (dx, dz), (lv, fill) in zip(CAULDRONS, ((3, 'water'), (2, 'potion'), (3, 'potion'), (1, 'water'))):
+        c.put(KX + dx, GROUND, KZ + dz, 'cauldron', level=lv, fill=fill)
+    sx, sz = KX + STILL[0], KZ + STILL[1]
+    c.put(sx, GROUND, sz, 'still')
+    c.put(sx, GROUND + 1, sz, 'still_cap', facing='+z')
+    c.put(sx, PIPE_Y, sz, 'pipe')
+    c.put(sx, PIPE_Y, sz - 1, 'pipe')                # through the drum wall
+    c.put(sx, PIPE_Y, sz - 2, 'pipe')                # outside, over the drip cauldron
+    c.put(*DRIP, 'cauldron', level=2, fill='water')
+    keep = stair_clear() | {(x, y, z) for x, y, z, _ in flight()}
+    for x, z in ring(CORE):                           # the vault: corbels round the wall
+        y = F_DRY - 2
+        if (x, y, z) in keep or (x, z) == (sx, sz) or (x, z) == (KILN_DOOR[0] + 1, KILN_DOOR[1]):
+            continue
+        c.put(x, y, z, 'trim_stairs', facing=_away(x, z), half='top')
+    c.put(KX - 2, GROUND, KZ - 2, 'shelf')
+    c.put(KX - 2, GROUND + 1, KZ - 2, 'pot', plant='brown_mushroom')
+    c.put(KX + 2, GROUND, KZ - 2, 'barrel', facing='+y')
+    c.put(KX + 2, GROUND + 1, KZ - 2, 'barrel', facing='+y')
+    c.put(KX + 3, GROUND, KZ - 1, 'chest', facing='-x')
+    for dx, dz in ((-1, -2), (1, -1)):
+        c.put(KX + dx, F_DRY - 2, KZ + dz, 'herbs')  # hung from the slats
+
+
+def _away(x, z):
+    """Facing away from the axis: an upside-down stair's high side toward the wall."""
+    f = to_centre(x, z)
+    return {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[f]
+
+
+def drying_floor(c):
+    """The slatted drying floor y 69: spruce trapdoors and slabs in
+    alternate rows, a copper grate over the fire; three spruce beams across
+    the drum at y 75 hung with herb bundles; barrels, a chest, cobwebs in the
+    nook behind the barrels, a soul lantern."""
+    keep = stair_clear()
+    treads = {(x, y, z) for x, y, z, _ in flight()}
+    y = F_DRY - 1
+    for x, z in CORE:
+        if (x, y, z) in keep or (x, y, z) in treads:
+            continue
+        if (x, z) == (KX, KZ):
+            c.put(x, y, z, 'vent_grate')
+        elif (z - KZ) % 2 == 0:
+            c.put(x, y, z, 'slat', half='top')
+        else:
+            c.put(x, y, z, 'slat_slab', half='top')
+    for dz in (-2, 0, 2):                             # beams, ends in the wall
+        for x, z in DRUM:
+            if z == KZ + dz:
+                c.put(x, BEAM_Y, z, 'beam_x', axis='x')
+        for x, z in sorted(CORE):
+            if z == KZ + dz and (x - KX) % 2 == 0 and (x, BEAM_Y - 1, z) not in keep:
+                c.put(x, BEAM_Y - 1, z, 'herbs')
+        for x, z in sorted(CORE):
+            if z == KZ + dz and (x - KX) % 2 and abs(x - KX) < 3:
+                c.put(x, BEAM_Y - 1, z, 'herbs')
+    for dz in (-1, 0, 1):
+        c.put(KX - 3, F_DRY, KZ + dz, 'barrel', facing='+y')
+    c.put(KX - 2, F_DRY, KZ - 2, 'chest', facing='+x')
+    c.put(KX - 3, F_DRY + 1, KZ, 'barrel', facing='+y')
+    for x, y2, z in ((KX - 3, BEAM_Y - 1, KZ - 1), (KX - 3, BEAM_Y - 1, KZ + 1), (KX - 2, BEAM_Y - 1, KZ - 2),
+                     (KX - 3, F_DRY + 2, KZ - 1)):
+        c.put(x, y2, z, 'cobweb')
+    c.put(KX + 1, BEAM_Y - 1, KZ - 2, 'soul_lantern', hanging=True)
 
 
 def frame(c, x, y, z, wall, item):
@@ -379,200 +535,144 @@ def frame(c, x, y, z, wall, item):
 
 
 def shop(c):
-    """Display ledges in the front windows with potions in item frames, the
-    potion shelves on the west wall, the counter and the shelves facing the
-    shop, a customers' bench, a warm lantern."""
+    """Display ledges in the front windows with potions in item frames,
+    potion shelves (bookshelves with item frames) on both end walls and the
+    counter line, the polished-andesite counter, stores behind it, a lantern
+    and herbs from the ceiling."""
     y = GROUND
-    for (xa, xb), items in zip(LEDGE_X, (('potion', 'ghast_tear'), ('potion', 'glowstone', 'potion'))):
-        for x, item in zip(range(xa, xb + 1), items):
-            c.put(x, y, Z0 + 1, 'table', half='top')
-            frame(c, x, y + 1, Z0 + 1, '-y', item)
-    for z in range(SHOP_Z[0], COUNTER_Z + 1):         # west-wall potion shelves (and the counter's west end)
-        c.put(X0 + 1, y, z, 'shelf')
-        c.put(X0 + 1, y + 1, z, 'shelf')
-    for z, item in zip(range(SHOP_Z[0], SHOP_Z[1] + 1), ('potion', 'blaze_powder', 'potion')):
-        frame(c, X0 + 2, y + 1, z, '-x', item)
+    items = ('potion', 'ghast_tear', 'glowstone', 'potion')
+    k = 0
+    for xa, xb in WIN_FRONT:
+        for x in range(xa, xb + 1):
+            c.put(x, y, Z0 + 1, 'ledge', half='top')
+            frame(c, x, y + 1, Z0 + 1, '-y', items[k % len(items)])
+            k += 1
+    for z, item in zip(range(SHOP_Z[0], SHOP_Z[1] + 1), ('potion', 'blaze_powder')):
+        for yy in (y, y + 1):
+            c.put(X0 + 1, yy, z, 'shelf')
+            c.put(X1 - 1, yy, z, 'shelf')
+        if z != Z0 + 1:                               # z 1 has the ledge's frame in front of it
+            frame(c, X0 + 2, y + 1, z, '-x', item)
+        else:                                         # z 2 has the counter shelf's frame beside it
+            frame(c, X1 - 2, y + 1, z, '+x', 'spider_eye')
     for x in range(COUNTER_X[0], COUNTER_X[1] + 1):
-        c.put(x, y, COUNTER_Z, 'counter', axis='x')
-    c.put(3, y + 1, COUNTER_Z, 'pot', plant='red_mushroom')
-    c.put(5, y + 1, COUNTER_Z, 'candle')
-    frame(c, 6, y + 1, COUNTER_Z, '-y', 'potion')
-    c.put(8, y + 1, COUNTER_Z, 'amethyst')
-    c.put(9, y + 1, COUNTER_Z, 'pot', plant='allium')
-    for x, item in zip(range(SHELF_X[0], SHELF_X[1] + 1), ('spider_eye', 'sugar', 'magma_cream')):
-        c.put(x, y, COUNTER_Z, 'shelf')
-        c.put(x, y + 1, COUNTER_Z, 'shelf')
+        c.put(x, y, COUNTER_Z, 'counter')
+    c.put(COUNTER_X[0], y + 1, COUNTER_Z, 'pot', plant='red_mushroom')
+    c.put(6, y + 1, COUNTER_Z, 'candle')
+    frame(c, 7, y + 1, COUNTER_Z, '-y', 'potion')
+    c.put(COUNTER_X[1], y + 1, COUNTER_Z, 'pot', plant='allium')
+    for x, item in zip(range(SHELF_X[0], SHELF_X[1] + 1), ('sugar', 'magma_cream')):
+        for yy in (y, y + 1):
+            c.put(x, yy, COUNTER_Z, 'shelf')
         frame(c, x, y + 1, COUNTER_Z - 1, '+z', item)
-    for z in range(BENCH_Z[0], BENCH_Z[1] + 1):
-        c.put(X1 - 1, y, z, 'bench', facing='+x')
-    c.put(X1 - 1, y, SHOP_Z[0], 'barrel', facing='+y')
-    c.put(X1 - 1, y + 1, SHOP_Z[0], 'pot', plant='blue_orchid')
-    c.put(5, F_UPPER - 2, 2, 'lantern', hanging=True)
-
-
-def workroom(c):
-    """Three cauldrons, the work table and lectern, shelves on the west wall,
-    herbs hung to dry from the ceiling, a soul lantern over the cauldrons."""
-    y = GROUND
-    for x, (lv, fill) in zip(CAULDRONS_X, ((3, 'water'), (2, 'potion'), (0, 'water'))):
-        c.put(x, y, CAULDRON_Z, 'cauldron', level=lv, fill=fill)
-    for x in range(TABLE_X[0], TABLE_X[1] + 1):
-        c.put(x, y, CAULDRON_Z, 'table', half='top')
-    c.put(TABLE_X[0], y + 1, CAULDRON_Z, 'pot', plant='brown_mushroom')
-    frame(c, TABLE_X[1], y + 1, CAULDRON_Z, '-y', 'nether_wart')
-    c.put(LECTERN_X, y, CAULDRON_Z, 'lectern', facing='+z')
-    for z in (WORK_Z[0], WORK_Z[0] + 1):              # west-wall shelves with ingredient frames
-        c.put(X0 + 1, y, z, 'shelf')
-        c.put(X0 + 1, y + 1, z, 'shelf')
-    frame(c, X0 + 2, y + 1, WORK_Z[0], '-x', 'redstone')
-    frame(c, X0 + 2, y + 1, WORK_Z[0] + 1, '-x', 'gunpowder')
-    for x in (3, 5, 7, 9):                             # herbs drying from the ceiling
-        c.put(x, F_UPPER - 2, CAULDRON_Z + 1, 'herbs')
-    c.put(5, F_UPPER - 2, CAULDRON_Z, 'soul_lantern', hanging=True)
-    c.put(9, GROUND + 2, STAIR_Z, 'cobweb')            # in the gap between the barrels and the tread
+    # behind the counter: stores along the back wall, clear of the back door and the kiln doorway
+    c.put(4, y, Z1 - 1, 'barrel', facing='+y')
+    c.put(4, y + 1, Z1 - 1, 'barrel', facing='+y')
+    c.put(5, y, Z1 - 1, 'chest', facing='-z')
+    c.put(9, y, Z1 - 1, 'lectern', facing='-z')
+    c.put(DOOR_X, CEIL_Y - 1, 2, 'lantern', hanging=True)
+    for x in (5, 8):
+        c.put(x, CEIL_Y - 1, Z1 - 1, 'herbs')
 
 
 def cleric_corner(c):
-    """The cleric's sleeping nook in the back-west corner: the bed, the
-    brewing stand (job block) beside its head, a water cauldron, a low
-    dark-oak canopy, a shelf with a candle at the foot."""
+    """The cleric's alcove in the back-west corner: walled off from the shop
+    at z 3, open to the back room under a stone arch at x 3; the bed along the
+    west wall with the brewing stand (the job block, the only one) right
+    beside its head; a candle on a stone bracket."""
     y = GROUND
+    for x in range(ALCOVE_X[0], ALCOVE_X[1] + 1):     # wall between the shop and the alcove
+        for yy in range(GROUND, CEIL_Y):
+            c.put(x, yy, COUNTER_Z, 'wall')
+    for yy in range(GROUND, CEIL_Y):                  # the arch pier at the counter's end
+        c.put(ARCH_X, yy, COUNTER_Z, 'quoin')
+    for z, f in ((BED_Z[0], '-z'), (BED_Z[1], '+z')):  # the arch: upside-down stairs, wall over it
+        c.put(ARCH_X, ARCH_Y, z, 'trim_stairs', facing=f, half='top')
+        for yy in range(ARCH_Y + 1, CEIL_Y):
+            c.put(ARCH_X, yy, z, 'wall' if yy > ARCH_Y + 1 else 'feature')
     c.world.bed(BED_X, y, BED_Z[0], c.R('cleric_bed'), facing='+z')
-    bx, bz = BREW
-    c.put(bx, y, bz, 'brewing')
-    c.put(BREW_WATER_X, y, bz, 'cauldron', level=3, fill='water')
-    for x in range(CANOPY_X[0], CANOPY_X[1] + 1):
-        for z in BED_Z:
-            c.put(x, CANOPY_Y, z, 'canopy', half='top')
-    c.put(BED_X, y, BED_Z[0] - 1, 'shelf')
-    c.put(BED_X, y + 1, BED_Z[0] - 1, 'candle')
-
-
-def loft(c):
-    """The drying loft and store: herbs from the ceiling, barrels and chests
-    on the west wall, the ingredient library on the east wall, a writing
-    desk under the front windows, a soul lantern, cobwebs."""
-    y = F_UPPER
-    zf, zb = UP_Z
-    for z in (0, 1, 2):                               # west wall: barrels 2 high, chests, barrels
-        c.put(X0 + 1, y, z, 'barrel', facing='+y')
-        c.put(X0 + 1, y + 1, z, 'barrel', facing='+y')
-    for z in (4, 5):
-        c.put(X0 + 1, y, z, 'chest', facing='+x')
-    for z in (8, 9, 10):
-        c.put(X0 + 1, y, z, 'barrel', facing='+y')
-    icons = ('blaze_powder', 'spider_eye', 'glowstone', 'sugar', 'ghast_tear', 'magma_cream', 'redstone')
-    for z in range(0, 7):                             # east wall: the ingredient library
-        c.put(X1 - 1, y, z, 'shelf')
-        c.put(X1 - 1, y + 1, z, 'shelf')
-        frame(c, X1 - 2, y + 1, z, '+x', icons[z])
-    c.put(X1 - 1, y + 2, 3, 'amethyst')
-    c.put(X1 - 1, y + 2, 1, 'pot', plant='azure_bluet')
-    for x in range(5, 10):                            # writing desk under the front windows
-        c.put(x, y, zf + 1, 'table', half='top')
-    c.put(6, y, zf + 2, 'bench', facing='+z')
-    c.put(8, y, zf + 2, 'bench', facing='+z')
-    c.put(7, y + 1, zf + 1, 'candle')
-    c.put(5, y + 1, zf + 1, 'pot', plant='lily_of_the_valley')
-    frame(c, 9, y + 1, zf + 1, '-y', 'paper')
-    for x in range(3, 12, 2):                         # herbs drying in two rows
-        for z in (2, 6):
-            c.put(x, PLATE_Y - 1, z, 'herbs')
-    c.put(7, PLATE_Y - 1, 4, 'soul_lantern', hanging=True)
-    for x, z in ((X0 + 1, zf + 1), (X1 - 1, zb - 1), (X0 + 1, zb - 1)):
-        c.put(x, PLATE_Y - 1, z, 'cobweb')
+    c.put(BREW[0], y, BREW[1], 'brewing')
+    bx, by, bz = CANDLE
+    c.put(bx, by - 1, bz, 'trim_slab', half='top')
+    c.put(bx, by, bz, 'candle')
 
 
 def garden(c):
-    """Walled kitchen garden behind the building: nether wart on soul sand,
-    flower beds, berry bushes, a shaded mushroom corner, paths, a potting
-    bench, a composter, a rain cauldron and a soul lantern on a post."""
-    z0, z1 = Z1 + 1, GARDEN_Z1
+    """The walled physic garden in the crook of the L: a cold frame of glass
+    against the range (mushrooms on podzol under it), flower beds, nether
+    wart on soul sand, sweet berries, a rain cauldron, paths, a gate and a
+    soul lantern on a post."""
+    za, zb = Z1 + 1, GARDEN_Z1
+    xa, xb = GARDEN_X
     roles = ('base', 'rail')
-    for x in range(X0, X1 + 1):                        # back wall
-        for k in range(GARDEN_WALL_ROWS):
-            c.put(x, GROUND + k, z1, roles[k])
-    for z in range(z0, z1):                            # side walls
-        for x in (X0, X1):
-            for k in range(GARDEN_WALL_ROWS):
-                c.put(x, GROUND + k, z, roles[k])
-    for k in range(GARDEN_WALL_ROWS):
-        c.remove(GARDEN_PATH_X, GROUND + k, z1)
-    c.put(GARDEN_PATH_X, GROUND, z1, 'garden_gate', facing='+z')
     g = GROUND - 1
-    for z in range(z0, z1 + 1):                        # paths
-        c.put(GARDEN_PATH_X, g, z, 'path')
-    for x in range(X0 + 1, X1):
-        c.put(x, g, GARDEN_CROSS_Z, 'path')
-    for z in range(z1 + 1, SITE_Z1 + 1):
-        c.put(GARDEN_PATH_X, g, z, 'path')
-    xa, xb, za, zb = WART_BED                          # nether wart on soul sand
+
+    def wall_at(x, z):
+        if (x, z) in DRUM:
+            return
+        for k in range(GARDEN_WALL_ROWS):
+            c.put(x, GROUND + k, z, roles[k])
     for x in range(xa, xb + 1):
-        for z in range(za, zb + 1):
-            c.put(x, g, z, 'soul_sand')
-            c.put(x, GROUND, z, 'wart', age=3 if (x + z) % 3 else 2)
+        wall_at(x, zb)
+    for z in range(za, zb):
+        wall_at(xa, z)
+        if z > KZ + 4:
+            wall_at(xb, z)
+    for k in range(GARDEN_WALL_ROWS):
+        c.remove(GARDEN_PATH_X, GROUND + k, zb)
+    c.put(GARDEN_PATH_X, GROUND, zb, 'garden_gate', facing='+z')
+    for z in range(za, SITE_Z1 + 1):                 # paths
+        c.put(GARDEN_PATH_X, g, z, 'path')
+    for x in range(xa + 1, xb):
+        if (x, GARDEN_CROSS_Z) not in DRUM:
+            c.put(x, g, GARDEN_CROSS_Z, 'path')
+    # the cold frame: cobblestone kerb, glass-pane sides, a stepped glass roof leaning on the range
+    fx0, fx1 = FRAME_X
+    fz0, fz1 = FRAME_Z
+    for x in range(fx0, fx1 + 1):
+        for z in range(fz0, fz1 + 1):
+            side = x in (fx0, fx1) or z == fz1
+            if side:
+                c.put(x, GROUND, z, 'base')
+                c.put(x, GROUND + 1, z, 'glass', axis='z' if x in (fx0, fx1) and z != fz1 else 'x')
+                if z == fz0:
+                    c.put(x, GROUND + 2, z, 'glass', axis='z')
+            else:
+                c.put(x, g, z, 'mush_bed')
+                if (x + z) % 2 == 0 or z == fz0:
+                    c.put(x, GROUND, z, 'mush_red' if (x + 2 * z) % 3 == 0 else 'mush_brown')
+            c.put(x, GROUND + 2 + (z == fz0), z, 'frame_glass')
+    # flower beds
     flowers = ('allium', 'azure_bluet', 'cornflower', 'lily_of_the_valley', 'oxeye_daisy', 'blue_orchid',
                'poppy', 'dandelion')
-    xa, xb, za, zb = FLOWER_BEDS
-    for i, x in enumerate(range(xa, xb + 1)):
-        for j, z in enumerate(range(za, zb + 1)):
-            if z == zb and x == xb:
-                continue
-            c.put_block(x, GROUND, z, flowers[(i * 2 + j) % len(flowers)])
-    xa, xb, za, zb = SHADE                             # mushroom corner
-    for x in range(xa, xb + 1):
-        for z in range(za, zb + 1):
-            c.put(x, g, z, 'mush_bed')
-            if (x + z) % 2 == 0:
-                c.put(x, GROUND, z, 'mush_red' if (x + 2 * z) % 3 == 0 else 'mush_brown')
-    for x in range(xa, xb + 1):                        # pergola over the part beyond the jetty
-        for z in range(Z1 + JETTY + 1, zb + 1):
-            c.put(x, PERGOLA_Y, z, 'pergola', half='top')
-    for y in range(GROUND, PERGOLA_Y):
-        c.put(xa, y, zb, 'pergola_post')
-    for x in range(1, 5):                              # sweet berry bushes along the west side
-        for z in (BERRY_ROWS[0][1], BERRY_ROWS[1][1]):
-            c.put(x, GROUND, z, 'berries', age=3 if x % 2 else 2)
-    c.put(1, GROUND, 18, 'composter', level=5)
-    c.put(1, GROUND, 19, 'composter', level=7)
-    for x in range(10, 13):                            # potting bench along the back wall
-        c.put(x, GROUND, z1 - 1, 'table', half='top')
-    c.put(10, GROUND + 1, z1 - 1, 'pot', plant='red_tulip')
-    c.put(12, GROUND + 1, z1 - 1, 'pot', plant='cornflower')
-    c.put(13, GROUND, z1 - 1, 'cauldron', level=3, fill='water')   # rain cauldron
-    for x in range(7, 10):                             # more herbs south of the cross path
-        for z in (18, 19):
-            c.put_block(x, GROUND, z, ('oxeye_daisy', 'allium', 'azure_bluet')[(x + z) % 3])
-    parts.lantern_post(c, GARDEN_PATH_X + 1, GROUND, GARDEN_CROSS_Z + 1, h=2, post='timber_fence',
+    for i, (x0, x1, z0, z1) in enumerate(FLOWER_BEDS):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if (x, z) == (x1, z1) and i == 1:
+                    continue
+                if (x, z) not in DRUM:
+                    c.put_block(x, GROUND, z, flowers[(x * 3 + z + i) % len(flowers)])
+    x0, x1, z0, z1 = WART_BED                         # nether wart on soul sand
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            c.put(x, g, z, 'soul_sand')
+            c.put(x, GROUND, z, 'wart', age=3 if (x + z) % 3 else 2)
+    x0, x1, z0, z1 = BERRIES
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            c.put(x, GROUND, z, 'berries', age=3 if (x + z) % 2 else 2)
+    c.put(RAIN[0], GROUND, RAIN[1], 'cauldron', level=3, fill='water')
+    c.put(RAIN[0], GROUND, RAIN[1] + 1, 'composter', level=6)
+    for x, z in ((13, 13), (14, 13), (13, 14), (14, 14)):     # herbs in the east corner
+        c.put_block(x, GROUND, z, ('oxeye_daisy', 'allium', 'azure_bluet', 'lily_of_the_valley')[(x + z) % 4])
+    parts.lantern_post(c, GARDEN_PATH_X + 1, GROUND, GARDEN_CROSS_Z - 1, h=2, post='timber_fence',
                        light='soul_lantern')
 
 
-def entrance(c):
-    """Dirt path to the door, a soul lantern hung under the jetty over the
-    door, the hanging sign on a fence arm, potted plants by the door."""
-    for x in range(PATH_X[0], PATH_X[1] + 1):
-        for z in range(SITE_Z0, Z0):
-            c.put(x, GROUND - 1, z, 'path')
-    c.put(DOOR_X, F_UPPER - 2, UP_Z[0], 'soul_lantern', hanging=True)
-    c.put(SIGN_X, SIGN_Y + 1, Z0 - 1, 'arm')
-    c.put(SIGN_X, SIGN_Y + 1, Z0 - 2, 'arm')
-    c.put(SIGN_X, SIGN_Y, Z0 - 2, 'sign', facing='-x')
-    c.put(DOOR_X - 2, GROUND, Z0 - 1, 'pot', plant='red_mushroom')
-    c.put(DOOR_X + 2, GROUND, Z0 - 1, 'pot', plant='allium')
-
-
 # ---------------------------------------------------------------- checks
-PASSABLE = ('_door', 'item_frame', 'hanging_roots')
-NO_STAND = ('stripped_spruce_log', 'barrel', 'chest', 'cauldron', 'brewing_stand', 'candle', 'campfire',
-            'lectern', 'flower_pot', 'composter', 'amethyst_cluster', 'soul_sand')
-
-
-def furniture_cells():
-    """(x, y, z) of benches, chairs and table slabs: not floor (a player
-    could hop onto them, but no route should need to)."""
-    out = {(X1 - 1, GROUND, z) for z in range(BENCH_Z[0], BENCH_Z[1] + 1)}
-    out |= {(6, F_UPPER, UP_Z[0] + 2), (8, F_UPPER, UP_Z[0] + 2)}
-    return out
+PASSABLE = ('_door', 'item_frame', 'hanging_roots', 'fence_gate')
+NO_STAND = ('barrel', 'chest', 'cauldron', 'brewing_stand', 'candle', 'campfire', 'lectern', 'flower_pot',
+            'composter', 'soul_sand', 'bookshelf', 'copper_block')
 
 
 def _free(w, x, y, z):
@@ -580,25 +680,31 @@ def _free(w, x, y, z):
     return b is None or b.name.endswith(PASSABLE)
 
 
+def _floor(b):
+    """Can a player stand on top of block b (a full surface at the top of its cell)?"""
+    if b is None or b.name.endswith(PASSABLE) or b.name in NO_STAND:
+        return False
+    if b.name.endswith(('_fence', '_wall', 'lantern', '_sign', '_bed', '_pane', 'hanging_roots', 'cobweb')):
+        return False
+    if b.name.endswith(('_slab', '_trapdoor')):
+        return b.get('half') == 'top' and not b.get('open')
+    return True
+
+
 def walk_check(w):
-    """Walk from the path outside the front door as a player without jumping:
+    """Walk from the path in front of the porch as a player without jumping:
     2 clear rows at every step (3 where a step up starts), a step up of one
-    only onto a stair block, a step down of at most one; doors are passable.
-    Returns ({name: route from the door}, every position reached) or raises
-    AssertionError."""
-    start = (DOOR_X, GROUND, Z0 - 1)
-    furniture = furniture_cells()
+    only onto a stair block, a step down of at most one; doors and gates are
+    passable. Returns ({name: route from the path}, every position reached)
+    or raises AssertionError."""
+    start = (DOOR_X, GROUND, PORCH_Z - 2)
 
     def ok(x, L, z):
         if not (SITE_X0 <= x <= SITE_X1 and SITE_Z0 <= z <= SITE_Z1):
             return False
-        under = w.get(x, L - 1, z)
-        on_floor = under is not None and not under.name.endswith(PASSABLE) \
-            and not under.name.endswith(('_fence', '_wall', 'lantern', '_sign', '_slab', '_bed', '_gate')) \
-            and under.name not in NO_STAND and (x, L - 1, z) not in furniture
-        return on_floor and _free(w, x, L, z) and _free(w, x, L + 1, z)
+        return _floor(w.get(x, L - 1, z)) and _free(w, x, L, z) and _free(w, x, L + 1, z)
 
-    assert ok(*start), f'cannot stand at the door step {start}'
+    assert ok(*start), f'cannot stand on the path {start}'
     prev = {start: None}
     q = deque([start])
     while q:
@@ -619,40 +725,76 @@ def walk_check(w):
 
     def route_to(goal_cells, level):
         goal = next((p for p in prev if p[1] == level and (p[0], p[2]) in goal_cells), None)
-        assert goal is not None, f'no route from the front door to {sorted(goal_cells)[:3]}.. at {level}'
+        assert goal is not None, f'no route from the path to {sorted(goal_cells)[:3]}.. at {level}'
         out, g = [], goal
         while g:
             out.append(g)
             g = prev[g]
         return out[::-1]
 
-    bx, bz = BREW
+    near_cauldron = {(KX + dx + ex, KZ + dz + ez) for dx, dz in CAULDRONS
+                     for ex, ez in ((1, 0), (-1, 0), (0, 1), (0, -1))}
     routes = {
-        'behind the counter': route_to({(x, WORK_Z[0]) for x in range(COUNTER_X[0], COUNTER_X[1] + 1)}, GROUND),
-        "cleric's corner": route_to({(bx, BED_Z[0]), (BREW_WATER_X, BED_Z[0])}, GROUND),
-        'hearth': route_to({(X1 - 1, HEARTH_Z)}, GROUND),
-        'loft': route_to({(x, z) for x in range(INSIDE_X[0], INSIDE_X[1] + 1) for z in range(0, 4)}, F_UPPER),
-        'garden': route_to({(x, z) for x in range(X0 + 1, X1) for z in range(GARDEN_CROSS_Z, GARDEN_Z1)}, GROUND),
+        'behind the counter': route_to({(x, COUNTER_Z + 1) for x in range(COUNTER_X[0], COUNTER_X[1] + 1)}, GROUND),
+        "cleric's corner": route_to({(BREW[0], BED_Z[0])}, GROUND),
+        'stillroom': route_to(near_cauldron, GROUND),
+        'drying floor': route_to({(x, z) for x, z in CORE if z < KZ}, F_DRY),
+        'garden': route_to({(x, z) for x in range(GARDEN_X[0] + 1, GARDEN_X[1])
+                            for z in range(GARDEN_CROSS_Z, GARDEN_Z1)}, GROUND),
+        'nether wart': route_to({(x, WART_BED[2] - 1) for x in range(WART_BED[0], WART_BED[1] + 1)}, GROUND),
     }
     return routes, set(prev)
 
 
 def check_flight(w):
-    """Every tread a stair facing the way up (-x), each one a rise of one
-    from the last, HEADROOM clear rows over every tread. Returns the number
-    of treads."""
-    flight = up_flight()
-    for x, y, z in flight:
+    """Every tread a stair facing the next, each one a rise of one from the
+    last and a 4-neighbour of it, each tread against the drum wall or one in
+    at a corner of the circle, HEADROOM clear rows over every tread. Returns
+    the number of treads."""
+    fl = flight()
+    wall = ring(DRUM)
+    for x, y, z, f in fl:
         b = w.get(x, y, z)
-        assert b is not None and b.name.endswith('_stairs') and b.get('facing') == '-x', (x, y, z, b)
+        assert b is not None and b.name.endswith('_stairs') and b.get('facing') == f, (x, y, z, b)
         for dy in range(1, HEADROOM + 1):
-            assert w.get(x, y + dy, z) is None, f'headroom over {(x, y, z)}: {w.get(x, y + dy, z)}'
-    for (xa, ya, _), (xb, yb, _) in zip(flight, flight[1:]):
-        assert (xa - xb, yb - ya) == (1, 1), (xa, ya, xb, yb)
-    return len(flight)
+            assert _free(w, x, y + dy, z), f'headroom over {(x, y, z)}: {w.get(x, y + dy, z)}'
+        near = sum((x + dx, z + dz) in wall for dx in (-1, 0, 1) for dz in (-1, 0, 1))
+        assert near >= 1, f'tread {(x, z)} does not hug the drum wall'
+        assert (x, z) in CORE
+    for (xa, ya, za, _), (xb, yb, zb, _) in zip(fl, fl[1:]):
+        assert abs(xa - xb) + abs(za - zb) == 1 and yb - ya == 1, (xa, ya, za, xb, yb, zb)
+    assert fl[-1][1] + 1 == F_DRY
+    return len(fl)
+
+
+def cone_openings(w):
+    """Flood the air inside the cone (y above the drum top) from the axis,
+    6-connected, treating the cowl's VENT cells as open. Returns the set of
+    cells where the flood leaves the cone's footprint: empty means the cone
+    closes, apart from the vent (reported separately as the second value)."""
+    foot = circle(CONE[0][0])
+    start = (KX, CONE_Y0 + 1, KZ)
+    seen, q, leaks, vents = {start}, deque([start]), set(), set()
+    while q:
+        x, y, z = q.popleft()
+        for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+            n = (x + dx, y + dy, z + dz)
+            if n[1] < CONE_Y0 or n in seen:
+                continue
+            if n in VENT:
+                vents.add(n)
+                continue
+            if w.get(*n) is not None:
+                continue
+            if (n[0], n[2]) not in foot or n[1] > COWL_CAP + VANE_ROWS:
+                leaks.add(n)
+                continue
+            seen.add(n)
+            q.append(n)
+    return leaks, vents
 
 
 if __name__ == '__main__':
     w, info = build()
     print(len(w.blocks), 'blocks;', check_flight(w), 'treads;',
-          {k: len(v) for k, v in info['walk'].items()}, 'steps from the door')
+          {k: len(v) for k, v in info['walk'].items()}, 'steps from the path;', cone_openings(w))

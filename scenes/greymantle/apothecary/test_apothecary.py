@@ -1,13 +1,14 @@
-"""Apothecary checks: the one bed sits right beside the one brewing stand (the
-cleric's job block); a player can walk from the front door behind the counter
-(round its end, not over it), into the cleric's corner, to the hearth, up to
-the loft and out through the back door into the garden (stairs only, no
-jumping); the stair rises one per tread with 3 clear rows over every tread;
-nether wart grows on soul sand, mushrooms on podzol in the shade; there are
-cauldrons (some filled), shelves and ingredient storage; the hanging things
-hang from something; the loft juts out over the stone storey; the roof is
-closed; the glow stays subtle; every block exports to a vanilla block (item
-frames are entities, placed by hand).
+"""Apothecary (oast house) checks: exactly one bed, and exactly one brewing
+stand touching the bed's head (the cleric's job block); a player can walk
+from the path in front of the porch behind the counter, into the cleric's
+alcove, into the kiln stillroom, up the curved stair to the drying floor and
+out through the back door into the garden (stairs only, no jumping); the
+curved stair rises one per tread round the drum wall with 3 clear rows over
+every tread; the cone closes, open only at the cowl's vent; the range has a
+hipped roof (no gable) well below the cone; nether wart grows on soul sand,
+mushrooms on podzol under cover; the hanging things hang from something; the
+glow stays subtle; no timber-frame or plaster look; every block exports to a
+vanilla block (item frames are entities, placed by hand).
 
     python -m unittest scenes/greymantle/apothecary/test_apothecary.py
 """
@@ -30,7 +31,7 @@ def cells(name):
 
 
 class TestApothecary(unittest.TestCase):
-    def test_one_bed_beside_the_brewing_stand(self):
+    def test_one_bed_beside_the_one_brewing_stand(self):
         beds = [p for p, b in W.blocks.items() if b.name.endswith('_bed')]
         self.assertEqual(len(beds), 2)                 # one bed: foot and head
         stands = cells('brewing_stand')
@@ -40,89 +41,118 @@ class TestApothecary(unittest.TestCase):
         self.assertEqual(abs(head[0] - sx) + abs(head[2] - sz), 1)     # touching the bed's head
         self.assertEqual(head[1], sy)
 
-    def test_cleric_corner_is_reachable(self):
-        route = INFO['walk']["cleric's corner"]
-        x, L, z = route[-1]
-        self.assertEqual(L, K.GROUND)
-        self.assertLessEqual(abs(x - K.BREW[0]) + abs(z - K.BREW[1]), 2)
-
-    def test_flight(self):
-        self.assertEqual(K.check_flight(W), K.UP_TREADS)
-        top = max(INFO['up'], key=lambda p: p[1])
-        self.assertEqual(top[1] + 1, K.F_UPPER)
+    def test_cleric_alcove_under_an_arch_with_a_candle(self):
+        for z in K.BED_Z:
+            self.assertTrue(W.get(K.ARCH_X, K.ARCH_Y, z).name.endswith('_stairs'))
+            self.assertEqual(W.get(K.ARCH_X, K.ARCH_Y, z).get('half'), 'top')
+            for y in (K.GROUND, K.GROUND + 1):
+                self.assertIsNone(W.get(K.ARCH_X, y, z))   # the opening under the arch
+        self.assertEqual(W.get(*K.CANDLE).name, 'candle')
 
     def test_routes(self):
         routes = INFO['walk']
-        for name in ('behind the counter', "cleric's corner", 'hearth', 'loft', 'garden'):
+        for name in ('behind the counter', "cleric's corner", 'stillroom', 'drying floor', 'garden',
+                     'nether wart'):
             self.assertIn(name, routes)
-        self.assertEqual(routes['loft'][-1][1], K.F_UPPER)
+        self.assertEqual(routes['drying floor'][-1][1], K.F_DRY)
         for route in routes.values():
-            self.assertEqual(route[0], (K.DOOR_X, K.GROUND, K.Z0 - 1))
+            self.assertEqual(route[0], (K.DOOR_X, K.GROUND, K.PORCH_Z - 2))
             for (x0, l0, z0), (x1, l1, z1) in zip(route, route[1:]):
                 self.assertEqual(abs(x1 - x0) + abs(z1 - z0), 1)
                 self.assertLessEqual(abs(l1 - l0), 1)
                 if l1 > l0:                           # up only onto a stair
                     self.assertTrue(W.get(x1, l0, z1).name.endswith('_stairs'), (x1, l0, z1))
 
-    def test_behind_the_counter_through_the_gap(self):
-        route = INFO['walk']['behind the counter']
-        self.assertIn((K.GAP_X, K.GROUND, K.COUNTER_Z), route)
-        for x in range(K.COUNTER_X[0], K.COUNTER_X[1] + 1):
-            self.assertEqual(W.get(x, K.GROUND, K.COUNTER_Z).name, 'stripped_spruce_log')
+    def test_drying_floor_up_the_curved_stair(self):
+        route = INFO['walk']['drying floor']
+        steps = {(x, z) for x, _, z in route}
+        for x, y, z, _ in INFO['flight']:
+            self.assertIn((x, z), steps)              # the route climbs every tread
+        self.assertIn((K.KILN_DOOR[0], K.GROUND, K.KILN_DOOR[1]), route)   # through the range -> kiln doorway
 
-    def test_garden_through_the_back_door(self):
-        route = INFO['walk']['garden']
-        self.assertIn((K.BACK_DOOR_X, K.GROUND, K.Z1), route)
-        self.assertTrue(W.get(K.BACK_DOOR_X, K.GROUND, K.Z1).name.endswith('_door'))
+    def test_curved_stair(self):
+        self.assertEqual(K.check_flight(W), len(K.STAIR))
+        facings = {f for _, _, _, f in INFO['flight']}
+        self.assertGreaterEqual(len(facings), 2)      # it turns: a curved stair, not a straight flight
+
+    def test_round_drum(self):
+        self.assertEqual(len(K.DRUM), sum(K.DRUM_ROWS))
+        mirror = {(2 * K.KX - x, z) for x, z in K.DRUM}
+        turn = {(K.KX + (z - K.KZ), K.KZ + (x - K.KX)) for x, z in K.DRUM}
+        self.assertEqual(mirror, K.DRUM)
+        self.assertEqual(turn, K.DRUM)                # a true circle: symmetric both ways and under a turn
+        for x, z in K.ring(K.DRUM):
+            self.assertIsNotNone(W.get(x, K.DRUM_TOP, z))
+
+    def test_cone_closes(self):
+        leaks, vents = K.cone_openings(W)
+        self.assertEqual(leaks, set())
+        self.assertEqual(vents, set(K.VENT))          # open only at the cowl's vent
+        self.assertGreater(K.CONE_TOP, K.RIDGE_TOP + 10)   # rises well above the range
+        for (x, y, z) in K.VENT:
+            self.assertEqual(W.get(x, y + 2 - (y - K.COWL_Y), z).name, 'calcite')
+
+    def test_hipped_range_roof(self):
+        for x, z, k in K.hip_cells():
+            if (x, z) in K.DRUM:
+                continue
+            y, kind = K.hip_block(k)
+            b = W.get(x, y, z)
+            self.assertIsNotNone(b, (x, y, z))
+            self.assertTrue(b.name.startswith('deepslate_tile'), b.name)
+        for x in (K.X0, K.X1):                          # no gable: nothing over the end walls above the eave ring
+            for z in range(K.Z0 + 1, K.Z1):
+                if (x, z) in K.DRUM:                    # the kiln drum shares the range's back-east corner
+                    continue
+                for y in range(K.CEIL_Y + 1, K.CEIL_Y + 4):
+                    b = W.get(x, y, z)
+                    self.assertTrue(b is None or b.name.startswith('deepslate_tile'), (x, y, z, b))
+
+    def test_no_timber_frame_or_plaster(self):
+        names = {b.name for b in W.blocks.values()}
+        for name in ('dark_oak_log', 'dark_oak_planks', 'dark_oak_stairs', 'dark_oak_slab'):
+            self.assertNotIn(name, names)
+        calcite = cells('calcite')
+        self.assertTrue(calcite)
+        self.assertTrue(all(y > K.CONE_TOP for _, y, _ in calcite))   # calcite only in the cowl
 
     def test_nether_wart_on_soul_sand(self):
         wart = cells('nether_wart')
-        self.assertGreaterEqual(len(wart), 12)
+        self.assertGreaterEqual(len(wart), 8)
         for x, y, z in wart:
             self.assertEqual(W.get(x, y - 1, z).name, 'soul_sand', (x, y, z))
 
-    def test_garden_plants(self):
-        self.assertGreaterEqual(len(cells('sweet_berry_bush')), 6)
+    def test_mushrooms_covered_on_podzol(self):
         mush = cells('red_mushroom') + cells('brown_mushroom')
-        self.assertGreaterEqual(len(mush), 6)
+        self.assertGreaterEqual(len(mush), 4)
         for x, y, z in mush:
             self.assertEqual(W.get(x, y - 1, z).name, 'podzol')
-            shaded = any(W.get(x, yy, z) is not None for yy in range(y + 1, K.F_UPPER + 1))
-            self.assertTrue(shaded, (x, y, z))         # under the jetty or the pergola
+            covered = any(W.get(x, yy, z) is not None for yy in range(y + 1, y + 4))
+            self.assertTrue(covered, (x, y, z))        # under the cold frame's glass
 
-    def test_brewing_fittings(self):
+    def test_garden_plants(self):
+        self.assertGreaterEqual(len(cells('sweet_berry_bush')), 6)
         cauldrons = [W.get(*p) for p in cells('cauldron')]
-        self.assertGreaterEqual(len(cauldrons), 5)
-        self.assertGreaterEqual(sum(1 for b in cauldrons if b.get('level', 0)), 4)
-        self.assertGreaterEqual(len(cells('bookshelf')), 20)
-        self.assertGreaterEqual(len(cells('barrel')), 12)
-        self.assertGreaterEqual(len(cells('item_frame')), 15)
-        self.assertEqual(W.get(K.X1, K.GROUND, K.HEARTH_Z).name, 'campfire')
-        self.assertEqual(W.get(K.X1, K.GROUND + 1, K.HEARTH_Z).name, 'cauldron')
+        self.assertGreaterEqual(len(cauldrons), 6)     # four round the fire, the drip, the rain cauldron
+        self.assertEqual(W.get(K.RAIN[0], K.GROUND, K.RAIN[1]).name, 'cauldron')
 
-    def test_chimney_clears_the_ridge(self):
-        self.assertGreater(K.CHIMNEY_TOP, K.RIDGE_Y)
-        for y in range(K.GROUND, K.CHIMNEY_TOP + 1):
-            self.assertIsNotNone(W.get(K.CHIMNEY_X, y, K.HEARTH_Z), y)
+    def test_stillroom(self):
+        self.assertEqual(W.get(K.KX, K.GROUND - 1, K.KZ).name, 'campfire')
+        for dx, dz in K.CAULDRONS:
+            self.assertEqual(W.get(K.KX + dx, K.GROUND, K.KZ + dz).name, 'cauldron')
+        self.assertEqual(W.get(K.KX, K.F_DRY - 1, K.KZ).name, 'copper_grate')   # vents up through the floor
+        sx, sz = K.KX + K.STILL[0], K.KZ + K.STILL[1]
+        self.assertEqual(W.get(sx, K.GROUND, sz).name, 'copper_block')
+        self.assertEqual(W.get(sx, K.PIPE_Y, sz - 2).name, 'weathered_cut_copper')   # the pipe outside
+        self.assertEqual(W.get(*K.DRIP).name, 'cauldron')
 
     def test_things_hang_from_something(self):
         for (x, y, z), b in W.blocks.items():
             if b.name.endswith('_hanging_sign') or b.name == 'hanging_roots' or \
                     (b.name.endswith('lantern') and b.get('hanging')):
                 self.assertIsNotNone(W.get(x, y + 1, z), (x, y, z, b.name))
-        self.assertGreaterEqual(len(cells('hanging_roots')), 10)
-
-    def test_jetty(self):
-        for x in range(K.X0, K.X1 + 1):
-            for z in K.UP_Z:
-                self.assertIsNotNone(W.get(x, K.F_UPPER + 1, z), (x, z))
-        for y in (K.GROUND, K.GROUND + 1):             # open under the front jetty
-            self.assertIsNone(W.get(0, y, K.Z0 - 1))
-
-    def test_roof_closed(self):
-        for z in range(K.EAVE_Z0, K.EAVE_Z1 + 1):
-            for x in range(K.X0, K.X1 + 1):
-                self.assertIsNotNone(W.get(x, K.roof_y(z), z), (x, z))
+        self.assertGreaterEqual(len(cells('hanging_roots')), 12)
+        self.assertGreaterEqual(len(cells('cobweb')), 3)
 
     def test_subtle_glow(self):
         lights = [b for b in W.blocks.values() if b.name in LIGHTS]

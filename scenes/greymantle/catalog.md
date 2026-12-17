@@ -974,24 +974,29 @@ ESTIMATE (see `scenes/greymantle/tavern/README.md` and the tagged constants in
 
 ### Apothecary (`scenes/greymantle/apothecary/`)
 
-Not part of the castle. A proposal for a shop and workroom for brewing on flat
+Not part of the castle. A proposal for an oast house for brewing on flat
 ground, greymantle style (castlekit roles, Canvas and parts, the dark
-colourway). Every size is an ESTIMATE (see
-`scenes/greymantle/apothecary/README.md` and the tagged constants in
-`apothecary_kit.py`); the one bed beside the brewing stand is from the issue.
+colourway), designed to read apart from the tavern: a round kiln with a cone
+and a low hipped range instead of a jettied, gabled block. Every size is an
+ESTIMATE (see `scenes/greymantle/apothecary/README.md` and the tagged
+constants in `apothecary_kit.py`); the one bed beside the brewing stand is
+from the issue.
 
 | Item | Value |
 |---|---|
-| Site | flat grass y 63 (walking level y 64, a parameter), x -6..20, z -8..24 |
-| Stone storey | 15 x 11 (x 0..14, z 0..10), y 64..68: cobblestone plinth, stone bricks, deepslate-brick band y 68; spruce floor y 63; shop door x 7, back door x 5 |
-| Shop and counter | shop z 1..3: display ledges with potion frames in the front windows, potion shelves on the west wall, bench; stripped-spruce counter z 4, x 2..9 (gap x 10), shelves x 11..13 facing the shop |
-| Workroom | z 5..9: three cauldrons (water, potion, empty), work table, lectern, shelves, herbs hung from the ceiling, soul lantern; hearth in the east wall (z 6): a potion cauldron on a campfire |
-| Cleric's corner | bed x 1, z 8..9 (head to the back wall), brewing stand x 2, z 9 beside the bed's head (the only one), water cauldron x 3; dark-oak slab canopy y 66 |
-| Loft | jettied 1 out front and back (z -1..11) on dark-oak corbels, y 70..73: dark-oak frame, calcite infill; one open drying loft: hanging herbs, barrels and chests (west), ingredient library with item frames (east), desk, soul lantern, cobwebs |
-| Roof and chimney | 45-degree deepslate-tile gable, ridge along x y 81, eaves at the plate y 74; purple-glass west gable window; stone chimney outside the east wall to y 82, campfire on top y 83 |
-| Stair | z 9: 6 spruce treads up (x 12..7) to the landing x 6 at y 70, ingredient barrels under it; 3 clear rows over every tread |
-| Garden | walled (2 high), x 0..14, z 11..21: nether wart on soul sand x 1..4 z 12..15, flower beds, sweet berries, composters, mushrooms on podzol under the jetty and a slab pergola, potting bench, rain cauldron, soul lantern post, gate x 5 |
-| Files | renders `out/apothecary_*.png`, `apothecary.litematic`, `apothecary.nbt`, `apothecary_viewer.html`, 5194 blocks incl. the ground (plus 23 item frames) |
+| Site | flat grass y 63 (walking level y 64, a parameter), x -5..25, z -9..19 |
+| Shop range | 13 x 7 (x 0..12, z 0..6), one storey y 64..68: cobblestone plinth, rubble mix (cobblestone, stone, andesite, mossy stone bricks, stone bricks), polished-andesite quoins and window surrounds; spruce floor y 63 and ceiling y 69 |
+| Range roof | hipped, deepslate-tile slabs and tiles, half a block up per ring from the eaves (x -1..13, z -1..7, y 69) to the ridge slab (top y 71.5); no gable |
+| Porch | x 3..7, z -3..-1: stone-wall piers, polished-andesite lintels y 67, tile canopy y 68; hanging sign under the front lintel, soul lantern |
+| Shop | display ledges with potion frames in the front windows (x 2..3, 7..8), potion shelves on both end walls, polished-andesite counter z 3, x 4..8 (gap x 9), shelves x 10..11; stores, lectern and herbs behind |
+| Cleric's corner | stone alcove x 1..2, z 4..5, walled off from the shop, open east under an arch of upside-down stairs (x 3, y 66); bed x 1, z 4..5; brewing stand x 2, z 5 touching the bed's head (the only one); candle on a stone bracket y 68 |
+| Kiln drum | 9-wide circle (3-7-7-9-9-9-7-7-3) centred x 16, z 6, y 64..75: stone bricks on a cobblestone plinth, deepslate-brick bands y 69 and 75; open doorway from the range at x 12, z 5; purple-glass oculus on the front face y 71..73 |
+| Stillroom | y 64..68, smooth-stone floor: sunken campfire at the centre ringed by four cauldrons, copper still (copper block, cut-copper cap) piped out through the front wall to a drip cauldron outside, stone corbels round the wall |
+| Drying floor | slats y 69 (spruce trapdoors and slabs in alternate rows), copper grate over the fire; three spruce beams y 75 hung with herb bundles; barrels, chest, cobwebs, soul lantern |
+| Stair | curved, 6 spruce treads round the back-east of the drum wall, y 64..69, barrels under the higher treads; 3 clear rows over every tread |
+| Cone and cowl | y 76..84: an 11-wide eave ring, then circles 9, 7, 5, 3 two rows each (hollow, deepslate tiles and tile stairs); calcite cowl y 85..87, vent to the east; spruce vane y 88..89 |
+| Garden | in the crook, x 0..15, z 7..15, wall 2 high: glass cold frame on the range (mushrooms on podzol), two flower beds, nether wart on soul sand x 1..5 z 13..14, sweet berries, rain cauldron and composter, soul lantern post, paths, gate x 7 |
+| Files | renders `out/apothecary_*.png` (incl. `apothecary_vs_tavern.png`), `apothecary.litematic`, `apothecary.nbt`, `apothecary_viewer.html`, 4,954 blocks incl. the ground (plus 9 item frames) |
 
 ## Not in this round
 
