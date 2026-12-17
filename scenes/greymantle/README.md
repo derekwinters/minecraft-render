@@ -80,8 +80,9 @@ files (where it has them) in its own frame:
   upper storey of five guest rooms, under a steep gable roof with a stone
   chimney (`tavern/`, a proposal; every size an estimate).
 - **Apiary**: a beekeeper's yard on one plot: sixteen beehives (two rows of
-  eight) on carpets over lit campfires under a small open timber shelter
-  with a double-sided tile gable and a walk all round the hives, flower
+  eight) on carpets over lit campfires, the 2 x 8 hive block itself the
+  building, capped by a double-sided tile-stair gable, with a walk all
+  round it, flower
   beds, a spruce fence and gate that run into the lean-to's front corners,
   and a small stone-brick lean-to whose roof is tall at the front
   (`apiary/`, a proposal; no site chosen yet).
