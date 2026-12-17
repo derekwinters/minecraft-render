@@ -11,17 +11,16 @@
 
 The 3D files (Litematica, structure .nbt, viewer) come from apiary_export.py.
 
-The honeycomb building is just the hives: sixteen beehives in a 2 x 8 block
-(two back-to-back rows of eight), each on a yellow carpet laid on a lit
-campfire (the smoke keeps the bees calm when the honey is taken), capped by
-a double-sided deepslate-tile stair gable sitting right on the hives, no
-posts and no overhang. A spruce
+Twelve beehives in two back-to-back rows of six under a small open
+timber shelter (the "honeycomb building") with a low double-sided deepslate-tile gable that covers just
+the hives and the walk round them, each hive on a yellow carpet laid on a lit
+campfire (the smoke keeps the bees calm when the honey is taken). A spruce
 fence closes a 12 x 10 yard, with a gate on the front (north) side between
 two lantern posts; it runs into the two front corners of the beekeeper's
-lean-to and stops there, so the lean-to stands half out of the yard with its
+lean-to (the "apiary shed") and stops there, so the lean-to stands half out of the yard with its
 open front facing in. A dirt path runs in through the gate to the walk round
 the hives (the keeper's walk in front of each row, joined at both gable
-ends, in the open) and on to the lean-to: a small open-fronted stone-brick shed in the
+ends) and on to the lean-to: a small open-fronted stone-brick shed in the
 back-left corner, its spruce roof tall at the open front and falling to the
 back wall, with a water cauldron, barrels, a chest, a honey block on display
 and a bench. Flower beds fill the yard, tall flowers stand in its corners,
@@ -29,8 +28,9 @@ two flowering azaleas flank the gate and a back bed lies outside the fence
 beside the lean-to; the gravel lane is the walk round the outside.
 
 Materials: the greymantle style (light colourway) through castlekit's Style,
-Roles and Canvas, as the watch tower does: stone-brick walls (weathered),
-cobblestone bases, spruce fence and gate, deepslate-tile stairs on the hives.
+Roles and Canvas, as the watch tower does: stone-brick piers and walls
+(weathered), cobblestone bases, dark oak beams, spruce posts, fence and gate,
+deepslate-tile roofs.
 
 Frame (the repo's): x left -> right across the front, y up, z into the build,
 z = 0 the plot's front (north) edge. The plot is x, z 0..15 with the ward's
@@ -64,11 +64,10 @@ honeycomb building itself could be connected to the fence." Our reading: the
 fence and gate come back; the hive shelter shrinks to the hives and the walk
 round them (no overhang, posts off the walk, touching the fence); the fence
 runs into the lean-to's walls and stops, and the yard is smaller than the
-12 x 12 usable area so the lane walks round it. Review (USER): "That's still big I
-asked for the building to be smaller". Our reading: the honeycomb building itself is the
-2 x 8: its whole footprint is the 2 x 8 block of hive columns (x 4..11, z 6..7), with the
-double-sided tile-stair gable set straight on the hives; the shelter posts, beams, hanging
-lanterns and big roof are gone. Everything else is an ESTIMATE.
+12 x 12 usable area so the lane walks round it. Review (USER): "Keep the building.
+Just reduce the hive count by a few." Our reading: the same honeycomb building, two
+back-to-back rows of six hives instead of eight (12 hives), narrowed to match with the
+same structure; the freed cells are flower beds. Everything else is an ESTIMATE.
 """
 import os
 import sys
@@ -94,35 +93,44 @@ CARPET = 'yellow_carpet'                # ESTIMATE (the brief's colour)
 SMOKE_REACH = 5         # RULE: a campfire calms a hive when it is at most 5 blocks below it
 assert HIVE_Y - CAMPFIRE_Y <= SMOKE_REACH, 'the campfire must be within 5 blocks below the hive'
 HIVE_ROW_N = 2          # USER (review: "Maybe 2x8 honeycomb"; our reading): two rows ...
-HIVES_PER_ROW = 8       # USER (... of eight hives each, 16 in all)
-HIVE_X0 = 4             # ESTIMATE: rows run along x, hives x 4..11, centred on the usable
-                        # area's middle (7.5), the walk's ends (x 3, 12) beside them and the
-                        # side fences (x 2, 13) outside those
-HIVE_XS = tuple(range(HIVE_X0, HIVE_X0 + HIVES_PER_ROW))   # COUNT: x 4..11
+HIVES_PER_ROW = 6       # USER ("Just reduce the hive count by a few", from 8): ... of six
+                        # hives each, 12 in all
+HIVE_X0 = (U0 + U1 + 1 - HIVES_PER_ROW) // 2   # COUNT: rows run along x, centred on the usable
+                        # area's middle (7.5): hives x 5..10, the walk's ends (x 4, 11) beside
+                        # them, flower beds (x 3, 12) and the side fences (x 2, 13) outside
+HIVE_XS = tuple(range(HIVE_X0, HIVE_X0 + HIVES_PER_ROW))   # COUNT: x 5..10
 HIVE_ROWS = (('-z', 6), ('+z', 7))      # ESTIMATE: two back-to-back rows: z 6 faces north
                         # (the front beds), z 7 faces south (the back beds) -- entrances outward;
                         # one row further forward than the first proposal (z 7/8) so a path row
-                        # (z 10) stays free between the back walk and the lean-to
+                        # (z 10) stays free between the shelter's back eave and the lean-to
 assert len(HIVE_ROWS) == HIVE_ROW_N
 MID = 7                 # ESTIMATE: the entrance and path line, x 7 (the 12-wide usable area's
                         # middle is 7.5; the hive rows centre on it)
 
-# ---------------------------------------------------------------- hive building (2 x 8)
-# USER reviews: "Maybe 2x8 honeycomb", "I want the building smaller", "That's still big I
-# asked for the building to be smaller". Our reading: the honeycomb (hive) building IS the
-# 2 x 8 block of hive columns, nothing else: no posts, no beams, no roof past the hives.
-BUILDING = (HIVE_XS[0], HIVE_XS[-1], HIVE_ROWS[0][1], HIVE_ROWS[1][1])   # COUNT: footprint
-                        # x 4..11, z 6..7: exactly 2 x 8 (the hive block)
-ROOF = 'gable'          # USER (correction: "the way it was, double sided tile stairs"): a
-                        # double-sided gable of deepslate-tile stairs, ridge along the rows (x)
-ROOF_Y = HIVE_Y + 1     # COUNT: 3, the gable cap sits right on the hives: one stair row over
-                        # z 6 rising south to the ridge, one over z 7 rising north, x 4..11,
-                        # no overhang; the gable ends are the end stairs' profile
-BUILDING_TOP = ROOF_Y   # COUNT: the building's top block row, y 3 (0..3: 4 rows)
+# ---------------------------------------------------------------- shelter (smaller)
+# USER review: "I want the building smaller." The shelter now covers only the hives and
+# the walk round them: no roof overhang past the posts, lower beams and ridge.
 WALK_Z = (HIVE_ROWS[0][1] - 1, HIVE_ROWS[1][1] + 1)   # COUNT: the keeper's walks, z 5 (in
                         # front of the north row) and z 8 (in front of the south row)
-LOOP_END_X = (HIVE_XS[0] - 1, HIVE_XS[-1] + 1)        # COUNT: the walk's ends, x 3 and 12,
-                        # right beside the end hives
+LOOP_END_X = (HIVE_XS[0] - 1, HIVE_XS[-1] + 1)        # COUNT: the walk's ends, x 4 and 11,
+                        # right beside the end hives (under the open gable ends)
+POST_X = LOOP_END_X     # COUNT: posts at x 4 and 11, in line with the walk's ends ...
+POST_Z = (WALK_Z[0] - 1, WALK_Z[1] + 1)               # COUNT: ... on the eave lines z 4 and 9,
+                        # outside the walk ring, so no post stands on a walk
+PIER_H = 1              # ESTIMATE: a stone-brick pier block at the foot of each post (y 0)
+POST_H = 4              # ESTIMATE: pier y 0, spruce posts y 1..3; beam ring on top at y 4
+                        # (y 3 hid the hive fronts behind the front beam in the isos)
+BEAM_Y = POST_H         # COUNT: 4, the dark oak beam ring on the posts (4 clear rows under
+                        # it, at the walk's ends)
+ROOF_X = POST_X         # COUNT: roof x 4..11, no overhang past the end posts (x 3..12 at
+                        # eight hives a row)
+ROOF_Z = POST_Z         # COUNT: roof z 4..9, eaves on the front and back beams
+ROOF = 'gable'          # USER (correction: "the way it was, double sided tile stairs"): a
+                        # double-sided gable of deepslate-tile stairs, ridge along the rows (x)
+ROOF_PITCH = 1          # ESTIMATE: one row up per block: a low gable, ridge along x
+EAVE_Y = BEAM_Y + 1     # COUNT: 5, the eave stairs sit on the beams
+RIDGE_Y = EAVE_Y + (ROOF_Z[1] - ROOF_Z[0] + 1) // 2 - 1   # COUNT: 7, ridge rows z 6 and 7
+LANTERN_XS = (5, 10)    # ESTIMATE: lanterns hung under the ridge over each row at x 5 and 10
 WALK_HEADROOM = 2       # RULE: a player needs 2 free rows to walk through a cell
 
 # ---------------------------------------------------------------- fence and gate
@@ -130,9 +138,8 @@ WALK_HEADROOM = 2       # RULE: a player needs 2 free rows to walk through a cel
 # honeycomb building itself could be connected to the fence." The spruce fence is back; it
 # runs into the lean-to's two front corners and stops, so the lean-to stands half out of the
 # yard (its back and east walls face the outside), its open front facing in.
-FENCE_X = (U0, U1)      # ESTIMATE: fence sides on the usable edge, x 2 and 13; the end
-                        # walks (x 3, 12) run along them, between the fence and the hive block
-                        # (kept apart so the walk goes all round the block)
+FENCE_X = (U0, U1)      # ESTIMATE: fence sides on the usable edge, x 2 and 13; a flower
+                        # bed (x 3, 12) between them and the shelter's end walks and posts
 LEANTO_Z0 = 11          # ESTIMATE (kept): the lean-to's open front line (it spans z 11..13)
 FENCE_Z = (U0, LEANTO_Z0)   # COUNT: front fence z 2; the back fence on the lean-to's front
                         # line z 11, so the fenced yard is 12 x 10, not 12 x 12
@@ -144,9 +151,8 @@ CORNER_LANTERN = (FENCE_X[1], FENCE_Z[1])   # ESTIMATE: a third lantern post on 
                         # back-right corner (x 13, z 11)
 PATH_FRONT = (0, WALK_Z[0])                # ESTIMATE: dirt path x 7 from the lane through the
                         # gate to the front walk
-PATH_BACK_Z = WALK_Z[1] + 2                # ESTIMATE: path along z 10 (a bed row behind the
-                        # back walk) to the lean-to's open front (x 4..7), joined to the back
-                        # walk at x 7
+PATH_BACK_Z = POST_Z[1] + 1                # ESTIMATE: path along z 10 (behind the back posts)
+                        # to the lean-to's open front (x 4..7), joined to the back walk at x 7
 
 # ---------------------------------------------------------------- beekeeper's lean-to
 LEANTO = (U0, 6, LEANTO_Z0, U1)   # ESTIMATE (kept, USER correction: "Keep the shed the
@@ -181,7 +187,9 @@ BEES = ((4, 1, 3), (10, 2, 4), (11, 1, 8), (3, 2, 7), (10, 1, 12))   # view only
 
 ROLES = {'timber_stairs': 'spruce_stairs',      # ESTIMATE: the lean-to roof and the bench
          'timber_fence': 'spruce_fence',        # ESTIMATE: the yard fence and lantern posts
-         'timber_gate': 'spruce_fence_gate'}    # ESTIMATE: the gate
+         'timber_gate': 'spruce_fence_gate',    # ESTIMATE: the gate
+         'post': 'spruce_log',                  # ESTIMATE: shelter posts (the style's timber)
+         'pier': 'stone_bricks'}                # ESTIMATE: shelter pier blocks
 
 # ---------------------------------------------------------------- view
 OUT = 'out'
@@ -196,7 +204,7 @@ ISO_PITCH = 28          # ESTIMATE (view only): a little steeper than the towers
 SECTION_X = MID         # COUNT (view only): the section keeps x >= 7, cut through a middle
                         # hive column of both rows, seen from the left (west)
 PLAN_CUT = LEANTO_BACK_H - 1    # COUNT (view only): the plan is cut at y 2, under the lean-to
-                        # roof and the hive block's gable (the hive tops show)
+                        # roof and the shelter beams (the hive tops show)
 ROSE = {'-z': 'N', '+x': 'E', '+z': 'S', '-x': 'W'}   # the gate faces north (as the export)
 
 
@@ -209,7 +217,7 @@ def roles():
 def ground(c):
     """Grass on the usable area, the ward's gravel lane round it, and the dirt
     path: in from the lane through the gate at x 7, the walk ring round the
-    hive block, out at x 7 and along z 10 to the lean-to."""
+    hives under the shelter, out at x 7 and along z 10 to the lean-to."""
     for x in range(PLOT):
         for z in range(PLOT):
             inside = U0 <= x <= U1 and U0 <= z <= U1
@@ -228,14 +236,14 @@ def ground(c):
 
 
 def loop_cells():
-    """The walk ring's end cells (COUNT): a column at each gable end, x 3
-    and 12, z 5..8, beside the end hives."""
+    """The walk ring's end cells (COUNT): a column at each gable end, x 4
+    and 11, z 5..8, beside the end hives and inside the posts."""
     return [(x, z) for x in LOOP_END_X for z in range(WALK_Z[0], WALK_Z[1] + 1)]
 
 
 def walk_loop():
     """Every cell of the ring round the hives: the keeper's walks (z 5 and
-    z 8, x 4..11) and the end cells."""
+    z 8, x 5..10) and the end cells."""
     return [(x, z) for z in WALK_Z for x in HIVE_XS] + loop_cells()
 
 
@@ -266,7 +274,7 @@ def fence(c):
     P.lantern_post(c, cx, 0, cz, h=LANTERN_POST_H, post='timber_fence')
 
 
-# ---------------------------------------------------------------- hive building
+# ---------------------------------------------------------------- hives and shelter
 def hives(c):
     """Each column (USER): campfire on the walking level, a carpet on the
     campfire, the beehive on the carpet; entrances face outward."""
@@ -280,21 +288,36 @@ def hives(c):
     return cols
 
 
-def gable(c):
-    """The hive block's roof (USER: "double sided tile stairs"): one row of
-    deepslate-tile stairs on each hive row at y 3, back to back, each rising
-    toward the ridge between the rows (z 6 rises south, z 7 rises north),
-    x 4..11; nothing past the 2 x 8 footprint."""
-    x0, x1, z0, z1 = BUILDING
-    for x in range(x0, x1 + 1):
-        c.put(x, ROOF_Y, z0, 'roof_stairs', facing='+z')
-        c.put(x, ROOF_Y, z1, 'roof_stairs', facing='-z')
+def shelter(c):
+    """Four posts (stone-brick pier, spruce logs) on the eave lines at the
+    corners of the walk ring, a dark oak beam ring, a low double-sided
+    deepslate-tile gable roof (ridge along x) on the beams with no overhang,
+    open on every side, and lanterns hung under the ridge over the rows."""
+    for x in POST_X:
+        for z in POST_Z:
+            c.fill(x, 0, z, x, PIER_H - 1, z, 'pier')
+            c.fill(x, PIER_H, z, x, BEAM_Y - 1, z, 'post', axis='y')
+    x0, x1 = POST_X
+    z0, z1 = POST_Z
+    for z in (z0, z1):
+        c.fill(x0, BEAM_Y, z, x1, BEAM_Y, z, 'beam', axis='x')
+    for x in (x0, x1):
+        c.fill(x, BEAM_Y, z0 + 1, x, BEAM_Y, z1 - 1, 'beam', axis='z')
+    rz0, rz1 = ROOF_Z
+    half = (rz1 - rz0 + 1) // 2
+    for i in range(half):
+        y = EAVE_Y + i * ROOF_PITCH
+        for x in range(ROOF_X[0], ROOF_X[1] + 1):
+            c.put(x, y, rz0 + i, 'roof_stairs', facing='+z')
+            c.put(x, y, rz1 - i, 'roof_stairs', facing='-z')
+    for x in LANTERN_XS:
+        for _, z in HIVE_ROWS:
+            c.put(x, RIDGE_Y - 1, z, 'lantern', hanging=True)
 
 
-def building_cells():
-    """The hive building's footprint in plan (COUNT): the 2 x 8 hive block."""
-    x0, x1, z0, z1 = BUILDING
-    return [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)]
+def roof_cells():
+    """The roof's footprint in plan (COUNT)."""
+    return [(x, z) for x in range(ROOF_X[0], ROOF_X[1] + 1) for z in range(ROOF_Z[0], ROOF_Z[1] + 1)]
 
 
 def leanto(c):
@@ -378,7 +401,7 @@ def build(with_bees=True):
     c = Canvas(w, roles=R)
     ground(c)
     cols = hives(c)
-    gable(c)
+    shelter(c)
     lean = leanto(c)
     fence(c)
     flowers = planting(c)
@@ -403,9 +426,8 @@ def note_for(w, info):
     return (f'{len(w)} blocks; one {PLOT} x {PLOT} plot, {U1 - U0 + 1} x '
             f'{U1 - U0 + 1} usable. {len(info["hives"])} hives, each on a {CARPET.replace("_", " ")} '
             f'on a lit campfire (hive {HIVE_Y - CAMPFIRE_Y} above the fire, max {SMOKE_REACH}). '
-            f'Hive stack, "flowers around it", 2 x 8 hives, the gable, the lean-to\'s front-high roof, '
-            f'the hive building no bigger than its 2 x 8 hives and the fence meeting the lean-to: the user; '
-            f'every other size an estimate')
+            f'Hive stack, "flowers around it", 2 x {HIVES_PER_ROW} hives, the gable, the apiary shed\'s front-high roof, '
+            f'the smaller honeycomb building and the fence meeting the shed: the user; every other size an estimate')
 
 
 def hive_label_point(row):
@@ -421,14 +443,14 @@ def main():
     zf = HIVE_ROWS[0][1]
     lx0, lx1, lz0, lz1 = LEANTO
     front = [
-        L(f'Hive building = the 2 x 8 hive block (x {BUILDING[0]}..{BUILDING[1]}, z {BUILDING[2]}..{BUILDING[3]}), '
-          f'no posts', (HIVE_XS[4] + 0.5, ROOF_Y + 0.6, BUILDING[2] + 0.5), 'right'),
-        L(f'Double-sided gable: deepslate-tile stairs on the hives, y={ROOF_Y}',
-          (HIVE_XS[1] + 0.5, ROOF_Y + 0.5, BUILDING[2] + 0.5), 'left'),
+        L(f'Honeycomb building: {HIVE_ROW_N} x {HIVES_PER_ROW} hives under a double-sided deepslate-tile gable, ridge y={RIDGE_Y}',
+          (MID + 0.5, RIDGE_Y + 0.6, ROOF_Z[0] + 1.5), 'right'),
         L(f'{HIVES_PER_ROW} beehives a row, facing outward (front row faces north)',
           (HIVE_XS[-2] + 0.6, HIVE_Y + 0.3, zf), 'right'),
         L(f'Yellow carpet on a lit campfire under every hive (y {CAMPFIRE_Y}..{CARPET_Y})',
           (HIVE_XS[2] + 0.5, 0.3, zf), 'left'),
+        L(f'Posts on the eave lines (stone-brick pier, spruce log), beam ring y={BEAM_Y}',
+          (POST_X[1] + 0.5, 3.0, POST_Z[0]), 'right'),
         L(f'Spruce fence gate (x={GATE_X}), lantern posts either side',
           (GATE_X + 0.5, 0.6, FENCE_Z[0] + 0.5), 'right'),
         L('Spruce fence on the usable edge', (FENCE_X[1] + 0.5, 0.75, FENCE_Z[0] + 2.5), 'right'),
@@ -439,11 +461,11 @@ def main():
     render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/apiary_iso.png',
            style=s, scale=SCALE_ISO, title='Apiary: a beekeeper\'s yard on one 16 x 16 plot (design proposal)',
            note=note, labels=front + [
-               L(f'Beekeeper\'s lean-to (back-left), roof tall at the front (y={leanto_roof_y(lz0)})',
+               L(f'Apiary shed (back-left), roof tall at the front (y={leanto_roof_y(lz0)})',
                  (lx0 + 0.5, leanto_roof_y(lz0) + 1, lz0), 'left'),
                L(f'Walk round the hives: path at both gable ends (x {LOOP_END_X[0]}, {LOOP_END_X[1]})',
-                 (LOOP_END_X[0] + 0.5, 0, WALK_Z[1] + 0.5), 'left'),
-               L(f'Fence runs into the lean-to\'s front corners (x {FENCE_X[0]}, z {LEANTO[2] - 1})',
+                 (LOOP_END_X[0] + 0.5, 0, WALK_Z[0] + 2.5), 'left'),
+               L(f'Fence runs into the apiary shed\'s front corners (x {FENCE_X[0]}, z {LEANTO[2] - 1})',
                  (FENCE_X[0] + 0.5, 0.75, LEANTO[2] - 0.5), 'left'),
                L('Gravel lane (the ward\'s plot border)', (12.5, 0, 0.5), 'right'),
            ])
@@ -454,7 +476,7 @@ def main():
                (HIVE_XS[0] + 0.5, HIVE_Y + 0.5, zf), 'left'),
              L('Flowering azaleas at the entrance', (AZALEAS[0][0] + 0.5, 0.8, AZALEAS[0][1]), 'left'),
              L('Lilac', (3.5, 1.5, 3.5), 'left'), L('Peony', (12.5, 1.5, 3.5), 'right'),
-             L(f'Lean-to behind (x {lx0}..{lx1}): its roof, y={leanto_roof_y(lz0)} at the front, mostly behind the gable',
+             L(f'Apiary shed behind (x {lx0}..{lx1}): its roof, y={leanto_roof_y(lz0)} at the front, mostly behind the gable',
                (lx0 + 0.5, leanto_roof_y(lz0) - 1.5, lz0), 'left')]
     render(w, ortho('front'), f'{OUT}/apiary_front.png', style=s, scale=SCALE_FRONT,
            clip={'y': (-1, None)}, ruler=True, grid=True,
@@ -472,18 +494,17 @@ def rear(w, s, note):
     labels = [
         L(f'Back hive row ({HIVES_PER_ROW}) faces south, to the back beds',
           (HIVE_XS[-3] + 0.5, HIVE_Y + 0.5, zb), 'right'),
-        L('Campfire under each hive, carpet on it', (HIVE_XS[-2] + 0.5, 0.5, zb), 'right'),
-        L(f'Gable on the hives: stairs y={ROOF_Y}, one row each side, no overhang',
-          (MID + 0.5, ROOF_Y + 0.5, BUILDING[3] + 0.5), 'left'),
-        L(f'Lean-to roof: y={leanto_roof_y(lz0)} at the open front, falls to y={leanto_roof_y(lz1)} '
+        L('Campfire under each hive, carpet on it', (HIVE_XS[2] + 0.5, 0.5, zb), 'right'),
+        L(f'Honeycomb building: double-sided deepslate-tile gable, eaves y={EAVE_Y}, ridge y={RIDGE_Y}', (MID + 0.5, RIDGE_Y + 0.5, ROOF_Z[1] - 1.5), 'left'),
+        L(f'Apiary shed roof: y={leanto_roof_y(lz0)} at the open front, falls to y={leanto_roof_y(lz1)} '
           f'at the back wall', (lx0 + 2.5, leanto_roof_y(lz1) + 0.9, lz1 + 0.5), 'right'),
         L('Lantern post on the fence\'s back-right corner', (CORNER_LANTERN[0] + 0.5, LANTERN_POST_H + 0.4,
                                                               CORNER_LANTERN[1] + 0.5), 'right'),
-        L(f'Walk round the hive block, east end: path x={LOOP_END_X[1]}',
+        L(f'Walk round the hives, east end: path x={LOOP_END_X[1]} under the open gable end',
           (LOOP_END_X[1] + 0.5, 0, WALK_Z[1] + 0.5), 'left'),
-        L('Gable end: the end stairs\' profile, inside the 2 x 8',
-          (BUILDING[1] + 1, ROOF_Y + 0.5, BUILDING[2] + 1), 'left'),
-        L(f'Back fence z={FENCE_Z[1]} meets the lean-to\'s east wall',
+        L('Gable end open: the roof on a dark oak beam ring, no overhang',
+          (ROOF_X[1] + 1, BEAM_Y + 0.5, POST_Z[0] + 2.5), 'left'),
+        L(f'Back fence z={FENCE_Z[1]} meets the apiary shed\'s east wall',
           (LEANTO[1] + 1.5, 0.75, FENCE_Z[1] + 0.5), 'right'),
         L('Back bed outside the fence, off the lane', (BACK_BED[0] + 2.5, 0.3, BACK_BED[3] + 0.5), 'right'),
     ]
@@ -530,16 +551,18 @@ def plan(w, s, info):
     fz, bz = HIVE_ROWS[0][1], HIVE_ROWS[1][1]
     yx0, yx1, yz0, yz1 = YARD
     render(w, ortho('top'), f'{OUT}/apiary_plan.png', clip={'y': (None, cut)}, scale=SCALE_PLAN,
-           title=f'Apiary: plan (cut at y={cut}, under the gable on the hives)',
+           title=f'Apiary: plan (cut at y={cut}, under the honeycomb building\'s roof)',
            note=(f'Front (gate, north) at the bottom. Plot x, z 0..{PLOT - 1}: gravel lane '
                  f'0..{LANE - 1} and {U1 + 1}..{PLOT - 1}, usable {U0}..{U1}; fenced yard x '
-                 f'{FENCE_X[0]}..{FENCE_X[1]}, z {FENCE_Z[0]}..{FENCE_Z[1]}. Hive building (gable not '
-                 f'shown) x {BUILDING[0]}..{BUILDING[1]}, z {BUILDING[2]}..{BUILDING[3]}, 2 x 8. Flowers drawn flat as icons '
+                 f'{FENCE_X[0]}..{FENCE_X[1]}, z {FENCE_Z[0]}..{FENCE_Z[1]}. Roof (not shown) x '
+                 f'{ROOF_X[0]}..{ROOF_X[1]}, z {ROOF_Z[0]}..{ROOF_Z[1]}. Flowers drawn flat as icons '
                  f'(tall ones by colour); no bees. Blue dashes: the walk round the hives'),
            guides=loop_guides(),
            labels=[
                L(f'Front hive row, z={fz}: {HIVES_PER_ROW} hives facing north', (HIVE_XS[0] + 0.5, HIVE_Y + 1, fz + 0.5), 'left'),
                L(f'Back hive row, z={bz}: {HIVES_PER_ROW} hives facing south', (HIVE_XS[-1] + 0.5, HIVE_Y + 1, bz + 0.5), 'right'),
+               L(f'Honeycomb building posts x {POST_X[0]}, {POST_X[1]} / z {POST_Z[0]}, {POST_Z[1]} (off the walk)',
+                 (POST_X[1] + 0.5, cut, POST_Z[0] + 0.5), 'right'),
                L(f'Keeper\'s walk z={WALK_Z[1]} (dirt path)', (HIVE_XS[-2] + 0.5, 0, WALK_Z[1] + 0.5), 'right'),
                L(f'Spruce fence gate x={GATE_X}: path in from the lane',
                  (GATE_X + 0.5, 0.5, FENCE_Z[0] + 0.5), 'left'),
@@ -549,16 +572,16 @@ def plan(w, s, info):
                L('Peony (tall)', (yx1 + 0.5, 0.1, yz0 + 0.5), 'right'),
                L('Rose bush (tall)', (yx1 + 0.5, 0.1, yz1 + 0.5), 'right'),
                L(f'Flower beds inside the fence: all {len(FLOWERS)} kinds, in pairs',
-                 (5.5, 0.1, WALK_Z[0] - 0.5), 'left'),
+                 (5.5, 0.1, POST_Z[0] + 0.5), 'left'),
                L(f'Back bed outside the fence (x {BACK_BED[0]}..{BACK_BED[1]}, z {BACK_BED[2]}..{BACK_BED[3]})',
                  (BACK_BED[0] + 3.5, 0.1, BACK_BED[3] + 0.5), 'right'),
-               L(f'Back fence z={FENCE_Z[1]} runs into the lean-to\'s east wall',
+               L(f'Back fence z={FENCE_Z[1]} runs into the apiary shed\'s east wall',
                  (LEANTO[1] + 1.5, 0.5, FENCE_Z[1] + 0.5), 'right'),
-               L(f'West fence x={FENCE_X[0]} runs into the lean-to\'s west wall',
+               L(f'West fence x={FENCE_X[0]} runs into the apiary shed\'s west wall',
                  (FENCE_X[0] + 0.5, 0.5, LEANTO[2] - 1.5), 'left'),
-               L('Lean-to: water cauldron, chest, barrels, honey block, bench',
+               L('Apiary shed: water cauldron, chest, barrels, honey block, bench',
                  (lean['chest'][0] + 0.5, 1, lean['chest'][1] + 0.5), 'left'),
-               L(f'Path to the lean-to along z={PATH_BACK_Z}', (MID - 0.5, 0, PATH_BACK_Z + 0.5), 'right'),
+               L(f'Path to the apiary shed along z={PATH_BACK_Z}', (MID - 0.5, 0, PATH_BACK_Z + 0.5), 'right'),
                L(f'Walk round the hives, east end: x={LOOP_END_X[1]}, z {WALK_Z[0]}..{WALK_Z[1]}',
                  (LOOP_END_X[1] + 0.5, 0, 6.5), 'right'),
                L(f'Walk round the hives, west end: x={LOOP_END_X[0]}, z {WALK_Z[0]}..{WALK_Z[1]}',
@@ -581,17 +604,17 @@ def section(s):
           (x, 1.4, fz - 0.15), 'right'),
         L('Back-row hive, entrance south', (x, HIVE_Y + 0.5, bz + 0.5), 'left'),
         L('Campfire and carpet under it', (x, 0.5, bz + 0.5), 'left'),
-        L(f'Roof y={ROOF_Y}: deepslate-tile stair on the hive, rising to the ridge',
-          (x, ROOF_Y + 0.5, fz + 0.5), 'right'),
-        L('Its twin on the back hive: the double-sided gable', (x, ROOF_Y + 0.5, bz + 0.5), 'left'),
-        L(f'Front walk z={WALK_Z[0]}: open sky, hive entrance clear', (x, 0, WALK_Z[0] + 0.5), 'right'),
-        L(f'Back walk z={WALK_Z[1]}', (x, 0, WALK_Z[1] + 0.5), 'left'),
+        L(f'Dark oak beam y={BEAM_Y} on the back posts (z={POST_Z[1]})',
+          (x, BEAM_Y + 0.5, POST_Z[1] + 0.5), 'left'),
+        L(f'Roof: deepslate-tile stairs, eaves y={EAVE_Y}, ridge y={RIDGE_Y}',
+          (x, RIDGE_Y + 0.5, ROOF_Z[0] + 2.5), 'right'),
+        L('Lantern hung under the ridge', (x, RIDGE_Y - 0.5, bz + 0.5), 'left'),
+        L(f'Keeper\'s walk: roof y={EAVE_Y + 1} over it, {EAVE_Y + 1} clear rows', (x, 0, WALK_Z[0] + 0.5), 'right'),
     ]
     note = (f'Section at x={x} (a middle hive column of both rows), seen from the west; north '
             f'(the entrance) on the right. Each column (user): campfire y {CAMPFIRE_Y}, carpet y '
-            f'{CARPET_Y}, hive y {HIVE_Y}, roof stair y {ROOF_Y}: the whole building is {BUILDING_TOP + 1} '
-            f'rows tall and 2 deep. Heights above the walking level (world Y 93)')
-    zr = (WALK_Z[0] - 1, WALK_Z[1] + 1)
+            f'{CARPET_Y}, hive y {HIVE_Y}. Heights above the walking level (world Y 93)')
+    zr = (ROOF_Z[0] - 1, ROOF_Z[1] + 1)
     guides = [((x, 0, fz - 0.15), (x, HIVE_Y, fz - 0.15), (190, 60, 40))]   # the measured rise
     render(w, ortho('left'), f'{OUT}/apiary_section.png', style=s, scale=SCALE_SECTION,
            clip={'x': (x, None), 'z': zr, 'y': (-1, None)}, ruler=True, grid=True,
@@ -617,12 +640,12 @@ def cutaway(s, info):
         L('Path from the hives', (MID + 0.5, 0, PATH_BACK_Z + 0.5), 'right'),
         L(f'Back fence (z={FENCE_Z[1]}) runs into the east wall', (x1 + 1.5, 0.75, z0 + 0.5), 'right'),
     ]
-    note = (f'Cutaway: the lean-to (x {x0}..{x1}, z {z0}..{z1}) with its roof (y {leanto_roof_y(z0)} at '
+    note = (f'Cutaway: the apiary shed (x {x0}..{x1}, z {z0}..{z1}) with its roof (y {leanto_roof_y(z0)} at '
             f'the open front, y {leanto_roof_y(z1)} over the back wall) cut off at '
             f'y {LEANTO_BACK_H - 1} and its west wall (x {x0}) cut away, from the front-left')
     render(w, iso('front-left', yaw=ISO_YAW, pitch=40), f'{OUT}/apiary_cutaway.png',
            clip={'x': (x0 + 1, MID + 1), 'z': (z0 - 1, z1 + 1), 'y': (-1, LEANTO_BACK_H - 1)},
-           style=s, scale=SCALE_CUT, title='Apiary: cutaway, the beekeeper\'s lean-to',
+           style=s, scale=SCALE_CUT, title='Apiary: cutaway, the apiary shed (the beekeeper\'s lean-to)',
            note=note, labels=labels)
 
 

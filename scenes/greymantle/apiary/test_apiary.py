@@ -1,16 +1,17 @@
 """Apiary checks: every hive column is campfire, carpet, hive (USER) with the
-hive within the campfire's reach; 16 hives in two back-to-back rows of 8
-(USER: "2x8"); the hive building is exactly the 2 x 8 hive block (USER:
-"That's still big I asked for the building to be smaller"): every block of
-it inside x 4..11, z 6..7, y 0..3, no posts, beams or roof past it; its cap
-is a symmetric double-sided tile-stair gable (USER) on every hive; the hive
-entrances face outward with clear air and a walk cell in front; flowers fill the
+hive within the campfire's reach; 12 hives in two back-to-back rows of 6
+(USER: "2x8", then "Just reduce the hive count by a few"); the hive entrances face outward with a walkable cell under
+the roof in front; the shelter roof is a symmetric double-sided gable (USER)
+over every hive, smaller than before (USER: "I want the building smaller")
+and narrower than at eight a row (USER: "Keep the building"; the same
+structure): no overhang past the end posts and no post on the walk; the
+cells freed by the two hives a row are flower beds; flowers fill the
 yard; tall flowers have both halves; the lean-to keeps its spot (x 2..6,
 z 11..13) and fittings, with an open front and its roof higher at the front
 than the back (USER); the spruce fence is back (USER: "I liked the fence")
 with a gate on the front, runs into the lean-to's walls and does not go
 round it (USER: "Have the fence hit the shed, not surround it"), and with
-the lean-to closes the yard; a walk round the hive block inside the fence
+the lean-to closes the yard; a walk round the hive shelter inside the fence
 (from the front walk the back walk is reachable by the west end and by the
 east end) and a walk round the outside of the fence from the lane; the plot
 keeps the ward's lane; the glow stays subtle; every block exports to a
@@ -81,7 +82,7 @@ def reach(start, ok, banned=()):
 
 class TestApiary(unittest.TestCase):
     def test_hive_stack(self):
-        self.assertEqual(len(INFO['hives']), 16)
+        self.assertEqual(len(INFO['hives']), 12)
         for x, z, facing in INFO['hives']:
             self.assertEqual(name(x, K.CAMPFIRE_Y, z), 'campfire')
             self.assertEqual(name(x, K.CARPET_Y, z), 'yellow_carpet')
@@ -90,19 +91,20 @@ class TestApiary(unittest.TestCase):
             self.assertLessEqual(K.HIVE_Y - K.CAMPFIRE_Y, K.SMOKE_REACH)
             self.assertTrue(W.get(x, K.CAMPFIRE_Y, z).get('lit', True))
 
-    def test_two_rows_of_eight(self):
+    def test_two_rows_of_six(self):
         rows = {}
         for x, z, facing in INFO['hives']:
             rows.setdefault((z, facing), []).append(x)
         self.assertEqual(len(rows), 2)
         for xs in rows.values():
-            self.assertEqual(sorted(xs), list(range(xs[0], xs[0] + 8)))
+            self.assertEqual(sorted(xs), list(range(xs[0], xs[0] + 6)))
+            self.assertEqual(sorted(xs), list(range(5, 11)), 'hives x 5..10, centred on x 7.5')
         (za, fa), (zb, fb) = sorted(rows)
         self.assertEqual((zb - za, fa, fb), (1, '-z', '+z'), 'back-to-back, facing outward')
         for p, b in W.items():
             if b.name == 'beehive':
                 self.assertEqual(name(p[0], K.CAMPFIRE_Y, p[2]), 'campfire', 'every hive calmed')
-        self.assertEqual(sum(b.name == 'beehive' for b in W.blocks.values()), 16)
+        self.assertEqual(sum(b.name == 'beehive' for b in W.blocks.values()), 12)
 
     def test_hives_face_outward_onto_the_walk(self):
         mid = (K.HIVE_ROWS[0][1] + K.HIVE_ROWS[1][1]) / 2
@@ -110,45 +112,51 @@ class TestApiary(unittest.TestCase):
             self.assertEqual(W.get(x, K.HIVE_Y, z).get('facing'), facing)
             dz = OUT[facing]
             self.assertGreater((z + dz - mid) * dz, 0, 'entrance must face away from the other row')
-            for y in range(0, K.HIVE_Y + 2):             # open air in front, entrance clear
+            for y in range(0, K.BEAM_Y):                 # the cell in front is open to walk in
                 self.assertIsNone(name(x, y, z + dz), (x, y, z + dz))
             self.assertEqual(name(x, -1, z + dz), 'dirt_path')
 
-    def test_building_is_the_2x8_hive_block(self):
-        x0, x1, z0, z1 = K.BUILDING
-        self.assertEqual((x1 - x0 + 1, z1 - z0 + 1), (8, 2))
-        self.assertEqual(set(K.building_cells()), {(x, z) for x, z, _ in INFO['hives']})
-        outside = ('spruce_fence', 'spruce_fence_gate', 'lantern')   # the yard's own blocks
-        lx0, lx1, lz0, lz1 = K.LEANTO
-        for (x, y, z), b in W.items():
-            if y < 0 or b.name in K.FLOWERS or b.name in K.TALL_FLOWERS.values():
-                continue
-            if b.name in outside or b.name == 'flowering_azalea':
-                continue
-            if lx0 <= x <= lx1 and lz0 <= z <= lz1:      # the lean-to
-                continue
-            self.assertTrue(x0 <= x <= x1 and z0 <= z <= z1 and 0 <= y <= K.BUILDING_TOP,
-                            ((x, y, z), b.name))
-        for x in range(x0, x1 + 1):                      # every cell of the block is full
-            for z in range(z0, z1 + 1):
-                for y in range(0, K.BUILDING_TOP + 1):
-                    self.assertIsNotNone(W.get(x, y, z), (x, y, z))
-        names = {b.name for b in W.blocks.values()}
-        for gone in ('spruce_log', 'dark_oak_log', 'stripped_dark_oak_log'):
-            self.assertNotIn(gone, names, 'no posts or beams')
+    def test_gable_roof_is_symmetric(self):
+        z0, z1 = K.ROOF_Z
+        for x in range(K.ROOF_X[0], K.ROOF_X[1] + 1):
+            for i in range((z1 - z0 + 1) // 2):
+                y = K.EAVE_Y + i
+                a, b = W.get(x, y, z0 + i), W.get(x, y, z1 - i)
+                self.assertEqual((a.name, b.name), ('deepslate_tile_stairs',) * 2, (x, y))
+                self.assertEqual((a.get('facing'), b.get('facing')), ('+z', '-z'), 'two sides')
+        self.assertEqual(K.RIDGE_Y, K.EAVE_Y + 2)
 
-    def test_gable_cap_is_symmetric(self):
-        x0, x1, z0, z1 = K.BUILDING
-        roof = {(x, y, z) for (x, y, z), b in W.items() if b.name == 'deepslate_tile_stairs'}
-        self.assertEqual(roof, {(x, K.ROOF_Y, z) for x in range(x0, x1 + 1) for z in (z0, z1)})
-        for x in range(x0, x1 + 1):
-            a, b = W.get(x, K.ROOF_Y, z0), W.get(x, K.ROOF_Y, z1)
-            self.assertEqual((a.get('facing'), b.get('facing')), ('+z', '-z'),
-                             'each side rises to the ridge between the rows')
-            self.assertEqual((a.get('half', 'bottom'), b.get('half', 'bottom')), ('bottom', 'bottom'))
-        self.assertEqual(K.ROOF_Y, K.HIVE_Y + 1, 'the cap sits right on the hives')
+    def test_shelter_is_smaller(self):
+        before = 12 * 6                                  # roof x 2..13, z 4..9 (6a49421)
+        at_eight = 10 * 6                                # roof x 3..12, z 4..9 (85f2431)
+        roof = {(x, z) for (x, y, z), b in W.items() if b.name == 'deepslate_tile_stairs'}
+        self.assertEqual(roof, set(K.roof_cells()))
+        self.assertLess(len(roof), before)
+        self.assertLess(len(roof), at_eight)
+        self.assertEqual(len(roof), 8 * 6)
+        self.assertEqual((K.ROOF_X, K.ROOF_Z), ((4, 11), (4, 9)))
+        self.assertEqual(K.POST_X, (K.HIVE_XS[0] - 1, K.HIVE_XS[-1] + 1), 'posts beside the end hives')
+        self.assertEqual(K.LOOP_END_X, K.POST_X, 'end walks in line with the posts')
+        self.assertEqual((K.EAVE_Y, K.RIDGE_Y, K.BEAM_Y), (5, 7, 4), 'same heights')
+        for x in (K.ROOF_X[0] - 1, K.ROOF_X[1] + 1):     # freed cells between the posts and
+            for z in range(K.ROOF_Z[0], K.ROOF_Z[1] + 1):   # the side fences: flower beds
+                self.assertIn(name(x, 0, z), K.FLOWERS, (x, z))
+        self.assertGreater(K.ROOF_X[0], K.U0)
+        self.assertLess(K.ROOF_X[1], K.U1)
+        self.assertEqual(K.ROOF_X, K.POST_X, 'no overhang past the end posts')
+        ring = set(K.walk_loop())
+        for x in K.POST_X:
+            for z in K.POST_Z:
+                self.assertEqual(name(x, 1, z), 'spruce_log')
+                self.assertNotIn((x, z), ring, 'no post on the walk')
 
-    def test_flowers_round_the_hives(self):
+    def test_roof_covers_the_hives(self):
+        for x, z, _ in INFO['hives']:
+            above = [y for y in range(K.HIVE_Y + 1, K.RIDGE_Y + 1)
+                     if name(x, y, z) and name(x, y, z).endswith('_stairs')]
+            self.assertTrue(above, (x, z))
+
+    def test_flowers_round_the_shelter(self):
         self.assertGreater(INFO['flowers'], 30)
         kinds = {name(x, 0, z) for x in range(K.U0, K.U1 + 1) for z in range(K.U0, K.U1 + 1)}
         for f in K.FLOWERS:
@@ -184,11 +192,11 @@ class TestApiary(unittest.TestCase):
         free = [x for x in range(x0 + 1, x1) if name(x, 0, z0) is None and name(x, 1, z0) is None]
         self.assertTrue(free, 'the lean-to needs an open way in at the front')
 
-    def test_walk_loop_round_the_hive_block(self):
+    def test_walk_loop_round_the_shelter(self):
         loop = K.walk_loop()
         for x, z in loop:
             self.assertTrue(path_cell(x, z), (x, z))
-            for y in range(K.BUILDING_TOP + 2):          # open sky over the walk
+            for y in range(K.BEAM_Y):                    # headroom up to the beams
                 self.assertIsNone(name(x, y, z), (x, y, z))
         front = (K.GATE_X, K.WALK_Z[0])
         back = (K.GATE_X, K.WALK_Z[1])

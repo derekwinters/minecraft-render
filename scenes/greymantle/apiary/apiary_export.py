@@ -50,14 +50,14 @@ def main(out='out/apiary_3d'):
     title = 'Apiary'
     note = (f'{title}: a beekeeper\'s yard in the greymantle style on one {K.PLOT} x {K.PLOT} plot: '
             f'{len(info["hives"])} beehives in two back-to-back rows of {K.HIVES_PER_ROW}, each on a '
-            f'yellow carpet on a lit campfire, the 2 x 8 block capped by a double-sided '
-            f'deepslate-tile stair gable (the whole hive building) and a dirt-path walk all round it; a spruce fence with a gate '
-            f'that runs into the lean-to\'s front corners; flower beds, tall flowers and flowering '
-            f'azaleas; a beekeeper\'s lean-to with its roof tall at the open front. No site chosen yet: '
+            f'yellow carpet on a lit campfire, under a small open timber honeycomb building with a double-sided '
+            f'deepslate-tile gable and a dirt-path walk all round the hives; a spruce fence with a gate '
+            f'that runs into the apiary shed\'s front corners; flower beds, tall flowers and flowering '
+            f'azaleas; an apiary shed (the beekeeper\'s lean-to) with its roof tall at the open front. No site chosen yet: '
             f'PLOT FRAME, X, Z from the plot\'s north-west corner, '
             f'entrance to the north. Walking level Y {WALK_Y}. '
-            'Hive stack, flowers, 2 x 8 hives, the gable, the lean-to\'s front-high roof, the hive building no bigger than its 2 x 8 hives and '
-            'the fence meeting the lean-to: the user; '
+            f'Hive stack, flowers, 2 x {K.HIVES_PER_ROW} hives, the gable, the apiary shed\'s front-high roof, '
+            'the smaller honeycomb building and the fence meeting the shed: the user; '
             'every other size an estimate.')
     res = export(w, os.path.join(out, 'apiary'), FORMATS,
                  placement=Placement(offset=(PLOT_CORNER[0], WALK_Y, PLOT_CORNER[1])),
