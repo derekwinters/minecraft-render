@@ -3,14 +3,14 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, tavern, bridges), each standalone design with its
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, tavern, apothecary, bridges), each standalone design with its
 # kit code and README in its own subfolder.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the tavern, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the tavern, the apothecary, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -615,6 +615,35 @@ exports = [
   "out/tavern/tavern_placement.txt",
 ]
 readme = "tavern/README.md"
+
+# The apothecary: a standalone shop and workroom for brewing in the greymantle style, with
+# the cleric's bed beside the brewing stand and a walled herb garden. apothecary.py renders
+# every view; export_apothecary.py writes the 3D files. Every size is an estimate.
+[[module]]
+id = "apothecary"
+title = "Apothecary"
+summary = "A shop and workroom for brewing: a grey stone ground storey (15 x 11, the dark colourway) with the shop and its potion shelves, a counter, and the workroom behind it with three cauldrons, a lectern and a cauldron simmering in the east-wall hearth; the resident cleric's bed in a low-canopied nook right beside the brewing stand, their job block; a jettied timber-and-plaster drying loft of hanging herbs, stores and an ingredient library under a steep deepslate-tile gable roof; and a walled herb garden behind with nether wart on soul sand, flower beds, berry bushes and mushrooms in the shade. Soul lanterns, cobwebs, amethyst and a purple-glass gable window give it a slightly eerie air."
+scene = ["apothecary/apothecary.py", "apothecary/export_apothecary.py"]
+outputs = [
+  { glob = "out/apothecary_iso_front.png", caption = "From the front (front-left): the shop front with its display windows, soul lantern and hanging sign, the jetty, the timber-and-plaster loft, the purple-glass gable window, the chimney" },
+  { glob = "out/apothecary_iso_rear.png", caption = "From the back (back-right): the walled herb garden (nether wart, flower beds, berries, the shaded mushroom corner), the back door, the chimney on the east wall" },
+  { glob = "out/apothecary_front.png", caption = "Front elevation, in-game Y" },
+  { glob = "out/apothecary_plan_ground.png", caption = "Ground floor plan: shop, counter and shelves, workroom with cauldrons, lectern and hearth, the cleric's bed beside the brewing stand, the stair over the ingredient barrels" },
+  { glob = "out/apothecary_plan_upper.png", caption = "Loft plan: barrels and chests, the ingredient library, the writing desk, the stairwell opening" },
+  { glob = "out/apothecary_plan_garden.png", caption = "Garden plan: nether wart on soul sand, flower beds, berry bushes, composters, mushrooms on podzol, potting bench, paths and gate (plants drawn as flat colours)" },
+  { glob = "out/apothecary_cutaway_ground.png", caption = "The shop and workroom in 3D, front and west walls and the loft taken away" },
+  { glob = "out/apothecary_cutaway_cleric.png", caption = "Close view of the cleric's corner: the bed under its dark-oak canopy, the brewing stand beside its head, the water cauldron" },
+  { glob = "out/apothecary_cutaway_upper.png", caption = "The drying loft in 3D: herbs hung from the ceiling, stores, ingredient library, desk, soul lantern, cobwebs" },
+  { glob = "out/apothecary_section.png", caption = "Section at x 1, looking east: the cleric's bed and the brewing stand behind it, the loft, the roof, and the garden with its nether wart and berries" },
+]
+hero = "apothecary_iso_front.png"
+exports = [
+  "out/apothecary/apothecary.litematic",
+  "out/apothecary/apothecary.nbt",
+  "out/apothecary/apothecary_viewer.html",
+  "out/apothecary/apothecary_placement.txt",
+]
+readme = "apothecary/README.md"
 
 # ------------------------------------------------------------------ bridges (concepts, renders only)
 # One module per bridge design. The short and the

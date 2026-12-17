@@ -72,6 +72,12 @@ files (where it has them) in its own frame:
   taproom, hearth and bar over a barrel cellar, and a jettied timber-and-plaster
   upper storey of five guest rooms, under a steep gable roof with a stone
   chimney (`tavern/`, a proposal; every size an estimate).
+- **Apothecary**: a shop and workroom for brewing: a stone ground storey with the
+  shop, counter and workroom (cauldrons, a simmering hearth), the resident
+  cleric's bed right beside the brewing stand, a jettied timber-and-plaster
+  drying loft, and a walled herb garden behind with nether wart, flowers,
+  berries and mushrooms (`apothecary/`, a proposal, the dark colourway; every
+  size an estimate).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak

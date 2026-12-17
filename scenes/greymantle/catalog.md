@@ -953,6 +953,27 @@ ESTIMATE (see `scenes/greymantle/tavern/README.md` and the tagged constants in
 | Entrance | lantern hung under the jetty over the door, spruce hanging sign on a fence arm (x 7), lantern posts at the path |
 | Files | renders `out/tavern_*.png`, `tavern.litematic`, `tavern.nbt`, `tavern_viewer.html`, 8365 blocks incl. the ground |
 
+### Apothecary (`scenes/greymantle/apothecary/`)
+
+Not part of the castle. A proposal for a shop and workroom for brewing on flat
+ground, greymantle style (castlekit roles, Canvas and parts, the dark
+colourway). Every size is an ESTIMATE (see
+`scenes/greymantle/apothecary/README.md` and the tagged constants in
+`apothecary_kit.py`); the one bed beside the brewing stand is from the issue.
+
+| Item | Value |
+|---|---|
+| Site | flat grass y 63 (walking level y 64, a parameter), x -6..20, z -8..24 |
+| Stone storey | 15 x 11 (x 0..14, z 0..10), y 64..68: cobblestone plinth, stone bricks, deepslate-brick band y 68; spruce floor y 63; shop door x 7, back door x 5 |
+| Shop and counter | shop z 1..3: display ledges with potion frames in the front windows, potion shelves on the west wall, bench; stripped-spruce counter z 4, x 2..9 (gap x 10), shelves x 11..13 facing the shop |
+| Workroom | z 5..9: three cauldrons (water, potion, empty), work table, lectern, shelves, herbs hung from the ceiling, soul lantern; hearth in the east wall (z 6): a potion cauldron on a campfire |
+| Cleric's corner | bed x 1, z 8..9 (head to the back wall), brewing stand x 2, z 9 beside the bed's head (the only one), water cauldron x 3; dark-oak slab canopy y 66 |
+| Loft | jettied 1 out front and back (z -1..11) on dark-oak corbels, y 70..73: dark-oak frame, calcite infill; one open drying loft: hanging herbs, barrels and chests (west), ingredient library with item frames (east), desk, soul lantern, cobwebs |
+| Roof and chimney | 45-degree deepslate-tile gable, ridge along x y 81, eaves at the plate y 74; purple-glass west gable window; stone chimney outside the east wall to y 82, campfire on top y 83 |
+| Stair | z 9: 6 spruce treads up (x 12..7) to the landing x 6 at y 70, ingredient barrels under it; 3 clear rows over every tread |
+| Garden | walled (2 high), x 0..14, z 11..21: nether wart on soul sand x 1..4 z 12..15, flower beds, sweet berries, composters, mushrooms on podzol under the jetty and a slab pergola, potting bench, rain cauldron, soul lantern post, gate x 5 |
+| Files | renders `out/apothecary_*.png`, `apothecary.litematic`, `apothecary.nbt`, `apothecary_viewer.html`, 5194 blocks incl. the ground (plus 23 item frames) |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are
