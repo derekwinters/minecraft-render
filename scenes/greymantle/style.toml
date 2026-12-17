@@ -3,14 +3,14 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, bridges), each standalone design with its
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, bridges), each standalone design with its
 # kit code and README in its own subfolder.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -615,6 +615,34 @@ exports = [
   "out/nether_portal_3d/nether_portal_placement.txt",
 ]
 readme = "nether-portal/README.md"
+
+# The tavern: a standalone drinking and lodging house in the greymantle style. tavern.py
+# renders every view; export_tavern.py writes the 3D files. Every size is an estimate.
+[[module]]
+id = "tavern"
+title = "Tavern"
+summary = "A drinking and lodging house: a grey stone ground storey (17 x 11) with the taproom, a hearth in the west wall and a long bar with barrels and brewing stands behind it, a barrel cellar below, and a jettied timber-and-plaster upper storey of five guest rooms off a corridor, under a steep deepslate-tile gable roof with a stone chimney; a hanging sign and a lantern at the door. One straight stair goes up and one down, sharing a strip along the back wall."
+scene = ["tavern/tavern.py", "tavern/export_tavern.py"]
+outputs = [
+  { glob = "out/tavern_iso_front.png", caption = "From the front (front-left): stone storey, jetty, timber-and-plaster upper storey, roof, chimney, the door with its lantern and hanging sign" },
+  { glob = "out/tavern_iso_rear.png", caption = "From the back (back-right): kitchen door, back jetty, east gable window, chimney above the ridge" },
+  { glob = "out/tavern_front.png", caption = "Front elevation, in-game Y" },
+  { glob = "out/tavern_plan_cellar.png", caption = "Cellar plan: barrel racks round the walls and down the middle, chests, the foot of the cellar stair" },
+  { glob = "out/tavern_plan_ground.png", caption = "Ground floor plan: taproom tables and benches, hearth, bar counter and stools, back bar, kitchen, both stairs" },
+  { glob = "out/tavern_plan_upper.png", caption = "Upper floor plan: corridor, five guest rooms (bed, chest, candle), stair hall and the stairwell opening" },
+  { glob = "out/tavern_cutaway_cellar.png", caption = "The cellar in 3D, front wall and everything above the racks taken away" },
+  { glob = "out/tavern_cutaway_ground.png", caption = "The taproom in 3D, front and east walls and the upper storey taken away: hearth, tables, bar, back bar, up flight" },
+  { glob = "out/tavern_cutaway_upper.png", caption = "The guest-room floor in 3D, cut above the beds: corridor, rooms, stairwell railing" },
+  { glob = "out/tavern_section.png", caption = "Section through the stair strip: the spruce up flight over the stone-brick cellar flight, both from one landing cell" },
+]
+hero = "tavern_iso_front.png"
+exports = [
+  "out/tavern/tavern.litematic",
+  "out/tavern/tavern.nbt",
+  "out/tavern/tavern_viewer.html",
+  "out/tavern/tavern_placement.txt",
+]
+readme = "tavern/README.md"
 
 # ------------------------------------------------------------------ bridges (concepts, renders only)
 # One module per bridge design. The short and the

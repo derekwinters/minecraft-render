@@ -523,3 +523,5 @@ block('netherite_block', T.netherite_block)
 block('glowstone', T.glowstone, emissive=0.5, glow=(255, 210, 120))
 block('soul_lantern', {'all': T.soul_lantern_body, 'cap': T.iron_dark}, shape='lantern',
       opaque=False, emissive=0.9, glow=(120, 220, 230))
+block('spruce_hanging_sign', {'all': T.spruce_planks, 'chain': T.iron_dark}, shape='hanging_sign',
+      opaque=False)

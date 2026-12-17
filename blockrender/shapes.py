@@ -922,6 +922,27 @@ def s_chain(world, pos, b, mat, cam):
     return q
 
 
+def s_hanging_sign(world, pos, b, mat, cam):
+    """Ceiling hanging sign: a board hanging on two chains from the block
+    above (a fence arm or a beam). `facing` is the side the board's face
+    looks toward: '+x' / '-x' boards stand across the x axis (in the y-z
+    plane), '+z' / '-z' boards across the z axis."""
+    across_x = b.get('facing', '+z') in ('+x', '-x')
+    chain = mat.texture('chain')
+    q = []
+    if across_x:
+        q += box(world, pos, mat, b, (.44, .08, .06), (.56, .62, .94), cull=False)
+        for c in (.2, .8):
+            q += box(world, pos, mat, b, (.47, .62, c - .03), (.53, 1, c + .03), tex=chain,
+                     cull=False, outline=False)
+    else:
+        q += box(world, pos, mat, b, (.06, .08, .44), (.94, .62, .56), cull=False)
+        for c in (.2, .8):
+            q += box(world, pos, mat, b, (c - .03, .62, .47), (c + .03, 1, .53), tex=chain,
+                     cull=False, outline=False)
+    return q
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
@@ -935,7 +956,7 @@ SHAPES = {
     'log_pile': s_log_pile, 'chopping_block': s_chopping_block, 'pot': s_pot,
     'oriented': s_oriented, 'brewing_stand': s_brewing_stand, 'item_frame': s_item_frame,
     'anvil': s_anvil, 'grindstone': s_grindstone, 'cake': s_cake,
-    'lever': s_lever, 'chain': s_chain,
+    'lever': s_lever, 'chain': s_chain, 'hanging_sign': s_hanging_sign,
 }
 
 

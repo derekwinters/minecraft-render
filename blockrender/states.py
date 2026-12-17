@@ -16,6 +16,8 @@ translated with their documented meaning in shapes.py / world.py:
       stands against)
     wall=<side> (torch, banner,     wall_torch / *_wall_banner / ladder /
       ladder, lever, button)          lever / button facing = away from the wall
+    hanging sign facing (the side   ceiling hanging sign rotation 0 / 4 / 8 / 12
+      the board's face looks to)      (south / west / north / east), not attached
     chest / furnace / beehive       facing = the front side (same)
     bed facing (foot -> head)       bed facing (same), part foot / head
     walls, panes, iron bars,        connections computed from neighbours with
@@ -66,6 +68,7 @@ _NAME_SHAPES = [
     (('lantern',), 'lantern'), (('_banner',), 'banner'), (('ladder',), 'ladder'),
     (('_carpet',), 'carpet'), (('_bed',), 'bed'), (('candle',), 'candle'),
     (('campfire',), 'campfire'), (('_button',), 'button'), (('chest',), 'chest'),
+    (('_hanging_sign',), 'hanging_sign'),
 ]
 
 
@@ -432,6 +435,11 @@ class Mapper:
             p['level'] = str(max(0, min(8, int(round(float(b.get('level', .8)) * 7)))))
         elif s == 'chain':
             p['axis'] = 'y'
+        elif s == 'hanging_sign':
+            # ceiling hanging sign: rotation 0 faces south, 4 west, 8 north, 12 east
+            p['rotation'] = {'+z': '0', '-x': '4', '-z': '8', '+x': '12'}[facing or '+z']
+            p['attached'] = 'false'
+            p['waterlogged'] = 'false'
         elif s == 'cocoa':
             p['facing'] = MC_DIR[facing or '-z']
             p['age'] = str(b.get('age', 2))
