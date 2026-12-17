@@ -1,21 +1,22 @@
 # Palespire
 
-The *palespire* style is a pale stone gothic castle look, built from one
-reference picture the user supplied: two tall square towers of pale stone
-joined by a lower, crenellated curtain wall. Each tower face has a deep
-pointed-arch recess framed in dark stone, with a quatrefoil window and two
-tall lancets; above the shaft a corbelled belfry with yellow-lit slits, a dark
-cornice, and a cluster of deepslate tile spires: one on each corner turret,
-pale turrets in the corners of a smaller central storey, and the tallest
-spire in the middle.
+The *palespire* style is a stone gothic castle look, built from one reference
+picture the user supplied: two tall square towers joined by a lower,
+crenellated curtain wall. Each tower shaft has a 2-block pilaster on every
+corner, running from the ground to the belfry; between them the panel is set
+back and closed by a stepped pointed arch, with a quatrefoil and two tall
+lancets in a second, deeper recess. On top, a 3 x 3 turret over each corner
+overhangs the shaft and hangs a stepped corbel down the pilaster; the belfry
+walls between the turrets carry yellow-lit slits. Deepslate brick eaves, a
+spire on every corner turret, a smaller central storey with turrets and
+spires in its corners and the tallest spire in the middle.
 
 It is a separate style from greymantle: its own palette (`roles.py`), its own
 builder (`castle/castle.py`) and its own pages. "Palespire" is a working name.
 
 On `main` the style holds two modules, both from the same builder:
 
-- **Twin-tower castle** (`castle/`): the two towers and the curtain wall; a
-  grey stone brick variant shows the other reading of the stone.
+- **Twin-tower castle** (`castle/`): the two towers and the curtain wall.
 - **Tower**: one tower on its own, to reuse in other layouts.
 
 Render and export with
@@ -27,109 +28,135 @@ python -m blockrender scenes/palespire/castle/castle_export.py
 
 ## Palette roles
 
-Scenes ask for a role, never a block (`roles.py`). The default palette is
-`pale`; `grey` is the variant.
+Scenes ask for a role, never a block (`roles.py`). There is one palette,
+`stone`. The user: the picture is "mostly pure stone and deep slate brick for
+the roofs" (USER). Where the stone brick trim goes follows the picture.
 
-| Role | `pale` (default) | `grey` (variant) | Used for |
-|---|---|---|---|
-| `wall` | quartz bricks | stone bricks | shafts, belfries, central storeys, curtain wall |
-| `corner` | calcite | polished andesite | the corner strip up each shaft edge |
-| `base` | stone bricks | tuff bricks | the 3-row plinth |
-| `ledge` | polished andesite | polished tuff | the course on top of the plinth |
-| `frame` | deepslate bricks | deepslate bricks | arch frames, belfry seams and cornice |
-| `corbel` | deepslate brick stairs | deepslate brick stairs | upside-down corbels under the belfries |
-| `trim` / `trim_corbel` | calcite / deepslate brick stairs | polished andesite / stone brick stairs | the curtain wall's band and machicolation corbels |
-| `parapet` | stone bricks | cobblestone | crenellated parapet |
-| `buttress_cap` | stone brick stairs | stone brick stairs | buttress steps |
-| `roof` / `roof_stairs` | deepslate tiles / tile stairs | same | spires, eaves, roof decks |
-| `finial` | chain | chain | the thin spike on every spire tip |
-| `window_dark` | tinted glass | tinted glass | quatrefoils, lancets, slits, plinth openings, small holes |
-| `window_lit` | yellow stained glass | yellow stained glass | belfry slits (light them from inside in game) |
-| `floor`, `ladder` | spruce planks, ladder | same | interiors |
-| `growth`, `ground` | oak leaves, grass | same | leafy growth at the foot, the plot |
+| Role | Block | Used for |
+|---|---|---|
+| `wall` | stone (USER) | shafts, pilasters, belfry walls, turrets, central storeys, curtain wall |
+| `base` | stone bricks | the 4-row plinth between the pilasters |
+| `ledge` | stone brick slab | the ledge on the plinth top, in front of the recessed panel |
+| `frame` | stone bricks | the outer step of the pointed-arch reveal (the ring around the inner recess) |
+| `corbel` / `corbel_block` | stone brick stairs / stone bricks | the stepped corbels under the corner turrets |
+| `trim` / `trim_corbel` | stone bricks / stone brick stairs | the curtain wall's band and machicolation corbels |
+| `parapet` | stone bricks | crenellated parapet |
+| `buttress_cap` | stone brick stairs | buttress steps |
+| `roof` / `roof_stairs` | deepslate bricks / deepslate brick stairs (USER) | eaves, roof decks, spire bodies and flares |
+| `roof_slab` | deepslate brick slab (USER) | spare role for caps |
+| `roof_wall` | deepslate brick wall (USER) | the thin top of every spire |
+| `finial` | chain | the thin spike on every spire tip |
+| `window_dark` | tinted glass | quatrefoils, lancets, slits, plinth openings, small holes |
+| `window_lit` | yellow stained glass | belfry and turret slits (light them from inside in game) |
+| `floor`, `ladder` | spruce planks, ladder | interiors |
+| `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
 
-Weathering (seeded): in `pale`, mossy stone bricks replace 22 % of the wall up
-to y 4 and 6 % up to y 9, calcite 10 % everywhere; in `grey`, mossy stone
-bricks low down and 10 % cracked stone bricks.
+Weathering (seeded), low down only, as in the picture: mossy stone bricks
+replace 6 % of the stone up to y 5, and 25 % mossy and 10 % cracked stone
+bricks in the plinth.
 
-**Why quartz bricks.** The reference is lit by a low, warm evening sun, so
-its stone reads pale pinkish beige while its shaded faces are neutral grey.
-The style is meant to look pale, so the default uses warm off-white quartz
-bricks with calcite; plain stone bricks (the `grey` variant) are the other
-plausible reading of the same picture. Which one the build really uses is
-open.
+The arch frames and recesses look dark in the picture because of their depth
+and shadow, not a dark block: they are stone and stone bricks set back in two
+layers.
 
 ## Measurements
 
-The only stated size is the tower base, **11 blocks wide (USER)**. Everything
-else was measured in pixels in the reference (572 x 1024 px) and scaled to
-that width. Sources: USER = stated by the user, COUNT = counted in the
-picture, ESTIMATE = measured and scaled, or assumed.
+The only stated size is the tower base, **11 blocks wide (USER)**: the outer
+face of one corner pilaster to the other. Everything else was measured in
+pixels in the reference (572 x 1024 px) and scaled. Sources: USER = stated by
+the user, COUNT = counted in the picture, ESTIMATE = measured and scaled, or
+assumed.
 
-**Scale.** The towers are seen corner-on, so both visible faces are
-foreshortened. Left tower: front face 119 px (x 143 to 262), side face 95 px
-(x 50 to 145); taking the two faces as one 11-block square seen at an angle
-gives about 13.8 px per block vertically and 10.8 px per block across the
-front face. Right tower (further away): faces 80 and 88 px, 10.8 px per block.
-Heights below are from the ground line (y 735 px at the left tower, 700 px at
-the right one).
+**Scale.** The towers are seen corner-on from near the ground. Across the left
+tower's front face (x 143 to 262 px, 119 px for 11 blocks) a block is 10.8 px.
+Up the tower, details that are one block square in game (the glass panes of
+the belfry slits, the quatrefoil's arms, the plinth openings, the stair tiers
+of the spires) are 10.5-11 px tall, so the vertical scale is the same, about
+10.8 px per block near the ground and 10.5 near the top. The left tower's
+ground line is at 736 px (the plinth foot) and its tallest finial top at
+153 px: 583 px = 54 rows (y 0-53). Heights below are (736 - px) / 10.8,
+the height of that line above the ground in blocks, rounded to a block
+boundary; the belfry details come out 0.5-0.8 above the chosen boundary,
+which keeps the corbels, turrets and slits in step with the side-by-side
+sheet (the ground line is partly hidden by grass). The curtain wall stands further back: its foot is at about 725 px
+and it measures 10.5-10.6 px per block.
 
-| Constant (castle.py) | Value | Source | How it was measured |
+*Correction.* The first version read 13.8 px per block up the tower (from
+treating both visible faces as one foreshortened square), which made every
+height about 20 % too low: a 42-tall tower with a 22-row shaft. The square
+details above show that the picture is not stretched vertically, so the tower
+is now 54 tall with a 28-row shaft.
+
+| Constant (castle.py) | Value | Source | Pixels |
 |---|---|---|---|
-| `TOWER_W` | 11 | USER | stated |
+| `TOWER_W` | 11 | USER | stated; 119 px across the front face |
 | `TOWER_D` | 11 | ESTIMATE | assumed square; both visible faces carry the same pattern |
-| `SHAFT_H` | 22 (y 0-21) | ESTIMATE | ground to the belfry corbel: 295 px / 13.8 = 21.4 (left), 235 px / 10.8 = 21.7 (right) |
-| `SHAFT_WALL` | 2 | ESTIMATE | assumed, so the 1-deep recess keeps a 1-thick back |
-| `PLINTH_H` | 3 | ESTIMATE | 47 px / 13.8 = 3.4 |
-| `PLINTH_HOLE_U`, `PLINTH_HOLE_Y` | x 2, 4, 6, 8; y 1-2 | COUNT / ESTIMATE | 4 openings per face (at 168, 190, 213, 233 px), 30 px tall |
-| `LEDGE_Y` | 3 | ESTIMATE | ledge line at 688 px |
-| `FRAME_U`, `RECESS_U` | frame at 1 and 9, recess 2-8 (7 wide) | ESTIMATE | frame lines at 1.6 and 9.6 of 11 (right reveal at 8.1-9.2 in the front face) |
-| `RECESS_DEPTH` | 1 | ESTIMATE | right reveal 12 px on a side face at 8.6 px per block |
-| `RECESS_Y0`, `RECESS_Y1` | 4, 17 (pointed head to y 20) | ESTIMATE | arch springs at about 470 px, apex at 440 px, just under the corbel |
-| `LANCET_U`, `LANCET_Y` | x 4 and 6, y 6-12 | COUNT / ESTIMATE | two lancets with a mullion, 33 px across both; 97 px tall = 7 rows |
-| `QUATREFOIL_Y`, `QUATREFOIL_ROWS` | y 14-17, rows 1-3-3-1 | ESTIMATE | 32 px wide (3), 42 px tall (4 rows) |
-| `PUTLOG_U`, `PUTLOG_Y` | x 2 and 8, y 7-15 every other row | COUNT / ESTIMATE | a column of 5-6 small dark holes inside the recess edge (490-650 px) |
-| `BELFRY_OVERHANG` | 1 (belfry 13 wide) | ESTIMATE | belfry face 135 px vs shaft face 119 px = 12.5 blocks |
-| `BELFRY_H` | 5 pale rows (y 22-26), cornice y 27, eaves y 28 | ESTIMATE | corbel 440-450 px, dark cornice and eave band 345-365 px |
-| `BELFRY_WIN_U` | 5 per face (one per corner turret, three between) | COUNT | |
-| `BELFRY_WIN_Y` | y 23-26 | ESTIMATE | 357-427 px on the left tower, 45 px / 10.8 on the right: 4 rows |
-| `BARTIZAN_W` | 3 | ESTIMATE | corner turret columns 145-178 px |
-| `CORNER_SPIRE` | tip y 33 | ESTIMATE | outer spire tips at 275 px |
-| `CENTRAL_W` | 7 | ESTIMATE | the central group's side spires sit 57 px either side of the tower axis: half-width 2.9 |
-| `CENTRAL_H`, `CENTRAL_TURRET_*` | storey y 29-32, turrets to y 34, tips y 39 | ESTIMATE | pale walls 290-345 px, spire tips at 205 px |
-| `MID_SPIRE*` | tip y 42 | ESTIMATE | 160 px (left, 41.7) and 248 px (right, 41.9) |
-| `WALL_LEN` | 17 | COUNT / ESTIMATE | 4 bays with a slit and 5 buttresses (3 + 1 pattern); 188 px between the towers at about 10.3 px per block = 18 |
-| `BAY` | 4 | COUNT | buttress pitch |
-| `WALL_SETBACK` | 3 | ESTIMATE | the wall meets the right tower's side 1-2 blocks behind its front; set back 3 so the buttress feet come flush with the tower fronts |
+| `PIER_W` | 2 | COUNT | corner pilasters 22 px (145-167) and 20 px (242-262) wide on the front face |
+| `PANEL_SET` | 1 | ESTIMATE | the right pilaster's reveal shows as a 9-11 px dark strip (231-242) on a face that recedes at 8.6 px per block |
+| `RECESS_U` | panel x 2-8 (7 wide) | COUNT | 75 px between the pilasters (167-242) |
+| `PLINTH_H` | 4 (y 0-3), flush with the pilasters | ESTIMATE | plinth top at 688 px: 48 px = 4.4 rows; its lit top band shows it stands in front of the panel |
+| `PLINTH_HOLE_U`, `PLINTH_HOLE_Y` | x 2, 4, 6, 8; y 0-2 | COUNT / ESTIMATE | 4 openings 10 px wide at 167, 190, 211, 232 px (2-block pitch); 700-732 px tall = 3 rows |
+| `ARCH_SPRING`, apex | jambs to y 23, pointed head y 24-26 | ESTIMATE | the stepped arch line turns at 472 px (24.4) and peaks at 440 px (27.4); it steps 1 across per 1 up (3 blocks over 32 px) |
+| `INNER_U`, `INNER_SPRING` | x 3-7, jambs to y 22, head y 23-24 | ESTIMATE | the dark arch line is 1 block in from the panel edge; modelled as a second recess 1 deeper |
+| `LANCET_U`, `LANCET_Y` | x 4 and 6, y 8-17 (10 tall) | COUNT / ESTIMATE | two 11 px wide lancets with a mullion; 535-645 px = 8.4-18.6 (the top includes the pointed tips) |
+| `QUATREFOIL_Y`, `QUATREFOIL_ROWS` | y 20-23, rows 1-3-3-1 | COUNT / ESTIMATE | 33 px wide, arms 11 px; 469-512 px = 20.7-24.7 |
+| `PUTLOG_U`, `PUTLOG_Y` | x 8, y 8, 11, 13, 16, 18, 21 | COUNT / ESTIMATE | 6 holes inside the arch's right edge (222 px), centres at 643, 614, 587, 558, 529, 500 px (2.6-block pitch) |
+| `BELFRY_Y0` | 28 (shaft y 0-27) | ESTIMATE | the corner turrets' undersides at 425 px = 28.8 |
+| `TURRET_W` | 3 | COUNT | turret faces 35 px (145-180) and 32 px (250-282) |
+| `TURRET_OUT` | 1 on both axes (turrets span 13) | ESTIMATE | belfry front 137 px = 12.7 blocks; the right turret's side shows 8.5 px in front of the belfry wall, 1 block on a receding face |
+| `CORBEL_ROWS` | 3 (y 25-27) | ESTIMATE | the stepped corbel under each turret hangs from 425 to 455-460 px (3 rows at 10.5 px) |
+| `BELFRY_H` | walls y 28-32, flush with the pilasters | ESTIMATE | no step shows between the shaft and the belfry wall between the turrets |
+| `BELFRY_WIN_U`, `BELFRY_WIN_Y` | x 3, 5, 7; y 29-32 | COUNT | three slits per face at 180, 201, 222 px, 4 panes (379-422 px) |
+| `TURRET_WIN_Y` | y 29-33, one slit per turret face | COUNT | 5 panes (355-416 px) |
+| `TURRET_TOP`, `EAVE_Y` | turrets to y 33; eave band and roof deck y 33 | ESTIMATE | the dark eave band at 360-377 px = 33.2-34.8 |
+| `CORNER_SPIRE` | 3 x 3 for 3 rows on a 5-wide flare, then a 1-wide spire with two flares, 2 wall rows and the finial: tip y 42 | ESTIMATE | the outer spire tips at 274 px |
+| `CENTRAL_W`, `CENTRAL_H` | 7 x 7, walls y 34-38, merlons y 39 | ESTIMATE | its corner spires 56 px either side of the tower axis (156 px): turret centres 3 out; stone walls 300-350 px |
+| `CENTRAL_WIN_U`, `CENTRAL_WIN_Y` | two 1 x 1 windows a face, y 36 | COUNT | 1 block (317-330 px) |
+| `CENTRAL_TURRET_*` | 3 x 3, walls y 34-41, spires to tip y 48 | ESTIMATE | turret tops at 285 px, spire tips at 205 px |
+| `MID_BASE`, `MID_BODY`, `MID_SPIRE` | dark tier y 39-40, stone body y 41-45, spire to tip y 53 | ESTIMATE | stone body 232-267 px, finial top 153 px |
+| `WALL_LEN`, `BAY` | 17, 4 bays and 5 buttresses at a 4-block pitch | COUNT / ESTIMATE | buttress pitch 41-43 px; 180 px between the towers |
+| `WALL_SETBACK` | 2 | ESTIMATE | 17 px of the right tower's side face shows in front of the wall: its 2-block pilaster |
 | `WALL_T` | 3 | ESTIMATE | not visible; a 2-wide walk behind the parapet |
-| `WALL_TOP`, `WALL_CORBEL_Y`, `MERLON_Y` | walk y 15, corbels y 13, merlons y 16 (wall 17 tall) | ESTIMATE | merlon tops 197 px above the ground (15.4 blocks at the wall's smaller scale); side by side with the render the wall top sits at 0.75-0.8 of the shaft |
+| `WALL_CORBEL_Y`, `BAND_Y` | corbels y 15, band y 16-17 | ESTIMATE | corbels 551-565 px, band 538-552 px |
+| `WALL_TOP`, `MERLON_Y` | walk floor y 17 (surface y 18), parapet y 18, merlons y 19 | ESTIMATE | merlon tops at 515 px = 19.8 from the wall's foot; 0.73 of the right tower's turret base |
 | merlons | every other block | COUNT | about 10 merlons at a 20 px pitch |
-| `SLIT_Y` | y 6-10 | ESTIMATE | 42 px tall, made 5 rows with the taller wall |
-| `BUTTRESS_STEPS` | 1 deep to y 12, 2 to y 4, 3 to y 1, stairs on each | ESTIMATE | the stepped feet and shadows |
-| `FLOORS` | walking surfaces y 4 and 15 | ESTIMATE | assumed: the plinth top and the curtain walk |
+| `SLIT_Y` | y 8-11 | ESTIMATE | 597-636 px |
+| `BUTTRESS_STEPS` | 1 deep to y 12, 2 deep to y 5, a stair on each | ESTIMATE | caps at 575-587 px (y 13); the feet step forward to the towers' front plane |
+| `FLOORS` | walking surfaces y 4 and 18 | ESTIMATE | assumed: the plinth top and the curtain walk |
 
-Totals: the twin-tower castle is 43 x 43 x 15 blocks with the overhangs and
-5951 blocks (no ground); one tower is 2467 blocks.
+Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
+7770 blocks (no ground); one tower is 15 x 54 x 15 and 3254 blocks.
 
 ## Decisions
 
-- Pale quartz bricks by default, grey stone bricks as a variant (see above).
+- One palette, stone walls and deepslate brick roofs (USER). The earlier quartz
+  brick default and grey stone brick variant are gone.
+- The 11-block width is read as the outer width, pilaster face to pilaster
+  face: the user measured the base edge to edge, and the pilasters are the
+  outermost part of the shaft.
+- The panel between the pilasters is set back 1 and the inner recess 1 more,
+  so the walls are 3 thick at the pilasters and 1 thick behind the windows.
+- The belfry walls between the turrets are flush with the pilasters; only the
+  turrets overhang (1 on both axes).
 - All four tower faces are the same; on the faces that meet the curtain wall
-  the recess is filled where the wall covers it, and a 1 x 2 doorway leads
-  from each tower onto the walk.
+  the recesses are filled where the wall covers them, and a 1 x 2 doorway
+  leads from each tower onto the walk.
+- The picture shows the column of small holes only on the right side of the
+  front face's arch; every face has one column on its right.
 - Interiors are simple: plank floors at the plinth top and the walk, the
   belfry floor, a ladder up the back-left corner and a second ladder from the
   belfry to the roof deck. The reference shows only the outside.
-- The lancets' pointed tops and the column of small holes are simplified to
-  1-block cells. The spire finials are chains.
+- The lancets' pointed tops are simplified to square cells. The spire
+  finials are chains.
 - The grass plot is in the renders only; the 3D exports hold the build alone.
-- A side-by-side sheet against the reference is made by
+- Side-by-side sheets against the reference are made by
   `castle/compare_reference.py`, which is not a site scene because the
   reference picture is not in the repo.
 
 ## Open estimates
 
-Everything except the tower width. The most useful corrections would be: the
-shaft height (22), the curtain wall length (17) and height (17), how far the
-wall is set back (3), the tower depth (11), and which stone the walls really
-are.
+Everything except the tower width and the materials. The picture is a
+perspective view, so the most useful corrections would be: the tower depth
+(11, assumed square), the shaft height to the turrets (28), the spire tips
+(42, 48, 53), the curtain wall's height (merlons y 19) and set-back (2), and
+whether the arch's inner step is a real second recess.

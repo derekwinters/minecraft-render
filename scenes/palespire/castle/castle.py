@@ -1,6 +1,6 @@
 """Palespire twin-tower castle: the parametric builder.
 
-Two square gothic towers of pale stone bricks joined by a lower, set-back,
+Two square gothic towers of plain stone joined by a lower, set-back,
 crenellated curtain wall, after the reference picture (see the style README
 for every pixel measurement and its conversion to blocks).
 
@@ -9,13 +9,27 @@ for every pixel measurement and its conversion to blocks).
     build_castle(palette_name)  the whole castle on a grass plot -> (World, info)
     build_single_tower(...)     one tower on its own plot -> (World, info)
 
+Tower massing (every face the same): two-block corner pilasters running from
+the ground to the belfry, the 7-wide panel between them set back 1 and closed
+at the top by a stepped pointed arch, an inner pointed recess set back one
+more with the quatrefoil and twin lancets, and a plinth flush with the
+pilasters. On top, a 3 x 3 corner turret over each corner that overhangs the
+shaft by 1 on both axes and hangs a stepped corbel 3 rows down the pilaster;
+the belfry walls between the turrets are flush with the pilasters. Deepslate
+brick eaves, a spire on every corner turret, a 7 x 7 central storey with
+turrets and spires in its corners and the tallest spire in the middle.
+
 Coordinates (repo rules): x left -> right across the front, y up, z into the
 build, z = 0 the towers' front face plane. The ground is y = -1 (grass), the
 first course of stone is y = 0.
 
 Sources: USER = stated by the user, COUNT = counted in the reference
-picture, ESTIMATE = measured in pixels and scaled (or assumed). Pixel
-measurements and the scale are in scenes/palespire/README.md.
+picture, ESTIMATE = measured in pixels and scaled (or assumed). Scale: 10.8 px
+per block across the left tower's front face (119 px = 11 blocks, USER) and
+10.5-10.8 px per block up it (square details: glass panes, the quatrefoil's
+arms, the plinth openings, the spire tiers); heights are (736 - px) / 10.8
+from the left tower's foot, rounded; pixel measurements are in
+scenes/palespire/README.md.
 """
 import os
 import sys
@@ -27,64 +41,77 @@ from blockrender import World                       # noqa: E402
 import roles                                        # noqa: E402
 
 # ------------------------------------------------------------------ tower shaft
-TOWER_W = 11            # USER: the tower base is 11 blocks wide
-TOWER_D = 11            # ESTIMATE: assumed square (both visible faces look alike)
-SHAFT_WALL = 2          # ESTIMATE: wall thickness, so the arch recess keeps a 1-thick back
-SHAFT_H = 22            # ESTIMATE: 295 px / 13.8 px per block, ground to the belfry corbel (y 0..21)
-PLINTH_H = 3            # ESTIMATE: 47 px, darker base courses (y 0..2)
-PLINTH_HOLE_Y = (1, 2)  # ESTIMATE: small openings in the plinth, 2 tall
-PLINTH_HOLE_U = (2, 4, 6, 8)   # COUNT: 4 openings per face, every other block
-LEDGE_Y = 3             # ESTIMATE: course on top of the plinth (ledge line at 688 px)
-CORNER_W = 1            # ESTIMATE: corner strip width up each shaft edge
+TOWER_W = 11            # USER: the tower base is 11 blocks wide, outer face of one pilaster to the other
+TOWER_D = 11            # ESTIMATE: assumed square (both visible faces carry the same pattern)
+PIER_W = 2              # COUNT: corner pilasters 2 wide per face (22 px and 20 px at 10.8 px per block)
+PANEL_SET = 1           # ESTIMATE: the panel between the pilasters is set back 1 (the right pilaster's reveal, 9-11 px on a receding face)
+SHAFT_WALL = 3          # ESTIMATE: pilaster to the inside, so the two recess layers keep a 1-thick back
+PLINTH_H = 4            # ESTIMATE: plinth y 0..3 between the pilasters, flush with them (top at 688 px: 47 px = 4.3 rows)
+PLINTH_HOLE_U = (2, 4, 6, 8)   # COUNT: 4 openings per face, 1 wide, every other block (167, 190, 211, 232 px)
+PLINTH_HOLE_Y = (0, 2)  # ESTIMATE: openings 3 tall (700-732 px: 32 px)
+LEDGE_Y = 4             # ESTIMATE: a slab ledge on the plinth top, in front of the recessed panel (the lit band at 688 px)
 
 # the pointed-arch recess on every face (u = 0..10 across the face, left to right)
-FRAME_U = (1, 9)        # ESTIMATE: dark frame columns, one in from each corner strip (frame lines at 1.6 and 9.6 of 11)
-RECESS_U = (2, 8)       # ESTIMATE: 7-wide recess opening, centred on u = 5
-RECESS_Y0 = 4           # ESTIMATE: recess floor on the plinth ledge
-RECESS_Y1 = 17          # ESTIMATE: top of the straight jambs; the pointed head rises 3 more rows to y 20
-RECESS_DEPTH = 1        # ESTIMATE: one block deep, the frame shows on the right reveal
-LANCET_U = (4, 6)       # ESTIMATE: two lancets with a 1-block mullion, 33 px across both
-LANCET_Y = (6, 12)      # ESTIMATE: 97 px tall -> 7 blocks
-QUATREFOIL_Y = 14       # ESTIMATE: bottom row of the quatrefoil (42 px tall -> 4 rows)
-QUATREFOIL_ROWS = (1, 3, 3, 1)  # ESTIMATE: row widths bottom to top, 3 wide (32 px)
-PUTLOG_U = (2, 8)       # COUNT: a column of small dark square holes inside each recess edge
-PUTLOG_Y = (7, 9, 11, 13, 15)   # COUNT/ESTIMATE: 5-6 holes, every other row
+RECESS_U = (2, 8)       # COUNT: the panel between the pilasters, 7 wide (75 px)
+RECESS_Y0 = 4           # ESTIMATE: the panel starts on the plinth
+ARCH_SPRING = 23        # ESTIMATE: top of the straight jambs (arch springs at 472 px -> 24.4)
+#                         the pointed head steps in 1 a row: y 24 (5 wide), 25 (3), 26 (1); apex at 440 px -> 27.4
+INNER_U = (3, 7)        # ESTIMATE: inner recess, one in from the panel edges (the 1-block arch ring), set back 1 more
+INNER_SPRING = 22       # ESTIMATE: one row under the outer arch: head y 23 (3 wide) and 24 (1)
+LANCET_U = (4, 6)       # COUNT: two 1-wide lancets with a 1-block mullion
+LANCET_Y = (8, 17)      # ESTIMATE: 535-645 px -> 8.4-18.6 with the pointed tips, 10 tall
+QUATREFOIL_Y = 20       # ESTIMATE: bottom row (469-512 px -> 20.7-24.7)
+QUATREFOIL_ROWS = (1, 3, 3, 1)  # COUNT: row widths bottom to top: 3 wide (33 px), arms 1 block (11 px)
+PUTLOG_U = 8            # COUNT: one column of small square holes inside the arch's right edge (222 px)
+PUTLOG_Y = (8, 11, 13, 16, 18, 21)   # COUNT/ESTIMATE: 6 holes, centres at 643-500 px (2.6-block pitch)
 
-# ------------------------------------------------------------------ belfry (corbelled upper stage)
-BELFRY_OVERHANG = 1     # ESTIMATE: 135 px upper stage vs 119 px shaft face -> 12.5, so 13 wide
-BELFRY_H = 5            # ESTIMATE: pale wall rows above the corbel (y 22..26)
-BELFRY_WIN_U = (0, 3, 5, 7, 10)   # COUNT: one slit per corner turret, three between them
-BELFRY_WIN_Y = (23, 26) # ESTIMATE: 70 px tall -> 4 blocks (right tower: 45 px / 10.8)
-BARTIZAN_W = 3          # ESTIMATE: corner turret columns 3 wide (145-178 px)
-# the cornice band (frame) sits on top of the belfry wall, the eaves on top of it
-# corner turret spires: (half-width, height) tiers from the eaves up
-CORNER_SPIRE = ((1, 2), (0, 3))   # ESTIMATE: tip at 275 px -> about y 33
+# ------------------------------------------------------------------ belfry stage
+BELFRY_Y0 = 28          # ESTIMATE: underside of the corner turrets (425 px -> 28.8); the shaft is y 0..27
+BELFRY_H = 5            # ESTIMATE: belfry walls between the turrets, y 28..32, flush with the pilasters
+BELFRY_WIN_U = (3, 5, 7)        # COUNT: three lit slits per face between the turrets (180, 201, 222 px)
+BELFRY_WIN_Y = (29, 32) # COUNT: 4 panes (379-422 px)
+TURRET_W = 3            # COUNT: corner turrets 3 wide per face (35 px and 32 px)
+TURRET_OUT = 1          # ESTIMATE: turrets overhang the shaft by 1 on both axes (belfry 137 px = 12.7 -> 13 wide; turret side 8.5 px)
+TURRET_TOP = 33         # ESTIMATE: turret walls y 28..33, one row above the belfry walls
+TURRET_WIN_Y = (29, 33) # COUNT: 5 panes in each turret face (355-416 px)
+CORBEL_ROWS = 3         # ESTIMATE: the stepped corbel under each turret hangs 3 rows (425-460 px), y 25..27
+EAVE_Y = 33             # ESTIMATE: deepslate brick eave band and roof deck (360-377 px)
+# corner turret spires: tiers (half-width r, rows h, rows with a stair flare at r+1), then thin wall rows and the finial
+CORNER_SPIRE = ((1, 3, (0,)), (0, 3, (0, 2)))   # ESTIMATE: tips at 274 px -> y 42
+CORNER_SPIRE_THIN = 2   # ESTIMATE: deepslate brick wall rows under the finial
 FINIAL_H = 1            # ESTIMATE: thin spike on every tip
 
-# ------------------------------------------------------------------ central storey and spire
-CENTRAL_W = 7           # ESTIMATE: corner spires 57 px either side of the axis -> half-width 3
-CENTRAL_H = 4           # ESTIMATE: pale walls 290-345 px -> 4 rows above the roof deck
-CENTRAL_TURRET_W = 3    # ESTIMATE: pale turrets in the central storey's corners (pale bodies with dark caps)
-CENTRAL_TURRET_H = 6    # ESTIMATE: their pale body rows, one above the storey's roof
-CENTRAL_SPIRE_TIERS = ((1, 1), (0, 3))   # ESTIMATE: their flared spires, tips at 205 px -> about y 39
-MID_SPIRE_BODY = 3      # ESTIMATE: pale 3 x 3 shaft of the tallest spire
-MID_SPIRE = ((1, 2), (0, 3))      # ESTIMATE: tip at 160 px -> about y 42
-MID_FINIAL_H = 1        # ESTIMATE
+# ------------------------------------------------------------------ central storey and spires
+CENTRAL_W = 7           # ESTIMATE: its corner spires 56 px either side of the axis -> turret centres 3 out from the middle
+CENTRAL_H = 5           # ESTIMATE: walls y 34..38 (pale wall 300-350 px), roof deck y 38
+CENTRAL_PARAPET_U = (4, 6)      # ESTIMATE: two merlons per face between the turrets, y 39
+CENTRAL_WIN_U = (4, 6)  # COUNT: two small dark windows per face (1 block, 317-330 px)
+CENTRAL_WIN_Y = 36      # ESTIMATE
+CENTRAL_TURRET_W = 3    # ESTIMATE: turrets 3 wide in the storey's corners
+CENTRAL_TURRET_TOP = 41 # ESTIMATE: turret walls y 34..41 (tops at 285 px)
+CENTRAL_TURRET_WIN_Y = (38, 40)  # ESTIMATE: a dark slit in each outer face
+CENTRAL_SPIRE = ((1, 2, (0,)), (0, 2, (0,)))    # ESTIMATE: tips at 205 px -> y 48
+CENTRAL_SPIRE_THIN = 2  # ESTIMATE
+MID_BASE = ((1, 2, (0,)),)      # ESTIMATE: dark tier on the storey roof, y 39..40
+MID_BODY = (41, 45)     # ESTIMATE: pale 3 x 3 body of the tallest spire (232-267 px)
+MID_SPIRE = ((1, 2, (0,)), (0, 3, (0, 2)))      # ESTIMATE: tip at 155 px -> y 53
+MID_SPIRE_THIN = 2      # ESTIMATE
 
 # ------------------------------------------------------------------ curtain wall
-WALL_LEN = 17           # COUNT/ESTIMATE: 4 bays of 3 and 5 buttresses (188 px between the towers)
-WALL_SETBACK = 3        # ESTIMATE: set back so the buttress feet come flush with the tower fronts
-WALL_T = 3              # ESTIMATE: thickness, a 2-wide walk behind the parapet
-WALL_TOP = 14           # ESTIMATE: walk floor blocks at y 14 (walking surface y 15); wall top 0.75 of the shaft
-WALL_CORBEL_Y = 13      # ESTIMATE: machicolation corbels under the projecting band
-MERLON_Y = 16           # ESTIMATE: merlons, wall 17 tall (merlon tops at 0.75-0.8 of the shaft)
+WALL_LEN = 17           # COUNT/ESTIMATE: 4 bays and 5 buttresses at a 4-block pitch (41-43 px); 180 px between the towers
+WALL_SETBACK = 2        # ESTIMATE: 17 px of the right tower's side face shows in front of the wall: the 2-block pilaster
+WALL_T = 3              # ESTIMATE: not visible; a 2-wide walk behind the parapet
+WALL_TOP = 17           # ESTIMATE: walk floor blocks at y 17 (walking surface y 18)
+WALL_CORBEL_Y = 15      # ESTIMATE: machicolation corbels (551-565 px -> y 15-16.4 at 10.6 px per block from the wall's foot at 725 px)
+BAND_Y = (16, 17)       # ESTIMATE: the projecting band over the corbels (538-552 px, about 1.5 rows)
+MERLON_Y = 19           # ESTIMATE: parapet y 18, merlons y 19 (merlon tops 515 px -> 19.8; 0.73 of the right tower's turret base)
 BAY = 4                 # COUNT: buttress pitch (a buttress + a 3-wide bay)
-SLIT_Y = (6, 10)        # ESTIMATE: bay slits, 5 tall
-BUTTRESS_STEPS = ((1, 12), (2, 4), (3, 1))   # ESTIMATE: (projection, top row) of each buttress step; stairs on each
+SLIT_Y = (8, 11)        # ESTIMATE: bay slits 4 tall (597-636 px)
+BUTTRESS_STEPS = ((1, 12), (2, 5))   # ESTIMATE: (projection, top row): caps 575-587 px -> y 13; the feet step to the tower fronts
 
 # ------------------------------------------------------------------ plot
 GROUND_MARGIN = 4       # ESTIMATE: grass around the build
-FLOORS = (3, 14)        # ESTIMATE: interior floor blocks (walking surfaces y 4 and 15, the curtain walk's); belfry floor is SHAFT_H - 1
+FLOORS = (3, 17)        # ESTIMATE: interior floor blocks (walking surfaces y 4 and 18, the curtain walk's); belfry floor y 27
 SEED = 7                # weathering and growth randomness
 
 OPP = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}
@@ -94,7 +121,7 @@ FACES = ('-z', '+x', '+z', '-x')
 def fmap(ox, oz, face, u, d):
     """(x, z) of a cell on a tower face. u runs 0..TOWER_W-1 across the face
     from the left as seen from outside; d is the depth into the wall (0 = the
-    outer layer, -1 = one block outside it)."""
+    pilasters' face, -1 = one block outside it)."""
     W, D = TOWER_W - 1, TOWER_D - 1
     if face == '-z':
         return ox + u, oz + d
@@ -103,6 +130,11 @@ def fmap(ox, oz, face, u, d):
     if face == '-x':
         return ox + d, oz + D - u
     return ox + W - d, oz + u
+
+
+def _xyz(ox, oz, face, u, y, d):
+    x, z = fmap(ox, oz, face, u, d)
+    return x, y, z
 
 
 def ring(cx0, cx1, cz0, cz1):
@@ -123,65 +155,79 @@ def ring(cx0, cx1, cz0, cz1):
     return out
 
 
-def flare(w, cx, cz, r, y, block, half='bottom', keep=False):
+def flare(w, cx, cz, r, y, block, keep=True):
     """A ring of stairs at half-width r around (cx, cz), tall halves inward.
     keep=True leaves cells that already hold a block alone."""
     for x, z, f in ring(cx - r, cx + r, cz - r, cz + r):
         if not (keep and (x, y, z) in w):
-            w.put(x, y, z, block, facing=OPP[f], half=half)
+            w.put(x, y, z, block, facing=OPP[f], half='bottom')
 
 
-def spire(w, cx, cz, y, tiers, P, finial_h, keep=False):
-    """Tiered spire on (cx, cz) from height y: each tier (r, h) is a flare of
-    stairs at r+1 and a (2r+1)-square of tiles h rows tall. keep=True builds
-    around blocks already there (a neighbouring turret). Returns the tip y."""
-    for r, h in tiers:
-        flare(w, cx, cz, r + 1, y, P['roof_stairs'], keep=keep)
+def spire(w, cx, cz, y, tiers, P, thin=0, finial_h=0):
+    """Tiered spire on (cx, cz) from height y. Each tier (r, h, flares) is a
+    (2r+1)-square of roof blocks h rows tall with a stair ring at r+1 on the
+    rows listed in flares (offsets from the tier's bottom). Then `thin` rows
+    of wall blocks and `finial_h` rows of the finial. Blocks already there (a
+    neighbouring turret) are kept. Returns the tip y."""
+    for r, h, flares in tiers:
+        for k in flares:
+            flare(w, cx, cz, r + 1, y + k, P['roof_stairs'])
         for x in range(cx - r, cx + r + 1):
             for z in range(cz - r, cz + r + 1):
                 for yy in range(y, y + h):
-                    if not (keep and (x, yy, z) in w):
+                    if (x, yy, z) not in w:
                         w.put(x, yy, z, P['roof'])
         y += h
+    for k in range(thin):
+        w.put(cx, y + k, cz, P['roof_wall'])
+    y += thin
     for k in range(finial_h):
         w.put(cx, y + k, cz, P['finial'])
     return y + finial_h - 1
 
 
+def pointed(u0, u1, y0, spring):
+    """(u, y) cells of a pointed opening: straight from y0 to spring, then
+    stepping in 1 a row on both sides up to a 1-wide apex (odd width)."""
+    cells = [(u, y) for u in range(u0, u1 + 1) for y in range(y0, spring + 1)]
+    k = 1
+    while u0 + k <= u1 - k:
+        cells += [(u, spring + k) for u in range(u0 + k, u1 - k + 1)]
+        k += 1
+    return cells
+
+
 def quatrefoil_cells():
-    """(u, y) cells of the quatrefoil window, centred on the recess."""
-    cu = (RECESS_U[0] + RECESS_U[1]) // 2
+    """(u, y) cells of the quatrefoil window, centred on the face."""
+    cu = TOWER_W // 2
     cells = []
     for i, width in enumerate(QUATREFOIL_ROWS):
         h = width // 2
-        for u in range(cu - h, cu + h + 1):
-            cells.append((u, QUATREFOIL_Y + i))
+        cells += [(u, QUATREFOIL_Y + i) for u in range(cu - h, cu + h + 1)]
     return cells
 
 
-def recess_cells():
-    """(u, y) cells cleared for the pointed-arch recess (a 5-wide opening
-    with a two-step pointed head)."""
-    u0, u1 = RECESS_U
-    cells = [(u, y) for u in range(u0, u1 + 1) for y in range(RECESS_Y0, RECESS_Y1 + 1)]
-    k = 1
-    while u0 + k <= u1 - k:
-        cells += [(u, RECESS_Y1 + k) for u in range(u0 + k, u1 - k + 1)]
-        k += 1
-    return cells
+def outer_cells():
+    return pointed(RECESS_U[0], RECESS_U[1], RECESS_Y0, ARCH_SPRING)
 
 
-def frame_cells():
-    """(u, y) cells of the dark frame: the jambs, the sill and the pointed ring."""
-    u0, u1 = RECESS_U
-    fu0, fu1 = FRAME_U
-    cells = [(u, y) for u in (fu0, fu1) for y in range(LEDGE_Y, RECESS_Y1 + 1)]
-    cells += [(u, LEDGE_Y) for u in range(fu0, fu1 + 1)]
-    k = 1
-    while u0 + k - 1 <= u1 - k + 1:
-        cells += [(u0 + k - 1, RECESS_Y1 + k), (u1 - k + 1, RECESS_Y1 + k)]
-        k += 1
-    return sorted(set(cells))
+def inner_cells():
+    return pointed(INNER_U[0], INNER_U[1], RECESS_Y0, INNER_SPRING)
+
+
+def turret_corbel_cells():
+    """(u, y) cells of the stepped corbel on one face, at depth -1: under the
+    left turret (u -1..1) the steps narrow toward the corner going down, and
+    the same mirrored under the right turret. The lowest cell of each column
+    is an upside-down stair."""
+    out = []
+    top = BELFRY_Y0 - 1
+    for i in range(TURRET_W):                       # column i in from the corner
+        rows = CORBEL_ROWS - i
+        for side_u in (-TURRET_OUT + i, TOWER_W - 1 + TURRET_OUT - i):
+            for k in range(rows):
+                out.append((side_u, top - k, k == rows - 1))
+    return out
 
 
 def build_tower(w, ox, oz, P, doors=()):
@@ -193,136 +239,135 @@ def build_tower(w, ox, oz, P, doors=()):
     """
     W, D = TOWER_W, TOWER_D
     x1, z1 = ox + W - 1, oz + D - 1
-    top = SHAFT_H - 1
+    top = BELFRY_Y0 - 1                               # shaft's last row: the belfry floor
+    sw = SHAFT_WALL
     # shaft: a solid block, then the hollow inside
     w.fill(ox, 0, oz, x1, top, z1, P['wall'])
-    w.clear(ox + SHAFT_WALL, 0, oz + SHAFT_WALL, x1 - SHAFT_WALL, top - 1, z1 - SHAFT_WALL)
+    w.clear(ox + sw, 0, oz + sw, x1 - sw, top - 1, z1 - sw)
     for face in FACES:
-        put = lambda u, y, d, b, **kw: w.put(*_xyz(ox, oz, face, u, y, d), b, **kw)  # noqa: E731
-        for u in range(W):
+        def put(u, y, d, b, **kw):
+            w.put(*_xyz(ox, oz, face, u, y, d), b, **kw)
+
+        def rm(u, y, d):
+            w.remove(*_xyz(ox, oz, face, u, y, d))
+        # plinth between the pilasters, flush with them, with its openings
+        for u in range(RECESS_U[0], RECESS_U[1] + 1):
             for y in range(PLINTH_H):
                 put(u, y, 0, P['base'])
-            put(u, LEDGE_Y, 0, P['ledge'])
         for u in PLINTH_HOLE_U:
             for y in range(PLINTH_HOLE_Y[0], PLINTH_HOLE_Y[1] + 1):
-                w.remove(*_xyz(ox, oz, face, u, y, 0))
+                rm(u, y, 0)
                 put(u, y, 1, P['window_dark'])
-        for y in range(LEDGE_Y + 1, SHAFT_H):
-            for u in range(CORNER_W):
-                put(u, y, 0, P['corner'])
-                put(W - 1 - u, y, 0, P['corner'])
-        for u, y in frame_cells():
-            put(u, y, 0, P['frame'])
-        for u, y in recess_cells():
-            for d in range(RECESS_DEPTH):
-                w.remove(*_xyz(ox, oz, face, u, y, d))
+        # the panel between the pilasters, set back 1, closed by the pointed arch
+        for u, y in outer_cells():
+            for d in range(PANEL_SET):
+                rm(u, y, d)
+            put(u, y, PANEL_SET, P['frame'])
+        for u in range(RECESS_U[0], RECESS_U[1] + 1):
+            put(u, LEDGE_Y, 0, P['ledge'], half='bottom')
+        # inner recess, one more back, with the windows in its back
+        for u, y in inner_cells():
+            rm(u, y, PANEL_SET)
+            put(u, y, PANEL_SET + 1, P['wall'])
+        back = PANEL_SET + 1
         for u in LANCET_U:
             for y in range(LANCET_Y[0], LANCET_Y[1] + 1):
-                put(u, y, RECESS_DEPTH, P['window_dark'])
+                put(u, y, back, P['window_dark'])
         for u, y in quatrefoil_cells():
-            put(u, y, RECESS_DEPTH, P['window_dark'])
-        for u in PUTLOG_U:
-            for y in PUTLOG_Y:
-                put(u, y, RECESS_DEPTH, P['window_dark'])
+            put(u, y, back, P['window_dark'])
+        for y in PUTLOG_Y:
+            put(PUTLOG_U, y, PANEL_SET, P['window_dark'])
+        # stepped corbels under the corner turrets, hanging down the pilasters
+        for u, y, low in turret_corbel_cells():
+            if low:
+                put(u, y, -TURRET_OUT, P['corbel'], facing=OPP[face], half='top')
+            else:
+                put(u, y, -TURRET_OUT, P['corbel_block'])
     # floors and the ladder (interior)
-    lx, lz = ox + SHAFT_WALL, z1 - SHAFT_WALL           # back-left inside corner
+    lx, lz = ox + sw, z1 - sw                       # back-left inside corner
     for fy in FLOORS:
-        w.fill(ox + SHAFT_WALL, fy, oz + SHAFT_WALL, x1 - SHAFT_WALL, fy, z1 - SHAFT_WALL, P['floor'])
-    for y in range(LEDGE_Y + 1, top + 1):
+        w.fill(ox + sw, fy, oz + sw, x1 - sw, fy, z1 - sw, P['floor'])
+    for y in range(FLOORS[0] + 1, top + 1):
         w.put(lx, y, lz, P['ladder'], wall='+z')
-    # belfry: corbel ring, pale walls with lit slits, dark cornice, eaves and roof deck
-    bo = BELFRY_OVERHANG
-    by0, by1 = SHAFT_H, SHAFT_H + BELFRY_H - 1
-    cornice = by1 + 1
-    eave = cornice + 1
-    w.fill(ox, top, oz, x1, top, z1, P['wall'])                       # belfry floor
+    # belfry: walls flush with the pilasters, lit slits, the floor
+    by0, by1 = BELFRY_Y0, BELFRY_Y0 + BELFRY_H - 1
     w.fill(ox + 1, top, oz + 1, x1 - 1, top, z1 - 1, P['floor'])
     w.put(lx, top, lz, P['ladder'], wall='+z')
-    for x, z, f in ring(ox - bo, x1 + bo, oz - bo, z1 + bo):
-        w.put(x, top, z, P['corbel'], facing=OPP[f], half='top')
+    for x, z, f in ring(ox, x1, oz, z1):
         for y in range(by0, by1 + 1):
             w.put(x, y, z, P['wall'])
-        w.put(x, cornice, z, P['frame'])
-    bw = BARTIZAN_W
+    # corner turrets: 3 x 3, overhanging the shaft corner by TURRET_OUT on both axes
+    to = TURRET_OUT
+    turret_c = []
+    for cx in (ox - to + 1, x1 + to - 1):
+        for cz in (oz - to + 1, z1 + to - 1):
+            w.fill(cx - 1, by0, cz - 1, cx + 1, TURRET_TOP, cz + 1, P['wall'])
+            turret_c.append((cx, cz))
     for face in FACES:
-        put = lambda u, y, d, b, **kw: w.put(*_xyz(ox, oz, face, u, y, d), b, **kw)  # noqa: E731
-        # second corbel row under the corner turrets
-        for u in list(range(-bo, -bo + bw)) + list(range(W + bo - bw, W + bo)):
-            put(u, top - 1, -bo, P['corbel'], facing=OPP[face], half='top')
-        # dark seams between the corner turrets and the middle of the face
-        for u in (-bo + bw, W + bo - bw - 1):
-            for y in range(by0, by1 + 1):
-                put(u, y, -bo, P['frame'])
+        def put(u, y, d, b, **kw):
+            w.put(*_xyz(ox, oz, face, u, y, d), b, **kw)
         for u in BELFRY_WIN_U:
             for y in range(BELFRY_WIN_Y[0], BELFRY_WIN_Y[1] + 1):
-                put(u, y, -bo, P['window_lit'])
-    # stage ladder up to the roof deck, against the left wall
-    sx, sz = ox, oz + D // 2 - 1
-    for y in range(by0, eave + 1):
+                put(u, y, 0, P['window_lit'])
+        for u in (-to + 1, W - 1 + to - 1):
+            for y in range(TURRET_WIN_Y[0], TURRET_WIN_Y[1] + 1):
+                put(u, y, -to, P['window_lit'])
+        # eave band: deepslate bricks on the walls, a stair lip in front, a stair step behind
+        for u in range(RECESS_U[0], RECESS_U[1] + 1):
+            put(u, EAVE_Y, 0, P['roof'])
+            put(u, EAVE_Y, -to, P['roof_stairs'], facing=OPP[face], half='bottom')
+            put(u, EAVE_Y + 1, 0, P['roof_stairs'], facing=OPP[face], half='bottom')
+            put(u, EAVE_Y + 1, 1, P['roof'])
+    # stage ladder from the belfry floor up through the roof deck
+    sx, sz = ox + 1, oz + D // 2 - 1               # beside the middle slit, not on it
+    for y in range(by0, EAVE_Y + 1):
         w.put(sx, y, sz, P['ladder'], wall='-x')
-    # eaves and roof deck
-    w.fill(ox - bo + 1, eave, oz - bo + 1, x1 + bo - 1, eave, z1 + bo - 1, P['roof'])
-    w.fill(ox - bo, eave, oz - bo, x1 + bo, eave, z1 + bo, P['roof'])
-    flare(w, ox + W // 2, oz + D // 2, W // 2 + bo + 1, eave, P['roof_stairs'])
-    w.put(sx, eave, sz, P['ladder'], wall='-x')
-    # central storey with small dark windows, pale turrets in its corners and the tall middle spire
+    w.fill(ox + 1, EAVE_Y, oz + 1, x1 - 1, EAVE_Y, z1 - 1, P['roof'])
+    w.put(sx, EAVE_Y, sz, P['ladder'], wall='-x')
+    # central storey with small dark windows, a parapet, turrets in its corners and the tallest spire
     cw = CENTRAL_W
     cx0, cz0 = ox + (W - cw) // 2, oz + (D - cw) // 2
     cx1, cz1 = cx0 + cw - 1, cz0 + cw - 1
-    cy0, cy1 = eave + 1, eave + CENTRAL_H
+    cy0, cy1 = EAVE_Y + 1, EAVE_Y + CENTRAL_H
     w.hollow(cx0, cy0, cz0, cx1, cy1, cz1, P['wall'])
-    w.clear(cx0 + 1, cy0, cz0 + 1, cx1 - 1, cy1, cz1 - 1)
-    mx, mz = ox + W // 2, oz + D // 2
-    for x, z in ((mx, cz0), (mx, cz1), (cx0, mz), (cx1, mz)):
-        for y in (cy0 + 1, cy0 + 2):
-            w.put(x, y, z, P['window_dark'])
-    croof = cy1 + 1
+    w.clear(cx0 + 1, cy0, cz0 + 1, cx1 - 1, cy1 - 1, cz1 - 1)
     tw = CENTRAL_TURRET_W // 2
-    ty1 = cy0 + CENTRAL_TURRET_H - 1
-    turrets = [(x, z) for x in (cx0, cx1) for z in (cz0, cz1)]
-    for x, z in turrets:                      # pale corner turrets, centred on the storey's corners
-        w.fill(x - tw, cy0, z - tw, x + tw, ty1, z + tw, P['wall'])
-        sx_ = 1 if x == cx1 else -1
-        sz_ = 1 if z == cz1 else -1
-        w.put(x + sx_ * tw, ty1 - 1, z, P['window_dark'])
-        w.put(x, ty1 - 1, z + sz_ * tw, P['window_dark'])
-    w.fill(cx0 + 1, croof, cz0 + 1, cx1 - 1, croof, cz1 - 1, P['roof'])
-    flare(w, mx, mz, cw // 2, croof, P['roof_stairs'], keep=True)
-    h = MID_SPIRE_BODY // 2
-    body0 = croof + 1
-    body1 = body0 + MID_SPIRE_BODY - 1
-    w.fill(mx - h, body0, mz - h, mx + h, body1, mz + h, P['wall'])
-    for x, z in ((mx, mz - h), (mx, mz + h), (mx - h, mz), (mx + h, mz)):
-        w.put(x, body0 + 1, z, P['window_dark'])
-    mid_tip = spire(w, mx, mz, body1 + 1, MID_SPIRE, P, MID_FINIAL_H, keep=True)
-    tips = []
-    for x, z in turrets:
-        tips.append(spire(w, x, z, ty1 + 1, CENTRAL_SPIRE_TIERS, P, FINIAL_H, keep=True))
-    central_tip = max(tips)
-    # corner turret spires on the bartizans, built around the central turrets
-    c = bw // 2 - bo                         # bartizan centre, in shaft cells
-    corner = []
-    for cx in (ox + c, x1 - c):
-        for cz in (oz + c, z1 - c):
-            corner.append(spire(w, cx, cz, eave, CORNER_SPIRE, P, FINIAL_H, keep=True))
+    for x, z in ((x, z) for x in (cx0, cx1) for z in (cz0, cz1)):
+        w.fill(x - tw, cy0, z - tw, x + tw, CENTRAL_TURRET_TOP, z + tw, P['wall'])
+    for face in FACES:
+        def put(u, y, d, b, **kw):
+            w.put(*_xyz(ox, oz, face, u, y, d), b, **kw)
+        dc = (D - cw) // 2                          # the storey's face depth
+        for u in CENTRAL_WIN_U:
+            put(u, CENTRAL_WIN_Y, dc, P['window_dark'])
+        for u in CENTRAL_PARAPET_U:
+            put(u, cy1 + 1, dc, P['wall'])
+        for u in (dc, W - 1 - dc):                  # the turrets' outer faces
+            for y in range(CENTRAL_TURRET_WIN_Y[0], CENTRAL_TURRET_WIN_Y[1] + 1):
+                put(u, y, dc - tw, P['window_dark'])
+    mx, mz = ox + W // 2, oz + D // 2
+    y = spire(w, mx, mz, cy1 + 1, MID_BASE, P)
+    w.fill(mx - 1, MID_BODY[0], mz - 1, mx + 1, MID_BODY[1], mz + 1, P['wall'])
+    for x, z in ((mx, mz - 1), (mx, mz + 1), (mx - 1, mz), (mx + 1, mz)):
+        w.put(x, (MID_BODY[0] + MID_BODY[1]) // 2, z, P['window_dark'])
+    mid_tip = spire(w, mx, mz, MID_BODY[1] + 1, MID_SPIRE, P, MID_SPIRE_THIN, FINIAL_H)
+    central = [spire(w, x, z, CENTRAL_TURRET_TOP + 1, CENTRAL_SPIRE, P, CENTRAL_SPIRE_THIN, FINIAL_H)
+               for x in (cx0, cx1) for z in (cz0, cz1)]
+    corner = [spire(w, cx, cz, TURRET_TOP + 1, CORNER_SPIRE, P, CORNER_SPIRE_THIN, FINIAL_H)
+              for cx, cz in turret_c]
     # doorways onto the curtain walk
     for face in doors:
-        u = (WALL_SETBACK + 1) - oz if face in ('+x', '-x') else None
+        u = (WALL_SETBACK + 1) - oz
         if face == '-x':
             u = TOWER_D - 1 - u
-        for d in range(SHAFT_WALL):
-            for y in (WALL_TOP + 1, WALL_TOP + 2):
-                w.remove(*_xyz(ox, oz, face, u, y, d))
+        for d in range(sw):
+            for yy in (WALL_TOP + 1, WALL_TOP + 2):
+                w.remove(*_xyz(ox, oz, face, u, yy, d))
     return {
-        'shaft_top': top, 'belfry': (by0, by1), 'cornice': cornice, 'eave': eave,
-        'central': (cy0, cy1), 'corner_tip': max(corner), 'central_tip': central_tip,
-        'mid_tip': mid_tip, 'x0': ox, 'x1': x1, 'z0': oz, 'z1': z1,
+        'shaft_top': top, 'belfry': (by0, by1), 'turret_top': TURRET_TOP, 'eave': EAVE_Y,
+        'central': (cy0, cy1), 'corner_tip': max(corner), 'central_tip': max(central),
+        'mid_tip': mid_tip, 'x0': ox, 'x1': x1, 'z0': oz, 'z1': z1, 'mid_base_top': y,
     }
-
-
-def _xyz(ox, oz, face, u, y, d):
-    x, z = fmap(ox, oz, face, u, d)
-    return x, y, z
 
 
 def build_curtain(w, x0, x1, P):
@@ -344,7 +389,8 @@ def build_curtain(w, x0, x1, P):
     for x in range(x0, x1 + 1):
         if (x - x0) % 2 == 0:
             w.put(x, WALL_CORBEL_Y, zp, P['trim_corbel'], facing='+z', half='top')
-        w.put(x, WALL_TOP, zp, P['trim'])
+        for y in range(BAND_Y[0], BAND_Y[1] + 1):
+            w.put(x, y, zp, P['trim'])
         w.put(x, WALL_TOP + 1, zp, P['parapet'])
         if (x - x0) % 2 == 0:
             w.put(x, MERLON_Y, zp, P['parapet'])
@@ -371,7 +417,7 @@ def ground(w, P, x0, x1, z0, z1):
            P['ground'])
 
 
-def build_castle(palette_name='pale', with_ground=True):
+def build_castle(palette_name=roles.DEFAULT, with_ground=True):
     """The twin-tower castle: left tower, curtain wall, right tower, on grass
     (with_ground=False leaves the grass plot out, for the 3D exports).
     Returns (World, info)."""
@@ -387,10 +433,11 @@ def build_castle(palette_name='pale', with_ground=True):
     # recesses where the wall covers them, so the walk has no holes
     for face, ox in (('+x', lx), ('-x', rx)):
         for u in range(TOWER_D):
-            for y in range(RECESS_Y0, WALL_TOP + 1):
-                x, z = fmap(ox, 0, face, u, 0)
-                if WALL_SETBACK <= z <= WALL_SETBACK + WALL_T - 1 and (x, y, z) not in w:
-                    w.put(x, y, z, P['wall'])
+            for d in range(PANEL_SET + 1):
+                for y in range(0, WALL_TOP + 1):
+                    x, z = fmap(ox, 0, face, u, d)
+                    if WALL_SETBACK <= z <= WALL_SETBACK + WALL_T - 1 and (x, y, z) not in w:
+                        w.put(x, y, z, P['wall'])
     wall = build_curtain(w, wx0, wx1, P)
     weather(w, palette_name)
     zf = wall['zf']
@@ -410,7 +457,7 @@ def build_castle(palette_name='pale', with_ground=True):
     return w, info
 
 
-def build_single_tower(palette_name='pale', with_ground=True):
+def build_single_tower(palette_name=roles.DEFAULT, with_ground=True):
     """One tower on its own grass plot. Returns (World, info)."""
     P = roles.palette(palette_name)
     w = World()

@@ -1,64 +1,58 @@
-# The palespire style: a pale stone gothic castle look after the user's reference
-# picture (two square towers with pointed-arch recesses, corbelled belfries with
-# lit slits and clusters of deepslate tile spires, joined by a lower crenellated
-# curtain wall). Its own palette (roles.py) and builder (castle/castle.py); it
+# The palespire style: a stone gothic castle look after the user's reference
+# picture (two square towers with corner pilasters and pointed-arch recesses,
+# corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
+# brick spires, joined by a lower crenellated curtain wall). Plain stone walls
+# and deepslate brick roofs (USER). Its own palette (roles.py) and builder (castle/castle.py); it
 # shares no code or docs with greymantle. "palespire" is a working name.
 # Spec: docs/tools/style-manifest.md.
 title = "Palespire"
-summary = "A pale stone gothic castle style: quartz brick towers with deepslate arch frames, lit belfries and spire clusters. On main so far: the twin-tower castle and its tower."
+summary = "A stone gothic castle style: plain stone towers with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and deepslate brick spire clusters. On main so far: the twin-tower castle and its tower."
 order = 30
 hero = "twin-tower-castle/palespire_castle_iso.png"
 
 # ------------------------------------------------------------------ twin-tower castle
-# Tower width 11 is USER; every other size was measured in the reference picture
+# Tower width 11 and the materials are USER; every other size was measured in the reference picture
 # (ESTIMATE, see README.md). The reference itself is not in the repo.
 [[module]]
 id = "twin-tower-castle"
 title = "Twin-tower castle"
-summary = "Two 11 x 11 gothic towers (belfry, central storey and nine spires each) joined by a 17-long crenellated curtain wall with buttresses."
+summary = "Two 11 x 11 gothic towers, 54 tall (corner pilasters, corbelled corner turrets, a central storey and nine spires each), joined by a 17-long crenellated curtain wall with buttresses."
 scene = ["castle/castle_renders.py", "castle/castle_export.py"]
 outputs = [
   { glob = "out/palespire_castle_iso.png", caption = "From the front-left, labelled" },
   { glob = "out/palespire_castle_iso_back.png", caption = "From the back-right" },
   { glob = "out/palespire_castle_front.png", caption = "Front elevation with block rulers" },
   { glob = "out/palespire_castle_side.png", caption = "Left side elevation with block rulers" },
-  { glob = "out/palespire_castle_plan.png", caption = "Plan cut at the curtain walk (y 15)" },
-  { glob = "out/palespire_castle_plan_belfry.png", caption = "Plan cut through the belfry slits (y 24)" },
+  { glob = "out/palespire_castle_plan.png", caption = "Plan cut at the curtain walk (y 18)" },
+  { glob = "out/palespire_castle_plan_belfry.png", caption = "Plan cut through the belfry slits and corner turrets (y 30)" },
   { glob = "out/palespire_castle_section.png", caption = "Section through the left tower (x = 5)" },
   { glob = "out/palespire_castle_cutaway.png", caption = "Cutaway through the curtain walk (z >= 3)" },
 ]
 hero = "palespire_castle_iso.png"
 exports = [
   "out/palespire_castle_3d/palespire_castle.litematic",
-  "out/palespire_castle_3d/palespire_castle.nbt",
+  "out/palespire_castle_3d/palespire_castle_tile_*.nbt",
   "out/palespire_castle_3d/palespire_castle_viewer.html",
   "out/palespire_castle_3d/palespire_castle_placement.txt",
 ]
 readme = "castle/README.md"
 
-[[module.variants]]
-id = "grey"
-title = "Grey stone bricks"
-summary = "The same castle in stone bricks with tuff at the base and a cobblestone parapet: the other reading of the reference's stone."
-outputs = [
-  { glob = "out/palespire_castle_grey_iso.png", caption = "Grey stone brick palette, from the front-left" },
-]
-
 # ------------------------------------------------------------------ the tower on its own
 [[module]]
 id = "tower"
 title = "Tower"
-summary = "One palespire tower on its own, 11 x 11 at the base, to reuse elsewhere: the same on all four faces."
+summary = "One palespire tower on its own, 11 x 11 at the base and 54 tall, to reuse elsewhere: the same on all four faces."
 scene = ["castle/castle_renders.py", "castle/castle_export.py"]
 outputs = [
-  { glob = "out/palespire_tower_front.png", caption = "Front elevation, the 11-block base dimensioned" },
+  { glob = "out/palespire_tower_front.png", caption = "Front elevation, the 11-block base and 13-block turret span dimensioned" },
+  { glob = "out/palespire_tower_plan.png", caption = "Plan cut at y 12: pilasters and the two recess layers" },
   { glob = "out/palespire_tower_iso.png", caption = "From the front-left" },
   { glob = "out/palespire_tower_section.png", caption = "Section, front half removed (z >= 5)" },
 ]
 hero = "palespire_tower_iso.png"
 exports = [
   "out/palespire_tower_3d/palespire_tower.litematic",
-  "out/palespire_tower_3d/palespire_tower.nbt",
+  "out/palespire_tower_3d/palespire_tower_tile_*.nbt",
   "out/palespire_tower_3d/palespire_tower_viewer.html",
   "out/palespire_tower_3d/palespire_tower_placement.txt",
 ]

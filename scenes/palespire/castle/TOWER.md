@@ -4,16 +4,21 @@ One tower of the twin-tower castle on its own, for reuse in other layouts. It
 is built by `build_single_tower()` in `castle.py` from the same constants, so a
 correction there changes both modules.
 
-- Base 11 x 11 (width USER, depth ESTIMATE: assumed square), shaft to y 21,
-  belfry 13 x 13 to y 28, middle spire tip y 42.
-- The same on all four faces: plinth with openings, a 7-wide pointed-arch
-  recess with a quatrefoil and twin lancets, the corbelled belfry with five
-  lit slits a face, and nine spires.
-- Inside: plank floors at walking surfaces y 4, 15 and 22 (belfry), a ladder
+- Base 11 x 11 (width USER, pilaster face to pilaster face; depth ESTIMATE:
+  assumed square), 54 tall: shaft y 0-27, corner turrets from y 28 spanning
+  13, eaves y 33, spire tips y 42, 48 and 53.
+- Stone walls with stone brick trim, deepslate brick roofs and spires (USER).
+- The same on all four faces: 2-block corner pilasters from the ground to the
+  turrets; between them the plinth with four openings and the panel set back
+  1 under a stepped pointed arch; inside it a second recess with the
+  quatrefoil and twin 10-tall lancets; 3 x 3 corner turrets on stepped
+  corbels hanging 3 rows; three lit slits between the turrets; nine spires.
+- Inside: plank floors at walking surfaces y 4, 18 and 28 (belfry), a ladder
   in the back-left corner and one from the belfry to the roof deck. A tower
   that meets a curtain wall gets a doorway at the walk level
   (`build_tower(..., doors=(face,))`).
 
 Sources and pixel measurements are in the style README. The export puts
 design y 0 at in-game y 64; the paste corner is in
-`palespire_tower_placement.txt`.
+`palespire_tower_placement.txt` (two structure-block tiles, since the tower
+is taller than 48).
