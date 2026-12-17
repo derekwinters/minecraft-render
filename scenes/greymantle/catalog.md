@@ -987,7 +987,7 @@ flowers round the hives are the user's; every other size is an ESTIMATE (see
 | Planting | tall flowers (lilac, peony, rose bush) in three corners, flowering azaleas at x 6 and 8 beside the gate path; every other grass cell a flower in 2 x 2 clumps (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower) |
 | Fence and paths | spruce fence on the usable edge, fence gate x 7 in the front side, lantern posts either side and on the back-right corner; dirt path x 7 from the lane to the shelter and along z 10 to the lean-to |
 | Lean-to | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front 3 clear, spruce stair roof y 3..5; water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
-| Site | proposed, PENDING: annex plot X 2672..2687, Z -160..-145 (chunk 167,-10) outside the south curtain; paste corner 2672, 92, -160; the plot's north lane overlaps the curtain and the back seam tower (usable area clear) |
+| Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, gate on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
 | Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 525 blocks incl. the ground |
 
 ## Not in this round

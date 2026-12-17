@@ -644,8 +644,8 @@ exports = [
 ]
 readme = "tavern/README.md"
 
-# The apiary: a beekeeper's yard on one 16 x 16 plot (proposed annex plot outside the
-# south curtain, PENDING). apiary.py renders every view; apiary_export.py writes the
+# The apiary: a beekeeper's yard on one 16 x 16 plot (no site chosen yet; the 3D
+# files are in the plot frame). apiary.py renders every view; apiary_export.py writes the
 # 3D files. The hive stack (campfire, carpet, hive) and the flowers are the user's;
 # every other size is an estimate.
 [[module]]

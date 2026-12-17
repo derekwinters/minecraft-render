@@ -59,30 +59,15 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
 - **Glow**: lanterns and the covered campfires at the render's subtle glow
   (`glow=0.40`).
 
-## Site (proposed, PENDING the user's confirmation)
+## Site (not chosen yet)
 
-An annex plot just outside ward 1's south (back) curtain, behind the food
-farm: world **X 2672..2687, Z -160..-145** (chunk 167,-10), the gate facing
-north toward the curtain, reached by a small postern through the curtain
-(not modelled). Paste corner **X 2672, Y 92, Z -160** (rotation none).
-
-Checked against `scenes/greymantle/ward_map.py` (its curtain is an
-assumption: 4 thick, centred on the plot seam):
-
-- The **usable area** X 2674..2685, Z -158..-147 is **clear**: the south
-  curtain ends at Z -159, the back seam tower covers X 2670..2673,
-  Z -162..-157, and the south-east corner tower X 2700..2707. The fence's
-  north side (Z -158) stands right against the curtain's outer face, and its
-  west side (X 2674) right against the seam tower.
-- The plot's own **lane collides**: its north rows Z -160..-159 lie inside the
-  south curtain (Z -162..-159), and its north-west lane cells X 2672..2673,
-  Z -160..-157 inside the back seam tower. The schematic holds gravel there at
-  Y 92 (nothing above): paste without those lane blocks, or with non-air
-  replacement off, so the curtain and the tower keep their blocks. The site
-  was not moved; whether to shift the plot 2 south (Z -158..-143) instead is
-  the user's call.
-
-The ward JSON is unchanged: the annex is not one of ward 1's plots.
+No site is chosen yet (USER, Dec 2026: module only). The module fits any
+16 x 16 ward plot: ground Y 92, walking level Y 93, the gate on the plot's
+north (lane) side. The 3D files are in the plot frame, with the plot's
+north-west corner at local (0, 0, 0); once a site is picked, set
+`PLOT_CORNER` in `apiary_export.py` to that corner's world X, Z and paste at
+plot corner X, Y 92, plot corner Z (rotation none). The ward JSON is
+unchanged.
 
 ## Decisions
 
@@ -126,10 +111,9 @@ The ward JSON is unchanged: the annex is not one of ward 1's plots.
 | LEANTO, LEANTO_FRONT_H | x 2..6, z 11..13; 3 | ESTIMATE |
 | TALL_CORNERS, AZALEAS | (3, 3), (12, 3), (12, 12), (11, 12), (12, 11); (6, 3), (8, 3) | ESTIMATE |
 | FLOWERS, CLUMP | twelve kinds; 2 x 2 | ESTIMATE |
-| WALK_Y, PLOT_CORNER (`apiary_export.py`) | 93; X 2672, Z -160 | USER (ward levels; proposed site, PENDING) |
+| WALK_Y, PLOT_CORNER (`apiary_export.py`) | 93 (ward walking level), (0, 0) = plot frame | USER (ward levels; no site chosen yet, Dec 2026) |
 
-Open questions: confirm the site (or shift it 2 south clear of the curtain);
-whether the postern through the curtain should be modelled; the carpet
+Open questions: the site (not chosen yet); the carpet
 colour; more hives (the shelter can take a third row pair if lengthened).
 
 ## Renders
@@ -152,9 +136,9 @@ colour; more hives (the shelter can take a third row pair if lengthened).
 `python scenes/greymantle/apiary/apiary_export.py [OUT_DIR]` writes, in
 `out/apiary_3d/`: `apiary.litematic`, `apiary.nbt`, `apiary.obj` and
 `apiary.mtl`, `apiary_viewer.html` (a self-contained browser viewer with a
-layer slider) and `apiary_placement.txt` (the paste corner and the site
-check). 525 blocks, box 16 x 9 x 16, paste corner X 2672, Y 92, Z -160 (see
-Site).
+layer slider) and `apiary_placement.txt` (the paste corner and how to place
+it). 525 blocks, box 16 x 9 x 16, in the plot frame: paste corner = the plot's
+north-west corner X, Y 92, Z once a site is chosen (see Site).
 
 `python -m unittest scenes/greymantle/apiary/test_apiary.py` checks the hive
 stacks, the hive directions and the walk in front of them, the roof over

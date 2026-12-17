@@ -81,8 +81,8 @@ files (where it has them) in its own frame:
   chimney (`tavern/`, a proposal; every size an estimate).
 - **Apiary**: a beekeeper's yard on one plot: six beehives on carpets over
   lit campfires under an open timber shelter, ringed by flower beds, with a
-  spruce fence and a small stone-brick lean-to (`apiary/`, a proposal; site
-  outside the south curtain pending).
+  spruce fence and a small stone-brick lean-to (`apiary/`, a proposal; no site
+  chosen yet).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak

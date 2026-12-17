@@ -8,12 +8,12 @@ apiary_viewer.html and apiary_placement.txt (default OUT_DIR out/apiary_3d).
 The files hold the whole 16 x 16 plot (its gravel lane, grass, paths and the
 build) without the render's bees (entities).
 
-PROPOSED SITE, PENDING the user's confirmation: an annex plot just outside
-ward 1's south (back) curtain, behind the food farm: world X 2672..2687,
-Z -160..-145 (chunk 167,-10), gate facing north toward the curtain, ground
-Y 92 and walking level Y 93 like the ward's plots. Paste corner X 2672, Y 92,
-Z -160. The plot's own lane overlaps the curtain and the back seam tower (see
-SITE_NOTE and the README); the usable area does not.
+No site is chosen yet (USER, Dec 2026: module only), so the files are in the
+PLOT FRAME: X and Z count from the plot's north-west corner at local (0, 0, 0),
+the gate faces north (-Z, the plot's lane side), and Y is world Y with ground
+Y 92 and walking level Y 93 like the ward's plots. The module fits any 16 x 16
+ward plot: once a site is picked, set PLOT_CORNER to the plot's world X, Z and
+paste at plot corner X, Y 92, plot corner Z.
 """
 import os
 import sys
@@ -25,28 +25,22 @@ import apiary as K                                    # noqa: E402
 from blockrender.export import export, Placement      # noqa: E402
 
 WALK_Y = 93             # USER (the ward's levels): walking level Y 93, ground Y 92
-PLOT_CORNER = (2672, -160)   # USER (proposed site, PENDING confirmation): world X, Z of the
-                        # plot's north-west corner; the plot is X 2672..2687, Z -160..-145
+PLOT_CORNER = (0, 0)    # USER (Dec 2026: no site chosen yet): world X, Z of the plot's
+                        # north-west corner; (0, 0) = plot frame, set when a site is picked
 FORMATS = ('litematic', 'nbt', 'obj', 'html')
 AUTHOR = 'modular-castle'
-SITE_NOTE = [
-    'PROPOSED SITE, PENDING CONFIRMATION: annex plot outside ward 1\'s south curtain, behind',
-    'the food farm: X 2672..2687, Z -160..-145 (chunk 167,-10), gate facing north to the curtain,',
-    'reached by a postern through the curtain (not modelled).',
-    'CHECK BEFORE PASTING (ward_map.py geometry, curtain assumed 4 thick on the plot seam):',
-    '  - the usable area X 2674..2685, Z -158..-147 is clear of every tower and the curtain;',
-    '  - the plot\'s north lane rows Z -160..-159 lie inside the south curtain (Z -162..-159),',
-    '    and its north-west lane cells X 2672..2673, Z -160..-157 inside the back seam tower',
-    '    (X 2670..2673, Z -162..-157). The schematic holds gravel there at Y 92: paste',
-    '    without those lane blocks (or skip non-air replacement) so the curtain and the',
-    '    seam tower keep their blocks. Nothing above Y 92 is in those cells.',
-]
 
 
-def site_note(path):
+def frame_note(path, y):
+    """Say at the top of the placement note that X and Z are the plot frame."""
     with open(path) as f:
         lines = f.read().split('\n')
-    lines[1:1] = [''] + SITE_NOTE
+    lines[1:1] = ['', 'PLOT FRAME, NOT A WORLD SITE: no site is chosen for the apiary yet. X and Z',
+                  'below count from the 16 x 16 plot\'s north-west corner; the gate faces north (-Z,',
+                  'the plot\'s lane side). The module fits any 16 x 16 ward plot.',
+                  f'Y is world Y (walking level Y {WALK_Y}, ground Y {WALK_Y - 1}). Once a site is chosen:',
+                  f'  paste corner = the plot\'s north-west corner X, Y {y}, the same corner\'s Z',
+                  '  (rotation none), and set PLOT_CORNER in apiary_export.py to re-export there.']
     with open(path, 'w') as f:
         f.write('\n'.join(lines))
 
@@ -58,14 +52,15 @@ def main(out='out/apiary_3d'):
             f'{len(info["hives"])} beehives in two back-to-back rows, each on a yellow carpet on a lit '
             f'campfire, under an open timber shelter with a deepslate-tile roof; flower beds, tall '
             f'flowers and flowering azaleas round it; a spruce fence and gate; a beekeeper\'s '
-            f'lean-to. Proposed site (PENDING): plot X {PLOT_CORNER[0]}..{PLOT_CORNER[0] + K.PLOT - 1}, '
-            f'Z {PLOT_CORNER[1]}..{PLOT_CORNER[1] + K.PLOT - 1}, walking level Y {WALK_Y}. '
+            f'lean-to. No site chosen yet: PLOT FRAME, X, Z from the plot\'s north-west corner, '
+            f'gate to the north. Walking level Y {WALK_Y}. '
             'Hive stack and flowers: the user; every other size an estimate.')
     res = export(w, os.path.join(out, 'apiary'), FORMATS,
                  placement=Placement(offset=(PLOT_CORNER[0], WALK_Y, PLOT_CORNER[1])),
                  name='apiary', author=AUTHOR, title=title, note=note, quiet=True)
     m = res['model']
-    site_note(os.path.join(out, 'apiary_placement.txt'))
+    if tuple(PLOT_CORNER) == (0, 0):
+        frame_note(os.path.join(out, 'apiary_placement.txt'), m.min[1])
     print(f'{len(w)} world blocks, {len(m.states)} exported, paste corner {m.min}, box {m.min}..{m.max}'
           + (f'; NOT EXPORTED {dict(m.unmapped)}' if m.unmapped else ''))
     return res
