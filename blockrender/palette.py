@@ -221,6 +221,7 @@ block('cobblestone_stairs', T.cobblestone, shape='stairs')
 block('cobblestone_slab', T.cobblestone, shape='slab')
 block('cobblestone_wall', T.cobblestone, shape='wall')
 block('stone', T.stone)
+block('stone_stairs', T.stone, shape='stairs')
 block('stone_brick_stairs', T.stone_bricks, shape='stairs')
 block('stone_brick_slab', T.stone_bricks, shape='slab')
 block('stone_brick_wall', T.stone_bricks, shape='wall')
@@ -239,7 +240,8 @@ block('red_terracotta_stairs', T.red_terracotta, shape='stairs')
 block('light_blue_terracotta', T.light_blue_terracotta)
 STAIRS_FOR.update({'oak_planks': 'oak_stairs', 'spruce_planks': 'spruce_stairs',
                    'dark_oak_planks': 'dark_oak_stairs', 'cobblestone': 'cobblestone_stairs',
-                   'stone_bricks': 'stone_brick_stairs', 'red_terracotta': 'red_terracotta_stairs'})
+                   'stone': 'stone_stairs', 'stone_bricks': 'stone_brick_stairs',
+                   'red_terracotta': 'red_terracotta_stairs'})
 
 # --------------------------------------------------------------- stone-brick variants / andesite / calcite
 block('cracked_stone_bricks', T.cracked_stone_bricks)
