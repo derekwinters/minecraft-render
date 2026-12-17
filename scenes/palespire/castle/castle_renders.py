@@ -49,11 +49,11 @@ def castle_labels(info):
         L(f"Tallest spire, tip y={lt['mid_tip']}", (5.5, lt['mid_tip'] + 0.5, 5.5), side='left'),
         L(f"Central storey {C.CENTRAL_W} x {C.CENTRAL_W}, turret spires to y={lt['central_tip']}",
           (4.5, C.CENTRAL_WIN_Y + 0.5, 2), side='left'),
-        L(f"Corner turret spire, tip y={lt['corner_tip']}", (0.5, lt['corner_tip'], 0.5), side='left'),
+        L(f"Corner turret spire: one round cone, tip y={lt['corner_tip']}", (0.5, lt['corner_tip'], 0.5), side='left'),
         L("Deepslate brick eaves", (5.5, C.EAVE_Y + 0.5, -1), side='left'),
         L(f"Corner turret {C.TURRET_W} x {C.TURRET_W}, overhangs {C.TURRET_OUT}", (0.5, 31, -1), side='left'),
         L(f"Stepped turret corbel, {C.CORBEL_ROWS} rows", (-0.5, C.BELFRY_Y0 - 2.5, -1), side='left'),
-        L("Quatrefoil", (5.5, C.QUATREFOIL_Y + 2, C.PANEL_SET + 1), side='left'),
+        L("Quatrefoil, stairs in its corners", (5.5, C.QUATREFOIL_Y + 2, C.PANEL_SET + 1), side='left'),
         L("Pointed arch: panel set back 1, inner recess 1 more", (7.5, C.ARCH_SPRING + 0.5, 1), side='left'),
         L(f"Corner pilaster, {C.PIER_W} wide", (1, 14, 0), side='left'),
         L(f"Twin lancets, {C.LANCET_Y[1] - C.LANCET_Y[0] + 1} tall", (4.5, 9, C.PANEL_SET + 1), side='left'),
@@ -192,7 +192,7 @@ def main():
                L(f'Belfry wall: {len(C.BELFRY_WIN_U)} lit slits, {C.BELFRY_WIN_Y[1] - C.BELFRY_WIN_Y[0] + 1} tall',
                  (7.5, C.BELFRY_WIN_Y[0] + 2, 0), side='right'),
                L(f'Pointed arch, apex y={C.ARCH_SPRING + 3}', (5.5, C.ARCH_SPRING + 3.5, 1), side='right'),
-               L('Quatrefoil, 3 wide x 4 tall', (6.5, C.QUATREFOIL_Y + 1.5, 2), side='right'),
+               L('Quatrefoil 3 x 4, stairs in its corners', (6.5, C.QUATREFOIL_Y + 3.5, 2), side='right'),
                L(f'Panel {C.RECESS_U[1] - C.RECESS_U[0] + 1} wide, set back {C.PANEL_SET}', (8.5, 6, 1), side='right'),
                L(f'Twin lancets, {C.LANCET_Y[1] - C.LANCET_Y[0] + 1} tall', (6.5, 12, 2), side='right'),
                L(f'Plinth {C.PLINTH_H} tall, 4 openings', (8.5, 1.5, 1), side='right'),
@@ -204,7 +204,8 @@ def main():
                    L('Inverted stepped corbel', (-0.5, C.BELFRY_Y0 - 2.5, -1), side='left'),
                    L('Corner pilaster', (0, 12, 0), side='left'),
                    L('Pointed-arch recess', (7.5, C.ARCH_SPRING, 1), side='right'),
-                   L('Central storey, turrets and spires', (5.5, C.CENTRAL_WIN_Y, 2), side='right')])
+                   L('Central storey, turrets and spires', (5.5, C.CENTRAL_WIN_Y, 2), side='right'),
+                   L('Round spire: rows of stairs, corners pulled in', (5.5, C.MID_BODY[1] + 2, 3.5), side='right')])
     render(wt, ortho('top'), 'out/palespire_tower_plan.png',
            title=f'Palespire tower, plan cut at y = {PLAN_Y} (through the lancets)',
            note=f'Front at the bottom. Corner pilasters {C.PIER_W} x {C.PIER_W}; on every face the panel is set back '

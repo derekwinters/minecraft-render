@@ -16,6 +16,7 @@ PALETTES = {
     # tinted glass windows and yellow-lit belfry slits.
     'stone': {
         'wall': 'stone',                           # USER: shafts, pilasters, belfries, central storeys, curtain wall
+        'wall_stairs': 'stone_stairs',             # USER: the quatrefoil's corner cells ("stairs in the corners not blocks")
         'base': 'stone_bricks',                    # plinth with the small openings
         'ledge': 'stone_brick_slab',               # the thin course on top of the plinth
         'frame': 'stone_bricks',                   # the outer step of the pointed-arch reveal
@@ -26,7 +27,7 @@ PALETTES = {
         'parapet': 'stone_bricks',                 # crenellated parapets
         'buttress_cap': 'stone_brick_stairs',      # stepped buttress feet and caps
         'roof': 'deepslate_bricks',                # USER: eave band, roof decks, spire bodies
-        'roof_stairs': 'deepslate_brick_stairs',   # USER: spire flares and eaves
+        'roof_stairs': 'deepslate_brick_stairs',   # USER: the round spire rows and the eaves
         'roof_slab': 'deepslate_brick_slab',       # USER: caps on the central storey's parapet
         'roof_wall': 'deepslate_brick_wall',       # USER: the thin top of every spire
         'finial': 'chain',                         # thin dark spike on each spire tip

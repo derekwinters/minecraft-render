@@ -11,8 +11,9 @@ correction there changes both modules.
 - The same on all four faces: 2-block corner pilasters from the ground to the
   turrets; between them the plinth with four openings and the panel set back
   1 under a stepped pointed arch; inside it a second recess with the
-  quatrefoil and twin 10-tall lancets; 3 x 3 corner turrets on stepped
-  corbels hanging 3 rows; three lit slits between the turrets; nine spires.
+  quatrefoil (stone stairs in its corners, USER) and twin 10-tall lancets; 3 x 3 corner turrets on stepped
+  corbels hanging 3 rows; three lit slits between the turrets; nine spires,
+  each one round cone to a single peak (USER).
 - Inside: plank floors at walking surfaces y 4, 18 and 28 (belfry), a ladder
   in the back-left corner and one from the belfry to the roof deck. A tower
   that meets a curtain wall gets a doorway at the walk level

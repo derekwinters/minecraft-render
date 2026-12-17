@@ -62,6 +62,9 @@ LANCET_U = (4, 6)       # COUNT: two 1-wide lancets with a 1-block mullion
 LANCET_Y = (8, 17)      # ESTIMATE: 535-645 px -> 8.4-18.6 with the pointed tips, 10 tall
 QUATREFOIL_Y = 20       # ESTIMATE: bottom row (469-512 px -> 20.7-24.7)
 QUATREFOIL_ROWS = (1, 3, 3, 1)  # COUNT: row widths bottom to top: 3 wide (33 px), arms 1 block (11 px)
+QUATREFOIL_STAIRS = True        # USER: "stairs in the corners not blocks": the stone cells beside the 1-wide
+#                                 arms are stairs turned away from the opening, so its outline steps in half
+#                                 blocks (3 -> 2 -> 1 wide over 1 row, 46-41 px in the picture)
 PUTLOG_U = 8            # COUNT: one column of small square holes inside the arch's right edge (222 px)
 PUTLOG_Y = (8, 11, 13, 16, 18, 21)   # COUNT/ESTIMATE: 6 holes, centres at 643-500 px (2.6-block pitch)
 
@@ -76,8 +79,12 @@ TURRET_TOP = 33         # ESTIMATE: turret walls y 28..33, one row above the bel
 TURRET_WIN_Y = (29, 33) # COUNT: 5 panes in each turret face (355-416 px)
 CORBEL_ROWS = 3         # ESTIMATE: the stepped corbel under each turret hangs 3 rows (425-460 px), y 25..27
 EAVE_Y = 33             # ESTIMATE: deepslate brick eave band and roof deck (360-377 px)
-# corner turret spires: tiers (half-width r, rows h, rows with a stair flare at r+1), then thin wall rows and the finial
-CORNER_SPIRE = ((1, 3, (0,)), (0, 3, (0, 2)))   # ESTIMATE: tips at 274 px -> y 42
+# Spires (USER): one continuous taper to one peak each, round in plan. Each spire is a list of
+# row radii, bottom up: a row holds the cells within that distance of the spire's axis (a disc,
+# so the corners drop out); its edge cells are deepslate brick stairs turned inward (outer-corner
+# stairs where the edge turns), the inside full blocks, a radius 0 row one block. Then thin wall
+# rows and the finial. Radii never grow going up, so there is no second flare.
+CORNER_SPIRE = (2.3, 1.5, 1.5, 1.0, 0, 0)       # USER shape / ESTIMATE rows: y 34..39 on the 3 x 3 turret; tips at 274 px -> y 42
 CORNER_SPIRE_THIN = 2   # ESTIMATE: deepslate brick wall rows under the finial
 FINIAL_H = 1            # ESTIMATE: thin spike on every tip
 
@@ -90,11 +97,11 @@ CENTRAL_WIN_Y = 36      # ESTIMATE
 CENTRAL_TURRET_W = 3    # ESTIMATE: turrets 3 wide in the storey's corners
 CENTRAL_TURRET_TOP = 41 # ESTIMATE: turret walls y 34..41 (tops at 285 px)
 CENTRAL_TURRET_WIN_Y = (38, 40)  # ESTIMATE: a dark slit in each outer face
-CENTRAL_SPIRE = ((1, 2, (0,)), (0, 2, (0,)))    # ESTIMATE: tips at 205 px -> y 48
+CENTRAL_SPIRE = (2.3, 1.5, 1.0, 0)              # USER shape / ESTIMATE rows: y 42..45; tips at 205 px -> y 48
 CENTRAL_SPIRE_THIN = 2  # ESTIMATE
-MID_BASE = ((1, 2, (0,)),)      # ESTIMATE: dark tier on the storey roof, y 39..40
+MID_BASE = (39, 40)     # ESTIMATE: dark 3 x 3 foot of the tallest spire's body on the storey roof, plain (no flare, USER)
 MID_BODY = (41, 45)     # ESTIMATE: pale 3 x 3 body of the tallest spire (232-267 px)
-MID_SPIRE = ((1, 2, (0,)), (0, 3, (0, 2)))      # ESTIMATE: tip at 155 px -> y 53
+MID_SPIRE = (2.3, 1.5, 1.5, 1.0, 0)             # USER shape / ESTIMATE rows: one roof on the body, y 46..50; tip at 155 px -> y 53
 MID_SPIRE_THIN = 2      # ESTIMATE
 
 # ------------------------------------------------------------------ curtain wall
@@ -155,29 +162,57 @@ def ring(cx0, cx1, cz0, cz1):
     return out
 
 
-def flare(w, cx, cz, r, y, block, keep=True):
-    """A ring of stairs at half-width r around (cx, cz), tall halves inward.
-    keep=True leaves cells that already hold a block alone."""
-    for x, z, f in ring(cx - r, cx + r, cz - r, cz + r):
-        if not (keep and (x, y, z) in w):
-            w.put(x, y, z, block, facing=OPP[f], half='bottom')
+STEP = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
 
 
-def spire(w, cx, cz, y, tiers, P, thin=0, finial_h=0):
-    """Tiered spire on (cx, cz) from height y. Each tier (r, h, flares) is a
-    (2r+1)-square of roof blocks h rows tall with a stair ring at r+1 on the
-    rows listed in flares (offsets from the tier's bottom). Then `thin` rows
-    of wall blocks and `finial_h` rows of the finial. Blocks already there (a
-    neighbouring turret) are kept. Returns the tip y."""
-    for r, h, flares in tiers:
-        for k in flares:
-            flare(w, cx, cz, r + 1, y + k, P['roof_stairs'])
-        for x in range(cx - r, cx + r + 1):
-            for z in range(cz - r, cz + r + 1):
-                for yy in range(y, y + h):
-                    if (x, yy, z) not in w:
-                        w.put(x, yy, z, P['roof'])
-        y += h
+def disc(r):
+    """(dx, dz) offsets within distance r of the axis cell (r = 0: the axis)."""
+    n = int(r)
+    return {(dx, dz) for dx in range(-n, n + 1) for dz in range(-n, n + 1)
+            if dx * dx + dz * dz <= r * r + 1e-9}
+
+
+def disc_row(r):
+    """One round spire row: [(dx, dz, kind, props)] with kind 'block' or
+    'stairs'. An edge cell open on one side, or on three (an arm tip), is a
+    stair with its tall back toward the axis; one open on two adjacent sides
+    is an outer-corner stair, its remaining quarter toward the axis; the rest
+    (and a 1-cell or 1-wide row) are full blocks."""
+    cells = disc(r)
+    out = []
+    for dx, dz in sorted(cells):
+        open_ = [d for d, (sx, sz) in STEP.items() if (dx + sx, dz + sz) not in cells]
+        if len(open_) == 1:
+            out.append((dx, dz, 'stairs', {'facing': OPP[open_[0]]}))
+        elif len(open_) == 3:
+            shut = next(d for d in STEP if d not in open_)
+            out.append((dx, dz, 'stairs', {'facing': shut}))
+        elif len(open_) == 2 and open_[0] != OPP[open_[1]]:
+            # face the axis along the longer offset; the corner turns along the other
+            a, b = sorted(open_, key=lambda d: -abs(dx if d in ('+x', '-x') else dz))
+            out.append((dx, dz, 'stairs', {'facing': OPP[a], 'corner': ('outer', OPP[b])}))
+        else:
+            out.append((dx, dz, 'block', {}))
+    return out
+
+
+def spire(w, cx, cz, y, radii, P, thin=0, finial_h=0):
+    """Round spire on the axis (cx, cz) from height y: one row per radius in
+    `radii` (see disc_row; an edge cell that the next row covers is a full
+    block, so the outline only ever steps in), then `thin` rows of wall blocks and `finial_h`
+    rows of the finial. Blocks already there (a neighbouring turret, the
+    eaves) are kept. Returns the tip y."""
+    for i, r in enumerate(radii):
+        above = disc(radii[i + 1]) if i + 1 < len(radii) else set()
+        for dx, dz, kind, props in disc_row(r):
+            x, z = cx + dx, cz + dz
+            if (x, y, z) in w:
+                continue
+            if kind == 'stairs' and (dx, dz) not in above:
+                w.put(x, y, z, P['roof_stairs'], half='bottom', **props)
+            else:
+                w.put(x, y, z, P['roof'])
+        y += 1
     for k in range(thin):
         w.put(cx, y + k, cz, P['roof_wall'])
     y += thin
@@ -205,6 +240,23 @@ def quatrefoil_cells():
         h = width // 2
         cells += [(u, QUATREFOIL_Y + i) for u in range(cu - h, cu + h + 1)]
     return cells
+
+
+def quatrefoil_corner_cells():
+    """(u, y, half, side) of the stair cells at the quatrefoil's inner
+    corners: beside each narrow row, under or over the wider row next to it.
+    side is -1 left of the centre, +1 right; half is 'top' when the wider row
+    is below (the stair's open quarter is low, toward the opening)."""
+    cu = TOWER_W // 2
+    rows = QUATREFOIL_ROWS
+    out = []
+    for i, width in enumerate(rows):
+        y = QUATREFOIL_Y + i
+        for j, half in ((i - 1, 'top'), (i + 1, 'bottom')):
+            if 0 <= j < len(rows) and rows[j] > width:
+                for k in range(width // 2 + 1, rows[j] // 2 + 1):
+                    out += [(cu - k, y, half, -1), (cu + k, y, half, 1)]
+    return out
 
 
 def outer_cells():
@@ -275,6 +327,14 @@ def build_tower(w, ox, oz, P, doors=()):
                 put(u, y, back, P['window_dark'])
         for u, y in quatrefoil_cells():
             put(u, y, back, P['window_dark'])
+        if QUATREFOIL_STAIRS:
+            # the corner stairs' tall backs face away from the opening; tinted
+            # glass behind them darkens the open quarter like the opening
+            ux, _, uz = (a - b for a, b in zip(_xyz(ox, oz, face, 1, 0, 0), _xyz(ox, oz, face, 0, 0, 0)))
+            for u, y, half, side in quatrefoil_corner_cells():
+                away = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(ux * side, uz * side)]
+                put(u, y, back, P['wall_stairs'], facing=away, half=half)
+                put(u, y, back + 1, P['window_dark'])
         for y in PUTLOG_Y:
             put(PUTLOG_U, y, PANEL_SET, P['window_dark'])
         # stepped corbels under the corner turrets, hanging down the pilasters
@@ -346,7 +406,7 @@ def build_tower(w, ox, oz, P, doors=()):
             for y in range(CENTRAL_TURRET_WIN_Y[0], CENTRAL_TURRET_WIN_Y[1] + 1):
                 put(u, y, dc - tw, P['window_dark'])
     mx, mz = ox + W // 2, oz + D // 2
-    y = spire(w, mx, mz, cy1 + 1, MID_BASE, P)
+    w.fill(mx - 1, MID_BASE[0], mz - 1, mx + 1, MID_BASE[1], mz + 1, P['roof'])
     w.fill(mx - 1, MID_BODY[0], mz - 1, mx + 1, MID_BODY[1], mz + 1, P['wall'])
     for x, z in ((mx, mz - 1), (mx, mz + 1), (mx - 1, mz), (mx + 1, mz)):
         w.put(x, (MID_BODY[0] + MID_BODY[1]) // 2, z, P['window_dark'])
@@ -366,7 +426,7 @@ def build_tower(w, ox, oz, P, doors=()):
     return {
         'shaft_top': top, 'belfry': (by0, by1), 'turret_top': TURRET_TOP, 'eave': EAVE_Y,
         'central': (cy0, cy1), 'corner_tip': max(corner), 'central_tip': max(central),
-        'mid_tip': mid_tip, 'x0': ox, 'x1': x1, 'z0': oz, 'z1': z1, 'mid_base_top': y,
+        'mid_tip': mid_tip, 'x0': ox, 'x1': x1, 'z0': oz, 'z1': z1, 'mid_base_top': MID_BASE[1],
     }
 
 

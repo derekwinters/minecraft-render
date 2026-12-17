@@ -35,6 +35,7 @@ the roofs" (USER). Where the stone brick trim goes follows the picture.
 | Role | Block | Used for |
 |---|---|---|
 | `wall` | stone (USER) | shafts, pilasters, belfry walls, turrets, central storeys, curtain wall |
+| `wall_stairs` | stone stairs (USER) | the quatrefoil's four corner cells |
 | `base` | stone bricks | the 4-row plinth between the pilasters |
 | `ledge` | stone brick slab | the ledge on the plinth top, in front of the recessed panel |
 | `frame` | stone bricks | the outer step of the pointed-arch reveal (the ring around the inner recess) |
@@ -42,7 +43,7 @@ the roofs" (USER). Where the stone brick trim goes follows the picture.
 | `trim` / `trim_corbel` | stone bricks / stone brick stairs | the curtain wall's band and machicolation corbels |
 | `parapet` | stone bricks | crenellated parapet |
 | `buttress_cap` | stone brick stairs | buttress steps |
-| `roof` / `roof_stairs` | deepslate bricks / deepslate brick stairs (USER) | eaves, roof decks, spire bodies and flares |
+| `roof` / `roof_stairs` | deepslate bricks / deepslate brick stairs (USER) | eaves, roof decks, the round spire rows |
 | `roof_slab` | deepslate brick slab (USER) | spare role for caps |
 | `roof_wall` | deepslate brick wall (USER) | the thin top of every spire |
 | `finial` | chain | the thin spike on every spire tip |
@@ -100,6 +101,7 @@ is now 54 tall with a 28-row shaft.
 | `INNER_U`, `INNER_SPRING` | x 3-7, jambs to y 22, head y 23-24 | ESTIMATE | the dark arch line is 1 block in from the panel edge; modelled as a second recess 1 deeper |
 | `LANCET_U`, `LANCET_Y` | x 4 and 6, y 8-17 (10 tall) | COUNT / ESTIMATE | two 11 px wide lancets with a mullion; 535-645 px = 8.4-18.6 (the top includes the pointed tips) |
 | `QUATREFOIL_Y`, `QUATREFOIL_ROWS` | y 20-23, rows 1-3-3-1 | COUNT / ESTIMATE | 33 px wide, arms 11 px; 469-512 px = 20.7-24.7 |
+| `QUATREFOIL_STAIRS` | the four cells beside the 1-wide arms are stone stairs, open quarter toward the opening | USER | the outline steps in half blocks: 3, 2 and 1 wide (33, 22 and 11 px) |
 | `PUTLOG_U`, `PUTLOG_Y` | x 8, y 8, 11, 13, 16, 18, 21 | COUNT / ESTIMATE | 6 holes inside the arch's right edge (222 px), centres at 643, 614, 587, 558, 529, 500 px (2.6-block pitch) |
 | `BELFRY_Y0` | 28 (shaft y 0-27) | ESTIMATE | the corner turrets' undersides at 425 px = 28.8 |
 | `TURRET_W` | 3 | COUNT | turret faces 35 px (145-180) and 32 px (250-282) |
@@ -109,11 +111,11 @@ is now 54 tall with a 28-row shaft.
 | `BELFRY_WIN_U`, `BELFRY_WIN_Y` | x 3, 5, 7; y 29-32 | COUNT | three slits per face at 180, 201, 222 px, 4 panes (379-422 px) |
 | `TURRET_WIN_Y` | y 29-33, one slit per turret face | COUNT | 5 panes (355-416 px) |
 | `TURRET_TOP`, `EAVE_Y` | turrets to y 33; eave band and roof deck y 33 | ESTIMATE | the dark eave band at 360-377 px = 33.2-34.8 |
-| `CORNER_SPIRE` | 3 x 3 for 3 rows on a 5-wide flare, then a 1-wide spire with two flares, 2 wall rows and the finial: tip y 42 | ESTIMATE | the outer spire tips at 274 px |
+| `CORNER_SPIRE` | one round cone, row radii 2.3, 1.5, 1.5, 1.0, 0, 0 (y 34-39), 2 wall rows and the finial: tip y 42 | USER shape / ESTIMATE rows | the outer spire tips at 274 px |
 | `CENTRAL_W`, `CENTRAL_H` | 7 x 7, walls y 34-38, merlons y 39 | ESTIMATE | its corner spires 56 px either side of the tower axis (156 px): turret centres 3 out; stone walls 300-350 px |
 | `CENTRAL_WIN_U`, `CENTRAL_WIN_Y` | two 1 x 1 windows a face, y 36 | COUNT | 1 block (317-330 px) |
-| `CENTRAL_TURRET_*` | 3 x 3, walls y 34-41, spires to tip y 48 | ESTIMATE | turret tops at 285 px, spire tips at 205 px |
-| `MID_BASE`, `MID_BODY`, `MID_SPIRE` | dark tier y 39-40, stone body y 41-45, spire to tip y 53 | ESTIMATE | stone body 232-267 px, finial top 153 px |
+| `CENTRAL_TURRET_*`, `CENTRAL_SPIRE` | 3 x 3, walls y 34-41; one round cone, row radii 2.3, 1.5, 1.0, 0 (y 42-45), to tip y 48 | ESTIMATE / USER shape | turret tops at 285 px, spire tips at 205 px |
+| `MID_BASE`, `MID_BODY`, `MID_SPIRE` | plain dark 3 x 3 foot y 39-40, stone body y 41-45, one round cone with row radii 2.3, 1.5, 1.5, 1.0, 0 (y 46-50), tip y 53 | ESTIMATE / USER shape | stone body 232-267 px, finial top 153 px |
 | `WALL_LEN`, `BAY` | 17, 4 bays and 5 buttresses at a 4-block pitch | COUNT / ESTIMATE | buttress pitch 41-43 px; 180 px between the towers |
 | `WALL_SETBACK` | 2 | ESTIMATE | 17 px of the right tower's side face shows in front of the wall: its 2-block pilaster |
 | `WALL_T` | 3 | ESTIMATE | not visible; a 2-wide walk behind the parapet |
@@ -125,7 +127,7 @@ is now 54 tall with a 28-row shaft.
 | `FLOORS` | walking surfaces y 4 and 18 | ESTIMATE | assumed: the plinth top and the curtain walk |
 
 Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
-7770 blocks (no ground); one tower is 15 x 54 x 15 and 3254 blocks.
+7610 blocks (no ground); one tower is 15 x 54 x 15 and 3174 blocks.
 
 ## Decisions
 
@@ -146,10 +148,29 @@ Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
 - Interiors are simple: plank floors at the plinth top and the walk, the
   belfry floor, a ladder up the back-left corner and a second ladder from the
   belfry to the roof deck. The reference shows only the outside.
+- Quatrefoil (USER: "The quatrefoil has stairs in the corners not blocks"):
+  the four stone cells beside its 1-wide arms are stone stairs in the wall
+  plane, tall back away from the opening (upside-down at the top, upright
+  at the bottom), so the opening steps 3, 2, 1 wide in half blocks. A tinted
+  glass block behind each stair, on the inside of the wall, keeps the open
+  quarter as dark as the opening.
+- Spires (USER: "The spire roofs don't have the double peaks it's just a
+  single peak" and "The spire roofs have more rounding. Not a square of
+  stairs but more circular"): every spire is one cone. Each row is a disc
+  (the cells within a radius of the spire's axis, so the square's corners
+  drop out); its edge cells are deepslate brick stairs facing inward, with
+  outer-corner stairs where the edge turns, and an edge cell the next row
+  covers is a full block, so the outline only steps in. The radii never grow
+  going up, so the earlier second flares are gone. The tallest spire keeps
+  its tip at y 53 and its stone body (y 41-45, as in the picture), with one
+  roof on top; the dark foot under the body (y 39-40) has lost its stair
+  flare. The row radii are estimates, tuned against the picture on the
+  close-up sheet.
 - The lancets' pointed tops are simplified to square cells. The spire
   finials are chains.
 - The grass plot is in the renders only; the 3D exports hold the build alone.
-- Side-by-side sheets against the reference are made by
+- Side-by-side sheets against the reference (the whole castle, the tower,
+  and close-ups of the quatrefoil and the roof at one scale) are made by
   `castle/compare_reference.py`, which is not a site scene because the
   reference picture is not in the repo.
 

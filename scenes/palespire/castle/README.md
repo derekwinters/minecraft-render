@@ -11,9 +11,9 @@ size, its source and how it was measured is in the style README
 |---|---|
 | Towers | 11 x 11 (width USER, depth ESTIMATE), 54 tall (y 0-53), the left at x 0-10, the right at x 28-38 |
 | Shaft | y 0-27: a 2 x 2 corner pilaster on every corner from the ground to the turrets; between them a 4-row plinth (y 0-3, four openings a face) flush with the pilasters, with a slab ledge on top |
-| Arch recess | every face: the 7-wide panel (x 2-8) set back 1, up to a stepped pointed head (apex y 26); inside it a 5-wide recess set back 1 more (apex y 24) with the quatrefoil (y 20-23), twin lancets (y 8-17) and a column of six small holes on the right |
+| Arch recess | every face: the 7-wide panel (x 2-8) set back 1, up to a stepped pointed head (apex y 26); inside it a 5-wide recess set back 1 more (apex y 24) with the quatrefoil (y 20-23, stone stairs in its four corner cells), twin lancets (y 8-17) and a column of six small holes on the right |
 | Belfry | corner turrets 3 x 3, overhanging the shaft by 1 on both axes (13 across), on stepped corbels hanging to y 25; turret walls y 28-33 with a 5-tall lit slit in each outer face; belfry walls between them flush with the pilasters, y 28-32, three 4-tall lit slits a face |
-| Roof | deepslate brick eave band and roof deck at y 33; a spire on each corner turret (tip y 42); a 7 x 7 central storey (y 34-38, merlons y 39) with 3 x 3 turrets in its corners (to y 41, spire tips y 48); the tallest spire in the middle on a stone body (tip y 53) |
+| Roof | deepslate brick eave band and roof deck at y 33; a spire on each corner turret (tip y 42); a 7 x 7 central storey (y 34-38, merlons y 39) with 3 x 3 turrets in its corners (to y 41, spire tips y 48); the tallest spire in the middle on a stone body (tip y 53). Every spire is one round cone of deepslate brick stair rows with the corners pulled in (USER) |
 | Curtain wall | x 11-27 (17 long), front face at z 2 (set back 2), 3 thick; five stepped buttresses and four slits (y 8-11); machicolation corbels y 15, band y 16-17, walk floor y 17 (surface y 18), parapet y 18, merlons y 19 |
 | Interiors | floors at walking surfaces y 4, 18 (the walk) and 28 (belfry); ladders; a doorway from each tower onto the walk |
 
@@ -24,8 +24,9 @@ size, its source and how it was measured is in the style README
 - `castle_renders.py`: every render of this module and of the tower module.
 - `castle_export.py`: Litematica, structure block and viewer files for both.
 - `compare_reference.py`: side-by-side sheets of the reference picture and
-  the renders (the whole castle, and the tower at the same block height with
-  lines at the key heights). Not a site scene (the reference is not in the
+  the renders (the whole castle, the tower at the same block height with
+  lines at the key heights, and close-ups of the quatrefoil and the roof at
+  one scale). Not a site scene (the reference is not in the
   repo); run it by hand.
 
 ## Placing it in game
