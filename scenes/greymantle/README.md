@@ -68,6 +68,10 @@ files (where it has them) in its own frame:
   proposal; every size an estimate). Its **round-outline** variant keeps the
   inside and makes the exterior rounder: circles with a 3-block flat on every
   face, 9 wide to 7, walls 2 thick, a 7-wide round lantern.
+- **Tavern**: a drinking and lodging house: a stone ground storey with the
+  taproom, hearth and bar over a barrel cellar, and a jettied timber-and-plaster
+  upper storey of five guest rooms, under a steep gable roof with a stone
+  chimney (`tavern/`, a proposal; every size an estimate).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak

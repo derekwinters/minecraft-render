@@ -513,3 +513,5 @@ block('pale_oak_log', {'side': T.pale_oak_log_side, 'top': T.pale_oak_log_top})
 block('stripped_pale_oak_log', {'side': T.stripped_pale_oak_log_side,
                                 'top': T.stripped_pale_oak_log_top})
 STAIRS_FOR.update({'pale_oak_planks': 'pale_oak_stairs'})
+block('spruce_hanging_sign', {'all': T.spruce_planks, 'chain': T.iron_dark}, shape='hanging_sign',
+      opaque=False)
