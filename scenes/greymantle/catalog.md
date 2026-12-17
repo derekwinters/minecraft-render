@@ -976,19 +976,20 @@ ESTIMATE (see `scenes/greymantle/tavern/README.md` and the tagged constants in
 
 A proposal for a beekeeper's yard on one plot, greymantle style (castlekit roles
 and Canvas). The hive stack (campfire, carpet on it, hive on the carpet) and the
-flowers round the hives are the user's; every other size is an ESTIMATE (see
+flowers round the hives are the user's, and so (review, Dec 2026) are the honey
+house's 2 x 8 inside floor and the shelter roof's tall front; every other size is an ESTIMATE (see
 `scenes/greymantle/apiary/README.md` and the tagged constants in `apiary.py`).
 
 | Item | Value |
 |---|---|
 | Frame | plot x, z 0..15, front (gate, north) z 0; gravel lane x, z 0..1 and 14..15, usable 2..13; walking level y 0 = world Y 93 (ground y -1 = Y 92) |
-| Hives | six beehives, x 6..8 in two back-to-back rows: z 7 faces north, z 8 faces south; each column campfire y 0 (lit), yellow carpet y 1, hive y 2 (2 above the fire; Minecraft calms a hive up to 5 above) |
-| Shelter | stone-brick pier y 0 and spruce log posts y 1..4 at x 5, 9 / z 6, 9; dark-oak beam ring y 5; deepslate-tile gable x 4..10, z 5..10 (eaves y 5, ridge y 7 over z 7..8), open sides and gable ends; two lanterns hung under the ridge; dirt-path keeper's walk x 5..9, z 6..9 |
-| Planting | tall flowers (lilac, peony, rose bush) in three corners, flowering azaleas at x 6 and 8 beside the gate path; every other grass cell a flower in 2 x 2 clumps (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower) |
-| Fence and paths | spruce fence on the usable edge, fence gate x 7 in the front side, lantern posts either side and on the back-right corner; dirt path x 7 from the lane to the shelter and along z 10 to the lean-to |
-| Lean-to | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front 3 clear, spruce stair roof y 3..5; water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
+| Hives | six beehives, x 6..8 in two back-to-back rows: z 6 faces north, z 7 faces south; each column campfire y 0 (lit), yellow carpet y 1, hive y 2 (2 above the fire; Minecraft calms a hive up to 5 above) |
+| Shelter | posts at x 5, 9 / z 5, 8: stone-brick pier y 0, spruce logs to y 7 at the front (z 5), to y 4 at the back (z 8); dark-oak front beam y 8, back beam y 5, side beams stepping under the roof; single-pitch deepslate-tile (shed) roof x 4..10, z 4..9, tall at the front (USER): y 10 at the front eave (z 4) down one row per block to y 5 at the back eave (z 9), open sides; a lantern hung under the roof over each centre hive; dirt-path keeper's walk x 5..9, z 5..8 (5 clear rows at the back, 8 at the front) |
+| Planting | tall flowers (lilac, peony, rose bush) in the front corners and the strip beside the honey house, flowering azaleas at x 6 and 8 beside the gate path; every other grass cell a flower in 2 x 2 clumps (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower) |
+| Fence and paths | spruce fence on the usable edge, fence gate x 7 in the front side, lantern posts either side and on the back-right corner; dirt path x 7 from the lane to the shelter and one cell (x 7, z 9) on to the honey house door |
+| Honey house | x 2..11, z 10..13 along the back fence line (its west and back walls stand on the fence line); inside floor x 3..10, z 11..12 = 2 x 8 (USER); stone-brick walls on a cobblestone course with a honeycomb-block course at y 2, spruce door x 7 in the front wall (z 10), spruce stair roof falling to the front, y 3 over the front wall to y 6 over the back; water cauldron, chest, three barrels, honey block, honeycomb-block counter x 8..10, spruce-stair bench, two hanging lanterns |
 | Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, gate on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
-| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 525 blocks incl. the ground |
+| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 610 blocks incl. the ground, box 16 x 12 x 16 |
 
 ## Not in this round
 
