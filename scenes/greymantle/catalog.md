@@ -978,19 +978,21 @@ A proposal for a beekeeper's yard on one plot, greymantle style (castlekit roles
 and Canvas). The hive stack (campfire, carpet on it, hive on the carpet) and the
 flowers round the hives are the user's, and so (review, Dec 2026) are the 2 x 8
 hives under a double-sided tile gable and the lean-to's roof flipped tall to
-the front; every other size is an ESTIMATE (see
+the front. A later review ("Apiary is too big. The log posts and fence mean
+we can't walk around it now.") removed the fence and gate and opened a walk
+loop round the hive shelter; every other size is an ESTIMATE (see
 `scenes/greymantle/apiary/README.md` and the tagged constants in `apiary.py`).
 
 | Item | Value |
 |---|---|
-| Frame | plot x, z 0..15, front (gate, north) z 0; gravel lane x, z 0..1 and 14..15, usable 2..13; walking level y 0 = world Y 93 (ground y -1 = Y 92) |
+| Frame | plot x, z 0..15, front (entrance, north) z 0; gravel lane x, z 0..1 and 14..15, usable 2..13; walking level y 0 = world Y 93 (ground y -1 = Y 92) |
 | Hives | sixteen beehives (2 x 8), x 4..11 in two back-to-back rows: z 6 faces north, z 7 faces south; each column campfire y 0 (lit), yellow carpet y 1, hive y 2 (2 above the fire; Minecraft calms a hive up to 5 above) |
-| Shelter | stone-brick pier y 0 and spruce log posts y 1..4 at x 3, 12 / z 5, 8; dark-oak beam ring y 5; double-sided deepslate-tile stair gable x 2..13, z 4..9 (eaves y 5 both sides, ridge y 7 over z 6..7), open sides and gable ends; four lanterns hung under the ridge; dirt-path keeper's walk x 3..12 at z 5 and z 8, flowers at the shelter's ends |
-| Planting | tall flowers (lilac, peony, rose bush) in three corners, flowering azaleas at x 6 and 8 beside the gate path; every other grass cell a flower in 2 x 2 clumps, 41 in all (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower) |
-| Fence and paths | spruce fence on the usable edge, fence gate x 7 in the front side, lantern posts either side and on the back-right corner; dirt path x 7 from the lane to the shelter, out at x 7, z 9 and along z 10 to the lean-to |
+| Shelter | stone-brick pier y 0 and spruce log posts y 1..4 at x 3, 12 / z 5, 8; dark-oak beam ring y 5; double-sided deepslate-tile stair gable x 2..13, z 4..9 (eaves y 5 both sides, ridge y 7 over z 6..7), open sides and gable ends; four lanterns hung under the ridge; dirt-path keeper's walk x 4..11 at z 5 and z 8, flowers at the shelter's ends (x 3, 12, z 6..7) |
+| Planting | tall flowers (lilac, peony, rose bush) in three corners, flowering azaleas at x 6 and 8 beside the entrance path; every other grass cell of the usable area (out to its edge) a flower in 2 x 2 clumps, 54 in all (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower) |
+| Walk loop and paths | no fence or gate: the gravel lane joins the yard on every side; lantern posts at x 6 and 8, z 2 mark the entrance, a third on the back-right corner; dirt path x 7 from the lane to the shelter; walk loop round the shelter: the keeper's walks (z 5, z 8) joined at both gable ends by path columns x 2 and x 13, z 4..9, and links on z 4 and z 9 (x 2..4, 11..13) round the corner posts (5 clear rows under the eaves); out at x 7, z 9 and along z 10 to the lean-to |
 | Lean-to | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front, spruce stair roof tall at the front: y 5 over the open front (z 11, 5 clear) falling to y 3 over the back wall (z 13); water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
-| Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, gate on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
-| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 575 blocks incl. the ground |
+| Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, entrance on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
+| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 554 blocks incl. the ground |
 
 ## Not in this round
 

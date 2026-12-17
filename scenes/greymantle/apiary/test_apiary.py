@@ -4,8 +4,11 @@ hive within the campfire's reach; 16 hives in two back-to-back rows of 8
 the roof in front; the shelter roof is a symmetric double-sided gable (USER)
 over every hive; flowers fill the beds round the shelter; tall flowers have
 both halves; the lean-to keeps its spot (x 2..6, z 11..13) and fittings,
-with an open front and its roof higher at the front than the back (USER); the fence closes the usable area with a
-gate on the front; the plot keeps the ward's lane; the glow stays subtle;
+with an open front and its roof higher at the front than the back (USER);
+no fence or gate, and a walk loop round the hive shelter (USER review: "we
+can't walk around it now"): from the front walk the back walk is reachable
+by the west end and by the east end, and the lane reaches the hives with no
+gate; the plot keeps the ward's lane; the glow stays subtle;
 every block exports to a vanilla block with the right state.
 
     python -m unittest scenes/greymantle/apiary/test_apiary.py
@@ -13,6 +16,7 @@ every block exports to a vanilla block with the right state.
 import os
 import sys
 import unittest
+from collections import deque
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -27,6 +31,43 @@ OUT = {'-z': -1, '+z': 1}
 def name(x, y, z):
     b = W.get(x, y, z)
     return b.name if b else None
+
+
+BLOCKING = ('fence', 'gate', 'log', 'bricks', 'beehive', 'campfire', 'carpet', 'azalea',
+            'lilac', 'peony', 'rose_bush', 'lantern', 'barrel', 'chest', 'cauldron', 'stairs')
+
+
+def clear(x, z, rows=K.LOOP_HEADROOM):
+    """Air in the walking rows y 0 .. rows-1."""
+    return all(W.get(x, y, z) is None for y in range(rows))
+
+
+def path_cell(x, z):
+    """A walk cell: a dirt path with free headroom."""
+    return name(x, -1, z) == 'dirt_path' and clear(x, z)
+
+
+def passable(x, z):
+    """A cell a player can walk through: ground underneath, nothing that blocks
+    at y 0 or y 1 (short flowers have no collision and do not block)."""
+    if not (0 <= x < K.PLOT and 0 <= z < K.PLOT) or W.get(x, -1, z) is None:
+        return False
+    for y in range(K.LOOP_HEADROOM):
+        b = W.get(x, y, z)
+        if b is not None and (b.name not in K.FLOWERS or y > 0):
+            return False
+    return True
+
+
+def reach(start, ok, banned=()):
+    seen, todo = {start}, deque([start])
+    while todo:
+        x, z = todo.popleft()
+        for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+            if n not in seen and n not in banned and ok(*n):
+                seen.add(n)
+                todo.append(n)
+    return seen
 
 
 class TestApiary(unittest.TestCase):
@@ -117,16 +158,56 @@ class TestApiary(unittest.TestCase):
         free = [x for x in range(x0 + 1, x1) if name(x, 0, z0) is None and name(x, 1, z0) is None]
         self.assertTrue(free, 'the lean-to needs an open way in at the front')
 
-    def test_fence_and_gate(self):
-        self.assertEqual(name(K.GATE_X, 0, K.FENCE[0]), 'spruce_fence_gate')
-        self.assertEqual(name(K.GATE_X, -1, 0), 'dirt_path')
-        for x in range(K.FENCE[0], K.FENCE[1] + 1):
-            self.assertIsNotNone(name(x, 0, K.FENCE[0]))
+    def test_walk_loop_round_the_shelter(self):
+        loop = K.walk_loop()
+        for x, z in loop:
+            self.assertTrue(path_cell(x, z), (x, z))
+            for y in range(K.BEAM_Y):                    # headroom up to the eaves
+                self.assertIsNone(name(x, y, z), (x, y, z))
+        front = (K.ENTRANCE_X, K.POST_Z[0])
+        back = (K.ENTRANCE_X, K.POST_Z[1])
+        mid = (K.HIVE_XS[0] + K.HIVE_XS[-1]) / 2
+        on_loop = set(loop)
+        inside = lambda x, z: (x, z) in on_loop and path_cell(x, z)
+        # each end alone joins the front walk to the back walk: ban the other end
+        for end, other in ((K.LOOP_END_X[0], K.LOOP_END_X[1]), (K.LOOP_END_X[1], K.LOOP_END_X[0])):
+            banned = {(x, z) for x, z in K.loop_cells() if (x - mid) * (other - mid) > 0}
+            got = reach(front, inside, banned)
+            self.assertIn(back, got, f'back walk not reached by the x {end} end')
+            self.assertTrue(all((end, z) in got for z in range(K.POST_Z[0], K.POST_Z[1] + 1)))
+        self.assertEqual(reach(front, inside), on_loop, 'the loop is one ring')
+        for x in K.POST_X:                               # the posts stand inside the ring
+            for z in K.POST_Z:
+                self.assertIn((x, z), {(a, b) for a in range(K.LOOP_END_X[0], K.LOOP_END_X[1] + 1)
+                                       for b in range(K.LOOP_Z[0], K.LOOP_Z[1] + 1)})
+                self.assertNotIn((x, z), on_loop)
+        lx0, lx1, lz0, lz1 = K.LEANTO
+        self.assertFalse({(x, z) for x, z in loop if lx0 <= x <= lx1 and lz0 <= z <= lz1},
+                         'the lean-to does not cut the loop')
+        lean = reach(back, path_cell)                    # back walk -> lean-to front
+        self.assertTrue(any((x, lz0) in lean for x in range(lx0 + 1, lx1)))
+
+    def test_no_fence_lane_joins_the_yard(self):
+        names = {b.name for b in W.blocks.values()}
+        self.assertNotIn('spruce_fence_gate', names)
+        posts = [p for p, b in W.items() if b.name == 'spruce_fence']
+        self.assertEqual(len(posts), K.LANTERN_POST_H * (len(K.ENTRANCE_LANTERNS) + 1),
+                         'spruce fence only in the lantern posts')
+        got = reach((K.ENTRANCE_X, 0), path_cell)       # lane -> front walk, no gate
+        self.assertIn((K.ENTRANCE_X, K.POST_Z[0]), got)
+        self.assertEqual(name(K.ENTRANCE_X, -1, 0), 'dirt_path')
+        yard = reach((0, 0), passable)                   # the lane joins the yard on every side
+        for side in ([(x, K.U0) for x in range(K.U0, K.U1 + 1)],
+                     [(x, K.U1) for x in range(K.U0, K.U1 + 1)],
+                     [(K.U0, z) for z in range(K.U0, K.U1 + 1)],
+                     [(K.U1, z) for z in range(K.U0, K.U1 + 1)]):
+            self.assertTrue(set(side) & yard, side)
+        self.assertTrue(set(K.walk_loop()) <= yard)
 
     def test_lane(self):
         for x in range(K.PLOT):
             for z in list(range(K.LANE)) + list(range(K.PLOT - K.LANE, K.PLOT)):
-                if (x, z) != (K.GATE_X, 0) and (x, z) != (K.GATE_X, 1):
+                if (x, z) != (K.ENTRANCE_X, 0) and (x, z) != (K.ENTRANCE_X, 1):
                     self.assertEqual(name(x, -1, z), 'gravel', (x, z))
                     self.assertEqual(name(z, -1, x), 'gravel', (z, x))
                 self.assertIsNone(name(x, 0, z))

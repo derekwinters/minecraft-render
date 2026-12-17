@@ -10,7 +10,7 @@ build) without the render's bees (entities).
 
 No site is chosen yet (USER, Dec 2026: module only), so the files are in the
 PLOT FRAME: X and Z count from the plot's north-west corner at local (0, 0, 0),
-the gate faces north (-Z, the plot's lane side), and Y is world Y with ground
+the entrance faces north (-Z, the plot's lane side), and Y is world Y with ground
 Y 92 and walking level Y 93 like the ward's plots. The module fits any 16 x 16
 ward plot: once a site is picked, set PLOT_CORNER to the plot's world X, Z and
 paste at plot corner X, Y 92, plot corner Z.
@@ -36,7 +36,7 @@ def frame_note(path, y):
     with open(path) as f:
         lines = f.read().split('\n')
     lines[1:1] = ['', 'PLOT FRAME, NOT A WORLD SITE: no site is chosen for the apiary yet. X and Z',
-                  'below count from the 16 x 16 plot\'s north-west corner; the gate faces north (-Z,',
+                  'below count from the 16 x 16 plot\'s north-west corner; the entrance faces north (-Z,',
                   'the plot\'s lane side). The module fits any 16 x 16 ward plot.',
                   f'Y is world Y (walking level Y {WALK_Y}, ground Y {WALK_Y - 1}). Once a site is chosen:',
                   f'  paste corner = the plot\'s north-west corner X, Y {y}, the same corner\'s Z',
@@ -51,9 +51,9 @@ def main(out='out/apiary_3d'):
     note = (f'{title}: a beekeeper\'s yard in the greymantle style on one {K.PLOT} x {K.PLOT} plot: '
             f'{len(info["hives"])} beehives in two back-to-back rows of {K.HIVES_PER_ROW}, each on a '
             f'yellow carpet on a lit campfire, under an open timber shelter with a double-sided '
-            f'deepslate-tile gable; flower beds, tall flowers and flowering azaleas round it; a spruce '
-            f'fence and gate; a beekeeper\'s lean-to with its roof tall at the open front. No site chosen yet: PLOT FRAME, X, Z from the plot\'s north-west corner, '
-            f'gate to the north. Walking level Y {WALK_Y}. '
+            f'deepslate-tile gable; a dirt-path walk loop all round it; flower beds, tall flowers and '
+            f'flowering azaleas round it, no fence; a beekeeper\'s lean-to with its roof tall at the open front. No site chosen yet: PLOT FRAME, X, Z from the plot\'s north-west corner, '
+            f'entrance to the north. Walking level Y {WALK_Y}. '
             'Hive stack, flowers, 2 x 8 hives, the gable and the lean-to\'s front-high roof: the user; '
             'every other size an estimate.')
     res = export(w, os.path.join(out, 'apiary'), FORMATS,
