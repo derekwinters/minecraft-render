@@ -3157,3 +3157,89 @@ def jungle_planks():
 
 def acacia_planks():
     return done(planks((176, 94, 52), (116, 58, 30), rng_for('acacia')))
+
+
+# ---------------------------------------------------------------- nether materials
+def netherrack():
+    """Rough dark-red rock: blotches of deeper and lighter red, a few dark pits."""
+    rng = rng_for('netherrack')
+    t = blobs((110, 40, 40), [(92, 30, 32), (130, 52, 50), (78, 24, 28)], rng, count=18, rmin=1, rmax=2.4)
+    noise(t, rng, 7)
+    for _ in range(7):
+        r, c = rng.integers(0, 16, 2)
+        t[r, c, :3] = (58, 16, 20)
+    return done(t)
+
+
+def nether_bricks():
+    """Small, very dark red-brown bricks (darker and browner than red nether bricks)."""
+    return done(bricks((64, 30, 36), (30, 14, 18), rng_for('nether_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=4, hi=12, lo=-8))
+
+
+def quartz_block_side():
+    """Smooth off-white quartz with a soft bevel."""
+    rng = rng_for('quartz_block_side')
+    t = bordered((232, 226, 218), rng, edge=-18, inner_hi=8, amp=3)
+    return done(t)
+
+
+def quartz_block_top():
+    rng = rng_for('quartz_block_top')
+    t = bordered((238, 233, 226), rng, edge=-22, inner_hi=10, amp=2, inset=2)
+    return done(t)
+
+
+def ancient_debris_side():
+    """Brown-grey rock wrapped in darker curved bands, a pale core streak."""
+    rng = rng_for('ancient_debris_side')
+    t = solid((96, 72, 64))
+    noise(t, rng, 6)
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    for cy, cx in ((4.5, 4.5), (11.5, 10.5)):
+        d = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2)
+        ring = (np.abs(d - 3.2) < 0.7) | (np.abs(d - 5.6) < 0.6)
+        t[ring, :3] = (64, 46, 42)
+        t[d < 1.4, :3] = (168, 140, 126)
+    t[0, :, :3] -= 20; t[:, 0, :3] -= 14
+    return done(t)
+
+
+def ancient_debris_top():
+    rng = rng_for('ancient_debris_top')
+    t = solid((88, 66, 58))
+    noise(t, rng, 6)
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    d = np.sqrt((yy - 7.5) ** 2 + (xx - 7.5) ** 2)
+    for r in (2.5, 5.0, 7.2):
+        t[np.abs(d - r) < 0.6, :3] = (60, 42, 38)
+    t[d < 1.2, :3] = (160, 132, 118)
+    return done(t)
+
+
+def netherite_block():
+    """Very dark brown-grey metal block in four plates."""
+    rng = rng_for('netherite_block')
+    t = bordered((66, 60, 62), rng, edge=-24, inner_hi=14, amp=3)
+    t[7:9, 1:15, :3] -= 16
+    t[1:15, 7:9, :3] -= 16
+    t[2, 2:7, :3] += 10; t[9, 9:14, :3] += 10
+    return done(t)
+
+
+def glowstone():
+    """Warm yellow glowing lumps on a darker amber ground."""
+    rng = rng_for('glowstone')
+    t = blobs((170, 120, 60), [(236, 196, 120), (252, 226, 160), (206, 156, 82)], rng,
+              count=16, rmin=1, rmax=2.2)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def soul_lantern_body():
+    """Lantern body with a pale cyan soul flame."""
+    t = solid((120, 220, 226))
+    t[:, 0:2, :3] = (52, 52, 60); t[:, 14:16, :3] = (52, 52, 60)
+    t[0:2, :, :3] = (52, 52, 60); t[14:16, :, :3] = (52, 52, 60)
+    t[5:11, 6:10, :3] = (210, 250, 252)
+    return done(t)
