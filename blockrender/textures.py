@@ -1902,6 +1902,22 @@ def honey_block():
     return done(t)
 
 
+
+def honeycomb_block():
+    """Honeycomb block: orange-gold cells in offset rows (a hex-like comb),
+    darker wax walls, a lighter fleck in each cell."""
+    rng = rng_for('honeycomb_block')
+    t = solid((226, 146, 34))
+    noise(t, rng, 6)
+    wall = (176, 98, 18)
+    for r0 in range(0, N, 4):                     # four rows of cells, 4 px tall
+        off = 0 if (r0 // 4) % 2 == 0 else 2
+        t[r0, :, :3] = wall                       # the wax wall above each row
+        for c in range(off, N, 4):
+            t[r0:r0 + 4, c, :3] = wall            # the wall between two cells
+            t[r0 + 1, (c + 1) % N, :3] = (250, 196, 78)   # the cell's lit top-left
+    return done(t)
+
 # ---------------------------------------------------------------- more animals
 def black_wool_coat():
     return _coat((44, 42, 46), [(34, 32, 36), (58, 56, 60)], 'black_wool_coat',

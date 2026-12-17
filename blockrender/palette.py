@@ -395,6 +395,7 @@ block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
 block('bee_nest', {'side': T.bee_nest_side, 'front': T.bee_nest_front, 'top': T.bee_nest_top},
       shape='front')
 block('honey_block', T.honey_block, translucent=True, opaque=False)
+block('honeycomb_block', T.honeycomb_block)
 
 # --------------------------------------------------------------- farm animals (block figures)
 block('cow', {'body': T.cow_coat, 'head': T.cow_coat, 'face': T.cow_face, 'leg': T.cow_coat,
