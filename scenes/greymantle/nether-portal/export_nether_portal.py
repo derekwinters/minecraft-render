@@ -47,9 +47,10 @@ def frame_note(path, y):
 def main(out='out/nether_portal_3d'):
     w, _ = K.build(context=False)
     title = 'Nether portal hall'
-    note = (f'{title}: a greymantle stone hall on one {K.PLOT} x {K.PLOT} plot housing a working Nether '
-            f'portal ({K.PORTAL_IN_W} x {K.PORTAL_IN_H} inside a {K.FRAME_W} x {K.FRAME_H} obsidian frame) '
-            f'on its main floor, and below it a storage vault for Nether materials reached by a '
+    note = (f'{title}: a cross-gabled greymantle stone hall on one {K.PLOT} x {K.PLOT} plot whose taller '
+            f'portal bay houses a working Nether portal ({K.PORTAL_IN_W} x {K.PORTAL_IN_H} inside a '
+            f'{K.FRAME_W} x {K.FRAME_H} obsidian frame, on a one-step blackstone dais under a pointed '
+            f'blackstone arch) on its main floor, and below it a storage vault for Nether materials reached by a '
             f'{K.STAIR_TREADS}-tread stair. PLOT FRAME: X, Z from the plot\'s north-west corner, door to '
             f'the north. Main floor Y {WALK_Y}, vault floor Y {WALK_Y + K.VB}. '
             'Design proposal: every size is an estimate.')

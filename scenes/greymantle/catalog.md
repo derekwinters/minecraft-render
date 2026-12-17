@@ -945,11 +945,12 @@ vault is `parts.cellar`). Every size is an ESTIMATE (see
 | Item | Value |
 |---|---|
 | Frame | plot x, z 0..15, front z 0; main floor walking level y 0 (floor blocks y -1) |
-| Hall | outer walls x 1..13, z 3..14 (13 x 12), walls y 0..7: cobblestone plinth y 0..1, diorite quoins, diorite band y 7; 45-degree deepslate-tile gable along z, eaves y 8, ridge y 15, overhang 1; dark-oak door x 7 in diorite jambs; windows y 2..3 |
-| Portal | obsidian frame 5 x 6 (14 obsidian, crying-obsidian corners decorative), portal 3 x 4, plane along x at z 10, frame x 5..9, y -1..4 (bottom row in the floor); polished blackstone brick pad x 4..10, z 9..11; soul lanterns on blackstone posts |
-| Stair | 6 polished diorite stairs along x 2, top tread z 5 (y -1, flush with the floor), bottom tread z 10 (y -6), landing z 11; 3 clear rows; wall rail round the opening; walled slot in the vault |
-| Vault | under the whole hall: walking level y -6 (floor y -7, slab y -8), 4 clear, ceiling y -2; ten double-chest pairs 2 high, drop-off barrel, blast furnace, smithing table; display island x 5..9, z 8..10 (netherrack, blackstone, quartz, glowstone, magma; nether wart on soul sand; basalt, nether bricks, ancient debris, netherite block, gilded blackstone) |
-| Files | renders `out/nether_portal_*.png`, `out/nether_portal_3d/nether_portal.litematic`, `.nbt`, `_viewer.html`, 1787 blocks (plot frame, paste corner Y 85) |
+| Hall | outer walls x 2..12, z 3..10 (11 x 8), walls y 0..6: cobblestone plinth y 0..1, diorite quoins, diorite band y 6; 45-degree deepslate-tile gable with the ridge along x, eaves y 7, ridge y 11, overhang 1; dark-oak door x 7 in diorite jambs under a gabled deepslate hood on diorite corbels; windows y 2..3; cobbled forecourt x 3..11, z 0..2 |
+| Portal bay | outer walls x 3..11, z 10..14 (9 x 5), walls y 0..9 with a polished-blackstone-brick band y 9; 45-degree gable with the ridge along z, ridge y 15 (crosses the hall roof); purple-glass round window in each gable; lancets y 2..5; two-step buttresses on the sides (z 13), one-step either side of the portal (x 5, 9); diorite arch x 4..10 (head y 5) from the hall |
+| Portal | obsidian frame 5 x 6 (14 obsidian, crying-obsidian corners decorative), portal 3 x 4, plane along x at z 13 against the bay's back wall, frame x 5..9, y 0..5 (bottom row in the dais); polished blackstone brick dais x 4..10, z 11..13 (one step, stairs at z 10); pointed polished-blackstone-brick arch (jambs x 4, 10; gilded-blackstone key y 8); soul lanterns on the dais, a lantern on a chain |
+| Stair | 6 polished diorite stairs along x 3, top tread z 5 (y -1, flush with the floor), bottom tread z 10 (y -6), landing z 11; 3 clear rows; wall rail round the opening; walled slot in the vault |
+| Vault | under the footprint (walls x 2..12, z 3..14): walking level y -6 (floor y -7, slab y -8), 4 clear, ceiling y -2; nine double-chest pairs 2 high, drop-off barrel, blast furnace, smithing table; display island x 6..8, z 7..10 (netherrack, blackstone, magma; nether wart on soul sand; quartz, glowstone, basalt; ancient debris, netherite block, gilded blackstone) |
+| Files | renders `out/nether_portal_*.png`, `out/nether_portal_3d/nether_portal.litematic`, `.nbt`, `_viewer.html`, 1741 blocks (plot frame, paste corner Y 85) |
 
 ## Not in this round
 

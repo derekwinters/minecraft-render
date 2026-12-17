@@ -68,9 +68,10 @@ files (where it has them) in its own frame:
   proposal; every size an estimate). Its **round-outline** variant keeps the
   inside and makes the exterior rounder: circles with a 3-block flat on every
   face, 9 wide to 7, walls 2 thick, a 7-wide round lantern.
-- **Nether portal hall**: a stone hall on one plot housing a working Nether
-  portal (3 x 4 inside a 5 x 6 obsidian frame) on its main floor, with a
-  storage vault for Nether materials below it, reached by a 6-tread stair
+- **Nether portal hall**: a cross-gabled stone hall on one plot whose taller
+  portal bay houses a working Nether portal (3 x 4 inside a 5 x 6 obsidian
+  frame) on a one-step blackstone dais under a pointed blackstone arch, with
+  a storage vault for Nether materials below it, reached by a 6-tread stair
   (`nether-portal/`, a proposal; every size an estimate). Separate from the
   lava house's portal room variant.
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
