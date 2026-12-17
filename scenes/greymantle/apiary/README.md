@@ -45,12 +45,38 @@ stay exactly as the user set them):
    stepping over a post, hive, fence or tall plant. The posts stay; they
    stand inside the loop.
 
+Third review (Dec 2026), the user: "I liked the fence. I want the building
+smaller. Have the fence hit the shed, not surround it. The honeycomb building
+itself could be connected to the fence." Our reading (the 2 x 8 hives, their
+stack and facing, the double-sided tile-stair gable and the lean-to stay as
+the user set them):
+
+5. The **spruce fence and its gate come back**, with the lantern posts
+   either side of the gate on the front (north) side at x 7.
+6. The **hive shelter is smaller**: it now covers only the 16 hives and the
+   walk round them. The roof stops at the end posts (x 3..12, no overhang;
+   it was x 2..13, the whole usable width), the posts and beams sit one row
+   lower, and the four posts stand on the eave lines (z 4 and 9) at the
+   corners, off every walk. Its end posts touch the fence (x 2), so the
+   building is connected to the fence, as the user offered.
+7. The **fence hits the shed and does not surround it**: the west fence
+   (x 2) runs into the lean-to's west wall and the back fence (z 11, the
+   lean-to's front line) runs into its east wall, and there it stops. The
+   lean-to's walls close the gap, its open front faces the yard, and its
+   back and east walls face the outside. Nothing runs behind or beside it.
+8. **Walking round**: the fenced yard is 12 x 10 (x 2..13, z 2..11), not
+   12 x 12. Outside it the gravel lane goes all the way round, past the
+   fence and the lean-to's outer walls. Inside, a dirt-path ring goes all
+   the way round the hives under the shelter (the first two reviews' walk,
+   now tighter): the keeper's walks z 5 and z 8 joined at both gable ends
+   by x 3 and x 12.
+
 Every other number is an **estimate**, ready to be corrected.
 
 ## Frame
 
 x runs left to right across the front, y is up, z runs into the build. The
-plot is x, z 0..15 and z = 0 is its front (north) edge, where the entrance is.
+plot is x, z 0..15 and z = 0 is its front (north) edge, where the gate is.
 The ward's 2-block gravel lane runs round the border (x, z 0..1 and 14..15),
 so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
 (ground blocks at y = -1): world Y 93, ground Y 92.
@@ -59,61 +85,64 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
 
 - **Hives** (user's stack; 2 x 8: user's): sixteen beehives in two
   back-to-back rows of eight (x 4..11): the front row at z 6 faces north,
-  the back row at z 7 faces south, so every entrance faces outward toward the flower beds. Each
-  column is a lit campfire on the walking level (y 0), a yellow carpet on
-  the campfire (y 1) and the hive on the carpet (y 2). A campfire calms a
-  hive when it is at most 5 blocks below it, so honey bottles and
-  honeycomb can be taken without angering the bees; here it is 2 below.
-  The carpet covers the fire, so it cannot be walked into.
-- **Shelter** (the "honeycomb building"; double-sided tile gable: user's):
-  an open timber shelter over the hive rows, running across the yard: four
-  posts at x 3, 12 and z 5, 8 (a stone-brick pier block, then spruce logs
-  y 1..4), a dark oak beam ring at y 5 and a low double-sided
-  deepslate-tile stair gable with the ridge along the rows (x 2..13, the
-  whole usable width, z 4..9; eaves at y 5 on both sides, ridge rows z 6, 7
-  at y 7), one row up per block, with open sides and open gable ends over
-  the walk loop's ends. Four lanterns hang under the ridge (x 5 and 10, over
-  each row). The cells in front of each row (z 5 and z 8, x 4..11, between
-  the posts) are the keeper's walk: a dirt path under the roof with 5 clear
-  rows, as in the first proposal.
-- **Walk loop** (our reading of "we can't walk around it"): the keeper's
-  walks are joined at both ends into one ring round the shelter. Loop cells
-  (all dirt path, 5 clear rows under the roof):
-  - front walk z 5, x 4..11; back walk z 8, x 4..11;
-  - west end x 2, z 4..9, with links on z 4 and z 9 at x 3..4;
-  - east end x 13, z 4..9, with links on z 4 and z 9 at x 11..12.
-  The links go round the corner posts (x 3, 12 / z 5, 8), which stand
-  inside the ring; the shelter's ends between the posts (x 3 and 12,
-  z 6..7) stay flower beds. The gable's eave stairs over the ends are at
-  y 5 and up, so the end columns keep 5 clear rows. The loop is joined to
-  the entrance path (x 7, z 0..5) and, at x 7, z 9, to the path along z 10
-  to the lean-to; the lean-to (z 11..13) is behind it and does not cut it.
-- **Flowers** (round the hives): every free grass cell of the usable area is
-  a flower, in 2 x 2 clumps of twelve kinds: dandelion, poppy, cornflower,
-  allium, azure bluet, oxeye daisy, red, orange, white and pink tulips, lily
-  of the valley and torchflower. Tall flowers stand in the corners: a lilac
-  at the front-left, a peony at the front-right, and a rose bush, a lilac and
-  a peony at the back-right (the back-left corner is the lean-to); none
-  stands on the loop. With the fence gone the beds reach the usable edge:
-  the front strip (z 2..4 between the loop's links), the shelter's two ends
-  (x 3 and 12, z 6..7, under the gable) and the back (z 9..13 beside the
-  lean-to): 54 flowers, all twelve kinds. Two flowering azaleas flank the
-  entrance path (x 6 and 8, z 3), clear of the loop.
-- **Entrance and paths**: no fence and no gate; the gravel lane joins the
-  yard on every side. Two lantern posts (spruce fence 2 high, lantern on
-  top) stand either side of the entrance path at x 6 and 8, z 2, and a third
-  on the back-right corner (13, 13). A dirt path runs in from the lane at
-  x 7 to the front walk, round the walk loop, out at x 7 (z 9) and along
-  z 10 to the lean-to.
+  the back row at z 7 faces south, so every entrance faces outward toward
+  the walk and the flower beds. Each column is a lit campfire on the
+  walking level (y 0), a yellow carpet on the campfire (y 1) and the hive
+  on the carpet (y 2). A campfire calms a hive when it is at most 5 blocks
+  below it, so honey bottles and honeycomb can be taken without angering
+  the bees; here it is 2 below. The carpet covers the fire, so it cannot be
+  walked into.
+- **Shelter** (the "honeycomb building"; double-sided tile gable and
+  "smaller": user's): an open timber shelter just big enough for the hives
+  and the walk round them. Four posts at the corners, x 3 and 12 on the eave
+  lines z 4 and 9 (a stone-brick pier block, then spruce logs y 1..3), a
+  dark oak beam ring at y 4 and a low double-sided deepslate-tile stair
+  gable with the ridge along the rows: x 3..12, z 4..9 (60 roof cells, was
+  72), eaves at y 5 on the front and back beams, ridge rows z 6, 7 at y 7,
+  one row up per block, no overhang, open sides and open gable ends. Four
+  lanterns hang under the ridge (x 5 and 10, over each row).
+- **Walk round the hives** (inside the fence): a 1-wide dirt-path ring
+  under the shelter:
+  - front walk z 5, x 4..11 (6 clear rows under the roof);
+  - back walk z 8, x 4..11;
+  - west end x 3, z 5..8, and east end x 12, z 5..8, beside the end
+    hives under the open gable ends (4 clear rows under the end beams).
+  No post stands on the ring; the posts are at its outer corners. The ring
+  joins the gate path (x 7, z 0..4) and, at x 7, z 9, the path along z 10
+  to the lean-to's open front (x 4..7).
+- **Fence and gate** (user: "I liked the fence ... Have the fence hit the
+  shed, not surround it"): spruce fence on the usable edge at the front
+  (z 2) and the sides (x 2 and 13), and a back line on z 11, the lean-to's
+  front line. The west side stops at z 10 against the lean-to's west wall,
+  the back line at x 7 against its east wall: the lean-to closes the corner
+  and stands half out of the yard. A spruce fence gate at x 7, z 2, with
+  lantern posts (fence 2 high, lantern on top) at x 6 and 8 in the fence
+  line, and a third lantern post on the back-right corner (13, 11). The
+  shelter's four corner posts stand next to the side fences (x 2), so the
+  building is tied into the fence line at its ends.
+- **Walk round the outside**: the gravel lane (2 wide) goes all the way
+  round the plot, past the front fence and gate, both side fences, the back
+  bed and the lean-to's west, back and east walls.
+- **Flowers** (round the hives): every free grass cell is a flower, two of a
+  kind side by side: inside the fence the front bed (z 3), the beds under
+  the eaves between the posts (z 4 and z 9) and the back bed beside the
+  lean-to path (z 10), holding all twelve kinds (dandelion, poppy,
+  cornflower, allium, azure bluet, oxeye daisy, red, orange, white and pink
+  tulips, lily of the valley and torchflower); outside the fence a back bed
+  beside the lean-to (x 7..13, z 12..13) off the lane. 37 short flowers in
+  all. Tall flowers: a lilac (3, 3) and a peony (12, 3) in the yard's front
+  corners, a rose bush (12, 10) in its back-right corner and a peony (13, 13)
+  in the back bed; none stands on a walk. Two flowering azaleas flank the
+  gate path (x 6 and 8, z 3).
 - **Beekeeper's lean-to** (the "apiary shed"; back-left corner, x 2..6,
   z 11..13, unchanged): stone-brick back and side walls on a cobblestone
   row, standing on the usable edge, an open front, and a spruce stair roof
   **tall at the front** (user's: the first proposal's roof flipped): y 5
   over the open front (z 11, 5 clear rows) falling one row per block to y 3
   over the back wall (z 13; the back wall is 3 high, y 0..2, and the side
-  walls step up toward the front under the roof). Inside: a water cauldron, a chest (glass bottles,
-  shears), two barrels (honeycomb, honey bottles), a honey block on display,
-  a spruce-stair bench and a hanging lantern.
+  walls step up toward the front under the roof). Inside: a water cauldron,
+  a chest (glass bottles, shears), two barrels (honeycomb, honey bottles), a
+  honey block on display, a spruce-stair bench and a hanging lantern.
 - **Glow**: lanterns and the covered campfires at the render's subtle glow
   (`glow=0.40`).
 
@@ -129,30 +158,33 @@ unchanged.
 
 ## Decisions
 
-- **Shelter spot**: two rows of eight need 8 cells plus a post line at
-  each end, so the rows run along x across the yard (hives x 4..11, posts
-  x 3 and 12, centred on the usable area's middle, 7.5) and the gable spans
-  the usable width. The rows moved one row forward (z 6/7, from z 7/8) so
-  that a free path row (z 10) stays between the shelter's back eave (z 9)
-  and the lean-to's open front (z 11), which keeps the lean-to exactly
-  where it was. The entrance and its path stay on x 7.
-- **Shelter ends**: the cells beside the end hives (x 3 and 12, z 6..7,
-  between the posts) stay flower beds, so the flowers still reach round the
-  shelter; the walk loop passes outside them, on x 2 and x 13.
-- **Walk loop, not a smaller shelter**: the user kept the 2 x 8 hives and
-  the gable, so we opened the walk instead of shrinking anything: the fence
-  (our estimate) is gone and the loop's ends sit under the gable ends at
-  x 2 and x 13, round the posts. The loop is a plain 1-wide dirt path with
-  5 clear rows, joined to the lane by the entrance path and, since there is
-  no fence, by the grass on every side.
-- **Entrance markers**: the two lantern posts that flanked the gate stay either side of the
-  entrance path (they do not touch it or the loop); the back-right corner
-  lantern post stays too. The azaleas stay beside the entrance path, off
-  the loop.
-- **Shelter height**: posts 5 tall (beam ring y 5) rather than 4, so the hive
-  fronts show under the eaves in the views and there is ample headroom. The
-  9-block span between posts is carried by the beam ring with no middle
-  posts, so the walks stay clear.
+- **Shelter size**: two rows of eight need 8 cells, plus a walk cell at each
+  end and a fence cell at each side: exactly the 12-wide usable area. So the
+  end walks run right beside the end hives (x 3, 12) and the posts move off
+  them, to the corners on the eave lines (z 4, 9), where they touch the
+  side fences. That is the smallest shelter that still covers the hives and
+  the walk in front of each row; the roof lost its overhang (x 2..13 became
+  x 3..12) and the posts and beams one row of height (beams y 4, was y 5);
+  the eaves (y 5) and the ridge (y 7) keep their heights.
+- **Posts**: four, no middle posts (the beam ring carries the 10-block
+  span), each still a stone-brick pier under spruce logs. Moving them to
+  the eave lines keeps every walk cell clear; at the ends the end beams
+  (y 4) leave 4 clear rows.
+- **Shelter height**: beams at y 3 were tried; seen from the isos the front
+  beam then hid the hive fronts, so they sit at y 4.
+- **Fence line**: the back fence sits on the lean-to's front line (z 11), not
+  on the usable edge (z 13), so the fence plainly ends at the lean-to's two
+  front corners and the lean-to's back and east walls face the outside. This
+  also makes the yard 12 x 10, smaller than the usable area. The sides and
+  front stay on the usable edge: the walk ring needs the full width inside.
+- **Back bed**: the strip outside the back fence beside the lean-to (x 7..13,
+  z 12..13) stays grass with flowers, off the lane.
+- **Gate and markers**: the lantern posts stand in the fence line either side
+  of the gate (as in the first proposal); the third lantern post moved to
+  the fence's back-right corner (13, 11).
+- **Tall flowers**: the yard's back-left corner (3, 10) stays low so the
+  lean-to's honey block shows from the front; the fourth tall flower stands
+  in the back bed instead.
 - **Lean-to heights**: the flip mirrors the first proposal's heights (y 3
   and y 5), so the open front keeps 5 clear rows and the back wall drops to
   3 high; the stacked barrels and the hanging lantern still fit under the
@@ -160,7 +192,7 @@ unchanged.
 - **Roof**: the style's deepslate tiles (as the main buildings), not spruce;
   the lean-to keeps the spruce stair roof of the style's small sheds (as the
   watch tower's shed).
-- **Two azaleas** flank the entrance path rather than one, to keep the entrance
+- **Two azaleas** flank the gate path rather than one, to keep the entrance
   symmetric.
 - **Plan view**: flowers stand edge-on from above and vanish, so the plan
   draws every flower flat as its icon, and the tall ones by the icon of a
@@ -170,7 +202,7 @@ unchanged.
   files leave them out: move bees in from a nest (a hive broken with Silk
   Touch keeps its bees).
 - **Lanterns**: four under the shelter ridge (two per row) for the longer
-  rows; eight lights in all with the entrance, corner and lean-to lanterns.
+  rows; eight lights in all with the gate, corner and lean-to lanterns.
 - **New blocks**: lilac, peony, rose bush (2-tall flowers, both halves
   exported), azalea and flowering azalea were added to the library,
   procedurally drawn. (A honeycomb block was added to the library during the
@@ -187,23 +219,23 @@ unchanged.
 | HIVE_ROW_N, HIVES_PER_ROW | 2, 8 (16 hives) | USER (review: "Maybe 2x8 honeycomb"; our reading) |
 | HIVE_X0, HIVE_XS | x 4; x 4..11 | ESTIMATE, COUNT |
 | HIVE_ROWS | z 6 facing north, z 7 facing south | ESTIMATE |
-| MID | x 7 (entrance and path line) | ESTIMATE |
-| POST_X, POST_Z | x 3, 12; z 5, 8 | COUNT (one beside the end hives / in front of each row) |
-| PIER_H, POST_H, BEAM_Y | 1, 5, 5 | ESTIMATE, COUNT |
+| MID, GATE_X | x 7 (gate and path line) | ESTIMATE |
+| WALK_Z, LOOP_END_X | z 5, 8 (keeper's walks); x 3, 12 (the walk's ends) | COUNT |
+| POST_X, POST_Z | x 3, 12; z 4, 9 (corners, off the walk) | COUNT |
+| PIER_H, POST_H, BEAM_Y | 1, 4, 4 | ESTIMATE, COUNT |
 | ROOF | double-sided gable of deepslate-tile stairs | USER (correction: "the way it was, double sided tile stairs") |
-| EAVE, ROOF_X, ROOF_Z, EAVE_Y, RIDGE_Y | 1; x 2..13; z 4..9; 5; 7 | ESTIMATE, COUNT |
+| ROOF_X, ROOF_Z, EAVE_Y, RIDGE_Y | x 3..12 (no overhang); z 4..9; 5; 7 | COUNT (USER: "I want the building smaller") |
 | LANTERN_XS | x 5, 10 | ESTIMATE |
-| ENTRANCE_X, ENTRANCE_Z | x 7 (no fence, no gate); lantern posts on z 2 | ESTIMATE, COUNT |
-| ENTRANCE_LANTERNS, CORNER_LANTERN, LANTERN_POST_H | x 6, 8 at z 2; (13, 13); 2 | ESTIMATE |
-| LOOP_END_X | x 2, 13 (the walk loop's ends) | ESTIMATE (our reading of the second review) |
-| LOOP_Z, LOOP_LINK_X | z 4..9; x 2..4 and 11..13 on z 4 and z 9 | COUNT |
-| LOOP_HEADROOM | 2 free rows to walk | RULE (Minecraft) |
-| PATH_FRONT, PATH_BACK_Z | x 7, z 0..5; z 10, x 3..7 (joined at x 7, z 9) | ESTIMATE |
+| WALK_HEADROOM | 2 free rows to walk | RULE (Minecraft) |
+| FENCE_X, FENCE_Z, LEANTO_Z0 | x 2, 13; z 2 (front), 11 (back, the lean-to's front line) | ESTIMATE (USER: "I liked the fence ... hit the shed, not surround it") |
+| GATE_LANTERNS, CORNER_LANTERN, LANTERN_POST_H | x 6, 8 at z 2; (13, 11); 2 | ESTIMATE |
+| PATH_FRONT, PATH_BACK_Z | x 7, z 0..5; z 10, x 4..7 (joined at x 7, z 9) | ESTIMATE |
 | LEANTO | x 2..6, z 11..13 | ESTIMATE (kept: USER "Keep the shed the same") |
 | LEANTO_SLOPE | rises to the open front (-z) | USER ("tall part in the front ... just flip the roof") |
 | LEANTO_BACK_H, LEANTO_DEPTH, LEANTO_FRONT_H | 3 (back wall y 0..2, roof y 3); 2; 5 (roof y 5 at the front) | ESTIMATE, COUNT |
-| TALL_CORNERS, AZALEAS | (3, 3), (12, 3), (12, 12), (11, 12), (12, 11); (6, 3), (8, 3) | ESTIMATE |
-| FLOWERS, CLUMP | twelve kinds; 2 x 2 | ESTIMATE |
+| YARD, BACK_BED | x 3..12, z 3..10 (inside the fence); x 7..13, z 12..13 | COUNT |
+| TALL_FLOWERS, AZALEAS | (3, 3), (12, 3), (12, 10), (13, 13); (6, 3), (8, 3) | ESTIMATE |
+| FLOWERS, CLUMP | twelve kinds; 2 cells a kind | ESTIMATE |
 | WALK_Y, PLOT_CORNER (`apiary_export.py`) | 93 (ward walking level), (0, 0) = plot frame | USER (ward levels; no site chosen yet, Dec 2026) |
 
 Open questions: the site (not chosen yet); the carpet
@@ -213,12 +245,13 @@ colour.
 
 `python -m blockrender scenes/greymantle/apiary/apiary.py` writes, in `out/`:
 
-- `apiary_iso.png`: the apiary from the front-left (the entrance side);
+- `apiary_iso.png`: the apiary from the front-left (the gate side);
 - `apiary_iso_rear.png`: from the back-right: the back hive row and the
   lean-to;
 - `apiary_front.png`: front elevation with a height ruler;
-- `apiary_plan.png`: plan cut at y 2: hives, the walk loop round the
-  shelter (a blue dashed ring), flower beds (drawn flat), paths, lean-to;
+- `apiary_plan.png`: plan cut at y 2: hives, the walk round them (a blue
+  dashed ring), the fence and gate meeting the lean-to, flower beds (drawn
+  flat), paths, lean-to;
 - `apiary_section.png`: section through a middle hive column (x 7) of both rows,
   with the campfire-to-hive rise measured;
 - `apiary_cutaway.png`: the beekeeper's lean-to with its roof and west wall
@@ -230,16 +263,24 @@ colour.
 `out/apiary_3d/`: `apiary.litematic`, `apiary.nbt`, `apiary.obj` and
 `apiary.mtl`, `apiary_viewer.html` (a self-contained browser viewer with a
 layer slider) and `apiary_placement.txt` (the paste corner and how to place
-it). 554 blocks, box 16 x 9 x 16, in the plot frame: paste corner = the plot's
+it). 555 blocks, box 16 x 9 x 16, in the plot frame: paste corner = the plot's
 north-west corner X, Y 92, Z once a site is chosen (see Site).
 
 `python -m unittest scenes/greymantle/apiary/test_apiary.py` checks the hive
 stacks, the two rows of eight (all calmed, back to back, facing outward), the
 hive directions and the walk in front of them, the symmetric double-sided
-gable over every hive, the flowers, the tall flowers' halves, the lean-to
-(its spot, fittings, open front and roof higher at the front than the back),
-the walk loop (a path search: from the front walk the back walk is reached
-by the west end alone and by the east end alone, every loop cell has
-headroom, the posts stand inside it, the lean-to stays clear of it and is
-reached from the back walk), no fence or gate (the lane reaches the hives
-along the path and joins the yard on every side), the lane, the glow and the vanilla export states.
+gable over every hive, the smaller shelter (60 roof cells, fewer than the
+72 before; no overhang past the end posts; no post on the walk), the
+flowers (all twelve kinds inside the fence), the tall flowers' halves, the
+lean-to (its spot, fittings, open front and roof higher at the front than
+the back), the walk round the hives (a path search: from the front walk the
+back walk is reached by the west end alone and by the east end alone; every
+ring cell has headroom; the ring lies inside the fence and is reached from
+the gate; the lean-to's front is reached from the back walk), the fence and
+gate (the fence line exactly as designed, the gate on the front between
+the lantern posts), the fence meeting the lean-to (it touches the west and
+east walls, never runs behind or beside it, and the lean-to opens on the
+yard), the walk round the outside (with the gate shut the fence and lean-to
+close the yard; the lane reaches every fence cell and the lean-to's outer
+walls; with it open the gate path reaches the front walk), the lane, the
+glow and the vanilla export states.

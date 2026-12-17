@@ -979,20 +979,26 @@ and Canvas). The hive stack (campfire, carpet on it, hive on the carpet) and the
 flowers round the hives are the user's, and so (review, Dec 2026) are the 2 x 8
 hives under a double-sided tile gable and the lean-to's roof flipped tall to
 the front. A later review ("Apiary is too big. The log posts and fence mean
-we can't walk around it now.") removed the fence and gate and opened a walk
-loop round the hive shelter; every other size is an ESTIMATE (see
+we can't walk around it now.") removed the fence and opened a walk loop; the
+next ("I liked the fence. I want the building smaller. Have the fence hit the
+shed, not surround it. The honeycomb building itself could be connected to
+the fence.") brought the fence and gate back, running into the lean-to's
+front corners, and shrank the hive shelter to the hives and the walk round
+them; every other size is an ESTIMATE (see
 `scenes/greymantle/apiary/README.md` and the tagged constants in `apiary.py`).
 
 | Item | Value |
 |---|---|
-| Frame | plot x, z 0..15, front (entrance, north) z 0; gravel lane x, z 0..1 and 14..15, usable 2..13; walking level y 0 = world Y 93 (ground y -1 = Y 92) |
+| Frame | plot x, z 0..15, front (gate, north) z 0; gravel lane x, z 0..1 and 14..15, usable 2..13; walking level y 0 = world Y 93 (ground y -1 = Y 92) |
 | Hives | sixteen beehives (2 x 8), x 4..11 in two back-to-back rows: z 6 faces north, z 7 faces south; each column campfire y 0 (lit), yellow carpet y 1, hive y 2 (2 above the fire; Minecraft calms a hive up to 5 above) |
-| Shelter | stone-brick pier y 0 and spruce log posts y 1..4 at x 3, 12 / z 5, 8; dark-oak beam ring y 5; double-sided deepslate-tile stair gable x 2..13, z 4..9 (eaves y 5 both sides, ridge y 7 over z 6..7), open sides and gable ends; four lanterns hung under the ridge; dirt-path keeper's walk x 4..11 at z 5 and z 8, flowers at the shelter's ends (x 3, 12, z 6..7) |
-| Planting | tall flowers (lilac, peony, rose bush) in three corners, flowering azaleas at x 6 and 8 beside the entrance path; every other grass cell of the usable area (out to its edge) a flower in 2 x 2 clumps, 54 in all (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower) |
-| Walk loop and paths | no fence or gate: the gravel lane joins the yard on every side; lantern posts at x 6 and 8, z 2 mark the entrance, a third on the back-right corner; dirt path x 7 from the lane to the shelter; walk loop round the shelter: the keeper's walks (z 5, z 8) joined at both gable ends by path columns x 2 and x 13, z 4..9, and links on z 4 and z 9 (x 2..4, 11..13) round the corner posts (5 clear rows under the eaves); out at x 7, z 9 and along z 10 to the lean-to |
-| Lean-to | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front, spruce stair roof tall at the front: y 5 over the open front (z 11, 5 clear) falling to y 3 over the back wall (z 13); water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
+| Shelter | four posts at the corners, x 3, 12 on the eave lines z 4, 9 (stone-brick pier y 0, spruce logs y 1..3), touching the side fences; dark-oak beam ring y 4; double-sided deepslate-tile stair gable x 3..12, z 4..9 (60 cells, no overhang; eaves y 5, ridge y 7 over z 6..7), open sides and gable ends; four lanterns hung under the ridge |
+| Walk round the hives | dirt-path ring under the shelter: keeper's walks z 5 and z 8 (x 4..11) joined by the gable ends x 3 and x 12 (z 5..8; 4 clear rows under the end beams); no post on it; joined to the gate path (x 7) and, at x 7, z 9, to the path along z 10 to the lean-to |
+| Fence and gate | spruce fence on the front (z 2) and sides (x 2, 13), back line z 11 from x 13 to x 7; the west side and the back line stop against the lean-to's west and east walls (it is not fenced round); spruce gate x 7, z 2 between lantern posts x 6, 8; a third lantern post on the back-right corner (13, 11); fenced yard 12 x 10 |
+| Walk round the outside | the gravel lane, all round the plot, past the fence and the lean-to's outer walls |
+| Planting | tall flowers: lilac (3, 3), peony (12, 3), rose bush (12, 10), peony in the back bed (13, 13); flowering azaleas at x 6 and 8 inside the gate; every other free grass cell a flower, two of a kind: all twelve kinds inside the fence (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower), and a back bed outside it beside the lean-to (x 7..13, z 12..13); 37 short flowers |
+| Lean-to | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front facing the yard, spruce stair roof tall at the front: y 5 over the open front (z 11, 5 clear) falling to y 3 over the back wall (z 13); water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
 | Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, entrance on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
-| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 554 blocks incl. the ground |
+| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 555 blocks incl. the ground |
 
 ## Not in this round
 

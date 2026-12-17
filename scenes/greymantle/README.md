@@ -80,10 +80,11 @@ files (where it has them) in its own frame:
   upper storey of five guest rooms, under a steep gable roof with a stone
   chimney (`tavern/`, a proposal; every size an estimate).
 - **Apiary**: a beekeeper's yard on one plot: sixteen beehives (two rows of
-  eight) on carpets over lit campfires under an open timber shelter with a
-  double-sided tile gable with a walk loop all round it, ringed by flower
-  beds (no fence), and a small stone-brick lean-to whose roof is tall at the front (`apiary/`, a
-  proposal; no site chosen yet).
+  eight) on carpets over lit campfires under a small open timber shelter
+  with a double-sided tile gable and a walk all round the hives, flower
+  beds, a spruce fence and gate that run into the lean-to's front corners,
+  and a small stone-brick lean-to whose roof is tall at the front
+  (`apiary/`, a proposal; no site chosen yet).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak

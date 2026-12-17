@@ -50,11 +50,14 @@ def main(out='out/apiary_3d'):
     title = 'Apiary'
     note = (f'{title}: a beekeeper\'s yard in the greymantle style on one {K.PLOT} x {K.PLOT} plot: '
             f'{len(info["hives"])} beehives in two back-to-back rows of {K.HIVES_PER_ROW}, each on a '
-            f'yellow carpet on a lit campfire, under an open timber shelter with a double-sided '
-            f'deepslate-tile gable; a dirt-path walk loop all round it; flower beds, tall flowers and '
-            f'flowering azaleas round it, no fence; a beekeeper\'s lean-to with its roof tall at the open front. No site chosen yet: PLOT FRAME, X, Z from the plot\'s north-west corner, '
+            f'yellow carpet on a lit campfire, under a small open timber shelter with a double-sided '
+            f'deepslate-tile gable and a dirt-path walk all round the hives; a spruce fence with a gate '
+            f'that runs into the lean-to\'s front corners; flower beds, tall flowers and flowering '
+            f'azaleas; a beekeeper\'s lean-to with its roof tall at the open front. No site chosen yet: '
+            f'PLOT FRAME, X, Z from the plot\'s north-west corner, '
             f'entrance to the north. Walking level Y {WALK_Y}. '
-            'Hive stack, flowers, 2 x 8 hives, the gable and the lean-to\'s front-high roof: the user; '
+            'Hive stack, flowers, 2 x 8 hives, the gable, the lean-to\'s front-high roof, the smaller shelter and '
+            'the fence meeting the lean-to: the user; '
             'every other size an estimate.')
     res = export(w, os.path.join(out, 'apiary'), FORMATS,
                  placement=Placement(offset=(PLOT_CORNER[0], WALK_Y, PLOT_CORNER[1])),
