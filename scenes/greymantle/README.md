@@ -79,6 +79,10 @@ files (where it has them) in its own frame:
   taproom, hearth and bar over a barrel cellar, and a jettied timber-and-plaster
   upper storey of five guest rooms, under a steep gable roof with a stone
   chimney (`tavern/`, a proposal; every size an estimate).
+- **Apiary**: a beekeeper's yard on one plot: six beehives on carpets over
+  lit campfires under an open timber shelter, ringed by flower beds, with a
+  spruce fence and a small stone-brick lean-to (`apiary/`, a proposal; site
+  outside the south curtain pending).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak

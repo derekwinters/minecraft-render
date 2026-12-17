@@ -972,6 +972,24 @@ ESTIMATE (see `scenes/greymantle/tavern/README.md` and the tagged constants in
 | Entrance | lantern hung under the jetty over the door, spruce hanging sign on a fence arm (x 7), lantern posts at the path |
 | Files | renders `out/tavern_*.png`, `tavern.litematic`, `tavern.nbt`, `tavern_viewer.html`, 8365 blocks incl. the ground |
 
+### Apiary (`scenes/greymantle/apiary/`)
+
+A proposal for a beekeeper's yard on one plot, greymantle style (castlekit roles
+and Canvas). The hive stack (campfire, carpet on it, hive on the carpet) and the
+flowers round the hives are the user's; every other size is an ESTIMATE (see
+`scenes/greymantle/apiary/README.md` and the tagged constants in `apiary.py`).
+
+| Item | Value |
+|---|---|
+| Frame | plot x, z 0..15, front (gate, north) z 0; gravel lane x, z 0..1 and 14..15, usable 2..13; walking level y 0 = world Y 93 (ground y -1 = Y 92) |
+| Hives | six beehives, x 6..8 in two back-to-back rows: z 7 faces north, z 8 faces south; each column campfire y 0 (lit), yellow carpet y 1, hive y 2 (2 above the fire; Minecraft calms a hive up to 5 above) |
+| Shelter | stone-brick pier y 0 and spruce log posts y 1..4 at x 5, 9 / z 6, 9; dark-oak beam ring y 5; deepslate-tile gable x 4..10, z 5..10 (eaves y 5, ridge y 7 over z 7..8), open sides and gable ends; two lanterns hung under the ridge; dirt-path keeper's walk x 5..9, z 6..9 |
+| Planting | tall flowers (lilac, peony, rose bush) in three corners, flowering azaleas at x 6 and 8 beside the gate path; every other grass cell a flower in 2 x 2 clumps (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower) |
+| Fence and paths | spruce fence on the usable edge, fence gate x 7 in the front side, lantern posts either side and on the back-right corner; dirt path x 7 from the lane to the shelter and along z 10 to the lean-to |
+| Lean-to | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front 3 clear, spruce stair roof y 3..5; water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
+| Site | proposed, PENDING: annex plot X 2672..2687, Z -160..-145 (chunk 167,-10) outside the south curtain; paste corner 2672, 92, -160; the plot's north lane overlaps the curtain and the back seam tower (usable area clear) |
+| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 525 blocks incl. the ground |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are

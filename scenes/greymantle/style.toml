@@ -3,14 +3,14 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, bridges), each standalone design with its
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apiary, bridges), each standalone design with its
 # kit code and README in its own subfolder.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apiary, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -643,6 +643,34 @@ exports = [
   "out/tavern/tavern_placement.txt",
 ]
 readme = "tavern/README.md"
+
+# The apiary: a beekeeper's yard on one 16 x 16 plot (proposed annex plot outside the
+# south curtain, PENDING). apiary.py renders every view; apiary_export.py writes the
+# 3D files. The hive stack (campfire, carpet, hive) and the flowers are the user's;
+# every other size is an estimate.
+[[module]]
+id = "apiary"
+title = "Apiary"
+summary = "A beekeeper's yard on one 16 x 16 plot: six beehives in two back-to-back rows, each on a yellow carpet laid on a lit campfire, under an open timber shelter with a low deepslate-tile roof; flower beds, tall flowers and flowering azaleas round it, a spruce fence with a gate, and a small stone-brick lean-to with a cauldron, barrels, a chest, a honey block and a bench."
+scene = ["apiary/apiary.py", "apiary/apiary_export.py"]
+outputs = [
+  { glob = "out/apiary_iso.png", caption = "From the front-left (the gate side): the hive shelter, the flower beds, the fence and gate, the lean-to behind" },
+  { glob = "out/apiary_iso_rear.png", caption = "From the back-right: the back hive row facing the back beds, the lean-to, the tall flowers in the corner" },
+  { glob = "out/apiary_front.png", caption = "Front elevation with heights above the ground" },
+  { glob = "out/apiary_plan.png", caption = "Plan cut at y 2: the hive rows, the keeper's walk, the flower beds (drawn flat), the paths and the lean-to" },
+  { glob = "out/apiary_section.png", caption = "Section through the middle hive column: campfire y 0, carpet y 1, hive y 2, measured against the campfire's reach" },
+  { glob = "out/apiary_cutaway.png", caption = "Cutaway of the beekeeper's lean-to: cauldron, chest, barrels, honey block and bench" },
+]
+hero = "apiary_iso.png"
+exports = [
+  "out/apiary_3d/apiary.litematic",
+  "out/apiary_3d/apiary.nbt",
+  "out/apiary_3d/apiary_viewer.html",
+  "out/apiary_3d/apiary.obj",
+  "out/apiary_3d/apiary.mtl",
+  "out/apiary_3d/apiary_placement.txt",
+]
+readme = "apiary/README.md"
 
 # ------------------------------------------------------------------ bridges (concepts, renders only)
 # One module per bridge design. The short and the
