@@ -644,28 +644,29 @@ exports = [
 ]
 readme = "tavern/README.md"
 
-# The apothecary: a standalone oast house in the greymantle style: a round drying kiln with a
-# steep cone and cowl joined to a low hipped stone shop range, a physic garden in the crook.
-# apothecary.py renders every view (and the comparison with the tavern); export_apothecary.py
-# writes the 3D files. Every size is an estimate.
+# The apothecary: a standalone oast house in the greymantle style on ONE 16 x 16 plot (usable
+# 12 x 12 inside the 2-block lane): a round drying kiln with a steep cone and cowl joined to a
+# low hipped stone shop range, a walled herb garden, grass round them. apothecary.py renders
+# every view (and the comparison with the tavern); export_apothecary.py writes the 3D files in
+# the plot frame. Sizes are estimates except the plot rules.
 [[module]]
 id = "apothecary"
 title = "Apothecary"
-summary = "An oast house for brewing, L-shaped round a physic garden: a round stone drying kiln (9 wide, two storeys) under a steep cone of deepslate tiles and a white calcite cowl, with a low vaulted stillroom (four cauldrons round a sunken fire pit, a copper still piped out through the wall) and a slatted drying floor hung with herbs up a curved stair round the drum wall; joined to a low single-storey rubble-stone shop range (13 x 7) under a hipped deepslate-tile roof, with polished-andesite quoins, a deep stone porch with a hanging sign and soul lantern, the potion shop, and the cleric's stone alcove where the one bed stands beside the one brewing stand. The walled garden holds nether wart on soul sand, a glass cold frame with mushrooms, flower beds, berries and a rain cauldron."
+summary = "An oast house for brewing on one 16 x 16 plot, everything above grade on the usable 12 x 12 with grass left round it: a round stone drying kiln (7 wide, two storeys) under a steep cone of deepslate tiles and a white calcite cowl, with a low vaulted stillroom (four cauldrons round a sunken fire pit, a copper still piped out through the wall) and a slatted drying floor hung with herbs up a curved stair round the drum wall; joined to a low single-storey rubble-stone shop range (7 x 5) under a hipped deepslate-tile roof, with polished-andesite quoins, a stone door hood with a hanging sign, the potion shop, and the cleric's corner under a stone arch where the one bed stands beside the one brewing stand. A walled herb bed holds nether wart on soul sand, mushrooms under a glass cold frame, berries, a rain cauldron and a composter."
 scene = ["apothecary/apothecary.py", "apothecary/export_apothecary.py"]
 outputs = [
-  { glob = "out/apothecary_iso_front.png", caption = "From the front (front-right): the round kiln with its steep cone and calcite cowl beside the low hipped shop range and its deep porch; the purple oculus and the copper still pipe" },
-  { glob = "out/apothecary_iso_rear.png", caption = "From the back (back-left): the physic garden in the crook of the L: cold frame, flower beds, nether wart, berries, rain cauldron, gate" },
-  { glob = "out/apothecary_vs_tavern.png", caption = "The tavern (left) and the apothecary (right) side by side at the same scale: gable and jetty against cone, drum and hip" },
-  { glob = "out/apothecary_front.png", caption = "Front elevation, in-game Y" },
-  { glob = "out/apothecary_plan_ground.png", caption = "Ground plan: shop, counter, the cleric's alcove (bed beside the brewing stand), the kiln stillroom with its fire pit, still and the foot of the curved stair" },
+  { glob = "out/apothecary_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the round kiln with its steep cone and calcite cowl beside the low hipped shop range and its door hood; the lawn, the gravel lane border and the plot's edge" },
+  { glob = "out/apothecary_iso_rear.png", caption = "From the back (back-left): the walled herb garden (cold frame, berries, nether wart, rain cauldron, composter) and the grass behind the kiln" },
+  { glob = "out/apothecary_vs_tavern.png", caption = "The tavern (left) and the apothecary on its plot (right) side by side at the same scale: gable and jetty against cone, drum and hip" },
+  { glob = "out/apothecary_front.png", caption = "Front elevation across the whole plot, in-game Y" },
+  { glob = "out/apothecary_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: shop, counter, the cleric's corner (bed beside the brewing stand), the kiln stillroom with its fire pit, still and stair, the garden and the lawns" },
   { glob = "out/apothecary_plan_drying.png", caption = "Kiln drying floor plan: slats, the copper grate over the fire, barrels, the stair head and its railing" },
-  { glob = "out/apothecary_plan_garden.png", caption = "Garden plan: cold frame with mushrooms, flower beds, nether wart on soul sand, berries, rain cauldron, paths and gate (plants drawn as flat colours)" },
-  { glob = "out/apothecary_cutaway_shop.png", caption = "The shop range in 3D, roof, front and west walls taken away: shelves, display ledges, counter, the cleric's alcove, the doorway into the kiln" },
-  { glob = "out/apothecary_cutaway_cleric.png", caption = "Close view of the cleric's alcove: the bed, the brewing stand touching its head, the stone arch, the candle" },
+  { glob = "out/apothecary_plan_garden.png", caption = "Garden plan: cold frame with mushrooms, berries, nether wart on soul sand, rain cauldron, composter, path, and the grass round the kiln (plants drawn as flat colours)" },
+  { glob = "out/apothecary_cutaway_shop.png", caption = "The shop range in 3D, roof, front and west walls taken away: display ledge, counter, shelves in the walls, the cleric's corner, the doorway into the kiln" },
+  { glob = "out/apothecary_cutaway_cleric.png", caption = "Close view of the cleric's corner from the back: the bed, the brewing stand touching its head, the stone arch, the candle" },
   { glob = "out/apothecary_cutaway_stillroom.png", caption = "The kiln stillroom in 3D: the sunken campfire ringed by four cauldrons, the copper still, corbels, the curved stair over barrels" },
   { glob = "out/apothecary_cutaway_drying.png", caption = "The kiln drying floor in 3D: slatted floor, copper grate, herb bundles, cobwebs, barrels, the stair head" },
-  { glob = "out/apothecary_section.png", caption = "Section at z 6 through the kiln: fire pit, cauldrons, the grate, the drying floor, herb beams, the hollow cone and the cowl" },
+  { glob = "out/apothecary_section.png", caption = "Section at z 10 through the kiln: fire pit, cauldrons, the grate, the drying floor, herb beams, the hollow cone and the cowl, the still pipe" },
 ]
 hero = "apothecary_iso_front.png"
 exports = [
