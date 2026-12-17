@@ -343,7 +343,6 @@ block('chain', T.iron_dark, shape='chain', opaque=False)
 block('purple_stained_glass', T.purple_glass, translucent=True, opaque=False, outline=False)
 block('purple_stained_glass_pane', T.purple_glass, shape='pane', translucent=True,
       opaque=False, outline=False)
-block('quartz_bricks', T.quartz_bricks)
 block('tinted_glass', T.tinted_glass, translucent=True, opaque=False, outline=False)
 block('yellow_stained_glass', T.yellow_glass, translucent=True, opaque=False, outline=False)
 block('yellow_stained_glass_pane', T.yellow_glass, shape='pane', translucent=True,

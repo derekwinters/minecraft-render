@@ -1283,12 +1283,6 @@ def purple_glass():
     return done(t)
 
 
-def quartz_bricks():
-    """Quartz bricks: warm off-white stacked bricks with pale grey joints."""
-    return done(bricks((232, 226, 216), (196, 188, 178), rng_for('quartz_bricks'),
-                       row_h=8, brick_w=16, offset=8, amp=4, hi=8, lo=-10))
-
-
 def tinted_glass():
     """Tinted glass: near-black smoky glass with a slightly lighter frame."""
     t = solid((38, 34, 44), alpha=225)
