@@ -68,6 +68,13 @@ files (where it has them) in its own frame:
   proposal; every size an estimate). Its **round-outline** variant keeps the
   inside and makes the exterior rounder: circles with a 3-block flat on every
   face, 9 wide to 7, walls 2 thick, a 7-wide round lantern.
+- **Nether portal hall**: a cross-gabled stone hall on one plot whose taller
+  portal bay houses a working Nether portal (3 x 4 inside a 5 x 6 obsidian
+  frame) on a one-step blackstone dais under a pointed blackstone arch, with
+  a storage vault for Nether materials under the whole plot below it,
+  reached by a 6-tread stair (`nether-portal/`, a proposal; every size but
+  the vault's extent an estimate). Separate from the
+  lava house's portal room variant.
 - **Tavern**: a drinking and lodging house: a stone ground storey with the
   taproom, hearth and bar over a barrel cellar, and a jettied timber-and-plaster
   upper storey of five guest rooms, under a steep gable roof with a stone

@@ -934,6 +934,25 @@ inside, stair, rooms, lamp, cottage and site; only the exterior changes.
 | Cottage | moved 1 east (x 4..10) to meet the 9-wide base's east flat; door x 7 |
 | Files | renders `out/lighthouse_round_*.png` (with a base-vs-round comparison sheet), `out/lighthouse_round/lighthouse_round.litematic`, `.nbt`, `_viewer.html`, 11460 blocks |
 
+### Nether portal hall (`scenes/greymantle/nether-portal/`)
+
+Not part of the castle ward; a module on one 16 x 16 plot, separate from the lava
+house's portal room variant. greymantle style (castlekit roles, Canvas and parts; the
+vault is `parts.cellar`). Every size but the plot and the vault's extent (the
+whole plot, stated by the user) is an ESTIMATE (see
+`scenes/greymantle/nether-portal/README.md` and the tagged constants in
+`nether_portal_kit.py`).
+
+| Item | Value |
+|---|---|
+| Frame | plot x, z 0..15, front z 0; main floor walking level y 0 (floor blocks y -1) |
+| Hall | outer walls x 2..12, z 3..10 (11 x 8), walls y 0..6: cobblestone plinth y 0..1, diorite quoins, diorite band y 6; 45-degree deepslate-tile gable with the ridge along x, eaves y 7, ridge y 11, overhang 1; dark-oak door x 7 in diorite jambs under a gabled deepslate hood on diorite corbels; windows y 2..3; cobbled forecourt x 3..11, z 0..2 |
+| Portal bay | outer walls x 3..11, z 10..14 (9 x 5), walls y 0..9 with a polished-blackstone-brick band y 9; 45-degree gable with the ridge along z, ridge y 15 (crosses the hall roof); purple-glass round window in each gable; lancets y 2..5; two-step buttresses on the sides (z 13), one-step either side of the portal (x 5, 9); diorite arch x 4..10 (head y 5) from the hall |
+| Portal | obsidian frame 5 x 6 (14 obsidian, crying-obsidian corners decorative), portal 3 x 4, plane along x at z 13 against the bay's back wall, frame x 5..9, y 0..5 (bottom row in the dais); polished blackstone brick dais x 4..10, z 11..13 (one step, stairs at z 10); pointed polished-blackstone-brick arch (jambs x 4, 10; gilded-blackstone key y 8); soul lanterns on the dais, a lantern on a chain |
+| Stair | 6 polished diorite stairs along x 3, top tread z 5 (y -1, flush with the floor), bottom tread z 10 (y -6), landing z 11; 3 clear rows; wall rail round the opening; walled slot in the vault |
+| Vault | under the whole plot (walls x 0..15, z 0..15, 14 x 14 inside; USER: whole chunk): walking level y -6 (floor y -7, slab y -8), 4 clear, ceiling y -2 under the grass and forecourt; eighteen double-chest pairs 2 high (six each on the front, right and back walls), corner overflow barrels; drop-off barrel, blast furnace, smithing table on the left wall at the stair foot; display island x 7..10, z 6..9 (netherrack, blackstone, magma, nether bricks; nether wart on soul sand; quartz, glowstone, basalt, shroomlight; ancient debris, netherite block, gilded blackstone, crying obsidian); a 2-thick wall beside the stair and three pillars under the hall walls |
+| Files | renders `out/nether_portal_*.png`, `out/nether_portal_3d/nether_portal.litematic`, `.nbt`, `_viewer.html`, 2295 blocks (plot frame, paste corner Y 85; dig the whole plot out) |
+
 ### Tavern (`scenes/greymantle/tavern/`)
 
 Not part of the castle. A proposal for a drinking and lodging house on flat
