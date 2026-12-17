@@ -525,3 +525,16 @@ block('soul_lantern', {'all': T.soul_lantern_body, 'cap': T.iron_dark}, shape='l
       opaque=False, emissive=0.9, glow=(120, 220, 230))
 block('spruce_hanging_sign', {'all': T.spruce_planks, 'chain': T.iron_dark}, shape='hanging_sign',
       opaque=False)
+
+# --------------------------------------------------------------- tall flowers and azaleas
+# 2-tall flowers: put the lower half, then the same name with half='upper' on top
+# (the 'upper' texture draws the blossoms; states.py exports both halves)
+block('lilac', {'all': T.lilac_lower, 'upper': T.lilac_upper}, shape='cross', opaque=False,
+      outline=False)
+block('peony', {'all': T.peony_lower, 'upper': T.peony_upper}, shape='cross', opaque=False,
+      outline=False)
+block('rose_bush', {'all': T.rose_bush_lower, 'upper': T.rose_bush_upper}, shape='cross',
+      opaque=False, outline=False)
+block('azalea', {'side': T.azalea_side, 'top': T.azalea_top, 'bottom': T.dirt}, opaque=False)
+block('flowering_azalea', {'side': T.flowering_azalea_side, 'top': T.flowering_azalea_top,
+                           'bottom': T.dirt}, opaque=False)
