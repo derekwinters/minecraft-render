@@ -395,6 +395,7 @@ block('ladder', T.ladder, shape='ladder', opaque=False, outline=False)
 block('bee_nest', {'side': T.bee_nest_side, 'front': T.bee_nest_front, 'top': T.bee_nest_top},
       shape='front')
 block('honey_block', T.honey_block, translucent=True, opaque=False)
+block('honeycomb_block', T.honeycomb_block)
 
 # --------------------------------------------------------------- farm animals (block figures)
 block('cow', {'body': T.cow_coat, 'head': T.cow_coat, 'face': T.cow_face, 'leg': T.cow_coat,
@@ -533,3 +534,16 @@ block('diamond_block', T.diamond_block)
 block('emerald_block', T.emerald_block)
 block('villager', {'body': T.villager_robe, 'head': T.villager_face, 'face': T.villager_face,
                    'leg': T.villager_robe}, shape='animal', opaque=False)
+
+# --------------------------------------------------------------- tall flowers and azaleas
+# 2-tall flowers: put the lower half, then the same name with half='upper' on top
+# (the 'upper' texture draws the blossoms; states.py exports both halves)
+block('lilac', {'all': T.lilac_lower, 'upper': T.lilac_upper}, shape='cross', opaque=False,
+      outline=False)
+block('peony', {'all': T.peony_lower, 'upper': T.peony_upper}, shape='cross', opaque=False,
+      outline=False)
+block('rose_bush', {'all': T.rose_bush_lower, 'upper': T.rose_bush_upper}, shape='cross',
+      opaque=False, outline=False)
+block('azalea', {'side': T.azalea_side, 'top': T.azalea_top, 'bottom': T.dirt}, opaque=False)
+block('flowering_azalea', {'side': T.flowering_azalea_side, 'top': T.flowering_azalea_top,
+                           'bottom': T.dirt}, opaque=False)

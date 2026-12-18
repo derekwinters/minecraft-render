@@ -404,7 +404,8 @@ def s_fence(world, pos, b, mat, cam):
 def s_cross(world, pos, b, mat, cam):
     """Plant sprite: two crossed vertical quads (alpha-tested texture)."""
     o = np.array(pos, float)
-    t = mat.texture('all')
+    # the upper half of a 2-tall plant draws its 'upper' texture (falls back to 'all')
+    t = mat.texture('upper') if b.get('half') == 'upper' else mat.texture('all')
     h = float(b.get('height', 1.0))
     e = mat.emissive                     # crystal sprites may glow faintly
     return [Quad(o + (0, h, 0), (1, 0, 1), (0, -h, 0), t, emissive=e, outline=False,

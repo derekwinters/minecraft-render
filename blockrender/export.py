@@ -508,7 +508,8 @@ def state_boxes(mid, props):
              'sugar_cane', 'bamboo', 'torchflower', 'pitcher_plant', 'sweet_berry_bush',
              'red_mushroom', 'brown_mushroom') or n.endswith(('_sapling', '_tulip')) or n in (
             'poppy', 'dandelion', 'cornflower', 'allium', 'oxeye_daisy', 'lily_of_the_valley',
-            'azure_bluet', 'blue_orchid', 'sunflower', 'amethyst_cluster'):
+            'azure_bluet', 'blue_orchid', 'sunflower', 'amethyst_cluster', 'lilac', 'peony',
+            'rose_bush'):
         return [((3 / 16, 0, 7.5 / 16), (13 / 16, .8, 8.5 / 16)),
                 ((7.5 / 16, 0, 3 / 16), (8.5 / 16, .8, 13 / 16))]
     if n in ('water', 'lava'):

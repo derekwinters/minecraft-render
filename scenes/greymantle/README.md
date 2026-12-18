@@ -12,7 +12,11 @@ modules**, and the standalone buildings and structures in the same stone.
 The first ward is a **4 x 4 grid of plots (64 x 64)** inside a 4-thick curtain
 that stands centred on the plot seams, with an 8 x 8 corner tower at each
 corner, a seam tower in the middle of the left, right and back sides and a
-twin-tower gatehouse on the gate plot. Every plot has a 2-block border, so
+twin-tower gatehouse on the gate plot. The curtain has the **buttressed**
+field face (Derek's choice, Dec 2026): a parapet corbelled 1 out on
+upside-down stairs, stepped buttresses every 8 and a battered cobblestone
+plinth (`buildings/curtain.json` variant `buttressed`; the other texture
+variants are in `styles/README.md`). Every plot has a 2-block border, so
 two neighbouring plots leave a 4-wide gravel lane between them and every
 building stands on its plot's 12 x 12 usable area (or on whole plots).
 
@@ -102,6 +106,22 @@ files (where it has them) in its own frame:
   **terrace bank** on **two plots side by side** (a stepped pyramid, no
   towers: two tiers with roof terraces and external stairs, a long counter
   with four tellers, the vault in an iron-banded strongbox on top, Y 115).
+- **Apiary**: a beekeeper's yard on one plot: twelve beehives (two rows of
+  six) on carpets over lit campfires under a small open timber honeycomb
+  building with a double-sided tile gable and a walk all round the hives,
+  flower beds, a spruce fence and gate that run into the apiary shed's front
+  corners, and the apiary shed, a small stone-brick lean-to whose roof is
+  tall at the front
+  (`apiary/`, a proposal; no site chosen yet).
+- **Mini gate between wards**: ward 1's east curtain kept as the wall between
+  ward 1 and a new ward 2, pierced by a small gate on a plot seam, so the
+  4-wide lane runs straight through (`mini-gate/`, a proposal). Form A
+  converts the east seam tower as built: a 2-wide x 4-high passage through
+  its ground storey, 15 blocks out and 8 in, with the walk and the upper
+  storey untouched. B is a new 8 x 4 gate tower in the curtain band, and B2 a
+  plain arched passage through the curtain, both 4 wide (the gatehouse's
+  width). An alternative to the recorded push-out growth (`catalog.md`), with
+  a context render of ward 1 and a staked 2 x 4-plot ward 2.
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak

@@ -151,6 +151,20 @@ position of v5 (next section). Scene: `vision.py`; notes:
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
+- **Growth, alternative (Dec 2026, a proposal, not decided)**: Derek asked
+  whether to tear down the wall and corner towers when another ward comes, or
+  to build small gate buildings between the wards. `mini-gate/` draws the
+  second answer: the old curtain **stays as an inner wall** between ward 1
+  and a new ward 2 (staked as 2 x 4 plots east of ward 1, sharing ward 1's
+  east curtain), pierced by a mini gate **on a plot seam**, so the passage
+  is the 4-wide lane carried through the wall. Forms: A converts the east
+  seam tower as built (2 x 4 passage through its ground storey: 15 blocks
+  out, 8 in, 31 replaced; walk and upper storey untouched); B a new 8 x 4
+  gate tower in the curtain band, 4 x 4 passage; B2 a plain 4 x 4 arched
+  passage through the curtain. Only the east seam tower ends a lane (the
+  west and back ones back onto the 3-plot animal pens and food farm). This
+  sits beside the push-out above and the recorded "No inner walls" (v5
+  below); it does not replace them.
 - **Lanes**: between two plots of the ward the borders make a **4-wide
   lane** (2 + 2, gravel): the routes. From the gate the route runs through
   the gate court onto the lanes, not through buildings. On the ward's edge
@@ -267,6 +281,8 @@ All ESTIMATE unless marked.
   sides and the new far side first (new corner towers on it), then **remove
   only the old side's curtain**. Towers are never torn down: the old side's
   corner towers stay as mid-wall towers. **No inner walls.**
+  (Dec 2026: the inner-wall alternative with a mini gate between wards is a
+  proposal in `mini-gate/`, see the v8 growth notes above; not decided.)
 - **Foundations** (spec table): cut pad (rise up to 4, drop up to 2), plinth
   (drop 2..8, cobblestone, stepping out 1 every 4 rows), split pad, step a
   terrace (move g 6), two-level plot. Wall pieces build their own plinth or
@@ -1050,6 +1066,40 @@ then the vault at the top. Constants in `bank_rotunda_kit.py` and
 | Paste corner | plot corner X, Y 92, plot corner Z | west plot corner X, Y 92, plot corner Z |
 
 The comparison of all four at the same scale (A, C, B, D) is `out/bank_compared.png`.
+
+### Apiary (`scenes/greymantle/apiary/`)
+
+A proposal for a beekeeper's yard on one plot, greymantle style (castlekit roles
+and Canvas). The hive stack (campfire, carpet on it, hive on the carpet) and the
+flowers round the hives are the user's, and so (review, Dec 2026) are the 2 x 8
+hives under a double-sided tile gable and the lean-to's roof flipped tall to
+the front. A later review ("Apiary is too big. The log posts and fence mean
+we can't walk around it now.") removed the fence and opened a walk loop; the
+next ("I liked the fence. I want the building smaller. Have the fence hit the
+shed, not surround it. The honeycomb building itself could be connected to
+the fence.") brought the fence and gate back, running into the lean-to's
+front corners, and shrank the hive shelter to the hives and the walk round
+them; the latest ("Keep the building. Just reduce the hive count by a few.")
+kept that building and cut the hives to 2 x 6, narrowing it to match; the
+next ("Move x4z4 to x5z4 ... I wanted to see the whole behive moved one block
+over") moved the whole building one block east; the next ("Shrink the small
+back shed 1 block shorter", "4 high instead of 5 at the front") lowered the
+apiary shed one block; every
+other size is an ESTIMATE (see
+`scenes/greymantle/apiary/README.md` and the tagged constants in `apiary.py`).
+
+| Item | Value |
+|---|---|
+| Frame | plot x, z 0..15, front (gate, north) z 0; gravel lane x, z 0..1 and 14..15, usable 2..13; walking level y 0 = world Y 93 (ground y -1 = Y 92) |
+| Hives | twelve beehives (2 x 6, reduced from 2 x 8), x 6..11 in two back-to-back rows: z 6 faces north, z 7 faces south; each column campfire y 0 (lit), yellow carpet y 1, hive y 2 (2 above the fire; Minecraft calms a hive up to 5 above) |
+| Honeycomb building (hive shelter) | moved one block east (USER); four posts at the corners, x 5, 12 on the eave lines z 4, 9 (stone-brick pier y 0, spruce logs y 1..3), a flower bed (x 3..4) between them and the west fence, the east posts and end walk right beside the east fence (x 13); dark-oak beam ring y 4; double-sided deepslate-tile stair gable x 5..12, z 4..9 (48 cells, no overhang; eaves y 5, ridge y 7 over z 6..7), open sides and gable ends; four lanterns hung under the ridge over the end hives (x 6, 11) |
+| Walk round the hives | dirt-path ring under the shelter: keeper's walks z 5 and z 8 (x 6..11) joined by the gable ends x 5 and x 12 (z 5..8; 4 clear rows under the end beams); no post on it; joined to the gate path (x 7) and, at x 7, z 9, to the path along z 10 to the lean-to |
+| Fence and gate | spruce fence on the front (z 2) and sides (x 2, 13), back line z 11 from x 13 to x 7; the west side and the back line stop against the lean-to's west and east walls (it is not fenced round); spruce gate x 7, z 2 between lantern posts x 6, 8; a third lantern post on the back-right corner (13, 11); fenced yard 12 x 10 |
+| Walk round the outside | the gravel lane, all round the plot, past the fence and the lean-to's outer walls |
+| Planting | tall flowers: lilac (3, 3), peony (12, 3), rose bush (12, 10), peony in the back bed (13, 13); flowering azaleas at x 6 and 8 inside the gate; every other free grass cell a flower, two of a kind: all twelve kinds inside the fence (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower), and a back bed outside it beside the lean-to (x 7..13, z 12..13); 45 short flowers |
+| Apiary shed (lean-to) | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front facing the yard, spruce stair roof tall at the front: y 4 over the open front (z 11, 4 clear; USER: "Shrink the small back shed 1 block shorter", "4 high instead of 5 at the front") falling to y 2 over the back wall (z 13, 2 high); water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
+| Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, entrance on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
+| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 526 blocks incl. the ground |
 
 ## Not in this round
 
