@@ -53,7 +53,7 @@ These rules are fixed; every scene relies on them.
 | `clipped(x=, y=, z=)` | a copy with only the blocks in the given ranges |
 | `bounds()` | the occupied box |
 
-Footprint helpers: `rect`, `chamfered`, `ring`, `span`.
+Footprint helpers: `rect`, `chamfered`, `ring`, `disc` (a round footprint `d` blocks across: `ring(disc(12, 8, 8))` is a 12-wide round wall), `span`.
 
 Block properties are keyword arguments to `put` and `fill`:
 

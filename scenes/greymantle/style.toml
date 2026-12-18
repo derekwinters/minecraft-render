@@ -3,7 +3,7 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bridges)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, bridges)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder.
 #
@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -678,6 +678,68 @@ exports = [
   "out/apothecary/apothecary_placement.txt",
 ]
 readme = "apothecary/README.md"
+
+# The bank, in two sizes: high-value items in a redstone-locked vault on the top floor,
+# lesser valuables and the counting room below it, villager tellers at a trading desk in
+# the banking hall. The small bank stands on ONE 16 x 16 plot (usable 12 x 12); the large
+# bank on TWO whole plots side by side (32 x 16, usable 28 x 12, no seam inside). bank.py
+# renders every view of both (the side-by-side comparison is listed with the large
+# bank); export_bank.py writes the 3D files of both in the plot frame. Sizes are
+# estimates except the plot rules.
+[[module]]
+id = "bank-small"
+title = "Bank (small, one plot)"
+summary = "A compact strong-looking bank on one 16 x 16 plot, everything above grade on the usable 12 x 12: a tall square stone block with four 3 x 3 corner towers rising past the roof, a two-column polished-diorite portico over the steps, barred windows and deepslate bands. Banking hall with a trading desk (two villager tellers behind a stone screen, each beside its job block, held in by a lintel rail) and display cases; storage and the counting room on the first floor; the vault on the top floor behind a redstone-locked door (two iron doors either side of an iron-block pier, a lever on the pier opens both): gold, diamond, emerald, netherite and ancient debris, shulker boxes, an ender chest, a beacon, and elytra, totems, stars and books in item frames."
+scene = ["bank/bank.py", "bank/export_bank.py"]
+outputs = [
+  { glob = "out/bank_small_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the portico on its podium, the four corner towers past the roof, the gravel lane border" },
+  { glob = "out/bank_small_iso_rear.png", caption = "From the back (back-left): the plain back wall, the stair windows, the towers" },
+  { glob = "out/bank_small_front.png", caption = "Front elevation across the whole plot, in-game Y" },
+  { glob = "out/bank_small_plan_ground.png", caption = "Ground plan of the whole plot: the steps and portico, the banking hall, the trading desk with two villager tellers, the display cases, the stair up" },
+  { glob = "out/bank_small_plan_first.png", caption = "First-floor plan: storage chests, barrels and shulker boxes, the counting room table, the two flights" },
+  { glob = "out/bank_small_plan_vault.png", caption = "Vault-floor plan: the antechamber, the redstone-locked vault door, the stores of blocks, shulker boxes and the beacon" },
+  { glob = "out/bank_small_cutaway_ground.png", caption = "The banking hall in 3D: the teller screen, villagers beside their job blocks, the lintel rail, the display cases" },
+  { glob = "out/bank_small_cutaway_first.png", caption = "The first floor in 3D: storage along the walls, the counting room, the stair up to the vault floor" },
+  { glob = "out/bank_small_cutaway_vault.png", caption = "The vault in 3D: the iron doors and pier with the lever, bullion two high, shulker boxes, the beacon, items in frames" },
+  { glob = "out/bank_small_section.png", caption = "Section at x 8 through the vault stack: hall, storage, the vault over the entrance, the roof and towers" },
+]
+hero = "bank_small_iso_front.png"
+exports = [
+  "out/bank/bank_small/bank_small.litematic",
+  "out/bank/bank_small/bank_small.nbt",
+  "out/bank/bank_small/bank_small_viewer.html",
+  "out/bank/bank_small/bank_small_placement.txt",
+]
+readme = "bank/README.md"
+
+[[module]]
+id = "bank-large"
+title = "Bank (large, two plots)"
+summary = "The big imposing bank on two whole 16 x 16 plots side by side (32 x 16, everything above grade on the usable 28 x 12): a long tall stone block with four 5 x 5 corner towers to y 126, a six-column colonnade, buttresses and a raised attic strongroom. Banking hall with a six-teller trading desk (librarian, armourer, toolsmith, weaponsmith, cleric, cartographer, each beside its job block) and display cases; a spiral stair in a corner tower; the counting room and storage on the first floor with shulker and barrel stores in the towers; the vault floor behind a 2-thick deepslate vault wall and a redstone-locked iron door: bullion, a display-case island, netherite and debris, shulker boxes, a guard room; and above it the attic strongroom with the beacon on its base and elytra, totems, nether stars and books in frames."
+scene = ["bank/bank.py", "bank/export_bank.py"]
+outputs = [
+  { glob = "out/bank_large_iso_front.png", caption = "On its two plots from the front (front-right): the colonnade, the four corner towers, the attic strongroom" },
+  { glob = "out/bank_large_iso_rear.png", caption = "From the back (back-left): the buttresses, the stair tower, the attic" },
+  { glob = "out/bank_small_vs_large.png", caption = "The small bank (left, one plot) and the large bank (right, two plots) side by side at the same scale" },
+  { glob = "out/bank_large_front.png", caption = "Front elevation across both plots, in-game Y" },
+  { glob = "out/bank_large_plan_ground.png", caption = "Ground plan of both plots: the colonnade and steps, the banking hall, the six-teller trading desk, the display cases, the spiral stair tower" },
+  { glob = "out/bank_large_plan_first.png", caption = "First-floor plan: the counting room, the storage rows and chest island, the tower stores" },
+  { glob = "out/bank_large_plan_vault.png", caption = "Vault-floor plan: the antechamber, the vault door in the 2-thick wall, bullion, the display-case island, the tower rooms, the guard room" },
+  { glob = "out/bank_large_plan_strongroom.png", caption = "Strongroom plan: the beacon on its base, chests, the stair head" },
+  { glob = "out/bank_large_cutaway_ground.png", caption = "The banking hall in 3D: the six tellers behind the screen, the lintel rail, the display cases" },
+  { glob = "out/bank_large_cutaway_first.png", caption = "The first floor in 3D: the counting room and the storage" },
+  { glob = "out/bank_large_cutaway_vault.png", caption = "The vault floor in 3D: the vault wall and door, bullion, the display-case island, the tower rooms" },
+  { glob = "out/bank_large_cutaway_strongroom.png", caption = "The attic strongroom in 3D: the beacon on its base, the items in frames, the armour stand" },
+  { glob = "out/bank_large_section.png", caption = "Section at z 8 through the vault stack: hall, storage, vault, strongroom, towers" },
+]
+hero = "bank_large_iso_front.png"
+exports = [
+  "out/bank/bank_large/bank_large.litematic",
+  "out/bank/bank_large/bank_large.nbt",
+  "out/bank/bank_large/bank_large_viewer.html",
+  "out/bank/bank_large/bank_large_placement.txt",
+]
+readme = "bank/README.md"
 
 # The apiary: a beekeeper's yard on one 16 x 16 plot (no site chosen yet; the 3D
 # files are in the plot frame). apiary.py renders every view; apiary_export.py writes the
