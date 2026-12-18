@@ -1902,6 +1902,22 @@ def honey_block():
     return done(t)
 
 
+
+def honeycomb_block():
+    """Honeycomb block: orange-gold cells in offset rows (a hex-like comb),
+    darker wax walls, a lighter fleck in each cell."""
+    rng = rng_for('honeycomb_block')
+    t = solid((226, 146, 34))
+    noise(t, rng, 6)
+    wall = (176, 98, 18)
+    for r0 in range(0, N, 4):                     # four rows of cells, 4 px tall
+        off = 0 if (r0 // 4) % 2 == 0 else 2
+        t[r0, :, :3] = wall                       # the wax wall above each row
+        for c in range(off, N, 4):
+            t[r0:r0 + 4, c, :3] = wall            # the wall between two cells
+            t[r0 + 1, (c + 1) % N, :3] = (250, 196, 78)   # the cell's lit top-left
+    return done(t)
+
 # ---------------------------------------------------------------- more animals
 def black_wool_coat():
     return _coat((44, 42, 46), [(34, 32, 36), (58, 56, 60)], 'black_wool_coat',
@@ -3159,6 +3175,34 @@ def acacia_planks():
     return done(planks((176, 94, 52), (116, 58, 30), rng_for('acacia')))
 
 
+def cobweb():
+    """Cobweb sprite (alpha-tested): radial threads and a few rings, pale grey."""
+    t = _sprite()
+    col = (226, 228, 232)
+    for k in range(N):                                   # radial threads
+        for r, c in ((k, k), (k, N - 1 - k), (k, 7), (7, k)):
+            _px(t, r, c, col)
+    for rad in (3, 6):                                   # rings (diamond-shaped)
+        for k in range(-rad, rad + 1):
+            for r, c in ((7 + k, 7 + rad - abs(k)), (7 + k, 7 - rad + abs(k))):
+                _px(t, r, c, (200, 202, 208))
+    return done(t)
+
+
+def hanging_roots():
+    """Hanging roots sprite (alpha-tested): tan strands hanging from the top
+    edge, longer in the middle; reads as a bundle of drying herbs."""
+    rng = rng_for('hanging_roots')
+    t = _sprite()
+    for c, ln in ((2, 6), (4, 10), (6, 13), (8, 14), (10, 12), (12, 9), (14, 5)):
+        for r in range(0, ln):
+            _px(t, r, c, (150, 116, 76) if r % 3 else (120, 92, 58))
+        _px(t, ln - 1, c, (176, 140, 96))
+    t[0:2, 1:15, :3] = (104, 80, 52); t[0:2, 1:15, 3] = 255     # tied at the top
+    noise(t, rng, 6)
+    return done(t)
+
+
 # ---------------------------------------------------------------- nether materials
 def netherrack():
     """Rough dark-red rock: blotches of deeper and lighter red, a few dark pits."""
@@ -3243,3 +3287,138 @@ def soul_lantern_body():
     t[0:2, :, :3] = (52, 52, 60); t[14:16, :, :3] = (52, 52, 60)
     t[5:11, 6:10, :3] = (210, 250, 252)
     return done(t)
+
+
+# ---------------------------------------------------------------- tall flowers and azaleas
+def _tall_flower_lower(name, leaf=(70, 138, 46), dark=(50, 108, 36)):
+    """Lower half of a 2-tall flower: a dense clump of stems and broad leaves
+    that fills the cell, so the plant reads as one tall bush with its top."""
+    rng = rng_for(name + '_lower')
+    t = _sprite()
+    yy, xx = np.mgrid[0:N, 0:N]
+    clump = (np.abs(xx - 7.5) <= 6.5 - (N - 1 - yy) * 0.08)
+    t[clump, :3] = leaf; t[clump, 3] = 255
+    for _ in range(40):
+        r, c = int(rng.integers(0, N)), int(rng.integers(1, N - 1))
+        if t[r, c, 3]:
+            _px(t, r, c, dark)
+    for _ in range(14):
+        r, c = int(rng.integers(0, N)), int(rng.integers(0, N))
+        t[r, c, 3] = 0
+    for cx in (4, 8, 11):
+        for r in range(N - 4, N):
+            _px(t, r, cx, dark)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def _tall_flower_upper(name, petals, centre=None, cone=False):
+    """Upper half of a 2-tall flower: leafy stems rising from the bottom edge
+    to a crown of large blossoms (petals: colours drawn at random)."""
+    rng = rng_for(name + '_upper')
+    t = _sprite()
+    yy, xx = np.mgrid[0:N, 0:N]
+    leaves = (yy >= 10) & (np.abs(xx - 7.5) <= 2 + (yy - 10) * 0.9)
+    t[leaves, :3] = (70, 138, 46); t[leaves, 3] = 255
+    for _ in range(18):
+        r, c = int(rng.integers(9, N)), int(rng.integers(1, N - 1))
+        _px(t, r, c, (50, 108, 36))
+    for cx in (4, 8, 11):                            # stems up into the crown
+        for r in range(5, N):
+            _px(t, r, cx, (56, 116, 38))
+    if cone:                                         # lilac: narrow-topped florets
+        heads = [((3.5, 2), (4.5, 10)), ((8, 0), (8.5, 9)), ((12, 2), (12, 10))]
+        for (cx0, r0), (cx1, r1) in heads:
+            for r in range(int(r0), int(r1) + 1):
+                w = 0.3 + (r - r0) * 0.18
+                cx = cx0 + (cx1 - cx0) * (r - r0) / max(1, r1 - r0)
+                for c in range(int(np.floor(cx - w)), int(np.ceil(cx + w)) + 1):
+                    _px(t, r, c, petals[rng.integers(len(petals))])
+    else:
+        for cx, cy, rad in ((4, 5, 2.6), (11, 4, 2.6), (8, 8.5, 2.2)):
+            m = (yy - cy) ** 2 + (xx - cx) ** 2 <= rad * rad
+            for r, c in zip(*np.nonzero(m)):
+                _px(t, r, c, petals[rng.integers(len(petals))])
+            if centre is not None:
+                _px(t, int(round(cy)), int(round(cx)), centre)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def lilac_lower():
+    return _tall_flower_lower('lilac')
+
+
+def lilac_upper():
+    """Lilac: tall cones of small pale purple florets."""
+    return _tall_flower_upper('lilac', [(196, 150, 214), (176, 124, 200), (218, 184, 230)],
+                              cone=True)
+
+
+def peony_lower():
+    return _tall_flower_lower('peony')
+
+
+def peony_upper():
+    """Peony: big round soft-pink blooms."""
+    return _tall_flower_upper('peony', [(236, 170, 206), (220, 146, 190), (248, 196, 222)],
+                              centre=(206, 120, 170))
+
+
+def rose_bush_lower():
+    return _tall_flower_lower('rose_bush', leaf=(56, 118, 40), dark=(40, 92, 30))
+
+
+def rose_bush_upper():
+    """Rose bush: a dense dark-green bush dotted with red roses."""
+    rng = rng_for('rose_bush_upper')
+    t = _sprite()
+    yy, xx = np.mgrid[0:N, 0:N]
+    bush = ((yy - 10) ** 2 / 81.0 + (xx - 7.5) ** 2 / 56.0 <= 1) & (yy >= 2)
+    t[bush, :3] = (54, 116, 40); t[bush, 3] = 255
+    for _ in range(26):
+        r, c = int(rng.integers(3, N)), int(rng.integers(0, N))
+        if t[r, c, 3]:
+            _px(t, r, c, (40, 92, 30))
+    for r, c in ((4, 5), (5, 10), (8, 3), (8, 8), (10, 12), (12, 6), (6, 7), (11, 9)):
+        if t[r, c, 3]:
+            _px(t, r, c, (196, 28, 36)); _px(t, r, c + 1, (168, 20, 30))
+            _px(t, r - 1, c, (228, 60, 64))
+    noise(t, rng, 5)
+    return done(t)
+
+
+def azalea_side():
+    """Azalea bush side: leafy top over a woody under-frame (the stems show
+    through the lower part)."""
+    rng = rng_for('azalea_side')
+    t = _leaves((92, 130, 48), [(84, 124, 42), (104, 146, 54), (70, 106, 36)], 'azalea_side')
+    t = t.astype(np.float32)
+    for c in (3, 8, 12):
+        t[9:, c, :3] = (110, 84, 52)
+    t[12:, :, :3] = t[12:, :, :3] * 0.8
+    noise(t, rng, 3)
+    return done(t)
+
+
+def azalea_top():
+    return _leaves((92, 130, 48), [(84, 124, 42), (104, 146, 54), (70, 106, 36)], 'azalea_top')
+
+
+def _azalea_flowers(t, name):
+    rng = rng_for(name)
+    t = t.astype(np.float32)
+    for _ in range(11):
+        r, c = int(rng.integers(0, 11)), int(rng.integers(0, N))
+        _px(t, r, c, (214, 108, 196)); _px(t, r, (c + 1) % N, (236, 150, 220))
+        _px(t, (r + 1) % N, c, (186, 80, 170))
+    return done(t)
+
+
+def flowering_azalea_side():
+    """Flowering azalea side: the azalea with pink-magenta blossoms."""
+    return _azalea_flowers(azalea_side(), 'flowering_azalea_side')
+
+
+def flowering_azalea_top():
+    return _azalea_flowers(azalea_top(), 'flowering_azalea_top')
