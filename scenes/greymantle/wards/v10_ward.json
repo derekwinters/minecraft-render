@@ -29,6 +29,8 @@
     "offset_out": {"value": 2, "source": "USER (v8)", "note": "curtain centred on the plot seam: field face 2 outside the grid"},
     "colourway": {"value": "light", "source": "CODE", "note": "vision.py CURTAIN_CW"},
     "spec": "curtain",
+    "variant": "buttressed",
+    "_variant": "USER, Dec 2026: Derek chose the buttressed field face (buildings/curtain.json variant buttressed: corbelled parapet, stepped buttresses every 8, battered cobblestone plinth). Build with variants={'curtain': None} for the plain wall as first built (check_identity.py does)",
     "sides": ["front", "back", "left", "right"],
     "_sides": "build order (vision.build_ring)"
   },

@@ -78,15 +78,19 @@ and `extends` (another variant of the same spec, merged in first). The spec
 as written, without a variant, is unchanged. Pick a variant:
 
 * for one build: `Ward.build(..., variants={'<id>': '<variant>'})`. Use
-  `'curtain'` as the id for the curtain;
+  `'curtain'` as the id for the curtain; `{'<id>': None}` builds the spec as
+  written even where the ward file names a variant;
 * in a ward file: `"variant": "<variant>"` on a building's placement, or in
-  the ward's `"curtain"` block.
+  the ward's `"curtain"` block. Ward 1 (`wards/v10_ward.json`) sets
+  `"variant": "buttressed"` on its curtain (Derek's choice, Dec 2026).
 
 ## Curtain field-face texture
 
 The curtain form (`castlekit/forms/curtain_walk.py`) has field-face
 features that can each be switched on separately. All of them are off by
-default, so the curtain as built (and every identity check) is unchanged. A
+default, so the spec as written is the plain wall the old builders drew, and
+every identity check (on `wards/v10_vision.json`, which names no variant)
+is unchanged. Ward 1 builds the `buttressed` variant. A
 feature is switched on in a spec or variant as
 `"features": {"<feature>": {"on": true, ...}}`, and any option left out
 takes its default from `FEATURES` in the form. The features are drawn with
@@ -112,13 +116,15 @@ and paste corner stay the same (`test_curtain_variants_contract`). The
 outermost face row changes only where a slit, recess or the walk backing
 cuts it.
 
-`buildings/curtain.json` defines four PROPOSAL variants:
+`buildings/curtain.json` defines four variants. Derek chose `buttressed`
+for ward 1 (Dec 2026), so `wards/v10_ward.json` and every ward render and
+export built from it show that wall; the other three stay PROPOSALS:
 
-| variant | features | ring blocks (curtain, gate, towers; no pads) | extra blocks to gather vs the wall as built |
+| variant | features | ring blocks (curtain, gate, towers; no pads) | extra blocks to gather vs the plain wall |
 |---|---|---|---|
-| (none, baseline) | as built | 10,719 | - |
+| (none, baseline) | plain wall, as first built | 10,719 | - |
 | `corbelled` | corbelled parapet (every column, 2 tiers, walk 3 wide) | 11,019 | +300 stone brick stairs |
-| `buttressed` | corbelled + buttresses every 8 + plinth | 11,691 | +300 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +about 96 stone bricks |
+| `buttressed` (**ward 1**) | corbelled + buttresses every 8 + plinth | 11,691 | +300 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +about 96 stone bricks |
 | `banded` | corbelled + projecting string course with a polished andesite face band at g+3 + arrow slits | 11,171 | +500 stone brick stairs, +200 polished andesite (about 250 fewer stone bricks) |
 | `full` | buttressed + string course + slits + banners | 11,850 | +476 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +200 polished andesite, +15 red banners (about 136 fewer stone bricks) |
 
@@ -311,7 +317,7 @@ from the ward, so nothing else changes.
 | gatehouse | `buildings/gatehouse.json` | gate / `twin_tower_gatehouse` | 1,136 blocks alone, 1,514 with curtain stubs, against `kit.gatehouse` via `gatehouse_export.py`; `.nbt` and `.obj` byte-identical |
 | stonemason | `buildings/stonemason.json` | workshop / `vault_workshop` | 2,290 blocks alone (2,241 exported), against `vision.workshop_module(key='stone')` (`vision_modules.workshop12` on `workshop_vault_kit` and `golem_house.u1_cellar`); `.nbt` and `.obj` byte-identical, and equal to the files written earlier by `module_export.py` (`compare_export.py`) |
 | stable | `buildings/stable.json` | stable / `stable_paddock` | 548 blocks against `vision.stable_module` (`vision_modules.stable_paddock`), alone and in the ward (18,821 blocks with pads, ring and lanes, against `module_export.build('stable')`'s path); files byte-identical |
-| curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (no variant; the texture variants are new designs) |
+| curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (on `wards/v10_vision.json`: no variant, the plain wall; the texture variants, including ward 1's `buttressed`, are new designs) |
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
 | seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
 | kitchen house | `buildings/kitchen_house.json` | kitchen / `kitchen_house_yard` | 789 blocks against `vision_modules.kitchen_house` as `vision.kitchen_module` sets it on plot (1, 2), alone and in the ward (19,072 with pads, ring and lanes); files byte-identical. No deliberate differences. The house's own garden (`rooms.kitchen`, behind the house) is not drawn, as in the old builder |
