@@ -1028,27 +1028,28 @@ constants in `bank_small_kit.py` and `bank_large_kit.py`).
 | Paste corner | plot corner X, Y 92, plot corner Z | west plot corner X, Y 92, plot corner Z |
 
 Two more concepts were asked for before choosing ("I don't want to accept
-them without seeing two other concepts first", USER): C, the tower bank on
-one plot, and D, the courtyard bank on four plots two by two (2 x 2, usable
-28 x 28; four chunks, the whole of the Realm's 4-chunk simulation distance
-round a player standing in it). Both stack the storage, counting room and
-vault in a tower with a newel stair, the vault at the top. Constants in
-`bank_tower_kit.py` and `bank_courtyard_kit.py`.
+them without seeing two other concepts first", USER); a first pair (a tower
+bank and a courtyard bank) was dropped as too close to the first two. C, the
+rotunda bank on one plot, is round and domed; D, the terrace bank on two
+plots side by side, is a stepped pyramid. Neither has a tower, a merlon or a
+column. Both keep the brief's stacking: hall, then storage and counting room,
+then the vault at the top. Constants in `bank_rotunda_kit.py` and
+`bank_terrace_kit.py`.
 
-| Item | Tower bank (C, one plot) | Courtyard bank (D, four plots) |
+| Item | Rotunda bank (C, one plot) | Terrace bank (D, two plots) |
 |---|---|---|
-| Plot | x, z 0..15; usable x, z 2..13 | x, z 0..31; usable x, z 2..29; no seam inside |
-| Massing | vault tower 7 x 7 (x 7..13, z 7..13) to a crenellated crown Y 124 (merlons Y 125); stair turret 5 x 5 (x 3..7, z 9..13) to coping Y 131; hall wing x 2..13, z 2..9, roof Y 100, crenellated | ranges round a 12 x 12 courtyard (x, z 10..21), wall-walk Y 106; 7 x 7 corner towers to Y 110; gate towers 3 x 4 to Y 109 with a portcullis between; vault tower x 12..19, z 21..28 to a crown Y 125, stair turret x 8..12, z 22..26 to coping Y 132 |
-| Front | double door straight off the lane (no podium) between diorite pilasters | gate passage x 15..16 up a step, the portcullis, an inner double door |
-| Ground floor | Y 93: hall with the trading desk (screen x 10..12: librarian and toolsmith behind a lintel rail) and display cases x 3; tower ground floor: the counting room | Y 94: banking hall x 4..8, z 9..22 (four tellers: lectern, smithing table, grindstone, cartography table; cases along x 8); guard room, porter's lodge, east-range storage, archive, tower stores |
-| Upper floors | tower Y 99 storage, Y 105 shulker and block store, Y 111 guard room and archive | Y 100 counting room over the gate, storage; vault tower Y 100 shulker store, Y 106 guard room and armoury, Y 112 metal store |
-| Vault | Y 117, five rows high: bullion, debris, shulker boxes, beacon, display case, frames; ladder to the roof | Y 118, five rows high: bullion, display island, beacon, chests, frames; ladder to the crown |
-| Stair | newel stair in the turret, 6 treads a storey, a landing at (6, 10) on every floor | newel stair in the turret, a landing at (11, 23) on every floor; an L stair in the porter's lodge to the first floor |
-| Vault door | the same, in the wall x 7 (pier z 11) | the same, in the wall x 12 (pier z 24) |
-| Files | renders `out/bank_tower_*.png`, `out/bank/bank_tower/`; box 16 x 40 x 16, 2292 blocks (plus 2 villagers, 26 item frames, 1 armour stand) | renders `out/bank_courtyard_*.png`, `out/bank/bank_courtyard/`; box 32 x 41 x 32, 8907 blocks (plus 4 villagers, 93 item frames, 5 armour stands) |
-| Paste corner | plot corner X, Y 92, plot corner Z | north-west plot corner X, Y 92, plot corner Z |
+| Plot | x, z 0..15; usable x, z 2..13; every circle centred on x, z 8 | x 0..31, z 0..15; usable x 2..29, z 2..13; no seam inside |
+| Massing | plinth storey 12 across (Y 93..99), weathering Y 100, diorite string course Y 101, drum 10 across (Y 100..106, eight slits), corbel table Y 106, upper drum 12 across (Y 107..113, blind slits), stepped dome rings 12, 10, 10, 8, 6, 4, 2 (Y 114..120), cap Y 121; pier x, z 7..8 | battered base x 2..29, z 2..13 (Y 93..95); tier 1 x 3..28, z 3..12 (parapet Y 102..103); tier 2 x 7..24, z 4..12 (parapet Y 108..109); strongbox x 10..21, z 5..12, walls two thick, iron bands Y 109 and 112, lid to Y 115 |
+| Front | deep portal x 6..9 at z 2 (step Y 93), double door x 7..8 at z 3 | portal between diorite jambs x 14 and 17, double door x 15..16 at z 3 |
+| Ground floor | Y 94: ring walk round a circular counter 6 across; 4 tellers (lectern, smithing table, cartography table, grindstone) facing out; 4 display cases in the ring | Y 94: hall 24 x 8; long counter x 14..26 (counter z 9, tellers z 10, screen z 11); 4 tellers (lectern, smithing table, blast furnace, brewing stand); 6 display cases at z 4 |
+| First floor | Y 102: counting room (table x 7..8, z 5, ledger (5, 5), shelves), storage chests under barrels round the pier, shulker boxes | Y 102: counting room x 8..11 (table, ledger, shelves), storage x 13..23 (back row, chest island, shulker boxes, iron and copper); terrace 1 at each end with doors at x 7 and 24, z 5 |
+| Vault | Y 108, five rows high: antechamber x < 6, cross wall x 6; bullion round the curved wall, netherite, debris, shulker boxes, ender chest, beacon (9, 8) on a 3 x 3 base, nether star case, frames | Y 108, five rows high: antechamber x 12..13, cross wall x 14; vault x 15..19, z 7..10: bullion, netherite, debris, chest, ender chest, shulker box, beacon (17, 9) on a 3 x 3 base, frames; terrace 2 outside |
+| Stair | flight A 8 treads round the back (hall to F1), flight B 6 treads up the west side (F1 to the vault floor) | flight A 8 treads along the back (x 4..11, z 11), flight B 6 treads on a solid spine (x 12..13); external stairs x 6 and 25, z 11 to 6, terrace 1 to terrace 2 |
+| Vault door | the same, in the cross wall x 6 (pier z 8) | the same, in the cross wall x 14 (pier z 8) |
+| Files | renders `out/bank_rotunda_*.png`, `out/bank/bank_rotunda/`; box 16 x 30 x 16, 1907 blocks (plus 4 villagers, 23 item frames) | renders `out/bank_terrace_*.png`, `out/bank/bank_terrace/`; box 32 x 24 x 16, 3516 blocks (plus 4 villagers, 32 item frames) |
+| Paste corner | plot corner X, Y 92, plot corner Z | west plot corner X, Y 92, plot corner Z |
 
-The comparison of all four at the same scale is `out/bank_compared.png`.
+The comparison of all four at the same scale (A, C, B, D) is `out/bank_compared.png`.
 
 ## Not in this round
 

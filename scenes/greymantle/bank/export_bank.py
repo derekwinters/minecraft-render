@@ -4,17 +4,16 @@ self-contained HTML viewer (layer slider) and a placement note each.
     python scenes/greymantle/bank/export_bank.py [OUT_DIR]
 
 Writes OUT_DIR/bank_small/bank_small.litematic, .nbt, _viewer.html,
-_placement.txt and the same for bank_large, bank_tower and bank_courtyard
-(default OUT_DIR out/bank). The files hold the whole site (small and tower:
-one plot, 16 x 16; large: two plots, 32 x 16; courtyard: four plots,
-32 x 32): the building and the pad layer (grass on the usable area, the
+_placement.txt and the same for bank_large, bank_rotunda and bank_terrace
+(default OUT_DIR out/bank). The files hold the whole site (small and
+rotunda: one plot, 16 x 16; large and terrace: two plots side by side,
+32 x 16): the building and the pad layer (grass on the usable area, the
 gravel lane in the 2-block border).
 
 No site is chosen yet, so the files are in the PLOT FRAME, as the apothecary's:
 X and Z count from the (west) plot's north-west corner, the doors face north
-(-Z), and Y is world Y (walking level Y 93, pad Y 92; the small, large and
-courtyard banks stand on a podium Y 93 with the ground floor Y 94, the tower
-bank's hall is at Y 93, level with the lane). The lowest blocks are the pad and the plinth at Y 92,
+(-Z), and Y is world Y (walking level Y 93, pad Y 92; every bank's ground
+floor is Y 94, a step up from the lane). The lowest blocks are the pad and the plinth at Y 92,
 so the paste corner is the plot corner X, Y 92, plot corner Z. Villagers,
 item frames and armour stands are entities: place them by hand.
 """
@@ -26,8 +25,8 @@ sys.path.insert(0, HERE)
 
 import bank_small_kit as S                           # noqa: E402
 import bank_large_kit as K                           # noqa: E402
-import bank_tower_kit as T                           # noqa: E402
-import bank_courtyard_kit as D                       # noqa: E402
+import bank_rotunda_kit as R                         # noqa: E402
+import bank_terrace_kit as T                         # noqa: E402
 from blockrender.export import export, Placement     # noqa: E402
 
 PLOT_CORNER = (0, 0)    # ESTIMATE: world X, Z of the (west) plot's north-west corner; (0, 0) = plot frame
@@ -67,37 +66,36 @@ def notes():
           f'redstone-locked iron door (lever on the pier at x {K.VAULT_WALL_X[0]}, z {K.VAULT_PIER_Z}); attic '
           f'(Y {K.F3}): the strongroom. PLOT FRAME: X, Z from the west plot\'s north-west corner, doors to the north. '
           'Design proposal: sizes are estimates except the plot rules.')
-    tw = (f'Greymantle tower bank on ONE {T.PLOT} x {T.PLOT} plot: everything above grade on the usable 12 x 12 '
-          f'(x, z {T.USABLE[0]}..{T.USABLE[1]}). A slim 7 x 7 vault tower (x {T.TOWER[0]}..{T.TOWER[1]}, z '
-          f'{T.TOWER[2]}..{T.TOWER[3]}) to a crenellated crown at Y {T.ROOF}, its 5 x 5 stair turret to Y '
-          f'{T.TURRET_TOP} (merlons to Y {T.TURRET_TOP + 2}), and a low crenellated banking-hall wing in front. '
-          f'Hall (Y {T.F0}, no podium): trading desk with two villager tellers, display cases; tower ground floor: '
-          f'counting room; floor 1 (Y {T.F1}) storage; floor 2 (Y {T.F2}) shulker and block store; floor 3 '
-          f'(Y {T.F3}) guard room and archive; floor 4 (Y {T.F4}): the vault behind a redstone-locked iron door '
-          f'(lever on the pier at x {T.TOWER[0]}, z {T.VAULT_PIER_Z}, turret side). A newel stair in the turret '
-          'serves every floor; a ladder climbs from the vault to the roof. PLOT FRAME: X, Z from the plot\'s '
-          'north-west corner, door to the north. Design proposal: sizes are estimates except the plot rules.')
-    cy = (f'Greymantle courtyard bank on FOUR {D.PLOT} x {D.PLOT} plots, two by two ({D.SITE_X} x {D.SITE_Z}): '
-          f'everything above grade on the usable 28 x 28 (x, z {D.USABLE_X[0]}..{D.USABLE_X[1]}). A fortified '
-          f'quadrangle: four ranges round a 12 x 12 courtyard, 7 x 7 corner towers to Y {D.CORNER_TOP}, a gate '
-          f'with a portcullis between two gate towers, and the vault tower at the back-centre to a crenellated '
-          f'crown at Y {D.VT_ROOF} with its stair turret to Y {D.TURRET_TOP}. Ground floor (Y {D.F0}): banking '
-          f'hall (west range) with four villager tellers and display cases, guard room, porter\'s lodge, storage; '
-          f'first floor (Y {D.F1}): counting room over the gate, storage; vault tower floors {D.F1} (shulker '
-          f'store), {D.F2} (guard room and armoury), {D.F3} (metal store), {D.F4}: the vault behind a '
-          f'redstone-locked iron door (lever on the pier at x {D.TOWER_DOOR[0]}, z {D.VAULT_PIER_Z}, turret side). '
-          'PLOT FRAME: X, Z from the north-west plot\'s north-west corner, gate to the north. '
+    ro = (f'Greymantle rotunda bank on ONE {R.PLOT} x {R.PLOT} plot: everything above grade on the usable 12 x 12 '
+          f'(x, z {R.USABLE[0]}..{R.USABLE[1]}). A round building with no towers: a deepslate plinth storey '
+          f'{R.D_PLINTH} across, a sloped weathering and diorite string course, a drum {R.D_DRUM} across, a '
+          f'corbelled upper drum {R.D_UPPER} across with blind slits, and a stepped deepslate-tile dome to Y {R.TOP}. '
+          f'A 2 x 2 pier in the middle carries every floor. Round hall (Y {R.F0}): a circular counter round the pier '
+          f'with four villager tellers, display cases in the ring; ring floor (Y {R.F1}): counting room and storage; '
+          f'upper drum (Y {R.F2}): the vault behind a redstone-locked iron door (lever on the pier at x '
+          f'{R.VAULT_WALL_X}, z {R.VAULT_PIER_Z}, antechamber side). Two curved flights climb round the inside of the '
+          'wall. PLOT FRAME: X, Z from the plot\'s north-west corner, door to the north. '
           'Design proposal: sizes are estimates except the plot rules.')
-    return sm, lg, tw, cy
+    te = (f'Greymantle terrace bank on TWO {T.PLOT} x {T.PLOT} plots side by side ({T.SITE_X} x {T.SITE_Z}): '
+          f'everything above grade on the usable 28 x 12 (x {T.USABLE_X[0]}..{T.USABLE_X[1]}, z '
+          f'{T.USABLE_Z[0]}..{T.USABLE_Z[1]}). A stepped pyramid with no towers: a battered deepslate base, tier 1 '
+          f'(26 x 10, the trading hall, Y {T.F0}) with terrace 1 at each end (Y {T.F1}), tier 2 (18 x 9, counting '
+          f'room and storage, Y {T.F1}) with terrace 2 (Y {T.F2}), and on top the iron-banded deepslate strongbox '
+          f'(12 x 8, lid to Y {T.LID_TOP}): the vault (Y {T.F2}) behind a redstone-locked iron door (lever on the '
+          f'pier at x {T.VAULT_WALL_X}, z {T.VAULT_PIER_Z}, antechamber side). Four villager tellers at the long '
+          'counter, display cases along the front; external stairs climb from terrace 1 to terrace 2. PLOT FRAME: '
+          'X, Z from the west plot\'s north-west corner, door to the north. '
+          'Design proposal: sizes are estimates except the plot rules.')
+    return sm, lg, ro, te
 
 
 def main(out='out/bank'):
-    sm, lg, tw, cy = notes()
+    sm, lg, ro, te = notes()
     res = {}
     for kit, note, title, plots in ((S, sm, 'Bank (small)', 'the plot'),
                                     (K, lg, 'Bank (large)', 'the west plot of the two'),
-                                    (T, tw, 'Bank (tower)', 'the plot'),
-                                    (D, cy, 'Bank (courtyard)', 'the north-west plot of the four')):
+                                    (R, ro, 'Bank (rotunda)', 'the plot'),
+                                    (T, te, 'Bank (terrace)', 'the west plot of the two')):
         w, _ = kit.build()
         d = os.path.join(out, kit.NAME)
         r = export(w, os.path.join(d, kit.NAME), FORMATS,

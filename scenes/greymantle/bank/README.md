@@ -9,16 +9,20 @@ the castle ward, in **four concepts** to choose between:
   everything above grade on the usable 28 x 12, no seam inside: "a big
   imposing structure. Strong looking. Greymantle style but with extra strength
   and more tall, rectangular style. Pillars and towers" (USER);
-- concept C, the **tower bank**, on **one plot**: a slim, very tall square
-  vault tower with a low banking-hall wing in front;
-- concept D, the **courtyard bank**, on **four plots two by two** (32 x 32,
-  four chunks), everything above grade on the usable 28 x 28: a fortified
-  quadrangle of ranges round a courtyard, a gate with a portcullis, corner
-  towers and a vault tower at the back-centre.
+- concept C, the **rotunda bank**, on **one plot**: a round building with no
+  towers, a plinth storey, a drum and a corbelled upper drum under a stepped
+  dome, every floor carried on a central pier;
+- concept D, the **terrace bank**, on **two plots side by side** (32 x 16):
+  a stepped pyramid with no towers or colonnade, two tiers with roof
+  terraces and an iron-banded strongbox on top.
 
-The tower and courtyard concepts were asked for before choosing between the
-first two: "I don't want to accept them without seeing two other concepts
-first" (USER).
+Concepts C and D were asked for before choosing between the first two: "I
+don't want to accept them without seeing two other concepts first" (USER).
+A first pair (a tower bank and a courtyard bank) was dropped as "too close to
+the previous designs" (USER): square crenellated towers, boxy keeps and
+colonnades again. The rotunda and the terrace bank avoid all three: one is
+round and domed, the other a stepped mass with flat terraces, and neither
+has a tower, a merlon or a column.
 
 All four follow the brief "high value items in some type of secure vault maybe
 higher up. Lesser valuables and storage below it" (USER): the **banking hall**
@@ -26,12 +30,12 @@ with a villager **trading desk** and display cases on the ground floor, the
 **storage** and the **counting room** on the first floor, and the **vault**
 on the floor above that, behind a **redstone-locked vault door**. The large
 bank adds an attic **strongroom** over the vault for the most precious things
-(the beacon, elytra, totems, nether stars). The tower and courtyard banks
-stack the storage, counting room and vault floors in a tower served by a
-newel stair, the vault at the top.
+(the beacon, elytra, totems, nether stars). The rotunda and the terrace bank
+have three floors each: the hall, then storage and counting room, then the
+vault in the windowless top (the upper drum, the strongbox).
 
-`bank_compared.png` shows all four side by side at the same scale (small,
-tower, large, courtyard). Apart
+`bank_compared.png` shows all four side by side at the same scale (A small,
+C rotunda, B large, D terrace). Apart
 from the plot rules and the brief, **every size is an ESTIMATE** (the tagged
 constants at the top of each kit). Built with the style's roles (the **light**
 colourway: polished-diorite columns and vault frame, deepslate-brick plinth and
@@ -42,15 +46,15 @@ folder changed.
 
 | File | What it is |
 |---|---|
-| `bank_common.py` | the constants all four share (plot rules, podium, headroom, light cap), the bank's role palette, the vault-door builder, item frames, the walk and stair checks, the newel stair (`newel_stair`), crenellations, the roof ladder |
+| `bank_common.py` | the constants all four share (plot rules, podium, headroom, light cap), the bank's role palette, the vault-door builder, item frames, the walk and stair checks, the box helpers |
 | `bank_small_kit.py` | the small bank: its constants and `build()` |
 | `bank_large_kit.py` | the large bank: its constants and `build()` |
-| `bank_tower_kit.py` | concept C, the tower bank: its constants and `build()` |
-| `bank_courtyard_kit.py` | concept D, the courtyard bank: its constants and `build()` |
+| `bank_rotunda_kit.py` | concept C, the rotunda bank: its constants and `build()` |
+| `bank_terrace_kit.py` | concept D, the terrace bank: its constants and `build()` |
 | `bank.py` | the 22 renders of the small and large banks (below) |
-| `bank_concepts.py` | the 28 renders of the tower and courtyard banks and the four-bank comparison |
-| `export_bank.py` | `.litematic`, `.nbt`, the layer-by-layer HTML viewer and the placement note for each bank, in `out/bank/bank_small/`, `bank_large/`, `bank_tower/` and `bank_courtyard/` |
-| `test_bank.py` | for all four: everything above grade on the usable area, the lane clear, the walk routes, the stair treads and headroom, the vault door and its lock, the vault on the top floor above the storage, the villager tellers beside their job blocks and held in, the glow, the export; the newel stairs' landings, the portcullis, the open courtyard |
+| `bank_concepts.py` | the 20 renders of the rotunda and terrace banks and the four-bank comparison |
+| `export_bank.py` | `.litematic`, `.nbt`, the layer-by-layer HTML viewer and the placement note for each bank, in `out/bank/bank_small/`, `bank_large/`, `bank_rotunda/` and `bank_terrace/` |
+| `test_bank.py` | for all four: everything above grade on the usable area, the lane clear, the walk routes, the stair treads and headroom, the vault door and its lock, the vault on the top floor above the storage, the villager tellers beside their job blocks and held in, the glow, the export; A and B unchanged block for block; the rotunda round, symmetric, its dome only narrowing and its pier carrying every floor; the terrace bank stepping in at every tier, both terraces reachable at both ends, the strongbox walls two thick |
 
 ```
 python -m blockrender scenes/greymantle/bank/bank.py
@@ -70,17 +74,17 @@ Renders, all `out/*.png`; every one notes the footprint:
   `bank_large_cutaway_ground`, `_cutaway_first`, `_cutaway_vault`,
   `_cutaway_strongroom`, `bank_large_section` (at z 8 through the vault
   stack);
-- tower: `bank_tower_iso_front`, `bank_tower_iso_rear`, `bank_tower_front`,
-  `bank_tower_plan_ground`, `_plan_first`, `_plan_second`, `_plan_third`,
-  `_plan_vault`, `bank_tower_cutaway_ground`, `_cutaway_first`,
-  `_cutaway_second`, `_cutaway_third`, `_cutaway_vault`,
-  `bank_tower_section` (at z 11 through the turret stair and the vault stack);
-- courtyard: `bank_courtyard_iso_front`, `bank_courtyard_iso_rear`,
-  `bank_courtyard_front`, `bank_courtyard_plan_ground`, `_plan_first`,
-  `_plan_second`, `_plan_third`, `_plan_vault`, `bank_courtyard_cutaway_ground`,
-  `_cutaway_first`, `_cutaway_second`, `_cutaway_third`, `_cutaway_vault`,
-  `bank_courtyard_section` (at x 15 on the gate axis through the vault stack);
-- `bank_compared`, all four at the same scale.
+- rotunda: `bank_rotunda_iso_front`, `bank_rotunda_iso_rear`,
+  `bank_rotunda_front`, `bank_rotunda_plan_ground`, `_plan_first`,
+  `_plan_vault`, `bank_rotunda_cutaway_ground`, `_cutaway_first`,
+  `_cutaway_vault`, `bank_rotunda_section` (at z 8 through the pier, the
+  vault door and the beacon);
+- terrace: `bank_terrace_iso_front`, `bank_terrace_iso_rear`,
+  `bank_terrace_front`, `bank_terrace_plan_ground`, `_plan_first`,
+  `_plan_vault`, `bank_terrace_cutaway_ground`, `_cutaway_first`,
+  `_cutaway_vault`, `bank_terrace_section` (at x 14 through the vault door
+  and the three tiers);
+- `bank_compared`, all four at the same scale (A, C, B, D).
 
 ## Layout (the plot frame)
 
@@ -88,11 +92,9 @@ x runs left to right along the front (east in game), y up (world Y), z into
 the plot (south in game). The small bank's plot is x, z 0..15; the large
 bank's two plots are x 0..31, z 0..15 (the second plot is x 16..31). The lane
 border is the outer 2 blocks (gravel), the pad Y 92, the walking level Y 93.
-The small, large and courtyard banks stand on a podium one block high: the
-ground floor is Y 94, up a step from the lane. The tower bank has no podium:
-its hall is at Y 93, level with the lane (a step would cost a row of the
-12 x 12 in front of the door). The doors face north onto the front lane. The
-courtyard bank's four plots are x, z 0..31.
+All four banks stand a step up from the lane: the ground floor is Y 94. The
+doors face north onto the front lane. The rotunda's plot is x, z 0..15, the
+terrace bank's two plots x 0..31, z 0..15, like the large bank's.
 
 ### Small bank (one plot)
 
@@ -126,68 +128,76 @@ middle (to Y 121) holding the strongroom.
 | Second: the vault | 108 | the antechamber at the spiral head and the **guard room** (front-west tower: armour stand, chest); a **2-thick deepslate-brick vault wall** with the **vault door** in a recess; the **vault** (x 11..24): bullion along the front wall (gold, diamond, emerald, iron blocks with frames over them), a display-case island of item frames, chests, an ender chest; shulker boxes in the front-east tower, **netherite and ancient debris** in the back-east tower |
 | Attic: the strongroom | 114 | reached only up a 6-tread stair **inside the vault**: the **beacon** on a 3 x 3 base of iron, gold, diamond, emerald and netherite blocks; elytra, totems, nether stars and enchanted books in frames; an armour stand with elytra; chests and an ender chest |
 
-### Tower bank (concept C, one plot)
+### Rotunda bank (concept C, one plot)
 
-A slim **7 x 7 square vault tower** (x 7..13, z 7..13) in the back-east
-corner of the usable area, rising to a crenellated **crown** (roof Y 124,
-merlons Y 125, coping Y 126: 33 blocks over the lane), with a **5 x 5 stair
-turret** against its west face (x 3..7, z 9..13) rising four higher (coping
-Y 131) as the lookout. In front, round the turret, a **low banking-hall wing**
-(x 2..13, z 2..9) one tall storey high under a crenellated parapet (roof
-Y 100). Deepslate bands at each floor, quoins, barred slit windows, a
-chiseled course under the crown. A **newel stair** (6 treads a storey round a
-stone newel) climbs the turret and lands at the same corner on every floor,
-the door into the tower beside it.
+A **round** building centred on the plot (every circle on x, z 8, a block
+corner, so it is symmetric both ways), with no towers and no merlons. From
+the ground up:
 
-| Floor | Y | What is there |
-|---|---|---|
-| Hall wing | 93 | the double door straight off the lane between diorite pilasters; the **trading desk** on the east side: a screen x 10..12 with two teller windows, a librarian (lectern) and a toolsmith (smithing table), the lintel rail; **display cases** along the west wall; the door to the turret stair; the door to the counting room |
-| Tower ground: counting room | 93 | the counting table with coins in frames, chairs, the ledger lectern, shelves and chests |
-| Tower 1: storage | 99 | **lesser valuables**: chests with barrels on them round the walls, labelled in frames |
-| Tower 2: shulker and block store | 105 | shulker boxes, iron and copper blocks, barrels |
-| Tower 3: guard room and archive | 111 | an armour stand, chests, bookshelves and a lectern: the last floor before the vault |
-| Tower 4: the vault | 117 | five rows high, behind the **vault door** in the wall between turret and tower (the lever on the pier, turret side): gold, diamond, emerald and netherite blocks along the east wall, ancient debris, shulker boxes, an ender chest, a beacon on an iron block, a display case with a nether star, elytra, totems and books in frames; a **ladder** in the south-east corner up to the roof |
-| Crown | 124 | the tower's wall-walk inside the crenellated parapet; the turret rises above it |
+- the **plinth storey**, deepslate bricks, **12 across** (the whole usable
+  12 x 12 but its corners, which stay grass), Y 93..99, a polished-andesite
+  band, barred slits and a **deep portal** on the front axis: diorite jambs,
+  a step up at Y 93, the double door one in;
+- a sloped **weathering** (stone-brick stairs) at Y 100, where the wall steps
+  in, and a polished-diorite **string course** at Y 101;
+- the **drum**, stone bricks, **10 across**, Y 100..106, lit by **eight tall
+  barred slits** (Y 102..105);
+- a **corbel table** at Y 106 (upside-down stairs) carrying the **upper
+  drum**, **12 across** again, Y 107..113: the vault, windowless, with
+  deepslate bands and **blind slits** (deepslate panels) over the real ones;
+- a **stepped dome** of deepslate tiles, rings 12, 10, 10, 8, 6, 4, 2 (Y
+  114..120), a stair on every step, and a polished-diorite **cap** at Y 121:
+  28 blocks over the lane.
 
-The trade-off: the most secure vault of the four (24 blocks up, one stair,
-one door), the smallest footprint (one chunk) and the tallest look for its
-size, but every floor is 5 x 5 inside, so storage is the smallest of the four
-and the walk to the vault is five flights.
-
-### Courtyard bank (concept D, four plots two by two)
-
-A **fortified quadrangle** on 32 x 32 (usable x, z 2..29): two-storey
-**ranges** (outer walls x / z 3 and 28, courtyard walls 9 and 22) round an
-open **12 x 12 courtyard** (x, z 10..21), crenellated outer parapets with a
-**wall-walk** on every range roof (Y 106); a **7 x 7 corner tower** on every
-corner (roofs Y 110, merlons Y 111); a **gate** in the middle of the front
-range (passage x 15..16) between two 3 x 4 **gate towers** (to Y 109), with a
-raised **portcullis** (iron bars hanging in the top row of the passage) and
-an inner double door; and the **vault tower** (x 12..19, z 21..28) at the
-back-centre, standing one into the courtyard, rising to a crenellated crown
-at Y 125 (merlons Y 126) with its **5 x 5 stair turret** to the west (coping
-Y 132: 39 blocks over the lane), a newel stair inside.
+A **2 x 2 pier** in the middle (x, z 7..8) runs from Y 93 to Y 107 and
+carries every floor. Two **curved flights** climb round the inside of the
+wall: flight A (8 treads) round the back from the hall to the ring floor,
+flight B (6 treads) up the west side to the vault floor.
 
 | Floor | Y | What is there |
 |---|---|---|
-| Ground | 94 | through the gate (guard room west, porter's lodge east with the stair up) into the courtyard; the **banking hall** in the west range (x 4..8, z 9..22, two storeys tall) with the **trading desk** along its outer wall: four villager tellers (librarian, toolsmith, weaponsmith, cartographer) behind a counter and lintel rail, **display cases** under the courtyard windows; the east range's **storage**; the archive and the tower stores in the back range; the vault tower's ground floor: chests of lesser valuables |
-| First | 100 | the **counting room** over the gate (table over the passage, the ledger); the east range's bulk storage and the front-east and back-east tower stores; vault tower floor 1: shulker boxes, barrels, iron, an ender chest |
-| Wall-walk | 106 | the range roofs and parapets all round; vault tower floor 2: the **guard room and armoury** (armour stands, chests) |
-| Vault tower 3 | 112 | the **metal store**: iron and copper blocks, shulker boxes, barrels |
-| Vault tower 4: the vault | 118 | behind the **vault door** in the wall between turret and tower: bullion along the east wall, a display-case island, a beacon on its base, chests, items in frames; a ladder to the crown |
-| Crown | 125 | the vault tower's wall-walk; the turret rises above it |
+| Hall: the round banking hall | 94 | six rows high; a **ring walk** round a **circular counter** 6 across round the pier; in it **four villager tellers**, one to each side, each beside its job block behind a teller window and the lintel rail: north a librarian (lectern, enchanted books), east a toolsmith (smithing table, diamond tools), south a cartographer (cartography table, maps and compasses), west a weaponsmith (grindstone, swords), what each sells in a frame on its counter; **display cases** in the ring (diamond, emerald, gold, a book); flight A starts behind the east teller |
+| Ring floor: counting room and storage | 102 | the **counting room** at the front: the table with gold and emeralds in frames, chairs, the ledger lectern, shelves; the **storage** round the pier: chests under barrels with frame labels along the east wall and the stairwell rail, shulker boxes; flight B on the west side |
+| Upper drum: the vault | 108 | five rows high, no windows; the **antechamber** at the head of flight B (west), then a deepslate-brick **cross wall** at x 6 with the **vault door** (pier at x 6, z 8, the lever on the antechamber side); the **vault** east of it, its curved wall lined two thick: gold, diamond, emerald and iron blocks two high round the wall, netherite and ancient debris, shulker boxes and an ender chest, chests, the **beacon** on a 3 x 3 base, a display case with a nether star, elytra and a totem in frames |
+| Dome | 114 | solid over the vault's ceiling slab (Y 113): no way in from above |
 
-## Chunks: the courtyard bank's four-chunk cost
+The trade-off: one chunk and a striking silhouette, the vault two floors up
+behind one door with no windows and the dome over it; but a circle 12 across
+is small inside, so the hall is a ring 1 to 2 wide round the counter and the
+storage is about the small bank's.
 
-The courtyard bank takes **four chunks** (2 x 2 plots). The Realm runs a
-**4-chunk simulation distance**: standing in the bank's courtyard, all four of
-its chunks are simulated, so the bank and its four villager tellers work; but
-the bank on its own fills the whole 2 x 2 block of plots, as much ground as
-the ward keep, and is four times the small or tower bank's footprint and
-twice the large bank's. Anything the player wants simulated while at the bank
-(farms, the rest of the base) has to fit round it in the loaded area. It is
-the biggest bank by far, with the most storage and the deepest rooms; the
-question is whether that is worth four plots and four chunks.
+### Terrace bank (concept D, two plots side by side)
+
+A **stepped pyramid** on 32 x 16 (usable x 2..29, z 2..13), with no towers,
+no colonnade and no merlons. The front steps back at every tier; the back
+rises sheer (12 blocks of depth leave room for only one setback at the
+front), so the **terraces** sit at the ends.
+
+- a **battered base** of deepslate bricks round the whole footprint (Y
+  93..94, a sloped course of deepslate-brick stairs at Y 95);
+- **tier 1** (walls x 3..28, z 3..12, 26 x 10) to Y 101, a parapet Y 102..103
+  with sloped coping; the portal in the middle of the front, between
+  polished-diorite jambs standing on the base; barred hall windows;
+- **tier 2** (walls x 7..24, z 4..12, 18 x 9) to Y 107, parapet Y 108..109:
+  **terrace 1** is tier 1's roof at each end (x 4..6 and 25..27);
+- the **strongbox** (x 10..21, z 5..12, 12 x 8) on top: deepslate-brick walls
+  **two thick**, iron-block **bands** at Y 109 and 112, corner straps and an
+  iron **lock plate** on the front, a deepslate-tile **lid** Y 113..114 with a
+  chamfered rim at Y 115: 22 blocks over the lane. **Terrace 2** is tier 2's
+  roof either side of it (x 8..9 and 22..23).
+
+| Floor | Y | What is there |
+|---|---|---|
+| Tier 1: the trading hall | 94 | 24 x 8, six rows high; the **long counter** (x 14..26) across the back: **four villager tellers**, each beside its job block behind a teller window and the lintel rail: a librarian (lectern, books), a toolsmith (smithing table, diamond tools), an armourer (blast furnace, armour), a cleric (brewing stand, potions), what each sells in a frame on its counter; **display cases** along the front wall (diamond, emerald, gold, a book, a totem, netherite); **flight A** (8 treads) along the back wall, west of the counter |
+| Tier 2: counting room and storage | 102 | the **counting room** in the west (table with coins in frames, chairs, the ledger, shelves), a door east into the **storage**: chests under barrels with frame labels along the back wall, a double **chest island**, shulker boxes, iron and copper blocks; **flight B** (6 treads) on a solid spine up to the strongbox; a door at each end onto **terrace 1**, where an **external stair** (6 treads) against tier 2's end climbs to terrace 2 through a gap in its parapet |
+| Strongbox: the vault | 108 | five rows high, no windows; the **antechamber** (x 12..13) at the head of flight B, the **vault door** in the cross wall at x 14 (pier at z 8, the lever on the antechamber side); the **vault** (x 15..19, z 7..10): gold, diamond and emerald blocks two high on the east wall, netherite and ancient debris, a chest, an ender chest and a shulker box, the **beacon** on a 3 x 3 base, elytra, a totem and a nether star in frames; terrace 2 outside |
+
+The trade-off: two chunks like the large bank, but lower (22 over the lane
+against 33) and with the most outdoor space of the four (two terraces at
+each end, reached from inside and by the external stairs); the strongbox
+reads as a safe from the lane. The vault is two floors up behind one door,
+but the terraces put people on the roof right beside the strongbox's walls,
+which are two thick for that reason.
 
 ## The vault door (redstone lock)
 
@@ -215,7 +225,7 @@ boat and cure it there. Villagers are **entities**: they are drawn in the
 renders but not in the exported 3D files, as with the item frames and armour
 stands; the placement notes count them, and the plans show where each goes.
 
-## Footprint: why the large bank is 1 x 2 plots, not 2 x 2 (see concept D)
+## Footprint: why the two-plot banks are 1 x 2 plots, not 2 x 2
 
 The large bank stands on **two plots side by side** (1 x 2 chunks, 32 x 16),
 the long side as the front:
@@ -235,7 +245,7 @@ shallow (the hall is 18 x 7) and the bank reads as a long block rather than a
 square palazzo. A 2 x 2 bank (usable 28 x 28) would give a deeper hall, a
 courtyard or a central vault tower with rooms all round it, and room for many
 more chests, at the cost of four chunks and a footprint four times the small
-bank's. Concept D, the courtyard bank, is that 2 x 2 plan.
+bank's. The terrace bank keeps the same 1 x 2 footprint for the same reasons.
 
 The small bank does the same job in one chunk: two tellers instead of six, the
 vault and storage at a third of the volume, the towers and portico still there
@@ -247,11 +257,10 @@ but 8 blocks lower.
   room layouts, how many chests) is an ESTIMATE;
 - which villager trades matter most decides the job blocks at the desk: swap
   them in `TELLERS` in each kit;
-- the tower bank's five flights to the vault: a water elevator or a second
-  ladder shaft would be quicker, at the cost of a hole in the vault's
-  security;
-- the courtyard bank's portcullis is drawn raised (iron bars, not
-  redstone-driven); a working portcullis would need pistons and is not
-  drawn;
+- the rotunda's hall is tight (a ring 1 to 2 wide): a 14-wide plinth would
+  need the lane, so 12 is the limit on one plot;
+- the terrace bank's terraces are open to anyone who walks up the external
+  stairs: drop the stairs (reach the terraces only from tier 2) if the
+  strongbox should have no outside approach;
 - item frames, armour stands and villagers are placed by hand after pasting;
   the chests and barrels are empty.

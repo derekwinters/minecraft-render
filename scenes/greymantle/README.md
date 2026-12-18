@@ -95,11 +95,13 @@ files (where it has them) in its own frame:
   towers, a two-column portico, two tellers); the **large bank** on **two
   whole plots side by side** (32 x 16, usable 28 x 12: 5 x 5 corner towers
   to Y 126, a six-column colonnade, six tellers, a spiral stair tower, an
-  attic strongroom with the beacon over the vault); the **tower bank** on
-  **one plot** (a slim 7 x 7 vault tower to Y 124 with a stair turret and a
-  low hall wing, the vault at the top); the **courtyard bank** on **four
-  plots two by two** (32 x 32: ranges round a courtyard, corner towers, a
-  gate with a portcullis, a vault tower at the back-centre; four chunks).
+  attic strongroom with the beacon over the vault); the **rotunda bank** on
+  **one plot** (round, no towers: a plinth storey, a drum and a corbelled
+  upper drum under a stepped dome to Y 121, a circular counter with four
+  tellers round a central pier, the vault in the windowless upper drum); the
+  **terrace bank** on **two plots side by side** (a stepped pyramid, no
+  towers: two tiers with roof terraces and external stairs, a long counter
+  with four tellers, the vault in an iron-banded strongbox on top, Y 115).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak

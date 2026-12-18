@@ -10,7 +10,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the bank (small, large, tower and courtyard concepts), the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the bank (small, large, rotunda and terrace concepts), the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -681,10 +681,10 @@ readme = "apothecary/README.md"
 # floor, lesser valuables and the counting room below it, villager tellers at a trading
 # desk in the banking hall. The small bank stands on ONE 16 x 16 plot (usable 12 x 12);
 # the large bank on TWO whole plots side by side (32 x 16, usable 28 x 12, no seam
-# inside); the tower bank on ONE plot (a slim vault tower and a low hall wing); the
-# courtyard bank on FOUR plots two by two (32 x 32, usable 28 x 28). bank.py renders
-# every view of the small and large banks; bank_concepts.py every view of the tower and
-# courtyard banks and the four-bank comparison (listed with the courtyard bank);
+# inside); the rotunda bank on ONE plot (round, domed, no towers); the terrace bank on
+# TWO plots side by side (a stepped pyramid with the strongbox on top). bank.py renders
+# every view of the small and large banks; bank_concepts.py every view of the rotunda
+# and terrace banks and the four-bank comparison (listed with the terrace bank);
 # export_bank.py writes the 3D files of all four in the plot frame. Sizes are estimates
 # except the plot rules.
 [[module]]
@@ -742,63 +742,55 @@ exports = [
 readme = "bank/README.md"
 
 [[module]]
-id = "bank-tower"
-title = "Bank (tower concept, one plot)"
-summary = "A slim, very tall bank on one 16 x 16 plot, everything above grade on the usable 12 x 12: a 7 x 7 square vault tower in the back-east corner rising to a crenellated crown at Y 124, its 5 x 5 stair turret to Y 131, and a low crenellated banking-hall wing in front, level with the lane (no podium). Banking hall with a trading desk (two villager tellers behind a stone screen and lintel rail) and display cases; the counting room on the tower's ground floor; a newel stair in the turret to storage (Y 99), the shulker and block store (Y 105), the guard room and archive (Y 111) and, at the top, the vault (Y 117) behind a redstone-locked door: bullion, netherite and debris, shulker boxes, a beacon, a display case and items in frames; a ladder from the vault to the roof lookout."
+id = "bank-rotunda"
+title = "Bank (rotunda concept, one plot)"
+summary = "A round, domed bank on one 16 x 16 plot, everything above grade on the usable 12 x 12, with no towers and no merlons: a deepslate-brick plinth storey 12 across, a sloped weathering and a diorite string course, a stone drum 10 across lit by eight tall barred slits, a corbel table carrying the windowless upper drum 12 across again (blind deepslate slits), and a stepped deepslate-tile dome to a diorite cap at Y 121. A 2 x 2 pier in the middle carries every floor. The round hall (Y 94) is a ring walk round a circular counter: four villager tellers (librarian, toolsmith, cartographer, weaponsmith) each beside its job block behind a teller window and lintel rail, display cases in the ring. Two curved flights climb round the inside of the wall: to the ring floor (Y 102), with the counting room and storage round the pier, then to the upper drum (Y 108): an antechamber and, behind a deepslate cross wall and a redstone-locked iron door, the vault: bullion two high round the curved wall, netherite and ancient debris, shulker boxes and an ender chest, a beacon on its 3 x 3 base, a nether star case and elytra and a totem in frames."
 scene = ["bank/bank_concepts.py", "bank/export_bank.py"]
 outputs = [
-  { glob = "out/bank_tower_iso_front.png", caption = "On its one plot from the front (front-right): the low hall wing, the tall vault tower and its stair turret, the crenellated crown" },
-  { glob = "out/bank_tower_iso_rear.png", caption = "From the back (back-left): the tower's plain back faces, the turret windows, the crown" },
-  { glob = "out/bank_tower_front.png", caption = "Front elevation across the whole plot, in-game Y" },
-  { glob = "out/bank_tower_plan_ground.png", caption = "Ground plan: the hall at lane level, the trading desk with two villager tellers, the display cases, the counting room in the tower, the turret stair" },
-  { glob = "out/bank_tower_plan_first.png", caption = "Tower floor 1 (Y 99): storage chests and barrels, the turret landing" },
-  { glob = "out/bank_tower_plan_second.png", caption = "Tower floor 2 (Y 105): shulker boxes and the iron and copper block store" },
-  { glob = "out/bank_tower_plan_third.png", caption = "Tower floor 3 (Y 111): the guard room and the archive" },
-  { glob = "out/bank_tower_plan_vault.png", caption = "Vault plan (Y 117): the redstone-locked door from the turret, bullion, the display case, the beacon, the ladder to the roof" },
-  { glob = "out/bank_tower_cutaway_ground.png", caption = "The hall and counting room in 3D: the tellers behind the screen, the cases, the counting table" },
-  { glob = "out/bank_tower_cutaway_first.png", caption = "Tower floor 1 in 3D: the storage" },
-  { glob = "out/bank_tower_cutaway_second.png", caption = "Tower floor 2 in 3D: shulker boxes and block store" },
-  { glob = "out/bank_tower_cutaway_third.png", caption = "Tower floor 3 in 3D: the guard room and archive" },
-  { glob = "out/bank_tower_cutaway_vault.png", caption = "The vault in 3D: the iron doors and pier with the lever, bullion, the beacon, items in frames" },
-  { glob = "out/bank_tower_section.png", caption = "Section at z 11 through the turret stair and the vault stack: hall wing, five tower floors, the crown" },
+  { glob = "out/bank_rotunda_iso_front.png", caption = "On its one plot from the front (front-right): the deep portal in the plinth storey, the weathering, the drum and its slits, the corbelled upper drum, the stepped dome" },
+  { glob = "out/bank_rotunda_iso_rear.png", caption = "From the back (back-left): the round silhouette, the blind slits of the vault drum, the corners of the 12 x 12 left as grass" },
+  { glob = "out/bank_rotunda_front.png", caption = "Front elevation across the whole plot, in-game Y: plinth, drum, upper drum, dome" },
+  { glob = "out/bank_rotunda_plan_ground.png", caption = "Ground plan (Y 94): the portal, the ring walk, the circular counter round the pier with four villager tellers, the display cases, flight A" },
+  { glob = "out/bank_rotunda_plan_first.png", caption = "Ring floor (Y 102): the counting room table and ledger, storage chests under barrels, shulker boxes, both flights" },
+  { glob = "out/bank_rotunda_plan_vault.png", caption = "Vault plan (Y 108): the antechamber at the head of flight B, the redstone-locked door in the cross wall, bullion, the beacon, the display case" },
+  { glob = "out/bank_rotunda_cutaway_ground.png", caption = "The round hall in 3D: the four tellers in their windows round the pier, the items in frames on the counter, the cases" },
+  { glob = "out/bank_rotunda_cutaway_first.png", caption = "The ring floor in 3D: the counting room and the storage round the pier" },
+  { glob = "out/bank_rotunda_cutaway_vault.png", caption = "The vault in 3D from the front-left: the iron doors and pier with the lever, bullion, the beacon, items in frames" },
+  { glob = "out/bank_rotunda_section.png", caption = "Section at z 8 through the pier, the vault door and the beacon: hall, ring floor, vault, dome" },
 ]
-hero = "bank_tower_iso_front.png"
+hero = "bank_rotunda_iso_front.png"
 exports = [
-  "out/bank/bank_tower/bank_tower.litematic",
-  "out/bank/bank_tower/bank_tower.nbt",
-  "out/bank/bank_tower/bank_tower_viewer.html",
-  "out/bank/bank_tower/bank_tower_placement.txt",
+  "out/bank/bank_rotunda/bank_rotunda.litematic",
+  "out/bank/bank_rotunda/bank_rotunda.nbt",
+  "out/bank/bank_rotunda/bank_rotunda_viewer.html",
+  "out/bank/bank_rotunda/bank_rotunda_placement.txt",
 ]
 readme = "bank/README.md"
 
 [[module]]
-id = "bank-courtyard"
-title = "Bank (courtyard concept, four plots)"
-summary = "A fortified quadrangle bank on four 16 x 16 plots two by two (32 x 32, everything above grade on the usable 28 x 28): two-storey ranges round a 12 x 12 courtyard with a crenellated wall-walk, four 7 x 7 corner towers, a gate with a portcullis between two gate towers, and the vault tower at the back-centre rising to a crenellated crown at Y 125 with its stair turret. Banking hall in the west range with four villager tellers and display cases; guard room and porter's lodge either side of the gate; the counting room over the gate; storage in the east range and towers; up the vault tower's newel stair: shulker store, guard room and armoury, metal store and, at the top (Y 118), the vault behind a redstone-locked door: bullion, a display island, a beacon, items in frames. Costs four chunks, all of the Realm's 4-chunk simulation distance round a player standing in it."
+id = "bank-terrace"
+title = "Bank (terrace concept, two plots)"
+summary = "A stepped pyramid bank on two whole 16 x 16 plots side by side (32 x 16, everything above grade on the usable 28 x 12), with no towers and no colonnade: a battered deepslate-brick base, tier 1 (26 x 10) holding the trading hall, tier 2 (18 x 9) set back to leave terrace 1 at each end, and on top the iron-banded deepslate strongbox (12 x 8, walls two thick, lid to Y 115) with terrace 2 round it, every terrace behind a sloped parapet and reached by an external stair. The trading hall (Y 94) has a long counter with four villager tellers (librarian, toolsmith, armourer, cleric) each beside its job block behind a teller window and lintel rail, and display cases along the front wall. Flight A runs along the back to tier 2 (Y 102): the counting room (table, ledger, shelves) and the storage (chests under barrels, a chest island, shulker boxes, iron and copper blocks). Flight B climbs a solid spine to the strongbox (Y 108): an antechamber and, behind a redstone-locked iron door, the vault: bullion two high, netherite and ancient debris, shulker boxes and an ender chest, a beacon on its 3 x 3 base, elytra and a totem in frames."
 scene = ["bank/bank_concepts.py", "bank/export_bank.py"]
 outputs = [
-  { glob = "out/bank_courtyard_iso_front.png", caption = "On its four plots from the front (front-right): the gate and portcullis, the corner towers, the vault tower over the ranges" },
-  { glob = "out/bank_courtyard_iso_rear.png", caption = "From the back (back-left): the back range, the vault tower and its stair turret" },
-  { glob = "out/bank_compared.png", caption = "All four banks side by side at the same scale: small (one plot), tower (one plot), large (two plots), courtyard (four plots)" },
-  { glob = "out/bank_courtyard_front.png", caption = "Front elevation across the four plots, in-game Y" },
-  { glob = "out/bank_courtyard_plan_ground.png", caption = "Ground plan (Y 94): the gate, guard room and porter's lodge, the banking hall with four tellers and the cases, the courtyard, the storage range, the vault tower" },
-  { glob = "out/bank_courtyard_plan_first.png", caption = "First floor (Y 100): the counting room over the gate, the storage ranges, the vault tower's shulker store" },
-  { glob = "out/bank_courtyard_plan_second.png", caption = "Wall-walk level (Y 106): the range roofs and parapets, the vault tower's guard room and armoury" },
-  { glob = "out/bank_courtyard_plan_third.png", caption = "Vault tower floor 3 (Y 112): the metal store" },
-  { glob = "out/bank_courtyard_plan_vault.png", caption = "Vault plan (Y 118): the redstone-locked door from the turret, bullion, the display island, the beacon" },
-  { glob = "out/bank_courtyard_cutaway_ground.png", caption = "The ground floor in 3D: the banking hall and tellers, the gate passage, the courtyard" },
-  { glob = "out/bank_courtyard_cutaway_first.png", caption = "The first floor in 3D: the counting room over the gate, the storage" },
-  { glob = "out/bank_courtyard_cutaway_second.png", caption = "The wall-walk and the vault tower's armoury in 3D" },
-  { glob = "out/bank_courtyard_cutaway_third.png", caption = "The vault tower's metal store in 3D" },
-  { glob = "out/bank_courtyard_cutaway_vault.png", caption = "The vault in 3D: the iron doors and pier with the lever, bullion, the beacon, items in frames" },
-  { glob = "out/bank_courtyard_section.png", caption = "Section at x 15 on the gate axis: the gate and portcullis, the courtyard, the vault stack" },
+  { glob = "out/bank_terrace_iso_front.png", caption = "On its two plots from the front (front-right): the battered base, the two tiers and their terraces, the external stair, the iron-banded strongbox" },
+  { glob = "out/bank_terrace_iso_rear.png", caption = "From the back (back-left): the sheer back, the west terraces and their stair, the strongbox lid" },
+  { glob = "out/bank_compared.png", caption = "All four banks side by side at the same scale: A small (one plot), C rotunda (one plot), B large (two plots), D terrace (two plots)" },
+  { glob = "out/bank_terrace_front.png", caption = "Front elevation across both plots, in-game Y: base, tier 1, tier 2, strongbox" },
+  { glob = "out/bank_terrace_plan_ground.png", caption = "Ground plan (Y 94): the portal, the trading hall, the long counter with four villager tellers, the display cases, flight A" },
+  { glob = "out/bank_terrace_plan_first.png", caption = "Tier 2 and terrace 1 (Y 102): the counting room, the storage, flight B, the terrace doors and external stairs" },
+  { glob = "out/bank_terrace_plan_vault.png", caption = "The summit (Y 108): terrace 2, the antechamber, the redstone-locked vault door, bullion and the beacon" },
+  { glob = "out/bank_terrace_cutaway_ground.png", caption = "The trading hall in 3D: the four tellers behind the long counter, the items in frames, the cases" },
+  { glob = "out/bank_terrace_cutaway_first.png", caption = "Tier 2 in 3D: the counting room and the storage, terrace 1 at each end" },
+  { glob = "out/bank_terrace_cutaway_vault.png", caption = "The strongbox in 3D: the iron doors and pier with the lever, bullion, the beacon, items in frames" },
+  { glob = "out/bank_terrace_section.png", caption = "Section at x 14 through the vault door and the three tiers" },
 ]
-hero = "bank_courtyard_iso_front.png"
+hero = "bank_terrace_iso_front.png"
 exports = [
-  "out/bank/bank_courtyard/bank_courtyard.litematic",
-  "out/bank/bank_courtyard/bank_courtyard.nbt",
-  "out/bank/bank_courtyard/bank_courtyard_viewer.html",
-  "out/bank/bank_courtyard/bank_courtyard_placement.txt",
+  "out/bank/bank_terrace/bank_terrace.litematic",
+  "out/bank/bank_terrace/bank_terrace.nbt",
+  "out/bank/bank_terrace/bank_terrace_viewer.html",
+  "out/bank/bank_terrace/bank_terrace_placement.txt",
 ]
 readme = "bank/README.md"
 

@@ -1,8 +1,6 @@
 """Bank: what every bank concept shares (role palette, plot frame, vault
-door, display helpers, the newel stair with landings, the walk check and the
-stair checks). The small and large banks use the original helpers; the tower
-and courtyard concepts add the stair turret (`newel_stair`) and the roof
-ladder.
+door, display helpers, box helpers, the walk check and the stair checks).
+The small and large banks and the rotunda and terrace concepts all use them.
 
 Style-specific code for the bank module only; nothing in castlekit changes.
 
@@ -98,54 +96,6 @@ def vault_door(c, pier, y, wall, outside, along='x'):
 
 
 STEP = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
-
-
-def newel_stair(cycle, entry, levels, stops):
-    """A stair winding round a newel (the stair turrets of the tower and the
-    courtyard banks). `cycle`: the cells round the newel in walking order;
-    `entry`: the index of the landing cell at levels[0]; `stops`: {level:
-    index of the cycle cell you stand on there} (beside that floor's door).
-    Each storey rises one per tread (a stair facing the next cell); where a
-    flight ends short of its stop cell, flat LANDINGS carry on round the
-    newel to it. Returns (treads [(x, y, z, facing)], landings [(x, level,
-    z)], stands {level: (x, z)})."""
-    n = len(cycle)
-    k = entry
-    level = levels[0]
-    landings = [(cycle[k][0], level, cycle[k][1])]
-    stands = {level: cycle[k]}
-    treads = []
-    for target in levels[1:]:
-        while level < target:
-            k += 1
-            (x, z), (nx, nz) = cycle[k % n], cycle[(k + 1) % n]
-            treads.append((x, level, z, STEP[(nx - x, nz - z)]))
-            level += 1
-        while k % n != stops[target]:
-            k += 1
-            x, z = cycle[k % n]
-            landings.append((x, level, z))
-        stands[level] = cycle[k % n]
-    return treads, landings, stands
-
-
-def roof_ladder(c, x, z, y0, y1, wall):
-    """A ladder on the `wall` side of cell (x, z) from y0 up to y1 (through
-    the roof slab, which is taken out there): the way up from the vault to
-    the crown's wall-walk."""
-    for y in range(y0, y1 + 1):
-        c.remove(x, y, z)
-        c.put(x, y, z, 'ladder', wall=wall)
-
-
-def crenellate(c, ring, y, merlon=lambda x, z: (x + z) % 2 == 0):
-    """A parapet row at y on the (x, z) cells of `ring`, merlons on it (y + 1)
-    where `merlon(x, z)`, a coping slab on each merlon (y + 2)."""
-    for x, z in ring:
-        c.put(x, y, z, 'wall')
-        if merlon(x, z):
-            c.put(x, y + 1, z, 'wall')
-            c.put(x, y + 2, z, 'coping', half='bottom')
 
 
 def box_ring(x0, x1, z0, z1):
