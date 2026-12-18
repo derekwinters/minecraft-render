@@ -715,6 +715,11 @@ ANIMALS = {
             ('face', (.38, .57, .7), (.62, .78, .76)),
             ('wing', (.18, .8, .42), (.46, .83, .62)), ('wing', (.54, .8, .42), (.82, .83, .62))],
 }
+# a villager stands two blocks tall: robe, arms folded across the front, head and nose
+ANIMALS['villager'] = [('body', (.25, 0, .35), (.75, 1.35, .65)),
+                       ('leg', (.2, .75, .6), (.8, 1.0, .8)),
+                       ('head', (.28, 1.35, .3), (.72, 1.9, .7)),
+                       ('face', (.44, 1.42, .7), (.56, 1.62, .8))]
 ANIMALS['black_sheep'] = ANIMALS['sheep']     # same figure, black wool coat
 
 

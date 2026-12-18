@@ -3271,3 +3271,56 @@ def soul_lantern_body():
     t[0:2, :, :3] = (52, 52, 60); t[14:16, :, :3] = (52, 52, 60)
     t[5:11, 6:10, :3] = (210, 250, 252)
     return done(t)
+
+
+# --------------------------------------------------------------- treasury: gem blocks, valuables, villager
+def diamond_block():
+    """Pale cyan polished block: a light frame round faceted cyan panes."""
+    rng = rng_for('diamond_block')
+    t = bordered((112, 218, 214), rng, edge=-34, inner_hi=26, amp=4)
+    for r, c in ((3, 3), (3, 9), (9, 3), (9, 9)):
+        t[r:r + 4, c:c + 4, :3] += 14
+        t[r, c:c + 4, :3] += 22
+    return done(t)
+
+
+def emerald_block():
+    """Bright green polished block with a darker lattice of facets."""
+    rng = rng_for('emerald_block')
+    t = bordered((60, 196, 96), rng, edge=-40, inner_hi=24, amp=5)
+    for k in (5, 10):
+        t[k, 1:15, :3] -= 26
+        t[1:15, k, :3] -= 26
+    return done(t)
+
+
+def villager_robe():
+    """A villager's plain brown robe."""
+    return _coat((116, 82, 58), [(98, 68, 48), (132, 96, 68)], 'villager_robe', count=8, rmin=1, rmax=2)
+
+
+def villager_face():
+    """A villager's tan face and big nose (the nose is a separate box)."""
+    return _coat((190, 140, 108), [(170, 122, 92)], 'villager_face', count=4, rmin=1, rmax=2)
+
+
+ICON_SHAPES.update({
+    'gem': ['  ####  ', ' #++++# ', '#++####+', '#+#####-', ' #####- ', '  ###-  ', '   #-   '],
+    'emerald': ['   ##   ', '  #++#  ', ' #+##-# ', ' #+##-# ', ' #+##-# ', ' #+##-# ', '  #--#  ',
+                '   ##   '],
+    'ingot': ['   ######', '  #++++##', ' #+#####-', '#######- ', '#####--  '],
+    'book': ['########', '#+++++-#', '#+---+-#', '#+++++-#', '#+---+-#', '#+++++-#', '#+++++-#',
+             '########'],
+    'elytra': ['##      ##', '###    ###', '+###  ###+', '+###  ###+', ' +##  ##+ ', ' +##  ##+ ',
+               '  +#  #+  ', '   #  #   '],
+    'totem': ['  ####  ', '  #--#  ', '  ####  ', '########', ' ###### ', '  ####  ', '  #  #  ',
+              '  #  #  '],
+    'star': ['   #   ', '   #   ', '  ###  ', '#######', ' ##### ', '  ###  ', ' ## ## ', '#     #'],
+})
+ICONS.update({
+    'diamond': ('gem', (90, 220, 214)), 'emerald': ('emerald', (50, 190, 90)),
+    'gold_ingot': ('ingot', (240, 196, 56)), 'iron_ingot': ('ingot', (210, 210, 214)),
+    'netherite_ingot': ('ingot', (80, 72, 74)), 'enchanted_book': ('book', (130, 60, 190)),
+    'elytra': ('elytra', (150, 150, 176)), 'totem': ('totem', (226, 196, 70)),
+    'nether_star': ('star', (236, 240, 220)), 'lapis': ('gem', (40, 70, 190)),
+})
