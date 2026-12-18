@@ -111,5 +111,60 @@ class Stages(unittest.TestCase):
             self.assertEqual(w.get(x, h, z).name, K.STAGES['finished']['post'])
 
 
+
+class Edgings(unittest.TestCase):
+    """Every edging option lays the same path cells as the default and puts nothing on
+    the path: the walking width stays 3 and the posts do not move."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.built = {k: S.build('finished', edging=k) for k in K.EDGINGS}
+
+    def test_default_is_slab(self):
+        self.assertEqual(K.STAGES['finished']['edging'], 'slab')
+
+    def test_path_cells_identical(self):
+        w0, _, ref = self.built['slab']
+        walk0 = set(ref['cells']) | ref['pad']
+        for k, (w, _, info) in self.built.items():
+            self.assertEqual(set(info['cells']) | info['pad'], walk0, k)
+            self.assertEqual(info['posts'], ref['posts'], k)
+            for (x, z) in walk0:
+                h = S.height(x, z)
+                b = w.get(x, h - 1, z)
+                self.assertIsNotNone(b, (k, x, z))
+                self.assertNotIn(b.name, ('grass_block', 'gravel'), (k, x, z))
+                # nothing on the walking level except the stage's own risers
+                top = w.get(x, h, z)
+                if (x, z) in info['risers']:
+                    self.assertTrue(top.name.endswith(('_stairs', '_slab')), (k, x, z))
+                else:
+                    self.assertIsNone(top, (k, x, z))
+
+    def test_edging_stays_off_path(self):
+        for k, (w, lay, info) in self.built.items():
+            walk = set(info['cells']) | info['pad']
+            self.assertFalse(info['curbs'] & walk, k)
+            self.assertFalse(info['curbs'] & info['posts'], k)
+            self.assertTrue(info['curbs'] <= lay.curb_cells(), k)
+            self.assertTrue(info['border'] <= walk, k)
+
+    def test_straight_still_three_wide(self):
+        for k, (w, _, info) in self.built.items():
+            z = S.CROSS[1] - 6                         # a straight row of the main run
+            row = sorted(x for (x, cz) in info['cells'] if cz == z and abs(x - S.PATH_X) < 6)
+            self.assertEqual(len(row), K.WIDTH, k)
+            for x in (row[0] - 1, row[-1] + 1):       # the cells either side are not walkable
+                self.assertNotIn((x, z), info['cells'], k)
+
+    def test_exports_vanilla(self):
+        from blockrender.states import Mapper
+        for k, (w, _, _) in self.built.items():
+            m = Mapper(w)
+            for pos, b in w.items():
+                self.assertIsNotNone(m.state(pos), (k, pos, b.name))
+            self.assertFalse(m.unmapped, k)
+
+
 if __name__ == '__main__':
     unittest.main()

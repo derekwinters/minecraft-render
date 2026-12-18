@@ -12,6 +12,7 @@ Renders (out/):
   path_landing_stages.png                       the landing in each stage
   path_slope_stages.png                         the climb, cut along the centre, per stage
   path_paved_alternatives.png                   stage 2 in cobblestone, mossy mix, gravel
+  path_edging_compare.png                       stage 3 edging options (path_kit.EDGINGS)
   path_curve_layout.png                         how the curves are laid (plan, by rule)
   path_finished_landing.png                     close-ups of the finished stage
   path_finished_crossing.png
@@ -179,14 +180,14 @@ def river_and_bridge(w):
 
 
 # ================================================================== world
-def build(stage, roles=None, lay=None):
+def build(stage, roles=None, lay=None, edging=None):
     lay = lay or layout()
     w = World()
     skip = stair_cells()
     K.ground(w, EXTENT_X[0], EXTENT_X[1], EXTENT_Z[0], EXTENT_Z[1], height, skip=skip)
     gate_and_stairs(w)
     river_and_bridge(w)
-    info = K.build(w, lay, stage, height, roles=roles)
+    info = K.build(w, lay, stage, height, roles=roles, edging=edging)
     return w, lay, info
 
 
@@ -347,6 +348,24 @@ def paved_alternatives():
           'Cobblestone, a mossy cobblestone mix (about a third mossy), or gravel.\nGravel falls: it needs the dirt under it, and cobblestone slabs for the half steps.')
 
 
+EDGE_CLIP = {'x': (-3, 12), 'z': (-4, 15)}   # view only: the curve, the straight and the
+                                             # crossing behind it
+EDGE_YAW = 25                                # view only
+EDGE_SCALE = 32                              # view only: px per block, edging tiles
+
+
+def edging_compare():
+    tiles = []
+    for key, E in K.EDGINGS.items():
+        w, lay, info = build('finished', edging=key)
+        tiles.append(tile(w, iso('front-left', yaw=EDGE_YAW), f'{TILES}/edging_{key}.png',
+                          f'{E["letter"]}. {E["title"]}', clip=EDGE_CLIP, note=E['blocks'], scale=EDGE_SCALE))
+    rows = [tiles[:4], tiles[4:]]
+    sheet(rows, f'{OUT}/path_edging_compare.png', 'Stage 3 edging options on the same stretch',
+          f'A straight, a 4-way crossing and the 45° curve. The path is {K.WIDTH} wide in every option and the lantern posts do not change.\n'
+          "Choose one with build(..., edging='<name>') in path_kit.py: " + ', '.join(f"{E['letter']} '{k}'" for k, E in K.EDGINGS.items()) + '.')
+
+
 def curve_layout():
     """Plan of the curves in marker blocks: yellow = the centreline (walk it one block at a
     time), white = one block either side of it, light blue = the corner square fill."""
@@ -387,6 +406,7 @@ def main():
     junction_views(worlds)
     slope_views(worlds)
     paved_alternatives()
+    edging_compare()
     curve_layout()
 
 

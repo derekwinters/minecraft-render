@@ -1022,4 +1022,5 @@ outputs = [
   { glob = "out/path_finished_landing.png", caption = "The landing, finished: 4 wide down to 3, the post in line with the left-over stair column" },
   { glob = "out/path_finished_crossing.png", caption = "The 4-way crossing: a 3 x 3 centre, posts on the four outer corners" },
   { glob = "out/path_finished_tee.png", caption = "The T junction: posts on the branch mouth's corners and one on the far curb" },
+  { glob = "out/path_edging_compare.png", caption = "Edging options on the same stretch: the current slab curb, no curb, a flush deepslate border, a gravel shoulder, a full-block kerb, a stair curb, a planted verge" },
 ]

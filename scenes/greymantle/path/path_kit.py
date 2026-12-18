@@ -43,20 +43,20 @@ FACING = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
 
 # ------------------------------------------------------------------ stages
 # One role table per stage. Every stage uses the same cells; only the blocks change, and
-# the finished stage adds the curbs and posts on the cells just outside the path.
+# the finished stage adds the edging (EDGINGS) and posts round the path.
 STAGES = {
     'dirt': dict(
         title='Stage 1: dirt path',
         surface='dirt_path', speckle=('coarse_dirt', 0.12),
         centre=None, riser=None, centre_riser=None,
         pad='dirt_path', pad_border=None, pad_centre=None, junction_centre=None,
-        curb=None, post=None, light=None),
+        edging=None, post=None, light=None),
     'paved': dict(
         title='Stage 2: cobblestone',
         surface='cobblestone', speckle=('mossy_cobblestone', 0.0),
         centre=None, riser='cobblestone_slab', centre_riser=None,
         pad='cobblestone', pad_border=None, pad_centre=None, junction_centre=None,
-        curb=None, post=None, light=None),
+        edging=None, post=None, light=None),
     'finished': dict(
         title='Stage 3: finished',
         surface='stone_bricks', speckle=('cracked_stone_bricks', 0.06),
@@ -64,8 +64,47 @@ STAGES = {
         centre_riser='polished_andesite_stairs',
         pad='stone_bricks', pad_border='polished_andesite', pad_centre='chiseled_stone_bricks',
         junction_centre='chiseled_stone_bricks',
-        curb='deepslate_brick_slab', post='deepslate_brick_wall', light='lantern'),
+        edging='slab', post='deepslate_brick_wall', light='lantern'),
 }
+
+# ------------------------------------------------------------------ edgings
+# How the finished path's edge is treated, swappable: build(..., edging='kerb'). Every
+# option keeps the walking width exactly WIDTH and leaves the light posts as they are.
+# 'kind' says where it goes:
+#   curb     a block on every cell just outside the path (on the grass, at walking level)
+#   border   the path's own outer rows in another block, flush (nothing outside)
+#   shoulder the ground's top block just outside the path swapped, flush
+#   verge    plants on some of the cells just outside the path
+#   None     nothing: the path meets the grass
+# The default for stage 3 stays 'slab' until one is chosen.
+EDGINGS = {
+    'slab': dict(
+        letter='0', title='Slab curb (current)', kind='curb', block='deepslate_brick_slab',
+        blocks='deepslate brick slabs on the grass just outside'),
+    'none': dict(
+        letter='A', title='No curb', kind=None,
+        blocks='path meets the grass; lantern posts only'),
+    'border': dict(
+        letter='B', title='Flush inlaid border', kind='border', block='deepslate_bricks',
+        riser='deepslate_brick_stairs', centre='stone_bricks', centre_riser='stone_brick_stairs',
+        pad_border='deepslate_bricks',
+        blocks='outer rows deepslate bricks, centre row stone bricks, all flush'),
+    'shoulder': dict(
+        letter='C', title='Gravel shoulder', kind='shoulder', block='gravel',
+        blocks='a 1-wide flush strip of gravel outside, grass beyond'),
+    'kerb': dict(
+        letter='D', title='Full-block kerb', kind='curb', block='stone_bricks',
+        mix=('mossy_stone_bricks', 0.3),
+        blocks='a 1-high row of stone bricks, about a third mossy'),
+    'stairs': dict(
+        letter='E', title='Bevelled stair curb', kind='curb', block='stone_brick_stairs',
+        blocks='stone brick stairs, the slope facing away from the path'),
+    'verge': dict(
+        letter='F', title='Planted verge', kind='verge', block='azalea',
+        every=3, flowers=('poppy', 'dandelion', 'cornflower'),
+        blocks='azalea bushes every 3 blocks, flowers between'),
+}
+EDGE_SEED = 11       # view only: seed for the kerb's mossy mix
 
 # Paved alternatives: the same stage 2 with another surface (cheap swaps).
 PAVED_ALTERNATIVES = {
@@ -275,11 +314,13 @@ def risers(layout, height):
     return out
 
 
-def build(w, layout, stage, height, roles=None):
+def build(w, layout, stage, height, roles=None, edging=None):
     """Lay `layout` in stage `stage` ('dirt' | 'paved' | 'finished', or a role dict) on a
-    World whose ground is already laid with height(x, z) as the walking level. Returns
-    a dict of the cell sets used (for labels and tests)."""
+    World whose ground is already laid with height(x, z) as the walking level. `edging`
+    names an entry of EDGINGS (default: the stage's own). Returns a dict of the cell sets
+    used (for labels and tests)."""
     R = roles or STAGES[stage]
+    E = EDGINGS[edging or R['edging']] if (edging or R['edging']) else {'kind': None}
     rnd = random.Random(SPECKLE_SEED)
     cells = layout.path_cells()
     centre = layout.centre_cells()
@@ -287,6 +328,11 @@ def build(w, layout, stage, height, roles=None):
     junc = layout.junction_cells()
     rise = risers(layout, height)
     sp_block, sp_frac = R['speckle']
+    outside = layout.curb_cells()
+    border = set()
+    if E['kind'] == 'border':
+        border = {(x, z) for (x, z) in set(cells) | pad
+                  if any((x + i, z + k) in outside for i in (-1, 0, 1) for k in (-1, 0, 1))}
 
     def surf(block, x, z):
         h = height(x, z)
@@ -299,16 +345,18 @@ def build(w, layout, stage, height, roles=None):
             continue
         b = R['surface']
         if R['centre'] and (x, z) in centre and (x, z) not in junc:
-            b = R['centre']
+            b = E.get('centre') or R['centre']
         if R['junction_centre'] and (x, z) in layout.junctions:
             b = R['junction_centre']
+        elif (x, z) in border:
+            b = E['block']
         surf(b, x, z)
     if layout.pad:
         x0, x1, z0, z1 = layout.pad
         for (x, z) in sorted(pad):
             b = R['pad']
             if R['pad_border'] and (x in (x0, x1) or z in (z0, z1)):
-                b = R['pad_border']
+                b = E.get('pad_border') or R['pad_border']
             if R['pad_centre'] and x in ((x0 + x1) // 2, (x0 + x1 + 1) // 2) and z == (z0 + z1) // 2:
                 b = R['pad_centre']
             surf(b, x, z)
@@ -318,23 +366,61 @@ def build(w, layout, stage, height, roles=None):
             continue
         b = R['riser']
         if R['centre_riser'] and (x, z) in centre:
-            b = R['centre_riser']
+            b = E.get('centre_riser') or R['centre_riser']
+        if (x, z) in border and (x, z) not in centre:
+            b = E['riser']
         if b.endswith('_stairs'):
             w.put(x, h, z, b, facing=FACING[d], half='bottom')
         else:
             w.put(x, h, z, b, half='bottom')
-    posts = set()
-    if R['curb']:
-        posts = layout.post_cells()
-        for (x, z) in sorted(layout.curb_cells()):
-            h = height(x, z)
-            if (x, z) in posts:
-                w.fill(x, h, z, x, h + POST_H - 1, z, R['post'])
-                w.put(x, h + POST_H, z, R['light'])
-            else:
-                w.put(x, h, z, R['curb'], half='bottom')
+    posts = layout.post_cells() if R['post'] else set()
+    edge = _edging(w, E, outside - posts, cells.keys() | pad, height)
+    for (x, z) in sorted(posts):
+        h = height(x, z)
+        w.fill(x, h, z, x, h + POST_H - 1, z, R['post'])
+        w.put(x, h + POST_H, z, R['light'])
     return dict(cells=cells, centre=centre, pad=pad, risers=rise, posts=posts,
-                curbs=layout.curb_cells() if R['curb'] else set())
+                curbs=edge, border=border, edging=E)
+
+
+def _edging(w, E, outside, walk, height):
+    """Put edging E on the cells just outside the path (posts excluded); returns the
+    cells it changed outside the path."""
+    kind, out = E['kind'], set()
+    rnd = random.Random(EDGE_SEED)
+    for (x, z) in sorted(outside):
+        h = height(x, z)
+        if kind == 'curb':
+            b = E['block']
+            if E.get('mix') and rnd.random() < E['mix'][1]:
+                b = E['mix'][0]
+            if b.endswith('_slab'):
+                w.put(x, h, z, b, half='bottom')
+            elif b.endswith('_stairs'):
+                # the high back toward the path: the slope faces away from it
+                d = next((d for d in DIRS if (x + d[0], z + d[1]) in walk), None)
+                if d is None:            # an outer corner, only diagonal to the path
+                    d = next((a, b2) for a in (-1, 1) for b2 in (-1, 1)
+                             if (x + a, z + b2) in walk)
+                    d = (d[0], 0) if (x, z + d[1]) in outside else (0, d[1])
+                w.put(x, h, z, b, facing=FACING[d], half='bottom')
+            else:
+                w.put(x, h, z, b)
+        elif kind == 'shoulder':
+            w.put(x, h - 1, z, E['block'])
+        elif kind == 'verge':
+            k = (x * 7 + z * 13) % E['every']
+            if k == 0:
+                w.put(x, h, z, E['block'])
+            elif k == 1:
+                fl = E['flowers']
+                w.put(x, h, z, fl[(x * 3 + z * 5) % len(fl)])
+            else:
+                continue
+        else:
+            continue
+        out.add((x, z))
+    return out
 
 
 def ground(w, x0, x1, z0, z1, height, depth=2, top='grass_block', fill='dirt',

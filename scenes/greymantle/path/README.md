@@ -63,6 +63,29 @@ surface and the centre stripe can each be added on their own and in any
 order. Curbs and posts sit on the grass just **outside** the 3-wide path, so
 the walking width stays 3 at every stage and matches the bridge.
 
+### Edging options
+
+The edge of the finished path is swappable. Every option keeps the walking
+width exactly 3 and leaves the lantern posts where they are;
+`path_edging_compare.png` shows them all on the same stretch (a straight, the
+4-way crossing and the 45° curve).
+
+| | Name | Blocks | What it looks like |
+|---|---|---|---|
+| 0 | `slab` (current default) | deepslate brick slabs | a half-block curb on the grass just outside |
+| A | `none` | - | the path meets the grass; posts only |
+| B | `border` | deepslate bricks (outer rows), stone bricks (centre row) | a flush dark border inlaid in the path itself; nothing raised. The pad border turns deepslate too |
+| C | `shoulder` | gravel | a flush 1-wide gravel strip outside, grass beyond |
+| D | `kerb` | stone bricks, about a third mossy stone bricks | a full-block kerb, one high, outside the path |
+| E | `stairs` | stone brick stairs | a bevelled curb: the high back against the path, the slope facing out. On a 45° run the stairs join into a sawtooth of corner pieces |
+| F | `verge` | azalea, poppy, dandelion, cornflower | an azalea bush every 3 blocks along the edge with a flower after each |
+
+To choose one, pass its name: `path_kit.build(w, layout, 'finished',
+height, edging='kerb')` (or `path.build('finished', edging='kerb')`). To
+make it the stage 3 default, set `edging` in `STAGES['finished']` in
+`path_kit.py`. The options are listed in `EDGINGS` there; the stage 3 tables
+above and the block counts below describe the current default, the slab curb.
+
 ### Blocks per 10 blocks of straight path
 
 | Stage | Blocks |
@@ -169,6 +192,7 @@ design is chosen.
 | `path_landing_stages.png` | the landing in each stage |
 | `path_slope_stages.png` | the climb cut along the centre line, per stage |
 | `path_paved_alternatives.png` | stage 2 in cobblestone, a mossy mix, gravel |
+| `path_edging_compare.png` | the stage 3 edging options on the same stretch |
 | `path_finished_landing.png`, `_crossing.png`, `_tee.png` | stage 3 close-ups |
 
 Run `python -m blockrender scenes/greymantle/path/path.py`; checks:
@@ -180,6 +204,5 @@ Run `python -m blockrender scenes/greymantle/path/path.py`; checks:
   gate and stairs are known.
 - Which side the path leaves the landing depends on where it turns first in
   the world. Tell us and the landing flips.
-- Post spacing (9) and the curb block (deepslate brick slab, chosen to
-  stand out from the stone-brick surface; stone brick slabs also work) are
-  proposals.
+- Post spacing (9) and the edging are proposals. The slab curb is the
+  default until one of the edging options is chosen.
