@@ -1,4 +1,5 @@
-"""Bank, small (one plot) and large (two plots): renders.
+"""Bank, small (one plot) and large (two plots): renders. Concepts C and D
+and the four-bank comparison are in bank_concepts.py.
 
     python -m blockrender scenes/greymantle/bank/bank.py
 
@@ -24,7 +25,6 @@
     out/bank_large_cutaway_vault.png    the vault and its door in 3D
     out/bank_large_cutaway_strongroom.png the strongroom in 3D
     out/bank_large_section.png          section at z 8 through the vault stack (looking into the build)
-    out/bank_small_vs_large.png         both banks side by side, same scale
 
 All dimensions are the named constants in bank_small_kit.py, bank_large_kit.py
 and bank_common.py (ESTIMATE / COUNT / USER tags there).
@@ -37,7 +37,7 @@ sys.path.insert(0, HERE)
 
 import bank_small_kit as S                            # noqa: E402
 import bank_large_kit as K                            # noqa: E402
-from blockrender import World, render, iso, ortho, Style      # noqa: E402
+from blockrender import render, iso, ortho, Style      # noqa: E402
 from blockrender import L as _L                                # noqa: E402
 
 
@@ -48,9 +48,8 @@ def L(text, at, side='auto'):
 
 OUT = 'out'
 LABEL_SIZE = 24          # ESTIMATE (view only): label font px
-SC_ISO, SC_FRONT, SC_PLAN, SC_CUT, SC_SEC, SC_CMP = 44, 40, 64, 62, 40, 22   # ESTIMATE (view only): px per block
+SC_ISO, SC_FRONT, SC_PLAN, SC_CUT, SC_SEC = 44, 40, 64, 62, 40   # ESTIMATE (view only): px per block
 SC_L_ISO, SC_L_FRONT, SC_L_PLAN, SC_L_CUT = 30, 30, 46, 44                    # ESTIMATE (view only): the large bank
-CMP_GAP = 4              # ESTIMATE (view only): blocks between the two sites in the comparison
 PLOT_RGB, USABLE_RGB = (200, 70, 50), (60, 120, 200)   # ESTIMATE (view only): dashed plot edge and usable area
 style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)
 yfmt = lambda y: f'y{y}'                          # design y == in-game Y   # noqa: E731
@@ -442,37 +441,10 @@ def large():
            ])
 
 
-def comparison():
-    """The small bank's plot and the large bank's two plots on one ground,
-    the small one on the left, the same scale."""
-    out = World()
-    for p, b in ws.blocks.items():
-        out.blocks[p] = b
-    dx = S.PLOT + CMP_GAP
-    for (x, y, z), b in wl.blocks.items():
-        out.blocks[(x + dx, y, z)] = b
-    render(out, iso('front-right', yaw=22, pitch=22), f'{OUT}/bank_small_vs_large.png', scale=SC_CMP, style=style,
-           clip={'y': (S.GROUND - 1, None)},
-           title='The small bank and the large bank side by side, same scale',
-           note=(f'left: the small bank on ONE {S.PLOT} x {S.PLOT} plot (usable 12 x 12), top of the towers '
-                 f'y={S.TOWER_TOP + 2}, {len(ws)} blocks; right: the large bank on TWO plots side by side '
-                 f'({K.SITE_X} x {K.SITE_Z}, usable 28 x 12), towers to y={K.TOWER_TOP + 2}, {len(wl)} blocks'),
-           labels=[
-               L('Small: 10 x 10 body, 3 x 3 towers', (2.5, S.TOWER_TOP + 1, 2), 'left'),
-               L('Small: two columns', (S.COLUMNS[0] + 0.5, S.F0 + 4, S.COL_Z), 'left'),
-               L(f'Small: one plot, {S.PLOT} x {S.PLOT}', (1, S.GROUND, 1), 'left'),
-               L('Large: attic strongroom over the middle', (dx + 15.5, K.ATTIC_ROOF + 1, K.Z0), 'right'),
-               L('Large: 5 x 5 towers, crenellated', (dx + 27.5, K.TOWER_TOP + 1, 2), 'right'),
-               L('Large: six-column colonnade', (dx + K.COLUMNS[-1] + 0.5, K.F0 + 6, K.COL_Z), 'right'),
-               L(f'Large: two plots, {K.SITE_X} x {K.SITE_Z}', (dx + K.SITE_X, K.GROUND - 0.5, 8), 'right'),
-           ])
-
-
 def main():
     os.makedirs(OUT, exist_ok=True)
     small()
     large()
-    comparison()
 
 
 if __name__ == "__main__":

@@ -1003,7 +1003,7 @@ is from the issue.
 
 ### Bank (`scenes/greymantle/bank/`)
 
-Not part of the castle. A proposal for a bank in two sizes, greymantle style
+Not part of the castle. A proposal for a bank in four concepts, greymantle style
 (castlekit roles, Canvas and parts, the light colourway): "high value items in
 some type of secure vault maybe higher up. Lesser valuables and storage below
 it" and, for the bigger bank, "a big imposing structure. Strong looking ...
@@ -1027,7 +1027,28 @@ constants in `bank_small_kit.py` and `bank_large_kit.py`).
 | Files | renders `out/bank_small_*.png`, `out/bank/bank_small/` (`.litematic`, `.nbt`, viewer, placement); box 16 x 27 x 16, 2247 blocks incl. the pad and lane (plus 2 villagers, 21 item frames) | renders `out/bank_large_*.png`, `out/bank/bank_large/`; box 32 x 35 x 16, 6337 blocks (plus 6 villagers, 77 item frames, 2 armour stands) |
 | Paste corner | plot corner X, Y 92, plot corner Z | west plot corner X, Y 92, plot corner Z |
 
-The comparison at the same scale is `out/bank_small_vs_large.png`.
+Two more concepts were asked for before choosing ("I don't want to accept
+them without seeing two other concepts first", USER): C, the tower bank on
+one plot, and D, the courtyard bank on four plots two by two (2 x 2, usable
+28 x 28; four chunks, the whole of the Realm's 4-chunk simulation distance
+round a player standing in it). Both stack the storage, counting room and
+vault in a tower with a newel stair, the vault at the top. Constants in
+`bank_tower_kit.py` and `bank_courtyard_kit.py`.
+
+| Item | Tower bank (C, one plot) | Courtyard bank (D, four plots) |
+|---|---|---|
+| Plot | x, z 0..15; usable x, z 2..13 | x, z 0..31; usable x, z 2..29; no seam inside |
+| Massing | vault tower 7 x 7 (x 7..13, z 7..13) to a crenellated crown Y 124 (merlons Y 125); stair turret 5 x 5 (x 3..7, z 9..13) to coping Y 131; hall wing x 2..13, z 2..9, roof Y 100, crenellated | ranges round a 12 x 12 courtyard (x, z 10..21), wall-walk Y 106; 7 x 7 corner towers to Y 110; gate towers 3 x 4 to Y 109 with a portcullis between; vault tower x 12..19, z 21..28 to a crown Y 125, stair turret x 8..12, z 22..26 to coping Y 132 |
+| Front | double door straight off the lane (no podium) between diorite pilasters | gate passage x 15..16 up a step, the portcullis, an inner double door |
+| Ground floor | Y 93: hall with the trading desk (screen x 10..12: librarian and toolsmith behind a lintel rail) and display cases x 3; tower ground floor: the counting room | Y 94: banking hall x 4..8, z 9..22 (four tellers: lectern, smithing table, grindstone, cartography table; cases along x 8); guard room, porter's lodge, east-range storage, archive, tower stores |
+| Upper floors | tower Y 99 storage, Y 105 shulker and block store, Y 111 guard room and archive | Y 100 counting room over the gate, storage; vault tower Y 100 shulker store, Y 106 guard room and armoury, Y 112 metal store |
+| Vault | Y 117, five rows high: bullion, debris, shulker boxes, beacon, display case, frames; ladder to the roof | Y 118, five rows high: bullion, display island, beacon, chests, frames; ladder to the crown |
+| Stair | newel stair in the turret, 6 treads a storey, a landing at (6, 10) on every floor | newel stair in the turret, a landing at (11, 23) on every floor; an L stair in the porter's lodge to the first floor |
+| Vault door | the same, in the wall x 7 (pier z 11) | the same, in the wall x 12 (pier z 24) |
+| Files | renders `out/bank_tower_*.png`, `out/bank/bank_tower/`; box 16 x 40 x 16, 2292 blocks (plus 2 villagers, 26 item frames, 1 armour stand) | renders `out/bank_courtyard_*.png`, `out/bank/bank_courtyard/`; box 32 x 41 x 32, 8907 blocks (plus 4 villagers, 93 item frames, 5 armour stands) |
+| Paste corner | plot corner X, Y 92, plot corner Z | north-west plot corner X, Y 92, plot corner Z |
+
+The comparison of all four at the same scale is `out/bank_compared.png`.
 
 ## Not in this round
 

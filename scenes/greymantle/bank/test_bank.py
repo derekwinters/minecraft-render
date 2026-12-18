@@ -1,10 +1,13 @@
-"""Bank checks, for both sizes: everything above grade on the usable area
-(the small bank on one 16 x 16 plot's 12 x 12, the large bank on two whole
-plots side by side, 28 x 12), the lane border clear; a player walks from the
+"""Bank checks, for all four concepts: everything above grade on the usable
+area (the small and tower banks on one 16 x 16 plot's 12 x 12, the large bank
+on two whole plots side by side, 28 x 12, the courtyard bank on four plots two
+by two, 28 x 28), the lane border clear; a player walks from the
 lane up the steps, round the hall, to the trading desk, up to the storage
 and counting room, through the redstone-locked vault door (lever thrown) and
 into the vault (the large bank also: the stair tower, the tower stores, the
-guard room and the attic strongroom), stairs only, no jumping; every tread
+guard room and the attic strongroom; the tower bank every floor of its
+turret stair; the courtyard bank the gate, courtyard, ranges and towers),
+stairs only, no jumping; every tread
 rises one with 3 clear rows over it; the vault door is two iron doors either
 side of an iron-block pier, the lever on its outside face, a button inside;
 the vault is the top floor, above the storage; every villager teller stands
@@ -24,12 +27,28 @@ sys.path.insert(0, HERE)
 import bank_common as B                              # noqa: E402
 import bank_small_kit as S                           # noqa: E402
 import bank_large_kit as LG                          # noqa: E402
+import bank_tower_kit as TW                          # noqa: E402
+import bank_courtyard_kit as CY                      # noqa: E402
 from blockrender.states import Mapper, ENTITIES      # noqa: E402
 
 SMALL = S.build()
 LARGE = LG.build()
+TOWER = TW.build()
+COURTYARD = CY.build()
 BASE = ('iron_block', 'gold_block', 'diamond_block', 'emerald_block', 'netherite_block')
 JOBS = ('lectern', 'smithing_table', 'blast_furnace', 'grindstone', 'brewing_stand', 'cartography_table')
+
+
+def vault_level(k):
+    return getattr(k, 'VAULT_LEVEL', k.F2)
+
+
+def store_level(k):
+    return getattr(k, 'STORE_LEVEL', k.F1)
+
+
+def top(w):
+    return max(p[1] for p in w.blocks)
 
 
 def cells(w, name):
@@ -76,7 +95,7 @@ class BankChecks:
                 self.assertLessEqual(abs(l1 - l0), 1)
                 if l1 > l0:                               # up only onto a stair
                     self.assertTrue(self.W.get(x1, l0, z1).name.endswith('_stairs'), (x1, l0, z1))
-        self.assertEqual(routes['vault'][-1][1], self.K.F2)
+        self.assertEqual(routes['vault'][-1][1], vault_level(self.K))
 
     def test_vault_route_passes_the_iron_doors(self):
         doors = {(x, z) for x, _, z in self.INFO['door']['doors']}
@@ -107,15 +126,16 @@ class BankChecks:
         self.assertEqual(len(cells(self.W, 'lever')), 1)
 
     def test_vault_on_the_top_floor_above_storage(self):
-        self.assertEqual(self.INFO['door']['pier'][1], self.K.F2)
-        self.assertGreater(self.K.F2, self.K.F1)
+        vault, store = vault_level(self.K), store_level(self.K)
+        self.assertEqual(self.INFO['door']['pier'][1], vault)
+        self.assertGreater(vault, store)
         precious = ('diamond_block', 'emerald_block', 'netherite_block', 'ancient_debris', 'beacon')
         for name in precious:
             ys = [y for _, y, _ in cells(self.W, name)]
             self.assertTrue(ys, name)
-            self.assertTrue(all(y >= self.K.F2 for y in ys), name)   # high-value only on the vault floor or above
+            self.assertTrue(all(y >= vault for y in ys), name)   # high-value only on the vault floor or above
         chests = [y for _, y, _ in cells(self.W, 'chest')]
-        self.assertTrue(any(y == self.K.F1 for y in chests))       # lesser valuables on the storage floor below
+        self.assertTrue(any(y == store for y in chests))       # lesser valuables on the storage floor below
         for x, y, z in cells(self.W, 'beacon'):
             self.assertIn(self.W.get(x, y - 1, z).name, BASE)   # a beacon stands on a beacon-base block
 
@@ -179,6 +199,82 @@ class TestLargeBank(BankChecks, unittest.TestCase):
     def test_towers_rise_highest(self):
         top = max(y for y in (p[1] for p in self.W.blocks))
         self.assertGreater(top, LG.ATTIC_ROOF + 2)
+
+
+
+class NewelStairChecks:
+    """The tower and courtyard banks' turret stair: a landing on every floor."""
+
+    def test_newel_stair_stops_at_every_floor(self):
+        stands = self.INFO['stands']
+        self.assertEqual(sorted(stands), list(self.K.LEVELS))
+        for level, (x, z) in stands.items():
+            self.assertTrue(B.floor_ok(self.W.get(x, level - 1, z)), (x, level, z))
+        self.assertGreaterEqual(len(self.INFO['treads']), 6 * (len(self.K.LEVELS) - 1))
+
+    def test_vault_at_the_top_of_the_tower(self):
+        self.assertEqual(vault_level(self.K), max(self.K.LEVELS))
+        self.assertGreater(top(self.W), top(SMALL[0]))         # the tower rises above the small bank
+
+
+class TestTowerBank(BankChecks, NewelStairChecks, unittest.TestCase):
+    K = TW
+    BUILT = TOWER
+    ROUTES = ('hall', 'trading desk', 'display cases', 'counting room', 'stair turret', 'storage',
+              'block store', 'guard room', 'antechamber', 'vault')
+
+    def test_one_plot(self):
+        self.assertEqual(TW.PLOT, 16)
+        self.assertEqual(TW.USABLE, (2, 13))
+
+    def test_slim_tower_and_low_wing(self):
+        x0, x1, z0, z1 = TW.TOWER
+        self.assertEqual((x1 - x0 + 1, z1 - z0 + 1), (7, 7))
+        self.assertGreater(TW.ROOF, TW.WING_ROOF + 3 * TW.STOREY)     # far taller than the wing
+        self.assertEqual(TW.F0, B.GROUND)                            # the hall is level with the lane
+
+    def test_counting_room_on_the_tower_ground_floor(self):
+        route = self.INFO['walk']['counting room']
+        x, level, z = route[-1]
+        x0, x1, z0, z1 = TW.TOWER_IN
+        self.assertEqual(level, TW.F0)
+        self.assertTrue(x0 <= x <= x1 and z0 <= z <= z1, route[-1])
+
+
+class TestCourtyardBank(BankChecks, NewelStairChecks, unittest.TestCase):
+    K = CY
+    BUILT = COURTYARD
+    ROUTES = ('gate passage', 'courtyard', 'banking hall', 'trading desk', 'display cases', 'guard room',
+              "porter's lodge", 'storage', 'stair turret', 'counting room', 'bulk storage', 'lesser valuables',
+              'armoury', 'metal store', 'antechamber', 'vault')
+
+    def test_four_plots_two_by_two(self):
+        self.assertEqual((CY.SITE_X, CY.SITE_Z), (32, 32))
+        self.assertEqual((CY.USABLE_X, CY.USABLE_Z), ((2, 29), (2, 29)))   # 28 x 28, no seam inside
+
+    def test_portcullis_over_the_gate(self):
+        bars = [(x, y, z) for x, y, z in cells(self.W, 'iron_bars')
+                if CY.GATE_X[0] <= x <= CY.GATE_X[1] and z < CY.IN[0] and y < CY.F1]
+        self.assertTrue(bars)
+        route = self.INFO['walk']['gate passage']
+        under = {(x, z) for x, _, z in bars}
+        self.assertTrue(any((x, z) in under for x, _, z in route))      # the passage runs under it
+        for x, y, z in bars:
+            self.assertGreaterEqual(y, CY.F0 + 2)                      # 2 clear rows under the teeth
+
+    def test_open_courtyard(self):
+        lo, hi = CY.COURT
+        for x in range(lo, hi + 1):
+            for z in range(lo, hi + 1):
+                if CY.VT[0] <= x <= CY.VT[1] and z >= CY.VT[2]:
+                    continue                                          # the vault tower stands 1 into it
+                for y in range(CY.F0, CY.F0 + 3):
+                    self.assertTrue(B.free(self.W, x, y, z) or self.W.get(x, y, z).name != 'stone_bricks',
+                                    (x, y, z))
+
+    def test_vault_tower_rises_highest(self):
+        self.assertGreater(CY.VT_ROOF, CY.CORNER_TOP + 2 * CY.STOREY)
+        self.assertEqual(top(self.W), CY.TURRET_TOP + 3)
 
 
 if __name__ == '__main__':

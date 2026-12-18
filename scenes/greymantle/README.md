@@ -87,7 +87,7 @@ files (where it has them) in its own frame:
   rubble-stone shop range (7 x 5) with the cleric's bed beside the brewing
   stand, and a walled herb bed (`apothecary/`, a proposal, the dark
   colourway; sizes estimates except the plot rules).
-- **Bank**, in two sizes (`bank/`, a proposal, the light colourway; sizes
+- **Bank**, in four concepts (`bank/`, a proposal, the light colourway; sizes
   estimates except the plot rules): high-value items in a vault on the top
   floor behind a redstone-locked iron door, storage and the counting room
   below it, villager tellers at a trading desk in the banking hall. The
@@ -95,7 +95,11 @@ files (where it has them) in its own frame:
   towers, a two-column portico, two tellers); the **large bank** on **two
   whole plots side by side** (32 x 16, usable 28 x 12: 5 x 5 corner towers
   to Y 126, a six-column colonnade, six tellers, a spiral stair tower, an
-  attic strongroom with the beacon over the vault).
+  attic strongroom with the beacon over the vault); the **tower bank** on
+  **one plot** (a slim 7 x 7 vault tower to Y 124 with a stair turret and a
+  low hall wing, the vault at the top); the **courtyard bank** on **four
+  plots two by two** (32 x 32: ranges round a courtyard, corner towers, a
+  gate with a portcullis, a vault tower at the back-centre; four chunks).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak
