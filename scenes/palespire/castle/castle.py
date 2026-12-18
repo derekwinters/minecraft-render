@@ -177,13 +177,14 @@ BAY_X0 = 2              # COUNT/ESTIMATE: the first bay starts 2 in from the wal
 #                         a 1-wide inset against the left tower (the dark strip at 262-271 px, top 586 px = y 13)
 BAY_DEPTH = 1           # USER (inset) / ESTIMATE (depth): the reveals show 9-10 px wide, as the right tower's 2-block
 #                         side face shows 17-22 px
-BAY_Y = (6, 11)         # ESTIMATE: full-width rows: the bay backs and the reveals reach down to 658-662 px (y 6),
-#                         the reveals' straight part tops at 593 px (y 12.5)
-BAY_HEAD = ((12, 1), (13, 1))   # ESTIMATE: stepped pointed head (row, cells in from each side): row 12 an upside-down
-#                         stone stair at each side (the opening narrows half a block, then a full block), row 13 the
-#                         middle cell only; apex top y 14, one solid row under the corbels. The reveal's shadow steps
-#                         sideways twice at 587-593 px and 576-587 px (top 576 px = y 14.1)
-END_INSET_Y = (6, 12)   # ESTIMATE: the 1-wide inset at the left end, flat top (586 px = y 13)
+BAY_Y = (6, 12)         # USER: "Move the arch upside down stairs up one. The top of the arch should be one block not
+#                         two blocks high." Full-width rows y 6-12 (ESTIMATE foot: the bay backs and the reveals
+#                         reach down to 658-662 px, y 6); was y 6-11
+BAY_HEAD = ((13, 1),)   # USER (same quote): the head is one row, y 13: an upside-down stone stair at each side (the
+#                         opening narrows half a block) and the middle cell open, top y 14, one solid row (y 14)
+#                         under the corbels. Was a 2-row head: stairs at y 12 and a 1-wide apex cell at y 13
+END_INSET_Y = (6, 12)   # ESTIMATE: the 1-wide inset at the left end, flat top (586 px = y 13); kept at y 12 with the
+#                         raised bay heads: its top now lines up with the bays' full-width rows (both top y 13)
 SLIT_Y = (8, 11)        # ESTIMATE: bay slits 4 tall (597-636 px), centred in each bay, 1 deep into the bay's back
 # Stone brick stairs at the foot (ESTIMATE; mossy, with leaves round them): (out from the wall face, top row);
 # each step is stone bricks capped by a stone brick stair rising toward the wall. In the picture each group
