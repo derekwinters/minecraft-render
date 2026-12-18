@@ -151,6 +151,20 @@ position of v5 (next section). Scene: `vision.py`; notes:
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
+- **Growth, alternative (Dec 2026, a proposal, not decided)**: Derek asked
+  whether to tear down the wall and corner towers when another ward comes, or
+  to build small gate buildings between the wards. `mini-gate/` draws the
+  second answer: the old curtain **stays as an inner wall** between ward 1
+  and a new ward 2 (staked as 2 x 4 plots east of ward 1, sharing ward 1's
+  east curtain), pierced by a mini gate **on a plot seam**, so the passage
+  is the 4-wide lane carried through the wall. Forms: A converts the east
+  seam tower as built (2 x 4 passage through its ground storey: 15 blocks
+  out, 8 in, 31 replaced; walk and upper storey untouched); B a new 8 x 4
+  gate tower in the curtain band, 4 x 4 passage; B2 a plain 4 x 4 arched
+  passage through the curtain. Only the east seam tower ends a lane (the
+  west and back ones back onto the 3-plot animal pens and food farm). This
+  sits beside the push-out above and the recorded "No inner walls" (v5
+  below); it does not replace them.
 - **Lanes**: between two plots of the ward the borders make a **4-wide
   lane** (2 + 2, gravel): the routes. From the gate the route runs through
   the gate court onto the lanes, not through buildings. On the ward's edge
@@ -267,6 +281,8 @@ All ESTIMATE unless marked.
   sides and the new far side first (new corner towers on it), then **remove
   only the old side's curtain**. Towers are never torn down: the old side's
   corner towers stay as mid-wall towers. **No inner walls.**
+  (Dec 2026: the inner-wall alternative with a mini gate between wards is a
+  proposal in `mini-gate/`, see the v8 growth notes above; not decided.)
 - **Foundations** (spec table): cut pad (rise up to 4, drop up to 2), plinth
   (drop 2..8, cobblestone, stepping out 1 every 4 rows), split pad, step a
   terrace (move g 6), two-level plot. Wall pieces build their own plinth or
