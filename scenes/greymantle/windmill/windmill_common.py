@@ -6,9 +6,10 @@ changes. The walk check follows the barracks module's (barracks_common.py)
 with one addition: a player can climb a ladder column and step off its top
 onto the floor beside it.
 
-The windmill is in the greymantle style's LIGHT colourway: a cobblestone
-ground storey, a grey stone-brick body, a polished-andesite band, a dark-oak
-curb and cap under a deepslate-tile roof.
+The windmill is in the greymantle style's LIGHT colourway: a slender tower
+with a cobblestone ground storey, a grey stone-brick body, a
+polished-andesite band, a dark-oak curb and cap under a deepslate-tile roof;
+beside it a low cobblestone and stone-brick granary under deepslate tiles.
 
 Every number is a named constant with a source tag (USER / COUNT / ESTIMATE).
 """
@@ -44,7 +45,7 @@ ROLE_OVERRIDES = {      # ESTIMATE: the windmill's own roles on top of the greym
     'bed_stone': 'smooth_stone', 'runner_stone': 'smooth_stone_slab', 'hopper': 'hopper',
     'grindstone': 'grindstone', 'chain': 'chain', 'post': 'dark_oak_log',
     'chest': 'chest', 'barrel': 'barrel', 'hay': 'hay_block', 'lantern': 'lantern',
-    'pad': 'grass_block', 'lane': 'gravel',
+    'pad': 'grass_block', 'lane': 'gravel', 'granary_floor': 'spruce_planks',
 }
 
 

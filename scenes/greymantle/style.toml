@@ -804,28 +804,31 @@ exports = [
 ]
 readme = "barracks/README.md"
 
-# The windmill: a greymantle tower mill on ONE 16 x 16 plot, to stand beside the food farm:
-# a tapering octagonal stone tower (cobblestone ground storey, stone-brick milling storey),
-# a dark-oak cap under a deepslate-tile roof, four lattice-and-cloth sails on a windshaft out
-# toward the lane. windmill.py renders every view; export_windmill.py writes the 3D files in
-# the plot frame. Sizes are estimates except the plot rules.
+# The windmill: a slender greymantle tower mill on ONE 16 x 16 plot, to stand beside the food
+# farm: an octagonal stone tower 7 across stepping in to 5 (four floors), a dark-oak cap under a
+# deepslate-tile roof, four lattice-and-cloth sails on a windshaft out toward the lane, and a low
+# granary on its east face holding the grain storage. windmill.py renders every view;
+# export_windmill.py writes the 3D files in the plot frame. Sizes are estimates except the plot rules.
 [[module]]
 id = "windmill"
 title = "Windmill"
-summary = "A tower mill on one 16 x 16 plot, to stand beside the food farm: an octagonal stone tower that tapers in two steps (a cobblestone ground storey 11 across, a grey stone-brick milling storey 9 across, a polished-andesite band and the dark-oak curb 7 across), a dark-oak cap under a deepslate-tile gable roof, and four sails (spruce-log stocks, white-wool cloth behind a spruce-fence lattice) on a windshaft out of the cap toward the lane, sweeping x 0..14 and clearing the ground by 8. The grain store (Y 94) holds hay bales, grain barrels and chests, with the front door to the lane and a farm door on the east face; the milling floor (Y 100) two pairs of millstones fed by hopper chutes, meal barrels, a grindstone and the upright shaft; the sack floor in the cap (Y 106) the grain bins, the windshaft with its brake wheel and the head of the sack hoist, whose chain hangs down through every floor. Ladders between floors."
+summary = "A slender tower mill with a low granary beside it, on one 16 x 16 plot, to stand beside the food farm: an octagonal stone tower 7 across for its cobblestone ground storey and grey stone-brick milling storey, stepping in at a sloped course to 5 across for the bin storey, the polished-andesite band and the dark-oak curb, 25 tall to the ridge; a dark-oak cap 5 x 6 under a deepslate-tile gable roof; four sails (spruce-log stocks 6 long, white-wool cloth behind a spruce-fence lattice) on a windshaft out of the cap toward the lane, sweeping x 0..12 and clearing the ground by 15. Inside the tower: the hoist floor (Y 94), one pair of millstones under a hopper chute with the upright shaft and a grindstone (Y 100), the grain bin (Y 106) and the brake wheel, wallower and hoist head in the cap (Y 112), ladders between floors. The granary (x 9..13, z 4..12) is one storey at lane level under a deepslate-tile gable (ridge Y 99): hay bales, grain barrels and chests, the farm door east onto the lane and a door and step up into the tower."
 scene = ["windmill/windmill.py", "windmill/export_windmill.py"]
 outputs = [
-  { glob = "out/windmill_iso_front.png", caption = "From the front-right: the four sails on the hub, the dark-oak cap and its deepslate-tile roof, the tapering tower with its sloped courses, the front door and the farm door" },
-  { glob = "out/windmill_iso_rear.png", caption = "From the back: the cap's back gable and roof overhang, the curb and band, the milling-floor and grain-store windows, the farm door" },
-  { glob = "out/windmill_front.png", caption = "Front elevation in in-game Y: the sails' sweep across the plot (tips Y 101..115), the hub, the cap gable, the two storeys" },
-  { glob = "out/windmill_side.png", caption = "Side elevation from the east: the sail plane standing clear in front of the tower, the windshaft out of the cap, the curb, band and sloped courses" },
-  { glob = "out/windmill_plan_ground.png", caption = "Ground floor, the grain store (Y 94): hay bales, grain barrels and chests, ladder A, the hoist sack, the front and farm doors, the plot and usable area" },
-  { glob = "out/windmill_plan_milling.png", caption = "Milling floor (Y 100): the two pairs of millstones under their hopper chutes, meal barrels, the upright shaft, the grindstone, both ladders" },
-  { glob = "out/windmill_plan_sack.png", caption = "Sack floor in the cap (Y 106): grain bins over the chutes, the brake wheel, the wallower, the hoist well, sacks, ladder B" },
-  { glob = "out/windmill_cutaway_ground.png", caption = "The grain store in 3D: hay, barrels and chests, ladder A on its post, a sack on the hoist chain" },
-  { glob = "out/windmill_cutaway_milling.png", caption = "The milling floor in 3D: millstones, hopper chutes, the upright shaft, meal barrels, the grindstone, the ladders" },
-  { glob = "out/windmill_cutaway_sack.png", caption = "The sack floor in the cap from the back: the windshaft and brake wheel, the wallower, the grain bins, the hoist chain, sacks" },
-  { glob = "out/windmill_section.png", caption = "Section at x 7 through the windshaft, the upright shaft, the hoist and the front door, looking west" },
+  { glob = "out/windmill_iso_front.png", caption = "From the front-right: the four sails on the hub, the slender tower stepping in from 7 to 5 across, the cap, the low granary on the east with its farm door" },
+  { glob = "out/windmill_iso_rear.png", caption = "From the back: the dark-oak cap and its roof overhang, the sloped course where the tower steps in, the granary's back gable and farm door" },
+  { glob = "out/windmill_front.png", caption = "Front elevation in in-game Y: the sails' sweep across the plot (tips Y 108..120), the hub, the three storey widths, the granary gable (ridge Y 99)" },
+  { glob = "out/windmill_side.png", caption = "Side elevation from the east (the farm side): the sail plane in front of the tower, the cap, band and curb, the granary roof and its farm door at lane level" },
+  { glob = "out/windmill_plan_ground.png", caption = "Ground level: the tower's hoist floor (Y 94: meal barrels, chest, hoist sack, ladder A, front door) and the granary (Y 93: hay, grain barrels, chests, step, farm door), the plot and usable area" },
+  { glob = "out/windmill_plan_milling.png", caption = "Milling floor (Y 100): the pair of millstones under the hopper chute, the meal barrel, the upright shaft, the grindstone, ladders A and B, the hoist chain" },
+  { glob = "out/windmill_plan_bin.png", caption = "Bin floor (Y 106): the grain bin over the chute, the upright shaft, the hoist chain, ladder B arriving and ladder C up" },
+  { glob = "out/windmill_plan_cap.png", caption = "Cap floor (Y 112): the windshaft, brake wheel and wallower, the hoist head, ladder C arriving, the cap walls 5 x 6" },
+  { glob = "out/windmill_cutaway_ground.png", caption = "Ground level in 3D: the tower's hoist floor beside the granary's hay, grain barrels and chests, the doors between them and onto the lane" },
+  { glob = "out/windmill_cutaway_granary.png", caption = "The granary from the front with its roof and front wall taken away: hay, grain barrels, chests, the step up to the tower door, the farm door" },
+  { glob = "out/windmill_cutaway_milling.png", caption = "The milling floor in 3D: millstones, hopper chute, upright shaft, meal barrel, grindstone, the ladders and the hoist chain" },
+  { glob = "out/windmill_cutaway_cap.png", caption = "The bin floor and the cap from the front-left: the grain bin over the chute, the upright shaft, ladder C, the windshaft, wallower and brake wheel, the hoist chain" },
+  { glob = "out/windmill_section.png", caption = "Section at x 6 through the windshaft, the upright shaft, the stones and chute, the hoist and the front door, looking west" },
+  { glob = "out/windmill_section_granary.png", caption = "Section at z 6 through the tower and the granary door, looking south: four floors over the low granary, the step between lane level and the tower" },
 ]
 hero = "windmill_iso_front.png"
 exports = [

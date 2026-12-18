@@ -1107,26 +1107,29 @@ concept or are ESTIMATES, except the plot rules (see
 
 ### Windmill (`scenes/greymantle/windmill/`)
 
-Not part of the castle ward. A proposal for a tower mill on **one whole
-16 x 16 plot**, to stand beside the food farm, greymantle style (castlekit
-roles and Canvas, the light colourway). Everything at grade stands on the
-usable 12 x 12; only the sails sweep over the lane, at Y 106 and above. Every
-size is an ESTIMATE except the plot rules (see
-`scenes/greymantle/windmill/README.md` and the tagged constants in
-`windmill_kit.py`). Larger than the grange's tower windmill (an octagon 7 x 7
-with 5-long arms) and with its own interior.
+Not part of the castle ward. A proposal for a slender tower mill with a low
+granary beside it on **one whole 16 x 16 plot**, to stand beside the food
+farm, greymantle style (castlekit roles and Canvas, the light colourway).
+Everything at grade stands on the usable 12 x 12; only the sails sweep over
+the lane, at Y 108 and above. Every size is an ESTIMATE except the plot
+rules (see `scenes/greymantle/windmill/README.md` and the tagged constants
+in `windmill_kit.py`). The tower is the grange's tower windmill's width
+(an octagon 7 x 7) but twice as tall, with its own interior; redesigned
+after review from an 11-across drum that held the grain store.
 
 | Item | Value |
 |---|---|
-| Frame | plot frame x 0..15, z 0..15 from the plot's north-west corner; gravel lane in the 2-block border, usable x 2..13, z 2..13; walking level Y 93, the grain store Y 94 a step up |
-| Tower | octagon round x 7, z 8 (chamfer 2): cobblestone ground storey x 2..12, z 3..13, Y 93..97, sloped course Y 98; stone-brick milling storey x 3..11, z 4..12, Y 98..103, sloped course Y 104; polished-andesite band Y 104 and dark-oak curb Y 105, 7 across; floors Y 98..99 and 104..105 |
-| Cap | dark-oak walls x 4..10, z 4..12, Y 106..108, corner posts, a pane each side; deepslate-tile gable roof along z, eaves Y 108, ridge slab Y 112, 1 over at the back |
-| Sails | windshaft Y 108 from the hub (7, 108, 2) to the cap's back wall; four spruce-log stocks 7 long, white-wool cloth 2 wide (z 3) behind a spruce-fence lattice (z 2), a pinwheel turning anticlockwise from the front; sweep x 0..14, Y 101..115 (lowest tip 8 above the ground) |
-| Grain store (Y 94) | front door (7, 3) and farm door (12, 8, east) with steps; hay bales, grain barrels, five chests, barrels; ladder A; a sack on the hoist chain |
-| Milling floor (Y 100) | two pairs of millstones (smooth stone + slab runner) at (5, 8) and (9, 8) under hopper chutes Y 102..105; meal barrels; upright shaft (7, 8) with spur wheel; grindstone; ladder B |
-| Sack floor (Y 106) | grain bins over the chutes; brake wheel on the windshaft (z 7); wallower; sack-hoist chain from the roof to the ground floor at (6, 10); sacks |
+| Frame | plot frame x 0..15, z 0..15 from the plot's north-west corner; gravel lane in the 2-block border, usable x 2..13, z 2..13; walking level Y 93 (the granary), the tower's ground floor Y 94 a step up |
+| Tower | octagon round x 6, z 6 (chamfer 1): x 3..9, z 3..9, cobblestone Y 93..97, stone brick Y 98..103, sloped course Y 104; x 4..8, z 4..8, stone brick Y 104..109, polished-andesite band Y 110, dark-oak curb Y 111; floors Y 98..99, 104..105, 110..111 |
+| Cap | dark-oak walls x 4..8, z 4..9, Y 112..114, corner posts, a pane each side; deepslate-tile gable roof along z, eaves Y 114, ridge slab Y 117, 1 over at the back |
+| Sails | windshaft Y 114 from the hub (6, 114, 2) to the cap's back wall; four spruce-log stocks 6 long, white-wool cloth 2 wide (z 3) behind a spruce-fence lattice (z 2), a pinwheel turning anticlockwise from the front; sweep x 0..12, Y 108..120 (lowest tip 15 above the ground) |
+| Ground floor (Y 94) | front door (6, 3) with a step; door (9, 6) into the granary; meal barrels, a chest; ladder A; a sack on the hoist chain (5, 5) |
+| Milling floor (Y 100) | one pair of millstones (smooth stone + slab runner) at (6, 5) under a hopper chute Y 102..105; meal barrel; upright shaft (6, 6) with spur wheel; grindstone; ladder B on a post |
+| Bin floor (Y 106) | the grain bin over the chute; ladder C |
+| Cap floor (Y 112) | brake wheel on the windshaft (z 8); wallower; the hoist head, its chain from the roof to the ground floor |
+| Granary | x 9..13, z 4..12 on the tower's east face, at lane level (floor Y 92, walls Y 93..96), deepslate-tile gable along z (ridge slab Y 99); hay bales and grain barrels 2 high, three chests, a barrel; farm door (13, 8) east onto the lane; a step (10, 6) up to the tower door |
 | Site | not chosen yet; 3D files in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z; farm door east (mirror for a farm to the west) |
-| Files | renders `out/windmill_*.png`, `out/windmill/windmill.litematic`, `.nbt`, `_viewer.html`, placement note; 1289 blocks incl. the pad and lane |
+| Files | renders `out/windmill_*.png`, `out/windmill/windmill.litematic`, `.nbt`, `_viewer.html`, placement note; 1116 blocks incl. the pad and lane |
 
 ## Not in this round
 
