@@ -3,14 +3,14 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, bridges), each standalone design with its
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bridges), each standalone design with its
 # kit code and README in its own subfolder.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -676,6 +676,36 @@ exports = [
   "out/apothecary/apothecary_placement.txt",
 ]
 readme = "apothecary/README.md"
+
+# The apiary: a beekeeper's yard on one 16 x 16 plot (no site chosen yet; the 3D
+# files are in the plot frame). apiary.py renders every view; apiary_export.py writes the
+# 3D files. The hive stack (campfire, carpet, hive), the flowers, the 2 x 6 hives (reduced
+# from 2 x 8) under a double-sided tile gable (kept small, just over the hives and their walk), the fence meeting
+# the lean-to and the lean-to's roof flipped tall to the front are the user's; every other
+# size is an estimate.
+[[module]]
+id = "apiary"
+title = "Apiary"
+summary = "A beekeeper's yard on one 16 x 16 plot: twelve beehives in two back-to-back rows of six, each on a yellow carpet laid on a lit campfire, under a small open timber honeycomb building with a low double-sided deepslate-tile gable and a dirt-path walk all round the hives; a spruce fence and gate that run into the apiary shed's front corners, the gravel lane walking round the outside; flower beds, tall flowers and flowering azaleas; and the apiary shed, a small stone-brick lean-to, its spruce roof tall at the open front, with a cauldron, barrels, a chest, a honey block and a bench."
+scene = ["apiary/apiary.py", "apiary/apiary_export.py"]
+outputs = [
+  { glob = "out/apiary_iso.png", caption = "From the front-left (the gate side): the honeycomb building (two rows of six hives under a double-sided gable), the walk round the hives, the fence and gate with lantern posts, the flower beds, the apiary shed behind with its roof tall at the front" },
+  { glob = "out/apiary_iso_rear.png", caption = "From the back-right: the back hive row, the walk's east end, the back fence running into the apiary shed's east wall, the shed's roof falling to its back wall, the back bed" },
+  { glob = "out/apiary_front.png", caption = "Front elevation with heights above the ground" },
+  { glob = "out/apiary_plan.png", caption = "Plan cut at y 2: the hive rows, the walk round them (dashed), the fence and gate meeting the apiary shed, the flower beds (drawn flat), the paths and the shed" },
+  { glob = "out/apiary_section.png", caption = "Section through a middle hive column: campfire y 0, carpet y 1, hive y 2, measured against the campfire's reach" },
+  { glob = "out/apiary_cutaway.png", caption = "Cutaway of the apiary shed (the beekeeper's lean-to): cauldron, chest, barrels, honey block and bench" },
+]
+hero = "apiary_iso.png"
+exports = [
+  "out/apiary_3d/apiary.litematic",
+  "out/apiary_3d/apiary.nbt",
+  "out/apiary_3d/apiary_viewer.html",
+  "out/apiary_3d/apiary.obj",
+  "out/apiary_3d/apiary.mtl",
+  "out/apiary_3d/apiary_placement.txt",
+]
+readme = "apiary/README.md"
 
 # ------------------------------------------------------------------ bridges (concepts, renders only)
 # One module per bridge design. The short and the
