@@ -40,7 +40,7 @@ def main():
     wt, it = C.build_single_tower(with_ground=False)
     t = it['tower']
     note = (f'Palespire tower: {C.TOWER_W} x {C.TOWER_D} (width USER), corner turrets span {C.TOWER_W + 2 * C.TURRET_OUT}, '
-            f'spire tip y={t["mid_tip"]} (design y); the same on all four faces. Design y 0 = in-game y {GROUND_Y}.')
+            f'spire tip y={t["mid_tip"]} (design y); the same on all four faces but for the corner slits, which open front and back. Design y 0 = in-game y {GROUND_Y}.')
     export(wt, 'out/palespire_tower_3d/palespire_tower', ('litematic', 'nbt', 'html'), placement=pl,
            name='palespire_tower', author='minecraft-render', title='Palespire tower', note=note)
     print(f'tower: {len(wt)} blocks')

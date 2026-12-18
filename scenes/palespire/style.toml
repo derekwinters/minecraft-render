@@ -41,7 +41,7 @@ readme = "castle/README.md"
 [[module]]
 id = "tower"
 title = "Tower"
-summary = "One palespire tower on its own, 11 x 11 at the base and 54 tall, to reuse elsewhere: the same on all four faces."
+summary = "One palespire tower on its own, 11 x 11 at the base and 54 tall, to reuse elsewhere: the same on all four faces but for the corner slits, which open to the front and back."
 scene = ["castle/castle_renders.py", "castle/castle_export.py"]
 outputs = [
   { glob = "out/palespire_tower_front.png", caption = "Front elevation, the 11-block base and 13-block turret span dimensioned" },

@@ -9,13 +9,14 @@ for every pixel measurement and its conversion to blocks).
     build_castle(palette_name)  the whole castle on a grass plot -> (World, info)
     build_single_tower(...)     one tower on its own plot -> (World, info)
 
-Tower massing (every face the same): two-block corner pilasters running from
+Tower massing (every face the same but for the corner slits): two-block
+corner pilasters running from
 the ground to the belfry, the 7-wide panel between them set back 1 and closed
 at the top by a stepped pointed arch, an inner pointed recess set back one
 more (the inset wall, the panel's full width) with the quatrefoil, twin
 lancets and a column of stair-pair slits at each side, in the inset wall's
-corner cells by the pilasters, shared by the two faces that meet there (USER),
-and a plinth flush with the pilasters. On top, a 3 x 3 corner turret over
+corner cells by the pilasters, each slit half a block in from the reveal and
+open toward the front or back face (USER), and a plinth flush with the pilasters. On top, a 3 x 3 corner turret over
 each corner that overhangs the shaft by 1 on both axes and hangs a stepped
 corbel 3 rows down the pilaster; the belfry walls between the turrets are
 flush with the pilasters. Deepslate
@@ -83,22 +84,29 @@ PUTLOG_U = (2, 8)       # USER: "Make the full block be on the inside column and
 #                         cells, u 2 and u 8, by the pilasters' reveals, as in the picture (front face, right: stone
 #                         10 px from the lancet's edge at 210 px, slit 221-224 px, stone 4 px to the reveal at
 #                         229 px). At depth 2 a face's u 8 is the same cell as the next face's u 2 (the corner of
-#                         the inset walls), so each tower corner holds one slit column that serves both faces
-#                         (see PUTLOG_STAIRS). Was u 3 / u 7, one in from the reveal
+#                         the inset walls), so each tower corner holds one slit column
+#                         (see PUTLOG_STAIRS); it opens toward the front or back face (PUTLOG_OPEN_FACES).
+#                         Was u 3 / u 7, one in from the reveal
 PUTLOG_H = 2            # USER: "The small windows on the front fender are 2 blocks high not a single block"
 PUTLOG_STAIRS = True    # USER: "These are actually stairs. One on the bottom and an upside down one on the top,
 #                         to make a skinny half-block window." Each 1 x 2 corner cell is an upright stone stair under
-#                         an upside-down one, both INNER-CORNER stairs (ESTIMATE: the only stair shape that reads as
-#                         the same half-block slit from both faces): solid but for the quarter at the cell's outer
-#                         corner, by both pilasters' reveals. Seen from either face the pair is a slit half a block
-#                         wide on the reveal side (u 2.0-2.5 and 8.5-9.0), from the bottom cell's middle to the top
-#                         cell's, half a block deep, backed by the stair's own solid quarter; the cells behind it
-#                         (this face's and the next face's u 3 / u 7) are full blocks, so it opens only into the two
-#                         recesses in front of it (from a diagonal view a speck of sky shows through the notch, as
-#                         at any slit by a reveal that is the next face's recess). Outer-corner stairs were tried and rejected: their open three
-#                         quarters run the full cell width across the front, so each slit read as a 1-wide hole.
-#                         In the game a lone stair keeps a corner shape only when pasted or set with the debug
-#                         stick: a block update next to it turns it back into a straight stair
+#                         an upside-down one, both INNER-CORNER stairs with the tall back into the wall and the front
+#                         quarter at the pilaster's reveal (USER: "Flip the stairs so there is a half block between
+#                         the opening and the outside." and "Switch the orientation of the stair block in the same
+#                         spot it's in."): solid but for the front quarter half a block in from the reveal, so the
+#                         slit shows at u 2.5-3.0 / 8.0-8.5 with half a block of stair between it and the corner,
+#                         from the bottom cell's middle to the top cell's, half a block deep, closed behind by the
+#                         stair's back half, on the lancet side by the full block at u 3 / u 7 and on the reveal
+#                         side by the stair's front quarter. Was the quarter at the cell's outer corner (u 2.0-2.5 /
+#                         8.5-9.0, against the reveal). The cell is shared by two faces and no stair shape leaves
+#                         that margin toward both, so each corner opens toward one face (PUTLOG_OPEN_FACES) and the
+#                         other face meets a plain solid stair side. Outer-corner stairs were tried and rejected:
+#                         their open three quarters run the full cell width across the front, so each slit read as
+#                         a 1-wide hole. In the game a lone stair keeps a corner shape only when pasted or set with
+#                         the debug stick: a block update next to it turns it back into a straight stair
+PUTLOG_OPEN_FACES = ('-z', '+z')   # ESTIMATE: the faces the corner slits open toward, the front and back (the
+#                                    front faces were where they showed best); the side faces (-x, +x) show solid
+#                                    stone in their corner cells
 PUTLOG_Y = (6, 9, 12, 15, 18, 21)    # COUNT/ESTIMATE: bottom row of each hole. 6 holes (COUNT), 13-14 px tall with
 #                                      14-16 px between them (28-29 px pitch), spanning 494-650 px -> y 8.0-22.4.
 #                                      2 tall with a 1-row gap (3-row pitch) is the tightest fit that keeps them
@@ -463,12 +471,15 @@ def build_tower(w, ox, oz, P, doors=()):
                 put(u, y, -TURRET_OUT, P['corbel_block'])
     # stair-pair slits in the inset walls' corner cells, once every face's recess
     # is cut: a face's u 8 is the next face's u 2, so each corner is built once,
-    # from the face it ends. Inner-corner stairs: solid but for the quarter at
-    # the cell's outer corner, which is the slit seen from both faces.
+    # from the face it ends. Inner-corner stairs, the tall back into the wall and
+    # the front quarter at the reveal: open only in the quarter half a block in
+    # from the reveal, toward the front or back face (PUTLOG_OPEN_FACES); the
+    # other face meets the stair's solid side.
     back = PANEL_SET + 1
     u0 = PUTLOG_U[1]
-    for face in FACES:
-        inward, into = face_dir(ox, oz, face, -1), OPP[face]
+    for i, face in enumerate(FACES):
+        nxt = FACES[(i + 1) % len(FACES)]          # the face whose u 2 this cell is
+        shows, other = (face, nxt) if face in PUTLOG_OPEN_FACES else (nxt, face)
         x, z = fmap(ox, oz, face, u0, back)
         by_door = any((x + dx, z + dz) in door_xz for dx, dz in STEP.values())
         for y0 in PUTLOG_Y:
@@ -476,7 +487,9 @@ def build_tower(w, ox, oz, P, doors=()):
                 continue                        # it would open into the walk doorway's passage
             for k, y in enumerate(range(y0, y0 + PUTLOG_H)):
                 if PUTLOG_STAIRS:
-                    w.put(x, y, z, P['wall_stairs'], facing=inward, corner=('inner', into),
+                    # back half away from the showing face, solid front quarter
+                    # toward the other face's outside (the reveal)
+                    w.put(x, y, z, P['wall_stairs'], facing=OPP[shows], corner=('inner', other),
                           half='bottom' if k == 0 else 'top')
                 else:
                     w.remove(x, y, z)

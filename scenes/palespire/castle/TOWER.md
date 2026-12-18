@@ -8,7 +8,7 @@ correction there changes both modules.
   assumed square), 54 tall: shaft y 0-27, corner turrets from y 28 spanning
   13, eaves y 33, spire tips y 42, 48 and 53.
 - Stone walls with stone brick trim, deepslate brick roofs and spires (USER).
-- The same on all four faces: 2-block corner pilasters from the ground to the
+- The same on all four faces but for the corner slits (below): 2-block corner pilasters from the ground to the
   turrets; between them the plinth with four openings and the panel set back
   1 under a stepped pointed arch; inside it a second recess, the inset
   wall (x 2-8, symmetric), with the quatrefoil (stone stairs in its
@@ -16,9 +16,10 @@ correction there changes both modules.
   column of six small slit windows on each side of the lancets, by the
   pilasters (x 2 and x 8, every face, USER), with full blocks between them
   and the lancets (USER); each slit is an inner-corner stone stair under an
-  upside-down one in the inset wall's corner cell, so one column serves the
-  two faces that meet there, a slit half a block wide and a block tall on
-  each (USER); 3 x 3 corner turrets on stepped
+  upside-down one in the inset wall's corner cell, a slit half a block wide
+  and a block tall with half a block of stair between it and the corner
+  (USER); each corner cell opens toward the front or back face, so the side
+  faces show solid corner cells; 3 x 3 corner turrets on stepped
   corbels hanging 3 rows, a lit slit 4 tall (y 29-32) in each turret
   face; three lit slits 3 tall (y 29-31) between the turrets, one plain
   row under the eaves (USER); a 7 x 7

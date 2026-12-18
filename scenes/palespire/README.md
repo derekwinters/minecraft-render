@@ -5,7 +5,7 @@ picture the user supplied: two tall square towers joined by a lower,
 crenellated curtain wall. Each tower shaft has a 2-block pilaster on every
 corner, running from the ground to the belfry; between them the panel is set
 back and closed by a stepped pointed arch, with a quatrefoil, two tall
-lancets and a column of small slit windows on each side of them in a second, deeper recess. On top, a 3 x 3 turret over each corner
+lancets and a column of small slit windows on each side of them in a second, deeper recess (on the front and back faces). On top, a 3 x 3 turret over each corner
 overhangs the shaft and hangs a stepped corbel down the pilaster; the belfry
 walls between the turrets carry yellow-lit slits. Deepslate brick eaves, a
 spire on every corner turret, a smaller central storey with turrets and
@@ -104,8 +104,8 @@ is now 54 tall with a 28-row shaft.
 | `LANCET_U`, `LANCET_Y` | x 4 and 6, y 8-17 (10 tall) | COUNT / ESTIMATE | two 11 px wide lancets with a mullion; 535-645 px = 8.4-18.6 (the top includes the pointed tips) |
 | `QUATREFOIL_Y`, `QUATREFOIL_ROWS` | y 20-23, rows 1-3-3-1 | COUNT / ESTIMATE | 33 px wide, arms 11 px; 469-512 px = 20.7-24.7 |
 | `QUATREFOIL_STAIRS` | the four cells beside the 1-wide arms are stone stairs, open quarter toward the opening | USER | the outline steps in half blocks: 3, 2 and 1 wide (33, 22 and 11 px) |
-| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 2 and x 8 (the inset wall's edge cells, by the pilasters' reveals), on every face; each a 1 x 2 cell; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | USER / COUNT / ESTIMATE | USER: "Make the full block be on the inside column and the stair windows on the inside column." (pinned on the right tower's slit beside the quatrefoil): x 3 and x 7, beside the lancets, are plain full blocks and the slits move out to x 2 and x 8, where the picture's column sits (stone 10 px from the lancet's edge at 210 px, slit 221-224 px, stone 4 px to the reveal at 229 px). At depth 2 a face's x 8 is the next face's x 2, so each tower corner holds one column that serves both faces. 6 small windows a column (COUNT), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart. Was x 3 and x 7 |
-| `PUTLOG_STAIRS` | each corner cell an upright stone stair under an upside-down one, both inner-corner stairs, in the inset wall's plane (2 back): solid but for the quarter at the cell's outer corner, so from either face the slit is half a block wide on the reveal side (x 2.0-2.5 and 8.5-9.0), half a block deep, from the bottom cell's middle to the top cell's | USER / ESTIMATE | the slits are 3-4 px wide (USER: stair pairs); the corner shape is the only stair that reads as the same slit from both faces (ESTIMATE); outer-corner stairs were tried and read as 1-wide holes |
+| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 2 and x 8 (the inset wall's edge cells, by the pilasters' reveals), on every face; each a 1 x 2 cell; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | USER / COUNT / ESTIMATE | USER: "Make the full block be on the inside column and the stair windows on the inside column." (pinned on the right tower's slit beside the quatrefoil): x 3 and x 7, beside the lancets, are plain full blocks and the slits move out to x 2 and x 8, where the picture's column sits (stone 10 px from the lancet's edge at 210 px, slit 221-224 px, stone 4 px to the reveal at 229 px). At depth 2 a face's x 8 is the next face's x 2, so each tower corner holds one column, which opens toward the front or back face (`PUTLOG_OPEN_FACES`). 6 small windows a column (COUNT), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart. Was x 3 and x 7 |
+| `PUTLOG_STAIRS`, `PUTLOG_OPEN_FACES` | each corner cell an upright stone stair under an upside-down one, both inner-corner stairs, in the inset wall's plane (2 back), the tall back into the wall and the front quarter at the pilaster's reveal: solid but for the front quarter half a block in from the reveal, so the slit is half a block wide at x 2.5-3.0 and 8.0-8.5, with half a block of stair between it and the corner, half a block deep, from the bottom cell's middle to the top cell's; it opens toward the front and back faces, and the side faces meet a solid stair side | USER / ESTIMATE | the slits are 3-4 px wide (USER: stair pairs); USER: "Flip the stairs so there is a half block between the opening and the outside." and "Switch the orientation of the stair block in the same spot it's in." (was the quarter at the cell's outer corner, x 2.0-2.5 / 8.5-9.0, against the reveal); no stair shape leaves that margin toward both faces that share the cell, so the opening faces the front and back (ESTIMATE: where the slits showed best) and the side faces show none; outer-corner stairs were tried and read as 1-wide holes |
 | `BELFRY_Y0` | 28 (shaft y 0-27) | ESTIMATE | the corner turrets' undersides at 425 px = 28.8 |
 | `TURRET_W` | 3 | COUNT | turret faces 35 px (145-180) and 32 px (250-282) |
 | `TURRET_OUT` | 1 on both axes (turrets span 13) | ESTIMATE | belfry front 137 px = 12.7 blocks; the right turret's side shows 8.5 px in front of the belfry wall, 1 block on a receding face |
@@ -187,13 +187,16 @@ for one; the totals did not change.)
   row (y 33). In the picture both sets start at about the same row (422 and
   416 px) and the turret slits reach about one row higher, so both start at
   y 29. Same on every face of both towers.
-- All four tower faces are the same; on the faces that meet the curtain wall
+- All four tower faces are the same but for the corner slits, which open
+  toward the front and back faces only (below); on the faces that meet the curtain wall
   the recesses are filled where the wall covers them, and a 1 x 2 doorway
   leads from each tower onto the walk.
 - The picture shows the column of small holes only on the right side of the
   front face's arch; the user reads more of them on the other faces and asked
   for them on both sides of the lancets on every face (above), so every face
-  has two columns, mirrored, one at each corner of its inset wall.
+  has two columns, mirrored, one at each corner of its inset wall. Since the
+  corner cells are shared and each now opens toward one face only (below),
+  the front and back faces show both columns and the side faces none.
 - Small windows (USER: "The small windows on the front fender are 2 blocks
   high not a single block"): the six holes in each column are 1 wide and 2
   tall. The picture spaces them about 2.65 rows apart, which 2-tall windows
@@ -215,17 +218,25 @@ for one; the totals did not change.)
   column is (stone 10 px, slit 221-224 px, stone 4 px). At depth 2 a face's
   x 8 is the same cell as the next face's x 2 (the corner where the two
   inset walls meet, beside the corner pilaster), so each tower corner holds
-  one slit column that serves both faces.
-- Corner slits: each cell is an inner-corner stone stair under an
-  upside-down inner-corner stair, solid but for the quarter at the cell's
-  outer corner. From either face that quarter is a slit half a block wide on
-  the reveal side (x 2.0-2.5, 8.5-9.0), one block tall (the bottom cell's
-  middle to the top cell's) and half a block deep, backed by the stair's own
-  solid quarter; the cells behind it on both faces (x 3 / x 7) are full
-  blocks, so no slit opens into a room. The quarter is open to both faces'
-  recesses, so from a diagonal view (the isometric views) a speck of sky
-  shows through the corner notches on the far corners; any slit beside the
-  reveal on both faces has this, since the reveal is the next face's recess.
+  one slit column, opening toward the front or back face.
+- Corner slits (USER: "Flip the stairs so there is a half block between the
+  opening and the outside." and "Switch the orientation of the stair block in
+  the same spot it's in."): each cell is an inner-corner stone stair under an
+  upside-down inner-corner stair, the tall back half into the wall and the
+  front quarter at the pilaster's reveal, so only the front quarter half a
+  block in from the reveal is open. Seen from the face it opens to, that
+  quarter is a slit half a block wide at x 2.5-3.0 / 8.0-8.5, with half a
+  block of stair between it and the corner, one block tall (the bottom cell's
+  middle to the top cell's) and half a block deep. It is closed behind by the
+  stair's back half, on the lancet side by the full block at x 3 / x 7 and on
+  the reveal side by the stair's front quarter, so no daylight shows through
+  from any side. Each corner cell is shared by two faces and no stair shape
+  leaves the half-block margin toward both, so the slits open toward the
+  front and back faces (`PUTLOG_OPEN_FACES`, ESTIMATE: where they showed
+  best) and the side faces see a plain solid stair side in their corner
+  cells, with no slits. The earlier version left the quarter at the cell's
+  outer corner open, against the reveal (x 2.0-2.5 / 8.5-9.0), which showed
+  on both faces but with no stone between the slit and the corner.
   Outer-corner stairs (only the inner quarter solid) were tried first: their
   open three quarters run the full cell width across the front, so each
   slit read as a 1-wide hole. In the game a lone corner stair keeps its

@@ -135,7 +135,7 @@ def closeup(ref, wt, t, cam, out_dir):
     rows = [
         [(ref_blocks(ref, REF_QUAT, qx0, qx1, qy0, qy1, QUAT_PX), 'Reference: quatrefoil and a\nslit window (right)'),
          (ren_blocks(wt, out_dir, qx0, qx1, qy0, qy1, QUAT_PX), f'Render: x {qx0}-{qx1}, y {qy0}-{qy1}; corner\n'
-                                                                 'stairs, stair-pair slits by the pilasters (USER)')],
+                                                                 'stairs, stair-pair slits half a block in (USER)')],
         [(ref_blocks(ref, axis, rx0, rx1, ROOF_Y0, top, CLOSE_PX), f'Reference: left tower roof, y {ROOF_Y0}-{top}\n'
                                                                     '(perspective: both faces show)'),
          (ren_blocks(wt, out_dir, rx0, rx1, ROOF_Y0, top, CLOSE_PX), f'Render: front elevation, y {ROOF_Y0}-{top}'),
