@@ -132,6 +132,13 @@ files (where it has them) in its own frame:
   from the farmhouse cottage and logging hut, on stone abutments). Each is
   one module with a short and a long span; deck, parapet and terrain options
   are its variants.
+- **Path** (`path/`, a proposal): a 3-wide path, the bridges' width, that
+  evolves in place on the same cells: dirt path, then cobblestone (or a
+  mossy mix, or gravel), then stone bricks with a polished andesite centre
+  stripe, deepslate-brick slab curbs and lantern posts. A waypoint rule for
+  laying curves in game, 4-way crossings and T junctions, slopes at each
+  stage, and a 6 x 5 landing that takes the castle's 4-wide gate stairs down
+  to the 3-wide path.
 
 Each of these folders keeps its own builder ("kit") code and README, which is
 the module page's notes. The farmhouse cottage's own renders and 3D files use

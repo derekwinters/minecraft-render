@@ -3,7 +3,7 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, bridges)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, bridges, path)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder.
 #
@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the logging hut, the bridges and the path."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -978,3 +978,48 @@ outputs = [
 ]
 hero = "timber_bridge_compare.png"
 readme = "bridges/timber/README.md"
+
+# The path: a 3-wide path (USER: the bridge width) laid from centreline waypoints that
+# evolves in place, dirt path, then cobblestone, then finished stone bricks with slab
+# curbs and light posts. Every stage uses the same cells, so an upgrade is a block swap.
+# One showcase layout (a demonstration, not a site) holds the landing at the foot of
+# the castle's 4-wide gate stairs (USER), a crossing, curves, a climb, a T junction and
+# a bridge head. path.py renders every view; sheet tiles go to out/_path/. Sizes other
+# than the widths are estimates.
+[[module]]
+id = "path"
+title = "Path"
+summary = "An evolving 3-wide path laid from centreline waypoints: stage 1 dirt path, stage 2 cobblestone (or a mossy mix, or gravel), stage 3 stone bricks with a polished andesite centre stripe, deepslate-brick slab curbs and lantern posts every 9 blocks on alternating sides. The same cells every stage. Curves are a one-block-at-a-time centreline with one block either side (45-degree runs come out as rows of 4); crossings and T junctions meet on a 3 x 3 square with posts at the corners; slopes rise at most 1 per 2, as whole steps, slab half steps or stairs; a 6 x 5 landing takes the castle's 4-wide gate stairs down to the 3-wide path, leaving flush with three stair columns with a post in line with the fourth."
+scene = "path/path.py"
+outputs = [
+  { glob = "out/path_compare.png", caption = "The three stages side by side on the same showcase layout" },
+  { glob = "out/path_dirt_iso.png", caption = "Stage 1, dirt path: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, bridge head" },
+  { glob = "out/path_dirt_plan.png", caption = "Stage 1 from above, with block rulers for laying it out" },
+  { glob = "out/path_curve_layout.png", caption = "How a curve is laid: the centreline (yellow), one block either side (white), the corner square (red)", kind = "plan" },
+  { glob = "out/path_landing_stages.png", caption = "The landing at the foot of the 4-wide gate stairs in each stage" },
+  { glob = "out/path_slope_stages.png", caption = "The climb cut along the centre line: whole steps, slab half steps, stairs", kind = "section" },
+]
+hero = "path_compare.png"
+readme = "path/README.md"
+
+[[module.variants]]
+id = "paved"
+title = "Stage 2: paved"
+summary = "The same cells in cobblestone, with cobblestone slabs as half steps on the climbs; a mossy cobblestone mix or gravel are options."
+outputs = [
+  { glob = "out/path_paved_iso.png", caption = "Stage 2, cobblestone, on the showcase layout" },
+  { glob = "out/path_paved_plan.png", caption = "Stage 2 from above, with block rulers" },
+  { glob = "out/path_paved_alternatives.png", caption = "Stage 2 options at the crossing: cobblestone, a mossy cobblestone mix, gravel" },
+]
+
+[[module.variants]]
+id = "finished"
+title = "Stage 3: finished"
+summary = "Stone bricks with a polished andesite centre stripe, stairs on the climbs, deepslate-brick slab curbs just outside the 3-wide path, lantern posts every 9 blocks on alternating sides and at the junction corners."
+outputs = [
+  { glob = "out/path_finished_iso.png", caption = "Stage 3, finished, on the showcase layout" },
+  { glob = "out/path_finished_plan.png", caption = "Stage 3 from above, with block rulers: curbs and posts outside the 3-wide path" },
+  { glob = "out/path_finished_landing.png", caption = "The landing, finished: 4 wide down to 3, the post in line with the left-over stair column" },
+  { glob = "out/path_finished_crossing.png", caption = "The 4-way crossing: a 3 x 3 centre, posts on the four outer corners" },
+  { glob = "out/path_finished_tee.png", caption = "The T junction: posts on the branch mouth's corners and one on the far curb" },
+]

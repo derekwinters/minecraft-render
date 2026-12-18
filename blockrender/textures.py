@@ -802,6 +802,21 @@ def cobblestone():
     return done(t)
 
 
+
+def mossy_cobblestone():
+    """Cobblestone with moss grown into the seams and over some stones."""
+    rng = rng_for('mossy_cobblestone')
+    t = cobblestone().astype(np.float32)
+    yy, xx = np.mgrid[0:N, 0:N]
+    greens = [(84, 110, 52), (100, 126, 62), (72, 96, 46)]
+    for _ in range(8):
+        cy, cx = rng.uniform(0, N, 2)
+        r = rng.uniform(1.4, 3.0)
+        m = ((yy - cy) ** 2 + (xx - cx) ** 2 <= r * r) & (rng.random((N, N)) < .8)
+        t[m, :3] = np.array(greens[rng.integers(3)])
+    noise(t, rng, 5)
+    return done(t)
+
 def stone():
     rng = rng_for('stone')
     t = solid((126, 126, 126))
