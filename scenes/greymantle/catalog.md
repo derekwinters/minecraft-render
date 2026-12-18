@@ -1001,6 +1001,34 @@ is from the issue.
 | Grass | front strip z 2, west strip x 2, east lawn x 10..13 with a soul lantern post, round the kiln's foot with five flowers |
 | Files | renders `out/apothecary_*.png` (incl. `apothecary_vs_tavern.png`), `apothecary.litematic`, `apothecary.nbt`, `apothecary_viewer.html`; plot frame, box 16 x 20 x 16, 814 blocks incl. the pad and lane (plus 4 item frames); paste corner = plot corner X, Y 91, plot corner Z |
 
+### Bank (`scenes/greymantle/bank/`)
+
+Not part of the castle. A proposal for a bank in two sizes, greymantle style
+(castlekit roles, Canvas and parts, the light colourway): "high value items in
+some type of secure vault maybe higher up. Lesser valuables and storage below
+it" and, for the bigger bank, "a big imposing structure. Strong looking ...
+more tall, rectangular style. Pillars and towers" (USER). The small bank fits
+one plot; the large bank two whole plots side by side (the two-plot module
+rule above; chosen over 2 x 2 for the Realm's 4-chunk simulation distance and
+the 28-block frontage, at the cost of a 12-block depth). Sizes are ESTIMATES
+except the plot rules (see `scenes/greymantle/bank/README.md` and the tagged
+constants in `bank_small_kit.py` and `bank_large_kit.py`).
+
+| Item | Small bank (one plot) | Large bank (two plots) |
+|---|---|---|
+| Plot | x, z 0..15; usable x, z 2..13 | x 0..31, z 0..15 (west plot x 0..15); usable x 2..29, z 2..13; no seam inside |
+| Massing | block 10 x 10 (walls x 3..12, z 3..12) on a deepslate-brick plinth; 3 x 3 corner towers to Y 116, merlons Y 117 | block walls x 3..28, z 4..12; 5 x 5 corner towers to Y 124, merlons Y 125; attic block x 11..20 to Y 121; buttresses on the back |
+| Front | two polished-diorite columns (x 6, 9) two storeys high under an entablature, steps x 5..10 | six columns (x 8..23, every 3) under an entablature, steps between them |
+| Ground floor Y 94 | banking hall; trading desk (screen x 4..6, z 4..9): 2 villager tellers (lectern, smithing table) behind a lintel rail; display cases x 11; stair 6 treads x 5..10 along z 11 | hall x 7..24, z 5..11, six rows high; trading desk (screen x 9..22, z 9..11): 6 tellers (lectern, blast furnace, smithing table, grindstone, brewing stand, cartography table); display cases along z 5; spiral stair in the back-west tower |
+| First floor | Y 100: chests and barrels along the front wall, shulker boxes and barrels on the east; counting room table x 6..8, z 6..7 | Y 102: counting room x 7..12 behind a wall and door at x 13; storage rows and a chest island; tower stores |
+| Vault | Y 106: antechamber; vault wall along z 8, door pier x 8; bullion two high, netherite and debris, shulker boxes, ender chest, beacon; frames | Y 108: 2-thick vault wall x 9..10, door pier z 8 in a recess; bullion along z 5, display island, chests; netherite and shulker tower rooms; guard room |
+| Strongroom | none | attic Y 114, up a 6-tread stair inside the vault: beacon on a 3 x 3 mixed base, frames, armour stand, chests |
+| Vault door | two iron doors either side of an iron-block pier; lever on the pier's outside face (the lock), stone button inside | the same |
+| Files | renders `out/bank_small_*.png`, `out/bank/bank_small/` (`.litematic`, `.nbt`, viewer, placement); box 16 x 27 x 16, 2247 blocks incl. the pad and lane (plus 2 villagers, 21 item frames) | renders `out/bank_large_*.png`, `out/bank/bank_large/`; box 32 x 35 x 16, 6337 blocks (plus 6 villagers, 77 item frames, 2 armour stands) |
+| Paste corner | plot corner X, Y 92, plot corner Z | west plot corner X, Y 92, plot corner Z |
+
+The comparison at the same scale is `out/bank_small_vs_large.png`.
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are
