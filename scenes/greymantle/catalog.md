@@ -1051,6 +1051,32 @@ other size is an ESTIMATE (see
 | Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, entrance on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
 | Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 526 blocks incl. the ground |
 
+### Barracks (`scenes/greymantle/barracks/`)
+
+Not part of the castle ward. A proposal for the garrison's quarters on **two
+whole 16 x 16 plots side by side** (everything above grade on the usable
+28 x 12 inside the 2-block lane), greymantle style (castlekit roles and
+Canvas, the light colourway). It re-purposes the stepped-terrace massing of
+the terrace bank concept, which the user rejected as a bank ("Those are cool
+but don't look like banks. The strongbox could be an armory or something
+though."); the armory and smithy already make and store the weapons, so the
+summit block is the garrison's own kit room. Sizes are carried from that
+concept or are ESTIMATES, except the plot rules (see
+`scenes/greymantle/barracks/README.md` and the tagged constants in
+`barracks_kit.py`).
+
+| Item | Value |
+|---|---|
+| Frame | plot frame x 0..31, z 0..15 from the west plot's north-west corner; gravel lane in the 2-block border, usable x 2..29, z 2..13; walking level Y 93, the mess hall Y 94 a step up |
+| Massing | battered deepslate-brick base x 2..29, z 2..13 (Y 93..95); tier 1 x 3..28, z 3..12 to Y 101, crenellated parapet Y 102..103; tier 2 x 7..24, z 4..12, Y 102..107, parapet Y 108..109; kit block x 10..21, z 5..12, deepslate walls two thick, iron bands Y 109 and 112, iron corner straps, lid Y 113..114, watch parapet Y 115..116 |
+| Exterior | arrow slits (1 wide, andesite lintels) front, back and west end; diorite portal with a red banner either side; red banners on the kit block; standing banners on the terraces and the watch platform |
+| Mess hall (Y 94) | guard post inside the door (armour stand, duty roster lectern, arrows, screen) and a weapon rack of frames; two long spruce tables x 15..24 at z 6 and 9 with dark-oak benches both sides, candles, bread and drink in frames; hearth in the east end (two campfires, hood, flue to a chimney on terrace 1); cook's corner on the west wall (crafting table, two smokers, cauldron, barrels); flight A along the back |
+| Bunk tier (Y 102) | sergeant's room x 8..11 (bed and footlocker, desk with a map and orders, muster book, bookshelves); bunk room x 13..23: ten red beds in two rows (heads to the front and back walls), a footlocker chest at each foot, keepsakes in frames, barrels, an armour stand; flight B on a solid spine between them |
+| Kit room (Y 108) | antechamber with the kit register; lever-locked kit door (two iron doors either side of an iron pier, lever on the antechamber side, button inside); three armour stands with shields over them, a weapon rack of item frames over chests of arrows, fletching table, grindstone, anvil, a fourth stand |
+| Terraces and watch | terrace 1 (Y 102) at each end: hay-bale archery butts (west), the chimney (east); terrace 2 (Y 108); external stairs from 1 to 2 at each end; a ladder on the kit block's east face to the watch platform (Y 115) through a gap in its parapet |
+| Site | not chosen yet; 3D files in the plot frame, paste corner = the west plot's north-west corner X, Y 92, Z |
+| Files | renders `out/barracks_*.png`, `out/barracks/barracks.litematic`, `.nbt`, `_viewer.html`, placement note; 3451 blocks incl. the pad and lane (36 item frames and 6 armour stands placed by hand) |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are

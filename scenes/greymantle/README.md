@@ -98,6 +98,16 @@ files (where it has them) in its own frame:
   corners, and the apiary shed, a small stone-brick lean-to whose roof is
   tall at the front
   (`apiary/`, a proposal; no site chosen yet).
+- **Barracks**: the garrison's quarters on **two 16 x 16 plots side by side**
+  (usable 28 x 12): the stepped-terrace massing of the terrace bank concept
+  made military, with crenellated parapets, arrow slits and red garrison
+  banners. A mess hall with an entry guard post, two long tables with
+  benches, a hearth and a cook's corner; a bunk tier with the sergeant's room
+  and ten beds, each with a footlocker chest; on top, the garrison's own kit
+  room (armour stands, a weapon rack, grindstone and anvil) behind a
+  lever-locked iron door, its lid a crenellated watch platform; terraces with
+  external stairs as the drill ground (`barracks/`, a proposal; sizes
+  estimates except the plot rules).
 - **Mini gate between wards**: ward 1's east curtain kept as the wall between
   ward 1 and a new ward 2, pierced by a small gate on a plot seam, so the
   4-wide lane runs straight through (`mini-gate/`, a proposal). Form A
