@@ -16,14 +16,20 @@ There are three forms:
 | Form | What it is | Passage | Blocks |
 |---|---|---|---|
 | **A: seam-tower conversion** | The east seam tower (as built) becomes the gate | 2 wide x 4 high | 15 taken out, 8 placed into air, 31 replaced (of 257) |
-| **B: gate tower** | A new 8 x 4 two-storey gate block in the curtain band, on a seam with no tower | 4 wide x 4 high | 329 above the ground; on the wall as built: take out 51, place 229 |
-| **B2: wall gate** | A plain arched passage through the curtain, nothing built up | 4 wide x 4 high | take out 48, place 48 |
+| **B: gate tower** | A new 8 x 4 two-storey gate block in the curtain band, on a seam with no tower | 4 wide x 4 high | 329 above the ground; on the wall as built: take out 106, place 258 |
+| **B2: wall gate** | A plain arched passage through the curtain, nothing built up | 4 wide x 4 high | take out 62, place 53 |
 
 All three have a 4-high passage. The arch's springers fill the outer blocks of
 the top row, so a rider on a horse has 3 clear rows, as in the gatehouse. All
 three keep the wall walk continuous at g + 6. None of them leaves a passage cell
 dark enough for mobs to spawn: the lowest block light in a passage is 9 (A) or
 8 (B, B2), and mobs need 0.
+
+The wall as built is ward 1's curtain with the **buttressed** field face it
+has had since #104 (a corbelled parapet, stepped buttresses every 8 standing on
+the plot seams, and a battered cobblestone plinth, 1 to 2 blocks out on the
+ward-2 side). Every form is drawn on that wall, and its block counts include
+the texture it takes out.
 
 Scenes: `mini_gate.py` renders every view and `mini_gate_export.py` writes the
 3D files. The builders are in `mini_gate_kit.py` (every size is a named
@@ -102,13 +108,23 @@ conversion. A 2-wide passage takes a rider on a horse, in single file. For a 4-w
   more above the pad pass over a lane.
 - A banner pair over each arch. Light colourway (diorite ring) to contrast
   with the dark seam tower next to it.
+- The curtain stops at the tower's ends, so the tower's ward-2 face is plain,
+  like the seam towers': the buttressed field face (plinth, the buttress on
+  the seam and the corbelled parapet) is not carried across its 8 columns.
+  That is most of the 106 blocks it takes out of the wall as built.
 
 ## B2: a wall gate
 
 The plainest form. A 4 x 4 arched passage cut through the 4-thick curtain
 with the same arch, teeth, portcullis row, fence gates and torches. The curtain
 keeps 2 solid rows over the passage (y 4..5), so the walk, the merlons and the
-railing run over it unchanged. 48 wall blocks come out and 48 blocks go in.
+railing run over it unchanged. In front of the passage the curtain's
+buttressed field face is taken out below the corbelled parapet: the battered
+plinth across the passage, and the buttress that stands on the seam (the
+buttresses fall every 8 from the seams, so every seam has one). The lane's
+gravel is laid where they stood, and the corbels over the arch stay. 62 blocks
+come out (48 wall blocks and 14 of the field face) and 53 go in (5 of them the
+lane's gravel).
 
 ## Rules it follows (and where it bends them)
 
@@ -131,7 +147,8 @@ railing run over it unchanged. 48 wall blocks come out and 48 blocks go in.
 - **The old outer face becomes an inner face.** Ward 1's field face is now
   ward 2's side of the wall. Its parapet merlons, which face ward 2, stay. The
   wall still divides the wards, and they are the same profile as a curtain seen
-  from outside. The railing stays on the ward-1 side.
+  from outside. So do the buttresses, the corbels and the battered plinth of
+  the buttressed field face. The railing stays on the ward-1 side.
 
 ## Estimates and open questions
 

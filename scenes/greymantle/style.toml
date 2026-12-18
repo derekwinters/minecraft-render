@@ -770,7 +770,7 @@ exports = [
 [[module.variants]]
 id = "wall-gate"
 title = "B2: wall gate"
-summary = "The plainest form: a 4-wide x 4-high arched passage through the 4-thick curtain, nothing built up; the walk crosses on the curtain's 2 solid rows (48 blocks out, 48 in)."
+summary = "The plainest form: a 4-wide x 4-high arched passage through the 4-thick curtain, nothing built up; the walk crosses on the curtain's 2 solid rows, the buttressed field face (plinth and seam buttress) taken out in front of it (62 blocks out, 53 in)."
 outputs = [
   { glob = "out/mini_gate_b2_iso_ward2.png", caption = "B2 from ward 2 (east)" },
   { glob = "out/mini_gate_b2_iso_ward1.png", caption = "B2 from inside ward 1" },

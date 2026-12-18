@@ -126,7 +126,8 @@ class TestMiniGate(unittest.TestCase):
         before, after, info = B2
         removed, added, changed = K.diff(before, after)
         pu0, pu1, d0, d1 = info['passage']
-        cols = {K.ward_xz(WD, u, d) for u in range(pu0 - 1, pu1 + 2) for d in range(d0 - 1, d1 + 2)}
+        cols = {K.ward_xz(WD, u, d) for u in range(pu0 - 1, pu1 + 2)
+                for d in range(d0 - K.FACE_OUT, d1 + 2)}        # + the field-face texture
         for q in removed | added | changed:
             self.assertIn((q[0], q[2]), cols)
             self.assertLess(q[1], WD.g + WD.style.p.wall_walk)  # the walk itself untouched

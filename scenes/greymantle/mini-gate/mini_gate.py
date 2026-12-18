@@ -303,7 +303,7 @@ def form_b2(wd):
                  lane=K.lane_through(w, wd, info), walk=K.walk_continuous(w, wd, pu0 - 6, pu1 + 6))
     p, pt = info['pts'], K.side_pt(wd)
     note = (f'Passage {K.B_PASS_W} wide x {K.PASS_H} high through the 4-thick curtain ({lo} clear), '
-            f'{removed} wall blocks cut, {placed} placed; the walk crosses on the curtain; '
+            f'{removed} blocks cut (wall and field face), {placed} placed; the walk crosses on the curtain; '
             f'min block light {light}; shown on the east curtain, seam {K.GATE_SEAM}')
     title = 'Mini gate B2: a wall gate (nothing built up)'
     out = [
