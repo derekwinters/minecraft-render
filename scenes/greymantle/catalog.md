@@ -987,7 +987,9 @@ front corners, and shrank the hive shelter to the hives and the walk round
 them; the latest ("Keep the building. Just reduce the hive count by a few.")
 kept that building and cut the hives to 2 x 6, narrowing it to match; the
 next ("Move x4z4 to x5z4 ... I wanted to see the whole behive moved one block
-over") moved the whole building one block east; every
+over") moved the whole building one block east; the next ("Shrink the small
+back shed 1 block shorter", "4 high instead of 5 at the front") lowered the
+apiary shed one block; every
 other size is an ESTIMATE (see
 `scenes/greymantle/apiary/README.md` and the tagged constants in `apiary.py`).
 
@@ -1000,9 +1002,9 @@ other size is an ESTIMATE (see
 | Fence and gate | spruce fence on the front (z 2) and sides (x 2, 13), back line z 11 from x 13 to x 7; the west side and the back line stop against the lean-to's west and east walls (it is not fenced round); spruce gate x 7, z 2 between lantern posts x 6, 8; a third lantern post on the back-right corner (13, 11); fenced yard 12 x 10 |
 | Walk round the outside | the gravel lane, all round the plot, past the fence and the lean-to's outer walls |
 | Planting | tall flowers: lilac (3, 3), peony (12, 3), rose bush (12, 10), peony in the back bed (13, 13); flowering azaleas at x 6 and 8 inside the gate; every other free grass cell a flower, two of a kind: all twelve kinds inside the fence (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower), and a back bed outside it beside the lean-to (x 7..13, z 12..13); 45 short flowers |
-| Apiary shed (lean-to) | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front facing the yard, spruce stair roof tall at the front: y 5 over the open front (z 11, 5 clear) falling to y 3 over the back wall (z 13); water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
+| Apiary shed (lean-to) | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front facing the yard, spruce stair roof tall at the front: y 4 over the open front (z 11, 4 clear; USER: "Shrink the small back shed 1 block shorter", "4 high instead of 5 at the front") falling to y 2 over the back wall (z 13, 2 high); water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
 | Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, entrance on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
-| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 535 blocks incl. the ground |
+| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 526 blocks incl. the ground |
 
 ## Not in this round
 

@@ -191,6 +191,18 @@ class TestApiary(unittest.TestCase):
         self.assertEqual(K.LEANTO, (2, 6, 11, 13), 'the shed keeps its size and spot (USER)')
         front, back = K.leanto_roof_y(z0), K.leanto_roof_y(z1)
         self.assertGreater(front, back, 'the lean-to roof is tall at the front (USER)')
+        self.assertEqual([K.leanto_roof_y(z) for z in range(z0, z1 + 1)], [4, 3, 2],
+                         'USER: "4 high instead of 5 at the front"')
+        self.assertEqual(K.LEANTO_FRONT_H, 4)
+        for x in range(x0, x1 + 1):                      # nothing of the shed above its roof
+            for z in range(z0, z1 + 1):
+                for y in range(K.leanto_roof_y(z) + 1, 6):
+                    self.assertIsNone(name(x, y, z), (x, y, z))
+        for x in (x0, x1):                               # side walls stop under the roof
+            for z in range(z0, z1 + 1):
+                self.assertIn('stone_bricks', name(x, K.leanto_roof_y(z) - 1, z), (x, z))
+        self.assertEqual(name(x0 + 2, K.LEANTO_BACK_H, z1 - 1), 'lantern', 'hanging lantern under the roof')
+        self.assertEqual(name(x0 + 3, 1, z1 - 1), 'barrel', 'stacked barrel still fits')
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
                 b = W.get(x, K.leanto_roof_y(z), z)

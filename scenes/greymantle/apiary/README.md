@@ -95,6 +95,16 @@ over."
     (x 13). The gate path (x 7) and the path along z 10 still join the
     walks at x 7.
 
+Sixth review (Dec 2026), the user: "Shrink the small back shed 1 block
+shorter" and, asked whether height or length: "4 high instead of 5 at the
+front".
+
+11. The **apiary shed is one block lower** (`LEANTO_BACK_H = 2`, USER):
+    roof y 4 over the open front (z 11, 4 clear rows), y 3 at z 12, y 2
+    over the back wall (z 13), its walls lowered to match. Same footprint,
+    same slope, the same fittings in the same places (the stacked barrels
+    and the hanging lantern, now at y 2, still fit). Nothing else changes.
+
 In the drawings the hive shelter is labelled the **honeycomb building** and
 the lean-to the **apiary shed**, the user's names.
 
@@ -163,11 +173,11 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
   in the back bed; none stands on a walk. Two flowering azaleas flank the
   gate path (x 6 and 8, z 3).
 - **Beekeeper's lean-to** (the "apiary shed"; back-left corner, x 2..6,
-  z 11..13, unchanged): stone-brick back and side walls on a cobblestone
+  z 11..13, unchanged; one block lower since the sixth review): stone-brick back and side walls on a cobblestone
   row, standing on the usable edge, an open front, and a spruce stair roof
-  **tall at the front** (user's: the first proposal's roof flipped): y 5
-  over the open front (z 11, 5 clear rows) falling one row per block to y 3
-  over the back wall (z 13; the back wall is 3 high, y 0..2, and the side
+  **tall at the front** (user's: the first proposal's roof flipped): y 4
+  over the open front (z 11, 4 clear rows) falling one row per block to y 2
+  over the back wall (z 13; the back wall is 2 high, y 0..1, and the side
   walls step up toward the front under the roof). Inside: a water cauldron,
   a chest (glass bottles, shears), two barrels (honeycomb, honey bottles), a
   honey block on display, a spruce-stair bench and a hanging lantern.
@@ -215,10 +225,11 @@ unchanged.
 - **Tall flowers**: the yard's back-left corner (3, 10) stays low so the
   lean-to's honey block shows from the front; the fourth tall flower stands
   in the back bed instead.
-- **Lean-to heights**: the flip mirrors the first proposal's heights (y 3
-  and y 5), so the open front keeps 5 clear rows and the back wall drops to
-  3 high; the stacked barrels and the hanging lantern still fit under the
-  roof.
+- **Lean-to heights**: the flip mirrored the first proposal's heights (y 3
+  and y 5); the user then lowered the whole shed one block ("4 high instead
+  of 5 at the front"): roof y 4 at the front, y 2 over the back wall, which
+  is 2 high. The stacked barrels (y 0..1, under the y 3 row) and the
+  hanging lantern (y 2 at z 12) still fit under the roof, unchanged.
 - **Roof**: the style's deepslate tiles (as the main buildings), not spruce;
   the lean-to keeps the spruce stair roof of the style's small sheds (as the
   watch tower's shed).
@@ -262,7 +273,7 @@ unchanged.
 | PATH_FRONT, PATH_BACK_Z | x 7, z 0..5; z 10, x 4..7 (joined at x 7, z 9) | ESTIMATE |
 | LEANTO | x 2..6, z 11..13 | ESTIMATE (kept: USER "Keep the shed the same") |
 | LEANTO_SLOPE | rises to the open front (-z) | USER ("tall part in the front ... just flip the roof") |
-| LEANTO_BACK_H, LEANTO_DEPTH, LEANTO_FRONT_H | 3 (back wall y 0..2, roof y 3); 2; 5 (roof y 5 at the front) | ESTIMATE, COUNT |
+| LEANTO_BACK_H, LEANTO_DEPTH, LEANTO_FRONT_H | 2 (back wall y 0..1, roof y 2); 2; 4 (roof y 4 at the front) | USER ("Shrink the small back shed 1 block shorter"; "4 high instead of 5 at the front"), COUNT |
 | YARD, BACK_BED | x 3..12, z 3..10 (inside the fence); x 7..13, z 12..13 | COUNT |
 | TALL_FLOWERS, AZALEAS | (3, 3), (12, 3), (12, 10), (13, 13); (6, 3), (8, 3) | ESTIMATE |
 | FLOWERS, CLUMP | twelve kinds; 2 cells a kind | ESTIMATE |
@@ -279,7 +290,7 @@ colour.
 - `apiary_iso_rear.png`: from the back-right: the back hive row and the
   lean-to;
 - `apiary_front.png`: front elevation with a height ruler;
-- `apiary_plan.png`: plan cut at y 2: hives, the walk round them (a blue
+- `apiary_plan.png`: plan cut at y 2 (the shed's back roof row, y 2, shows): hives, the walk round them (a blue
   dashed ring), the fence and gate meeting the lean-to, flower beds (drawn
   flat), paths, lean-to;
 - `apiary_section.png`: section through a middle hive column (x 7) of both rows,
@@ -293,7 +304,7 @@ colour.
 `out/apiary_3d/`: `apiary.litematic`, `apiary.nbt`, `apiary.obj` and
 `apiary.mtl`, `apiary_viewer.html` (a self-contained browser viewer with a
 layer slider) and `apiary_placement.txt` (the paste corner and how to place
-it). 535 blocks, box 16 x 9 x 16, in the plot frame: paste corner = the plot's
+it). 526 blocks, box 16 x 9 x 16, in the plot frame: paste corner = the plot's
 north-west corner X, Y 92, Z once a site is chosen (see Site).
 
 `python -m unittest scenes/greymantle/apiary/test_apiary.py` checks the hive

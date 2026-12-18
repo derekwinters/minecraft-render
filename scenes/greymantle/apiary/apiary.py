@@ -165,10 +165,11 @@ LEANTO = (U0, 6, LEANTO_Z0, U1)   # ESTIMATE (kept, USER correction: "Keep the s
 LEANTO_SLOPE = '-z'     # USER (review and correction: "slant the other way, tall part in the
                         # front ... just flip the roof"): the roof rises to the open front
                         # (z 11) and falls to the back wall (z 13)
-LEANTO_BACK_H = 3       # ESTIMATE: 3 clear rows under the back (low) edge of the roof, the
-                        # first proposal's front height mirrored; back wall y 0..2
+LEANTO_BACK_H = 2       # USER ("Shrink the small back shed 1 block shorter"; asked height or
+                        # length: "4 high instead of 5 at the front"): the whole shed one block
+                        # lower, 2 clear rows under the back (low) edge of the roof; back wall y 0..1
 LEANTO_DEPTH = LEANTO[3] - LEANTO[2]    # COUNT: 2, the roof rises one row per block forward
-LEANTO_FRONT_H = LEANTO_BACK_H + LEANTO_DEPTH   # COUNT: 5 clear rows under the front edge
+LEANTO_FRONT_H = LEANTO_BACK_H + LEANTO_DEPTH   # COUNT: 4 clear rows under the front edge (USER: 4 high)
 LEANTO_ROOF = 'timber_stairs'   # ESTIMATE: spruce stair roof (the style's small-shed roof, as
                         # the watch tower's shed)
 
@@ -208,8 +209,8 @@ ISO_YAW = 38            # ESTIMATE (view only)
 ISO_PITCH = 28          # ESTIMATE (view only): a little steeper than the towers, to see the beds
 SECTION_X = MID         # COUNT (view only): the section keeps x >= 7, cut through a middle
                         # hive column of both rows, seen from the left (west)
-PLAN_CUT = LEANTO_BACK_H - 1    # COUNT (view only): the plan is cut at y 2, under the lean-to
-                        # roof and the shelter beams (the hive tops show)
+PLAN_CUT = 2            # COUNT (view only): the plan is cut at y 2, under the shelter beams
+                        # (the hive tops show); the lean-to's back roof row (y 2) shows over its back wall
 ROSE = {'-z': 'N', '+x': 'E', '+z': 'S', '-x': 'W'}   # the gate faces north (as the export)
 
 
@@ -355,8 +356,8 @@ def leanto(c):
 
 
 def leanto_roof_y(z):
-    """The lean-to roof's stair row over z (COUNT): y 5 at the open front
-    (z 11), one lower per block, y 3 over the back wall (z 13)."""
+    """The lean-to roof's stair row over z (COUNT): y 4 at the open front
+    (z 11), one lower per block, y 2 over the back wall (z 13)."""
     return LEANTO_BACK_H + (LEANTO[3] - z)
 
 
@@ -482,7 +483,7 @@ def main():
              L('Flowering azaleas at the entrance', (AZALEAS[0][0] + 0.5, 0.8, AZALEAS[0][1]), 'left'),
              L('Lilac', (3.5, 1.5, 3.5), 'left'), L('Peony', (12.5, 1.5, 3.5), 'right'),
              L(f'Apiary shed behind (x {lx0}..{lx1}): its roof, y={leanto_roof_y(lz0)} at the front, mostly behind the gable',
-               (lx0 + 0.5, leanto_roof_y(lz0) - 1.5, lz0), 'left')]
+               (lx0 + 0.5, leanto_roof_y(lz0) + 0.5, lz0), 'left')]
     render(w, ortho('front'), f'{OUT}/apiary_front.png', style=s, scale=SCALE_FRONT,
            clip={'y': (-1, None)}, ruler=True, grid=True,
            ruler_vtitle='height above ground', title='Apiary: front elevation (north, the entrance side)',
