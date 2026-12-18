@@ -91,7 +91,7 @@ files (where it has them) in its own frame:
   rubble-stone shop range (7 x 5) with the cleric's bed beside the brewing
   stand, and a walled herb bed (`apothecary/`, a proposal, the dark
   colourway; sizes estimates except the plot rules).
-- **Bank**, in four concepts (`bank/`, a proposal, the light colourway; sizes
+- **Bank**, in two sizes (`bank/`, a proposal, the light colourway; sizes
   estimates except the plot rules): high-value items in a vault on the top
   floor behind a redstone-locked iron door, storage and the counting room
   below it, villager tellers at a trading desk in the banking hall. The
@@ -99,13 +99,7 @@ files (where it has them) in its own frame:
   towers, a two-column portico, two tellers); the **large bank** on **two
   whole plots side by side** (32 x 16, usable 28 x 12: 5 x 5 corner towers
   to Y 126, a six-column colonnade, six tellers, a spiral stair tower, an
-  attic strongroom with the beacon over the vault); the **rotunda bank** on
-  **one plot** (round, no towers: a plinth storey, a drum and a corbelled
-  upper drum under a stepped dome to Y 121, a circular counter with four
-  tellers round a central pier, the vault in the windowless upper drum); the
-  **terrace bank** on **two plots side by side** (a stepped pyramid, no
-  towers: two tiers with roof terraces and external stairs, a long counter
-  with four tellers, the vault in an iron-banded strongbox on top, Y 115).
+  attic strongroom with the beacon over the vault).
 - **Apiary**: a beekeeper's yard on one plot: twelve beehives (two rows of
   six) on carpets over lit campfires under a small open timber honeycomb
   building with a double-sided tile gable and a walk all round the hives,

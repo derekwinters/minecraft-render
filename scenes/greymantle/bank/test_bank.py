@@ -1,13 +1,10 @@
-"""Bank checks, for all four concepts: everything above grade on the usable
-area (the small and rotunda banks on one 16 x 16 plot's 12 x 12, the large
-and terrace banks on two whole plots side by side, 28 x 12), the lane border
-clear; a player walks from the lane up the steps, round the hall, to the
-trading desk and each teller, up to the storage and counting room, through
-the redstone-locked vault door (lever thrown) and into the vault (the large
-bank also: the stair tower, the tower stores, the guard room and the attic
-strongroom; the terrace bank both terraces at both ends), stairs only, no
-jumping; the rotunda is round and symmetric with a dome that only narrows,
-the terrace bank steps in at every tier; every tread
+"""Bank checks, for both sizes: everything above grade on the usable area
+(the small bank on one 16 x 16 plot's 12 x 12, the large bank on two whole
+plots side by side, 28 x 12), the lane border clear; a player walks from the
+lane up the steps, round the hall, to the trading desk, up to the storage
+and counting room, through the redstone-locked vault door (lever thrown) and
+into the vault (the large bank also: the stair tower, the tower stores, the
+guard room and the attic strongroom), stairs only, no jumping; every tread
 rises one with 3 clear rows over it; the vault door is two iron doors either
 side of an iron-block pier, the lever on its outside face, a button inside;
 the vault is the top floor, above the storage; every villager teller stands
@@ -27,28 +24,12 @@ sys.path.insert(0, HERE)
 import bank_common as B                              # noqa: E402
 import bank_small_kit as S                           # noqa: E402
 import bank_large_kit as LG                          # noqa: E402
-import bank_rotunda_kit as RO                        # noqa: E402
-import bank_terrace_kit as TE                        # noqa: E402
 from blockrender.states import Mapper, ENTITIES      # noqa: E402
 
 SMALL = S.build()
 LARGE = LG.build()
-ROTUNDA = RO.build()
-TERRACE = TE.build()
 BASE = ('iron_block', 'gold_block', 'diamond_block', 'emerald_block', 'netherite_block')
 JOBS = ('lectern', 'smithing_table', 'blast_furnace', 'grindstone', 'brewing_stand', 'cartography_table')
-
-
-def vault_level(k):
-    return getattr(k, 'VAULT_LEVEL', k.F2)
-
-
-def store_level(k):
-    return getattr(k, 'STORE_LEVEL', k.F1)
-
-
-def top(w):
-    return max(p[1] for p in w.blocks)
 
 
 def cells(w, name):
@@ -95,7 +76,7 @@ class BankChecks:
                 self.assertLessEqual(abs(l1 - l0), 1)
                 if l1 > l0:                               # up only onto a stair
                     self.assertTrue(self.W.get(x1, l0, z1).name.endswith('_stairs'), (x1, l0, z1))
-        self.assertEqual(routes['vault'][-1][1], vault_level(self.K))
+        self.assertEqual(routes['vault'][-1][1], self.K.F2)
 
     def test_vault_route_passes_the_iron_doors(self):
         doors = {(x, z) for x, _, z in self.INFO['door']['doors']}
@@ -126,16 +107,15 @@ class BankChecks:
         self.assertEqual(len(cells(self.W, 'lever')), 1)
 
     def test_vault_on_the_top_floor_above_storage(self):
-        vault, store = vault_level(self.K), store_level(self.K)
-        self.assertEqual(self.INFO['door']['pier'][1], vault)
-        self.assertGreater(vault, store)
+        self.assertEqual(self.INFO['door']['pier'][1], self.K.F2)
+        self.assertGreater(self.K.F2, self.K.F1)
         precious = ('diamond_block', 'emerald_block', 'netherite_block', 'ancient_debris', 'beacon')
         for name in precious:
             ys = [y for _, y, _ in cells(self.W, name)]
             self.assertTrue(ys, name)
-            self.assertTrue(all(y >= vault for y in ys), name)   # high-value only on the vault floor or above
+            self.assertTrue(all(y >= self.K.F2 for y in ys), name)   # high-value only on the vault floor or above
         chests = [y for _, y, _ in cells(self.W, 'chest')]
-        self.assertTrue(any(y == store for y in chests))       # lesser valuables on the storage floor below
+        self.assertTrue(any(y == self.K.F1 for y in chests))       # lesser valuables on the storage floor below
         for x, y, z in cells(self.W, 'beacon'):
             self.assertIn(self.W.get(x, y - 1, z).name, BASE)   # a beacon stands on a beacon-base block
 
@@ -207,77 +187,5 @@ class TestLargeBank(BankChecks, unittest.TestCase):
         self.assertEqual(len(self.W.blocks), 6422)                      # the accepted design, block for block
 
 
-
-class TestRotundaBank(BankChecks, unittest.TestCase):
-    K = RO
-    BUILT = ROTUNDA
-    ROUTES = ('hall', 'trading desk', 'teller 1', 'teller 2', 'teller 3', 'teller 4', 'display cases',
-              'first floor', 'counting room', 'storage', 'antechamber', 'vault')
-
-    def test_one_plot(self):
-        self.assertEqual(RO.PLOT, 16)
-        self.assertEqual(RO.USABLE, (2, 13))
-
-    def test_round_and_symmetric(self):
-        cols = {(x, z) for x, y, z in self.W.blocks if y >= B.GROUND}
-        self.assertEqual(cols, RO.circle(RO.D_PLINTH))                  # a round footprint, 12 across
-        for x, z in cols:                                               # symmetric about both axes
-            self.assertIn((2 * RO.CX - 1 - x, z), cols)
-            self.assertIn((x, 2 * RO.CZ - 1 - z), cols)
-        for corner in ((2, 2), (13, 2), (2, 13), (13, 13)):             # the usable square's corners stay empty
-            self.assertNotIn(corner, cols)
-
-    def test_drum_steps_in_and_out(self):
-        def width(y):
-            xs = [x for x, yy, _ in self.W.blocks if yy == y]
-            return max(xs) - min(xs) + 1
-        self.assertEqual(width(RO.F0 + 2), RO.D_PLINTH)
-        self.assertEqual(width(RO.F1 + 2), RO.D_DRUM)
-        self.assertEqual(width(RO.F2 + 2), RO.D_UPPER)
-
-    def test_stepped_dome_and_no_merlons(self):
-        self.assertEqual(top(self.W), RO.TOP)
-        widths = []
-        for y in range(RO.DOME_Y, RO.TOP + 1):
-            xs = [x for x, yy, _ in self.W.blocks if yy == y]
-            widths.append(max(xs) - min(xs) + 1)
-        self.assertEqual(widths, sorted(widths, reverse=True))          # the dome only narrows upward
-        self.assertEqual(widths[-1], 2)                                 # to the 2 x 2 cap
-
-    def test_pier_carries_every_floor(self):
-        for x, z in RO.pier_cells():
-            for y in range(B.GROUND, RO.F2):
-                self.assertIsNotNone(self.W.get(x, y, z), (x, y, z))
-
-
-class TestTerraceBank(BankChecks, unittest.TestCase):
-    K = TE
-    BUILT = TERRACE
-    ROUTES = ('hall', 'trading desk', 'teller 1', 'teller 2', 'teller 3', 'teller 4', 'display cases',
-              'tier 2', 'counting room', 'storage', 'terrace 1 west', 'terrace 1 east', 'terrace 2 west',
-              'terrace 2 east', 'antechamber', 'vault')
-
-    def test_two_whole_plots_side_by_side(self):
-        self.assertEqual((TE.SITE_X, TE.SITE_Z), (32, 16))
-        self.assertEqual((TE.USABLE_X, TE.USABLE_Z), ((2, 29), (2, 13)))   # 28 x 12, no seam inside
-
-    def test_stepped_silhouette(self):
-        def width(y):
-            xs = [x for x, yy, _ in self.W.blocks if yy == y]
-            return max(xs) - min(xs) + 1
-        w = [width(TE.F0 + 2), width(TE.F1 + 2), width(TE.F2 + 2)]
-        self.assertEqual(w, sorted(set(w), reverse=True))               # every tier narrower than the one below
-        self.assertEqual(top(self.W), TE.LID_TOP)                       # the strongbox lid is the top: no towers
-
-    def test_terraces_reachable(self):
-        walk = self.INFO['walk']
-        for side in ('west', 'east'):
-            self.assertEqual(walk[f'terrace 1 {side}'][-1][1], TE.F1)
-            self.assertEqual(walk[f'terrace 2 {side}'][-1][1], TE.F2)
-
-    def test_strongbox_walls_two_thick(self):
-        x0, x1, z0, z1 = TE.VAULT
-        for y in range(TE.F2, TE.LID):
-            for x in range(x0 + 2, x1 - 1):
-                for z in (z1, z1 - 1):                                  # the back wall, two thick
-                    self.assertIsNotNone(self.W.get(x, y, z), (x, y, z))
+if __name__ == '__main__':
+    unittest.main()

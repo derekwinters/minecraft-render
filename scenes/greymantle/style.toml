@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small, large, rotunda and terrace concepts), the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -679,16 +679,13 @@ exports = [
 ]
 readme = "apothecary/README.md"
 
-# The bank, in four concepts: high-value items in a redstone-locked vault on the top
-# floor, lesser valuables and the counting room below it, villager tellers at a trading
-# desk in the banking hall. The small bank stands on ONE 16 x 16 plot (usable 12 x 12);
-# the large bank on TWO whole plots side by side (32 x 16, usable 28 x 12, no seam
-# inside); the rotunda bank on ONE plot (round, domed, no towers); the terrace bank on
-# TWO plots side by side (a stepped pyramid with the strongbox on top). bank.py renders
-# every view of the small and large banks; bank_concepts.py every view of the rotunda
-# and terrace banks and the four-bank comparison (listed with the terrace bank);
-# export_bank.py writes the 3D files of all four in the plot frame. Sizes are estimates
-# except the plot rules.
+# The bank, in two sizes: high-value items in a redstone-locked vault on the top floor,
+# lesser valuables and the counting room below it, villager tellers at a trading desk in
+# the banking hall. The small bank stands on ONE 16 x 16 plot (usable 12 x 12); the large
+# bank on TWO whole plots side by side (32 x 16, usable 28 x 12, no seam inside). bank.py
+# renders every view of both (the side-by-side comparison is listed with the large
+# bank); export_bank.py writes the 3D files of both in the plot frame. Sizes are
+# estimates except the plot rules.
 [[module]]
 id = "bank-small"
 title = "Bank (small, one plot)"
@@ -723,6 +720,7 @@ scene = ["bank/bank.py", "bank/export_bank.py"]
 outputs = [
   { glob = "out/bank_large_iso_front.png", caption = "On its two plots from the front (front-right): the colonnade, the four corner towers, the attic strongroom" },
   { glob = "out/bank_large_iso_rear.png", caption = "From the back (back-left): the buttresses, the stair tower, the attic" },
+  { glob = "out/bank_small_vs_large.png", caption = "The small bank (left, one plot) and the large bank (right, two plots) side by side at the same scale" },
   { glob = "out/bank_large_front.png", caption = "Front elevation across both plots, in-game Y" },
   { glob = "out/bank_large_plan_ground.png", caption = "Ground plan of both plots: the colonnade and steps, the banking hall, the six-teller trading desk, the display cases, the spiral stair tower" },
   { glob = "out/bank_large_plan_first.png", caption = "First-floor plan: the counting room, the storage rows and chest island, the tower stores" },
@@ -740,59 +738,6 @@ exports = [
   "out/bank/bank_large/bank_large.nbt",
   "out/bank/bank_large/bank_large_viewer.html",
   "out/bank/bank_large/bank_large_placement.txt",
-]
-readme = "bank/README.md"
-
-[[module]]
-id = "bank-rotunda"
-title = "Bank (rotunda concept, one plot)"
-summary = "A round, domed bank on one 16 x 16 plot, everything above grade on the usable 12 x 12, with no towers and no merlons: a deepslate-brick plinth storey 12 across, a sloped weathering and a diorite string course, a stone drum 10 across lit by eight tall barred slits, a corbel table carrying the windowless upper drum 12 across again (blind deepslate slits), and a stepped deepslate-tile dome to a diorite cap at Y 121. A 2 x 2 pier in the middle carries every floor. The round hall (Y 94) is a ring walk round a circular counter: four villager tellers (librarian, toolsmith, cartographer, weaponsmith) each beside its job block behind a teller window and lintel rail, display cases in the ring. Two curved flights climb round the inside of the wall: to the ring floor (Y 102), with the counting room and storage round the pier, then to the upper drum (Y 108): an antechamber and, behind a deepslate cross wall and a redstone-locked iron door, the vault: bullion two high round the curved wall, netherite and ancient debris, shulker boxes and an ender chest, a beacon on its 3 x 3 base, a nether star case and elytra and a totem in frames."
-scene = ["bank/bank_concepts.py", "bank/export_bank.py"]
-outputs = [
-  { glob = "out/bank_rotunda_iso_front.png", caption = "On its one plot from the front (front-right): the deep portal in the plinth storey, the weathering, the drum and its slits, the corbelled upper drum, the stepped dome" },
-  { glob = "out/bank_rotunda_iso_rear.png", caption = "From the back (back-left): the round silhouette, the blind slits of the vault drum, the corners of the 12 x 12 left as grass" },
-  { glob = "out/bank_rotunda_front.png", caption = "Front elevation across the whole plot, in-game Y: plinth, drum, upper drum, dome" },
-  { glob = "out/bank_rotunda_plan_ground.png", caption = "Ground plan (Y 94): the portal, the ring walk, the circular counter round the pier with four villager tellers, the display cases, flight A" },
-  { glob = "out/bank_rotunda_plan_first.png", caption = "Ring floor (Y 102): the counting room table and ledger, storage chests under barrels, shulker boxes, both flights" },
-  { glob = "out/bank_rotunda_plan_vault.png", caption = "Vault plan (Y 108): the antechamber at the head of flight B, the redstone-locked door in the cross wall, bullion, the beacon, the display case" },
-  { glob = "out/bank_rotunda_cutaway_ground.png", caption = "The round hall in 3D: the four tellers in their windows round the pier, the items in frames on the counter, the cases" },
-  { glob = "out/bank_rotunda_cutaway_first.png", caption = "The ring floor in 3D: the counting room and the storage round the pier" },
-  { glob = "out/bank_rotunda_cutaway_vault.png", caption = "The vault in 3D from the front-left: the iron doors and pier with the lever, bullion, the beacon, items in frames" },
-  { glob = "out/bank_rotunda_section.png", caption = "Section at z 8 through the pier, the vault door and the beacon: hall, ring floor, vault, dome" },
-]
-hero = "bank_rotunda_iso_front.png"
-exports = [
-  "out/bank/bank_rotunda/bank_rotunda.litematic",
-  "out/bank/bank_rotunda/bank_rotunda.nbt",
-  "out/bank/bank_rotunda/bank_rotunda_viewer.html",
-  "out/bank/bank_rotunda/bank_rotunda_placement.txt",
-]
-readme = "bank/README.md"
-
-[[module]]
-id = "bank-terrace"
-title = "Bank (terrace concept, two plots)"
-summary = "A stepped pyramid bank on two whole 16 x 16 plots side by side (32 x 16, everything above grade on the usable 28 x 12), with no towers and no colonnade: a battered deepslate-brick base, tier 1 (26 x 10) holding the trading hall, tier 2 (18 x 9) set back to leave terrace 1 at each end, and on top the iron-banded deepslate strongbox (12 x 8, walls two thick, lid to Y 115) with terrace 2 round it, every terrace behind a sloped parapet and reached by an external stair. The trading hall (Y 94) has a long counter with four villager tellers (librarian, toolsmith, armourer, cleric) each beside its job block behind a teller window and lintel rail, and display cases along the front wall. Flight A runs along the back to tier 2 (Y 102): the counting room (table, ledger, shelves) and the storage (chests under barrels, a chest island, shulker boxes, iron and copper blocks). Flight B climbs a solid spine to the strongbox (Y 108): an antechamber and, behind a redstone-locked iron door, the vault: bullion two high, netherite and ancient debris, shulker boxes and an ender chest, a beacon on its 3 x 3 base, elytra and a totem in frames."
-scene = ["bank/bank_concepts.py", "bank/export_bank.py"]
-outputs = [
-  { glob = "out/bank_terrace_iso_front.png", caption = "On its two plots from the front (front-right): the battered base, the two tiers and their terraces, the external stair, the iron-banded strongbox" },
-  { glob = "out/bank_terrace_iso_rear.png", caption = "From the back (back-left): the sheer back, the west terraces and their stair, the strongbox lid" },
-  { glob = "out/bank_compared.png", caption = "All four banks side by side at the same scale: A small (one plot), C rotunda (one plot), B large (two plots), D terrace (two plots)" },
-  { glob = "out/bank_terrace_front.png", caption = "Front elevation across both plots, in-game Y: base, tier 1, tier 2, strongbox" },
-  { glob = "out/bank_terrace_plan_ground.png", caption = "Ground plan (Y 94): the portal, the trading hall, the long counter with four villager tellers, the display cases, flight A" },
-  { glob = "out/bank_terrace_plan_first.png", caption = "Tier 2 and terrace 1 (Y 102): the counting room, the storage, flight B, the terrace doors and external stairs" },
-  { glob = "out/bank_terrace_plan_vault.png", caption = "The summit (Y 108): terrace 2, the antechamber, the redstone-locked vault door, bullion and the beacon" },
-  { glob = "out/bank_terrace_cutaway_ground.png", caption = "The trading hall in 3D: the four tellers behind the long counter, the items in frames, the cases" },
-  { glob = "out/bank_terrace_cutaway_first.png", caption = "Tier 2 in 3D: the counting room and the storage, terrace 1 at each end" },
-  { glob = "out/bank_terrace_cutaway_vault.png", caption = "The strongbox in 3D: the iron doors and pier with the lever, bullion, the beacon, items in frames" },
-  { glob = "out/bank_terrace_section.png", caption = "Section at x 14 through the vault door and the three tiers" },
-]
-hero = "bank_terrace_iso_front.png"
-exports = [
-  "out/bank/bank_terrace/bank_terrace.litematic",
-  "out/bank/bank_terrace/bank_terrace.nbt",
-  "out/bank/bank_terrace/bank_terrace_viewer.html",
-  "out/bank/bank_terrace/bank_terrace_placement.txt",
 ]
 readme = "bank/README.md"
 

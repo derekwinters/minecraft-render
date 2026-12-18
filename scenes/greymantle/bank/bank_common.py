@@ -1,6 +1,5 @@
-"""Bank: what every bank concept shares (role palette, plot frame, vault
-door, display helpers, box helpers, the walk check and the stair checks).
-The small and large banks and the rotunda and terrace concepts all use them.
+"""Bank: what the small and the large bank share (role palette, plot frame,
+vault door, display helpers, the walk check and the stair checks).
 
 Style-specific code for the bank module only; nothing in castlekit changes.
 
@@ -48,7 +47,6 @@ ROLE_OVERRIDES = {      # ESTIMATE: the bank's own roles on top of the greymantl
     'door': 'dark_oak_door', 'vault_door': 'iron_door', 'vault_pier': 'iron_block', 'lever': 'lever',
     'button': 'stone_button', 'bars': 'iron_bars', 'lantern': 'lantern', 'chain': 'chain',
     'case_glass': 'glass', 'banner': 'blue_banner', 'pad': 'grass_block', 'lane': 'gravel', 'path': 'dirt_path',
-    'ladder': 'ladder', 'copper_store': 'copper_block', 'post': 'stone_brick_wall', 'pave_line': 'polished_diorite',
 }
 
 
@@ -93,17 +91,6 @@ def vault_door(c, pier, y, wall, outside, along='x'):
     c.put(*lever, 'lever', wall=inside)            # the lever's plate on the pier (on the lever cell's inside side)
     c.put(*button, 'button', facing=outside)       # button facing = the side of its cell the pier is on
     return dict(doors=[at(pier - 1, 0), at(pier + 1, 0)], pier=at(pier, 0), lever=lever, button=button)
-
-
-STEP = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
-
-
-def box_ring(x0, x1, z0, z1):
-    return {(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1) if x in (x0, x1) or z in (z0, z1)}
-
-
-def box_cells(x0, x1, z0, z1):
-    return {(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
 
 
 # ---------------------------------------------------------------- walk check

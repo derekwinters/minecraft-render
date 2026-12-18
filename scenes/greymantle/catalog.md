@@ -1019,7 +1019,7 @@ is from the issue.
 
 ### Bank (`scenes/greymantle/bank/`)
 
-Not part of the castle. A proposal for a bank in four concepts, greymantle style
+Not part of the castle. A proposal for a bank in two sizes, greymantle style
 (castlekit roles, Canvas and parts, the light colourway): "high value items in
 some type of secure vault maybe higher up. Lesser valuables and storage below
 it" and, for the bigger bank, "a big imposing structure. Strong looking ...
@@ -1043,29 +1043,7 @@ constants in `bank_small_kit.py` and `bank_large_kit.py`).
 | Files | renders `out/bank_small_*.png`, `out/bank/bank_small/` (`.litematic`, `.nbt`, viewer, placement); box 16 x 27 x 16, 2247 blocks incl. the pad and lane (plus 2 villagers, 21 item frames) | renders `out/bank_large_*.png`, `out/bank/bank_large/`; box 32 x 35 x 16, 6337 blocks (plus 6 villagers, 77 item frames, 2 armour stands) |
 | Paste corner | plot corner X, Y 92, plot corner Z | west plot corner X, Y 92, plot corner Z |
 
-Two more concepts were asked for before choosing ("I don't want to accept
-them without seeing two other concepts first", USER); a first pair (a tower
-bank and a courtyard bank) was dropped as too close to the first two. C, the
-rotunda bank on one plot, is round and domed; D, the terrace bank on two
-plots side by side, is a stepped pyramid. Neither has a tower, a merlon or a
-column. Both keep the brief's stacking: hall, then storage and counting room,
-then the vault at the top. Constants in `bank_rotunda_kit.py` and
-`bank_terrace_kit.py`.
-
-| Item | Rotunda bank (C, one plot) | Terrace bank (D, two plots) |
-|---|---|---|
-| Plot | x, z 0..15; usable x, z 2..13; every circle centred on x, z 8 | x 0..31, z 0..15; usable x 2..29, z 2..13; no seam inside |
-| Massing | plinth storey 12 across (Y 93..99), weathering Y 100, diorite string course Y 101, drum 10 across (Y 100..106, eight slits), corbel table Y 106, upper drum 12 across (Y 107..113, blind slits), stepped dome rings 12, 10, 10, 8, 6, 4, 2 (Y 114..120), cap Y 121; pier x, z 7..8 | battered base x 2..29, z 2..13 (Y 93..95); tier 1 x 3..28, z 3..12 (parapet Y 102..103); tier 2 x 7..24, z 4..12 (parapet Y 108..109); strongbox x 10..21, z 5..12, walls two thick, iron bands Y 109 and 112, lid to Y 115 |
-| Front | deep portal x 6..9 at z 2 (step Y 93), double door x 7..8 at z 3 | portal between diorite jambs x 14 and 17, double door x 15..16 at z 3 |
-| Ground floor | Y 94: ring walk round a circular counter 6 across; 4 tellers (lectern, smithing table, cartography table, grindstone) facing out; 4 display cases in the ring | Y 94: hall 24 x 8; long counter x 14..26 (counter z 9, tellers z 10, screen z 11); 4 tellers (lectern, smithing table, blast furnace, brewing stand); 6 display cases at z 4 |
-| First floor | Y 102: counting room (table x 7..8, z 5, ledger (5, 5), shelves), storage chests under barrels round the pier, shulker boxes | Y 102: counting room x 8..11 (table, ledger, shelves), storage x 13..23 (back row, chest island, shulker boxes, iron and copper); terrace 1 at each end with doors at x 7 and 24, z 5 |
-| Vault | Y 108, five rows high: antechamber x < 6, cross wall x 6; bullion round the curved wall, netherite, debris, shulker boxes, ender chest, beacon (9, 8) on a 3 x 3 base, nether star case, frames | Y 108, five rows high: antechamber x 12..13, cross wall x 14; vault x 15..19, z 7..10: bullion, netherite, debris, chest, ender chest, shulker box, beacon (17, 9) on a 3 x 3 base, frames; terrace 2 outside |
-| Stair | flight A 8 treads round the back (hall to F1), flight B 6 treads up the west side (F1 to the vault floor) | flight A 8 treads along the back (x 4..11, z 11), flight B 6 treads on a solid spine (x 12..13); external stairs x 6 and 25, z 11 to 6, terrace 1 to terrace 2 |
-| Vault door | the same, in the cross wall x 6 (pier z 8) | the same, in the cross wall x 14 (pier z 8) |
-| Files | renders `out/bank_rotunda_*.png`, `out/bank/bank_rotunda/`; box 16 x 30 x 16, 1907 blocks (plus 4 villagers, 23 item frames) | renders `out/bank_terrace_*.png`, `out/bank/bank_terrace/`; box 32 x 24 x 16, 3516 blocks (plus 4 villagers, 32 item frames) |
-| Paste corner | plot corner X, Y 92, plot corner Z | west plot corner X, Y 92, plot corner Z |
-
-The comparison of all four at the same scale (A, C, B, D) is `out/bank_compared.png`.
+The comparison at the same scale is `out/bank_small_vs_large.png`.
 
 ### Apiary (`scenes/greymantle/apiary/`)
 
