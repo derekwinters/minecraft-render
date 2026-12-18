@@ -12,10 +12,11 @@ for every pixel measurement and its conversion to blocks).
 Tower massing (every face the same): two-block corner pilasters running from
 the ground to the belfry, the 7-wide panel between them set back 1 and closed
 at the top by a stepped pointed arch, an inner pointed recess set back one
-more with the quatrefoil and twin lancets, and a plinth flush with the
-pilasters. On top, a 3 x 3 corner turret over each corner that overhangs the
-shaft by 1 on both axes and hangs a stepped corbel 3 rows down the pilaster;
-the belfry walls between the turrets are flush with the pilasters. Deepslate
+more with the quatrefoil, twin lancets and the column of stair-pair slits,
+and a plinth flush with the pilasters. On top, a 3 x 3 corner turret over
+each corner that overhangs the shaft by 1 on both axes and hangs a stepped
+corbel 3 rows down the pilaster; the belfry walls between the turrets are
+flush with the pilasters. Deepslate
 brick eaves, a spire on every corner turret, a 7 x 7 central storey with
 turrets and spires in its corners and the tallest spire in the middle.
 
@@ -56,8 +57,13 @@ RECESS_U = (2, 8)       # COUNT: the panel between the pilasters, 7 wide (75 px)
 RECESS_Y0 = 4           # ESTIMATE: the panel starts on the plinth
 ARCH_SPRING = 23        # ESTIMATE: top of the straight jambs (arch springs at 472 px -> 24.4)
 #                         the pointed head steps in 1 a row: y 24 (5 wide), 25 (3), 26 (1); apex at 440 px -> 27.4
-INNER_U = (3, 7)        # ESTIMATE: inner recess, one in from the panel edges (the 1-block arch ring), set back 1 more
-INNER_SPRING = 22       # ESTIMATE: one row under the outer arch: head y 23 (3 wide) and 24 (1)
+INNER_U = (3, 8)        # ESTIMATE / USER: inner recess set back 1 more, from 1 in from the panel's left edge (the
+#                         1-block arch ring) right across to the pilaster's reveal, so it holds the slit column too
+#                         (USER: "The half width, stair-windows, should be inset with the other, tall windows. as
+#                         part if the inset wall."; the picture shows the inset wall running from a thin frame step
+#                         on the left to the dark reveal on the right, the slits on it). 6 wide, so it is
+#                         asymmetric: the frame step shows on the left only
+INNER_SPRING = 22       # ESTIMATE: one row under the outer arch: head y 23 (4 wide, x 4-7) and 24 (2, x 5-6)
 LANCET_U = (4, 6)       # COUNT: two 1-wide lancets with a 1-block mullion
 LANCET_Y = (8, 17)      # ESTIMATE: 535-645 px -> 8.4-18.6 with the pointed tips, 10 tall
 QUATREFOIL_Y = 20       # ESTIMATE: bottom row (469-512 px -> 20.7-24.7)
@@ -65,15 +71,17 @@ QUATREFOIL_ROWS = (1, 3, 3, 1)  # COUNT: row widths bottom to top: 3 wide (33 px
 QUATREFOIL_STAIRS = True        # USER: "stairs in the corners not blocks": the stone cells beside the 1-wide
 #                                 arms are stairs turned away from the opening, so its outline steps in half
 #                                 blocks (3 -> 2 -> 1 wide over 1 row, 46-41 px in the picture)
-PUTLOG_U = 8            # COUNT: one column of small holes inside the arch's right edge (222 px)
+PUTLOG_U = 8            # COUNT: one column of small holes inside the arch's right edge (222 px), in the inset
+#                         wall (USER, see INNER_U)
 PUTLOG_H = 2            # USER: "The small windows on the front fender are 2 blocks high not a single block"
 PUTLOG_STAIRS = True    # USER: "These are actually stairs. One on the bottom and an upside down one on the top,
 #                         to make a skinny half-block window." Each 1 x 2 cell is an upright stone stair under
 #                         an upside-down one, both with the tall back toward the pilaster (+u), so a slit half a
 #                         block wide stays open from the bottom cell's middle to the top cell's middle on the
 #                         arch side (COUNT: 3-4 px slits at 221-224 px with stone on their right up to the
-#                         pilaster's reveal at 231 px); the cell behind the stairs is open (air), so the
-#                         slit reads dark from its depth
+#                         pilaster's reveal at 231 px). The stairs sit in the inset wall's plane (2 back), so
+#                         the slit reads dark from its depth; the cell behind them is the next face's inset
+#                         wall, so it stays solid (the slit's back is 3 in from the pilaster face, as before)
 PUTLOG_Y = (6, 9, 12, 15, 18, 21)    # COUNT/ESTIMATE: bottom row of each hole. 6 holes (COUNT), 13-14 px tall with
 #                                      14-16 px between them (28-29 px pitch), spanning 494-650 px -> y 8.0-22.4.
 #                                      2 tall with a 1-row gap (3-row pitch) is the tightest fit that keeps them
@@ -366,15 +374,13 @@ def build_tower(w, ox, oz, P, doors=()):
         for y0 in PUTLOG_Y:
             for k, y in enumerate(range(y0, y0 + PUTLOG_H)):
                 if PUTLOG_STAIRS:
-                    # tall backs toward the pilaster (+u): bottom cell upright, top cell
-                    # upside down, leaving the half-block slit on the arch side; the
-                    # cell behind is open (the side wall closes it 1 further in)
-                    put(PUTLOG_U, y, PANEL_SET, P['wall_stairs'], facing=face_dir(ox, oz, face, 1),
+                    # in the inset wall: tall backs toward the pilaster (+u), bottom cell
+                    # upright, top cell upside down, leaving the half-block slit on the
+                    # arch side; behind it the next face's inset wall closes it
+                    put(PUTLOG_U, y, back, P['wall_stairs'], facing=face_dir(ox, oz, face, 1),
                         half='bottom' if k == 0 else 'top')
-                    rm(PUTLOG_U, y, PANEL_SET + 1)
                 else:
-                    rm(PUTLOG_U, y, PANEL_SET)
-                    rm(PUTLOG_U, y, PANEL_SET + 1)
+                    rm(PUTLOG_U, y, back)
         # stepped corbels under the corner turrets, hanging down the pilasters
         for u, y, low in turret_corbel_cells():
             if low:
@@ -470,8 +476,8 @@ def build_tower(w, ox, oz, P, doors=()):
                  for yy in (WALL_TOP + 1, WALL_TOP + 2)]                 # room's corner column
         for c in cells:
             w.remove(*c)
-        # close any open cell in the wall beside the passage (the slit pocket
-        # behind the stair pair), so no window sees out through the doorway
+        # close any open cell in the wall beside the passage, so no window
+        # sees out through the doorway
         for x, yy, z in cells:
             for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
                 inside = ox + sw <= nx <= x1 - sw and oz + sw <= nz <= z1 - sw

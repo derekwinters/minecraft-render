@@ -10,10 +10,11 @@ correction there changes both modules.
 - Stone walls with stone brick trim, deepslate brick roofs and spires (USER).
 - The same on all four faces: 2-block corner pilasters from the ground to the
   turrets; between them the plinth with four openings and the panel set back
-  1 under a stepped pointed arch; inside it a second recess with the
-  quatrefoil (stone stairs in its corners, USER), twin 10-tall lancets and
-  a column of six small slit windows, each a stone stair under an
-  upside-down one, leaving a slit half a block wide and a block tall (USER); 3 x 3 corner turrets on stepped
+  1 under a stepped pointed arch; inside it a second recess, the inset
+  wall (x 3-8), with the quatrefoil (stone stairs in its corners, USER),
+  twin 10-tall lancets and, on the same wall (USER), a column of six small
+  slit windows, each a stone stair under an upside-down one, leaving a
+  slit half a block wide and a block tall (USER); 3 x 3 corner turrets on stepped
   corbels hanging 3 rows; three lit slits between the turrets; a 7 x 7
   central storey on the roof with two open windows a face, 1 wide and 2
   tall (y 36-37, USER); nine spires, each one round cone to a single peak

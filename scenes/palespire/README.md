@@ -4,8 +4,8 @@ The *palespire* style is a stone gothic castle look, built from one reference
 picture the user supplied: two tall square towers joined by a lower,
 crenellated curtain wall. Each tower shaft has a 2-block pilaster on every
 corner, running from the ground to the belfry; between them the panel is set
-back and closed by a stepped pointed arch, with a quatrefoil and two tall
-lancets in a second, deeper recess. On top, a 3 x 3 turret over each corner
+back and closed by a stepped pointed arch, with a quatrefoil, two tall
+lancets and a column of small slit windows in a second, deeper recess. On top, a 3 x 3 turret over each corner
 overhangs the shaft and hangs a stepped corbel down the pilaster; the belfry
 walls between the turrets carry yellow-lit slits. Deepslate brick eaves, a
 spire on every corner turret, a smaller central storey with turrets and
@@ -98,12 +98,12 @@ is now 54 tall with a 28-row shaft.
 | `PLINTH_H` | 4 (y 0-3), flush with the pilasters | ESTIMATE | plinth top at 688 px: 48 px = 4.4 rows; its lit top band shows it stands in front of the panel |
 | `PLINTH_HOLE_U`, `PLINTH_HOLE_Y` | x 2, 4, 6, 8; y 0-2; open through the 3-thick wall (x 4 and 6 into the room under the first floor, x 2 and 8 end against the side walls) | COUNT / ESTIMATE | 4 openings 10 px wide at 167, 190, 211, 232 px (2-block pitch); 700-732 px tall = 3 rows |
 | `ARCH_SPRING`, apex | jambs to y 23, pointed head y 24-26 | ESTIMATE | the stepped arch line turns at 472 px (24.4) and peaks at 440 px (27.4); it steps 1 across per 1 up (3 blocks over 32 px) |
-| `INNER_U`, `INNER_SPRING` | x 3-7, jambs to y 22, head y 23-24 | ESTIMATE | the dark arch line is 1 block in from the panel edge; modelled as a second recess 1 deeper |
+| `INNER_U`, `INNER_SPRING` | x 3-8 (6 wide), jambs to y 22, head y 23 (x 4-7) and 24 (x 5-6) | ESTIMATE / USER | on the left the dark arch line is 1 block in from the panel edge; on the right the inset wall runs to the pilaster's dark reveal with the slit windows on it (USER: "as part if the inset wall"); modelled as a second recess 1 deeper |
 | `LANCET_U`, `LANCET_Y` | x 4 and 6, y 8-17 (10 tall) | COUNT / ESTIMATE | two 11 px wide lancets with a mullion; 535-645 px = 8.4-18.6 (the top includes the pointed tips) |
 | `QUATREFOIL_Y`, `QUATREFOIL_ROWS` | y 20-23, rows 1-3-3-1 | COUNT / ESTIMATE | 33 px wide, arms 11 px; 469-512 px = 20.7-24.7 |
 | `QUATREFOIL_STAIRS` | the four cells beside the 1-wide arms are stone stairs, open quarter toward the opening | USER | the outline steps in half blocks: 3, 2 and 1 wide (33, 22 and 11 px) |
-| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 8; each a 1 x 2 cell; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | COUNT / USER / ESTIMATE | 6 small windows inside the arch's right edge (222 px), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart |
-| `PUTLOG_STAIRS` | each cell an upright stone stair under an upside-down one, tall backs toward the pilaster: a slit half a block wide on the arch side, from the bottom cell's middle to the top cell's | USER | the slits are 3-4 px wide (221-224 px), stone on their right up to the pilaster's reveal (231 px) |
+| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 8; each a 1 x 2 cell; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | COUNT / USER / ESTIMATE | 6 small windows in the inset wall inside the arch's right edge (222 px), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart |
+| `PUTLOG_STAIRS` | each cell an upright stone stair under an upside-down one, in the inset wall's plane (2 back), tall backs toward the pilaster: a slit half a block wide on the arch side, from the bottom cell's middle to the top cell's | USER | the slits are 3-4 px wide (221-224 px), stone on their right up to the pilaster's reveal (231 px) |
 | `BELFRY_Y0` | 28 (shaft y 0-27) | ESTIMATE | the corner turrets' undersides at 425 px = 28.8 |
 | `TURRET_W` | 3 | COUNT | turret faces 35 px (145-180) and 32 px (250-282) |
 | `TURRET_OUT` | 1 on both axes (turrets span 13) | ESTIMATE | belfry front 137 px = 12.7 blocks; the right turret's side shows 8.5 px in front of the belfry wall, 1 block on a receding face |
@@ -129,10 +129,9 @@ is now 54 tall with a 28-row shaft.
 | `PIER_CORE` | a solid 3 x 3 stone pier up the middle of each tower room (y 0-26) and of the central storey (y 34-37), and a solid column in each room corner | ESTIMATE | not visible; it keeps the open windows from showing daylight through the tower (see Decisions) |
 
 Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
-7692 blocks (no ground); one tower is 15 x 54 x 15 and 3219 blocks. (Opening
-the windows took out every tinted glass block; the piers and corner columns
-behind them added more stone than that, so both totals went up: from 7610
-and 3174.)
+7632 blocks (no ground); one tower is 15 x 54 x 15 and 3183 blocks. (Moving
+the slit windows into the inset wall took out the frame stone the inner
+recess now covers on the slit column: from 7692 and 3219.)
 
 ## Decisions
 
@@ -143,6 +142,16 @@ and 3174.)
   outermost part of the shaft.
 - The panel between the pilasters is set back 1 and the inner recess 1 more,
   so the walls are 3 thick at the pilasters and 1 thick behind the windows.
+- Inset wall (USER: "The half width, stair-windows, should be inset with the
+  other, tall windows. as part if the inset wall.", pinned on the slit
+  column): the inner recess runs from x 3 to x 8, so the lancets, the
+  quatrefoil and the column of slit windows are all on one wall plane, 2
+  back from the pilaster face. As in the picture it is asymmetric: on the
+  left a 1-block step of the outer panel (the stone brick frame) shows
+  beside it, on the right the inset wall meets the pilaster's reveal, 2
+  deep. Its pointed head steps in 1 a row on both sides from the 6-wide
+  jambs: y 23 x 4-7, y 24 x 5-6 (a 2-wide apex, one row under the outer
+  arch's y 24 row, x 3-7, so the frame still rings it).
 - The belfry walls between the turrets are flush with the pilasters; only the
   turrets overhang (1 on both axes).
 - All four tower faces are the same; on the faces that meet the curtain wall
@@ -159,18 +168,21 @@ and 3174.)
 - Slit windows (USER: "These are actually stairs. One on the bottom and an
   upside down one on the top, to make a skinny half-block window", pinned on
   the column of small windows): each 1 x 2 cell is a stone stair under an
-  upside-down stone stair, in the wall plane, both with their tall backs
+  upside-down stone stair, in the inset wall's plane, both with their tall backs
   toward the pilaster beside them. The bottom stair's lower step and the top
   stair's upper step leave a slit half a block wide and one block tall (from
   the middle of the bottom cell to the middle of the top cell) on the side
   toward the arch's middle, as in the picture, where the 3-4 px slits sit
-  with stone on their right. The cell behind each stair pair is open; the
-  side wall closes it one block further in, so the slit is a pocket that
-  reads dark from its depth (the column sits over the side wall, so it cannot
+  with stone on their right. Since the stairs moved into the inset wall
+  (USER, above), the cell behind each stair pair is the next face's inset
+  wall, so it stays solid: the slit is a notch 3 blocks in from the pilaster
+  face (the same depth as the back of the earlier open pocket) and reads
+  dark from that depth (the column sits over the side wall, so it cannot
   reach the room). Every face is built the same way, so each slit sits on its
-  column's arch side seen from outside. On the face with the doorway onto the
-  curtain walk, the pocket beside the doorway is filled, so that slit does
-  not look out through the doorway.
+  column's arch side seen from outside. On the left tower's front face the
+  slit at y 18-19 backs onto the doorway passage to the curtain walk: it
+  looks into the dim passage, not out (the passage turns along the face, and
+  the stone beyond the slit at the same depth is solid).
 - Central storey windows (USER: "These should be two blocks high", pinned on
   the tower front elevation): the two windows on each face of the 7 x 7
   storey are 1 wide and 2 tall, y 36-37, in the same columns (x 4 and 6).
@@ -182,9 +194,8 @@ and 3174.)
   "Deepslate roof is fine."): every tinted glass block is gone. The lancets,
   the quatrefoil, the plinth openings, the central storey's windows, the
   central turrets' slits and the openings in the tallest spire's body are
-  open (air), and so is the cell behind each small slit. The roofs, eaves and
-  spires stay deepslate brick, and the belfry and turret slits stay lit
-  yellow glass. Nothing deepslate is left below the eaves (y 33); above them
+  open (air). The roofs, eaves and spires stay deepslate brick, and the
+  belfry and turret slits stay lit yellow glass. Nothing deepslate is left below the eaves (y 33); above them
   the only deepslate that is not a roof is the dark 3 x 3 foot of the tallest
   spire (y 39-40), kept as the picture shows it.
 - What a window looks into: the lancets and the quatrefoil go through the
