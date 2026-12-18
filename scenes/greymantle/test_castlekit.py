@@ -147,11 +147,12 @@ class TestLayers(unittest.TestCase):
         # every named curtain variant only adds texture on the field side:
         # the ward side of the field face, every tower and the gate stay as
         # built, nothing reaches more than 2 past a field face, and the ring's
-        # outer extents (the paste corner) do not move
+        # outer extents (the paste corner) do not move; against the spec as
+        # written (the plain wall), not the ward file's own variant
         from check_identity import RING_IDS
         wd = Ward('v10_ward')
         rx0, rx1, rz0, rz1 = wd.ring
-        w0, o0, _, _ = wd.build(ids=RING_IDS, curtain=True)
+        w0, o0, _, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': None})
         ext = lambda w: [f(p[i] for p in w.blocks) for i in range(3) for f in (min, max)]  # noqa
         names = wd.curtain_spec().variants()
         self.assertEqual(names, ['banded', 'buttressed', 'corbelled', 'full'])
@@ -181,11 +182,22 @@ class TestLayers(unittest.TestCase):
                              ('stone_brick_stairs', facing, 'top'), pos)
 
     def test_curtain_default_and_bad_variant(self):
+        # the ward file picks the buttressed field face (USER, Dec 2026); a build
+        # without variants takes it, {'curtain': None} builds the spec as written,
+        # and a ward without a curtain "variant" (v10_vision) builds the plain wall
         from check_identity import RING_IDS
         wd = Ward('v10_ward')
+        self.assertEqual(wd.data['curtain']['variant'], 'buttressed')
+        self.assertEqual(wd.curtain_spec().variant, 'buttressed')
+        self.assertIsNone(wd.curtain_spec(None).variant)
         w0 = wd.build(ids=RING_IDS, curtain=True)[0]
-        w1 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': None})[0]
+        w1 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'buttressed'})[0]
+        w2 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': None})[0]
         self.assertEqual(w0.blocks, w1.blocks)
+        self.assertNotEqual(w0.blocks, w2.blocks)
+        self.assertEqual(wd.assemble()[0].blocks, wd.build(pads=True, curtain=True)[0].blocks)
+        wv = Ward('v10_vision')
+        self.assertIsNone(wv.curtain_spec().variant)
         with self.assertRaises(KeyError):
             wd.build(ids=[], curtain=True, variants={'curtain': 'no_such_variant'})
         from castlekit.forms import curtain_walk

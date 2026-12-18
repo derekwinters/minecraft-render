@@ -8,7 +8,7 @@ rendered as a close-up of the front wall.
     python scenes/greymantle/curtain_variants.py --only corbelled full
     python -m blockrender scenes/greymantle/curtain_variants.py
 
-Writes, for each variant (and the current wall as 'baseline'):
+Writes, for each variant (and the plain wall, no variant, as 'baseline'):
 
     out/curtain_variants/<variant>/ring_<variant>.litematic / .nbt /
         _viewer.html / _blocks.json / _placement.txt
@@ -20,10 +20,12 @@ Writes, for each variant (and the current wall as 'baseline'):
 and prints each variant's block count, world extents and the extra
 materials compared with the baseline. The variants are defined in
 buildings/curtain.json ("variants"); the features in
-castlekit/forms/curtain_walk.py (FEATURES). Everything here is a PROPOSAL
-except the baseline, which is the wall as built.
+castlekit/forms/curtain_walk.py (FEATURES). The baseline is the plain wall
+as first built; ward 1 (wards/v10_ward.json) builds 'buttressed' (USER,
+Dec 2026: Derek's choice); the others are PROPOSALS.
 """
 import argparse
+import json
 import os
 import sys
 
@@ -38,7 +40,9 @@ from castlekit import handed as H                            # noqa: E402
 from check_identity import RING_IDS                          # noqa: E402
 
 WARD = 'v10_ward'
-BASELINE = 'baseline'                       # the wall as built (no variant)
+BASELINE = 'baseline'                       # the plain wall (no variant, variants={'curtain': None})
+with open(os.path.join(HERE, 'wards', WARD + '.json')) as _f:
+    WARD_VARIANT = json.load(_f)['curtain'].get('variant')   # the one the ward builds (buttressed)
 VARIANTS = (BASELINE, 'corbelled', 'buttressed', 'banded', 'full')
 FORMATS = ('litematic', 'nbt', 'html', 'json')
 AUTHOR = 'modular-castle'
@@ -66,8 +70,9 @@ def build(wd, variant):
 
 def title_of(spec, variant):
     if variant == BASELINE:
-        return 'Baseline: the curtain as built'
-    return spec.data['variants'][variant].get('title', variant)
+        return 'Baseline: the plain wall (no variant)'
+    t = spec.data['variants'][variant].get('title', variant)
+    return f'{t} (ward 1)' if variant == WARD_VARIANT else t
 
 
 def export_variant(wd, variant, w, spec, quiet=True):
@@ -75,7 +80,7 @@ def export_variant(wd, variant, w, spec, quiet=True):
     name = f'ring_{variant}'
     feats = spec.form.features(spec.m) if hasattr(spec.form, 'features') else {}
     note = (f'Curtain ring, variant {variant!r}: {title_of(spec, variant)}. '
-            f'Features: {", ".join(sorted(feats)) or "none (as built)"}. {wd.summary()}. '
+            f'Features: {", ".join(sorted(feats)) or "none (the plain wall)"}. {wd.summary()}. '
             f'Curtain, gatehouse, seam and corner towers; no pads.')
     return export(w, os.path.join(EXPORT_DIR, variant, name), FORMATS, placement=pl, name=name,
                   author=AUTHOR, title=f'Curtain ring: {title_of(spec, variant)}', note=note,

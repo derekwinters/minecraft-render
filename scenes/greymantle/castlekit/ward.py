@@ -31,6 +31,15 @@ def changed(w, before):
     return {p for p, b in w.blocks.items() if before.get(p) is not b}
 
 
+FROM_WARD = object()   # variant argument: take the ward file's "variant" (the default)
+
+
+def _pick(variant, placed):
+    """The variant to build: the ward file's (`placed`) when `variant` is
+    FROM_WARD, else `variant` itself (None: the spec as written)."""
+    return placed if variant is FROM_WARD else variant
+
+
 class Building:
     """One building spec (buildings/<name>.json) resolved against a style."""
 
@@ -189,10 +198,12 @@ class Ward:
         i = 0 if side in ('front', 'back') else 2
         return self.grid_box[i] + seam * self.plot - self.ring[i]
 
-    def building(self, bid, form=None, variant=None):
+    def building(self, bid, form=None, variant=FROM_WARD):
+        """Building `bid`; variant (default: the placement's "variant" in the
+        ward file) picks a named variant of its spec, None the spec as written."""
         pl = self.placements[bid]
         b = Building(pl['spec'], self.style, form or pl.get('form'), pl.get('colourway'),
-                     variant or pl.get('variant'))
+                     _pick(variant, pl.get('variant')))
         if self.kind_of(bid) == 'plot':                # local cells under ring towers
             x0, _, z0, _ = self.module_box(bid)
             under = {(x, z) for a, b_, cc, d in self.tower_boxes()
@@ -244,12 +255,13 @@ class Ward:
         to the last piece that placed a block there (vision.Owner).
         variants: {id: variant name} picks a named variant of a building's
         spec for this build ('curtain' for the curtain), over any "variant"
-        in the ward file."""
+        in the ward file; {id: None} builds the spec as written (no variant)
+        even where the ward file names one."""
         forms = forms or {}
         variants = variants or {}
         ids = [p['id'] for p in self.data['buildings'] if ids is None or p['id'] in ids]
         w = World()
-        blds = {i: self.building(i, forms.get(i), variants.get(i)) for i in ids}
+        blds = {i: self.building(i, forms.get(i), variants.get(i, FROM_WARD)) for i in ids}
         cans = {i: self.canvas(w, i, blds[i]) for i in ids}
         boxes = {i: cans[i].box(*blds[i].footprint()) for i in ids}
         of, infos = {}, {}
@@ -266,7 +278,8 @@ class Ward:
             for pos in self._stubs(w, ids, boxes, stubs):
                 of[pos] = 'curtain'
         if curtain:
-            infos['curtain'] = track('curtain', self._curtain, w, variants.get('curtain'))
+            infos['curtain'] = track('curtain', self._curtain, w,
+                                     variants.get('curtain', FROM_WARD))
         for i in ids:
             b, c = blds[i], cans[i]
             kind = self.kind_of(i)
@@ -338,14 +351,14 @@ class Ward:
             out.append(self.canvas(World(), pl['id'], b).box(*b.footprint()))
         return out
 
-    def curtain_spec(self, variant=None):
-        """The curtain's Building; variant (else the ward's curtain "variant",
-        else none) picks a named variant of its spec."""
+    def curtain_spec(self, variant=FROM_WARD):
+        """The curtain's Building; variant (default: the ward's curtain
+        "variant") picks a named variant of its spec, None the spec as written."""
         cd = self.data['curtain']
         return Building(cd.get('spec', 'curtain'), self.style, None, cd.get('colourway'),
-                        variant or cd.get('variant'))
+                        _pick(variant, cd.get('variant')))
 
-    def _curtain(self, w, variant=None):
+    def _curtain(self, w, variant=FROM_WARD):
         p = self.style.p
         b = self.curtain_spec(variant)
         skip = self.ring_boxes()
