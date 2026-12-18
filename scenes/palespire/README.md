@@ -47,7 +47,7 @@ the roofs" (USER). Where the stone brick trim goes follows the picture.
 | `roof_slab` | deepslate brick slab (USER) | spare role for caps |
 | `roof_wall` | deepslate brick wall (USER) | the thin top of every spire |
 | `finial` | chain | the thin spike on every spire tip |
-| `window_dark` | tinted glass | quatrefoils, lancets, slits, plinth openings, small holes |
+| `window_dark` | tinted glass | quatrefoils, lancets, slits, plinth openings, the small windows |
 | `window_lit` | yellow stained glass | belfry and turret slits (light them from inside in game) |
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
@@ -102,7 +102,7 @@ is now 54 tall with a 28-row shaft.
 | `LANCET_U`, `LANCET_Y` | x 4 and 6, y 8-17 (10 tall) | COUNT / ESTIMATE | two 11 px wide lancets with a mullion; 535-645 px = 8.4-18.6 (the top includes the pointed tips) |
 | `QUATREFOIL_Y`, `QUATREFOIL_ROWS` | y 20-23, rows 1-3-3-1 | COUNT / ESTIMATE | 33 px wide, arms 11 px; 469-512 px = 20.7-24.7 |
 | `QUATREFOIL_STAIRS` | the four cells beside the 1-wide arms are stone stairs, open quarter toward the opening | USER | the outline steps in half blocks: 3, 2 and 1 wide (33, 22 and 11 px) |
-| `PUTLOG_U`, `PUTLOG_Y` | x 8, y 8, 11, 13, 16, 18, 21 | COUNT / ESTIMATE | 6 holes inside the arch's right edge (222 px), centres at 643, 614, 587, 558, 529, 500 px (2.6-block pitch) |
+| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 8; each 1 wide and 2 tall; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | COUNT / USER / ESTIMATE | 6 small windows inside the arch's right edge (222 px), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart |
 | `BELFRY_Y0` | 28 (shaft y 0-27) | ESTIMATE | the corner turrets' undersides at 425 px = 28.8 |
 | `TURRET_W` | 3 | COUNT | turret faces 35 px (145-180) and 32 px (250-282) |
 | `TURRET_OUT` | 1 on both axes (turrets span 13) | ESTIMATE | belfry front 137 px = 12.7 blocks; the right turret's side shows 8.5 px in front of the belfry wall, 1 block on a receding face |
@@ -145,6 +145,12 @@ Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
   leads from each tower onto the walk.
 - The picture shows the column of small holes only on the right side of the
   front face's arch; every face has one column on its right.
+- Small windows (USER: "The small windows on the front fender are 2 blocks
+  high not a single block"): the six holes in that column are 1 wide and 2
+  tall. The picture spaces them about 2.65 rows apart, which 2-tall windows
+  cannot keep, so they sit 3 rows apart with a 1-row gap (y 6-22): the top
+  one level with the quatrefoil's middle, the bottom one 1 row under the
+  lancets' foot, a row of panel left above and below the column.
 - Interiors are simple: plank floors at the plinth top and the walk, the
   belfry floor, a ladder up the back-left corner and a second ladder from the
   belfry to the roof deck. The reference shows only the outside.

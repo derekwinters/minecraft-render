@@ -65,8 +65,13 @@ QUATREFOIL_ROWS = (1, 3, 3, 1)  # COUNT: row widths bottom to top: 3 wide (33 px
 QUATREFOIL_STAIRS = True        # USER: "stairs in the corners not blocks": the stone cells beside the 1-wide
 #                                 arms are stairs turned away from the opening, so its outline steps in half
 #                                 blocks (3 -> 2 -> 1 wide over 1 row, 46-41 px in the picture)
-PUTLOG_U = 8            # COUNT: one column of small square holes inside the arch's right edge (222 px)
-PUTLOG_Y = (8, 11, 13, 16, 18, 21)   # COUNT/ESTIMATE: 6 holes, centres at 643-500 px (2.6-block pitch)
+PUTLOG_U = 8            # COUNT: one column of small holes inside the arch's right edge (222 px)
+PUTLOG_H = 2            # USER: "The small windows on the front fender are 2 blocks high not a single block"
+PUTLOG_Y = (6, 9, 12, 15, 18, 21)    # COUNT/ESTIMATE: bottom row of each hole. 6 holes (COUNT), 13-14 px tall with
+#                                      14-16 px between them (28-29 px pitch), spanning 494-650 px -> y 8.0-22.4.
+#                                      2 tall with a 1-row gap (3-row pitch) is the tightest fit that keeps them
+#                                      apart: y 6-7 ... 21-22, the top hole level with the quatrefoil's middle
+#                                      rows, one row of panel under the arch head
 
 # ------------------------------------------------------------------ belfry stage
 BELFRY_Y0 = 28          # ESTIMATE: underside of the corner turrets (425 px -> 28.8); the shaft is y 0..27
@@ -335,8 +340,9 @@ def build_tower(w, ox, oz, P, doors=()):
                 away = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(ux * side, uz * side)]
                 put(u, y, back, P['wall_stairs'], facing=away, half=half)
                 put(u, y, back + 1, P['window_dark'])
-        for y in PUTLOG_Y:
-            put(PUTLOG_U, y, PANEL_SET, P['window_dark'])
+        for y0 in PUTLOG_Y:
+            for y in range(y0, y0 + PUTLOG_H):
+                put(PUTLOG_U, y, PANEL_SET, P['window_dark'])
         # stepped corbels under the corner turrets, hanging down the pilasters
         for u, y, low in turret_corbel_cells():
             if low:
