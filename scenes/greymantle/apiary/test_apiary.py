@@ -5,7 +5,8 @@ the roof in front; the shelter roof is a symmetric double-sided gable (USER)
 over every hive, smaller than before (USER: "I want the building smaller")
 and narrower than at eight a row (USER: "Keep the building"; the same
 structure): no overhang past the end posts and no post on the walk; the
-cells freed by the two hives a row are flower beds; flowers fill the
+cells freed by the two hives a row are flower beds; the whole building sits one
+block east (USER: "Move x4z4 to x5z4"), hives x 6..11; flowers fill the
 yard; tall flowers have both halves; the lean-to keeps its spot (x 2..6,
 z 11..13) and fittings, with an open front and its roof higher at the front
 than the back (USER); the spruce fence is back (USER: "I liked the fence")
@@ -98,7 +99,7 @@ class TestApiary(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         for xs in rows.values():
             self.assertEqual(sorted(xs), list(range(xs[0], xs[0] + 6)))
-            self.assertEqual(sorted(xs), list(range(5, 11)), 'hives x 5..10, centred on x 7.5')
+            self.assertEqual(sorted(xs), list(range(6, 12)), 'hives x 6..11 (moved one east, USER)')
         (za, fa), (zb, fb) = sorted(rows)
         self.assertEqual((zb - za, fa, fb), (1, '-z', '+z'), 'back-to-back, facing outward')
         for p, b in W.items():
@@ -126,6 +127,18 @@ class TestApiary(unittest.TestCase):
                 self.assertEqual((a.get('facing'), b.get('facing')), ('+z', '-z'), 'two sides')
         self.assertEqual(K.RIDGE_Y, K.EAVE_Y + 2)
 
+    def test_building_moved_one_east(self):
+        # USER: "Move x4z4 to x5z4 ... the whole behive moved one block over"
+        self.assertEqual(K.HIVE_X0, 6)
+        self.assertEqual((K.POST_X, K.LOOP_END_X, K.LANTERN_XS), ((5, 12), (5, 12), (6, 11)))
+        self.assertEqual(name(5, 1, 4), 'spruce_log', 'the post from x4 z4 now at x5 z4')
+        self.assertNotEqual(name(4, 1, 4), 'spruce_log')
+        for z in range(K.POST_Z[0], K.POST_Z[1] + 1):   # the vacated column is flowers
+            self.assertIn(name(4, 0, z), K.FLOWERS, (4, z))
+        for x in K.LANTERN_XS:
+            for _, z in K.HIVE_ROWS:
+                self.assertEqual(name(x, K.RIDGE_Y - 1, z), 'lantern')
+
     def test_shelter_is_smaller(self):
         before = 12 * 6                                  # roof x 2..13, z 4..9 (6a49421)
         at_eight = 10 * 6                                # roof x 3..12, z 4..9 (85f2431)
@@ -134,13 +147,14 @@ class TestApiary(unittest.TestCase):
         self.assertLess(len(roof), before)
         self.assertLess(len(roof), at_eight)
         self.assertEqual(len(roof), 8 * 6)
-        self.assertEqual((K.ROOF_X, K.ROOF_Z), ((4, 11), (4, 9)))
+        self.assertEqual((K.ROOF_X, K.ROOF_Z), ((5, 12), (4, 9)))
         self.assertEqual(K.POST_X, (K.HIVE_XS[0] - 1, K.HIVE_XS[-1] + 1), 'posts beside the end hives')
         self.assertEqual(K.LOOP_END_X, K.POST_X, 'end walks in line with the posts')
         self.assertEqual((K.EAVE_Y, K.RIDGE_Y, K.BEAM_Y), (5, 7, 4), 'same heights')
-        for x in (K.ROOF_X[0] - 1, K.ROOF_X[1] + 1):     # freed cells between the posts and
-            for z in range(K.ROOF_Z[0], K.ROOF_Z[1] + 1):   # the side fences: flower beds
+        for x in range(K.FENCE_X[0] + 1, K.ROOF_X[0]):  # west of the building, inside the
+            for z in range(K.ROOF_Z[0], K.ROOF_Z[1] + 1):   # fence: flower beds (x 3..4)
                 self.assertIn(name(x, 0, z), K.FLOWERS, (x, z))
+        self.assertEqual(K.ROOF_X[1] + 1, K.FENCE_X[1], 'the east end runs beside the east fence')
         self.assertGreater(K.ROOF_X[0], K.U0)
         self.assertLess(K.ROOF_X[1], K.U1)
         self.assertEqual(K.ROOF_X, K.POST_X, 'no overhang past the end posts')

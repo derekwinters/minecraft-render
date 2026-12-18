@@ -82,6 +82,19 @@ review's design.)
    heights, beams, gable and lanterns. The two freed columns (x 3 and 12,
    between the building and the side fences) are flower beds.
 
+Fifth review (Dec 2026), the user: "Move x4z4 to x5z4", then "x4z4 is a
+position on apiary_plan. I wanted to see the whole behive moved one block
+over."
+
+10. The **whole honeycomb building moves one block east** (`HIVE_X0 = 6`,
+    USER; it was centred at x 5): hives x 6..11, posts x 5 and 12, roof
+    x 5..12, keeper's walks x 6..11, end walks x 5 and x 12, ridge
+    lanterns over the end hives (x 6, 11). Nothing else changes. The
+    vacated column x 4 (z 4..9) is flower bed like its neighbours; the
+    east end walk and posts (x 12) now run right beside the east fence
+    (x 13). The gate path (x 7) and the path along z 10 still join the
+    walks at x 7.
+
 In the drawings the hive shelter is labelled the **honeycomb building** and
 the lean-to the **apiary shed**, the user's names.
 
@@ -98,7 +111,7 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
 ## Design
 
 - **Hives** (user's stack; 2 x 6: user's): twelve beehives in two
-  back-to-back rows of six (x 5..10): the front row at z 6 faces north,
+  back-to-back rows of six (x 6..11): the front row at z 6 faces north,
   the back row at z 7 faces south, so every entrance faces outward toward
   the walk and the flower beds. Each column is a lit campfire on the
   walking level (y 0), a yellow carpet on the campfire (y 1) and the hive
@@ -108,18 +121,18 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
   walked into.
 - **Shelter** (the "honeycomb building"; double-sided tile gable and
   "smaller": user's): an open timber shelter just big enough for the hives
-  and the walk round them. Four posts at the corners, x 4 and 11 on the eave
+  and the walk round them. Four posts at the corners, x 5 and 12 on the eave
   lines z 4 and 9 (a stone-brick pier block, then spruce logs y 1..3), a
   dark oak beam ring at y 4 and a low double-sided deepslate-tile stair
-  gable with the ridge along the rows: x 4..11, z 4..9 (48 roof cells; 60
+  gable with the ridge along the rows: x 5..12, z 4..9 (48 roof cells; 60
   at eight hives a row), eaves at y 5 on the front and back beams, ridge rows z 6, 7 at y 7,
   one row up per block, no overhang, open sides and open gable ends. Four
-  lanterns hang under the ridge (x 5 and 10, over each row).
+  lanterns hang under the ridge (x 6 and 11, over the end hives of each row).
 - **Walk round the hives** (inside the fence): a 1-wide dirt-path ring
   under the shelter:
-  - front walk z 5, x 5..10 (6 clear rows under the roof);
-  - back walk z 8, x 5..10;
-  - west end x 4, z 5..8, and east end x 11, z 5..8, beside the end
+  - front walk z 5, x 6..11 (6 clear rows under the roof);
+  - back walk z 8, x 6..11;
+  - west end x 5, z 5..8, and east end x 12, z 5..8, beside the end
     hives under the open gable ends (4 clear rows under the end beams).
   No post stands on the ring; the posts are at its outer corners. The ring
   joins the gate path (x 7, z 0..4) and, at x 7, z 9, the path along z 10
@@ -132,8 +145,9 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
   and stands half out of the yard. A spruce fence gate at x 7, z 2, with
   lantern posts (fence 2 high, lantern on top) at x 6 and 8 in the fence
   line, and a third lantern post on the back-right corner (13, 11). With
-  six hives a row the building's end posts (x 4, 11) stand one flower-bed
-  cell in from the side fences.
+  the building moved one block east its west posts (x 5) stand two
+  flower-bed cells in from the west fence and its east posts and end walk
+  (x 12) right beside the east fence.
 - **Walk round the outside**: the gravel lane (2 wide) goes all the way
   round the plot, past the front fence and gate, both side fences, the back
   bed and the lean-to's west, back and east walls.
@@ -173,13 +187,14 @@ unchanged.
 ## Decisions
 
 - **Shelter size**: the building is the hives plus a walk cell at each end:
-  6 + 2 = 8 wide (x 4..11), centred on the gate path. The end walks run
-  right beside the end hives (x 4, 11) and the posts stand off them, at the
-  corners on the eave lines (z 4, 9). With six hives a row the posts no
-  longer touch the side fences: a one-cell flower bed (x 3, 12) lies
-  between. That is the smallest shelter that still covers the hives and
+  6 + 2 = 8 wide (x 5..12; centred on the gate path at x 4..11 until the
+  user moved it one block east). The end walks run
+  right beside the end hives (x 5, 12) and the posts stand off them, at the
+  corners on the eave lines (z 4, 9). West of the building a two-cell
+  flower bed (x 3..4) lies between the posts and the fence; the east posts
+  and end walk (x 12) stand beside the east fence (x 13). That is the smallest shelter that still covers the hives and
   the walk in front of each row; the roof lost its overhang (x 2..13 became
-  x 3..12, now x 4..11) and the posts and beams one row of height (beams y 4, was y 5);
+  x 3..12, then x 4..11, now x 5..12 after the move) and the posts and beams one row of height (beams y 4, was y 5);
   the eaves (y 5) and the ridge (y 7) keep their heights.
 - **Posts**: four, no middle posts (the beam ring carries the 8-block
   span), each still a stone-brick pier under spruce logs. Moving them to
@@ -232,15 +247,15 @@ unchanged.
 | SMOKE_REACH | 5 | RULE (Minecraft) |
 | CARPET | yellow carpet | ESTIMATE |
 | HIVE_ROW_N, HIVES_PER_ROW | 2, 6 (12 hives) | USER ("Maybe 2x8 honeycomb", then "Just reduce the hive count by a few") |
-| HIVE_X0, HIVE_XS | x 5; x 5..10 (centred on x 7.5) | COUNT |
+| HIVE_X0, HIVE_XS | x 6; x 6..11 (one block east of centred) | USER ("Move x4z4 to x5z4 ... the whole behive moved one block over"); COUNT |
 | HIVE_ROWS | z 6 facing north, z 7 facing south | ESTIMATE |
 | MID, GATE_X | x 7 (gate and path line) | ESTIMATE |
-| WALK_Z, LOOP_END_X | z 5, 8 (keeper's walks); x 4, 11 (the walk's ends) | COUNT |
-| POST_X, POST_Z | x 4, 11; z 4, 9 (corners, off the walk) | COUNT |
+| WALK_Z, LOOP_END_X | z 5, 8 (keeper's walks); x 5, 12 (the walk's ends) | COUNT |
+| POST_X, POST_Z | x 5, 12; z 4, 9 (corners, off the walk) | COUNT |
 | PIER_H, POST_H, BEAM_Y | 1, 4, 4 | ESTIMATE, COUNT |
 | ROOF | double-sided gable of deepslate-tile stairs | USER (correction: "the way it was, double sided tile stairs") |
-| ROOF_X, ROOF_Z, EAVE_Y, RIDGE_Y | x 4..11 (no overhang); z 4..9; 5; 7 | COUNT (USER: "I want the building smaller") |
-| LANTERN_XS | x 5, 10 | ESTIMATE |
+| ROOF_X, ROOF_Z, EAVE_Y, RIDGE_Y | x 5..12 (no overhang); z 4..9; 5; 7 | COUNT (USER: "I want the building smaller") |
+| LANTERN_XS | x 6, 11 (over the end hives) | ESTIMATE |
 | WALK_HEADROOM | 2 free rows to walk | RULE (Minecraft) |
 | FENCE_X, FENCE_Z, LEANTO_Z0 | x 2, 13; z 2 (front), 11 (back, the lean-to's front line) | ESTIMATE (USER: "I liked the fence ... hit the shed, not surround it") |
 | GATE_LANTERNS, CORNER_LANTERN, LANTERN_POST_H | x 6, 8 at z 2; (13, 11); 2 | ESTIMATE |

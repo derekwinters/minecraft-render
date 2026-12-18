@@ -67,7 +67,9 @@ runs into the lean-to's walls and stops, and the yard is smaller than the
 12 x 12 usable area so the lane walks round it. Review (USER): "Keep the building.
 Just reduce the hive count by a few." Our reading: the same honeycomb building, two
 back-to-back rows of six hives instead of eight (12 hives), narrowed to match with the
-same structure; the freed cells are flower beds. Everything else is an ESTIMATE.
+same structure; the freed cells are flower beds. Review (USER): "Move x4z4 to x5z4 ... x4z4
+is a position on apiary_plan. I wanted to see the whole behive moved one block over": the
+whole honeycomb building moves one block east (HIVE_X0 = 6). Everything else is an ESTIMATE.
 """
 import os
 import sys
@@ -95,26 +97,28 @@ assert HIVE_Y - CAMPFIRE_Y <= SMOKE_REACH, 'the campfire must be within 5 blocks
 HIVE_ROW_N = 2          # USER (review: "Maybe 2x8 honeycomb"; our reading): two rows ...
 HIVES_PER_ROW = 6       # USER ("Just reduce the hive count by a few", from 8): ... of six
                         # hives each, 12 in all
-HIVE_X0 = (U0 + U1 + 1 - HIVES_PER_ROW) // 2   # COUNT: rows run along x, centred on the usable
-                        # area's middle (7.5): hives x 5..10, the walk's ends (x 4, 11) beside
-                        # them, flower beds (x 3, 12) and the side fences (x 2, 13) outside
-HIVE_XS = tuple(range(HIVE_X0, HIVE_X0 + HIVES_PER_ROW))   # COUNT: x 5..10
+HIVE_X0 = 6             # USER ("Move x4z4 to x5z4 ... I wanted to see the whole behive moved one
+                        # block over"): the whole honeycomb building one block east of its
+                        # centred spot (x 5): hives x 6..11, the walk's ends (x 5, 12) beside
+                        # them, a flower bed (x 3..4) west of it, the east end walk (x 12) next
+                        # to the side fence (x 13)
+HIVE_XS = tuple(range(HIVE_X0, HIVE_X0 + HIVES_PER_ROW))   # COUNT: x 6..11
 HIVE_ROWS = (('-z', 6), ('+z', 7))      # ESTIMATE: two back-to-back rows: z 6 faces north
                         # (the front beds), z 7 faces south (the back beds) -- entrances outward;
                         # one row further forward than the first proposal (z 7/8) so a path row
                         # (z 10) stays free between the shelter's back eave and the lean-to
 assert len(HIVE_ROWS) == HIVE_ROW_N
 MID = 7                 # ESTIMATE: the entrance and path line, x 7 (the 12-wide usable area's
-                        # middle is 7.5; the hive rows centre on it)
+                        # middle is 7.5); it meets the keeper's walks at their second cell
 
 # ---------------------------------------------------------------- shelter (smaller)
 # USER review: "I want the building smaller." The shelter now covers only the hives and
 # the walk round them: no roof overhang past the posts, lower beams and ridge.
 WALK_Z = (HIVE_ROWS[0][1] - 1, HIVE_ROWS[1][1] + 1)   # COUNT: the keeper's walks, z 5 (in
                         # front of the north row) and z 8 (in front of the south row)
-LOOP_END_X = (HIVE_XS[0] - 1, HIVE_XS[-1] + 1)        # COUNT: the walk's ends, x 4 and 11,
+LOOP_END_X = (HIVE_XS[0] - 1, HIVE_XS[-1] + 1)        # COUNT: the walk's ends, x 5 and 12,
                         # right beside the end hives (under the open gable ends)
-POST_X = LOOP_END_X     # COUNT: posts at x 4 and 11, in line with the walk's ends ...
+POST_X = LOOP_END_X     # COUNT: posts at x 5 and 12, in line with the walk's ends ...
 POST_Z = (WALK_Z[0] - 1, WALK_Z[1] + 1)               # COUNT: ... on the eave lines z 4 and 9,
                         # outside the walk ring, so no post stands on a walk
 PIER_H = 1              # ESTIMATE: a stone-brick pier block at the foot of each post (y 0)
@@ -122,15 +126,15 @@ POST_H = 4              # ESTIMATE: pier y 0, spruce posts y 1..3; beam ring on 
                         # (y 3 hid the hive fronts behind the front beam in the isos)
 BEAM_Y = POST_H         # COUNT: 4, the dark oak beam ring on the posts (4 clear rows under
                         # it, at the walk's ends)
-ROOF_X = POST_X         # COUNT: roof x 4..11, no overhang past the end posts (x 3..12 at
-                        # eight hives a row)
+ROOF_X = POST_X         # COUNT: roof x 5..12, no overhang past the end posts
 ROOF_Z = POST_Z         # COUNT: roof z 4..9, eaves on the front and back beams
 ROOF = 'gable'          # USER (correction: "the way it was, double sided tile stairs"): a
                         # double-sided gable of deepslate-tile stairs, ridge along the rows (x)
 ROOF_PITCH = 1          # ESTIMATE: one row up per block: a low gable, ridge along x
 EAVE_Y = BEAM_Y + 1     # COUNT: 5, the eave stairs sit on the beams
 RIDGE_Y = EAVE_Y + (ROOF_Z[1] - ROOF_Z[0] + 1) // 2 - 1   # COUNT: 7, ridge rows z 6 and 7
-LANTERN_XS = (5, 10)    # ESTIMATE: lanterns hung under the ridge over each row at x 5 and 10
+LANTERN_XS = (HIVE_XS[0], HIVE_XS[-1])   # ESTIMATE: lanterns hung under the ridge over the end
+                        # hives of each row, x 6 and 11
 WALK_HEADROOM = 2       # RULE: a player needs 2 free rows to walk through a cell
 
 # ---------------------------------------------------------------- fence and gate
@@ -139,7 +143,8 @@ WALK_HEADROOM = 2       # RULE: a player needs 2 free rows to walk through a cel
 # runs into the lean-to's two front corners and stops, so the lean-to stands half out of the
 # yard (its back and east walls face the outside), its open front facing in.
 FENCE_X = (U0, U1)      # ESTIMATE: fence sides on the usable edge, x 2 and 13; a flower
-                        # bed (x 3, 12) between them and the shelter's end walks and posts
+                        # bed (x 3..4) between the west fence and the shelter's west posts; the
+                        # east end walk and posts (x 12) run right beside the east fence
 LEANTO_Z0 = 11          # ESTIMATE (kept): the lean-to's open front line (it spans z 11..13)
 FENCE_Z = (U0, LEANTO_Z0)   # COUNT: front fence z 2; the back fence on the lean-to's front
                         # line z 11, so the fenced yard is 12 x 10, not 12 x 12
@@ -236,14 +241,14 @@ def ground(c):
 
 
 def loop_cells():
-    """The walk ring's end cells (COUNT): a column at each gable end, x 4
-    and 11, z 5..8, beside the end hives and inside the posts."""
+    """The walk ring's end cells (COUNT): a column at each gable end, x 5
+    and 12, z 5..8, beside the end hives and inside the posts."""
     return [(x, z) for x in LOOP_END_X for z in range(WALK_Z[0], WALK_Z[1] + 1)]
 
 
 def walk_loop():
     """Every cell of the ring round the hives: the keeper's walks (z 5 and
-    z 8, x 5..10) and the end cells."""
+    z 8, x 6..11) and the end cells."""
     return [(x, z) for z in WALK_Z for x in HIVE_XS] + loop_cells()
 
 
@@ -572,7 +577,7 @@ def plan(w, s, info):
                L('Peony (tall)', (yx1 + 0.5, 0.1, yz0 + 0.5), 'right'),
                L('Rose bush (tall)', (yx1 + 0.5, 0.1, yz1 + 0.5), 'right'),
                L(f'Flower beds inside the fence: all {len(FLOWERS)} kinds, in pairs',
-                 (5.5, 0.1, POST_Z[0] + 0.5), 'left'),
+                 (POST_X[0] - 0.5, 0.1, POST_Z[0] + 0.5), 'left'),
                L(f'Back bed outside the fence (x {BACK_BED[0]}..{BACK_BED[1]}, z {BACK_BED[2]}..{BACK_BED[3]})',
                  (BACK_BED[0] + 3.5, 0.1, BACK_BED[3] + 0.5), 'right'),
                L(f'Back fence z={FENCE_Z[1]} runs into the apiary shed\'s east wall',
