@@ -3,14 +3,15 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, bridges), each standalone design with its
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, bridges)
+# and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -643,6 +644,85 @@ exports = [
   "out/tavern/tavern_placement.txt",
 ]
 readme = "tavern/README.md"
+
+# The mini gate between wards: ward 1's east curtain kept as the wall between ward 1 and a
+# new ward 2, pierced by a small gate on a plot seam (the lane carried through the wall).
+# mini_gate.py renders every view; mini_gate_export.py writes the 3D files and the block
+# change lists. A proposal: every size but the plot grid, the curtain and the 4-wide
+# opening (the gatehouse's) is an estimate. Sheet tiles go to out/_mini_gate/.
+[[module]]
+id = "mini-gate"
+title = "Mini gate between wards"
+summary = "Keep ward 1's east curtain as an inner wall when ward 2 is built, with a small gate on a plot seam so the 4-wide lane runs through: form A converts the east seam tower as built (2-wide x 4-high passage through its ground storey, 15 blocks out, 8 in, 31 replaced; walk, upper storey and deck untouched)."
+scene = ["mini-gate/mini_gate.py", "mini-gate/mini_gate_export.py"]
+outputs = [
+  { glob = "out/mini_gate_context_iso.png", caption = "Ward 1 and a staked ward 2 (2 x 4 plots, east) joined by gate A, from the north-east" },
+  { glob = "out/mini_gate_context_plan.png", caption = "The same from above (north / gate at the bottom, east on the left): ward 1's lane runs through the gate into ward 2's" },
+  { glob = "out/mini_gate_forms.png", caption = "The three forms at one scale: A seam tower converted, B gate tower, B2 wall gate" },
+  { glob = "out/mini_gate_a_iso_ward2.png", caption = "A from ward 2 (east): the old field face opened with the gatehouse's arch" },
+  { glob = "out/mini_gate_a_iso_ward1.png", caption = "A from inside ward 1: the old ground door widened to the same arch, on the lane" },
+  { glob = "out/mini_gate_a_front.png", caption = "A: elevation from ward 2, world Z and Y" },
+  { glob = "out/mini_gate_a_compare.png", caption = "The seam tower before and after, with a change map (lime placed, red removed), from both sides and cut along the lane" },
+  { glob = "out/mini_gate_a_before.png", caption = "Before: the east seam tower as built" },
+  { glob = "out/mini_gate_a_changes.png", caption = "Change map from ward 2: lime placed, red removed" },
+  { glob = "out/mini_gate_a_changes_ward1.png", caption = "Change map from ward 1" },
+  { glob = "out/mini_gate_a_plan.png", caption = "A: plan cut through the passage (ward 2 at the bottom, north on the right)" },
+  { glob = "out/mini_gate_a_section.png", caption = "A: section through the passage, a one-block slice, world X and Y" },
+  { glob = "out/mini_gate_a_cutaway.png", caption = "A: the tower cut open along the passage" },
+]
+hero = "mini_gate_context_iso.png"
+exports = [
+  "out/mini_gate_3d/mini_gate_a.litematic",
+  "out/mini_gate_3d/mini_gate_a.nbt",
+  "out/mini_gate_3d/mini_gate_a.obj",
+  "out/mini_gate_3d/mini_gate_a_viewer.html",
+  "out/mini_gate_3d/mini_gate_a_placement.txt",
+  "out/mini_gate_3d/mini_gate_a_changes.txt",
+]
+readme = "mini-gate/README.md"
+
+[[module.variants]]
+id = "gate-tower"
+title = "B: gate tower"
+summary = "A new 8 x 4 two-storey gate block in the curtain band on a seam with no tower: the gatehouse's 4-wide x 4-high passage, the walk through the gate room above, a machicolation over the lane on both faces, deck g + 12."
+outputs = [
+  { glob = "out/mini_gate_b_iso_ward2.png", caption = "B from ward 2 (east)" },
+  { glob = "out/mini_gate_b_iso_ward1.png", caption = "B from inside ward 1" },
+  { glob = "out/mini_gate_b_front.png", caption = "B: elevation from ward 2, world Z and Y" },
+  { glob = "out/mini_gate_b_plan.png", caption = "B: plan cut through the passage" },
+  { glob = "out/mini_gate_b_section.png", caption = "B: section through the passage and the gate room" },
+  { glob = "out/mini_gate_b_cutaway.png", caption = "B: cut open along the passage" },
+]
+hero = "mini_gate_b_iso_ward2.png"
+exports = [
+  "out/mini_gate_3d/mini_gate_b.litematic",
+  "out/mini_gate_3d/mini_gate_b.nbt",
+  "out/mini_gate_3d/mini_gate_b.obj",
+  "out/mini_gate_3d/mini_gate_b_viewer.html",
+  "out/mini_gate_3d/mini_gate_b_placement.txt",
+  "out/mini_gate_3d/mini_gate_b_changes.txt",
+]
+
+[[module.variants]]
+id = "wall-gate"
+title = "B2: wall gate"
+summary = "The plainest form: a 4-wide x 4-high arched passage through the 4-thick curtain, nothing built up; the walk crosses on the curtain's 2 solid rows (48 blocks out, 48 in)."
+outputs = [
+  { glob = "out/mini_gate_b2_iso_ward2.png", caption = "B2 from ward 2 (east)" },
+  { glob = "out/mini_gate_b2_iso_ward1.png", caption = "B2 from inside ward 1" },
+  { glob = "out/mini_gate_b2_front.png", caption = "B2: elevation from ward 2, world Z and Y" },
+  { glob = "out/mini_gate_b2_plan.png", caption = "B2: plan cut through the passage" },
+  { glob = "out/mini_gate_b2_section.png", caption = "B2: section through the passage" },
+]
+hero = "mini_gate_b2_iso_ward2.png"
+exports = [
+  "out/mini_gate_3d/mini_gate_b2.litematic",
+  "out/mini_gate_3d/mini_gate_b2.nbt",
+  "out/mini_gate_3d/mini_gate_b2.obj",
+  "out/mini_gate_3d/mini_gate_b2_viewer.html",
+  "out/mini_gate_3d/mini_gate_b2_placement.txt",
+  "out/mini_gate_3d/mini_gate_b2_changes.txt",
+]
 
 # ------------------------------------------------------------------ bridges (concepts, renders only)
 # One module per bridge design. The short and the

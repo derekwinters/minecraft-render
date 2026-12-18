@@ -79,6 +79,15 @@ files (where it has them) in its own frame:
   taproom, hearth and bar over a barrel cellar, and a jettied timber-and-plaster
   upper storey of five guest rooms, under a steep gable roof with a stone
   chimney (`tavern/`, a proposal; every size an estimate).
+- **Mini gate between wards**: ward 1's east curtain kept as the wall between
+  ward 1 and a new ward 2, pierced by a small gate on a plot seam, so the
+  4-wide lane runs straight through (`mini-gate/`, a proposal). Form A
+  converts the east seam tower as built: a 2-wide x 4-high passage through
+  its ground storey, 15 blocks out and 8 in, with the walk and the upper
+  storey untouched. B is a new 8 x 4 gate tower in the curtain band, and B2 a
+  plain arched passage through the curtain, both 4 wide (the gatehouse's
+  width). An alternative to the recorded push-out growth (`catalog.md`), with
+  a context render of ward 1 and a staked 2 x 4-plot ward 2.
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak
