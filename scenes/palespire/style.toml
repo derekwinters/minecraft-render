@@ -3,10 +3,11 @@
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
 # and deepslate brick roofs (USER). Its own palette (roles.py) and builder (castle/castle.py); it
-# shares no code or docs with greymantle. "palespire" is a working name.
+# shares no code or docs with greymantle, and is told apart from it by shape and
+# height, not materials (README: What makes it Palespire). "palespire" is a working name.
 # Spec: docs/tools/style-manifest.md.
 title = "Palespire"
-summary = "A stone gothic castle style: plain stone towers with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and deepslate brick spire clusters. On main so far: the twin-tower castle and its tower."
+summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower."
 order = 30
 hero = "twin-tower-castle/palespire_castle_iso.png"
 

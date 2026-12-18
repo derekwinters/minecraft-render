@@ -26,6 +26,44 @@ python -m blockrender scenes/palespire/castle/castle_renders.py
 python -m blockrender scenes/palespire/castle/castle_export.py
 ```
 
+## What makes it Palespire
+
+Palespire shares its materials with greymantle: stone, stone bricks, stone
+brick stairs and deepslate bricks are in both. It is told apart by shape,
+design and proportion, not by its blocks. A new Palespire module keeps these
+rules (numbers from `castle/castle.py`):
+
+- **Tall and slender.** An 11-wide tower is 54 tall to its tallest tip
+  (y 0-53), about 5 : 1, with the eaves at y 33 and three spire tiers whose
+  tips are at y 42, 48 and 53, so about two fifths of the height is roof and
+  spires. Greymantle's towers are squatter: its 8 x 8 corner tower walls stop
+  at walking level + 11 with the deck at + 12 (about 1.5 : 1), the tall tower
+  house is 8 x 10 with 24 wall rows (`styles/greymantle.json`), the watch
+  tower is 7 wide with its finial top at y 31 (`watch-tower/watch_tower.py`),
+  and the 11-wide enchanting bell tower stands 45 rows from its walking
+  level to its finial (`enchant_tower_j11.py`), 9 less than a Palespire tower
+  of the same width. Only the 100-block ward keep is taller, and it is 24
+  wide and steps in by tiers (`ward-keep/keep_concept.py`, about 4 : 1).
+- **Square towers with corner pilasters.** A 2 x 2 pilaster on every corner
+  from the ground to the turrets; between them the panel is set back 1 and
+  closed by a stepped pointed arch, over a plinth flush with the pilasters.
+- **A second, inset wall in the arch.** Set back 1 more, it holds twin
+  lancets, a stepped quatrefoil with stairs in its corner cells, and a column
+  of half-block slits by the reveals, each a pair of stairs.
+- **Corbelled corner turrets (bartizans).** A 3 x 3 turret over each corner,
+  overhanging by 1 on both axes, on a stepped corbel hanging 3 rows down the
+  pilaster, with a lit slit in each outer face; lit slits in the belfry walls
+  between them.
+- **Clusters of round cone spires.** Each tower carries nine: one on each
+  corner turret, a smaller central storey with a turret and spire in each
+  corner, and the tallest spire in the middle. Every spire is one round,
+  single-peak cone of deepslate brick stairs, with no flare.
+- **Curtain walls of inset arched bays.** A flat face with recessed bays
+  under one-row stair heads, machicolation corbels, a 1-row stone brick band
+  and a deepslate brick crenellation, lower than the towers and set back.
+- **Open windows.** Every window is an open hole with no glass; only the
+  belfry and turret slits are lit glass.
+
 ## Palette roles
 
 Scenes ask for a role, never a block (`roles.py`). There is one palette,
