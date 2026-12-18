@@ -117,6 +117,15 @@ files (where it has them) in its own frame:
   lever-locked iron door, its lid a crenellated watch platform; terraces with
   external stairs as the drill ground (`barracks/`, a proposal; sizes
   estimates except the plot rules).
+- **Windmill**: a tower mill on **one 16 x 16 plot**, to stand beside the
+  food farm: an octagonal stone tower that tapers in two steps (a cobblestone
+  grain store 11 across, a stone-brick milling storey 9 across, a dark-oak
+  curb 7 across), a dark-oak cap under a deepslate-tile roof, and four
+  lattice-and-wool sails on a windshaft out toward the lane, clearing the
+  ground by 8. Grain store with hay, barrels, chests and a farm door; two
+  pairs of millstones under hopper chutes; grain bins, brake wheel and the
+  sack-hoist head in the cap; ladders between floors (`windmill/`, a
+  proposal; sizes estimates except the plot rules).
 - **Mini gate between wards**: ward 1's east curtain kept as the wall between
   ward 1 and a new ward 2, pierced by a small gate on a plot seam, so the
   4-wide lane runs straight through (`mini-gate/`, a proposal). Form A

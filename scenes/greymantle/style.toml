@@ -3,7 +3,7 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, bridges)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, windmill, bridges)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder.
 #
@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -803,6 +803,38 @@ exports = [
   "out/barracks/barracks_placement.txt",
 ]
 readme = "barracks/README.md"
+
+# The windmill: a greymantle tower mill on ONE 16 x 16 plot, to stand beside the food farm:
+# a tapering octagonal stone tower (cobblestone ground storey, stone-brick milling storey),
+# a dark-oak cap under a deepslate-tile roof, four lattice-and-cloth sails on a windshaft out
+# toward the lane. windmill.py renders every view; export_windmill.py writes the 3D files in
+# the plot frame. Sizes are estimates except the plot rules.
+[[module]]
+id = "windmill"
+title = "Windmill"
+summary = "A tower mill on one 16 x 16 plot, to stand beside the food farm: an octagonal stone tower that tapers in two steps (a cobblestone ground storey 11 across, a grey stone-brick milling storey 9 across, a polished-andesite band and the dark-oak curb 7 across), a dark-oak cap under a deepslate-tile gable roof, and four sails (spruce-log stocks, white-wool cloth behind a spruce-fence lattice) on a windshaft out of the cap toward the lane, sweeping x 0..14 and clearing the ground by 8. The grain store (Y 94) holds hay bales, grain barrels and chests, with the front door to the lane and a farm door on the east face; the milling floor (Y 100) two pairs of millstones fed by hopper chutes, meal barrels, a grindstone and the upright shaft; the sack floor in the cap (Y 106) the grain bins, the windshaft with its brake wheel and the head of the sack hoist, whose chain hangs down through every floor. Ladders between floors."
+scene = ["windmill/windmill.py", "windmill/export_windmill.py"]
+outputs = [
+  { glob = "out/windmill_iso_front.png", caption = "From the front-right: the four sails on the hub, the dark-oak cap and its deepslate-tile roof, the tapering tower with its sloped courses, the front door and the farm door" },
+  { glob = "out/windmill_iso_rear.png", caption = "From the back: the cap's back gable and roof overhang, the curb and band, the milling-floor and grain-store windows, the farm door" },
+  { glob = "out/windmill_front.png", caption = "Front elevation in in-game Y: the sails' sweep across the plot (tips Y 101..115), the hub, the cap gable, the two storeys" },
+  { glob = "out/windmill_side.png", caption = "Side elevation from the east: the sail plane standing clear in front of the tower, the windshaft out of the cap, the curb, band and sloped courses" },
+  { glob = "out/windmill_plan_ground.png", caption = "Ground floor, the grain store (Y 94): hay bales, grain barrels and chests, ladder A, the hoist sack, the front and farm doors, the plot and usable area" },
+  { glob = "out/windmill_plan_milling.png", caption = "Milling floor (Y 100): the two pairs of millstones under their hopper chutes, meal barrels, the upright shaft, the grindstone, both ladders" },
+  { glob = "out/windmill_plan_sack.png", caption = "Sack floor in the cap (Y 106): grain bins over the chutes, the brake wheel, the wallower, the hoist well, sacks, ladder B" },
+  { glob = "out/windmill_cutaway_ground.png", caption = "The grain store in 3D: hay, barrels and chests, ladder A on its post, a sack on the hoist chain" },
+  { glob = "out/windmill_cutaway_milling.png", caption = "The milling floor in 3D: millstones, hopper chutes, the upright shaft, meal barrels, the grindstone, the ladders" },
+  { glob = "out/windmill_cutaway_sack.png", caption = "The sack floor in the cap from the back: the windshaft and brake wheel, the wallower, the grain bins, the hoist chain, sacks" },
+  { glob = "out/windmill_section.png", caption = "Section at x 7 through the windshaft, the upright shaft, the hoist and the front door, looking west" },
+]
+hero = "windmill_iso_front.png"
+exports = [
+  "out/windmill/windmill.litematic",
+  "out/windmill/windmill.nbt",
+  "out/windmill/windmill_viewer.html",
+  "out/windmill/windmill_placement.txt",
+]
+readme = "windmill/README.md"
 
 # The mini gate between wards: ward 1's east curtain kept as the wall between ward 1 and a
 # new ward 2, pierced by a small gate on a plot seam (the lane carried through the wall).

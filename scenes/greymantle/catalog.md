@@ -1105,6 +1105,29 @@ concept or are ESTIMATES, except the plot rules (see
 | Site | not chosen yet; 3D files in the plot frame, paste corner = the west plot's north-west corner X, Y 92, Z |
 | Files | renders `out/barracks_*.png`, `out/barracks/barracks.litematic`, `.nbt`, `_viewer.html`, placement note; 3451 blocks incl. the pad and lane (36 item frames and 6 armour stands placed by hand) |
 
+### Windmill (`scenes/greymantle/windmill/`)
+
+Not part of the castle ward. A proposal for a tower mill on **one whole
+16 x 16 plot**, to stand beside the food farm, greymantle style (castlekit
+roles and Canvas, the light colourway). Everything at grade stands on the
+usable 12 x 12; only the sails sweep over the lane, at Y 106 and above. Every
+size is an ESTIMATE except the plot rules (see
+`scenes/greymantle/windmill/README.md` and the tagged constants in
+`windmill_kit.py`). Larger than the grange's tower windmill (an octagon 7 x 7
+with 5-long arms) and with its own interior.
+
+| Item | Value |
+|---|---|
+| Frame | plot frame x 0..15, z 0..15 from the plot's north-west corner; gravel lane in the 2-block border, usable x 2..13, z 2..13; walking level Y 93, the grain store Y 94 a step up |
+| Tower | octagon round x 7, z 8 (chamfer 2): cobblestone ground storey x 2..12, z 3..13, Y 93..97, sloped course Y 98; stone-brick milling storey x 3..11, z 4..12, Y 98..103, sloped course Y 104; polished-andesite band Y 104 and dark-oak curb Y 105, 7 across; floors Y 98..99 and 104..105 |
+| Cap | dark-oak walls x 4..10, z 4..12, Y 106..108, corner posts, a pane each side; deepslate-tile gable roof along z, eaves Y 108, ridge slab Y 112, 1 over at the back |
+| Sails | windshaft Y 108 from the hub (7, 108, 2) to the cap's back wall; four spruce-log stocks 7 long, white-wool cloth 2 wide (z 3) behind a spruce-fence lattice (z 2), a pinwheel turning anticlockwise from the front; sweep x 0..14, Y 101..115 (lowest tip 8 above the ground) |
+| Grain store (Y 94) | front door (7, 3) and farm door (12, 8, east) with steps; hay bales, grain barrels, five chests, barrels; ladder A; a sack on the hoist chain |
+| Milling floor (Y 100) | two pairs of millstones (smooth stone + slab runner) at (5, 8) and (9, 8) under hopper chutes Y 102..105; meal barrels; upright shaft (7, 8) with spur wheel; grindstone; ladder B |
+| Sack floor (Y 106) | grain bins over the chutes; brake wheel on the windshaft (z 7); wallower; sack-hoist chain from the roof to the ground floor at (6, 10); sacks |
+| Site | not chosen yet; 3D files in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z; farm door east (mirror for a farm to the west) |
+| Files | renders `out/windmill_*.png`, `out/windmill/windmill.litematic`, `.nbt`, `_viewer.html`, placement note; 1289 blocks incl. the pad and lane |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are
