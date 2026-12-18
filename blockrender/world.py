@@ -173,6 +173,20 @@ def ring(cells):
             if any((x + dx, z + dz) not in s for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
 
 
+def disc(d, cx, cz):
+    """Cells of a round footprint `d` blocks across, centred on the point
+    (cx, cz) in block-edge coordinates: every cell whose centre lies within
+    d / 2 of it. An even d centres on a block corner (disc(12, 8, 8) covers
+    x, z 2..13, rows 4-8-10-10-12-12-12-12-10-10-8-4), an odd d on a block
+    centre (disc(7, 8.5, 8.5): rows 3-5-7-7-7-5-3). Combine with `ring` for
+    the wall of a round tower or drum.
+    """
+    r = d / 2
+    lo_x, lo_z = int(cx - r) - 1, int(cz - r) - 1
+    return [(x, z) for x in range(lo_x, lo_x + d + 3) for z in range(lo_z, lo_z + d + 3)
+            if (x + 0.5 - cx) ** 2 + (z + 0.5 - cz) ** 2 <= r * r]
+
+
 def span(width, center):
     """Inclusive (lo, hi) of `width` blocks centred on block-edge coordinate `center`.
 
