@@ -48,7 +48,7 @@ def castle_labels(info):
     return [
         L(f"Tallest spire, tip y={lt['mid_tip']}", (5.5, lt['mid_tip'] + 0.5, 5.5), side='left'),
         L(f"Central storey {C.CENTRAL_W} x {C.CENTRAL_W}, turret spires to y={lt['central_tip']}",
-          (4.5, C.CENTRAL_WIN_Y + 0.5, 2), side='left'),
+          (4.5, C.CENTRAL_WIN_Y + C.CENTRAL_WIN_H / 2, 2), side='left'),
         L(f"Corner turret spire: one round cone, tip y={lt['corner_tip']}", (0.5, lt['corner_tip'], 0.5), side='left'),
         L("Deepslate brick eaves", (5.5, C.EAVE_Y + 0.5, -1), side='left'),
         L(f"Corner turret {C.TURRET_W} x {C.TURRET_W}, overhangs {C.TURRET_OUT}", (0.5, 31, -1), side='left'),
@@ -189,6 +189,8 @@ def main():
                L(f'Corner pilaster {C.PIER_W} wide, ground to turret', (1, 14, 0), side='left'),
                L(f'Tower base: {W} blocks wide (USER)', (W / 2 - 3, DIM_Y, -2), side='left'),
                L(f"Corner turret spire, tip y={t['corner_tip']}", (10.5, t['corner_tip'] + 0.5, 0), side='right'),
+               L(f'Central storey: {len(C.CENTRAL_WIN_U)} windows, 1 x {C.CENTRAL_WIN_H} (USER)',
+                 (C.CENTRAL_WIN_U[1] + 0.5, C.CENTRAL_WIN_Y + C.CENTRAL_WIN_H / 2, (C.TOWER_D - C.CENTRAL_W) // 2), side='right'),
                L(f'Belfry wall: {len(C.BELFRY_WIN_U)} lit slits, {C.BELFRY_WIN_Y[1] - C.BELFRY_WIN_Y[0] + 1} tall',
                  (7.5, C.BELFRY_WIN_Y[0] + 2, 0), side='right'),
                L(f'Pointed arch, apex y={C.ARCH_SPRING + 3}', (5.5, C.ARCH_SPRING + 3.5, 1), side='right'),

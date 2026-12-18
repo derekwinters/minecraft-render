@@ -97,8 +97,10 @@ FINIAL_H = 1            # ESTIMATE: thin spike on every tip
 CENTRAL_W = 7           # ESTIMATE: its corner spires 56 px either side of the axis -> turret centres 3 out from the middle
 CENTRAL_H = 5           # ESTIMATE: walls y 34..38 (pale wall 300-350 px), roof deck y 38
 CENTRAL_PARAPET_U = (4, 6)      # ESTIMATE: two merlons per face between the turrets, y 39
-CENTRAL_WIN_U = (4, 6)  # COUNT: two small dark windows per face (1 block, 317-330 px)
-CENTRAL_WIN_Y = 36      # ESTIMATE
+CENTRAL_WIN_U = (4, 6)  # COUNT: two small dark windows per face, 1 wide
+CENTRAL_WIN_Y = 36      # ESTIMATE: bottom row of each window
+CENTRAL_WIN_H = 2       # USER: "These should be two blocks high" (pinned on these windows): y 36-37, under the
+#                         storey's top row (y 38) and its merlons (y 39)
 CENTRAL_TURRET_W = 3    # ESTIMATE: turrets 3 wide in the storey's corners
 CENTRAL_TURRET_TOP = 41 # ESTIMATE: turret walls y 34..41 (tops at 285 px)
 CENTRAL_TURRET_WIN_Y = (38, 40)  # ESTIMATE: a dark slit in each outer face
@@ -405,7 +407,8 @@ def build_tower(w, ox, oz, P, doors=()):
             w.put(*_xyz(ox, oz, face, u, y, d), b, **kw)
         dc = (D - cw) // 2                          # the storey's face depth
         for u in CENTRAL_WIN_U:
-            put(u, CENTRAL_WIN_Y, dc, P['window_dark'])
+            for y in range(CENTRAL_WIN_Y, CENTRAL_WIN_Y + CENTRAL_WIN_H):
+                put(u, y, dc, P['window_dark'])
         for u in CENTRAL_PARAPET_U:
             put(u, cy1 + 1, dc, P['wall'])
         for u in (dc, W - 1 - dc):                  # the turrets' outer faces

@@ -13,8 +13,10 @@ correction there changes both modules.
   1 under a stepped pointed arch; inside it a second recess with the
   quatrefoil (stone stairs in its corners, USER), twin 10-tall lancets and
   a column of six small windows, 1 wide and 2 tall (USER); 3 x 3 corner turrets on stepped
-  corbels hanging 3 rows; three lit slits between the turrets; nine spires,
-  each one round cone to a single peak (USER).
+  corbels hanging 3 rows; three lit slits between the turrets; a 7 x 7
+  central storey on the roof with two dark windows a face, 1 wide and 2
+  tall (y 36-37, USER); nine spires, each one round cone to a single peak
+  (USER).
 - Inside: plank floors at walking surfaces y 4, 18 and 28 (belfry), a ladder
   in the back-left corner and one from the belfry to the roof deck. A tower
   that meets a curtain wall gets a doorway at the walk level

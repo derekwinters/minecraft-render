@@ -113,7 +113,7 @@ is now 54 tall with a 28-row shaft.
 | `TURRET_TOP`, `EAVE_Y` | turrets to y 33; eave band and roof deck y 33 | ESTIMATE | the dark eave band at 360-377 px = 33.2-34.8 |
 | `CORNER_SPIRE` | one round cone, row radii 2.3, 1.5, 1.5, 1.0, 0, 0 (y 34-39), 2 wall rows and the finial: tip y 42 | USER shape / ESTIMATE rows | the outer spire tips at 274 px |
 | `CENTRAL_W`, `CENTRAL_H` | 7 x 7, walls y 34-38, merlons y 39 | ESTIMATE | its corner spires 56 px either side of the tower axis (156 px): turret centres 3 out; stone walls 300-350 px |
-| `CENTRAL_WIN_U`, `CENTRAL_WIN_Y` | two 1 x 1 windows a face, y 36 | COUNT | 1 block (317-330 px) |
+| `CENTRAL_WIN_U`, `CENTRAL_WIN_Y`, `CENTRAL_WIN_H` | two windows a face at x 4 and 6, each 1 wide and 2 tall, y 36-37 | COUNT / USER | two dark windows a face (COUNT); 2 tall (USER: "These should be two blocks high"), under the storey's top row (y 38) and its merlons (y 39) |
 | `CENTRAL_TURRET_*`, `CENTRAL_SPIRE` | 3 x 3, walls y 34-41; one round cone, row radii 2.3, 1.5, 1.0, 0 (y 42-45), to tip y 48 | ESTIMATE / USER shape | turret tops at 285 px, spire tips at 205 px |
 | `MID_BASE`, `MID_BODY`, `MID_SPIRE` | plain dark 3 x 3 foot y 39-40, stone body y 41-45, one round cone with row radii 2.3, 1.5, 1.5, 1.0, 0 (y 46-50), tip y 53 | ESTIMATE / USER shape | stone body 232-267 px, finial top 153 px |
 | `WALL_LEN`, `BAY` | 17, 4 bays and 5 buttresses at a 4-block pitch | COUNT / ESTIMATE | buttress pitch 41-43 px; 180 px between the towers |
@@ -151,6 +151,12 @@ Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
   cannot keep, so they sit 3 rows apart with a 1-row gap (y 6-22): the top
   one level with the quatrefoil's middle, the bottom one 1 row under the
   lancets' foot, a row of panel left above and below the column.
+- Central storey windows (USER: "These should be two blocks high", pinned on
+  the tower front elevation): the two dark windows on each face of the 7 x 7
+  storey are 1 wide and 2 tall, y 36-37, in the same columns (x 4 and 6).
+  Nothing above them moves: the storey's top row (y 38) stays a solid lintel
+  under the merlons (y 39), and the tallest spire's foot sits inside on the
+  storey roof.
 - Interiors are simple: plank floors at the plinth top and the walk, the
   belfry floor, a ladder up the back-left corner and a second ladder from the
   belfry to the roof deck. The reference shows only the outside.
