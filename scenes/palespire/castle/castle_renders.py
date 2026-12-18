@@ -43,6 +43,12 @@ cut_style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)   # sections and
 RED = (200, 40, 40)
 
 
+_GAP = C.EAVE_Y - C.BELFRY_WIN_Y[1] - 1
+BELFRY_TXT = (f"Belfry wall: {len(C.BELFRY_WIN_U)} lit slits, {C.BELFRY_WIN_Y[1] - C.BELFRY_WIN_Y[0] + 1} tall, "
+              f"{_GAP} below the eaves (USER)")
+TURRET_TXT = f"Turret slit, {C.TURRET_WIN_Y[1] - C.TURRET_WIN_Y[0] + 1} tall (USER)"
+
+
 def castle_labels(info):
     lt, rt, wall = info['left'], info['right'], info['wall']
     bx = wall['piers'][2]
@@ -69,7 +75,8 @@ def castle_labels(info):
         L("Plinth with openings", (4.5, 1.5, 1), side='left'),
         L("Stair-pair slits both sides of the lancets (USER)",
           (rt['x0'] + C.PUTLOG_U[1] + 0.75, C.PUTLOG_Y[2] + 1, C.PANEL_SET + 1), side='right'),
-        L("Lit belfry slits", (rt['x0'] + 5.5, C.BELFRY_WIN_Y[0] + 1.5, 0), side='right'),
+        L(TURRET_TXT, (rt['x0'] + C.TOWER_W - 2 + C.TURRET_OUT + 0.5, C.TURRET_WIN_Y[1], -C.TURRET_OUT), side='right'),
+        L(BELFRY_TXT, (rt['x0'] + C.BELFRY_WIN_U[-1] + 0.5, C.BELFRY_WIN_Y[0] + 0.5, 0), side='right'),
         L(f"Tower {C.TOWER_W} wide (USER), {C.TOWER_D} deep", (rmid, 25, 0), side='right'),
         L(f"Deepslate brick crenellation: a 1-row base, merlons {C.MERLON_H} above it",
           (mx + 0.5, C.MERLON_Y + 1, zf - 1), side='right'),
@@ -203,7 +210,7 @@ def main():
                L(f"Tallest spire, tip y={t['mid_tip']}", (5.5, t['mid_tip'] + 0.5, 0), side='left'),
                L(f"Central turret spire, tip y={t['central_tip']}", (2.5, t['central_tip'] + 0.5, 0), side='left'),
                L(f'Turrets span {W + 2 * C.TURRET_OUT} (overhang {C.TURRET_OUT} each side)', (W + 0.5, SPAN_Y, -2), side='right'),
-               L(f"Corner turret {C.TURRET_W} wide, slit {C.TURRET_WIN_Y[1] - C.TURRET_WIN_Y[0] + 1} tall",
+               L(f"Corner turret {C.TURRET_W} wide; {TURRET_TXT[0].lower()}{TURRET_TXT[1:]}",
                  (0.5, C.TURRET_WIN_Y[0] + 2, -1), side='left'),
                L(f'Stepped corbel, hangs {C.CORBEL_ROWS} rows', (-0.5, C.BELFRY_Y0 - 2.5, -1), side='left'),
                L(f'Corner pilaster {C.PIER_W} wide, ground to turret', (1, 14, 0), side='left'),
@@ -213,7 +220,7 @@ def main():
                L(f"Corner turret spire, tip y={t['corner_tip']}", (10.5, t['corner_tip'] + 0.5, 0), side='right'),
                L(f'Central storey: {len(C.CENTRAL_WIN_U)} windows, 1 x {C.CENTRAL_WIN_H} (USER)',
                  (C.CENTRAL_WIN_U[1] + 0.5, C.CENTRAL_WIN_Y + C.CENTRAL_WIN_H / 2, (C.TOWER_D - C.CENTRAL_W) // 2), side='right'),
-               L(f'Belfry wall: {len(C.BELFRY_WIN_U)} lit slits, {C.BELFRY_WIN_Y[1] - C.BELFRY_WIN_Y[0] + 1} tall',
+               L(BELFRY_TXT,
                  (7.5, C.BELFRY_WIN_Y[0] + 2, 0), side='right'),
                L(f'Pointed arch, apex y={C.ARCH_SPRING + 3}', (5.5, C.ARCH_SPRING + 3.5, 1), side='right'),
                L('Quatrefoil 3 x 4, stairs in its corners', (6.5, C.QUATREFOIL_Y + 3.5, 2), side='right'),

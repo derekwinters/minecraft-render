@@ -16,7 +16,9 @@ correction there changes both modules.
   column of six small slit windows on each side of the lancets (x 3 and
   x 7, every face, USER), each a stone stair under an upside-down one,
   leaving a slit half a block wide and a block tall (USER); 3 x 3 corner turrets on stepped
-  corbels hanging 3 rows; three lit slits between the turrets; a 7 x 7
+  corbels hanging 3 rows, a lit slit 4 tall (y 29-32) in each turret
+  face; three lit slits 3 tall (y 29-31) between the turrets, one plain
+  row under the eaves (USER); a 7 x 7
   central storey on the roof with two open windows a face, 1 wide and 2
   tall (y 36-37, USER); nine spires, each one round cone to a single peak
   (USER).

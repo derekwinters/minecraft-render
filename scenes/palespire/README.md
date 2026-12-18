@@ -111,8 +111,8 @@ is now 54 tall with a 28-row shaft.
 | `TURRET_OUT` | 1 on both axes (turrets span 13) | ESTIMATE | belfry front 137 px = 12.7 blocks; the right turret's side shows 8.5 px in front of the belfry wall, 1 block on a receding face |
 | `CORBEL_ROWS` | 3 (y 25-27) | ESTIMATE | the stepped corbel under each turret hangs from 425 to 455-460 px (3 rows at 10.5 px) |
 | `BELFRY_H` | walls y 28-32, flush with the pilasters | ESTIMATE | no step shows between the shaft and the belfry wall between the turrets |
-| `BELFRY_WIN_U`, `BELFRY_WIN_Y` | x 3, 5, 7; y 29-32 | COUNT | three slits per face at 180, 201, 222 px, 4 panes (379-422 px) |
-| `TURRET_WIN_Y` | y 29-33, one slit per turret face | COUNT | 5 panes (355-416 px) |
+| `BELFRY_WIN_U`, `BELFRY_WIN_Y` | x 3, 5, 7; y 29-31, y 32 plain stone under the eave band | COUNT / USER | three slits per face at 180, 201, 222 px (COUNT); 3 tall with a 1-block gap to the eaves (USER: "There should be a one-block gap here. The windows here are 3 blocks, and the corner pillar windows are 4 blocks."): 3 panes, 379-422 px (14.7 px a pane), eave band's underside at 371 px, bottoms level with the turret slits' (416 px) |
+| `TURRET_WIN_Y` | y 29-32, one slit per turret face; y 33 the turret's solid top row | USER / COUNT | 4 tall (USER, above): 4 panes, 356-416 px (15 px a pane); bottoms level with the belfry slits', tops 1 row higher |
 | `TURRET_TOP`, `EAVE_Y` | turrets to y 33; eave band and roof deck y 33 | ESTIMATE | the dark eave band at 360-377 px = 33.2-34.8 |
 | `CORNER_SPIRE` | one round cone, row radii 2.3, 1.5, 1.5, 1.0, 0, 0 (y 34-39), 2 wall rows and the finial: tip y 42 | USER shape / ESTIMATE rows | the outer spire tips at 274 px |
 | `CENTRAL_W`, `CENTRAL_H` | 7 x 7, walls y 34-38, merlons y 39 | ESTIMATE | its corner spires 56 px either side of the tower axis (156 px): turret centres 3 out; stone walls 300-350 px |
@@ -143,7 +143,10 @@ frame stone on the x 2 column and under the wider head, and the doorway passages
 The split wall top, one row lower, took the castle from 7581. The
 inset bays in place of the buttresses took the castle from 7632. Moving
 the slit windows into the inset wall took out the frame stone the inner
-recess now covers on the slit column: from 7692 and 3219.)
+recess now covers on the slit column: from 7692 and 3219. Shortening the
+belfry slits to 3 and the turret slits to 4 (USER) turned 40 yellow glass
+blocks back into stone in the castle and 20 in one tower; the totals did not
+change.)
 
 ## Decisions
 
@@ -172,6 +175,15 @@ recess now covers on the slit column: from 7692 and 3219.)
   arch's rows (y 24-26).
 - The belfry walls between the turrets are flush with the pilasters; only the
   turrets overhang (1 on both axes).
+- Belfry and turret slit heights (USER: "There should be a one-block gap
+  here. The windows here are 3 blocks, and the corner pillar windows are 4
+  blocks.", pinned on the left tower's belfry just above the middle slits):
+  the three slits on each belfry wall are 3 tall (y 29-31) with one row of
+  plain stone (y 32) between them and the deepslate eave band (y 33); the
+  slit in each turret face is 4 tall (y 29-32), under the turret's solid top
+  row (y 33). In the picture both sets start at about the same row (422 and
+  416 px) and the turret slits reach about one row higher, so both start at
+  y 29. Same on every face of both towers.
 - All four tower faces are the same; on the faces that meet the curtain wall
   the recesses are filled where the wall covers them, and a 1 x 2 doorway
   leads from each tower onto the walk.

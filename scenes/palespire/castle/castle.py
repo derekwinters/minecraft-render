@@ -103,11 +103,14 @@ PUTLOG_Y = (6, 9, 12, 15, 18, 21)    # COUNT/ESTIMATE: bottom row of each hole. 
 BELFRY_Y0 = 28          # ESTIMATE: underside of the corner turrets (425 px -> 28.8); the shaft is y 0..27
 BELFRY_H = 5            # ESTIMATE: belfry walls between the turrets, y 28..32, flush with the pilasters
 BELFRY_WIN_U = (3, 5, 7)        # COUNT: three lit slits per face between the turrets (180, 201, 222 px)
-BELFRY_WIN_Y = (29, 32) # COUNT: 4 panes (379-422 px)
+BELFRY_WIN_Y = (29, 31) # USER: "There should be a one-block gap here. The windows here are 3 blocks, and the corner
+#                         pillar windows are 4 blocks." 3 panes (379-422 px, 14.7 px a pane), bottoms at y 29 level with
+#                         the turret slits' (416 px); y 32 stays plain stone, the 1-block gap below the eave band (371 px)
 TURRET_W = 3            # COUNT: corner turrets 3 wide per face (35 px and 32 px)
 TURRET_OUT = 1          # ESTIMATE: turrets overhang the shaft by 1 on both axes (belfry 137 px = 12.7 -> 13 wide; turret side 8.5 px)
 TURRET_TOP = 33         # ESTIMATE: turret walls y 28..33, one row above the belfry walls
-TURRET_WIN_Y = (29, 33) # COUNT: 5 panes in each turret face (355-416 px)
+TURRET_WIN_Y = (29, 32) # USER (quote at BELFRY_WIN_Y): 4 panes in each turret face (356-416 px, 15 px a pane);
+#                         bottoms level with the belfry slits', tops 1 row higher; y 33 is the turret's solid top row
 CORBEL_ROWS = 3         # ESTIMATE: the stepped corbel under each turret hangs 3 rows (425-460 px), y 25..27
 EAVE_Y = 33             # ESTIMATE: deepslate brick eave band and roof deck (360-377 px)
 # Spires (USER): one continuous taper to one peak each, round in plan. Each spire is a list of
