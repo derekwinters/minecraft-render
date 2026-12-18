@@ -162,6 +162,10 @@ class Style:
     ss: int = 2                    # supersampling factor
     ao: float = 0.0                # edge ambient occlusion strength (0 = off, ~0.35 subtle)
     ao_width: float = 0.45         # AO falloff, in blocks from the occluded edge
+    sky: float = 0.0               # sky-light darkening (0 = off, ~0.6): faces deep in openings and
+    #                                rooms, lit only through windows, darken (see sky_light)
+    sky_full: int = 13             # sky light level (0-15) at and above which a face keeps full brightness
+    sky_span: int = 3              # levels below sky_full over which the darkening reaches `sky`
     margin: int = 48               # px around everything
     label_size: int = 24
     label_gap: int = 14            # vertical gap between stacked labels
@@ -178,7 +182,7 @@ class Raster:
 
 
 def _raster_quad(R: Raster, q, qid, cam, scale, ox, oy, translucent_pass=False,
-                 ao=0.0, ao_width=0.45):
+                 ao=0.0, ao_width=0.45, light=1.0):
     pts = np.array([q.p0, q.p0 + q.e1, q.p0 + q.e2])
     sx, sy, dz = cam.project(pts)
     sx = sx * scale + ox
@@ -215,7 +219,7 @@ def _raster_quad(R: Raster, q, qid, cam, scale, ox, oy, translucent_pass=False,
     vi = np.clip(((v0 + tc * (v1 - v0)) * th).astype(int), 0, th - 1)
     texel = tex[vi, ui].astype(np.float32)
     alpha = texel[..., 3] / 255.0
-    shade = cam.shade(q.normal)
+    shade = cam.shade(q.normal) * light
     e = min(q.emissive, 1.0)
     shade = shade + (1 - shade) * e * 0.75
     rgb = texel[..., :3] * shade
@@ -249,6 +253,64 @@ def _raster_quad(R: Raster, q, qid, cam, scale, ox, oy, translucent_pass=False,
         g[m] = rgb[m] * gw
 
 
+def _light_blocker(b):
+    from .palette import material
+    m = material(b.name)
+    return m.opaque and b.get('shape', m.shape) in ('full', 'lava')
+
+
+def sky_light(world: World):
+    """Minecraft-style sky light of every empty cell near the build.
+
+    Returns (levels, origin): an int array over the build's bounds grown by
+    one cell on every side, and the world cell at index (0, 0, 0). A cell
+    open to the sky straight above is 15; light then spreads to the six
+    neighbours, one level less per step, through every cell that is not a
+    full opaque block (stairs, slabs, glass and leaves pass it). Full opaque
+    cells are 0. Cells outside the array count as 15.
+    """
+    from collections import deque
+    (x0, y0, z0), (x1, y1, z1) = world.bounds()
+    org = (x0 - 1, y0 - 1, z0 - 1)
+    shape = (x1 - x0 + 3, y1 - y0 + 3, z1 - z0 + 3)
+    solid = np.zeros(shape, bool)
+    for (x, y, z), b in world.items():
+        if _light_blocker(b):
+            solid[x - org[0], y - org[1], z - org[2]] = True
+    # open to the sky: no solid cell anywhere above in the column
+    above = np.flip(np.logical_or.accumulate(np.flip(solid, 1), 1), 1)
+    lit = ~above
+    lvl = np.where(lit, 15, -1).astype(np.int16)
+    lvl[solid] = 0
+    q = deque(zip(*np.nonzero(lit)))
+    nx, ny, nz = shape
+    steps = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+    while q:
+        i, j, k = q.popleft()
+        v = lvl[i, j, k] - 1
+        if v <= 0:
+            continue
+        for di, dj, dk in steps:
+            a, b, c = i + di, j + dj, k + dk
+            if 0 <= a < nx and 0 <= b < ny and 0 <= c < nz and lvl[a, b, c] < 0:
+                lvl[a, b, c] = v
+                q.append((a, b, c))
+    lvl[lvl < 0] = 0
+    return lvl, org
+
+
+def _quad_light(q, levels, org, style):
+    """Brightness factor of a quad from the sky light of the cell its face looks into."""
+    if q.normal is None or q.emissive > 0:
+        return 1.0
+    c = q.p0 + (q.e1 + q.e2) / 2 + np.asarray(DIRS[q.normal], float) * 0.01
+    i, j, k = (int(math.floor(c[n])) - org[n] for n in range(3))
+    if not (0 <= i < levels.shape[0] and 0 <= j < levels.shape[1] and 0 <= k < levels.shape[2]):
+        return 1.0
+    dark = (style.sky_full - int(levels[i, j, k])) / max(style.sky_span, 1)
+    return 1.0 - style.sky * min(max(dark, 0.0), 1.0)
+
+
 def collect_quads(world: World, cam: Camera):
     quads = []
     for pos, b in world.items():
@@ -267,7 +329,7 @@ def _bounds(quads, cam):
     return sx.min(), sy.min(), sx.max(), sy.max()
 
 
-def rasterize(world, cam, scale, style: Style):
+def rasterize(world, cam, scale, style: Style, light_world=None):
     """Render geometry to an RGB image (final resolution, tight + padding).
 
     Returns (PIL image, to_screen) where to_screen(world_point) -> (x, y)
@@ -284,8 +346,13 @@ def rasterize(world, cam, scale, style: Style):
     H = int(math.ceil((maxy - miny) * scale)) + 2 * pad
     ox, oy = (pad - minx * scale) * ss, (pad - miny * scale) * ss
     R = Raster(W * ss, H * ss, style.background)
+    if style.sky > 0:
+        levels, org = sky_light(light_world if light_world is not None else world)
+        light = [_quad_light(q, levels, org, style) for q in quads]
+    else:
+        light = [1.0] * len(quads)
     for i, q in enumerate(quads):
-        _raster_quad(R, q, i, cam, S, ox, oy, ao=style.ao, ao_width=style.ao_width)
+        _raster_quad(R, q, i, cam, S, ox, oy, ao=style.ao, ao_width=style.ao_width, light=light[i])
 
     # outlines: id changes between neighbours (both sides marked -> 1 px final)
     col = R.color
@@ -311,7 +378,7 @@ def rasterize(world, cam, scale, style: Style):
     # translucent pass (glass) over the opaque result
     for i, q in enumerate(quads):
         if q.translucent:
-            _raster_quad(R, q, i, cam, S, ox, oy, translucent_pass=True)
+            _raster_quad(R, q, i, cam, S, ox, oy, translucent_pass=True, light=light[i])
 
     img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8))
     img = img.resize((W, H), Image.LANCZOS)
@@ -522,7 +589,7 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
            scale=None, min_long_side=1800, ruler=False, grid=False, clip=None,
            ruler_vfmt=None, ruler_vtitle=None, ruler_hfmt=None, ruler_htitle=None,
            ruler_hmap=None, ruler_vmap=None, ruler_every=1, ruler_major=5, ruler_size=None,
-           compass=None, guides=(), style: Style | None = None):
+           compass=None, guides=(), style: Style | None = None, light_world=None):
     """Render `world` with `camera` to the PNG at `path`.
 
     labels: list of Label / L(text, (x, y, z)) anchored to world points.
@@ -531,6 +598,9 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     ruler:  block ruler along bottom/left (ortho views). grid: faint block grid.
     clip:   dict like {'x': (4, None), 'y': (None, 11)} - keep only blocks in
             these inclusive ranges (cutaways).
+    light_world: with Style(sky=...), the world whose sky light shades the
+            faces (default: the world as drawn, after `clip`); pass the whole
+            build to keep its lighting in a close-up of a part of it.
     ruler_hmap / ruler_vmap / ruler_every / ruler_major / ruler_hfmt /
     ruler_htitle: see draw_ruler (e.g. show a site's world coordinates);
             ruler_size: ruler font px (default from the scale).
@@ -578,7 +648,7 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             scale *= 0.95
     scale = float(scale)
 
-    geo, to_screen, _ = rasterize(world, camera, scale, style)
+    geo, to_screen, _ = rasterize(world, camera, scale, style, light_world)
     GW, GH = geo.size
 
     # canvas layout

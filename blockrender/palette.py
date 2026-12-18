@@ -221,6 +221,7 @@ block('cobblestone_stairs', T.cobblestone, shape='stairs')
 block('cobblestone_slab', T.cobblestone, shape='slab')
 block('cobblestone_wall', T.cobblestone, shape='wall')
 block('stone', T.stone)
+block('stone_stairs', T.stone, shape='stairs')
 block('stone_brick_stairs', T.stone_bricks, shape='stairs')
 block('stone_brick_slab', T.stone_bricks, shape='slab')
 block('stone_brick_wall', T.stone_bricks, shape='wall')
@@ -239,7 +240,8 @@ block('red_terracotta_stairs', T.red_terracotta, shape='stairs')
 block('light_blue_terracotta', T.light_blue_terracotta)
 STAIRS_FOR.update({'oak_planks': 'oak_stairs', 'spruce_planks': 'spruce_stairs',
                    'dark_oak_planks': 'dark_oak_stairs', 'cobblestone': 'cobblestone_stairs',
-                   'stone_bricks': 'stone_brick_stairs', 'red_terracotta': 'red_terracotta_stairs'})
+                   'stone': 'stone_stairs', 'stone_bricks': 'stone_brick_stairs',
+                   'red_terracotta': 'red_terracotta_stairs'})
 
 # --------------------------------------------------------------- stone-brick variants / andesite / calcite
 block('cracked_stone_bricks', T.cracked_stone_bricks)
@@ -342,6 +344,10 @@ block('chain', T.iron_dark, shape='chain', opaque=False)
 # --------------------------------------------------------------- enchanting room / bell tower
 block('purple_stained_glass', T.purple_glass, translucent=True, opaque=False, outline=False)
 block('purple_stained_glass_pane', T.purple_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('tinted_glass', T.tinted_glass, translucent=True, opaque=False, outline=False)
+block('yellow_stained_glass', T.yellow_glass, translucent=True, opaque=False, outline=False)
+block('yellow_stained_glass_pane', T.yellow_glass, shape='pane', translucent=True,
       opaque=False, outline=False)
 block('amethyst_block', T.amethyst_block)
 block('amethyst_cluster', T.amethyst_cluster, shape='cross', opaque=False, outline=False,
