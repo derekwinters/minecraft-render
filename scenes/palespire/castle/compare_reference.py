@@ -32,6 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import castle as C                                    # noqa: E402
+import castle_renders as R                            # noqa: E402  (the renders' look: AO and sky light)
 from blockrender import render, iso, ortho            # noqa: E402
 from blockrender.render import BG, INK, font          # noqa: E402
 
@@ -64,9 +65,9 @@ def trim(im, bg=BG):
     return im.crop(box) if box else im
 
 
-def tile(w, cam, out_dir, name):
+def tile(w, cam, out_dir, name, light_world=None):
     path = os.path.join(out_dir, name)
-    render(w, cam, path, scale=TILE_SCALE)
+    render(w, cam, path, scale=TILE_SCALE, style=R.style, light_world=light_world)
     im = trim(Image.open(path).convert('RGB'))
     os.remove(path)
     return im
@@ -120,7 +121,7 @@ def ref_blocks(ref, anchor, x0, x1, y0, y1, k):
 def ren_blocks(w, out_dir, x0, x1, y0, y1, k):
     """The front elevation of blocks x0..x1, y0..y1 (inclusive) at k px per
     block (the blocks must reach every edge of the window)."""
-    im = tile(w.clipped(x=(x0, x1), y=(y0, y1)), ortho('front'), out_dir, '_palespire_close.png')
+    im = tile(w.clipped(x=(x0, x1), y=(y0, y1)), ortho('front'), out_dir, '_palespire_close.png', light_world=w)
     return im.resize(((x1 - x0 + 1) * k, (y1 - y0 + 1) * k), Image.LANCZOS)
 
 
@@ -138,7 +139,7 @@ def closeup(ref, wt, t, cam, out_dir):
         [(ref_blocks(ref, axis, rx0, rx1, ROOF_Y0, top, CLOSE_PX), f'Reference: left tower roof, y {ROOF_Y0}-{top}\n'
                                                                     '(perspective: both faces show)'),
          (ren_blocks(wt, out_dir, rx0, rx1, ROOF_Y0, top, CLOSE_PX), f'Render: front elevation, y {ROOF_Y0}-{top}'),
-         (fit(tile(roof, cam, out_dir, '_palespire_close_angle.png'), (top - ROOF_Y0 + 1) * CLOSE_PX),
+         (fit(tile(roof, cam, out_dir, '_palespire_close_angle.png', light_world=wt), (top - ROOF_Y0 + 1) * CLOSE_PX),
           f'Render: the reference\'s angle (yaw {CAM_YAW}, pitch {CAM_PITCH})')],
     ]
     f = font(24, bold=False)

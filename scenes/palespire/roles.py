@@ -13,7 +13,7 @@ reference picture (ESTIMATE).
 PALETTES = {
     # The one palette: plain stone walls (USER), stone brick plinth, ledges,
     # corbels, band and parapet, deepslate brick roofs and spires (USER),
-    # tinted glass windows and yellow-lit belfry slits.
+    # open windows (no glass, USER) and yellow-lit belfry slits.
     'stone': {
         'wall': 'stone',                           # USER: shafts, pilasters, belfries, central storeys, curtain wall
         'wall_stairs': 'stone_stairs',             # USER: the quatrefoil's corner cells ("stairs in the corners not blocks")
@@ -31,7 +31,6 @@ PALETTES = {
         'roof_slab': 'deepslate_brick_slab',       # USER: caps on the central storey's parapet
         'roof_wall': 'deepslate_brick_wall',       # USER: the thin top of every spire
         'finial': 'chain',                         # thin dark spike on each spire tip
-        'window_dark': 'tinted_glass',             # quatrefoils, lancets, slits, plinth openings
         'window_lit': 'yellow_stained_glass',      # belfry slits, lit from inside
         'floor': 'spruce_planks',                  # interior floors
         'ladder': 'ladder',

@@ -25,7 +25,7 @@ outputs = [
   { glob = "out/palespire_castle_side.png", caption = "Left side elevation with block rulers" },
   { glob = "out/palespire_castle_plan.png", caption = "Plan cut at the curtain walk (y 18)" },
   { glob = "out/palespire_castle_plan_belfry.png", caption = "Plan cut through the belfry slits and corner turrets (y 30)" },
-  { glob = "out/palespire_castle_section.png", caption = "Section through the left tower (x = 5)" },
+  { glob = "out/palespire_castle_section.png", caption = "Section through the left tower's left window bay (x = 3)" },
   { glob = "out/palespire_castle_cutaway.png", caption = "Cutaway through the curtain walk (z >= 3)" },
 ]
 hero = "palespire_castle_iso.png"
@@ -47,7 +47,7 @@ outputs = [
   { glob = "out/palespire_tower_front.png", caption = "Front elevation, the 11-block base and 13-block turret span dimensioned" },
   { glob = "out/palespire_tower_plan.png", caption = "Plan cut at y 12: pilasters and the two recess layers" },
   { glob = "out/palespire_tower_iso.png", caption = "From the front-left" },
-  { glob = "out/palespire_tower_section.png", caption = "Section, front half removed (z >= 5)" },
+  { glob = "out/palespire_tower_section.png", caption = "Section through the front window bay (z >= 3)" },
 ]
 hero = "palespire_tower_iso.png"
 exports = [

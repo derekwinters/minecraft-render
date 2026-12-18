@@ -8,12 +8,12 @@
     out/palespire_castle_side.png         left side elevation with block rulers
     out/palespire_castle_plan.png         plan cut at the curtain walk (y <= 18)
     out/palespire_castle_plan_belfry.png  plan cut through the belfry slits (y <= 30)
-    out/palespire_castle_section.png      section through the left tower's middle (x = 5), seen from the left
+    out/palespire_castle_section.png      section through the left tower's left window bay (x = 3), seen from the left
     out/palespire_castle_cutaway.png      iso cutaway: everything in front of z = 3 taken off
     out/palespire_tower_front.png         one tower, front elevation, dimensioned
     out/palespire_tower_iso.png           one tower from the front-left
     out/palespire_tower_plan.png          one tower, plan cut at y 12: pilasters and the two recess layers
-    out/palespire_tower_section.png       one tower cut through its middle (z >= 5), front elevation
+    out/palespire_tower_section.png       one tower cut through its front window bay (z >= 3), front elevation
 
 All dimensions are the named constants in castle.py (sources tagged there).
 """
@@ -30,12 +30,16 @@ LABEL_SIZE = 24          # ESTIMATE (view only): label font px
 ISO_YAW = 38             # ESTIMATE (view only): turned toward the front face, as in the reference
 ISO_PITCH = 24           # ESTIMATE (view only): a lower camera than true iso, closer to the reference
 MIN_LONG = 1900          # px on the long side
-CUT = 5                  # section plane through the middle of a tower (block 5 of 0..10)
+CUT = 3                  # section plane through a window bay beside the solid pier (block 3 of 0..10)
 DIM_Y = 4.5              # the 11-wide dimension line, along the plinth ledge
 SPAN_Y = 24.5            # the 13-wide turret span line, just under the turret corbels
 CUT_Z = 3                # cutaway plane: through the curtain walk, in front of the towers' middle
 PLAN_Y = 12              # tower plan cut: through the lancets
-style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)
+SKY = 0.7               # ESTIMATE (view only): sky-light darkening of faces deep in openings and rooms
+SKY_FULL = 14           # ESTIMATE (view only): light level from which a face keeps full brightness
+SKY_SPAN = 4            # ESTIMATE (view only): levels below SKY_FULL to the full darkening
+style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30, sky=SKY, sky_full=SKY_FULL, sky_span=SKY_SPAN)
+cut_style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)   # sections and cutaways: no sky light, read as diagrams
 RED = (200, 40, 40)
 
 
@@ -79,7 +83,7 @@ def main():
            note=sub, labels=castle_labels(info), min_long_side=MIN_LONG, style=style)
     render(w, iso('back-right', yaw=ISO_YAW, pitch=ISO_PITCH), 'out/palespire_castle_iso_back.png',
            title='Palespire twin-tower castle, from the back-right',
-           note='The towers are the same on all four faces; the curtain wall has a plain back with slits.',
+           note='The towers are the same on all four faces; the curtain wall has a plain back (its slits open from the front only).',
            labels=[
                L('Curtain walk and back parapet', (20.5, C.WALL_TOP + 1.5, C.WALL_SETBACK + C.WALL_T), side='left'),
                L('Back face: same pilasters and arch', (lt['x0'] + 7.5, 12, 11), side='right'),
@@ -111,10 +115,10 @@ def main():
                 f'each set back 1; walls {C.SHAFT_WALL} thick at the pilasters. A doorway from each tower onto the 2-wide walk.',
            clip={'y': (None, C.WALL_TOP + 1)}, ruler=True, grid=True, min_long_side=MIN_LONG, style=style,
            labels=[
-               L(f'Walk-level floor (surface y={C.WALL_TOP + 1})', (5.5, C.WALL_TOP + 1, 5.5), side='left'),
+               L(f'Walk-level floor (surface y={C.WALL_TOP + 1})', (5.5, C.WALL_TOP + 1, 3.5), side='left'),
                L('Corner pilaster', (0.5, C.WALL_TOP + 1, 0.5), side='left'),
                L('Panel and inner recess', (5.5, C.WALL_TOP + 1, 1.5), side='left'),
-               L('Ladder', (C.SHAFT_WALL + 0.5, C.WALL_TOP + 1, 7.5), side='left'),
+               L('Ladder on the pier', (C.SHAFT_WALL + 0.5, C.WALL_TOP + 1, 5.5), side='left'),
                L('Doorway onto the walk', (rt['x0'] + 1, C.WALL_TOP + 1, C.WALL_SETBACK + 1.5), side='right'),
                L('Walk, 2 wide', (25.5, C.WALL_TOP + 1, C.WALL_SETBACK + 1), side='right'),
                L('Front parapet (merlons above the cut)', (21.5, C.MERLON_Y, C.WALL_SETBACK - 0.5), side='right'),
@@ -135,25 +139,27 @@ def main():
                L('Right belfry', (rt['x0'] + 5.5, lt['shaft_top'] + 1, 5.5), side='right'),
            ])
     render(w, ortho('left'), 'out/palespire_castle_section.png',
-           title=f'Section through the left tower (x = {CUT}), seen from the left',
+           title=f'Section through the left tower (x = {CUT}, the left window bay), seen from the left',
            note=f'The panel and the inner recess each 1 deep; floors at walking surfaces y={C.FLOORS[0] + 1} and '
-                f'y={C.FLOORS[1] + 1}, the belfry floor at y={C.BELFRY_Y0}.',
-           clip={'x': (CUT, None)}, ruler=True, grid=True, min_long_side=MIN_LONG, style=style,
+                f'y={C.FLOORS[1] + 1}, the belfry floor at y={C.BELFRY_Y0}. A solid {C.PIER_CORE} x {C.PIER_CORE} pier '
+                f'and solid corners leave a window bay behind each face; the ladder climbs the pier in the left bay.',
+           clip={'x': (CUT, None)}, ruler=True, grid=True, min_long_side=MIN_LONG, style=cut_style,
            labels=[
-               L(f'Ground floor (surface y={C.FLOORS[0] + 1})', (CUT, C.FLOORS[0] + 1, 5.5), side='right'),
+               L(f'Ground floor (surface y={C.FLOORS[0] + 1})', (CUT, C.FLOORS[0] + 1, 4.5), side='right'),
                L(f'Walk-level floor (y={C.FLOORS[1] + 1})', (CUT, C.FLOORS[1] + 1, 6.5), side='right'),
                L(f'Belfry floor (y={C.BELFRY_Y0})', (CUT, lt['shaft_top'] + 1, 7.5), side='right'),
                L('Roof deck', (CUT, C.EAVE_Y + 1, 9.5), side='right'),
                L('Front wall behind the two recesses', (CUT, 12, 2.5), side='right'),
-               L('Right face lancets, from inside', (CUT, 14, 4.5), side='right'),
-               L('Back wall behind its recesses', (CUT, 12, 8.5), side='left'),
+               L('Ladder on the pier', (CUT + 0.9, 10, 5.5), side='right'),
+               L('Solid corner', (CUT, 12, 7.5), side='left'),
+               L('Back wall behind its recesses', (CUT, 9, 8.5), side='left'),
                L('Central storey', (CUT, C.CENTRAL_WIN_Y, 2.5), side='left'),
            ])
     render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH), 'out/palespire_castle_cutaway.png',
            title=f'Cutaway: everything in front of z = {CUT_Z} removed (through the curtain walk)',
            note='Plank floors at the plinth top, the walk and the belfry; a doorway from each tower onto the curtain walk. '
-                'The ladders are in the tower section.',
-           clip={'z': (CUT_Z, None)}, min_long_side=MIN_LONG, style=style,
+                'The ladders are in the castle section.',
+           clip={'z': (CUT_Z, None)}, min_long_side=MIN_LONG, style=cut_style,
            labels=[
                L('Walk-level floor', (5.5, C.FLOORS[1] + 1, CUT_Z), side='left'),
                L('Belfry', (5.5, lt['shaft_top'] + 1, CUT_Z), side='left'),
@@ -219,17 +225,19 @@ def main():
            labels=[L('Corner pilaster', (0.5, PLAN_Y + 1, 0.5), side='left'),
                    L(f'Panel, set back {C.PANEL_SET}', (2.5, PLAN_Y + 1, 1.5), side='left'),
                    L('Inner recess and lancets', (4.5, PLAN_Y + 1, 2.5), side='right'),
-                   L('Ladder', (C.SHAFT_WALL + 0.5, PLAN_Y + 1, 7.5), side='right')])
+                   L('Ladder on the pier', (C.SHAFT_WALL + 0.5, PLAN_Y + 1, 5.5), side='left'),
+                   L(f'Solid pier, {C.PIER_CORE} x {C.PIER_CORE}', (5.5, PLAN_Y + 1, 5.5), side='right')])
     render(wt, ortho('front'), 'out/palespire_tower_section.png',
-           title=f'Palespire tower, section (front half removed, z >= {CUT})',
+           title=f'Palespire tower, section (cut at z = {CUT}, through the front window bay)',
            note=f'Floors at walking surfaces y={C.FLOORS[0] + 1}, {C.FLOORS[1] + 1} and {C.BELFRY_Y0} (belfry); '
-                'ladders up the back-left corner and the belfry wall.',
-           clip={'z': (CUT, None)}, ruler=True, grid=True, min_long_side=MIN_LONG, style=style,
-           labels=[L('Ground floor', (6.5, C.FLOORS[0] + 1, CUT), side='right'),
-                   L('Second floor', (6.5, C.FLOORS[1] + 1, CUT), side='right'),
+                f'behind the bay the solid {C.PIER_CORE} x {C.PIER_CORE} pier, solid corners either side. '
+                'The ladders climb the pier in the left bay and the belfry wall.',
+           clip={'z': (CUT, None)}, ruler=True, grid=True, min_long_side=MIN_LONG, style=cut_style,
+           labels=[L('Ground floor', (5.5, C.FLOORS[0] + 1, CUT), side='right'),
+                   L('Second floor', (5.5, C.FLOORS[1] + 1, CUT), side='right'),
                    L('Belfry floor', (6.5, t['shaft_top'] + 1, CUT), side='right'),
-                   L('Side face lancet (inside)', (0.5, 12, CUT), side='left'),
-                   L('Ladder', (3.5, 8, 7.9), side='left')])
+                   L(f'Solid pier, {C.PIER_CORE} x {C.PIER_CORE}', (5.5, 10, CUT + 1), side='right'),
+                   L('Solid corner', (3.5, 12, CUT), side='left')])
 
 
 if __name__ == '__main__':

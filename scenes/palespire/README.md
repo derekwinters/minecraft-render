@@ -47,7 +47,6 @@ the roofs" (USER). Where the stone brick trim goes follows the picture.
 | `roof_slab` | deepslate brick slab (USER) | spare role for caps |
 | `roof_wall` | deepslate brick wall (USER) | the thin top of every spire |
 | `finial` | chain | the thin spike on every spire tip |
-| `window_dark` | tinted glass | quatrefoils, lancets, slits, plinth openings, behind the small slit windows |
 | `window_lit` | yellow stained glass | belfry and turret slits (light them from inside in game) |
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
@@ -58,7 +57,8 @@ bricks in the plinth.
 
 The arch frames and recesses look dark in the picture because of their depth
 and shadow, not a dark block: they are stone and stone bricks set back in two
-layers.
+layers. The windows are the same (USER): open holes, no glass and no dark
+block; only the belfry and turret slits are glass (yellow, lit).
 
 ## Measurements
 
@@ -96,7 +96,7 @@ is now 54 tall with a 28-row shaft.
 | `PANEL_SET` | 1 | ESTIMATE | the right pilaster's reveal shows as a 9-11 px dark strip (231-242) on a face that recedes at 8.6 px per block |
 | `RECESS_U` | panel x 2-8 (7 wide) | COUNT | 75 px between the pilasters (167-242) |
 | `PLINTH_H` | 4 (y 0-3), flush with the pilasters | ESTIMATE | plinth top at 688 px: 48 px = 4.4 rows; its lit top band shows it stands in front of the panel |
-| `PLINTH_HOLE_U`, `PLINTH_HOLE_Y` | x 2, 4, 6, 8; y 0-2 | COUNT / ESTIMATE | 4 openings 10 px wide at 167, 190, 211, 232 px (2-block pitch); 700-732 px tall = 3 rows |
+| `PLINTH_HOLE_U`, `PLINTH_HOLE_Y` | x 2, 4, 6, 8; y 0-2; open through the 3-thick wall (x 4 and 6 into the room under the first floor, x 2 and 8 end against the side walls) | COUNT / ESTIMATE | 4 openings 10 px wide at 167, 190, 211, 232 px (2-block pitch); 700-732 px tall = 3 rows |
 | `ARCH_SPRING`, apex | jambs to y 23, pointed head y 24-26 | ESTIMATE | the stepped arch line turns at 472 px (24.4) and peaks at 440 px (27.4); it steps 1 across per 1 up (3 blocks over 32 px) |
 | `INNER_U`, `INNER_SPRING` | x 3-7, jambs to y 22, head y 23-24 | ESTIMATE | the dark arch line is 1 block in from the panel edge; modelled as a second recess 1 deeper |
 | `LANCET_U`, `LANCET_Y` | x 4 and 6, y 8-17 (10 tall) | COUNT / ESTIMATE | two 11 px wide lancets with a mullion; 535-645 px = 8.4-18.6 (the top includes the pointed tips) |
@@ -126,9 +126,13 @@ is now 54 tall with a 28-row shaft.
 | `SLIT_Y` | y 8-11 | ESTIMATE | 597-636 px |
 | `BUTTRESS_STEPS` | 1 deep to y 12, 2 deep to y 5, a stair on each | ESTIMATE | caps at 575-587 px (y 13); the feet step forward to the towers' front plane |
 | `FLOORS` | walking surfaces y 4 and 18 | ESTIMATE | assumed: the plinth top and the curtain walk |
+| `PIER_CORE` | a solid 3 x 3 stone pier up the middle of each tower room (y 0-26) and of the central storey (y 34-37), and a solid column in each room corner | ESTIMATE | not visible; it keeps the open windows from showing daylight through the tower (see Decisions) |
 
 Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
-7610 blocks (no ground); one tower is 15 x 54 x 15 and 3174 blocks.
+7692 blocks (no ground); one tower is 15 x 54 x 15 and 3219 blocks. (Opening
+the windows took out every tinted glass block; the piers and corner columns
+behind them added more stone than that, so both totals went up: from 7610
+and 3174.)
 
 ## Decisions
 
@@ -160,25 +164,58 @@ Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
   stair's upper step leave a slit half a block wide and one block tall (from
   the middle of the bottom cell to the middle of the top cell) on the side
   toward the arch's middle, as in the picture, where the 3-4 px slits sit
-  with stone on their right. The wall behind is solid, so a tinted glass
-  block behind each stair keeps the slit dark, as at the quatrefoil's
-  corners. Every face is built the same way, so each slit sits on its
-  column's arch side seen from outside.
+  with stone on their right. The cell behind each stair pair is open; the
+  side wall closes it one block further in, so the slit is a pocket that
+  reads dark from its depth (the column sits over the side wall, so it cannot
+  reach the room). Every face is built the same way, so each slit sits on its
+  column's arch side seen from outside. On the face with the doorway onto the
+  curtain walk, the pocket beside the doorway is filled, so that slit does
+  not look out through the doorway.
 - Central storey windows (USER: "These should be two blocks high", pinned on
-  the tower front elevation): the two dark windows on each face of the 7 x 7
+  the tower front elevation): the two windows on each face of the 7 x 7
   storey are 1 wide and 2 tall, y 36-37, in the same columns (x 4 and 6).
   Nothing above them moves: the storey's top row (y 38) stays a solid lintel
   under the merlons (y 39), and the tallest spire's foot sits inside on the
   storey roof.
+- Open windows (USER: "The whole tower shouldn't have deepslate blocks in
+  the windows. It looked dark just from shadows not deepslate." and
+  "Deepslate roof is fine."): every tinted glass block is gone. The lancets,
+  the quatrefoil, the plinth openings, the central storey's windows, the
+  central turrets' slits and the openings in the tallest spire's body are
+  open (air), and so is the cell behind each small slit. The roofs, eaves and
+  spires stay deepslate brick, and the belfry and turret slits stay lit
+  yellow glass. Nothing deepslate is left below the eaves (y 33); above them
+  the only deepslate that is not a roof is the dark 3 x 3 foot of the tallest
+  spire (y 39-40), kept as the picture shows it.
+- What a window looks into: the lancets and the quatrefoil go through the
+  recess's 1-thick back into the tower room; the two middle plinth openings
+  into the room under the first floor; the central storey windows into the
+  storey. Each tower room has a solid 3 x 3 pier up the middle and a solid
+  column in each corner (ESTIMATE, the picture shows only the outside), so
+  the room is four window bays: a window shows the dim bay and the pier
+  behind it, never daylight through the tower or round its corner. The
+  central storey has the same pier. The outer plinth openings (x 2 and 8),
+  the central turrets' slits (2 deep) and the spire-body openings (1 deep)
+  end against solid stone.
+- Curtain wall slits: open 2 deep from the front and closed by the wall's
+  back layer, so the front elevation does not show daylight through them;
+  the plain back of the wall has no slits now (the picture does not show it).
+- How the openings read: the renders use the renderer's sky light (see
+  docs/tools/blockrender.md), Minecraft-style light that loses a level a
+  block away from open sky, so the backs of the openings and the rooms
+  behind them are shaded darker (`SKY`, `SKY_FULL`, `SKY_SPAN` in
+  `castle_renders.py`). The windows read dark grey rather than the near-black
+  of the evening picture; the sections, cutaway and plans keep the flat
+  shading.
 - Interiors are simple: plank floors at the plinth top and the walk, the
-  belfry floor, a ladder up the back-left corner and a second ladder from the
-  belfry to the roof deck. The reference shows only the outside.
+  belfry floor, a ladder up the pier in the left bay and a second ladder from
+  the belfry to the roof deck. The doorway onto the curtain walk goes through
+  the room's corner column into the front bay.
 - Quatrefoil (USER: "The quatrefoil has stairs in the corners not blocks"):
   the four stone cells beside its 1-wide arms are stone stairs in the wall
   plane, tall back away from the opening (upside-down at the top, upright
-  at the bottom), so the opening steps 3, 2, 1 wide in half blocks. A tinted
-  glass block behind each stair, on the inside of the wall, keeps the open
-  quarter as dark as the opening.
+  at the bottom), so the opening steps 3, 2, 1 wide in half blocks. The open
+  quarter looks into the room, like the opening.
 - Spires (USER: "The spire roofs don't have the double peaks it's just a
   single peak" and "The spire roofs have more rounding. Not a square of
   stairs but more circular"): every spire is one cone. Each row is a disc

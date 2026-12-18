@@ -72,7 +72,8 @@ PUTLOG_STAIRS = True    # USER: "These are actually stairs. One on the bottom an
 #                         an upside-down one, both with the tall back toward the pilaster (+u), so a slit half a
 #                         block wide stays open from the bottom cell's middle to the top cell's middle on the
 #                         arch side (COUNT: 3-4 px slits at 221-224 px with stone on their right up to the
-#                         pilaster's reveal at 231 px); tinted glass behind it keeps the slit dark
+#                         pilaster's reveal at 231 px); the cell behind the stairs is open (air), so the
+#                         slit reads dark from its depth
 PUTLOG_Y = (6, 9, 12, 15, 18, 21)    # COUNT/ESTIMATE: bottom row of each hole. 6 holes (COUNT), 13-14 px tall with
 #                                      14-16 px between them (28-29 px pitch), spanning 494-650 px -> y 8.0-22.4.
 #                                      2 tall with a 1-row gap (3-row pitch) is the tightest fit that keeps them
@@ -103,13 +104,13 @@ FINIAL_H = 1            # ESTIMATE: thin spike on every tip
 CENTRAL_W = 7           # ESTIMATE: its corner spires 56 px either side of the axis -> turret centres 3 out from the middle
 CENTRAL_H = 5           # ESTIMATE: walls y 34..38 (pale wall 300-350 px), roof deck y 38
 CENTRAL_PARAPET_U = (4, 6)      # ESTIMATE: two merlons per face between the turrets, y 39
-CENTRAL_WIN_U = (4, 6)  # COUNT: two small dark windows per face, 1 wide
+CENTRAL_WIN_U = (4, 6)  # COUNT: two small windows per face (dark in the picture), 1 wide, open
 CENTRAL_WIN_Y = 36      # ESTIMATE: bottom row of each window
 CENTRAL_WIN_H = 2       # USER: "These should be two blocks high" (pinned on these windows): y 36-37, under the
 #                         storey's top row (y 38) and its merlons (y 39)
 CENTRAL_TURRET_W = 3    # ESTIMATE: turrets 3 wide in the storey's corners
 CENTRAL_TURRET_TOP = 41 # ESTIMATE: turret walls y 34..41 (tops at 285 px)
-CENTRAL_TURRET_WIN_Y = (38, 40)  # ESTIMATE: a dark slit in each outer face
+CENTRAL_TURRET_WIN_Y = (38, 40)  # ESTIMATE: an open slit in each outer face, 2 deep
 CENTRAL_SPIRE = (2.3, 1.5, 1.0, 0)              # USER shape / ESTIMATE rows: y 42..45; tips at 205 px -> y 48
 CENTRAL_SPIRE_THIN = 2  # ESTIMATE
 MID_BASE = (39, 40)     # ESTIMATE: dark 3 x 3 foot of the tallest spire's body on the storey roof, plain (no flare, USER)
@@ -132,6 +133,13 @@ BUTTRESS_STEPS = ((1, 12), (2, 5))   # ESTIMATE: (projection, top row): caps 575
 # ------------------------------------------------------------------ plot
 GROUND_MARGIN = 4       # ESTIMATE: grass around the build
 FLOORS = (3, 17)        # ESTIMATE: interior floor blocks (walking surfaces y 4 and 18, the curtain walk's); belfry floor y 27
+# Windows (USER): "The whole tower shouldn't have deepslate blocks in the windows. It looked dark just from
+# shadows not deepslate." Every window, slit and plinth opening is open (air), no dark glass; only the
+# belfry and turret slits keep their lit yellow glass.
+PIER_CORE = 3           # ESTIMATE: a solid 3 x 3 stone pier up the middle of each tower room and of the central
+#                         storey, and a solid column in each corner of the tower rooms (assumed; the picture
+#                         shows only the outside), so a window looks into a dim bay onto the pier instead of
+#                         straight through the tower, or round its corner, to the sky
 SEED = 7                # weathering and growth randomness
 
 OPP = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}
@@ -327,8 +335,10 @@ def build_tower(w, ox, oz, P, doors=()):
                 put(u, y, 0, P['base'])
         for u in PLINTH_HOLE_U:
             for y in range(PLINTH_HOLE_Y[0], PLINTH_HOLE_Y[1] + 1):
-                rm(u, y, 0)
-                put(u, y, 1, P['window_dark'])
+                # open through the wall: into the room under the first floor
+                # (the outer two end against the side walls, 3 deep)
+                for d in range(sw):
+                    rm(u, y, d)
         # the panel between the pilasters, set back 1, closed by the pointed arch
         for u, y in outer_cells():
             for d in range(PANEL_SET):
@@ -340,30 +350,31 @@ def build_tower(w, ox, oz, P, doors=()):
         for u, y in inner_cells():
             rm(u, y, PANEL_SET)
             put(u, y, PANEL_SET + 1, P['wall'])
+        # the windows: open (air) through the recess's 1-thick back into the room
         back = PANEL_SET + 1
         for u in LANCET_U:
             for y in range(LANCET_Y[0], LANCET_Y[1] + 1):
-                put(u, y, back, P['window_dark'])
+                rm(u, y, back)
         for u, y in quatrefoil_cells():
-            put(u, y, back, P['window_dark'])
+            rm(u, y, back)
         if QUATREFOIL_STAIRS:
-            # the corner stairs' tall backs face away from the opening; tinted
-            # glass behind them darkens the open quarter like the opening
+            # the corner stairs' tall backs face away from the opening; their
+            # open quarter looks into the room behind, like the opening
             for u, y, half, side in quatrefoil_corner_cells():
                 away = face_dir(ox, oz, face, side)
                 put(u, y, back, P['wall_stairs'], facing=away, half=half)
-                put(u, y, back + 1, P['window_dark'])
         for y0 in PUTLOG_Y:
             for k, y in enumerate(range(y0, y0 + PUTLOG_H)):
                 if PUTLOG_STAIRS:
                     # tall backs toward the pilaster (+u): bottom cell upright, top cell
-                    # upside down, leaving the half-block slit on the arch side; tinted
-                    # glass behind it (the wall is solid there) so it reads dark
+                    # upside down, leaving the half-block slit on the arch side; the
+                    # cell behind is open (the side wall closes it 1 further in)
                     put(PUTLOG_U, y, PANEL_SET, P['wall_stairs'], facing=face_dir(ox, oz, face, 1),
                         half='bottom' if k == 0 else 'top')
-                    put(PUTLOG_U, y, PANEL_SET + 1, P['window_dark'])
+                    rm(PUTLOG_U, y, PANEL_SET + 1)
                 else:
-                    put(PUTLOG_U, y, PANEL_SET, P['window_dark'])
+                    rm(PUTLOG_U, y, PANEL_SET)
+                    rm(PUTLOG_U, y, PANEL_SET + 1)
         # stepped corbels under the corner turrets, hanging down the pilasters
         for u, y, low in turret_corbel_cells():
             if low:
@@ -371,15 +382,20 @@ def build_tower(w, ox, oz, P, doors=()):
             else:
                 put(u, y, -TURRET_OUT, P['corbel_block'])
     # floors and the ladder (interior)
-    lx, lz = ox + sw, z1 - sw                       # back-left inside corner
     for fy in FLOORS:
         w.fill(ox + sw, fy, oz + sw, x1 - sw, fy, z1 - sw, P['floor'])
+    pc = PIER_CORE // 2                              # the solid pier up the middle of the rooms
+    w.fill(ox + W // 2 - pc, 0, oz + D // 2 - pc, ox + W // 2 + pc, top - 1, oz + D // 2 + pc, P['wall'])
+    for x in (ox + sw, x1 - sw):                    # solid corners: the rooms are four window bays
+        for z in (oz + sw, z1 - sw):
+            w.fill(x, 0, z, x, top - 1, z, P['wall'])
+    lx, lz = ox + sw, oz + D // 2                    # the ladder on the pier's left face, in the left bay
     for y in range(FLOORS[0] + 1, top + 1):
-        w.put(lx, y, lz, P['ladder'], wall='+z')
+        w.put(lx, y, lz, P['ladder'], wall='+x')
     # belfry: walls flush with the pilasters, lit slits, the floor
     by0, by1 = BELFRY_Y0, BELFRY_Y0 + BELFRY_H - 1
     w.fill(ox + 1, top, oz + 1, x1 - 1, top, z1 - 1, P['floor'])
-    w.put(lx, top, lz, P['ladder'], wall='+z')
+    w.put(lx, top, lz, P['ladder'], wall='+x')
     for x, z, f in ring(ox, x1, oz, z1):
         for y in range(by0, by1 + 1):
             w.put(x, y, z, P['wall'])
@@ -411,13 +427,14 @@ def build_tower(w, ox, oz, P, doors=()):
         w.put(sx, y, sz, P['ladder'], wall='-x')
     w.fill(ox + 1, EAVE_Y, oz + 1, x1 - 1, EAVE_Y, z1 - 1, P['roof'])
     w.put(sx, EAVE_Y, sz, P['ladder'], wall='-x')
-    # central storey with small dark windows, a parapet, turrets in its corners and the tallest spire
+    # central storey with small open windows, a parapet, turrets in its corners and the tallest spire
     cw = CENTRAL_W
     cx0, cz0 = ox + (W - cw) // 2, oz + (D - cw) // 2
     cx1, cz1 = cx0 + cw - 1, cz0 + cw - 1
     cy0, cy1 = EAVE_Y + 1, EAVE_Y + CENTRAL_H
     w.hollow(cx0, cy0, cz0, cx1, cy1, cz1, P['wall'])
     w.clear(cx0 + 1, cy0, cz0 + 1, cx1 - 1, cy1 - 1, cz1 - 1)
+    w.fill(ox + W // 2 - pc, cy0, oz + D // 2 - pc, ox + W // 2 + pc, cy1 - 1, oz + D // 2 + pc, P['wall'])
     tw = CENTRAL_TURRET_W // 2
     for x, z in ((x, z) for x in (cx0, cx1) for z in (cz0, cz1)):
         w.fill(x - tw, cy0, z - tw, x + tw, CENTRAL_TURRET_TOP, z + tw, P['wall'])
@@ -427,17 +444,18 @@ def build_tower(w, ox, oz, P, doors=()):
         dc = (D - cw) // 2                          # the storey's face depth
         for u in CENTRAL_WIN_U:
             for y in range(CENTRAL_WIN_Y, CENTRAL_WIN_Y + CENTRAL_WIN_H):
-                put(u, y, dc, P['window_dark'])
+                w.remove(*_xyz(ox, oz, face, u, y, dc))     # open into the storey
         for u in CENTRAL_PARAPET_U:
             put(u, cy1 + 1, dc, P['wall'])
         for u in (dc, W - 1 - dc):                  # the turrets' outer faces
             for y in range(CENTRAL_TURRET_WIN_Y[0], CENTRAL_TURRET_WIN_Y[1] + 1):
-                put(u, y, dc - tw, P['window_dark'])
+                for d in (dc - tw, dc):                     # the turret's outer face and its middle
+                    w.remove(*_xyz(ox, oz, face, u, y, d))
     mx, mz = ox + W // 2, oz + D // 2
     w.fill(mx - 1, MID_BASE[0], mz - 1, mx + 1, MID_BASE[1], mz + 1, P['roof'])
     w.fill(mx - 1, MID_BODY[0], mz - 1, mx + 1, MID_BODY[1], mz + 1, P['wall'])
     for x, z in ((mx, mz - 1), (mx, mz + 1), (mx - 1, mz), (mx + 1, mz)):
-        w.put(x, (MID_BODY[0] + MID_BODY[1]) // 2, z, P['window_dark'])
+        w.remove(x, (MID_BODY[0] + MID_BODY[1]) // 2, z)   # a 1-deep opening a face (the middle stays solid)
     mid_tip = spire(w, mx, mz, MID_BODY[1] + 1, MID_SPIRE, P, MID_SPIRE_THIN, FINIAL_H)
     central = [spire(w, x, z, CENTRAL_TURRET_TOP + 1, CENTRAL_SPIRE, P, CENTRAL_SPIRE_THIN, FINIAL_H)
                for x in (cx0, cx1) for z in (cz0, cz1)]
@@ -448,9 +466,18 @@ def build_tower(w, ox, oz, P, doors=()):
         u = (WALL_SETBACK + 1) - oz
         if face == '-x':
             u = TOWER_D - 1 - u
-        for d in range(sw):
-            for yy in (WALL_TOP + 1, WALL_TOP + 2):
-                w.remove(*_xyz(ox, oz, face, u, yy, d))
+        cells = [_xyz(ox, oz, face, u, yy, d) for d in range(sw + 1)   # through the wall and the
+                 for yy in (WALL_TOP + 1, WALL_TOP + 2)]                 # room's corner column
+        for c in cells:
+            w.remove(*c)
+        # close any open cell in the wall beside the passage (the slit pocket
+        # behind the stair pair), so no window sees out through the doorway
+        for x, yy, z in cells:
+            for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                inside = ox + sw <= nx <= x1 - sw and oz + sw <= nz <= z1 - sw
+                if (ox <= nx <= x1 and oz <= nz <= z1 and not inside
+                        and (nx, yy, nz) not in w and (nx, yy, nz) not in cells):
+                    w.put(nx, yy, nz, P['wall'])
     return {
         'shaft_top': top, 'belfry': (by0, by1), 'turret_top': TURRET_TOP, 'eave': EAVE_Y,
         'central': (cy0, cy1), 'corner_tip': max(corner), 'central_tip': max(central),
@@ -466,8 +493,10 @@ def build_curtain(w, x0, x1, P):
     slits = [x + BAY // 2 for x in buttresses[:-1]]
     for x in slits:
         for y in range(SLIT_Y[0], SLIT_Y[1] + 1):
-            w.put(x, y, zf, P['window_dark'])
-            w.put(x, y, zb, P['window_dark'])
+            # open 2 deep from the front, closed by the back layer (a slit
+            # right through would show daylight in the front elevation)
+            for z in range(zf, zb):
+                w.remove(x, y, z)
     for x in buttresses:
         for proj, ytop in BUTTRESS_STEPS:
             w.fill(x, 0, zf - proj, x, ytop, zf - proj, P['wall'])
