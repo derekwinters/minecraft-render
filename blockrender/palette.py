@@ -531,3 +531,5 @@ block('soul_lantern', {'all': T.soul_lantern_body, 'cap': T.iron_dark}, shape='l
       opaque=False, emissive=0.9, glow=(120, 220, 230))
 block('spruce_hanging_sign', {'all': T.spruce_planks, 'chain': T.iron_dark}, shape='hanging_sign',
       opaque=False)
+block('cobweb', T.cobweb, shape='cross', opaque=False, outline=False)
+block('hanging_roots', T.hanging_roots, shape='cross', opaque=False, outline=False)

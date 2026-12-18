@@ -972,6 +972,35 @@ ESTIMATE (see `scenes/greymantle/tavern/README.md` and the tagged constants in
 | Entrance | lantern hung under the jetty over the door, spruce hanging sign on a fence arm (x 7), lantern posts at the path |
 | Files | renders `out/tavern_*.png`, `tavern.litematic`, `tavern.nbt`, `tavern_viewer.html`, 8365 blocks incl. the ground |
 
+### Apothecary (`scenes/greymantle/apothecary/`)
+
+Not part of the castle. A proposal for an oast house for brewing on **one
+16 x 16 plot** (everything above grade on the usable 12 x 12 inside the 2-block
+lane border, grass left round it; USER: a Realm at 4-chunk simulation
+distance), greymantle style (castlekit roles, Canvas and parts, the dark
+colourway), designed to read apart from the tavern: a round kiln with a cone
+and a low hipped range instead of a jettied, gabled block. Sizes are ESTIMATES
+except the plot rules (see `scenes/greymantle/apothecary/README.md` and the
+tagged constants in `apothecary_kit.py`); the one bed beside the brewing stand
+is from the issue.
+
+| Item | Value |
+|---|---|
+| Plot | plot frame x, z 0..15; gravel lane x or z 0..1 and 14..15; usable x, z 2..13 (grass pad Y 92, walking level Y 93); 40 of the 144 usable cells left as grass |
+| Shop range | 7 x 5 (x 3..9, z 3..7), one storey y 93..97: cobblestone plinth, rubble mix (cobblestone, stone, andesite, mossy stone bricks, stone bricks), polished-andesite quoins and window surrounds; spruce floor y 92 and ceiling y 98; its back wall at x 8..9 is the drum's front wall |
+| Range roof | hipped, deepslate-tile slabs and tiles, half a block up per ring from the eaves (x 2..10, z 2..8, y 98) to the ridge (top y 100); no gable |
+| Door hood | x 5..7, z 2: tile slabs y 96 on polished-andesite brackets, hanging sign under it, pots either side; soul lantern under the eaves |
+| Shop | display ledge with a potion frame in the front window (x 8), polished-andesite counter x 8, z 5, potion shelves set into the east wall (x 9, z 5..6) and the back wall (x 7, z 7); lantern and herbs from the ceiling |
+| Cleric's corner | x 4..5, z 5..6 under an arch of upside-down stairs across its front (x 4..5, z 4, y 95); bed x 4, z 5..6; brewing stand x 5, z 6 touching the bed's head (the only one); candle on a stone bracket y 96 |
+| Kiln drum | 7-wide circle (3-5-7-7-7-5-3) centred x 9, z 10 (x 6..12, z 7..13), y 93..102: stone bricks on a cobblestone plinth, deepslate-brick bands y 97 and 102; doorway from the range at x 8, z 7; purple-glass oculus on the east face y 99..101 |
+| Stillroom | y 93..96, smooth-stone floor: sunken campfire at the centre ringed by four cauldrons, copper still (copper block, cut-copper cap) under the stair head, piped out through the east wall to a drip cauldron at x 13, z 11; stone corbels round the wall |
+| Drying floor | slats y 97 (spruce trapdoors and slabs in alternate rows), copper grate over the fire; three spruce beams y 102 hung with herb bundles; barrels, chest, cobwebs, soul lantern |
+| Stair | curved, 5 spruce treads round the front-east of the drum wall, y 93..97, barrels under the higher treads; 3 clear rows over every tread |
+| Cone and cowl | y 103..106, flush with the drum: circles 7 (one row), 5 (two rows), 3 (one row), hollow, deepslate tiles and tile stairs; calcite cowl y 107..108, vent to the east; spruce vane y 109..110 |
+| Garden | back-west, x 2..6, z 7..13, wall 2 high on x 2 and z 13: glass cold frame on the range (mushrooms on podzol), sweet berries, nether wart on soul sand x 3..4 z 11..12, path, composter, rain cauldron |
+| Grass | front strip z 2, west strip x 2, east lawn x 10..13 with a soul lantern post, round the kiln's foot with five flowers |
+| Files | renders `out/apothecary_*.png` (incl. `apothecary_vs_tavern.png`), `apothecary.litematic`, `apothecary.nbt`, `apothecary_viewer.html`; plot frame, box 16 x 20 x 16, 814 blocks incl. the pad and lane (plus 4 item frames); paste corner = plot corner X, Y 91, plot corner Z |
+
 ## Not in this round
 
 - Interiors are designed in the interiors thread. The slab rows above are
