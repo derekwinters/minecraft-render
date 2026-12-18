@@ -21,7 +21,7 @@ correction there changes both modules.
   (USER).
 - Every window is open, no glass (USER: "It looked dark just from shadows
   not deepslate"); only the belfry and turret slits are lit yellow glass.
-- Inside: plank floors at walking surfaces y 4, 18 and 28 (belfry), a solid
+- Inside: plank floors at walking surfaces y 4, 17 and 28 (belfry), a solid
   3 x 3 pier up the middle and a solid column in each corner (so a window
   looks into a dim bay, not through the tower), a ladder up the pier in the
   left bay and one from the belfry to the roof deck. A tower

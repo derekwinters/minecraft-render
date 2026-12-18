@@ -46,6 +46,7 @@ RED = (200, 40, 40)
 def castle_labels(info):
     lt, rt, wall = info['left'], info['right'], info['wall']
     bx = wall['piers'][2]
+    mx = next(x for x in range(bx + 1, bx + 3) if (x - info['wall_x'][0]) % 2 == 0)   # a merlon right of that pier
     sx = wall['slits'][3]
     px = wall['piers'][3]
     ba, bb = wall['bays'][2]
@@ -65,9 +66,11 @@ def castle_labels(info):
         L(f"Twin lancets, {C.LANCET_Y[1] - C.LANCET_Y[0] + 1} tall", (4.5, 9, C.PANEL_SET + 1), side='left'),
         L("Plinth with openings", (4.5, 1.5, 1), side='left'),
         L("Lit belfry slits", (rt['x0'] + 5.5, C.BELFRY_WIN_Y[0] + 1.5, 0), side='right'),
-        L(f"Tower {C.TOWER_W} wide (USER), {C.TOWER_D} deep", (rmid, 12, 0), side='right'),
-        L("Crenellated parapet", (bx + 0.5, C.MERLON_Y + 1, zf - 1), side='right'),
-        L("Machicolation corbels", (bx + 2.5, C.WALL_CORBEL_Y + 0.5, zf - 1), side='right'),
+        L(f"Tower {C.TOWER_W} wide (USER), {C.TOWER_D} deep", (rmid, 19, 0), side='right'),
+        L(f"Deepslate brick crenellation: a 1-row base, merlons {C.MERLON_H} above it",
+          (mx + 0.5, C.MERLON_Y + 1, zf - 1), side='right'),
+        L(f"Stone brick band, {C.BAND_Y[1] - C.BAND_Y[0] + 1} row", (bx + 6.5, C.BAND_Y[0] + 0.5, zf - 1), side='right'),
+        L("Machicolation corbels", (bx - 2.5, C.WALL_CORBEL_Y + 0.75, zf - 1), side='right'),
         L(f"Inset arched bay, recessed {C.BAY_DEPTH}, stepped head", (ba + 1.5, C.BAY_HEAD[0][0] + 0.5, zr), side='right'),
         L("Slit, centred in the bay", (sx + 0.5, C.SLIT_Y[0] + 1.5, zr), side='right'),
         L("Pier: the unrecessed wall face", (px + 0.5, 8, zf), side='right'),
@@ -102,8 +105,11 @@ def main():
                L('Corner turret base', (-1, C.BELFRY_Y0 + 0.5, 0), side='left'),
                L('Turret corbel foot', (-1, C.BELFRY_Y0 - C.CORBEL_ROWS + 0.5, 0), side='left'),
                L('Plinth top', (2, C.PLINTH_H, 0), side='left'),
-               L('Merlons', (19.5, C.MERLON_Y + 0.5, 0), side='right'),
-               L(f'Wall walk (surface y={C.WALL_TOP + 1})', (27.5, C.WALL_TOP + 0.5, 0), side='right'),
+               L(f'Deepslate brick merlons (y={C.MERLON_Y})', (19.5, C.MERLON_Y + 0.5, 0), side='right'),
+               L(f'Deepslate brick parapet base (y={C.PARAPET_Y})', (26.5, C.PARAPET_Y + 0.5, 0), side='right'),
+               L(f'Stone brick band (y={C.BAND_Y[0]})', (22.5, C.BAND_Y[0] + 0.5, 0), side='right'),
+               L(f'Machicolation corbels (y={C.WALL_CORBEL_Y})', (21.5, C.WALL_CORBEL_Y + 0.75, 0), side='right'),
+               L(f'Wall walk (surface y={C.WALL_TOP + 1}, behind the parapet)', (24.5, C.WALL_TOP + 1, 0), side='right'),
            ])
     render(w, ortho('left'), 'out/palespire_castle_side.png', title='Left side elevation',
            note=f'Seen from the left (-x): the front is on the right. The tower is {C.TOWER_D} deep (ESTIMATE: assumed square).',
@@ -125,7 +131,7 @@ def main():
                L('Ladder on the pier', (C.SHAFT_WALL + 0.5, C.WALL_TOP + 1, 5.5), side='left'),
                L('Doorway onto the walk', (rt['x0'] + 1, C.WALL_TOP + 1, C.WALL_SETBACK + 1.5), side='right'),
                L('Walk, 2 wide', (25.5, C.WALL_TOP + 1, C.WALL_SETBACK + 1), side='right'),
-               L('Front parapet (merlons above the cut)', (21.5, C.MERLON_Y, C.WALL_SETBACK - 0.5), side='right'),
+               L('Deepslate brick parapet base (merlons above the cut)', (25.5, C.PARAPET_Y + 1, C.WALL_SETBACK - 0.5), side='right'),
                L('Stepped plinth at a pier foot', (info['wall']['piers'][3] + 0.5, 6, C.WALL_SETBACK - 1.5), side='right'),
            ])
     py = C.BELFRY_WIN_Y[0] + 1

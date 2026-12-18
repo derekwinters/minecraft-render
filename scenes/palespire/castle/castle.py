@@ -130,10 +130,25 @@ MID_SPIRE_THIN = 2      # ESTIMATE
 WALL_LEN = 17           # COUNT/ESTIMATE: 180 px between the towers at 10.5-10.6 px per block
 WALL_SETBACK = 2        # ESTIMATE: 17 px of the right tower's side face shows in front of the wall: the 2-block pilaster
 WALL_T = 3              # ESTIMATE: not visible; a 2-wide walk behind the parapet
-WALL_TOP = 17           # ESTIMATE: walk floor blocks at y 17 (walking surface y 18)
+# The wall top (USER, pinned on the curtain wall's top in the comparison sheet): "This top looks like
+# deepslate bricks, 2 block pilars and one block bottom, in deepslate. Then one block stone brick, and the
+# supporting stairs. Your render has stairs, 3 stone blocks, then an additional stone block for the pilar.
+# So it's one block too big, and should be split materials." Bottom up: the corbel stairs, ONE row of stone
+# bricks, then the deepslate brick parapet: a continuous 1-row base with the merlons on it. The "2 block
+# pilars" are read as 2 blocks counting that base row (base + 1 merlon row), which is what makes the top
+# "one block too big" (stairs + 4 rows before, stairs + 3 now) and matches the picture: the merlons stand
+# about 1.3 blocks above the deepslate row (13-14 px against 10.6 px blocks), the whole stack over the
+# corbels about 3.2-3.4 rows (551 -> 515 px). The corbels and everything under them stay put
 WALL_CORBEL_Y = 15      # ESTIMATE: machicolation corbels (551-565 px -> y 15-16.4 at 10.6 px per block from the wall's foot at 725 px)
-BAND_Y = (16, 17)       # ESTIMATE: the projecting band over the corbels (538-552 px, about 1.5 rows)
-MERLON_Y = 19           # ESTIMATE: parapet y 18, merlons y 19 (merlon tops 515 px -> 19.8; 0.73 of the right tower's turret base)
+BAND_Y = (16, 16)       # USER: "one block stone brick" over the supporting stairs (was y 16-17)
+PARAPET_Y = 17          # USER: the deepslate brick "one block bottom" of the parapet, continuous
+MERLON_H = 1            # USER / COUNT: the merlons rise 1 above the base ("2 block pilars" with the base row);
+#                         13-14 px tall in the picture against 10.6 px blocks
+MERLON_Y = PARAPET_Y + MERLON_H     # top row of the merlons: y 18 (was y 19, "one block too big", USER)
+WALL_TOP = PARAPET_Y - 1            # ESTIMATE: walk floor blocks at y 16, walking surface y 17, the parapet
+#                                     base's foot: the base is a 1-high breastwork in front of the walk and the
+#                                     merlons stand 2 above it (a usable crenellation); the doorways and the
+#                                     towers' walk-level floors follow it (was surface y 18)
 # Inset arched bays (USER: "These are inset arches in the original, not buttresses", pinned on the
 # curtain wall's bays): a flat wall face with a row of arched bays recessed into it; the piers between
 # them are the unrecessed face. The dark strips in the picture are each bay's right reveal and the
@@ -166,7 +181,7 @@ PIER_FOOT = ((1, 5), (2, 3), (3, 1))      # ESTIMATE: at each pier, 1 to 3 out; 
 
 # ------------------------------------------------------------------ plot
 GROUND_MARGIN = 4       # ESTIMATE: grass around the build
-FLOORS = (3, 17)        # ESTIMATE: interior floor blocks (walking surfaces y 4 and 18, the curtain walk's); belfry floor y 27
+FLOORS = (3, WALL_TOP)  # ESTIMATE: interior floor blocks (walking surfaces y 4 and 17, the curtain walk's); belfry floor y 27
 # Windows (USER): "The whole tower shouldn't have deepslate blocks in the windows. It looked dark just from
 # shadows not deepslate." Every window, slit and plinth opening is open (air), no dark glass; only the
 # belfry and turret slits keep their lit yellow glass.
@@ -520,7 +535,8 @@ def build_tower(w, ox, oz, P, doors=()):
 def build_curtain(w, x0, x1, P):
     """The curtain wall from x0 to x1 (inclusive), front face at z = WALL_SETBACK:
     a flat face with a row of inset (recessed) pointed-arch bays, a slit in each,
-    stone brick stairs at the foot, then the machicolation, band and parapet."""
+    stone brick stairs at the foot, then the machicolation corbels, a stone brick
+    band and the deepslate brick crenellated parapet."""
     zf, zb = WALL_SETBACK, WALL_SETBACK + WALL_T - 1
     zr = zf + BAY_DEPTH                       # the bays' back face
     w.fill(x0, 0, zf, x1, WALL_TOP, zb, P['wall'])
@@ -567,9 +583,10 @@ def build_curtain(w, x0, x1, P):
             w.put(x, WALL_CORBEL_Y, zp, P['trim_corbel'], facing='+z', half='top')
         for y in range(BAND_Y[0], BAND_Y[1] + 1):
             w.put(x, y, zp, P['trim'])
-        w.put(x, WALL_TOP + 1, zp, P['parapet'])
+        w.put(x, PARAPET_Y, zp, P['parapet'])
         if (x - x0) % 2 == 0:
-            w.put(x, MERLON_Y, zp, P['parapet'])
+            for y in range(PARAPET_Y + 1, MERLON_Y + 1):
+                w.put(x, y, zp, P['parapet'])
         w.put(x, WALL_TOP + 1, zb, P['parapet'])
     return {'zf': zf, 'zb': zb, 'zr': zr, 'bays': bays, 'piers': piers, 'ends': ends, 'slits': slits}
 

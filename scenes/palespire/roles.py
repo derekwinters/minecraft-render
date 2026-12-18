@@ -12,7 +12,7 @@ reference picture (ESTIMATE).
 
 PALETTES = {
     # The one palette: plain stone walls (USER), stone brick plinth, ledges,
-    # corbels, band and parapet, deepslate brick roofs and spires (USER),
+    # corbels and band, deepslate brick roofs, spires and curtain parapet (USER),
     # open windows (no glass, USER) and yellow-lit belfry slits.
     'stone': {
         'wall': 'stone',                           # USER: shafts, pilasters, belfries, central storeys, curtain wall
@@ -24,7 +24,7 @@ PALETTES = {
         'corbel_block': 'stone_bricks',            # the full blocks of the turret corbels
         'trim': 'stone_bricks',                    # curtain wall band over the corbels
         'trim_corbel': 'stone_brick_stairs',       # curtain wall machicolation corbels
-        'parapet': 'stone_bricks',                 # crenellated parapets
+        'parapet': 'deepslate_bricks',             # USER: the curtain wall's parapet base and merlons
         'foot_stairs': 'stone_brick_stairs',       # the curtain wall's stepped bay sills and pier plinths
         'roof': 'deepslate_bricks',                # USER: eave band, roof decks, spire bodies
         'roof_stairs': 'deepslate_brick_stairs',   # USER: the round spire rows and the eaves

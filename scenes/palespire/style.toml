@@ -23,7 +23,7 @@ outputs = [
   { glob = "out/palespire_castle_iso_back.png", caption = "From the back-right" },
   { glob = "out/palespire_castle_front.png", caption = "Front elevation with block rulers" },
   { glob = "out/palespire_castle_side.png", caption = "Left side elevation with block rulers" },
-  { glob = "out/palespire_castle_plan.png", caption = "Plan cut at the curtain walk (y 18)" },
+  { glob = "out/palespire_castle_plan.png", caption = "Plan cut at the curtain walk (y 17)" },
   { glob = "out/palespire_castle_plan_belfry.png", caption = "Plan cut through the belfry slits and corner turrets (y 30)" },
   { glob = "out/palespire_castle_section.png", caption = "Section through the left tower's left window bay (x = 3)" },
   { glob = "out/palespire_castle_cutaway.png", caption = "Cutaway through the curtain walk (z >= 3)" },
