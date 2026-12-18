@@ -63,12 +63,12 @@ outputs = ["out/gatehouse_spec_barbican_iso.png", "out/gatehouse_spec_barbican_i
 [[module]]
 id = "curtain"
 title = "Curtain wall and towers"
-summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants."
+summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the buttressed one (Derek's choice, Dec 2026)."
 scene = ["ward_scene.py", "curtain_variants.py"]
 outputs = [
-  { glob = "out/ward_ring_iso.png", caption = "The ring as built: curtain, corner and seam towers, gatehouse" },
-  { glob = "out/curtain_variants_baseline_closeup.png", caption = "Front wall as built, close up" },
-  { glob = "out/curtain_variants_baseline_profile.png", caption = "Wall section as built" },
+  { glob = "out/ward_ring_iso.png", caption = "The ring in ward 1: buttressed curtain, corner and seam towers, gatehouse" },
+  { glob = "out/curtain_variants_baseline_closeup.png", caption = "Plain front wall (no variant, the wall as first built), close up" },
+  { glob = "out/curtain_variants_baseline_profile.png", caption = "Plain wall section (no variant)" },
   { glob = "out/curtain_variants_compare.png", caption = "Every texture variant side by side" },
   { glob = "out/curtain_variants_profiles.png", caption = "Every variant's wall section" },
 ]
@@ -87,6 +87,7 @@ exports = ["out/curtain_variants/corbelled/ring_corbelled.litematic", "out/curta
 [[module.variants]]
 id = "buttressed"
 title = "Buttressed"
+summary = "The ward 1 wall (Derek's choice, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
 outputs = ["out/curtain_variants_buttressed_*.png"]
 exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/curtain_variants/buttressed/ring_buttressed_viewer.html"]
 

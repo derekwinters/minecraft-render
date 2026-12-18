@@ -3,10 +3,12 @@
     "The v10 ward's curtain: one run per ring side (kit.curtain), 4 thick with the",
     "walk at g + 6, merlons with accent coping and the inner railing. Sizes are",
     "the style's wall standard.",
-    "As written (no variant) this is the curtain as built: plain field face.",
+    "As written (no variant) this is the plain field face, the wall as first built.",
     "Named variants add field-face texture (castlekit/forms/curtain_walk.py,",
     "FEATURES). Pick one with the ward's curtain \"variant\", or",
-    "Ward.build(..., variants={'curtain': name}); curtain_variants.py exports them all.",
+    "Ward.build(..., variants={'curtain': name}) ({'curtain': None}: the plain wall);",
+    "curtain_variants.py exports them all. Ward 1 (wards/v10_ward.json) builds",
+    "\"buttressed\" (USER, Dec 2026: Derek chose it).",
     "Every variant keeps the inner face, the walk height and the towers and gate;",
     "features only add blocks on the field side (1 to 2 blocks out)."
   ],
@@ -23,7 +25,7 @@
       }}
     },
     "buttressed": {
-      "_about": "PROPOSAL: corbelled parapet + stepped buttresses every 8 + a battered cobblestone plinth",
+      "_about": "CHOSEN for ward 1 (USER, Dec 2026: Derek picked buttressed; wards/v10_ward.json curtain variant): corbelled parapet + stepped buttresses every 8 + a battered cobblestone plinth",
       "title": "Corbelled parapet, buttresses, battered plinth",
       "extends": "corbelled",
       "measurements": {"features": {
