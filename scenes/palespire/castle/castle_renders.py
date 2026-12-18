@@ -196,8 +196,8 @@ def main():
                L(f'Pointed arch, apex y={C.ARCH_SPRING + 3}', (5.5, C.ARCH_SPRING + 3.5, 1), side='right'),
                L('Quatrefoil 3 x 4, stairs in its corners', (6.5, C.QUATREFOIL_Y + 3.5, 2), side='right'),
                L(f'Panel {C.RECESS_U[1] - C.RECESS_U[0] + 1} wide, set back {C.PANEL_SET}', (8.5, 5.5, 1), side='right'),
-               L(f'{len(C.PUTLOG_Y)} small windows, 1 x {C.PUTLOG_H} (USER)',
-                 (C.PUTLOG_U + 0.5, C.PUTLOG_Y[3] + 1, C.PANEL_SET), side='right'),
+               L(f'{len(C.PUTLOG_Y)} small slit windows: stair pairs, half a block wide (USER)',
+                 (C.PUTLOG_U + 0.25, C.PUTLOG_Y[3] + 1, C.PANEL_SET), side='right'),
                L(f'Twin lancets, {C.LANCET_Y[1] - C.LANCET_Y[0] + 1} tall', (6.5, 12, 2), side='right'),
                L(f'Plinth {C.PLINTH_H} tall, 4 openings', (8.5, 1.5, 1), side='right'),
            ])
@@ -208,6 +208,7 @@ def main():
                    L('Inverted stepped corbel', (-0.5, C.BELFRY_Y0 - 2.5, -1), side='left'),
                    L('Corner pilaster', (0, 12, 0), side='left'),
                    L('Pointed-arch recess', (7.5, C.ARCH_SPRING, 1), side='right'),
+                   L('Slit windows: stair pairs (USER)', (C.PUTLOG_U + 0.25, C.PUTLOG_Y[2] + 1, C.PANEL_SET), side='right'),
                    L('Central storey, turrets and spires', (5.5, C.CENTRAL_WIN_Y, 2), side='right'),
                    L('Round spire: rows of stairs, corners pulled in', (5.5, C.MID_BODY[1] + 2, 3.5), side='right')])
     render(wt, ortho('top'), 'out/palespire_tower_plan.png',

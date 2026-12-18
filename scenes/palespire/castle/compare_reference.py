@@ -132,9 +132,9 @@ def closeup(ref, wt, t, cam, out_dir):
     rx0, rx1 = min(x for (x, _, _), _ in roof.items()), max(x for (x, _, _), _ in roof.items())
     axis = ((REF_AXIS_X, REF_TOWER_BOX[3]), (C.TOWER_W / 2, 0))
     rows = [
-        [(ref_blocks(ref, REF_QUAT, qx0, qx1, qy0, qy1, QUAT_PX), 'Reference: quatrefoil'),
-         (ren_blocks(wt, out_dir, qx0, qx1, qy0, qy1, QUAT_PX), f'Render: x {qx0}-{qx1}, y {qy0}-{qy1};\n'
-                                                                 'stairs in the corner cells')],
+        [(ref_blocks(ref, REF_QUAT, qx0, qx1, qy0, qy1, QUAT_PX), 'Reference: quatrefoil and a\nslit window (right)'),
+         (ren_blocks(wt, out_dir, qx0, qx1, qy0, qy1, QUAT_PX), f'Render: x {qx0}-{qx1}, y {qy0}-{qy1}; corner\n'
+                                                                 'stairs, a stair-pair slit (right)')],
         [(ref_blocks(ref, axis, rx0, rx1, ROOF_Y0, top, CLOSE_PX), f'Reference: left tower roof, y {ROOF_Y0}-{top}\n'
                                                                     '(perspective: both faces show)'),
          (ren_blocks(wt, out_dir, rx0, rx1, ROOF_Y0, top, CLOSE_PX), f'Render: front elevation, y {ROOF_Y0}-{top}'),

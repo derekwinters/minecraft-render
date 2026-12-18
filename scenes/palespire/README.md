@@ -35,7 +35,7 @@ the roofs" (USER). Where the stone brick trim goes follows the picture.
 | Role | Block | Used for |
 |---|---|---|
 | `wall` | stone (USER) | shafts, pilasters, belfry walls, turrets, central storeys, curtain wall |
-| `wall_stairs` | stone stairs (USER) | the quatrefoil's four corner cells |
+| `wall_stairs` | stone stairs (USER) | the quatrefoil's four corner cells, the stair pairs of the small slit windows |
 | `base` | stone bricks | the 4-row plinth between the pilasters |
 | `ledge` | stone brick slab | the ledge on the plinth top, in front of the recessed panel |
 | `frame` | stone bricks | the outer step of the pointed-arch reveal (the ring around the inner recess) |
@@ -47,7 +47,7 @@ the roofs" (USER). Where the stone brick trim goes follows the picture.
 | `roof_slab` | deepslate brick slab (USER) | spare role for caps |
 | `roof_wall` | deepslate brick wall (USER) | the thin top of every spire |
 | `finial` | chain | the thin spike on every spire tip |
-| `window_dark` | tinted glass | quatrefoils, lancets, slits, plinth openings, the small windows |
+| `window_dark` | tinted glass | quatrefoils, lancets, slits, plinth openings, behind the small slit windows |
 | `window_lit` | yellow stained glass | belfry and turret slits (light them from inside in game) |
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
@@ -102,7 +102,8 @@ is now 54 tall with a 28-row shaft.
 | `LANCET_U`, `LANCET_Y` | x 4 and 6, y 8-17 (10 tall) | COUNT / ESTIMATE | two 11 px wide lancets with a mullion; 535-645 px = 8.4-18.6 (the top includes the pointed tips) |
 | `QUATREFOIL_Y`, `QUATREFOIL_ROWS` | y 20-23, rows 1-3-3-1 | COUNT / ESTIMATE | 33 px wide, arms 11 px; 469-512 px = 20.7-24.7 |
 | `QUATREFOIL_STAIRS` | the four cells beside the 1-wide arms are stone stairs, open quarter toward the opening | USER | the outline steps in half blocks: 3, 2 and 1 wide (33, 22 and 11 px) |
-| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 8; each 1 wide and 2 tall; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | COUNT / USER / ESTIMATE | 6 small windows inside the arch's right edge (222 px), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart |
+| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 8; each a 1 x 2 cell; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | COUNT / USER / ESTIMATE | 6 small windows inside the arch's right edge (222 px), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart |
+| `PUTLOG_STAIRS` | each cell an upright stone stair under an upside-down one, tall backs toward the pilaster: a slit half a block wide on the arch side, from the bottom cell's middle to the top cell's | USER | the slits are 3-4 px wide (221-224 px), stone on their right up to the pilaster's reveal (231 px) |
 | `BELFRY_Y0` | 28 (shaft y 0-27) | ESTIMATE | the corner turrets' undersides at 425 px = 28.8 |
 | `TURRET_W` | 3 | COUNT | turret faces 35 px (145-180) and 32 px (250-282) |
 | `TURRET_OUT` | 1 on both axes (turrets span 13) | ESTIMATE | belfry front 137 px = 12.7 blocks; the right turret's side shows 8.5 px in front of the belfry wall, 1 block on a receding face |
@@ -151,6 +152,18 @@ Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
   cannot keep, so they sit 3 rows apart with a 1-row gap (y 6-22): the top
   one level with the quatrefoil's middle, the bottom one 1 row under the
   lancets' foot, a row of panel left above and below the column.
+- Slit windows (USER: "These are actually stairs. One on the bottom and an
+  upside down one on the top, to make a skinny half-block window", pinned on
+  the column of small windows): each 1 x 2 cell is a stone stair under an
+  upside-down stone stair, in the wall plane, both with their tall backs
+  toward the pilaster beside them. The bottom stair's lower step and the top
+  stair's upper step leave a slit half a block wide and one block tall (from
+  the middle of the bottom cell to the middle of the top cell) on the side
+  toward the arch's middle, as in the picture, where the 3-4 px slits sit
+  with stone on their right. The wall behind is solid, so a tinted glass
+  block behind each stair keeps the slit dark, as at the quatrefoil's
+  corners. Every face is built the same way, so each slit sits on its
+  column's arch side seen from outside.
 - Central storey windows (USER: "These should be two blocks high", pinned on
   the tower front elevation): the two dark windows on each face of the 7 x 7
   storey are 1 wide and 2 tall, y 36-37, in the same columns (x 4 and 6).

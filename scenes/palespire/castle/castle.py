@@ -67,6 +67,12 @@ QUATREFOIL_STAIRS = True        # USER: "stairs in the corners not blocks": the 
 #                                 blocks (3 -> 2 -> 1 wide over 1 row, 46-41 px in the picture)
 PUTLOG_U = 8            # COUNT: one column of small holes inside the arch's right edge (222 px)
 PUTLOG_H = 2            # USER: "The small windows on the front fender are 2 blocks high not a single block"
+PUTLOG_STAIRS = True    # USER: "These are actually stairs. One on the bottom and an upside down one on the top,
+#                         to make a skinny half-block window." Each 1 x 2 cell is an upright stone stair under
+#                         an upside-down one, both with the tall back toward the pilaster (+u), so a slit half a
+#                         block wide stays open from the bottom cell's middle to the top cell's middle on the
+#                         arch side (COUNT: 3-4 px slits at 221-224 px with stone on their right up to the
+#                         pilaster's reveal at 231 px); tinted glass behind it keeps the slit dark
 PUTLOG_Y = (6, 9, 12, 15, 18, 21)    # COUNT/ESTIMATE: bottom row of each hole. 6 holes (COUNT), 13-14 px tall with
 #                                      14-16 px between them (28-29 px pitch), spanning 494-650 px -> y 8.0-22.4.
 #                                      2 tall with a 1-row gap (3-row pitch) is the tightest fit that keeps them
@@ -149,6 +155,12 @@ def fmap(ox, oz, face, u, d):
 def _xyz(ox, oz, face, u, y, d):
     x, z = fmap(ox, oz, face, u, d)
     return x, y, z
+
+
+def face_dir(ox, oz, face, side):
+    """World direction ('+x', '-z', ...) of +u (side 1) or -u (side -1) along a face."""
+    ux, _, uz = (a - b for a, b in zip(_xyz(ox, oz, face, 1, 0, 0), _xyz(ox, oz, face, 0, 0, 0)))
+    return {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(ux * side, uz * side)]
 
 
 def ring(cx0, cx1, cz0, cz1):
@@ -337,14 +349,21 @@ def build_tower(w, ox, oz, P, doors=()):
         if QUATREFOIL_STAIRS:
             # the corner stairs' tall backs face away from the opening; tinted
             # glass behind them darkens the open quarter like the opening
-            ux, _, uz = (a - b for a, b in zip(_xyz(ox, oz, face, 1, 0, 0), _xyz(ox, oz, face, 0, 0, 0)))
             for u, y, half, side in quatrefoil_corner_cells():
-                away = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(ux * side, uz * side)]
+                away = face_dir(ox, oz, face, side)
                 put(u, y, back, P['wall_stairs'], facing=away, half=half)
                 put(u, y, back + 1, P['window_dark'])
         for y0 in PUTLOG_Y:
-            for y in range(y0, y0 + PUTLOG_H):
-                put(PUTLOG_U, y, PANEL_SET, P['window_dark'])
+            for k, y in enumerate(range(y0, y0 + PUTLOG_H)):
+                if PUTLOG_STAIRS:
+                    # tall backs toward the pilaster (+u): bottom cell upright, top cell
+                    # upside down, leaving the half-block slit on the arch side; tinted
+                    # glass behind it (the wall is solid there) so it reads dark
+                    put(PUTLOG_U, y, PANEL_SET, P['wall_stairs'], facing=face_dir(ox, oz, face, 1),
+                        half='bottom' if k == 0 else 'top')
+                    put(PUTLOG_U, y, PANEL_SET + 1, P['window_dark'])
+                else:
+                    put(PUTLOG_U, y, PANEL_SET, P['window_dark'])
         # stepped corbels under the corner turrets, hanging down the pilasters
         for u, y, low in turret_corbel_cells():
             if low:
