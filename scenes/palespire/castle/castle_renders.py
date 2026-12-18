@@ -45,9 +45,11 @@ RED = (200, 40, 40)
 
 def castle_labels(info):
     lt, rt, wall = info['left'], info['right'], info['wall']
-    bx = wall['buttresses'][2]
-    sx = wall['slits'][2]
-    zf = wall['zf']
+    bx = wall['piers'][2]
+    sx = wall['slits'][3]
+    px = wall['piers'][3]
+    ba, bb = wall['bays'][2]
+    zf, zr = wall['zf'], wall['zr']
     rmid = (rt['x0'] + rt['x1'] + 1) / 2
     return [
         L(f"Tallest spire, tip y={lt['mid_tip']}", (5.5, lt['mid_tip'] + 0.5, 5.5), side='left'),
@@ -63,11 +65,13 @@ def castle_labels(info):
         L(f"Twin lancets, {C.LANCET_Y[1] - C.LANCET_Y[0] + 1} tall", (4.5, 9, C.PANEL_SET + 1), side='left'),
         L("Plinth with openings", (4.5, 1.5, 1), side='left'),
         L("Lit belfry slits", (rt['x0'] + 5.5, C.BELFRY_WIN_Y[0] + 1.5, 0), side='right'),
-        L(f"Tower {C.TOWER_W} wide (USER), {C.TOWER_D} deep", (rmid, 7, 0), side='right'),
+        L(f"Tower {C.TOWER_W} wide (USER), {C.TOWER_D} deep", (rmid, 12, 0), side='right'),
         L("Crenellated parapet", (bx + 0.5, C.MERLON_Y + 1, zf - 1), side='right'),
         L("Machicolation corbels", (bx + 2.5, C.WALL_CORBEL_Y + 0.5, zf - 1), side='right'),
-        L("Curtain wall slit", (sx + 4.5, C.SLIT_Y[0] + 2, zf), side='right'),
-        L("Stepped buttress", (bx + 4.5, 3, zf - 2), side='right'),
+        L(f"Inset arched bay, recessed {C.BAY_DEPTH}, stepped head", (ba + 1.5, C.BAY_HEAD[0][0] + 0.5, zr), side='right'),
+        L("Slit, centred in the bay", (sx + 0.5, C.SLIT_Y[0] + 1.5, zr), side='right'),
+        L("Pier: the unrecessed wall face", (px + 0.5, 8, zf), side='right'),
+        L("Stepped stone brick sills and pier plinths", (px + 0.5, 3, zf - 2), side='right'),
     ]
 
 
@@ -83,7 +87,7 @@ def main():
            note=sub, labels=castle_labels(info), min_long_side=MIN_LONG, style=style)
     render(w, iso('back-right', yaw=ISO_YAW, pitch=ISO_PITCH), 'out/palespire_castle_iso_back.png',
            title='Palespire twin-tower castle, from the back-right',
-           note='The towers are the same on all four faces; the curtain wall has a plain back (its slits open from the front only).',
+           note='The towers are the same on all four faces; the curtain wall has a plain back (its inset bays and slits are on the front only).',
            labels=[
                L('Curtain walk and back parapet', (20.5, C.WALL_TOP + 1.5, C.WALL_SETBACK + C.WALL_T), side='left'),
                L('Back face: same pilasters and arch', (lt['x0'] + 7.5, 12, 11), side='right'),
@@ -122,7 +126,7 @@ def main():
                L('Doorway onto the walk', (rt['x0'] + 1, C.WALL_TOP + 1, C.WALL_SETBACK + 1.5), side='right'),
                L('Walk, 2 wide', (25.5, C.WALL_TOP + 1, C.WALL_SETBACK + 1), side='right'),
                L('Front parapet (merlons above the cut)', (21.5, C.MERLON_Y, C.WALL_SETBACK - 0.5), side='right'),
-               L('Buttress', (info['wall']['buttresses'][1] + 0.5, 7, C.WALL_SETBACK - 1.5), side='right'),
+               L('Stepped plinth at a pier foot', (info['wall']['piers'][3] + 0.5, 6, C.WALL_SETBACK - 1.5), side='right'),
            ])
     py = C.BELFRY_WIN_Y[0] + 1
     render(w, ortho('top'), 'out/palespire_castle_plan_belfry.png',

@@ -35,14 +35,14 @@ the roofs" (USER). Where the stone brick trim goes follows the picture.
 | Role | Block | Used for |
 |---|---|---|
 | `wall` | stone (USER) | shafts, pilasters, belfry walls, turrets, central storeys, curtain wall |
-| `wall_stairs` | stone stairs (USER) | the quatrefoil's four corner cells, the stair pairs of the small slit windows |
-| `base` | stone bricks | the 4-row plinth between the pilasters |
+| `wall_stairs` | stone stairs (USER) | the quatrefoil's four corner cells, the stair pairs of the small slit windows, the half steps of the curtain wall's bay heads |
+| `base` | stone bricks | the 4-row plinth between the pilasters; the curtain wall's stepped foot |
 | `ledge` | stone brick slab | the ledge on the plinth top, in front of the recessed panel |
 | `frame` | stone bricks | the outer step of the pointed-arch reveal (the ring around the inner recess) |
 | `corbel` / `corbel_block` | stone brick stairs / stone bricks | the stepped corbels under the corner turrets |
 | `trim` / `trim_corbel` | stone bricks / stone brick stairs | the curtain wall's band and machicolation corbels |
 | `parapet` | stone bricks | crenellated parapet |
-| `buttress_cap` | stone brick stairs | buttress steps |
+| `foot_stairs` | stone brick stairs | the curtain wall's stepped bay sills and pier plinths |
 | `roof` / `roof_stairs` | deepslate bricks / deepslate brick stairs (USER) | eaves, roof decks, the round spire rows |
 | `roof_slab` | deepslate brick slab (USER) | spare role for caps |
 | `roof_wall` | deepslate brick wall (USER) | the thin top of every spire |
@@ -117,19 +117,24 @@ is now 54 tall with a 28-row shaft.
 | `CENTRAL_WIN_U`, `CENTRAL_WIN_Y`, `CENTRAL_WIN_H` | two windows a face at x 4 and 6, each 1 wide and 2 tall, y 36-37 | COUNT / USER | two dark windows a face (COUNT); 2 tall (USER: "These should be two blocks high"), under the storey's top row (y 38) and its merlons (y 39) |
 | `CENTRAL_TURRET_*`, `CENTRAL_SPIRE` | 3 x 3, walls y 34-41; one round cone, row radii 2.3, 1.5, 1.0, 0 (y 42-45), to tip y 48 | ESTIMATE / USER shape | turret tops at 285 px, spire tips at 205 px |
 | `MID_BASE`, `MID_BODY`, `MID_SPIRE` | plain dark 3 x 3 foot y 39-40, stone body y 41-45, one round cone with row radii 2.3, 1.5, 1.5, 1.0, 0 (y 46-50), tip y 53 | ESTIMATE / USER shape | stone body 232-267 px, finial top 153 px |
-| `WALL_LEN`, `BAY` | 17, 4 bays and 5 buttresses at a 4-block pitch | COUNT / ESTIMATE | buttress pitch 41-43 px; 180 px between the towers |
+| `WALL_LEN` | 17 | COUNT / ESTIMATE | 180 px between the towers at 10.5-10.6 px per block |
 | `WALL_SETBACK` | 2 | ESTIMATE | 17 px of the right tower's side face shows in front of the wall: its 2-block pilaster |
 | `WALL_T` | 3 | ESTIMATE | not visible; a 2-wide walk behind the parapet |
 | `WALL_CORBEL_Y`, `BAND_Y` | corbels y 15, band y 16-17 | ESTIMATE | corbels 551-565 px, band 538-552 px |
 | `WALL_TOP`, `MERLON_Y` | walk floor y 17 (surface y 18), parapet y 18, merlons y 19 | ESTIMATE | merlon tops at 515 px = 19.8 from the wall's foot; 0.73 of the right tower's turret base |
 | merlons | every other block | COUNT | about 10 merlons at a 20 px pitch |
-| `SLIT_Y` | y 8-11 | ESTIMATE | 597-636 px |
-| `BUTTRESS_STEPS` | 1 deep to y 12, 2 deep to y 5, a stair on each | ESTIMATE | caps at 575-587 px (y 13); the feet step forward to the towers' front plane |
+| `BAY`, `BAY_W`, `BAY_X0` | 4 inset bays at a 4-block pitch, each 3 wide with a 1-wide pier between: x 13-15, 17-19, 21-23, 25-27; piers x 12, 16, 20, 24 | COUNT / ESTIMATE | 4 slits (count); the bays' right reveals (their dark strips' right edges) at 318, 362 and 402 px and the last running into the right tower's side face at 435-440 px, 40-45 px apart: the last bay ends at the tower; slit centres 294, 339, 382, 422 px sit 15 px (1.5 blocks) left of the reveals once the 1-deep shift (about 8.5 px) is taken off, so the slit is centred in a 3-wide bay |
+| `END_INSET_Y` | x 11, y 6-12: a 1-wide inset at the left end, flat top | ESTIMATE | 17 = 1 + 4 x 4 leaves one block; the picture shows a dark full-height strip there (262-271 px, top 586 px = y 13), the same rhythm's next reveal |
+| `BAY_DEPTH` | 1 | USER (inset) / ESTIMATE (depth) | the reveals show 9-10 px wide, as the right tower's 2-deep side face shows 17-22 px |
+| `BAY_Y`, `BAY_HEAD` | full width y 6-11; y 12 an upside-down stone stair each side (half a block in, then a whole block); y 13 the middle cell; apex top y 14, one solid row under the corbels | ESTIMATE | bay backs reach down to 658-662 px (y 6); the reveal's straight part tops at 593 px (y 12.5), its shadow steps sideways at 587-593 px and 576-587 px (top 576 px = y 14.1) |
+| `SLIT_Y` | y 8-11, centred in each bay, 1 deep into the bay's back (closed by the wall's back layer) | ESTIMATE | 597-636 px |
+| `BAY_SILL`, `PIER_FOOT` | stone bricks capped by a stone brick stair rising to the wall: in each bay (and the end inset) at y 5 in the recess, y 3 one out, y 1 two out; at each pier one further out (y 5, 3, 1 at 1, 2, 3 out) | ESTIMATE | each stair group starts at a reveal's foot (about y 6) and steps down and out (tread tops at 664, 672, 680, 695, 707 px: y 5.8 to 1.7); the dark faces between the groups are their left sides |
 | `FLOORS` | walking surfaces y 4 and 18 | ESTIMATE | assumed: the plinth top and the curtain walk |
 | `PIER_CORE` | a solid 3 x 3 stone pier up the middle of each tower room (y 0-26) and of the central storey (y 34-37), and a solid column in each room corner | ESTIMATE | not visible; it keeps the open windows from showing daylight through the tower (see Decisions) |
 
 Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
-7632 blocks (no ground); one tower is 15 x 54 x 15 and 3183 blocks. (Moving
+7581 blocks (no ground); one tower is 15 x 54 x 15 and 3183 blocks. (The
+inset bays in place of the buttresses took the castle from 7632. Moving
 the slit windows into the inset wall took out the frame stone the inner
 recess now covers on the slit column: from 7692 and 3219.)
 
@@ -208,9 +213,33 @@ recess now covers on the slit column: from 7692 and 3219.)
   central storey has the same pier. The outer plinth openings (x 2 and 8),
   the central turrets' slits (2 deep) and the spire-body openings (1 deep)
   end against solid stone.
-- Curtain wall slits: open 2 deep from the front and closed by the wall's
-  back layer, so the front elevation does not show daylight through them;
-  the plain back of the wall has no slits now (the picture does not show it).
+- Curtain wall (USER: "These are inset arches in the original, not
+  buttresses", pinned on the curtain wall's bays in the comparison sheet):
+  the five projecting stepped buttresses are gone. The wall's front is a flat
+  face with four inset arched bays, recessed 1, 3 wide at a 4-block pitch;
+  the piers between them are the unrecessed face. The dark vertical strips in
+  the picture are read as each bay's shadowed right reveal (sun from the
+  right; the camera, left of the wall, sees the right reveals), and their
+  tops step sideways twice under the corbels, so each bay closes in a stepped
+  pointed head: 3 wide to y 11, an upside-down stone stair on each side at
+  y 12 (the opening narrows half a block, then a whole block), the middle
+  cell at y 13, a solid row at y 14 under the corbels.
+- Bay rhythm: 17 does not divide into 4-block bays. The picture puts the
+  last bay's right reveal against the right tower's side face and shows one
+  more dark strip a block wide against the left tower, so the bays sit at x
+  13-15, 17-19, 21-23 and 25-27 (piers x 12, 16, 20, 24) and the left-over
+  block (x 11) is a 1-wide inset of the same depth, flat-topped at y 12.
+- Curtain wall slits: one centred in each bay (y 8-11), open 1 deep into
+  the bay's back and closed by the wall's back layer, so no daylight shows
+  through; the plain back of the wall has no bays or slits (the picture does
+  not show it).
+- Foot of the curtain wall: the stone brick stairs in the picture start at
+  the foot of each reveal and step down and outward, with dark left sides
+  between the groups. They are built as both: a stepped sill in each bay
+  (a stair in the recess at y 5, then y 3 and y 1, one block further out
+  each) and a stepped plinth at each pier's foot standing one further out
+  (y 5, 3, 1 at 1, 2 and 3 out). Nothing climbs above y 6, so nothing reads
+  as a buttress; mossy and cracked bricks and leaves round them.
 - How the openings read: the renders use the renderer's sky light (see
   docs/tools/blockrender.md), Minecraft-style light that loses a level a
   block away from open sky, so the backs of the openings and the rooms
@@ -252,5 +281,6 @@ recess now covers on the slit column: from 7692 and 3219.)
 Everything except the tower width and the materials. The picture is a
 perspective view, so the most useful corrections would be: the tower depth
 (11, assumed square), the shaft height to the turrets (28), the spire tips
-(42, 48, 53), the curtain wall's height (merlons y 19) and set-back (2), and
+(42, 48, 53), the curtain wall's height (merlons y 19) and set-back (2), its bay
+width and the stairs at its foot, and
 whether the arch's inner step is a real second recess.

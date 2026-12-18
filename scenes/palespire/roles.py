@@ -25,7 +25,7 @@ PALETTES = {
         'trim': 'stone_bricks',                    # curtain wall band over the corbels
         'trim_corbel': 'stone_brick_stairs',       # curtain wall machicolation corbels
         'parapet': 'stone_bricks',                 # crenellated parapets
-        'buttress_cap': 'stone_brick_stairs',      # stepped buttress feet and caps
+        'foot_stairs': 'stone_brick_stairs',       # the curtain wall's stepped bay sills and pier plinths
         'roof': 'deepslate_bricks',                # USER: eave band, roof decks, spire bodies
         'roof_stairs': 'deepslate_brick_stairs',   # USER: the round spire rows and the eaves
         'roof_slab': 'deepslate_brick_slab',       # USER: caps on the central storey's parapet

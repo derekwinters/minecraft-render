@@ -16,7 +16,7 @@ hero = "twin-tower-castle/palespire_castle_iso.png"
 [[module]]
 id = "twin-tower-castle"
 title = "Twin-tower castle"
-summary = "Two 11 x 11 gothic towers, 54 tall (corner pilasters, corbelled corner turrets, a central storey and nine spires each), joined by a 17-long crenellated curtain wall with buttresses."
+summary = "Two 11 x 11 gothic towers, 54 tall (corner pilasters, corbelled corner turrets, a central storey and nine spires each), joined by a 17-long crenellated curtain wall with four inset arched bays."
 scene = ["castle/castle_renders.py", "castle/castle_export.py"]
 outputs = [
   { glob = "out/palespire_castle_iso.png", caption = "From the front-left, labelled" },

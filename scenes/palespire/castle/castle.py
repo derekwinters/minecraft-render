@@ -127,16 +127,42 @@ MID_SPIRE = (2.3, 1.5, 1.5, 1.0, 0)             # USER shape / ESTIMATE rows: on
 MID_SPIRE_THIN = 2      # ESTIMATE
 
 # ------------------------------------------------------------------ curtain wall
-WALL_LEN = 17           # COUNT/ESTIMATE: 4 bays and 5 buttresses at a 4-block pitch (41-43 px); 180 px between the towers
+WALL_LEN = 17           # COUNT/ESTIMATE: 180 px between the towers at 10.5-10.6 px per block
 WALL_SETBACK = 2        # ESTIMATE: 17 px of the right tower's side face shows in front of the wall: the 2-block pilaster
 WALL_T = 3              # ESTIMATE: not visible; a 2-wide walk behind the parapet
 WALL_TOP = 17           # ESTIMATE: walk floor blocks at y 17 (walking surface y 18)
 WALL_CORBEL_Y = 15      # ESTIMATE: machicolation corbels (551-565 px -> y 15-16.4 at 10.6 px per block from the wall's foot at 725 px)
 BAND_Y = (16, 17)       # ESTIMATE: the projecting band over the corbels (538-552 px, about 1.5 rows)
 MERLON_Y = 19           # ESTIMATE: parapet y 18, merlons y 19 (merlon tops 515 px -> 19.8; 0.73 of the right tower's turret base)
-BAY = 4                 # COUNT: buttress pitch (a buttress + a 3-wide bay)
-SLIT_Y = (8, 11)        # ESTIMATE: bay slits 4 tall (597-636 px)
-BUTTRESS_STEPS = ((1, 12), (2, 5))   # ESTIMATE: (projection, top row): caps 575-587 px -> y 13; the feet step to the tower fronts
+# Inset arched bays (USER: "These are inset arches in the original, not buttresses", pinned on the
+# curtain wall's bays): a flat wall face with a row of arched bays recessed into it; the piers between
+# them are the unrecessed face. The dark strips in the picture are each bay's right reveal and the
+# shadow beside it (sun from the right), not projecting piers.
+BAY = 4                 # COUNT: bay pitch, a 1-wide pier + a 3-wide bay; the bays' right reveals at 318, 362, 402 px
+#                         and the right tower's side face (40-45 px apart), slits 291-297, 336-343, 379-385, 419-425 px
+BAY_W = 3               # ESTIMATE: slit centre to the bay's right reveal 15 px (1.5 blocks) once the 1-deep shift is
+#                         taken off; centres the slit in a 3-wide bay
+BAY_X0 = 2              # COUNT/ESTIMATE: the first bay starts 2 in from the wall's left end, so the bays sit at
+#                         x +2..4, +6..8, +10..12, +14..16 and the last bay's right reveal is the right tower's side face
+#                         (in the picture it runs into it). 17 = 1 + 4 x 4: the left-over block at the left end is
+#                         a 1-wide inset against the left tower (the dark strip at 262-271 px, top 586 px = y 13)
+BAY_DEPTH = 1           # USER (inset) / ESTIMATE (depth): the reveals show 9-10 px wide, as the right tower's 2-block
+#                         side face shows 17-22 px
+BAY_Y = (6, 11)         # ESTIMATE: full-width rows: the bay backs and the reveals reach down to 658-662 px (y 6),
+#                         the reveals' straight part tops at 593 px (y 12.5)
+BAY_HEAD = ((12, 1), (13, 1))   # ESTIMATE: stepped pointed head (row, cells in from each side): row 12 an upside-down
+#                         stone stair at each side (the opening narrows half a block, then a full block), row 13 the
+#                         middle cell only; apex top y 14, one solid row under the corbels. The reveal's shadow steps
+#                         sideways twice at 587-593 px and 576-587 px (top 576 px = y 14.1)
+END_INSET_Y = (6, 12)   # ESTIMATE: the 1-wide inset at the left end, flat top (586 px = y 13)
+SLIT_Y = (8, 11)        # ESTIMATE: bay slits 4 tall (597-636 px), centred in each bay, 1 deep into the bay's back
+# Stone brick stairs at the foot (ESTIMATE; mossy, with leaves round them): (out from the wall face, top row);
+# each step is stone bricks capped by a stone brick stair rising toward the wall. In the picture each group
+# starts at the foot of a reveal (y 6) and steps down and out (stair tops at 664, 672, 680, 695, 707 px:
+# y 5.8 to 1.7); the dark sides between the groups are their left faces. So: a stepped sill in each bay and
+# a stepped plinth at each pier's foot that stands one further out.
+BAY_SILL = ((0, 5), (1, 3), (2, 1))       # ESTIMATE: in the bay's recess (0 out) at y 5, then down and out
+PIER_FOOT = ((1, 5), (2, 3), (3, 1))      # ESTIMATE: at each pier, 1 to 3 out; never above y 6, so no buttress
 
 # ------------------------------------------------------------------ plot
 GROUND_MARGIN = 4       # ESTIMATE: grass around the build
@@ -492,21 +518,48 @@ def build_tower(w, ox, oz, P, doors=()):
 
 
 def build_curtain(w, x0, x1, P):
-    """The curtain wall from x0 to x1 (inclusive), front face at z = WALL_SETBACK."""
+    """The curtain wall from x0 to x1 (inclusive), front face at z = WALL_SETBACK:
+    a flat face with a row of inset (recessed) pointed-arch bays, a slit in each,
+    stone brick stairs at the foot, then the machicolation, band and parapet."""
     zf, zb = WALL_SETBACK, WALL_SETBACK + WALL_T - 1
+    zr = zf + BAY_DEPTH                       # the bays' back face
     w.fill(x0, 0, zf, x1, WALL_TOP, zb, P['wall'])
-    buttresses = list(range(x0, x1 + 1, BAY))
-    slits = [x + BAY // 2 for x in buttresses[:-1]]
+    bays = []
+    xa = x0 + BAY_X0
+    while xa + BAY_W - 1 <= x1:
+        bays.append((xa, xa + BAY_W - 1))
+        xa += BAY
+    in_bay = {x for a, b in bays for x in range(a, b + 1)}
+    piers = [x for x in range(x0 + BAY_X0 - 1, x1 + 1) if x not in in_bay]
+    ends = [x for x in range(x0, x0 + BAY_X0 - 1)]          # the left-over inset at the left end
+    slits = [(a + b) // 2 for a, b in bays]
+    # the bays: full width, then the stepped head
+    for a, b in bays:
+        w.clear(a, BAY_Y[0], zf, b, BAY_Y[1], zr - 1)
+        for row, cut in BAY_HEAD:
+            w.clear(a + cut, row, zf, b - cut, row, zr - 1)
+        row = BAY_HEAD[0][0]
+        for z in range(zf, zr):
+            # half-block step: upside-down stairs, tall back toward the pier
+            w.put(a, row, z, P['wall_stairs'], facing='-x', half='top')
+            w.put(b, row, z, P['wall_stairs'], facing='+x', half='top')
+    for x in ends:
+        w.clear(x, END_INSET_Y[0], zf, x, END_INSET_Y[1], zr - 1)
     for x in slits:
-        for y in range(SLIT_Y[0], SLIT_Y[1] + 1):
-            # open 2 deep from the front, closed by the back layer (a slit
-            # right through would show daylight in the front elevation)
-            for z in range(zf, zb):
-                w.remove(x, y, z)
-    for x in buttresses:
-        for proj, ytop in BUTTRESS_STEPS:
-            w.fill(x, 0, zf - proj, x, ytop, zf - proj, P['wall'])
-            w.put(x, ytop + 1, zf - proj, P['buttress_cap'], facing='+z')
+        # 1 deep into the bay's back; the wall's back layer closes it, so no daylight through
+        w.clear(x, SLIT_Y[0], zr, x, SLIT_Y[1], zb - 1)
+    # the foot: a stepped sill in each bay (and the end inset), a stepped plinth at each pier
+    def step(x, out, top):
+        z = zf - out
+        if top > 0:
+            w.fill(x, 0, z, x, top - 1, z, P['base'])
+        w.put(x, top, z, P['foot_stairs'], facing='+z')
+    for x in sorted(in_bay) + ends:
+        for out, top in BAY_SILL:
+            step(x, out, top)
+    for x in piers:
+        for out, top in PIER_FOOT:
+            step(x, out, top)
     # machicolation: corbels, the projecting band, the crenellated parapet
     zp = zf - 1
     for x in range(x0, x1 + 1):
@@ -518,7 +571,7 @@ def build_curtain(w, x0, x1, P):
         if (x - x0) % 2 == 0:
             w.put(x, MERLON_Y, zp, P['parapet'])
         w.put(x, WALL_TOP + 1, zb, P['parapet'])
-    return {'zf': zf, 'zb': zb, 'buttresses': buttresses, 'slits': slits}
+    return {'zf': zf, 'zb': zb, 'zr': zr, 'bays': bays, 'piers': piers, 'ends': ends, 'slits': slits}
 
 
 def weather(w, name):
@@ -566,8 +619,9 @@ def build_castle(palette_name=roles.DEFAULT, with_ground=True):
     zf = wall['zf']
     cells = []
     for i, x in enumerate(range(wx0, wx1 + 1)):
-        if x not in wall['buttresses'] and i % 3 != 1:
-            cells.append((x, zf - 1, 1 + (i % 2)))
+        # leaves in front of the bay sills, between the pier plinths
+        if x not in wall['piers'] and i % 3 != 1:
+            cells.append((x, zf - len(BAY_SILL), 1 + (i % 2)))
     for x in (lx + 1, lx + 9, rx + 1, rx + 9):
         cells.append((x, -1, 1))
     growth(w, P, cells)
