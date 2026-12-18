@@ -13,7 +13,8 @@ Tower massing (every face the same): two-block corner pilasters running from
 the ground to the belfry, the 7-wide panel between them set back 1 and closed
 at the top by a stepped pointed arch, an inner pointed recess set back one
 more (the inset wall, the panel's full width) with the quatrefoil, twin
-lancets and a column of stair-pair slits on each side of them (USER),
+lancets and a column of stair-pair slits at each side, in the inset wall's
+corner cells by the pilasters, shared by the two faces that meet there (USER),
 and a plinth flush with the pilasters. On top, a 3 x 3 corner turret over
 each corner that overhangs the shaft by 1 on both axes and hangs a stepped
 corbel 3 rows down the pilaster; the belfry walls between the turrets are
@@ -76,23 +77,28 @@ QUATREFOIL_ROWS = (1, 3, 3, 1)  # COUNT: row widths bottom to top: 3 wide (33 px
 QUATREFOIL_STAIRS = True        # USER: "stairs in the corners not blocks": the stone cells beside the 1-wide
 #                                 arms are stairs turned away from the opening, so its outline steps in half
 #                                 blocks (3 -> 2 -> 1 wide over 1 row, 46-41 px in the picture)
-PUTLOG_U = (3, 7)       # USER / ESTIMATE: a column of slits on each side of the lancets, on every face (USER, see
-#                         INNER_U), mirrored about the face's middle, in the inset wall between the lancet and the
-#                         inset wall's edge cell (u 2 / u 8) at the pilaster's reveal. The picture's one column
-#                         (front face, right) sits in the 19 px from the lancet's edge (210 px) to the reveal
-#                         (229 px): stone 10 px, slit 221-224 px, stone 4 px. Its spot, u 8, cannot hold a slit
-#                         on every face: at depth 2 that cell is also the next face's u 2, so two slits would
-#                         share it and open round the corner; so the columns move in one, to u 3 and u 7
+PUTLOG_U = (2, 8)       # USER: "Make the full block be on the inside column and the stair windows on the inside
+#                         column." (pinned on the right tower's slit beside the quatrefoil): the column next to the
+#                         lancets (u 3 / u 7) is plain full blocks and the slits sit in the inset wall's edge
+#                         cells, u 2 and u 8, by the pilasters' reveals, as in the picture (front face, right: stone
+#                         10 px from the lancet's edge at 210 px, slit 221-224 px, stone 4 px to the reveal at
+#                         229 px). At depth 2 a face's u 8 is the same cell as the next face's u 2 (the corner of
+#                         the inset walls), so each tower corner holds one slit column that serves both faces
+#                         (see PUTLOG_STAIRS). Was u 3 / u 7, one in from the reveal
 PUTLOG_H = 2            # USER: "The small windows on the front fender are 2 blocks high not a single block"
 PUTLOG_STAIRS = True    # USER: "These are actually stairs. One on the bottom and an upside down one on the top,
-#                         to make a skinny half-block window." Each 1 x 2 cell is an upright stone stair under
-#                         an upside-down one, so a slit half a block wide stays open from the bottom cell's
-#                         middle to the top cell's middle. The tall backs face the lancets and the open half
-#                         lies on the reveal side (ESTIMATE): turned the other way the open half would run into
-#                         the lancet and quatrefoil openings next to it (u 4 / u 6), so the half-block of stair
-#                         back is the stone between slit and lancet. The stairs sit in the inset wall's plane
-#                         (2 back); behind each slit is the room's solid corner column (depth 3) and beside it
-#                         the inset wall's edge cell, so it reads dark from its 1-block depth and sees nowhere
+#                         to make a skinny half-block window." Each 1 x 2 corner cell is an upright stone stair under
+#                         an upside-down one, both INNER-CORNER stairs (ESTIMATE: the only stair shape that reads as
+#                         the same half-block slit from both faces): solid but for the quarter at the cell's outer
+#                         corner, by both pilasters' reveals. Seen from either face the pair is a slit half a block
+#                         wide on the reveal side (u 2.0-2.5 and 8.5-9.0), from the bottom cell's middle to the top
+#                         cell's, half a block deep, backed by the stair's own solid quarter; the cells behind it
+#                         (this face's and the next face's u 3 / u 7) are full blocks, so it opens only into the two
+#                         recesses in front of it (from a diagonal view a speck of sky shows through the notch, as
+#                         at any slit by a reveal that is the next face's recess). Outer-corner stairs were tried and rejected: their open three
+#                         quarters run the full cell width across the front, so each slit read as a 1-wide hole.
+#                         In the game a lone stair keeps a corner shape only when pasted or set with the debug
+#                         stick: a block update next to it turns it back into a straight stair
 PUTLOG_Y = (6, 9, 12, 15, 18, 21)    # COUNT/ESTIMATE: bottom row of each hole. 6 holes (COUNT), 13-14 px tall with
 #                                      14-16 px between them (28-29 px pitch), spanning 494-650 px -> y 8.0-22.4.
 #                                      2 tall with a 1-row gap (3-row pitch) is the tightest fit that keeps them
@@ -389,11 +395,9 @@ def _door_path(face, oz):
     return [(u, d) for d in range(SHAFT_WALL)] + [(turn, SHAFT_WALL - 1), (turn, SHAFT_WALL)]
 
 
-def _under_walk(ox, oz, face, u, y0):
-    """True for a slit window on a face that meets the curtain wall where the wall
-    covers it (y <= WALL_TOP) or the doorway above the walk meets it."""
-    _, z = fmap(ox, oz, face, u, 0)
-    return WALL_SETBACK <= z <= WALL_SETBACK + WALL_T - 1 and y0 <= WALL_TOP + 2
+def _door_cells(ox, oz, doors):
+    """(x, z) cells of the doorway passages onto the curtain walk."""
+    return {fmap(ox, oz, f, u, d) for f in doors for u, d in _door_path(f, oz)}
 
 
 def build_tower(w, ox, oz, P, doors=()):
@@ -407,6 +411,7 @@ def build_tower(w, ox, oz, P, doors=()):
     x1, z1 = ox + W - 1, oz + D - 1
     top = BELFRY_Y0 - 1                               # shaft's last row: the belfry floor
     sw = SHAFT_WALL
+    door_xz = _door_cells(ox, oz, doors)
     # shaft: a solid block, then the hollow inside
     w.fill(ox, 0, oz, x1, top, z1, P['wall'])
     w.clear(ox + sw, 0, oz + sw, x1 - sw, top - 1, z1 - sw)
@@ -450,24 +455,31 @@ def build_tower(w, ox, oz, P, doors=()):
             for u, y, half, side in quatrefoil_corner_cells():
                 away = face_dir(ox, oz, face, side)
                 put(u, y, back, P['wall_stairs'], facing=away, half=half)
-        for u0 in PUTLOG_U:
-            # tall backs toward the lancets (the face's middle), open half on the reveal side
-            toward = face_dir(ox, oz, face, 1 if u0 < TOWER_W // 2 else -1)
-            for y0 in PUTLOG_Y:
-                if face in doors and _under_walk(ox, oz, face, u0, y0):
-                    continue
-                for k, y in enumerate(range(y0, y0 + PUTLOG_H)):
-                    if PUTLOG_STAIRS:
-                        put(u0, y, back, P['wall_stairs'], facing=toward,
-                            half='bottom' if k == 0 else 'top')
-                    else:
-                        rm(u0, y, back)
         # stepped corbels under the corner turrets, hanging down the pilasters
         for u, y, low in turret_corbel_cells():
             if low:
                 put(u, y, -TURRET_OUT, P['corbel'], facing=OPP[face], half='top')
             else:
                 put(u, y, -TURRET_OUT, P['corbel_block'])
+    # stair-pair slits in the inset walls' corner cells, once every face's recess
+    # is cut: a face's u 8 is the next face's u 2, so each corner is built once,
+    # from the face it ends. Inner-corner stairs: solid but for the quarter at
+    # the cell's outer corner, which is the slit seen from both faces.
+    back = PANEL_SET + 1
+    u0 = PUTLOG_U[1]
+    for face in FACES:
+        inward, into = face_dir(ox, oz, face, -1), OPP[face]
+        x, z = fmap(ox, oz, face, u0, back)
+        by_door = any((x + dx, z + dz) in door_xz for dx, dz in STEP.values())
+        for y0 in PUTLOG_Y:
+            if by_door and y0 <= WALL_TOP + 2 and y0 + PUTLOG_H - 1 >= WALL_TOP + 1:
+                continue                        # it would open into the walk doorway's passage
+            for k, y in enumerate(range(y0, y0 + PUTLOG_H)):
+                if PUTLOG_STAIRS:
+                    w.put(x, y, z, P['wall_stairs'], facing=inward, corner=('inner', into),
+                          half='bottom' if k == 0 else 'top')
+                else:
+                    w.remove(x, y, z)
     # floors and the ladder (interior)
     for fy in FLOORS:
         w.fill(ox + sw, fy, oz + sw, x1 - sw, fy, z1 - sw, P['floor'])
