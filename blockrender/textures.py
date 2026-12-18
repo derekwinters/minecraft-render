@@ -3175,6 +3175,34 @@ def acacia_planks():
     return done(planks((176, 94, 52), (116, 58, 30), rng_for('acacia')))
 
 
+def cobweb():
+    """Cobweb sprite (alpha-tested): radial threads and a few rings, pale grey."""
+    t = _sprite()
+    col = (226, 228, 232)
+    for k in range(N):                                   # radial threads
+        for r, c in ((k, k), (k, N - 1 - k), (k, 7), (7, k)):
+            _px(t, r, c, col)
+    for rad in (3, 6):                                   # rings (diamond-shaped)
+        for k in range(-rad, rad + 1):
+            for r, c in ((7 + k, 7 + rad - abs(k)), (7 + k, 7 - rad + abs(k))):
+                _px(t, r, c, (200, 202, 208))
+    return done(t)
+
+
+def hanging_roots():
+    """Hanging roots sprite (alpha-tested): tan strands hanging from the top
+    edge, longer in the middle; reads as a bundle of drying herbs."""
+    rng = rng_for('hanging_roots')
+    t = _sprite()
+    for c, ln in ((2, 6), (4, 10), (6, 13), (8, 14), (10, 12), (12, 9), (14, 5)):
+        for r in range(0, ln):
+            _px(t, r, c, (150, 116, 76) if r % 3 else (120, 92, 58))
+        _px(t, ln - 1, c, (176, 140, 96))
+    t[0:2, 1:15, :3] = (104, 80, 52); t[0:2, 1:15, 3] = 255     # tied at the top
+    noise(t, rng, 6)
+    return done(t)
+
+
 # ---------------------------------------------------------------- nether materials
 def netherrack():
     """Rough dark-red rock: blotches of deeper and lighter red, a few dark pits."""
