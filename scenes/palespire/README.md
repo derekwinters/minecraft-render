@@ -5,7 +5,7 @@ picture the user supplied: two tall square towers joined by a lower,
 crenellated curtain wall. Each tower shaft has a 2-block pilaster on every
 corner, running from the ground to the belfry; between them the panel is set
 back and closed by a stepped pointed arch, with a quatrefoil, two tall
-lancets and a column of small slit windows in a second, deeper recess. On top, a 3 x 3 turret over each corner
+lancets and a column of small slit windows on each side of them in a second, deeper recess. On top, a 3 x 3 turret over each corner
 overhangs the shaft and hangs a stepped corbel down the pilaster; the belfry
 walls between the turrets carry yellow-lit slits. Deepslate brick eaves, a
 spire on every corner turret, a smaller central storey with turrets and
@@ -100,12 +100,12 @@ is now 54 tall with a 28-row shaft.
 | `PLINTH_H` | 4 (y 0-3), flush with the pilasters | ESTIMATE | plinth top at 688 px: 48 px = 4.4 rows; its lit top band shows it stands in front of the panel |
 | `PLINTH_HOLE_U`, `PLINTH_HOLE_Y` | x 2, 4, 6, 8; y 0-2; open through the 3-thick wall (x 4 and 6 into the room under the first floor, x 2 and 8 end against the side walls) | COUNT / ESTIMATE | 4 openings 10 px wide at 167, 190, 211, 232 px (2-block pitch); 700-732 px tall = 3 rows |
 | `ARCH_SPRING`, apex | jambs to y 23, pointed head y 24-26 | ESTIMATE | the stepped arch line turns at 472 px (24.4) and peaks at 440 px (27.4); it steps 1 across per 1 up (3 blocks over 32 px) |
-| `INNER_U`, `INNER_SPRING` | x 3-8 (6 wide), jambs to y 22, head y 23 (x 4-7) and 24 (x 5-6) | ESTIMATE / USER | on the left the dark arch line is 1 block in from the panel edge; on the right the inset wall runs to the pilaster's dark reveal with the slit windows on it (USER: "as part if the inset wall"); modelled as a second recess 1 deeper |
+| `INNER_U`, `INNER_SPRING` | x 2-8 (7 wide, the panel's full width), jambs to y 22, head y 23 (x 3-7), 24 (x 4-6), apex y 25 (x 5) | ESTIMATE / USER | symmetric, a slit column on each side of the lancets (USER: "Stair-windows here too. so not just the outer walls. all walls have the stair-windows." and "It looks like there are the stair-windows on this side too, which likely means the tower should be symmetrical on all the outer walls. Stair-windows on both sides of the tall pillar-style windows."); on both sides it meets the pilaster's 2-deep reveal, as the picture shows on the right; the outer panel's frame rings the head 1 block wide; modelled as a second recess 1 deeper |
 | `LANCET_U`, `LANCET_Y` | x 4 and 6, y 8-17 (10 tall) | COUNT / ESTIMATE | two 11 px wide lancets with a mullion; 535-645 px = 8.4-18.6 (the top includes the pointed tips) |
 | `QUATREFOIL_Y`, `QUATREFOIL_ROWS` | y 20-23, rows 1-3-3-1 | COUNT / ESTIMATE | 33 px wide, arms 11 px; 469-512 px = 20.7-24.7 |
 | `QUATREFOIL_STAIRS` | the four cells beside the 1-wide arms are stone stairs, open quarter toward the opening | USER | the outline steps in half blocks: 3, 2 and 1 wide (33, 22 and 11 px) |
-| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 8; each a 1 x 2 cell; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | COUNT / USER / ESTIMATE | 6 small windows in the inset wall inside the arch's right edge (222 px), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart |
-| `PUTLOG_STAIRS` | each cell an upright stone stair under an upside-down one, in the inset wall's plane (2 back), tall backs toward the pilaster: a slit half a block wide on the arch side, from the bottom cell's middle to the top cell's | USER | the slits are 3-4 px wide (221-224 px), stone on their right up to the pilaster's reveal (231 px) |
+| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 3 and x 7, on every face; each a 1 x 2 cell; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | USER / COUNT / ESTIMATE | a column each side of the lancets (USER, above); 6 small windows a column (COUNT), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart. The picture's one column sits in the 19 px between the lancet's edge (210 px) and the reveal (229 px), slit at 221-224 px; that spot (x 8 at depth 2) is also the next face's x 2, so it cannot hold a slit on both faces, and the columns sit one in, at x 3 and x 7 |
+| `PUTLOG_STAIRS` | each cell an upright stone stair under an upside-down one, in the inset wall's plane (2 back), mirrored about the face's middle: tall backs toward the lancets, a slit half a block wide on the reveal side (x 3.0-3.5 and 7.5-8.0), from the bottom cell's middle to the top cell's | USER / ESTIMATE | the slits are 3-4 px wide (USER: stair pairs); facing the lancets, the open half would run into the lancet and quatrefoil openings beside it (x 4 and 6), so it faces the reveal (ESTIMATE) |
 | `BELFRY_Y0` | 28 (shaft y 0-27) | ESTIMATE | the corner turrets' undersides at 425 px = 28.8 |
 | `TURRET_W` | 3 | COUNT | turret faces 35 px (145-180) and 32 px (250-282) |
 | `TURRET_OUT` | 1 on both axes (turrets span 13) | ESTIMATE | belfry front 137 px = 12.7 blocks; the right turret's side shows 8.5 px in front of the belfry wall, 1 block on a receding face |
@@ -137,8 +137,10 @@ is now 54 tall with a 28-row shaft.
 | `PIER_CORE` | a solid 3 x 3 stone pier up the middle of each tower room (y 0-26) and of the central storey (y 34-37), and a solid column in each room corner | ESTIMATE | not visible; it keeps the open windows from showing daylight through the tower (see Decisions) |
 
 Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
-7504 blocks (no ground); one tower is 15 x 54 x 15 and 3183 blocks. (The
-split wall top, one row lower, took the castle from 7581. The
+7345 blocks (no ground); one tower is 15 x 54 x 15 and 3095 blocks. (The
+symmetric inset wall, x 2-8 with slit columns at x 3 and x 7, took out the
+frame stone on the x 2 column and under the wider head, and the doorway passages gained a floor cell each: from 7504 and 3183.
+The split wall top, one row lower, took the castle from 7581. The
 inset bays in place of the buttresses took the castle from 7632. Moving
 the slit windows into the inset wall took out the frame stone the inner
 recess now covers on the slit column: from 7692 and 3219.)
@@ -154,23 +156,31 @@ recess now covers on the slit column: from 7692 and 3219.)
   so the walls are 3 thick at the pilasters and 1 thick behind the windows.
 - Inset wall (USER: "The half width, stair-windows, should be inset with the
   other, tall windows. as part if the inset wall.", pinned on the slit
-  column): the inner recess runs from x 3 to x 8, so the lancets, the
-  quatrefoil and the column of slit windows are all on one wall plane, 2
-  back from the pilaster face. As in the picture it is asymmetric: on the
-  left a 1-block step of the outer panel (the stone brick frame) shows
-  beside it, on the right the inset wall meets the pilaster's reveal, 2
-  deep. Its pointed head steps in 1 a row on both sides from the 6-wide
-  jambs: y 23 x 4-7, y 24 x 5-6 (a 2-wide apex, one row under the outer
-  arch's y 24 row, x 3-7, so the frame still rings it).
+  column; then "Stair-windows here too. so not just the outer walls. all
+  walls have the stair-windows." and "It looks like there are the
+  stair-windows on this side too, which likely means the tower should be
+  symmetrical on all the outer walls. Stair-windows on both sides of the
+  tall pillar-style windows.", pinned on the right tower's face toward the
+  curtain wall and the left tower's left face): the inner recess runs the
+  panel's full width, x 2 to x 8, so the lancets, the quatrefoil and both
+  slit columns are on one wall plane, 2 back from the pilaster face, and the
+  face is symmetric. On both sides the inset wall meets the pilaster's
+  reveal, 2 deep, as the picture shows on the right of the front face; the
+  outer panel (the stone brick frame) shows as the 1-block ring round the
+  arch head. The head steps in 1 a row from the 7-wide jambs: y 23 x 3-7,
+  y 24 x 4-6, a single-cell apex at y 25 x 5, each row one in from the outer
+  arch's rows (y 24-26).
 - The belfry walls between the turrets are flush with the pilasters; only the
   turrets overhang (1 on both axes).
 - All four tower faces are the same; on the faces that meet the curtain wall
   the recesses are filled where the wall covers them, and a 1 x 2 doorway
   leads from each tower onto the walk.
 - The picture shows the column of small holes only on the right side of the
-  front face's arch; every face has one column on its right.
+  front face's arch; the user reads more of them on the other faces and asked
+  for them on both sides of the lancets on every face (above), so every face
+  has two columns, mirrored.
 - Small windows (USER: "The small windows on the front fender are 2 blocks
-  high not a single block"): the six holes in that column are 1 wide and 2
+  high not a single block"): the six holes in each column are 1 wide and 2
   tall. The picture spaces them about 2.65 rows apart, which 2-tall windows
   cannot keep, so they sit 3 rows apart with a 1-row gap (y 6-22): the top
   one level with the quatrefoil's middle, the bottom one 1 row under the
@@ -178,21 +188,38 @@ recess now covers on the slit column: from 7692 and 3219.)
 - Slit windows (USER: "These are actually stairs. One on the bottom and an
   upside down one on the top, to make a skinny half-block window", pinned on
   the column of small windows): each 1 x 2 cell is a stone stair under an
-  upside-down stone stair, in the inset wall's plane, both with their tall backs
-  toward the pilaster beside them. The bottom stair's lower step and the top
-  stair's upper step leave a slit half a block wide and one block tall (from
-  the middle of the bottom cell to the middle of the top cell) on the side
-  toward the arch's middle, as in the picture, where the 3-4 px slits sit
-  with stone on their right. Since the stairs moved into the inset wall
-  (USER, above), the cell behind each stair pair is the next face's inset
-  wall, so it stays solid: the slit is a notch 3 blocks in from the pilaster
-  face (the same depth as the back of the earlier open pocket) and reads
-  dark from that depth (the column sits over the side wall, so it cannot
-  reach the room). Every face is built the same way, so each slit sits on its
-  column's arch side seen from outside. On the left tower's front face the
-  slit at y 18-19 backs onto the doorway passage to the curtain walk (y
-  17-18) with its lower cell: it looks into the dim passage, not out (the passage turns along the face, and
-  the stone beyond the slit at the same depth is solid).
+  upside-down stone stair, in the inset wall's plane. The bottom stair's
+  lower step and the top stair's upper step leave a slit half a block wide
+  and one block tall (from the middle of the bottom cell to the middle of the
+  top cell).
+- Where the slit columns go: the picture's column sits between the lancet
+  and the reveal, nearer the reveal (stone 10 px, slit 221-224 px, stone
+  4 px), which is the inner half of x 8. At depth 2 that cell is also the
+  next face's x 2 (the two faces' inset walls meet in it, beside the corner
+  pilaster), so with a column on both sides of every face two slits would
+  share each corner cell and open round the corner into the next face's
+  recess. The columns therefore sit one in, at x 3 and x 7, with the tall
+  stair backs toward the lancets: turned the other way their open halves
+  would run into the lancets and the quatrefoil next to them (x 4 and 6).
+  So each slit is the reveal-side half of its cell (x 3.0-3.5, 7.5-8.0),
+  with a full block of inset wall (x 2 / x 8) between it and the reveal and
+  half a block of stair back between it and the lancet. Behind every slit
+  is the room's solid corner column (depth 3) and beside it the inset
+  wall's edge cell, so each is a closed notch 1 block deep: it reads dark
+  and shows no daylight. Seen from the front-left, the left column hides
+  behind the left pilaster's reveal (its open half faces it); the
+  elevations show both.
+- Faces at the curtain wall: the slits in the column over the wall (x 3 on
+  the left tower's right face, x 7 on the right tower's left face) are left
+  out where the wall covers the face (y 6-16) and where the doorway is
+  (y 17-18, so the y 18-19 slit); the top one (y 21-22) stays above the
+  doorway. The other column on those faces has all six.
+- Doorways: the passage onto the walk runs straight through the wall (depth
+  0-2) and then turns one step toward the face's middle into the room
+  beside its corner column, so the corner column stays whole behind the
+  front faces' slits (going straight on cut it, and the front slit at
+  y 18-19 then looked into the passage). The turn runs over the top of the
+  lancet behind the curtain wall, so the passage gets a solid floor there.
 - Central storey windows (USER: "These should be two blocks high", pinned on
   the tower front elevation): the two windows on each face of the 7 x 7
   storey are 1 wide and 2 tall, y 36-37, in the same columns (x 4 and 6).
@@ -259,8 +286,8 @@ recess now covers on the slit column: from 7692 and 3219.)
   one lower too (surface y 17), so the base is a 1-high breastwork and the
   merlons stand 2 above the walk; the towers' walk-level floors and the
   doorways moved down with it (on the two tower faces over the walk, the
-  doorway's jamb now closes the top cell, y 17, of the lancet beside it, so
-  the passage has no side opening). The merlons keep the picture's 2-block
+  passage now turns over the top of the lancet beside it, on a solid floor,
+  so it has no side opening). The merlons keep the picture's 2-block
   pitch (about 19-20 px), one at each end. If the merlons should stand 2
   above the base, set `MERLON_H = 2` (the top goes back to y 19).
 - How the openings read: the renders use the renderer's sky light (see
@@ -273,7 +300,7 @@ recess now covers on the slit column: from 7692 and 3219.)
 - Interiors are simple: plank floors at the plinth top and the walk, the
   belfry floor, a ladder up the pier in the left bay and a second ladder from
   the belfry to the roof deck. The doorway onto the curtain walk goes through
-  the room's corner column into the front bay.
+  the wall and turns beside the room's corner column into the front bay.
 - Quatrefoil (USER: "The quatrefoil has stairs in the corners not blocks"):
   the four stone cells beside its 1-wide arms are stone stairs in the wall
   plane, tall back away from the opening (upside-down at the top, upright

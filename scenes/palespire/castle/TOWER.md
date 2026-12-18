@@ -11,10 +11,11 @@ correction there changes both modules.
 - The same on all four faces: 2-block corner pilasters from the ground to the
   turrets; between them the plinth with four openings and the panel set back
   1 under a stepped pointed arch; inside it a second recess, the inset
-  wall (x 3-8), with the quatrefoil (stone stairs in its corners, USER),
-  twin 10-tall lancets and, on the same wall (USER), a column of six small
-  slit windows, each a stone stair under an upside-down one, leaving a
-  slit half a block wide and a block tall (USER); 3 x 3 corner turrets on stepped
+  wall (x 2-8, symmetric), with the quatrefoil (stone stairs in its
+  corners, USER), twin 10-tall lancets and, on the same wall (USER), a
+  column of six small slit windows on each side of the lancets (x 3 and
+  x 7, every face, USER), each a stone stair under an upside-down one,
+  leaving a slit half a block wide and a block tall (USER); 3 x 3 corner turrets on stepped
   corbels hanging 3 rows; three lit slits between the turrets; a 7 x 7
   central storey on the roof with two open windows a face, 1 wide and 2
   tall (y 36-37, USER); nine spires, each one round cone to a single peak
@@ -26,7 +27,8 @@ correction there changes both modules.
   looks into a dim bay, not through the tower), a ladder up the pier in the
   left bay and one from the belfry to the roof deck. A tower
   that meets a curtain wall gets a doorway at the walk level
-  (`build_tower(..., doors=(face,))`).
+  (`build_tower(..., doors=(face,))`) that turns beside the room's corner
+  column, and leaves out the slits the wall and the doorway cover.
 
 Sources and pixel measurements are in the style README. The export puts
 design y 0 at in-game y 64; the paste corner is in
