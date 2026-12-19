@@ -20,7 +20,7 @@ readme = "README.md"
 [[render]]
 id = "ward"
 title = "Ward 1"
-scene = ["ward_scene.py", "ward_plan_top.py", "ward_gate_front.py"]
+scene = ["ward_scene.py", "ward_plan_top.py", "ward_gate_front.py", "ward_world_grid.py"]
 outputs = [
   { glob = "out/ward_iso_gate.png", caption = "The whole ward from outside the gate (north-west)" },
   { glob = "out/ward_iso_back.png", caption = "The whole ward from the back (south-east)" },
@@ -28,6 +28,8 @@ outputs = [
   { glob = "out/ward_plan_top.png", caption = "Plot map: every plot's use, the lanes and the ring" },
   { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court with the fountain, stonemason in the east corner" },
   { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the stonemason" },
+  { glob = "out/ward_world_grid.png", caption = "World coordinates: built, to confirm and planned, with the 5 / 10 grid and chunk lines (north at the bottom)" },
+  { glob = "out/ward_world_grid_front.png", caption = "Front two plot rows on the world grid: the proposed lane posts and lamps" },
 ]
 
 # ------------------------------------------------------------------ ward 1 modules
