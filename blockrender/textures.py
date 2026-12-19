@@ -2379,6 +2379,44 @@ def shulker_purple_top():
     return done(t)
 
 
+def packed_ice():
+    """Packed ice: pale opaque blue with a few lighter, nearly white fractures."""
+    rng = rng_for('packed_ice')
+    t = solid((150, 184, 236))
+    noise(t, rng, 6)
+    for _ in range(5):                       # thin light fractures
+        r, c = rng.integers(0, N, 2)
+        for _ in range(rng.integers(4, 10)):
+            t[r % N, c % N, :3] += 34
+            r += rng.integers(-1, 2)
+            c += 1
+    return done(t)
+
+
+def blue_ice():
+    """Blue ice: a deeper, clearer blue than packed ice, with pale streaks."""
+    rng = rng_for('blue_ice')
+    t = blobs((112, 162, 244), [(96, 146, 236), (132, 180, 250), (88, 136, 228)], rng,
+              count=12, rmin=1, rmax=2.6)
+    noise(t, rng, 4)
+    for _ in range(4):                       # pale streaks
+        r, c = rng.integers(0, N, 2)
+        for _ in range(rng.integers(3, 7)):
+            t[r % N, c % N, :3] += 46
+            c += 1
+            r += rng.integers(0, 2)
+    return done(t)
+
+
+def nether_wart_block():
+    """Nether wart block: deep fleshy red with darker and brighter knots."""
+    rng = rng_for('nether_wart_block')
+    t = blobs((128, 18, 20), [(98, 8, 12), (160, 34, 32), (112, 12, 14)], rng,
+              count=16, rmin=1, rmax=2.4)
+    noise(t, rng, 7)
+    return done(t)
+
+
 def soul_sand():
     rng = rng_for('soul_sand')
     t = solid((84, 64, 50))
