@@ -323,6 +323,9 @@ block('ender_chest', {'side': T.ender_side, 'front': T.ender_front, 'top': T.end
       shape='chest', opaque=False)
 block('purple_shulker_box', {'side': T.shulker_purple_side, 'top': T.shulker_purple_top})
 block('soul_sand', T.soul_sand)
+block('packed_ice', T.packed_ice)
+block('blue_ice', T.blue_ice)
+block('nether_wart_block', T.nether_wart_block)
 block('nether_wart', T.nether_wart, shape='cross', opaque=False, outline=False)
 block('item_frame', dict({'frame': T.frame_wood, 'map': T.filled_map},
                          **{'item:' + n: (lambda n=n: T.icon(n)) for n in T.ICONS}),
