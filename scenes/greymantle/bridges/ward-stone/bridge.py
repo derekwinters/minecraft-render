@@ -25,11 +25,12 @@ castlekit Roles resolver, Canvas and parts (parts.parapet is the curtain wall's
 crenellated parapet). Terrain roles are added as overrides here; nothing in the
 castle folder changes.
 
-World grid (build(..., grid=True, origin=grid_origin(arches))): the posts (the
-bank-end gateposts and the pier refuge lantern posts) must stand on in-game
-coordinates divisible by POST_GRID along the bridge, and only posts on a
-multiple of LIGHT_GRID keep their lantern. Off by default: the approved build
-is unchanged block for block.
+World grid (build(..., grid=True, origin=grid_origin(arches))): the bank-end
+gateposts must stand on in-game coordinates divisible by POST_GRID along the
+bridge, and a surface post (built like a gatepost) stands in the parapet line
+on both faces at every multiple of POST_GRID between them, taking that column's
+merlon or crenel. Only posts on a multiple of LIGHT_GRID carry a lantern. Off
+by default: the approved build is unchanged block for block.
 
 Every number is a named constant. Source tags:
     USER      stated by the user
@@ -71,6 +72,8 @@ END_POST_H = 3          # ESTIMATE: taller bank-end gateposts (cobble, wall, dio
 POST_GRID = 5           # USER: posts on world coordinates divisible by 5 (along the bridge)
 LIGHT_GRID = 10         # USER: lanterns only on posts whose world coordinate ends in 0
 GRID_WEST_X = 100       # ESTIMATE: example in-game x of the west gatepost (any multiple of 10)
+SURFACE_POST_H = END_POST_H   # ESTIMATE: grid surface posts as tall as the gateposts (cobble,
+                              # wall, diorite), lantern on top where the world x ends in 0
 
 # ---------------------------------------------------------------- deck style
 DECK_STYLE = 'flat'     # ESTIMATE (proposal): 'flat' = walking level y=69 end to end (the default);
@@ -207,6 +210,14 @@ def post_world_xs(arches, origin=(0, 0, 0)):
     return [origin[0] + x for x in post_columns(arches)]
 
 
+def surface_post_columns(arches, origin=(0, 0, 0)):
+    """Local x of the grid surface posts for a bridge built at origin: every
+    column whose world x is a multiple of POST_GRID strictly between the two
+    bank-end gateposts."""
+    xa, xb = post_columns(arches)[0], post_columns(arches)[-1]
+    return [x for x in range(xa + 1, xb) if (origin[0] + x) % POST_GRID == 0]
+
+
 def check_grid(arches, origin):
     """Raise ValueError naming every post not on a multiple of POST_GRID."""
     xs = post_world_xs(arches, origin)
@@ -268,7 +279,8 @@ def _post(c, x, z, y=DECK_TOP, lantern=True):
         c.put(x, y + POST_H, z, 'lantern')
 
 
-def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None, light_grid=None):
+def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None, light_grid=None,
+                 post_grid=None):
     """One bridge on Canvas c. arches: clear widths, left to right; deck: 'flat'
     or 'stepped' (rise: the stepped deck's rise in blocks, default
     step_rise(arches)). Returns info for labels: spans, piers, span, profiles,
@@ -276,7 +288,12 @@ def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None, light_grid=No
     (a bottom slab on top) and `level` (the walking surface, walk + 0.5 on a
     slab), the parapet base, posts as (x, z, rows, world x, lit).
     light_grid: None = a lantern on every post (the approved build); a number
-    = a lantern only on posts whose world x (through c) is a multiple of it."""
+    = a lantern only on posts whose world x (through c) is a multiple of it.
+    post_grid: None = no surface posts (the approved build); a number = a
+    surface post (_surface_post) in the parapet line on both faces at every
+    world x that is a multiple of it between the gateposts; over a pier refuge
+    it goes on the refuge's outer line instead. Listed in `surface_posts`
+    as (x, z, rows, world x, lit)."""
     spans, piers, span = layout(arches)
 
     def lit(x):
@@ -430,9 +447,34 @@ def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None, light_grid=No
             for x in range(p0, p1 + 1):
                 if c.get(x, y - 2, z2) is None:
                     c.put(x, y - 2, z2, 'trim_stairs', facing=_in(side), half='top')
+    # grid surface posts: in the parapet line, the merlons either side unmoved;
+    # over a pier refuge, on the refuge's outer line in place of what is there
+    surface = []
+    if post_grid is not None:
+        refuge = {x for (p0, p1) in piers for x in range(p0, p1 + 1)} if REFUGE else set()
+        for x in range(xa + 1, xb):
+            wx = c.pos(x, 0, 0)[0]
+            if wx % post_grid:
+                continue
+            for side in (-1, 1):
+                z = _zface(side, 1 if x in refuge else 0)
+                _surface_post(c, x, z, walk[x], lit(x))
+                surface.append((x, z, SURFACE_POST_H, wx, lit(x)))
     return dict(spans=spans, piers=piers, span=span, profiles=profiles, rises=rises,
                 posts=posts, wing=(xa, xb), deck=deck, walk=walk, slab=slab, level=level,
-                parapet=para)
+                parapet=para, surface_posts=surface)
+
+
+def _surface_post(c, x, z, y, lantern):
+    """Grid surface post on walking level y, built like a bank-end gatepost:
+    the column's parapet cleared, cobblestone at walk level, wall up to a
+    diorite cap SURFACE_POST_H tall, a lantern on top if lantern."""
+    c.clear(x, y, z, x, y + SURFACE_POST_H, z)
+    c.put(x, y, z, 'base')
+    c.fill(x, y + 1, z, x, y + SURFACE_POST_H - 2, z, 'wall')
+    c.put(x, y + SURFACE_POST_H - 1, z, 'accent_a')
+    if lantern:
+        c.put(x, y + SURFACE_POST_H, z, 'lantern')
 
 
 def _weather(c, xa, xb, piers, ytop=DECK_TOP):
@@ -457,7 +499,9 @@ def build(arches, dry=False, origin=(0, 0, 0), world=None, deck=DECK_STYLE, rise
     """World with terrain and one bridge. deck: 'flat' (DECK_STYLE's default) or
     'stepped'; rise overrides the stepped deck's STEP_RISE_*. grid: place on the
     world grid (origin from grid_origin): raises ValueError if any post is off
-    POST_GRID, and only posts on LIGHT_GRID get a lantern. Returns (world, info)."""
+    POST_GRID, adds a surface post on both faces at every multiple of POST_GRID
+    between the gateposts (info['surface_posts']), and only posts on LIGHT_GRID
+    get a lantern. Returns (world, info)."""
     if grid:
         check_grid(arches, origin)
     _, R = roles()
@@ -466,7 +510,8 @@ def build(arches, dry=False, origin=(0, 0, 0), world=None, deck=DECK_STYLE, rise
     span = layout(arches)[2]
     box = terrain(c, span, dry=dry)
     info = build_bridge(c, arches, dry=dry, deck=deck, rise=rise,
-                        light_grid=LIGHT_GRID if grid else None)
+                        light_grid=LIGHT_GRID if grid else None,
+                        post_grid=POST_GRID if grid else None)
     info['box'] = box
     info['origin'] = origin
     info['grid'] = grid
