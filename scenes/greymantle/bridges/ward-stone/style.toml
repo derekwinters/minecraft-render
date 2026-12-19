@@ -2,8 +2,8 @@
 # ward stone style (greymantle), in a short span and a long span. One scene renders
 # everything; concept renders only, no 3D exports yet. Each span has a stepped-deck
 # variant (bridge_stepped.py, build(..., deck="stepped")); the flat deck is the default.
-# The short span's "grid" variant (bridge_grid.py, build(..., grid=True)) places the
-# bridge with surface posts on every world x divisible by 5, lanterns on x ending in 0.
+# The short span's "grid" variant (bridge_grid.py, build(..., grid=True)) is the same
+# bridge placed with its posts on world x divisible by 5, lanterns on x ending in 0.
 # Spec: docs/tools/style-manifest.md.
 title = "Ward Stone Bridge"
 summary = "A crenellated stone-brick bridge in the castle's ward stone style: one arch on shore abutments, or three arches on cutwater piers."
@@ -44,10 +44,10 @@ hero = "ward_bridge_short_stepped_iso.png"
 [[module.variants]]
 id = "grid"
 title = "On the world grid"
-summary = "The same span placed in game with its gateposts on world x ending in 0 (e.g. 100 and 120) and a post in the parapet line on both faces at every x divisible by 5 between them; lanterns only on x ending in 0."
+summary = "The same span placed in game with its gateposts on world x ending in 0 (e.g. 100 and 120): posts on multiples of 5, lanterns only on multiples of 10."
 outputs = [
-  { glob = "out/ward_bridge_grid_short_iso.png", caption = "On the grid: gateposts on x 100 and 120, surface posts on 105, 110 and 115, lanterns on the 0s, from downstream left" },
-  { glob = "out/ward_bridge_grid_short_front.png", caption = "On the grid, front elevation: in-game X and Y, dashed lines on the 5s and 0s" },
+  { glob = "out/ward_bridge_grid_short_iso.png", caption = "On the grid, gateposts on x 100 and 120, from downstream left" },
+  { glob = "out/ward_bridge_grid_short_front.png", caption = "On the grid, front elevation, in-game X and Y" },
 ]
 hero = "ward_bridge_grid_short_iso.png"
 

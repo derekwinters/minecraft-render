@@ -83,50 +83,35 @@ run back into the banks from x = -1 and x = SPAN.
 | POST_GRID | 5 | USER |
 | LIGHT_GRID | 10 | USER |
 | GRID_WEST_X (example placement) | 100 | ESTIMATE |
-| SURFACE_POST_H (grid surface posts) | 3 (= END_POST_H) | ESTIMATE |
 
 ## World grid placement
 
-Rule (USER): posts on the bridge surface stand on every in-game coordinate
-along the bridge divisible by 5 (`POST_GRID`), and only posts whose coordinate
-ends in 0 (`LIGHT_GRID`, 10) carry a lantern, so paths started anywhere line
-up. The coordinate is the one along the bridge: world X if the bridge runs
-east-west, world Z if it runs north-south (then read "x" below as z); the rule
-is the same.
+Rule (USER): the bridge's posts stand on in-game coordinates divisible by 5
+(`POST_GRID`), and only posts whose coordinate ends in 0 (`LIGHT_GRID`, 10)
+carry a lantern, so paths started anywhere line up. The posts are the bridge's
+existing ones only: the bank-end gateposts and the pier refuge lantern posts.
+The parapet, gateposts, cornice, arches and deck are the approved design,
+unchanged. The coordinate is the one along the bridge: world X if the bridge
+runs east-west, world Z if it runs north-south; the rule is the same.
 
-- **Gateposts**: the bank-end gateposts stay where they are and must
-  themselves be on the 5-grid (`check_grid`). The short span's are 20 apart,
-  so the west (or north) one on any coordinate ending in 0, e.g. x = 100, puts
-  the east one on 120: both on 0s, all four lit.
-- **Surface posts**: at every multiple of 5 strictly between the gateposts, on
-  both faces (the downstream and upstream parapet lines), a post built exactly
-  like a gatepost: cobblestone at walk level, stone brick, a polished diorite
-  cap, `SURFACE_POST_H` tall (3, the gatepost height), a lantern on top only
-  on a coordinate ending in 0. On the short span at x = 100 they stand on
-  105, 110 and 115, with a lantern on 110.
-- **In the crenellation**: the post simply takes its column of the parapet
-  line (that column is cleared first). The merlons either side do not move,
-  so a post lands on a merlon column or a crenel column depending on the
-  placement; on the short span at x = 100, 105 and 115 are crenels and 110 a
-  merlon. Every other block (parapet, cornice, deck, arches, gateposts,
-  materials) is the approved design. On the stepped deck a post stands on its
-  column's walking level.
-- **Long span**: pending. Its gateposts and refuge lantern posts are 16, 14,
-  16 apart (`LONG_ARCHES`), so `build(..., grid=True)` raises a ValueError
-  naming the off-grid posts (e.g. the east gatepost on 146 and a refuge post
-  on 116 when the west gatepost is on 100). The surface-post code already
-  covers it: a 5-line over a pier refuge puts its post on the refuge's outer
-  line (one out from the face) in place of what is there.
+- **Short span**: the gateposts are 20 apart (21 long overall). Put the west
+  (or north) gatepost on any coordinate ending in 0, e.g. x = 100; the other
+  gatepost lands on 120. Both are on the 10-grid, so all four gatepost
+  lanterns stay. A gatepost on a coordinate ending in 5 is still on the post
+  grid but loses its lantern.
+- **Long span**: its posts are at 0, 16, 30, 46 from the west gatepost (gaps
+  16, 14, 16), so it cannot sit on the grid by placement alone; the fit is
+  pending a decision on the long span, and `build(..., grid=True)` raises a
+  ValueError naming the off-grid posts until then.
 
-In code: `build(arches, origin=grid_origin(arches, 100), grid=True)`.
-`grid_origin(arches, west_x=GRID_WEST_X)` is the Canvas origin that puts the
-west gatepost on world x = west_x; `post_columns(arches)` and
-`post_world_xs(arches, origin)` give the gateposts and refuge posts,
-`check_grid(arches, origin)` checks them, and `surface_post_columns(arches,
-origin)` gives the local x of the surface posts. `info['posts']` (gateposts
-and refuge posts) and `info['surface_posts']` list `(x, z, rows, world x,
-lit)`. With `grid` off (the default) there are no surface posts and the build
-is the approved one, block for block (`test_bridge_grid.py` pins it).
+In code: `post_columns(arches)` (local x of the posts), `grid_origin(arches,
+west_x=GRID_WEST_X)` (the Canvas origin that puts the west gatepost on world
+x = west_x), `post_world_xs(arches, origin)`, `check_grid(arches, origin)`, and
+`build(arches, origin=grid_origin(arches, 100), grid=True)`, which checks the
+posts and places a lantern only on posts whose world x is a multiple of
+LIGHT_GRID. Each `info['posts']` entry is `(x, z, rows, world x, lit)`. With
+`grid` off (the default) the build is the approved one, block for block
+(`test_bridge_grid.py` pins it).
 
 Open questions: the real crossing widths and bank heights, deck width (3-wide
 walk or wider for carts both ways), crenellated or plain parapet, and whether the
@@ -145,9 +130,8 @@ long_stepped_iso, long_stepped_front, long_stepped_walk (`_walk` is a cutaway
 with the front parapet removed, so the slab steps on the walk show).
 
 `python -m blockrender scenes/greymantle/bridges/ward-stone/bridge_grid.py` writes the
-short span on the world grid (gateposts on x=100 and x=120, surface posts on
-105, 110 and 115 on both faces, lanterns on 100, 110 and 120): grid_short_iso
+short span on the world grid (west gatepost x=100, east x=120): grid_short_iso
 and grid_short_front (in-game X and Y rulers, dashed lines on the x ending in 5
-and 0, stopped short of the posts). Its `PLACEMENTS` table takes a long-span entry once that fits the grid.
+and 0). Its `PLACEMENTS` table takes a long-span entry once that fits the grid.
 
 Tests: `python -m unittest scenes/greymantle/bridges/ward-stone/test_bridge_grid.py`.
