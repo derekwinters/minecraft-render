@@ -1,10 +1,12 @@
 """Path checks: the path is 5 wide (USER) with a 3-wide walk (USER) and one edge row each
 side, on straights at any heading; every row is flush (no curb, no height change across
-the path, half steps right across it); there are no fences or walls; light posts stand
-only on edge rows, on world lines ending in 0 (USER), and never on the walk; every stage
-lays the same cells; junctions keep each walk open; the landing takes the 4-wide stairs
-(USER) onto walk; the path lines up row for row with the ward stone bridge's deck and the
-bridge itself is built by its own, unchanged builder; every block exports.
+the path, half steps right across it); there are no fences or railings (the only wall
+blocks are the lone post shafts); light posts stand only on edge rows, on world lines
+ending in 0 (USER), and never on the walk; every stage lays the same cells; junctions
+keep each walk open; the landing takes the 4-wide stairs (USER) onto walk; the finished
+path and its posts use the stone arch bridge's blocks, the path lines up row for row with
+its deck at the same level, and the bridge itself is built by its own, unchanged builder;
+every block exports.
 
     python -m unittest scenes/greymantle/path/test_path.py
 """
@@ -31,8 +33,8 @@ def built(stage):
 class Rules(unittest.TestCase):
     def test_widths(self):
         self.assertEqual((K.WIDTH, K.WALK_W, K.EDGE_W), (5, 3, 1))
-        self.assertEqual(S.B.DECK_W, K.WIDTH)            # the bridge deck's width
-        self.assertEqual(S.B.WALK_W, K.WALK_W)
+        self.assertEqual(S.A.DECK_W, K.WIDTH)            # the stone arch deck's width
+        self.assertEqual(S.A.WALK_W, K.WALK_W)
 
     def test_straight_rows(self):
         for wp in ([(0, 0), (12, 0)], [(0, 0), (0, -12)]):
@@ -104,7 +106,10 @@ class Flush(unittest.TestCase):
             else:
                 self.assertIsNone(above, (x, z))
 
-    def test_no_fences_or_walls(self):
+    def test_no_fences_or_railings(self):
+        """No fence anywhere on the path; the only wall blocks are the post shafts (one
+        block, walking level + 1, on a post cell), and no two posts touch, so no wall
+        block can join another into a railing."""
         w, lay, info = built('finished')
         for (x, z) in info['cells']:
             h = S.height(x, z)
@@ -112,7 +117,13 @@ class Flush(unittest.TestCase):
                 b = w.get(x, y, z)
                 if b is not None:
                     self.assertNotIn('fence', b.name)
-                    self.assertFalse(b.name.endswith('_wall'), b.name)
+                    if b.name.endswith('_wall'):
+                        self.assertIn((x, z), info['posts'])
+                        self.assertEqual(y, h + 1)
+        for a in info['posts']:
+            for b in info['posts']:
+                if a != b:
+                    self.assertGreater(K._cheb(a, b), 1, (a, b))
 
     def test_no_curb_outside(self):
         """Nothing stands on the ground next to the path."""
@@ -121,7 +132,7 @@ class Flush(unittest.TestCase):
         ring = {(x + a, z + b) for (x, z) in info['cells'] for a in (-1, 0, 1)
                 for b in (-1, 0, 1)} - cells
         for (x, z) in ring:
-            if S.BRIDGE_X0 - S.B.APPROACH - 1 <= x <= S.BRIDGE_XB + 1:
+            if S.BRIDGE_XA - 1 <= x <= S.BRIDGE_XB + 1:
                 continue                       # the bridge's own masonry
             self.assertIsNone(w.get(x, S.height(x, z), z), (x, z))
 
@@ -161,7 +172,7 @@ class Posts(unittest.TestCase):
         posts = S.layout().post_cells()
         for c in [(10, 0), (20, -4), (-10, 18), (10, 18), (4, 10)]:
             self.assertIn(c, posts)
-        self.assertNotIn((40, 0), posts)      # within 2 of the bridge's gatepost
+        self.assertNotIn((40, 0), posts)      # within 2 of the bridge's end post
         self.assertNotIn((40, -4), posts)
 
     def test_junction_posts(self):
@@ -195,14 +206,32 @@ class Stages(unittest.TestCase):
             self.assertEqual({info['surface'][c] for c in info['edge']}, {K.EDGES[key]['block']})
 
     def test_finished_matches_bridge(self):
+        """The finished path is the stone arch bridge's deck, edged in its trim stone."""
         info = built('finished')[2]
-        _, R = S.B.roles()
-        self.assertEqual(K.STAGES['finished']['kerb'], R('deck_kerb'))
-        self.assertEqual(K.STAGES['finished']['centre'], R('pave'))
-        self.assertEqual(K.STAGES['finished']['edge'], R('accent_a'))
-        self.assertEqual(K.POST, (R('base'), R('wall'), R('accent_a')))
-        self.assertEqual(K.POST_H, S.B.END_POST_H)
+        R = S.A.PALETTE
+        F = K.STAGES['finished']
+        self.assertEqual(F['kerb'], R['kerb'])
+        self.assertEqual(F['centre'], R['pave'])
+        self.assertEqual(F['edge'], R['accent_a'])
+        self.assertEqual(F['junction_centre'], R['feature'])
+        self.assertEqual((F['centre_slab'], F['kerb_slab'], F['edge_slab']),
+                         (R['pave_slab'], R['kerb_slab'], R['accent_a_slab']))
         self.assertEqual({info['surface'][c] for c in info['kerb']}, {'polished_andesite'})
+        for key, E in K.EDGES.items():           # every edge option is a bridge block
+            used = set(R.values()) | {n for n, _ in S.A.WEATHER} | {'deepslate_bricks'}
+            self.assertIn(E['block'], used, key)
+
+    def test_post_is_the_bridge_end_post(self):
+        """The path's post is block for block the bridge's bank-end lantern post, as the
+        bridge's own builder lays it in the showcase."""
+        R = S.A.PALETTE
+        self.assertEqual(K.POST, (R['base'], R['rail'], R['accent_a']))
+        self.assertEqual(K.LIGHT, R['light'])
+        self.assertEqual(K.POST_H, S.A.END_POST_H)
+        w = built('finished')[0]
+        for (x, z) in S.end_post_cells():
+            got = [w.get(x, i, z).name for i in range(K.POST_H + 1)]
+            self.assertEqual(got, list(K.POST) + [K.LIGHT], (x, z))
 
 
 class Junctions(unittest.TestCase):
@@ -251,23 +280,40 @@ class BridgeHead(unittest.TestCase):
         lay = S.layout()
         x = S.PATH_END_X
         col = sorted(z for (cx, z) in lay.cells() if cx == x)
-        self.assertEqual(col, list(range(S.DECK_Z0, S.DECK_Z0 + S.B.DECK_W)))
+        self.assertEqual(col, list(range(S.DECK_Z0, S.DECK_Z0 + S.A.DECK_W)))
         self.assertEqual({z for z in col if (x, z) in lay.edge_cells()},
-                         {S.DECK_Z0, S.DECK_Z0 + S.B.DECK_W - 1})
+                         {S.DECK_Z0, S.DECK_Z0 + S.A.DECK_W - 1})
+
+    def test_meets_deck_level(self):
+        """The path's last column, both ends, is at the deck's walking level, and the
+        deck's surface (both edge rows, kerbs, paving) is the path's rows' blocks below."""
+        w, lay, info = built('finished')
+        for x in (S.PATH_END_X, S.BRIDGE_XB + 1):
+            for z in range(S.DECK_Z0, S.DECK_Z0 + S.A.DECK_W):
+                self.assertEqual(S.height(x, z), 0, (x, z))
+        R = S.A.PALETTE
+        got = [w.get(S.BRIDGE_XA + 2, -1, z).name for z in range(S.DECK_Z0 + 1, S.DECK_Z0 + 4)]
+        self.assertEqual(got, [R['kerb'], R['pave'], R['kerb']])
 
     def test_bridge_unchanged(self):
-        """The showcase's bridge blocks are exactly what bridge.build_bridge lays."""
+        """The showcase's bridge blocks are exactly what arch_kit.build_bridge lays, with
+        its own defaults (pointed arch, fence parapet), moved into place."""
         w, lay, info = built('finished')
-        ref = S.World()
-        _, R = S.B.roles()
-        S.river_and_bridge(ref)
+        b, binfo = S.bridge_world()
+        self.assertEqual((binfo['arch'], binfo['parapet']), ('pointed', 'fence'))
+        self.assertEqual((binfo['xa'] + S.BRIDGE_X0, binfo['xb'] + S.BRIDGE_X0),
+                         (S.BRIDGE_XA, S.BRIDGE_XB))
         cells = info['cells']
-        for (x, y, z), b in ref.items():
-            if (x, z) in cells or b.name in ('water', 'gravel'):
-                continue
+        n = 0
+        for pos, blk in b.items():
+            x, y, z = S.to_showcase(*pos)
+            if (x, z) in cells:
+                continue                       # the approach lane the path paves over
             got = w.get(x, y, z)
             self.assertIsNotNone(got, (x, y, z))
-            self.assertEqual(got.name, b.name, (x, y, z))
+            self.assertEqual((got.name, got.props), (blk.name, blk.props), (x, y, z))
+            n += 1
+        self.assertGreater(n, 1000)
 
 
 class Export(unittest.TestCase):

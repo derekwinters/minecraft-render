@@ -1,22 +1,23 @@
-"""Greymantle path kit: a 5-wide path in the ward stone bridge's materials, laid from
+"""Greymantle path kit: a 5-wide path in the stone arch bridge's materials, laid from
 centreline waypoints. 5 wide = a 3-wide walk with a 1-block outer edge row each side,
 every row FLUSH (no curb, no kerb step, no fences). The light posts stand ON the edge
 rows. Built in one of three stages (dirt, paved, finished) on the SAME cells, so an
 upgrade is a block swap.
 
-The finished path is the ward stone bridge's deck with the parapets cut down flush
-(scenes/greymantle/bridges/ward-stone/bridge.py): across it, from one side to the other,
+The finished path is the stone arch bridge's deck with its fence parapet cut down flush
+(scenes/greymantle/bridges/stone-arch/arch_kit.py, Derek's chosen bridge), across it from
+one side to the other:
 
-    edge row   polished diorite            the bridge's edge stone (parapet coping,
-                                           post caps, arch ring), on its parapet row
-    kerb       polished andesite           the bridge's deck kerbs
-    centre     stone bricks (weathered)    the bridge's deck paving
+    edge row   polished diorite            the bridge's light trim (arch ring, parapet
+                                           post caps, end-post heads), on its parapet row
+    kerb       polished andesite           the bridge's deck kerbs ('kerb')
+    centre     stone bricks (weathered)    the bridge's deck paving ('pave')
     kerb       polished andesite
     edge row   polished diorite
 
-so a path meeting a bridge lines up row for row with its deck (no taper), and its light
-posts are the bridge's bank-end gateposts (cobblestone, stone bricks, polished diorite,
-lantern).
+The bridge deck is 5 wide with a 3-wide walk too, so a path meeting it lines up row for
+row (no taper). The light posts are the bridge's bank-end lantern posts (cobblestone, a
+stone-brick wall shaft, polished diorite, lantern).
 
 How a path is laid (the same rule is in README.md, written for laying it in game):
 
@@ -63,7 +64,7 @@ from castlekit import Style            # noqa: E402
 # ------------------------------------------------------------------ dimensions
 WALK_W = 3           # USER: "The inner walkable area should still be 3 wide"
 EDGE_W = 1           # USER: "an outer edge so it's 5 blocks wide": one row each side
-WIDTH = WALK_W + 2 * EDGE_W   # USER: 5 wide overall (matches the bridge deck, DECK_W 5)
+WIDTH = WALK_W + 2 * EDGE_W   # USER: 5 wide overall (matches the stone arch deck, DECK_W 5)
 HALF = WIDTH // 2    # derived: 2 blocks either side of the centreline
 WALK_HALF = WALK_W // 2       # derived: 1; a block |offset| > 1 from the centreline is edge
 POST_EVERY = 10      # USER (from the earlier path, PR 108): a light post where the path
@@ -73,10 +74,11 @@ POST_PAIRS = False   # ESTIMATE: one post per line, its side set by the tens dig
                      # tens: the -z / -x side, odd tens: +z / +x), so they alternate. True
                      # puts a pair, one on each edge row, on every line
 POST_GAP = 2         # ESTIMATE: no line post within 2 blocks (either way) of another post or
-                     # of a bridge gatepost; junction and landing posts are placed first
+                     # of a bridge end post; junction and landing posts are placed first
 POST_REACH = HALF    # derived: the post is the edge block on its line, at most 2 across
-POST_H = 3           # matched to bridge (END_POST_H 3): cobblestone, stone bricks,
-                     # polished diorite, then the lantern on top (lantern at walking level + 3)
+POST_H = 3           # matched to bridge (arch_kit END_POST_H 3): cobblestone, stone-brick
+                     # wall, polished diorite, then the lantern on top (lantern at walking
+                     # level + 3)
 JUNCTION_CLEAR = HALF + 2   # ESTIMATE: no line post within 4 (Chebyshev) of a junction centre
 
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
@@ -101,10 +103,11 @@ STAGES = {
         posts=False, weather=True),
     'finished': dict(
         title='Stage 3: finished',
-        # matched to bridge: deck paving 'pave' = stone bricks, kerbs 'deck_kerb' =
-        # polished andesite, the edge its 'accent_a' (polished diorite, EDGE), keystone
-        # 'feature' = chiseled stone bricks; half steps as the stepped deck (stone-brick slabs,
-        # polished-andesite slabs on the kerbs)
+        # matched to bridge (arch_kit.PALETTE): deck paving 'pave' = stone bricks, kerbs
+        # 'kerb' = polished andesite, the edge its 'accent_a' (polished diorite, EDGE),
+        # keystone 'feature' = chiseled stone bricks; half steps as its stepped deck
+        # ('pave_slab' stone-brick slabs, 'kerb_slab' polished-andesite slabs on the kerbs,
+        # 'accent_a_slab' polished diorite slabs, its post caps, on the edge rows)
         edge='polished_diorite', kerb='polished_andesite', centre='stone_bricks',
         junction_centre='chiseled_stone_bricks', pad_centre='chiseled_stone_bricks',
         edge_slab='polished_diorite_slab', kerb_slab='polished_andesite_slab',
@@ -112,27 +115,30 @@ STAGES = {
         posts=True, weather=True),
 }
 
-# The bridge's bank-end gatepost, bottom to top (matched to bridge: 'base', 'wall',
-# 'accent_a' of the light colourway, 'lantern').
-POST = ('cobblestone', 'stone_bricks', 'polished_diorite')
+# The stone arch bridge's bank-end lantern post, bottom to top (matched to bridge:
+# arch_kit.PALETTE 'base', 'rail', 'accent_a', then 'light'). The shaft is a stone-brick
+# wall block, the block of the bridge's fence railing: a lone post, never a railing
+# (open question for Derek).
+POST = ('cobblestone', 'stone_brick_wall', 'polished_diorite')
 LIGHT = 'lantern'
 
-# Edge row material options (stages 2 and 3) (open question; all three are bridge
-# materials): build(..., edge='diorite').
+# Edge row material options (stages 2 and 3) (open question; all three are the stone
+# arch bridge's blocks): build(..., edge='diorite').
 EDGES = {
     'diorite': dict(letter='A', title='Polished diorite (default)', block='polished_diorite',
                     slab='polished_diorite_slab',
-                    blocks="the bridge's light edge: parapet coping, post caps, arch ring"),
+                    blocks="the bridge's light trim: arch ring, parapet post caps, end-post heads"),
     'stone': dict(letter='B', title='Stone bricks', block='stone_bricks',
                   slab='stone_brick_slab',
-                  blocks="the parapet row's own stone bricks, weathered as the bridge"),
+                  blocks="the deck's own edge row under the parapet, weathered as the bridge"),
     'deepslate': dict(letter='C', title='Deepslate bricks', block='deepslate_bricks',
                       slab='deepslate_brick_slab',
-                      blocks="the bridge's second accent (springers, cutwater caps)"),
+                      blocks="the bridge's dark accent: arch springers, cutwater caps"),
 }
-EDGE = 'diorite'     # ESTIMATE (matched to bridge): the polished diorite that edges the
-                     # bridge (coping on the parapet, the post caps, the arch ring); stone
-                     # bricks (the parapet's body) did not read as an edge against the walk
+EDGE = 'diorite'     # ESTIMATE (matched to bridge): the polished diorite that trims the stone
+                     # arch bridge (its arch ring, the parapet post caps, the end-post heads);
+                     # the deck's own stone-brick edge row reads as the walk once the parapet
+                     # is gone (option B)
 
 
 # ------------------------------------------------------------------ centreline
@@ -225,14 +231,14 @@ class Path:
 class Layout:
     """A path network: paths, junction centres, a landing pad, fixed cells (stairs,
     bridge deck) that the path meets but does not pave, and `blockers`, posts that are
-    already there (a bridge's gateposts) which line posts keep their distance from."""
+    already there (a bridge's end posts) which line posts keep their distance from."""
     paths: list
     junctions: dict = field(default_factory=dict)    # (x, z) -> 'tee' | 'cross'
     tee_branch: dict = field(default_factory=dict)   # tee centre -> (dx, dz) of its branch
     pad: tuple | None = None                         # (x0, x1, z0, z1) inclusive
     pad_posts: tuple = ()                            # cells of the landing's posts
     fixed: set = field(default_factory=set)          # cells the path stops at
-    blockers: tuple = ()                             # existing posts (bridge gateposts)
+    blockers: tuple = ()                             # existing posts (bridge end posts)
 
     def pad_cells(self):
         if not self.pad:
