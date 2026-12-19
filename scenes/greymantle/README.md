@@ -87,6 +87,13 @@ files (where it has them) in its own frame:
   rubble-stone shop range (7 x 5) with the cleric's bed beside the brewing
   stand, and a walled herb bed (`apothecary/`, a proposal, the dark
   colourway; sizes estimates except the plot rules).
+- **Apiary**: a beekeeper's yard on one plot: twelve beehives (two rows of
+  six) on carpets over lit campfires under a small open timber honeycomb
+  building with a double-sided tile gable and a walk all round the hives,
+  flower beds, a spruce fence and gate that run into the apiary shed's front
+  corners, and the apiary shed, a small stone-brick lean-to whose roof is
+  tall at the front
+  (`apiary/`, a proposal; no site chosen yet).
 - **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
   the stone arch bridge (`stone-arch/`, the same stone palette with its own
   role table) and the timber covered bridge (`timber/`, spruce and dark oak
