@@ -392,7 +392,8 @@ class TestHelpers(unittest.TestCase):
 
 class TestRedirects(unittest.TestCase):                           # S12
     """Every page address of the site before the blueprint -> style rename (built
-    from main at that time) lands on the page that holds it now."""
+    from main at that time), and the page of each removed module, lands on the
+    page that holds it now."""
 
     OLD_PAGES = (
         ['blueprints', 'blueprints/examples', 'blueprints/modular-castle',
@@ -405,17 +406,20 @@ class TestRedirects(unittest.TestCase):                           # S12
             'stonemason', 'tall-tower-house')]
         + [f'blueprints/{b}{s}' for b in ('ward-bridge', 'stone-arch-bridge',
                                           'timber-bridge', 'dwarven-bridge')
-           for s in ('', '/short-span', '/long-span')])
+           for s in ('', '/short-span', '/long-span')]
+        + ['styles/greymantle/ward-stone-bridge'])
 
     def test_every_old_page_redirects(self):
         self.assertEqual(sorted(S.REDIRECTS), sorted(self.OLD_PAGES))
-        self.assertEqual(len(S.REDIRECTS), 35)
+        self.assertEqual(len(S.REDIRECTS), 36)
 
     def test_mapping(self):
         self.assertEqual(S.REDIRECTS['blueprints/modular-castle/gatehouse'],
                          'styles/greymantle/gatehouse')
         self.assertEqual(S.REDIRECTS['blueprints/ward-bridge/long-span'],
-                         'styles/greymantle/ward-stone-bridge')
+                         'styles/greymantle/stone-arch-bridge')
+        self.assertEqual(S.REDIRECTS['styles/greymantle/ward-stone-bridge'],
+                         'styles/greymantle/stone-arch-bridge')
         self.assertEqual(S.REDIRECTS['blueprints/dwarven-bridge/short-span'],
                          'styles/dwarven/dwarven-bridge')
         self.assertEqual(S.REDIRECTS['blueprints/cliff-dock/dock-and-boathouse'],
