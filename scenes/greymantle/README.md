@@ -76,6 +76,19 @@ by the gate court and the paddock gate opened onto the south lane.
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).
 
+### World coordinates and the 5-block grid
+
+[`WARD1_WORLD_COORDS.md`](WARD1_WORLD_COORDS.md) lists every ward 1 building, wall, tower,
+gate, lane and path in world X / Y / Z, with chunks, paste corners and a status (built,
+to confirm, planned), plus ward 2 and the mini gates. The gate faces **north** (confirmed by
+Derek's blocks (2694, 93, -218), in the stonemason, and (2671, 93, -209), the stable's
+south-east corner). It also checks the lanes against a 5-block world grid: the lanes sit
+on chunk lines, which meet the 5-grid only every 80 blocks, so the lanes on X 2686..2689
+and Z -194..-191 hold no multiple of 5; it proposes posts on the 5s and lamps on the 0s.
+`ward_world_coords.py` writes the file (run it again after changing the ward file);
+`ward_world_grid.py` draws `out/ward_world_grid.png` (the whole ward with 5 / 10 grid lines
+and chunk lines) and `out/ward_world_grid_front.png` (the front rows and the posts).
+
 ## Standalone buildings and structures
 
 Greymantle builds that are not placed in ward 1, each with its renders and 3D

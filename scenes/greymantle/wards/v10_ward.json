@@ -48,7 +48,7 @@
     "anchor_plot": {"value": [2, 0], "source": "CODE", "note": "the gate plot"},
     "chunk": {"value": [167, -14], "source": "USER", "note": "chunk 167, -14 is the castle entrance / gate"},
     "walk_y": {"value": 93, "source": "USER", "note": "y93 is my current ground level (foundation pad at Y 92)"},
-    "facing": {"value": "N", "source": "ASSUMPTION", "note": "the gate faces north (to confirm)"}
+    "facing": {"value": "N", "source": "USER", "note": "the gate faces north: confirmed by Derek's anchor blocks (Dec 2026): (2694, 93, -218) lies in the stonemason plot (3, 0), chunk 168,-14, one chunk east of the gate chunk in the same Z chunk, which only the north facing gives; (2671, 93, -209) is the stable's south-east corner block (plots (0, 0) + (1, 0)) by the gate court"}
   },
 
   "buildings": [
