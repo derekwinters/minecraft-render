@@ -345,10 +345,13 @@ def s_campfire(world, pos, b, mat, cam):
     if b.get('lit', True):
         ctr = np.array(pos, float) + (.5, .44 + .38, .5)
         q.append(billboard(cam, ctr, .8, .76, mat.texture('flame'), 1.0, glow=mat.emissive))
-        # smoke=N (render only, not exported): N soft puffs rising over the fire
+        # smoke=N (render only, not exported): N soft puffs rising over the fire;
+        # smoke_lift=H starts them H blocks higher (a fire under a chimney: the
+        # puffs leave the stack's top, not the hearth)
+        lift = float(b.get('smoke_lift', 0))
         for k in range(int(b.get('smoke', 0))):
             s = .6 + .1 * k
-            c = np.array(pos, float) + (.5 + .1 * np.sin(k * 1.7), 1.1 + .5 * k, .5)
+            c = np.array(pos, float) + (.5 + .1 * np.sin(k * 1.7), 1.1 + lift + .5 * k, .5)
             p = billboard(cam, c, s, s, mat.texture('smoke'))
             p.translucent = True
             q.append(p)
