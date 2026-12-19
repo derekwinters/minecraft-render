@@ -7,9 +7,9 @@ schematic, vanilla structure .nbt, interactive HTML viewer and OBJ.
 
 MODULE is a key of MODULES below (stable, stonemason, ...). The stable and
 the stonemason are built from the layered tooling (style greymantle,
-buildings/<spec>.json and a ward file: the stable from wards/v10_ward.json,
-the settled layout, on its plots there and turned as placed there; the
-stonemason from wards/v10_vision.json, vision.py's plot layout); pass --old
+buildings/<spec>.json and wards/v10_ward.json, the settled layout: each on
+its plots there and turned as placed there; the stonemason moved to the
+front-east corner plot (3, 0) in Dec 2026); pass --old
 for vision.py's own builder on vision.py's plots, the reference. The
 others are built with vision.py's own module builder on
 its own plot(s), in a fresh World on level ground at the walking level
@@ -62,11 +62,14 @@ MODULES = {
     'stonemason': dict(
         key='workshop', build=lambda w, g: V.workshop_module(w, g, key='stone'),
         title='Stonemason over the stone vault',
-        what="vision.py workshop_module with workshop_vault_kit variant 'stone' "
-             "(vision_modules.workshop12('stone')), plot (1, 1)",
-        context=False,
-        ward_id='stonemason'),   # built from the layered tooling (buildings/stonemason.json +
-                                 # wards/v10_vision.json); --old draws it with vision.py instead
+        what="the layered tooling's workshop / vault_workshop form (vision.py workshop_module "
+             "with workshop_vault_kit variant 'stone', vision_modules.workshop12('stone'), "
+             "block for block)",
+        old_what="vision.py workshop_module with workshop_vault_kit variant 'stone' "
+                 "(vision_modules.workshop12('stone')), vision.py's plot (1, 1)",
+        context=True,        # the front-east corner plot (3, 0): curtain on two sides, NE corner tower
+        ward_id='stonemason', ward='v10_ward'),   # built from the layered tooling (buildings/
+                                 # stonemason.json + wards/v10_ward.json); --old draws it with vision.py
     'enchant': dict(
         key='enchant', build=V.enchant_module, ward_id='enchant',
         title='Enchanting bell tower (J, 11 x 11)',

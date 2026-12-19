@@ -2,7 +2,8 @@
   "_about": [
     "The v10 ward's workshop plot built as the stonemason over the stone vault",
     "(vision_modules.workshop12('stone'), workshop_vault_kit variant 'stone'):",
-    "plot (1, 1), a 12 x 12 workshop over the 16 x 16 golem vault. Measurements",
+    "vision.py's plot (1, 1); the settled ward (wards/v10_ward.json) sets it on the front-east",
+    "corner plot (3, 0) (Dec 2026; was (2, 1)). A 12 x 12 workshop over the 16 x 16 golem vault. Measurements",
     "left out here come from the style's defaults (forms.workshop.options.vault_workshop).",
     "Frame: the plot's own, x and z 0..15 from its lane-side corner, y 0 the",
     "workshop's walking level, the vault below it."

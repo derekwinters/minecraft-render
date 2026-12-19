@@ -26,8 +26,8 @@ outputs = [
   { glob = "out/ward_iso_back.png", caption = "The whole ward from the back (south-east)" },
   { glob = "out/ward_plan.png", caption = "Top view: north (gate) at the bottom, east on the left" },
   { glob = "out/ward_plan_top.png", caption = "Plot map: every plot's use, the lanes and the ring" },
-  { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court with the fountain, armory" },
-  { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the armory" },
+  { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court with the fountain, stonemason in the east corner" },
+  { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the stonemason" },
 ]
 
 # ------------------------------------------------------------------ ward 1 modules
@@ -126,7 +126,7 @@ exports = [
 [[module]]
 id = "armory"
 title = "Armory and smithy"
-summary = "A one-storey armourer's and blacksmith's hall with a forge hood and lava pots, plot (3, 0)."
+summary = "A one-storey armourer's and blacksmith's hall with a forge hood and lava pots; not placed in ward 1 for now (shown on its last proposed spot, the corner plot (3, 0), now the stonemason's)."
 scene = ["armory_spec.py", { path = "armory_export.py", args = ["--all"] }]
 outputs = [
   "out/armory_plain_iso_ward.png",
@@ -183,19 +183,20 @@ exports = [
 [[module]]
 id = "stonemason"
 title = "Stonemason"
-summary = "A 12 x 12 stonemason's workshop over a golem storage vault that fills the plot, plot (2, 1)."
+summary = "A 12 x 12 stonemason's workshop over a golem storage vault that fills the plot, on the front-east corner plot (3, 0) (moved from (2, 1), Dec 2026)."
 scene = ["stonemason_spec.py", { path = "module_export.py", args = ["stonemason"] }]
 outputs = [
-  { glob = "out/stonemason_spec_iso.png", caption = "The workshop over its plot, lane side" },
-  { glob = "out/stonemason_spec_iso_back.png", caption = "From the ward side" },
+  { glob = "out/stonemason_spec_iso.png", caption = "The workshop over its plot, door (north) side" },
+  { glob = "out/stonemason_spec_iso_back.png", caption = "From the back (south), the lane to the lava house" },
   { glob = "out/stonemason_spec_vault.png", caption = "The golem vault from above" },
-  { glob = "out/stonemason_spec_front.png", caption = "Front elevation" },
+  { glob = "out/stonemason_spec_front.png", caption = "Front elevation (door side, facing the front curtain)" },
 ]
 exports = [
   "out/stonemason_3d/stonemason.litematic",
   "out/stonemason_3d/stonemason.nbt",
   "out/stonemason_3d/stonemason_viewer.html",
   "out/stonemason_3d/stonemason_placement.txt",
+  "out/stonemason_3d/stonemason_with_curtain.litematic",
 ]
 
 [[module]]

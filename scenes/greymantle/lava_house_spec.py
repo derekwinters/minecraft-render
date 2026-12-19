@@ -42,8 +42,10 @@ SMELT_SCALE = 90           # ESTIMATE (view only): px per block, smelting hall c
 STACK_SCALE = 90            # ESTIMATE (view only): px per block, the chimney close-up
 CONTEXT_SCALE = 30          # ESTIMATE (view only): px per block, context view
 YAW = 55                    # ESTIMATE (view only): camera turned toward the side faces
-NEIGHBOUR = 'stonemason'    # ward file: the plot across the west lane, (2, 1) (USER, Dec 2026: lava house moved to (3, 1))
+NEIGHBOUR = 'stonemason'    # ward file: the plot across the north lane, (3, 0) (USER, Dec 2026: the stonemason moved
+                            # into the front-east corner in front of the lava house; it was across the west lane, (2, 1))
 NEIGHBOUR_NAME = 'Stonemason'
+CONTEXT_YAW_N = 70          # ESTIMATE (view only): context view from the west when the neighbour is north
 CUT_PITCH = 30              # ESTIMATE (view only): cutaway camera pitch, degrees
 
 
@@ -235,19 +237,21 @@ def main():
     nb = NEIGHBOUR
     w2, own2, _, _ = wd.build(ids=A.RING_IDS + [nb, A.BID], pads=True, curtain=True)
     tx0, tx1, tz0, tz1 = wd.module_box(nb)
-    pads = {p for p in own2.get('pads', ()) if p[1] == g - 1 and tx0 <= p[0] <= gx + 15
-            and gz - 1 <= p[2] <= gz + 15}
+    cx0, cz0 = min(tx0, gx), min(tz0, gz)                   # both plots' corner
+    pads = {p for p in own2.get('pads', ()) if p[1] == g - 1 and cx0 <= p[0] <= gx + 15
+            and cz0 - 1 <= p[2] <= gz + 15}
     ring = set(own2['curtain']) | set().union(*(own2.get(k, set()) for k in A.RING_IDS))
-    near = {p for p in ring if tx0 - 2 <= p[0] <= gx + 21 and gz - 8 <= p[2] <= gz + 22}
+    near = {p for p in ring if cx0 - 2 <= p[0] <= gx + 21 and cz0 - 8 <= p[2] <= gz + 22}
+    north = tz0 < gz                                        # the neighbour in front (north), else west
+    lane = (gx - 0.5, g, gz - 0.5) if north else (gx, g, gz + 15.0)   # the lanes' crossing west of the gap
     ctxw = A.sub(w2, {p for p in own2[nb] if p[1] >= g - 1} | set(own2[A.BID]) | pads | near)
     ntop = max(p[1] for p in own2[nb] if tx0 + 2 <= p[0] <= tx1 - 2 and tz0 + 2 <= p[2] <= tz1 - 2)
     here, there = plot_text(wd, A.BID), plot_text(wd, nb)
-    render(ctxw, iso('back-left', yaw=12), f'{OUT}/lava_house_context.png',
+    render(ctxw, iso('back-left', yaw=CONTEXT_YAW_N if north else 12), f'{OUT}/lava_house_context.png',
            labels=[L(f'Lava house ({here})', P(7.5, f['ridge'], 7.5), 'left'),
                    L(f'{NEIGHBOUR_NAME} ({there})', (tx0 + 8, ntop - 1.0, tz0 + 8), 'right'),
-                   L('Curtain wall, right-hand run', (gx + 15.5, g + 7.0, gz + 3.0), 'left'),
-                   L(f'Lane between the {NEIGHBOUR_NAME.lower()} and the lava house', (gx, g, gz + 15.0),
-                     'right')],
+                   L('Curtain wall, right-hand run', (gx + 16.5, g + 7.0, gz - 1.0) if north else (gx + 15.5, g + 7.0, gz + 3.0), 'left'),
+                   L(f'Lane between the {NEIGHBOUR_NAME.lower()} and the lava house', lane, 'right')],
            title=f'{title}: beside the {NEIGHBOUR_NAME.lower()} and the curtain wall', note=note,
            scale=CONTEXT_SCALE, style=st, compass=rose)
 

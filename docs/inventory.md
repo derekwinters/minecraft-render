@@ -19,8 +19,8 @@ relative to its plot's north-west corner. The farmhouse cottage is on ward plot 
 
 | Building | Footprint / size | Ward plot / chunk address / paste corner | Status | PR / branch | Viewer / files |
 |---|---|---|---|---|---|
-| Armory (and smithy) | 1 plot, 16 x 16 (12 x 12 usable); model height unknown | Plot 0,0; chunk 165,-14; paste 2640,92,-224 | merged (PR 9) | PR 9; `claude/project-thread-vboszw` | `modular-castle/3d/armory/armory_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `_with_curtain.*`); `modular-castle/armory/` |
-| Stonemason (over the stone vault) | 1 plot, 16 x 16; vault dug to Y 84, box Y 84..108 | Plot 2,1; chunk 167,-13; paste 2672,84,-208 | merged (PR 8) | PR 8; `claude/stonemason-greymantle` | `modular-castle/3d/stonemason/stonemason_viewer.html` (+ `.litematic`, `.nbt`, `.obj`); `modular-castle/golem-vaults/` |
+| Armory (and smithy) | 1 plot, 16 x 16 (12 x 12 usable); model height unknown | Not placed in ward 1 (Dec 2026: the stonemason took its corner plot 3,0; it was on 0,0, then 3,0); its renders and files show it on its last proposed spot, plot 3,0 | merged (PR 9) | PR 9; `claude/project-thread-vboszw` | `modular-castle/3d/armory/armory_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `_with_curtain.*`); `modular-castle/armory/` |
+| Stonemason (over the stone vault) | 1 plot, 16 x 16; vault dug to Y 84, box Y 84..108 | Plot 3,0 (the front-east corner; moved from 2,1, Dec 2026); chunk 168,-14; paste 2688,84,-224 | merged (PR 8) | PR 8; `claude/stonemason-greymantle` | `modular-castle/3d/stonemason/stonemason_viewer.html` (+ `.litematic`, `.nbt`, `.obj`); `modular-castle/golem-vaults/` |
 | Kitchen house | 1 plot, 16 x 16; 786 blocks | Plot 1,2; chunk 166,-12; paste 2656,92,-192 | merged (PR 7) | PR 7; `claude/project-thread-u106r0` | `modular-castle/3d/kitchen-house/kitchen_viewer.html` (+ `.litematic`, `.nbt`, `.obj`) |
 | Enchanting tower | 1 plot, 16 x 16; 11 x 11 tower, box Y 91..137; 2,120 blocks | Plot 1,1; chunk 166,-13; paste 2656,91,-208 | merged (PR 10) | PR 10; `claude/project-thread-dstlzq` | `modular-castle/3d/enchant-tower/enchant_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `enchant_with_curtain.*`); `modular-castle/enchant-tower/` |
 | Lava house with smelting hall | 1 plot, 16 x 16; box Y 92..112 | Plot 3,1 (moved from 3,2, Dec 2026); chunk 168,-13; paste 2688,92,-208 | merged (PR 12) | PR 12; `build/lava-house` | `modular-castle/3d/lava-house/lava_house_viewer.html` (+ `.litematic`, `.nbt`, `.obj`, `_with_curtain.*`); `modular-castle/lava-house/` |
@@ -75,6 +75,12 @@ relative to its plot's north-west corner. The farmhouse cottage is on ward plot 
   fountain is now a small basin in the gate court (plot 2,0), the lava house moved
   from plot 3,2 to 3,1 (the old fountain plot), and the farmhouse cottage (white
   pale oak) is on plot 3,2. The logging hut stays standalone.
+- Dec 2026, Derek: "I moved the stonemason building to the corner by the lava house I
+  think we said that would be an armory. I needed stonemason next and that was the best
+  spot." The stonemason moved from plot 2,1 to the front-east corner plot 3,0 (chunk
+  168,-14), in front of the lava house; the armory lost that plot and is not placed in
+  ward 1 for now; plot 2,1 (chunk 167,-13) is free. Derek also changed the stonemason's
+  vault layout in-game; the details are still to come, so the vault is unchanged here.
 - The ward map follows the settled plot layout (`ward-layout/ward_map.md`).
 - Dec 2026, Derek: the big stonemason basement everywhere: the logging hut and the
   cottages get the stonemason-style storage vault under their whole plot. The old oak

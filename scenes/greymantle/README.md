@@ -28,8 +28,8 @@ Plot (i, j) is chunk (165 + i, -14 + j).
 |---|---|---|---|---|
 | **Back (j 3)** | Animal pens | Food farm | Food farm | Food farm |
 | **j 2** | Animal pens | Kitchen house | Tall tower house | Farmhouse cottage |
-| **j 1** | Animal pens | Enchanting bell tower | Stonemason | Lava house |
-| **Front (j 0)** | Stable and paddock | Stable and paddock | Gate court + gatehouse + fountain | Armory and smithy |
+| **j 1** | Animal pens | Enchanting bell tower | Free plot | Lava house |
+| **Front (j 0)** | Stable and paddock | Stable and paddock | Gate court + gatehouse + fountain | Stonemason |
 
 Rearranged in Dec 2026 (Derek: "let's get rid of the fountain or move it to the gate
 courtyard. Move the lava house down, and put the farmhouse where the lava house was"):
@@ -41,6 +41,29 @@ courtyard. Move the lava house down, and put the farmhouse where the lava house 
   the white pale-oak finish (the spruce finish is one key in the ward file). Its storage cellar
   runs under the whole plot, so on the east side it reaches under the inner half of the curtain.
   Paste corner X 2688, Y 84, Z -192 (the cellar's floor slab is the lowest row).
+
+Rearranged again in Dec 2026 (Derek: "I moved the stonemason building to the corner by the
+lava house I think we said that would be an armory. I needed stonemason next and that was the
+best spot."):
+
+- The stonemason moved from (2, 1) to the front-east corner plot (3, 0), chunk 168, -14, in
+  front of the lava house (paste corner X 2688, Y 84, Z -224; the vault floor is the lowest row).
+  Its design, orientation and vault are unchanged here: Derek also changed the vault layout
+  in-game, and that waits for his details. Set as drawn, its door faces north, onto the inner
+  face of the front curtain; see the open points below.
+- The armory no longer has the corner plot and is not placed in ward 1 for now. Its spec,
+  renders and 3D files stay; they show it on its last proposed spot, (3, 0), for reference
+  (`DESIGN_SPOT` in `armory_export.py`).
+- (2, 1), chunk 167, -13, the stonemason's old plot, is a free plot (`open_cr1` in the ward
+  file); the armory could go there later by swapping that one entry.
+
+Open points from the move (not changed until Derek decides): the workshop's double door
+(X 2695..2696, Y 93..94, Z -222) opens straight onto the front curtain's inner face (Z -223), with
+no lane in between; the workshop's north-east corner (X 2700..2701, Z -222..-221, Y 92..100)
+stands inside the NE corner tower's footprint and covers the tower's ground door (X 2700,
+Y 93..94, Z -221); and the golem vault (Y 84..91) runs under the whole plot, so under the inner
+half of the front and east curtains and under the corner tower's footprint
+(X 2700..2703, Z -224..-221).
 
 The stable (Dec 2026, Derek: "the stable should be in the corner of the castle, and the
 gate entrance to the stable is on the castle gate entrance side of the fenced pen"): the

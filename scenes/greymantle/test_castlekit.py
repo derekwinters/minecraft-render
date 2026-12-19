@@ -13,6 +13,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from castlekit import Style, Ward, forms, specs         # noqa: E402
 
 
+def armory_ward():
+    """The armory is not placed in ward 1 (Dec 2026: the stonemason took plot (3, 0)): its
+    tests run on armory_export.design_ward(), the ward with the armory on that last spot."""
+    import armory_export as AE
+    return AE.design_ward()
+
+
 def blds_m(wd):
     return wd.building('armory').m
 
@@ -76,9 +83,35 @@ class TestLayers(unittest.TestCase):
             mine = ME.select(w, own, spec['key'], spec['box'])[0]
             counts[name, old] = len(Model(ME.sub(w, mine), ME.GE.placement()).states)
         # the stable: vision's builder on vision's plots (old), and turned on the settled
-        # plots (0, 0) + (1, 0) of wards/v10_ward.json: the same blocks, turned
+        # plots (0, 0) + (1, 0) of wards/v10_ward.json: the same blocks, turned. The
+        # stonemason on its settled corner plot (3, 0) (Dec 2026): the pad layer stops at
+        # the curtain and the NE corner tower, so fewer blocks than on vision's plot (2,241)
         self.assertEqual(counts, {('stable', True): 871, ('stable', False): 871,
-                                  ('stonemason', False): 2241})
+                                  ('stonemason', False): 2181})
+
+    def test_stonemason_in_the_front_east_corner(self):
+        # USER (Dec 2026): the stonemason moved to the front-east corner plot (3, 0), the
+        # armory is not placed in the ward, and the stonemason's old plot (2, 1) is free
+        wd = Ward('v10_ward')
+        pl = wd.placements['stonemason']
+        self.assertEqual([tuple(q) for q in pl['plots']], [(3, 0)])
+        self.assertFalse(pl.get('turn') or pl.get('mirror'))          # as drawn, not turned
+        self.assertNotIn('armory', wd.placements)
+        free = [p for p in wd.data['buildings'] if p['spec'] == 'open_plot']
+        self.assertEqual([[tuple(q) for q in p['plots']] for p in free], [[(2, 1)]])
+        held = [tuple(q) for p in wd.data['buildings'] for q in p.get('plots', ())]
+        self.assertEqual(len(held), len(set(held)))                 # one building per plot
+        self.assertEqual(sorted(set(held)), [(i, j) for i in range(4) for j in range(4)])
+        import module_export as ME
+        import contextlib
+        import io
+        import tempfile
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            res = ME.main('stonemason', d)
+        self.assertEqual(res['alone']['model'].min, (2688, 84, -224))   # chunk 168,-14, vault floor Y 84
+        w, own, infos, _ = wd.assemble()                            # the whole ward still builds
+        self.assertIn('open_cr1', own)
+        self.assertNotIn('armory', own)
 
     def test_every_ring_tower_keeps_the_contract(self):
         wd = Ward('v10_ward')
@@ -209,7 +242,7 @@ class TestLayers(unittest.TestCase):
         # NEW DESIGN (no old builder): it fits the plot's usable area, the lava pots are the
         # lava house's source module (cauldron, one dripstone, root, source) sealed on all
         # sides, the flue is open to the sky, and the texture features stay inside the plot
-        wd = Ward('v10_ward')
+        wd = armory_ward()
         w, own, infos, blds = wd.build(ids=['armory'])
         info = infos['armory']
         ux0, ux1, uz0, uz1 = wd.usable_box('armory')
@@ -233,7 +266,7 @@ class TestLayers(unittest.TestCase):
         # plot (3, 0) has the curtain on its north and east: the ward mirrors the form
         # east-west, so the furnace wall backs onto the east curtain, the forge and chimney
         # stay on the north (curtain) wall and the double door still faces the +z lane
-        wd = Ward('v10_ward')
+        wd = armory_ward()
         self.assertTrue(wd.placements['armory'].get('mirror'))
         w, own, infos, _ = wd.build(ids=['armory'])
         f, g = infos['armory']['local'], wd.g
@@ -260,7 +293,7 @@ class TestLayers(unittest.TestCase):
         # mirroring is generic: the same form unmirrored is its exact mirror image
         import json
         data = json.loads(json.dumps(wd.data))
-        wd2 = Ward('v10_ward')
+        wd2 = armory_ward()
         wd2.placements['armory'] = dict(wd2.placements['armory'], mirror=False)
         w2, own2, _, _ = wd2.build(ids=['armory'])
         self.assertEqual({(x0 + x1 - x, y, z) for x, y, z in own2['armory']}, set(own['armory']))
@@ -316,7 +349,7 @@ class TestLayers(unittest.TestCase):
 
     def test_module_transform_inverse(self):
         wd = Ward('v10_ward')
-        for bid in ('stable', 'armory', 'lava_house', 'farmhouse'):
+        for bid in ('stable', 'stonemason', 'lava_house', 'farmhouse'):
             wf, df = wd.module_frame(bid)
             for x, z in ((0, 0), (wf - 1, 0), (3, df - 2), (wf - 1, df - 1)):
                 X, _, Z = wd.module_pos(bid, x, 0, z)
@@ -326,7 +359,7 @@ class TestLayers(unittest.TestCase):
 
     def test_armory_features_switch(self):
         from castlekit.forms import armory_smithy
-        wd = Ward('v10_ward')
+        wd = armory_ward()
         base = len(wd.build(ids=['armory'])[1]['armory'])
         counts = {v: len(wd.build(ids=['armory'], variants={'armory': v})[1]['armory'])
                   for v in ('plain', 'textured')}
@@ -342,13 +375,13 @@ class TestLayers(unittest.TestCase):
         import io
         import tempfile
         import armory_export as AE
-        wd = Ward('v10_ward')
+        wd = armory_ward()
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
             res, res2, info, b = AE.export_variant(wd, 'plain', d)
             names = set(os.listdir(d))
             self.assertTrue({'armory.litematic', 'armory.nbt', 'armory_viewer.html', 'armory.obj',
                              'armory_placement.txt', 'README.md'} <= names)
-            self.assertEqual(res['model'].min, (2688, 92, -222))   # armory on plot (3, 0), chunk 168,-14 (Dec 2026), mirrored: the curtain is on its east side
+            self.assertEqual(res['model'].min, (2688, 92, -222))   # armory on its last proposed spot, plot (3, 0), chunk 168,-14, mirrored: the curtain is on its east side
             self.assertEqual(res['model'].unmapped.get('log_pile (no vanilla block)'), None)
 
     def test_lava_house_contract_and_columns(self):
