@@ -4,13 +4,15 @@ file + parts (castlekit). Same blocks as vision.workshop_module with the
 
     python -m blockrender scenes/greymantle/stonemason_spec.py
 
-    out/stonemason_spec_iso.png        the workshop over its plot, lane side
-    out/stonemason_spec_iso_back.png   from the ward side
+    out/stonemason_spec_iso.png        the workshop over its plot, door (north) side
+    out/stonemason_spec_iso_back.png   from the back (south): the lane to the lava house
     out/stonemason_spec_vault.png      the golem vault from above, workshop and ceiling off
     out/stonemason_spec_front.png      front elevation
 
 Every number comes from the data files: styles/<style>.json,
-buildings/stonemason.json, wards/v10_ward.json.
+buildings/stonemason.json, wards/v10_ward.json. Plot (3, 0), the front-east corner
+(USER, Dec 2026; was (2, 1)), set as drawn: the door side faces north, onto the front
+curtain's inner face, the back faces the lane to the lava house.
 """
 import os
 import sys
@@ -58,7 +60,8 @@ def main():
     w, own, infos, blds = wd.build(ids=[BUILDING])
     info, b = infos[BUILDING], blds[BUILDING]
     title = b.data.get('title', BUILDING)
-    sub = f'{wd.summary()}; {len(own[BUILDING])} blocks'
+    plots = ' + '.join(str(tuple(q)) for q in wd.placements[BUILDING]['plots'])
+    sub = f'{wd.summary()}; plot {plots}; {len(own[BUILDING])} blocks'
     labs = [L(b.roles.text(t), pt, side) for t, pt, side in info['accents']]
     # the plot above ground only: the vault is under the pad
     above = World()
@@ -67,10 +70,10 @@ def main():
            title=f'{title}: form {b.form_name}, style {wd.style.name} ({b.roles.colourway} colourway)',
            note=sub, scale=ISO_SCALE, style=st, compass=rose)
     render(above, iso('back-right'), f'{OUT}/stonemason_spec_iso_back.png',
-           title=f'{title}: ward side', note=sub, scale=ISO_SCALE, style=st, compass=rose)
+           title=f'{title}: back (south) side, onto the lane to the lava house', note=sub, scale=ISO_SCALE, style=st, compass=rose)
     render(above, ortho('front'), f'{OUT}/stonemason_spec_front.png',
            labels=[L(l.text, l.at, 'right') for l in labs],
-           title=f'{title}: front elevation (lane side)', note=sub, scale=FRONT_SCALE, style=st,
+           title=f'{title}: front elevation (door side, north: faces the front curtain)', note=sub, scale=FRONT_SCALE, style=st,
            compass=rose)
     vault = World()
     vault.blocks = {p: x for p, x in w.blocks.items()

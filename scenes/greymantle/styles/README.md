@@ -138,9 +138,12 @@ side-by-side sheets, all in `out/`.
 ## Armory and smithy (a new design)
 
 `buildings/armory.json` (type `armory`, form `armory_smithy`, `castlekit/forms/armory_smithy.py`) is a
-NEW DESIGN, not a port: a one-storey armourer's and blacksmith's hall on ward plot (3, 0), chunk 168,-14, in
-the settled layout (`wards/v10_ward.json`; moved there in Dec 2026 from plot (0, 0) when the stable was built
-in-game on the old armory and fountain plots). The form is drawn with the curtain on its north (back) and
+NEW DESIGN, not a port: a one-storey armourer's and blacksmith's hall. It is NOT placed in ward 1 for now:
+it was proposed for ward plot (3, 0), chunk 168,-14 (moved there in Dec 2026 from plot (0, 0) when the stable
+was built in-game on the old armory and fountain plots), but Derek built the stonemason on that corner plot
+in Dec 2026 ("I needed stonemason next and that was the best spot"). Its renders and files still show it on
+(3, 0), its last proposed spot (`DESIGN_SPOT` and `design_ward()` in `armory_export.py`: a copy of the ward
+with the stonemason left out); the free plot (2, 1) is where it could go next. The form is drawn with the curtain on its north (back) and
 west sides; on plot (3, 0) the curtain is on its north and east sides, so the ward places it with
 `"mirror": true` (east-west): the forge and chimney stay centred on the north wall against the curtain,
 the furnace wall backs onto the east curtain, and the door and yard still face south onto the lane. It was first designed for plot (1, 0), the front-row
@@ -163,8 +166,8 @@ blocks). The ward uses the plain spec, matching the curtain as built. Generic pa
     python scenes/greymantle/armory_export.py --all          # out/armory_3d/<variant>/ (files + README)
     python -m blockrender scenes/greymantle/armory_spec.py   # renders
 
-`check_identity.py` leaves the armory and the open plot it replaces out of the comparison
-(`NEW_DESIGNS`): the ward then totals 25,026 blocks.
+`check_identity.py` (on `wards/v10_vision.json`, vision.py's layout) leaves the armory and the open
+plot it replaces there out of the comparison (`NEW_DESIGNS`): the ward then totals 25,026 blocks.
 
 ## Chimney fires
 
@@ -250,8 +253,8 @@ any hay is hidden on all 4 sides.
 
 `buildings/lava_house.json` (type `lava_house`, form `cauldron_hall`,
 `castlekit/forms/lava_house_cauldron.py`) is the earlier lava house module (`lava_house.md`, revision 4,
-builder `lava_house.py`) on ward plot (3, 1) = chunk 168, -13, between the stonemason and the
-right-hand curtain (Dec 2026: moved from (3, 2), where it replaced the open plot `open_r2`, into the old fountain plot). The USER numbers are kept: 20 cauldrons in two
+builder `lava_house.py`) on ward plot (3, 1) = chunk 168, -13, between the free plot (2, 1) and the
+right-hand curtain, behind the stonemason in the corner (Dec 2026) (Dec 2026: moved from (3, 2), where it replaced the open plot `open_r2`, into the old fountain plot). The USER numbers are kept: 20 cauldrons in two
 2 x 5 rows, the cauldron / one pointed dripstone / root / lava column at y 0..3 with the lava in a
 polished-deepslate curb, 2-block floors, railed viewing holes. The body (12 x 12) fills the usable area, so
 the old yard ring is dropped (the border is the ward's lane); the form draws in its own frame and turns it
@@ -369,7 +372,7 @@ only. After that mirror, `iso('front-right')` looks from the north-west and
 world coordinates and were already world-true.
 
     python -m blockrender scenes/greymantle/stable_spec.py       # the stable in its row
-    python -m blockrender scenes/greymantle/ward_gate_front.py   # the front row: stable, gate court with the fountain, armory, lava house
+    python -m blockrender scenes/greymantle/ward_gate_front.py   # the front row: stable, gate court with the fountain, stonemason, lava house
     python scenes/greymantle/module_export.py stable             # out/stable_3d/ (files + README)
 
 `check_identity.py --building ward` assembles everything above from the
@@ -392,8 +395,9 @@ house and the stable, as `vision.build()` orders them.
 
 `module_export.py` exports the stable (871 blocks) from the layered tooling
 on its settled plots in `wards/v10_ward.json` (turned; a README with the
-paste corner, plots and chunks) and the stonemason (2,241) from the layered
-tooling on vision's plots (`--old` for vision's builders and plots);
+paste corner, plots and chunks) and the stonemason (2,181) from the layered
+tooling on its settled plot (3, 0), the front-east corner (Dec 2026), with a
+`_with_curtain` set (`--old` for vision's builders and plots);
 `--check-vision` reports 0 differing. `compare_export.py OLD_DIR NEW_DIR NAME`
 compares two exports block for block (litematic, nbt, obj bytes). Weathering hashes design-frame positions, so the ward
 keeps vision.py's design frame.

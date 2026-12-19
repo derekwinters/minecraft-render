@@ -269,7 +269,7 @@ def form_b(wd):
         ('Walk door, accent surround', p['walk_door'], 'left'),
         ('Same arch on the ward 1 face', p['arch_in'], 'left'),
         ('Machicolation', p['mach_in'], 'right'),
-        ('Ward 1 lane (armory | lava house plots)', p['lane1'], 'right'),
+        ('Ward 1 lane (stonemason | lava house plots)', p['lane1'], 'right'),
     ]
     plan = [
         ('Passage 4 wide, 4 long (the curtain band)', p['floor'], 'left'),

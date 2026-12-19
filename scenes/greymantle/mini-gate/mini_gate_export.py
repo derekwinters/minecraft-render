@@ -13,7 +13,7 @@ Writes to OUT_DIR (default out/mini_gate_3d/), for each form F in a, b, b2:
         block to place (new or replacing another), with world X, Y, Z.
 
 A is the east seam tower (world X 2702..2707, Z -194..-191 in ward 1's mapping); B and B2
-are shown on the east curtain's seam 1 (between the armory and lava house plots); they fit
+are shown on the east curtain's seam 1 (between the stonemason and lava house plots); they fit
 seam 3 the same way, 32 blocks further south.
 """
 import os

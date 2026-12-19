@@ -12,6 +12,9 @@ section through the lava pot, for each wall variant (plain, textured).
     out/armory_<variant>_section.png      section through a lava pot: cauldron, dripstone, root, source
     out/armory_<variant>_context.png      the plot in the ward beside the curtain and the gate court
 
+The armory is not placed in ward 1 for now (Dec 2026: the stonemason took the front-east
+corner plot (3, 0)); armory_export.design_ward() shows it on that last proposed spot.
+
 Every number comes from the data files; the constants here only say what to show.
 The form's own-frame points go through Ward.module_point / module_pos, so the
 ward placement's mirror (the curtain on the armory's east side) is followed.
@@ -24,7 +27,6 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
 from blockrender import render, iso, ortho, L, Style   # noqa: E402
-from castlekit import Ward                             # noqa: E402
 import armory_export as A                              # noqa: E402
 
 OUT = 'out'
@@ -39,7 +41,7 @@ YAW = 35                    # ESTIMATE (view only): turn toward the front face
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    wd = Ward(A.WARD)
+    wd = A.design_ward()                            # not placed in ward 1: its last proposed spot
     st = Style(label_size=LABEL_SIZE, label_gap=14)
     rose = wd.rose()
     gx, _, gz, _ = wd.module_box(A.BID)
@@ -54,7 +56,8 @@ def main():
         lab = lambda key, side=None: L(*(lambda t, pt, s: (t, pt, side or s))(*acc[key]))   # noqa: E731
         alone = A.sub(w, mine)
         title = f'Armory and smithy, {variant} walls'
-        note = (f'{wd.summary()}; plot {tuple(wd.placements[A.BID]["plots"][0])}, '
+        spot = '' if wd.armory_placed else ' (last proposed spot; not placed in ward 1 for now)'
+        note = (f'{wd.summary()}; plot {tuple(wd.placements[A.BID]["plots"][0])}{spot}, '
                 f'{len(mine)} blocks with the pad layer; style {wd.style.name}')
         bx0, bx1, bz0, bz1 = f['box']
         ix0, ix1, iz0, iz1 = f['interior']
@@ -133,7 +136,8 @@ def main():
         # ---- context in the ward
         ctxw = A.sub(w, mine | ctx)
         render(ctxw, iso('back-right', yaw=YAW), f'{OUT}/armory_{variant}_context.png',
-               labels=[L(f'Armory and smithy (plot {tuple(wd.placements[A.BID]["plots"][0])})', P(7.5, f['ridge'], 7.5), 'right'),
+               labels=[L(f'Armory and smithy (plot {tuple(wd.placements[A.BID]["plots"][0])}'
+                         + (')' if wd.armory_placed else ', last proposed spot: not placed)'), P(7.5, f['ridge'], 7.5), 'right'),
                        L('Curtain wall, east run', (wd.ring[1] - 1.5, g + 3.5, gz + 10.5), 'left'),
                        L('NE corner tower', (wd.ring[1] - 3.5, g + 9.5, wd.ring[2] + 3.5), 'left')],
                title=f'{title}: beside the curtain wall', note=note, scale=CONTEXT_SCALE,
