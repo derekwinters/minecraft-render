@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(CASTLE)))
 
 from blockrender import World                        # noqa: E402
 from castlekit import Style, Canvas, parts as P      # noqa: E402
+import post_grid as G                                # noqa: E402
 
 # ---------------------------------------------------------------- the site
 WATER_SURFACE = 63      # ESTIMATE: water's top face at y=63 (vanilla sea level); top water blocks y=62
@@ -59,6 +60,17 @@ WALK_W = DECK_W - 2     # COUNT: 3 wide walk between the parapets (z 1..3): a ca
 PARAPET_PHASE = None    # COUNT (None): merlon phase chosen so both ends are merlons
 POST_H = 2              # ESTIMATE: lantern post rows above the deck (wall, diorite), lantern on top
 END_POST_H = 3          # ESTIMATE: taller bank-end gateposts (cobble, wall, diorite), lantern on top
+PARAPET = 'crenel'      # ESTIMATE: 'crenel' = the curtain wall's crenellated parapet (the default);
+                        # 'posts' = the matched parapet shared with the path (post_grid.py): a
+                        # low stone-brick wall with diorite slab coping (1.5 high: a drop guard
+                        # you cannot jump), a deepslate-brick post on every world x ending in 0
+                        # or 5 (USER) and a lantern on the posts ending in 0 (USER), one side
+                        # per line by the tens digit, as the path's posts. The deck ends run on
+                        # to the next 5-line beyond each wing end (at most 4 more columns of
+                        # deck on the bank), so a bridge always starts and ends on a post;
+                        # where an end lands on a 10-line both its posts are lit (the bridge
+                        # head). Needs the bridge's world placement: build(..., origin=(X, 0,
+                        # Z)), x along the bridge (east), z = Z the -z (north) face.
 
 # ---------------------------------------------------------------- deck style
 DECK_STYLE = 'flat'     # ESTIMATE (proposal): 'flat' = walking level y=69 end to end (the default);
@@ -183,9 +195,10 @@ def bank_top(d):
 
 
 # ---------------------------------------------------------------- terrain
-def terrain(c, span, dry=False):
-    """River (or dry gully) between x 0..span-1, sloped banks either side."""
-    x0, x1 = -APPROACH - BANK_EXTRA, span + APPROACH + BANK_EXTRA - 1
+def terrain(c, span, dry=False, ext=(0, 0)):
+    """River (or dry gully) between x 0..span-1, sloped banks either side; ext: extra
+    bank columns shown at the (left, right) end (the matched parapet's deck run-on)."""
+    x0, x1 = -APPROACH - BANK_EXTRA - ext[0], span + APPROACH + BANK_EXTRA - 1 + ext[1]
     z0, z1 = -REACH, DECK_W - 1 + REACH
     road = range((span - ROAD_W) // 2, (span - ROAD_W) // 2 + ROAD_W)
     for x in range(x0, x1 + 1):
@@ -225,17 +238,34 @@ def _post(c, x, z, y=DECK_TOP):
     c.put(x, y + POST_H, z, 'lantern')
 
 
-def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None):
+def run_on(span, gx):
+    """The matched parapet's deck run-on (left, right): columns added beyond each wing
+    end so that both ends land on a world 5-line; gx is the world x of bridge x = 0."""
+    xa, xb = -APPROACH, span + APPROACH - 1
+    return (xa + gx) % G.POST_EVERY, (-(xb + gx)) % G.POST_EVERY
+
+
+def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None, parapet=PARAPET):
     """One bridge on Canvas c. arches: clear widths, left to right; deck: 'flat'
     or 'stepped' (rise: the stepped deck's rise in blocks, default
     step_rise(arches)). Returns info for labels: spans, piers, span, profiles,
     arch rises, per x the full-block level `walk` (paving at walk-1), `slab`
     (a bottom slab on top) and `level` (the walking surface, walk + 0.5 on a
-    slab), the parapet base, post positions."""
+    slab), the parapet base, post positions. parapet: 'crenel' or 'posts' (the
+    matched parapet, PARAPET; then info['grid_posts'] lists its posts)."""
+    if parapet not in ('crenel', 'posts'):
+        raise ValueError(f'parapet must be "crenel" or "posts", not {parapet!r}')
     spans, piers, span = layout(arches)
     xa, xb = -APPROACH, span + APPROACH - 1          # wing ends, deck x range
     body = range(0, DECK_W)
     lv = deck_levels(span, piers, deck, step_rise(arches) if rise is None else rise)
+    gx = c.pos(0, 0, 0)[0]                           # world x of bridge x = 0
+    if parapet == 'posts':
+        assert not c.rotate and not c.axes, 'the matched parapet needs x along world x'
+        ea, eb = run_on(span, gx)                    # deck runs on to the next 5-lines
+        xa, xb = xa - ea, xb + eb
+        for x in range(xa, xb + 1):
+            lv.setdefault(x, 0)                      # level with the bank
     walk = {x: DECK_TOP + v // 2 for x, v in lv.items()}   # full-block level (paving at walk-1)
     slab = {x: v % 2 == 1 for x, v in lv.items()}          # a bottom slab on top of the paving
     level = {x: walk[x] + (0.5 if slab[x] else 0) for x in walk}   # the walking surface
@@ -335,6 +365,18 @@ def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None):
     # crenellated parapet (the curtain wall's), both faces; on a stepped deck one
     # run per full-block level (beside a slab it starts at the slab's base), the
     # merlon rhythm kept across the steps
+    if parapet == 'posts':
+        posts, grid = _matched_parapet(c, xa, xb, piers, walk, para, gx)
+    else:
+        posts, grid = _crenel_parapet(c, xa, xb, piers, walk, para), []
+    return dict(spans=spans, piers=piers, span=span, profiles=profiles, rises=rises,
+                posts=posts, wing=(xa, xb), deck=deck, walk=walk, slab=slab, level=level,
+                parapet=para, style=parapet, grid_posts=grid, gx=gx)
+
+
+def _crenel_parapet(c, xa, xb, piers, walk, para):
+    """The curtain wall's crenellated parapet on both faces, bank-end gateposts and the
+    pier refuges with their lantern posts. Returns the posts [(x, z, height)]."""
     phase = (-xa) % 2 if PARAPET_PHASE is None else PARAPET_PHASE
     runs, x0 = [], xa
     for x in range(xa, xb + 1):
@@ -381,9 +423,56 @@ def build_bridge(c, arches, dry=False, deck=DECK_STYLE, rise=None):
             for x in range(p0, p1 + 1):
                 if c.get(x, y - 2, z2) is None:
                     c.put(x, y - 2, z2, 'trim_stairs', facing=_in(side), half='top')
-    return dict(spans=spans, piers=piers, span=span, profiles=profiles, rises=rises,
-                posts=posts, wing=(xa, xb), deck=deck, walk=walk, slab=slab, level=level,
-                parapet=para)
+    return posts
+
+
+def _refuge(c, side, p0, p1, y):
+    """The refuge bay over a pier (the deck is level across it): the face row opened,
+    the deck carried out one row on the pilaster, corbels under its outer edge."""
+    zf, z1, z2 = _zface(side), _zface(side, 1), _zface(side, 2)
+    for x in range(p0, p1 + 1):
+        c.clear(x, y, zf, x, y + 2, zf)
+        c.put(x, y - 1, zf, 'deck_kerb')
+        c.put(x, y - 1, z1, 'wall')
+    c.clear(p0, y - 2, z1, p1, y - 2, z1)
+    c.fill(p0, y - 2, z1, p1, y - 2, z1, 'wall')
+    for x in range(p0, p1 + 1):
+        if c.get(x, y - 2, z2) is None:
+            c.put(x, y - 2, z2, 'trim_stairs', facing=_in(side), half='top')
+
+
+def _matched_parapet(c, xa, xb, piers, walk, para, gx):
+    """The matched parapet (post_grid.py) on both faces: a low stone-brick wall with a
+    diorite slab coping, a deepslate-brick post on every world x ending in 0 or 5 and a
+    lantern on the posts ending in 0, on the side light_side gives (both sides at a
+    bridge end). Over each pier the refuge bay keeps its shape; its outer row carries
+    the wall and whichever grid posts fall on it. Returns (posts, grid): posts as the
+    crenellated parapet's [(x, z, height)] for the lit ones, grid [(x, z, y, lit)]."""
+    refuge_x = {}
+    if REFUGE:
+        for (p0, p1) in piers:
+            for x in range(p0, p1 + 1):
+                refuge_x[x] = (p0, p1)
+    posts, grid = [], []
+    for side in (-1, 1):
+        if REFUGE:
+            for (p0, p1) in piers:
+                _refuge(c, side, p0, p1, walk[(p0 + p1) // 2])
+        for x in range(xa, xb + 1):
+            z = _zface(side, 1 if x in refuge_x else 0)
+            y = para[x]
+            c.put(x, y, z, 'wall')
+            c.put(x, y + 1, z, 'accent_a_slab', half='bottom')
+            wx = x + gx
+            if not G.on_post_line(wx):
+                continue
+            lit = G.on_light_line(wx) and (x in (xa, xb) or G.light_side(wx) == side)
+            c.clear(x, y, z, x, y + G.POST_H + 1, z)
+            G.put_post(c.put_block, x, y, z, lit)
+            grid.append((x, z, y, lit))
+            if lit:
+                posts.append((x, z, G.POST_H + 1))
+    return posts, grid
 
 
 def _weather(c, xa, xb, piers, ytop=DECK_TOP):
@@ -403,15 +492,20 @@ def _weather(c, xa, xb, piers, ytop=DECK_TOP):
         c.put_block(x, y, z, b.name, **b.props)
 
 
-def build(arches, dry=False, origin=(0, 0, 0), world=None, deck=DECK_STYLE, rise=None):
+def build(arches, dry=False, origin=(0, 0, 0), world=None, deck=DECK_STYLE, rise=None,
+          parapet=PARAPET, terrain_on=True):
     """World with terrain and one bridge. deck: 'flat' (DECK_STYLE's default) or
-    'stepped'; rise overrides the stepped deck's STEP_RISE_*. Returns (world, info)."""
+    'stepped'; rise overrides the stepped deck's STEP_RISE_*; parapet: 'crenel' or
+    'posts' (PARAPET; 'posts' puts its posts on the world grid, so origin matters:
+    origin[0] is the world x of the first clear column). terrain_on=False leaves the
+    river and banks to the caller. Returns (world, info)."""
     _, R = roles()
     w = world if world is not None else World()
     c = Canvas(w, origin=origin, roles=R)
     span = layout(arches)[2]
-    box = terrain(c, span, dry=dry)
-    info = build_bridge(c, arches, dry=dry, deck=deck, rise=rise)
+    ext = run_on(span, origin[0]) if parapet == 'posts' else (0, 0)
+    box = terrain(c, span, dry=dry, ext=ext) if terrain_on else None
+    info = build_bridge(c, arches, dry=dry, deck=deck, rise=rise, parapet=parapet)
     info['box'] = box
     info['origin'] = origin
     return w, info
