@@ -893,8 +893,8 @@ exports = [
 [[module]]
 id = "ward-stone-bridge"
 title = "Ward stone bridge"
-summary = "A crenellated stone-brick bridge in the ward stone style: one segmental arch (9 clear) on shore abutments with wingwalls, or three arches (35 clear) on two piers with cutwaters and lantern refuges. A matched parapet puts its posts on the world's 5/10 grid, the same as the path."
-scene = ["bridges/ward-stone/bridge_concept.py", "bridges/ward-stone/bridge_stepped.py", "bridges/ward-stone/bridge_matched.py"]
+summary = "A crenellated stone-brick bridge in the ward stone style: one segmental arch (9 clear) on shore abutments with wingwalls, or three arches (35 clear) on two piers with cutwaters and lantern refuges. As an option the approved bridge takes the 5/10 post grid shared with the path: a gatepost in the parapet on every in-game x ending in 0 or 5, a lantern on those ending in 0."
+scene = ["bridges/ward-stone/bridge_concept.py", "bridges/ward-stone/bridge_stepped.py", "bridges/ward-stone/bridge_grid.py"]
 outputs = [
   { glob = "out/ward_bridge_site.png", caption = "Short span over a stream and long span over a river, from downstream" },
   { glob = "out/ward_bridge_short_iso.png", caption = "Short span over water, from downstream left" },
@@ -921,19 +921,20 @@ outputs = [
 ]
 hero = "ward_bridge_short_stepped_iso.png"
 
-# The matched parapet (USER): posts on every world x ending in 0 or 5, lanterns on the
-# ones ending in 0, the same post as the path's edging G lantern posts (post_grid.py);
-# with the bridge head where the path meets it, in one world frame.
+# The 5/10 post grid on the approved bridge (USER): build(..., grid=True) adds a gatepost
+# on both faces at every world x ending in 0 or 5 and a lantern on those ending in 0;
+# with the bridge head where the path (edging G) meets it, in one world frame.
 [[module.variants]]
-id = "matched"
-title = "Matched to the path (5/10 grid)"
-summary = "A post-and-wall parapet shared with the path: a low stone-brick wall with diorite coping, a deepslate-brick post on every in-game x ending in 0 or 5 and a lantern on those ending in 0 (one side per line by the tens digit, both sides at the bridge ends). The deck runs on to the next 5-line at each end. The path's edging G carries the same grid at ground level."
+id = "grid"
+title = "On the 5/10 post grid"
+summary = "The approved crenellated bridge, unchanged in length, gateposts and refuges, with a post in the parapet line on both faces at every in-game x ending in 0 or 5 (the bank-end gatepost: cobblestone, stone brick, polished diorite) and a lantern on those ending in 0, one face per line by the tens digit as on the path. Placed with its first clear column on an x ending in 6, the short span's ends fall on 10-lines; the long span (47 long) has one end one block off the grid. The path's edging G carries the same grid at ground level."
 outputs = [
-  { glob = "out/ward_bridge_head_iso.png", caption = "Bridge head: the path (edging G) meets the matched bridge, posts and marks on the same 5-lines, lanterns on the 10s" },
+  { glob = "out/ward_bridge_head_iso.png", caption = "Bridge head: the path (edging G) meets the approved bridge on the grid, posts and diorite marks on the same 5-lines, lanterns on the 10s" },
   { glob = "out/ward_bridge_head_plan.png", caption = "The bridge head from above with in-game x and z rulers, 5-lines grey and 10-lines gold", kind = "plan" },
-  { glob = "out/ward_bridge_matched_short_iso.png", caption = "Short span, matched parapet, placed with its ends on x = 100 and 120" },
-  { glob = "out/ward_bridge_matched_long_iso.png", caption = "Long span, matched parapet: the refuges keep their bays, posts follow the world grid" },
-  { glob = "out/ward_bridge_matched_long_front.png", caption = "Long span, matched parapet, north elevation with in-game x and y" },
+  { glob = "out/ward_bridge_grid_short_iso.png", caption = "Short span on the grid, ends on x = 100 and 120" },
+  { glob = "out/ward_bridge_grid_short_front.png", caption = "Short span on the grid, north elevation with in-game x and y" },
+  { glob = "out/ward_bridge_grid_long_iso.png", caption = "Long span on the grid: x = 100 to 146, refuges as approved" },
+  { glob = "out/ward_bridge_grid_long_front.png", caption = "Long span on the grid, north elevation with in-game x and y" },
 ]
 hero = "ward_bridge_head_iso.png"
 
@@ -1032,7 +1033,7 @@ outputs = [
 [[module.variants]]
 id = "finished"
 title = "Stage 3: finished"
-summary = "A per-block stone mix (half stone bricks; cracked, mossy, cobblestone, andesite, polished andesite, a little gravel), matching stairs on the climbs, an edging (deepslate-brick slab curbs by default; no curb, a flush deepslate-mix border or G, the bridge-matched flush border with a deepslate brick on every 5-line, are the options in question), lantern posts on every in-game x or z line ending in 0, alternating sides by the tens digit, and at the junction corners. 3 wide, or 5 wide with a 7-wide landing and a taper to the 3-wide bridges."
+summary = "A per-block stone mix (half stone bricks; cracked, mossy, cobblestone, andesite, polished andesite, a little gravel), matching stairs on the climbs, an edging (deepslate-brick slab curbs by default; no curb, a flush deepslate-mix border or G, the bridge-matched flush border: polished andesite with polished diorite on every 5-line and the bridge's gatepost on the 10-lines, are the options in question), lantern posts on every in-game x or z line ending in 0, alternating sides by the tens digit, and at the junction corners. 3 wide, or 5 wide with a 7-wide landing and a taper to the 3-wide bridges."
 outputs = [
   { glob = "out/path_finished_iso.png", caption = "Stage 3, finished, on the showcase layout" },
   { glob = "out/path_finished_plan.png", caption = "Stage 3 from above, with block rulers: curbs and posts outside the 3-wide path" },
@@ -1041,7 +1042,7 @@ outputs = [
   { glob = "out/path_finished_tee.png", caption = "The T junction: posts on the branch mouth's corners and one on the far curb" },
   { glob = "out/path_edging_compare.png", caption = "Edging options on the same stretch: the current slab curb, no curb, a flush deepslate border, a gravel shoulder, a full-block kerb, a stair curb, a planted verge, the bridge-matched border" },
   { glob = "out/path_finished_options.png", caption = "A (no curb), B (flush deepslate-mix border) or G (bridge-matched), 3 or 5 wide: the mixed surface and the posts on the 10-lines, dashed in white" },
-  { glob = "out/path_finished_matched_iso.png", caption = "Edging G, matched to the bridge: a flush polished andesite border, a deepslate brick on every 5-line, the bridge's lantern post on every 10-line" },
+  { glob = "out/path_finished_matched_iso.png", caption = "Edging G, matched to the bridge: a flush polished andesite border, polished diorite on every 5-line, the bridge's gatepost with a lantern on every 10-line" },
   { glob = "out/path_finished_landing_5wide.png", caption = "The landing for a 5-wide path: a 7 x 5 pad centred on the path, the 4-wide stairs landing half a block off centre" },
   { glob = "out/path_finished_taper_5wide.png", caption = "A 5-wide path meeting a 3-wide bridge: the outer rows stop 2 blocks short of the deck" },
 ]

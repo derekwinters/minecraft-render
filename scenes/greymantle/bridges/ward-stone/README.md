@@ -61,34 +61,40 @@ run back into the banks from x = -1 and x = SPAN.
   (`build(..., dry=True)`): the gully floor sits where the water surface was,
   with a 3-wide road under the arch.
 
-## Matched parapet: the bridge and the path on one grid
+## The 5/10 post grid (option): the approved bridge and the path on one grid
 
 Derek (Dec 2026): "I want to make a bridge and path that have the same style. I
 also want the posts on the bridge to align on the divisible by 5 coordinates and
-the lights to be on posts divisible by 10 coordinates." The option
-`build(..., parapet='posts')` (`PARAPET` in `bridge.py`; renders by
-`bridge_matched.py`) swaps the crenellated parapet for a post-and-wall one that
-the path's edging G (`scenes/greymantle/path`, `edging='matched'`) repeats at
-ground level. The grid and the post are in `scenes/greymantle/post_grid.py`.
+the lights to be on posts divisible by 10 coordinates." And, on a first try
+that replaced the parapet: "The old bridge design was approved". So the grid is
+added to the approved bridge and changes nothing else:
+`build(..., origin=(X0, 0, Z0), grid=True)` (`GRID` in `bridge.py`, off by
+default; renders by `bridge_grid.py`). The path's edging G
+(`scenes/greymantle/path`, `edging='matched'`) repeats the grid at ground level.
+The rule and the post are in `scenes/greymantle/post_grid.py`.
 
-- **The wall**: a stone-brick block with a polished diorite slab coping on top
-  (1.5 high: a drop guard you cannot jump over). Arch, deck, cornice,
-  abutments and piers are unchanged.
-- **The post**: deepslate bricks, 2 high, on every in-game x ending in 0 or 5,
-  on both faces. A plain post is capped with a polished diorite slab; a light
-  post has a polished diorite block and a lantern on it instead.
-- **The lights**: on the posts whose x ends in 0, one side per line by the tens
-  digit, the path's rule: even tens (100, 120, 140) on the north (-z) face, odd
-  tens (110, 130) on the south (+z) face. So the lights zig-zag across the
-  bridge and keep zig-zagging along the path either side.
-- **The ends**: the deck runs on to the next 5-line beyond each wing end (at
-  most 4 more columns of level deck on the bank), so the parapet always starts
-  and ends on a post. There are no separate gateposts. An end on a 10-line is
-  lit on both faces (the bridge head, the way the path's junctions were lit
-  both sides); an end on a 5-line only has plain caps.
-- **The pier refuges** keep their bays over the piers. The piers are not moved
-  to the grid: the refuge's outer row carries the wall, and a post (or a
-  lantern) only where a 5-line (10-line) crosses it.
+- **What is added**: a post in the parapet line on both faces at every in-game
+  x ending in 0 or 5. The post is the approved bank-end gatepost without its
+  lantern: cobblestone, stone brick, polished diorite (3 high, half a block
+  over the merlons' coping). It takes the place of that column's merlon or
+  crenel; the merlons either side stay where they were.
+- **The lights**: a lantern on the post where x ends in 0, on one face per
+  line by the tens digit, the path's rule: even tens (100, 120, 140) on the
+  north (-z) face, odd tens (110, 130) on the south (+z) face, so the lights
+  zig-zag across the bridge and on along the path. `GRID_LIGHTS = 'both'`
+  lights both faces of every 10-line instead.
+- **Unchanged**: the crenellated parapet and its diorite slab coping, the
+  cornice, deck, kerbs, arches, piers, cutwaters, the bridge's length, the
+  bank-end gateposts (lit both sides, as approved) and the pier refuges with
+  their lantern posts. With the option off the bridge is block-for-block the
+  approved build (tested).
+- **At the ends**: a bank-end gatepost that stands on a 5-line is that line's
+  post (with its lantern, as approved).
+- **Over a pier**: the refuge bay is unchanged; its outer row is the parapet
+  line there, so a 5-line through a bay corner puts the post on that corner,
+  and a line through the refuge's lantern post leaves that post as it is (it
+  counts as the line's post). The refuge lantern posts are not moved, so one
+  of them is off the 10-lines (below).
 - **The kerbs**: the deck's polished andesite kerbs are the path's G border
   rows, so at the bridge head the kerb line runs straight on into the path.
 
@@ -97,40 +103,51 @@ ground level. The grid and the post are in `scenes/greymantle/post_grid.py`.
 The bridge must know its in-game x: `build(..., origin=(X0, 0, Z0))`, where X0
 is the in-game x of the first clear column (bridge x 0) and Z0 the in-game z of
 the north face. x runs along the bridge, west to east; the bridge's y is
-in-game y.
+in-game y. The wing ends are X0 - 6 and X0 + span + 5.
 
-1. Find the river's west edge: that is X0. The wing ends are X0 - 6 and
-   X0 + span + 5 (short span: X0 + 14; long span: X0 + 40).
-2. Move each end outward to the next x ending in 0 or 5: that is where the
-   parapet starts and ends (the deck runs on to it).
-3. Walk the deck and put a post at every x ending in 0 or 5 on both sides,
-   with a lantern where x ends in 0 (north side when the tens digit is even,
-   south when odd; both sides at an end).
+- **Short span (21 long)**: put X0 on an x ending in 6 (`grid_origin()`).
+  Both ends then land on 10-lines (X0 = 106: ends 100 and 120, posts on 100,
+  105, 110, 115, 120, lanterns on 100 and 120 both sides and 110 south).
+- **Long span (47 long)**: 47 is not 1 more than a multiple of 5, so both ends
+  cannot sit on the grid without changing its length. The best placement puts
+  one end on a 10-line: X0 ending in 6 puts the west end on a 10-line (X0 =
+  106: x 100 to 146); `grid_origin(..., end='east')` (X0 ending in 0) puts
+  the east end on one instead. The other end's gatepost is one block past a
+  5-line, so the 145 post stands beside the 146 gatepost, and that gatepost's
+  lantern is off the 10s. The refuges then sit over x 115 to 117 and 129 to
+  131: the 130 refuge post is on a 10-line, the 116 one is not.
+- Walk the deck and put a post at every x ending in 0 or 5 on both sides,
+  with a lantern where x ends in 0 (north side when the tens digit is even,
+  south when odd).
 
-With X0 ending in 6 the short span's ends land on x ..0 exactly (the renders:
-X0 = 106, ends 100 and 120, both lit, no run-on). The long span with X0 = 106
-runs from 100 to 146 and on to 150. A bridge that runs north-south uses z in
-place of x (the same rule, as the path's posts); the kit renders east-west.
+A bridge that runs north-south uses z in place of x (the same rule, as the
+path's posts); the kit renders east-west.
 
-### Matched renders
+### Grid renders
 
-`python -m blockrender scenes/greymantle/bridges/ward-stone/bridge_matched.py`
-writes `out/ward_bridge_matched_short_iso.png`, `_long_iso.png`,
-`_long_front.png` (in-game x ruler, 5- and 10-lines dashed),
+`python -m blockrender scenes/greymantle/bridges/ward-stone/bridge_grid.py`
+writes `out/ward_bridge_grid_short_iso.png`, `_short_front.png`,
+`_long_iso.png`, `_long_front.png` (in-game x ruler, 5- and 10-lines dashed),
 `out/ward_bridge_head_iso.png` and `out/ward_bridge_head_plan.png`: the path
 with edging G meeting the short span in one world frame, posts, marks and
 lanterns on the same lines. Checks:
-`python -m unittest scenes/greymantle/bridges/ward-stone/test_bridge_matched.py`.
+`python -m unittest scenes/greymantle/bridges/ward-stone/test_bridge_grid.py`.
 
 | Value | Size | Source |
 |---|---|---|
 | Post lines | every in-game x ending in 0 or 5 | USER |
 | Light lines | every in-game x ending in 0 | USER |
-| Light side | tens digit even: north (-z); odd: south (+z); both at an end | ESTIMATE (the path's rule) |
-| Post | deepslate bricks x 2; polished diorite slab cap, or polished diorite + lantern | ESTIMATE |
-| Wall | stone bricks + polished diorite slab coping (1.5 high) | ESTIMATE |
-| Deck run-on | to the next 5-line beyond each wing end (0 to 4 columns) | ESTIMATE |
-| Render placement | short span X0 = 106 (ends 100, 120); long span X0 = 106 (100 to 150); Z0 = 18 | ESTIMATE (view) |
+| Light side | tens digit even: north (-z); odd: south (+z) (`GRID_LIGHTS`) | ESTIMATE (the path's rule) |
+| Post | the bank-end gatepost: cobblestone, stone brick, polished diorite; lantern on the 10s | ESTIMATE (the approved gatepost) |
+| Render placement | X0 = 106 for both spans (short: 100 to 120; long: 100 to 146); Z0 = 18 | ESTIMATE (view) |
+
+### The deepslate posts parapet (rejected, kept as an option)
+
+`build(..., parapet='deepslate_posts')` is the first try at the grid, which
+replaced the approved parapet: a low stone-brick wall with diorite slab coping,
+deepslate-brick posts on the 5-lines, no gateposts, and the deck run on to the
+next 5-line at each end. It is not the design and is not rendered; it stays in
+the kit, tested, in case it is wanted somewhere else.
 
 ## Constants (all in `bridge.py`)
 
@@ -148,13 +165,15 @@ lanterns on the same lines. Checks:
 | ROAD_W, GULLY_FLOOR | 3, 62 | ESTIMATE, COUNT |
 | REACH, BANK_EXTRA (terrain shown) | 9, 4 | ESTIMATE |
 | DECK_STYLE | 'flat' ('stepped' the option) | ESTIMATE |
-| PARAPET | 'crenel' ('posts', the matched parapet, the option) | ESTIMATE |
+| PARAPET | 'crenel' (approved; 'deepslate_posts' the rejected option) | ESTIMATE |
+| GRID, GRID_LIGHTS | False (True: the 5/10 post grid), 'alternate' ('both') | USER, ESTIMATE |
 | STEP_RISE_SHORT, STEP_RISE_LONG | 2, 3 | ESTIMATE |
 | STEP_LANDING, STEP_SPANDREL | 2, 1 | ESTIMATE |
 
-Open questions: crenellated or matched parapet as the default (the matched one
-is an option until Derek picks); lights alternating or a pair on every 10-line;
-the real crossing widths and bank heights, deck width (3-wide
+Open questions: the grid on or off by default (an option until Derek picks);
+grid lights alternating (the path's rule) or on both faces of every 10-line;
+on the long span, whether the off-grid end gatepost (and the off-grid refuge
+lantern) should stay as approved; the real crossing widths and bank heights, deck width (3-wide
 walk or wider for carts both ways), crenellated or plain parapet, and whether the
 long span wants a hump or a higher centre arch for boats (the stepped deck is
 one answer), and flat or stepped deck.
