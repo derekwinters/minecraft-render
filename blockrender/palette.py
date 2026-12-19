@@ -529,6 +529,12 @@ block('spruce_hanging_sign', {'all': T.spruce_planks, 'chain': T.iron_dark}, sha
 block('cobweb', T.cobweb, shape='cross', opaque=False, outline=False)
 block('hanging_roots', T.hanging_roots, shape='cross', opaque=False, outline=False)
 
+# --------------------------------------------------------------- treasury
+block('diamond_block', T.diamond_block)
+block('emerald_block', T.emerald_block)
+block('villager', {'body': T.villager_robe, 'head': T.villager_face, 'face': T.villager_face,
+                   'leg': T.villager_robe}, shape='animal', opaque=False)
+
 # --------------------------------------------------------------- tall flowers and azaleas
 # 2-tall flowers: put the lower half, then the same name with half='upper' on top
 # (the 'upper' texture draws the blossoms; states.py exports both halves)

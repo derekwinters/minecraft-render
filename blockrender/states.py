@@ -42,7 +42,7 @@ HORIZ = ('-z', '+x', '+z', '-x')            # north, east, south, west
 
 # library names that are not Minecraft blocks: mobs / entities (placed by hand)
 ENTITIES = {'cow', 'sheep', 'pig', 'chicken', 'horse', 'black_sheep', 'bee', 'armor_stand',
-            'item_frame', 'copper_golem'}
+            'item_frame', 'copper_golem', 'villager'}
 # library decor that has no vanilla block
 NOT_VANILLA = {'log_pile', 'chopping_block', 'potion_bottles', 'sulfur_brick_stairs',
                'lime_concrete_stairs', 'purple_concrete_stairs'}
