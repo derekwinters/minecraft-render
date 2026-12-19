@@ -3,7 +3,7 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, bridges)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, bridges, path)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder.
 #
@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the logging hut, the bridges and the path."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -979,3 +979,38 @@ outputs = [
 ]
 hero = "timber_bridge_compare.png"
 readme = "bridges/timber/README.md"
+
+# The path, 5 wide (USER): a 3-wide walk (USER) between two flush 1-block edge rows, no
+# curb and no fences, in the ward stone bridge's materials (its deck: polished andesite
+# kerbs and a stone-brick centre; the edge rows its polished diorite), with the bridge's
+# gateposts as lantern posts on the edge rows where the path crosses an in-game x or z
+# ending in 0 (USER). Laid from centreline waypoints; three stages on the same cells.
+# One showcase layout (a demonstration, not a site) holds the landing at the foot of the
+# castle's 4-wide gate stairs (USER), a crossing, curves, a climb, a T junction and the
+# ward stone bridge's short span, built by its own unchanged builder. path.py renders
+# every view; sheet tiles go to out/_path/. Sizes other than the widths are estimates.
+[[module]]
+id = "path"
+title = "Path"
+summary = "A 5-wide path in the ward stone bridge's stone: a 3-wide walk (polished andesite kerbs, stone-brick centre, as the bridge deck) between two flush polished diorite edge rows, no curb and no fences, with the bridge's gateposts as lantern posts on the edge rows wherever the path crosses an in-game x or z ending in 0. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the 5-wide bridge deck row for row. Stage 1 dirt and stage 2 cobblestone on the same cells."
+scene = "path/path.py"
+outputs = [
+  { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the ward stone bridge" },
+  { glob = "out/path_finished_plan.png", caption = "From above, with in-game x and z rulers: 5 wide everywhere, posts on the edge rows" },
+  { glob = "out/path_section.png", caption = "Cross-sections: the path beside the bridge deck, the same five rows, all flush", kind = "section" },
+  { glob = "out/path_bridge_head.png", caption = "Bridge head: the path's edge rows run into the parapet rows, the walk onto the deck walk" },
+  { glob = "out/path_landing.png", caption = "The landing: the 4-wide gate stairs land on a 7 x 5 pad and leave as the 5-wide path" },
+  { glob = "out/path_crossing.png", caption = "The 4-way crossing: the walks carry through, posts on the edge rows' inner corners" },
+  { glob = "out/path_tee.png", caption = "The T junction: posts on the branch mouth's corners and on the far edge row" },
+  { glob = "out/path_slope_stages.png", caption = "The climb cut along the centre line in each stage: whole steps, then slab half steps", kind = "section" },
+  { glob = "out/path_curve_layout.png", caption = "How a curve is laid: centreline (yellow), walk (white), edge rows (red)", kind = "plan" },
+  { glob = "out/path_compare.png", caption = "The three stages side by side on the same cells" },
+  { glob = "out/path_edge_options.png", caption = "The edge row in three bridge stones: polished diorite (default), stone bricks, deepslate bricks" },
+]
+exports = [
+  "out/path_3d/path_finished.litematic",
+  "out/path_3d/path_finished_viewer.html",
+  "out/path_3d/path_finished_placement.txt",
+]
+hero = "path_finished_iso.png"
+readme = "path/README.md"

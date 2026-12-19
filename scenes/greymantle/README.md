@@ -155,6 +155,15 @@ files (where it has them) in its own frame:
   from the farmhouse cottage and logging hut, on stone abutments). Each is
   one module with a short and a long span; deck, parapet and terrain options
   are its variants.
+- **Path** (`path/`, a proposal): a 5-wide path in the ward stone bridge's
+  materials, a 3-wide walk (polished andesite kerbs, stone-brick centre, as
+  the bridge deck) between two flush polished diorite edge rows: no curb, no
+  fences. Lantern posts (the bridge's gateposts) stand on the edge rows where
+  the path crosses an in-game x or z ending in 0. Laid from centreline
+  waypoints, the same cells in three stages (dirt, cobblestone, finished);
+  with curves, a crossing, a T junction, slopes, a landing at the foot of the
+  castle's 4-wide gate stairs, and a bridge head where the path meets the
+  5-wide bridge deck row for row.
 
 Each of these folders keeps its own builder ("kit") code and README, which is
 the module page's notes. The farmhouse cottage's own renders and 3D files use
