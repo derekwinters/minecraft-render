@@ -1,0 +1,3010 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Minecraft build styles rendered with the blockrender library, and the tools that render them">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/minecraft-render/styles/greymantle/logging-hut/">
+      
+      
+        <link rel="prev" href="../cottage/">
+      
+      
+        <link rel="next" href="../ward-keep/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Logging hut - Minecraft Render</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="green">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#logging-hut" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Minecraft Render" class="md-header__button md-logo" aria-label="Minecraft Render" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"></path></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Minecraft Render
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Logging hut
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="green" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="brown" data-md-color-accent="green" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/minecraft-render" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    minecraft-render
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Styles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../tools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Minecraft Render" class="md-nav__button md-logo" aria-label="Minecraft Render" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"></path></svg>
+
+    </a>
+    Minecraft Render
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/minecraft-render" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    minecraft-render
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Styles
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Styles
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Greymantle
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Greymantle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gatehouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gatehouse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../curtain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curtain wall and towers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stable and paddock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../armory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Armory and smithy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gate-court/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate court and fountain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stonemason/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stonemason
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../enchanting-tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enchanting bell tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kitchen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kitchen house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tall-tower-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tall tower house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lava-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lava house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../animal-pens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Animal pens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../food-farm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Food farm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cottage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Farmhouse cottage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging hut
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging hut
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections-and-cutaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sections and cutaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layer-by-layer-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layer-by-layer build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#downloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Downloads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D viewer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Notes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Size
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-is-in-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is in it
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is in it">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#main-level-living-and-work-space-no-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Main level (living and work space, no storage)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stair-no-ladders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stair (no ladders)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#basement-all-the-storage-the-stonemason-vault-under-the-whole-plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Basement (all the storage): the stonemason vault, under the whole plot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#outside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outside
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#block-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Block counts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#placement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Placement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-in-the-files-place-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not in the files (place by hand)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#renders-3d-files-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Renders, 3D files, commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#warm-palette-style-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warm palette (style only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ward-keep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ward keep
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../watch-tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watch tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cliff-dock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cliff dock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lighthouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lighthouse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nether-portal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nether portal hall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tavern/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tavern
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../apothecary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apothecary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bank-small/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bank (small, one plot)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bank-large/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bank (large, two plots)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../apiary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apiary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../barracks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Barracks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mini-gate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mini gate between wards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ward-stone-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ward stone bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stone-arch-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stone arch bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../timber-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timber covered bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../dwarven/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dwarven
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Dwarven
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dwarven/dwarven-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dwarven bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../palespire/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Palespire
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Palespire
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palespire/twin-tower-castle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Twin-tower castle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palespire/tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../tools/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/blockrender/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    blockrender library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/writing-a-scene/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a scene
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/adding-a-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/style-manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style manifest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/render-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Render CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/site-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/module-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module page layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/exports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/github-actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections-and-cutaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sections and cutaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layer-by-layer-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layer-by-layer build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#downloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Downloads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D viewer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Notes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Size
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-is-in-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is in it
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is in it">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#main-level-living-and-work-space-no-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Main level (living and work space, no storage)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stair-no-ladders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stair (no ladders)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#basement-all-the-storage-the-stonemason-vault-under-the-whole-plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Basement (all the storage): the stonemason vault, under the whole plot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#outside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outside
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#block-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Block counts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#placement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Placement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-in-the-files-place-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not in the files (place by hand)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#renders-3d-files-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Renders, 3D files, commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#warm-palette-style-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warm palette (style only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="logging-hut">Logging hut<a class="headerlink" href="#logging-hut" title="Permanent link">¶</a></h1>
+<p>A timber lumber store with a sawmill, a covered log yard and a golem storage vault under the plot.</p>
+<div class="mr-hero">
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_iso_front_left.png" data-desc-position="bottom"><img alt="Logging hut" src="logging_hut_iso_front_left.png"></a></p>
+</div>
+<h2 id="views">Views<a class="headerlink" href="#views" title="Permanent link">¶</a></h2>
+<div class="mr-gallery">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_iso_front_left.png" data-desc-position="bottom"><img src="logging_hut_iso_front_left.png" alt="iso front left" loading="lazy"></a><figcaption>iso front left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_iso_rear.png" data-desc-position="bottom"><img src="logging_hut_iso_rear.png" alt="iso rear" loading="lazy"></a><figcaption>iso rear</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_front_elevation.png" data-desc-position="bottom"><img src="logging_hut_front_elevation.png" alt="front elevation" loading="lazy"></a><figcaption>front elevation</figcaption></figure>
+</div>
+
+<h2 id="plans">Plans<a class="headerlink" href="#plans" title="Permanent link">¶</a></h2>
+<div class="mr-gallery">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_plan.png" data-desc-position="bottom"><img src="logging_hut_plan.png" alt="plan" loading="lazy"></a><figcaption>plan</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_plan_basement.png" data-desc-position="bottom"><img src="logging_hut_plan_basement.png" alt="plan basement" loading="lazy"></a><figcaption>plan basement</figcaption></figure>
+</div>
+
+<h2 id="sections-and-cutaways">Sections and cutaways<a class="headerlink" href="#sections-and-cutaways" title="Permanent link">¶</a></h2>
+<div class="mr-gallery">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_cutaway.png" data-desc-position="bottom"><img src="logging_hut_cutaway.png" alt="cutaway" loading="lazy"></a><figcaption>cutaway</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_cutaway_b.png" data-desc-position="bottom"><img src="logging_hut_cutaway_b.png" alt="cutaway b" loading="lazy"></a><figcaption>cutaway b</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_cutaway_basement.png" data-desc-position="bottom"><img src="logging_hut_cutaway_basement.png" alt="cutaway basement" loading="lazy"></a><figcaption>cutaway basement</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_cutaway_basement_b.png" data-desc-position="bottom"><img src="logging_hut_cutaway_basement_b.png" alt="cutaway basement b" loading="lazy"></a><figcaption>cutaway basement b</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_cutaway_vault.png" data-desc-position="bottom"><img src="logging_hut_cutaway_vault.png" alt="cutaway vault" loading="lazy"></a><figcaption>cutaway vault</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_section.png" data-desc-position="bottom"><img src="logging_hut_section.png" alt="section" loading="lazy"></a><figcaption>section</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_section_stair.png" data-desc-position="bottom"><img src="logging_hut_section_stair.png" alt="section stair" loading="lazy"></a><figcaption>section stair</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="logging_hut_section_chests.png" data-desc-position="bottom"><img src="logging_hut_section_chests.png" alt="section chests" loading="lazy"></a><figcaption>section chests</figcaption></figure>
+</div>
+
+<h2 id="layer-by-layer-build">Layer-by-layer build<a class="headerlink" href="#layer-by-layer-build" title="Permanent link">¶</a></h2>
+<p class="mr-gap">See 3D viewer: its layer slider builds the module one layer at a time; no layer-by-layer images yet.</p>
+
+<h2 id="variants">Variants<a class="headerlink" href="#variants" title="Permanent link">¶</a></h2>
+<p class="mr-gap">None: this module has no variants.</p>
+
+<h2 id="downloads">Downloads<a class="headerlink" href="#downloads" title="Permanent link">¶</a></h2>
+<p>Build it in game with Litematica or a structure block; see <a href="../../../tools/exports/">Exports</a>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Kind</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a download="" href="logging_hut.litematic"><code>logging_hut.litematic</code></a></td>
+<td>Litematica schematic</td>
+<td>2.8 KB</td>
+</tr>
+<tr>
+<td><a download="" href="logging_hut.nbt"><code>logging_hut.nbt</code></a></td>
+<td>Structure block (NBT)</td>
+<td>14.4 KB</td>
+</tr>
+<tr>
+<td><a href="logging_hut_viewer.html"><code>logging_hut_viewer.html</code></a></td>
+<td>3D viewer (opens in the browser)</td>
+<td>103.9 KB</td>
+</tr>
+<tr>
+<td><a download="" href="logging_hut_placement.txt"><code>logging_hut_placement.txt</code></a></td>
+<td>Placement notes</td>
+<td>1.5 KB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3d-viewer">3D viewer<a class="headerlink" href="#3d-viewer" title="Permanent link">¶</a></h2>
+<div class="mr-viewer">
+<iframe src="logging_hut_viewer.html" title="Logging hut 3D viewer" loading="lazy"></iframe>
+</div>
+
+<p><a class="md-button" href="logging_hut_viewer.html">Open the 3D viewer full screen</a></p>
+<h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">¶</a></h2>
+<p>A NEW DESIGN (proposal) in the greymantle style: the ward's lumber store, a hut
+with a sawmill and a golem-sorted storage cellar plus a covered log yard. Form
+<code>castlekit/forms/logging_hut.py</code> (KIND <code>lumber_store</code>), spec
+<code>buildings/logging_hut.json</code>, defaults and sources in <code>styles/greymantle.json</code>
+(<code>forms.lumber_store</code>).</p>
+<p>USER decision (Dec 2026): <strong>all storage in a basement, like the other ward
+buildings</strong> (the stonemason's vault); <strong>stairs to the basement, not ladders</strong>; the
+<strong>main level is decorative and functional space</strong> (hearth, sawmill, tools), with no
+chests on it (only three deposit barrels, the basement's drops, see Basement). USER (Dec 2026, "Rebuild it now to match the reference"): the
+basement is the ward's shared storage-cellar design. USER (Derek, Dec 2026: <strong>"I want
+the big stonemason basement everywhere"</strong>): the cellar now runs under the <strong>whole
+16 x 16 plot</strong> and is built like the stonemason vault, by the same builder
+(<code>castlekit/parts.py</code> <code>storage_cellar</code>, see Basement below).</p>
+<h3 id="size">Size<a class="headerlink" href="#size" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>One plot module: 16 x 16, usable 12 x 12</strong> (constants <code>MODULE</code>, <code>BORDER</code> in
+  <code>logging_hut_site.py</code>; <code>usable</code> in the style file). Everything above grade stays
+  inside the usable 12 x 12 (module x, z 2..13).</li>
+<li>Hut body 9 x 9 (x 2..10, z 2..10), interior 7 x 7, walls to Y +5, ridge +10
+  above the walking level.</li>
+<li><strong>Basement</strong> under the <strong>whole plot</strong> (ring on the plot edge x, z 0..15, inside
+  14 x 14), below the hut, the front yard, the log yard and the gravel lane (the
+  lane's own ground at y -1 stays). One storey down (<code>basement.depth</code> 6), floor row
+  at y -6 (world Y 87), 4 clear rows, ceiling slab at y -2 under the ground (y -1);
+  the sunken strip and the bottom chest row one row lower, slab to y -9 (world Y 84).
+  Castle stone as the ward's cellars (golem vault option B): deepslate-brick walls
+  on a deepslate-tile course, polished-deepslate floor, polished-diorite band and
+  strip, deepslate-tile cornice and pillars, stone-brick slabs, polished-diorite
+  stairs; not weathered.</li>
+<li>East lean-to log yard 3 x 12 (x 11..13), front yard 9 x 3 (z 11..13).</li>
+<li>It is a <strong>standalone 16 x 16 plot module</strong>, <strong>not in ward 1</strong> (<code>wards/v10_ward.json</code>,
+  layout final, USER Dec 2026), with no world site set.</li>
+</ul>
+<h3 id="what-is-in-it">What is in it<a class="headerlink" href="#what-is-in-it" title="Permanent link">¶</a></h3>
+<h4 id="main-level-living-and-work-space-no-storage">Main level (living and work space, no storage)<a class="headerlink" href="#main-level-living-and-work-space-no-storage" title="Permanent link">¶</a></h4>
+<ul>
+<li><strong>Hearth</strong> (back wall, x 6): a campfire fireplace with stone cheeks and mantel,
+  its stack up through the roof to a chimney fire; a red rug and two chairs facing it.</li>
+<li><strong>Sawmill</strong> (east wall, x 9): two stonecutters (the saws, a saw item frame above
+  each), crafting table, fletching table (handles and sticks); a <strong>grindstone</strong> in
+  the corner by the stairwell; a stripped-log <strong>planing bench</strong> mid-floor (z 7).</li>
+<li><strong>Axe rack</strong> (front wall inside): six item frames (3 columns x 2) for axes, an
+  armour stand in the lumberjack's kit, a lectern for the tally book.</li>
+<li><strong>Doors</strong>: front single dark-oak door; <strong>loading double door</strong> in the east wall
+  onto the log yard aisle.</li>
+<li>Open rafters on spruce tie beams with hanging lanterns.</li>
+<li><strong>Deposit barrels</strong> (the basement's drops, not storage): three beside the sawmill,
+  (8, 3), (8, 4) and (8, 8), each over a hopper column to a copper chest below.</li>
+</ul>
+<h4 id="stair-no-ladders">Stair (no ladders)<a class="headerlink" href="#stair-no-ladders" title="Permanent link">¶</a></h4>
+<ul>
+<li><strong>Cellar stair</strong> along the inside of the west wall (x 3), six polished-diorite
+  stair treads (the vault stair) from z 3 (basement floor) climbing south to z 8;
+  you step off at the top by the front door (x 3, z 9). 1 wide, 3 clear blocks of
+  headroom over every tread, solid under every tread; a spruce-fence rail round the
+  stairwell on the main floor. No ladders anywhere (tested). <strong>The stair did not
+  move</strong> (the ground floor plan is unchanged); below grade the flight is a
+  vestibule: solid deepslate bricks round it (x 1..2 west of it, the vestibule
+  wall x 4 east of it, (3, 1) past the foot and (3, 9) behind its top), its foot at
+  (3, 2) straight off the bottom tread with a lantern over it, and the iron door at
+  (4, 2).</li>
+</ul>
+<h4 id="basement-all-the-storage-the-stonemason-vault-under-the-whole-plot">Basement (all the storage): the stonemason vault, under the whole plot<a class="headerlink" href="#basement-all-the-storage-the-stonemason-vault-under-the-whole-plot" title="Permanent link">¶</a></h4>
+<p>Built like the stonemason vault (<code>castlekit/forms/workshop_vault</code>, the golem house
+"one room" cellar) by the same shared builder, <code>castlekit/parts.py</code>
+<code>storage_cellar</code> (the layout is <code>basement</code> in the style file):</p>
+<ul>
+<li><strong>Vestibule and ONE iron door</strong>: the stair comes down inside a solid vestibule
+  (x 1..4, z 1..10 less the flight and its foot); the iron door (4, 2) opens east
+  off the stair's foot (3, 2) onto the door landing (5, 2); a
+  <strong>polished-blackstone button each side</strong> (room side over the door, vestibule
+  side over the foot; copper golems press only copper buttons). A lantern hangs
+  over the foot.</li>
+<li><strong>Double chests 3 high in columns along the walls over a 1-row sunken strip</strong>,
+  a full-block <strong>spacer pillar</strong> between columns, <strong>solid corner and end pillars</strong>
+  (deepslate tiles, floor to cornice). Runs (the reference's column rule,
+  <code>parts.vault_columns</code>): the north ring z 1 (oak, spruce, birch), the vestibule
+  wall's east face x 5 (jungle, acacia, dark oak), the east ring x 14 under the log
+  yard (cherry + 2 spare columns), the south ring z 14 under the front yard (3 spare
+  columns), and a small annex west of the room (2 spare columns). The strip is one
+  continuous ring round the main room, with a step stair out of it on each side.</li>
+<li><strong>The stonemason's inner chest spine</strong> (x 9..11, z 4..11): a wall x 10 with the
+  frame band on top, chests 2 high on both faces, 3 columns a face (12 double
+  chests), a frame over each.</li>
+<li><strong>54 double chests (108 chest blocks)</strong>, was 21. <strong>One column per wood</strong>, 3
+  double chests: logs (floor row), planks (the row above), stripped logs (the
+  bottom row, in the strip): 21 chests for the 7 woods, 33 spare (empty frames:
+  label them in game, e.g. sticks, saplings, slabs, more woods).</li>
+<li><strong>An item frame per chest</strong>: on the polished-diorite band the left frame names
+  the floor-row chest (the wood's log) and the right one the chest above (its
+  planks); the bottom chest's frame (stripped log) hangs on its front in the strip;
+  the spine chests' frames sit on the spine's band. 54 frames.</li>
+<li><strong>Sorter: 7 copper chests and 7 copper golems</strong> (was 2), one per group of at most
+  9 double chests: N (north ring, 9), V (vestibule wall, 9), E (east ring, 9),
+  S (south ring, 9), W (annex, 6), P (spine west face, 6), Q (spine east face, 6).
+  Every chest has a cell beside it its golem can walk to (strip or aisle, tested).</li>
+<li><strong>The reference's drop for every copper chest</strong>: a deposit barrel on a free
+  floor cell above (a frame on its lid; the three wood groups show their first
+  wood's log) and a hopper column from y -1 into the copper chest below. Inside the
+  hut by the sawmill: N (8, 3) and P (8, 4) beside the stonecutter, V (8, 8) beside
+  the fletching table. In the front yard: S (7, 12) beside the path and W (3, 11).
+  In the log yard aisle: E (12, 3) at its north end and Q (11, 12) at the cart bay.</li>
+<li><strong>Tool chest</strong> in the annex (2, 10): spare axes and saw blades, an axe frame on
+  the band and a saw frame on the cornice over it.</li>
+<li>Lanterns: seven over the aisles (cornice row) and one over the stair's foot.</li>
+<li>Plain stone: the style's weathering is applied above grade only.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>wood</th>
+<th>column</th>
+<th>logs (floor row)</th>
+<th>planks (above)</th>
+<th>stripped (bottom)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>oak</td>
+<td>north ring, x 6..7</td>
+<td>oak_log</td>
+<td>oak_planks</td>
+<td>stripped_oak_log</td>
+</tr>
+<tr>
+<td>spruce</td>
+<td>north ring, x 9..10</td>
+<td>spruce_log</td>
+<td>spruce_planks</td>
+<td>stripped_spruce_log</td>
+</tr>
+<tr>
+<td>birch</td>
+<td>north ring, x 12..13</td>
+<td>birch_log</td>
+<td>birch_planks</td>
+<td>stripped_birch_log</td>
+</tr>
+<tr>
+<td>jungle</td>
+<td>vestibule wall, z 3..4</td>
+<td>jungle_log</td>
+<td>jungle_planks</td>
+<td>stripped_jungle_log</td>
+</tr>
+<tr>
+<td>acacia</td>
+<td>vestibule wall, z 6..7</td>
+<td>acacia_log</td>
+<td>acacia_planks</td>
+<td>stripped_acacia_log</td>
+</tr>
+<tr>
+<td>dark oak</td>
+<td>vestibule wall, z 9..10</td>
+<td>dark_oak_log</td>
+<td>dark_oak_planks</td>
+<td>stripped_dark_oak_log</td>
+</tr>
+<tr>
+<td>cherry</td>
+<td>east ring, z 4..5</td>
+<td>cherry_log</td>
+<td>cherry_planks</td>
+<td>stripped_cherry_log</td>
+</tr>
+</tbody>
+</table>
+<p>Above grade the only change is the seven deposit barrels (and the hopper under
+each in the floor or the ground); the hut, the stair and the yards are otherwise
+unchanged.</p>
+<h4 id="outside">Outside<a class="headerlink" href="#outside" title="Permanent link">¶</a></h4>
+<ul>
+<li><strong>Grass yard with a border</strong> (USER, Dec 2026: "grass around instead of planks",
+  then "Grass with border"): the open front yard (z 11..13) is grass
+  (<code>paving</code> = grass_block, was a mud-brick apron) with a <strong>dirt path</strong>
+  (<code>front_path</code> = dirt_path, drawn by <code>logging_hut_decor.front_path</code>) from the front
+  door (x 6) to the lane; the plot border keeps its <strong>gravel lane</strong>; the log yard
+  and the cart bay under the lean-to keep their coarse dirt (<code>worn_ground</code>).</li>
+<li><strong>Covered log yard</strong> (east lean-to, dark-oak roof falling outward): seven
+  log stacks, one row per wood, uneven heights (2-3 logs), a 1-wide aisle along the
+  hut wall, and the <strong>cart bay</strong> at the south end with a hand cart (slab bed,
+  fence rails and wheels, two logs aboard).</li>
+<li><strong>Chopping / stripping yard</strong> (front): two chopping blocks, stripped-log offcuts,
+  a sawbuck with a log row and a stripped row, a water cauldron, two lantern posts.</li>
+</ul>
+<h3 id="block-counts">Block counts<a class="headerlink" href="#block-counts" title="Permanent link">¶</a></h3>
+<p>Whole build (hut, basement, yards and the pad layer): deepslate_bricks 391,
+stone_bricks 380 (cellar slabs; the hut's stone bricks above grade are weathered,
+the cellar's are plain), deepslate_tiles 278, polished_deepslate 151, birch_planks
+146, polished_diorite 126, gravel 112, chest 109 (54 double chests + the tool chest,
+all in the basement), dark_oak_stairs 107, cobblestone 61, stripped_spruce_log 57,
+spruce_planks 42, hopper 35 (7 drop columns of 5), coarse_dirt 34, dark_oak_log 27,
+grass_block 22, lantern 13, oak_fence 12, oak_log 11, polished_diorite_stairs 10 (6
+cellar treads + 4 step stairs), dark_oak_planks 9, spruce_fence 9, spruce_trapdoor 8,
+copper_chest 7, barrel 7 (the deposit barrels), glass_pane 6, spruce / birch / acacia
+/ cherry_log 6 each, spruce_slab 5, torch 4, pale_oak_trapdoor 4, jungle_log 4,
+dirt_path 3, dark_oak_door (2-high) 3, red_carpet 3, campfire 2, spruce_stairs 2,
+stonecutter 2, polished_blackstone_button 2, stripped_oak_log 2, flower_pot 2,
+iron_door (2-high) 1, crafting_table, fletching_table, grindstone, lectern, cauldron
+1 each. Below grade (y -2 and down) 1553 blocks. The export holds <strong>2242 blocks</strong>.</p>
+<h3 id="placement">Placement<a class="headerlink" href="#placement" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>Standalone 16 x 16 plot module.</strong> The hut is <strong>not in ward 1</strong>: ward 1's
+  layout is final (USER, Dec 2026). <strong>No world site is set</strong>.</li>
+<li>The export is in the <strong>module frame</strong>: X and Z count from the plot's north-west
+  corner, Y is world Y. <strong>Paste corner (min X, Y, Z) = X 0, Y 84, Z 0</strong> in that
+  frame, box X 0..15, Y 84..104, Z 0..15, no rotation, no mirror. In the world:
+  <strong>paste corner = plot corner X, pad Y - 8 (Y 84 with the pad at Y 92), plot
+  corner Z</strong>. Y 84 is the bottom of the slab under the sunken strip, Y 87 the
+  basement floor you walk on, Y 92 the pad layer, Y 93 the walking level (USER:
+  ground level 93).</li>
+<li><strong>Dig first</strong>: the basement needs a pit under the <strong>whole plot</strong> (16 x 16,
+  x and z 0..15, Y 84..91)
+  before pasting, or paste with Litematica's replace-all so the ground there is
+  replaced.</li>
+<li>To give it a world site, set
+  <code>PLOT_CORNER</code> in <code>logging_hut_site.py</code> to the plot's world X, Z and re-export,
+  or set the Litematica origin to the plot corner by hand (any 16 x 16 plot; the
+  numbers just shift).</li>
+<li><strong>Orientation</strong>: the front door, front yard and cart bay face <strong>+Z (south)</strong>;
+  the quiet back wall with the hearth is on the north (-Z); the log yard is
+  on the east. To turn the build, rotate the Litematica placement.</li>
+<li>The pad layer (grass, gravel lane in the 2-block border) is included at Y 92.</li>
+</ul>
+<h3 id="not-in-the-files-place-by-hand">Not in the files (place by hand)<a class="headerlink" href="#not-in-the-files-place-by-hand" title="Permanent link">¶</a></h3>
+<ul>
+<li>1 armour stand, 7 copper golems and 71 item frames are entities: on the main
+  level 6 axe and 2 saw frames and the 7 deposit barrels' lid frames; in the
+  basement 54 chest frames (per wood column: the wood's log and planks on the band,
+  its stripped log on the bottom chest; the spare ones empty) and the tool chest's
+  axe and saw frames. Put the item in each; place each golem beside its copper chest
+  (module frame): N (7, 3), P (7, 4), V (7, 8), S (8, 12), W (4, 12), Q (12, 12),
+  E (12, 4). The 2 chopping blocks
+  have no vanilla block: put a stripped oak log with an axe stuck in it, or a
+  plain log.</li>
+<li>Chests are exported empty; put one item of the column's kind in each chest so
+  the golems sort into it (they fill chests that already hold that item).</li>
+</ul>
+<h3 id="renders-3d-files-commands">Renders, 3D files, commands<a class="headerlink" href="#renders-3d-files-commands" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code>python -m blockrender scenes/greymantle/logging_hut_scene.py        # out/logging_hut_*.png
+python scenes/greymantle/logging_hut_export.py                      # out/logging_hut_3d/
+</code></pre></div>
+<p>Renders (12): iso front-left (door side), iso rear, front elevation, plan
+(main level), plan_basement, two main-level cutaways, cutaway_basement (A, from
+the north-west) and cutaway_basement_b (from the north-east: the west run's
+fronts), section_stair (the cellar stair in section), section_chests (the north
+chest run), section through the log yard. The 3D viewer
+(<code>logging_hut_viewer.html</code>) is self-contained and works on phones.</p>
+<h3 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">¶</a></h3>
+<p>All sizes are PROPOSAL values except the plot size and usable area (USER), the
+ground level Y 93 (USER) and the decision to put the storage in a basement reached
+by stairs (USER, Dec 2026); the basement depth (6) and the stair line are PROPOSAL; each has its source in the style file. View-only
+constants in the scene files are ESTIMATE.</p>
+<h3 id="warm-palette-style-only">Warm palette (style only)<a class="headerlink" href="#warm-palette-style-only" title="Permanent link">¶</a></h3>
+<p>USER request: "a little more welcoming ... too many buildings feel industrial
+with the stone and deep slate". <code>buildings/logging_hut.json</code> <code>roles</code> turn the
+hut into a timber-framed cabin (block choices PROPOSAL): birch-plank walls and
+gables (<code>wall</code>), stripped-spruce corner posts, wall plate and door lintel
+(<code>frame_post</code>, <code>frame_plate</code>, <code>feature</code>), dark-oak shingle roofs on the gable and
+the log-yard lean-to (<code>roof</code>, <code>roof_stairs</code>), dark-oak tie beams and yard posts
+(<code>timber</code>), a grass yard (<code>paving</code>, see Outside), spruce shutters beside the windows
+(<code>shutter</code>) and two potted red tulips by the front door (<code>flower_pot_plant</code>).
+The cobblestone base course stays. The frame, shutters and pots are drawn by
+<code>logging_hut_decor.py</code> (called from <code>logging_hut_site.build()</code>), which only
+re-materials existing wall blocks or fills empty cells, so the layout, openings
+and every functional block are unchanged. The wall is no longer stone bricks,
+so the style's weathering leaves it alone. The block counts above are
+the current build's (warm palette, grass yard, whole-plot basement). A window side whose shutter
+cells are partly taken (the door torches) gets no shutter.</p>
+<hr>
+<p class="mr-provenance">Rendered from commit <code>3ec012d</code> · blockrender <code>1dfcca94b3af</code></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Renders and textures are drawn procedurally; no Minecraft assets are used.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/derekwinters/minecraft-render" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": false, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

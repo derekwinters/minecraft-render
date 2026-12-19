@@ -1,0 +1,30 @@
+stable: placement
+
+World box: X 2642..2671, Y 92..100, Z -222..-209  (size 30 x 9 x 14: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 2642  Y 92  Z -222
+Blocks: 871 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 2642, Y 92, Z -222 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  stable.nbt: corner X 2642 Y 92 Z -222, size 30 x 9 x 14
+
+Not exported (no Minecraft block, or an entity):
+  armor_stand (an entity, place it by hand): 1
+  horse (an entity, place it by hand): 5
+
+Notes:
+  cauldron with contents exported as water_cauldron (x6)
+
+Files:
+  stable.litematic
+  stable.nbt
+  stable_viewer.html
+  stable.obj
+  stable.mtl

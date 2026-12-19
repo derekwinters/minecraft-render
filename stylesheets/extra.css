@@ -1,0 +1,201 @@
+/*
+ * Site styles: render galleries and module cards for the Styles pages.
+ * Pure CSS. Click-to-zoom on images comes from the glightbox plugin
+ * (mkdocs.yml); add class "no-lightbox" to an image to opt out.
+ *
+ * Render gallery (plain HTML, one block, so it also works inside a tab):
+ *
+ *   <div class="mr-gallery">
+ *   <figure><img src="ward_iso.png" alt="Ward" loading="lazy"><figcaption>Ward</figcaption></figure>
+ *   ...
+ *   </div>
+ *
+ *   Add "mr-gallery--wide" for fewer, larger columns (full renders).
+ *
+ * Module cards:
+ *
+ *   <div class="mr-cards" markdown>
+ *   <a class="mr-card" href="logging-hut/">
+ *     <img src="logging-hut/hero.png" alt="" class="no-lightbox">
+ *     <span class="mr-card__title">Logging hut</span>
+ *     <span class="mr-card__summary">A timber workshop with a sawmill.</span>
+ *   </a>
+ *   ...
+ *   </div>
+ */
+
+:root {
+  /* the renders' own background, so thumbnails sit on matching tiles */
+  --mr-render-bg: rgb(236, 233, 226);
+  --mr-gap: 1rem;
+  --mr-radius: 0.4rem;
+}
+
+/* ---------------------------------------------------------------- gallery */
+.md-typeset .mr-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--mr-gap);
+  margin: 1em 0;
+}
+
+.md-typeset .mr-gallery--wide {
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+.md-typeset .mr-gallery figure {
+  margin: 0;
+  width: auto;          /* Material sizes figures to fit their content */
+  max-width: none;
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: var(--mr-radius);
+  overflow: hidden;
+  background: var(--mr-render-bg);
+}
+
+.md-typeset .mr-gallery figure > a,
+.md-typeset .mr-gallery figure > p,
+.md-typeset .mr-gallery figure > p > a {
+  margin: 0;
+  display: block;
+  width: 100%;
+}
+
+.md-typeset .mr-gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.md-typeset .mr-gallery figcaption {
+  margin: 0;
+  max-width: none;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.75rem;
+  text-align: left;
+  color: var(--md-default-fg-color--light);
+  background: var(--md-default-bg-color);
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+/* a single hero render across the content width */
+.md-typeset .mr-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: var(--mr-radius);
+  background: var(--mr-render-bg);
+}
+
+/* a module page section with nothing to show yet (docs/tools/module-page.md) */
+.md-typeset .mr-gap {
+  margin: 0.5em 0 1em;
+  padding: 0.4rem 0.7rem;
+  border-left: 0.2rem solid var(--md-default-fg-color--lightest);
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--md-default-fg-color--light);
+}
+
+/* ------------------------------------------------------------------ cards */
+.md-typeset .mr-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--mr-gap);
+  margin: 1em 0;
+}
+
+.md-typeset .mr-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: var(--mr-radius);
+  overflow: hidden;
+  color: inherit;
+  background: var(--md-default-bg-color);
+  transition: border-color 125ms, box-shadow 125ms;
+}
+
+.md-typeset .mr-card:hover,
+.md-typeset .mr-card:focus {
+  color: inherit;
+  border-color: var(--md-accent-fg-color);
+  box-shadow: var(--md-shadow-z2);
+}
+
+.md-typeset .mr-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--mr-render-bg);
+}
+
+.md-typeset .mr-card__title {
+  padding: 0.5rem 0.7rem 0;
+  font-weight: 700;
+}
+
+.md-typeset .mr-card__summary {
+  padding: 0.2rem 0.7rem 0.6rem;
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* small label chips, e.g. "3 variants" or "litematic" downloads */
+.md-typeset .mr-chip {
+  display: inline-block;
+  margin: 0 0.3rem 0.3rem 0;
+  padding: 0.05rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.7rem;
+  background: var(--md-default-fg-color--lightest);
+}
+
+/* keep short code (file names, option names) in table cells on one line */
+.md-typeset td:not(:last-child) code {
+  white-space: nowrap;
+}
+
+/* card without a render yet */
+.md-typeset .mr-card__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light);
+  background: var(--mr-render-bg);
+}
+
+.md-typeset .mr-card__chips {
+  padding: 0 0.7rem 0.4rem;
+}
+
+/* ---------------------------------------------------- 3D viewer and footer */
+.md-typeset .mr-viewer {
+  margin: 1em 0;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: var(--mr-radius);
+  overflow: hidden;
+  background: var(--mr-render-bg);
+}
+
+.md-typeset .mr-viewer iframe {
+  display: block;
+  width: 100%;
+  height: min(70vh, 36rem);
+  border: 0;
+}
+
+.md-typeset .mr-provenance {
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+}

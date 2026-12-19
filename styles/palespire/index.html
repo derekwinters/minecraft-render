@@ -1,0 +1,2925 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Minecraft build styles rendered with the blockrender library, and the tools that render them">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/minecraft-render/styles/palespire/">
+      
+      
+        <link rel="prev" href="../dwarven/dwarven-bridge/">
+      
+      
+        <link rel="next" href="twin-tower-castle/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Palespire - Minecraft Render</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="green">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#palespire" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Minecraft Render" class="md-header__button md-logo" aria-label="Minecraft Render" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"></path></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Minecraft Render
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Palespire
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="green" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="brown" data-md-color-accent="green" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/minecraft-render" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    minecraft-render
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Styles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Minecraft Render" class="md-nav__button md-logo" aria-label="Minecraft Render" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"></path></svg>
+
+    </a>
+    Minecraft Render
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/minecraft-render" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    minecraft-render
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Styles
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Styles
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../greymantle/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Greymantle
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Greymantle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/gatehouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gatehouse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/curtain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curtain wall and towers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/stable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stable and paddock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/armory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Armory and smithy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/gate-court/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate court and fountain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/stonemason/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stonemason
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/enchanting-tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enchanting bell tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/kitchen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kitchen house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/tall-tower-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tall tower house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/lava-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lava house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/animal-pens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Animal pens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/food-farm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Food farm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/cottage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Farmhouse cottage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/logging-hut/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging hut
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/ward-keep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ward keep
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/watch-tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watch tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/cliff-dock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cliff dock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/lighthouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lighthouse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/nether-portal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nether portal hall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/tavern/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tavern
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/apothecary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apothecary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/bank-small/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bank (small, one plot)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/bank-large/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bank (large, two plots)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/apiary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apiary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/barracks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Barracks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/mini-gate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mini gate between wards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/ward-stone-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ward stone bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/stone-arch-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stone arch bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/timber-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timber covered bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../dwarven/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dwarven
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Dwarven
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dwarven/dwarven-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dwarven bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Palespire
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Palespire
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="twin-tower-castle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Twin-tower castle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../tools/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/blockrender/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    blockrender library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/writing-a-scene/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a scene
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/adding-a-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/style-manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style manifest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/render-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Render CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/site-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/module-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module page layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/exports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/github-actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#what-makes-it-palespire" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What makes it Palespire
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#palette-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Palette roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#measurements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measurements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-estimates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open estimates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="palespire">Palespire<a class="headerlink" href="#palespire" title="Permanent link">¶</a></h1>
+<p>A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower.</p>
+<div class="mr-hero">
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="twin-tower-castle/palespire_castle_iso.png" data-desc-position="bottom"><img alt="Palespire" src="twin-tower-castle/palespire_castle_iso.png"></a></p>
+</div>
+<p>The <em>palespire</em> style is a stone gothic castle look, built from one reference
+picture the user supplied: two tall square towers joined by a lower,
+crenellated curtain wall. Each tower shaft has a 2-block pilaster on every
+corner, running from the ground to the belfry; between them the panel is set
+back and closed by a stepped pointed arch, with a quatrefoil, two tall
+lancets and a column of small slit windows on each side of them in a second, deeper recess (on the front and back faces). On top, a 3 x 3 turret over each corner
+overhangs the shaft and hangs a stepped corbel down the pilaster; the belfry
+walls between the turrets carry yellow-lit slits. Deepslate brick eaves, a
+spire on every corner turret, a smaller central storey with turrets and
+spires in its corners and the tallest spire in the middle.</p>
+<p>It is a separate style from greymantle: its own palette (<code>roles.py</code>), its own
+builder (<code>castle/castle.py</code>) and its own pages. "Palespire" is a working name.</p>
+<p>On <code>main</code> the style holds two modules, both from the same builder:</p>
+<ul>
+<li><strong>Twin-tower castle</strong> (<code>castle/</code>): the two towers and the curtain wall.</li>
+<li><strong>Tower</strong>: one tower on its own, to reuse in other layouts.</li>
+</ul>
+<p>Render and export with</p>
+<div class="highlight"><pre><span></span><code>python -m blockrender scenes/palespire/castle/castle_renders.py
+python -m blockrender scenes/palespire/castle/castle_export.py
+</code></pre></div>
+<h2 id="what-makes-it-palespire">What makes it Palespire<a class="headerlink" href="#what-makes-it-palespire" title="Permanent link">¶</a></h2>
+<p>Palespire shares its materials with greymantle: stone, stone bricks, stone
+brick stairs and deepslate bricks are in both. It is told apart by shape,
+design and proportion, not by its blocks. A new Palespire module keeps these
+rules (numbers from <code>castle/castle.py</code>):</p>
+<ul>
+<li><strong>Tall and slender.</strong> An 11-wide tower is 54 tall to its tallest tip
+  (y 0-53), about 5 : 1, with the eaves at y 33 and three spire tiers whose
+  tips are at y 42, 48 and 53, so about two fifths of the height is roof and
+  spires. Greymantle's towers are squatter: its 8 x 8 corner tower walls stop
+  at walking level + 11 with the deck at + 12 (about 1.5 : 1), the tall tower
+  house is 8 x 10 with 24 wall rows (<code>styles/greymantle.json</code>), the watch
+  tower is 7 wide with its finial top at y 31 (<code>watch-tower/watch_tower.py</code>),
+  and the 11-wide enchanting bell tower stands 45 rows from its walking
+  level to its finial (<code>enchant_tower_j11.py</code>), 9 less than a Palespire tower
+  of the same width. Only the 100-block ward keep is taller, and it is 24
+  wide and steps in by tiers (<code>ward-keep/keep_concept.py</code>, about 4 : 1).</li>
+<li><strong>Square towers with corner pilasters.</strong> A 2 x 2 pilaster on every corner
+  from the ground to the turrets; between them the panel is set back 1 and
+  closed by a stepped pointed arch, over a plinth flush with the pilasters.</li>
+<li><strong>A second, inset wall in the arch.</strong> Set back 1 more, it holds twin
+  lancets, a stepped quatrefoil with stairs in its corner cells, and a column
+  of half-block slits by the reveals, each a pair of stairs.</li>
+<li><strong>Corbelled corner turrets (bartizans).</strong> A 3 x 3 turret over each corner,
+  overhanging by 1 on both axes, on a stepped corbel hanging 3 rows down the
+  pilaster, with a lit slit in each outer face; lit slits in the belfry walls
+  between them.</li>
+<li><strong>Clusters of round cone spires.</strong> Each tower carries nine: one on each
+  corner turret, a smaller central storey with a turret and spire in each
+  corner, and the tallest spire in the middle. Every spire is one round,
+  single-peak cone of deepslate brick stairs, with no flare.</li>
+<li><strong>Curtain walls of inset arched bays.</strong> A flat face with recessed bays
+  under one-row stair heads, machicolation corbels, a 1-row stone brick band
+  and a deepslate brick crenellation, lower than the towers and set back.</li>
+<li><strong>Open windows.</strong> Every window is an open hole with no glass; only the
+  belfry and turret slits are lit glass.</li>
+</ul>
+<h2 id="palette-roles">Palette roles<a class="headerlink" href="#palette-roles" title="Permanent link">¶</a></h2>
+<p>Scenes ask for a role, never a block (<code>roles.py</code>). There is one palette,
+<code>stone</code>. The user: the picture is "mostly pure stone and deep slate brick for
+the roofs" (USER), and the curtain wall's parapet is deepslate brick over a
+stone brick band (USER). Where the rest of the stone brick trim goes follows
+the picture.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Block</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wall</code></td>
+<td>stone (USER)</td>
+<td>shafts, pilasters, belfry walls, turrets, central storeys, curtain wall</td>
+</tr>
+<tr>
+<td><code>wall_stairs</code></td>
+<td>stone stairs (USER)</td>
+<td>the quatrefoil's four corner cells, the stair pairs of the small slit windows, the half steps of the curtain wall's bay heads</td>
+</tr>
+<tr>
+<td><code>base</code></td>
+<td>stone bricks</td>
+<td>the 4-row plinth between the pilasters; the curtain wall's stepped foot</td>
+</tr>
+<tr>
+<td><code>ledge</code></td>
+<td>stone brick slab</td>
+<td>the ledge on the plinth top, in front of the recessed panel</td>
+</tr>
+<tr>
+<td><code>frame</code></td>
+<td>stone bricks</td>
+<td>the outer step of the pointed-arch reveal (the ring around the inner recess)</td>
+</tr>
+<tr>
+<td><code>corbel</code> / <code>corbel_block</code></td>
+<td>stone brick stairs / stone bricks</td>
+<td>the stepped corbels under the corner turrets</td>
+</tr>
+<tr>
+<td><code>trim</code> / <code>trim_corbel</code></td>
+<td>stone bricks / stone brick stairs</td>
+<td>the curtain wall's band and machicolation corbels</td>
+</tr>
+<tr>
+<td><code>parapet</code></td>
+<td>deepslate bricks (USER)</td>
+<td>the curtain wall's crenellated parapet: its 1-row base and the merlons</td>
+</tr>
+<tr>
+<td><code>foot_stairs</code></td>
+<td>stone brick stairs</td>
+<td>the curtain wall's stepped bay sills and pier plinths</td>
+</tr>
+<tr>
+<td><code>roof</code> / <code>roof_stairs</code></td>
+<td>deepslate bricks / deepslate brick stairs (USER)</td>
+<td>eaves, roof decks, the round spire rows</td>
+</tr>
+<tr>
+<td><code>roof_slab</code></td>
+<td>deepslate brick slab (USER)</td>
+<td>spare role for caps</td>
+</tr>
+<tr>
+<td><code>roof_wall</code></td>
+<td>deepslate brick wall (USER)</td>
+<td>the thin top of every spire</td>
+</tr>
+<tr>
+<td><code>finial</code></td>
+<td>chain</td>
+<td>the thin spike on every spire tip</td>
+</tr>
+<tr>
+<td><code>window_lit</code></td>
+<td>yellow stained glass</td>
+<td>belfry and turret slits (light them from inside in game)</td>
+</tr>
+<tr>
+<td><code>floor</code>, <code>ladder</code></td>
+<td>spruce planks, ladder</td>
+<td>interiors</td>
+</tr>
+<tr>
+<td><code>growth</code>, <code>ground</code></td>
+<td>oak leaves, grass</td>
+<td>leafy growth at the foot, the plot</td>
+</tr>
+</tbody>
+</table>
+<p>Weathering (seeded), low down only, as in the picture: mossy stone bricks
+replace 6 % of the stone up to y 5, and 25 % mossy and 10 % cracked stone
+bricks in the plinth.</p>
+<p>The arch frames and recesses look dark in the picture because of their depth
+and shadow, not a dark block: they are stone and stone bricks set back in two
+layers. The windows are the same (USER): open holes, no glass and no dark
+block; only the belfry and turret slits are glass (yellow, lit).</p>
+<h2 id="measurements">Measurements<a class="headerlink" href="#measurements" title="Permanent link">¶</a></h2>
+<p>The only stated size is the tower base, <strong>11 blocks wide (USER)</strong>: the outer
+face of one corner pilaster to the other. Everything else was measured in
+pixels in the reference (572 x 1024 px) and scaled. Sources: USER = stated by
+the user, COUNT = counted in the picture, ESTIMATE = measured and scaled, or
+assumed.</p>
+<p><strong>Scale.</strong> The towers are seen corner-on from near the ground. Across the left
+tower's front face (x 143 to 262 px, 119 px for 11 blocks) a block is 10.8 px.
+Up the tower, details that are one block square in game (the glass panes of
+the belfry slits, the quatrefoil's arms, the plinth openings, the stair tiers
+of the spires) are 10.5-11 px tall, so the vertical scale is the same, about
+10.8 px per block near the ground and 10.5 near the top. The left tower's
+ground line is at 736 px (the plinth foot) and its tallest finial top at
+153 px: 583 px = 54 rows (y 0-53). Heights below are (736 - px) / 10.8,
+the height of that line above the ground in blocks, rounded to a block
+boundary; the belfry details come out 0.5-0.8 above the chosen boundary,
+which keeps the corbels, turrets and slits in step with the side-by-side
+sheet (the ground line is partly hidden by grass). The curtain wall stands further back: its foot is at about 725 px
+and it measures 10.5-10.6 px per block.</p>
+<p><em>Correction.</em> The first version read 13.8 px per block up the tower (from
+treating both visible faces as one foreshortened square), which made every
+height about 20 % too low: a 42-tall tower with a 22-row shaft. The square
+details above show that the picture is not stretched vertically, so the tower
+is now 54 tall with a 28-row shaft.</p>
+<table>
+<thead>
+<tr>
+<th>Constant (castle.py)</th>
+<th>Value</th>
+<th>Source</th>
+<th>Pixels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TOWER_W</code></td>
+<td>11</td>
+<td>USER</td>
+<td>stated; 119 px across the front face</td>
+</tr>
+<tr>
+<td><code>TOWER_D</code></td>
+<td>11</td>
+<td>ESTIMATE</td>
+<td>assumed square; both visible faces carry the same pattern</td>
+</tr>
+<tr>
+<td><code>PIER_W</code></td>
+<td>2</td>
+<td>COUNT</td>
+<td>corner pilasters 22 px (145-167) and 20 px (242-262) wide on the front face</td>
+</tr>
+<tr>
+<td><code>PANEL_SET</code></td>
+<td>1</td>
+<td>ESTIMATE</td>
+<td>the right pilaster's reveal shows as a 9-11 px dark strip (231-242) on a face that recedes at 8.6 px per block</td>
+</tr>
+<tr>
+<td><code>RECESS_U</code></td>
+<td>panel x 2-8 (7 wide)</td>
+<td>COUNT</td>
+<td>75 px between the pilasters (167-242)</td>
+</tr>
+<tr>
+<td><code>PLINTH_H</code></td>
+<td>4 (y 0-3), flush with the pilasters</td>
+<td>ESTIMATE</td>
+<td>plinth top at 688 px: 48 px = 4.4 rows; its lit top band shows it stands in front of the panel</td>
+</tr>
+<tr>
+<td><code>PLINTH_HOLE_U</code>, <code>PLINTH_HOLE_Y</code></td>
+<td>x 2, 4, 6, 8; y 0-2; open through the 3-thick wall (x 4 and 6 into the room under the first floor, x 2 and 8 end against the side walls)</td>
+<td>COUNT / ESTIMATE</td>
+<td>4 openings 10 px wide at 167, 190, 211, 232 px (2-block pitch); 700-732 px tall = 3 rows</td>
+</tr>
+<tr>
+<td><code>ARCH_SPRING</code>, apex</td>
+<td>jambs to y 23, pointed head y 24-26</td>
+<td>ESTIMATE</td>
+<td>the stepped arch line turns at 472 px (24.4) and peaks at 440 px (27.4); it steps 1 across per 1 up (3 blocks over 32 px)</td>
+</tr>
+<tr>
+<td><code>INNER_U</code>, <code>INNER_SPRING</code></td>
+<td>x 2-8 (7 wide, the panel's full width), jambs to y 22, head y 23 (x 3-7), 24 (x 4-6), apex y 25 (x 5)</td>
+<td>ESTIMATE / USER</td>
+<td>symmetric, a slit column on each side of the lancets (USER: "Stair-windows here too. so not just the outer walls. all walls have the stair-windows." and "It looks like there are the stair-windows on this side too, which likely means the tower should be symmetrical on all the outer walls. Stair-windows on both sides of the tall pillar-style windows."); on both sides it meets the pilaster's 2-deep reveal, as the picture shows on the right; the outer panel's frame rings the head 1 block wide; modelled as a second recess 1 deeper</td>
+</tr>
+<tr>
+<td><code>LANCET_U</code>, <code>LANCET_Y</code></td>
+<td>x 4 and 6, y 8-17 (10 tall)</td>
+<td>COUNT / ESTIMATE</td>
+<td>two 11 px wide lancets with a mullion; 535-645 px = 8.4-18.6 (the top includes the pointed tips)</td>
+</tr>
+<tr>
+<td><code>QUATREFOIL_Y</code>, <code>QUATREFOIL_ROWS</code></td>
+<td>y 20-23, rows 1-3-3-1</td>
+<td>COUNT / ESTIMATE</td>
+<td>33 px wide, arms 11 px; 469-512 px = 20.7-24.7</td>
+</tr>
+<tr>
+<td><code>QUATREFOIL_STAIRS</code></td>
+<td>the four cells beside the 1-wide arms are stone stairs, open quarter toward the opening</td>
+<td>USER</td>
+<td>the outline steps in half blocks: 3, 2 and 1 wide (33, 22 and 11 px)</td>
+</tr>
+<tr>
+<td><code>PUTLOG_U</code>, <code>PUTLOG_H</code>, <code>PUTLOG_Y</code></td>
+<td>x 2 and x 8 (the inset wall's edge cells, by the pilasters' reveals), on every face; each a 1 x 2 cell; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22</td>
+<td>USER / COUNT / ESTIMATE</td>
+<td>USER: "Make the full block be on the inside column and the stair windows on the inside column." (pinned on the right tower's slit beside the quatrefoil): x 3 and x 7, beside the lancets, are plain full blocks and the slits move out to x 2 and x 8, where the picture's column sits (stone 10 px from the lancet's edge at 210 px, slit 221-224 px, stone 4 px to the reveal at 229 px). At depth 2 a face's x 8 is the next face's x 2, so each tower corner holds one column, which opens toward the front or back face (<code>PUTLOG_OPEN_FACES</code>). 6 small windows a column (COUNT), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart. Was x 3 and x 7</td>
+</tr>
+<tr>
+<td><code>PUTLOG_STAIRS</code>, <code>PUTLOG_OPEN_FACES</code></td>
+<td>each corner cell an upright stone stair under an upside-down one, both inner-corner stairs, in the inset wall's plane (2 back), the tall back into the wall and the front quarter at the pilaster's reveal: solid but for the front quarter half a block in from the reveal, so the slit is half a block wide at x 2.5-3.0 and 8.0-8.5, with half a block of stair between it and the corner, half a block deep, from the bottom cell's middle to the top cell's; it opens toward the front and back faces, and the side faces meet a solid stair side</td>
+<td>USER / ESTIMATE</td>
+<td>the slits are 3-4 px wide (USER: stair pairs); USER: "Flip the stairs so there is a half block between the opening and the outside." and "Switch the orientation of the stair block in the same spot it's in." (was the quarter at the cell's outer corner, x 2.0-2.5 / 8.5-9.0, against the reveal); no stair shape leaves that margin toward both faces that share the cell, so the opening faces the front and back (ESTIMATE: where the slits showed best) and the side faces show none; outer-corner stairs were tried and read as 1-wide holes</td>
+</tr>
+<tr>
+<td><code>BELFRY_Y0</code></td>
+<td>28 (shaft y 0-27)</td>
+<td>ESTIMATE</td>
+<td>the corner turrets' undersides at 425 px = 28.8</td>
+</tr>
+<tr>
+<td><code>TURRET_W</code></td>
+<td>3</td>
+<td>COUNT</td>
+<td>turret faces 35 px (145-180) and 32 px (250-282)</td>
+</tr>
+<tr>
+<td><code>TURRET_OUT</code></td>
+<td>1 on both axes (turrets span 13)</td>
+<td>ESTIMATE</td>
+<td>belfry front 137 px = 12.7 blocks; the right turret's side shows 8.5 px in front of the belfry wall, 1 block on a receding face</td>
+</tr>
+<tr>
+<td><code>CORBEL_ROWS</code></td>
+<td>3 (y 25-27)</td>
+<td>ESTIMATE</td>
+<td>the stepped corbel under each turret hangs from 425 to 455-460 px (3 rows at 10.5 px)</td>
+</tr>
+<tr>
+<td><code>BELFRY_H</code></td>
+<td>walls y 28-32, flush with the pilasters</td>
+<td>ESTIMATE</td>
+<td>no step shows between the shaft and the belfry wall between the turrets</td>
+</tr>
+<tr>
+<td><code>BELFRY_WIN_U</code>, <code>BELFRY_WIN_Y</code></td>
+<td>x 3, 5, 7; y 29-31, y 32 plain stone under the eave band</td>
+<td>COUNT / USER</td>
+<td>three slits per face at 180, 201, 222 px (COUNT); 3 tall with a 1-block gap to the eaves (USER: "There should be a one-block gap here. The windows here are 3 blocks, and the corner pillar windows are 4 blocks."): 3 panes, 379-422 px (14.7 px a pane), eave band's underside at 371 px, bottoms level with the turret slits' (416 px)</td>
+</tr>
+<tr>
+<td><code>TURRET_WIN_Y</code></td>
+<td>y 29-32, one slit per turret face; y 33 the turret's solid top row</td>
+<td>USER / COUNT</td>
+<td>4 tall (USER, above): 4 panes, 356-416 px (15 px a pane); bottoms level with the belfry slits', tops 1 row higher</td>
+</tr>
+<tr>
+<td><code>TURRET_TOP</code>, <code>EAVE_Y</code></td>
+<td>turrets to y 33; eave band and roof deck y 33</td>
+<td>ESTIMATE</td>
+<td>the dark eave band at 360-377 px = 33.2-34.8</td>
+</tr>
+<tr>
+<td><code>CORNER_SPIRE</code></td>
+<td>one round cone, row radii 2.3, 1.5, 1.5, 1.0, 0, 0 (y 34-39), 2 wall rows and the finial: tip y 42</td>
+<td>USER shape / ESTIMATE rows</td>
+<td>the outer spire tips at 274 px</td>
+</tr>
+<tr>
+<td><code>CENTRAL_W</code>, <code>CENTRAL_H</code></td>
+<td>7 x 7, walls y 34-38, merlons y 39</td>
+<td>ESTIMATE</td>
+<td>its corner spires 56 px either side of the tower axis (156 px): turret centres 3 out; stone walls 300-350 px</td>
+</tr>
+<tr>
+<td><code>CENTRAL_WIN_U</code>, <code>CENTRAL_WIN_Y</code>, <code>CENTRAL_WIN_H</code></td>
+<td>two windows a face at x 4 and 6, each 1 wide and 2 tall, y 36-37</td>
+<td>COUNT / USER</td>
+<td>two dark windows a face (COUNT); 2 tall (USER: "These should be two blocks high"), under the storey's top row (y 38) and its merlons (y 39)</td>
+</tr>
+<tr>
+<td><code>CENTRAL_TURRET_*</code>, <code>CENTRAL_SPIRE</code></td>
+<td>3 x 3, walls y 34-41; one round cone, row radii 2.3, 1.5, 1.0, 0 (y 42-45), to tip y 48</td>
+<td>ESTIMATE / USER shape</td>
+<td>turret tops at 285 px, spire tips at 205 px</td>
+</tr>
+<tr>
+<td><code>MID_BASE</code>, <code>MID_BODY</code>, <code>MID_SPIRE</code></td>
+<td>plain dark 3 x 3 foot y 39-40, stone body y 41-45, one round cone with row radii 2.3, 1.5, 1.5, 1.0, 0 (y 46-50), tip y 53</td>
+<td>ESTIMATE / USER shape</td>
+<td>stone body 232-267 px, finial top 153 px</td>
+</tr>
+<tr>
+<td><code>WALL_LEN</code></td>
+<td>17</td>
+<td>COUNT / ESTIMATE</td>
+<td>180 px between the towers at 10.5-10.6 px per block</td>
+</tr>
+<tr>
+<td><code>WALL_SETBACK</code></td>
+<td>2</td>
+<td>ESTIMATE</td>
+<td>17 px of the right tower's side face shows in front of the wall: its 2-block pilaster</td>
+</tr>
+<tr>
+<td><code>WALL_T</code></td>
+<td>3</td>
+<td>ESTIMATE</td>
+<td>not visible; a 2-wide walk behind the parapet</td>
+</tr>
+<tr>
+<td><code>WALL_CORBEL_Y</code></td>
+<td>corbels y 15</td>
+<td>ESTIMATE</td>
+<td>corbels 551-565 px</td>
+</tr>
+<tr>
+<td><code>BAND_Y</code></td>
+<td>one row of stone bricks, y 16</td>
+<td>USER</td>
+<td>"one block stone brick, and the supporting stairs"</td>
+</tr>
+<tr>
+<td><code>PARAPET_Y</code>, <code>MERLON_H</code>, <code>MERLON_Y</code></td>
+<td>deepslate brick base y 17 (continuous), merlons y 18 on every other block</td>
+<td>USER / COUNT</td>
+<td>"deepslate bricks, 2 block pilars and one block bottom"; read as 2 blocks counting the base row: the picture shows the merlons about 1.3 blocks over the deepslate row (13-14 px) and the stack over the corbels 3.2-3.4 rows (551 to 515 px); "one block too big" (stairs + 4 rows before, stairs + 3 now)</td>
+</tr>
+<tr>
+<td><code>WALL_TOP</code></td>
+<td>walk floor y 16, surface y 17</td>
+<td>ESTIMATE</td>
+<td>the parapet base's foot: a 1-high breastwork in front of the walk, merlons 2 above it</td>
+</tr>
+<tr>
+<td>merlons</td>
+<td>every other block</td>
+<td>COUNT</td>
+<td>about 10 merlons at a 20 px pitch</td>
+</tr>
+<tr>
+<td><code>BAY</code>, <code>BAY_W</code>, <code>BAY_X0</code></td>
+<td>4 inset bays at a 4-block pitch, each 3 wide with a 1-wide pier between: x 13-15, 17-19, 21-23, 25-27; piers x 12, 16, 20, 24</td>
+<td>COUNT / ESTIMATE</td>
+<td>4 slits (count); the bays' right reveals (their dark strips' right edges) at 318, 362 and 402 px and the last running into the right tower's side face at 435-440 px, 40-45 px apart: the last bay ends at the tower; slit centres 294, 339, 382, 422 px sit 15 px (1.5 blocks) left of the reveals once the 1-deep shift (about 8.5 px) is taken off, so the slit is centred in a 3-wide bay</td>
+</tr>
+<tr>
+<td><code>END_INSET_Y</code></td>
+<td>x 11, y 6-12: a 1-wide inset at the left end, flat top</td>
+<td>ESTIMATE</td>
+<td>17 = 1 + 4 x 4 leaves one block; the picture shows a dark full-height strip there (262-271 px, top 586 px = y 13), the same rhythm's next reveal; kept at y 12 when the bay heads rose, so its flat top lines up with the bays' full-width rows (both top y 13) under their stair heads</td>
+</tr>
+<tr>
+<td><code>BAY_DEPTH</code></td>
+<td>1</td>
+<td>USER (inset) / ESTIMATE (depth)</td>
+<td>the reveals show 9-10 px wide, as the right tower's 2-deep side face shows 17-22 px</td>
+</tr>
+<tr>
+<td><code>BAY_Y</code>, <code>BAY_HEAD</code></td>
+<td>full width y 6-12; a one-row head at y 13: an upside-down stone stair each side (half a block in) and the middle cell open, top y 14, one solid row (y 14) under the corbels</td>
+<td>USER / ESTIMATE</td>
+<td>USER: "Move the arch upside down stairs up one. The top of the arch should be one block not two blocks high." (was full width to y 11, stairs at y 12 and an apex cell at y 13); bay backs reach down to 658-662 px (y 6, ESTIMATE)</td>
+</tr>
+<tr>
+<td><code>SLIT_Y</code></td>
+<td>y 8-11, centred in each bay, 1 deep into the bay's back (closed by the wall's back layer)</td>
+<td>ESTIMATE</td>
+<td>597-636 px</td>
+</tr>
+<tr>
+<td><code>BAY_SILL</code>, <code>PIER_FOOT</code></td>
+<td>stone bricks capped by a stone brick stair rising to the wall: in each bay (and the end inset) at y 5 in the recess, y 3 one out, y 1 two out; at each pier one further out (y 5, 3, 1 at 1, 2, 3 out)</td>
+<td>ESTIMATE</td>
+<td>each stair group starts at a reveal's foot (about y 6) and steps down and out (tread tops at 664, 672, 680, 695, 707 px: y 5.8 to 1.7); the dark faces between the groups are their left sides</td>
+</tr>
+<tr>
+<td><code>FLOORS</code></td>
+<td>walking surfaces y 4 and 17</td>
+<td>ESTIMATE</td>
+<td>assumed: the plinth top and the curtain walk (it follows <code>WALL_TOP</code>)</td>
+</tr>
+<tr>
+<td><code>PIER_CORE</code></td>
+<td>a solid 3 x 3 stone pier up the middle of each tower room (y 0-26) and of the central storey (y 34-37), and a solid column in each room corner</td>
+<td>ESTIMATE</td>
+<td>not visible; it keeps the open windows from showing daylight through the tower (see Decisions)</td>
+</tr>
+</tbody>
+</table>
+<p>Totals: the twin-tower castle is 43 x 54 x 15 blocks with the overhangs and
+7337 blocks (no ground); one tower is 15 x 54 x 15 and 3095 blocks. (The
+symmetric inset wall, x 2-8 with slit columns then at x 3 and x 7, took out the
+frame stone on the x 2 column and under the wider head, and the doorway passages gained a floor cell each: from 7504 and 3183.
+The split wall top, one row lower, took the castle from 7581. The
+inset bays in place of the buttresses took the castle from 7632. Moving
+the slit windows into the inset wall took out the frame stone the inner
+recess now covers on the slit column: from 7692 and 3219. Shortening the
+belfry slits to 3 and the turret slits to 4 (USER) turned 40 yellow glass
+blocks back into stone in the castle and 20 in one tower; the totals did not
+change. Raising the curtain bays' stair heads one row (USER) opened two more
+cells in each bay: from 7345. Moving the slit columns out to the inset
+wall's corner cells (USER) swaps stairs for stone and stone for stairs one
+for one; the totals did not change.)</p>
+<h2 id="decisions">Decisions<a class="headerlink" href="#decisions" title="Permanent link">¶</a></h2>
+<ul>
+<li>One palette, stone walls and deepslate brick roofs (USER). The earlier quartz
+  brick default and grey stone brick variant are gone.</li>
+<li>The 11-block width is read as the outer width, pilaster face to pilaster
+  face: the user measured the base edge to edge, and the pilasters are the
+  outermost part of the shaft.</li>
+<li>The panel between the pilasters is set back 1 and the inner recess 1 more,
+  so the walls are 3 thick at the pilasters and 1 thick behind the windows.</li>
+<li>Inset wall (USER: "The half width, stair-windows, should be inset with the
+  other, tall windows. as part if the inset wall.", pinned on the slit
+  column; then "Stair-windows here too. so not just the outer walls. all
+  walls have the stair-windows." and "It looks like there are the
+  stair-windows on this side too, which likely means the tower should be
+  symmetrical on all the outer walls. Stair-windows on both sides of the
+  tall pillar-style windows.", pinned on the right tower's face toward the
+  curtain wall and the left tower's left face): the inner recess runs the
+  panel's full width, x 2 to x 8, so the lancets, the quatrefoil and both
+  slit columns are on one wall plane, 2 back from the pilaster face, and the
+  face is symmetric. On both sides the inset wall meets the pilaster's
+  reveal, 2 deep, as the picture shows on the right of the front face; the
+  outer panel (the stone brick frame) shows as the 1-block ring round the
+  arch head. The head steps in 1 a row from the 7-wide jambs: y 23 x 3-7,
+  y 24 x 4-6, a single-cell apex at y 25 x 5, each row one in from the outer
+  arch's rows (y 24-26).</li>
+<li>The belfry walls between the turrets are flush with the pilasters; only the
+  turrets overhang (1 on both axes).</li>
+<li>Belfry and turret slit heights (USER: "There should be a one-block gap
+  here. The windows here are 3 blocks, and the corner pillar windows are 4
+  blocks.", pinned on the left tower's belfry just above the middle slits):
+  the three slits on each belfry wall are 3 tall (y 29-31) with one row of
+  plain stone (y 32) between them and the deepslate eave band (y 33); the
+  slit in each turret face is 4 tall (y 29-32), under the turret's solid top
+  row (y 33). In the picture both sets start at about the same row (422 and
+  416 px) and the turret slits reach about one row higher, so both start at
+  y 29. Same on every face of both towers.</li>
+<li>All four tower faces are the same but for the corner slits, which open
+  toward the front and back faces only (below); on the faces that meet the curtain wall
+  the recesses are filled where the wall covers them, and a 1 x 2 doorway
+  leads from each tower onto the walk.</li>
+<li>The picture shows the column of small holes only on the right side of the
+  front face's arch; the user reads more of them on the other faces and asked
+  for them on both sides of the lancets on every face (above), so every face
+  has two columns, mirrored, one at each corner of its inset wall. Since the
+  corner cells are shared and each now opens toward one face only (below),
+  the front and back faces show both columns and the side faces none.</li>
+<li>Small windows (USER: "The small windows on the front fender are 2 blocks
+  high not a single block"): the six holes in each column are 1 wide and 2
+  tall. The picture spaces them about 2.65 rows apart, which 2-tall windows
+  cannot keep, so they sit 3 rows apart with a 1-row gap (y 6-22): the top
+  one level with the quatrefoil's middle, the bottom one 1 row under the
+  lancets' foot, a row of panel left above and below the column.</li>
+<li>Slit windows (USER: "These are actually stairs. One on the bottom and an
+  upside down one on the top, to make a skinny half-block window", pinned on
+  the column of small windows): each 1 x 2 cell is a stone stair under an
+  upside-down stone stair, in the inset wall's plane. The bottom stair's
+  lower step and the top stair's upper step leave a slit half a block wide
+  and one block tall (from the middle of the bottom cell to the middle of the
+  top cell).</li>
+<li>Where the slit columns go (USER: "Make the full block be on the inside
+  column and the stair windows on the inside column.", pinned on the right
+  tower's slit beside the quatrefoil): the column next to the lancets
+  (x 3 / x 7) is plain full blocks and the slits sit in the inset wall's
+  edge cells (x 2 / x 8), by the pilasters' reveals, where the picture's
+  column is (stone 10 px, slit 221-224 px, stone 4 px). At depth 2 a face's
+  x 8 is the same cell as the next face's x 2 (the corner where the two
+  inset walls meet, beside the corner pilaster), so each tower corner holds
+  one slit column, opening toward the front or back face.</li>
+<li>Corner slits (USER: "Flip the stairs so there is a half block between the
+  opening and the outside." and "Switch the orientation of the stair block in
+  the same spot it's in."): each cell is an inner-corner stone stair under an
+  upside-down inner-corner stair, the tall back half into the wall and the
+  front quarter at the pilaster's reveal, so only the front quarter half a
+  block in from the reveal is open. Seen from the face it opens to, that
+  quarter is a slit half a block wide at x 2.5-3.0 / 8.0-8.5, with half a
+  block of stair between it and the corner, one block tall (the bottom cell's
+  middle to the top cell's) and half a block deep. It is closed behind by the
+  stair's back half, on the lancet side by the full block at x 3 / x 7 and on
+  the reveal side by the stair's front quarter, so no daylight shows through
+  from any side. Each corner cell is shared by two faces and no stair shape
+  leaves the half-block margin toward both, so the slits open toward the
+  front and back faces (<code>PUTLOG_OPEN_FACES</code>, ESTIMATE: where they showed
+  best) and the side faces see a plain solid stair side in their corner
+  cells, with no slits. The earlier version left the quarter at the cell's
+  outer corner open, against the reveal (x 2.0-2.5 / 8.5-9.0), which showed
+  on both faces but with no stone between the slit and the corner.
+  Outer-corner stairs (only the inner quarter solid) were tried first: their
+  open three quarters run the full cell width across the front, so each
+  slit read as a 1-wide hole. In the game a lone corner stair keeps its
+  shape only as pasted (Litematica, structure block) or set with the debug
+  stick: a block update beside it turns it back into a straight stair.</li>
+<li>Faces at the curtain wall: the corner cells by the curtain wall (the left
+  tower's front-right corner, the right tower's front-left) are hidden from
+  the side by the wall below the walk but still show on the front face, so
+  they keep their slits except the y 18-19 one, which sits beside the
+  doorway passage (y 17-18) and would open into it. Every other corner has
+  all six.</li>
+<li>Doorways: the passage onto the walk runs straight through the wall (depth
+  0-2) and then turns one step toward the face's middle into the room
+  beside its corner column, so the corner column stays whole. The turn runs over the top of the
+  lancet behind the curtain wall, so the passage gets a solid floor there.</li>
+<li>Central storey windows (USER: "These should be two blocks high", pinned on
+  the tower front elevation): the two windows on each face of the 7 x 7
+  storey are 1 wide and 2 tall, y 36-37, in the same columns (x 4 and 6).
+  Nothing above them moves: the storey's top row (y 38) stays a solid lintel
+  under the merlons (y 39), and the tallest spire's foot sits inside on the
+  storey roof.</li>
+<li>Open windows (USER: "The whole tower shouldn't have deepslate blocks in
+  the windows. It looked dark just from shadows not deepslate." and
+  "Deepslate roof is fine."): every tinted glass block is gone. The lancets,
+  the quatrefoil, the plinth openings, the central storey's windows, the
+  central turrets' slits and the openings in the tallest spire's body are
+  open (air). The roofs, eaves and spires stay deepslate brick, and the
+  belfry and turret slits stay lit yellow glass. Nothing deepslate is left below the eaves (y 33); above them
+  the only deepslate that is not a roof is the dark 3 x 3 foot of the tallest
+  spire (y 39-40), kept as the picture shows it.</li>
+<li>What a window looks into: the lancets and the quatrefoil go through the
+  recess's 1-thick back into the tower room; the two middle plinth openings
+  into the room under the first floor; the central storey windows into the
+  storey. Each tower room has a solid 3 x 3 pier up the middle and a solid
+  column in each corner (ESTIMATE, the picture shows only the outside), so
+  the room is four window bays: a window shows the dim bay and the pier
+  behind it, never daylight through the tower or round its corner. The
+  central storey has the same pier. The outer plinth openings (x 2 and 8),
+  the central turrets' slits (2 deep) and the spire-body openings (1 deep)
+  end against solid stone.</li>
+<li>Curtain wall (USER: "These are inset arches in the original, not
+  buttresses", pinned on the curtain wall's bays in the comparison sheet):
+  the five projecting stepped buttresses are gone. The wall's front is a flat
+  face with four inset arched bays, recessed 1, 3 wide at a 4-block pitch;
+  the piers between them are the unrecessed face. The dark vertical strips in
+  the picture are read as each bay's shadowed right reveal (sun from the
+  right; the camera, left of the wall, sees the right reveals), and their
+  tops step sideways twice under the corbels, so each bay closes in a stepped
+  pointed head: 3 wide to y 12, then a one-row head at y 13 (USER: "Move the
+  arch upside down stairs up one. The top of the arch should be one block
+  not two blocks high."): an upside-down stone stair on each side (the
+  opening narrows half a block) and the middle cell open, a solid row at
+  y 14 under the corbels.</li>
+<li>Bay rhythm: 17 does not divide into 4-block bays. The picture puts the
+  last bay's right reveal against the right tower's side face and shows one
+  more dark strip a block wide against the left tower, so the bays sit at x
+  13-15, 17-19, 21-23 and 25-27 (piers x 12, 16, 20, 24) and the left-over
+  block (x 11) is a 1-wide inset of the same depth, flat-topped at y 12.</li>
+<li>Curtain wall slits: one centred in each bay (y 8-11), open 1 deep into
+  the bay's back and closed by the wall's back layer, so no daylight shows
+  through; the plain back of the wall has no bays or slits (the picture does
+  not show it).</li>
+<li>Foot of the curtain wall: the stone brick stairs in the picture start at
+  the foot of each reveal and step down and outward, with dark left sides
+  between the groups. They are built as both: a stepped sill in each bay
+  (a stair in the recess at y 5, then y 3 and y 1, one block further out
+  each) and a stepped plinth at each pier's foot standing one further out
+  (y 5, 3, 1 at 1, 2 and 3 out). Nothing climbs above y 6, so nothing reads
+  as a buttress; mossy and cracked bricks and leaves round them.</li>
+<li>Curtain wall top (USER: "This top looks like deepslate bricks, 2 block
+  pilars and one block bottom, in deepslate. Then one block stone brick, and
+  the supporting stairs. Your render has stairs, 3 stone blocks, then an
+  additional stone block for the pilar. So it's one block too big, and
+  should be split materials."): bottom up, the machicolation corbels (stone
+  brick stairs, y 15, unchanged), one row of stone bricks (y 16), then the
+  deepslate brick parapet: a continuous base row (y 17) with merlons on
+  every other block (y 18). "2 block pilars" is read as two blocks counting
+  the base row: that is what makes the old top one block too big, and the
+  picture shows the merlons only about 1.3 blocks over the deepslate row.
+  The top is one row lower (merlons y 18, were y 19). The walk floor sits
+  one lower too (surface y 17), so the base is a 1-high breastwork and the
+  merlons stand 2 above the walk; the towers' walk-level floors and the
+  doorways moved down with it (on the two tower faces over the walk, the
+  passage now turns over the top of the lancet beside it, on a solid floor,
+  so it has no side opening). The merlons keep the picture's 2-block
+  pitch (about 19-20 px), one at each end. If the merlons should stand 2
+  above the base, set <code>MERLON_H = 2</code> (the top goes back to y 19).</li>
+<li>How the openings read: the renders use the renderer's sky light (see
+  docs/tools/blockrender.md), Minecraft-style light that loses a level a
+  block away from open sky, so the backs of the openings and the rooms
+  behind them are shaded darker (<code>SKY</code>, <code>SKY_FULL</code>, <code>SKY_SPAN</code> in
+  <code>castle_renders.py</code>). The windows read dark grey rather than the near-black
+  of the evening picture; the sections, cutaway and plans keep the flat
+  shading.</li>
+<li>Interiors are simple: plank floors at the plinth top and the walk, the
+  belfry floor, a ladder up the pier in the left bay and a second ladder from
+  the belfry to the roof deck. The doorway onto the curtain walk goes through
+  the wall and turns beside the room's corner column into the front bay.</li>
+<li>Quatrefoil (USER: "The quatrefoil has stairs in the corners not blocks"):
+  the four stone cells beside its 1-wide arms are stone stairs in the wall
+  plane, tall back away from the opening (upside-down at the top, upright
+  at the bottom), so the opening steps 3, 2, 1 wide in half blocks. The open
+  quarter looks into the room, like the opening.</li>
+<li>Spires (USER: "The spire roofs don't have the double peaks it's just a
+  single peak" and "The spire roofs have more rounding. Not a square of
+  stairs but more circular"): every spire is one cone. Each row is a disc
+  (the cells within a radius of the spire's axis, so the square's corners
+  drop out); its edge cells are deepslate brick stairs facing inward, with
+  outer-corner stairs where the edge turns, and an edge cell the next row
+  covers is a full block, so the outline only steps in. The radii never grow
+  going up, so the earlier second flares are gone. The tallest spire keeps
+  its tip at y 53 and its stone body (y 41-45, as in the picture), with one
+  roof on top; the dark foot under the body (y 39-40) has lost its stair
+  flare. The row radii are estimates, tuned against the picture on the
+  close-up sheet.</li>
+<li>The lancets' pointed tops are simplified to square cells. The spire
+  finials are chains.</li>
+<li>The grass plot is in the renders only; the 3D exports hold the build alone.</li>
+<li>Side-by-side sheets against the reference (the whole castle, the tower,
+  and close-ups of the quatrefoil and the roof at one scale) are made by
+  <code>castle/compare_reference.py</code>, which is not a site scene because the
+  reference picture is not in the repo.</li>
+</ul>
+<h2 id="open-estimates">Open estimates<a class="headerlink" href="#open-estimates" title="Permanent link">¶</a></h2>
+<p>Everything except the tower width and the materials. The picture is a
+perspective view, so the most useful corrections would be: the tower depth
+(11, assumed square), the shaft height to the turrets (28), the spire tips
+(42, 48, 53), the curtain wall's height (merlons y 18) and set-back (2), its bay
+width and the stairs at its foot, and
+whether the arch's inner step is a real second recess.</p>
+<h2 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">¶</a></h2>
+<div class="mr-cards">
+<a class="mr-card" href="twin-tower-castle/">
+  <img src="twin-tower-castle/palespire_castle_iso.png" alt="" loading="lazy" class="no-lightbox">
+  <span class="mr-card__title">Twin-tower castle</span>
+  <span class="mr-card__summary">Two 11 x 11 gothic towers, 54 tall (corner pilasters, corbelled corner turrets, a central storey and nine spires each), joined by a 17-long crenellated curtain wall with four inset arched bays.</span>
+  <span class="mr-card__chips"><span class="mr-chip">3D viewer</span></span>
+</a>
+<a class="mr-card" href="tower/">
+  <img src="tower/palespire_tower_iso.png" alt="" loading="lazy" class="no-lightbox">
+  <span class="mr-card__title">Tower</span>
+  <span class="mr-card__summary">One palespire tower on its own, 11 x 11 at the base and 54 tall, to reuse elsewhere: the same on all four faces but for the corner slits, which open to the front and back.</span>
+  <span class="mr-card__chips"><span class="mr-chip">3D viewer</span></span>
+</a>
+</div>
+
+<hr>
+<p class="mr-provenance">Rendered from commit <code>3ec012d</code> · blockrender <code>1dfcca94b3af</code></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Renders and textures are drawn procedurally; no Minecraft assets are used.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/derekwinters/minecraft-render" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.code.annotate", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": false, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

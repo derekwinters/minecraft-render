@@ -1,0 +1,23 @@
+cliff_dock: placement
+
+World box: X -6..51, Y 59..79, Z -16..12  (size 58 x 21 x 29: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X -6  Y 59  Z -16
+Blocks: 12810 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X -6, Y 59, Z -16 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  cliff_dock_tile_0_0_0.nbt: corner X -6 Y 59 Z -16, size 48 x 21 x 29
+  cliff_dock_tile_1_0_0.nbt: corner X 42 Y 59 Z -16, size 10 x 21 x 29
+
+Files:
+  cliff_dock.litematic
+  cliff_dock_tile_0_0_0.nbt
+  cliff_dock_tile_1_0_0.nbt
+  cliff_dock_viewer.html

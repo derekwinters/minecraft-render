@@ -1,0 +1,33 @@
+apothecary: placement
+
+PLOT FRAME, NOT A WORLD SITE: no site is chosen for the apothecary yet. X and Z
+below count from the 16 x 16 plot's north-west corner; the shop door faces
+north (-Z). Y is world Y (walking level Y 93, pad Y 92; the sunken
+fire pit is the one block below the pad, at Y 91). In the world:
+  paste corner = plot corner X, Y 91, plot corner Z.
+
+World box: X 0..15, Y 91..110, Z 0..15  (size 16 x 20 x 16: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 0  Y 91  Z 0
+Blocks: 814 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 0, Y 91, Z 0 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  apothecary.nbt: corner X 0 Y 91 Z 0, size 16 x 20 x 16
+
+Not exported (no Minecraft block, or an entity):
+  item_frame (an entity, place it by hand): 4
+
+Notes:
+  cauldron with contents exported as water_cauldron (x6)
+
+Files:
+  apothecary.litematic
+  apothecary.nbt
+  apothecary_viewer.html

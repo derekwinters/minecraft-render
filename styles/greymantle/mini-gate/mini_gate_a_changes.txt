@@ -1,0 +1,60 @@
+Mini gate A: the east seam tower converted: the work on the wall as built, in world coordinates
+(ward 'v10_ward', style 'greymantle': anchor plot (2, 0) on chunk (167, -14), facing N, walking level Y 93 (DY +84))
+
+TAKE OUT (15 blocks; they are air afterwards)
+    2702   93   -193  dark_oak_door[facing=-x,half=lower,hinge=left]
+    2702   93   -192  dark_oak_door[facing=-x,half=lower,hinge=right]
+    2702   94   -193  dark_oak_door[facing=-x,half=upper,hinge=left]
+    2702   94   -192  dark_oak_door[facing=-x,half=upper,hinge=right]
+    2702   95   -193  deepslate_bricks
+    2702   95   -192  deepslate_bricks
+    2706   93   -192  ladder[wall=+x]
+    2706   94   -192  ladder[wall=+x]
+    2706   95   -192  ladder[wall=+x]
+    2707   93   -193  cobblestone
+    2707   93   -192  cobblestone
+    2707   94   -193  stone_bricks
+    2707   94   -192  mossy_stone_bricks
+    2707   95   -193  stone_bricks
+    2707   95   -192  cracked_stone_bricks
+
+PLACE (39 blocks: 8 into air, 31 replacing the block shown after "was")
+    2701   95   -194  torch[wall=+x]
+    2701   95   -191  torch[wall=+x]
+    2702   94   -194  deepslate_bricks   (was stone_bricks)
+    2702   94   -191  deepslate_bricks   (was stone_bricks)
+    2702   95   -194  deepslate_bricks   (was stone_bricks)
+    2702   95   -191  deepslate_bricks   (was cracked_stone_bricks)
+    2702   96   -194  deepslate_bricks   (was stone_bricks)
+    2702   96   -193  polished_diorite_stairs[facing=-z,half=top]   (was stone_bricks)
+    2702   96   -192  polished_diorite_stairs[facing=+z,half=top]   (was stone_bricks)
+    2702   96   -191  deepslate_bricks   (was mossy_stone_bricks)
+    2702   97   -194  deepslate_bricks   (was stone_bricks)
+    2702   97   -193  chiseled_stone_bricks   (was cracked_stone_bricks)
+    2702   97   -192  chiseled_stone_bricks   (was cracked_stone_bricks)
+    2702   97   -191  deepslate_bricks   (was stone_bricks)
+    2702   98   -193  deepslate_bricks   (was stone_bricks)
+    2702   98   -192  deepslate_bricks   (was stone_bricks)
+    2704   95   -192  torch[wall=+z]
+    2705   93   -193  spruce_fence_gate[facing=+x]
+    2705   93   -192  spruce_fence_gate[facing=+x]
+    2706   96   -193  iron_bars
+    2706   96   -192  iron_bars   (was ladder[wall=+x])
+    2706   97   -192  stone_bricks   (was ladder[wall=+x])
+    2706   98   -192  stone_bricks   (was ladder[wall=+x])
+    2707   94   -194  deepslate_bricks   (was stone_bricks)
+    2707   94   -191  deepslate_bricks   (was cracked_stone_bricks)
+    2707   95   -194  deepslate_bricks   (was cracked_stone_bricks)
+    2707   95   -191  deepslate_bricks   (was mossy_stone_bricks)
+    2707   96   -194  deepslate_bricks   (was stone_bricks)
+    2707   96   -193  polished_diorite_stairs[facing=-z,half=top]   (was cracked_stone_bricks)
+    2707   96   -192  polished_diorite_stairs[facing=+z,half=top]   (was mossy_stone_bricks)
+    2707   96   -191  deepslate_bricks   (was cracked_stone_bricks)
+    2707   97   -194  deepslate_bricks   (was stone_bricks)
+    2707   97   -193  chiseled_stone_bricks   (was cracked_stone_bricks)
+    2707   97   -192  chiseled_stone_bricks   (was stone_bricks)
+    2707   97   -191  deepslate_bricks   (was cracked_stone_bricks)
+    2707   98   -193  deepslate_bricks   (was stone_bricks)
+    2707   98   -192  deepslate_bricks   (was stone_bricks)
+    2708   95   -194  torch[wall=-x]
+    2708   95   -191  torch[wall=-x]

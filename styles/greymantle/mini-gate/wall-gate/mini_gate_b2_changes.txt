@@ -1,0 +1,121 @@
+Mini gate B2: wall gate: the work on the wall as built, in world coordinates
+(ward 'v10_ward', style 'greymantle': anchor plot (2, 0) on chunk (167, -14), facing N, walking level Y 93 (DY +84))
+
+TAKE OUT (62 blocks; they are air afterwards)
+    2702   93   -210  stone_bricks
+    2702   93   -209  stone_bricks
+    2702   93   -208  stone_bricks
+    2702   93   -207  cracked_stone_bricks
+    2702   94   -210  cracked_stone_bricks
+    2702   94   -209  stone_bricks
+    2702   94   -208  stone_bricks
+    2702   94   -207  cracked_stone_bricks
+    2702   95   -210  cracked_stone_bricks
+    2702   95   -209  cracked_stone_bricks
+    2702   95   -208  stone_bricks
+    2702   95   -207  mossy_stone_bricks
+    2703   94   -210  stone_bricks
+    2703   94   -209  stone_bricks
+    2703   94   -208  stone_bricks
+    2703   94   -207  stone_bricks
+    2703   95   -210  mossy_stone_bricks
+    2703   95   -209  stone_bricks
+    2703   95   -208  stone_bricks
+    2703   95   -207  cracked_stone_bricks
+    2703   96   -210  stone_bricks
+    2703   96   -209  cracked_stone_bricks
+    2703   96   -208  stone_bricks
+    2703   96   -207  stone_bricks
+    2704   93   -210  mossy_stone_bricks
+    2704   93   -209  cracked_stone_bricks
+    2704   93   -208  stone_bricks
+    2704   93   -207  cracked_stone_bricks
+    2704   94   -210  stone_bricks
+    2704   94   -209  stone_bricks
+    2704   94   -208  mossy_stone_bricks
+    2704   94   -207  stone_bricks
+    2704   95   -210  stone_bricks
+    2704   95   -209  cracked_stone_bricks
+    2704   95   -208  mossy_stone_bricks
+    2704   95   -207  stone_bricks
+    2705   93   -210  cobblestone
+    2705   93   -209  cobblestone
+    2705   93   -208  cobblestone
+    2705   93   -207  cobblestone
+    2705   94   -210  cracked_stone_bricks
+    2705   94   -209  stone_bricks
+    2705   94   -208  stone_bricks
+    2705   94   -207  stone_bricks
+    2705   95   -210  cracked_stone_bricks
+    2705   95   -209  mossy_stone_bricks
+    2705   95   -208  mossy_stone_bricks
+    2705   95   -207  stone_bricks
+    2706   93   -210  cobblestone
+    2706   93   -209  cobblestone
+    2706   93   -208  cobblestone
+    2706   93   -207  cobblestone
+    2706   94   -210  cobblestone_stairs[facing=-x]
+    2706   94   -209  cobblestone_stairs[facing=-x]
+    2706   94   -208  mossy_stone_bricks
+    2706   94   -207  cobblestone_stairs[facing=-x]
+    2706   95   -208  cracked_stone_bricks
+    2706   96   -208  stone_bricks
+    2706   97   -210  stone_brick_stairs[facing=-x,half=top]
+    2706   97   -208  stone_bricks
+    2707   93   -208  cobblestone
+    2707   94   -208  stone_brick_stairs[facing=-x]
+
+PLACE (53 blocks: 4 into air, 49 replacing the block shown after "was")
+    2701   95   -211  torch[wall=+x]
+    2701   95   -206  torch[wall=+x]
+    2702   94   -211  polished_diorite   (was stone_bricks)
+    2702   94   -206  polished_diorite   (was stone_bricks)
+    2702   95   -211  polished_diorite   (was stone_bricks)
+    2702   95   -206  polished_diorite   (was mossy_stone_bricks)
+    2702   96   -211  polished_diorite   (was stone_bricks)
+    2702   96   -210  deepslate_brick_stairs[facing=-z,half=top]   (was stone_bricks)
+    2702   96   -209  iron_bars   (was stone_bricks)
+    2702   96   -208  iron_bars   (was stone_bricks)
+    2702   96   -207  deepslate_brick_stairs[facing=+z,half=top]   (was mossy_stone_bricks)
+    2702   96   -206  polished_diorite   (was stone_bricks)
+    2702   97   -211  polished_diorite   (was stone_bricks)
+    2702   97   -210  polished_diorite   (was mossy_stone_bricks)
+    2702   97   -209  chiseled_stone_bricks   (was stone_bricks)
+    2702   97   -208  chiseled_stone_bricks   (was cracked_stone_bricks)
+    2702   97   -207  polished_diorite   (was stone_bricks)
+    2702   97   -206  polished_diorite   (was stone_bricks)
+    2702   98   -209  polished_diorite   (was cracked_stone_bricks)
+    2702   98   -208  polished_diorite   (was stone_bricks)
+    2703   93   -210  spruce_fence_gate[facing=+x]   (was mossy_stone_bricks)
+    2703   93   -209  spruce_fence_gate[facing=+x]   (was cracked_stone_bricks)
+    2703   93   -208  spruce_fence_gate[facing=+x]   (was stone_bricks)
+    2703   93   -207  spruce_fence_gate[facing=+x]   (was cracked_stone_bricks)
+    2704   96   -210  iron_bars   (was cracked_stone_bricks)
+    2704   96   -209  iron_bars   (was stone_bricks)
+    2704   96   -208  iron_bars   (was stone_bricks)
+    2704   96   -207  iron_bars   (was stone_bricks)
+    2705   94   -211  polished_diorite   (was stone_bricks)
+    2705   94   -206  polished_diorite   (was stone_bricks)
+    2705   95   -211  polished_diorite   (was mossy_stone_bricks)
+    2705   95   -206  polished_diorite   (was stone_bricks)
+    2705   96   -211  polished_diorite   (was cracked_stone_bricks)
+    2705   96   -210  deepslate_brick_stairs[facing=-z,half=top]   (was stone_bricks)
+    2705   96   -209  iron_bars   (was cracked_stone_bricks)
+    2705   96   -208  iron_bars   (was stone_bricks)
+    2705   96   -207  deepslate_brick_stairs[facing=+z,half=top]   (was cracked_stone_bricks)
+    2705   96   -206  polished_diorite   (was stone_bricks)
+    2705   97   -211  polished_diorite   (was stone_bricks)
+    2705   97   -210  polished_diorite   (was stone_bricks)
+    2705   97   -209  chiseled_stone_bricks   (was stone_bricks)
+    2705   97   -208  chiseled_stone_bricks   (was cracked_stone_bricks)
+    2705   97   -207  polished_diorite   (was cracked_stone_bricks)
+    2705   97   -206  polished_diorite   (was cracked_stone_bricks)
+    2705   98   -209  polished_diorite   (was cracked_stone_bricks)
+    2705   98   -208  polished_diorite   (was cracked_stone_bricks)
+    2706   92   -210  gravel   (was cobblestone)
+    2706   92   -209  gravel   (was cobblestone)
+    2706   92   -208  gravel   (was cobblestone)
+    2706   92   -207  gravel   (was cobblestone)
+    2706   95   -211  torch[wall=-x]
+    2706   95   -206  torch[wall=-x]
+    2707   92   -208  gravel   (was cobblestone)

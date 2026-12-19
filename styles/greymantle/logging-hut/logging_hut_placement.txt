@@ -1,0 +1,37 @@
+logging_hut: placement
+
+MODULE FRAME, NOT A WORLD SITE: this building is a standalone 16 x 16 plot
+module; it is not in ward 1 and has no world site set. X and Z below count from
+the plot's north-west corner; Y is world Y (ground Y 93, pad Y 92). In the world:
+  paste corner = plot corner X, pad Y - 8 (Y 84), plot corner Z.
+
+World box: X 0..15, Y 84..104, Z 0..15  (size 16 x 21 x 16: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 0  Y 84  Z 0
+Blocks: 2242 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 0, Y 84, Z 0 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  logging_hut.nbt: corner X 0 Y 84 Z 0, size 16 x 21 x 16
+
+Not exported (no Minecraft block, or an entity):
+  armor_stand (an entity, place it by hand): 1
+  chopping_block (no vanilla block): 2
+  copper_golem (an entity, place it by hand): 7
+  item_frame (an entity, place it by hand): 71
+
+Notes:
+  cauldron with contents exported as water_cauldron (x1)
+
+Files:
+  logging_hut.litematic
+  logging_hut.nbt
+  logging_hut_viewer.html
+  logging_hut.obj
+  logging_hut.mtl
