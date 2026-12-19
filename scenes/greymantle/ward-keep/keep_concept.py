@@ -26,8 +26,8 @@ or stairs yet.
 Materials: the modular castle's ward stone style ('greymantle', light
 colourway: stone bricks weathered with cracked and mossy ones, cobblestone
 base, polished diorite accent, deepslate brick second accent, deepslate tile
-roof), through castlekit's Style, Roles, Canvas and parts, as the ward stone
-bridge does. Nothing in the castle folder changes.
+roof), through castlekit's Style, Roles, Canvas and parts. Nothing in the
+castle folder changes.
 
 Frame (the repo's): x left -> right across the front, y up, z into the build,
 z = 0 the plot's front edge (negative z is outside the plot). The plot is

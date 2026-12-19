@@ -149,12 +149,11 @@ files (where it has them) in its own frame:
   plain arched passage through the curtain, both 4 wide (the gatehouse's
   width). An alternative to the recorded push-out growth (`catalog.md`), with
   a context render of ward 1 and a staked 2 x 4-plot ward 2.
-- **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
-  the stone arch bridge (`stone-arch/`, the same stone palette with its own
-  role table) and the timber covered bridge (`timber/`, spruce and dark oak
-  from the farmhouse cottage and logging hut, on stone abutments). Each is
-  one module with a short and a long span; deck, parapet and terrain options
-  are its variants.
+- **Bridges** (`bridges/`, concepts): the stone arch bridge (`stone-arch/`,
+  the castle's stone palette with its own role table) and the timber covered
+  bridge (`timber/`, spruce and dark oak from the farmhouse cottage and
+  logging hut, on stone abutments). Each is one module with a short and a
+  long span; deck, parapet and terrain options are its variants.
 
 Each of these folders keeps its own builder ("kit") code and README, which is
 the module page's notes. The farmhouse cottage's own renders and 3D files use
