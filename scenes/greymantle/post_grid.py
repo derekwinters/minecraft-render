@@ -1,42 +1,52 @@
-"""Greymantle post grid: the shared post language of the ward stone bridge's matched
-parapet (bridges/ward-stone, parapet='posts') and the path's matched edging (path/,
-edging 'matched', option G).
+"""Greymantle post grid: the shared post rule of the ward stone bridge (bridges/ward-stone,
+build(..., grid=True)) and the path's bridge-matched edging (path/, edging 'matched',
+option G).
 
 USER (Derek, Dec 2026): "I want to make a bridge and path that have the same style. I
 also want the posts on the bridge to align on the divisible by 5 coordinates and the
 lights to be on posts divisible by 10 coordinates. I don't want fences on the side of
 the path because we couldn't jump over it. But we could use a similar material like
 stone at ground level to keep the pattern and style consistent."
+USER (Derek): "The old bridge design was approved": the grid is added to the approved
+crenellated bridge; it does not replace it.
 
 The rule, in world (in-game) coordinates, measured along the direction of travel (x on
 a run heading east-west or at 45 degrees, z on a run heading north-south):
 
-- every line ending in 0 or 5 (POST_EVERY): a post on the bridge, a flush mark of the
-  post block in the path's border (ground level, nothing raised);
-- every line ending in 0 (LIGHT_EVERY): a lantern on that post. On the path the lantern
-  post stands just off the path; on the bridge the post is in the parapet. One side
-  per line, by the tens digit (light_side), as the path's posts already alternate, so
-  the lights zig-zag the same way across the bridge and along the path.
+- every line ending in 0 or 5 (POST_EVERY): a post in the bridge's parapet line on both
+  faces, and a flush MARK block in the path's border (ground level, nothing raised);
+- every line ending in 0 (LIGHT_EVERY): a lantern on the post. On the bridge one face
+  per line, on the path the lantern post stands just off the path; the side alternates
+  by the tens digit (light_side), the path's own rule, so the lights zig-zag the same
+  way along the path and across the bridge.
 
-The post is the same everywhere: POST_H blocks of POST (deepslate bricks), then either a
-CAP (a polished diorite slab, the bridge parapet's coping) or, on a light line, the
-LIGHT_SEAT (polished diorite) with a lantern on it.
+The post is the approved bridge's bank-end gatepost (GATEPOST: cobblestone, stone
+bricks, polished diorite; END_POST_H = 3 in bridge.py), with a lantern on top on a light
+line. The path's 5-line mark is the gatepost's diorite.
+
+The rejected design (a deepslate-brick post in a low wall; the bridge option
+parapet='deepslate_posts') keeps its post here as DEEPSLATE_*.
 
 Sources: USER = stated by Derek; ESTIMATE = a proposal of this design.
 """
 
 POST_EVERY = 5               # USER: posts on world coordinates divisible by 5
 LIGHT_EVERY = 10             # USER: lights on the posts divisible by 10
-POST = 'deepslate_bricks'    # ESTIMATE: the post shaft: the style's second accent, dark
-                             # against the stone-brick parapet and the path's stone
-POST_H = 2                   # ESTIMATE: shaft blocks above the walking level
-CAP = 'polished_diorite_slab'  # ESTIMATE: a plain post's cap: the parapet's coping slab
-LIGHT_SEAT = 'polished_diorite'  # ESTIMATE: under the lantern on a light post
-LIGHT = 'lantern'            # the path's and the bridge's light
-MARK = POST                  # ESTIMATE: the flush ground mark on the path's 5-lines:
-                             # the post block, laid in the path's border
-BORDER = 'polished_andesite'  # ESTIMATE: the path's flush border rows: the bridge deck's
+GATEPOST = ('cobblestone', 'stone_bricks', 'polished_diorite')
+                             # the approved bank-end gatepost, bottom to top (bridge.py roles
+                             # base, wall, accent_a; END_POST_H = 3)
+GATEPOST_H = len(GATEPOST)   # COUNT: 3, the lantern sits at walking level + 3
+LIGHT = 'lantern'            # the gatepost's light, the path's and the bridge's
+MARK = 'polished_diorite'    # ESTIMATE: the flush ground mark on the path's 5-lines: the
+                             # gatepost's cap block and the bridge's accent (arch ring, coping)
+BORDER = 'polished_andesite'  # ESTIMATE: the path's flush border rows: the approved deck's
                               # kerb block, so the kerb runs on off the bridge
+
+# The rejected deepslate post (bridge option parapet='deepslate_posts' only).
+DEEPSLATE_POST = 'deepslate_bricks'      # ESTIMATE (option): the post shaft
+DEEPSLATE_POST_H = 2                     # ESTIMATE (option): shaft blocks
+DEEPSLATE_CAP = 'polished_diorite_slab'  # ESTIMATE (option): a plain post's cap
+DEEPSLATE_LIGHT_SEAT = 'polished_diorite'  # ESTIMATE (option): under the lantern
 
 
 def on_post_line(v):
@@ -56,22 +66,35 @@ def light_side(v):
 
 
 def stack(lit):
-    """The post's blocks from the walking level up: [(dy, block, props), ...]."""
-    out = [(dy, POST, {}) for dy in range(POST_H)]
+    """The gatepost's blocks from the walking level up: [(dy, block, props), ...]."""
+    out = [(dy, b, {}) for dy, b in enumerate(GATEPOST)]
     if lit:
-        out += [(POST_H, LIGHT_SEAT, {}), (POST_H + 1, LIGHT, {})]
-    else:
-        out += [(POST_H, CAP, {'half': 'bottom'})]
+        out.append((GATEPOST_H, LIGHT, {}))
     return out
 
 
 def put_post(put, x, y, z, lit):
-    """Build one post standing on walking level y at (x, z) with put(x, y, z, block,
+    """Build one gatepost standing on walking level y at (x, z) with put(x, y, z, block,
     **props) (World.put, or Canvas.put_block)."""
     for dy, b, props in stack(lit):
         put(x, y + dy, z, b, **props)
 
 
 def lantern_y(y):
-    """The lantern's y on a light post standing on walking level y."""
-    return y + POST_H + 1
+    """The lantern's y on a gatepost standing on walking level y."""
+    return y + GATEPOST_H
+
+
+def deepslate_stack(lit):
+    """The rejected deepslate post's blocks from the walking level up (option only)."""
+    out = [(dy, DEEPSLATE_POST, {}) for dy in range(DEEPSLATE_POST_H)]
+    if lit:
+        out += [(DEEPSLATE_POST_H, DEEPSLATE_LIGHT_SEAT, {}), (DEEPSLATE_POST_H + 1, LIGHT, {})]
+    else:
+        out += [(DEEPSLATE_POST_H, DEEPSLATE_CAP, {'half': 'bottom'})]
+    return out
+
+
+def put_deepslate_post(put, x, y, z, lit):
+    for dy, b, props in deepslate_stack(lit):
+        put(x, y + dy, z, b, **props)
