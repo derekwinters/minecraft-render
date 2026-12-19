@@ -17,9 +17,10 @@ Renders (out/):
   path_finished_landing.png                     close-ups of the finished stage
   path_finished_crossing.png
   path_finished_tee.png
-  path_finished_options.png                     stage 3 edging A or B, 3 or 5 wide
+  path_finished_options.png                     stage 3 edging A, B or G, 3 or 5 wide
   path_finished_landing_5wide.png               the landing for a 5-wide path
   path_finished_taper_5wide.png                 a 5-wide path narrowing to a 3-wide bridge
+  path_finished_matched_iso.png                 the showcase with edging G (bridge-matched)
 Sheet tiles go to out/_path/ (scratch, not renders). The kit (rules, stages) is
 path_kit.py; README.md explains it for building in game.
 
@@ -32,6 +33,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import path_kit as K                                      # noqa: E402
+import post_grid as G                                     # noqa: E402  (via path_kit)
 from PIL import Image, ImageDraw                          # noqa: E402
 from blockrender import World, render, iso, ortho, L, Style  # noqa: E402
 from blockrender.render import font                       # noqa: E402
@@ -387,7 +389,7 @@ def edging_compare():
                           f'{E["letter"]}. {E["title"]}', clip=EDGE_CLIP, note=E['blocks'], scale=EDGE_SCALE))
     rows = [tiles[:4], tiles[4:]]
     sheet(rows, f'{OUT}/path_edging_compare.png', 'Stage 3 edging options on the same stretch',
-          f'A straight, a 4-way crossing and the 45° curve. The path is {K.WIDTH} wide in every option and the lantern posts do not change.\n'
+          f'A straight, a 4-way crossing and the 45° curve. The path is {K.WIDTH} wide in every option; the lantern posts are the same in 0 to F (G keeps only the 10-line posts, in the bridge\'s post).\n'
           "Choose one with build(..., edging='<name>') in path_kit.py: " + ', '.join(f"{E['letter']} '{k}'" for k, E in K.EDGINGS.items()) + '.')
 
 
@@ -427,7 +429,7 @@ OPT_CLIP = {'x': (-5, 23), 'z': (-6, 20)}   # view only: the curve, the east run
                                             # and x 20, the main run over z 10, the crossing
 OPT_SCALE = 30                              # view only: px per block, option tiles
 OPT_YAW = 25                                # view only
-OPTIONS = [('none', 3), ('border', 3), ('none', 5), ('border', 5)]
+OPTIONS = [('none', 3), ('border', 3), ('matched', 3), ('none', 5), ('border', 5), ('matched', 5)]
 
 
 def mark_lines(w, clip, walk):
@@ -458,10 +460,10 @@ def finished_options():
         tiles.append(tile(w, iso('front-left', yaw=OPT_YAW), f'{TILES}/opt_{key}_{width}.png',
                           f'{E["letter"]}. {E["title"]}, {width} wide', clip=OPT_CLIP, labels=labs,
                           scale=OPT_SCALE, note=E['blocks']))
-    sheet([tiles[:2], tiles[2:]], f'{OUT}/path_finished_options.png',
-          'Stage 3: A or B, 3 or 5 wide, posts on the 10-lines',
+    sheet([tiles[:3], tiles[3:]], f'{OUT}/path_finished_options.png',
+          'Stage 3: A, B or G, 3 or 5 wide, posts on the 10-lines',
           'A lantern post where the path crosses a world line ending in 0 (dashed white: x = 0, 10, 20 and z = 0, 10): x for east-west and 45° runs, z for north-south runs.\n'
-          'Even tens on the -z / -x side, odd tens on the +z / +x side. None within reach of a junction, whose corner posts light it. The surface is a fixed per-block mix.')
+          'Even tens on the -z / -x side, odd tens on the +z / +x side. A and B: none within reach of a junction, whose corner posts light it. G: the 10-line posts only, and a deepslate brick in the border on every 5-line.')
 
 
 LANDING5_CLIP = {'x': (GATE_X0 - 4, GATE_X0 + STAIR_W + 4), 'z': (LANDING_Z0 - 6, STAIR_Z0 + 2)}
@@ -506,6 +508,31 @@ def taper_5wide():
            note='5 to 3 is symmetric: the outer row each side stops 2 blocks short of the deck (shown with edging B)')
 
 
+MATCHED_CLIP = {'x': (-4, 41), 'z': (-9, 10)}   # view only: the curve, the east run over
+                                              # the mound to the bridge head
+MATCHED_SCALE = 34                            # view only: px per block
+
+
+def matched_view():
+    """The showcase with edging G, the bridge-matched border (post_grid.py)."""
+    w, lay, info = build('finished', edging='matched')
+    r = RUN_Z
+    labs = [
+        L('Flush border: polished andesite (the bridge deck\'s kerb)', P(33, r - K.HALF), 'right'),
+        L('Deepslate brick in the border on x = 35 (every 5-line)', P(35, r + K.HALF), 'right'),
+        L('Lantern post on x = 30: odd tens, +z side', P(30, r + K.HALF + 1, G.POST_H + 1.5), 'right'),
+        L('x = 20: even tens, -z side', P(20, r - K.HALF - 1, G.POST_H + 1.5), 'right'),
+        L('On the 45° run the marks follow x too', P(5, 1), 'left'),
+        L('North-south run: marks and posts on z = ..0 and ..5', P(PATH_X + K.HALF, 5), 'left'),
+        L('Nothing raised beside the path but the lantern posts', P(PATH_X - K.HALF - 1, 8), 'left'),
+    ]
+    render(w, iso('front-left', yaw=SHOW_YAW), f'{OUT}/path_finished_matched_iso.png', labels=labs,
+           clip=MATCHED_CLIP, scale=MATCHED_SCALE, style=st(),
+           title='Greymantle path, stage 3 with edging G: matched to the bridge',
+           note='The bridge\'s post grid at ground level: a post-block mark on every world line ending in 0 or 5, '
+                'a lantern post on every line ending in 0 (alternating sides by the tens digit); no landing or junction posts.')
+
+
 def main():
     worlds, infos = {}, {}
     for s in STAGE_NAMES:
@@ -520,6 +547,7 @@ def main():
     finished_options()
     landing_5wide()
     taper_5wide()
+    matched_view()
 
 
 if __name__ == '__main__':

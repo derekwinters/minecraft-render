@@ -16,7 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, '..', '..', '..')))
 
-import path as S          # noqa: E402
+import path as S
+import post_grid as G      # noqa: E402
 import path_kit as K      # noqa: E402
 
 
@@ -255,13 +256,15 @@ class Edgings(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.built = {k: S.build('finished', edging=k) for k in K.EDGINGS}
-        cls.built5 = {k: S.build('finished', edging=k, width=5) for k in ('slab', 'none', 'border')}
+        cls.built5 = {k: S.build('finished', edging=k, width=5)
+                      for k in ('slab', 'none', 'border', 'matched')}
 
     def test_path_cells_identical_five_wide(self):
         ref = self.built5['slab'][2]
         for k, (w, _, info) in self.built5.items():
             self.assertEqual(set(info['cells']) | info['pad'], set(ref['cells']) | ref['pad'], k)
-            self.assertEqual(info['posts'], ref['posts'], k)
+            if K.EDGINGS[k].get('posts') != 'grid':
+                self.assertEqual(info['posts'], ref['posts'], k)
         # the same cells as the 3-wide path is not expected; the same at each width is
         ref3 = self.built['slab'][2]
         self.assertTrue(set(ref3['cells']) < set(ref['cells']) | ref['pad'])
@@ -281,7 +284,8 @@ class Edgings(unittest.TestCase):
         walk0 = set(ref['cells']) | ref['pad']
         for k, (w, _, info) in self.built.items():
             self.assertEqual(set(info['cells']) | info['pad'], walk0, k)
-            self.assertEqual(info['posts'], ref['posts'], k)
+            if K.EDGINGS[k].get('posts') != 'grid':   # G: the 10-line posts only
+                self.assertEqual(info['posts'], ref['posts'], k)
             for (x, z) in walk0:
                 h = S.height(x, z)
                 b = w.get(x, h - 1, z)
@@ -317,6 +321,71 @@ class Edgings(unittest.TestCase):
             for pos, b in w.items():
                 self.assertIsNotNone(m.state(pos), (k, pos, b.name))
             self.assertFalse(m.unmapped, k)
+
+
+class Matched(unittest.TestCase):
+    """Edging G (USER): the bridge's post grid at ground level. A post-block mark in the
+    flush border on every world line ending in 0 or 5, lantern posts only on the lines
+    ending in 0, and nothing above the walking level beside the path but those posts."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.built = {wd: S.build('finished', edging='matched', width=wd) for wd in K.WIDTHS}
+
+    def test_marks_on_fives(self):
+        for wd, (w, lay, info) in self.built.items():
+            self.assertGreaterEqual(len(info['marks']), 20, wd)
+            self.assertTrue(info['marks'] <= info['border'], wd)
+            for (x, z) in info['marks']:
+                self.assertTrue(x % 5 == 0 or z % 5 == 0, (wd, x, z))
+                self.assertEqual(w.get(x, S.height(x, z) - 1, z).name, G.MARK)
+            # every other border cell is the plain border block (or a junction centre)
+            for c in info['border'] - info['marks']:
+                self.assertIn(info['surface'][c], (G.BORDER, 'chiseled_stone_bricks'), (wd, c))
+
+    def test_marks_on_every_five_of_a_straight(self):
+        w, lay, info = self.built[3]
+        r = S.RUN_Z                                   # the east run, x 26..38 straight
+        for x in range(26, 39):
+            for z in (r - 1, r + 1):
+                self.assertEqual((x, z) in info['marks'], x % 5 == 0, (x, z))
+
+    def test_lanterns_only_on_tens(self):
+        for wd, (w, lay, info) in self.built.items():
+            self.assertGreaterEqual(len(info['posts']), 6, wd)
+            for (x, z) in info['posts']:
+                self.assertTrue(x % 10 == 0 or z % 10 == 0, (wd, x, z))
+            lanterns = [p for p, b in w.items() if b.name == 'lantern']
+            self.assertEqual(len(lanterns), len(info['posts']), wd)
+            for (x, y, z) in lanterns:
+                self.assertIn((x, z), info['posts'])
+                self.assertEqual(y, G.lantern_y(S.height(x, z)))
+
+    def test_posts_are_the_bridge_post(self):
+        w, lay, info = self.built[3]
+        for (x, z) in info['posts']:
+            h = S.height(x, z)
+            got = [(dy, w.get(x, h + dy, z).name) for dy in range(G.POST_H + 2)]
+            self.assertEqual(got, [(dy, b) for dy, b, _ in G.stack(True)])
+
+    def test_post_sides_alternate(self):
+        w, lay, info = self.built[3]
+        r = S.RUN_Z
+        self.assertIn((10, r + 2), info['posts'])     # x 10: odd tens, +z side
+        self.assertIn((20, r - 2), info['posts'])     # x 20: even tens, -z side
+
+    def test_nothing_raised_beside_path(self):
+        for wd, (w, lay, info) in self.built.items():
+            walk = set(info['cells']) | info['pad']
+            self.assertFalse(info['curbs'], wd)       # nothing laid outside the path
+            for (x, z) in lay.curb_cells() - info['posts']:
+                h = S.height(x, z)
+                for y in range(h, h + 4):
+                    self.assertIsNone(w.get(x, y, z), (wd, x, y, z))
+            for (x, z) in walk:                       # flush: only the climbs' stairs
+                top = w.get(x, S.height(x, z), z)
+                if (x, z) not in info['risers']:
+                    self.assertIsNone(top, (wd, x, z))
 
 
 if __name__ == '__main__':

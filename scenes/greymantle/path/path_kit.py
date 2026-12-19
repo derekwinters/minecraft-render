@@ -31,7 +31,12 @@ The kit knows no scene layout; path.py lays out the showcase and renders it.
 from __future__ import annotations
 
 import math
+import os
+import sys
 from dataclasses import dataclass, field
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import post_grid as G                                     # noqa: E402  (scenes/greymantle)
 
 # ------------------------------------------------------------------ dimensions
 WIDTH = 3            # USER: "3 is good for the path, it is also what the bridge width is"
@@ -133,7 +138,8 @@ STAGES = {
 # ------------------------------------------------------------------ edgings
 # How the finished path's edge is treated, swappable: build(..., edging='kerb'). Every
 # option keeps the walking width exactly the path's width and leaves the light posts as
-# they are. 'kind' says where it goes:
+# they are (except G, posts='grid': the 10-line posts only, in the bridge's post).
+# 'kind' says where it goes:
 #   curb     a block on every cell just outside the path (on the grass, at walking level)
 #   border   the path's own outer rows in another mix, flush (nothing outside)
 #   shoulder the ground's top block just outside the path swapped, flush
@@ -165,6 +171,18 @@ EDGINGS = {
         letter='F', title='Planted verge', kind='verge', block='azalea',
         every=3, flowers=('poppy', 'dandelion', 'cornflower'),
         blocks='azalea bushes every 3 blocks, flowers between'),
+    # USER: "I don't want fences on the side of the path because we couldn't jump over
+    # it. But we could use a similar material like stone at ground level to keep the
+    # pattern and style consistent." The bridge's post grid (post_grid.py) at ground
+    # level: the border rows are the bridge deck's kerb block, a post block is inlaid in
+    # the border on every world line ending in 0 or 5 (along the run, as the light
+    # posts), and the lantern posts are the bridge's own post (deepslate bricks, diorite,
+    # lantern), on the 10-lines only: no landing or junction posts.
+    'matched': dict(
+        letter='G', title='Bridge-matched border', kind='border', mix=[(G.BORDER, 1.0)],
+        pad_border='border', mark=G.MARK, mark_every=G.POST_EVERY, posts='grid',
+        blocks='flush polished andesite border, a deepslate brick on every 5-line; '
+               'the bridge\'s lantern post on the 10-lines'),
 }
 EDGE_SALT = 11       # view only: hash salt for the kerb's mossy mix
 
@@ -266,6 +284,14 @@ class Path:
         self.steps = steps(self.cells)
         self.corners = [tuple(c) for c in self.waypoints[1:-1]]
         self.half = self.width // 2
+        # the axis each centreline cell is measured along for the post rule: 0 (x) on a
+        # run heading east-west or at 45 degrees, 1 (z) heading north-south
+        self.axes = []
+        for a, b in zip(self.waypoints, self.waypoints[1:]):
+            ax = 0 if abs(b[0] - a[0]) >= abs(b[1] - a[1]) else 1
+            if not self.axes:
+                self.axes.append(ax)
+            self.axes += [ax] * len(_line(tuple(a), tuple(b)))
 
     def brushed(self):
         return brush(self.cells, self.corners, self.half, self.narrow_end,
@@ -356,18 +382,22 @@ class Layout:
                         out.append((c, axis))
         return out
 
-    def post_cells(self):
+    def post_cells(self, grid_only=False):
         """Line posts on the world's 10-lines (see post_lines; one side by the tens digit,
         or a pair with POST_PAIRS), away from junctions and other posts, plus the
-        junctions' corner posts and the landing's posts."""
+        junctions' corner posts and the landing's posts. grid_only: the 10-line posts
+        alone (edging G): no landing or junction posts, and none skipped near a
+        junction."""
         curbs = self.curb_cells()
         walk = set(self.path_cells()) | self.pad_cells()
-        posts = set(self.pad_posts)
-        for jc, kind in self.junctions.items():
-            posts |= set(self.junction_posts(jc, kind))
+        posts = set()
+        if not grid_only:
+            posts |= set(self.pad_posts)
+            for jc, kind in self.junctions.items():
+                posts |= set(self.junction_posts(jc, kind))
         clear = self.half + 2
         for c, axis in self.post_lines():
-            if any(_cheb(c, j) <= clear for j in self.junctions):
+            if not grid_only and any(_cheb(c, j) <= clear for j in self.junctions):
                 continue
             tens = (c[axis] // POST_EVERY) % 2
             sides = (-1, 1) if POST_PAIRS else ((-1,) if tens == 0 else (1,))
@@ -432,10 +462,15 @@ def build(w, layout, stage, height, roles=None, edging=None):
     if layout.pad:
         x0, x1, z0, z1 = layout.pad
         pad_mid = ({(x0 + x1) // 2, (x0 + x1 + 1) // 2}, (z0 + z1) // 2)
+    marks = set()
+    if E.get('mark'):
+        marks = mark_cells(layout, border, E['mark_every'])
 
     def surface(x, z):
         if R['junction_centre'] and (x, z) in layout.junctions:
             return R['junction_centre']
+        if (x, z) in marks:
+            return E['mark']
         if (x, z) in border:
             return pick(E['mix'], x, z)
         if (x, z) in pad:
@@ -462,14 +497,37 @@ def build(w, layout, stage, height, roles=None, edging=None):
             w.put(x, h, z, b, facing=FACING[d], half='bottom')
         else:
             w.put(x, h, z, b, half='bottom')
-    posts = layout.post_cells() if R['post'] else set()
+    grid = E.get('posts') == 'grid'
+    posts = layout.post_cells(grid_only=grid) if R['post'] else set()
     edge = _edging(w, E, outside - posts, walk, height)
     for (x, z) in sorted(posts):
         h = height(x, z)
-        w.fill(x, h, z, x, h + POST_H - 1, z, R['post'])
-        w.put(x, h + POST_H, z, R['light'])
+        if grid:                                  # the bridge's post (post_grid.py)
+            G.put_post(w.put, x, h, z, lit=True)
+        else:
+            w.fill(x, h, z, x, h + POST_H - 1, z, R['post'])
+            w.put(x, h + POST_H, z, R['light'])
     return dict(cells=cells, centre=layout.centre_cells(), pad=pad, risers=rise,
-                posts=posts, curbs=edge, border=border, edging=E, surface=laid)
+                posts=posts, curbs=edge, border=border, marks=marks, edging=E, surface=laid,
+                lantern_dy=G.POST_H + 1 if grid else POST_H,
+                post_block=G.POST if grid else R['post'])
+
+
+def mark_cells(layout, border, every):
+    """The border cells on a world line (along the run) that is a multiple of `every`:
+    x on a run heading east-west or at 45 degrees, z heading north-south (the light
+    posts' rule, post_lines). On the landing pad's border, x along its front and back
+    rows and z along its sides."""
+    out = set()
+    for c, (p, i) in layout.path_cells().items():
+        if c in border and c[p.axes[i]] % every == 0:
+            out.add(c)
+    if layout.pad:
+        x0, x1, z0, z1 = layout.pad
+        for (x, z) in border & layout.pad_cells():
+            if (z in (z0, z1) and x % every == 0) or (x in (x0, x1) and z % every == 0):
+                out.add((x, z))
+    return out
 
 
 def _edging(w, E, outside, walk, height):

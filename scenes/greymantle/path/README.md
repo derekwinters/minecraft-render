@@ -95,7 +95,7 @@ is not in the palette yet.
 ### Edging options
 
 The edge of the finished path is swappable. Every option keeps the walking
-width exactly the path's width and leaves the lantern posts where they are;
+width exactly the path's width; options 0 to F leave the lantern posts where they are (G keeps only the 10-line ones);
 `path_edging_compare.png` shows them all on the same stretch (a straight, the
 4-way crossing and the 45° curve), and `path_finished_options.png` shows A
 and B at 3 and 5 wide.
@@ -109,6 +109,43 @@ and B at 3 and 5 wide.
 | D | `kerb` | stone bricks, about a third mossy stone bricks | a full-block kerb, one high, outside the path |
 | E | `stairs` | stone brick stairs | a bevelled curb: the high back against the path, the slope facing out. On a 45° run the stairs join into a sawtooth of corner pieces |
 | F | `verge` | azalea, poppy, dandelion, cornflower | an azalea bush every 3 blocks along the edge with a flower after each |
+| G | `matched` | polished andesite, deepslate bricks; the bridge's lantern post | a flush border matched to the ward stone bridge: see below |
+
+### G: matched to the bridge
+
+Derek (Dec 2026): "I want to make a bridge and path that have the same style.
+I also want the posts on the bridge to align on the divisible by 5
+coordinates and the lights to be on posts divisible by 10 coordinates. I
+don't want fences on the side of the path because we couldn't jump over it.
+But we could use a similar material like stone at ground level to keep the
+pattern and style consistent."
+
+G is the ward stone bridge's matched parapet (`parapet='posts'`) laid flat.
+Both use `scenes/greymantle/post_grid.py`.
+
+- **Border**: the path's outer row each side in polished andesite, the
+  bridge deck's kerb block, flush. At a bridge head the border rows run
+  straight on into the deck's kerbs. On a 5-wide path the border is the
+  outer row each side, as B.
+- **Marks**: on every in-game line ending in 0 or 5, measured as the light
+  posts are (x on an east-west or 45° run, z on a north-south run), the
+  border block on that line is a deepslate brick, the bridge's post block,
+  flush in the ground. So the bridge's posts carry on along the path as
+  dark squares in the border. The landing pad's border is marked the same
+  way (x along its front and back rows, z along its sides).
+- **Lantern posts**: the bridge's post, standing just off the path:
+  deepslate bricks x 2, a polished diorite block, a lantern (lantern at
+  ground + 3). Only on the 10-lines, on the side the tens digit gives, as
+  before.
+- **No other posts**: G drops the landing's and the junctions' extra posts
+  (they are not on the grid), and lets a 10-line post stand near a
+  junction. Nothing beside the path is above ground level except the
+  lantern posts.
+
+`path_finished_matched_iso.png` shows it on the showcase; the bridge head
+where it meets the bridge is rendered by
+`scenes/greymantle/bridges/ward-stone/bridge_matched.py`
+(`ward_bridge_head_iso.png`, `ward_bridge_head_plan.png`).
 
 To choose one, pass its name: `path_kit.build(w, layout, 'finished',
 height, edging='border')` (or `path.build('finished', edging='border')`). To
@@ -288,7 +325,8 @@ design is chosen.
 | `path_slope_stages.png` | the climb cut along the centre line, per stage |
 | `path_paved_alternatives.png` | stage 2 in cobblestone, a mossy mix, gravel |
 | `path_edging_compare.png` | the stage 3 edging options on the same stretch |
-| `path_finished_options.png` | A or B, 3 or 5 wide, with the 10-lines dashed in white |
+| `path_finished_options.png` | A, B or G, 3 or 5 wide, with the 10-lines dashed in white |
+| `path_finished_matched_iso.png` | edging G, matched to the bridge: border marks on the 5-lines, lantern posts on the 10s |
 | `path_finished_landing.png`, `_crossing.png`, `_tee.png` | stage 3 close-ups |
 | `path_finished_landing_5wide.png` | the landing for a 5-wide path |
 | `path_finished_taper_5wide.png` | a 5-wide path narrowing to a 3-wide bridge |
@@ -298,8 +336,10 @@ Run `python -m blockrender scenes/greymantle/path/path.py`; checks:
 
 ## Open questions
 
-- A or B, and 3 or 5 wide: the default stays the slab curb, 3 wide, until
-  chosen.
+- A, B or G, and 3 or 5 wide: the default stays the slab curb, 3 wide, until
+  chosen. G is the one that matches the bridge (recommended after Derek's
+  bridge-and-path request); one word in `STAGES['finished']` makes it the
+  default.
 - One post per 10-line alternating sides, or a pair (`POST_PAIRS`)?
 - The mix weights are a first guess; more or less variety is one number
   each in `MIXES`.
