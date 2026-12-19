@@ -7,8 +7,7 @@ cobblestone foot). Materials come from
 `scenes/greymantle/styles/greymantle.json` through castlekit's `Style`,
 `Roles`, `Canvas` and `parts`; nothing in the castle folder changes.
 
-Concept renders only: no 3D exports yet. Every dimension is an ESTIMATE except
-the world grid rule (USER, see *World grid placement*).
+Concept renders only: no 3D exports yet. Every dimension is an ESTIMATE.
 
 ## Frame
 
@@ -80,38 +79,6 @@ run back into the banks from x = -1 and x = SPAN.
 | DECK_STYLE | 'flat' ('stepped' the option) | ESTIMATE |
 | STEP_RISE_SHORT, STEP_RISE_LONG | 2, 3 | ESTIMATE |
 | STEP_LANDING, STEP_SPANDREL | 2, 1 | ESTIMATE |
-| POST_GRID | 5 | USER |
-| LIGHT_GRID | 10 | USER |
-| GRID_WEST_X (example placement) | 100 | ESTIMATE |
-
-## World grid placement
-
-Rule (USER): the bridge's posts stand on in-game coordinates divisible by 5
-(`POST_GRID`), and only posts whose coordinate ends in 0 (`LIGHT_GRID`, 10)
-carry a lantern, so paths started anywhere line up. The posts are the bridge's
-existing ones only: the bank-end gateposts and the pier refuge lantern posts.
-The parapet, gateposts, cornice, arches and deck are the approved design,
-unchanged. The coordinate is the one along the bridge: world X if the bridge
-runs east-west, world Z if it runs north-south; the rule is the same.
-
-- **Short span**: the gateposts are 20 apart (21 long overall). Put the west
-  (or north) gatepost on any coordinate ending in 0, e.g. x = 100; the other
-  gatepost lands on 120. Both are on the 10-grid, so all four gatepost
-  lanterns stay. A gatepost on a coordinate ending in 5 is still on the post
-  grid but loses its lantern.
-- **Long span**: its posts are at 0, 16, 30, 46 from the west gatepost (gaps
-  16, 14, 16), so it cannot sit on the grid by placement alone; the fit is
-  pending a decision on the long span, and `build(..., grid=True)` raises a
-  ValueError naming the off-grid posts until then.
-
-In code: `post_columns(arches)` (local x of the posts), `grid_origin(arches,
-west_x=GRID_WEST_X)` (the Canvas origin that puts the west gatepost on world
-x = west_x), `post_world_xs(arches, origin)`, `check_grid(arches, origin)`, and
-`build(arches, origin=grid_origin(arches, 100), grid=True)`, which checks the
-posts and places a lantern only on posts whose world x is a multiple of
-LIGHT_GRID. Each `info['posts']` entry is `(x, z, rows, world x, lit)`. With
-`grid` off (the default) the build is the approved one, block for block
-(`test_bridge_grid.py` pins it).
 
 Open questions: the real crossing widths and bank heights, deck width (3-wide
 walk or wider for carts both ways), crenellated or plain parapet, and whether the
@@ -128,10 +95,3 @@ long_iso, long_front, long_plan.
 deck variant: short_stepped_iso, short_stepped_front, short_stepped_walk,
 long_stepped_iso, long_stepped_front, long_stepped_walk (`_walk` is a cutaway
 with the front parapet removed, so the slab steps on the walk show).
-
-`python -m blockrender scenes/greymantle/bridges/ward-stone/bridge_grid.py` writes the
-short span on the world grid (west gatepost x=100, east x=120): grid_short_iso
-and grid_short_front (in-game X and Y rulers, dashed lines on the x ending in 5
-and 0). Its `PLACEMENTS` table takes a long-span entry once that fits the grid.
-
-Tests: `python -m unittest scenes/greymantle/bridges/ward-stone/test_bridge_grid.py`.
