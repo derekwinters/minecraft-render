@@ -3,7 +3,7 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, bridges)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, bridges)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder.
 #
@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -679,6 +679,41 @@ exports = [
   "out/apothecary/apothecary_placement.txt",
 ]
 readme = "apothecary/README.md"
+
+# The butcher: the butcher villager's job site in the greymantle style on ONE 16 x 16 plot
+# (usable 12 x 12 inside the 2-block lane): a front-gabled stone shop with a loft over a cold
+# store, a hipped rubble smokehouse with the smoker on its hopper feed and a hearth under a
+# tall stack, a walled back yard. butcher.py renders every view (and the comparison with the
+# apothecary); export_butcher.py writes the 3D files in the plot frame. Not placed in the
+# ward; sizes are estimates except the plot rules.
+[[module]]
+id = "butcher"
+title = "Butcher"
+summary = "The butcher villager's job site on one 16 x 16 plot, everything above grade on the usable 12 x 12: a front-gabled stone-brick shop (7 x 7) with an open window over a dark-oak stall board under a tiled pentice, sides of meat on chains, a hanging sign and a hoist beam out of the gable with a carcass on its chain; inside, a cutting bench with meat hung over it, chopping blocks with cleavers, cleavers and a knife on the wall. The butcher's bed in the loft above; a cold store in the cellar below (a wall of packed ice, blue ice under meat on chains, barrels and chests). A taller hipped rubble-stone smokehouse beside it holds the smoker, the job block and the only one, raised on a working hopper feed (input chest on a hopper into its top, fuel chest on a hopper into its side, a hopper under it into the output chest), a campfire on hay under a stone hood with its flue in a chimney breast to a stack above both roofs, and two dark-oak curing racks of meat. Behind, a walled yard with a double gate onto the back lane, a woodpile, a chopping block, hay and a water trough."
+scene = ["butcher/butcher.py", "butcher/export_butcher.py"]
+outputs = [
+  { glob = "out/butcher_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the front gable with the hoist beam, the pentice and stall board with meat on chains, the hipped smokehouse and its chimney stack, the gravel lane border and the plot's edge" },
+  { glob = "out/butcher_iso_rear.png", caption = "From the back (back-left): the walled yard with its double gate, the woodpile, the chopping block, hay and the water trough, the smokehouse back door and the stack" },
+  { glob = "out/butcher_vs_apothecary.png", caption = "The apothecary (left) and the butcher (right) side by side at the same scale, each on one plot" },
+  { glob = "out/butcher_front.png", caption = "Front elevation across the whole plot, in-game Y" },
+  { glob = "out/butcher_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: the shop (bench, chopping blocks, both stairs), the smokehouse (the smoker on its hopper feed, the hearth under its hood) and the yard" },
+  { glob = "out/butcher_plan_loft.png", caption = "Loft plan: the butcher's bed (the only one), chests, a barrel, the stair opening and its railing, the gable windows" },
+  { glob = "out/butcher_plan_cellar.png", caption = "Cold store plan: the cellar stair, the wall of packed ice, meat on chains over blue ice, barrels and chests" },
+  { glob = "out/butcher_cutaway_shop.png", caption = "The shop in 3D, loft, roof, front and west walls and the meat over the bench taken away: the bench, chopping blocks, cleavers on the wall, both stairs, the doorway into the smokehouse" },
+  { glob = "out/butcher_cutaway_smokehouse.png", caption = "The smokehouse in 3D, roof, rack beams, front and east walls and the front rack's meat taken away: the smoker on its hopper feed, the hood, the back rack's meat" },
+  { glob = "out/butcher_cutaway_loft.png", caption = "The loft in 3D, roof, front and east walls taken away: the butcher's bed, the stair head and its railing, chests, the back gable window" },
+  { glob = "out/butcher_cutaway_cellar.png", caption = "The cold store in 3D, shop floor, front and west walls taken away: the packed-ice wall, meat on chains over blue ice, barrels, chests, the soul lantern" },
+  { glob = "out/butcher_section.png", caption = "Section at z 7: the cold store, the cellar stair, the shop, the loft under the gable, the curing racks, the hearth on its hay bale and the open flue to the chimney top" },
+  { glob = "out/butcher_section_smoker.png", caption = "Side section at x 9 through the smoker's hopper feed: input chest and hopper on top, the fuel hopper into its side, the output hopper into the chest below" },
+]
+hero = "butcher_iso_front.png"
+exports = [
+  "out/butcher/butcher.litematic",
+  "out/butcher/butcher.nbt",
+  "out/butcher/butcher_viewer.html",
+  "out/butcher/butcher_placement.txt",
+]
+readme = "butcher/README.md"
 
 # The bank, in two sizes: high-value items in a redstone-locked vault on the top floor,
 # lesser valuables and the counting room below it, villager tellers at a trading desk in

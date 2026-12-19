@@ -1017,6 +1017,34 @@ is from the issue.
 | Grass | front strip z 2, west strip x 2, east lawn x 10..13 with a soul lantern post, round the kiln's foot with five flowers |
 | Files | renders `out/apothecary_*.png` (incl. `apothecary_vs_tavern.png`), `apothecary.litematic`, `apothecary.nbt`, `apothecary_viewer.html`; plot frame, box 16 x 20 x 16, 814 blocks incl. the pad and lane (plus 4 item frames); paste corner = plot corner X, Y 91, plot corner Z |
 
+### Butcher (`scenes/greymantle/butcher/`)
+
+Not part of the castle ward. A proposal for the butcher villager's job site
+(the smoker is the workstation) on **one 16 x 16 plot** (everything above
+grade on the usable 12 x 12 inside the 2-block lane border), greymantle style
+(castlekit roles and Canvas, the light colourway), in the plot frame like the
+apothecary. No plot is planned for it on the ward map; the free plot (2, 1),
+chunk 167,-13, is the candidate if it goes in ward 1. Sizes are CHOSEN or
+ESTIMATES except the plot rules (see `scenes/greymantle/butcher/README.md` and
+the tagged constants in `butcher_kit.py`).
+
+| Item | Value |
+|---|---|
+| Plot | plot frame x, z 0..15; gravel lane x or z 0..1 and 14..15; usable x, z 2..13 (grass pad Y 92, walking level Y 93); 24 usable cells left as grass |
+| Shop | 7 x 7 (x 2..8, z 3..9), walls y 93..99 in stone bricks on a cobblestone plinth, polished-diorite band y 97, dark-oak bressummer y 96; smooth-stone floor y 92, dark-oak loft floor y 97; its east wall shared with the smokehouse |
+| Shop roof | front gable, 45 degrees, deepslate-tile stairs from the eaves (y 100) to a ridge over x 5 (y 103), one block past both gables (z 2..10); hoist beam (dark-oak log) through the front gable at y 102 with a carcass on a chain over the loft window |
+| Shop front | door x 3; open window x 5..7, y 94..95 over a dark-oak stall board (z 2); pentice of tile slabs y 96 over x 2..8 on two brackets; meat on chains over the board's ends; hanging sign x 4; raw meat in a frame on the board |
+| Shop inside | cutting bench x 5..6, z 5 with two sides of meat on chains over it; two chopping blocks (stripped oak, x 5..6, z 7) with cleavers; two cleavers and a knife in frames on the east wall; doorway to the smokehouse x 8, z 7 |
+| Stairs | loft stair: 5 dark-oak treads along z 8, x 7 (y 93) to x 3 (y 97), barrels under; cellar stair: 3 stone-brick treads along x 3, z 5..7 (y 91..89), a railing on x 4; 3 clear rows over every tread |
+| Loft | walking y 98, knee walls y 98..99: the butcher's bed (the only one) x 7, z 4..5; chests, a barrel; railing round the opening; gable windows; lantern from the ridge |
+| Cold store | cellar under the shop, x 3..7, z 4..8, walking y 89 (3 rows): a wall of packed ice x 7, z 4..7; meat on chains over blue ice (x 5 z 5, x 6 z 6); barrels and chests; a soul lantern |
+| Smokehouse | 5 x 7 (x 8..12, z 3..9), walls y 93..99 rubble mix with a deepslate-brick top band; hipped tile roof, ridge y 102; the valley to the shop roof closed at x 9, y 100 |
+| Smoker | the job block, the only one: (9, 94, 5), raised one, face into the room; input chest y 96 on a hopper DOWN into its top; fuel chest on a hopper into its side (z 6); a hopper under it into the output chest (z 4) |
+| Hearth and chimney | campfire on a hay bale (signal fire) in a firebox in the east wall (12, 93, 7) under a hood of upside-down stairs (x 11, y 95); flue open to the sky in a chimney breast (x 13) and a 3 x 3 stack to y 104 |
+| Curing racks | dark-oak beams y 98 at z 5 and z 8, two sides of meat on chains under each (y 96) |
+| Yard | x 2..13, z 10..13, wall 2 high on x 2, x 13 and z 13; double spruce gate x 6..7 onto the back lane; woodpile, chopping block, hay, a stone water trough, a lantern on the gate wall |
+| Files | renders `out/butcher_*.png` (incl. `butcher_vs_apothecary.png`), `out/butcher/butcher.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 17 x 16, 972 blocks incl. the pad and lane (plus 8 item frames by hand); paste corner = plot corner X, Y 88, plot corner Z |
+
 ### Bank (`scenes/greymantle/bank/`)
 
 Not part of the castle. A proposal for a bank in two sizes, greymantle style
