@@ -506,25 +506,34 @@ def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), 
               vt, font=fnt, fill=(90, 90, 98))
 
 
-def _draw_guides(canvas, segs, off, dash=14, gap=9):
-    """Dashed guide lines (screen segments, offset by the picture origin)."""
+GUIDE_LINE = dict(width=5, dash=14, gap=9, halo=True)    # default guide line look
+
+
+def _draw_guides(canvas, segs, off):
+    """Guide lines (screen segments, offset by the picture origin). A segment is
+    (a, b[, colour[, opts]]); opts (dict) overrides GUIDE_LINE: width (px), dash and
+    gap (px; dash 0 = a solid line) and halo (a white edge round the line)."""
     overlay = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
     for seg in segs:
         (ax, ay), (bx, by) = seg[0], seg[1]
-        col = tuple(seg[2]) if len(seg) > 2 else (40, 40, 120)
+        col = tuple(seg[2]) if len(seg) > 2 and seg[2] is not None else (40, 40, 120)
+        o = dict(GUIDE_LINE, **(seg[3] if len(seg) > 3 else {}))
+        dash, gap, wd = o['dash'], o['gap'], o['width']
         ax, ay, bx, by = ax + off[0], ay + off[1], bx + off[0], by + off[1]
         n = max(abs(bx - ax), abs(by - ay))
         if n < 1:
             continue
+        step = dash if dash > 0 else n
         t = 0.0
         while t < n:
-            t1 = min(n, t + dash)
+            t1 = min(n, t + step)
             p0 = (ax + (bx - ax) * t / n, ay + (by - ay) * t / n)
             p1 = (ax + (bx - ax) * t1 / n, ay + (by - ay) * t1 / n)
-            od.line([p0, p1], fill=(255, 255, 255, 210), width=9)
-            od.line([p0, p1], fill=col + (240,), width=5)
-            t += dash + gap
+            if o['halo']:
+                od.line([p0, p1], fill=(255, 255, 255, 210), width=wd + 4)
+            od.line([p0, p1], fill=col + (240,), width=wd)
+            t += step + (gap if dash > 0 else 0)
     canvas.alpha_composite(overlay)
 
 
@@ -606,8 +615,10 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             ruler_size: ruler font px (default from the scale).
     compass: {'+x': 'E', '-z': 'N', ...} draws a small direction rose in the
             top right corner (directions seen end-on are left out).
-    guides: [((x, y, z), (x, y, z)[, (r, g, b)]), ...] dashed lines between
-            world points drawn over the picture (e.g. chunk or plot boundaries).
+    guides: [((x, y, z), (x, y, z)[, (r, g, b)[, opts]]), ...] dashed lines between
+            world points drawn over the picture (e.g. chunk or plot boundaries);
+            opts = {'width': px, 'dash': px (0 = solid), 'gap': px, 'halo': bool}
+            changes one line's look (default GUIDE_LINE).
     """
     style = style or Style()
     if clip:
