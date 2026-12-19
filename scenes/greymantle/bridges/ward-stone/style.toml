@@ -2,6 +2,7 @@
 # ward stone style (greymantle), in a short span and a long span. One scene renders
 # everything; concept renders only, no 3D exports yet. Each span has a stepped-deck
 # variant (bridge_stepped.py, build(..., deck="stepped")); the flat deck is the default.
+# The matched parapet (bridge_matched.py, build(..., parapet="posts")) is an option.
 # Spec: docs/tools/style-manifest.md.
 title = "Ward Stone Bridge"
 summary = "A crenellated stone-brick bridge in the castle's ward stone style: one arch on shore abutments, or three arches on cutwater piers."
@@ -61,3 +62,26 @@ outputs = [
   { glob = "out/ward_bridge_long_stepped_walk.png", caption = "Cutaway, front parapet removed: the slab steps on the walk" },
 ]
 hero = "ward_bridge_long_stepped_iso.png"
+
+# The matched parapet and the bridge head (bridge_matched.py): posts on the world's 5/10
+# grid, shared with the path's edging G (scenes/greymantle/post_grid.py).
+[[render]]
+id = "bridge-head"
+title = "Bridge head, matched to the path"
+scene = "bridge_matched.py"
+outputs = [
+  { glob = "out/ward_bridge_head_iso.png", caption = "Bridge head: the path (edging G) meets the matched bridge, posts and marks on the same 5-lines, lanterns on the 10s" },
+  { glob = "out/ward_bridge_head_plan.png", caption = "The bridge head from above with in-game x and z rulers, 5-lines grey and 10-lines gold" },
+]
+
+[[module]]
+id = "matched"
+title = "Matched parapet (5/10 grid)"
+summary = "A post-and-wall parapet shared with the path: deepslate-brick posts on every in-game x ending in 0 or 5, lanterns on those ending in 0."
+scene = "bridge_matched.py"
+outputs = [
+  { glob = "out/ward_bridge_matched_short_iso.png", caption = "Short span, matched parapet, ends on x = 100 and 120" },
+  { glob = "out/ward_bridge_matched_long_iso.png", caption = "Long span, matched parapet" },
+  { glob = "out/ward_bridge_matched_long_front.png", caption = "Long span, matched parapet, north elevation with in-game x and y" },
+]
+hero = "ward_bridge_matched_short_iso.png"

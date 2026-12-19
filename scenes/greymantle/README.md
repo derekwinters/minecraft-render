@@ -131,7 +131,8 @@ files (where it has them) in its own frame:
   role table) and the timber covered bridge (`timber/`, spruce and dark oak
   from the farmhouse cottage and logging hut, on stone abutments). Each is
   one module with a short and a long span; deck, parapet and terrain options
-  are its variants.
+  are its variants. The ward stone bridge's matched parapet puts its posts on
+  the world's 5/10 grid, the same grid as the path's edging G.
 - **Path** (`path/`, a proposal): a 3-wide path, the bridges' width (5 wide
   as an option), that evolves in place on the same cells: dirt path, then
   cobblestone (or a mossy mix, or gravel), then a per-block stone mix with a
@@ -139,6 +140,14 @@ files (where it has them) in its own frame:
   ending in 0. A waypoint rule for laying curves in game, 4-way crossings and
   T junctions, slopes at each stage, a landing that takes the castle's 4-wide
   gate stairs to the path, and a taper from 5 wide to a 3-wide bridge.
+- **Post grid** (`post_grid.py`, shared): the bridge-and-path post language
+  (USER: posts on in-game coordinates divisible by 5, lights on those
+  divisible by 10). A deepslate-brick post capped in polished diorite, a
+  lantern on the 10s, one side per line by the tens digit. The ward stone
+  bridge's matched parapet (`parapet='posts'`) and the path's edging G
+  (`edging='matched'`, flush, nothing raised but the lantern posts) both use
+  it; `bridges/ward-stone/bridge_matched.py` renders the bridge head where
+  they meet.
 
 Each of these folders keeps its own builder ("kit") code and README, which is
 the module page's notes. The farmhouse cottage's own renders and 3D files use
