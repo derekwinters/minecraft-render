@@ -55,7 +55,7 @@ SIDE = 'right'          # CODE: the ward's right side = design +x = EAST (Ward.r
                         # onto the 3-plot animal pens, the back one onto the 3-plot food farm
 TOWER_ID = 'seam_right'  # FILE: the east seam tower (on seam 2, dark colourway)
 TOWER_SEAM = 2          # FILE: seam 2 = between plots (3, 1) lava house and (3, 2) farmhouse
-GATE_SEAM = 1           # ESTIMATE: B / B2 shown on seam 1 = between plots (3, 0) armory and
+GATE_SEAM = 1           # ESTIMATE: B / B2 shown on seam 1 = between plots (3, 0) stonemason and
                         # (3, 1) lava house (seam 3, farmhouse | food farm, works the same)
 PLOT = 16               # USER: plots are 16 x 16
 BORDER = 2              # USER: 2-block border on every side of a plot

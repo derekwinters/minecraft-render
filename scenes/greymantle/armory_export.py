@@ -39,6 +39,28 @@ RING_IDS = ['gatehouse', 'seam_left', 'seam_right', 'seam_back',
             'corner_fl', 'corner_fr', 'corner_br', 'corner_bl']
 
 
+# The armory is NOT placed in ward 1 (USER, Dec 2026: the stonemason took the front-east
+# corner plot (3, 0) it was proposed for). Its renders and files still show it on that
+# last proposed spot, mirrored for the east curtain, in a copy of the ward with the
+# building now on that plot left out: a design frame, not a placement. Once the ward file
+# places the armory again, design_ward() uses that placement instead.
+DESIGN_SPOT = {"id": BID, "spec": "armory", "plots": [[3, 0]], "standalone": True, "mirror": True}
+
+
+def design_ward(name=WARD):
+    """The ward with the armory placed: as in the ward file if it is there, else on
+    DESIGN_SPOT with whatever holds that plot dropped. Sets wd.armory_placed."""
+    wd = Ward(name)
+    wd.armory_placed = BID in wd.placements
+    if not wd.armory_placed:
+        spot = {tuple(q) for q in DESIGN_SPOT['plots']}
+        keep = [b for b in wd.data['buildings']
+                if not ({tuple(q) for q in b.get('plots', ())} & spot)]
+        wd.data = dict(wd.data, buildings=keep + [dict(DESIGN_SPOT)])
+        wd.placements = {b['id']: b for b in wd.data['buildings']}
+    return wd
+
+
 def sub(w, pos):
     out = World()
     out.blocks = {p: w.blocks[p] for p in pos}
@@ -87,12 +109,16 @@ def readme(wd, b, model, model_ctx, info, variant, stem):
     pots = ', '.join(f'X {lx(a)}, Z {lz(bz)}' for a, bz in f['lava_pots'])
     flue = f['flue'][0]
     mirrored = bool(wd.placements[BID].get('mirror'))
+    placed_note = '' if getattr(wd, 'armory_placed', True) else (
+        '. **Not placed in ward 1 for now**: the stonemason took this corner plot (Dec 2026), so the '
+        'files below show the armory on its last proposed spot, for reference only (do not paste it '
+        'there: the stonemason stands on it). Shown')
     furnace_side = 'east' if lx(f['interior'][0]) > lx(f['interior'][1]) else 'west'
     store_side = 'west' if furnace_side == 'east' else 'east'
     return f'''# Armory and smithy ({variant} walls) as 3D files
 
-A NEW DESIGN (proposal) for the v10 ward: a one-storey armourer's and blacksmith's hall on
-plot {plot}, the front-row east corner plot just east of the gate court, in your world's coordinates:
+A NEW DESIGN (proposal) for the v10 ward: a one-storey armourer's and blacksmith's hall{placed_note}
+on plot {plot}, the front-row east corner plot just east of the gate court, in your world's coordinates:
 walking level Y {wk["walk_y"]}, ground (plot pad) top Y {wk["walk_y"] - 1}, gate facing north.
 Plot {plot} = chunk **{chunk[0]}, {chunk[1]}** (X {min(X0, X1)}..{max(X0, X1)}, Z {min(Z0, Z1)}..{max(Z0, Z1)}).
 
@@ -194,7 +220,8 @@ Java data version 3953 (1.21); newer 1.21.x versions read the files fine.
 ## Source and options
 
 Form `castlekit/forms/armory_smithy.py` (KIND `armory`), spec `buildings/armory.json`, style entry
-`forms.armory` in `styles/greymantle.json`, placement `armory` in `wards/v10_ward.json`.
+`forms.armory` in `styles/greymantle.json`; placement `armory` in `wards/v10_ward.json` when placed
+(not placed for now: `DESIGN_SPOT` in `armory_export.py` gives the last proposed spot).
 Variant exported here: **{variant}**. The other variant (`plain` = no wall texture, `textured` = corbelled
 eaves, a battered plinth and buttresses on the end walls, like the curtain's
 `buttressed` variant) is in its own folder. All sizes are PROPOSAL values with sources in the style file.
@@ -208,7 +235,9 @@ def export_variant(wd, variant, out, quiet=True):
     title = f'Armory and smithy ({variant} walls)'
     note = (f'{title}: {b.form_name} in style {wd.style.name}, {wd.summary()}. Walking level Y '
             f'{wk["walk_y"]}, plot pad top Y {wk["walk_y"] - 1}, gate facing {wk["facing"]}. '
-            f'Plot {tuple(wd.placements[BID]["plots"][0])}.')
+            f'Plot {tuple(wd.placements[BID]["plots"][0])}'
+            + ('' if getattr(wd, 'armory_placed', True) else
+               ' (last proposed spot; not placed in ward 1, the stonemason stands there)') + '.')
     stem = 'armory'
     os.makedirs(out, exist_ok=True)
     res = export(sub(w, mine), os.path.join(out, stem), FORMATS, placement=pl, name=stem,
@@ -228,8 +257,11 @@ def main(argv=None):
     ap.add_argument('--variant', default='plain', choices=VARIANTS)
     ap.add_argument('--all', action='store_true')
     a = ap.parse_args(argv)
-    wd = Ward(WARD)
+    wd = design_ward()
     print(wd.summary())
+    if not wd.armory_placed:
+        print(f'armory not placed in {WARD}: exported on its last proposed spot, plot '
+              f'{tuple(DESIGN_SPOT["plots"][0])}')
     for v in (VARIANTS if a.all else (a.variant,)):
         out = os.path.join(a.out or os.path.join('out', 'armory_3d'), v) if (a.all or not a.out) \
             else a.out

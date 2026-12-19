@@ -49,7 +49,7 @@ as ward 1's lane, so the passage runs straight from one lane into the other.
 
 - **A** is at the east seam tower, passage world X 2702..2707, Z -193..-192, walking
   level Y 93.
-- **B / B2** are drawn on the east curtain's seam 1 (between the armory (3, 0)
+- **B / B2** are drawn on the east curtain's seam 1 (between the stonemason (3, 0)
   and lava house (3, 1) plots), passage world X 2702..2705, Z -210..-207. They
   fit seam 3 (farmhouse | food farm) the same way.
 - In the context render, ward 2 shares ward 1's east curtain as its west side.

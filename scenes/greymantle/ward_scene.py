@@ -86,12 +86,15 @@ def main():
     g = wd.g
     rx0, rx1, rz0, rz1 = wd.ring
     note = f'{wd.summary()}; {len(w.blocks)} blocks'
+    free = tuple(p['id'] for p in wd.data['buildings'] if p['spec'] == 'open_plot')   # free plots
 
     def title(bid):
         if bid == 'food_farm':                           # the spec's title still says placeholder
             return 'Food farm (16 crops)'
         if bid == 'court':
             return 'Gate court + fountain'
+        if bid in free:
+            return 'Free plot'
         return blds[bid].data.get('title', bid) if bid in blds else bid
 
     def at(bid):
@@ -116,13 +119,12 @@ def main():
         L(f'Enchanting bell tower, plot {plots(wd, "enchant")}', at('enchant'), 'right'),
         L(f'Kitchen house, plot {plots(wd, "kitchen")}', kitchen_roof, 'right'),
         L('Gatehouse (twin towers)', infos['gatehouse']['at'], 'left'),
-        L(f'Stonemason over the golem vault, plot {plots(wd, "stonemason")}', at('stonemason'), 'left'),
+        L(f'Stonemason over the golem vault, NE corner plot {plots(wd, "stonemason")}', mid('stonemason', 0.9), 'left'),   # its door faces the curtain
         L(f'Tall tower house, plot {plots(wd, "tall")}', at('tall'), 'left'),
-        L(f'Armory and smithy, plot {plots(wd, "armory")}', at('armory'), 'left'),
         L(f'Gate court + fountain (behind the gatehouse), plot {plots(wd, "court")}', fountain_pt, 'left'),
         L(f'Lava house, plot {plots(wd, "lava_house")}', at('lava_house'), 'left'),
         L(f'Farmhouse cottage, plot {plots(wd, "farmhouse")}', at('farmhouse'), 'left'),
-    ]
+    ] + [L(f'Free plot {plots(wd, b)}', centre(wd.module_box(b), g), 'left') for b in free]
     under = {'y': (g - 2, None)}       # the storage cellars and vaults under the plots are not shown
     note += '; cellars and vaults under the plots not shown'
     render(tw, iso('front-right'), f'{OUT}/ward_iso_gate.png', labels=gate, clip=under,
@@ -136,14 +138,13 @@ def main():
         L('Gatehouse', mid('gatehouse'), 'right'),
         L('Stonemason', mid('stonemason', 0.9), 'right'),
         L('Tall tower house', mid('tall'), 'right'),
-        L('Armory and smithy', mid('armory'), 'right'),
         L('Lava house: heat-vent stack on the curtain side', mid('lava_house', 0.6), 'right'),
         L('Farmhouse cottage (storage cellar under the plot)', mid('farmhouse', 0.7), 'right'),
         L('Enchanting bell tower', mid('enchant'), 'left'),
         L('Animal pens: chickens, sheep, cows', mid('animal_farm'), 'left'),
         L('Kitchen house and yard', mid('kitchen'), 'left'),
         L(f'Food farm (16 crops), plots {plots(wd, "food_farm")}', mid('food_farm'), 'left'),
-    ]
+    ] + [L(f'Free plot {plots(wd, b)}', centre(wd.module_box(b), g), 'right') for b in free]
     render(tw, iso('back-left'), f'{OUT}/ward_iso_back.png', labels=back, clip=under,
            title='Ward 1: the whole ward from the back (south-east)', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
@@ -152,7 +153,7 @@ def main():
     # North (gate) at the bottom, east on the left, as ward_plan_top.py: the world-true
     # top view with the front (-z) at the bottom.
     plan_ids_r = ('stable', 'animal_farm', 'enchant', 'kitchen')
-    plan_ids_l = ('court', 'armory', 'stonemason', 'lava_house', 'tall', 'farmhouse', 'food_farm')
+    plan_ids_l = ('court', 'stonemason', 'lava_house', 'tall', 'farmhouse', 'food_farm') + free
     plan = ([L(f'{title(b)} {plots(wd, b)}', centre(wd.module_box(b), g), 'right') for b in plan_ids_r]
             + [L(f'{title(b)} {plots(wd, b)}', centre(wd.module_box(b), g), 'left') for b in plan_ids_l])
     render(tw, ortho('top'), f'{OUT}/ward_plan.png', labels=plan,
