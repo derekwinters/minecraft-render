@@ -6,12 +6,12 @@ self-contained HTML viewer (layer slider) and a placement note.
 Writes OUT_DIR/windmill.litematic, .nbt, _viewer.html and _placement.txt
 (default OUT_DIR out/windmill). The files hold the whole plot (16 x 16): the
 mill and the pad layer (grass on the usable area, the gravel lane in the
-2-block border); the granary floor replaces the pad under it.
+2-block border).
 
 No site is chosen yet, so the files are in the PLOT FRAME: X and Z count
 from the plot's north-west corner, the front door and the sails face north
-(-Z), and Y is world Y (walking level Y 93, pad Y 92; the tower's ground
-floor is Y 94, a step up from the lane; the granary is at lane level). The
+(-Z), and Y is world Y (walking level Y 93, pad Y 92; the base's floor is
+Y 94, a step up from the grass at each door). The
 lowest blocks are the pad at Y 92, so the paste corner is the plot corner
 X, Y 92, plot corner Z.
 """
@@ -34,9 +34,9 @@ def frame_note(path, y):
     with open(path) as f:
         lines = f.read().split('\n')
     lines[1:1] = ['', 'PLOT FRAME, NOT A WORLD SITE: no site is chosen for the windmill yet. X and Z below count',
-                  'from the plot\'s north-west corner; the front door and the sails face north (-Z), the granary\'s',
-                  f'farm door east (+X). Y is world Y (walking level Y {K.GROUND} on the pad and in the granary, the',
-                  f'tower\'s ground floor Y {K.F0} a step up). In the world: paste corner = plot corner X, Y {y},',
+                  'from the plot\'s north-west corner; the front door and the sails face north (-Z), the farm',
+                  f'door east (+X). Y is world Y (walking level Y {K.GROUND} on the pad, the base\'s floor Y {K.F0}',
+                  f'a step up). In the world: paste corner = plot corner X, Y {y},',
                   'plot corner Z.',
                   'For a farm to the west, mirror the paste east-west (the farm door then faces west).']
     with open(path, 'w') as f:
@@ -44,21 +44,21 @@ def frame_note(path, y):
 
 
 def note():
-    return (f'Greymantle windmill on ONE {K.PLOT} x {K.PLOT} plot, beside the food farm: the tower and its granary on '
-            f'the usable 12 x 12 (x {K.USABLE_X[0]}..{K.USABLE_X[1]}, z {K.USABLE_Z[0]}..{K.USABLE_Z[1]}). A slender '
-            f'octagonal tower mill: 7 across for the cobblestone ground storey and the stone-brick milling storey, '
-            f'stepping in at a sloped course to 5 across for the bin storey, the polished-andesite band and the '
-            f'dark-oak curb; a dark-oak cap 5 x 6 under a deepslate-tile roof (ridge Y {K.RIDGE}). Four sails '
-            f'(spruce stocks {K.ARM} long, white-wool cloth, spruce-fence lattice) on a windshaft at Y {K.HUB_Y}, '
-            f'out of the cap toward the lane; the lowest sail tip Y {K.HUB_Y - K.ARM}. Tower floors: ground (Y '
-            f'{K.F0}): the hoist foot, meal barrels, a chest; milling (Y {K.F1}): one pair of millstones under a '
-            f'hopper chute, a meal barrel, a grindstone, the upright shaft; bin floor (Y {K.F2}): the grain bin; cap '
-            f'floor (Y {K.F3}): the brake wheel, wallower and hoist head. Ladders between floors. Granary: a low '
-            f'stone building on the tower\'s east face (x {K.GRANARY[0]}..{K.GRANARY[1]}, z {K.GRANARY[2]}..'
-            f'{K.GRANARY[3]}) at lane level, deepslate-tile gable (ridge Y {K.GRANARY_RIDGE}): hay, grain barrels, '
-            'chests, the farm door east onto the lane and a door and step up into the tower. PLOT FRAME: X, Z from '
-            'the plot\'s north-west corner, front door to the north. Design proposal: sizes are estimates except '
-            'the plot rules. Vanilla has no milling: the machinery is dressing.')
+    return (f'Greymantle windmill on ONE {K.PLOT} x {K.PLOT} plot, beside the food farm: the mill in the middle of '
+            f'the usable 12 x 12 (x {K.USABLE_X[0]}..{K.USABLE_X[1]}, z {K.USABLE_Z[0]}..{K.USABLE_Z[1]}) with open '
+            f'grass all round. A low one-storey octagonal base {2 * K.R_BASE + 1} across (cobblestone walls, a '
+            f'sloped deepslate-tile roof ring Y {K.SKIRT_LOW}..{K.SKIRT_HIGH}) is the store and hoist floor (Y '
+            f'{K.F0}): hay bales and grain barrels 2 high, meal sacks, store barrels, four chests, the hoist foot; '
+            f'the front door north to the lane and the farm door east, each with a step. Out of it rises a slender '
+            f'octagonal tower: 7 across for the stone-brick milling storey, stepping in at a sloped course to 5 '
+            f'across for the bin storey, the polished-andesite band and the dark-oak curb; a dark-oak cap 5 x 6 '
+            f'under a deepslate-tile roof (ridge Y {K.RIDGE}). Four sails (spruce stocks {K.ARM} long, white-wool '
+            f'cloth, spruce-fence lattice) on a windshaft at Y {K.HUB_Y}, out of the cap toward the lane; the lowest '
+            f'sail tip Y {K.HUB_Y - K.ARM}. Milling floor (Y {K.F1}): one pair of millstones under a hopper chute, a '
+            f'meal barrel, a grindstone, the upright shaft; bin floor (Y {K.F2}): the grain bin; cap floor (Y '
+            f'{K.F3}): the brake wheel, wallower and hoist head. Ladders between floors. PLOT FRAME: X, Z from the '
+            'plot\'s north-west corner, front door to the north. Design proposal: sizes are estimates except the '
+            'plot rules. Vanilla has no milling: the machinery is dressing.')
 
 
 def main(out='out/windmill'):

@@ -1,20 +1,20 @@
 """Windmill checks: everything inside the one plot and everything at grade on
-the usable 12 x 12, the lane clear to head height; a player walks from the
-lane through the front door into the tower, through the granary door and
-round the granary (every chest, the hay) and out of the farm door onto the
-lane, up ladder A to the milling floor (the millstones, the meal barrel,
-the grindstone), up ladder B to the bin floor (the grain bin) and up ladder
-C to the cap floor, no jumping; each ladder runs unbroken through its slab;
-the tower is slender (7 across below, 5 across above, at least 3 times as
-tall as it is wide) and the cap rides the curb; the grain storage is in the
-granary, which stays low and attached to the tower; the four sails clear
-the ground and the tower, stand in front of the cap and form a pinwheel;
-the millstones are fed by an unbroken hopper chute from the grain bin; the
-hoist chain hangs unbroken from the cap roof to the ground floor; the
-windshaft runs from the hub to the back wall of the cap over the upright
-shaft; the glow stays subtle; every block exports to a vanilla block.
-
-    python -m unittest scenes/greymantle/windmill/test_windmill.py
+the usable 12 x 12, the lane clear to head height, the mill in the middle
+with open grass all round (more than the old tower and granary left); a
+player walks from the lane through the front door into the base, round the
+store (every chest, the hay, the grain barrels, the meal sacks) and out of
+the farm door onto the grass, up ladder A to the milling floor (the
+millstones, the meal barrel, the grindstone), up ladder B to the bin floor
+(the grain bin) and up ladder C to the cap floor, no jumping; each ladder
+runs unbroken through its slab; the base is one low storey round the
+tower's foot and holds the storage; the tower rising out of it is slender
+(7 across, then 5, at least 3 times as tall as it is wide) and the cap
+rides the curb; the four sails clear the ground, the base roof and the
+tower, stand in front of the cap and form a pinwheel; the millstones are
+fed by an unbroken hopper chute from the grain bin; the hoist chain hangs
+unbroken from the cap roof to the base; the windshaft runs from the hub to
+the back wall of the cap over the upright shaft; the glow stays subtle;
+every block exports to a vanilla block.
 """
 import os
 import sys
@@ -28,7 +28,8 @@ import windmill_kit as K                             # noqa: E402
 from blockrender.states import Mapper, ENTITIES      # noqa: E402
 
 W, INFO = K.build()
-ROUTES = ('tower', 'granary', 'farm door', *(f'chest {k + 1}' for k in range(len(K.CHESTS))), 'hay', 'ladder A',
+ROUTES = ('base', 'farm door', *(f'chest {k + 1}' for k in range(len(K.CHESTS))), 'hay', 'meal sacks',
+          'grain barrels', 'ladder A',
           'milling floor', 'millstone 1', 'meal 1', 'grindstone', 'ladder B', 'bin floor', 'grain bin 1',
           'ladder C', 'cap floor')
 
@@ -38,9 +39,8 @@ def cells(name):
 
 
 def width(y):
-    """The tower's width at row y (its own columns only: not the sails or the granary)."""
-    tower = K.oct_(K.R_LOW)
-    xs = [x for x, yy, z in W.blocks if yy == y and (x, z) in tower]
+    """The mill's width at row y (its own columns only: not the sails or the steps)."""
+    xs = [x for x, yy, z in W.blocks if yy == y and (x, z) in K.footprint()]
     return max(xs) - min(xs) + 1
 
 
@@ -83,16 +83,27 @@ class TestWindmill(unittest.TestCase):
         self.assertEqual(routes['cap floor'][-1][1], K.F3)
         self.assertEqual(routes['farm door'][-1], K.FARM_OUT)          # on the lane outside
 
-    def test_farm_route_through_the_granary(self):
+    def test_farm_route_through_the_base(self):
         route = INFO['walk']['farm door']
         fx, fz = K.FARM_DOOR
-        tx, tz = K.TOWER_DOOR
-        self.assertIn((tx, K.F0, tz), route)                     # out of the tower by its east door
-        self.assertIn((fx, K.GROUND, fz), route)                 # and out of the granary by the farm door
-        for (x, z), y in ((K.FARM_DOOR, K.GROUND), (K.TOWER_DOOR, K.F0)):
-            self.assertEqual(W.get(x, y, z).name, 'dark_oak_door')
-            self.assertEqual(W.get(x, y, z).get('facing'), '+x')
-        self.assertTrue(W.get(K.GRANARY_STEP[0], K.GROUND, K.GRANARY_STEP[1]).name.endswith('_stairs'))
+        self.assertIn((fx, K.F0, fz), route)                     # out of the base by the farm door
+        for (x, z), f in ((K.FARM_DOOR, '+x'), (K.FRONT_DOOR, '-z')):
+            self.assertEqual(W.get(x, K.F0, z).name, 'dark_oak_door')
+            self.assertEqual(W.get(x, K.F0, z).get('facing'), f)
+        for x, z in ((fx + 1, fz), (K.FRONT_DOOR[0], K.FRONT_DOOR[1] - 1)):   # a step outside each, on the grass
+            self.assertTrue(W.get(x, B.GROUND, z).name.endswith('_stairs'))
+            self.assertTrue(K.in_usable(x, z))
+
+    def test_centred_with_open_grass(self):
+        self.assertEqual((K.XC, K.ZC), (7, 7))
+        foot = K.footprint()
+        xs, zs = [x for x, _ in foot], [z for _, z in foot]
+        self.assertEqual((min(xs), max(xs), min(zs), max(zs)), (3, 11, 3, 11))   # 9 across, in the middle
+        open_ = [(x, z) for x in range(K.USABLE_X[0], K.USABLE_X[1] + 1)
+                 for z in range(K.USABLE_Z[0], K.USABLE_Z[1] + 1)
+                 if not any(W.get(x, y, z) for y in range(B.GROUND, K.HUB_Y - K.ARM))]
+        self.assertEqual(len(open_), 73)            # the tower and granary left 54 of the 144 open
+        self.assertEqual(len(foot), 69)
 
     def test_ladders(self):
         offs = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
@@ -105,26 +116,46 @@ class TestWindmill(unittest.TestCase):
 
     def test_tower_is_slender_and_cap_rides_the_curb(self):
         w = [width(y) for y in (K.F0 + 1, K.F1 + 1, K.F2 + 1, K.CURB)]
-        self.assertEqual(w, [7, 7, 5, 5])
+        self.assertEqual(w, [9, 7, 5, 5])                            # the base, then the tower
         self.assertTrue(all(W.get(x, K.COURSE, z).name.endswith('_stairs') for x, z in K.ring(K.R_LOW)))
-        self.assertGreaterEqual(K.RIDGE - B.GROUND + 1, 3 * w[0])    # at least 3 times as tall as it is wide
+        self.assertGreaterEqual(K.RIDGE - B.GROUND + 1, 3 * w[1])    # at least 3 times as tall as the tower is wide
         for x, z in K.cap_ring():
             self.assertIsNotNone(W.get(x, K.CURB, z), (x, z))
         self.assertEqual(max(y for x, y, z in W.blocks if z > K.CLOTH_Z), K.RIDGE)
 
-    def test_granary_is_low_and_attached(self):
-        g = K.granary_cells()
-        cols = g | {(x, z) for x in range(K.GRANARY[0], K.GRANARY[1] + 1) for z in K.GRANARY_ROOF_Z}
-        top = max(y for x, y, z in W.blocks if (x, z) in cols and y < K.F2)
-        self.assertEqual(top, K.GRANARY_RIDGE)
-        self.assertFalse([p for p in W.blocks if (p[0], p[2]) in cols and K.GRANARY_RIDGE < p[1] < K.HUB_Y - K.ARM])
-        self.assertLess(K.GRANARY_RIDGE - B.GROUND, (K.RIDGE - B.GROUND) // 2)   # under half the tower
-        self.assertIn(K.TOWER_DOOR, K.ring(K.R_LOW))                 # the door between them is in the tower wall
-        self.assertIn((K.TOWER_DOOR[0] + 1, K.TOWER_DOOR[1]), K.granary_inside())
+    def test_base_is_one_low_storey(self):
+        tower = K.oct_(K.R_LOW)
+        skirt = K.footprint() - tower
+        self.assertEqual(max(y for x, y, z in W.blocks if (x, z) in skirt and y < K.HUB_Y - K.ARM), K.SKIRT_HIGH)
+        self.assertLessEqual(K.SKIRT_HIGH - B.GROUND + 1, 6)                 # one storey and its roof
+        self.assertLess(K.SKIRT_HIGH - B.GROUND, (K.RIDGE - B.GROUND) // 4)  # under a quarter of the mill
+        for x, z in K.base_ring():                                           # a sloped roof ring of tiles
+            self.assertTrue(W.get(x, K.SKIRT_LOW, z).name.startswith('deepslate_tile'), (x, z))
+        for x, z in skirt - K.base_ring():
+            self.assertEqual(W.get(x, K.SKIRT_HIGH, z).name, 'deepslate_tile_stairs', (x, z))
+        for x, z in K.ring(K.R_LOW):                                         # the tower rises out of it
+            self.assertIn(W.get(x, K.TOWER_FOOT, z).name, ('stone_bricks', 'cracked_stone_bricks',
+                                                          'mossy_stone_bricks', 'glass_pane'))
+            for y in range(K.F0, K.SKIRT_LOW + 1):                           # and does not come down inside the base
+                b = W.get(x, y, z)
+                self.assertFalse(b is not None and b.name.endswith('stone_bricks'), (x, y, z))
+
+    def test_base_closed_under_the_roof(self):
+        """No gap at the hips: every cell of the base's top row (Y 97) is
+        closed toward the outside (a full block, or a stair whose tall back
+        faces the inside)."""
+        for x, z in K.base_ring():
+            b = W.get(x, K.SKIRT_LOW, z)
+            if b.name.endswith('_stairs'):
+                self.assertEqual(b.get('facing'), B.inward(K.XC, K.ZC, x, z))
+                self.assertLess(min(abs(x - K.XC), abs(z - K.ZC)), K.R_BASE - 1)   # only on a straight side
+            else:
+                self.assertEqual(b.name, 'deepslate_tiles', (x, z))
 
     def test_materials(self):
+        for x, z in K.base_ring():
+            self.assertIn(W.get(x, B.GROUND, z).name, ('cobblestone', 'mossy_cobblestone'))
         for x, z in K.ring(K.R_LOW):
-            self.assertEqual(W.get(x, B.GROUND, z).name, 'cobblestone')
             self.assertIn(W.get(x, K.F1, z).name, ('stone_bricks', 'cracked_stone_bricks', 'mossy_stone_bricks'))
         self.assertTrue(all(W.get(x, K.CURB, z).name == 'dark_oak_planks' for x, z in K.ring(K.R_HIGH)))
         self.assertGreater(len(cells('deepslate_tile_stairs')), 40)
@@ -178,15 +209,16 @@ class TestWindmill(unittest.TestCase):
             self.assertEqual(W.get(x, K.F1, z).name, 'barrel')
         self.assertEqual(len(cells('grindstone')), 1)
 
-    def test_storage_in_the_granary(self):
-        g = K.granary_cells()
+    def test_storage_in_the_base(self):
+        inside = K.base_inside()
         hay = cells('hay_block')
         self.assertGreaterEqual(len(hay), 8)
-        self.assertTrue(all((x, z) in g for x, y, z in hay))           # all the hay in the granary
-        self.assertGreaterEqual(len([p for p in cells('barrel') if (p[0], p[2]) in g]), 8)
-        self.assertEqual(len([p for p in cells('chest') if (p[0], p[2]) in g]), len(K.CHESTS) - 1)
-        tower = K.oct_(K.R_LOW)
-        self.assertLessEqual(len([p for p in cells('barrel') if (p[0], p[2]) in tower]), 5)   # meal, sack, bin only
+        self.assertTrue(all((x, z) in inside and y in (K.F0, K.F0 + 1) for x, y, z in hay))
+        store = [p for p in cells('barrel') if (p[0], p[2]) in inside and p[1] < K.F1]
+        self.assertGreaterEqual(len(store), 12)                        # grain, meal sacks, store barrels, the sack
+        self.assertEqual(len([p for p in cells('chest') if (p[0], p[2]) in inside and p[1] == K.F0]),
+                         len(K.CHESTS))
+        self.assertLessEqual(len([p for p in cells('barrel') if p[1] >= K.F1]), 2)   # meal and bin only, upstairs
 
     def test_hoist_chain(self):
         hx, hz = K.HOIST
@@ -206,7 +238,7 @@ class TestWindmill(unittest.TestCase):
             self.assertIsNotNone(m.state(pos), (pos, b))
 
     def test_unchanged(self):
-        self.assertEqual(len(W.blocks), 1116)                         # the proposed design, block for block
+        self.assertEqual(len(W.blocks), 1039)                         # the proposed design, block for block
 
 
 if __name__ == '__main__':

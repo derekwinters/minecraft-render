@@ -118,15 +118,16 @@ files (where it has them) in its own frame:
   external stairs as the drill ground (`barracks/`, a proposal; sizes
   estimates except the plot rules).
 - **Windmill**: a slender tower mill on **one 16 x 16 plot**, to stand
-  beside the food farm: an octagonal stone tower 7 across (cobblestone
-  ground storey, stone-brick milling storey) stepping in to 5 across (bin
-  storey, dark-oak curb), 25 tall to the ridge, a dark-oak cap under a
-  deepslate-tile roof, and four lattice-and-wool sails on a windshaft out
-  toward the lane, clearing the ground by 15. One pair of millstones under a
-  hopper chute, the grain bin above, brake wheel and sack-hoist head in the
-  cap, ladders between floors; the grain storage (hay, barrels, chests) is
-  in a low granary on the tower's east face with the farm door
-  (`windmill/`, a proposal; sizes estimates except the plot rules).
+  beside the food farm, centred with open grass all round: a low
+  one-storey octagonal cobblestone base 9 across under a deepslate-tile
+  roof ring holds the store (hay, grain barrels, chests), the front door
+  and the farm door; out of it rises an octagonal stone-brick tower 7
+  across stepping in to 5 (milling and bin storeys, dark-oak curb), 25
+  tall to the ridge, a dark-oak cap under a deepslate-tile roof, and four
+  lattice-and-wool sails on a windshaft out toward the lane, clearing the
+  ground by 15. One pair of millstones under a hopper chute, the grain bin
+  above, brake wheel and sack-hoist head in the cap, ladders between
+  floors (`windmill/`, a proposal; sizes estimates except the plot rules).
 - **Mini gate between wards**: ward 1's east curtain kept as the wall between
   ward 1 and a new ward 2, pierced by a small gate on a plot seam, so the
   4-wide lane runs straight through (`mini-gate/`, a proposal). Form A

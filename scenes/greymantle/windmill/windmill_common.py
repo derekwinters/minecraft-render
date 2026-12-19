@@ -6,10 +6,10 @@ changes. The walk check follows the barracks module's (barracks_common.py)
 with one addition: a player can climb a ladder column and step off its top
 onto the floor beside it.
 
-The windmill is in the greymantle style's LIGHT colourway: a slender tower
-with a cobblestone ground storey, a grey stone-brick body, a
-polished-andesite band, a dark-oak curb and cap under a deepslate-tile roof;
-beside it a low cobblestone and stone-brick granary under deepslate tiles.
+The windmill is in the greymantle style's LIGHT colourway: a low cobblestone
+base storey under a deepslate-tile roof ring, and rising out of it a slender
+tower with a grey stone-brick body, a polished-andesite band, a dark-oak
+curb and cap under a deepslate-tile roof.
 
 Every number is a named constant with a source tag (USER / COUNT / ESTIMATE).
 """
@@ -28,7 +28,7 @@ from castlekit import Style                            # noqa: E402
 PLOT = 16               # USER: one plot is 16 x 16 (one chunk), as every ward module
 BORDER = 2              # USER: the 2-block lane border round every plot (gravel lane on the pad)
 GROUND = 93             # USER: walking level Y 93 on the plot pad (grass / gravel Y 92), as every plot module
-PODIUM = 1              # ESTIMATE: the ground floor walks at Y 94, a step up from the lane (as the barracks)
+PODIUM = 1              # ESTIMATE: the base's floor walks at Y 94, a step up from the grass (as the barracks)
 SLAB = 2                # USER (style): floors are 2 blocks thick
 CLEAR = 4               # USER (style, agreed): 4 clear rows per storey (storey = 6)
 LANE_CLEAR = 4          # ESTIMATE: nothing over the lane below GROUND + 4 (the sails sweep over it higher up)
@@ -45,7 +45,7 @@ ROLE_OVERRIDES = {      # ESTIMATE: the windmill's own roles on top of the greym
     'bed_stone': 'smooth_stone', 'runner_stone': 'smooth_stone_slab', 'hopper': 'hopper',
     'grindstone': 'grindstone', 'chain': 'chain', 'post': 'dark_oak_log',
     'chest': 'chest', 'barrel': 'barrel', 'hay': 'hay_block', 'lantern': 'lantern',
-    'pad': 'grass_block', 'lane': 'gravel', 'granary_floor': 'spruce_planks',
+    'pad': 'grass_block', 'lane': 'gravel',
 }
 
 
