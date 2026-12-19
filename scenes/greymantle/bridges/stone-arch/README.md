@@ -46,7 +46,8 @@ folder:
   foot where the abutment faces meet the bank, deepslate-brick stair caps on the
   cutwaters.
 - **Lights**: a lantern on each of the four bank-end posts (cobblestone,
-  stone-brick wall, polished diorite), nowhere else.
+  stone-brick wall, polished diorite), nowhere else; on the world grid also on
+  the fence posts whose world x ends in 0 (see *World grid placement*).
 
 ## Switches (`build(openings, arch=, parapet=, stepped=, dry=)`)
 
@@ -64,7 +65,7 @@ is high.
 
 | Parapet (`PARAPET`) | Blocks |
 |---|---|
-| `fence` (default, chosen) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier |
+| `fence` (default, chosen) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier (on the world grid: a post on every world x divisible by 5, see below) |
 | `posts` | stone-brick posts with diorite slab caps every 3 columns, 2-wide gaps between |
 | `solid` | a plain stone-brick wall 1 high with polished diorite slab coping |
 
@@ -84,6 +85,45 @@ is high.
   cutwater caps and the footing ledges.
 - **Over land** (`dry=True`): the channel becomes a dry grassy hollow at the old
   water level with a 3-wide lane under the bridge; the bridge is unchanged.
+
+## World grid placement (`build(..., grid=True, west_x=100)`)
+
+Derek's rule for placing bridges and paths in game: **fence posts on the bridge
+surface stand on world coordinates divisible by 5 (`POST_GRID`), and only posts
+whose coordinate ends in 0 (`LIGHT_GRID`) carry a lantern.** The coordinate is
+the in-game one along the bridge (world X or world Z, whichever the bridge runs
+along), so paths started anywhere line up. Grid mode is opt-in and works with
+the fence parapet only (the chosen one); with it off, every build is the
+approved one block for block.
+
+- **Placement**: `grid_origin(openings, arch, west_x)` gives the offset that puts
+  the west bank-end post on world x = `west_x` (a multiple of 5; 100 in the
+  renders, `GRID_WEST_X`). `build(..., grid=True, west_x=...)` returns the World
+  in world x; `info` keeps the bridge's local x and gives the offset as
+  `info['ox']` (world x = local x + ox) and the posts as `info['grid_posts']`,
+  `(local x, world x, lit)`.
+- **Posts**: a post on both faces at every column strictly between the bank-end
+  posts whose world x is divisible by 5. These replace the approved fence's
+  post every 4 columns, the posts over the pier middles and the posts beside
+  the slab steps. Short span with the west post on 100: posts on 105, 110, 115,
+  120 (approved: 104, 108, 112, 116, 120). Long span: every 5 from 105 to 160
+  (approved: every 4 from 104 to 160 plus 115, 126, 137 and 148 over the piers).
+- **Unlit post** (x ending in 5): as approved, a stone-brick block at rail
+  level with a polished diorite slab cap.
+- **Lit post** (x ending in 0): a stone-brick block at rail level, a full polished
+  diorite block where the slab cap would be (a lantern needs a full block under
+  it) and a lantern on top, like the head of the bank-end post.
+- **Rail**: the stone-brick wall railing between posts, as approved. On the
+  stepped deck, where a slab step has no post the rail just steps: it rises one
+  block on a stone-brick block over the step cell (the approved wall-under logic).
+- **Bank-end posts**: unchanged (cobblestone, stone-brick wall, polished diorite,
+  lantern), both lit. With the west one on 100 the east one lands on 123 (short
+  span, 24 long) or 163 (long span, 64 long), not on the grid. Pending Derek:
+  extending the deck one block onto each bank would put the ends on 100 and 125
+  (short) or 100 and 165 (long); `GRID_END_EXTEND` (0) is kept for it and the
+  builder refuses other values until that is decided.
+
+Renders: `arch_bridge_grid.py` (see *Renders*).
 
 ## Supports
 
@@ -107,6 +147,10 @@ is high.
 | DECK_W, WALK_W | 5, 3 | ESTIMATE, COUNT |
 | END_POST_H | 3 | ESTIMATE |
 | FENCE_POST_EVERY, POSTS_EVERY | 4, 3 | ESTIMATE |
+| POST_GRID (grid mode: fence posts on world x divisible by) | 5 | user (Derek) |
+| LIGHT_GRID (grid mode: lanterns only on posts divisible by) | 10 | user (Derek) |
+| GRID_WEST_X (grid mode: example world x of the west bank-end post) | 100 | ESTIMATE |
+| GRID_END_EXTEND (deck extended onto each bank) | 0 (only 0 is built) | pending Derek |
 | PIER_T, BATTER | 3, 1 | ESTIMATE |
 | FOOTING_TOP, CUTWATER_TOP | 63, 65 | COUNT |
 | SHORT_ABUT_STEPS, LONG_ABUT_STEPS | 2, 1 | ESTIMATE |
@@ -130,3 +174,10 @@ spans on one sheet), parapets (fence, posts, solid), and long_segmental_iso
 pointed arches and fence parapet: chosen_site (short span, long span and
 stepped long span together), long_pointed_iso, long_pointed_upstream,
 long_pointed_stepped_iso, short_pointed_iso, short_stepped_iso, short_land.
+
+`python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_grid.py`
+writes `out/arch_bridge_grid_*.png`, the chosen design on the world grid with the
+west bank-end post on x = 100: short_iso and long_iso (flat decks), short_front
+(front elevation with in-game X and Y rulers and dashed lines on the 5s and 0s)
+and long_stepped_iso (the rail stepping between posts). Tests:
+`python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py`.
