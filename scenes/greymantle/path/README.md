@@ -109,7 +109,7 @@ and B at 3 and 5 wide.
 | D | `kerb` | stone bricks, about a third mossy stone bricks | a full-block kerb, one high, outside the path |
 | E | `stairs` | stone brick stairs | a bevelled curb: the high back against the path, the slope facing out. On a 45° run the stairs join into a sawtooth of corner pieces |
 | F | `verge` | azalea, poppy, dandelion, cornflower | an azalea bush every 3 blocks along the edge with a flower after each |
-| G | `matched` | polished andesite, deepslate bricks; the bridge's lantern post | a flush border matched to the ward stone bridge: see below |
+| G | `matched` | polished andesite, polished diorite; the bridge's gatepost (cobblestone, stone bricks, polished diorite, lantern) | a flush border matched to the ward stone bridge: see below |
 
 ### G: matched to the bridge
 
@@ -120,8 +120,9 @@ don't want fences on the side of the path because we couldn't jump over it.
 But we could use a similar material like stone at ground level to keep the
 pattern and style consistent."
 
-G is the ward stone bridge's matched parapet (`parapet='posts'`) laid flat.
-Both use `scenes/greymantle/post_grid.py`.
+G is the approved ward stone bridge's 5/10 post grid (`grid=True`) at ground
+level, in the bridge's own materials. Both use
+`scenes/greymantle/post_grid.py`.
 
 - **Border**: the path's outer row each side in polished andesite, the
   bridge deck's kerb block, flush. At a bridge head the border rows run
@@ -129,12 +130,12 @@ Both use `scenes/greymantle/post_grid.py`.
   outer row each side, as B.
 - **Marks**: on every in-game line ending in 0 or 5, measured as the light
   posts are (x on an east-west or 45° run, z on a north-south run), the
-  border block on that line is a deepslate brick, the bridge's post block,
-  flush in the ground. So the bridge's posts carry on along the path as
-  dark squares in the border. The landing pad's border is marked the same
+  border block on that line is polished diorite, the cap of the bridge's
+  gatepost and its accent (arch ring, coping), flush in the ground. So the
+  bridge's posts carry on along the path as light squares in the border. The landing pad's border is marked the same
   way (x along its front and back rows, z along its sides).
-- **Lantern posts**: the bridge's post, standing just off the path:
-  deepslate bricks x 2, a polished diorite block, a lantern (lantern at
+- **Lantern posts**: the bridge's bank-end gatepost, standing just off the
+  path: cobblestone, stone bricks, polished diorite, a lantern (lantern at
   ground + 3). Only on the 10-lines, on the side the tens digit gives, as
   before.
 - **No other posts**: G drops the landing's and the junctions' extra posts
@@ -144,7 +145,7 @@ Both use `scenes/greymantle/post_grid.py`.
 
 `path_finished_matched_iso.png` shows it on the showcase; the bridge head
 where it meets the bridge is rendered by
-`scenes/greymantle/bridges/ward-stone/bridge_matched.py`
+`scenes/greymantle/bridges/ward-stone/bridge_grid.py`
 (`ward_bridge_head_iso.png`, `ward_bridge_head_plan.png`).
 
 To choose one, pass its name: `path_kit.build(w, layout, 'finished',

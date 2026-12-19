@@ -138,7 +138,7 @@ STAGES = {
 # ------------------------------------------------------------------ edgings
 # How the finished path's edge is treated, swappable: build(..., edging='kerb'). Every
 # option keeps the walking width exactly the path's width and leaves the light posts as
-# they are (except G, posts='grid': the 10-line posts only, in the bridge's post).
+# they are (except G, posts='grid': the 10-line posts only, the bridge's gatepost).
 # 'kind' says where it goes:
 #   curb     a block on every cell just outside the path (on the grass, at walking level)
 #   border   the path's own outer rows in another mix, flush (nothing outside)
@@ -173,16 +173,18 @@ EDGINGS = {
         blocks='azalea bushes every 3 blocks, flowers between'),
     # USER: "I don't want fences on the side of the path because we couldn't jump over
     # it. But we could use a similar material like stone at ground level to keep the
-    # pattern and style consistent." The bridge's post grid (post_grid.py) at ground
-    # level: the border rows are the bridge deck's kerb block, a post block is inlaid in
-    # the border on every world line ending in 0 or 5 (along the run, as the light
-    # posts), and the lantern posts are the bridge's own post (deepslate bricks, diorite,
-    # lantern), on the 10-lines only: no landing or junction posts.
+    # pattern and style consistent." The approved ward stone bridge's post grid
+    # (post_grid.py) at ground level: the border rows are the bridge deck's kerb block
+    # (polished andesite), a polished diorite block (the gatepost's cap, the bridge's
+    # accent) is inlaid in the border on every world line ending in 0 or 5 (along the
+    # run, as the light posts), and the lantern posts are the bridge's bank-end gatepost
+    # (cobblestone, stone bricks, polished diorite, lantern), on the 10-lines only: no
+    # landing or junction posts.
     'matched': dict(
         letter='G', title='Bridge-matched border', kind='border', mix=[(G.BORDER, 1.0)],
         pad_border='border', mark=G.MARK, mark_every=G.POST_EVERY, posts='grid',
-        blocks='flush polished andesite border, a deepslate brick on every 5-line; '
-               'the bridge\'s lantern post on the 10-lines'),
+        blocks='flush polished andesite border, polished diorite on every 5-line; '
+               'the bridge\'s gatepost with its lantern on the 10-lines'),
 }
 EDGE_SALT = 11       # view only: hash salt for the kerb's mossy mix
 
@@ -502,15 +504,15 @@ def build(w, layout, stage, height, roles=None, edging=None):
     edge = _edging(w, E, outside - posts, walk, height)
     for (x, z) in sorted(posts):
         h = height(x, z)
-        if grid:                                  # the bridge's post (post_grid.py)
+        if grid:                                  # the bridge's gatepost (post_grid.py)
             G.put_post(w.put, x, h, z, lit=True)
         else:
             w.fill(x, h, z, x, h + POST_H - 1, z, R['post'])
             w.put(x, h + POST_H, z, R['light'])
     return dict(cells=cells, centre=layout.centre_cells(), pad=pad, risers=rise,
                 posts=posts, curbs=edge, border=border, marks=marks, edging=E, surface=laid,
-                lantern_dy=G.POST_H + 1 if grid else POST_H,
-                post_block=G.POST if grid else R['post'])
+                lantern_dy=G.GATEPOST_H if grid else POST_H,
+                post_block=G.GATEPOST[0] if grid else R['post'])
 
 
 def mark_cells(layout, border, every):

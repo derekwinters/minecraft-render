@@ -389,7 +389,7 @@ def edging_compare():
                           f'{E["letter"]}. {E["title"]}', clip=EDGE_CLIP, note=E['blocks'], scale=EDGE_SCALE))
     rows = [tiles[:4], tiles[4:]]
     sheet(rows, f'{OUT}/path_edging_compare.png', 'Stage 3 edging options on the same stretch',
-          f'A straight, a 4-way crossing and the 45° curve. The path is {K.WIDTH} wide in every option; the lantern posts are the same in 0 to F (G keeps only the 10-line posts, in the bridge\'s post).\n'
+          f'A straight, a 4-way crossing and the 45° curve. The path is {K.WIDTH} wide in every option; the lantern posts are the same in 0 to F (G keeps only the 10-line posts, the bridge\'s gatepost).\n'
           "Choose one with build(..., edging='<name>') in path_kit.py: " + ', '.join(f"{E['letter']} '{k}'" for k, E in K.EDGINGS.items()) + '.')
 
 
@@ -463,7 +463,7 @@ def finished_options():
     sheet([tiles[:3], tiles[3:]], f'{OUT}/path_finished_options.png',
           'Stage 3: A, B or G, 3 or 5 wide, posts on the 10-lines',
           'A lantern post where the path crosses a world line ending in 0 (dashed white: x = 0, 10, 20 and z = 0, 10): x for east-west and 45° runs, z for north-south runs.\n'
-          'Even tens on the -z / -x side, odd tens on the +z / +x side. A and B: none within reach of a junction, whose corner posts light it. G: the 10-line posts only, and a deepslate brick in the border on every 5-line.')
+          'Even tens on the -z / -x side, odd tens on the +z / +x side. A and B: none within reach of a junction, whose corner posts light it. G: the 10-line posts only (the bridge\'s gatepost), and a polished diorite block in the border on every 5-line.')
 
 
 LANDING5_CLIP = {'x': (GATE_X0 - 4, GATE_X0 + STAIR_W + 4), 'z': (LANDING_Z0 - 6, STAIR_Z0 + 2)}
@@ -519,9 +519,9 @@ def matched_view():
     r = RUN_Z
     labs = [
         L('Flush border: polished andesite (the bridge deck\'s kerb)', P(33, r - K.HALF), 'right'),
-        L('Deepslate brick in the border on x = 35 (every 5-line)', P(35, r + K.HALF), 'right'),
-        L('Lantern post on x = 30: odd tens, +z side', P(30, r + K.HALF + 1, G.POST_H + 1.5), 'right'),
-        L('x = 20: even tens, -z side', P(20, r - K.HALF - 1, G.POST_H + 1.5), 'right'),
+        L('Polished diorite in the border on x = 35 (every 5-line)', P(35, r + K.HALF), 'right'),
+        L('Lantern post on x = 30 (odd tens, +z side): the bridge\'s gatepost, cobble, brick, diorite', P(30, r + K.HALF + 1, G.GATEPOST_H + 0.5), 'right'),
+        L('x = 20: even tens, -z side', P(20, r - K.HALF - 1, G.GATEPOST_H + 0.5), 'right'),
         L('On the 45° run the marks follow x too', P(5, 1), 'left'),
         L('North-south run: marks and posts on z = ..0 and ..5', P(PATH_X + K.HALF, 5), 'left'),
         L('Nothing raised beside the path but the lantern posts', P(PATH_X - K.HALF - 1, 8), 'left'),
@@ -529,8 +529,8 @@ def matched_view():
     render(w, iso('front-left', yaw=SHOW_YAW), f'{OUT}/path_finished_matched_iso.png', labels=labs,
            clip=MATCHED_CLIP, scale=MATCHED_SCALE, style=st(),
            title='Greymantle path, stage 3 with edging G: matched to the bridge',
-           note='The bridge\'s post grid at ground level: a post-block mark on every world line ending in 0 or 5, '
-                'a lantern post on every line ending in 0 (alternating sides by the tens digit); no landing or junction posts.')
+           note='The approved bridge\'s post grid at ground level: a polished diorite mark on every world line ending in 0 or 5, '
+                'the bridge\'s gatepost with a lantern on every line ending in 0 (alternating sides by the tens digit); no landing or junction posts.')
 
 
 def main():

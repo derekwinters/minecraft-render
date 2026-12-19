@@ -324,9 +324,10 @@ class Edgings(unittest.TestCase):
 
 
 class Matched(unittest.TestCase):
-    """Edging G (USER): the bridge's post grid at ground level. A post-block mark in the
-    flush border on every world line ending in 0 or 5, lantern posts only on the lines
-    ending in 0, and nothing above the walking level beside the path but those posts."""
+    """Edging G (USER): the approved bridge's post grid at ground level. A polished
+    diorite mark in the flush polished andesite border on every world line ending in 0
+    or 5, lantern posts (the bridge's gatepost) only on the lines ending in 0, and
+    nothing above the walking level beside the path but those posts."""
 
     @classmethod
     def setUpClass(cls):
@@ -365,8 +366,16 @@ class Matched(unittest.TestCase):
         w, lay, info = self.built[3]
         for (x, z) in info['posts']:
             h = S.height(x, z)
-            got = [(dy, w.get(x, h + dy, z).name) for dy in range(G.POST_H + 2)]
+            got = [(dy, w.get(x, h + dy, z).name) for dy in range(G.GATEPOST_H + 1)]
             self.assertEqual(got, [(dy, b) for dy, b, _ in G.stack(True)])
+
+    def test_materials_are_the_approved_bridges(self):
+        self.assertEqual(G.BORDER, 'polished_andesite')          # the deck kerb
+        self.assertEqual(G.MARK, 'polished_diorite')             # the gatepost's cap
+        self.assertEqual(G.GATEPOST, ('cobblestone', 'stone_bricks', 'polished_diorite'))
+        for wd, (w, lay, info) in self.built.items():
+            names = {b.name for b in w.blocks.values()}
+            self.assertFalse({'deepslate_bricks', 'deepslate_brick_wall'} & names, wd)
 
     def test_post_sides_alternate(self):
         w, lay, info = self.built[3]
