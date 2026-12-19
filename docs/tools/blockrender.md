@@ -92,7 +92,20 @@ from blockrender import World, render, iso, ortho, L, Style
 | `compass={'+x': 'E', '-z': 'N'}` | a small direction rose |
 | `guides=[((x, y, z), (x, y, z)), ...]` | dashed lines between world points, for example chunk or plot edges |
 | `min_long_side=1800` / `scale=` | the canvas auto-fits; the long side is about `min_long_side` px unless `scale` fixes pixels per block |
-| `style=Style(...)` | glow strength, edge ambient occlusion (`ao`, off by default), outline darkness, margins, label font size |
+| `style=Style(...)` | glow strength, edge ambient occlusion (`ao`, off by default), sky light (`sky`, off by default; below), outline darkness, margins, label font size |
+| `light_world=` | with sky light on, the world that is lit (default: the one drawn, after `clip`); pass the whole build to keep its lighting in a close-up of a part |
+
+**Sky light.** `Style(sky=0.7, sky_full=14, sky_span=4)` darkens faces that
+only window light reaches, so an open window or a deep slit reads dark from
+its depth instead of needing a dark block. Light works as in Minecraft: a
+cell open to the sky is level 15, and light spreads one level less per step
+through every cell that is not a full opaque block. A face takes the level of
+the cell it looks into; at `sky_full` and above it keeps full brightness, and
+it darkens by up to `sky` over the next `sky_span` levels down. Emissive faces
+are not darkened. A build whose openings look into a hollow inside should
+close that inside (floors, inner walls), or the background shows through.
+For sections and cutaways leave it off: a cut-open room would be lit from the
+cut.
 
 ## Labels
 
