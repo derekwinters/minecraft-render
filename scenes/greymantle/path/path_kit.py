@@ -1,20 +1,27 @@
-"""Greymantle path kit: a 3-wide path laid from centreline waypoints, built in one of
-three stages (dirt, paved, finished) on the SAME cells, so an upgrade is a block swap.
+"""Greymantle path kit: a path (3 wide by default, or 5) laid from centreline waypoints,
+built in one of three stages (dirt, paved, finished) on the SAME cells, so an upgrade is a
+block swap.
 
 How a path is laid (the same rule is in README.md, written for laying it in game):
 
 1. Centreline. Waypoints are block cells (x, z). Between two waypoints the centreline
    walks one block at a time and never steps diagonally: a 45-degree run is a staircase
    of single steps that alternate x and z. `centreline()` does this.
-2. Brush. At every centreline block, lay that block and one block either side, across
-   the direction of the step that arrived at it (the first block uses the step out).
-   Straight runs come out exactly 3 wide; a 45-degree run comes out as rows of 4 that
-   shift one block per row (true width about 2.8). At every corner waypoint (where the
-   direction changes) also fill the 3 x 3 square centred on it, which fills the outside
-   of the bend. `brush()` does this.
+2. Brush. At every centreline block, lay that block and HALF blocks either side (1 for
+   a 3-wide path, 2 for 5 wide), across the direction of the step that arrived at it
+   (the first block uses the step out). Straight runs come out exactly the width; a
+   45-degree run comes out as rows of width + 1 (4 or 6) that shift one block per row.
+   At every corner waypoint (where the direction changes) also fill the width x width
+   square centred on it, which fills the outside of the bend. `brush()` does this.
 3. Heights. Every path cell takes the ground height of its own cell (the terrain the
    path is laid on); slopes are taken only on straight runs, at most one block up per
    two blocks along, so each step is a riser cell followed by at least one flat cell.
+4. Posts (stage 3). Where a run crosses a world line ending in 0 (x = ..0 heading
+   east-west or at 45 degrees, z = ..0 heading north-south), walk across from the
+   centreline along that line to the first block off the path and put the post there:
+   the -z / -x side when the tens digit is even, the +z / +x side when odd.
+   `Layout.post_cells()` does this.
+5. Surfaces are a per-cell mix (MIXES), fixed by the cell's world position.
 
 Coordinates as everywhere in the repo: x left to right, y up, z into the picture. A
 cell's "height" h is the walking level: its surface block sits at y = h - 1.
@@ -24,55 +31,111 @@ The kit knows no scene layout; path.py lays out the showcase and renders it.
 from __future__ import annotations
 
 import math
-import random
 from dataclasses import dataclass, field
 
 # ------------------------------------------------------------------ dimensions
 WIDTH = 3            # USER: "3 is good for the path, it is also what the bridge width is"
+WIDTHS = (3, 5)      # USER: 3 is the default; 5 offered as "Maybe 5 wide". Any odd width
+                     # works: the brush lays (width - 1) / 2 blocks either side
 HALF = WIDTH // 2    # derived: blocks either side of the centreline
-POST_SPACING = 9     # ESTIMATE: a light post every 9 centreline blocks ...
-POST_FIRST = 4       # ESTIMATE: ... the first one 4 blocks from the path's start
+POST_EVERY = 10      # USER: "a lightpost on coordinates that are divisible by 10 in the
+                     # direction the path goes": a post on every line x = ..0 of a run
+                     # heading east-west (and of a 45-degree run), z = ..0 heading north-south
+POST_PAIRS = False   # ESTIMATE: one post per line, its side set by the tens digit (even
+                     # tens: the -z / -x side, odd tens: the +z / +x side), so they alternate.
+                     # True puts a pair, one each side, on every line
+POST_GAP = 2         # ESTIMATE: no line post within 2 blocks (either way) of another post;
+                     # junction and landing posts are placed first and win
+POST_REACH = 4       # rule: a post is the first block off the path walking across from the
+                     # centreline along its 10-line; give up past 4 blocks (a junction fill)
 POST_H = 2           # ESTIMATE: post of 2 stone-brick walls, the lantern on top (y + 2)
-JUNCTION_CLEAR = 3   # ESTIMATE: no spacing post within 3 blocks of a junction centre
-                     # (the junction's own corner posts light it)
-SPECKLE_SEED = 7     # view only: seed for the coarse dirt / mossy / cracked speckle
+# No line post within (half width + 2) of a junction centre, i.e. 3 for a 3-wide path and 4
+# for 5 wide (ESTIMATE): the junction's own corner posts light it.
+MIX_SEED = 7         # view only: salt of the per-cell block hash (cell_rand)
 
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 FACING = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
 
 
+# ------------------------------------------------------------------ texture mixes
+# USER: "Maybe more random texture less consistency." Every surface is a weighted mix,
+# picked per cell from a hash of its world position (cell_rand): the same cell always
+# gets the same block, whatever the layout or the order it is laid in. Weights are
+# ESTIMATES and sum to 1.
+MIXES = {
+    'dirt': [('dirt_path', 0.85), ('coarse_dirt', 0.10), ('gravel', 0.05)],
+    'paved': [('cobblestone', 0.85), ('mossy_cobblestone', 0.08), ('andesite', 0.04),
+              ('gravel', 0.03)],
+    'paved_mossy': [('cobblestone', 0.60), ('mossy_cobblestone', 0.35), ('gravel', 0.05)],
+    'gravel': [('gravel', 1.0)],
+    'finished': [('stone_bricks', 0.50), ('cracked_stone_bricks', 0.12),
+                 ('mossy_stone_bricks', 0.10), ('cobblestone', 0.08), ('andesite', 0.08),
+                 ('polished_andesite', 0.08), ('gravel', 0.04)],
+    'deepslate': [('deepslate_bricks', 0.55), ('cracked_deepslate_bricks', 0.20),
+                  ('deepslate_tiles', 0.15), ('cobbled_deepslate', 0.10)],
+}
+# The stair a mixed stage-3 riser uses: the nearest stair to the block it replaces (there
+# are no mossy stone brick or andesite stairs in the palette; gravel has none at all).
+RISER_OF = {
+    'stone_bricks': 'stone_brick_stairs', 'cracked_stone_bricks': 'stone_brick_stairs',
+    'mossy_stone_bricks': 'stone_brick_stairs', 'cobblestone': 'cobblestone_stairs',
+    'gravel': 'cobblestone_stairs', 'andesite': 'polished_andesite_stairs',
+    'polished_andesite': 'polished_andesite_stairs',
+    'deepslate_bricks': 'deepslate_brick_stairs',
+    'cracked_deepslate_bricks': 'deepslate_brick_stairs',
+    'deepslate_tiles': 'deepslate_tile_stairs', 'cobbled_deepslate': 'cobbled_deepslate_stairs',
+}
+
+_M64 = (1 << 64) - 1
+
+
+def cell_rand(x, z, salt=MIX_SEED):
+    """A number in [0, 1) fixed by the cell (x, z) alone (a splitmix64 hash)."""
+    h = (x * 0x9E3779B97F4A7C15 + z * 0xC2B2AE3D27D4EB4F + salt * 0x165667B19E3779F9) & _M64
+    h = ((h ^ (h >> 30)) * 0xBF58476D1CE4E5B9) & _M64
+    h = ((h ^ (h >> 27)) * 0x94D049BB133111EB) & _M64
+    h ^= h >> 31
+    return (h >> 11) / float(1 << 53)
+
+
+def pick(mix, x, z, salt=MIX_SEED):
+    """The block of a mix (a MIXES key or a [(block, weight), ...] list) at cell (x, z)."""
+    mix = MIXES[mix] if isinstance(mix, str) else mix
+    r, acc = cell_rand(x, z, salt), 0.0
+    for b, wgt in mix:
+        acc += wgt
+        if r < acc:
+            return b
+    return mix[-1][0]
+
+
 # ------------------------------------------------------------------ stages
 # One role table per stage. Every stage uses the same cells; only the blocks change, and
-# the finished stage adds the edging (EDGINGS) and posts round the path.
+# the finished stage adds the edging (EDGINGS) and posts round the path. 'mix' names the
+# surface mix (MIXES); 'riser' is the half step on a climb ('mix': RISER_OF the block it
+# stands on).
 STAGES = {
     'dirt': dict(
-        title='Stage 1: dirt path',
-        surface='dirt_path', speckle=('coarse_dirt', 0.12),
-        centre=None, riser=None, centre_riser=None,
-        pad='dirt_path', pad_border=None, pad_centre=None, junction_centre=None,
+        title='Stage 1: dirt path', mix='dirt', riser=None,
+        pad_border=None, pad_centre=None, junction_centre=None,
         edging=None, post=None, light=None),
     'paved': dict(
-        title='Stage 2: cobblestone',
-        surface='cobblestone', speckle=('mossy_cobblestone', 0.0),
-        centre=None, riser='cobblestone_slab', centre_riser=None,
-        pad='cobblestone', pad_border=None, pad_centre=None, junction_centre=None,
+        title='Stage 2: cobblestone', mix='paved', riser='cobblestone_slab',
+        pad_border=None, pad_centre=None, junction_centre=None,
         edging=None, post=None, light=None),
     'finished': dict(
-        title='Stage 3: finished',
-        surface='stone_bricks', speckle=('cracked_stone_bricks', 0.06),
-        centre='polished_andesite', riser='stone_brick_stairs',
-        centre_riser='polished_andesite_stairs',
-        pad='stone_bricks', pad_border='polished_andesite', pad_centre='chiseled_stone_bricks',
+        title='Stage 3: finished', mix='finished', riser='mix',
+        pad_border='polished_andesite', pad_centre='chiseled_stone_bricks',
         junction_centre='chiseled_stone_bricks',
         edging='slab', post='deepslate_brick_wall', light='lantern'),
 }
 
 # ------------------------------------------------------------------ edgings
 # How the finished path's edge is treated, swappable: build(..., edging='kerb'). Every
-# option keeps the walking width exactly WIDTH and leaves the light posts as they are.
-# 'kind' says where it goes:
+# option keeps the walking width exactly the path's width and leaves the light posts as
+# they are. 'kind' says where it goes:
 #   curb     a block on every cell just outside the path (on the grass, at walking level)
-#   border   the path's own outer rows in another block, flush (nothing outside)
+#   border   the path's own outer rows in another mix, flush (nothing outside)
 #   shoulder the ground's top block just outside the path swapped, flush
 #   verge    plants on some of the cells just outside the path
 #   None     nothing: the path meets the grass
@@ -85,16 +148,15 @@ EDGINGS = {
         letter='A', title='No curb', kind=None,
         blocks='path meets the grass; lantern posts only'),
     'border': dict(
-        letter='B', title='Flush inlaid border', kind='border', block='deepslate_bricks',
-        riser='deepslate_brick_stairs', centre='stone_bricks', centre_riser='stone_brick_stairs',
-        pad_border='deepslate_bricks',
-        blocks='outer rows deepslate bricks, centre row stone bricks, all flush'),
+        letter='B', title='Flush inlaid border', kind='border', mix='deepslate',
+        pad_border='border',
+        blocks='outer rows a deepslate mix (bricks, cracked, tiles, cobbled), all flush'),
     'shoulder': dict(
         letter='C', title='Gravel shoulder', kind='shoulder', block='gravel',
         blocks='a 1-wide flush strip of gravel outside, grass beyond'),
     'kerb': dict(
         letter='D', title='Full-block kerb', kind='curb', block='stone_bricks',
-        mix=('mossy_stone_bricks', 0.3),
+        mix=[('stone_bricks', 0.7), ('mossy_stone_bricks', 0.3)],
         blocks='a 1-high row of stone bricks, about a third mossy'),
     'stairs': dict(
         letter='E', title='Bevelled stair curb', kind='curb', block='stone_brick_stairs',
@@ -104,17 +166,16 @@ EDGINGS = {
         every=3, flowers=('poppy', 'dandelion', 'cornflower'),
         blocks='azalea bushes every 3 blocks, flowers between'),
 }
-EDGE_SEED = 11       # view only: seed for the kerb's mossy mix
+EDGE_SALT = 11       # view only: hash salt for the kerb's mossy mix
 
 # Paved alternatives: the same stage 2 with another surface (cheap swaps).
 PAVED_ALTERNATIVES = {
     'cobblestone': dict(STAGES['paved']),
     'mossy': dict(STAGES['paved'], title='Stage 2 option: mossy cobblestone mix',
-                  speckle=('mossy_cobblestone', 0.35)),
+                  mix='paved_mossy'),
     # gravel has no slab and falls: it needs a block under it (the dirt is there) and
     # cobblestone slabs for the half steps.
-    'gravel': dict(STAGES['paved'], title='Stage 2 option: gravel', surface='gravel',
-                   pad='gravel', speckle=('cobblestone', 0.0)),
+    'gravel': dict(STAGES['paved'], title='Stage 2 option: gravel', mix='gravel'),
 }
 
 
@@ -161,40 +222,54 @@ def steps(cells):
     return out
 
 
-def brush(cells, corners=()):
+def brush(cells, corners=(), half=HALF, narrow=0, narrow_half=1):
     """Centreline -> {cell: index of the centreline cell that laid it}: every centreline
-    block plus HALF blocks either side across its arrival step, and the full square
-    (WIDTH x WIDTH) round every corner waypoint, which fills the outside of a bend."""
+    block plus `half` blocks either side across its arrival step, and the full square
+    (2 half + 1 each way) round every corner waypoint, which fills the outside of a bend.
+    The last `narrow` centreline blocks are laid `narrow_half` either side instead (the
+    taper to a narrower bridge)."""
     out = {}
+    n = len(cells)
     for i, ((x, z), (dx, dz)) in enumerate(zip(cells, steps(cells))):
+        hw = narrow_half if i >= n - narrow else half
         px, pz = -dz, dx                       # across the step
-        for k in range(-HALF, HALF + 1):
+        for k in range(-hw, hw + 1):
             out.setdefault((x + k * px, z + k * pz), i)
     index = {c: i for i, c in enumerate(cells)}
     for cx, cz in corners:
-        for i in range(-HALF, HALF + 1):
-            for k in range(-HALF, HALF + 1):
+        for i in range(-half, half + 1):
+            for k in range(-half, half + 1):
                 out.setdefault((cx + i, cz + k), index[(cx, cz)])
     return out
+
+
+def _cheb(a, b):
+    return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
 
 
 # ------------------------------------------------------------------ layout
 @dataclass
 class Path:
-    """One path: waypoints and which ends are open (carry on beyond the picture)."""
+    """One path: waypoints and which ends are open (carry on beyond the picture).
+    `narrow_end` blocks at the end are laid `narrow_width` wide (a taper to a bridge)."""
     name: str
     waypoints: list
     open_start: bool = False
     open_end: bool = True
     posts: bool = True
+    width: int = WIDTH
+    narrow_end: int = 0
+    narrow_width: int = 3
 
     def __post_init__(self):
         self.cells = centreline(self.waypoints)
         self.steps = steps(self.cells)
         self.corners = [tuple(c) for c in self.waypoints[1:-1]]
+        self.half = self.width // 2
 
     def brushed(self):
-        return brush(self.cells, self.corners)
+        return brush(self.cells, self.corners, self.half, self.narrow_end,
+                     self.narrow_width // 2)
 
 
 @dataclass
@@ -207,6 +282,11 @@ class Layout:
     pad: tuple | None = None                         # (x0, x1, z0, z1) inclusive
     pad_posts: tuple = ()                            # cells of the landing's posts
     fixed: set = field(default_factory=set)          # cells the path stops at (stairs, bridge)
+    width: int = WIDTH
+
+    @property
+    def half(self):
+        return self.width // 2
 
     def path_cells(self):
         cells = {}
@@ -225,8 +305,9 @@ class Layout:
         return {(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
 
     def junction_cells(self):
+        h = self.half
         return {(cx + i, cz + k) for cx, cz in self.junctions
-                for i in range(-HALF, HALF + 1) for k in range(-HALF, HALF + 1)}
+                for i in range(-h, h + 1) for k in range(-h, h + 1)}
 
     def end_caps(self):
         """Cells just beyond each open end, across the full width plus the curb: kept
@@ -241,7 +322,7 @@ class Layout:
                 ends.append((p.cells[0], (-s[0], -s[1])))
             for (x, z), (dx, dz) in ends:
                 px, pz = -dz, dx
-                for k in range(-HALF - 1, HALF + 2):
+                for k in range(-p.half - 1, p.half + 2):
                     out.add((x + dx + k * px, z + dz + k * pz))
         return out
 
@@ -256,41 +337,58 @@ class Layout:
                     out.add((x + i, z + k))
         return out - inside - self.fixed - self.end_caps()
 
-    def post_cells(self):
-        """Spacing posts along every path (alternating sides, straight runs only, away
-        from junctions), the junctions' corner posts and the landing's posts."""
-        curbs = self.curb_cells()
-        posts = set(self.pad_posts)
-        for jc, kind in self.junctions.items():
-            posts |= set(self.junction_posts(jc, kind))
+    def post_lines(self):
+        """Every (centreline cell, axis) where a run crosses a world line ..0: axis 0 is a
+        line x = 10 n (runs heading east-west, and 45-degree runs), axis 1 a line z = 10 n
+        (runs heading north-south). One entry per line per run."""
+        out = []
         for p in self.paths:
             if not p.posts:
                 continue
-            n = 0
-            for i in range(POST_FIRST, len(p.cells), POST_SPACING):
-                # nudge forward to the next straight cell that is clear of junctions
-                for j in range(i, min(i + 3, len(p.cells) - 1)):
-                    x, z = p.cells[j]
-                    st = p.steps[j]
-                    straight = p.steps[j - 1] == st == p.steps[j + 1] and 0 in st
-                    clear = all(max(abs(x - a), abs(z - b)) > JUNCTION_CLEAR
-                                for a, b in self.junctions)
-                    if straight and clear:
-                        side = 1 if n % 2 == 0 else -1
-                        px, pz = -st[1] * side, st[0] * side
-                        c = (x + (HALF + 1) * px, z + (HALF + 1) * pz)
-                        if c in curbs and not any(max(abs(c[0] - a), abs(c[1] - b)) <= 2
-                                                  for a, b in posts):
-                            posts.add(c)
-                            n += 1
+            for a, b in zip(p.waypoints, p.waypoints[1:]):
+                a, b = tuple(a), tuple(b)
+                axis = 0 if abs(b[0] - a[0]) >= abs(b[1] - a[1]) else 1
+                seen = set()
+                for c in [a] + _line(a, b):
+                    v = c[axis]
+                    if v % POST_EVERY == 0 and v not in seen:
+                        seen.add(v)
+                        out.append((c, axis))
+        return out
+
+    def post_cells(self):
+        """Line posts on the world's 10-lines (see post_lines; one side by the tens digit,
+        or a pair with POST_PAIRS), away from junctions and other posts, plus the
+        junctions' corner posts and the landing's posts."""
+        curbs = self.curb_cells()
+        walk = set(self.path_cells()) | self.pad_cells()
+        posts = set(self.pad_posts)
+        for jc, kind in self.junctions.items():
+            posts |= set(self.junction_posts(jc, kind))
+        clear = self.half + 2
+        for c, axis in self.post_lines():
+            if any(_cheb(c, j) <= clear for j in self.junctions):
+                continue
+            tens = (c[axis] // POST_EVERY) % 2
+            sides = (-1, 1) if POST_PAIRS else ((-1,) if tens == 0 else (1,))
+            across = 1 - axis
+            for s in sides:
+                q = None
+                for k in range(1, POST_REACH + 1):
+                    t = list(c)
+                    t[across] += s * k
+                    if tuple(t) not in walk:
+                        q = tuple(t)
                         break
+                if q in curbs and all(_cheb(q, o) > POST_GAP for o in posts):
+                    posts.add(q)
         return posts & curbs
 
     def junction_posts(self, centre, kind):
         """A crossing gets a post on each of its four outer corners; a tee on the two
         corners of the branch mouth and one on the far curb, facing the branch."""
         cx, cz = centre
-        r = HALF + 1
+        r = self.half + 1
         if kind == 'cross':
             return [(cx + i * r, cz + k * r) for i in (-1, 1) for k in (-1, 1)]
         bx, bz = self.tee_branch[centre]
@@ -318,82 +416,70 @@ def build(w, layout, stage, height, roles=None, edging=None):
     """Lay `layout` in stage `stage` ('dirt' | 'paved' | 'finished', or a role dict) on a
     World whose ground is already laid with height(x, z) as the walking level. `edging`
     names an entry of EDGINGS (default: the stage's own). Returns a dict of the cell sets
-    used (for labels and tests)."""
+    used (for labels and tests) and `surface`, the block laid on every cell."""
     R = roles or STAGES[stage]
-    E = EDGINGS[edging or R['edging']] if (edging or R['edging']) else {'kind': None}
-    rnd = random.Random(SPECKLE_SEED)
+    ek = edging or R['edging']
+    E = EDGINGS[ek] if ek else {'kind': None}
     cells = layout.path_cells()
-    centre = layout.centre_cells()
     pad = layout.pad_cells()
-    junc = layout.junction_cells()
     rise = risers(layout, height)
-    sp_block, sp_frac = R['speckle']
     outside = layout.curb_cells()
+    walk = set(cells) | pad
     border = set()
     if E['kind'] == 'border':
-        border = {(x, z) for (x, z) in set(cells) | pad
+        border = {(x, z) for (x, z) in walk
                   if any((x + i, z + k) in outside for i in (-1, 0, 1) for k in (-1, 0, 1))}
-
-    def surf(block, x, z):
-        h = height(x, z)
-        if sp_frac and rnd.random() < sp_frac and block == R['surface']:
-            block = sp_block
-        w.put(x, h - 1, z, block)
-
-    for (x, z) in sorted(cells):
-        if (x, z) in pad:
-            continue
-        b = R['surface']
-        if R['centre'] and (x, z) in centre and (x, z) not in junc:
-            b = E.get('centre') or R['centre']
-        if R['junction_centre'] and (x, z) in layout.junctions:
-            b = R['junction_centre']
-        elif (x, z) in border:
-            b = E['block']
-        surf(b, x, z)
     if layout.pad:
         x0, x1, z0, z1 = layout.pad
-        for (x, z) in sorted(pad):
-            b = R['pad']
+        pad_mid = ({(x0 + x1) // 2, (x0 + x1 + 1) // 2}, (z0 + z1) // 2)
+
+    def surface(x, z):
+        if R['junction_centre'] and (x, z) in layout.junctions:
+            return R['junction_centre']
+        if (x, z) in border:
+            return pick(E['mix'], x, z)
+        if (x, z) in pad:
+            if R['pad_centre'] and x in pad_mid[0] and z == pad_mid[1]:
+                return R['pad_centre']
             if R['pad_border'] and (x in (x0, x1) or z in (z0, z1)):
-                b = E.get('pad_border') or R['pad_border']
-            if R['pad_centre'] and x in ((x0 + x1) // 2, (x0 + x1 + 1) // 2) and z == (z0 + z1) // 2:
-                b = R['pad_centre']
-            surf(b, x, z)
+                if E.get('pad_border') == 'border':
+                    return pick(E['mix'], x, z)
+                return R['pad_border']
+        return pick(R['mix'], x, z)
+
+    laid = {}
+    for (x, z) in sorted(walk):
+        laid[(x, z)] = b = surface(x, z)
+        w.put(x, height(x, z) - 1, z, b)
     for (x, z), d in sorted(rise.items()):
-        h = height(x, z)
         if R['riser'] is None:
             continue
         b = R['riser']
-        if R['centre_riser'] and (x, z) in centre:
-            b = E.get('centre_riser') or R['centre_riser']
-        if (x, z) in border and (x, z) not in centre:
-            b = E['riser']
+        if b == 'mix':
+            b = RISER_OF.get(laid[(x, z)], 'stone_brick_stairs')
+        h = height(x, z)
         if b.endswith('_stairs'):
             w.put(x, h, z, b, facing=FACING[d], half='bottom')
         else:
             w.put(x, h, z, b, half='bottom')
     posts = layout.post_cells() if R['post'] else set()
-    edge = _edging(w, E, outside - posts, cells.keys() | pad, height)
+    edge = _edging(w, E, outside - posts, walk, height)
     for (x, z) in sorted(posts):
         h = height(x, z)
         w.fill(x, h, z, x, h + POST_H - 1, z, R['post'])
         w.put(x, h + POST_H, z, R['light'])
-    return dict(cells=cells, centre=centre, pad=pad, risers=rise, posts=posts,
-                curbs=edge, border=border, edging=E)
+    return dict(cells=cells, centre=layout.centre_cells(), pad=pad, risers=rise,
+                posts=posts, curbs=edge, border=border, edging=E, surface=laid)
 
 
 def _edging(w, E, outside, walk, height):
     """Put edging E on the cells just outside the path (posts excluded); returns the
     cells it changed outside the path."""
     kind, out = E['kind'], set()
-    rnd = random.Random(EDGE_SEED)
     for (x, z) in sorted(outside):
         h = height(x, z)
         if kind == 'curb':
-            b = E['block']
-            if E.get('mix') and rnd.random() < E['mix'][1]:
-                b = E['mix'][0]
+            b = pick(E['mix'], x, z, EDGE_SALT) if E.get('mix') else E['block']
             if b.endswith('_slab'):
                 w.put(x, h, z, b, half='bottom')
             elif b.endswith('_stairs'):

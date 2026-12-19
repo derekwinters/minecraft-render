@@ -979,9 +979,10 @@ outputs = [
 hero = "timber_bridge_compare.png"
 readme = "bridges/timber/README.md"
 
-# The path: a 3-wide path (USER: the bridge width) laid from centreline waypoints that
-# evolves in place, dirt path, then cobblestone, then finished stone bricks with slab
-# curbs and light posts. Every stage uses the same cells, so an upgrade is a block swap.
+# The path: a 3-wide path (USER: the bridge width; 5 wide an option) laid from centreline
+# waypoints that evolves in place, dirt path, then cobblestone, then a finished stone mix
+# with an edging and light posts on the world's 10-lines (USER). Every stage uses the
+# same cells, so an upgrade is a block swap.
 # One showcase layout (a demonstration, not a site) holds the landing at the foot of
 # the castle's 4-wide gate stairs (USER), a crossing, curves, a climb, a T junction and
 # a bridge head. path.py renders every view; sheet tiles go to out/_path/. Sizes other
@@ -989,7 +990,7 @@ readme = "bridges/timber/README.md"
 [[module]]
 id = "path"
 title = "Path"
-summary = "An evolving 3-wide path laid from centreline waypoints: stage 1 dirt path, stage 2 cobblestone (or a mossy mix, or gravel), stage 3 stone bricks with a polished andesite centre stripe, deepslate-brick slab curbs and lantern posts every 9 blocks on alternating sides. The same cells every stage. Curves are a one-block-at-a-time centreline with one block either side (45-degree runs come out as rows of 4); crossings and T junctions meet on a 3 x 3 square with posts at the corners; slopes rise at most 1 per 2, as whole steps, slab half steps or stairs; a 6 x 5 landing takes the castle's 4-wide gate stairs down to the 3-wide path, leaving flush with three stair columns with a post in line with the fourth."
+summary = "An evolving path, 3 wide (or 5), laid from centreline waypoints: stage 1 dirt path, stage 2 cobblestone (or a mossy mix, or gravel), stage 3 a per-block mix of stone bricks, cracked and mossy stone bricks, cobblestone and andesite, with a swappable edging and lantern posts wherever the path crosses an in-game x or z ending in 0. The same cells every stage. Curves are a one-block-at-a-time centreline with one block either side (45-degree runs come out as rows of 4); crossings and T junctions meet on a 3 x 3 square with posts at the corners; slopes rise at most 1 per 2, as whole steps, slab half steps or stairs; a 6 x 5 landing takes the castle's 4-wide gate stairs down to the 3-wide path, leaving flush with three stair columns with a post in line with the fourth."
 scene = "path/path.py"
 outputs = [
   { glob = "out/path_compare.png", caption = "The three stages side by side on the same showcase layout" },
@@ -1015,7 +1016,7 @@ outputs = [
 [[module.variants]]
 id = "finished"
 title = "Stage 3: finished"
-summary = "Stone bricks with a polished andesite centre stripe, stairs on the climbs, deepslate-brick slab curbs just outside the 3-wide path, lantern posts every 9 blocks on alternating sides and at the junction corners."
+summary = "A per-block stone mix (half stone bricks; cracked, mossy, cobblestone, andesite, polished andesite, a little gravel), matching stairs on the climbs, an edging (deepslate-brick slab curbs by default; no curb or a flush deepslate-mix border are the options in question), lantern posts on every in-game x or z line ending in 0, alternating sides by the tens digit, and at the junction corners. 3 wide, or 5 wide with a 7-wide landing and a taper to the 3-wide bridges."
 outputs = [
   { glob = "out/path_finished_iso.png", caption = "Stage 3, finished, on the showcase layout" },
   { glob = "out/path_finished_plan.png", caption = "Stage 3 from above, with block rulers: curbs and posts outside the 3-wide path" },
@@ -1023,4 +1024,7 @@ outputs = [
   { glob = "out/path_finished_crossing.png", caption = "The 4-way crossing: a 3 x 3 centre, posts on the four outer corners" },
   { glob = "out/path_finished_tee.png", caption = "The T junction: posts on the branch mouth's corners and one on the far curb" },
   { glob = "out/path_edging_compare.png", caption = "Edging options on the same stretch: the current slab curb, no curb, a flush deepslate border, a gravel shoulder, a full-block kerb, a stair curb, a planted verge" },
+  { glob = "out/path_finished_options.png", caption = "A (no curb) or B (flush deepslate-mix border), 3 or 5 wide: the mixed surface and the posts on the 10-lines, dashed in white" },
+  { glob = "out/path_finished_landing_5wide.png", caption = "The landing for a 5-wide path: a 7 x 5 pad centred on the path, the 4-wide stairs landing half a block off centre" },
+  { glob = "out/path_finished_taper_5wide.png", caption = "A 5-wide path meeting a 3-wide bridge: the outer rows stop 2 blocks short of the deck" },
 ]

@@ -1,9 +1,10 @@
-"""Path checks: straight runs are exactly 3 wide (USER); a 45-degree run is rows of 4
-shifted one block a row; the centreline is 4-connected and the path has no holes; every
-stage lays the same cells (the upgrade is a block swap); the landing exit is flush with
-three of the four stair columns and a post stands in line with the fourth; posts and
-curbs stay off the path; slopes rise at most 1 per 2 along; every block exports to a
-vanilla block.
+"""Path checks: straight runs are exactly the width, 3 (USER) or 5 (USER, an option); a
+45-degree run is rows of width + 1 shifted one block a row; the centreline is 4-connected
+and the path has no holes; every stage and every edging lays the same cells at each width
+(the upgrade is a block swap); the landing exit is flush with the stairs, a post in line
+with the odd column; line posts stand on world lines ending in 0; the surface mix is fixed
+by world position; posts and curbs stay off the path; slopes rise at most 1 per 2 along;
+a 5-wide path tapers to the 3-wide bridge; every block exports to a vanilla block.
 
     python -m unittest scenes/greymantle/path/test_path.py
 """
@@ -25,6 +26,17 @@ class Rules(unittest.TestCase):
         for x in range(11):
             self.assertEqual(sorted(z for (cx, z) in cells if cx == x), [-1, 0, 1])
 
+    def test_straight_is_five_wide(self):
+        cells = K.brush(K.centreline([(0, 0), (10, 0)]), half=2)
+        for x in range(11):
+            self.assertEqual(sorted(z for (cx, z) in cells if cx == x), [-2, -1, 0, 1, 2])
+
+    def test_diagonal_rows_of_six_at_five_wide(self):
+        cells = K.brush(K.centreline([(0, 0), (12, 12)]), half=2)
+        for z in range(3, 10):
+            row = sorted(x for (x, cz) in cells if cz == z)
+            self.assertEqual(row, list(range(row[0], row[0] + 6)), z)
+
     def test_diagonal_rows_of_four(self):
         cells = K.brush(K.centreline([(0, 0), (12, 12)]))
         for z in range(2, 11):
@@ -44,26 +56,150 @@ class Rules(unittest.TestCase):
             self.assertIn(c, cells)
 
     def test_no_holes(self):
-        lay = S.layout()
-        cells = set(lay.path_cells()) | lay.pad_cells()
-        for (x, z) in cells:
-            for dx, dz in K.DIRS:
-                n = (x + dx, z + dz)
-                if n in cells:
-                    continue
-                around = [(n[0] + a, n[1] + b) for a, b in K.DIRS]
-                self.assertFalse(all(c in cells for c in around), f'hole at {n}')
+        for width in K.WIDTHS:
+            lay = S.layout(width)
+            cells = set(lay.path_cells()) | lay.pad_cells()
+            for (x, z) in cells:
+                for dx, dz in K.DIRS:
+                    n = (x + dx, z + dz)
+                    if n in cells:
+                        continue
+                    around = [(n[0] + a, n[1] + b) for a, b in K.DIRS]
+                    self.assertFalse(all(c in cells for c in around), (width, n))
+
+
+class Texture(unittest.TestCase):
+    def test_mix_weights_sum_to_one(self):
+        for k, mix in K.MIXES.items():
+            self.assertAlmostEqual(sum(w for _, w in mix), 1.0, msg=k)
+
+    def test_deterministic_by_position(self):
+        a = [K.pick('finished', x, z) for x in range(-20, 20) for z in range(-20, 20)]
+        b = [K.pick('finished', x, z) for x in range(-20, 20) for z in range(-20, 20)]
+        self.assertEqual(a, b)
+        # a cell's block does not depend on the layout it is laid in
+        _, _, i3 = S.build('finished', width=3)
+        _, _, i5 = S.build('finished', width=5)
+        mixed = {c for c in set(i3['surface']) & set(i5['surface'])
+                 if c not in i3['pad'] and c not in i5['pad'] and c not in S.layout().junctions}
+        self.assertGreater(len(mixed), 100)
+        for c in mixed:
+            self.assertEqual(i3['surface'][c], i5['surface'][c], c)
+            self.assertEqual(i3['surface'][c], K.pick('finished', *c), c)
+
+    def test_mix_close_to_weights(self):
+        n = 40000
+        got = {}
+        for i in range(n):
+            b = K.pick('finished', i % 200 - 100, i // 200 - 100)
+            got[b] = got.get(b, 0) + 1
+        for b, w in K.MIXES['finished']:
+            self.assertAlmostEqual(got[b] / n, w, delta=0.015, msg=b)
+
+    def test_finished_is_a_mix(self):
+        _, _, info = S.build('finished')
+        blocks = set(info['surface'].values())
+        for b, _ in K.MIXES['finished']:
+            self.assertIn(b, blocks)
+
+
+class Posts(unittest.TestCase):
+    """USER: a light post where the along-travel world coordinate is a multiple of 10."""
+
+    def test_line_posts_on_tens(self):
+        for width in K.WIDTHS:
+            lay = S.layout(width)
+            posts = lay.post_cells()
+            fixed = set(lay.pad_posts)
+            for jc, kind in lay.junctions.items():
+                fixed |= set(lay.junction_posts(jc, kind))
+            line = posts - fixed
+            self.assertGreaterEqual(len(line), 5, width)
+            for (x, z) in line:
+                self.assertTrue(x % 10 == 0 or z % 10 == 0, (width, x, z))
+
+    def test_expected_lines(self):
+        h = {3: 1, 5: 2}
+        for width in K.WIDTHS:
+            posts = S.layout(width).post_cells()
+            r = S.RUN_Z
+            # east run: x 10 odd tens -> +z side, x 20 even -> -z side
+            self.assertIn((10, r + h[width] + 1), posts, width)
+            self.assertIn((20, r - h[width] - 1), posts, width)
+            # main run heading -z: z 10, odd tens -> +x side
+            self.assertIn((S.PATH_X + h[width] + 1, 10), posts, width)
+            # west branch x -10: odd tens -> +z side
+            self.assertIn((-10, S.CROSS[1] + h[width] + 1), posts, width)
+
+    def test_none_near_junctions(self):
+        for width in K.WIDTHS:
+            lay = S.layout(width)
+            fixed = set(lay.pad_posts)
+            for jc, kind in lay.junctions.items():
+                fixed |= set(lay.junction_posts(jc, kind))
+            for c in lay.post_cells() - fixed:
+                for j in lay.junctions:
+                    self.assertGreater(max(abs(c[0] - j[0]), abs(c[1] - j[1])), lay.half + 2)
+
+    def test_pairs(self):
+        old = K.POST_PAIRS
+        try:
+            K.POST_PAIRS = True
+            posts = S.layout().post_cells()
+            r = S.RUN_Z
+            self.assertIn((10, r + 2), posts)
+            self.assertIn((10, r - 2), posts)
+        finally:
+            K.POST_PAIRS = old
+
+
+class FiveWide(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.lay = S.layout(5)
+        cls.cells = set(cls.lay.path_cells())
+
+    def test_straights_five_wide(self):
+        for z in (S.CROSS[1] - 5, S.CROSS[1] - 7, 8):          # the main run
+            row = sorted(x for (x, cz) in self.cells if cz == z and abs(x - S.PATH_X) < 8)
+            self.assertEqual(row, list(range(S.PATH_X - 2, S.PATH_X + 3)), z)
+        for x in (12, 28, 36):                                 # the east run
+            col = sorted(z for (cx, z) in self.cells if cx == x and abs(z - S.RUN_Z) < 6)
+            self.assertEqual(col, list(range(S.RUN_Z - 2, S.RUN_Z + 3)), x)
+
+    def test_junction_square_five(self):
+        cx, cz = S.CROSS
+        for i in range(-2, 3):
+            for k in range(-2, 3):
+                self.assertIn((cx + i, cz + k), self.cells)
+
+    def test_taper_to_bridge(self):
+        for x in range(S.PATH_END_X - S.TAPER_LEN + 1, S.PATH_END_X + 1):
+            col = sorted(z for (cx, z) in self.cells if cx == x and abs(z - S.RUN_Z) < 6)
+            self.assertEqual(col, [S.RUN_Z - 1, S.RUN_Z, S.RUN_Z + 1], x)
+
+    def test_landing(self):
+        x0, x1, z0, z1 = self.lay.pad
+        self.assertEqual(x1 - x0 + 1, 7)
+        exit_cols = sorted(x for (x, z) in self.cells if z == S.LANDING_Z0 - 1 and abs(x - S.PATH_X) < 6)
+        stairs = set(range(S.GATE_X0, S.GATE_X0 + S.STAIR_W))
+        self.assertEqual(len(exit_cols), 5)
+        self.assertTrue(stairs < set(exit_cols))
+        self.assertEqual((exit_cols[0] - x0, x1 - exit_cols[-1]), (1, 1))    # centred
+        self.assertTrue(stairs <= set(range(x0, x1 + 1)))
 
 
 class Stages(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.built = {s: S.build(s) for s in S.STAGE_NAMES}
+        cls.built5 = {s: S.build(s, width=5) for s in S.STAGE_NAMES}
 
     def test_same_cells_every_stage(self):
-        cells = [set(info['cells']) | info['pad'] for _, _, info in self.built.values()]
-        self.assertTrue(all(c == cells[0] for c in cells))
-        for s, (w, _, info) in self.built.items():
+        for built in (self.built, self.built5):
+            cells = [set(info['cells']) | info['pad'] for _, _, info in built.values()]
+            self.assertTrue(all(c == cells[0] for c in cells))
+        for s, (w, _, info) in list(self.built.items()) + list(self.built5.items()):
             for (x, z) in info['cells']:
                 b = w.get(x, S.height(x, z) - 1, z)
                 self.assertIsNotNone(b, (s, x, z))
@@ -71,7 +207,7 @@ class Stages(unittest.TestCase):
 
     def test_landing_exit(self):
         _, lay, info = self.built['finished']
-        exit_cols = sorted(x for (x, z) in info['cells'] if z == S.LANDING_Z0 - 1)
+        exit_cols = sorted(x for (x, z) in info['cells'] if z == S.LANDING_Z0 - 1 and abs(x - S.PATH_X) < 6)
         stairs = range(S.GATE_X0, S.GATE_X0 + S.STAIR_W)
         self.assertEqual(len(exit_cols), K.WIDTH)
         self.assertTrue(set(exit_cols) < set(stairs))
@@ -97,7 +233,7 @@ class Stages(unittest.TestCase):
 
     def test_exports_vanilla(self):
         from blockrender.states import Mapper
-        for s, (w, _, _) in self.built.items():
+        for s, (w, _, _) in list(self.built.items()) + [('5' + k, v) for k, v in self.built5.items()]:
             m = Mapper(w)
             for pos, b in w.items():
                 self.assertIsNotNone(m.state(pos), (s, pos, b.name))
@@ -119,6 +255,23 @@ class Edgings(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.built = {k: S.build('finished', edging=k) for k in K.EDGINGS}
+        cls.built5 = {k: S.build('finished', edging=k, width=5) for k in ('slab', 'none', 'border')}
+
+    def test_path_cells_identical_five_wide(self):
+        ref = self.built5['slab'][2]
+        for k, (w, _, info) in self.built5.items():
+            self.assertEqual(set(info['cells']) | info['pad'], set(ref['cells']) | ref['pad'], k)
+            self.assertEqual(info['posts'], ref['posts'], k)
+        # the same cells as the 3-wide path is not expected; the same at each width is
+        ref3 = self.built['slab'][2]
+        self.assertTrue(set(ref3['cells']) < set(ref['cells']) | ref['pad'])
+
+    def test_border_is_deepslate_mix(self):
+        for built in (self.built, self.built5):
+            w, _, info = built['border']
+            names = {info['surface'][c] for c in info['border'] if c in info['surface']}
+            self.assertTrue(names <= {b for b, _ in K.MIXES['deepslate']} | {'chiseled_stone_bricks'})
+            self.assertGreaterEqual(len(names), 3)
 
     def test_default_is_slab(self):
         self.assertEqual(K.STAGES['finished']['edging'], 'slab')
@@ -133,7 +286,7 @@ class Edgings(unittest.TestCase):
                 h = S.height(x, z)
                 b = w.get(x, h - 1, z)
                 self.assertIsNotNone(b, (k, x, z))
-                self.assertNotIn(b.name, ('grass_block', 'gravel'), (k, x, z))
+                self.assertEqual(b.name, info['surface'][(x, z)], (k, x, z))
                 # nothing on the walking level except the stage's own risers
                 top = w.get(x, h, z)
                 if (x, z) in info['risers']:
