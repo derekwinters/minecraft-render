@@ -10,7 +10,8 @@ tooling, with every plot module in place. This is the greymantle style's whole-s
     out/ward_tall_iso.png      the tall tower house on its plot (no scene of its own)
     out/ward_court_iso.png     the gate court with the fountain (no scene of its own)
     out/ward_farmhouse_iso.png the farmhouse cottage on its ward plot
-    out/ward_ring_iso.png      the curtain, the corner and seam towers and the gatehouse
+    out/ward_ring_iso.png      the curtain (with the ward file's field-face variant), the corner
+                               and seam towers and the gatehouse
 
 The food farm placement in the ward file is still a staked placeholder (its spec is not
 built), so this scene drops the placeholder and sets food_farm.py's own build on its three
@@ -183,6 +184,14 @@ def main():
         L('Curtain: 4 thick, walk at g + 6, centred on the plot seams',
           (rx0 + 1.0, top(rown, 'curtain'), (rz0 + rz1) / 2 - 12), 'right'),
     ]
+    cv = wd.curtain_spec()
+    if cv.variant:                                  # the field-face texture (ward file "variant")
+        front = dict((t, pt) for t, pt, _ in rinfos['curtain']['front']['accents'])
+        ring += [L(f'Field face: {cv.data["variants"][cv.variant].get("title", cv.variant)}'
+                   f' (variant {cv.variant})', front[t], 'left')
+                 for t in front if t.startswith('Buttress')]
+        ring += [L(cv.roles.text(t), front[t], 'left') for t in front
+                 if t.startswith(('Battered plinth', 'Parapet corbelled'))]
     render(H.world(rw), iso('front-right'), f'{OUT}/ward_ring_iso.png', labels=ring,
            title='Ward 1: the curtain, corner and seam towers and the gatehouse',
            note=f'{wd.summary()}; {len(rw.blocks)} blocks', scale=RING_SCALE, style=st, compass=rose)
