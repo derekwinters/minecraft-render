@@ -6,8 +6,10 @@ one block for block (digests taken before the grid option existed). Grid on
 several west_x): the west bank-end post is on west_x; every fence post
 between the bank-end posts is on a world x divisible by POST_GRID, there is
 one on every such column on both faces; lanterns only on posts divisible by
-LIGHT_GRID and on the two bank-end posts; every block outside the parapet
-rows is the grid-off build moved by the offset.
+LIGHT_GRID and on the two bank-end posts; a lit post is the stone-brick
+body, a wall post of LIT_POST_TOP (or the lit_top passed: stone-brick or
+diorite wall), then the lantern; every block outside the parapet rows is the
+grid-off build moved by the offset.
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py
 """
@@ -169,39 +171,56 @@ class FenceOnGrid(unittest.TestCase):
         for span, ops, stepped, west in self.cases():
             with self.subTest(span=span, stepped=stepped, west=west):
                 w, info = K.build(ops, stepped=stepped, grid=True, west_x=west)
-                ox, xa, xb = info['ox'], info['xa'], info['xb']
-                self.assertEqual(xa + ox, west)
-                self.assertEqual(xb + ox, west + info['length'] - 1)
-                want = [x for x in range(xa + 1, xb) if (x + ox) % K.POST_GRID == 0]
-                self.assertEqual([p[0] for p in info['grid_posts']], want)
-                for x, wx, lit in info['grid_posts']:
-                    self.assertEqual(wx, x + ox)
-                    self.assertEqual(lit, wx % K.LIGHT_GRID == 0)
-                para = {x: max(info['walk'][n] for n in (x - 1, x, x + 1) if n in info['walk'])
-                        for x in range(xa + 1, xb)}
-                for z in (0, W - 1):
-                    for x in range(xa + 1, xb):
-                        y, wx = para[x], x + ox
-                        rail = w.blocks[(wx, y, z)].name
-                        above = w.get(wx, y + 1, z)
-                        if wx % K.POST_GRID:                     # rail only, nothing on it
-                            self.assertEqual(rail, K.PALETTE['rail'])
-                            self.assertIsNone(above)
-                        elif wx % K.LIGHT_GRID:                  # unlit post: brick + slab cap
-                            self.assertIn(rail, dict(K.WEATHER))
-                            self.assertEqual(above.name, K.PALETTE['accent_a_slab'])
-                            self.assertIsNone(w.get(wx, y + 2, z))
-                        else:                                    # lit post: brick, diorite, lantern
-                            self.assertIn(rail, dict(K.WEATHER))
-                            self.assertEqual(above.name, K.PALETTE['accent_a'])
-                            self.assertEqual(w.blocks[(wx, y + 2, z)].name, K.PALETTE['light'])
-                lanterns = sorted((x, z) for (x, y, z), b in w.blocks.items()
-                                  if b.name == K.PALETTE['light'])
-                lit_x = [wx for _, wx, lit in info['grid_posts'] if lit]
-                want = sorted((x, z) for x in [xa + ox, xb + ox] + lit_x for z in (0, W - 1))
-                self.assertEqual(lanterns, want)
-                for x, z in lanterns:
-                    self.assertTrue(x % K.LIGHT_GRID == 0 or x in (xa + ox, xb + ox))
+                self.check_posts(w, info, K.LIT_POST_TOP, west)
+
+    def test_diorite_wall_lit_posts(self):
+        for span, ops in SPANS.items():
+            for stepped in (False, True):
+                with self.subTest(span=span, stepped=stepped):
+                    w, info = K.build(ops, stepped=stepped, grid=True, lit_top='diorite_wall')
+                    self.assertEqual(info['lit_top'], 'diorite_wall')
+                    self.check_posts(w, info, 'diorite_wall', K.GRID_WEST_X)
+
+    def test_lit_top_options(self):
+        self.assertEqual(K.LIT_POST_TOP, 'stone_brick_wall')
+        with self.assertRaises(ValueError):
+            K.build(K.short(), grid=True, lit_top='polished_diorite')
+
+    def check_posts(self, w, info, top, west):
+        """Posts, lanterns and the lit-post stack of one grid build."""
+        ox, xa, xb = info['ox'], info['xa'], info['xb']
+        self.assertEqual(xa + ox, west)
+        self.assertEqual(xb + ox, west + info['length'] - 1)
+        want = [x for x in range(xa + 1, xb) if (x + ox) % K.POST_GRID == 0]
+        self.assertEqual([p[0] for p in info['grid_posts']], want)
+        for x, wx, lit in info['grid_posts']:
+            self.assertEqual(wx, x + ox)
+            self.assertEqual(lit, wx % K.LIGHT_GRID == 0)
+        para = {x: max(info['walk'][n] for n in (x - 1, x, x + 1) if n in info['walk'])
+                for x in range(xa + 1, xb)}
+        for z in (0, W - 1):
+            for x in range(xa + 1, xb):
+                y, wx = para[x], x + ox
+                rail = w.blocks[(wx, y, z)].name
+                above = w.get(wx, y + 1, z)
+                if wx % K.POST_GRID:                     # rail only, nothing on it
+                    self.assertEqual(rail, K.PALETTE['rail'])
+                    self.assertIsNone(above)
+                elif wx % K.LIGHT_GRID:                  # unlit post: brick + slab cap
+                    self.assertIn(rail, dict(K.WEATHER))
+                    self.assertEqual(above.name, K.PALETTE['accent_a_slab'])
+                    self.assertIsNone(w.get(wx, y + 2, z))
+                else:                                    # lit post: brick, wall post, lantern
+                    self.assertIn(rail, dict(K.WEATHER))
+                    self.assertEqual(above.name, top)
+                    self.assertEqual(w.blocks[(wx, y + 2, z)].name, K.PALETTE['light'])
+        lanterns = sorted((x, z) for (x, y, z), b in w.blocks.items()
+                          if b.name == K.PALETTE['light'])
+        lit_x = [wx for _, wx, lit in info['grid_posts'] if lit]
+        want = sorted((x, z) for x in [xa + ox, xb + ox] + lit_x for z in (0, W - 1))
+        self.assertEqual(lanterns, want)
+        for x, z in lanterns:
+            self.assertTrue(x % K.LIGHT_GRID == 0 or x in (xa + ox, xb + ox))
 
     def test_only_the_parapet_changes(self):
         for span, ops, stepped, west in self.cases():

@@ -19,7 +19,8 @@ the arch shape and the parapet are switches, and there are no merlons.
                 simply rises with the deck
     dry         (option) the same bridge over a dry hollow with a lane
     grid        (option, fence only) placed in world x: fence posts on every world x
-                divisible by POST_GRID, lanterns only on those divisible by LIGHT_GRID
+                divisible by POST_GRID, lanterns only on those divisible by LIGHT_GRID,
+                each standing on a thin wall post (LIT_POST_TOP) over the post's body
 
     short span  one opening on shore abutments, no piers
     long span   several openings on piers in the water, upstream cutwaters
@@ -70,6 +71,8 @@ POSTS_EVERY = 3         # ESTIMATE: 'posts' parapet: a post every 3 columns (2-w
 POST_GRID = 5           # USER: surface posts on world coordinates divisible by 5
 LIGHT_GRID = 10         # USER: lanterns only on posts whose coordinate ends in 0
 GRID_WEST_X = 100       # ESTIMATE: example in-game x of the west bank-end post
+LIT_POST_TOP = 'stone_brick_wall'  # USER (Derek: fence posts only or a diorite fence post): the post piece under a grid lantern; 'stone_brick_wall' | 'diorite_wall'
+LIT_POST_TOPS = ('stone_brick_wall', 'diorite_wall')   # COUNT: the two options Derek named
 GRID_END_EXTEND = 0     # pending Derek: columns to extend the deck onto each bank (only 0 is built)
 
 # ---------------------------------------------------------------- supports
@@ -237,12 +240,13 @@ def terrain(w, span, walk, dry=False, p=PALETTE):
 
 
 # ---------------------------------------------------------------- the bridge
-def _lit_post(w, x, y, z, p=PALETTE):
-    """A grid fence post with a lantern: stone-brick body at rail level, a full
-    polished diorite block where the slab cap would be (a lantern needs a full
-    block under it), lantern on top; the head of the bank-end post."""
+def _lit_post(w, x, y, z, p=PALETTE, top=LIT_POST_TOP):
+    """A grid fence post with a lantern: the stone-brick body at rail level (as
+    an unlit post), a thin wall post of `top` (LIT_POST_TOP: stone-brick or
+    diorite wall) where the unlit post's slab cap would be, lantern standing on
+    the wall post (a lantern can stand on a wall or fence post in game)."""
     _wall(w, x, y, z)
-    w.put(x, y + 1, z, p['accent_a'])
+    w.put(x, y + 1, z, top)
     w.put(x, y + 2, z, p['light'])
 
 
@@ -257,21 +261,23 @@ def grid_origin(openings, arch=ARCH_STYLE, west_x=GRID_WEST_X):
 
 
 def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
-                 dry=DRY, abut_steps=None, p=PALETTE, grid=False, ox=0):
+                 dry=DRY, abut_steps=None, p=PALETTE, grid=False, ox=0, lit_top=LIT_POST_TOP):
     """Build one stone arch bridge (and its banks) into World w.
 
     openings: clear width of each opening, left to right; one = shore
     abutments only, more = piers in the water. arch / parapet: the style
     switches. grid (fence parapet only): fence posts on every column whose
     world x (local x + ox) is divisible by POST_GRID, lanterns on those
-    divisible by LIGHT_GRID; blocks still go in at local x. Returns an info
-    dict for labels and notes."""
+    divisible by LIGHT_GRID, each on a wall post of lit_top (LIT_POST_TOPS);
+    blocks still go in at local x. Returns an info dict for labels and notes."""
     if arch not in ARCH_STYLES:
         raise ValueError(f'arch must be one of {sorted(ARCH_STYLES)}, not {arch!r}')
     if parapet not in PARAPETS:
         raise ValueError(f'parapet must be one of {PARAPETS}, not {parapet!r}')
     if grid and parapet != 'fence':
         raise ValueError(f'grid mode places fence posts; parapet {parapet!r} has none to place')
+    if lit_top not in LIT_POST_TOPS:
+        raise ValueError(f'lit_top must be one of {LIT_POST_TOPS}, not {lit_top!r}')
     if GRID_END_EXTEND:
         raise NotImplementedError('GRID_END_EXTEND: extending the deck onto the banks is pending Derek')
     S = ARCH_STYLES[arch]
@@ -432,7 +438,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 _wall(w, x, y, z)
                 w.put(x, y + 1, z, p['accent_a_slab'], half='bottom')
             elif x in lit_x:
-                _lit_post(w, x, y, z, p)
+                _lit_post(w, x, y, z, p, lit_top)
             elif x in post_x:
                 _wall(w, x, y, z)
                 w.put(x, y + 1, z, p['accent_a_slab'], half='bottom')
@@ -452,15 +458,17 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 springs=springs, rises=rises, profiles=profiles, box=box, arch=arch,
                 parapet=parapet, stepped=stepped, dry=dry, openings=list(openings),
                 deck_h=S['deck_h'], posts=sorted(post_x), grid=grid, ox=ox,
-                grid_posts=[(x, x + ox, x in lit_x) for x in sorted(post_x)] if grid else [])
+                grid_posts=[(x, x + ox, x in lit_x) for x in sorted(post_x)] if grid else [],
+                lit_top=lit_top if grid else None)
 
 
 def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, abut_steps=None,
-          grid=False, west_x=GRID_WEST_X):
+          grid=False, west_x=GRID_WEST_X, lit_top=LIT_POST_TOP):
     """A fresh World with terrain and one bridge. Returns (world, info).
 
     grid=True places the bridge in world x: the west bank-end post on west_x
-    and the fence posts on the POST_GRID / LIGHT_GRID world grid. The World is
+    and the fence posts on the POST_GRID / LIGHT_GRID world grid, the lanterns
+    on wall posts of lit_top ('stone_brick_wall' | 'diorite_wall'). The World is
     then in world x; info keeps the bridge's local x (bays, walk, xa, ...) and
     gives the offset as info['ox'] (world x = local x + ox)."""
     if not grid:
@@ -471,7 +479,7 @@ def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, 
     ox = grid_origin(openings, arch, west_x)
     local = World()
     info = build_bridge(local, openings, arch=arch, parapet=parapet, stepped=stepped,
-                        dry=dry, abut_steps=abut_steps, grid=True, ox=ox)
+                        dry=dry, abut_steps=abut_steps, grid=True, ox=ox, lit_top=lit_top)
     w = World()
     for (x, y, z), b in local.blocks.items():
         w.blocks[(x + ox, y, z)] = b

@@ -6,11 +6,13 @@
     out/arch_bridge_grid_long_iso.png           long span, flat deck, from downstream left
     out/arch_bridge_grid_short_front.png        short span, front elevation, in-game X and Y
     out/arch_bridge_grid_long_stepped_iso.png   long span, stepped deck: the rail steps between posts
+    out/arch_bridge_grid_lit_posts.png          close-up: the two lit-post options (LIT_POST_TOP)
 
 The approved bridge (pointed arches, fence parapet) built with
 build(..., grid=True, west_x=GRID_WEST_X): the west bank-end post on world
 x = 100, a fence post on both faces at every world x divisible by POST_GRID
-between the bank-end posts, a lantern only on those divisible by LIGHT_GRID.
+between the bank-end posts, a lantern only on those divisible by LIGHT_GRID,
+standing on a thin wall post (K.LIT_POST_TOP, stone-brick wall by default).
 Every other block is as approved. The World is in world x; info keeps the
 bridge's local x, so labels go through at() (world x = local x + info['ox']).
 """
@@ -23,7 +25,7 @@ sys.path.insert(0, HERE)
 import arch_kit as K                                     # noqa: E402
 from arch_bridge import (OUT, ISO_YAW, ISO_PITCH, SC_SHORT, SC_LONG,   # noqa: E402
                          style)
-from blockrender import render, iso, ortho, L            # noqa: E402
+from blockrender import World, render, iso, ortho, L     # noqa: E402
 
 P = 'arch_bridge_grid'
 WEST_X = K.GRID_WEST_X   # ESTIMATE (K.GRID_WEST_X): in-game x of the west bank-end post
@@ -32,6 +34,11 @@ GOLD = (196, 150, 40)    # ESTIMATE (view only): guide colour, world x ending in
 GREY_LINE = (120, 120, 120)   # ESTIMATE (view only): guide colour, world x ending in 5
 GUIDE_GAP = 0.4          # ESTIMATE (view only): gap between the deck / lantern tops and a guide
 GUIDE_LIFT = 1.2         # ESTIMATE (view only): guides run this far above the lanterns (clear of the title)
+SC_LIT = 40              # ESTIMATE (view only): px per block, lit-post close-up
+LIT_DZ = 9               # ESTIMATE (view only): rows between the two decks of the lit-post close-up
+LIT_CUT = 3              # ESTIMATE (view only): close-up cut this many rows below the walk
+LIT_PITCH = 30           # ESTIMATE (view only): close-up pitch, enough to separate the two decks
+TOP_NAME = {'stone_brick_wall': 'stone-brick wall post', 'diorite_wall': 'diorite wall post'}
 yfmt = lambda y: f'y{y}'                                 # design y == in-game y   # noqa: E731
 
 
@@ -55,7 +62,8 @@ def lit_label(info, wx, side, z=0, text=None):
     x = wx_local(info, wx)
     y, lit = post_top(info, x)
     assert lit, wx
-    return L(text or f'Lit post on x = {wx}: stone brick, polished diorite block, lantern',
+    top = TOP_NAME[info['lit_top']]
+    return L(text or f'Lit post on x = {wx}: stone brick, {top}, lantern',
              at(info, x + 0.5, y, z), side)
 
 
@@ -84,7 +92,7 @@ def sub(info, w):
     return (f'Bank-end posts on world x = {info["xa"] + ox} and {info["xb"] + ox} (as approved, '
             f'lanterns kept); fence posts on both faces at every x divisible by {K.POST_GRID} '
             f'between them (x = {", ".join(map(str, posts))}); lanterns only on x ending in 0 '
-            f'(x = {", ".join(map(str, lit))}).\nEverything else as approved: pointed arches, '
+            f'(x = {", ".join(map(str, lit))}) on a {TOP_NAME[info["lit_top"]]}.\nEverything else as approved: pointed arches, '
             f'stone-brick wall rail, {deck}; {info["length"]} long; {len(w.blocks)} blocks with '
             'terrain; all dimensions ESTIMATE')
 
@@ -196,6 +204,36 @@ def main():
                  at(info, s_last + 0.5, info['walk'][s_last - 1] + 0.6, 0), 'right'),
                end_label(info, 'east', 'right'),
            ])
+
+    # --- lit-post close-up: the short span twice, terrain trimmed off; the two options
+    pw, lab = World(), []
+    order = ('stone_brick_wall', 'diorite_wall')         # front, back
+    for k, top in enumerate(order):
+        w, info = K.build(K.short(), grid=True, west_x=WEST_X, lit_top=top)
+        dz, ox = k * LIT_DZ, info['ox']
+        for (x, y, z), b in w.blocks.items():
+            if -1 <= z <= W and info['xa'] - 1 <= x - ox <= info['xb'] + 1:
+                pw.blocks[(x, y, z + dz)] = b
+        x10 = wx_local(info, WEST_X + 10)
+        y10 = post_top(info, x10)[0] - 2.4               # rail level of the lit post
+        x15 = wx_local(info, WEST_X + 15)
+        dflt = ' (default)' if top == K.LIT_POST_TOP else ''
+        lab.append(L(f'{TOP_NAME[top].capitalize()}{dflt} under the lantern, x = {WEST_X + 10}',
+                     at(info, x10 + 0.5, y10 + 1.5, dz), 'left'))
+        lab.append(L(f'Lit post on x = {WEST_X + 20}: stone brick, {TOP_NAME[top]}, lantern',
+                     at(info, wx_local(info, WEST_X + 20) + 0.5, y10 + 1.5, dz), 'right'))
+        if k == 0:
+            lab.append(L(f'Unlit post on x = {WEST_X + 15}: stone brick, diorite slab cap',
+                         at(info, x15 + 0.5, y10 + 1.3, dz), 'right'))
+    yw = info['walk0']
+    render(pw, iso('front-left', yaw=ISO_YAW, pitch=LIT_PITCH), f'{OUT}/{P}_lit_posts.png',
+           style=style, scale=SC_LIT, clip={'y': (yw - LIT_CUT, None)},
+           title='Lit grid posts: stone-brick wall post (front) or diorite wall post (back)',
+           note=(f'Short span on the grid, west bank-end post on x = {WEST_X}; bridge cut '
+                 f'{LIT_CUT} rows below the walk, banks left off. Each lantern stands on a thin '
+                 'wall post over the stone-brick post body (no full block); unlit posts keep the '
+                 'diorite slab cap. LIT_POST_TOP picks the option; all dimensions ESTIMATE'),
+           labels=lab)
 
 
 if __name__ == '__main__':

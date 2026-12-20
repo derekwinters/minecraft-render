@@ -110,9 +110,12 @@ approved one block for block.
   (approved: every 4 from 104 to 160 plus 115, 126, 137 and 148 over the piers).
 - **Unlit post** (x ending in 5): as approved, a stone-brick block at rail
   level with a polished diorite slab cap.
-- **Lit post** (x ending in 0): a stone-brick block at rail level, a full polished
-  diorite block where the slab cap would be (a lantern needs a full block under
-  it) and a lantern on top, like the head of the bank-end post.
+- **Lit post** (x ending in 0): a stone-brick block at rail level (as an unlit
+  post), then a thin wall post where the slab cap would be, and the lantern
+  standing on that post (in game a lantern stands on a wall or fence post).
+  The wall post is `LIT_POST_TOP`: `'stone_brick_wall'` (default) or
+  `'diorite_wall'`, Derek's "fence posts only or a diorite fence post";
+  `build(..., lit_top='diorite_wall')` overrides it per build.
 - **Rail**: the stone-brick wall railing between posts, as approved. On the
   stepped deck, where a slab step has no post the rail just steps: it rises one
   block on a stone-brick block over the step cell (the approved wall-under logic).
@@ -149,6 +152,7 @@ Renders: `arch_bridge_grid.py` (see *Renders*).
 | FENCE_POST_EVERY, POSTS_EVERY | 4, 3 | ESTIMATE |
 | POST_GRID (grid mode: fence posts on world x divisible by) | 5 | user (Derek) |
 | LIGHT_GRID (grid mode: lanterns only on posts divisible by) | 10 | user (Derek) |
+| LIT_POST_TOP (grid mode: wall post under each lantern) | stone_brick_wall (or diorite_wall) | user (Derek) |
 | GRID_WEST_X (grid mode: example world x of the west bank-end post) | 100 | ESTIMATE |
 | GRID_END_EXTEND (deck extended onto each bank) | 0 (only 0 is built) | pending Derek |
 | PIER_T, BATTER | 3, 1 | ESTIMATE |
@@ -178,6 +182,8 @@ long_pointed_stepped_iso, short_pointed_iso, short_stepped_iso, short_land.
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_grid.py`
 writes `out/arch_bridge_grid_*.png`, the chosen design on the world grid with the
 west bank-end post on x = 100: short_iso and long_iso (flat decks), short_front
-(front elevation with in-game X and Y rulers and dashed lines on the 5s and 0s)
-and long_stepped_iso (the rail stepping between posts). Tests:
+(front elevation with in-game X and Y rulers and dashed lines on the 5s and 0s),
+long_stepped_iso (the rail stepping between posts) and lit_posts (close-up of
+the two lit-post options: stone-brick wall post in front, diorite wall post
+behind). Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py`.

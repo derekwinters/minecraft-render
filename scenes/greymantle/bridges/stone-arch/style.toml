@@ -55,6 +55,7 @@ summary = "Placed in game with the west bank-end post on x = 100 (east on 123, p
 outputs = [
   { glob = "out/arch_bridge_grid_short_iso.png", caption = "On the grid, from downstream left" },
   { glob = "out/arch_bridge_grid_short_front.png", caption = "On the grid, front elevation: in-game X and Y, dashed lines on the 5s and 0s" },
+  { glob = "out/arch_bridge_grid_lit_posts.png", caption = "Lit grid posts close up: the lantern on a stone-brick wall post (default, front) or a diorite wall post (back)" },
 ]
 
 [[module]]
