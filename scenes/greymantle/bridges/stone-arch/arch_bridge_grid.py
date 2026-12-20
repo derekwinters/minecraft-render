@@ -7,6 +7,8 @@
     out/arch_bridge_grid_short_front.png        short span, front elevation, in-game X and Y
     out/arch_bridge_grid_long_stepped_iso.png   long span, stepped deck: the rail steps between posts
     out/arch_bridge_grid_lit_posts.png          close-ups: the four lit-post styles (K.LIT_POSTS)
+    out/arch_bridge_grid_fence_materials.png    close-ups: rail and posts in each K.FENCE_MATERIALS block
+    out/arch_bridge_grid_fence_deepslate_iso.png  short span with a deepslate-brick rail and posts
 
 The approved bridge (pointed arches, fence parapet) built with
 build(..., grid=True, west_x=GRID_WEST_X): the west bank-end post on world
@@ -50,6 +52,21 @@ LIT_NAME = {             # label text per K.LIT_POSTS style
     'diorite_wall': 'Diorite wall post, both parts',
     'diorite_block': 'Polished diorite block + diorite wall post',
 }
+FENCE_ORDER = ('stone_brick', 'deepslate_brick', 'polished_deepslate', 'cobbled_deepslate',
+               'deepslate_tile', 'tuff_brick', 'polished_blackstone_brick', 'andesite', 'diorite')
+FENCE_COLS = 2           # ESTIMATE (view only): fence-material close-ups 2 across (labels left and right), 5 rows
+FENCE_SHOW = 'deepslate_brick'   # ESTIMATE (view only): the material shown on the whole short span
+FENCE_NAME = {           # label text per K.FENCE_MATERIALS name
+    'stone_brick': 'Stone brick wall',
+    'deepslate_brick': 'Deepslate brick wall',
+    'polished_deepslate': 'Polished deepslate wall',
+    'cobbled_deepslate': 'Cobbled deepslate wall',
+    'deepslate_tile': 'Deepslate tile wall',
+    'diorite': 'Diorite wall',
+    'tuff_brick': 'Tuff brick wall',
+    'polished_blackstone_brick': 'Polished blackstone brick wall',
+    'andesite': 'Andesite wall',
+}
 yfmt = lambda y: f'y{y}'                                 # design y == in-game y   # noqa: E731
 
 
@@ -67,17 +84,34 @@ def para_y(info, x):
     return max(info['walk'][n] for n in (x - 1, x, x + 1) if n in info['walk'])
 
 
+def custom_fence(info):
+    return info['fence_material'] != 'stone_brick'
+
+
+def post_desc(info):
+    """How a grid post is built, for labels and notes."""
+    if custom_fence(info):
+        return f'{FENCE_NAME[info["fence_material"]].lower()} post, {K.FENCE_POST_H} high'
+    return LIT_NAME[info['lit_post']].lower()
+
+
+def rail_desc(info):
+    if custom_fence(info):
+        return f'{FENCE_NAME[info["fence_material"]].lower()} rail'
+    return 'approved stone-brick wall rail'
+
+
 def post_label(info, wx, side, z=0, text=None):
     x = wx_local(info, wx)
     assert x in info['posts'], wx
-    return L(text or f'Post on x = {wx}: {LIT_NAME[info["lit_post"]].lower()}, lantern',
+    return L(text or f'Post on x = {wx}: {post_desc(info)}, lantern',
              at(info, x + 0.5, para_y(info, x) + 2.4, z), side)
 
 
 def rail_label(info, wx, side, z=0):
     x = wx_local(info, wx)
     assert x not in info['posts'], wx
-    return L(f'x = {wx}: no post, just the approved stone-brick wall rail',
+    return L(f'x = {wx}: no post, just the {rail_desc(info)}',
              at(info, x + 0.5, para_y(info, x) + 0.6, z), side)
 
 
@@ -97,8 +131,10 @@ def sub(info, w):
     return (f'Bank-end posts on world x = {info["xa"] + ox} and {info["xb"] + ox} (as approved, '
             f'lanterns kept); a post with a lantern on both faces only at x ending in 0 between '
             f'them (x = {", ".join(map(str, posts))}), none on the 5s; post style '
-            f'{LIT_NAME[info["lit_post"]].lower()} (LIT_POST).\nEverything else as approved: '
-            f'pointed arches, stone-brick wall rail, {deck}; {info["length"]} long; '
+            f'{post_desc(info)} ({"FENCE_MATERIAL" if custom_fence(info) else "LIT_POST"}).\n'
+            f'{"Rail: " + rail_desc(info) + "; everything else" if custom_fence(info) else "Everything else"}'
+            f' as approved: pointed arches, '
+            f'{"" if custom_fence(info) else "stone-brick wall rail, "}{deck}; {info["length"]} long; '
             f'{len(w.blocks)} blocks with terrain; all dimensions ESTIMATE')
 
 
@@ -234,6 +270,56 @@ def main():
                  f'on the 0s, just the rail on {cx - 5} and {cx + 5}. Body at rail level, top piece, '
                  'lantern; A is the default, pending Derek\'s pick. All dimensions ESTIMATE'),
            labels=lab)
+
+    fence_materials(W)
+
+
+def fence_materials(W):
+    """Rail and posts in each K.FENCE_MATERIALS block: close-ups like the
+    lit-post sheet, FENCE_COLS across; then one whole short span in
+    FENCE_SHOW."""
+    pw, lab = World(), []
+    cx = WEST_X + 10                                     # the post shown in every close-up
+    for k, name in enumerate(FENCE_ORDER):
+        w, info = K.build(K.short(), grid=True, west_x=WEST_X, fence_material=name)
+        yw = info['walk0']
+        col, row = k % FENCE_COLS, k // FENCE_COLS
+        dx = col * (2 * LIT_WIN + 1 + LIT_GAP)
+        dy = -col * LIT_LEVEL - row * LIT_ROW_DY
+        for (x, y, z), b in w.blocks.items():
+            if abs(x - cx) <= LIT_WIN and 0 <= z <= W - 1 and y >= yw - LIT_CUT:
+                pw.blocks[(x + dx, y + dy, z)] = b
+        cur = (' (current: stone-brick rail, lit post as LIT_POST)'
+               if name == 'stone_brick' else f', {K.FENCE_POST_H}-high posts')
+        y = para_y(info, wx_local(info, cx))
+        lab.append(L(f'{k + 1}. {FENCE_NAME[name]}{cur}',
+                     (cx + dx + 0.5, y + dy + 1.5, 0), 'left' if col == 0 else 'right'))
+    render(pw, iso('front-left', yaw=ISO_YAW, pitch=LIT_PITCH), f'{OUT}/{P}_fence_materials.png',
+           style=style, scale=SC_LIT,
+           title='Fence materials: rail and post in one wall block (FENCE_MATERIAL)',
+           note=(f'Short span on the grid (west bank-end post on x = {WEST_X}), each copy cut to '
+                 f'x = {cx - LIT_WIN}..{cx + LIT_WIN} and {LIT_CUT} rows below the walk: the post '
+                 f'on {cx} ({K.FENCE_POST_H} walls of the rail\'s block, lantern on top, no full '
+                 f'block), just the rail on {cx - 5} and {cx + 5}. 1 is the current fence; '
+                 'pending Derek\'s pick. All dimensions ESTIMATE'),
+           labels=lab)
+
+    # --- one whole short span in FENCE_SHOW
+    w, info = K.build(K.short(), grid=True, west_x=WEST_X, fence_material=FENCE_SHOW)
+    render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/{P}_fence_deepslate_iso.png',
+           style=style, scale=SC_SHORT,
+           title=f'Short span on the world grid: {FENCE_NAME[FENCE_SHOW].lower()} rail and posts',
+           note=sub(info, w),
+           labels=[
+               end_label(info, 'west', 'left'),
+               rail_label(info, WEST_X + 5, 'left'),
+               post_label(info, WEST_X + 10, 'left'),
+               rail_label(info, WEST_X + 15, 'right'),
+               post_label(info, WEST_X + 20, 'right', z=W - 0.5,
+                          text=f'Upstream face: the same posts (x = {WEST_X + 20} shown)'),
+               post_label(info, WEST_X + 20, 'right'),
+               end_label(info, 'east', 'right'),
+           ])
 
 
 if __name__ == '__main__':

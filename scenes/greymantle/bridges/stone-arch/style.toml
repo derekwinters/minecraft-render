@@ -56,6 +56,8 @@ outputs = [
   { glob = "out/arch_bridge_grid_short_iso.png", caption = "On the grid, from downstream left" },
   { glob = "out/arch_bridge_grid_short_front.png", caption = "On the grid, front elevation: in-game X and Y, gold dashed lines on the 0s (posts), faint grey on the 5s (rail only)" },
   { glob = "out/arch_bridge_grid_lit_posts.png", caption = "Grid post styles close up (2x2, the post on x = 110): A stone brick + stone-brick wall post (default), B stone brick + diorite wall post, C diorite wall post (both parts), D polished diorite block + diorite wall post" },
+  { glob = "out/arch_bridge_grid_fence_materials.png", caption = "Fence materials close up (the post on x = 110, rail and 2-high post in one wall block): 1 stone brick (current), 2 deepslate brick, 3 polished deepslate, 4 cobbled deepslate, 5 deepslate tile, 6 tuff brick, 7 polished blackstone brick, 8 andesite, 9 diorite" },
+  { glob = "out/arch_bridge_grid_fence_deepslate_iso.png", caption = "Short span on the grid with a deepslate-brick rail and 2-high deepslate-brick posts, lanterns on the 0s" },
 ]
 
 [[module]]

@@ -132,6 +132,37 @@ build is the approved one block for block.
   (short) or 100 and 165 (long); `GRID_END_EXTEND` (0) is kept for it and the
   builder refuses other values until that is decided.
 
+### Fence material (`build(..., grid=True, fence_material=...)`)
+
+Derek: "Can we try different materials for the fences? Keep the fence and post
+materials the same. Try deepslate variants, diorite, etc." `FENCE_MATERIAL`
+(default `'stone_brick'`, pending Derek's pick) names one of `FENCE_MATERIALS`;
+`build(..., fence_material=...)` overrides it per build and an unknown name
+raises `ValueError`. Any material but the default is built on the grid only
+(`grid=True`, otherwise `ValueError`):
+
+- **Rail**: that wall block everywhere between the posts (the 5s included).
+- **Grid posts** (the 0s): `FENCE_POST_H` (2) blocks of the same wall, the lower
+  one at rail level, lantern on top; no full block (Derek dislikes blocks on the
+  posts). `lit_post` is unused.
+- **Bank-end posts**: as approved (cobblestone, stone-brick wall, polished
+  diorite, lantern).
+
+The default `'stone_brick'` keeps the approved stone-brick rail and the
+`LIT_POST` posts; with the grid off every build is unchanged.
+
+| `FENCE_MATERIAL` | Wall block |
+|---|---|
+| `'stone_brick'` (default, current) | `stone_brick_wall` |
+| `'deepslate_brick'` | `deepslate_brick_wall` |
+| `'polished_deepslate'` | `polished_deepslate_wall` |
+| `'cobbled_deepslate'` | `cobbled_deepslate_wall` |
+| `'deepslate_tile'` | `deepslate_tile_wall` |
+| `'diorite'` | `diorite_wall` |
+| `'tuff_brick'` | `tuff_brick_wall` |
+| `'polished_blackstone_brick'` | `polished_blackstone_brick_wall` |
+| `'andesite'` | `andesite_wall` |
+
 Renders: `arch_bridge_grid.py` (see *Renders*).
 
 ## Supports
@@ -160,6 +191,9 @@ Renders: `arch_bridge_grid.py` (see *Renders*).
 | LIGHT_GRID (grid mode: lanterns on posts divisible by) | 10 (every grid post) | user (Derek) |
 | LIT_POSTS (grid mode: post styles, body + top piece) | stone, stone_diorite_top, diorite_wall, diorite_block | user (Derek) |
 | LIT_POST (grid mode: the post style built) | 'stone' | ESTIMATE (pending Derek's pick) |
+| FENCE_MATERIALS (grid mode: rail and post wall block per name) | see *Fence material* | user (Derek: one material, deepslate variants, diorite, etc.) |
+| FENCE_MATERIAL (the fence material built) | 'stone_brick' | ESTIMATE (pending Derek's pick) |
+| FENCE_POST_H (grid post height in a non-default fence material, walls) | 2 | user (Derek: no block on the posts) |
 | GRID_WEST_X (grid mode: example world x of the west bank-end post) | 100 | ESTIMATE |
 | GRID_END_EXTEND (deck extended onto each bank) | 0 (only 0 is built) | pending Derek |
 | PIER_T, BATTER | 3, 1 | ESTIMATE |
@@ -192,5 +226,8 @@ west bank-end post on x = 100: short_iso and long_iso (flat decks), short_front
 (front elevation with in-game X and Y rulers, gold dashed lines on the 0s where
 the posts stand and faint grey ones on the 5s, rail only), long_stepped_iso (the
 rail stepping between posts) and lit_posts (close-ups of the post on x = 110 in
-the four `LIT_POSTS` styles, 2x2). Tests:
+the four `LIT_POSTS` styles, 2x2), fence_materials (the same close-up in each
+of the nine `FENCE_MATERIALS`, 2 across, the current stone brick first) and
+fence_deepslate_iso (the whole short span with a deepslate-brick rail and
+posts). Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py`.
