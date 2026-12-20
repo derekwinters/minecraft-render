@@ -3,13 +3,12 @@
 Grid off: every arch / span / parapet / stepped / dry build is the approved
 one block for block (digests taken before the grid option existed). Grid on
 (chosen pointed arches, fence parapet; short and long; flat and stepped;
-several west_x): the west bank-end post is on west_x; every fence post
-between the bank-end posts is on a world x divisible by POST_GRID, there is
-one on every such column on both faces; lanterns only on posts divisible by
-LIGHT_GRID and on the two bank-end posts; a lit post is the stone-brick
-body, a wall post of LIT_POST_TOP (or the lit_top passed: stone-brick or
-diorite wall), then the lantern; every block outside the parapet rows is the
-grid-off build moved by the offset.
+several west_x, all ending in 0): the west bank-end post is on west_x; a
+post on both faces at every world x ending in 0 between the bank-end posts
+and nowhere else (just the rail on the 5s); every grid post is lit; each
+LIT_POSTS style builds its body, top piece and lantern; a bad lit_post is
+rejected; every block outside the parapet rows is the grid-off build moved
+by the offset.
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py
 """
@@ -124,7 +123,7 @@ APPROVED = {
     ('lintel', 'long', 'solid', True, True): '312541dc961e4d39',
 }
 
-WESTS = (100, 0, -40, 1230, 20)
+WESTS = (100, 0, -40, 1230, 20, -10)
 SPANS = {'short': K.short(), 'long': K.long()}
 W = K.DECK_W
 
@@ -156,8 +155,9 @@ class GridOffIsApproved(unittest.TestCase):
         for pp in ('posts', 'solid'):
             with self.assertRaises(ValueError):
                 K.build(K.short(), parapet=pp, grid=True)
-        with self.assertRaises(ValueError):
-            K.grid_origin(K.short(), west_x=103)
+        for bad in (103, 105, 95):                       # the west post must be on a 0
+            with self.assertRaises(ValueError):
+                K.grid_origin(K.short(), west_x=bad)
 
 
 class FenceOnGrid(unittest.TestCase):
@@ -168,59 +168,71 @@ class FenceOnGrid(unittest.TestCase):
                     yield span, ops, stepped, west
 
     def test_posts_and_lanterns(self):
+        self.assertEqual(K.POST_GRID, 10)
         for span, ops, stepped, west in self.cases():
             with self.subTest(span=span, stepped=stepped, west=west):
                 w, info = K.build(ops, stepped=stepped, grid=True, west_x=west)
-                self.check_posts(w, info, K.LIT_POST_TOP, west)
+                self.assertEqual(info['lit_post'], K.LIT_POST)
+                self.check_posts(w, info, K.LIT_POST, west)
 
-    def test_diorite_wall_lit_posts(self):
-        for span, ops in SPANS.items():
-            for stepped in (False, True):
-                with self.subTest(span=span, stepped=stepped):
-                    w, info = K.build(ops, stepped=stepped, grid=True, lit_top='diorite_wall')
-                    self.assertEqual(info['lit_top'], 'diorite_wall')
-                    self.check_posts(w, info, 'diorite_wall', K.GRID_WEST_X)
+    def test_world_x_of_the_posts(self):
+        """West bank-end post on 100: posts only on the 0s."""
+        for ops, want in ((K.short(), [110, 120]), (K.long(), [110, 120, 130, 140, 150, 160])):
+            w, info = K.build(ops, grid=True, west_x=100)
+            self.assertEqual([wx for _, wx, _ in info['grid_posts']], want)
+            self.assertTrue(all(lit for _, _, lit in info['grid_posts']))
 
-    def test_lit_top_options(self):
-        self.assertEqual(K.LIT_POST_TOP, 'stone_brick_wall')
-        with self.assertRaises(ValueError):
-            K.build(K.short(), grid=True, lit_top='polished_diorite')
+    def test_every_lit_post_style(self):
+        self.assertEqual(sorted(K.LIT_POSTS),
+                         ['diorite_block', 'diorite_wall', 'stone', 'stone_diorite_top'])
+        self.assertEqual(K.LIT_POST, 'stone')
+        for name in K.LIT_POSTS:
+            for span, ops in SPANS.items():
+                for stepped in (False, True):
+                    with self.subTest(style=name, span=span, stepped=stepped):
+                        w, info = K.build(ops, stepped=stepped, grid=True, lit_post=name)
+                        self.assertEqual(info['lit_post'], name)
+                        self.check_posts(w, info, name, K.GRID_WEST_X)
 
-    def check_posts(self, w, info, top, west):
+    def test_bad_lit_post(self):
+        for bad in ('polished_diorite', 'diorite', '', None):
+            with self.assertRaises(ValueError):
+                K.build(K.short(), grid=True, lit_post=bad)
+
+    def check_posts(self, w, info, style, west):
         """Posts, lanterns and the lit-post stack of one grid build."""
+        body, top = K.LIT_POSTS[style]
         ox, xa, xb = info['ox'], info['xa'], info['xb']
         self.assertEqual(xa + ox, west)
         self.assertEqual(xb + ox, west + info['length'] - 1)
-        want = [x for x in range(xa + 1, xb) if (x + ox) % K.POST_GRID == 0]
+        want = [x for x in range(xa + 1, xb) if (x + ox) % 10 == 0]
         self.assertEqual([p[0] for p in info['grid_posts']], want)
         for x, wx, lit in info['grid_posts']:
             self.assertEqual(wx, x + ox)
-            self.assertEqual(lit, wx % K.LIGHT_GRID == 0)
+            self.assertTrue(lit)
         para = {x: max(info['walk'][n] for n in (x - 1, x, x + 1) if n in info['walk'])
                 for x in range(xa + 1, xb)}
         for z in (0, W - 1):
             for x in range(xa + 1, xb):
                 y, wx = para[x], x + ox
-                rail = w.blocks[(wx, y, z)].name
+                here = w.blocks[(wx, y, z)].name
                 above = w.get(wx, y + 1, z)
-                if wx % K.POST_GRID:                     # rail only, nothing on it
-                    self.assertEqual(rail, K.PALETTE['rail'])
+                if wx % 10:                              # the 5s and between: rail only
+                    self.assertEqual(here, K.PALETTE['rail'])
                     self.assertIsNone(above)
-                elif wx % K.LIGHT_GRID:                  # unlit post: brick + slab cap
-                    self.assertIn(rail, dict(K.WEATHER))
-                    self.assertEqual(above.name, K.PALETTE['accent_a_slab'])
-                    self.assertIsNone(w.get(wx, y + 2, z))
-                else:                                    # lit post: brick, wall post, lantern
-                    self.assertIn(rail, dict(K.WEATHER))
+                else:                                    # post: body, top piece, lantern
+                    if body == 'stone_bricks':
+                        self.assertIn(here, dict(K.WEATHER))
+                    else:
+                        self.assertEqual(here, body)
                     self.assertEqual(above.name, top)
                     self.assertEqual(w.blocks[(wx, y + 2, z)].name, K.PALETTE['light'])
+                    self.assertIsNone(w.get(wx, y + 3, z))
         lanterns = sorted((x, z) for (x, y, z), b in w.blocks.items()
                           if b.name == K.PALETTE['light'])
-        lit_x = [wx for _, wx, lit in info['grid_posts'] if lit]
-        want = sorted((x, z) for x in [xa + ox, xb + ox] + lit_x for z in (0, W - 1))
+        post_x = [wx for _, wx, _ in info['grid_posts']]
+        want = sorted((x, z) for x in [xa + ox, xb + ox] + post_x for z in (0, W - 1))
         self.assertEqual(lanterns, want)
-        for x, z in lanterns:
-            self.assertTrue(x % K.LIGHT_GRID == 0 or x in (xa + ox, xb + ox))
 
     def test_only_the_parapet_changes(self):
         for span, ops, stepped, west in self.cases():

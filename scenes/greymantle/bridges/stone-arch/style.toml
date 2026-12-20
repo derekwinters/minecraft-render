@@ -4,7 +4,7 @@
 # parapets (posts, solid; no merlons) stay as switches. Flat or stepped deck, over
 # water or land, short span (shore abutments only) or long span (piers with upstream
 # cutwaters). arch_bridge.py renders the designs; arch_bridge_grid.py places the chosen
-# design on the world grid (fence posts on x divisible by 5, lanterns on the 0s); concept renders only, no 3D exports yet.
+# design on the world grid (lantern posts only on x ending in 0, rail on the 5s); concept renders only, no 3D exports yet.
 # Every size is an ESTIMATE, recorded in arch_kit.py. Spec: docs/tools/style-manifest.md.
 title = "Stone Arch Bridge"
 summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice), short or long span, flat or stepped deck; round, segmental and lintel arches and posts or solid parapets stay as options."
@@ -51,11 +51,11 @@ outputs = [
 [[module.variants]]
 id = "grid"
 title = "On the world grid"
-summary = "Placed in game with the west bank-end post on x = 100 (east on 123, pending Derek): fence posts on 105, 110, 115 and 120 on both faces, lanterns on 110 and 120."
+summary = "Placed in game with the west bank-end post on x = 100 (east on 123, pending Derek): lantern posts on 110 and 120 on both faces, none on the 5s; four post styles pending Derek."
 outputs = [
   { glob = "out/arch_bridge_grid_short_iso.png", caption = "On the grid, from downstream left" },
-  { glob = "out/arch_bridge_grid_short_front.png", caption = "On the grid, front elevation: in-game X and Y, dashed lines on the 5s and 0s" },
-  { glob = "out/arch_bridge_grid_lit_posts.png", caption = "Lit grid posts close up: the lantern on a stone-brick wall post (default, front) or a diorite wall post (back)" },
+  { glob = "out/arch_bridge_grid_short_front.png", caption = "On the grid, front elevation: in-game X and Y, gold dashed lines on the 0s (posts), faint grey on the 5s (rail only)" },
+  { glob = "out/arch_bridge_grid_lit_posts.png", caption = "Grid post styles close up (2x2, the post on x = 110): A stone brick + stone-brick wall post (default), B stone brick + diorite wall post, C diorite wall post (both parts), D polished diorite block + diorite wall post" },
 ]
 
 [[module]]
@@ -88,7 +88,7 @@ outputs = [
 [[module.variants]]
 id = "grid"
 title = "On the world grid"
-summary = "Placed in game with the west bank-end post on x = 100 (east on 163, pending Derek): fence posts every 5 from 105 to 160 on both faces, lanterns on the 0s; the stepped deck's rail steps between posts."
+summary = "Placed in game with the west bank-end post on x = 100 (east on 163, pending Derek): lantern posts every 10 from 110 to 160 on both faces, none on the 5s; the stepped deck's rail steps between posts."
 outputs = [
   { glob = "out/arch_bridge_grid_long_iso.png", caption = "Flat deck on the grid, from downstream left" },
   { glob = "out/arch_bridge_grid_long_stepped_iso.png", caption = "Stepped deck on the grid: the rail steps without the old step posts" },
