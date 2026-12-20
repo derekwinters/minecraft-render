@@ -94,6 +94,7 @@ block('deepslate_tile_slab', T.deepslate_tiles, shape='slab')
 block('polished_deepslate_slab', T.polished_deepslate, shape='slab')
 block('deepslate_brick_wall', T.deepslate_bricks, shape='wall')
 block('cobbled_deepslate_wall', T.cobbled_deepslate, shape='wall')
+block('deepslate_tile_wall', T.deepslate_tiles, shape='wall')
 
 # --------------------------------------------------------------- tuff
 block('tuff_bricks', T.tuff_bricks)
@@ -157,6 +158,7 @@ block('magma_block', T.magma_block, emissive=0.35, glow=LAVA)
 # --------------------------------------------------------------- extra stair variants
 block('polished_blackstone_brick_stairs', T.polished_blackstone_bricks, shape='stairs')
 block('polished_blackstone_stairs', T.polished_blackstone, shape='stairs')
+block('polished_blackstone_brick_wall', T.polished_blackstone_bricks, shape='wall')
 block('polished_tuff_stairs', T.polished_tuff, shape='stairs')
 block('cobbled_deepslate_stairs', T.cobbled_deepslate, shape='stairs')
 block('blackstone_stairs', T.blackstone, shape='stairs')
@@ -251,6 +253,7 @@ block('polished_andesite', T.polished_andesite)
 block('calcite', T.calcite)
 block('polished_andesite_stairs', T.polished_andesite, shape='stairs')
 block('polished_andesite_slab', T.polished_andesite, shape='slab')
+block('andesite_wall', T.andesite, shape='wall')
 STAIRS_FOR.update({'polished_andesite': 'polished_andesite_stairs'})
 CRACKED_FOR.update({'stone_bricks': 'cracked_stone_bricks'})
 
