@@ -94,12 +94,12 @@ exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/cur
 
 [[module.variants]]
 id = "buttressed-wallrail"
-title = "Buttressed, stone wall rail with block posts every 5 (proposal)"
-summary = "Derek's idea (Dec 2026), not built in ward 1: the ward 1 wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a stone-brick block post (slab cap) on every world X (Z on the sides) ending in 5 and a lantern post on every one ending in 0."
+title = "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns (proposal)"
+summary = "Derek's idea (Dec 2026), not built in ward 1: the ward 1 wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a stone-brick block post (slab cap) on every world X (Z on the sides) ending in 5 and a lantern post one block taller on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8)."
 outputs = [
-  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts on X 2645, 2655, 2665, lantern posts on X 2650, 2660, 2670" },
-  { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section with the wall rail on the parapet row (no merlon)" },
-  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 now (merlons, diorite slab coping) above, the stone wall rail with block posts every 5 and lantern posts every 10 below" },
+  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts on X 2645, 2655, 2665, lantern posts (one block taller) on X 2650, 2660, 2670 with a buttress under each" },
+  { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section at world X 2660, through a lantern post and the buttress under it" },
+  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 now (merlons, diorite slab coping) above, the stone wall rail with block posts every 5 and taller lantern posts every 10 with buttresses under them below" },
 ]
 exports = ["out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail.litematic", "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail_viewer.html"]
 

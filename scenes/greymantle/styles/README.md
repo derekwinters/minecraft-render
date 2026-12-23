@@ -102,13 +102,13 @@ generic parts in `castlekit/parts.py` (`corbel_row`, `parapet`, `buttress`,
 | feature | what it adds | main options (default) |
 |---|---|---|
 | `corbelled_parapet` | parapet, merlons and coping moved 1 out past the field face onto upside-down stairs, facing the wall, in the row under the walk | `every` (1: a corbel on every column; 2: a top slab every other column), `tiers` (1; 2 adds a second corbel under each merlon), `backing` (`walk`: the old parapet row is cleared and the walk becomes 3 wide; `solid`: the old row stays), `moulding` (none; a role puts a flush course behind the corbels) |
-| `buttresses` | stepped buttresses spaced evenly along each run between towers and gate, with stair caps | `spacing` 8, `margin` 2, `width` 1, `heights` [5, 2] (rows 1 out, 2 out). Under a corbelled parapet the first step is solid up to the corbel |
+| `buttresses` | stepped buttresses spaced evenly along each run between towers and gate, with stair caps; or, with `align` `world_grid`, on every column whose world coordinate along the run (`world_u`, as `wall_rail`'s posts) is a multiple of `grid`, not within `end_gap` of a run end (a tower's base skirt) | `spacing` 8, `margin` 2, `width` 1, `heights` [5, 2] (rows 1 out, 2 out), `align` `run`, `grid` 10, `end_gap` 1. Under a corbelled parapet the first step is solid up to the corbel |
 | `plinth` | battered foot: base rows 1 out, capped with base stairs | `rows` 1, `end_gap` 1 (stops 1 short of each run end, where a corner tower wraps its own base skirt) |
 | `string_course` | band at row `y` | `y` 3, `mode` `projecting` (upside-down stairs 1 out), `ledge` (stairs the right way up) or `flush`; `band_role` (none; a role replaces the face row) |
 | `recessed_panels` | face row cleared 1 deep between buttresses | `y0` 1, `y1` 2, `inset` 1 (needs buttresses) |
 | `arrow_slits` | 1 x `h` openings in the face row, midway between buttresses (without buttresses, at the buttress rhythm) | `y` 1, `h` 2 |
 | `banners` | a banner on the front of every other buttress | `y` 3, `role` `banner` |
-| `wall_rail` | a lighter parapet: the merlons and the polished diorite slab coping go and a continuous stone-brick wall rail stands on the parapet row (rail top at walk + 2). On every column whose world coordinate along the run (X on the front and back, Z on the sides; the ward passes `world_u`) is a multiple of `block_grid`, a block post: stone bricks to walk + `block_up`, a stone brick slab cap. On multiples of `grid` (a subset), a lantern post instead: stone bricks to walk + `body_up`, a stone-brick wall above and a lantern on it, as the stone arch bridge's grid posts. The inner railing is left as it is | `rail` `rail`, `block_grid` 5, `block_up` 1, `cap` `trim_slab`, `grid` 10, `post` `wall`, `post_top` `rail`, `light` `lantern`, `body_up` 2 |
+| `wall_rail` | a lighter parapet: the merlons and the polished diorite slab coping go and a continuous stone-brick wall rail stands on the parapet row (rail top at walk + 2). On every column whose world coordinate along the run (X on the front and back, Z on the sides; the ward passes `world_u`) is a multiple of `block_grid`, a block post: stone bricks to walk + `block_up`, a stone brick slab cap. On multiples of `grid` (a subset), a lantern post instead: stone bricks to walk + `body_up`, a stone-brick wall above and a lantern on it, as the stone arch bridge's grid posts. The inner railing is left as it is | `rail` `rail`, `block_grid` 5, `block_up` 1, `cap` `trim_slab`, `grid` 10, `post` `wall`, `post_top` `rail`, `light` `lantern`, `body_up` 3 (Derek: the lantern posts one block higher than the block posts; lantern at walk + 5) |
 
 What stays fixed: the inner face, the walk height, the inner rail, and every
 tower and gate block. Features are added only on the field side, at most 2
@@ -123,7 +123,9 @@ export built from it show that wall; the other four stay PROPOSALS
 (`buttressed_wallrail` is Derek's idea from Dec 2026, "stone walls instead
 of diorite slabs ... posts every 10", then "fewer blocks on the castle wall
 parapet. More fences instead. Keep blocks for main posts. Maybe do blocks
-every 5", drawn beside ward 1's wall for
+every 5", then "only the light posts should be one block higher"; its
+buttresses under the lantern posts answer his question whether they
+should line up with the posts, drawn beside ward 1's wall for
 comparison in `out/curtain_variants_wallrail_vs_current.png`):
 
 | variant | features | ring blocks (curtain, gate, towers; no pads) | extra blocks to gather vs the plain wall |
@@ -131,7 +133,7 @@ comparison in `out/curtain_variants_wallrail_vs_current.png`):
 | (none, baseline) | plain wall, as first built | 10,719 | - |
 | `corbelled` | corbelled parapet (every column, 2 tiers, walk 3 wide) | 11,019 | +300 stone brick stairs |
 | `buttressed` (**ward 1**) | corbelled + buttresses every 8 + plinth | 11,691 | +300 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +about 96 stone bricks |
-| `buttressed_wallrail` | buttressed + wall rail (merlons and the 200 diorite coping slabs give way to a continuous stone-brick wall rail; 22 block posts on world coordinates ending in 5 and 20 lantern posts on those ending in 0: X 2650, 2660, 2670, 2690 on the front, X 2650, 2660, 2680, 2690 on the back and Z -220, -210, ..., -170 on each side; towers and gate take the other columns) | 11,673 | as buttressed, then -200 polished diorite slabs, +178 stone brick walls, +22 stone brick slabs, +20 lanterns, about 38 fewer stone bricks |
+| `buttressed_wallrail` | buttressed, buttresses on the lantern-post columns, + wall rail (merlons and the 200 diorite coping slabs give way to a continuous stone-brick wall rail; 22 block posts on world coordinates ending in 5 and 20 lantern posts, one block taller, on those ending in 0: X 2650, 2660, 2670, 2690 on the front, X 2650, 2660, 2680, 2690 on the back and Z -220, -210, ..., -170 on each side; towers and gate take the other columns; 16 buttresses instead of 24, one under every lantern post but the 4 on a side's run end against a tower (Z -220 and -190): X 2650, 2660, 2670, 2690 on the front, X 2650, 2660, 2680, 2690 on the back, Z -210, -200, -180, -170 on each side) | 11,653 | as buttressed, then -200 polished diorite slabs, +178 stone brick walls, +22 stone brick slabs, +20 lanterns, -16 cobblestone, +8 cobblestone stairs, about 50 fewer stone bricks |
 | `banded` | corbelled + projecting string course with a polished andesite face band at g+3 + arrow slits | 11,171 | +500 stone brick stairs, +200 polished andesite (about 250 fewer stone bricks) |
 | `full` | buttressed + string course + slits + banners | 11,850 | +476 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +200 polished andesite, +15 red banners (about 136 fewer stone bricks) |
 

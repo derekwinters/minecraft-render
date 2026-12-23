@@ -28,7 +28,14 @@ face, the footprint's inner plane and the walk height never move.
                      columns, centred on each run between towers and gate,
                      `margin` columns clear of them; heights[k] rows at
                      1 + k out. Under a corbelled parapet the first step
-                     rises solid to the corbel.
+                     rises solid to the corbel. align 'world_grid': instead
+                     of the run rhythm, a buttress on every column whose
+                     world coordinate along the run (m['world_u'], as
+                     wall_rail's posts) is a multiple of `grid` and at
+                     least `end_gap` columns from either run end (spacing
+                     and margin are then unused), e.g. grid 10 puts one
+                     under each wall_rail lantern post. end_gap 1 keeps
+                     them off a tower's base skirt, as the plinth's.
   plinth             battered foot: `rows` base rows 1 out of the face with a
                      base-stair cap, stopping end_gap columns short of each
                      run end (a corner tower wraps its own base skirt there).
@@ -76,13 +83,15 @@ POST_GRID = 10              # USER (Derek's earlier "posts every 10", not restat
 POST_BODY = 'wall'          # ESTIMATE (as the stone arch bridge's 'stone' grid post): stone bricks
 POST_TOP = 'rail'           # ESTIMATE (as the bridge post): one stone-brick wall over the body
 POST_LIGHT = 'lantern'      # ESTIMATE (as the bridge post): a lantern standing on the top wall
-POST_BODY_UP = 2            # ESTIMATE: a lantern post's body rises to walk + 2 (the old merlon-cap
-                            # height), the top wall at walk + 3 and the lantern at walk + 4
+POST_BODY_UP = 3            # USER (Derek: "raise the posts. Only the light posts should be one block
+                            # higher"): a lantern post's body rises to walk + 3, the top wall at
+                            # walk + 4 and the lantern at walk + 5 (was walk + 2 / 3 / 4)
 
 FEATURES = {
     'corbelled_parapet': dict(on=False, every=1, tiers=1, corbel='trim_stairs', alt='trim_slab',
                               backing='walk', moulding=None),
-    'buttresses': dict(on=False, spacing=8, margin=2, width=1, heights=[5, 2], cap='trim_stairs'),
+    'buttresses': dict(on=False, spacing=8, margin=2, width=1, heights=[5, 2], cap='trim_stairs',
+                       align='run', grid=10, end_gap=1),
     'plinth': dict(on=False, rows=1, cap='base_stairs', end_gap=1),
     'string_course': dict(on=False, y=3, mode='projecting', role='trim_stairs', band_role=None),
     'recessed_panels': dict(on=False, y0=1, y1=2, inset=1),
@@ -131,6 +140,27 @@ def rhythm(seg, spacing, width=1, margin=2):
     return [start + i * spacing for i in range(n)]
 
 
+def along_run(m, us):
+    """{u: world coordinate along the run} (m['world_u']; without a world,
+    the ward frame u + merlon_phase)."""
+    return m.get('world_u') or {u: u + m['merlon_phase'] for u in us}
+
+
+def buttress_cols(seg, o, along):
+    """First columns of the buttresses on the run seg: the centred rhythm, or
+    (align 'world_grid') every column whose world coordinate is a multiple of
+    o['grid'], the buttress's whole width at least o['end_gap'] columns from
+    either end of the run (the end column touches a tower's base skirt)."""
+    if o.get('align', 'run') == 'run':
+        return rhythm(seg, o['spacing'], o['width'], o['margin'])
+    if o['align'] != 'world_grid':
+        raise ValueError(f"curtain buttresses: align {o['align']!r}; have 'run', 'world_grid'")
+    g = o.get('end_gap', 1)
+    on = set(seg[g:len(seg) - g])
+    return [u for u in seg if along[u] % o['grid'] == 0
+            and all(u + dx in on for dx in range(o['width']))]
+
+
 def texture(c, m, p, us):
     """Draw the switched-on field-face features on the columns us. Returns
     label accents [(text, (u, y, d), side)] in the local frame."""
@@ -143,9 +173,9 @@ def texture(c, m, p, us):
     cp = F.get('corbelled_parapet')
     bt = F.get('buttresses')
     bays = []                                    # (buttress columns, segment) per run
+    along = along_run(m, us)
     for seg in segments(us):
-        o = bt or FEATURES['buttresses']
-        bays.append((rhythm(seg, o['spacing'], o['width'], o['margin']), seg))
+        bays.append((buttress_cols(seg, bt or FEATURES['buttresses'], along), seg))
     if bt:
         hs = list(bt['heights'])
         if cp:                                   # the first step rises to the corbel row
@@ -157,7 +187,9 @@ def texture(c, m, p, us):
                 P.buttress(c, u, hs, cap=bt['cap'], top_solid=bool(cp), width=bt['width'])
         u = _mid(bays[:1])
         if u is not None:
-            acc.append((f'Buttress every {bt["spacing"]}: {len(hs)} steps, stair caps',
+            every = (f'every {bt["spacing"]}' if bt.get('align', 'run') == 'run' else
+                     f'on coordinate {along[u]} (every {bt["grid"]})')
+            acc.append((f'Buttress {every}: {len(hs)} steps, stair caps',
                         (u + 0.5, 1.5, -len(hs)), 'left'))
     if 'plinth' in F:
         o = F['plinth']
@@ -233,8 +265,8 @@ def _wall_rail(c, m, p, us, o, d):
     the parapet plane(s) are cleared and a `rail` wall stands at walk + 1 on
     plane d; block posts on world coordinates that are multiples of
     o['block_grid'], lantern posts on multiples of o['grid']."""
-    walk, phase = p.wall_walk, m['merlon_phase']
-    along = m.get('world_u') or {u: u + phase for u in us}   # no world: the ward frame
+    walk = p.wall_walk
+    along = along_run(m, us)
     acc = []
     for u in us:
         for dd in sorted({0, d}):
