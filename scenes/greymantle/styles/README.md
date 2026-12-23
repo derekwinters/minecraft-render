@@ -124,8 +124,8 @@ export built from it show that wall; the other four stay PROPOSALS
 of diorite slabs ... posts every 10", then "fewer blocks on the castle wall
 parapet. More fences instead. Keep blocks for main posts. Maybe do blocks
 every 5", then "only the light posts should be one block higher"; its
-buttresses under the lantern posts answer his question whether they
-should line up with the posts, drawn beside ward 1's wall for
+buttresses stand under the lantern posts, every 10 (USER: Derek chose
+that when asked whether they should line up with the posts), drawn beside ward 1's wall for
 comparison in `out/curtain_variants_wallrail_vs_current.png`):
 
 | variant | features | ring blocks (curtain, gate, towers; no pads) | extra blocks to gather vs the plain wall |

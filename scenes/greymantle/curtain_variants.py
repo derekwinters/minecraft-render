@@ -33,7 +33,8 @@ coping replaced by a continuous stone-brick wall rail, a stone-brick block
 post on every world X (Z on the sides) ending in 5 and a lantern post on
 every one ending in 0, one block taller than the block posts (Derek: "only
 the light posts should be one block higher"); its buttresses stand under
-the lantern posts (world coordinates ending in 0) instead of every 8.
+the lantern posts (world coordinates ending in 0) instead of every 8 (USER,
+Dec 2026: Derek chose "Under the lantern posts, every 10").
 """
 import argparse
 import json
@@ -69,7 +70,7 @@ CLOSE_X = (28, 57)          # DERIVED (view only): the front run between the cor
 CLOSE_IN = 4                # ESTIMATE (view only): rows behind the field face shown
 SECTION_X = 38              # ESTIMATE (view only): design column of the section (a buttress)
 SECTION_X_OF = {'buttressed_wallrail': 44}   # DERIVED (view only): the proposal's buttresses
-                            # stand under the lantern posts (world X 2650, 2660, 2670 here); x 44 is
+                            # stand under the lantern posts (USER: Derek chose it) (world X 2650, 2660, 2670 here); x 44 is
                             # world X 2660, a buttress and a lantern post
 SECTION_IN = 5              # ESTIMATE (view only): rows behind the field face in the section
 LABEL_SIZE = 26             # ESTIMATE (view only): label font px

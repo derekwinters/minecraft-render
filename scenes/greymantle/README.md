@@ -19,7 +19,7 @@ plinth (`buildings/curtain.json` variant `buttressed`; the other texture
 variants are in `styles/README.md`; `buttressed_wallrail`, Derek's
 idea of a continuous stone-brick wall rail in place of the merlons and
 diorite slab coping, with block posts every 5, taller lantern posts every 10 and the
-buttresses moved under the lantern posts, is drawn beside it as a
+buttresses moved under the lantern posts (Derek's pick, Dec 2026), is drawn beside it as a
 proposal). Every plot has a 2-block border, so
 two neighbouring plots leave a 4-wide gravel lane between them and every
 building stands on its plot's 12 x 12 usable area (or on whole plots).
