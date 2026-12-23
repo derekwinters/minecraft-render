@@ -2,10 +2,13 @@
 
 A path in the greymantle style that matches the stone arch bridge
 (`bridges/stone-arch/`, Derek's approved bridge: pointed arches, fence
-parapet). It is the bridge's deck laid on the ground with the fence parapet
-cut down flush: a 3-wide walk between two 1-block edge rows, all five rows at
-one level. It has no curb, no raised kerb and no fences. The light posts are
-the bridge's bank-end lantern posts, standing on the edge rows.
+parapet) as it is placed on the world grid with the castle wall's parapet
+(PR 114, which follows the wall-rail proposal of PR 129), so the wall, the
+bridge and the path read as one design. It is the bridge's deck laid on the
+ground with the railing left off: a 3-wide walk between two 1-block edge
+rows, all five rows at one level. It has no curb, no raised kerb and no
+railing. The light posts are the bridge's (and the wall's) lantern posts,
+standing in pairs on the edge rows on every in-game x or z ending in 0.
 
 The brief (Derek, Dec 2026): "Design a greymantle path system that matches
 the style of the greymantle bridge. Flatten the sides of the path so it
@@ -22,8 +25,9 @@ not a site. It has the gate stairs and the landing, a straight run, a 4-way
 crossing, a 45° bend, a smooth 90° curve, a climb over a mound and back
 down, a T junction, and the stone arch bridge's short span (one pointed arch,
 8 clear, fence parapet). The bridge is built by its own builder
-(`arch_kit.build_bridge`, with its defaults), unchanged, then moved into
-place, and the path carries on past the far bank. The layout's coordinates are world
+(`arch_kit.build_bridge`, with its defaults, in grid mode with its west
+bank-end post on x 40), unchanged, then moved into place, and the path
+carries on past the far bank. The layout's coordinates are world
 coordinates for the post rule: posts stand where the in-game x or z ends in 0.
 
 ## Across the path
@@ -32,35 +36,42 @@ From one side to the other, in the finished stage:
 
 | Row | Block | On the bridge |
 |---|---|---|
-| Edge row | polished diorite | the bridge's light trim: arch ring, parapet post caps, end-post heads (`accent_a`) |
+| Edge row | stone bricks, weathered | the deck's face row, which the rail and the posts stand on (`wall`) |
 | Kerb | polished andesite | the deck kerbs (`kerb`) |
 | Centre | stone bricks, weathered | the deck paving (`pave`) |
 | Kerb | polished andesite | the deck kerbs |
-| Edge row | polished diorite | |
+| Edge row | stone bricks, weathered | |
 
 The stone bricks get the style's weathering mix (cracked and mossy bricks),
 as on the bridge deck. Junction centres and the landing's centre are chiseled
 stone bricks, the bridge's keystone. Half steps use the bridge's own step
-slabs: stone-brick slabs, polished andesite slabs on the kerbs, and polished
-diorite slabs (its post caps) on the edge rows. The edge rows are part of the
-path and flush with it; the walk is the middle three rows.
+slabs: stone-brick slabs on the centre and the edge rows, polished andesite
+slabs on the kerbs. The edge rows are part of the path and flush with it;
+the walk is the middle three rows. With the kerbs between them the edge rows
+read as a band of the same brick as the centre, as on the bridge deck; no
+diorite is used.
 
 ## Meeting the bridge
 
 The stone arch deck is 5 wide overall with a 3-wide walk (`DECK_W` 5,
 `WALK_W` 3), the same as the path, so the path's five rows line up with the
-deck's five: the edge rows run into the deck's edge rows (stone bricks, the
-fence parapet standing on them) and the walk runs onto the deck walk
-(andesite kerbs, stone-brick paving: the same blocks). No taper is needed.
+deck's five: the edge rows run into the deck's face rows (stone bricks, the
+same block, with the bridge's rail and posts standing on them) and the walk
+runs onto the deck walk (andesite kerbs, stone-brick paving: the same
+blocks). No taper is needed.
 
 The pointed short span's deck is 8 above the water, and its abutments run 8
 back into each bank, which slopes 1:1 up to the deck. The path is laid on the
 bank top, level with the deck, and stops at the end-post column: each edge
-row runs up to one of the bridge's four bank-end lantern posts, which is the
-same post the path uses. Line posts keep 2 clear of those end posts. On the
-far bank the path starts again just past the end posts. The bridge's stepped
-deck option would change nothing here: its steps start on the abutments, so
-its ends stay at bank level.
+row runs up to one of the bridge's four bank-end posts. The bridge is placed
+with its grid mode (`build_bridge(..., grid=True)`, `grid_origin(...,
+west_x=40)`), so the showcase's x is the bridge's world x: its west bank-end
+posts on x 40, its block posts on 45 and 55, its lantern posts (both faces)
+on 50 and 60, its east bank-end posts on 63. The path's first lantern pair
+past the far bank is on x 70, so lantern posts stand on every 0-line along
+the path and over the bridge alike. Line posts keep 2 clear of the bank-end
+posts. The bridge's stepped deck option would change nothing here: its steps
+start on the abutments, so its ends stay at bank level.
 
 ## Sizes and sources
 
@@ -69,18 +80,18 @@ its ends stay at bank level.
 | Path width | 5 | USER |
 | Walk width | 3 | USER |
 | Edge rows | 1 each side, flush | USER (flush: "doesn't have a curb") |
-| Edge row block | polished diorite | ESTIMATE, matched to the bridge's light trim (open question) |
+| Edge row block | stone bricks, weathered | matched to bridge PR 114 (its deck face row) |
 | Walk blocks | andesite kerbs, stone-brick centre | matched to the bridge deck |
-| Light posts | where the path crosses an in-game x or z ending in 0 | USER (from PR 108) |
-| Post | cobblestone, stone-brick wall, polished diorite, lantern (lantern at walking level + 3) | matched to the bridge's bank-end lantern post (`END_POST_H` 3) |
-| Post side | even tens: the -z (north) or -x (west) edge row; odd tens: +z (south) or +x (east) | ESTIMATE |
+| Light posts | where the path crosses an in-game x or z ending in 0 | USER (from PR 108); the bridge's lantern posts are on the same 0-lines |
+| Post | 3 stone bricks, a stone-brick wall, lantern (lantern at walking level + 4) | matched to bridge PR 114 (its grid lantern post, `LANTERN_POST_BODY` 3, `LANTERN_POST_TOP`), laid by its `_lantern_post` |
+| Posts per line | a pair, one on each edge row | matched to bridge PR 114 (lantern posts on both faces); `POST_PAIRS = False` alternates sides by the tens digit |
 | No line post near another post or a bridge end post | within 2 blocks | ESTIMATE |
 | No line post near a junction | within 4 of its centre | ESTIMATE |
 | Castle gate and gate stairs | 4 wide | USER |
 | Hill height (stairs) | 6 | ESTIMATE (only drawn) |
 | Landing pad | 7 x 5 (the path's 5 columns plus an edge row each side) | ESTIMATE |
 | Steepest slope | 1 up per 2 along | ESTIMATE (rule) |
-| Bridge | the stone arch bridge's short span (pointed, fence parapet), as built by its kit | matched to bridge |
+| Bridge | the stone arch bridge's short span (pointed, fence parapet), as built by its kit in grid mode, west bank-end post on x 40 | matched to bridge PR 114; x 40 ESTIMATE (any 0-line) |
 
 The constants are at the top of `path_kit.py` (rules, materials) and
 `path.py` (layout).
@@ -92,9 +103,9 @@ Every stage is laid on the **same cells**, so an upgrade only swaps blocks.
 | | Stage 1: dirt | Stage 2: paved | Stage 3: finished |
 |---|---|---|---|
 | Walk | dirt path | cobblestone | polished andesite kerbs, stone-brick centre |
-| Edge rows | coarse dirt | polished diorite (they go in here and stay) | polished diorite |
+| Edge rows | coarse dirt | stone bricks (they go in here and stay) | stone bricks |
 | Junction and pad centre | - | - | chiseled stone bricks |
-| Climbs | whole-block steps (dirt path has no slab) | slab half steps (cobblestone; diorite on the edge rows) | slab half steps (stone brick; andesite on the kerbs, diorite on the edge rows) |
+| Climbs | whole-block steps (dirt path has no slab) | slab half steps (cobblestone; stone brick on the edge rows) | slab half steps (stone brick; andesite on the kerbs) |
 | Light posts | - | - | on the edge rows |
 
 ## Laying it in game
@@ -146,31 +157,35 @@ deck. Slabs, not stairs (USER, for the bridge: "all slopes are slabs").
 
 ## Light posts
 
-The stone arch bridge's bank-end lantern post, standing on an edge row:
-cobblestone, a stone-brick wall block, polished diorite, then the lantern on
-top. The wall block is the block of the bridge's fence railing, used here as
-a lone post shaft: posts never stand next to each other, so it never joins
-into a railing (an open question for Derek, since the path has no fences). Where a run crosses an in-game
-line ending in 0 (x for east-west and 45° runs, z for north-south runs), walk
-across from the centreline along that line to the edge row and put the post
-there. Even tens go on the -z (north) or -x (west) edge row, odd tens on the
-+z or +x one, so the posts alternate and never depend on walking direction.
-Junction and landing posts come first; a line post is skipped within 4 of a
-junction centre and within 2 of another post or a bridge end post.
-`POST_PAIRS = True` puts one on each edge row instead.
+The stone arch bridge's grid lantern post, which is the castle wall's
+lantern post (PR 114, PR 129), standing on an edge row as the bridge's stands
+on its deck face row: three stone bricks (weathered), a stone-brick wall
+block, then the lantern on top, at walking level + 4. The path lays it with
+the bridge's own `arch_kit._lantern_post`, so the two cannot drift apart.
+The wall block is a lone post top: posts never stand next to each other, so
+it never joins into a railing. Junction and landing posts are the same post.
 
-The 10-line rule is kept from PR 108 rather than the bridge's spacing: the
-bridge lights only its four bank ends, which says nothing about a path.
+Where a run crosses an in-game line ending in 0 (x for east-west and 45°
+runs, z for north-south runs), walk across from the centreline along that
+line to each edge row and put a post there: a pair, as the bridge has a
+lantern post on both faces at every x ending in 0. Junction and landing
+posts come first; a line post is skipped within 4 of a junction centre and
+within 2 of another post or a bridge bank-end post. `POST_PAIRS = False`
+puts one post per line instead: even tens on the -z (north) or -x (west)
+edge row, odd tens on the +z or +x one.
+
+The bridge's block posts (stone brick and a stone-brick slab on x ending in
+5) and its stone-brick wall rail are its railing, so the path has neither.
 
 ## Edge options
 
 `path_edge_options.png` shows the edge row in three of the stone arch
 bridge's stones at the bridge head, on the same cells with the same posts:
-**A** polished diorite (the default: its arch ring, post caps and end-post
-heads), **B** stone bricks (its deck's own edge row under the parapet, so it
-runs straight on; without the parapet it reads as part of the walk),
-**C** deepslate bricks (its dark accent: arch springers, cutwater caps).
-Choose with `build(..., edge='diorite' | 'stone' | 'deepslate')`.
+**A** stone bricks (the default: the deck's own face row, which its posts
+stand on, so it runs straight on), **B** polished diorite (its arch ring and
+bank-end post heads; the earlier default, a brighter band), **C** deepslate
+bricks (its dark accent: arch springers, cutwater caps).
+Choose with `build(..., edge='stone' | 'diorite' | 'deepslate')`.
 
 ## Renders
 
@@ -194,12 +209,14 @@ bridge head and the exports.
 
 ## Open questions
 
-- The edge row's stone: polished diorite (default), stone bricks or
+- Block posts on the path: the bridge and the wall put a block post on every
+  x ending in 5 as part of their railing; the path, which has no railing,
+  leaves them out. Add them on the edge rows if the path should read as the
+  bridge's parapet cut down.
+- Lantern pairs or one post per line (alternating sides): pairs match the
+  bridge.
+- The edge row's stone: stone bricks (default), polished diorite or
   deepslate bricks.
-- The post's shaft: the stone-brick wall block, as on the bridge's end posts
-  (default), or a full stone-brick block if a wall block reads too much like
-  the fence railing.
-- Lanterns on the bridge itself: it lights only its four bank ends; the
-  path's line posts stop 2 short of them.
-- Post spacing: the 10-line rule with alternating sides, or pairs.
 - Stages 1 and 2: are they still wanted, and with these edge blocks?
+- This design follows PR 114 and PR 129, neither merged: if their posts
+  change, the path's posts follow (it uses the bridge's own builder).

@@ -4,20 +4,24 @@ every row FLUSH (no curb, no kerb step, no fences). The light posts stand ON the
 rows. Built in one of three stages (dirt, paved, finished) on the SAME cells, so an
 upgrade is a block swap.
 
-The finished path is the stone arch bridge's deck with its fence parapet cut down flush
-(scenes/greymantle/bridges/stone-arch/arch_kit.py, Derek's chosen bridge), across it from
-one side to the other:
+The finished path is the stone arch bridge's deck as it is on the world grid (Derek's
+chosen bridge with the castle wall's parapet, PR 114: scenes/greymantle/bridges/stone-arch/
+arch_kit.py, build(..., grid=True)) with its railing left off, so every row is flush.
+Across it from one side to the other:
 
-    edge row   polished diorite            the bridge's light trim (arch ring, parapet
-                                           post caps, end-post heads), on its parapet row
+    edge row   stone bricks (weathered)    the bridge deck's face row, the row its
+                                           rail and posts stand on
     kerb       polished andesite           the bridge's deck kerbs ('kerb')
     centre     stone bricks (weathered)    the bridge's deck paving ('pave')
     kerb       polished andesite
-    edge row   polished diorite
+    edge row   stone bricks (weathered)
 
 The bridge deck is 5 wide with a 3-wide walk too, so a path meeting it lines up row for
-row (no taper). The light posts are the bridge's bank-end lantern posts (cobblestone, a
-stone-brick wall shaft, polished diorite, lantern).
+row (no taper). The light posts are the bridge's grid lantern posts, block for block
+(three stone bricks, a stone-brick wall, a lantern on top: the castle wall's lantern
+post), standing on the edge rows on the in-game 0-lines, a pair across the path as the
+bridge has one on each face. The bridge's block posts (x ending in 5) and its wall rail
+are its railing, so the path has neither.
 
 How a path is laid (the same rule is in README.md, written for laying it in game):
 
@@ -38,8 +42,10 @@ How a path is laid (the same rule is in README.md, written for laying it in game
    right across all 5 rows (the edge rows step with the walk, so they stay flush).
 5. Posts (finished stage). Where a run crosses an in-game line ending in 0 (x = ..0
    heading east-west or at 45 degrees, z = ..0 heading north-south), walk across from
-   the centreline along that line to the edge row and stand the post on it: the -z / -x
-   side when the tens digit is even, the +z / +x side when odd. `Layout.post_cells()`.
+   the centreline along that line to each edge row and stand a lantern post on it: a
+   pair, one each side, as the bridge's lantern posts on both its faces (POST_PAIRS;
+   off, one post on the -z / -x side when the tens digit is even, +z / +x when odd).
+   `Layout.post_cells()`.
 
 Coordinates as everywhere in the repo: x left to right, y up, z into the picture. A
 cell's "height" h is the walking level: its surface block sits at y = h - 1.
@@ -57,9 +63,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GREYMANTLE = os.path.dirname(HERE)
 sys.path.insert(0, GREYMANTLE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(GREYMANTLE)))
+sys.path.insert(0, os.path.join(GREYMANTLE, 'bridges', 'stone-arch'))
 
 from blockrender import World          # noqa: E402
 from castlekit import Style            # noqa: E402
+import arch_kit as A                   # noqa: E402  (the stone arch bridge: its post and palette)
 
 # ------------------------------------------------------------------ dimensions
 WALK_W = 3           # USER: "The inner walkable area should still be 3 wide"
@@ -70,15 +78,16 @@ WALK_HALF = WALK_W // 2       # derived: 1; a block |offset| > 1 from the centre
 POST_EVERY = 10      # USER (from the earlier path, PR 108): a light post where the path
                      # crosses an in-game x (east-west and 45-degree runs) or z (north-south
                      # runs) line ending in 0
-POST_PAIRS = False   # ESTIMATE: one post per line, its side set by the tens digit (even
-                     # tens: the -z / -x side, odd tens: +z / +x), so they alternate. True
-                     # puts a pair, one on each edge row, on every line
+POST_PAIRS = True    # matched to bridge PR 114: a pair, one on each edge row, on every line,
+                     # as the bridge's lantern posts stand on both its faces at every x ending
+                     # in 0. False: one post per line, its side set by the tens digit (even
+                     # tens: the -z / -x side, odd tens: +z / +x), so they alternate
 POST_GAP = 2         # ESTIMATE: no line post within 2 blocks (either way) of another post or
                      # of a bridge end post; junction and landing posts are placed first
 POST_REACH = HALF    # derived: the post is the edge block on its line, at most 2 across
-POST_H = 3           # matched to bridge (arch_kit END_POST_H 3): cobblestone, stone-brick
-                     # wall, polished diorite, then the lantern on top (lantern at walking
-                     # level + 3)
+POST_H = A.LANTERN_POST_BODY + 1   # matched to bridge PR 114 (arch_kit LANTERN_POST_BODY 3
+                     # + LANTERN_POST_TOP): 3 stone bricks and a stone-brick wall, the lantern
+                     # on top at walking level + 4
 JUNCTION_CLEAR = HALF + 2   # ESTIMATE: no line post within 4 (Chebyshev) of a junction centre
 
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
@@ -96,49 +105,48 @@ STAGES = {
         posts=False, weather=False),
     'paved': dict(
         title='Stage 2: paved',
-        edge='polished_diorite', kerb='cobblestone', centre='cobblestone',
+        edge='stone_bricks', kerb='cobblestone', centre='cobblestone',
         junction_centre=None, pad_centre=None,
-        edge_slab='polished_diorite_slab', kerb_slab='cobblestone_slab',
+        edge_slab='stone_brick_slab', kerb_slab='cobblestone_slab',
         centre_slab='cobblestone_slab',
         posts=False, weather=True),
     'finished': dict(
         title='Stage 3: finished',
-        # matched to bridge (arch_kit.PALETTE): deck paving 'pave' = stone bricks, kerbs
-        # 'kerb' = polished andesite, the edge its 'accent_a' (polished diorite, EDGE),
-        # keystone 'feature' = chiseled stone bricks; half steps as its stepped deck
-        # ('pave_slab' stone-brick slabs, 'kerb_slab' polished-andesite slabs on the kerbs,
-        # 'accent_a_slab' polished diorite slabs, its post caps, on the edge rows)
-        edge='polished_diorite', kerb='polished_andesite', centre='stone_bricks',
+        # matched to bridge PR 114 (arch_kit.PALETTE): deck paving 'pave' = stone bricks,
+        # kerbs 'kerb' = polished andesite, the edge its deck face row ('wall', stone
+        # bricks, EDGE), keystone 'feature' = chiseled stone bricks; half steps as its
+        # stepped deck ('pave_slab' stone-brick slabs on the centre and the edge rows,
+        # 'kerb_slab' polished-andesite slabs on the kerbs)
+        edge='stone_bricks', kerb='polished_andesite', centre='stone_bricks',
         junction_centre='chiseled_stone_bricks', pad_centre='chiseled_stone_bricks',
-        edge_slab='polished_diorite_slab', kerb_slab='polished_andesite_slab',
+        edge_slab='stone_brick_slab', kerb_slab='polished_andesite_slab',
         centre_slab='stone_brick_slab',
         posts=True, weather=True),
 }
 
-# The stone arch bridge's bank-end lantern post, bottom to top (matched to bridge:
-# arch_kit.PALETTE 'base', 'rail', 'accent_a', then 'light'). The shaft is a stone-brick
-# wall block, the block of the bridge's fence railing: a lone post, never a railing
-# (open question for Derek).
-POST = ('cobblestone', 'stone_brick_wall', 'polished_diorite')
-LIGHT = 'lantern'
+# The stone arch bridge's grid lantern post (PR 114), bottom to top: LANTERN_POST_BODY
+# stone bricks (weathered as the bridge's), its LANTERN_POST_TOP (a stone-brick wall),
+# then the lantern. build() lays it with the bridge's own arch_kit._lantern_post, so the
+# two cannot drift apart. The wall block is a lone post top, never a railing.
+POST = (A.PALETTE['wall'],) * A.LANTERN_POST_BODY + (A.PALETTE[A.LANTERN_POST_TOP],)
+LIGHT = A.PALETTE['light']
 
-# Edge row material options (stages 2 and 3) (open question; all three are the stone
-# arch bridge's blocks): build(..., edge='diorite').
+# Edge row material options (stages 2 and 3) (all the stone arch bridge's blocks):
+# build(..., edge='stone').
 EDGES = {
-    'diorite': dict(letter='A', title='Polished diorite (default)', block='polished_diorite',
-                    slab='polished_diorite_slab',
-                    blocks="the bridge's light trim: arch ring, parapet post caps, end-post heads"),
-    'stone': dict(letter='B', title='Stone bricks', block='stone_bricks',
+    'stone': dict(letter='A', title='Stone bricks (default)', block='stone_bricks',
                   slab='stone_brick_slab',
-                  blocks="the deck's own edge row under the parapet, weathered as the bridge"),
+                  blocks="the bridge deck's face row, the row its rail and posts stand on"),
+    'diorite': dict(letter='B', title='Polished diorite', block='polished_diorite',
+                    slab='polished_diorite_slab',
+                    blocks="the bridge's light trim: arch ring, bank-end post heads"),
     'deepslate': dict(letter='C', title='Deepslate bricks', block='deepslate_bricks',
                       slab='deepslate_brick_slab',
                       blocks="the bridge's dark accent: arch springers, cutwater caps"),
 }
-EDGE = 'diorite'     # ESTIMATE (matched to bridge): the polished diorite that trims the stone
-                     # arch bridge (its arch ring, the parapet post caps, the end-post heads);
-                     # the deck's own stone-brick edge row reads as the walk once the parapet
-                     # is gone (option B)
+EDGE = 'stone'       # matched to bridge PR 114: the bridge deck's weathered stone-brick face
+                     # row, on which its rail and its lantern posts stand; the path's lantern
+                     # posts stand on its edge rows the same way
 
 
 # ------------------------------------------------------------------ centreline
@@ -402,11 +410,8 @@ def build(w, layout, stage, height, edge=None):
             slabs[c] = R[key]
             w.put(c[0], height(*c), c[1], R[key], half='bottom')
     posts = layout.post_cells() if R['posts'] else set()
-    for (x, z) in sorted(posts):
-        h = height(x, z)
-        for i, b in enumerate(POST):
-            w.put(x, h + i, z, b)
-        w.put(x, h + len(POST), z, LIGHT)
+    for (x, z) in sorted(posts):           # the bridge's own lantern post builder
+        A._lantern_post(w, x, height(x, z), z)
     return dict(cells=set(off), edge=edges, walk=set(off) - edges, kerb=kerbs,
                 centre=layout.centre_cells(), pad=pad, risers=rise, slabs=slabs,
                 posts=posts, surface=laid, roles=roles)

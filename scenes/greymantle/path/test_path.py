@@ -1,12 +1,13 @@
 """Path checks: the path is 5 wide (USER) with a 3-wide walk (USER) and one edge row each
 side, on straights at any heading; every row is flush (no curb, no height change across
 the path, half steps right across it); there are no fences or railings (the only wall
-blocks are the lone post shafts); light posts stand only on edge rows, on world lines
-ending in 0 (USER), and never on the walk; every stage lays the same cells; junctions
-keep each walk open; the landing takes the 4-wide stairs (USER) onto walk; the finished
-path and its posts use the stone arch bridge's blocks, the path lines up row for row with
-its deck at the same level, and the bridge itself is built by its own, unchanged builder;
-every block exports.
+blocks are the lone post tops); light posts stand only on edge rows, on world lines
+ending in 0 (USER), a pair across the path as on the bridge, and never on the walk; every
+stage lays the same cells; junctions keep each walk open; the landing takes the 4-wide
+stairs (USER) onto walk; the finished path uses the roles of the stone arch bridge on the
+world grid (PR 114) and its post is the bridge's lantern post, the path lines up row for
+row with its deck at the same level and carries its 0-line lantern rhythm on, and the
+bridge itself is built by its own, unchanged builder in grid mode; every block exports.
 
     python -m unittest scenes/greymantle/path/test_path.py
 """
@@ -22,6 +23,12 @@ import path as S          # noqa: E402
 import path_kit as K      # noqa: E402
 
 _CACHE = {}
+BRICKS = {n for n, _ in S.A.WEATHER}    # the bridge's weathered stone-brick mix
+
+
+def family(name):
+    """A block name with the bridge's weathering folded back to stone bricks."""
+    return 'stone_bricks' if name in BRICKS else name
 
 
 def built(stage):
@@ -99,7 +106,7 @@ class Flush(unittest.TestCase):
             self.assertIsNotNone(w.get(x, h - 1, z))
             above = w.get(x, h, z)
             if (x, z) in info['posts']:
-                self.assertEqual(above.name, K.POST[0])
+                self.assertEqual(family(above.name), K.POST[0])
             elif (x, z) in info['slabs']:
                 self.assertTrue(above.name.endswith('_slab'))
                 self.assertEqual(above.props.get('half'), 'bottom')
@@ -107,9 +114,10 @@ class Flush(unittest.TestCase):
                 self.assertIsNone(above, (x, z))
 
     def test_no_fences_or_railings(self):
-        """No fence anywhere on the path; the only wall blocks are the post shafts (one
-        block, walking level + 1, on a post cell), and no two posts touch, so no wall
-        block can join another into a railing."""
+        """No fence anywhere on the path; the only wall blocks are the post tops (one
+        block, walking level + 3, on a post cell, under the lantern), and no two posts
+        touch, so no wall block can join another into a railing (the bridge's wall rail
+        and block posts are its railing and stay on the bridge)."""
         w, lay, info = built('finished')
         for (x, z) in info['cells']:
             h = S.height(x, z)
@@ -119,7 +127,7 @@ class Flush(unittest.TestCase):
                     self.assertNotIn('fence', b.name)
                     if b.name.endswith('_wall'):
                         self.assertIn((x, z), info['posts'])
-                        self.assertEqual(y, h + 1)
+                        self.assertEqual(y, h + K.POST_H - 1)
         for a in info['posts']:
             for b in info['posts']:
                 if a != b:
@@ -154,11 +162,18 @@ class Posts(unittest.TestCase):
         self.assertFalse(info['posts'] & info['walk'])
 
     def test_post_design(self):
+        """Every path post, the junction and landing posts too, is exactly what the
+        bridge's own lantern-post builder lays on that cell."""
         w, lay, info = built('finished')
         for (x, z) in info['posts']:
             h = S.height(x, z)
-            got = [w.get(x, h + i, z).name for i in range(K.POST_H + 1)]
-            self.assertEqual(got, list(K.POST) + [K.LIGHT])
+            ref = S.World()
+            S.A._lantern_post(ref, x, h, z)
+            got = [(w.get(x, h + i, z).name, w.get(x, h + i, z).props) for i in range(K.POST_H + 1)]
+            want = [(ref.get(x, h + i, z).name, ref.get(x, h + i, z).props) for i in range(K.POST_H + 1)]
+            self.assertEqual(got, want, (x, z))
+            self.assertEqual([family(n) for n, _ in got], list(K.POST) + [K.LIGHT])
+            self.assertIsNone(w.get(x, h + K.POST_H + 1, z))
 
     def test_line_posts_on_tens(self):
         lay = S.layout()
@@ -170,10 +185,23 @@ class Posts(unittest.TestCase):
 
     def test_expected_line_posts(self):
         posts = S.layout().post_cells()
-        for c in [(10, 0), (20, -4), (-10, 18), (10, 18), (4, 10)]:
-            self.assertIn(c, posts)
-        self.assertNotIn((40, 0), posts)      # within 2 of the bridge's end post
+        for c in [(10, 0), (10, -4), (20, -4), (20, 0), (-10, 14), (-10, 18), (10, 14),
+                  (10, 18), (0, 10), (4, 10), (70, -4), (70, 0)]:
+            self.assertIn(c, posts)              # pairs, as the bridge's lantern posts
+        self.assertNotIn((40, 0), posts)      # the bridge's bank-end post's line
         self.assertNotIn((40, -4), posts)
+
+    def test_pairs_follow_the_bridge(self):
+        """The bridge has a lantern post on both faces at every x ending in 0; the path
+        defaults to a pair on every line too."""
+        self.assertTrue(K.POST_PAIRS)
+        b, binfo = S.bridge_world()
+        lit = [wx for _, wx, l in binfo['grid_posts'] if l]
+        self.assertEqual(lit, [S.BRIDGE_LANTERN_X, S.BRIDGE_LANTERN_X + 10])
+        w = built('finished')[0]
+        for wx in lit:
+            for z in (S.DECK_Z0, S.DECK_Z0 + S.A.DECK_W - 1):
+                self.assertEqual(w.get(wx, K.POST_H, z).name, K.LIGHT, (wx, z))
 
     def test_junction_posts(self):
         posts = S.layout().post_cells()
@@ -206,32 +234,39 @@ class Stages(unittest.TestCase):
             self.assertEqual({info['surface'][c] for c in info['edge']}, {K.EDGES[key]['block']})
 
     def test_finished_matches_bridge(self):
-        """The finished path is the stone arch bridge's deck, edged in its trim stone."""
+        """The finished path is the stone arch bridge's deck, edged in its face-row stone
+        bricks (the row its posts stand on)."""
         info = built('finished')[2]
         R = S.A.PALETTE
         F = K.STAGES['finished']
         self.assertEqual(F['kerb'], R['kerb'])
         self.assertEqual(F['centre'], R['pave'])
-        self.assertEqual(F['edge'], R['accent_a'])
+        self.assertEqual(F['edge'], R['wall'])
+        self.assertEqual(K.EDGES[K.EDGE]['block'], R['wall'])
+        self.assertEqual({info['surface'][c] for c in info['edge']}, {R['wall']})
+        self.assertNotIn('polished_diorite', set(info['surface'].values()))
         self.assertEqual(F['junction_centre'], R['feature'])
         self.assertEqual((F['centre_slab'], F['kerb_slab'], F['edge_slab']),
-                         (R['pave_slab'], R['kerb_slab'], R['accent_a_slab']))
+                         (R['pave_slab'], R['kerb_slab'], R['pave_slab']))
         self.assertEqual({info['surface'][c] for c in info['kerb']}, {'polished_andesite'})
         for key, E in K.EDGES.items():           # every edge option is a bridge block
             used = set(R.values()) | {n for n, _ in S.A.WEATHER} | {'deepslate_bricks'}
             self.assertIn(E['block'], used, key)
 
-    def test_post_is_the_bridge_end_post(self):
-        """The path's post is block for block the bridge's bank-end lantern post, as the
-        bridge's own builder lays it in the showcase."""
+    def test_post_is_the_bridge_lantern_post(self):
+        """The path's post is block for block the bridge's grid lantern post (stone
+        bricks, a stone-brick wall, a lantern), as the bridge lays it in the showcase."""
         R = S.A.PALETTE
-        self.assertEqual(K.POST, (R['base'], R['rail'], R['accent_a']))
+        self.assertEqual(K.POST, (R['wall'],) * S.A.LANTERN_POST_BODY + (R[S.A.LANTERN_POST_TOP],))
+        self.assertEqual(K.POST, ('stone_bricks',) * 3 + ('stone_brick_wall',))
         self.assertEqual(K.LIGHT, R['light'])
-        self.assertEqual(K.POST_H, S.A.END_POST_H)
+        self.assertEqual(K.POST_H, 4)
         w = built('finished')[0]
-        for (x, z) in S.end_post_cells():
-            got = [w.get(x, i, z).name for i in range(K.POST_H + 1)]
-            self.assertEqual(got, list(K.POST) + [K.LIGHT], (x, z))
+        for wx in (S.BRIDGE_LANTERN_X, S.BRIDGE_LANTERN_X + 10):
+            for z in (S.DECK_Z0, S.DECK_Z0 + S.A.DECK_W - 1):
+                got = [family(w.get(wx, i, z).name) for i in range(K.POST_H + 1)]
+                self.assertEqual(got, list(K.POST) + [K.LIGHT], (wx, z))
+                self.assertEqual(family(w.get(wx, -1, z).name), K.STAGES['finished']['edge'])
 
 
 class Junctions(unittest.TestCase):
@@ -297,10 +332,16 @@ class BridgeHead(unittest.TestCase):
 
     def test_bridge_unchanged(self):
         """The showcase's bridge blocks are exactly what arch_kit.build_bridge lays, with
-        its own defaults (pointed arch, fence parapet), moved into place."""
+        its own defaults (pointed arch, fence parapet) in grid mode with its west
+        bank-end post on a 0-line, moved into place; and the same as arch_kit.build's
+        grid World for that west x."""
         w, lay, info = built('finished')
         b, binfo = S.bridge_world()
-        self.assertEqual((binfo['arch'], binfo['parapet']), ('pointed', 'fence'))
+        self.assertEqual((binfo['arch'], binfo['parapet'], binfo['grid']), ('pointed', 'fence', True))
+        self.assertEqual(S.BRIDGE_XA % 10, 0)
+        ref, _ = S.A.build(S.BRIDGE_ARCHES, grid=True, west_x=S.BRIDGE_WEST_X)
+        self.assertEqual({(x + S.BRIDGE_X0, y, z): (k.name, k.props) for (x, y, z), k in b.items()},
+                         {p: (k.name, k.props) for p, k in ref.items()})
         self.assertEqual((binfo['xa'] + S.BRIDGE_X0, binfo['xb'] + S.BRIDGE_X0),
                          (S.BRIDGE_XA, S.BRIDGE_XB))
         cells = info['cells']

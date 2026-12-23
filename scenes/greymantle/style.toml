@@ -999,31 +999,31 @@ hero = "timber_bridge_compare.png"
 readme = "bridges/timber/README.md"
 
 # The path, 5 wide (USER): a 3-wide walk (USER) between two flush 1-block edge rows, no
-# curb and no fences, in the stone arch bridge's materials (its deck: polished andesite
-# kerbs and a stone-brick centre; the edge rows its polished diorite trim), with the
-# bridge's bank-end lantern posts on the edge rows where the path crosses an in-game x or
-# z ending in 0 (USER). Laid from centreline waypoints; three stages on the same cells.
+# curb and no railing, in the materials of the stone arch bridge on the world grid (PR 114:
+# its deck's polished andesite kerbs and stone-brick centre; the edge rows its stone-brick
+# face rows), with the bridge's lantern posts in pairs on the edge rows where the path
+# crosses an in-game x or z ending in 0 (USER). Laid from centreline waypoints; three stages on the same cells.
 # One showcase layout (a demonstration, not a site) holds the landing at the foot of the
 # castle's 4-wide gate stairs (USER), a crossing, curves, a climb, a T junction and the
-# stone arch bridge's short span, built by its own unchanged builder. path.py renders
+# stone arch bridge's short span, built by its own unchanged builder in grid mode. path.py renders
 # every view; sheet tiles go to out/_path/. Sizes other than the widths are estimates.
 [[module]]
 id = "path"
 title = "Path"
-summary = "A 5-wide path in the stone arch bridge's stone: a 3-wide walk (polished andesite kerbs, stone-brick centre, as the bridge deck) between two flush polished diorite edge rows, no curb and no fences, with the bridge's bank-end lantern posts on the edge rows wherever the path crosses an in-game x or z ending in 0. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the stone arch bridge's 5-wide deck row for row, level with it. Stage 1 dirt and stage 2 cobblestone on the same cells."
+summary = "A 5-wide path in the stone arch bridge's stone, matched to the bridge on the world grid with the castle wall's parapet: a 3-wide walk (polished andesite kerbs, stone-brick centre, as the bridge deck) between two flush stone-brick edge rows (the deck's face rows), no curb and no railing, with the bridge's lantern posts (three stone bricks, a stone-brick wall, a lantern) in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the stone arch bridge's 5-wide deck row for row, level with it. Stage 1 dirt and stage 2 cobblestone on the same cells."
 scene = "path/path.py"
 outputs = [
   { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the stone arch bridge" },
-  { glob = "out/path_finished_plan.png", caption = "From above, with in-game x and z rulers: 5 wide everywhere, posts on the edge rows" },
-  { glob = "out/path_section.png", caption = "Cross-sections: the path beside the bridge deck, the same five rows, all flush", kind = "section" },
-  { glob = "out/path_bridge_head.png", caption = "Bridge head: the path's edge rows run into the stone arch deck's edge rows at its end posts, the walk onto the deck walk" },
+  { glob = "out/path_finished_plan.png", caption = "From above, with in-game x and z rulers: 5 wide everywhere, lantern pairs on the edge rows on the 0-lines" },
+  { glob = "out/path_section.png", caption = "Cross-sections: the path at a lantern pair beside the bridge deck at its lantern posts, the same five rows and the same post", kind = "section" },
+  { glob = "out/path_bridge_head.png", caption = "Bridge head: the path's edge rows run into the stone arch deck's face rows at its bank-end posts, the walk onto the deck walk, lantern posts on every 0-line on the bridge and the path" },
   { glob = "out/path_landing.png", caption = "The landing: the 4-wide gate stairs land on a 7 x 5 pad and leave as the 5-wide path" },
   { glob = "out/path_crossing.png", caption = "The 4-way crossing: the walks carry through, posts on the edge rows' inner corners" },
   { glob = "out/path_tee.png", caption = "The T junction: posts on the branch mouth's corners and on the far edge row" },
   { glob = "out/path_slope_stages.png", caption = "The climb cut along the centre line in each stage: whole steps, then slab half steps", kind = "section" },
   { glob = "out/path_curve_layout.png", caption = "How a curve is laid: centreline (yellow), walk (white), edge rows (red)", kind = "plan" },
   { glob = "out/path_compare.png", caption = "The three stages side by side on the same cells" },
-  { glob = "out/path_edge_options.png", caption = "The edge row at the bridge head in three of the stone arch bridge's stones: polished diorite (default), stone bricks, deepslate bricks" },
+  { glob = "out/path_edge_options.png", caption = "The edge row at the bridge head in three of the stone arch bridge's stones: stone bricks (default), polished diorite, deepslate bricks" },
 ]
 exports = [
   "out/path_3d/path_finished.litematic",

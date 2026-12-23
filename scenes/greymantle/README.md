@@ -169,8 +169,9 @@ files (where it has them) in its own frame:
   long span; deck, parapet and terrain options are its variants.
 - **Path** (`path/`, a proposal): a 5-wide path in the stone arch bridge's
   materials, a 3-wide walk (polished andesite kerbs, stone-brick centre, as
-  the bridge deck) between two flush polished diorite edge rows: no curb, no
-  fences. Lantern posts (the bridge's bank-end posts) stand on the edge rows where
+  the bridge deck) between two flush stone-brick edge rows (the deck's face
+  rows): no curb, no railing. The bridge's lantern posts (as on the world
+  grid with the castle wall's parapet) stand in pairs on the edge rows where
   the path crosses an in-game x or z ending in 0. Laid from centreline
   waypoints, the same cells in three stages (dirt, cobblestone, finished);
   with curves, a crossing, a T junction, slopes, a landing at the foot of the
