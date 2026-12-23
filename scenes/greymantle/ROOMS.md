@@ -76,7 +76,7 @@ between two corner towers, keeping their door lanes clear.
 ## Room programmes
 
 ### Tower layouts (from interiors.py)
-- **Tall**: newel stair in the back-right corner (`ix` 3..5, `iz` 5..7, newel (4, 6)); chimney breast (5, 3..4) on the +x wall, hearth cells (4, 3..4); guard rails (2, 6..7); windows at `iz` 2 and 5 on the side walls and `ix` 1 and 4 front and back (floor +1..+2). Turret closets (fl, fr, bl) on the +18 storey, reached by steps at (0, 0), (5, 0), (0, 7).
+- **Tall**: newel stair in the back-right corner (`ix` 3..5, `iz` 5..7, newel (4, 6)); the ward's tall tower house module has this stair too (`buildings/tall_tower_house.json` `stair`, INTERIORS.md); chimney breast (5, 3..4) on the +x wall, hearth cells (4, 3..4); guard rails (2, 6..7); windows at `iz` 2 and 5 on the side walls and `ix` 1 and 4 front and back (floor +1..+2). Turret closets (fl, fr, bl) on the +18 storey, reached by steps at (0, 0), (5, 0), (0, 7).
 - **Short**: newel stair in the front-left corner (`ix` 0..2, `iz` 0..2, newel (1, 1)), clear of the breast; chimney breast (5, 2..3), hearth cells (4, 2..3); windows at 1 and 4 on every wall. +6: landing (2, 2), exits (3, 2) and (2, 3); rails (0..1, 3) and (3, 0). +12: landing (0, 2), exit (0, 3); rails (3, 0..2) and (2, 3). Turret closets (fr, bl only) on the +12 storey, steps at (5, 0) and (0, 5).
 
 ### Derek's bedroom (tall tower, +12)

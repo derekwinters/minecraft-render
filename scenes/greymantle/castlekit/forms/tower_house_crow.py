@@ -13,6 +13,14 @@ steep crow-stepped roof along `axis` with garret windows in the gables that
 do not carry the chimney; the chimney stack over the breast in the +x wall
 (with the style's chimney fire, a lit campfire in its flue: parts.chimney_fire).
 
+Optional `stair` measurement (null: none): a newel stair from the ground
+floor through every slab to the garret (parts.newel_stair, the validated
+interiors.py stair): {cycle, newel, start, landings} in interior cells (ix,
+iz from the front-left inside corner). It only cuts the slab opening and
+places the post, treads and guard rails (roles stair_newel, stair_tread,
+rail, timber_fence); walls, windows, floors and roof are untouched. The
+result's `stair` gives the path in the ward frame for interiors.check_stair.
+
 Frame: the plot's own (x, z from the plot's -x / -z corner), y 0 = the
 walking level; the tower's corner sits at `offset`."""
 from .. import parts as P
@@ -97,7 +105,11 @@ def build(c, m, p):
     cx = x1 - 1
     fire = P.chimney_stack(c, [(cx, cz) for cz in chim_z], top + 1, ridge + 1,
                            P.chimney_opts(p, m))
+    stair = None
+    if m.get('stair'):
+        stair = _stair(c, m['stair'], x0, x1, z0, z1, g, top, n, p, m['turrets'])
     return dict(
+        stair=stair,
         footprint=footprint(m, p), at=(x0 + W / 2, top - 4, z0), top=top, ridge=ridge,
         box=(x0, x1, z0, z1), g=g, door=door_pt, chimney=(cx, chim_z[0], chim_z[-1]),
         side_z=side_z, fires=[fire] if fire else [],
@@ -108,3 +120,28 @@ def build(c, m, p):
                  ('Chimney stack, +x wall', (cx + 0.5, ridge + 1.5, chim_z[0]), 'right'),
                  ('Crow-stepped slate roof', (x0 + W / 2, ridge - 3, z0 + D / 2), 'left'),
                  ('Stone body + cobble base', (x1 - 1.5, g + 3.5, z0), 'right')])
+
+
+def _stair(c, st, x0, x1, z0, z1, g, top, n, p, turrets):
+    """The newel stair (parts.newel_stair) in the shell; returns it in the
+    ward frame: path [((x, z), walking y, kind)], floors (walking y, ground
+    first, the garret last), the interior cells, the newel cell, and `solid`:
+    the cells that run solid through a slab (the newel, and the turrets'
+    inner corner columns, which stand on the garret slab's rows)."""
+    def cell(q):
+        return (x0 + 1 + q[0], z0 + 1 + q[1])
+    floors = [g + p.floor_level(k) for k in range(n + 1)]
+    interior = [(x, z) for x in range(x0 + 1, x1) for z in range(z0 + 1, z1)]
+    newel = cell(st['newel'])
+    path = P.newel_stair(c, [cell(q) for q in st['cycle']], newel, st['start'],
+                         st['landings'], floors, (g, top), interior, storey=p.storey)
+
+    def ward(q):
+        X, _, Z = c.pos(q[0], 0, q[1])
+        return (X, Z)
+    oy = c.pos(0, 0, 0)[1]
+    inner = {'fl': (x0 + 1, z0 + 1), 'fr': (x1 - 1, z0 + 1),
+             'bl': (x0 + 1, z1 - 1), 'br': (x1 - 1, z1 - 1)}
+    return dict(path=[(ward(q), s + oy, kind) for q, s, kind in path],
+                floors=[F + oy for F in floors], interior={ward(q) for q in interior},
+                newel=ward(newel), solid={ward(newel)} | {ward(inner[t]) for t in turrets})

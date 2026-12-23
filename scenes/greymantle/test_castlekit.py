@@ -55,7 +55,43 @@ class TestLayers(unittest.TestCase):
         self._identical('ring', 8132, 5900, 1112, 257, 610, 18355)
 
     def test_tower_houses_identical_to_kit(self):
-        self._identical('tower_house', 1703, 20058, 1144, 1145)
+        # tall: kit.tower_house(TALL) plus interiors.py's newel stair (check_identity.kit_tall)
+        self._identical('tower_house', 1727, 20082, 1144, 1145)
+
+    def test_tall_tower_house_stair(self):
+        """The tall tower house's newel stair, as built in the ward (pads under it): every
+        rise 0 or 1, 2+ clear rows over every tread and landing, every landing opens onto
+        its floor, each slab 2 solid blocks outside the 3-cell opening (interiors.check_stair);
+        and nothing outside the stair, its opening and rails differs from the shell
+        without it. The short tower house has no stair."""
+        import interiors as I
+        from check_identity import spec_alone
+        w, own, infos, _ = Ward('v10_ward').build(ids=['tall'], pads=True)
+        st = infos['tall']['stair']
+        lines = I.check_stair(w, st['path'], st['floors'], st['floors'][1:], st['interior'],
+                              st['solid'], 'tall tower house in the ward')
+        self.assertEqual(lines[-1], 'RESULT: PASS')
+        self.assertEqual(len(st['path']), 28)                       # 4 storeys up to the garret
+        self.assertEqual(st['floors'], [9, 15, 21, 27, 33])         # ground .. garret walking y
+        rises = {b[1] - a[1] for a, b in zip(st['path'], st['path'][1:])}
+        self.assertEqual(rises, {0, 1})
+        self.assertEqual([k for _, _, k in st['path']].count('step'), 20)
+        for F in st['floors'][1:]:                                  # a 3-cell opening per slab
+            opening = [q for q in st['interior'] if q not in st['solid'] and
+                       not all(I.solid_full(w, (q[0], y, q[1])) for y in (F - 2, F - 1))]
+            self.assertEqual(len(opening), 3, F)
+        on, off = (spec_alone('tall_tower_house', (0, 0, 0), **kw) for kw in ({}, {'stair': None}))
+        diff = {p for p in set(on.blocks) | set(off.blocks)
+                if (on.blocks.get(p) and (on.blocks[p].name, on.blocks[p].props)) !=
+                (off.blocks.get(p) and (off.blocks[p].name, off.blocks[p].props))}
+        x0, z0 = 4, 3                                               # the form's offset (style default)
+        cols = {(p[0] - x0 - 1, p[2] - z0 - 1) for p in diff}       # interior (ix, iz)
+        self.assertTrue(cols <= {(ix, iz) for ix in range(2, 6) for iz in range(4, 8)}, cols)
+        self.assertEqual({on.blocks[p].name for p in diff if p in on.blocks},
+                         {'polished_andesite', 'polished_andesite_stairs', 'stone_brick_wall',
+                          'spruce_fence'})
+        short = spec_alone('short_tower_house', (0, 0, 0))
+        self.assertFalse([b for b in short.blocks.values() if b.name == 'polished_andesite_stairs'])
 
     def test_hall_identical_to_kit(self):
         self._identical('hall', 866)
@@ -67,7 +103,7 @@ class TestLayers(unittest.TestCase):
         self._identical('plots', 280, 27, 30, 26)
 
     def test_ward_identical_to_vision(self):
-        self._identical('ward', 1703, 789, 1995, 548, 2178, 280, 68, 25026)   # less the open plots the armory and the lava house replace
+        self._identical('ward', 1727, 789, 1995, 548, 2178, 280, 68, 25050)   # less the open plots the armory and the lava house replace
 
     def test_module_export_unchanged(self):
         import contextlib

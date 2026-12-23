@@ -436,6 +436,7 @@ to g.
 | Chimney | breast inside the +x wall (x = 11) at z 7..8. The stack at x 10, z 7..8 rises through the roof from y 24 to 33, with a stone-brick slab cap at 34 |
 | Roof | steep crow-stepped slate gable, ridge along z (gables front and back), from y 24, ridge row y 31 |
 | Banners | front, x 7..8, hung at y 20 |
+| Stair (ward module only) | newel stair (INTERIORS.md): post x 9, z 10, y 0..23 (stone-brick wall cap at 24); treads on the ring x 8..10, z 9..11; foot at x 8, z 11; landings +6 (8, 9), +12 (10, 9) (9, 9), +18 (10, 10) (10, 9) (9, 9), garret (10, 10); a 3-cell opening in every floor; guard rails. `kit.tower_house` itself has none |
 
 ### Short tower house (`kit.SHORT`, `kit.tower_house`)
 

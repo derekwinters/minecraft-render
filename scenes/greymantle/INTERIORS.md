@@ -47,6 +47,20 @@ breast and the newel post run through the slabs.
 
 ## Newel stair
 
+The ward's tall tower house (`buildings/tall_tower_house.json`, castlekit
+form `crow_stepped`) carries this stair since Dec 2026: its `stair`
+measurement (cycle, newel, start, landings as below) drives
+`parts.newel_stair` in `castlekit/parts.py`, where the stair helpers
+(`stair_path`, `cut_stair`, `stair_rail_cells`, `stair_rails`) now live;
+`interiors.py` wraps them for its World-based scenes (its renders are
+unchanged, block for block). On the ward module the stair goes into the
+shell as built: the post starts on the ground floor (the shell has no
+ground slab: the plot's pad is the floor), the floors keep the shell's stone
+bricks, there is no chimney breast inside (only the stack over the garret),
+and rails go only into empty cells. Renders and the check:
+`tall_tower_house_stair.py` (`out/tall_tower_house_*.png`); test:
+`test_castlekit.py` `test_tall_tower_house_stair`.
+
 - 3 x 3, newel post in the middle, 8 ring cells; 5 treads of rise 1 per
   storey, the 6th rise lands on the next floor. Treads are polished
   andesite stairs and the post is polished andesite, so the stair reads

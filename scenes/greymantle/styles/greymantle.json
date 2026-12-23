@@ -61,9 +61,11 @@
     "vault_floor_line": "polished_diorite",
     "vault_slab": "stone_bricks",
     "vault_stairs": "polished_diorite_stairs",
-    "vault_button": "stone_button"
+    "vault_button": "stone_button",
+    "stair_newel": "polished_andesite",
+    "stair_tread": "polished_andesite_stairs"
   },
-  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door",
+  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door; stair_newel / stair_tread: the tower house newel stair's post and treads, polished andesite so the stair reads apart from the stone-brick walls in plans (interiors.py MAT, ESTIMATE)",
 
   "accent_families": {
     "diorite": {"full": "polished_diorite", "stairs": "polished_diorite_stairs",
@@ -192,7 +194,8 @@
           "turret_h": {"value": 6, "source": "ESTIMATE", "note": "turret walls, rows from wall head - 3"},
           "crown_rows": {"value": 2, "source": "agreed", "note": "crown = top 2 wall rows = the garret floor slab"},
           "quoin_rows": {"value": 3, "source": "ESTIMATE", "note": "rows per quoin stone: half a storey"},
-          "chimney_w": {"value": 2, "source": "agreed", "note": "stack 1 x 2 over the breast in the +x wall"}
+          "chimney_w": {"value": 2, "source": "agreed", "note": "stack 1 x 2 over the breast in the +x wall"},
+          "stair": {"value": null, "source": "CODE", "note": "newel stair between the floors (parts.newel_stair), or null for none: {cycle, newel, start, landings} in interior cells (ix, iz from the front-left inside corner); buildings/tall_tower_house.json sets one"}
         }
       }
     },

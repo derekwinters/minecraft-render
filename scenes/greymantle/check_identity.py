@@ -203,6 +203,22 @@ def spec_alone(name, origin, colourway=None, **over):
     return w
 
 
+def kit_tall(w, x, z, g):
+    """The tall tower house's reference: kit.tower_house(TALL) as vision.build
+    draws it at plot corner (x, z), plus interiors.py's validated newel stair
+    (post from the ground floor up, treads, slab openings, guard rails), the
+    one addition the ward module makes (buildings/tall_tower_house.json
+    'stair'). The kit shell has no inside chimney breast, so no breast cells."""
+    import interiors as I
+    import kit as K
+    import vision as V
+    info = K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL, door='-z')
+    t = I.T(x + K.TOWER_OFF[0], z + K.TOWER_OFF[1], g, 'tall')
+    t.breast = []
+    I.rails(w, t, I.stair(w, t, newel_lo=g))
+    return info
+
+
 def _tower_house():
     import gatehouse_export as GE
     import kit as K
@@ -210,13 +226,13 @@ def _tower_house():
     x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
 
     def tall(w, g, ctx=None):
-        return K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL, door='-z')
+        return kit_tall(w, x, z, g)
     w0 = World()
     tall(w0, V.PAD_G)
     K.weather(w0)
     ward = Ward(WARD)
     w1, own, _, _ = ward.build(ids=['tall'])
-    sels = [('tall tower house alone (kit.tower_house)', w0, sub(w1, own['tall']), True)]
+    sels = [('tall tower house alone (kit.tower_house + interiors stair)', w0, sub(w1, own['tall']), True)]
     w2, k2 = old_ward([('tall', tall)])
     w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['tall'])
     sels += ward_sels(w2, k2, w3, k3, ['tall'], 'ward: pads + ring + tall + lanes')
@@ -250,8 +266,7 @@ def vision_modules():
     import kit as K
     import vision as V
     x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
-    mods = [('tall', lambda w, g, ctx: K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL,
-                                                       door='-z')),
+    mods = [('tall', lambda w, g, ctx: kit_tall(w, x, z, g)),
             ('kitchen', lambda w, g, ctx: V.kitchen_module(w, g)),
             ('enchant', lambda w, g, ctx: V.enchant_module(w, g)),
             ('stable', lambda w, g, ctx: V.stable_module(w, g)),

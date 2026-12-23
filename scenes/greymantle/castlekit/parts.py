@@ -345,6 +345,124 @@ def check_stair(c, treads, facing, headroom=3, step=None, landings=None):
     return len(treads)
 
 
+# ---------------------------------------------------------------- newel stair
+# A stair that winds round a newel post on a cycle of cells, one storey per
+# lap or less: interiors.py's validated tower-house stair (INTERIORS.md
+# "Newel stair"), moved here so the castlekit forms and the interiors
+# fit-outs share one implementation. Cells are (x, z) in the canvas frame; a
+# path is [((x, z), walking y, kind)], kind 'land<k>' (a landing on floor k)
+# or 'step' (a tread, its block one row under the walking y).
+STAIR_NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def stair_nb(cell):
+    """The 4 cells beside `cell`."""
+    return [(cell[0] + dx, cell[1] + dz) for dx, dz in STAIR_NB4]
+
+
+def step_dir(a, b):
+    """Facing from cell a to the next cell b ('+x', '-x', '+z', '-z')."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    return {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(dx, dz)]
+
+
+def stair_path(cycle, start, landings, floors, steps):
+    """[(cell, walking y, kind)] along a cycle of cells. Storey k:
+    landings[k] cells at floors[k], then `steps` treads rising 1 each; the
+    next rise lands on floors[k + 1]. kind: 'land<k>' or 'step'."""
+    out, i, n = [], start, len(cycle)
+    for k, ln in enumerate(landings):
+        F = floors[k]
+        for _ in range(ln):
+            out.append((cycle[i % n], F, f'land{k}'))
+            i += 1
+        for j in range(1, steps + 1):
+            out.append((cycle[i % n], F + j, 'step'))
+            i += 1
+    out.append((cycle[i % n], floors[len(landings)], f'land{len(landings)}'))
+    return out
+
+
+def cut_stair(c, path, floors, tread):
+    """Treads (role `tread`, facing up the stair), a 2-block headroom cut
+    over every walking cell, and a tidy opening: where the cut took only one
+    layer of a slab, take the other too (unless it carries a tread), so a
+    floor is 2 thick or open."""
+    for (cell, s, kind), nxt in zip(path, path[1:] + [None]):
+        if kind == 'step':
+            c.put(cell[0], s - 1, cell[1], tread, facing=step_dir(cell, nxt[0]))
+    for (cell, s, kind) in path:
+        for y in (s, s + 1):
+            if c.get(cell[0], y, cell[1]) is not None and not c.is_role(cell[0], y, cell[1], tread):
+                c.remove(cell[0], y, cell[1])
+    support = {(cell, s - 1) for (cell, s, kind) in path}
+    cells_ = {cell for cell, _, _ in path}
+    for F in floors[1:]:
+        for cell in cells_:
+            have = [y for y in (F - 2, F - 1) if c.get(cell[0], y, cell[1]) is not None]
+            if len(have) == 1 and (cell, have[0]) not in support:
+                if not c.is_role(cell[0], have[0], cell[1], tread):
+                    c.remove(cell[0], have[0], cell[1])
+
+
+def stair_holes(c, path, F):
+    """Stair cells with no floor block under the walking level F."""
+    return {cell for cell, _, _ in path if c.get(cell[0], F - 1, cell[1]) is None}
+
+
+def stair_landing(path, k):
+    """The landing cells on floor k."""
+    return [cell for (cell, s, kind) in path if kind == f'land{k}']
+
+
+def stair_rail_cells(c, path, k, F, room, storey, openings=True):
+    """Room cells that need a guard rail on floor k: next to an opening
+    (unless openings is False: the ground floor, whose ground may not be
+    drawn) or to a tread 2+ above the floor, except the way off the landing."""
+    land = stair_landing(path, k)
+    exits = {e for cell in land for e in stair_nb(cell)}
+    danger = (stair_holes(c, path, F) if openings else set()) | {cell for (cell, s, kind) in path
+                                        if kind == 'step' and F + 2 <= s < F + storey}
+    return [e for e in room if e not in exits and e not in land and
+            any(n in danger for n in stair_nb(e))]
+
+
+def stair_rails(c, path, floors, interior, solid, storey, ground='rail', upper='timber_fence'):
+    """Guard rails round the stair on every floor (`ground` on floor 0,
+    `upper` above), only in empty cells. On the floors below the top the
+    whole stair cycle is kept clear; on the top floor only its opening."""
+    cyc = {cell for cell, _, _ in path}
+    n = len(floors) - 1
+    for k, F in enumerate(floors):
+        skip = solid | (cyc if k < n else stair_holes(c, path, F))
+        room = [cell for cell in interior if cell not in skip]
+        for (x, z) in stair_rail_cells(c, path, k, F, room, storey, openings=k > 0):
+            if c.get(x, F, z) is None:
+                c.put(x, F, z, ground if k == 0 else upper)
+
+
+def newel_stair(c, cycle, newel, start, landings, floors, newel_y, interior, solid=(),
+                storey=6, tread='stair_tread', post='stair_newel', post_cap='rail',
+                rail_ground='rail', rail='timber_fence'):
+    """A newel stair: the `post` column at cell `newel` from newel_y[0] to
+    newel_y[1] (capped with `post_cap` one row up), treads on `cycle` from
+    index `start` (storey - 1 treads per storey, landings[k] landing cells on
+    floor k, floors = walking levels ground first, the last one the top
+    landing), the slab opening and guard rails (stair_rails). interior: the
+    room's (x, z) cells; solid: cells that rails must keep off. Returns the
+    path (stair_path)."""
+    cycle = [tuple(cell) for cell in cycle]
+    path = stair_path(cycle, start, landings, floors, storey - 1)
+    nx, nz = newel
+    c.fill(nx, newel_y[0], nz, nx, newel_y[1], nz, post)
+    if post_cap:
+        c.put(nx, newel_y[1] + 1, nz, post_cap)
+    cut_stair(c, path, floors, tread)
+    stair_rails(c, path, floors, list(interior), set(solid) | {(nx, nz)}, storey,
+                rail_ground, rail)
+    return path
+
+
 # ---------------------------------------------------------------- roofs (profiles)
 def gable_profile(c, x0, x1, za, zb, zr, yr, stairs='roof_stairs', cap='roof'):
     """Low gable along x over x0..x1: one row per z from za to zb, the ridge

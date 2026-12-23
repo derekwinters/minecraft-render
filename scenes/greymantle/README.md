@@ -73,6 +73,17 @@ beside the gate court, and its gate is in that east fence. The hay door is in th
 gable and the trough is against the front curtain. Before, the range stood at the east end
 by the gate court and the paddock gate opened onto the south lane.
 
+The tall tower house (Dec 2026, Derek: "the tower has no stairs. Add stairs that fit within
+the tall tower house as it is designed today"): the shell had 2-block floors on every storey
+but no way between them. It now has the newel stair worked out in `interiors.py` /
+`INTERIORS.md`: a 3 x 3 newel stair in the south-east inside corner (the corner with no
+turret), polished andesite post and treads, 5 treads per storey from the ground floor to the
+garret, a 3-cell opening in each floor and guard rails. Walls, windows, door, turrets, roof,
+floor heights and footprint are unchanged. It is the `stair` measurement of
+`buildings/tall_tower_house.json` (`parts.newel_stair`); `tall_tower_house_stair.py` draws it
+(cutaways, sections, a plan of every floor) and checks it. In world coordinates the post is the
+column X 2681, Z -182 (Y 93..116) and the stair foot is X 2680, Z -181 on the ground floor (Y 93).
+
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).
 
