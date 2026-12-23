@@ -30,7 +30,9 @@ as first built; ward 1 (wards/v10_ward.json) builds 'buttressed' (USER,
 Dec 2026: Derek's choice); the others are PROPOSALS. 'buttressed_wallrail'
 (Derek's idea, Dec 2026) is ward 1's wall with the merlons and diorite slab
 coping replaced by a continuous stone-brick wall rail, a stone-brick block
-post on every world X (Z on the sides) ending in 5 and a lantern post on
+post (one stone block in the rail line, no cap: Derek, "the posts on 5
+should only be one block not two") on every world X (Z on the sides)
+ending in 5 and a lantern post on
 every one ending in 0: the block post's stone-brick body with two
 stone-brick walls and a lantern on it (Derek: "the post the same height as
 the intermediate post and use 2 fences"); its buttresses stand under the
@@ -166,8 +168,8 @@ def parapet_top(wd, variant, w, infos, spec, st):
         free = [x for x in range(x0, x1 + 1) if x not in lit and x not in blk]
         labs.append(H.L('Stone-brick wall rail, no merlons', (free[2] + 0.5, walk + 1.5, rz0 - 0.5), 'right'))
         b, l = blk[len(blk) // 2], lit[-1]            # one of each; the note lists them all
-        labs.append(H.L(f'Block post on X {X(b)} (every 5): stone bricks, slab cap',
-                        (b + 0.5, walk + 2.25, rz0 - 0.5), 'right'))
+        labs.append(H.L(f'Block post on X {X(b)} (every 5): one stone block',
+                        (b + 0.5, walk + 1.5, rz0 - 0.5), 'right'))
         labs.append(H.L(f'Lantern post on X {X(l)} (every 10): two wall blocks on a block post',
                         (l + 0.5, walk + LANTERN_TOP + 0.4, rz0 - 0.5), 'left'))
         bl = lit[len(lit) // 2]                       # a buttress under a lantern post

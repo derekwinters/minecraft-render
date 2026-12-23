@@ -80,9 +80,10 @@ WALL_RAIL = 'rail'          # USER (Derek: "stone walls instead of diorite slabs
 BLOCK_POST_GRID = 5         # USER (Derek: "keep blocks for main posts. Maybe do blocks every 5"):
                             # block posts on world coordinates ending in 0 or 5
 BLOCK_POST_UP = 1           # ESTIMATE: a block post is stone bricks from the parapet row to walk + 1
-                            # (level with the rail, a solid pier in it) ...
-BLOCK_POST_CAP = 'trim_slab'  # ESTIMATE: ... capped by a stone brick slab at walk + 2, so it stands
-                            # half a block above the rail
+                            # (level with the rail, one solid block in the rail line) ...
+BLOCK_POST_CAP = None       # USER (Derek: "the posts on 5 should only be one block not two"): ... with
+                            # nothing on top (the last round's stone brick slab cap at walk + 2 is
+                            # gone); a role here caps it again at walk + 2
 POST_GRID = 10              # USER (Derek's earlier "posts every 10", not restated in his newer note):
                             # lantern posts on world coordinates ending in 0 (a subset of the 5s)
 POST_BODY = 'wall'          # ESTIMATE (as the stone arch bridge's 'stone' grid post): stone bricks
@@ -281,7 +282,8 @@ def _wall_rail(c, m, p, us, o, d):
     parapet, else 0): above the parapet row (walk) the merlons and coping on
     the parapet plane(s) are cleared and a `rail` wall stands at walk + 1 on
     plane d; block posts on world coordinates that are multiples of
-    o['block_grid'], lantern posts on multiples of o['grid']."""
+    o['block_grid'] (stone bricks to walk + block_up, an optional cap above),
+    lantern posts on multiples of o['grid']."""
     walk = p.wall_walk
     along = along_run(m, us)
     acc = []
@@ -296,7 +298,8 @@ def _wall_rail(c, m, p, us, o, d):
     for u in blocks:
         for y in range(walk, walk + o['block_up'] + 1):
             c.put(u, y, d, o['post'])
-        c.put(u, walk + o['block_up'] + 1, d, o['cap'])
+        if o['cap']:
+            c.put(u, walk + o['block_up'] + 1, d, o['cap'])
     top = walk + o['body_up']
     n = o['top_n']
     for u in lit:
@@ -313,8 +316,9 @@ def _wall_rail(c, m, p, us, o, d):
         acc.append(('Stone-brick wall rail, no merlons', (u + 0.5, walk + 1.5, d + 0.5), 'left'))
     if bs:
         u = bs[len(bs) // 2]
-        acc.append((f'Block post every {o["block_grid"]} (coordinate {along[u]}): '
-                    'stone bricks, slab cap', (u + 0.5, walk + o['block_up'] + 1.25, d + 0.5),
+        what = 'stone bricks, slab cap' if o['cap'] else 'one stone block'
+        acc.append((f'Block post every {o["block_grid"]} (coordinate {along[u]}): {what}',
+                    (u + 0.5, walk + o['block_up'] + (1.25 if o['cap'] else 0.5), d + 0.5),
                     'right'))
     first = [u for u in lit if u in s0]
     if first:

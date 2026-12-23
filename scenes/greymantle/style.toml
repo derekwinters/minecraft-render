@@ -95,11 +95,11 @@ exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/cur
 [[module.variants]]
 id = "buttressed-wallrail"
 title = "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns (proposal)"
-summary = "Derek's idea (Dec 2026), not built in ward 1: the ward 1 wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a stone-brick block post (slab cap) on every world X (Z on the sides) ending in 5 and a lantern post (the block post's stone-brick body, two stone-brick walls, a lantern) on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8; Derek chose that alignment, Dec 2026) and each joined to its post by a full block where the corbel stair was."
+summary = "Derek's idea (Dec 2026), not built in ward 1: the ward 1 wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a block post (one stone brick in the rail line, no cap) on every world X (Z on the sides) ending in 5 and a lantern post (the block post's stone-brick body, two stone-brick walls, a lantern) on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8; Derek chose that alignment, Dec 2026) and each joined to its post by a full block where the corbel stair was."
 outputs = [
-  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts on X 2645, 2655, 2665, lantern posts (two wall blocks on a block post) on X 2650, 2660, 2670, each joined to the buttress under it" },
+  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts (one stone block each) on X 2645, 2655, 2665, lantern posts (two wall blocks on a block post) on X 2650, 2660, 2670, each joined to the buttress under it" },
   { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section at world X 2660, through a lantern post and the buttress under it: one continuous column, the corbel a full block" },
-  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 now (merlons, diorite slab coping) above, the stone wall rail with block posts every 5 and lantern posts on two walls every 10, joined to the buttresses under them, below" },
+  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 now (merlons, diorite slab coping) above, the stone wall rail with single-block posts every 5 and lantern posts on two walls every 10, joined to the buttresses under them, below" },
 ]
 exports = ["out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail.litematic", "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail_viewer.html"]
 

@@ -216,8 +216,9 @@ class TestLayers(unittest.TestCase):
 
     def test_curtain_wall_rail(self):
         # buttressed_wallrail: no diorite slab and no merlon left on the outer
-        # parapet, a stone-brick wall rail on it, a block post on every curtain
-        # column whose world coordinate along the run ends in 5, a lantern post
+        # parapet, a stone-brick wall rail on it, a block post (one stone block
+        # in the rail line, nothing on it) on every curtain column whose world
+        # coordinate along the run ends in 5, a lantern post
         # (the same stone-brick body, two walls, a lantern) on every one ending
         # in 0, the buttresses on the lantern columns (not the first column of a
         # run, at a tower's skirt) instead of every 8, each joined to its post
@@ -254,8 +255,7 @@ class TestLayers(unittest.TestCase):
                                        3: 'stone_brick_wall', 4: 'lantern'}, (X, Z))
             elif a % 5 == 0:
                 blk += 1
-                self.assertEqual(col, {0: 'stone_bricks', 1: 'stone_bricks',
-                                       2: 'stone_brick_slab'}, (X, Z))
+                self.assertEqual(col, {0: 'stone_bricks', 1: 'stone_bricks'}, (X, Z))
             else:                                    # rail: no merlon, nothing above it
                 self.assertEqual(col.get(1), 'stone_brick_wall', (X, Z))
                 self.assertEqual(set(col), {0, 1}, (X, Z))
