@@ -971,22 +971,24 @@ whole plot, stated by the user) is an ESTIMATE (see
 
 ### Tavern (`scenes/greymantle/tavern/`)
 
-Not part of the castle. A proposal for a drinking and lodging house on flat
-ground, greymantle style (castlekit roles, Canvas and parts). Every size is an
-ESTIMATE (see `scenes/greymantle/tavern/README.md` and the tagged constants in
+Not part of the castle. A proposal for a drinking and lodging house on **one
+16 x 16 plot** (everything above grade on the usable 12 x 12 inside the 2-block
+gravel lane, a small lawn left; USER), greymantle style (castlekit roles,
+Canvas and parts). Every size apart from the plot rules is an ESTIMATE (see
+`scenes/greymantle/tavern/README.md` and the tagged constants in
 `tavern_kit.py`).
 
 | Item | Value |
 |---|---|
-| Site | flat grass y 63 (walking level y 64, a parameter), x -7..23, z -10..17 |
-| Stone storey | 17 x 11 (x 0..16, z 0..10), y 64..68: cobblestone plinth, stone bricks, diorite band y 68; spruce floor y 63; front door x 5, kitchen door x 13 |
-| Cellar | under the whole stone storey, walking y 59 (smooth stone y 58), 4 clear rows; barrel racks 2 high with slab shelves round the walls and down the middle, chests |
-| Taproom and bar | three tables with benches and candles, hearth (campfire) in the west wall with a mantel; stripped-spruce counter x 11, z 1..6 with stools; back bar of barrels, brewing stands and a cauldron; kitchen at the back |
-| Upper storey | jettied 1 out front and back (z -1..11) on dark-oak corbels, y 70..73: dark-oak frame, calcite infill; corridor z 5..6, five guest rooms (A, B, C at the front, D, E at the back) each with a bed, chest and candle; stair hall at the back-west |
-| Roof and chimney | 45-degree deepslate-tile gable, ridge along x y 81, eaves at the plate y 74; stone chimney outside the west wall to y 82, campfire on top y 83 |
-| Stairs | one strip z 8..9: 6 spruce treads up (x 8..3) to the landing x 2 at y 70; 4 stone-brick treads down from the same landing cell (x 3..6) to the cellar under the up flight; 3 clear rows over every tread |
-| Entrance | lantern hung under the jetty over the door, spruce hanging sign on a fence arm (x 7), lantern posts at the path |
-| Files | renders `out/tavern_*.png`, `tavern.litematic`, `tavern.nbt`, `tavern_viewer.html`, 8365 blocks incl. the ground |
+| Site | one plot x 0..15, z 0..15 (plot frame), pad y 92 (walking level y 93): grass on the usable x, z 2..13, gravel lane in the border; 50 of the 144 usable cells open lawn (front lawn z 2..4 with the path and lantern posts, 1-wide grass strips west, east and back) |
+| Stone storey | 10 x 8 (x 3..12, z 5..12), y 93..97: cobblestone plinth, stone bricks, diorite band y 97; spruce floor y 92; front door x 7 |
+| Cellar | under the stone storey only (not the lawn or lane), walking y 88 (smooth stone y 87), 4 clear rows; barrel racks 2 high with slab shelves round the walls and down the middle (36 barrels), chests |
+| Taproom and bar | two tables with benches and candles, hearth (campfire) in the west wall (z 9) with a mantel; stripped-spruce counter x 9, z 6..8 with two stools; back bar along the east wall (x 11): barrels, brewing stand, cauldron, smoker |
+| Upper storey | jettied 1 out at the front (z 4..12) on dark-oak corbels, back wall flush, y 99..102: dark-oak frame, calcite infill; three guest rooms A, B, C (2 x 4 each, z 5..8) with a bed, chest and candle, off a 1-wide corridor (z 10); the landing and stairwell along the back wall |
+| Roof and chimney | 45-degree deepslate-tile gable, ridge along x y 108, eaves at the plate y 103 (z 3 and 13), verges x 2 and 13; stone chimney outside the west wall (x 2) to y 109, campfire on top y 110 |
+| Stairs | one 1-wide strip z 11: 6 spruce treads up (x 10..5) to the landing x 4 at y 99; 4 stone-brick treads down from the same landing cell (x 5..8) to the cellar under the up flight; 3 clear rows over every tread |
+| Entrance | lantern hung under the jetty over the door, spruce hanging sign on a fence arm (x 8) over the path, lantern posts at the lane edge |
+| Files | renders `out/tavern_*.png`, `tavern.litematic`, `tavern.nbt`, `tavern_viewer.html`; plot frame, box 16 x 24 x 16, 1358 blocks incl. the pad and lane; paste corner = plot corner X, Y 87, plot corner Z |
 
 ### Apothecary (`scenes/greymantle/apothecary/`)
 
@@ -1104,6 +1106,34 @@ concept or are ESTIMATES, except the plot rules (see
 | Terraces and watch | terrace 1 (Y 102) at each end: hay-bale archery butts (west), the chimney (east); terrace 2 (Y 108); external stairs from 1 to 2 at each end; a ladder on the kit block's east face to the watch platform (Y 115) through a gap in its parapet |
 | Site | not chosen yet; 3D files in the plot frame, paste corner = the west plot's north-west corner X, Y 92, Z |
 | Files | renders `out/barracks_*.png`, `out/barracks/barracks.litematic`, `.nbt`, `_viewer.html`, placement note; 3451 blocks incl. the pad and lane (36 item frames and 6 armour stands placed by hand) |
+
+### Windmill (`scenes/greymantle/windmill/`)
+
+Not part of the castle ward. A proposal for a slender tower mill on a low
+storage base on **one whole 16 x 16 plot**, to stand beside the food farm,
+greymantle style (castlekit roles and Canvas, the light colourway). The
+mill stands in the middle of the usable 12 x 12 with open grass all round;
+only the sails sweep over the lane, at Y 108 and above. Every size is an
+ESTIMATE except the plot rules (see `scenes/greymantle/windmill/README.md`
+and the tagged constants in `windmill_kit.py`). The tower is the grange's
+tower windmill's width (an octagon 7 x 7) but twice as tall, with its own
+interior; redesigned after review from an 11-across drum that held the
+grain store, then (second review) the side granary folded into a low base
+round the tower's foot for more green space.
+
+| Item | Value |
+|---|---|
+| Frame | plot frame x 0..15, z 0..15 from the plot's north-west corner; gravel lane in the 2-block border, usable x 2..13, z 2..13; walking level Y 93 on the grass, the base's floor Y 94 a step up; 73 of the 144 usable cells open grass (71 built on) |
+| Base | octagon round x 7, z 7 (chamfer 2): x 3..11, z 3..11, one storey; floor Y 93, cobblestone walls Y 93..96, deepslate-tile roof ring: stairs on the wall Y 97 (full tiles on the chamfers), stairs round the tower's foot Y 98; front door (7, 3) and farm door (11, 7) with steps (7, 2) and (12, 7); windows (3, 7) and (7, 11) |
+| Base store (Y 94) | hay bales 2 high (4, 8), (4, 9), (5, 10), (6, 10); grain barrels 2 high (4, 5), (4, 6), (8, 10), (9, 10); meal sacks (10, 8), (10, 9); store barrels (5, 4), (6, 4); chests (8, 4), (9, 4), (10, 5), (10, 6); a sack on the hoist chain (6, 6); ladder A (7, 9) on a dark-oak post (7, 10) |
+| Tower | octagon round x 7, z 7 (chamfer 1) rising out of the base roof: x 4..10, z 4..10, stone brick Y 99..103, sloped course Y 104; x 5..9, z 5..9, stone brick Y 104..109, polished-andesite band Y 110, dark-oak curb Y 111; floors Y 98..99, 104..105, 110..111 |
+| Cap | dark-oak walls x 5..9, z 5..10, Y 112..114, corner posts, a pane each side; deepslate-tile gable roof along z, eaves Y 114, ridge slab Y 117, 1 over at the back |
+| Sails | windshaft Y 114 from the hub (7, 114, 3) to the cap's back wall; four spruce-log stocks 6 long, white-wool cloth 2 wide (z 4) behind a spruce-fence lattice (z 3), a pinwheel turning anticlockwise from the front; sweep x 1..13, Y 108..120 (lowest tip 15 above the ground, 10 above the base roof) |
+| Milling floor (Y 100) | one pair of millstones (smooth stone + slab runner) at (7, 6) under a hopper chute Y 102..105; meal barrel; upright shaft (7, 7) with spur wheel; grindstone; ladder B on a post |
+| Bin floor (Y 106) | the grain bin over the chute; ladder C |
+| Cap floor (Y 112) | brake wheel on the windshaft (z 9); wallower; the hoist head, its chain from the roof to the base |
+| Site | not chosen yet; 3D files in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z; farm door east (mirror for a farm to the west) |
+| Files | renders `out/windmill_*.png`, `out/windmill/windmill.litematic`, `.nbt`, `_viewer.html`, placement note; 1039 blocks incl. the pad and lane |
 
 ## Not in this round
 

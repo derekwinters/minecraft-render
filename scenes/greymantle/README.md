@@ -102,10 +102,12 @@ files (where it has them) in its own frame:
   reached by a 6-tread stair (`nether-portal/`, a proposal; every size but
   the vault's extent an estimate). Separate from the
   lava house's portal room variant.
-- **Tavern**: a drinking and lodging house: a stone ground storey with the
-  taproom, hearth and bar over a barrel cellar, and a jettied timber-and-plaster
-  upper storey of five guest rooms, under a steep gable roof with a stone
-  chimney (`tavern/`, a proposal; every size an estimate).
+- **Tavern**: a drinking and lodging house on **one 16 x 16 plot** (everything
+  above grade on the usable 12 x 12, a small front lawn and grass strips left
+  round it): a stone ground storey with the taproom, hearth and bar over a
+  barrel cellar, and a timber-and-plaster upper storey jettied over the front
+  with three guest rooms, under a steep gable roof with a stone chimney
+  (`tavern/`, a proposal; sizes estimates except the plot rules).
 - **Apothecary**: an oast house for brewing on **one 16 x 16 plot**
   (everything above grade on the usable 12 x 12, grass left round it): a
   round stone drying kiln 7 wide under a steep conical roof and a calcite cowl
@@ -140,6 +142,17 @@ files (where it has them) in its own frame:
   lever-locked iron door, its lid a crenellated watch platform; terraces with
   external stairs as the drill ground (`barracks/`, a proposal; sizes
   estimates except the plot rules).
+- **Windmill**: a slender tower mill on **one 16 x 16 plot**, to stand
+  beside the food farm, centred with open grass all round: a low
+  one-storey octagonal cobblestone base 9 across under a deepslate-tile
+  roof ring holds the store (hay, grain barrels, chests), the front door
+  and the farm door; out of it rises an octagonal stone-brick tower 7
+  across stepping in to 5 (milling and bin storeys, dark-oak curb), 25
+  tall to the ridge, a dark-oak cap under a deepslate-tile roof, and four
+  lattice-and-wool sails on a windshaft out toward the lane, clearing the
+  ground by 15. One pair of millstones under a hopper chute, the grain bin
+  above, brake wheel and sack-hoist head in the cap, ladders between
+  floors (`windmill/`, a proposal; sizes estimates except the plot rules).
 - **Mini gate between wards**: ward 1's east curtain kept as the wall between
   ward 1 and a new ward 2, pierced by a small gate on a plot seam, so the
   4-wide lane runs straight through (`mini-gate/`, a proposal). Form A
