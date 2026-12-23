@@ -6,6 +6,13 @@ with a sawmill and a golem-sorted storage cellar plus a covered log yard. Form
 `buildings/logging_hut.json`, defaults and sources in `styles/greymantle.json`
 (`forms.lumber_store`).
 
+The same hut is also written in the Mason build language,
+`logging_hut.mason` (see docs/tools/mason.md and the build-language proposal):
+`python scenes/greymantle/check_mason_identity.py` compiles it and compares it block
+for block with this form, its pad, weathering and warm trim (TOTAL DIFF 0, 2,323
+blocks). A change to the form, the spec or the style defaults that the .mason file
+does not repeat shows up there as a difference.
+
 USER decision (Dec 2026): **all storage in a basement, like the other ward
 buildings** (the stonemason's vault); **stairs to the basement, not ladders**; the
 **main level is decorative and functional space** (hearth, sawmill, tools), with no

@@ -1,0 +1,269 @@
+"""Greymantle for Mason (blockrender/mason): roles, weathering and parts.
+
+`.mason` files that say `style: greymantle` get from here:
+
+  * the ROLE TABLE: styles/greymantle.json's roles, its colourway accents
+    (`colourway: light` -> accent_a = polished diorite, ...) and the file's own
+    `roles:` overrides, through castlekit's Roles (the same resolver the
+    Python forms use);
+  * the WEATHERING: the style's mix (stone bricks -> cracked / mossy) picked by
+    a hash of each block's position and the seed (default: the style's salt,
+    "kit", so a Mason build weathers exactly like a castlekit form);
+  * four PARTS, thin wrappers over castlekit/parts.py, for the pieces whose
+    geometry is genuinely algorithmic:
+
+      cellar shell     the storage cellar's ring, slabs and dig (storage_cellar_shell)
+      storage cellar   the one storage room, drawn from a plan grid (storage_cellar)
+      cellar stair     the straight cellar flight, solid under every tread (cellar_stair)
+      chimney fire     the style's campfire and trapdoor housing on a stack (chimney_fire)
+"""
+import os
+import random
+import sys
+import zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+from castlekit import Canvas                         # noqa: E402
+from castlekit import parts as P                     # noqa: E402
+from castlekit.style import Style as CastleStyle     # noqa: E402
+from blockrender.mason.parts import Part             # noqa: E402
+from blockrender.mason.space import OPP, VEC         # noqa: E402
+
+STYLE = 'greymantle'
+INTO = VEC
+DIRN = {v: k for k, v in VEC.items()}
+
+
+def _weather(ck):
+    cfg = ck.weathering
+
+    def weather(world, seed):
+        """castlekit Style.weather with the seed as the hash salt."""
+        if not cfg:
+            return
+        base = ck.data['roles'][cfg['role']]
+        mix = [tuple(m) for m in cfg['mix']]
+        salt = cfg.get('salt', '') if seed is None else seed
+        for pos, b in sorted(world.items()):
+            if b.name == base:
+                r = random.Random(zlib.crc32(f'{pos}{salt}'.encode())).random()
+                acc, pick = 0.0, mix[-1][0]
+                for name, f in mix:
+                    acc += f
+                    if r < acc:
+                        pick = name
+                        break
+                world.put(*pos, pick, **b.props)
+    return weather
+
+
+# ------------------------------------------------------------------ parts
+def cellar_shell(ctx, o, plan):
+    ring = o.get('at') or ctx.c.plot.box
+    C = -o['depth']
+    low = C - 1 if o.get('sunken strip') else C
+    P.storage_cellar_shell(ctx.canvas(), (ring.x0, ring.x1, ring.z0, ring.z1), C,
+                           dig=bool(o.get('dig')), low=low)
+
+
+def cellar_stair(ctx, o, plan):
+    if ('x' in o) == ('z' in o):
+        raise ctx.error('cellar stair: give the flight\'s line as x N (a flight along z) '
+                        'or z N (along x)')
+    s = o['x'] if 'x' in o else o['z']
+    f = o['climbing']
+    if ('x' in o) != (f in ('+z', '-z')):
+        raise ctx.error('cellar stair: a flight on an x line climbs north/south (+z/-z), '
+                        'on a z line east/west (+x/-x)')
+    P.cellar_stair(ctx.canvas(), s, o['from'], o['depth'], f,
+                   step=o.get('step', 'vault_stairs'), fill=o.get('fill', 'vault_wall'),
+                   headroom=o.get('headroom', 3))
+
+
+def chimney_fire(ctx, o, plan):
+    opts = P.chimney_opts(ctx.c.style.castle.p, {})
+    if 'housing' in o:
+        opts['housing'] = o['housing']
+    if 'fire' in o:
+        opts['fire'] = o['fire']
+    if 'hay' in o:
+        opts['signal_hay'] = o['hay']
+    P.chimney_fire(ctx.canvas(), o['x'], o['z'], o['top'], opts)
+
+
+CELLAR_KINDS = {
+    'wall': {}, 'floor': {}, 'stair': {}, 'leave': {},
+    'stair foot': {'button': 'dir', 'lantern above': 'flag'},
+    'iron door': {},
+    'chest run': {'bay': 'word', 'facing': 'dir', 'woods': 'words'},
+    'pillar': {}, 'strip': {}, 'step': {'climbing': 'dir'},
+    'spine wall': {'high': 'int'},
+    'spine chests': {'bay': 'word', 'facing': 'dir'},
+    'copper chest': {'bay': 'word', 'facing': 'dir'},
+    'copper golem': {'bay': 'word'},
+    'lantern': {},
+    'tool chest': {'facing': 'dir', 'frames': 'words'},
+}
+
+
+def _line(cells, ctx, node, what):
+    """Cells of a straight, unbroken run, in increasing order."""
+    cells = sorted(cells)
+    xs, zs = {c[0] for c in cells}, {c[1] for c in cells}
+    if len(xs) > 1 and len(zs) > 1:
+        raise ctx.error(f'{what}: its cells are not in one straight line', node)
+    for a, b in zip(cells, cells[1:]):
+        if abs(a[0] - b[0]) + abs(a[1] - b[1]) != 1:
+            raise ctx.error(f'{what}: its cells have a gap between {a} and {b}', node)
+    return cells
+
+
+def storage_cellar(ctx, o, plan):
+    """The storage room from a plan grid at the cellar floor (see LEGEND in
+    docs/tools/mason.md, "storage cellar")."""
+    from blockrender.mason.syntax import suggest
+    C = -o['depth']
+    kinds = {}
+    for ch, e in plan.legend.items():
+        ph = e.phrases()
+        k = ' '.join(ph[0]).lower()
+        if k not in CELLAR_KINDS:
+            raise ctx.error(f'storage cellar legend: unknown "{k}"{suggest(k, CELLAR_KINDS)}; '
+                            f'one of: {", ".join(CELLAR_KINDS)}', e)
+        kinds[ch] = (k, ctx.opts(ph[1:], CELLAR_KINDS[k], e), e)
+    by = {}
+    for ch, (k, _, _) in kinds.items():
+        by.setdefault(k, []).append(ch)
+
+    def cells_of(kind):
+        return [q for ch in by.get(kind, ()) for q in plan.where(ch)]
+
+    def one(kind):
+        cs = cells_of(kind)
+        if len(cs) != 1:
+            raise ctx.error(f'storage cellar: the grid needs exactly one {kind} cell, has {len(cs)}',
+                            plan.node)
+        ch = by[kind][0]
+        return cs[0], kinds[ch][1]
+
+    b = plan.box
+    r0x, r1x, r0z, r1z = b.x0, b.x1, b.z0, b.z1
+    for x, z, ch in plan.cells:
+        on_ring = x in (r0x, r1x) or z in (r0z, r1z)
+        if on_ring and kinds[ch][0] != 'wall':
+            raise ctx.error(f'storage cellar: cell ({x}, {z}) "{ch}": the outer ring must be '
+                            f'all wall', plan.node)
+    solid = [q for q in cells_of('wall') + cells_of('iron door')      # the door is cut in a wall
+             if not (q[0] in (r0x, r1x) or q[1] in (r0z, r1z))]
+    inside = {(x, z) for x in range(r0x + 1, r1x) for z in range(r0z + 1, r1z)}
+    room = inside - set(solid)
+    band_cells = [q for q in solid if any((q[0] + a, q[1] + c) in room for a, c in INTO.values())]
+    runs, first = [], {}
+    for ch in by.get('chest run', ()):
+        _, ro, e = kinds[ch]
+        cells = _line(plan.where(ch), ctx, e, f'chest run "{ch}"')
+        f = ro['facing']
+        woods = [None if w == 'spare' else w for w in ro.get('woods', [])]
+        runs.append(dict(bay=ro['bay'], id=ch, cells=cells, face=f, wall=OPP[f], into=INTO[f],
+                         woods=woods,
+                         col_items=[(f'{k}_log', f'{k}_planks', f'stripped_{k}_log') if k else
+                                    (None, None, None) for k in woods]))
+        for k in woods:
+            if k:
+                first.setdefault(ro['bay'], f'{k}_log')
+    spines = []
+    if by.get('spine wall'):
+        ch = by['spine wall'][0]
+        _, so, e = kinds[ch]
+        mid = _line(plan.where(ch), ctx, e, 'spine wall')
+        along = 'z' if len({q[0] for q in mid}) == 1 else 'x'
+        u = [q[1] if along == 'z' else q[0] for q in mid]
+        vm = mid[0][0] if along == 'z' else mid[0][1]
+        sides, bays = [], []
+        for sc in by.get('spine chests', ()):
+            _, co, ce = kinds[sc]
+            cs = plan.where(sc)
+            v = {q[0] if along == 'z' else q[1] for q in cs}
+            if len(v) != 1:
+                raise ctx.error('spine chests: one straight line beside the spine wall', ce)
+            sides.append((v.pop(), co['facing'], OPP[co['facing']]))
+            bays.append(co['bay'])
+        spines.append(dict(along=along, span=(min(u), max(u)), mid=vm, high=so.get('high', 2),
+                           sides=sides, bays=bays))
+    golems = {}
+    for ch in by.get('copper golem', ()):
+        _, go, e = kinds[ch]
+        cs = plan.where(ch)
+        if len(cs) != 1:
+            raise ctx.error(f'copper golem "{ch}": one cell, not {len(cs)}', e)
+        golems[go['bay']] = cs[0]
+    coppers = {}
+    for ch in by.get('copper chest', ()):
+        _, co, e = kinds[ch]
+        cs = plan.where(ch)
+        if len(cs) != 1:
+            raise ctx.error(f'copper chest "{ch}": one cell, not {len(cs)}', e)
+        bay = co['bay']
+        if bay not in golems:
+            raise ctx.error(f'copper chest bay {bay} has no copper golem in the legend', e)
+        coppers[bay] = dict(at=cs[0], facing=co['facing'], golem=golems[bay],
+                            golem_facing=co['facing'], drop=True, barrel=True,
+                            barrel_item=first.get(bay))
+    (dx, dz), _ = one('iron door')
+    (fx, fz), fo = one('stair foot')
+    side = (dx - fx, dz - fz)
+    if side not in DIRN:
+        raise ctx.error('storage cellar: the iron door must be next to the stair foot', plan.node)
+    face_out = OPP[DIRN[side]]
+    band = C + o.get('band', 2)
+    steps = []
+    for ch in by.get('step', ()):
+        for q in plan.where(ch):
+            steps.append((q, kinds[ch][1]['climbing']))
+    S = dict(
+        ring=(r0x, r1x, r0z, r1z), chest_high=o.get('chests high', 3), spacer=bool(o.get('spacers')),
+        band_up=o.get('band', 2), cornice_up=o.get('cornice', 3), solid=solid,
+        band_cells=band_cells, treads=[], door=(dx, dz, face_out, 'left'),
+        buttons=[((dx + side[0], band, dz + side[1]), face_out),
+                 ((fx, band, fz), fo.get('button', OPP[DIRN[side]]))],
+        runs=runs, pillars=cells_of('pillar'), strip=set(cells_of('strip') + cells_of('step')),
+        step_stairs=steps, spines=spines, coppers=coppers, lanterns=cells_of('lantern'),
+        frames=o.get('frames', 'labelled'))
+    c = ctx.canvas()
+    out = P.storage_cellar(c, S, C)
+    for ch in by.get('tool chest', ()):
+        _, to, e = kinds[ch]
+        for tx, tz in plan.where(ch):
+            tf = to['facing']
+            c.put_block(tx, C, tz, 'chest', facing=tf)
+            for y, item in zip((out['band'], out['cornice']), to.get('frames', [])):
+                c.put_block(tx, y, tz, 'item_frame', wall=OPP[tf], item=item)
+    if fo.get('lantern above'):
+        c.put(fx, out['cornice'], fz, 'lantern', hanging=True)
+
+
+def setup(style):
+    ck = CastleStyle(STYLE)
+    style.castle = ck
+    style.role_table = lambda colourway, overrides: ck.roles(colourway, overrides).map
+    style.weatherer = _weather(ck)
+    style.default_seed = (ck.weathering or {}).get('salt')
+    style.canvas = lambda world, resolve: Canvas(world, (0, 0, 0), 0, resolve)
+    style.add(Part('cellar shell', cellar_shell, required=('depth',),
+                   keys={'at': 'anchor', 'depth': 'int', 'dig': 'flag', 'sunken strip': 'flag'},
+                   doc='the storage cellar ring, its two slabs and the dig under the plot'))
+    style.add(Part('storage cellar', storage_cellar, plan=True, required=('depth',),
+                   keys={'at': 'anchor', 'depth': 'int', 'chests high': 'int', 'spacers': 'flag',
+                         'band': 'int', 'cornice': 'int', 'frames': ('labelled', 'open')},
+                   doc='the one storage room (chest runs, spine, copper golems) from a plan grid'))
+    style.add(Part('cellar stair', cellar_stair, required=('from', 'depth', 'climbing'),
+                   keys={'x': 'int', 'z': 'int', 'from': 'int', 'depth': 'int', 'climbing': 'dir',
+                         'step': 'block', 'fill': 'block', 'headroom': 'int'},
+                   doc='a straight cellar flight, 1 wide, solid under every tread'))
+    style.add(Part('chimney fire', chimney_fire, required=('x', 'z', 'top'),
+                   keys={'x': 'int', 'z': 'int', 'top': 'int',
+                         'housing': ('trapdoor', 'wide', 'none'), 'fire': 'bool', 'hay': 'bool'},
+                   doc="the style's lit campfire and its housing on a chimney's top row"))

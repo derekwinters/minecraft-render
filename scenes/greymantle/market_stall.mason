@@ -1,0 +1,107 @@
+# A market stall on one plot, written only in Mason (no Python): a NEW DESIGN,
+# proposal values, in the greymantle style. A small stone shop with a serving
+# counter under a timber awning, a side door with a dirt path, goods out front.
+#
+#   python -m blockrender.mason render scenes/greymantle/market_stall.mason
+#   python -m blockrender.mason render scenes/greymantle/market_stall.mason --variant timber
+
+build: Market stall
+style: greymantle
+colourway: light
+plot: PLOT x PLOT, border BORDER
+seed: market-stall                 # the weathering's hash: change it for another crack pattern
+
+dimensions:
+  PLOT: 16, user: plots are 16 x 16
+  BORDER: 2, user: a 2-block border
+  SHOP_X0: 4, proposal
+  SHOP_X1: 11, proposal: the shop is 8 wide
+  SHOP_Z0: 6, proposal: the counter wall
+  SHOP_Z1: 11, proposal: 6 deep
+  WALL_TOP: 5, proposal: base course y 0, walls y 1..5
+  COUNTER_Y: 1, proposal: the counter top, an upside-down slab
+  OPENING_TOP: 3, proposal: the serving hatch is open y 2..3
+  AWNING_Z0: 3, proposal: the awning reaches 3 rows out
+  AWNING_TOP: 5, proposal: and falls from y 5, the wall top, to y 3
+  SIDE_DOOR_Z: 9, proposal
+  WINDOW_Z: 8, estimate
+
+shop: room, x SHOP_X0..SHOP_X1, z SHOP_Z0..SHOP_Z1
+awning: area, x SHOP_X0..SHOP_X1, z AWNING_Z0..SHOP_Z0 - 1
+forecourt: area, x BORDER..PLOT - BORDER - 1, z BORDER..BORDER
+
+ground: pad, border lane
+
+on shop:
+  floor: timber_planks
+  walls: wall, height WALL_TOP, base course base, footing base
+  roof: hip
+  door: right, at SIDE_DOOR_Z, lintel feature, torches both sides
+  window: left, at WINDOW_Z and WINDOW_Z + 1, y 2..3
+
+# the serving hatch: open the front wall above a counter
+clear: x SHOP_X0 + 1..SHOP_X1 - 1, y COUNTER_Y..OPENING_TOP, z SHOP_Z0
+place: timber_slab, half top, x SHOP_X0 + 1..SHOP_X1 - 1, y COUNTER_Y, z SHOP_Z0
+place: flower_pot, plant red_tulip, x SHOP_X0 + 2 and SHOP_X1 - 2, y COUNTER_Y + 1, z SHOP_Z0
+
+# the awning over the customers, on two posts
+on awning:
+  roof: lean-to, falls front, top AWNING_TOP, stairs spruce_stairs
+place: timber_fence, x SHOP_X0 and SHOP_X1, y 0..AWNING_TOP - 3, z AWNING_Z0
+
+# inside, seen from above, the counter (front) at the bottom
+plan shop level 0:
+  legend:
+    #: leave                 # walls and the side door
+    .: leave
+    b: barrel, facing up
+    c: chest, facing front
+    h: hay_block, axis y
+    t: crafting_table
+    k: composter
+    s: bench, facing back    # the shopkeeper's stool, facing the counter
+  grid:
+    ########
+    #bbcch.#
+    #.....t#
+    #......#
+    #k.s..k#
+    ########
+
+# goods out on the forecourt
+plan forecourt level 0:
+  legend:
+    +: lantern post
+    .: leave
+    h: hay_block, axis x
+    b: barrel, facing up
+    w: cauldron, level 3, fill water
+  grid:
+    +.hh.....bw+
+
+on shop:
+  shutters: spruce_trapdoor
+  pots: red_tulip, beside right door
+  path: path, from right door, to plot.usable.right, over pad
+
+# last: crack and moss the stone bricks, by the seed (earlier, a cracked brick
+# beside a window would count as "not plain wall" and turn its shutter off)
+weather: all
+
+views: iso front-left yaw 30, iso back-right, plan level 0, front
+
+label: Serving hatch over the counter, x SHOP_X0 + 1..SHOP_X1 - 1, y COUNTER_Y + 1, z SHOP_Z0, side left, on front and plan level 0
+label: Timber awning on two posts, x SHOP_X1 - 1, y AWNING_TOP - 1, z AWNING_Z0 + 1, side right, on iso front-left yaw 30 and front
+label: Hip roof, x 7, y WALL_TOP + 2, z 8, side right, on iso front-left yaw 30 and iso back-right
+label: Side door with a path to the lane, at shop.right.centre + up 1, side right, on iso back-right and plan level 0
+label: Goods: hay bales barrels and water, at forecourt, side left, on iso front-left yaw 30 and plan level 0
+label: Stores: barrels chests and hay, x 5..9, y 0, z 10, side left, on plan level 0
+label: Shopkeeper's stool, x 7, y 0, z 7, side right, on plan level 0
+label: Weathered stone-brick walls, x SHOP_X1, y 3, z 7, side left, on iso back-right
+
+variant timber:
+  roles:
+    wall: spruce_planks
+    base: stone_bricks
+    roof: dark_oak_planks
+    roof_stairs: dark_oak_stairs

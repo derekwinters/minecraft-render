@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut (also in the Mason build language), the market stall and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -438,6 +438,51 @@ exports = [
   "out/logging_hut_3d/logging_hut_placement.txt",
 ]
 readme = "LOGGING_HUT.md"
+
+# The logging hut again, compiled from the Mason build language (logging_hut.mason,
+# docs/tools/mason.md): block for block the same as the Python form
+# (check_mason_identity.py: TOTAL DIFF 0). One scene renders every Mason picture.
+[[module]]
+id = "logging-hut-mason"
+title = "Logging hut in Mason"
+summary = "The logging hut written in the Mason build language instead of Python, identical block for block."
+scene = ["logging_hut_mason_compare.py"]
+outputs = [
+  { glob = "out/logging_hut_mason_compare.png", caption = "Python form (left) and Mason file (right): TOTAL DIFF 0" },
+  { glob = "out/logging_hut_mason_diff.png", caption = "Diff overlay: differing cells would be marked red or magenta" },
+  { glob = "out/logging_hut_mason_iso_front_left.png", caption = "Door side, from logging_hut.mason" },
+  { glob = "out/logging_hut_mason_iso_back_right.png", caption = "Back and west side" },
+  { glob = "out/logging_hut_mason_front.png", caption = "Front elevation" },
+  { glob = "out/logging_hut_mason_plan_0.png", caption = "Ground floor plan: the plan grid of the .mason file" },
+  { glob = "out/logging_hut_mason_plan_m6.png", caption = "Cellar plan: the storage cellar's plan grid" },
+  { glob = "out/logging_hut_mason_cutaway_0.png", caption = "Ground floor cutaway" },
+]
+hero = "logging_hut_mason_compare.png"
+
+# A market stall written only in Mason (market_stall.mason), a NEW DESIGN (proposal).
+[[module]]
+id = "market-stall"
+title = "Market stall"
+summary = "A small stone shop with a serving counter under a timber awning, written only in the Mason build language (proposal)."
+scene = ["logging_hut_mason_compare.py"]
+outputs = [
+  "out/market_stall_iso_front_left.png",
+  "out/market_stall_iso_back_right.png",
+  "out/market_stall_front.png",
+  "out/market_stall_plan_0.png",
+]
+hero = "market_stall_iso_front_left.png"
+
+[[module.variants]]
+id = "timber"
+title = "Timber"
+summary = "Spruce-plank walls on a stone-brick base under a dark oak roof: four role lines in the file."
+outputs = [
+  "out/market_stall_timber_iso_front_left.png",
+  "out/market_stall_timber_iso_back_right.png",
+  "out/market_stall_timber_front.png",
+  "out/market_stall_timber_plan_0.png",
+]
 
 # The ward keep: a 100-block keep tower on a 2 x 2 plot
 # (32 x 32). keep_concept.py renders every view; keep_export.py writes the 3D files.
