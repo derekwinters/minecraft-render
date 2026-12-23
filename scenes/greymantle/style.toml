@@ -3,7 +3,7 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, bridges, path)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, windmill, bridges, path)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder.
 #
@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the logging hut, the bridges and the path."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut, the bridges and the path."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -619,23 +619,25 @@ exports = [
 ]
 readme = "nether-portal/README.md"
 
-# The tavern: a standalone drinking and lodging house in the greymantle style. tavern.py
-# renders every view; export_tavern.py writes the 3D files. Every size is an estimate.
+# The tavern: a standalone drinking and lodging house in the greymantle style on ONE 16 x 16 plot
+# (usable 12 x 12 inside the 2-block gravel lane; USER: one plot, a small amount of lawn). tavern.py
+# renders every view; export_tavern.py writes the 3D files in the plot frame. Sizes are estimates
+# except the plot rules.
 [[module]]
 id = "tavern"
 title = "Tavern"
-summary = "A drinking and lodging house: a grey stone ground storey (17 x 11) with the taproom, a hearth in the west wall and a long bar with barrels and brewing stands behind it, a barrel cellar below, and a jettied timber-and-plaster upper storey of five guest rooms off a corridor, under a steep deepslate-tile gable roof with a stone chimney; a hanging sign and a lantern at the door. One straight stair goes up and one down, sharing a strip along the back wall."
+summary = "A drinking and lodging house on one 16 x 16 plot: everything above grade on the usable 12 x 12 inside the gravel lane, with a small front lawn (the path and two lantern posts) and grass strips round the house left open. A grey stone ground storey (10 x 8) with the taproom, a hearth in the west wall and a bar with a back bar of barrels, a brewing stand, a cauldron and a smoker, a barrel cellar below, and a timber-and-plaster upper storey jettied over the front with three guest rooms off a corridor, under a steep deepslate-tile gable roof with a stone chimney; a hanging sign and a lantern at the door. One straight stair goes up and one down, sharing a strip along the back wall."
 scene = ["tavern/tavern.py", "tavern/export_tavern.py"]
 outputs = [
-  { glob = "out/tavern_iso_front.png", caption = "From the front (front-left): stone storey, jetty, timber-and-plaster upper storey, roof, chimney, the door with its lantern and hanging sign" },
-  { glob = "out/tavern_iso_rear.png", caption = "From the back (back-right): kitchen door, back jetty, east gable window, chimney above the ridge" },
-  { glob = "out/tavern_front.png", caption = "Front elevation, in-game Y" },
+  { glob = "out/tavern_iso_front.png", caption = "From the front (front-left) on its plot: the front lawn with the path and lantern posts, the gravel lane, stone storey, jetty, timber-and-plaster upper storey, roof, chimney, the door with its lantern and hanging sign" },
+  { glob = "out/tavern_iso_rear.png", caption = "From the back (back-right): the flush back wall under the eaves, the corridor and room windows, chimney above the ridge, the grass strips and the lane" },
+  { glob = "out/tavern_front.png", caption = "Front elevation across the whole plot, in-game Y" },
   { glob = "out/tavern_plan_cellar.png", caption = "Cellar plan: barrel racks round the walls and down the middle, chests, the foot of the cellar stair" },
-  { glob = "out/tavern_plan_ground.png", caption = "Ground floor plan: taproom tables and benches, hearth, bar counter and stools, back bar, kitchen, both stairs" },
-  { glob = "out/tavern_plan_upper.png", caption = "Upper floor plan: corridor, five guest rooms (bed, chest, candle), stair hall and the stairwell opening" },
+  { glob = "out/tavern_plan_ground.png", caption = "Ground floor plan on the plot: taproom tables and benches, hearth, bar counter and stools, back bar, both stairs, the front lawn, grass strips and lane" },
+  { glob = "out/tavern_plan_upper.png", caption = "Upper floor plan: three guest rooms (bed, chest, candle) off a 1-wide corridor, the landing and the stairwell opening" },
   { glob = "out/tavern_cutaway_cellar.png", caption = "The cellar in 3D, front wall and everything above the racks taken away" },
   { glob = "out/tavern_cutaway_ground.png", caption = "The taproom in 3D, front and east walls and the upper storey taken away: hearth, tables, bar, back bar, up flight" },
-  { glob = "out/tavern_cutaway_upper.png", caption = "The guest-room floor in 3D, cut above the beds: corridor, rooms, stairwell railing" },
+  { glob = "out/tavern_cutaway_upper.png", caption = "The guest-room floor in 3D, cut just above the beds: corridor, three rooms, the stairwell opening" },
   { glob = "out/tavern_section.png", caption = "Section through the stair strip: the spruce up flight over the stone-brick cellar flight, both from one landing cell" },
 ]
 hero = "tavern_iso_front.png"
@@ -660,7 +662,7 @@ scene = ["apothecary/apothecary.py", "apothecary/export_apothecary.py"]
 outputs = [
   { glob = "out/apothecary_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the round kiln with its steep cone and calcite cowl beside the low hipped shop range and its door hood; the lawn, the gravel lane border and the plot's edge" },
   { glob = "out/apothecary_iso_rear.png", caption = "From the back (back-left): the walled herb garden (cold frame, berries, nether wart, rain cauldron, composter) and the grass behind the kiln" },
-  { glob = "out/apothecary_vs_tavern.png", caption = "The tavern (left) and the apothecary on its plot (right) side by side at the same scale: gable and jetty against cone, drum and hip" },
+  { glob = "out/apothecary_vs_tavern.png", caption = "The tavern (left) and the apothecary (right), each on its own plot, side by side at the same scale: gable and jetty against cone, drum and hip" },
   { glob = "out/apothecary_front.png", caption = "Front elevation across the whole plot, in-game Y" },
   { glob = "out/apothecary_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: shop, counter, the cleric's corner (bed beside the brewing stand), the kiln stillroom with its fire pit, still and stair, the garden and the lawns" },
   { glob = "out/apothecary_plan_drying.png", caption = "Kiln drying floor plan: slats, the copper grate over the fire, barrels, the stair head and its railing" },
@@ -805,6 +807,43 @@ exports = [
 ]
 readme = "barracks/README.md"
 
+# The windmill: a slender greymantle tower mill on ONE 16 x 16 plot, to stand beside the food
+# farm: a low one-storey octagonal stone base 9 across (the store: hay, grain barrels, chests,
+# the front and farm doors) under a deepslate-tile roof ring, and rising out of it an octagonal
+# tower 7 across stepping in to 5, a dark-oak cap under a deepslate-tile roof, and four
+# lattice-and-cloth sails on a windshaft out toward the lane. Centred, with open grass all round.
+# windmill.py renders every view; export_windmill.py writes the 3D files in the plot frame.
+# Sizes are estimates except the plot rules.
+[[module]]
+id = "windmill"
+title = "Windmill"
+summary = "A slender tower mill on a low storage base, on one 16 x 16 plot, to stand beside the food farm, centred with open grass all round (73 of the 144 usable cells). The base is one storey, an octagon 9 across: cobblestone walls under a short sloped ring of deepslate-tile stairs (Y 97..98), holding hay bales and grain barrels 2 high, meal sacks, store barrels and four chests, the foot of the sack hoist, the front door north to the lane and the farm door east, each with a step. Out of its roof rises an octagonal stone-brick tower 7 across for the milling storey, stepping in at a sloped course to 5 across for the bin storey, the polished-andesite band and the dark-oak curb, 25 tall to the ridge; a dark-oak cap 5 x 6 under a deepslate-tile gable roof; four sails (spruce-log stocks 6 long, white-wool cloth behind a spruce-fence lattice) on a windshaft out of the cap toward the lane, sweeping x 1..13 and clearing the ground by 15. Inside the tower: one pair of millstones under a hopper chute with the upright shaft and a grindstone (Y 100), the grain bin (Y 106) and the brake wheel, wallower and hoist head in the cap (Y 112), ladders between floors."
+scene = ["windmill/windmill.py", "windmill/export_windmill.py"]
+outputs = [
+  { glob = "out/windmill_iso_front.png", caption = "From the front-right: the four sails on the hub, the slender tower stepping in from 7 to 5 across, the cap, the low cobblestone base with its roof ring, front door and farm door, open grass round it" },
+  { glob = "out/windmill_iso_rear.png", caption = "From the back: the dark-oak cap and its roof overhang, the sloped course where the tower steps in, the tower rising out of the base roof, the farm door, the open grass behind" },
+  { glob = "out/windmill_front.png", caption = "Front elevation in in-game Y: the sails' sweep across the plot (tips Y 108..120), the hub, the base 9 wide with its roof ring (Y 97..98), the tower 7 and 5 wide" },
+  { glob = "out/windmill_side.png", caption = "Side elevation from the east (the farm side): the sail plane in front of the tower, the cap, band and curb, the base roof and the farm door with its step" },
+  { glob = "out/windmill_plan_site.png", caption = "Site plan cut under the sails: the mill in the middle of the plot, the base roof ring round the tower, the two door steps, open grass all round (73 of the 144 usable cells)" },
+  { glob = "out/windmill_plan_ground.png", caption = "The base storey (Y 94): hay bales and grain barrels 2 high, meal sacks by the farm door, store barrels, four chests, the hoist sack, ladder A on its post, both doors" },
+  { glob = "out/windmill_plan_milling.png", caption = "Milling floor (Y 100): the pair of millstones under the hopper chute, the meal barrel, the upright shaft, the grindstone, ladders A and B, the hoist chain" },
+  { glob = "out/windmill_plan_bin.png", caption = "Bin floor (Y 106): the grain bin over the chute, the upright shaft, the hoist chain, ladder B arriving and ladder C up" },
+  { glob = "out/windmill_plan_cap.png", caption = "Cap floor (Y 112): the windshaft, brake wheel and wallower, the hoist head, ladder C arriving, the cap walls 5 x 6" },
+  { glob = "out/windmill_cutaway_ground.png", caption = "The base storey in 3D, its roof, the tower and the front wall taken away: the store round the walls, the hoist sack, ladder A, the farm door" },
+  { glob = "out/windmill_cutaway_milling.png", caption = "The milling floor in 3D: millstones, hopper chute, upright shaft, meal barrel, grindstone, the ladders and the hoist chain" },
+  { glob = "out/windmill_cutaway_cap.png", caption = "The bin floor and the cap from the front-left: the grain bin over the chute, the upright shaft, ladder C, the windshaft, wallower and brake wheel, the hoist chain" },
+  { glob = "out/windmill_section.png", caption = "Section at x 7 through the windshaft, the upright shaft, the stones and chute, the hoist, ladder A and the front door, looking west: four floors over the base" },
+  { glob = "out/windmill_section_farm.png", caption = "Section at z 7 through the base, the tower and the farm door, looking south: the one-storey base and its roof ring, the tower rising out of it" },
+]
+hero = "windmill_iso_front.png"
+exports = [
+  "out/windmill/windmill.litematic",
+  "out/windmill/windmill.nbt",
+  "out/windmill/windmill_viewer.html",
+  "out/windmill/windmill_placement.txt",
+]
+readme = "windmill/README.md"
+
 # The mini gate between wards: ward 1's east curtain kept as the wall between ward 1 and a
 # new ward 2, pierced by a small gate on a plot seam (the lane carried through the wall).
 # mini_gate.py renders every view; mini_gate_export.py writes the 3D files and the block
@@ -889,40 +928,7 @@ exports = [
 # long span are both on the module page; deck, parapet and terrain options are
 # variants. Every size is an ESTIMATE, recorded in each bridge's kit.
 
-# The ward stone bridge: greymantle stone, flat deck by default; the stepped deck
-# comes from bridge_stepped.py (build(..., deck="stepped")).
-[[module]]
-id = "ward-stone-bridge"
-title = "Ward stone bridge"
-summary = "A crenellated stone-brick bridge in the ward stone style: one segmental arch (9 clear) on shore abutments with wingwalls, or three arches (35 clear) on two piers with cutwaters and lantern refuges."
-scene = ["bridges/ward-stone/bridge_concept.py", "bridges/ward-stone/bridge_stepped.py"]
-outputs = [
-  { glob = "out/ward_bridge_site.png", caption = "Short span over a stream and long span over a river, from downstream" },
-  { glob = "out/ward_bridge_short_iso.png", caption = "Short span over water, from downstream left" },
-  { glob = "out/ward_bridge_short_front.png", caption = "Short span, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_short_land.png", caption = "Short span over a dry gully with a road" },
-  { glob = "out/ward_bridge_long_iso.png", caption = "Long span over water, from downstream left" },
-  { glob = "out/ward_bridge_long_front.png", caption = "Long span, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_long_plan.png", caption = "Long span, plan from above" },
-]
-hero = "ward_bridge_site.png"
-readme = "bridges/ward-stone/README.md"
-
-[[module.variants]]
-id = "stepped"
-title = "Stepped deck"
-summary = "The walk climbs in half-block slab steps from the banks: to +2 over the short span's arch (rise 5), to +3 over the long span's centre arch and both piers (arches rise 5, 6, 5)."
-outputs = [
-  { glob = "out/ward_bridge_short_stepped_iso.png", caption = "Short span, stepped deck over water, from downstream left" },
-  { glob = "out/ward_bridge_short_stepped_front.png", caption = "Short span, stepped deck, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_short_stepped_walk.png", caption = "Short span cutaway, front parapet removed: the slab steps on the walk", kind = "section" },
-  { glob = "out/ward_bridge_long_stepped_iso.png", caption = "Long span, stepped deck over water, from downstream left" },
-  { glob = "out/ward_bridge_long_stepped_front.png", caption = "Long span, stepped deck, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_long_stepped_walk.png", caption = "Long span cutaway, front parapet removed: the slab steps on the walk", kind = "section" },
-]
-hero = "ward_bridge_short_stepped_iso.png"
-
-# The stone arch bridge: a sibling of the ward stone bridge in the same palette.
+# The stone arch bridge: the castle's ward stone palette.
 # Derek chose pointed (gothic) arches with the fence parapet: the default and the
 # headline design. The other arch shapes (round, segmental, flat lintel) and
 # parapets (posts, solid; no merlons) stay as switches.

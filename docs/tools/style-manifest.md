@@ -187,8 +187,8 @@ so set it only when the name misleads:
 
 ```toml
 outputs = [
-  "out/ward_bridge_short_iso.png",                       # view (inferred)
-  { glob = "out/ward_bridge_short_stepped_walk.png",     # a cutaway the name hides
+  "out/arch_bridge_short_pointed_iso.png",               # view (inferred)
+  { glob = "out/arch_bridge_short_stepped_walk.png",     # a cutaway the name hides
     caption = "Cutaway: the slab steps on the walk", kind = "section" },
 ]
 ```
