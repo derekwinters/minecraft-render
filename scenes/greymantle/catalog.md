@@ -906,6 +906,25 @@ with deposit barrels on the main level dropping into the copper chests.
 | Path | dirt path from the foot of the castle ramp east along z 2..3, north at x 74..75, east along z 26..27 between the rows; spurs to the openings; lantern posts every 8 |
 | Floors | grass; podzol in the giant spruce grove; coarse dirt patches in the dark oak grove; 2 x 2 squares levelled with dirt to their highest block |
 
+## Ward 2: the logging ward (`ward2/`, proposal, Dec 2026)
+
+A 3 x 4 plot ward west of ward 1 on the same grid. It shares ward 1's west curtain, the
+animal farm wall (USER). Builders: `ward2/ward2_kit.py`, which also adds the acacia,
+mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
+
+| Item | Value |
+|---|---|
+| Grid | 3 x 4 plots, design x -24..23, z 24..87 = world X 2592..2639, Z -224..-161, Y 93 (PLAN) |
+| Ring | new curtain (ward 1's buttressed spec) on the front, back and west sides; new NW / SW corner towers; seam tower on west seam 2; ward 1's west curtain and its NW / SW towers are the east side |
+| Plots | row 0: oak, birch, cherry; row 1: acacia, logging hut, poplar; row 2: mangrove, empty (USER: for a future species), dark oak; row 3: pale oak, giant spruce, jungle |
+| Groves | fence on the usable edge (none on curtain sides), spruce gate onto the working lane (rows 0 and 1 onto the gate lane, rows 2 and 3 onto theirs), marker post of the grove's own log + lantern beside the gate, a 1-wide dirt-path walk, low lanterns from `farm_kit.lamp_cover` (planned for light 11) |
+| Planting | 1 x 1 on a 4 grid (oak, birch, poplar), 5 grid (cherry, acacia), 6 grid (mangrove); 2 x 2 squares at 4 and 10 (dark oak, pale oak, giant spruce, jungle) |
+| Grounds | grass; podzol (giant spruce); pale moss (pale oak); mud (mangrove); coarse-dirt patches (acacia, dark oak) |
+| Paths | every lane dirt path (USER); the hut's gravel lane becomes dirt path and its paved apron coarse dirt (render-time override) |
+| Light posts | 16, at every lane crossing and lane end: coarse-dirt edging, 3 stripped spruce logs, spruce fence cap and arm, hanging lantern |
+| Light | lowest ground block light per plot 3..7 (mobs need 0); lowest at a sapling 11 (needs 9) |
+| Mini gate | form B (USER) on ward 1's west curtain, seam 1, passage world X 2638..2641, Z -210..-207 |
+
 ## Standalone builds (outside the ward)
 
 ### Cliffside dock and boathouse (`scenes/greymantle/cliff-dock/`, branch `build/cliff-dock`)

@@ -1103,9 +1103,22 @@ SPECIES = {
                          sapling='spruce_sapling', big=True, headroom=30, reach=3),
     'jungle': dict(name='Jungle', log='jungle_log', leaves='jungle_leaves',
                    sapling='jungle_sapling', big=True, headroom=32, reach=3),
+    # logging ward 2 (ward2/): ESTIMATE shapes after the Bedrock trees
+    'acacia': dict(name='Acacia', log='acacia_log', leaves='acacia_leaves',
+                   sapling='acacia_sapling', big=False, headroom=8, reach=4),
+    'mangrove': dict(name='Mangrove', log='mangrove_log', leaves='mangrove_leaves',
+                     sapling='mangrove_propagule', big=False, headroom=10, reach=2),
+    'pale_oak': dict(name='Pale oak', log='pale_oak_log', leaves='pale_oak_leaves',
+                     sapling='pale_oak_sapling', big=True, headroom=9, reach=3),
+    # poplar: new in Minecraft 26.3; size unknown, ESTIMATE ~12 tall and columnar; one
+    # sapling grows red, orange or yellow leaves (picked by the seed here)
+    'poplar': dict(name='Poplar', log='poplar_log', leaves='poplar_leaves_yellow',
+                   sapling='poplar_sapling', big=False, headroom=13, reach=2),
 }
+POPLAR_LEAVES = ('poplar_leaves_red', 'poplar_leaves_orange', 'poplar_leaves_yellow')
 STATES = ('grown', 'grown', 'stump', 'grown', 'sapling', 'grown', 'sapling', 'stump')
-SOFT = {'oak_leaves', 'birch_leaves', 'spruce_leaves', 'dark_oak_leaves', 'jungle_leaves',
+SOFT = {'acacia_leaves', 'mangrove_leaves', 'pale_oak_leaves', *POPLAR_LEAVES,
+        'oak_leaves', 'birch_leaves', 'spruce_leaves', 'dark_oak_leaves', 'jungle_leaves',
         'cherry_leaves'}
 
 
@@ -1178,7 +1191,49 @@ def grow(w, x, y, z, sp, state='grown', seed=0):
         for xx, zz in ((x - 2, z + 1), (x + 2, z - 1), (x + 1, z + 2), (x - 1, z - 2)):
             _leaf(w, xx, y + h - 1, zz, lv)             # hanging blossom
         return y + h + 2
-    if sp == 'dark_oak':
+    if sp == 'acacia':
+        h = _h(seed, 2, 3)                              # straight foot, then leaning
+        w.fill(x, y, z, x, y + h - 1, z, log)
+        dx, dz = ((1, 0), (-1, 0), (0, 1), (0, -1))[seed % 4]
+        tx, tz, ty = x, z, y + h - 1
+        for _ in range(2):                              # two diagonal steps
+            tx, tz, ty = tx + dx, tz + dz, ty + 1
+            w.put(tx, ty, tz, log)
+        w.put(tx, ty + 1, tz, log)
+        ty += 1
+        for xx in range(tx - 3, tx + 4):                # flat canopy
+            for zz in range(tz - 3, tz + 4):
+                if abs(xx - tx) + abs(zz - tz) <= 4 and max(abs(xx - tx), abs(zz - tz)) <= 3:
+                    _leaf(w, xx, ty + 1, zz, lv)
+        _blob(w, tx, tx, tz, tz, ty + 2, 1, lv, cut=False)
+        bx, bz = x - dx, z - dz                         # short second branch, small canopy
+        w.put(bx, y + h, bz, log)
+        _blob(w, bx, bx, bz, bz, y + h + 1, 1, lv, cut=False)
+        return ty + 2
+    if sp == 'mangrove':
+        h = _h(seed, 5, 7)
+        w.put(x, y, z, 'mangrove_roots')                # prop roots arch down round the foot
+        for ax, az in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            w.put(x + ax, y, z + az, 'mangrove_roots')
+            w.put(x + ax, y + 1, z + az, 'mangrove_roots')
+        w.fill(x, y + 1, z, x, y + h, z, log)
+        for dy, r in ((h - 1, 2), (h, 2), (h + 1, 1)):
+            _blob(w, x, x, z, z, y + dy, r, lv, seed=seed)
+        for xx, zz in ((x - 2, z), (x + 2, z + 1), (x, z - 2)):
+            if (xx, y + h - 2, zz) not in w:
+                w.put(xx, y + h - 2, zz, 'mangrove_propagule')   # hanging propagules
+        return y + h + 1
+    if sp == 'poplar':
+        h = _h(seed, 9, 11)
+        lv = POPLAR_LEAVES[seed % 3]
+        w.fill(x, y, z, x, y + h - 1, z, log)
+        for dy in range(3, h + 1):                      # tall narrow column
+            r = 2 if 5 <= dy <= h - 3 else 1
+            _blob(w, x, x, z, z, y + dy, r, lv, cut=True, seed=seed)
+        _leaf(w, x, y + h + 1, z, lv)
+        _leaf(w, x, y + h + 2, z, lv)
+        return y + h + 2
+    if sp in ('dark_oak', 'pale_oak'):
         h = _h(seed, 6, 7)
         w.fill(x, y, z, x + 1, y + h - 1, z + 1, log)
         w.put(x - 1, y + h - 2, z, log)                 # stubby root branches
@@ -1257,7 +1312,7 @@ def check_growth(P, trees, sp, lamps, dy=0):
     worst light level."""
     worst = 15
     hr = SPECIES[sp]['headroom']
-    own = {SPECIES[sp]['log'], SPECIES[sp]['sapling']} | SOFT
+    own = {SPECIES[sp]['log'], SPECIES[sp]['sapling'], 'mangrove_roots'} | SOFT
     for cx, cz in sapling_cells(trees, sp):
         d = min(abs(cx - lx) + abs(cz - lz) + TREE_LANTERN for lx, lz in lamps)
         light = 15 - d

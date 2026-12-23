@@ -76,6 +76,21 @@ by the gate court and the paddock gate opened onto the south lane.
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).
 
+## Ward 2: the logging ward (proposal)
+
+`ward2/` (Dec 2026, a proposal) plans a 3 x 4 plot logging ward **west of ward 1**,
+sharing ward 1's west curtain, the animal farm wall (USER). It has a grove for each tree
+species: oak, birch, cherry, acacia, poplar (new in Minecraft 26.3), mangrove, dark oak,
+pale oak, giant spruce and giant jungle. The logging hut module stands on the centre plot,
+turned so that its door faces the gate lane, and one plot is **kept empty for a future
+species** (USER). Every lane is dirt path, and a light post stands at every lane crossing
+(USER). Low lanterns keep every sapling at light 9 or more, and the ground of every plot
+stays at block light 3 or more, so no mob spawns there (checked by `ward2/test_ward2.py`).
+Mini gate **form B** (USER) goes through ward 1's west curtain at its first seam (passage
+world Z -210..-207) and carries ward 1's lane between the stable and the animal pens into
+ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
+`ward2/README.md`.
+
 ## Standalone buildings and structures
 
 Greymantle builds that are not placed in ward 1, each with its renders and 3D
