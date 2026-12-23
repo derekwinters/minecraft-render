@@ -56,6 +56,8 @@ JUNCTIONS = [(2592, -160), (2704, -128)]   # ward 1's corner towers already stan
 
 # ---------------------------------------------------------------- gates
 GATE_SIDE_Z = -192        # seam of ward 1's west and east seam towers (USER: ward file, seam 2)
+GATE_W1W2_Z = -208        # ward 1 -> ward 2 wall gate, west curtain's first seam, on the lane between the
+                          # stable (0,0)+(1,0) and plot (0,1) (USER: ward 2 plan); west seam tower stays intact
 GATE_BACK_X = 2672        # seam of ward 1's back seam tower (USER: ward file, seam 2)
 GATE_W2W3_X = 2624        # ward 2 -> ward 3 wall gate seam, between ward 2 cols 1 and 2 (ESTIMATE: chosen)
 GATE_PASS = 2             # passage width through a converted seam tower (mini gate form A)
@@ -241,9 +243,10 @@ def build(curtain_h, tower_h, rows, plot_rows, geo):
 
     # gates: passages cut through as path (the lane carried on through the wall)
     gates = {}
-    sl, sr, sb = towers['seam_left'], towers['seam_right'], towers['seam_back']
+    sr, sb = towers['seam_right'], towers['seam_back']
     g = (GATE_SIDE_Z - GATE_PASS // 2, GATE_SIDE_Z + GATE_PASS // 2 - 1)
-    gates['w1w2'] = (sl[0], sl[1], *g)
+    wx = wall_box('x', 2640, 0, 0)
+    gates['w1w2'] = (wx[0], wx[1], GATE_W1W2_Z - GATE_WALL // 2, GATE_W1W2_Z + GATE_WALL // 2 - 1)
     gates['w1w4'] = (sr[0], sr[1], *g)
     gates['w1w3'] = (GATE_BACK_X - GATE_PASS // 2, GATE_BACK_X + GATE_PASS // 2 - 1, sb[2], sb[3])
     wz = wall_box('z', -160, 0, 0)
@@ -357,7 +360,7 @@ def labels(mods, towers, gates, pt, centre, mid_x, tower_h):
     labs.append(L(f'Ward 1 gatehouse (main gate, north), {WPT.chunk_text(gh)}',
                    pt((gh[0] + gh[1]) / 2, tower_h, gh[2] + 1), side='right'))
     gtxt = {
-        'w1w2': ('Gate ward 1 - ward 2 (west seam tower, seam Z -192)', 'right'),
+        'w1w2': ('Gate ward 1 - ward 2 (wall gate, seam Z -208)', 'right'),
         'w1w4': ('Gate ward 1 - ward 4 (east seam tower, mini gate form A, seam Z -192)', 'left'),
         'w1w3': ('Gate ward 1 - ward 3 (back seam tower, seam X 2672)', 'left'),
         'w2w3': ('Gate ward 2 - ward 3 (wall gate, seam X 2624)', 'right'),
