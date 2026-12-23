@@ -971,22 +971,24 @@ whole plot, stated by the user) is an ESTIMATE (see
 
 ### Tavern (`scenes/greymantle/tavern/`)
 
-Not part of the castle. A proposal for a drinking and lodging house on flat
-ground, greymantle style (castlekit roles, Canvas and parts). Every size is an
-ESTIMATE (see `scenes/greymantle/tavern/README.md` and the tagged constants in
+Not part of the castle. A proposal for a drinking and lodging house on **one
+16 x 16 plot** (everything above grade on the usable 12 x 12 inside the 2-block
+gravel lane, a small lawn left; USER), greymantle style (castlekit roles,
+Canvas and parts). Every size apart from the plot rules is an ESTIMATE (see
+`scenes/greymantle/tavern/README.md` and the tagged constants in
 `tavern_kit.py`).
 
 | Item | Value |
 |---|---|
-| Site | flat grass y 63 (walking level y 64, a parameter), x -7..23, z -10..17 |
-| Stone storey | 17 x 11 (x 0..16, z 0..10), y 64..68: cobblestone plinth, stone bricks, diorite band y 68; spruce floor y 63; front door x 5, kitchen door x 13 |
-| Cellar | under the whole stone storey, walking y 59 (smooth stone y 58), 4 clear rows; barrel racks 2 high with slab shelves round the walls and down the middle, chests |
-| Taproom and bar | three tables with benches and candles, hearth (campfire) in the west wall with a mantel; stripped-spruce counter x 11, z 1..6 with stools; back bar of barrels, brewing stands and a cauldron; kitchen at the back |
-| Upper storey | jettied 1 out front and back (z -1..11) on dark-oak corbels, y 70..73: dark-oak frame, calcite infill; corridor z 5..6, five guest rooms (A, B, C at the front, D, E at the back) each with a bed, chest and candle; stair hall at the back-west |
-| Roof and chimney | 45-degree deepslate-tile gable, ridge along x y 81, eaves at the plate y 74; stone chimney outside the west wall to y 82, campfire on top y 83 |
-| Stairs | one strip z 8..9: 6 spruce treads up (x 8..3) to the landing x 2 at y 70; 4 stone-brick treads down from the same landing cell (x 3..6) to the cellar under the up flight; 3 clear rows over every tread |
-| Entrance | lantern hung under the jetty over the door, spruce hanging sign on a fence arm (x 7), lantern posts at the path |
-| Files | renders `out/tavern_*.png`, `tavern.litematic`, `tavern.nbt`, `tavern_viewer.html`, 8365 blocks incl. the ground |
+| Site | one plot x 0..15, z 0..15 (plot frame), pad y 92 (walking level y 93): grass on the usable x, z 2..13, gravel lane in the border; 50 of the 144 usable cells open lawn (front lawn z 2..4 with the path and lantern posts, 1-wide grass strips west, east and back) |
+| Stone storey | 10 x 8 (x 3..12, z 5..12), y 93..97: cobblestone plinth, stone bricks, diorite band y 97; spruce floor y 92; front door x 7 |
+| Cellar | under the stone storey only (not the lawn or lane), walking y 88 (smooth stone y 87), 4 clear rows; barrel racks 2 high with slab shelves round the walls and down the middle (36 barrels), chests |
+| Taproom and bar | two tables with benches and candles, hearth (campfire) in the west wall (z 9) with a mantel; stripped-spruce counter x 9, z 6..8 with two stools; back bar along the east wall (x 11): barrels, brewing stand, cauldron, smoker |
+| Upper storey | jettied 1 out at the front (z 4..12) on dark-oak corbels, back wall flush, y 99..102: dark-oak frame, calcite infill; three guest rooms A, B, C (2 x 4 each, z 5..8) with a bed, chest and candle, off a 1-wide corridor (z 10); the landing and stairwell along the back wall |
+| Roof and chimney | 45-degree deepslate-tile gable, ridge along x y 108, eaves at the plate y 103 (z 3 and 13), verges x 2 and 13; stone chimney outside the west wall (x 2) to y 109, campfire on top y 110 |
+| Stairs | one 1-wide strip z 11: 6 spruce treads up (x 10..5) to the landing x 4 at y 99; 4 stone-brick treads down from the same landing cell (x 5..8) to the cellar under the up flight; 3 clear rows over every tread |
+| Entrance | lantern hung under the jetty over the door, spruce hanging sign on a fence arm (x 8) over the path, lantern posts at the lane edge |
+| Files | renders `out/tavern_*.png`, `tavern.litematic`, `tavern.nbt`, `tavern_viewer.html`; plot frame, box 16 x 24 x 16, 1358 blocks incl. the pad and lane; paste corner = plot corner X, Y 87, plot corner Z |
 
 ### Apothecary (`scenes/greymantle/apothecary/`)
 

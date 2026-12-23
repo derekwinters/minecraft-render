@@ -619,23 +619,25 @@ exports = [
 ]
 readme = "nether-portal/README.md"
 
-# The tavern: a standalone drinking and lodging house in the greymantle style. tavern.py
-# renders every view; export_tavern.py writes the 3D files. Every size is an estimate.
+# The tavern: a standalone drinking and lodging house in the greymantle style on ONE 16 x 16 plot
+# (usable 12 x 12 inside the 2-block gravel lane; USER: one plot, a small amount of lawn). tavern.py
+# renders every view; export_tavern.py writes the 3D files in the plot frame. Sizes are estimates
+# except the plot rules.
 [[module]]
 id = "tavern"
 title = "Tavern"
-summary = "A drinking and lodging house: a grey stone ground storey (17 x 11) with the taproom, a hearth in the west wall and a long bar with barrels and brewing stands behind it, a barrel cellar below, and a jettied timber-and-plaster upper storey of five guest rooms off a corridor, under a steep deepslate-tile gable roof with a stone chimney; a hanging sign and a lantern at the door. One straight stair goes up and one down, sharing a strip along the back wall."
+summary = "A drinking and lodging house on one 16 x 16 plot: everything above grade on the usable 12 x 12 inside the gravel lane, with a small front lawn (the path and two lantern posts) and grass strips round the house left open. A grey stone ground storey (10 x 8) with the taproom, a hearth in the west wall and a bar with a back bar of barrels, a brewing stand, a cauldron and a smoker, a barrel cellar below, and a timber-and-plaster upper storey jettied over the front with three guest rooms off a corridor, under a steep deepslate-tile gable roof with a stone chimney; a hanging sign and a lantern at the door. One straight stair goes up and one down, sharing a strip along the back wall."
 scene = ["tavern/tavern.py", "tavern/export_tavern.py"]
 outputs = [
-  { glob = "out/tavern_iso_front.png", caption = "From the front (front-left): stone storey, jetty, timber-and-plaster upper storey, roof, chimney, the door with its lantern and hanging sign" },
-  { glob = "out/tavern_iso_rear.png", caption = "From the back (back-right): kitchen door, back jetty, east gable window, chimney above the ridge" },
-  { glob = "out/tavern_front.png", caption = "Front elevation, in-game Y" },
+  { glob = "out/tavern_iso_front.png", caption = "From the front (front-left) on its plot: the front lawn with the path and lantern posts, the gravel lane, stone storey, jetty, timber-and-plaster upper storey, roof, chimney, the door with its lantern and hanging sign" },
+  { glob = "out/tavern_iso_rear.png", caption = "From the back (back-right): the flush back wall under the eaves, the corridor and room windows, chimney above the ridge, the grass strips and the lane" },
+  { glob = "out/tavern_front.png", caption = "Front elevation across the whole plot, in-game Y" },
   { glob = "out/tavern_plan_cellar.png", caption = "Cellar plan: barrel racks round the walls and down the middle, chests, the foot of the cellar stair" },
-  { glob = "out/tavern_plan_ground.png", caption = "Ground floor plan: taproom tables and benches, hearth, bar counter and stools, back bar, kitchen, both stairs" },
-  { glob = "out/tavern_plan_upper.png", caption = "Upper floor plan: corridor, five guest rooms (bed, chest, candle), stair hall and the stairwell opening" },
+  { glob = "out/tavern_plan_ground.png", caption = "Ground floor plan on the plot: taproom tables and benches, hearth, bar counter and stools, back bar, both stairs, the front lawn, grass strips and lane" },
+  { glob = "out/tavern_plan_upper.png", caption = "Upper floor plan: three guest rooms (bed, chest, candle) off a 1-wide corridor, the landing and the stairwell opening" },
   { glob = "out/tavern_cutaway_cellar.png", caption = "The cellar in 3D, front wall and everything above the racks taken away" },
   { glob = "out/tavern_cutaway_ground.png", caption = "The taproom in 3D, front and east walls and the upper storey taken away: hearth, tables, bar, back bar, up flight" },
-  { glob = "out/tavern_cutaway_upper.png", caption = "The guest-room floor in 3D, cut above the beds: corridor, rooms, stairwell railing" },
+  { glob = "out/tavern_cutaway_upper.png", caption = "The guest-room floor in 3D, cut just above the beds: corridor, three rooms, the stairwell opening" },
   { glob = "out/tavern_section.png", caption = "Section through the stair strip: the spruce up flight over the stone-brick cellar flight, both from one landing cell" },
 ]
 hero = "tavern_iso_front.png"
@@ -660,7 +662,7 @@ scene = ["apothecary/apothecary.py", "apothecary/export_apothecary.py"]
 outputs = [
   { glob = "out/apothecary_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the round kiln with its steep cone and calcite cowl beside the low hipped shop range and its door hood; the lawn, the gravel lane border and the plot's edge" },
   { glob = "out/apothecary_iso_rear.png", caption = "From the back (back-left): the walled herb garden (cold frame, berries, nether wart, rain cauldron, composter) and the grass behind the kiln" },
-  { glob = "out/apothecary_vs_tavern.png", caption = "The tavern (left) and the apothecary on its plot (right) side by side at the same scale: gable and jetty against cone, drum and hip" },
+  { glob = "out/apothecary_vs_tavern.png", caption = "The tavern (left) and the apothecary (right), each on its own plot, side by side at the same scale: gable and jetty against cone, drum and hip" },
   { glob = "out/apothecary_front.png", caption = "Front elevation across the whole plot, in-game Y" },
   { glob = "out/apothecary_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: shop, counter, the cleric's corner (bed beside the brewing stand), the kiln stillroom with its fire pit, still and stair, the garden and the lawns" },
   { glob = "out/apothecary_plan_drying.png", caption = "Kiln drying floor plan: slats, the copper grate over the fire, barrels, the stair head and its railing" },
