@@ -42,16 +42,18 @@ face, the footprint's inner plane and the walk height never move.
   banners            banners at row y hung on the front of every other
                      buttress (on the face at the buttress rhythm without
                      buttresses, where the cell is free).
-  wall_rail          (PROPOSAL, Derek's idea) the parapet's coping slabs
-                     (accent_a_slab, polished diorite) swapped for `rail`
-                     wall blocks: a low wall across each crenel, a wall cap
-                     on each merlon; merlons and parapet row kept. A lantern
-                     post on every column whose world coordinate along the
-                     run (m['world_u']: X on the front and back, Z on the
-                     sides) is a multiple of `grid`: `post` (stone bricks)
-                     up to the merlon-cap height, one `post_top` wall above
-                     and a lantern on it, as the stone arch bridge's grid
-                     posts. The inner railing is left as it is.
+  wall_rail          (PROPOSAL, Derek's idea) a lighter parapet: the merlons
+                     and the polished diorite slab coping (accent_a_slab) go;
+                     a continuous `rail` (stone-brick wall) stands on the
+                     parapet row at walk + 1. Posts on the columns whose
+                     world coordinate along the run (m['world_u']: X on the
+                     front and back, Z on the sides) is a multiple of
+                     `block_grid`: `post` (stone bricks) from the parapet row
+                     up to walk + `block_up`, a `cap` slab on top. Those that
+                     are also a multiple of `grid` are lantern posts instead:
+                     `post` up to walk + `body_up`, one `post_top` wall and a
+                     lantern on it, as the stone arch bridge's grid posts.
+                     The inner railing is left as it is.
 """
 from .. import parts as P
 from ..specs import merge
@@ -60,13 +62,22 @@ KIND = 'curtain'
 NAME = 'walk_parapet'
 
 # wall_rail (the stone-wall rail proposal)
-WALL_RAIL = 'rail'          # USER (Derek: "stone walls instead of diorite slabs"): stone_brick_wall
-POST_GRID = 10              # USER (Derek: "posts every 10"): posts on world coordinates ending in 0
+WALL_RAIL = 'rail'          # USER (Derek: "stone walls instead of diorite slabs", then "fewer
+                            # blocks ... more fences instead"): a continuous stone_brick_wall rail
+                            # on the parapet row at walk + 1, no merlons
+BLOCK_POST_GRID = 5         # USER (Derek: "keep blocks for main posts. Maybe do blocks every 5"):
+                            # block posts on world coordinates ending in 0 or 5
+BLOCK_POST_UP = 1           # ESTIMATE: a block post is stone bricks from the parapet row to walk + 1
+                            # (level with the rail, a solid pier in it) ...
+BLOCK_POST_CAP = 'trim_slab'  # ESTIMATE: ... capped by a stone brick slab at walk + 2, so it stands
+                            # half a block above the rail
+POST_GRID = 10              # USER (Derek's earlier "posts every 10", not restated in his newer note):
+                            # lantern posts on world coordinates ending in 0 (a subset of the 5s)
 POST_BODY = 'wall'          # ESTIMATE (as the stone arch bridge's 'stone' grid post): stone bricks
 POST_TOP = 'rail'           # ESTIMATE (as the bridge post): one stone-brick wall over the body
 POST_LIGHT = 'lantern'      # ESTIMATE (as the bridge post): a lantern standing on the top wall
-POST_BODY_UP = 2            # ESTIMATE: the body rises to walk + 2, the merlon caps' height, so
-                            # the top wall stands one above the rail and the lantern on it
+POST_BODY_UP = 2            # ESTIMATE: a lantern post's body rises to walk + 2 (the old merlon-cap
+                            # height), the top wall at walk + 3 and the lantern at walk + 4
 
 FEATURES = {
     'corbelled_parapet': dict(on=False, every=1, tiers=1, corbel='trim_stairs', alt='trim_slab',
@@ -77,8 +88,9 @@ FEATURES = {
     'recessed_panels': dict(on=False, y0=1, y1=2, inset=1),
     'arrow_slits': dict(on=False, y=1, h=2),
     'banners': dict(on=False, y=3, role='banner'),
-    'wall_rail': dict(on=False, rail=WALL_RAIL, replaces='accent_a_slab', grid=POST_GRID,
-                      post=POST_BODY, post_top=POST_TOP, light=POST_LIGHT, body_up=POST_BODY_UP),
+    'wall_rail': dict(on=False, rail=WALL_RAIL, block_grid=BLOCK_POST_GRID, block_up=BLOCK_POST_UP,
+                      cap=BLOCK_POST_CAP, grid=POST_GRID, post=POST_BODY, post_top=POST_TOP,
+                      light=POST_LIGHT, body_up=POST_BODY_UP),
 }
 
 
@@ -217,37 +229,43 @@ def texture(c, m, p, us):
 
 def _wall_rail(c, m, p, us, o, d):
     """The wall_rail feature on the parapet plane d (-1 under a corbelled
-    parapet, else 0): every `replaces` block at walk + 1 / walk + 2 on the
-    parapet plane(s) becomes `rail`; a lantern post on each column whose world
-    coordinate along the run is a multiple of o['grid']."""
+    parapet, else 0): above the parapet row (walk) the merlons and coping on
+    the parapet plane(s) are cleared and a `rail` wall stands at walk + 1 on
+    plane d; block posts on world coordinates that are multiples of
+    o['block_grid'], lantern posts on multiples of o['grid']."""
     walk, phase = p.wall_walk, m['merlon_phase']
     along = m.get('world_u') or {u: u + phase for u in us}   # no world: the ward frame
     acc = []
-    swapped = []
     for u in us:
         for dd in sorted({0, d}):
-            for y in (walk + 1, walk + 2):
-                if c.is_role(u, y, dd, o['replaces']):
-                    c.put(u, y, dd, o['rail'])
-                    swapped.append((u, y, dd))
-    posts = [u for u in us if along[u] % o['grid'] == 0]
+            if c.get(u, walk, dd) is not None:
+                c.clear(u, walk + 1, dd, u, walk + 2, dd)
+        if c.get(u, walk, d) is not None:
+            c.put(u, walk + 1, d, o['rail'])
+    lit = [u for u in us if along[u] % o['grid'] == 0]
+    blocks = [u for u in us if along[u] % o['block_grid'] == 0 and u not in lit]
+    for u in blocks:
+        for y in range(walk, walk + o['block_up'] + 1):
+            c.put(u, y, d, o['post'])
+        c.put(u, walk + o['block_up'] + 1, d, o['cap'])
     top = walk + o['body_up']
-    for u in posts:
+    for u in lit:
         for y in range(walk, top + 1):
             c.put(u, y, d, o['post'])
         c.put(u, top + 1, d, o['post_top'])
         c.put(u, top + 2, d, o['light'])
     s0 = segments(us)[0]
-    crenels = [u for u in s0 if (u + phase) % 2 and u not in posts]
-    if crenels:
-        u = crenels[len(crenels) // 3]
-        acc.append(('Stone-brick wall rail in place of the diorite slabs',
-                    (u + 0.5, walk + 1.5, d + 0.5), 'left'))
-    mer = [u for u in s0 if not (u + phase) % 2 and u not in posts]
-    if mer:
-        u = mer[2 * len(mer) // 3]
-        acc.append(('Merlons kept, wall cap on each', (u + 0.5, walk + 2.5, d + 0.5), 'right'))
-    first = [u for u in posts if u in s0]
+    bs = [u for u in blocks if u in s0]
+    free = [u for u in s0 if along[u] % o['block_grid'] in (2, 3)]   # midway between posts
+    if free:
+        u = free[len(free) // 3]
+        acc.append(('Stone-brick wall rail, no merlons', (u + 0.5, walk + 1.5, d + 0.5), 'left'))
+    if bs:
+        u = bs[len(bs) // 2]
+        acc.append((f'Block post every {o["block_grid"]} (coordinate {along[u]}): '
+                    'stone bricks, slab cap', (u + 0.5, walk + o['block_up'] + 1.25, d + 0.5),
+                    'right'))
+    first = [u for u in lit if u in s0]
     if first:
         u = first[len(first) // 2]
         acc.append((f'Lantern post every {o["grid"]} (coordinate {along[u]}): '

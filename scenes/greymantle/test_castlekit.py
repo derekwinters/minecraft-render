@@ -215,23 +215,48 @@ class TestLayers(unittest.TestCase):
                              ('stone_brick_stairs', facing, 'top'), pos)
 
     def test_curtain_wall_rail(self):
-        # buttressed_wallrail: no diorite slab left on the curtain, a lantern on
-        # every curtain column whose world coordinate along the run ends in 0,
-        # and nothing else changed against buttressed but the parapet top
+        # buttressed_wallrail: no diorite slab and no merlon left on the outer
+        # parapet, a stone-brick wall rail on it, a block post on every curtain
+        # column whose world coordinate along the run ends in 5, a lantern post
+        # on every one ending in 0, and nothing below the walk changed
         from check_identity import RING_IDS
         wd = Ward('v10_ward')
         w0, o0, _, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'buttressed'})
         w1, o1, _, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'buttressed_wallrail'})
-        self.assertFalse([q for q in o1['curtain'] if w1.blocks[q].name == 'polished_diorite_slab'])
+        cur = o1['curtain']
+        self.assertFalse([q for q in cur if w1.blocks[q].name == 'polished_diorite_slab'])
         pl = wd.placement()
-        lit = [pl.pos(*q) for q in o1['curtain'] if w1.blocks[q].name == 'lantern']
         rx0, rx1, rz0, rz1 = wd.ring
         X0, _, Z0 = pl.pos(rx0, 0, rz0)
         X1, _, Z1 = pl.pos(rx1, 0, rz1)
-        self.assertEqual(len(lit), 20)
-        for X, Y, Z in lit:
-            self.assertEqual((X % 10 if Z in (min(Z0, Z1) - 1, max(Z0, Z1) + 1) else Z % 10), 0, (X, Y, Z))
         top = wd.g + wd.style.p.wall_walk
+        # the corbelled parapet plane: one outside the ring, all round
+        out = lambda P: P[2] in (min(Z0, Z1) - 1, max(Z0, Z1) + 1) or \
+            P[0] in (min(X0, X1) - 1, max(X0, X1) + 1)                       # noqa: E731
+        along = lambda P: P[0] if P[2] in (min(Z0, Z1) - 1, max(Z0, Z1) + 1) else P[2]  # noqa: E731
+        cols = {}
+        for q in cur:
+            P = pl.pos(*q)
+            if out(P) and q[1] >= top:
+                n = w1.blocks[q].name                # weathering mixes in mossy / cracked
+                n = 'stone_bricks' if n.endswith('stone_bricks') else n
+                cols.setdefault((P[0], P[2]), {})[q[1] - top] = n
+        self.assertTrue(cols)
+        lit = blk = 0
+        for (X, Z), col in cols.items():
+            a = along((X, 0, Z))
+            if a % 10 == 0:
+                lit += 1
+                self.assertEqual(col, {0: 'stone_bricks', 1: 'stone_bricks', 2: 'stone_bricks',
+                                       3: 'stone_brick_wall', 4: 'lantern'}, (X, Z))
+            elif a % 5 == 0:
+                blk += 1
+                self.assertEqual(col, {0: 'stone_bricks', 1: 'stone_bricks',
+                                       2: 'stone_brick_slab'}, (X, Z))
+            else:                                    # rail: no merlon, nothing above it
+                self.assertEqual(col.get(1), 'stone_brick_wall', (X, Z))
+                self.assertEqual(set(col), {0, 1}, (X, Z))
+        self.assertEqual((lit, blk), (20, 22))
         for q in set(w0.blocks) | set(w1.blocks):
             if w0.blocks.get(q) != w1.blocks.get(q):
                 self.assertGreaterEqual(q[1], top, q)

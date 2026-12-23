@@ -94,12 +94,12 @@ exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/cur
 
 [[module.variants]]
 id = "buttressed-wallrail"
-title = "Buttressed, stone wall rail (proposal)"
-summary = "Derek's idea (Dec 2026), not built in ward 1: the ward 1 wall with the parapet's polished diorite slab coping swapped for a stone-brick wall rail (merlons kept, a wall cap on each) and a lantern post on every world X (Z on the sides) ending in 0."
+title = "Buttressed, stone wall rail with block posts every 5 (proposal)"
+summary = "Derek's idea (Dec 2026), not built in ward 1: the ward 1 wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a stone-brick block post (slab cap) on every world X (Z on the sides) ending in 5 and a lantern post on every one ending in 0."
 outputs = [
-  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail and lantern posts on X 2650, 2660, 2670" },
-  { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section with the wall rail" },
-  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 now (diorite slab coping) above, the stone wall rail with lantern posts every 10 below" },
+  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts on X 2645, 2655, 2665, lantern posts on X 2650, 2660, 2670" },
+  { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section with the wall rail on the parapet row (no merlon)" },
+  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 now (merlons, diorite slab coping) above, the stone wall rail with block posts every 5 and lantern posts every 10 below" },
 ]
 exports = ["out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail.litematic", "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail_viewer.html"]
 

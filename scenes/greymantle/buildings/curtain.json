@@ -11,7 +11,7 @@
     "\"buttressed\" (USER, Dec 2026: Derek chose it).",
     "Every variant keeps the inner face, the walk height and the towers and gate;",
     "features only add blocks on the field side (1 to 2 blocks out); wall_rail",
-    "(buttressed_wallrail) swaps the parapet's diorite slab coping and adds lantern posts."
+    "(buttressed_wallrail) swaps the parapet's merlons and diorite coping for a wall rail and posts."
   ],
   "type": "curtain",
   "title": "Curtain wall (the ring)",
@@ -35,11 +35,11 @@
       }}
     },
     "buttressed_wallrail": {
-      "_about": "PROPOSAL (USER, Dec 2026: Derek, 'I wonder if the castle walls should have stone walls instead of diorite slabs. Same thing posts every 10.'): the ward 1 wall (buttressed) with the parapet's polished diorite slab coping swapped for a stone-brick wall rail, merlons kept, and a lantern post (stone bricks, a stone-brick wall, a lantern) on every world X (Z on the sides) ending in 0, as the stone arch bridge's grid posts. Not built in ward 1",
-      "title": "Buttressed, stone wall rail (proposal)",
+      "_about": "PROPOSAL (USER, Dec 2026: Derek, 'I wonder if the castle walls should have stone walls instead of diorite slabs. Same thing posts every 10.', then 'Try fewer blocks on the castle wall parapet. More fences instead. Keep blocks for main posts. Maybe do blocks every 5.'): the ward 1 wall (buttressed) with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a stone-brick block post (slab cap) on every world X (Z on the sides) ending in 5 and a lantern post (stone bricks, a stone-brick wall, a lantern, as the stone arch bridge's grid posts) on every one ending in 0. Not built in ward 1",
+      "title": "Buttressed, stone wall rail with block posts every 5 (proposal)",
       "extends": "buttressed",
       "measurements": {"features": {
-        "wall_rail": {"on": true, "grid": 10}
+        "wall_rail": {"on": true, "block_grid": 5, "grid": 10}
       }}
     },
     "banded": {

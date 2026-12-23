@@ -18,6 +18,7 @@ Writes, for each variant (and the plain wall, no variant, as 'baseline'):
     out/curtain_variants_profiles.png             the sections side by side
     out/curtain_variants_wallrail_vs_current.png  the parapet top of ward 1's wall (buttressed)
                                                   next to the stone wall rail proposal
+                                                  (block posts every 5, lantern posts every 10)
 
 and prints each variant's block count, world extents and the extra
 materials compared with the baseline. The variants are defined in
@@ -25,9 +26,10 @@ buildings/curtain.json ("variants"); the features in
 castlekit/forms/curtain_walk.py (FEATURES). The baseline is the plain wall
 as first built; ward 1 (wards/v10_ward.json) builds 'buttressed' (USER,
 Dec 2026: Derek's choice); the others are PROPOSALS. 'buttressed_wallrail'
-(Derek's idea, Dec 2026) is ward 1's wall with the diorite slab coping
-swapped for a stone-brick wall rail and a lantern post on every world X
-(Z on the sides) ending in 0.
+(Derek's idea, Dec 2026) is ward 1's wall with the merlons and diorite slab
+coping replaced by a continuous stone-brick wall rail, a stone-brick block
+post on every world X (Z on the sides) ending in 5 and a lantern post on
+every one ending in 0.
 """
 import argparse
 import json
@@ -49,7 +51,9 @@ BASELINE = 'baseline'                       # the plain wall (no variant, varian
 with open(os.path.join(HERE, 'wards', WARD + '.json')) as _f:
     WARD_VARIANT = json.load(_f)['curtain'].get('variant')   # the one the ward builds (buttressed)
 VARIANTS = (BASELINE, 'corbelled', 'buttressed', 'buttressed_wallrail', 'banded', 'full')
-PROPOSAL = 'buttressed_wallrail'  # USER (Derek, Dec 2026): stone walls for the diorite slabs, posts every 10
+PROPOSAL = 'buttressed_wallrail'  # USER (Derek, Dec 2026): stone wall rail for the diorite slabs and merlons
+BLOCK_GRID = 5              # USER (Derek: "maybe do blocks every 5"): block posts on X ending in 0 or 5 (labels)
+LANTERN_GRID = 10           # USER (Derek's earlier "posts every 10"): lantern posts on X ending in 0 (labels)
 FORMATS = ('litematic', 'nbt', 'html', 'json')
 AUTHOR = 'modular-castle'
 OUT = 'out'
@@ -143,15 +147,18 @@ def parapet_top(wd, variant, w, infos, spec, st):
     mer = [x for x in range(x0, x1 + 1) if (x + phase) % 2 == 0]
     labs = []
     if variant == PROPOSAL:
-        posts = [x for x in range(x0, x1 + 1) if X(x) % 10 == 0 and (x, walk + 4, rz0 - 1) in w.blocks]
-        crn = [x for x in range(x0, x1 + 1) if (x + phase) % 2 and x not in posts]
-        mr = [x for x in mer if x not in posts]
-        labs += [H.L('Stone-brick wall rail across each crenel', (crn[2] + 0.5, walk + 1.5, rz0 - 0.5), 'right'),
-                 H.L('Merlons kept, a wall cap on each', (mr[-3] + 0.5, walk + 2.5, rz0 - 0.5), 'left')]
-        for x in posts:
-            labs.append(H.L(f'Lantern post on X {X(x)}', (x + 0.5, walk + 4.4, rz0 - 0.5), 'left'
-                            if x > (x0 + x1) / 2 else 'right'))
+        lit = [x for x in range(x0, x1 + 1) if X(x) % LANTERN_GRID == 0]
+        blk = [x for x in range(x0, x1 + 1) if X(x) % BLOCK_GRID == 0 and x not in lit]
+        free = [x for x in range(x0, x1 + 1) if x not in lit and x not in blk]
+        labs.append(H.L('Stone-brick wall rail, no merlons', (free[2] + 0.5, walk + 1.5, rz0 - 0.5), 'right'))
+        b, l = blk[len(blk) // 2], lit[-1]            # one of each; the note lists them all
+        labs.append(H.L(f'Block post on X {X(b)} (every 5): stone bricks, slab cap',
+                        (b + 0.5, walk + 2.25, rz0 - 0.5), 'right'))
+        labs.append(H.L(f'Lantern post on X {X(l)} (every 10)', (l + 0.5, walk + 4.4, rz0 - 0.5), 'left'))
+        extra = (f'; block posts on X {", ".join(str(X(x)) for x in blk)}, '
+                 f'lantern posts on X {", ".join(str(X(x)) for x in lit)}')
     else:
+        extra = ''
         crn = [x for x in range(x0, x1 + 1) if (x + phase) % 2]
         labs += [H.L('Polished diorite slab on each crenel', (crn[2] + 0.5, walk + 1.25, rz0 - 0.5), 'right'),
                  H.L('Merlons with a diorite slab coping', (mer[-3] + 0.5, walk + 2.25, rz0 - 0.5), 'left')]
@@ -161,7 +168,7 @@ def parapet_top(wd, variant, w, infos, spec, st):
     render(H.world(sub), iso('front-right', yaw=CLOSE_YAW, pitch=TOP_PITCH), path, labels=labs,
            title=f'Parapet: {title_of(spec, variant)}',
            note=f'Front wall top, design x {x0}..{x1} (world X {X(x0)}..{X(x1)}, west on the right), '
-                f'the top {TOP_ROWS} rows of wall, walk and parapet',
+                f'the top {TOP_ROWS} rows of wall, walk and parapet{extra}',
            scale=TOP_SCALE, style=st, compass=H.rose(wd.rose()))
     return path
 
@@ -243,7 +250,7 @@ def main(argv=None):
               f'Wall sections at design x {SECTION_X}, a buttress column (field side right)')
     if len(tops) == 2:
         sheet([tops[WARD_VARIANT], tops[PROPOSAL]], f'{OUT}/curtain_variants_wallrail_vs_current.png', 1,
-              'Parapet: ward 1 now (diorite slab coping) vs stone wall rail, lantern posts every 10')
+              'Parapet: ward 1 now (merlons, diorite slab coping) vs stone wall rail, block posts every 5, lanterns every 10')
     return 0
 
 
