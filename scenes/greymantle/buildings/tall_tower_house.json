@@ -24,7 +24,7 @@
         "start": 8
       },
       "source": "ESTIMATE",
-      "note": "Derek (Dec 2026): no turning treads, a flat block landing wherever the stair changes direction. A 2 x 5 switchback along the back (south) wall, ix 1..5, iz 6..7 (clear of the back-left turret's inner corner at (0, 7) and of the chimney stack's cells ix 5, iz 3..4), one lap of the loop per storey: from the floor landing (2, 7) (1, 7) (1, 6) three treads up +x along iz 6, a 2-cell half-landing (5, 6) (5, 7) at floor +3 (polished andesite blocks), three rises back -x along iz 7, the third onto the next floor at (2, 7). start: the loop index of the ground-floor arrival cell (2, 7). Every window stays clear: the back windows behind (1, 7) (floor landing) and (4, 7) (tread at floor +4, above the window)"
+      "note": "Derek (Dec 2026): no turning treads, a flat block landing wherever the stair changes direction. A 2 x 5 switchback along the back (south) wall, ix 1..5, iz 6..7 (clear of the back-left turret's inner corner at (0, 7) and of the chimney stack's cells ix 5, iz 3..4), one lap of the loop per storey: from the floor landing (2, 7) (1, 7) (1, 6) three treads up +x along iz 6, a 2-cell half-landing (5, 6) (5, 7) at floor +3 (polished andesite blocks), three treads back -x along iz 7 at (4, 7) +4, (3, 7) +5 and (2, 7) +6, the top one set in the next floor's top slab row flush with it (Derek: 3 stairs up one way, 3 up the other), then the floor landing (1, 7) (1, 6) turns into the next flight; the garret landing is (1, 7). start: the loop index of the ground-floor arrival cell (2, 7). Every window stays clear: the back windows behind (1, 7) (floor landing) and (4, 7) (tread at floor +4, above the window)"
     }
   },
   "roles": {}

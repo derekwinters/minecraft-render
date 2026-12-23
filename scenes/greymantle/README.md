@@ -80,15 +80,17 @@ don't like the stairs turning directions at a connection. if the direction of th
 changes, there should be a flat block landing at the transition." It now has a 2 x 5
 switchback along the south (back) wall instead: from a 3-cell floor landing at the west end, 3
 polished andesite treads up east, a flat 2-cell half-landing of polished andesite blocks across
-the east end at floor +3, 3 rises back west onto the next floor, where the floor landing turns
-flat into the next flight. Every tread is in a straight run; every change of direction is on a
+the east end at floor +3, 3 treads back west, the top one set in the next floor flush with it,
+where the floor landing turns flat into the next flight (Derek: "3 stairs up one direct, three
+stairs up the other"). Every tread is in a straight run; every change of direction is on a
 flat landing (checked). A 5-cell opening in each floor and guard rails. Walls, windows, door,
 turrets, roof, floor heights and footprint are unchanged, and every window stays clear. It is
 the `stair` measurement of `buildings/tall_tower_house.json` (`parts.landing_stair`);
 `tall_tower_house_stair.py` draws it (cutaways, sections, a plan of every floor) and checks it.
 In world coordinates the stair occupies X 2678..2682, Z -182..-181; the ground-floor landing is
 X 2678..2679 (Y 93), the half-landings are X 2682, Z -182..-181 at Y 96, 102, 108, 114, and the
-stair arrives in the garret at X 2679, Z -181 (Y 117).
+last tread up into the garret is at X 2679, Z -181 (stair block at Y 116, walked at Y 117),
+onto the garret landing at X 2678.
 
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).

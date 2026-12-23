@@ -185,7 +185,8 @@ def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, loca
     """Walk the stair; check rise <= 1, >= 2 air over every walking cell,
     that each landing opens onto its floor, and that every slab cell outside
     the stair opening is exactly 2 solid blocks (a tread or a turn landing
-    of the stair itself may sit in a slab row of the opening). flat_turns:
+    of the stair itself, and the block holding one up, may sit in a slab row
+    of the opening). flat_turns:
     also check_turns (the stair changes direction only on flat landings).
     Returns report lines; raises AssertionError on failure.
     interior: world (x, z) cells inside the walls; solid_cells: cells that
@@ -237,7 +238,8 @@ def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, loca
                     opening.append(c)
                     left = [(y, w.get(x, y, z)) for y in (F - 2, F - 1)]
                     if any(b is not None and b.get('shape', '') != 'stairs' and
-                           'stairs' not in b.name and (c, y) not in support for y, b in left):
+                           'stairs' not in b.name and (c, y) not in support and
+                           (c, y + 1) not in support for y, b in left):
                         bad.append(f'slab {k} cell {c}: 1-block shelf in the opening')
                     continue
                 bad.append(f'slab {k} (walk y={F}) cell {c} not 2 solid blocks')

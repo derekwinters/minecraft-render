@@ -69,16 +69,21 @@ Renders and the check: `tall_tower_house_stair.py`
 - Per storey, from the floor landing (2, 7) (1, 7) (1, 6): 3 treads up +x
   along iz 6 at (2, 6), (3, 6), (4, 6) (floor +1..+3); a 2-cell half-landing
   across the east end at (5, 6) (5, 7), floor +3, polished andesite blocks
-  level with the last tread; 3 rises back -x along iz 7, (4, 7) at +4,
-  (3, 7) at +5, the third onto the next floor at (2, 7); there the floor
-  landing turns flat at (1, 7) and (1, 6) into the next flight. The ground
-  floor starts at (2, 7); the stair arrives in the garret at (2, 7). 4
-  turns per storey, all flat (2 on the half-landing, 2 on the floor
-  landing); 5 treads per storey, 20 in all, every one in a straight run and
-  facing the way it is walked.
-- Opening in each floor: 5 cells, (4, 6) (5, 6) (5, 7) (4, 7) (3, 7), the
-  (3, 7) tread sitting in the slab's lower row. Floors stay 2 solid blocks
-  everywhere else (40 cells per upper floor).
+  level with the last tread; 3 treads back -x along iz 7, (4, 7) at +4,
+  (3, 7) at +5 and (2, 7) at +6: that top tread sits in the next floor's
+  top slab row, flush with the floor, on the slab's lower row (Derek: "It
+  needs to be a stair at the top of that too. 3 stairs up one direct, three
+  stairs up the other."). Then the floor landing turns flat at (1, 7) and
+  (1, 6) into the next flight. The ground floor starts flat at (2, 7); in
+  the garret the top tread at (2, 7) leads onto the 1-cell landing (1, 7).
+  4 turns per storey, all flat (2 on the half-landing, 2 on the floor
+  landing); 6 treads per storey (3 up +x, 3 up -x), 24 in all, every one in
+  a straight run and facing the way it is walked.
+- Opening in each floor: 5 open cells, (4, 6) (5, 6) (5, 7) (4, 7) (3, 7),
+  the (3, 7) tread sitting in the slab's lower row, plus the top tread
+  (2, 7) set in the top row (the check counts 6 opening cells: a stair
+  block, or the slab block holding one up, may sit in the opening). Floors
+  stay 2 solid blocks everywhere else (39 cells per upper floor).
 - Guard rails (stone-brick wall on the ground, spruce fence above) at
   (3..5, 5) on every floor below the garret; in the garret at (3, 6),
   (4, 5), (5, 5). The way off each landing is (1, 5), (0, 6), (0, 7).
@@ -93,8 +98,8 @@ Renders and the check: `tall_tower_house_stair.py`
   landing, every landing opens onto its floor, every floor 2 thick outside
   the opening, and wherever the walking direction changes the cell is a
   landing (never a tread), level with the cell before it, on a solid full
-  block; every tread faces the way it is walked. RESULT: PASS, 16 changes of
-  direction, all on flat landings.
+  block; every tread faces the way it is walked. RESULT: PASS, 42 cells, 24
+  treads, 16 changes of direction, all on flat landings.
 
 ## Newel stair
 

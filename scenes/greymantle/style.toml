@@ -249,7 +249,7 @@ outputs = [
   { glob = "out/ward_tall_iso.png", caption = "On its plot in the ward" },
   { glob = "out/tall_tower_house_cutaway.png", caption = "Cutaway from the north-west: the switchback stair along the south wall on every floor, a flat half-landing at each turn", kind = "section" },
   { glob = "out/tall_tower_house_cutaway_stair.png", caption = "Cutaway from the south-east: every flight and half-landing in profile, ground floor to garret", kind = "section" },
-  { glob = "out/tall_tower_house_section_front.png", caption = "Section through both lanes of the stair, looking south", kind = "section" },
+  { glob = "out/tall_tower_house_section_front.png", caption = "Section through the south wall lane of the stair, looking north: 3 treads up west off the half-landing, the top one set in the floor", kind = "section" },
   { glob = "out/tall_tower_house_section_side.png", caption = "Section through the east end of the stair (treads and half-landings), looking east", kind = "section" },
   { glob = "out/tall_tower_house_plans.png", caption = "Plans of every floor: stair, floor and half-landings, openings and guard rails", kind = "plan" },
   { glob = "out/tall_tower_house_plan_0_groundfloor.png", caption = "Ground floor plan: stair foot", kind = "plan" },

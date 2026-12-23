@@ -6,8 +6,9 @@ buildings/tall_tower_house.json; parts.landing_stair).
 The stair climbs only on straight runs and changes direction only on flat landings (Derek,
 Dec 2026): a 2 x 5 switchback along the south (back) wall, one lap per storey. From the
 floor landing at the west end, 3 treads up east along the inner lane, a 2-cell half-landing
-across the east end at floor +3, 3 rises back west along the south wall, the third onto the
-next floor, where the landing turns into the next flight.
+across the east end at floor +3, 3 treads back west along the south wall, the third set in
+the next floor's top slab row, flush with it, then the floor landing turns into the next
+flight (Derek: "3 stairs up one direction, three stairs up the other").
 
     python -m blockrender scenes/greymantle/tall_tower_house_stair.py
 
@@ -16,7 +17,8 @@ Writes out/tall_tower_house_<view>.png:
                         the south 3 rows off (view only): the stair on every floor
     cutaway_stair       from the south-east, east and south walls off: every flight and
                         half-landing in profile from the ground floor to the garret
-    section_front       2-block slice through both lanes of the stair, looking south
+    section_front       1-block slice through the south wall lane, looking north: the
+                        flight back west, its top tread set in the floor
     section_side        slice through the east end (treads and half-landings), looking east
     plan_<k>_<floor>    one plan per floor (ground, storeys 1..3, garret)
     plans               the plans side by side
@@ -114,8 +116,9 @@ class Frame:
         return [(c, s, kind) for c, s, kind in self.path if lo < s < hi]
 
     def steps(self, k):
-        """Treads from floor k to floor k + 1, lowest first."""
-        return [(c, s) for c, s, kind in self.storey(k) if kind == 'step']
+        """Treads from floor k to floor k + 1, lowest first (the last one set in floor k + 1)."""
+        lo, hi = self.floors[k], self.floors[k + 1]
+        return [(c, s) for c, s, kind in self.path if kind == 'step' and lo < s <= hi]
 
     def half(self, k):
         """The half-landing (turn cells) between floor k and floor k + 1."""
@@ -168,7 +171,8 @@ def cutaway(w, f, wd, st):
     labels += [
         L('Floor landing: turns into the next flight', f.c(f.landing(1)[-1], f.floors[1]),
           'right'),
-        L('Stair arrives in the garret', f.c(f.landing(n)[0], f.floors[-1]), 'right'),
+        L('Top tread, flush with the garret floor', f.c(f.steps(n - 1)[-1][0], f.floors[-1] - .5),
+          'right'),
     ]
     render(H.world(lift_west_roof(w, f)), iso('front-right', pitch=CUT_PITCH),
            f'{OUT}_cutaway.png', clip=H.clip(clip), labels=labels, style=st, scale=CUT_SCALE,
@@ -186,7 +190,7 @@ def cutaway_stair(w, f, wd, st):
         c, s = f.half(k)[-1]
         labels.append(L(f'Half-landing, floor +{s - f.g}', f.c(c, s - .5), 'left'))
     c, s = f.steps(1)[-1]
-    labels.append(L('3 rises west along the south wall, onto the floor', f.c(c, s - .5), 'left'))
+    labels.append(L('3 treads up west, the top one set in the floor', f.c(c, s - .5), 'left'))
     labels += [
         L('Top landing in the garret', f.c(f.landing(len(f.floors) - 1)[0], f.floors[-1]),
           'left'),
@@ -210,31 +214,39 @@ def cutaway_stair(w, f, wd, st):
 
 # ------------------------------------------------------------------ sections
 def section_front(w, f, st):
-    zc = f.lane_in
+    zw = f.lane_wall                                            # the lane by the south wall
     labels = []
     for k in range(len(f.floors)):
-        labels.append(L(floor_label(f, k), (f.x0 + 1.5, f.floors[k] - (.5 if k else 0), zc), 'right'))
+        labels.append(L(floor_label(f, k), (f.x0 + 1.5, f.floors[k] - (.5 if k else 0), zw + .5),
+                        'left'))
     F1 = f.floors[1]
     labels.append(L(f'2-block floor (rows {F1 - 2 - f.g:+d}, {F1 - 1 - f.g:+d})',
-                    (f.x0 + 1.5, F1 - 1, zc), 'right'))
-    c, s = f.steps(1)[1]
-    labels.append(L('Tread, inner lane (in the section plane)', (c[0] + .5, s - .5, zc), 'left'))
-    c, s = f.steps(2)[-2]
-    labels.append(L('Tread, south wall lane (behind)', (c[0] + .5, s - .5, zc + 1), 'left'))
-    c, s = f.half(2)[0]
-    labels.append(L('Half-landing block (flat turn)', (c[0] + .5, s - .5, zc), 'left'))
-    lc = [q for q in f.landing(3) if q[1] == zc][0]
-    labels.append(L('Floor landing (flat turn)', (lc[0] + .5, f.floors[3] - .5, zc), 'right'))
-    hole = [c for c in f.cells if c[1] == zc and
-            w.blocks.get((c[0], f.floors[3] - 1, c[1])) is None]
+                    (f.x0 + 1.5, F1 - 1, zw + .5), 'left'))
+    c, s = f.steps(1)[-2]
+    labels.append(L('Tread up west (2nd of 3)',
+                    (c[0] + .5, s - .5, zw + .5), 'right'))
+    c, s = f.steps(2)[-1]
+    labels.append(L('Top tread (3rd of 3), set in the floor flush with it',
+                    (c[0] + .5, s - .5, zw + .5), 'right'))
+    c, s = f.steps(1)[3]
+    labels.append(L('First tread back west, off the half-landing', (c[0] + .5, s - .5, zw + .5),
+                    'right'))
+    c, s = [(c, s) for c, s in f.half(2) if c[1] == zw][0]
+    labels.append(L('Half-landing block (flat turn)', (c[0] + .5, s - .5, zw + .5), 'right'))
+    lc = [q for q in f.landing(1) if q[1] == zw][0]
+    labels.append(L('Floor landing (flat turn)', (lc[0] + .5, f.floors[1] - .5, zw + .5), 'right'))
+    hole = [c for c in f.cells if c[1] == zw and                # open through both slab rows
+            all(w.blocks.get((c[0], y, c[1])) is None for y in (f.floors[3] - 2, f.floors[3] - 1))]
     if hole:
-        labels.append(L('Opening in the floor', (hole[0][0] + .5, f.floors[3] - 1.5, zc), 'left'))
-    labels.append(L('Garret floor = top 2 wall rows', (f.x0 + 1.5, f.top, zc), 'right'))
-    render(H.world(w), ortho('front'), f'{OUT}_section_front.png', clip={'z': (zc, zc + 1)},
+        labels.append(L('Opening in the floor', (hole[-1][0] + .5, f.floors[3] - 1, zw + .5),
+                        'right'))
+    labels.append(L('Garret floor = top 2 wall rows', (f.x0 + 1.5, f.top, zw + .5), 'left'))
+    render(H.world(w), ortho('back'), f'{OUT}_section_front.png', clip={'z': (zw, zw)},
            ruler=True, grid=True, labels=labels, style=st, scale=SECTION_SCALE,
            ruler_vfmt=lambda y: f'{y - f.g:+d}', ruler_vtitle='height above the ground floor',
-           ruler_hmap=f.wx, ruler_htitle='world X (east on the left)', ruler_every=2,
-           title='Tall tower house: section through both lanes of the stair, looking south',
+           ruler_hmap=f.wx, ruler_htitle='world X (east on the right)', ruler_every=2,
+           title='Tall tower house: section through the south wall lane of the stair, '
+                 'looking north (3 treads up west, the top one in the floor)',
            note=NOTE)
 
 
@@ -281,8 +293,11 @@ def plan_labels(w, f, k, info):
                 if all(w.blocks.get((c[0], y, c[1])) is None for y in range(F - 2, F + cut + 1))]
         if hole:
             out.append(L('Opening in the floor, stair down', f.c(hole[0], F - 2), 'left'))
+    if k:
+        c, s = f.steps(k - 1)[-1]
+        out.append(L('Top tread of the flight up, flush with the floor', f.c(c, s), 'left'))
     if last:
-        out.append(L('Stair arrives (1 cell)', f.c(land[0], F), 'right'))
+        out.append(L('Garret landing (1 cell)', f.c(land[0], F), 'right'))
     else:
         out.append(L(f'Floor landing ({len(land)} cells, the turn is flat)', f.c(land[0], F),
                      'right'))

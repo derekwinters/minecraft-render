@@ -61,10 +61,11 @@ class TestLayers(unittest.TestCase):
     def test_tall_tower_house_stair(self):
         """The tall tower house's switchback stair, as built in the ward (pads under it):
         every rise 0 or 1, 2+ clear rows over every tread and landing, every landing opens
-        onto its floor, each slab 2 solid blocks outside the 5-cell opening, and the stair
-        changes direction only on flat landings, never on a tread (interiors.check_stair
-        with flat_turns); and nothing outside the stair, its opening and rails differs from
-        the shell without it. The short tower house has no stair."""
+        onto its floor, each slab 2 solid blocks outside the 6-cell opening, per storey 3
+        treads up +x, a flat half-landing and 3 treads up -x (the top one set in the next
+        floor, flush with it), and the stair changes direction only on flat landings, never
+        on a tread (interiors.check_stair with flat_turns); and nothing outside the stair,
+        its opening and rails differs from the shell without it. The short tower house has no stair."""
         import interiors as I
         from castlekit import parts as P
         from check_identity import spec_alone
@@ -75,13 +76,25 @@ class TestLayers(unittest.TestCase):
                               st['solid'], 'tall tower house in the ward', flat_turns=True)
         self.assertEqual(lines[-1], 'RESULT: PASS')
         self.assertIn('Turn check: 16 changes of direction, all on flat landings', lines[1])
-        self.assertEqual(len(path), 41)                             # 4 laps of 10 + the garret
+        self.assertEqual(len(path), 42)                             # 4 laps of 10 + start + garret landing
         self.assertEqual(st['floors'], [9, 15, 21, 27, 33])         # ground .. garret walking y
         rises = {b[1] - a[1] for a, b in zip(path, path[1:])}
         self.assertEqual(rises, {0, 1})
         kinds = [k for _, _, k in path]
-        self.assertEqual(kinds.count('step'), 20)                   # 5 treads per storey
+        self.assertEqual(kinds.count('step'), 24)                   # 6 treads per storey
         self.assertEqual(kinds.count('turn'), 8)                    # a 2-cell half-landing per storey
+        for k, F in enumerate(st['floors'][:-1]):                   # 3 up +x, flat, 3 up -x
+            steps = [(c, s, w.get(c[0], s - 1, c[1])) for c, s, kd in path
+                     if kd == 'step' and F < s <= F + 6]
+            self.assertEqual([b.props.get('facing') for _, _, b in steps],
+                             ['+x'] * 3 + ['-x'] * 3, F)
+            self.assertEqual([s for _, s, _ in steps], list(range(F + 1, F + 7)), F)
+            top = steps[-1]                                         # the last tread: in the floor
+            self.assertEqual(top[1], st['floors'][k + 1])
+            self.assertTrue(I.solid_full(w, (top[0][0], top[1] - 2, top[0][1])), F)
+            half = [c for c, s, kd in path if kd == 'turn' and s == F + 3]
+            self.assertEqual(len(half), 2, F)
+        self.assertEqual(path[-1][2], 'land4')                      # the garret landing, flat
         for n in range(1, len(path) - 1):                           # turns: flat, never on a tread
             d_in, d_out = (P.step_dir(path[n - 1][0], path[n][0]),
                            P.step_dir(path[n][0], path[n + 1][0]))
@@ -95,10 +108,10 @@ class TestLayers(unittest.TestCase):
         w2.put(corner[0][0], corner[1] - 1, corner[0][1], 'polished_andesite_stairs', facing='+x')
         bent = path[:6] + [(corner[0], corner[1] + 1, 'step')] + path[7:]
         self.assertGreater(len(I.check_turns(w2, bent)[1]), 0)
-        for F in st['floors'][1:]:                                  # a 5-cell opening per slab
+        for F in st['floors'][1:]:                                  # 6-cell opening (with the top tread)
             opening = [q for q in st['interior'] if q not in st['solid'] and
                        not all(I.solid_full(w, (q[0], y, q[1])) for y in (F - 2, F - 1))]
-            self.assertEqual(len(opening), 5, F)
+            self.assertEqual(len(opening), 6, F)
         on, off = (spec_alone('tall_tower_house', (0, 0, 0), **kw) for kw in ({}, {'stair': None}))
         diff = {p for p in set(on.blocks) | set(off.blocks)
                 if (on.blocks.get(p) and (on.blocks[p].name, on.blocks[p].props)) !=

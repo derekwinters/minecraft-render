@@ -474,8 +474,9 @@ def newel_stair(c, cycle, newel, start, landings, floors, newel_y, interior, sol
 # loop where the walking direction changes (a corner) is a turn cell, walked
 # level with the cell before it; every other cell rises 1. A 2 x 5 loop is
 # a switchback (dogleg): 3 treads up one lane, a 2-cell half-landing across
-# the end, 3 rises back down the other lane onto the next floor, and a
-# 2-cell landing on the floor at the other end to turn into the next flight.
+# the end, 3 treads back down the other lane (the top one set in the next
+# floor, flush with it), and a 2-cell landing on the floor at the other end
+# to turn into the next flight.
 def stair_turns(cycle):
     """Indices of the cells of a closed loop where the walking direction
     changes (the corners)."""
@@ -486,12 +487,15 @@ def stair_turns(cycle):
 
 def landing_stair_path(cycle, start, floors):
     """[(cell, walking y, kind)] round a closed loop of cells from index
-    `start`, walking at floors[0], to the first cell at floors[-1]. Turn
-    cells (stair_turns) are level with the cell before them, every other
-    cell rises 1, so one lap climbs len(cycle) - turns rows: that must be
-    the storey (floors equally spaced). kind: 'land<k>' for a cell at floor
-    k's walking level (the arrival and the turns on that floor), 'turn' for
-    a flat landing between floors, 'step' for a tread."""
+    `start`, walking at floors[0], up to the first turn cell at floors[-1].
+    Turn cells (stair_turns) are level with the cell before them, every
+    other cell rises 1 and is a tread, so one lap climbs len(cycle) - turns
+    rows: that must be the storey (floors equally spaced). The last rise of
+    each flight onto a floor is a tread too, its block in the floor's top
+    slab row, flush with the floor; the turn cells after it are the floor
+    landing. kind: 'land<k>' for a cell walked flat at floor k's level (the
+    start and the turns on that floor), 'turn' for a flat landing between
+    floors, 'step' for a tread."""
     n = len(cycle)
     turns = stair_turns(cycle)
     lap = n - len(turns)
@@ -500,12 +504,13 @@ def landing_stair_path(cycle, start, floors):
     level = {F: k for k, F in enumerate(floors)}
     i, s = start, floors[0]
     out = [(cycle[i % n], s, 'land0')]
-    while s < floors[-1]:
+    while s < floors[-1] or out[-1][2] == 'step':
         i += 1
         turn = i % n in turns
         if not turn:
             s += 1
-        kind = f'land{level[s]}' if s in level else 'turn' if turn else 'step'
+        assert s <= floors[-1], 'a tread rises past the top floor (no turn after the arrival)'
+        kind = 'step' if not turn else f'land{level[s]}' if s in level else 'turn'
         out.append((cycle[i % n], s, kind))
     return out
 
