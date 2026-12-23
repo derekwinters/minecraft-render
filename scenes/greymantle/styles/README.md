@@ -108,6 +108,7 @@ generic parts in `castlekit/parts.py` (`corbel_row`, `parapet`, `buttress`,
 | `recessed_panels` | face row cleared 1 deep between buttresses | `y0` 1, `y1` 2, `inset` 1 (needs buttresses) |
 | `arrow_slits` | 1 x `h` openings in the face row, midway between buttresses (without buttresses, at the buttress rhythm) | `y` 1, `h` 2 |
 | `banners` | a banner on the front of every other buttress | `y` 3, `role` `banner` |
+| `wall_rail` | the parapet's polished diorite slab coping (on the merlons and across the crenels) swapped for stone-brick wall blocks, merlons kept; a lantern post on every column whose world coordinate along the run (X on the front and back, Z on the sides; the ward passes `world_u`) is a multiple of `grid`: stone bricks up to the merlon-cap height, a stone-brick wall above and a lantern on it, as the stone arch bridge's grid posts. The inner railing is left as it is | `rail` `rail`, `grid` 10, `post` `wall`, `post_top` `rail`, `light` `lantern`, `body_up` 2 |
 
 What stays fixed: the inner face, the walk height, the inner rail, and every
 tower and gate block. Features are added only on the field side, at most 2
@@ -116,15 +117,19 @@ and paste corner stay the same (`test_curtain_variants_contract`). The
 outermost face row changes only where a slit, recess or the walk backing
 cuts it.
 
-`buildings/curtain.json` defines four variants. Derek chose `buttressed`
+`buildings/curtain.json` defines five variants. Derek chose `buttressed`
 for ward 1 (Dec 2026), so `wards/v10_ward.json` and every ward render and
-export built from it show that wall; the other three stay PROPOSALS:
+export built from it show that wall; the other four stay PROPOSALS
+(`buttressed_wallrail` is Derek's idea from Dec 2026, "stone walls instead
+of diorite slabs ... posts every 10", drawn beside ward 1's wall for
+comparison in `out/curtain_variants_wallrail_vs_current.png`):
 
 | variant | features | ring blocks (curtain, gate, towers; no pads) | extra blocks to gather vs the plain wall |
 |---|---|---|---|
 | (none, baseline) | plain wall, as first built | 10,719 | - |
 | `corbelled` | corbelled parapet (every column, 2 tiers, walk 3 wide) | 11,019 | +300 stone brick stairs |
 | `buttressed` (**ward 1**) | corbelled + buttresses every 8 + plinth | 11,691 | +300 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +about 96 stone bricks |
+| `buttressed_wallrail` | buttressed + wall rail (the 200 diorite coping slabs become stone-brick walls; lantern posts on world X 2650, 2660, 2670, 2690 on the front, X 2650, 2660, 2680, 2690 on the back and Z -220, -210, ..., -170 on each side, 20 in all; towers and gate take the other tens) | 11,731 | as buttressed, then -200 polished diorite slabs, +200 stone brick walls, +20 lanterns, +about 15 stone bricks |
 | `banded` | corbelled + projecting string course with a polished andesite face band at g+3 + arrow slits | 11,171 | +500 stone brick stairs, +200 polished andesite (about 250 fewer stone bricks) |
 | `full` | buttressed + string course + slits + banners | 11,850 | +476 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +200 polished andesite, +15 red banners (about 136 fewer stone bricks) |
 
@@ -132,8 +137,9 @@ export built from it show that wall; the other three stay PROPOSALS:
 
 This writes `out/curtain_variants/<variant>/ring_<variant>.*` (litematic,
 nbt, viewer html, json and the placement note, in world coordinates), plus
-a close-up of the front wall, a wall section for each variant and two
-side-by-side sheets, all in `out/`.
+a close-up of the front wall, a wall section for each variant, two
+side-by-side sheets and the parapet-top comparison of ward 1's wall with
+`buttressed_wallrail`, all in `out/`.
 
 ## Armory and smithy (a new design)
 

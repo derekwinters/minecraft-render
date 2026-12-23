@@ -16,13 +16,18 @@ Writes, for each variant (and the plain wall, no variant, as 'baseline'):
     out/curtain_variants_<variant>_profile.png    section through a buttress column (field side right)
     out/curtain_variants_compare.png              the close-ups side by side
     out/curtain_variants_profiles.png             the sections side by side
+    out/curtain_variants_wallrail_vs_current.png  the parapet top of ward 1's wall (buttressed)
+                                                  next to the stone wall rail proposal
 
 and prints each variant's block count, world extents and the extra
 materials compared with the baseline. The variants are defined in
 buildings/curtain.json ("variants"); the features in
 castlekit/forms/curtain_walk.py (FEATURES). The baseline is the plain wall
 as first built; ward 1 (wards/v10_ward.json) builds 'buttressed' (USER,
-Dec 2026: Derek's choice); the others are PROPOSALS.
+Dec 2026: Derek's choice); the others are PROPOSALS. 'buttressed_wallrail'
+(Derek's idea, Dec 2026) is ward 1's wall with the diorite slab coping
+swapped for a stone-brick wall rail and a lantern post on every world X
+(Z on the sides) ending in 0.
 """
 import argparse
 import json
@@ -43,7 +48,8 @@ WARD = 'v10_ward'
 BASELINE = 'baseline'                       # the plain wall (no variant, variants={'curtain': None})
 with open(os.path.join(HERE, 'wards', WARD + '.json')) as _f:
     WARD_VARIANT = json.load(_f)['curtain'].get('variant')   # the one the ward builds (buttressed)
-VARIANTS = (BASELINE, 'corbelled', 'buttressed', 'banded', 'full')
+VARIANTS = (BASELINE, 'corbelled', 'buttressed', 'buttressed_wallrail', 'banded', 'full')
+PROPOSAL = 'buttressed_wallrail'  # USER (Derek, Dec 2026): stone walls for the diorite slabs, posts every 10
 FORMATS = ('litematic', 'nbt', 'html', 'json')
 AUTHOR = 'modular-castle'
 OUT = 'out'
@@ -59,6 +65,10 @@ SECTION_SCALE = 70          # ESTIMATE (view only): px per block, section
 CLOSE_YAW = 32              # ESTIMATE (view only): turn toward the field face
 SHEET_W = 3200              # ESTIMATE (view only): width of the side-by-side sheets
 CLOSE_PITCH = 22            # ESTIMATE (view only): lower than isometric to see the corbels
+TOP_ROWS = 4                # ESTIMATE (view only): parapet close-up: rows shown below the walk
+TOP_PITCH = 38              # ESTIMATE (view only): parapet close-up: higher, to see the rail on top
+TOP_SCALE = 58              # ESTIMATE (view only): parapet close-up px per block
+TILES = os.path.join(OUT, '_curtain_wallrail')   # the vs-current sheet's tiles
 
 
 def build(wd, variant):
@@ -119,6 +129,43 @@ def closeup(wd, variant, w, infos, spec, st):
     return path
 
 
+def parapet_top(wd, variant, w, infos, spec, st):
+    """The front parapet seen from higher up, walk and inner rail included:
+    the slab coping (ward 1) or the wall rail and lantern posts (the proposal)."""
+    rz0 = wd.ring[2]
+    x0, x1 = CLOSE_X
+    walk = wd.g + wd.style.p.wall_walk
+    mine = infos['curtain_blocks']
+    sub = crop(w, lambda x, y, z: (x, y, z) in mine and x0 <= x <= x1 and
+               z <= rz0 + CLOSE_IN - 1 and y >= walk - TOP_ROWS)
+    phase = wd.ring[0]
+    X = lambda x: wd.xz(x, rz0)[0]                    # noqa: E731
+    mer = [x for x in range(x0, x1 + 1) if (x + phase) % 2 == 0]
+    labs = []
+    if variant == PROPOSAL:
+        posts = [x for x in range(x0, x1 + 1) if X(x) % 10 == 0 and (x, walk + 4, rz0 - 1) in w.blocks]
+        crn = [x for x in range(x0, x1 + 1) if (x + phase) % 2 and x not in posts]
+        mr = [x for x in mer if x not in posts]
+        labs += [H.L('Stone-brick wall rail across each crenel', (crn[2] + 0.5, walk + 1.5, rz0 - 0.5), 'right'),
+                 H.L('Merlons kept, a wall cap on each', (mr[-3] + 0.5, walk + 2.5, rz0 - 0.5), 'left')]
+        for x in posts:
+            labs.append(H.L(f'Lantern post on X {X(x)}', (x + 0.5, walk + 4.4, rz0 - 0.5), 'left'
+                            if x > (x0 + x1) / 2 else 'right'))
+    else:
+        crn = [x for x in range(x0, x1 + 1) if (x + phase) % 2]
+        labs += [H.L('Polished diorite slab on each crenel', (crn[2] + 0.5, walk + 1.25, rz0 - 0.5), 'right'),
+                 H.L('Merlons with a diorite slab coping', (mer[-3] + 0.5, walk + 2.25, rz0 - 0.5), 'left')]
+    labs.append(H.L('Inner railing (unchanged)', ((x0 + x1) // 2 + 0.5, walk + 0.9, rz0 + 3.5), 'left'))
+    os.makedirs(TILES, exist_ok=True)
+    path = os.path.join(TILES, f'parapet_{variant}.png')
+    render(H.world(sub), iso('front-right', yaw=CLOSE_YAW, pitch=TOP_PITCH), path, labels=labs,
+           title=f'Parapet: {title_of(spec, variant)}',
+           note=f'Front wall top, design x {x0}..{x1} (world X {X(x0)}..{X(x1)}, west on the right), '
+                f'the top {TOP_ROWS} rows of wall, walk and parapet',
+           scale=TOP_SCALE, style=st, compass=H.rose(wd.rose()))
+    return path
+
+
 def profile(wd, variant, w, spec, st):
     rz0 = wd.ring[2]
     sub = crop(w, lambda x, y, z: x == SECTION_X and rz0 - 3 <= z <= rz0 + SECTION_IN - 1
@@ -169,7 +216,7 @@ def main(argv=None):
     names = a.only or VARIANTS
     wd = Ward(WARD)
     st = Style(label_size=LABEL_SIZE, label_gap=12)
-    mats, close, prof = {}, [], []
+    mats, close, prof, tops = {}, [], [], {}
     print(wd.summary())
     for v in names:
         w, infos, spec = build(wd, v)
@@ -183,6 +230,8 @@ def main(argv=None):
         if not a.no_render:
             close.append(closeup(wd, v, w, infos, spec, st))
             prof.append(profile(wd, v, w, spec, st))
+            if v in (WARD_VARIANT, PROPOSAL):
+                tops[v] = parapet_top(wd, v, w, infos, spec, st)
     if BASELINE in mats:
         for v in names:
             if v != BASELINE and v in mats:
@@ -192,6 +241,9 @@ def main(argv=None):
               'Curtain field-face texture: ' + ' / '.join(names))
         sheet(prof, f'{OUT}/curtain_variants_profiles.png', len(prof),
               f'Wall sections at design x {SECTION_X}, a buttress column (field side right)')
+    if len(tops) == 2:
+        sheet([tops[WARD_VARIANT], tops[PROPOSAL]], f'{OUT}/curtain_variants_wallrail_vs_current.png', 1,
+              'Parapet: ward 1 now (diorite slab coping) vs stone wall rail, lantern posts every 10')
     return 0
 
 

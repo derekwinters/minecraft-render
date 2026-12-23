@@ -10,7 +10,8 @@
     "curtain_variants.py exports them all. Ward 1 (wards/v10_ward.json) builds",
     "\"buttressed\" (USER, Dec 2026: Derek chose it).",
     "Every variant keeps the inner face, the walk height and the towers and gate;",
-    "features only add blocks on the field side (1 to 2 blocks out)."
+    "features only add blocks on the field side (1 to 2 blocks out); wall_rail",
+    "(buttressed_wallrail) swaps the parapet's diorite slab coping and adds lantern posts."
   ],
   "type": "curtain",
   "title": "Curtain wall (the ring)",
@@ -31,6 +32,14 @@
       "measurements": {"features": {
         "buttresses": {"on": true, "spacing": 8, "margin": 2, "heights": [5, 2]},
         "plinth": {"on": true, "rows": 1}
+      }}
+    },
+    "buttressed_wallrail": {
+      "_about": "PROPOSAL (USER, Dec 2026: Derek, 'I wonder if the castle walls should have stone walls instead of diorite slabs. Same thing posts every 10.'): the ward 1 wall (buttressed) with the parapet's polished diorite slab coping swapped for a stone-brick wall rail, merlons kept, and a lantern post (stone bricks, a stone-brick wall, a lantern) on every world X (Z on the sides) ending in 0, as the stone arch bridge's grid posts. Not built in ward 1",
+      "title": "Buttressed, stone wall rail (proposal)",
+      "extends": "buttressed",
+      "measurements": {"features": {
+        "wall_rail": {"on": true, "grid": 10}
       }}
     },
     "banded": {

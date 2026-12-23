@@ -188,7 +188,7 @@ class TestLayers(unittest.TestCase):
         w0, o0, _, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': None})
         ext = lambda w: [f(p[i] for p in w.blocks) for i in range(3) for f in (min, max)]  # noqa
         names = wd.curtain_spec().variants()
-        self.assertEqual(names, ['banded', 'buttressed', 'corbelled', 'full'])
+        self.assertEqual(names, ['banded', 'buttressed', 'buttressed_wallrail', 'corbelled', 'full'])
         inner = lambda p: rx0 < p[0] < rx1 and rz0 < p[2] < rz1   # noqa: E731
         for v in names:
             w1, o1, infos, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': v})
@@ -213,6 +213,28 @@ class TestLayers(unittest.TestCase):
             b = w1.blocks[pos]
             self.assertEqual((b.name, b.props.get('facing'), b.props.get('half')),
                              ('stone_brick_stairs', facing, 'top'), pos)
+
+    def test_curtain_wall_rail(self):
+        # buttressed_wallrail: no diorite slab left on the curtain, a lantern on
+        # every curtain column whose world coordinate along the run ends in 0,
+        # and nothing else changed against buttressed but the parapet top
+        from check_identity import RING_IDS
+        wd = Ward('v10_ward')
+        w0, o0, _, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'buttressed'})
+        w1, o1, _, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'buttressed_wallrail'})
+        self.assertFalse([q for q in o1['curtain'] if w1.blocks[q].name == 'polished_diorite_slab'])
+        pl = wd.placement()
+        lit = [pl.pos(*q) for q in o1['curtain'] if w1.blocks[q].name == 'lantern']
+        rx0, rx1, rz0, rz1 = wd.ring
+        X0, _, Z0 = pl.pos(rx0, 0, rz0)
+        X1, _, Z1 = pl.pos(rx1, 0, rz1)
+        self.assertEqual(len(lit), 20)
+        for X, Y, Z in lit:
+            self.assertEqual((X % 10 if Z in (min(Z0, Z1) - 1, max(Z0, Z1) + 1) else Z % 10), 0, (X, Y, Z))
+        top = wd.g + wd.style.p.wall_walk
+        for q in set(w0.blocks) | set(w1.blocks):
+            if w0.blocks.get(q) != w1.blocks.get(q):
+                self.assertGreaterEqual(q[1], top, q)
 
     def test_curtain_default_and_bad_variant(self):
         # the ward file picks the buttressed field face (USER, Dec 2026); a build

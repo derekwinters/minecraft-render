@@ -89,8 +89,19 @@ exports = ["out/curtain_variants/corbelled/ring_corbelled.litematic", "out/curta
 id = "buttressed"
 title = "Buttressed"
 summary = "The ward 1 wall (Derek's choice, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
-outputs = ["out/curtain_variants_buttressed_*.png"]
+outputs = ["out/curtain_variants_buttressed_closeup.png", "out/curtain_variants_buttressed_profile.png"]
 exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/curtain_variants/buttressed/ring_buttressed_viewer.html"]
+
+[[module.variants]]
+id = "buttressed-wallrail"
+title = "Buttressed, stone wall rail (proposal)"
+summary = "Derek's idea (Dec 2026), not built in ward 1: the ward 1 wall with the parapet's polished diorite slab coping swapped for a stone-brick wall rail (merlons kept, a wall cap on each) and a lantern post on every world X (Z on the sides) ending in 0."
+outputs = [
+  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail and lantern posts on X 2650, 2660, 2670" },
+  { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section with the wall rail" },
+  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 now (diorite slab coping) above, the stone wall rail with lantern posts every 10 below" },
+]
+exports = ["out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail.litematic", "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail_viewer.html"]
 
 [[module.variants]]
 id = "banded"

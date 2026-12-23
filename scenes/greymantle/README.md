@@ -16,7 +16,9 @@ twin-tower gatehouse on the gate plot. The curtain has the **buttressed**
 field face (Derek's choice, Dec 2026): a parapet corbelled 1 out on
 upside-down stairs, stepped buttresses every 8 and a battered cobblestone
 plinth (`buildings/curtain.json` variant `buttressed`; the other texture
-variants are in `styles/README.md`). Every plot has a 2-block border, so
+variants are in `styles/README.md`; `buttressed_wallrail`, Derek's
+idea of a stone-brick wall rail for the diorite slab coping with lantern
+posts every 10, is drawn beside it as a proposal). Every plot has a 2-block border, so
 two neighbouring plots leave a 4-wide gravel lane between them and every
 building stands on its plot's 12 x 12 usable area (or on whole plots).
 
