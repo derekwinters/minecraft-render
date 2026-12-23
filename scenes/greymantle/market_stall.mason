@@ -94,7 +94,7 @@ label: Serving hatch over the counter, x SHOP_X0 + 1..SHOP_X1 - 1, y COUNTER_Y +
 label: Timber awning on two posts, x SHOP_X1 - 1, y AWNING_TOP - 1, z AWNING_Z0 + 1, side right, on iso front-left yaw 30 and front
 label: Hip roof, x 7, y WALL_TOP + 2, z 8, side right, on iso front-left yaw 30 and iso back-right
 label: Side door with a path to the lane, at shop.right.centre + up 1, side right, on iso back-right and plan level 0
-label: Goods: hay bales barrels and water, at forecourt, side left, on iso front-left yaw 30 and plan level 0
+label: Goods: hay bales barrels and water, x 4..5, y 0, z BORDER, side left, on iso front-left yaw 30 and plan level 0
 label: Stores: barrels chests and hay, x 5..9, y 0, z 10, side left, on plan level 0
 label: Shopkeeper's stool, x 7, y 0, z 7, side right, on plan level 0
 label: Weathered stone-brick walls, x SHOP_X1, y 3, z 7, side left, on iso back-right
