@@ -365,7 +365,7 @@ def section(w, info):
         L('Paving: stone bricks', (bx + 0.5, -0.5, RUN_Z + 0.5), 'right'),
         L('Deck face row: stone bricks, the posts stand on it', (bx + 0.5, -0.3, z0 + 0.5), 'left'),
         L('Cornice: upside-down stone-brick stairs', (bx + 0.5, -0.5, z0 - 0.5), 'left'),
-        L('Lantern post: 3 stone bricks, stone-brick wall, lantern', (bx + 0.5, K.POST_H + 0.5, z4 + 0.5), 'right'),
+        L('Lantern post: stone brick, 2 stone-brick walls, lantern', (bx + 0.5, K.POST_H + 0.5, z4 + 0.5), 'right'),
     ]
     a = tile(w, ortho('right'), f'{TILES}/section_path.png', f'Path at x = {px}, looking west',
              clip={'x': (px, px), 'z': zr, 'y': SECTION_Y}, labels=labs_p, scale=SECTION_SCALE)
@@ -426,7 +426,7 @@ def junctions(w):
         L('Chiseled stone bricks at the centre', P(cx, cz), 'left'),
         L('Posts on the edge rows\' four inner corners', post_top((cx - 2, cz + 2)), 'left'),
         L('Edge rows turn the corners; the walks stay open', P(cx + 4, cz - 2), 'right'),
-        L('Andesite kerbs turn the corners too', P(cx - 1, cz - 4), 'left'),
+        L('Andesite kerbs turn the corners too', P(cx - 1, cz - 6), 'left'),
     ]
     render(w, iso('front-left', yaw=30, pitch=50), f'{OUT}/path_crossing.png', clip=CROSS_CLIP, labels=labs,
            title='4-way crossing, finished', style=st(), min_long_side=2000,

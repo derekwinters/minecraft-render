@@ -18,8 +18,8 @@ Across it from one side to the other:
 
 The bridge deck is 5 wide with a 3-wide walk too, so a path meeting it lines up row for
 row (no taper). The light posts are the bridge's grid lantern posts, block for block
-(three stone bricks, a stone-brick wall, a lantern on top: the castle wall's lantern
-post), standing on the edge rows on the in-game 0-lines, a pair across the path as the
+(one stone brick, two stone-brick walls, a lantern on top, level with the bridge's
+bank-end lanterns: the castle wall's lantern post), standing on the edge rows on the in-game 0-lines, a pair across the path as the
 bridge has one on each face. The bridge's block posts (x ending in 5) and its wall rail
 are its railing, so the path has neither.
 
@@ -85,9 +85,9 @@ POST_PAIRS = True    # matched to bridge PR 114: a pair, one on each edge row, o
 POST_GAP = 2         # ESTIMATE: no line post within 2 blocks (either way) of another post or
                      # of a bridge end post; junction and landing posts are placed first
 POST_REACH = HALF    # derived: the post is the edge block on its line, at most 2 across
-POST_H = A.LANTERN_POST_BODY + 1   # matched to bridge PR 114 (arch_kit LANTERN_POST_BODY 3
-                     # + LANTERN_POST_TOP): 3 stone bricks and a stone-brick wall, the lantern
-                     # on top at walking level + 4
+POST_H = A.LANTERN_POST_BODY + A.LANTERN_POST_TOP_N   # matched to bridge PR 114 (arch_kit
+                     # LANTERN_POST_BODY 1 + LANTERN_POST_TOP_N 2): 1 stone brick and 2 stone-brick
+                     # walls, the lantern on top at walking level + 3
 JUNCTION_CLEAR = HALF + 2   # ESTIMATE: no line post within 4 (Chebyshev) of a junction centre
 
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
@@ -125,10 +125,12 @@ STAGES = {
 }
 
 # The stone arch bridge's grid lantern post (PR 114), bottom to top: LANTERN_POST_BODY
-# stone bricks (weathered as the bridge's), its LANTERN_POST_TOP (a stone-brick wall),
-# then the lantern. build() lays it with the bridge's own arch_kit._lantern_post, so the
-# two cannot drift apart. The wall block is a lone post top, never a railing.
-POST = (A.PALETTE['wall'],) * A.LANTERN_POST_BODY + (A.PALETTE[A.LANTERN_POST_TOP],)
+# stone bricks (weathered as the bridge's), LANTERN_POST_TOP_N of its LANTERN_POST_TOP
+# (stone-brick walls), then the lantern. build() lays it with the bridge's own
+# arch_kit._lantern_post, so the two cannot drift apart. The wall blocks are a lone post
+# shaft, never a railing.
+POST = ((A.PALETTE['wall'],) * A.LANTERN_POST_BODY
+        + (A.PALETTE[A.LANTERN_POST_TOP],) * A.LANTERN_POST_TOP_N)
 LIGHT = A.PALETTE['light']
 
 # Edge row material options (stages 2 and 3) (all the stone arch bridge's blocks):

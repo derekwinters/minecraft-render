@@ -83,7 +83,7 @@ start on the abutments, so its ends stay at bank level.
 | Edge row block | stone bricks, weathered | matched to bridge PR 114 (its deck face row) |
 | Walk blocks | andesite kerbs, stone-brick centre | matched to the bridge deck |
 | Light posts | where the path crosses an in-game x or z ending in 0 | USER (from PR 108); the bridge's lantern posts are on the same 0-lines |
-| Post | 3 stone bricks, a stone-brick wall, lantern (lantern at walking level + 4) | matched to bridge PR 114 (its grid lantern post, `LANTERN_POST_BODY` 3, `LANTERN_POST_TOP`), laid by its `_lantern_post` |
+| Post | 1 stone brick, 2 stone-brick walls, lantern (lantern at walking level + 3, level with the bridge's bank-end lanterns) | matched to bridge PR 114 (its grid lantern post, `LANTERN_POST_BODY` 1, `LANTERN_POST_TOP_N` 2 of `LANTERN_POST_TOP`), laid by its `_lantern_post` |
 | Posts per line | a pair, one on each edge row | matched to bridge PR 114 (lantern posts on both faces); `POST_PAIRS = False` alternates sides by the tens digit |
 | No line post near another post or a bridge end post | within 2 blocks | ESTIMATE |
 | No line post near a junction | within 4 of its centre | ESTIMATE |
@@ -159,11 +159,12 @@ deck. Slabs, not stairs (USER, for the bridge: "all slopes are slabs").
 
 The stone arch bridge's grid lantern post, which is the castle wall's
 lantern post (PR 114, PR 129), standing on an edge row as the bridge's stands
-on its deck face row: three stone bricks (weathered), a stone-brick wall
-block, then the lantern on top, at walking level + 4. The path lays it with
-the bridge's own `arch_kit._lantern_post`, so the two cannot drift apart.
-The wall block is a lone post top: posts never stand next to each other, so
-it never joins into a railing. Junction and landing posts are the same post.
+on its deck face row: one stone brick (weathered), two stone-brick wall
+blocks, then the lantern on top, at walking level + 3 (level with the
+bridge's bank-end lanterns). The path lays it with the bridge's own
+`arch_kit._lantern_post`, so the two cannot drift apart. The two wall blocks
+are a lone post shaft: posts never stand next to each other, so they never
+join into a railing. Junction and landing posts are the same post.
 
 Where a run crosses an in-game line ending in 0 (x for east-west and 45°
 runs, z for north-south runs), walk across from the centreline along that

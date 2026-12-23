@@ -1,7 +1,7 @@
 """Path checks: the path is 5 wide (USER) with a 3-wide walk (USER) and one edge row each
 side, on straights at any heading; every row is flush (no curb, no height change across
 the path, half steps right across it); there are no fences or railings (the only wall
-blocks are the lone post tops); light posts stand only on edge rows, on world lines
+blocks are the lone post shafts); light posts stand only on edge rows, on world lines
 ending in 0 (USER), a pair across the path as on the bridge, and never on the walk; every
 stage lays the same cells; junctions keep each walk open; the landing takes the 4-wide
 stairs (USER) onto walk; the finished path uses the roles of the stone arch bridge on the
@@ -114,8 +114,8 @@ class Flush(unittest.TestCase):
                 self.assertIsNone(above, (x, z))
 
     def test_no_fences_or_railings(self):
-        """No fence anywhere on the path; the only wall blocks are the post tops (one
-        block, walking level + 3, on a post cell, under the lantern), and no two posts
+        """No fence anywhere on the path; the only wall blocks are the post shafts (two
+        blocks, walking level + 1 and + 2, on a post cell, under the lantern), and no two posts
         touch, so no wall block can join another into a railing (the bridge's wall rail
         and block posts are its railing and stay on the bridge)."""
         w, lay, info = built('finished')
@@ -127,7 +127,8 @@ class Flush(unittest.TestCase):
                     self.assertNotIn('fence', b.name)
                     if b.name.endswith('_wall'):
                         self.assertIn((x, z), info['posts'])
-                        self.assertEqual(y, h + K.POST_H - 1)
+                        self.assertIn(y - h, range(S.A.LANTERN_POST_BODY, K.POST_H))
+                        self.assertEqual(w.get(x, h + K.POST_H, z).name, K.LIGHT)
         for a in info['posts']:
             for b in info['posts']:
                 if a != b:
@@ -254,13 +255,14 @@ class Stages(unittest.TestCase):
             self.assertIn(E['block'], used, key)
 
     def test_post_is_the_bridge_lantern_post(self):
-        """The path's post is block for block the bridge's grid lantern post (stone
-        bricks, a stone-brick wall, a lantern), as the bridge lays it in the showcase."""
+        """The path's post is block for block the bridge's grid lantern post (a stone
+        brick, two stone-brick walls, a lantern), as the bridge lays it in the showcase."""
         R = S.A.PALETTE
-        self.assertEqual(K.POST, (R['wall'],) * S.A.LANTERN_POST_BODY + (R[S.A.LANTERN_POST_TOP],))
-        self.assertEqual(K.POST, ('stone_bricks',) * 3 + ('stone_brick_wall',))
+        self.assertEqual(K.POST, (R['wall'],) * S.A.LANTERN_POST_BODY
+                         + (R[S.A.LANTERN_POST_TOP],) * S.A.LANTERN_POST_TOP_N)
+        self.assertEqual(K.POST, ('stone_bricks',) + ('stone_brick_wall',) * 2)
         self.assertEqual(K.LIGHT, R['light'])
-        self.assertEqual(K.POST_H, 4)
+        self.assertEqual(K.POST_H, 3)           # lantern at walking level + 3
         w = built('finished')[0]
         for wx in (S.BRIDGE_LANTERN_X, S.BRIDGE_LANTERN_X + 10):
             for z in (S.DECK_Z0, S.DECK_Z0 + S.A.DECK_W - 1):
