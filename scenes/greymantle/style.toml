@@ -30,6 +30,15 @@ outputs = [
   { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the stonemason" },
 ]
 
+[[render]]
+id = "wards-site-plan"
+title = "Wards 1 to 4 site plan (proposal)"
+scene = ["wards_site_plan.py"]
+outputs = [
+  { glob = "out/wards_site_plan.png", caption = "Proposal: site plan of wards 1 to 4 from above, north (gate) at the bottom, east on the left. Ward 1 with its proposed uses (yellow outline = use changes), ward 2 logging (west), ward 3 behind, ward 4 farms (east); copper = gates between wards" },
+  { glob = "out/wards_site_plan_iso.png", caption = "Proposal: the same pads and walls in low detail, from outside ward 1's gate (north-west)" },
+]
+
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
 id = "gatehouse"

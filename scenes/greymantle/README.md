@@ -73,6 +73,17 @@ beside the gate court, and its gate is in that east fence. The hay door is in th
 gable and the trough is against the front curtain. Before, the range stood at the east end
 by the gate court and the paddock gate opened onto the south lane.
 
+**Wards 1 to 4 site plan (a proposal, Dec 2026):** `wards_site_plan.py` draws the
+whole compound from above (`out/wards_site_plan.png`, plus a low-detail iso) on ward 1's
+plot grid: ward 2 for logging (3 x 4 plots, west, behind ward 1's west curtain: one tree
+grove per plot and the logging hut in the centre), ward 3 (7 x 2 plots behind wards 2 and
+1: the ward keep, tavern, apothecary, watch tower and free plots) and ward 4 for farms
+(2 x 6 plots east of wards 1 and 3: the animal pens and food farm moved out of ward 1, an
+expansion pen, the apiary, the windmill and a second field). Ward 1 is drawn with the uses
+it would get once ward 4 exists (Nether portal hall, small bank, armory, barracks, two
+freed plots), outlined in yellow; the ward file is not changed. Gates between wards carry
+a lane through the wall (west, east and back seam towers, and a wall gate on seam X 2624).
+
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).
 
