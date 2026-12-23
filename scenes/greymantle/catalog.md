@@ -438,6 +438,7 @@ to g.
 | Banners | front, x 7..8, hung at y 20 |
 | Stair (ward module only) | 2 x 5 switchback along the back wall (INTERIORS.md), x 6..10, z 10..11, one lap per storey: floor landing (7, 11) (6, 11) (6, 10); treads up +x at (7, 10) (8, 10) (9, 10) to +3; flat half-landing (10, 10) (10, 11) at +3 (polished andesite blocks); treads back -x at (9, 11) +4, (8, 11) +5 and (7, 11) +6, that top tread set in the next floor's top slab row, flush with it. 3 treads each way per storey; turns only on flat landings. A 5-cell opening in every floor (x 9..10 z 10, x 8..10 z 11); guard rails at x 8..10 z 9 (garret: (8, 10), (9..10, 9)). `kit.tower_house` itself has none |
 | Ground floor slab (ward module only) | 2 thick over the interior x 5..10, z 4..11: stone at y -2, smooth stone at y -1, top at the walking level (INTERIORS.md Floors; the `ground_floor` measurement). `kit.tower_house` itself has none (it walks on the plot pad) |
+| Furniture (ward module only) | store, hall, Derek's bedroom, personal storage, garret bunks round the switchback (the `fit_out` measurement, `castlekit/fitouts.py` TALL_SWITCHBACK; INTERIORS.md, ROOMS.md): 108 blocks, furniture only. `kit.tower_house` itself has none |
 
 ### Short tower house (`kit.SHORT`, `kit.tower_house`)
 

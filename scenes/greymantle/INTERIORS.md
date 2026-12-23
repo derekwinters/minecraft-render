@@ -111,6 +111,50 @@ Renders and the check: `tall_tower_house_stair.py`
   all 48 are stone under smooth stone). RESULT: PASS, 42 cells, 24
   treads, 16 changes of direction, all on flat landings.
 
+## The ward's tall tower house rooms (furniture)
+
+Derek approved the room plan for the ward module (Dec 2026). The fit-out is the
+`fit_out` measurement of `buildings/tall_tower_house.json`: the table
+`castlekit/fitouts.py` TALL_SWITCHBACK (every piece with its cells, rows, role and
+source: USER for Derek's plan and ROOMS.md, ESTIMATE for a cell chosen to fit the
+shell), placed by `parts.fit_out` after the stair. Furniture only: walls, windows, door,
+floors, stair and rails are the shell's; furniture roles (cask, chest, bed, bunk, rug,
+table_top, seat, desk, wardrobe, wardrobe_door, lectern, crafting_table, ender_chest,
+shulker_box, item_frame, candle, hearth_fire; plus bench, hay, lantern, banner,
+trim_stairs) in `styles/greymantle.json`. Off by default: the short tower house is bare.
+Renders: `tall_tower_house_rooms.py` (`out/tall_tower_house_rooms_*.png`,
+`out/tall_tower_house_room_*.png`); test: `test_castlekit.py`
+`test_tall_tower_house_fit_out`.
+
+The ward shell differs from the `interiors.py` fit-out shell: no chimney breast inside
+(only the stack over the garret at (5, 3..4)), so each fireplace is furniture, a lit
+campfire against the east wall under a hood of upside-down stone-brick stairs at floor +2
+(floor +3 left open so the slab stays 2 thick); the turrets' insides are the tower's solid
+corner columns, so there are no turret closets: on storey 3 the corners (0, 0), (5, 0),
+(0, 7) are 1-high nooks under the turret corbels (floor +1), and in the garret they are
+solid diorite.
+
+| floor | room | pieces (interior cells) |
+|---|---|---|
+| +0 | Store | cask rack (5, 0..1), barrels on their side, 2 high; upright barrels (0, 0..1); double chest (0, 3..4); hay (5, 3..4), one more on (5, 3); lantern over (2, 3) |
+| +6 | Hall | long table (spruce top slabs) (2, 1..3), benches (1, 1..3) and (3, 1..3), lord's seat (2, 0) at the head; candles on the table; red runner (4, 0..4); sideboard: barrel + candle (5, 0), chest (5, 1); fireplace: 2 campfires (5, 3..4) under the hood; lanterns over (2, 2) and (4, 2) |
+| +12 | Derek's bedroom | ROOMS.md; the wardrobe on the east wall (5, 3..4) with open trapdoors in (4, 3..4); the fireplace a campfire in the north-east corner (5, 0) under the hood, the blanket barrel at (5, 1) |
+| +18 | Personal storage | ROOMS.md; the back-left double chest moved to the north wall (2..3, 0), 2 high, with the frames above it, and the barrel row (was (2..3, 0)) on the east wall (5, 3..4), 2 high, frames above; no turret closets: barrels in the nooks (0, 0) and (5, 0), (0, 7) left empty |
+| +24 | Garret | 3 blue bunks side by side, heads to the west eave, feet (1, 1..3); hay (5, 1..2), one more on (5, 1); chests (1, 0) and (3, 0); lantern under the ridge over (2, 3) at garret +5 |
+
+Kept free on every floor: the stair (all its cells and rows, so the floor openings and the
+headroom too), the way off the landing (1, 5), (0, 6) and (0, 7) (storey 3: (1, 5), (0, 6);
+garret: (1, 6), (1, 5)) and on the ground floor the door cells (2..3, 0) and (2..3, 1).
+
+- Check (`castlekit.fitouts.check_fit_out`, run by the scene and the test): no piece on a
+  stair cell; the free cells empty and reached; nothing but a candle in front of a window
+  or slit at its rows (two night stand candles and none else stand there); every piece's
+  access cell next to it, and every working piece (containers, beds, work blocks) has one
+  reachable on foot from the floor's landing (walkable: a block under, the feet and head
+  rows clear or carpet, candle, frame, banner, hanging lantern, open trapdoor). The stair
+  check (`interiors.check_stair`, flat turns) still passes with the furniture in place.
+  RESULT: PASS. 108 blocks (6 item frames are entities in the 3D files).
+
 ## Newel stair
 
 The fitted-out tower houses below (`interiors.py`, its scenes and
@@ -172,6 +216,9 @@ turret's corner column plus the two wall cells behind the turret walls, 5
 rows tall to the turret deck, with the kit's turret windows and a candle.
 
 ## Rooms
+
+The table below is the `interiors.py` fit-out (newel stair, chimney breast, turret
+closets); the ward's tall tower house has its own rooms round the switchback (above).
 
 | floor | tall tower | short tower |
 |---|---|---|

@@ -531,6 +531,37 @@ def landing_stair(c, cycle, start, floors, interior, solid=(), storey=6, tread='
     return path
 
 
+# ---------------------------------------------------------------- fit-outs (furniture)
+BED_STEP = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
+
+
+def fit_out(c, pieces, cell, floors):
+    """Furniture into a finished shell: every piece of a fit-out table
+    (castlekit.fitouts.Piece) on its floor. cell(ix, iz) -> local (x, z) of
+    an interior cell; floors: the walking levels, ground first. A 'block'
+    piece puts its role at every cell x row (row 0 = on the floor); a 'bed'
+    piece's cell is the foot, the head one step toward props['facing'].
+    Places only; never removes. Returns [(piece, [(x, y, z)] placed)]."""
+    out = []
+    for pc in pieces:
+        F = floors[pc.floor]
+        props = dict(pc.props or {})
+        placed = []
+        for q in pc.cells:
+            x, z = cell(q)
+            for r in pc.rows:
+                if pc.kind == 'bed':
+                    dx, dz = BED_STEP[props['facing']]
+                    c.put(x, F + r, z, pc.role, part='foot', **props)
+                    c.put(x + dx, F + r, z + dz, pc.role, part='head', **props)
+                    placed += [(x, F + r, z), (x + dx, F + r, z + dz)]
+                else:
+                    c.put(x, F + r, z, pc.role, **props)
+                    placed.append((x, F + r, z))
+        out.append((pc, placed))
+    return out
+
+
 # ---------------------------------------------------------------- roofs (profiles)
 def gable_profile(c, x0, x1, za, zb, zr, yr, stairs='roof_stairs', cap='roof'):
     """Low gable along x over x0..x1: one row per z from za to zb, the ridge

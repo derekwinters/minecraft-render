@@ -2,7 +2,7 @@
   "_about": [
     "The v10 ward's tall tower house (kit.tower_house with kit.TALL) on plot (2, 2).",
     "Values left out come from the style's crow_stepped defaults (= kit.TALL).",
-    "The landing stair (stair) and the ground floor (ground_floor) are the two additions to kit.TALL's shell: check_identity.py compares against kit.tower_house(TALL) with check_identity.TALL_STAIR (the same switchback) and TALL_GROUND_FLOOR (the same floor) added."
+    "The landing stair (stair), the ground floor (ground_floor) and the furniture (fit_out) are the additions to kit.TALL's shell: check_identity.py compares against kit.tower_house(TALL) with check_identity.TALL_STAIR (the same switchback), TALL_GROUND_FLOOR (the same floor) and the fit-out table (TALL_FIT_OUT_BLOCKS, its roles as block ids) added."
   ],
   "type": "tower_house",
   "title": "Tall tower house",
@@ -13,6 +13,11 @@
     "note": "vision.py CW['tall']"
   },
   "measurements": {
+    "fit_out": {
+      "value": "tall_switchback",
+      "source": "USER",
+      "note": "Derek (Dec 2026) approved the room plan: ground floor store (cask rack, barrels, chests, hay), storey 1 hall (long table, benches, lord's seat, red runner, sideboard, fireplace, lanterns, candles), storey 2 his bedroom (ROOMS.md, the wardrobe moved to the east wall), storey 3 personal storage (ROOMS.md, the back-left double chest moved to the north wall), garret bunks (3 beds, hay, chests, lantern under the ridge). Furniture only, round the switchback: castlekit/fitouts.py TALL_SWITCHBACK holds every cell with its source (USER / ESTIMATE)"
+    },
     "ground_floor": {
       "value": true,
       "source": "USER",

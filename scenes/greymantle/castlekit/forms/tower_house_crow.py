@@ -32,8 +32,16 @@ the walking level (rows g - 2 in role ground_floor_base and g - 1 in role
 ground_floor, INTERIORS.md "Floors": stone under smooth stone). Nothing
 else moves: the door, the stair's foot and the walking level stay.
 
+Optional `fit_out` measurement (null: none): the name of a furniture table
+in castlekit.fitouts (e.g. 'tall_switchback', the tall tower house's rooms
+round its switchback), placed by parts.fit_out after the stair: furniture
+only (roles such as cask, chest, bed, rug, hearth_fire), never walls,
+windows, door, floors, stair or rails. The result's `fit_out` gives every
+piece in the ward frame for fitouts.check_fit_out and the renders' labels.
+
 Frame: the plot's own (x, z from the plot's -x / -z corner), y 0 = the
 walking level; the tower's corner sits at `offset`."""
+from .. import fitouts as FO
 from .. import parts as P
 
 KIND = 'tower_house'
@@ -122,8 +130,11 @@ def build(c, m, p):
     stair = None
     if m.get('stair'):
         stair = _stair(c, m['stair'], x0, x1, z0, z1, g, top, n, p, m['turrets'])
+    fit = None
+    if m.get('fit_out'):
+        fit = _fit_out(c, m['fit_out'], x0, z0, g, n, p)
     return dict(
-        stair=stair,
+        stair=stair, fit_out=fit,
         footprint=footprint(m, p), at=(x0 + W / 2, top - 4, z0), top=top, ridge=ridge,
         box=(x0, x1, z0, z1), g=g, door=door_pt, chimney=(cx, chim_z[0], chim_z[-1]),
         side_z=side_z, fires=[fire] if fire else [],
@@ -166,3 +177,37 @@ def _stair(c, st, x0, x1, z0, z1, g, top, n, p, turrets):
                 floors=[F + oy for F in floors], interior={ward(q) for q in interior},
                 newel=ward(newel) if newel else None,
                 solid=({ward(newel)} if newel else set()) | {ward(inner[t]) for t in turrets})
+
+
+def _fit_out(c, name, x0, z0, g, n, p):
+    """The fit-out table `name` (castlekit.fitouts) in the shell; returns it in
+    the ward frame: pieces [{name, floor, role, cells (x, z), ys, access,
+    label, at (label point), work, src}], free {floor: [(x, z)]} (cells kept
+    clear) and blocks (every placed position)."""
+    pieces, free = FO.table(name)
+    floors = [g + p.floor_level(k) for k in range(n + 1)]
+
+    def cell(q):
+        return (x0 + 1 + q[0], z0 + 1 + q[1])
+
+    def ward(xz):
+        X, _, Z = c.pos(xz[0], 0, xz[1])
+        return (X, Z)
+    oy = c.pos(0, 0, 0)[1]
+    out, blocks = [], set()
+    for pc, placed in P.fit_out(c, pieces, cell, floors):
+        cells = sorted({ward((x, z)) for x, _, z in placed})
+        ys = sorted({y + oy for _, y, _ in placed})
+        blocks |= {c.pos(*q) for q in placed}
+        xz = sorted({(x, z) for x, _, z in placed})
+        span = ((max(x for x, _ in xz) - min(x for x, _ in xz) + 1) *
+                (max(z for _, z in xz) - min(z for _, z in xz) + 1))
+        if span != len(xz):                 # cells apart (two night stands): label the first
+            xz = [cell(pc.cells[0])]
+        lx = sum(c.point(x + .5, 0, z + .5)[0] for x, z in xz) / len(xz)
+        lz = sum(c.point(x + .5, 0, z + .5)[2] for x, z in xz) / len(xz)
+        out.append(dict(name=pc.name, floor=pc.floor, role=pc.role, cells=cells, ys=ys,
+                        access=[ward(cell(a)) for a in pc.access], label=pc.label,
+                        at=(lx, max(ys) + .5, lz), work=pc.work, src=pc.src))
+    return dict(name=name, pieces=out, blocks=blocks,
+                free={k: [ward(cell(q)) for q in v] for k, v in free.items()})

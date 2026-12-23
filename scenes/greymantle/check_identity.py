@@ -213,15 +213,26 @@ TALL_STAIR = dict(cycle=[(1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (5, 7), (4, 7),
 # as INTERIORS.md "Floors" gives the ground floor (style roles ground_floor_base,
 # ground_floor).
 TALL_GROUND_FLOOR = ('stone', 'smooth_stone')
+# ...and its furniture (buildings/tall_tower_house.json 'fit_out': castlekit.fitouts
+# TALL_SWITCHBACK, the table's cells as they stand), its roles as block ids here.
+TALL_FIT_OUT = 'tall_switchback'
+TALL_FIT_OUT_BLOCKS = dict(
+    cask='barrel', chest='chest', hay='hay_block', lantern='lantern', table_top='spruce_slab',
+    bench='spruce_stairs', seat='dark_oak_stairs', candle='candle', rug='red_carpet',
+    hearth_fire='campfire', trim_stairs='stone_brick_stairs', bed='red_bed',
+    banner='red_banner', desk='dark_oak_slab', lectern='lectern', wardrobe='spruce_planks',
+    wardrobe_door='spruce_trapdoor', item_frame='item_frame', crafting_table='crafting_table',
+    shulker_box='purple_shulker_box', ender_chest='ender_chest', bunk='blue_bed')
 
 
 def kit_tall(w, x, z, g):
     """The tall tower house's reference: kit.tower_house(TALL) as vision.build
     draws it at plot corner (x, z), plus the landing stair TALL_STAIR (treads,
     turn landings, slab openings, guard rails: parts.landing_stair on block
-    ids) and the ground floor TALL_GROUND_FLOOR (rows g - 2, g - 1 over the
-    interior), the two additions the ward module makes
-    (buildings/tall_tower_house.json 'stair', 'ground_floor')."""
+    ids), the ground floor TALL_GROUND_FLOOR (rows g - 2, g - 1 over the
+    interior) and the furniture (the TALL_FIT_OUT table with
+    TALL_FIT_OUT_BLOCKS), the additions the ward module makes
+    (buildings/tall_tower_house.json 'stair', 'ground_floor', 'fit_out')."""
     import interiors as I
     import kit as K
     import vision as V
@@ -235,6 +246,9 @@ def kit_tall(w, x, z, g):
                     t.floors, [t.W(c) for c in t.interior()], storey=I.STOREY,
                     tread=I.MAT['tread'], landing=I.MAT['newel'],
                     rail_ground=I.MAT['rail_stone'], rail=I.MAT['rail_wood'])
+    from castlekit import Canvas, fitouts
+    P.fit_out(Canvas(w, roles=TALL_FIT_OUT_BLOCKS.__getitem__), fitouts.table(TALL_FIT_OUT)[0],
+              t.W, t.floors)
     return info
 
 
@@ -251,7 +265,7 @@ def _tower_house():
     K.weather(w0)
     ward = Ward(WARD)
     w1, own, _, _ = ward.build(ids=['tall'])
-    sels = [('tall tower house alone (kit.tower_house + TALL_STAIR + TALL_GROUND_FLOOR)', w0, sub(w1, own['tall']), True)]
+    sels = [('tall tower house alone (kit.tower_house + TALL_STAIR + TALL_GROUND_FLOOR + TALL_FIT_OUT)', w0, sub(w1, own['tall']), True)]
     w2, k2 = old_ward([('tall', tall)])
     w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['tall'])
     sels += ward_sels(w2, k2, w3, k3, ['tall'], 'ward: pads + ring + tall + lanes')

@@ -100,6 +100,23 @@ walking level, so the door, the stair's foot and every height stay where they we
 and `ground_floor_base`; off by default, so the short tower house is unchanged). In world
 coordinates it fills X 2677..2682, Z -188..-181, smooth stone at Y 92 and stone at Y 91.
 
+Then the rooms (Derek approved the plan, Dec 2026): ground floor store (cask rack, upright
+barrels, a double chest, hay), storey 1 hall (long table with benches, lord's seat, red
+runner, sideboard, a fireplace, lanterns, candles), storey 2 Derek's bedroom (ROOMS.md, the
+wardrobe moved to the east wall clear of the stair landing), storey 3 personal storage
+(ROOMS.md, the back-left double chest moved to the north wall), garret (3 bunks, hay, chests,
+a lantern under the ridge). Furniture only: walls, windows, door, floors, stair and rails are
+untouched, nothing stands on a stair, landing or opening cell, on the way off a landing or in
+front of a window, and every chest, barrel, bed and work block is reachable on foot from the
+landing (`castlekit.fitouts.check_fit_out`). The shell has no chimney breast inside, so each
+fireplace is a campfire against the east wall under an upside-down stone-brick stair hood; the
+turrets have no closets (their insides are the tower's solid corners), so the storey 3 corner
+nooks under the turret corbels take a barrel each. It is the `fit_out` measurement of
+`buildings/tall_tower_house.json` (table `castlekit/fitouts.py` TALL_SWITCHBACK, every cell
+with its source; off by default, so the short tower house is unchanged);
+`tall_tower_house_rooms.py` draws every room (a cutaway, a view and a plan of each floor) and
+runs the checks. The 6 item frames are entities: the 3D files list them to place by hand.
+
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).
 
