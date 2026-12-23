@@ -8,8 +8,8 @@ wall_rail proposal). The west bank-end post is on west_x; on both faces a
 lantern post exactly on every world x ending in 0 and a block post exactly on
 every one ending in 5 between the bank-end posts, the stone-brick wall rail
 everywhere else with nothing above it; each post is the wall's stack
-measured from the rail level (block post: stone bricks, a bottom stone-brick
-slab; lantern post: a stone brick, two stone-brick walls, a lantern, the
+measured from the rail level (block post: one stone brick in the rail,
+level with its top, nothing above; lantern post: a stone brick, two stone-brick walls, a lantern, the
 lantern level with the bank-end posts'); no
 diorite in the parapet rows but the bank-end posts' heads; every block
 outside the parapet rows is the grid-off build moved by the offset (plus
@@ -179,7 +179,7 @@ class WallParapetOnGrid(unittest.TestCase):
     def test_constants(self):
         self.assertEqual((K.POST_GRID, K.BLOCK_POST_GRID, K.LIGHT_GRID), (10, 5, 10))
         self.assertEqual((K.BLOCK_POST_BODY, K.LANTERN_POST_BODY, K.LANTERN_POST_TOP_N), (1, 1, 2))
-        self.assertEqual(K.PALETTE[K.BLOCK_POST_CAP], 'stone_brick_slab')
+        self.assertIsNone(K.BLOCK_POST_CAP)            # Derek: posts on the 5s one block
         self.assertEqual(K.PALETTE[K.LANTERN_POST_TOP], 'stone_brick_wall')
         self.assertEqual(K.PALETTE['rail'], 'stone_brick_wall')
 
@@ -219,11 +219,9 @@ class WallParapetOnGrid(unittest.TestCase):
                 if wx % 5:                               # rail only, nothing above
                     self.assertEqual(col(0).name, 'stone_brick_wall')
                     self.assertIsNone(col(1))
-                elif wx % 10:                            # block post: brick, bottom slab
+                elif wx % 10:                            # block post: one brick, nothing above
                     self.assertIn(col(0).name, BRICKS)
-                    self.assertEqual(col(1).name, 'stone_brick_slab')
-                    self.assertEqual(col(1).props.get('type', col(1).props.get('half')), 'bottom')
-                    self.assertIsNone(col(2))
+                    self.assertIsNone(col(1))
                 else:                                    # lantern post: brick, 2 walls, lantern
                     self.assertIn(col(0).name, BRICKS)
                     self.assertEqual(col(1).name, 'stone_brick_wall')
@@ -289,7 +287,7 @@ class WallStandIn(unittest.TestCase):
     def test_lantern_post_and_joined_buttress(self):
         """The vs_wall stand-in follows the wall: lantern post stone bricks at
         walk and walk + 1, walls at walk + 2 and walk + 3, lantern at walk + 4;
-        block posts unchanged; under each lantern post a full stone brick at the
+        block posts one stone brick at walk + 1 (the rail line), nothing above; under each lantern post a full stone brick at the
         corbel row (walk - 1) joining the solid buttress below; stairs elsewhere."""
         import arch_bridge_grid as G
         w = K.World()
@@ -308,7 +306,7 @@ class WallStandIn(unittest.TestCase):
                 self.assertIn(name(x, y, -1), BRICKS, (x, y))
         for x in (105, 115):
             self.assertIn(name(x, walk + 1, -1), BRICKS)
-            self.assertEqual(name(x, walk + 2, -1), 'stone_brick_slab')
+            self.assertIsNone(name(x, walk + 2, -1))
         for x in range(x0, x1 + 1):
             if x not in lit:
                 self.assertEqual(name(x, walk - 1, -1), 'stone_brick_stairs', x)

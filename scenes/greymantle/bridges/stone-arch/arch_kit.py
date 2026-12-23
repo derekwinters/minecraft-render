@@ -20,8 +20,8 @@ the arch shape and the parapet are switches, and there are no merlons.
     dry         (option) the same bridge over a dry hollow with a lane
     grid        (option, fence only) placed in world x with the castle wall's
                 rail-and-posts parapet (the wall-rail proposal): the approved
-                stone-brick wall rail, a block post (stone bricks, stone-brick
-                slab cap) on every world x ending in 5 and a lantern post (stone
+                stone-brick wall rail, a block post (one stone brick in the rail,
+                level with its top) on every world x ending in 5 and a lantern post (stone
                 brick, two stone-brick walls, a lantern) on every one ending in 0,
                 the same stacks as the wall's relative to the rail top
 
@@ -78,10 +78,9 @@ POSTS_EVERY = 3         # ESTIMATE: 'posts' parapet: a post every 3 columns (2-w
 POST_GRID = 10          # USER via the wall (PR 129): lantern posts on the 0s
 BLOCK_POST_GRID = 5     # USER via the wall (PR 129): block posts on the 5s
 LIGHT_GRID = 10         # USER: lanterns only on posts whose coordinate ends in 0 (the lantern posts)
-BLOCK_POST_BODY = 1     # USER via the wall (PR 129): a block post is stone bricks at rail level (the
-                        # wall's BLOCK_POST_UP 1: parapet row + 1) ...
-BLOCK_POST_CAP = 'pave_slab'   # ... capped by a bottom stone-brick slab (the wall's trim_slab), half a
-                        # block above the rail top
+BLOCK_POST_BODY = 1     # USER (Derek): posts on the 5s one block, level with the rail
+BLOCK_POST_CAP = None   # USER (Derek): posts on the 5s one block, level with the rail (no slab cap,
+                        # nothing above; the wall's block post is one stone brick in its rail line)
 LANTERN_POST_BODY = 1   # USER via the wall (PR 129, Derek: "have the post be the same height as the
                         # intermediate post"): stone bricks at rail level, the block post's body (no slab) ...
 LANTERN_POST_TOP = 'rail'      # USER via the wall (PR 129, Derek: "use 2 fences instead of a block and
@@ -261,10 +260,12 @@ def terrain(w, span, walk, dry=False, p=PALETTE):
 # ---------------------------------------------------------------- the bridge
 def _block_post(w, x, y, z, p=PALETTE):
     """The wall's block post from rail level y: BLOCK_POST_BODY stone bricks
-    (the weathered mix), a bottom stone-brick slab cap."""
+    (the weathered mix) in the rail line, top level with the rail top; a
+    bottom-slab cap only if BLOCK_POST_CAP is set (it is not)."""
     for k in range(BLOCK_POST_BODY):
         _wall(w, x, y + k, z)
-    w.put(x, y + BLOCK_POST_BODY, z, p[BLOCK_POST_CAP], half='bottom')
+    if BLOCK_POST_CAP:
+        w.put(x, y + BLOCK_POST_BODY, z, p[BLOCK_POST_CAP], half='bottom')
 
 
 def _lantern_post(w, x, y, z, p=PALETTE):

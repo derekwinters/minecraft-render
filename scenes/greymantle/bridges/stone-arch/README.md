@@ -114,7 +114,7 @@ approved one block for block.
   | Piece | Where (both faces) | Blocks, bottom to top |
   |---|---|---|
   | Rail | every other column | `stone_brick_wall` at walk (top at walk + 1) |
-  | Block post | world x ending in 5 (`BLOCK_POST_GRID` = 5) | stone bricks (weathered mix) at walk, bottom `stone_brick_slab` at walk + 1 (top at walk + 1.5: half a block above the rail) |
+  | Block post | world x ending in 5 (`BLOCK_POST_GRID` = 5) | one stone brick (weathered mix) at walk in the rail line, nothing above (top at walk + 1, level with the rail top; Derek: "the posts on 5 should only be one block not two") |
   | Lantern post | world x ending in 0 (`POST_GRID` = 10) | stone bricks (weathered mix) at walk (the block post's body, no slab), `stone_brick_wall` at walk + 1 and walk + 2, `lantern` at walk + 3 (level with the bank-end posts' lanterns) |
   | Bank-end post (as approved) | the bank ends | `cobblestone` at walk, `stone_brick_wall` at walk + 1, `polished_diorite` at walk + 2, `lantern` at walk + 3 |
 
@@ -178,7 +178,7 @@ with their renders: the rail and posts now follow the wall's stone brick.
 | POST_GRID (grid mode: lantern posts on world x divisible by) | 10 | USER via the wall (PR 129): lantern posts on the 0s |
 | BLOCK_POST_GRID (grid mode: block posts on the other multiples of) | 5 | USER via the wall (PR 129): block posts on the 5s |
 | LIGHT_GRID (grid mode: lanterns on posts divisible by) | 10 (the lantern posts) | user (Derek) |
-| BLOCK_POST_BODY, BLOCK_POST_CAP (block post: stone bricks from the walk, then a bottom slab) | 1, stone-brick slab | USER via the wall (PR 129) |
+| BLOCK_POST_BODY, BLOCK_POST_CAP (block post: stone bricks from the walk, then an optional bottom slab) | 1, none | USER (Derek): posts on the 5s one block, level with the rail |
 | LANTERN_POST_BODY, LANTERN_POST_TOP, LANTERN_POST_TOP_N (lantern post: stone bricks from the walk, then walls, then the lantern) | 1, stone-brick wall, 2 | USER via the wall (PR 129) |
 | LANTERN_CORBEL (stair corbel under the cornice below each lantern post) | False | ESTIMATE (tried, left off) |
 | GRID_WEST_X (grid mode: example world x of the west bank-end post) | 100 | ESTIMATE |
