@@ -11,7 +11,12 @@ file and every building stay as they are.
 - Ward 4 (farms): 2 x 6 plots east of wards 1 and 3: the animal pens and the food farm
   moved out of ward 1, an expansion pen, the apiary, the windmill and a second field.
 - Ward 1 is drawn with its PROPOSED uses once ward 4 exists; the plots that change are
-  outlined in yellow and say so in their labels.
+  outlined in yellow, and so are their legend swatches.
+
+Top view text: at Derek's request (he reads on a phone) the top view has no leader-line
+labels. Every plot shows its chunk id, drawn at the plot's projected world centre through
+render's overlay hook; ward names and gate codes sit on the plan; and a legend below the
+plan lists each building by chunk id, ward by ward. The iso keeps ordinary L() labels.
 
 View: as ward_plan_top.py, NORTH (the gate) at the BOTTOM, EAST on the LEFT (a true top
 view turned 180 degrees). A block at world (X, Z) goes on library x = X_HI - X,
@@ -25,7 +30,10 @@ planning thread (USER proposal). Heights are drawing choices.
 import os
 import sys
 
+from PIL import Image, ImageDraw
+
 from blockrender import World, render, ortho, iso, L, Style
+from blockrender.render import font, INK
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -69,12 +77,62 @@ TOWER_H = 3               # drawn tower / gatehouse height, top view (ESTIMATE)
 ISO_CURTAIN_H = 4         # drawn curtain height, iso (ESTIMATE, low detail)
 ISO_TOWER_H = 6           # drawn tower / gatehouse height, iso (ESTIMATE, low detail)
 MARGIN = 3                # empty ground drawn round the compound (chosen)
-PLAN_SCALE = 18           # px per block, top view (layout only)
+PLAN_SCALE = 14           # px per block, top view (layout only)
 ISO_SCALE = 9             # px per block, iso (layout only)
-RULER_PX = 20             # ruler font size (layout only)
 CHANGED = 'yellow_wool'   # outline drawn round a ward 1 plot whose use changes (chosen)
 LANE_BLOCK = 'dirt_path'  # every lane is a dirt path (USER for ward 2; drawn the same everywhere)
 GATE_BLOCK = 'copper_block'  # marks a gate passage on the ground, so it reads at plan scale (chosen)
+
+# ---------------------------------------------------------------- top view text (layout only, chosen)
+# Derek reads the plan on a phone: no leader lines; a chunk id on every plot, ward names
+# and gate codes on the plan, and a legend below it (portrait suits a phone).
+TITLE_PX = 64             # title and compass font (render's label size)
+RULER_PX = 34             # ruler font; numbers only on chunk lines
+RULER_EVERY = 16          # ruler numbers and major ticks every chunk line
+ID_PX_MAX = 90            # chunk id font cap; shrunk until the id fits ID_FILL of a pad
+ID_FILL = 0.9             # widest id line (with its halo) may fill this share of a pad
+ID_HALO = 0.09            # white halo round the id text, in font sizes (no box: the pad shows)
+ID_PAD = 12               # px inside the ward / gate tag boxes
+ID_LINE_H = 1.08          # line height of the two-line id, in font sizes
+WARD_PX = 44              # ward names on the lanes and gate codes
+TAG_BOX, TAG_INK = (40, 40, 52), (255, 255, 255)
+SWATCH_INSET, SWATCH_N = 2, 2   # pad colour sampled from a 2 x 2 patch 2 in from the pad corner
+LEGEND_FRAC = 0.025       # legend font target, as a share of the image width; shrunk to fit
+LEGEND_MARGIN = 60        # px round the legend panel
+LEGEND_COL_GAP = 80       # px between legend columns
+LEGEND_GAP_EM = 0.45      # gaps swatch | id | name, in font sizes
+LEGEND_LINE_H = 1.38      # legend line height, in font sizes
+SWATCH_EM = 1.0           # swatch side, in font sizes
+HEADER_SCALE, HEADER_LINE_H = 1.08, 1.5   # ward headers
+HEADER_GAP_EM = 0.7       # space above a ward header that follows another ward block
+NOTE_SCALE, NOTE_LINE_H = 0.8, 1.35       # footnotes
+CHANGED_RGB, CHANGED_W = (232, 190, 32), 6   # yellow outline round a changed plot's swatch
+RULE_INK, NOTE_INK = (150, 146, 138), (70, 70, 78)
+# ward name tags: (text, world (X, Z) on a lane seam between two rows of the ward)
+WARD_TAGS = [('WARD 1', (2680, -192)), ('WARD 2', (2616, -192)),
+             ('WARD 3', (2616, -144)), ('WARD 4', (2728, -176))]
+WARD_HEADS = [(1, 'WARD 1 — proposed uses'), (2, 'WARD 2 — logging'),
+              (3, 'WARD 3'), (4, 'WARD 4 — farms')]
+GATES = {                 # gate code drawn on the plan, and its legend text
+    'main': ('MG', 'Main gate (north)'),
+    'w1w2': ('G1', 'Ward 1 – ward 2'),     # wall gate, west curtain's first seam
+    'w1w3': ('G2', 'Ward 1 – ward 3'),     # through the back seam tower
+    'w1w4': ('G3', 'Ward 1 – ward 4'),     # through the east seam tower
+    'w2w3': ('G4', 'Ward 2 – ward 3'),     # wall gate on seam X 2624
+}
+LEGEND_NAME = {'Free plot': 'Free', 'Gate court + fountain': 'Gate court'}
+FOOTNOTES = [
+    'Order: in each ward, front row (north, gate side) first, each row west to east, '
+    'i.e. by chunk z, then chunk x.',
+    'Each plot is one chunk; the plan shows chunk x over chunk z. A range such as 170,-9..-11 '
+    'is one building on chunks z -9 to -11.',
+    'Yellow outline = ward 1 plot whose use changes: a building moves in, or the plot is freed. '
+    'The animal pens and food farm in ward 4 move out of ward 1.',
+    'Lanes are dirt paths; grey = walls and towers; copper = gate passages (G1, G4 wall gates; '
+    'G2, G3 through seam towers). PROPOSAL: the ward file is not changed.',
+    'North (main gate) at the bottom, east on the left: the view walking in through the gate, '
+    'as in ward_plan_top.',
+]
 
 # ward 1 proposed uses: (name, pad block, plots (i, j), change note, spec now in the ward file)
 W1_USES = [
@@ -105,12 +163,12 @@ W3_USES = [
 ]
 # ward 4 uses: (name, pad, plots (c, r), note)
 W4_USES = [
-    ('Animal pens', 'grass_block', [(1, 0), (1, 1), (1, 2)], 'moved from ward 1'),
-    ('Expansion pen (pigs, goats, rabbits)', 'podzol', [(0, 0)], ''),
+    ('Animal pens', 'grass_block', [(1, 0), (1, 1), (1, 2)], 'from ward 1'),
+    ('Expansion pen', 'podzol', [(0, 0)], ''),         # pigs, goats, rabbits
     ('Apiary', 'honeycomb_block', [(0, 1)], ''),
     ('Windmill', 'white_wool', [(0, 2)], ''),
-    ('Food farm', 'farmland', [(0, 3), (0, 4), (0, 5)], 'moved from ward 1, runs front to back'),
-    ('Second field (bulk crops)', 'hay_block', [(1, 3), (1, 4), (1, 5)], ''),
+    ('Food farm', 'farmland', [(0, 3), (0, 4), (0, 5)], 'from ward 1'),   # runs front to back
+    ('Second field', 'hay_block', [(1, 3), (1, 4), (1, 5)], ''),          # bulk crops
 ]
 
 
@@ -274,35 +332,19 @@ def main():
     def pt(X, y, Z):
         return (X_HI - X + 0.5, y, Z - Z_LO + 0.5)
 
-    def centre(wb, y):
-        return pt((wb[0] + wb[1]) / 2, y, (wb[2] + wb[3]) / 2)
-
-    mid_x = (OUTER_X[0] + OUTER_X[1]) / 2
-    labs = labels(mods, towers, gates, pt, centre, mid_x, TOWER_H)
-
-    gy = TOWER_H + 1.1
-    guides = []
-    for X in range(X_LO, X_HI + 2):
-        if X % 16 == 0:
-            lx = X_HI + 1 - X
-            guides.append(((lx, gy, 0), (lx, gy, Z_HI - Z_LO + 1)))
-    for Z in range(Z_LO, Z_HI + 2):
-        if Z % 16 == 0:
-            lz = Z - Z_LO
-            guides.append(((0, gy, lz), (X_HI - X_LO + 1, gy, lz)))
-
-    note = ('PROPOSAL, not the ward file: ward 1 (settled grid, ring and towers) with its proposed uses once '
-            'ward 4 exists (yellow outline = use changes), and planned wards 2, 3 and 4 on the same 16 x 16 grid.\n'
-            f'Compound ring seams X {OUTER_X[0]}/{OUTER_X[1]}, Z {OUTER_Z[0]}/{OUTER_Z[1]}; inner walls on seams '
-            'X 2640, X 2704 and Z -160; walls 4 thick, centred on seams. Gates (copper) carry a lane on through the wall. '
-            'Dashed lines = chunk lines (each plot is one chunk). North (gate) at the bottom, east on the left.')
+    marks = {}       # filled by the overlay: pad colours, sampled from the drawing
     os.makedirs('out', exist_ok=True)
-    render(w, ortho('top'), 'out/wards_site_plan.png', title='Greymantle wards 1 to 4: site plan (proposal)',
-           note=note, labels=labs, ruler=True, grid=False,
+    out = 'out/wards_site_plan.png'
+    render(w, ortho('top'), out, title='Greymantle wards 1 to 4: site plan (proposal)',
+           ruler=True, grid=False,
            ruler_hmap=lambda v: X_HI - v, ruler_htitle='world X',
            ruler_vmap=lambda v: Z_LO + v, ruler_vtitle='world Z',
-           ruler_every=8, ruler_major=2, compass={'-z': 'N', '+z': 'S', '-x': 'E', '+x': 'W'},
-           guides=guides, style=Style(glow=0.2), scale=PLAN_SCALE, ruler_size=RULER_PX)
+           ruler_every=RULER_EVERY, ruler_major=RULER_EVERY,
+           compass={'-z': 'N', '+z': 'S', '-x': 'E', '+x': 'W'},
+           style=Style(glow=0.2, label_size=TITLE_PX), scale=PLAN_SCALE, ruler_size=RULER_PX,
+           overlay=lambda canvas, to_canvas: plan_overlay(canvas, to_canvas, pt, mods, towers, gates,
+                                                          marks))
+    add_legend(out, mods, marks)
 
     # low-detail iso of the same pads and walls, from outside the gate (north-west)
     wi, (X_LO, X_HI, Z_LO, Z_HI), mods, towers, gates = build(ISO_CURTAIN_H, ISO_TOWER_H, rows, plot_rows, geo)
@@ -325,61 +367,154 @@ def iso_labels(towers):
     ]
 
 
-def labels(mods, towers, gates, pt, centre, mid_x, tower_h):
-    labs = []
+def chunk_id(wb):
+    """World box -> its chunk id as Derek writes it, e.g. '167,-13' or '170,-9..-11'."""
+    return WPT.chunk_text(wb).split(' ', 1)[1]
 
-    def side_of(wb):
-        return 'left' if (wb[0] + wb[1]) / 2 > mid_x else 'right'
+
+def text_chip(d, centre, lines, fnt, fill, ink, pad, radius, halo=0):
+    """Centred lines of text on a canvas point: in a rounded box (fill), or with a white
+    halo `halo` px wide and no box (fill None), so the pad colour shows round it."""
+    lh = fnt.size * ID_LINE_H
+    tw = max(d.textlength(t, font=fnt) for t in lines)
+    w, h = tw + 2 * pad, lh * len(lines) + pad
+    x0, y0 = centre[0] - w / 2, centre[1] - h / 2
+    if fill:
+        d.rounded_rectangle([x0, y0, x0 + w, y0 + h], radius, fill=fill)
+    for i, t in enumerate(lines):
+        d.text((centre[0], y0 + pad / 2 + lh * (i + 0.5)), t, font=fnt, fill=ink, anchor='mm',
+               stroke_width=halo, stroke_fill=(255, 255, 255))
+
+
+def plan_overlay(canvas, to_canvas, pt, mods, towers, gates, marks):
+    """Draw the chunk id on every plot, ward names on lanes and gate codes on the plan;
+    record each module's pad colour (sampled from the drawing) for the legend swatches."""
+    def px(X, Z, y=1):
+        return to_canvas(pt(X, y, Z))
+
+    def mid(wb, y=1):
+        return px((wb[0] + wb[1]) / 2, (wb[2] + wb[3]) / 2, y)
+
+    def sample(X0, Z0, n):
+        xs, ys = zip(px(X0, Z0), px(X0 + n, Z0 + n))
+        patch = canvas.crop((int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys)))).convert('RGB')
+        return tuple(int(v) for v in patch.resize((1, 1), Image.BOX).getpixel((0, 0)))
 
     for ward, name, wb, u, note in mods:
-        if name in ('Free plot', 'Tree grove'):
-            continue
-        txt = name + shape_text_box(wb) + f', {WPT.chunk_text(wb)}'
-        if note:
-            txt += f' ({note})'
-        labs.append(L(txt, centre(u, 1), side=side_of(wb)))
-    # one label per ward for its free plots / groves
-    free1 = [m for m in mods if m[0] == 1 and m[1] == 'Free plot']
-    f1 = free1[0][3]
-    labs.append(L('Ward 1 free plots x2 (freed by the pens moving out)',
-                   pt((f1[0] + f1[1]) / 2, 1, W1_Z0 + 3 * PLOT - 0.5), side=side_of(free1[0][2])))
-    free3 = [m for m in mods if m[0] == 3 and m[1] == 'Free plot']
-    f3 = free3[0][3]
-    labs.append(L(f'Ward 3 free plots x{len(free3)} (gravel)', centre(f3, 1), side='right'))
-    groves = [m for m in mods if m[1] == 'Tree grove']
-    g0 = next(m for m in groves if m[2][0] == W2_X0 and m[2][2] == W2_Z0 + 2 * PLOT)
-    labs.append(L(f'Tree groves x{len(groves)} (one species per plot)', centre(g0[3], 1), side='right'))
-    # ward names, each pointing at a lane in its ward
-    labs += [
-        L('WARD 1 (settled grid; proposed uses)', pt(2672, 1, -176), side='left'),
-        L('WARD 2: logging (planned, 3x4)', pt(2608, 1, -176), side='right'),
-        L('WARD 3 (planned, 7x2)', pt(2624, 1, -144), side='right'),
-        L('WARD 4: farms (planned, 2x6)', pt(2720, 1, -176), side='left'),
-    ]
-    gh = towers['gatehouse']
-    labs.append(L(f'Ward 1 gatehouse (main gate, north), {WPT.chunk_text(gh)}',
-                   pt((gh[0] + gh[1]) / 2, tower_h, gh[2] + 1), side='right'))
-    gtxt = {
-        'w1w2': ('Gate ward 1 - ward 2 (wall gate, seam Z -208)', 'right'),
-        'w1w4': ('Gate ward 1 - ward 4 (east seam tower, mini gate form A, seam Z -192)', 'left'),
-        'w1w3': ('Gate ward 1 - ward 3 (back seam tower, seam X 2672)', 'left'),
-        'w2w3': ('Gate ward 2 - ward 3 (wall gate, seam X 2624)', 'right'),
-    }
+        marks[wb] = sample(u[0] + SWATCH_INSET, u[2] + SWATCH_INSET, SWATCH_N)
     for k, gb in gates.items():
-        t, s = gtxt[k]
-        labs.append(L(t, centre(gb, 0.5), side=s))
-    labs.append(L('Corner towers (new, 8x8) at the compound corners', centre(towers['new_corner3'], tower_h),
-                   side='right'))
-    return labs
+        marks[k] = sample(gb[0], gb[2], 1)
+    marks['main'] = sample(towers['gatehouse'][0] + 1, towers['gatehouse'][2] + 1, 1)
+
+    d = ImageDraw.Draw(canvas)
+    # one id per chunk: "x," over "z", as big as the pad allows
+    pad_px = abs(px(0, 0)[0] - px(PLOT - 2 * LANE, 0)[0])
+    chunks = [(X, Z) for _, _, wb, _, _ in mods
+              for X in range(wb[0], wb[1], PLOT) for Z in range(wb[2], wb[3], PLOT)]
+    texts = [(f'{X // PLOT},', f'{Z // PLOT}') for X, Z in chunks]
+    size = ID_PX_MAX
+    def halo(n):
+        return max(2, round(n * ID_HALO))
+    while size > 8 and max(font(size).getlength(t) for tt in texts for t in tt) + 2 * halo(size) > ID_FILL * pad_px:
+        size -= 1
+    fid = font(size)
+    for (X, Z), tt in zip(chunks, texts):
+        text_chip(d, px(X + PLOT / 2 - 0.5, Z + PLOT / 2 - 0.5), tt, fid, None, INK, 0, 0, halo(size))
+    marks['id_px'] = size
+    # ward names on a lane of each ward, gate codes on the gates
+    fw = font(WARD_PX)
+    for text, (X, Z) in WARD_TAGS:
+        text_chip(d, px(X, Z, TOWER_H), [text], fw, TAG_BOX, TAG_INK, ID_PAD, ID_PAD)
+    for k, gb in list(gates.items()) + [('main', towers['gatehouse'])]:
+        text_chip(d, mid(gb, TOWER_H), [GATES[k][0]], fw, TAG_BOX, TAG_INK, ID_PAD, ID_PAD)
 
 
-def shape_text_box(wb):
-    nc, nr = (wb[1] - wb[0] + 1) // PLOT, (wb[3] - wb[2] + 1) // PLOT
-    if nc == nr == 1:
-        return ''
-    if nc > 1 and nr > 1:
-        return f' {nc}x{nr}'
-    return f' 1x{max(nc, nr)}'
+def wrap(d, text, fnt, width):
+    out, line = [], ''
+    for word in text.split():
+        t = (line + ' ' + word).strip()
+        if line and d.textlength(t, font=fnt) > width:
+            out.append(line)
+            line = word
+        else:
+            line = t
+    return out + [line]
+
+
+def legend_blocks(mods):
+    """[(header, [(id text, name, note, swatch key, changed)])] in reading order."""
+    blocks = []
+    for ward, head in WARD_HEADS:
+        ms = sorted((m for m in mods if m[0] == ward), key=lambda m: (m[2][2], m[2][0]))
+        rows = []
+        for _, name, wb, _, note in ms:
+            name = 'Freed' if note == 'freed' else LEGEND_NAME.get(name, name)
+            rows.append((chunk_id(wb), name, note, wb, ward == 1 and bool(note)))
+        blocks.append((head, rows))
+    blocks.append(('GATES', [(code, text, '', k, False) for k, (code, text) in GATES.items()]))
+    return blocks
+
+
+def add_legend(path, mods, marks):
+    """Append the legend panel below the plan: one line per building, ward by ward."""
+    plan = Image.open(path).convert('RGB')
+    W, H = plan.size
+    d = ImageDraw.Draw(plan)
+    blocks = legend_blocks(mods)
+    # split into columns at ward boundaries, as evenly as the blocks allow
+    sizes = [1 + len(r) for _, r in blocks]
+    best = min(range(1, len(blocks)), key=lambda i: abs(sum(sizes[:i]) - sum(sizes[i:])))
+    cols = [blocks[:best], blocks[best:]]
+    m = LEGEND_MARGIN
+    col_w = (W - 2 * m - LEGEND_COL_GAP) / len(cols)
+
+    def block_w(size, head, rows):
+        # ids align within a ward block, so one long id does not widen every block
+        fb, fr = font(size), font(size, bold=False)
+        idw = max(fb.getlength(r[0]) for r in rows)
+        return max([font(int(size * HEADER_SCALE)).getlength(head)] +
+                   [size * (SWATCH_EM + LEGEND_GAP_EM * 2) + idw + fr.getlength(r[1]) for r in rows])
+
+    size = int(W * LEGEND_FRAC)
+    while size > 10 and max(block_w(size, h, rs) for h, rs in blocks) > col_w:
+        size -= 1
+    fb, fr, fh = font(size), font(size, bold=False), font(int(size * HEADER_SCALE))
+    lh = size * LEGEND_LINE_H
+    hh = fh.size * HEADER_LINE_H
+    col_h = [sum(hh + lh * len(rs) for _, rs in c) + size * HEADER_GAP_EM * (len(c) - 1) for c in cols]
+    fn = font(int(size * NOTE_SCALE), bold=False)
+    notes = [ln for t in FOOTNOTES for ln in wrap(d, '• ' + t, fn, W - 2 * m)]
+    note_h = fn.size * NOTE_LINE_H * len(notes)
+    LH = int(m + max(col_h) + m / 2 + note_h + m)
+    out = Image.new('RGB', (W, H + LH), plan.getpixel((0, 0)))
+    out.paste(plan, (0, 0))
+    d = ImageDraw.Draw(out)
+    d.line([(m, H), (W - m, H)], fill=RULE_INK, width=3)
+    for ci, col in enumerate(cols):
+        x0, y = m + ci * (col_w + LEGEND_COL_GAP), H + m
+        for bi, (head, rows) in enumerate(col):
+            y += size * HEADER_GAP_EM if bi else 0
+            idw = max(fb.getlength(r[0]) for r in rows)
+            d.text((x0, y), head, font=fh, fill=INK)
+            y += hh
+            for idt, name, note, key, changed in rows:
+                sw = size * SWATCH_EM
+                sy = y + (lh - sw) / 2
+                d.rectangle([x0, sy, x0 + sw, sy + sw], fill=marks[key], outline=RULE_INK, width=2)
+                if changed:
+                    d.rectangle([x0 - CHANGED_W, sy - CHANGED_W, x0 + sw + CHANGED_W, sy + sw + CHANGED_W],
+                                outline=CHANGED_RGB, width=CHANGED_W)
+                tx = x0 + sw + size * LEGEND_GAP_EM
+                d.text((tx, y + lh / 2), idt, font=fb, fill=INK, anchor='lm')
+                tx += idw + size * LEGEND_GAP_EM
+                d.text((tx, y + lh / 2), name, font=fr, fill=INK, anchor='lm')
+                y += lh
+    y = H + m + max(col_h) + m / 2
+    for ln in notes:
+        d.text((m, y), ln, font=fn, fill=NOTE_INK)
+        y += fn.size * NOTE_LINE_H
+    out.save(path)
+    print(f'legend: {size} px text, chunk ids {marks["id_px"]} px; final {out.size[0]}x{out.size[1]}')
 
 
 if __name__ == '__main__':

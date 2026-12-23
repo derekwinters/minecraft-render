@@ -82,7 +82,11 @@ grove per plot and the logging hut in the centre), ward 3 (7 x 2 plots behind wa
 expansion pen, the apiary, the windmill and a second field). Ward 1 is drawn with the uses
 it would get once ward 4 exists (Nether portal hall, small bank, armory, barracks, two
 freed plots), outlined in yellow; the ward file is not changed. Gates between wards carry
-a lane through the wall (west, east and back seam towers, and a wall gate on seam X 2624).
+a lane through the wall (west, east and back seam towers, and a wall gate on seam X 2624). The top view is
+made to read on a phone: no leader lines, just each plot's chunk id drawn on it (chunk x
+over chunk z), ward names and gate codes (MG, G1 to G4) on the plan, and a legend below
+it that lists every building by chunk id, ward by ward, front row first and each row west
+to east.
 
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).
