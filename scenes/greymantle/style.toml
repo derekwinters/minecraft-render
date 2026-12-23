@@ -936,7 +936,7 @@ exports = [
 id = "stone-arch-bridge"
 title = "Stone arch bridge"
 summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice): one arch (8 clear) on shore abutments, or five arches on piers with upstream cutwaters."
-scene = "bridges/stone-arch/arch_bridge.py"
+scene = ["bridges/stone-arch/arch_bridge.py", "bridges/stone-arch/arch_bridge_grid.py"]
 outputs = [
   { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet: short span, long span, stepped long span" },
   { glob = "out/arch_bridge_short_pointed_iso.png", caption = "Short span: one pointed arch, 8 clear, rise 6, over water" },
@@ -954,6 +954,18 @@ summary = "Pointed arches and fence parapet, the deck stepped in slabs: two step
 outputs = [
   { glob = "out/arch_bridge_short_stepped_iso.png", caption = "Short span, stepped deck, over water from downstream left" },
   { glob = "out/arch_bridge_long_pointed_stepped_iso.png", caption = "Long span, stepped deck, from downstream left" },
+]
+
+[[module.variants]]
+id = "grid"
+title = "On the world grid"
+summary = "The chosen design placed in game with the castle wall's parapet (the wall-rail proposal), so wall, bridge and paths read as one design: the stone-brick wall rail, a block post (stone brick, stone-brick slab cap) on both faces at every world coordinate ending in 5 and a lantern post (stone bricks, stone-brick wall, lantern) at every one ending in 0, the same stacks as the wall's above the rail; no diorite but the bank-end posts' heads. West bank-end post on x = 100, east on 123 (short) or 163 (long), pending Derek. Arches, deck and end posts as approved."
+outputs = [
+  { glob = "out/arch_bridge_grid_short_iso.png", caption = "Short span on the grid: block posts on 105 and 115, lantern posts on 110 and 120, from downstream left" },
+  { glob = "out/arch_bridge_grid_short_front.png", caption = "Short span on the grid, front elevation: in-game X and Y, gold dashed lines on the 0s (lantern posts), blue on the 5s (block posts)" },
+  { glob = "out/arch_bridge_grid_vs_wall.png", caption = "One design: the short span under a run of the wall's proposed parapet (a stand-in from its block stacks), the same posts on the same x" },
+  { glob = "out/arch_bridge_grid_long_iso.png", caption = "Long span on the grid: block posts on the 5s from 105 to 155, lantern posts on the 0s from 110 to 160" },
+  { glob = "out/arch_bridge_grid_long_stepped_iso.png", caption = "Long span, stepped deck, on the grid: rail and posts step with the deck" },
 ]
 
 [[module.variants]]

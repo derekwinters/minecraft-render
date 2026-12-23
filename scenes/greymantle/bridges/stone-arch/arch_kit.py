@@ -18,6 +18,12 @@ the arch shape and the parapet are switches, and there are no merlons.
                 sit over the supports, so every bay is level and its arch
                 simply rises with the deck
     dry         (option) the same bridge over a dry hollow with a lane
+    grid        (option, fence only) placed in world x with the castle wall's
+                rail-and-posts parapet (the wall-rail proposal): the approved
+                stone-brick wall rail, a block post (stone bricks, stone-brick
+                slab cap) on every world x ending in 5 and a lantern post (stone
+                bricks, a stone-brick wall, a lantern) on every one ending in 0,
+                the same stacks as the wall's relative to the rail top
 
     short span  one opening on shore abutments, no piers
     long span   several openings on piers in the water, upstream cutwaters
@@ -32,6 +38,7 @@ Design y is in-game y (water surface at sea level, 63).
 Source tags on every constant:
     COUNT     derived from other constants
     user      chosen by the user (Derek)
+    USER      the user's rule, as stated
     ESTIMATE  a design proposal: the user gave no measurements for this concept
 """
 import math
@@ -59,6 +66,31 @@ WALK_W = DECK_W - 2     # COUNT: 3-wide walk between the parapets (z 1..3)
 END_POST_H = 3          # ESTIMATE: bank-end lantern posts (cobble, wall, diorite), lantern on top
 FENCE_POST_EVERY = 4    # ESTIMATE: 'fence' parapet: a post every 4 columns (and over each pier)
 POSTS_EVERY = 3         # ESTIMATE: 'posts' parapet: a post every 3 columns (2-wide gaps)
+
+# ---------------------------------------------------------------- world grid (opt-in: build(..., grid=True))
+# The bridge placed in game with the castle wall's parapet (the curtain's
+# wall_rail proposal), so the wall, the bridge and the paths read as one design
+# and line up on the world grid. x along the bridge is the in-game coordinate
+# (world X or Z, whichever the bridge runs along). Heights count from the rail
+# level (the walking level, para y), where the stone-brick wall rail stands;
+# the wall's parapet row is one lower, which on the bridge is the deck's
+# stone-brick face row, so the stacks match the wall's block for block above it.
+POST_GRID = 10          # USER via the wall (PR 129): lantern posts on the 0s
+BLOCK_POST_GRID = 5     # USER via the wall (PR 129): block posts on the 5s
+LIGHT_GRID = 10         # USER: lanterns only on posts whose coordinate ends in 0 (the lantern posts)
+BLOCK_POST_BODY = 1     # USER via the wall (PR 129): a block post is stone bricks at rail level (the
+                        # wall's BLOCK_POST_UP 1: parapet row + 1) ...
+BLOCK_POST_CAP = 'pave_slab'   # ... capped by a bottom stone-brick slab (the wall's trim_slab), half a
+                        # block above the rail top
+LANTERN_POST_BODY = 3   # USER via the wall (PR 129: "only the light posts should be one block higher"):
+                        # stone bricks from rail level up 3 (the wall's POST_BODY_UP 3), so 2 above the rail top
+LANTERN_POST_TOP = 'rail'      # USER via the wall (PR 129): one stone-brick wall over the body, the
+                        # lantern standing on it (lantern at rail level + 4)
+LANTERN_CORBEL = False  # ESTIMATE (the wall's buttresses under its lantern posts): an upside-down
+                        # stone-brick stair under the cornice below each lantern post, outer faces;
+                        # off: see the README (it reads as a stray step on the arch faces)
+GRID_WEST_X = 100       # ESTIMATE: example in-game x of the west bank-end post
+GRID_END_EXTEND = 0     # pending Derek: columns to extend the deck onto each bank (only 0 is built)
 
 # ---------------------------------------------------------------- supports
 PIER_T = 3              # ESTIMATE: pier thickness along the bridge
@@ -225,17 +257,53 @@ def terrain(w, span, walk, dry=False, p=PALETTE):
 
 
 # ---------------------------------------------------------------- the bridge
+def _block_post(w, x, y, z, p=PALETTE):
+    """The wall's block post from rail level y: BLOCK_POST_BODY stone bricks
+    (the weathered mix), a bottom stone-brick slab cap."""
+    for k in range(BLOCK_POST_BODY):
+        _wall(w, x, y + k, z)
+    w.put(x, y + BLOCK_POST_BODY, z, p[BLOCK_POST_CAP], half='bottom')
+
+
+def _lantern_post(w, x, y, z, p=PALETTE):
+    """The wall's lantern post from rail level y: LANTERN_POST_BODY stone
+    bricks (the weathered mix), one stone-brick wall, a lantern standing on it."""
+    for k in range(LANTERN_POST_BODY):
+        _wall(w, x, y + k, z)
+    w.put(x, y + LANTERN_POST_BODY, z, p[LANTERN_POST_TOP])
+    w.put(x, y + LANTERN_POST_BODY + 1, z, p['light'])
+
+
+def grid_origin(openings, arch=ARCH_STYLE, west_x=GRID_WEST_X):
+    """World offset (added to the build's local x) that puts the west bank-end
+    post (local xa) on world x = west_x. openings is unused (xa depends on the
+    arch's deck height alone) but kept so callers name the bridge they place."""
+    if west_x % POST_GRID:
+        raise ValueError(f'west_x {west_x} is not on the {POST_GRID}-grid (a world x ending in 0)')
+    xa = -ARCH_STYLES[arch]['deck_h'] - GRID_END_EXTEND
+    return west_x - xa
+
+
 def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
-                 dry=DRY, abut_steps=None, p=PALETTE):
+                 dry=DRY, abut_steps=None, p=PALETTE, grid=False, ox=0):
     """Build one stone arch bridge (and its banks) into World w.
 
     openings: clear width of each opening, left to right; one = shore
     abutments only, more = piers in the water. arch / parapet: the style
-    switches. Returns an info dict for labels and notes."""
+    switches. grid (fence parapet only): the castle wall's parapet in world
+    x (world x = local x + ox): a lantern post on every column whose world x
+    is divisible by POST_GRID, a block post on the other multiples of
+    BLOCK_POST_GRID, the rail everywhere else; blocks still go in at local x.
+    Returns an info dict for labels and notes."""
     if arch not in ARCH_STYLES:
         raise ValueError(f'arch must be one of {sorted(ARCH_STYLES)}, not {arch!r}')
     if parapet not in PARAPETS:
         raise ValueError(f'parapet must be one of {PARAPETS}, not {parapet!r}')
+    if grid and parapet != 'fence':
+        raise ValueError(f'grid mode places fence posts; parapet {parapet!r} has none to place')
+    assert POST_GRID == LIGHT_GRID and POST_GRID % BLOCK_POST_GRID == 0, 'lanterns on the lantern posts'
+    if GRID_END_EXTEND:
+        raise NotImplementedError('GRID_END_EXTEND: extending the deck onto the banks is pending Derek')
     S = ARCH_STYLES[arch]
     walk0 = WATER_SURFACE + S['deck_h']          # flat walking level
     app = S['deck_h']                            # abutment length = 1:1 bank run
@@ -375,8 +443,11 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     # --- parapet on both faces: base level beside a step is the higher neighbour's
     para = {x: max(walk[n] for n in (x - 1, x, x + 1) if n in walk) for x in walk}
     pier_mid = [(p0 + p1) // 2 for (p0, p1) in piers]
-    post_x = set()
-    if parapet == 'fence':
+    post_x, lit_x = set(), set()
+    if grid:                                     # world grid: replaces every-4, pier and step posts
+        post_x = {x for x in range(xa + 1, xb) if (x + ox) % BLOCK_POST_GRID == 0}
+        lit_x = {x for x in post_x if (x + ox) % POST_GRID == 0}
+    elif parapet == 'fence':
         post_x = {x for x in range(xa, xb + 1) if (x - xa) % FENCE_POST_EVERY == 0}
         post_x |= set(pier_mid) | set(step_x)
     elif parapet == 'posts':
@@ -390,6 +461,10 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
             if parapet == 'solid':
                 _wall(w, x, y, z)
                 w.put(x, y + 1, z, p['accent_a_slab'], half='bottom')
+            elif x in lit_x:
+                _lantern_post(w, x, y, z, p)
+            elif grid and x in post_x:
+                _block_post(w, x, y, z, p)
             elif x in post_x:
                 _wall(w, x, y, z)
                 w.put(x, y + 1, z, p['accent_a_slab'], half='bottom')
@@ -403,19 +478,47 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
             w.put(x, y + END_POST_H - 1, z, p['accent_a'])
             w.put(x, y + END_POST_H, z, p['light'])
 
+    corbels = set()                              # the wall's buttresses, as corbels (LANTERN_CORBEL)
+    if grid and LANTERN_CORBEL:
+        for x in sorted(lit_x):
+            for zc, f in ((-1, '+z'), (W, '-z')):
+                if w.get(x, walk[x] - 2, zc) is None:
+                    w.put(x, walk[x] - 2, zc, p['trim_stairs'], facing=f, half='top')
+                    corbels.add((x, walk[x] - 2, zc))
+
     crown = max(lev.values())
     return dict(bays=bays, piers=piers, span=span, lev=lev, walk=walk, walk0=walk0,
                 steps=sorted(step_x), crown=crown, xa=xa, xb=xb, length=xb - xa + 1,
                 springs=springs, rises=rises, profiles=profiles, box=box, arch=arch,
                 parapet=parapet, stepped=stepped, dry=dry, openings=list(openings),
-                deck_h=S['deck_h'], posts=sorted(post_x))
+                deck_h=S['deck_h'], posts=sorted(post_x), grid=grid, ox=ox,
+                grid_posts=[(x, x + ox, x in lit_x) for x in sorted(post_x)] if grid else [],
+                corbels=sorted(corbels))
 
 
-def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, abut_steps=None):
-    """A fresh World with terrain and one bridge. Returns (world, info)."""
+def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, abut_steps=None,
+          grid=False, west_x=GRID_WEST_X):
+    """A fresh World with terrain and one bridge. Returns (world, info).
+
+    grid=True places the bridge in world x: the west bank-end post on west_x
+    and the castle wall's parapet between the bank ends: a lantern post on
+    every world x divisible by POST_GRID (ending in 0), a block post on every
+    other one divisible by BLOCK_POST_GRID (ending in 5), the stone-brick wall
+    rail between. The World is then in world x; info keeps the bridge's local
+    x (bays, walk, xa, ...) and gives the offset as info['ox'] (world x =
+    local x + ox)."""
+    if not grid:
+        w = World()
+        info = build_bridge(w, openings, arch=arch, parapet=parapet, stepped=stepped,
+                            dry=dry, abut_steps=abut_steps)
+        return w, info
+    ox = grid_origin(openings, arch, west_x)
+    local = World()
+    info = build_bridge(local, openings, arch=arch, parapet=parapet, stepped=stepped,
+                        dry=dry, abut_steps=abut_steps, grid=True, ox=ox)
     w = World()
-    info = build_bridge(w, openings, arch=arch, parapet=parapet, stepped=stepped,
-                        dry=dry, abut_steps=abut_steps)
+    for (x, y, z), b in local.blocks.items():
+        w.blocks[(x + ox, y, z)] = b
     return w, info
 
 

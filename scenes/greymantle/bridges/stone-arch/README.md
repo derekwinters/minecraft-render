@@ -46,7 +46,8 @@ folder:
   foot where the abutment faces meet the bank, deepslate-brick stair caps on the
   cutwaters.
 - **Lights**: a lantern on each of the four bank-end posts (cobblestone,
-  stone-brick wall, polished diorite), nowhere else.
+  stone-brick wall, polished diorite), nowhere else; on the world grid also on
+  the lantern posts on world x ending in 0 (see *World grid placement*).
 
 ## Switches (`build(openings, arch=, parapet=, stepped=, dry=)`)
 
@@ -64,7 +65,7 @@ is high.
 
 | Parapet (`PARAPET`) | Blocks |
 |---|---|
-| `fence` (default, chosen) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier |
+| `fence` (default, chosen) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier (on the world grid: the castle wall's block posts on the 5s and lantern posts on the 0s, see below) |
 | `posts` | stone-brick posts with diorite slab caps every 3 columns, 2-wide gaps between |
 | `solid` | a plain stone-brick wall 1 high with polished diorite slab coping |
 
@@ -84,6 +85,72 @@ is high.
   cutwater caps and the footing ledges.
 - **Over land** (`dry=True`): the channel becomes a dry grassy hollow at the old
   water level with a 3-wide lane under the bridge; the bridge is unchanged.
+
+## World grid placement (`build(..., grid=True, west_x=100)`)
+
+Derek wants the castle wall, this bridge and the paths to read as one design,
+the bridge taking its style from the wall. So on the world grid the bridge
+carries **the castle wall's parapet**, the curtain's wall-rail proposal (PR 129:
+a continuous stone-brick wall rail, block posts on the 5s, lantern posts on the
+0s, buttresses under the lantern posts, no diorite slabs). The coordinate is the
+in-game one along the bridge (world X or world Z, whichever the bridge runs
+along), so paths started anywhere line up. Grid mode is opt-in and works with
+the fence parapet only (the chosen one); with it off, every build is the
+approved one block for block.
+
+- **Placement**: `grid_origin(openings, arch, west_x)` gives the offset that puts
+  the west bank-end post on world x = `west_x` (a multiple of 10, i.e. on a 0;
+  100 in the renders, `GRID_WEST_X`). `build(..., grid=True, west_x=...)`
+  returns the World in world x; `info` keeps the bridge's local x and gives the
+  offset as `info['ox']` (world x = local x + ox) and the posts as
+  `info['grid_posts']`, `(local x, world x, lit)` (lit: a lantern post).
+- **Matching the wall**: the bridge's rail stays one stone-brick wall at the
+  walking level (top 1 above the walk). The wall's rail stands on its parapet
+  row, one block above the walk; on the bridge that row is the deck's
+  stone-brick face row (y = walk - 1), so above it every post is the wall's
+  stack block for block. Heights below count from the walking level y = walk
+  (the rail block).
+
+  | Piece | Where (both faces) | Blocks, bottom to top |
+  |---|---|---|
+  | Rail | every other column | `stone_brick_wall` at walk (top at walk + 1) |
+  | Block post | world x ending in 5 (`BLOCK_POST_GRID` = 5) | stone bricks (weathered mix) at walk, bottom `stone_brick_slab` at walk + 1 (top at walk + 1.5: half a block above the rail) |
+  | Lantern post | world x ending in 0 (`POST_GRID` = 10) | stone bricks at walk, walk + 1, walk + 2 (2 above the rail top), `stone_brick_wall` at walk + 3, `lantern` at walk + 4 |
+  | Bank-end post (as approved) | the bank ends | `cobblestone` at walk, `stone_brick_wall` at walk + 1, `polished_diorite` at walk + 2, `lantern` at walk + 3 |
+
+  The deck's edge under the parapet is as approved: a stone-brick face row at
+  walk - 1 on z = 0 and z = 4 (the posts' footing, as the wall's parapet row),
+  a cornice of upside-down stone-brick stairs at walk - 1 projecting on z = -1
+  and z = 5, polished andesite kerbs at walk - 1 on z = 1 and 3 and stone-brick
+  paving on z = 2.
+- **Posts**: short span with the west post on 100: block posts on 105 and 115,
+  lantern posts on 110 and 120. Long span: block posts on 105, 115, ..., 155,
+  lantern posts on 110, 120, ..., 160. These replace the approved fence's post
+  every 4 columns, the posts over the pier middles and the posts beside the
+  slab steps. No diorite in the parapet rows except the bank-end posts' heads.
+- **Stepped deck**: posts stand on the rail level of their column (beside a slab
+  step, the higher neighbour's level, a stone-brick block under it); where a
+  slab step has no post the rail just steps up on a stone-brick block.
+- **Buttresses** (`LANTERN_CORBEL`, off): the wall puts a buttress under each
+  lantern post. On the bridge the nearest match is an upside-down stone-brick
+  stair corbel under the cornice below each lantern post (outer faces); it was
+  tried and left off: the cornice is already a continuous corbel course, the
+  extra stair reads as a stray step, and the lantern posts fall at different
+  places over the arches (on a ring's haunch, over a pier, on an abutment), so
+  they don't make a rhythm with the arches the way the wall's buttresses do.
+  The toggle is kept and tested.
+- **Bank-end posts**: unchanged (cobblestone, stone-brick wall, polished diorite,
+  lantern), both lit, pending Derek. They are not the wall's lantern-post stack:
+  their lantern stands one block lower (walk + 3 against walk + 4) on a
+  cobblestone foot with a polished diorite head. With the west one on 100 the
+  east one lands on 123 (short span, 24 long) or 163 (long span, 64 long), not
+  on the grid. Pending Derek: extending the deck one block onto each bank would
+  put the ends on 100 and 125 (short) or 100 and 165 (long); `GRID_END_EXTEND`
+  (0) is kept for it and the builder refuses other values until that is decided.
+
+Earlier options for the grid posts (four `LIT_POSTS` styles with diorite tops,
+and nine `FENCE_MATERIALS` for rail and posts in one wall block) are removed
+with their renders: the rail and posts now follow the wall's stone brick.
 
 ## Supports
 
@@ -107,6 +174,14 @@ is high.
 | DECK_W, WALK_W | 5, 3 | ESTIMATE, COUNT |
 | END_POST_H | 3 | ESTIMATE |
 | FENCE_POST_EVERY, POSTS_EVERY | 4, 3 | ESTIMATE |
+| POST_GRID (grid mode: lantern posts on world x divisible by) | 10 | USER via the wall (PR 129): lantern posts on the 0s |
+| BLOCK_POST_GRID (grid mode: block posts on the other multiples of) | 5 | USER via the wall (PR 129): block posts on the 5s |
+| LIGHT_GRID (grid mode: lanterns on posts divisible by) | 10 (the lantern posts) | user (Derek) |
+| BLOCK_POST_BODY, BLOCK_POST_CAP (block post: stone bricks from the walk, then a bottom slab) | 1, stone-brick slab | USER via the wall (PR 129) |
+| LANTERN_POST_BODY, LANTERN_POST_TOP (lantern post: stone bricks from the walk, then a wall, then the lantern) | 3, stone-brick wall | USER via the wall (PR 129) |
+| LANTERN_CORBEL (stair corbel under the cornice below each lantern post) | False | ESTIMATE (tried, left off) |
+| GRID_WEST_X (grid mode: example world x of the west bank-end post) | 100 | ESTIMATE |
+| GRID_END_EXTEND (deck extended onto each bank) | 0 (only 0 is built) | pending Derek |
 | PIER_T, BATTER | 3, 1 | ESTIMATE |
 | FOOTING_TOP, CUTWATER_TOP | 63, 65 | COUNT |
 | SHORT_ABUT_STEPS, LONG_ABUT_STEPS | 2, 1 | ESTIMATE |
@@ -130,3 +205,15 @@ spans on one sheet), parapets (fence, posts, solid), and long_segmental_iso
 pointed arches and fence parapet: chosen_site (short span, long span and
 stepped long span together), long_pointed_iso, long_pointed_upstream,
 long_pointed_stepped_iso, short_pointed_iso, short_stepped_iso, short_land.
+
+`python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_grid.py`
+writes `out/arch_bridge_grid_*.png`, the chosen design on the world grid with the
+castle wall's parapet and the west bank-end post on x = 100: short_iso and
+long_iso (flat decks), short_front (front elevation with in-game X and Y rulers,
+gold dashed lines on the 0s where the lantern posts stand and blue ones on the
+5s, the block posts), long_stepped_iso (rail and posts stepping with the deck)
+and vs_wall (front elevation of the short span with a run of the wall's
+proposed parapet above it on the same x: a stand-in built in the scene from the
+wall's block stacks, the buttressed curtain with the corbelled parapet, walk at
+g + 6). Tests:
+`python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py`.
