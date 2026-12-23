@@ -45,21 +45,65 @@ interior stone stays plain.
 Both layers are solid everywhere except the stair opening. The chimney
 breast and the newel post run through the slabs.
 
-## Newel stair
+## The ward's tall tower house stair (switchback)
 
 The ward's tall tower house (`buildings/tall_tower_house.json`, castlekit
-form `crow_stepped`) carries this stair since Dec 2026: its `stair`
-measurement (cycle, newel, start, landings as below) drives
-`parts.newel_stair` in `castlekit/parts.py`, where the stair helpers
-(`stair_path`, `cut_stair`, `stair_rail_cells`, `stair_rails`) now live;
-`interiors.py` wraps them for its World-based scenes (its renders are
-unchanged, block for block). On the ward module the stair goes into the
-shell as built: the post starts on the ground floor (the shell has no
-ground slab: the plot's pad is the floor), the floors keep the shell's stone
-bricks, there is no chimney breast inside (only the stack over the garret),
-and rails go only into empty cells. Renders and the check:
-`tall_tower_house_stair.py` (`out/tall_tower_house_*.png`); test:
-`test_castlekit.py` `test_tall_tower_house_stair`.
+form `crow_stepped`) got the newel stair below in Dec 2026, then Derek:
+"I don't like the stairs turning directions at a connection. if the
+direction of the staircase changes, there should be a flat block landing at
+the transition." A newel stair turns on its treads at every corner, so the
+module now has a switchback instead: its `stair` measurement {cycle, start}
+drives `parts.landing_stair` in `castlekit/parts.py` (`landing_stair_path`,
+`stair_turns`; the slab cut and the guard rails are the newel stair's
+`cut_stair` / `stair_rails`). The stair goes into the shell as built: the
+floors keep the shell's stone bricks, the shell has no chimney breast inside
+(only the stack over the garret), and rails go only into empty cells.
+Renders and the check: `tall_tower_house_stair.py`
+(`out/tall_tower_house_*.png`); test: `test_castlekit.py`
+`test_tall_tower_house_stair`.
+
+- 2 x 5 along the back wall, ix 1..5, iz 6..7: a closed loop of 10 cells,
+  one lap per storey. The 4 corners of the loop are turn cells, walked level
+  with the cell before them; the other 6 cells rise 1 each, so a lap climbs
+  the 6-row storey. No newel: the two lanes sit side by side.
+- Per storey, from the floor landing (2, 7) (1, 7) (1, 6): 3 treads up +x
+  along iz 6 at (2, 6), (3, 6), (4, 6) (floor +1..+3); a 2-cell half-landing
+  across the east end at (5, 6) (5, 7), floor +3, polished andesite blocks
+  level with the last tread; 3 rises back -x along iz 7, (4, 7) at +4,
+  (3, 7) at +5, the third onto the next floor at (2, 7); there the floor
+  landing turns flat at (1, 7) and (1, 6) into the next flight. The ground
+  floor starts at (2, 7); the stair arrives in the garret at (2, 7). 4
+  turns per storey, all flat (2 on the half-landing, 2 on the floor
+  landing); 5 treads per storey, 20 in all, every one in a straight run and
+  facing the way it is walked.
+- Opening in each floor: 5 cells, (4, 6) (5, 6) (5, 7) (4, 7) (3, 7), the
+  (3, 7) tread sitting in the slab's lower row. Floors stay 2 solid blocks
+  everywhere else (40 cells per upper floor).
+- Guard rails (stone-brick wall on the ground, spruce fence above) at
+  (3..5, 5) on every floor below the garret; in the garret at (3, 6),
+  (4, 5), (5, 5). The way off each landing is (1, 5), (0, 6), (0, 7).
+- Room floor: the stair takes 10 cells (the old 3 x 3 newel took 9) plus 3
+  rail cells, all in the two back rows; the rest of each room is a clear 6 x
+  5 (ix 0..5, iz 0..4) plus (0, 5..7), (1, 5), (2, 5). Every window stays
+  clear: the back windows (ix 1 and 4, floor +1..+2) are behind the floor
+  landing (1, 7) and behind (4, 7), whose tread is at +3 (above the window);
+  the side windows at iz 5 and the front windows are outside the stair.
+- Check (`interiors.check_stair` with `flat_turns=True`, which adds
+  `check_turns`): every rise 0 or 1, at least 2 air over every tread and
+  landing, every landing opens onto its floor, every floor 2 thick outside
+  the opening, and wherever the walking direction changes the cell is a
+  landing (never a tread), level with the cell before it, on a solid full
+  block; every tread faces the way it is walked. RESULT: PASS, 16 changes of
+  direction, all on flat landings.
+
+## Newel stair
+
+The fitted-out tower houses below (`interiors.py`, its scenes and
+`rooms.py`) keep this newel stair; their rooms are planned round it. The
+stair helpers (`stair_path`, `cut_stair`, `stair_rail_cells`,
+`stair_rails`, `newel_stair`) live in `castlekit/parts.py`; `interiors.py`
+wraps them for its World-based scenes. The ward's tall tower house no longer
+uses it (above).
 
 - 3 x 3, newel post in the middle, 8 ring cells; 5 treads of rise 1 per
   storey, the 6th rise lands on the next floor. Treads are polished

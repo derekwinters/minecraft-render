@@ -203,19 +203,29 @@ def spec_alone(name, origin, colourway=None, **over):
     return w
 
 
+# The tall tower house's stair as the reference draws it (interior cells ix, iz):
+# buildings/tall_tower_house.json 'stair', a 2 x 5 switchback along the back wall
+# that turns only on flat landings (INTERIORS.md "The ward's tall tower house stair").
+TALL_STAIR = dict(cycle=[(1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (5, 7), (4, 7), (3, 7), (2, 7),
+                         (1, 7)], start=8)
+
+
 def kit_tall(w, x, z, g):
     """The tall tower house's reference: kit.tower_house(TALL) as vision.build
-    draws it at plot corner (x, z), plus interiors.py's validated newel stair
-    (post from the ground floor up, treads, slab openings, guard rails), the
-    one addition the ward module makes (buildings/tall_tower_house.json
-    'stair'). The kit shell has no inside chimney breast, so no breast cells."""
+    draws it at plot corner (x, z), plus the landing stair TALL_STAIR (treads,
+    turn landings, slab openings, guard rails: parts.landing_stair on block
+    ids), the one addition the ward module makes (buildings/tall_tower_house.json
+    'stair')."""
     import interiors as I
     import kit as K
     import vision as V
+    from castlekit import parts as P
     info = K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL, door='-z')
     t = I.T(x + K.TOWER_OFF[0], z + K.TOWER_OFF[1], g, 'tall')
-    t.breast = []
-    I.rails(w, t, I.stair(w, t, newel_lo=g))
+    P.landing_stair(I._wc(w), [t.W(c) for c in TALL_STAIR['cycle']], TALL_STAIR['start'],
+                    t.floors, [t.W(c) for c in t.interior()], storey=I.STOREY,
+                    tread=I.MAT['tread'], landing=I.MAT['newel'],
+                    rail_ground=I.MAT['rail_stone'], rail=I.MAT['rail_wood'])
     return info
 
 
@@ -232,7 +242,7 @@ def _tower_house():
     K.weather(w0)
     ward = Ward(WARD)
     w1, own, _, _ = ward.build(ids=['tall'])
-    sels = [('tall tower house alone (kit.tower_house + interiors stair)', w0, sub(w1, own['tall']), True)]
+    sels = [('tall tower house alone (kit.tower_house + TALL_STAIR)', w0, sub(w1, own['tall']), True)]
     w2, k2 = old_ward([('tall', tall)])
     w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['tall'])
     sels += ward_sels(w2, k2, w3, k3, ['tall'], 'ward: pads + ring + tall + lanes')

@@ -147,16 +147,53 @@ def rail_cells(w, path, k, F, room):
     return _P.stair_rail_cells(_wc(w), path, k, F, room, STOREY)
 
 
-def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, local=None):
+def check_turns(w, path):
+    """Flat turns: wherever the walking direction changes (the cell before,
+    this cell and the next not in a line) the cell is a landing (kind
+    'land<k>' or 'turn', never a 'step'), walked level with the cell before
+    it, on a solid full block; every tread is a stair block facing the way
+    it is walked, onto it and off it. Returns (number of turns, failures)."""
+    bad, turns = [], 0
+    for n, (c, s, kind) in enumerate(path):
+        x, z = c
+        d_in = _dir(path[n - 1][0], c) if n else None
+        d_out = _dir(c, path[n + 1][0]) if n + 1 < len(path) else None
+        if kind == 'step':
+            b = w.get(x, s - 1, z)
+            face = b.props.get('facing') if b is not None else None
+            if b is None or not b.name.endswith('_stairs') or \
+                    face not in {d for d in (d_in, d_out) if d}:
+                bad.append(f'#{n} {c} y={s}: tread is {b}, walked {d_in} -> {d_out}')
+            elif d_in and face != d_in:
+                bad.append(f'#{n} {c} y={s}: tread faces {face}, walked onto going {d_in}')
+        if d_in is None or d_out is None or d_in == d_out:
+            continue
+        turns += 1
+        if kind == 'step':
+            bad.append(f'#{n} {c} y={s}: the stair turns {d_in} -> {d_out} on a tread')
+        if s != path[n - 1][1]:
+            bad.append(f'#{n} {c} y={s}: the stair turns {d_in} -> {d_out} on a rise '
+                       f'(from y={path[n - 1][1]}), not on a flat landing')
+        if not solid_full(w, (x, s - 1, z)):
+            bad.append(f'#{n} {c} y={s}: turn landing not on a solid full block '
+                       f'({w.get(x, s - 1, z)})')
+    return turns, bad
+
+
+def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, local=None,
+                flat_turns=False):
     """Walk the stair; check rise <= 1, >= 2 air over every walking cell,
     that each landing opens onto its floor, and that every slab cell outside
-    the stair opening is exactly 2 solid blocks. Returns report lines;
-    raises AssertionError on failure.
+    the stair opening is exactly 2 solid blocks (a tread or a turn landing
+    of the stair itself may sit in a slab row of the opening). flat_turns:
+    also check_turns (the stair changes direction only on flat landings).
+    Returns report lines; raises AssertionError on failure.
     interior: world (x, z) cells inside the walls; solid_cells: cells that
     run solid through the slabs (newel, chimney breast) and are skipped.
     local: optional (x, z) -> cell label for the report."""
     lines, bad, prev = [], [], None
     loc = local or (lambda x, z: (x, z))
+    support = {(c, s - 1) for c, s, _ in path}
     for n, (c, s, kind) in enumerate(path):
         x, z = c
         if w.blocks.get((x, s - 1, z)) is None:
@@ -198,9 +235,9 @@ def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, loca
             if not two:
                 if c in cells:
                     opening.append(c)
-                    left = [w.get(x, y, z) for y in (F - 2, F - 1)]
+                    left = [(y, w.get(x, y, z)) for y in (F - 2, F - 1)]
                     if any(b is not None and b.get('shape', '') != 'stairs' and
-                           'stairs' not in b.name for b in left):
+                           'stairs' not in b.name and (c, y) not in support for y, b in left):
                         bad.append(f'slab {k} cell {c}: 1-block shelf in the opening')
                     continue
                 bad.append(f'slab {k} (walk y={F}) cell {c} not 2 solid blocks')
@@ -217,6 +254,12 @@ def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, loca
     head_min = min(int(l.split('clear above ')[1]) for l in lines)
     out = [f'Stair check, {title}: {len(path)} cells, rises {sorted(set(rises))}, '
            f'min clear headroom {head_min}']
+    if flat_turns:
+        turns, tb = check_turns(w, path)
+        bad += tb
+        out.append(f'Turn check: {turns} changes of direction, '
+                   f'{"all on flat landings" if not tb else f"{len(tb)} failures"}; '
+                   f'{sum(k == "step" for _, _, k in path)} treads, each in a straight run')
     out += lines + ['Slab check:'] + slab_lines
     out.append('RESULT: ' + ('PASS' if not bad else 'FAIL'))
     out += ['  ' + b for b in bad]

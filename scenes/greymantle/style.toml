@@ -243,15 +243,15 @@ exports = [
 [[module]]
 id = "tall-tower-house"
 title = "Tall tower house"
-summary = "A four-storey crow-stepped tower house with corner turrets and a newel stair from the ground floor to the garret, plot (2, 2)."
+summary = "A four-storey crow-stepped tower house with corner turrets and a switchback stair (straight flights, turning only on flat landings) from the ground floor to the garret, plot (2, 2)."
 scene = ["ward_scene.py", "tall_tower_house_stair.py", { path = "spec_export.py", args = ["tall"] }]
 outputs = [
   { glob = "out/ward_tall_iso.png", caption = "On its plot in the ward" },
-  { glob = "out/tall_tower_house_cutaway.png", caption = "Cutaway from the north-west: the newel stair in the south-east corner on every floor", kind = "section" },
-  { glob = "out/tall_tower_house_cutaway_stair.png", caption = "Cutaway from the south-east: every flight in profile, ground floor to garret", kind = "section" },
-  { glob = "out/tall_tower_house_section_front.png", caption = "Section through the newel row, looking south", kind = "section" },
-  { glob = "out/tall_tower_house_section_side.png", caption = "Section through the newel column, looking east", kind = "section" },
-  { glob = "out/tall_tower_house_plans.png", caption = "Plans of every floor: stair, landings, openings and guard rails", kind = "plan" },
+  { glob = "out/tall_tower_house_cutaway.png", caption = "Cutaway from the north-west: the switchback stair along the south wall on every floor, a flat half-landing at each turn", kind = "section" },
+  { glob = "out/tall_tower_house_cutaway_stair.png", caption = "Cutaway from the south-east: every flight and half-landing in profile, ground floor to garret", kind = "section" },
+  { glob = "out/tall_tower_house_section_front.png", caption = "Section through both lanes of the stair, looking south", kind = "section" },
+  { glob = "out/tall_tower_house_section_side.png", caption = "Section through the east end of the stair (treads and half-landings), looking east", kind = "section" },
+  { glob = "out/tall_tower_house_plans.png", caption = "Plans of every floor: stair, floor and half-landings, openings and guard rails", kind = "plan" },
   { glob = "out/tall_tower_house_plan_0_groundfloor.png", caption = "Ground floor plan: stair foot", kind = "plan" },
   { glob = "out/tall_tower_house_plan_1_storey1.png", caption = "Storey 1 plan", kind = "plan" },
   { glob = "out/tall_tower_house_plan_2_storey2.png", caption = "Storey 2 plan", kind = "plan" },

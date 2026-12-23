@@ -2,7 +2,7 @@
   "_about": [
     "The v10 ward's tall tower house (kit.tower_house with kit.TALL) on plot (2, 2).",
     "Values left out come from the style's crow_stepped defaults (= kit.TALL).",
-    "The newel stair (stair) is the one addition to kit.TALL's shell: check_identity.py compares against kit.tower_house(TALL) with interiors.py's stair added."
+    "The landing stair (stair) is the one addition to kit.TALL's shell: check_identity.py compares against kit.tower_house(TALL) with check_identity.TALL_STAIR (the same switchback) added."
   ],
   "type": "tower_house",
   "title": "Tall tower house",
@@ -20,13 +20,11 @@
     },
     "stair": {
       "value": {
-        "cycle": [[3, 5], [3, 6], [3, 7], [4, 7], [5, 7], [5, 6], [5, 5], [4, 5]],
-        "newel": [4, 6],
-        "start": 2,
-        "landings": [1, 1, 2, 3]
+        "cycle": [[1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [5, 7], [4, 7], [3, 7], [2, 7], [1, 7]],
+        "start": 8
       },
       "source": "ESTIMATE",
-      "note": "interiors.py SIZES['tall'] (INTERIORS.md 'Newel stair'): a 3 x 3 newel stair in the back-right inside corner (ix 3..5, iz 5..7; the corner with no turret, clear of the chimney stack's cells ix 5, iz 3..4), wound clockwise on the plan round the newel at (4, 6); 5 treads of rise 1 per storey, the 6th rise lands on the next floor; landing cells per floor from the ground, the last floor (the garret) takes the top landing"
+      "note": "Derek (Dec 2026): no turning treads, a flat block landing wherever the stair changes direction. A 2 x 5 switchback along the back (south) wall, ix 1..5, iz 6..7 (clear of the back-left turret's inner corner at (0, 7) and of the chimney stack's cells ix 5, iz 3..4), one lap of the loop per storey: from the floor landing (2, 7) (1, 7) (1, 6) three treads up +x along iz 6, a 2-cell half-landing (5, 6) (5, 7) at floor +3 (polished andesite blocks), three rises back -x along iz 7, the third onto the next floor at (2, 7). start: the loop index of the ground-floor arrival cell (2, 7). Every window stays clear: the back windows behind (1, 7) (floor landing) and (4, 7) (tread at floor +4, above the window)"
     }
   },
   "roles": {}

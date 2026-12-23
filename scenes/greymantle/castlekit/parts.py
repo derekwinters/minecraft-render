@@ -383,14 +383,18 @@ def stair_path(cycle, start, landings, floors, steps):
     return out
 
 
-def cut_stair(c, path, floors, tread):
-    """Treads (role `tread`, facing up the stair), a 2-block headroom cut
-    over every walking cell, and a tidy opening: where the cut took only one
-    layer of a slab, take the other too (unless it carries a tread), so a
-    floor is 2 thick or open."""
+def cut_stair(c, path, floors, tread, landing=None):
+    """Treads (role `tread`, facing up the stair), a full `landing` block
+    under every 'turn' cell (a flat landing between flights, see
+    landing_stair_path), a 2-block headroom cut over every walking cell, and
+    a tidy opening: where the cut took only one layer of a slab, take the
+    other too (unless it carries a tread or landing), so a floor is 2 thick
+    or open."""
     for (cell, s, kind), nxt in zip(path, path[1:] + [None]):
         if kind == 'step':
             c.put(cell[0], s - 1, cell[1], tread, facing=step_dir(cell, nxt[0]))
+        elif kind == 'turn':
+            c.put(cell[0], s - 1, cell[1], landing)
     for (cell, s, kind) in path:
         for y in (s, s + 1):
             if c.get(cell[0], y, cell[1]) is not None and not c.is_role(cell[0], y, cell[1], tread):
@@ -418,11 +422,12 @@ def stair_landing(path, k):
 def stair_rail_cells(c, path, k, F, room, storey, openings=True):
     """Room cells that need a guard rail on floor k: next to an opening
     (unless openings is False: the ground floor, whose ground may not be
-    drawn) or to a tread 2+ above the floor, except the way off the landing."""
+    drawn) or to a tread or turn landing 2+ above the floor, except the way
+    off the landing."""
     land = stair_landing(path, k)
     exits = {e for cell in land for e in stair_nb(cell)}
     danger = (stair_holes(c, path, F) if openings else set()) | {cell for (cell, s, kind) in path
-                                        if kind == 'step' and F + 2 <= s < F + storey}
+                                        if not kind.startswith('land') and F + 2 <= s < F + storey}
     return [e for e in room if e not in exits and e not in land and
             any(n in danger for n in stair_nb(e))]
 
@@ -460,6 +465,64 @@ def newel_stair(c, cycle, newel, start, landings, floors, newel_y, interior, sol
     cut_stair(c, path, floors, tread)
     stair_rails(c, path, floors, list(interior), set(solid) | {(nx, nz)}, storey,
                 rail_ground, rail)
+    return path
+
+
+# ---------------------------------------------------------------- landing stair
+# A stair that only climbs on straight runs and changes direction only on
+# flat landings: one lap of a closed loop of cells per storey. A cell of the
+# loop where the walking direction changes (a corner) is a turn cell, walked
+# level with the cell before it; every other cell rises 1. A 2 x 5 loop is
+# a switchback (dogleg): 3 treads up one lane, a 2-cell half-landing across
+# the end, 3 rises back down the other lane onto the next floor, and a
+# 2-cell landing on the floor at the other end to turn into the next flight.
+def stair_turns(cycle):
+    """Indices of the cells of a closed loop where the walking direction
+    changes (the corners)."""
+    n = len(cycle)
+    return {i for i in range(n)
+            if step_dir(cycle[i - 1], cycle[i]) != step_dir(cycle[i], cycle[(i + 1) % n])}
+
+
+def landing_stair_path(cycle, start, floors):
+    """[(cell, walking y, kind)] round a closed loop of cells from index
+    `start`, walking at floors[0], to the first cell at floors[-1]. Turn
+    cells (stair_turns) are level with the cell before them, every other
+    cell rises 1, so one lap climbs len(cycle) - turns rows: that must be
+    the storey (floors equally spaced). kind: 'land<k>' for a cell at floor
+    k's walking level (the arrival and the turns on that floor), 'turn' for
+    a flat landing between floors, 'step' for a tread."""
+    n = len(cycle)
+    turns = stair_turns(cycle)
+    lap = n - len(turns)
+    assert all(b - a == lap for a, b in zip(floors, floors[1:])), (lap, floors)
+    assert start % n not in turns, 'start on a straight cell (the floor arrival)'
+    level = {F: k for k, F in enumerate(floors)}
+    i, s = start, floors[0]
+    out = [(cycle[i % n], s, 'land0')]
+    while s < floors[-1]:
+        i += 1
+        turn = i % n in turns
+        if not turn:
+            s += 1
+        kind = f'land{level[s]}' if s in level else 'turn' if turn else 'step'
+        out.append((cycle[i % n], s, kind))
+    return out
+
+
+def landing_stair(c, cycle, start, floors, interior, solid=(), storey=6, tread='stair_tread',
+                  landing='stair_newel', rail_ground='rail', rail='timber_fence'):
+    """A landing (switchback) stair: treads (role `tread`) on the straight
+    cells of the loop `cycle` from index `start`, a full `landing` block
+    under every turn cell between floors, the slab openings and guard rails
+    (stair_rails), one lap per storey (floors = walking levels ground first,
+    the last one the top floor). interior: the room's (x, z) cells; solid:
+    cells that rails must keep off. Returns the path (landing_stair_path)."""
+    cycle = [tuple(cell) for cell in cycle]
+    path = landing_stair_path(cycle, start, floors)
+    assert floors[1] - floors[0] == storey, (floors, storey)
+    cut_stair(c, path, floors, tread, landing)
+    stair_rails(c, path, floors, list(interior), set(solid), storey, rail_ground, rail)
     return path
 
 

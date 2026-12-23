@@ -55,38 +55,61 @@ class TestLayers(unittest.TestCase):
         self._identical('ring', 8132, 5900, 1112, 257, 610, 18355)
 
     def test_tower_houses_identical_to_kit(self):
-        # tall: kit.tower_house(TALL) plus interiors.py's newel stair (check_identity.kit_tall)
-        self._identical('tower_house', 1727, 20082, 1144, 1145)
+        # tall: kit.tower_house(TALL) plus the landing stair (check_identity.kit_tall)
+        self._identical('tower_house', 1706, 20061, 1144, 1145)
 
     def test_tall_tower_house_stair(self):
-        """The tall tower house's newel stair, as built in the ward (pads under it): every
-        rise 0 or 1, 2+ clear rows over every tread and landing, every landing opens onto
-        its floor, each slab 2 solid blocks outside the 3-cell opening (interiors.check_stair);
-        and nothing outside the stair, its opening and rails differs from the shell
-        without it. The short tower house has no stair."""
+        """The tall tower house's switchback stair, as built in the ward (pads under it):
+        every rise 0 or 1, 2+ clear rows over every tread and landing, every landing opens
+        onto its floor, each slab 2 solid blocks outside the 5-cell opening, and the stair
+        changes direction only on flat landings, never on a tread (interiors.check_stair
+        with flat_turns); and nothing outside the stair, its opening and rails differs from
+        the shell without it. The short tower house has no stair."""
         import interiors as I
+        from castlekit import parts as P
         from check_identity import spec_alone
         w, own, infos, _ = Ward('v10_ward').build(ids=['tall'], pads=True)
         st = infos['tall']['stair']
-        lines = I.check_stair(w, st['path'], st['floors'], st['floors'][1:], st['interior'],
-                              st['solid'], 'tall tower house in the ward')
+        path = st['path']
+        lines = I.check_stair(w, path, st['floors'], st['floors'][1:], st['interior'],
+                              st['solid'], 'tall tower house in the ward', flat_turns=True)
         self.assertEqual(lines[-1], 'RESULT: PASS')
-        self.assertEqual(len(st['path']), 28)                       # 4 storeys up to the garret
+        self.assertIn('Turn check: 16 changes of direction, all on flat landings', lines[1])
+        self.assertEqual(len(path), 41)                             # 4 laps of 10 + the garret
         self.assertEqual(st['floors'], [9, 15, 21, 27, 33])         # ground .. garret walking y
-        rises = {b[1] - a[1] for a, b in zip(st['path'], st['path'][1:])}
+        rises = {b[1] - a[1] for a, b in zip(path, path[1:])}
         self.assertEqual(rises, {0, 1})
-        self.assertEqual([k for _, _, k in st['path']].count('step'), 20)
-        for F in st['floors'][1:]:                                  # a 3-cell opening per slab
+        kinds = [k for _, _, k in path]
+        self.assertEqual(kinds.count('step'), 20)                   # 5 treads per storey
+        self.assertEqual(kinds.count('turn'), 8)                    # a 2-cell half-landing per storey
+        for n in range(1, len(path) - 1):                           # turns: flat, never on a tread
+            d_in, d_out = (P.step_dir(path[n - 1][0], path[n][0]),
+                           P.step_dir(path[n][0], path[n + 1][0]))
+            if d_in != d_out:
+                self.assertNotEqual(kinds[n], 'step', n)
+                self.assertEqual(path[n][1], path[n - 1][1], n)
+                self.assertTrue(I.solid_full(w, (path[n][0][0], path[n][1] - 1, path[n][0][1])), n)
+        w2 = type(w)()                                              # a tread on a corner fails
+        w2.blocks = dict(w.blocks)
+        corner = path[6]                                            # the first half-landing cell
+        w2.put(corner[0][0], corner[1] - 1, corner[0][1], 'polished_andesite_stairs', facing='+x')
+        bent = path[:6] + [(corner[0], corner[1] + 1, 'step')] + path[7:]
+        self.assertGreater(len(I.check_turns(w2, bent)[1]), 0)
+        for F in st['floors'][1:]:                                  # a 5-cell opening per slab
             opening = [q for q in st['interior'] if q not in st['solid'] and
                        not all(I.solid_full(w, (q[0], y, q[1])) for y in (F - 2, F - 1))]
-            self.assertEqual(len(opening), 3, F)
+            self.assertEqual(len(opening), 5, F)
         on, off = (spec_alone('tall_tower_house', (0, 0, 0), **kw) for kw in ({}, {'stair': None}))
         diff = {p for p in set(on.blocks) | set(off.blocks)
                 if (on.blocks.get(p) and (on.blocks[p].name, on.blocks[p].props)) !=
                 (off.blocks.get(p) and (off.blocks[p].name, off.blocks[p].props))}
         x0, z0 = 4, 3                                               # the form's offset (style default)
         cols = {(p[0] - x0 - 1, p[2] - z0 - 1) for p in diff}       # interior (ix, iz)
-        self.assertTrue(cols <= {(ix, iz) for ix in range(2, 6) for iz in range(4, 8)}, cols)
+        self.assertTrue(cols <= {(ix, iz) for ix in range(1, 6) for iz in range(5, 8)}, cols)
+        for k in (1, 2, 3):                                         # every window stays clear
+            for ix, iz in ((1, 7), (4, 7), (1, 0), (4, 0), (0, 2), (0, 5), (5, 2), (5, 5)):
+                for y in (6 * k + 1, 6 * k + 2):
+                    self.assertIsNone(on.blocks.get((x0 + 1 + ix, y, z0 + 1 + iz)), (ix, y, iz))
         self.assertEqual({on.blocks[p].name for p in diff if p in on.blocks},
                          {'polished_andesite', 'polished_andesite_stairs', 'stone_brick_wall',
                           'spruce_fence'})
@@ -103,7 +126,7 @@ class TestLayers(unittest.TestCase):
         self._identical('plots', 280, 27, 30, 26)
 
     def test_ward_identical_to_vision(self):
-        self._identical('ward', 1727, 789, 1995, 548, 2178, 280, 68, 25050)   # less the open plots the armory and the lava house replace
+        self._identical('ward', 1706, 789, 1995, 548, 2178, 280, 68, 25029)   # less the open plots the armory and the lava house replace
 
     def test_module_export_unchanged(self):
         import contextlib
