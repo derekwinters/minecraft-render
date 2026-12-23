@@ -218,9 +218,10 @@ class TestLayers(unittest.TestCase):
         # buttressed_wallrail: no diorite slab and no merlon left on the outer
         # parapet, a stone-brick wall rail on it, a block post on every curtain
         # column whose world coordinate along the run ends in 5, a lantern post
-        # one block taller on every one ending in 0, the buttresses on the
-        # lantern columns (not the first column of a run, at a tower's skirt)
-        # instead of every 8, and nothing else below the walk changed
+        # (the same stone-brick body, two walls, a lantern) on every one ending
+        # in 0, the buttresses on the lantern columns (not the first column of a
+        # run, at a tower's skirt) instead of every 8, each joined to its post
+        # by a full block for the corbel, and nothing else below the walk changed
         from check_identity import RING_IDS
         wd = Ward('v10_ward')
         w0, o0, _, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'buttressed'})
@@ -249,9 +250,8 @@ class TestLayers(unittest.TestCase):
             a = along((X, 0, Z))
             if a % 10 == 0:
                 lit += 1
-                self.assertEqual(col, {0: 'stone_bricks', 1: 'stone_bricks', 2: 'stone_bricks',
-                                       3: 'stone_bricks', 4: 'stone_brick_wall', 5: 'lantern'},
-                                 (X, Z))
+                self.assertEqual(col, {0: 'stone_bricks', 1: 'stone_bricks', 2: 'stone_brick_wall',
+                                       3: 'stone_brick_wall', 4: 'lantern'}, (X, Z))
             elif a % 5 == 0:
                 blk += 1
                 self.assertEqual(col, {0: 'stone_bricks', 1: 'stone_bricks',
@@ -277,9 +277,23 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(len(b0), 24)                # buttressed: every 8 (unchanged)
         self.assertTrue(any(along((X, 0, Z)) % 10 for X, Z in b0))
         self.assertEqual(len(b1), 16)
-        lanterns = {k for k, col in cols.items() if col.get(5) == 'lantern'}
+        lanterns = {k for k, col in cols.items() if col.get(4) == 'lantern'}
         self.assertLessEqual(b1, lanterns)           # each right under a lantern post
         self.assertEqual(sorted(X for X, Z in b1 if Z == zs[0]), [2650, 2660, 2670, 2690])
+
+        # post_join: on the parapet plane over each buttress, a solid stone-brick
+        # column from the step above the base up to the walk (the corbel at
+        # walk - 1 a full block, not the upside-down stair it is elsewhere)
+        def at(w):                                   # {(X, local y, Z): block}
+            return {(pl.pos(*q)[0], q[1], pl.pos(*q)[2]): b for q, b in w.blocks.items()}
+        at0, at1 = at(w0), at(w1)
+        for X, Z in b1:
+            for y in range(wd.g + 1, top):
+                self.assertTrue(at1[(X, y, Z)].name.endswith('stone_bricks'), (X, y, Z))
+        for X, Z in b0 - b1:                         # ward 1's corbels stay stairs
+            self.assertEqual(at0[(X, top - 1, Z)].name, 'stone_brick_stairs', (X, Z))
+        for X, Z in b1:                              # the corbel was a stair without the join
+            self.assertEqual(at0[(X, top - 1, Z)].name, 'stone_brick_stairs', (X, Z))
 
         # everything else below the walk is as in ward 1: only the buttress
         # columns (2 deep, with their foundations) differ

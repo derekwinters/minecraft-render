@@ -19,7 +19,7 @@ Writes, for each variant (and the plain wall, no variant, as 'baseline'):
     out/curtain_variants_profiles.png             the sections side by side
     out/curtain_variants_wallrail_vs_current.png  the parapet top of ward 1's wall (buttressed)
                                                   next to the stone wall rail proposal
-                                                  (block posts every 5, taller lantern posts every 10
+                                                  (block posts every 5, lantern posts on two walls every 10
                                                   with a buttress under each)
 
 and prints each variant's block count, world extents and the extra
@@ -31,10 +31,13 @@ Dec 2026: Derek's choice); the others are PROPOSALS. 'buttressed_wallrail'
 (Derek's idea, Dec 2026) is ward 1's wall with the merlons and diorite slab
 coping replaced by a continuous stone-brick wall rail, a stone-brick block
 post on every world X (Z on the sides) ending in 5 and a lantern post on
-every one ending in 0, one block taller than the block posts (Derek: "only
-the light posts should be one block higher"); its buttresses stand under
-the lantern posts (world coordinates ending in 0) instead of every 8 (USER,
-Dec 2026: Derek chose "Under the lantern posts, every 10").
+every one ending in 0: the block post's stone-brick body with two
+stone-brick walls and a lantern on it (Derek: "the post the same height as
+the intermediate post and use 2 fences"); its buttresses stand under the
+lantern posts (world coordinates ending in 0) instead of every 8 (USER,
+Dec 2026: Derek chose "Under the lantern posts, every 10"), each joined to
+its post by a full stone-brick block where the corbel stair was (Derek:
+"the stair under the posts above the buttress should be a block").
 """
 import argparse
 import json
@@ -59,8 +62,9 @@ VARIANTS = (BASELINE, 'corbelled', 'buttressed', 'buttressed_wallrail', 'banded'
 PROPOSAL = 'buttressed_wallrail'  # USER (Derek, Dec 2026): stone wall rail for the diorite slabs and merlons
 BLOCK_GRID = 5              # USER (Derek: "maybe do blocks every 5"): block posts on X ending in 0 or 5 (labels)
 LANTERN_GRID = 10           # USER (Derek's earlier "posts every 10"): lantern posts on X ending in 0 (labels)
-LANTERN_TOP = 5             # USER (Derek: "only the light posts should be one block higher"): the
-                            # lantern at walk + 5 (labels; the form's POST_BODY_UP sets the blocks)
+LANTERN_TOP = 4             # USER (Derek: "have the post be the same height as the intermediate post
+                            # and use 2 fences"): the lantern at walk + 4 on two stone-brick walls
+                            # (labels; the form's POST_BODY_UP and POST_TOP_N set the blocks)
 FORMATS = ('litematic', 'nbt', 'html', 'json')
 AUTHOR = 'modular-castle'
 OUT = 'out'
@@ -164,10 +168,10 @@ def parapet_top(wd, variant, w, infos, spec, st):
         b, l = blk[len(blk) // 2], lit[-1]            # one of each; the note lists them all
         labs.append(H.L(f'Block post on X {X(b)} (every 5): stone bricks, slab cap',
                         (b + 0.5, walk + 2.25, rz0 - 0.5), 'right'))
-        labs.append(H.L(f'Lantern post on X {X(l)} (every 10), one block taller',
+        labs.append(H.L(f'Lantern post on X {X(l)} (every 10): two wall blocks on a block post',
                         (l + 0.5, walk + LANTERN_TOP + 0.4, rz0 - 0.5), 'left'))
         bl = lit[len(lit) // 2]                       # a buttress under a lantern post
-        labs.append(H.L(f'Buttress under the lantern post on X {X(bl)}',
+        labs.append(H.L(f'Buttress joined to the lantern post on X {X(bl)}',
                         (bl + 0.5, walk - 2.5, rz0 - 1), 'left'))
         extra = (f'; block posts on X {", ".join(str(X(x)) for x in blk)}, '
                  f'lantern posts on X {", ".join(str(X(x)) for x in lit)}')
@@ -197,6 +201,12 @@ def profile(wd, variant, w, spec, st):
     labs = [H.L(f'Walk on Y {Y(wd.g + wd.style.p.wall_walk)}' + (', 3 wide' if cp else ''),
               (sx + 0.5, wd.g + wd.style.p.wall_walk, rz0 + 2.5), 'right'),
             H.L(f'Field face (Z {wd.xz(0, rz0)[1]})', (sx + 0.5, wd.g + 1.5, rz0), 'right')]
+    if variant == PROPOSAL:
+        walk = wd.g + wd.style.p.wall_walk
+        labs += [H.L('Lantern post: two wall blocks on a block post',
+                     (sx + 0.5, walk + LANTERN_TOP + 0.4, rz0 - 0.5), 'right'),
+                 H.L('Buttress joined to the post: the corbel a full block',
+                     (sx + 0.5, walk - 0.5, rz0 - 1), 'right')]
     path = f'{OUT}/curtain_variants_{variant}_profile.png'
     render(H.world(sub), ortho('left'), path, labels=labs,    # world-true, seen from the east
            title=f'Section: {variant}',
@@ -267,7 +277,7 @@ def main(argv=None):
     if len(tops) == 2:
         sheet([tops[WARD_VARIANT], tops[PROPOSAL]], f'{OUT}/curtain_variants_wallrail_vs_current.png', 1,
               'Parapet: ward 1 now (merlons, diorite slab coping) vs stone wall rail, block posts every 5, '
-              'taller lantern posts every 10 with buttresses under them')
+              'lantern posts on two walls every 10, joined to the buttresses under them')
     return 0
 
 

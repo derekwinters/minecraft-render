@@ -36,6 +36,11 @@ face, the footprint's inner plane and the walk height never move.
                      and margin are then unused), e.g. grid 10 puts one
                      under each wall_rail lantern post. end_gap 1 keeps
                      them off a tower's base skirt, as the plinth's.
+                     post_join (with a corbelled parapet): the corbel over
+                     each buttress is a full `role` block instead of an
+                     upside-down stair, so the buttress, the corbel and a
+                     wall_rail post above read as one continuous column on
+                     the field face (the lower steps keep their stair caps).
   plinth             battered foot: `rows` base rows 1 out of the face with a
                      base-stair cap, stopping end_gap columns short of each
                      run end (a corner tower wraps its own base skirt there).
@@ -58,8 +63,8 @@ face, the footprint's inner plane and the walk height never move.
                      `block_grid`: `post` (stone bricks) from the parapet row
                      up to walk + `block_up`, a `cap` slab on top. Those that
                      are also a multiple of `grid` are lantern posts instead:
-                     `post` up to walk + `body_up`, one `post_top` wall and a
-                     lantern on it, as the stone arch bridge's grid posts.
+                     `post` up to walk + `body_up`, `top_n` `post_top` walls
+                     and a lantern on them.
                      The inner railing is left as it is.
 """
 from .. import parts as P
@@ -81,17 +86,22 @@ BLOCK_POST_CAP = 'trim_slab'  # ESTIMATE: ... capped by a stone brick slab at wa
 POST_GRID = 10              # USER (Derek's earlier "posts every 10", not restated in his newer note):
                             # lantern posts on world coordinates ending in 0 (a subset of the 5s)
 POST_BODY = 'wall'          # ESTIMATE (as the stone arch bridge's 'stone' grid post): stone bricks
-POST_TOP = 'rail'           # ESTIMATE (as the bridge post): one stone-brick wall over the body
-POST_LIGHT = 'lantern'      # ESTIMATE (as the bridge post): a lantern standing on the top wall
-POST_BODY_UP = 3            # USER (Derek: "raise the posts. Only the light posts should be one block
-                            # higher"): a lantern post's body rises to walk + 3, the top wall at
-                            # walk + 4 and the lantern at walk + 5 (was walk + 2 / 3 / 4)
+POST_TOP = 'rail'           # USER (Derek: "use 2 fences instead of a block and fence to raise it"):
+POST_TOP_N = 2              # two stone-brick walls over the body ...
+POST_LIGHT = 'lantern'      # ESTIMATE (as the bridge post): ... and a lantern standing on the top one
+POST_BODY_UP = 1            # USER (Derek: "have the post be the same height as the intermediate
+                            # post"): a lantern post's body is stone bricks to walk + 1, as a block
+                            # post's (no slab cap), the walls at walk + 2 and walk + 3 and the lantern
+                            # at walk + 4 (one lower than the last round's walk + 5; 2 gives walls
+                            # at walk + 3..4 and the lantern at walk + 5)
+BUTTRESS_POST_JOIN = False  # USER (Derek: "the stair under the posts above the buttress should be a
+                            # block"): on in the buttressed_wallrail variant only
 
 FEATURES = {
     'corbelled_parapet': dict(on=False, every=1, tiers=1, corbel='trim_stairs', alt='trim_slab',
                               backing='walk', moulding=None),
     'buttresses': dict(on=False, spacing=8, margin=2, width=1, heights=[5, 2], cap='trim_stairs',
-                       align='run', grid=10, end_gap=1),
+                       align='run', grid=10, end_gap=1, post_join=BUTTRESS_POST_JOIN, role='wall'),
     'plinth': dict(on=False, rows=1, cap='base_stairs', end_gap=1),
     'string_course': dict(on=False, y=3, mode='projecting', role='trim_stairs', band_role=None),
     'recessed_panels': dict(on=False, y0=1, y1=2, inset=1),
@@ -99,7 +109,7 @@ FEATURES = {
     'banners': dict(on=False, y=3, role='banner'),
     'wall_rail': dict(on=False, rail=WALL_RAIL, block_grid=BLOCK_POST_GRID, block_up=BLOCK_POST_UP,
                       cap=BLOCK_POST_CAP, grid=POST_GRID, post=POST_BODY, post_top=POST_TOP,
-                      light=POST_LIGHT, body_up=POST_BODY_UP),
+                      top_n=POST_TOP_N, light=POST_LIGHT, body_up=POST_BODY_UP),
 }
 
 
@@ -184,12 +194,14 @@ def texture(c, m, p, us):
             for u in cols:
                 cells = [(u + dx, -(k + 1)) for dx in range(bt['width']) for k in range(len(hs))]
                 P.foundation(c, cells, batter_every=p.batter_every)
-                P.buttress(c, u, hs, cap=bt['cap'], top_solid=bool(cp), width=bt['width'])
+                P.buttress(c, u, hs, role=bt['role'], cap=bt['cap'], top_solid=bool(cp),
+                           width=bt['width'])
         u = _mid(bays[:1])
         if u is not None:
             every = (f'every {bt["spacing"]}' if bt.get('align', 'run') == 'run' else
                      f'on coordinate {along[u]} (every {bt["grid"]})')
-            acc.append((f'Buttress {every}: {len(hs)} steps, stair caps',
+            joined = ', joined to the post' if cp and bt.get('post_join') else ''
+            acc.append((f'Buttress {every}: {len(hs)} steps, stair caps{joined}',
                         (u + 0.5, 1.5, -len(hs)), 'left'))
     if 'plinth' in F:
         o = F['plinth']
@@ -234,6 +246,11 @@ def texture(c, m, p, us):
             P.corbel_row(c, [u for u in us if (u + phase) % 2 == 0], walk - 2, -1, cp['corbel'])
         P.corbel_row(c, us, walk - 1, -1, cp['corbel'], alt=cp['alt'], every=cp['every'],
                      phase=phase, skip_taken=False)
+        if bt and bt.get('post_join'):           # the corbel over each buttress a full block
+            for cols, _ in bays:
+                for u in cols:
+                    for dx in range(bt['width']):
+                        c.put(u + dx, walk - 1, -1, bt['role'])
         P.parapet(c, us, walk, -1, phase)
         um = s0[len(s0) // 2]
         acc.append(('Parapet corbelled 1 out on upside-down stairs',
@@ -281,11 +298,13 @@ def _wall_rail(c, m, p, us, o, d):
             c.put(u, y, d, o['post'])
         c.put(u, walk + o['block_up'] + 1, d, o['cap'])
     top = walk + o['body_up']
+    n = o['top_n']
     for u in lit:
         for y in range(walk, top + 1):
             c.put(u, y, d, o['post'])
-        c.put(u, top + 1, d, o['post_top'])
-        c.put(u, top + 2, d, o['light'])
+        for i in range(1, n + 1):
+            c.put(u, top + i, d, o['post_top'])
+        c.put(u, top + n + 1, d, o['light'])
     s0 = segments(us)[0]
     bs = [u for u in blocks if u in s0]
     free = [u for u in s0 if along[u] % o['block_grid'] in (2, 3)]   # midway between posts
@@ -300,8 +319,9 @@ def _wall_rail(c, m, p, us, o, d):
     first = [u for u in lit if u in s0]
     if first:
         u = first[len(first) // 2]
+        walls = 'two wall blocks' if n == 2 else f'{n} wall block{"s" * (n != 1)}'
         acc.append((f'Lantern post every {o["grid"]} (coordinate {along[u]}): '
-                    'stone bricks, wall, lantern', (u + 0.5, top + 2.4, d + 0.5), 'right'))
+                    f'{walls} on a block post', (u + 0.5, top + n + 1.4, d + 0.5), 'right'))
     return acc
 
 
