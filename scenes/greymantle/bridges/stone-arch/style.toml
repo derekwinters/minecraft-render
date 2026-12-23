@@ -51,7 +51,7 @@ outputs = [
 [[module.variants]]
 id = "grid"
 title = "On the world grid"
-summary = "Placed in game with the west bank-end post on x = 100 (east on 123, pending Derek) and the castle wall's parapet: stone-brick wall rail, block posts (stone brick, stone-brick slab cap) on 105 and 115, lantern posts (stone brick, two stone-brick walls, lantern) on 110 and 120, both faces."
+summary = "Placed in game with the west bank-end post on x = 100 (east on 123, pending Derek) and the castle wall's parapet: stone-brick wall rail, block posts (one stone brick in the rail, level with its top) on 105 and 115, lantern posts (stone brick, two stone-brick walls, lantern) on 110 and 120, both faces."
 outputs = [
   { glob = "out/arch_bridge_grid_short_iso.png", caption = "On the grid, from downstream left" },
   { glob = "out/arch_bridge_grid_short_front.png", caption = "On the grid, front elevation: in-game X and Y, gold dashed lines on the 0s (lantern posts), blue on the 5s (block posts)" },

@@ -45,7 +45,124 @@ interior stone stays plain.
 Both layers are solid everywhere except the stair opening. The chimney
 breast and the newel post run through the slabs.
 
+## The ward's tall tower house stair (switchback)
+
+The ward's tall tower house (`buildings/tall_tower_house.json`, castlekit
+form `crow_stepped`) got the newel stair below in Dec 2026, then Derek:
+"I don't like the stairs turning directions at a connection. if the
+direction of the staircase changes, there should be a flat block landing at
+the transition." A newel stair turns on its treads at every corner, so the
+module now has a switchback instead: its `stair` measurement {cycle, start}
+drives `parts.landing_stair` in `castlekit/parts.py` (`landing_stair_path`,
+`stair_turns`; the slab cut and the guard rails are the newel stair's
+`cut_stair` / `stair_rails`). The stair goes into the shell as built: the
+floors keep the shell's stone bricks, the shell has no chimney breast inside
+(only the stack over the garret), and rails go only into empty cells.
+The ground storey has its own floor (Derek: "The bottom level needs a
+floor."): the `ground_floor` measurement, 2 thick over the whole 6 x 8
+interior with its top at the walking level (rows g - 2 stone, role
+`ground_floor_base`, and g - 1 smooth stone, role `ground_floor`, as the
+Floors table gives the ground floor), in place of the plot's grass pad
+inside the walls. The walking level, door and stair foot do not move; the
+stair starts on it with no opening.
+Renders and the check: `tall_tower_house_stair.py`
+(`out/tall_tower_house_*.png`); test: `test_castlekit.py`
+`test_tall_tower_house_stair`.
+
+- 2 x 5 along the back wall, ix 1..5, iz 6..7: a closed loop of 10 cells,
+  one lap per storey. The 4 corners of the loop are turn cells, walked level
+  with the cell before them; the other 6 cells rise 1 each, so a lap climbs
+  the 6-row storey. No newel: the two lanes sit side by side.
+- Per storey, from the floor landing (2, 7) (1, 7) (1, 6): 3 treads up +x
+  along iz 6 at (2, 6), (3, 6), (4, 6) (floor +1..+3); a 2-cell half-landing
+  across the east end at (5, 6) (5, 7), floor +3, polished andesite blocks
+  level with the last tread; 3 treads back -x along iz 7, (4, 7) at +4,
+  (3, 7) at +5 and (2, 7) at +6: that top tread sits in the next floor's
+  top slab row, flush with the floor, on the slab's lower row (Derek: "It
+  needs to be a stair at the top of that too. 3 stairs up one direct, three
+  stairs up the other."). Then the floor landing turns flat at (1, 7) and
+  (1, 6) into the next flight. The ground floor starts flat at (2, 7); in
+  the garret the top tread at (2, 7) leads onto the 1-cell landing (1, 7).
+  4 turns per storey, all flat (2 on the half-landing, 2 on the floor
+  landing); 6 treads per storey (3 up +x, 3 up -x), 24 in all, every one in
+  a straight run and facing the way it is walked.
+- Opening in each floor: 5 open cells, (4, 6) (5, 6) (5, 7) (4, 7) (3, 7),
+  the (3, 7) tread sitting in the slab's lower row, plus the top tread
+  (2, 7) set in the top row (the check counts 6 opening cells: a stair
+  block, or the slab block holding one up, may sit in the opening). Floors
+  stay 2 solid blocks everywhere else (39 cells per upper floor).
+- Guard rails (stone-brick wall on the ground, spruce fence above) at
+  (3..5, 5) on every floor below the garret; in the garret at (3, 6),
+  (4, 5), (5, 5). The way off each landing is (1, 5), (0, 6), (0, 7).
+- Room floor: the stair takes 10 cells (the old 3 x 3 newel took 9) plus 3
+  rail cells, all in the two back rows; the rest of each room is a clear 6 x
+  5 (ix 0..5, iz 0..4) plus (0, 5..7), (1, 5), (2, 5). Every window stays
+  clear: the back windows (ix 1 and 4, floor +1..+2) are behind the floor
+  landing (1, 7) and behind (4, 7), whose tread is at +3 (above the window);
+  the side windows at iz 5 and the front windows are outside the stair.
+- Check (`interiors.check_stair` with `flat_turns=True`, which adds
+  `check_turns`): every rise 0 or 1, at least 2 air over every tread and
+  landing, every landing opens onto its floor, every floor 2 thick outside
+  the opening, and wherever the walking direction changes the cell is a
+  landing (never a tread), level with the cell before it, on a solid full
+  block; every tread faces the way it is walked. The ground floor is checked
+  as a slab too: 2 solid in every interior cell, no opening (45 cells; the
+  3 turret inner-corner columns are skipped as solid, and the test checks
+  all 48 are stone under smooth stone). RESULT: PASS, 42 cells, 24
+  treads, 16 changes of direction, all on flat landings.
+
+## The ward's tall tower house rooms (furniture)
+
+Derek approved the room plan for the ward module (Dec 2026). The fit-out is the
+`fit_out` measurement of `buildings/tall_tower_house.json`: the table
+`castlekit/fitouts.py` TALL_SWITCHBACK (every piece with its cells, rows, role and
+source: USER for Derek's plan and ROOMS.md, ESTIMATE for a cell chosen to fit the
+shell), placed by `parts.fit_out` after the stair. Furniture only: walls, windows, door,
+floors, stair and rails are the shell's; furniture roles (cask, chest, bed, bunk, rug,
+table_top, seat, desk, wardrobe, wardrobe_door, lectern, crafting_table, ender_chest,
+shulker_box, item_frame, candle, hearth_fire; plus bench, hay, lantern, banner,
+trim_stairs) in `styles/greymantle.json`. Off by default: the short tower house is bare.
+Renders: `tall_tower_house_rooms.py` (`out/tall_tower_house_rooms_*.png`,
+`out/tall_tower_house_room_*.png`); test: `test_castlekit.py`
+`test_tall_tower_house_fit_out`.
+
+The ward shell differs from the `interiors.py` fit-out shell: no chimney breast inside
+(only the stack over the garret at (5, 3..4)), so each fireplace is furniture, a lit
+campfire against the east wall under a hood of upside-down stone-brick stairs at floor +2
+(floor +3 left open so the slab stays 2 thick); the turrets' insides are the tower's solid
+corner columns, so there are no turret closets: on storey 3 the corners (0, 0), (5, 0),
+(0, 7) are 1-high nooks under the turret corbels (floor +1), and in the garret they are
+solid diorite.
+
+| floor | room | pieces (interior cells) |
+|---|---|---|
+| +0 | Store | cask rack (5, 0..1), barrels on their side, 2 high; upright barrels (0, 0..1); double chest (0, 3..4); hay (5, 3..4), one more on (5, 3); lantern over (2, 3) |
+| +6 | Hall | long table (spruce top slabs) (2, 1..3), benches (1, 1..3) and (3, 1..3), lord's seat (2, 0) at the head; candles on the table; red runner (4, 0..4); sideboard: barrel + candle (5, 0), chest (5, 1); fireplace: 2 campfires (5, 3..4) under the hood; lanterns over (2, 2) and (4, 2) |
+| +12 | Derek's bedroom | ROOMS.md; the wardrobe on the east wall (5, 3..4) with open trapdoors in (4, 3..4); the fireplace a campfire in the north-east corner (5, 0) under the hood, the blanket barrel at (5, 1) |
+| +18 | Personal storage | ROOMS.md; the back-left double chest moved to the north wall (2..3, 0), 2 high, with the frames above it, and the barrel row (was (2..3, 0)) on the east wall (5, 3..4), 2 high, frames above; no turret closets: barrels in the nooks (0, 0) and (5, 0), (0, 7) left empty |
+| +24 | Garret | 3 blue bunks side by side, heads to the west eave, feet (1, 1..3); hay (5, 1..2), one more on (5, 1); chests (1, 0) and (3, 0); lantern under the ridge over (2, 3) at garret +5 |
+
+Kept free on every floor: the stair (all its cells and rows, so the floor openings and the
+headroom too), the way off the landing (1, 5), (0, 6) and (0, 7) (storey 3: (1, 5), (0, 6);
+garret: (1, 6), (1, 5)) and on the ground floor the door cells (2..3, 0) and (2..3, 1).
+
+- Check (`castlekit.fitouts.check_fit_out`, run by the scene and the test): no piece on a
+  stair cell; the free cells empty and reached; nothing but a candle in front of a window
+  or slit at its rows (two night stand candles and none else stand there); every piece's
+  access cell next to it, and every working piece (containers, beds, work blocks) has one
+  reachable on foot from the floor's landing (walkable: a block under, the feet and head
+  rows clear or carpet, candle, frame, banner, hanging lantern, open trapdoor). The stair
+  check (`interiors.check_stair`, flat turns) still passes with the furniture in place.
+  RESULT: PASS. 108 blocks (6 item frames are entities in the 3D files).
+
 ## Newel stair
+
+The fitted-out tower houses below (`interiors.py`, its scenes and
+`rooms.py`) keep this newel stair; their rooms are planned round it. The
+stair helpers (`stair_path`, `cut_stair`, `stair_rail_cells`,
+`stair_rails`, `newel_stair`) live in `castlekit/parts.py`; `interiors.py`
+wraps them for its World-based scenes. The ward's tall tower house no longer
+uses it (above).
 
 - 3 x 3, newel post in the middle, 8 ring cells; 5 treads of rise 1 per
   storey, the 6th rise lands on the next floor. Treads are polished
@@ -99,6 +216,9 @@ turret's corner column plus the two wall cells behind the turret walls, 5
 rows tall to the turret deck, with the kit's turret windows and a candle.
 
 ## Rooms
+
+The table below is the `interiors.py` fit-out (newel stair, chimney breast, turret
+closets); the ward's tall tower house has its own rooms round the switchback (above).
 
 | floor | tall tower | short tower |
 |---|---|---|
