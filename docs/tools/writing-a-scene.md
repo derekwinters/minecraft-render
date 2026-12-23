@@ -72,3 +72,9 @@ the style's folder. Only genuinely generic code moves into
 
 To build it in game, export the same `World` as a schematic or a browser 3D
 viewer: see [Exports](exports.md).
+
+## Without Python
+
+A build can also be written as plain notes in a `.mason` file and rendered
+with `python -m blockrender.mason render FILE`: see
+[Mason build language](mason.md). It is a prototype.

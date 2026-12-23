@@ -1,0 +1,288 @@
+# Proposal: Mason, a build language anyone can write
+
+**Status:** prototype, for discussion. **Tracking:** issue #130.
+**Reference:** [Mason language reference](../tools/mason.md).
+
+## The question
+
+Can a build be written by someone who does not program, in a plain text
+file, and turn into exactly the same blocks every time?
+
+Today the answer is no. Every greymantle building is a Python *form*
+(`castlekit/forms/*.py`) and a JSON *building spec* that picks the form and
+changes its measurements. The JSON is easy to edit, but it can only move what
+the form already exposes: a new room, a second door or a different roof means
+editing Python. The logging hut, for example, is 377 lines of form, 117 lines
+of decoration, 74 lines of site code and about 830 lines of default
+measurements in the style file.
+
+This proposal answers yes, with a small language called **Mason** and a
+working prototype that rebuilds the logging hut **block for block**
+(2,323 blocks, 0 differences) from a 277-line text file.
+
+## Why YAML, JSON or Markdown alone is not enough
+
+A config format is a way to write down *data*. A build is not just data:
+
+1. **Order matters.** A door is cut into a wall that already stands; a
+   chimney stack passes through a roof that is already laid; a stair clears
+   the floor above it. Data formats have no order (JSON objects are
+   unordered, YAML maps too), so the order has to live in code somewhere.
+2. **Geometry is relational.** "The ridge sits one row above the wall top
+   plus half the depth" or "the door is in the middle of the front wall" are
+   relations between things, not values. In JSON every number is a literal
+   copied by hand, and they drift apart.
+3. **Pictures beat lists.** The interior of a room is a layout. Writing 79
+   furniture positions as `[x, z]` pairs is unreadable; drawing them is not.
+4. **Some pieces are genuinely algorithms.** A storage cellar that splits
+   wall runs into double-chest columns with spacers, labels each chest and
+   routes hopper columns, or a chimney fire whose housing depends on the
+   blocks around it, cannot reasonably be described as data.
+5. **Mistakes must be caught.** A typo in a YAML key is silently ignored and
+   the build quietly loses a feature. A non-programmer needs every mistake
+   reported, with the line and a suggestion.
+
+So the format has to be a (tiny) language, with a fixed order, names,
+pictures and an escape hatch. The trick is to keep it reading like a
+builder's notes.
+
+## What makes it work
+
+### 1. Three tiers, from intent down to single blocks
+
+Most of a file is **intent**, one line per architectural idea:
+
+```
+hut: room, x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
+  floor: timber_planks
+  walls: wall, height WALL_TOP, base course base, footing base
+  roof: gable, ridge along x
+  door: front, at FRONT_DOOR_X, lintel feature, torches both sides
+  door: east, double, at LOADING_DOOR_Z, lintel feature, torches both sides
+  window: front, at FRONT_WINDOW_A and FRONT_WINDOW_B, y WINDOW_LOW..WINDOW_HIGH
+  beams: timber, at x BEAM_A and BEAM_B and BEAM_C, hanging lanterns
+```
+
+When intent is not enough, drop to a **plan**: a picture of one level from
+above, each character explained in a legend:
+
+```
+plan cart bay level 1:
+  legend:
+    s: spruce_slab, half bottom
+    l: oak_log, axis z
+  grid:
+    ss
+    ls
+    ss
+```
+
+And for the odd block, a **single placement**:
+
+```
+place: item_frame, wall east, item saw, x SAW_X, y 2, z 3 and 4
+```
+
+### 2. Roles, not blocks
+
+A build says `wall`, `base`, `roof`, `timber`; the style says which block
+each one is. The logging hut's warm look is twelve role lines; the market
+stall's timber variant is four. A file may use raw block ids, but roles are
+what make one file restyle.
+
+### 3. Named places and anchors
+
+Rooms and areas have names, and their parts have names:
+`hut.front.centre + up 1`, `plot.usable.front`, `front door`. Doors and
+windows are placed *along a wall* (`at 6` or `centre`), so moving the wall
+moves them.
+
+### 4. Every number in `dimensions`, with its source
+
+```
+dimensions:
+  HUT_X1: 10, proposal: hut 9 wide; x 11..13 is the log yard
+  RIDGE_Y: WALL_TOP + 1 + HUT_DEPTH // 2, derived
+```
+
+This is the repo's existing rule for scenes ("every dimension in a named
+constant, with its source"), now enforced: a dimension without a source is
+an error. Derived numbers are written as arithmetic, so they cannot drift.
+
+### 5. One precedence rule
+
+Lines run top to bottom and **a later line paints over an earlier one**.
+There is nothing else to learn about which block wins, and
+`python -m blockrender.mason explain` shows, per line, what it placed, what
+it painted over and how much of it survives. That is the non-programmer's
+debugger: a line with nothing standing is wrong or redundant.
+
+`explain` found three real things while building the prototype:
+
+- the logging hut's `paving` fill does nothing at all (`paving` and the plot
+  pad are both grass), in the Python form too;
+- the style's weathering does nothing to the logging hut (its walls are
+  birch planks, so there is no stone brick above ground to weather);
+- the Python form draws a lean-to post at the yard's south end that the hand
+  cart then covers completely; the Mason file leaves it out and still
+  matches.
+
+### 6. Determinism by construction
+
+There is no random state. Dictionary or set order never decides which block
+wins (only line order does). The single source of variation is the style's
+weathering, and it is a pure function of each block's position and the
+file's `seed`. `python -m blockrender.mason hash` prints the sha256 of the
+sorted block list, and the tests compile each example in fresh processes
+with different Python hash seeds and require the same hash.
+
+### 7. Strictness
+
+Unknown statements, words, blocks, roles, places, dimensions, views, grid
+characters and unused legend entries are all errors with a file, a line and
+a did-you-mean (two messages from early drafts of the examples):
+
+```
+market_stall.mason:94: unknown word "barrels" in "barrels"; this line takes: at, x, y, z, side, on
+logging_hut.mason:110: storage cellar: cell (4, 1) "#": the outer ring must be all wall
+```
+
+### 8. Parts: the controlled escape hatch
+
+A style folder can offer named **parts** written in Python
+(`scenes/greymantle/mason_parts.py`). A part declares the option words it
+accepts, so a `part:` line is checked like any other. Greymantle offers four,
+thin wrappers over the existing castlekit parts: `cellar shell`,
+`storage cellar` (which takes its whole layout as a plan grid), `cellar
+stair` and `chimney fire`. Algorithms stay in Python and reviewed code;
+the layout and the numbers move to the file.
+
+## The identity result
+
+`scenes/greymantle/logging_hut.mason` against the Python logging hut
+(`logging_hut_site.build()`: the castlekit form with `buildings/logging_hut.json`,
+the plot pad, the style weathering and the warm trim of `logging_hut_decor.py`),
+compared as (x, y, z, block, properties) in the module frame:
+
+```
+$ python scenes/greymantle/check_mason_identity.py
+python form : 2323 blocks
+mason file  : 2323 blocks, sha256 4695968d10c91cded48d547d48db89278be9c496d6d8bb3ef255f84fe11620ec
+only python : 0
+only mason  : 0
+TOTAL DIFF: 0
+```
+
+How the 2,323 blocks divide (the line that last touched each block):
+
+| Drawn by | Blocks |
+|---|---|
+| Parts (cellar shell 703, storage cellar 846, cellar stair 26, chimney fire 5) | 1,580 |
+| Plain Mason (ground, walls, gable roof, doors, windows, beams, hearth, lean-to, plans, cart, frame, shutters, pots, path) | 743 |
+
+The plain-Mason primitives are written independently of castlekit (they
+share only the block resolver); they matched on the first compile. The part
+blocks match by construction, because the parts call the same castlekit
+code, but the *input* to the storage cellar, its basement section of the
+style file (38 dense lines of nested JSON lists, 474 lines when
+pretty-printed) (runs, pillars, strip boxes, copper chests, lanterns, ...),
+is now one 16 x 16 picture:
+
+```
+grid:
+  ################
+  #+NNNNNNNN+#####
+  #+~~v~~~~~.DF###
+  #+~7.*.1n~V#=###
+  #E~e}|{2p~V#=###
+  ...
+```
+
+The renders (`out/logging_hut_mason_compare.png`, the Python and Mason
+builds side by side, and `out/logging_hut_mason_diff.png`, the overlay) are on
+the *Logging hut in Mason* page of the greymantle style.
+
+## Written from scratch: the market stall
+
+`scenes/greymantle/market_stall.mason` is a new building written only in
+Mason: a stone shop with a serving hatch over a counter, a hip roof, a timber
+awning on two posts, a side door with flower pots and a dirt path, stores
+inside drawn as a plan, goods on the forecourt, weathered walls, and a
+`timber` variant. It is 107 lines including comments and labels, 495 blocks,
+and needed no Python. On its page: four views and the variant.
+
+## What did not work, or felt awkward
+
+Honest notes from writing both files:
+
+- **Coordinates still show up.** Plans and anchors remove most of them, but
+  furniture on a wall (item frames at y 2 and 3) and the hand cart's levels
+  still use `x`/`y`/`z`. Room-relative coordinates (`at hut.inside, from
+  left 2`) would help.
+- **No commas in labels**, because commas separate phrases. "Goods: hay,
+  barrels, water" had to become "hay bales barrels and water".
+- **Plans rotate with the front.** With `front: +z` the grid is drawn from
+  the door side, so it is turned 180 degrees from the repo's x/z data. That is
+  correct (it is what you see standing at the door) but converting existing
+  coordinates into a grid by hand is error-prone; the logging hut's grids were
+  generated from the Python build and checked by the identity script.
+- **Compass words and left/right disagree on renders.** Mason's compass
+  follows Minecraft (north -z means east is +x), while left/right follow the
+  repo's drawing frame, which is a mirror of the world. Both are right, but
+  a picture can show "east" on the viewer's left.
+- **Order is power and a trap.** In the first market stall draft,
+  weathering ran before `shutters:`, a cracked brick beside a window no longer
+  counted as plain wall, and that shutter quietly disappeared (the variant
+  with plank walls kept it, which is how a test found it). The fix was to
+  move one line; `explain` made it visible.
+- **Legends run out of letters** in a busy plan (the cellar uses digits for
+  copper chests and lowercase letters for golems). Multi-character keys or
+  per-plan symbol sets would read better.
+- **Parts are the cellar's real complexity.** The storage cellar plan is
+  readable, but its rules (what a run, a spine or a strip is) live in Python
+  and are explained only in the reference. A non-programmer can rearrange a
+  cellar; inventing a new kind of cellar still needs a programmer.
+- **Roofs are basic.** Gable, hip, lean-to and flat cover these buildings;
+  steep gables, crow steps, spires and octagons (all castlekit parts) are not
+  primitives yet.
+- **No multi-storey vocabulary.** A second floor is `floor: ..., top 6` and
+  walls are one height; storeys, stairs between them and wall courses per
+  storey are future work.
+
+## Limitations of the prototype
+
+- One plot, one building per file; no wards or placements in a world.
+- No exports from the Mason CLI yet (the World it builds goes to the normal
+  exporters from Python).
+- The generic primitives are the ones the two examples needed. Other forms
+  will need more (towers, arches, crenellation, battered plinths).
+- A legend entry cannot call a part yet (`part ...` in a legend is reported
+  as unsupported).
+- Error recovery: the parser reports every syntax error at once, but the
+  compiler stops at the first meaning error.
+
+## Open questions
+
+1. **File per building, or one file per style with many buildings?** Mason
+   could replace `buildings/*.json` one for one, or grow to hold a style's
+   role table too.
+2. **Should building specs become Mason?** Mason can already express what
+   a JSON spec does (`roles:`, `dimensions:`, `variant`). Converting the
+   forms one by one, each with an identity check like the logging hut's,
+   keeps every existing build unchanged.
+3. **How much belongs in parts?** The line between a primitive and a part
+   decides how much a non-programmer can change. A rule of thumb: if two
+   buildings would write it the same way, make it a primitive.
+4. **Relative or absolute positions inside rooms?** The prototype is
+   absolute (plot coordinates) everywhere, which made the identity port
+   easy; new builds may prefer room-relative.
+
+## Roadmap
+
+| Phase | What | Done when |
+|---|---|---|
+| 0 (this PR) | The language core, greymantle roles, weathering and four parts, the logging hut at TOTAL DIFF 0, the market stall, renders on the site, reference and this proposal | merged |
+| 1. Editing | An editor grammar (syntax colours, folding), `check` on save, a live preview that re-renders the changed view, `explain` linked from each line | a non-programmer edits a building without the CLI |
+| 2. Convert forms | Port the simpler forms (stable, kitchen, farmhouse cottage, open plot) each with its own identity check; add primitives as they are needed (towers, arches, crenellation, steep gables) | most standalone greymantle buildings are `.mason` files with TOTAL DIFF 0 |
+| 3. Wards and layouts | A ward file in Mason: plots, which building on which plot, turns and mirrors, the curtain and lanes; exports (litematic, nbt, viewer) straight from the CLI | ward 1 compiles from Mason with the same files as `check_identity.py --building ward` |
+| 4. Other styles | `mason_parts.py` for the dwarven and palespire styles; shared primitives move into the core as more styles use them | a second style builds a module from Mason |

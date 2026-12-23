@@ -6,6 +6,7 @@ The tools that turn a Python scene into the pictures and files on this site.
 |---|---|
 | [blockrender library](blockrender.md) | `World`, views, `render`, labels, the coordinate system and the house style |
 | [Writing a scene](writing-a-scene.md) | How a scene file is laid out, run and checked |
+| [Mason build language](mason.md) | Write a build as plain notes in a `.mason` file (no Python) and compile it to blocks and renders, deterministically; a prototype ([proposal](../proposals/build-language.md)) |
 | [Adding a style](adding-a-style.md) | The steps from a new scene folder to its pages on this site |
 | [Style manifest](style-manifest.md) | `style.toml`: how a style lists its modules, variants and whole-style renders |
 | [Render CLI](render-cli.md) | `python -m blockrender.tools render`: renders styles from their manifests; `site-coverage` checks that every render is on the site |

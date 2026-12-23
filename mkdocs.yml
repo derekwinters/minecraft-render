@@ -115,6 +115,7 @@ nav:
       - tools/index.md
       - blockrender library: tools/blockrender.md
       - Writing a scene: tools/writing-a-scene.md
+      - Mason build language: tools/mason.md
       - Adding a style: tools/adding-a-style.md
       - Style manifest: tools/style-manifest.md
       - Render CLI: tools/render-cli.md
@@ -122,6 +123,8 @@ nav:
       - Module page layout: tools/module-page.md
       - Exports: tools/exports.md
       - GitHub Actions: tools/github-actions.md
+  - Proposals:
+      - Build language (Mason): proposals/build-language.md
 
 extra:
   social:
