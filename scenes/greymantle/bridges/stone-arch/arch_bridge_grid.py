@@ -14,14 +14,15 @@ build(..., grid=True, west_x=GRID_WEST_X): the west bank-end post on world
 x = 100 and, between the bank ends, the castle wall's parapet (the curtain's
 wall_rail proposal): the stone-brick wall rail, a block post (stone bricks,
 stone-brick slab cap) on both faces at every world x ending in 5 and a
-lantern post (stone bricks, a stone-brick wall, a lantern) at every one
-ending in 0. Every other block is as approved. The World is in world x; info
-keeps the bridge's local x, so labels go through at() (world x = local x +
-info['ox']).
+lantern post (stone brick, two stone-brick walls, a lantern) at every one
+ending in 0, its lantern level with the bank-end posts'. Every other block
+is as approved. The World is in world x; info keeps the bridge's local x,
+so labels go through at() (world x = local x + info['ox']).
 
 The vs_wall sheet's wall is a stand-in built here from the wall proposal's
 block stacks (not from its code): a short run of the buttressed curtain with
-the corbelled parapet, the rail and posts, buttresses under the lantern posts.
+the corbelled parapet, the rail and posts, buttresses under the lantern posts
+joined to them (a full stone brick for the corbel stair under each post).
 """
 import os
 import sys
@@ -51,15 +52,18 @@ WALL_THICK = 4           # USER (the greymantle wall standard): 4 thick
 WALL_RAIL_ROW = 3        # USER (the greymantle wall standard): inner railing on row 3
 BUTTRESS = (WALL_WALK - 1, 2)   # USER (Derek chose 'buttressed'): steps [5, 2], the first solid up
                          # to the corbel under the corbelled parapet
-WALL_POST = dict(block_up=1, body_up=3)   # USER via the wall (PR 129): block post bricks to walk + 1,
-                         # slab at walk + 2; lantern post bricks to walk + 3, wall walk + 4, lantern walk + 5
+WALL_POST = dict(block_up=1, body_up=1, top_n=2)   # USER via the wall (PR 129): block post bricks to
+                         # walk + 1, slab at walk + 2; lantern post bricks to walk + 1 (the block post's
+                         # body), walls at walk + 2 and walk + 3, lantern at walk + 4
+WALL_POST_JOIN = True    # USER via the wall (PR 129, Derek: "the stair under the posts above the buttress
+                         # should be a block"): the corbel under each lantern post a full stone brick
 WALL_DZ = 2              # ESTIMATE (view only): the wall run set 2 rows back, so its buttresses
                          # stay behind the elevation's cut (z >= FRONT_CLIP_Z)
 WALL_LIFT = 3            # ESTIMATE (view only): empty rows between the bridge's lanterns and the wall's foot
 yfmt = lambda y: f'y{y}'                                 # design y == in-game y   # noqa: E731
 
 BLOCK_DESC = 'stone brick, stone-brick slab cap'
-LANTERN_DESC = 'stone bricks, stone-brick wall, lantern'
+LANTERN_DESC = 'stone brick, two stone-brick walls, lantern'
 
 
 def at(info, x, y, z):
@@ -88,7 +92,7 @@ def lantern_label(info, wx, side, z=0, text=None):
     x = wx_local(info, wx)
     assert wx in lit(info), wx
     return L(text or f'Lantern post on x = {wx}: {LANTERN_DESC}',
-             at(info, x + 0.5, para_y(info, x) + K.LANTERN_POST_BODY + 1.4, z), side)
+             at(info, x + 0.5, para_y(info, x) + K.LANTERN_POST_BODY + K.LANTERN_POST_TOP_N + 0.4, z), side)
 
 
 def block_label(info, wx, side, z=0, text=None):
@@ -155,7 +159,8 @@ def wall_standin(w, x0, x1, g):
     on z = -1, the parapet row at walk on z = -1), the stone-brick wall rail
     at walk + 1, block posts on world x ending in 5, lantern posts on 0,
     stepped buttresses under the lantern posts (not on the run's end
-    columns), a cobble plinth with a stair cap elsewhere; the inner railing."""
+    columns), each joined to its post by a full stone brick for the corbel
+    (WALL_POST_JOIN), a cobble plinth with a stair cap elsewhere; the inner railing."""
     walk = g + WALL_WALK
     lantern_x = [x for x in range(x0 + 1, x1) if x % K.POST_GRID == 0]
     for x in range(x0, x1 + 1):
@@ -164,13 +169,17 @@ def wall_standin(w, x0, x1, g):
                 weathered(w, x, y, z)
         w.put(x, g, 0, 'cobblestone')
         w.put(x, walk, WALL_RAIL_ROW, 'stone_brick_wall')          # inner railing
-        w.put(x, walk - 1, -1, 'stone_brick_stairs', facing='+z', half='top')   # corbel
+        if WALL_POST_JOIN and x in lantern_x:                      # corbel joined to the post
+            weathered(w, x, walk - 1, -1)
+        else:
+            w.put(x, walk - 1, -1, 'stone_brick_stairs', facing='+z', half='top')   # corbel
         weathered(w, x, walk, -1)                                  # parapet row
         if x % K.POST_GRID == 0:
             for y in range(walk, walk + WALL_POST['body_up'] + 1):
                 weathered(w, x, y, -1)
-            w.put(x, walk + WALL_POST['body_up'] + 1, -1, 'stone_brick_wall')
-            w.put(x, walk + WALL_POST['body_up'] + 2, -1, 'lantern')
+            for k in range(1, WALL_POST['top_n'] + 1):
+                w.put(x, walk + WALL_POST['body_up'] + k, -1, 'stone_brick_wall')
+            w.put(x, walk + WALL_POST['body_up'] + WALL_POST['top_n'] + 1, -1, 'lantern')
         elif x % K.BLOCK_POST_GRID == 0:
             for y in range(walk, walk + WALL_POST['block_up'] + 1):
                 weathered(w, x, y, -1)
@@ -217,7 +226,7 @@ def main():
            ])
 
     # --- short span, front elevation with the in-game rulers
-    y_top = info['walk0'] + K.LANTERN_POST_BODY + 2          # top of the lantern posts' lanterns
+    y_top = info['walk0'] + K.LANTERN_POST_BODY + K.LANTERN_POST_TOP_N + 1          # top of the lantern posts' lanterns
     render(w, ortho('front'), f'{OUT}/{P}_short_front.png', style=style, scale=SC_SHORT,
            ruler=True, grid=True, clip={'z': (FRONT_CLIP_Z, None)},
            ruler_vfmt=yfmt, ruler_vtitle='in-game Y',
@@ -233,7 +242,8 @@ def main():
                block_label(info, WEST_X + 5, 'left',
                            text=f'Block post on x = {WEST_X + 5}: slab top 1.5 above the walk'),
                lantern_label(info, WEST_X + 10, 'left',
-                             text=f'Lantern post on x = {WEST_X + 10}: lantern at walk + 4'),
+                             text=f'Lantern post on x = {WEST_X + 10}: '
+                                  'lantern at walk + 3, as the end posts\''),
                block_label(info, WEST_X + 15, 'right', text=f'Block post on x = {WEST_X + 15}'),
                lantern_label(info, WEST_X + 20, 'right', text=f'Lantern post on x = {WEST_X + 20}'),
                L(f'East bank-end post on x = {info["xb"] + info["ox"]} (pending Derek)',
@@ -300,7 +310,7 @@ def vs_wall(bridge, info, y_top):
     for (x, y, z), b in wall.blocks.items():
         w.blocks[(x, y, z + WALL_DZ)] = b
     d = WALL_DZ - 1                                  # the wall's parapet plane
-    wall_top = walk + WALL_POST['body_up'] + 3
+    wall_top = walk + WALL_POST['body_up'] + WALL_POST['top_n'] + 2   # lantern top
     deck = info['walk0'] - 1
     gl = guides(info, y_top, gaps=[(K.BED, deck - GUIDE_GAP),
                                    (y_top + GUIDE_GAP, g - GUIDE_GAP),
@@ -323,8 +333,8 @@ def vs_wall(bridge, info, y_top):
                L(f'Wall block post on x = {WEST_X + 5}: {BLOCK_DESC}',
                  (WEST_X + 5.5, walk + WALL_POST['block_up'] + 1.3, d), 'left'),
                L(f'Wall lantern post on x = {WEST_X + 10}: {LANTERN_DESC}',
-                 (WEST_X + 10.5, walk + WALL_POST['body_up'] + 2.4, d), 'left'),
-               L(f'Wall buttress under the lantern post on x = {WEST_X + 20}',
+                 (WEST_X + 10.5, walk + WALL_POST['body_up'] + WALL_POST['top_n'] + 1.4, d), 'left'),
+               L(f'Wall buttress joined to the lantern post on x = {WEST_X + 20}',
                  (WEST_X + 20.5, g + 2.5, d), 'right'),
                L(f'Wall block post on x = {WEST_X + 15}', (WEST_X + 15.5,
                  walk + WALL_POST['block_up'] + 1.3, d), 'right'),

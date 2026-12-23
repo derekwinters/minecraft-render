@@ -22,7 +22,7 @@ the arch shape and the parapet are switches, and there are no merlons.
                 rail-and-posts parapet (the wall-rail proposal): the approved
                 stone-brick wall rail, a block post (stone bricks, stone-brick
                 slab cap) on every world x ending in 5 and a lantern post (stone
-                bricks, a stone-brick wall, a lantern) on every one ending in 0,
+                brick, two stone-brick walls, a lantern) on every one ending in 0,
                 the same stacks as the wall's relative to the rail top
 
     short span  one opening on shore abutments, no piers
@@ -82,10 +82,12 @@ BLOCK_POST_BODY = 1     # USER via the wall (PR 129): a block post is stone bric
                         # wall's BLOCK_POST_UP 1: parapet row + 1) ...
 BLOCK_POST_CAP = 'pave_slab'   # ... capped by a bottom stone-brick slab (the wall's trim_slab), half a
                         # block above the rail top
-LANTERN_POST_BODY = 3   # USER via the wall (PR 129: "only the light posts should be one block higher"):
-                        # stone bricks from rail level up 3 (the wall's POST_BODY_UP 3), so 2 above the rail top
-LANTERN_POST_TOP = 'rail'      # USER via the wall (PR 129): one stone-brick wall over the body, the
-                        # lantern standing on it (lantern at rail level + 4)
+LANTERN_POST_BODY = 1   # USER via the wall (PR 129, Derek: "have the post be the same height as the
+                        # intermediate post"): stone bricks at rail level, the block post's body (no slab) ...
+LANTERN_POST_TOP = 'rail'      # USER via the wall (PR 129, Derek: "use 2 fences instead of a block and
+LANTERN_POST_TOP_N = 2  # fence to raise it"): ... two stone-brick walls over the body, the lantern
+                        # standing on the top one (lantern at rail level + 3, level with the bank-end
+                        # posts' lanterns)
 LANTERN_CORBEL = False  # ESTIMATE (the wall's buttresses under its lantern posts): an upside-down
                         # stone-brick stair under the cornice below each lantern post, outer faces;
                         # off: see the README (it reads as a stray step on the arch faces)
@@ -267,11 +269,13 @@ def _block_post(w, x, y, z, p=PALETTE):
 
 def _lantern_post(w, x, y, z, p=PALETTE):
     """The wall's lantern post from rail level y: LANTERN_POST_BODY stone
-    bricks (the weathered mix), one stone-brick wall, a lantern standing on it."""
+    bricks (the weathered mix), LANTERN_POST_TOP_N stone-brick walls, a
+    lantern standing on the top one."""
     for k in range(LANTERN_POST_BODY):
         _wall(w, x, y + k, z)
-    w.put(x, y + LANTERN_POST_BODY, z, p[LANTERN_POST_TOP])
-    w.put(x, y + LANTERN_POST_BODY + 1, z, p['light'])
+    for k in range(LANTERN_POST_TOP_N):
+        w.put(x, y + LANTERN_POST_BODY + k, z, p[LANTERN_POST_TOP])
+    w.put(x, y + LANTERN_POST_BODY + LANTERN_POST_TOP_N, z, p['light'])
 
 
 def grid_origin(openings, arch=ARCH_STYLE, west_x=GRID_WEST_X):
