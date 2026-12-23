@@ -1,0 +1,285 @@
+"""Tests for Mason, the build language (blockrender/mason, docs/tools/mason.md).
+
+    python -m unittest tests.test_mason
+
+These use `style: plain` (roles only from the file), so they need no style
+folder; the greymantle identity check is scenes/greymantle/test_mason_hut.py.
+"""
+import os
+import subprocess
+import sys
+import textwrap
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+sys.path.insert(0, REPO)
+
+from blockrender.mason import compile_text, MasonError       # noqa: E402
+from blockrender.mason import expr as E                      # noqa: E402
+from blockrender.mason.syntax import parse                   # noqa: E402
+
+HEAD = '''\
+build: Test hut
+style: plain
+plot: 12 x 10, border 1
+dimensions:
+  W: 6, estimate
+  H: 4, user: stated
+roles:
+  wall: stone_bricks
+  base: cobblestone
+  roof: oak_planks
+  roof_stairs: oak_stairs
+  door: oak_door
+  glass: glass_pane
+  torch: torch
+  lantern: lantern
+  fence: oak_fence
+  pad: grass_block
+  lane: gravel
+'''
+HUT = HEAD + '''\
+ground: pad, border lane
+hut: room, x 2..2 + W - 1, z 3..7
+  walls: wall, height H, base course base
+  roof: gable, ridge along x
+  door: front, centre, torches both sides
+  window: left, at 5, y 2..3
+'''
+
+
+def build(body, head=HEAD):
+    return compile_text(head + textwrap.dedent(body), path='test.mason')
+
+
+class TestSyntax(unittest.TestCase):
+    def err(self, text):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(text, path='t.mason')
+        return cm.exception
+
+    def test_tabs_and_missing_colon(self):
+        e = self.err('build: x\n\tstyle: plain\nplot 4 x 4\n')
+        lines = [p[1] for p in e.problems]
+        self.assertEqual(lines, [2, 3])
+        self.assertIn('tabs', e.problems[0][2])
+        self.assertIn('missing the colon', e.problems[1][2])
+
+    def test_bad_character(self):
+        e = self.err('build: x {y}\n')
+        self.assertIn("'{'", e.text())
+        self.assertIn('t.mason:1', e.text())
+
+    def test_comments_and_legend_keys(self):
+        nodes = parse('a: 1   # a comment\n# whole line\nlegend:\n  #: wall\n')
+        self.assertEqual([(n.head, n.value) for n in nodes], [('a', '1'), ('legend', '')])
+        self.assertEqual(nodes[1].children[0].head, '#')
+
+    def test_grid_rows_are_verbatim(self):
+        nodes = parse('grid:\n  #.# \n  {|}\nnext: 1\n')
+        self.assertEqual([t for _, t in nodes[0].grid], ['#.#', '{|}'])
+        self.assertEqual(nodes[1].head, 'next')
+
+    def test_unknown_statement_did_you_mean(self):
+        e = self.err(HEAD + 'grond: pad\n')
+        self.assertIn('did you mean "ground"', e.text())
+        self.assertIn(f't.mason:{HEAD.count(chr(10)) + 1}', e.text())
+
+    def test_unknown_block_did_you_mean(self):
+        e = self.err(HEAD + 'place: stone_brick, x 1, z 1\n')
+        self.assertIn('did you mean "stone_bricks"', e.text())
+
+    def test_unknown_key_lists_what_the_line_takes(self):
+        e = self.err(HUT + '  roof: gable, ridge along x, overhung 1\n')
+        self.assertIn('did you mean "overhang"', e.text())
+
+    def test_dimension_needs_a_source(self):
+        e = self.err('dimensions:\n  W: 6\n')
+        self.assertIn('where the number comes from', e.text())
+        e = self.err('dimensions:\n  W: 6, guess\n')
+        self.assertIn('is not one of', e.text())
+
+    def test_room_statement_outside_a_room(self):
+        e = self.err(HEAD + 'walls: wall, height 3\n')
+        self.assertIn('unknown statement "walls"', e.text())
+
+
+class TestArithmetic(unittest.TestCase):
+    D = {'A': 7, 'B_2': 3}
+
+    def test_precedence_and_floor_division(self):
+        self.assertEqual(E.number('A + B_2 * 2', self.D), 13)
+        self.assertEqual(E.number('A // 2 - 1', self.D), 2)
+        self.assertEqual(E.number('-A // 2', self.D), -4)
+        self.assertEqual(E.number('A-B_2-1', self.D), 3)
+
+    def test_ranges_and_lists(self):
+        self.assertEqual(E.items('2..A and 9', self.D), [(2, 7), (9, 9)])
+        self.assertEqual(E.values('A - 1..A + 1', self.D), [6, 7, 8])
+        self.assertEqual(E.span('5..2', self.D), (2, 5))
+
+    def test_unknown_dimension_did_you_mean(self):
+        with self.assertRaises(MasonError) as cm:
+            E.number('A + B2', self.D)
+        self.assertIn('did you mean "B_2"', str(cm.exception))
+
+    def test_leftovers_are_errors(self):
+        with self.assertRaises(MasonError):
+            E.number('1 2', self.D)
+        with self.assertRaises(MasonError):
+            E.number('1 / 2', self.D)
+
+    def test_dimensions_in_a_file(self):
+        r = build('''\
+        place: wall, x W + 1, y H // 2, z 2
+        ''')
+        self.assertEqual(r.world.get(7, 2, 2).name, 'stone_bricks')
+        self.assertIn('stated', r.sources['H'])
+
+
+class TestAnchorsAndPrimitives(unittest.TestCase):
+    def test_faces_inside_centre_default_front(self):
+        r = build('''\
+        hut: room, x 2..7, z 3..7
+        place: lantern, at hut.inside.back + up 2, x 3
+        place: torch, at hut.centre
+        ''')
+        self.assertEqual(r.world.get(3, 2, 6).name, 'lantern')      # back = +z, inset 1
+        self.assertEqual(r.world.get(4, 0, 5).name, 'torch')        # centre rounds down
+
+    def test_front_plus_z_turns_left_and_right(self):
+        r = build('''\
+        hut: room, x 2..7, z 3..7
+        place: lantern, at hut.left.centre
+        place: torch, at hut.front.centre
+        ''', head=HEAD.replace('plot:', 'front: +z\nplot:'))
+        self.assertIsNotNone(r.world.get(7, 0, 5))                  # left of a +z front is +x
+        self.assertEqual(r.world.get(4, 0, 7).name, 'torch')
+
+    def test_compass_follows_minecraft(self):
+        r = build('''\
+        hut: room, x 2..7, z 3..7
+        place: lantern, at hut.east.centre
+        ''', head=HEAD.replace('plot:', 'compass: north -z\nplot:'))
+        self.assertIsNotNone(r.world.get(7, 0, 5))                  # north -z: east is +x
+
+    def test_room_walls_roof_door_window(self):
+        r = compile_text(HUT, path='t.mason')
+        w = r.world
+        self.assertEqual(w.get(2, 0, 3).name, 'cobblestone')
+        self.assertEqual(w.get(2, 4, 3).name, 'stone_bricks')
+        door = w.get(4, 0, 3)                                       # centre of x 2..7, front -z
+        self.assertEqual((door.name, door.props['facing'], door.props['half']),
+                         ('oak_door', '-z', 'lower'))
+        self.assertEqual(w.get(3, 2, 2).props['wall'], '+z')        # torches outside
+        self.assertEqual(w.get(5, 2, 2).name, 'torch')
+        self.assertEqual(w.get(2, 2, 5).props['axis'], 'z')         # window on the left wall
+        self.assertEqual(w.get(3, 7, 5).name, 'oak_planks')         # ridge row z 5 at y 4+1+2
+        self.assertEqual(w.get(3, 5, 3).props['facing'], '+z')
+        self.assertEqual(w.get(2, 6, 5).name, 'stone_bricks')       # gable end
+
+    def test_later_lines_paint_over_earlier(self):
+        r = build('''\
+        place: wall, x 1..3, z 1
+        place: base, x 2, z 1
+        clear: x 3, z 1
+        ''')
+        self.assertEqual([r.world.get(x, 0, 1) and r.world.get(x, 0, 1).name for x in (1, 2, 3)],
+                         ['stone_bricks', 'cobblestone', None])
+        st = r.steps
+        self.assertEqual((st[0].placed, st[0].standing), (3, 1))
+        self.assertEqual((st[1].overwrote, st[2].removed), (1, 1))
+
+    def test_unknown_place(self):
+        with self.assertRaises(MasonError) as cm:
+            build('place: wall, at hutt.front\nhut: room, x 2..7, z 3..7\n')
+        self.assertIn('unknown place "hutt"', str(cm.exception))
+
+
+class TestPlans(unittest.TestCase):
+    def plan(self, grid, legend='    #: wall\n    .: leave\n'):
+        return build('hut: room, x 2..4, z 3..4\nplan hut level 1:\n  legend:\n' + legend +
+                     '  grid:\n' + ''.join('    ' + r + '\n' for r in grid))
+
+    def test_orientation_front_at_the_bottom(self):
+        r = self.plan(['#..', '..#'])
+        self.assertIsNotNone(r.world.get(2, 1, 4))                  # top-left = back-left
+        self.assertIsNotNone(r.world.get(4, 1, 3))                  # bottom-right = front-right
+        self.assertEqual(len(r.world.blocks), 2)
+
+    def test_legend_props_and_height(self):
+        r = self.plan(['s.#', '...'], '    #: wall, height 3\n    .: leave\n'
+                                      '    s: oak_stairs, facing back\n')
+        self.assertEqual(r.world.get(2, 1, 4).props['facing'], '+z')
+        self.assertEqual([r.world.get(4, y, 4).name for y in (1, 2, 3)], ['stone_bricks'] * 3)
+
+    def test_character_not_in_legend(self):
+        with self.assertRaises(MasonError) as cm:
+            self.plan(['#x.', '...'])
+        self.assertIn('"x" is not in the legend', str(cm.exception))
+
+    def test_wrong_size(self):
+        with self.assertRaises(MasonError) as cm:
+            self.plan(['#..'])
+        self.assertIn('2 expected', str(cm.exception))
+        with self.assertRaises(MasonError) as cm:
+            self.plan(['#...', '...'])
+        self.assertIn('3 expected', str(cm.exception))
+
+    def test_unused_legend_entry(self):
+        with self.assertRaises(MasonError) as cm:
+            self.plan(['...', '...'])
+        self.assertIn('never used', str(cm.exception))
+
+    def test_unknown_legend_block(self):
+        with self.assertRaises(MasonError) as cm:
+            self.plan(['q..', '...'], '    q: oak_stair\n    .: leave\n')
+        self.assertIn('did you mean "oak_stairs"', str(cm.exception))
+
+
+SCRIPT = '''
+import sys
+sys.path.insert(0, {repo!r})
+from blockrender.mason import compile_file
+print(compile_file({path!r}).hash())
+'''
+FILES = [os.path.join(REPO, 'scenes', 'greymantle', f) for f in
+         ('logging_hut.mason', 'market_stall.mason')]
+
+
+class TestDeterminism(unittest.TestCase):
+    def test_compile_twice_same_hash(self):
+        a = compile_text(HUT, path='t.mason')
+        b = compile_text(HUT, path='t.mason')
+        self.assertEqual(a.hash(), b.hash())
+        self.assertEqual(a.canonical(), b.canonical())
+
+    def test_hash_changes_with_the_build(self):
+        a = compile_text(HUT, path='t.mason')
+        b = compile_text(HUT.replace('height H', 'height H + 1'), path='t.mason')
+        self.assertNotEqual(a.hash(), b.hash())
+
+    def test_same_hash_in_fresh_processes(self):
+        """Each file compiles to the same blocks in processes with different hash seeds:
+        the test hut, and the greymantle examples where they exist."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            hut = os.path.join(d, 'hut.mason')
+            with open(hut, 'w') as f:
+                f.write(HUT)
+            self._fresh([hut] + [p for p in FILES if os.path.exists(p)])
+
+    def _fresh(self, paths):
+        for path in paths:
+            out = set()
+            for seed in ('0', '1', '12345'):
+                env = dict(os.environ, PYTHONHASHSEED=seed)
+                p = subprocess.run([sys.executable, '-c', SCRIPT.format(repo=REPO, path=path)],
+                                   env=env, capture_output=True, text=True, check=True)
+                out.add(p.stdout.strip())
+            self.assertEqual(len(out), 1, f'{path}: {out}')
+
+
+if __name__ == '__main__':
+    unittest.main()
