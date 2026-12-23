@@ -92,7 +92,7 @@ Derek wants the castle wall, this bridge and the paths to read as one design,
 the bridge taking its style from the wall. So on the world grid the bridge
 carries **the castle wall's parapet**, the curtain's wall-rail proposal (PR 129:
 a continuous stone-brick wall rail, block posts on the 5s, lantern posts on the
-0s, buttresses under the lantern posts, no diorite slabs). The coordinate is the
+0s, buttresses under the lantern posts and joined to them, no diorite slabs). The coordinate is the
 in-game one along the bridge (world X or world Z, whichever the bridge runs
 along), so paths started anywhere line up. Grid mode is opt-in and works with
 the fence parapet only (the chosen one); with it off, every build is the
@@ -115,7 +115,7 @@ approved one block for block.
   |---|---|---|
   | Rail | every other column | `stone_brick_wall` at walk (top at walk + 1) |
   | Block post | world x ending in 5 (`BLOCK_POST_GRID` = 5) | stone bricks (weathered mix) at walk, bottom `stone_brick_slab` at walk + 1 (top at walk + 1.5: half a block above the rail) |
-  | Lantern post | world x ending in 0 (`POST_GRID` = 10) | stone bricks at walk, walk + 1, walk + 2 (2 above the rail top), `stone_brick_wall` at walk + 3, `lantern` at walk + 4 |
+  | Lantern post | world x ending in 0 (`POST_GRID` = 10) | stone bricks (weathered mix) at walk (the block post's body, no slab), `stone_brick_wall` at walk + 1 and walk + 2, `lantern` at walk + 3 (level with the bank-end posts' lanterns) |
   | Bank-end post (as approved) | the bank ends | `cobblestone` at walk, `stone_brick_wall` at walk + 1, `polished_diorite` at walk + 2, `lantern` at walk + 3 |
 
   The deck's edge under the parapet is as approved: a stone-brick face row at
@@ -132,7 +132,8 @@ approved one block for block.
   step, the higher neighbour's level, a stone-brick block under it); where a
   slab step has no post the rail just steps up on a stone-brick block.
 - **Buttresses** (`LANTERN_CORBEL`, off): the wall puts a buttress under each
-  lantern post. On the bridge the nearest match is an upside-down stone-brick
+  lantern post, joined to it (the corbel stair under the post a full stone
+  brick, so buttress and post are one column); the bridge has no analogue. On the bridge the nearest match is an upside-down stone-brick
   stair corbel under the cornice below each lantern post (outer faces); it was
   tried and left off: the cornice is already a continuous corbel course, the
   extra stair reads as a stray step, and the lantern posts fall at different
@@ -140,9 +141,9 @@ approved one block for block.
   they don't make a rhythm with the arches the way the wall's buttresses do.
   The toggle is kept and tested.
 - **Bank-end posts**: unchanged (cobblestone, stone-brick wall, polished diorite,
-  lantern), both lit, pending Derek. They are not the wall's lantern-post stack:
-  their lantern stands one block lower (walk + 3 against walk + 4) on a
-  cobblestone foot with a polished diorite head. With the west one on 100 the
+  lantern), both lit, pending Derek. They are not the wall's lantern-post stack
+  (a cobblestone foot and a polished diorite head), but their lanterns stand
+  level with the lantern posts' (walk + 3). With the west one on 100 the
   east one lands on 123 (short span, 24 long) or 163 (long span, 64 long), not
   on the grid. Pending Derek: extending the deck one block onto each bank would
   put the ends on 100 and 125 (short) or 100 and 165 (long); `GRID_END_EXTEND`
@@ -178,7 +179,7 @@ with their renders: the rail and posts now follow the wall's stone brick.
 | BLOCK_POST_GRID (grid mode: block posts on the other multiples of) | 5 | USER via the wall (PR 129): block posts on the 5s |
 | LIGHT_GRID (grid mode: lanterns on posts divisible by) | 10 (the lantern posts) | user (Derek) |
 | BLOCK_POST_BODY, BLOCK_POST_CAP (block post: stone bricks from the walk, then a bottom slab) | 1, stone-brick slab | USER via the wall (PR 129) |
-| LANTERN_POST_BODY, LANTERN_POST_TOP (lantern post: stone bricks from the walk, then a wall, then the lantern) | 3, stone-brick wall | USER via the wall (PR 129) |
+| LANTERN_POST_BODY, LANTERN_POST_TOP, LANTERN_POST_TOP_N (lantern post: stone bricks from the walk, then walls, then the lantern) | 1, stone-brick wall, 2 | USER via the wall (PR 129) |
 | LANTERN_CORBEL (stair corbel under the cornice below each lantern post) | False | ESTIMATE (tried, left off) |
 | GRID_WEST_X (grid mode: example world x of the west bank-end post) | 100 | ESTIMATE |
 | GRID_END_EXTEND (deck extended onto each bank) | 0 (only 0 is built) | pending Derek |
@@ -215,5 +216,6 @@ gold dashed lines on the 0s where the lantern posts stand and blue ones on the
 and vs_wall (front elevation of the short span with a run of the wall's
 proposed parapet above it on the same x: a stand-in built in the scene from the
 wall's block stacks, the buttressed curtain with the corbelled parapet, walk at
-g + 6). Tests:
+g + 6, each buttress joined to its lantern post by a full stone brick where the
+corbel stair was). Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py`.

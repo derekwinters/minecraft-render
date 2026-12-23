@@ -9,10 +9,12 @@ lantern post exactly on every world x ending in 0 and a block post exactly on
 every one ending in 5 between the bank-end posts, the stone-brick wall rail
 everywhere else with nothing above it; each post is the wall's stack
 measured from the rail level (block post: stone bricks, a bottom stone-brick
-slab; lantern post: 3 stone bricks, a stone-brick wall, a lantern); no
+slab; lantern post: a stone brick, two stone-brick walls, a lantern, the
+lantern level with the bank-end posts'); no
 diorite in the parapet rows but the bank-end posts' heads; every block
 outside the parapet rows is the grid-off build moved by the offset (plus
-the LANTERN_CORBEL corbels when that is on).
+the LANTERN_CORBEL corbels when that is on). The vs_wall sheet's stand-in
+wall has the wall's lantern post and buttresses joined to it.
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py
 """
@@ -176,7 +178,7 @@ class WallParapetOnGrid(unittest.TestCase):
 
     def test_constants(self):
         self.assertEqual((K.POST_GRID, K.BLOCK_POST_GRID, K.LIGHT_GRID), (10, 5, 10))
-        self.assertEqual((K.BLOCK_POST_BODY, K.LANTERN_POST_BODY), (1, 3))
+        self.assertEqual((K.BLOCK_POST_BODY, K.LANTERN_POST_BODY, K.LANTERN_POST_TOP_N), (1, 1, 2))
         self.assertEqual(K.PALETTE[K.BLOCK_POST_CAP], 'stone_brick_slab')
         self.assertEqual(K.PALETTE[K.LANTERN_POST_TOP], 'stone_brick_wall')
         self.assertEqual(K.PALETTE['rail'], 'stone_brick_wall')
@@ -222,12 +224,14 @@ class WallParapetOnGrid(unittest.TestCase):
                     self.assertEqual(col(1).name, 'stone_brick_slab')
                     self.assertEqual(col(1).props.get('type', col(1).props.get('half')), 'bottom')
                     self.assertIsNone(col(2))
-                else:                                    # lantern post: 3 bricks, wall, lantern
-                    for k in range(3):
-                        self.assertIn(col(k).name, BRICKS)
-                    self.assertEqual(col(3).name, 'stone_brick_wall')
-                    self.assertEqual(col(4).name, 'lantern')
-                    self.assertIsNone(col(5))
+                else:                                    # lantern post: brick, 2 walls, lantern
+                    self.assertIn(col(0).name, BRICKS)
+                    self.assertEqual(col(1).name, 'stone_brick_wall')
+                    self.assertEqual(col(2).name, 'stone_brick_wall')
+                    self.assertEqual(col(3).name, 'lantern')
+                    self.assertIsNone(col(4))
+                    if not info['stepped']:              # level with the bank-end lanterns
+                        self.assertEqual(y + 3, walk[xa] + K.END_POST_H)
                 self.assertIn(w.blocks[(wx, walk[x] - 1, z)].name, BRICKS)   # deck face row
         lanterns = sorted((x, z) for (x, y, z), b in w.blocks.items() if b.name == 'lantern')
         lit = [wx for _, wx, l in info['grid_posts'] if l]
@@ -278,6 +282,36 @@ class WallParapetOnGrid(unittest.TestCase):
                                              ('stone_brick_stairs', 'top'))
         finally:
             K.LANTERN_CORBEL = old
+
+
+
+class WallStandIn(unittest.TestCase):
+    def test_lantern_post_and_joined_buttress(self):
+        """The vs_wall stand-in follows the wall: lantern post stone bricks at
+        walk and walk + 1, walls at walk + 2 and walk + 3, lantern at walk + 4;
+        block posts unchanged; under each lantern post a full stone brick at the
+        corbel row (walk - 1) joining the solid buttress below; stairs elsewhere."""
+        import arch_bridge_grid as G
+        w = K.World()
+        x0, x1 = G.WALL_X
+        g = 0
+        walk = G.wall_standin(w, x0, x1, g)
+        name = lambda x, y, z: getattr(w.get(x, y, z), 'name', None)   # noqa: E731
+        lit = [x for x in range(x0 + 1, x1) if x % 10 == 0]
+        self.assertEqual(lit, [110, 120])
+        for x in lit:
+            for y in (walk, walk + 1):
+                self.assertIn(name(x, y, -1), BRICKS)
+            self.assertEqual([name(x, walk + k, -1) for k in (2, 3, 4, 5)],
+                             ['stone_brick_wall', 'stone_brick_wall', 'lantern', None])
+            for y in range(g + 1, walk):                 # one continuous column to the post
+                self.assertIn(name(x, y, -1), BRICKS, (x, y))
+        for x in (105, 115):
+            self.assertIn(name(x, walk + 1, -1), BRICKS)
+            self.assertEqual(name(x, walk + 2, -1), 'stone_brick_slab')
+        for x in range(x0, x1 + 1):
+            if x not in lit:
+                self.assertEqual(name(x, walk - 1, -1), 'stone_brick_stairs', x)
 
 
 if __name__ == '__main__':
