@@ -47,7 +47,7 @@ folder:
   cutwaters.
 - **Lights**: a lantern on each of the four bank-end posts (cobblestone,
   stone-brick wall, polished diorite), nowhere else; on the world grid also on
-  the fence posts whose world x ends in 0 (see *World grid placement*).
+  the lantern posts on world x ending in 0 (see *World grid placement*).
 
 ## Switches (`build(openings, arch=, parapet=, stepped=, dry=)`)
 
@@ -65,7 +65,7 @@ is high.
 
 | Parapet (`PARAPET`) | Blocks |
 |---|---|
-| `fence` (default, chosen) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier (on the world grid: a post with a lantern only on every world x ending in 0, see below) |
+| `fence` (default, chosen) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier (on the world grid: the castle wall's block posts on the 5s and lantern posts on the 0s, see below) |
 | `posts` | stone-brick posts with diorite slab caps every 3 columns, 2-wide gaps between |
 | `solid` | a plain stone-brick wall 1 high with polished diorite slab coping |
 
@@ -88,82 +88,69 @@ is high.
 
 ## World grid placement (`build(..., grid=True, west_x=100)`)
 
-Derek's rule for placing bridges and paths in game: **fence posts on the bridge
-surface stand only on world coordinates ending in 0 (`POST_GRID` = 10), each
-with a lantern (`LIGHT_GRID` = 10); nothing but the rail on the 5s.** The
-coordinate is the in-game one along the bridge (world X or world Z, whichever
-the bridge runs along), so paths started anywhere line up. Grid mode is opt-in
-and works with the fence parapet only (the chosen one); with it off, every
-build is the approved one block for block.
+Derek wants the castle wall, this bridge and the paths to read as one design,
+the bridge taking its style from the wall. So on the world grid the bridge
+carries **the castle wall's parapet**, the curtain's wall-rail proposal (PR 129:
+a continuous stone-brick wall rail, block posts on the 5s, lantern posts on the
+0s, buttresses under the lantern posts, no diorite slabs). The coordinate is the
+in-game one along the bridge (world X or world Z, whichever the bridge runs
+along), so paths started anywhere line up. Grid mode is opt-in and works with
+the fence parapet only (the chosen one); with it off, every build is the
+approved one block for block.
 
 - **Placement**: `grid_origin(openings, arch, west_x)` gives the offset that puts
   the west bank-end post on world x = `west_x` (a multiple of 10, i.e. on a 0;
   100 in the renders, `GRID_WEST_X`). `build(..., grid=True, west_x=...)`
   returns the World in world x; `info` keeps the bridge's local x and gives the
   offset as `info['ox']` (world x = local x + ox) and the posts as
-  `info['grid_posts']`, `(local x, world x, lit)` (every grid post is lit).
-- **Posts**: a post on both faces at every column strictly between the bank-end
-  posts whose world x ends in 0, and none anywhere else (no post on the 5s).
-  These replace the approved fence's post every 4 columns, the posts over the
-  pier middles and the posts beside the slab steps. Short span with the west
-  post on 100: posts on 110 and 120 (approved: 104, 108, 112, 116, 120). Long
-  span: 110, 120, 130, 140, 150, 160 (approved: every 4 from 104 to 160 plus
-  115, 126, 137 and 148 over the piers).
-- **Post style** (`LIT_POST`, one of `LIT_POSTS`): a body at rail level, a top
-  piece above it, and the lantern standing on the top piece (in game a lantern
-  stands on a wall post). Pending Derek's pick; `build(..., lit_post=...)`
-  overrides it per build and an unknown name raises `ValueError`.
+  `info['grid_posts']`, `(local x, world x, lit)` (lit: a lantern post).
+- **Matching the wall**: the bridge's rail stays one stone-brick wall at the
+  walking level (top 1 above the walk). The wall's rail stands on its parapet
+  row, one block above the walk; on the bridge that row is the deck's
+  stone-brick face row (y = walk - 1), so above it every post is the wall's
+  stack block for block. Heights below count from the walking level y = walk
+  (the rail block).
 
-  | `LIT_POST` | Body (rail level) | Top piece |
+  | Piece | Where (both faces) | Blocks, bottom to top |
   |---|---|---|
-  | `'stone'` (default) | stone bricks (the weathered mix) | stone-brick wall |
-  | `'stone_diorite_top'` | stone bricks (the weathered mix) | diorite wall |
-  | `'diorite_wall'` | diorite wall | diorite wall (a thin 2-high diorite post) |
-  | `'diorite_block'` | polished diorite | diorite wall |
+  | Rail | every other column | `stone_brick_wall` at walk (top at walk + 1) |
+  | Block post | world x ending in 5 (`BLOCK_POST_GRID` = 5) | stone bricks (weathered mix) at walk, bottom `stone_brick_slab` at walk + 1 (top at walk + 1.5: half a block above the rail) |
+  | Lantern post | world x ending in 0 (`POST_GRID` = 10) | stone bricks at walk, walk + 1, walk + 2 (2 above the rail top), `stone_brick_wall` at walk + 3, `lantern` at walk + 4 |
+  | Bank-end post (as approved) | the bank ends | `cobblestone` at walk, `stone_brick_wall` at walk + 1, `polished_diorite` at walk + 2, `lantern` at walk + 3 |
 
-- **Rail**: the stone-brick wall railing between posts, as approved, including on
-  every x ending in 5. On the stepped deck, where a slab step has no post the
-  rail just steps: it rises one block on a stone-brick block over the step cell
-  (the approved wall-under logic).
+  The deck's edge under the parapet is as approved: a stone-brick face row at
+  walk - 1 on z = 0 and z = 4 (the posts' footing, as the wall's parapet row),
+  a cornice of upside-down stone-brick stairs at walk - 1 projecting on z = -1
+  and z = 5, polished andesite kerbs at walk - 1 on z = 1 and 3 and stone-brick
+  paving on z = 2.
+- **Posts**: short span with the west post on 100: block posts on 105 and 115,
+  lantern posts on 110 and 120. Long span: block posts on 105, 115, ..., 155,
+  lantern posts on 110, 120, ..., 160. These replace the approved fence's post
+  every 4 columns, the posts over the pier middles and the posts beside the
+  slab steps. No diorite in the parapet rows except the bank-end posts' heads.
+- **Stepped deck**: posts stand on the rail level of their column (beside a slab
+  step, the higher neighbour's level, a stone-brick block under it); where a
+  slab step has no post the rail just steps up on a stone-brick block.
+- **Buttresses** (`LANTERN_CORBEL`, off): the wall puts a buttress under each
+  lantern post. On the bridge the nearest match is an upside-down stone-brick
+  stair corbel under the cornice below each lantern post (outer faces); it was
+  tried and left off: the cornice is already a continuous corbel course, the
+  extra stair reads as a stray step, and the lantern posts fall at different
+  places over the arches (on a ring's haunch, over a pier, on an abutment), so
+  they don't make a rhythm with the arches the way the wall's buttresses do.
+  The toggle is kept and tested.
 - **Bank-end posts**: unchanged (cobblestone, stone-brick wall, polished diorite,
-  lantern), both lit. With the west one on 100 the east one lands on 123 (short
-  span, 24 long) or 163 (long span, 64 long), not on the grid. Pending Derek:
-  extending the deck one block onto each bank would put the ends on 100 and 125
-  (short) or 100 and 165 (long); `GRID_END_EXTEND` (0) is kept for it and the
-  builder refuses other values until that is decided.
+  lantern), both lit, pending Derek. They are not the wall's lantern-post stack:
+  their lantern stands one block lower (walk + 3 against walk + 4) on a
+  cobblestone foot with a polished diorite head. With the west one on 100 the
+  east one lands on 123 (short span, 24 long) or 163 (long span, 64 long), not
+  on the grid. Pending Derek: extending the deck one block onto each bank would
+  put the ends on 100 and 125 (short) or 100 and 165 (long); `GRID_END_EXTEND`
+  (0) is kept for it and the builder refuses other values until that is decided.
 
-### Fence material (`build(..., grid=True, fence_material=...)`)
-
-Derek: "Can we try different materials for the fences? Keep the fence and post
-materials the same. Try deepslate variants, diorite, etc." `FENCE_MATERIAL`
-(default `'stone_brick'`, pending Derek's pick) names one of `FENCE_MATERIALS`;
-`build(..., fence_material=...)` overrides it per build and an unknown name
-raises `ValueError`. Any material but the default is built on the grid only
-(`grid=True`, otherwise `ValueError`):
-
-- **Rail**: that wall block everywhere between the posts (the 5s included).
-- **Grid posts** (the 0s): `FENCE_POST_H` (2) blocks of the same wall, the lower
-  one at rail level, lantern on top; no full block (Derek dislikes blocks on the
-  posts). `lit_post` is unused.
-- **Bank-end posts**: as approved (cobblestone, stone-brick wall, polished
-  diorite, lantern).
-
-The default `'stone_brick'` keeps the approved stone-brick rail and the
-`LIT_POST` posts; with the grid off every build is unchanged.
-
-| `FENCE_MATERIAL` | Wall block |
-|---|---|
-| `'stone_brick'` (default, current) | `stone_brick_wall` |
-| `'deepslate_brick'` | `deepslate_brick_wall` |
-| `'polished_deepslate'` | `polished_deepslate_wall` |
-| `'cobbled_deepslate'` | `cobbled_deepslate_wall` |
-| `'deepslate_tile'` | `deepslate_tile_wall` |
-| `'diorite'` | `diorite_wall` |
-| `'tuff_brick'` | `tuff_brick_wall` |
-| `'polished_blackstone_brick'` | `polished_blackstone_brick_wall` |
-| `'andesite'` | `andesite_wall` |
-
-Renders: `arch_bridge_grid.py` (see *Renders*).
+Earlier options for the grid posts (four `LIT_POSTS` styles with diorite tops,
+and nine `FENCE_MATERIALS` for rail and posts in one wall block) are removed
+with their renders: the rail and posts now follow the wall's stone brick.
 
 ## Supports
 
@@ -187,13 +174,12 @@ Renders: `arch_bridge_grid.py` (see *Renders*).
 | DECK_W, WALK_W | 5, 3 | ESTIMATE, COUNT |
 | END_POST_H | 3 | ESTIMATE |
 | FENCE_POST_EVERY, POSTS_EVERY | 4, 3 | ESTIMATE |
-| POST_GRID (grid mode: fence posts only on world x divisible by) | 10 (none on the 5s) | user (Derek) |
-| LIGHT_GRID (grid mode: lanterns on posts divisible by) | 10 (every grid post) | user (Derek) |
-| LIT_POSTS (grid mode: post styles, body + top piece) | stone, stone_diorite_top, diorite_wall, diorite_block | user (Derek) |
-| LIT_POST (grid mode: the post style built) | 'stone' | ESTIMATE (pending Derek's pick) |
-| FENCE_MATERIALS (grid mode: rail and post wall block per name) | see *Fence material* | user (Derek: one material, deepslate variants, diorite, etc.) |
-| FENCE_MATERIAL (the fence material built) | 'stone_brick' | ESTIMATE (pending Derek's pick) |
-| FENCE_POST_H (grid post height in a non-default fence material, walls) | 2 | user (Derek: no block on the posts) |
+| POST_GRID (grid mode: lantern posts on world x divisible by) | 10 | USER via the wall (PR 129): lantern posts on the 0s |
+| BLOCK_POST_GRID (grid mode: block posts on the other multiples of) | 5 | USER via the wall (PR 129): block posts on the 5s |
+| LIGHT_GRID (grid mode: lanterns on posts divisible by) | 10 (the lantern posts) | user (Derek) |
+| BLOCK_POST_BODY, BLOCK_POST_CAP (block post: stone bricks from the walk, then a bottom slab) | 1, stone-brick slab | USER via the wall (PR 129) |
+| LANTERN_POST_BODY, LANTERN_POST_TOP (lantern post: stone bricks from the walk, then a wall, then the lantern) | 3, stone-brick wall | USER via the wall (PR 129) |
+| LANTERN_CORBEL (stair corbel under the cornice below each lantern post) | False | ESTIMATE (tried, left off) |
 | GRID_WEST_X (grid mode: example world x of the west bank-end post) | 100 | ESTIMATE |
 | GRID_END_EXTEND (deck extended onto each bank) | 0 (only 0 is built) | pending Derek |
 | PIER_T, BATTER | 3, 1 | ESTIMATE |
@@ -222,12 +208,12 @@ long_pointed_stepped_iso, short_pointed_iso, short_stepped_iso, short_land.
 
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_grid.py`
 writes `out/arch_bridge_grid_*.png`, the chosen design on the world grid with the
-west bank-end post on x = 100: short_iso and long_iso (flat decks), short_front
-(front elevation with in-game X and Y rulers, gold dashed lines on the 0s where
-the posts stand and faint grey ones on the 5s, rail only), long_stepped_iso (the
-rail stepping between posts) and lit_posts (close-ups of the post on x = 110 in
-the four `LIT_POSTS` styles, 2x2), fence_materials (the same close-up in each
-of the nine `FENCE_MATERIALS`, 2 across, the current stone brick first) and
-fence_deepslate_iso (the whole short span with a deepslate-brick rail and
-posts). Tests:
+castle wall's parapet and the west bank-end post on x = 100: short_iso and
+long_iso (flat decks), short_front (front elevation with in-game X and Y rulers,
+gold dashed lines on the 0s where the lantern posts stand and blue ones on the
+5s, the block posts), long_stepped_iso (rail and posts stepping with the deck)
+and vs_wall (front elevation of the short span with a run of the wall's
+proposed parapet above it on the same x: a stand-in built in the scene from the
+wall's block stacks, the buttressed curtain with the corbelled parapet, walk at
+g + 6). Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py`.
