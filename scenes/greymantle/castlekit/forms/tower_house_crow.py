@@ -25,6 +25,13 @@ stair_tread, stair_newel, rail, timber_fence); walls, windows, floors and
 roof are untouched. The result's `stair` gives the path in the ward frame
 for interiors.check_stair.
 
+Optional `ground_floor` measurement (false: none, the ground storey walks
+on whatever is under the tower, in the ward the plot's pad): true gives the
+ground storey a 2-thick floor of its own over the whole interior, its top at
+the walking level (rows g - 2 in role ground_floor_base and g - 1 in role
+ground_floor, INTERIORS.md "Floors": stone under smooth stone). Nothing
+else moves: the door, the stair's foot and the walking level stay.
+
 Frame: the plot's own (x, z from the plot's -x / -z corner), y 0 = the
 walking level; the tower's corner sits at `offset`."""
 from .. import parts as P
@@ -53,6 +60,9 @@ def build(c, m, p):
     P.shell(c, x0, x1, z0, z1, g, top, 'wall')
     for k in range(1, n + 1):                              # 2-thick floor slabs
         P.floor_slabs(c, x0, x1, z0, z1, p.slab_rows(k), 'floor')
+    if m.get('ground_floor'):                              # the ground storey's own floor
+        P.floor_slabs(c, x0, x1, z0, z1, [g - 2], 'ground_floor_base')
+        P.floor_slabs(c, x0, x1, z0, z1, [g - 1], 'ground_floor')
     P.band(c, x0, x1, z0, z1, g, 'base')
     for i, x in enumerate((x0, x1)):                       # quoins, long / short
         for j, z in enumerate((z0, z1)):

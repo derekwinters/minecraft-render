@@ -55,8 +55,9 @@ class TestLayers(unittest.TestCase):
         self._identical('ring', 8132, 5900, 1112, 257, 610, 18355)
 
     def test_tower_houses_identical_to_kit(self):
-        # tall: kit.tower_house(TALL) plus the landing stair (check_identity.kit_tall)
-        self._identical('tower_house', 1706, 20061, 1144, 1145)
+        # tall: kit.tower_house(TALL) plus the landing stair and the ground floor
+        # (check_identity.kit_tall): 1706 + 2 x 48 interior cells
+        self._identical('tower_house', 1802, 20061, 1144, 1145)
 
     def test_tall_tower_house_stair(self):
         """The tall tower house's switchback stair, as built in the ward (pads under it):
@@ -65,16 +66,29 @@ class TestLayers(unittest.TestCase):
         treads up +x, a flat half-landing and 3 treads up -x (the top one set in the next
         floor, flush with it), and the stair changes direction only on flat landings, never
         on a tread (interiors.check_stair with flat_turns); and nothing outside the stair,
-        its opening and rails differs from the shell without it. The short tower house has no stair."""
+        its opening and rails differs from the shell without it. The ground floor (Derek: "The
+        bottom level needs a floor.") is 2 solid in every interior cell, stone under smooth
+        stone, with no opening, and replaces the plot's pad inside the walls. The short tower
+        house has neither."""
         import interiors as I
         from castlekit import parts as P
         from check_identity import spec_alone
         w, own, infos, _ = Ward('v10_ward').build(ids=['tall'], pads=True)
         st = infos['tall']['stair']
         path = st['path']
-        lines = I.check_stair(w, path, st['floors'], st['floors'][1:], st['interior'],
+        lines = I.check_stair(w, path, st['floors'], st['floors'], st['interior'],
                               st['solid'], 'tall tower house in the ward', flat_turns=True)
         self.assertEqual(lines[-1], 'RESULT: PASS')
+        g = st['floors'][0]                                         # the ground floor: no opening
+        self.assertEqual(len(st['interior']), 48)
+        for x, z in st['interior']:
+            self.assertEqual((w.get(x, g - 2, z).name, w.get(x, g - 1, z).name),
+                             ('stone', 'smooth_stone'), (x, z))
+            self.assertIn((x, g - 1, z), own['tall'])
+            self.assertIn((x, g - 2, z), own['tall'])
+        # the check skips the 3 turret inner-corner columns (solid), all checked above
+        self.assertIn(f'slab under walk g+0 (rows {g - 2},{g - 1}): 45 cells 2 solid; '
+                      'stair opening 0 cells', '\n'.join(lines))
         self.assertIn('Turn check: 16 changes of direction, all on flat landings', lines[1])
         self.assertEqual(len(path), 42)                             # 4 laps of 10 + start + garret landing
         self.assertEqual(st['floors'], [9, 15, 21, 27, 33])         # ground .. garret walking y
@@ -127,7 +141,13 @@ class TestLayers(unittest.TestCase):
                          {'polished_andesite', 'polished_andesite_stairs', 'stone_brick_wall',
                           'spruce_fence'})
         short = spec_alone('short_tower_house', (0, 0, 0))
-        self.assertFalse([b for b in short.blocks.values() if b.name == 'polished_andesite_stairs'])
+        self.assertFalse([b for b in short.blocks.values()
+                          if b.name in ('polished_andesite_stairs', 'smooth_stone')])
+        self.assertFalse([p for p in short.blocks if p[1] < 0])     # no ground floor
+        bare = spec_alone('tall_tower_house', (0, 0, 0), ground_floor=False)
+        self.assertEqual({p for p in set(on.blocks) - set(bare.blocks)},
+                         {(x0 + 1 + ix, y, z0 + 1 + iz) for ix in range(6) for iz in range(8)
+                          for y in (-2, -1)})
 
     def test_hall_identical_to_kit(self):
         self._identical('hall', 866)
@@ -139,7 +159,7 @@ class TestLayers(unittest.TestCase):
         self._identical('plots', 280, 27, 30, 26)
 
     def test_ward_identical_to_vision(self):
-        self._identical('ward', 1706, 789, 1995, 548, 2178, 280, 68, 25029)   # less the open plots the armory and the lava house replace
+        self._identical('ward', 1802, 789, 1995, 548, 2178, 280, 68, 25029)   # less the open plots the armory and the lava house replace
 
     def test_module_export_unchanged(self):
         import contextlib

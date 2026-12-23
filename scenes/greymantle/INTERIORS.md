@@ -58,6 +58,13 @@ drives `parts.landing_stair` in `castlekit/parts.py` (`landing_stair_path`,
 `cut_stair` / `stair_rails`). The stair goes into the shell as built: the
 floors keep the shell's stone bricks, the shell has no chimney breast inside
 (only the stack over the garret), and rails go only into empty cells.
+The ground storey has its own floor (Derek: "The bottom level needs a
+floor."): the `ground_floor` measurement, 2 thick over the whole 6 x 8
+interior with its top at the walking level (rows g - 2 stone, role
+`ground_floor_base`, and g - 1 smooth stone, role `ground_floor`, as the
+Floors table gives the ground floor), in place of the plot's grass pad
+inside the walls. The walking level, door and stair foot do not move; the
+stair starts on it with no opening.
 Renders and the check: `tall_tower_house_stair.py`
 (`out/tall_tower_house_*.png`); test: `test_castlekit.py`
 `test_tall_tower_house_stair`.
@@ -98,7 +105,10 @@ Renders and the check: `tall_tower_house_stair.py`
   landing, every landing opens onto its floor, every floor 2 thick outside
   the opening, and wherever the walking direction changes the cell is a
   landing (never a tread), level with the cell before it, on a solid full
-  block; every tread faces the way it is walked. RESULT: PASS, 42 cells, 24
+  block; every tread faces the way it is walked. The ground floor is checked
+  as a slab too: 2 solid in every interior cell, no opening (45 cells; the
+  3 turret inner-corner columns are skipped as solid, and the test checks
+  all 48 are stone under smooth stone). RESULT: PASS, 42 cells, 24
   treads, 16 changes of direction, all on flat landings.
 
 ## Newel stair

@@ -63,9 +63,11 @@
     "vault_stairs": "polished_diorite_stairs",
     "vault_button": "stone_button",
     "stair_newel": "polished_andesite",
-    "stair_tread": "polished_andesite_stairs"
+    "stair_tread": "polished_andesite_stairs",
+    "ground_floor": "smooth_stone",
+    "ground_floor_base": "stone"
   },
-  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door; stair_newel / stair_tread: the tower house stair's post (a newel stair) or flat landing blocks (a landing stair) and its treads, polished andesite so the stair reads apart from the stone-brick walls in plans (interiors.py MAT, ESTIMATE)",
+  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door; stair_newel / stair_tread: the tower house stair's post (a newel stair) or flat landing blocks (a landing stair) and its treads, polished andesite so the stair reads apart from the stone-brick walls in plans (interiors.py MAT, ESTIMATE); ground_floor / ground_floor_base: the walking finish and the lower layer of a building's own ground floor (the tower house's ground_floor measurement), smooth stone over stone (INTERIORS.md Floors, ESTIMATE)",
 
   "accent_families": {
     "diorite": {"full": "polished_diorite", "stairs": "polished_diorite_stairs",
@@ -195,7 +197,8 @@
           "crown_rows": {"value": 2, "source": "agreed", "note": "crown = top 2 wall rows = the garret floor slab"},
           "quoin_rows": {"value": 3, "source": "ESTIMATE", "note": "rows per quoin stone: half a storey"},
           "chimney_w": {"value": 2, "source": "agreed", "note": "stack 1 x 2 over the breast in the +x wall"},
-          "stair": {"value": null, "source": "CODE", "note": "stair between the floors, or null for none, in interior cells (ix, iz from the front-left inside corner): {cycle, start} a landing stair (parts.landing_stair: straight flights, every turn on a flat landing), {cycle, newel, start, landings} a newel stair (parts.newel_stair); buildings/tall_tower_house.json sets a landing stair"}
+          "stair": {"value": null, "source": "CODE", "note": "stair between the floors, or null for none, in interior cells (ix, iz from the front-left inside corner): {cycle, start} a landing stair (parts.landing_stair: straight flights, every turn on a flat landing), {cycle, newel, start, landings} a newel stair (parts.newel_stair); buildings/tall_tower_house.json sets a landing stair"},
+          "ground_floor": {"value": false, "source": "CODE", "note": "true: a 2-thick ground floor inside the walls, its top at the walking level (rows -2 ground_floor_base, -1 ground_floor), in place of the plot's pad; false: none (the short tower house); buildings/tall_tower_house.json sets it"}
         }
       }
     },

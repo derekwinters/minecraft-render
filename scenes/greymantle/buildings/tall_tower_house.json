@@ -2,7 +2,7 @@
   "_about": [
     "The v10 ward's tall tower house (kit.tower_house with kit.TALL) on plot (2, 2).",
     "Values left out come from the style's crow_stepped defaults (= kit.TALL).",
-    "The landing stair (stair) is the one addition to kit.TALL's shell: check_identity.py compares against kit.tower_house(TALL) with check_identity.TALL_STAIR (the same switchback) added."
+    "The landing stair (stair) and the ground floor (ground_floor) are the two additions to kit.TALL's shell: check_identity.py compares against kit.tower_house(TALL) with check_identity.TALL_STAIR (the same switchback) and TALL_GROUND_FLOOR (the same floor) added."
   ],
   "type": "tower_house",
   "title": "Tall tower house",
@@ -13,6 +13,11 @@
     "note": "vision.py CW['tall']"
   },
   "measurements": {
+    "ground_floor": {
+      "value": true,
+      "source": "USER",
+      "note": "Derek (Dec 2026): \"The bottom level needs a floor.\" A 2-thick floor over the whole 6 x 8 interior, its top at the existing walking level (rows -2 stone, -1 smooth stone: INTERIORS.md Floors, materials ESTIMATE), in place of the plot's grass pad inside the walls; the door, the stair foot and the walking level stay"
+    },
     "door": {
       "value": "-z",
       "source": "CODE",

@@ -8,7 +8,9 @@ Dec 2026): a 2 x 5 switchback along the south (back) wall, one lap per storey. F
 floor landing at the west end, 3 treads up east along the inner lane, a 2-cell half-landing
 across the east end at floor +3, 3 treads back west along the south wall, the third set in
 the next floor's top slab row, flush with it, then the floor landing turns into the next
-flight (Derek: "3 stairs up one direction, three stairs up the other").
+flight (Derek: "3 stairs up one direction, three stairs up the other"). The ground storey
+has its own 2-block floor, smooth stone on stone, top at the walking level (Derek: "The
+bottom level needs a floor."; the `ground_floor` measurement).
 
     python -m blockrender scenes/greymantle/tall_tower_house_stair.py
 
@@ -20,7 +22,8 @@ Writes out/tall_tower_house_<view>.png:
     section_front       1-block slice through the south wall lane, looking north: the
                         flight back west, its top tread set in the floor
     section_side        slice through the east end (treads and half-landings), looking east
-    plan_<k>_<floor>    one plan per floor (ground, storeys 1..3, garret)
+    plan_<k>_<floor>    one plan per floor (ground, storeys 1..3, garret); the ground plan
+                        shows the ground floor's smooth stone
     plans               the plans side by side
 and runs the stair check (interiors.check_stair with the flat-turn check) on the module as
 built in the ward.
@@ -59,7 +62,9 @@ SHEET_GAP = 30              # ESTIMATE (view only): plan sheet gaps, px
 LABEL_SIZE = 22             # ESTIMATE (view only): label font px
 FLOOR_NAMES = ('Ground floor', 'Storey 1', 'Storey 2', 'Storey 3', 'Garret')   # CODE: 4 storeys + garret
 NOTE = ('Shell unchanged (kit TALL, 8 x 10, 24-row walls, 2-block floors). Stair: 2 x 5 '
-        'switchback, turns only on flat landings (ESTIMATE).')
+        'switchback, turns only on flat landings (ESTIMATE). Ground floor: smooth stone on '
+        'stone, 2 thick.')
+GROUND_FLOOR = 'Ground floor: smooth stone on stone, 2 thick'   # CODE: style roles ground_floor(_base)
 
 
 def build():
@@ -173,6 +178,7 @@ def cutaway(w, f, wd, st):
           'right'),
         L('Top tread, flush with the garret floor', f.c(f.steps(n - 1)[-1][0], f.floors[-1] - .5),
           'right'),
+        L(GROUND_FLOOR, (f.x0 + 4.5, f.floors[0] - 1, zk), 'left'),
     ]
     render(H.world(lift_west_roof(w, f)), iso('front-right', pitch=CUT_PITCH),
            f'{OUT}_cutaway.png', clip=H.clip(clip), labels=labels, style=st, scale=CUT_SCALE,
@@ -194,6 +200,7 @@ def cutaway_stair(w, f, wd, st):
     labels += [
         L('Top landing in the garret', f.c(f.landing(len(f.floors) - 1)[0], f.floors[-1]),
           'left'),
+        L(GROUND_FLOOR, (f.x0 + 3.5, f.floors[0] - 1, f.z1), 'left'),
     ]
     hole = [c for c in f.cells if c[1] == f.lane_in and
             w.blocks.get((c[0], f.floors[2] - 1, c[1])) is None]
@@ -241,6 +248,8 @@ def section_front(w, f, st):
         labels.append(L('Opening in the floor', (hole[-1][0] + .5, f.floors[3] - 1, zw + .5),
                         'right'))
     labels.append(L('Garret floor = top 2 wall rows', (f.x0 + 1.5, f.top, zw + .5), 'left'))
+    labels.append(L(f'{GROUND_FLOOR} (rows -2, -1)', (f.x0 + 4.5, f.floors[0] - 1, zw + .5),
+                    'right'))
     render(H.world(w), ortho('back'), f'{OUT}_section_front.png', clip={'z': (zw, zw)},
            ruler=True, grid=True, labels=labels, style=st, scale=SECTION_SCALE,
            ruler_vfmt=lambda y: f'{y - f.g:+d}', ruler_vtitle='height above the ground floor',
@@ -307,6 +316,7 @@ def plan_labels(w, f, k, info):
                      f.c(r[-1], F + 1), 'left'))
     if k == 0:
         out.append(L('Front door', (f.x0 + 3.5, F + 1, f.z0 + .5), 'right'))
+        out.append(L(GROUND_FLOOR, (f.x0 + 3.5, F, f.z0 + 4.5), 'right'))
     if last:
         cx = f.x1 - 1
         cz = f.z0 + 1 + 3
@@ -353,7 +363,7 @@ def sheet(paths, title, out):
 
 def check(w, f):
     st = f.st
-    lines = I.check_stair(w, st['path'], st['floors'], st['floors'][1:], st['interior'],
+    lines = I.check_stair(w, st['path'], st['floors'], st['floors'], st['interior'],
                           st['solid'], 'tall tower house in the ward', flat_turns=True)
     print('\n'.join(lines))
 

@@ -92,6 +92,14 @@ X 2678..2679 (Y 93), the half-landings are X 2682, Z -182..-181 at Y 96, 102, 10
 last tread up into the garret is at X 2679, Z -181 (stair block at Y 116, walked at Y 117),
 onto the garret landing at X 2678.
 
+Then Derek: "The bottom level needs a floor." The ground storey had walked on the plot's grass
+pad inside the walls; it now has its own 2-block floor like every other storey, smooth stone
+on stone (INTERIORS.md "Floors"), over the whole 6 x 8 interior, its top at the existing
+walking level, so the door, the stair's foot and every height stay where they were. It is the
+`ground_floor` measurement of `buildings/tall_tower_house.json` (style roles `ground_floor`
+and `ground_floor_base`; off by default, so the short tower house is unchanged). In world
+coordinates it fills X 2677..2682, Z -188..-181, smooth stone at Y 92 and stone at Y 91.
+
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).
 
