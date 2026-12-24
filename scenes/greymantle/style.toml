@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the proposed logging ward 2, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -29,6 +29,27 @@ outputs = [
   { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court with the fountain, stonemason in the east corner" },
   { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the stonemason" },
 ]
+
+# Logging ward 2 (PROPOSAL, Dec 2026): a 3 x 4 plot ward west of ward 1 on the animal
+# farm wall (USER), a grove per tree species, the logging hut, an empty plot for a future
+# species (USER), 2-wide dirt paths, a fence round each plot with open middles, lights
+# on the fences (USER), mini gate B (USER). Code, constants and sources in ward2/.
+[[render]]
+id = "ward2"
+title = "Ward 2: the logging ward (proposal)"
+summary = "A 3 x 4 plot ward west of ward 1 sharing its animal-farm (west) wall: a grove per tree species, the logging hut, one plot kept for a future species, 2-wide dirt paths, a fence round every plot with the middle 4 of each side open, lanterns on the fence posts and mini gate B into ward 1."
+scene = ["ward2/ward2_scene.py"]
+outputs = [
+  { glob = "out/ward2_iso_front.png", caption = "Ward 2 from the north-west: groves, the logging hut, the new west curtain and towers" },
+  { glob = "out/ward2_iso_back.png", caption = "Ward 2 from the south-west" },
+  { glob = "out/ward2_plan.png", caption = "Top view with ward 1's west column (north at the bottom, east on the left), each plot labelled" },
+  { glob = "out/ward2_context.png", caption = "Ward 2 beside the whole of ward 1 (unchanged), joined by mini gate B" },
+  { glob = "out/ward2_grove.png", caption = "The dark oak grove, canopy cut away: plot fence and openings, fence-post lanterns, flush shroomlights, cross walk" },
+  { glob = "out/ward2_fence.png", caption = "A plot fence corner and opening beside the 2-wide dirt path" },
+  { glob = "out/ward2_gate.png", caption = "Mini gate B in ward 1's west curtain, seen from ward 2's path" },
+]
+hero = "ward2_iso_front.png"
+readme = "ward2/README.md"
 
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
@@ -267,9 +288,33 @@ exports = [
 [[module]]
 id = "tall-tower-house"
 title = "Tall tower house"
-summary = "A four-storey crow-stepped tower house with corner turrets, plot (2, 2)."
-scene = ["ward_scene.py", { path = "spec_export.py", args = ["tall"] }]
-outputs = ["out/ward_tall_iso.png"]
+summary = "A four-storey crow-stepped tower house with corner turrets and a switchback stair (straight flights, turning only on flat landings) from the ground floor to the garret, furnished: store, hall, Derek's bedroom, personal storage and garret bunks, plot (2, 2)."
+scene = ["ward_scene.py", "tall_tower_house_stair.py", "tall_tower_house_rooms.py", { path = "spec_export.py", args = ["tall"] }]
+outputs = [
+  { glob = "out/ward_tall_iso.png", caption = "On its plot in the ward" },
+  { glob = "out/tall_tower_house_cutaway.png", caption = "Cutaway from the north-west: the switchback stair along the south wall on every floor, a flat half-landing at each turn", kind = "section" },
+  { glob = "out/tall_tower_house_cutaway_stair.png", caption = "Cutaway from the south-east: every flight and half-landing in profile, ground floor to garret", kind = "section" },
+  { glob = "out/tall_tower_house_section_front.png", caption = "Section through the south wall lane of the stair, looking north: 3 treads up west off the half-landing, the top one set in the floor", kind = "section" },
+  { glob = "out/tall_tower_house_section_side.png", caption = "Section through the east end of the stair (treads and half-landings), looking east", kind = "section" },
+  { glob = "out/tall_tower_house_plans.png", caption = "Plans of every floor: stair, floor and half-landings, openings and guard rails", kind = "plan" },
+  { glob = "out/tall_tower_house_plan_0_groundfloor.png", caption = "Ground floor plan: stair foot", kind = "plan" },
+  { glob = "out/tall_tower_house_plan_1_storey1.png", caption = "Storey 1 plan", kind = "plan" },
+  { glob = "out/tall_tower_house_plan_2_storey2.png", caption = "Storey 2 plan", kind = "plan" },
+  { glob = "out/tall_tower_house_plan_3_storey3.png", caption = "Storey 3 plan", kind = "plan" },
+  { glob = "out/tall_tower_house_plan_4_garret.png", caption = "Garret plan: the stair arrives", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_cutaway.png", caption = "Furnished, cutaway from the north-west: store, hall, Derek's bedroom, personal storage and garret bunks", kind = "section" },
+  { glob = "out/tall_tower_house_room_0_groundfloor.png", caption = "Ground floor store: cask rack, upright barrels, double chest, hay, stair foot", kind = "section" },
+  { glob = "out/tall_tower_house_room_1_storey1.png", caption = "Storey 1 hall: long table with benches, lord's seat, red runner, sideboard, fireplace, lanterns and candles", kind = "section" },
+  { glob = "out/tall_tower_house_room_2_storey2.png", caption = "Storey 2, Derek's bedroom: red bed, night stands, banner, clothes chest, rug, desk, lectern, fireplace; the wardrobe on the east wall", kind = "section" },
+  { glob = "out/tall_tower_house_room_3_storey3.png", caption = "Storey 3, personal storage: stacked double chests (one moved to the north wall), barrels, shulker shelf, ender chest, crafting table", kind = "section" },
+  { glob = "out/tall_tower_house_room_4_garret.png", caption = "Garret: 3 bunks, hay, chests, lantern under the ridge", kind = "section" },
+  { glob = "out/tall_tower_house_rooms_plans.png", caption = "Furnished plans of every floor", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_0_groundfloor.png", caption = "Ground floor plan, furnished: store", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_1_storey1.png", caption = "Storey 1 plan, furnished: hall", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_2_storey2.png", caption = "Storey 2 plan, furnished: Derek's bedroom", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_3_storey3.png", caption = "Storey 3 plan, furnished: personal storage (cut at the floor)", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_4_garret.png", caption = "Garret plan, furnished: bunks", kind = "plan" },
+]
 exports = [
   "out/tall_spec_3d/tall.litematic",
   "out/tall_spec_3d/tall.nbt",
@@ -952,40 +997,7 @@ exports = [
 # long span are both on the module page; deck, parapet and terrain options are
 # variants. Every size is an ESTIMATE, recorded in each bridge's kit.
 
-# The ward stone bridge: greymantle stone, flat deck by default; the stepped deck
-# comes from bridge_stepped.py (build(..., deck="stepped")).
-[[module]]
-id = "ward-stone-bridge"
-title = "Ward stone bridge"
-summary = "A crenellated stone-brick bridge in the ward stone style: one segmental arch (9 clear) on shore abutments with wingwalls, or three arches (35 clear) on two piers with cutwaters and lantern refuges."
-scene = ["bridges/ward-stone/bridge_concept.py", "bridges/ward-stone/bridge_stepped.py"]
-outputs = [
-  { glob = "out/ward_bridge_site.png", caption = "Short span over a stream and long span over a river, from downstream" },
-  { glob = "out/ward_bridge_short_iso.png", caption = "Short span over water, from downstream left" },
-  { glob = "out/ward_bridge_short_front.png", caption = "Short span, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_short_land.png", caption = "Short span over a dry gully with a road" },
-  { glob = "out/ward_bridge_long_iso.png", caption = "Long span over water, from downstream left" },
-  { glob = "out/ward_bridge_long_front.png", caption = "Long span, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_long_plan.png", caption = "Long span, plan from above" },
-]
-hero = "ward_bridge_site.png"
-readme = "bridges/ward-stone/README.md"
-
-[[module.variants]]
-id = "stepped"
-title = "Stepped deck"
-summary = "The walk climbs in half-block slab steps from the banks: to +2 over the short span's arch (rise 5), to +3 over the long span's centre arch and both piers (arches rise 5, 6, 5)."
-outputs = [
-  { glob = "out/ward_bridge_short_stepped_iso.png", caption = "Short span, stepped deck over water, from downstream left" },
-  { glob = "out/ward_bridge_short_stepped_front.png", caption = "Short span, stepped deck, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_short_stepped_walk.png", caption = "Short span cutaway, front parapet removed: the slab steps on the walk", kind = "section" },
-  { glob = "out/ward_bridge_long_stepped_iso.png", caption = "Long span, stepped deck over water, from downstream left" },
-  { glob = "out/ward_bridge_long_stepped_front.png", caption = "Long span, stepped deck, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_long_stepped_walk.png", caption = "Long span cutaway, front parapet removed: the slab steps on the walk", kind = "section" },
-]
-hero = "ward_bridge_short_stepped_iso.png"
-
-# The stone arch bridge: a sibling of the ward stone bridge in the same palette.
+# The stone arch bridge: the castle's ward stone palette.
 # Derek chose pointed (gothic) arches with the fence parapet: the default and the
 # headline design. The other arch shapes (round, segmental, flat lintel) and
 # parapets (posts, solid; no merlons) stay as switches.

@@ -439,6 +439,9 @@ to g.
 | Chimney | breast inside the +x wall (x = 11) at z 7..8. The stack at x 10, z 7..8 rises through the roof from y 24 to 33, with a stone-brick slab cap at 34 |
 | Roof | steep crow-stepped slate gable, ridge along z (gables front and back), from y 24, ridge row y 31 |
 | Banners | front, x 7..8, hung at y 20 |
+| Stair (ward module only) | 2 x 5 switchback along the back wall (INTERIORS.md), x 6..10, z 10..11, one lap per storey: floor landing (7, 11) (6, 11) (6, 10); treads up +x at (7, 10) (8, 10) (9, 10) to +3; flat half-landing (10, 10) (10, 11) at +3 (polished andesite blocks); treads back -x at (9, 11) +4, (8, 11) +5 and (7, 11) +6, that top tread set in the next floor's top slab row, flush with it. 3 treads each way per storey; turns only on flat landings. A 5-cell opening in every floor (x 9..10 z 10, x 8..10 z 11); guard rails at x 8..10 z 9 (garret: (8, 10), (9..10, 9)). `kit.tower_house` itself has none |
+| Ground floor slab (ward module only) | 2 thick over the interior x 5..10, z 4..11: stone at y -2, smooth stone at y -1, top at the walking level (INTERIORS.md Floors; the `ground_floor` measurement). `kit.tower_house` itself has none (it walks on the plot pad) |
+| Furniture (ward module only) | store, hall, Derek's bedroom, personal storage, garret bunks round the switchback (the `fit_out` measurement, `castlekit/fitouts.py` TALL_SWITCHBACK; INTERIORS.md, ROOMS.md): 108 blocks, furniture only. `kit.tower_house` itself has none |
 
 ### Short tower house (`kit.SHORT`, `kit.tower_house`)
 
@@ -908,6 +911,25 @@ with deposit barrels on the main level dropping into the copper chests.
 | Edge | cobblestone kerb with oak fence on top, stepping with the slope; 2-wide opening on the side facing the path between two marker posts (stone-brick wall y 0..1, species log y 2, lantern y 3); no gates |
 | Path | dirt path from the foot of the castle ramp east along z 2..3, north at x 74..75, east along z 26..27 between the rows; spurs to the openings; lantern posts every 8 |
 | Floors | grass; podzol in the giant spruce grove; coarse dirt patches in the dark oak grove; 2 x 2 squares levelled with dirt to their highest block |
+
+## Ward 2: the logging ward (`ward2/`, proposal, Dec 2026)
+
+A 3 x 4 plot ward west of ward 1 on the same grid. It shares ward 1's west curtain, the
+animal farm wall (USER). Builders: `ward2/ward2_kit.py`, which also adds the acacia,
+mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
+
+| Item | Value |
+|---|---|
+| Grid | 3 x 4 plots, design x -24..23, z 24..87 = world X 2592..2639, Z -224..-161, Y 93 (PLAN) |
+| Ring | new curtain (ward 1's buttressed spec) on the front, back and west sides; new NW / SW corner towers; seam tower on west seam 2; ward 1's west curtain and its NW / SW towers are the east side |
+| Plots | row 0: oak, birch, cherry; row 1: acacia, logging hut, poplar; row 2: mangrove, empty (USER: for a future species), dark oak; row 3: pale oak, giant spruce, jungle |
+| Plot fence | every plot (USER): one spruce fence ring at local 1 / 14 just inside the path, the middle 4 of each side (local 6..9) open with no gate; left out under curtains, towers, ward 1's plinth / buttresses and the 4-block apron in front of the mini gate |
+| Groves | planting inside local 2..13; a 1-wide dirt-path cross walk joining the four openings; flush shroomlights in a fixed pattern per grid (5 pinwheel on the 4 grid, 2 on the 5 grid and mangrove, 4 beside the 2 x 2 squares), planned for light 11 |
+| Planting | 1 x 1 on a 4 grid (oak, birch, poplar), 5 grid (cherry, acacia), 6 grid (mangrove); 2 x 2 squares at 4 and 10 (dark oak, pale oak, giant spruce, jungle) |
+| Grounds | grass; podzol (giant spruce); pale moss (pale oak); mud (mangrove); coarse-dirt patches (acacia, dark oak) |
+| Paths | 2 wide between plots (USER: each plot's local 0 and 15), all dirt path (USER); none along the curtains (the curtain covers the plot edge); the hut's gravel lane becomes dirt path and its paved apron coarse dirt (render-time override) |
+| Light | no free-standing posts (USER): lanterns on the fence posts at the corners and every fence end (108), 37 flush shroomlights in the groves; lowest ground block light per plot 6..10 (mobs need 0); lowest at a sapling 11 (needs 9) |
+| Mini gate | form B (USER) on ward 1's west curtain, seam 1, passage world X 2638..2641, Z -210..-207 |
 
 ## Standalone builds (outside the ward)
 

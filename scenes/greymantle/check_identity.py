@@ -203,6 +203,55 @@ def spec_alone(name, origin, colourway=None, **over):
     return w
 
 
+# The tall tower house's stair as the reference draws it (interior cells ix, iz):
+# buildings/tall_tower_house.json 'stair', a 2 x 5 switchback along the back wall
+# that turns only on flat landings (INTERIORS.md "The ward's tall tower house stair").
+TALL_STAIR = dict(cycle=[(1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (5, 7), (4, 7), (3, 7), (2, 7),
+                         (1, 7)], start=8)
+# ...and its ground floor (buildings/tall_tower_house.json 'ground_floor'): 2 thick
+# over the whole interior, its top at the walking level, (lower row, upper row) blocks
+# as INTERIORS.md "Floors" gives the ground floor (style roles ground_floor_base,
+# ground_floor).
+TALL_GROUND_FLOOR = ('stone', 'smooth_stone')
+# ...and its furniture (buildings/tall_tower_house.json 'fit_out': castlekit.fitouts
+# TALL_SWITCHBACK, the table's cells as they stand), its roles as block ids here.
+TALL_FIT_OUT = 'tall_switchback'
+TALL_FIT_OUT_BLOCKS = dict(
+    cask='barrel', chest='chest', hay='hay_block', lantern='lantern', table_top='spruce_slab',
+    bench='spruce_stairs', seat='dark_oak_stairs', candle='candle', rug='red_carpet',
+    hearth_fire='campfire', trim_stairs='stone_brick_stairs', bed='red_bed',
+    banner='red_banner', desk='dark_oak_slab', lectern='lectern', wardrobe='spruce_planks',
+    wardrobe_door='spruce_trapdoor', item_frame='item_frame', crafting_table='crafting_table',
+    shulker_box='purple_shulker_box', ender_chest='ender_chest', bunk='blue_bed')
+
+
+def kit_tall(w, x, z, g):
+    """The tall tower house's reference: kit.tower_house(TALL) as vision.build
+    draws it at plot corner (x, z), plus the landing stair TALL_STAIR (treads,
+    turn landings, slab openings, guard rails: parts.landing_stair on block
+    ids), the ground floor TALL_GROUND_FLOOR (rows g - 2, g - 1 over the
+    interior) and the furniture (the TALL_FIT_OUT table with
+    TALL_FIT_OUT_BLOCKS), the additions the ward module makes
+    (buildings/tall_tower_house.json 'stair', 'ground_floor', 'fit_out')."""
+    import interiors as I
+    import kit as K
+    import vision as V
+    from castlekit import parts as P
+    info = K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL, door='-z')
+    t = I.T(x + K.TOWER_OFF[0], z + K.TOWER_OFF[1], g, 'tall')
+    for ix, iz in t.interior():
+        for dy, name in zip((-2, -1), TALL_GROUND_FLOOR):
+            w.put(t.X(ix), g + dy, t.Z(iz), name)
+    P.landing_stair(I._wc(w), [t.W(c) for c in TALL_STAIR['cycle']], TALL_STAIR['start'],
+                    t.floors, [t.W(c) for c in t.interior()], storey=I.STOREY,
+                    tread=I.MAT['tread'], landing=I.MAT['newel'],
+                    rail_ground=I.MAT['rail_stone'], rail=I.MAT['rail_wood'])
+    from castlekit import Canvas, fitouts
+    P.fit_out(Canvas(w, roles=TALL_FIT_OUT_BLOCKS.__getitem__), fitouts.table(TALL_FIT_OUT)[0],
+              t.W, t.floors)
+    return info
+
+
 def _tower_house():
     import gatehouse_export as GE
     import kit as K
@@ -210,13 +259,13 @@ def _tower_house():
     x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
 
     def tall(w, g, ctx=None):
-        return K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL, door='-z')
+        return kit_tall(w, x, z, g)
     w0 = World()
     tall(w0, V.PAD_G)
     K.weather(w0)
     ward = Ward(WARD)
     w1, own, _, _ = ward.build(ids=['tall'])
-    sels = [('tall tower house alone (kit.tower_house)', w0, sub(w1, own['tall']), True)]
+    sels = [('tall tower house alone (kit.tower_house + TALL_STAIR + TALL_GROUND_FLOOR + TALL_FIT_OUT)', w0, sub(w1, own['tall']), True)]
     w2, k2 = old_ward([('tall', tall)])
     w3, k3, _, _ = ward.assemble(ids=RING_IDS + ['tall'])
     sels += ward_sels(w2, k2, w3, k3, ['tall'], 'ward: pads + ring + tall + lanes')
@@ -250,8 +299,7 @@ def vision_modules():
     import kit as K
     import vision as V
     x, z = V.P2W(V.plots_of('tall')[0], 0, 0)
-    mods = [('tall', lambda w, g, ctx: K.tower_house(w, x, z, g, V.pal(V.CW['tall']), K.TALL,
-                                                       door='-z')),
+    mods = [('tall', lambda w, g, ctx: kit_tall(w, x, z, g)),
             ('kitchen', lambda w, g, ctx: V.kitchen_module(w, g)),
             ('enchant', lambda w, g, ctx: V.enchant_module(w, g)),
             ('stable', lambda w, g, ctx: V.stable_module(w, g)),
