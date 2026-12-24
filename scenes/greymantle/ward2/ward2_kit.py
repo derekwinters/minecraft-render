@@ -2,10 +2,11 @@
 
 A 3 x 4 plot ward WEST of ward 1 on the same plot grid, sharing ward 1's west curtain
 (the "animal farm wall", USER Dec 2026): a grove per tree species, the logging hut
-module on the centre plot, one plot kept empty for a future species (USER), dirt-path
-lanes (USER: all paths dirt), light posts at every lane crossing (USER: light posts to
-keep mobs away) and mini gate form B (USER) through ward 1's west curtain on its
-first seam.
+module on the centre plot, one plot kept empty for a future species (USER), 2-wide
+dirt paths between the plots (USER: all paths dirt, 2 wide), one fence round every plot
+with the middle 4 of each side left open (USER), lanterns on the fence posts only (USER:
+no posts scattered about; light keeps mobs away) and mini gate form B (USER) through
+ward 1's west curtain on its first seam.
 
 Frame: ward 1's design frame (wards/v10_ward.json; vision.py's): x across the front
 (+x = east), y up (walking level g = 9 = world Y 93), z into the ward (+z = south).
@@ -37,11 +38,15 @@ import mini_gate_kit as MG                              # noqa: E402
 
 # ---------------------------------------------------------------- grid (ward 1's)
 WARD = 'v10_ward'           # FILE: ward 1's settled layout (not changed)
-PLOT = 16                   # USER: plots 16 x 16
-BORDER = 2                  # USER: 2-block border, usable 12 x 12
+PLOT = 16                   # USER: plots 16 x 16 (the chunk grid)
+PATH_W = 2                  # USER: "only use 2 block wide paths between each plot"
+LANE = (0, PLOT - 1)        # COUNT: each plot gives local 0 and 15 to the path (1 + 1 = 2 wide)
+FENCE_RING = (1, PLOT - 2)  # USER: one fence round each plot, just inside the path (local 1, 14)
+OPENING = (6, 9)            # USER: "keep the middle 4 of each side open" (local 6..9, no gates)
+BORDER = 2                  # PLAN: planting stays inside local 2..13, as before
 PLOTS = (3, 4)              # PLAN (accepted): 3 columns x 4 rows
 USABLE = (BORDER, PLOT - BORDER - 1)    # COUNT: local 2..13
-OVERHEAD = 4                # FILE (ward grid "overhead"): rows kept clear over a lane
+OVERHEAD = 4                # FILE (ward grid "overhead"): rows kept clear over paths and the fence
 WALK_CLEAR = 3              # ESTIMATE: rows kept clear of leaves over a grove's walk
 COLOURWAY = 'light'         # ESTIMATE: ward 2's new curtain and towers (ward 1's west side is light)
 
@@ -54,55 +59,58 @@ LAYOUT = {
     (0, 3): 'pale_oak', (1, 3): 'giant_spruce', (2, 3): 'jungle',
 }
 EMPTY_NOTE = 'kept empty for a future species'   # USER: "Keep it empty for a future species."
-# grove gates: rows 0 and 1 open onto the lane between them (the mini gate's lane), rows 2
-# and 3 onto the lane between them. ESTIMATE
-GATE_SIDE = {0: '+z', 1: '-z', 2: '+z', 3: '-z'}
 # planting per species: tree spots (lower corner for 2 x 2) on the plot's local grid,
-# the walk column (1 wide, from the gate across the grove) and the ground. PLAN grids:
-# 1 x 1 on a 4 grid (9 trees), cherry / acacia on a 5 grid (4), mangrove on a 6 grid (4),
-# 2 x 2 species as 4 squares (corners every 6).
+# the walk (a 1-wide cross: column x = walk and row z = walk, joining the four fence
+# openings), the ground and the flush light pattern. PLAN grids: 1 x 1 on a 4 grid
+# (9 trees), cherry / acacia on a 5 grid (4), mangrove on a 6 grid (4), 2 x 2 species
+# as 4 squares (corners every 6).
 GRID4 = (3, 7, 11)          # PLAN: 4 grid, 3 x 3 trees (gap 3)
 GRID5 = (5, 10)             # PLAN: 5 grid, 2 x 2 trees
 GRID6 = (4, 10)             # PLAN: 6 grid, 2 x 2 trees (mangrove) / 2 x 2 squares' corners
+# flush light blocks set into the ground (ESTIMATE patterns, COUNT: each one alone puts
+# every tree spot within 3 steps, i.e. light 11 by 15 - distance - 1, so the plan does not
+# lean on the fence lanterns, which curtain sides lack): local (x, z), never on a tree
+# cell or a walk
+FLUSH_PIN4 = ((3, 4), (10, 3), (11, 10), (4, 11), (6, 6))   # 4 grid: a pinwheel + one by the middle tree
+FLUSH_ROW7 = ((5, 7), (10, 7))                              # 5 grid: between the tree pairs
+FLUSH_MANGROVE = ((4, 7), (10, 7))                          # mangrove (6 grid): the same, on its trees
+FLUSH_SQUARES = ((6, 5), (9, 5), (6, 10), (9, 10))          # 2 x 2 squares: one beside each, round the crossing
 PLANTING = {
-    'oak': dict(grid=GRID4, walk=9, ground='grass_block'),
-    'birch': dict(grid=GRID4, walk=9, ground='grass_block'),
-    'poplar': dict(grid=GRID4, walk=9, ground='grass_block'),
-    'cherry': dict(grid=GRID5, walk=8, ground='grass_block'),
-    'acacia': dict(grid=GRID5, walk=8, ground='grass_block', patches='coarse_dirt'),
-    'mangrove': dict(grid=GRID6, walk=7, ground='mud'),
-    'dark_oak': dict(grid=GRID6, walk=8, ground='grass_block', patches='coarse_dirt'),
-    'pale_oak': dict(grid=GRID6, walk=8, ground='pale_moss_block'),
-    'giant_spruce': dict(grid=GRID6, walk=8, ground='podzol'),
-    'jungle': dict(grid=GRID6, walk=8, ground='grass_block'),
+    'oak': dict(grid=GRID4, walk=9, ground='grass_block', flush=FLUSH_PIN4),
+    'birch': dict(grid=GRID4, walk=9, ground='grass_block', flush=FLUSH_PIN4),
+    'poplar': dict(grid=GRID4, walk=9, ground='grass_block', flush=FLUSH_PIN4),
+    'cherry': dict(grid=GRID5, walk=8, ground='grass_block', flush=FLUSH_ROW7),
+    'acacia': dict(grid=GRID5, walk=8, ground='grass_block', patches='coarse_dirt', flush=FLUSH_ROW7),
+    'mangrove': dict(grid=GRID6, walk=8, ground='mud', flush=FLUSH_MANGROVE),
+    'dark_oak': dict(grid=GRID6, walk=8, ground='grass_block', patches='coarse_dirt', flush=FLUSH_SQUARES),
+    'pale_oak': dict(grid=GRID6, walk=8, ground='pale_moss_block', flush=FLUSH_SQUARES),
+    'giant_spruce': dict(grid=GRID6, walk=8, ground='podzol', flush=FLUSH_SQUARES),
+    'jungle': dict(grid=GRID6, walk=8, ground='grass_block', flush=FLUSH_SQUARES),
 }
 PATCH_EVERY = 5             # ESTIMATE: about one ground cell in 5 is coarse dirt (acacia, dark oak)
 STATES_BIG = ('grown', 'sapling', 'stump', 'grown')    # ESTIMATE: as farm_kit's 2 x 2 plots
-FENCE = 'spruce_fence'      # ESTIMATE: low grove fence
-GATE = 'spruce_fence_gate'  # ESTIMATE
-MARKER_H = 2                # ESTIMATE: species marker post, 2 logs of the grove's own wood + lantern
-LAMP_MARGIN = 2             # ESTIMATE: low lanterns placed as for light 11, so the real light
-                            # (trunks block it) still reaches 9 at every sapling
-EMPTY_LAMPS = ((5, 5), (10, 5), (5, 10), (10, 10))   # ESTIMATE: low lanterns ready for saplings
+FENCE = 'spruce_fence'      # ESTIMATE: the plot fence
+FENCE_LANTERN = 'lantern'   # USER (lights on the fence line): a lantern on top of a fence post
+FLUSH = 'shroomlight'       # ESTIMATE: flush light block in place of a ground block (light 15)
+LAMP_MARGIN = 2             # ESTIMATE: lights planned for light 11, so the real light (trunks
+                            # block it) still reaches 9 at every sapling
 
-# ---------------------------------------------------------------- paths and light posts (USER)
+# ---------------------------------------------------------------- paths
 PATH = 'dirt_path'          # USER: every walking surface in ward 2 is dirt path
-EDGE = 'coarse_dirt'        # PLAN: a light post stands on a coarse-dirt edging block
-POST = 'stripped_spruce_log'  # PLAN: light post 3 logs tall
-POST_H = 3                  # PLAN
-ARM = 'spruce_fence'        # PLAN: fence cap and arm on top of the post
-LANTERN_Y = POST_H - 1      # COUNT: the lantern hangs under the arm (arm at POST_H)
+EDGE = 'coarse_dirt'        # PLAN: the hut's paved front apron becomes coarse dirt
 # mobs spawn only at block light 0 (Minecraft); saplings grow at 9+ (farm_kit.LIGHT_MIN)
 MOB_MIN = 1                 # Minecraft rule: block light >= 1 stops spawning
 LIGHT = {'lantern': 15, 'torch': 14, 'wall_torch': 14, 'campfire': 15, 'fire': 15,
-         'soul_lantern': 10, 'candle': 3}   # Minecraft block light levels
+         'shroomlight': 15, 'soul_lantern': 10, 'candle': 3}   # Minecraft block light levels
 
 # ---------------------------------------------------------------- mini gate (USER: form B)
 GATE_SEAM = 1               # PLAN: ward 1's west curtain, first seam (passage world Z -210..-207)
+GATE_APRON = 4              # ESTIMATE: dirt path this far out in front of the gate passage
+                            # (its 4-wide mouth); the fence stays off it
 PLINTH = 1                  # FILE (curtain variant buttressed): ward 1's west curtain plinth stands
                             # 1 out, on column 2's last usable column (buttresses 2 out every 8)
 HUT_TURN = 2                # ESTIMATE: the hut turned 180 degrees so its door faces north, onto
-                            # the mini gate's lane (its own frame has the door on +z)
+                            # the mini gate's path (its own frame has the door on +z)
 HUT_GROUND = {'gravel': PATH, 'grass_block': 'grass_block'}   # USER: no gravel in ward 2
 
 
@@ -210,104 +218,125 @@ def gate_passage(wd, gi):
 
 
 # ================================================================= ward 2 ground
+def lane_cell(lx, lz):
+    """True on the plot's share of the 2-wide path (local 0 or 15 on either axis)."""
+    return lx in LANE or lz in LANE
+
+
 def build_ring(wd, w2):
-    """Ward 2's ring (curtain + towers) and the 2-row ground on its grid: dirt path in
-    every lane (USER), grass on the plots (groves repaint theirs)."""
+    """Ward 2's ring (curtain + towers) and the 2-row ground on its grid: dirt path on
+    every plot's local 0 and 15 (USER: 2-wide dirt paths between the plots), grass inside
+    (groves repaint theirs)."""
     w, own, infos, _ = w2.build(pads=False, curtain=True)
     g = w2.g
     gx0, gx1, gz0, gz1 = w2.grid_box
-    lanes = set(w2.border_cells())
     for x in range(gx0, gx1 + 1):
         for z in range(gz0, gz1 + 1):
+            lx, lz = (x - gx0) % PLOT, (z - gz0) % PLOT
             if w.get(x, g - 1, z) is None:
-                w.put(x, g - 1, z, PATH if (x, z) in lanes else 'grass_block')
+                w.put(x, g - 1, z, PATH if lane_cell(lx, lz) else 'grass_block')
             if w.get(x, g - 2, z) is None:
                 w.put(x, g - 2, z, 'dirt')
     return w, own, infos
 
 
+# ================================================================= the plot fence (USER)
+def fence_ring():
+    """The fence line's cells in order round the plot (local 1 and 14, enclosing 1..14),
+    each with its side ('-z', '+x', '+z', '-x'; corners take the side they start)."""
+    lo, hi = FENCE_RING
+    out = [(a, lo, '-z') for a in range(lo, hi)]
+    out += [(hi, b, '+x') for b in range(lo, hi)]
+    out += [(a, hi, '+z') for a in range(hi, lo, -1)]
+    out += [(lo, b, '-x') for b in range(hi, lo, -1)]
+    return out
+
+
+def is_corner(lx, lz):
+    return lx in FENCE_RING and lz in FENCE_RING
+
+
+def is_opening(lx, lz):
+    """The middle 4 of a side (USER): local 6..9 along it, no gate."""
+    if is_corner(lx, lz):
+        return False
+    along = lx if lz in FENCE_RING else lz
+    return OPENING[0] <= along <= OPENING[1]
+
+
+def fence_plan(x0, z0, blocked):
+    """The fence of the plot whose local (0, 0) is world (x0, z0). blocked(x, z): a world
+    column the fence must stay off (a curtain, tower, plinth, buttress, the mini gate or
+    its apron). A lantern stands on every corner post and on every post where the fence
+    stops (both ends of each opening; where a wall or tower cuts it).
+    Returns dict(fence=[(lx, lz)], lanterns=[(lx, lz)], openings=[(lx, lz)]) (local)."""
+    ring = fence_ring()
+    n = len(ring)
+    on = [not is_opening(lx, lz) and not blocked(x0 + lx, z0 + lz) for lx, lz, _ in ring]
+    fence, lanterns, openings = [], [], []
+    for k, (lx, lz, _) in enumerate(ring):
+        if on[k]:
+            fence.append((lx, lz))
+            if is_corner(lx, lz) or not on[k - 1] or not on[(k + 1) % n]:
+                lanterns.append((lx, lz))
+        elif is_opening(lx, lz) and not blocked(x0 + lx, z0 + lz):
+            openings.append((lx, lz))
+    return dict(fence=fence, lanterns=lanterns, openings=openings)
+
+
+def build_fence(P, plan):
+    """Fence on the plan's cells (plot ground under it), a lantern on top of the posts the
+    plan marks, dirt path through the openings (USER: all paths dirt)."""
+    for lx, lz in plan['fence']:
+        P.put(lx, 0, lz, FENCE)
+    for lx, lz in plan['lanterns']:
+        P.put(lx, 1, lz, FENCE_LANTERN)
+    for lx, lz in plan['openings']:
+        P.put(lx, -1, lz, PATH)
+
+
+def fence_points(P, plan):
+    """Label points: a fence cell mid-run, an opening's middle, a fence lantern."""
+    out = {}
+    runs = [q for q in plan['fence'] if not is_corner(*q) and q not in plan['lanterns']]
+    if runs:
+        out['fence'] = P.pt(runs[0][0] + .5, .6, runs[0][1] + .5)
+    if plan['openings']:
+        q = plan['openings'][len(plan['openings']) // 2]
+        out['opening'] = P.pt(q[0] + .5, .1, q[1] + .5)
+    if plan['lanterns']:
+        q = plan['lanterns'][0]
+        out['lantern'] = P.pt(q[0] + .5, 1.4, q[1] + .5)
+    return out
+
+
 # ================================================================= groves
-def _curtain_sides(w2, i, j):
-    """Sides of plot (i, j) that face a curtain (no fence there: the wall encloses)."""
-    out = set()
-    if i == 0:
-        out.add('-x')
-    if i == PLOTS[0] - 1:
-        out.add('+x')                                   # ward 1's west curtain
-    if j == 0:
-        out.add('-z')
-    if j == PLOTS[1] - 1:
-        out.add('+z')
-    return out
-
-
-def _ring_cells(lo, hi):
-    out = []
-    for a in range(lo, hi + 1):
-        out += [(a, lo, '-z'), (a, hi, '+z')]
-    for b in range(lo + 1, hi):
-        out += [(lo, b, '-x'), (hi, b, '+x')]
-    return out
-
-
-def gate_cell(sp, j):
-    lo, hi = USABLE
-    walk = PLANTING[sp]['walk'] if sp in PLANTING else 8
-    return (walk, hi if GATE_SIDE[j] == '+z' else lo)
-
-
-def marker_cell(sp, j):
-    gx, gz = gate_cell(sp, j)
-    return (gx + 1, gz)
-
-
-def fence(P, w2, i, j, sp, post_cells=()):
-    """Low fence on the usable edge (not on curtain sides), a gate on the walk column and
-    a marker post beside it."""
-    lo, hi = USABLE
-    skip = _curtain_sides(w2, i, j)
-    gc, mc = gate_cell(sp, j), marker_cell(sp, j)
-    for lx, lz, side in _ring_cells(lo, hi):
-        if (lx, lz) in post_cells or (lx, lz) in (gc, mc):
-            continue
-        on = {'-x'} if lx == lo else {'+x'} if lx == hi else set()
-        on |= {'-z'} if lz == lo else {'+z'} if lz == hi else set()
-        if on & skip:
-            continue
-        if P.get(lx, 0, lz) is None:
-            P.put(lx, 0, lz, FENCE)
-    P.put(*gc[:1], 0, gc[1], GATE, facing='+z' if GATE_SIDE[j] == '+z' else '-z')
-    P.put(gc[0], -1, gc[1], PATH)
-
-
-def marker(P, sp, j):
-    """Species marker post beside the gate: the grove's own log, a lantern on top."""
-    mx, mz = marker_cell(sp, j)
-    log = FK.SPECIES[sp]['log'] if sp in FK.SPECIES else POST
-    P.fill(mx, 0, mz, mx, MARKER_H - 1, mz, log)
-    P.put(mx, MARKER_H, mz, 'lantern')
-    return P.pt(mx + 0.5, MARKER_H + 0.5, mz + 0.5)
-
-
-def tree_spots(sp, j):
-    """Tree spots of species sp in a grove of row j: the grid in x and z; a 4 grid's
-    rows move one back from a gate on the front fence, so the gate's marker post stays
-    out of every sapling's 3 x 3 growth column."""
+def tree_spots(sp):
+    """Tree spots of species sp: its grid in x and z."""
     grid = PLANTING[sp]['grid']
-    zs = tuple(z + 1 for z in grid) if grid == GRID4 and GATE_SIDE[j] == '-z' else grid
-    return [(x, z) for z in zs for x in grid]
+    return [(x, z) for z in grid for x in grid]
 
 
 def walk_cells(sp):
+    """The 1-wide cross walk joining the four openings (column and row = the walk)."""
     lo, hi = USABLE
-    return [(PLANTING[sp]['walk'], z) for z in range(lo + 1, hi)]
+    k = PLANTING[sp]['walk']
+    return sorted({(k, z) for z in range(lo, hi + 1)} | {(x, k) for x in range(lo, hi + 1)})
 
 
-def grove(w, w2, i, j, sp, post_cells=()):
-    """One species grove on plot (i, j): ground, fence + gate + marker, walk, low lanterns
-    (farm_kit.lamp_cover: every sapling at light 9+), the trees in mixed states, leaves
-    pruned off the lanes (below OVERHEAD) and the walk (below WALK_CLEAR).
-    Returns info: trees, lamps, worst sapling light (farm_kit.check_growth), points."""
+def _reach(margin=LAMP_MARGIN):
+    """Steps (Manhattan, flat) a light 1 above or below the sapling row may be from a
+    sapling and still give farm_kit.LIGHT_MIN + margin (15 - steps - 1)."""
+    return 15 - FK.LIGHT_MIN - margin - FK.TREE_LANTERN
+
+
+def grove(w, w2, i, j, sp, blocked):
+    """One species grove on plot (i, j): ground, the plot fence (openings, fence-post
+    lanterns), the cross walk, flush light blocks in the ground (the species' pattern,
+    checked to put every tree spot within reach of a light, margin included), the trees
+    in mixed states, leaves pruned off the paths and fence (below OVERHEAD) and the walk
+    (below WALK_CLEAR). Returns info: trees, lights, worst sapling light
+    (farm_kit.check_growth), label points."""
     x0, _, z0, _ = w2.plot_box(i, j)
     P = FK.Plot(w, x0, z0, w2.g)
     lo, hi = USABLE
@@ -319,9 +348,9 @@ def grove(w, w2, i, j, sp, post_cells=()):
                 gnd = pl['patches']
             if P.get(lx, 0, lz) is None:
                 P.put(lx, -1, lz, gnd)
-    fence(P, w2, i, j, sp, post_cells)
-    mk = marker(P, sp, j)
-    walk = walk_cells(sp)
+    plan = fence_plan(x0, z0, blocked)
+    build_fence(P, plan)
+    walk = [q for q in walk_cells(sp) if P.get(q[0], 0, q[1]) is None]
     for lx, lz in walk:
         P.put(lx, -1, lz, PATH)
     big = FK.SPECIES[sp]['big']
@@ -330,39 +359,38 @@ def grove(w, w2, i, j, sp, post_cells=()):
     def free(x, z):                      # nothing built (a ring tower) over the 3 x 3 column
         return all(P.get(x + a, dy, z + b) is None for a in range(-1, 2 + big)
                    for b in range(-1, 2 + big) for dy in range(1, hr + 1))
-    spots = [q for q in tree_spots(sp, j) if free(*q)]
+    spots = [q for q in tree_spots(sp) if free(*q)]
     cells = [(x + a, z + b) for x, z in spots for a in range(1 + big) for b in range(1 + big)]
-    no = set(walk) | set(post_cells)
-    cand = [(x, z) for x in range(lo + 1, hi) for z in range(lo + 1, hi)
-            if (x, z) not in no and P.get(x, 0, z) is None and P.get(x, 1, z) is None]
-    keep = FK.LIGHT_MIN
-    FK.LIGHT_MIN = keep + LAMP_MARGIN      # cover with a margin: trunks shade the flood
-    try:
-        lamps = FK.lamp_cover(cells, cand)
-    finally:
-        FK.LIGHT_MIN = keep
-    FK.tree_lanterns(P, lamps)
+    flush = [q for q in pl['flush'] if P.get(q[0], 0, q[1]) is None]
+    assert not set(flush) & (set(cells) | set(walk)), f'{sp}: a flush light on a tree cell or walk'
+    r = _reach()
+    short = [c for c in cells if all(abs(c[0] - x) + abs(c[1] - z) > r
+                                     for x, z in plan['lanterns'] + flush)]
+    assert not short, f'{sp}: tree cells {short} out of reach of every light'
+    for lx, lz in flush:
+        P.put(lx, -1, lz, FLUSH)
     states = STATES_BIG if big else FK.STATES
     trees = FK.plant(P, spots, sp, states=states, offset=i + 2 * j)
     _prune(P, walk)
+    lamps = plan['lanterns'] + flush
     worst = FK.check_growth(P, trees, sp, lamps)
     sap = [(x, z) for x, z, st in trees if st == 'sapling']
     stump = [(x, z) for x, z, st in trees if st == 'stump']
     grown = [(x, z) for x, z, st in trees if st == 'grown']
-    gx, gz = gate_cell(sp, j)
-    return dict(sp=sp, trees=trees, dropped=len(tree_spots(sp, j)) - len(spots), lamps=[P.pt(x + .5, FK.TREE_LANTERN + .5, z + .5) for x, z in lamps],
-                lamp_cells=lamps, worst=worst, marker=mk, cells=cells,
-                gate=P.pt(gx + .5, .5, gz + .5), walk=P.pt(walk[len(walk) // 2][0] + .5, 0, walk[len(walk) // 2][1] + .5),
+    wk = walk[len(walk) // 4]
+    return dict(sp=sp, trees=trees, dropped=len(tree_spots(sp)) - len(spots), plan=plan,
+                flush=flush, flush_pts=[P.pt(x + .5, 0, z + .5) for x, z in flush],
+                lamps=[P.pt(x + .5, 1.5, z + .5) for x, z in plan['lanterns']],
+                worst=worst, cells=cells, walk=P.pt(wk[0] + .5, 0, wk[1] + .5),
                 sapling=sap and P.pt(sap[0][0] + .5 + big * .5, .6, sap[0][1] + .5 + big * .5),
                 stump=stump and P.pt(stump[0][0] + .5 + big * .5, 1, stump[0][1] + .5 + big * .5),
                 grown=grown and P.pt(grown[0][0] + .5, 6, grown[0][1] + .5),
-                fence=P.pt(lo + 4.5, .7, (hi if GATE_SIDE[j] == '+z' else lo) + .5),
-                centre=P.pt(8, 0, 8))
+                centre=P.pt(8, 0, 8), **fence_points(P, plan))
 
 
 def _prune(P, walk):
-    """Leaves pruned off the lanes (outside the usable area, below OVERHEAD) and off the
-    walk (below WALK_CLEAR), as a forester keeps paths open."""
+    """Leaves pruned off the paths and the fence line (outside the planting area, below
+    OVERHEAD) and off the walk (below WALK_CLEAR), as a forester keeps paths open."""
     lo, hi = USABLE
     walk = set(walk)
     for lx in range(-1, PLOT + 1):
@@ -376,23 +404,21 @@ def _prune(P, walk):
                     P.w.remove(*P.at(lx, dy, lz))
 
 
-def empty_plot(w, w2, i, j, post_cells=()):
-    """The plot kept for a future species (USER): grass, fence, gate, a blank marker post
-    (stripped spruce) and low lanterns ready for saplings; nothing planted."""
+def empty_plot(w, w2, i, j, blocked):
+    """The plot kept for a future species (USER): grass inside the plot fence (openings,
+    fence-post lanterns); nothing planted, no other light."""
     x0, _, z0, _ = w2.plot_box(i, j)
     P = FK.Plot(w, x0, z0, w2.g)
     lo, hi = USABLE
-    sp = 'empty'
     for lx in range(lo, hi + 1):
         for lz in range(lo, hi + 1):
             if P.get(lx, 0, lz) is None:
                 P.put(lx, -1, lz, 'grass_block')
-    fence(P, w2, i, j, sp, post_cells)
-    mk = marker(P, sp, j)
-    FK.tree_lanterns(P, EMPTY_LAMPS)
-    gx, gz = gate_cell(sp, j)
-    return dict(sp=sp, marker=mk, gate=P.pt(gx + .5, .5, gz + .5), centre=P.pt(8, 0, 8),
-                lamps=[P.pt(x + .5, FK.TREE_LANTERN + .5, z + .5) for x, z in EMPTY_LAMPS])
+    plan = fence_plan(x0, z0, blocked)
+    build_fence(P, plan)
+    return dict(sp='empty', plan=plan, flush=[], centre=P.pt(8, 0, 8),
+                lamps=[P.pt(x + .5, 1.5, z + .5) for x, z in plan['lanterns']],
+                **fence_points(P, plan))
 
 
 # ================================================================= logging hut
@@ -400,8 +426,8 @@ def hut(w, w2, i, j):
     """The standalone logging hut module (logging_hut_site.build, unchanged) turned
     HUT_TURN quarter turns onto plot (i, j). Render-time ground override (USER: dirt paths,
     no gravel): its gravel lane becomes dirt path, its paved front apron coarse dirt with a
-    dirt-path strip from the front door to the lane; the outer-border blocks low over the
-    lanes are trimmed as the ward kit does (Ward._plot_building)."""
+    dirt-path strip from the front door to its fence opening; the blocks low over the
+    path and the fence line are trimmed as the ward kit does (Ward._plot_building)."""
     hw, info, b, own = HS.build()
     t = Placement(offset=(PLOT, 0, PLOT), rotate=HUT_TURN)
     hw2 = t.apply(hw)
@@ -422,7 +448,7 @@ def hut(w, w2, i, j):
                 name = EDGE
         w.put(x0 + x, g + y, z0 + z, name, **blk.props)
     dx, _, dz = door_t
-    step = -1 if HUT_TURN == 2 else 1                 # from the door toward the lane
+    step = -1 if HUT_TURN == 2 else 1                 # from the door toward the path
     z = dz + step
     while lo <= z <= hi:
         if w.get(x0 + dx, g, z0 + z) is None:
@@ -436,107 +462,41 @@ def hut(w, w2, i, j):
                                                                      z0 + PLOT - 1 - bz1, z0 + PLOT - 1 - bz0))
 
 
-# ================================================================= light posts
-def light_post(w, x, z, g, arm):
-    """Light post (USER: light posts keep mobs away): coarse-dirt edging block, POST_H
-    stripped spruce logs, a spruce fence cap and arm, a lantern hanging under the arm
-    over the next fence cell (coarse dirt under it too).
-    arm: (dx, dz) of the arm. Returns the lantern position."""
-    w.put(x, g - 1, z, EDGE)
-    w.fill(x, g, z, x, g + POST_H - 1, z, POST)
-    w.put(x, g + POST_H, z, ARM)
-    ax, az = x + arm[0], z + arm[1]
-    w.put(ax, g - 1, az, EDGE)                    # the fence runs on under the lantern
-    w.put(ax, g, az, FENCE)
-    w.put(ax, g + POST_H, az, ARM)
-    w.put(ax, g + LANTERN_Y, az, 'lantern', hanging=True)
-    return (ax, g + LANTERN_Y, az)
-
-
-def crossings(w2):
-    """Grid corners where lanes meet (crossings and T-junctions at the curtains; not the
-    four ring corners): [(a, b)] in seam indices."""
-    ni, nj = PLOTS
-    out = []
-    for a in range(ni + 1):
-        for b in range(nj + 1):
-            if a in (0, ni) and b in (0, nj):
-                continue
-            out.append((a, b))
-    return out
-
-
-def _sapling_cells(sp, j):
-    if sp not in PLANTING:
-        return []
-    n = 2 if FK.SPECIES[sp]['big'] else 1
-    return [(x + p, z + q) for x, z in tree_spots(sp, j) for p in range(n) for q in range(n)]
-
-
-def post_site(w2, a, b):
-    """(plot (i, j), local corner (lx, lz), arm (dx, dz)) of the light post at grid corner
-    (a, b): on the usable corner of a plot touching it (column 2's east corner one in, off
-    ward 1's curtain plinth), never on the hut plot, the arm along the fence line (out of
-    the lanes), post and arm out of every sapling's 3 x 3 growth column."""
-    ni, nj = PLOTS
-    lo, hi = USABLE
-    prefs = [(a, b), (a - 1, b), (a, b - 1), (a - 1, b - 1)]
-    if a == ni:                          # on ward 1's curtain: the plot in front of it first
-        prefs = [(a - 1, b - 1), (a - 1, b)]
-    for i, j in prefs:
-        if not (0 <= i < ni and 0 <= j < nj) or LAYOUT[(i, j)] == 'hut':
-            continue
-        lx = lo if i == a else hi - (PLINTH if i == ni - 1 else 0)
-        lz = lo if j == b else hi
-        for arm in ((1 if lx == lo else -1, 0), (0, 1 if lz == lo else -1)):
-            cells = [(lx, lz), (lx + arm[0], lz + arm[1])]
-            if all(max(abs(cx - x), abs(cz - z)) >= 2 for cx, cz in cells
-                   for x, z in _sapling_cells(LAYOUT[(i, j)], j)):
-                return (i, j), (lx, lz), arm
-    raise ValueError(f'no light-post site at grid corner {(a, b)}')
-
-
-def post_cells(w2):
-    """{(i, j): [(lx, lz), ...]} light-post cells per plot (left out of fences)."""
-    out = {}
-    for a, b in crossings(w2):
-        (i, j), (lx, lz), arm = post_site(w2, a, b)
-        out.setdefault((i, j), []).extend([(lx, lz), (lx + arm[0], lz + arm[1])])
-    return out
-
-
-def build_posts(w, w2):
-    pts = []
-    for a, b in crossings(w2):
-        (i, j), (lx, lz), arm = post_site(w2, a, b)
-        x0, _, z0, _ = w2.plot_box(i, j)
-        pts.append(light_post(w, x0 + lx, z0 + lz, w2.g, arm))
-    return pts
+def hut_plot(w, w2, i, j, blocked):
+    """The hut plot: the plot fence (as every plot) round the hut module."""
+    x0, _, z0, _ = w2.plot_box(i, j)
+    P = FK.Plot(w, x0, z0, w2.g)
+    plan = fence_plan(x0, z0, blocked)
+    build_fence(P, plan)
+    info = hut(w, w2, i, j)
+    info.update(plan=plan, flush=[], **fence_points(P, plan))
+    return info
 
 
 # ================================================================= assembly
 def build(wd=None, ward1=True, food_farm=True):
-    """The whole proposal: ward 2 (ring, ground, groves, hut, posts) and, with ward1,
-    ward 1 as built with mini gate B. Returns dict(world, w2, wd, groves, hut, posts,
+    """The whole proposal: ward 2 (ring, ground, plot fences, groves, hut) and, with
+    ward1, ward 1 as built with mini gate B. Returns dict(world, w2, wd, groves, hut,
     gate, own1, infos1, ring_infos)."""
     wd = wd or ward1_obj()
     w2 = ward2(wd)
     w, own2, ring_infos = build_ring(wd, w2)
-    pc = post_cells(w2)
+    w1 = gi = None
+    if ward1:
+        w1, own1, infos1, gi = build_ward1(wd, food_farm=food_farm)
+    blocked = fence_blocker(w, w1, wd, w2, gi)
     groves = {}
     hut_info = None
     for (i, j), sp in LAYOUT.items():
         if sp == 'hut':
-            hut_info = hut(w, w2, i, j)
+            hut_info = hut_plot(w, w2, i, j, blocked)
         elif sp == 'empty':
-            groves[(i, j)] = empty_plot(w, w2, i, j, pc.get((i, j), ()))
+            groves[(i, j)] = empty_plot(w, w2, i, j, blocked)
         else:
-            groves[(i, j)] = grove(w, w2, i, j, sp, pc.get((i, j), ()))
-    posts = build_posts(w, w2)
-    res = dict(w2=w2, wd=wd, groves=groves, hut=hut_info, posts=posts, own2=own2,
+            groves[(i, j)] = grove(w, w2, i, j, sp, blocked)
+    res = dict(w2=w2, wd=wd, groves=groves, hut=hut_info, own2=own2,
                ring_infos=ring_infos, ward2_world=w)
     if ward1:
-        w1, own1, infos1, gi = build_ward1(wd, food_farm=food_farm)
         for q, blk in w.blocks.items():          # ward 2 under ward 1's blocks where they meet
             if q not in w1.blocks:
                 w1.blocks[q] = blk
@@ -547,19 +507,40 @@ def build(wd=None, ward1=True, food_farm=True):
     return res
 
 
+def fence_blocker(w, w1, wd, w2, gi):
+    """blocked(x, z) for the plot fences: a column taken at the fence or lantern row by
+    ward 2's ring (curtain, towers) or ward 1 (its west curtain, plinth, buttresses, seam
+    tower), a ring tower's footprint (its room is open at the fence row), the mini
+    gate's columns or the path apron in front of its passage."""
+    g = w2.g
+    cols = set()
+    for world in (w, w1):
+        if world is None:
+            continue
+        cols |= {(q[0], q[2]) for q in world.blocks if g <= q[1] <= g + 1}
+    for a, b, c, d in list(w2.ring_boxes()) + list(wd.ring_boxes()):    # tower rooms too
+        cols |= {(x, z) for x in range(a, b + 1) for z in range(c, d + 1)}
+    if gi is not None:
+        cols |= {(q[0], q[2]) for q in _box_blocks(w1, wd, gi)}
+        x0, x1, z0, z1 = gate_passage(wd, gi)
+        cols |= {(x, z) for x in range(x0 - GATE_APRON, x0) for z in range(z0, z1 + 1)}
+    return lambda x, z: (x, z) in cols
+
+
 def ward1_obj():
     return Ward(WARD)
 
 
 def _gate_ground(w, wd, w2, gi):
-    """Ward 2's lane in front of the gate is dirt path (the curtain's plinth is not there:
-    the gate tower's columns)."""
+    """The apron in front of the gate passage is dirt path (the passage is 4 wide, ward
+    2's path 2 wide: the fence stays off the apron)."""
     x0, x1, z0, z1 = gate_passage(wd, gi)
-    for x in range(w2.grid_box[1] - 3, x0):
+    for x in range(x0 - GATE_APRON, x0):
         for z in range(z0, z1 + 1):
             b = w.get(x, w2.g - 1, z)
             if w.get(x, w2.g, z) is None and (b is None or b.name in ('grass_block', 'gravel')):
                 w.put(x, w2.g - 1, z, PATH)
+
 
 
 # ================================================================= light check
@@ -624,7 +605,7 @@ def ring_cells(res):
 
 
 def spawn_cells(w, w2, i, j, skip=()):
-    """Ground cells of plot (i, j) (its whole 16 x 16, lanes included) where a mob could
+    """Ground cells of plot (i, j) (its whole 16 x 16, paths included) where a mob could
     stand: a full block at g - 1 with two passable cells over it. Dirt path is counted
     too (conservative: Bedrock spawning on it is uncertain)."""
     x0, x1, z0, z1 = w2.plot_box(i, j)

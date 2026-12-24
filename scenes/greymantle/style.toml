@@ -32,21 +32,21 @@ outputs = [
 
 # Logging ward 2 (PROPOSAL, Dec 2026): a 3 x 4 plot ward west of ward 1 on the animal
 # farm wall (USER), a grove per tree species, the logging hut, an empty plot for a future
-# species (USER), dirt paths and light posts (USER), mini gate B (USER). Code, constants
-# and sources in ward2/.
+# species (USER), 2-wide dirt paths, a fence round each plot with open middles, lights
+# on the fences (USER), mini gate B (USER). Code, constants and sources in ward2/.
 [[render]]
 id = "ward2"
 title = "Ward 2: the logging ward (proposal)"
-summary = "A 3 x 4 plot ward west of ward 1 sharing its animal-farm (west) wall: a grove per tree species, the logging hut, one plot kept for a future species, dirt-path lanes with light posts and mini gate B into ward 1."
+summary = "A 3 x 4 plot ward west of ward 1 sharing its animal-farm (west) wall: a grove per tree species, the logging hut, one plot kept for a future species, 2-wide dirt paths, a fence round every plot with the middle 4 of each side open, lanterns on the fence posts and mini gate B into ward 1."
 scene = ["ward2/ward2_scene.py"]
 outputs = [
   { glob = "out/ward2_iso_front.png", caption = "Ward 2 from the north-west: groves, the logging hut, the new west curtain and towers" },
   { glob = "out/ward2_iso_back.png", caption = "Ward 2 from the south-west" },
   { glob = "out/ward2_plan.png", caption = "Top view with ward 1's west column (north at the bottom, east on the left), each plot labelled" },
   { glob = "out/ward2_context.png", caption = "Ward 2 beside the whole of ward 1 (unchanged), joined by mini gate B" },
-  { glob = "out/ward2_grove.png", caption = "The dark oak grove, canopy cut away: low lanterns, marker post, fence, gate, walk" },
-  { glob = "out/ward2_light_post.png", caption = "A light post at a lane crossing on its coarse-dirt edging" },
-  { glob = "out/ward2_gate.png", caption = "Mini gate B in ward 1's west curtain, seen from ward 2's lane" },
+  { glob = "out/ward2_grove.png", caption = "The dark oak grove, canopy cut away: plot fence and openings, fence-post lanterns, flush shroomlights, cross walk" },
+  { glob = "out/ward2_fence.png", caption = "A plot fence corner and opening beside the 2-wide dirt path" },
+  { glob = "out/ward2_gate.png", caption = "Mini gate B in ward 1's west curtain, seen from ward 2's path" },
 ]
 hero = "ward2_iso_front.png"
 readme = "ward2/README.md"

@@ -917,12 +917,12 @@ mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
 | Grid | 3 x 4 plots, design x -24..23, z 24..87 = world X 2592..2639, Z -224..-161, Y 93 (PLAN) |
 | Ring | new curtain (ward 1's buttressed spec) on the front, back and west sides; new NW / SW corner towers; seam tower on west seam 2; ward 1's west curtain and its NW / SW towers are the east side |
 | Plots | row 0: oak, birch, cherry; row 1: acacia, logging hut, poplar; row 2: mangrove, empty (USER: for a future species), dark oak; row 3: pale oak, giant spruce, jungle |
-| Groves | fence on the usable edge (none on curtain sides), spruce gate onto the working lane (rows 0 and 1 onto the gate lane, rows 2 and 3 onto theirs), marker post of the grove's own log + lantern beside the gate, a 1-wide dirt-path walk, low lanterns from `farm_kit.lamp_cover` (planned for light 11) |
+| Plot fence | every plot (USER): one spruce fence ring at local 1 / 14 just inside the path, the middle 4 of each side (local 6..9) open with no gate; left out under curtains, towers, ward 1's plinth / buttresses and the 4-block apron in front of the mini gate |
+| Groves | planting inside local 2..13; a 1-wide dirt-path cross walk joining the four openings; flush shroomlights in a fixed pattern per grid (5 pinwheel on the 4 grid, 2 on the 5 grid and mangrove, 4 beside the 2 x 2 squares), planned for light 11 |
 | Planting | 1 x 1 on a 4 grid (oak, birch, poplar), 5 grid (cherry, acacia), 6 grid (mangrove); 2 x 2 squares at 4 and 10 (dark oak, pale oak, giant spruce, jungle) |
 | Grounds | grass; podzol (giant spruce); pale moss (pale oak); mud (mangrove); coarse-dirt patches (acacia, dark oak) |
-| Paths | every lane dirt path (USER); the hut's gravel lane becomes dirt path and its paved apron coarse dirt (render-time override) |
-| Light posts | 16, at every lane crossing and lane end: coarse-dirt edging, 3 stripped spruce logs, spruce fence cap and arm, hanging lantern |
-| Light | lowest ground block light per plot 3..7 (mobs need 0); lowest at a sapling 11 (needs 9) |
+| Paths | 2 wide between plots (USER: each plot's local 0 and 15), all dirt path (USER); none along the curtains (the curtain covers the plot edge); the hut's gravel lane becomes dirt path and its paved apron coarse dirt (render-time override) |
+| Light | no free-standing posts (USER): lanterns on the fence posts at the corners and every fence end (108), 37 flush shroomlights in the groves; lowest ground block light per plot 6..10 (mobs need 0); lowest at a sapling 11 (needs 9) |
 | Mini gate | form B (USER) on ward 1's west curtain, seam 1, passage world X 2638..2641, Z -210..-207 |
 
 ## Standalone builds (outside the ward)

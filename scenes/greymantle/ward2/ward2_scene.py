@@ -7,8 +7,9 @@ ward2_kit.py; the constants here only say what to show.
                               east on the left, as ward 1's plan)
     out/ward2_iso_front.png   ward 2 from the front-west (north-west), labelled
     out/ward2_iso_back.png    ward 2 from the back (south-west)
-    out/ward2_grove.png       close-up: the dark oak grove (lanterns, marker post, fence, walk)
-    out/ward2_light_post.png  detail: one light post on its coarse-dirt edging
+    out/ward2_grove.png       close-up: the dark oak grove (plot fence, openings, fence-post
+                              lanterns, flush shroomlights, cross walk)
+    out/ward2_fence.png       detail: a plot fence corner and opening beside the 2-wide path
     out/ward2_gate.png        mini gate B in ward 1's west curtain, from ward 2
     out/ward2_context.png     ward 2 beside the whole of ward 1 (from the north-west)
 
@@ -30,12 +31,15 @@ LABEL_SIZE = 26             # ESTIMATE (view only): label font px
 PLAN_SCALE = 18             # ESTIMATE (view only): px per block, plan
 ISO_SCALE = 16              # ESTIMATE (view only): px per block, ward 2 iso views
 CLOSE_SCALE = 44            # ESTIMATE (view only): px per block, grove close-up
-POST_SCALE = 110            # ESTIMATE (view only): px per block, light-post detail
+FENCE_SCALE = 52            # ESTIMATE (view only): px per block, fence detail
 GATE_SCALE = 40             # ESTIMATE (view only): px per block, mini gate close-up
 CONTEXT_SCALE = 11          # ESTIMATE (view only): px per block, context view
-POST_YAW = 22               # ESTIMATE (view only): turn toward the front so the lantern shows
+FENCE_PLOT = (1, 2)         # view only: the fence detail shows the empty plot's north-west corner
+FENCE_SPAN = 11             # view only: local cells shown past the corner (the opening included);
+                            # 2 cells shown before it: the path and the next plot's fence
+FENCE_CUT = 2               # view only: the fence detail keeps rows g .. g + 2
 GATE_YAW = 70               # ESTIMATE (view only): look at the gate's west face from ward 2
-GATE_SLICE = 5              # view only: blocks shown either side of the gate lane (groves cut)
+GATE_SLICE = 5              # view only: blocks shown either side of the gate path (groves cut)
 WEST_COL = 16               # view only: ward 1 columns shown beside ward 2 (its column 0)
 GROVE_CUT = 3               # view only: the close-up keeps rows g .. g + 3 (canopy cut away)
 GROVE = (2, 2)              # view only: the close-up grove (dark oak)
@@ -50,7 +54,7 @@ def plot_text(ij, sp):
     if sp == 'empty':
         return f'{ij}: empty, {K.EMPTY_NOTE}'
     if sp == 'hut':
-        return f'{ij}: logging hut (the hut module, turned to face the gate lane)'
+        return f'{ij}: logging hut (the hut module, turned to face the gate path)'
     big = K.FK.SPECIES[sp]['big']
     return f'{ij}: {name(sp)} grove' + (' (2 x 2 trees)' if big else '')
 
@@ -70,8 +74,9 @@ def main():
     lo_light = min(r['min_ground'] for r in rep.values())
     lo_sap = min(r['min_sapling'] for r in rep.values() if r.get('min_sapling') is not None)
     note = (f'PROPOSAL. Ward 2 = 3 x 4 plots, world X {gx0 + 2616}..{gx1 + 2616}, Z {gz0 - 248}..'
-            f'{gz1 - 248}, walking level Y 93; lowest block light on any plot ground {lo_light} '
-            f'(mobs need 0), lowest at a sapling {lo_sap} (needs 9); cellars not shown')
+            f'{gz1 - 248}, walking level Y 93; lights only on the plot fences (+ flush shroomlights '
+            f'in the groves); lowest block light on any plot ground {lo_light} (mobs need 0), '
+            f'lowest at a sapling {lo_sap} (needs 9); cellars not shown')
     under = {'y': (g - 2, None)}
     gp = K.gate_passage(wd, res['gate'])
     gate_pt = ((gp[0] + gp[1] + 1) / 2, g + 0.2, (gp[2] + gp[3] + 1) / 2)
@@ -89,11 +94,12 @@ def main():
         side = 'left' if ij[0] == 2 else 'right'
         plan.append(L(plot_text(ij, sp), c(ij), side))
     plan += [
-        L('Mini gate B: ward 1 lane -> ward 2 lane', gate_pt, 'left'),
+        L('Mini gate B: ward 1 lane -> ward 2 path', gate_pt, 'left'),
         L('Ward 1: stable (plots (0, 0) + (1, 0))', (wd.grid_box[0] + 8, g, wd.grid_box[2] + 8), 'left'),
         L('Ward 1: animal pens (column 0)', (wd.grid_box[0] + 8, g, wd.grid_box[2] + 40), 'left'),
-        L('Light post at every lane crossing', res['posts'][4], 'right'),
-        L('Dirt-path lanes, 4 wide', (gx0 + 16, g, gz0 + 47), 'right'),
+        L('Dirt paths between the plots, 2 wide', (gx0 + 16, g, gz0 + 44.5), 'right'),
+        L('Plot fence: the middle 4 of each side open', gv[(1, 2)]['opening'], 'right'),
+        L('Lanterns on the fence posts (corners, opening ends)', gv[(1, 2)]['lantern'], 'right'),
     ]
     render(tw, ortho('top'), f'{OUT}/ward2_plan.png', labels=plan,
            clip=H.clip({'x': (None, east)}),
@@ -127,7 +133,7 @@ def main():
         L('New corner tower (NW)', tower_top(res['own2'], 'corner_fl'), 'right'),
         L('Birch grove (1, 0)', top_pt((1, 0), 0.8), 'left'),
         L('Cherry grove (2, 0)', top_pt((2, 0), 0.8), 'left'),
-        L('Logging hut (1, 1): door on the gate lane', hut['roof'], 'right'),
+        L('Logging hut (1, 1): door on the gate path', hut['roof'], 'right'),
         L('Poplar grove (2, 1): red, orange, yellow', top_pt((2, 1), 0.8), 'left'),
         L(f'Empty plot (1, 2): {K.EMPTY_NOTE}', c((1, 2), 0.3), 'left'),
         L('Dark oak grove (2, 2)', top_pt((2, 2), 0.8), 'left'),
@@ -161,21 +167,23 @@ def main():
     gi = gv[GROVE]
     x0, x1, z0, z1 = w2.plot_box(*GROVE)
     r = rep[GROVE]
-    lamp = max(gi['lamps'], key=lambda q: q[2])
-    post = [q for q in res['posts'] if x0 <= q[0] <= x1 and z0 <= q[2] <= z1 + 2]
+    lamp = max(gi['lamps'], key=lambda q: (q[2], -q[0]))
+    flush = max(gi['flush_pts'], key=lambda q: (q[2], q[0]))     # the one not behind a trunk
+    wk = K.PLANTING[gi['sp']]['walk']
+    opening = [q for q in gi['plan']['openings'] if q[1] == max(o[1] for o in gi['plan']['openings'])]
+    op = opening[len(opening) // 2]
     close = [
-        L(f'Species marker post: {name(gi["sp"]).lower()} logs + lantern', gi['marker'], 'right'),
-        L('Gate on the lane (spruce fence gate)', gi['gate'], 'right'),
-        L('Walk: 1-wide dirt path, leaves kept 3 clear', gi['walk'], 'right'),
-        L('Low fence on the usable edge', gi['fence'], 'left'),
-        L(f'Low lanterns: every sapling at light {r["min_sapling"]}+ (needs 9)', lamp, 'left'),
+        L('Walk: 1-wide dirt-path cross joining the openings', (x0 + wk + .5, g, z0 + K.USABLE[1] + .5), 'right'),
+        L('Opening: the middle 4 of the side, no gate', (x0 + op[0] + .5, g + .1, z0 + op[1] + .5), 'right'),
+        L('Plot fence (one ring, just inside the path)', gi['fence'], 'left'),
+        L('Lantern on a fence post (corner or opening end)', lamp, 'left'),
+        L(f'Shroomlight set flush in the ground ({len(gi["flush"])}, one beside each square): '
+          f'every sapling at light {r["min_sapling"]}+', flush, 'left'),
         L('2 x 2 sapling square (four saplings)', gi['sapling'], 'left'),
         L('Felled: 2 x 2 stump, break and replant', gi['stump'], 'left'),
         L('Grown 2 x 2 trunk (canopy cut away)', (gi['grown'][0] + .5, g + 2, gi['grown'][2] + .5), 'left'),
-        L('Dirt-path lane, 4 wide', (x0 + 6, g, z1 + 0.5), 'right'),
+        L('Dirt path between the plots, 2 wide', (x0 + 3.5, g, z1 + 1), 'right'),
     ]
-    if post:
-        close.append(L('Light post at the lane crossing', post[0], 'right'))
     render(tw, iso('back-right'), f'{OUT}/ward2_grove.png', labels=close,
            clip=H.clip({'x': (x0 - 2, x1 - 2), 'z': (z0 - 2, z1 + 2), 'y': (g - 2, g + GROVE_CUT)}),
            title=f'Logging ward 2: the {name(gi["sp"]).lower()} grove, plot {GROVE}, '
@@ -183,38 +191,42 @@ def main():
            note=f'PROPOSAL; lowest ground block light on the plot {r["min_ground"]} (mobs spawn only at 0)',
            scale=CLOSE_SCALE, style=st, compass=rose)
 
-    # -------------------------------------------------- (e) light post detail
-    pw = World()
-    for x in range(-3, 5):
-        for z in range(-3, 5):
-            lane = x < 0 or z < 0
-            pw.put(x, -1, z, K.PATH if lane else 'grass_block')
-            pw.put(x, -2, z, 'dirt')
-    for x in range(2, 5):
-        pw.put(x, 0, 0, K.FENCE)
-    pw.put(1, -1, 1, 'grass_block')
-    for z in range(1, 5):
-        pw.put(0, 0, z, K.FENCE)
-    lp = K.light_post(pw, 0, 0, 0, (1, 0))
+    # -------------------------------------------------- (e) fence detail
+    fi = gv[FENCE_PLOT]
+    fx0, _, fz0, _ = w2.plot_box(*FENCE_PLOT)
+    fp = fi['plan']
+
+    def lp(q, y=1.4):
+        return (fx0 + q[0] + .5, g + y, fz0 + q[1] + .5)
+    corner = (K.FENCE_RING[0], K.FENCE_RING[0])
+    end = (K.OPENING[0] - 1, K.FENCE_RING[0])
+    mid = (K.OPENING[0] - 3, K.FENCE_RING[0])
     det = [
-        L('Lantern hangs under the arm (light 15: keeps ground 14 steps away above 0)', (lp[0] + .5, lp[1] + .4, lp[2]), 'left'),
-        L('Spruce fence arm and cap', (lp[0] + .5, K.POST_H + .5, lp[2] + .5), 'left'),
-        L(f'Stripped spruce log post, {K.POST_H} tall', (.5, 1.2, 0), 'right'),
-        L('Coarse-dirt edging under the post and the lantern', (1.5, 0, 0), 'right'),
-        L('Dirt-path lane', (-2, -0.2, -2), 'right'),
-        L('Grove fence: the post is its corner', (3.5, 0.6, .5), 'left'),
+        L('Lantern on the corner post', lp(corner), 'right'),
+        L('Lantern on the post at each end of an opening', lp(end), 'right'),
+        L(f'Opening: the middle {K.OPENING[1] - K.OPENING[0] + 1} of the side, open (no gate), dirt path',
+          lp((K.OPENING[0] + 1.5, K.FENCE_RING[0]), 0.05), 'right'),
+        L('Plot fence (spruce), one ring just inside the path', lp(mid, 0.6), 'right'),
+        L(f'Dirt path between the plots, {K.PATH_W} wide (1 from each plot)',
+          (fx0 + 7.5, g, fz0), 'left'),
+        L('The next plot\'s fence: the same ring', (fx0 + 4.5, g + 0.6, fz0 - 1.5), 'left'),
     ]
-    render(H.world(pw), iso('front-right', yaw=POST_YAW), f'{OUT}/ward2_light_post.png', labels=det,
-           title='Logging ward 2: light post at a lane crossing',
-           note='One at every lane crossing and lane end (16); the arm runs along the fence line, '
-                'so the lanes stay clear', scale=POST_SCALE, style=st)
+    assert corner in fp['lanterns'] and end in fp['lanterns'], 'fence detail: lanterns moved'
+    render(tw, iso('front-right'), f'{OUT}/ward2_fence.png', labels=det,
+           clip=H.clip({'x': (fx0 - 2, fx0 + FENCE_SPAN), 'z': (fz0 - 2, fz0 + FENCE_SPAN),
+                        'y': (g - 2, g + FENCE_CUT)}),
+           title=f'Logging ward 2: a plot fence corner and opening (empty plot {FENCE_PLOT}, '
+                 'north-west corner, from the north-west)',
+           note='Every plot: one fence ring at local 1 / 14, openings at local 6..9 on all four sides; '
+                'lanterns only on the fence posts; left out where a curtain, tower or the mini gate stands',
+           scale=FENCE_SCALE, style=st, compass=rose)
 
     # -------------------------------------------------- (f) mini gate close-up
     gxa, gxb, gza, gzb = gp
     gate = [
         L('Mini gate B: 8 x 4 gate tower in the curtain band', gt['deck'], 'right'),
         L('Arch 4 wide x 4 high on the ward 2 face', gt['arch_out'], 'right'),
-        L('Ward 2 lane (dirt path) in front of the hut door', (gxa - 6, g, gza + 2), 'right'),
+        L('Ward 2\'s 2-wide dirt path; the apron stays clear of fences', (gxa - 6, g, gza + 2), 'right'),
         L('Machicolation over the passage', gt['mach'], 'left'),
         L('Walk carries on through the gate room', gt['walk_door'], 'left'),
     ]
@@ -226,7 +238,7 @@ def main():
     render(H.world(gw), iso('front-right', yaw=GATE_YAW), f'{OUT}/ward2_gate.png', labels=gate,
            clip=H.clip({'x': (gxa - 14, gxb + 8), 'z': (gza - GATE_SLICE, gzb + GATE_SLICE),
                         'y': (g - 2, None)}),
-           title='Logging ward 2: mini gate B through ward 1\'s west curtain, seen from ward 2 (a slice along the lane, trees left out)',
+           title='Logging ward 2: mini gate B through ward 1\'s west curtain, seen from ward 2 (a slice along the path, trees left out)',
            note=f'PROPOSAL; passage world X {gxa + 2616}..{gxb + 2616}, Z {gza - 248}..{gzb - 248}, '
                 f'mini_gate_kit form B mirrored onto the west curtain, seam {K.GATE_SEAM}',
            scale=GATE_SCALE, style=st, compass=rose)
