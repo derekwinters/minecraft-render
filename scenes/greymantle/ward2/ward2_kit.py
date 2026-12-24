@@ -107,8 +107,9 @@ LIGHT = {'lantern': 15, 'torch': 14, 'wall_torch': 14, 'campfire': 15, 'fire': 1
 GATE_SEAM = 1               # PLAN: ward 1's west curtain, first seam (passage world Z -210..-207)
 GATE_APRON = 4              # ESTIMATE: dirt path this far out in front of the gate passage
                             # (its 4-wide mouth); the fence stays off it
-PLINTH = 1                  # FILE (curtain variant buttressed): ward 1's west curtain plinth stands
-                            # 1 out, on column 2's last usable column (buttresses 2 out every 8)
+PLINTH = 1                  # FILE (curtain variant buttressed_wallrail): ward 1's west curtain
+                            # plinth stands 1 out, on column 2's last usable column (buttresses 2 out
+                            # under the lantern posts, world Z ending in 0)
 HUT_TURN = 2                # ESTIMATE: the hut turned 180 degrees so its door faces north, onto
                             # the mini gate's path (its own frame has the door on +z)
 HUT_GROUND = {'gravel': PATH, 'grass_block': 'grass_block'}   # USER: no gravel in ward 2
@@ -121,7 +122,7 @@ def ward1():
 
 def ward2(wd):
     """Ward 2 as a second Ward on ward 1's plot grid, west of it: new curtain on its
-    front, back and west sides (ward 1's buttressed curtain spec), new corner towers on
+    front, back and west sides (ward 1's curtain spec and variant, buttressed_wallrail), new corner towers on
     its two west corners and a seam tower mid-way along its west side (as ward 1's);
     ward 1's west curtain and its NW / SW corner towers are its east side (not rebuilt).
     The same construction as mini_gate_kit.ward2, mirrored."""
@@ -601,6 +602,16 @@ def ring_cells(res):
         out |= {(x, z) for x in range(a, b + 1) for z in range(c, d + 1)}
     if res.get('gate'):
         out |= {(q[0], q[2]) for q in res['own1']['mini_gate']}
+    return out
+
+
+def wall_blocks(res):
+    """Every block of the curtains: ward 2's new curtain and (with ward 1) ward 1's, whose
+    west curtain is ward 2's east side. Their lantern posts (variant buttressed_wallrail)
+    are the wall design, not posts in the plots."""
+    out = set(res['own2'].get('curtain', ()))
+    if res.get('own1'):
+        out |= set(res['own1'].get('curtain', ()))
     return out
 
 

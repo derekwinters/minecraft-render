@@ -155,7 +155,9 @@ class Ward2(unittest.TestCase):
 
     def test_no_scattered_posts(self):
         """USER: no free-standing light posts: every lantern in ward 2 stands on a plot
-        fence post (or belongs to the hut module); every other light is a flush block."""
+        fence post (or belongs to the hut module); every other light is a flush block.
+        The curtains' own lantern posts (on the wall, over a buttress) are the wall design
+        and are left to the curtain; they must stand on the wall, never in a plot."""
         r = res()
         w, w2 = r['world'], r['w2']
         g = w2.g
@@ -164,8 +166,14 @@ class Ward2(unittest.TestCase):
                for z in range(hz0 + K.USABLE[0], hz0 + K.USABLE[1] + 1)}
         gx0, gx1, gz0, gz1 = w2.grid_box
         ring = K.ring_cells(r)
+        wall = K.wall_blocks(r)
         for (x, y, z), b in w.blocks.items():
             if not (gx0 <= x <= gx1 and gz0 <= z <= gz1) or (x, z) in ring or (x, z) in hut:
+                continue
+            if (x, y, z) in wall:
+                if b.name in K.LIGHT:               # a curtain lantern post: on the wall top
+                    self.assertGreaterEqual(y, g + 4, (x, y, z))
+                    self.assertEqual(w.get(x, y - 1, z).name, 'stone_brick_wall', (x, y, z))
                 continue
             if b.name in K.LIGHT and y >= g:
                 self.assertEqual((b.name, y), (K.FENCE_LANTERN, g + 1), (x, y, z))

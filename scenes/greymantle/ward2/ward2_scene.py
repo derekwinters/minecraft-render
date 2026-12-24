@@ -74,7 +74,7 @@ def main():
     lo_light = min(r['min_ground'] for r in rep.values())
     lo_sap = min(r['min_sapling'] for r in rep.values() if r.get('min_sapling') is not None)
     note = (f'PROPOSAL. Ward 2 = 3 x 4 plots, world X {gx0 + 2616}..{gx1 + 2616}, Z {gz0 - 248}..'
-            f'{gz1 - 248}, walking level Y 93; lights only on the plot fences (+ flush shroomlights '
+            f'{gz1 - 248}, walking level Y 93; plot lights only on the fences (+ flush shroomlights '
             f'in the groves); lowest block light on any plot ground {lo_light} (mobs need 0), '
             f'lowest at a sapling {lo_sap} (needs 9); cellars not shown')
     under = {'y': (g - 2, None)}
@@ -128,7 +128,7 @@ def main():
         L('Mangrove grove (0, 2): prop roots on mud', top_pt((0, 2), 0.6), 'right'),
         L('Pale oak grove (0, 3) on pale moss', top_pt((0, 3), 0.8), 'right'),
         L('Giant spruce (1, 3) on podzol', top_pt((1, 3), 0.9), 'right'),
-        L('New west curtain (buttressed, as ward 1)', (rx0 + 1, g + 8, gz0 + 20), 'right'),
+        L('New west curtain (wall rail + buttresses, as ward 1)', (rx0 + 1, g + 8, gz0 + 20), 'right'),
         L('Seam tower mid-way on the west side', tower_top(res['own2'], 'seam_left'), 'right'),
         L('New corner tower (NW)', tower_top(res['own2'], 'corner_fl'), 'right'),
         L('Birch grove (1, 0)', top_pt((1, 0), 0.8), 'left'),
