@@ -20,9 +20,9 @@ from blockrender.mason import expr as E                      # noqa: E402
 from blockrender.mason.syntax import parse                   # noqa: E402
 
 HEAD = '''\
-build: Test hut
+title: Test hut
 style: plain
-plot: 12 x 10, border 1
+plot: 12 by 10, border 1
 dimensions:
   W: 6, estimate
   H: 4, user: stated
@@ -41,8 +41,8 @@ roles:
 '''
 HUT = HEAD + '''\
 ground: pad, border lane
-hut: room, x 2..2 + W - 1, z 3..7
-  walls: wall, height H, base course base
+room hut: x 2..2 + W - 1, z 3..7
+  walls: height H, base course base
   roof: gable, ridge along x
   door: front, centre, torches both sides
   window: left, at 5, y 2..3
@@ -60,14 +60,14 @@ class TestSyntax(unittest.TestCase):
         return cm.exception
 
     def test_tabs_and_missing_colon(self):
-        e = self.err('build: x\n\tstyle: plain\nplot 4 x 4\n')
+        e = self.err('title: x\n\tstyle: plain\nplot 4 by 4\n')
         lines = [p[1] for p in e.problems]
         self.assertEqual(lines, [2, 3])
         self.assertIn('tabs', e.problems[0][2])
         self.assertIn('missing the colon', e.problems[1][2])
 
     def test_bad_character(self):
-        e = self.err('build: x {y}\n')
+        e = self.err('title: x {y}\n')
         self.assertIn("'{'", e.text())
         self.assertIn('t.mason:1', e.text())
 
@@ -108,10 +108,11 @@ class TestSyntax(unittest.TestCase):
 class TestArithmetic(unittest.TestCase):
     D = {'A': 7, 'B_2': 3}
 
-    def test_precedence_and_floor_division(self):
+    def test_precedence_and_division_rounds_down(self):
         self.assertEqual(E.number('A + B_2 * 2', self.D), 13)
-        self.assertEqual(E.number('A // 2 - 1', self.D), 2)
-        self.assertEqual(E.number('-A // 2', self.D), -4)
+        self.assertEqual(E.number('A / 2 - 1', self.D), 2)
+        self.assertEqual(E.number('-A / 2', self.D), -4)
+        self.assertEqual(E.number('1 / 2', self.D), 0)
         self.assertEqual(E.number('A-B_2-1', self.D), 3)
 
     def test_ranges_and_lists(self):
@@ -127,12 +128,10 @@ class TestArithmetic(unittest.TestCase):
     def test_leftovers_are_errors(self):
         with self.assertRaises(MasonError):
             E.number('1 2', self.D)
-        with self.assertRaises(MasonError):
-            E.number('1 / 2', self.D)
 
     def test_dimensions_in_a_file(self):
         r = build('''\
-        place: wall, x W + 1, y H // 2, z 2
+        place: wall, x W + 1, y H / 2, z 2
         ''')
         self.assertEqual(r.world.get(7, 2, 2).name, 'stone_bricks')
         self.assertIn('stated', r.sources['H'])
@@ -141,7 +140,7 @@ class TestArithmetic(unittest.TestCase):
 class TestAnchorsAndPrimitives(unittest.TestCase):
     def test_faces_inside_centre_default_front(self):
         r = build('''\
-        hut: room, x 2..7, z 3..7
+        room hut: x 2..7, z 3..7
         place: lantern, at hut.inside.back + up 2, x 3
         place: torch, at hut.centre
         ''')
@@ -150,7 +149,7 @@ class TestAnchorsAndPrimitives(unittest.TestCase):
 
     def test_front_plus_z_turns_left_and_right(self):
         r = build('''\
-        hut: room, x 2..7, z 3..7
+        room hut: x 2..7, z 3..7
         place: lantern, at hut.left.centre
         place: torch, at hut.front.centre
         ''', head=HEAD.replace('plot:', 'front: +z\nplot:'))
@@ -159,7 +158,7 @@ class TestAnchorsAndPrimitives(unittest.TestCase):
 
     def test_compass_follows_minecraft(self):
         r = build('''\
-        hut: room, x 2..7, z 3..7
+        room hut: x 2..7, z 3..7
         place: lantern, at hut.east.centre
         ''', head=HEAD.replace('plot:', 'compass: north -z\nplot:'))
         self.assertIsNotNone(r.world.get(7, 0, 5))                  # north -z: east is +x
@@ -193,13 +192,13 @@ class TestAnchorsAndPrimitives(unittest.TestCase):
 
     def test_unknown_place(self):
         with self.assertRaises(MasonError) as cm:
-            build('place: wall, at hutt.front\nhut: room, x 2..7, z 3..7\n')
+            build('place: wall, at hutt.front\nroom hut: x 2..7, z 3..7\n')
         self.assertIn('unknown place "hutt"', str(cm.exception))
 
 
 class TestPlans(unittest.TestCase):
-    def plan(self, grid, legend='    #: wall\n    .: leave\n'):
-        return build('hut: room, x 2..4, z 3..4\nplan hut level 1:\n  legend:\n' + legend +
+    def plan(self, grid, legend='    #: wall\n'):
+        return build('room hut: x 2..4, z 3..4\nplan hut level 1:\n  legend:\n' + legend +
                      '  grid:\n' + ''.join('    ' + r + '\n' for r in grid))
 
     def test_orientation_front_at_the_bottom(self):
@@ -209,7 +208,7 @@ class TestPlans(unittest.TestCase):
         self.assertEqual(len(r.world.blocks), 2)
 
     def test_legend_props_and_height(self):
-        r = self.plan(['s.#', '...'], '    #: wall, height 3\n    .: leave\n'
+        r = self.plan(['s.#', '...'], '    #: wall, height 3\n'
                                       '    s: oak_stairs, facing back\n')
         self.assertEqual(r.world.get(2, 1, 4).props['facing'], '+z')
         self.assertEqual([r.world.get(4, y, 4).name for y in (1, 2, 3)], ['stone_bricks'] * 3)
@@ -229,13 +228,129 @@ class TestPlans(unittest.TestCase):
 
     def test_unused_legend_entry(self):
         with self.assertRaises(MasonError) as cm:
-            self.plan(['...', '...'])
-        self.assertIn('never used', str(cm.exception))
+            self.plan(['...', '...'])                               # "#" unused; "." is default
+        self.assertIn('legend "#" is never used', str(cm.exception))
 
     def test_unknown_legend_block(self):
         with self.assertRaises(MasonError) as cm:
-            self.plan(['q..', '...'], '    q: oak_stair\n    .: leave\n')
+            self.plan(['q..', '...'], '    q: oak_stair\n')
         self.assertIn('did you mean "oak_stairs"', str(cm.exception))
+
+
+class TestRevisionOneSyntax(unittest.TestCase):
+    """Review round 1, syntax: keyword-first heads, quoted labels, role defaults,
+    "." in legends, "/", ground and floor, title and plot, comments."""
+
+    def err(self, body, head=HEAD):
+        with self.assertRaises(MasonError) as cm:
+            build(body, head)
+        return cm.exception.text()
+
+    # A4
+    def test_keyword_first_heads(self):
+        r = build('room path: x 2..7, z 3..7\n'
+                  'area ground: x 8..9, z 3..4\n'
+                  'on path:\n'
+                  '  walls: height 2\n'
+                  'fill: lane, at ground, y 0\n')
+        self.assertEqual(r.spaces['path'].kind, 'room')
+        self.assertEqual(r.spaces['ground'].kind, 'area')
+        self.assertEqual(r.world.get(2, 2, 3).name, 'stone_bricks')
+        self.assertEqual(r.world.get(9, 0, 4).name, 'gravel')
+
+    def test_old_name_first_head_suggests_the_new_form(self):
+        t = self.err('hut: room, x 2..7, z 3..7\n')
+        self.assertIn('write the kind first, then the name: "room hut: x 2..7, z 3..7"', t)
+        t = self.err('log yard: area, x 8..9, z 1..2\n')
+        self.assertIn('"area log yard: x 8..9, z 1..2"', t)
+
+    def test_title_and_plot_by(self):
+        r = build('')
+        self.assertEqual(r.title, 'Test hut')
+        self.assertIn('"title:"', self.err('', HEAD.replace('title:', 'build:')))
+        self.assertIn('"16 by 16"', self.err('', HEAD.replace('12 by 10', '12 x 10')))
+
+    # A5
+    def test_quoted_label_keeps_its_commas(self):
+        r = build('label: "Goods: hay, barrels and water", x 3, z 2, side left\n'
+                  'label: "Hash # and comma, too", x 3, z 2\n'
+                  'label: Plain text, x 4, z 2\n')
+        self.assertEqual([lb[0] for lb in r.labels],
+                         ['Goods: hay, barrels and water', 'Hash # and comma, too', 'Plain text'])
+
+    def test_unquoted_label_with_a_comma_suggests_quotes(self):
+        t = self.err('label: Goods: hay, barrels, x 3, z 2\n')
+        self.assertIn('put text with commas in quotes', t)
+        self.assertIn('label: "Goods: hay, barrels"', t)
+
+    def test_quotes_only_for_label_text(self):
+        self.assertIn('quotes are only for label text', self.err('place: "wall", x 1, z 1\n'))
+        self.assertIn('not closed', self.err('label: "Front door, x 1, z 1\n'))
+        self.assertIn('whole text in the quotes', self.err('label: "Front" door, x 1, z 1\n'))
+
+    # B1
+    def test_walls_take_the_wall_role_by_default(self):
+        r = build('room hut: x 2..7, z 3..7\n  walls: height 2\n')
+        self.assertEqual([r.world.get(2, y, 3).name for y in (0, 1, 2)], ['stone_bricks'] * 3)
+        self.assertIsNone(r.world.get(2, -1, 3))            # plain style: no footing default
+        r = build('room hut: x 2..7, z 3..7\n  walls: base, height 2, base course wall\n')
+        self.assertEqual([r.world.get(2, y, 3).name for y in (0, 1)],
+                         ['stone_bricks', 'cobblestone'])
+
+    def test_a_missing_default_role_says_what_to_write(self):
+        t = self.err('room hut: x 2..7, z 3..7\n  walls: height 2\n  window: front, at 4, y 1\n'
+                     '  shutters:\n')
+        self.assertIn('default role "shutter" is not defined; add it under roles:', t)
+
+    # B2
+    def test_dot_means_leave_unless_the_legend_says(self):
+        body = ('room hut: x 2..4, z 3..4\nplan hut level 0:\n  legend:\n{}'
+                '  grid:\n    #..\n    ..#\n')
+        r = build(body.format('    #: wall\n'))
+        self.assertEqual(len(r.world.blocks), 2)
+        r = build(body.format('    #: wall\n    .: base\n'))
+        self.assertEqual(len(r.world.blocks), 6)
+        self.assertEqual(r.world.get(3, 0, 3).name, 'cobblestone')
+
+    # B4
+    def test_double_slash_suggests_slash(self):
+        with self.assertRaises(MasonError) as cm:
+            E.number('7 // 2', {})
+        self.assertIn('write "/" to divide (it rounds down)', str(cm.exception))
+        self.assertIn('write "/"', self.err('place: wall, x W // 2, z 1\n'))
+
+    # B5
+    def test_ground_and_floor(self):
+        r = build('area yard: x 8..9, z 1..2\n'
+                  'room hut: x 2..5, z 3..6\n'
+                  '  floor: base, top 2\n'
+                  '  place: lantern, x 3, z 4, floor\n'
+                  'room shed: x 2..4, z 8..9\n'
+                  'fill: lane, at yard, ground\n'
+                  'place: torch, at shed, x 3, z 8, floor\n')
+        self.assertEqual(r.world.get(8, -1, 1).name, 'gravel')
+        self.assertEqual(r.world.get(3, 1, 4).name, 'lantern')    # floor layer of a floor top 2
+        self.assertEqual(r.world.get(3, -1, 8).name, 'torch')     # a room's floor layer: y -1
+
+    def test_floor_needs_a_room_and_one_level_word(self):
+        self.assertIn('floor: which room?', self.err('place: wall, x 1, z 1, floor\n'))
+        self.assertIn('not ground and y', self.err('place: wall, x 1, z 1, ground, y 0\n'))
+
+    # comments
+    def test_hash_starts_a_comment_anywhere_but_legend_keys_and_grids(self):
+        nodes = parse('a: 1#tight comment\n#: not a key here\nb: 2 #\nlegend:\n'
+                      '  # a comment line in the legend\n  #: wall # the walls\n'
+                      '  .:leave#x\ngrid:\n  #.#\n')
+        self.assertEqual([(n.head, n.value) for n in nodes],
+                         [('a', '1'), ('b', '2'), ('legend', ''), ('grid', '')])
+        self.assertEqual([(e.head, e.value) for e in nodes[2].children],
+                         [('#', 'wall'), ('.', 'leave')])
+        self.assertEqual(nodes[3].grid[0][1], '#.#')
+
+    def test_plan_with_hash_key_and_comments(self):
+        r = build('room hut: x 2..4, z 3..4\nplan hut level 0:   #the plan\n  legend:\n'
+                  '    #: wall      #walls\n  grid:\n    #.#\n    ...\n')
+        self.assertEqual(len(r.world.blocks), 2)
 
 
 SCRIPT = '''

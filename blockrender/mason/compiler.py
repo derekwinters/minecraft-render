@@ -13,10 +13,10 @@ from ..world import World, Block
 from . import expr as E
 from .parts import load_style
 from .space import Box, Frame, OPP, VEC, SELECTORS, select, grid_map
-from .syntax import MasonError, parse, suggest
+from .syntax import MasonError, Node, Quoted, parse, suggest
 
 # ------------------------------------------------------------------ vocabulary
-HEADER = ('build', 'name', 'style', 'colourway', 'plot', 'front', 'compass', 'seed',
+HEADER = ('title', 'name', 'style', 'colourway', 'plot', 'front', 'compass', 'seed',
           'dimensions', 'roles', 'views')
 STATEMENTS = ('place', 'fill', 'clear', 'ground', 'part', 'label', 'weather')
 ROOM_STATEMENTS = ('walls', 'floor', 'roof', 'door', 'window', 'beams', 'frame', 'shutters',
@@ -31,12 +31,31 @@ PROPS = {'facing': 'dir3', 'wall': 'dir3', 'axis': ('x', 'y', 'z'),
          'fill': 'word', 'plant': 'block', 'part': ('head', 'foot'), 'shape': 'word',
          'type': 'word', 'face': ('floor', 'wall', 'ceiling')}
 CELL_KINDS = ('leave', 'air', 'lantern post')
+# what a plan's legend means when it does not say (a legend may still define these)
+LEGEND_DEFAULTS = {'.': 'leave'}
+# the roles a primitive uses when the line leaves them out: {statement: {option: role}},
+# '' is the line's first phrase (`walls: height 5` = `walls: wall, height 5`). A style
+# adds to these with style.defaults (greymantle: walls get a base course and footing).
+DEFAULTS = {
+    'walls': {'': 'wall'},
+    'floor': {'': 'floor'},
+    'beams': {'': 'timber'},
+    'shutters': {'': 'shutter'},
+    'pots': {'': 'flower_pot_plant'},
+    'path': {'': 'path'},
+    'frame': {'posts': 'frame_post', 'plate': 'frame_plate'},
+}
+KINDS = ('room', 'area')
+# words that say y: the layer under the plot's walking level, or a room's floor layer
+GROUND_Y = -1
+LEVEL_WORDS = {'ground': 'flag', 'floor': 'flag'}
 
 
 class Space:
     def __init__(self, name, kind, box, node):
         self.name, self.kind, self.box, self.node = name, kind, box, node
         self.walls = None            # wall block
+        self.floor_y = None          # the floor layer, when a floor: line moved it
         self.wall_y0 = 0             # first wall row above the base course
         self.wall_top = None
         self.windows = []            # [(face, [(x, y, z)])]
@@ -106,6 +125,7 @@ class Compiler:
         self.dims = self.r.dims
         self.frame = Frame()
         self.roles = {}
+        self.defaults = {}
         self.style = None
         self.seed = None
         self.plot = None
@@ -141,6 +161,8 @@ class Compiler:
             if h.startswith('variant '):
                 variants[h[8:].strip()] = n
                 continue
+            if h == 'build':
+                raise n.error(f'the title line is "title:", e.g. "title: {n.value or "Market stall"}"')
             if h in HEADER:
                 if h in seen:
                     raise n.error(f'"{h}" is given twice (first on line {seen[h].line})')
@@ -148,7 +170,7 @@ class Compiler:
                 continue
             body.append(n)
         g = lambda k: seen.get(k)                                   # noqa: E731
-        self.r.title = g('build').value if g('build') else None
+        self.r.title = g('title').value if g('title') else None
         stem = os.path.splitext(os.path.basename(self.path or 'build.mason'))[0]
         self.r.name = g('name').value if g('name') else stem
         if g('front'):
@@ -173,6 +195,9 @@ class Compiler:
         self.style = load_style(sname, os.path.dirname(os.path.abspath(self.path or '.')),
                                 g('style'))
         self.r.style = self.style
+        self.defaults = {k: dict(v) for k, v in DEFAULTS.items()}
+        for k, v in (getattr(self.style, 'defaults', None) or {}).items():
+            self.defaults.setdefault(k, {}).update(v)
         colourway = g('colourway').value.strip() if g('colourway') else None
         overrides = {}
         if g('roles'):
@@ -239,8 +264,9 @@ class Compiler:
     def plot_line(self, n):
         ph = n.phrases()
         w = ph[0]
-        if len(w) != 3 or w[1] != 'x':
-            raise n.error('plot: write the size as "16 x 16" (width x depth)')
+        if len(w) != 3 or w[1] != 'by':
+            raise n.error(f'plot: write the size as "16 by 16" (width by depth)'
+                          + (', not with "x"' if len(w) == 3 and w[1] == 'x' else ''))
         wx, wz = E.number(w[0], self.dims, n), E.number(w[2], self.dims, n)
         opts = self.opts(ph[1:], {'border': 'int'}, n)
         self.border = opts.get('border', 0)
@@ -335,6 +361,10 @@ class Compiler:
             if len(words) != 1:
                 raise node.error(f'{key}: one block or role, not "{text}"')
             return self.block(words[0], node)
+        if typ == 'block?':                        # a block or role, or "none" for nothing
+            if len(words) != 1:
+                raise node.error(f'{key}: one block or role (or none), not "{text}"')
+            return None if words[0].lower() == 'none' else self.block(words[0], node)
         if typ == 'blocks':
             return [self.block(w, node) for w in words if w != 'and']
         if typ == 'anchor':
@@ -375,14 +405,40 @@ class Compiler:
                 raise node.error(f'"+ {off}": write an offset as "+ up 2" or "+ east 1"')
             d = self.frame.dir(w[0], node)
             box = box.shift(d, E.number(' '.join(w[1:]), self.dims, node))
+        box.space = sp
         return box
 
     # ------------------------------------------------------------ positions
-    def cells(self, o, node, default_y=0):
-        """Cells from at / x / y / z (each a list of ranges; lists multiply)."""
+    def level_y(self, o, node, room):
+        """The y that `ground` or `floor` names, or None when neither is given."""
+        said = [k for k in LEVEL_WORDS if o.get(k)]
+        if not said:
+            return None
+        if len(said) > 1 or 'y' in o:
+            raise node.error(f'give one of y, ground or floor, not {" and ".join(said + (["y"] if "y" in o else []))}')
+        if said[0] == 'ground':
+            return GROUND_Y
+        sp = getattr(o.get('at'), 'space', None) or room
+        if sp is None or sp.kind != 'room':
+            raise node.error('floor: which room? write the line under the room (or on <room>:), '
+                             'or with "at <room>"; outside a room say "ground"')
+        return self.floor_layer(sp)
+
+    @staticmethod
+    def floor_layer(sp):
+        return sp.floor_y if sp.floor_y is not None else sp.box.y0 - 1
+
+    def cells(self, o, node, default_y=0, room=None):
+        """Cells from at / x / y / z (each a list of ranges; lists multiply), with
+        `ground` or `floor` for y."""
         box = o.get('at')
         axes = {}
+        ly = self.level_y(o, node, room)
+        if ly is not None:
+            axes['y'] = [ly]
         for a in ('x', 'y', 'z'):
+            if a in axes:
+                continue
             if a in o:
                 axes[a] = [v for lo, hi in o[a] for v in range(min(lo, hi), max(lo, hi) + 1)]
             elif box is not None:
@@ -410,6 +466,11 @@ class Compiler:
             for c in n.children:
                 self.statement(c, sp)
             return
+        if words[0] in KINDS and len(words) >= 2:
+            if room is not None:
+                raise n.error(f'"{words[0]} {" ".join(words[1:])}" belongs at the top level, '
+                              f'not inside {room.name}')
+            return self.declare(n, words[0], ' '.join(words[1:]))
         allowed = ROOM_STATEMENTS if room is not None else STATEMENTS
         if h in allowed:
             if n.children and h != 'part':
@@ -418,10 +479,12 @@ class Compiler:
             if h == 'label':
                 return fn(n, room)
             return self.step(n, lambda: fn(n, room))
-        if room is None and n.value and n.value.split(',')[0].strip().lower() in ('room', 'area'):
-            return self.declare(n)
-        choices = list(allowed) + (['plan <place> level N', 'on <place>', '<name>: room',
-                                    '<name>: area'] if room is None else ['plan'])
+        first = n.value.split(',')[0].strip().lower() if n.value else ''
+        if first in KINDS:
+            rest = n.value.split(',', 1)[1].strip() if ',' in n.value else 'x 2..10, z 2..10'
+            raise n.error(f'write the kind first, then the name: "{first} {h}: {rest}"')
+        choices = list(allowed) + (['plan <place> level N', 'on <place>', 'room <name>',
+                                    'area <name>'] if room is None else ['plan'])
         if h in HEADER or h.startswith('variant'):
             raise n.error(f'"{h}" belongs at the top level, not inside {room.name}')
         if room is not None and h in STATEMENTS + HEADER:
@@ -451,13 +514,10 @@ class Compiler:
         st._touched = touched
         self.r.steps.append(st)
 
-    def declare(self, n):
-        name = n.head
-        if name in self.r.spaces or name in HEADER or name in STATEMENTS:
-            raise n.error(f'"{name}" is already used')
-        ph = n.phrases()
-        kind = ph[0][0].lower()
-        o = self.opts(ph[1:], {'x': 'span', 'z': 'span', 'y': 'span', 'at': 'anchor'}, n)
+    def declare(self, n, kind, name):
+        if name in self.r.spaces:
+            raise n.error(f'"{name}" is already used (line {self.r.spaces[name].node.line})')
+        o = self.opts(n.phrases(), {'x': 'span', 'z': 'span', 'y': 'span', 'at': 'anchor'}, n)
         if 'at' in o:
             b = o['at']
             r = {a: o.get(a, (getattr(b, a + '0'), getattr(b, a + '1'))) for a in 'xyz'}
@@ -485,9 +545,9 @@ class Compiler:
             raise n.error('place: what? e.g. "place: lantern, x 3, z 4"')
         kind = ph[0]
         o = self.opts(ph[1:], {'x': 'items', 'y': 'items', 'z': 'items', 'at': 'anchor',
-                               'only on': 'block', 'only empty': 'flag', 'height': 'int'},
-                      n, props=True)
-        cells = self.cells(o, n)
+                               'only on': 'block', 'only empty': 'flag', 'height': 'int',
+                               **LEVEL_WORDS}, n, props=True)
+        cells = self.cells(o, n, room=room)
         self.place_kind(kind, o['_props'], cells, n, o)
 
     st_fill = st_place
@@ -526,8 +586,9 @@ class Compiler:
                 self.put(*p, b, props)
 
     def st_clear(self, n, room):
-        o = self.opts(n.phrases(), {'x': 'items', 'y': 'items', 'z': 'items', 'at': 'anchor'}, n)
-        for p in self.cells(o, n):
+        o = self.opts(n.phrases(), {'x': 'items', 'y': 'items', 'z': 'items', 'at': 'anchor',
+                                    **LEVEL_WORDS}, n)
+        for p in self.cells(o, n, room=room):
             self.r.world.blocks.pop(p, None)
 
     def st_ground(self, n, room):
@@ -549,10 +610,21 @@ class Compiler:
         ph = n.phrases()
         if not ph:
             raise n.error('label: give the text first, e.g. "label: Front door, at hut.front"')
-        text = ' '.join(ph[0])
-        o = self.opts(ph[1:], {'at': 'anchor', 'x': 'items', 'y': 'items', 'z': 'items',
-                               'side': ('left', 'right', 'auto'), 'on': 'text'}, n)
-        cells = self.cells(o, n)
+        quoted = [w for w in ph[0] if isinstance(w, Quoted)]
+        if quoted and len(ph[0]) > 1:
+            raise n.error('label: put the whole text in the quotes, then a comma')
+        if any(isinstance(w, Quoted) for p in ph[1:] for w in p):
+            raise n.error('label: only the text (the first thing on the line) may be quoted')
+        text = str(quoted[0]) if quoted else ' '.join(ph[0])
+        schema = {'at': 'anchor', 'x': 'items', 'y': 'items', 'z': 'items',
+                  'side': ('left', 'right', 'auto'), 'on': 'text', **LEVEL_WORDS}
+        if not quoted and len(ph) > 1 and ph[1][0].lower() not in {k.split()[0] for k in schema}:
+            more = ' '.join(ph[1])
+            raise n.error(f'label: "{more}" is not one of {", ".join(schema)}'
+                          f'{suggest(ph[1][0].lower(), schema)}; if it is part of the text, '
+                          f'put text with commas in quotes: label: "{text}, {more}", ...')
+        o = self.opts(ph[1:], schema, n)
+        cells = self.cells(o, n, room=room)
         xs, ys, zs = zip(*cells)
         pt = ((min(xs) + max(xs) + 1) / 2, (min(ys) + max(ys) + 1) / 2,
               (min(zs) + max(zs) + 1) / 2)
@@ -562,11 +634,13 @@ class Compiler:
         self.r.labels.append((text, pt, o.get('side', 'auto'), views, n))
 
     def st_weather(self, n, room):
-        o = self.opts(n.phrases(), {'from y': 'int', 'all': 'flag'}, n)
+        o = self.opts(n.phrases(), {'from y': 'int', 'from ground': 'flag', 'all': 'flag'}, n)
         if self.style.weatherer is None:
             raise n.error(f'style {self.style.name} has no weathering')
+        if 'from y' in o and o.get('from ground'):
+            raise n.error('weather: from y N or from ground, not both')
         w = self.r.world
-        lo = o.get('from y')
+        lo = GROUND_Y if o.get('from ground') else o.get('from y')
         sub = World()
         sub.blocks = {p: b for p, b in w.blocks.items() if lo is None or p[1] >= lo}
         self.style.weatherer(sub, self.seed)
@@ -620,6 +694,11 @@ class Compiler:
                               f'{suggest(c.head, ("legend", "grid"))}')
         if grid is None:
             raise n.error('plan needs a grid: (the rows, seen from above, front at the bottom)')
+        defaults = set()
+        for ch, meaning in LEGEND_DEFAULTS.items():
+            if ch not in legend and any(ch in t for _, t in grid.grid):
+                legend[ch] = Node(ch, meaning, grid.line, grid.file, grid.indent)
+                defaults.add(ch)
         if box is None:
             raise n.error('plan needs a place (a plot, room or area)')
         rows, cols, cell = grid_map(box, self.frame)
@@ -634,14 +713,15 @@ class Compiler:
             for c, ch in enumerate(text):
                 if ch == ' ':
                     raise MasonError(f'row {r + 1}, column {c + 1}: a space; use "." for '
-                                     f'"leave as it is"', self.file, ln)
+                                     f'"leave as it is" (the default meaning of ".")',
+                                     self.file, ln)
                 if ch not in legend:
                     raise MasonError(f'row {r + 1}, column {c + 1}: "{ch}" is not in the legend',
                                      self.file, ln)
                 used.add(ch)
                 x, z = cell(r, c)
                 out.append((x, z, ch))
-        unused = [k for k in legend if k not in used]
+        unused = [k for k in legend if k not in used and k not in defaults]
         if unused:
             raise legend[unused[0]].error(f'legend "{unused[0]}" is never used in the grid')
         return Plan(out, legend, box, n)
@@ -671,6 +751,39 @@ class Compiler:
             self.place_kind(kind, dict(o['_props']), [(x, y, z)], e, o)
 
     # ---------------------------------------------------------- room statements
+    def lead(self, n, schema, first=True):
+        """A primitive's (block, options), with the roles the line leaves out taken
+        from the defaults (DEFAULTS and the style's). The first phrase is the block
+        unless it starts with one of the line's option words; an option given as
+        "none" is dropped."""
+        stmt = n.head
+        d = self.defaults.get(stmt, {})
+        ph = n.phrases()
+        block = None
+        keys = [k.split() for k in schema]
+        if first and ph and not any([w.lower() for w in ph[0][:len(k)]] == k for k in keys):
+            if len(ph[0]) != 1:
+                raise n.error(f'{stmt}: "{" ".join(ph[0])}": name one block or role first, or '
+                              f'leave it out for the default ({d.get("", "none")})')
+            block, ph = self.block(ph[0][0], n), ph[1:]
+        elif first:
+            block = self.default_role(n, '', d.get(''))
+        o = self.opts(ph, schema, n)
+        for k, role in d.items():
+            if k and k not in o:
+                o[k] = self.default_role(n, k, role)
+        return block, {k: v for k, v in o.items() if v is not None}
+
+    def default_role(self, n, key, role):
+        what = f'"{key} <block>"' if key else 'the block first'
+        if role is None:
+            raise n.error(f'{n.head}: name {what}; there is no default')
+        if role not in self.roles and role not in PALETTE:
+            raise n.error(f'{n.head}: the default role "{role}"{" for " + key if key else ""} '
+                          f'is not defined; add it under roles:, or write {what}'
+                          + (f' (or "{key} none")' if key else ''))
+        return self.block(role, n)
+
     def _room(self, n, room):
         if room is None or room.kind != 'room':
             raise n.error(f'"{n.head}" goes inside a room')
@@ -678,11 +791,9 @@ class Compiler:
 
     def st_walls(self, n, room):
         sp = self._room(n, room)
-        ph = n.phrases()
-        role = self.block(ph[0][0], n)
-        o = self.opts(ph[1:], {'height': 'int', 'base course': 'block', 'footing': 'block'}, n)
+        role, o = self.lead(n, {'height': 'int', 'base course': 'block?', 'footing': 'block?'})
         if 'height' not in o:
-            raise n.error('walls: give the height, e.g. "walls: wall, height 5"')
+            raise n.error('walls: give the height, e.g. "walls: height 5"')
         H = o['height']
         b = sp.box
         rim = b.perimeter()
@@ -701,10 +812,9 @@ class Compiler:
 
     def st_floor(self, n, room):
         sp = self._room(n, room)
-        ph = n.phrases()
-        role = self.block(ph[0][0], n)
-        o = self.opts(ph[1:], {'top': 'int'}, n)
+        role, o = self.lead(n, {'top': 'int'})
         y = o.get('top', sp.box.y0) - 1
+        sp.floor_y = y
         i = sp.box.inset(1)
         for x in range(i.x0, i.x1 + 1):
             for z in range(i.z0, i.z1 + 1):
@@ -861,9 +971,7 @@ class Compiler:
 
     def st_beams(self, n, room):
         sp = self._room(n, room)
-        ph = n.phrases()
-        role = self.block(ph[0][0], n)
-        o = self.opts(ph[1:], {'at': 'axislist', 'y': 'int', 'hanging lanterns': 'flag'}, n)
+        role, o = self.lead(n, {'at': 'axislist', 'y': 'int', 'hanging lanterns': 'flag'})
         if 'at' not in o:
             raise n.error('beams: say where, e.g. "at x 4 and 6 and 8"')
         axis, vals = o['at']
@@ -886,7 +994,7 @@ class Compiler:
         """Timber frame: a plate round the wall top and posts at the corners,
         replacing only plain wall blocks."""
         sp = self._room(n, room)
-        o = self.opts(n.phrases(), {'posts': 'block', 'plate': 'block'}, n)
+        _, o = self.lead(n, {'posts': 'block?', 'plate': 'block?'}, first=False)
         if sp.walls is None:
             raise n.error('frame: needs walls first')
         w, wall = self.r.world, sp.walls
@@ -916,9 +1024,7 @@ class Compiler:
         where the wall beside the glass is plain wall, it is not the only cell
         between two windows, and the cells in front are free."""
         sp = self._room(n, room)
-        ph = n.phrases()
-        block = self.block(ph[0][0], n)
-        self.opts(ph[1:], {}, n)
+        block, _ = self.lead(n, {})
         w = self.r.world
         keep = {sp.walls}
         for out, windows in sp.windows:
@@ -955,9 +1061,7 @@ class Compiler:
 
     def st_pots(self, n, room):
         sp = self._room(n, room)
-        ph = n.phrases()
-        plant = self.block(ph[0][0], n)
-        o = self.opts(ph[1:], {'beside': 'words'}, n)
+        plant, o = self.lead(n, {'beside': 'words'})
         d, cells, y = self._door(sp, o.get('beside', []), n)
         ox, oz = VEC[d]
         along_x = d in ('+z', '-z')
@@ -971,9 +1075,7 @@ class Compiler:
 
     def st_path(self, n, room):
         sp = self._room(n, room)
-        ph = n.phrases()
-        block = self.block(ph[0][0], n)
-        o = self.opts(ph[1:], {'from': 'words', 'to': 'anchor', 'over': 'block'}, n)
+        block, o = self.lead(n, {'from': 'words', 'to': 'anchor', 'over': 'block'})
         d, cells, y = self._door(sp, o.get('from', []), n)
         if 'to' not in o:
             raise n.error('path: say where it ends, e.g. "to plot.usable.front"')

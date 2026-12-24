@@ -7,6 +7,10 @@ A STYLE folder (`scenes/<style>/`) may hold a `mason_parts.py` with a
   * the style's WEATHERING: `style.weatherer = fn(world, seed)`; it must be a
     pure function of each block's position and the seed (no random state), so
     a build compiles to the same blocks every run
+  * DEFAULT ROLES: `style.defaults = {statement: {option: role}}`, added to the
+    language's own (compiler.DEFAULTS) for the roles a line leaves out, e.g.
+    `{'walls': {'base course': 'base', 'footing': 'base'}}` so that
+    `walls: height 5` gets a base course and a footing in this style
   * PARTS: `style.add(Part(...))`, named pieces whose geometry is genuinely
     algorithmic (a storage cellar, a chimney fire) and stays in Python
 
@@ -46,6 +50,7 @@ class Style:
         self.weatherer = None              # fn(world, seed)
         self.canvas = None                 # fn(world, resolve) -> the style's drawing helper
         self.default_seed = None
+        self.defaults = {}                 # {statement: {option: role}} (see compiler.DEFAULTS)
         self.parts = {}
 
     def add(self, part):

@@ -1,20 +1,20 @@
 """Numbers in Mason: integer arithmetic on named dimensions, ranges and lists.
 
     7                       a number
-    HUT_X0 + HUT_WIDTH - 1  dimensions (UPPER_CASE names) with + - * //
+    HUT_X0 + HUT_WIDTH - 1  dimensions (UPPER_CASE names) with + - * /
     -1                      negative numbers
     2..10                   an inclusive range
     4 and 6 and 8           a list (of numbers or ranges)
 
-`*` and `//` bind tighter than `+` and `-`; there are no brackets. `//`
-divides and rounds down. Everything is a whole number, so the result never
+`*` and `/` bind tighter than `+` and `-`; there are no brackets. `/`
+divides and rounds down (7 / 2 is 3, -7 / 2 is -4). Everything is a whole number, so the result never
 depends on floating point.
 """
 import re
 
 from .syntax import MasonError, suggest
 
-_TOKEN = re.compile(r'\s*(\d+|[A-Za-z_][A-Za-z0-9_]*|\.\.|//|[+\-*])')
+_TOKEN = re.compile(r'\s*(\d+|[A-Za-z_][A-Za-z0-9_]*|\.\.|//|[+\-*/])')
 NAME = re.compile(r'^[A-Z][A-Z0-9_]*$')
 
 
@@ -25,6 +25,9 @@ def tokens(text):
         m = _TOKEN.match(text, pos)
         if not m:
             raise ValueError(f'cannot read "{text[pos:].strip()}" in "{text}"')
+        if m.group(1) == '//':
+            raise ValueError(f'"//" in "{text}": write "/" to divide (it rounds down), '
+                             f'e.g. "HUT_DEPTH / 2"')
         out.append(m.group(1))
         pos = m.end()
     return out
@@ -68,7 +71,7 @@ class Expr:
 
     def term(self):
         v = self.atom()
-        while self.peek() in ('*', '//'):
+        while self.peek() in ('*', '/'):
             op = self.take()
             r = self.atom()
             if op == '*':

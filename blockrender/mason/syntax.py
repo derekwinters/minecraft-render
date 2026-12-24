@@ -5,13 +5,17 @@ A Mason file is a tree of lines. Each line is
     head: value          a statement with a value
     head:                a statement whose children are the more-indented lines below
 
-and a line may have both a value and children. `# ` (a hash and a space, or a
-hash at the end of the line) starts a comment. A `grid:` line is followed by
-more-indented raw lines that are taken verbatim (no comments, no phrases).
+and a line may have both a value and children. `#` starts a comment anywhere
+on a line, except in two places where it is a character: the key of a legend
+entry (a line `#: ...` directly under `legend:`) and grid rows. A `grid:`
+line is followed by more-indented raw lines that are taken verbatim (no
+comments, no phrases).
 
 A value is a comma-separated list of PHRASES. A phrase is words separated by
 spaces: the first phrase usually names WHAT (a block, a role, a kind of roof,
 a wall face), the others are `key value...` pairs: `roof: gable, ridge along x`.
+Text in double quotes is one word in which commas and `#` are plain
+characters; only label text may be quoted.
 """
 import difflib
 import re
@@ -60,13 +64,25 @@ class Node:
         return f'Node({self.head!r}, {self.value!r}, line {self.line})'
 
 
-_COMMENT = re.compile(r'(^|\s)#(\s|$)')
-_ALLOWED = re.compile(r"^[A-Za-z0-9_ .,:;+\-*/='?!]*$")
+_ALLOWED = re.compile(r"^[A-Za-z0-9_ .,:;+\-*/='?!\"]*$")
+_QUOTED = re.compile(r'"[^"]*"')
+_LEGEND_HASH = re.compile(r'^(\s*)#(\s*:.*)$')
+QUOTE_HEADS = ('label',)            # the only lines whose text may be quoted
+
+
+class Quoted(str):
+    """Text written in double quotes: one word, commas and # included."""
 
 
 def strip_comment(text):
-    m = _COMMENT.search(text)
-    return text[:m.start()].rstrip() if m else text.rstrip()
+    """The text before the first # that is not inside double quotes."""
+    inside = False
+    for i, ch in enumerate(text):
+        if ch == '"':
+            inside = not inside
+        elif ch == '#' and not inside:
+            return text[:i].rstrip()
+    return text.rstrip()
 
 
 def parse(text, file=None):
@@ -83,13 +99,28 @@ def parse(text, file=None):
         if '\t' in raw[:len(raw) - len(raw.lstrip())]:
             problems.append((file, ln, 'indent with spaces, not tabs'))
             continue
-        body = strip_comment(raw)
+        ind = len(raw) - len(raw.lstrip())
+        under = next(s for s in reversed(stack) if s.indent < ind)
+        m = _LEGEND_HASH.match(raw)
+        if m and under.head == 'legend':           # "#: wall" in a legend: # is the key
+            body = m.group(1) + '#' + strip_comment(m.group(2))
+        else:
+            body = strip_comment(raw)
         if not body.strip():
             continue
         indent = len(body) - len(body.lstrip())
         body = body.strip()
-        if not _ALLOWED.match(body[2:] if body[1:2] == ':' else body):   # legend keys: any symbol
-            bad = sorted({ch for ch in body if not _ALLOWED.match(ch)})
+        if body.count('"') % 2:
+            problems.append((file, ln, 'a quote " is not closed (quoted text needs a " at '
+                                       'each end)'))
+            continue
+        check = _QUOTED.sub('""', body)
+        if '"' in check and check.split(':', 1)[0].strip() not in QUOTE_HEADS:
+            problems.append((file, ln, 'quotes are only for label text, e.g. '
+                                       'label: "Goods: hay, barrels and water", at ...'))
+            continue
+        if not _ALLOWED.match(check[2:] if check[1:2] == ':' else check):   # legend keys: any
+            bad = sorted({ch for ch in check if not _ALLOWED.match(ch)})
             problems.append((file, ln, f'character(s) {" ".join(repr(b) for b in bad)} not allowed '
                                        f'here (only grid rows may use other symbols)'))
             continue
@@ -136,17 +167,41 @@ def parse(text, file=None):
 
 
 def split_phrases(value, node=None):
-    """'gable, ridge along x' -> [['gable'], ['ridge', 'along', 'x']]."""
+    """'gable, ridge along x' -> [['gable'], ['ridge', 'along', 'x']].
+    '"Goods: hay, water", side left' -> [[Quoted('Goods: hay, water')], ['side', 'left']]."""
     if not value:
         return []
-    out = []
-    for part in value.split(','):
-        words = part.split()
-        if not words:
-            if node is not None:
-                raise node.error('empty phrase (two commas in a row, or a comma at the end)')
+
+    def err(msg):
+        return node.error(msg) if node is not None else MasonError(msg)
+
+    out, words, cur, i = [], [], '', 0
+    while i <= len(value):
+        ch = value[i] if i < len(value) else ','          # a comma closes the last phrase
+        if ch == '"':
+            j = value.find('"', i + 1)
+            if j < 0:
+                raise err('a quote " is not closed')
+            if cur:
+                raise err(f'put a space before the quote after "{cur}"')
+            words.append(Quoted(value[i + 1:j]))
+            i = j + 1
+            if i < len(value) and value[i] not in ' ,':
+                raise err('put a space or a comma after the closing quote')
             continue
-        out.append(words)
+        if ch == ',' or ch.isspace():
+            if cur:
+                words.append(cur)
+                cur = ''
+            if ch == ',':
+                if words:
+                    out.append(words)
+                elif node is not None:
+                    raise err('empty phrase (two commas in a row, or a comma at the end)')
+                words = []
+        else:
+            cur += ch
+        i += 1
     return out
 
 
