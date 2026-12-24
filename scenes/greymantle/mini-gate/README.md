@@ -25,11 +25,16 @@ three keep the wall walk continuous at g + 6. None of them leaves a passage cell
 dark enough for mobs to spawn: the lowest block light in a passage is 9 (A) or
 8 (B, B2), and mobs need 0.
 
-The wall as built is ward 1's curtain with the **buttressed** field face it
-has had since #104 (a corbelled parapet, stepped buttresses every 8 standing on
-the plot seams, and a battered cobblestone plinth, 1 to 2 blocks out on the
-ward-2 side). Every form is drawn on that wall, and its block counts include
-the texture it takes out.
+The wall as built is ward 1's curtain, now the **stone wall rail** design
+(curtain variant `buttressed_wallrail`; USER, Dec 2026: Derek approved the
+stone wall rail design for ward 1): a corbelled parapet with a stone-brick
+wall rail, block posts every 5 and lantern posts every 10, stepped buttresses
+under the lantern posts (world coordinates ending in 0), and a battered
+cobblestone plinth, 1 to 2 blocks out on the ward-2 side. It replaced the
+**buttressed** field face of #104 (merlons with diorite coping, buttresses
+every 8 on the plot seams); the forms' block counts came out the same on both.
+Every form is drawn on that wall, and its block counts include the texture it
+takes out.
 
 Scenes: `mini_gate.py` renders every view and `mini_gate_export.py` writes the
 3D files. The builders are in `mini_gate_kit.py` (every size is a named
@@ -109,20 +114,22 @@ conversion. A 2-wide passage takes a rider on a horse, in single file. For a 4-w
 - A banner pair over each arch. Light colourway (diorite ring) to contrast
   with the dark seam tower next to it.
 - The curtain stops at the tower's ends, so the tower's ward-2 face is plain,
-  like the seam towers': the buttressed field face (plinth, the buttress on
-  the seam and the corbelled parapet) is not carried across its 8 columns.
+  like the seam towers': the field face (plinth, the buttress in front of
+  the passage and the corbelled parapet) is not carried across its 8 columns.
   That is most of the 106 blocks it takes out of the wall as built.
 
 ## B2: a wall gate
 
 The plainest form. A 4 x 4 arched passage cut through the 4-thick curtain
 with the same arch, teeth, portcullis row, fence gates and torches. The curtain
-keeps 2 solid rows over the passage (y 4..5), so the walk, the merlons and the
-railing run over it unchanged. In front of the passage the curtain's
-buttressed field face is taken out below the corbelled parapet: the battered
-plinth across the passage, and the buttress that stands on the seam (the
-buttresses fall every 8 from the seams, so every seam has one). The lane's
-gravel is laid where they stood, and the corbels over the arch stay. 62 blocks
+keeps 2 solid rows over the passage (y 4..5), so the walk, the wall rail and
+the railing run over it unchanged. In front of the passage the curtain's
+field face is taken out below the corbelled parapet: the battered plinth
+across the passage, and the buttress in front of it (the buttresses stand
+every 10 on world coordinates ending in 0 and the seams are 20 apart, so
+every 4-wide passage on a seam has one: on seam 1 it is Z -210). The lane's
+gravel is laid where they stood, and the corbels over the arch stay, so the
+lantern post over that buttress stands on its joining block over the arch. 62 blocks
 come out (48 wall blocks and 14 of the field face) and 53 go in (5 of them the
 lane's gravel).
 
@@ -145,10 +152,10 @@ lane's gravel).
   The doors are 2 high, so the top 2 rows of a 4-high arch stay open (not
   drawn).
 - **The old outer face becomes an inner face.** Ward 1's field face is now
-  ward 2's side of the wall. Its parapet merlons, which face ward 2, stay. The
+  ward 2's side of the wall. Its wall rail and posts, which face ward 2, stay. The
   wall still divides the wards, and they are the same profile as a curtain seen
   from outside. So do the buttresses, the corbels and the battered plinth of
-  the buttressed field face. The railing stays on the ward-1 side.
+  the field face. The railing stays on the ward-1 side.
 
 ## Estimates and open questions
 

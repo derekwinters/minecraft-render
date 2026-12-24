@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the proposed logging ward 2, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -39,6 +39,27 @@ outputs = [
   { glob = "out/wards_site_plan_iso.png", caption = "Proposal: the same pads and walls in low detail, from outside ward 1's gate (north-west)" },
   { glob = "out/wards_site_plan_stagger.png", caption = "Proposal, core and offshoots: ward 3 a 4 x 4 core ward directly behind ward 1 (165-168, -10..-7, seam tower mid back wall); ward 2 (logging) an offshoot set back on the west (162-164, -12..-9); ward 4 (farms) an offshoot on the east that skips row -14 (169-170, -13..-11 plus 169-171, -10..-9); other chunks are open grass outside the walls. Walls and towers derived from the ward outlines; same chunk ids and legend style as the site plan, gates G1 to G5" },
 ]
+
+# Logging ward 2 (PROPOSAL, Dec 2026): a 3 x 4 plot ward west of ward 1 on the animal
+# farm wall (USER), a grove per tree species, the logging hut, an empty plot for a future
+# species (USER), 2-wide dirt paths, a fence round each plot with open middles, lights
+# on the fences (USER), mini gate B (USER). Code, constants and sources in ward2/.
+[[render]]
+id = "ward2"
+title = "Ward 2: the logging ward (proposal)"
+summary = "A 3 x 4 plot ward west of ward 1 sharing its animal-farm (west) wall: a grove per tree species, the logging hut, one plot kept for a future species, 2-wide dirt paths, a fence round every plot with the middle 4 of each side open, lanterns on the fence posts and mini gate B into ward 1."
+scene = ["ward2/ward2_scene.py"]
+outputs = [
+  { glob = "out/ward2_iso_front.png", caption = "Ward 2 from the north-west: groves, the logging hut, the new west curtain and towers" },
+  { glob = "out/ward2_iso_back.png", caption = "Ward 2 from the south-west" },
+  { glob = "out/ward2_plan.png", caption = "Top view with ward 1's west column (north at the bottom, east on the left), each plot labelled" },
+  { glob = "out/ward2_context.png", caption = "Ward 2 beside the whole of ward 1 (unchanged), joined by mini gate B" },
+  { glob = "out/ward2_grove.png", caption = "The dark oak grove, canopy cut away: plot fence and openings, fence-post lanterns, flush shroomlights, cross walk" },
+  { glob = "out/ward2_fence.png", caption = "A plot fence corner and opening beside the 2-wide dirt path" },
+  { glob = "out/ward2_gate.png", caption = "Mini gate B in ward 1's west curtain, seen from ward 2's path" },
+]
+hero = "ward2_iso_front.png"
+readme = "ward2/README.md"
 
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
@@ -74,10 +95,10 @@ outputs = ["out/gatehouse_spec_barbican_iso.png", "out/gatehouse_spec_barbican_i
 [[module]]
 id = "curtain"
 title = "Curtain wall and towers"
-summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the buttressed one (Derek's choice, Dec 2026)."
-scene = ["ward_scene.py", "curtain_variants.py"]
+summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the stone wall rail one, buttressed-wallrail (Derek approved it, Dec 2026)."
+scene = ["ward_scene.py", "curtain_variants.py", "curtain_wallrail_section.py"]
 outputs = [
-  { glob = "out/ward_ring_iso.png", caption = "The ring in ward 1: buttressed curtain, corner and seam towers, gatehouse" },
+  { glob = "out/ward_ring_iso.png", caption = "The ring in ward 1: stone wall rail curtain (buttresses under the lantern posts), corner and seam towers, gatehouse" },
   { glob = "out/curtain_variants_baseline_closeup.png", caption = "Plain front wall (no variant, the wall as first built), close up" },
   { glob = "out/curtain_variants_baseline_profile.png", caption = "Plain wall section (no variant)" },
   { glob = "out/curtain_variants_compare.png", caption = "Every texture variant side by side" },
@@ -98,9 +119,33 @@ exports = ["out/curtain_variants/corbelled/ring_corbelled.litematic", "out/curta
 [[module.variants]]
 id = "buttressed"
 title = "Buttressed"
-summary = "The ward 1 wall (Derek's choice, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
-outputs = ["out/curtain_variants_buttressed_*.png"]
+summary = "Ward 1's wall until the stone wall rail replaced it (Derek's choice, then Derek approved the wall rail, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
+outputs = ["out/curtain_variants_buttressed_closeup.png", "out/curtain_variants_buttressed_profile.png"]
 exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/curtain_variants/buttressed/ring_buttressed_viewer.html"]
+
+[[module.variants]]
+id = "buttressed-wallrail"
+title = "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns (ward 1)"
+summary = "The ward 1 wall (Derek's idea, and Derek approved the stone wall rail design for ward 1, Dec 2026): the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a block post (one stone brick in the rail line, no cap) on every world X (Z on the sides) ending in 5 and a lantern post (the block post's stone-brick body, two stone-brick walls, a lantern) on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8; Derek chose that alignment, Dec 2026) and each joined to its post by a full block where the corbel stair was."
+outputs = [
+  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts (one stone block each) on X 2645, 2655, 2665, lantern posts (two wall blocks on a block post) on X 2650, 2660, 2670, each joined to the buttress under it" },
+  { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section at world X 2660, through a lantern post and the buttress under it: one continuous column, the corbel a full block" },
+  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 before (buttressed: merlons, diorite slab coping) above, ward 1 now, the stone wall rail with single-block posts every 5 and lantern posts on two walls every 10, joined to the buttresses under them, below" },
+  { glob = "out/curtain_wallrail_section_iso_field.png", kind = "view", caption = "Full wall section from the field side (north-west), ground to lanterns: the front run X 2645..2672 between the corner tower and the gatehouse, battered plinth, buttresses joined to the lantern posts on X 2650, 2660, 2670, wall rail and block posts on X 2645, 2655, 2665" },
+  { glob = "out/curtain_wallrail_section_iso_ward.png", kind = "view", caption = "The same section from the ward side (south-east): the 3-wide walk on Y 99, the inner railing, the posts from behind, and the ladder up to the walk inside the corner tower (its south-east part cut away)" },
+  { glob = "out/curtain_wallrail_section_front.png", kind = "view", caption = "Front (field) elevation of the section with world X and Y rulers: lanterns at Y 103, rail at Y 100, walk at Y 99, ground at Y 93" },
+  { glob = "out/curtain_wallrail_section_cuts.png", kind = "section", caption = "Cross-sections side by side: through the lantern post and its buttress (X 2660) and through a block post (X 2655)" },
+  { glob = "out/curtain_wallrail_section_cut_lantern.png", kind = "section", caption = "Cross-section at X 2660: buttress, full-block corbel, two-brick post body, two walls and the lantern, one column" },
+  { glob = "out/curtain_wallrail_section_cut_block.png", kind = "section", caption = "Cross-section at X 2655: one stone brick block post in the rail line, stair corbel, plain field face and plinth" },
+  { glob = "out/curtain_wallrail_section_plan.png", kind = "plan", caption = "Plan of the section cut just above the walk: walk 3 wide, inner railing, posts, buttresses below and the ladder shaft in the corner tower" },
+]
+exports = [
+  "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail.litematic",
+  "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail_viewer.html",
+  "out/curtain_wallrail_section_3d/curtain_wallrail_section.litematic",
+  "out/curtain_wallrail_section_3d/curtain_wallrail_section_viewer.html",
+  "out/curtain_wallrail_section_3d/curtain_wallrail_section_placement.txt",
+]
 
 [[module.variants]]
 id = "banded"
@@ -939,7 +984,7 @@ exports = [
 [[module.variants]]
 id = "wall-gate"
 title = "B2: wall gate"
-summary = "The plainest form: a 4-wide x 4-high arched passage through the 4-thick curtain, nothing built up; the walk crosses on the curtain's 2 solid rows, the buttressed field face (plinth and seam buttress) taken out in front of it (62 blocks out, 53 in)."
+summary = "The plainest form: a 4-wide x 4-high arched passage through the 4-thick curtain, nothing built up; the walk crosses on the curtain's 2 solid rows, the field face (plinth and the buttress in front of the passage) taken out in front of it (62 blocks out, 53 in)."
 outputs = [
   { glob = "out/mini_gate_b2_iso_ward2.png", caption = "B2 from ward 2 (east)" },
   { glob = "out/mini_gate_b2_iso_ward1.png", caption = "B2 from inside ward 1" },

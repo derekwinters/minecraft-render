@@ -147,7 +147,10 @@ position of v5 (next section). Scene: `vision.py`; notes:
   the plot seam** (`vision.RING_OUT` = 2). On the ward's edge: walk row 2
   and the railing (row 3) in the edge plots' borders, the parapet (row 0)
   and walk row 1 in the next plots' borders. Same profile as v5: parapet
-  with merlons and coping, 2-wide walk at g+6, inner railing.
+  with merlons and coping, 2-wide walk at g+6, inner railing (the spec as
+  written; ward 1 builds the curtain variant `buttressed_wallrail`, a stone
+  wall rail with posts in place of the merlons and coping: USER, Dec 2026,
+  Derek approved the stone wall rail design for ward 1; `styles/README.md`).
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
@@ -908,6 +911,25 @@ with deposit barrels on the main level dropping into the copper chests.
 | Edge | cobblestone kerb with oak fence on top, stepping with the slope; 2-wide opening on the side facing the path between two marker posts (stone-brick wall y 0..1, species log y 2, lantern y 3); no gates |
 | Path | dirt path from the foot of the castle ramp east along z 2..3, north at x 74..75, east along z 26..27 between the rows; spurs to the openings; lantern posts every 8 |
 | Floors | grass; podzol in the giant spruce grove; coarse dirt patches in the dark oak grove; 2 x 2 squares levelled with dirt to their highest block |
+
+## Ward 2: the logging ward (`ward2/`, proposal, Dec 2026)
+
+A 3 x 4 plot ward west of ward 1 on the same grid. It shares ward 1's west curtain, the
+animal farm wall (USER). Builders: `ward2/ward2_kit.py`, which also adds the acacia,
+mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
+
+| Item | Value |
+|---|---|
+| Grid | 3 x 4 plots, design x -24..23, z 24..87 = world X 2592..2639, Z -224..-161, Y 93 (PLAN) |
+| Ring | new curtain (ward 1's buttressed spec) on the front, back and west sides; new NW / SW corner towers; seam tower on west seam 2; ward 1's west curtain and its NW / SW towers are the east side |
+| Plots | row 0: oak, birch, cherry; row 1: acacia, logging hut, poplar; row 2: mangrove, empty (USER: for a future species), dark oak; row 3: pale oak, giant spruce, jungle |
+| Plot fence | every plot (USER): one spruce fence ring at local 1 / 14 just inside the path, the middle 4 of each side (local 6..9) open with no gate; left out under curtains, towers, ward 1's plinth / buttresses and the 4-block apron in front of the mini gate |
+| Groves | planting inside local 2..13; a 1-wide dirt-path cross walk joining the four openings; flush shroomlights in a fixed pattern per grid (5 pinwheel on the 4 grid, 2 on the 5 grid and mangrove, 4 beside the 2 x 2 squares), planned for light 11 |
+| Planting | 1 x 1 on a 4 grid (oak, birch, poplar), 5 grid (cherry, acacia), 6 grid (mangrove); 2 x 2 squares at 4 and 10 (dark oak, pale oak, giant spruce, jungle) |
+| Grounds | grass; podzol (giant spruce); pale moss (pale oak); mud (mangrove); coarse-dirt patches (acacia, dark oak) |
+| Paths | 2 wide between plots (USER: each plot's local 0 and 15), all dirt path (USER); none along the curtains (the curtain covers the plot edge); the hut's gravel lane becomes dirt path and its paved apron coarse dirt (render-time override) |
+| Light | no free-standing posts (USER): lanterns on the fence posts at the corners and every fence end (108), 37 flush shroomlights in the groves; lowest ground block light per plot 6..10 (mobs need 0); lowest at a sapling 11 (needs 9) |
+| Mini gate | form B (USER) on ward 1's west curtain, seam 1, passage world X 2638..2641, Z -210..-207 |
 
 ## Standalone builds (outside the ward)
 

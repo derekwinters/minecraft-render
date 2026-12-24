@@ -373,10 +373,20 @@ class Ward:
                 if not any(a <= x <= b_ and cc <= z <= d for a, b_, cc, d in skip):
                     us.append(u)
             phase = c.origin[0] if side in ('front', 'back') else c.origin[2]
-            info = b.form.build(c, dict(b.m, us=us, merlon_phase=phase), p)
+            info = b.form.build(c, dict(b.m, us=us, merlon_phase=phase,
+                                        world_u=self._along(c, us)), p)
             infos[side] = dict(info, at=c.point(*info['at']), local=info,
                                accents=[(t, c.point(*q), sd) for t, q, sd in info['accents']])
         return infos
+
+    def _along(self, c, us):
+        """{u: world coordinate along the run} for a ring side's columns: world X
+        where the run lies along X, else world Z (None without a world block)."""
+        if 'world' not in self.data or not us:
+            return None
+        at = lambda u: self.xz(*c.pos(u, 0, 0)[0::2])     # noqa: E731
+        k = 0 if at(us[0])[0] != at(us[0] + 1)[0] else 1
+        return {u: at(u)[k] for u in us}
 
     def plot_modules(self):
         """[(plots, usable box)] for every module: each plot building's plots
