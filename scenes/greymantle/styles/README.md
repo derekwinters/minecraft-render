@@ -11,7 +11,7 @@ ones. Nothing existing has to change.
 
 | layer | where | what it holds |
 |---|---|---|
-| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, cellar (basement) and cellar stair with its walkability check, tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, face canvas, chimney, octagon footprint, octagonal stepped roof, octagon corbel ring, enchanting table and bookshelf ring with its game-rule check, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, armory (armory_smithy), kitchen, lava_house (cauldron_hall), plaza, open_plot, court, tower (enchanting_bell_tower), farmhouse (farmhouse_keeper, cottage). |
+| 1. parts and forms | `castlekit/parts.py`, `castlekit/forms/` | Python. Reusable parts (wall run, tower, tower shell, arch, passage, machicolation, hip roof, steep gable, profile gable, spire, turret, slits, windows, doors, fence, stair flight, cellar (basement) and cellar stair with its walkability check, newel stair (stair path round a post, slab opening, guard rails: the interiors.py stair), landing stair (a switchback that turns only on flat landings), tree, bed, worker room, stores, paths, pads, foundation, wall-face texture: corbel row, parapet, buttress, plinth, string course, recess, face canvas, chimney, octagon footprint, octagonal stepped roof, octagon corbel ring, enchanting table and bookshelf ring with its game-rule check, ...) that take measurements and **role names** (`wall`, `base`, `trim_stairs`, `accent_a`, `roof`, ...), never block ids. Forms are complete designs for one building type behind a common contract: gate (twin_tower_gatehouse, plain_arch, barbican), curtain, corner_tower, wall_tower, tower_house, hall, stable, armory (armory_smithy), kitchen, lava_house (cauldron_hall), plaza, open_plot, court, tower (enchanting_bell_tower), farmhouse (farmhouse_keeper, cottage). |
 | 2. building spec | `buildings/<name>.json` | One building: its type, chosen form, colourway, measurements, per-form measurements, role overrides and optional named variants. |
 | 3. ward / project | `wards/<ward>.json` | The plot grid, which building goes on which plot and wall, the style used, and the world origin (anchor plot -> chunk, walking level -> Y, facing). |
 | 4. style | `styles/<style>.json` | Roles -> blocks, accent families and colourways, weathering mix, shared proportions (storey, walls), and per building type the available forms, the default form and each form's default measurements. |
@@ -167,7 +167,7 @@ blocks). The ward uses the plain spec, matching the curtain as built. Generic pa
     python -m blockrender scenes/greymantle/armory_spec.py   # renders
 
 `check_identity.py` (on `wards/v10_vision.json`, vision.py's layout) leaves the armory and the open
-plot it replaces there out of the comparison (`NEW_DESIGNS`): the ward then totals 25,026 blocks.
+plot it replaces there out of the comparison (`NEW_DESIGNS`): the ward then totals 25,029 blocks.
 
 ## Chimney fires
 
@@ -324,7 +324,7 @@ from the ward, so nothing else changes.
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
 | seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
 | kitchen house | `buildings/kitchen_house.json` | kitchen / `kitchen_house_yard` | 789 blocks against `vision_modules.kitchen_house` as `vision.kitchen_module` sets it on plot (1, 2), alone and in the ward (19,072 with pads, ring and lanes); files byte-identical. No deliberate differences. The house's own garden (`rooms.kitchen`, behind the house) is not drawn, as in the old builder |
-| tower houses | `buildings/tall_tower_house.json`, `short_tower_house.json` | tower_house / `crow_stepped` | tall: 1,703 blocks against `kit.tower_house(TALL)`, alone and in the ward (20,058); short: 1,144 / 1,145 (door `-z` / `-x`) against `kit.tower_house(SHORT)` |
+| tower houses | `buildings/tall_tower_house.json`, `short_tower_house.json` | tower_house / `crow_stepped` | tall: 1,910 blocks against `kit.tower_house(TALL)` plus the switchback stair, the ground floor and the furniture (`check_identity.kit_tall`, `TALL_STAIR`, `TALL_GROUND_FLOOR`, `TALL_FIT_OUT` with `TALL_FIT_OUT_BLOCKS`; the spec's `stair`, `ground_floor` and `fit_out` measurements are the additions to the kit shell), alone and in the ward (20,169); short: 1,144 / 1,145 (door `-z` / `-x`) against `kit.tower_house(SHORT)` |
 | great hall | `buildings/great_hall.json` | hall / `great_hall` | 866 blocks against `kit.great_hall`, both colourways, door `+x` and `-x` (not placed in the v10 ward) |
 | enchanting tower | `buildings/enchant_tower.json` | tower / `enchanting_bell_tower` | 1,995 blocks against `enchant_tower_j11.build()` (less plinth and yard), and in the ward against `vision.enchant_module` with pads, ring and lanes (20,156); files byte-identical |
 | fountain | `buildings/fountain.json` | plaza / `fountain` | 280 blocks against `vision.fountain_module`, alone and in the ward |
@@ -377,7 +377,7 @@ world coordinates and were already world-true.
 
 `check_identity.py --building ward` assembles everything above from the
 ward file (`Ward.assemble()`) and compares it, piece by piece and whole
-(25,026 blocks, files byte-identical), with vision's own builders in
+(25,029 blocks, files byte-identical), with vision's own builders in
 `vision.build()`'s order on level ground.
 
 Still drawn only by the old scripts, which stay unchanged as the references:

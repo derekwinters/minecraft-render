@@ -6,7 +6,7 @@ and mossy ones, cobblestone base course, polished diorite accent, deepslate
 brick second accent, chiseled stone-brick heads, deepslate tile roof), the same
 materials as the castle's curtain walls and ward buildings. Materials come from
 `scenes/greymantle/styles/greymantle.json` through castlekit's `Style`,
-`Roles`, `Canvas` and `parts`, as the ward stone bridge does; nothing in the
+`Roles`, `Canvas` and `parts`; nothing in the
 castle folder changes.
 
 The design is approved (100-block keep). The full render set covers the

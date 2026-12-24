@@ -18,7 +18,7 @@ Folders in `scenes/` without a `style.toml` are ignored. The repo's
 styles are `scenes/greymantle/` (the grey stone castle style: ward 1 as its
 whole-style render, and every greymantle building and structure as a module,
 standalone ones in subfolders such as `ward-keep/`, `cliff-dock/`, `lighthouse/`, `nether-portal/`, `tavern/`, `apothecary/`, `apiary/`, `mini-gate/`, `bank/` and
-`bridges/ward-stone/`), `scenes/dwarven/` (the dwarven bridge in
+`bridges/stone-arch/`), `scenes/dwarven/` (the dwarven bridge in
 `bridge/`) and `scenes/palespire/` (the stone gothic twin-tower castle and its
 tower in `castle/`), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request);
@@ -187,8 +187,8 @@ so set it only when the name misleads:
 
 ```toml
 outputs = [
-  "out/ward_bridge_short_iso.png",                       # view (inferred)
-  { glob = "out/ward_bridge_short_stepped_walk.png",     # a cutaway the name hides
+  "out/arch_bridge_short_pointed_iso.png",               # view (inferred)
+  { glob = "out/arch_bridge_short_stepped_walk.png",     # a cutaway the name hides
     caption = "Cutaway: the slab steps on the walk", kind = "section" },
 ]
 ```

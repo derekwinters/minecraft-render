@@ -88,6 +88,50 @@ over chunk z), ward names and gate codes (MG, G1 to G4) on the plan, and a legen
 it that lists every building by chunk id, ward by ward, front row first and each row west
 to east.
 
+The tall tower house (Dec 2026, Derek: "the tower has no stairs. Add stairs that fit within
+the tall tower house as it is designed today"): the shell had 2-block floors on every storey
+but no way between them. It first got the 3 x 3 newel stair of `interiors.py`; then Derek: "I
+don't like the stairs turning directions at a connection. if the direction of the staircase
+changes, there should be a flat block landing at the transition." It now has a 2 x 5
+switchback along the south (back) wall instead: from a 3-cell floor landing at the west end, 3
+polished andesite treads up east, a flat 2-cell half-landing of polished andesite blocks across
+the east end at floor +3, 3 treads back west, the top one set in the next floor flush with it,
+where the floor landing turns flat into the next flight (Derek: "3 stairs up one direct, three
+stairs up the other"). Every tread is in a straight run; every change of direction is on a
+flat landing (checked). A 5-cell opening in each floor and guard rails. Walls, windows, door,
+turrets, roof, floor heights and footprint are unchanged, and every window stays clear. It is
+the `stair` measurement of `buildings/tall_tower_house.json` (`parts.landing_stair`);
+`tall_tower_house_stair.py` draws it (cutaways, sections, a plan of every floor) and checks it.
+In world coordinates the stair occupies X 2678..2682, Z -182..-181; the ground-floor landing is
+X 2678..2679 (Y 93), the half-landings are X 2682, Z -182..-181 at Y 96, 102, 108, 114, and the
+last tread up into the garret is at X 2679, Z -181 (stair block at Y 116, walked at Y 117),
+onto the garret landing at X 2678.
+
+Then Derek: "The bottom level needs a floor." The ground storey had walked on the plot's grass
+pad inside the walls; it now has its own 2-block floor like every other storey, smooth stone
+on stone (INTERIORS.md "Floors"), over the whole 6 x 8 interior, its top at the existing
+walking level, so the door, the stair's foot and every height stay where they were. It is the
+`ground_floor` measurement of `buildings/tall_tower_house.json` (style roles `ground_floor`
+and `ground_floor_base`; off by default, so the short tower house is unchanged). In world
+coordinates it fills X 2677..2682, Z -188..-181, smooth stone at Y 92 and stone at Y 91.
+
+Then the rooms (Derek approved the plan, Dec 2026): ground floor store (cask rack, upright
+barrels, a double chest, hay), storey 1 hall (long table with benches, lord's seat, red
+runner, sideboard, a fireplace, lanterns, candles), storey 2 Derek's bedroom (ROOMS.md, the
+wardrobe moved to the east wall clear of the stair landing), storey 3 personal storage
+(ROOMS.md, the back-left double chest moved to the north wall), garret (3 bunks, hay, chests,
+a lantern under the ridge). Furniture only: walls, windows, door, floors, stair and rails are
+untouched, nothing stands on a stair, landing or opening cell, on the way off a landing or in
+front of a window, and every chest, barrel, bed and work block is reachable on foot from the
+landing (`castlekit.fitouts.check_fit_out`). The shell has no chimney breast inside, so each
+fireplace is a campfire against the east wall under an upside-down stone-brick stair hood; the
+turrets have no closets (their insides are the tower's solid corners), so the storey 3 corner
+nooks under the turret corbels take a barrel each. It is the `fit_out` measurement of
+`buildings/tall_tower_house.json` (table `castlekit/fitouts.py` TALL_SWITCHBACK, every cell
+with its source; off by default, so the short tower house is unchanged);
+`tall_tower_house_rooms.py` draws every room (a cutaway, a view and a plan of each floor) and
+runs the checks. The 6 item frames are entities: the 3D files list them to place by hand.
+
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).
 
@@ -177,12 +221,11 @@ files (where it has them) in its own frame:
   plain arched passage through the curtain, both 4 wide (the gatehouse's
   width). An alternative to the recorded push-out growth (`catalog.md`), with
   a context render of ward 1 and a staked 2 x 4-plot ward 2.
-- **Bridges** (`bridges/`, concepts): the ward stone bridge (`ward-stone/`),
-  the stone arch bridge (`stone-arch/`, the same stone palette with its own
-  role table) and the timber covered bridge (`timber/`, spruce and dark oak
-  from the farmhouse cottage and logging hut, on stone abutments). Each is
-  one module with a short and a long span; deck, parapet and terrain options
-  are its variants.
+- **Bridges** (`bridges/`, concepts): the stone arch bridge (`stone-arch/`,
+  the castle's stone palette with its own role table) and the timber covered
+  bridge (`timber/`, spruce and dark oak from the farmhouse cottage and
+  logging hut, on stone abutments). Each is one module with a short and a
+  long span; deck, parapet and terrain options are its variants.
 
 Each of these folders keeps its own builder ("kit") code and README, which is
 the module page's notes. The farmhouse cottage's own renders and 3D files use
