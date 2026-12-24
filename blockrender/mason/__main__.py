@@ -1,6 +1,7 @@
 """python -m blockrender.mason <command> FILE.mason [options]
 
-    check    FILE      read and compile; list every error (file:line); exit 1 on any
+    check    FILE      read and compile; list every error (file:line); exit 1 on any;
+                       warnings (labels at bare numbers) are listed but do not fail
     explain  FILE      every line and what it did: blocks placed, painted over,
                        removed, and how many are still standing at the end
     render   FILE      write out/<name>_<view>.png for each view on the views: line
@@ -23,8 +24,11 @@ def _compile(args):
 
 def cmd_check(args):
     r = _compile(args)
+    for node, msg in r.warnings:
+        print(f'{node.file}:{node.line}: warning: {msg}')
     print(f'{args.file}: ok, {len(r.world.blocks)} blocks from {len(r.steps)} statements'
-          + (f' (variant {args.variant})' if args.variant else ''))
+          + (f' (variant {args.variant})' if args.variant else '')
+          + (f', {len(r.warnings)} warning(s)' if r.warnings else ''))
     return 0
 
 

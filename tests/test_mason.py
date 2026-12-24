@@ -353,6 +353,175 @@ class TestRevisionOneSyntax(unittest.TestCase):
         self.assertEqual(len(r.world.blocks), 2)
 
 
+class TestRevisionOnePositions(unittest.TestCase):
+    """Review round 1, positions: relative directions (compass as an alias), named
+    label targets, room-relative wall placement, literal-label warnings, named views
+    and the floor anchor."""
+
+    def err(self, body, head=HEAD):
+        with self.assertRaises(MasonError) as cm:
+            build(body, head)
+        return cm.exception.text()
+
+    ROOM = ('room hut: x 2..7, z 3..7\n'
+            '  floor: base\n'
+            '  walls: height H\n'
+            '  roof: hip\n'
+            '  door: {front}, centre\n'
+            '  door: {left}, at 5\n'
+            '  window: {right}, at 5, y 2..3\n'
+            '  window: {back}, at 3 and 6, y 2\n'
+            'area yard: x 8..10, z 3..7\n'
+            '  roof: lean-to, falls {left2}, top 3\n'
+            'place: torch, x 4, y 2, z 7, wall {back}\n')
+
+    # A1
+    def test_relative_words_and_compass_alias_give_the_same_blocks(self):
+        rel = build(self.ROOM.format(front='front', back='back', left='left', right='right',
+                                     left2='right'))
+        comp = build(self.ROOM.format(front='north', back='south', left='west', right='east',
+                                      left2='east'),
+                     HEAD.replace('plot:', 'compass: north -z\nplot:'))
+        self.assertEqual(rel.hash(), comp.hash())
+        # and with the front turned round, front/left follow it
+        a = build('room hut: x 2..7, z 3..7\n  walls: height 2\n  door: left, at 5\n',
+                  HEAD.replace('plot:', 'front: +z\nplot:'))
+        self.assertEqual(a.world.get(7, 0, 5).name, 'oak_door')      # front +z: left is +x
+
+    def test_front_arrow_caption(self):
+        from blockrender.render import front_word, iso, ortho
+        self.assertEqual(front_word(iso('front-left'), '-z'), 'front')
+        self.assertEqual(front_word(ortho('front'), '-z'), 'front faces you')
+        self.assertEqual(front_word(ortho('front'), '+z'), 'front faces away')
+
+    # A3 (a): names as label targets
+    def test_labels_point_at_places_doors_windows_and_roofs(self):
+        r = build(self.ROOM.format(front='front', back='back', left='left', right='right',
+                                   left2='right') +
+                  'label: Yard, at yard, side left\n'
+                  'label: Door, at front door\n'
+                  'label: Side door, at left door\n'
+                  'label: Windows, at back window\n'
+                  'label: Roof, at hut.roof\n'
+                  'label: Inside, at hut.inside.left\n')
+        pts = {t: pt for t, pt, *_ in r.labels}
+        self.assertEqual(pts['Yard'], (9.5, 0.5, 5.5))
+        self.assertEqual(pts['Door'], (4.5, 1.0, 3.5))        # centre door x 4, y 0..1, z 3
+        self.assertEqual(pts['Side door'], (2.5, 1.0, 5.5))
+        self.assertEqual(pts['Windows'], (5.0, 2.5, 7.5))     # x 3 and 6 on the back wall
+        self.assertEqual(pts['Roof'][1], 6.5)                 # hip rings y 5..7
+        self.assertEqual(pts['Inside'][0], 3.5)
+
+    def test_door_names_need_a_door(self):
+        t = self.err('room hut: x 2..7, z 3..7\n  walls: height 2\nlabel: D, at back door\n')
+        self.assertIn('hut has no door on its back wall', t)
+        t = self.err('label: D, at front door\n')
+        self.assertIn('no room has a door on its front wall', t)
+
+    def test_roof_anchor_needs_a_roof(self):
+        t = self.err('area yard: x 8..10, z 3..7\nlabel: R, at yard.roof\n')
+        self.assertIn('yard has no roof yet', t)
+
+    def test_plan_symbol_label_target(self):
+        body = ('room shop: x 2..6, z 3..5\n'
+                'plan shop level 0:\n  legend:\n    #: wall\n    s: lantern\n    |: fence\n'
+                '  grid:\n    #####\n    #s.|#\n    #####\n')
+        r = build(body + 'label: Stool, at plan shop: s\n'
+                         'label: Post, at plan shop: |, side left\n'
+                         'label: Up, at plan shop level 0: s + up 1\n')
+        pts = {t: pt for t, pt, *_ in r.labels}
+        self.assertEqual(pts['Stool'], (3.5, 0.5, 4.5))       # front -z: the grid's left is -x
+        self.assertEqual(pts['Post'], (5.5, 0.5, 4.5))
+        self.assertEqual(pts['Up'], (3.5, 1.5, 4.5))
+        self.assertEqual(r.warnings, [])
+        self.assertIn('"q" is not drawn in it; its grid uses: # . s |',
+                      self.err(body + 'label: X, at plan shop: q\n'))
+        self.assertIn('no plan of "shed"', self.err(body + 'label: X, at plan shed: s\n'))
+        self.assertIn('no plan of shop at level 2',
+                      self.err(body + 'label: X, at plan shop level 2: s\n'))
+
+    # A3 (b): room-relative wall placement
+    def test_room_relative_place_on_a_wall(self):
+        r = build('room hut: x 2..7, z 3..7\n  walls: height H\n'
+                  'place: lantern, on hut.inside.back, along 1..2, up 2\n'
+                  'place: torch, on hut.left, along 1, up 2\n'
+                  'place: lantern, on hut.inside.right, along 3, up 1..2, wall up\n')
+        w = r.world
+        # inside, facing the back wall (+z) the left end is -x: x 3, 4 at z 6
+        self.assertEqual(w.get(3, 2, 6).name, 'lantern')
+        self.assertEqual(w.get(3, 2, 6).props, {'wall': '+z'})
+        self.assertEqual(w.get(4, 2, 6).name, 'lantern')
+        self.assertIsNone(w.get(5, 2, 6))
+        # outside the left wall (-x), facing it (+x), the left end is +z: x 1, z 7
+        self.assertEqual(w.get(1, 2, 7).name, 'torch')
+        self.assertEqual(w.get(1, 2, 7).props, {'wall': '+x'})
+        # inside, facing the right wall (+x), the left end is +z: along 3 is z 4
+        self.assertEqual(w.get(6, 1, 4).props, {'wall': '+y'})   # a given wall is kept
+
+    def test_room_relative_place_errors(self):
+        room = 'room hut: x 2..7, z 3..7\n  walls: height H\n'
+        self.assertIn('along 9: the inside of hut\'s back wall is 4 long',
+                      self.err(room + 'place: lantern, on hut.inside.back, along 9, up 1\n'))
+        self.assertIn('"along" counts along a wall',
+                      self.err(room + 'place: lantern, x 3, z 4, along 1\n'))
+        self.assertIn('give along and up, not x',
+                      self.err(room + 'place: lantern, on hut.back, along 1, up 1, x 3\n'))
+        self.assertIn('give "along N"', self.err(room + 'place: lantern, on hut.back, up 1\n'))
+        self.assertIn('is not a room', self.err('place: lantern, on plot.back, along 1, up 1\n'))
+
+    # A3 (d)
+    def test_literal_label_warns(self):
+        r = build('label: Here, x 3, z 2\nlabel: There, x W, z H\nlabel: Plot, at plot\n')
+        self.assertEqual(len(r.warnings), 1)
+        node, msg = r.warnings[0]
+        self.assertEqual(node.line, HEAD.count('\n') + 1)
+        self.assertIn('label "Here" points at bare numbers (x 3, z 2)', msg)
+
+    def test_check_prints_warnings_and_passes(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'w.mason')
+            with open(path, 'w') as f:
+                f.write(HEAD + 'label: Here, x 3, z 2\n')
+            p = subprocess.run([sys.executable, '-m', 'blockrender.mason', 'check', path],
+                               cwd=REPO, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0)
+        self.assertIn(': warning: label "Here"', p.stdout)
+        self.assertIn('1 warning(s)', p.stdout)
+
+    # B6
+    def test_named_views(self):
+        r = build('views: hero = iso front-left yaw 30, rear = iso back-right, plan level 0\n'
+                  'label: A, x W, z H, on hero and plan level 0\n'
+                  'label: B, x W, z H, on rear\n')
+        self.assertEqual(r.view_names, {'hero': 'iso front-left yaw 30', 'rear': 'iso back-right'})
+        self.assertEqual([lb[3] for lb in r.labels],
+                         [['iso front-left yaw 30', 'plan level 0'], ['iso back-right']])
+        from blockrender.mason.views import slug
+        self.assertEqual([slug(w) for w, _ in r.views],
+                         ['iso_front_left', 'iso_back_right', 'plan_0'])   # file names unchanged
+
+    def test_named_view_errors(self):
+        self.assertIn('no view "heor" (did you mean "hero"?)',
+                      self.err('views: hero = iso front-left\nlabel: A, x W, z H, on heor\n'))
+        self.assertIn('view name "hero" is given twice',
+                      self.err('views: hero = iso front-left, hero = front\n'))
+        self.assertIn('starts with a view word',
+                      self.err('views: plan = iso front-left\n'))
+
+    # follow-up: hut.floor is the floor layer, like the word "floor"
+    def test_floor_anchor_is_the_floor_layer(self):
+        r = build('room hut: x 2..7, z 3..7\n  floor: base, top 1\n  walls: height 3\n'
+                  'fill: lane, at hut.floor\n'
+                  'place: lantern, at hut.bottom, x 4, z 5\n')
+        self.assertEqual(r.world.get(3, 0, 4).name, 'gravel')     # the floor layer (top 1)
+        self.assertEqual(r.world.get(6, 0, 6).name, 'gravel')
+        self.assertEqual(r.world.get(2, 0, 3).name, 'stone_bricks')  # the walls are not floor
+        self.assertEqual(r.world.get(4, 0, 5).name, 'lantern')    # .bottom is the walking row
+        self.assertIn('yard is not a room, so it has no floor',
+                      self.err('area yard: x 8..10, z 3..7\nfill: lane, at yard.floor\n'))
+
+
 SCRIPT = '''
 import sys
 sys.path.insert(0, {repo!r})

@@ -7,12 +7,13 @@ style's weathering, which is a hash of each block's position and the seed.
 """
 import hashlib
 import os
+import re
 
 from ..palette import PALETTE
 from ..world import World, Block
 from . import expr as E
 from .parts import load_style
-from .space import Box, Frame, OPP, VEC, SELECTORS, select, grid_map
+from .space import Box, Frame, OPP, VEC, SELECTORS, select, grid_map, right_of
 from .syntax import MasonError, Node, Quoted, parse, suggest
 
 # ------------------------------------------------------------------ vocabulary
@@ -46,6 +47,9 @@ DEFAULTS = {
     'frame': {'posts': 'frame_post', 'plate': 'frame_plate'},
 }
 KINDS = ('room', 'area')
+# "plan shop: s", "plan cart bay level 1: l", then optional "+ up 1" offsets
+PLAN_REF = re.compile(r'^plan\s+(?P<name>.+?)(?:\s+level\s+(?P<level>\S+))?\s*:\s*(?P<ch>\S)'
+                      r'(?P<rest>.*)$')
 # words that say y: the layer under the plot's walking level, or a room's floor layer
 GROUND_Y = -1
 LEVEL_WORDS = {'ground': 'flag', 'floor': 'flag'}
@@ -59,6 +63,7 @@ class Space:
         self.wall_y0 = 0             # first wall row above the base course
         self.wall_top = None
         self.windows = []            # [(face, [(x, y, z)])]
+        self.roof_box = None         # the box round the blocks its roof: line laid
         self.doors = []              # [(face, [(x, z)], y)]
 
 
@@ -74,8 +79,11 @@ class Step:
 class Result:
     def __init__(self):
         self.world = World()
-        self.labels = []             # [(text, point, side, views or None)]
+        self.labels = []             # [(text, point, side, view keys or None, node)]
         self.views = []              # [(spec words, node)]
+        self.view_names = {}         # {'hero': 'iso front-left yaw 30'}
+        self.plans = {}              # {place or part name: [Plan]} for "at plan <name>: <ch>"
+        self.warnings = []           # [(node, message)]: printed by check, never fatal
         self.steps = []
         self.title = None
         self.name = None
@@ -130,6 +138,8 @@ class Compiler:
         self.seed = None
         self.plot = None
         self.border = 0
+        self.cur_room = None         # the room the statement being run is under
+        self._track = None           # cells put() writes, while a roof records its box
 
     # ------------------------------------------------------------ entry
     def run(self):
@@ -138,11 +148,18 @@ class Compiler:
         for n in body:
             self.statement(n, None)
         have = [' '.join(w) for w, _ in self.r.views]
-        for t, pt, side, views, node in self.r.labels:
+        names = self.r.view_names
+        for i, (t, pt, side, views, node) in enumerate(self.r.labels):
+            keys = []
             for v in views or ():
-                if v not in have:
-                    raise node.error(f'label "{t}": no view "{v}"{suggest(v, have)}; the views '
-                                     f'line lists: {", ".join(have) or "none"}')
+                k = names.get(v, v)
+                if k not in have:
+                    known = list(names) + [h for h in have if h not in names.values()]
+                    raise node.error(f'label "{t}": no view "{v}"{suggest(v, known + have)}; '
+                                     f'the views are: {", ".join(known) or "none"}')
+                keys.append(k)
+            if views is not None:
+                self.r.labels[i] = (t, pt, side, keys, node)
         owner = {}
         for st in self.r.steps:
             for p in st._touched:
@@ -229,9 +246,7 @@ class Compiler:
         self.variants = list(variants)
         self.seed = g('seed').value.strip() if g('seed') else self.style.default_seed
         if g('views'):
-            for ph in g('views').phrases():
-                self.r.views.append((ph, g('views')))
-            self.check_views(g('views'))
+            self.views_line(g('views'))
         return body
 
     def dimension(self, d):
@@ -275,10 +290,30 @@ class Compiler:
 
     VIEW_KINDS = ('iso', 'plan', 'cutaway', 'front', 'back', 'left', 'right', 'section')
 
-    def check_views(self, n):
-        for ph, _ in self.r.views:
+    def views_line(self, n):
+        """`views: hero = iso front-left yaw 30, plan level 0, ...`: each picture,
+        optionally named (`name = view`) so labels can say `on hero`."""
+        names = self.r.view_names
+        for ph in n.phrases():
+            name = None
+            if '=' in ph:
+                k = ph.index('=')
+                name, ph = ' '.join(ph[:k]).lower(), ph[k + 1:]
+                if not name or not ph:
+                    raise n.error('name a view as "hero = iso front-left" (a name, =, the view)')
+                if name.split()[0] in self.VIEW_KINDS:
+                    raise n.error(f'view name "{name}" starts with a view word; pick another, '
+                                  f'e.g. "hero"')
+                if name in names:
+                    raise n.error(f'view name "{name}" is given twice')
             if ph[0] not in self.VIEW_KINDS:
                 raise n.error(f'unknown view "{" ".join(ph)}"{suggest(ph[0], self.VIEW_KINDS)}')
+            key = ' '.join(ph)
+            if any(' '.join(w) == key for w, _ in self.r.views):
+                raise n.error(f'view "{key}" is listed twice')
+            self.r.views.append((ph, n))
+            if name:
+                names[name] = key
 
     # ------------------------------------------------------------ words
     def block(self, word, node):
@@ -381,31 +416,127 @@ class Compiler:
         return v
 
     def anchor(self, text, node):
-        """'hut.inside.back + up 2' -> Box."""
-        parts = [p.strip() for p in text.split(' + ')]
-        base = parts[0]
+        """A named position -> Box:
+            hut, hut.inside.back + up 2     a place and its parts, moved
+            front door, left window         a room's door or windows on that wall
+            plan shop: s                    the cells a plan drew with s (also
+                                            "plan cart bay level 1: l")"""
+        m = PLAN_REF.match(text.strip())
+        if m:
+            box, rest = self.plan_anchor(m, node), m.group('rest')
+            parts = [''] + [p.strip() for p in rest.split(' + ')[1:]] if rest.strip() else ['']
+            if rest.strip() and not rest.strip().startswith('+'):
+                raise node.error(f'at plan ...: "{rest.strip()}": one character after the colon, '
+                                 f'then offsets like "+ up 1"')
+        else:
+            parts = [p.strip() for p in text.split(' + ')]
+            box = self.place_anchor(parts[0], node)
+        sp = getattr(box, 'space', None)
+        for off in parts[1:]:
+            w = off.split()
+            if len(w) < 2:
+                raise node.error(f'"+ {off}": write an offset as "+ up 2" or "+ left 1"')
+            d = self.frame.dir(w[0], node)
+            box = box.shift(d, E.number(' '.join(w[1:]), self.dims, node))
+        box.space = sp
+        return box
+
+    def place_anchor(self, base, node):
         segs = base.split('.')
         name = segs[0].strip()
         sp = self.r.spaces.get(name)
         if sp is None:
+            w = name.split()
+            if len(w) == 2 and w[1] in ('door', 'window', 'windows') and len(segs) == 1:
+                return self.opening_anchor(w[0], w[1].rstrip('s'), node)
             raise node.error(f'unknown place "{name}"{suggest(name, self.r.spaces)}; '
-                             f'have: {", ".join(self.r.spaces) or "none (declare a room or area)"}')
+                             f'have: {", ".join(self.r.spaces) or "none (declare a room or area)"}'
+                             f'; a door or windows are named by their wall: "front door"')
         box = sp.box
         for s in segs[1:]:
             s = s.strip()
+            low = s.lower()
             if s == 'usable' and sp.kind == 'plot':
                 box = box.inset(self.border)
                 continue
-            if s.lower() not in SELECTORS:
+            if low not in SELECTORS:
                 raise node.error(f'unknown part "{s}" of {name}{suggest(s, SELECTORS)}')
-            box = select(box, s, self.frame, node)
-        for off in parts[1:]:
-            w = off.split()
-            if len(w) < 2:
-                raise node.error(f'"+ {off}": write an offset as "+ up 2" or "+ east 1"')
-            d = self.frame.dir(w[0], node)
-            box = box.shift(d, E.number(' '.join(w[1:]), self.dims, node))
+            if low == 'floor':                     # the floor layer, like the word "floor"
+                if sp.kind != 'room':
+                    raise node.error(f'{name}.floor: {name} is not a room, so it has no floor; '
+                                     f'say "ground" for the ground layer')
+                if box is sp.box:
+                    box = box.inset(1)
+                fy = self.floor_layer(sp)
+                box = box.replace(y0=fy, y1=fy)
+            elif low == 'roof':
+                if sp.roof_box is None:
+                    raise node.error(f'{name}.roof: {name} has no roof yet (a roof: line above '
+                                     f'this one)')
+                box = sp.roof_box
+            else:
+                box = select(box, s, self.frame, node)
         box.space = sp
+        return box
+
+    def opening_anchor(self, wall, kind, node):
+        """'front door' / 'left window': the room's door (or windows) on that wall,
+        in the room the line is under, else the one room that has it."""
+        d = self.frame.dir(wall, node, flat=True)
+        rooms = [self.cur_room] if self.cur_room is not None else \
+            [sp for sp in self.r.spaces.values() if sp.kind == 'room']
+        hits = []
+        for sp in rooms:
+            if kind == 'door':
+                ds = [q for q in sp.doors if q[0] == d]
+                if len(ds) > 1:
+                    raise node.error(f'{sp.name} has {len(ds)} doors on its {wall} wall; '
+                                     f'point at one with x / z instead')
+                if ds:
+                    _, cells, y = ds[0]
+                    hits.append((sp, [(x, yy, z) for x, z in cells for yy in (y, y + 1)]))
+            else:
+                cells = [c for f, cs in sp.windows if f == d for c in cs]
+                if cells:
+                    hits.append((sp, cells))
+        if not hits:
+            who = (f'{rooms[0].name} has no' if len(rooms) == 1 else 'no room has a')
+            raise node.error(f'{who} {kind} on its {wall} wall (yet: doors and windows '
+                             f'must come before the line that names them)')
+        if len(hits) > 1:
+            raise node.error(f'"{wall} {kind}": rooms {", ".join(h[0].name for h in hits)} all '
+                             f'have one; write the line under one of them (on <room>:)')
+        sp, cells = hits[0]
+        xs, ys, zs = zip(*cells)
+        box = Box(min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
+        box.space = sp
+        return box
+
+    def plan_anchor(self, m, node):
+        """'plan shop: s' -> the box round every cell the plan drew with s."""
+        name, ch = ' '.join(m.group('name').split()), m.group('ch')
+        plans = self.r.plans.get(name)
+        if not plans:
+            raise node.error(f'at plan {name}: no plan of "{name}" above this line'
+                             f'{suggest(name, self.r.plans)}; plans so far: '
+                             f'{", ".join(self.r.plans) or "none"}')
+        if m.group('level') is not None:
+            lv = E.number(m.group('level'), self.dims, node)
+            plans = [p for p in plans if p.level == lv]
+            if not plans:
+                raise node.error(f'at plan {name}: no plan of {name} at level {lv}')
+        cells = []
+        for p in plans:
+            if p.level is None:
+                raise node.error(f'at plan {name}: that plan has no level to point at')
+            cells += [(x, p.level, z) for x, z in p.where(ch)]
+        if not cells:
+            used = sorted({c for p in plans for _, _, c in p.cells})
+            raise node.error(f'at plan {name}: "{ch}" is not drawn in it; its grid uses: '
+                             f'{" ".join(used)}')
+        xs, ys, zs = zip(*cells)
+        box = Box(min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
+        box.space = self.r.spaces.get(name)
         return box
 
     # ------------------------------------------------------------ positions
@@ -452,6 +583,7 @@ class Compiler:
 
     # ------------------------------------------------------------ execution
     def statement(self, n, room):
+        self.cur_room = room
         h = n.head
         words = h.split()
         if words[0] == 'plan' and len(words) >= 2:
@@ -538,6 +670,8 @@ class Compiler:
     # ---------------------------------------------------------- statements
     def put(self, x, y, z, block, props=None):
         self.r.world.blocks[(x, y, z)] = Block(block, dict(props or {}))
+        if self._track is not None:
+            self._track.append((x, y, z))
 
     def st_place(self, n, room):
         ph = n.phrases()
@@ -546,9 +680,63 @@ class Compiler:
         kind = ph[0]
         o = self.opts(ph[1:], {'x': 'items', 'y': 'items', 'z': 'items', 'at': 'anchor',
                                'only on': 'block', 'only empty': 'flag', 'height': 'int',
+                               'on': 'text', 'along': 'items', 'up': 'items',
                                **LEVEL_WORDS}, n, props=True)
-        cells = self.cells(o, n, room=room)
+        if 'on' in o:
+            cells, wall = self.wall_cells(o, n)
+            if 'wall' not in o['_props'] and 'facing' not in o['_props']:
+                o['_props']['wall'] = wall
+        else:
+            for k in ('along', 'up'):
+                if k in o:
+                    raise n.error(f'"{k}" counts along a wall: add "on <room>.inside.<side>" '
+                                  f'(or "on <room>.<side>" for the outside)')
+            cells = self.cells(o, n, room=room)
         self.place_kind(kind, o['_props'], cells, n, o)
+
+    def wall_cells(self, o, n):
+        """`on hut.inside.left, along 1..2, up 2`: cells against a room's wall.
+        Inside (`hut.inside.left`) the cells are the row just inside that wall;
+        outside (`hut.left`) the row just outside it. `along` counts them from 1
+        at the wall's left end, as seen standing in front of the wall facing it;
+        `up` counts from the room's walking level. Returns (cells, the direction
+        of the wall from the cells: the block's `wall` property)."""
+        bad = [k for k in ('x', 'y', 'z', 'at', 'ground', 'floor') if o.get(k)]
+        if bad:
+            raise n.error(f'"on" places against a wall; give along and up, not {", ".join(bad)}')
+        text = o['on'].strip()
+        segs = [t.strip() for t in text.split('.')]
+        sp = self.r.spaces.get(segs[0])
+        if sp is None or sp.kind != 'room':
+            raise n.error(f'on {text}: "{segs[0]}" is not a room{suggest(segs[0], self.r.spaces)};'
+                          f' write "on <room>.inside.<side>" or "on <room>.<side>"')
+        rest = [t.lower() for t in segs[1:]]
+        inside = rest[:1] == ['inside']
+        if len(rest) != (2 if inside else 1):
+            raise n.error(f'on {text}: name one wall, e.g. "on {sp.name}.inside.back" (inside) '
+                          f'or "on {sp.name}.back" (outside)')
+        d = self.frame.dir(rest[-1], n, flat=True)
+        if inside:
+            slab, look, wall = sp.box.inset(1).face(d), d, d
+        else:
+            slab, look, wall = sp.box.face(d).shift(d, 1), OPP[d], OPP[d]
+        rx, rz = VEC[right_of(look)]
+        line = sorted({(x, z) for x, _, z in slab.cells()}, key=lambda c: c[0] * rx + c[1] * rz)
+        if 'along' not in o or 'up' not in o:
+            raise n.error(f'on {text}: give "along N" (1 is the wall\'s left end, as seen facing '
+                          f'it) and "up N" (above the walking level)')
+        cells = []
+        for lo, hi in o['along']:
+            for a in range(min(lo, hi), max(lo, hi) + 1):
+                if not 1 <= a <= len(line):
+                    raise n.error(f'along {a}: the {"inside" if inside else "outside"} of '
+                                  f'{sp.name}\'s {rest[-1]} wall is {len(line)} long '
+                                  f'(along 1..{len(line)})')
+                x, z = line[a - 1]
+                for ulo, uhi in o['up']:
+                    for u in range(min(ulo, uhi), max(ulo, uhi) + 1):
+                        cells.append((x, sp.box.y0 + u, z))
+        return cells, wall
 
     st_fill = st_place
 
@@ -624,6 +812,14 @@ class Compiler:
                           f'{suggest(ph[1][0].lower(), schema)}; if it is part of the text, '
                           f'put text with commas in quotes: label: "{text}, {more}", ...')
         o = self.opts(ph[1:], schema, n)
+        lit = [' '.join(p) for p in ph[1:] if p[0].lower() in ('x', 'y', 'z')
+               and any(c.isdigit() for c in ' '.join(p[1:]))
+               and not any(E.NAME.match(w) for w in p[1:])]
+        if lit:
+            self.r.warnings.append((n, f'label "{text}" points at bare numbers ({", ".join(lit)}); '
+                                       f'they drift when a dimension changes: point at a name '
+                                       f'(at <place>, at front door, at plan <place>: <symbol>) '
+                                       f'or use dimensions'))
         cells = self.cells(o, n, room=room)
         xs, ys, zs = zip(*cells)
         pt = ((min(xs) + max(xs) + 1) / 2, (min(ys) + max(ys) + 1) / 2,
@@ -672,6 +868,8 @@ class Compiler:
             raise n.error(f'part {name} needs a plan: (legend: and grid:) below it')
         ctx = PartContext(self, n, room)
         part.fn(ctx, o, plan)
+        if plan is not None:                 # "at plan <part>: <ch>"; the part sets plan.level
+            self.r.plans.setdefault(name, []).append(plan)
 
     # ---------------------------------------------------------- plans
     def read_plan(self, n, box):
@@ -737,6 +935,8 @@ class Compiler:
             raise n.error(f'plan: unknown place "{name}"{suggest(name, self.r.spaces)}')
         y = E.number(' '.join(words[k + 1:]), self.dims, n)
         p = self.read_plan(n, sp.box)
+        p.level = y
+        self.r.plans.setdefault(name, []).append(p)
         cache = {}
         for x, z, ch in p.cells:
             e = p.legend[ch]
@@ -821,6 +1021,16 @@ class Compiler:
                 self.put(x, y, z, role)
 
     def st_roof(self, n, room):
+        self._track = []
+        try:
+            self._roof(n, room)
+            if self._track:
+                xs, ys, zs = zip(*self._track)
+                room.roof_box = Box(min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
+        finally:
+            self._track = None
+
+    def _roof(self, n, room):
         sp = room
         ph = n.phrases()
         kind = ' '.join(ph[0]).lower()
@@ -1102,6 +1312,7 @@ class Plan:
 
     def __init__(self, cells, legend, box, node):
         self.cells, self.legend, self.box, self.node = cells, legend, box, node
+        self.level = None            # the y it draws at (a part's plan: set by the part)
 
     def where(self, ch):
         return [(x, z) for x, z, c in self.cells if c == ch]

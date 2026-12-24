@@ -115,6 +115,6 @@ def render_views(res, out='out', only=None, label_size=26):
         path = os.path.join(out, f'{name}_{slug(words)}.png')
         title = f'{res.title or res.name}: {key}'
         render(res.world, cam, path, labels=labels, title=title, note=note, clip=clip,
-               compass=res.frame.rose(), style=st)
+               compass=res.frame.rose(), front=res.frame.front, style=st)
         paths.append(path)
     return paths

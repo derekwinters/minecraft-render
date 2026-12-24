@@ -1,9 +1,10 @@
 """Directions, boxes and named anchors.
 
 Mason uses the repo's coordinates (x left -> right across the front, y up,
-z into the build) but lets a file name its own FRONT (`front: +z`) and an
-optional COMPASS (`compass: north -z`), so a build can say "front", "left",
-"east" instead of "+z" / "-x".
+z into the build) but lets a file name its own FRONT (`front: +z`), so a
+build can say "front", "back", "left", "right" (the house vocabulary)
+instead of "+z" / "-x". An optional COMPASS (`compass: north -z`) adds
+"north", "east", ... as aliases.
 
 The viewer stands at the front looking into the build: "left" and "right" are
 theirs. A plan grid is a top view with the front at the bottom, so "left" is
@@ -55,12 +56,12 @@ class Frame:
         raise (where.error(msg) if where is not None else MasonError(msg))
 
     def name(self, d):
-        """The nicest word for a direction (compass first)."""
-        for k, v in self.compass.items():
-            if v == d:
-                return k
+        """The house word for a direction: front, back, left, right (then compass)."""
         for k in ('front', 'back', 'left', 'right'):
             if self.words[k] == d:
+                return k
+        for k, v in self.compass.items():
+            if v == d:
                 return k
         return d
 
@@ -136,7 +137,9 @@ class Box:
                 if x in (self.x0, self.x1) or z in (self.z0, self.z1)]
 
 
-SELECTORS = ('inside', 'centre', 'center', 'floor', 'top', 'bottom', 'front', 'back', 'left',
+# 'floor' (a room's floor layer) and 'roof' (the box round its roof) need the
+# place, so the compiler reads them; the rest are pure box arithmetic
+SELECTORS = ('inside', 'centre', 'center', 'floor', 'roof', 'top', 'bottom', 'front', 'back', 'left',
              'right', 'north', 'south', 'east', 'west', 'front-left', 'front-right',
              'back-left', 'back-right')
 
@@ -149,8 +152,6 @@ def select(box, sel, frame, where):
             return box.inset(1)
         if s in ('centre', 'center'):
             return box.centre()
-        if s == 'floor':
-            return box.replace(y1=box.y0)
         if s == 'top':
             return box.face('+y')
         if s == 'bottom':

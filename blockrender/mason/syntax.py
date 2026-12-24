@@ -7,7 +7,8 @@ A Mason file is a tree of lines. Each line is
 
 and a line may have both a value and children. `#` starts a comment anywhere
 on a line, except in two places where it is a character: the key of a legend
-entry (a line `#: ...` directly under `legend:`) and grid rows. A `grid:`
+entry (a line `#: ...` directly under `legend:`) and grid rows. A label's
+plan symbol (`at plan cellar: |`) may be any character but `#` and `,`. A `grid:`
 line is followed by more-indented raw lines that are taken verbatim (no
 comments, no phrases).
 
@@ -66,6 +67,7 @@ class Node:
 
 _ALLOWED = re.compile(r"^[A-Za-z0-9_ .,:;+\-*/='?!\"]*$")
 _QUOTED = re.compile(r'"[^"]*"')
+_PLAN_SYMBOL = re.compile(r'(\bat\s+plan\s+[^:,]+:\s*)\S')
 _LEGEND_HASH = re.compile(r'^(\s*)#(\s*:.*)$')
 QUOTE_HEADS = ('label',)            # the only lines whose text may be quoted
 
@@ -119,6 +121,8 @@ def parse(text, file=None):
             problems.append((file, ln, 'quotes are only for label text, e.g. '
                                        'label: "Goods: hay, barrels and water", at ...'))
             continue
+        if check.split(':', 1)[0].strip() == 'label':     # "at plan shop: |": any symbol
+            check = _PLAN_SYMBOL.sub(r'\1x', check)
         if not _ALLOWED.match(check[2:] if check[1:2] == ':' else check):   # legend keys: any
             bad = sorted({ch for ch in check if not _ALLOWED.match(ch)})
             problems.append((file, ln, f'character(s) {" ".join(repr(b) for b in bad)} not allowed '
