@@ -20,17 +20,25 @@ dimensions:
   SHOP_Z0: 6, proposal: the counter wall
   SHOP_Z1: 11, proposal: 6 deep
   WALL_TOP: 5, proposal: base course y 0, walls y 1..5
-  COUNTER_Y: 1, proposal: the counter top, an upside-down slab
-  OPENING_TOP: 3, proposal: the serving hatch is open y 2..3
+  COUNTER_UP: 1, proposal: the counter top, an upside-down slab
+  OPENING_TOP: 3, proposal: the serving hatch is open above it, up 2..3
+  HATCH_FIRST: 1, proposal: the hatch fills the front wall between its corners
+  HATCH_LAST: 6, proposal
+  POT_A: 2, proposal: a flower pot one in from each end of the hatch
+  POT_B: 5, proposal
+  POTS_UP: COUNTER_UP + 1, derived: standing on the counter
   AWNING_Z0: 3, proposal: the awning reaches 3 rows out
   AWNING_TOP: 5, proposal: and falls from y 5, the wall top, to y 3
-  SIDE_DOOR_Z: 9, proposal
-  WINDOW_Z: 8, estimate
+  POST_HEIGHT: AWNING_TOP - 2, derived: the awning posts, up to its low edge
+  SIDE_DOOR_ALONG: 3, proposal: 3 back from the right wall's front corner
+  WINDOW_A: 2, estimate: the left window, 2 and 3 back from the front corner
+  WINDOW_B: 3, estimate
 
 # ---------------------------------------------------------------- places and ground
 room shop: x SHOP_X0..SHOP_X1, z SHOP_Z0..SHOP_Z1
 area awning: x SHOP_X0..SHOP_X1, z AWNING_Z0..SHOP_Z0 - 1
 area forecourt: x BORDER..PLOT - BORDER - 1, z BORDER..BORDER
+area hatch: in shop.front, along HATCH_FIRST..HATCH_LAST, up COUNTER_UP..OPENING_TOP
 
 ground: pad, border lane
 
@@ -39,19 +47,19 @@ on shop:
   floor: timber_planks
   walls: height WALL_TOP
   roof: hip
-  door: right, at SIDE_DOOR_Z, lintel feature, torches both sides
-  window: left, at WINDOW_Z and WINDOW_Z + 1, y 2..3
+  door: right, along SIDE_DOOR_ALONG, lintel feature, torches both sides
+  window: left, along WINDOW_A..WINDOW_B, y 2..3
 
-# the serving hatch: open the front wall above a counter
-clear: x SHOP_X0 + 1..SHOP_X1 - 1, y COUNTER_Y..OPENING_TOP, z SHOP_Z0
-place: timber_slab, half top, x SHOP_X0 + 1..SHOP_X1 - 1, y COUNTER_Y, z SHOP_Z0
-place: flower_pot, plant red_tulip, x SHOP_X0 + 2 and SHOP_X1 - 2, y COUNTER_Y + 1, z SHOP_Z0
+# the serving hatch: open the front wall, lay a counter in it, two pots on that
+clear: at hatch
+place: timber_slab, half top, at hatch.bottom
+place: flower_pot, plant red_tulip, in shop.front, along POT_A and POT_B, up POTS_UP
 
 # ---------------------------------------------------------------- the awning
 # over the customers, on two posts
 on awning:
   roof: lean-to, falls front, top AWNING_TOP, stairs spruce_stairs
-place: timber_fence, x SHOP_X0 and SHOP_X1, y 0..AWNING_TOP - 3, z AWNING_Z0
+place: timber_fence, at awning.front-left and awning.front-right, height POST_HEIGHT
 
 # ---------------------------------------------------------------- inside and out
 # the shop seen from above, the counter (front) at the bottom
@@ -95,7 +103,7 @@ weather: all
 # ---------------------------------------------------------------- pictures
 views: hero = iso front-left yaw 30, rear = iso back-right, plan level 0, front
 
-label: Serving hatch over the counter, x SHOP_X0 + 1..SHOP_X1 - 1, y COUNTER_Y + 1, z SHOP_Z0, side left, on front and plan level 0
+label: Serving hatch over the counter, at hatch, side left, on front and plan level 0
 label: Timber awning on two posts, at awning.roof, side right, on hero and front
 label: Hip roof, at shop.roof, side right, on hero and rear
 label: Side door with a path to the lane, at right door, side right, on rear and plan level 0

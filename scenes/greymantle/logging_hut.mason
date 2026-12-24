@@ -27,13 +27,13 @@ dimensions:
   HUT_DEPTH: HUT_Z1 - HUT_Z0 + 1, derived
   WALL_TOP: 5, proposal: base course y 0, walls y 1..5, like the armory
   RIDGE_Y: WALL_TOP + 1 + HUT_DEPTH / 2, derived: the gable's ridge row
-  FRONT_DOOR_X: 6, proposal: centred on the front wall
-  LOADING_DOOR_Z: 5, proposal: the double door in the left wall, z 5..6
+  FRONT_DOOR_ALONG: 4, proposal: centred on the front wall, along 0..8
+  LOADING_DOOR_ALONG: 4, proposal: the double door in the left wall, along 4..5
   WINDOW_LOW: 2, proposal
   WINDOW_HIGH: 3, proposal
-  FRONT_WINDOW_A: 4, proposal
-  FRONT_WINDOW_B: 8, proposal
-  SIDE_WINDOW_Z: 7, proposal: in the right wall, over the stairwell
+  FRONT_WINDOW_A: 2, proposal: two blocks in from the front wall's left corner
+  FRONT_WINDOW_B: 6, proposal: two in from its right corner
+  SIDE_WINDOW_ALONG: 3, proposal: in the right wall, over the stairwell
   BEAM_A: 4, proposal
   BEAM_B: 6, proposal
   BEAM_C: 8, proposal
@@ -47,13 +47,12 @@ dimensions:
   HEARTH_X: 6, proposal: the fireplace in the middle of the back wall
   HEARTH_Z: HUT_Z0 + 1, derived: inside the back wall
   FRAME_UP: 2, proposal: the item frames' row, 2 above the floor
-  SAW_ALONG: 6, proposal: two saws, 6 and 7 along the left wall seen from inside
-  AXE_ALONG: 3, proposal: three axes, 1..3 along the front wall seen from inside
+  SAW_ALONG: 6, proposal: two saws, 6 and 7 along the left wall from its front end
+  AXE_ALONG: 5, proposal: three axes, 5..7 along the front wall from its left end
   YARD_X0: HUT_X1 + 1, derived: the lean-to log yard, left of the hut
   YARD_Z1: USABLE_MAX, derived
   FRONT_Z0: HUT_Z1 + 1, derived: the front yard
-  POST_Z: HUT_Z0 + 1, proposal: the lean-to's post under its low edge
-  POST_TOP: WALL_TOP - 3, derived
+  POST_HEIGHT: WALL_TOP - 2, derived: the lean-to's post, up to its low edge
   SAWBUCK_X0: 8, proposal
   SAWBUCK_X1: 10, proposal
   SAWBUCK_Z: 12, proposal: two rows, z 12 and 13
@@ -86,10 +85,10 @@ room hut: x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
   floor: timber_planks
   walls: height WALL_TOP
   roof: gable, ridge along x
-  door: front, at FRONT_DOOR_X, lintel feature, torches both sides
-  door: left, double, at LOADING_DOOR_Z, lintel feature, torches both sides
-  window: front, at FRONT_WINDOW_A and FRONT_WINDOW_B, y WINDOW_LOW..WINDOW_HIGH
-  window: right, at SIDE_WINDOW_Z, y WINDOW_LOW..WINDOW_HIGH
+  door: front, along FRONT_DOOR_ALONG, lintel feature, torches both sides
+  door: left, double, along LOADING_DOOR_ALONG, lintel feature, torches both sides
+  window: front, along FRONT_WINDOW_A and FRONT_WINDOW_B, y WINDOW_LOW..WINDOW_HIGH
+  window: right, along SIDE_WINDOW_ALONG, y WINDOW_LOW..WINDOW_HIGH
   beams: at x BEAM_A and BEAM_B and BEAM_C, hanging lanterns
 
 fill: paving, at front yard, ground
@@ -104,9 +103,10 @@ place: accent_a, x HEARTH_X, y RIDGE_Y, z HEARTH_Z
 part: chimney fire, x HEARTH_X, z HEARTH_Z, top RIDGE_Y + 1
 
 # saws and axes hang on the walls in item frames
-# (along counts from the wall's left end, seen from inside facing the wall)
+# (along counts a wall's blocks from its corner, 0: the front wall from its left
+# end, the left wall from its front end; the same inside and out)
 place: item_frame, item saw, on hut.inside.left, along SAW_ALONG..SAW_ALONG + 1, up FRAME_UP
-place: item_frame, item axe, on hut.inside.front, along 1..AXE_ALONG, up FRAME_UP..FRAME_UP + 1
+place: item_frame, item axe, on hut.inside.front, along AXE_ALONG..AXE_ALONG + 2, up FRAME_UP..FRAME_UP + 1
 
 # ---------------------------------------------------------------- the store below
 part: storage cellar, depth CELLAR_DEPTH, chests high CHEST_HIGH, spacers, band BAND_UP, cornice CORNICE_UP
@@ -177,7 +177,7 @@ part: storage cellar, depth CELLAR_DEPTH, chests high CHEST_HIGH, spacers, band 
 # ---------------------------------------------------------------- the log yard
 on log yard:
   roof: lean-to, falls left, top WALL_TOP
-place: timber, x USABLE_MAX, y 0..POST_TOP, z POST_Z
+place: timber, at log yard.back-left + forward 1, height POST_HEIGHT
 
 # the ground floor, seen from above with the front at the bottom
 plan plot level 0:
@@ -258,8 +258,8 @@ plan cart bay level 2:
 # ---------------------------------------------------------------- warm trim
 weather: from ground             # the stone from the ground up; the cellar stays plain
 on hut:
-  frame:                         # posts frame_post, plate frame_plate (the defaults)
-  shutters:                      # the shutter role
+  frame: default                 # posts frame_post, plate frame_plate
+  shutters: default              # the shutter role
   pots: beside front door        # the flower_pot_plant role
   path: from front door, to plot.usable.front, over paving
 
