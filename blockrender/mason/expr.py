@@ -64,8 +64,10 @@ class Expr:
             return int(tok)
         if NAME.match(tok):
             if tok not in self.dims:
-                raise self.err(f'unknown dimension {tok}{suggest(tok, self.dims)}; '
-                               f'add it under dimensions:')
+                e = self.err(f'unknown dimension {tok}{suggest(tok, self.dims)}; '
+                             f'add it under dimensions:')
+                e.needs = (tok,)                # quiet when that dimension's line failed
+                raise e
             return self.dims[tok]
         raise self.err(f'expected a number or a DIMENSION, found "{tok}"')
 

@@ -1,9 +1,16 @@
 """Compile a Mason file to a blockrender World, deterministically.
 
-One precedence rule: statements run top to bottom (children of a room in
-their written order, at the room's place in the file), and a later statement
-paints over an earlier one. Nothing is random: the only variation is the
-style's weathering, which is a hash of each block's position and the seed.
+Order: statements run top to bottom (children of a room in their written
+order, at the room's place in the file), and a later statement paints over an
+earlier one. A named set of LOOK-AROUND statements (LOOK_AROUND below) also
+read what is already there and place only where it fits; for those checks a
+weathered block counts as the block it was weathered from (the style's
+weathering table), so `weather:` may go before or after them.
+
+Nothing is random: the only variation is the style's weathering, which is a
+hash of each block's position and the seed. The blocks depend on the .mason
+file, the style (roles, defaults, weathering), the style's parts code and the
+language version (`mason: 1`).
 """
 import hashlib
 import os
@@ -17,7 +24,7 @@ from .space import Box, Frame, OPP, VEC, SELECTORS, select, grid_map, right_of
 from .syntax import MasonError, Node, Quoted, parse, suggest
 
 # ------------------------------------------------------------------ vocabulary
-HEADER = ('title', 'name', 'style', 'colourway', 'plot', 'front', 'compass', 'seed',
+HEADER = ('mason', 'title', 'name', 'style', 'colourway', 'plot', 'front', 'compass', 'seed',
           'dimensions', 'roles', 'views')
 STATEMENTS = ('place', 'fill', 'clear', 'ground', 'part', 'label', 'weather')
 ROOM_STATEMENTS = ('walls', 'floor', 'roof', 'door', 'window', 'beams', 'frame', 'shutters',
@@ -47,6 +54,25 @@ DEFAULTS = {
     'frame': {'posts': 'frame_post', 'plate': 'frame_plate'},
 }
 KINDS = ('room', 'area')
+# the language versions this compiler reads (`mason: 1` at the top of a file)
+VERSIONS = (1,)
+VERSION = 1
+# the statements that read what is already there and place only where it fits:
+# {statement: what it looks at}. Every other statement paints regardless. For these
+# checks a weathered block counts as its base block (style.weathered).
+LOOK_AROUND = {
+    'frame': "turns only the room's plain wall blocks into posts and plate",
+    'shutters': "needs the room's wall block beside the glass (not the only block between "
+                "two windows) and free cells in front",
+    'pots': 'needs an empty cell beside the door, with a block under it',
+    'path': 'needs a block under each step (the "over" block, if given) and an empty cell '
+            'above it',
+    'place': 'with "only on <block>" or "only empty": only cells holding that block, or '
+             'empty cells',
+    'fill': 'with "only on <block>" or "only empty": only cells holding that block, or '
+            'empty cells',
+    'weather': "weathers only the style's weathering block among the blocks built so far",
+}
 # "plan shop: s", "plan cart bay level 1: l", then optional "+ up 1" offsets
 PLAN_REF = re.compile(r'^plan\s+(?P<name>.+?)(?:\s+level\s+(?P<level>\S+))?\s*:\s*(?P<ch>\S)'
                       r'(?P<rest>.*)$')
@@ -74,6 +100,8 @@ class Step:
         self.node, self.text = node, text
         self.placed = self.overwrote = self.removed = self.unchanged = 0
         self.standing = 0
+        self.looks = None            # what a look-around line looked at (LOOK_AROUND)
+        self.skipped = {}            # {reason: cells} a look-around line left alone
 
 
 class Result:
@@ -94,6 +122,7 @@ class Result:
         self.sources = {}
         self.variant = None
         self.path = None
+        self.version = None          # the file's `mason:` version
 
     def canonical(self):
         """One line per block, sorted by position: 'x y z block key=value;...'"""
@@ -140,26 +169,46 @@ class Compiler:
         self.border = 0
         self.cur_room = None         # the room the statement being run is under
         self._track = None           # cells put() writes, while a roof records its box
+        self._skip = None            # {reason: cells} while a look-around line runs
+        self.weathered = {}          # {weathered block: its base block} (the style's)
+        self.errors = []             # [(file, line, message)]: every meaning error
+        self.failed = set()          # what a failed line would have defined (see guard)
 
     # ------------------------------------------------------------ entry
     def run(self):
+        """Compile. Every meaning error is collected (a failing line is skipped and the
+        next one runs); errors that only follow from an earlier failure are dropped.
+        Raises one MasonError listing them all, sorted by line."""
         nodes = parse(self.text, self.file)
-        body = self.header(nodes)
+        try:
+            body = self.header(nodes)
+        except MasonError as e:                  # the header is needed by every line
+            self.note(e, None)
+            body = None
+        if body is None:
+            self.raise_errors()
         for n in body:
-            self.statement(n, None)
+            self.guard(n, lambda n=n: self.statement(n, None), None)
         have = [' '.join(w) for w, _ in self.r.views]
         names = self.r.view_names
-        for i, (t, pt, side, views, node) in enumerate(self.r.labels):
+        labels = []
+        for t, pt, side, views, node in self.r.labels:
             keys = []
-            for v in views or ():
-                k = names.get(v, v)
-                if k not in have:
-                    known = list(names) + [h for h in have if h not in names.values()]
-                    raise node.error(f'label "{t}": no view "{v}"{suggest(v, known + have)}; '
-                                     f'the views are: {", ".join(known) or "none"}')
-                keys.append(k)
-            if views is not None:
-                self.r.labels[i] = (t, pt, side, keys, node)
+            try:
+                for v in views or ():
+                    k = names.get(v, v)
+                    if k not in have:
+                        known = list(names) + [h for h in have if h not in names.values()]
+                        raise self.needs(node, f'label "{t}": no view "{v}"'
+                                               f'{suggest(v, known + have)}; the views are: '
+                                               f'{", ".join(known) or "none"}', 'views')
+                    keys.append(k)
+            except MasonError as e:
+                self.note(e, None)
+                continue
+            labels.append((t, pt, side, keys if views is not None else None, node))
+        self.r.labels = labels
+        self.raise_errors()
         owner = {}
         for st in self.r.steps:
             for p in st._touched:
@@ -168,6 +217,65 @@ class Compiler:
             if p in self.r.world.blocks:
                 st.standing += 1
         return self.r
+
+    # ------------------------------------------------------------ errors
+    @staticmethod
+    def needs(node, msg, *keys):
+        """An error that may only follow from an earlier failed line: it is dropped
+        when any of `keys` (a place, a DIMENSION, 'plan <name>', 'room <name>',
+        'views') is in self.failed."""
+        e = node.error(msg) if node is not None else MasonError(msg)
+        e.needs = keys
+        return e
+
+    def note(self, e, room):
+        """Record a MasonError from one line, unless it follows from an earlier one."""
+        if self.failed & set(getattr(e, 'needs', ()) or ()):
+            return
+        self.errors.extend(e.problems)
+        if room is not None:
+            self.failed.add(f'room {room.name}')
+
+    def raise_errors(self):
+        if self.errors:
+            probs = sorted(set(self.errors), key=lambda p: (p[1] or 0, p[2]))
+            raise MasonError(probs[0][2], probs[0][0], probs[0][1], probs)
+
+    # ------------------------------------------------------------ look-around
+    def plain(self, name):
+        """A block as the look-around statements see it: a weathered block (cracked
+        or mossy, from the style's weathering table) counts as its base block."""
+        return self.weathered.get(name, name)
+
+    def counts_as(self, name, want):
+        """True when a block `name` is `want`, or was weathered from it."""
+        return name == want or self.plain(name) == want
+
+    def looks(self, statement):
+        """Mark the running line as a look-around line (for explain)."""
+        if self._skip is not None:
+            self._looks = LOOK_AROUND[statement]
+
+    def skip(self, reason):
+        """A look-around line left a cell alone, and why (for explain)."""
+        if self._skip is not None:
+            self._skip[reason] = self._skip.get(reason, 0) + 1
+
+    def guard(self, n, fn, room):
+        """Run one line; on a meaning error, note it and mark what the line would
+        have defined as failed, so later lines that need it stay quiet."""
+        try:
+            fn()
+        except MasonError as e:
+            self.note(e, room)
+            w = n.head.split()
+            if w and w[0] in KINDS:                       # room hut: / area yard:
+                self.failed.add(' '.join(w[1:]))
+            elif w and w[0] == 'plan':                    # plan hut level 0:
+                k = w.index('level') if 'level' in w else len(w)
+                self.failed.add('plan ' + ' '.join(w[1:k]))
+            elif n.head == 'part' and n.value:
+                self.failed.add('plan ' + n.value.split(',')[0].strip().lower())
 
     # ------------------------------------------------------------ header
     def header(self, nodes):
@@ -187,6 +295,7 @@ class Compiler:
                 continue
             body.append(n)
         g = lambda k: seen.get(k)                                   # noqa: E731
+        self.version_line(g('mason'), nodes)
         self.r.title = g('title').value if g('title') else None
         stem = os.path.splitext(os.path.basename(self.path or 'build.mason'))[0]
         self.r.name = g('name').value if g('name') else stem
@@ -204,7 +313,11 @@ class Compiler:
         self.r.frame = self.frame
         if g('dimensions'):
             for d in g('dimensions').children:
-                self.dimension(d)
+                try:
+                    self.dimension(d)
+                except MasonError as e:
+                    self.note(e, None)
+                    self.failed.add(d.head)
         if g('plot'):
             self.plot_line(g('plot'))
         # style, colourway, roles (+ variant)
@@ -212,6 +325,7 @@ class Compiler:
         self.style = load_style(sname, os.path.dirname(os.path.abspath(self.path or '.')),
                                 g('style'))
         self.r.style = self.style
+        self.weathered = dict(getattr(self.style, 'weathered', None) or {})
         self.defaults = {k: dict(v) for k, v in DEFAULTS.items()}
         for k, v in (getattr(self.style, 'defaults', None) or {}).items():
             self.defaults.setdefault(k, {}).update(v)
@@ -246,8 +360,27 @@ class Compiler:
         self.variants = list(variants)
         self.seed = g('seed').value.strip() if g('seed') else self.style.default_seed
         if g('views'):
-            self.views_line(g('views'))
+            try:
+                self.views_line(g('views'))
+            except MasonError as e:
+                self.note(e, None)
+                self.failed.add('views')
         return body
+
+    def version_line(self, n, nodes):
+        """`mason: 1`: the language version the file is written in. Missing, the
+        file is read as version 1, with a warning."""
+        if n is None:
+            first = nodes[0] if nodes else Node('', '', 1, self.file, 0)
+            self.r.warnings.append((first, f'no "mason: {VERSION}" line; reading the file as '
+                                           f'Mason {VERSION} (add "mason: {VERSION}" at the top)'))
+            self.r.version = VERSION
+            return
+        v = n.value.strip()
+        if not v.isdigit() or int(v) not in VERSIONS:
+            raise n.error(f'mason: {v or "?"}: this compiler reads Mason '
+                          f'{", ".join(map(str, VERSIONS))} (write "mason: {VERSION}")')
+        self.r.version = int(v)
 
     def dimension(self, d):
         if not E.NAME.match(d.head):
@@ -323,7 +456,7 @@ class Compiler:
         if word in PALETTE:
             return word
         raise node.error(f'unknown block or role "{word}"'
-                         f'{suggest(word, list(self.roles) + list(PALETTE))}')
+                         f'{suggest(word, list(dict.fromkeys([*self.roles, *PALETTE])))}')
 
     def opts(self, phrases, schema, node, props=False):
         """Read `key value` phrases. Returns {key: value} (and {prop: value} under
@@ -449,9 +582,9 @@ class Compiler:
             w = name.split()
             if len(w) == 2 and w[1] in ('door', 'window', 'windows') and len(segs) == 1:
                 return self.opening_anchor(w[0], w[1].rstrip('s'), node)
-            raise node.error(f'unknown place "{name}"{suggest(name, self.r.spaces)}; '
+            raise self.needs(node, f'unknown place "{name}"{suggest(name, self.r.spaces)}; '
                              f'have: {", ".join(self.r.spaces) or "none (declare a room or area)"}'
-                             f'; a door or windows are named by their wall: "front door"')
+                             f'; a door or windows are named by their wall: "front door"', name)
         box = sp.box
         for s in segs[1:]:
             s = s.strip()
@@ -471,8 +604,8 @@ class Compiler:
                 box = box.replace(y0=fy, y1=fy)
             elif low == 'roof':
                 if sp.roof_box is None:
-                    raise node.error(f'{name}.roof: {name} has no roof yet (a roof: line above '
-                                     f'this one)')
+                    raise self.needs(node, f'{name}.roof: {name} has no roof yet (a roof: line '
+                                           f'above this one)', f'room {name}')
                 box = sp.roof_box
             else:
                 box = select(box, s, self.frame, node)
@@ -501,8 +634,9 @@ class Compiler:
                     hits.append((sp, cells))
         if not hits:
             who = (f'{rooms[0].name} has no' if len(rooms) == 1 else 'no room has a')
-            raise node.error(f'{who} {kind} on its {wall} wall (yet: doors and windows '
-                             f'must come before the line that names them)')
+            raise self.needs(node, f'{who} {kind} on its {wall} wall (yet: doors and windows '
+                                   f'must come before the line that names them)',
+                             *(f'room {sp.name}' for sp in rooms))
         if len(hits) > 1:
             raise node.error(f'"{wall} {kind}": rooms {", ".join(h[0].name for h in hits)} all '
                              f'have one; write the line under one of them (on <room>:)')
@@ -517,14 +651,15 @@ class Compiler:
         name, ch = ' '.join(m.group('name').split()), m.group('ch')
         plans = self.r.plans.get(name)
         if not plans:
-            raise node.error(f'at plan {name}: no plan of "{name}" above this line'
+            raise self.needs(node, f'at plan {name}: no plan of "{name}" above this line'
                              f'{suggest(name, self.r.plans)}; plans so far: '
-                             f'{", ".join(self.r.plans) or "none"}')
+                             f'{", ".join(self.r.plans) or "none"}', f'plan {name}')
         if m.group('level') is not None:
             lv = E.number(m.group('level'), self.dims, node)
             plans = [p for p in plans if p.level == lv]
             if not plans:
-                raise node.error(f'at plan {name}: no plan of {name} at level {lv}')
+                raise self.needs(node, f'at plan {name}: no plan of {name} at level {lv}',
+                                 f'plan {name}')
         cells = []
         for p in plans:
             if p.level is None:
@@ -592,11 +727,12 @@ class Compiler:
             name = ' '.join(words[1:])
             sp = self.r.spaces.get(name)
             if sp is None:
-                raise n.error(f'on {name}: unknown place{suggest(name, self.r.spaces)}')
+                raise self.needs(n, f'on {name}: unknown place{suggest(name, self.r.spaces)}',
+                                 name)
             if n.value:
                 raise n.error(f'"on {name}:" takes no value; put its lines below it')
             for c in n.children:
-                self.statement(c, sp)
+                self.guard(c, lambda c=c: self.statement(c, sp), sp)
             return
         if words[0] in KINDS and len(words) >= 2:
             if room is not None:
@@ -627,8 +763,13 @@ class Compiler:
     def step(self, n, fn):
         w = self.r.world.blocks
         before = dict(w)
-        fn()
+        self._skip, self._looks = {}, None
+        try:
+            fn()
+        finally:
+            skipped, looks, self._skip, self._looks = self._skip, self._looks, None, None
         st = Step(n, f'{n.head}: {n.value}'.rstrip(': '))
+        st.looks, st.skipped = looks, skipped
         touched = []
         for p, b in w.items():
             old = before.get(p)
@@ -664,8 +805,9 @@ class Compiler:
         for c in n.children:
             if kind == 'area' and c.head in ('walls', 'floor', 'door', 'window', 'beams',
                                              'frame', 'shutters', 'pots', 'path'):
-                raise c.error(f'"{c.head}" needs a room; {name} is an area')
-            self.statement(c, sp)
+                self.note(c.error(f'"{c.head}" needs a room; {name} is an area'), sp)
+                continue
+            self.guard(c, lambda c=c: self.statement(c, sp), sp)
 
     # ---------------------------------------------------------- statements
     def put(self, x, y, z, block, props=None):
@@ -708,8 +850,8 @@ class Compiler:
         segs = [t.strip() for t in text.split('.')]
         sp = self.r.spaces.get(segs[0])
         if sp is None or sp.kind != 'room':
-            raise n.error(f'on {text}: "{segs[0]}" is not a room{suggest(segs[0], self.r.spaces)};'
-                          f' write "on <room>.inside.<side>" or "on <room>.<side>"')
+            raise self.needs(n, f'on {text}: "{segs[0]}" is not a room{suggest(segs[0], self.r.spaces)};'
+                          f' write "on <room>.inside.<side>" or "on <room>.<side>"', segs[0])
         rest = [t.lower() for t in segs[1:]]
         inside = rest[:1] == ['inside']
         if len(rest) != (2 if inside else 1):
@@ -762,14 +904,18 @@ class Compiler:
                           f'{", ".join(CELL_KINDS)})')
         b = self.block(kind[0], n)
         only, empty = o.get('only on'), o.get('only empty')
+        if only is not None or empty:
+            self.looks(n.head if n.head in LOOK_AROUND else 'place')
         w = self.r.world.blocks
         for x, y, z in cells:
             for dy in range(h):
                 p = (x, y + dy, z)
                 cur = w.get(p)
-                if only is not None and (cur is None or cur.name != only):
+                if only is not None and (cur is None or not self.counts_as(cur.name, only)):
+                    self.skip(f'not {only}')
                     continue
                 if empty and cur is not None:
+                    self.skip('not empty')
                     continue
                 self.put(*p, b, props)
 
@@ -835,6 +981,7 @@ class Compiler:
             raise n.error(f'style {self.style.name} has no weathering')
         if 'from y' in o and o.get('from ground'):
             raise n.error('weather: from y N or from ground, not both')
+        self.looks('weather')
         w = self.r.world
         lo = GROUND_Y if o.get('from ground') else o.get('from y')
         sub = World()
@@ -877,7 +1024,7 @@ class Compiler:
         legend, grid = {}, None
         for c in n.children:
             if c.head == 'legend':
-                for e in c.children:
+                for e in self.legend_entries(c):
                     if len(e.head) != 1:
                         raise e.error(f'a legend key is one character, not "{e.head}"')
                     if e.head in legend:
@@ -924,6 +1071,29 @@ class Compiler:
             raise legend[unused[0]].error(f'legend "{unused[0]}" is never used in the grid')
         return Plan(out, legend, box, n)
 
+    @staticmethod
+    def legend_entries(legend):
+        """The entries of a legend, in order. A heading line with indented entries
+        under it (`bay back run:`) groups them: its words are added to each entry
+        as one more phrase, so `bay back run:` + `N: chest run, facing front` reads
+        `N: chest run, facing front, bay back run`."""
+        for e in legend.children:
+            if not e.children:
+                yield e
+                continue
+            if len(e.head) == 1:
+                raise e.error(f'legend "{e.head}": a one-character key takes no indented '
+                              f'lines (a heading of several words groups entries)')
+            if e.value:
+                raise e.error(f'legend heading "{e.head}:" takes no value; it is added to '
+                              f'each entry indented under it')
+            for c in e.children:
+                if c.children:
+                    raise c.error('legend headings do not nest')
+                yield Node(c.head, f'{c.value}, {e.head}' if c.value else '', c.line, c.file,
+                           c.indent)
+        return
+
     def plan(self, n):
         words = n.head.split()
         if 'level' not in words:
@@ -932,7 +1102,8 @@ class Compiler:
         name = ' '.join(words[1:k])
         sp = self.r.spaces.get(name)
         if sp is None:
-            raise n.error(f'plan: unknown place "{name}"{suggest(name, self.r.spaces)}')
+            raise self.needs(n, f'plan: unknown place "{name}"{suggest(name, self.r.spaces)}',
+                             name)
         y = E.number(' '.join(words[k + 1:]), self.dims, n)
         p = self.read_plan(n, sp.box)
         p.level = y
@@ -1042,7 +1213,8 @@ class Compiler:
                                'gable ends': 'word'}, n)
         top = o.get('top', sp.wall_top)
         if top is None:
-            raise n.error('roof: give "top N" (the row it sits on) or put walls first')
+            raise self.needs(n, 'roof: give "top N" (the row it sits on) or put walls first',
+                             f'room {sp.name}')
         stairs = o.get('stairs') or self.block('roof_stairs', n)
         cap = o.get('cap') or self.block('roof', n)
         b = sp.box
@@ -1053,7 +1225,8 @@ class Compiler:
             end_block = None if ends == 'none' else (sp.walls if ends == 'walls'
                                                      else self.block(ends, n))
             if ends == 'walls' and sp.walls is None:
-                raise n.error('roof: "gable ends walls" needs walls first (or gable ends none)')
+                raise self.needs(n, 'roof: "gable ends walls" needs walls first (or gable ends '
+                                    'none)', f'room {sp.name}')
             # rows across the ridge
             if along == 'x':
                 a0, a1, s0, s1 = b.x0, b.x1, b.z0, b.z1
@@ -1206,15 +1379,19 @@ class Compiler:
         sp = self._room(n, room)
         _, o = self.lead(n, {'posts': 'block?', 'plate': 'block?'}, first=False)
         if sp.walls is None:
-            raise n.error('frame: needs walls first')
+            raise self.needs(n, 'frame: needs walls first', f'room {sp.name}')
         w, wall = self.r.world, sp.walls
         b = sp.box
         y0, y1 = sp.wall_y0, sp.wall_top
 
+        self.looks('frame')
+
         def swap(x, y, z, name, props=None):
             cur = w.get(x, y, z)
-            if cur is not None and cur.name == wall:
+            if cur is not None and self.counts_as(cur.name, wall):
                 self.put(x, y, z, name, props)
+            else:
+                self.skip('not plain wall')
 
         if 'plate' in o:
             for x in range(b.x0, b.x1 + 1):
@@ -1235,6 +1412,7 @@ class Compiler:
         between two windows, and the cells in front are free."""
         sp = self._room(n, room)
         block, _ = self.lead(n, {})
+        self.looks('shutters')
         w = self.r.world
         keep = {sp.walls}
         for out, windows in sp.windows:
@@ -1248,14 +1426,17 @@ class Compiler:
                 for d in (-1, 1):
                     wx, wz = (x + d, z) if along_x else (x, z + d)
                     beside = w.get(wx, y, wz)
-                    if beside is None or beside.name not in keep:
+                    if beside is None or not any(self.counts_as(beside.name, k) for k in keep):
+                        self.skip('beside the glass is not wall')
                         continue
                     nxt = w.get(*((wx + d, y, wz) if along_x else (wx, y, wz + d)))
                     if nxt is not None and nxt.name.startswith('glass'):
+                        self.skip('the only block between two windows')
                         continue
                     cx, cz = wx + ox, wz + oz
                     if any(w.get(cx, yy, cz) is not None and w.get(cx, yy, cz).name != block
                            for yy in heights[(x, z)]):
+                        self.skip('the cell in front is taken')
                         continue
                     self.put(cx, y, cz, block, {'open': True, 'facing': back, 'half': 'bottom'})
 
@@ -1266,7 +1447,8 @@ class Compiler:
         d = self.frame.dir(words[0], n, flat=True)
         ds = [q for q in sp.doors if q[0] == d]
         if len(ds) != 1:
-            raise n.error(f'{sp.name} has {len(ds)} doors on its {words[0]} wall; expected 1')
+            raise self.needs(n, f'{sp.name} has {len(ds)} doors on its {words[0]} wall; '
+                                f'expected 1', f'room {sp.name}')
         return ds[0]
 
     def st_pots(self, n, room):
@@ -1277,10 +1459,15 @@ class Compiler:
         along_x = d in ('+z', '-z')
         (ax, az), (bx, bz) = cells[0], cells[-1]
         ends = [(ax - 1, az), (bx + 1, bz)] if along_x else [(ax, az - 1), (bx, bz + 1)]
+        self.looks('pots')
         w = self.r.world
         for x, z in ends:
             x, z = x + ox, z + oz
-            if w.get(x, y, z) is None and w.get(x, y - 1, z) is not None:
+            if w.get(x, y, z) is not None:
+                self.skip('the cell is taken')
+            elif w.get(x, y - 1, z) is None:
+                self.skip('nothing under it')
+            else:
                 self.put(x, y, z, 'flower_pot', {'plant': plant})
 
     def st_path(self, n, room):
@@ -1293,6 +1480,7 @@ class Compiler:
         x, z = cells[0]
         to = o['to']
         end = (to.x1 if ox > 0 else to.x0) if ox else (to.z1 if oz > 0 else to.z0)
+        self.looks('path')
         w = self.r.world
         k = 1
         while True:
@@ -1301,8 +1489,13 @@ class Compiler:
             if (ox or oz) > 0 and cur > end or (ox or oz) < 0 and cur < end:
                 break
             b = w.get(cx, y - 1, cz)
-            if b is not None and ('over' not in o or b.name == o['over']) and \
-                    w.get(cx, y, cz) is None:
+            if b is None:
+                self.skip('nothing under it')
+            elif 'over' in o and not self.counts_as(b.name, o['over']):
+                self.skip(f'not over {o["over"]}')
+            elif w.get(cx, y, cz) is not None:
+                self.skip('the cell above is taken')
+            else:
                 self.put(cx, y - 1, cz, block)
             k += 1
 

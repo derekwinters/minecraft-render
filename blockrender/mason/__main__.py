@@ -1,9 +1,12 @@
 """python -m blockrender.mason <command> FILE.mason [options]
 
-    check    FILE      read and compile; list every error (file:line); exit 1 on any;
-                       warnings (labels at bare numbers) are listed but do not fail
+    check    FILE      read and compile; list every error (file:line, sorted by line,
+                       then a count); exit 1 on any. Warnings (labels at bare numbers,
+                       a missing "mason: 1" line) are listed but do not fail
     explain  FILE      every line and what it did: blocks placed, painted over,
-                       removed, and how many are still standing at the end
+                       removed, and how many are still standing at the end; a
+                       look-around line (frame, shutters, ...) is marked "looks", with
+                       the cells it left alone and why
     render   FILE      write out/<name>_<view>.png for each view on the views: line
     hash     FILE      sha256 of the sorted block list (the same on every run)
     blocks   FILE      the sorted block list itself (one 'x y z block props' per line)
@@ -34,19 +37,26 @@ def cmd_check(args):
 
 def cmd_explain(args):
     r = _compile(args)
-    print(f'{"line":>5}  {"placed":>6} {"over":>5} {"removed":>7} {"standing":>8}  statement')
+    print(f'{"line":>5}  {"placed":>6} {"over":>5} {"removed":>7} {"standing":>8}  '
+          f'{"":5}  statement')
     for st in r.steps:
         text = st.text if len(st.text) <= 70 else st.text[:67] + '...'
         flag = '   <- nothing of it is left' if (st.placed or st.removed) and not st.standing \
             and st.placed else ''
         if not st.placed and not st.removed:
             flag = '   <- did nothing'
+        look = 'looks' if st.looks else ''
         print(f'{st.node.line:>5}  {st.placed:>6} {st.overwrote:>5} {st.removed:>7} '
-              f'{st.standing:>8}  {text}{flag}')
+              f'{st.standing:>8}  {look:5}  {text}{flag}')
+        if st.skipped:
+            why = ', '.join(f'{k} ({v})' for k, v in sorted(st.skipped.items()))
+            print(f'{"":>38}  skipped {sum(st.skipped.values())}: {why}')
     print(f'total: {len(r.world.blocks)} blocks; sha256 {r.hash()}')
     print('placed = blocks written (new or changed), over = of those, cells that already held '
           'another block,\nremoved = blocks cleared, standing = blocks this line was the last '
-          'to touch that are still there at the end.')
+          'to touch that are still there at the end,\nlooks = a look-around line: it reads what '
+          'is already there (a weathered block counts as its base block)\nand places only where '
+          'it fits; skipped = the cells it left alone, and why.')
     return 0
 
 
@@ -90,6 +100,8 @@ def main(argv=None):
         return globals()['cmd_' + args.command](args)
     except MasonError as e:
         print(e.text(), file=sys.stderr)
+        n = len(e.problems)
+        print(f'{args.file}: {n} error{"s" if n != 1 else ""}', file=sys.stderr)
         return 1
     except FileNotFoundError as e:
         print(f'{args.file}: {e}', file=sys.stderr)

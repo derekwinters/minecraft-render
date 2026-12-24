@@ -7,7 +7,7 @@ A Mason file is a tree of lines. Each line is
 
 and a line may have both a value and children. `#` starts a comment anywhere
 on a line, except in two places where it is a character: the key of a legend
-entry (a line `#: ...` directly under `legend:`) and grid rows. A label's
+entry (a line `#: ...` under `legend:`, or under a legend heading) and grid rows. A label's
 plan symbol (`at plan cellar: |`) may be any character but `#` and `,`. A `grid:`
 line is followed by more-indented raw lines that are taken verbatim (no
 comments, no phrases).
@@ -102,9 +102,12 @@ def parse(text, file=None):
             problems.append((file, ln, 'indent with spaces, not tabs'))
             continue
         ind = len(raw) - len(raw.lstrip())
-        under = next(s for s in reversed(stack) if s.indent < ind)
+        k = next(j for j in range(len(stack) - 1, -1, -1) if stack[j].indent < ind)
+        under = stack[k]
+        in_legend = under.head == 'legend' or (k > 0 and stack[k - 1].head == 'legend'
+                                               and len(under.head) > 1)   # under a heading
         m = _LEGEND_HASH.match(raw)
-        if m and under.head == 'legend':           # "#: wall" in a legend: # is the key
+        if m and in_legend:                        # "#: wall" in a legend: # is the key
             body = m.group(1) + '#' + strip_comment(m.group(2))
         else:
             body = strip_comment(raw)

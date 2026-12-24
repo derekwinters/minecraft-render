@@ -6,7 +6,11 @@ A STYLE folder (`scenes/<style>/`) may hold a `mason_parts.py` with a
   * the style's ROLE TABLE: `style.role_table = fn(colourway, overrides) -> {role: block}`
   * the style's WEATHERING: `style.weatherer = fn(world, seed)`; it must be a
     pure function of each block's position and the seed (no random state), so
-    a build compiles to the same blocks every run
+    a build compiles to the same blocks every run; and its table
+    `style.weathered = {weathered block: base block}` (e.g. cracked and mossy
+    stone bricks -> stone bricks), so the look-around statements (frame,
+    shutters, path, `only on`) count a weathered block as its base block and
+    `weather:` may go anywhere relative to them
   * DEFAULT ROLES: `style.defaults = {statement: {option: role}}`, added to the
     language's own (compiler.DEFAULTS) for the roles a line leaves out, e.g.
     `{'walls': {'base course': 'base', 'footing': 'base'}}` so that
@@ -48,6 +52,7 @@ class Style:
         self.name, self.folder = name, folder
         self.role_table = None             # fn(colourway, overrides) -> {role: block}
         self.weatherer = None              # fn(world, seed)
+        self.weathered = {}                # {weathered block: base block}, from its table
         self.canvas = None                 # fn(world, resolve) -> the style's drawing helper
         self.default_seed = None
         self.defaults = {}                 # {statement: {option: role}} (see compiler.DEFAULTS)

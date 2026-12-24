@@ -20,6 +20,7 @@ from blockrender.mason import expr as E                      # noqa: E402
 from blockrender.mason.syntax import parse                   # noqa: E402
 
 HEAD = '''\
+mason: 1
 title: Test hut
 style: plain
 plot: 12 by 10, border 1
@@ -520,6 +521,108 @@ class TestRevisionOnePositions(unittest.TestCase):
         self.assertEqual(r.world.get(4, 0, 5).name, 'lantern')    # .bottom is the walking row
         self.assertIn('yard is not a room, so it has no floor',
                       self.err('area yard: x 8..10, z 3..7\nfill: lane, at yard.floor\n'))
+
+
+class TestRevisionOneMeaning(unittest.TestCase):
+    """Review round 1, push 3: look-around statements, every meaning error, the
+    version line, legend headings."""
+
+    def err(self, text):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(text, path='t.mason')
+        return cm.exception
+
+    def msg(self, text):
+        return str(self.err(text))
+
+    # A2: look-around lines are marked, with the cells they left alone and why
+    def test_look_around_lines_report_what_they_skipped(self):
+        r = build('room hut: x 2..7, z 3..7\n  walls: height H\n'
+                  '  window: front, at 4 and 5, y 2..3\n  shutters: oak_trapdoor\n'
+                  'place: lantern, x 2..3, y 5, z 3, only on wall\n'
+                  'place: torch, x 3, y 6, z 3\n')
+        steps = {st.text.split(':')[0]: st for st in r.steps}
+        sh = steps['shutters']
+        self.assertTrue(sh.looks)
+        self.assertEqual(sh.placed, 4)                        # outside x 3 and x 6, y 2..3
+        self.assertEqual(sh.skipped, {'beside the glass is not wall': 4})
+        self.assertIsNone(steps['walls'].looks)
+        places = [st for st in r.steps if st.text.startswith('place')]
+        self.assertTrue(places[0].looks)                      # "only on" makes it look
+        self.assertIsNone(places[1].looks)
+
+    def test_explain_marks_look_around_lines(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'x.mason')
+            with open(path, 'w') as f:
+                f.write(HUT + '  shutters: oak_trapdoor\n')
+            p = subprocess.run([sys.executable, '-m', 'blockrender.mason', 'explain', path],
+                               cwd=REPO, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        line = next(ln for ln in p.stdout.splitlines() if 'shutters' in ln)
+        self.assertIn('looks', line)
+
+    # A6: every meaning error, sorted by line, with a count; no cascades
+    def test_check_reports_every_meaning_error(self):
+        body = ('room hut: x 2..7, z 3..7\n'
+                '  walls: height H, base course bsae\n'     # 1: unknown role
+                '  roof: gable\n'                           # needs the walls: quiet
+                'place: lantrn, x 3, z 4\n'                 # 2: unknown block
+                'fill: lane, x 1..2, z 1, y WW\n')          # 3: unknown dimension
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'e.mason')
+            with open(path, 'w') as f:
+                f.write(HEAD + body)
+            p = subprocess.run([sys.executable, '-m', 'blockrender.mason', 'check', path],
+                               cwd=REPO, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1)
+        lines = p.stderr.strip().splitlines()
+        self.assertEqual(lines[-1], f'{path}: 3 errors')
+        first = HEAD.count('\n')
+        self.assertEqual([int(ln.split(':')[1]) for ln in lines[:-1]],
+                         [first + 2, first + 4, first + 5])
+        self.assertIn('"bsae"', lines[0])
+        self.assertIn('"lantrn"', lines[1])
+        self.assertIn('unknown dimension WW', lines[2])
+
+    def test_errors_that_follow_from_a_failed_line_are_dropped(self):
+        e = self.err(HEAD.replace('  H: 4, user: stated\n', '  H: 4\n  D: H + 1, derived\n')
+                     + 'room shed: x 9..Q, z 1..3\non shed:\n  walls: height 3\n'
+                       'label: Shed, at shed\nplace: lantern, at shed\nplace: lantrn, x 1, z 1\n')
+        msgs = [m for _, _, m in e.problems]
+        self.assertEqual(len(msgs), 3, msgs)
+        self.assertIn('H: add where the number comes from', msgs[0])   # D, H uses: quiet
+        self.assertIn('unknown dimension Q', msgs[1])                  # shed's lines: quiet
+        self.assertIn('"lantrn"', msgs[2])
+
+    # B7: the version line
+    def test_version_line(self):
+        r = compile_text(HEAD, path='t.mason')
+        self.assertEqual((r.version, r.warnings), (1, []))
+        r = compile_text(HEAD.replace('mason: 1\n', ''), path='t.mason')
+        self.assertEqual(r.version, 1)
+        self.assertEqual(len(r.warnings), 1)
+        self.assertIn('no "mason: 1" line', r.warnings[0][1])
+        self.assertIn('this compiler reads Mason 1', self.msg(HEAD.replace('mason: 1', 'mason: 2')))
+
+    # B3: a legend heading groups entries; its words are added to each
+    def test_legend_heading_groups_entries(self):
+        body = ('room shop: x 2..6, z 3..5\n'
+                'plan shop level 0:\n  legend:\n    #: wall\n'
+                '    facing back:              # both stairs face the back\n'
+                '      s: oak_stairs\n      #: leave\n      t: spruce_stairs, half top\n'
+                '  grid:\n    #####\n    #s.t#\n    #####\n')
+        with self.assertRaises(MasonError) as cm:            # "#" given twice: top and heading
+            build(body)
+        self.assertIn('legend key "#" is given twice', str(cm.exception))
+        w = build(body.replace('      #: leave\n', '')).world
+        self.assertEqual((w.get(3, 0, 4).name, w.get(3, 0, 4).props), ('oak_stairs',
+                                                                      {'facing': '+z'}))
+        self.assertEqual(w.get(5, 0, 4).props, {'facing': '+z', 'half': 'top'})
+        self.assertIn('takes no value', self.msg(HEAD + body.replace('facing back:',
+                                                                     'facing back: x')))
 
 
 SCRIPT = '''
