@@ -18,7 +18,7 @@ measurements in the style file.
 
 This proposal answers yes, with a small language called **Mason** and a
 working prototype that rebuilds the logging hut **block for block**
-(2,323 blocks, 0 differences) from a 274-line text file.
+(2,323 blocks, 0 differences) from a 287-line text file.
 
 ## Why YAML, JSON or Markdown alone is not enough
 
@@ -124,12 +124,31 @@ This is the repo's existing rule for scenes ("every dimension in a named
 constant, with its source"), now enforced: a dimension without a source is
 an error. Derived numbers are written as arithmetic, so they cannot drift.
 
-### 5. One precedence rule
+### 5. Order: top to bottom, and a short list of look-around lines
 
-Lines run top to bottom and **a later line paints over an earlier one**.
-There is nothing else to learn about which block wins, and
+Lines apply top to bottom and **a later line paints over an earlier one**.
+That is the whole story for most lines. A named, listed set of
+**look-around lines** also read what is already there and place only where
+it fits, so for them the order decides *whether* they place:
+
+| Look-around line | What it looks at |
+|---|---|
+| `frame:` | replaces only the room's plain wall blocks |
+| `shutters:` | the room's wall block beside the glass, not the only block between two windows, free cells in front |
+| `pots:` | an empty cell beside the door with a block under it |
+| `path:` | a block under each step (the `over` block, if given), an empty cell above |
+| `place:` / `fill:` with `only on` or `only empty` | cells holding that block, or empty cells |
+| `weather:` | the style's weathering block among the blocks built so far |
+
+For all of these, a weathered block counts as the block it was weathered
+from (read from the style's weathering table, not hard-coded), so
+`weather:` may go before or after the trim lines and gives the same blocks.
+Parts are Python and may look too; each part's documentation says what it
+reads.
+
 `python -m blockrender.mason explain` shows, per line, what it placed, what
-it painted over and how much of it survives. That is the non-programmer's
+it painted over and how much of it survives, and marks each look-around line
+with the cells it left alone and why. That is the non-programmer's
 debugger: a line with nothing standing is wrong or redundant.
 
 `explain` found three real things while building the prototype:
@@ -142,20 +161,35 @@ debugger: a line with nothing standing is wrong or redundant.
   cart then covers completely; the Mason file leaves it out and still
   matches.
 
-### 6. Determinism by construction
+### 6. Determinism by construction, and what it depends on
 
 There is no random state. Dictionary or set order never decides which block
 wins (only line order does). The single source of variation is the style's
 weathering, and it is a pure function of each block's position and the
 file's `seed`. `python -m blockrender.mason hash` prints the sha256 of the
-sorted block list, and the tests compile each example in fresh processes
-with different Python hash seeds and require the same hash.
+sorted block list.
 
-### 7. Strictness
+"Deterministic from the config" means deterministic from four inputs, and
+the proposal says so plainly: **the `.mason` file, the style (its roles,
+default roles and weathering table), the style's parts code, and the
+language version** (`mason: 1` at the top of every file; a file without it
+is read as version 1 with a warning). Change any one and the blocks may
+change. So each example's hash is pinned in a test, and the test also
+compiles each example in fresh processes with different Python hash seeds
+and requires the pinned hash; the logging hut uses every greymantle part,
+so the parts are held to the same test. A change to the blocks is then a
+visible, reviewed diff (the reference says how: diff the `blocks` output,
+check it, update the pin and say why), never a silent one.
+
+### 7. Strictness, and every error at once
 
 Unknown statements, words, blocks, roles, places, dimensions, views, grid
 characters and unused legend entries are all errors with a file, a line and
-a did-you-mean (two messages from drafts of the examples):
+a did-you-mean. `check` lists every error it can find in one run, sorted by
+line, with a count; a failing line is skipped and errors that only follow
+from it (the lines under a room whose declaration failed, the users of a
+failed dimension) are left out, so one typo gives one message. Two messages
+from drafts of the examples:
 
 ```
 market_stall.mason:101: label: "barrels and water" is not one of at, x, y, z, side, on, ground, floor; if it is part of the text, put text with commas in quotes: label: "Goods: hay bales, barrels and water", ...
@@ -252,11 +286,15 @@ Honest notes from writing both files:
 - **Order is power and a trap.** In the first market stall draft,
   weathering ran before `shutters:`, a cracked brick beside a window no longer
   counted as plain wall, and that shutter quietly disappeared (the variant
-  with plank walls kept it, which is how a test found it). The fix was to
-  move one line; `explain` made it visible.
+  with plank walls kept it, which is how a test found it). Now the
+  look-around lines count a weathered brick as plain wall, so that file
+  gives the same blocks with `weather:` before or after `shutters:` (a test
+  holds it), and the remaining look-around lines are listed by name.
 - **Legends run out of letters** in a busy plan (the cellar uses digits for
-  copper chests and lowercase letters for golems). Multi-character keys or
-  per-plan symbol sets would read better.
+  copper chests and lowercase letters for golems). The cellar's bays are now
+  named in words (`bay back run`, `bay spine left`) and each bay's symbols
+  sit under one legend heading, which reads much better; multi-character
+  cells are on the roadmap.
 - **Parts are the cellar's real complexity.** The storage cellar plan is
   readable, but its rules (what a run, a spine or a strip is) live in Python
   and are explained only in the reference. A non-programmer can rearrange a
@@ -277,8 +315,60 @@ Honest notes from writing both files:
   will need more (towers, arches, crenellation, battered plinths).
 - A legend entry cannot call a part yet (`part ...` in a legend is reported
   as unsupported).
-- Error recovery: the parser reports every syntax error at once, but the
-  compiler stops at the first meaning error.
+- Grid cells are one character. A busy plan still needs digits and
+  lowercase letters for its symbols; legend headings and worded bays make
+  the legend readable, but not the grid itself.
+- Error recovery: every syntax error and every meaning error in the body is
+  reported at once, but a header line other than `dimensions:` and `views:`
+  (style, plot, roles, ...) stops at its first error, because every line
+  below needs it.
+- A part may look at what is already built (greymantle's `chimney fire`
+  picks its housing by the block under its top row); unlike the core
+  look-around lines, a part does not see weathered blocks as their base
+  block unless its own code does.
+
+## Changes after review
+
+A first review read the proposal, the reference and both examples for ease
+of use and readability by a non-programmer. Its points, and what changed:
+
+- **One direction vocabulary.** `front`, `back`, `left`, `right` (as seen
+  outside, facing the front) are the house words in both examples; compass
+  words are an alias. Every picture draws a front arrow, and the reference's
+  directions section leads with one diagram.
+- **Names instead of numbers.** Labels point at names (`at front door`,
+  `at shop.roof`, `at plan shop: s`), wall furniture is placed along a
+  room's wall (`on hut.inside.left, along 6..7, up 2`), `ground` and `floor`
+  replace `y -1`, views may be named (`hero = iso front-left yaw 30`), and
+  `check` warns about a label left on bare numbers.
+- **Keywords first, quotes for label text.** `room hut: ...` and
+  `area log yard: ...`, so a user's name never sits where a keyword goes;
+  label text in double quotes keeps its commas.
+- **Less boilerplate.** The style supplies default roles
+  (`walls: height WALL_TOP`), `.` means leave in every legend, `/` divides,
+  `title:` and `plot: 16 by 16` read as English, and `#` starts a comment
+  anywhere except a legend key and grid rows.
+- **An honest order rule.** "One precedence rule" was not quite true: the
+  look-around lines read what is there. They are now listed by name with
+  what each looks at, they count weathered blocks as their base block (so
+  `weather:` can go anywhere relative to them), and `explain` marks them
+  with what they skipped and why.
+- **Every meaning error at once.** `check` reports every error it can,
+  sorted by line, with a count, and leaves out the ones that only follow
+  from another.
+- **Determinism, stated plainly.** The blocks depend on the file, the
+  style, its parts code and the language version (`mason: 1`); each
+  example's hash is pinned and checked in fresh processes, so any change to
+  the output is a reviewed diff.
+- **A readable cellar legend.** Bays are named in words relative to the
+  front (`bay back run`, `bay left run`), and each bay's chest run, copper
+  chest and golem sit together under a legend heading.
+
+Multi-character grid cells (review point B3, in part) are on the roadmap.
+The review's two questions for the owner are answered here by the
+reviewer's recommendations, and stay the owner's call: relative directions
+as the house vocabulary, and files that depend on the style's role table
+with a hash pinned per example, rather than holding every role inline.
 
 ## Open questions
 
@@ -304,7 +394,7 @@ Honest notes from writing both files:
 | Phase | What | Done when |
 |---|---|---|
 | 0 (this PR) | The language core, greymantle roles, weathering and four parts, the logging hut at TOTAL DIFF 0, the market stall, renders on the site, reference and this proposal | merged |
-| 1. Editing | An editor grammar (syntax colours, folding), `check` on save, a live preview that re-renders the changed view, `explain` linked from each line | a non-programmer edits a building without the CLI |
+| 1. Editing | Multi-character grid cells (or per-plan symbol sets) for busy plans, so a grid can say `Nc` or `gl` instead of running out of letters; an editor grammar (syntax colours, folding), `check` on save, a live preview that re-renders the changed view, `explain` linked from each line | a non-programmer edits a building without the CLI |
 | 2. Convert forms | Port the simpler forms (stable, kitchen, farmhouse cottage, open plot) each with its own identity check; add primitives as they are needed (towers, arches, crenellation, steep gables) | most standalone greymantle buildings are `.mason` files with TOTAL DIFF 0 |
 | 3. Wards and layouts | A ward file in Mason: plots, which building on which plot, turns and mirrors, the curtain and lanes; exports (litematic, nbt, viewer) straight from the CLI | ward 1 compiles from Mason with the same files as `check_identity.py --building ward` |
 | 4. Other styles | `mason_parts.py` for the dwarven and palespire styles; shared primitives move into the core as more styles use them | a second style builds a module from Mason |

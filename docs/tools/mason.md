@@ -25,6 +25,15 @@ Two complete examples are in the repo:
 
 ## Reading a Mason file
 
+A Mason file starts with the language version it is written in:
+
+```
+mason: 1
+title: Market stall
+```
+
+A file without a `mason:` line is read as version 1, and `check` warns.
+
 A Mason file is a list of lines. Each line is a **head**, a colon, and a
 **value**:
 
@@ -43,8 +52,8 @@ room hut: x 2..10, z 2..10
 - **Comments** start with `#` and run to the end of the line, anywhere on
   it, with or without a space after the hash (`#walls` and `# walls` are
   both comments). `#` is a plain character in exactly two places: as the key
-  of a legend entry (a line `#: ...` directly under `legend:`, see
-  *Plans*), and in grid rows, which are taken as drawn.
+  of a legend entry (a line `#: ...` under `legend:` or under a legend
+  heading, see *Plans*), and in grid rows, which are taken as drawn.
 - **Indent** with spaces, never tabs. Lines at the same depth must line up.
 - A value is a list of **phrases** separated by commas. The first phrase
   usually says *what* (a block, a role, a kind of roof, a wall). Every other
@@ -107,21 +116,71 @@ scenes/greymantle/market_stall.mason:40: unknown word "overhung" in "overhung 1"
 Unknown words, blocks, roles, places, dimensions, view names and grid
 characters are all errors. Nothing is silently ignored.
 
-`check` also prints **warnings**, which never stop the build. Today there
-is one: a label given with bare numbers (`label: Tool chest, x 2, z 10`),
-because it drifts when a dimension changes; point it at a name instead
-(see *`label:`*).
+`check` reports **every** error it can find in one run, sorted by line, and
+then a count; it exits with 1 if there is any. A line with an error is
+skipped and the next one runs. Errors that only follow from an earlier one
+are left out, so one typo gives one error: if `room shed:` fails, the
+`on shed:` lines and the labels `at shed` stay quiet; if a dimension fails,
+the lines that use it stay quiet; if a room's `walls:` line fails, its
+`roof:` (which needs the walls) stays quiet.
 
-## The one rule: top to bottom
+```
+e.mason:21: unknown block or role "bsae" (did you mean "base" or "barrel"?)
+e.mason:24: unknown block or role "lantrn" (did you mean "lantern" or "sea_lantern" or "soul_lantern"?)
+e.mason:29: unknown dimension WW (did you mean "W"?); add it under dimensions:
+e.mason: 3 errors
+```
+
+Mistakes in the shape of the file (indentation, a missing colon, a bad
+character) are found first and are also all listed; the header lines other
+than `dimensions:` and `views:` stop at their first error, because every
+line below needs them.
+
+`check` also prints **warnings**, which never stop the build: a label given
+with bare numbers (`label: Tool chest, x 2, z 10`), because it drifts when a
+dimension changes (point it at a name instead, see *`label:`*), and a file
+without a `mason:` line.
+
+## Order: top to bottom, and the look-around lines
 
 Lines run from the top of the file to the bottom. The lines inside a room run
 in their own order, at the room's place in the file. **A later line paints
-over an earlier one.** Nothing else decides which block wins.
+over an earlier one.**
 
-`explain` shows this: for each line, how many blocks it placed, how many of
-those painted over something, how many it cleared, and how many are still
-standing at the end. A line with nothing standing is a line you can delete
-or must move.
+Most lines paint whatever is there. A short, named list of **look-around
+lines** also read what is already built and place only where it fits, so
+for them the order decides *whether* they place, not only what wins:
+
+| Look-around line | What it looks at |
+|---|---|
+| `frame:` | replaces only the room's plain wall blocks (so doors and windows stay) |
+| `shutters:` | needs the room's wall block beside the glass, not the only block between two windows, and free cells in front |
+| `pots:` | needs an empty cell beside the door with a block under it |
+| `path:` | needs a block under each step (the `over` block, if given) and an empty cell above it |
+| `place:` / `fill:` with `only on <block>` or `only empty` | only cells that hold that block, or empty cells |
+| `weather:` | weathers only the style's weathering block (greymantle: stone bricks) among the blocks built so far, so it acts on what is above it in the file |
+
+For every one of these checks a **weathered block counts as the block it
+was weathered from** (from the style's weathering table: greymantle's
+cracked and mossy stone bricks count as stone bricks, so as `wall` when the
+wall role is stone bricks). So `weather:` may go before or after `frame:`,
+`shutters:` and `path:` and gives the same blocks. Parts (`part:`) are
+Python and may also look; a part's own documentation says what it reads
+(greymantle's `chimney fire` picks its housing by the block under its top
+row).
+
+`explain` shows all of this: for each line, how many blocks it placed, how
+many of those painted over something, how many it cleared, and how many are
+still standing at the end. A line with nothing standing is a line you can
+delete or must move. A look-around line is marked `looks`, with the cells it
+left alone and why:
+
+```
+ line  placed  over removed standing         statement
+   87       4     0       0        4  looks  shutters: spruce_trapdoor
+                                        skipped 4: beside the glass is not wall (4)
+   93      24    24       0       24  looks  weather: all
+```
 
 ## Header
 
@@ -129,6 +188,7 @@ These lines describe the whole file. Put them at the top.
 
 | Line | Example | Meaning |
 |---|---|---|
+| `mason:` | `mason: 1` | The language version. Missing, the file is read as version 1 with a warning; write it in every file. |
 | `title:` | `title: Market stall` | The title on every picture. |
 | `name:` | `name: logging_hut_mason` | The output name: pictures are `out/<name>_<view>.png`. Default: the file name. |
 | `style:` | `style: greymantle` | The style folder `scenes/<style>/` that gives roles, weathering and parts. `style: plain` uses only this file's `roles:`. |
@@ -331,7 +391,9 @@ defaults to 0, or `ground` / `floor` for y) and any **block properties**:
 | `plant` | a block or role (`plant red_tulip`) |
 
 Extra words: `height N` (a column N blocks tall from each cell), `only on
-<block>` (only replace that block), `only empty` (only fill empty cells).
+<block>` (only replace that block, or a block weathered from it), `only
+empty` (only fill empty cells). With either `only` word the line is a
+look-around line (see *Order*).
 
 **Against a wall.** Wall furniture (item frames, torches, signs, lanterns)
 can be placed by the room instead of by plot coordinates:
@@ -396,14 +458,15 @@ These go indented under a room (or `on <room>:`).
 | `door:` | `door: front, at 6, lintel feature, torches both sides` | A door in a wall: `at N` (x on the front and back walls, z on the side walls; a double door's first cell) or `centre`; `double` for a pair; `hinge left/right`; `lintel` a block over it; `torches both sides` outside at the lintel's height; `material` the door block (default role `door`); `y` the floor (default 0). |
 | `window:` | `window: front, at 4 and 8, y 2..3` | Glass (role `glass`, or `glass <block>`) in a wall, set along the wall. |
 | `beams:` | `beams: at x 4 and 6 and 8, hanging lanterns` | Tie beams across the room at the wall top (`y N` to move), each with a lantern hanging under the middle. |
-| `frame:` | `frame:` or `frame: posts timber, plate none` | A timber frame: posts up the corners and a plate round the wall top. Only replaces plain wall blocks, so doors and windows stay. |
-| `shutters:` | `shutters:` or `shutters: spruce_trapdoor` | An open trapdoor flat on the wall each side of every window, where the wall beside the glass is plain wall, it is not the only block between two windows, and nothing is in front. |
+| `frame:` | `frame:` or `frame: posts timber, plate none` | A timber frame: posts up the corners and a plate round the wall top. Only replaces plain wall blocks (a weathered one counts), so doors and windows stay. |
+| `shutters:` | `shutters:` or `shutters: spruce_trapdoor` | An open trapdoor flat on the wall each side of every window, where the wall beside the glass is the room's wall block (a weathered one counts), it is not the only block between two windows, and nothing is in front. |
 | `pots:` | `pots: beside front door` or `pots: red_tulip, beside front door` | A flower pot each side of a door, outside, where the cell is empty and has ground under it. |
-| `path:` | `path: from front door, to plot.usable.front, over paving` | A 1-wide path (role `path` unless named first) from a door straight out to the far side of a place, on the ground row, only over `over` blocks with nothing standing on them. |
+| `path:` | `path: from front door, to plot.usable.front, over paving` | A 1-wide path (role `path` unless named first) from a door straight out to the far side of a place, on the ground row, only over `over` blocks (a weathered one counts) with nothing standing on them. |
 
 Name a door by its wall: `front door`, `left door`. The room must have
 exactly one door on that wall. The roles each line uses when it does not
-name one are in *Default roles*.
+name one are in *Default roles*. `frame:`, `shutters:`, `pots:` and `path:`
+are look-around lines (see *Order*).
 
 ### Roofs
 
@@ -456,6 +519,22 @@ plan shop level 0:
   properties, `height N`, or a pseudo-block (`leave`, `air`, `lantern post`).
 - Several plans of the same place at different levels build something layer
   by layer (see the hand cart in `logging_hut.mason`).
+- A **legend heading** groups entries that share words. A line of several
+  words ending in a colon, with entries indented under it, adds its words to
+  each of them as one more phrase:
+
+  ```
+  legend:
+    #: wall
+    bay back run:
+      N: chest run, facing front, woods oak spruce birch
+      1: copper chest, facing back
+      n: copper golem
+  ```
+
+  reads as `N: chest run, facing front, woods oak spruce birch, bay back run`
+  and so on, so everything for one bay sits together. A heading takes no
+  value and headings do not nest.
 
 ### `part:`
 
@@ -486,16 +565,21 @@ The `storage cellar` plan's legend words:
 | `stair` | | The cellar stair's cells (drawn by its own line) |
 | `stair foot` | `button <direction>`, `lantern above` | The cell you step off the stair onto |
 | `iron door` | | The one door, in a wall, beside the stair foot |
-| `chest run` | `bay X`, `facing <direction>`, `woods oak spruce ...` | A straight run of double-chest columns against a wall; one wood per column (`spare` for an unlabelled one) |
+| `chest run` | `bay <words>`, `facing <direction>`, `woods oak spruce ...` | A straight run of double-chest columns against a wall; one wood per column (`spare` for an unlabelled one) |
 | `pillar` | | A solid pillar |
 | `strip` | | The sunken strip in front of the runs |
 | `step` | `climbing <direction>` | A step stair out of the strip |
 | `spine wall` | `high N` | The inner chest wall |
-| `spine chests` | `bay X`, `facing <direction>` | The chests along one face of the spine |
-| `copper chest` | `bay X`, `facing <direction>` | A bay's copper chest (a hopper column and deposit barrel come up to the floor above) |
-| `copper golem` | `bay X` | That bay's copper golem |
+| `spine chests` | `bay <words>`, `facing <direction>` | The chests along one face of the spine |
+| `copper chest` | `bay <words>`, `facing <direction>` | A bay's copper chest (a hopper column and deposit barrel come up to the floor above) |
+| `copper golem` | `bay <words>` | That bay's copper golem |
 | `lantern` | | Floor with a lantern hung at the cornice |
 | `tool chest` | `facing <direction>`, `frames axe saw` | A single chest with item frames above |
+
+A bay is named in words, by where it is, in the house directions: `bay back
+run`, `bay left run`, `bay spine right`. Write each bay as a legend heading
+with its chest run, copper chest and copper golem under it (see
+`logging_hut.mason`), so all the symbols of one bay read together.
 
 ### `weather:`
 
@@ -509,8 +593,9 @@ or mossy) at this point in the file, to every block from `y` up (`from ground` i
 `from y -1`), or all. It
 is the only variation in Mason and it is not random: each block's pick is a
 hash of its position and the `seed:`, so it is the same on every run.
-Because it runs where it is written, put it after anything that looks at
-"plain wall" (such as `shutters:`), or before, on purpose.
+It weathers the blocks built above it in the file, so put it after the
+walls. It may go before or after the look-around lines (`frame:`,
+`shutters:`, `path:`): they count a weathered block as its base block.
 
 ### `label:`
 
@@ -565,11 +650,41 @@ compass rose beside it when the file has a `compass:` line.
 
 `hash` prints the sha256 of the sorted block list (`blocks` prints the list
 itself: `x y z block key=value;...`, one block per line, sorted by
-position). The same file gives the same hash on every run, in every process,
-on every machine: there is no random state anywhere, dictionary and set
-order never decides which block wins, and weathering is a hash of position
-and seed. `tests/test_mason.py` compiles each example in fresh processes
-with different hash seeds and checks the hashes agree.
+position). The same inputs give the same hash on every run, in every
+process, on every machine: there is no random state anywhere, dictionary and
+set order never decides which block wins, and weathering is a hash of
+position and seed.
+
+**What the blocks depend on.** "The same inputs" is four things, not one:
+
+1. the `.mason` file;
+2. the style: its roles, its default roles and its weathering table
+   (greymantle: `scenes/greymantle/styles/greymantle.json`);
+3. the style's parts code (`scenes/<style>/mason_parts.py` and what it
+   calls, for greymantle `castlekit`);
+4. the language version (`mason: 1`) and this compiler.
+
+Change any of them and the hash may change. That is intended; what matters
+is that a change is **seen**.
+
+**Pinned hashes.** Each example's hash is written down in a test
+(`scenes/greymantle/test_mason_hut.py`, `PINNED`), and the same test
+compiles each example in fresh processes with different `PYTHONHASHSEED`
+values and checks they give the pinned hash. The logging hut uses every
+greymantle part, so the parts are held to it too. `tests/test_mason.py`
+does the same seed check for a plain-style file.
+
+When a change to the blocks is **intended** (a new roof shape, a role
+changed in the style, a fix in a part):
+
+1. run `python -m blockrender.mason blocks FILE > before.txt` on the old
+   code and again after the change, and `diff` the two;
+2. check that every changed block is one you meant to change (render and
+   look as well);
+3. put the new `python -m blockrender.mason hash FILE` in `PINNED`, and say
+   in the pull request which blocks changed and why.
+
+An unexplained hash change is a bug.
 
 ## For style authors: `mason_parts.py`
 
@@ -582,11 +697,16 @@ from blockrender.mason.parts import Part
 def setup(style):
     style.role_table = lambda colourway, overrides: {...}   # role -> block
     style.weatherer = lambda world, seed: ...               # pure: position + seed only
+    style.weathered = {'cracked_stone_bricks': 'stone_bricks', ...}  # weathered -> base
     style.default_seed = 'kit'
     style.canvas = lambda world, resolve: ...               # the style's drawing helper for parts
     style.add(Part('chimney fire', fn, keys={'x': 'int', 'z': 'int', 'top': 'int'},
                    required=('x', 'z', 'top'), doc='...'))
 ```
+
+`style.weathered` reads the weathering table backwards: the look-around
+lines count each weathered block as its base block. Derive it from the same
+table the weatherer uses (greymantle's `_weathered`), never by hand.
 
 A part function receives `(ctx, options, plan)`: `ctx.world` is the World,
 `ctx.canvas()` the style's helper, `ctx.block(word)` resolves a role or block,
