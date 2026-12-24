@@ -29,6 +29,26 @@ class TestMasonLoggingHut(unittest.TestCase):
         self.assertNotEqual(a.hash(), b.hash())
         self.assertEqual(set(a.world.blocks), set(b.world.blocks))   # materials only
 
+    def test_hashes_are_pinned(self):
+        """Push 2 (positions) changed only words and label targets, never blocks."""
+        hut = compile_file(C.MASON)
+        stall = os.path.join(HERE, 'market_stall.mason')
+        self.assertEqual(hut.hash(),
+                         '4695968d10c91cded48d547d48db89278be9c496d6d8bb3ef255f84fe11620ec')
+        self.assertEqual(compile_file(stall).hash(),
+                         '1daa82c43e643921d8d0b265d289b5ef0f549116c0b753d99e60b663194c6b13')
+        self.assertEqual(compile_file(stall, variant='timber').hash(),
+                         '97833e29d84d1f65b1e6f82c6be21342f50c5ad58982f0920360ea49d98ece46')
+
+    def test_cellar_plan_symbols_point_at_the_cellar_floor(self):
+        r = compile_file(C.MASON)
+        pts = {t: pt for t, pt, *_ in r.labels}
+        self.assertEqual(pts['Iron door from the stair foot'], (4.5, -5.5, 2.5))
+        self.assertEqual(pts['Tool chest'], (2.5, -5.5, 10.5))
+        self.assertEqual(pts['Inner chest spine'], (10.5, -5.5, 8.0))
+        # one label is left on bare numbers on purpose (the warning's example)
+        self.assertEqual(len(r.warnings), 1)
+        self.assertIn('Deposit barrels', r.warnings[0][1])
 
     def test_greymantle_walls_default_to_a_base_course_and_footing(self):
         head = 'title: t\nstyle: greymantle\nplot: 8 by 8\nroom hut: x 1..5, z 1..5\n'

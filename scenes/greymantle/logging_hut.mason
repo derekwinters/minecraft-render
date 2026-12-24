@@ -12,27 +12,27 @@ name: logging_hut_mason
 style: greymantle
 colourway: light
 plot: PLOT by PLOT, border BORDER
-front: +z                 # the door side faces +z (south)
-compass: north -z
+front: +z                 # the door side faces +z
+compass: north -z         # so the front is the south side (compass words are an alias)
 
 dimensions:
   PLOT: 16, user: plots are 16 by 16
   BORDER: 2, user: a 2-block border, usable 12 by 12
   USABLE_MAX: PLOT - BORDER - 1, derived: the last usable row
   HUT_X0: 2, proposal
-  HUT_X1: 10, proposal: hut 9 wide; x 11..13 is the log yard
+  HUT_X1: 10, proposal: hut 9 wide; the log yard is on its left
   HUT_Z0: 2, proposal
   HUT_Z1: 10, proposal: hut 9 deep, so the ridge sits on the centre row
   HUT_DEPTH: HUT_Z1 - HUT_Z0 + 1, derived
   WALL_TOP: 5, proposal: base course y 0, walls y 1..5, like the armory
   RIDGE_Y: WALL_TOP + 1 + HUT_DEPTH / 2, derived: the gable's ridge row
   FRONT_DOOR_X: 6, proposal: centred on the front wall
-  LOADING_DOOR_Z: 5, proposal: the east double door, z 5..6
+  LOADING_DOOR_Z: 5, proposal: the double door in the left wall, z 5..6
   WINDOW_LOW: 2, proposal
   WINDOW_HIGH: 3, proposal
   FRONT_WINDOW_A: 4, proposal
   FRONT_WINDOW_B: 8, proposal
-  SIDE_WINDOW_Z: 7, proposal: over the stairwell
+  SIDE_WINDOW_Z: 7, proposal: in the right wall, over the stairwell
   BEAM_A: 4, proposal
   BEAM_B: 6, proposal
   BEAM_C: 8, proposal
@@ -40,15 +40,15 @@ dimensions:
   BAND_UP: 2, house-style: polished diorite frame band
   CORNICE_UP: 3, house-style: deepslate tile cornice
   CHEST_HIGH: 3, house-style: double chests 3 high over a sunken strip
-  STAIR_X: 3, proposal: the cellar stair along the inside of the west wall
-  STAIR_Z0: 3, proposal: the bottom tread; it climbs south to z 8
+  STAIR_X: 3, proposal: the cellar stair along the inside of the right wall
+  STAIR_Z0: 3, proposal: the bottom tread; it climbs toward the front
+  STAIR_Z1: STAIR_Z0 + CELLAR_DEPTH - 1, derived: the top tread
   HEARTH_X: 6, proposal: the fireplace in the middle of the back wall
   HEARTH_Z: HUT_Z0 + 1, derived: inside the back wall
-  SAW_X: 9, proposal: the sawmill along the east wall
-  AXE_X0: 3, proposal
-  AXE_X1: 5, proposal
-  AXE_Z: HUT_Z1 - 1, derived: inside the front wall
-  YARD_X0: HUT_X1 + 1, derived: the east lean-to log yard
+  FRAME_UP: 2, proposal: the item frames' row, 2 above the floor
+  SAW_ALONG: 6, proposal: two saws, 6 and 7 along the left wall seen from inside
+  AXE_ALONG: 3, proposal: three axes, 1..3 along the front wall seen from inside
+  YARD_X0: HUT_X1 + 1, derived: the lean-to log yard, left of the hut
   YARD_Z1: USABLE_MAX, derived
   FRONT_Z0: HUT_Z1 + 1, derived: the front yard
   POST_Z: HUT_Z0 + 1, proposal: the lean-to's post under its low edge
@@ -56,6 +56,7 @@ dimensions:
   SAWBUCK_X0: 8, proposal
   SAWBUCK_X1: 10, proposal
   SAWBUCK_Z: 12, proposal: two rows, z 12 and 13
+  CART_X0: USABLE_MAX - 1, derived: the hand cart is 2 wide, at the plot's left edge
 
 roles:
   wall: birch_planks
@@ -76,7 +77,8 @@ part: cellar shell, depth CELLAR_DEPTH, dig, sunken strip
 
 area front yard: x HUT_X0..USABLE_MAX, z FRONT_Z0..USABLE_MAX
 area log yard: x YARD_X0..USABLE_MAX, z HUT_Z0..YARD_Z1
-area cart bay: x 12..13, z 11..13
+area cart bay: x CART_X0..USABLE_MAX, z FRONT_Z0..USABLE_MAX
+area sawbuck: x SAWBUCK_X0..SAWBUCK_X1, z SAWBUCK_Z..SAWBUCK_Z + 1
 
 # ---------------------------------------------------------------- the hut
 room hut: x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
@@ -84,16 +86,16 @@ room hut: x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
   walls: height WALL_TOP
   roof: gable, ridge along x
   door: front, at FRONT_DOOR_X, lintel feature, torches both sides
-  door: east, double, at LOADING_DOOR_Z, lintel feature, torches both sides
+  door: left, double, at LOADING_DOOR_Z, lintel feature, torches both sides
   window: front, at FRONT_WINDOW_A and FRONT_WINDOW_B, y WINDOW_LOW..WINDOW_HIGH
-  window: west, at SIDE_WINDOW_Z, y WINDOW_LOW..WINDOW_HIGH
+  window: right, at SIDE_WINDOW_Z, y WINDOW_LOW..WINDOW_HIGH
   beams: at x BEAM_A and BEAM_B and BEAM_C, hanging lanterns
 
 fill: paving, at front yard, ground
 fill: worn_ground, at log yard, ground
 
 # the stair down to the cellar, then its rail on the ground floor
-part: cellar stair, x STAIR_X, from STAIR_Z0, depth CELLAR_DEPTH, climbing south
+part: cellar stair, x STAIR_X, from STAIR_Z0, depth CELLAR_DEPTH, climbing front
 
 # the hearth: a campfire nook between two cheeks, the stack up through the roof
 place: wall, x HEARTH_X, y 2..RIDGE_Y - 1, z HEARTH_Z
@@ -101,8 +103,9 @@ place: accent_a, x HEARTH_X, y RIDGE_Y, z HEARTH_Z
 part: chimney fire, x HEARTH_X, z HEARTH_Z, top RIDGE_Y + 1
 
 # saws and axes hang on the walls in item frames
-place: item_frame, wall east, item saw, x SAW_X, y 2, z 3 and 4
-place: item_frame, wall south, item axe, x AXE_X0..AXE_X1, y 2..3, z AXE_Z
+# (along counts from the wall's left end, seen from inside facing the wall)
+place: item_frame, item saw, on hut.inside.left, along SAW_ALONG..SAW_ALONG + 1, up FRAME_UP
+place: item_frame, item axe, on hut.inside.front, along 1..AXE_ALONG, up FRAME_UP..FRAME_UP + 1
 
 # ---------------------------------------------------------------- the store below
 part: storage cellar, depth CELLAR_DEPTH, chests high CHEST_HIGH, spacers, band BAND_UP, cornice CORNICE_UP
@@ -111,30 +114,30 @@ part: storage cellar, depth CELLAR_DEPTH, chests high CHEST_HIGH, spacers, band 
       #: wall                    # the ring, and the vestibule's solid walls
       .: floor
       =: stair                   # the cellar stair (its own line above)
-      F: stair foot, button north, lantern above
+      F: stair foot, button back, lantern above
       D: iron door
-      N: chest run, bay N, facing south, woods oak spruce birch
-      V: chest run, bay V, facing east, woods jungle acacia dark_oak
-      E: chest run, bay E, facing west, woods cherry spare spare
-      S: chest run, bay S, facing north, woods spare spare spare
-      A: chest run, bay W, facing north, woods spare
-      W: chest run, bay W, facing east, woods spare
+      N: chest run, bay N, facing front, woods oak spruce birch
+      V: chest run, bay V, facing left, woods jungle acacia dark_oak
+      E: chest run, bay E, facing right, woods cherry spare spare
+      S: chest run, bay S, facing back, woods spare spare spare
+      A: chest run, bay W, facing back, woods spare
+      W: chest run, bay W, facing left, woods spare
       +: pillar
       ~: strip
-      <: step, climbing east
-      >: step, climbing west
-      v: step, climbing south
-      ^: step, climbing north
+      <: step, climbing left
+      >: step, climbing right
+      v: step, climbing front
+      ^: step, climbing back
       |: spine wall, high 2
-      {: spine chests, bay P, facing west
-      }: spine chests, bay Q, facing east
-      1: copper chest, bay N, facing north
-      2: copper chest, bay P, facing east
-      3: copper chest, bay V, facing west
-      4: copper chest, bay S, facing south
-      5: copper chest, bay W, facing west
-      6: copper chest, bay Q, facing north
-      7: copper chest, bay E, facing east
+      {: spine chests, bay P, facing right
+      }: spine chests, bay Q, facing left
+      1: copper chest, bay N, facing back
+      2: copper chest, bay P, facing left
+      3: copper chest, bay V, facing right
+      4: copper chest, bay S, facing front
+      5: copper chest, bay W, facing right
+      6: copper chest, bay Q, facing back
+      7: copper chest, bay E, facing left
       n: copper golem, bay N
       p: copper golem, bay P
       g: copper golem, bay V
@@ -143,7 +146,7 @@ part: storage cellar, depth CELLAR_DEPTH, chests high CHEST_HIGH, spacers, band 
       q: copper golem, bay Q
       e: copper golem, bay E
       *: lantern
-      T: tool chest, facing south, frames axe saw
+      T: tool chest, facing front, frames axe saw
     grid:
       ################
       #+NNNNNNNN+#####
@@ -164,10 +167,10 @@ part: storage cellar, depth CELLAR_DEPTH, chests high CHEST_HIGH, spacers, band 
 
 # ---------------------------------------------------------------- the log yard
 on log yard:
-  roof: lean-to, falls east, top WALL_TOP
+  roof: lean-to, falls left, top WALL_TOP
 place: timber, x USABLE_MAX, y 0..POST_TOP, z POST_Z
 
-# the ground floor, seen from above with the front (south) at the bottom
+# the ground floor, seen from above with the front at the bottom
 plan plot level 0:
   legend:
     #: leave                     # the hut's walls and doors
@@ -180,10 +183,10 @@ plan plot level 0:
     G: grindstone, axis z
     f: timber_fence
     r: red_carpet
-    h: bench, facing south
+    h: bench, facing front
     p: stripped_spruce_log, axis x
-    A: armor_stand, facing north
-    K: lectern, facing north
+    A: armor_stand, facing back
+    K: lectern, facing back
     o: oak_log, axis x, height 3
     s: spruce_log, axis x, height 3
     b: birch_log, axis x, height 3
@@ -214,8 +217,9 @@ plan plot level 0:
     ................
     ................
 
-place: oak_log, axis x, x SAWBUCK_X0..SAWBUCK_X1, y 1, z SAWBUCK_Z
-place: stripped_spruce_log, axis x, x SAWBUCK_X0..SAWBUCK_X1, y 1, z SAWBUCK_Z + 1
+# the sawbuck: a log on trestles, and a stripped one in front of it
+place: oak_log, axis x, at sawbuck.back + up 1
+place: stripped_spruce_log, axis x, at sawbuck.front + up 1
 
 # the hand cart in the cart bay, layer by layer
 plan cart bay level 0:
@@ -251,24 +255,24 @@ on hut:
   path: from front door, to plot.usable.front, over paving
 
 # ---------------------------------------------------------------- pictures
-views: iso front-left, iso back-right, plan level 0, plan level -6, cutaway level 0, front
-label: Front door, at hut.front.centre + up 1, side left, on iso front-left and front
-label: Gable roof: dark oak shingles, x 5, y RIDGE_Y - 1, z 6, side right, on iso front-left and iso back-right
-label: Covered log yard: a stack per wood, x 12..13, y 0..2, z 4..10, side right, on iso front-left and plan level 0
-label: Hand cart in the cart bay, at cart bay + up 1, side right, on iso front-left and plan level 0
-label: Chimney with the style's chimney fire, x HEARTH_X, y RIDGE_Y + 1, z HEARTH_Z, side left, on iso front-left and iso back-right
-label: Sawbuck: logs being stripped, x SAWBUCK_X0..SAWBUCK_X1, y 1, z SAWBUCK_Z, side left, on iso front-left and plan level 0
-label: Hearth: campfire nook, x HEARTH_X, y 0, z HEARTH_Z, side left, on plan level 0 and cutaway level 0
-label: Stonecutters: the saws, x SAW_X, y 0, z 3..4, side right, on plan level 0 and cutaway level 0
-label: Cellar stair down to the store, x STAIR_X, z 8, ground, side left, on plan level 0 and cutaway level 0
-label: Loading doors to the log yard, x HUT_X1, y 0..1, z LOADING_DOOR_Z..LOADING_DOOR_Z + 1, side right, on plan level 0 and cutaway level 0
-label: Deposit barrels: hoppers down to the copper chests, x 12, y 0, z 3, side right, on plan level 0
-label: Rug and two chairs at the fire, x 5..7, y 0, z 4..5, side right, on plan level 0 and cutaway level 0
-label: Iron door from the stair foot, x 4, y -6, z 2, side left, on plan level -6
-label: Inner chest spine, x 10, y -6, z 4..11, side right, on plan level -6
-label: "North run: oak, spruce and birch columns", x 6..13, y -6, z 1, side right, on plan level -6
-label: Copper golem at its copper chest, x 12, y -6, z 4, side right, on plan level -6
-label: Tool chest, x 2, y -6, z 10, side left, on plan level -6
-label: Sunken strip with step stairs, x 13, y -7, z 9, side right, on plan level -6
-label: Back wall: the hearth stack rises through the roof, x HEARTH_X, y 3, z HUT_Z0, side left, on iso back-right
-label: Lean-to roof falls to the east, x USABLE_MAX, y WALL_TOP - 2, z HUT_Z0, side right, on iso back-right
+views: hero = iso front-left, rear = iso back-right, ground plan = plan level 0, cellar plan = plan level -6, cutaway level 0, front
+label: Front door, at front door, side left, on hero and front
+label: "Gable roof: dark oak shingles", at hut.roof, side right, on hero and rear
+label: "Covered log yard: a stack per wood", at log yard + up 1, side right, on hero and ground plan
+label: Hand cart in the cart bay, at cart bay + up 1, side right, on hero and ground plan
+label: Chimney with the style's chimney fire, x HEARTH_X, y RIDGE_Y + 1, z HEARTH_Z, side left, on hero and rear
+label: "Sawbuck: logs being stripped", at sawbuck + up 1, side left, on hero and ground plan
+label: "Hearth: campfire nook", at plan plot: F, side left, on ground plan and cutaway level 0
+label: "Stonecutters: the saws", at plan plot: S, side right, on ground plan and cutaway level 0
+label: Cellar stair down to the store, x STAIR_X, z STAIR_Z1, ground, side left, on ground plan and cutaway level 0
+label: Loading doors to the log yard, at left door, side right, on ground plan and cutaway level 0
+label: "Deposit barrels: hoppers down to the copper chests", x 12, z 3, side right, on ground plan
+label: Rug and two chairs at the fire, at plan plot: r, side right, on ground plan and cutaway level 0
+label: Iron door from the stair foot, at plan storage cellar: D, side left, on cellar plan
+label: Inner chest spine, at plan storage cellar: |, side right, on cellar plan
+label: "Back run: oak, spruce and birch columns", at plan storage cellar: N, side right, on cellar plan
+label: Copper golem at its copper chest, at plan storage cellar: e, side right, on cellar plan
+label: Tool chest, at plan storage cellar: T, side left, on cellar plan
+label: Sunken strip with step stairs, at plan storage cellar: >, side right, on cellar plan
+label: "Back wall: the hearth stack rises through the roof", at hut.back, side left, on rear
+label: Lean-to roof falls away from the hut, at log yard.roof.back, side right, on rear

@@ -132,6 +132,7 @@ def storage_cellar(ctx, o, plan):
     docs/tools/mason.md, "storage cellar")."""
     from blockrender.mason.syntax import suggest
     C = -o['depth']
+    plan.level = C                    # labels may say "at plan storage cellar: D"
     kinds = {}
     for ch, e in plan.legend.items():
         ph = e.phrases()
