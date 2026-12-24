@@ -37,7 +37,7 @@ scene = ["wards_site_plan.py"]
 outputs = [
   { glob = "out/wards_site_plan.png", caption = "Proposal: site plan of wards 1 to 4 from above, north (gate) at the bottom, east on the left. Every plot shows its chunk id (chunk x over chunk z); the legend below lists each building by chunk id, ward by ward, front row first and west to east. Yellow outline = ward 1 use changes; G1 to G4 = gates between wards, MG = main gate" },
   { glob = "out/wards_site_plan_iso.png", caption = "Proposal: the same pads and walls in low detail, from outside ward 1's gate (north-west)" },
-  { glob = "out/wards_site_plan_stagger.png", caption = "Proposal, organic variant: each ward its own shape. Ward 2 set back two chunks (162-164, -12..-9), ward 3 stepping out behind ward 2 (165-168, -10..-9 plus 162-166, -8), ward 4 flaring to three wide behind ward 3 (169-170, -14..-11 plus 169-171, -10..-9); other chunks are open grass outside the walls. Walls and towers derived from the ward outlines; same chunk ids, legend and gate codes as the site plan, plus G5 (ward 3 - ward 4)" },
+  { glob = "out/wards_site_plan_stagger.png", caption = "Proposal, core and offshoots: ward 3 a 4 x 4 core ward directly behind ward 1 (165-168, -10..-7, seam tower mid back wall); ward 2 (logging) an offshoot set back on the west (162-164, -12..-9); ward 4 (farms) an offshoot on the east that skips row -14 (169-170, -13..-11 plus 169-171, -10..-9); other chunks are open grass outside the walls. Walls and towers derived from the ward outlines; same chunk ids and legend style as the site plan, gates G1 to G5" },
 ]
 
 # ------------------------------------------------------------------ ward 1 modules
