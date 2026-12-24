@@ -65,7 +65,7 @@ outputs = ["out/gatehouse_spec_barbican_iso.png", "out/gatehouse_spec_barbican_i
 id = "curtain"
 title = "Curtain wall and towers"
 summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the buttressed one (Derek's choice, Dec 2026)."
-scene = ["ward_scene.py", "curtain_variants.py"]
+scene = ["ward_scene.py", "curtain_variants.py", "curtain_wallrail_section.py"]
 outputs = [
   { glob = "out/ward_ring_iso.png", caption = "The ring in ward 1: buttressed curtain, corner and seam towers, gatehouse" },
   { glob = "out/curtain_variants_baseline_closeup.png", caption = "Plain front wall (no variant, the wall as first built), close up" },
@@ -100,8 +100,21 @@ outputs = [
   { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts (one stone block each) on X 2645, 2655, 2665, lantern posts (two wall blocks on a block post) on X 2650, 2660, 2670, each joined to the buttress under it" },
   { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section at world X 2660, through a lantern post and the buttress under it: one continuous column, the corbel a full block" },
   { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 now (merlons, diorite slab coping) above, the stone wall rail with single-block posts every 5 and lantern posts on two walls every 10, joined to the buttresses under them, below" },
+  { glob = "out/curtain_wallrail_section_iso_field.png", kind = "view", caption = "Full wall section from the field side (north-west), ground to lanterns: the front run X 2645..2672 between the corner tower and the gatehouse, battered plinth, buttresses joined to the lantern posts on X 2650, 2660, 2670, wall rail and block posts on X 2645, 2655, 2665" },
+  { glob = "out/curtain_wallrail_section_iso_ward.png", kind = "view", caption = "The same section from the ward side (south-east): the 3-wide walk on Y 99, the inner railing, the posts from behind, and the ladder up to the walk inside the corner tower (its south-east part cut away)" },
+  { glob = "out/curtain_wallrail_section_front.png", kind = "view", caption = "Front (field) elevation of the section with world X and Y rulers: lanterns at Y 103, rail at Y 100, walk at Y 99, ground at Y 93" },
+  { glob = "out/curtain_wallrail_section_cuts.png", kind = "section", caption = "Cross-sections side by side: through the lantern post and its buttress (X 2660) and through a block post (X 2655)" },
+  { glob = "out/curtain_wallrail_section_cut_lantern.png", kind = "section", caption = "Cross-section at X 2660: buttress, full-block corbel, two-brick post body, two walls and the lantern, one column" },
+  { glob = "out/curtain_wallrail_section_cut_block.png", kind = "section", caption = "Cross-section at X 2655: one stone brick block post in the rail line, stair corbel, plain field face and plinth" },
+  { glob = "out/curtain_wallrail_section_plan.png", kind = "plan", caption = "Plan of the section cut just above the walk: walk 3 wide, inner railing, posts, buttresses below and the ladder shaft in the corner tower" },
 ]
-exports = ["out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail.litematic", "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail_viewer.html"]
+exports = [
+  "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail.litematic",
+  "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail_viewer.html",
+  "out/curtain_wallrail_section_3d/curtain_wallrail_section.litematic",
+  "out/curtain_wallrail_section_3d/curtain_wallrail_section_viewer.html",
+  "out/curtain_wallrail_section_3d/curtain_wallrail_section_placement.txt",
+]
 
 [[module.variants]]
 id = "banded"

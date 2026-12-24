@@ -151,6 +151,26 @@ a close-up of the front wall, a wall section for each variant, two
 side-by-side sheets and the parapet-top comparison of ward 1's wall with
 `buttressed_wallrail`, all in `out/`.
 
+A full wall section of `buttressed_wallrail` (Derek: "get a full render of
+a wall section now"), ground to lanterns, comes from its own scene:
+
+    python scenes/greymantle/curtain_wallrail_section.py
+
+It draws the front run between the north-west corner tower and the
+gatehouse (design x 29..56, world X 2645..2672: lantern posts and
+buttresses on X 2650, 2660, 2670, block posts on X 2645, 2655, 2665, two
+full 10-block bays), with the corner tower (where the ladder reaches the
+walk) and the gatehouse's west wall for context: a field-side and a
+ward-side view (`out/curtain_wallrail_section_iso_field.png`,
+`_iso_ward.png`, the corner tower partly cut away to show the ladder), the
+front elevation with world rulers (`_front.png`), cross-sections through
+the lantern post at X 2660 and the block post at X 2655 (`_cut_lantern.png`,
+`_cut_block.png`, side by side in `_cuts.png`) and a plan cut just above
+the walk (`_plan.png`), plus the section as a Litematica file, structure
+block, viewer and placement note in world coordinates
+(`out/curtain_wallrail_section_3d/`, paste corner X 2635 Y 92 Z -229,
+1,907 blocks). The grass is drawn for context only and is not exported.
+
 ## Armory and smithy (a new design)
 
 `buildings/armory.json` (type `armory`, form `armory_smithy`, `castlekit/forms/armory_smithy.py`) is a
