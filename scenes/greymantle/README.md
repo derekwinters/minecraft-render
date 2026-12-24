@@ -77,11 +77,12 @@ by the gate court and the paddock gate opened onto the south lane.
 whole compound from above (`out/wards_site_plan.png`, plus a low-detail iso) on ward 1's
 plot grid: ward 2 for logging (3 x 4 plots, west, behind ward 1's west curtain: one tree
 grove per plot and the logging hut in the centre), ward 3 (7 x 2 plots behind wards 2 and
-1: the ward keep, tavern, apothecary, watch tower and free plots) and ward 4 for farms
+1: the ward keep, apothecary, watch tower and free plots) and ward 4 for farms
 (2 x 6 plots east of wards 1 and 3: the animal pens and food farm moved out of ward 1, an
 expansion pen, the apiary, the windmill and a second field). Ward 1 is drawn with the uses
-it would get once ward 4 exists (Nether portal hall, small bank, armory, barracks, two
-freed plots), outlined in yellow; the ward file is not changed. Gates between wards carry
+it would get once ward 4 exists (Nether portal hall, the tavern on the plot planned for the
+small bank, which is no longer placed (Derek: "The bank will be replaced with the tavern"),
+armory, barracks, two freed plots), outlined in yellow; the ward file is not changed. Gates between wards carry
 a lane through the wall (west, east and back seam towers, and a wall gate on seam X 2624). The top view is
 made to read on a phone: no leader lines, just each plot's chunk id drawn on it (chunk x
 over chunk z), ward names and gate codes (MG, G1 to G4) on the plan, and a legend below
@@ -92,7 +93,10 @@ expansion a little offset or uniquely shaped or placed", then "Make Ward 3 a 4x4
 Basically Ward 2 and 4 are offshoots"): ward 3 is a 4 x 4 core ward directly behind ward 1
 (165..168, -10..-7, with a seam tower mid back wall as ward 1 has), ward 2 (logging) is set
 back two chunks on the west (162..164, -12..-9) and ward 4 (farms) skips row -14 on the east
-(169..170, -13..-11 plus 169..171, -10..-9), with open grass outside the walls elsewhere. Both
+(169..170, -13..-11 plus 169..171, -10..-9), with open grass outside the walls elsewhere.
+In that version the 3 x 2 block 169..171, -10..-9 is one farm field in place of the food
+farm module (Derek: "use the whole farm plot ... at once. I have a different layout I'm
+gonna try for the crops"). Both
 plans come from one table per variant (`VARIANTS` in the scene); walls and new towers are
 derived from each variant's ward chunk sets.
 

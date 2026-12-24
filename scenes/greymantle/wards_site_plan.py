@@ -6,12 +6,15 @@ file and every building stay as they are.
 
 - Ward 2 (logging): 3 x 4 plots west of ward 1, behind ward 1's west curtain. One tree
   grove per plot (one species each) and the logging hut in the centre plot.
-- Ward 3: 7 x 2 plots behind (south of) wards 2 and 1: the ward keep (2 x 2), the tavern,
-  the apothecary, the watch tower and free plots.
+- Ward 3: 7 x 2 plots behind (south of) wards 2 and 1: the ward keep (2 x 2), the
+  apothecary, the watch tower and free plots (the tavern moves to ward 1, on the bank's plot).
 - Ward 4 (farms): 2 x 6 plots east of wards 1 and 3: the animal pens and the food farm
-  moved out of ward 1, an expansion pen, the apiary, the windmill and a second field.
+  moved out of ward 1, an expansion pen, the apiary, the windmill and a second field
+  ('stagger' instead has one 3 x 2 farm field in place of the food farm).
 - Ward 1 is drawn with its PROPOSED uses once ward 4 exists; the plots that change are
-  outlined in yellow, and so are their legend swatches.
+  outlined in yellow, and so are their legend swatches. The tavern takes the plot the small
+  bank had (167,-13; USER, Dec 2026: "The bank will be replaced with the tavern"), so the
+  bank is not placed.
 
 Two variants come from one description each (VARIANTS: wards -> plot grid and uses, gates,
 text): 'rect', the clean-rectangle plan above (out/wards_site_plan.png, plus the iso), and
@@ -19,7 +22,8 @@ text): 'rect', the clean-rectangle plan above (out/wards_site_plan.png, plus the
 requests "make each expansion a little offset or uniquely shaped or placed" and "Make Ward 3
 a 4x4 Ward like 1. Basically Ward 2 and 4 are offshoots": ward 3 is a 4 x 4 core ward behind
 ward 1 (165..168, -10..-7), ward 2 is set back two chunks on the west (162..164, -12..-9) and
-ward 4 skips row -14 on the east (169..170, -13..-11 plus 169..171, -10..-9); the other
+ward 4 skips row -14 on the east (169..170, -13..-11 plus 169..171, -10..-9, that last
+3 x 2 block one farm field, Derek's own crop layout, in place of ward 1's food farm); the other
 chunks of the bounding box are open grass outside the walls. Ward 3's outer back wall gets a
 seam tower at its midpoint shaped as ward 1's (`seam_towers`).
 Walls and new towers are derived from each variant's ward chunk sets (ward_walls,
@@ -119,7 +123,7 @@ FOOTNOTES = [
     'Each plot is one chunk; the plan shows chunk x over chunk z. A range such as {eg} '
     'is one building on chunks z {eg_z}.',
     'Yellow outline = ward 1 plot whose use changes: a building moves in, or the plot is freed. '
-    'The animal pens and food farm in ward 4 move out of ward 1.',
+    'The animal pens move from ward 1 to ward 4 and the food farm leaves ward 1; the tavern takes the bank\'s plot.',
     'Lanes are dirt paths; grey = walls and towers; copper = gate passages ({wall} wall gates; '
     '{tower} through seam towers). PROPOSAL: the ward file is not changed.',
     'North (main gate) at the bottom, east on the left: the view walking in through the gate, '
@@ -133,7 +137,7 @@ W1_USES = [
     ('Stonemason', 'stonemason', [(3, 0)], '', 'stonemason'),
     ('Nether portal hall', 'obsidian', [(0, 1)], 'moves in', 'animal_farm'),
     ('Enchanting tower', 'enchant_tower', [(1, 1)], '', 'enchant_tower'),
-    ('Bank (small)', 'polished_granite', [(2, 1)], 'moves in', 'open_plot'),
+    ('Tavern', 'red_terracotta', [(2, 1)], 'moves in', 'open_plot'),   # replaces the bank (USER, Dec 2026)
     ('Lava house', 'lava_house', [(3, 1)], '', 'lava_house'),
     ('Free plot', 'open_plot', [(0, 2)], 'freed', 'animal_farm'),
     ('Kitchen', 'kitchen_house', [(1, 2)], '', 'kitchen_house'),
@@ -178,7 +182,6 @@ VARIANTS = {
                  rest=('Tree grove', W2_GROVE)),
             dict(ward=3, x0=2592, z0=-160, cols=7, rows=2, rest=('Free plot', 'gravel'),  # behind wards 2 and 1
                  uses=[('Ward keep', 'deepslate_bricks', [(3, 0), (4, 0), (3, 1), (4, 1)], ''),
-                       ('Tavern', 'red_terracotta', [(5, 0)], ''),
                        ('Apothecary', 'light_blue_terracotta', [(6, 0)], ''),
                        ('Watch tower', 'cobblestone', [(0, 1)], '')]),
             WARD4,
@@ -209,7 +212,6 @@ VARIANTS = {
             # core ward, 4 x 4 like ward 1, directly behind it: chunks 165..168, -10..-7
             dict(ward=3, x0=2640, z0=-160, cols=4, rows=4, rest=('Free plot', 'gravel'),
                  uses=[('Ward keep', 'deepslate_bricks', [(0, 0), (1, 0), (0, 1), (1, 1)], ''),
-                       ('Tavern', 'red_terracotta', [(2, 0)], ''),
                        ('Apothecary', 'light_blue_terracotta', [(3, 0)], ''),
                        ('Watch tower', 'cobblestone', [(0, 3)], '')]),   # back-west corner, 165,-7
             # logging offshoot, west: chunks 162..164, -12..-9; logging hut on 163,-11
@@ -222,8 +224,10 @@ VARIANTS = {
                        ('Animal pens', 'grass_block', [(1, 0), (1, 1), (1, 2)], 'from ward 1'),
                        ('Apiary', 'honeycomb_block', [(0, 1)], ''),
                        ('Windmill', 'white_wool', [(0, 2)], ''),
-                       ('Second field', 'hay_block', [(0, 3), (1, 3), (2, 3)], ''),
-                       ('Food farm', 'farmland', [(0, 4), (1, 4), (2, 4)], 'from ward 1')]),
+                       # one 3 x 2 field, 169..171, -10..-9 (USER, Dec 2026: "use the whole farm
+                       # plot ... at once. I have a different layout I'm gonna try for the crops")
+                       ('Farm field (3 x 2)', 'farmland',
+                        [(c, r) for r in (3, 4) for c in range(3)], 'replaces food farm')]),
         ],
         gates={
             'main': ('MG', 'Main gate (north)', None),
@@ -248,8 +252,8 @@ VARIANTS = {
                '162..164, -12..-9) and ward 4 (farms, 169..170, -13..-11 plus 169..171, -10..-9) are '
                'offshoots on the west and east; ward 4 skips row -14. Other chunks are open grass '
                'outside the walls.',
-               'Food farm and second field are 1 x 3 rows west to east (169..171), as the food farm '
-               'is built in ward 1 now, so it needs no turning.'],
+               'The food farm module from ward 1 is not moved: it is replaced by one 3 x 2 farm '
+               'field on 169..171, -10..-9, laid out with Derek\'s own crop layout.'],
     ),
 }
 
