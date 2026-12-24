@@ -556,6 +556,59 @@ def _draw_compass(canvas, cam, compass, c, r, fnt):
     d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=INK)
 
 
+def _screen_dir(cam, key):
+    """Unit screen vector of a world direction like '+z' (None when seen end-on),
+    and whether it points toward the viewer."""
+    v = np.zeros(3)
+    v['xyz'.index(key[1])] = 1.0 if key[0] == '+' else -1.0
+    o, p = cam.project(np.zeros(3)), cam.project(v)
+    sx, sy = float(p[0] - o[0]), float(p[1] - o[1])
+    n = (sx * sx + sy * sy) ** 0.5
+    toward = float(np.dot(v, cam.far)) < 0          # the direction points at the viewer
+    return ((sx / n, sy / n) if n >= 0.25 else None), toward
+
+
+def front_word(cam, front):
+    """The caption beside the front arrow: 'front', or where the front faces when
+    it is seen end-on (an elevation)."""
+    vec, toward = _screen_dir(cam, front)
+    if vec is not None:
+        return 'front'
+    return 'front faces you' if toward else 'front faces away'
+
+
+def _draw_front(canvas, cam, front, c, r, fnt):
+    """A front arrow in a small disc: the arrow points the way the build's front
+    faces on this picture; seen end-on, a dot (toward the viewer) or a cross
+    (away). The caption goes to the disc's left."""
+    d = ImageDraw.Draw(canvas)
+    cx, cy = c
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255), outline=(196, 192, 184),
+              width=2)
+    vec, toward = _screen_dir(cam, front)
+    if vec is None:
+        k = r * 0.42
+        d.ellipse([cx - k, cy - k, cx + k, cy + k], outline=INK, width=3)
+        if toward:
+            d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=INK)
+        else:
+            q = k * 0.7
+            d.line([(cx - q, cy - q), (cx + q, cy + q)], fill=INK, width=3)
+            d.line([(cx - q, cy + q), (cx + q, cy - q)], fill=INK, width=3)
+    else:
+        sx, sy = vec
+        tail = (cx - sx * r * 0.55, cy - sy * r * 0.55)
+        tip = (cx + sx * r * 0.72, cy + sy * r * 0.72)
+        head = r * 0.36
+        base = (tip[0] - sx * head, tip[1] - sy * head)
+        px, py = -sy * head * 0.55, sx * head * 0.55
+        d.line([tail, base], fill=INK, width=5)
+        d.polygon([tip, (base[0] + px, base[1] + py), (base[0] - px, base[1] - py)], fill=INK)
+    text = front_word(cam, front)
+    tw = d.textlength(text, font=fnt)
+    d.text((cx - r - 12 - tw, cy - fnt.size * 0.62), text, font=fnt, fill=INK)
+
+
 # ======================================================================
 # Label layout
 # ======================================================================
@@ -589,7 +642,8 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
            scale=None, min_long_side=1800, ruler=False, grid=False, clip=None,
            ruler_vfmt=None, ruler_vtitle=None, ruler_hfmt=None, ruler_htitle=None,
            ruler_hmap=None, ruler_vmap=None, ruler_every=1, ruler_major=5, ruler_size=None,
-           compass=None, guides=(), style: Style | None = None, light_world=None):
+           compass=None, front=None, guides=(), style: Style | None = None,
+           light_world=None):
     """Render `world` with `camera` to the PNG at `path`.
 
     labels: list of Label / L(text, (x, y, z)) anchored to world points.
@@ -606,6 +660,10 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             ruler_size: ruler font px (default from the scale).
     compass: {'+x': 'E', '-z': 'N', ...} draws a small direction rose in the
             top right corner (directions seen end-on are left out).
+    front:  '+z' / '-z' / '+x' / '-x' draws a small arrow captioned "front" in
+            the top right corner (left of the compass rose) pointing the way
+            the build's front faces on this picture; seen end-on (an
+            elevation) it reads "front faces you" or "front faces away".
     guides: [((x, y, z), (x, y, z)[, (r, g, b)]), ...] dashed lines between
             world points drawn over the picture (e.g. chunk or plot boundaries).
     """
@@ -657,8 +715,14 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     right_w = (colw['right'] + 2 * box_pad + col_gap) if colw['right'] else 0
     title_h = int(ft.size * 1.9) if title else 0
     rose = int(ft.size * 3.6) if compass else 0
+    disc = int(ft.size * 3.6) if front else 0
+    badge_w = 0                                   # the rose and the front arrow, top right
     if compass:
-        title_h = max(title_h, rose + 16)
+        badge_w += rose + 40
+    if front:
+        badge_w += disc + 40 + tmp.textlength(front_word(camera, front), font=fl) + 12
+    if compass or front:
+        title_h = max(title_h, max(rose, disc) + 16)
     note_lines = note.split('\n') if note else []
     note_h = int(fn.size * (0.6 + 1.4 * len(note_lines))) if note else 0
     r_left = 70 if ruler else 0
@@ -676,7 +740,7 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     stack_h = max(n_left, n_right) * (lab_h + style.label_gap)
     body_h = max(GH + r_bot, stack_h)
     W = int(m + left_w + r_left + GW + right_w + m)
-    text_w = max([(tmp.textlength(title, font=ft) if title else 0) + (rose + 40 if rose else 0)] +
+    text_w = max([(tmp.textlength(title, font=ft) if title else 0) + badge_w] +
                  [tmp.textlength(t, font=fn) for t in note_lines])
     extra = max(0, int(text_w + 2 * m - W))
     W += extra                                    # widen so title/note fit
@@ -696,6 +760,9 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
                      (gx, gy))
     if compass:
         _draw_compass(canvas, camera, compass, (W - m - rose / 2, m + rose / 2), rose / 2, fl)
+    if front:
+        fx = W - m - (rose + 40 if compass else 0) - disc / 2
+        _draw_front(canvas, camera, front, (fx, m + max(rose, disc) / 2), disc / 2, fl)
 
     d = ImageDraw.Draw(canvas)
     if title:
