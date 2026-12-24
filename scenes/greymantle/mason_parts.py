@@ -6,6 +6,9 @@
     (`colourway: light` -> accent_a = polished diorite, ...) and the file's own
     `roles:` overrides, through castlekit's Roles (the same resolver the
     Python forms use);
+  * the DEFAULT ROLES a line may leave out: walls get a base course and a
+    footing of the `base` role (`walls: height 5`), on top of the language's
+    own defaults (walls `wall`, beams `timber`, path `path`, ...);
   * the WEATHERING: the style's mix (stone bricks -> cracked / mossy) picked by
     a hash of each block's position and the seed (default: the style's salt,
     "kit", so a Mason build weathers exactly like a castlekit form);
@@ -33,6 +36,9 @@ from blockrender.mason.parts import Part             # noqa: E402
 from blockrender.mason.space import OPP, VEC         # noqa: E402
 
 STYLE = 'greymantle'
+DEFAULTS = {
+    'walls': {'base course': 'base', 'footing': 'base'},
+}
 INTO = VEC
 DIRN = {v: k for k, v in VEC.items()}
 
@@ -251,6 +257,7 @@ def setup(style):
     style.role_table = lambda colourway, overrides: ck.roles(colourway, overrides).map
     style.weatherer = _weather(ck)
     style.default_seed = (ck.weathering or {}).get('salt')
+    style.defaults = DEFAULTS
     style.canvas = lambda world, resolve: Canvas(world, (0, 0, 0), 0, resolve)
     style.add(Part('cellar shell', cellar_shell, required=('depth',),
                    keys={'at': 'anchor', 'depth': 'int', 'dig': 'flag', 'sunken strip': 'flag'},

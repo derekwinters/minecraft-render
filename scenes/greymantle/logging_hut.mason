@@ -7,17 +7,17 @@
 #   python -m blockrender.mason explain scenes/greymantle/logging_hut.mason
 #   python -m blockrender.mason render  scenes/greymantle/logging_hut.mason
 
-build: Logging hut and lumber store, in Mason
+title: Logging hut and lumber store, in Mason
 name: logging_hut_mason
 style: greymantle
 colourway: light
-plot: PLOT x PLOT, border BORDER
+plot: PLOT by PLOT, border BORDER
 front: +z                 # the door side faces +z (south)
 compass: north -z
 
 dimensions:
-  PLOT: 16, user: plots are 16 x 16
-  BORDER: 2, user: a 2-block border, usable 12 x 12
+  PLOT: 16, user: plots are 16 by 16
+  BORDER: 2, user: a 2-block border, usable 12 by 12
   USABLE_MAX: PLOT - BORDER - 1, derived: the last usable row
   HUT_X0: 2, proposal
   HUT_X1: 10, proposal: hut 9 wide; x 11..13 is the log yard
@@ -25,7 +25,7 @@ dimensions:
   HUT_Z1: 10, proposal: hut 9 deep, so the ridge sits on the centre row
   HUT_DEPTH: HUT_Z1 - HUT_Z0 + 1, derived
   WALL_TOP: 5, proposal: base course y 0, walls y 1..5, like the armory
-  RIDGE_Y: WALL_TOP + 1 + HUT_DEPTH // 2, derived: the gable's ridge row
+  RIDGE_Y: WALL_TOP + 1 + HUT_DEPTH / 2, derived: the gable's ridge row
   FRONT_DOOR_X: 6, proposal: centred on the front wall
   LOADING_DOOR_Z: 5, proposal: the east double door, z 5..6
   WINDOW_LOW: 2, proposal
@@ -64,7 +64,6 @@ roles:
   roof_stairs: dark_oak_stairs
   timber: dark_oak_log
   paving: grass_block
-  front_path: dirt_path
   frame_post: stripped_spruce_log
   frame_plate: stripped_spruce_log
   shutter: spruce_trapdoor
@@ -75,23 +74,23 @@ roles:
 ground: pad, border lane
 part: cellar shell, depth CELLAR_DEPTH, dig, sunken strip
 
-front yard: area, x HUT_X0..USABLE_MAX, z FRONT_Z0..USABLE_MAX
-log yard: area, x YARD_X0..USABLE_MAX, z HUT_Z0..YARD_Z1
-cart bay: area, x 12..13, z 11..13
+area front yard: x HUT_X0..USABLE_MAX, z FRONT_Z0..USABLE_MAX
+area log yard: x YARD_X0..USABLE_MAX, z HUT_Z0..YARD_Z1
+area cart bay: x 12..13, z 11..13
 
 # ---------------------------------------------------------------- the hut
-hut: room, x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
+room hut: x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
   floor: timber_planks
-  walls: wall, height WALL_TOP, base course base, footing base
+  walls: height WALL_TOP
   roof: gable, ridge along x
   door: front, at FRONT_DOOR_X, lintel feature, torches both sides
   door: east, double, at LOADING_DOOR_Z, lintel feature, torches both sides
   window: front, at FRONT_WINDOW_A and FRONT_WINDOW_B, y WINDOW_LOW..WINDOW_HIGH
   window: west, at SIDE_WINDOW_Z, y WINDOW_LOW..WINDOW_HIGH
-  beams: timber, at x BEAM_A and BEAM_B and BEAM_C, hanging lanterns
+  beams: at x BEAM_A and BEAM_B and BEAM_C, hanging lanterns
 
-fill: paving, at front yard, y -1
-fill: worn_ground, at log yard, y -1
+fill: paving, at front yard, ground
+fill: worn_ground, at log yard, ground
 
 # the stair down to the cellar, then its rail on the ground floor
 part: cellar stair, x STAIR_X, from STAIR_Z0, depth CELLAR_DEPTH, climbing south
@@ -171,7 +170,6 @@ place: timber, x USABLE_MAX, y 0..POST_TOP, z POST_Z
 # the ground floor, seen from above with the front (south) at the bottom
 plan plot level 0:
   legend:
-    .: leave
     #: leave                     # the hut's walls and doors
     B: leave                     # a deposit barrel (the storage cellar puts it)
     F: campfire
@@ -223,7 +221,6 @@ place: stripped_spruce_log, axis x, x SAWBUCK_X0..SAWBUCK_X1, y 1, z SAWBUCK_Z +
 plan cart bay level 0:
   legend:
     f: oak_fence
-    .: leave
   grid:
     ff
     ..
@@ -246,12 +243,12 @@ plan cart bay level 2:
     FF
 
 # ---------------------------------------------------------------- warm trim
-weather: from y -1               # the stone above ground; the cellar stays plain
+weather: from ground             # the stone from the ground up; the cellar stays plain
 on hut:
-  frame: posts frame_post, plate frame_plate
-  shutters: shutter
-  pots: flower_pot_plant, beside front door
-  path: front_path, from front door, to plot.usable.front, over paving
+  frame:                         # posts frame_post, plate frame_plate (the defaults)
+  shutters:                      # the shutter role
+  pots: beside front door        # the flower_pot_plant role
+  path: from front door, to plot.usable.front, over paving
 
 # ---------------------------------------------------------------- pictures
 views: iso front-left, iso back-right, plan level 0, plan level -6, cutaway level 0, front
@@ -263,13 +260,13 @@ label: Chimney with the style's chimney fire, x HEARTH_X, y RIDGE_Y + 1, z HEART
 label: Sawbuck: logs being stripped, x SAWBUCK_X0..SAWBUCK_X1, y 1, z SAWBUCK_Z, side left, on iso front-left and plan level 0
 label: Hearth: campfire nook, x HEARTH_X, y 0, z HEARTH_Z, side left, on plan level 0 and cutaway level 0
 label: Stonecutters: the saws, x SAW_X, y 0, z 3..4, side right, on plan level 0 and cutaway level 0
-label: Cellar stair down to the store, x STAIR_X, y -1, z 8, side left, on plan level 0 and cutaway level 0
+label: Cellar stair down to the store, x STAIR_X, z 8, ground, side left, on plan level 0 and cutaway level 0
 label: Loading doors to the log yard, x HUT_X1, y 0..1, z LOADING_DOOR_Z..LOADING_DOOR_Z + 1, side right, on plan level 0 and cutaway level 0
 label: Deposit barrels: hoppers down to the copper chests, x 12, y 0, z 3, side right, on plan level 0
 label: Rug and two chairs at the fire, x 5..7, y 0, z 4..5, side right, on plan level 0 and cutaway level 0
 label: Iron door from the stair foot, x 4, y -6, z 2, side left, on plan level -6
 label: Inner chest spine, x 10, y -6, z 4..11, side right, on plan level -6
-label: North run: oak spruce and birch columns, x 6..13, y -6, z 1, side right, on plan level -6
+label: "North run: oak, spruce and birch columns", x 6..13, y -6, z 1, side right, on plan level -6
 label: Copper golem at its copper chest, x 12, y -6, z 4, side right, on plan level -6
 label: Tool chest, x 2, y -6, z 10, side left, on plan level -6
 label: Sunken strip with step stairs, x 13, y -7, z 9, side right, on plan level -6
