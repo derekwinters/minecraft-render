@@ -57,9 +57,9 @@ room hut: x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
   floor: timber_planks
   walls: height WALL_TOP
   roof: gable, ridge along x
-  door: front, at FRONT_DOOR_X, lintel feature, torches both sides
-  door: left, double, at LOADING_DOOR_Z, lintel feature, torches both sides
-  window: front, at FRONT_WINDOW_A and FRONT_WINDOW_B, y WINDOW_LOW..WINDOW_HIGH
+  door: front, along FRONT_DOOR_ALONG, lintel feature, torches both sides
+  door: left, double, along LOADING_DOOR_ALONG, lintel feature, torches both sides
+  window: front, along FRONT_WINDOW_A and FRONT_WINDOW_B, y WINDOW_LOW..WINDOW_HIGH
   beams: at x BEAM_A and BEAM_B and BEAM_C, hanging lanterns
 ```
 
@@ -98,9 +98,11 @@ what make one file restyle.
 
 Rooms and areas have names, and their parts have names:
 `hut.inside.back + up 2`, `plot.usable.front`, `hut.roof`, `front door`.
-Doors and windows are placed *along a wall* (`at 6` or `centre`), and so is
-wall furniture (`on hut.inside.left, along 6..7, up 2`), so moving the wall
-moves them. Labels point at names too, including a plan's symbol:
+Doors, windows and wall furniture are placed *along a wall*, counted one
+way, the same inside and out: front and back walls from their left corner,
+side walls from their front corner, the corner itself being 0
+(`door: front, along 4`, `on hut.inside.left, along 6..7, up 2`), so moving
+the wall moves them. Labels point at names too, including a plan's symbol:
 
 ```
 views: hero = iso front-left, rear = iso back-right, ground plan = plan level 0, ...
@@ -363,6 +365,29 @@ of use and readability by a non-programmer. Its points, and what changed:
 - **A readable cellar legend.** Bays are named in words relative to the
   front (`bay back run`, `bay left run`), and each bay's chest run, copper
   chest and golem sit together under a legend heading.
+
+A second review round (R1-R4) followed:
+
+- **One wall-counting rule.** `along` used to count from the wall's left end
+  as seen facing it, which flipped between inside and outside. It now counts
+  in the house frame, the same inside and out: front and back walls from
+  their left end, side walls from their front end, with the corner block as
+  `along 0` (so `along 1` is the first block past the corner, and `along N`
+  is the same wall block from either side). `door:` and `window:` take
+  `along` too (`at` stays, for plot coordinates); both examples now place
+  their doors and windows with it.
+- **No empty heads.** A line ending in a colon owns indented lines, so
+  `frame:` and `shutters:` alone are now errors that suggest `frame:
+  default` / `shutters: default`.
+- **Notes, not arithmetic, in the first build lines.** `place:`, `fill:` and
+  `clear:` take `in <room>.<side>` (the wall itself) beside `on`, an area may
+  be declared that way (`area hatch: in shop.front, along 1..6, up 1..3`),
+  and `at` takes several places (`at awning.front-left and
+  awning.front-right`). The market stall's hatch, counter, pots, awning posts
+  and hatch label and the hut's lean-to post use them; the blocks are
+  unchanged (same pinned hashes, identity check 0).
+- **Multi-cell label points, stated.** A label at a plan symbol drawn on
+  several cells points at the exact middle of the box round them (tested).
 
 Multi-character grid cells (review point B3, in part) are on the roadmap.
 The review's two questions for the owner are answered here by the

@@ -49,6 +49,11 @@ room hut: x 2..10, z 2..10
   roof: gable
 ```
 
+So a line that owns nothing always has something after its colon. A
+statement that needs nothing more than its defaults says so with the word
+`default` (`frame: default`, `shutters: default`); a bare `frame:` is an
+error that suggests it.
+
 - **Comments** start with `#` and run to the end of the line, anywhere on
   it, with or without a space after the hash (`#walls` and `# walls` are
   both comments). `#` is a plain character in exactly two places: as the key
@@ -283,7 +288,10 @@ with `none` (`walls: height 5, footing none`).
 | `path:` | role `path` | |
 | `frame:` | `posts frame_post`, `plate frame_plate` | |
 
-So `shutters:` and `frame:` may stand alone. If a default role is not
+So `shutters: default` and `frame: default` are whole lines: `default` as
+the first phrase means "the defaults for everything I leave out", and more
+options may follow it (`frame: default, plate none`). An empty value
+(`frame:`) is an error that suggests `default`. If a default role is not
 defined (in the style or the file's `roles:`), the line is an error that
 says to add the role or name a block.
 
@@ -313,7 +321,10 @@ coordinates.
 A **room** can have walls, a floor, a roof, doors and windows (its lines are
 indented below it). An **area** is a footprint for roofs, plans and
 anchors. Both take `x` and `z` ranges, an optional `y` range (default 0), or
-`at` another place. Names may have spaces, and any name may be used, even a
+`at` another place. An area may also be a piece of a room's wall, given the
+way wall furniture is (see *By a wall*): `area hatch: in shop.front, along
+1..6, up 1..3` names the serving hatch so that `clear: at hatch`, `at
+hatch.bottom` and a label can use it. Names may have spaces, and any name may be used, even a
 word Mason uses itself (`room path:`, `area ground:`), because the kind
 comes first. `plot` is made by the `plot:` line. The old order
 (`hut: room, ...`) is an error that shows the new one.
@@ -322,7 +333,7 @@ comes first. `plot` is made by the `plot:` line. The old order
 
 ```
 on hut:
-  shutters: shutter
+  shutters: default
 ```
 
 ### Anchors
@@ -353,7 +364,9 @@ and `,` (`#` starts a comment), and it must be drawn in that plan: `at plan
 shop: q` with no `q` in the grid is an error that lists the symbols it has.
 
 Anywhere `at` is allowed, `x`, `y` and `z` can narrow it:
-`place: lantern, at hut.inside.back, x 4, y 3`.
+`place: lantern, at hut.inside.back, x 4, y 3`. On `place:`, `fill:` and
+`clear:`, `at` may name several places joined by `and`
+(`place: timber_fence, at awning.front-left and awning.front-right, height 3`).
 
 ## Statements
 
@@ -371,6 +384,7 @@ border. `y N` moves it.
 ```
 place: lantern, x 3, y 4, z 6, hanging
 place: item_frame, item saw, on hut.inside.left, along 6..7, up 2
+place: timber_fence, at awning.front-left and awning.front-right, height 3
 fill: worn_ground, at log yard, ground
 place: timber_planks, x 2..9, z 1, only on grass_block
 ```
@@ -395,34 +409,59 @@ Extra words: `height N` (a column N blocks tall from each cell), `only on
 empty` (only fill empty cells). With either `only` word the line is a
 look-around line (see *Order*).
 
-**Against a wall.** Wall furniture (item frames, torches, signs, lanterns)
-can be placed by the room instead of by plot coordinates:
+**By a wall.** Wall furniture (item frames, torches, signs, lanterns), and
+anything else that belongs to a wall, can be placed by the room instead of
+by plot coordinates. `place:`, `fill:`, `clear:` and `area` take this form:
 
 ```
 place: item_frame, item saw, on hut.inside.left, along 6..7, up 2
 place: torch, on hut.front, along 2, up 2
+place: flower_pot, plant red_tulip, in shop.front, along 2 and 5, up 2
 ```
 
 - `on <room>.inside.<side>`: the row of cells just inside that wall;
-  `on <room>.<side>`: the row just outside it.
-- `along N`: counted from 1 at the wall's **left end, as seen standing in
-  front of the wall and facing it** (from inside the room for `.inside.`,
-  from outside otherwise). `along 1..3` is three cells.
+  `on <room>.<side>`: the row just outside it; `in <room>.<side>`: the wall
+  itself (a hatch cut into it, a counter laid in it).
+- `along N` counts the wall's blocks from a corner. **One rule, the same
+  inside and outside:** the front and back walls count from their **left**
+  end, the left and right walls from their **front** end. Left and front
+  are the house's (seen from outside, facing the build's front), so you
+  never have to imagine turning round. The corner block is `along 0`, the
+  first block past it `along 1`. So `along 2` is the same wall block from
+  inside and from outside: inside, the cell just behind it; outside, the cell
+  just in front of it. Inside a room the corners cannot be reached, so
+  inside runs from `along 1` to the last block before the far corner.
+  `along 1..3` is three blocks; `along 2 and 5` is two.
 - `up N`: rows above the room's walking level (`up 2` is y 2 in a room on
   the ground).
-- The block's `wall` property is set to that wall (the frame hangs on it),
-  unless the line gives `wall` or `facing` itself.
+- With `on`, the block's `wall` property is set to that wall (the frame
+  hangs on it), unless the line gives `wall` or `facing` itself. `in` sets
+  no property.
+- Doors and windows take `along` too (`door: right, along 3`,
+  `window: left, along 2..3, y 2..3`), so everything on one wall is counted
+  the same way. `at N` (plot x or z) still works.
 
 ```
-   inside the hut, facing its left wall:
+   a 9 by 9 room seen from above, the front at the bottom
 
-          +---+---+---+---+---+---+---+
-   wall:  |   |   |   |   |   | S | S |     S = the saws: along 6..7
-          +---+---+---+---+---+---+---+
-   along:   1   2   3   4   5   6   7
+          back wall:  0  1  2  3  4  5  6  7  8  ->
+                    +--+--+--+--+--+--+--+--+--+
+                  8 |                          | 8
+                  7 |                          | 7
+   left wall:     . |      along 0 is the      | .     right wall:
+   front to back  2 |      corner block        | 2     front to back
+         ^        1 |                          | 1           ^
+         |        0 +--+--+--+--+--+--+--+--+--+ 0           |
+          front wall: 0  1  2  3  4  5  6  7  8  ->
+
+                    you stand here, outside the front
+
+   front and back walls: from the left corner, left to right
+   left and right walls: from the front corner, front to back
+   inside the room: along 1..7 on every wall; outside: along 0..8
 ```
 
-A wrong `along` is an error that says how long that wall is.
+A wrong `along` is an error that says the range of that wall.
 
 ### Pseudo-blocks
 
@@ -441,10 +480,13 @@ supplies by default (`footing none`, `plate none`).
 ### `clear:`
 
 ```
+clear: at hatch
+clear: in shop.front, along 1..6, up 1..3
 clear: x 5..10, y 1..3, z 6
 ```
 
-Removes every block in the box.
+Removes every block in the box. It takes the same places as `place:`
+(`at`, several joined by `and`, `x`/`y`/`z`, or by a wall).
 
 ### Room lines
 
@@ -455,11 +497,11 @@ These go indented under a room (or `on <room>:`).
 | `floor:` | `floor: timber_planks` | The floor inside the walls, one row under the walking level (the room's `floor` layer). `top N` raises it (floor top at y N). |
 | `walls:` | `walls: height 5` | The four walls from y 0 to `height`, in the `wall` role unless the line starts with another. `base course`: the bottom row in another block. `footing`: a row under the walls at y -1. Greymantle gives both, in `base`, by default. |
 | `roof:` | `roof: gable, ridge along x` | See *Roofs*. |
-| `door:` | `door: front, at 6, lintel feature, torches both sides` | A door in a wall: `at N` (x on the front and back walls, z on the side walls; a double door's first cell) or `centre`; `double` for a pair; `hinge left/right`; `lintel` a block over it; `torches both sides` outside at the lintel's height; `material` the door block (default role `door`); `y` the floor (default 0). |
-| `window:` | `window: front, at 4 and 8, y 2..3` | Glass (role `glass`, or `glass <block>`) in a wall, set along the wall. |
+| `door:` | `door: front, along 4, lintel feature, torches both sides` | A door in a wall: `along N` (counted from the corner, like wall furniture: see *By a wall*; a double door takes `along N` and `N + 1`), `at N` (plot x on the front and back walls, z on the side walls; a double door's first cell) or `centre`; `double` for a pair; `hinge left/right`; `lintel` a block over it; `torches both sides` outside at the lintel's height; `material` the door block (default role `door`); `y` the floor (default 0). |
+| `window:` | `window: front, along 2 and 6, y 2..3` | Glass (role `glass`, or `glass <block>`) in a wall: `along` (from the corner, see *By a wall*) or `at` (plot x or z), and `y`. |
 | `beams:` | `beams: at x 4 and 6 and 8, hanging lanterns` | Tie beams across the room at the wall top (`y N` to move), each with a lantern hanging under the middle. |
-| `frame:` | `frame:` or `frame: posts timber, plate none` | A timber frame: posts up the corners and a plate round the wall top. Only replaces plain wall blocks (a weathered one counts), so doors and windows stay. |
-| `shutters:` | `shutters:` or `shutters: spruce_trapdoor` | An open trapdoor flat on the wall each side of every window, where the wall beside the glass is the room's wall block (a weathered one counts), it is not the only block between two windows, and nothing is in front. |
+| `frame:` | `frame: default` or `frame: posts timber, plate none` | A timber frame: posts up the corners and a plate round the wall top. Only replaces plain wall blocks (a weathered one counts), so doors and windows stay. |
+| `shutters:` | `shutters: default` or `shutters: spruce_trapdoor` | An open trapdoor flat on the wall each side of every window, where the wall beside the glass is the room's wall block (a weathered one counts), it is not the only block between two windows, and nothing is in front. |
 | `pots:` | `pots: beside front door` or `pots: red_tulip, beside front door` | A flower pot each side of a door, outside, where the cell is empty and has ground under it. |
 | `path:` | `path: from front door, to plot.usable.front, over paving` | A 1-wide path (role `path` unless named first) from a door straight out to the far side of a place, on the ground row, only over `over` blocks (a weathered one counts) with nothing standing on them. |
 
@@ -617,7 +659,13 @@ Point labels at **names** (`at` and any anchor: a place, `hut.roof`,
 `front door`, `plan shop: s`); the label then follows the build when a
 dimension changes. `x`/`y`/`z` (with `ground` or `floor` for y) still work,
 with dimensions; a label given with bare numbers is allowed but `check`
-warns about it. A label points at the middle of its box.
+warns about it. A label points at the exact middle of the box round what it
+names. For `at plan shop: h` where `h` is drawn on several cells, that is the
+middle of the smallest box holding all of them, at half the height of the
+plan's level: two cells side by side give the line between them, and cells
+far apart (a hay bale at each end) can give a point between them where
+nothing is drawn. Use another symbol for the one cell you mean when that
+matters.
 
 ## Views
 
