@@ -7,6 +7,7 @@
 #   python -m blockrender.mason explain scenes/greymantle/logging_hut.mason
 #   python -m blockrender.mason render  scenes/greymantle/logging_hut.mason
 
+mason: 1
 title: Logging hut and lumber store, in Mason
 name: logging_hut_mason
 style: greymantle
@@ -116,12 +117,6 @@ part: storage cellar, depth CELLAR_DEPTH, chests high CHEST_HIGH, spacers, band 
       =: stair                   # the cellar stair (its own line above)
       F: stair foot, button back, lantern above
       D: iron door
-      N: chest run, bay N, facing front, woods oak spruce birch
-      V: chest run, bay V, facing left, woods jungle acacia dark_oak
-      E: chest run, bay E, facing right, woods cherry spare spare
-      S: chest run, bay S, facing back, woods spare spare spare
-      A: chest run, bay W, facing back, woods spare
-      W: chest run, bay W, facing left, woods spare
       +: pillar
       ~: strip
       <: step, climbing left
@@ -129,24 +124,38 @@ part: storage cellar, depth CELLAR_DEPTH, chests high CHEST_HIGH, spacers, band 
       v: step, climbing front
       ^: step, climbing back
       |: spine wall, high 2
-      {: spine chests, bay P, facing right
-      }: spine chests, bay Q, facing left
-      1: copper chest, bay N, facing back
-      2: copper chest, bay P, facing left
-      3: copper chest, bay V, facing right
-      4: copper chest, bay S, facing front
-      5: copper chest, bay W, facing right
-      6: copper chest, bay Q, facing back
-      7: copper chest, bay E, facing left
-      n: copper golem, bay N
-      p: copper golem, bay P
-      g: copper golem, bay V
-      s: copper golem, bay S
-      w: copper golem, bay W
-      q: copper golem, bay Q
-      e: copper golem, bay E
       *: lantern
       T: tool chest, facing front, frames axe saw
+      # each bay: its chest run, its copper chest (a digit) and its copper golem
+      bay back run:
+        N: chest run, facing front, woods oak spruce birch
+        1: copper chest, facing back
+        n: copper golem
+      bay right run:
+        V: chest run, facing left, woods jungle acacia dark_oak
+        3: copper chest, facing right
+        g: copper golem
+      bay left run:
+        E: chest run, facing right, woods cherry spare spare
+        7: copper chest, facing left
+        e: copper golem
+      bay front run:
+        S: chest run, facing back, woods spare spare spare
+        4: copper chest, facing front
+        s: copper golem
+      bay corner run:            # the front-right corner, past the stair
+        A: chest run, facing back, woods spare
+        W: chest run, facing left, woods spare
+        5: copper chest, facing right
+        w: copper golem
+      bay spine right:           # the spine's right face
+        {: spine chests, facing right
+        2: copper chest, facing left
+        p: copper golem
+      bay spine left:            # the spine's left face
+        }: spine chests, facing left
+        6: copper chest, facing back
+        q: copper golem
     grid:
       ################
       #+NNNNNNNN+#####

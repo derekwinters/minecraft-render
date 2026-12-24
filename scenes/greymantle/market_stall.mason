@@ -5,6 +5,7 @@
 #   python -m blockrender.mason render scenes/greymantle/market_stall.mason
 #   python -m blockrender.mason render scenes/greymantle/market_stall.mason --variant timber
 
+mason: 1
 title: Market stall
 style: greymantle
 colourway: light
@@ -87,8 +88,8 @@ on shop:
   pots: red_tulip, beside right door
   path: from right door, to plot.usable.right, over pad
 
-# last: crack and moss the stone bricks, by the seed (earlier, a cracked brick
-# beside a window would count as "not plain wall" and turn its shutter off)
+# crack and moss the stone bricks, by the seed (it may go anywhere: the trim
+# lines above count a cracked or mossy brick as plain wall)
 weather: all
 
 # ---------------------------------------------------------------- pictures

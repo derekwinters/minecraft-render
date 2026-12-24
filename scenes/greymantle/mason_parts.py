@@ -11,7 +11,9 @@
     own defaults (walls `wall`, beams `timber`, path `path`, ...);
   * the WEATHERING: the style's mix (stone bricks -> cracked / mossy) picked by
     a hash of each block's position and the seed (default: the style's salt,
-    "kit", so a Mason build weathers exactly like a castlekit form);
+    "kit", so a Mason build weathers exactly like a castlekit form), and the
+    same table read backwards (cracked / mossy -> stone bricks) so the
+    look-around statements see a weathered brick as plain wall;
   * four PARTS, thin wrappers over castlekit/parts.py, for the pieces whose
     geometry is genuinely algorithmic:
 
@@ -104,12 +106,12 @@ CELLAR_KINDS = {
     'wall': {}, 'floor': {}, 'stair': {}, 'leave': {},
     'stair foot': {'button': 'dir', 'lantern above': 'flag'},
     'iron door': {},
-    'chest run': {'bay': 'word', 'facing': 'dir', 'woods': 'words'},
+    'chest run': {'bay': 'text', 'facing': 'dir', 'woods': 'words'},
     'pillar': {}, 'strip': {}, 'step': {'climbing': 'dir'},
     'spine wall': {'high': 'int'},
-    'spine chests': {'bay': 'word', 'facing': 'dir'},
-    'copper chest': {'bay': 'word', 'facing': 'dir'},
-    'copper golem': {'bay': 'word'},
+    'spine chests': {'bay': 'text', 'facing': 'dir'},
+    'copper chest': {'bay': 'text', 'facing': 'dir'},
+    'copper golem': {'bay': 'text'},
     'lantern': {},
     'tool chest': {'facing': 'dir', 'frames': 'words'},
 }
@@ -252,11 +254,23 @@ def storage_cellar(ctx, o, plan):
         c.put(fx, out['cornice'], fz, 'lantern', hanging=True)
 
 
+def _weathered(ck):
+    """{weathered block: base block} from the style's weathering table, e.g.
+    cracked_stone_bricks -> stone_bricks: the look-around statements count a
+    weathered block as the block it came from."""
+    cfg = ck.weathering
+    if not cfg:
+        return {}
+    base = ck.data['roles'][cfg['role']]
+    return {name: base for name, _ in cfg['mix'] if name != base}
+
+
 def setup(style):
     ck = CastleStyle(STYLE)
     style.castle = ck
     style.role_table = lambda colourway, overrides: ck.roles(colourway, overrides).map
     style.weatherer = _weather(ck)
+    style.weathered = _weathered(ck)
     style.default_seed = (ck.weathering or {}).get('salt')
     style.defaults = DEFAULTS
     style.canvas = lambda world, resolve: Canvas(world, (0, 0, 0), 0, resolve)
