@@ -57,8 +57,9 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
 | 3 (south) | pale oak | giant spruce (2 x 2) | jungle (giant 2 x 2) |
 
 - **Ring.** The new curtain runs along the front, back and west sides. It is
-  ward 1's curtain spec with its buttressed field face (FILE), 4 thick, centred
-  on the plot seam, with the walk at g + 6. The new NW and SW corner towers and
+  ward 1's curtain spec and variant (`buttressed_wallrail`, FILE): the stone
+  wall rail with block posts every 5 and lantern posts every 10 over stepped
+  buttresses, 4 thick, centred on the plot seam, with the walk at g + 6. The new NW and SW corner towers and
   a seam tower mid-way along the west side (seam 2) copy ward 1's. Ward 1's
   west curtain and its NW and SW corner towers form ward 2's east side; none
   of them is rebuilt. Built by the ward kit (`castlekit/ward.py`), as
@@ -76,7 +77,8 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
 - **Fence-post lanterns.** A lantern stands on top of every corner post and on
   every post where the fence stops: both ends of each opening, and where a
   wall, a tower or the gate apron cuts the fence. They light the plots' edges,
-  the 2-wide paths and the crossings. There are no other posts.
+  the 2-wide paths and the crossings. There are no other posts in the plots
+  (the curtains' lantern posts stand on the wall top).
 - **Logging hut (1, 1).** The standalone logging hut module
   (`logging_hut_site.build`, unchanged, basement and all) is turned 180
   degrees so its front door faces north onto the mini gate's path. At render
@@ -227,7 +229,7 @@ light 6 or more, so no mob spawns on it.
 | `MOB_MIN`, `LIGHT` | 1; Minecraft block light levels | Minecraft rules |
 | `GATE_SEAM` | 1 (first seam of ward 1's west side) | PLAN |
 | `GATE_APRON` | 4 (dirt path, no fence, in front of the passage) | ESTIMATE |
-| `PLINTH` | 1 (ward 1's west plinth, 1 out) | FILE (curtain variant buttressed) |
+| `PLINTH` | 1 (ward 1's west plinth, 1 out) | FILE (curtain variant buttressed_wallrail) |
 | `HUT_TURN` | 2 (door to the north) | ESTIMATE |
 | `HUT_GROUND` | gravel -> dirt path | USER |
 
@@ -249,7 +251,11 @@ light 6 or more, so no mob spawns on it.
   flush in the ground in a fixed pattern (USER asked for no posts among the
   trees; a flush block is not a post).
 - **Ward 1's west curtain plinth and buttresses** stand 1 to 2 blocks out on
-  the ward 2 side, on column 2's last usable columns. Ward 1's west seam tower
+  the ward 2 side, on column 2's last usable columns (a buttress under each
+  lantern post, world Z ending in 0; mini gate B takes the one at Z -210).
+  The curtains' lantern posts stand on the wall top; they are the wall
+  design, not posts in the plots, and the no-posts check leaves them to the
+  curtain. Ward 1's west seam tower
   projects 2 blocks into the end of ward 2's path between rows 1 and 2. Both
   stay as built.
 - **Corner towers.** The 8 x 8 corner towers stand on the corner plots' usable

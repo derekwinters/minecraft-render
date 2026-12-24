@@ -12,11 +12,16 @@ modules**, and the standalone buildings and structures in the same stone.
 The first ward is a **4 x 4 grid of plots (64 x 64)** inside a 4-thick curtain
 that stands centred on the plot seams, with an 8 x 8 corner tower at each
 corner, a seam tower in the middle of the left, right and back sides and a
-twin-tower gatehouse on the gate plot. The curtain has the **buttressed**
-field face (Derek's choice, Dec 2026): a parapet corbelled 1 out on
-upside-down stairs, stepped buttresses every 8 and a battered cobblestone
-plinth (`buildings/curtain.json` variant `buttressed`; the other texture
-variants are in `styles/README.md`). Every plot has a 2-block border, so
+twin-tower gatehouse on the gate plot. The curtain has the **stone wall
+rail** design (Derek approved it for ward 1, Dec 2026): a parapet corbelled
+1 out on upside-down stairs carrying a continuous stone-brick wall rail in
+place of the merlons and diorite slab coping, single-block posts every 5,
+lantern posts on two walls every 10, stepped buttresses under the lantern
+posts (Derek's pick, Dec 2026) and joined to them, and a battered
+cobblestone plinth (`buildings/curtain.json` variant `buttressed_wallrail`,
+with a full wall section in `curtain_wallrail_section.py`; it replaced the
+**buttressed** field face, Derek's first choice, with merlons and buttresses
+every 8; the other texture variants are in `styles/README.md`). Every plot has a 2-block border, so
 two neighbouring plots leave a 4-wide gravel lane between them and every
 building stands on its plot's 12 x 12 usable area (or on whole plots).
 

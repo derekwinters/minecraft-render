@@ -147,7 +147,10 @@ position of v5 (next section). Scene: `vision.py`; notes:
   the plot seam** (`vision.RING_OUT` = 2). On the ward's edge: walk row 2
   and the railing (row 3) in the edge plots' borders, the parapet (row 0)
   and walk row 1 in the next plots' borders. Same profile as v5: parapet
-  with merlons and coping, 2-wide walk at g+6, inner railing.
+  with merlons and coping, 2-wide walk at g+6, inner railing (the spec as
+  written; ward 1 builds the curtain variant `buttressed_wallrail`, a stone
+  wall rail with posts in place of the merlons and coping: USER, Dec 2026,
+  Derek approved the stone wall rail design for ward 1; `styles/README.md`).
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
