@@ -14,7 +14,9 @@ file and every building stay as they are.
 - Ward 1 is drawn with its PROPOSED uses once ward 4 exists; the plots that change are
   outlined in yellow, and so are their legend swatches. The tavern takes the plot the small
   bank had (167,-13; USER, Dec 2026: "The bank will be replaced with the tavern"), so the
-  bank is not placed.
+  bank is not placed. The Nether portal hall goes in the back-west corner plot, 165,-11
+  (USER, Dec 2026: "swap the nether portal hall into 165,-11, in the corner"); 165,-13 and
+  165,-12 are freed.
 
 Two variants come from one description each (VARIANTS: wards -> plot grid and uses, gates,
 text): 'rect', the clean-rectangle plan above (out/wards_site_plan.png, plus the iso), and
@@ -135,7 +137,7 @@ W1_USES = [
     ('Stable', 'stable', [(0, 0), (1, 0)], '', 'stable'),
     ('Gate court + fountain', 'gate_court', [(2, 0)], '', 'gate_court'),
     ('Stonemason', 'stonemason', [(3, 0)], '', 'stonemason'),
-    ('Nether portal hall', 'obsidian', [(0, 1)], 'moves in', 'animal_farm'),
+    ('Free plot', 'open_plot', [(0, 1)], 'freed', 'animal_farm'),
     ('Enchanting tower', 'enchant_tower', [(1, 1)], '', 'enchant_tower'),
     ('Tavern', 'red_terracotta', [(2, 1)], 'moves in', 'open_plot'),   # replaces the bank (USER, Dec 2026)
     ('Lava house', 'lava_house', [(3, 1)], '', 'lava_house'),
@@ -143,7 +145,8 @@ W1_USES = [
     ('Kitchen', 'kitchen_house', [(1, 2)], '', 'kitchen_house'),
     ('Tall tower house', 'tall_tower_house', [(2, 2)], '', 'tall_tower_house'),
     ('Farmhouse', 'farmhouse_cottage', [(3, 2)], '', 'farmhouse_cottage'),
-    ('Free plot', 'open_plot', [(0, 3)], 'freed', 'animal_farm'),
+    # back-west corner, 165,-11 (USER, Dec 2026: "swap the nether portal hall into 165,-11, in the corner")
+    ('Nether portal hall', 'obsidian', [(0, 3)], 'moves in', 'animal_farm'),
     ('Armory', 'armory', [(1, 3)], 'moves in', 'food_farm'),
     ('Barracks', 'oak_planks', [(2, 3), (3, 3)], 'moves in', 'food_farm'),
 ]
@@ -231,7 +234,7 @@ VARIANTS = {
         ],
         gates={
             'main': ('MG', 'Main gate (north)', None),
-            # between ward 1 plots (0,2) and (0,3), both freed
+            # between ward 1 plots (0,2) (freed) and (0,3) (Nether portal hall)
             'w1w2': ('G1', 'Ward 1 – ward 2', ('wall', 'x', 2640, -176)),
             'w1w3': ('G2', 'Ward 1 – ward 3', ('tower', 'seam_back', 'x', GATE_BACK_X)),
             'w1w4': ('G3', 'Ward 1 – ward 4', ('tower', 'seam_right', 'z', GATE_SIDE_Z)),

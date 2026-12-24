@@ -80,7 +80,7 @@ grove per plot and the logging hut in the centre), ward 3 (7 x 2 plots behind wa
 1: the ward keep, apothecary, watch tower and free plots) and ward 4 for farms
 (2 x 6 plots east of wards 1 and 3: the animal pens and food farm moved out of ward 1, an
 expansion pen, the apiary, the windmill and a second field). Ward 1 is drawn with the uses
-it would get once ward 4 exists (Nether portal hall, the tavern on the plot planned for the
+it would get once ward 4 exists (Nether portal hall in the back-west corner plot 165,-11, the tavern on the plot planned for the
 small bank, which is no longer placed (Derek: "The bank will be replaced with the tavern"),
 armory, barracks, two freed plots), outlined in yellow; the ward file is not changed. Gates between wards carry
 a lane through the wall (west, east and back seam towers, and a wall gate on seam X 2624). The top view is
