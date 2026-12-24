@@ -87,11 +87,12 @@ made to read on a phone: no leader lines, just each plot's chunk id drawn on it 
 over chunk z), ward names and gate codes (MG, G1 to G4) on the plan, and a legend below
 it that lists every building by chunk id, ward by ward, front row first and each row west
 to east.
-A second, staggered version (`out/wards_site_plan_stagger.png`; Derek: "skip -14 and -13
-in ward 2 and instead take -10 and -9") moves ward 2 back to chunks 162..164, -12..-9, leaves
-chunks 162..164, -14..-13 as open ground outside the walls, shrinks ward 3 to the 4 x 2 plots
-behind ward 1 and steps the outer wall round ward 1's west curtain; both plans come from one
-table per variant (`VARIANTS` in the scene).
+A second, organic version (`out/wards_site_plan_stagger.png`; Derek: "make each expansion a
+little offset or uniquely shaped or placed") gives each ward its own shape: ward 2 set back two
+chunks (162..164, -12..-9), ward 3 stepping out behind ward 2 (165..168, -10..-9 plus 162..166,
+-8) and ward 4 flaring to three wide behind ward 3 (169..170, -14..-11 plus 169..171, -10..-9),
+with open grass outside the walls elsewhere. Both plans come from one table per variant
+(`VARIANTS` in the scene); walls and new towers are derived from each variant's ward chunk sets.
 
 The tall tower house (Dec 2026, Derek: "the tower has no stairs. Add stairs that fit within
 the tall tower house as it is designed today"): the shell had 2-block floors on every storey
