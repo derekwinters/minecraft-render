@@ -8,7 +8,8 @@
     "FEATURES). Pick one with the ward's curtain \"variant\", or",
     "Ward.build(..., variants={'curtain': name}) ({'curtain': None}: the plain wall);",
     "curtain_variants.py exports them all. Ward 1 (wards/v10_ward.json) builds",
-    "\"buttressed\" (USER, Dec 2026: Derek chose it).",
+    "\"buttressed_wallrail\" (USER, Dec 2026: Derek approved the stone wall rail design for ward 1);",
+    "it built \"buttressed\" before (USER, Dec 2026: Derek chose it).",
     "Every variant keeps the inner face, the walk height and the towers and gate;",
     "features only add blocks on the field side (1 to 2 blocks out); wall_rail",
     "(buttressed_wallrail) swaps the parapet's merlons and diorite coping for a wall rail and posts."
@@ -26,7 +27,7 @@
       }}
     },
     "buttressed": {
-      "_about": "CHOSEN for ward 1 (USER, Dec 2026: Derek picked buttressed; wards/v10_ward.json curtain variant): corbelled parapet + stepped buttresses every 8 + a battered cobblestone plinth",
+      "_about": "Ward 1 built this until the wall rail replaced it (USER, Dec 2026: Derek picked buttressed, then approved buttressed_wallrail for ward 1); kept as a variant, and buttressed_wallrail extends it: corbelled parapet + stepped buttresses every 8 + a battered cobblestone plinth",
       "title": "Corbelled parapet, buttresses, battered plinth",
       "extends": "corbelled",
       "measurements": {"features": {
@@ -35,8 +36,8 @@
       }}
     },
     "buttressed_wallrail": {
-      "_about": "PROPOSAL (USER, Dec 2026: Derek, 'I wonder if the castle walls should have stone walls instead of diorite slabs. Same thing posts every 10.', then 'Try fewer blocks on the castle wall parapet. More fences instead. Keep blocks for main posts. Maybe do blocks every 5.'): the ward 1 wall (buttressed) with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a stone-brick block post (slab cap, at first) on every world X (Z on the sides) ending in 5 and a lantern post (stone bricks, a stone-brick wall, a lantern, as the stone arch bridge's grid posts, at first) on every one ending in 0; then (USER, Dec 2026: Derek, 'Yes raise the posts. Only the light posts should be one block higher not the intermediate posts, those stay as they are.') the lantern posts one block taller (lantern at walk + 5) and (USER, Dec 2026: Derek chose 'Under the lantern posts, every 10' when asked whether the buttresses should line up with the posts) the buttresses on the lantern-post columns (world coordinate ending in 0, not on a run's end column against a tower) instead of every 8; 'grid': 5 would put one under every post; then (USER, Dec 2026: Derek, 'The stair under the posts above the buttress should be a block. Making the whole buttress+post one continuous thing. Try having the post be the same height as the intermediate post and use 2 fences instead of a block and fence to raise it.') the corbel over each buttress a full stone-brick block (post_join), so buttress, corbel and lantern post are one column, and the lantern posts as tall as the block posts' body (stone bricks to walk + 1) with two stone-brick walls and the lantern at walk + 4; then (USER, Dec 2026: Derek, 'the posts on 5 should only be one block not two') the block posts' stone brick slab cap dropped (the form's BLOCK_POST_CAP None), so each is one stone brick at walk + 1 in the rail line, level with the rail. Not built in ward 1",
-      "title": "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns (proposal)",
+      "_about": "CHOSEN for ward 1 (USER, Dec 2026: Derek approved the stone wall rail design for ward 1; wards/v10_ward.json curtain variant). Design history (USER, Dec 2026: Derek, 'I wonder if the castle walls should have stone walls instead of diorite slabs. Same thing posts every 10.', then 'Try fewer blocks on the castle wall parapet. More fences instead. Keep blocks for main posts. Maybe do blocks every 5.'): the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a stone-brick block post (slab cap, at first) on every world X (Z on the sides) ending in 5 and a lantern post (stone bricks, a stone-brick wall, a lantern, as the stone arch bridge's grid posts, at first) on every one ending in 0; then (USER, Dec 2026: Derek, 'Yes raise the posts. Only the light posts should be one block higher not the intermediate posts, those stay as they are.') the lantern posts one block taller (lantern at walk + 5) and (USER, Dec 2026: Derek chose 'Under the lantern posts, every 10' when asked whether the buttresses should line up with the posts) the buttresses on the lantern-post columns (world coordinate ending in 0, not on a run's end column against a tower) instead of every 8; 'grid': 5 would put one under every post; then (USER, Dec 2026: Derek, 'The stair under the posts above the buttress should be a block. Making the whole buttress+post one continuous thing. Try having the post be the same height as the intermediate post and use 2 fences instead of a block and fence to raise it.') the corbel over each buttress a full stone-brick block (post_join), so buttress, corbel and lantern post are one column, and the lantern posts as tall as the block posts' body (stone bricks to walk + 1) with two stone-brick walls and the lantern at walk + 4; then (USER, Dec 2026: Derek, 'the posts on 5 should only be one block not two') the block posts' stone brick slab cap dropped (the form's BLOCK_POST_CAP None), so each is one stone brick at walk + 1 in the rail line, level with the rail",
+      "title": "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns",
       "extends": "buttressed",
       "measurements": {"features": {
         "buttresses": {"on": true, "align": "world_grid", "grid": 10, "post_join": true},

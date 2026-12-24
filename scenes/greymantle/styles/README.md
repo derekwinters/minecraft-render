@@ -82,7 +82,8 @@ as written, without a variant, is unchanged. Pick a variant:
   written even where the ward file names a variant;
 * in a ward file: `"variant": "<variant>"` on a building's placement, or in
   the ward's `"curtain"` block. Ward 1 (`wards/v10_ward.json`) sets
-  `"variant": "buttressed"` on its curtain (Derek's choice, Dec 2026).
+  `"variant": "buttressed_wallrail"` on its curtain (Derek approved the
+  stone wall rail design for ward 1, Dec 2026; it was `buttressed` before).
 
 ## Curtain field-face texture
 
@@ -90,7 +91,7 @@ The curtain form (`castlekit/forms/curtain_walk.py`) has field-face
 features that can each be switched on separately. All of them are off by
 default, so the spec as written is the plain wall the old builders drew, and
 every identity check (on `wards/v10_vision.json`, which names no variant)
-is unchanged. Ward 1 builds the `buttressed` variant. A
+is unchanged. Ward 1 builds the `buttressed_wallrail` variant. A
 feature is switched on in a spec or variant as
 `"features": {"<feature>": {"on": true, ...}}`, and any option left out
 takes its default from `FEATURES` in the form. The features are drawn with
@@ -118,9 +119,11 @@ outermost face row changes only where a slit, recess or the walk backing
 cuts it.
 
 `buildings/curtain.json` defines five variants. Derek chose `buttressed`
-for ward 1 (Dec 2026), so `wards/v10_ward.json` and every ward render and
-export built from it show that wall; the other four stay PROPOSALS
-(`buttressed_wallrail` is Derek's idea from Dec 2026, "stone walls instead
+for ward 1 (Dec 2026), then approved `buttressed_wallrail` for ward 1 (USER,
+Dec 2026: Derek approved the stone wall rail design for ward 1), so
+`wards/v10_ward.json` and every ward render and export built from it show
+the wall rail; `buttressed` stays as a variant (the wall rail extends it)
+and the other three stay PROPOSALS (`buttressed_wallrail` is Derek's idea from Dec 2026, "stone walls instead
 of diorite slabs ... posts every 10", then "fewer blocks on the castle wall
 parapet. More fences instead. Keep blocks for main posts. Maybe do blocks
 every 5", then "only the light posts should be one block higher"; its
@@ -131,15 +134,15 @@ post be the same height as the intermediate post and use 2 fences", so
 each buttress runs up into its lantern post and the lantern stands on two
 walls on a block post's body; then "the posts on 5 should only be one
 block not two", so a block post is one stone block in the rail line with
-no cap), drawn beside ward 1's wall for
+no cap), drawn beside ward 1's previous `buttressed` wall for
 comparison in `out/curtain_variants_wallrail_vs_current.png`):
 
 | variant | features | ring blocks (curtain, gate, towers; no pads) | extra blocks to gather vs the plain wall |
 |---|---|---|---|
 | (none, baseline) | plain wall, as first built | 10,719 | - |
 | `corbelled` | corbelled parapet (every column, 2 tiers, walk 3 wide) | 11,019 | +300 stone brick stairs |
-| `buttressed` (**ward 1**) | corbelled + buttresses every 8 + plinth | 11,691 | +300 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +about 96 stone bricks |
-| `buttressed_wallrail` | buttressed, buttresses on the lantern-post columns, + wall rail (merlons and the 200 diorite coping slabs give way to a continuous stone-brick wall rail; 22 block posts (one stone brick at walk + 1 in the rail line, no cap) on world coordinates ending in 5 and 20 lantern posts (the block post's two stone bricks, two stone-brick walls, a lantern at walk + 4) on those ending in 0: X 2650, 2660, 2670, 2690 on the front, X 2650, 2660, 2680, 2690 on the back and Z -220, -210, ..., -170 on each side; towers and gate take the other columns; 16 buttresses instead of 24, one under every lantern post but the 4 on a side's run end against a tower (Z -220 and -190): X 2650, 2660, 2670, 2690 on the front, X 2650, 2660, 2680, 2690 on the back, Z -210, -200, -180, -170 on each side; the corbel over each buttress a full stone-brick block, joining it to the post) | 11,611 | as buttressed, then -200 polished diorite slabs, +198 stone brick walls, +20 lanterns, -16 cobblestone, +8 cobblestone stairs, -16 stone brick stairs, about 74 fewer stone bricks |
+| `buttressed` (ward 1 before the wall rail) | corbelled + buttresses every 8 + plinth | 11,691 | +300 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +about 96 stone bricks |
+| `buttressed_wallrail` (**ward 1**) | buttressed, buttresses on the lantern-post columns, + wall rail (merlons and the 200 diorite coping slabs give way to a continuous stone-brick wall rail; 22 block posts (one stone brick at walk + 1 in the rail line, no cap) on world coordinates ending in 5 and 20 lantern posts (the block post's two stone bricks, two stone-brick walls, a lantern at walk + 4) on those ending in 0: X 2650, 2660, 2670, 2690 on the front, X 2650, 2660, 2680, 2690 on the back and Z -220, -210, ..., -170 on each side; towers and gate take the other columns; 16 buttresses instead of 24, one under every lantern post but the 4 on a side's run end against a tower (Z -220 and -190): X 2650, 2660, 2670, 2690 on the front, X 2650, 2660, 2680, 2690 on the back, Z -210, -200, -180, -170 on each side; the corbel over each buttress a full stone-brick block, joining it to the post) | 11,611 | as buttressed, then -200 polished diorite slabs, +198 stone brick walls, +20 lanterns, -16 cobblestone, +8 cobblestone stairs, -16 stone brick stairs, about 74 fewer stone bricks |
 | `banded` | corbelled + projecting string course with a polished andesite face band at g+3 + arrow slits | 11,171 | +500 stone brick stairs, +200 polished andesite (about 250 fewer stone bricks) |
 | `full` | buttressed + string course + slits + banners | 11,850 | +476 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +200 polished andesite, +15 red banners (about 136 fewer stone bricks) |
 
@@ -148,8 +151,8 @@ comparison in `out/curtain_variants_wallrail_vs_current.png`):
 This writes `out/curtain_variants/<variant>/ring_<variant>.*` (litematic,
 nbt, viewer html, json and the placement note, in world coordinates), plus
 a close-up of the front wall, a wall section for each variant, two
-side-by-side sheets and the parapet-top comparison of ward 1's wall with
-`buttressed_wallrail`, all in `out/`.
+side-by-side sheets and the parapet-top comparison of ward 1's previous
+wall (`buttressed`) with `buttressed_wallrail`, all in `out/`.
 
 A full wall section of `buttressed_wallrail` (Derek: "get a full render of
 a wall section now"), ground to lanterns, comes from its own scene:
@@ -356,7 +359,7 @@ from the ward, so nothing else changes.
 | gatehouse | `buildings/gatehouse.json` | gate / `twin_tower_gatehouse` | 1,136 blocks alone, 1,514 with curtain stubs, against `kit.gatehouse` via `gatehouse_export.py`; `.nbt` and `.obj` byte-identical |
 | stonemason | `buildings/stonemason.json` | workshop / `vault_workshop` | 2,290 blocks alone (2,241 exported), against `vision.workshop_module(key='stone')` (`vision_modules.workshop12` on `workshop_vault_kit` and `golem_house.u1_cellar`); `.nbt` and `.obj` byte-identical, and equal to the files written earlier by `module_export.py` (`compare_export.py`) |
 | stable | `buildings/stable.json` | stable / `stable_paddock` | 548 blocks against `vision.stable_module` (`vision_modules.stable_paddock`), alone and in the ward (18,821 blocks with pads, ring and lanes, against `module_export.build('stable')`'s path); files byte-identical |
-| curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (on `wards/v10_vision.json`: no variant, the plain wall; the texture variants, including ward 1's `buttressed`, are new designs) |
+| curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (on `wards/v10_vision.json`: no variant, the plain wall; the texture variants, including ward 1's `buttressed_wallrail`, are new designs) |
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
 | seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
 | kitchen house | `buildings/kitchen_house.json` | kitchen / `kitchen_house_yard` | 789 blocks against `vision_modules.kitchen_house` as `vision.kitchen_module` sets it on plot (1, 2), alone and in the ward (19,072 with pads, ring and lanes); files byte-identical. No deliberate differences. The house's own garden (`rooms.kitchen`, behind the house) is not drawn, as in the old builder |

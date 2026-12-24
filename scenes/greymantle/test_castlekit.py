@@ -305,16 +305,17 @@ class TestLayers(unittest.TestCase):
                 self.assertTrue(near(pl.pos(*q)), (q, pl.pos(*q)))
 
     def test_curtain_default_and_bad_variant(self):
-        # the ward file picks the buttressed field face (USER, Dec 2026); a build
-        # without variants takes it, {'curtain': None} builds the spec as written,
+        # the ward file picks the stone wall rail curtain (USER, Dec 2026: Derek approved
+        # the stone wall rail design for ward 1; it was the buttressed field face before);
+        # a build without variants takes it, {'curtain': None} builds the spec as written,
         # and a ward without a curtain "variant" (v10_vision) builds the plain wall
         from check_identity import RING_IDS
         wd = Ward('v10_ward')
-        self.assertEqual(wd.data['curtain']['variant'], 'buttressed')
-        self.assertEqual(wd.curtain_spec().variant, 'buttressed')
+        self.assertEqual(wd.data['curtain']['variant'], 'buttressed_wallrail')
+        self.assertEqual(wd.curtain_spec().variant, 'buttressed_wallrail')
         self.assertIsNone(wd.curtain_spec(None).variant)
         w0 = wd.build(ids=RING_IDS, curtain=True)[0]
-        w1 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'buttressed'})[0]
+        w1 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'buttressed_wallrail'})[0]
         w2 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': None})[0]
         self.assertEqual(w0.blocks, w1.blocks)
         self.assertNotEqual(w0.blocks, w2.blocks)

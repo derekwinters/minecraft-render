@@ -1,5 +1,5 @@
-"""A full wall section of the stone wall rail proposal (curtain variant
-'buttressed_wallrail'): the front run of ward 1's ring between the
+"""A full wall section of the stone wall rail curtain ward 1 builds
+(curtain variant 'buttressed_wallrail'): the front run of ward 1's ring between the
 north-west corner tower and the gatehouse, ground to lanterns, with the
 corner tower and the gatehouse's west wall for context.
 
@@ -26,8 +26,8 @@ from the field side):
     out/curtain_wallrail_section_3d/curtain_wallrail_section.litematic / .nbt /
         _viewer.html / _blocks.json / _placement.txt   the section in world coordinates
 
-The design is a PROPOSAL (Derek's stone wall rail, Dec 2026; see
-curtain_variants.py and styles/README.md); the blocks come from the ward
+Ward 1 builds this design (USER, Dec 2026: Derek approved the stone wall
+rail design for ward 1; see curtain_variants.py and styles/README.md); the blocks come from the ward
 file and buildings/curtain.json unchanged, this scene only crops and draws.
 """
 import os
@@ -44,7 +44,7 @@ from castlekit import handed as H                                # noqa: E402
 from check_identity import RING_IDS                              # noqa: E402
 
 WARD = 'v10_ward'
-VARIANT = 'buttressed_wallrail'  # USER (Derek, Dec 2026): the stone wall rail proposal
+VARIANT = 'buttressed_wallrail'  # USER, Dec 2026: Derek approved the stone wall rail design for ward 1
 RUN_X = (29, 56)          # DERIVED (ward file): the free front run between the corner tower
                           # (design x 19..28) and the gatehouse (57..70)
 CONTEXT_X = (19, 58)      # DERIVED (view only): the whole corner tower and the gatehouse's west wall
@@ -140,7 +140,7 @@ def main():
     bx = ', '.join(str(X(x)) for x in blk)
     note = (f'Ward 1 front wall, design x {r0}..{r1} (world X {X(r0)}..{X(r1)}), corner tower and '
             f'the west end of the gatehouse for context; walk top Y {Y(walk)}, ground Y {Y(g)}; '
-            f'lantern posts on X {lx}, block posts on X {bx}. PROPOSAL, not built.')
+            f'lantern posts on X {lx}, block posts on X {bx}.')
     mid = (lit[0] + lit[1]) // 2 + 2     # a plain rail column midway in the first bay
     outs = []
 
