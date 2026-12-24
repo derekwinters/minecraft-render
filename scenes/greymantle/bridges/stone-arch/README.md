@@ -155,6 +155,76 @@ Earlier options for the grid posts (four `LIT_POSTS` styles with diorite tops,
 and nine `FENCE_MATERIALS` for rail and posts in one wall block) are removed
 with their renders: the rail and posts now follow the wall's stone brick.
 
+## Castle-wall body (option: `build(..., grid=True, body='wall')`)
+
+Derek: "I'm curious if a bridge could look more like the castle walls. Not
+exactly a match just with an arch cut out, but the same general design and
+style with the buttress design or something. I do like the extra colors on the
+bridge still." `BODY = 'plain'` (the default) is the bridge as approved, block
+for block; `body='wall'` builds the grid bridge's masonry in the family of the
+buttressed curtain with the wall-rail parapet (PR 129). It needs grid mode (the
+posts it joins are the grid's), the pointed arches and water; flat or stepped
+deck. Arches, spans, deck height and length are unchanged.
+
+- **Corbelled parapet**: the cornice gives way to the wall's: a course of
+  upside-down stone-brick stairs at walk - 2, 1 out (z = -1 and z = 5), a
+  stone-brick parapet row on it at walk - 1, and the grid rail and posts on the
+  corbelled line at the walk, with the same stacks (the walk widens by the old
+  face rows). Under every lantern post and bank-end post, and on top of every
+  buttress, the course is a full stone brick (the wall's `post_join`), so post,
+  parapet row and buttress read as one column.
+- **Buttresses** (2 steps, as the wall's: the first 1 out, rising solid to the
+  corbel course; the second 2 out, 3 rows over its base with a cap; cobblestone
+  base rows). The caps are deepslate-brick stairs, like the cutwaters, to keep
+  the bridge's colours.
+  - **Under the grid posts over the abutments** (`ABUT_BUTTRESS`), both faces:
+    105 (block post) and 120 (lantern post) on the short span, 105 (block post)
+    and 160 (lantern post) on the long span. The wall puts buttresses under its
+    lantern posts only; on the west abutment there is only a block post (105),
+    and without it the west bank would have none, so block posts over solid
+    masonry get one too.
+  - **On every pier's middle column** (`PIER_BUTTRESS`), the bridge's natural
+    buttress: downstream a stepped buttress whose lower cap is level with the
+    cutwater tip's (y=65), wrapped by the footing; upstream the cutwater's middle
+    rises to the corbel course. Long span: 115, 126, 137, 148. The piers stand
+    11 apart and the posts 5 apart, so only 115 meets a post (a block post,
+    joined); the others end in the course under the plain rail.
+  - **None through an arch**: where a lantern post falls over an opening (110
+    on the short span; 110, 120, 130, 140, 150 on the long), the post stops on
+    its full brick in the corbel course. A pilaster down to the ring was the
+    alternative, but the rings reach within 1 to 3 rows of the course, so the
+    stubs would have been 0 to 2 blocks of different lengths over each arch; a
+    single brick is the wall's own detail and leaves every ring untouched.
+- **Projecting keystones** (`KEYSTONE_CORBEL`): the crown keystones sit at the
+  corbel course's height, so they project 1 into it (chiseled) instead of
+  being hidden behind it; on the long span they carry the lantern posts on 110
+  and 120.
+- **Plinth**: the piers' cobblestone footing with its cobble-stair ledge is
+  already the wall's plinth (base + base stairs, 1 out). The abutments get the
+  same along the bank, both faces: cobblestone on the bank top and a cobble stair
+  above it, 1 out, from the waterline (the stair at y=63, level with the pier
+  ledges) up the slope to walk - 4.
+- **Kept**: diorite voussoir rings, chiseled keystones, deepslate-brick
+  springers and cutwater caps, andesite kerbs, cobblestone feet.
+
+| Constant | Value | Source |
+|---|---|---|
+| BODY | 'plain' ('wall' rendered) | USER (Derek): a bridge in the castle wall's general style, buttresses, keep the bridge's colours |
+| PARAPET_OUT (parapet corbelled out) | 1 | USER via the wall (PR 129) |
+| BUTTRESS_STEPS | 2 | USER via the wall (PR 129) |
+| BUTTRESS_STEP2_UP (rows of the lower step over its base, the last a cap) | 3 | ESTIMATE |
+| BUTTRESS_CAP | deepslate-brick stairs | ESTIMATE (keep the bridge's colours) |
+| BUTTRESS_CLEAR (lower caps and plinth stairs at most walk - N) | 4 | ESTIMATE |
+| BUTTRESS_MIN_ROWS (rows a buttress must show) | 2 | ESTIMATE |
+| PIER_BUTTRESS, ABUT_BUTTRESS, KEYSTONE_CORBEL | True, True, True | ESTIMATE |
+
+`python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wall_body.py`
+writes `out/arch_bridge_wallbody_*.png`: short_iso, long_iso, front (long span,
+in-game X and Y) and vs_current (a run of the wall stand-in from
+`arch_bridge_grid.py`, the wall-body long span and the current grid long span,
+front elevations on the same x). Tests: the `WallBody` class in
+`test_arch_grid.py`.
+
 ## Supports
 
 - **Piers**: 3 thick along the bridge, weathered stone bricks from the bed to the

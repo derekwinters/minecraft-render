@@ -930,7 +930,7 @@ hero = "ward_bridge_short_stepped_iso.png"
 id = "stone-arch-bridge"
 title = "Stone arch bridge"
 summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice): one arch (8 clear) on shore abutments, or five arches on piers with upstream cutwaters."
-scene = ["bridges/stone-arch/arch_bridge.py", "bridges/stone-arch/arch_bridge_grid.py"]
+scene = ["bridges/stone-arch/arch_bridge.py", "bridges/stone-arch/arch_bridge_grid.py", "bridges/stone-arch/arch_bridge_wall_body.py"]
 outputs = [
   { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet: short span, long span, stepped long span" },
   { glob = "out/arch_bridge_short_pointed_iso.png", caption = "Short span: one pointed arch, 8 clear, rise 6, over water" },
@@ -960,6 +960,17 @@ outputs = [
   { glob = "out/arch_bridge_grid_vs_wall.png", caption = "One design: the short span under a run of the wall's proposed parapet (a stand-in from its block stacks, buttresses joined to the lantern posts), the same posts on the same x" },
   { glob = "out/arch_bridge_grid_long_iso.png", caption = "Long span on the grid: block posts on the 5s from 105 to 155, lantern posts on the 0s from 110 to 160" },
   { glob = "out/arch_bridge_grid_long_stepped_iso.png", caption = "Long span, stepped deck, on the grid: rail and posts step with the deck" },
+]
+
+[[module.variants]]
+id = "wall-body"
+title = "Castle-wall body (option)"
+summary = "Derek asked whether the bridge could look more like the castle walls, with the buttress design, keeping the bridge's colours. The grid bridge with body='wall': the parapet corbelled 1 out on upside-down stone-brick stairs with the rail and posts on the corbelled line; stepped buttresses (2 steps, deepslate-brick caps) on the pier middles (115, 126, 137, 148) and under the grid posts over the abutments (105, and 120 or 160), each joined to the parapet by a full stone brick in the corbel course, so 105, 115 and the lantern post on 120 or 160 are one column with their posts; lantern posts over an arch sit on a brick in the course (no buttress through the arch); the crown keystones project into the course and carry the lantern posts on 110 and 120 of the long span; the upstream cutwaters rise to the course; a battered cobblestone plinth on the abutments level with the piers' footings. Diorite rings, keystones, deepslate springers and cutwater caps, andesite kerbs, arches, deck and length as approved; the current bridge is unchanged."
+outputs = [
+  { glob = "out/arch_bridge_wallbody_short_iso.png", caption = "Short span with the castle wall's body: buttresses on 105 (block post) and 120 (lantern post), corbelled parapet, plinth" },
+  { glob = "out/arch_bridge_wallbody_long_iso.png", caption = "Long span with the castle wall's body: pier buttresses, buttresses joined to the posts on 105 and 160, keystones carrying the lantern posts on 110 and 120" },
+  { glob = "out/arch_bridge_wallbody_front.png", caption = "Long span with the castle wall's body, front elevation with in-game X and Y" },
+  { glob = "out/arch_bridge_wallbody_vs_current.png", caption = "A run of the castle wall, the wall-body bridge and the current grid bridge on the same world x" },
 ]
 
 [[module.variants]]

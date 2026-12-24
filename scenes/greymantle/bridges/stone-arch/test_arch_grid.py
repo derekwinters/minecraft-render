@@ -325,5 +325,144 @@ class WallStandIn(unittest.TestCase):
                 self.assertEqual(name(x, walk - 1, -1), 'stone_brick_stairs', x)
 
 
+class WallBody(unittest.TestCase):
+    """body='wall' (the castle wall's body): buttresses exactly where placed and
+    joined to the parapet (and to the posts above them) by a full brick in the
+    corbel course, no buttress in an arch opening, the bridge's colours kept,
+    the rail and post stacks on the corbelled line unchanged; body='plain' is
+    the approved build (the digests above, and the grid builds' equality)."""
+
+    def cases(self):
+        for span, ops in SPANS.items():
+            for stepped in (False, True):
+                for west in (100, 0, -40, 20):
+                    yield span, ops, stepped, west
+
+    def test_bad_body(self):
+        for bad in ('Wall', 'castle', None, ''):
+            with self.assertRaises(ValueError):
+                K.build(K.short(), grid=True, body=bad)
+        for kw in (dict(grid=False), dict(grid=True, arch='round'), dict(grid=True, dry=True)):
+            with self.assertRaises(ValueError):
+                ops = K.short(kw.get('arch', 'pointed'))
+                K.build(ops, body='wall', **kw)
+
+    def test_plain_is_the_default(self):
+        self.assertEqual(K.BODY, 'plain')
+        for span, ops in SPANS.items():
+            w0, _ = K.build(ops, grid=True)
+            w1, i1 = K.build(ops, grid=True, body='plain')
+            self.assertEqual(digest(w0), digest(w1))
+            self.assertEqual(i1['buttresses'], [])
+
+    def test_buttress_positions(self):
+        """West end on 100: short span on 105 (block post) and 120 (lantern post);
+        long span on 105, 160 (abutments) and the pier middles 115, 126, 137, 148."""
+        for ops, want in ((K.short(), [(105, 'abutment'), (120, 'abutment')]),
+                          (K.long(), [(105, 'abutment'), (115, 'pier'), (126, 'pier'),
+                                      (137, 'pier'), (148, 'pier'), (160, 'abutment')])):
+            for stepped in (False, True):
+                w, info = K.build(ops, grid=True, west_x=100, body='wall', stepped=stepped)
+                self.assertEqual([(x + info['ox'], k) for x, k in info['buttresses']], want)
+
+    def test_wall_body(self):
+        for span, ops, stepped, west in self.cases():
+            with self.subTest(span=span, stepped=stepped, west=west):
+                w, info = K.build(ops, stepped=stepped, grid=True, west_x=west, body='wall')
+                self.check(w, info)
+
+    def check(self, w, info):
+        ox, xa, xb, walk = info['ox'], info['xa'], info['xb'], info['walk']
+        nm = lambda x, y, z: getattr(w.get(x + ox, y, z), 'name', None)   # noqa: E731
+        self.assertEqual(info['faces'], (-1, W))
+        piers = {(p0 + p1) // 2 for p0, p1 in info['piers']}
+        for x, kind in info['buttresses']:
+            self.assertEqual(kind == 'pier', x in piers)
+            if kind == 'abutment':                       # under a grid post over an abutment
+                self.assertTrue(x < 0 or x >= info['span'])
+                self.assertEqual((x + ox) % 5, 0)
+            top = walk[x] - 2
+            sides = ((-1, -2),) if kind == 'pier' else ((-1, -2), (W, W + 1))
+            for z1, z2 in sides:
+                self.assertIn(nm(x, top, z1), BRICKS)    # the join in the corbel course
+                y = top - 1
+                while nm(x, y, z1) in BRICKS:            # one continuous column down to its base
+                    y -= 1
+                self.assertEqual(nm(x, y, z1), 'cobblestone', (x, y, z1))
+                d = -1 - x if x < 0 else x - info['span']
+                base = (K.FOOTING_TOP - 1 if kind == 'pier'
+                        else min(K.WATER_SURFACE - 1 + d, info['walk0'] - 1))
+                self.assertEqual(y, base, (x, z1))       # pier: the footing's top; abutment: the bank
+                caps = [yy for yy in range(K.BED, top) if nm(x, yy, z2) == 'deepslate_brick_stairs']
+                self.assertEqual(len(caps), 1, (x, z2))  # the lower step's cap
+                self.assertLessEqual(caps[0], walk[x] - K.BUTTRESS_CLEAR)
+                post = (x + ox) % 5 == 0
+                if post:                                 # joined to the post above: no stair between
+                    self.assertIn(nm(x, walk[x] - 1, z1), BRICKS)
+                    self.assertIn(nm(x, G_para(info, x), z1), BRICKS)
+            if kind == 'pier':                           # upstream the cutwater rises to the course
+                for y in range(K.CUTWATER_TOP + 1, top + 1):
+                    self.assertIn(nm(x, y, W), BRICKS, (x, y))
+        # no buttress or corbel in an opening: every open cell of every arch (above the piers'
+        # footing ledge, as approved) stays air or water, 3 rows out from both faces
+        for (b0, b1), spring, prof in zip(info['bays'], info['springs'], info['profiles']):
+            for i, h in enumerate(prof):
+                x = b0 + i
+                self.assertNotIn(x, [bx for bx, _ in info['buttresses']])
+                for y in range(K.FOOTING_TOP + 1, spring + h - 1):   # above the footing ledge
+                    for z in range(-3, W + 3):
+                        self.assertIn(nm(x, y, z), (None, 'water'), (x + ox, y, z))
+            ring = [nm(x, spring + h, 0) for x, h in zip(range(b0, b1 + 1), prof)]
+            self.assertIn('polished_diorite', ring)      # the diorite ring and keystones kept
+            self.assertEqual(ring.count('chiseled_stone_bricks'), 2 - (b1 - b0 + 1) % 2)
+        # the corbel course: a stair everywhere but joins (bricks) and keystones (chiseled)
+        lit = [x for x, _, l in info['grid_posts'] if l]
+        joins = set(info['joins'])
+        self.assertTrue(set(lit) | {xa, xb} | {x for x, _ in info['buttresses']} <= joins)
+        for z, zf in ((-1, 0), (W, W - 1)):
+            for x in range(xa, xb + 1):
+                y = walk[x] - 2
+                kind = info['corbel_course'][(x, z)]
+                if nm(x, y, zf) == 'chiseled_stone_bricks':
+                    self.assertEqual((kind, nm(x, y, z)), ('keystone', 'chiseled_stone_bricks'))
+                elif x in joins:
+                    self.assertEqual(kind, 'join')
+                    self.assertIn(nm(x, y, z), BRICKS)
+                else:
+                    self.assertEqual(kind, 'stair')
+                    b = w.get(x + ox, y, z)
+                    self.assertEqual((b.name, b.props.get('half')), ('stone_brick_stairs', 'top'))
+                self.assertIn(nm(x, walk[x] - 1, z), BRICKS)   # the parapet row, 1 out
+        # rail and posts: the grid stacks, on the corbelled line; nothing left on the old face
+        for z, zold in ((-1, 0), (W, W - 1)):
+            for x in range(xa + 1, xb):
+                y, wx = G_para(info, x), x + ox
+                col = [nm(x, y + k, z) for k in range(5)]
+                if wx % 5:
+                    self.assertEqual(col[:2], ['stone_brick_wall', None])
+                elif wx % 10:
+                    self.assertIn(col[0], BRICKS)
+                    self.assertIsNone(col[1])
+                else:
+                    self.assertIn(col[0], BRICKS)
+                    self.assertEqual(col[1:], ['stone_brick_wall', 'stone_brick_wall', 'lantern', None])
+                self.assertIsNone(nm(x, max(y, walk[x]), zold))
+            for x in (xa, xb):
+                y = walk[x]
+                self.assertIn(nm(x, y, z), BRICKS)
+                self.assertEqual([nm(x, y + k, z) for k in (1, 2, 3, 4)],
+                                 ['stone_brick_wall', 'stone_brick_wall', 'lantern', None])
+        # the bridge's colours: deepslate springers and cutwater caps, andesite kerbs
+        names = {b.name for b in w.blocks.values()}
+        for n in ('deepslate_brick_stairs', 'polished_diorite_stairs', 'polished_andesite',
+                  'cobblestone_stairs'):
+            self.assertIn(n, names)
+
+
+def G_para(info, x):
+    walk = info['walk']
+    return max(walk[n] for n in (x - 1, x, x + 1) if n in walk)
+
+
 if __name__ == '__main__':
     unittest.main()
