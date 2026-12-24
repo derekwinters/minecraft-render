@@ -78,6 +78,34 @@ beside the gate court, and its gate is in that east fence. The hay door is in th
 gable and the trough is against the front curtain. Before, the range stood at the east end
 by the gate court and the paddock gate opened onto the south lane.
 
+**Wards 1 to 4 site plan (a proposal, Dec 2026):** `wards_site_plan.py` draws the
+whole compound from above (`out/wards_site_plan.png`, plus a low-detail iso) on ward 1's
+plot grid: ward 2 for logging (3 x 4 plots, west, behind ward 1's west curtain: one tree
+grove per plot and the logging hut in the centre), ward 3 (7 x 2 plots behind wards 2 and
+1: the ward keep, apothecary, watch tower and free plots) and ward 4 for farms
+(2 x 6 plots east of wards 1 and 3: the animal pens and food farm moved out of ward 1, an
+expansion pen, the apiary, the windmill and a second field). Ward 1 is drawn with the uses
+it would get once ward 4 exists (Nether portal hall in the back-west corner plot 165,-11, the tavern on the plot planned for the
+small bank, which is no longer placed (Derek: "The bank will be replaced with the tavern"),
+armory, barracks, two freed plots), outlined in yellow; the ward file is not changed. Gates between wards carry
+a lane through the wall (west, east and back seam towers, and a wall gate on seam X 2624). The top view is
+made to read on a phone: no leader lines, just each plot's chunk id drawn on it (chunk x
+over chunk z), ward names and gate codes (MG, G1 to G4) on the plan, and a legend below
+it that lists every building by chunk id, ward by ward, front row first and each row west
+to east.
+A second version, core and offshoots (`out/wards_site_plan_stagger.png`; Derek: "make each
+expansion a little offset or uniquely shaped or placed", then "Make Ward 3 a 4x4 Ward like 1.
+Basically Ward 2 and 4 are offshoots"): ward 3 is a 4 x 4 core ward directly behind ward 1
+(165..168, -10..-7, with a seam tower mid back wall as ward 1 has; its keep on
+166..167, -10..-9, so G2 is a plain wall gate at the 165 | 166 seam), ward 2 (logging) is set
+back two chunks on the west (162..164, -12..-9) and ward 4 (farms) skips row -14 on the east
+(169..170, -13..-11 plus 169..171, -10..-9), with open grass outside the walls elsewhere.
+In that version the 3 x 2 block 169..171, -10..-9 is one farm field in place of the food
+farm module (Derek: "use the whole farm plot ... at once. I have a different layout I'm
+gonna try for the crops"). Both
+plans come from one table per variant (`VARIANTS` in the scene); walls and new towers are
+derived from each variant's ward chunk sets.
+
 The tall tower house (Dec 2026, Derek: "the tower has no stairs. Add stairs that fit within
 the tall tower house as it is designed today"): the shell had 2-block floors on every storey
 but no way between them. It first got the 3 x 3 newel stair of `interiors.py`; then Derek: "I
