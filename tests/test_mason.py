@@ -300,7 +300,7 @@ class TestRevisionOneSyntax(unittest.TestCase):
 
     def test_a_missing_default_role_says_what_to_write(self):
         t = self.err('room hut: x 2..7, z 3..7\n  walls: height 2\n  window: front, at 4, y 1\n'
-                     '  shutters:\n')
+                     '  shutters: default\n')
         self.assertIn('default role "shutter" is not defined; add it under roles:', t)
 
     # B2
@@ -453,15 +453,17 @@ class TestRevisionOnePositions(unittest.TestCase):
         self.assertEqual(w.get(3, 2, 6).props, {'wall': '+z'})
         self.assertEqual(w.get(4, 2, 6).name, 'lantern')
         self.assertIsNone(w.get(5, 2, 6))
-        # outside the left wall (-x), facing it (+x), the left end is +z: x 1, z 7
-        self.assertEqual(w.get(1, 2, 7).name, 'torch')
-        self.assertEqual(w.get(1, 2, 7).props, {'wall': '+x'})
-        # inside, facing the right wall (+x), the left end is +z: along 3 is z 4
-        self.assertEqual(w.get(6, 1, 4).props, {'wall': '+y'})   # a given wall is kept
+        # outside the left wall (-x): side walls count from their front end (z 3 is
+        # along 0), so along 1 is z 4
+        self.assertEqual(w.get(1, 2, 4).name, 'torch')
+        self.assertEqual(w.get(1, 2, 4).props, {'wall': '+x'})
+        # inside the right wall (+x), also from its front end: along 3 is z 6
+        self.assertEqual(w.get(6, 1, 6).props, {'wall': '+y'})   # a given wall is kept
 
     def test_room_relative_place_errors(self):
         room = 'room hut: x 2..7, z 3..7\n  walls: height H\n'
-        self.assertIn('along 9: the inside of hut\'s back wall is 4 long',
+        self.assertIn('along 9: the inside of hut\'s back wall is along 1..4 (0 and 5 are its '
+                      'corners)',
                       self.err(room + 'place: lantern, on hut.inside.back, along 9, up 1\n'))
         self.assertIn('"along" counts along a wall',
                       self.err(room + 'place: lantern, x 3, z 4, along 1\n'))
@@ -623,6 +625,109 @@ class TestRevisionOneMeaning(unittest.TestCase):
         self.assertEqual(w.get(5, 0, 4).props, {'facing': '+z', 'half': 'top'})
         self.assertIn('takes no value', self.msg(HEAD + body.replace('facing back:',
                                                                      'facing back: x')))
+
+
+BACK = HEAD.replace('plot: 12 by 10, border 1\n', 'plot: 12 by 10, border 1\nfront: +z\n')
+ROOM2 = 'room hut: x 2..7, z 3..7\n  walls: height H\n'
+
+
+class TestReviewRoundTwo(unittest.TestCase):
+    """Review round 2: one wall-counting rule (along), `default` for statements
+    with nothing else to say, wall placement for clear and areas, `at A and B`,
+    and where a multi-cell plan label points."""
+
+    def err(self, body, head=HEAD):
+        with self.assertRaises(MasonError) as cm:
+            build(body, head)
+        return cm.exception.text()
+
+    def frames(self, r):
+        return sorted((p, b.props.get('wall')) for p, b in r.world.blocks.items()
+                      if b.name == 'lantern')
+
+    # R1: along is the same wall block inside and out
+    def test_along_is_the_same_inside_and_outside(self):
+        for head, x, zin, zout in ((HEAD, 4, 4, 2), (BACK, 5, 6, 8)):
+            r = build(ROOM2 + 'place: lantern, on hut.inside.front, along 2, up 2\n'
+                              'place: lantern, on hut.front, along 2, up 2\n', head)
+            # front -z: the front wall is z 3, its left end x 2 (along 0); front +z: the
+            # front wall is z 7 and the house's left is +x, so along 0 is x 7
+            self.assertEqual([p for p, _ in self.frames(r)], [(x, 2, zin), (x, 2, zout)]
+                             if zin < zout else [(x, 2, zout), (x, 2, zin)])
+
+    def test_side_walls_count_from_their_front_end(self):
+        r = build(ROOM2 + 'place: lantern, on hut.inside.left, along 1, up 1\n'
+                          'place: lantern, on hut.right, along 1, up 1\n')
+        self.assertEqual(self.frames(r), [((3, 1, 4), '-x'), ((8, 1, 4), '-x')])
+        r = build(ROOM2 + 'place: lantern, on hut.inside.left, along 1, up 1\n', BACK)
+        self.assertEqual(self.frames(r), [((6, 1, 6), '+x')])   # left is +x, front end z 7
+        self.assertIn('along 0: the inside of hut\'s left wall is along 1..3',
+                      self.err(ROOM2 + 'place: lantern, on hut.inside.left, along 0, up 1\n'))
+        r = build(ROOM2 + 'place: lantern, on hut.left, along 0, up 1\n')
+        self.assertEqual(self.frames(r), [((1, 1, 3), '+x')])   # outside, by the corner
+
+    def test_door_and_window_along_match_at(self):
+        cases = [(HEAD, 'door: front, along 2', 'door: front, at 4'),
+                 (HEAD, 'door: left, double, along 1', 'door: left, double, at 4'),
+                 (BACK, 'door: front, along 2', 'door: front, at 5'),
+                 (BACK, 'door: left, double, along 1', 'door: left, double, at 5'),
+                 (HEAD, 'window: right, along 1 and 3, y 1', 'window: right, at 4 and 6, y 1'),
+                 (BACK, 'window: back, along 1..2, y 1', 'window: back, at 6 and 5, y 1')]
+        for head, a, b in cases:
+            ra, rb = build(ROOM2 + '  ' + a + '\n', head), build(ROOM2 + '  ' + b + '\n', head)
+            self.assertEqual(ra.hash(), rb.hash(), a)
+        self.assertIn('along 5: hut\'s front wall is along 1..4',
+                      self.err(ROOM2 + '  door: front, along 5\n'))
+        self.assertIn('a double door takes along 4 and 5, but hut\'s front wall is along 1..4',
+                      self.err(ROOM2 + '  door: front, double, along 4\n'))
+        self.assertIn('one of "along N", "at N" or "centre"',
+                      self.err(ROOM2 + '  door: front, along 2, at 4\n'))
+
+    # R2: no empty heads
+    def test_an_empty_frame_asks_for_default(self):
+        head = HEAD.replace('  lane: gravel\n', '  lane: gravel\n  frame_post: oak_log\n'
+                                                '  frame_plate: spruce_log\n')
+        self.assertIn('"frame:" with nothing after the colon looks like a heading whose '
+                      'indented lines are missing; write "frame: default"',
+                      self.err(ROOM2 + '  frame:\n', head))
+        a = build(ROOM2 + '  frame: default\n', head)
+        b = build(ROOM2 + '  frame: posts oak_log, plate spruce_log\n', head)
+        self.assertEqual(a.hash(), b.hash())
+        self.assertEqual(a.world.get(2, 1, 3).name, 'oak_log')
+        c = build(ROOM2 + '  frame: default, plate none\n', head)
+        self.assertEqual(c.world.get(4, 4, 3).name, 'stone_bricks')   # no plate
+        self.assertIn('write "shutters: default"', self.err(ROOM2 + '  shutters:\n'))
+
+    # R3: clear / fill / areas by a wall, and at A and B
+    def test_in_the_wall_and_at_two_places(self):
+        r = build(ROOM2 + 'area hatch: in hut.front, along 1..4, up 1..2\n'
+                          'clear: at hatch\n'
+                          'place: oak_slab, half top, at hatch.bottom\n'
+                          'place: lantern, in hut.front, along 1 and 4, up 2\n'
+                          'area yard: x 2..7, z 0..2\n'
+                          'place: fence, at yard.front-left and yard.front-right, height 2\n'
+                          'label: Hatch, at hatch\n')
+        w = r.world
+        self.assertEqual([w.get(x, 1, 3).name for x in range(2, 8)],
+                         ['stone_bricks'] + ['oak_slab'] * 4 + ['stone_bricks'])
+        self.assertEqual([x for x in range(2, 8) if w.get(x, 2, 3) is None], [4, 5])
+        self.assertEqual(w.get(3, 2, 3).props, {})                 # "in": no wall property
+        self.assertEqual(sorted(p for p, b in w.blocks.items() if b.name == 'oak_fence'),
+                         [(2, 0, 0), (2, 1, 0), (7, 0, 0), (7, 1, 0)])
+        self.assertEqual(r.labels[0][1], (5.0, 2.0, 3.5))
+        self.assertIn('"in" is the wall itself',
+                      self.err(ROOM2 + 'clear: in hut.inside.front, along 1, up 1\n'))
+        self.assertIn('"along" counts along a wall',
+                      self.err(ROOM2 + 'clear: x 3, z 3, along 1\n'))
+
+    # R4: a symbol on several cells points at the middle of the box round them
+    def test_a_multi_cell_plan_label_points_at_the_middle(self):
+        r = build('room shop: x 2..6, z 3..6\n'
+                  'plan shop level 0:\n  legend:\n    #: wall\n    s: lantern\n'
+                  '  grid:\n    #####\n    #s..#\n    #..s#\n    #####\n'
+                  'label: Stools, at plan shop: s\n')
+        # s at x 3, z 5 (back row) and x 5, z 4: the box x 3..5, z 4..5, level 0
+        self.assertEqual(r.labels[0][1], (4.5, 0.5, 5.0))
 
 
 SCRIPT = '''

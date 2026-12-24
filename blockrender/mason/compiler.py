@@ -79,6 +79,10 @@ PLAN_REF = re.compile(r'^plan\s+(?P<name>.+?)(?:\s+level\s+(?P<level>\S+))?\s*:\
 # words that say y: the layer under the plot's walking level, or a room's floor layer
 GROUND_Y = -1
 LEVEL_WORDS = {'ground': 'flag', 'floor': 'flag'}
+# where a place / fill / clear line puts its cells: at named places (joined by "and"),
+# x / y / z, ground / floor, or by a room's wall (on / in, along, up)
+WHERE = {'x': 'items', 'y': 'items', 'z': 'items', 'at': 'anchors', 'on': 'text', 'in': 'text',
+         'along': 'items', 'up': 'items', **LEVEL_WORDS}
 
 
 class Space:
@@ -537,6 +541,8 @@ class Compiler:
             return [self.block(w, node) for w in words if w != 'and']
         if typ == 'anchor':
             return self.anchor(text, node)
+        if typ == 'anchors':                        # 'awning.front-left and awning.front-right'
+            return [self.anchor(t, node) for t in re.split(r'\s+and\s+', text.strip())]
         if typ == 'axislist':                       # 'x 4 and 6 and 8'
             if words[0].lower() not in ('x', 'z'):
                 raise node.error(f'{key}: start with x or z, e.g. "{key} x 4 and 6"')
@@ -698,6 +704,8 @@ class Compiler:
         """Cells from at / x / y / z (each a list of ranges; lists multiply), with
         `ground` or `floor` for y."""
         box = o.get('at')
+        if isinstance(box, list):                  # at A and B: each place's cells in turn
+            return [c for b in box for c in self.cells({**o, 'at': b}, node, default_y, room)]
         axes = {}
         ly = self.level_y(o, node, room)
         if ly is not None:
@@ -743,6 +751,10 @@ class Compiler:
         if h in allowed:
             if n.children and h != 'part':
                 raise n.error(f'"{h}" takes no indented lines below it')
+            if not n.value and h in self.defaults:
+                raise n.error(f'"{h}:" with nothing after the colon looks like a heading whose '
+                              f'indented lines are missing; write "{h}: default" for the '
+                              f'defaults, or name what you want')
             fn = getattr(self, 'st_' + h)
             if h == 'label':
                 return fn(n, room)
@@ -790,8 +802,13 @@ class Compiler:
     def declare(self, n, kind, name):
         if name in self.r.spaces:
             raise n.error(f'"{name}" is already used (line {self.r.spaces[name].node.line})')
-        o = self.opts(n.phrases(), {'x': 'span', 'z': 'span', 'y': 'span', 'at': 'anchor'}, n)
-        if 'at' in o:
+        o = self.opts(n.phrases(), {'x': 'span', 'z': 'span', 'y': 'span', 'at': 'anchor',
+                                    'on': 'text', 'in': 'text', 'along': 'items',
+                                    'up': 'items'}, n)
+        if 'on' in o or 'in' in o:
+            xs, ys, zs = zip(*self.wall_cells(o, n)[0])
+            box = Box(min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
+        elif 'at' in o:
             b = o['at']
             r = {a: o.get(a, (getattr(b, a + '0'), getattr(b, a + '1'))) for a in 'xyz'}
             box = Box(*r['x'], *r['y'], *r['z'])
@@ -820,61 +837,95 @@ class Compiler:
         if not ph:
             raise n.error('place: what? e.g. "place: lantern, x 3, z 4"')
         kind = ph[0]
-        o = self.opts(ph[1:], {'x': 'items', 'y': 'items', 'z': 'items', 'at': 'anchor',
-                               'only on': 'block', 'only empty': 'flag', 'height': 'int',
-                               'on': 'text', 'along': 'items', 'up': 'items',
-                               **LEVEL_WORDS}, n, props=True)
-        if 'on' in o:
-            cells, wall = self.wall_cells(o, n)
-            if 'wall' not in o['_props'] and 'facing' not in o['_props']:
-                o['_props']['wall'] = wall
-        else:
-            for k in ('along', 'up'):
-                if k in o:
-                    raise n.error(f'"{k}" counts along a wall: add "on <room>.inside.<side>" '
-                                  f'(or "on <room>.<side>" for the outside)')
-            cells = self.cells(o, n, room=room)
+        o = self.opts(ph[1:], {**WHERE, 'only on': 'block', 'only empty': 'flag',
+                               'height': 'int'}, n, props=True)
+        cells, wall = self.where_cells(o, n, room)
+        if wall and 'wall' not in o['_props'] and 'facing' not in o['_props']:
+            o['_props']['wall'] = wall
         self.place_kind(kind, o['_props'], cells, n, o)
 
+    def where_cells(self, o, n, room):
+        """Cells from a place/fill/clear line: on / in a wall, or at / x / y / z.
+        Returns (cells, the wall property for `on`, else None)."""
+        if 'on' in o or 'in' in o:
+            return self.wall_cells(o, n)
+        for k in ('along', 'up'):
+            if k in o:
+                raise n.error(f'"{k}" counts along a wall: add "on <room>.inside.<side>" '
+                              f'(inside), "on <room>.<side>" (outside) or "in <room>.<side>" '
+                              f'(in the wall itself)')
+        return self.cells(o, n, room=room), None
+
+    def wall_columns(self, sp, d):
+        """The (x, z) columns of room sp's wall on side d, corner to corner, in
+        counting order. One rule, the same inside and outside: the front and back
+        walls count from their LEFT end (the house's left, as seen from outside
+        facing its front), the left and right walls from their FRONT end. Index 0
+        is the corner, 1 the first block past it."""
+        f = self.frame
+        key = VEC[f.right] if d in (f.front, OPP[f.front]) else VEC[OPP[f.front]]
+        return sorted({(x, z) for x, _, z in sp.box.face(d).cells()},
+                      key=lambda c: c[0] * key[0] + c[1] * key[1])
+
+    def along(self, sp, d, a, n, lo=1, what='in'):
+        """Wall column `along a` of room sp's d wall, checked against lo..len-1-lo."""
+        cols = self.wall_columns(sp, d)
+        hi = len(cols) - 1 - (1 if lo else 0)
+        if not lo <= a <= hi:
+            side = {'inside': 'the inside of ', 'outside': 'the outside of '}.get(what, '')
+            corner = f' (0 and {len(cols) - 1} are its corners)' if lo else ''
+            raise n.error(f'along {a}: {side}{sp.name}\'s {self.frame.name(d)} wall is along '
+                          f'{lo}..{hi}{corner}')
+        return cols[a]
+
     def wall_cells(self, o, n):
-        """`on hut.inside.left, along 1..2, up 2`: cells against a room's wall.
-        Inside (`hut.inside.left`) the cells are the row just inside that wall;
-        outside (`hut.left`) the row just outside it. `along` counts them from 1
-        at the wall's left end, as seen standing in front of the wall facing it;
-        `up` counts from the room's walking level. Returns (cells, the direction
-        of the wall from the cells: the block's `wall` property)."""
+        """`on hut.inside.left, along 1..2, up 2`: cells by a room's wall.
+        `on <room>.inside.<side>` is the row just inside that wall, `on
+        <room>.<side>` the row just outside it, `in <room>.<side>` the wall
+        itself. `along` counts the wall's blocks from 0 at a corner (see
+        wall_columns: front and back walls from the left, sides from the front),
+        so along N is the same wall block inside and out; `up` counts from the
+        room's walking level. Returns (cells, the direction of the wall from the
+        cells for `on`, the block's `wall` property; None for `in`)."""
         bad = [k for k in ('x', 'y', 'z', 'at', 'ground', 'floor') if o.get(k)]
+        if 'on' in o and 'in' in o:
+            bad.append('both on and in')
+        key = 'on' if 'on' in o else 'in'
         if bad:
-            raise n.error(f'"on" places against a wall; give along and up, not {", ".join(bad)}')
-        text = o['on'].strip()
+            raise n.error(f'"{key}" places by a wall; give along and up, not {", ".join(bad)}')
+        text = o[key].strip()
         segs = [t.strip() for t in text.split('.')]
         sp = self.r.spaces.get(segs[0])
         if sp is None or sp.kind != 'room':
-            raise self.needs(n, f'on {text}: "{segs[0]}" is not a room{suggest(segs[0], self.r.spaces)};'
-                          f' write "on <room>.inside.<side>" or "on <room>.<side>"', segs[0])
+            raise self.needs(n, f'{key} {text}: "{segs[0]}" is not a room'
+                                f'{suggest(segs[0], self.r.spaces)}; write "on <room>.inside.<side>",'
+                                f' "on <room>.<side>" or "in <room>.<side>"', segs[0])
         rest = [t.lower() for t in segs[1:]]
         inside = rest[:1] == ['inside']
+        if key == 'in' and inside:
+            raise n.error(f'in {text}: "in" is the wall itself; for the row inside the room '
+                          f'write "on {text}"')
         if len(rest) != (2 if inside else 1):
-            raise n.error(f'on {text}: name one wall, e.g. "on {sp.name}.inside.back" (inside) '
-                          f'or "on {sp.name}.back" (outside)')
+            raise n.error(f'{key} {text}: name one wall, e.g. "on {sp.name}.inside.back" '
+                          f'(inside), "on {sp.name}.back" (outside) or "in {sp.name}.back" '
+                          f'(in the wall)')
         d = self.frame.dir(rest[-1], n, flat=True)
-        if inside:
-            slab, look, wall = sp.box.inset(1).face(d), d, d
-        else:
-            slab, look, wall = sp.box.face(d).shift(d, 1), OPP[d], OPP[d]
-        rx, rz = VEC[right_of(look)]
-        line = sorted({(x, z) for x, _, z in slab.cells()}, key=lambda c: c[0] * rx + c[1] * rz)
         if 'along' not in o or 'up' not in o:
-            raise n.error(f'on {text}: give "along N" (1 is the wall\'s left end, as seen facing '
-                          f'it) and "up N" (above the walking level)')
+            raise n.error(f'{key} {text}: give "along N" (counted from a corner, 0: front and '
+                          f'back walls from the left end, side walls from the front end) and '
+                          f'"up N" (above the walking level)')
+        if inside:
+            shift, wall, lo, what = OPP[d], d, 1, 'inside'
+        elif key == 'on':
+            shift, wall, lo, what = d, OPP[d], 0, 'outside'
+        else:
+            shift, wall, lo, what = None, None, 0, 'in'
         cells = []
-        for lo, hi in o['along']:
-            for a in range(min(lo, hi), max(lo, hi) + 1):
-                if not 1 <= a <= len(line):
-                    raise n.error(f'along {a}: the {"inside" if inside else "outside"} of '
-                                  f'{sp.name}\'s {rest[-1]} wall is {len(line)} long '
-                                  f'(along 1..{len(line)})')
-                x, z = line[a - 1]
+        for a0, a1 in o['along']:
+            for a in range(min(a0, a1), max(a0, a1) + 1):
+                x, z = self.along(sp, d, a, n, lo, what)
+                if shift:
+                    x, z = x + VEC[shift][0], z + VEC[shift][1]
                 for ulo, uhi in o['up']:
                     for u in range(min(ulo, uhi), max(ulo, uhi) + 1):
                         cells.append((x, sp.box.y0 + u, z))
@@ -920,9 +971,8 @@ class Compiler:
                 self.put(*p, b, props)
 
     def st_clear(self, n, room):
-        o = self.opts(n.phrases(), {'x': 'items', 'y': 'items', 'z': 'items', 'at': 'anchor',
-                                    **LEVEL_WORDS}, n)
-        for p in self.cells(o, n, room=room):
+        o = self.opts(n.phrases(), WHERE, n)
+        for p in self.where_cells(o, n, room)[0]:
             self.r.world.blocks.pop(p, None)
 
     def st_ground(self, n, room):
@@ -1130,6 +1180,8 @@ class Compiler:
         stmt = n.head
         d = self.defaults.get(stmt, {})
         ph = n.phrases()
+        if ph and [str(w).lower() for w in ph[0]] == ['default']:
+            ph = ph[1:]                            # "default": the defaults for what is left out
         block = None
         keys = [k.split() for k in schema]
         if first and ph and not any([w.lower() for w in ph[0][:len(k)]] == k for k in keys):
@@ -1297,18 +1349,28 @@ class Compiler:
         sp = self._room(n, room)
         ph = n.phrases()
         d, face = self._face(sp, ph[0][0], n)
-        o = self.opts(ph[1:], {'at': 'int', 'centre': 'flag', 'double': 'flag',
+        o = self.opts(ph[1:], {'at': 'int', 'along': 'int', 'centre': 'flag', 'double': 'flag',
                                'hinge': ('left', 'right'), 'lintel': 'block',
                                'torches both sides': 'flag', 'material': 'block', 'y': 'int'}, n)
         wide = 2 if o.get('double') else 1
         along_x = d in ('+z', '-z')
         lo, hi = (face.x0, face.x1) if along_x else (face.z0, face.z1)
-        if 'at' in o:
+        if sum(k in o for k in ('at', 'along', 'centre')) > 1:
+            raise n.error('door: one of "along N", "at N" or "centre"')
+        if 'along' in o:                           # the door's first block, counted from a corner
+            last = len(self.wall_columns(sp, d)) - 2
+            if wide == 2 and o['along'] == last:
+                raise n.error(f'door: double, along {last}: a double door takes along {last} and '
+                              f'{last + 1}, but {sp.name}\'s {ph[0][0]} wall is along 1..{last} '
+                              f'(0 and {last + 1} are its corners)')
+            ends = [self.along(sp, d, a, n) for a in (o['along'], o['along'] + wide - 1)]
+            at = min(c[0] if along_x else c[1] for c in ends)
+        elif 'at' in o:
             at = o['at']
         elif o.get('centre'):
             at = (lo + hi + 1 - wide) // 2
         else:
-            raise n.error('door: say where along the wall: "at N" or "centre"')
+            raise n.error('door: say where along the wall: "along N", "at N" or "centre"')
         if at <= lo or at + wide - 1 >= hi:
             raise n.error(f'door at {at}: must be inside the wall ({lo + 1}..{hi - 1}), '
                           f'not on a corner')
@@ -1338,12 +1400,17 @@ class Compiler:
         sp = self._room(n, room)
         ph = n.phrases()
         d, face = self._face(sp, ph[0][0], n)
-        o = self.opts(ph[1:], {'at': 'list', 'y': 'span', 'glass': 'block'}, n)
+        o = self.opts(ph[1:], {'at': 'list', 'along': 'list', 'y': 'span', 'glass': 'block'}, n)
+        along_x = d in ('+z', '-z')
+        if 'along' in o:
+            if 'at' in o:
+                raise n.error('window: "along" or "at", not both')
+            o['at'] = [c[0] if along_x else c[1]
+                       for c in (self.along(sp, d, a, n) for a in o['along'])]
         for k in ('at', 'y'):
             if k not in o:
-                raise n.error(f'window: needs "{k}"')
+                raise n.error(f'window: needs "{k}"' + (' (or "along")' if k == 'at' else ''))
         g = o.get('glass') or self.block('glass', n)
-        along_x = d in ('+z', '-z')
         cells = []
         for a in o['at']:
             for y in range(o['y'][0], o['y'][1] + 1):
