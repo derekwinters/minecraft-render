@@ -58,7 +58,7 @@ room hut: x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
   walls: height WALL_TOP
   roof: gable, ridge along x
   door: front, at FRONT_DOOR_X, lintel feature, torches both sides
-  door: east, double, at LOADING_DOOR_Z, lintel feature, torches both sides
+  door: left, double, at LOADING_DOOR_Z, lintel feature, torches both sides
   window: front, at FRONT_WINDOW_A and FRONT_WINDOW_B, y WINDOW_LOW..WINDOW_HIGH
   beams: at x BEAM_A and BEAM_B and BEAM_C, hanging lanterns
 ```
@@ -84,7 +84,7 @@ plan cart bay level 1:
 And for the odd block, a **single placement**:
 
 ```
-place: item_frame, wall east, item saw, x SAW_X, y 2, z 3 and 4
+place: item_frame, item saw, on hut.inside.left, along SAW_ALONG..SAW_ALONG + 1, up FRAME_UP
 ```
 
 ### 2. Roles, not blocks
@@ -97,15 +97,26 @@ what make one file restyle.
 ### 3. Named places and anchors
 
 Rooms and areas have names, and their parts have names:
-`hut.front.centre + up 1`, `plot.usable.front`, `front door`. Doors and
-windows are placed *along a wall* (`at 6` or `centre`), so moving the wall
-moves them.
+`hut.inside.back + up 2`, `plot.usable.front`, `hut.roof`, `front door`.
+Doors and windows are placed *along a wall* (`at 6` or `centre`), and so is
+wall furniture (`on hut.inside.left, along 6..7, up 2`), so moving the wall
+moves them. Labels point at names too, including a plan's symbol:
+
+```
+views: hero = iso front-left, rear = iso back-right, ground plan = plan level 0, ...
+label: Front door, at front door, side left, on hero and front
+label: Iron door from the stair foot, at plan storage cellar: D, side left, on cellar plan
+```
+
+Directions are said as you see them standing outside, facing the front:
+`front`, `back`, `left`, `right`; compass words are an alias. Every picture
+draws a front arrow so it can be checked against the file.
 
 ### 4. Every number in `dimensions`, with its source
 
 ```
 dimensions:
-  HUT_X1: 10, proposal: hut 9 wide; x 11..13 is the log yard
+  HUT_X1: 10, proposal: hut 9 wide; the log yard is on its left
   RIDGE_Y: WALL_TOP + 1 + HUT_DEPTH / 2, derived
 ```
 
@@ -127,7 +138,7 @@ debugger: a line with nothing standing is wrong or redundant.
   pad are both grass), in the Python form too;
 - the style's weathering does nothing to the logging hut (its walls are
   birch planks, so there is no stone brick above ground to weather);
-- the Python form draws a lean-to post at the yard's south end that the hand
+- the Python form draws a lean-to post at the yard's front end that the hand
   cart then covers completely; the Mason file leaves it out and still
   matches.
 
@@ -219,10 +230,11 @@ and needed no Python. On its page: four views and the variant.
 
 Honest notes from writing both files:
 
-- **Coordinates still show up.** Plans and anchors remove most of them, but
-  furniture on a wall (item frames at y 2 and 3) and the hand cart's levels
-  still use `x`/`y`/`z`. Room-relative coordinates (`at hut.inside, from
-  left 2`) would help.
+- **Coordinates still show up, less.** Plans, anchors, wall placement
+  (`on hut.inside.left, along 6..7, up 2`) and named label targets removed
+  most of them. What is left: free-standing blocks outside a room (the
+  hearth stack, the lean-to post) and a few labels that point at a spot no
+  name covers (`check` warns about a label at bare numbers).
 - **Commas in labels** need quotes, because commas separate phrases: the
   first draft had to write "hay bales barrels and water"; now label text may
   be quoted (`label: "Goods: hay bales, barrels and water", ...`).
@@ -231,10 +243,12 @@ Honest notes from writing both files:
   correct (it is what you see standing at the door) but converting existing
   coordinates into a grid by hand is error-prone; the logging hut's grids were
   generated from the Python build and checked by the identity script.
-- **Compass words and left/right disagree on renders.** Mason's compass
+- **Compass words and left/right disagreed on renders.** Mason's compass
   follows Minecraft (north -z means east is +x), while left/right follow the
-  repo's drawing frame, which is a mirror of the world. Both are right, but
-  a picture can show "east" on the viewer's left.
+  repo's drawing frame, which is a mirror of the world, so a picture can
+  show "east" on the viewer's left. Now front/back/left/right are the house
+  words, compass words are only an alias, and every picture draws a front
+  arrow (and the compass rose when there is a compass line) to check it by.
 - **Order is power and a trap.** In the first market stall draft,
   weathering ran before `shutters:`, a cracked brick beside a window no longer
   counted as plain wall, and that shutter quietly disappeared (the variant
@@ -278,9 +292,12 @@ Honest notes from writing both files:
 3. **How much belongs in parts?** The line between a primitive and a part
    decides how much a non-programmer can change. A rule of thumb: if two
    buildings would write it the same way, make it a primitive.
-4. **Relative or absolute positions inside rooms?** The prototype is
-   absolute (plot coordinates) everywhere, which made the identity port
-   easy; new builds may prefer room-relative.
+4. **Relative or absolute positions inside rooms?** Partly answered: wall
+   furniture is room-relative (`on hut.inside.left, along N, up N`) and
+   labels point at names and plan symbols. Free-standing placements inside
+   a room (a block at a spot in the middle of the floor) are still plot
+   coordinates or plan cells; a room-relative `at hut.inside, from left 2,
+   from back 3` is the open part.
 
 ## Roadmap
 

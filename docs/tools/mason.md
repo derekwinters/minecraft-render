@@ -48,14 +48,14 @@ room hut: x 2..10, z 2..10
 - **Indent** with spaces, never tabs. Lines at the same depth must line up.
 - A value is a list of **phrases** separated by commas. The first phrase
   usually says *what* (a block, a role, a kind of roof, a wall). Every other
-  phrase is a word and its value: `height 5`, `ridge along x`, `facing north`.
+  phrase is a word and its value: `height 5`, `ridge along x`, `facing front`.
   Some words take no value: `double`, `spacers`.
 - **Quotes**: label text may be put in double quotes, so that it can hold
   commas: `label: "Goods: hay, barrels and water", at forecourt`. Quotes are
   only for label text.
 - Only letters, digits, spaces and `. , : ; + - * / = ' ? ! "` are allowed
-  on a line. Grid rows, legend keys and quoted label text may use any
-  character.
+  on a line. Grid rows, legend keys, quoted label text and a label's plan
+  symbol (`at plan cellar: |`) may use any character.
 
 ### Numbers
 
@@ -91,8 +91,8 @@ on hut:
 ```
 
 `floor` outside a room is an error, and so is giving `y` with either word.
-Note the anchor `hut.floor` (see *Anchors*) is the walking row *on* the
-floor, y 0, not the floor layer.
+The anchor `hut.floor` (see *Anchors*) means the same layer, inside the
+walls; the walking row on top of it is `hut.bottom`.
 
 ### Mistakes
 
@@ -106,6 +106,11 @@ scenes/greymantle/market_stall.mason:40: unknown word "overhung" in "overhung 1"
 
 Unknown words, blocks, roles, places, dimensions, view names and grid
 characters are all errors. Nothing is silently ignored.
+
+`check` also prints **warnings**, which never stop the build. Today there
+is one: a label given with bare numbers (`label: Tool chest, x 2, z 10`),
+because it drifts when a dimension changes; point it at a name instead
+(see *`label:`*).
 
 ## The one rule: top to bottom
 
@@ -130,27 +135,46 @@ These lines describe the whole file. Put them at the top.
 | `colourway:` | `colourway: light` | The style's accent colourway (greymantle: `light`, `dark`). |
 | `plot:` | `plot: 16 by 16, border 2` | The plot: x 0..15, z 0..15. `border` is the lane width round the usable area. Defines the place `plot`. |
 | `front:` | `front: +z` | Which side is the front. Default `-z` (the repo's convention). |
-| `compass:` | `compass: north -z` | Which way north points. Then `north`, `east`, `south`, `west` can be used. |
+| `compass:` | `compass: north -z` | Which way north points. Then `north`, `east`, `south`, `west` may be used as aliases, and the pictures draw a compass rose. |
 | `seed:` | `seed: market-stall` | The weathering's hash. Default: the style's own (greymantle: `kit`). |
 | `dimensions:` | see below | Every number with a name and a source. |
 | `roles:` | see below | This build's own blocks for roles. |
-| `views:` | `views: iso front-left, plan level 0` | The pictures `render` makes. |
+| `views:` | `views: hero = iso front-left, plan level 0` | The pictures `render` makes, optionally named (see *Views*). |
 | `variant NAME:` | see below | A named material alternative. |
 
 ### Directions
 
+```
+                     back
+           +-----------------------+
+           |                       |
+     left  |   the build, seen     |  right
+           |   from above          |
+           |                       |
+           +-----------------------+
+                     front
+                       ^
+                       |
+          you, outside, facing the front
+```
+
+Directions are said from where **you stand: outside the build, facing its
+front**. `left` and `right` are your left and right, `back` is the far
+side. Every plan grid and every plan picture is drawn this way round (front
+at the bottom), and every picture has a small **front arrow** in its top
+right corner that points the way the front faces, so you can check a picture
+against the file. Write these words; they are the house vocabulary.
+
 | Word | Meaning |
 |---|---|
-| `front`, `back` | the front side and the side opposite it |
-| `left`, `right` | as seen by someone standing at the front, looking in |
-| `north`, `east`, `south`, `west` | after a `compass:` line, as in Minecraft (north `-z` means east is `+x`) |
+| `front`, `back`, `left`, `right` | as in the diagram |
 | `up`, `down` | y |
+| `north`, `east`, `south`, `west` | aliases, after a `compass:` line (then the pictures also draw a compass rose) |
 | `+x`, `-x`, `+z`, `-z` | the raw axes |
 
-With the default front (`-z`), left is `-x` and right is `+x`. With
-`front: +z`, left is `+x` and right is `-x`. Renders draw the repo's frame,
-which is a mirror image of the Minecraft world, so on a picture the compass
-words and left/right can look swapped; the blocks are right.
+The `front:` line says which axis the front faces: with the default `-z`,
+left is `-x` and right is `+x`; with `front: +z` (the logging hut), left is
+`+x` and right is `-x`.
 
 ### `dimensions:`
 
@@ -250,12 +274,23 @@ with ` + ` (spaces round the plus):
 |---|---|
 | `hut` | the whole box (a room's y runs from 0 to its wall top) |
 | `hut.inside` | the box 1 in from each wall |
-| `hut.front`, `.back`, `.left`, `.right`, `.east`, ... | the 1-thick slab on that side |
+| `hut.front`, `.back`, `.left`, `.right` | the 1-thick slab on that side (compass words too, after a `compass:` line) |
 | `hut.front-left` | a corner column |
-| `hut.top`, `hut.bottom`, `hut.floor` | the top row, the bottom row, the walking row |
+| `hut.top`, `hut.bottom` | the top row; the bottom row (for a room, the walking row, y 0) |
+| `hut.floor` | a room's floor layer inside its walls: the row its `floor:` line lays (y -1, or one under `top N`), the same as the word `floor` |
+| `hut.roof` | the box round the blocks the place's `roof:` line laid (`log yard.roof.back`: its back slab) |
 | `hut.centre` | the middle column, on the floor row (rounding down) |
 | `plot.usable` | the plot inside its border |
 | `hut.inside.back + up 2` | moved 2 up |
+| `front door`, `left door` | the room's door on that wall, both halves (the room the line is under, or the one room that has such a door) |
+| `back window` | every window cell on that wall |
+| `plan shop: s` | the cells the plan of `shop` drew with `s`; `plan cart bay level 1: l` picks one level of several. A part's plan counts too (`plan storage cellar: D`) |
+
+The anchors that name doors, windows, roofs and plan symbols look at what
+the lines above have built, so they must come after those lines (labels
+usually go at the end anyway). A plan symbol may be any character but `#`
+and `,` (`#` starts a comment), and it must be drawn in that plan: `at plan
+shop: q` with no `q` in the grid is an error that lists the symbols it has.
 
 Anywhere `at` is allowed, `x`, `y` and `z` can narrow it:
 `place: lantern, at hut.inside.back, x 4, y 3`.
@@ -275,7 +310,7 @@ border. `y N` moves it.
 
 ```
 place: lantern, x 3, y 4, z 6, hanging
-place: item_frame, wall east, item saw, x 9, y 2, z 3 and 4
+place: item_frame, item saw, on hut.inside.left, along 6..7, up 2
 fill: worn_ground, at log yard, ground
 place: timber_planks, x 2..9, z 1, only on grass_block
 ```
@@ -286,7 +321,7 @@ defaults to 0, or `ground` / `floor` for y) and any **block properties**:
 
 | Property | Values |
 |---|---|
-| `facing`, `wall` | a direction (`facing north`, `wall east`, `facing up`) |
+| `facing`, `wall` | a direction (`facing front`, `wall left`, `facing up`) |
 | `axis` | `x`, `y`, `z` |
 | `half` | `bottom`, `top`, `lower`, `upper` |
 | `hinge` | `left`, `right` |
@@ -297,6 +332,35 @@ defaults to 0, or `ground` / `floor` for y) and any **block properties**:
 
 Extra words: `height N` (a column N blocks tall from each cell), `only on
 <block>` (only replace that block), `only empty` (only fill empty cells).
+
+**Against a wall.** Wall furniture (item frames, torches, signs, lanterns)
+can be placed by the room instead of by plot coordinates:
+
+```
+place: item_frame, item saw, on hut.inside.left, along 6..7, up 2
+place: torch, on hut.front, along 2, up 2
+```
+
+- `on <room>.inside.<side>`: the row of cells just inside that wall;
+  `on <room>.<side>`: the row just outside it.
+- `along N`: counted from 1 at the wall's **left end, as seen standing in
+  front of the wall and facing it** (from inside the room for `.inside.`,
+  from outside otherwise). `along 1..3` is three cells.
+- `up N`: rows above the room's walking level (`up 2` is y 2 in a room on
+  the ground).
+- The block's `wall` property is set to that wall (the frame hangs on it),
+  unless the line gives `wall` or `facing` itself.
+
+```
+   inside the hut, facing its left wall:
+
+          +---+---+---+---+---+---+---+
+   wall:  |   |   |   |   |   | S | S |     S = the saws: along 6..7
+          +---+---+---+---+---+---+---+
+   along:   1   2   3   4   5   6   7
+```
+
+A wrong `along` is an error that says how long that wall is.
 
 ### Pseudo-blocks
 
@@ -337,7 +401,7 @@ These go indented under a room (or `on <room>:`).
 | `pots:` | `pots: beside front door` or `pots: red_tulip, beside front door` | A flower pot each side of a door, outside, where the cell is empty and has ground under it. |
 | `path:` | `path: from front door, to plot.usable.front, over paving` | A 1-wide path (role `path` unless named first) from a door straight out to the far side of a place, on the ground row, only over `over` blocks with nothing standing on them. |
 
-Name a door by its wall: `front door`, `east door`. The room must have
+Name a door by its wall: `front door`, `left door`. The room must have
 exactly one door on that wall. The roles each line uses when it does not
 name one are in *Default roles*.
 
@@ -347,7 +411,7 @@ name one are in *Default roles*.
 |---|---|---|
 | `gable` | `roof: gable, ridge along x` | Two slopes of stairs up to a ridge, starting just above the wall top. An odd width has a ridge row of `cap` blocks; an even width meets in two stairs. The gable ends are filled with the walls' block (`gable ends <block>`, or `gable ends none`). |
 | `hip` | `roof: hip, overhang 1` | Rings of stairs stepping in on all four sides, capped on top. |
-| `lean-to` | `roof: lean-to, falls east, top 5` | One slope over a place, high at `top` and one lower per row toward `falls`. |
+| `lean-to` | `roof: lean-to, falls left, top 5` | One slope over a place, high at `top` and one lower per row toward `falls`. |
 | `flat` | `roof: flat` | One row of `cap` over the place. |
 
 Every roof takes `stairs <block>` (default role `roof_stairs`), `cap
@@ -451,21 +515,38 @@ Because it runs where it is written, put it after anything that looks at
 ### `label:`
 
 ```
-label: Front door, at hut.front.centre + up 1, side left, on iso front-left and front
-label: "Goods: hay, barrels and water", x 4..5, z BORDER, side left
+label: Front door, at front door, side left, on hero and front
+label: "Goods: hay, barrels and water", at plan forecourt: h, side left
+label: Stool, at plan shop: s, side right, on plan level 0
+label: Hip roof, at shop.roof, side right
 ```
 
 A label on the pictures: the text (in double quotes when it has a comma;
 an unquoted label with a comma is an error that suggests the quotes), where
-it points (`at` or
-`x`/`y`/`z`, with `ground` or `floor` for y; it points at the middle of that box), `side left/right` (which
-column; plans and cutaways place it by position), and `on` the views it
-belongs to (default: every view). A view named in `on` that is not on the
-`views:` line is an error.
+it points, `side left/right` (which column; plans and cutaways place it by
+position), and `on` the views it belongs to, by name or written out
+(default: every view). A view in `on` that is not on the `views:` line is an
+error.
+
+Point labels at **names** (`at` and any anchor: a place, `hut.roof`,
+`front door`, `plan shop: s`); the label then follows the build when a
+dimension changes. `x`/`y`/`z` (with `ground` or `floor` for y) still work,
+with dimensions; a label given with bare numbers is allowed but `check`
+warns about it. A label points at the middle of its box.
 
 ## Views
 
-`views:` lists the pictures, separated by commas:
+`views:` lists the pictures, separated by commas. A picture may be given a
+short name, `name = view`, so labels can say `on hero` instead of repeating
+`iso front-left yaw 30`:
+
+```
+views: hero = iso front-left yaw 30, rear = iso back-right, plan level 0, front
+```
+
+Names are one or more words that do not start with a view word (`plan`,
+`iso`, ...); unnamed views stay as they are. A name does not change the
+file name.
 
 | View | Picture | File |
 |---|---|---|
@@ -476,7 +557,9 @@ belongs to (default: every view). A view named in `on` that is not on the
 | `section x 5` | an elevation from the low side with x below 5 cut away (also `section z N`) | `<name>_section_x5.png` |
 
 Every picture's footer names the file, the block count and the start of the
-block fingerprint.
+block fingerprint. Every picture has a front arrow in its top right corner
+(on an elevation, where the front faces you or away, it says so), and a
+compass rose beside it when the file has a `compass:` line.
 
 ## Determinism
 

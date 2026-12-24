@@ -90,6 +90,7 @@ from blockrender import World, render, iso, ortho, L, Style
 | `ruler=True`, `grid=True` | block rulers and a faint grid (ortho views); `ruler_vfmt=lambda y: ...` relabels the vertical ruler, for example with in-game Y |
 | `clip={'x': (4, None), 'y': (None, 11)}` | cutaway: keep only blocks in these inclusive ranges |
 | `compass={'+x': 'E', '-z': 'N'}` | a small direction rose |
+| `front='-z'` | a small arrow captioned "front", left of the rose, pointing the way the build's front faces on the picture (on an elevation: "front faces you" / "front faces away") |
 | `guides=[((x, y, z), (x, y, z)), ...]` | dashed lines between world points, for example chunk or plot edges |
 | `min_long_side=1800` / `scale=` | the canvas auto-fits; the long side is about `min_long_side` px unless `scale` fixes pixels per block |
 | `style=Style(...)` | glow strength, edge ambient occlusion (`ao`, off by default), sky light (`sky`, off by default; below), outline darkness, margins, label font size |
