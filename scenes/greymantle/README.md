@@ -91,7 +91,8 @@ to east.
 A second version, core and offshoots (`out/wards_site_plan_stagger.png`; Derek: "make each
 expansion a little offset or uniquely shaped or placed", then "Make Ward 3 a 4x4 Ward like 1.
 Basically Ward 2 and 4 are offshoots"): ward 3 is a 4 x 4 core ward directly behind ward 1
-(165..168, -10..-7, with a seam tower mid back wall as ward 1 has), ward 2 (logging) is set
+(165..168, -10..-7, with a seam tower mid back wall as ward 1 has; its keep on
+166..167, -10..-9, so G2 is a plain wall gate at the 165 | 166 seam), ward 2 (logging) is set
 back two chunks on the west (162..164, -12..-9) and ward 4 (farms) skips row -14 on the east
 (169..170, -13..-11 plus 169..171, -10..-9), with open grass outside the walls elsewhere.
 In that version the 3 x 2 block 169..171, -10..-9 is one farm field in place of the food

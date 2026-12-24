@@ -23,7 +23,8 @@ text): 'rect', the clean-rectangle plan above (out/wards_site_plan.png, plus the
 'stagger' (out/wards_site_plan_stagger.png, top view only), core and offshoots, at Derek's
 requests "make each expansion a little offset or uniquely shaped or placed" and "Make Ward 3
 a 4x4 Ward like 1. Basically Ward 2 and 4 are offshoots": ward 3 is a 4 x 4 core ward behind
-ward 1 (165..168, -10..-7), ward 2 is set back two chunks on the west (162..164, -12..-9) and
+ward 1 (165..168, -10..-7; its keep on 166..167, -10..-9, at Derek's "Move tall tower to
+166,167 instead of 165,166", so G2 is a plain wall gate at the 165 | 166 seam), ward 2 is set back two chunks on the west (162..164, -12..-9) and
 ward 4 skips row -14 on the east (169..170, -13..-11 plus 169..171, -10..-9, that last
 3 x 2 block one farm field, Derek's own crop layout, in place of ward 1's food farm); the other
 chunks of the bounding box are open grass outside the walls. Ward 3's outer back wall gets a
@@ -73,6 +74,7 @@ JUNCTION_T = 6            # simple square towers where an inner wall meets the o
 # ---------------------------------------------------------------- gates (both variants)
 GATE_SIDE_Z = -192        # seam of ward 1's west and east seam towers (USER: ward file, seam 2)
 GATE_BACK_X = 2672        # seam of ward 1's back seam tower (USER: ward file, seam 2)
+GATE_W3_X = 2656          # 'stagger' G2: seam between chunks 165 and 166 (ESTIMATE: this plan)
 GATE_PASS = 2             # passage width through a converted seam tower (mini gate form A)
 GATE_WALL = 4             # passage width of a plain wall gate (mini gate form B2)
 
@@ -214,7 +216,9 @@ VARIANTS = {
             WARD1,
             # core ward, 4 x 4 like ward 1, directly behind it: chunks 165..168, -10..-7
             dict(ward=3, x0=2640, z0=-160, cols=4, rows=4, rest=('Free plot', 'gravel'),
-                 uses=[('Ward keep', 'deepslate_bricks', [(0, 0), (1, 0), (0, 1), (1, 1)], ''),
+                 # keep on 166..167, -10..-9 (USER, Dec 2026: "Move tall tower to 166,167 instead
+                 # of 165,166"); 165,-10 and 165,-9 are free
+                 uses=[('Ward keep', 'deepslate_bricks', [(1, 0), (2, 0), (1, 1), (2, 1)], ''),
                        ('Apothecary', 'light_blue_terracotta', [(3, 0)], ''),
                        ('Watch tower', 'cobblestone', [(0, 3)], '')]),   # back-west corner, 165,-7
             # logging offshoot, west: chunks 162..164, -12..-9; logging hut on 163,-11
@@ -236,7 +240,10 @@ VARIANTS = {
             'main': ('MG', 'Main gate (north)', None),
             # between ward 1 plots (0,2) (freed) and (0,3) (Nether portal hall)
             'w1w2': ('G1', 'Ward 1 – ward 2', ('wall', 'x', 2640, -176)),
-            'w1w3': ('G2', 'Ward 1 – ward 3', ('tower', 'seam_back', 'x', GATE_BACK_X)),
+            # plain wall gate on the -160 wall at the 165 | 166 seam: the lane between the Nether
+            # portal hall and the armory, into the lane between 165 and the keep (ward 1's back
+            # seam tower, X 2672, would open into the keep, so it stays whole)
+            'w1w3': ('G2', 'Ward 1 – ward 3', ('wall', 'z', -160, GATE_W3_X)),
             'w1w4': ('G3', 'Ward 1 – ward 4', ('tower', 'seam_right', 'z', GATE_SIDE_Z)),
             'w2w3': ('G4', 'Ward 2 – ward 3', ('wall', 'x', 2640, -144)),
             'w3w4': ('G5', 'Ward 3 – ward 4', ('wall', 'x', 2704, -144)),
@@ -246,7 +253,7 @@ VARIANTS = {
         # from ward_towers, where the offshoots end
         seam_towers=[('w3_seam_back', 'seam_back', (GATE_BACK_X, -160), (GATE_BACK_X, -96))],
         tags=[('WARD 1', (2680, -192)), ('WARD 2', (2616, -160)),
-              ('WARD 3', (2672, -128)), ('WARD 4', (2728, -176))],
+              ('WARD 3', (2672, -112)), ('WARD 4', (2728, -176))],   # ward 3 tag clear of the keep
         outside_tag=('OUTSIDE THE WALLS', (2616, -208)),
         heads=[(1, 'WARD 1 — core'), (3, 'WARD 3 — core'),
                (2, 'WARD 2 — logging offshoot'), (4, 'WARD 4 — farm offshoot')],
