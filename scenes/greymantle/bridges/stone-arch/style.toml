@@ -62,9 +62,9 @@ outputs = [
 [[module.variants]]
 id = "wall-body"
 title = "Castle-wall body (option)"
-summary = "The grid short span with body='wall': parapet corbelled 1 out on upside-down stone-brick stairs, rail and posts on it; stepped buttresses (2 steps, deepslate-brick caps) under the posts on 105 (block) and 120 (lantern), joined to them by a full brick in the corbel course; the lantern post on 110 over the arch sits on a brick in the course; keystones project into the course; battered cobblestone plinth on the abutments. The bridge's colours kept."
+summary = "The grid short span with body='wall', columns aligned with the buttresses: one 7-clear pointed arch (112..118, centred on 115) with stepped buttresses (2 steps, deepslate-brick caps) on the abutments under the lantern posts 110 and 120, joined to them by a full brick in the corbel course; the block post 115 on the projecting keystone; bank ends on 100 and 130 (31 long; approved 8 clear, 24 long); parapet corbelled 1 out on upside-down stone-brick stairs, rail and posts on it; battered cobblestone plinth on the abutments. The bridge's colours kept."
 outputs = [
-  { glob = "out/arch_bridge_wallbody_short_iso.png", caption = "With the castle wall's body, from downstream left" },
+  { glob = "out/arch_bridge_wallbody_short_iso.png", caption = "With the castle wall's body, from downstream left: a buttress under each lantern post" },
 ]
 
 [[module]]
@@ -106,9 +106,9 @@ outputs = [
 [[module.variants]]
 id = "wall-body"
 title = "Castle-wall body (option)"
-summary = "The grid long span with body='wall': buttresses on the pier middles (115, 126, 137, 148; the piers are 11 apart, so only 115 meets a post, a block post) and under the posts on 105 and 160 over the abutments, joined to the parapet by a full brick in the corbel course; keystones carry the lantern posts on 110 and 120; lantern posts on 130, 140 and 150 over the arches sit on a brick in the course; upstream the cutwaters rise to the course; battered cobblestone plinth on the abutments level with the piers' footings."
+summary = "The grid long span with body='wall', columns aligned with the buttresses: 10-block bays, five 7-clear pointed arches on four piers centred on 120, 130, 140 and 150, so every lantern post stands on a buttress (pier buttresses 120..150, abutment buttresses 110 and 160) joined to it by a full brick in the corbel course, and the block posts on the 5s (115..155) stand on the projecting keystones; bank ends on 100 and 170 (71 long; approved 64, ends 100..163); upstream the cutwaters rise to the course; battered cobblestone plinth on the abutments level with the piers' footings."
 outputs = [
   { glob = "out/arch_bridge_wallbody_long_iso.png", caption = "With the castle wall's body, from downstream left" },
-  { glob = "out/arch_bridge_wallbody_front.png", caption = "Front elevation with in-game X and Y" },
+  { glob = "out/arch_bridge_wallbody_front.png", caption = "Front elevation with in-game X and Y: buttresses and lantern posts on the 0s, block posts on the keystones on the 5s" },
   { glob = "out/arch_bridge_wallbody_vs_current.png", caption = "A run of the castle wall, the wall-body bridge and the current grid bridge on the same world x" },
 ]

@@ -325,15 +325,21 @@ class WallStandIn(unittest.TestCase):
                 self.assertEqual(name(x, walk - 1, -1), 'stone_brick_stairs', x)
 
 
+WALL_SPANS = {'short': K.short(body='wall'), 'long': K.long(body='wall')}
+
+
 class WallBody(unittest.TestCase):
-    """body='wall' (the castle wall's body): buttresses exactly where placed and
-    joined to the parapet (and to the posts above them) by a full brick in the
-    corbel course, no buttress in an arch opening, the bridge's colours kept,
-    the rail and post stacks on the corbelled line unchanged; body='plain' is
-    the approved build (the digests above, and the grid builds' equality)."""
+    """body='wall' (the castle wall's body) on its own bay layout (Derek: the
+    columns align with the buttresses): a buttress column under every lantern
+    post between the bank ends on both faces and a lantern post on every
+    buttress, pier middles and bank ends on 0-lines, buttresses joined to the
+    parapet and posts by a full brick in the corbel course, no buttress in an
+    arch opening, the bridge's colours kept, the rail and post stacks on the
+    corbelled line unchanged; body='plain' is the approved build (the digests
+    above, and the grid builds' equality)."""
 
     def cases(self):
-        for span, ops in SPANS.items():
+        for span, ops in WALL_SPANS.items():
             for stepped in (False, True):
                 for west in (100, 0, -40, 20):
                     yield span, ops, stepped, west
@@ -344,8 +350,23 @@ class WallBody(unittest.TestCase):
                 K.build(K.short(), grid=True, body=bad)
         for kw in (dict(grid=False), dict(grid=True, arch='round'), dict(grid=True, dry=True)):
             with self.assertRaises(ValueError):
-                ops = K.short(kw.get('arch', 'pointed'))
+                ops = K.short(kw.get('arch', 'pointed'), body='wall')
                 K.build(ops, body='wall', **kw)
+
+    def test_misaligned_openings(self):
+        """The approved openings (and other off-grid ones) leave lantern posts without
+        buttresses or buttresses off the posts: refused for body 'wall'."""
+        for ops in (K.short(), K.long(), (6,), (5, 5), (7, 7, 8), (6, 7, 7, 7, 7)):
+            with self.subTest(ops=ops), self.assertRaises(ValueError):
+                K.build(ops, grid=True, body='wall')
+
+    def test_layout_constants(self):
+        self.assertEqual(K.WALL_BODY_BAY, 10)
+        self.assertEqual(K.WALL_BODY_OPENING + K.PIER_T, K.WALL_BODY_BAY)
+        self.assertEqual(K.short(body='wall'), (7,))
+        self.assertEqual(K.long(body='wall'), (7, 7, 7, 7, 7))
+        self.assertEqual(K.short(), K.ARCH_STYLES['pointed']['short'])   # plain unchanged
+        self.assertEqual(K.long(), K.ARCH_STYLES['pointed']['long'])
 
     def test_plain_is_the_default(self):
         self.assertEqual(K.BODY, 'plain')
@@ -356,14 +377,25 @@ class WallBody(unittest.TestCase):
             self.assertEqual(i1['buttresses'], [])
 
     def test_buttress_positions(self):
-        """West end on 100: short span on 105 (block post) and 120 (lantern post);
-        long span on 105, 160 (abutments) and the pier middles 115, 126, 137, 148."""
-        for ops, want in ((K.short(), [(105, 'abutment'), (120, 'abutment')]),
-                          (K.long(), [(105, 'abutment'), (115, 'pier'), (126, 'pier'),
-                                      (137, 'pier'), (148, 'pier'), (160, 'abutment')])):
+        """West end on 100: short span, one arch 112..118, buttresses on the abutments
+        under 110 and 120, east end 130; long span, piers centred on 120..150, abutment
+        buttresses under 110 and 160, east end 170."""
+        for ops, want, bays, east in (
+                (WALL_SPANS['short'], [(110, 'abutment'), (120, 'abutment')], [(112, 118)], 130),
+                (WALL_SPANS['long'], [(110, 'abutment'), (120, 'pier'), (130, 'pier'),
+                                      (140, 'pier'), (150, 'pier'), (160, 'abutment')],
+                 [(112, 118), (122, 128), (132, 138), (142, 148), (152, 158)], 170)):
             for stepped in (False, True):
                 w, info = K.build(ops, grid=True, west_x=100, body='wall', stepped=stepped)
-                self.assertEqual([(x + info['ox'], k) for x, k in info['buttresses']], want)
+                ox = info['ox']
+                self.assertEqual([(x + ox, k) for x, k in info['buttresses']], want)
+                self.assertEqual([(b0 + ox, b1 + ox) for b0, b1 in info['bays']], bays)
+                self.assertEqual((info['xa'] + ox, info['xb'] + ox), (100, east))
+                self.assertEqual([wx for _, wx, l in info['grid_posts'] if l],
+                                 [x for x, _ in want])
+                self.assertEqual(sorted(x + ox for (x, z), v in info['corbel_course'].items()
+                                        if v == 'keystone' and z == -1),
+                                 [(b0 + b1) // 2 + ox for b0, b1 in info['bays']])
 
     def test_wall_body(self):
         for span, ops, stepped, west in self.cases():
@@ -376,11 +408,21 @@ class WallBody(unittest.TestCase):
         nm = lambda x, y, z: getattr(w.get(x + ox, y, z), 'name', None)   # noqa: E731
         self.assertEqual(info['faces'], (-1, W))
         piers = {(p0 + p1) // 2 for p0, p1 in info['piers']}
+        self.assertEqual((xa + ox) % 10, 0)              # bank ends on 0-lines
+        self.assertEqual((xb + ox) % 10, 0)
+        for pm in piers:                                 # pier middles on 0-lines
+            self.assertEqual((pm + ox) % 10, 0)
+        lit = sorted(x for x, _, l in info['grid_posts'] if l)
+        self.assertEqual(sorted(x for x, _ in info['buttresses']), lit)   # columns aligned
+        for x in lit:                                    # a column under every lantern post, both faces
+            for z in (-1, W):
+                for y in range(K.CUTWATER_TOP + 1, walk[x] - 1):
+                    self.assertIn(nm(x, y, z), BRICKS, (x + ox, y, z))
         for x, kind in info['buttresses']:
             self.assertEqual(kind == 'pier', x in piers)
-            if kind == 'abutment':                       # under a grid post over an abutment
+            self.assertEqual((x + ox) % 10, 0)           # under a lantern post
+            if kind == 'abutment':                       # over an abutment
                 self.assertTrue(x < 0 or x >= info['span'])
-                self.assertEqual((x + ox) % 5, 0)
             top = walk[x] - 2
             sides = ((-1, -2),) if kind == 'pier' else ((-1, -2), (W, W + 1))
             for z1, z2 in sides:
@@ -415,6 +457,7 @@ class WallBody(unittest.TestCase):
             ring = [nm(x, spring + h, 0) for x, h in zip(range(b0, b1 + 1), prof)]
             self.assertIn('polished_diorite', ring)      # the diorite ring and keystones kept
             self.assertEqual(ring.count('chiseled_stone_bricks'), 2 - (b1 - b0 + 1) % 2)
+            self.assertEqual(((b0 + b1) // 2 + ox) % 10, 5)   # crown (block post) on a 5-line
         # the corbel course: a stair everywhere but joins (bricks) and keystones (chiseled)
         lit = [x for x, _, l in info['grid_posts'] if l]
         joins = set(info['joins'])

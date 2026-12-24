@@ -164,7 +164,34 @@ bridge still." `BODY = 'plain'` (the default) is the bridge as approved, block
 for block; `body='wall'` builds the grid bridge's masonry in the family of the
 buttressed curtain with the wall-rail parapet (PR 129). It needs grid mode (the
 posts it joins are the grid's), the pointed arches and water; flat or stepped
-deck. Arches, spans, deck height and length are unchanged.
+deck. The deck height is unchanged.
+
+- **Bays: the columns line up** (Derek: "The bridge columns should align with
+  the buttress on the bridge"). As on the castle wall, which has a buttress
+  under every lantern post every 10, the wall body has its own openings
+  (`K.short(body='wall')`, `K.long(body='wall')`): 10-block bays
+  (`WALL_BODY_BAY`), 7-clear pointed arches (`WALL_BODY_OPENING`, ratio 0.8
+  kept) between the 3-thick piers, each pier centred on a world x ending in 0.
+  Every lantern post stands on a buttress and every buttress carries a lantern
+  post; every block post on the 5s stands over an arch's crown, on its
+  keystone. With the west bank-end post on 100:
+  - **Short span**: one 7-clear arch (112..118, centred on 115, jambs 111 and
+    119), abutment buttresses under the lantern posts 110 and 120, bank ends
+    100 and 130 (31 long; the approved short span is 8 clear, 24 long, ends
+    100..123).
+  - **Long span**: five 7-clear arches (112..118, 122..128, 132..138, 142..148,
+    152..158) on four piers centred on 120, 130, 140, 150; abutment buttresses
+    under 110 and 160; bank ends 100 and 170 (71 long; the approved long span is
+    6, 8, 8, 8, 6 clear, 64 long, ends 100..163). Five openings and a central
+    arch (135) as approved; four bays would be 61 long but centre a pier.
+  - **Abutments** run 12 from each bank-end post to the first opening
+    (`WALL_BODY_ABUT`, approved 8 = the 1:1 bank slope), so the bank ends land
+    on 0-lines and the lantern posts nearest the banks (110, 160) stand on
+    masonry; the deck runs 4 onto level bank past the top of the slope. The
+    bank ends settle the off-grid east end for this version only.
+  - `build` raises a ValueError for body 'wall' with openings that leave a
+    lantern post without a buttress, a buttress without a post or a bank end
+    off the grid.
 
 - **Corbelled parapet**: the cornice gives way to the wall's: a course of
   upside-down stone-brick stairs at walk - 2, 1 out (z = -1 and z = 5), a
@@ -177,28 +204,21 @@ deck. Arches, spans, deck height and length are unchanged.
   corbel course; the second 2 out, 3 rows over its base with a cap; cobblestone
   base rows). The caps are deepslate-brick stairs, like the cutwaters, to keep
   the bridge's colours.
-  - **Under the grid posts over the abutments** (`ABUT_BUTTRESS`), both faces:
-    105 (block post) and 120 (lantern post) on the short span, 105 (block post)
-    and 160 (lantern post) on the long span. The wall puts buttresses under its
-    lantern posts only; on the west abutment there is only a block post (105),
-    and without it the west bank would have none, so block posts over solid
-    masonry get one too.
-  - **On every pier's middle column** (`PIER_BUTTRESS`), the bridge's natural
-    buttress: downstream a stepped buttress whose lower cap is level with the
-    cutwater tip's (y=65), wrapped by the footing; upstream the cutwater's middle
-    rises to the corbel course. Long span: 115, 126, 137, 148. The piers stand
-    11 apart and the posts 5 apart, so only 115 meets a post (a block post,
-    joined); the others end in the course under the plain rail.
-  - **None through an arch**: where a lantern post falls over an opening (110
-    on the short span; 110, 120, 130, 140, 150 on the long), the post stops on
-    its full brick in the corbel course. A pilaster down to the ring was the
-    alternative, but the rings reach within 1 to 3 rows of the course, so the
-    stubs would have been 0 to 2 blocks of different lengths over each arch; a
-    single brick is the wall's own detail and leaves every ring untouched.
+  - **On every pier's middle column** (`PIER_BUTTRESS`), under the lantern
+    posts 120, 130, 140, 150: downstream a stepped buttress whose lower cap is
+    level with the cutwater tip's (y=65), wrapped by the footing; upstream the
+    cutwater's middle rises to the corbel course.
+  - **Under the lantern posts over the abutments** (`ABUT_BUTTRESS`), both
+    faces: 110 and 120 on the short span, 110 and 160 on the long span. The
+    block posts on the abutments (105, 125 short; 105, 165 long) get none, as
+    on the wall; the plinth runs under them.
+  - **None through an arch**: no lantern post falls over an opening any more,
+    so no post stops on the corbel course; the block posts on the 5s over the
+    crowns stand on the projecting keystones.
 - **Projecting keystones** (`KEYSTONE_CORBEL`): the crown keystones sit at the
   corbel course's height, so they project 1 into it (chiseled) instead of
-  being hidden behind it; on the long span they carry the lantern posts on 110
-  and 120.
+  being hidden behind it; they carry the block posts on the 5s (115 short;
+  115..155 long).
 - **Plinth**: the piers' cobblestone footing with its cobble-stair ledge is
   already the wall's plinth (base + base stairs, 1 out). The abutments get the
   same along the bank, both faces: cobblestone on the bank top and a cobble stair
@@ -216,7 +236,13 @@ deck. Arches, spans, deck height and length are unchanged.
 | BUTTRESS_CAP | deepslate-brick stairs | ESTIMATE (keep the bridge's colours) |
 | BUTTRESS_CLEAR (lower caps and plinth stairs at most walk - N) | 4 | ESTIMATE |
 | BUTTRESS_MIN_ROWS (rows a buttress must show) | 2 | ESTIMATE |
-| PIER_BUTTRESS, ABUT_BUTTRESS, KEYSTONE_CORBEL | True, True, True | ESTIMATE |
+| PIER_BUTTRESS, KEYSTONE_CORBEL | True, True | ESTIMATE |
+| ABUT_BUTTRESS (under the lantern posts over the abutments only) | True | USER (Derek): columns align with the buttresses |
+| WALL_BODY_BAY (pier and buttress spacing, lantern post on each) | 10 | USER (Derek): columns align with the buttresses; as the wall, every 10 |
+| WALL_BODY_OPENING (clear, between 3-thick piers) | 7 | COUNT (WALL_BODY_BAY - PIER_T) |
+| WALL_BODY_SHORT | (7,) | ESTIMATE (approved: 8) |
+| WALL_BODY_LONG | (7, 7, 7, 7, 7) | ESTIMATE (approved: 6, 8, 8, 8, 6) |
+| WALL_BODY_ABUT (bank-end post to first opening) | 12 | COUNT (bank ends on 0-lines, lantern post 110 on the abutment) |
 
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wall_body.py`
 writes `out/arch_bridge_wallbody_*.png`: short_iso, long_iso, front (long span,

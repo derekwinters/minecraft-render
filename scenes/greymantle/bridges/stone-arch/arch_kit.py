@@ -28,14 +28,16 @@ the arch shape and the parapet are switches, and there are no merlons.
                 or 'wall': the bridge in the castle wall's general style (the
                 buttressed curtain, PR 129) with the bridge's colours kept: the
                 parapet corbelled 1 out on upside-down stone-brick stairs (rail
-                and posts on the corbelled line), stepped buttresses (2 steps,
-                deepslate-brick stair caps) on the pier middles and under the grid
-                posts over the abutments, each joined to the parapet by a full
-                stone brick in the corbel course, the upstream cutwaters rising
-                to the corbel course, a battered cobblestone plinth on the
-                abutments in line with the piers' footings, projecting
-                keystones in the corbel course (they carry the lantern posts that
-                fall on a crown); see BODY below
+                and posts on the corbelled line), and its own bay layout so the
+                columns line up as on the wall: 10-block bays (7-clear arches,
+                3-thick piers centred on the world x ending in 0), every lantern
+                post standing on a stepped buttress (2 steps, deepslate-brick
+                stair caps; the pier middles over the water, the abutment faces
+                nearest the banks) joined to it by a full stone brick in the
+                corbel course, the block posts on the 5s over the arch crowns on
+                the projecting keystones; the upstream cutwaters rise to the
+                corbel course, a battered cobblestone plinth runs on the
+                abutments in line with the piers' footings; see BODY below
 
     short span  one opening on shore abutments, no piers
     long span   several openings on piers in the water, upstream cutwaters
@@ -130,10 +132,11 @@ BUTTRESS_MIN_ROWS = 2   # ESTIMATE: no buttress where fewer rows than this show 
                         # and the corbel course
 PIER_BUTTRESS = True    # ESTIMATE (the bridge's natural buttresses): a buttress on each pier's middle
                         # column downstream; upstream the cutwater's middle rises to the corbel course
-ABUT_BUTTRESS = True    # ESTIMATE (the wall's buttress under its posts): a buttress under every grid post
-                        # over an abutment (block or lantern post), joined to it
+ABUT_BUTTRESS = True    # USER (Derek: "the bridge columns should align with the buttress"): a buttress
+                        # under every lantern post over an abutment (both faces), joined to it; none
+                        # under the block posts
 KEYSTONE_CORBEL = True  # ESTIMATE: the crown keystones project 1 into the corbel course (chiseled), so
-                        # the course never hides them; on 110 and 120 they carry the lantern posts
+                        # the course never hides them; they carry the block posts on the 5s
 
 # ---------------------------------------------------------------- supports
 PIER_T = 3              # ESTIMATE: pier thickness along the bridge
@@ -159,6 +162,26 @@ ARCH_STYLES = {
     'lintel': dict(deck_h=5, crown=0, short=(6,), long=(5, 5, 5, 5, 5)),
 }
 PARAPETS = ('fence', 'posts', 'solid')
+
+# ---------------------------------------------------------------- wall-body bay layout (body='wall' only)
+# Derek: "The bridge columns should align with the buttress on the bridge." As on the
+# castle wall (a buttress under every lantern post, every 10), the wall-body bridge
+# has its own openings: a pier centred on every world x ending in 0 over the water,
+# so each lantern post stands on its pier's buttress and each block post (on the 5s)
+# on an arch's keystone; the abutments run back to bank ends on 0-lines and carry a
+# buttress under the lantern post nearest each bank.
+WALL_BODY_BAY = 10      # USER (Derek): columns align with the buttresses; buttress and lantern post every 10
+WALL_BODY_OPENING = WALL_BODY_BAY - PIER_T # COUNT: 7 clear between 3-thick piers on the 0-lines
+                        # (the approved pointed arches are 6 and 8; ratio 0.8 kept)
+WALL_BODY_SHORT = (WALL_BODY_OPENING,)     # ESTIMATE: one 7-clear arch centred on a 5-line (115), its
+                        # jambs just inside the 0-lines (111, 119), lantern posts 110 and 120 on the
+                        # abutments' buttresses (the approved short arch is 8 clear)
+WALL_BODY_LONG = (WALL_BODY_OPENING,) * 5  # ESTIMATE: five 7-clear arches on four piers (120..150), as
+                        # the approved five openings, central arch on 135 (approved: 6, 8, 8, 8, 6)
+WALL_BODY_ABUT = WALL_BODY_BAY + 2         # COUNT: abutment length from the bank-end post (on a 0-line)
+                        # to the first opening: 12, so the opening starts 2 past the next 0-line (112)
+                        # and that line's lantern post (110) stands on the abutment with its buttress;
+                        # the deck runs 4 onto level bank beyond the 1:1 slope (approved: 8, the slope)
 
 # ---------------------------------------------------------------- role palette
 # The ward stone bridge's blocks (castle 'greymantle' style, light colourway),
@@ -271,11 +294,13 @@ def deck_levels(span, piers, stepped, abut_steps, abut_len):
 
 
 # ---------------------------------------------------------------- terrain
-def terrain(w, span, walk, dry=False, p=PALETTE):
+def terrain(w, span, walk, dry=False, p=PALETTE, extra=0):
     """Channel (water, or a dry grassy floor with a lane) between x 0..span-1,
-    banks either side sloping 1:1 up to the walking level. Returns the box shown."""
+    banks either side sloping 1:1 up to the walking level, then level for
+    LAND columns (LAND + extra where the abutments run on past the slope's
+    top). Returns the box shown."""
     app = walk - WATER_SURFACE
-    x0, x1 = -app - LAND, span + app + LAND - 1
+    x0, x1 = -app - extra - LAND, span + app + extra + LAND - 1
     z0, z1 = -REACH, DECK_W - 1 + REACH
     lane0 = (span - ROAD_W) // 2
     for x in range(x0, x1 + 1):
@@ -321,13 +346,14 @@ def _lantern_post(w, x, y, z, p=PALETTE):
     w.put(x, y + LANTERN_POST_BODY + LANTERN_POST_TOP_N, z, p['light'])
 
 
-def grid_origin(openings, arch=ARCH_STYLE, west_x=GRID_WEST_X):
+def grid_origin(openings, arch=ARCH_STYLE, west_x=GRID_WEST_X, body=BODY):
     """World offset (added to the build's local x) that puts the west bank-end
     post (local xa) on world x = west_x. openings is unused (xa depends on the
-    arch's deck height alone) but kept so callers name the bridge they place."""
+    arch's deck height, or WALL_BODY_ABUT for body 'wall', alone) but kept so
+    callers name the bridge they place."""
     if west_x % POST_GRID:
         raise ValueError(f'west_x {west_x} is not on the {POST_GRID}-grid (a world x ending in 0)')
-    xa = -ARCH_STYLES[arch]['deck_h'] - GRID_END_EXTEND
+    xa = -WALL_BODY_ABUT if body == 'wall' else -ARCH_STYLES[arch]['deck_h'] - GRID_END_EXTEND
     return west_x - xa
 
 
@@ -389,14 +415,15 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
         raise NotImplementedError('GRID_END_EXTEND: extending the deck onto the banks is pending Derek')
     S = ARCH_STYLES[arch]
     walk0 = WATER_SURFACE + S['deck_h']          # flat walking level
-    app = S['deck_h']                            # abutment length = 1:1 bank run
+    app = S['deck_h']                            # 1:1 bank run
+    abut = WALL_BODY_ABUT if wall_body else app  # abutment length (wall body: to a 0-line)
     bays, piers, span = layout(openings)
     if abut_steps is None:
         abut_steps = SHORT_ABUT_STEPS if not piers else LONG_ABUT_STEPS
-    lev, steps = deck_levels(span, piers, stepped, abut_steps, app)
-    xa, xb = -app, span + app - 1
+    lev, steps = deck_levels(span, piers, stepped, abut_steps, abut)
+    xa, xb = -abut, span + abut - 1
     walk = {x: walk0 + lev[x] for x in lev}
-    box = terrain(w, span, walk0, dry, p)
+    box = terrain(w, span, walk0, dry, p, extra=abut - app)
     W = DECK_W
 
     # --- arches: first solid row (soffit) per bay column, spring per bay
@@ -470,12 +497,12 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
         if y <= walk0 - 3:
             for z in (0, W - 1):
                 w.put(x, y, z, p['base'])
-    if wall_body:                                # buttresses under the grid posts over the abutments
+    if wall_body:                                # buttresses under the lantern posts over the abutments
         for x in list(range(xa, 0)) + list(range(span, xb + 1)):
             d = -1 - x if x < 0 else x - span
             bank = min(WATER_SURFACE - 1 + d, walk0 - 1)
             course = walk[x] - 2
-            post = xa < x < xb and (x + ox) % BLOCK_POST_GRID == 0
+            post = xa < x < xb and (x + ox) % POST_GRID == 0
             if ABUT_BUTTRESS and post and course - bank - 1 >= BUTTRESS_MIN_ROWS:
                 buttresses.append((x, 'abutment'))
                 joins.add(x)
@@ -618,6 +645,15 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                     w.put(x, walk[x] - 2, zc, p['trim_stairs'], facing=f, half='top')
                     corbels.add((x, walk[x] - 2, zc))
 
+    if wall_body:                                # Derek: the columns align with the buttresses
+        bx = sorted(x for x, _ in buttresses)
+        if bx != sorted(lit_x) or (ox + xa) % POST_GRID or (ox + xb) % POST_GRID:
+            raise ValueError(
+                f"body 'wall' needs a buttress under every lantern post and a lantern post on every "
+                f"buttress, bank ends on the {POST_GRID}-grid: openings {list(openings)} give buttresses "
+                f"{[x + ox for x in bx]}, lantern posts {sorted(x + ox for x in lit_x)}, ends "
+                f"{xa + ox}, {xb + ox} (use WALL_BODY_SHORT / WALL_BODY_LONG)")
+
     crown = max(lev.values())
     return dict(bays=bays, piers=piers, span=span, lev=lev, walk=walk, walk0=walk0,
                 steps=sorted(step_x), crown=crown, xa=xa, xb=xb, length=xb - xa + 1,
@@ -645,7 +681,7 @@ def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, 
         info = build_bridge(w, openings, arch=arch, parapet=parapet, stepped=stepped,
                             dry=dry, abut_steps=abut_steps, body=body)
         return w, info
-    ox = grid_origin(openings, arch, west_x)
+    ox = grid_origin(openings, arch, west_x, body)
     local = World()
     info = build_bridge(local, openings, arch=arch, parapet=parapet, stepped=stepped,
                         dry=dry, abut_steps=abut_steps, grid=True, ox=ox, body=body)
@@ -655,11 +691,11 @@ def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, 
     return w, info
 
 
-def short(arch=ARCH_STYLE):
-    """The short span's openings for an arch style."""
-    return ARCH_STYLES[arch]['short']
+def short(arch=ARCH_STYLE, body=BODY):
+    """The short span's openings for an arch style (body 'wall': WALL_BODY_SHORT)."""
+    return WALL_BODY_SHORT if body == 'wall' else ARCH_STYLES[arch]['short']
 
 
-def long(arch=ARCH_STYLE):
-    """The long span's openings for an arch style."""
-    return ARCH_STYLES[arch]['long']
+def long(arch=ARCH_STYLE, body=BODY):
+    """The long span's openings for an arch style (body 'wall': WALL_BODY_LONG)."""
+    return WALL_BODY_LONG if body == 'wall' else ARCH_STYLES[arch]['long']

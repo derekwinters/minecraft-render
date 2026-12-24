@@ -12,18 +12,23 @@
 Derek: "I'm curious if a bridge could look more like the castle walls. Not
 exactly a match just with an arch cut out, but the same general design and
 style with the buttress design or something. I do like the extra colors on
-the bridge still." The approved grid bridge (pointed arches, the wall's rail
-and posts, west bank-end post on x = 100) built with body='wall': the
-parapet corbelled 1 out on upside-down stone-brick stairs with the rail and
-posts on the corbelled line, stepped buttresses (2 steps, deepslate-brick
-caps) on the pier middles and under the grid posts over the abutments, each
-joined to the parapet by a full stone brick in the corbel course, the
-upstream cutwaters rising to the course, a battered cobblestone plinth on the
-abutments level with the piers' footings, the crown keystones projecting into
-the course. Diorite rings, chiseled keystones, deepslate springers and
-cutwater caps, andesite kerbs as approved. Every size is a named constant in
-arch_kit.py (BODY and the constants after it); the current bridge is
-unchanged (body='plain', the default).
+the bridge still." Then: "The bridge columns should align with the buttress
+on the bridge." The grid bridge (pointed arches, the wall's rail and posts,
+west bank-end post on x = 100) built with body='wall' on its own bay layout
+(K.WALL_BODY_*): 10-block bays, 7-clear arches between 3-thick piers centred
+on the world x ending in 0, so every lantern post stands on a stepped
+buttress (2 steps, deepslate-brick caps; the pier middles, and the abutment
+faces under the lantern posts nearest the banks), joined to it by a full
+stone brick in the corbel course, and every block post on the 5s stands on
+an arch's projecting keystone; bank ends on 0-lines (short 100..130, long
+100..170). The parapet is corbelled 1 out on upside-down stone-brick stairs
+with the rail and posts on the corbelled line; upstream the cutwaters rise
+to the course; a battered cobblestone plinth runs on the abutments level
+with the piers' footings. Diorite rings, chiseled keystones, deepslate
+springers and cutwater caps, andesite kerbs as approved. Every size is a
+named constant in arch_kit.py (BODY, the constants after it and the
+WALL_BODY_* layout); the current bridge is unchanged (body='plain', the
+default).
 """
 import os
 import sys
@@ -114,14 +119,15 @@ def plinth_lab(info, x, text, side):
 
 def sub(info, w):
     ox = info['ox']
-    return (f'Castle-wall body (body=\'wall\'): buttresses on x = '
-            f'{", ".join(map(str, buttress_wx(info)))} (2 steps, deepslate-brick caps), each joined '
-            'to the parapet by a full stone brick in the corbel course; parapet corbelled 1 out on '
-            'upside-down stone-brick stairs, rail and posts on the corbelled line.\n'
-            f'Lantern posts on the 0s, block posts on the 5s, bank ends {info["xa"] + ox} and '
-            f'{info["xb"] + ox}; keystones project into the course ({", ".join(map(str, keystone_wx(info)))}); '
-            f'pointed arches, deck and length as approved ({info["length"]} long, walk y={info["walk0"]}); '
-            f'{len(w.blocks)} blocks with terrain; sizes ESTIMATE')
+    n = len(info['openings'])
+    return (f'Castle-wall body (body=\'wall\'): a lantern post on every buttress and a buttress under every '
+            f'lantern post, x = {", ".join(map(str, buttress_wx(info)))} (2 steps, deepslate-brick caps), '
+            'each joined to its post by a full stone brick in the corbel course; parapet corbelled 1 out '
+            'on upside-down stone-brick stairs, rail and posts on the corbelled line.\n'
+            f'{n} pointed arch{"es" if n > 1 else ""} {K.WALL_BODY_OPENING} clear on {K.WALL_BODY_BAY}-block '
+            f'bays; block posts on the 5s on the keystones ({", ".join(map(str, keystone_wx(info)))}); '
+            f'bank ends {info["xa"] + ox} and {info["xb"] + ox} ({info["length"]} long, walk '
+            f'y={info["walk0"]} as approved); {len(w.blocks)} blocks with terrain; sizes ESTIMATE')
 
 
 def main():
@@ -129,47 +135,51 @@ def main():
     fl = iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH)
 
     # --- short span
-    w, info = K.build(K.short(), grid=True, west_x=WEST_X, body='wall')
+    w, info = K.build(K.short(body='wall'), grid=True, west_x=WEST_X, body='wall')
     ab = buttress_wx(info, 'abutment')
-    assert ab == [WEST_X + 5, WEST_X + 20], ab
+    assert ab == [WEST_X + 10, WEST_X + 20], ab
     ks = keystone_wx(info)
+    e = info['xb'] + info['ox']
     render(w, fl, f'{OUT}/{P}_short_iso.png', style=style, scale=SC_SHORT,
-           title='Short span with the castle wall\'s body: buttresses, corbelled parapet, plinth',
+           title='Short span with the castle wall\'s body: a buttress under each lantern post',
            note=sub(info, w),
            labels=[
-               lantern_lab(info, WEST_X + 10, f'Lantern post {WEST_X + 10}: over the arch, no buttress', 'left'),
-               block_lab(info, ab[0], f'Block post {ab[0]}', 'left'),
+               L(f'Bank-end lantern post {WEST_X}', at(info, info['xa'] + 0.5, post_top(info, info['xa']), OUT_Z),
+                 'left'),
+               lantern_lab(info, ab[0], f'Lantern post {ab[0]} on its abutment buttress', 'left'),
                buttress_lab(info, ab[0], f'Buttress {ab[0]}: 2 steps, joined to the post', 'left'),
-               ring_lab(info, 0, 'Diorite ring, deepslate springers kept', 'left'),
-               course_lab(info, ks[0], f'Keystones {ks[0]}, {ks[1]} project into the course', 'left'),
-               lantern_lab(info, ab[1], f'Lantern post {ab[1]} joined to its buttress', 'right'),
-               course_lab(info, WEST_X + 14, 'Parapet corbelled 1 out on stairs', 'right'),
-               buttress_lab(info, ab[1], f'Buttress {ab[1]}', 'right', dy=0.5),
-               plinth_lab(info, info['span'] + 1, 'Battered cobble plinth, 1 out',
-                          'right'),
+               ring_lab(info, 0, f'Arch {K.WALL_BODY_OPENING} clear: diorite ring, deepslate springers',
+                        'left'),
+               block_lab(info, ks[0], f'Block post {ks[0]} on the keystone', 'right'),
+               lantern_lab(info, ab[1], f'Lantern post {ab[1]} on its abutment buttress', 'right'),
+               buttress_lab(info, ab[1], f'Buttress {ab[1]}', 'right', dy=1.5),
+               plinth_lab(info, info['span'] + 3, 'Battered cobble plinth, 1 out', 'right'),
+               L(f'Bank-end lantern post {e}', at(info, info['xb'] + 0.5, post_top(info, info['xb']), OUT_Z),
+                 'right'),
            ])
 
     # --- long span
-    w, info = K.build(K.long(), grid=True, west_x=WEST_X, body='wall')
+    w, info = K.build(K.long(body='wall'), grid=True, west_x=WEST_X, body='wall')
     bw = buttress_wx(info)
-    assert bw == [105, 115, 126, 137, 148, 160] and WEST_X == 100, bw
+    assert bw == [110, 120, 130, 140, 150, 160] and WEST_X == 100, bw
     p0 = info['piers'][0]
     render(w, fl, f'{OUT}/{P}_long_iso.png', style=style, scale=SC_LONG,
-           title='Long span with the castle wall\'s body: buttresses on the piers and under the posts',
+           title='Long span with the castle wall\'s body: every lantern post on a buttress',
            note=sub(info, w),
            labels=[
-               block_lab(info, 105, 'Buttress 105 joined to the block post', 'left'),
-               lantern_lab(info, 110, 'Lantern post 110 on the keystones', 'left'),
-               ring_lab(info, 0, 'Diorite ring, deepslate springers kept', 'left'),
-               buttress_lab(info, 115, 'Pier buttress 115 under the block post', 'left', dy=-1.5),
+               lantern_lab(info, 110, 'Lantern post 110 on its abutment buttress', 'left'),
+               buttress_lab(info, 110, 'Abutment buttress 110', 'left'),
+               lantern_lab(info, 120, 'Lantern post 120 on its pier buttress', 'left'),
+               ring_lab(info, 0, 'Arches 7 clear: diorite ring, deepslate springers', 'left'),
+               buttress_lab(info, 120, 'Pier buttress 120 (piers every 10)', 'left', dy=-1.5),
                L('Pier footing as the wall\'s plinth',
                  at(info, p0[0] - 0.5, K.FOOTING_TOP + 0.6, -0.5), 'left'),
-               lantern_lab(info, 130, 'Lantern post 130: over an arch, no buttress', 'right'),
-               course_lab(info, 145, 'Parapet corbelled 1 out on stairs', 'right'),
-               buttress_lab(info, 137, 'Pier buttress 137 (piers every 11)',
-                            'right', dy=-1.5),
-               lantern_lab(info, 160, 'Lantern post 160 joined to its buttress', 'right'),
-               plinth_lab(info, -2, 'Abutment plinth, level with the footings', 'left'),
+               block_lab(info, 135, 'Block post 135 on the keystone', 'right'),
+               lantern_lab(info, 150, 'Lantern post 150 on its pier buttress', 'right'),
+               buttress_lab(info, 150, 'Pier buttress 150', 'right', dy=-1.5),
+               lantern_lab(info, 160, 'Lantern post 160 on its abutment buttress', 'right'),
+               L('Bank-end lantern post 170', at(info, info['xb'] + 0.5, post_top(info, info['xb']), OUT_Z),
+                 'right'),
            ])
 
     # --- long span front elevation, in-game X
@@ -184,18 +194,22 @@ def main():
                                  (y_top + G.GUIDE_GAP, y_top + G.GUIDE_LIFT)]),
            title='Long span with the castle wall\'s body: front elevation, in-game X and Y',
            note=('Dashed (below the water and above the lanterns): world x ending in 0 (gold: lantern posts) and in 5 (blue: block posts). '
-                 'Buttresses on 105, 115, 126, 137, 148, 160.\n' + sub(info, w)),
+                 'Buttresses on 110..160, every 10, each under a lantern post; block posts on the keystones.\n'
+                 + sub(info, w)),
            labels=[
-               buttress_lab(info, 105, 'Buttress 105 (block post)', 'left'),
-               lantern_lab(info, 110, 'Lantern post 110 on the keystones', 'left'),
-               buttress_lab(info, 115, 'Pier buttress 115 (block post)', 'left', dy=-2),
+               L('Bank-end lantern post 100', at(info, info['xa'] + 0.5, post_top(info, info['xa']), OUT_Z),
+                 'left'),
+               buttress_lab(info, 110, 'Abutment buttress 110 under its lantern post', 'left'),
+               buttress_lab(info, 120, 'Pier buttress 120 under its lantern post', 'left', dy=-2),
+               block_lab(info, 125, 'Block post 125 on the keystone', 'left'),
                L('Water surface y=63', at(info, info['bays'][1][0] + 3.5, K.WATER_SURFACE, FRONT_CLIP_Z),
                  'left'),
-               buttress_lab(info, 148, 'Pier buttresses 126, 137, 148', 'right', dy=-2),
-               lantern_lab(info, 150, 'Lantern post 150: a brick in the course',
-                           'right'),
-               buttress_lab(info, 160, 'Buttress 160 joined to the lantern post', 'right',
+               buttress_lab(info, 140, 'Pier buttresses 130, 140, 150', 'right', dy=-2),
+               lantern_lab(info, 150, 'Lantern post 150 on its pier buttress', 'right'),
+               buttress_lab(info, 160, 'Abutment buttress 160 under its lantern post', 'right',
                             dy=0.5),
+               L('Bank-end lantern post 170', at(info, info['xb'] + 0.5, post_top(info, info['xb']), OUT_Z),
+                 'right'),
            ])
 
     vs_current(w, info, y_top)
@@ -229,19 +243,20 @@ def vs_current(wall_body, info, y_top):
            title='The wall, the wall-body bridge and the current bridge on the same world x',
            note=(f'Top: a run of the castle wall (x = {ax}..{bx}; stand-in from its block stacks: '
                  'buttressed curtain, corbelled parapet, buttresses joined to the lantern posts).\n'
-                 'Middle: the long span with the castle wall\'s body (body=\'wall\'). Bottom: the current '
-                 'grid bridge (body=\'plain\', unchanged). Stacking gaps are drawing gaps only'),
+                 'Middle: the long span with the castle wall\'s body (body=\'wall\', 10-block bays, ends 100..170). '
+                 'Bottom: the current grid bridge (body=\'plain\', unchanged, ends 100..163). '
+                 'Stacking gaps are drawing gaps only'),
            labels=[
                L(f'Wall: buttress joined to the lantern post on x = {WEST_X + 20}',
                  (WEST_X + 20.5, g + 2.5, -1), 'left'),
                L('Wall: parapet corbelled 1 out, rail and posts on it',
                  (WEST_X + 13.5, walk - 0.5, -1), 'left'),
-               L('Wall body: buttresses on the piers and under the posts, corbelled parapet',
-                 up(at(info, loc(info, 115) + 0.5, course_y(info, loc(info, 115)) - 2.5, -1)), 'left'),
-               L('Wall body: buttress joined to the lantern post on x = 160',
+               L('Wall body: a buttress under every lantern post, every 10, as on the wall',
+                 up(at(info, loc(info, 120) + 0.5, course_y(info, loc(info, 120)) - 2.5, -1)), 'left'),
+               L('Wall body: abutment buttress under the lantern post on x = 160',
                  up(at(info, loc(info, 160) + 0.5, course_y(info, loc(info, 160)) - 1.5, -1)), 'right'),
-               L('Wall body: keystones project into the corbel course',
-                 up(at(info, loc(info, 132) + 0.5, course_y(info, loc(info, 132)) + 0.5, -1)), 'right'),
+               L('Wall body: block posts on the 5s on the keystones',
+                 up(at(info, loc(info, 135) + 0.5, course_y(info, loc(info, 135)) + 0.5, -1)), 'right'),
                L('Current: flat face, cornice of upside-down stairs, rail on the face',
                  at(ci, loc(ci, 134) + 0.5, ci['walk0'] - 0.5, -1), 'right'),
                L('Current: plain piers, footing 1 out', at(ci, loc(ci, 126) + 0.5, K.FOOTING_TOP + 2.5, 0),
