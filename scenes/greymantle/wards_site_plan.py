@@ -13,6 +13,14 @@ file and every building stay as they are.
 - Ward 1 is drawn with its PROPOSED uses once ward 4 exists; the plots that change are
   outlined in yellow, and so are their legend swatches.
 
+Two variants come from one description each (VARIANTS: wards -> plot grid and uses, walls,
+towers, gates, text): 'rect', the clean-rectangle plan above (out/wards_site_plan.png, plus
+the iso), and 'stagger' (out/wards_site_plan_stagger.png, top view only), at Derek's request
+"skip -14 and -13 in ward 2 and instead take -10 and -9": ward 2 moves two chunks back
+(chunks 162..164, -12..-9), chunks 162..164, -14..-13 stay open ground outside the walls,
+ward 3 is the 4 x 2 plots behind ward 1 only, and the outer wall steps round ward 1's
+west curtain.
+
 Top view text: at Derek's request (he reads on a phone) the top view has no leader-line
 labels. Every plot shows its chunk id, drawn at the plot's projected world centre through
 render's overlay hook; ward names and gate codes sit on the plan; and a legend below the
@@ -41,33 +49,18 @@ import ward_map as WM  # noqa: E402
 import ward_plan_top as WPT  # noqa: E402
 
 # ---------------------------------------------------------------- grid (world blocks)
-PLOT = 16                 # plot side (USER: ward file grid)
+PLOT = 16                 # plot side = one chunk (USER: ward file grid)
 LANE = 2                  # plot border each side, so 4-wide lanes (USER: ward file grid)
 W1_X0, W1_Z0 = 2640, -224  # ward 1 plot grid origin, 4 x 4 plots (USER: ward file via ward_map.py)
-W2_X0, W2_Z0, W2_COLS, W2_ROWS = 2592, -224, 3, 4   # ward 2, west of ward 1 (ESTIMATE: this plan)
-W3_X0, W3_Z0, W3_COLS, W3_ROWS = 2592, -160, 7, 2   # ward 3, behind wards 2 and 1 (ESTIMATE: this plan)
-W4_X0, W4_Z0, W4_COLS, W4_ROWS = 2704, -224, 2, 6   # ward 4, east of wards 1 and 3 (ESTIMATE: this plan)
 
-# ---------------------------------------------------------------- walls and towers
+# ---------------------------------------------------------------- walls and towers (both variants)
 WALL_T = 4                # curtain thickness, centred on a plot seam (USER/ward_map.py ASSUMPTION, as ward 1)
-OUTER_X = (2592, 2736)    # outer ring seams, west / east (ESTIMATE: this plan)
-OUTER_Z = (-224, -128)    # outer ring seams, front (north) / back (south) (ESTIMATE: this plan)
-INNER_WALLS = [           # (axis, seam, from, to): inner walls on shared seams (ESTIMATE: this plan)
-    ('x', 2640, -224, -160),   # ward 2 | ward 1 (ward 1's west curtain, as built)
-    ('x', 2704, -224, -128),   # ward 1 | ward 4 and ward 3 | ward 4
-    ('z', -160, 2592, 2704),   # wards 2 and 1 | ward 3
-]
 CORNER_T = 8              # new outer corner towers, 8 x 8 centred on the corner seam point (as ward 1's corners)
 JUNCTION_T = 6            # simple square towers where an inner wall meets the outer ring (ESTIMATE)
-NEW_CORNERS = [(2592, -224), (2736, -224), (2736, -128), (2592, -128)]
-JUNCTIONS = [(2592, -160), (2704, -128)]   # ward 1's corner towers already stand on its 4 corners
 
-# ---------------------------------------------------------------- gates
+# ---------------------------------------------------------------- gates (both variants)
 GATE_SIDE_Z = -192        # seam of ward 1's west and east seam towers (USER: ward file, seam 2)
-GATE_W1W2_Z = -208        # ward 1 -> ward 2 wall gate, west curtain's first seam, on the lane between the
-                          # stable (0,0)+(1,0) and plot (0,1) (USER: ward 2 plan); west seam tower stays intact
 GATE_BACK_X = 2672        # seam of ward 1's back seam tower (USER: ward file, seam 2)
-GATE_W2W3_X = 2624        # ward 2 -> ward 3 wall gate seam, between ward 2 cols 1 and 2 (ESTIMATE: chosen)
 GATE_PASS = 2             # passage width through a converted seam tower (mini gate form A)
 GATE_WALL = 4             # passage width of a plain wall gate (mini gate form B2)
 
@@ -108,19 +101,11 @@ HEADER_GAP_EM = 0.7       # space above a ward header that follows another ward 
 NOTE_SCALE, NOTE_LINE_H = 0.8, 1.35       # footnotes
 CHANGED_RGB, CHANGED_W = (232, 190, 32), 6   # yellow outline round a changed plot's swatch
 RULE_INK, NOTE_INK = (150, 146, 138), (70, 70, 78)
-# ward name tags: (text, world (X, Z) on a lane seam between two rows of the ward)
-WARD_TAGS = [('WARD 1', (2680, -192)), ('WARD 2', (2616, -192)),
-             ('WARD 3', (2616, -144)), ('WARD 4', (2728, -176))]
 WARD_HEADS = [(1, 'WARD 1 — proposed uses'), (2, 'WARD 2 — logging'),
               (3, 'WARD 3'), (4, 'WARD 4 — farms')]
-GATES = {                 # gate code drawn on the plan, and its legend text
-    'main': ('MG', 'Main gate (north)'),
-    'w1w2': ('G1', 'Ward 1 – ward 2'),     # wall gate, west curtain's first seam
-    'w1w3': ('G2', 'Ward 1 – ward 3'),     # through the back seam tower
-    'w1w4': ('G3', 'Ward 1 – ward 4'),     # through the east seam tower
-    'w2w3': ('G4', 'Ward 2 – ward 3'),     # wall gate on seam X 2624
-}
 LEGEND_NAME = {'Free plot': 'Free', 'Gate court + fountain': 'Gate court'}
+OUTSIDE_BLOCK = 'grass_block'   # open ground outside the walls (USER: "outside the walls", grass)
+OUTSIDE_TAG_BOX = (150, 146, 138)   # lighter tag for the open ground, so it reads as not a ward (chosen)
 FOOTNOTES = [
     'Order: in each ward, front row (north, gate side) first, each row west to east, '
     'i.e. by chunk z, then chunk x.',
@@ -152,15 +137,8 @@ W1_USES = [
     ('Barracks', 'oak_planks', [(2, 3), (3, 3)], 'moves in', 'food_farm'),
 ]
 # ward 2: every plot a grove except the hut (col, row from the west / front)
-W2_HUT = (1, 1)
 W2_GROVE, W2_HUT_PAD = 'oak_leaves', 'stripped_oak_log'
-# ward 3 uses: (name, pad, plots (c, r)); every other ward 3 plot is free
-W3_USES = [
-    ('Ward keep', 'deepslate_bricks', [(3, 0), (4, 0), (3, 1), (4, 1)]),
-    ('Tavern', 'red_terracotta', [(5, 0)]),
-    ('Apothecary', 'light_blue_terracotta', [(6, 0)]),
-    ('Watch tower', 'cobblestone', [(0, 1)]),
-]
+W2_USES = [('Logging hut', W2_HUT_PAD, [(1, 1)], '')]   # centre plot (USER: hut in the centre)
 # ward 4 uses: (name, pad, plots (c, r), note)
 W4_USES = [
     ('Animal pens', 'grass_block', [(1, 0), (1, 1), (1, 2)], 'from ward 1'),
@@ -170,6 +148,98 @@ W4_USES = [
     ('Food farm', 'farmland', [(0, 3), (0, 4), (0, 5)], 'from ward 1'),   # runs front to back
     ('Second field', 'hay_block', [(1, 3), (1, 4), (1, 5)], ''),          # bulk crops
 ]
+WARD1 = dict(ward=1, x0=W1_X0, z0=W1_Z0, cols=4, rows=4, uses=W1_USES, rest=None, ring_changed=True)
+WARD4 = dict(ward=4, x0=2704, z0=-224, cols=2, rows=6, uses=W4_USES, rest=None)   # east of wards 1 and 3 (ESTIMATE)
+
+# ---------------------------------------------------------------- the variants
+# One description per plan: wards (plot grid origin, size, uses (name, pad, plots (c, r),
+# note); `rest` = (name, pad) for every plot no use names), walls as (axis, seam, from, to)
+# on plot seams, towers added to ward 1's (centre seam points), gates, text, output.
+# Gate kinds: ('wall', axis, seam, at) = plain wall gate GATE_WALL wide centred on `at`;
+# ('tower', ward 1 tower id, axis of passage, at) = passage GATE_PASS wide through a seam tower.
+VARIANTS = {
+    # the clean-rectangle plan (ESTIMATE: this plan; uses USER proposal)
+    'rect': dict(
+        out='out/wards_site_plan.png',
+        title='Greymantle wards 1 to 4: site plan (proposal)',
+        wards=[
+            WARD1,
+            dict(ward=2, x0=2592, z0=-224, cols=3, rows=4, uses=W2_USES,          # west of ward 1
+                 rest=('Tree grove', W2_GROVE)),
+            dict(ward=3, x0=2592, z0=-160, cols=7, rows=2, rest=('Free plot', 'gravel'),  # behind wards 2 and 1
+                 uses=[('Ward keep', 'deepslate_bricks', [(3, 0), (4, 0), (3, 1), (4, 1)], ''),
+                       ('Tavern', 'red_terracotta', [(5, 0)], ''),
+                       ('Apothecary', 'light_blue_terracotta', [(6, 0)], ''),
+                       ('Watch tower', 'cobblestone', [(0, 1)], '')]),
+            WARD4,
+        ],
+        outside=[],
+        outer_walls=[('z', -224, 2592, 2736), ('z', -128, 2592, 2736),
+                     ('x', 2592, -224, -128), ('x', 2736, -224, -128)],
+        inner_walls=[('x', 2640, -224, -160),   # ward 2 | ward 1 (ward 1's west curtain, as built)
+                     ('x', 2704, -224, -128),   # ward 1 | ward 4 and ward 3 | ward 4
+                     ('z', -160, 2592, 2704)],  # wards 2 and 1 | ward 3
+        corners=[(2592, -224), (2736, -224), (2736, -128), (2592, -128)],
+        junctions=[(2592, -160), (2704, -128)],   # ward 1's corner towers already stand on its 4 corners
+        gates={   # code, legend text, kind
+            'main': ('MG', 'Main gate (north)', None),
+            # west curtain's first seam, on the lane between the stable and plot (0,1) (USER: ward 2 plan)
+            'w1w2': ('G1', 'Ward 1 – ward 2', ('wall', 'x', 2640, -208)),
+            'w1w3': ('G2', 'Ward 1 – ward 3', ('tower', 'seam_back', 'x', GATE_BACK_X)),
+            'w1w4': ('G3', 'Ward 1 – ward 4', ('tower', 'seam_right', 'z', GATE_SIDE_Z)),
+            # between ward 2 cols 1 and 2 (ESTIMATE: chosen)
+            'w2w3': ('G4', 'Ward 2 – ward 3', ('wall', 'z', -160, 2624)),
+        },
+        # ward name tags: (text, world (X, Z) on a lane seam between two rows of the ward)
+        tags=[('WARD 1', (2680, -192)), ('WARD 2', (2616, -192)),
+              ('WARD 3', (2616, -144)), ('WARD 4', (2728, -176))],
+        notes=[],
+    ),
+    # staggered: Derek, "skip -14 and -13 in ward 2 and instead take -10 and -9" (USER);
+    # every other number below is ESTIMATE (this plan)
+    'stagger': dict(
+        out='out/wards_site_plan_stagger.png',
+        title='Greymantle wards 1 to 4: staggered site plan (proposal)',
+        wards=[
+            WARD1,
+            dict(ward=2, x0=2592, z0=-192, cols=3, rows=4, uses=W2_USES,          # chunks 162..164, -12..-9 (USER)
+                 rest=('Tree grove', W2_GROVE)),
+            dict(ward=3, x0=2640, z0=-160, cols=4, rows=2, rest=('Free plot', 'gravel'),  # behind ward 1 only
+                 uses=[('Ward keep', 'deepslate_bricks', [(0, 0), (1, 0), (0, 1), (1, 1)], ''),
+                       ('Tavern', 'red_terracotta', [(2, 0)], ''),
+                       ('Apothecary', 'light_blue_terracotta', [(3, 0)], ''),
+                       ('Watch tower', 'cobblestone', [(2, 1)], '')]),
+            WARD4,
+        ],
+        outside=[(2592, -224, 3, 2)],   # chunks 162..164, -14..-13: open ground (USER: skipped)
+        outer_walls=[('x', 2592, -192, -128),   # west of ward 2
+                     ('z', -192, 2592, 2640),   # ward 2's front
+                     ('x', 2640, -224, -192),   # ward 1's west curtain, now outer (as built)
+                     ('z', -224, 2640, 2736),   # front of wards 1 and 4
+                     ('x', 2736, -224, -128),   # east
+                     ('z', -128, 2592, 2736)],  # back
+        inner_walls=[('x', 2640, -192, -128),   # ward 2 | ward 1, then ward 2 | ward 3
+                     ('z', -160, 2640, 2704),   # ward 1 | ward 3 (ward 1's back curtain, as built)
+                     ('x', 2704, -224, -128)],  # wards 1 and 3 | ward 4
+        # (2640, -192) is the re-entrant corner: ward 1's west seam tower stands there already
+        corners=[(2592, -192), (2736, -224), (2736, -128), (2592, -128)],
+        junctions=[(2640, -128), (2704, -128)],
+        gates={
+            'main': ('MG', 'Main gate (north)', None),
+            # between ward 1 plots (0,2) and (0,3), both freed
+            'w1w2': ('G1', 'Ward 1 – ward 2', ('wall', 'x', 2640, -176)),
+            'w1w3': ('G2', 'Ward 1 – ward 3', ('tower', 'seam_back', 'x', GATE_BACK_X)),
+            'w1w4': ('G3', 'Ward 1 – ward 4', ('tower', 'seam_right', 'z', GATE_SIDE_Z)),
+            'w2w3': ('G4', 'Ward 2 – ward 3', ('wall', 'x', 2640, -144)),
+        },
+        tags=[('WARD 1', (2680, -192)), ('WARD 2', (2616, -160)),
+              ('WARD 3', (2688, -144)), ('WARD 4', (2728, -176))],
+        outside_tag=('OUTSIDE THE WALLS', (2616, -208)),
+        notes=['Staggered variant: ward 2 takes chunks 162..164, -12..-9 instead of -14..-11, '
+               'so chunks 162..164, -14..-13 stay outside the walls (open grass, no plots); '
+               'ward 3 is the 4 x 2 plots behind ward 1 only.'],
+    ),
+}
 
 
 def plot_box(x0, z0, c, r):
@@ -210,10 +280,13 @@ def check_ward1(plot_rows):
     assert len({q for u in W1_USES for q in u[2]}) == 16
 
 
-def build(curtain_h, tower_h, rows, plot_rows, geo):
-    """The whole compound as world-coordinate draw calls; returns (put, fill, extent, data)."""
-    X_LO, X_HI = OUTER_X[0] - CORNER_T // 2 - MARGIN, OUTER_X[1] + CORNER_T // 2 - 1 + MARGIN
-    Z_LO, Z_HI = OUTER_Z[0] - CORNER_T // 2 - MARGIN - 2, OUTER_Z[1] + CORNER_T // 2 - 1 + MARGIN
+def build(v, curtain_h, tower_h, rows, geo):
+    """Variant `v` as world-coordinate draw calls; returns (world, extent, mods, towers, gates)."""
+    walls = v['outer_walls'] + v['inner_walls']
+    xs = [s for a, s, *_ in walls if a == 'x'] + [e for a, _, *ab in walls if a == 'z' for e in ab]
+    zs = [s for a, s, *_ in walls if a == 'z'] + [e for a, _, *ab in walls if a == 'x' for e in ab]
+    X_LO, X_HI = min(xs) - CORNER_T // 2 - MARGIN, max(xs) + CORNER_T // 2 - 1 + MARGIN
+    Z_LO, Z_HI = min(zs) - CORNER_T // 2 - MARGIN - 2, max(zs) + CORNER_T // 2 - 1 + MARGIN
     w = World()
 
     def put(X, y, Z, name):
@@ -232,83 +305,72 @@ def build(curtain_h, tower_h, rows, plot_rows, geo):
                 if X in (u[0], u[1]) or Z in (u[2], u[3]):
                     put(X, 0, Z, name)
 
-    mods = []          # (ward, name, wb, pad, note)
+    # open ground outside the walls (no lanes, no plots)
+    for x0, z0, nc, nr in v['outside']:
+        fill((x0, x0 + PLOT * nc - 1, z0, z0 + PLOT * nr - 1), 0, 0, OUTSIDE_BLOCK)
     # lanes: every ward's plot grid as path
-    for x0, z0, nc, nr in ((W1_X0, W1_Z0, 4, 4), (W2_X0, W2_Z0, W2_COLS, W2_ROWS),
-                           (W3_X0, W3_Z0, W3_COLS, W3_ROWS), (W4_X0, W4_Z0, W4_COLS, W4_ROWS)):
-        fill((x0, x0 + PLOT * nc - 1, z0, z0 + PLOT * nr - 1), 0, 0, LANE_BLOCK)
+    for wd in v['wards']:
+        x0, z0 = wd['x0'], wd['z0']
+        fill((x0, x0 + PLOT * wd['cols'] - 1, z0, z0 + PLOT * wd['rows'] - 1), 0, 0, LANE_BLOCK)
 
-    # ward 1, proposed uses
-    for name, pad, plots, note, _ in W1_USES:
-        wb = module_box(W1_X0, W1_Z0, plots)
-        u = pad_of(wb)
-        fill(u, 0, 0, WPT.PAD.get(pad, pad))
-        if pad == 'gate_court':
-            fb = WPT.court_fountain()           # court frame, from the court's "fountain" variant
-            px0, _, pz0, _ = geo.plot_box(*plots[0])
-            rim = geo.wbox((px0 + fb[0], px0 + fb[1], pz0 + fb[2], pz0 + fb[3]))
-            fill(rim, 0, 0, 'stone_bricks')
-            fill((rim[0] + 1, rim[1] - 1, rim[2] + 1, rim[3] - 1), 0, 0, 'water')
-        if note:
-            ring(u, CHANGED)
-        mods.append((1, name, wb, u, note))
-    # ward 2
-    for c in range(W2_COLS):
-        for r in range(W2_ROWS):
-            wb = plot_box(W2_X0, W2_Z0, c, r)
+    mods = []          # (ward, name, wb, pad, note)
+    for wd in v['wards']:
+        used = set()
+        for name, pad, plots, note, *_ in wd['uses']:
+            wb = module_box(wd['x0'], wd['z0'], plots)
             u = pad_of(wb)
-            hut = (c, r) == W2_HUT
-            fill(u, 0, 0, W2_HUT_PAD if hut else W2_GROVE)
-            mods.append((2, 'Logging hut' if hut else 'Tree grove', wb, u, ''))
-    # ward 3
-    used = set()
-    for name, pad, plots in W3_USES:
-        wb = module_box(W3_X0, W3_Z0, plots)
-        fill(pad_of(wb), 0, 0, pad)
-        used |= set(plots)
-        mods.append((3, name, wb, pad_of(wb), ''))
-    for c in range(W3_COLS):
-        for r in range(W3_ROWS):
-            if (c, r) not in used:
-                wb = plot_box(W3_X0, W3_Z0, c, r)
-                fill(pad_of(wb), 0, 0, 'gravel')
-                mods.append((3, 'Free plot', wb, pad_of(wb), ''))
-    # ward 4
-    for name, pad, plots, note in W4_USES:
-        wb = module_box(W4_X0, W4_Z0, plots)
-        fill(pad_of(wb), 0, 0, pad)
-        mods.append((4, name, wb, pad_of(wb), note))
+            fill(u, 0, 0, WPT.PAD.get(pad, pad))
+            if pad == 'gate_court':
+                fb = WPT.court_fountain()           # court frame, from the court's "fountain" variant
+                px0, _, pz0, _ = geo.plot_box(*plots[0])
+                rim = geo.wbox((px0 + fb[0], px0 + fb[1], pz0 + fb[2], pz0 + fb[3]))
+                fill(rim, 0, 0, 'stone_bricks')
+                fill((rim[0] + 1, rim[1] - 1, rim[2] + 1, rim[3] - 1), 0, 0, 'water')
+            if note and wd.get('ring_changed'):
+                ring(u, CHANGED)
+            used |= set(plots)
+            mods.append((wd['ward'], name, wb, u, note))
+        if wd['rest']:
+            for c in range(wd['cols']):
+                for r in range(wd['rows']):
+                    if (c, r) not in used:
+                        wb = plot_box(wd['x0'], wd['z0'], c, r)
+                        fill(pad_of(wb), 0, 0, wd['rest'][1])
+                        mods.append((wd['ward'], wd['rest'][0], wb, pad_of(wb), ''))
 
-    # walls: ward 1's ring as built, then the new outer ring and inner walls
+    # walls: ward 1's ring as built, then the variant's outer and inner walls
     for _, _, wb, _ in (r for r in rows if r[1] == 'curtain wall'):
         fill(wb, 0, curtain_h - 1, 'stone')
-    outer = [('z', OUTER_Z[0], OUTER_X[0], OUTER_X[1]), ('z', OUTER_Z[1], OUTER_X[0], OUTER_X[1]),
-             ('x', OUTER_X[0], OUTER_Z[0], OUTER_Z[1]), ('x', OUTER_X[1], OUTER_Z[0], OUTER_Z[1])]
-    for spec in outer + INNER_WALLS:
+    for spec in walls:
         fill(wall_box(*spec), 0, curtain_h - 1, 'stone')
     towers = {}
     for bid, kind, wb, _ in (r for r in rows if r[1] in ('corner tower', 'seam tower', 'gatehouse')):
         fill(wb, 0, tower_h - 1, 'stone_bricks')
         towers[bid] = wb
-    for i, (cx, cz) in enumerate(NEW_CORNERS):
+    for i, (cx, cz) in enumerate(v['corners']):
         wb = square(cx, cz, CORNER_T)
         fill(wb, 0, tower_h - 1, 'stone_bricks')
         towers[f'new_corner{i}'] = wb
-    for i, (cx, cz) in enumerate(JUNCTIONS):
+    for i, (cx, cz) in enumerate(v['junctions']):
         wb = square(cx, cz, JUNCTION_T)
         fill(wb, 0, tower_h - 1, 'stone_bricks')
         towers[f'junction{i}'] = wb
 
     # gates: passages cut through as path (the lane carried on through the wall)
     gates = {}
-    sr, sb = towers['seam_right'], towers['seam_back']
-    g = (GATE_SIDE_Z - GATE_PASS // 2, GATE_SIDE_Z + GATE_PASS // 2 - 1)
-    wx = wall_box('x', 2640, 0, 0)
-    gates['w1w2'] = (wx[0], wx[1], GATE_W1W2_Z - GATE_WALL // 2, GATE_W1W2_Z + GATE_WALL // 2 - 1)
-    gates['w1w4'] = (sr[0], sr[1], *g)
-    gates['w1w3'] = (GATE_BACK_X - GATE_PASS // 2, GATE_BACK_X + GATE_PASS // 2 - 1, sb[2], sb[3])
-    wz = wall_box('z', -160, 0, 0)
-    gates['w2w3'] = (GATE_W2W3_X - GATE_WALL // 2, GATE_W2W3_X + GATE_WALL // 2 - 1, wz[2], wz[3])
+    for k, (_, _, kind) in v['gates'].items():
+        if kind is None:
+            continue
+        if kind[0] == 'wall':
+            _, axis, seam, at = kind
+            wb = wall_box(axis, seam, 0, 0)
+            span = (at - GATE_WALL // 2, at + GATE_WALL // 2 - 1)
+            gates[k] = (wb[0], wb[1], *span) if axis == 'x' else (*span, wb[2], wb[3])
+        else:
+            _, tid, axis, at = kind
+            tb = towers[tid]
+            span = (at - GATE_PASS // 2, at + GATE_PASS // 2 - 1)
+            gates[k] = (*span, tb[2], tb[3]) if axis == 'x' else (tb[0], tb[1], *span)
     for gb in gates.values():
         for X in range(gb[0], gb[1] + 1):
             for Z in range(gb[2], gb[3] + 1):
@@ -316,6 +378,28 @@ def build(curtain_h, tower_h, rows, plot_rows, geo):
                     w.remove(X_HI - X, y, Z - Z_LO)
                 put(X, 0, Z, GATE_BLOCK)
     return w, (X_LO, X_HI, Z_LO, Z_HI), mods, towers, gates
+
+
+def site_plan(v, rows, geo):
+    """Top view of variant `v` with chunk ids and the legend below."""
+    w, (X_LO, X_HI, Z_LO, Z_HI), mods, towers, gates = build(v, CURTAIN_H, TOWER_H, rows, geo)
+
+    def pt(X, y, Z):
+        return (X_HI - X + 0.5, y, Z - Z_LO + 0.5)
+
+    marks = {}       # filled by the overlay: pad colours, sampled from the drawing
+    os.makedirs('out', exist_ok=True)
+    out = v['out']
+    render(w, ortho('top'), out, title=v['title'],
+           ruler=True, grid=False,
+           ruler_hmap=lambda q: X_HI - q, ruler_htitle='world X',
+           ruler_vmap=lambda q: Z_LO + q, ruler_vtitle='world Z',
+           ruler_every=RULER_EVERY, ruler_major=RULER_EVERY,
+           compass={'-z': 'N', '+z': 'S', '-x': 'E', '+x': 'W'},
+           style=Style(glow=0.2, label_size=TITLE_PX), scale=PLAN_SCALE, ruler_size=RULER_PX,
+           overlay=lambda canvas, to_canvas: plan_overlay(canvas, to_canvas, pt, v, mods, towers, gates,
+                                                          marks))
+    add_legend(out, v, mods, marks)
 
 
 def main():
@@ -327,27 +411,15 @@ def main():
     assert geo.wbox(geo.grid_box)[::2] == (W1_X0, W1_Z0), 'ward 1 grid moved in the ward file'
     check_ward1(plot_rows)
 
-    w, (X_LO, X_HI, Z_LO, Z_HI), mods, towers, gates = build(CURTAIN_H, TOWER_H, rows, plot_rows, geo)
+    for v in VARIANTS.values():
+        site_plan(v, rows, geo)
+
+    # low-detail iso of the clean-rectangle plan's pads and walls, from outside the gate (north-west)
+    wi, (X_LO, X_HI, Z_LO, Z_HI), mods, towers, gates = build(VARIANTS['rect'], ISO_CURTAIN_H, ISO_TOWER_H,
+                                                              rows, geo)
 
     def pt(X, y, Z):
         return (X_HI - X + 0.5, y, Z - Z_LO + 0.5)
-
-    marks = {}       # filled by the overlay: pad colours, sampled from the drawing
-    os.makedirs('out', exist_ok=True)
-    out = 'out/wards_site_plan.png'
-    render(w, ortho('top'), out, title='Greymantle wards 1 to 4: site plan (proposal)',
-           ruler=True, grid=False,
-           ruler_hmap=lambda v: X_HI - v, ruler_htitle='world X',
-           ruler_vmap=lambda v: Z_LO + v, ruler_vtitle='world Z',
-           ruler_every=RULER_EVERY, ruler_major=RULER_EVERY,
-           compass={'-z': 'N', '+z': 'S', '-x': 'E', '+x': 'W'},
-           style=Style(glow=0.2, label_size=TITLE_PX), scale=PLAN_SCALE, ruler_size=RULER_PX,
-           overlay=lambda canvas, to_canvas: plan_overlay(canvas, to_canvas, pt, mods, towers, gates,
-                                                          marks))
-    add_legend(out, mods, marks)
-
-    # low-detail iso of the same pads and walls, from outside the gate (north-west)
-    wi, (X_LO, X_HI, Z_LO, Z_HI), mods, towers, gates = build(ISO_CURTAIN_H, ISO_TOWER_H, rows, plot_rows, geo)
     labs = [L(t, pt(*p), side=s) for t, p, s in iso_labels(towers)]
     render(wi, iso('front-right'), 'out/wards_site_plan_iso.png',
            title='Greymantle wards 1 to 4 (proposal): pads and walls from outside the gate',
@@ -386,7 +458,7 @@ def text_chip(d, centre, lines, fnt, fill, ink, pad, radius, halo=0):
                stroke_width=halo, stroke_fill=(255, 255, 255))
 
 
-def plan_overlay(canvas, to_canvas, pt, mods, towers, gates, marks):
+def plan_overlay(canvas, to_canvas, pt, v, mods, towers, gates, marks):
     """Draw the chunk id on every plot, ward names on lanes and gate codes on the plan;
     record each module's pad colour (sampled from the drawing) for the legend swatches."""
     def px(X, Z, y=1):
@@ -423,10 +495,13 @@ def plan_overlay(canvas, to_canvas, pt, mods, towers, gates, marks):
     marks['id_px'] = size
     # ward names on a lane of each ward, gate codes on the gates
     fw = font(WARD_PX)
-    for text, (X, Z) in WARD_TAGS:
+    for text, (X, Z) in v['tags']:
         text_chip(d, px(X, Z, TOWER_H), [text], fw, TAG_BOX, TAG_INK, ID_PAD, ID_PAD)
+    if v.get('outside_tag'):
+        text, (X, Z) = v['outside_tag']
+        text_chip(d, px(X, Z, TOWER_H), [text], fw, OUTSIDE_TAG_BOX, TAG_INK, ID_PAD, ID_PAD)
     for k, gb in list(gates.items()) + [('main', towers['gatehouse'])]:
-        text_chip(d, mid(gb, TOWER_H), [GATES[k][0]], fw, TAG_BOX, TAG_INK, ID_PAD, ID_PAD)
+        text_chip(d, mid(gb, TOWER_H), [v['gates'][k][0]], fw, TAG_BOX, TAG_INK, ID_PAD, ID_PAD)
 
 
 def wrap(d, text, fnt, width):
@@ -441,7 +516,7 @@ def wrap(d, text, fnt, width):
     return out + [line]
 
 
-def legend_blocks(mods):
+def legend_blocks(v, mods):
     """[(header, [(id text, name, note, swatch key, changed)])] in reading order."""
     blocks = []
     for ward, head in WARD_HEADS:
@@ -451,16 +526,16 @@ def legend_blocks(mods):
             name = 'Freed' if note == 'freed' else LEGEND_NAME.get(name, name)
             rows.append((chunk_id(wb), name, note, wb, ward == 1 and bool(note)))
         blocks.append((head, rows))
-    blocks.append(('GATES', [(code, text, '', k, False) for k, (code, text) in GATES.items()]))
+    blocks.append(('GATES', [(code, text, '', k, False) for k, (code, text, _) in v['gates'].items()]))
     return blocks
 
 
-def add_legend(path, mods, marks):
+def add_legend(path, v, mods, marks):
     """Append the legend panel below the plan: one line per building, ward by ward."""
     plan = Image.open(path).convert('RGB')
     W, H = plan.size
     d = ImageDraw.Draw(plan)
-    blocks = legend_blocks(mods)
+    blocks = legend_blocks(v, mods)
     # split into columns at ward boundaries, as evenly as the blocks allow
     sizes = [1 + len(r) for _, r in blocks]
     best = min(range(1, len(blocks)), key=lambda i: abs(sum(sizes[:i]) - sum(sizes[i:])))
@@ -483,7 +558,7 @@ def add_legend(path, mods, marks):
     hh = fh.size * HEADER_LINE_H
     col_h = [sum(hh + lh * len(rs) for _, rs in c) + size * HEADER_GAP_EM * (len(c) - 1) for c in cols]
     fn = font(int(size * NOTE_SCALE), bold=False)
-    notes = [ln for t in FOOTNOTES for ln in wrap(d, '• ' + t, fn, W - 2 * m)]
+    notes = [ln for t in v['notes'] + FOOTNOTES for ln in wrap(d, '• ' + t, fn, W - 2 * m)]
     note_h = fn.size * NOTE_LINE_H * len(notes)
     LH = int(m + max(col_h) + m / 2 + note_h + m)
     out = Image.new('RGB', (W, H + LH), plan.getpixel((0, 0)))

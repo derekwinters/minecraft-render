@@ -37,6 +37,7 @@ scene = ["wards_site_plan.py"]
 outputs = [
   { glob = "out/wards_site_plan.png", caption = "Proposal: site plan of wards 1 to 4 from above, north (gate) at the bottom, east on the left. Every plot shows its chunk id (chunk x over chunk z); the legend below lists each building by chunk id, ward by ward, front row first and west to east. Yellow outline = ward 1 use changes; G1 to G4 = gates between wards, MG = main gate" },
   { glob = "out/wards_site_plan_iso.png", caption = "Proposal: the same pads and walls in low detail, from outside ward 1's gate (north-west)" },
+  { glob = "out/wards_site_plan_stagger.png", caption = "Proposal, staggered variant: ward 2 moved two chunks back (chunks 162-164, -12..-9), so chunks 162-164, -14..-13 stay open ground outside the walls; ward 3 is the 4 x 2 plots behind ward 1 only and the outer wall steps round ward 1's west curtain. Same chunk ids, legend and gate codes as the site plan" },
 ]
 
 # ------------------------------------------------------------------ ward 1 modules
