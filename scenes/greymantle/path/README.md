@@ -83,7 +83,7 @@ start on the abutments, so its ends stay at bank level.
 | Edge row block | stone bricks, weathered | matched to bridge PR 114 (its deck face row) |
 | Walk blocks | andesite kerbs, stone-brick centre | matched to the bridge deck |
 | Light posts | where the path crosses an in-game x or z ending in 0 | USER (from PR 108); the bridge's lantern posts are on the same 0-lines |
-| Post | 1 stone brick, 2 stone-brick walls, lantern (lantern at walking level + 3, level with the bridge's bank-end lanterns) | matched to bridge PR 114 (its grid lantern post, `LANTERN_POST_BODY` 1, `LANTERN_POST_TOP_N` 2 of `LANTERN_POST_TOP`), laid by its `_lantern_post` |
+| Post | 1 stone brick, 2 stone-brick walls, lantern (lantern at walking level + 3; the bridge's bank-end posts are now this same post) | matched to bridge PR 114 (its grid lantern post, `LANTERN_POST_BODY` 1, `LANTERN_POST_TOP_N` 2 of `LANTERN_POST_TOP`), laid by its `_lantern_post` |
 | Posts per line | a pair, one on each edge row | matched to bridge PR 114 (lantern posts on both faces); `POST_PAIRS = False` alternates sides by the tens digit |
 | No line post near another post or a bridge end post | within 2 blocks | ESTIMATE |
 | No line post near a junction | within 4 of its centre | ESTIMATE |
@@ -183,8 +183,8 @@ The bridge's block posts (stone brick and a stone-brick slab on x ending in
 `path_edge_options.png` shows the edge row in three of the stone arch
 bridge's stones at the bridge head, on the same cells with the same posts:
 **A** stone bricks (the default: the deck's own face row, which its posts
-stand on, so it runs straight on), **B** polished diorite (its arch ring and
-bank-end post heads; the earlier default, a brighter band), **C** deepslate
+stand on, so it runs straight on), **B** polished diorite (its arch ring; the earlier default, a
+brighter band), **C** deepslate
 bricks (its dark accent: arch springers, cutwater caps).
 Choose with `build(..., edge='stone' | 'diorite' | 'deepslate')`.
 
