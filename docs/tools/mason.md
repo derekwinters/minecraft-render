@@ -35,28 +35,35 @@ roof: gable, ridge along x
 A line that ends with a colon owns the lines indented below it:
 
 ```
-hut: room, x 2..10, z 2..10
-  walls: wall, height 5
+room hut: x 2..10, z 2..10
+  walls: height 5
   roof: gable
 ```
 
-- **Comments** start with `# ` (a hash and a space) and run to the end of the
-  line. A hash with no space after it is not a comment, so `#: wall` in a
-  legend is a real line.
+- **Comments** start with `#` and run to the end of the line, anywhere on
+  it, with or without a space after the hash (`#walls` and `# walls` are
+  both comments). `#` is a plain character in exactly two places: as the key
+  of a legend entry (a line `#: ...` directly under `legend:`, see
+  *Plans*), and in grid rows, which are taken as drawn.
 - **Indent** with spaces, never tabs. Lines at the same depth must line up.
 - A value is a list of **phrases** separated by commas. The first phrase
   usually says *what* (a block, a role, a kind of roof, a wall). Every other
   phrase is a word and its value: `height 5`, `ridge along x`, `facing north`.
   Some words take no value: `double`, `spacers`.
-- Only letters, digits, spaces and `. , : ; + - * / = ' ? !` are allowed on a
-  line. Grid rows may use any character.
+- **Quotes**: label text may be put in double quotes, so that it can hold
+  commas: `label: "Goods: hay, barrels and water", at forecourt`. Quotes are
+  only for label text.
+- Only letters, digits, spaces and `. , : ; + - * / = ' ? ! "` are allowed
+  on a line. Grid rows, legend keys and quoted label text may use any
+  character.
 
 ### Numbers
 
 | Write | Means |
 |---|---|
 | `5`, `-1` | a whole number |
-| `HUT_X0 + 8` | arithmetic with `+ - * //` on dimensions (`//` divides and rounds down; `*` and `//` go first; there are no brackets) |
+| `HUT_X0 + 8` | arithmetic with `+ - * /` on dimensions (`*` and `/` go first; there are no brackets) |
+| `HUT_DEPTH / 2` | divides and rounds down: `9 / 2` is 4, `-7 / 2` is -4 (`//` is an error that suggests `/`) |
 | `2..10` | every number from 2 to 10, both ends included |
 | `4 and 6 and 8` | a list; `2..4 and 9` mixes ranges and numbers |
 
@@ -69,13 +76,31 @@ front, **y** is up, **z** runs into the build. A block at `x 3, y 0, z 4`
 fills the cube from (3, 0, 4) to (4, 1, 5). `y 0` is the walking level; the
 ground and floors sit at `y -1`.
 
+Two words name those layers, so you need not write `y -1`. Use one of them
+in place of `y` on a `place:`, `fill:`, `clear:` or `label:` line:
+
+| Word | Means |
+|---|---|
+| `ground` | the layer under the walking level: `y -1` (the row the `ground:` line paints by default) |
+| `floor` | a room's floor layer: the row its `floor:` line lays (`y -1`, or one under `top N`). The room is the one the line is under (or `on <room>:`), or the room named by `at` |
+
+```
+fill: paving, at front yard, ground
+on hut:
+  place: red_carpet, x 5..7, z 4..5, floor
+```
+
+`floor` outside a room is an error, and so is giving `y` with either word.
+Note the anchor `hut.floor` (see *Anchors*) is the walking row *on* the
+floor, y 0, not the floor layer.
+
 ### Mistakes
 
 Every mistake is reported with its file and line, and a guess when one is
 close:
 
 ```
-scenes/greymantle/market_stall.mason:31: unknown word "overhung" in "overhung 1"
+scenes/greymantle/market_stall.mason:40: unknown word "overhung" in "overhung 1"
   (did you mean "overhang"?); this line takes: ridge along, overhang, top, ...
 ```
 
@@ -99,11 +124,11 @@ These lines describe the whole file. Put them at the top.
 
 | Line | Example | Meaning |
 |---|---|---|
-| `build:` | `build: Market stall` | The title on every picture. |
+| `title:` | `title: Market stall` | The title on every picture. |
 | `name:` | `name: logging_hut_mason` | The output name: pictures are `out/<name>_<view>.png`. Default: the file name. |
 | `style:` | `style: greymantle` | The style folder `scenes/<style>/` that gives roles, weathering and parts. `style: plain` uses only this file's `roles:`. |
 | `colourway:` | `colourway: light` | The style's accent colourway (greymantle: `light`, `dark`). |
-| `plot:` | `plot: 16 x 16, border 2` | The plot: x 0..15, z 0..15. `border` is the lane width round the usable area. Defines the place `plot`. |
+| `plot:` | `plot: 16 by 16, border 2` | The plot: x 0..15, z 0..15. `border` is the lane width round the usable area. Defines the place `plot`. |
 | `front:` | `front: +z` | Which side is the front. Default `-z` (the repo's convention). |
 | `compass:` | `compass: north -z` | Which way north points. Then `north`, `east`, `south`, `west` can be used. |
 | `seed:` | `seed: market-stall` | The weathering's hash. Default: the style's own (greymantle: `kit`). |
@@ -133,7 +158,7 @@ words and left/right can look swapped; the blocks are right.
 dimensions:
   SHOP_X0: 4, proposal
   WALL_TOP: 5, user: stated in chat, Dec 2026
-  RIDGE_Y: WALL_TOP + 1 + HUT_DEPTH // 2, derived
+  RIDGE_Y: WALL_TOP + 1 + HUT_DEPTH / 2, derived
 ```
 
 A dimension name is UPPER_CASE. After the number comes its source, one of
@@ -156,6 +181,28 @@ block goes you can write a role or a block id; a role wins when a word is
 both. Write roles, not blocks, so the style and its variants can restyle the
 build.
 
+### Default roles
+
+Most room lines start with a role, and it is nearly always the same one, so
+you may leave it out: `walls: height 5` means `walls: wall, height 5`, plus
+whatever the style adds. Write the role only when it differs
+(`walls: base, height 3`). An option the style supplies can be switched off
+with `none` (`walls: height 5, footing none`).
+
+| Line | Left out, it uses | Greymantle adds |
+|---|---|---|
+| `walls:` | role `wall` | `base course base`, `footing base` |
+| `floor:` | role `floor` | |
+| `beams:` | role `timber` | |
+| `shutters:` | role `shutter` | |
+| `pots:` | role `flower_pot_plant` | |
+| `path:` | role `path` | |
+| `frame:` | `posts frame_post`, `plate frame_plate` | |
+
+So `shutters:` and `frame:` may stand alone. If a default role is not
+defined (in the style or the file's `roles:`), the line is an error that
+says to add the role or name a block.
+
 ### `variant NAME:`
 
 ```
@@ -176,14 +223,16 @@ coordinates.
 
 | Line | Example |
 |---|---|
-| `<name>: room` | `hut: room, x 2..10, z 2..10` |
-| `<name>: area` | `log yard: area, x 11..13, z 2..13` |
+| `room <name>:` | `room hut: x 2..10, z 2..10` |
+| `area <name>:` | `area log yard: x 11..13, z 2..13` |
 
 A **room** can have walls, a floor, a roof, doors and windows (its lines are
 indented below it). An **area** is a footprint for roofs, plans and
 anchors. Both take `x` and `z` ranges, an optional `y` range (default 0), or
-`at` another place. Names may have spaces. `plot` is made by the `plot:`
-line.
+`at` another place. Names may have spaces, and any name may be used, even a
+word Mason uses itself (`room path:`, `area ground:`), because the kind
+comes first. `plot` is made by the `plot:` line. The old order
+(`hut: room, ...`) is an error that shows the new one.
 
 `on <name>:` comes back to a place later in the file:
 
@@ -219,22 +268,21 @@ Anywhere `at` is allowed, `x`, `y` and `z` can narrow it:
 ground: pad, border lane
 ```
 
-The plot's ground row (y -1): `pad` everywhere, `lane` in the border. `y N`
-moves it.
+The plot's ground row (`ground`, y -1): `pad` everywhere, `lane` in the
+border. `y N` moves it.
 
 ### `place:` and `fill:`
 
 ```
 place: lantern, x 3, y 4, z 6, hanging
 place: item_frame, wall east, item saw, x 9, y 2, z 3 and 4
-fill: worn_ground, at log yard, y -1
+fill: worn_ground, at log yard, ground
 place: timber_planks, x 2..9, z 1, only on grass_block
 ```
 
 The same statement under two names. The first phrase is a block or role (or
-`air` to clear, `leave` to do nothing, `lantern post` for a fence post with a
-lantern on top). Then where (`at`, `x`, `y`, `z`; `y` defaults to 0) and any
-**block properties**:
+one of the *pseudo-blocks* below). Then where (`at`, `x`, `y`, `z`; `y`
+defaults to 0, or `ground` / `floor` for y) and any **block properties**:
 
 | Property | Values |
 |---|---|
@@ -250,6 +298,20 @@ lantern on top). Then where (`at`, `x`, `y`, `z`; `y` defaults to 0) and any
 Extra words: `height N` (a column N blocks tall from each cell), `only on
 <block>` (only replace that block), `only empty` (only fill empty cells).
 
+### Pseudo-blocks
+
+Words that go where a block goes (in `place:`, `fill:` and plan legends)
+but are not one block:
+
+| Pseudo-block | What it places |
+|---|---|
+| `leave` | nothing: the cell keeps whatever is there. `.` in a plan means `leave` unless the legend says otherwise |
+| `air` | removes the block in the cell (with `height N`, a column of them) |
+| `lantern post` | a fence post (role `fence`) 2 high with a lantern (role `lantern`) on top; `height N` sets the post's height |
+
+One more word works like them in options: `none`, for an option a style
+supplies by default (`footing none`, `plate none`).
+
 ### `clear:`
 
 ```
@@ -264,19 +326,20 @@ These go indented under a room (or `on <room>:`).
 
 | Line | Example | What it does |
 |---|---|---|
-| `floor:` | `floor: timber_planks` | The floor inside the walls, one row under the walking level. `top N` raises it (floor top at y N). |
-| `walls:` | `walls: wall, height 5, base course base, footing base` | The four walls from y 0 to `height`. `base course`: the bottom row in another block. `footing`: a row under the walls at y -1. |
+| `floor:` | `floor: timber_planks` | The floor inside the walls, one row under the walking level (the room's `floor` layer). `top N` raises it (floor top at y N). |
+| `walls:` | `walls: height 5` | The four walls from y 0 to `height`, in the `wall` role unless the line starts with another. `base course`: the bottom row in another block. `footing`: a row under the walls at y -1. Greymantle gives both, in `base`, by default. |
 | `roof:` | `roof: gable, ridge along x` | See *Roofs*. |
 | `door:` | `door: front, at 6, lintel feature, torches both sides` | A door in a wall: `at N` (x on the front and back walls, z on the side walls; a double door's first cell) or `centre`; `double` for a pair; `hinge left/right`; `lintel` a block over it; `torches both sides` outside at the lintel's height; `material` the door block (default role `door`); `y` the floor (default 0). |
 | `window:` | `window: front, at 4 and 8, y 2..3` | Glass (role `glass`, or `glass <block>`) in a wall, set along the wall. |
-| `beams:` | `beams: timber, at x 4 and 6 and 8, hanging lanterns` | Tie beams across the room at the wall top (`y N` to move), each with a lantern hanging under the middle. |
-| `frame:` | `frame: posts frame_post, plate frame_plate` | A timber frame: posts up the corners and a plate round the wall top. Only replaces plain wall blocks, so doors and windows stay. |
-| `shutters:` | `shutters: shutter` | An open trapdoor flat on the wall each side of every window, where the wall beside the glass is plain wall, it is not the only block between two windows, and nothing is in front. |
-| `pots:` | `pots: red_tulip, beside front door` | A flower pot each side of a door, outside, where the cell is empty and has ground under it. |
-| `path:` | `path: front_path, from front door, to plot.usable.front, over paving` | A 1-wide path from a door straight out to the far side of a place, on the ground row, only over `over` blocks with nothing standing on them. |
+| `beams:` | `beams: at x 4 and 6 and 8, hanging lanterns` | Tie beams across the room at the wall top (`y N` to move), each with a lantern hanging under the middle. |
+| `frame:` | `frame:` or `frame: posts timber, plate none` | A timber frame: posts up the corners and a plate round the wall top. Only replaces plain wall blocks, so doors and windows stay. |
+| `shutters:` | `shutters:` or `shutters: spruce_trapdoor` | An open trapdoor flat on the wall each side of every window, where the wall beside the glass is plain wall, it is not the only block between two windows, and nothing is in front. |
+| `pots:` | `pots: beside front door` or `pots: red_tulip, beside front door` | A flower pot each side of a door, outside, where the cell is empty and has ground under it. |
+| `path:` | `path: from front door, to plot.usable.front, over paving` | A 1-wide path (role `path` unless named first) from a door straight out to the far side of a place, on the ground row, only over `over` blocks with nothing standing on them. |
 
 Name a door by its wall: `front door`, `east door`. The room must have
-exactly one door on that wall.
+exactly one door on that wall. The roles each line uses when it does not
+name one are in *Default roles*.
 
 ### Roofs
 
@@ -299,7 +362,6 @@ A plan draws one level from above as a picture of characters:
 plan shop level 0:
   legend:
     #: leave                 # the walls, already built
-    .: leave
     b: barrel, facing up
     c: chest, facing front
     h: hay_block, axis y
@@ -319,8 +381,15 @@ plan shop level 0:
   expected.
 - Every character must be in the legend, and every legend entry must be
   used. A space is an error (use `.`).
+- `.` means `leave` without a legend line. A legend may still give `.`
+  another meaning (the storage cellar's says `.: floor`). No other character
+  has a default; `#` in particular must be in the legend.
+- A legend line's key is the one character before the colon, whatever it is:
+  `#: wall` is an entry, not a comment. After the value, `#` starts a
+  comment as usual (`#: leave   # the walls`). A legend line that does not
+  start with a character and a colon, such as `# the walls`, is a comment.
 - A legend entry is anything `place:` takes: a block or role with
-  properties, `height N`, `leave`, `air` or `lantern post`.
+  properties, `height N`, or a pseudo-block (`leave`, `air`, `lantern post`).
 - Several plans of the same place at different levels build something layer
   by layer (see the hand cart in `logging_hut.mason`).
 
@@ -367,12 +436,13 @@ The `storage cellar` plan's legend words:
 ### `weather:`
 
 ```
-weather: from y -1
+weather: from ground
 weather: all
 ```
 
 Applies the style's weathering (greymantle: some stone bricks become cracked
-or mossy) at this point in the file, to every block from `y` up (or all). It
+or mossy) at this point in the file, to every block from `y` up (`from ground` is
+`from y -1`), or all. It
 is the only variation in Mason and it is not random: each block's pick is a
 hash of its position and the `seed:`, so it is the same on every run.
 Because it runs where it is written, put it after anything that looks at
@@ -382,10 +452,13 @@ Because it runs where it is written, put it after anything that looks at
 
 ```
 label: Front door, at hut.front.centre + up 1, side left, on iso front-left and front
+label: "Goods: hay, barrels and water", x 4..5, z BORDER, side left
 ```
 
-A label on the pictures: the text (no commas), where it points (`at` or
-`x`/`y`/`z`; it points at the middle of that box), `side left/right` (which
+A label on the pictures: the text (in double quotes when it has a comma;
+an unquoted label with a comma is an error that suggests the quotes), where
+it points (`at` or
+`x`/`y`/`z`, with `ground` or `floor` for y; it points at the middle of that box), `side left/right` (which
 column; plans and cutaways place it by position), and `on` the views it
 belongs to (default: every view). A view named in `on` that is not on the
 `views:` line is an error.

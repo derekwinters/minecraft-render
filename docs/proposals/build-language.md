@@ -18,7 +18,7 @@ measurements in the style file.
 
 This proposal answers yes, with a small language called **Mason** and a
 working prototype that rebuilds the logging hut **block for block**
-(2,323 blocks, 0 differences) from a 277-line text file.
+(2,323 blocks, 0 differences) from a 274-line text file.
 
 ## Why YAML, JSON or Markdown alone is not enough
 
@@ -53,15 +53,19 @@ builder's notes.
 Most of a file is **intent**, one line per architectural idea:
 
 ```
-hut: room, x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
+room hut: x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
   floor: timber_planks
-  walls: wall, height WALL_TOP, base course base, footing base
+  walls: height WALL_TOP
   roof: gable, ridge along x
   door: front, at FRONT_DOOR_X, lintel feature, torches both sides
   door: east, double, at LOADING_DOOR_Z, lintel feature, torches both sides
   window: front, at FRONT_WINDOW_A and FRONT_WINDOW_B, y WINDOW_LOW..WINDOW_HIGH
-  beams: timber, at x BEAM_A and BEAM_B and BEAM_C, hanging lanterns
+  beams: at x BEAM_A and BEAM_B and BEAM_C, hanging lanterns
 ```
+
+The roles a line would nearly always name come from the style when left
+out: `walls: height WALL_TOP` is greymantle's wall role with a base course
+and footing of its base role, and `beams:` uses the timber role.
 
 When intent is not enough, drop to a **plan**: a picture of one level from
 above, each character explained in a legend:
@@ -86,7 +90,7 @@ place: item_frame, wall east, item saw, x SAW_X, y 2, z 3 and 4
 ### 2. Roles, not blocks
 
 A build says `wall`, `base`, `roof`, `timber`; the style says which block
-each one is. The logging hut's warm look is twelve role lines; the market
+each one is. The logging hut's warm look is eleven role lines; the market
 stall's timber variant is four. A file may use raw block ids, but roles are
 what make one file restyle.
 
@@ -102,7 +106,7 @@ moves them.
 ```
 dimensions:
   HUT_X1: 10, proposal: hut 9 wide; x 11..13 is the log yard
-  RIDGE_Y: WALL_TOP + 1 + HUT_DEPTH // 2, derived
+  RIDGE_Y: WALL_TOP + 1 + HUT_DEPTH / 2, derived
 ```
 
 This is the repo's existing rule for scenes ("every dimension in a named
@@ -140,10 +144,10 @@ with different Python hash seeds and require the same hash.
 
 Unknown statements, words, blocks, roles, places, dimensions, views, grid
 characters and unused legend entries are all errors with a file, a line and
-a did-you-mean (two messages from early drafts of the examples):
+a did-you-mean (two messages from drafts of the examples):
 
 ```
-market_stall.mason:94: unknown word "barrels" in "barrels"; this line takes: at, x, y, z, side, on
+market_stall.mason:101: label: "barrels and water" is not one of at, x, y, z, side, on, ground, floor; if it is part of the text, put text with commas in quotes: label: "Goods: hay bales, barrels and water", ...
 logging_hut.mason:110: storage cellar: cell (4, 1) "#": the outer ring must be all wall
 ```
 
@@ -208,7 +212,7 @@ the *Logging hut in Mason* page of the greymantle style.
 Mason: a stone shop with a serving hatch over a counter, a hip roof, a timber
 awning on two posts, a side door with flower pots and a dirt path, stores
 inside drawn as a plan, goods on the forecourt, weathered walls, and a
-`timber` variant. It is 107 lines including comments and labels, 495 blocks,
+`timber` variant. It is 112 lines including comments and labels, 495 blocks,
 and needed no Python. On its page: four views and the variant.
 
 ## What did not work, or felt awkward
@@ -219,8 +223,9 @@ Honest notes from writing both files:
   furniture on a wall (item frames at y 2 and 3) and the hand cart's levels
   still use `x`/`y`/`z`. Room-relative coordinates (`at hut.inside, from
   left 2`) would help.
-- **No commas in labels**, because commas separate phrases. "Goods: hay,
-  barrels, water" had to become "hay bales barrels and water".
+- **Commas in labels** need quotes, because commas separate phrases: the
+  first draft had to write "hay bales barrels and water"; now label text may
+  be quoted (`label: "Goods: hay bales, barrels and water", ...`).
 - **Plans rotate with the front.** With `front: +z` the grid is drawn from
   the door side, so it is turned 180 degrees from the repo's x/z data. That is
   correct (it is what you see standing at the door) but converting existing
