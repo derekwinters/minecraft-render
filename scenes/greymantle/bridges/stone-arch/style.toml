@@ -51,9 +51,9 @@ outputs = [
 [[module.variants]]
 id = "grid"
 title = "On the world grid"
-summary = "Placed in game with the west bank-end post on x = 100 (east on 123, pending Derek) and the castle wall's parapet: stone-brick wall rail, block posts (one stone brick in the rail, level with its top) on 105 and 115, lantern posts (stone brick, two stone-brick walls, lantern) on 110 and 120, both faces."
+summary = "Placed in game with the west bank-end post on x = 100 (east on 123, pending Derek) and the castle wall's parapet: stone-brick wall rail, block posts (one stone brick in the rail, level with its top) on 105 and 115, lantern posts (stone brick, two stone-brick walls, lantern) on 110 and 120 and at both bank ends, both faces; no diorite in the parapet."
 outputs = [
-  { glob = "out/arch_bridge_grid_short_iso.png", caption = "On the grid, from downstream left" },
+  { glob = "out/arch_bridge_grid_short_iso.png", caption = "On the grid, from downstream left: lantern posts at both bank ends" },
   { glob = "out/arch_bridge_grid_short_front.png", caption = "On the grid, front elevation: in-game X and Y, gold dashed lines on the 0s (lantern posts), blue on the 5s (block posts)" },
   { glob = "out/arch_bridge_grid_vs_wall.png", caption = "Under a run of the wall's proposed parapet (stand-in from its block stacks, buttresses joined to the lantern posts): the same posts on the same x" },
 ]
@@ -88,7 +88,7 @@ outputs = [
 [[module.variants]]
 id = "grid"
 title = "On the world grid"
-summary = "Placed in game with the west bank-end post on x = 100 (east on 163, pending Derek) and the castle wall's parapet: block posts on the 5s from 105 to 155, lantern posts on the 0s from 110 to 160, both faces; on the stepped deck rail and posts step with the deck."
+summary = "Placed in game with the west bank-end post on x = 100 (east on 163, pending Derek) and the castle wall's parapet: block posts on the 5s from 105 to 155, lantern posts on the 0s from 110 to 160 and at both bank ends, both faces; on the stepped deck rail and posts step with the deck."
 outputs = [
   { glob = "out/arch_bridge_grid_long_iso.png", caption = "Flat deck on the grid, from downstream left" },
   { glob = "out/arch_bridge_grid_long_stepped_iso.png", caption = "Stepped deck on the grid: rail and posts step with the deck" },

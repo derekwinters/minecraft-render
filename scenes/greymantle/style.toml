@@ -983,9 +983,9 @@ outputs = [
 [[module.variants]]
 id = "grid"
 title = "On the world grid"
-summary = "The chosen design placed in game with the castle wall's parapet (the wall-rail proposal), so wall, bridge and paths read as one design: the stone-brick wall rail, a block post (one stone brick in the rail, level with its top) on both faces at every world coordinate ending in 5 and a lantern post (stone brick, two stone-brick walls, lantern, level with the bank-end lanterns) at every one ending in 0, the same stacks as the wall's above the rail; no diorite but the bank-end posts' heads. West bank-end post on x = 100, east on 123 (short) or 163 (long), pending Derek. Arches, deck and end posts as approved."
+summary = "The chosen design placed in game with the castle wall's parapet (the wall-rail proposal), so wall, bridge and paths read as one design: the stone-brick wall rail, a block post (one stone brick in the rail, level with its top) on both faces at every world coordinate ending in 5 and a lantern post (stone brick, two stone-brick walls, lantern, level with the bank-end lanterns) at every one ending in 0, the same stacks as the wall's above the rail; the bank-end posts are lantern posts too (Derek: no diorite-capped end posts), so no diorite in the parapet. West bank-end post on x = 100, east on 123 (short) or 163 (long), pending Derek. Arches and deck as approved."
 outputs = [
-  { glob = "out/arch_bridge_grid_short_iso.png", caption = "Short span on the grid: block posts on 105 and 115, lantern posts on 110 and 120, from downstream left" },
+  { glob = "out/arch_bridge_grid_short_iso.png", caption = "Short span on the grid: block posts on 105 and 115, lantern posts on 110 and 120 and at both bank ends, from downstream left" },
   { glob = "out/arch_bridge_grid_short_front.png", caption = "Short span on the grid, front elevation: in-game X and Y, gold dashed lines on the 0s (lantern posts), blue on the 5s (block posts)" },
   { glob = "out/arch_bridge_grid_vs_wall.png", caption = "One design: the short span under a run of the wall's proposed parapet (a stand-in from its block stacks, buttresses joined to the lantern posts), the same posts on the same x" },
   { glob = "out/arch_bridge_grid_long_iso.png", caption = "Long span on the grid: block posts on the 5s from 105 to 155, lantern posts on the 0s from 110 to 160" },

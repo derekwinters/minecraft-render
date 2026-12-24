@@ -64,6 +64,7 @@ FLOOR_TOP = WATER_SURFACE - 1              # COUNT: the dry floor's grass sits w
 DECK_W = 5              # ESTIMATE: overall width across z (z 0..4), as the ward bridge
 WALK_W = DECK_W - 2     # COUNT: 3-wide walk between the parapets (z 1..3)
 END_POST_H = 3          # ESTIMATE: bank-end lantern posts (cobble, wall, diorite), lantern on top
+                        # (grid mode: the lantern-post stack instead, GRID_END_POST)
 FENCE_POST_EVERY = 4    # ESTIMATE: 'fence' parapet: a post every 4 columns (and over each pier)
 POSTS_EVERY = 3         # ESTIMATE: 'posts' parapet: a post every 3 columns (2-wide gaps)
 
@@ -90,6 +91,9 @@ LANTERN_POST_TOP_N = 2  # fence to raise it"): ... two stone-brick walls over th
 LANTERN_CORBEL = False  # ESTIMATE (the wall's buttresses under its lantern posts): an upside-down
                         # stone-brick stair under the cornice below each lantern post, outer faces;
                         # off: see the README (it reads as a stray step on the arch faces)
+GRID_END_POST = 'lantern'   # USER (Derek): no diorite-capped posts at the bank ends; same as the lantern posts
+                        # (grid mode: each bank-end post is the lantern-post stack; grid off keeps the
+                        # approved cobblestone / wall / diorite / lantern post)
 GRID_WEST_X = 100       # ESTIMATE: example in-game x of the west bank-end post
 GRID_END_EXTEND = 0     # pending Derek: columns to extend the deck onto each bank (only 0 is built)
 
@@ -477,6 +481,9 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 w.put(x, y, z, p['rail'])
         for x in (xa, xb):                       # bank-end lantern posts
             y = walk[x]
+            if grid and GRID_END_POST == 'lantern':
+                _lantern_post(w, x, y, z, p)     # Derek: the lantern posts' stack, no diorite
+                continue
             w.put(x, y, z, p['base'])
             for yy in range(y + 1, y + END_POST_H - 1):
                 w.put(x, yy, z, p['rail'])

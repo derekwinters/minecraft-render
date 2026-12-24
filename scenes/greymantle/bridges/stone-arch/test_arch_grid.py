@@ -10,8 +10,9 @@ every one ending in 5 between the bank-end posts, the stone-brick wall rail
 everywhere else with nothing above it; each post is the wall's stack
 measured from the rail level (block post: one stone brick in the rail,
 level with its top, nothing above; lantern post: a stone brick, two stone-brick walls, a lantern, the
-lantern level with the bank-end posts'); no
-diorite in the parapet rows but the bank-end posts' heads; every block
+lantern level with the bank-end posts'); the bank-end posts are the same
+lantern-post stack (Derek: no diorite-capped posts at the bank ends), so no
+diorite or cobblestone anywhere in the parapet rows; every block
 outside the parapet rows is the grid-off build moved by the offset (plus
 the LANTERN_CORBEL corbels when that is on). The vs_wall sheet's stand-in
 wall has the wall's lantern post and buttresses joined to it.
@@ -182,6 +183,7 @@ class WallParapetOnGrid(unittest.TestCase):
         self.assertIsNone(K.BLOCK_POST_CAP)            # Derek: posts on the 5s one block
         self.assertEqual(K.PALETTE[K.LANTERN_POST_TOP], 'stone_brick_wall')
         self.assertEqual(K.PALETTE['rail'], 'stone_brick_wall')
+        self.assertEqual(K.GRID_END_POST, 'lantern')   # Derek: no diorite-capped bank-end posts
 
     def test_world_x_of_the_posts(self):
         """West bank-end post on 100: lantern posts on the 0s, block posts on the 5s."""
@@ -231,14 +233,21 @@ class WallParapetOnGrid(unittest.TestCase):
                     if not info['stepped']:              # level with the bank-end lanterns
                         self.assertEqual(y + 3, walk[xa] + K.END_POST_H)
                 self.assertIn(w.blocks[(wx, walk[x] - 1, z)].name, BRICKS)   # deck face row
+        for z in (0, W - 1):                             # bank-end posts: the lantern-post stack
+            for x in (xa, xb):
+                y, wx = walk[x], x + ox
+                self.assertIn(w.blocks[(wx, y, z)].name, BRICKS)
+                self.assertEqual([getattr(w.get(wx, y + k, z), 'name', None) for k in (1, 2, 3, 4)],
+                                 ['stone_brick_wall', 'stone_brick_wall', 'lantern', None])
+                self.assertEqual(y + 3, walk[x] + K.END_POST_H)
         lanterns = sorted((x, z) for (x, y, z), b in w.blocks.items() if b.name == 'lantern')
         lit = [wx for _, wx, l in info['grid_posts'] if l]
         self.assertEqual(lanterns, sorted((x, z) for x in [xa + ox, xb + ox] + lit
                                           for z in (0, W - 1)))
-        for (x, y, z), b in w.blocks.items():            # diorite: only the bank-end heads
-            if parapet_cell(info, x - ox, y, z) and 'diorite' in b.name:
-                self.assertIn(x - ox, (xa, xb))
-                self.assertEqual((b.name, y), ('polished_diorite', walk[x - ox] + K.END_POST_H - 1))
+        for (x, y, z), b in w.blocks.items():            # no diorite or cobblestone in the parapet
+            if parapet_cell(info, x - ox, y, z):
+                self.assertNotIn('diorite', b.name, (x, y, z))
+                self.assertNotIn('cobblestone', b.name, (x, y, z))
 
     def test_only_the_parapet_changes(self):
         for span, ops, stepped, west in self.cases():
@@ -254,11 +263,15 @@ class WallParapetOnGrid(unittest.TestCase):
                 self.assertEqual(a.keys(), b.keys())
                 for p in a:
                     self.assertEqual((a[p].name, a[p].props), (b[p].name, b[p].props), p)
-                for z in (0, W - 1):                             # bank-end posts as approved
+                for z in (0, W - 1):                             # bank-end posts: approved -> lantern post
                     for x in (i0['xa'], i0['xb']):
-                        for y in range(i0['walk'][x], i0['walk'][x] + K.END_POST_H + 1):
-                            self.assertEqual(w0.blocks[(x, y, z)].name,
-                                             w1.blocks[(x + ox, y, z)].name)
+                        y = i0['walk'][x]
+                        self.assertEqual([w0.blocks[(x, y + k, z)].name for k in range(4)],
+                                         ['cobblestone', 'stone_brick_wall', 'polished_diorite',
+                                          'lantern'])
+                        self.assertIn(w1.blocks[(x + ox, y, z)].name, BRICKS)
+                        self.assertEqual([w1.blocks[(x + ox, y + k, z)].name for k in (1, 2, 3)],
+                                         ['stone_brick_wall', 'stone_brick_wall', 'lantern'])
 
     def test_lantern_corbels(self):
         """The LANTERN_CORBEL option: an upside-down stone-brick stair under the

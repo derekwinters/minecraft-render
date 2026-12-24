@@ -15,9 +15,10 @@ x = 100 and, between the bank ends, the castle wall's parapet (the curtain's
 wall_rail proposal): the stone-brick wall rail, a block post (one stone
 brick in the rail, level with its top) on both faces at every world x ending in 5 and a
 lantern post (stone brick, two stone-brick walls, a lantern) at every one
-ending in 0, its lantern level with the bank-end posts'. Every other block
-is as approved. The World is in world x; info keeps the bridge's local x,
-so labels go through at() (world x = local x + info['ox']).
+ending in 0. The bank-end posts are lantern posts too (Derek: no
+diorite-capped posts at the bank ends). Every other block is as approved.
+The World is in world x; info keeps the bridge's local x, so labels go
+through at() (world x = local x + info['ox']).
 
 The vs_wall sheet's wall is a stand-in built here from the wall proposal's
 block stacks (not from its code): a short run of the buttressed curtain with
@@ -113,7 +114,7 @@ def rail_label(info, wx, side, z=0):
 def end_label(info, end, side, z=0.5):
     x = info['xa'] if end == 'west' else info['xb']
     wx = x + info['ox']
-    lamp = 'as approved' + ('' if wx % K.LIGHT_GRID == 0 else ' (not on a 0: pending Derek)')
+    lamp = 'lantern post' + ('' if wx % K.LIGHT_GRID == 0 else ' (not on a 0: pending Derek)')
     return L(f'{end.capitalize()} bank-end post on x = {wx}: {lamp}',
              at(info, x + 0.5, info['walk'][x] + K.END_POST_H + 0.4, z), side)
 
@@ -125,8 +126,8 @@ def sub(info, w):
     return (f'The castle wall\'s parapet (wall-rail proposal): lantern posts on x = '
             f'{", ".join(map(str, lit(info)))} ({LANTERN_DESC}), block posts on x = '
             f'{", ".join(map(str, blocks(info)))} ({BLOCK_DESC}), both faces; stone-brick wall '
-            f'rail between.\nBank-end posts on x = {info["xa"] + ox} and {info["xb"] + ox} as '
-            f'approved (pending Derek); everything else as approved: pointed arches, {deck}; '
+            f'rail between.\nBank-end posts on x = {info["xa"] + ox} and {info["xb"] + ox}: lantern posts '
+            f'(east position pending Derek); everything else as approved: pointed arches, {deck}; '
             f'{info["length"]} long; {len(w.blocks)} blocks with terrain; sizes ESTIMATE, post '
             'stacks as the wall')
 
@@ -237,16 +238,16 @@ def main():
            note=('Dashed: world x ending in 0 (gold: lantern posts) and in 5 (blue: block posts), '
                  'stopped short of the parapet.\n' + sub(info, w)),
            labels=[
-               L(f'West bank-end post on x = {WEST_X}', at(info, info['xa'] + 0.5,
+               L(f'West bank-end post on x = {WEST_X}: lantern post', at(info, info['xa'] + 0.5,
                  info['walk0'] + K.END_POST_H + 0.4, 0), 'left'),
                block_label(info, WEST_X + 5, 'left',
                            text=f'Block post on x = {WEST_X + 5}: one stone brick, level with the rail top'),
                lantern_label(info, WEST_X + 10, 'left',
                              text=f'Lantern post on x = {WEST_X + 10}: '
-                                  'lantern at walk + 3, as the end posts\''),
+                                  'lantern at walk + 3, as the bank-end posts\''),
                block_label(info, WEST_X + 15, 'right', text=f'Block post on x = {WEST_X + 15}'),
                lantern_label(info, WEST_X + 20, 'right', text=f'Lantern post on x = {WEST_X + 20}'),
-               L(f'East bank-end post on x = {info["xb"] + info["ox"]} (pending Derek)',
+               L(f'East bank-end post on x = {info["xb"] + info["ox"]}: lantern post (position pending Derek)',
                  at(info, info['xb'] + 0.5, info['walk0'] + K.END_POST_H + 0.4, 0), 'right'),
                L(f'Water surface y={K.WATER_SURFACE}',
                  at(info, (b0 + b1) / 2 + 0.5, K.WATER_SURFACE, FRONT_CLIP_Z), 'right'),
@@ -344,7 +345,7 @@ def vs_wall(bridge, info, y_top):
                rail_label(info, WEST_X + 13, 'right'),
                lantern_label(info, WEST_X + 20, 'right',
                              text=f'Bridge lantern post on x = {WEST_X + 20}'),
-               L(f'Bank-end posts on x = {WEST_X} and {info["xb"] + info["ox"]}: as approved',
+               L(f'Bank-end posts on x = {WEST_X} and {info["xb"] + info["ox"]}: lantern posts',
                  at(info, info['xb'] + 0.5, info['walk0'] + K.END_POST_H + 0.4, 0), 'right'),
            ])
 

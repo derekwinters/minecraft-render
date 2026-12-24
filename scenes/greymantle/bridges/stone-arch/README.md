@@ -46,8 +46,9 @@ folder:
   foot where the abutment faces meet the bank, deepslate-brick stair caps on the
   cutwaters.
 - **Lights**: a lantern on each of the four bank-end posts (cobblestone,
-  stone-brick wall, polished diorite), nowhere else; on the world grid also on
-  the lantern posts on world x ending in 0 (see *World grid placement*).
+  stone-brick wall, polished diorite), nowhere else; on the world grid the
+  bank-end posts are lantern posts and the lanterns also stand on the lantern
+  posts on world x ending in 0 (see *World grid placement*).
 
 ## Switches (`build(openings, arch=, parapet=, stepped=, dry=)`)
 
@@ -115,8 +116,8 @@ approved one block for block.
   |---|---|---|
   | Rail | every other column | `stone_brick_wall` at walk (top at walk + 1) |
   | Block post | world x ending in 5 (`BLOCK_POST_GRID` = 5) | one stone brick (weathered mix) at walk in the rail line, nothing above (top at walk + 1, level with the rail top; Derek: "the posts on 5 should only be one block not two") |
-  | Lantern post | world x ending in 0 (`POST_GRID` = 10) | stone bricks (weathered mix) at walk (the block post's body, no slab), `stone_brick_wall` at walk + 1 and walk + 2, `lantern` at walk + 3 (level with the bank-end posts' lanterns) |
-  | Bank-end post (as approved) | the bank ends | `cobblestone` at walk, `stone_brick_wall` at walk + 1, `polished_diorite` at walk + 2, `lantern` at walk + 3 |
+  | Lantern post | world x ending in 0 (`POST_GRID` = 10) | stone bricks (weathered mix) at walk (the block post's body, no slab), `stone_brick_wall` at walk + 1 and walk + 2, `lantern` at walk + 3 |
+  | Bank-end post | the bank ends (`GRID_END_POST` = `'lantern'`) | the lantern post: stone bricks (weathered mix) at walk, `stone_brick_wall` at walk + 1 and walk + 2, `lantern` at walk + 3 (Derek: "I don't like the diorite capped posts on the shore/anchor sides of the bridge") |
 
   The deck's edge under the parapet is as approved: a stone-brick face row at
   walk - 1 on z = 0 and z = 4 (the posts' footing, as the wall's parapet row),
@@ -127,7 +128,7 @@ approved one block for block.
   lantern posts on 110 and 120. Long span: block posts on 105, 115, ..., 155,
   lantern posts on 110, 120, ..., 160. These replace the approved fence's post
   every 4 columns, the posts over the pier middles and the posts beside the
-  slab steps. No diorite in the parapet rows except the bank-end posts' heads.
+  slab steps. No diorite or cobblestone anywhere in the parapet rows.
 - **Stepped deck**: posts stand on the rail level of their column (beside a slab
   step, the higher neighbour's level, a stone-brick block under it); where a
   slab step has no post the rail just steps up on a stone-brick block.
@@ -140,10 +141,11 @@ approved one block for block.
   places over the arches (on a ring's haunch, over a pier, on an abutment), so
   they don't make a rhythm with the arches the way the wall's buttresses do.
   The toggle is kept and tested.
-- **Bank-end posts**: unchanged (cobblestone, stone-brick wall, polished diorite,
-  lantern), both lit, pending Derek. They are not the wall's lantern-post stack
-  (a cobblestone foot and a polished diorite head), but their lanterns stand
-  level with the lantern posts' (walk + 3). With the west one on 100 the
+- **Bank-end posts**: Derek didn't like the approved diorite-capped end posts
+  (cobblestone, stone-brick wall, polished diorite, lantern) on the shore ends,
+  so on the grid both ends, both faces, are built as lantern posts with the same
+  helper (`GRID_END_POST`; stone brick, two stone-brick walls, lantern at
+  walk + 3). With grid mode off they stay as approved. With the west one on 100 the
   east one lands on 123 (short span, 24 long) or 163 (long span, 64 long), not
   on the grid. Pending Derek: extending the deck one block onto each bank would
   put the ends on 100 and 125 (short) or 100 and 165 (long); `GRID_END_EXTEND`
@@ -181,6 +183,7 @@ with their renders: the rail and posts now follow the wall's stone brick.
 | BLOCK_POST_BODY, BLOCK_POST_CAP (block post: stone bricks from the walk, then an optional bottom slab) | 1, none | USER (Derek): posts on the 5s one block, level with the rail |
 | LANTERN_POST_BODY, LANTERN_POST_TOP, LANTERN_POST_TOP_N (lantern post: stone bricks from the walk, then walls, then the lantern) | 1, stone-brick wall, 2 | USER via the wall (PR 129) |
 | LANTERN_CORBEL (stair corbel under the cornice below each lantern post) | False | ESTIMATE (tried, left off) |
+| GRID_END_POST (grid mode: the bank-end posts' stack) | lantern (the lantern post) | USER (Derek): no diorite-capped posts at the bank ends |
 | GRID_WEST_X (grid mode: example world x of the west bank-end post) | 100 | ESTIMATE |
 | GRID_END_EXTEND (deck extended onto each bank) | 0 (only 0 is built) | pending Derek |
 | PIER_T, BATTER | 3, 1 | ESTIMATE |
@@ -209,7 +212,8 @@ long_pointed_stepped_iso, short_pointed_iso, short_stepped_iso, short_land.
 
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_grid.py`
 writes `out/arch_bridge_grid_*.png`, the chosen design on the world grid with the
-castle wall's parapet and the west bank-end post on x = 100: short_iso and
+castle wall's parapet and lantern posts at both bank ends, the west one on
+x = 100: short_iso and
 long_iso (flat decks), short_front (front elevation with in-game X and Y rulers,
 gold dashed lines on the 0s where the lantern posts stand and blue ones on the
 5s, the block posts), long_stepped_iso (rail and posts stepping with the deck)
