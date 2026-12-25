@@ -53,6 +53,10 @@ def read_patio(src, n, value):
             said['roof' if m[2] in ('roofed', 'covered') else 'fence'] = m[3]
         if posts:
             said['posts'] = int(posts[1])
+        if re.fullmatch(r'(an? )?(railings?|rails?|fence|fenced in)', p):
+            _err(src, n, f"for a fence round the deck, write 'railed' (or 'railed with oak'), like '{example}'")
+        if re.fullmatch(r'(an? )?(porch |patio )?roof', p):
+            _err(src, n, f"for a roof over the deck, write 'roofed' (or 'roofed with dark oak'), like '{example}'")
         parts += [] if posts else [m[2] if m else p]
     roofed, value = _flag(src, n, ', '.join(parts), ('roofed', 'covered', 'with a roof'))
     railed, value = _flag(src, n, value, ('railed', 'fenced', 'with a railing', 'with railings'))

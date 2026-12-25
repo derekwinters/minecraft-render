@@ -2308,6 +2308,23 @@ class Step43Porch(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep43(unittest.TestCase):
+    def test_porch_is_patio(self):
+        box = 'box: 7 wide, 5 deep, 4 tall\nraised: 1\n'
+        a, b = compile_text(box + 'porch: 2 deep, roofed\n'), compile_text(box + 'patio: 2 deep, roofed\n')
+        self.assertEqual(list(a.world.items()), list(b.world.items()))
+        self.assertTrue(compile_text(box + 'patio: oak, with a roof, with railings\n').patio.railed)
+
+    def test_misplaced_and_misworded(self):
+        box = 'box: 7 wide, 5 deep, 4 tall\n'
+        for text, expect in (('posts: 4', "go on the patio line"), ('railing: oak', "go on the patio line"),
+                             ('porch roof: dark oak', "go on the patio line"),
+                             ('patio: oak, railing', "write 'railed'"), ('patio: oak, a roof', "write 'roofed'")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(box + text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
