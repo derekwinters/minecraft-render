@@ -5,7 +5,7 @@
 # water or land, short span (shore abutments only) or long span (piers with upstream
 # cutwaters). arch_bridge.py renders the designs; arch_bridge_grid.py places the chosen
 # design on the world grid with the castle wall's parapet (block posts on the 5s, lantern posts on the 0s); arch_bridge_wall_body.py the
-# castle-wall body option (buttresses, corbelled parapet, plinth; 7-wide arches, or 5-wide; 7 across, 5 across or 5 wide throughout; 2x2 end posts); arch_smoothing.py the arch smoothing study (close-ups of the 17-wide and 7-wide arches: stairs only, stairs and slabs, slabs only), with arch_runs.py Derek's column runs for the 17-wide arch, steeper toward the jambs (two endings); concept renders only, no 3D exports yet.
+# castle-wall body option (buttresses, corbelled parapet, plinth; 7-wide arches, or 5-wide; 7 across, 5 across or 5 wide throughout; 2x2 end posts); arch_smoothing.py the arch smoothing study (close-ups of the 17-wide and 7-wide arches: stairs only, stairs and slabs, slabs only), with arch_runs.py Derek's column runs for the 17-wide arch, steeper toward the jambs (two endings), and arch_text.py the same arch drawings defined in short text files (arches/*.arch); concept renders only, no 3D exports yet.
 # Every size is an ESTIMATE, recorded in arch_kit.py. Spec: docs/tools/style-manifest.md.
 title = "Stone Arch Bridge"
 summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice), short or long span, flat or stepped deck; round, segmental and lintel arches and posts or solid parapets stay as options."
@@ -34,7 +34,7 @@ outputs = [
 id = "short-span"
 title = "Short span"
 summary = "One pointed arch, 8 clear, rise 6, on two shore abutments, no piers; fence parapet."
-scene = ["arch_bridge.py", "arch_bridge_grid.py", "arch_bridge_wall_body.py", "arch_smoothing.py", "arch_runs.py"]
+scene = ["arch_bridge.py", "arch_bridge_grid.py", "arch_bridge_wall_body.py", "arch_smoothing.py", "arch_runs.py", "arch_text.py"]
 outputs = [
   { glob = "out/arch_bridge_short_pointed_iso.png", caption = "Pointed arch, fence parapet, over water" },
   { glob = "out/arch_bridge_short_land.png", caption = "The same over a dry hollow with a lane" },
@@ -120,6 +120,17 @@ outputs = [
   { glob = "out/arch_smoothing_iso.png", caption = "The 17-wide arch's three versions from below: the soffit stairs and slabs" },
   { glob = "out/arch_runs_17.png", caption = "Derek's column runs for the 17-wide arch, steeper toward the jambs, front elevations with columns 1-17: the slabs-only reference; 8-10 slab, 6-7 / 11-12 block, 4-5 / 13-14 slab, each run half a block lower, then A (3 stair, 2 block, 1 jamb stair, about a block lower each) and B (3 slab, 2 block, 1 jamb stair on the springing line, a block to a block and a half lower each)" },
   { glob = "out/arch_runs_iso.png", caption = "Derek's column runs with the two steep endings, A and B, from below: the soffits" },
+]
+
+[[module.variants]]
+id = "arch-text"
+title = "Arch drawings from text"
+summary = "Derek: \"I want a way to use mason, or maybe a new system, to define these 2D renders as well.\" A flat front-view arch drawing defined in a short text file (arches/*.arch, one fact per line: arch: 17 wide, then run lines such as 8-10: slab and 6-7: block, down 1/2, crown outward, the right half mirrored) and drawn by arch_text.py with arch_runs.py's builder. runs_reference, runs_a and runs_b reproduce the three rows of the arch runs sheet block for block."
+outputs = [
+  { glob = "out/arch_text_runs_17.png", caption = "The three runs files stacked like the arch runs sheet: the study's slabs only (reference), A and B, each label one run line of its file" },
+  { glob = "out/arch_text_runs_reference.png", caption = "arches/runs_reference.arch: the smoothing study's slabs-only 17-wide arch" },
+  { glob = "out/arch_text_runs_a.png", caption = "arches/runs_a.arch: Derek's runs, then about a block per column (A)" },
+  { glob = "out/arch_text_runs_b.png", caption = "arches/runs_b.arch: Derek's runs, then 1 to 1½ blocks per column (B)" },
 ]
 
 [[module]]

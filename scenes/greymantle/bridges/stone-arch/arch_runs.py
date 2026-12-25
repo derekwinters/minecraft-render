@@ -144,45 +144,74 @@ def piece_of(bot):
     return 'stair', int(lo) + 1, int(lo), '-x' if a < b else '+x'
 
 
+# The materials runs_piece builds with (arch_text.py passes others from a text file).
+MATERIALS = dict(
+    wall=K._wall,                         # COUNT (K): the weathered stone bricks
+    ring=K.PALETTE['accent_a'],           # COUNT (K): polished diorite
+    keystone=K.PALETTE['feature'],        # COUNT (K): chiseled stone bricks
+    face_slab=S.FACE_SLAB, face_stairs=S.FACE_STAIRS,
+    soffit_slab=S.SOFFIT_SLAB, soffit_stairs=S.SOFFIT_STAIRS,
+    jamb_slab=S.FACE_SLAB,                # COUNT: as built, a slab at the jamb stays diorite
+    jamb_stairs=S.SPRINGER,               # COUNT (S): deepslate-brick stairs at the jambs
+    jamb_through=True,                    # COUNT: the jamb piece runs through the depth (stone
+                                          # brick between the faces); False: on the faces only,
+                                          # as the study's springers
+)
+
+
 def runs_piece(w, x0, version, dy=0):
     """One run-length arch with steep ending `version` in the study's piece of
     spandrel; x0 = the first open column, dy shifts it up (view only). Returns info."""
-    n = WIDTH
     cols = soffits(version)
-    pieces = [piece_of(bot) for bot, _ in cols]
+    info = soffit_piece(w, x0, [bot for bot, _ in cols], dy=dy)
+    info.update(cols=cols, version=version)
+    return info
+
+
+def soffit_piece(w, x0, bots, dy=0, spring=SPRING, mats=None, key_cols=None):
+    """Any arch given as its soffit undersides, one (left half, right half) pair per
+    column left to right, in the study's piece of spandrel; x0 = the first open column,
+    dy shifts it up (view only), mats overrides MATERIALS (keystone None for none),
+    key_cols the keystone's columns (0-based; default the middle one). Returns info."""
+    m = dict(MATERIALS, **(mats or {}))
+    n = len(bots)
+    pieces = [piece_of(bot) for bot in bots]
     top = {x0 + i: p[1] + dy for i, p in enumerate(pieces)}
-    spring = SPRING + dy
+    spring = spring + dy
     ylo, yhi = spring - S.JAMB_ROWS, S.CROWN_TOP + dy + 1 + S.ABOVE
     xa, xb = x0 - S.SIDE, x0 + n - 1 + S.SIDE
     for x in range(xa, xb + 1):
         for z in range(S.DEPTH):
             for y in range(top.get(x, ylo), yhi + 1):
-                K._wall(w, x, y, z)
+                m['wall'](w, x, y, z)
     b0, b1 = x0, x0 + n - 1
-    mid = [b0 + n // 2]
-    p = K.PALETTE
+    mid = [b0 + i for i in (key_cols if key_cols is not None else [n // 2])]
     for z in range(S.DEPTH):
         face = z in (0, S.DEPTH - 1)
         for x in range(b0, b1 + 1):
             if face:
-                w.put(x, top[x], z, p['feature'] if x in mid else p['accent_a'])
+                key = x in mid and m['keystone']
+                w.put(x, top[x], z, m['keystone'] if key else m['ring'])
                 for nb in (x - 1, x + 1):                     # the ring down each riser
                     if nb in top and top[nb] < top[x]:
                         for y in range(top[nb], top[x]):
-                            w.put(nb, y, z, p['accent_a'])
+                            w.put(nb, y, z, m['ring'])
             kind, _, cell, facing = pieces[x - x0]
+            jamb = x in (b0, b1)
+            if jamb and not face and not m['jamb_through']:
+                continue
             if kind == 'slab':
-                w.put(x, cell + dy, z, S.FACE_SLAB if face else S.SOFFIT_SLAB, half='top')
+                blk = (m['jamb_slab'] if jamb else m['face_slab']) if face else m['soffit_slab']
+                w.put(x, cell + dy, z, blk, half='top')
             elif kind == 'stair':
-                jamb = x in (b0, b1)
-                blk = (S.SPRINGER if jamb else S.FACE_STAIRS) if face else S.SOFFIT_STAIRS
+                blk = (m['jamb_stairs'] if jamb else m['face_stairs']) if face else m['soffit_stairs']
                 w.put(x, cell + dy, z, blk, facing=facing, half='top')
         if face:
             for x, nb in ((b0, b0 - 1), (b1, b1 + 1)):
                 for y in range(spring, top[x] + 1):           # jamb ring up the support
-                    w.put(nb, y, z, p['accent_a'])
-    return dict(x0=x0, n=n, spring=spring, top=top, cols=cols, pieces=pieces,
-                xa=xa, xb=xb, ylo=ylo, yhi=yhi, mid=mid, dy=dy, version=version)
+                    w.put(nb, y, z, m['ring'])
+    return dict(x0=x0, n=n, spring=spring, top=top, bots=list(bots), pieces=pieces,
+                xa=xa, xb=xb, ylo=ylo, yhi=yhi, mid=mid, dy=dy)
 
 
 def run_spans(info):

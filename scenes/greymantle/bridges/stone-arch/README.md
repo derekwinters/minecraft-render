@@ -529,6 +529,80 @@ reference, then A, then B) with the columns numbered 1 to 17;
 `out/arch_runs_iso.png`: A and B from below. Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_runs.py`.
 
+## Arch drawings from text (`arch_text.py`, `arches/*.arch`)
+
+Derek: "I want a way to use mason, or maybe a new system, to define these 2D
+renders as well." Each flat front-view arch drawing can be written as a short
+text file in `arches/` instead of Python. `arch_text.py` reads every `.arch`
+file there and draws it in the arch runs' style: the weathered stone-brick wall,
+the diorite ring, the slabs, blocks and stairs under it, the chiseled keystone,
+one label per run line and the columns numbered across the bottom. It builds
+with `arch_runs.py`'s own builder (`soffit_piece`), so a file draws exactly what
+the hand-coded arches draw. Arch A of the runs sheet:
+
+```
+arch: 17 wide
+ring: diorite
+wall: stone bricks
+keystone: chiseled, above 9
+8-10: slab
+6-7: block, down 1/2
+4-5: slab, down 1/2
+3: stair, down 1/2
+2: block, down 1
+1: stair, down 1
+```
+
+One fact per line, `word: value`, in any order, except that the run lines are
+read from the crown outward. `#` starts a comment.
+
+- `arch: 17 wide`: the opening's width; its columns are numbered 1 to 17 left
+  to right.
+- Run lines, `8-10: slab` or `3: stair, down 1/2`: the piece under the ring in
+  those columns, and how far its underside is below the run just inside it.
+  The first run line is the crown, under the keystone row, and has no `down`.
+  The right half mirrors the left (column 6 is column 12 mirrored), so only the
+  left half is needed; both sides may be written too, as `6-7 / 11-12: block`
+  or `6-7, 11-12: block`.
+- Pieces: `slab` (a top slab, its underside half a block under the ring),
+  `block` (the ring itself, nothing under it) and `stair` (an upside-down stair
+  facing into the opening). A stair's underside is its lower, outer half; the
+  run outside it measures `down` from there. A slab's underside is always half a
+  block off the rows and a block's or stair's on a row, so the amounts have to
+  add up (the file says so with the line number if they do not).
+- Amounts: `1/2`, `half`, `1`, `1 1/2`, `1.5`, `1½`, `2`; `up 1/2` raises a run.
+- `ring:` (default polished diorite; plain `diorite` means polished diorite as
+  on the bridge) gives the ring and the face slabs and stairs; `wall:` (default
+  stone bricks, weathered as on the bridge) the spandrel and the soffit between
+  the faces; `jamb:` (default deepslate bricks) the slab or stair in columns 1
+  and 17 on the faces (`jamb: ring` for none; `jamb: deepslate bricks, faces
+  only` leaves the jamb columns open between the faces, as the smoothing study
+  builds its springers); `keystone: chiseled, above 9` (default; `keystone:
+  none` for none).
+- Optional: `title:` (the label at the arch's top left), `rise: 6` (rows from
+  the springing line up to the keystone row, default 6, the study's y=63 to
+  y=69), `mirror: off` (every column given; a run then measures from the column
+  next to it toward the crown).
+
+So the smallest file is `arch:` and the run lines. Mistakes come back as one
+plain message naming the file and line: an unknown word or piece, a column
+given twice or not at all, a range that is not mirrored, a run written before
+the run inside it, an amount that is not a whole or half block, a piece that
+would drop below the springing line.
+
+`arches/runs_reference.arch`, `runs_a.arch` and `runs_b.arch` are the three
+rows of `out/arch_runs_17.png` (the study's slabs only, A and B); the tests
+check that they give the same blocks as `arch_runs.py` and `arch_smoothing.py`.
+`out/arch_text_<name>.png` draws each file alone and
+`out/arch_text_runs_17.png` stacks the three like the runs sheet. To try a new
+arch, copy a file in `arches/`, change the run lines and run
+`python -m blockrender scenes/greymantle/bridges/stone-arch/arch_text.py`
+(add the new image to `style.toml`). Tests:
+`python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_text.py`.
+
+This is kept apart from Mason (the 3D build words) for now. It could later
+fold into Mason as an `arch:` word whose run lines are these lines.
+
 ## Supports
 
 - **Piers**: 3 thick along the bridge, weathered stone bricks from the bed to the
