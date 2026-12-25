@@ -63,6 +63,9 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('foot', 'base', 'base course', 'footing'):
         "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
     ('hearth', 'fireplace'): "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
+    ('chimney breast', 'breast', 'hood', 'forge hood', 'forge', 'stack', 'flue'):
+        "the chimney's stack goes on the chimney line, as wide as it is, like "
+        "'chimney: left, stone bricks, 3 wide, with a hearth'",
     ('wing roof', 'shed'): "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'",
     ('ridge',): "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
     ('weathering',): "weathering goes on the walls line, like 'walls: stone bricks, weathered'",

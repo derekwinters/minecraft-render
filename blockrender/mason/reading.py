@@ -69,6 +69,13 @@ def _place(p, places):
     return bare if bare in places else p
 
 
+def _move(p):
+    """'1 right of the middle', '2 back' -> (dx, dz) blocks along a wall; anything else -> None."""
+    m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:to the\s+)?(left|right|front|back)'
+                     r'(?:\s+of(?:\s+the)?\s+(?:middle|centre|center))?', p)
+    return m and (OUT[m[2]][0] * int(m[1]), OUT[m[2]][1] * int(m[1]))
+
+
 def _spot(p):
     """'the left wall' -> 'left'; 'right back corner' -> 'back right'; anything else -> None."""
     words = set(p.replace('-', ' ').split()) - {'the', 'corner', 'wall', 'side'}

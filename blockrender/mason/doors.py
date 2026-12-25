@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from ..palette import PALETTE
 from .geometry import ARCHED, _arch, _door_spot, _no_round_arch, _pair
 from .raised_and_sunk import _steps
-from .reading import FACING, OUT, _err, _flag, _hint, _parts, _phrases, _place
+from .reading import FACING, OUT, _err, _flag, _hint, _move, _parts, _phrases, _place
 
 DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right',
                'wing front': 'wing front', 'wing': 'wing front', 'front of the wing': 'wing front'}
@@ -68,13 +68,11 @@ def read_door(src, n, value):
             wide = int(m[1])
             if wide not in (1, 2):
                 _err(src, n, f"a door is 1 or 2 wide (a pair), not {wide}: write it like 'door: front, oak, 2 wide'")
-        elif off := re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:to the\s+)?(left|right|front|back)'
-                                 r'(?:\s+of(?:\s+the)?\s+(?:middle|centre|center))?', p):
+        elif off := _move(p):
             if shift != (0, 0):
                 _err(src, n, f"'{p}' is extra: say once how far from the middle, like "
                              f"'door: front, 1 right of the middle'")
-            dx, dz = OUT[off[2]]
-            shift = (dx * int(off[1]), dz * int(off[1]))
+            shift = off
         elif m or re.fullmatch(r'double( doors?)?|pair( of doors)?', p):
             _err(src, n, f"'{p}' is extra: say how wide once, like 'door: front, oak, 2 wide'" if m else
                          "for a pair of doors, say how wide, like 'door: front, oak, 2 wide'")

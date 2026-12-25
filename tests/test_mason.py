@@ -2804,6 +2804,27 @@ class Step52WideChimney(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep52(unittest.TestCase):
+    def test_a_chimney_moves_along_its_wall(self):
+        b = compile_text('box: 10 wide, 8 deep, 5 tall\nchimney: left, 3 wide, 1 back of the middle, with a hearth\n')
+        self.assertEqual(b.chimney.cells, [(2, 7), (2, 8), (2, 9)])
+        self.assertEqual(b.chimney.fire, (3, 0, 8))
+        self.assertEqual(compile_text(BOX + 'chimney: back, 1 right\n').chimney.x, 8)   # 1 wide too
+
+    def test_pointers(self):
+        for text, said in (('chimney: left, 3 wide, 1 right\n', 'move the chimney to the front or back'),
+                           ('chimney: left, 3 wide, 2 back\n', "moved past the left wall's corner"),
+                           ('chimney: back right, 1 back\n', 'only a chimney in the middle of a wall moves'),
+                           ('chimney: left, 1 back, 1 front\n', 'say once how far from the middle'),
+                           ('chimney: left, 3 deep\n', 'one block deep'),
+                           ('chimney: left, forge hood\n', 'say how wide it is'),
+                           ('chimney breast: left\n', "the chimney's stack goes on the chimney line"),
+                           ('hood: left\n', "the chimney's stack goes on the chimney line")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
