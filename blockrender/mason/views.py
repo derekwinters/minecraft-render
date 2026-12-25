@@ -6,6 +6,10 @@
                           (the same orientation as a plan grid)
     cutaway level N       iso front-left, looking down steeply, everything above
                           level N + 2 off
+    cutaway room NAME     the same camera, cut to show one room's floor: everything
+                          above the room's walking level + 1 off, and its walls and
+                          partitions cut down to one row, so what stands on its
+                          floor (beds, chests, candles) shows over them
     front / back / left / right / east / ...   an elevation seen from that side
     section x N           an elevation from the low-x side, x below N cut away
                           (also section z N)
@@ -15,6 +19,7 @@ import os
 import numpy as np
 
 from ..render import Camera, L, ISO_VIEWS, iso, ortho, render, Style
+from ..world import World
 from .space import VEC
 
 CUTAWAY_PITCH = 58          # a cutaway looks down steeply, over the cut walls
@@ -55,8 +60,10 @@ def camera(words, res, node):
             corner, level = 'front-left', None
             if len(w) >= 3 and w[1] == 'level':
                 level = int(w[2])
+            elif len(w) >= 3 and w[1] == 'room':
+                level = None                      # cutaway_world() cuts the world instead
             else:
-                raise node.error('write "cutaway level N"')
+                raise node.error('write "cutaway level N" or "cutaway room <name>"')
         else:
             if len(w) != 2:
                 raise node.error(f'"{" ".join(words)}": write "iso front-left" (or front-right, '
@@ -74,7 +81,7 @@ def camera(words, res, node):
             raise node.error(f'iso: "{corner}" is not a corner')
         pitch = o.get('pitch', CUTAWAY_PITCH if kind == 'cutaway' else None)
         cam = iso(lib[0], yaw=o.get('yaw', 45.0), **({'pitch': pitch} if pitch else {}))
-        clip = {'y': (None, level + 2)} if kind == 'cutaway' else None
+        clip = {'y': (None, level + 2)} if kind == 'cutaway' and level is not None else None
         return cam, clip
     if kind == 'plan':
         if len(w) != 3 or w[1] != 'level':
@@ -96,6 +103,35 @@ def camera(words, res, node):
     return ortho(LIB_SIDE[d]), None
 
 
+def cutaway_room(res, words, node=None):
+    """The room a "cutaway room NAME" view names, or None for any other view;
+    raises the node's error when there is no such room."""
+    _, w = _opts(words, ('yaw', 'pitch'))
+    if len(w) < 3 or w[:2] != ['cutaway', 'room']:
+        return None
+    name = ' '.join(w[2:])
+    sp = res.spaces.get(name)
+    if sp is None or sp.kind != 'room':
+        rooms = [k for k, v in res.spaces.items() if v.kind == 'room']
+        msg = f'cutaway room {name}: no room "{name}"; the rooms are: {", ".join(rooms) or "none"}'
+        if node is not None:
+            raise node.error(msg)
+        raise ValueError(msg)
+    return sp
+
+
+def cutaway_world(world, sp):
+    """The world cut for a room cutaway: nothing above the room's walking level
+    + 1, and the room's walls and partitions only one row high."""
+    y0 = sp.box.y0
+    rim = set(sp.box.perimeter())
+    out = World()
+    out.blocks = {(x, y, z): b for (x, y, z), b in world.blocks.items()
+                  if y <= y0 + 1 and not (y == y0 + 1 and ((x, z) in rim
+                                                           or (x, y, z) in sp.partitions))}
+    return out
+
+
 def render_views(res, out='out', only=None, label_size=26):
     """Render every view of a compiled Result; returns the paths written."""
     paths = []
@@ -109,12 +145,14 @@ def render_views(res, out='out', only=None, label_size=26):
         if only and key not in only:
             continue
         cam, clip = camera(words, res, node)
+        room = cutaway_room(res, words, node)
+        world = cutaway_world(res.world, room) if room is not None else res.world
         auto = words[0] in ('plan', 'cutaway')   # sides go by position on the picture
         labels = [L(t, pt, 'auto' if auto else side) for t, pt, side, views, _ in res.labels
                   if views is None or key in views]
         path = os.path.join(out, f'{name}_{slug(words)}.png')
         title = f'{res.title or res.name}: {key}'
-        render(res.world, cam, path, labels=labels, title=title, note=note, clip=clip,
+        render(world, cam, path, labels=labels, title=title, note=note, clip=clip,
                compass=res.frame.rose(), front=res.frame.front, style=st)
         paths.append(path)
     return paths

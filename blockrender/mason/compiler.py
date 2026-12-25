@@ -22,13 +22,16 @@ from . import expr as E
 from .parts import load_style
 from .space import Box, Frame, OPP, VEC, SELECTORS, select, grid_map, right_of
 from .syntax import MasonError, Node, Quoted, parse, suggest
+from .walls import WallSpec
 
 # ------------------------------------------------------------------ vocabulary
 HEADER = ('mason', 'title', 'name', 'style', 'colourway', 'plot', 'front', 'compass', 'seed',
           'game y', 'dimensions', 'roles', 'views')
 STATEMENTS = ('place', 'fill', 'clear', 'ground', 'part', 'label', 'weather')
-ROOM_STATEMENTS = ('walls', 'floor', 'roof', 'door', 'window', 'beams', 'frame', 'shutters',
-                   'pots', 'path', 'place', 'fill', 'clear', 'part', 'label')
+ROOM_STATEMENTS = ('walls', 'floor', 'ceiling', 'partition', 'roof', 'door', 'window', 'beams',
+                   'frame', 'shutters', 'pots', 'path', 'place', 'fill', 'clear', 'part', 'label')
+# room lines that take indented lines below them: {statement: the lines they take}
+CHILDREN = {'part': ('plan',), 'partition': ('door',)}
 SOURCES = ('user', 'screenshot', 'estimate', 'proposal', 'agreed', 'house-style', 'style',
            'derived')
 # block properties a placement may set, and how their value is read
@@ -47,6 +50,7 @@ LEGEND_DEFAULTS = {'.': 'leave'}
 DEFAULTS = {
     'walls': {'': 'wall'},
     'floor': {'': 'floor'},
+    'ceiling': {'': 'ceiling'},
     'beams': {'': 'timber'},
     'shutters': {'': 'shutter'},
     'pots': {'': 'flower_pot_plant'},
@@ -95,6 +99,11 @@ class Space:
         self.windows = []            # [(face, [(x, y, z)])]
         self.roof_box = None         # the box round the blocks its roof: line laid
         self.doors = []              # [(face, [(x, z)], y)]
+        self.spec = None             # walls.WallSpec when its walls: line names a recipe
+        self.below = None            # the room it stands on (room ...: above <room>)
+        self.jetty = {}              # {direction: blocks} it juts out over the room below
+        self.partitions = set()      # (x, y, z) cells its partition: lines built
+        self.partition_doors = []    # [(face, [(x, z)], y)] doors in its partitions
 
 
 class Step:
@@ -179,6 +188,8 @@ class Compiler:
         self.weathered = {}          # {weathered block: its base block} (the style's)
         self.errors = []             # [(file, line, message)]: every meaning error
         self.failed = set()          # what a failed line would have defined (see guard)
+        self.game_y_given = False    # the file has a game y: line (none counts)
+        self.no_weather = set()      # cells a recipe with weathers=False laid
 
     # ------------------------------------------------------------ entry
     def run(self):
@@ -214,6 +225,12 @@ class Compiler:
                 continue
             labels.append((t, pt, side, keys if views is not None else None, node))
         self.r.labels = labels
+        from .views import cutaway_room            # views imports the renderer: load late
+        for words, node in self.r.views:
+            try:
+                cutaway_room(self.r, words, node)
+            except MasonError as e:
+                self.note(e, None)
         self.raise_errors()
         owner = {}
         for st in self.r.steps:
@@ -326,7 +343,8 @@ class Compiler:
                     self.failed.add(d.head)
         if g('plot'):
             self.plot_line(g('plot'))
-        if g('game y'):
+        self.game_y_given = g('game y') is not None
+        if g('game y') and g('game y').value.strip().lower() != 'none':
             self.game_y = E.number(g('game y').value.strip(), self.dims, g('game y'))
         self.r.game_y = self.game_y
         # style, colourway, roles (+ variant)
@@ -754,7 +772,7 @@ class Compiler:
             return self.declare(n, words[0], ' '.join(words[1:]))
         allowed = ROOM_STATEMENTS if room is not None else STATEMENTS
         if h in allowed:
-            if n.children and h != 'part':
+            if n.children and h not in CHILDREN:
                 raise n.error(f'"{h}" takes no indented lines below it')
             if not n.value and h in self.defaults:
                 raise n.error(f'"{h}:" with nothing after the colon looks like a heading whose '
@@ -809,8 +827,21 @@ class Compiler:
             raise n.error(f'"{name}" is already used (line {self.r.spaces[name].node.line})')
         o = self.opts(n.phrases(), {'x': 'span', 'z': 'span', 'y': 'span', 'at': 'anchor',
                                     'on': 'text', 'in': 'text', 'along': 'items',
-                                    'up': 'items'}, n)
-        if 'on' in o or 'in' in o:
+                                    'up': 'items', 'above': 'text', 'jetty': 'words'}, n)
+        below, jetty = None, {}
+        if 'jetty' in o and 'above' not in o:
+            raise n.error(f'{name}: a jetty juts out over the room below; write '
+                          f'"above <room>, jetty front 1"')
+        if 'above' in o:
+            below, jetty = self.above(o, n, kind, name)
+        if below is not None:
+            b = below.box
+            box = Box(*o.get('x', (b.x0, b.x1)), below.wall_top + 2, below.wall_top + 2,
+                      *o.get('z', (b.z0, b.z1)))
+            for d, k in jetty.items():                 # the jettied walls move out
+                edge = {'+x': 'x1', '-x': 'x0', '+z': 'z1', '-z': 'z0'}[d]
+                box = box.replace(**{edge: getattr(box, edge) + (k if d[0] == '+' else -k)})
+        elif 'on' in o or 'in' in o:
             xs, ys, zs = zip(*self.wall_cells(o, n)[0])
             box = Box(min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
         elif 'at' in o:
@@ -823,13 +854,45 @@ class Compiler:
                     raise n.error(f'{name}: give its {a} range, e.g. "{a} 2..10"')
             box = Box(*o['x'], *o.get('y', (0, 0)), *o['z'])
         sp = Space(name, kind, box, n)
+        sp.below, sp.jetty = below, jetty
         self.r.spaces[name] = sp
         for c in n.children:
-            if kind == 'area' and c.head in ('walls', 'floor', 'door', 'window', 'beams',
-                                             'frame', 'shutters', 'pots', 'path'):
+            if kind == 'area' and c.head in ('walls', 'floor', 'ceiling', 'partition', 'door',
+                                             'window', 'beams', 'frame', 'shutters', 'pots',
+                                             'path'):
                 self.note(c.error(f'"{c.head}" needs a room; {name} is an area'), sp)
                 continue
             self.guard(c, lambda c=c: self.statement(c, sp), sp)
+
+    def above(self, o, n, kind, name):
+        """`above <room>, jetty front 1 and left 1`: the room below, and {direction:
+        blocks} for each wall that juts out over it. The new room stands on the
+        floor layer just over the room below's top row: its walking level is
+        that room's top + 2."""
+        if kind != 'room':
+            raise n.error(f'{name}: "above" stacks a room on a room; {name} is an area')
+        if 'y' in o:
+            raise n.error(f'{name}: "above" gives its y (the room below\'s top + 2); leave out y')
+        other = o['above'].strip()
+        below = self.r.spaces.get(other)
+        if below is None or below.kind != 'room':
+            raise self.needs(n, f'{name}: above "{other}": no room of that name above this line'
+                                f'{suggest(other, self.r.spaces)}', other, f'room {other}')
+        if below.wall_top is None:
+            raise self.needs(n, f'{name}: above {other}: {other} has no walls: line yet, so it '
+                                f'has no top to stand on', f'room {other}')
+        jetty = {}
+        words = o.get('jetty') or []
+        for part in ' '.join(words).split(' and ') if words else ():
+            w = part.split()
+            if len(w) != 2:
+                raise n.error(f'jetty: write a wall and how far it juts, e.g. "jetty front 1" '
+                              f'or "jetty front 1 and left 1", not "{part}"')
+            d = self.frame.dir(w[0], n, flat=True)
+            if d in jetty:
+                raise n.error(f'jetty: the {w[0]} wall is given twice')
+            jetty[d] = E.number(w[1], self.dims, n)
+        return below, jetty
 
     # ---------------------------------------------------------- statements
     def put(self, x, y, z, block, props=None):
@@ -1047,12 +1110,18 @@ class Compiler:
         if 'from y' in o and o.get('from ground'):
             raise n.error('weather: from y N or from ground, not both')
         self.looks('weather')
+        if getattr(self.style, 'weathers_by_position', False) and not self.game_y_given:
+            self.r.warnings.append((n, f'style {self.style.name} weathers each block by its '
+                                       f'position, so the pattern depends on where y 0 is in the '
+                                       f'game: add "game y: N" (the in-game Y of y 0) at the top, '
+                                       f'or "game y: none" to weather by this file\'s own '
+                                       f'positions'))
         w = self.r.world
         lo = GROUND_Y if o.get('from ground') else o.get('from y')
         gy = self.game_y                     # weather by the in-game position (`game y:`)
         sub = World()
         sub.blocks = {(x, y + gy, z): b for (x, y, z), b in w.blocks.items()
-                      if lo is None or y >= lo}
+                      if (lo is None or y >= lo) and (x, y, z) not in self.no_weather}
         self.style.weatherer(sub, self.seed)
         w.blocks.update({(x, y - gy, z): b for (x, y, z), b in sub.blocks.items()})
 
@@ -1230,8 +1299,22 @@ class Compiler:
             raise n.error(f'"{n.head}" goes inside a room')
         return room
 
+    RECIPE_KEYS = {'height': 'int', 'base course': 'block?', 'footing': 'block?', 'top': 'block?',
+                   'field': 'block', 'posts at': 'axislist', 'posts every': 'int'}
+
+    def recipe_of(self, n):
+        """The style's wall recipe a walls / partition / gable ends line names
+        first, or None (then the first word is a block or role)."""
+        ph = n.phrases()
+        if not ph:
+            return None
+        return self.style.recipes.get(' '.join(ph[0]).lower())
+
     def st_walls(self, n, room):
         sp = self._room(n, room)
+        recipe = self.recipe_of(n)
+        if recipe is not None:
+            return self.recipe_walls(n, sp, recipe)
         role, o = self.lead(n, {'height': 'int', 'base course': 'block?', 'footing': 'block?'})
         if 'height' not in o:
             raise n.error('walls: give the height, e.g. "walls: height 5"')
@@ -1250,6 +1333,185 @@ class Compiler:
         sp.walls, sp.wall_top = role, y0 + H
         sp.wall_y0 = y0 + (1 if 'base course' in o else 0)
         sp.box = b.replace(y1=y0 + H)
+
+    def recipe_walls(self, n, sp, recipe):
+        """`walls: <recipe>, height N`: every wall cell textured by its role in the
+        wall (walls.py). The line may override the recipe's rows (base course,
+        footing, top: a block or none), its field, and add posts (posts at x .. /
+        z .., posts every N)."""
+        o = self.opts(n.phrases()[1:], self.RECIPE_KEYS, n)
+        if 'height' not in o:
+            raise n.error(f'walls: {recipe.name}: give the height, e.g. '
+                          f'"walls: {recipe.name}, height 4"')
+        blocks = {}
+        for part, role in recipe.roles().items():
+            try:
+                blocks[part] = self.block(role, n)
+            except MasonError:
+                raise n.error(f'walls: recipe "{recipe.name}" lays {part.replace("_", " ")} '
+                              f'"{role}", which is not a role or block here; add it under '
+                              f'roles:') from None
+        for key, part in (('base course', 'base'), ('footing', 'footing'), ('top', 'top'),
+                          ('field', 'field')):
+            if key in o:
+                blocks[part] = o[key]
+        if ('posts at' in o or 'posts every' in o) and not blocks.get('posts'):
+            raise n.error(f'walls: recipe "{recipe.name}" has no posts to put "at" or "every"')
+        b = sp.box
+        H = o['height']
+        rim = b.perimeter()
+        corners = {(x, z) for x in (b.x0, b.x1) for z in (b.z0, b.z1)}
+        posts = set()
+        every = o.get('posts every', recipe.post_every)
+        if every:
+            for d in VEC:
+                cols = self.wall_columns(sp, d)
+                posts |= {c for i, c in enumerate(cols) if i % every == 0}
+        if 'posts at' in o:
+            axis, vals = o['posts at']
+            for x, z in rim:
+                if axis == 'x' and z in (b.z0, b.z1) and x in vals:
+                    posts.add((x, z))
+                elif axis == 'z' and x in (b.x0, b.x1) and z in vals:
+                    posts.add((x, z))
+        spec = WallSpec(recipe, blocks, b.y0, H, posts)
+
+        def props(part, x, z):
+            if not spec.laid(part):
+                return None
+            return {'axis': 'x' if z in (b.z0, b.z1) else 'z'}
+
+        y0 = b.y0
+        for x, z in rim:
+            if blocks.get('footing'):
+                self.put(x, y0 - 1, z, blocks['footing'], props('footing', x, z))
+            for y in range(y0, y0 + H + 1):
+                part, block = spec.cell(y, (x, z), (x, z) in corners)
+                self.put(x, y, z, block, props(part, x, z))
+                if not recipe.weathers:
+                    self.no_weather.add((x, y, z))
+        for d in sp.jetty:
+            for c in self.wall_columns(sp, d):
+                if c in corners or c in posts:
+                    self.corbel(sp, spec, d, c)
+        sp.spec = spec
+        sp.walls, sp.wall_top = blocks['field'], y0 + H
+        sp.wall_y0 = y0 + (1 if blocks.get('base') else 0)
+        sp.box = b.replace(y1=y0 + H)
+
+    def corbel(self, sp, spec, d, col):
+        """An upside-down stair under the footing of a jettied wall, facing in."""
+        if spec.get('corbels'):
+            self.put(col[0], spec.y0 - 2, col[1], spec.get('corbels'),
+                     {'facing': OPP[d], 'half': 'top'})
+
+    def st_ceiling(self, n, room):
+        """`ceiling: <block>`: the room's inside at its top row (the walls' top
+        course, e.g. a wall plate), or at "y N"."""
+        sp = self._room(n, room)
+        role, o = self.lead(n, {'y': 'int'})
+        y = o.get('y', sp.wall_top)
+        if y is None:
+            raise self.needs(n, 'ceiling: put walls first (it goes at their top row), or give '
+                                '"y N"', f'room {sp.name}')
+        i = sp.box.inset(1)
+        for x in range(i.x0, i.x1 + 1):
+            for z in range(i.z0, i.z1 + 1):
+                self.put(x, y, z, role)
+
+    def st_partition(self, n, room):
+        """`partition: <block or recipe>, x 6 and 9, z 4..9, height 4`: an inside
+        wall across the room at each x (running along z) or each z (along x),
+        wall to wall unless the other axis gives its span. Cells on the room's
+        outer walls or on an earlier partition are the junctions and are left as
+        they are; rows from the walking level up to under the walls' top row
+        unless "height N". Where a partition meets an outer wall whose recipe has
+        partition posts, that wall column becomes a post (and, on a jettied wall,
+        gets a corbel). Its indented door: lines put doors in it."""
+        sp = self._room(n, room)
+        if sp.wall_top is None:
+            raise self.needs(n, 'partition: put the room\'s walls first', f'room {sp.name}')
+        recipe = self.recipe_of(n)
+        ph = n.phrases()
+        if recipe is not None:
+            block, ph = self.block(recipe.field, n), ph[1:]
+        elif ph and ph[0][0].lower() not in ('x', 'z', 'height'):
+            if len(ph[0]) != 1:
+                raise n.error(f'partition: "{" ".join(ph[0])}": one block, role or wall recipe')
+            block, ph = self.block(ph[0][0], n), ph[1:]
+        else:
+            block = self.block('partition', n) if 'partition' in self.roles else sp.walls
+        o = self.opts(ph, {'x': 'items', 'z': 'items', 'height': 'int'}, n)
+        if 'x' not in o and 'z' not in o:
+            raise n.error('partition: say where: "x N" (a wall running front to back) or '
+                          '"z N" (running left to right)')
+        b = sp.box
+        if 'x' in o and 'z' in o:
+            xs, zs = o['x'], o['z']
+            single_x = all(lo == hi for lo, hi in xs)
+            single_z = all(lo == hi for lo, hi in zs)
+            if single_x == single_z:
+                raise n.error('partition: give one axis as single positions (x 6 and 9) and the '
+                              'other as its span (z 4..9)')
+            runs_along = 'z' if single_x else 'x'
+        else:
+            runs_along = 'z' if 'x' in o else 'x'
+        at_axis = 'x' if runs_along == 'z' else 'z'
+        at = [v for lo, hi in o[at_axis] for v in range(min(lo, hi), max(lo, hi) + 1)]
+        if runs_along in o:
+            span = [v for lo, hi in o[runs_along] for v in range(min(lo, hi), max(lo, hi) + 1)]
+        else:
+            span = list(range(getattr(b, runs_along + '0'), getattr(b, runs_along + '1') + 1))
+        lo_at, hi_at = getattr(b, at_axis + '0'), getattr(b, at_axis + '1')
+        for v in at:
+            if not lo_at < v < hi_at:
+                raise n.error(f'partition: {at_axis} {v} is not inside {sp.name} '
+                              f'({at_axis} {lo_at + 1}..{hi_at - 1})')
+        top = o.get('height', sp.wall_top - b.y0)
+        rim = set(b.perimeter())
+        for v in at:
+            run = []
+            for u in span:
+                x, z = (v, u) if at_axis == 'x' else (u, v)
+                if (x, z) in rim or (x, b.y0, z) in sp.partitions:
+                    continue
+                run.append((x, z))
+                for y in range(b.y0, b.y0 + top):
+                    self.put(x, y, z, block)
+                    sp.partitions.add((x, y, z))
+            if run:
+                self.partition_ends(sp, run, runs_along)
+        for c in n.children:
+            if c.head != 'door':
+                raise c.error(f'a partition takes door: lines below it, not "{c.head}"'
+                              f'{suggest(c.head, ("door",))}')
+            if len(at) != 1:
+                raise c.error('door: put doors under a partition at one position (one x or z)')
+            self.guard(c, lambda c=c: self.st_door(c, sp, wall=(runs_along, at[0])), sp)
+
+    def partition_ends(self, sp, run, runs_along):
+        """Posts (and corbels, on a jettied wall) where a partition run meets an
+        outer wall whose recipe asks for partition posts."""
+        spec = sp.spec
+        if spec is None or not spec.recipe.partition_posts or not spec.get('posts'):
+            return
+        b = sp.box
+        rim = set(b.perimeter())
+        a = 0 if runs_along == 'x' else 1
+        run = sorted(run, key=lambda c: c[a])
+        for end, step in ((run[0], -1), (run[-1], 1)):
+            col = list(end)
+            col[a] += step
+            col = tuple(col)
+            if col not in rim:
+                continue
+            spec.post_cols.add(col)
+            for y in spec.post_rows():
+                self.put(col[0], y, col[1], spec.get('posts'))
+            d = ({b.x0: '-x', b.x1: '+x'}.get(col[0]) if runs_along == 'x'
+                 else {b.z0: '-z', b.z1: '+z'}.get(col[1]))
+            if d in sp.jetty:
+                self.corbel(sp, spec, d, col)
 
     def st_floor(self, n, room):
         sp = self._room(n, room)
@@ -1279,8 +1541,14 @@ class Compiler:
         if kind not in kinds:
             raise n.error(f'roof: one of {", ".join(kinds)}, not "{kind}"{suggest(kind, kinds)}')
         o = self.opts(ph[1:], {'ridge along': ('x', 'z'), 'overhang': 'int', 'top': 'int',
-                               'falls': 'dir', 'stairs': 'block', 'cap': 'block',
-                               'gable ends': 'word'}, n)
+                               'overhang eaves': 'int', 'eaves': 'int', 'overhang verges': 'int',
+                               'verges': 'int', 'falls': 'dir', 'stairs': 'block', 'cap': 'block',
+                               'gable ends': 'words'}, n)
+        for k in ('eaves', 'verges'):            # "overhang eaves 1" = "eaves 1"
+            if f'overhang {k}' in o:
+                if k in o:
+                    raise n.error(f'roof: "{k}" is given twice')
+                o[k] = o.pop(f'overhang {k}')
         top = o.get('top', sp.wall_top)
         if top is None:
             raise self.needs(n, 'roof: give "top N" (the row it sits on) or put walls first',
@@ -1289,11 +1557,25 @@ class Compiler:
         cap = o.get('cap') or self.block('roof', n)
         b = sp.box
         ov = o.get('overhang', 0)
+        ov_eaves, ov_verges = o.get('eaves', ov), o.get('verges', ov)
+        if kind != 'gable' and 'verges' in o:
+            raise n.error(f'roof: only a gable has verges; a {kind} roof takes "overhang N"')
+        if kind in ('flat', 'hip'):
+            ov = ov_eaves
         if kind == 'gable':
             along = o.get('ridge along') or ('x' if b.x1 - b.x0 >= b.z1 - b.z0 else 'z')
-            ends = o.get('gable ends', 'walls')
-            end_block = None if ends == 'none' else (sp.walls if ends == 'walls'
-                                                     else self.block(ends, n))
+            ends = ' '.join(o.get('gable ends', ['walls'])).lower()
+            post = None
+            if ends in self.style.recipes:            # gable ends timber frame
+                rec = self.style.recipes[ends]
+                end_block = self.block(rec.field, n)
+                post = self.block(rec.gable_post, n) if rec.gable_post else None
+            elif len(ends.split()) != 1:
+                raise n.error(f'roof: gable ends "{ends}": a block, a role, walls, none or one of '
+                              f'the style\'s wall recipes ({", ".join(self.style.recipes) or "none"})')
+            else:
+                end_block = None if ends == 'none' else (sp.walls if ends == 'walls'
+                                                         else self.block(ends, n))
             if ends == 'walls' and sp.walls is None:
                 raise self.needs(n, 'roof: "gable ends walls" needs walls first (or gable ends '
                                     'none)', f'room {sp.name}')
@@ -1304,12 +1586,12 @@ class Compiler:
                 a0, a1, s0, s1 = b.z0, b.z1, b.x0, b.x1
             lo_f, hi_f = ('+z', '-z') if along == 'x' else ('+x', '-x')
             rows = []
-            for s in range(s0 - ov, s1 + ov + 1):
+            for s in range(s0 - ov_eaves, s1 + ov_eaves + 1):
                 d, e = s - s0, s1 - s
                 f = lo_f if d < e else hi_f if e < d else None
                 rows.append((s, top + 1 + min(d, e), f))
             for s, y, f in rows:
-                for a in range(a0 - ov, a1 + ov + 1):
+                for a in range(a0 - ov_verges, a1 + ov_verges + 1):
                     x, z = (a, s) if along == 'x' else (s, a)
                     if f is None:
                         self.put(x, y, z, cap)
@@ -1317,11 +1599,14 @@ class Compiler:
                         self.put(x, y, z, stairs, {'facing': f})
             if end_block:
                 for a in (a0, a1):
-                    for s, y, _ in rows:
+                    for s, y, f in rows:
                         if s0 <= s <= s1:
                             for yy in range(top + 1, y):
                                 x, z = (a, s) if along == 'x' else (s, a)
-                                self.put(x, yy, z, end_block)
+                                if post and f is None:       # the post on the ridge row
+                                    self.put(x, yy, z, post, {'axis': 'y'})
+                                else:
+                                    self.put(x, yy, z, end_block)
         elif kind == 'lean-to':
             if 'falls' not in o:
                 raise n.error('roof: lean-to needs "falls <direction>" (the low side)')
@@ -1363,12 +1648,29 @@ class Compiler:
         d = self.frame.dir(word, n, flat=True)
         return d, sp.box.face(d)
 
-    def st_door(self, n, room):
+    def st_door(self, n, room, wall=None):
+        """`door: front, at 7` in a room's wall; under a partition: line (wall =
+        (the axis the partition runs along, its position)) a door in that
+        partition, the first word saying which way it faces. `at` may list
+        several positions (one door each). A wall built from a recipe gives its
+        door lintel and jambs unless the line names a lintel (or "lintel none")."""
         sp = self._room(n, room)
         ph = n.phrases()
-        d, face = self._face(sp, ph[0][0], n)
-        o = self.opts(ph[1:], {'at': 'int', 'along': 'int', 'centre': 'flag', 'double': 'flag',
-                               'hinge': ('left', 'right'), 'lintel': 'block',
+        if not ph:
+            raise n.error('door: which wall? e.g. "door: front, centre"')
+        d = self.frame.dir(ph[0][0], n, flat=True)
+        b = sp.box
+        if wall is None:
+            face = b.face(d)
+        else:
+            runs_along, pos = wall
+            if (d in ('+z', '-z')) != (runs_along == 'x'):
+                raise n.error(f'door: a door in a partition faces across it; this partition runs '
+                              f'along {runs_along}, so the door faces '
+                              f'{" or ".join(self.frame.name(k) for k in VEC if (k in ("+z", "-z")) == (runs_along == "x"))}')
+            face = b.replace(z0=pos, z1=pos) if runs_along == 'x' else b.replace(x0=pos, x1=pos)
+        o = self.opts(ph[1:], {'at': 'list', 'along': 'int', 'centre': 'flag', 'double': 'flag',
+                               'hinge': ('left', 'right'), 'lintel': 'block?',
                                'torches both sides': 'flag', 'material': 'block', 'y': 'int'}, n)
         wide = 2 if o.get('double') else 1
         along_x = d in ('+z', '-z')
@@ -1376,65 +1678,105 @@ class Compiler:
         if sum(k in o for k in ('at', 'along', 'centre')) > 1:
             raise n.error('door: one of "along N", "at N" or "centre"')
         if 'along' in o:                           # the door's first block, counted from a corner
+            if wall is not None:
+                raise n.error('door: "along" counts an outer wall from its corner; in a '
+                              'partition say "at N"')
             last = len(self.wall_columns(sp, d)) - 2
             if wide == 2 and o['along'] == last:
                 raise n.error(f'door: double, along {last}: a double door takes along {last} and '
                               f'{last + 1}, but {sp.name}\'s {ph[0][0]} wall is along 1..{last} '
                               f'(0 and {last + 1} are its corners)')
             ends = [self.along(sp, d, a, n) for a in (o['along'], o['along'] + wide - 1)]
-            at = min(c[0] if along_x else c[1] for c in ends)
+            ats = [min(c[0] if along_x else c[1] for c in ends)]
         elif 'at' in o:
-            at = o['at']
+            ats = o['at']
         elif o.get('centre'):
-            at = (lo + hi + 1 - wide) // 2
+            ats = [(lo + hi + 1 - wide) // 2]
         else:
             raise n.error('door: say where along the wall: "along N", "at N" or "centre"')
-        if at <= lo or at + wide - 1 >= hi:
-            raise n.error(f'door at {at}: must be inside the wall ({lo + 1}..{hi - 1}), '
-                          f'not on a corner')
-        y = o.get('y', sp.box.y0)
-        cells = [((a, face.z0) if along_x else (face.x0, a)) for a in range(at, at + wide)]
-        mat = o.get('material') or self.block('door', n)
-        hinges = [o.get('hinge', 'left')] if wide == 1 else ['left', 'right']
-        for cx, cz in cells:
-            for yy in (y, y + 1):
-                self.r.world.blocks.pop((cx, yy, cz), None)
-        for (cx, cz), h in zip(cells, hinges):
-            for half, dy in (('lower', 0), ('upper', 1)):
-                self.put(cx, y + dy, cz, mat, {'facing': d, 'hinge': h, 'open': False,
-                                               'half': half})
-        if 'lintel' in o:
+        spec = sp.spec if wall is None else None
+        lintel = o['lintel'] if 'lintel' in o else (spec.get('door_lintel') if spec else None)
+        jambs = spec.get('jambs') if spec else None
+        for at in ats:
+            if at <= lo or at + wide - 1 >= hi:
+                raise n.error(f'door at {at}: must be inside the wall ({lo + 1}..{hi - 1}), '
+                              f'not on a corner')
+            y = o.get('y', b.y0)
+            cells = [((a, face.z0) if along_x else (face.x0, a)) for a in range(at, at + wide)]
+            mat = o.get('material') or self.block('door', n)
+            hinges = [o.get('hinge', 'left')] if wide == 1 else ['left', 'right']
             for cx, cz in cells:
-                self.put(cx, y + 2, cz, o['lintel'])
-        if o.get('torches both sides'):
-            ox, oz = VEC[d]
-            t = self.block('torch', n)
-            for a in (at - 1, at + wide):
-                tx, tz = (a, face.z0) if along_x else (face.x0, a)
-                self.put(tx + ox, y + 2, tz + oz, t, {'wall': OPP[d]})
-        sp.doors.append((d, cells, y))
+                for yy in (y, y + 1):
+                    self.r.world.blocks.pop((cx, yy, cz), None)
+            for (cx, cz), h in zip(cells, hinges):
+                for half, dy in (('lower', 0), ('upper', 1)):
+                    self.put(cx, y + dy, cz, mat, {'facing': d, 'hinge': h, 'open': False,
+                                                   'half': half})
+            if lintel:
+                for cx, cz in cells:
+                    self.put(cx, y + 2, cz, lintel)
+            if jambs:
+                for a in (at - 1, at + wide):
+                    jx, jz = (a, face.z0) if along_x else (face.x0, a)
+                    for yy in (y, y + 1):
+                        self.put(jx, yy, jz, jambs)
+            if o.get('torches both sides'):
+                ox, oz = VEC[d]
+                t = self.block('torch', n)
+                for a in (at - 1, at + wide):
+                    tx, tz = (a, face.z0) if along_x else (face.x0, a)
+                    self.put(tx + ox, y + 2, tz + oz, t, {'wall': OPP[d]})
+            (sp.doors if wall is None else sp.partition_doors).append((d, cells, y))
 
     def st_window(self, n, room):
+        """`window: front, at 4 and 10, wide 2, up 1..2`: glass in a wall. `at` /
+        `along` list the columns (`wide N` makes each one N columns from there);
+        `y` gives absolute rows, `up` rows over the room's walking level. A wall
+        built from a recipe adds its window lintel, sill and jambs."""
         sp = self._room(n, room)
         ph = n.phrases()
         d, face = self._face(sp, ph[0][0], n)
-        o = self.opts(ph[1:], {'at': 'list', 'along': 'list', 'y': 'span', 'glass': 'block'}, n)
+        o = self.opts(ph[1:], {'at': 'list', 'along': 'list', 'y': 'span', 'up': 'span',
+                               'wide': 'int', 'glass': 'block'}, n)
         along_x = d in ('+z', '-z')
         if 'along' in o:
             if 'at' in o:
                 raise n.error('window: "along" or "at", not both')
             o['at'] = [c[0] if along_x else c[1]
                        for c in (self.along(sp, d, a, n) for a in o['along'])]
+        if 'y' in o and 'up' in o:
+            raise n.error('window: "y" (absolute rows) or "up" (over the walking level), not both')
+        if 'up' in o:
+            o['y'] = (sp.box.y0 + o['up'][0], sp.box.y0 + o['up'][1])
         for k in ('at', 'y'):
             if k not in o:
-                raise n.error(f'window: needs "{k}"' + (' (or "along")' if k == 'at' else ''))
+                raise n.error(f'window: needs "{k}"' + (' (or "along")' if k == 'at' else
+                                                        ' (or "up")'))
+        if o.get('wide', 1) < 1:
+            raise n.error('window: "wide" is at least 1')
+        cols = list(dict.fromkeys(a + k for a in o['at'] for k in range(o.get('wide', 1))))
         g = o.get('glass') or self.block('glass', n)
         cells = []
-        for a in o['at']:
-            for y in range(o['y'][0], o['y'][1] + 1):
+        y0, y1 = o['y']
+        for a in cols:
+            for y in range(y0, y1 + 1):
                 x, z = (a, face.z0) if along_x else (face.x0, a)
                 self.put(x, y, z, g, {'axis': 'x' if along_x else 'z'})
                 cells.append((x, y, z))
+        spec = sp.spec
+        if spec is not None:
+            col = set(cols)
+            for a in cols:
+                x, z = (a, face.z0) if along_x else (face.x0, a)
+                if spec.get('window_lintel'):
+                    self.put(x, y1 + 1, z, spec.get('window_lintel'))
+                if spec.get('window_sill'):
+                    self.put(x, y0 - 1, z, spec.get('window_sill'))
+                for side in (a - 1, a + 1):
+                    if spec.get('jambs') and side not in col:
+                        jx, jz = (side, face.z0) if along_x else (face.x0, side)
+                        for y in range(y0, y1 + 1):
+                            self.put(jx, y, jz, spec.get('jambs'))
         sp.windows.append((d, cells))
 
     def st_beams(self, n, room):

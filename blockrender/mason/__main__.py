@@ -11,6 +11,7 @@
     hash     FILE      sha256 of the sorted block list (the same on every run)
     blocks   FILE      the sorted block list itself (one 'x y z block props' per line)
     parts    FILE      the parts the file's style offers
+    recipes  FILE      the wall recipes the file's style offers (walls: <recipe>, ...)
 
 Options: --variant NAME (compile a named variant), --out DIR (render; default out).
 """
@@ -88,10 +89,20 @@ def cmd_parts(args):
     return 0
 
 
+def cmd_recipes(args):
+    r = _compile(args)
+    for name, rec in sorted(r.style.recipes.items()):
+        print(f'{name}: {rec.doc}\n    {rec.describe()}')
+    if not r.style.recipes:
+        print(f'style {r.style.name} has no wall recipes')
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python -m blockrender.mason',
                                  description='Compile Mason build files (docs/tools/mason.md).')
-    ap.add_argument('command', choices=('check', 'explain', 'render', 'hash', 'blocks', 'parts'))
+    ap.add_argument('command', choices=('check', 'explain', 'render', 'hash', 'blocks', 'parts',
+                                            'recipes'))
     ap.add_argument('file')
     ap.add_argument('--variant')
     ap.add_argument('--out', default='out')

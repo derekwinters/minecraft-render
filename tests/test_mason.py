@@ -812,6 +812,285 @@ class TestGameY(unittest.TestCase):
         self.assertEqual(r.game_y, 93)
 
 
+def toy_style(weatherer=None):
+    """A style with three wall recipes (blockrender/mason/walls.py), for the tests
+    of recipes, stacked storeys, partitions and the weathering warning."""
+    from blockrender.mason.parts import Style
+    from blockrender.mason.walls import Recipe
+    st = Style('toy')
+    st.add_recipe(Recipe('stone', field='wall', footing='base', base='base',
+                         top='polished_andesite', door_lintel='chiseled_stone_bricks'))
+    st.add_recipe(Recipe('timber frame', field='calcite', footing='dark_oak_log',
+                         top='dark_oak_log', posts='dark_oak_log', partition_posts=True,
+                         laid_along=('footing', 'top'), corbels='dark_oak_stairs',
+                         gable_post='dark_oak_log', window_lintel='spruce_planks',
+                         window_sill='spruce_slab', jambs='stripped_spruce_log'))
+    st.add_recipe(Recipe('plain', field='wall', bands={2: 'polished_andesite'},
+                         weathers=False))
+    if weatherer is not None:
+        st.weatherer = weatherer
+        st.weathers_by_position = True
+    return st
+
+
+def toy_build(body, style=None, head=HEAD):
+    from unittest import mock
+    from blockrender.mason import compiler
+    st = style or toy_style()
+    with mock.patch.object(compiler, 'load_style', lambda name, start, node=None: st):
+        return compile_text(head + textwrap.dedent(body), path='t.mason')
+
+
+def toy_err(body, style=None):
+    with unittest.TestCase().assertRaises(MasonError) as cm:
+        toy_build(body, style)
+    return cm.exception.text()
+
+
+class TestWallRecipes(unittest.TestCase):
+    """`walls: <recipe>, height N`: each wall cell textured by its role."""
+
+    def name(self, r, x, y, z):
+        b = r.world.get(x, y, z)
+        return b.name if b else None
+
+    def test_rows_footing_base_field_top(self):
+        r = toy_build('room hut: x 1..5, z 1..4\n  walls: stone, height 3\n')
+        for x, z in ((1, 1), (3, 1), (5, 4), (1, 3)):
+            self.assertEqual([self.name(r, x, y, z) for y in range(-1, 4)],
+                             ['cobblestone', 'cobblestone', 'stone_bricks', 'stone_bricks',
+                              'polished_andesite'])
+        self.assertIsNone(r.world.get(3, 1, 2))                  # inside stays empty
+        self.assertEqual(r.spaces['hut'].wall_top, 3)
+
+    def test_old_form_is_unchanged(self):
+        old = build('room hut: x 1..5, z 1..4\n  walls: height 3, base course base\n')
+        new = toy_build('room hut: x 1..5, z 1..4\n  walls: height 3, base course base\n')
+        self.assertEqual(old.hash(), new.hash())
+
+    def test_line_overrides_the_recipe(self):
+        r = toy_build('room hut: x 1..5, z 1..4\n'
+                      '  walls: stone, height 3, base course none, footing none, top wall\n')
+        self.assertIsNone(r.world.get(1, -1, 1))
+        self.assertEqual({self.name(r, 1, y, 1) for y in range(4)}, {'stone_bricks'})
+
+    def test_timber_corners_plate_and_sill_laid_along(self):
+        r = toy_build('room hut: x 1..7, z 1..5\n  walls: timber frame, height 3\n')
+        self.assertEqual(r.world.get(4, -1, 1).props, {'axis': 'x'})   # sill along the front
+        self.assertEqual(r.world.get(1, -1, 3).props, {'axis': 'z'})   # and along the side
+        self.assertEqual(r.world.get(1, 3, 1).props, {'axis': 'x'})    # plate: corners go with x
+        self.assertEqual(r.world.get(1, 1, 1).name, 'dark_oak_log')    # corner post
+        self.assertEqual(r.world.get(1, 1, 1).props, {})
+        self.assertEqual(r.world.get(4, 1, 1).name, 'calcite')         # field
+
+    def test_posts_at_and_every(self):
+        r = toy_build('room hut: x 1..7, z 1..5\n  walls: timber frame, height 3, posts at x 4\n')
+        self.assertEqual(self.name(r, 4, 1, 1), 'dark_oak_log')        # front and back walls
+        self.assertEqual(self.name(r, 4, 1, 5), 'dark_oak_log')
+        self.assertEqual(self.name(r, 1, 1, 3), 'calcite')
+        r = toy_build('room hut: x 1..7, z 1..5\n  walls: timber frame, height 3, posts every 3\n')
+        self.assertEqual([self.name(r, x, 1, 1) for x in range(1, 8)],
+                         ['dark_oak_log', 'calcite', 'calcite', 'dark_oak_log', 'calcite',
+                          'calcite', 'dark_oak_log'])
+
+    def test_bands_and_no_posts_to_place(self):
+        r = toy_build('room hut: x 1..5, z 1..4\n  walls: plain, height 3\n')
+        self.assertEqual([self.name(r, 1, y, 1) for y in range(4)],
+                         ['stone_bricks', 'stone_bricks', 'polished_andesite', 'stone_bricks'])
+        self.assertIn('has no posts', toy_err('room hut: x 1..5, z 1..4\n'
+                                              '  walls: plain, height 3, posts every 2\n'))
+
+    def test_a_missing_role_says_so(self):
+        from blockrender.mason.walls import Recipe
+        st = toy_style()
+        st.add_recipe(Recipe('daub', field='daub'))
+        e = toy_err('room hut: x 1..5, z 1..4\n  walls: daub, height 3\n', st)
+        self.assertIn('lays field "daub"', e)
+
+    def test_recipe_lintels_jambs_and_sill(self):
+        r = toy_build("""\
+            room hut: x 1..7, z 1..5
+              walls: stone, height 4
+              door: front, at 3
+              door: back, at 3, lintel none
+            room loft: x 1..7, y 8, z 1..5
+              walls: timber frame, height 4
+              window: front, at 3, wide 2, up 1..2
+            """)
+        self.assertEqual(self.name(r, 3, 2, 1), 'chiseled_stone_bricks')
+        self.assertEqual(self.name(r, 3, 2, 5), 'stone_bricks')
+        self.assertEqual([self.name(r, x, 9, 1) for x in (2, 3, 4, 5)],
+                         ['stripped_spruce_log', 'glass_pane', 'glass_pane',
+                          'stripped_spruce_log'])
+        self.assertEqual(self.name(r, 3, 11, 1), 'spruce_planks')     # lintel over y 9..10
+        self.assertEqual(self.name(r, 4, 8, 1), 'spruce_slab')        # sill under
+
+    def test_weathers_false_is_left_plain(self):
+        def crack(world, seed):
+            for p, b in list(world.blocks.items()):
+                if b.name == 'stone_bricks':
+                    world.put(*p, 'cracked_stone_bricks')
+        st = toy_style(crack)
+        r = toy_build('game y: none\nroom a: x 1..4, z 1..4\n  walls: plain, height 2\n'
+                      'room b: x 6..9, z 1..4\n  walls: stone, height 2\nweather: all\n', st)
+        self.assertEqual(self.name(r, 1, 0, 1), 'stone_bricks')
+        self.assertEqual(self.name(r, 6, 1, 1), 'cracked_stone_bricks')
+
+
+class TestStackedStoreys(unittest.TestCase):
+    BODY = """\
+        room ground: x 1..7, z 2..6
+          walls: stone, height 3
+        room upper: above ground, jetty front 1
+          floor: oak_planks
+          walls: timber frame, height 3, posts at x 4
+          ceiling: spruce_planks
+        """
+
+    def test_above_takes_y_and_the_jetty_moves_the_wall(self):
+        r = toy_build(self.BODY)
+        up = r.spaces['upper']
+        self.assertEqual((up.box.x0, up.box.x1, up.box.y0, up.box.z0, up.box.z1),
+                         (1, 7, 5, 1, 6))
+        self.assertEqual(r.world.get(4, 4, 3).name, 'oak_planks')     # floor layer = top + 1
+        self.assertEqual(r.world.get(4, 4, 1).name, 'dark_oak_log')   # the sill over the jetty
+        self.assertEqual(r.world.get(4, 8, 3).name, 'spruce_planks')  # ceiling at the plate row
+
+    def test_corbels_under_the_jettied_posts(self):
+        r = toy_build(self.BODY)
+        corbels = sorted(p for p, b in r.world.blocks.items() if b.name == 'dark_oak_stairs')
+        self.assertEqual(corbels, [(1, 3, 1), (4, 3, 1), (7, 3, 1)])
+        self.assertEqual(r.world.get(4, 3, 1).props, {'facing': '+z', 'half': 'top'})
+
+    def test_errors(self):
+        self.assertIn('no room of that name', toy_err('room up: above cellar\n'))
+        self.assertIn('no walls: line yet', toy_err('room a: x 1..4, z 1..4\n'
+                                                    'room b: above a\n'))
+        self.assertIn('juts out over the room below',
+                      toy_err('room a: x 1..4, z 1..4, jetty front 1\n'))
+
+
+class TestPartitions(unittest.TestCase):
+    BODY = """\
+        room loft: x 1..9, z 1..7
+          walls: timber frame, height 4
+          partition: z 5
+            door: front, at 3 and 7
+          partition: x 5, z 1..5
+        """
+
+    def test_cells_junctions_and_height(self):
+        r = toy_build(self.BODY)
+        sp = r.spaces['loft']
+        along = {(x, z) for x, y, z in sp.partitions if z == 5}
+        self.assertEqual(along, {(x, 5) for x in range(2, 9)})
+        across = sorted({z for x, y, z in sp.partitions if x == 5})
+        self.assertEqual(across, [2, 3, 4, 5])                     # z 5 is the first wall's
+        self.assertEqual({y for _, y, _ in sp.partitions}, {0, 1, 2, 3})   # under the plate
+        self.assertEqual(r.world.get(5, 1, 3).name, 'calcite')
+
+    def test_doors_in_a_partition(self):
+        r = toy_build(self.BODY)
+        for x in (3, 7):
+            b = r.world.get(x, 0, 5)
+            self.assertEqual((b.name, b.props['facing'], b.props['half']), ('oak_door', '-z', 'lower'))
+        self.assertEqual(len(r.spaces['loft'].partition_doors), 2)
+        self.assertEqual(r.spaces['loft'].doors, [])
+        e = toy_err('room loft: x 1..9, z 1..7\n  walls: timber frame, height 4\n'
+                    '  partition: z 5\n    door: left, at 3\n')
+        self.assertIn('faces across it', e)
+
+    def test_posts_where_a_partition_meets_the_wall(self):
+        r = toy_build(self.BODY)
+        self.assertEqual(r.world.get(1, 2, 5).name, 'dark_oak_log')   # z 5 meets both sides
+        self.assertEqual(r.world.get(9, 2, 5).name, 'dark_oak_log')
+        self.assertEqual(r.world.get(5, 2, 1).name, 'dark_oak_log')   # x 5 meets the front
+        self.assertEqual(r.world.get(5, 4, 1).props, {'axis': 'x'})   # the plate stays
+        self.assertEqual(r.world.get(5, 2, 7).name, 'calcite')        # nothing meets the back
+
+    def test_partition_block_defaults_and_errors(self):
+        r = toy_build('room a: x 1..6, z 1..6\n  walls: stone, height 3\n  partition: x 3\n')
+        self.assertEqual(r.world.get(3, 1, 3).name, 'stone_bricks')   # the walls' field
+        r = toy_build('room a: x 1..6, z 1..6\n  walls: stone, height 3\n'
+                      '  partition: oak_planks, x 3, height 1\n')
+        self.assertEqual(r.world.get(3, 0, 3).name, 'oak_planks')
+        self.assertIsNone(r.world.get(3, 1, 3))
+        self.assertIn('say where', toy_err('room a: x 1..6, z 1..6\n  walls: stone, height 3\n'
+                                           '  partition: oak_planks\n'))
+        self.assertIn('not inside', toy_err('room a: x 1..6, z 1..6\n  walls: stone, height 3\n'
+                                            '  partition: x 6\n'))
+
+
+class TestRoofOverhangs(unittest.TestCase):
+    def roof_box(self, line):
+        r = toy_build(f'room a: x 2..8, z 2..6\n  walls: timber frame, height 3\n  roof: {line}\n')
+        return r, r.spaces['a'].roof_box
+
+    def test_eaves_and_verges(self):
+        _, b = self.roof_box('gable, ridge along x, overhang 1')
+        self.assertEqual((b.x0, b.x1, b.z0, b.z1), (1, 9, 1, 7))
+        _, b = self.roof_box('gable, ridge along x, overhang eaves 2, verges 0')
+        self.assertEqual((b.x0, b.x1, b.z0, b.z1), (2, 8, 0, 8))
+        _, b = self.roof_box('gable, ridge along x, overhang 1, verges 3')
+        self.assertEqual((b.x0, b.x1, b.z0, b.z1), (-1, 11, 1, 7))
+        self.assertIn('only a gable has verges',
+                      toy_err('room a: x 2..8, z 2..6\n  walls: stone, height 3\n'
+                              '  roof: hip, verges 1\n'))
+
+    def test_gable_ends_from_a_recipe_get_a_king_post(self):
+        r, _ = self.roof_box('gable, ridge along x, gable ends timber frame')
+        self.assertEqual(r.world.get(2, 5, 4).name, 'dark_oak_log')   # ridge row z 4
+        self.assertEqual(r.world.get(2, 5, 4).props, {'axis': 'y'})
+        self.assertEqual(r.world.get(2, 4, 3).name, 'calcite')
+
+
+class TestWeatherWarning(unittest.TestCase):
+    def warnings(self, extra):
+        st = toy_style(lambda world, seed: None)
+        r = toy_build(extra + 'room a: x 1..4, z 1..4\n  walls: stone, height 2\nweather: all\n', st)
+        return [m for _, m in r.warnings if 'game y' in m]
+
+    def test_warns_without_game_y(self):
+        self.assertEqual(len(self.warnings('')), 1)
+        self.assertEqual(self.warnings('game y: 93\n'), [])
+        self.assertEqual(self.warnings('game y: none\n'), [])
+
+    def test_game_y_none_is_zero(self):
+        st = toy_style(lambda world, seed: None)
+        r = toy_build('game y: none\nroom a: x 1..4, z 1..4\n  walls: stone, height 2\n', st)
+        self.assertEqual(r.game_y, 0)
+
+
+class TestRoomCutaway(unittest.TestCase):
+    BODY = """\
+        views: up = cutaway room loft
+        room hall: x 1..7, z 1..5
+          walls: stone, height 3
+        room loft: above hall
+          walls: timber frame, height 3
+          partition: x 4
+          place: red_bed, part foot, facing front, x 2, y 5, z 3
+          place: candle, x 2, y 6, z 2
+        """
+
+    def test_cuts_walls_to_one_row_and_keeps_the_floor(self):
+        from blockrender.mason.views import cutaway_room, cutaway_world
+        r = toy_build(self.BODY)
+        sp = cutaway_room(r, ['cutaway', 'room', 'loft'])
+        w = cutaway_world(r.world, sp)
+        self.assertEqual(max(y for _, y, _ in w.blocks), 6)
+        self.assertIsNotNone(w.get(1, 5, 1))                  # walls one row high
+        self.assertIsNone(w.get(1, 6, 1))
+        self.assertIsNone(w.get(4, 6, 3))                     # the partition too
+        self.assertIsNotNone(w.get(2, 6, 2))                  # the candle stays
+        self.assertIsNotNone(w.get(2, 5, 3))                  # and the bed
+        self.assertIsNotNone(w.get(4, 2, 1))                  # the hall below untouched
+
+    def test_unknown_room_is_a_check_error(self):
+        e = toy_err(self.BODY.replace('cutaway room loft', 'cutaway room attic'))
+        self.assertIn('no room "attic"', e)
+
+
 class TestDeterminism(unittest.TestCase):
     def test_compile_twice_same_hash(self):
         a = compile_text(HUT, path='t.mason')

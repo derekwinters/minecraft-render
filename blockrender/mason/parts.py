@@ -17,6 +17,14 @@ A STYLE folder (`scenes/<style>/`) may hold a `mason_parts.py` with a
     `walls: height 5` gets a base course and a footing in this style
   * PARTS: `style.add(Part(...))`, named pieces whose geometry is genuinely
     algorithmic (a storage cellar, a chimney fire) and stays in Python
+  * WALL RECIPES: `style.add_recipe(Recipe(...))` (blockrender/mason/walls.py),
+    named wall constructions a room uses as `walls: <recipe>, height N`: the
+    recipe textures every wall cell by its role (footing, base course, field,
+    bands, top course, corners, posts, partition posts, corbels, lintels)
+  * `style.weathers_by_position = True` when its weathering hashes each
+    block's position: then a file that weathers must say which in-game Y its
+    y 0 is (`game y: N`, or `game y: none` for the file's own positions), and
+    `check` warns when it does not
 
 A part declares the option words it takes, so a .mason line that calls it is
 checked like any other line (unknown words are errors with a did-you-mean).
@@ -57,6 +65,13 @@ class Style:
         self.default_seed = None
         self.defaults = {}                 # {statement: {option: role}} (see compiler.DEFAULTS)
         self.parts = {}
+        self.recipes = {}                  # {name: walls.Recipe}
+        self.weathers_by_position = False  # True: a weathering file should give "game y:"
+
+    def add_recipe(self, recipe):
+        if recipe.name in self.recipes:
+            raise ValueError(f'style {self.name}: wall recipe {recipe.name!r} registered twice')
+        self.recipes[recipe.name] = recipe
 
     def add(self, part):
         if part.name in self.parts:
