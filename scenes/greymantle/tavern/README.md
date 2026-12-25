@@ -42,8 +42,10 @@ Renders: `tavern_iso_front`, `tavern_iso_rear`, `tavern_front` (elevation),
 file: `tavern_mason_compare`, `tavern_mason_diff`, and its views
 `tavern_mason_iso_front_left`, `tavern_mason_iso_back_right`,
 `tavern_mason_front`, `tavern_mason_plan_m5`, `tavern_mason_plan_0`,
-`tavern_mason_plan_6`, `tavern_mason_cutaway_0` and
-`tavern_mason_section_z_11`.
+`tavern_mason_plan_6`, `tavern_mason_cutaway_0`,
+`tavern_mason_cutaway_room_upper_storey` (the guest rooms, walls cut to one
+row) and `tavern_mason_section_z_11`; from the recipe variant
+`tavern_recipe_mason_compare` and `tavern_recipe_mason_diff`.
 
 ## The tavern in Mason
 
@@ -54,7 +56,12 @@ from the taproom's walking level, y 0, instead of in-game Y), the build's
 roles, and the build in the same order as `build()`. The cellar, the taproom
 and the guest rooms are furnished from plan grids. `game y: GROUND` tells the
 weathering that y 0 is in-game Y 93, so the stone weathers by the same
-positions as the Python build. The scissor stair is the greymantle part
+positions as the Python build. The walls come from greymantle's wall
+recipes: `walls: stone` (cobblestone footing and plinth, stone bricks, the
+polished-diorite band) and `walls: timber frame` (sill beams, posts, plate,
+plaster and the jetty's corbels), on an upper storey declared `above stone
+storey, jetty front JETTY`, with `partition:` lines for the corridor wall
+(its three doors under it) and the walls between the rooms. The scissor stair is the greymantle part
 `scissor stair` (`scenes/greymantle/mason_parts.py`), because its stringers and
 railing depend on where the floors are cut.
 
@@ -66,6 +73,13 @@ and compares it block for block (position, block, properties) with
 on the Mason build. The Python tavern stays the source of the renders and the
 export. A change to `tavern_kit.py` that the .mason file does not repeat shows
 up as a difference.
+
+`tavern_recipe.mason` is the same file but for its upper walls line: without
+`posts at x POST_X1 and POST_X2` the timber-frame recipe puts posts only at
+the corners and where partitions meet the walls, so the back wall has no
+middle posts (16 cells differ from the Python tavern, the two back posts).
+`tavern_mason_compare.py` renders it beside the Python tavern for the owner to
+choose; `test_mason_tavern.py` checks it differs only in that line.
 
 ## Layout (the plot frame: x left to right along the front, y up, z into the building)
 

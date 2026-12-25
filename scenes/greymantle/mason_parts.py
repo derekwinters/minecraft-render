@@ -14,6 +14,22 @@
     "kit", so a Mason build weathers exactly like a castlekit form), and the
     same table read backwards (cracked / mossy -> stone bricks) so the
     look-around statements see a weathered brick as plain wall;
+  * three WALL RECIPES (blockrender/mason/walls.py), so a room writes
+    `walls: <recipe>, height N` and every wall cell is textured by its role:
+
+      stone            the stone storey: cobblestone footing and plinth, stone-brick
+                       field (it weathers), the colourway's accent band as the top
+                       course, a chiseled lintel over each door
+      timber frame     timber and plaster: dark-oak sill beams under the wall, posts at
+                       the corners and wherever a partition meets the wall, a plate
+                       round the top, calcite plaster between; corbels under the posts
+                       of a jettied wall; a king post in a gable end of this recipe
+      framed           the `wall` role (planks, stone) on a cobblestone footing and
+                       base course, the warm-trim posts at the corners and a plate on
+                       top (frame_post, frame_plate), a lintel over each door
+
+    and DEFAULT ROLES for them that a file's `roles:` may override (plaster,
+    frame, corbel, frame_post, frame_plate, ceiling, partition);
   * five PARTS, for the pieces whose geometry is genuinely algorithmic (the
     first four are thin wrappers over castlekit/parts.py):
 
@@ -37,12 +53,33 @@ from castlekit import Canvas                         # noqa: E402
 from castlekit import parts as P                     # noqa: E402
 from castlekit.style import Style as CastleStyle     # noqa: E402
 from blockrender.mason.parts import Part             # noqa: E402
+from blockrender.mason.walls import Recipe           # noqa: E402
 from blockrender.mason.space import OPP, VEC         # noqa: E402
 
 STYLE = 'greymantle'
 DEFAULTS = {
     'walls': {'base course': 'base', 'footing': 'base'},
 }
+# roles the wall recipes use that the style table (styles/greymantle.json) does not
+# have; a file's roles: overrides them (HOUSE STYLE: the tavern's timber frame and the
+# warm trim of the castlekit forms)
+RECIPE_ROLES = {
+    'plaster': 'calcite', 'frame': 'dark_oak_log', 'corbel': 'dark_oak_stairs',
+    'frame_post': 'stripped_spruce_log', 'frame_plate': 'stripped_spruce_log',
+    'ceiling': 'spruce_planks', 'partition': 'calcite',
+}
+RECIPES = (
+    Recipe('stone', field='wall', footing='base', base='base', top='accent_a',
+           door_lintel='feature',
+           doc='stone storey: cobblestone footing and plinth, stone bricks, accent band on top'),
+    Recipe('timber frame', field='plaster', footing='frame', top='frame', posts='frame',
+           partition_posts=True, laid_along=('footing', 'top'), corbels='corbel',
+           gable_post='frame',
+           doc='timber and plaster: sill, corner and partition posts, plate, jetty corbels'),
+    Recipe('framed', field='wall', footing='base', base='base', top='frame_plate',
+           posts='frame_post', laid_along=('top',), door_lintel='feature',
+           doc='the wall role on a cobblestone base, warm-trim corner posts and plate'),
+)
 INTO = VEC
 DIRN = {v: k for k, v in VEC.items()}
 
@@ -317,10 +354,14 @@ def _weathered(ck):
 def setup(style):
     ck = CastleStyle(STYLE)
     style.castle = ck
-    style.role_table = lambda colourway, overrides: ck.roles(colourway, overrides).map
+    style.role_table = lambda colourway, overrides: {
+        **RECIPE_ROLES, **ck.roles(colourway, overrides).map, **overrides}
     style.weatherer = _weather(ck)
     style.weathered = _weathered(ck)
     style.default_seed = (ck.weathering or {}).get('salt')
+    style.weathers_by_position = True       # the weathering hashes each block's position
+    for recipe in RECIPES:
+        style.add_recipe(recipe)
     style.defaults = DEFAULTS
     style.canvas = lambda world, resolve: Canvas(world, (0, 0, 0), 0, resolve)
     style.add(Part('cellar shell', cellar_shell, required=('depth',),

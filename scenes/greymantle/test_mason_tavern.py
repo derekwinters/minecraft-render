@@ -53,6 +53,34 @@ class TestMasonTavern(unittest.TestCase):
         bricks = {'stone_bricks', 'cracked_stone_bricks', 'mossy_stone_bricks'}
         self.assertLessEqual({t[3] for t in only_py + only_mason}, bricks)
 
+    def test_recipe_variant_differs_only_in_the_walls_line(self):
+        """tavern_recipe.mason is tavern.mason but for its header comment, its
+        title and name, and the upper walls line without "posts at": so the
+        variant cannot drift from the main file unnoticed."""
+        import difflib
+        recipe = os.path.join(HERE, 'tavern', 'tavern_recipe.mason')
+        with open(C.TAVERN_MASON) as f:
+            main = [ln for ln in f.read().splitlines() if not ln.startswith('#')]
+        with open(recipe) as f:
+            var = [ln for ln in f.read().splitlines() if not ln.startswith('#')]
+        changed = [ln for ln in difflib.unified_diff(main, var, lineterm='', n=0)
+                   if ln[:1] in '+-' and not ln.startswith(('+++', '---'))]
+        self.assertEqual(len(changed), 6, changed)
+        self.assertEqual({ln.split(':')[0][1:].strip() for ln in changed},
+                         {'title', 'name', 'walls'})
+        r = compile_file(recipe)
+        only_py, only_mason = C.diff(C.tavern_world(), r.world)
+        self.assertEqual(sorted({(x, z) for x, y, z, *_ in only_py}), [(6, 12), (9, 12)])
+        self.assertEqual({t[3] for t in only_mason}, {'calcite'})
+
+    def test_upper_cutaway_shows_the_beds(self):
+        from blockrender.mason.views import cutaway_room, cutaway_world
+        sp = cutaway_room(self.r, ['cutaway', 'room', 'upper', 'storey'])
+        w = cutaway_world(self.r.world, sp)
+        beds = [p for p, b in w.blocks.items() if b.name.endswith('_bed')]
+        self.assertEqual(len(beds), 6)
+        self.assertEqual(max(y for _, y, _ in w.blocks), K.F_UPPER - K.GROUND + 1)
+
     def test_passes_the_python_tavern_checks(self):
         w = in_game(self.r)
         self.assertEqual(K.check_flights(w), (K.UP_TREADS, K.CELLAR_TREADS))

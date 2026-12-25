@@ -700,7 +700,7 @@ readme = "tavern/README.md"
 [[module]]
 id = "tavern-mason"
 title = "Tavern in Mason"
-summary = "The tavern written in the Mason build language instead of Python, identical block for block (1358 blocks)."
+summary = "The tavern written in the Mason build language instead of Python, identical block for block (1358 blocks), using wall recipes, a stacked jettied storey and partitions; with an upper-floor cutaway and a variant that leaves the timber frame to the recipe alone."
 scene = ["tavern/tavern_mason_compare.py"]
 outputs = [
   { glob = "out/tavern_mason_compare.png", caption = "Python tavern (left) and Mason file (right): TOTAL DIFF 0" },
@@ -712,7 +712,10 @@ outputs = [
   { glob = "out/tavern_mason_plan_0.png", caption = "Ground floor plan: the taproom and bar plan grids" },
   { glob = "out/tavern_mason_plan_6.png", caption = "Upper floor plan: the guest-room plan grid" },
   { glob = "out/tavern_mason_cutaway_0.png", caption = "Taproom cutaway" },
+  { glob = "out/tavern_mason_cutaway_room_upper_storey.png", caption = "Upper-floor cutaway (cutaway room upper storey): the guest rooms, beds and corridor, walls and partitions cut to one row" },
   { glob = "out/tavern_mason_section_z_11.png", caption = "Section through the stair strip: the scissor stair part" },
+  { glob = "out/tavern_recipe_mason_compare.png", caption = "Recipe variant (tavern_recipe.mason, the timber-frame recipe alone) beside the Python tavern, from the back: TOTAL DIFF 16, the back wall's two middle posts become plaster" },
+  { glob = "out/tavern_recipe_mason_diff.png", caption = "Recipe variant diff: the 8 back-wall cells where the recipe puts plaster instead of posts (no partition meets the back wall)" },
 ]
 hero = "tavern_mason_compare.png"
 readme = "tavern/README.md"

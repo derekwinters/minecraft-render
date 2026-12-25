@@ -11,6 +11,7 @@ style: greymantle
 colourway: light
 plot: PLOT by PLOT, border BORDER
 seed: market-stall                 # the weathering's hash: change it for another crack pattern
+game y: none                       # weather by this file's own positions (no in-game site yet)
 
 dimensions:
   PLOT: 16, user: plots are 16 by 16

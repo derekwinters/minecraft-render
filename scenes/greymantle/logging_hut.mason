@@ -15,6 +15,7 @@ colourway: light
 plot: PLOT by PLOT, border BORDER
 front: +z                 # the door side faces +z
 compass: north -z         # so the front is the south side (compass words are an alias)
+game y: none              # weather by this file's own positions, as the castlekit form does
 
 dimensions:
   PLOT: 16, user: plots are 16 by 16
@@ -83,10 +84,10 @@ area sawbuck: x SAWBUCK_X0..SAWBUCK_X1, z SAWBUCK_Z..SAWBUCK_Z + 1
 # ---------------------------------------------------------------- the hut
 room hut: x HUT_X0..HUT_X1, z HUT_Z0..HUT_Z1
   floor: timber_planks
-  walls: height WALL_TOP
+  walls: framed, height WALL_TOP    # birch on a cobblestone base, spruce corner posts and plate
   roof: gable, ridge along x
-  door: front, along FRONT_DOOR_ALONG, lintel feature, torches both sides
-  door: left, double, along LOADING_DOOR_ALONG, lintel feature, torches both sides
+  door: front, along FRONT_DOOR_ALONG, torches both sides       # the recipe's lintel over it
+  door: left, double, along LOADING_DOOR_ALONG, torches both sides
   window: front, along FRONT_WINDOW_A and FRONT_WINDOW_B, y WINDOW_LOW..WINDOW_HIGH
   window: right, along SIDE_WINDOW_ALONG, y WINDOW_LOW..WINDOW_HIGH
   beams: at x BEAM_A and BEAM_B and BEAM_C, hanging lanterns
@@ -258,7 +259,6 @@ plan cart bay level 2:
 # ---------------------------------------------------------------- warm trim
 weather: from ground             # the stone from the ground up; the cellar stays plain
 on hut:
-  frame: default                 # posts frame_post, plate frame_plate
   shutters: default              # the shutter role
   pots: beside front door        # the flower_pot_plant role
   path: from front door, to plot.usable.front, over paving

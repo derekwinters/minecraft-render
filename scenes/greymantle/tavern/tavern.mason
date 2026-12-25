@@ -22,7 +22,7 @@ colourway: light
 plot: PLOT by PLOT, border BORDER
 compass: north -z           # the front door faces north onto the lane
 game y: GROUND              # y 0 is in-game Y 93: the stone weathers by its in-game position
-views: hero = iso front-left, rear = iso back-right, front, cellar plan = plan level -5, ground plan = plan level 0, upper plan = plan level 6, taproom cutaway = cutaway level 0, stair section = section z 11
+views: hero = iso front-left, rear = iso back-right, front, cellar plan = plan level -5, ground plan = plan level 0, upper plan = plan level 6, taproom cutaway = cutaway level 0, upper cutaway = cutaway room upper storey, stair section = section z 11
 
 dimensions:
   # the plot
@@ -35,14 +35,14 @@ dimensions:
   Z0: 5, estimate: the stone front face; the front lawn is z 2..4
   Z1: 12, estimate: the back wall, flush under the eaves
   JETTY: 1, estimate: the upper storey juts this far out over the front only
-  UP_Z0: Z0 - JETTY, derived: the upper storey's front wall, z 4
+  UP_Z0: Z0 - JETTY, derived: the upper storey's front wall, z 4, for the labels
   # heights: walking levels; floors sit one below
   CELLAR_ROWS: 4, estimate: clear rows in the cellar
   CELLAR_Y: -CELLAR_ROWS - 1, derived: cellar walking level y -5, smooth-stone floor y -6
   STONE_ROWS: 5, estimate: stone storey rows y 0..4
   BAND_Y: STONE_ROWS - 1, derived: the polished-diorite band, the top stone row
-  UPPER_Y: STONE_ROWS + 1, derived: guest-room walking level y 6, jetty and floor y 5
-  UPPER_ROWS: 4, estimate: upper wall rows y 6..9
+  UPPER_Y: STONE_ROWS + 1, derived: guest-room walking level y 6; the room itself stands above the stone storey, the stair and the labels count from this
+  UPPER_ROWS: 4, estimate: upper wall rows y 6..9, the plate on top
   PLATE_Y: UPPER_Y + UPPER_ROWS, derived: wall plate and ceiling y 10
   # roof
   ROOF_OVERHANG: 1, estimate: eaves one past the jetty and the back wall, verges one past each gable
@@ -52,7 +52,7 @@ dimensions:
   RIDGE_Z: EAVE_Z0 + ROOF_DEPTH / 2, derived: ridge row z 8, halfway between the eaves
   RIDGE_Y: PLATE_Y + RIDGE_Z - EAVE_Z0, derived: 45-degree roof, ridge y 15
   # frame and openings
-  POST_X1: 6, estimate: upper-storey posts in the front and back walls at x 3, 6, 9, 12, the partitions
+  POST_X1: 6, estimate: upper-storey posts in the front and back walls at x 3, 6, 9, 12, the partitions between the rooms
   POST_X2: 9, estimate
   DOOR_X: 7, estimate: the front door to the taproom
   WIN_H: 2, estimate: window height on both storeys, from one row above the floor
@@ -95,13 +95,10 @@ dimensions:
 roles:
   pad: grass_block
   lane: gravel
+  # the timber frame's plaster, frame, corbel, ceiling and partition are the style's
+  # (mason_parts.py RECIPE_ROLES: calcite, dark oak log, dark oak stairs, spruce planks)
   floor_boards: spruce_planks
-  ceiling: spruce_planks
-  partition: calcite
   cellar_floor: smooth_stone
-  frame: dark_oak_log
-  plaster: calcite
-  corbel: dark_oak_stairs
   counter: stripped_spruce_log
   table: dark_oak_slab
   bench: dark_oak_stairs
@@ -189,53 +186,34 @@ plan cellar level CELLAR_Y + 2:
 # ---------------------------------------------------------------- the stone storey
 room stone storey: x X0..X1, z Z0..Z1
   floor: floor_boards
-  walls: height BAND_Y                               # cobblestone plinth and footing, stone bricks
-  fill: accent_a, at stone storey.top, only on wall  # the polished-diorite band
-  window: front, at TAPROOM_WINDOW_X..TAPROOM_WINDOW_X + 1 and BAR_WINDOW_X..BAR_WINDOW_X + 1, y 1..WIN_H
-  window: back, at BACK_WINDOW_X..BACK_WINDOW_X + 1, y 1..WIN_H
-  window: left, at WEST_WINDOW_Z, y 1..WIN_H
-  window: right, at EAST_WINDOW_Z, y 1..WIN_H
-  door: front, at DOOR_X, lintel feature
-
-# the jetty: the upper floor's dark-oak sill beams, one block out over the
-# front, on upside-down stair corbels under the front posts
-place: frame, axis x, x X0..X1, y UPPER_Y - 1, z UP_Z0 and Z1
-place: frame, axis z, x X0 and X1, y UPPER_Y - 1, z UP_Z0 + 1..Z1 - 1
-place: corbel, facing back, half top, x X0 and POST_X1 and POST_X2 and X1, y UPPER_Y - 2, z UP_Z0
+  walls: stone, height BAND_Y        # cobblestone footing and plinth, stone bricks, the polished-diorite band
+  window: front, at TAPROOM_WINDOW_X and BAR_WINDOW_X, wide 2, up 1..WIN_H
+  window: back, at BACK_WINDOW_X, wide 2, up 1..WIN_H
+  window: left, at WEST_WINDOW_Z, up 1..WIN_H
+  window: right, at EAST_WINDOW_Z, up 1..WIN_H
+  door: front, at DOOR_X             # the recipe's chiseled lintel over it
 
 # ---------------------------------------------------------------- the upper storey
-room upper storey: x X0..X1, y UPPER_Y, z UP_Z0..Z1
+# timber and plaster on the stone storey, jettied one block out over the front:
+# the recipe lays the dark-oak sill beams under the walls, corbels under the
+# front posts, posts at the corners and where the partitions meet the walls,
+# the plate round the top and calcite plaster between
+room upper storey: above stone storey, jetty front JETTY
   floor: floor_boards
-  walls: plaster, height UPPER_ROWS - 1, base course none, footing none
-  # the timber frame: posts, then the plate round the top, and the ceiling
-  place: frame, x X0 and POST_X1 and POST_X2 and X1, y UPPER_Y..PLATE_Y - 1, z UP_Z0 and Z1
-  place: frame, x X0 and X1, y UPPER_Y..PLATE_Y - 1, z CORRIDOR_WALL_Z
-  place: frame, axis x, x X0..X1, y PLATE_Y, z UP_Z0 and Z1
-  place: frame, axis z, x X0 and X1, y PLATE_Y, z UP_Z0 + 1..Z1 - 1
-  fill: ceiling, x X0 + 1..X1 - 1, y PLATE_Y, z UP_Z0 + 1..Z1 - 1
-  # plastered partitions: the corridor wall, and one between each two rooms
-  fill: partition, x X0 + 1..X1 - 1, y UPPER_Y..PLATE_Y - 1, z CORRIDOR_WALL_Z
-  fill: partition, x POST_X1 and POST_X2, y UPPER_Y..PLATE_Y - 1, z UP_Z0 + 1..CORRIDOR_WALL_Z - 1
-
-# the corridor behind the rooms: its front wall is the corridor wall, with a door to each room
-room corridor: x X0..X1, y UPPER_Y, z CORRIDOR_WALL_Z..Z1
-  door: front, at ROOM_A_DOOR, material room_door
-  door: front, at ROOM_B_DOOR, material room_door
-  door: front, at ROOM_C_DOOR, material room_door
-
-on upper storey:
-  window: front, at ROOM_A_X0..ROOM_A_X0 + 1 and ROOM_B_X0..ROOM_B_X0 + 1 and ROOM_C_X0..ROOM_C_X0 + 1, y UPPER_Y + 1..UPPER_Y + WIN_H
-  window: back, at ROOM_C_X0..ROOM_C_X0 + 1, y UPPER_Y + 1..UPPER_Y + WIN_H
-  window: left, at ROOM_WINDOW_Z..ROOM_WINDOW_Z + 1, y UPPER_Y + 1..UPPER_Y + WIN_H
-  window: right, at ROOM_WINDOW_Z..ROOM_WINDOW_Z + 1 and EAST_WINDOW_Z, y UPPER_Y + 1..UPPER_Y + WIN_H
+  walls: timber frame, height UPPER_ROWS, posts at x POST_X1 and POST_X2   # also in the back wall
+  ceiling: default
+  # the corridor wall with a door to each room, then the walls between the rooms
+  partition: z CORRIDOR_WALL_Z
+    door: front, at ROOM_A_DOOR and ROOM_B_DOOR and ROOM_C_DOOR, material room_door
+  partition: x POST_X1 and POST_X2, z UP_Z0..CORRIDOR_WALL_Z
+  window: front, at ROOM_A_X0 and ROOM_B_X0 and ROOM_C_X0, wide 2, up 1..WIN_H
+  window: back, at ROOM_C_X0, wide 2, up 1..WIN_H
+  window: left, at ROOM_WINDOW_Z, wide 2, up 1..WIN_H
+  window: right, at ROOM_WINDOW_Z..ROOM_WINDOW_Z + 1 and EAST_WINDOW_Z, up 1..WIN_H
   place: lantern, hanging, x CORRIDOR_LANTERN_X, y PLATE_Y - 1, z CORRIDOR_Z
-
-# ---------------------------------------------------------------- the roof
-# a 45-degree deepslate-tile gable from the plate, plastered gable ends with a
-# dark-oak centre post, a small window in the right, east, gable
-on upper storey:
-  roof: gable, ridge along x, top PLATE_Y, overhang ROOF_OVERHANG, gable ends plaster
-  place: frame, axis y, x X0 and X1, y PLATE_Y + 1..RIDGE_Y - 1, z RIDGE_Z
+  # a 45-degree deepslate-tile gable from the plate, timber-frame gable ends
+  # (plaster round a dark-oak king post), a small window in the right, east, gable
+  roof: gable, ridge along x, overhang ROOF_OVERHANG, gable ends timber frame
   window: right, at RIDGE_Z - 1 and RIDGE_Z + 1, y RIDGE_Y - 3..RIDGE_Y - 2
 
 # ---------------------------------------------------------------- the hearth and chimney
@@ -323,7 +301,7 @@ plan stone storey level UPPER_Y - 2:
 plan upper storey level UPPER_Y:
   legend:
     #: leave                     # the outer walls and the partitions
-    d: leave                     # a room door: the corridor's door lines
+    d: leave                     # a room door: the corridor wall's door line
     a: bed_a, part head, facing front     # room A: red bed
     A: bed_a, part foot, facing front
     b: bed_b, part head, facing front     # room B: blue bed
@@ -415,13 +393,13 @@ label: "Back bar: barrels, brewing stand, cauldron, smoker", at plan stone store
 label: Up flight to the guest rooms, at up flight, side right, on ground plan and taproom cutaway
 label: Path and lantern posts, at path, ground, side right, on ground plan
 # the guest rooms
-label: "Room A: red bed, chest, candle", at plan upper storey level UPPER_Y: a, side left, on upper plan
-label: Room B, at plan upper storey level UPPER_Y: b, side right, on upper plan
-label: Room C, at plan upper storey level UPPER_Y: g, side right, on upper plan
-label: Room doors off the corridor, at plan upper storey level UPPER_Y: d, side right, on upper plan
-label: Corridor, x X0 + 1, y UPPER_Y, z CORRIDOR_Z, side left, on upper plan
-label: Landing at the top of the up flight, x LANDING_X, y UPPER_Y, z STAIR_Z, side left, on upper plan
-label: Stairwell opening over the flights, x LANDING_X + 3, y UPPER_Y - 1, z STAIR_Z, side right, on upper plan
+label: "Room A: red bed, chest, candle", at plan upper storey level UPPER_Y: a, side left, on upper plan and upper cutaway
+label: Room B, at plan upper storey level UPPER_Y: b, side right, on upper plan and upper cutaway
+label: Room C, at plan upper storey level UPPER_Y: g, side right, on upper plan and upper cutaway
+label: Room doors off the corridor, at plan upper storey level UPPER_Y: d, side right, on upper plan and upper cutaway
+label: Corridor, x X0 + 1, y UPPER_Y, z CORRIDOR_Z, side left, on upper plan and upper cutaway
+label: Landing at the top of the up flight, x LANDING_X, y UPPER_Y, z STAIR_Z, side left, on upper plan and upper cutaway
+label: Stairwell opening over the flights, x LANDING_X + 3, y UPPER_Y - 1, z STAIR_Z, side right, on upper plan and upper cutaway
 label: Jettied front wall, at upper storey.front, side left, on upper plan
 # the stair section
 label: Up flight of spruce stairs, at up flight, side right, on stair section
