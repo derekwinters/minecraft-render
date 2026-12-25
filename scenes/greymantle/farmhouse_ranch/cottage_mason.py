@@ -3,7 +3,7 @@
     python -m blockrender scenes/greymantle/farmhouse_ranch/cottage_mason.py
 
 writes out/cottage_mason_iso.png, _front.png and _section.png (cut through the
-middle and the left wall: storeys, half storey, ladder and cellar), each label quoting the line of cottage.mason
+middle and the left wall: storeys, half storey, stairs and cellar), each label quoting the line of cottage.mason
 it shows, and out/cottage_mason_compare.png:
 the Python cottage's exterior (exterior_studies.design1 in the spruce finish, the
 approved shell, without its interior and vault) on the left and the Mason cottage
@@ -65,16 +65,17 @@ def labels(b, view):
 
 
 def section_labels(b, zcut):
-    """The cut through the middle: the storeys, the half storey, the ladder and the cellar."""
+    """The cut through the middle: the storeys, the half storey, the stairs and the cellar."""
     x = b.box
-    lx, ly, lz = b.ladder[len(b.ladder) // 2]
+    lx, ly, lz = next(c for c in b.stairs.cells if c[2] >= zcut)   # the lowest stair the cut shows
     mid = (x.x0 + x.x1 + 1) / 2
     return [L(said(b, 'cellar') + f'  (floor at y = {x.cellar_floor})', (mid, x.cellar_floor + 1.5, zcut), side='right'),
             L(said(b, 'storeys') + f'  (floor between at y = {x.storey_base(1) - 1})',
               (x.x0 + 1.5, x.storey_base(1) - 0.5, zcut), side='left'),
             L(f'Knee wall: {x.upper} high, y = {x.storey_base(1)} to {x.top}', (x.x1 + 0.5, x.top - 0.5, zcut),
               side='right'),
-            L(f'Ladder up, {len(b.ladder)} high (inside the back left corner)', (lx + 0.5, ly + 0.5, lz), side='left'),
+            L(said(b, 'stairs') + f'  ({len(b.stairs.cells)} up, {b.stairs.way})', (lx + 0.5, ly + 1, lz + 0.5),
+              side='left'),
             L(said(b, 'floor'), (x.x0 + 1.5, x.base - 0.5, zcut), side='left'),
             L(said(b, 'raised'), (x.x1 + 0.5, 0.5, zcut), side='right')]
 

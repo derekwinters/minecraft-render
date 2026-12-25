@@ -623,7 +623,7 @@ its ridge side to side at y = 10, two dormers on the front slope, a full
 width porch 2 deep with a lean-to roof, front and back doors at x = 8
 (one right of the middle), 2-tall windows (two at the front at x = 5 and
 10, two in each side, one in each gable), a brick chimney at the back
-right, a ladder to the half storey and a cellar. It is in the greymantle theme and names its own blocks where the
+right, turning spruce stairs to the half storey and a cellar. It is in the greymantle theme and names its own blocks where the
 spruce cottage differs (and turns off the theme's weathering and steep
 roof with `not`, and its foot with `no foot`). `python -m blockrender
 scenes/greymantle/farmhouse_ranch/cottage_mason.py` renders it, with
@@ -637,6 +637,7 @@ Done since the first version, each now in `cottage.mason`:
 | Dormers: two small gabled windows standing out of the front slope | `dormers: 2 at the front` (step 39): the same x and window rows; Mason's faces stand in the wall's plane, the Python's one block out on the porch roof |
 | A door off the middle of its wall (the cottage's is one block right) | `doors: front and back, 1 right of the middle` (step 40) |
 | A different number of windows on each wall | `1 on each side upstairs` (step 41) puts one window in the middle of each gable; the rest is `2 per wall`. The Python back wall has 3, with one beside the back door; Mason keeps a block clear beside a door, so 2 fit. |
+| Stairs, not a ladder: with 4-row storeys a straight flight along the back wall would cover the back door | `stairs: spruce, turning` (step 42): up the left wall, a landing in the back left corner, along the back wall. The landing closes the left wall's back window (z = 10) and the back wall's left one (x = 5): Mason keeps a window off a stair inside it |
 
 What the Python cottage has that Mason can't say yet, each with a
 wording it could take:
@@ -646,6 +647,7 @@ wording it could take:
 | A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` |
 | A porch roof against the girt: the Mason one meets the wall one row higher (eave y = 5, not 4), against the knee wall | `patio: ..., roofed at the floor upstairs` |
 | A window beside a door (the Python back wall's x = 7) | `windows: ..., next to the doors` |
+| A window beside a stair or landing (the Python stair passes its back windows) | `windows: ..., over the stairs` |
 | Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce battens every 2` |
 | A band (girt) round the walls at the upper floor | `walls: spruce, stripped spruce band at the upper floor` |
 | A porch roof of another block, on four posts, with railings and steps | `patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed` |
@@ -2120,3 +2122,17 @@ needed a change; every file still compiles to exactly the same blocks.
 | a straight flight with no room, or blocking a door: "there is no room for stairs: ..." | the same, then "add 'turning' to bend them round a corner, like 'stairs: oak, turning'", when a turning flight would fit | The way out of the error, in the reader's words. |
 | `stairs: oak, turning, back left` (or `in the back left corner`): "there is no block called ..." | "Mason picks where the stairs go, keeping them clear of the doors: leave out 'back left'" | Says why there is no place to give. |
 | `stairs: spiral, oak`: "there is no block called 'spiral, oak'" | "Mason's stairs are straight, or turn once at a landing: write it like 'stairs: oak, turning'" | The nearest thing Mason has. |
+
+### Greymantle 3: the cottage climbs stairs
+
+`cottage.mason` now has `stairs: spruce, turning` in place of its
+ladder, as the Python cottage has stairs ("real stairs, no ladders"):
+two spruce stairs up the left wall, a spruce landing in the back left
+corner, one stair along the back wall to the half storey. The back door
+and the cellar's ladder (in the back right corner) stay clear.
+
+| Choice | Why |
+|---|---|
+| turning stairs, though two windows close | The landing stands inside the left wall's back window and the back wall's left one; Mason keeps a window off a stair. Stairs were the owner's rule for the cottage; the windows are on the missing list. |
+
+Blocks that changed on purpose: only the cottage's.

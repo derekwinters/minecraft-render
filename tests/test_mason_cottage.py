@@ -41,7 +41,8 @@ class MasonCottage(unittest.TestCase):
         b = self.b
         self.assertEqual(set(b.door.at), {'front', 'back'})
         self.assertTrue(b.chimney.back and b.chimney.right)
-        self.assertTrue(b.box.cellar and b.ladder and not b.stairs)   # a flight would block the back door
+        self.assertTrue(b.box.cellar and b.stairs.turning and not b.ladder)   # a straight flight would block the back door
+        self.assertEqual(b.stairs.way, 'turning in the back left corner')
         self.assertEqual(b.theme, 'greymantle')
         self.assertFalse(b.box.weathered)
         self.assertEqual((b.box.walls, b.door.block, b.windows.block), ('spruce_planks', 'dark_oak_door', 'glass_pane'))
@@ -64,8 +65,8 @@ class MasonCottage(unittest.TestCase):
         b, (x0, x1, z0, z1) = self.b, S.D1_BODY
         self.assertEqual((b.door.at['front'][0], b.door.at['back'][0]), (S.D1_DOOR_X, S.D1_BACK_DOOR_X))
         self.assertEqual(tuple(sorted(c[0] for c in b.windows.cells if c[2] == z0)), S.D1_WIN_FRONT)
-        self.assertEqual(len([c for c in b.windows.cells if c[2] == z1]), len(S.D1_WIN_BACK) - 1)   # 2 fit by the door
-        self.assertEqual(sorted(c[2] for c in b.windows.cells if c[0] == x0), [8, 9, 10])   # 2 below, 1 in the gable
+        self.assertEqual([c[0] for c in b.windows.cells if c[2] == z1], [S.D1_WIN_BACK[-1]])   # x 5: the landing inside
+        self.assertEqual(sorted(c[2] for c in b.windows.cells if c[0] == x0), [8, 9])   # z 10: the landing; 1 in the gable
 
 
 class RefinementAfterGreymantle1(unittest.TestCase):

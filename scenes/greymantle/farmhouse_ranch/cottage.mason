@@ -4,13 +4,12 @@
 # not the theme's weathered stone, and a gentle dark oak roof, not the
 # theme's steep slate. The theme gives the door and window blocks.
 # Sources: each number is the Python cottage's (exterior_studies D1_*).
-# A ladder climbs to the half storey: a straight flight of 4-row stairs
-# would block the back door (Mason's stairs don't turn yet).
 theme: greymantle
 site: 1x1 chunks                    # the 16 x 16 farmhouse plot
 at: 4 from left, 6 from front       # D1_BODY: walls x 4..11, z 6..11
 box: 8 wide, 6 deep, 4 tall, 2 tall upstairs   # 8 x 6; 4 rows, then a 2-row knee wall to y 7 (D1_WALL_TOP)
 storeys: 2                          # the ground storey and the half storey under the roof
+stairs: spruce, turning             # cottage_kit: spruce stairs, no ladders; a straight flight would block the back door
 raised: 1 block on mud bricks       # D1 plinth: mud bricks, main floor one step up
 cellar: 4 tall                      # cottage_kit B: 4 clear rows (the vault is under the whole plot)
 walls: spruce, no foot, not weathered   # spruce boards, no base course
