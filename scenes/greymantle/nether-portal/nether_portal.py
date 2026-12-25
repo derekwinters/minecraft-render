@@ -41,7 +41,7 @@ zfmt = lambda z: f'z{z}'                          # noqa: E731
 yfmt = lambda y: f'y{y}'                          # noqa: E731
 U0, U1 = K.USABLE
 sub = (f'{info["count"]} blocks; one {K.PLOT} x {K.PLOT} plot, everything above ground on the usable '
-       f'{U1 - U0 + 1} x {U1 - U0 + 1} inside the {K.BORDER}-block gravel lane (the walkway).\nHall {K.HX1 - K.HX0 + 1} x {K.HZ1 - K.HZ0 + 1} '
+       f'{U1 - U0 + 1} x {U1 - U0 + 1} inside the {K.BORDER}-block border (the walkway: dirt path on the outer block, grass).\nHall {K.HX1 - K.HX0 + 1} x {K.HZ1 - K.HZ0 + 1} '
        f'(ridge y={K.RIDGE_Y}) and a {K.BX1 - K.BX0 + 1} x {K.BZ1 - K.BZ0 + 1} portal bay (ridge y={K.BAY_RIDGE_Y}), '
        f'main floor y=0; portal {K.PORTAL_IN_W} x {K.PORTAL_IN_H} in a {K.FRAME_W} x {K.FRAME_H} obsidian frame '
        f'on a one-step dais; vault under the whole plot, {K.VX1 - K.VX0 - 1} x {K.VZ1 - K.VZ0 - 1} inside, floor y={VB}, '
@@ -88,7 +88,7 @@ def main():
                L(f'Diorite band (y={K.WALL_TOP}) and quoins', (K.HX0, K.WALL_TOP - 2.5, zf), 'left'),
                L(f'Cobblestone plinth, {K.BASE_ROWS} rows', (K.HX0 + 1.5, 0.5, zf), 'left'),
                L('Cobbled apron, andesite path to the door', (K.COURT[0] + 2.5, -0.5, K.COURT[2] + 0.5), 'left'),
-               L(f'Gravel lane: the {K.BORDER}-block walkway round the plot', (1, -0.5, 0.5), 'left'),
+               L(f'{K.BORDER}-block walkway: dirt path on the outer block, grass inside it', (1, -0.5, 0.5), 'left'),
                L('Gabled deepslate hood on diorite corbels', (MID + 0.5, K.DOOR_HOOD_Y + 1, zf - 1), 'right'),
                L('Dark-oak door in diorite jambs', (MID + 0.5, 1, zf), 'right'),
                L('Windows under chiseled heads', (K.FRONT_WIN_XS[1] + 0.5, K.WIN_Y + 1, zf), 'right'),
@@ -150,7 +150,8 @@ def main():
                L('Side windows', (K.HX0 + 0.5, 3, K.SIDE_WIN_ZS[1] + 0.5), 'left'),
                L('Door on the centre line', (MID + 0.5, 1, K.HZ0 + 0.5), 'left'),
                L('Cobbled apron and lantern posts', (K.LAMP_POSTS[0][0] + 0.5, 2, K.LAMP_POSTS[0][1] + 0.5), 'left'),
-               L(f'Gravel lane: {K.BORDER}-block walkway (plot edge red, usable {U1 - U0 + 1} x {U1 - U0 + 1} blue)', (0.5, -0.5, 7.5), 'left'),
+               L(f'Path ring (outer block) and grass border: {K.BORDER}-block walkway (plot edge red, usable {U1 - U0 + 1} x {U1 - U0 + 1} blue)', (0.5, -0.5, 7.5), 'left'),
+               L('Andesite door path on across the grass to the path ring', (MID + 0.5, -0.5, 1.5), 'left'),
            ], **kw)
     vcut = K.VAULT_TOP
     ix0, ix1, iz0, iz1 = K.ISLAND
@@ -201,7 +202,7 @@ def main():
                L(f'Portal bay: walls to y={K.BAY_TOP}, ridge y={K.BAY_RIDGE_Y}', (K.BX0, K.BAY_TOP - 1.5, bz1 - 1), 'left'),
                L('Lancet window', (K.BX0, K.LANCET_Y + 2, K.LANCET_Z + 0.5), 'left'),
                L('Back-wall chests in the vault', (sx, VB + 1.5, K.CHESTS[back[0]][0][1] + 0.5), 'left'),
-               L('Front-wall chests, under the lane', (sx, VB + 1.5, K.CHESTS[front[0]][0][1] + 0.5), 'right'),
+               L('Front-wall chests, under the border', (sx, VB + 1.5, K.CHESTS[front[0]][0][1] + 0.5), 'right'),
            ])
     vz = K.STAIR_BOTTOM_Z + 1                            # the vault is cut at the stair foot's landing row
     wp = cut(w, lambda x, y, z, b: z >= (PZ - 2 if y >= -1 else vz))

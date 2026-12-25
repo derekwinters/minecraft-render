@@ -19,8 +19,8 @@ furniture are literal block ids; nothing in castlekit changes.
 
 This is a **design proposal**: the brief asked for a portal on the main floor,
 a Nether storage vault below it and a stair between them, with no sizes, so
-every number except the plot, its 2-block lane border and the vault's extent
-(the whole plot, stated by the user) is an estimate, ready to be corrected.
+every number except the plot, its 2-block border with the path on its outer
+block and the vault's extent (the whole plot, stated by the user) is an estimate, ready to be corrected.
 
 ## Frame
 
@@ -29,9 +29,30 @@ is x, z 0..15 and z = 0 is its front edge. y = 0 is the main floor's walking
 level (floor blocks at y = -1), as the watch tower; the vault is below, at
 negative y. As on every greymantle plot (the plot rules: `BORDER` and
 `USABLE` in `butcher/butcher_kit.py`, "every plot has a 2-block border" in
-`scenes/jarngard/README.md`), the plot's 2-block border is the gravel lane,
-the walkway, and everything above ground stands on the usable 12 x 12
-(x, z 2..13).
+`scenes/jarngard/README.md`), the plot's 2-block border is the walkway and
+everything above ground stands on the usable 12 x 12 (x, z 2..13). Since v5
+the border's outer block (x or z 0, 15) is dirt path, the plot's half of the
+2-wide path between two plots, and the rest of it is grass.
+
+## v5: grass border, path on the outer block
+
+The user (Dec 2026): "The paths are only 2 blocks wide, but we reserve 4
+blocks for larger paths if desired. That's only 2 blocks around each chunk.
+You have 4 blocks within a chunk. I do want that spacing. Just not on the
+ground with gravel or anything else. Just grass except the outer block."
+So the building and its 2-block spacing are unchanged, and only the ground
+in the border changes: v4 drew the whole border as a gravel lane; now the
+outer ring (x or z 0, 15) is **dirt path** (`PATH_RING`, `PATH_ROLE`: the
+style's `path` role, the block of the 2-wide paths in
+`scenes/jarngard/ward2/ward2_kit.py`, where each plot gives local 0 and 15
+to the path, "1 + 1 = 2 wide", and "all paths dirt, 2 wide" is the user's
+rule) and the inner ring is **grass** (`BORDER_ROLE`). The 3-wide andesite
+path from the door runs on across the grass ring (z 1) to the path ring
+(`DOOR_LINK`), as the butcher's and the logging hut's door paths run out to
+the plot's path; set `DOOR_LINK = False` to grass it over. The vault's top
+row on the plot edge is under the path ring, so nothing of it shows. The
+renders' context strip outside the plot shows the neighbouring plot's path
+ring (the other half of the 2-wide path) and then grass.
 
 ## Design
 
@@ -41,12 +62,12 @@ of the chunk and I have walkways around all my buildings." v3 reached the
 plot's back row (the back buttresses on z 15, the bay's eaves on z 15) and
 its side buttresses and verges stood on x 1 and 13, so the building is now
 a little smaller and everything above ground stays on the usable 12 x 12
-inside the 2-block gravel lane, as the butcher, apothecary and tavern do:
+inside the 2-block border, as the butcher, apothecary and tavern do:
 the hall is 9 x 6 (was 11 x 8), the portal bay 7 x 5 (was 9 x 5) with the
 portal's arch jambs in its side walls, both ridges one lower (10 and 14);
 the portal, its frame, dais and arch, the stair and the vault are kept.
 The cobbled forecourt became a one-row apron on the usable's front row, the
-lane in front of it is the walkway. Margins to the plot edge: 2 at the front
+border in front of it is the walkway. Margins to the plot edge: 2 at the front
 (eaves, hood, apron), 2 at the back (back eaves and buttresses on z 13),
 2 on the left (verge and side buttress on x 2) and 3 on the right (the
 build is centred on x 7, so the right buttress and verge end on x 12).
@@ -76,8 +97,9 @@ place and its stair.
   under a chiseled head, sheltered by a small gabled deepslate hood (one
   block out, z 2, y 3..4) on two diorite corbels; a torch either side; a
   glass window under a chiseled head either side (x 4 and 10, y 2..3).
-- **Lane and apron**: the plot's 2-block border is the gravel lane, the
-  walkway round the building. On the usable's front row (z 2) a cobbled
+- **Border and apron**: the plot's 2-block border is the walkway round the
+  building: dirt path on its outer block (x or z 0, 15), grass on the inner
+  ring, crossed at the door by the andesite path (x 6..8, z 1). On the usable's front row (z 2) a cobbled
   apron x 2..12 with a polished-andesite path to the door and a stone-brick
   end under each of the two lantern posts (x 2 and 12); grass on the rest
   of the usable 12 x 12.
@@ -126,8 +148,8 @@ place and its stair.
   polished deepslate floor (y -7) over a stone-brick slab (y -8); 4 clear
   rows (y -6..-3) under a stone-brick ceiling (y -2). Under the building the
   main floor (y -1) sits on the ceiling, 2 thick; outside it the ceiling is
-  under the gravel lane, the grass pad and the apron (y -1), and the walls'
-  top row round the plot edge is under the lane too, so nothing of the
+  under the grass border and pad, the door path and the apron (y -1), and the
+  walls' top row round the plot edge is under the path ring, so nothing of the
   vault shows above ground. The hall and bay walls stand on a cobblestone footing row
   (y -1) on the ceiling.
   - **Stair slot**: the flight runs in a walled slot: the deepslate-brick
@@ -146,7 +168,7 @@ place and its stair.
     left to right): nether bricks; magma blocks and magma cream; nether wart
     and wart blocks; crimson and warped stems and planks; fungi, roots, vines
     and shroomlights; blaze rods and blaze powder. Front wall (z 1, left to
-    right, under the lane): ghast tears and fire charges; gold nuggets
+    right, under the border): ghast tears and fire charges; gold nuggets
     and ingots (bartering); barter loot (pearls, string, crying obsidian);
     ancient debris and netherite scrap; netherite ingots and upgrade
     templates; portal spares (obsidian, flint and steel). Overflow barrels
@@ -172,11 +194,11 @@ v4 pulls the building in from the plot edge for the walkway:
 
 | | v3 | v4 (this design) |
 |---|---|---|
-| Above ground | x 1..13, z 0..15 (buttresses x 1, 13 and z 15; bay eaves z 15; lantern posts z 0) | x 2..12, z 2..13: inside the usable 12 x 12 (2-block lane border, the plot rules) |
+| Above ground | x 1..13, z 0..15 (buttresses x 1, 13 and z 15; bay eaves z 15; lantern posts z 0) | x 2..12, z 2..13: inside the usable 12 x 12 (2-block border, the plot rules) |
 | Hall | 11 x 8 (x 2..12, z 3..10), ridge y 11 | 9 x 6 (x 3..11, z 3..8), ridge y 10 |
 | Portal bay | 9 x 5 (x 3..11, z 10..14), 7 x 3 inside, ridge y 15 | 7 x 5 (x 4..10, z 8..12), 5 x 3 inside, ridge y 14; the portal arch's jambs in its side walls |
 | Portal | 3 x 4 in a 5 x 6 frame at z 13 | unchanged, at z 11 |
-| Front | cobbled forecourt x 3..11, z 0..2, lantern posts at z 0 | gravel lane (walkway) on z 0..1; a cobbled apron x 2..12 on z 2, lantern posts at its ends |
+| Front | cobbled forecourt x 3..11, z 0..2, lantern posts at z 0 | walkway on z 0..1 (v5: dirt path on z 0, grass on z 1); a cobbled apron x 2..12 on z 2, lantern posts at its ends |
 | Stair | along x 3, z 5..10 | along x 4, z 5..10 (runs on under the hall's back wall) |
 | Vault | under the whole plot | unchanged; the stair wall 3 thick (x 1..3), two pillars, the island moved to x 8..11 |
 | Blocks | 2,295 exported | 2,134 exported |
@@ -223,8 +245,8 @@ v3 changes only the vault:
   lands under the bay.
 - **Vault under the whole plot (v3)**: the user asked for the vault to take
   the whole chunk, so its walls stand on the plot edge at the same depth
-  (nothing forced a change). Its ceiling stays at y -2 under the lane, the
-  grass and the apron, so it shows nowhere above ground. Storage stays on the
+  (nothing forced a change). Its ceiling stays at y -2 under the path ring,
+  the grass and the apron, so it shows nowhere above ground. Storage stays on the
   walls (six chest pairs a wall) so the middle stays open round the island;
   the left wall carries the work row at the stair foot instead of chests,
   since the stair and the wall beside it take most of it.
@@ -234,12 +256,12 @@ v3 changes only the vault:
   its front wall; its back wall and the bay's walls stand on the open
   ceiling over the island and the back aisle.
 - **Walkway margin (v4)**: the plot rule shared by the butcher, apothecary,
-  tavern and bank (usable 12 x 12 inside a 2-block gravel lane) is applied
+  tavern and bank (usable 12 x 12 inside a 2-block border) is applied
   to everything above ground, overhangs and buttresses included. The
   building keeps its look and its portal, and shrinks only where it has to:
   2 off the hall's width and depth, 2 off the bay's width.
 - **Forecourt cut to an apron (v4)**: the forecourt stood on the plot's
-  front two rows, now the walkway lane, so only its usable row is kept, as a
+  front two rows, now the walkway, so only its usable row is kept, as a
   cobbled apron with the path to the door; the lantern posts moved to its
   ends.
 - **Portal arch in the bay walls (v4)**: a 7-wide bay is the narrowest that
@@ -264,8 +286,8 @@ v3 changes only the vault:
   `WALK_Y` and `PLOT_CORNER` in `export_nether_portal.py` move it once a site
   is chosen.
 - **What the 3D files hold**: the hall, the bay, the vault and the plot's
-  ground row (the gravel lane, the grass pad and the apron), not the gravel
-  context strip outside the plot. The
+  ground row (the dirt path ring, the grass, the door path and the apron),
+  not the context strip outside the plot. The
   armour stand is an entity and is not exported (the placement note lists
   it).
 
@@ -275,6 +297,10 @@ v3 changes only the vault:
 |---|---|---|
 | PLOT | 16 (one plot) | USER (the style's plot module) |
 | BORDER, USABLE | 2; usable x, z 2..13 (12 x 12) | USER (the plot rules; convention from `butcher/butcher_kit.py` and `scenes/jarngard/README.md`) |
+| PATH_RING, PATH_ROLE | 1 (the outer block, x or z 0, 15); `path` (dirt path) | USER (v5: paths 2 wide, 1 per plot; dirt as in `scenes/jarngard/ward2/ward2_kit.py`) |
+| BORDER_ROLE | `pad` (grass) on the rest of the border | USER (v5: "just grass except the outer block") |
+| DOOR_LINK | True: the andesite door path crosses the grass ring (z 1) | ESTIMATE (as the butcher's door path) |
+| CONTEXT | 2 (view only): the neighbour's path ring, then grass | ESTIMATE |
 | HX0, HX1, HZ0, HZ1 | hall x 3..11, z 3..8 (9 x 6) | ESTIMATE |
 | WALL_TOP, BASE_ROWS, QUOIN_ROWS | 6, 2, 2 | ESTIMATE |
 | OVERHANG, ROOF_Y, RIDGE_Y | 1, 7, 10 | ESTIMATE, COUNT |
@@ -319,7 +345,8 @@ into the vault.
   portal bay from the front-left and the back-right;
 - `nether_portal_front.png`: front elevation with a height ruler;
 - `nether_portal_plan_main.png`: the main floor and the bay, cut at y 4,
-  with the plot edge and the usable 12 x 12 dashed and the lane round it;
+  with the plot edge and the usable 12 x 12 dashed, the path ring and the grass
+  border round it;
 - `nether_portal_plan_vault.png`: the vault under the whole plot, cut at
   y -2, every chest pair labelled with its contents;
 - `nether_portal_section_stair.png`: section along the stair (cut at x 4,
@@ -348,12 +375,13 @@ the frame is 14 obsidian round a 3 x 4 sheet of portal blocks, sunk in the
 dais with the step up to it, the cell in front of the portal is reached from
 the door and the back wall stands behind it, the pointed arch has its jambs,
 keystone and open point, the bay ridge stands above the hall ridge,
-everything above ground stays on the usable 12 x 12 with the gravel lane in
-the 2-block border (v4), the stair passes `parts.check_stair` (6
+everything above ground stays on the usable 12 x 12 (v4) and the 2-block
+border is dirt path on the outer ring and grass on the inner one, but for the
+andesite door path (v5), the stair passes `parts.check_stair` (6
 treads, 3 clear rows, landings clear), a player walks from the door down
 into the vault on stairs only, the stair opening is railed (or closed by the hall's back wall), the vault's
 walls stand on the plot edge with its ceiling and slab whole, outside the
-building the ground row is the lane, the grass or the apron with nothing of the
+building the ground row is the path ring, the grass or the apron with nothing of the
 vault above it, every chest and the work row are in place and the cell in
 front of each (eighteen pairs, the work row) is reached on foot, the display island holds every Nether material
 the brief names and has a clear aisle all round.

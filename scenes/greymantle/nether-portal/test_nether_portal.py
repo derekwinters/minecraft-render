@@ -3,7 +3,8 @@
 on the dais in the portal bay, reached from the door up the step, against
 the bay's back wall; the pointed blackstone arch frames it; the bay rises
 above the hall roof; everything above ground stays on the usable 12 x 12
-inside the plot's 2-block gravel lane (v4, the walkway); a player can walk from the door down the stair into the
+inside the plot's 2-block border (v4, the walkway; v5: dirt path on the
+outer block, grass on the rest); a player can walk from the door down the stair into the
 vault (stairs only, no ladder) with 3 clear rows over every tread; the stair
 opening is railed; the vault takes the whole plot under the ground (v3)
 with nothing poking through the grass or the forecourt; every chest, the
@@ -79,7 +80,9 @@ class TestNetherPortal(unittest.TestCase):
         """v4: everything above ground (walls, roofs and their overhangs,
         buttresses, the door hood, the lantern posts) stays on the usable
         12 x 12, x, z 2..13, so the plot's 2-block border is left to the
-        walkway; the border's ground row is the gravel lane."""
+        walkway. v5: the border's ground row is the dirt path on the outer
+        ring (x or z 0, 15: half of the 2-wide path) and grass on the inner
+        ring, but for the andesite door path across it to the path ring."""
         u0, u1 = K.USABLE
         self.assertEqual((K.BORDER, u0, u1), (2, 2, K.PLOT - 3))
         above = [(x, z) for x, y, z in W.blocks if y >= 0]
@@ -88,10 +91,22 @@ class TestNetherPortal(unittest.TestCase):
             self.assertTrue(u0 <= x <= u1 and u0 <= z <= u1, (x, z))
         self.assertEqual(min(z for x, z in above), u0)       # the eaves and the hood on the front row
         self.assertEqual(max(z for x, z in above), u1)       # the back eaves and buttresses on the last row
+        self.assertEqual(K.PATH_RING, 1)
+        door_link = 0
         for x in range(K.PLOT):
             for z in range(K.PLOT):
-                if not K.in_usable(x, z):
-                    self.assertEqual(W.get(x, -1, z).name, 'gravel', (x, z))
+                if K.in_usable(x, z):
+                    continue
+                name = W.get(x, -1, z).name
+                if x in (0, K.PLOT - 1) or z in (0, K.PLOT - 1):
+                    self.assertEqual(name, 'dirt_path', (x, z))
+                elif z == 1 and K.MID - 1 <= x <= K.MID + 1:
+                    self.assertEqual(name, 'polished_andesite', (x, z))
+                    door_link += 1
+                else:
+                    self.assertEqual(name, 'grass_block', (x, z))
+                self.assertIsNone(W.get(x, 0, z), (x, z))             # nothing stands on the border
+        self.assertEqual(door_link, 3)
 
     def test_stair(self):
         c = Canvas(W)
@@ -152,7 +167,7 @@ class TestNetherPortal(unittest.TestCase):
                         self.assertTrue(b.name.endswith('stone_bricks'), (x, y, z, b))
 
     def test_vault_under_the_ground(self):
-        """Outside the building the ground row (y -1) is the lane, the grass
+        """Outside the building the ground row (y -1) is the path ring, the grass
         pad or the apron (no vault masonry shows), and nothing stands on it
         but the apron's lantern posts and the bay's buttresses."""
         st, R = K.roles()

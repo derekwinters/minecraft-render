@@ -11,12 +11,17 @@ Frame (the repo's): x left -> right across the front, y up, z into the build,
 z = 0 the plot's front edge. The plot is x, z 0..15; y = 0 is the main-floor
 walking level (floor blocks at y = -1), as the watch tower. As every
 greymantle plot building (v4), everything above ground stays on the usable
-12 x 12 (x, z 2..13) inside the plot's 2-block gravel lane, the walkway.
+12 x 12 (x, z 2..13) inside the plot's 2-block border, the walkway (v5: dirt
+path on its outer block, grass on the rest).
 
 Massing (a T in plan, two roofs crossing):
-    lane       gravel, the plot's 2-block border (the walkway round it)
+    border     the plot's 2-block border (the walkway round it): dirt path
+               on the outer ring (x or z 0, 15; two plots make a 2-wide
+               path), grass on the inner ring
     apron      cobbled (cobblestone, a polished-andesite path to the door,
-               stone-brick ends), x 2..12, z 2, a lantern post on each end
+               stone-brick ends), x 2..12, z 2, a lantern post on each end;
+               the andesite path runs on across the grass ring (z 1) to the
+               path ring
     hall       outer walls x 3..11, z 3..8 (9 x 6; 7 x 4 inside), walls
                y 0..6: cobblestone plinth, stone bricks, diorite quoins and a
                diorite band; a 45-degree deepslate-tile gable with its ridge
@@ -41,7 +46,7 @@ Massing (a T in plan, two roofs crossing):
 The vault (under the whole plot, walls on x 0..15, z 0..15, 14 x 14 inside;
 the greymantle cellar: castlekit parts.cellar, deepslate-brick walls on a
 deepslate-tile base row, polished deepslate floor, stone-brick ceiling, the
-floor slab 2 thick; its ceiling under the lane, the grass and the apron):
+floor slab 2 thick; its ceiling under the path ring, the grass and the apron):
     floor y -7, walking level y -6, 4 clear rows (y -6..-3), ceiling y -2
     stair    the flight in a walled slot (x 3 and x 5), a 3-thick wall
              (x 1..3) under the hall's left wall beside it
@@ -66,10 +71,12 @@ Every number is a named constant. Source tags:
               Nether storage vault below, a stair between them; v2: "a little
               more flair but not extreme"; v3: "the vault is underground it
               should take the whole chunk"; v4: "shrink the building a
-              little ... I have walkways around all my buildings")
+              little ... I have walkways around all my buildings"; v5: "the
+              paths are only 2 blocks wide ... just grass except the outer
+              block")
     COUNT     derived from other constants
     ESTIMATE  a design proposal (change freely; the build re-derives from it)
-Everything but the plot, its lane border and the vault's extent is a design proposal (ESTIMATE).
+Everything but the plot, its border and path ring and the vault's extent is a design proposal (ESTIMATE).
 """
 import os
 import sys
@@ -86,9 +93,17 @@ from castlekit import Style, Canvas, parts as P      # noqa: E402
 # ---------------------------------------------------------------- plot
 PLOT = 16               # USER (the style's plot module): one 16 x 16 plot, x, z 0..15
 BORDER = 2              # USER (v4, walkway convention from scenes/jarngard/README.md and butcher/butcher_kit.py):
-                        # the 2-block gravel lane round every plot (two plots leave a 4-wide lane between them)
+                        # the 2-block border round every plot, kept clear of building (4 blocks between two plots,
+                        # USER v5: "we reserve 4 blocks for larger paths if desired")
 USABLE = (BORDER, PLOT - 1 - BORDER)    # COUNT: usable x, z 2..13 (12 x 12): everything above grade stays inside
-CONTEXT = 2             # ESTIMATE (view only): gravel strip shown outside the plot edge
+PATH_RING = 1           # USER (v5): "the paths are only 2 blocks wide": each plot gives its outer block (x or z 0, 15)
+                        # to the path, so two neighbouring plots make the 2-wide path (as LANE in jarngard/ward2/ward2_kit.py)
+PATH_ROLE = 'path'      # USER (via jarngard/ward2/ward2_kit.py PATH: "all paths dirt, 2 wide"): the style's 'path' role,
+                        # dirt path, on the outer ring
+BORDER_ROLE = 'pad'     # USER (v5): "just grass except the outer block": the rest of the border is the grass pad
+DOOR_LINK = True        # ESTIMATE (v5): the andesite path from the door runs on across the grass ring (z 1) to the path
+                        # ring, as the butcher's and the logging hut's door paths run out to the plot's path
+CONTEXT = 2             # ESTIMATE (view only): ground shown outside the plot edge: the neighbour's path block, then grass
 
 # ---------------------------------------------------------------- hall (front block)
 HX0, HX1 = 3, 11        # ESTIMATE (v4, was 2..12): hall outer walls x 3..11 (9 wide, odd: door, portal and bay
@@ -212,7 +227,7 @@ KIT_CHESTS = ((IX1, 4), (IX1, 5))   # ESTIMATE: "going through" chest (fire resi
 BREWING = (IX1, 6)      # ESTIMATE: brewing stand for fire-resistance potions
 ARMOUR = (IX1, 7)       # ESTIMATE: armour stand (gold boots against piglins)
 COURT = (USABLE[0], USABLE[1] - 1, USABLE[0], HZ0 - 1)   # ESTIMATE (v4, was x 3..11, z 0..2): the forecourt cut to a
-                        # cobbled apron x 2..12 on the usable's front row (z 2); the lane in front is the walkway
+                        # cobbled apron x 2..12 on the usable's front row (z 2); the border in front is the walkway
 LAMP_POSTS = ((COURT[0], COURT[2]), (COURT[1], COURT[2]))   # COUNT: lantern posts on the apron's ends, (2, 2), (12, 2)
 
 ROLES = {'shadow': 'polished_blackstone'}   # render stand-in (not used in the design)
@@ -230,13 +245,23 @@ def in_usable(x, z):
     return USABLE[0] <= x <= USABLE[1] and USABLE[0] <= z <= USABLE[1]
 
 
+def on_path_ring(x, z):
+    """The plot's outer block ring (x or z 0, 15): its half of the 2-wide path."""
+    return min(x, z) < PATH_RING or max(x, z) > PLOT - 1 - PATH_RING
+
+
 def ground_role(x, z):
-    """The ground row's (y -1) role on a plot cell: the gravel lane in the
-    2-block border (the walkway), the cobbled apron (andesite path to the
+    """The ground row's (y -1) role on a plot cell: the dirt path on the outer
+    ring, grass on the rest of the 2-block border (the walkway), the andesite
+    door path across the grass ring, the cobbled apron (andesite path to the
     door, stone-brick ends under the lantern posts, cobbles) or the grass pad."""
-    if not in_usable(x, z):
-        return 'lane'
+    if on_path_ring(x, z):
+        return PATH_ROLE
     x0, x1, z0, z1 = COURT
+    if not in_usable(x, z):
+        if DOOR_LINK and z < z0 and MID - 1 <= x <= MID + 1:
+            return 'pave_band'                           # the door path on to the path ring
+        return BORDER_ROLE
     if x0 <= x <= x1 and z0 <= z <= z1:
         if MID - 1 <= x <= MID + 1:
             return 'pave_band'                           # the path to the door
@@ -246,15 +271,23 @@ def ground_role(x, z):
     return 'pad'
 
 
+def context_role(x, z):
+    """Outside the plot (view only): the neighbouring plots' path ring next to
+    the edge (completing the 2-wide path), grass beyond."""
+    d = max(-x, x - (PLOT - 1), -z, z - (PLOT - 1))
+    return PATH_ROLE if d <= PATH_RING else BORDER_ROLE
+
+
 def ground(c, context=True):
-    """Ground row (y -1): the gravel lane round the plot's 2-block border,
-    the grass pad on the usable 12 x 12, the cobbled apron and its lantern
-    posts; with context the gravel runs on outside the plot (view only)."""
+    """Ground row (y -1): the dirt path ring and the grass round the plot's
+    2-block border, the grass pad on the usable 12 x 12, the cobbled apron
+    and its lantern posts; with context the neighbours' path ring and grass
+    outside the plot (view only)."""
     m = CONTEXT if context else 0
     for x in range(-m, PLOT + m):
         for z in range(-m, PLOT + m):
             inside = 0 <= x < PLOT and 0 <= z < PLOT
-            c.put(x, -1, z, ground_role(x, z) if inside else 'lane')
+            c.put(x, -1, z, ground_role(x, z) if inside else context_role(x, z))
     for x, z in LAMP_POSTS:
         P.lantern_post(c, x, 0, z, h=2, post='timber_fence')
 
@@ -546,7 +579,7 @@ def storage(c):
 
 def regrass(c):
     """The cellar's top ring (y -1) runs round the plot edge, outside the
-    building: it goes back under the lane, the grass and the apron."""
+    building: it goes back under the path ring (the plot edge is all path)."""
     for x, z in P.perimeter(VX0, VX1, VZ0, VZ1):
         inside = (HX0 <= x <= HX1 and HZ0 <= z <= HZ1) or in_bay(x, z)
         if not inside:
@@ -554,7 +587,7 @@ def regrass(c):
 
 
 def build(context=True):
-    """The hall and vault. context: the gravel strip outside the plot (view
+    """The hall and vault. context: the ground strip outside the plot (view
     only; the export builds without it). Returns (World, info)."""
     st, R = roles()
     w = World()

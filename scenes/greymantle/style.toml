@@ -668,19 +668,19 @@ exports = [
 ]
 
 # The Nether portal hall: a standalone module on one 16 x 16 plot (usable 12 x 12 inside the
-# 2-block gravel lane), separate from the lava house's "With the Nether portal room" variant.
+# 2-block border: dirt path on its outer block, grass inside), separate from the lava house's "With the Nether portal room" variant.
 # nether_portal.py renders every view; export_nether_portal.py writes the 3D files. Every size
 # is an estimate except the plot rules and the vault's extent (USER: the whole chunk).
 [[module]]
 id = "nether-portal"
 title = "Nether portal hall"
-summary = "A cross-gabled stone hall on one 16 x 16 plot, everything above ground on the usable 12 x 12 inside the 2-block gravel lane (the walkway): a 9 x 6 hall and a taller 7 x 5 portal bay whose roofs cross, with diorite quoins, a polished-blackstone band, blackstone-capped buttresses, purple-glass gable windows and a cobbled apron at the door. In the bay a working Nether portal (3 x 4 inside a 5 x 6 obsidian frame with crying-obsidian corners) stands on a one-step blackstone dais under a pointed blackstone arch; below it, under the whole plot, a 14 x 14 storage vault for Nether materials (eighteen double-chest pairs 2 high, a blast furnace and smithing table for netherite, and a display island of netherrack, blackstone, quartz, glowstone, nether wart on soul sand, ancient debris and netherite) reached by a 6-tread stair from the portal floor."
+summary = "A cross-gabled stone hall on one 16 x 16 plot, everything above ground on the usable 12 x 12 inside the 2-block border (the walkway: dirt path on the outer block, half of the 2-wide path between plots, grass on the rest): a 9 x 6 hall and a taller 7 x 5 portal bay whose roofs cross, with diorite quoins, a polished-blackstone band, blackstone-capped buttresses, purple-glass gable windows and a cobbled apron at the door. In the bay a working Nether portal (3 x 4 inside a 5 x 6 obsidian frame with crying-obsidian corners) stands on a one-step blackstone dais under a pointed blackstone arch; below it, under the whole plot, a 14 x 14 storage vault for Nether materials (eighteen double-chest pairs 2 high, a blast furnace and smithing table for netherite, and a display island of netherrack, blackstone, quartz, glowstone, nether wart on soul sand, ancient debris and netherite) reached by a 6-tread stair from the portal floor."
 scene = ["nether-portal/nether_portal.py", "nether-portal/export_nether_portal.py"]
 outputs = [
-  { glob = "out/nether_portal_iso.png", caption = "From the front-left: the hall, the portal bay's gable rising over its roof, the hooded door, the cobbled apron and the gravel lane round the plot" },
+  { glob = "out/nether_portal_iso.png", caption = "From the front-left: the hall, the portal bay's gable rising over its roof, the hooded door, the cobbled apron and the walkway round the plot: dirt path on the outer block, grass inside it" },
   { glob = "out/nether_portal_iso_rear.png", caption = "From the back-right: the portal bay's back gable, blackstone band and buttresses" },
   { glob = "out/nether_portal_front.png", caption = "Front elevation with heights above the main floor" },
-  { glob = "out/nether_portal_plan_main.png", caption = "Main floor plan: the hall, the portal bay with its dais and arch, the stair opening with its rail, the travel kit; the plot edge and the usable 12 x 12 dashed, the gravel lane round them" },
+  { glob = "out/nether_portal_plan_main.png", caption = "Main floor plan: the hall, the portal bay with its dais and arch, the stair opening with its rail, the travel kit; the plot edge and the usable 12 x 12 dashed, the dirt path ring and the grass border round them" },
   { glob = "out/nether_portal_plan_vault.png", caption = "Vault plan: the vault under the whole plot, 14 x 14 inside: all eighteen chest pairs with their contents, the work row at the stair foot, the display island, the pillars" },
   { glob = "out/nether_portal_section_stair.png", caption = "Section along the stair: the 6 treads from the portal floor down to the vault, which runs from the plot's front edge to its back edge" },
   { glob = "out/nether_portal_section_portal.png", caption = "Section across the portal bay: the portal face on under its pointed arch, the dais, the plot-wide vault below with the stair foot and the work row" },

@@ -6,8 +6,8 @@ a self-contained HTML viewer (layer slider) and a placement note.
 Writes OUT_DIR/nether_portal.litematic, nether_portal.nbt,
 nether_portal_viewer.html and nether_portal_placement.txt (default OUT_DIR
 out/nether_portal_3d). The files hold the hall, the vault under it and the
-plot's grass pad with the path, without the render's gravel strip outside
-the plot.
+plot's ground (grass, the andesite door path, the dirt path on the outer
+ring), without the render's strip of the neighbours' ground outside the plot.
 
 No site is chosen yet, so the files are in the PLOT FRAME, as the watch
 tower's: X and Z count from the plot's north-west corner, the door faces
