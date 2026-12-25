@@ -912,10 +912,10 @@ with deposit barrels on the main level dropping into the copper chests.
 | Path | dirt path from the foot of the castle ramp east along z 2..3, north at x 74..75, east along z 26..27 between the rows; spurs to the openings; lantern posts every 8 |
 | Floors | grass; podzol in the giant spruce grove; coarse dirt patches in the dark oak grove; 2 x 2 squares levelled with dirt to their highest block |
 
-## Ward 2: the logging ward (`ward2/`, proposal, Dec 2026)
+## Ward 2: the logging ward (`scenes/jarngard/ward2/`, proposal, Dec 2026)
 
 A 3 x 4 plot ward west of ward 1 on the same grid. It shares ward 1's west curtain, the
-animal farm wall (USER). Builders: `ward2/ward2_kit.py`, which also adds the acacia,
+animal farm wall (USER). Builders: `scenes/jarngard/ward2/ward2_kit.py` (Jarngard, the city built in this style), which also adds the acacia,
 mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
 
 | Item | Value |

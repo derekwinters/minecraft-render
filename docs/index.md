@@ -19,6 +19,15 @@ procedural textures; no Minecraft assets are used.
 
     [:octicons-arrow-right-24: Browse the styles](styles/index.md)
 
+-   :material-home-city:{ .lg .middle } **Cities**
+
+    ---
+
+    Builds made in a style, such as Jarngard in Greymantle: their ward
+    layouts, site plans and proposals.
+
+    [:octicons-arrow-right-24: Browse the cities](cities/index.md)
+
 -   :material-tools:{ .lg .middle } **Tools**
 
     ---

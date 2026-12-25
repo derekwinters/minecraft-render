@@ -1,4 +1,4 @@
-"""Greymantle ward: a flat top-down map of the whole ward.
+"""Jarngard ward 1: a flat top-down map of the whole ward (built in the greymantle style).
 
 The ward is read the same way ward_map.py reads it (wards/v10_ward.json, the settled
 layout, plus any default branch overlays), so this map matches
@@ -26,6 +26,8 @@ import sys
 from blockrender import World, render, ortho, L, Style
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+GREY = os.path.join(os.path.dirname(HERE), 'greymantle')   # the greymantle style: kits and data
+sys.path.insert(0, GREY)
 sys.path.insert(0, HERE)
 import ward_map as WM  # noqa: E402
 
@@ -67,7 +69,7 @@ TOWER_NAME = {'corner_fl': 'NW corner tower', 'corner_fr': 'NE corner tower',
 
 
 def load_plan_d():
-    spec = importlib.util.spec_from_file_location('food_farm_plan_d', os.path.join(HERE, 'food_farm_plan_d.py'))
+    spec = importlib.util.spec_from_file_location('food_farm_plan_d', os.path.join(GREY, 'food_farm_plan_d.py'))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -76,7 +78,7 @@ def load_plan_d():
 def court_fountain():
     """The fountain basin (x0, x1, z0, z1) in the gate court's frame, from the court's
     "fountain" variant (buildings/gate_court.json)."""
-    with open(os.path.join(HERE, 'buildings', 'gate_court.json')) as f:
+    with open(os.path.join(GREY, 'buildings', 'gate_court.json')) as f:
         return WM.clean(json.load(f))['variants']['fountain']['measurements']['fountain']
 
 
@@ -216,7 +218,7 @@ def main():
             f'Free plots: {", ".join(free) or "none"}. Pads = usable area of each module; dashed lines = chunk '
             f'lines (each plot is one chunk). North (gate) at the bottom, east on the left.')
     os.makedirs('out', exist_ok=True)
-    render(w, ortho('top'), 'out/ward_plan_top.png', title='Greymantle ward: top-down map', note=note,
+    render(w, ortho('top'), 'out/ward_plan_top.png', title='Jarngard ward 1: top-down map', note=note,
            labels=labs, ruler=True, grid=False,
            ruler_hmap=lambda v: X_HI - v, ruler_htitle='world X',
            ruler_vmap=lambda v: Z_LO + v, ruler_vtitle='world Z',
