@@ -1308,6 +1308,17 @@ class Step23Cellar(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep23(unittest.TestCase):
+    def test_basement_is_cellar(self):
+        self.assertEqual(list(compile_text(BOX + 'basement: 3 tall\n').world.items()),
+                         list(compile_text(BOX + 'cellar: 3 tall\n').world.items()))
+
+    def test_a_cellar_on_the_storeys_line_says_where_it_goes(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'storeys: 2 and a cellar\n')
+        self.assertIn("a line of its own, like 'cellar: 3 tall'", str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

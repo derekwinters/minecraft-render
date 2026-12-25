@@ -475,6 +475,13 @@ def _windows(src, n, value):
     return Windows(count, _block(src, n, block, WINDOW_BLOCK))
 
 
+def _storeys(src, n, value):
+    """'2' -> 2. A cellar is not counted here: it has a line of its own."""
+    if 'cellar' in value or 'basement' in value:
+        _err(src, n, "the cellar goes on a line of its own, like 'cellar: 3 tall'")
+    return _count('storeys', 'storey', 2)(src, n, value)
+
+
 ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed'}   # other names for a style
 
 
@@ -523,7 +530,7 @@ def _chimney(src, n, value):
 WORDS = {                 # in the order a file is read: ground up
     'site': _site,
     'box': _box,
-    'storeys': _count('storeys', 'storey', 2),
+    'storeys': _storeys,
     'stairs': lambda src, n, value: Stairs(_stair_block(src, n, value)),
     'at': _at,
     'raised': _raised,
@@ -542,7 +549,7 @@ WORDS = {                 # in the order a file is read: ground up
     'chimney': _chimney,
 }
 SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio',
-           'overhang': 'jetty'}
+           'overhang': 'jetty', 'basement': 'cellar'}
 PART_OF = {               # words that are a part of another word's line
     'upstairs': "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     'beam': "the beam is the corners' block: set it with 'corners: oak logs'",

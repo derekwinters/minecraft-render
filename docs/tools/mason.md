@@ -56,7 +56,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing on the left, the corner of the box and wing together. Left out (or `at: middle`), the house is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
-| `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. |
+| `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. |
 | `walls` | `walls: stone bricks, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A second block marked `upstairs` is the walls of every storey above the ground storey (`walls: stone bricks, spruce upstairs`); it needs `storeys:` of 2 or more. `upstairs spruce` is the same, and either block may be left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
@@ -810,4 +810,17 @@ is under the ground floor changes; the house above is exactly step 22's.
 | a ladder, not the stairs carried on down | On a 7 x 5 house the inside walls are 5 and 3 blocks long; the flight up takes the back wall, and a 3-tall flight down needs 4 blocks along another wall clear of it and the door. A ladder always fits. The back-right corner is never under a stair (the top of a flight is the floor above), so there is one place for it and no line to choose it. |
 | sunk and a cellar together: an error | Both lower something into the ground: `sunk:` lowers the ground floor itself, `cellar:` adds a storey under it. Together a reader could not tell which floor is which. |
 | the ground floor stays the floor's block, not planks | It changes nothing above the ground, so the cellar step adds only what is under it. |
+
+### Refinement after step 23
+
+Reread all twenty-five files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `cellar:` only | also `basement:` | The other common name for it. |
+| `storeys: 2 and a cellar`: "storeys should be how many storeys" | "the cellar goes on a line of its own, like 'cellar: 3 tall'" | The first thing a reader may try; the message now says where it goes. |
+| `cellar: 3 tall` or `cellar: 3 deep`? | `tall` kept | `deep` already means front to back on the `box:`, `wing:` and `patio:` lines; a cellar's height is headroom, like a storey's. `cellar: 3` also works. |
+| sunk and cellar: let both through, the cellar under the sunk floor? | the error kept | See step 23. A later step can allow it if a house needs a sunk floor over a cellar. |
+| `cellar:` under the wing too? | not added | The tavern's cellar is under the stone storey only; one box is the simple rule. |
 
