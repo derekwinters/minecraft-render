@@ -234,3 +234,15 @@ outputs = [
   { glob = "out/mason_step18_roofed_patio_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step18_roofed_patio_rear.png", caption = "Isometric view from behind" },
 ]
+
+[[render]]
+id = "mason-step19-side-door"
+title = "Mason step 19: a side door"
+scene = [{ path = "mason/mason_steps.py", args = ["step19_side_door"] }]
+outputs = [
+  { glob = "out/mason_step19_side_door_iso.png", caption = "Isometric view: a door in the middle of the left wall, with its own step" },
+  { glob = "out/mason_step19_side_door_left.png", caption = "Left elevation with rulers: the door centred, no room for windows beside it" },
+  { glob = "out/mason_step19_side_door_front.png", caption = "Front elevation with rulers: the front is as in step 6" },
+  { glob = "out/mason_step19_side_door_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step19_side_door_section.png", caption = "Cut through the middle, seen from the front" },
+]

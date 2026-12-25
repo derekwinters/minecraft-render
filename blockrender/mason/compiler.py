@@ -45,7 +45,6 @@ PLINTH_BLOCK = 'cobblestone'  # what a raised box stands on when the file names 
 DOOR_BLOCK = 'oak_door'       # a door's block when the file names none
 WINDOW_BLOCK = 'glass_pane'   # the windows' block when the file names none
 CHIMNEY_BLOCK = 'bricks'      # a chimney's block when the file names none
-DOOR_WALLS = ('front',)       # walls a door can go in, so far
 LADDER_BLOCK = 'ladder'       # the way up between storeys
 PATIO_BLOCK = 'oak_planks'    # a patio's block when the file names none
 PATIO_DEPTH = 3               # a patio's depth when the file gives none
@@ -126,9 +125,10 @@ class Plinth:
 
 @dataclass
 class Door:
-    """Two-high doors in the middle of the front wall, the back wall, the wing's front wall."""
+    """Two-high doors, each in the middle of a wall: the box's front, back,
+    left or right wall, or the wing's front wall."""
     block: str            # a door block
-    places: list = field(default_factory=lambda: ['front'])   # 'front', 'back', 'wing front'
+    places: list = field(default_factory=lambda: ['front'])   # 'front', 'back', 'left', 'right', 'wing front'
     at: dict = field(default_factory=dict)      # {place: (x, y, z) of its lower half}, set when built
 
     @property
@@ -394,8 +394,10 @@ def _roof(src, n, value):
     return Roof(kind, _stair_block(src, n, block or ROOF_BLOCK), parapet=parapet)
 
 
-DOOR_PLACES = {'front': 'front', 'back': 'back', 'wing front': 'wing front', 'wing': 'wing front',
-               'front of the wing': 'wing front'}
+DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right',
+               'wing front': 'wing front', 'wing': 'wing front', 'front of the wing': 'wing front'}
+OUT = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}   # the way each wall faces
+FACING = {(0, -1): '-z', (0, 1): '+z', (-1, 0): '-x', (1, 0): '+x'}
 
 
 def _door(src, n, value):
@@ -404,9 +406,9 @@ def _door(src, n, value):
     for p in _phrases(value):
         if p in DOOR_PLACES:
             places.append(DOOR_PLACES[p])
-        elif p in ('left', 'right') or p.startswith('wing '):
-            _err(src, n, "a door can only go at the front, the back or the wing front so far: "
-                         "write 'doors: front, back' or 'doors: front, wing front'")
+        elif p.startswith('wing '):
+            _err(src, n, "a door can go in the front, back, left or right wall, or the wing front, "
+                         "so far: write 'doors: front and left' or 'doors: front and wing front'")
         else:
             rest.append(p)
     _, p = _parts(src, n, ', '.join(rest), lambda p: None, 'door: front, oak')
@@ -588,9 +590,15 @@ def compile_text(text, src='<text>'):
                       ('front step', 'raised' if plinth else 'sunk'))
         _err(src, line[word], f'there is no room on the site for the {what}: '
                               'move the box back with at:')
-    if door and 'back' in door.places and box.z1 + (plinth.height if plinth else sunk) >= site.depth:
-        _err(src, line['door'], 'there is no room on the site for the back step: '
-                                'move the box forward with at:')
+    rise = plinth.height if plinth else sunk            # steps at each door but the front
+    for place in door.places if door else ():
+        if wing and place == ('right' if wing.right else 'left'):
+            _err(src, line['door'], f"the {place} wall is shared with the wing: put the door "
+                                    f"on the {'left' if wing.right else 'right'}")
+        x, z, (dx, dz) = _door_spot(wing.box if place == 'wing front' else box, place)
+        if place != 'front' and not (0 <= x + dx * rise < site.width and 0 <= z + dz * rise < site.depth):
+            _err(src, line['door'], f'there is no room on the site for the {place} step: '
+                                    'move the box with at:')
 
     w = World()
     w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
@@ -603,7 +611,7 @@ def compile_text(text, src='<text>'):
         if plinth and plinth.height > 1:                # solid under the deck
             w.fill(box.x0, 0, front, box.x1, box.base - 2, box.z0 - 1, plinth.block)
         w.fill(box.x0, box.base - 1, front, box.x1, box.base - 1, box.z0 - 1, patio.block)
-    steps = _steps(w, box, front, n_steps, plinth)
+    steps = _steps(w, box, (box.x0 + box.x1) // 2, front, (0, -1), n_steps, plinth)
     _shell(w, box, plinth)
     if wing:
         _shell(w, wing.box, plinth)
@@ -614,15 +622,17 @@ def compile_text(text, src='<text>'):
     stairs = got.get('stairs')
     if stairs and box.storeys < 2:
         _err(src, line['stairs'], "stairs go up to a second storey: add 'storeys: 2'")
-    back_door = bool(door and 'back' in door.places)
-    ladder = _upper_floors(src, line.get('stairs', 0), w, box, stairs, back_door)
+    inside = []                                         # the block just inside each door of the box
     for place in door.places if door else ():         # each in the middle of its wall
         b = wing.box if place == 'wing front' else box
-        x, z, out = (b.x0 + b.x1) // 2, b.z1 if place == 'back' else b.z0, 1 if place == 'back' else -1
+        x, z, out = _door_spot(b, place)
         door.at[place] = (x, box.base, z)
-        w.door(x, box.base, z, door.block, facing='+z' if out > 0 else '-z')
+        w.door(x, box.base, z, door.block, facing=FACING[out])
         if place != 'front':                            # its own step, when raised or sunk
-            steps[:0] = _steps(w, b, z, plinth.height if plinth else sunk, plinth, out)
+            steps[:0] = _steps(w, b, x, z, out, rise, plinth)
+        if b is box:
+            inside.append((place, (x - out[0], z - out[1])))
+    ladder = _upper_floors(src, line.get('stairs', 0), w, box, stairs, inside)
     balcony = got.get('balcony')
     if balcony:
         _balcony_on(src, line['balcony'], w, box, balcony, patio, door)
@@ -673,12 +683,20 @@ def _shell(w, box, plinth):
         w.fill(box.x0 + 1, y, box.z0 + 1, box.x1 - 1, y, box.z1 - 1, box.upper_floor)
 
 
-def _upper_floors(src, n, w, box, stairs, back_door=False):
+def _door_spot(b, place):
+    """Where a door goes: the middle of its wall -> (x, z, the way the wall faces)."""
+    dx, dz = OUT['front' if place == 'wing front' else place]
+    x = (b.x0 + b.x1) // 2 if not dx else b.x0 if dx < 0 else b.x1
+    z = (b.z0 + b.z1) // 2 if not dz else b.z0 if dz < 0 else b.z1
+    return x, z, (dx, dz)
+
+
+def _upper_floors(src, n, w, box, stairs, inside=()):
     """The way up between storeys: a ladder against the back wall, in the
     inside back-left corner, through a hole in each floor above; or, with
     `stairs`, a straight flight (see _flight). Returns the ladder's blocks."""
     h, cells = box.height, []
-    run = _flight(src, n, box, stairs, back_door) if stairs else None
+    run = _flight(src, n, box, stairs, inside) if stairs else None
     for i in range(1, box.storeys):
         y, below = box.storey_base(i) - 1, box.storey_base(i - 1)
         if stairs:
@@ -695,39 +713,41 @@ def _upper_floors(src, n, w, box, stairs, back_door=False):
     return cells
 
 
-def _flight(src, n, box, stairs, back_door=False):
+def _flight(src, n, box, stairs, inside=()):
     """Where a straight flight goes: one stair per block of storey height,
     climbing one block per block along, then one block of floor to step
     off onto. Along the inside of the back wall from the left when it is
-    long enough (and there is no back door), else along the left wall from
-    the front. Returns the cells (x, z), bottom first."""
+    long enough, else along the left wall from the front; never over the
+    block just inside a door (`inside`: [(place, (x, z))]). Returns the
+    cells (x, z), bottom first."""
     need = box.height + 1
-    if box.width - 2 >= need and not back_door:
-        stairs.along = 'back'
-        return [(box.x0 + 1 + k, box.z1 - 1) for k in range(need)]
-    if box.depth - 2 >= need:
-        stairs.along = 'left'
-        return [(box.x0 + 1, box.z0 + 1 + k) for k in range(need)]
-    if back_door and box.width - 2 >= need:
-        _err(src, n, f'the stairs would block the back door, and the left wall is too short for '
-                     f'them: a storey {box.height} tall needs {need} blocks along it, and it has {box.depth - 2}')
+    runs = {'back': [(box.x0 + 1 + k, box.z1 - 1) for k in range(need)] if box.width - 2 >= need else [],
+            'left': [(box.x0 + 1, box.z0 + 1 + k) for k in range(need)] if box.depth - 2 >= need else []}
+    for along, run in runs.items():
+        if run and not any(cell in run for _, cell in inside):
+            stairs.along = along
+            return run
+    for place, cell in inside:
+        if any(cell in run for run in runs.values()):
+            _err(src, n, f'the stairs would block the {place} door, and no other inside wall is long '
+                         f'enough for them: a storey {box.height} tall needs {need} blocks along one')
     _err(src, n, f'there is no room for stairs: a storey {box.height} tall needs {need} blocks '
                  f'along an inside wall, and the longest is {max(box.width, box.depth) - 2}')
 
 
-def _steps(w, box, start, count, plinth, out=-1):
-    """Steps in the middle of a wall, from the floor out to the ground, one
-    per block raised or sunk, starting at z = `start` (the wall, or the
-    patio's edge) and going out towards the front (out = -1) or the back
-    (out = 1). A raised box's go down, in the plinth's block, solid
-    underneath; a sunk box's go up, in the walls' block, cut into the
-    ground. Returns where they are."""
+def _steps(w, box, x, z, out, count, plinth):
+    """Steps from the floor out to the ground, one per block raised or sunk,
+    starting next to (x, z) (a door, or the middle of the patio's edge) and
+    going `out` (dx, dz) from the wall. A raised box's go down, in the
+    plinth's block, solid underneath; a sunk box's go up, in the walls'
+    block, cut into the ground. Returns where they are."""
     block = plinth.block if plinth else box.walls
     step = STAIRS_FOR.get(block, block)
-    props = {'facing': '+z' if bool(plinth) == (out < 0) else '-z'} if step != block else {}
-    x, cells = (box.x0 + box.x1) // 2, []
+    up = (-out[0], -out[1]) if plinth else out          # the way you walk up them
+    props = {'facing': FACING[up]} if step != block else {}
+    sx, sz, cells = x, z, []
     for k in range(count):                              # k blocks out from the wall
-        z = start + out * (1 + k)
+        x, z = sx + out[0] * (1 + k), sz + out[1] * (1 + k)
         y = box.base - 1 - k if plinth else box.base + k
         if not plinth:
             w.clear(x, y, z, x, -1, z)                  # cut into the ground
@@ -793,12 +813,10 @@ def _windows_in(w, box, windows, door, wing=None, stairs=None, balcony=None):
     corners, each door and the blocks either side of it are left as wall,
     and so is a window that would open onto a stair just inside it. Each
     storey gets the same windows, one above the other."""
-    doors = door.at if door else {}
-    front = (doors.get('front') or (balcony.door if balcony else (None,)))[0]
-    walls = _walls(box, front, ('right' if wing.right else 'left') if wing else None,
-                   doors.get('back', (None,))[0])
+    doors = [(x, z) for x, _, z in list(door.at.values() if door else []) + ([balcony.door] if balcony else [])]
+    walls = _walls(box, doors, ('right' if wing.right else 'left') if wing else None)
     if wing:
-        walls += _walls(wing.box, doors.get('wing front', (None,))[0], 'left' if wing.right else 'right')
+        walls += _walls(wing.box, doors, 'left' if wing.right else 'right')
     on_stairs = set(stairs.cells) if stairs else set()
     k = windows.per_wall
     for cells, axis in walls:
@@ -812,17 +830,15 @@ def _windows_in(w, box, windows, door, wing=None, stairs=None, balcony=None):
                 windows.cells.append((x, y, z))
 
 
-def _walls(box, door_x, shut, back_x=None):
+def _walls(box, doors, shut):
     """A box's walls as [(cells, axis)]: the cells between its corners, less
-    each door (at x = door_x in the front wall, back_x in the back) and a
-    block either side of it. The `shut` wall ('left' or 'right') is left
-    out: it is shared with a wing."""
+    each door (`doors`: [(x, z)]) and a block either side of it. The `shut`
+    wall ('left' or 'right') is left out: it is shared with a wing."""
     xs, zs = range(box.x0 + 1, box.x1), range(box.z0 + 1, box.z1)
-    walls = {'front': [(x, box.z0) for x in xs if door_x is None or abs(x - door_x) > 1],
-             'back': [(x, box.z1) for x in xs if back_x is None or abs(x - back_x) > 1],
+    walls = {'front': [(x, box.z0) for x in xs], 'back': [(x, box.z1) for x in xs],
              'left': [(box.x0, z) for z in zs], 'right': [(box.x1, z) for z in zs]}
-    return [(cells, 'x' if name in ('front', 'back') else 'z')
-            for name, cells in walls.items() if name != shut]
+    return [([(x, z) for x, z in cells if all(max(abs(x - dx), abs(z - dz)) > 1 for dx, dz in doors)],
+             'x' if name in ('front', 'back') else 'z') for name, cells in walls.items() if name != shut]
 
 
 def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):

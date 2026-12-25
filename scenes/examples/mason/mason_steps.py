@@ -7,7 +7,7 @@ With no arguments it renders every step*.mason file in this folder. Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
 _section.png for a raised or sunk box or more than one storey, and
 _rear.png for a chimney at the back, a shed roof, a wing or a back door, _side.png for a patio, _inside.png
-and _upper.png for stairs). Every
+and _upper.png for stairs, _left.png or _right.png for a side door). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
 """
@@ -133,13 +133,19 @@ def _labels(b, view):
         out.append(L(line(b, 'sunk', 'the walls start below the grass'),
                      (x.x1 + 0.5 if view == 'front' else x.x1 - 0.5, 0.4, x.z0), side='right'))
     if b.door and not (top and roof is not None):   # under the eaves from above
-        seen = [(place, cell) for place, cell in b.door.at.items() if place != 'back']   # back: rear view
+        # the back door shows from behind; a side door from its own side, in the iso view
+        seen = [(place, cell) for place, cell in b.door.at.items()
+                if place in ('front', 'wing front') or (view == 'iso' and place == iso_side(b))]
         for k, (place, (dx, dy, dz)) in enumerate(seen):
+            if place in ('left', 'right'):
+                out += side_door_labels(b, place)
+                continue
             out.append(L(line(b, 'door', '2 high') if k == 0 else 'Wing front door',
                          (dx + 0.5, dy + 0.5 + k if not top else dy + 2, dz + 0.1), side='right'))
     if b.windows and not (top and roof is not None):
-        if view == 'iso':                             # the left wall: clear of the eaves
-            wx, wy, wz = [p for p in b.windows.cells if p[0] == x.x0 and p[1] == x.base + 1][-1]
+        lefts = [p for p in b.windows.cells if p[0] == x.x0 and p[1] == x.base + 1]
+        if view == 'iso' and lefts:                   # the left wall: clear of the eaves
+            wx, wy, wz = lefts[-1]
             at, side = (wx, wy + 0.5, wz + 0.5), 'left'
         else:                                         # the front wall's right window
             fronts = (x.z0, b.wing.box.z0) if b.wing else (x.z0,)   # the rightmost front window
@@ -178,6 +184,40 @@ def _labels(b, view):
     if roof is not None and not (roof.parapet and view == 'front'):   # the slabs hide behind it
         out.append(L(line(b, 'roof', roof_fact(roof)),
                      roof_point(b), side='right' if top or roof.style == 'flat' else 'left'))
+    return out
+
+
+def iso_side(b):
+    """The side the iso view looks from: the one with the wing or the side door."""
+    right = b.wing.right if b.wing else bool(b.door) and 'right' in b.door.at and 'left' not in b.door.at
+    return 'right' if right else 'left'
+
+
+def side_door_labels(b, place):
+    """Labels for a door in a side wall and its step: in the iso view, and
+    in the elevation from that side."""
+    dx, dy, dz = b.door.at[place]
+    face = dx + (place == 'right')                    # the wall's outside face
+    out = [L(line(b, 'door', f'{place}: the middle of the wall'),
+             (face, dy + 1, dz + 0.5), side=place)]
+    if b.plinth or b.sunk:
+        sx, sy, sz = [p for p in b.steps if not b.box.x0 <= p[0] <= b.box.x1][-1]
+        out.append(L(f'{place.capitalize()} step ' + ('down to' if b.plinth else 'up to') + ' the grass',
+                     (sx + 0.5, sy + 0.5, sz + 0.5), side=place))
+    return out
+
+
+def door_side_labels(b, place):
+    """Labels for the elevation from the side with a side door."""
+    x, roof = b.box, b.roof
+    wx = x.x0 if place == 'left' else x.x1 + 1
+    out = [L(lb.text, lb.at, side='right') for lb in side_door_labels(b, place)]   # one column: a bigger picture
+    out.append(L(line(b, 'box'), (wx, x.top - 0.5, x.z0 + 0.5), side='right'))
+    if b.windows:
+        out.append(L(line(b, 'windows', 'none beside the door'), (wx, x.base + 1.5, x.z1 - 0.5), side='right'))
+    if roof is not None:
+        out.append(L(line(b, 'roof', roof_fact(roof)), (wx, roof.ridge_y + 0.5, (x.z0 + x.z1 + 1) / 2),
+                     side='right'))
     return out
 
 
@@ -307,7 +347,7 @@ def render_step(path):
     num, _, what = step.partition('_')                # 'step11b_shed' -> 'Mason step 11b: shed'
     title = f'Mason step {num[4:].lstrip("0")}: {what.replace("_", " ")}'
     w = b.world
-    side = 'front-right' if b.wing and b.wing.right else 'front-left'   # the wing in view
+    side = 'front-' + iso_side(b)                    # the wing or side door in view
     render(w, iso(side), f'out/mason_{step}_iso.png', style=Style(ao=0.3),
            title=title, labels=labels(b, 'iso'))
     render(w, ortho('front'), f'out/mason_{step}_front.png', ruler=True, grid=True,
@@ -333,6 +373,10 @@ def render_step(path):
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
                clip={'x': ((b.box.x0 + b.box.x1) // 2, None)},
                title=f'{title}: cut through the door, seen from the left', labels=side_labels(b))
+    for place in ('left', 'right'):                   # a side door: the elevation from its side
+        if b.door and place in b.door.at:
+            render(w, ortho(place), f'out/mason_{step}_{place}.png', ruler=True, grid=True,
+                   clip={'z': (b.box.z0 - 3, b.box.z1 + 3)}, title=f'{title}: {place} elevation', labels=door_side_labels(b, place))
     shed = b.roof is not None and b.roof.style == 'shed'
     back_door = b.door is not None and 'back' in b.door.at
     if (b.chimney and b.chimney.back) or shed or b.wing or back_door:   # hidden from the front: look from behind

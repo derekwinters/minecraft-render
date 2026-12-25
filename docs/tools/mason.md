@@ -57,7 +57,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `walls` | `walls: stone bricks` | Optional. The block the walls are made of; stone bricks if left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
-| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back` (the middle of the back wall) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more and a `patio:`. Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
@@ -167,9 +167,18 @@ front door in the box's. On a raised or sunk house it gets its own step.
 A back door stands in the middle of the back wall, opening outwards. On
 a raised house a step goes down from it to the grass behind; on a sunk
 house a step is cut up to the grass. The back windows keep clear of it
-as the front windows do of the front door. Stairs inside don't run along
-a back wall with a door in it: they take the left wall, and if that is
-too short Mason says so.
+as the front windows do of the front door.
+
+A side door (`left` or `right`) stands in the middle of that side wall,
+opening outwards, with its own step like a back door. The windows in
+that wall keep clear of it and the block either side; on a 5-deep box
+that leaves no room for any. A side door can't go in the wall the box
+shares with a wing.
+
+Stairs inside never cover the block just inside a door: if a door is in
+the way of the back wall's flight (a back door), they take the left
+wall; if that is in the way too (a left door) or too short, Mason says
+so.
 
 ### How a gable roof is built
 
@@ -251,7 +260,8 @@ renders every step to `out/mason_<step>_iso.png`, `_front.png` and
 `_top.png`, plus `_section.png` (a cut through the middle, seen from the
 front) for a raised or sunk box or more than one storey, `_rear.png` (from
 behind) for a chimney at the back, and `_side.png` (a cut through the
-door, seen from the left) for a patio, `_rear.png` for a back door, and `_inside.png` (the ground
+door, seen from the left) for a patio, `_rear.png` for a back door,
+`_left.png` or `_right.png` (the elevation from that side) for a side door, and `_inside.png` (the ground
 storey with its front and left walls and the floor above cut away) and
 `_upper.png` (the floor between storeys on its own) for stairs. A shed
 roof or a wing also gets `_rear.png`; with a wing on the right the iso
@@ -615,3 +625,24 @@ refinement.
 | `patio: ..., roofed` with a `balcony:` | an error, kept from step 18 | Both are a roof over the patio. |
 | a back-only door with a patio: the side view cut at x = 0 | the cut goes through the middle of the box | Not a language change: the door's own x, y, z (a copy of the front door's place) are gone; each door is kept only by place. |
 | the roof and patio lines each picked out their extra word (`parapet`, `roofed`) their own way | one shared helper | Not a language change: the compiler is a little smaller. |
+
+### Step 19: a side door
+
+Added `left` and `right` as door places, with no new word: `doors: front
+and left, oak` on the step 6 house. The door stands in the middle of the
+left wall with its own step down to the grass, built by the same rule as
+the back door's. The iso view looks from the door's side, and a new
+elevation shows that side flat on.
+
+The left wall of a 5-deep box is 3 blocks between its corners; the door
+and the block either side of it take all three, so that wall's two
+windows go. Rather than squeeze them in or add a rule for it, the
+existing rule ("windows keep clear of a door and the block either side")
+decides, and the label says "none beside the door".
+
+Stairs had one special case (a back door pushes them to the left wall).
+It is now one rule for every door: the flight never covers the block
+just inside a door. No step file changes because of it; on a house much
+wider than its storey is tall, a back door no longer moves the flight
+when the flight doesn't reach the middle of the back wall.
+
