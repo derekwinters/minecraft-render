@@ -35,7 +35,7 @@ from .jetty import check_jetty_fits, lay_out_jetty
 from .patio import Patio, build_deck, build_patio_roof, build_railing
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
-from .roof import Roof, build_roof
+from .roof import Roof, build_roof, check_spire
 from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
 from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
@@ -124,6 +124,8 @@ def compile_text(text, src='<text>', folder=None):
         place_chimney(site, box, wing, ch, places, fail)
 
     lay_out_arches(box, door, got.get('windows'), got.get('trim'), fail)
+    if got.get('roof') and got['roof'].style == 'spire':
+        check_spire(box.storey_box(box.storeys - 1), wing, fail)
 
     # ---- Place the blocks, from the ground up.
     w = World()
@@ -214,8 +216,9 @@ def given_by_theme(got, theme, looks, name, fail):
             part.block, themed[word] = theme[word], looks[word][1]
     roof = got.get('roof')
     if roof and roof.steep is None:                     # the theme's steep, on a roof that can be
-        roof.steep = bool(theme.get('steep')) and roof.style != 'flat'
-        if 'steep' in theme and roof.style != 'flat':
+        slopes = roof.style not in ('flat', 'spire')     # a spire is steep already
+        roof.steep = bool(theme.get('steep')) and slopes
+        if 'steep' in theme and slopes:
             themed['roof'] = ', '.join(filter(None, (themed.get('roof'), looks['steep'][1])))
     return themed
 

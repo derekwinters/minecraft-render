@@ -596,6 +596,30 @@ outputs = [
   { glob = "out/mason_step46_arches_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step47-spire"
+title = "Mason step 47: a spire on the tower"
+scene = [{ path = "mason/mason_steps.py", args = ["step47_spire"] }]
+outputs = [
+  { glob = "out/mason_step47_spire_iso.png", caption = "Isometric view: the tower's spire steps in a block every two rows to a point" },
+  { glob = "out/mason_step47_spire_front.png", caption = "Front elevation with rulers: the spire's eave at y = 12, its point at y = 16" },
+  { glob = "out/mason_step47_spire_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step47_spire_arch.png", caption = "The front wall on its own: the arches" },
+  { glob = "out/mason_step47_spire_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step47b-spire-roof"
+title = "Mason step 47b: a spire for the whole roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step47b_spire_roof"] }]
+outputs = [
+  { glob = "out/mason_step47b_spire_roof_iso.png", caption = "Isometric view: a 9 x 9 box under a spire of deepslate tiles" },
+  { glob = "out/mason_step47b_spire_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step47b_spire_roof_section.png", caption = "Cut through the middle, seen from the front: the spire is hollow" },
+  { glob = "out/mason_step47b_spire_roof_arch.png", caption = "The front wall on its own: the arches" },
+  { glob = "out/mason_step47b_spire_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

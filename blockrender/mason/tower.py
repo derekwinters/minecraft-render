@@ -4,7 +4,7 @@
 box, its two outer walls the box's, and carries it up through the roof
 to 3 storeys counted from the ground. Its storeys are built as the box's
 are, it gets windows by the windows line, and a small hip roof of the
-roof's block on top. It must have more storeys than the box, leave 2
+roof's block on top (`spire`: a spire of it). It must have more storeys than the box, leave 2
 blocks of the box beside it, and stay clear of a corner chimney, the
 wing's roof and a jetty.
 """
@@ -14,8 +14,8 @@ from dataclasses import dataclass
 
 from .box import Box
 from .geometry import _spread, _storey, _walls
-from .reading import OUT, _err, _phrases, _sizes, _spot
-from .roof import Roof, _roof_on
+from .reading import OUT, _err, _flag, _phrases, _sizes, _spot
+from .roof import Roof, _roof_on, _spire_on, check_spire
 
 
 @dataclass
@@ -27,11 +27,13 @@ class Tower:
     storeys: int          # counted from the ground, more than the box's
     box: Box | None = None   # the tower as a box, set when built
     roof_y: int = 0       # y of its roof's top, set when built
+    spire: bool = False   # a spire on top, not a hip roof
 
 
 def read_tower(src, n, value):
     """'front left, 3 wide, 3 storeys' (any order) -> a Tower."""
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', None, 0, []
+    spire, value = _flag(src, n, value, ('spire', 'with a spire', 'cone', 'spired'))
     for p in _phrases(value):
         m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)', p)
         if re.search(r'\b(above|higher|over|tall|high)\b', p) or m and storeys:
@@ -44,7 +46,7 @@ def read_tower(src, n, value):
         _err(src, n, f"which corner? 'front left', 'front right', 'back left' or 'back right', like '{example}'")
     if not storeys:
         _err(src, n, f"how many storeys, counted from the ground? Write it like '{example}'")
-    return Tower(where, _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys)
+    return Tower(where, _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire))
 
 
 def build_tower(src, n, w, box, tower, roof, windows, wing, ch):
@@ -81,7 +83,11 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch):
             dx, dz = OUT[name]
             _spread(w, windows, s, name, cells, axis, tb.storey_base(s) + 1, lambda pane, rows:
                     any(w.get(x + dx, yy, z + dz) for x, z in pane for yy in rows))
+    if tower.spire and not roof:
+        _err(src, n, "a spire is made of the roof's block: add a 'roof:' line, like 'roof: gable, deepslate tiles'")
+    if tower.spire:
+        check_spire(tb, None, lambda _, msg: _err(src, n, msg), what='tower')
     if roof:
-        r = Roof('hip', roof.block, steep=roof.steep)
-        _roof_on(w, tb, r)
+        r = Roof('spire' if tower.spire else 'hip', roof.block, steep=roof.steep)
+        (_spire_on if tower.spire else _roof_on)(w, tb, r)
         tower.roof_y = r.ridge_y

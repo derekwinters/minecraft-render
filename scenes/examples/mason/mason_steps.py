@@ -41,6 +41,9 @@ def roof_point(b):
     x, r = b.box, b.roof
     if r.parapet:                                     # the slabs, inside the ring
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + 0.5, (x.z0 + x.z1 + 1) / 2)
+    if r.style == 'spire':                            # halfway up its front
+        k = (x.width + 1) // 4                        # rings in from the overhang
+        return ((x.x0 + x.x1 + 1) / 2, x.top + 2 * k + 1.5, x.z0 - 1 + k)
     if r.style == 'flat':                             # the middle of its front edge
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + 0.25, x.z0 - 1)
     if r.style == 'shed':                             # halfway up its one slope
@@ -57,6 +60,8 @@ def roof_fact(roof):
     """What Mason worked out about a roof, for its label."""
     if roof.parapet:
         return f'slabs at y = {roof.ridge_y}'
+    if roof.style == 'spire':
+        return f'its point at y = {roof.ridge_y}'
     if roof.style == 'flat':
         return f'slabs at y = {roof.ridge_y}, on the walls'
     if roof.style == 'shed':
@@ -248,7 +253,7 @@ def _labels(b, view):
         out.append(L(line(b, 'tower', f'walls to y = {tb.top}'),
                      (tx, b.tower.roof_y + 1, (tb.z0 + tb.z1 + 1) / 2) if top else (tx, ty + 1, tb.z0), side='left'))
         if not top:                                   # from above, its roof is where the tower is
-            out.append(L(f'Tower roof: hip, top at y = {b.tower.roof_y}',
+            out.append(L(f"Tower roof: {'spire, its point' if b.tower.spire else 'hip, top'} at y = {b.tower.roof_y}",
                          (tx, b.tower.roof_y + 0.5, (tb.z0 + tb.z1 + 1) / 2), side='left'))
     if b.chimney:
         c = b.chimney

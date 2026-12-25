@@ -379,5 +379,13 @@ class OpenWindowsInATheme(unittest.TestCase):
         self.assertEqual(b.windows.block, 'open')
 
 
+class SpireInASteepTheme(unittest.TestCase):
+    """Step 47: a theme's steep leaves a spire as it is."""
+    def test_spire_not_steepened(self):
+        b = compile_with('roof: deepslate tiles, steep\n', 'theme: mine\nbox: 7 wide, 7 deep, 4 tall\nroof: spire\n')
+        self.assertFalse(b.roof.steep)
+        self.assertNotIn('steep', b.themed['roof'])
+
+
 if __name__ == '__main__':
     unittest.main()

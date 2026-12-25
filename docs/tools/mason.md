@@ -75,9 +75,9 @@ brick box in the middle of a one-chunk plot of grass.
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). `open` in place of the block leaves each window an empty hole, no glass (`windows: 3 per wall, 2 tall, open`; `open holes`, `no glass`, `empty` and `air` are the same); trim still frames it. `arched` steps each window's top row in to a point (`windows: 2 per wall, 3 tall, 2 wide, arched`; `pointed` is the same): it needs windows 2 wide and 2 tall or more. A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far), `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
-| `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block. |
+| `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. Left out, the block is the theme's (plain: bricks). |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -385,6 +385,22 @@ window's top row, as for any window, and over a door's arch, a row
 higher than over a plain door. Every window on the line is arched,
 the tower's too; the dormers' windows and a balcony's door are not.
 
+### How a spire is built
+
+A spire is square rings of the roof's block, each a block inside the one
+below, stepping in to a point: first an eave of stairs one block out
+from the walls all round (one row), then, from the walls in, two rows a
+ring, a full block under a stair that faces in, so it climbs two rows
+for every block in, and at the top a point one block wide, a full block
+under the block's wall (`deepslate tiles` ends in a deepslate tile wall;
+a block with no wall, such as oak, ends in a second full block). It is
+hollow inside. It needs a square to stand on, and an odd width so the
+rings close on one block: a box 9 x 9 takes 11 rows; a 3-wide tower
+takes 5. The roof's `steep` doesn't apply (a theme's steep leaves a
+spire as it is), and a spire has no ridge. A spire on the box can't
+cover a wing so far; a tower's spire is the same, standing on the
+tower's walls.
+
 ### How a gable roof is built
 
 The ridge runs along the box's longer side (along the width when the box
@@ -530,7 +546,9 @@ they differ from the ground storey's), corner posts, and windows by the
 only where the box's roof is not right in front of it, so on the side
 facing the roof only the ones above it show. On top is a hip roof of
 the roof line's block (steep if the roof is), which on a square tower
-is a small pyramid.
+is a small pyramid. With `spire` on the tower line it is a spire of the
+roof line's block instead (see [How a spire is built](#how-a-spire-is-built)),
+which needs a tower of odd width.
 
 A tower is at least 3 wide and leaves 2 blocks of the box beside it on
 each side. Its walls must reach the box's ridge (a steep roof needs a
@@ -2370,3 +2388,33 @@ file needed a change; every file still compiles to exactly the same blocks.
 | `windows: ..., round arch` (or `door: ..., rounded`): "there is no block called ..." | "Mason's arch is a pointed one, stepped in from stairs: write it like '... arched'" | Blocks can't make a round arch at this size; the message says what there is. |
 | an `arch:` or `arches:` line: "unknown word" | "an arch goes on its opening's line: 'windows: ..., arched' or 'door: ..., arched'" | As `lintel:` points to the trim line. |
 | `windows: ..., with arches`: "there is no block called ..." | the same as `arched` | How a reader says it for many windows. |
+
+### Step 47: spires
+
+Added a roof style and a mark on the tower line: `tower: front left, 3
+wide, 2 storeys, spire` on the step 46 house, its roof now `gable,
+deepslate tiles`. Over the tower's walls (to y = 11) a ring of stairs
+sticks out a block at y = 12, a 3 x 3 ring (a full block, a stair) fills
+y = 13 and 14, and the point is a deepslate tile under a deepslate tile
+wall, at y = 16. Step 47b, `roof: spire, deepslate tiles` on the same
+house made a 9 x 9 square with no tower, puts a spire over the whole box,
+its point at y = 16.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `roof: spire` | yes | A roof style like the others; the block goes beside it, as `roof: gable, oak`. |
+| `tower: ..., spire` | yes | The tower's roof is the tower's part; the mark says what it has, like `turning` on the stairs. |
+| `cone`, `steeple` (a roof style) | same as `spire` | Other words a reader uses. |
+| `roof: gable, spires on the gables` | no, not yet | A second kind of spire, sized to a gable; one rule first. |
+| `roof: gable, oak, spire on the tower` | no | It would say the tower's part on the roof's line. |
+
+| Choice | Why |
+|---|---|
+| square, stepping in a block every two rows | The simplest pointed roof in blocks: a ring, a full block under a stair, so it reads as a steep slope, as steep as a steep roof. Round spires need a rule for each radius. |
+| an eave one row of stairs, one block out | Mason's one-block overhang, as every roof has; one row, so the spire doesn't sit on a thick slab. |
+| an odd width only | Even rings close on four blocks, a flat top; the error names the two widths that work. |
+| the point a wall of the roof's block | The palespire style's spires end in a thin wall-block tip; a block with no wall ends in a full block. |
+| on a box with no wing | A wing's roof runs into the box's; a spire has no slope it could meet. |
+| hollow | Seen from outside it is the same; cut, it shows the room under the point. |
+
+Every earlier file still compiles to exactly the same blocks.

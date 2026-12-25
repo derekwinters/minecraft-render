@@ -2,8 +2,9 @@
 
 `roof: gable, oak` builds a gable roof of oak stairs and slabs. The styles
 are `gable` (two slopes and a ridge), `hip` (all four sides slope), `shed`
-(one slope, high at the back) and `flat` (one layer of slabs). All four
-follow one rule: rings, or rows from front to back, of stairs climbing
+(one slope, high at the back), `flat` (one layer of slabs) and `spire` (a
+tall point on a square box, stepping in a block every two rows). The
+first four follow one rule: rings, or rows from front to back, of stairs climbing
 one block per block inward from a one-block overhang, the walls filled up
 to meet them. On the same line: `steep` climbs twice as fast, `parapet`
 puts a low wall round a flat roof, `ridge front to back` turns a gable to
@@ -16,14 +17,14 @@ from dataclasses import dataclass
 from ..palette import PALETTE, STAIRS_FOR
 from .reading import _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
 
-ROOF_STYLES = ('gable', 'hip', 'shed', 'flat')
+ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
 STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
-ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed'}   # other names for a style
+ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed', 'cone': 'spire', 'steeple': 'spire'}   # other names for a style
 
 
 @dataclass
 class Roof:
-    style: str            # 'gable', 'hip', 'shed' or 'flat'
+    style: str            # 'gable', 'hip', 'shed', 'flat' or 'spire'
     block: str | None     # a stairs block; None until the theme gives it, when the file names none
     ridge_y: int = 0      # y of the top roof layer (a shed's back edge), set when built
     ridge_along: str = '' # 'x' or 'z', set when built
@@ -72,6 +73,10 @@ def read_roof(src, n, value):
         _err(src, n, f"only a flat roof has a parapet; a {kind} roof sheds its rain over the eaves")
     if steep and kind == 'flat':
         _err(src, n, "a flat roof doesn't slope: leave out 'steep'")
+    if steep and kind == 'spire':
+        _err(src, n, "a spire is steep already, two rows up for each block in: leave out 'steep'")
+    if ridge and kind == 'spire':
+        _err(src, n, "a spire has no ridge: it rises to a point")
     if ridge and kind in ('shed', 'flat'):
         _err(src, n, f"a {kind} roof has no ridge" + (": it is high at the back" if kind == 'shed' else '')
              + "; only a gable or hip roof says which way its ridge runs")
@@ -155,4 +160,45 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
 
 def build_roof(w, box, roof):
     """The roof on the box's top storey (a jettied one's, as far out as it sticks)."""
-    _roof_on(w, box.storey_box(box.storeys - 1), roof)
+    (_spire_on if roof.style == 'spire' else _roof_on)(w, box.storey_box(box.storeys - 1), roof)
+
+
+def check_spire(box, wing, fail, word='roof', what='box'):
+    """A spire stands on a square of odd width (so it ends in a point), on
+    a box with no wing so far."""
+    if box.width != box.depth:
+        fail(word, f'a spire stands on a square: make the {what} as wide as it is deep '
+                   f'({box.width} wide, {box.depth} deep)')
+    if box.width % 2 == 0:
+        fail(word, f'a spire ends in a point over an odd width: make the {what} {box.width - 1} or '
+                   f'{box.width + 1} wide')
+    if wing:
+        fail(word, "a spire can't cover a wing so far: put the spire on a tower, like "
+                   "'tower: front left, 3 wide, 3 storeys, spire'")
+
+
+def _spire_on(w, box, roof):
+    """A spire: square rings stepping in a block at a time, from an eave of
+    stairs one block out all round (one row), then over the walls two rows
+    a ring, a full block of the roof's block under a stair facing in, to a
+    point one block wide: a full block under the block's wall, if the game
+    has one (deepslate tile wall), else another full block."""
+    full = {s: b for b, s in STAIRS_FOR.items()}.get(roof.block, roof.block)
+    tip = roof.block.replace('_stairs', '_wall')
+    lo, hi, y, dz = box.x0 - 1, box.x1 + 1, box.top + 1, box.z0 - box.x0   # x across; z = x + dz
+    roof.ridge_along = 'x'
+    while lo <= hi:
+        rows = 1 if lo < box.x0 else 2                  # the eave, then two rows a ring
+        for u in range(lo, hi + 1):
+            for v in range(lo, hi + 1):
+                if lo not in (u, v) and hi not in (u, v):
+                    continue                            # inside the ring: hollow
+                if rows == 2:
+                    w.put(u, y, v + dz, full)
+                if lo == hi:                            # the point
+                    w.put(u, y + 1, v + dz, tip if tip in PALETTE else full)
+                else:
+                    w.put(u, y + rows - 1, v + dz, roof.block,
+                          facing='+z' if v == lo else '-z' if v == hi else '+x' if u == lo else '-x')
+        roof.ridge_y = y + rows - 1
+        lo, hi, y = lo + 1, hi - 1, y + rows

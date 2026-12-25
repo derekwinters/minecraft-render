@@ -2481,6 +2481,51 @@ class RefinementAfterStep46(unittest.TestCase):
         self.assertTrue(b.windows.arched)
 
 
+class Step47Spire(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step47_spire.mason'))
+
+    def test_the_tower_steps_in_to_a_point(self):
+        t, w = self.b.tower, self.b.world
+        tb = t.box
+        self.assertTrue(t.spire)
+        cx, cz = tb.x0 + 1, tb.z0 + 1                                     # the middle of a 3-wide tower
+        self.assertEqual(w.get(tb.x0 - 1, tb.top + 1, cz).props['facing'], '+x')   # the eave, one block out
+        self.assertEqual(w.get(tb.x0, tb.top + 2, cz).name, 'deepslate_tiles')     # a ring over the walls:
+        self.assertEqual(w.get(tb.x0, tb.top + 3, cz).name, 'deepslate_tile_stairs')   # a full block, a stair
+        self.assertEqual(w.get(cx, tb.top + 4, cz).name, 'deepslate_tiles')       # the point
+        self.assertEqual(w.get(cx, tb.top + 5, cz).name, 'deepslate_tile_wall')
+        self.assertEqual(t.roof_y, tb.top + 5)
+        self.assertFalse([p for p in w.items() if p[0][1] > t.roof_y])
+
+    def test_a_square_box_under_a_spire(self):
+        b = compile_file(os.path.join(STEPS, 'step47b_spire_roof.mason'))
+        x = b.box
+        self.assertEqual(b.roof.style, 'spire')
+        self.assertEqual(b.roof.ridge_y, x.top + 1 + 2 * 5)              # the eave, 4 rings and the point
+        mid = (x.x0 + x.x1) // 2
+        self.assertEqual(b.world.get(mid, b.roof.ridge_y, mid - x.x0 + x.z0).name, 'deepslate_tile_wall')
+
+    def test_cone_and_a_block_with_no_wall(self):
+        b = compile_text('box: 7 wide, 7 deep, 4 tall\nroof: cone, oak\n')
+        self.assertEqual(b.roof.style, 'spire')
+        (_, top), = [(p, blk.name) for p, blk in b.world.items() if p[1] == b.roof.ridge_y]
+        self.assertEqual(top, 'oak_planks')                               # no oak wall: a full block
+
+    def test_errors(self):
+        for text, expect in (('box: 7 wide, 5 deep, 4 tall\nroof: spire', 'stands on a square'),
+                             ('box: 8 wide, 8 deep, 4 tall\nroof: spire', 'make the box 7 or 9 wide'),
+                             ('box: 7 wide, 7 deep, 4 tall\nroof: spire, steep', 'steep already'),
+                             ('box: 7 wide, 7 deep, 4 tall\nroof: spire, ridge front to back', 'no ridge'),
+                             ('box: 7 wide, 7 deep, 4 tall\nwing: right, 3 wide, 3 deep\nroof: spire', 'put the spire on a tower'),
+                             ('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\nroof: gable\ntower: front left, 4 wide, 3 storeys, spire',
+                              'make the tower 3 or 5 wide'),
+                             ('box: 9 wide, 9 deep, 4 tall\ntower: front left, 3 wide, 3 storeys, spire', "add a 'roof:' line")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
