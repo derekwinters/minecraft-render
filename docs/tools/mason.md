@@ -1939,3 +1939,13 @@ oak gable whose ridge slab is at y = 10, as high as the main ridge.
 | the dormer windows have no trim | Trim is put in before the roof; less decor. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 39
+
+Reread all forty-one files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `dormers: 2 at the front and back`: "how many, and on which slope?" | "say how many at the back too, like 'dormers: 2 at the front, 2 at the back'" | `and` is a comma, so `back` stands alone; the message shows the way to give both. |
+| `dormers: 2 at the front, 2 tall`: "'2 tall' is extra" | "a dormer is 3 wide and its window as tall as the knee wall and one row more: leave out '2 tall'" | Says why there is no size to give. |

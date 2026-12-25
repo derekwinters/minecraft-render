@@ -31,9 +31,15 @@ def read_dormers(src, n, value):
     for p in _phrases(value):
         m = re.fullmatch(r'(\d+)(?:\s+dormers?)?(?:\s+(?:at|on|in)(?:\s+the)?\s+(front|back|left|right)'
                          r'(?:\s+(?:slope|side|wall))?)?', p)
+        bare = re.sub(r'^(at |on |in )?(the )?|( slope| side| wall)$', '', p)
+        if not m and bare in OUT:
+            _err(src, n, f"say how many at the {bare} too, like 'dormers: 2 at the front, 2 at the back'"
+                 if count else f"how many, and on which slope? Write it like '{example}'")
+        if not m and re.fullmatch(r'\d+(\s+blocks?)?\s+(tall|high|wide)', p):
+            _err(src, n, f"a dormer is 3 wide and its window as tall as the knee wall and one row more: "
+                         f"leave out '{p}'")
         if not m:
-            _err(src, n, f"how many, and on which slope? Write it like '{example}'"
-                 if re.sub(r'^(at |on |in )?(the )?', '', p) in OUT else f"'{p}' is extra: write it like '{example}'")
+            _err(src, n, f"'{p}' is extra: write it like '{example}'")
         place = m[2] or 'front'
         if place in count:
             _err(src, n, f"'{p}': the {place} is already given: say each slope once, like "

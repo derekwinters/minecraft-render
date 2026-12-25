@@ -2104,6 +2104,17 @@ class Step39Dormers(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep39(unittest.TestCase):
+    def test_dormer_messages(self):
+        half = 'box: 7 wide, 5 deep, 4 tall, 2 tall upstairs\nstoreys: 2\nroof: gable, oak\n'
+        for said, expect in (('2 at the front and back', "say how many at the back too"),
+                             ('2 at the front, 2 tall', "leave out '2 tall'"),
+                             ('the front', 'how many, and on which slope')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(half + f'dormers: {said}\n')
+            self.assertIn(expect, str(cm.exception), said)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
