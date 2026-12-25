@@ -454,6 +454,47 @@ elevations, 10-block bays above 20-block bays, on the same x ruler). Tests: the
 `WallBody20` and `WallBodyPinned` (the 7-wide, 5-wide, 5-across and plain grid
 builds' digests) classes in `test_arch_grid.py`.
 
+## Arch smoothing study (`arch_smoothing.py`)
+
+Derek: "Just render me a few arches. I'm curious about using slabs and stairs to
+help smooth out the arch instead of just stairs." Arch close-ups only; the bridge
+builds are unchanged. Each arch stands alone in a short piece of spandrel, 5 deep
+like the deck, 3 columns of masonry each side and 2 rows above the keystone, in
+the bridge's materials (diorite ring on the faces, chiseled keystone,
+deepslate-brick springers, stone-brick soffit): the 17-wide four-centred arch of
+the 20-block bay and the 7-wide pointed arch of the 10-block bay. All three
+versions keep the bridge's whole-row outline, so the opening is the same; only
+the top open cell of a column may hold a half-block piece.
+
+- **Stairs only (current)**: the bridge as built, an upside-down stair in every
+  column whose neighbour is lower, facing it; deepslate-brick springers in the
+  jamb columns on the faces.
+- **Stairs and slabs**: half-block steps. Walking from each jamb to the crown,
+  where the outline climbs one row into a run of two or more level columns, the
+  first column of the run gets a top slab (a whole-row step becomes two half
+  steps); where it climbs one row into a single column, or two rows at once (the
+  steep haunch), that column gets an upside-down stair facing down the slope; a
+  lone apex column a row above both neighbours gets a top slab. Springers as now.
+- **Slabs only**: the same plan with every stair a top slab; a deepslate-brick
+  slab at a jamb only where it stays on or above the curve.
+
+Faces: polished diorite slabs and stairs; between them stone-brick slabs and
+stairs. Every piece the smoothing adds sits on or above the arch's ideal curve
+rounded down to the half block. The outline is the curve rounded to whole rows
+and mostly sits at or just below it, so the rule works from the outline's steps
+rather than rounding the curve afresh (that would leave the 17-wide almost
+untouched). On the 17-wide arch, which climbs a row every two columns, the slabs
+replace all seven soffit stairs and the curve becomes even half-block steps (so
+stairs and slabs and slabs only differ only at the springers); on the 7-wide
+arch the haunches keep a stair each and the two columns beside the keystone get
+slabs, which sharpens the point.
+
+`out/arch_smoothing_17.png` and `out/arch_smoothing_7.png`: front elevations of
+the three versions stacked (top to bottom: stairs only, stairs and slabs, slabs
+only); `out/arch_smoothing_iso.png`: the 17-wide arch's three versions from
+below, so the soffit shows. Tests:
+`python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_smoothing.py`.
+
 ## Supports
 
 - **Piers**: 3 thick along the bridge, weathered stone bricks from the bed to the

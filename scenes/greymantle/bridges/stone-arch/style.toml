@@ -5,7 +5,7 @@
 # water or land, short span (shore abutments only) or long span (piers with upstream
 # cutwaters). arch_bridge.py renders the designs; arch_bridge_grid.py places the chosen
 # design on the world grid with the castle wall's parapet (block posts on the 5s, lantern posts on the 0s); arch_bridge_wall_body.py the
-# castle-wall body option (buttresses, corbelled parapet, plinth; 7-wide arches, or 5-wide; 7 across, 5 across or 5 wide throughout; 2x2 end posts); concept renders only, no 3D exports yet.
+# castle-wall body option (buttresses, corbelled parapet, plinth; 7-wide arches, or 5-wide; 7 across, 5 across or 5 wide throughout; 2x2 end posts); arch_smoothing.py the arch smoothing study (close-ups of the 17-wide and 7-wide arches: stairs only, stairs and slabs, slabs only); concept renders only, no 3D exports yet.
 # Every size is an ESTIMATE, recorded in arch_kit.py. Spec: docs/tools/style-manifest.md.
 title = "Stone Arch Bridge"
 summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice), short or long span, flat or stepped deck; round, segmental and lintel arches and posts or solid parapets stay as options."
@@ -34,7 +34,7 @@ outputs = [
 id = "short-span"
 title = "Short span"
 summary = "One pointed arch, 8 clear, rise 6, on two shore abutments, no piers; fence parapet."
-scene = ["arch_bridge.py", "arch_bridge_grid.py", "arch_bridge_wall_body.py"]
+scene = ["arch_bridge.py", "arch_bridge_grid.py", "arch_bridge_wall_body.py", "arch_smoothing.py"]
 outputs = [
   { glob = "out/arch_bridge_short_pointed_iso.png", caption = "Pointed arch, fence parapet, over water" },
   { glob = "out/arch_bridge_short_land.png", caption = "The same over a dry hollow with a lane" },
@@ -108,6 +108,16 @@ title = "Castle-wall body, 20-block bays (option)"
 summary = "Derek: arches 20 long, the buttress on each 20, the posts on each 10. body='wall', bay=20, 5 wide throughout: one 17-clear four-centred (Tudor) pointed arch (102..118, centred on 110, springing at the waterline y=63, rise 6, deck still at y=71) between abutment buttresses on 100 and 120; the lantern post 110 over the crown keystone, block posts 105 and 115 over the haunches; ends on 90 and 130 (41 long)."
 outputs = [
   { glob = "out/arch_bridge_wallbody20_short_iso.png", caption = "20-block bay, 5 wide throughout, from downstream left: one Tudor arch between buttresses on the 20s" },
+]
+
+[[module.variants]]
+id = "arch-smoothing"
+title = "Arch smoothing study"
+summary = "Derek: \"I'm curious about using slabs and stairs to help smooth out the arch instead of just stairs.\" Arch close-ups only (the bridge builds are unchanged): the 17-wide four-centred arch (20-block bay) and the 7-wide pointed arch (10-block bay), each in a short piece of spandrel 5 deep with the bridge's materials, in three versions with the same opening: stairs only (the bridge as built: an upside-down stair wherever a neighbouring column is lower), stairs and slabs (half-block steps: a top slab on the first column of each level run after a one-row climb, an upside-down stair where the outline climbs into a single column or two rows at once, a top slab on a lone apex) and slabs only. Faces in polished diorite slabs and stairs, the soffit in stone-brick slabs and stairs, deepslate-brick springers."
+outputs = [
+  { glob = "out/arch_smoothing_17.png", caption = "17-wide four-centred arch, front elevations: stairs only (current), stairs and slabs, slabs only" },
+  { glob = "out/arch_smoothing_7.png", caption = "7-wide pointed arch, front elevations: stairs only (current), stairs and slabs, slabs only" },
+  { glob = "out/arch_smoothing_iso.png", caption = "The 17-wide arch's three versions from below: the soffit stairs and slabs" },
 ]
 
 [[module]]

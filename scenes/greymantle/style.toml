@@ -930,7 +930,7 @@ hero = "ward_bridge_short_stepped_iso.png"
 id = "stone-arch-bridge"
 title = "Stone arch bridge"
 summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice): one arch (8 clear) on shore abutments, or five arches on piers with upstream cutwaters."
-scene = ["bridges/stone-arch/arch_bridge.py", "bridges/stone-arch/arch_bridge_grid.py", "bridges/stone-arch/arch_bridge_wall_body.py"]
+scene = ["bridges/stone-arch/arch_bridge.py", "bridges/stone-arch/arch_bridge_grid.py", "bridges/stone-arch/arch_bridge_wall_body.py", "bridges/stone-arch/arch_smoothing.py"]
 outputs = [
   { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet: short span, long span, stepped long span" },
   { glob = "out/arch_bridge_short_pointed_iso.png", caption = "Short span: one pointed arch, 8 clear, rise 6, over water" },
@@ -1023,6 +1023,16 @@ outputs = [
   { glob = "out/arch_bridge_wallbody20_long_iso.png", caption = "Long span on 20-block bays: buttresses on 100, 120, 140, 160, lantern posts over the crowns on 110, 130, 150, ends 90..170" },
   { glob = "out/arch_bridge_wallbody20_front.png", caption = "Long span on 20-block bays, front elevation with in-game X and Y: piers on the 20s, arches centred on the odd 10s" },
   { glob = "out/arch_bridge_wallbody_10_vs_20.png", caption = "Long span front elevations on the same x, 5 wide throughout: 10-block bays (top), 20-block bays (bottom)" },
+]
+
+[[module.variants]]
+id = "arch-smoothing"
+title = "Arch smoothing study"
+summary = "Derek: \"I'm curious about using slabs and stairs to help smooth out the arch instead of just stairs.\" Arch close-ups only (the bridge builds are unchanged): the 17-wide four-centred arch (20-block bay) and the 7-wide pointed arch (10-block bay), each in a short piece of spandrel 5 deep with the bridge's materials, in three versions with the same opening: stairs only (the bridge as built: an upside-down stair wherever a neighbouring column is lower), stairs and slabs (half-block steps: a top slab on the first column of each level run after a one-row climb, an upside-down stair where the outline climbs into a single column or two rows at once, a top slab on a lone apex) and slabs only. Faces in polished diorite slabs and stairs, the soffit in stone-brick slabs and stairs, deepslate-brick springers."
+outputs = [
+  { glob = "out/arch_smoothing_17.png", caption = "17-wide four-centred arch, front elevations: stairs only (current), stairs and slabs, slabs only" },
+  { glob = "out/arch_smoothing_7.png", caption = "7-wide pointed arch, front elevations: stairs only (current), stairs and slabs, slabs only" },
+  { glob = "out/arch_smoothing_iso.png", caption = "The 17-wide arch's three versions from below: the soffit stairs and slabs" },
 ]
 
 [[module.variants]]
