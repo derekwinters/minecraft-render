@@ -105,3 +105,30 @@ deepslate tiles. Diorite walls are the two lantern posts at the door.
 Library blocks added for this module: diorite, diorite wall, amethyst block,
 amethyst cluster, purple stained glass (+ pane), bookshelf, enchanting
 table, lectern, ladder, bell, chest.
+
+## Stair options for the short tower (Dec 2026, PROPOSAL)
+
+**Current pick (USER, Dec 2026, tentative): the winding wall stair.** Derek:
+"Probably circular". The switchback stays documented, rendered and in the
+building spec as the alternative, in case he changes his mind.
+
+Derek built the short variant in survival and disliked its ladder (and his
+own in-game stairs). Two stair options replace the ladder, as building-spec
+variants that extend `short` (`short_switchback`, `short_spiral`; the
+form's `stair` measurement, `parts.landing_stair`), scene
+`enchant_tower_stairs.py`:
+
+| Option | Footprint | Per storey | Floor opening | Moves |
+|---|---|---|---|---|
+| Switchback (alternative) | 2 x 5 against the south wall (the ladder's corner), stacked | 3 treads, 2-cell half-landing, 3 treads, top tread in the floor | 6 cells | nether wart (level 2), enchanting lectern |
+| Winding wall stair (current pick) | the wall lane, one lap over both storeys | 3 treads per flat face, flat 5-cell landing per chamfer | 9 cells | level 2's wall furniture, the ground floor's east-wall desk and barrels, enchanting lectern |
+
+Both: 12 treads (polished andesite stairs), flat polished andesite landings,
+spruce fence rails (stone brick wall on the ground floor), 2 rows of headroom
+minimum, and the enchanting ring (15 shelves, the 1-block air gap) block for
+block as built, checked on every render and in `test_castlekit.py`. The scene
+writes the retrofit list (`out/enchant_stairs_retrofit.md`) from a diff of
+the built tower. The `stair` measurement takes any loop, so J (4 storeys)
+can get either option once it has its own furniture moves; on J the winding
+stair would reach the enchanting room on the north wall, by the ring's
+entrance, so it needs its own start.

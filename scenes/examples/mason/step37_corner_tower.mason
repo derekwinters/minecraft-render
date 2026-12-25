@@ -1,0 +1,14 @@
+# Step 37: the step 21 house with a tower in its front left corner: a
+# square of the house 3 wide, rising one storey above the eaves with a
+# window in each wall that shows and a small hip roof.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 2
+raised: 1 block on cobblestone
+walls: stone bricks, spruce upstairs
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+tower: front left, 3 wide, 3 storeys
+chimney: back right, bricks

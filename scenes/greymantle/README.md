@@ -210,6 +210,15 @@ files (where it has them) in its own frame:
   rubble-stone shop range (7 x 5) with the cleric's bed beside the brewing
   stand, and a walled herb bed (`apothecary/`, a proposal, the dark
   colourway; sizes estimates except the plot rules).
+- **Butcher**: the butcher villager's job site on **one 16 x 16 plot**
+  (usable 12 x 12): a front-gabled stone shop with an open window over a
+  stall board, meat on chains and a hoist beam, the butcher's bed in the loft
+  and a cold store of packed and blue ice in the cellar; beside it a hipped
+  rubble smokehouse with the smoker (the only job block) on a working hopper
+  feed, a hearth under a hood with a tall stack, and curing racks; a walled
+  back yard with a gate (`butcher/`, a proposal, the light colourway; not
+  placed in the ward, plot (2, 1) the candidate; sizes estimates except the
+  plot rules).
 - **Bank**, in two sizes (`bank/`, a proposal, the light colourway; sizes
   estimates except the plot rules): high-value items in a vault on the top
   floor behind a redstone-locked iron door, storage and the counting room

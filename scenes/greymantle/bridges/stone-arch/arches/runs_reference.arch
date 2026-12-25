@@ -1,0 +1,14 @@
+# The smoothing study's slabs-only 17-wide arch (arch_smoothing.py, "slabs"), the
+# reference Derek marked up. Its jamb slab is deepslate brick on the faces only,
+# open between them, as the study builds its springers.
+title: Reference: the study's slabs only (marked up)
+arch: 17 wide
+jamb: deepslate bricks, faces only
+9: slab
+7-8: block, down 1/2
+6: slab, down 1/2
+5: block, down 1/2
+4: slab, down 1/2
+3: block, down 1/2
+2: slab, down 1/2
+1: slab, down 1

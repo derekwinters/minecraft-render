@@ -1,0 +1,11 @@
+# Step 7: the step 6 house with a brick chimney outside the right wall,
+# at the back corner.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+chimney: back right, bricks

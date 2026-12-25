@@ -1,0 +1,115 @@
+"""Shapes more than one word builds with.
+
+- a storey: one floor's hollow walls, corner posts and the floor under it
+  (the box, the wing and a tower are all built storey by storey);
+- where a door goes in the middle of a wall, and the blocks of a pair;
+- a wall's run of blocks between its corners, and windows spread evenly
+  along it (the windows and a tower's windows);
+- a lean-to: rows of stairs and slabs climbing one block for every two
+  (the roof over a patio, a shed roof on the wing);
+- posts at the front corners and the fence of a wood (a patio's roof and
+  a balcony).
+"""
+from ..palette import PALETTE
+from .reading import OUT
+
+
+def _storey(w, box, i):
+    """Storey i of a box: its walls' block round the edge (with other walls
+    upstairs, a beam of the corners' block round its foot) and corner posts.
+    Above the ground storey, a storey starts with the floor under it, the
+    floor's block inside its walls."""
+    b = box.storey_box(i)
+    x0, x1, z0, z1 = b.x0, b.x1, b.z0, b.z1
+    y0, y1 = box.storey_base(i) - (i > 0), box.storey_base(i) + box.height - 1
+    w.hollow(x0, y0, z0, x1, y1, z1, box.walls_of(i))
+    w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
+    if i:                                           # the floor under it
+        w.fill(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1, box.upper_floor)
+    for x, z in ((x0, z0), (x1, z1)) if i and box.upstairs else ():   # the beam round its foot
+        w.fill(x0 + 1, y0, z, x1 - 1, y0, z, box.corners, axis='x')
+        w.fill(x, y0, z0 + 1, x, y0, z1 - 1, box.corners, axis='z')
+    for x in (x0, x1):                              # corner posts
+        for z in (z0, z1):
+            w.fill(x, y0, z, x, y1, z, box.corners)
+    if not i and box.foot:                          # a band round the lowest row that shows
+        yf = max(y0, 0)                             # (on a sunk box, the one at the grass)
+        w.hollow(x0, yf, z0, x1, yf, z1, box.foot)
+        w.clear(x0 + 1, yf, z0 + 1, x1 - 1, yf, z1 - 1)
+
+
+def _door_spot(b, place, wide=1):
+    """Where a door goes: the middle of its wall (for a pair, the two blocks
+    nearest it, the lower x or z when they can't be centred) -> (x, z of
+    the first, the way the wall faces)."""
+    dx, dz = OUT['front' if place == 'wing front' else place]
+    x = (b.x0 + b.x1 + 1 - wide) // 2 if not dx else b.x0 if dx < 0 else b.x1
+    z = (b.z0 + b.z1 + 1 - wide) // 2 if not dz else b.z0 if dz < 0 else b.z1
+    return x, z, (dx, dz)
+
+
+def _pair(place, x, z, wide):
+    """A door's blocks along its wall from the first at (x, z) -> [(x, z)]."""
+    dx, dz = OUT['front' if place == 'wing front' else place]
+    return [(x + i * abs(dz), z + i * abs(dx)) for i in range(wide)]
+
+
+def _walls(box, doors, shut):
+    """A box's walls as [(name, cells, axis)]: the cells between its corners, less
+    each door (`doors`: [(x, z)]) and a block either side of it. The `shut`
+    wall ('left' or 'right') is left out: it is shared with a wing."""
+    xs, zs = range(box.x0 + 1, box.x1), range(box.z0 + 1, box.z1)
+    walls = {'front': [(x, box.z0) for x in xs], 'back': [(x, box.z1) for x in xs],
+             'left': [(box.x0, z) for z in zs], 'right': [(box.x1, z) for z in zs]}
+    return [(name, [(x, z) for x, z in cells if all(max(abs(x - dx), abs(z - dz)) > 1 for dx, dz in doors)],
+             'x' if name in ('front', 'back') else 'z') for name, cells in walls.items() if name != shut]
+
+
+def _beside(a, b):
+    """Whether blocks (x, z) a and b are next to each other along a wall."""
+    return abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1
+
+
+def _spread(w, windows, s, cells, axis, y, blocked):
+    """Storey s's windows in one wall (`cells`: [(x, z)] between its
+    corners and clear of doors), from row y up: the wall shared out into
+    equal stretches, a window (its panes nearest the middle) in each; as
+    many as fit with wall either side of each. A window where
+    blocked(panes, rows) is left as wall."""
+    wide = windows.of(s, 'wide')
+    ends = [0] + [i for i in range(1, len(cells)) if not _beside(cells[i - 1], cells[i])] + [len(cells)]
+    fit = sum((b - a + 1) // (wide + 1) for a, b in zip(ends, ends[1:]))
+    k = min(windows.of(s, 'per_wall'), fit)
+    for i in range(k):
+        at = int((i + 0.5) * len(cells) / k + 0.5 - wide / 2)
+        pane, rows = cells[at:at + wide], range(y, y + windows.of(s, 'tall'))
+        if len(pane) == 2 and not _beside(*pane) or blocked(pane, rows):
+            continue                                    # (a pair split by a door)
+        for x, z in pane:
+            for yy in rows:
+                w.put(x, yy, z, windows.block, axis=axis)
+            windows.cells.append((x, y, z))
+
+
+def _lean_to(w, rows, high, stairs, facing):
+    """A lean-to roof: rows of (x, z), from the low edge to the high one,
+    stairs (facing up the slope) and slabs in turn, climbing one block for
+    every two, the last row at y = high. Returns each row's y."""
+    ys = [high - len(rows) // 2 + (k + 1) // 2 for k in range(len(rows))]
+    for k, (row, y) in enumerate(zip(rows, ys)):
+        for x, z in row:
+            w.put(x, y, z, stairs.replace('_stairs', '_slab')) if k % 2 else w.put(x, y, z, stairs, facing=facing)
+    return ys
+
+
+def _posts(w, box, z, y0, y1, block):
+    """A post at each front corner of a patio or balcony -> [(x, z)]."""
+    for x in (box.x0, box.x1):
+        w.fill(x, y0, z, x, y1, z, block)
+    return [(box.x0, z), (box.x1, z)]
+
+
+def _fence(block):
+    """The fence of a wood's block ('spruce_planks' -> 'spruce_fence'); oak for any other block."""
+    wood = block.removesuffix('_planks')
+    return wood + '_fence' if wood + '_fence' in PALETTE else 'oak_fence'

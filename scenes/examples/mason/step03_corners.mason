@@ -1,0 +1,6 @@
+# Step 3: the step 2 house with oak log posts at the four corners.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+corners: oak logs
+roof: gable, oak

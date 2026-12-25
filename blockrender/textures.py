@@ -786,6 +786,11 @@ def spruce_log_top():
 
 
 def cobblestone():
+    return done(_cobbles())
+
+
+def _cobbles():
+    """Cobblestone's stones and seams, before done()."""
     rng = rng_for('cobblestone')
     t = blobs((118, 118, 118), [(140, 140, 140), (96, 96, 98), (128, 128, 130), (152, 152, 150)],
               rng, count=18, rmin=1.4, rmax=2.8)
@@ -799,23 +804,20 @@ def cobblestone():
             else:
                 c += 1
     noise(t, rng, 6)
-    return done(t)
-
+    return t
 
 
 def mossy_cobblestone():
-    """Cobblestone with moss creeping over some of its stones and seams."""
-    rng = rng_for('mossy_cobblestone')
-    t = blobs((118, 118, 118), [(140, 140, 140), (96, 96, 98), (128, 128, 130), (152, 152, 150)],
-              rng_for('cobblestone'), count=18, rmin=1.4, rmax=2.8)
+    """Cobblestone with patches of moss, heavier toward the bottom."""
+    t, rng = _cobbles(), rng_for('mossy_cobblestone')
     yy, xx = np.mgrid[0:N, 0:N]
-    for _ in range(8):                      # moss patches
-        cy, cx = rng.uniform(0, N), rng.uniform(0, N)
-        r = rng.uniform(1.4, 3.0)
-        m = (yy - cy) ** 2 + (xx - cx) ** 2 <= r * r
-        t[m, :3] = np.array([(88, 112, 58), (104, 128, 66), (76, 98, 50)][rng.integers(3)])
-    noise(t, rng, 6)
+    for _ in range(7):
+        cy, cx, r = rng.uniform(4, N), rng.uniform(0, N), rng.uniform(1.5, 3.2)
+        t[(yy - cy) ** 2 + (xx - cx) ** 2 <= r * r, :3] = np.array(
+            [(88, 112, 58), (104, 128, 66), (76, 98, 50)][rng.integers(3)])
+    noise(t, rng, 4)
     return done(t)
+
 
 def stone():
     rng = rng_for('stone')
@@ -2391,6 +2393,44 @@ def shulker_purple_top():
     rng = rng_for('shulker_top')
     t = bordered((140, 94, 160), rng, edge=-26, inner_hi=12, amp=5)
     t[6:10, 6:10, :3] = (100, 64, 118)
+    return done(t)
+
+
+def packed_ice():
+    """Packed ice: pale opaque blue with a few lighter, nearly white fractures."""
+    rng = rng_for('packed_ice')
+    t = solid((150, 184, 236))
+    noise(t, rng, 6)
+    for _ in range(5):                       # thin light fractures
+        r, c = rng.integers(0, N, 2)
+        for _ in range(rng.integers(4, 10)):
+            t[r % N, c % N, :3] += 34
+            r += rng.integers(-1, 2)
+            c += 1
+    return done(t)
+
+
+def blue_ice():
+    """Blue ice: a deeper, clearer blue than packed ice, with pale streaks."""
+    rng = rng_for('blue_ice')
+    t = blobs((112, 162, 244), [(96, 146, 236), (132, 180, 250), (88, 136, 228)], rng,
+              count=12, rmin=1, rmax=2.6)
+    noise(t, rng, 4)
+    for _ in range(4):                       # pale streaks
+        r, c = rng.integers(0, N, 2)
+        for _ in range(rng.integers(3, 7)):
+            t[r % N, c % N, :3] += 46
+            c += 1
+            r += rng.integers(0, 2)
+    return done(t)
+
+
+def nether_wart_block():
+    """Nether wart block: deep fleshy red with darker and brighter knots."""
+    rng = rng_for('nether_wart_block')
+    t = blobs((128, 18, 20), [(98, 8, 12), (160, 34, 32), (112, 12, 14)], rng,
+              count=16, rmin=1, rmax=2.4)
+    noise(t, rng, 7)
     return done(t)
 
 
