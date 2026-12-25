@@ -34,6 +34,8 @@ def chunk_guides(site):
 def roof_point(b):
     """The middle of the roof's front (or left) slope, for its label."""
     x, r = b.box, b.roof
+    if r.parapet:                                     # the slabs, inside the ring
+        return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + 0.5, (x.z0 + x.z1 + 1) / 2)
     if r.style == 'flat':                             # the middle of its front edge
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + 0.25, x.z0 - 1)
     if r.style == 'shed':                             # halfway up its one slope
@@ -46,6 +48,8 @@ def roof_point(b):
 
 def roof_fact(roof):
     """What Mason worked out about a roof, for its label."""
+    if roof.parapet:
+        return f'slabs at y = {roof.ridge_y}'
     if roof.style == 'flat':
         return f'slabs at y = {roof.ridge_y}, on the walls'
     if roof.style == 'shed':
@@ -156,7 +160,12 @@ def _labels(b, view):
         out.append(L(line(b, 'chimney', f'top at y = {c.top}'),
                      (c.x + 0.5, c.top + (1 if top else 0.5), c.z + (0.5 if top else 0)),
                      side='right'))
-    if roof is not None:
+    if roof is not None and roof.parapet:             # the ring of wall round the slabs
+        said = line(b, 'roof', 'slabs behind it') if view == 'front' else f'Parapet: {nice(x.walls)}, no overhang'
+        out.append(L(said,
+                     (x.x0 + 1.5, roof.ridge_y + (1 if top else 0.5), x.z0),   # z0: a block edge, clear of the ruler
+                     side='left'))
+    if roof is not None and not (roof.parapet and view == 'front'):   # the slabs hide behind it
         out.append(L(line(b, 'roof', roof_fact(roof)),
                      roof_point(b), side='right' if top or roof.style == 'flat' else 'left'))
     return out

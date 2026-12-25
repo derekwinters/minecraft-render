@@ -924,6 +924,44 @@ class Step16BackDoor(unittest.TestCase):
         self.assertIn('back step', str(cm.exception))
 
 
+class Step17Parapet(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step17_parapet.mason'))
+
+    def test_a_ring_of_wall_round_the_slabs(self):
+        w, box = self.b.world, self.b.box
+        self.assertTrue(self.b.roof.parapet)
+        top = names_at(w, 4)
+        ring = {(x, z) for x in range(4, 11) for z in range(5, 10) if x in (4, 10) or z in (5, 9)}
+        inside = {(x, z) for x in range(5, 10) for z in range(6, 9)}
+        self.assertEqual(set(top), ring | inside)                   # no overhang
+        self.assertEqual({top[p] for p in ring}, {'stone_bricks'})
+        self.assertEqual({top[p] for p in inside}, {'oak_slab'})
+        self.assertEqual(names_at(w, 5), {})
+
+    def test_only_the_roof_edge_changes_from_step14(self):
+        f = compile_file(os.path.join(STEPS, 'step14_flat_roof.mason'))
+        box = f.box
+        overhang = {(x, 4, z) for x in range(3, 12) for z in range(4, 11)
+                    if x in (3, 11) or z in (4, 10)}
+        ring = {(x, 4, z) for x in range(4, 11) for z in range(5, 10) if x in (4, 10) or z in (5, 9)}
+        self.assertEqual(changed(f.world, self.b.world), overhang | ring)
+
+    def test_parapet_on_a_wing_and_a_chimney(self):
+        b = compile_text(BOX + 'wing: right, 4 wide, 3 deep\nroof: flat, parapet\nchimney: back left\n')
+        wb = b.wing.box
+        self.assertEqual(b.world.get(wb.x1, 4, wb.z0).name, 'stone_bricks')
+        self.assertEqual(b.world.get(wb.x1 - 1, 4, wb.z0 + 1).name, 'oak_slab')
+        self.assertNotIn((wb.x1 + 1, 4, wb.z0), b.world)
+        self.assertEqual(b.chimney.top, 6)
+
+    def test_parapet_only_on_a_flat_roof(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'roof: gable, oak, parapet\n')
+        self.assertIn('only a flat roof has a parapet', str(cm.exception))
+        self.assertTrue(compile_text(BOX + 'roof: parapet, flat\n').roof.parapet)
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

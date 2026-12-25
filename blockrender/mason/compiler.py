@@ -108,6 +108,7 @@ class Roof:
     block: str            # a stairs block
     ridge_y: int = 0      # y of the top roof layer (a shed's back edge), set when built
     ridge_along: str = '' # 'x' or 'z', set when built
+    parapet: bool = False # a flat roof's edge: a ring of wall in place of the overhang
 
     @property
     def cap(self):
@@ -367,8 +368,11 @@ def _roof(src, n, value):
         if p not in ROOF_STYLES and difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
-    parts, high = [], None
+    parts, high, parapet = [], None, False
     for p in _phrases(value):
+        if p in ('parapet', 'parapets', 'with a parapet'):
+            parapet = True
+            continue
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
         if m and m[1] != 'back':
             _err(src, n, "a shed roof can only be high at the back so far: write 'high at the back'")
@@ -380,7 +384,9 @@ def _roof(src, n, value):
         _err(src, n, f"which roof? Roof styles: {', '.join(ROOF_STYLES)}.")
     if high and kind != 'shed':
         _err(src, n, f"only a shed roof has a high side; a {kind} roof is the same height all round")
-    return Roof(kind, _stair_block(src, n, block or ROOF_BLOCK))
+    if parapet and kind != 'flat':
+        _err(src, n, f"only a flat roof has a parapet; a {kind} roof sheds its rain over the eaves")
+    return Roof(kind, _stair_block(src, n, block or ROOF_BLOCK), parapet=parapet)
 
 
 DOOR_PLACES = {'front': 'front', 'back': 'back', 'wing front': 'wing front', 'wing': 'wing front',
@@ -623,7 +629,7 @@ def compile_text(text, src='<text>'):
     if roof:
         _roof_on(w, box, roof)
         if wing:                                        # the same style, running out from the box
-            _roof_on(w, wing.box, Roof(roof.style, roof.block), along_x=True,
+            _roof_on(w, wing.box, Roof(roof.style, roof.block, parapet=roof.parapet), along_x=True,
                      keep_out=(lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0))
     ch = chimney = got.get('chimney')
     if ch:
@@ -794,7 +800,9 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     hip:   the same, with the two ends sloping too, so all four sides slope.
     shed:  one slope, rising from the front to the back one block for every
            two back: stairs and slabs in turn.
-    flat:  one layer of slabs on top of the walls.
+    flat:  one layer of slabs on top of the walls; with a parapet, no
+           overhang, and the edge row is the walls' block, a ring one
+           block high round the slabs.
 
     Wherever a row passes over a wall, the wall is filled up to it with the
     wall block: the triangles at a gable's ends, a shed's sides and back.
@@ -818,12 +826,16 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     def put(u, y, v, name, **props):
         if keep_out(at(u, y, v)[0]):
             return
+        on_wall = (u in (u0, u1) and v0 <= v <= v1) or (v in (v0, v1) and u0 <= u <= u1)
+        if roof.parapet and on_wall:                    # the walls go on up one block
+            name, props = box.walls, {}
         w.put(*at(u, y, v), name, **props)
-        if (u in (u0, u1) and v0 <= v <= v1) or (v in (v0, v1) and u0 <= u <= u1):
+        if on_wall:
             for yy in range(box.top + 1, y):            # the wall under it, filled up
                 w.put(*at(u, yy, v), box.walls)
 
-    ulo, uhi, vlo, vhi, k = u0 - 1, u1 + 1, v0 - 1, v1 + 1, 0
+    eave = not roof.parapet                             # the overhang
+    ulo, uhi, vlo, vhi, k = u0 - eave, u1 + eave, v0 - eave, v1 + eave, 0
     while vlo <= vhi and ulo <= uhi:
         y = box.top + (1 if flat else (k + 1) // 2 if shed else k)   # a shed climbs half as fast
         row = [(u, vlo, None if flat or shed and k % 2 else up) for u in range(ulo, uhi + 1)]

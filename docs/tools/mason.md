@@ -60,7 +60,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more and a `patio:`. Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs (or, for `flat`, slabs) for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs (or, for `flat`, slabs) for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -185,6 +185,13 @@ wall up to the roof, so the back is the tall side.
 One layer of slabs of the roof's block, sitting on top of the walls and
 overhanging them by one block all round. Nothing is filled in above the
 walls. A chimney rises to 2 blocks above the slabs.
+
+With `parapet`, there is no overhang: the walls go on up one block, in
+the walls' block, round the edge, and the slabs fill the inside at the
+same level. The corner posts stop below it, so the parapet reads as a
+band of the walls' block along the top. On a wing the parapet runs round
+the wing's roof too, and the box's wall between them stands as part of
+the box's parapet.
 
 ### How a wing is built
 
@@ -538,3 +545,21 @@ the back wall, right where the door would open. Rather than move the
 door, the flight takes the left wall; on a house whose left wall is too
 short for it, Mason says "the stairs would block the back door". The
 ladder (in the back-left corner) never meets a back door.
+
+### Step 17: a parapet on a flat roof
+
+Added `parapet` to the `roof:` line, with no new word: `roof: flat, oak,
+parapet` on the step 14 house. The walls go on up one block round the
+edge, in the walls' block, and the slabs fill the inside at the same
+level.
+
+Does the parapet replace the overhang? Yes. An overhang outside a
+parapet would be a ledge round the house, not eaves: it would hold rain
+rather than shed it, and it would hide the parapet from below. With no
+overhang the parapet sits right on the wall line, so the outside reads
+as one wall that rises a block above the roof. Only a flat roof takes a
+parapet; on another style Mason says "only a flat roof has a parapet".
+
+The corner posts stop at the walls' old top rather than running up
+through the parapet: the parapet is "a one-block wall of the walls'
+block", and one block for the whole ring is simplest to read and build.
