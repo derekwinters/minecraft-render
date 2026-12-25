@@ -27,6 +27,7 @@ class Box:
     floor: str = ''
     upper_floor: str = '' # the floors between storeys
     corners: str = ''     # corner posts; '' means the walls' block
+    upper_corners: str = ''   # the corner posts above the ground storey; '' means the corners'
     x0: int = 0           # front-left corner, set once the site is known
     z0: int = 0
     base: int = 0         # y of the lowest wall layer (the floor is at base - 1)
@@ -57,6 +58,10 @@ class Box:
     def walls_of(self, i):
         """The block of storey i's walls."""
         return self.upstairs if i and self.upstairs else self.walls
+
+    def corners_of(self, i):
+        """The block of storey i's corner posts."""
+        return self.upper_corners if i and self.upper_corners else self.corners
 
     top = property(lambda self: self.storey_base(self.storeys) - 2)    # y of the highest wall layer
     cellar_floor = property(lambda self: self.base - 2 - self.cellar)   # y of the cellar's floor

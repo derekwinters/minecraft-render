@@ -2709,6 +2709,38 @@ class RefinementAfterStep50(unittest.TestCase):
         self.check('tower: front left, 3 wide, 3 storeys, outside, with a door', 'has a doorway into the house')
 
 
+class Step51CornersUpstairs(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step51_corners_upstairs.mason'))
+
+    def test_stone_corners_below_and_oak_posts_upstairs(self):
+        x, w = self.b.box, self.b.world
+        up = x.storey_box(1)
+        self.assertEqual((x.corners, x.upper_corners), ('stone_bricks', 'oak_log'))
+        for y in range(x.base, x.storey_base(1) - 1):                      # the ground storey's corner
+            self.assertEqual(w.get(x.x0, y, x.z0).name, 'stone_bricks')
+        for y in range(x.storey_base(1) - 1, x.top + 1):                    # the jettied storey's post
+            self.assertEqual(w.get(up.x0, y, up.z0).name, 'oak_log')
+        self.assertEqual(w.get(up.x0 + 2, x.storey_base(1) - 1, up.z0).name, 'oak_log')   # the beam: the posts' block
+
+    def test_part_by_part_over_a_theme(self):
+        two = 'theme: greymantle\nbox: 7 wide, 5 deep, 4 tall\nstoreys: 2\n'
+        b = compile_text(two + 'corners: spruce logs upstairs\n')
+        self.assertEqual((b.box.corners, b.box.upper_corners), ('dark_oak_log', 'spruce_log'))
+        b = compile_text(two)
+        self.assertEqual(b.box.corners_of(1), 'dark_oak_log')                  # left out: the same all the way up
+
+    def test_errors(self):
+        for text, expect in (('box: 7 wide, 5 deep, 4 tall\ncorners: oak logs upstairs', "add 'storeys: 2'"),
+                             ('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\ncorners: oak logs upstairs, standing out',
+                              'one post from the ground to the eaves'),
+                             ('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\ncorners: oak logs upstairs, spruce logs upstairs',
+                              "'spruce logs upstairs' is extra")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

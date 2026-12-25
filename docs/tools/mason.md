@@ -66,7 +66,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
 | `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. |
-| `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
+| `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). A place marked `upstairs` is a door in that wall of every storey above the ground one, opening onto a ledge (`doors: front and back upstairs`; `upstairs at the back` is the same); the line's block, width, move and arch are for it too. |
@@ -2601,3 +2601,28 @@ file needed a change; every file still compiles to exactly the same blocks.
 | `tower: against the left wall, ..., outside` (or `in front`, `next to`): "'against the left wall' is not a size" | "name the corner: a tower outside stands at it, against that side wall, like ..." | A reader says where it stands by the wall; the corner says both. |
 | `tower: ..., outside, with a door` (or `doorway`): "... is not a size" | "a tower outside has a doorway into the house on each storey, with no word for it: ..." | The doorway comes with `outside`; the message says so. |
 | a note in the docs naming the issue for a way up the tower | "seen from outside", as the corner tower | The reference says what Mason does, not where work is tracked. |
+
+### Step 51: corner posts upstairs only
+
+Added a mark to the corners line, with no new word: `corners: stone
+bricks, oak logs upstairs` on the step 22 house. The ground storey's
+corners are stone bricks like its walls (and its cobblestone foot runs
+round them), and oak log posts stand at the corners of the jettied
+storey above, from the beam at y = 5 up: the tavern's stone storey under
+its timber one.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `oak logs upstairs` | yes | The walls and floor lines' `upstairs`, on the line it changes. |
+| `upstairs oak logs` | same | The other order, as on the walls line. |
+| `corners: upstairs only, oak logs` | no | `only` says nothing the mark doesn't; the ground storey's posts are the line's other block. |
+| a `posts:` line | no | A second word for the corners. |
+
+| Choice | Why |
+|---|---|
+| the beam under walls upstairs is the posts' block | The posts stand on it: one timber frame, as the tavern's. |
+| part by part over a theme | As the walls and floor: `dark oak logs upstairs` alone keeps the theme's corners below. |
+| not with `standing out` | A pilaster is one post from the ground to the eaves; two blocks on it can come when a house needs them. |
+| a theme line still says one block | A theme gives the corners' block; a house says where they change. |
+
+Every earlier file still compiles to exactly the same blocks.

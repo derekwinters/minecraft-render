@@ -661,6 +661,19 @@ outputs = [
   { glob = "out/mason_step50_tower_outside_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step51-corners-upstairs"
+title = "Mason step 51: corner posts upstairs only"
+scene = [{ path = "mason/mason_steps.py", args = ["step51_corners_upstairs"] }]
+outputs = [
+  { glob = "out/mason_step51_corners_upstairs_iso.png", caption = "Isometric view: stone brick corners on the ground storey, oak log posts on the jettied storey above" },
+  { glob = "out/mason_step51_corners_upstairs_front.png", caption = "Front elevation with rulers: the oak posts from the beam at y = 5 up" },
+  { glob = "out/mason_step51_corners_upstairs_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step51_corners_upstairs_side.png", caption = "Cut through the door, from the left: the jetty" },
+  { glob = "out/mason_step51_corners_upstairs_rear.png", caption = "From behind" },
+  { glob = "out/mason_step51_corners_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

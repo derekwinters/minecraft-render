@@ -22,7 +22,7 @@ ARCHED = ('arched', 'pointed arch', 'pointed', 'with a pointed arch', 'with an a
 
 def _storey(w, box, i):
     """Storey i of a box: its walls' block round the edge (with other walls
-    upstairs, a beam of the corners' block round its foot) and corner posts.
+    upstairs, a beam of its corners' block round its foot) and corner posts.
     Above the ground storey, a storey starts with the floor under it, the
     floor's block inside its walls."""
     b = box.storey_box(i)
@@ -32,12 +32,13 @@ def _storey(w, box, i):
     w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
     if i:                                           # the floor under it
         w.fill(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1, box.upper_floor)
+    posts = box.corners_of(i)
     for x, z in ((x0, z0), (x1, z1)) if i and box.upstairs else ():   # the beam round its foot
-        w.fill(x0 + 1, y0, z, x1 - 1, y0, z, box.corners, axis='x')
-        w.fill(x, y0, z0 + 1, x, y0, z1 - 1, box.corners, axis='z')
+        w.fill(x0 + 1, y0, z, x1 - 1, y0, z, posts, axis='x')
+        w.fill(x, y0, z0 + 1, x, y0, z1 - 1, posts, axis='z')
     for x in (x0, x1):                              # corner posts
         for z in (z0, z1):
-            w.fill(x, y0, z, x, y1, z, box.corners)
+            w.fill(x, y0, z, x, y1, z, posts)
     if not i and box.foot:                          # a band round the lowest row that shows
         yf = max(y0, 0)                             # (on a sunk box, the one at the grass)
         w.hollow(x0, yf, z0, x1, yf, z1, box.foot)

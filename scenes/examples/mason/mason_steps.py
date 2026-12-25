@@ -123,7 +123,12 @@ def _labels(b, view):
         if 'walls' in b.themed and not (x.upstairs and x.storeys > 1) and not top:
             out.append(L(line(b, 'walls'), (x.x0, x.base + 2.5, (x.z0 + x.z1 + 1) / 2) if view == 'iso'
                          else (x.x0 + 2.5, x.base + 1.5, x.z0), side='left'))
-    if (x.corners != x.walls or 'theme' in b.said and 'corners' in b.said) and not (top and roof is not None):
+    if x.upper_corners and not top:                   # the posts upstairs: aim at the upper storey's
+        ub, up = x.storey_box(1), x.storey_base(1)     # front-left post, and say where they start
+        out.append(L(line(b, 'corners', f'{nice(x.upper_corners)} from y = {up - 1}, '
+                                        f'{nice(x.corners)} below'),
+                     (ub.x0 + 0.5, up + 1.5, ub.z0), side='left'))
+    elif (x.corners != x.walls or 'theme' in b.said and 'corners' in b.said) and not (top and roof is not None):
         out_ = x.corners_out                          # a pilaster: its front face, a block out
         out.append(L(line(b, 'corners', 'pilasters 2 x 2, a block out' if out_ else ''),
                      (x.x0 - out_ + 0.5, wall_mid, x.z0 - out_)
@@ -202,7 +207,7 @@ def _labels(b, view):
         out.append(L(line(b, 'walls', weathering(b)),
                      (x.x1 - 2.5, up + 1.5, uz) if view == 'iso' else (x.x0 + 1.5, up + 2.5, uz),
                      side='right' if view == 'iso' else 'left'))
-        out.append(L(f'Beam: {nice(x.corners)}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, uz), side='left'))
+        out.append(L(f'Beam: {nice(x.corners_of(1))}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, uz), side='left'))
     if x.foot and not top and not ('theme' in b.said and 'walls' in b.themed):   # the walls' bottom row
         out.append(L(f'Foot of the walls: {nice(x.foot)}, y = {x.base}', (x.x0 + 1.5, x.base + 0.5, x.z0),
                      side='left'))

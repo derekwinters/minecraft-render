@@ -6,8 +6,9 @@ the ground storey's walls (a base course; `no foot` keeps a theme's off), a bloc
 the walls of every storey above the ground one, and `weathered` mixes
 cracked and mossy blocks into the walls round the house's edge
 (`not weathered` keeps a theme's weathering off). `corners: oak logs` is a post of that block at each corner;
-`standing out` makes each post a 2 x 2 pilaster, a block proud of both
-walls. `floor: oak planks` is the block of every floor. Left out, each comes from the theme
+a block marked `upstairs` is the posts of every storey above the ground
+one; `standing out` makes each post a 2 x 2 pilaster, a block proud of
+both walls. `floor: oak planks` is the block of every floor. Left out, each comes from the theme
 (theme.py); a theme that leaves out the corners or the floor makes the
 corners and the ground floor the walls' block and the floors between
 storeys oak planks.
@@ -52,18 +53,25 @@ def read_walls(src, n, value):
 
 
 def read_corners(src, n, value):
-    """'oak logs, standing out' (either may be left out) -> (the posts'
-    block or None, whether they stand out as 2 x 2 pilasters)."""
+    """'stone bricks, dark oak logs upstairs, standing out' (each may be
+    left out) -> (the posts' block, the posts' block above the ground
+    storey, each None when not said; whether they stand out as 2 x 2
+    pilasters)."""
     out, value = _flag(src, n, value, STANDING_OUT)
     _no_stray_not(src, n, value, ['standing out'])
-    parts = _phrases(value)
-    for p in parts:
+    parts, got = [], {}
+    for p in _phrases(value):
         if m := re.fullmatch(r'(\d+)(\s+blocks?)?\s+(wide|thick|square)', p):
             if m[1] != '2' or not out:
                 _err(src, n, f"'{p}': a corner post is one block, or 2 x 2 when it stands out of the walls: "
                              f"write it like 'corners: stone bricks, standing out'")
-            parts.remove(p)
-    return _block(src, n, ', '.join(parts) or None), bool(out)
+        elif m := re.fullmatch(r'upstairs (.+)|(.+) upstairs', p):
+            if 'upstairs' in got:
+                _err(src, n, f"'{p}' is extra: write it like 'corners: stone bricks, dark oak logs upstairs'")
+            got['upstairs'] = m[1] or m[2]
+        else:
+            parts.append(p)
+    return _block(src, n, ', '.join(parts) or None), _block(src, n, got.get('upstairs')), bool(out)
 
 
 def read_floor(src, n, value):
@@ -95,9 +103,10 @@ def dress_box(box, got, theme, fail):
     floor, themed = got.get('floor', (None, None)), theme.get('floor', (None, None))
     box.floor = floor[0] or themed[0] or box.walls      # part by part, as the walls
     box.upper_floor = floor[1] or themed[1] or floor[0] or themed[0] or UPPER_FLOOR_BLOCK
-    corners, box.corners_out = got.get('corners', (None, False))
+    corners, box.upper_corners, box.corners_out = got.get('corners', (None, None, False))
     box.corners = corners or theme.get('corners') or box.walls
-    for word, up in (('walls', said[2]), ('floor', floor[1])):
+    box.upper_corners = box.upper_corners or ''
+    for word, up in (('walls', said[2]), ('floor', floor[1]), ('corners', box.upper_corners)):
         if up and box.storeys < 2:
             fail(word, "there is no upstairs: add 'storeys: 2'")
     blocks = (box.walls, box.foot, box.upstairs)
@@ -112,6 +121,9 @@ def check_corners_out(site, box, wing, fail):
     a box with no wing or jetty (so far)."""
     if not box.corners_out:
         return
+    if box.upper_corners:
+        fail('corners', "corners standing out are one post from the ground to the eaves: leave out "
+                        "'standing out' or the block upstairs")
     if wing or box.jetty:
         fail('corners', f"corners can't stand out on a house with a {'wing' if wing else 'jetty'} so far: "
                         f"leave out 'standing out' or the {'wing' if wing else 'jetty'}")
