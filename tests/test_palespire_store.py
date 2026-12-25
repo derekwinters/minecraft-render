@@ -23,7 +23,9 @@ class PalespireStore(unittest.TestCase):
 
     def test_the_hall(self):
         x = self.b.box
-        self.assertEqual((x.width, x.depth, x.storeys), (15, 21, 2))
+        self.assertEqual((x.width, x.depth, x.storeys), (9, 11, 2))
+        self.assertEqual(x.height, 4)                    # USER: 4 blocks of open air a storey
+        self.assertEqual(x.storey_base(1) - 1 - x.base, 4)   # the air between the floors
         self.assertEqual(sorted(self.b.door.at), ['back', 'front'])
         self.assertTrue(self.b.stairs.cells)
 

@@ -29,20 +29,22 @@ the placement note).
 
 ## What Mason covers
 
-- **The hall**: a 15 x 21 stone box of two storeys, each 6 rows of wall over
-  its floor (walls y 0-12), plain stone on a stone brick foot, stone brick
-  corner posts standing in for the pilasters.
+- **The hall**: a 9 x 11 stone box of two storeys, each 4 rows of wall over
+  its floor, so 4 blocks of open air in each storey (walls y 0-8, the floor
+  between at y 4), plain stone on a stone brick foot, stone brick corner
+  posts standing in for the pilasters.
 - **The roof**: a steep deepslate brick gable (two rows up for each one in),
-  its ridge front to back so the gable faces the street, ridge at y 28.
-- **The tower**: a 5 x 5 tower in the front-left corner, 5 storeys from the
-  ground (walls to y 33), with windows on each storey and a steep hip
-  (pyramid) roof of deepslate bricks to y 39: about 8 times as tall as it is
-  wide, taller and slenderer than the hall, as Palespire towers are.
+  its ridge front to back so the gable faces the street, ridge at y 18.
+- **The tower**: a 3 x 3 tower in the front-left corner, 5 storeys from the
+  ground (walls to y 23, 5 clear of the ridge), with windows on each storey
+  and a steep hip (pyramid) roof of deepslate bricks to y 27: about 9 times
+  as tall as it is wide, taller and slenderer than the hall, as Palespire
+  towers are.
 - **Doors**: a double spruce door in the middle of the front (the shop
   entrance) and another at the back (the goods door).
-- **Windows**: three paired windows 3 tall in every wall on both storeys
-  (where the stairs inside leave room), with stone brick sills and lintels
-  (`trim`).
+- **Windows**: two single windows 2 tall in every wall on both storeys
+  (where the doors, the tower and the stairs inside leave room), with stone
+  brick sills and lintels (`trim`).
 - **Inside**: spruce floors, the shop on the ground storey (the goods are
   sold here: netherite upgrades, netherrack, cobblestone and dirt, copper,
   with room for more), the stockroom upstairs, and a straight flight of stone
@@ -74,24 +76,24 @@ issue under the Mason umbrella #157):
 
 ## Measurements
 
-Mason coordinates: the 32 x 32 plot (2 x 2 chunks) has the hall's
-front-left corner at x 8, z 5 (Mason centres the house), x to the right, y
-up, z into the build. The floor is level with the grass (floor blocks at
-y -1), the walls start at y 0. Overall 17 x 41 x 23 blocks with the roof's
-overhang; 2,736 blocks without the plot.
+Mason coordinates: the 16 x 16 plot (1 chunk) has the hall's front-left
+corner at x 3, z 2 (Mason centres the house), x to the right, y up, z into
+the build. The floor is level with the grass (floor blocks at y -1), the
+walls start at y 0. Overall 11 x 29 x 13 blocks (wide x tall x deep) with
+the roof's overhang; 938 blocks without the plot.
 
 | Line (store.mason) | Value | Source |
 |---|---|---|
 | goods | netherite upgrades, netherrack, cobblestone and dirt, copper; room for later goods | USER |
-| `site` | 2 x 2 chunks (32 x 32) | ESTIMATE |
-| `box` | 15 wide, 21 deep, 6 tall per storey | ESTIMATE (the earlier design's hall size) |
-| `storeys` | 2: shop below, stockroom above; floor between at y 6, walls to y 12 | ESTIMATE |
-| `stairs` | stone brick, along the left wall | ESTIMATE |
+| `site` | 1 x 1 chunk (16 x 16), the smallest plot | ESTIMATE |
+| `box` | 9 wide, 11 deep, 4 tall per storey (7 x 9 inside, 4 blocks of open air a storey) | USER (height: "Interior should be 4 blocks of open air height") / ESTIMATE (footprint, after "That's way bigger than we want", from 15 x 21) |
+| `storeys` | 2: shop below, stockroom above; floor between at y 4, walls to y 8 | ESTIMATE |
+| `stairs` | stone brick, 4 steps along the left wall | ESTIMATE |
 | `doors` | front and back, each a pair | ESTIMATE |
-| `windows` | 3 per wall, 3 tall, 2 wide | ESTIMATE |
+| `windows` | 2 per wall, 2 tall, 1 wide | ESTIMATE |
 | `trim` | stone brick sills and lintels (theme) | ESTIMATE |
-| `roof` | steep deepslate brick gable (theme), ridge front to back, ridge y 28 | USER (deepslate brick roofs) / ESTIMATE (shape) |
-| `tower` | front left, 5 wide, 5 storeys: walls to y 33, roof top y 39 | ESTIMATE |
+| `roof` | steep deepslate brick gable (theme), ridge front to back, ridge y 18 | USER (deepslate brick roofs) / ESTIMATE (shape) |
+| `tower` | front left, 3 wide, 5 storeys: walls to y 23, roof top y 27 | ESTIMATE |
 | theme `walls` | stone, stone bricks at the foot | USER (stone walls) / roles.py |
 | theme `floor` | spruce | roles.py (`floor`) |
 | theme `door` | spruce | ESTIMATE (the castle has no doors) |
@@ -102,6 +104,15 @@ overhang; 2,736 blocks without the plot.
 - The hand-written Python store (stair tower, arches, turrets, spires, six
   goods bays) was dropped for this Mason version at the user's request; it
   will come back as Mason grows.
+- Shrunk after review: the user found the first version (15 x 21, 6-tall
+  storeys) "way bigger than we want" and asked for 4 blocks of open air a
+  storey. The hall is now 9 x 11 with `4 tall per storey` (Mason's `tall`
+  is the wall above each floor, so 4 blocks of air), on one chunk. The
+  windows dropped to 2 per wall, 2 tall, 1 wide to suit the smaller walls.
+- The tower is 3 wide, Mason's smallest, and 5 storeys: at 4 storeys its
+  walls stop level with the steep ridge (y 18), which Mason allows but which
+  hides the top storey's windows behind the roof and doesn't read as a
+  tower; 5 storeys stand 5 clear of the ridge.
 - No weathering: Mason's `weathered` mixes cracked and mossy blocks up the
   whole wall, and Palespire weathers only low down.
 - The theme is Palespire's own (`scenes/palespire/palespire.theme`); nothing

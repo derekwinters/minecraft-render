@@ -62,15 +62,15 @@ readme = "castle/TOWER.md"
 
 # ------------------------------------------------------------------ the store
 # Written in Mason (store/store.mason, theme palespire.theme) with only the words Mason has today: a
-# test of the language, to be upgraded later (USER). Goods list USER; every size an ESTIMATE.
+# test of the language, to be upgraded later (USER). Goods list USER; 4-block storeys USER; the rest ESTIMATES.
 [[module]]
 id = "store"
 title = "Store (Mason)"
-summary = "A shop for netherite upgrades, netherrack, cobblestone and dirt, and copper, written in Mason: a 15 x 21 stone hall of two storeys (shop below, stockroom above) with a steep deepslate brick gable facing the street, double doors front and back, paired 3-tall windows with stone brick trim, stairs inside and a slender 5 x 5 tower at the front-left corner rising to y 39. No arches, pilasters, turrets, spires or shop fittings yet: Mason can't say them."
+summary = "A shop for netherite upgrades, netherrack, cobblestone and dirt, and copper, written in Mason: a 9 x 11 stone hall on one chunk, two storeys of 4 blocks of open air each (shop below, stockroom above), with a steep deepslate brick gable facing the street (ridge y 18), double doors front and back, 2-tall windows with stone brick trim, stairs inside and a slender 3 x 3 tower at the front-left corner rising to y 27. No arches, pilasters, turrets, spires or shop fittings yet: Mason can't say them."
 scene = ["store/store_mason.py"]
 outputs = [
   { glob = "out/palespire_store_iso.png", caption = "From the front-left; each label quotes its line of store.mason" },
-  { glob = "out/palespire_store_iso_back.png", caption = "From the back-right: the goods door, the long side's windows and the tower's hip roof" },
+  { glob = "out/palespire_store_iso_back.png", caption = "From the back-right: the goods door, the side windows and the tower's hip roof" },
   { glob = "out/palespire_store_front.png", caption = "Front elevation with block rulers" },
   { glob = "out/palespire_store_side.png", caption = "Left side elevation with block rulers" },
   { glob = "out/palespire_store_section.png", caption = "Front and left walls cut away: the shop, the stockroom floor and the stairs" },

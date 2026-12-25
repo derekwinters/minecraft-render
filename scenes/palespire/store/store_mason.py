@@ -26,7 +26,7 @@ MASON = os.path.join(HERE, 'store.mason')
 TITLE = 'Palespire store in Mason (store.mason)'
 GROUND_Y = 64            # ESTIMATE: in-game y of the hall's first wall row (no site given yet)
 SITE_BLOCKS = {'grass_block', 'dirt'}   # the plot Mason lays round the house, left out of the export
-VIEW_MARGIN = 4          # view only: blocks of the plot drawn round the hall (the whole 32 x 32 plot shrinks it)
+VIEW_MARGIN = 4          # view only: blocks of the plot drawn round the hall (the whole 16 x 16 plot shrinks it)
 
 
 def said(b, word):
@@ -64,24 +64,23 @@ def front_labels(b, view):
     mid = (x.x0 + x.x1 + 1) / 2
     fx, _, fz = b.door.at['front']
     _, (wx, wy, wz) = window(b, 'front')
-    wx -= 1                                           # the pair's left pane
     up = x.storey_base(1)
     elev = view != 'iso'
     out = [
         L(said(b, 'theme'), (mid + 2, x.top + 5.5, x.z0), side='right'),
         L(said(b, 'box'), (x.x1 + 0.5, up + 2.5, x.z0 + (0 if elev else 4)), side='right'),
         L(said(b, 'door') + '  (front pair)', (fx + 1, x.base + 1, fz), side='right'),
-        L(said(b, 'windows'), (wx + 1, wy + 1.5, wz), side='right'),
-        L(said(b, 'trim') + '  (stone brick sills and lintels)', (wx + 1, wy + 3.5, wz), side='right'),
+        L(said(b, 'windows'), (wx + 0.5, wy + b.windows.tall / 2, wz), side='right'),
+        L(said(b, 'trim') + '  (stone brick sills and lintels)', (wx + 0.5, wy + b.windows.tall + 0.5, wz), side='right'),
         L(said(b, 'roof') + f'  (ridge at y = {r.ridge_y})', (mid, r.ridge_y + 0.5, x.z0 - 1), side='right'),
         L(said(b, 'tower') + f'  (walls to y = {t.top}, top y = {b.tower.roof_y})',
-          (t.x0 + 2.5, t.top - 2, t.z0) if elev else (t.x0, t.top - 2, t.z0 + 2.5), side='left'),
+          (t.x0 + 0.5, t.top - 3, t.z0) if elev else (t.x0, t.top - 2, t.z0 + 2.5), side='left'),
         L(said(b, 'storeys') + f'  (walls to y = {x.top})',
           (x.x0 + 0.5, up + 0.5, x.z0) if elev else (x.x0, up + 0.5, x.z0 + 7.5), side='left'),
-        L('walls (theme): stone, stone bricks at the foot', (x.x0 + 4.5, x.base + 0.9, x.z0) if elev
-          else (x.x0, x.base + 0.5, x.z0 + 12.5), side='left'),
+        L('walls (theme): stone, stone bricks at the foot', (x.x0 + 2.5, x.base + 0.9, x.z0) if elev
+          else (x.x0, x.base + 0.5, x.z0 + x.depth - 2.5), side='left'),
         L('corners (theme): stone bricks', (x.x0 + 0.5, x.base + 3.5, x.z0) if elev
-          else (x.x0, up + 3.5, x.z1), side='left'),
+          else (x.x0, x.base + 2.5, x.z1), side='left'),
     ]
     if elev:                                          # left leaders cross the y ruler: between its numbers
         out = [L(lb.text, (lb.at[0], round(lb.at[1]), lb.at[2]), side=lb.side) if lb.side == 'left' else lb
@@ -92,7 +91,7 @@ def front_labels(b, view):
 def back_labels(b):
     x, r, t = b.box, b.roof, b.tower.box
     bx, _, bz = b.door.at['back']
-    (rx, ry, rz), _ = window(b, 'right', 1)
+    (rx, ry, rz), _ = window(b, 'right', 0)
     return [
         L(said(b, 'door') + '  (back pair: the goods door)', (bx + 1, x.base + 1, bz + 1), side='left'),
         L(said(b, 'windows') + '  (every wall, both storeys)', (rx + 1, ry + 1.5, rz + 1), side='right'),
@@ -100,7 +99,8 @@ def back_labels(b):
           side='right'),
         L(said(b, 'tower') + f'  (hip roof, top y = {b.tower.roof_y})', (t.x0 + 2.5, b.tower.roof_y, t.z0 + 2.5),
           side='left'),
-        L(said(b, 'site') + '  (only its middle drawn)', (x.x1 + 2.5, -0.5, x.z1 + 2.5), side='right'),
+        L(said(b, 'site') + f'  (the {b.site.width} x {b.site.depth} plot)', (x.x1 + 2.5, -0.5, x.z1 + 2.5),
+          side='right'),
     ]
 
 
