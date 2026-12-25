@@ -142,6 +142,7 @@ upper walls' block. Windows and doors are placed as before.
 the ground storey's walls cobblestone, all the way round, the corners
 included: the corner posts start on top of it, so it reads as one band.
 A door cuts through it like any wall; the windows are above it. On a
+sunk box it is the lowest row that shows, the one at the grass. On a
 raised house it sits on the plinth, so with a cobblestone plinth the
 house has a two-block cobblestone base: the plinth under the floor, the
 foot beside it. A wing gets the same foot.
@@ -881,4 +882,17 @@ belongs here, and the line still reads as one sentence.
 Two smaller choices: the band runs under the corner posts (one block for
 the whole ring, like the parapet), and it is one row high (greymantle's
 base courses are one row; a height on the line can come later).
+
+### Refinement after step 25
+
+Reread all twenty-seven files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a sunk box's foot was its bottom row, under the grass, where no one sees it | the foot is the lowest row that shows: on a sunk box, the one at the grass | A base course is there to be seen at the ground; the line means the same on every house. |
+| `base course: cobblestone`: "unknown word" and the list of every word | "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'" (also for `base:`, `foot:` and `footing:`) | The first words a reader may try. |
+| `at the foot` only | also `at the bottom` and `at the base` | Plain synonyms on a phone. |
+| `cobblestone foot` (no `at the`)? | not added | `at the foot` reads as a place, like `upstairs`; `cobblestone foot` would look like a block name. |
+| the long walls line shrank the house in the picture | the iso and front views widen with their label columns | Not a language change: the pictures keep the house a readable size. |
 

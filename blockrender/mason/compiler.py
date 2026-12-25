@@ -771,9 +771,10 @@ def _shell(w, box, plinth):
         for x in (x0, x1):                              # corner posts
             for z in (z0, z1):
                 w.fill(x, y0, z, x, y1, z, box.corners)
-        if not i and box.foot:                          # a band round the bottom, under the posts
-            w.hollow(x0, y0, z0, x1, y0, z1, box.foot)
-            w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1)
+        if not i and box.foot:                          # a band round the lowest row that shows
+            yf = max(y0, 0)                             # (on a sunk box, the one at the grass)
+            w.hollow(x0, yf, z0, x1, yf, z1, box.foot)
+            w.clear(x0 + 1, yf, z0 + 1, x1 - 1, yf, z1 - 1)
 
 
 def _cellar(w, box):

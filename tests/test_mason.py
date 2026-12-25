@@ -1397,6 +1397,13 @@ class Step25BaseCourse(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep25(unittest.TestCase):
+    def test_a_sunk_box_has_its_foot_at_the_grass(self):
+        b = compile_text(BOX.replace('stone bricks', 'stone bricks, cobblestone at the foot') + 'sunk: 1\n')
+        self.assertEqual(b.world.get(4, 0, 5).name, 'cobblestone')    # the lowest row that shows
+        self.assertEqual(b.world.get(4, -1, 5).name, 'stone_bricks')  # below the grass
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
