@@ -19,8 +19,8 @@ wall has the wall's lantern post and buttresses joined to it.
 The wall body (body='wall'): WallBody (7-wide, the default), WallBody5 (the
 5-wide option, opening=5), WallBodyNarrow (5 across parapet to parapet,
 parapet_out=0), WallBodyPinned (7-wide, 5-wide, 5-across and plain grid digests),
-WallBodyFlush (5 wide throughout, parapet_out='flush') and WallBodyEndPier (2x2
-bank-end posts, end_post='2x2').
+WallBodyFlush (5 wide throughout, parapet_out='flush'), WallBodyEndPier (2x2
+bank-end posts, end_post='2x2') and WallBody20 (20-block bays, bay=20).
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py
 """
@@ -1022,6 +1022,159 @@ class WallBodyEndPier(unittest.TestCase):
             self.assertEqual((getattr(a, 'name', None), sorted(getattr(a, 'props', {}).items())),
                              (getattr(b, 'name', None), sorted(getattr(b, 'props', {}).items())), p)
         self.assertTrue(any(w.blocks.get(p) != d.blocks.get(p) for p in changed))
+
+
+WALL_SPANS_20 = {'short': K.short(body='wall', bay=20), 'long': K.long(body='wall', bay=20)}
+
+
+class WallBody20(unittest.TestCase):
+    """20-block bays (Derek: "What if the arches of the bridge were 20 long instead of 10?
+    Keep the buttress on each 20, keep the posts on each 10."): build(..., body='wall',
+    bay=20): piers and buttresses exactly on the world x that are multiples of 20 (both
+    faces over the abutments, downstream on the piers) and nowhere else; 17-clear arches
+    centred on the odd 10-lines; lantern posts on every 0-line, block posts on the 5s;
+    no buttress in an opening; the four-centred arch fits under the same deck with its
+    ring and keystone; ends on 0-lines; flush (the rendered one), 7 across and 5 across;
+    flat and stepped; short and long."""
+
+    def cases(self):
+        for parapet_out in ('flush', 1, 0):
+            for span, ops in WALL_SPANS_20.items():
+                for stepped in (False, True):
+                    for west in (90, 10, -30, 1250):
+                        yield parapet_out, span, ops, stepped, west
+
+    def test_constants(self):
+        self.assertEqual((K.WALL_BODY_BAY_20, K.WALL_BODY_BAYS), (20, (10, 20)))
+        self.assertEqual(K.WALL_BODY_OPENING_20, 17)
+        self.assertEqual((K.WALL_BODY_ABUT_20, K.WALL_BODY_WEST_X_20), (12, 90))
+        self.assertEqual(K.short(body='wall', bay=20), (17,))
+        self.assertEqual(K.long(body='wall', bay=20), (17, 17, 17))
+        self.assertEqual(K.ARCH_20_RISE, 6)
+        self.assertEqual(K.four_centred(17, 6), [2, 3, 3, 4, 4, 5, 5, 5, 6, 5, 5, 5, 4, 4, 3, 3, 2])
+        # defaults unchanged: the 10-block bay, 7 clear, west end on 100
+        self.assertEqual((K.WALL_BODY_BAY, K.short(body='wall'), K.long(body='wall')),
+                         (10, (7,), (7, 7, 7, 7, 7)))
+        _, info = K.build(K.short(body='wall'), grid=True, body='wall')
+        self.assertEqual((info['bay'], info['opening'], info['xa'] + info['ox']), (10, 7, 100))
+        _, info = K.build(K.short(body='wall', bay=20), grid=True, body='wall', bay=20)
+        self.assertEqual((info['bay'], info['opening'], info['xa'] + info['ox']), (20, 17, 90))
+        self.assertEqual(info['arch_profile'], 'four-centred')
+
+    def test_bad_bay(self):
+        for bad in (15, 30, 0, None, '20', True):
+            with self.subTest(bay=bad), self.assertRaises(ValueError):
+                K.build((17,), grid=True, body='wall', bay=bad)
+        with self.assertRaises(ValueError):                  # bay needs body 'wall'
+            K.build(K.short(), grid=True, bay=20)
+        for op in (7, 5, 15):                                # the 20-block bay is 17 clear
+            with self.subTest(opening=op), self.assertRaises(ValueError):
+                K.build((17,), grid=True, body='wall', bay=20, opening=op)
+
+    def test_misaligned(self):
+        """Ends off the odd 10-lines, or the 10-bay openings on the 20-bay, are refused."""
+        for west in (100, 80, 0):                           # arch on a 20-line: buttresses off the 20s
+            with self.subTest(west=west), self.assertRaises(ValueError):
+                K.build(WALL_SPANS_20['short'], grid=True, west_x=west, body='wall', bay=20)
+        for ops in ((7,), (17, 7), (16,), (18, 17)):
+            with self.subTest(ops=ops), self.assertRaises(ValueError):
+                K.build(ops, grid=True, west_x=90, body='wall', bay=20)
+        _, info = K.build((17, 17), grid=True, west_x=90, body='wall', bay=20)   # any count of 17s fits
+        self.assertEqual([x + info['ox'] for x, _ in info['buttresses']], [100, 120, 140])
+
+    def test_layout(self):
+        """West end on 90: short span one arch 102..118 on 110, buttresses 100 and 120,
+        ends 90..130; long span arches on 110, 130, 150, piers 119..121 and 139..141,
+        buttresses 100..160 every 20, ends 90..170."""
+        for ops, bays, piers, butt, east in (
+                (WALL_SPANS_20['short'], [(102, 118)], [], [(100, 'abutment'), (120, 'abutment')], 130),
+                (WALL_SPANS_20['long'], [(102, 118), (122, 138), (142, 158)], [(119, 121), (139, 141)],
+                 [(100, 'abutment'), (120, 'pier'), (140, 'pier'), (160, 'abutment')], 170)):
+            for stepped in (False, True):
+                for po in ('flush', 1):
+                    _, info = K.build(ops, grid=True, body='wall', bay=20, stepped=stepped, parapet_out=po)
+                    ox = info['ox']
+                    self.assertEqual([(b0 + ox, b1 + ox) for b0, b1 in info['bays']], bays)
+                    self.assertEqual([(p0 + ox, p1 + ox) for p0, p1 in info['piers']], piers)
+                    self.assertEqual([(x + ox, k) for x, k in info['buttresses']], butt)
+                    self.assertEqual((info['xa'] + ox, info['xb'] + ox), (90, east))
+
+    def test_twenty(self):
+        for parapet_out, span, ops, stepped, west in self.cases():
+            with self.subTest(parapet_out=parapet_out, span=span, stepped=stepped, west=west):
+                w, info = K.build(ops, stepped=stepped, grid=True, west_x=west, body='wall', bay=20,
+                                  parapet_out=parapet_out)
+                self.check(w, info)
+
+    def check(self, w, info):
+        ox, xa, xb, walk = info['ox'], info['xa'], info['xb'], info['walk']
+        nm = lambda x, y, z: getattr(w.get(x + ox, y, z), 'name', None)   # noqa: E731
+        self.assertEqual((info['bay'], info['opening'], info['pier_t']), (20, 17, 3))
+        self.assertEqual(((xa + ox) % 10, (xb + ox) % 10), (0, 0))          # ends on 0-lines
+        bays, piers = info['bays'], info['piers']
+        # piers centred on the 20s; arches 17 clear centred on the odd 10s, alternating with them
+        for p0, p1 in piers:
+            self.assertEqual(p1 - p0 + 1, 3)
+            self.assertEqual((p0 + 1 + ox) % 20, 0)
+        for b0, b1 in bays:
+            self.assertEqual(b1 - b0 + 1, 17)
+            self.assertEqual(((b0 + b1) // 2 + ox) % 20, 10)
+        for (b0, b1), (p0, _) in zip(bays, piers):
+            self.assertEqual(p0, b1 + 1)
+        # buttresses exactly on the 20s strictly inside the ends, and nowhere else
+        want = [x for x in range(xa + 1, xb) if (x + ox) % 20 == 0]
+        self.assertEqual(sorted(x for x, _ in info['buttresses']), want)
+        open_x = {x for b0, b1 in bays for x in range(b0, b1 + 1)}
+        self.assertFalse(open_x & set(want))                # no buttress in an opening
+        # posts: lantern posts on every 0-line, block posts on the other 5s
+        self.assertEqual([wx for _, wx, _ in info['grid_posts']],
+                         [x + ox for x in range(xa + 1, xb) if (x + ox) % 5 == 0])
+        self.assertEqual([wx for _, wx, lit in info['grid_posts'] if lit],
+                         [x + ox for x in range(xa + 1, xb) if (x + ox) % 10 == 0])
+        post_stacks(self, nm, info, info['faces'])
+        # the buttress columns on both faces: only on the 20s (piers: downstream; upstream the cutwater)
+        flush = info['parapet_out'] == 'flush'
+        top = {x: walk[x] - info['course_dy'] for x in walk}
+        ab = sorted(x for x, k in info['buttresses'] if k == 'abutment')
+        pi = sorted(x for x, k in info['buttresses'] if k == 'pier')
+        y = K.CUTWATER_TOP + 1                              # a column row above the caps and the plinth
+        for z in (-1, W):                                   # upstream: abutment buttresses and cutwater middles
+            cols = [x for x in range(xa, xb + 1) if nm(x, y, z) in BRICKS]
+            self.assertEqual(cols, sorted(ab + pi), z)
+            self.assertTrue(all((x + ox) % 20 == 0 for x in cols))
+        for x, kind in info['buttresses']:                  # each column rises to its post
+            for z in ((-1,) if kind == 'pier' else (-1, W)):
+                for y in range(K.CUTWATER_TOP + 1, top[x]):
+                    self.assertIn(nm(x, y, z), BRICKS, (x + ox, y, z))
+            self.assertEqual(nm(x, G_para(info, x) + 3, info['faces'][0]), 'lantern')
+        # the arches: four-centred, fit under the deck, ring and keystone on both faces
+        for (b0, b1), spring, rise, prof in zip(bays, info['springs'], info['rises'], info['profiles']):
+            self.assertEqual(prof, K.four_centred(17, K.ARCH_20_RISE))
+            crown_top = walk[b0] - 2 - K.ARCH_STYLES['pointed']['crown']
+            self.assertEqual(spring + rise - 1, crown_top)  # top open row under the crown course
+            self.assertGreaterEqual(spring, K.WATER_SURFACE)
+            mid = (b0 + b1) // 2
+            for z in (0, W - 1):
+                self.assertEqual(nm(mid, spring + rise, z), 'chiseled_stone_bricks')
+                self.assertLess(spring + rise, walk[mid] - 1)   # keystone under the deck face row
+                for i, x in enumerate(range(b0, b1 + 1)):
+                    if x != mid:
+                        self.assertEqual(nm(x, spring + prof[i], z), 'polished_diorite')
+                    for y in range(spring + 1, spring + prof[i] - 1):   # open (the row under the ring
+                        self.assertIsNone(nm(x, y, z), (x + ox, y, z))   # holds its stairs; the bottom
+                                                                         # row the pier footing's ledge)
+                for y in range(spring + 1, spring + rise - 1):           # open under the keystone (its
+                                                                         # diorite stairs one row under)
+                    self.assertIsNone(nm(mid, y, z), (mid + ox, y, z))
+                self.assertEqual(nm(b0, spring + prof[0] - 1, z), 'deepslate_brick_stairs')   # springers
+                self.assertEqual(nm(b1, spring + prof[-1] - 1, z), 'deepslate_brick_stairs')
+            self.assertEqual(nm(mid, G_para(info, mid) + 3, info['faces'][0]), 'lantern')   # over the crown
+        if flush:
+            self.assertEqual(info['corbel_course'], {})
+        names = {b.name for b in w.blocks.values()}         # the bridge's colours kept
+        for n in ('deepslate_brick_stairs', 'polished_diorite_stairs', 'polished_andesite',
+                  'cobblestone_stairs', 'chiseled_stone_bricks'):
+            self.assertIn(n, names)
 
 
 def G_para(info, x):

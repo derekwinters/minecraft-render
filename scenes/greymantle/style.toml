@@ -1015,6 +1015,17 @@ outputs = [
 ]
 
 [[module.variants]]
+id = "wall-body-20"
+title = "Castle-wall body, 20-block bays (option)"
+summary = "Derek: \"What if the arches of the bridge were 20 long instead of 10? Keep the buttress on each 20, keep the posts on each 10.\" body='wall', bay=20, shown 5 wide throughout (parapet_out='flush'; also builds with the 7-across parapet): 3-thick piers and their buttresses on the world x that are multiples of 20, one 17-clear arch between each pair centred on the odd 10-line; lantern posts still on every 0-line (on the 20s over the buttresses, on the odd 10s over the crown keystones), block posts on the 5s over the haunches. A 17-wide two-centred arch would not fit under the deck, so the deck stays at y=71 and the arches are four-centred (Tudor) pointed arches springing at the waterline (y=63), rise 6, keystone y=69; diorite rings, chiseled keystones, deepslate springers. Abutments 12 long as on the 10-block bays, so the abutment buttresses are the first 20-lines in from the ends and the ends land on the odd 10-lines: short 90..130 (one arch on 110, 41 long), long 90..170 (three arches on 110, 130, 150, 81 long)."
+outputs = [
+  { glob = "out/arch_bridge_wallbody20_short_iso.png", caption = "Short span on 20-block bays, 5 wide throughout: one 17-clear Tudor arch on 110 between buttresses on 100 and 120, ends 90..130" },
+  { glob = "out/arch_bridge_wallbody20_long_iso.png", caption = "Long span on 20-block bays: buttresses on 100, 120, 140, 160, lantern posts over the crowns on 110, 130, 150, ends 90..170" },
+  { glob = "out/arch_bridge_wallbody20_front.png", caption = "Long span on 20-block bays, front elevation with in-game X and Y: piers on the 20s, arches centred on the odd 10s" },
+  { glob = "out/arch_bridge_wallbody_10_vs_20.png", caption = "Long span front elevations on the same x, 5 wide throughout: 10-block bays (top), 20-block bays (bottom)" },
+]
+
+[[module.variants]]
 id = "options"
 title = "Other arches and parapets"
 summary = "The options not chosen: round, segmental and flat-lintel arches; posts and solid parapets. On the long span, three wide segmental arches (11, 13, 11 clear, rise 3) with a deepslate-brick hood and low capped posts."

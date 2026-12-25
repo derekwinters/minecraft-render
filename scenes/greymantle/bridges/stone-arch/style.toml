@@ -102,6 +102,14 @@ outputs = [
   { glob = "out/arch_bridge_wallbody_endpier_closeup.png", caption = "The west end (100) close up: the two 2x2 posts, slab caps, lantern on the outer corner, rail joining" },
 ]
 
+[[module.variants]]
+id = "wall-body-20"
+title = "Castle-wall body, 20-block bays (option)"
+summary = "Derek: arches 20 long, the buttress on each 20, the posts on each 10. body='wall', bay=20, 5 wide throughout: one 17-clear four-centred (Tudor) pointed arch (102..118, centred on 110, springing at the waterline y=63, rise 6, deck still at y=71) between abutment buttresses on 100 and 120; the lantern post 110 over the crown keystone, block posts 105 and 115 over the haunches; ends on 90 and 130 (41 long)."
+outputs = [
+  { glob = "out/arch_bridge_wallbody20_short_iso.png", caption = "20-block bay, 5 wide throughout, from downstream left: one Tudor arch between buttresses on the 20s" },
+]
+
 [[module]]
 id = "long-span"
 title = "Long span"
@@ -180,4 +188,14 @@ title = "Castle-wall body, 2x2 bank-end posts (option)"
 summary = "body='wall', end_post='2x2' on the long span: 2x2 piers on each corner of each end (100..101 and 169..170), lantern on the outer corner; otherwise the default wall body, 7 across."
 outputs = [
   { glob = "out/arch_bridge_wallbody_endpier_long_iso.png", caption = "7 across with 2x2 posts at both bank ends, from downstream left" },
+]
+
+[[module.variants]]
+id = "wall-body-20"
+title = "Castle-wall body, 20-block bays (option)"
+summary = "body='wall', bay=20 on the long span, 5 wide throughout: three 17-clear four-centred arches centred on 110, 130, 150 on 3-thick piers centred on 120 and 140, buttresses on 100, 120, 140, 160 under their lantern posts, the lantern posts on 110, 130, 150 over the crown keystones; ends 90 and 170 (81 long; the 10-block bays: 100..170, 71)."
+outputs = [
+  { glob = "out/arch_bridge_wallbody20_long_iso.png", caption = "20-block bays, 5 wide throughout, from downstream left: buttresses on the 20s, posts on every 10" },
+  { glob = "out/arch_bridge_wallbody20_front.png", caption = "Front elevation with in-game X and Y: piers and buttresses on the 20s, arches centred on the odd 10s" },
+  { glob = "out/arch_bridge_wallbody_10_vs_20.png", caption = "Long span front elevations on the same x: 10-block bays (top) and 20-block bays (bottom)" },
 ]

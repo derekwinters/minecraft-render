@@ -340,6 +340,54 @@ deck. The deck height is unchanged.
   - The walk narrows from 5 to 3 between the piers, in line with the 3-wide
     approach path. Every other block is the default wall body's.
 
+- **20-block bay option** (`build(..., body='wall', bay=20)` with
+  `K.short(body='wall', bay=20)` / `K.long(body='wall', bay=20)`,
+  `WALL_BODY_BAY_20`; Derek: "What if the arches of the bridge were 20 long
+  instead of 10? Keep the buttress on each 20, keep the posts on each 10.").
+  Rendered 5 wide throughout (`parapet_out='flush'`, Derek's latest); it also
+  builds with the 7-across (`parapet_out=1`) and 5-across (`0`) parapets.
+
+  - **Bays**: 3-thick piers, each with its downstream buttress (and the
+    cutwater upstream), centred on the world x that are multiples of 20
+    (119..121 around 120, 139..141 around 140); one 17-clear arch between each
+    pair, centred on the odd 10-line (122..138 around 130).
+  - **Posts unchanged**: a lantern post on every 0-line and a block post on
+    every 5. So the lantern posts on the 20s stand over their buttresses, the
+    ones on the odd 10s (110, 130, 150) over the arch crowns on the chiseled
+    keystones, and the block posts on the 5s over the haunches. Every buttress
+    still carries a lantern post; the build refuses openings that put a
+    buttress off the 20s or an arch off-centre.
+  - **Arch profile**: a 17-wide two-centred arch at the bridge's ratio 0.8
+    would rise 13 rows (even a semicircle rises 9), and there are 6 rows
+    between the water (y=63) and the crown's top open row (y=68) under the
+    deck at y=71. The deck keeps its height, so these arches are
+    **four-centred (Tudor) pointed arches** (`ARCH_PROFILE_20`,
+    `four_centred()`): from each jamb a haunch arc of radius 3.5
+    (`ARCH_20_HAUNCH_R`) centred on the springing line, 60 degrees round
+    (`ARCH_20_PHI`), then a flat crown arc meeting its mirror at the apex.
+    Rows open per column: 2, 3, 3, 4, 4, 5, 5, 5, 6, 5, 5, 5, 4, 4, 3, 3, 2;
+    only the keystone column reaches the full rise (`ARCH_20_RISE = 6`), so
+    the crown reads pointed. Springing at the waterline (y=63), keystone
+    y=69, deck face y=70, walk y=71, all as the 10-block bays. Diorite rings,
+    chiseled keystones and deepslate springers as before. The pier footing's
+    cobblestone stairs (y=63) sit in the bottom row of the opening beside each
+    pier, as a ledge at the springing.
+  - **Abutments and ends**: the 10-block bay's rule kept (`WALL_BODY_ABUT_20 =
+    12`): the opening starts 2 past the first 20-line in from each bank, whose
+    lantern post stands on the abutment's buttresses (both faces), and the
+    bank end is 10 beyond it, on an odd 10-line, with a bank-end lantern post
+    (no buttress) as now. Ends on the 20-lines instead would need 22-long
+    abutments, the deck running 14 onto level bank. The example puts the west
+    end on 90 (`WALL_BODY_WEST_X_20`, the default `west_x` for `bay=20`).
+  - **Short span**: one arch 102..118 centred on 110, abutment buttresses on
+    100 and 120, ends 90..130 (41 long; the 10-block bay's: 31).
+  - **Long span**: three arches centred on 110, 130 and 150 on piers 120 and
+    140, abutment buttresses 100 and 160, ends 90..170 (81 long). The nearest
+    to the 10-block bay's 71 with a central arch; two arches would be 61.
+  - Cutwaters, plinth, footings, buttress steps, rail, posts and colours as
+    the 10-block bays. Flat and stepped decks both build (stepped, the arches
+    rise with the deck as before).
+
 | Constant | Value | Source |
 |---|---|---|
 | BODY | 'plain' ('wall' rendered) | USER (Derek): a bridge in the castle wall's general style, buttresses, keep the bridge's colours |
@@ -372,6 +420,15 @@ deck. The deck height is unchanged.
 | WALL_BODY_PIER_5 (pier thickness with 5-clear arches) | 5 | COUNT (WALL_BODY_BAY - WALL_BODY_OPENING_5) |
 | WALL_BODY_SHORT_5, WALL_BODY_LONG_5 | (5,), (5, 5, 5, 5, 5) | USER (Derek) via the 7-wide (same counts of arches) |
 | WALL_BODY_ABUT_5 | 13 | COUNT (arch centred on the 5-line, bank ends on the same 0-lines) |
+| WALL_BODY_BAY_20 (`bay=20`) | 20 | USER (Derek): arches 20 long, buttress on each 20, posts on each 10 |
+| WALL_BODY_BAYS | (10, 20) | USER (Derek): the 10-block bay (default) and the 20-block bay |
+| WALL_BODY_OPENING_20 | 17 | COUNT (WALL_BODY_BAY_20 - PIER_T) |
+| WALL_BODY_SHORT_20, WALL_BODY_LONG_20 | (17,), (17, 17, 17) | ESTIMATE (one arch on 110; three, 81 long) |
+| WALL_BODY_ABUT_20 | 12 | COUNT (WALL_BODY_ABUT: the 10-block bay's abutment rule) |
+| WALL_BODY_WEST_X_20 (west bank end, `bay=20` default) | 90 | ESTIMATE (an odd 10-line; long span ends on 170 as the 10-block bay) |
+| ARCH_PROFILE_20 | 'four-centred' | ESTIMATE (a two-centred 17-wide arch does not fit under the deck) |
+| ARCH_20_RISE (open rows, water to crown) | 6 | COUNT (deck_h - 2 - crown + 1) |
+| ARCH_20_HAUNCH_R, ARCH_20_PHI | 3.5, 60 degrees | ESTIMATE |
 
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wall_body.py`
 writes `out/arch_bridge_wallbody_*.png`: short_iso, long_iso, front (long span,
@@ -389,9 +446,13 @@ a z ruler); and for the 5 wide throughout option
 `..._flush_section.png` (cross-sections through 110 and 115 with a z ruler);
 and for the 2x2 bank-end posts `out/arch_bridge_wallbody_endpier_short_iso.png`,
 `..._endpier_long_iso.png` and `..._endpier_closeup.png` (the west end close
-up). Tests: the `WallBody`, `WallBody5`, `WallBodyNarrow`, `WallBodyFlush`,
-`WallBodyEndPier` and `WallBodyPinned` (the 7-wide, 5-wide, 5-across and plain
-grid builds' digests) classes in `test_arch_grid.py`.
+up); and for the 20-block bay option (5 wide throughout)
+`out/arch_bridge_wallbody20_short_iso.png`, `..._long_iso.png`, `..._front.png`
+(in-game X ruler) and `out/arch_bridge_wallbody_10_vs_20.png` (long span front
+elevations, 10-block bays above 20-block bays, on the same x ruler). Tests: the
+`WallBody`, `WallBody5`, `WallBodyNarrow`, `WallBodyFlush`, `WallBodyEndPier`,
+`WallBody20` and `WallBodyPinned` (the 7-wide, 5-wide, 5-across and plain grid
+builds' digests) classes in `test_arch_grid.py`.
 
 ## Supports
 

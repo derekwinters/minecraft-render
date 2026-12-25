@@ -27,6 +27,14 @@
                                               short span
     out/arch_bridge_wallbody_endpier_long_iso.png   the 2x2 bank-end posts: long span
     out/arch_bridge_wallbody_endpier_closeup.png    the 2x2 bank-end posts: the west end close up
+    out/arch_bridge_wallbody20_short_iso.png  the 20-block bay option (bay=20), 5 wide throughout:
+                                              short span
+    out/arch_bridge_wallbody20_long_iso.png   the 20-block bay option: long span
+    out/arch_bridge_wallbody20_front.png      the 20-block bay option: long span front elevation,
+                                              in-game X ruler
+    out/arch_bridge_wallbody_10_vs_20.png     long span front elevations, 5 wide throughout:
+                                              10-block bays (top) above 20-block bays (bottom),
+                                              on the same world x
 
 Derek: "I'm curious if a bridge could look more like the castle walls. Not
 exactly a match just with an arch cut out, but the same general design and
@@ -87,6 +95,21 @@ and 5 upstream): two rows of stone bricks from rail level, stone-brick slab
 caps, and on the outer 0-line corner a stone-brick wall and a lantern level
 with the lantern posts'; it stands on the parapet row and the deck's face row
 where they meet the level bank, and the rail runs into it.
+
+Then Derek: "What if the arches of the bridge were 20 long instead of 10? Keep
+the buttress on each 20, keep the posts on each 10." The option build(...,
+body='wall', bay=20) (K.WALL_BODY_BAY_20), shown 5 wide throughout
+(parapet_out='flush', Derek's latest): piers and their buttresses on the
+world x that are multiples of 20, one 17-clear arch between each pair centred
+on the odd 10-line; lantern posts still on every 0-line (on the 20s over the
+buttresses, on the odd 10s over the crown keystones), block posts on the 5s.
+A 17-wide two-centred arch would not fit under the deck, so the deck keeps
+its height (walk y=71) and the arches are four-centred (Tudor) pointed arches
+springing at the waterline, rise 6, diorite rings, chiseled keystones,
+deepslate springers. The abutments keep the 10-block bay's rule (12 long, the
+abutment buttress the first 20-line in from each end), so the bank ends land
+on the odd 10-lines: short 90..130 (one arch on 110), long 90..170 (three
+arches on 110, 130, 150).
 """
 import os
 import sys
@@ -301,6 +324,7 @@ def main():
     vs_current(w, info, y_top)
     five(w, info, y_top)
     narrow()
+    twenty()
 
 
 def five(w7, i7, y_top):
@@ -692,7 +716,7 @@ def flush():
                L('Flush face: no corbel course or cornice',
                  at(info, loc(info, crown + 2) + 0.5, info['walk0'] - 1.5, 0), 'right'),
                lantern_lab(info, ab[1], f'Lantern post {ab[1]} over its buttress', 'right'),
-               buttress_lab(info, ab[1], f'Buttress {ab[1]}', 'right', dy=0.5),
+               buttress_lab(info, ab[1], f'Buttress {ab[1]}', 'right', dy=1.5),
                plinth_lab(info, info['span'] + 3, 'Battered cobble plinth, 1 out', 'right'),
                L(f'Bank-end lantern post {e}', at(info, info['xb'] + 0.5, post_top(info, info['xb']), fz),
                  'right'),
@@ -867,6 +891,179 @@ def endpier():
                L('Path in line with the walk, 3 between the posts', at(info, xa - 0.5, y + 0.05, K.DECK_W / 2),
                  'left'),
                L(f'Block post {WEST_X + 5}', at(info, xa + 5.5, y + 0.5, OUT_Z), 'right'),
+           ])
+
+
+# ---------------------------------------------------------------- 20-block bays (bay=20)
+P20 = f'{P}20'
+BAY20 = K.WALL_BODY_BAY_20   # USER (Derek): arches 20 long, buttress on each 20, posts on each 10
+WEST_X_20 = K.WALL_BODY_WEST_X_20   # ESTIMATE (K.WALL_BODY_WEST_X_20): west bank-end post of the 20-block bay
+VS20_DY = 20             # ESTIMATE (view only): rows between the stacked bridges of the 10 vs 20 sheet
+
+
+def keystone_lab(info, k, text, side):
+    """The chiseled crown keystone of opening k on the downstream face."""
+    b0, b1 = info['bays'][k]
+    x = (b0 + b1) // 2
+    return L(text, at(info, x + 0.5, info['springs'][k] + info['rises'][k] + 0.5, 0), side)
+
+
+def twenty_note(info, w):
+    ox = info['ox']
+    n = len(info['openings'])
+    crowns = [(b0 + b1) // 2 + ox for b0, b1 in info['bays']]
+    return (f'20-block bays (option, Derek: "arches 20 long ... keep the buttress on each 20, keep the posts on each 10"; '
+            f'body=\'wall\', bay={info["bay"]}), 5 wide throughout (parapet_out=\'flush\'): buttresses x = '
+            f'{", ".join(map(str, buttress_wx(info)))} under their lantern posts; lantern posts over the crown keystones '
+            f'x = {", ".join(map(str, crowns))}; block posts on the 5s.\n'
+            f'{n} four-centred (Tudor) pointed arch{"es" if n > 1 else ""} {info["opening"]} clear between '
+            f'{info["pier_t"]}-thick piers, springing y={info["springs"][0]} (the waterline), rise {info["rises"][0]}, '
+            f'keystone y={info["springs"][0] + info["rises"][0]}; bank ends {info["xa"] + ox} and {info["xb"] + ox} '
+            f'({info["length"]} long, walk y={info["walk0"]} as the 10-block bay); {len(w.blocks)} blocks with '
+            'terrain; sizes ESTIMATE')
+
+
+def twenty():
+    """The 20-block bay option (5 wide throughout): short and long iso, long front, 10 vs 20."""
+    fl = iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH)
+    kw = dict(grid=True, west_x=WEST_X_20, body='wall', parapet_out=FLUSH, bay=BAY20)
+
+    # --- short span
+    w, info = K.build(K.short(body='wall', bay=BAY20), **kw)
+    ab = buttress_wx(info, 'abutment')
+    assert ab == [WEST_X_20 + 10, WEST_X_20 + 30], ab
+    fz, xa, xb = face_z(info), info['xa'], info['xb']
+    s0, e = xa + info['ox'], xb + info['ox']
+    crown = (info['bays'][0][0] + info['bays'][0][1]) // 2 + info['ox']
+    render(w, fl, f'{OUT}/{P20}_short_iso.png', style=style, scale=SC_SHORT,
+           title='Short span on 20-block bays, 5 wide throughout: one Tudor arch between buttresses on the 20s',
+           note=twenty_note(info, w),
+           labels=[
+               L(f'Bank-end lantern post {s0}', at(info, xa + 0.5, post_top(info, xa), fz), 'left'),
+               lantern_lab(info, ab[0], f'Lantern post {ab[0]} over its abutment buttress', 'left'),
+               buttress_lab(info, ab[0], f'Buttress {ab[0]} (on a 20-line)', 'left', dy=-1),
+               ring_lab(info, 0, f'Arch {info["opening"]} clear, four-centred: diorite ring, deepslate springers',
+                        'left'),
+               lantern_lab(info, crown, f'Lantern post {crown} over the crown', 'right'),
+               block_lab(info, crown + 5, f'Block post {crown + 5} over the haunch', 'right'),
+               keystone_lab(info, 0, f'Chiseled keystone {crown}, y={info["springs"][0] + info["rises"][0]}',
+                            'left'),
+               lantern_lab(info, ab[1], f'Lantern post {ab[1]} over its abutment buttress', 'right'),
+               buttress_lab(info, ab[1], f'Buttress {ab[1]}', 'right', dy=1.5),
+               plinth_lab(info, info['span'] + 3, 'Battered cobble plinth, 1 out', 'right'),
+               L(f'Bank-end lantern post {e}', at(info, xb + 0.5, post_top(info, xb), fz), 'right'),
+           ])
+
+    # --- long span
+    w, info = K.build(K.long(body='wall', bay=BAY20), **kw)
+    assert buttress_wx(info) == [100, 120, 140, 160] and WEST_X_20 == 90, buttress_wx(info)
+    render(w, fl, f'{OUT}/{P20}_long_iso.png', style=style, scale=SC_LONG,
+           title='Long span on 20-block bays, 5 wide throughout: buttresses on the 20s, posts on every 10',
+           note=twenty_note(info, w),
+           labels=[
+               L('Bank-end lantern post 90', at(info, info['xa'] + 0.5, post_top(info, info['xa']), face_z(info)),
+                 'left'),
+               lantern_lab(info, 100, 'Lantern post 100 over its abutment buttress', 'left'),
+               buttress_lab(info, 100, 'Abutment buttress 100', 'left', dy=-1),
+               lantern_lab(info, 110, 'Lantern post 110 over the crown', 'left'),
+               buttress_lab(info, 120, 'Pier buttress 120 (piers every 20)', 'left', dy=-3),
+               ring_lab(info, 0, 'Arches 17 clear, four-centred: diorite ring, deepslate springers', 'left'),
+               keystone_lab(info, 1, 'Chiseled keystone 130 under its lantern post', 'right'),
+               block_lab(info, 145, 'Block post 145 over the haunch', 'right'),
+               lantern_lab(info, 140, 'Lantern post 140 over its pier buttress', 'right'),
+               buttress_lab(info, 140, 'Pier buttress 140', 'right', dy=-3),
+               lantern_lab(info, 160, 'Lantern post 160 over its abutment buttress', 'right'),
+               L('Bank-end lantern post 170', at(info, info['xb'] + 0.5, post_top(info, info['xb']), face_z(info)),
+                 'right'),
+           ])
+
+    # --- long span front elevation, in-game X
+    y_top = info['walk0'] + K.LANTERN_POST_BODY + K.LANTERN_POST_TOP_N + 1
+    sp, rs = info['springs'][2], info['rises'][2]
+    render(w, ortho('front'), f'{OUT}/{P20}_front.png', style=style, scale=SC_FRONT,
+           ruler=True, grid=True, clip={'z': (FRONT_CLIP_Z, None)},
+           ruler_vfmt=yfmt, ruler_vtitle='in-game Y',
+           ruler_hfmt=lambda x: str(x) if x % G.RULER_STEP == 0 else '',
+           ruler_htitle='in-game X (along the bridge)', ruler_major=K.POST_GRID,
+           guides=G.guides(info, y_top, z=FRONT_CLIP_Z,
+                           gaps=[(K.BED, K.WATER_SURFACE - G.GUIDE_GAP),
+                                 (y_top + G.GUIDE_GAP, y_top + G.GUIDE_LIFT)]),
+           title='Long span on 20-block bays, 5 wide throughout: front elevation, in-game X and Y',
+           note=('Dashed (below the water and above the lanterns): world x ending in 0 (gold: lantern posts) and in 5 '
+                 '(blue: block posts). Buttresses on 100, 120, 140, 160 (every 20) under their lantern posts; '
+                 'arches centred on 110, 130, 150 under the other lantern posts.\n' + twenty_note(info, w)),
+           labels=[
+               L('Bank-end lantern post 90', at(info, info['xa'] + 0.5, post_top(info, info['xa']), face_z(info)),
+                 'left'),
+               buttress_lab(info, 100, 'Abutment buttress 100 under its lantern post', 'left'),
+               lantern_lab(info, 110, 'Lantern post 110 over the crown', 'left'),
+               buttress_lab(info, 120, 'Pier 119..121, buttress 120 under its lantern post', 'left', dy=-2),
+               L('Water surface y=63', at(info, info['bays'][1][0] + 4.5, K.WATER_SURFACE, FRONT_CLIP_Z),
+                 'left'),
+               block_lab(info, 135, 'Block post 135 over the haunch', 'right'),
+               L(f'Springing y={sp} (waterline), keystone y={sp + rs}: four-centred, rise {rs}',
+                 at(info, info['bays'][2][1] + 0.5, sp + 0.5, 0), 'right'),
+               buttress_lab(info, 140, 'Pier buttress 140', 'right', dy=-2),
+               lantern_lab(info, 150, 'Lantern post 150 over the crown', 'right'),
+               buttress_lab(info, 160, 'Abutment buttress 160 under its lantern post', 'right', dy=0.5),
+               L('Bank-end lantern post 170', at(info, info['xb'] + 0.5, post_top(info, info['xb']), face_z(info)),
+                 'right'),
+           ])
+
+    vs_twenty(w, info)
+
+
+def vs_twenty(w20, i20):
+    """Long span front elevations, 5 wide throughout: 10-block bays (top) above 20-block bays
+    (bottom), on the same world x."""
+    w10, i10 = K.build(K.long(body='wall'), grid=True, west_x=WEST_X, body='wall', parapet_out=FLUSH)
+    w = World()
+    w.blocks.update(w20.blocks)
+    for (x, y, z), b in w10.blocks.items():
+        w.blocks[(x, y + VS20_DY, z)] = b
+    gl = []
+    for info, dy in ((i20, 0), (i10, VS20_DY)):
+        for x in range(info['xa'] + 1, info['xb']):
+            wx = x + info['ox']
+            if wx % G.RULER_STEP == 0:
+                col = G.GOLD if wx % K.POST_GRID == 0 else G.BLUE_LINE
+                gl.append(((wx + 0.5, K.BED + dy, FRONT_CLIP_Z),
+                           (wx + 0.5, K.WATER_SURFACE - 0.2 + dy, FRONT_CLIP_Z), col))
+    up = lambda pt: (pt[0], pt[1] + VS20_DY, pt[2])       # noqa: E731
+    render(w, ortho('front'), f'{OUT}/{P}_10_vs_20.png', style=style, scale=SC_VS,
+           ruler=True, grid=True, clip={'z': (FRONT_CLIP_Z, None)},
+           ruler_vfmt=lambda y: '', ruler_vtitle=' ',
+           ruler_hfmt=lambda x: str(x) if x % G.RULER_STEP == 0 else '',
+           ruler_htitle='in-game X', ruler_major=K.POST_GRID, guides=gl,
+           title='The wall-body bridge, 5 wide throughout: 10-block bays (top) and 20-block bays (bottom), same world x',
+           note=(f'Top: 10-block bays (default): five pointed arches {i10["opening"]} clear (ratio 0.8, springing '
+                 f'y={i10["springs"][0]}, rise {i10["rises"][0]}), buttresses under every lantern post 110..160, '
+                 f'ends {i10["xa"] + i10["ox"]}..{i10["xb"] + i10["ox"]} ({i10["length"]} long).\n'
+                 f'Bottom: 20-block bays (option, Derek): three four-centred arches {i20["opening"]} clear (springing '
+                 f'y={i20["springs"][0]}, rise {i20["rises"][0]}, same deck), buttresses on 100, 120, 140, 160, '
+                 f'lantern posts on every 0-line, ends {i20["xa"] + i20["ox"]}..{i20["xb"] + i20["ox"]} '
+                 f'({i20["length"]} long). Stacking gap is a drawing gap only'),
+           labels=[
+               L('10-block bays: pier and buttress on every 0-line',
+                 up(at(i10, loc(i10, 130) + 0.5, K.FOOTING_TOP + 2.5, -1)), 'left'),
+               L(f'10-block bays: arch {i10["opening"]} clear, pointed',
+                 up(at(i10, i10['bays'][0][1] + 0.5, i10['springs'][0] + 0.5, 0)), 'left'),
+               L('10-block bays: block post on the keystone (145)',
+                 up(at(i10, loc(i10, 145) + 0.5, G.para_y(i10, loc(i10, 145)) + 0.5, 0)), 'right'),
+               L('10-block bays: lantern post over its buttress (150)',
+                 up(at(i10, loc(i10, 150) + 0.5, post_top(i10, loc(i10, 150)), 0)), 'right'),
+               L('20-block bays: abutment buttress 100',
+                 at(i20, loc(i20, 100) + 0.5, course_y(i20, loc(i20, 100)) - 2.5, -1), 'left'),
+               L(f'20-block bays: arch {i20["opening"]} clear, four-centred',
+                 at(i20, i20['bays'][0][0] + 1.5, i20['springs'][0] + i20['profiles'][0][1] + 0.5, 0), 'left'),
+               L('20-block bays: pier and buttress on 120',
+                 at(i20, loc(i20, 120) + 0.5, K.FOOTING_TOP + 2.5, -1), 'left'),
+               L('20-block bays: lantern post over the crown keystone (150)',
+                 at(i20, loc(i20, 150) + 0.5, post_top(i20, loc(i20, 150)), 0), 'right'),
+               L('20-block bays: block post over the haunch (145)',
+                 at(i20, loc(i20, 145) + 0.5, G.para_y(i20, loc(i20, 145)) + 0.5, 0), 'right'),
+               L('20-block bays: pier buttress 140',
+                 at(i20, loc(i20, 140) + 0.5, course_y(i20, loc(i20, 140)) - 2.5, -1), 'right'),
            ])
 
 

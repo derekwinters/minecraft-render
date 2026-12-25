@@ -48,6 +48,11 @@ the arch shape and the parapet are switches, and there are no merlons.
                 the arch crown row up (no corbel course), see PARAPET_OUT_FLUSH
                 end_post='2x2' (option, Derek, 7 across only): a 2x2 gate pier
                 on each corner of each bank end, see END_POST_2X2
+                bay=20 (option, Derek: arches 20 long): piers and buttresses
+                on the world x that are multiples of 20, 17-clear four-centred
+                (Tudor) arches centred on the odd 10-lines, lantern posts still
+                on every 0-line (on the 20s over the buttresses, on the odd
+                10s over the crown keystones), see WALL_BODY_BAY_20
 
     short span  one opening on shore abutments, no piers
     long span   several openings on piers in the water, upstream cutwaters
@@ -246,14 +251,68 @@ WALL_BODY_LAYOUTS = {   # COUNT: per clear opening: pier thickness, abutment len
                               long=WALL_BODY_LONG_5),
 }
 
+# Derek: "What if the arches of the bridge were 20 long instead of 10? Keep the buttress on each
+# 20, keep the posts on each 10." build(..., body='wall', bay=20): a pier (with its buttress)
+# centred on every world x that is a multiple of 20, one arch between each pair centred on the
+# odd 10-line between them; the posts stay where they are (lantern posts on every 0-line, block
+# posts on the 5s), so a lantern post stands on every buttress and the ones on the odd 10s sit
+# over the arch crowns on the keystones.
+WALL_BODY_BAY_20 = 20   # USER (Derek): arches 20 long, buttress on each 20, posts on each 10
+WALL_BODY_BAYS = (WALL_BODY_BAY, WALL_BODY_BAY_20)   # USER (Derek): the 10-block bay (default) and
+                        # the 20-block bay option, both buildable (build(..., body='wall', bay=20))
+WALL_BODY_OPENING_20 = WALL_BODY_BAY_20 - PIER_T     # COUNT: 17 clear between 3-thick piers on the 20s
+                        # (119..121, arch 122..138 centred on 130, pier 139..141)
+WALL_BODY_SHORT_20 = (WALL_BODY_OPENING_20,)         # ESTIMATE: one 17-clear arch centred on an odd 10-line
+                        # (110: 102..118) between abutment buttresses on the 20s either side (100, 120)
+WALL_BODY_LONG_20 = (WALL_BODY_OPENING_20,) * 3      # ESTIMATE: three 17-clear arches on two piers (120,
+                        # 140), arches centred on 110, 130, 150: 81 long, the nearest to the 10-bay's 71
+                        # with an odd number of arches (a central arch) and ends on 0-lines (two arches:
+                        # 61 long)
+WALL_BODY_ABUT_20 = WALL_BODY_ABUT                   # COUNT: 12, the 10-bay's abutment rule kept: the
+                        # opening starts 2 past the next 0-line, so the abutment buttress (and the lantern
+                        # post on it) is the first 20-line in from each bank end, 10 from the end, and the
+                        # bank ends land on the odd 10-lines (a bank-end lantern post, no buttress, as now)
+WALL_BODY_WEST_X_20 = 90                             # ESTIMATE: example in-game x of the west bank-end post
+                        # (an odd 10-line, 10 west of the abutment buttress on 100): short 90..130, long
+                        # 90..170 (east end on the 10-bay long span's 170)
+ARCH_PROFILE_20 = 'four-centred'   # ESTIMATE: a 17-wide two-centred arch at ratio 0.8 would rise 13 and
+                        # even a semicircle 9; the deck keeps its height (walk y=71, 8 over the water), so
+                        # the 20-block bay's arches are four-centred (Tudor) pointed arches springing at
+                        # the waterline: steep haunch arcs, flat crown arcs meeting at a point
+ARCH_20_RISE = ARCH_STYLES['pointed']['deck_h'] - 2 - ARCH_STYLES['pointed']['crown'] + 1   # COUNT: 6 open
+                        # rows from the water surface (y=63) to the crown's top open row (y=68) under a
+                        # flat deck; keystone y=69, deck face y=70, walk y=71 as now
+ARCH_20_HAUNCH_R = 3.5  # ESTIMATE: radius of the haunch arcs (centred on the springing line)
+ARCH_20_PHI = 60        # ESTIMATE: degrees round each haunch arc before the flat crown arc takes over
+                        # (its centre below the springing on the line through the haunch centre)
+                        # Heights per column: [2, 3, 3, 4, 4, 5, 5, 5, 6, 5, 5, 5, 4, 4, 3, 3, 2]; only
+                        # the apex column (the keystone) reaches the full rise, so the crown reads pointed
+WALL_BODY_LAYOUTS_20 = {   # COUNT: as WALL_BODY_LAYOUTS, for the 20-block bay
+    WALL_BODY_OPENING_20: dict(pier=PIER_T, abut=WALL_BODY_ABUT_20, short=WALL_BODY_SHORT_20,
+                               long=WALL_BODY_LONG_20, west_x=WALL_BODY_WEST_X_20,
+                               profile=ARCH_PROFILE_20),
+}
+_BAY_DEFAULT = object()    # opening not given: the bay's own (7 on the 10-block bay, 17 on the 20)
 
 
-def wall_body_layout(opening=WALL_BODY_OPENING):
-    """The wall-body bay layout for a clear opening (one of WALL_BODY_OPENINGS):
-    dict(pier=, abut=, short=, long=)."""
-    if opening not in WALL_BODY_LAYOUTS:
-        raise ValueError(f"body 'wall' opening must be one of {WALL_BODY_OPENINGS}, not {opening!r}")
-    return WALL_BODY_LAYOUTS[opening]
+def _opening(opening, bay=WALL_BODY_BAY):
+    if opening is _BAY_DEFAULT:
+        return WALL_BODY_OPENING_20 if bay == WALL_BODY_BAY_20 else WALL_BODY_OPENING
+    return opening
+
+
+def wall_body_layout(opening=_BAY_DEFAULT, bay=WALL_BODY_BAY):
+    """The wall-body bay layout for a bay (WALL_BODY_BAYS) and a clear opening (10-block bay:
+    one of WALL_BODY_OPENINGS; 20-block bay: WALL_BODY_OPENING_20): dict(pier=, abut=, short=,
+    long=[, west_x=, profile=])."""
+    if bay not in WALL_BODY_BAYS or isinstance(bay, bool):
+        raise ValueError(f"body 'wall' bay must be one of {WALL_BODY_BAYS}, not {bay!r}")
+    opening = _opening(opening, bay)
+    layouts = WALL_BODY_LAYOUTS_20 if bay == WALL_BODY_BAY_20 else WALL_BODY_LAYOUTS
+    if opening not in layouts or isinstance(opening, bool):
+        raise ValueError(f"body 'wall' opening on the {bay}-block bay must be one of {tuple(layouts)}, "
+                         f"not {opening!r}")
+    return layouts[opening]
 
 
 # ---------------------------------------------------------------- role palette
@@ -325,6 +384,32 @@ def profile(style, n):
             out.append(max(1, _r(math.sqrt(max(0.0, R * R - (u - R) ** 2)))))
         return out
     raise ValueError(style)
+
+
+def four_centred(n, rise, r1=ARCH_20_HAUNCH_R, phi=ARCH_20_PHI):
+    """Open rows above the springing line for each of the n columns of a four-centred
+    (Tudor) pointed arch of `rise` rows: from each jamb a haunch arc of radius r1 centred
+    on the springing line, phi degrees round, then a flat crown arc tangent to it, the two
+    crown arcs meeting at the apex (n/2, rise). Rounded to whole rows; only the apex
+    column (two for an even n) reaches the full rise, so the crown reads pointed."""
+    a = n / 2
+    c, s = math.cos(math.radians(phi)), math.sin(math.radians(phi))
+    d = ((a - r1) ** 2 + rise * rise - r1 * r1) / (2 * ((a - r1) * c - rise * s + r1))
+    assert d > 0, 'four-centred arch: haunch too wide or too steep for the rise'
+    big, cx, cy = d + r1, r1 + d * c, -d * s     # crown arc radius and centre (left half)
+    assert cx > a, 'four-centred arch: the crown arcs must meet in a point'
+    tu = r1 - r1 * c                             # where the haunch arc hands over
+    out = []
+    apex = {(n - 1) // 2, n // 2}
+    for i in range(n):
+        u = i + 0.5
+        u = u if u <= a else n - u
+        if u <= tu:
+            y = math.sqrt(max(0.0, r1 * r1 - (u - r1) ** 2))
+        else:
+            y = cy + math.sqrt(max(0.0, big * big - (u - cx) ** 2))
+        out.append(max(1, min(rise if i in apex else rise - 1, _r(y))))
+    return out
 
 
 # ---------------------------------------------------------------- layout
@@ -419,14 +504,16 @@ def _lantern_post(w, x, y, z, p=PALETTE):
     w.put(x, y + LANTERN_POST_BODY + LANTERN_POST_TOP_N, z, p['light'])
 
 
-def grid_origin(openings, arch=ARCH_STYLE, west_x=GRID_WEST_X, body=BODY, opening=WALL_BODY_OPENING):
+def grid_origin(openings, arch=ARCH_STYLE, west_x=GRID_WEST_X, body=BODY, opening=_BAY_DEFAULT,
+                bay=WALL_BODY_BAY):
     """World offset (added to the build's local x) that puts the west bank-end
     post (local xa) on world x = west_x. openings is unused (xa depends on the
-    arch's deck height, or the wall body's abutment for its opening, alone) but kept so
-    callers name the bridge they place."""
+    arch's deck height, or the wall body's abutment for its bay and opening, alone) but
+    kept so callers name the bridge they place."""
     if west_x % POST_GRID:
         raise ValueError(f'west_x {west_x} is not on the {POST_GRID}-grid (a world x ending in 0)')
-    xa = -wall_body_layout(opening)['abut'] if body == 'wall' else -ARCH_STYLES[arch]['deck_h'] - GRID_END_EXTEND
+    xa = (-wall_body_layout(opening, bay)['abut'] if body == 'wall'
+          else -ARCH_STYLES[arch]['deck_h'] - GRID_END_EXTEND)
     return west_x - xa
 
 
@@ -482,7 +569,7 @@ def _end_pier(w, corner, cells, walk, p=PALETTE):
 
 def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                  dry=DRY, abut_steps=None, p=PALETTE, grid=False, ox=0, body=BODY,
-                 opening=WALL_BODY_OPENING, parapet_out=PARAPET_OUT, end_post=END_POST):
+                 opening=_BAY_DEFAULT, parapet_out=PARAPET_OUT, end_post=END_POST, bay=WALL_BODY_BAY):
     """Build one stone arch bridge (and its banks) into World w.
 
     openings: clear width of each opening, left to right; one = shore
@@ -498,7 +585,10 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     1 out, 7 across) or 0 (on the deck faces, 5 across, PARAPET_OUT_NARROW) or
     'flush' (on the deck faces, nothing outside z 0..4 from the crown row up,
     PARAPET_OUT_FLUSH); end_post (body 'wall', parapet_out 1): END_POSTS,
-    'lantern' (default) or '2x2' (a 2x2 gate pier on each corner of each end).
+    'lantern' (default) or '2x2' (a 2x2 gate pier on each corner of each end);
+    bay (body 'wall'): WALL_BODY_BAYS, 10 (default) or 20 (piers and buttresses
+    on the multiples of 20, 17-clear four-centred arches on the odd 10-lines,
+    WALL_BODY_BAY_20; opening then defaults to, and must be, 17).
     Returns an info dict for labels and notes."""
     if arch not in ARCH_STYLES:
         raise ValueError(f'arch must be one of {sorted(ARCH_STYLES)}, not {arch!r}')
@@ -526,9 +616,14 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     pier2 = end_post == END_POST_2X2
     if pier2 and not (wall_body and parapet_out == PARAPET_OUT):
         raise ValueError("end_post '2x2' is built for body='wall' with the 7-across parapet (parapet_out=1)")
-    wb = wall_body_layout(opening)
-    if not wall_body and opening != WALL_BODY_OPENING:
-        raise ValueError("opening chooses the wall body's bay layout; it needs body='wall'")
+    wb = wall_body_layout(opening, bay)
+    opening = _opening(opening, bay)
+    if not wall_body and (opening != WALL_BODY_OPENING or bay != WALL_BODY_BAY):
+        raise ValueError("opening and bay choose the wall body's bay layout; they need body='wall'")
+    bay_w = bay if wall_body else POST_GRID       # buttresses on the multiples of this (wall body)
+    if wall_body and bay == WALL_BODY_BAY_20 and any(n != opening for n in openings):
+        raise ValueError(f"body 'wall', bay {bay}: every opening is {opening} clear, not {list(openings)} "
+                         f"(use short(body='wall', bay={bay}) / long(...))")
     if GRID_END_EXTEND:
         raise NotImplementedError('GRID_END_EXTEND: extending the deck onto the banks is pending Derek')
     S = ARCH_STYLES[arch]
@@ -550,7 +645,12 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     for (b0, b1) in bays:
         n = b1 - b0 + 1
         crown_top = walk[b0] - 2 - S['crown']    # top open row at the crown
-        prof = [crown_top - WATER_SURFACE + 1] * n if arch == 'lintel' else profile(arch, n)
+        if arch == 'lintel':
+            prof = [crown_top - WATER_SURFACE + 1] * n
+        elif wall_body and wb.get('profile') == ARCH_PROFILE_20:
+            prof = four_centred(n, ARCH_20_RISE)  # the 20-block bay: Tudor arches under the same deck
+        else:
+            prof = profile(arch, n)
         spring = crown_top - max(prof) + 1
         assert spring >= WATER_SURFACE, f'{arch} arch of {n} would spring below the water'
         springs.append(spring)
@@ -621,7 +721,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
             d = -1 - x if x < 0 else x - span
             bank = min(WATER_SURFACE - 1 + d, walk0 - 1)
             course = walk[x] - course_dy
-            post = xa < x < xb and (x + ox) % POST_GRID == 0
+            post = xa < x < xb and (x + ox) % bay_w == 0   # (20-block bay: the 20-lines only)
             if ABUT_BUTTRESS and post and course - bank - 1 >= BUTTRESS_MIN_ROWS:
                 buttresses.append((x, 'abutment'))
                 joins.add(x)
@@ -776,13 +876,18 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                     corbels.add((x, walk[x] - 2, zc))
 
     if wall_body:                                # Derek: the columns align with the buttresses
-        bx = sorted(x for x, _ in buttresses)
-        if bx != sorted(lit_x) or (ox + xa) % POST_GRID or (ox + xb) % POST_GRID:
+        bx = sorted(x for x, _ in buttresses)    # (20-block bay: the lantern posts on the 20s)
+        want = sorted(x for x in lit_x if (x + ox) % bay_w == 0)
+        centred = all((b0 + b1) % 2 == 0 and ((b0 + b1) // 2 + ox) % bay_w == bay_w // 2
+                      for b0, b1 in bays)        # each arch centred between its buttresses
+        if bx != want or not centred or (ox + xa) % POST_GRID or (ox + xb) % POST_GRID:
             raise ValueError(
-                f"body 'wall' needs a buttress under every lantern post and a lantern post on every "
-                f"buttress, bank ends on the {POST_GRID}-grid: openings {list(openings)} give buttresses "
-                f"{[x + ox for x in bx]}, lantern posts {sorted(x + ox for x in lit_x)}, ends "
-                f"{xa + ox}, {xb + ox} (use short(body='wall', opening={opening}) / long(...))")
+                f"body 'wall' needs a buttress under every lantern post on the {bay_w}-grid and a lantern "
+                f"post on every buttress, arches centred between them, bank ends on the {POST_GRID}-grid: "
+                f"openings {list(openings)} give buttresses {[x + ox for x in bx]}, lantern posts "
+                f"{sorted(x + ox for x in lit_x)}, arch centres "
+                f"{[(b0 + b1) / 2 + ox for b0, b1 in bays]}, ends {xa + ox}, {xb + ox} "
+                f"(use short(body='wall', opening={opening}, bay={bay}) / long(...))")
 
     crown = max(lev.values())
     return dict(bays=bays, piers=piers, span=span, lev=lev, walk=walk, walk0=walk0,
@@ -796,12 +901,13 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 opening=opening if wall_body else None, pier_t=pier_t,
                 parapet_out=parapet_out if wall_body else None,
                 course_dy=course_dy if wall_body else None,
-                end_post=end_post, end_piers=end_piers)
+                end_post=end_post, end_piers=end_piers, bay=bay if wall_body else None,
+                arch_profile=wb.get('profile', arch) if wall_body else arch)
 
 
 def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, abut_steps=None,
-          grid=False, west_x=GRID_WEST_X, body=BODY, opening=WALL_BODY_OPENING,
-          parapet_out=PARAPET_OUT, end_post=END_POST):
+          grid=False, west_x=None, body=BODY, opening=_BAY_DEFAULT,
+          parapet_out=PARAPET_OUT, end_post=END_POST, bay=WALL_BODY_BAY):
     """A fresh World with terrain and one bridge. Returns (world, info).
 
     grid=True places the bridge in world x: the west bank-end post on west_x
@@ -815,31 +921,36 @@ def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, 
     drawn for (pass the matching short/long openings); parapet_out (body
     'wall'): 1 (default, 7 across parapet to parapet), 0 (5 across) or
     'flush' (5 wide from the crown row up); end_post (body 'wall', 7 across):
-    'lantern' (default) or '2x2' (a 2x2 gate pier on each corner of each end)."""
+    'lantern' (default) or '2x2' (a 2x2 gate pier on each corner of each end);
+    bay (body 'wall'): 10 (default) or 20 (WALL_BODY_BAY_20; pass short/long(...,
+    bay=20)). west_x defaults to GRID_WEST_X (100), or WALL_BODY_WEST_X_20 (90) on
+    the 20-block bay, whose bank ends land on the odd 10-lines."""
     if not grid:
         w = World()
         info = build_bridge(w, openings, arch=arch, parapet=parapet, stepped=stepped,
                             dry=dry, abut_steps=abut_steps, body=body, opening=opening,
-                            parapet_out=parapet_out, end_post=end_post)
+                            parapet_out=parapet_out, end_post=end_post, bay=bay)
         return w, info
-    ox = grid_origin(openings, arch, west_x, body, opening)
+    if west_x is None:
+        west_x = WALL_BODY_WEST_X_20 if body == 'wall' and bay == WALL_BODY_BAY_20 else GRID_WEST_X
+    ox = grid_origin(openings, arch, west_x, body, opening, bay)
     local = World()
     info = build_bridge(local, openings, arch=arch, parapet=parapet, stepped=stepped,
                         dry=dry, abut_steps=abut_steps, grid=True, ox=ox, body=body,
-                        opening=opening, parapet_out=parapet_out, end_post=end_post)
+                        opening=opening, parapet_out=parapet_out, end_post=end_post, bay=bay)
     w = World()
     for (x, y, z), b in local.blocks.items():
         w.blocks[(x + ox, y, z)] = b
     return w, info
 
 
-def short(arch=ARCH_STYLE, body=BODY, opening=WALL_BODY_OPENING):
+def short(arch=ARCH_STYLE, body=BODY, opening=_BAY_DEFAULT, bay=WALL_BODY_BAY):
     """The short span's openings for an arch style (body 'wall': WALL_BODY_SHORT,
-    or WALL_BODY_SHORT_5 with opening=5)."""
-    return wall_body_layout(opening)['short'] if body == 'wall' else ARCH_STYLES[arch]['short']
+    WALL_BODY_SHORT_5 with opening=5, WALL_BODY_SHORT_20 with bay=20)."""
+    return wall_body_layout(opening, bay)['short'] if body == 'wall' else ARCH_STYLES[arch]['short']
 
 
-def long(arch=ARCH_STYLE, body=BODY, opening=WALL_BODY_OPENING):
+def long(arch=ARCH_STYLE, body=BODY, opening=_BAY_DEFAULT, bay=WALL_BODY_BAY):
     """The long span's openings for an arch style (body 'wall': WALL_BODY_LONG,
-    or WALL_BODY_LONG_5 with opening=5)."""
-    return wall_body_layout(opening)['long'] if body == 'wall' else ARCH_STYLES[arch]['long']
+    WALL_BODY_LONG_5 with opening=5, WALL_BODY_LONG_20 with bay=20)."""
+    return wall_body_layout(opening, bay)['long'] if body == 'wall' else ARCH_STYLES[arch]['long']
