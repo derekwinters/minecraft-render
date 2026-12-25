@@ -1390,3 +1390,15 @@ the outer side, built up to y = 5 by the house.
 
 Every earlier file still compiles to exactly the same blocks.
 
+### Refinement after step 36
+
+Reread all thirty-eight files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `wing: ..., shed roof` (or `shed`, `gable`): "'shed roof' is not a size" | "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'" | The first place a reader tries leads to the one way to say it. |
+| a `wing roof:` line: "unknown word" | the same pointer to the roof line | As `ridge:` and `hearth:` lines already do. |
+| `roof: shed on the wing` alone: "which roof?" | "which roof for the house? Write it like 'roof: gable, oak, shed on the wing'" | Says that the house's own roof is still needed. |
+| a shed on the wing as tall as the box? | not added | It would meet the box's eaves; it can come when a house needs it. |
+

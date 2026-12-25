@@ -445,6 +445,8 @@ def _wing(src, n, value):
     out: as many as the box) -> a Wing."""
     storeys, rest, example = 0, [], 'wing: right, 5 wide, 3 deep, 1 storey'
     for p in _phrases(value):
+        if re.search(r'\b(roof|shed|lean-to|gable|hip|flat)\b', p):
+            _err(src, n, "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'")
         m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)( tall| high)?', p)
         if not m and re.search(r'\b(storey|story|stories|storeys|floors?|lower)\b|\d+ (tall|high)', p):
             _err(src, n, f"a wing's storeys are as tall as the box's; for a lower wing, say how many "
@@ -597,7 +599,8 @@ def _roof(src, n, value):
             parts.append(p)
     kind, block = _parts(src, n, ', '.join(parts), style, 'roof: gable, oak')
     if kind is None:
-        _err(src, n, f"which roof? Roof styles: {', '.join(ROOF_STYLES)}.")
+        _err(src, n, "which roof for the house? Write it like 'roof: gable, oak, shed on the wing'" if wing_shed
+             else f"which roof? Roof styles: {', '.join(ROOF_STYLES)}.")
     if high and kind != 'shed':
         _err(src, n, f"only a shed roof has a high side; a {kind} roof is the same height all round")
     if parapet and kind != 'flat':
@@ -664,6 +667,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('foot', 'base', 'base course', 'footing'):
         "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
     ('hearth', 'fireplace'): "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
+    ('wing roof', 'shed'): "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'",
     ('ridge',): "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
     ('weathering',): "weathering goes on the walls line, like 'walls: stone bricks, weathered'",
     ('lintel', 'sill'): "lintels and sills are the trim: write it like 'trim: deepslate bricks'",

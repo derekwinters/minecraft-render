@@ -1925,6 +1925,19 @@ class Step36ShedOnTheWing(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep36(unittest.TestCase):
+    def test_wing_roof_words_point_to_the_roof_line(self):
+        two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n'
+        for text in ('wing: left, 5 wide, 3 deep, 1 storey, shed roof\n', 'wing: left, 5 wide, 3 deep, shed\n',
+                     'wing roof: shed\n'):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(two + text)
+            self.assertIn("the wing's roof goes on the roof line", str(cm.exception), text)
+        with self.assertRaises(MasonError) as cm:
+            compile_text(two + 'wing: left, 5 wide, 3 deep, 1 storey\nroof: shed on the wing\n')
+        self.assertIn('which roof for the house?', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
