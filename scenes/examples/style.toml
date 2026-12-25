@@ -14,3 +14,15 @@ outputs = [
   { glob = "out/blocks_demo_front.png", caption = "Front elevation with rulers" },
   { glob = "out/blocks_demo_top.png", caption = "Top view with rulers" },
 ]
+
+# The Mason language ladder: one plain-text .mason file per step, each adding
+# one feature. Reference and language log: docs/tools/mason.md.
+[[render]]
+id = "mason-step01-box"
+title = "Mason step 1: a box"
+scene = [{ path = "mason/mason_steps.py", args = ["step01_box"] }]
+outputs = [
+  { glob = "out/mason_step01_box_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step01_box_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step01_box_top.png", caption = "Plan from above, chunk edges dashed" },
+]
