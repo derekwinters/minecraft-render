@@ -1,0 +1,13 @@
+# Step 39: the step 38 house with two dormers on the front slope: small
+# gabled windows standing out of the roof, lighting the half storey.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall, 2 tall upstairs
+storeys: 2
+raised: 1 block on cobblestone
+walls: stone bricks, spruce upstairs
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+dormers: 2 at the front
+chimney: back right, bricks

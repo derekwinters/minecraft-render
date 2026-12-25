@@ -148,6 +148,9 @@ def _labels(b, view):
             px, pz = p.posts[-1]
             out.append(L(f'Post: {nice(b.world.get(px, x.base, pz).name)}, {low - x.base} high',
                          (px + 0.5, x.base + (low - x.base) / 2, pz + 0.5), side='right'))
+    if p and p.railed and not top:                    # the railing's front, left of the step
+        rx, ry, rz = next(c for c in p.rails if c[0] == x.x0 + 2)
+        out.append(L(f'Railing: {nice(p.fence)}, open at the front step', (rx + 0.5, ry + 0.5, rz), side='left'))
     if x.cellar and not top:                          # behind the dirt at the site's front edge
         out.append(L(line(b, 'cellar', 'under the house'), (mid, x.cellar_floor + 1.5, 0), side='right'))
     if b.sunk and not top:                            # aim above the grass, where the leader shows
@@ -183,7 +186,8 @@ def _labels(b, view):
     uz = x.storey_box(1).z0                           # the upper storey's front wall
     if x.storeys > 1 and not top:
         up = x.storey_base(1)
-        out.append(L(line(b, 'storeys', f'each {x.height} tall, a floor between'),
+        each = f'{x.height} tall, {x.upper} upstairs' if x.upper else f'each {x.height} tall'
+        out.append(L(line(b, 'storeys', f'{each}, a floor between'),
                      (x.x1 + 0.5, up + 1.5, uz) if view == 'front' else (x.x0 + 1.5, up + 2.5, uz),
                      side='right' if view == 'front' else 'left'))
     if x.upstairs and x.storeys > 1 and not top:      # the upper storey's walls and the beam under them
@@ -233,6 +237,10 @@ def _labels(b, view):
         out.append(L(line(b, 'wing', '' if low else 'back in line with the box'),
                      (wx, wb.top + 1, (wb.z0 + wb.z1 + 1) / 2) if top else (wx, wb.base + 0.5, wb.z0),
                      side='right'))
+    if b.dormers and b.dormers.cells:                 # the rightmost dormer's window
+        dx, dy, dz = max(b.dormers.cells)
+        out.append(L(line(b, 'dormers', f'windows y = {dy} to {x.top + 1}'),
+                     (dx + 0.5, x.top + 1.5, dz + (0.5 if top else 0)), side='right'))
     if b.tower:                                       # its own storey, then its roof
         tb = b.tower.box
         tx = (tb.x0 + tb.x1 + 1) / 2
@@ -261,7 +269,7 @@ def _labels(b, view):
 def door_fact(b):
     """What Mason worked out about the front door, for its label."""
     x = b.door.at.get('front', (0,))[0]
-    return '2 high' if b.door.wide == 1 else f'2 high, x = {x} and {x + 1}'
+    return f'2 high, x = {x} and {x + 1}' if b.door.wide == 2 else f'2 high, x = {x}' if any(b.door.shift) else '2 high'
 
 
 def weathering(b):
@@ -358,6 +366,9 @@ def section_labels(b):
     if x.upstairs and x.storeys > 1:
         out.append(L(f'Wall upstairs, cut: {nice(x.upstairs)}', (x.x0 + 0.5, x.storey_base(1) + 2.5, 0),
                      side='left'))
+    if x.upper:                                       # the half storey: its knee wall, cut
+        out.append(L(f'Knee wall: {x.upper} high, the room under the roof',
+                     (x.x0 + 0.5, x.storey_base(1) + x.upper / 2, 0), side='left'))
     if b.sunk:
         out.append(L(f'Below the ground: {blocks(b.sunk)} of wall, dirt around it',
                      (x.x1 + 0.5, -0.5, 0), side='right'))
@@ -367,8 +378,9 @@ def section_labels(b):
                      ((x.x0 + x.x1 + 1) / 2 + 1, y + 0.5, 0), side='right'))
     if b.stairs:
         st = b.stairs
-        sx, sy, sz = st.cells[0]
-        out.append(L(line(b, 'stairs', f'{len(st.cells)} up, along the {st.along} wall'),
+        zmid = (x.z0 + x.z1) // 2                      # the lowest stair the cut shows
+        sx, sy, sz = next(c for c in st.cells if c[2] >= zmid)
+        out.append(L(line(b, 'stairs', f'{len(st.cells)} up, {st.way}'),
                      (sx + 0.5, sy + 1, sz + 0.5), side='left'))
     if x.cellar:
         cf = x.cellar_floor
@@ -386,7 +398,7 @@ def section_labels(b):
         out.append(L(f'Plinth: {nice(pl.block)}, {blocks(pl.height)} above the ground',
                      (x.x1 + 0.5, x.base - 0.5, 0), side='right'))
     c = b.chimney
-    if c and c.fire and c.z == (x.z0 + x.z1) // 2:    # the cut goes through it
+    if c and c.fire and not c.inside and c.z == (x.z0 + x.z1) // 2:    # the cut goes through it
         fx, fy, fz = c.fire
         out.append(L(line(b, 'chimney', 'fire in the wall'), (fx + 0.5, fy + 0.5, fz), side='right'))
     return on_edges(out)
@@ -446,10 +458,14 @@ def inside_labels(b):
     x, st = b.box, b.stairs
     bx, by, bz = st.cells[0]
     tx, ty, tz = st.cells[-1]
-    return [L(line(b, 'stairs', f'{len(st.cells)} up, along the {st.along} wall'),
-              (bx + 0.5, by + 1, bz + 0.5), side='left'),
-            L(f'Top stair at y = {ty}: the next step is the floor above', (tx + 0.5, ty + 1, tz + 0.5),
-              side='right')]
+    out = [L(line(b, 'stairs', f'{len(st.cells)} up, {st.way}'), (bx + 0.5, by + 1, bz + 0.5), side='left'),
+           L(f'Top stair at y = {ty}: the next step is the floor above', (tx + 0.5, ty + 1, tz + 0.5),
+             side='right')]
+    if st.turning:                                    # the landing: the one full block in the flight
+        lx, ly, lz = next(c for c in st.cells if not b.world.get(*c).name.endswith('_stairs'))
+        out.append(L(f'Landing: {nice(b.world.get(lx, ly, lz).name)} in the corner, y = {ly}',
+                     (lx + 0.5, ly + 1, lz + 0.5), side='right'))
+    return out
 
 
 def hearth_labels(b):
@@ -469,34 +485,52 @@ def hearth_labels(b):
     return out
 
 
+def chimney_labels(b):
+    """Labels for the cut through an inside chimney, seen from the front."""
+    x, c = b.box, b.chimney
+    out = [L(line(b, 'chimney', f'top at y = {c.top}'), (c.x + 0.5, c.top + 0.5, c.z), side='right')]
+    if b.roof:
+        out.append(L(f'Up through the roof, to 2 above the ridge (y = {b.roof.ridge_y})',
+                     (c.x + 0.5, b.roof.ridge_y + 0.5, c.z), side='right'))
+    for i in range(1, x.storeys):
+        y = x.storey_base(i) - 1
+        out.append(L(f'Through the floor between storeys, y = {y}', (c.x + 0.5, y + 0.5, c.z), side='right'))
+    if c.fire:
+        fx, fy, fz = c.fire
+        out.append(L(f'Hearth: {nice(b.world.get(*c.fire).name)} in its foot, y = {fy}, open above',
+                     (fx + 0.5, fy + 0.5, fz), side='right'))
+    return on_edges(out)
+
+
 def upper_labels(b):
     """Labels for the plan of the floor between storeys: the opening over the stairs."""
     x, st = b.box, b.stairs
     up = x.storey_base(1) - 1
     hx, hy, hz = st.cells[-1]
     lx, ly, lz = st.cells[0]
+    ex, ez = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}[b.world.get(hx, hy, hz).props['facing']]
     return [L(f'Floor between storeys: {nice(x.upper_floor)} at y = {up}',
               (x.x0 + 1.5, up + 1, x.z0 + 1), side='left'),        # on a block edge, clear of the ruler
             L(f'Open over every stair but the lowest ({len(st.cells) - 1} blocks)',
               (hx - 0.5, up + 1, hz + 0.5), side='right'),
             L('Over the lowest stair: floor', (lx + 0.5, up + 1, lz), side='left'),
-            L('Step off the top stair here', (hx + 1.5, up + 1, hz + 0.5), side='right')]
+            L('Step off the top stair here', (hx + 0.5 + ex, up + 1, hz + 0.5 + ez), side='right')]
 
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
 COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
-            ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Beam', 'walls'),
+            ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
             ('Back wall, filled', 'roof'), ('Ground', 'site'), ('Floor:', 'box'), ('Wall, cut', 'box'),
             ('Wall upstairs', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'),
             ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Ladder up', 'storeys'),
             ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
-            ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Hearth', 'chimney'),
-            ('Lintel over the fire', 'chimney'), ('Wall over the fire', 'chimney'),
+            ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),
+            ('Lintel over the fire', 'chimney'), ('Up through the roof', 'chimney'), ('Through the floor', 'chimney'), ('Wall over the fire', 'chimney'),
             ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),
-            ('Shed on the wing', 'roof'), ('Tower roof', 'tower'))
+            ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'))
 
 
 def label_word(b, lb):
@@ -599,7 +633,7 @@ def render_step(path):
                clip={'y': (b.box.storey_base(1) - 1, b.box.storey_base(1) - 1)},
                title=f'{title}: plan of the floor between storeys, cut out on its own', labels=only_new(b, upper_labels(b), new, own=True))
     c = b.chimney
-    if c and c.fire:                                  # the hearth, from inside: the walls in front cut away
+    if c and c.fire and not c.inside:                 # the hearth, from inside: the walls in front cut away
         x = b.box
         clip = {'y': (x.base - 1, x.storey_base(1) - 2), 'z': (x.z0 + 1, x.z1 + 1),   # the room, and the
                 'x': (x.x0 - 1, x.x1 + 1)}                                           # chimney behind it
@@ -608,6 +642,10 @@ def render_step(path):
         render(w, iso('front-right' if c.wall == 'left' else 'front-left'), f'out/mason_{step}_hearth.png',
                style=Style(ao=0.3), clip=clip, labels=only_new(b, hearth_labels(b), new, own=True),
                title=f'{title}: the hearth from inside, a slice by its wall')
+    if c and c.inside:                                # cut through the stack, seen from the front
+        render(w, ortho('front'), f'out/mason_{step}_chimney.png', ruler=True, grid=True,
+               clip={'z': (c.z, None)}, title=f'{title}: cut through the chimney, seen from the front',
+               labels=only_new(b, chimney_labels(b), new, own=True))
     if b.patio or b.balcony or b.box.jetty:           # cut through the door, from the left
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
                clip={'x': ((b.box.x0 + b.box.x1) // 2, None)},

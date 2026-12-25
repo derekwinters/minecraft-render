@@ -3,7 +3,7 @@
     python -m blockrender scenes/greymantle/farmhouse_ranch/cottage_mason.py
 
 writes out/cottage_mason_iso.png, _front.png and _section.png (cut through the
-middle and the left wall: storeys, stairs and cellar), each label quoting the line of cottage.mason
+middle and the left wall: storeys, half storey, stairs, hearth and cellar), each label quoting the line of cottage.mason
 it shows, and out/cottage_mason_compare.png:
 the Python cottage's exterior (exterior_studies.design1 in the spruce finish, the
 approved shell, without its interior and vault) on the left and the Mason cottage
@@ -39,15 +39,16 @@ def labels(b, view):
     wx, wy, wz = max(q for q in b.windows.cells if q[2] == x.z0 and q[1] == x.base + 1)
     left = max(q for q in b.windows.cells if q[0] == x.x0 and q[1] == x.base + 1)   # clear of the patio roof
     px, pz = p.posts[0]
+    dx, dy, dz = max(b.dormers.cells)                 # the right dormer's window
     iso_view = view == 'iso'
     out = [
         L(said(b, 'theme') + '  (door and window blocks)', (x.x1 + 0.5, x.top + 0.5, x.z0), side='right'),
-        L(said(b, 'box'), (x.x1 - 0.5, x.storey_base(1) + 1.5, x.z0), side='right'),
-        L(said(b, 'storeys') + f'  (walls to y = {x.top})', (x.x0, x.storey_base(1) + 1.5, x.z0 + 1.5) if iso_view
-          else (x.x0 + 1.5, x.storey_base(1) + 1.5, x.z0), side='left'),
+        L(said(b, 'box'), (x.x1 - 1.5, x.base + 3.5, x.z0), side='right'),
+        L(said(b, 'storeys') + f'  (walls to y = {x.top})', (x.x0, x.storey_base(1) + 0.5, x.z0 + 1.5) if iso_view
+          else (x.x0 + 1.5, x.storey_base(1) + 0.5, x.z0), side='left'),
         L(said(b, 'walls'), (x.x0, x.base + 0.5, x.z1 - 0.5) if iso_view else (x.x0 + 1.5, x.base + 0.5, x.z0),
           side='left'),
-        L(said(b, 'corners'), (x.x0 + 0.5, x.storey_base(1) - 0.5, x.z0), side='left'),
+        L(said(b, 'corners'), (x.x0 + 0.5, x.base + 3.5, x.z0), side='left'),
         L(said(b, 'raised'), (x.x0, 0.5, x.z0 + 1.5) if iso_view else (x.x0 + 0.5, 0.5, x.z0), side='left'),
         L(said(b, 'patio'), (px + 0.5, x.base + 0.5, pz + 0.5), side='left'),
         L(said(b, 'door'), (fx + 0.5, x.base + 1, fz), side='right'),
@@ -55,6 +56,7 @@ def labels(b, view):
           side='left' if iso_view else 'right'),
         L(said(b, 'roof') + f'  (ridge at y = {r.ridge_y})', (mid, r.ridge_y - 1.5, x.z0 + 1.5), side='left'),
         L(said(b, 'chimney') + f'  (top at y = {c.top})', (c.x + 0.5, c.top + 0.5, c.z), side='right'),
+        L(said(b, 'dormers'), (dx + 0.5, dy + 1.5, dz), side='right'),
     ]
     if not iso_view:                                  # left leaders cross the y ruler: between its numbers
         out = [L(lb.text, (lb.at[0], round(lb.at[1]), lb.at[2]), side=lb.side) if lb.side == 'left' else lb
@@ -63,15 +65,20 @@ def labels(b, view):
 
 
 def section_labels(b, zcut):
-    """The cut through the middle: the storeys, the stairs and the cellar."""
-    x, st = b.box, b.stairs
-    sx, sy, sz = st.cells[len(st.cells) // 2]
+    """The cut through the middle: the storeys, the half storey, the stairs and the cellar."""
+    x = b.box
+    lx, ly, lz = next(c for c in b.stairs.cells if c[2] >= zcut)   # the lowest stair the cut shows
     mid = (x.x0 + x.x1 + 1) / 2
     return [L(said(b, 'cellar') + f'  (floor at y = {x.cellar_floor})', (mid, x.cellar_floor + 1.5, zcut), side='right'),
             L(said(b, 'storeys') + f'  (floor between at y = {x.storey_base(1) - 1})',
               (x.x0 + 1.5, x.storey_base(1) - 0.5, zcut), side='left'),
-            L(said(b, 'stairs') + f'  (along the {st.along} wall)', (sx + 0.5, sy + 0.5, sz), side='right'),
+            L(f'Knee wall: {x.upper} high, y = {x.storey_base(1)} to {x.top}', (x.x1 + 0.5, x.top - 0.5, zcut),
+              side='right'),
+            L(said(b, 'stairs') + f'  ({len(b.stairs.cells)} up, {b.stairs.way})', (lx + 0.5, ly + 1, lz + 0.5),
+              side='left'),
             L(said(b, 'floor'), (x.x0 + 1.5, x.base - 0.5, zcut), side='left'),
+            L(f'Hearth: a fire in the stack\'s foot, y = {b.chimney.fire[1]}', (b.chimney.x + 0.5, x.base + 0.5,
+                                                                              b.chimney.z + 0.5), side='right'),
             L(said(b, 'raised'), (x.x1 + 0.5, 0.5, zcut), side='right')]
 
 

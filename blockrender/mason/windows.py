@@ -8,12 +8,14 @@ marked `upstairs` is for the storeys above the ground one. Windows start
 one block above the floor, keep a block of wall beside every corner, door
 and hearth, and never open onto a stair or hide behind a lower wing's roof.
 """
+import dataclasses
 import re
 from dataclasses import dataclass, field
 
 from ..world import World
 from .geometry import _spread, _walls
 from .reading import OUT, _block, _err, _number, _parts, _phrases
+from .roof import build_roof
 from .wing import build_wing_roof
 
 
@@ -27,10 +29,21 @@ class Windows:
     upstairs: dict = field(default_factory=dict)   # {'per_wall': 1, 'tall': 1}: above the ground storey
     wide: int = 1         # 2: a pair side by side
     cells: list = field(default_factory=list)   # (x, y, z) of each window's lowest blocks, set when built
+    walls: dict = field(default_factory=dict)   # {'front': 2, ...}: a wall's own number, over per_wall
 
     def of(self, storey, what):
         """Storey `storey`'s 'per_wall', 'tall' or 'wide'."""
         return self.upstairs.get(what, getattr(self, what)) if storey else getattr(self, what)
+
+    def count(self, storey, wall):
+        """How many windows go in a wall ('front', 'wing back', ...) on a storey:
+        its own number, else the number per wall, upstairs first when marked
+        so (what upstairs doesn't say is as below); else none."""
+        for said in ([self.upstairs.get('walls', {}), {wall: self.upstairs.get('per_wall')}] if storey else []) + \
+                [self.walls, {wall: self.per_wall}]:
+            if said.get(wall) is not None:
+                return said[wall]
+        return 0
 
 
 # ------------------------------------------------------------------ reading
@@ -47,6 +60,18 @@ def read_windows(src, n, value):
                          "'windows: 2 per wall, 1 per wall upstairs'")
         up = re.fullmatch(r'upstairs:? (.+)|(.+) upstairs|upstairs', p)
         q, into = (up[1] or up[2] or '', upstairs) if up else (p, ground)
+        if re.fullmatch(r'\d+\s+(?:windows?\s+)?(?:per|a|each)\s+side', q):
+            _err(src, n, "for the side walls, write '2 on each side'; for every wall, '2 per wall'")
+        q = re.sub(r'^(?:no|none)(?:\s+windows?)?\s+(?=at |on |in )', '0 ', q)   # 'none at the front': 0
+        each = re.fullmatch(r'(\d+)\s+(?:windows?\s+)?(?:at|on|in)\s+(?:the\s+)?(front|back|left|right|each side|'
+                            r'both sides|sides)(?:\s+(?:walls?|sides?))?', q)
+        for wall in (['left', 'right'] if each and 'side' in each[2] else [each[2]] if each else []):
+            if wall in into.setdefault('walls', {}):
+                _err(src, n, f"'{p}': the {wall} is already given: say each wall once, like "
+                             f"'windows: 2 at the front, 3 at the back, 2 on each side'")
+            into['walls'][wall] = int(each[1])
+        if each:
+            continue
         m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(tall|high|wide|across)', q)
         what, got = (('wide' if m[2] in ('wide', 'across') else 'tall'), int(m[1])) if m else \
             ('per_wall', count(q)) if up else (None, None)
@@ -66,22 +91,24 @@ def read_windows(src, n, value):
         else:
             rest.append(p)
     per_wall, block = _parts(src, n, ', '.join(rest), count, example)
-    if not per_wall:
+    if not per_wall and not ground.get('walls'):
         _err(src, n, "how many on the ground storey? Write it like 'windows: 2 per wall, 1 per wall upstairs'"
              if upstairs else "how many? Write it like 'windows: 2 per wall'")
     return Windows(per_wall, _block(src, n, block), ground.get('tall', 1), upstairs,
-                   ground.get('wide', 1))
+                   ground.get('wide', 1), walls=ground.get('walls', {}))
 
 
 # ------------------------------------------------------------------ building
-def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs, roof, fail):
+def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs, roof, fail, dormers=()):
     """Check the windows fit the storeys, work out what each storey keeps
     clear of (`doors` and `fire`: (x, y, z) of each door's lower half and
-    the hearth's fire), and which of the box's wall is hidden behind a
-    lower wing's roof, then put the windows in (see _windows_in)."""
+    the hearth's fire), which of the box's wall is hidden behind a lower
+    wing's roof, and where a half storey has no wall, then put the windows
+    in (see _windows_in)."""
     if windows.upstairs and box.storeys < 2:
         fail('windows', "there is no upstairs: add 'storeys: 2'")
-    tall = max(windows.of(s, 'tall') for s in range(box.storeys))
+    full = range(box.storeys - bool(box.upper))         # a half storey's windows may reach into a gable
+    tall = max([windows.of(s, 'tall') for s in full])
     if tall >= box.height:                          # a row of wall under each, from the floor
         fail('windows', f'a window {tall} tall needs a storey at least {tall + 1} tall: '
                         f'windows start 1 block above the floor')
@@ -94,7 +121,25 @@ def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs
         scratch, shared, out = World(), box.x1 if wing.right else box.x0, 1 if wing.right else -1
         build_wing_roof(src, roof_line, scratch, box, wing, roof)
         hidden = {(shared, y, z) for (x, y, z), _ in scratch.items() if x == shared + out}
+    if box.upper:                                   # the half storey: its knee wall, and a gable over it
+        hidden = set(hidden) | above_the_walls(box, roof, dormers, wing)
     _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep, hidden)
+
+
+def above_the_walls(box, roof, dormers, wing):
+    """The half storey's wall cells a window can't use: any with no wall
+    over it, so on the knee wall's top row and above it every one but a
+    gable's, filled up under the roof (the wing has none); and all of a
+    wall with dormers (`dormers`: the walls' names), its windows upstairs."""
+    scratch, s = World(), box.storeys - 1
+    if roof:
+        build_roof(scratch, box, dataclasses.replace(roof))
+    high = max([y for (_, y, _), _ in scratch.items()] + [box.top])
+    walls = _walls(box.storey_box(s), [], None) + ([('wing', c, a) for _, c, a in _walls(wing.box, [], None)]
+                                                   if wing else [])
+    return {(x, y, z) for name, cells, _ in walls for x, z in cells for y in range(box.storey_base(s), high + 1)
+            if name in dormers or y >= box.top and (name == 'wing' or
+                                                    getattr(scratch.get(x, y + 1, z), 'name', '') != box.walls_of(s))}
 
 
 def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=()):
@@ -123,6 +168,6 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=()):
             if name not in [n for n, _, _ in walls[s]]:
                 continue
             _, cells, axis = next(wall for wall in walls[s] if wall[0] == name)
-            _spread(w, windows, s, cells, axis, box.storey_base(s) + 1, lambda pane, rows:
+            _spread(w, windows, s, name, cells, axis, box.storey_base(s) + 1, lambda pane, rows:
                     on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in rows for dx, dz in OUT.values()}
                     or {(x, yy, z) for x, z in pane for yy in rows} & set(hidden))

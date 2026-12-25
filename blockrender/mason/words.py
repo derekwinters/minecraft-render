@@ -12,6 +12,7 @@ from .box import read_box, read_storeys
 from .cellar import read_cellar
 from .chimney import read_chimney
 from .doors import read_door
+from .dormers import read_dormers
 from .jetty import read_jetty
 from .patio import read_patio
 from .raised_and_sunk import read_raised, read_sunk
@@ -47,10 +48,11 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'windows': read_windows,
     'trim': read_trim,
     'roof': read_roof,
+    'dormers': read_dormers,
     'tower': read_tower,
     'chimney': read_chimney,
 }
-SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio',
+SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
            'overhang': 'jetty', 'basement': 'cellar', 'turret': 'tower'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
@@ -61,6 +63,11 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('wing roof', 'shed'): "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'",
     ('ridge',): "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
     ('weathering',): "weathering goes on the walls line, like 'walls: stone bricks, weathered'",
+    ('knee wall', 'half storey', 'half story'):
+        "a half storey's height goes on the box line, like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'",
+    ('post', 'railing', 'rail', 'porch roof', 'patio roof'):
+        "the patio's roof, posts and railing go on the patio line, like "
+        "'patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed'",
     ('lintel', 'sill'): "lintels and sills are the trim: write it like 'trim: deepslate bricks'",
 }.items() for word in words}
 

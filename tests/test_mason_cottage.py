@@ -27,8 +27,11 @@ class MasonCottage(unittest.TestCase):
         x, p = self.b.box, self.b.patio
         self.assertEqual((x.x0, x.x1, x.z0, x.z1), S.D1_BODY)
         self.assertEqual((x.x0, x.x1, p.z0, x.z0 - 1), S.D1_PORCH)
-        self.assertTrue(p.roofed)
-        self.assertEqual(p.roof_y[0], S.D1_PORCH_EAVE)
+        self.assertTrue(p.roofed and p.railed)
+        self.assertEqual((p.roof_block, p.fence), (S.D1_M['porch_roof'], S.D1_M['porch_post']))
+        self.assertEqual([x for x, _ in p.posts], [4, 7, 9, 11])     # the Python posts: 4, 6, 9, 11 (its steps are 2 wide)
+        self.assertEqual(sorted({x for x, _, z in p.rails if z == p.z0}), [4, 5, 6, 7, 9, 10, 11])
+        self.assertEqual(p.roof_y, (S.D1_PORCH_EAVE, S.D1_GIRT_Y))   # against the floor of the half storey
 
     def test_the_height_and_roof(self):
         x, r = self.b.box, self.b.roof
@@ -40,12 +43,35 @@ class MasonCottage(unittest.TestCase):
     def test_the_parts(self):
         b = self.b
         self.assertEqual(set(b.door.at), {'front', 'back'})
-        self.assertTrue(b.chimney.back and b.chimney.right)
-        self.assertTrue(b.box.cellar and b.stairs.cells)
+        self.assertTrue(b.chimney.back and b.chimney.right and b.chimney.inside and b.chimney.hearth)
+        self.assertEqual((b.chimney.x, b.chimney.z), S.D1_CHIMNEY)       # the Python stack, through the back slope
+        self.assertEqual(b.world.get(*S.D1_CHIMNEY[:1], S.F, S.D1_CHIMNEY[1]).name, 'campfire')
+        self.assertTrue(b.box.cellar and b.stairs.turning and not b.ladder)   # a straight flight would block the back door
+        self.assertEqual(b.stairs.way, 'turning in the back left corner')
         self.assertEqual(b.theme, 'greymantle')
         self.assertFalse(b.box.weathered)
         self.assertEqual((b.box.walls, b.door.block, b.windows.block), ('spruce_planks', 'dark_oak_door', 'glass_pane'))
 
+
+    def test_the_half_storey(self):
+        x = self.b.box
+        self.assertEqual((x.storey_base(1) - 1, x.top), (S.D1_GIRT_Y, S.D1_WALL_TOP))   # floor at the girt, knee wall to 7
+        self.assertEqual((x.height, x.upper), (S.STOREY_TOP - S.F + 1, S.D1_WALL_TOP - S.D1_GIRT_Y))
+
+    def test_the_dormers(self):
+        b, w = self.b, self.b.world
+        self.assertEqual([c[0] for c in b.dormers.cells], [d + 1 for d in S.D1_DORMERS])   # windows at x 5 and 10
+        for x, y, z in b.dormers.cells:
+            self.assertEqual(y, S.D1_DORMER_WIN_Y)                  # y 7..8, as the Python dormers
+            self.assertEqual(w.get(x, S.D1_DORMER_WIN_Y + 1, z).name, 'glass_pane')
+            self.assertEqual(z, S.D1_BODY[2])                       # in the wall's plane; the Python one is a block out
+
+    def test_the_doors_and_windows(self):
+        b, (x0, x1, z0, z1) = self.b, S.D1_BODY
+        self.assertEqual((b.door.at['front'][0], b.door.at['back'][0]), (S.D1_DOOR_X, S.D1_BACK_DOOR_X))
+        self.assertEqual(tuple(sorted(c[0] for c in b.windows.cells if c[2] == z0)), S.D1_WIN_FRONT)
+        self.assertEqual([c[0] for c in b.windows.cells if c[2] == z1], [S.D1_WIN_BACK[-1]])   # x 5: the landing inside
+        self.assertEqual(sorted(c[2] for c in b.windows.cells if c[0] == x0), [8, 9])   # z 10: the landing; 1 in the gable
 
 
 class RefinementAfterGreymantle1(unittest.TestCase):

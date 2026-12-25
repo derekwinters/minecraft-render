@@ -58,9 +58,9 @@ brick box in the middle of a one-chunk plot of grass.
 |---|---|---|
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
-| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. |
+| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
-| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
+| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing on the left, the corner of the box and wing together. Left out (or `at: middle`), the house is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
@@ -69,15 +69,16 @@ brick box in the middle of a one-chunk plot of grass.
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
-| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
-| `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
+| `patio` | `patio: front, 3 deep, oak` | Optional (`deck:`, `porch:` and `veranda:` are `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
-| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. |
+| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
+| `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block. |
-| `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. Left out, the block is the theme's (plain: bricks). |
+| `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. Left out, the block is the theme's (plain: bricks). |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -118,7 +119,8 @@ its grass down to the cellar's floor, as for a sunk box.
 A ladder against the back wall, in the inside back-right corner, climbs
 from the cellar's floor up through a hole in the ground floor. The
 ladder up to the next storey (or the stairs) starts in the back-left
-corner, so the two never meet.
+corner, so the two never meet; turning stairs that would reach the
+back-right corner go to another.
 
 ### How storeys are built
 
@@ -134,6 +136,24 @@ grows with it.
 A ladder, against the back wall in the inside back-left corner, climbs
 from the ground floor through a hole in each floor above. It comes with
 `storeys:`; there is no line for it. `stairs:` replaces it.
+
+### How a half storey is built
+
+`box: 7 wide, 5 deep, 4 tall, 2 tall upstairs` with `storeys: 2` builds
+the ground storey 4 high and the storey above 2 high: a knee wall, with
+the room under the roof. It is the storey's own height and nothing more,
+so the floor between, the beam, the corner posts, the ladder or stairs
+and the roof are built as for any second storey; the roof just starts
+lower (on the step 38 house, the walls' top is y = 7, not y = 9). A half
+storey is the top one (`storeys: 2`), lower than the ground storey.
+
+Its windows follow one rule: a window upstairs needs wall over it. Under
+the eaves, the knee wall's top row has the roof over it, so the front
+and back walls of a gable roof get none (dormers are for those, see
+[How dormers are built](#how-dormers-are-built)); in the gable ends the wall goes on up, so a window there may
+even reach above the knee wall, as far as the gable has wall over it. A
+hip roof has no gable ends, so only a knee wall of 3 or more gets
+windows (in its lower rows).
 
 ### How walls upstairs are built
 
@@ -199,6 +219,20 @@ the front. If neither is long enough, Mason says so. The floor above is
 open over every stair but the lowest, so there is headroom all the way
 up. With more storeys, each flight sits right above the last.
 
+`turning` bends the same flight round an inside corner of the room: it
+is as many blocks long (one per block of storey height, then the floor
+above), but the middle one sits in the corner as a landing, a full block
+of the stairs' wood, where the flight turns. Half the stairs (rounded
+down) come before the landing, the rest after it: `4 tall` is two stairs
+up one wall, the landing, one stair along the next wall, then the floor
+above. Mason picks the corner: the first of back left, back right, front
+left and front right where the flight fits, in each corner first up the
+side wall and turning onto the back (or front) wall, then the other way
+round. Every flight, straight or turning, keeps clear of the block just
+inside each door and in front of a hearth, and its stairs keep off the
+top of the cellar's ladder; if no corner is left, Mason says what is in
+the way, or how long the two walls must be.
+
 ### How a patio is built
 
 The deck is as wide as the box and level with the floor: on the ground
@@ -215,11 +249,27 @@ go up to it.
 then a slab in turn, climbing one block for every two towards the house,
 like a shed roof turned to face the front. Its top row sits against the
 front wall: on a one-storey house it is the main roof's front eave row,
-so the two roofs meet; on a taller house it is just under the upper
-windows. Its front edge stands on a fence post of the same wood at each
-outer corner, from the deck up. If the edge would come less than 2
+so the two roofs meet; over a half storey it is at the half storey's
+floor (its knee wall has no windows to keep clear of); on a taller house
+it is just under the upper windows. `roofed with dark oak` builds it of
+that block's stairs and slabs instead (the block must have both, as for
+a roof). A theme gives no block of its own for it: the deck's block
+comes from the theme's `patio:` line, and the roof is that wood unless
+the house's line says `roofed with`. Its front edge stands on a fence post of the same wood at each
+outer corner, from the deck up. `4 posts` adds two more, one either side of
+the front steps (the posts round a doorway); a step too near a corner
+for them is an error. If the edge would come less than 2
 blocks above the deck (a patio too deep for the house), Mason says so.
 A roofed patio can't have a balcony over it.
+
+### How a patio railing is built
+
+`railed` puts a fence one block up from the deck along its front edge
+and down both sides to the wall, open over the front steps (or, with no
+steps, in front of the front door). The posts of a roofed patio and the
+railing are one fence: of the deck's wood (oak for a deck that is not a
+wood), or `railed with oak` (`railed with oak fence` is the same). A
+patio can be railed without a roof.
 
 ### How a balcony is built
 
@@ -240,6 +290,15 @@ a patio, `on posts` puts the same two posts on the deck.
 The door stands on the floor in the middle of the front wall (left of
 the middle when the wall's length is even), two blocks high. On a raised
 box it opens onto the top of the front step.
+
+A door moved off the middle (`door: front, 1 right of the middle`) is
+built just as one in the middle, that many blocks along: everything
+that follows a door follows it (its step, its lintel, windows clear of
+it and the block either side, stairs clear of the block inside it, and
+a balcony's door above the front door). "Right" and "left" are as seen
+from the front, on the back wall too, so `doors: front and back, 1 right
+of the middle` puts both doors in line. A door moved onto or past a
+corner is an error.
 
 A pair (`2 wide`) takes the two blocks nearest the middle of its wall:
 centred on a wall of even length, and on an odd one (a 7-wide box) the
@@ -269,6 +328,13 @@ side of each, so a 4-block wall gets one pair in its middle, not two
 touching; a pair never straddles a door. On a 7-wide box the front wall
 beside a door has no room for a pair, so it gets none; a 9-wide box has
 a pair either side.
+
+A wall's own number (`3 at the back`) is spread along it by the same
+rule; any wall the line doesn't name gets the `per wall` number, and
+with none, no windows (`windows: 2 at the front` is the front only; a
+wing's walls are named only by `per wall`). An own number marked
+`upstairs` (`1 at the front upstairs`) is for the storeys above; what
+upstairs doesn't say is as below.
 
 Windows marked `upstairs` (`1 per wall upstairs`, `1 tall upstairs`, `1 wide upstairs`)
 change only the storeys above the ground one; what the line doesn't mark
@@ -402,6 +468,33 @@ walls as in the box's (the wall the box and wing share gets none), and
 `doors: front, wing front` puts a door in the wing's front wall too. A
 chimney cannot go on the wing's side.
 
+### How dormers are built
+
+A dormer is 3 blocks wide: a cheek of the walls upstairs' block either
+side and a window between them. Its face stands in the plane of the wall
+below it, so the knee wall goes on up into it, and the window runs from
+one block above the floor (like every window) to one row above the knee
+wall: on a 2-tall knee wall, 2 tall. The main roof's eave is cut away in
+front of it. Its roof is a little gable of the roof's block running back
+from one block in front of the face: a stair on each cheek, a slab on
+the ridge over the window, a gable block of the walls over the window.
+It runs back until the main roof over its middle is as high as its
+ridge, and the main roof is cleared under it as far as that.
+
+The dormers on a slope are spread along its wall from corner to corner:
+the wall is shared out equally, one share each, and a dormer goes in the
+middle of each share; when it can't be centred, it moves to the nearer
+end of the wall, so the dormers sit evenly about the middle (a single
+one on an even wall goes left of the middle, as a door does). The
+farmhouse cottage's 8-wide wall gets its two at x = 4 to 6 and 9 to 11,
+the cheeks on the corner posts, as the Python cottage's. A wall needs a
+block of roof between two dormers: an 8-wide wall has room for 2, an
+11-wide one for 3; Mason says so when the line asks for more.
+
+A wall with dormers gets no windows of its own upstairs. Dormers need a
+half storey and a gable roof, on a slope that falls to their wall (not
+a gable end); a chimney against that wall's middle is in their way.
+
 ### How a tower is built
 
 A tower is a square of the box in one corner: its two outer walls are the
@@ -433,6 +526,20 @@ end: the column touches the corner post from the side. It stands on the grass (b
 raised box's plinth, not on it) and rises to 2 blocks above the ridge, or
 2 above the walls when there is no roof, replacing the roof's overhang
 where it passes through.
+
+### How an inside chimney is built
+
+`chimney: inside, back right` stands a one-block stack in the room, a
+block in from the back wall and a block in from the right wall (so the
+corner itself stays free for the cellar's ladder or the stairs, and the
+walls keep their windows). It rises from the floor through every floor
+between storeys and through the roof, to 2 blocks above the ridge, the
+roof's block taken out only where it passes. `with a hearth` puts a
+campfire in its lowest block, open above it (the fireplace's mouth),
+the stack going on from the block above that. Stairs keep off the stack
+and, with a hearth, every block beside it. An inside chimney stands at a
+corner so far; it needs a box at least 5 wide and 5 deep, can't come up
+through a dormer, and can't share a corner with a tower.
 
 ### How a hearth is built
 
@@ -540,35 +647,47 @@ The first real greymantle module written in Mason is the farmhouse
 cottage, `scenes/greymantle/farmhouse_ranch/cottage.mason`, beside the
 Python cottage (`cottage_kit.py`, unchanged). It keeps the cottage's form
 with the words Mason already has: the 8 x 6 footprint at the same place
-on its 16 x 16 plot, walls up to y = 7 on a one-block mud brick plinth,
-a 45 degree dark oak gable with its ridge side to side at y = 10, a full
-width porch 2 deep with a lean-to roof, front and back doors, windows on
-every wall, a brick chimney at the back right, stairs inside and a
-cellar. It is in the greymantle theme and names its own blocks where the
+on its 16 x 16 plot, a 4-row ground storey and a 2-row knee wall up to
+y = 7 on a one-block mud brick plinth, a 45 degree dark oak gable with
+its ridge side to side at y = 10, two dormers on the front slope, a full
+width porch 2 deep with a dark oak lean-to roof on four oak posts and an oak railing, front and back doors at x = 8
+(one right of the middle), 2-tall windows (two at the front at x = 5 and
+10, two in each side, one in each gable), a brick stack inside at the back
+right, up through the back slope, with a hearth in its foot, turning spruce stairs to the half storey and a cellar. It is in the greymantle theme and names its own blocks where the
 spruce cottage differs (and turns off the theme's weathering and steep
 roof with `not`, and its foot with `no foot`). `python -m blockrender
 scenes/greymantle/farmhouse_ranch/cottage_mason.py` renders it, with
 `out/cottage_mason_compare.png` beside the Python cottage.
+
+Done since the first version, each now in `cottage.mason`:
+
+| Was missing | Now |
+|---|---|
+| A half storey: a short knee wall upstairs (2 rows) under the roof, so the ground storey keeps 4 rows | `box: 8 wide, 6 deep, 4 tall, 2 tall upstairs` (step 38) |
+| Dormers: two small gabled windows standing out of the front slope | `dormers: 2 at the front` (step 39): the same x and window rows; Mason's faces stand in the wall's plane, the Python's one block out on the porch roof |
+| A door off the middle of its wall (the cottage's is one block right) | `doors: front and back, 1 right of the middle` (step 40) |
+| A different number of windows on each wall | `1 on each side upstairs` (step 41) puts one window in the middle of each gable; the rest is `2 per wall`. The Python back wall has 3, with one beside the back door; Mason keeps a block clear beside a door, so 2 fit. |
+| Stairs, not a ladder: with 4-row storeys a straight flight along the back wall would cover the back door | `stairs: spruce, turning` (step 42): up the left wall, a landing in the back left corner, along the back wall. The landing closes the left wall's back window (z = 10) and the back wall's left one (x = 5): Mason keeps a window off a stair inside it |
+| A porch roof of its own block, on four posts, with a railing; its roof meeting the wall at the girt (eave y = 4) | `porch: front, 2 deep, birch, roofed with dark oak, 4 posts, railed with oak` (step 43): oak fence posts at x = 4, 7, 9 and 11 (the Python's at 4, 6, 9 and 11, round its 2-wide steps) and an oak railing open at the step |
+| A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` (step 44): the stack at the Python's x = 9, z = 9, a fire in its foot; its top at y = 12, the Python's (with its cap) at 13 |
 
 What the Python cottage has that Mason can't say yet, each with a
 wording it could take:
 
 | Missing | Suggested Mason |
 |---|---|
-| A half storey: a short knee wall upstairs (2 rows) under the roof, so the ground storey keeps 4 rows | `box: 8 wide, 6 deep, 4 tall, 2 tall upstairs` |
-| Dormers: two small gabled windows standing out of the front slope | `dormers: 2 at the front` |
-| A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` |
-| A door off the middle of its wall (the cottage's is one block right) | `door: front, 1 right of the middle` |
-| A different number of windows on each wall (2 front, 3 back, 2 a side on both floors) | `windows: 2 at the front, 3 at the back, 2 on each side` |
+| A window beside a door (the Python back wall's x = 7) | `windows: ..., next to the doors` |
+| A window beside a stair or landing (the Python stair passes its back windows) | `windows: ..., over the stairs` |
 | Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce battens every 2` |
 | A band (girt) round the walls at the upper floor | `walls: spruce, stripped spruce band at the upper floor` |
-| A porch roof of another block, on four posts, with railings and steps | `patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed` |
+| Steps two wide at the porch (the Python porch's x = 7 and 8, for a door at 8) | `porch: ..., 2 wide steps` |
+| A porch roof running one block past each side of the deck | `porch: ..., roofed with dark oak, past the sides` |
 | Window shutters | `windows: 2 per wall, oak shutters` |
 | Sills under the windows without lintels | `trim: oak slabs, sills only` |
-| A cap on the chimney (trapdoors round a lit campfire) | `chimney: back right, bricks, capped` |
+| A cap on the chimney (trapdoors round a lit campfire), and a brick breast in front of the hearth | `chimney: inside, back right, bricks, with a hearth, capped` |
 | A cellar under the whole plot, in its own stone, down a stair rather than a ladder | `cellar: 4 tall, under the whole plot, deepslate bricks, stairs down` |
 | The yard: a path to the steps, a picket fence, flower beds and bushes | `yard: path to the front, picket fence, flowers` |
-| The rooms: kitchen, hearth, table, beds, storage chests | later: a `room:` word, one line per room |
+| The rooms: kitchen, table, beds, storage chests | later: a `room:` word, one line per room |
 
 ## Seeing a file
 
@@ -633,6 +752,7 @@ its error messages) and how it is built (where its blocks go).
 | `windows.py` | `windows:`: how many fit in each wall, and what they keep clear of. |
 | `trim.py` | `trim:`: lintels and sills. |
 | `roof.py` | `roof:`: every style by one rule. |
+| `dormers.py` | `dormers:`: spreading the dormers along a slope's wall, and building each. |
 | `tower.py` | `tower:`: the corner tower. |
 | `chimney.py` | `chimney:`: the column and the hearth. |
 
@@ -1830,3 +1950,326 @@ The cottage's four corner posts now run down to the plinth (the band of
 spruce "foot" had covered their lowest block), as the Python cottage's
 posts do; no other file changes.
 
+### Step 38: a half storey
+
+Added a height marked `upstairs` to the box line, with no new word:
+`box: 7 wide, 5 deep, 4 tall, 2 tall upstairs` on the step 21 house. The
+upper storey's spruce walls are 2 high (y = 6 to 7), the gable roof
+starts there with its ridge at y = 10, and the four windows upstairs are
+in the two gable ends, with spruce over each; the front and back knee
+walls have none, as the eaves are over them.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `box: ..., 4 tall, 2 tall upstairs` | yes | The same `upstairs` mark as the walls, floor and windows lines, on the line that says how tall. |
+| `storeys: 1.5` | no | A half storey's height is not half; it says nothing of how tall the knee wall is. |
+| `knee wall: 2 tall` | no | A new word for a height the box line already holds. |
+| `storeys: 2, the top one 2 tall` | no | A height on the count's line, and longer. |
+
+| Choice | Why |
+|---|---|
+| `storeys: 2` still said | One fact per line: the box line says how tall, the storeys line how many. |
+| the top storey only, and lower than the ground one | Under the roof is what makes it a half storey; a third storey would put one between. |
+| a window upstairs needs wall over it | One rule gives windows in the gable ends only, keeps them from opening under the eaves, and lets a tall one reach into a gable. |
+| the roof fills its gable round a window | So a window reaching above the knee wall keeps its glass; no earlier file had anything there. |
+| not with a tower so far | The tower's storeys would be knee walls too; it can come when a house needs it. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 38
+
+Reread all forty files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `storeys: 1.5` (or `1 and a half`): "storeys should be how many storeys" | "for a half storey, write 'storeys: 2' and say how tall it is on the box line, like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'" | How most people first write a half storey; the message leads to the one way. |
+| a `knee wall:` or `half storey:` line: "unknown word" | "a half storey's height goes on the box line, like ..." | As `ridge:` and `hearth:` lines already point to their line. |
+| `box: ..., 2 tall knee wall`: "not a size" | "say how tall the half storey's walls are, like '... 2 tall upstairs'" | Names the part the reader meant. |
+
+### Step 39: dormers
+
+Added a word: `dormers: 2 at the front` on the step 38 house. Two
+dormers stand on the front slope at x = 4 to 6 and 8 to 10, their
+windows (y = 7 to 8) right over the ground storey's, each under a little
+oak gable whose ridge slab is at y = 10, as high as the main ridge.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `dormers: 2 at the front` | yes | A count and a place, as a reader says it; `at the front` as the jetty line says it. |
+| `roof: gable, oak, 2 dormers at the front` | no | Dormers are a part with a window in it, not how the roof is; and the roof line is already the longest. |
+| `windows: ..., 2 dormers at the front` | no | The windows line says how many in each wall; dormers stand on the roof. |
+| `dormers: 2 at the front, 1 at the back` | yes | Each slope says its own count; one line for all the dormers. |
+
+| Choice | Why |
+|---|---|
+| no block on the line | A dormer is made of the house's blocks: the roof's, the walls upstairs' and the windows'. A block would need saying which part it is. |
+| 3 wide, and the window as tall as the knee wall plus one | The size follows the house, so the line is just a count; it is the Python cottage's dormer. |
+| the face in the wall's plane | It stands on the knee wall and needs nothing under it; the Python cottage's stands one block forward, on its porch roof. |
+| spread in equal shares, ties to the wall's ends | The windows' rule, but symmetric about the middle; it puts the cottage's two where the Python cottage has them. |
+| too many: an error, not fewer | A count on a line of its own should be built as said, or Mason says how many fit. |
+| gable roofs only so far | A hip roof's sloping ends meet a dormer by a corner; it can come when a house needs it. |
+| the dormer windows have no trim | Trim is put in before the roof; less decor. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 39
+
+Reread all forty-one files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `dormers: 2 at the front and back`: "how many, and on which slope?" | "say how many at the back too, like 'dormers: 2 at the front, 2 at the back'" | `and` is a comma, so `back` stands alone; the message shows the way to give both. |
+| `dormers: 2 at the front, 2 tall`: "'2 tall' is extra" | "a dormer is 3 wide and its window as tall as the knee wall and one row more: leave out '2 tall'" | Says why there is no size to give. |
+
+### Step 40: a door off the middle
+
+Added a distance to the door line, with no new word: `door: front, oak,
+1 right of the middle` on the step 39 house. The door moves to x = 8 with
+its step; the front window left of it moves to x = 6, clear of the door
+and the block beside it, and the one right of it has no room.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `1 right of the middle` | yes | Says where from and how far, as a reader would point it out; `of the middle` may be left out. |
+| `at x 8` | no | Mason's lines say where things are against the house, never in coordinates. |
+| `off-centre` | no | Doesn't say which way or how far. |
+| `door: front 1 right, back` (a distance for one place) | no | A part that belongs to one place on a line of several needs a rule of its own; the distance is for every door on the line, as `2 wide` is. |
+
+| Choice | Why |
+|---|---|
+| left and right as seen from the front, on the back wall too | So a front and back door with the same distance line up, as the farmhouse cottage's do. |
+| front and back along a side wall | The only way a side wall runs; a left or right there is an error that says so. |
+| the balcony's door follows the front door | It stands over the front door; in the middle, it would be over a wall. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 40
+
+Reread all forty-two files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `door: front, 1 right of centre`: "there is no door of '1 right of centre'" | the same as `1 right of the middle` (`center` too) | The word many readers use for the middle. |
+| `door: front, off centre`: "there is no door of 'off centre'" | "say which way and how far from the middle, like 'door: front, 1 right of the middle'" | The first thing a reader tries leads to the one way to say it. |
+
+### Step 41: windows wall by wall
+
+Added a number for one wall to the windows line, with no new word:
+`windows: 1 at the front, 3 at the back, 2 on each side, glass panes` on
+the step 40 house. The back wall gets three windows (x = 5, 7 and 9); the
+front keeps its one beside the door and the sides their two.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `3 at the back`, `2 on each side` | yes | A count and a place, as the dormers line says them; `per wall` stays the number for every other wall. |
+| `windows: front 1, back 3, sides 2` | no | Reads as a table, not as said aloud. |
+| a `back windows:` line | no | A word with a space, and the windows written on several lines. |
+
+| Choice | Why |
+|---|---|
+| a wall the line doesn't name: the `per wall` number, else none | `windows: 2 at the front` means the front only, as said; `1 per wall, 3 at the back` changes one wall. |
+| an own number, a `per wall` number and sizes each may be marked `upstairs` | The one upstairs rule: what isn't marked is for every storey. |
+| still as many as fit | A wall's own number is spread and fitted as every window is; `3 at the back` on the farmhouse cottage would get 2, as its back door leaves room for only two. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 41
+
+Reread all forty-three files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `windows: 2 per wall, 0 at the front` worked, but `none at the front` (or `no windows on the left`): "there is no block called ..." | the same as `0 at the front` | How a reader says a blank wall. |
+| `windows: 2 per side`: "there is no block called '2 per side'" | "for the side walls, write '2 on each side'; for every wall, '2 per wall'" | `per side` could mean either; the message gives both. |
+
+### Greymantle 2: the cottage with the new words
+
+`cottage.mason` now uses steps 38 to 41: `box: 8 wide, 6 deep, 4 tall, 2
+tall upstairs` (the Python cottage's 4 rows and 2-row knee wall, in place
+of two 3-row storeys), `dormers: 2 at the front` (x = 4 to 6 and 9 to 11,
+windows y = 7 to 8, as the Python dormers), `doors: front and back, 1
+right of the middle` (both at x = 8) and `windows: 2 per wall, 1 on each
+side upstairs, 2 tall` (2-tall windows at the Python front's x = 5 and
+10, and one in the middle of each gable). The front, the windows and the
+dormers now match the Python cottage's numbers, which
+`tests/test_mason_cottage.py` checks.
+
+| Choice | Why |
+|---|---|
+| a ladder, not `stairs: spruce` | A 4-row storey needs a 5-block flight; along the back wall it covers the back door, and the side walls are 4 blocks inside. Mason says so; stairs that turn are on the missing list. |
+| `2 per wall, 1 on each side upstairs`, not a number for every wall | It builds the same windows as `2 at the front, 2 at the back, 2 on each side` in fewer words; the gable rule leaves the front and back knee walls blank. |
+| the porch roof one row higher than the Python one | Mason's lean-to tops out just under the upper storey's windows, which on a half storey is the knee wall's lowest row (eave y = 5); the Python porch roof meets the girt (y = 4). On the missing list. |
+
+Blocks that changed on purpose: only the cottage's. Every other file
+builds the same blocks.
+
+### Refinement after greymantle 2
+
+Reread `cottage.mason` as a reader on a phone would. Nothing needed
+refining: each new line says one fact in the words of its step, and the
+notes say where the Python cottage differs (the ladder, the back's third
+window). Every file builds the same blocks as after greymantle 2.
+
+### Step 42: stairs that turn
+
+Added a mark to the stairs line, with no new word: `stairs: oak,
+turning` on the step 41 house. Two oak stairs climb the left wall from
+the front (z = 6 and 7), an oak plank landing fills the back left corner
+(y = 3), and one stair along the back wall reaches the floor above at
+x = 7, open over every block but the lowest.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `turning` | yes | Says what the reader sees, as a mark on the line it changes, like `steep` on a roof. |
+| `L-shaped`, `with a landing` | same as `turning` | Other ways a reader says it. |
+| `stairs: spruce, along the left wall, turning` | no | Naming the walls is a second fact for one choice; Mason picks the corner, as it picks the wall for a straight flight. |
+| a `landing:` line | no | The landing is part of the flight, not a part of its own. |
+
+| Choice | Why |
+|---|---|
+| the same length as a straight flight, bent in the middle | One block up per block along, as every Mason stair; the landing is one of those blocks, so `4 tall` still takes 5 blocks. |
+| half the stairs before the landing, rounded down | Two legs as even as they can be; on a 4-tall storey both walls need 3 blocks. |
+| corners tried back left first, side wall first | Where the ladder and the straight flight already go, so a flight only moves when something is in the way. |
+| the landing a full block of the stairs' wood | A flat place to turn on, as the roof's full blocks are its stairs' wood. |
+| the top of the cellar's ladder kept clear | A turning flight reaches into a back corner, where the cellar's ladder comes up; no earlier file had them meet. |
+| `turning` only when said | A file says what it gets: a straight flight that doesn't fit is an error, not a quiet turn. |
+
+Every earlier file still compiles to exactly the same blocks. The plan
+of the floor between storeys now points "Step off the top stair here" at
+the block the top stair faces (for a straight flight up the left wall it
+had pointed to the right of it).
+
+### Refinement after step 42
+
+Reread all forty-four files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a straight flight with no room, or blocking a door: "there is no room for stairs: ..." | the same, then "add 'turning' to bend them round a corner, like 'stairs: oak, turning'", when a turning flight would fit | The way out of the error, in the reader's words. |
+| `stairs: oak, turning, back left` (or `in the back left corner`): "there is no block called ..." | "Mason picks where the stairs go, keeping them clear of the doors: leave out 'back left'" | Says why there is no place to give. |
+| `stairs: spiral, oak`: "there is no block called 'spiral, oak'" | "Mason's stairs are straight, or turn once at a landing: write it like 'stairs: oak, turning'" | The nearest thing Mason has. |
+
+### Greymantle 3: the cottage climbs stairs
+
+`cottage.mason` now has `stairs: spruce, turning` in place of its
+ladder, as the Python cottage has stairs ("real stairs, no ladders"):
+two spruce stairs up the left wall, a spruce landing in the back left
+corner, one stair along the back wall to the half storey. The back door
+and the cellar's ladder (in the back right corner) stay clear.
+
+| Choice | Why |
+|---|---|
+| turning stairs, though two windows close | The landing stands inside the left wall's back window and the back wall's left one; Mason keeps a window off a stair. Stairs were the owner's rule for the cottage; the windows are on the missing list. |
+
+Blocks that changed on purpose: only the cottage's.
+
+### Step 43: a porch roof of its own, on posts, with a railing
+
+Added three parts to the patio line, with no new word: `patio: front, 2
+deep, birch, roofed with dark oak, 4 posts, railed` on the step 42
+house. The dark oak lean-to meets the wall at the half storey's floor
+(y = 5) and comes down to y = 4 over the posts; birch fence posts stand
+at the corners (x = 4 and 10) and either side of the step (x = 7 and 9),
+and a birch railing runs round the deck, open at x = 8 over the step.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `roofed with dark oak` | yes | The block goes with the mark it is for, as a reader says it. |
+| a `porch roof:` line | no | A new word for a part of the patio; the patio line already says it is roofed. |
+| `4 posts` | yes | A count, as dormers and windows say it; 2 (the corners) when left out. |
+| `posts at 4, 6, 9 and 11` | no | Coordinates; Mason places parts by the house. |
+| `railed`, `railed with oak` | yes | A mark, and its block the same way as the roof's. |
+| `with a railing, oak fence` | no | Two parts for one fact. |
+
+| Choice | Why |
+|---|---|
+| the roof's block from the line, else the deck's wood; no theme line for it | A theme line says one block for its part; the theme's deck block flows into the roof, as before, so every earlier file builds the same. |
+| posts and railing one fence | The railing joins the posts: two fence blocks would meet as two woods. |
+| 2 or 4 posts | 4 is the posts round a doorway, the Python porch's; any other count needs a rule for spacing. |
+| the railing's gap over the front steps | You walk up the steps through it; with no steps, it is in front of the door. |
+| over a half storey, the roof meets the floor | The knee wall has no front windows to clear, so the porch roof comes down a row, as the Python porch's meets its girt. Only the farmhouse cottage had a roofed patio on a half storey. |
+
+Blocks that changed on purpose: the farmhouse cottage's porch roof, one
+row lower (y = 4 to 5). Every other file builds the same blocks.
+
+### Refinement after step 43
+
+Reread all forty-five files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `porch: 2 deep, roofed`: "unknown word 'porch'" | the same as `patio:` (`veranda:` too) | The word most readers use for a roofed deck at the door. |
+| a `posts:`, `railing:` or `porch roof:` line: "unknown word" | "the patio's roof, posts and railing go on the patio line, like ..." | As `hearth:` points to the chimney line. |
+| `patio: oak, railing` or `a roof`: "there is no block called ..." | "for a fence round the deck, write 'railed' ..." / "for a roof over the deck, write 'roofed' ..." | The words a reader tries first lead to the marks. |
+
+### Greymantle 4: the cottage's porch
+
+`cottage.mason`'s porch is now `porch: front, 2 deep, birch, roofed with
+dark oak, 4 posts, railed with oak`: the Python porch's dark oak roof,
+its eave at y = 4 and top row at the girt (y = 5), oak fence posts at
+the corners and round the step, and an oak railing round the deck, open
+at the step. Its posts beside the step stand at x = 7 and 9, not the
+Python's 6 and 9: Mason's step is as wide as the door. Blocks that
+changed on purpose: only the cottage's.
+
+### Step 44: a chimney inside, through the roof
+
+Added a place to the chimney line, with no new word: `chimney: inside,
+back right, bricks, with a hearth` on the step 43 house, a block deeper
+(`6 deep`) so the stack comes up behind the dormers. The brick stack
+stands at x = 8, z = 8, a block in from the back and right walls; a
+campfire burns in its foot (y = 1) under an open block, and it rises
+through the half storey's floor (y = 5) and the roof to y = 12.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `inside, back right` | yes | Where it stands, as a reader says it; the same corner words as an outside chimney. |
+| `chimney: back right, inside the house` | same | `inside the house`, `indoors` read the same. |
+| `chimney: back right, through the roof` | no | Every chimney goes past the roof; it says nothing of where it stands. |
+| a `stack:` line | no | A second word for a chimney. |
+
+| Choice | Why |
+|---|---|
+| a block in from both walls | The Python cottage's stack (x = 9, z = 9); the corner stays free for a ladder or stairs, and no wall loses a window. |
+| corners only so far | One rule for where it stands; against a wall's middle inside can come when a house needs it. |
+| the fire in its foot, open above | The simplest hearth a free-standing stack can have; no breast or mantel (less decor). |
+| stairs off every block round a hearth | A free-standing fire has no one front. |
+| through a dormer: an error | The dormer clears the main roof where it stands; a stack in it would split it. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 44
+
+Reread all forty-six files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `chimney: inside, bricks`: "where? Write a wall ... or a corner" | "which corner? An inside chimney stands at one, like 'chimney: inside, back right'" | An inside chimney can't take a wall, so the message offers only what works. |
+| `chimney: back right, with a hearth`: "a hearth is in the middle of a wall" | the same, then "or put the chimney inside, like 'chimney: inside, back right, with a hearth'" | A hearth at a corner is what an inside chimney gives. (Made with step 44.) |
+| `chimney: back right, inside the house`: "there is no block called 'the house'" (a mark read by its shortest name) | the same as `inside` | A mark is now read by its longest name that fits, on every line. |
+| a check that an inside stack isn't just inside a door | taken out | The stack is two blocks from every wall, so it never can be. |
+
+### Greymantle 5: the cottage's chimney inside, and a reread
+
+`cottage.mason` now says `chimney: inside, back right, bricks, with a
+hearth`: the brick stack stands at the Python cottage's (9, 9), a block
+in from the back and right walls, just behind the right dormer, with a
+fire in its foot, rising through the half storey and the back slope to
+y = 12. The turning stairs and the cellar's ladder stay clear of it.
+
+Reread the whole file as a reader on a phone would. Two notes had gone
+stale and were reworded: the windows line said "2 fit by its door" (the
+stairs' landing now closes the left wall's back window and the back
+wall's left one), and the stairs line's note became one plain clause.
+Every line still says one fact in the words of its step.
+
+`tests/test_mason_cottage.py` checks the stack against `D1_CHIMNEY`, the
+porch against `D1_PORCH_EAVE`, the posts and the railing, and the
+turning stairs. Blocks that changed on purpose: only the cottage's.

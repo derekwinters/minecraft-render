@@ -76,10 +76,16 @@ def _steps(w, box, x, z, out, count, plinth):
     return cells
 
 
+def front_xs(box, spots, door):
+    """The x of each front step: under the front door, or the middle of the box."""
+    return [x for x, _ in _pair('front', *spots['front'][1:3], door.wide)] if 'front' in spots else \
+        [(box.x0 + box.x1) // 2]
+
+
 def build_front_steps(w, box, spots, door, front, n_front, plinth):
     """The front steps: under the front door, or the middle of the patio.
     Returns where they are."""
     steps = []
-    for x, _ in _pair('front', *spots['front'][1:3], door.wide) if 'front' in spots else [((box.x0 + box.x1) // 2, 0)]:
+    for x in front_xs(box, spots, door):
         steps += _steps(w, box, x, front, (0, -1), n_front, plinth)
     return steps

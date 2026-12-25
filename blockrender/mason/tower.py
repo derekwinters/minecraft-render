@@ -59,8 +59,9 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch):
     if not 3 <= t <= min(box.width, box.depth) - 2:
         _err(src, n, f'a tower is at least 3 wide and leaves 2 blocks of the box beside it: here 3 to '
                      f'{min(box.width, box.depth) - 2}')
-    if box.jetty:
-        _err(src, n, "a jettied house can't have a tower so far: leave out one or the other")
+    if box.jetty or box.upper:
+        _err(src, n, f"a {'jettied house' if box.jetty else 'house with a half storey'} can't have a tower "
+                     f"so far: leave out one or the other")
     if ch and ch.place == tower.place:
         _err(src, n, f'the chimney is in the {tower.place} corner: put the tower in another corner')
     tb = tower.box = dataclasses.replace(box, x0=box.x1 - t + 1 if right else box.x0, width=t, depth=t,
@@ -78,7 +79,7 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch):
     for s in range(box.storeys, tower.storeys) if windows else ():
         for name, cells, axis in _walls(tb, [], None):
             dx, dz = OUT[name]
-            _spread(w, windows, s, cells, axis, tb.storey_base(s) + 1, lambda pane, rows:
+            _spread(w, windows, s, name, cells, axis, tb.storey_base(s) + 1, lambda pane, rows:
                     any(w.get(x + dx, yy, z + dz) for x, z in pane for yy in rows))
     if roof:
         r = Roof('hip', roof.block, steep=roof.steep)
