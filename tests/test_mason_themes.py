@@ -159,7 +159,18 @@ class Theme2EveryPart(unittest.TestCase):
     def test_yes_needs_a_block_somewhere(self):
         with self.assertRaises(MasonError) as cm:
             compile_text(BOX + 'windows: 2 per wall\ntrim: yes\n', 'house.mason')
-        self.assertIn("house.mason:3: the theme plain says no block for the trim", str(cm.exception))
+        self.assertIn("house.mason:3: with no theme, the trim needs a block", str(cm.exception))
+        with self.assertRaises(MasonError) as cm:
+            compile_with('walls: calcite\n', 'theme: mine\n' + BOX + 'windows: 2 per wall\ntrim: yes\n')
+        self.assertIn("house.mason:4: the theme mine says no block for the trim", str(cm.exception))
+
+    def test_refinement_after_theme_2(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'trim:\n', 'house.mason')
+        self.assertIn("needs something after the colon, or 'yes' for the theme's block", str(cm.exception))
+        with self.assertRaises(MasonError) as cm:
+            compile_with('trim: yes\n', 'theme: mine\n' + BOX)
+        self.assertIn("mine.theme:1: a theme names the block itself, like 'trim: polished diorite'", str(cm.exception))
         self.assertIn("'trim: polished diorite'", str(cm.exception))
         b = compile_text(BOX + 'windows: 2 per wall\ntrim: yes\n'.replace('yes', 'deepslate bricks'))
         self.assertTrue(b.trim)

@@ -183,8 +183,8 @@ def given_by_theme(got, theme, looks, name, fail):
     for word, part in got.items():
         if getattr(part, 'block', '') is None:
             if word not in theme:
-                fail(word, f"the theme {name} says no block for the {word}: write one, "
-                           f"like '{word}: {EXAMPLE[word]}'")
+                fail(word, (f"the theme {name} says no block for the {word}" if 'theme' in got else
+                            f"with no theme, the {word} needs a block") + f": write one, like '{word}: {EXAMPLE[word]}'")
             part.block, themed[word] = theme[word], looks[word][1]
     return themed
 

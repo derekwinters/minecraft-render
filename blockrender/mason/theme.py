@@ -83,6 +83,8 @@ def load_theme(path):
                          f"A theme can set: {', '.join(LOOKS)}")
         if word in said:
             _err(src, n, f"'{word}' is already set on line {said[word]}")
+        if value == 'yes':
+            _err(src, n, f"a theme names the block itself, like '{word}: {EXAMPLE.get(word, 'stone bricks')}'")
         if word not in SPLIT and len(_phrases(value)) > 1:   # 'roof: gable, oak': the style is the house's
             _err(src, n, f"a theme line says one block, like '{word}: {EXAMPLE[word]}'; "
                          f"the rest goes in the house's own '{word}:' line")

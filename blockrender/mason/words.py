@@ -86,7 +86,8 @@ def lines(text, src):
             _err(src, n, f"unknown word '{word}'.{_hint(word, WORDS)} "
                          f"Words Mason knows: {', '.join(WORDS)}")
         if not value:
-            _err(src, n, f"'{word}:' needs something after the colon")
+            _err(src, n, f"'{word}:' needs something after the colon"
+                         + (", or 'yes' for the theme's block" if word in LOOKS else ''))
         yield n, word, value, written
 
 

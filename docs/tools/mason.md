@@ -487,7 +487,7 @@ chimney: deepslate bricks
   a 3 deep one); a line that needs more says so (`roof: yes`: "which
   roof?"). A block the theme doesn't give is an error at the line:
   plain gives no trim or stairs, so `trim: yes` without a theme says
-  "the theme plain says no block for the trim: write one, like 'trim:
+  "with no theme, the trim needs a block: write one, like 'trim:
   polished diorite'". Walls `upstairs` in a theme are used only by a house with
   more than one storey.
 - **A theme sets blocks only:** `weathered` goes in the house's own walls
@@ -1648,3 +1648,16 @@ new answer, `yes`, says a part is there in the theme's block:
 | the balcony's door: the front door's block, else the theme's door | A balcony with no `door:` line still gets the theme's door. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after theme 2
+
+Reread the theme files and the three examples as a reader on a phone
+would. No step file needed a change; every file still compiles to
+exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `trim:` with nothing after it: "'trim:' needs something after the colon" | adds "or 'yes' for the theme's block" (on the lines a theme can set) | The message names the short way. |
+| `trim: yes` in a theme file: "there is no block called 'yes'" | "a theme names the block itself, like 'trim: polished diorite'" | `yes` is the house file's word; the theme is where the block is named. |
+| `trim: yes` with no theme: "the theme plain says no block for the trim" | "with no theme, the trim needs a block: write one, like 'trim: polished diorite'" | The reader never wrote "plain"; the message talks about their file. |
+| the theme files' labels: every computed label too | only the lines a theme gave a block to, with the box and the theme | Twenty labels crossed; a theme picture is about blocks. |
