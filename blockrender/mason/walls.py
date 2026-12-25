@@ -6,15 +6,16 @@ the ground storey's walls (a base course), a block marked `upstairs` is
 the walls of every storey above the ground one, and `weathered` mixes
 cracked and mossy blocks into the walls round the house's edge.
 `corners: oak logs` is a post of that block at each corner; `floor: oak
-planks` is the block of every floor. Left out, the corners and the ground
-floor are the walls' block and the floors between storeys are oak planks.
+planks` is the block of every floor. Left out, each comes from the theme
+(theme.py); a theme that leaves out the corners or the floor makes the
+corners and the ground floor the walls' block and the floors between
+storeys oak planks.
 """
 import re
 
 from ..palette import CRACKED_FOR, PALETTE
 from .reading import _block, _err, _flag, _phrases
 
-WALL_BLOCK = 'stone_bricks'   # what each part is made of when the file names nothing
 UPPER_FLOOR_BLOCK = 'oak_planks'   # the floors between storeys
 
 
@@ -26,8 +27,8 @@ def _aged(block):
 
 def read_walls(src, n, value):
     """'stone bricks, cobblestone at the foot, spruce upstairs, weathered'
-    (any order; each may be left out) -> (the walls' block, the bottom row's
-    or '', the block above the ground storey or '', whether weathered)."""
+    (any order; each may be left out) -> (the walls' block, the bottom row's,
+    the block above the ground storey, each None when not said; whether weathered)."""
     weathered, value = _flag(value, ('weathered', 'worn'))
     marks = {'foot': r'(.+) at the (?:foot|bottom|base)', 'upstairs': r'upstairs (.+)|(.+) upstairs',
              'walls': r'(.+)'}
@@ -38,13 +39,7 @@ def read_walls(src, n, value):
             _err(src, n, f"'{p}' is extra: write it like "
                          f"'walls: stone bricks, cobblestone at the foot, spruce upstairs'")
         got[kind] = m[1] or m[2]
-    blocks = (_block(src, n, got.get('walls'), WALL_BLOCK), _block(src, n, got.get('foot'), ''),
-              _block(src, n, got.get('upstairs'), ''))
-    if weathered and not any(any(_aged(b)) for b in blocks):
-        can = [k for k in PALETTE if any(_aged(k))]
-        _err(src, n, f"{' and '.join(b for b in blocks if b).replace('_', ' ')} can't weather: "
-                     f"only {', '.join(can).replace('_', ' ')} have cracked or mossy kinds")
-    return (*blocks, weathered)
+    return (*(_block(src, n, got.get(k)) for k in ('walls', 'foot', 'upstairs')), weathered)
 
 
 read_corners = _block    # 'oak logs' -> 'oak_log'
@@ -59,15 +54,23 @@ def read_floor(src, n, value):
 
 
 # ------------------------------------------------------------------ laying out
-def dress_box(box, got, fail):
-    """Give the box its walls', floors' and corners' blocks; walls upstairs
-    need an upstairs."""
-    box.walls, box.foot, box.upstairs, box.weathered = got.get('walls', (WALL_BLOCK, '', '', False))
-    box.floor = got.get('floor', box.walls)
-    box.upper_floor = got.get('floor', UPPER_FLOOR_BLOCK)
-    box.corners = got.get('corners', box.walls)
-    if box.upstairs and box.storeys < 2:
+def dress_box(box, got, theme, fail):
+    """Give the box its walls', floors' and corners' blocks: each the file's,
+    else the theme's. Walls upstairs written in the file need an upstairs,
+    and weathered walls a block that has cracked or mossy kinds."""
+    said = got.get('walls', (None, None, None, False))
+    box.walls, box.foot, box.upstairs = (s or t or '' for s, t in zip(said, theme['walls']))
+    box.weathered = said[3]
+    box.floor = got.get('floor') or theme.get('floor') or box.walls
+    box.upper_floor = got.get('floor') or theme.get('floor') or UPPER_FLOOR_BLOCK
+    box.corners = got.get('corners') or theme.get('corners') or box.walls
+    if said[2] and box.storeys < 2:
         fail('walls', "there is no upstairs: add 'storeys: 2'")
+    blocks = (box.walls, box.foot, box.upstairs)
+    if box.weathered and not any(any(_aged(b)) for b in blocks if b):
+        can = [k for k in PALETTE if any(_aged(k))]
+        fail('walls', f"{' and '.join(b for b in blocks if b).replace('_', ' ')} can't weather: "
+                      f"only {', '.join(can).replace('_', ' ')} have cracked or mossy kinds")
 
 
 # ------------------------------------------------------------------ building

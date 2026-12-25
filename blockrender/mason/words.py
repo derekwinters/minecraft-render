@@ -19,13 +19,15 @@ from .reading import _err, _hint
 from .roof import read_roof
 from .site import read_at, read_site
 from .stairs import read_stairs
+from .theme import read_theme
 from .tower import read_tower
 from .trim import read_trim
 from .walls import read_corners, read_floor, read_walls
 from .windows import read_windows
 from .wing import read_wing
 
-WORDS = {                 # in the order a file is read: ground up
+WORDS = {                 # in the order a file is read: the look, then ground up
+    'theme': read_theme,
     'site': read_site,
     'box': read_box,
     'storeys': read_storeys,
@@ -63,9 +65,9 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-def parse(text, src='<text>'):
-    """Read Mason text into {word: (line number, value, value as written, word as written)}."""
-    facts = {}
+def lines(text, src):
+    """Each line of Mason text that says something -> (line number, word,
+    what it says, the word as written); stops on a word Mason doesn't know."""
     for n, line in enumerate(text.splitlines(), 1):
         line = line.split('#', 1)[0].strip().lower()
         if not line:
@@ -83,9 +85,16 @@ def parse(text, src='<text>'):
         if word not in WORDS:
             _err(src, n, f"unknown word '{word}'.{_hint(word, WORDS)} "
                          f"Words Mason knows: {', '.join(WORDS)}")
-        if word in facts:
-            _err(src, n, f"'{word}' is already set on line {facts[word][0]}")
         if not value:
             _err(src, n, f"'{word}:' needs something after the colon")
+        yield n, word, value, written
+
+
+def parse(text, src='<text>'):
+    """Read Mason text into {word: (line number, value, value as written, word as written)}."""
+    facts = {}
+    for n, word, value, written in lines(text, src):
+        if word in facts:
+            _err(src, n, f"'{word}' is already set on line {facts[word][0]}")
         facts[word] = (n, WORDS[word](src, n, value), value, written)
     return facts

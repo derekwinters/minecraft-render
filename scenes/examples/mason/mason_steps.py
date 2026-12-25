@@ -3,7 +3,8 @@
     python -m blockrender scenes/examples/mason/mason_steps.py
     python -m blockrender.tools.run_scene scenes/examples/mason/mason_steps.py step01_box
 
-With no arguments it renders every step*.mason file in this folder. Each
+With no arguments it renders every .mason file in this folder (the theme*
+files to out/mason_<theme>_iso.png and _front.png only). Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
 _section.png for a raised or sunk box or more than one storey, and
 _rear.png for a chimney at the back, a shed roof, a wing or a back door, _side.png for a patio, balcony or jetty, _inside.png
@@ -18,6 +19,7 @@ import sys
 
 from blockrender import L, Style, iso, ortho, render
 from blockrender.mason import CHUNK, compile_file
+from blockrender.mason.theme import find_theme
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHUNK_LINE = (70, 90, 150)       # colour of the dashed chunk-edge guides
@@ -79,9 +81,15 @@ def on_edges(out):
 
 def line(b, word, extra=''):
     """A label that quotes the file's line for `word`, so the picture and the
-    file read the same; `extra` adds what Mason worked out, in brackets."""
-    said = b.said.get(word, '(left out)')
-    return f'{b.words.get(word, word)}: {said}' + (f'  ({extra})' if extra else '')
+    file read the same; `extra` adds what Mason worked out, in brackets. In
+    a file with a theme, what the theme gave the line is said too."""
+    said, themed = b.said.get(word), b.themed.get(word) if 'theme' in b.said else None
+    head = b.words.get(word, word)
+    if themed and not said:                           # the whole line from the theme
+        head, said = f'{word} (theme)', themed
+    elif themed:                                      # the line's block from the theme
+        extra = '; '.join([f'{themed} from the theme'] + [extra] * bool(extra))
+    return f'{head}: {said or "(left out)"}' + (f'  ({extra})' if extra else '')
 
 
 def labels(b, view):
@@ -102,7 +110,12 @@ def _labels(b, view):
              (x.x1 + 0.5, x.top - 0.5, x.z0) if view == 'front' else (x.x0 + 2.5, x.base + 1.5, x.z0)
              if view == 'iso' else (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
              side='right')]
-    if x.corners != x.walls and not (top and roof is not None):
+    if 'theme' in b.said:                             # the look: one line for the whole house
+        out.append(L(line(b, 'theme', 'the file ' + os.path.relpath(find_theme('', 0, b.theme, HERE))),
+                     (x.x1 + 0.5, x.top + 0.5, x.z0), side='right'))
+        if 'walls' in b.themed and not (x.upstairs and x.storeys > 1) and not top:
+            out.append(L(line(b, 'walls'), (x.x1 - 1.5, x.base + 2.5, x.z0), side='left'))
+    if (x.corners != x.walls or 'theme' in b.said and 'corners' in b.said) and not (top and roof is not None):
         out.append(L(line(b, 'corners'), (x.x0 + 0.5, wall_mid, x.z0)
                      if not top else (x.x0 + 0.5, x.top + 1, x.z0 + 0.5), side='left'))
     if pl is not None:
@@ -170,13 +183,13 @@ def _labels(b, view):
         out.append(L(line(b, 'storeys', f'each {x.height} tall, a floor between'),
                      (x.x1 + 0.5, up + 1.5, uz) if view == 'front' else (x.x0 + 1.5, up + 2.5, uz),
                      side='right' if view == 'front' else 'left'))
-    if x.upstairs and not top:                        # the upper storey's walls and the beam under them
+    if x.upstairs and x.storeys > 1 and not top:      # the upper storey's walls and the beam under them
         up = x.storey_base(1)
         out.append(L(line(b, 'walls', weathering(b)),
                      (x.x1 - 2.5, up + 1.5, uz) if view == 'iso' else (x.x0 + 1.5, up + 2.5, uz),
                      side='right' if view == 'iso' else 'left'))
         out.append(L(f'Beam: {nice(x.corners)}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, uz), side='left'))
-    if x.foot and not top:                            # the walls' bottom row
+    if x.foot and not top and not ('theme' in b.said and 'walls' in b.themed):   # the walls' bottom row
         out.append(L(f'Foot of the walls: {nice(x.foot)}, y = {x.base}', (x.x0 + 1.5, x.base + 0.5, x.z0),
                      side='left'))
     if b.trim and not top:                            # the front door's lintel, or the first one
@@ -339,7 +352,7 @@ def section_labels(b):
              side='right'),
            L(f'Wall, cut: {x.height} tall from y = {x.base}', (x.x0 + 0.5, x.base + x.height / 2, 0),
              side='left')]
-    if x.upstairs:
+    if x.upstairs and x.storeys > 1:
         out.append(L(f'Wall upstairs, cut: {nice(x.upstairs)}', (x.x0 + 0.5, x.storey_base(1) + 2.5, 0),
                      side='left'))
     if b.sunk:
@@ -487,9 +500,11 @@ def label_word(b, lb):
     """The file line a label belongs to: the one it quotes, or for a computed
     label, the line that made it ('Post' belongs to the balcony or patio)."""
     said = {written: word for word, written in b.words.items()}
-    head = lb.text.split(':')[0]
+    head = lb.text.split(':')[0].removesuffix(' (theme)')
     if head in said:
         return said[head]
+    if head in b.themed:                              # a line the theme gave
+        return head
     if lb.text.startswith('Post'):
         return 'balcony' if b.balcony and b.balcony.posts else 'patio'
     return next((word for start, word in COMPUTED if lb.text.startswith(start)), '')
@@ -510,7 +525,7 @@ def new_lines(path, b):
     them for the first step)."""
     parent = parent_of(path)
     if parent is None:
-        return set(b.said)
+        return set(b.said) | set(b.themed)
     was = compile_file(parent).said
     return {word for word, said in b.said.items() if was.get(word) != said}
 
@@ -546,7 +561,8 @@ def render_step(path):
     b = compile_file(path)
     step = os.path.splitext(os.path.basename(path))[0]
     num, _, what = step.partition('_')                # 'step11b_shed' -> 'Mason step 11b: shed'
-    title = f'Mason step {num[4:].lstrip("0")}: {what.replace("_", " ")}'
+    kind = num.rstrip('0123456789b')                  # 'step' or 'theme'
+    title = f'Mason {kind} {num[len(kind):].lstrip("0")}: {what.replace("_", " ")}'
     w = b.world
     new = new_lines(path, b)
     lab = {view: only_new(b, labels(b, view), new) for view in ('iso', 'front', 'top')}
@@ -555,6 +571,8 @@ def render_step(path):
            labels=lab['iso'], min_long_side=canvas(lab['iso']))
     render(w, ortho('front'), f'out/mason_{step}_front.png', ruler=True, grid=True,
            title=f'{title}: front elevation', labels=lab['front'], min_long_side=canvas(lab['front']))
+    if kind == 'theme':                               # a theme is about the look: two views say it
+        return
     render(w, ortho('top'), f'out/mason_{step}_top.png', ruler=True, grid=True,
            title=f'{title}: plan from above', labels=lab['top'], min_long_side=canvas(lab['top']),
            guides=chunk_guides(b.site))
@@ -605,6 +623,6 @@ if __name__ == '__main__':
     # Step names given on the command line (python -m blockrender.tools.run_scene
     # passes them after the scene path); none means every step.
     names = [a for a in sys.argv[1:] if not a.endswith('.py')] or sorted(os.path.splitext(os.path.basename(p))[0]
-                                   for p in glob.glob(os.path.join(HERE, 'step*.mason')))
+                                   for p in glob.glob(os.path.join(HERE, '*.mason')))
     for name in names:
         render_step(os.path.join(HERE, name + '.mason'))

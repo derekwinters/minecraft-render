@@ -52,6 +52,7 @@ brick box in the middle of a one-chunk plot of grass.
 
 | Word | Example | Means |
 |---|---|---|
+| `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
@@ -440,6 +441,55 @@ blank. Stairs never cover the block in front of the fire; if they have
 nowhere else to go, Mason says so. A door and a chimney can't share a
 wall's middle, and a hearth needs a chimney in the middle of a wall.
 
+## Themes
+
+A theme says, once, what each part of a house is made of, so a house file
+can say only what the house is:
+
+```
+theme: greymantle
+box: 7 wide, 5 deep, 4 tall
+roof: gable
+```
+
+builds stone brick walls on a cobblestone foot, dark oak log corners and
+a deepslate tile gable roof. The theme is a plain-text file of Mason
+lines, one part per line, each saying only blocks:
+
+```
+# scenes/greymantle/greymantle.theme
+walls: stone bricks, cobblestone at the foot
+corners: dark oak logs
+roof: deepslate tiles
+```
+
+- **A block in the house's file wins, part by part.** `roof: hip` is a
+  hip roof of the theme's deepslate tiles; `roof: hip, oak` is oak. The
+  walls line goes part by part too: `walls: andesite` keeps the theme's
+  cobblestone foot (write `andesite at the foot` to change it).
+- **A theme gives blocks, never parts.** Its `roof:` line says what a
+  roof is made of; the house gets a roof only from a `roof:` line of its
+  own. The walls and corners are always there, so the theme's apply to
+  every house. Walls `upstairs` in a theme are used only by a house with
+  more than one storey.
+- **A theme sets blocks only:** `weathered` goes in the house's own walls
+  line (`walls: weathered` weathers the theme's walls).
+- **A part a theme leaves out is plain's.** `plain`
+  (`blockrender/mason/themes/plain.theme`) is Mason's own blocks, and a
+  file without `theme:` is built in it, so every older file builds the
+  same blocks as before. It leaves out the corners and the floor: the
+  corners are then the walls' block, the ground floor too, and the floors
+  between storeys oak planks.
+- **Where themes live.** For `theme: NAME`, Mason reads `NAME.theme`
+  from the first of: the house file's own folder; a style's folder,
+  `scenes/<style>/` (the greymantle theme is
+  `scenes/greymantle/greymantle.theme`, beside the style's other files);
+  the library's `blockrender/mason/themes/` (generic themes, `plain`).
+- A theme file follows the house file's rules: `#` notes, any order,
+  singular or plural, and each word once. A mistake names the theme file
+  and line, for example `greymantle.theme:3: there are no slabs of
+  'stone'`. The words a theme can set so far: `walls`, `corners`, `roof`.
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -466,7 +516,9 @@ storey with its front and left walls and the floor above cut away) and
 `_hearth.png` (a slice of the ground storey by the hearth's wall, seen
 from inside) for a hearth. A shed
 roof or a wing also gets `_rear.png`; with a wing on the right the iso
-view is from the front right. From Python, `blockrender.mason.compile_file(path)` returns
+view is from the front right. The theme files (`theme*.mason`) render
+only `_iso.png` and `_front.png`, labelling every line, with what came
+from the theme marked `(theme)` or `from the theme`. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
 
 ## How the compiler is organised
@@ -482,6 +534,7 @@ its error messages) and how it is built (where its blocks go).
 | `words.py` | The list of words, in the order of the word table above (the order `Words Mason knows: ...` lists them), their other names (`stories:`), words that belong on another line (`hearth:`), and reading a file line by line. |
 | `reading.py` | Helpers every reader shares: splitting a line into parts, a block in plain words, a number, a size, a place or corner, and the error message with the file and line. |
 | `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
+| `theme.py` | `theme:`: finding a theme's file, reading it over plain's, and the words a theme can set (`LOOKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). |
 | `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
 | `box.py` | `box:` and `storeys:`: the box, its floor and its storeys. |
 | `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
@@ -1504,3 +1557,29 @@ step file compiles to exactly the same blocks, and every message is word
 for word the same, `Words Mason knows: ...` in the same order. The word
 table above now lists `wing` after `floor`, the order Mason lists the
 words in.
+
+### Theme 1: walls, corners and roof from a theme
+
+Added a word, `theme:`, and theme files (see [Themes](#themes)), on a
+new ladder of example files, `theme01_greymantle.mason` and
+`theme01b_override.mason`. A theme covers the walls (with the foot and
+the walls upstairs), the corners and the roof's block.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| a `.theme` file of Mason lines (`roof: deepslate tiles`) | yes | A theme is literally "the lines a house leaves out": nothing new to learn, and each line read by the word's own reader, with the same messages. |
+| a theme in JSON or Python (as the greymantle style's roles) | no | Not editable on a phone by a non-programmer; it needs names (`wall`, `base`, `beam`) that are not Mason's words. |
+| `style: greymantle` | no | "Style" already means a whole folder of builds in this repo. |
+| `theme: greymantle` | yes | A look, in one word, at the top of the file. |
+
+| Choice | Why |
+|---|---|
+| a theme gives blocks, never parts | A theme with a roof line must not put a roof on every house; the house says what it has, the theme what it's made of. |
+| the file wins part by part | `roof: hip` keeps the theme's block and `roof: hip, oak` changes it: one rule for every line, the walls' foot and upstairs included. |
+| Mason's own blocks are a theme, `plain` | The defaults are now a file a reader can open, not numbers in the code; one rule, file over theme over plain, and every older file builds the same blocks. |
+| the corners and floor stay out of plain | Their defaults follow the walls (a box with no corners line has no posts); a block in plain could not say that. |
+| themes in the house's folder, then `scenes/<style>/`, then the library | A style's theme stays in its folder (as CLAUDE.md asks); generic ones in the library; a file can carry its own. |
+| no `weathered` in a theme yet | A flag in a theme couldn't be turned off from a file; step T2 decides. |
+
+Every earlier file still compiles to exactly the same blocks; a test
+pins each one's blocks (`tests/mason_step_blocks.json`).

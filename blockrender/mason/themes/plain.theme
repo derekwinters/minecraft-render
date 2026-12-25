@@ -1,0 +1,6 @@
+# plain: Mason's own blocks, for a house file with no 'theme:' line.
+# Each line says what a part is made of when the house's file doesn't.
+# The corners and the floor are left out: the corners are then the
+# walls' block, the ground floor too, and the floors between storeys oak.
+walls: stone bricks
+roof: oak

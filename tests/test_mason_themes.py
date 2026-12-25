@@ -1,0 +1,137 @@
+"""Tests for Mason themes (blockrender/mason/theme.py): one class per step.
+
+    python -m pytest -q tests/test_mason_themes.py
+"""
+import hashlib
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+
+from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
+
+STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
+BOX = 'box: 7 wide, 5 deep, 4 tall\n'
+PINNED = os.path.join(HERE, 'mason_step_blocks.json')   # each step file's blocks, before themes
+
+
+def fingerprint(world):
+    """A short hash of every block, its place and its properties."""
+    s = json.dumps(sorted((k, b.name, sorted(b.props.items())) for k, b in world.items()))
+    return hashlib.sha256(s.encode()).hexdigest()[:16]
+
+
+def compile_with(theme_text, text, name='mine'):
+    """Compile `text` beside a theme file called `name` holding `theme_text`."""
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, f'{name}.theme'), 'w') as f:
+            f.write(theme_text)
+        with open(os.path.join(d, 'house.mason'), 'w') as f:
+            f.write(text)
+        return compile_file(os.path.join(d, 'house.mason'))
+
+
+class StepFilesUnchanged(unittest.TestCase):
+    def test_every_step_file_builds_the_same_blocks(self):
+        with open(PINNED) as f:
+            pinned = json.load(f)
+        for name, want in pinned.items():
+            with self.subTest(name):
+                self.assertEqual(fingerprint(compile_file(os.path.join(STEPS, name)).world), want)
+
+
+class Theme1WallsCornersRoof(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'theme01_greymantle.mason'))
+
+    def test_greymantle_gives_walls_foot_corners_and_roof(self):
+        x = self.b.box
+        self.assertEqual((x.walls, x.foot, x.corners), ('stone_bricks', 'cobblestone', 'dark_oak_log'))
+        self.assertEqual(self.b.roof.block, 'deepslate_tile_stairs')
+        self.assertEqual(self.b.theme, 'greymantle')
+        self.assertEqual(self.b.themed['roof'], 'deepslate tiles')
+
+    def test_a_block_in_the_file_wins(self):
+        b = compile_file(os.path.join(STEPS, 'theme01b_override.mason'))
+        self.assertEqual((b.roof.style, b.roof.block), ('hip', 'oak_stairs'))
+        self.assertEqual(b.box.corners, 'stone_bricks')
+        self.assertEqual(b.box.foot, 'cobblestone')          # still the theme's
+        self.assertNotIn('roof', b.themed)
+
+    def test_walls_part_by_part(self):
+        b = compile_text('theme: greymantle\n' + BOX + 'walls: andesite\n')
+        self.assertEqual((b.box.walls, b.box.foot), ('andesite', 'cobblestone'))
+        self.assertEqual(b.themed['walls'], 'cobblestone at the foot')
+
+    def test_a_theme_gives_blocks_not_parts(self):
+        b = compile_text('theme: greymantle\n' + BOX)
+        self.assertIsNone(b.roof)
+
+    def test_no_theme_is_plain(self):
+        a, b = compile_text(BOX + 'roof: gable\n'), compile_text('theme: plain\n' + BOX + 'roof: gable\n')
+        self.assertEqual(fingerprint(a.world), fingerprint(b.world))
+        self.assertEqual(a.roof.block, 'oak_stairs')
+
+    def test_a_theme_beside_the_file(self):
+        b = compile_with('walls: calcite\nroof: spruce\n', 'theme: mine\n' + BOX + 'roof: gable\n')
+        self.assertEqual((b.box.walls, b.box.corners, b.roof.block), ('calcite', 'calcite', 'spruce_stairs'))
+
+    def test_a_theme_that_leaves_out_the_walls_keeps_plains(self):
+        b = compile_with('walls: cobblestone at the foot\n', 'theme: mine\n' + BOX)
+        self.assertEqual((b.box.walls, b.box.foot), ('stone_bricks', 'cobblestone'))
+
+    def test_weathered_in_the_file_with_the_themes_walls(self):
+        b = compile_text('theme: greymantle\n' + BOX + 'walls: weathered\n')
+        self.assertTrue(b.box.weathered)
+        self.assertEqual(b.box.walls, 'stone_bricks')
+
+
+class Theme1Errors(unittest.TestCase):
+    def check(self, make, *parts):
+        with self.assertRaises(MasonError) as cm:
+            make()
+        for p in parts:
+            self.assertIn(p, str(cm.exception))
+
+    def test_unknown_theme(self):
+        self.check(lambda: compile_text(BOX + 'theme: greymantel\n', 'house.mason'),
+                   'house.mason:2:', "no theme called 'greymantel'", "Did you mean 'greymantle'?")
+
+    def test_theme_is_one_name(self):
+        self.check(lambda: compile_text('theme: grey mantle\n' + BOX, 'house.mason'), 'house.mason:1:', 'one name')
+
+    def test_unknown_word_in_a_theme(self):
+        self.check(lambda: compile_with('walls: calcite\ncolour: red\n', 'theme: mine\n' + BOX),
+                   'mine.theme:2:', "unknown word 'colour'")
+
+    def test_a_part_a_theme_cant_set(self):
+        self.check(lambda: compile_with('box: 7 wide, 5 deep, 4 tall\n', 'theme: mine\n' + BOX),
+                   'mine.theme:1:', "'box:' is not one of them", 'A theme can set: walls')
+
+    def test_a_bad_block_in_a_theme(self):
+        self.check(lambda: compile_with('roof: stone\n', 'theme: mine\n' + BOX), 'mine.theme:1:', 'no slabs')
+        self.check(lambda: compile_with('walls: stone brickz\n', 'theme: mine\n' + BOX), 'mine.theme:1:',
+                   'Did you mean')
+
+    def test_said_twice_in_a_theme(self):
+        self.check(lambda: compile_with('roof: oak\nroof: spruce\n', 'theme: mine\n' + BOX),
+                   'mine.theme:2:', 'already set on line 1')
+
+    def test_weathered_in_a_theme(self):
+        self.check(lambda: compile_with('walls: stone bricks, weathered\n', 'theme: mine\n' + BOX),
+                   'mine.theme:1:', "write 'weathered' in the house's own walls line")
+
+    def test_upstairs_from_a_theme_needs_no_upstairs(self):
+        b = compile_with('walls: stone bricks, spruce upstairs\n', 'theme: mine\n' + BOX)
+        self.assertEqual(b.box.walls, 'stone_bricks')
+        self.check(lambda: compile_text(BOX + 'walls: stone bricks, spruce upstairs\n', 'house.mason'),
+                   'house.mason:2:', "add 'storeys: 2'")
+
+
+if __name__ == '__main__':
+    unittest.main()

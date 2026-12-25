@@ -16,7 +16,6 @@ from dataclasses import dataclass
 from ..palette import PALETTE, STAIRS_FOR
 from .reading import _err, _flag, _hint, _parts, _phrases, _stair_block
 
-ROOF_BLOCK = 'oak'
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat')
 ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed'}   # other names for a style
 
@@ -24,7 +23,7 @@ ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed'}   # other
 @dataclass
 class Roof:
     style: str            # 'gable', 'hip', 'shed' or 'flat'
-    block: str            # a stairs block
+    block: str | None     # a stairs block; None until the theme gives it, when the file names none
     ridge_y: int = 0      # y of the top roof layer (a shed's back edge), set when built
     ridge_along: str = '' # 'x' or 'z', set when built
     parapet: bool = False # a flat roof's edge: a ring of wall in place of the overhang
@@ -74,12 +73,19 @@ def read_roof(src, n, value):
     if ridge and kind in ('shed', 'flat'):
         _err(src, n, f"a {kind} roof has no ridge" + (": it is high at the back" if kind == 'shed' else '')
              + "; only a gable or hip roof says which way its ridge runs")
-    stairs = _stair_block(src, n, block or ROOF_BLOCK)
+    return Roof(kind, block and roof_block(src, n, block), parapet=parapet, steep=steep, ridge=ridge,
+                wing_shed=wing_shed)
+
+
+def roof_block(src, n, block):
+    """A roof's block in plain words ('oak', 'deepslate tiles') -> its stairs
+    block; the game must have slabs of it too."""
+    stairs = _stair_block(src, n, block)
     if stairs.replace('_stairs', '_slab') not in PALETTE:     # every style needs both
         both = [k[:-7] for k in PALETTE if k.endswith('_stairs') and k[:-7] + '_slab' in PALETTE]
         _err(src, n, f"there are no slabs of '{block}': a roof is made of stairs and slabs."
                      f"{_hint(stairs[:-7], both).replace('_', ' ')}")
-    return Roof(kind, stairs, parapet=parapet, steep=steep, ridge=ridge, wing_shed=wing_shed)
+    return stairs
 
 
 # ------------------------------------------------------------------ building

@@ -1,0 +1,7 @@
+# greymantle: the grey stone look of the greymantle style, for Mason
+# houses (docs/tools/mason.md, "Themes"). Each line says what a part is
+# made of when a house's own file doesn't; a block in the house's file
+# wins. The blocks are the style's roles (styles/greymantle.json).
+walls: stone bricks, cobblestone at the foot   # roles wall and base
+corners: dark oak logs                         # role beam
+roof: deepslate tiles                          # role roof

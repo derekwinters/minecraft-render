@@ -479,3 +479,22 @@ outputs = [
   { glob = "out/mason_step37_corner_tower_section.png", caption = "Cut through the middle, seen from the front: the tower's floor at the eaves" },
   { glob = "out/mason_step37_corner_tower_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+# Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
+[[render]]
+id = "mason-theme01-greymantle"
+title = "Mason theme 1: greymantle"
+scene = [{ path = "mason/mason_steps.py", args = ["theme01_greymantle"] }]
+outputs = [
+  { glob = "out/mason_theme01_greymantle_iso.png", caption = "Isometric view: walls, foot, corners and the roof's block from the greymantle theme" },
+  { glob = "out/mason_theme01_greymantle_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
+id = "mason-theme01b-override"
+title = "Mason theme 1b: a block in the file wins"
+scene = [{ path = "mason/mason_steps.py", args = ["theme01b_override"] }]
+outputs = [
+  { glob = "out/mason_theme01b_override_iso.png", caption = "Isometric view: the file's oak roof and stone brick corners over the greymantle theme" },
+  { glob = "out/mason_theme01b_override_front.png", caption = "Front elevation with rulers" },
+]
