@@ -1,0 +1,10 @@
+# Step 16: the step 6 house with a second door, in the middle of the back
+# wall, and a step down from it to the grass behind.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+doors: front and back, oak
+windows: 2 per wall, glass panes
+roof: gable, oak

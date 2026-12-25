@@ -1,0 +1,15 @@
+# Step 30: the step 29 house with taller windows: each window is 2 blocks
+# high, from one block above the floor; the trim moves up with it.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 2
+raised: 1 block on cobblestone
+cellar: 3 tall
+walls: stone bricks, cobblestone at the foot, calcite upstairs, weathered
+jetty: 1 block at the front
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes, 2 tall
+trim: deepslate bricks
+roof: gable, deepslate tiles, steep
+chimney: left, stone bricks, with a hearth

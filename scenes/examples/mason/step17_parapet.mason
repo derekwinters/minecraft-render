@@ -1,0 +1,7 @@
+# Step 17: the step 14 house with a parapet: the walls carried up one
+# block round the edge of the flat roof, in place of the overhang.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+corners: oak logs
+roof: flat, oak, parapet

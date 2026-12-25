@@ -1,0 +1,9 @@
+# Step 12: the step 3 house with a smaller wing on its right, its back
+# wall in line with the house's: an L-shaped plan. The wing's roof is
+# lower and stops at the house's wall.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+wing: right, 5 wide, 3 deep
+walls: stone bricks
+corners: oak logs
+roof: gable, oak

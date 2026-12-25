@@ -2,7 +2,7 @@
 # stone bricks, cobblestone base, polished diorite and deepslate-brick accents,
 # deepslate-tile roofs) and every building and structure built in it. Each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, windmill, bridges)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, windmill, bridges)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder. No whole-style render: the layouts (ward 1,
 # ward 2, the wards 1 to 4 site plan) belong to Jarngard, the city built in this style
@@ -13,7 +13,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut and the bridges."
+summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the logging hut and the bridges."
 order = 10
 hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
@@ -239,10 +239,22 @@ outputs = [
 ]
 hero = "enchant_tower_short_iso.png"
 
+# Stairs for the short tower: Derek picked the winding (circular) wall stair,
+# tentatively ("Probably circular", Dec 2026); the switchback stays as the alternative.
+[[module.variants]]
+id = "short-spiral"
+title = "Short: winding wall stair (current pick)"
+summary = "Current pick, tentative (Derek, Dec 2026: \"Probably circular\"): the short tower's ladder replaced by a stair winding round the octagon's wall, 3 treads per flat face and a flat landing across each chamfer, one lap over the two storeys; the enchanting ring untouched."
+outputs = [
+  { glob = "out/enchant_stairs_spiral_cut.png", kind = "section", caption = "Cutaway, north and west walls and roof off: the stair up the east and north walls, then the west and south walls" },
+  { glob = "out/enchant_stairs_spiral_plans.png", kind = "plan", caption = "Plans of the three levels: stair footprint, floor openings, guard rails, moved furniture, the ring's air gap kept clear" },
+]
+hero = "enchant_stairs_spiral_cut.png"
+
 [[module.variants]]
 id = "short-switchback"
-title = "Short: switchback stair"
-summary = "Proposal: the short tower's ladder replaced by a 2 x 5 switchback against the south wall (3 treads up, flat half-landing, 3 back, top tread set in the floor), one lap per storey; the enchanting ring untouched."
+title = "Short: switchback stair (alternative)"
+summary = "Alternative to the winding wall stair, kept as an option: the short tower's ladder replaced by a 2 x 5 switchback against the south wall (3 treads up, flat half-landing, 3 back, top tread set in the floor), one lap per storey; the enchanting ring untouched."
 outputs = [
   { glob = "out/enchant_stairs_switchback_cut.png", kind = "section", caption = "Cutaway, north and west walls and roof off: both flights and their half-landings" },
   { glob = "out/enchant_stairs_switchback_section.png", kind = "section", caption = "Section through the stair's two lanes, looking south: 3 treads up, half-landing, 3 back, per storey" },
@@ -250,16 +262,6 @@ outputs = [
   { glob = "out/enchant_stairs_compare.png", kind = "view", caption = "Ladder (as built), switchback and winding wall stair at the same scale" },
 ]
 hero = "enchant_stairs_switchback_cut.png"
-
-[[module.variants]]
-id = "short-spiral"
-title = "Short: winding wall stair"
-summary = "Proposal: the short tower's ladder replaced by a stair winding round the octagon's wall, 3 treads per flat face and a flat landing across each chamfer, one lap over the two storeys; the enchanting ring untouched."
-outputs = [
-  { glob = "out/enchant_stairs_spiral_cut.png", kind = "section", caption = "Cutaway, north and west walls and roof off: the stair up the east and north walls, then the west and south walls" },
-  { glob = "out/enchant_stairs_spiral_plans.png", kind = "plan", caption = "Plans of the three levels: stair footprint, floor openings, guard rails, moved furniture, the ring's air gap kept clear" },
-]
-hero = "enchant_stairs_spiral_cut.png"
 
 [[module]]
 id = "kitchen"
@@ -756,6 +758,41 @@ exports = [
 ]
 readme = "apothecary/README.md"
 
+# The butcher: the butcher villager's job site in the greymantle style on ONE 16 x 16 plot
+# (usable 12 x 12 inside the 2-block lane): a front-gabled stone shop with a loft over a cold
+# store, a hipped rubble smokehouse with the smoker on its hopper feed and a hearth under a
+# tall stack, a walled back yard. butcher.py renders every view (and the comparison with the
+# apothecary); export_butcher.py writes the 3D files in the plot frame. Not placed in the
+# ward; sizes are estimates except the plot rules.
+[[module]]
+id = "butcher"
+title = "Butcher"
+summary = "The butcher villager's job site on one 16 x 16 plot, everything above grade on the usable 12 x 12: a front-gabled stone-brick shop (7 x 7) with an open window over a dark-oak stall board under a tiled pentice, sides of meat on chains, a hanging sign and a hoist beam out of the gable with a carcass on its chain; inside, a cutting bench with meat hung over it, chopping blocks with cleavers, cleavers and a knife on the wall. The butcher's bed in the loft above; a cold store in the cellar below (a wall of packed ice, blue ice under meat on chains, barrels and chests). A taller hipped rubble-stone smokehouse beside it holds the smoker, the job block and the only one, raised on a working hopper feed (input chest on a hopper into its top, fuel chest on a hopper into its side, a hopper under it into the output chest), a campfire on hay under a stone hood with its flue in a chimney breast to a stack above both roofs, and two dark-oak curing racks of meat. Behind, a walled yard with a double gate onto the back lane, a woodpile, a chopping block, hay and a water trough."
+scene = ["butcher/butcher.py", "butcher/export_butcher.py"]
+outputs = [
+  { glob = "out/butcher_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the front gable with the hoist beam, the pentice and stall board with meat on chains, the hipped smokehouse and its chimney stack, the gravel lane border and the plot's edge" },
+  { glob = "out/butcher_iso_rear.png", caption = "From the back (back-left): the walled yard with its double gate, the woodpile, the chopping block, hay and the water trough, the smokehouse back door and the stack" },
+  { glob = "out/butcher_vs_apothecary.png", caption = "The apothecary (left) and the butcher (right) side by side at the same scale, each on one plot" },
+  { glob = "out/butcher_front.png", caption = "Front elevation across the whole plot, in-game Y" },
+  { glob = "out/butcher_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: the shop (bench, chopping blocks, both stairs), the smokehouse (the smoker on its hopper feed, the hearth under its hood) and the yard" },
+  { glob = "out/butcher_plan_loft.png", caption = "Loft plan: the butcher's bed (the only one), chests, a barrel, the stair opening and its railing, the gable windows" },
+  { glob = "out/butcher_plan_cellar.png", caption = "Cold store plan: the cellar stair, the wall of packed ice, meat on chains over blue ice, barrels and chests" },
+  { glob = "out/butcher_cutaway_shop.png", caption = "The shop in 3D, loft, roof, front and west walls and the meat over the bench taken away: the bench, chopping blocks, cleavers on the wall, both stairs, the doorway into the smokehouse" },
+  { glob = "out/butcher_cutaway_smokehouse.png", caption = "The smokehouse in 3D, roof, rack beams, front and east walls and the front rack's meat taken away: the smoker on its hopper feed, the hood, the back rack's meat" },
+  { glob = "out/butcher_cutaway_loft.png", caption = "The loft in 3D, roof, front and east walls taken away: the butcher's bed, the stair head and its railing, chests, the back gable window" },
+  { glob = "out/butcher_cutaway_cellar.png", caption = "The cold store in 3D, shop floor, front and west walls taken away: the packed-ice wall, meat on chains over blue ice, barrels, chests, the soul lantern" },
+  { glob = "out/butcher_section.png", caption = "Section at z 7: the cold store, the cellar stair, the shop, the loft under the gable, the curing racks, the hearth on its hay bale and the open flue to the chimney top" },
+  { glob = "out/butcher_section_smoker.png", caption = "Side section at x 9 through the smoker's hopper feed: input chest and hopper on top, the fuel hopper into its side, the output hopper into the chest below" },
+]
+hero = "butcher_iso_front.png"
+exports = [
+  "out/butcher/butcher.litematic",
+  "out/butcher/butcher.nbt",
+  "out/butcher/butcher_viewer.html",
+  "out/butcher/butcher_placement.txt",
+]
+readme = "butcher/README.md"
+
 # The bank, in two sizes: high-value items in a redstone-locked vault on the top floor,
 # lesser valuables and the counting room below it, villager tellers at a trading desk in
 # the banking hall. The small bank stands on ONE 16 x 16 plot (usable 12 x 12); the large
@@ -1012,7 +1049,7 @@ exports = [
 id = "stone-arch-bridge"
 title = "Stone arch bridge"
 summary = "A ward-palette stone bridge. Derek's chosen design: the castle-wall body on 20-block bays with Derek's arch, 5 wide throughout (variant wall-body-20-derek: three 17-clear openings, buttresses on the 20s, lantern posts on the 0s, block posts on the 5s). The earlier choice, pointed (gothic) arches with a fence parapet (one 8-clear arch on shore abutments, or five arches on piers with upstream cutwaters), stays the default; the other variants are studies."
-scene = ["bridges/stone-arch/arch_bridge.py", "bridges/stone-arch/arch_bridge_grid.py", "bridges/stone-arch/arch_bridge_wall_body.py", "bridges/stone-arch/arch_smoothing.py", "bridges/stone-arch/arch_runs.py", "bridges/stone-arch/arch_bridge_wallbody20_derek.py"]
+scene = ["bridges/stone-arch/arch_bridge.py", "bridges/stone-arch/arch_bridge_grid.py", "bridges/stone-arch/arch_bridge_wall_body.py", "bridges/stone-arch/arch_smoothing.py", "bridges/stone-arch/arch_runs.py", "bridges/stone-arch/arch_bridge_wallbody20_derek.py", "bridges/stone-arch/arch_text.py"]
 outputs = [
   { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet (the previous choice): short span, long span, stepped long span" },
   { glob = "out/arch_bridge_short_pointed_iso.png", caption = "Short span: one pointed arch, 8 clear, rise 6, over water" },
@@ -1128,6 +1165,18 @@ outputs = [
   { glob = "out/arch_smoothing_iso.png", caption = "The 17-wide arch's three versions from below: the soffit stairs and slabs" },
   { glob = "out/arch_runs_17.png", caption = "Derek's arch for the 17-wide opening, front elevations with columns 1-17: the slabs-only reference, then 8-10 slab, 6-7 / 11-12 block, 4-5 / 13-14 slab, each run half a block lower, upside-down stairs at 3 / 15 (67/67.5) and 2 / 16 (66/66.5), and the jamb stairs at 1 and 17 on the springing line" },
   { glob = "out/arch_runs_iso.png", caption = "Derek's arch from below: the soffit, stairs at 2-3 and 15-16" },
+]
+
+[[module.variants]]
+id = "arch-text"
+title = "Arch drawings from text"
+summary = "Derek: \"I want a way to use mason, or maybe a new system, to define these 2D renders as well.\" A flat front-view arch drawing defined in a short text file (arches/*.arch, one fact per line: arch: 17 wide, then run lines such as 8-10: slab and 6-7: block, down 1/2, crown outward, the right half mirrored) and drawn by arch_text.py with arch_runs.py's builder. arch_17_final is Derek's final arch, arch_runs.py's block for block; runs_reference, runs_gentle and runs_steep are the study's slabs only and the two earlier stair endings."
+outputs = [
+  { glob = "out/arch_text_runs_17.png", caption = "The 17-wide files stacked: Derek's final arch first, then the study's slabs only (reference) and the earlier gentle and steep endings, each label one run line of its file" },
+  { glob = "out/arch_text_arch_17_final.png", caption = "arches/arch_17_final.arch: Derek's final 17-wide arch, his runs, stairs at 3 (67/67.5) and 2 (66/66.5), the jamb stair at 1 on the springing line (1: stair, down 3), column 1's wall closing the 2.5-block drop" },
+  { glob = "out/arch_text_runs_reference.png", caption = "arches/runs_reference.arch: the smoothing study's slabs-only 17-wide arch" },
+  { glob = "out/arch_text_runs_gentle.png", caption = "arches/runs_gentle.arch: Derek's runs, then stairs at 2-3 and the jamb stair, half a block per half column (the earlier gentle ending)" },
+  { glob = "out/arch_text_runs_steep.png", caption = "arches/runs_steep.arch: Derek's runs, then stairs at 2-3 and the jamb stair, 2 blocks per column (the earlier steep ending)" },
 ]
 
 [[module.variants]]

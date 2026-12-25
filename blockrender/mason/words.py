@@ -1,0 +1,91 @@
+"""The words Mason knows, and reading a file into them.
+
+Each line of a file is a word, a colon, then what it says. This file
+lists every word (in the order a house is built: ground up), the other
+names a word may go by ('stories:' is 'storeys:'), and words that belong
+on another word's line ('hearth:' goes on the chimney line). `parse`
+reads a file line by line, hands each line to its word's reader, and
+stops with a message on anything it doesn't know.
+"""
+from .balcony import read_balcony
+from .box import read_box, read_storeys
+from .cellar import read_cellar
+from .chimney import read_chimney
+from .doors import read_door
+from .jetty import read_jetty
+from .patio import read_patio
+from .raised_and_sunk import read_raised, read_sunk
+from .reading import _err, _hint
+from .roof import read_roof
+from .site import read_at, read_site
+from .stairs import read_stairs
+from .tower import read_tower
+from .trim import read_trim
+from .walls import read_corners, read_floor, read_walls
+from .windows import read_windows
+from .wing import read_wing
+
+WORDS = {                 # in the order a file is read: ground up
+    'site': read_site,
+    'box': read_box,
+    'storeys': read_storeys,
+    'stairs': read_stairs,
+    'at': read_at,
+    'raised': read_raised,
+    'sunk': read_sunk,
+    'cellar': read_cellar,
+    'walls': read_walls,
+    'corners': read_corners,
+    'floor': read_floor,
+    'wing': read_wing,
+    'door': read_door,
+    'jetty': read_jetty,
+    'patio': read_patio,
+    'balcony': read_balcony,
+    'windows': read_windows,
+    'trim': read_trim,
+    'roof': read_roof,
+    'tower': read_tower,
+    'chimney': read_chimney,
+}
+SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio',
+           'overhang': 'jetty', 'basement': 'cellar', 'turret': 'tower'}
+PART_OF = {word: say for words, say in {   # words that are a part of another word's line
+    ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
+    ('beam',): "the beam is the corners' block: set it with 'corners: oak logs'",
+    ('foot', 'base', 'base course', 'footing'):
+        "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
+    ('hearth', 'fireplace'): "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
+    ('wing roof', 'shed'): "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'",
+    ('ridge',): "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
+    ('weathering',): "weathering goes on the walls line, like 'walls: stone bricks, weathered'",
+    ('lintel', 'sill'): "lintels and sills are the trim: write it like 'trim: deepslate bricks'",
+}.items() for word in words}
+
+
+def parse(text, src='<text>'):
+    """Read Mason text into {word: (line number, value, value as written, word as written)}."""
+    facts = {}
+    for n, line in enumerate(text.splitlines(), 1):
+        line = line.split('#', 1)[0].strip().lower()
+        if not line:
+            continue
+        written, colon, value = line.partition(':')
+        written, value = written.strip(), value.strip()
+        if not colon:
+            _err(src, n, f"'{line}' needs a colon, like 'box: ...'")
+        word = SAME_AS.get(written, written)                # 'stories:' is 'storeys:'
+        for other in (word + 's', word.removesuffix('s')):   # 'window:' is 'windows:', 'sills:' 'sill:'
+            if word not in WORDS and word not in PART_OF and (other in WORDS or other in PART_OF):
+                word = other
+        if word in PART_OF:
+            _err(src, n, PART_OF[word])
+        if word not in WORDS:
+            _err(src, n, f"unknown word '{word}'.{_hint(word, WORDS)} "
+                         f"Words Mason knows: {', '.join(WORDS)}")
+        if word in facts:
+            _err(src, n, f"'{word}' is already set on line {facts[word][0]}")
+        if not value:
+            _err(src, n, f"'{word}:' needs something after the colon")
+        facts[word] = (n, WORDS[word](src, n, value), value, written)
+    return facts

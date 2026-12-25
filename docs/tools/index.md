@@ -12,6 +12,7 @@ The tools that turn a Python scene into the pictures and files on this site.
 | [Site pages](site-pages.md) | How the Styles and Cities pages are generated from the manifests and renders |
 | [Module page layout](module-page.md) | The fixed sections of every module page, image kinds and what an empty section shows |
 | [Exports](exports.md) | Litematica, structure block, OBJ and the browser 3D viewer |
+| [Mason build language](mason.md) | Plain-text `.mason` files for simple structures, grown one feature at a time |
 | [GitHub Actions](github-actions.md) | The reusable actions and workflows that render and publish the site |
 
 Install the library's dependencies (Python 3, Pillow, numpy) with

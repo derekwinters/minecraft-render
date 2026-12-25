@@ -42,7 +42,7 @@
       }
     },
     "short_switchback": {
-      "_about": "PROPOSAL (Derek, Dec 2026: the ladder and his own in-game stairs replaced by better-designed stairs; option 1 of 2): the short tower with a switchback in place of the ladder, the tall tower house's pattern (3 treads up, a flat 2-cell half-landing, 3 treads back, the top one set in the floor above, a flat 2-cell floor landing). A 2 x 5 loop in the back strip behind the enchanting ring (x 5..9, z 11..12, the ladder's corner), one lap per storey, stacked. Only the nether wart (level 2) and the enchanting room's lectern move. Scene enchant_tower_stairs.py.",
+      "_about": "ALTERNATIVE to short_spiral, the current pick (Derek, Dec 2026). PROPOSAL (Derek, Dec 2026: the ladder and his own in-game stairs replaced by better-designed stairs; option 1 of 2): the short tower with a switchback in place of the ladder, the tall tower house's pattern (3 treads up, a flat 2-cell half-landing, 3 treads back, the top one set in the floor above, a flat 2-cell floor landing). A 2 x 5 loop in the back strip behind the enchanting ring (x 5..9, z 11..12, the ladder's corner), one lap per storey, stacked. Only the nether wart (level 2) and the enchanting room's lectern move. Scene enchant_tower_stairs.py.",
       "extends": "short",
       "title": "Enchanting bell tower, short: switchback stair",
       "measurements": {
@@ -65,7 +65,7 @@
       }
     },
     "short_spiral": {
-      "_about": "PROPOSAL (Derek, Dec 2026; option 2 of 2): the short tower with a winding stair that hugs the octagon's wall in place of the ladder: one lap of the wall lane over the two storeys, 3 treads up each flat face and a flat 5-cell landing across each chamfer (the stair turns only on flat landings). Ground floor to level 2 up the right face, across the front-right chamfer and up the front face over the door (4 rows clear under it); level 2 to the enchanting room up the left face, across the back-left chamfer and up the back face, so the ring's front entrance stays free. Level 2's wall furniture moves into the room. Scene enchant_tower_stairs.py.",
+      "_about": "CURRENT PICK, tentative (Derek, Dec 2026: \"Probably circular\"). PROPOSAL (Derek, Dec 2026; option 2 of 2): the short tower with a winding stair that hugs the octagon's wall in place of the ladder: one lap of the wall lane over the two storeys, 3 treads up each flat face and a flat 5-cell landing across each chamfer (the stair turns only on flat landings). Ground floor to level 2 up the right face, across the front-right chamfer and up the front face over the door (4 rows clear under it); level 2 to the enchanting room up the left face, across the back-left chamfer and up the back face, so the ring's front entrance stays free. Level 2's wall furniture moves into the room. Scene enchant_tower_stairs.py.",
       "extends": "short",
       "title": "Enchanting bell tower, short: winding wall stair",
       "measurements": {

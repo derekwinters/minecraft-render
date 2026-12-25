@@ -108,6 +108,10 @@ table, lectern, ladder, bell, chest.
 
 ## Stair options for the short tower (Dec 2026, PROPOSAL)
 
+**Current pick (USER, Dec 2026, tentative): the winding wall stair.** Derek:
+"Probably circular". The switchback stays documented, rendered and in the
+building spec as the alternative, in case he changes his mind.
+
 Derek built the short variant in survival and disliked its ladder (and his
 own in-game stairs). Two stair options replace the ladder, as building-spec
 variants that extend `short` (`short_switchback`, `short_spiral`; the
@@ -116,8 +120,8 @@ form's `stair` measurement, `parts.landing_stair`), scene
 
 | Option | Footprint | Per storey | Floor opening | Moves |
 |---|---|---|---|---|
-| Switchback | 2 x 5 against the south wall (the ladder's corner), stacked | 3 treads, 2-cell half-landing, 3 treads, top tread in the floor | 6 cells | nether wart (level 2), enchanting lectern |
-| Winding wall stair | the wall lane, one lap over both storeys | 3 treads per flat face, flat 5-cell landing per chamfer | 9 cells | level 2's wall furniture, the ground floor's east-wall desk and barrels, enchanting lectern |
+| Switchback (alternative) | 2 x 5 against the south wall (the ladder's corner), stacked | 3 treads, 2-cell half-landing, 3 treads, top tread in the floor | 6 cells | nether wart (level 2), enchanting lectern |
+| Winding wall stair (current pick) | the wall lane, one lap over both storeys | 3 treads per flat face, flat 5-cell landing per chamfer | 9 cells | level 2's wall furniture, the ground floor's east-wall desk and barrels, enchanting lectern |
 
 Both: 12 treads (polished andesite stairs), flat polished andesite landings,
 spruce fence rails (stone brick wall on the ground floor), 2 rows of headroom

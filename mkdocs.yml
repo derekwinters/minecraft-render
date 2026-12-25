@@ -123,6 +123,7 @@ nav:
       - Site pages: tools/site-pages.md
       - Module page layout: tools/module-page.md
       - Exports: tools/exports.md
+      - Mason build language: tools/mason.md
       - GitHub Actions: tools/github-actions.md
 
 extra:

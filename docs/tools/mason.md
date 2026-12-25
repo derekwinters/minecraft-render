@@ -1,0 +1,1506 @@
+# Mason: the build language
+
+Mason describes a simple structure in a few plain lines, without Python.
+It is being grown one feature at a time: each step adds one thing, then
+the language is reread and simplified before the next step. The steps are
+in `scenes/examples/mason/`, and the [Language log](#language-log) below
+says what each step added and what each refinement changed.
+
+## A Mason file
+
+```
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 2
+stairs: oak
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+patio: front, 3 deep, oak
+balcony: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+chimney: back right, bricks
+```
+
+The smallest file is one line, `box: 7 wide, 5 deep, 4 tall`: a stone
+brick box in the middle of a one-chunk plot of grass.
+
+- One fact per line: a word, a colon, then what it says. The lines can
+  come in any order; the step files read from the ground up.
+- Inside a line, commas separate the parts, in any order
+  (`4 tall, 7 wide, 5 deep` is the same box). `and` works as a comma
+  too: `doors: front and back, oak`.
+- `#` starts a note that Mason ignores, to the end of the line.
+- Capitals don't matter, and a word may be singular or plural
+  (`window:` is `windows:`). `stories:` is `storeys:`.
+- A place may say `wall`, `side` or `corner`, and may start with `the`:
+  `doors: the front wall and left side` is `doors: front and left`, and
+  `chimney: the back right corner` is `chimney: back right`.
+- A word that marks the whole line (`steep`, `weathered`, `roofed`,
+  `on posts`, `with a hearth`) may be a part of its own or come in front
+  of another: `roof: steep gable, oak` is `roof: gable, oak, steep`.
+- Blocks are written the way the game names them, in plain words:
+  `stone bricks`, `oak planks`. Singular or plural both work (`oak logs`
+  is oak log, `stone brick` is stone bricks), and a wood alone means its
+  planks (`oak` is oak planks).
+- A mistake stops Mason with the file name and line number, for example
+  `house.mason:3: unknown word 'colour'. Words Mason knows: site, box, ...`.
+
+## Words
+
+| Word | Example | Means |
+|---|---|---|
+| `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
+| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. |
+| `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
+| `stairs` | `stairs: oak` | Optional. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
+| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing on the left, the corner of the box and wing together. Left out (or `at: middle`), the house is in the middle of the site. |
+| `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
+| `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
+| `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
+| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same). |
+| `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
+| `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
+| `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. |
+| `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
+| `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
+| `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
+| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is glass panes and the windows are 1 tall and 1 wide (`windows: 2 per wall`). A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. |
+| `trim` | `trim: deepslate bricks` | Optional. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is oak. Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
+| `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block. |
+| `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. Left out, the block is bricks. |
+
+`box` is the only line needed; the rest are optional. `block` or `blocks`
+after a number may be left out (`raised: 1` is the same).
+
+### How the box is built
+
+The floor is level with the ground, and the walls stand on it. The box is
+hollow.
+
+### How a raised box is built
+
+The plinth fills the box's footprint from the ground up, and the floor is
+its top layer (the floor's block inside the walls, the plinth's block
+under them). `4 tall` still means 4 blocks of wall above the floor, so
+the whole box and its roof move up. A stair of the plinth's block (or the
+block itself, when it has no stairs) climbs to the floor in the middle of
+the front, one per block of height.
+
+### How a sunk box is built
+
+The site gets dirt under its grass, down to the box's floor. The floor is
+that many blocks below the grass, the walls start on it (so the lowest
+wall blocks stand where the grass was), and the inside is dug out. `4
+tall` still counts from the floor, so less of the wall shows above the
+ground. With a door, a stair of the walls' block is cut into the ground
+in front of it, one per block sunk, down to the floor.
+
+### How a cellar is built
+
+The cellar is dug under the ground floor, which stays where it was and
+becomes the cellar's ceiling. `3 tall` is 3 blocks of headroom, like
+`tall` on the `box:` line, so the cellar's floor (the floor's block) is
+4 blocks under the ground floor. Its walls are the walls' block (the
+ground storey's), with no windows; on a raised box the plinth keeps its
+own block where it passes round the cellar. The site gets dirt under
+its grass down to the cellar's floor, as for a sunk box.
+
+A ladder against the back wall, in the inside back-right corner, climbs
+from the cellar's floor up through a hole in the ground floor. The
+ladder up to the next storey (or the stairs) starts in the back-left
+corner, so the two never meet.
+
+### How storeys are built
+
+Each storey is a box as tall as `box:` says. Between one storey and the
+next is a floor one block thick: the walls' block all round (so the
+outside reads as one tall wall, and the corner posts run the full height)
+and oak planks inside, or the `floor:` block. `box: 7 wide, 5 deep, 4
+tall` with `storeys: 2` is 4 + 1 + 4 = 9 blocks of wall. The door is on
+the ground storey only; the windows are the same on every storey, one
+above the other. The roof sits on top of the last storey, and a chimney
+grows with it.
+
+A ladder, against the back wall in the inside back-left corner, climbs
+from the ground floor through a hole in each floor above. It comes with
+`storeys:`; there is no line for it. `stairs:` replaces it.
+
+### How walls upstairs are built
+
+`walls: stone bricks, spruce upstairs` makes the ground storey's walls
+stone bricks and every storey above it spruce planks. The floor between
+them shows on the outside as a beam: a row of the corners' block (logs
+lie along the wall) between the corner posts, with the floor's block
+inside. The corner posts run the full height as before, so with
+`corners: oak logs` the upper storey reads as a simple timber frame. The
+roof's gable ends (and a shed's filled-in sides, or a parapet) are the
+upper walls' block. Windows and doors are placed as before.
+
+### How a base course is built
+
+`walls: stone bricks, cobblestone at the foot` makes the bottom row of
+the ground storey's walls cobblestone, all the way round, the corners
+included: the corner posts start on top of it, so it reads as one band.
+A door cuts through it like any wall; the windows are above it. On a
+sunk box it is the lowest row that shows, the one at the grass. On a
+raised house it sits on the plinth, so with a cobblestone plinth the
+house has a two-block cobblestone base: the plinth under the floor, the
+foot beside it. A wing gets the same foot.
+
+### How weathered walls are built
+
+`weathered` swaps some blocks of the walls for their cracked and mossy
+kinds: about 18 in 100 cracked and 12 in 100 mossy, the rest as they
+are. Which blocks is fixed by where they are, so a file builds the same
+house every time (there is no seed to set), and moving it with `at:`
+gives a different but just as even pattern. It touches the walls' blocks
+(the walls, the foot and the walls upstairs) wherever they stand in the
+edge of the house: walls, gable ends, a parapet, the cellar's walls, and
+a plinth's edge when it is the foot's block. It never touches a chimney,
+the corners, trim or floors inside.
+
+Only some blocks have such kinds: stone bricks (cracked and mossy),
+cobblestone (mossy), deepslate bricks and polished blackstone bricks
+(cracked). Others stay as they are, so `walls: stone bricks, calcite
+upstairs, weathered` weathers the stone and leaves the calcite clean.
+When nothing on the line can weather, Mason says so and lists the blocks
+that can.
+
+### How a jetty is built
+
+Every storey above the ground storey is built as if the box were that
+much deeper, out at the front (and wider, with `sides`). The floor under
+the upper storey runs out to the new front wall, so from below the
+overhang shows its edge: the walls' block, or with walls upstairs, the
+oak log beam. The ground storey, its door, step and windows stay where
+they were. The upper storey gets its own corner posts at its own
+corners, and its windows are shared out along its own, longer walls.
+The roof sits on the upper storey, so it overhangs the jettied wall by
+one block like any other.
+
+### How stairs are built
+
+One stair for each block of storey height, each one block up and one
+block along from the last, then one block of the floor above to step off
+onto: `4 tall` takes 4 stairs and 5 blocks of wall. The flight runs along
+the inside of the back wall, climbing from left to right, when the back
+wall is long enough inside; otherwise along the left wall, climbing from
+the front. If neither is long enough, Mason says so. The floor above is
+open over every stair but the lowest, so there is headroom all the way
+up. With more storeys, each flight sits right above the last.
+
+### How a patio is built
+
+The deck is as wide as the box and level with the floor: on the ground
+for a box on the ground, on a solid plinth for a raised box (the plinth's
+block under it), and dug into the ground for a sunk box. The door opens
+onto it. The front step moves from the wall to the patio's front edge,
+in the middle: a raised box's steps go down to the grass, a sunk box's
+go up to it.
+
+### How a patio roof is built
+
+`roofed` puts a lean-to over the whole patio, of the patio's wood
+(oak stairs and slabs for an oak patio): rows across the patio, a stair
+then a slab in turn, climbing one block for every two towards the house,
+like a shed roof turned to face the front. Its top row sits against the
+front wall: on a one-storey house it is the main roof's front eave row,
+so the two roofs meet; on a taller house it is just under the upper
+windows. Its front edge stands on a fence post of the same wood at each
+outer corner, from the deck up. If the edge would come less than 2
+blocks above the deck (a patio too deep for the house), Mason says so.
+A roofed patio can't have a balcony over it.
+
+### How a balcony is built
+
+The floor between the ground and upper storeys runs on out of the front
+wall, over the whole patio, in the balcony's block. A fence stands along
+its front edge and down both sides, back to the wall. A door from the
+upper storey, the front door's block, opens onto it in the middle of the
+front wall, right above the front door; the windows keep clear of it as
+they do of the front door. The patio below keeps its full height.
+
+With `on posts` it needs no patio: it reaches 3 blocks out (a patio's
+depth when none is given), and a fence post of the same wood stands
+under each outer corner, from the ground up to the balcony floor. Over
+a patio, `on posts` puts the same two posts on the deck.
+
+### How the door and windows are placed
+
+The door stands on the floor in the middle of the front wall (left of
+the middle when the wall's length is even), two blocks high. On a raised
+box it opens onto the top of the front step.
+
+A pair (`2 wide`) takes the two blocks nearest the middle of its wall:
+centred on a wall of even length, and on an odd one (a 7-wide box) the
+middle block and the one to its left, the same tie-break as a single
+door on an even wall. The two doors are hinged at their outer sides.
+Everything that follows a door follows both: a step under each, a
+lintel over each, windows clear of both and the block either side, and
+stairs never over the block just inside either. A balcony's door stays
+a single door over the middle. A pair needs a block of wall between it
+and each corner, or Mason says the wall is too short.
+
+Windows start one block up from the floor, so a one-block window's top
+lines up with the top of the door. A taller window (`2 tall`) keeps the
+same bottom and grows upward, so its top is above the door's; there is
+always a row of wall under it, so a window can be at most one block less
+tall than its storey (Mason says so otherwise). Each wall is shared out into equal stretches,
+one per window, and a window goes in the middle of each. The corners are
+never windows, and in a front wall neither are the door and the block
+either side of it. A wall with room for fewer gets as many as fit (a
+wall with no room gets none). A window that would open onto a stair just
+inside any of its rows is left as wall.
+
+A pair (`2 wide`) is placed by the same rule: the two blocks nearest the
+middle of its stretch (on a tie, the right or back one, as for a single
+window). A wall gets as many pairs as fit with a block of wall either
+side of each, so a 4-block wall gets one pair in its middle, not two
+touching; a pair never straddles a door. On a 7-wide box the front wall
+beside a door has no room for a pair, so it gets none; a 9-wide box has
+a pair either side.
+
+Windows marked `upstairs` (`1 per wall upstairs`, `1 tall upstairs`, `1 wide upstairs`)
+change only the storeys above the ground one; what the line doesn't mark
+is the same on every storey, so `2 tall, 1 per wall upstairs` makes the
+one window upstairs 2 tall too. Upstairs windows of their own are spread
+over their own wall: they keep clear of a door on that storey (a
+balcony's) and of a chimney against the wall's middle, not of the doors
+and hearth below.
+
+A wing door stands in the middle of the wing's front wall, like the
+front door in the box's. On a raised or sunk house it gets its own step.
+
+A back door stands in the middle of the back wall, opening outwards. On
+a raised house a step goes down from it to the grass behind; on a sunk
+house a step is cut up to the grass. The back windows keep clear of it
+as the front windows do of the front door.
+
+A side door (`left` or `right`) stands in the middle of that side wall,
+opening outwards, with its own step like a back door. The windows in
+that wall keep clear of it and the block either side; on a 5-deep box
+that leaves no room for any. A side door can't go in the wall the box
+shares with a wing.
+
+Stairs inside never cover the block just inside a door: if a door is in
+the way of the back wall's flight (a back door), they take the left
+wall; if that is in the way too (a left door) or too short, Mason says
+so.
+
+### How a gable roof is built
+
+The ridge runs along the box's longer side (along the width when the box
+is square), unless the roof line says which way: `ridge front to back`
+puts a gable over the front wall and one over the back, `ridge side to
+side` puts them over the side walls. The roof overhangs the walls by one block all round and climbs
+one block for each block inward. When the span is odd, a slab of the same
+block caps the ridge. The triangles at each end are the walls' block
+(the `upstairs` block, when there is one).
+
+### How a hip roof is built
+
+(`ridge front to back` and `ridge side to side` turn a hip roof's short
+ridge the same way as a gable's.)
+
+Like a gable roof, but the two ends slope too, so there are no
+triangles of wall. Each layer is a ring of stairs one block inside the
+one below. On a long box the top is a short ridge of slabs (or two rows
+of stairs meeting, when the span is even); on a square box with an odd
+span, a single slab.
+
+### How a shed roof is built
+
+One slope across the whole box, rising from the front to the back, one
+block for every two blocks back: a row of stairs, then a row of slabs
+half a block higher, in turn. It has a one-block overhang all round. The side
+walls are filled up to the slope with the walls' block, and the back
+wall up to the roof, so the back is the tall side.
+
+### How a flat roof is built
+
+One layer of slabs of the roof's block, sitting on top of the walls and
+overhanging them by one block all round. Nothing is filled in above the
+walls. A chimney rises to 2 blocks above the slabs.
+
+With `parapet`, there is no overhang: the walls go on up one block, in
+the walls' block, round the edge, and the slabs fill the inside at the
+same level. The corner posts stop below it, so the parapet reads as a
+band of the walls' block along the top. On a wing the parapet runs round
+the wing's roof too, and the box's wall between them stands as part of
+the box's parapet.
+
+### How a steep roof is built
+
+`steep` makes any sloping roof climb twice as fast: a gable or hip
+climbs two blocks for each block inward, with a full block of the roof's
+block under each stair but the overhang's, so the slope is solid; a shed
+climbs one block for each block back, all stairs, no slabs. Everything
+else is the same: the one-block overhang all round (gable ends too), a
+slab on an odd ridge, the gable triangles filled up in the walls' block,
+a wing's roof steep like the box's, a chimney 2 above the ridge.
+
+### How trim is built
+
+`trim:` names one block, and the rule is the same for every opening: one
+block of it straight over each door (two above the door's foot), each
+window (over its top row, however tall it is) and a hearth, and one
+straight under each window. A balcony door
+gets a lintel too. Trim takes the place of wall only: the foot of the
+walls (a sill in the base course), the walls upstairs, the walls' own
+block. Where the block over or under an opening is anything else (a
+corner post, the beam, a floor, the roof, or nothing yet because the
+window is in the top row), it is left as it is. Nothing goes beside an
+opening, so trim never runs into a corner or another window.
+
+### How a wing is built
+
+The wing's back wall is in line with the box's, so a wing less deep than
+the box is set back from the front: that step in the front is the L. The
+wing shares the box's side wall, and the stretch of it between the wing's
+front and back walls is left open, so inside it is one L-shaped room on
+each storey. The wing gets its own corner posts, also where its front
+meets the box. The box and wing are placed together: centred on the
+site, or with `at:` naming their front-left corner.
+
+The wing's roof is the box's style and block, its ridge running out from
+the box. It stops at the box: it never goes over the box's walls, and it
+covers the box's overhang on that side. A wing no deeper than the box has
+a ridge no higher, so on the box's gable end (a box wider than deep) the
+wing's roof meets the gable wall cleanly. Against a sloping side (a deep
+box, or a hip roof's end) small gaps can show where the slopes cross.
+
+A wing with fewer storeys (`1 storey`) is open into the box only on its
+own storeys; above them the shared wall is an outside wall of the box,
+with windows like any other. The wing's roof sits on the wing's own top
+and stops at that wall. A window there stays when it is above the wing's
+roof and is left as wall when any of it is behind the roof (a steep wing
+roof can climb past a window's bottom).
+
+A shed on the wing (`roof: gable, oak, shed on the wing`) is a lean-to,
+built like the roof over a patio: rows of stairs and slabs in turn, one
+block up for every two in, its top row against the box's wall at the
+height of the storey above the wing, so just under that storey's
+windows. It slopes down away from the box over the wing and one block
+past its outer wall and its front and back. The wing's walls follow the
+slope: they stop under it at the outer side and are built up to it near
+the box. The outer wall must keep 3 blocks above the floor, so a wing
+too wide for that gets "make the wing narrower". A wing as tall as the
+box has no wall above it to lean on, so it needs fewer storeys.
+
+The patio and stairs stay on the box. Windows go in the wing's outside
+walls as in the box's (the wall the box and wing share gets none), and
+`doors: front, wing front` puts a door in the wing's front wall too. A
+chimney cannot go on the wing's side.
+
+### How a tower is built
+
+A tower is a square of the box in one corner: its two outer walls are the
+box's walls, so below the eaves it is part of the rooms and adds nothing
+inside. At the eaves the box's roof is cleared over the tower and over
+the overhang on its outer sides, and the tower's own storeys go up from
+there, each built as a storey of the box is: a floor at the eaves, the
+walls of the storeys above the ground one (with a beam under them when
+they differ from the ground storey's), corner posts, and windows by the
+`windows:` line's upstairs number and size. A tower wall gets a window
+only where the box's roof is not right in front of it, so on the side
+facing the roof only the ones above it show. On top is a hip roof of
+the roof line's block (steep if the roof is), which on a square tower
+is a small pyramid.
+
+A tower is at least 3 wide and leaves 2 blocks of the box beside it on
+each side. Its walls must reach the box's ridge (a steep roof needs a
+taller tower). It can't share a corner with a corner chimney, can't
+stand where a wing's roof would run into it, and a jettied house can't
+have one so far. There is no way up into it yet; it is a lookout seen
+from outside.
+
+### How a chimney is built
+
+`left` means against the outside of the left wall, in its middle (the
+same block a side door would take; left of the middle when the wall's
+length is even). `back right` means outside the right wall, at its back
+end: the column touches the corner post from the side. It stands on the grass (beside a
+raised box's plinth, not on it) and rises to 2 blocks above the ridge, or
+2 above the walls when there is no roof, replacing the roof's overhang
+where it passes through.
+
+### How a hearth is built
+
+`with a hearth` takes out the wall block at floor level in front of the
+chimney and puts a campfire there: a fire in the wall, the chimney right
+behind it, the wall going on above it. The windows in that wall keep
+clear of the hearth and the block either side, as they do of a door, on
+every storey; on a 5-deep box that leaves the ground storey's side wall
+blank. Stairs never cover the block in front of the fire; if they have
+nowhere else to go, Mason says so. A door and a chimney can't share a
+wall's middle, and a hearth needs a chimney in the middle of a wall.
+
+## Seeing a file
+
+Each label in a picture starts with the line of the file it shows,
+word for word, and adds what Mason worked out in brackets, for example
+`roof: gable, oak  (ridge at y = 7)`; a long one puts that under the
+line, in a second label. To keep the text readable on a phone, a step's
+pictures label only the site, the box and the lines that step adds or
+changes against the step it builds on (named in the file's first note,
+"the step 31 house"). A view drawn for an older feature, such as the
+hearth, keeps its own labels when the step adds nothing to it.
+
+```
+python -m blockrender scenes/examples/mason/mason_steps.py
+```
+
+renders every step to `out/mason_<step>_iso.png`, `_front.png` and
+`_top.png`, plus `_section.png` (a cut through the middle, seen from the
+front) for a raised or sunk box, more than one storey or a cellar, `_rear.png` (from
+behind) for a chimney at the back or weathered walls, and `_side.png` (a cut through the
+door, seen from the left) for a patio, balcony or jetty, `_rear.png` for a back door,
+`_left.png` or `_right.png` (the elevation from that side) for a side door, and `_inside.png` (the ground
+storey with its front and left walls and the floor above cut away) and
+`_upper.png` (the floor between storeys on its own) for stairs, and
+`_hearth.png` (a slice of the ground storey by the hearth's wall, seen
+from inside) for a hearth. A shed
+roof or a wing also gets `_rear.png`; with a wing on the right the iso
+view is from the front right. From Python, `blockrender.mason.compile_file(path)` returns
+the parts and a `World` of blocks.
+
+## How the compiler is organised
+
+The compiler is in `blockrender/mason/`, one small file per word. Each
+word's file starts with a few plain sentences saying what the word does,
+then holds how its line is read (its parts, the words that change it and
+its error messages) and how it is built (where its blocks go).
+
+| File | Holds |
+|---|---|
+| `compiler.py` | The order everything runs in, top to bottom: read every line, lay out the house (where each part stands, and every check that needs only the plan), then place the blocks from the ground up. Also `Build`, what a file compiles to. |
+| `words.py` | The list of words, in the order of the word table above (the order `Words Mason knows: ...` lists them), their other names (`stories:`), words that belong on another line (`hearth:`), and reading a file line by line. |
+| `reading.py` | Helpers every reader shares: splitting a line into parts, a block in plain words, a number, a size, a place or corner, and the error message with the file and line. |
+| `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
+| `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
+| `box.py` | `box:` and `storeys:`: the box, its floor and its storeys. |
+| `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
+| `cellar.py` | `cellar:`: the room under the ground floor and its ladder. |
+| `walls.py` | `walls:`, `corners:` and `floor:`: what the box is made of, the foot, the walls upstairs and weathering. |
+| `wing.py` | `wing:`: the wing, the wall it shares with the box, and its roof (a shed on the wing too). |
+| `doors.py` | `door:`: where each door goes and building it. |
+| `jetty.py` | `jetty:`: the upper storeys sticking out, and what it can't go with. |
+| `patio.py` | `patio:`: the deck and the roof over it. |
+| `balcony.py` | `balcony:`: the floor carried out, its fence and its door. |
+| `stairs.py` | `stairs:`, and the ladder it replaces. |
+| `windows.py` | `windows:`: how many fit in each wall, and what they keep clear of. |
+| `trim.py` | `trim:`: lintels and sills. |
+| `roof.py` | `roof:`: every style by one rule. |
+| `tower.py` | `tower:`: the corner tower. |
+| `chimney.py` | `chimney:`: the column and the hearth. |
+
+A new word gets a file of its own, a line in `words.py`, and a step in
+`compiler.py` where it is laid out or built.
+
+## Language log
+
+### Step 1: a site and a box
+
+Added `site:` and `box:`, written as
+
+```
+site: 1x1 chunks
+box: 7 x 5, walls 4 high, stone bricks
+```
+
+The box is centred on the site, with a floor and hollow walls.
+
+### Step 2: a gable roof
+
+Added `roof: gable, oak stairs`.
+
+### Refinement after step 2
+
+Reread both files as a reader on a phone would. Changes:
+
+| Before | After | Why |
+|---|---|---|
+| `box: 7 x 5, walls 4 high, stone bricks` | `box: 7 wide, 5 deep, 4 tall` and `walls: stone bricks` | `7 x 5` didn't say which number was the width. One line held three things in a fixed order; now each line says one thing and the size words can come in any order. |
+| `walls 4 high` | `4 tall` | Matches `wide` and `deep`, and is shorter. |
+| `roof: gable, oak stairs` | `roof: gable, oak` | A roof is always stairs, so the word added nothing. `oak stairs` and `oak planks` still work. The block may be left out (oak). |
+| floor always the walls' block | optional `floor:` | Lets a floor differ without touching the walls. |
+| box always centred | optional `at: 2 from left, 3 from front` | Places the box; still centred when left out. |
+| `1x1 chunks` only | `1x1`, `1 x 1`, `chunk` or `chunks` | Fewer ways to get an error for nothing. |
+
+### Step 3: corner posts
+
+Added `corners: oak logs`: a post at each corner, the full height of the
+walls, in another block. The proposal was `walls: stone bricks, corners oak
+logs`; a line of its own keeps the rule from the last refinement (one
+thing per line) and reads the same. Block names may now be plural.
+
+### Step 4: raised on a plinth
+
+Added `raised: 1, cobblestone`, like the farmhouse: the floor sits on a
+plinth one block above the grass, with a step up in the middle of the
+front. The step leads to a blank wall until the door step. A front cut
+view is drawn for a raised box.
+
+### Step 5: sunk into the ground
+
+Added `sunk: 1`: the floor is one block below the grass, the lowest row of
+wall is below grade, and the site gets a layer of dirt under its grass. A
+front cut view shows the part below the ground.
+
+### Refinement after step 5
+
+Reread all five files as a reader on a phone would. The test ladder files
+were updated to match (steps 1 to 3 needed no change).
+
+| Before | After | Why |
+|---|---|---|
+| `raised: 1, cobblestone` | `raised: 1 block on cobblestone` | `1, cobblestone` didn't say what the 1 counted or what the cobblestone was for. The old form still works, and so does `raised: 1`. |
+| `sunk: 1` | `sunk: 1 block` | Matches `raised`. `sunk: 1` still works. |
+| `raised:` and `sunk:` as two words, or one word with a sign (`floor level: +1` / `-1`)? | kept as two words | Plain words say which way without a plus or minus sign, and a box is never both (Mason says so if a file tries). |
+| `raised:` / `sunk:` last in the file | right after `box:`, before `walls:` | The step files now read from the ground up: the plot, the box, what it stands on, its walls, its corners, its roof. Line order still doesn't matter to Mason. |
+| `walls:` needed | optional, stone bricks if left out | The smallest file is now two lines (`site:` and `box:`). |
+| words listed in the order they were added | listed ground up | Error messages and this page list words in the order a file reads. |
+
+### Step 6: a door and windows
+
+Added `door: front, oak` and `windows: 2 per wall, glass panes`. The door
+meets the raised box's front step; a sunk box gets a stair down to its
+door. The proposal said `2 per side`; `per wall` says plainly that every
+wall gets them, the front and back too, not only the left and right sides.
+The front step's label no longer says "no door yet".
+
+### Step 7: a chimney
+
+Added `chimney: back right, bricks`, as proposed: a brick column outside
+the right wall at the back corner, its top 2 above the ridge. "Outside
+that corner" could mean behind the back wall or beside the side wall;
+Mason puts it beside the side wall, where it stands against the gable
+end on a wide box. No smoke or fire on top: less decor. A view from
+behind is drawn for a chimney at the back.
+
+### Refinement after step 7
+
+Reread all seven files as a reader on a phone would. No step file needed
+a change: every earlier file still compiles to the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `site:` needed | optional, `1x1 chunks` if left out | Most builds sit on one chunk. The smallest file is now one line (`box:`). The step files keep their `site:` line, since it says where the box is. |
+| `windows:` only (or `corners:`, `walls:`) | `window:` or `windows:`, `corner:` or `corners:`, and so on | The singular and plural are easy to mix up when typing on a phone; both mean the same. |
+| labels in the pictures in their own words (`Raised 1 block on cobblestone`, `Corners: oak log posts`) | each label quotes its line (`raised: 1 block on cobblestone`, `corners: oak logs`), with what Mason worked out in brackets | The picture and the file now read the same, so a reader can match a line to what it built. |
+| `door: front, oak`: drop `front`, as it is the only wall a door can go in? | kept | It tells the reader where the door is. `door: oak` still works. |
+| `door:` and `roof:` take a material (`oak`), the other words take a block (`oak logs`, `glass panes`) | kept | A door or roof is always made into a door or stairs, so the material is enough; `oak` alone would not say whether corners are logs or planks. |
+| `windows: 2 per wall` (proposed `2 per side`) | kept from step 6 | "Side" could mean only the left and right walls. `2 in each wall` also works. |
+
+### Step 8: a second storey
+
+Added `storeys: 2`, as proposed. The open question was whether `4 tall`
+in `box:` means the whole house or one storey. It means one storey, as
+it always did (the walls above a floor), and the step file says so with
+`4 tall per storey`; `4 tall` alone still works. The house is then 9
+blocks of wall: two storeys of 4 and a floor between. The floor between
+is oak planks unless `floor:` names a block, so it shows against the
+stone in the cut view. A ladder in the back-left corner comes with it
+(no line of its own). A cut view is drawn for more than one storey.
+
+### Step 9: a patio
+
+Added `patio: front, 3 deep, oak planks`, as proposed: a deck across the
+whole front, level with the floor. On the raised house it replaces the
+single step, and the step goes down from the patio's front edge, in the
+middle. `deep` matches `box:`. A cut through the door, seen from the
+left, shows the patio level with the floor.
+
+### Refinement after step 9
+
+Reread all nine files as a reader on a phone would. Only the step 9 file
+changed (`oak planks` to `oak`); every file, step 9 included, still
+compiles to exactly the same blocks as before the refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `patio: front, 3 deep, oak planks` | `patio: front, 3 deep, oak` | Reads like `door: front, oak` and `roof: gable, oak`. A wood alone now means its planks wherever a block goes (`floor: spruce`), so there is one way to say "oak" across the file. `oak planks` still works. |
+| `stone brick`, `glass pane`, `oak plank`: an error | the same blocks as the plurals | A plural already worked for a block named in the singular (`oak logs`); now the singular works for one named in the plural. One less thing to remember. |
+| `stories: 2` (American spelling): unknown word | the same as `storeys: 2` | Both spellings are common. |
+| `floors: 2`: "there is no block called '2'" | "'floor:' is what the floors are made of; for how many storeys, write 'storeys: 2'" | `floors:` is `floor:` (the floors' block), so a number there is almost surely meant as storeys; the message now says so. |
+| `box: ... 4 tall` with `storeys: 2`: 4 in all, or 4 each? | `4 tall per storey` in the step files; `4 tall` alone still means one storey | Says it in the file instead of only in this page. |
+| six words each with their own code for "a number or a corner, and a block, in any order" | one shared reader | Not a language change: the compiler is smaller, and every such line now gives the same kind of message (`'x' is extra: write it like 'windows: 2 per wall, glass panes'`). A door or patio at the back now says "can only go at the front so far". |
+
+### Step 10: stairs inside
+
+Added `stairs: oak`, as proposed: a straight flight in place of the
+ladder, along the back wall (it fits: 4 stairs and a block to step off
+onto, in the 5 blocks inside the back wall). The floor above is open over
+every stair but the lowest; leaving the lowest covered means a flight on
+a third storey stands on floor, not over a hole. There is no line for
+which wall: Mason picks the back, then the left. The outside of the
+house is unchanged; two new views show the inside.
+
+### Step 11: hip and shed roofs
+
+Added two roof styles to the step 3 house: `roof: hip, oak` (step 11)
+and `roof: shed, oak` (step 11b). Both are one word on the `roof:` line,
+so they went in one step with two files, one per style. The three styles
+are built by one rule in Mason (rows of stairs climbing one per block,
+the wall filled up under any row that passes over it), so every earlier
+file still builds exactly the same gable roof. A shed rises to the back
+for now; it is as steep as a gable, so on a 5-deep box its back edge is
+6 above the walls.
+
+### Refinement after step 11
+
+Reread all twelve files as a reader on a phone would. Only the step 11b
+file changed (it now says `high at the back`); every file still compiles
+to exactly the same blocks as before the refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `roof: shed, oak` | `roof: shed, high at the back, oak` | The line didn't say which way the roof slopes; now the file says it, the way `door: front` says where the door is. It may be left out (the back is the only high side so far); `rising to the back` also works, and another side says "only be high at the back so far". On a gable or hip roof it says those are the same height all round. |
+| `hip`, `shed` only | also `hipped` and `lean-to` | The names people often use for these roofs. |
+| `stairs:` only | also `staircase:` | Some readers call the flight a staircase. |
+| `stairs: oak` next to the front step (`raised:`): two kinds of steps? | kept | The front step comes with `raised:` or `sunk:` and has no line of its own, so `stairs:` only ever means the flight inside; the labels say "front step" and "stairs: oak (4 up, along the back wall)". |
+| stairs: pick a wall with `stairs: back, oak`? | not added | Mason picks the back, then the left, and the label says which; one less thing to write. |
+| `roof:` styles each built their own way | one rule for all three | Not a language change: the compiler is smaller, and a fourth style is a few lines. |
+
+### Step 12: a wing, for an L-shaped plan
+
+Added `wing: right, 5 wide, 3 deep` to the step 3 house. The proposal
+was `4 deep`; `3 deep` sets the wing 2 back from the front, so the L
+reads clearly in the plan.
+
+`wing:` or a second, named `box:` line? A second box would need a name
+on each line (`box shed: ...`), a way to say where it goes (`at:` for
+each box), and a rule for which box each `walls:` or `roof:` line means;
+that breaks "one fact per line, each word once". `wing:` says in one line
+what it is and where it goes, and takes everything else from the box.
+It is less general (one wing, on a side, back in line), which is the
+simple, robust rule this step needed.
+
+The wing's roof follows one rule: the same style, its ridge running out
+from the box, stopping at the box. A lower wing roof butts into the
+box's gable wall; there is no valley. The house is centred as a whole,
+so the step 3 house moves 2 blocks left; apart from that, only the wing,
+its roof and the opening in the shared wall are new.
+
+### Refinement after step 12
+
+Reread all thirteen files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `at:` placed the box, even with a wing on the left | `at:` places the house: the front-left corner of the box and wing together | Without `at:` the whole house was already centred, so `at:` now means the same thing: where the house goes. No step file uses `at:` with a wing, so nothing moved. |
+| `box: 7 wide, 5 deep` (no height): "box needs how tall it is"; `wing: right, 3 tall`: "'3 tall' is not right here" | "say how tall the box is, like 'box: 7 wide, 5 deep, 4 tall'"; "a wing is as tall as the box: leave out '3 tall'" | One message shape for a missing size on both lines, and a plain reason when a wing is given a height. |
+| `wing:` or a second `box:`? | `wing:` kept | Rereading the step 12 file, `wing: right, 5 wide, 3 deep` still says where and how big in one line, and nothing else in the file had to change. A second named box stays a later option, if a house ever needs two wings. |
+| `wing: right, 5 wide`: 5 counting the shared wall, or not? | not, as built | The front elevation shows 5 blocks of new wall beside the box, so the number matches what a reader counts. The label says the back is in line. |
+| two size readers (`box:` and `wing:`) | one | Not a language change: the compiler is smaller. |
+
+### Step 13: doors and windows in the wing
+
+Added a wing door and windows in the wing's walls, with no new word:
+`doors: front, wing front, oak` and `windows: 2 per wall, glass panes`
+on the step 12 house.
+
+Where does a wing door go? Three readings were tried:
+
+| Reading | Kept? | Why |
+|---|---|---|
+| `wing door: front, oak` | no | A two-word word. It invites `wing windows:`, `wing roof:` and so on, so every word could come twice; "each word once" breaks. |
+| `door: wing front, oak` | yes, as a place | `door:` still appears once and the line still says where. |
+| `doors: front, wing front, oak` | yes, in the step file | The same rule, with both places on one line. A word may be plural, so `doors:` reads naturally for two. |
+
+`windows:` already meant every wall, so it now reaches the wing's outside
+walls too. The wing's walls are short: with its door and the blocks
+beside it, the wing's front has room for one window, and its 3-deep side
+for one. Rather than stop with an error, a wall too short for the count
+now gets as many as fit. The labels quote the word as written
+(`doors:`, not `door:`).
+
+Two open points from earlier steps were fixed here:
+
+- On step 10, a back window sat behind the second stair. A window that
+  would open onto a stair just inside it now stays wall. Step 10 changes
+  by one block: (6, 2, 9) is stone bricks, not a glass pane.
+- The step 11b shed roof looked too tall (its back edge 6 above the
+  walls on a 5-deep box). It now climbs one block for every two back,
+  in stairs and slabs in turn, so its back edge is at y = 6, not 9. Step
+  11b is the only file this changes; the gable and hip roofs are as
+  before.
+
+### Step 14: a flat roof
+
+Added `roof: flat, oak` to the step 3 house: a layer of oak slabs on the
+walls with the same one-block overhang as the other roofs. It is a
+fourth style on the `roof:` line, so there is no new word, and Mason
+builds it by the same rule as the others: rows across the box from
+front to back, here with no climb at all and slabs in place of stairs.
+
+A parapet (a low wall round the edge) was left out: it needs a second
+block and a rule for how it meets the overhang, and a flat roof reads
+clearly without it. It can come later as `roof: flat, oak, parapet`.
+
+### Refinement after step 14
+
+Reread all sixteen files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks
+as before the refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `roof: flat, oak slabs`: "there are no stairs of 'oak slabs'" | the same as `roof: flat, oak` | A flat roof is slabs, so a reader will write slabs. Any roof now takes `oak slabs` (or `oak slab`) as its block; it still means oak, made into stairs or slabs as the style needs. A block with neither says "no stairs or slabs of". |
+| `door: wing front` only | also `door: front of the wing` | Reads as a sentence; `wing` alone also works. |
+| `doors: front, wing front, oak` or `wing door: front, oak`? | `doors:` kept | Rereading step 13, the one line still says where every door is. `wing door:` would start a second set of words for the wing. |
+| `windows: 2 per wall` now means "up to 2" in a short wall: say `up to 2 per wall`? | kept | Most walls get exactly the number; the wing's short walls are the exception, and the picture shows them. A longer line for every file to cover a few walls was not worth it. |
+| flat roof parapet | not added | See step 14. |
+| `sunk:` and `storeys:` each with their own reader | one reader for a line that is a single number | Not a language change: the compiler is smaller, and both say "should be how many blocks (or storeys), like 'sunk: 1'". |
+
+### Step 15: a balcony
+
+Added `balcony: front, oak` to the step 10 house: its upper floor
+carried out over the patio, an oak fence round the edge, and a door onto
+it above the front door. Nothing else on the house changes.
+
+A balcony without a patio: posts down to the ground, or an error? Mason
+says "a balcony stands over the patio: add 'patio: front'". Posts would
+be a second thing for one line to build (and a second block to name),
+and a patio under a balcony is what the step asked for. A balcony on a
+one-storey house says "add 'storeys: 2'". The balcony takes the
+patio's depth; there is no `3 deep` on its line, so the two can't
+disagree. The fence's wood follows the balcony's block, so there is no
+fence block to name either.
+
+### Refinement after step 15
+
+Reread all seventeen files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks
+as before the refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `deck:`: unknown word | the same as `patio:` | Many readers call it a deck; this page already did. |
+| `balcony: front, 3 deep, oak`? | not added | The balcony is as deep as the patio under it; a second number could only disagree. |
+| `balcony: front, oak, spruce fence`? | not added | The fence follows the balcony's wood. One less block to name. |
+| balcony without a patio: posts to the ground? | an error, kept from step 15 | One line builds one thing. Posts can come later as their own step if a house needs them. |
+| `door:` names the balcony's door too (`door: front, balcony, oak`)? | not added | The balcony always has a door, so the line would only repeat `balcony:`. It takes the front door's block. |
+| the door, patio and balcony each with their own code for "front only so far" | one | Not a language change: the compiler is a little smaller, and a door's places are kept by name (`front`, `wing front`). |
+
+### Step 16: a back door
+
+Added `back` as a door place, with no new word: `doors: front, back,
+oak` on the step 6 house. The back door is in the middle of the back
+wall, with a step down to the grass behind (a step cut up to it on a
+sunk house), built by the same rule as the front step. The back windows
+move out one block each to keep clear of the door, as the front windows
+always have; that is the only other change from step 6.
+
+Stairs and a back door meet in the step 10 house: the flight runs along
+the back wall, right where the door would open. Rather than move the
+door, the flight takes the left wall; on a house whose left wall is too
+short for it, Mason says "the stairs would block the back door". The
+ladder (in the back-left corner) never meets a back door.
+
+### Step 17: a parapet on a flat roof
+
+Added `parapet` to the `roof:` line, with no new word: `roof: flat, oak,
+parapet` on the step 14 house. The walls go on up one block round the
+edge, in the walls' block, and the slabs fill the inside at the same
+level.
+
+Does the parapet replace the overhang? Yes. An overhang outside a
+parapet would be a ledge round the house, not eaves: it would hold rain
+rather than shed it, and it would hide the parapet from below. With no
+overhang the parapet sits right on the wall line, so the outside reads
+as one wall that rises a block above the roof. Only a flat roof takes a
+parapet; on another style Mason says "only a flat roof has a parapet".
+
+The corner posts stop at the walls' old top rather than running up
+through the parapet: the parapet is "a one-block wall of the walls'
+block", and one block for the whole ring is simplest to read and build.
+
+### Step 18: a roof over the patio
+
+Added `roofed` to the `patio:` line, with no new word: `patio: front, 3
+deep, oak, roofed` on the step 9 house. A lean-to of oak stairs and
+slabs covers the whole patio, sloping down away from the house, on an
+oak fence post at each outer corner. The step 9 house reads more clearly
+than a one-storey one: on one storey the patio roof joins the main
+roof's eaves and is hard to tell apart.
+
+Three choices, each to keep the line short:
+
+| Choice | Why |
+|---|---|
+| the roof's block is the patio's wood, made into stairs and slabs | `roofed` alone says enough; `patio: front, oak, spruce roof` would be a second block on one line. |
+| one block up for every two out, as a shed roof climbs | At one for one, a 3-deep patio on a one-storey house would leave 1 block of headroom at the edge. At one for two it leaves 2 there and 4 on step 9. |
+| the top row at the eaves (one storey) or under the upper windows | Both are found from the house, so the line needs no height. |
+
+A roofed patio with a balcony says "a roofed patio can't have a balcony
+over it": the balcony is already a roof over the patio, and the two
+would fight over the same blocks.
+
+### Refinement after step 18
+
+Reread all twenty files as a reader on a phone would. Two step files
+changed, in wording only: step 13 now says `doors: front and wing front,
+oak` and step 16 `doors: front and back, oak`. Every file, those two
+included, still compiles to exactly the same blocks as before the
+refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `doors: front, back, oak`: three parts that look alike | `doors: front and back, oak` | `and` now separates parts like a comma, anywhere (`at: 4 from left and 5 from front`). The two places read as one phrase and the block as another, the way it would be said aloud. Commas still work. |
+| `patio: front, 3 deep, oak, roofed` or a `patio roof:` word? | `roofed` kept | `patio roof:` would be a two-word word, the start of a second set of words for the patio. `covered` and `with a roof` also work. |
+| `roof: flat, oak, parapet` or `parapet: stone bricks`? | `parapet` kept on the roof line | A parapet only exists on a flat roof, and its block is the walls'; a word of its own would need a rule for when it is ignored. `with a parapet` also works. |
+| `patio: ..., roofed` with a `balcony:` | an error, kept from step 18 | Both are a roof over the patio. |
+| a back-only door with a patio: the side view cut at x = 0 | the cut goes through the middle of the box | Not a language change: the door's own x, y, z (a copy of the front door's place) are gone; each door is kept only by place. |
+| the roof and patio lines each picked out their extra word (`parapet`, `roofed`) their own way | one shared helper | Not a language change: the compiler is a little smaller. |
+
+### Step 19: a side door
+
+Added `left` and `right` as door places, with no new word: `doors: front
+and left, oak` on the step 6 house. The door stands in the middle of the
+left wall with its own step down to the grass, built by the same rule as
+the back door's. The iso view looks from the door's side, and a new
+elevation shows that side flat on.
+
+The left wall of a 5-deep box is 3 blocks between its corners; the door
+and the block either side of it take all three, so that wall's two
+windows go. Rather than squeeze them in or add a rule for it, the
+existing rule ("windows keep clear of a door and the block either side")
+decides, and the label says "none beside the door".
+
+Stairs had one special case (a back door pushes them to the left wall).
+It is now one rule for every door: the flight never covers the block
+just inside a door. No step file changes because of it; on a house much
+wider than its storey is tall, a back door no longer moves the flight
+when the flight doesn't reach the middle of the back wall.
+
+### Step 20: a balcony on posts
+
+Added `on posts` to the `balcony:` line, with no new word: `balcony:
+front, oak, on posts` on the step 8 house, which has no patio. The upper
+floor runs out 3 blocks over the grass, with the same fence and door as
+the step 15 balcony, on an oak fence post at each outer corner, from the
+ground to the balcony floor. The balcony over a patio (step 15) builds
+exactly as before.
+
+Three choices, each to keep the line short:
+
+| Choice | Why |
+|---|---|
+| 3 blocks out, with no depth on the line | A patio's default depth, so a balcony on posts matches one over a patio. A depth word would only be needed here, and could disagree with a patio's. |
+| the posts are the balcony's wood, as a fence | The fence round the edge is already that; no second block to name. |
+| `on posts` with a patio puts the posts on the deck | One meaning for the words wherever they appear. Without either, Mason says "a balcony stands over the patio or on posts". |
+
+### Refinement after step 20
+
+Reread all twenty-two files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks
+as before the refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `doors: front and left wall`: "there is no door of 'left wall'" | the same as `doors: front and left` | With four walls to choose from, a reader will often say "the left wall" or "the left side". A place may now end in `wall` or `side` (or, for a chimney, `corner`) and start with `the`, on the `door:`, `chimney:`, `patio:` and `balcony:` lines. Block names keep their own words, so `corners: cobblestone wall` is still the cobblestone wall block. |
+| `balcony: front, oak` with no patio: build it on posts without being told? | `on posts` kept, and the error names it | The line then says what is built; a reader can't mistake a balcony on posts for one over a patio that was left out. The message is "a balcony stands over the patio or on posts: add 'patio: front' or write 'balcony: front, on posts'". |
+| `balcony: front, 2 deep, oak, on posts`? | not added | See step 20: 3 out, like a patio. |
+| `door: left` with the wing on the left | an error, kept from step 19 | "the left wall is shared with the wing: put the door on the right". The opening into the wing is already there. |
+| a left wall with no room for windows beside its door: move the door off centre? | kept: the door in the middle, no windows | One rule for every door ("the middle of its wall") and one for every window ("clear of a door and the block either side"). The label says "none beside the door". |
+| doors in the front, back and wing front, each with its own code for where it goes and where its step runs | one rule for every wall | Not a language change (step 19): a door's place is the middle of its wall, its step runs out from it, and the windows and stairs keep clear of every door the same way. |
+
+### Step 21: walls upstairs
+
+Added `upstairs` to the `walls:` line, with no new word: `walls: stone
+bricks, spruce upstairs` on the step 8 house. The ground storey stays
+stone; the upper storey is spruce planks, standing on a beam of oak logs
+(the corners' block) where the floor between them meets the outside
+wall. With the oak log corner posts that is a simple timber frame: no
+studs or braces, flat planks between.
+
+How per-storey walls fit "each word once" was the question. The
+candidates:
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `walls: stone bricks, spruce upstairs` | yes | The walls stay one word on one line, and the line says what they are, bottom and top. `upstairs` marks a part the way `roofed` or `on posts` does elsewhere. Read aloud, it is how one would say it. |
+| `upstairs: spruce planks` | no | A new word that names a place, not a part: upstairs could mean the walls, the floor or the windows. It would also be the first word that changes another word's meaning (`walls:`). |
+| `storey 2: spruce planks` | no | A word with a number in it is the start of `storey 3:`, `storey 1:` and the twins the rules forbid; and it says no more than `upstairs` on a two-storey house. |
+| `upper walls: spruce planks` | no | A two-word twin of `walls:`, like the `patio roof:` turned down after step 18. |
+
+Two smaller choices: the beam is the corners' block, so there is no
+second frame block to name (with no `corners:` line it is the walls'
+block, a plain band); and `upstairs` means every storey above the
+ground, so a third storey needs nothing more.
+
+
+### Refinement after step 21
+
+Reread all twenty-three files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `upstairs: spruce planks`: "unknown word 'upstairs'" and the list of every word | "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'" | It is the first thing a reader will try, so the message now says where it goes. `beam: oak logs` likewise says the beam is the corners' block. |
+| `walls: stone bricks, spruce` (no `upstairs`) | an error, kept: "'spruce' is extra: write it like 'walls: stone bricks, spruce upstairs'" | Two blocks with nothing to say which is where would be a guess. |
+| the beam: its own block on the walls line (`walls: stone bricks, spruce upstairs, oak log beam`)? | not added | The corners' block already says what the frame is made of; a third block on one line would be hard to read. |
+| `upstairs` on other lines (`windows: 1 per wall upstairs`)? | not added yet | Nothing needs it so far. If a later step does, `upstairs` will mean the same there: every storey above the ground. |
+
+### Step 22: a jetty
+
+Added `jetty: 1 block at the front` to the step 21 house: the timber
+upper storey sticks out one block over the stone front wall, as the
+tavern's does. The floor between them runs out under the jettied wall,
+so the oak log beam shows on its underside; the side cut shows it.
+`jetty: front and sides` puts it out at both sides too; the back stays
+flush, as on the tavern.
+
+The jetty is built by one rule: above the ground storey the box is a
+block deeper (and wider with `sides`), and everything above, the
+windows and roof included, follows from that box. On this house the
+roof is one block deeper too, with its ridge at the same height.
+
+| Choice | Why |
+|---|---|
+| `jetty:` as its own word, not `storeys: 2, jettied` | The jetty says where and how far; on the storeys line it would be a second fact. |
+| `1 block` may be left out | Most jetties are one block; `jetty: front` is enough. |
+| an error with a wing, a balcony or a roofed patio | Each of those meets the front wall at the upper floor, where the jetty now is. A balcony would be the jetty's floor running on out, and a patio roof would butt into the beam. Leaving them out keeps the rule to one line; a later step can join them if a house needs it. A plain patio is fine: the jetty overhangs its back row. |
+| with `sides`, an error with a chimney | The chimney stands against the side wall at the ground, and the upper storey would run into it. |
+
+### Refinement after step 22
+
+Reread all twenty-four files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `jetty:` only | also `overhang:` | "Jetty" is the builder's word; a reader who doesn't know it will say overhang. |
+| `jetty: 1 block at the front` or `jetty: front` in the step file? | `1 block at the front` kept | The file then says how far, which the side cut shows; `jetty: front` still works. |
+| four different messages for what a jetty can't go with | one: "a jettied house can't have a wing so far: leave out one or the other" (or a balcony, a roofed patio, a chimney with `sides`) | Not a language change: one rule in the compiler and one shape of message. |
+| a jetty with a chimney at the front corner | allowed, kept | With the jetty only at the front, the chimney beside the side wall is clear of the upper storey. |
+
+### Step 23: a cellar
+
+Added `cellar: 3 tall` to the step 22 house, as the tavern has: a
+storey under the ground floor, its walls the stone of the ground storey,
+with no windows, and a ladder down in the back-right corner. Only what
+is under the ground floor changes; the house above is exactly step 22's.
+
+| Choice | Why |
+|---|---|
+| `cellar: 3 tall`, not `storeys: 2 and a cellar` | `storeys:` counts the storeys above the ground and stays one number; the cellar has its own height, which the storeys line could not hold. `tall` means headroom, as on the `box:` line. |
+| a ladder, not the stairs carried on down | On a 7 x 5 house the inside walls are 5 and 3 blocks long; the flight up takes the back wall, and a 3-tall flight down needs 4 blocks along another wall clear of it and the door. A ladder always fits. The back-right corner is never under a stair (the top of a flight is the floor above), so there is one place for it and no line to choose it. |
+| sunk and a cellar together: an error | Both lower something into the ground: `sunk:` lowers the ground floor itself, `cellar:` adds a storey under it. Together a reader could not tell which floor is which. |
+| the ground floor stays the floor's block, not planks | It changes nothing above the ground, so the cellar step adds only what is under it. |
+
+### Refinement after step 23
+
+Reread all twenty-five files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `cellar:` only | also `basement:` | The other common name for it. |
+| `storeys: 2 and a cellar`: "storeys should be how many storeys" | "the cellar goes on a line of its own, like 'cellar: 3 tall'" | The first thing a reader may try; the message now says where it goes. |
+| `cellar: 3 tall` or `cellar: 3 deep`? | `tall` kept | `deep` already means front to back on the `box:`, `wing:` and `patio:` lines; a cellar's height is headroom, like a storey's. `cellar: 3` also works. |
+| sunk and cellar: let both through, the cellar under the sunk floor? | the error kept | See step 23. A later step can allow it if a house needs a sunk floor over a cellar. |
+| `cellar:` under the wing too? | not added | The tavern's cellar is under the stone storey only; one box is the simple rule. |
+
+### Step 24: a stone tile roof
+
+Added nothing to the language: `roof: gable, deepslate tiles` on the
+step 23 house, greymantle's roof. The roof line already turned a block
+into its stairs; now every style is checked to take a stone block the
+same way as a wood, and a block the game has no stairs or slabs of is
+an error on the roof's line instead of a roof with stairs on the ridge.
+
+| Choice | Why |
+|---|---|
+| a roof needs both stairs and slabs, whatever the style | One rule to remember. Only some roofs use slabs (an odd span, a shed, a flat roof), so a rule per style would make the same block work on one house and fail on the next. The message says which is missing: "there are no slabs of 'stone'". |
+| `deepslate tiles`, not `deepslate tile stairs` | The block as it is named, like `oak`; the stairs and slabs follow. Both spellings work. |
+| calcite upstairs, in the new file only | Against oak logs, spruce planks are nearly the same brown; white calcite makes the timber frame read at a glance, as on greymantle's pale cottage. Step 21 to 23 keep spruce. |
+
+### Refinement after step 24
+
+Reread all twenty-six files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `roof: gable, stone`: "there are no slabs of 'stone'" | the same, then "Did you mean 'stone brick'?" | The message now names the nearest block the game has both stairs and slabs of, so a reader can fix the line without a list. |
+| `roof: gable, slate` (the word greymantle's notes use)? | not added | Blocks are written the way the game names them; one name per block keeps the list a reader must know short. |
+| calcite upstairs in steps 21 to 23 too? | not changed | Those files show the step they added; step 24 shows the paler wall. |
+| the cut views' "Ground" and "Floor" leaders crossed on a raised house with a cellar | the ground's label moved to the left, at the grass's top edge, and the cellar's two labels aim at whole blocks in order | Not a language change: the pictures read cleanly. |
+
+### Step 25: a base course
+
+Added `at the foot` to the `walls:` line, with no new word: `walls: stone
+bricks, cobblestone at the foot, calcite upstairs` on the step 24 house.
+The ground storey's bottom row of wall is cobblestone, greymantle's
+base course.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `walls: stone bricks, cobblestone at the foot, calcite upstairs` | yes | The walls stay one word; the line reads bottom, middle and top, the way one would say it. `at the foot` marks a part like `upstairs`. |
+| `footing: cobblestone` or `base: cobblestone` | no | A second word for part of the walls. `base` also sounds like the plinth. Both now point to the walls line (`PART_OF`). |
+| make `raised:` the base course (no plinth, just a cobblestone row) | no | They are two facts: `raised:` lifts the floor and puts a step at the door; the foot only changes a row of wall. Greymantle has both: the hen house is raised on stilts and has a cobble base course. On a raised house they stack. |
+
+The step 21 refinement turned down a third block on the walls line (for
+the beam). That block named a different part (the frame, which the
+corners line already names); the foot is the walls themselves, so it
+belongs here, and the line still reads as one sentence.
+
+Two smaller choices: the band runs under the corner posts (one block for
+the whole ring, like the parapet), and it is one row high (greymantle's
+base courses are one row; a height on the line can come later).
+
+### Refinement after step 25
+
+Reread all twenty-seven files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a sunk box's foot was its bottom row, under the grass, where no one sees it | the foot is the lowest row that shows: on a sunk box, the one at the grass | A base course is there to be seen at the ground; the line means the same on every house. |
+| `base course: cobblestone`: "unknown word" and the list of every word | "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'" (also for `base:`, `foot:` and `footing:`) | The first words a reader may try. |
+| `at the foot` only | also `at the bottom` and `at the base` | Plain synonyms on a phone. |
+| `cobblestone foot` (no `at the`)? | not added | `at the foot` reads as a place, like `upstairs`; `cobblestone foot` would look like a block name. |
+| the long walls line shrank the house in the picture | the iso and front views widen with their label columns | Not a language change: the pictures keep the house a readable size. |
+
+### Step 26: a side chimney with a hearth
+
+Added walls as chimney places and `with a hearth`, with no new word:
+`chimney: left, stone bricks, with a hearth` on the step 25 house. The
+brick chimney at the back corner is gone (`chimney:` is said once); a
+stone one stands in the middle of the left wall, through the gable's
+overhang, with a campfire in the wall in front of it. Stone, not bricks,
+because greymantle's chimneys are stone.
+
+| Choice | Why |
+|---|---|
+| `chimney: left` for the middle of a wall, `chimney: back right` for a corner | A door already says `left` for the middle of the left wall; a chimney now reads the same way. Corners keep their two words, so every earlier file builds as before. |
+| `with a hearth` on the chimney line, not `hearth: left` | A hearth is the bottom of a chimney; a word of its own would be a second line about one thing, and could disagree with the chimney's place. `with a fireplace` also works. |
+| the chimney against the outside of the wall, the fire in the wall | The simplest build that reads as a fireplace: one block of wall becomes the fire, with stone behind it and above it. A chimney breast inside the room (greymantle's tavern) would take floor space and need a rule for what it pushes aside. |
+| a campfire for the fire | One block, already drawn with a small flame and a soft glow. Netherrack and fire would be two blocks and a brighter glow. |
+| windows and stairs keep clear as for a door | The same rule as a door ("clear of it and the block either side"; stairs never in front of it), so there is nothing new to learn. |
+| a hearth only with a chimney in the middle of a wall | At a corner the wall block in front of the chimney is the corner post. Mason says "a hearth is in the middle of a wall". |
+| a front chimney with a jetty, a door in the chimney's wall: errors | The jetty would run into it; the door and chimney want the same block. |
+
+### Refinement after step 26
+
+Reread all twenty-eight files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `hearth: left`: "unknown word" and the list of every word | "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'" (also for `fireplace:`) | The first thing a reader may try. |
+| `chimney: left side`, `chimney: right back` | the same as `left` and `back right` | A chimney's place now reads exactly like a door's (`wall` or `side` may follow), and a corner's two words come in either order. |
+| a side chimney without `with a hearth`: build the hearth anyway? | not added | The line says what is built; a chimney may serve a stove or nothing yet. |
+| `chimney: left, with a hearth, 2 wide`? | not added | One block wide, like every chimney so far; greymantle's 2-wide stacks can come later if a house needs one. |
+| a chimney kept its corner as two yes/no facts and its wall as a third | one place, a wall or a corner | Not a language change: the compiler reads and keeps a chimney's place the way it keeps a door's. |
+| the plan's chimney label crossed the box's | from above, a chimney on the left is labelled on the left, and the plan widens with its labels like the iso and front views | Not a language change. |
+
+Open: on a box only 3 deep, the ladder up (inside the back-left corner)
+stands in front of a hearth in the middle of the left wall. No step file
+has a box that shallow; a later step can move the ladder or say so.
+
+### Step 27: a steep roof
+
+Added `steep` to the roof line, with no new word: `roof: gable,
+deepslate tiles, steep` on the step 26 house. The ridge goes from y = 12
+to y = 15 and the chimney rises with it, greymantle's tall slate gable.
+
+| Choice | Why |
+|---|---|
+| `steep` | One plain word a reader on a phone would say. `pitch: steep` would be a second line about the roof; `2 up for each 1 in` reads like a sum. Mason says the numbers in the picture's label instead. `steeply pitched` also works. |
+| two up for each block in, a full block under each stair | Greymantle's steep gables climb two rows per step. A stair on a full block keeps the slope solid and the tiles' outline crisp; an upside-down stair under each would add a shape to learn. |
+| one rule for every sloping style: twice as fast | A shed (one for every two) becomes one for one, all stairs; a hip's sloping ends climb like its sides. A flat roof doesn't slope: `roof: flat, oak, steep` is an error. |
+| the overhang stays one block all round | The overhang row is a single stair at the walls' top, as before; greymantle's steep gables keep a one-block eave and verge. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 27
+
+Reread all twenty-nine files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `roof: steep gable, oak`: "'steep gable' is extra" | the same as `roof: gable, oak, steep` | It is how one says it aloud. The step file keeps `steep` as a part of its own, like `parapet`, so it reads as one more fact on the line. |
+| `pitch: steep` as a word of its own? | not added | A second line about the roof, which could disagree with the first. |
+| `steep` on the patio's roof? | not added | A lean-to over a deck stays low so the upper windows show above it; steep would push it up into them. |
+| a shed's slab rows were a rule of their own ("every other row, unless steep") | a row is slabs when the next row in is at the same height | Not a language change: one rule covers a shed, a steep shed and every other style, and the compiler is shorter for it. |
+
+### Step 28: trim round doors and windows
+
+Added `trim:`, a new word: `trim: deepslate bricks` on the step 27
+house, greymantle's accent block. Every opening gets a dark lintel, and
+every window a sill, on the stone ground storey and the calcite upstairs
+alike.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `trim: deepslate bricks` | yes | A fact about every opening on every wall, so it is not part of the door's or the windows' line: on both, the two lines would have to agree. One word, one block. |
+| `door: front, oak, with deepslate trim` and the same on `windows:` | no | Two places for one fact, and a hearth would need a third. |
+| `lintels:` / `sills:` | no | Two words for one block; both now point to `trim:` (`PART_OF`). |
+
+| Choice | Why |
+|---|---|
+| a lintel over and a sill under, nothing beside | It reads as a frame from a distance and can never collide: openings are spread along a wall, so a ring round each would run into corner posts, the next window and the door's neighbours. Greymantle's door lintels and window sills are the same idea. |
+| trim takes the place of wall only | One rule decides every awkward case (a window in the top row, under the beam, next to the roof) without a list of exceptions. |
+| on timber and calcite walls upstairs too | The rule is about openings, not walls; dark lintels on pale calcite read like the timber frame. A house that wants none upstairs leaves out `trim:` (a per-storey trim can come later). |
+| the sill may sit in the foot | The base course is wall; a dark sill in the cobblestone row reads as the window's, and the band still shows between windows. |
+| `trim:` with no door, windows or hearth: an error | A line that builds nothing would leave a reader puzzled; Mason says "there is nothing to trim". |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 28
+
+Reread all thirty files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a word that points to its line (`hearth:`, `foot:`, `lintel:`) had to be listed singular and plural | singular and plural both point to its line, as for every other word | The rule a reader already knows ("singular or plural both work") now holds everywhere; the compiler lists each such word once. |
+| `trim: deepslate bricks, chiseled stone bricks over the door`? | not added | Greymantle puts a chiseled lintel over its doors, but two blocks on the trim line is a second rule to learn; one block reads well enough. It can come back as a modifier if a house needs it. |
+| `surrounds:` (greymantle's notes) for `trim:`? | not added | A surround goes round the sides too, which Mason's trim never does; the word would promise something it doesn't build. |
+| the hearth picture said "Wall over the fire" over a lintel | "Lintel over the fire: deepslate bricks" when trimmed | Not a language change: the label names what is there. |
+
+### Step 29: weathered walls
+
+Added `weathered` to the walls line, with no new word: `walls: stone
+bricks, cobblestone at the foot, calcite upstairs, weathered` on the
+step 28 house. The stone ground storey and the cellar get cracked and
+mossy bricks, the cobblestone foot a little moss, greymantle's worn
+body mix; the calcite upstairs stays clean.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `walls: stone bricks, weathered` | yes | Weathering is how the walls look, so it marks the walls line like `upstairs` and `at the foot`. One word says it. |
+| `weathering: 18% cracked, 12% mossy` | no | A second line about the walls, and numbers a reader must invent. `weathering:` now points to the walls line. |
+| a `seed:` to choose the pattern | no | The pattern is fixed by position: a file always builds the same house, and nothing new to learn. |
+
+| Choice | Why |
+|---|---|
+| about 70 / 18 / 12 | Greymantle's body mix for stone bricks, from its material list. |
+| blocks without kinds stay as they are; an error only when nothing on the line can weather | `weathered` reads as a fact about the whole wall; the pale calcite above a worn stone storey is what one would expect. A line where it does nothing at all is most likely a mistake. |
+| the edge of the house only | Floors default to the walls' block; a mossy floor indoors would be odd, and a stone chimney has its own line. |
+| mossy cobblestone added to the library | The cobblestone foot is greymantle's base course; without its mossy kind half the walls line would never weather. It is a generic block, in its own commit. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 29
+
+Reread all thirty-one files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `walls: weathered stone bricks`: "there is no block called 'weathered stone bricks'" | the same as `walls: stone bricks, weathered` | How one says it. |
+| `roof: steep gable` worked by a rule of its own for `steep` (refinement after step 27) | one rule for every word that marks a line: a part of its own, or in front of another part (`roofed`, `on posts`, `with a hearth` too) | One rule to learn instead of a special case per word; the step 27 special case is gone from the compiler. |
+| `walls: stone bricks, weathered, 30%`? | not added | The mix is greymantle's; a number on the line is a second thing to get right. A heavier or lighter mix can come later as a word (`walls: stone bricks, very weathered`) if a ruin needs one. |
+| weather the chimney and plinth too? | not changed | `weathered` is on the walls line, so it weathers the walls; a chimney or plinth that wants it can say so on its own line in a later step. |
+| the rear view: only for a chimney at the back, a shed roof, a wing or a back door | also for weathered walls, from the side away from a chimney in a side wall, sized to its labels | Not a language change: the back and right walls show the most stone. |
+
+### Step 30: taller windows
+
+Added a height to the windows line, with no new word: `windows: 2 per
+wall, glass panes, 2 tall` on the step 29 house. Every window is two
+blocks high, on both storeys; the lintels move up over the new top row.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `windows: 2 per wall, glass panes, 2 tall` | yes | The same `tall` as the box's and the cellar's line: how many blocks high. `2 high` also works. |
+| `windows: 2 per wall, tall windows` | no | It doesn't say how tall, and a third size would need a third word. |
+| `window height: 2` | no | A second line about the windows. |
+
+| Choice | Why |
+|---|---|
+| the bottom stays one block above the floor; the window grows upward | The sill row under each window is what makes it read as a window and not a door. Lining the tops up with the door's would push a 2-tall window down to the floor. So a 2-tall window's top is one block above the door's, and its lintel one above the door's lintel; greymantle's tall windows sit the same way. |
+| at most one block less tall than the storey | A window as tall as the storey would have no row of wall under it. On a 4-tall storey a window can be 3 tall: its top in the wall's top row and no lintel (the trim rule already leaves anything that isn't wall). |
+| a stair beside any row of the window keeps it as wall | The rule for one-block windows, applied to every row. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 30
+
+Reread all thirty-two files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `windows: 2 per wall, 2 wide`: "there is no block called '2 wide'" | "a window is one block wide; say how tall, like 'windows: 2 per wall, glass panes, 2 tall'" | The first other size a reader may try. |
+| `windows: 2 per wall, tall` or `0 tall`: "there is no block called 'tall'. Did you mean 'allium'?" | "how tall, in blocks? ..." | Says what is missing. |
+| `windows: 2 per wall, 2 tall, 3 tall`: "no block called '3 tall'" | "'3 tall' is extra: say how tall once" | The same message as any other part given twice. |
+| `windows: 2 per wall, 2 wide, 2 tall` for wider windows? | not added | One block wide keeps the spacing rule (a window and the block either side of a door) simple; wide windows can come as their own step if greymantle needs them. |
+| tall windows only on the ground storey? | not added | The windows are the same on every storey, one above the other; a per-storey window line would be a second rule. |
+
+### Step 31: a double front door
+
+Added a width to the door line, with no new word: `door: front, dark
+oak, 2 wide` on the step 30 house. A pair of dark oak doors stands at x
+= 6 and 7, with a step under each and a lintel over each; the front
+windows next to it give way, so each storey's front keeps one window, at
+x = 9.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `door: front, dark oak, 2 wide` | yes | The same `wide` as the box's line; a reader counts the doors. |
+| `door: front, dark oak, double` | no | Reads well, but it is a second way to say a size; `2 wide` also tells a reader how much wall it takes. |
+| `doors: front, dark oak` meaning a pair | no | `doors:` already means more than one place (`doors: front and back`). |
+
+| Choice | Why |
+|---|---|
+| on an odd wall, the middle block and the one to its left | A pair can't be centred on a 7-wide wall. Mason keeps the rule it has for one door on an even wall (the lower block of a tie), rather than refusing: the house still builds, and an 8-wide box centres it. This house shows the cost: the front is lopsided, one window on the right. |
+| `2 wide` applies to every door on the line | One line, one size; a house wanting a wide front door and a narrow back door can come later as `front 2 wide`. |
+| at most 2 wide | The game's double door is a pair; a wider opening would be a gate, not a door. |
+| the balcony's door stays single | It is the upper storey's door, not the front door; one block over the middle reads fine above a pair. |
+| the same block for both | One block on the line. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 31
+
+Reread all thirty-three files as a reader on a phone would. No step
+file needed a change; every file still compiles to exactly the same
+blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `door: front, oak, double` (or `double doors`, `pair`): "there is no door of 'double'" | "for a pair of doors, say how wide, like 'door: front, oak, 2 wide'" | The words most readers will try first now lead to the one way to say it, without a second spelling to learn. |
+| `door: front, 3 tall`: "there is no door of '3 tall'" | "a door is always 2 high: leave out the height" | Windows now take a height, so a reader may try one on a door. |
+| `door: front, 2 wide, 2 wide`: "there is no door of '2 wide'" | "'2 wide' is extra: say how wide once" | The same message as any other part given twice. |
+| `door: front 2 wide and back`? | not added | Each door its own width means a size inside a place; it can come when a house needs it. |
+| windows spread round a pair on an odd wall? | not changed | The lopsided front is the honest result of a pair on a 7-wide wall, and the docs say an 8-wide box centres it; a special spacing rule for that case would be one more thing to learn. |
+
+### Step 32: a gable at the front
+
+Added the ridge's direction to the roof line, with no new word: `roof:
+gable, deepslate tiles, steep, ridge front to back` on the step 31
+house. The steep slate gable now faces the front over the jetty, the
+ridge at y = 17, and the chimney rises with it to y = 19.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `ridge front to back` (and `ridge side to side`) | yes | Says what a builder looks at: the top line of the roof and which way it runs. It names both ends, so it can't be read the wrong way round, and it works for a hip roof's ridge too. |
+| `gable at the front` | no | Puts `gable` twice on the line (`roof: gable, ..., gable at the front`), and on a hip roof there is no gable to put anywhere. |
+| `gables at the sides` | no | The same twin word, and it names the default, which a file rarely needs to say. |
+| `facing the front` | no | A roof's "facing" could mean its slope or its gable; readers split on it. |
+
+| Choice | Why |
+|---|---|
+| left out: along the longer side, as before | Every earlier file builds the same. |
+| `ridge side to side` too | A deep box (5 wide, 9 deep) would otherwise always get its gable at the front; this keeps it across. |
+| gable and hip only | A shed roof has no ridge (it is high at the back) and a flat roof has none: Mason says so. |
+| a wing's roof still runs out from the box | The ridge line is about the box; a turned wing roof can come when a house needs it. |
+| the gable ends are the walls' block, upstairs block when there is one | The same rule as the side gables. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 32
+
+Reread all thirty-four files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `ridge: front to back` on a line of its own: "unknown word 'ridge'" and every word | "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'" | The ridge is part of the roof, like the hearth is part of the chimney. |
+| `roof: gable, ridge north to south`: "there is no block called 'ridge north to south'" | "say which way the ridge runs: 'ridge front to back' or 'ridge side to side'" | Mason has no compass; the two ways it knows are named. |
+| `ridge front-to-back` | the same as `ridge front to back` | How many people type it. |
+| `ridge front to back` on the wing too? | not added | The wing's ridge always runs out from the box, so it meets the box's roof; turning it needs a rule for where the two roofs meet. |
+
+### Step 33: fewer windows upstairs
+
+Added a number marked `upstairs` to the windows line, with no new word:
+`windows: 2 per wall, glass panes, 2 tall, 1 per wall upstairs` on the
+step 32 house. The ground storey keeps its windows; each upper wall gets
+one window in its middle, 2 tall like the ones below, the front one
+centred under the gable at x = 7.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `1 per wall upstairs` on the windows line | yes | The same `upstairs` mark as the walls line (`calcite upstairs`): one rule for any part that is different above the ground storey. |
+| `windows upstairs: 1 per wall` | no | A second line about the windows, and a word with a space in it. |
+| `1 per wall on the upper storey` | no | Longer, and a third name for upstairs. |
+
+| Choice | Why |
+|---|---|
+| a part not marked `upstairs` is for every storey | So `2 tall` needs saying once; `1 tall upstairs` changes it above. |
+| upstairs windows of their own spread over their own wall | Kept clear of the door below, the one front window upstairs would be pushed to the corner (x = 9, as in step 32); a window upstairs is not beside that door. They still keep clear of a balcony door, and of a chimney in the wall's middle, which stands in front of the wall on every storey. |
+| only the number and height change upstairs | A different glass upstairs can come when a house needs it. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 33
+
+Reread all thirty-five files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `windows: 2 windows per wall`: "how many?" | the same as `2 per wall` (`1 window per wall upstairs` too) | How many people say it; the word is already the line's. |
+| `windows: 2 per wall, upstairs: 1 per wall`: "no block called 'upstairs: 1 per wall'" | the same as `1 per wall upstairs` | A colon inside a line reads naturally after a word. |
+| `1 per wall downstairs` (or `on the ground floor`): "no block called ..." | "what isn't marked 'upstairs' is for the ground storey" | One mark, not two: the plain part is the ground storey. |
+| `windows: 2 per wall upstairs` alone: "how many?" | "how many on the ground storey?" | Says which number is missing. |
+| `1 per wall above` or `on the upper storey`? | not added | A second and third name for `upstairs`. |
+
+### Step 34: a lower wing
+
+Added a storey count to the wing line, with no new word: `wing: left,
+5 wide, 3 deep, 1 storey` on the step 21 house (on the left, as its
+chimney is at the back right). The wing is one storey high, its oak
+gable's ridge at y = 6, against the house's left wall; both upper
+windows in that wall, at y = 7, stay above it.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `wing: left, 5 wide, 3 deep, 1 storey` | yes | The same count as the `storeys:` line, on the line of the part it is about. |
+| `wing: ..., lower` or `single-storey` | no | Doesn't say how much lower, and a third storey would need another word. |
+| `wing: ..., 4 tall` | no | `tall` is one storey's height; a wing of another storey height would need its own floors. |
+
+| Choice | Why |
+|---|---|
+| left out: as many storeys as the box | Every earlier file builds the same. |
+| fewer, not more, than the box | A wing taller than the house would need a rule for where the house's roof meets its wall. |
+| windows behind the wing's roof are left as wall | The roof is outside the wall, so glass there would look at the underside of the roof. A window above it stays, as in this file. |
+| a front jetty and a wing now go together | The jetty is at the front, the wing at the side, so they never meet; only `jetty: front and sides` still can't have a wing. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 34
+
+Reread all thirty-six files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `wing: ..., 1-storey` | the same as `1 storey` | How many people type it. |
+| `wing: ..., one storey`, `single storey`, `lower` or `1 floor`: "'lower' is not a size" | "for a lower wing, say how many storeys, like 'wing: right, 5 wide, 3 deep, 1 storey'" | The words a reader tries first lead to the one way to say it. |
+| `wing: ..., 3 tall`: "a wing is as tall as the box" | "a wing's storeys are as tall as the box's; for a lower wing, say how many storeys" | It is now true only per storey, and says what to write instead. |
+| numbers as words (`one storey`) everywhere? | not added | Every line takes digits; one way to write a number. |
+| a wing on the jettied side (`jetty: front and sides`)? | not changed | The upper storey would hang over the wing's roof; it needs its own rule. |
+
+### Step 35: paired windows
+
+Added a width to the windows line, with no new word: `windows: 2 per
+wall, glass panes, 2 wide` on the step 6 house, made 9 wide and 6 deep
+so the pairs fit. A pair stands either side of the door (x = 4-5 and
+9-10), two pairs at the back with a block of wall between, and one pair
+in the middle of each side.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `2 wide` on the windows line | yes | The same `wide` as the box and the door; a reader counts the panes. |
+| `paired` or `double windows` | no | A second way to say a size, as `double` was for the door. |
+| `2 per wall, in pairs` | no | Reads as four windows to a wall, or two; `2 wide` can't be misread. |
+
+| Choice | Why |
+|---|---|
+| one spacing rule: the panes nearest the middle of each stretch | A one-block window is the same rule with one pane, so every earlier file builds the same. |
+| as many as fit with wall either side | Two pairs on a 4-block wall would touch as one 4-wide window. The same rule now holds for single windows; no earlier file had a wall where it mattered. |
+| a pair is never split by a door | It would be two windows that the file didn't ask for. |
+| `2 wide` is for every storey; `1 wide upstairs` narrows the ones above | The same rule as `2 tall`: what isn't marked `upstairs` is for every storey. |
+| trim spans the pair | The lintel and sill go over and under each pane, so they come with no new rule. |
+| at most 2 wide | Wider than a pair reads as a shop front; it can come when a house needs it. |
+| one reading pass for the line's sizes | A size or count goes to the ground storey, or to upstairs when marked: one rule for `tall`, `wide` and `per wall`. |
+
+The box line changed too (9 wide, 6 deep): on a 7-wide box a pair has no
+room beside the door. Every earlier file still compiles to exactly the
+same blocks.
+
+### Refinement after step 35
+
+Reread all thirty-seven files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `windows: 2 per wall, paired` (or `double windows`, `in pairs`): "there is no block called 'paired'" | "for paired windows, say how wide, like 'windows: 2 per wall, glass panes, 2 tall, 2 wide'" | The words a reader tries first lead to the one way to say it, as for a pair of doors. |
+| `3 wide` windows? | not added | A pair is the game's widest window that still reads as a window. |
+
+### Step 36: a shed on the wing
+
+Added a mark to the roof line, with no new word: `roof: gable, oak, shed
+on the wing` on the step 34 house. The wing's gable becomes a lean-to,
+from y = 3 at its outer edge up to y = 6 against the house's left wall,
+under the upper windows at y = 7. The wing's walls follow it: 3 tall at
+the outer side, built up to y = 5 by the house.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `roof: gable, oak, shed on the wing` | yes | A roof fact on the roof line, marked for the part it is about, as `calcite upstairs` is on the walls line. The block and the house's style stay said once. |
+| `wing: left, 5 wide, 3 deep, 1 storey, shed roof` | no | `roof` would be written on two lines, and the wing line would hold a roof. |
+| `wing: ..., shed` | no | Reads as "the wing is a shed". |
+| `wing roof: shed` | no | A word with a space in it, and a second line about the roof. |
+
+| Choice | Why |
+|---|---|
+| the lean-to is built as the patio's roof is | One lean-to rule: the patio's roof code now builds both. |
+| its top row just under the storey above | So the upper windows stay; from the wing's eaves a 5-wide shed would climb past them. |
+| the wing's walls follow the slope | A lean-to's outer wall is lower than the house's; this is what makes it read as one. |
+| a wing as tall as the box: an error | There is no wall above it to lean on. |
+| the wing's door and windows are unchanged | The outer wall keeps 3 blocks above the floor, room for a door and a window with its lintel. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 36
+
+Reread all thirty-eight files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `wing: ..., shed roof` (or `shed`, `gable`): "'shed roof' is not a size" | "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'" | The first place a reader tries leads to the one way to say it. |
+| a `wing roof:` line: "unknown word" | the same pointer to the roof line | As `ridge:` and `hearth:` lines already do. |
+| `roof: shed on the wing` alone: "which roof?" | "which roof for the house? Write it like 'roof: gable, oak, shed on the wing'" | Says that the house's own roof is still needed. |
+| a shed on the wing as tall as the box? | not added | It would meet the box's eaves; it can come when a house needs it. |
+
+### Step 37: a corner tower
+
+Added a word: `tower: front left, 3 wide, 3 storeys` on the step 21
+house. The front left 3 x 3 of the house rises one storey above the
+eaves, its spruce walls up to y = 14 with a window in each wall at
+y = 12 (the back and right ones just clear the gable), and a small oak
+hip roof on top at y = 16.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `tower: front left, 3 wide, 3 storeys` | yes | A corner as the chimney line says it, `wide` as the box says it, and storeys counted from the ground as the `storeys:` and wing lines count them. |
+| `tower: front left, 3 wide, 1 storey above` | no | A second way to count storeys; `above` what would also need saying. |
+| `tower: front left, 3 wide, 3 deep, ...` | no | A tower is square, so one size says it. |
+
+| Choice | Why |
+|---|---|
+| inside the corner, its outer walls the box's | It shares walls with the house and needs no rule for where it meets the ground, the plinth or the doors. |
+| built storey by storey, as the box is | The box's storey code builds it; the tower adds only the cleared roof, its windows and its roof. |
+| its roof always a hip of the house's block | One fewer thing to say; a square hip is the small pyramid towers have. |
+| windows by the windows line's upstairs rule | No new words; a wall facing the house's roof keeps a window only where the roof is not in front of it. |
+| errors for a corner chimney, a wing's roof and a jetty in its way | Each would need a rule for how they meet; none is needed yet. |
+| trim not on the tower yet, and weathering only on its outer walls | Trim is worked out before the roof is built, and weathering goes by the box's edge; both can follow when a house needs them. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 37
+
+Reread all thirty-nine files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `tower: front left, 3 wide, 1 storey above`: "say which corner and how many storeys" | "count the tower's storeys once, from the ground, like 'tower: front left, 3 wide, 3 storeys'" | One message per mistake: the corner, the count and the size each say what is missing. |
+| `tower: front left, back right, ...`: the second corner ignored | "'back right' is extra: a tower stands in one corner" | Nothing a reader writes is dropped without a word. |
+| `turret:` | the same as `tower:` | The word many readers use for a small corner tower. |
+| a tower in the middle of a wall, or two towers? | not added | One corner tower is what greymantle's houses need first. |
+
+### The compiler split into one file per word
+
+Not a language change: the compiler, one file of about 1,360 lines, is
+now a folder of small files, one per word (see
+[How the compiler is organised](#how-the-compiler-is-organised)). Every
+step file compiles to exactly the same blocks, and every message is word
+for word the same, `Words Mason knows: ...` in the same order. The word
+table above now lists `wing` after `floor`, the order Mason lists the
+words in.
