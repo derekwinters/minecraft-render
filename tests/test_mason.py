@@ -1635,6 +1635,45 @@ class RefinementAfterStep30(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), said)
 
 
+class Step31DoubleDoor(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step31_double_door.mason'))
+
+    def test_a_pair_left_of_the_middle_hinged_outside(self):
+        w, d = self.b.world, self.b.door
+        self.assertEqual((d.block, d.wide, d.cells), ('dark_oak_door', 2, [(6, 1, 5), (7, 1, 5)]))
+        self.assertEqual([w.get(x, 1, 5).props['hinge'] for x in (6, 7)], ['left', 'right'])
+        self.assertEqual(self.b.steps, [(6, 0, 4), (7, 0, 4)])           # a step under each
+        self.assertEqual(w.get(6, 3, 5).name, 'deepslate_bricks')       # a lintel over each
+        self.assertEqual(sorted(p for p in self.b.windows.cells if (p[2], p[1]) in ((5, 2), (4, 7))), [(9, 2, 5), (9, 7, 4)])
+
+    def test_only_the_door_and_what_keeps_clear_of_it_change_from_step30(self):
+        old = compile_file(os.path.join(STEPS, 'step30_tall_windows.mason'))
+        diff = changed(old.world, self.b.world)
+        door = {(x, y + k, 5) for x, y, _ in self.b.door.cells for k in (0, 1)}
+        gone = {(5, y, z) for y, z in ((1, 5), (2, 5), (3, 5), (4, 5), (6, 4), (7, 4), (8, 4), (9, 4))}
+        self.assertEqual(diff, door | gone | {(6, 0, 4), (6, 3, 5)})   # the window at x = 5, a step, a lintel
+
+    def test_centred_on_an_even_wall_and_every_place(self):
+        b = compile_text('box: 8 wide, 6 deep, 4 tall\nraised: 1\ndoors: front, back and left, 2 wide\n')
+        self.assertEqual(b.door.cells, [(7, 1, 5), (8, 1, 5), (7, 1, 10), (8, 1, 10), (4, 1, 7), (4, 1, 8)])
+        self.assertEqual(len(b.steps), 6)
+        self.assertEqual([b.world.get(4, 1, z).props['hinge'] for z in (7, 8)], ['right', 'left'])
+        self.assertEqual([b.world.get(x, 1, 10).props["hinge"] for x in (7, 8)], ['right', 'left'])
+
+    def test_with_a_patio_the_steps_are_under_the_pair(self):
+        b = compile_text(BOX + 'raised: 1\npatio: front\ndoor: front, 2 wide\n')
+        self.assertEqual(b.steps, [(6, 0, 1), (7, 0, 1)])
+
+    def test_words(self):
+        self.assertEqual(compile_text(BOX + 'door: 2 blocks wide\n').door.wide, 2)
+        for text, said in (('door: front, 3 wide\n', 'a door is 1 or 2 wide'),
+                           ('box: 3 wide, 5 deep, 4 tall\ndoor: front, 2 wide\n', 'too short for a door 2 wide')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

@@ -390,3 +390,17 @@ outputs = [
   { glob = "out/mason_step30_tall_windows_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step30_tall_windows_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step31-double-door"
+title = "Mason step 31: a double front door"
+scene = [{ path = "mason/mason_steps.py", args = ["step31_double_door"] }]
+outputs = [
+  { glob = "out/mason_step31_double_door_front.png", caption = "Front elevation with rulers: a pair of dark oak doors at x = 6 and 7, a step and a lintel over each" },
+  { glob = "out/mason_step31_double_door_iso.png", caption = "Isometric view: the double door, the front windows kept clear of it" },
+  { glob = "out/mason_step31_double_door_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step31_double_door_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step31_double_door_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step31_double_door_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step31_double_door_top.png", caption = "Plan from above, chunk edges dashed" },
+]

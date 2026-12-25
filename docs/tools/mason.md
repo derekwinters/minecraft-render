@@ -64,7 +64,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same). |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
-| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a wing, a balcony or a roofed patio so far, and with `sides`, not with a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
@@ -234,6 +234,16 @@ a patio, `on posts` puts the same two posts on the deck.
 The door stands on the floor in the middle of the front wall (left of
 the middle when the wall's length is even), two blocks high. On a raised
 box it opens onto the top of the front step.
+
+A pair (`2 wide`) takes the two blocks nearest the middle of its wall:
+centred on a wall of even length, and on an odd one (a 7-wide box) the
+middle block and the one to its left, the same tie-break as a single
+door on an even wall. The two doors are hinged at their outer sides.
+Everything that follows a door follows both: a step under each, a
+lintel over each, windows clear of both and the block either side, and
+stairs never over the block just inside either. A balcony's door stays
+a single door over the middle. A pair needs a block of wall between it
+and each corner, or Mason says the wall is too short.
 
 Windows start one block up from the floor, so a one-block window's top
 lines up with the top of the door. A taller window (`2 tall`) keeps the
@@ -1127,4 +1137,28 @@ needed a change; every file still compiles to exactly the same blocks.
 | `windows: 2 per wall, 2 tall, 3 tall`: "no block called '3 tall'" | "'3 tall' is extra: say how tall once" | The same message as any other part given twice. |
 | `windows: 2 per wall, 2 wide, 2 tall` for wider windows? | not added | One block wide keeps the spacing rule (a window and the block either side of a door) simple; wide windows can come as their own step if greymantle needs them. |
 | tall windows only on the ground storey? | not added | The windows are the same on every storey, one above the other; a per-storey window line would be a second rule. |
+
+### Step 31: a double front door
+
+Added a width to the door line, with no new word: `door: front, dark
+oak, 2 wide` on the step 30 house. A pair of dark oak doors stands at x
+= 6 and 7, with a step under each and a lintel over each; the front
+windows next to it give way, so each storey's front keeps one window, at
+x = 9.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `door: front, dark oak, 2 wide` | yes | The same `wide` as the box's line; a reader counts the doors. |
+| `door: front, dark oak, double` | no | Reads well, but it is a second way to say a size; `2 wide` also tells a reader how much wall it takes. |
+| `doors: front, dark oak` meaning a pair | no | `doors:` already means more than one place (`doors: front and back`). |
+
+| Choice | Why |
+|---|---|
+| on an odd wall, the middle block and the one to its left | A pair can't be centred on a 7-wide wall. Mason keeps the rule it has for one door on an even wall (the lower block of a tie), rather than refusing: the house still builds, and an 8-wide box centres it. This house shows the cost: the front is lopsided, one window on the right. |
+| `2 wide` applies to every door on the line | One line, one size; a house wanting a wide front door and a narrow back door can come later as `front 2 wide`. |
+| at most 2 wide | The game's double door is a pair; a wider opening would be a gate, not a door. |
+| the balcony's door stays single | It is the upper storey's door, not the front door; one block over the middle reads fine above a pair. |
+| the same block for both | One block on the line. |
+
+Every earlier file still compiles to exactly the same blocks.
 

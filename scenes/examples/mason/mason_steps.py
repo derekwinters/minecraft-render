@@ -142,8 +142,8 @@ def _labels(b, view):
             if place in ('left', 'right'):
                 out += side_door_labels(b, place)
                 continue
-            out.append(L(line(b, 'door', '2 high') if k == 0 else 'Wing front door',
-                         (dx + 0.5, dy + 0.5 + k if not top else dy + 2, dz + 0.1), side='right'))
+            out.append(L(line(b, 'door', door_fact(b)) if k == 0 else 'Wing front door',
+                         (dx + b.door.wide / 2, dy + 0.5 + k if not top else dy + 2, dz + 0.1), side='right'))
     if b.windows and not (top and roof is not None):
         lefts = [p for p in b.windows.cells if p[0] == x.x0 and p[1] == x.base + 1]
         if view == 'iso' and lefts:                   # the left wall: clear of the eaves
@@ -209,6 +209,12 @@ def _labels(b, view):
         out.append(L(line(b, 'roof', roof_fact(roof)),
                      roof_point(b), side='right' if top or roof.style == 'flat' else 'left'))
     return out
+
+
+def door_fact(b):
+    """What Mason worked out about the front door, for its label."""
+    x = b.door.at.get('front', (0,))[0]
+    return '2 high' if b.door.wide == 1 else f'2 high, x = {x} and {x + 1}'
 
 
 def weathering(b):
@@ -349,7 +355,7 @@ def side_labels(b):
         out.append(L(line(b, 'patio', f'at y = {x.base - 1}, level with the floor'),
                      (mx, x.base - 0.5, p.z0 + 0.5), side='right'))
     if d and 'front' in d.at:                         # the floor shows behind it
-        out.append(L(line(b, 'door', 'opens onto the patio' if p else '2 high'),
+        out.append(L(line(b, 'door', 'opens onto the patio' if p else door_fact(b)),
                      (mx, x.base + 1, x.z0 + 0.5), side='right'))
     if b.steps:
         out.append(L('Step down from the patio' if p else 'Front step', (sx, sy + 0.3, sz + 0.5), side='right'))
