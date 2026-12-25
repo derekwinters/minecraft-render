@@ -40,6 +40,16 @@ outputs = [
   { glob = "out/tavern_mason_section.png", caption = "The stone storey and the cellar, cut through the hearth: the straight stairs along the back wall and the cellar below" },
 ]
 
+[[render]]
+id = "armory-mason"
+title = "Armory in Mason (the third greymantle module in the Mason language)"
+scene = ["armory/armory_mason.py"]
+outputs = [
+  { glob = "out/armory_mason_compare.png", caption = "The Python armory, turned round so its door faces the camera (left), and the same form written in Mason, armory.mason (right): footprint, weathered stone walls on a cobblestone foot, 45 degree slate gable, double door, windows, the forge chimney with a fire; no forge hood, lava pots, tie beams or yard yet" },
+  { glob = "out/armory_mason_iso.png", caption = "The Mason armory; each label quotes its line of armory.mason" },
+  { glob = "out/armory_mason_front.png", caption = "Front elevation with rulers" },
+]
+
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
 id = "gatehouse"

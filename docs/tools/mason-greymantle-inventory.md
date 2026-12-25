@@ -18,7 +18,7 @@ numbers are the open GitHub issues for a gap.
 |---|---|---|---|
 | Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`) | decor: battens #164, girt #165, shutters #167, sills #168, cap #169, whole-plot cellar #170 |
 | Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | band #165, timber frame #164, 3-wide chimney |
-| Armory | one-storey stone hall, gable along x, double door, forge chimney | yes | forge hood (wide chimney), buttresses (textured variant) |
+| Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | 4-wide forge stack #198, flush eaves, window row and spacing, forge hood, buttresses (textured variant) |
 | Lava house | two-storey hall, hipped roof, heat-vent stack | nearly | wide stack; viewing holes in the floor |
 | Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | nearly | chimney inside a wall's middle; wide chimney |
 | Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | nearly | whole-plot cellar #170, band #165 |
@@ -77,13 +77,9 @@ wall's middle (kitchen), ground that isn't flat (cliff dock), sails
 
 ## Next to move
 
-**The tavern**: every part of its form has a word (`jetty:`, walls
-upstairs, `cellar:`, a chimney `with a hearth`, `stairs:`), it has its
-own issue (#136), and all its sizes are constants in one kit. Its one
-missing word, corner posts upstairs only (its stone storey's corners are
-stone, its timber storey's dark oak), is now Mason's step 51. It is
-written in `scenes/greymantle/tavern/tavern.mason`; what still differs
-is in [Toward greymantle: the tavern](mason.md#toward-greymantle-the-tavern).
+Done: the cottage, the **tavern** (`scenes/greymantle/tavern/tavern.mason`)
+and the **armory** (`scenes/greymantle/armory/armory.mason`); what each still
+lacks is in its "Toward greymantle" section of the [reference](mason.md).
 
-After it, the **armory** (also yes) and then the **lava house** and
-**kitchen house**, which need only a wide chimney.
+Next, the **lava house** and **kitchen house**: both need a wide chimney
+(#198), and the kitchen house its breast inside a wall's middle.

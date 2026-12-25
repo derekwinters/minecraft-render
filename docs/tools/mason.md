@@ -841,6 +841,57 @@ What the Python tavern has that Mason can't say yet:
 | The lane, the lawn, the path, the lantern posts and the hanging sign | `yard: ...` (#171) |
 | The taproom, bar, cellar racks and guest rooms | later: a `room:` word (#172) |
 
+## Toward greymantle: the armory
+
+The third greymantle module written in Mason is the armory and smithy,
+`scenes/greymantle/armory/armory.mason`, beside the Python armory
+(castlekit's `armory_smithy` form, its sizes in `styles/greymantle.json`;
+unchanged):
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 3 from left, 4 from front
+box: 10 wide, 9 deep, 6 tall
+corners: stone bricks
+door: front, 2 wide
+windows: 2 tall, 2 at the front, 1 on each side
+roof: gable, not steep
+chimney: back, stone bricks, with a hearth
+```
+
+(the file adds a note on each line naming the Python measurement it
+follows). The Python armory draws its door on the plot's +z side, the
+forge against the curtain at -z; Mason's front is the door's side, so
+the file turns the armory round on its plot (x 15 - x, z 15 - z). The
+armory is symmetric across its door, so only z changes: the body's
+z 3..11 is z 4..12 here. y = 0 is the walking level in both.
+`python -m blockrender scenes/greymantle/armory/armory_mason.py`
+renders it, with `out/armory_mason_compare.png` beside the Python
+armory (turned the same way).
+
+What matches: the 10 x 9 hall at x 3..12; the theme's weathered stone
+bricks on a cobblestone base course, walls to y 5, with no corner posts;
+the smooth stone floor; the 45 degree deepslate tile gable along x,
+ridge at y 10 on the centre row; the dark oak double door at x 7..8; a
+2-tall window in each end wall at the Python's row (z 8 here) and none
+in the forge wall; a stone brick stack over the flue (x 7) with a fire at
+its foot, its top at the Python cap's row (y 12).
+
+What differs, or the Python armory has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The forge stack 4 wide (x 6..9) and 3 deep, standing on the wall over a 2-wide flue; Mason's is 1 wide, outside the back wall from the ground | `chimney: back, stone bricks, 4 wide, with a hearth` (#198) |
+| The forge hood: masonry over the whole hearth row inside, with a corbelled lip, blast furnaces and two lava pots in it | later: a `room:` word, or `chimney: ..., with a hood` |
+| No eaves: the Python roof starts on the wall; Mason's eaves stand a block out (y 5) | `roof: gable, flush` |
+| Windows a row higher (y 2..3; Mason's start a block above the floor, y 1..2) | `windows: ..., 2 up` |
+| The front windows at x 5 and 10, either side of the door alike; Mason spreads them to x 5 and 11 | `windows: ..., 2 from each corner` |
+| A lintel over the door only (Mason's trim puts lintels and sills on the windows too) | `trim: chiseled stone bricks, over the doors` |
+| The textured variant: buttresses, a battered plinth, corbelled eaves | `walls: ..., buttresses at the sides` |
+| The tie beams, lanterns, anvils, racks, furnaces and storage | later: a `room:` word (#172) |
+| The yard: paving, a trough, a covered armour rack, logs, lantern posts | `yard: ...` (#171) |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -2714,3 +2765,24 @@ corners are stone and its timber storey's dark oak, which step 51 added
 height, the roof, the corners and beam, the door, the chimney and the
 front windows against `tavern_kit.py`'s constants. Blocks that changed
 on purpose: none in any other file.
+
+### Greymantle 7: the armory
+
+The armory is the third greymantle module in Mason,
+`scenes/greymantle/armory/armory.mason` (see [Toward greymantle: the
+armory](#toward-greymantle-the-armory)), next in the [greymantle
+inventory](mason-greymantle-inventory.md) after the tavern. Every part of
+its form had a word; no new word was needed.
+
+| Choice | Why |
+|---|---|
+| the file turned round on its plot | Mason's door side is its front; the Python armory's door is at +z. The armory is symmetric across the door, so x is unchanged. |
+| `box: ..., 6 tall` | The base course (y 0) and walls to y 5 are 6 rows: the theme's foot is the base course. |
+| `corners: stone bricks` | The Python armory has no posts; the theme's dark oak corners would add them. |
+| `chimney: back, stone bricks, with a hearth` | The forge's stack is in the curtain-side wall, over a fire; Mason's chimney is 1 wide so far (#198 adds width). |
+| no `trim:` | The Python armory has a lintel over its door only; Mason's trim also frames every window. |
+
+`tests/test_mason_armory.py` checks the footprint, the walls, the roof,
+the door, the windows and the chimney against the armory's measurements
+in `styles/greymantle.json`. Blocks that changed on purpose: none in any
+other file.
