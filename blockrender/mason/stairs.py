@@ -17,14 +17,14 @@ LADDER_BLOCK = 'ladder'       # the way up between storeys, when there are no st
 @dataclass
 class Stairs:
     """A straight flight up to each floor above, in place of the ladder."""
-    block: str            # a stairs block
+    block: str | None     # a stairs block; None until the theme gives it
     along: str = ''       # the inside wall it climbs along: 'back' or 'left', set when built
     cells: list = field(default_factory=list)   # (x, y, z) of each stair, set when built
 
 
 def read_stairs(src, n, value):
-    """'oak' (or 'oak stairs', 'stone bricks') -> Stairs."""
-    return Stairs(_stair_block(src, n, value))
+    """'oak' (or 'oak stairs', 'stone bricks'; nothing: the theme's) -> Stairs."""
+    return Stairs(value and _stair_block(src, n, value) or None)
 
 
 def check_stairs(box, stairs, fail):

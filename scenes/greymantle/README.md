@@ -212,6 +212,11 @@ its ward plot (3, 2).
 - Styles, building specs and ward files drive the layered tooling in
   `castlekit/` (see `styles/README.md`); a few modules have their own builder
   scripts (`food_farm.py`, `farmhouse_ranch/cottage_kit.py`).
+- Mason, the plain-text build language (`docs/tools/mason.md`), is growing
+  into the style's design language: `greymantle.theme` gives a Mason house
+  the style's blocks, weathered walls and steep roofs, and the farmhouse
+  cottage is written in Mason too (`farmhouse_ranch/cottage.mason`, rendered
+  by `farmhouse_ranch/cottage_mason.py` beside the Python cottage).
 - `ward_scene.py` renders the ward 1 modules on their plots (the whole-ward
   views are Jarngard's, `scenes/jarngard/ward1_scene.py`); each module page
   lists the scene that renders it and offers its Litematica, structure-block

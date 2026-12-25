@@ -1,0 +1,16 @@
+# timber: a light timber-framed look, plaster between oak posts on a
+# stone foot, for Mason houses (docs/tools/mason.md, "Themes"). Each line
+# says what a part is made of when a house's own file doesn't; a block
+# in the house's file wins.
+stairs: oak
+raised: on stone bricks
+walls: calcite, stone bricks at the foot
+corners: oak logs
+floor: oak
+door: spruce
+patio: oak
+balcony: oak
+windows: glass panes
+trim: spruce
+roof: spruce
+chimney: bricks

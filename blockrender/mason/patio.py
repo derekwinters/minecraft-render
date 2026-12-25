@@ -1,8 +1,8 @@
 """The word `patio:` (or `deck:`): a deck across the front of the box.
 
 `patio: front, 3 deep, oak` lays a deck as wide as the box, level with its
-floor, 3 blocks out from the front wall (3 deep and oak planks if left
-out). On a raised box it stands on the plinth's block; on a sunk box it is
+floor, 3 blocks out from the front wall (3 deep if left out; the block
+from the theme). On a raised box it stands on the plinth's block; on a sunk box it is
 dug out; the front steps go down (or up) from its edge. `roofed` adds a
 lean-to roof over it of the deck's wood, its front edge on a fence post
 at each outer corner.
@@ -11,9 +11,8 @@ from dataclasses import dataclass, field
 
 from ..palette import STAIRS_FOR
 from .geometry import _fence, _lean_to, _posts
-from .reading import _block, _err, _flag, _front, _number
+from .reading import _block, _err, _flag, _no_stray_not, _front, _number
 
-PATIO_BLOCK = 'oak_planks'    # a patio's or balcony's
 PATIO_DEPTH = 3               # a patio's depth (and a balcony's on posts) when the file gives none
 
 
@@ -21,7 +20,7 @@ PATIO_DEPTH = 3               # a patio's depth (and a balcony's on posts) when 
 class Patio:
     """A deck across the whole front of the box, level with its floor."""
     depth: int            # blocks out from the front wall
-    block: str
+    block: str | None     # None until the theme gives it
     roofed: bool = False  # a lean-to roof over it, on two posts
     z0: int = 0           # its front edge, set when built
     roof_y: tuple = ()    # (low, high): y of its roof's front and back rows, set when built
@@ -31,10 +30,11 @@ class Patio:
 # ------------------------------------------------------------------ reading
 def read_patio(src, n, value):
     """'front, 3 deep, oak, roofed' (any order; each part may be left out) -> a Patio."""
-    roofed, value = _flag(value, ('roofed', 'covered', 'with a roof'))
+    roofed, value = _flag(src, n, value, ('roofed', 'covered', 'with a roof'))
+    _no_stray_not(src, n, value, ['roofed'])
     depth, block = _front(src, n, value, 'patio: front, 3 deep, oak',
                           _number(r'(\d+)(\s+blocks?)?(\s+deep)?'))
-    return Patio(depth or PATIO_DEPTH, _block(src, n, block, PATIO_BLOCK), roofed)
+    return Patio(depth or PATIO_DEPTH, _block(src, n, block), bool(roofed))
 
 
 # ------------------------------------------------------------------ building

@@ -14,21 +14,21 @@ import re
 from dataclasses import dataclass
 
 from ..palette import PALETTE, STAIRS_FOR
-from .reading import _err, _flag, _hint, _parts, _phrases, _stair_block
+from .reading import _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
 
-ROOF_BLOCK = 'oak'
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat')
+STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
 ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed'}   # other names for a style
 
 
 @dataclass
 class Roof:
     style: str            # 'gable', 'hip', 'shed' or 'flat'
-    block: str            # a stairs block
+    block: str | None     # a stairs block; None until the theme gives it, when the file names none
     ridge_y: int = 0      # y of the top roof layer (a shed's back edge), set when built
     ridge_along: str = '' # 'x' or 'z', set when built
     parapet: bool = False # a flat roof's edge: a ring of wall in place of the overhang
-    steep: bool = False   # climbs twice as fast, full blocks under the stairs
+    steep: bool | None = None   # climbs twice as fast, full blocks under the stairs; None: as the theme says
     ridge: str = ''       # 'x' (side to side) or 'z' (front to back) when the file says; '' means the longer side
     wing_shed: bool = False   # the wing gets a lean-to against the box's wall, not the box's style
 
@@ -44,9 +44,10 @@ def read_roof(src, n, value):
         if p not in ROOF_STYLES and difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
-    wing_shed, value = _flag(value, ('shed on the wing', 'shed over the wing', 'lean-to on the wing'))
-    parapet, value = _flag(value, ('parapet', 'with a parapet'))
-    steep, value = _flag(value, ('steep', 'steeply pitched'))
+    wing_shed, value = _flag(src, n, value, ('shed on the wing', 'shed over the wing', 'lean-to on the wing'))
+    parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
+    steep, value = _flag(src, n, value, STEEP)
+    _no_stray_not(src, n, value, ['steep', 'parapet', 'shed on the wing'])
     parts, high, ridge = [], None, ''
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
@@ -74,12 +75,19 @@ def read_roof(src, n, value):
     if ridge and kind in ('shed', 'flat'):
         _err(src, n, f"a {kind} roof has no ridge" + (": it is high at the back" if kind == 'shed' else '')
              + "; only a gable or hip roof says which way its ridge runs")
-    stairs = _stair_block(src, n, block or ROOF_BLOCK)
+    return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
+                wing_shed=bool(wing_shed))
+
+
+def roof_block(src, n, block):
+    """A roof's block in plain words ('oak', 'deepslate tiles') -> its stairs
+    block; the game must have slabs of it too."""
+    stairs = _stair_block(src, n, block)
     if stairs.replace('_stairs', '_slab') not in PALETTE:     # every style needs both
         both = [k[:-7] for k in PALETTE if k.endswith('_stairs') and k[:-7] + '_slab' in PALETTE]
         _err(src, n, f"there are no slabs of '{block}': a roof is made of stairs and slabs."
                      f"{_hint(stairs[:-7], both).replace('_', ' ')}")
-    return Roof(kind, stairs, parapet=parapet, steep=steep, ridge=ridge, wing_shed=wing_shed)
+    return stairs
 
 
 # ------------------------------------------------------------------ building

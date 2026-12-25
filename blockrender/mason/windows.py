@@ -16,15 +16,13 @@ from .geometry import _spread, _walls
 from .reading import OUT, _block, _err, _number, _parts, _phrases
 from .wing import build_wing_roof
 
-WINDOW_BLOCK = 'glass_pane'
-
 
 @dataclass
 class Windows:
     """The same number of windows in every wall, each one block wide or a
     pair; the storeys above the ground one may have a number or size of their own."""
     per_wall: int
-    block: str
+    block: str | None     # None until the theme gives it
     tall: int = 1         # blocks high, up from one block above the floor
     upstairs: dict = field(default_factory=dict)   # {'per_wall': 1, 'tall': 1}: above the ground storey
     wide: int = 1         # 2: a pair side by side
@@ -71,7 +69,7 @@ def read_windows(src, n, value):
     if not per_wall:
         _err(src, n, "how many on the ground storey? Write it like 'windows: 2 per wall, 1 per wall upstairs'"
              if upstairs else "how many? Write it like 'windows: 2 per wall'")
-    return Windows(per_wall, _block(src, n, block, WINDOW_BLOCK), ground.get('tall', 1), upstairs,
+    return Windows(per_wall, _block(src, n, block), ground.get('tall', 1), upstairs,
                    ground.get('wide', 1))
 
 
