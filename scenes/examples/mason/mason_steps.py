@@ -5,7 +5,8 @@
 
 With no arguments it renders every step*.mason file in this folder. Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
-_section.png for a raised or sunk box). Every
+_section.png for a raised or sunk box, and _rear.png for a chimney at the
+back). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
 """
@@ -102,9 +103,28 @@ def _labels(b, view):
             wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z0][-1]
             at, side = (wx + 0.5, wy + 0.5, wz), 'right'
         out.append(L(f'Windows: {b.windows.per_wall} per wall, {nice(b.windows.block)}s', at, side=side))
+    if b.chimney:
+        c = b.chimney
+        out.append(L(f'Chimney: {c.block.replace("_", " ")}, top at y = {c.top}',
+                     (c.x + 0.5, c.top + (1 if top else 0.5), c.z + (0.5 if top else 0)),
+                     side='right'))
     if roof is not None:
         out.append(L(f'Roof: {roof.style}, ridge at y = {roof.ridge_y}',
                      roof_point(b), side='right' if top else 'left'))
+    return out
+
+
+def rear_labels(b):
+    """Labels for the view from behind, on the right: the chimney's side."""
+    x, c, roof = b.box, b.chimney, b.roof
+    out = [L(f'Chimney: {c.block.replace("_", " ")}, {c.top - roof.ridge_y if roof else 2} above the ridge',
+             (c.x + 0.5, c.top + 1, c.z + 0.5), side='right' if c.right else 'left')]
+    if b.windows:
+        wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z1][0]
+        out.append(L('Back windows', (wx + 0.5, wy + 0.5, wz + 1), side='right'))
+    if roof is not None:
+        out.append(L(f'Roof: {roof.style}, ridge at y = {roof.ridge_y}',
+                     ((x.x0 + x.x1 + 1) / 2, roof.ridge_y - 0.5, x.z1 + 0.5), side='left'))
     return out
 
 
@@ -145,6 +165,9 @@ def render_step(path):
         render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
                clip={'z': (zmid, None)}, title=f'{title}: cut through the middle, seen from the front',
                labels=section_labels(b))
+    if b.chimney and b.chimney.back:                  # hidden from the front-left: look from behind
+        render(w, iso('back-right' if b.chimney.right else 'back-left'), f'out/mason_{step}_rear.png',
+               style=Style(ao=0.3), title=f'{title}: from behind', labels=rear_labels(b))
 
 
 if __name__ == '__main__':

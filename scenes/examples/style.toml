@@ -79,3 +79,15 @@ outputs = [
   { glob = "out/mason_step06_door_and_windows_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step06_door_and_windows_section.png", caption = "Cut through the middle, seen from the front: the back windows" },
 ]
+
+[[render]]
+id = "mason-step07-chimney"
+title = "Mason step 7: a chimney"
+scene = [{ path = "mason/mason_steps.py", args = ["step07_chimney"] }]
+outputs = [
+  { glob = "out/mason_step07_chimney_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step07_chimney_front.png", caption = "Front elevation with rulers: the chimney 2 above the ridge" },
+  { glob = "out/mason_step07_chimney_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step07_chimney_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step07_chimney_rear.png", caption = "Isometric view from behind: the chimney at the back right" },
+]

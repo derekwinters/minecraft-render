@@ -31,6 +31,7 @@ ROOF_STYLES = ('gable',)
 PLINTH_BLOCK = 'cobblestone'  # what a raised box stands on when the file names none
 DOOR_BLOCK = 'oak_door'       # a door's block when the file names none
 WINDOW_BLOCK = 'glass_pane'   # the windows' block when the file names none
+CHIMNEY_BLOCK = 'bricks'      # a chimney's block when the file names none
 DOOR_WALLS = ('front',)       # walls a door can go in, so far
 
 
@@ -118,6 +119,17 @@ class Windows:
 
 
 @dataclass
+class Chimney:
+    """A one-block column outside a side wall, at one corner."""
+    back: bool            # at the back corner (else the front)
+    right: bool           # outside the right wall (else the left)
+    block: str
+    x: int = 0            # the column, set when built
+    z: int = 0
+    top: int = 0          # y of its top block
+
+
+@dataclass
 class Build:
     """What a Mason file compiled to: the parts, and their blocks."""
     name: str
@@ -129,6 +141,7 @@ class Build:
     sunk: int = 0         # blocks the floor is below the ground
     door: Door | None = None
     windows: Windows | None = None
+    chimney: Chimney | None = None
 
 
 # ------------------------------------------------------------------ reading
@@ -286,6 +299,23 @@ def _windows(src, n, value):
     return Windows(count, block or WINDOW_BLOCK)
 
 
+def _chimney(src, n, value):
+    """'back right, bricks' (either order; the block may be left out) -> a Chimney."""
+    corner, block = None, None
+    for p in _phrases(value):
+        words = set(p.replace('-', ' ').split())
+        if len(words) == 2 and words <= {'front', 'back', 'left', 'right'} and \
+                len(words & {'front', 'back'}) == 1:
+            corner = ('back' in words, 'right' in words)
+        elif block is None:
+            block = _block(src, n, p)
+        else:
+            _err(src, n, f"'{p}' is extra: a chimney is a corner and a block, like 'back right, bricks'")
+    if corner is None:
+        _err(src, n, "which corner? Write 'front left', 'front right', 'back left' or 'back right'")
+    return Chimney(*corner, block or CHIMNEY_BLOCK)
+
+
 WORDS = {                 # in the order a file is read: ground up
     'site': _site,
     'box': _box,
@@ -298,6 +328,7 @@ WORDS = {                 # in the order a file is read: ground up
     'door': _door,
     'windows': _windows,
     'roof': _roof,
+    'chimney': _chimney,
 }
 
 
@@ -384,7 +415,17 @@ def compile_text(text, src='<text>'):
     roof = facts['roof'][1] if 'roof' in facts else None
     if roof:
         _gable(w, box, roof)
-    return Build(src, site, box, w, roof, plinth, sunk, door, windows)
+    chimney = facts['chimney'][1] if 'chimney' in facts else None
+    if chimney:
+        ch = chimney
+        ch.x = box.x1 + 1 if ch.right else box.x0 - 1
+        ch.z = box.z1 if ch.back else box.z0
+        ch.top = (roof.ridge_y if roof else box.top) + 2
+        if not 0 <= ch.x < site.width:
+            _err(src, facts['chimney'][0], 'there is no room on the site beside the box for '
+                                           'the chimney: move the box with at:')
+        w.fill(ch.x, 0, ch.z, ch.x, ch.top, ch.z, ch.block)
+    return Build(src, site, box, w, roof, plinth, sunk, door, windows, chimney)
 
 
 def _door_in(w, box, door, sunk):

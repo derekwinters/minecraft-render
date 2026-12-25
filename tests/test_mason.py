@@ -315,6 +315,37 @@ class Step6DoorAndWindows(unittest.TestCase):
         self.assertIn((4, 1, 7), b.windows.cells)
 
 
+class Step7Chimney(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step07_chimney.mason'))
+
+    def test_column_outside_the_right_wall_at_the_back(self):
+        c, box, w = self.b.chimney, self.b.box, self.b.world
+        self.assertEqual((c.x, c.z), (box.x1 + 1, box.z1))
+        self.assertEqual(c.top, self.b.roof.ridge_y + 2)
+        self.assertEqual(c.top, 9)
+        for y in range(0, c.top + 1):
+            self.assertEqual(w.get(c.x, y, c.z).name, 'bricks', y)
+        self.assertNotIn((c.x, c.top + 1, c.z), w)
+        self.assertEqual(w.get(c.x, -1, c.z).name, 'grass_block')          # stands on the ground
+
+    def test_only_the_column_changes_from_step6(self):
+        six = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason'))
+        c = self.b.chimney
+        column = {(c.x, y, c.z) for y in range(0, c.top + 1)}
+        changed = {p for p, blk in self.b.world.items()
+                   if six.world.get(*p) is None or six.world.get(*p).name != blk.name}
+        self.assertEqual(changed, column)
+
+    def test_other_corners(self):
+        for said, spot in (('front left', (3, 5)), ('left front', (3, 5)), ('back-left', (3, 9)),
+                           ('front right, stone bricks', (11, 5))):
+            c = compile_text(BOX + f'chimney: {said}\n').chimney
+            self.assertEqual((c.x, c.z), spot, said)
+        b = compile_text(BOX + 'chimney: back right\n')                  # no roof: 2 above the walls
+        self.assertEqual((b.chimney.block, b.chimney.top), ('bricks', 5))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -370,6 +401,13 @@ class Errors(unittest.TestCase):
     def test_too_many_windows(self):
         self.check(BOX + 'door: front\nwindows: 3 per wall\n', 'house.mason:5:',
                    'room for 2 windows in the front wall')
+
+    def test_chimney_needs_a_corner(self):
+        self.check(BOX + 'chimney: bricks\n', 'house.mason:4:', 'which corner')
+
+    def test_chimney_off_the_site(self):
+        self.check(BOX + 'at: 0 from left, 3 from front\nchimney: back left\n', 'house.mason:5:',
+                   'no room on the site')
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

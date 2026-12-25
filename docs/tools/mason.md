@@ -17,6 +17,7 @@ corners: oak logs
 door: front, oak
 windows: 2 per wall, glass panes
 roof: gable, oak
+chimney: back right, bricks
 ```
 
 The smallest file is the first two lines: a stone brick box on grass.
@@ -47,6 +48,7 @@ The smallest file is the first two lines: a stone brick box on grass.
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every wall. Left out, the block is glass panes (`windows: 2 per wall`). |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
+| `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
 
 `site` and `box` are needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -93,6 +95,14 @@ is square). The roof overhangs the walls by one block all round and climbs
 one block for each block inward. When the span is odd, a slab of the same
 block caps the ridge. The triangles at each end are the walls' block.
 
+### How a chimney is built
+
+`back right` means outside the right wall, at its back end: the column
+touches the corner post from the side. It stands on the grass (beside a
+raised box's plinth, not on it) and rises to 2 blocks above the ridge, or
+2 above the walls when there is no roof, replacing the roof's overhang
+where it passes through.
+
 ## Seeing a file
 
 ```
@@ -101,7 +111,8 @@ python -m blockrender scenes/examples/mason/mason_steps.py
 
 renders every step to `out/mason_<step>_iso.png`, `_front.png` and
 `_top.png`, plus `_section.png` (a cut through the middle, seen from the
-front) for a raised or sunk box. From Python, `blockrender.mason.compile_file(path)` returns
+front) for a raised or sunk box, and `_rear.png` (from behind) for a
+chimney at the back. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
 
 ## Language log
@@ -176,5 +187,14 @@ door. The proposal said `2 per side`; `per wall` says plainly that every
 wall gets them, the front and back too, not only the left and right sides.
 The front step's label no longer says "no door yet".
 
-Next steps: a chimney (step 7), then a refinement, then a second storey
-and a patio, one at a time, with a refinement after each.
+### Step 7: a chimney
+
+Added `chimney: back right, bricks`, as proposed: a brick column outside
+the right wall at the back corner, its top 2 above the ridge. "Outside
+that corner" could mean behind the back wall or beside the side wall;
+Mason puts it beside the side wall, where it stands against the gable
+end on a wide box. No smoke or fire on top: less decor. A view from
+behind is drawn for a chimney at the back.
+
+Next steps: a refinement of all seven files, then a second storey (step
+8) and a patio (step 9), one at a time, with a refinement after each.
