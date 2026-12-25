@@ -418,3 +418,17 @@ outputs = [
   { glob = "out/mason_step32_front_gable_hearth.png", caption = "The hearth from inside" },
   { glob = "out/mason_step32_front_gable_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step33-windows-upstairs"
+title = "Mason step 33: fewer windows upstairs"
+scene = [{ path = "mason/mason_steps.py", args = ["step33_windows_upstairs"] }]
+outputs = [
+  { glob = "out/mason_step33_windows_upstairs_front.png", caption = "Front elevation with rulers: one window in the middle of the gable wall upstairs, under two-to-a-wall below" },
+  { glob = "out/mason_step33_windows_upstairs_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step33_windows_upstairs_rear.png", caption = "Isometric view from behind: one window in the middle of each upper wall" },
+  { glob = "out/mason_step33_windows_upstairs_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step33_windows_upstairs_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step33_windows_upstairs_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step33_windows_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
+]

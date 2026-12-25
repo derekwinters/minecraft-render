@@ -99,7 +99,7 @@ def _labels(b, view):
     out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'),
              (0, 0, 0) if not top else (0, 0, s.depth / 2), side='left'),
            L(line(b, 'box', under.strip()),
-             (mid, x.top - 0.5, x.z0) if view == 'front' else (x.x0 + 2.5, x.base + 1.5, x.z0)
+             (x.x1 + 0.5, x.top - 0.5, x.z0) if view == 'front' else (x.x0 + 2.5, x.base + 1.5, x.z0)
              if view == 'iso' else (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
              side='right')]
     if x.corners != x.walls and not (top and roof is not None):
@@ -156,7 +156,14 @@ def _labels(b, view):
             fronts = (x.z0, b.wing.box.z0) if b.wing else (x.z0,)   # the rightmost front window
             wx, wy, wz = max(p for p in b.windows.cells if p[2] in fronts and p[1] == x.base + 1)
             at, side = (wx + 0.5, wy + 0.5, wz), 'right'
-        out.append(L(line(b, 'windows', 'on each storey' if x.storeys > 1 else ''), at, side=side))
+        each = 'on each storey' if x.storeys > 1 and not b.windows.upstairs else ''
+        out.append(L(line(b, 'windows', each), at, side=side))
+        ups = [p for p in b.windows.cells if p[1] > x.base + 1 and p[2] == x.storey_box(1).z0]   # upper front
+        if ups and b.windows.upstairs:
+            ux, uy, uz = ups[len(ups) // 2]
+            n = b.windows.of(1, 'per_wall')
+            out.append(L(f"Upstairs: {n} {'window' if n == 1 else 'windows'} to a wall, {blocks(b.windows.of(1, 'tall'))} tall",
+                         (ux + 0.5, uy + 0.5, uz), side='right'))
     uz = x.storey_box(1).z0                           # the upper storey's front wall
     if x.storeys > 1 and not top:
         up = x.storey_base(1)
@@ -451,7 +458,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
             ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Hearth', 'chimney'),
             ('Lintel over the fire', 'chimney'), ('Wall over the fire', 'chimney'),
-            ('Upper front wall', 'jetty'))
+            ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'))
 
 
 def label_word(b, lb):

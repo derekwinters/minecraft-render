@@ -162,11 +162,17 @@ class Balcony:
 
 @dataclass
 class Windows:
-    """The same number of windows in every wall, each one block wide."""
+    """The same number of windows in every wall, each one block wide; the
+    storeys above the ground one may have a number or height of their own."""
     per_wall: int
     block: str
     tall: int = 1         # blocks high, up from one block above the floor
+    upstairs: dict = field(default_factory=dict)   # {'per_wall': 1, 'tall': 1}: above the ground storey
     cells: list = field(default_factory=list)   # (x, y, z) of each window's lowest block, set when built
+
+    def of(self, storey, what):
+        """Storey `storey`'s 'per_wall' or 'tall'."""
+        return self.upstairs.get(what, getattr(self, what)) if storey else getattr(self, what)
 
 
 @dataclass
@@ -509,7 +515,20 @@ def _windows(src, n, value):
     """'2 per wall, glass panes, 2 tall' (any order; the block and the
     height may be left out: glass panes, 1 tall) -> Windows."""
     tall, rest, example = 0, [], 'windows: 2 per wall, glass panes, 2 tall'
+    upstairs, count = {}, _number(r'(\d+)\s+(?:per|in each|each)\s+wall')
     for p in _phrases(value):
+        up = re.fullmatch(r'upstairs (.+)|(.+) upstairs', p)
+        if up or p == 'upstairs':                       # a number or height for the storeys above
+            q = up and (up[1] or up[2])
+            m = q and re.fullmatch(r'(\d+)(\s+blocks?)?\s+(tall|high)', q)
+            what, got = ('tall', int(m[1])) if m else ('per_wall', q and count(q))
+            if not got:
+                _err(src, n, "upstairs, the windows can change how many and how tall: write it like "
+                             "'windows: 2 per wall, glass panes, 1 per wall upstairs'")
+            if what in upstairs:
+                _err(src, n, f"'{p}' is extra: say it once, like 'windows: 2 per wall, 1 per wall upstairs'")
+            upstairs[what] = got
+            continue
         m = re.fullmatch(r'(\d+)(\s+blocks?)?\s+(tall|high)', p)
         if m and int(m[1]) and not tall:
             tall = int(m[1])
@@ -521,10 +540,10 @@ def _windows(src, n, value):
             _err(src, n, f"a window is one block wide; say how tall, like '{example}'")
         else:
             rest.append(p)
-    count, block = _parts(src, n, ', '.join(rest), _number(r'(\d+)\s+(?:per|in each|each)\s+wall'), example)
-    if not count:
+    per_wall, block = _parts(src, n, ', '.join(rest), count, example)
+    if not per_wall:
         _err(src, n, "how many? Write it like 'windows: 2 per wall'")
-    return Windows(count, _block(src, n, block, WINDOW_BLOCK), tall or 1)
+    return Windows(per_wall, _block(src, n, block, WINDOW_BLOCK), tall or 1, upstairs)
 
 
 ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed'}   # other names for a style
@@ -809,15 +828,23 @@ def compile_text(text, src='<text>'):
     doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
     fire = [ch.fire] if ch and ch.hearth else []
     if windows:                                         # no windows beside a door or a hearth
-        if windows.tall >= box.height:                  # a row of wall under each, from the floor
-            fail('windows', f'a window {windows.tall} tall needs a storey at least {windows.tall + 1} tall: '
+        if windows.upstairs and box.storeys < 2:
+            fail('windows', "there is no upstairs: add 'storeys: 2'")
+        tall = max(windows.of(s, 'tall') for s in range(box.storeys))
+        if tall >= box.height:                          # a row of wall under each, from the floor
+            fail('windows', f'a window {tall} tall needs a storey at least {tall + 1} tall: '
                             f'windows start 1 block above the floor')
-        _windows_in(w, box, windows, [(x, z) for x, _, z in doors + fire], wing, stairs)
+        keep = [(x, z) for x, _, z in doors + fire]
+        if windows.upstairs:                            # upstairs: clear of its own doors and the chimney
+            behind = [(ch.x - OUT[ch.wall][0], ch.z - OUT[ch.wall][1])] if ch and ch.wall else []
+            up_keep = [(x, z) for x, y, z in doors if y > box.base] + behind
+        _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep)
     trim, trimmed = got.get('trim'), []
     if trim:                                            # over each opening, under each window: wall only
         holes = windows.cells if windows else []
         trimmed = [(x, y + 2, z) for x, y, z in doors] + [(x, y + 1, z) for x, y, z in fire] + \
-                  [(x, y + windows.tall, z) for x, y, z in holes] + [(x, y - 1, z) for x, y, z in holes]
+                  [(x, y + windows.of(y > box.base + 1, 'tall'), z) for x, y, z in holes] + \
+                  [(x, y - 1, z) for x, y, z in holes]
         if not trimmed:
             fail('trim', "there is nothing to trim: add a 'door:' or 'windows:' line")
         trimmed = [p for p in trimmed if w.get(*p) and w.get(*p).name in (box.walls, box.foot, box.upstairs)]
@@ -1044,26 +1071,28 @@ def _balcony_on(src, n, w, box, balcony, patio, door):
     w.door(*balcony.door, door.block if door else DOOR_BLOCK, facing='-z')
 
 
-def _windows_in(w, box, windows, keep, wing, stairs):
+def _windows_in(w, box, windows, keep, wing, stairs, up_keep):
     """The same number of windows in each outside wall of the box and its
     wing, from one block up from the floor (a one-block window is level
     with the top of the door) up as tall as they are, spread evenly; a wall too short for that many gets as many as fit. The
     corners, each of `keep` (a door or hearth, (x, z)) and the blocks either
     side of it are left as wall, and so is a window that would open onto a
     stair just inside it. Each storey gets the same windows, one above the
-    other."""
+    other, unless the windows upstairs are set apart: then the storeys above
+    keep clear of `up_keep` (their own doors and a chimney) instead."""
     shut = ('right' if wing.right else 'left') if wing else None
-    walls = [_walls(box.storey_box(s), keep, shut) for s in range(box.storeys)]   # [storey][wall]
+    keeps = [keep if not s else up_keep for s in range(box.storeys)]
+    walls = [_walls(box.storey_box(s), keeps[s], shut) for s in range(box.storeys)]   # [storey][wall]
     if wing:
-        walls = [ws + _walls(wing.box, keep, 'left' if wing.right else 'right') for ws in walls]
+        walls = [ws + _walls(wing.box, keeps[s], 'left' if wing.right else 'right') for s, ws in enumerate(walls)]
     on_stairs = set(stairs.cells) if stairs else set()
     for wall in range(len(walls[0])):
         for s in range(box.storeys):
             cells, axis = walls[s][wall]
-            k, y = min(windows.per_wall, len(cells)), box.storey_base(s) + 1
+            k, y = min(windows.of(s, 'per_wall'), len(cells)), box.storey_base(s) + 1
             for i in range(k):                          # the middle of k equal stretches
                 x, z = cells[int((i + 0.5) * len(cells) / k)]
-                rows = range(y, y + windows.tall)
+                rows = range(y, y + windows.of(s, 'tall'))
                 if not on_stairs & {(x + dx, yy, z + dz) for yy in rows for dx, dz in OUT.values()}:
                     for yy in rows:
                         w.put(x, yy, z, windows.block, axis=axis)

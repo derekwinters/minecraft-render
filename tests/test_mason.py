@@ -1732,6 +1732,60 @@ class RefinementAfterStep32(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class Step33WindowsUpstairs(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step33_windows_upstairs.mason'))
+
+    def test_one_window_in_the_middle_of_each_upper_wall(self):
+        cells = self.b.windows.cells
+        up = sorted(p for p in cells if p[1] == 7)
+        self.assertEqual(up, [(4, 7, 5), (7, 7, 4), (7, 7, 9), (10, 7, 7)])   # left, front, back, right
+        self.assertEqual(self.b.world.get(7, 8, 4).name, 'glass_pane')        # still 2 tall
+        self.assertEqual(self.b.world.get(7, 9, 4).name, 'deepslate_bricks')  # its lintel
+        self.assertEqual(self.b.world.get(7, 6, 4).name, 'deepslate_bricks')  # its sill
+
+    def test_the_ground_storey_keeps_two_to_a_wall(self):
+        old = compile_file(os.path.join(STEPS, 'step32_front_gable.mason'))
+        self.assertEqual(sorted(p for p in self.b.windows.cells if p[1] == 2),
+                         sorted(p for p in old.windows.cells if p[1] == 2))
+
+    def test_only_the_upper_walls_change_from_step32(self):
+        old = compile_file(os.path.join(STEPS, 'step32_front_gable.mason'))
+        diff = changed(old.world, self.b.world)
+        up = old.box.storey_base(1)
+        self.assertTrue(diff)
+        self.assertTrue(all(up <= y < up + old.box.height for _, y, _ in diff), diff)
+
+    def test_words(self):
+        two = BOX.replace('4 tall', '4 tall') + 'storeys: 2\n'
+        b = compile_text(two + 'windows: 2 per wall, 1 tall upstairs, 2 tall\n')
+        self.assertEqual((b.windows.of(0, 'tall'), b.windows.of(1, 'tall'), b.windows.of(1, 'per_wall')), (2, 1, 2))
+        b = compile_text(two + 'windows: 3 per wall, upstairs 1 per wall\n')
+        self.assertEqual((b.windows.of(0, 'per_wall'), b.windows.of(1, 'per_wall')), (3, 1))
+        for text, expect in ((BOX + 'windows: 2 per wall, 1 per wall upstairs\n', "there is no upstairs"),
+                             (two + 'windows: 2 per wall, upstairs\n', 'how many and how tall'),
+                             (two + 'windows: 2 per wall, stained glass upstairs\n', 'how many and how tall'),
+                             (two + 'windows: 2 per wall, 1 per wall upstairs, 3 per wall upstairs\n', 'is extra'),
+                             (two + 'windows: 2 per wall, 4 tall upstairs\n', 'at least 5 tall')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(expect, str(cm.exception), text)
+
+
+class StepLabels(unittest.TestCase):
+    """The pictures label the site, the box and what each step adds."""
+    def test_a_step_labels_only_its_new_lines(self):
+        sys.path.insert(0, STEPS)
+        import mason_steps as ms
+        path = os.path.join(STEPS, 'step32_front_gable.mason')
+        b = compile_file(path)
+        self.assertEqual(ms.new_lines(path, b), {'roof'})
+        words = {ms.label_word(b, lb) for lb in ms.only_new(b, ms.labels(b, 'iso'), {'roof'})}
+        self.assertEqual(words - {''}, {'site', 'box', 'roof'})   # '': the roof's fact, split under it
+        first = os.path.join(STEPS, 'step01_box.mason')
+        self.assertEqual(ms.new_lines(first, compile_file(first)), {'site', 'box', 'walls'})
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
