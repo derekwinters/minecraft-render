@@ -516,6 +516,18 @@ outputs = [
   { glob = "out/mason_step40_off_centre_door_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step41-windows-per-wall"
+title = "Mason step 41: windows wall by wall"
+scene = [{ path = "mason/mason_steps.py", args = ["step41_windows_per_wall"] }]
+outputs = [
+  { glob = "out/mason_step41_windows_per_wall_iso.png", caption = "Isometric view: one window at the front, two in each side" },
+  { glob = "out/mason_step41_windows_per_wall_rear.png", caption = "Isometric view from behind: three windows in the back wall" },
+  { glob = "out/mason_step41_windows_per_wall_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step41_windows_per_wall_section.png", caption = "Cut through the middle, seen from the front: the three back windows" },
+  { glob = "out/mason_step41_windows_per_wall_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

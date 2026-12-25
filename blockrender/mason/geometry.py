@@ -70,8 +70,8 @@ def _beside(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1
 
 
-def _spread(w, windows, s, cells, axis, y, blocked):
-    """Storey s's windows in one wall (`cells`: [(x, z)] between its
+def _spread(w, windows, s, wall, cells, axis, y, blocked):
+    """Storey s's windows in one wall (`wall`: its name; `cells`: [(x, z)] between its
     corners and clear of doors), from row y up: the wall shared out into
     equal stretches, a window (its panes nearest the middle) in each; as
     many as fit with wall either side of each. A window where
@@ -79,7 +79,7 @@ def _spread(w, windows, s, cells, axis, y, blocked):
     wide = windows.of(s, 'wide')
     ends = [0] + [i for i in range(1, len(cells)) if not _beside(cells[i - 1], cells[i])] + [len(cells)]
     fit = sum((b - a + 1) // (wide + 1) for a, b in zip(ends, ends[1:]))
-    k = min(windows.of(s, 'per_wall'), fit)
+    k = min(windows.count(s, wall), fit)
     for i in range(k):
         at = int((i + 0.5) * len(cells) / k + 0.5 - wide / 2)
         pane, rows = cells[at:at + wide], range(y, y + windows.of(s, 'tall'))

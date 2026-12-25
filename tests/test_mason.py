@@ -2157,6 +2157,35 @@ class RefinementAfterStep40(unittest.TestCase):
             self.assertIn("which way and how far", str(cm.exception), said)
 
 
+class Step41WindowsPerWall(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step41_windows_per_wall.mason'))
+
+    def test_each_wall_its_own_number(self):
+        cells = self.b.windows.cells
+        self.assertEqual(sorted(p[0] for p in cells if p[2] == 9), [5, 7, 9])        # 3 at the back
+        self.assertEqual(sorted(p[0] for p in cells if p[2] == 5), [6])              # 1 at the front
+        self.assertEqual(len([p for p in cells if p[0] in (4, 10) and p[1] == 2]), 4)   # 2 a side
+
+    def test_only_the_back_changes_from_step40(self):
+        old = compile_file(os.path.join(STEPS, 'step40_off_centre_door.mason'))
+        diff = changed(old.world, self.b.world)
+        self.assertTrue(diff and all(z == 9 for x, y, z in diff), diff)
+
+    def test_words(self):
+        two = 'box: 8 wide, 6 deep, 4 tall\nstoreys: 2\n'
+        b = compile_text(two + 'windows: 1 per wall, 3 at the back\n')
+        self.assertEqual((b.windows.count(0, 'back'), b.windows.count(0, 'left')), (3, 1))
+        b = compile_text(two + 'windows: 2 at the front, 1 at the front upstairs, 2 on the left side\n')
+        self.assertEqual([b.windows.count(s, w) for s in (0, 1) for w in ('front', 'left', 'back')],
+                         [2, 2, 0, 1, 2, 0])                  # what upstairs doesn't say is as below
+        for text, expect in (('windows: 2 on each side, 1 on the left', 'the left is already given'),
+                             ('windows: glass panes', 'how many?')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(two + text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

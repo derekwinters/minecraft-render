@@ -73,7 +73,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
-| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. |
+| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
@@ -297,6 +297,13 @@ side of each, so a 4-block wall gets one pair in its middle, not two
 touching; a pair never straddles a door. On a 7-wide box the front wall
 beside a door has no room for a pair, so it gets none; a 9-wide box has
 a pair either side.
+
+A wall's own number (`3 at the back`) is spread along it by the same
+rule; any wall the line doesn't name gets the `per wall` number, and
+with none, no windows (`windows: 2 at the front` is the front only; a
+wing's walls are named only by `per wall`). An own number marked
+`upstairs` (`1 at the front upstairs`) is for the storeys above; what
+upstairs doesn't say is as below.
 
 Windows marked `upstairs` (`1 per wall upstairs`, `1 tall upstairs`, `1 wide upstairs`)
 change only the storeys above the ground one; what the line doesn't mark
@@ -1990,3 +1997,24 @@ needed a change; every file still compiles to exactly the same blocks.
 |---|---|---|
 | `door: front, 1 right of centre`: "there is no door of '1 right of centre'" | the same as `1 right of the middle` (`center` too) | The word many readers use for the middle. |
 | `door: front, off centre`: "there is no door of 'off centre'" | "say which way and how far from the middle, like 'door: front, 1 right of the middle'" | The first thing a reader tries leads to the one way to say it. |
+
+### Step 41: windows wall by wall
+
+Added a number for one wall to the windows line, with no new word:
+`windows: 1 at the front, 3 at the back, 2 on each side, glass panes` on
+the step 40 house. The back wall gets three windows (x = 5, 7 and 9); the
+front keeps its one beside the door and the sides their two.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `3 at the back`, `2 on each side` | yes | A count and a place, as the dormers line says them; `per wall` stays the number for every other wall. |
+| `windows: front 1, back 3, sides 2` | no | Reads as a table, not as said aloud. |
+| a `back windows:` line | no | A word with a space, and the windows written on several lines. |
+
+| Choice | Why |
+|---|---|
+| a wall the line doesn't name: the `per wall` number, else none | `windows: 2 at the front` means the front only, as said; `1 per wall, 3 at the back` changes one wall. |
+| an own number, a `per wall` number and sizes each may be marked `upstairs` | The one upstairs rule: what isn't marked is for every storey. |
+| still as many as fit | A wall's own number is spread and fitted as every window is; the back of the farmhouse cottage asks for 3 and gets 2 beside its door. |
+
+Every earlier file still compiles to exactly the same blocks.

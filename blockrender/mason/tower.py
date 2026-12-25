@@ -79,7 +79,7 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch):
     for s in range(box.storeys, tower.storeys) if windows else ():
         for name, cells, axis in _walls(tb, [], None):
             dx, dz = OUT[name]
-            _spread(w, windows, s, cells, axis, tb.storey_base(s) + 1, lambda pane, rows:
+            _spread(w, windows, s, name, cells, axis, tb.storey_base(s) + 1, lambda pane, rows:
                     any(w.get(x + dx, yy, z + dz) for x, z in pane for yy in rows))
     if roof:
         r = Roof('hip', roof.block, steep=roof.steep)
