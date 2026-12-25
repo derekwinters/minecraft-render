@@ -620,6 +620,18 @@ outputs = [
   { glob = "out/mason_step47b_spire_roof_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step48-pilasters"
+title = "Mason step 48: corner pilasters standing out of the walls"
+scene = [{ path = "mason/mason_steps.py", args = ["step48_pilasters"] }]
+outputs = [
+  { glob = "out/mason_step48_pilasters_iso.png", caption = "Isometric view: a 2 x 2 stone brick pilaster at each corner, a block out of both walls" },
+  { glob = "out/mason_step48_pilasters_front.png", caption = "Front elevation with rulers: the pilasters from the ground to the eaves" },
+  { glob = "out/mason_step48_pilasters_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step48_pilasters_arch.png", caption = "The front wall on its own: the arches" },
+  { glob = "out/mason_step48_pilasters_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

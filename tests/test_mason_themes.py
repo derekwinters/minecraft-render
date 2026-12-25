@@ -353,7 +353,7 @@ class RefinementAfterTheme4(unittest.TestCase):
                    "steep, parapet, shed on the wing", "Did you mean 'steep'?")
         self.check('walls: stone bricks, not weatherd\n', "'not weatherd'", 'weathered')
         self.check('walls: not\n', "a mark this line can have: weathered")
-        self.check('corners: not oak\n', "'not oak': 'not' goes only in front of a mark")
+        self.check('floor: not oak\n', "'not oak': 'not' goes only in front of a mark")   # corners have a mark since step 48
 
     def test_a_theme_line_with_a_part_names_the_mark_it_may_carry(self):
         with self.assertRaises(MasonError) as cm:

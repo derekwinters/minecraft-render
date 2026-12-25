@@ -2542,6 +2542,45 @@ class RefinementAfterStep47(unittest.TestCase):
         self.assertTrue(b.tower.spire)
 
 
+class Step48Pilasters(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step48_pilasters.mason'))
+
+    def test_each_corner_a_2_by_2_pilaster_a_block_out(self):
+        x, w = self.b.box, self.b.world
+        self.assertTrue(x.corners_out)
+        for cx, dx in ((x.x0, -1), (x.x1, 1)):
+            for cz, dz in ((x.z0, -1), (x.z1, 1)):
+                for px, pz in ((cx, cz), (cx + dx, cz), (cx, cz + dz), (cx + dx, cz + dz)):
+                    self.assertEqual(w.get(px, 0, pz).name, 'stone_bricks', (px, pz))   # from the ground
+                self.assertEqual(w.get(cx + dx, x.top - 1, cz + dz).name, 'stone_bricks')
+        self.assertEqual(w.get(x.x0 - 1, x.top, x.z0 - 1).name, 'oak_stairs')  # under the roof's eave
+        self.assertEqual(w.get(x.x0 + 1, 2, x.z0).name, 'stone')               # the wall stays in its plane
+
+    def test_the_foot_wraps_the_pilaster_and_words(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nwalls: stone, cobblestone at the foot\n'
+                         'corners: stone bricks, 2 wide, sticking out\n')
+        x = b.box
+        self.assertEqual(b.world.get(x.x0 - 1, 0, x.z0 - 1).name, 'cobblestone')
+        self.assertEqual(b.world.get(x.x0 - 1, 1, x.z0 - 1).name, 'stone_bricks')
+
+    def test_the_theme_gives_the_block(self):
+        b = compile_text('theme: greymantle\nbox: 7 wide, 5 deep, 4 tall\ncorners: standing out\n',
+                         folder=os.path.join(ROOT, 'scenes', 'greymantle'))
+        self.assertEqual((b.box.corners, b.themed['corners']), ('dark_oak_log', 'dark oak logs'))
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\ncorners: standing out\n')
+        self.assertEqual(b.box.corners, 'stone_bricks')                         # plain: the walls' block
+
+    def test_errors(self):
+        for text, expect in (('corners: stone bricks, 2 wide', 'or 2 x 2 when it stands out'),
+                             ('corners: stone bricks, 3 wide, standing out', 'or 2 x 2 when it stands out'),
+                             ('corners: oak logs, standing out\nwing: right, 3 wide, 3 deep', 'with a wing so far'),
+                             ('corners: oak logs, standing out\nat: 0 from left, 3 from front', 'no room on the site')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text('box: 7 wide, 5 deep, 4 tall\n' + text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

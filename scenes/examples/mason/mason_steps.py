@@ -124,8 +124,10 @@ def _labels(b, view):
             out.append(L(line(b, 'walls'), (x.x0, x.base + 2.5, (x.z0 + x.z1 + 1) / 2) if view == 'iso'
                          else (x.x0 + 2.5, x.base + 1.5, x.z0), side='left'))
     if (x.corners != x.walls or 'theme' in b.said and 'corners' in b.said) and not (top and roof is not None):
-        out.append(L(line(b, 'corners'), (x.x0 + 0.5, wall_mid, x.z0)
-                     if not top else (x.x0 + 0.5, x.top + 1, x.z0 + 0.5), side='left'))
+        out_ = x.corners_out                          # a pilaster: its front face, a block out
+        out.append(L(line(b, 'corners', 'pilasters 2 x 2, a block out' if out_ else ''),
+                     (x.x0 - out_ + 0.5, wall_mid, x.z0 - out_)
+                     if not top else (x.x0 - out_ + 0.5, x.top + 1, x.z0 - out_ + 0.5), side='left'))
     if pl is not None:
         if view == 'iso' or (view == 'front' and not b.patio):   # a patio hides it from the front
             out.append(L(line(b, 'raised'),

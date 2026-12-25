@@ -5,8 +5,9 @@ out). On the same line, a block marked `at the foot` is the bottom row of
 the ground storey's walls (a base course; `no foot` keeps a theme's off), a block marked `upstairs` is
 the walls of every storey above the ground one, and `weathered` mixes
 cracked and mossy blocks into the walls round the house's edge
-(`not weathered` keeps a theme's weathering off). `corners: oak logs` is a post of that block at each corner; `floor: oak
-planks` is the block of every floor. Left out, each comes from the theme
+(`not weathered` keeps a theme's weathering off). `corners: oak logs` is a post of that block at each corner;
+`standing out` makes each post a 2 x 2 pilaster, a block proud of both
+walls. `floor: oak planks` is the block of every floor. Left out, each comes from the theme
 (theme.py); a theme that leaves out the corners or the floor makes the
 corners and the ground floor the walls' block and the floors between
 storeys oak planks.
@@ -18,6 +19,7 @@ from .reading import _block, _err, _flag, _no_stray_not, _phrases
 
 UPPER_FLOOR_BLOCK = 'oak_planks'   # the floors between storeys
 WEATHERED = ('weathered', 'worn')  # the mark, and its other name
+STANDING_OUT = ('standing out', 'stand out', 'sticking out', 'proud', 'as pilasters', 'pilasters')   # the mark, other names
 
 
 # ------------------------------------------------------------------ reading
@@ -46,7 +48,19 @@ def read_walls(src, n, value):
     return _block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered
 
 
-read_corners = _block    # 'oak logs' -> 'oak_log'
+def read_corners(src, n, value):
+    """'oak logs, standing out' (either may be left out) -> (the posts'
+    block or None, whether they stand out as 2 x 2 pilasters)."""
+    out, value = _flag(src, n, value, STANDING_OUT)
+    _no_stray_not(src, n, value, ['standing out'])
+    parts = _phrases(value)
+    for p in parts:
+        if m := re.fullmatch(r'(\d+)(\s+blocks?)?\s+(wide|thick|square)', p):
+            if m[1] != '2' or not out:
+                _err(src, n, f"'{p}': a corner post is one block, or 2 x 2 when it stands out of the walls: "
+                             f"write it like 'corners: stone bricks, standing out'")
+            parts.remove(p)
+    return _block(src, n, ', '.join(parts) or None), bool(out)
 
 
 def read_floor(src, n, value):
@@ -78,7 +92,8 @@ def dress_box(box, got, theme, fail):
     floor, themed = got.get('floor', (None, None)), theme.get('floor', (None, None))
     box.floor = floor[0] or themed[0] or box.walls      # part by part, as the walls
     box.upper_floor = floor[1] or themed[1] or floor[0] or themed[0] or UPPER_FLOOR_BLOCK
-    box.corners = got.get('corners') or theme.get('corners') or box.walls
+    corners, box.corners_out = got.get('corners', (None, False))
+    box.corners = corners or theme.get('corners') or box.walls
     for word, up in (('walls', said[2]), ('floor', floor[1])):
         if up and box.storeys < 2:
             fail(word, "there is no upstairs: add 'storeys: 2'")
@@ -89,7 +104,32 @@ def dress_box(box, got, theme, fail):
                       f"only {', '.join(can).replace('_', ' ')} have cracked or mossy kinds")
 
 
+def check_corners_out(site, box, wing, fail):
+    """Corners standing out need a block of the site round the box, and
+    a box with no wing or jetty (so far)."""
+    if not box.corners_out:
+        return
+    if wing or box.jetty:
+        fail('corners', f"corners can't stand out on a house with a {'wing' if wing else 'jetty'} so far: "
+                        f"leave out 'standing out' or the {'wing' if wing else 'jetty'}")
+    if box.x0 < 1 or box.z0 < 1 or box.x1 + 1 >= site.width or box.z1 + 1 >= site.depth:
+        fail('corners', 'there is no room on the site for the corners standing out: move the box with at:')
+
+
 # ------------------------------------------------------------------ building
+def build_pilasters(w, box):
+    """At each corner a 2 x 2 pilaster of the corners' block: the corner
+    post and the three blocks outside it, from the ground (or a sunk box's
+    floor) to the top of the walls, its foot row the foot's block."""
+    y0 = min(box.base, 0)
+    yf = max(box.base, 0) if box.foot else None         # the band round the lowest row that shows
+    for x, dx in ((box.x0, -1), (box.x1, 1)):
+        for z, dz in ((box.z0, -1), (box.z1, 1)):
+            w.fill(min(x, x + dx), y0, min(z, z + dz), max(x, x + dx), box.top, max(z, z + dz), box.corners)
+            if yf is not None:
+                w.fill(min(x, x + dx), yf, min(z, z + dz), max(x, x + dx), yf, max(z, z + dz), box.foot)
+
+
 def _weather(block, x, y, z):
     """The block at (x, y, z) of weathered walls: by a fixed pattern (the
     same every time), about 18 in 100 cracked and 12 mossy, where the

@@ -66,7 +66,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
 | `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. |
-| `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. |
+| `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). |
@@ -195,6 +195,20 @@ cobblestone (mossy), deepslate bricks and polished blackstone bricks
 upstairs, weathered` weathers the stone and leaves the calcite clean.
 When nothing on the line can weather, Mason says so and lists the blocks
 that can.
+
+### How corners standing out are built
+
+`corners: stone bricks, standing out` builds each corner post as a
+pilaster: a 2 x 2 column of the corners' block, the box's corner block
+and the three blocks outside it, so it stands a block proud of both
+walls and shows 2 blocks of face on each. It rises from the ground (a
+raised box's plinth stands beside it; a sunk box's starts at its floor)
+to the top of the walls, under the roof's eaves, which run over it. With
+a foot, its bottom row that shows is the foot's block, so the band goes
+round it. The walls, doors and windows stay where they were: the
+pilasters are outside the box, so the rooms are the same. They need a
+block of the site round the box, and a house with no wing or jetty so
+far (the wing would meet a pilaster at the shared wall).
 
 ### How a jetty is built
 
@@ -785,7 +799,7 @@ its error messages) and how it is built (where its blocks go).
 | `box.py` | `box:` and `storeys:`: the box, its floor and its storeys. |
 | `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
 | `cellar.py` | `cellar:`: the room under the ground floor and its ladder. |
-| `walls.py` | `walls:`, `corners:` and `floor:`: what the box is made of, the foot, the walls upstairs and weathering. |
+| `walls.py` | `walls:`, `corners:` and `floor:`: what the box is made of, the foot, the walls upstairs, weathering and corners standing out. |
 | `wing.py` | `wing:`: the wing, the wall it shares with the box, and its roof (a shed on the wing too). |
 | `doors.py` | `door:`: where each door goes and building it. |
 | `jetty.py` | `jetty:`: the upper storeys sticking out, and what it can't go with. |
@@ -2429,3 +2443,32 @@ needed a change; every file still compiles to exactly the same blocks.
 | a `spire:` (or `cone:`, `steeple:`) line: "unknown word" | "a spire goes on the roof line, like 'roof: spire, deepslate tiles', or on the tower line, like '... spire'" | As `ridge:` points to the roof line; a spire has two homes, so it names both. |
 | `roof: gable, spire`: "'spire' is extra" | "a spire is the whole roof: write 'roof: spire, ...' on a square box, or for a spire on the tower, 'tower: ..., spire'" | The likely meaning is a spire on the tower; the message shows where. |
 | `tower: ..., spire roof` (or `a spire`): "'roof' is not a size" | the same as `spire` | How a reader says it. |
+
+### Step 48: corner pilasters
+
+Added a mark to the corners line, with no new word: `corners: stone
+bricks, standing out` on the step 46 house, its walls now `stone`. Each
+corner is a 2 x 2 stone brick pilaster, a block proud of the front and
+side walls, from the ground (y = 0, beside the plinth) to the top of the
+walls (y = 5), with the roof's eave running over it.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `standing out` | yes | What a reader sees, as a mark on the line it changes, like `turning` on the stairs. |
+| `sticking out`, `pilasters`, `proud` | same as `standing out` | Other ways a reader says it. |
+| `2 wide, standing out 1` (the issue's wording) | `2 wide` may be said, no number after `standing out` | A pilaster that stands out is always 2 x 2 and a block out, so the numbers say nothing a reader can change; one rule first. |
+| `walls: stone, panels set back 1` | no | The same look from the street, but it moves every wall in, its doors and windows with it, and makes the rooms smaller; the pilasters standing out keep the box as it was. |
+| a `pilasters:` line | no | A pilaster is the corner post; the corners line already says it. |
+
+| Choice | Why |
+|---|---|
+| outside the box | Nothing inside changes: the doors, windows, stairs and the box's size stay where they are. |
+| from the ground to the top of the walls | It carries the eave; on a plinth it stands on the grass beside it, as a chimney does. |
+| built before the roof and the patio | Whatever is built on the house (the eaves, a deck's roof, a balcony) runs over it, as it would over a wall. |
+| the foot round it | A base course is one band all round, as on the corner posts. |
+| no wing or jetty | The wing's wall would meet a pilaster at the shared corner; a jetty's upper corners stand somewhere else. One rule first. |
+| no theme mark | A theme gives blocks; standing out says what a house has. |
+
+`corners: not oak` now says "'not' goes in front of a mark this line
+can have: standing out", as on every line with a mark. Every earlier
+file still compiles to exactly the same blocks.

@@ -41,7 +41,7 @@ from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower
 from .trim import build_trim, lay_out_arches
-from .walls import dress_box, weather_walls
+from .walls import build_pilasters, check_corners_out, dress_box, weather_walls
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
 from .words import parse
@@ -104,6 +104,7 @@ def compile_text(text, src='<text>', folder=None):
     check_wing_size(site, box, wing, fail)
     place_house(site, box, wing, got.get('at'))
     check_jetty_fits(site, box, fail)
+    check_corners_out(site, box, wing, fail)
     check_box_on_site(src, line.get('at', line['box']), site, box)
     if wing:
         join_wing(site, box, wing, fail)
@@ -140,6 +141,8 @@ def compile_text(text, src='<text>', folder=None):
         build_shell(w, b, plinth)
     if wing:
         open_into_wing(w, box, wing)
+    if box.corners_out:                                 # under the roof's eaves, which run over them
+        build_pilasters(w, box)
     cellar_ladder = build_cellar(w, box) if box.cellar else []
     stairs = got.get('stairs')
     check_stairs(box, stairs, fail)
@@ -197,7 +200,7 @@ def given_by_theme(got, theme, looks, name, fail):
     """Give each part the file names no block for the theme's, and the
     theme's marks (weathered, steep) where the file doesn't say, and say
     which the theme gave -> {word: what the theme gave it, as written}."""
-    themed = {word: looks[word][1] for word in ('corners',) if word in theme and word not in got}
+    themed = {word: looks[word][1] for word in ('corners',) if word in theme and not got.get(word, (None,))[0]}
     floor = [mark.format(t.replace('_', ' ')) for s, t, mark in
              zip(got.get('floor', (None, None)), theme.get('floor', (None, None)), ('{}', '{} upstairs')) if t and not s]
     if floor:
