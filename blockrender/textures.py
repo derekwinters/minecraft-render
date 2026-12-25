@@ -786,6 +786,11 @@ def spruce_log_top():
 
 
 def cobblestone():
+    return done(_cobbles())
+
+
+def _cobbles():
+    """Cobblestone's stones and seams, before done()."""
     rng = rng_for('cobblestone')
     t = blobs((118, 118, 118), [(140, 140, 140), (96, 96, 98), (128, 128, 130), (152, 152, 150)],
               rng, count=18, rmin=1.4, rmax=2.8)
@@ -799,6 +804,18 @@ def cobblestone():
             else:
                 c += 1
     noise(t, rng, 6)
+    return t
+
+
+def mossy_cobblestone():
+    """Cobblestone with patches of moss, heavier toward the bottom."""
+    t, rng = _cobbles(), rng_for('mossy_cobblestone')
+    yy, xx = np.mgrid[0:N, 0:N]
+    for _ in range(7):
+        cy, cx, r = rng.uniform(4, N), rng.uniform(0, N), rng.uniform(1.5, 3.2)
+        t[(yy - cy) ** 2 + (xx - cx) ** 2 <= r * r, :3] = np.array(
+            [(88, 112, 58), (104, 128, 66), (76, 98, 50)][rng.integers(3)])
+    noise(t, rng, 4)
     return done(t)
 
 
