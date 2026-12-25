@@ -478,6 +478,8 @@ def state_boxes(mid, props):
         return [((1 / 16, 0, 7 / 16), (15 / 16, 10 / 16, 9 / 16))]
     if n in ('chain', 'iron_chain'):
         return [((7 / 16, 0, 7 / 16), (9 / 16, 1, 9 / 16))]
+    if n == 'lightning_rod':
+        return [((7 / 16, 0, 7 / 16), (9 / 16, 12 / 16, 9 / 16)), ((6 / 16, 12 / 16, 6 / 16), (10 / 16, 1, 10 / 16))]
     if n.endswith('_button'):
         w = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[f]
         return [_edge_box(w, 2 / 16, 6 / 16, 10 / 16, 5 / 16, 11 / 16)]

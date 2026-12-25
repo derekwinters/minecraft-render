@@ -153,6 +153,10 @@ block('cracked_polished_blackstone_bricks', T.cracked_polished_blackstone_bricks
 block('polished_basalt', {'side': T.polished_basalt_side, 'top': T.polished_basalt_top})
 block('weathered_cut_copper', T.weathered_cut_copper)
 block('copper_grate', T.copper_grate, opaque=False)
+block('exposed_copper', T.exposed_copper)
+block('weathered_copper', T.weathered_copper)
+block('oxidized_copper', T.oxidized_copper)
+block('lightning_rod', T.lightning_rod, shape='rod', opaque=False)
 block('magma_block', T.magma_block, emissive=0.35, glow=LAVA)
 
 # --------------------------------------------------------------- extra stair variants
