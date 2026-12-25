@@ -222,4 +222,5 @@ its ward plot (3, 2).
   lists the scene that renders it and offers its Litematica, structure-block
   and viewer files.
 - Background and history: `catalog.md` (grid, storey standard, materials and
-  earlier layouts), `GOLEM_VARIANTS.md` (the storage vaults).
+  earlier layouts), `GOLEM_VARIANTS.md` (the storage vaults; Jarngard's standard chunk
+  vault builds on its Model one room, see `scenes/jarngard/vault/VAULT_STANDARD.md`).

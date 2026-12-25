@@ -12,6 +12,7 @@ and the proposals for growing it.
 - `ward_plan_top.py`: ward 1's flat plot map; `ward_gate_front.py`: its front row.
 - `wards_site_plan.py`: the wards 1 to 4 site plan (proposal).
 - `ward2/`: the logging ward 2 (proposal).
+- `vault/`: the standard chunk vault every plot gets under its building (`vault/VAULT_STANDARD.md`).
 - `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
 - `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it) and
   the v10 ward on a hill (`vision_hill.py`, `hill_notes.md`); not rendered for the site.
@@ -127,6 +128,18 @@ Mini gate **form B** (USER) goes through ward 1's west curtain at its first seam
 world Z -210..-207) and carries ward 1's lane between the stable and the animal pens into
 ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
 `ward2/README.md`.
+
+## Standard chunk vault
+
+`vault/` (Dec 2026, approved by Derek) is the vault every Jarngard chunk gets before its
+building goes up: dig the chunk from Y 84 to Y 92; its outer row is hall at walk g-6, so
+neighbouring chunks join into 2-wide halls on every chunk line under the lanes; a 1-thick ring
+seals a 12 x 12 golem vault on the Model one room rules. The stair core can sit in any corner
+(30 double chests, 4 golems), slide along a wall (33-36) or go deep, with one iron door and
+open arches into the halls; copper chests sit in standard wall slots and a deposit barrel can
+stand anywhere on the building floor. The farmhouse cottage is drawn as a worked example
+(its own cellar is unchanged). Rules, dimensions with sources, the core and slot tables and
+the open points are in `vault/VAULT_STANDARD.md`; the checks in `vault/test_vault.py`.
 
 ## How it is built
 
