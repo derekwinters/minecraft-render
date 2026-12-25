@@ -533,6 +533,43 @@ chimney: deepslate bricks
   door), `patio`, `balcony` (its fence is the block's wood), `windows`,
   `trim`, `roof` (the tower's and the wing's roof too) and `chimney`.
 
+## Toward greymantle: the farmhouse cottage
+
+The first real greymantle module written in Mason is the farmhouse
+cottage, `scenes/greymantle/farmhouse_ranch/cottage.mason`, beside the
+Python cottage (`cottage_kit.py`, unchanged). It keeps the cottage's form
+with the words Mason already has: the 8 x 6 footprint at the same place
+on its 16 x 16 plot, walls up to y = 7 on a one-block mud brick plinth,
+a 45 degree dark oak gable with its ridge side to side at y = 10, a full
+width porch 2 deep with a lean-to roof, front and back doors, windows on
+every wall, a brick chimney at the back right, stairs inside and a
+cellar. It is in the greymantle theme and names its own blocks where the
+spruce cottage differs (and turns off the theme's weathering and steep
+roof with `not`). `python -m blockrender
+scenes/greymantle/farmhouse_ranch/cottage_mason.py` renders it, with
+`out/cottage_mason_compare.png` beside the Python cottage.
+
+What the Python cottage has that Mason can't say yet, each with a
+wording it could take:
+
+| Missing | Suggested Mason |
+|---|---|
+| A half storey: a short knee wall upstairs (2 rows) under the roof, so the ground storey keeps 4 rows | `box: 8 wide, 6 deep, 4 tall, 2 tall upstairs` |
+| Dormers: two small gabled windows standing out of the front slope | `dormers: 2 at the front` |
+| Walls with no foot under a theme that has one (the file says `spruce at the foot` to hide greymantle's cobblestone) | `walls: spruce, no foot` |
+| A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` |
+| A door off the middle of its wall (the cottage's is one block right) | `door: front, 1 right of the middle` |
+| A different number of windows on each wall (2 front, 3 back, 2 a side on both floors) | `windows: 2 at the front, 3 at the back, 2 on each side` |
+| Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce battens every 2` |
+| A band (girt) round the walls at the upper floor | `walls: spruce, stripped spruce band at the upper floor` |
+| A porch roof of another block, on four posts, with railings and steps | `patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed` |
+| Window shutters | `windows: 2 per wall, oak shutters` |
+| Sills under the windows without lintels | `trim: oak slabs, sills only` |
+| A cap on the chimney (trapdoors round a lit campfire) | `chimney: back right, bricks, capped` |
+| A cellar under the whole plot, in its own stone, down a stair rather than a ladder | `cellar: 4 tall, under the whole plot, deepslate bricks, stairs down` |
+| The yard: a path to the steps, a picket fence, flower beds and bushes | `yard: path to the front, picket fence, flowers` |
+| The rooms: kitchen, hearth, table, beds, storage chests | later: a `room:` word, one line per room |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -1759,3 +1796,23 @@ same blocks as after theme 4.
 | `roof: gable, not stepp`: "there is no block called 'not stepp'" | "'not stepp': 'not' goes in front of a mark this line can have: steep, parapet, shed on the wing. Did you mean 'steep'?" | A misspelt mark after `not` is not a block; the message lists the line's marks. |
 | `corners: not oak`: "there is no block called 'not oak'" | "'not oak': 'not' goes only in front of a mark, like 'walls: not weathered' or 'roof: gable, not steep'" | `not` turns marks off, not blocks. |
 | `roof: deepslate tiles, parapet` in a theme: "a theme line says one block, like 'roof: deepslate tiles'" | "a theme line says one block and may add 'steep', like 'roof: deepslate tiles, steep'" | The message shows the one mark the line may carry. |
+
+### Greymantle 1: the farmhouse cottage
+
+No new word: the first greymantle module, the farmhouse cottage, is
+written in Mason with the words above (see [Toward greymantle: the
+farmhouse cottage](#toward-greymantle-the-farmhouse-cottage)), in
+`scenes/greymantle/farmhouse_ranch/cottage.mason`, with a scene of its
+own (`cottage_mason.py`: iso, front, a cut through the middle, and the
+Python cottage beside it).
+
+| Choice | Why |
+|---|---|
+| the form, not the blocks | Footprint, height, roof, porch, doors, windows and chimney match; dormers, battens and the yard are left for later steps, as the owner asked (less decor). |
+| `3 tall per storey`, `storeys: 2` | Mason has no half storey: two 3-row storeys put the walls' top at y = 7, as the Python cottage's (4 rows below and a 2-row knee wall). The first item on the missing list. |
+| greymantle with the cottage's own blocks | Shows a module in the style's theme that differs from it: the file names spruce, mud bricks and dark oak, and `not weathered`, `not steep`; the door and window blocks come from the theme. |
+| the file in the module's folder, beside the Python cottage | A module's Mason file lives with the module; the theme is found in the style's folder. |
+| a test pins the form to the Python cottage's numbers | `tests/test_mason_cottage.py` reads `exterior_studies.D1_*`, so the two cannot drift apart unseen. |
+
+Every other file builds the same blocks.
+

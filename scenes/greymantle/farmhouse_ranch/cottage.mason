@@ -1,0 +1,22 @@
+# The farmhouse cottage, spruce finish, in Mason: the form of the
+# Python cottage (cottage_kit.py, exterior_studies.design1) with less
+# decor. Its own blocks win over the greymantle theme's: spruce walls,
+# not the theme's weathered stone, and a gentle dark oak roof, not the
+# theme's steep slate. The theme gives the door and window blocks.
+# Sources: each number is the Python cottage's (exterior_studies D1_*).
+theme: greymantle
+site: 1x1 chunks                    # the 16 x 16 farmhouse plot
+at: 4 from left, 6 from front       # D1_BODY: walls x 4..11, z 6..11
+box: 8 wide, 6 deep, 3 tall per storey   # 8 x 6; walls to y 7 (D1_WALL_TOP) over 2 storeys
+storeys: 2                          # the Python one is 1.5 (a knee wall upstairs)
+stairs: spruce                      # cottage_kit: a straight stair to the bedrooms
+raised: 1 block on mud bricks       # D1 plinth: mud bricks, main floor one step up
+cellar: 4 tall                      # cottage_kit B: 4 clear rows (the vault is under the whole plot)
+walls: spruce, spruce at the foot, not weathered   # spruce boards, no base course
+corners: stripped spruce logs       # D1 trim: corner posts
+floor: oak                          # cottage_kit: oak floors
+doors: front and back               # D1_DOOR_X and D1_BACK_DOOR_X
+patio: front, 2 deep, birch, roofed # D1_PORCH: full width, 2 deep, birch deck, shed roof
+windows: 2 per wall                 # D1_WIN_FRONT has 2; sides 2 a floor
+roof: gable, dark oak, not steep    # D1_ROOF_BASE: 45 degrees, ridge side to side at y 10
+chimney: back right, bricks         # D1_CHIMNEY: brick stack at the back right

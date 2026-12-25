@@ -1,0 +1,51 @@
+"""The farmhouse cottage written in Mason (scenes/greymantle/farmhouse_ranch/cottage.mason):
+it keeps the form of the Python cottage (exterior_studies.design1), which is not changed.
+
+    python -m pytest -q tests/test_mason_cottage.py
+"""
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+KIT = os.path.join(ROOT, 'scenes', 'greymantle', 'farmhouse_ranch')
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'scenes', 'greymantle'))
+sys.path.insert(0, KIT)
+
+import exterior_studies as S                             # noqa: E402
+from blockrender.mason import compile_file              # noqa: E402
+
+
+class MasonCottage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.b = compile_file(os.path.join(KIT, 'cottage.mason'))
+
+    def test_the_footprint_and_porch(self):
+        x, p = self.b.box, self.b.patio
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1), S.D1_BODY)
+        self.assertEqual((x.x0, x.x1, p.z0, x.z0 - 1), S.D1_PORCH)
+        self.assertTrue(p.roofed)
+        self.assertEqual(p.roof_y[0], S.D1_PORCH_EAVE)
+
+    def test_the_height_and_roof(self):
+        x, r = self.b.box, self.b.roof
+        self.assertEqual(x.top, S.D1_WALL_TOP)
+        self.assertEqual(x.base, S.F)                    # the main floor one step above the yard
+        self.assertEqual((r.style, r.ridge_along, r.steep), ('gable', 'x', False))
+        self.assertEqual(r.ridge_y, S.D1_ROOF_BASE + 3)  # 45 degrees from the eaves, as the Python roof
+
+    def test_the_parts(self):
+        b = self.b
+        self.assertEqual(set(b.door.at), {'front', 'back'})
+        self.assertTrue(b.chimney.back and b.chimney.right)
+        self.assertTrue(b.box.cellar and b.stairs.cells)
+        self.assertEqual(b.theme, 'greymantle')
+        self.assertFalse(b.box.weathered)
+        self.assertEqual((b.box.walls, b.door.block, b.windows.block), ('spruce_planks', 'dark_oak_door', 'glass_pane'))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -40,10 +40,22 @@ outputs = [
   { glob = "out/wards_site_plan_stagger.png", caption = "Proposal, core and offshoots: ward 3 a 4 x 4 core ward directly behind ward 1 (165-168, -10..-7, seam tower mid back wall); ward 2 (logging) an offshoot set back on the west (162-164, -12..-9); ward 4 (farms) an offshoot on the east that skips row -14 (169-170, -13..-11 plus 169-171, -10..-9); other chunks are open grass outside the walls. Walls and towers derived from the ward outlines; same chunk ids and legend style as the site plan, gates G1 to G5" },
 ]
 
+[[render]]
+id = "cottage-mason"
+title = "Farmhouse cottage in Mason (first greymantle module in the Mason language)"
+scene = ["farmhouse_ranch/cottage_mason.py"]
+outputs = [
+  { glob = "out/cottage_mason_compare.png", caption = "The Python cottage's approved exterior (left) and the same form written in Mason, cottage.mason (right): footprint, storeys, roof, porch, doors, windows, chimney; no dormers or decor yet" },
+  { glob = "out/cottage_mason_iso.png", caption = "The Mason cottage; each label quotes its line of cottage.mason" },
+  { glob = "out/cottage_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/cottage_mason_section.png", caption = "Cut through the middle and the left wall: the two storeys, the stairs and the cellar" },
+]
+
 # Logging ward 2 (PROPOSAL, Dec 2026): a 3 x 4 plot ward west of ward 1 on the animal
 # farm wall (USER), a grove per tree species, the logging hut, an empty plot for a future
 # species (USER), 2-wide dirt paths, a fence round each plot with open middles, lights
 # on the fences (USER), mini gate B (USER). Code, constants and sources in ward2/.
+
 [[render]]
 id = "ward2"
 title = "Ward 2: the logging ward (proposal)"
