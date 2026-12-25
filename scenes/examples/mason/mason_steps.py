@@ -36,6 +36,11 @@ def roof_point(b):
     return (x.x0 + 0.5, r.ridge_y - 0.5, (x.z0 + x.z1 + 1) / 2)
 
 
+def nice(block):
+    """A palette name as Mason writes it: 'oak_log' -> 'oak log'."""
+    return block.replace('_', ' ')
+
+
 def labels(b, view):
     """A few labels: the site's edge, the box, and the roof when there is one."""
     s, x = b.site, b.box
@@ -47,6 +52,9 @@ def labels(b, view):
            L(f'Box{under}: {x.width} wide, {x.depth} deep, {x.height} tall',
              (mid, x.height / 2, x.z0) if view != 'top' else (x.x1 + 1, x.height, (x.z0 + x.z1 + 1) / 2),
              side='right')]
+    if x.corners != x.walls and not (view == 'top' and roof is not None):
+        out.append(L(f'Corners: {nice(x.corners)} posts', (x.x0 + 0.5, x.height / 2, x.z0)
+                     if view != 'top' else (x.x0 + 0.5, x.height, x.z0 + 0.5), side='left'))
     if roof is not None:
         out.append(L(f'Roof: {roof.style}, ridge at y = {roof.ridge_y}',
                      roof_point(b), side='right' if view == 'top' else 'left'))

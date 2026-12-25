@@ -49,8 +49,9 @@ class Box:
     width: int            # along x
     depth: int            # along z
     height: int           # wall height in blocks, above the floor
-    walls: str = ''       # block names, filled in from 'walls:' and 'floor:'
+    walls: str = ''       # block names, filled in from 'walls:', 'floor:' and 'corners:'
     floor: str = ''
+    corners: str = ''     # corner posts; '' means the walls' block
     x0: int = 0           # front-left corner, set once the site is known
     z0: int = 0
 
@@ -102,10 +103,11 @@ def _phrases(value):
 
 
 def _block(src, n, words):
-    """A block written in plain words ('stone bricks') -> its palette name."""
+    """A block written in plain words ('stone bricks', 'oak logs') -> its palette name."""
     name = '_'.join(words.split())
-    if name in PALETTE:
-        return name
+    for guess in (name, name[:-1] if name.endswith('s') else None):
+        if guess in PALETTE:
+            return guess
     hint = _hint(name, PALETTE).replace('_', ' ')
     _err(src, n, f"there is no block called '{words}'.{hint}")
 
@@ -184,6 +186,7 @@ WORDS = {
     'at': _at,
     'walls': _block,
     'floor': _block,
+    'corners': _block,
     'roof': _roof,
 }
 
@@ -220,6 +223,7 @@ def compile_text(text, src='<text>'):
     site, (bn, box) = facts['site'][1], facts['box']
     box.walls = facts['walls'][1]
     box.floor = facts['floor'][1] if 'floor' in facts else box.walls
+    box.corners = facts['corners'][1] if 'corners' in facts else box.walls
     if box.width > site.width or box.depth > site.depth:
         _err(src, bn, f'the box ({box.width} x {box.depth}) does not fit on the site '
                       f'({site.width} x {site.depth} blocks)')
@@ -236,6 +240,9 @@ def compile_text(text, src='<text>'):
     w.fill(box.x0, -1, box.z0, box.x1, -1, box.z1, box.floor)
     w.hollow(box.x0, 0, box.z0, box.x1, box.height - 1, box.z1, box.walls)
     w.clear(box.x0 + 1, 0, box.z0 + 1, box.x1 - 1, box.height - 1, box.z1 - 1)
+    for x in (box.x0, box.x1):                          # corner posts
+        for z in (box.z0, box.z1):
+            w.fill(x, 0, z, x, box.height - 1, z, box.corners)
     roof = facts['roof'][1] if 'roof' in facts else None
     if roof:
         _gable(w, box, roof)

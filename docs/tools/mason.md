@@ -21,7 +21,7 @@ roof: gable, oak
 - `#` starts a note that Mason ignores, to the end of the line.
 - Capitals don't matter.
 - Blocks are written the way the game names them, in plain words:
-  `stone bricks`, `oak planks`.
+  `stone bricks`, `oak planks`. A plural works too (`oak logs` is oak log).
 - A mistake stops Mason with the file name and line number, for example
   `house.mason:3: unknown word 'colour'. Words Mason knows: site, box, ...`.
 
@@ -32,6 +32,7 @@ roof: gable, oak
 | `site` | `site: 1x1 chunks` | The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls. |
 | `walls` | `walls: stone bricks` | The block the walls are made of. |
+| `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The floor's block; the walls' block if left out. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
@@ -90,6 +91,13 @@ Reread both files as a reader on a phone would. Changes:
 | box always centred | optional `at: 2 from left, 3 from front` | Places the box; still centred when left out. |
 | `1x1 chunks` only | `1x1`, `1 x 1`, `chunk` or `chunks` | Fewer ways to get an error for nothing. |
 
-Next steps: a second box style (step 3), then a box raised one level like
-the farmhouse (step 4), then a box sunk one block into the ground (step 5).
-Later: windows, chimneys, second levels and patios, one at a time.
+### Step 3: corner posts
+
+Added `corners: oak logs`: a post at each corner, the full height of the
+walls, in another block. The proposal was `walls: stone bricks, corners oak
+logs`; a line of its own keeps the rule from the last refinement (one
+thing per line) and reads the same. Block names may now be plural.
+
+Next steps: a box raised one level like the farmhouse (step 4), then a
+box sunk one block into the ground (step 5), then a refinement pass.
+Later: a door and windows, chimneys, second levels and patios, one at a time.

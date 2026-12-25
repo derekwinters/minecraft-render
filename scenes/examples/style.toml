@@ -36,3 +36,13 @@ outputs = [
   { glob = "out/mason_step02_gable_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step02_gable_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step03-corners"
+title = "Mason step 3: corner posts"
+scene = [{ path = "mason/mason_steps.py", args = ["step03_corners"] }]
+outputs = [
+  { glob = "out/mason_step03_corners_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step03_corners_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step03_corners_top.png", caption = "Plan from above, chunk edges dashed" },
+]

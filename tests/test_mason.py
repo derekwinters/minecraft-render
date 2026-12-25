@@ -134,6 +134,36 @@ class Step2Gable(unittest.TestCase):
             self.assertEqual(compile_text(BOX + f'roof: {said}\n').roof.block, block, said)
 
 
+class Step3Corners(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+
+    def test_four_corner_posts_full_height(self):
+        w, box = self.b.world, self.b.box
+        self.assertEqual(box.corners, 'oak_log')
+        for x in (box.x0, box.x1):
+            for z in (box.z0, box.z1):
+                for y in range(box.height):
+                    self.assertEqual(w.get(x, y, z).name, 'oak_log', (x, y, z))
+        self.assertEqual(w.get(box.x0 + 1, 0, box.z0).name, 'stone_bricks')   # beside a post
+        self.assertEqual(w.get(box.x0, -1, box.z0).name, 'stone_bricks')      # floor stays
+
+    def test_only_the_corners_change_from_step2(self):
+        two = compile_file(os.path.join(STEPS, 'step02_gable.mason'))
+        box = self.b.box
+        posts = {(x, y, z) for x in (box.x0, box.x1) for z in (box.z0, box.z1)
+                 for y in range(box.height)}
+        changed = {p for p, blk in two.world.items() if self.b.world.get(*p).name != blk.name}
+        self.assertEqual(changed, posts)
+
+    def test_no_corners_line_means_wall_block(self):
+        self.assertEqual(compile_text(BOX).box.corners, 'stone_bricks')
+
+    def test_plural_block_names(self):
+        self.assertEqual(compile_text(BOX + 'corners: spruce logs\n').box.corners, 'spruce_log')
+        self.assertEqual(compile_text(BOX + 'corners: spruce log\n').box.corners, 'spruce_log')
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
