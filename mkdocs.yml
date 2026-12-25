@@ -125,6 +125,7 @@ nav:
       - GitHub Actions: tools/github-actions.md
   - Proposals:
       - Build language (Mason): proposals/build-language.md
+      - Simpler Mason walls, storeys and cutaways: proposals/mason-simplify.md
 
 extra:
   social:

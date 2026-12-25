@@ -418,6 +418,14 @@ reviewer's recommendations, and stay the owner's call: relative directions
 as the house vocabulary, and files that depend on the style's role table
 with a hash pinned per example, rather than holding every role inline.
 
+## Simpler walls, storeys and cutaways
+
+Writing the tavern showed the walls were the hard part. Wall recipes (an
+algorithm that textures each wall cell by its role), stacked jettied storeys,
+`partition:` lines, room cutaways and a loud weathering warning are written
+up, with before and after excerpts from the hut and the tavern, in
+[Simpler Mason walls, storeys and cutaways](mason-simplify.md).
+
 ## Open questions
 
 1. **File per building, or one file per style with many buildings?** Mason

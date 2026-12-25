@@ -208,7 +208,7 @@ These lines describe the whole file. Put them at the top.
 | `front:` | `front: +z` | Which side is the front. Default `-z` (the repo's convention). |
 | `compass:` | `compass: north -z` | Which way north points. Then `north`, `east`, `south`, `west` may be used as aliases, and the pictures draw a compass rose. |
 | `seed:` | `seed: market-stall` | The weathering's hash. Default: the style's own (greymantle: `kit`). |
-| `game y:` | `game y: GROUND` | The in-game Y of the walking level, y 0 (a number or dimensions). Default 0. The blocks stay where they are; only `weather:` uses it (see *`weather:`*). |
+| `game y:` | `game y: GROUND` | The in-game Y of the walking level, y 0 (a number or dimensions), or `none` to weather by the file's own positions. The blocks stay where they are; only `weather:` uses it (see *`weather:`*). In a style that weathers by position (greymantle), a file that weathers without this line gets a `check` warning. |
 | `dimensions:` | see below | Every number with a name and a source. |
 | `roles:` | see below | This build's own blocks for roles. |
 | `views:` | `views: hero = iso front-left, plan level 0` | The pictures `render` makes, optionally named (see *Views*). |
@@ -335,6 +335,20 @@ hatch.bottom` and a label can use it. Names may have spaces, and any name may be
 word Mason uses itself (`room path:`, `area ground:`), because the kind
 comes first. `plot` is made by the `plot:` line. The old order
 (`hut: room, ...`) is an error that shows the new one.
+
+A room may stand **on another room** instead of giving its own numbers:
+
+```
+room upper storey: above stone storey, jetty front 1
+```
+
+`above <room>` takes the x and z of the room below (its walls: line must come
+first) and puts the walking level on the floor layer just over that room's
+top row: walking level = the room below's top + 2 (the tavern: stone walls
+y 0..4, floor and sill beams y 5, guest rooms walk at y 6). `jetty front 1`
+(or `jetty front 1 and left 1`) moves those walls out over the room below; a
+wall recipe with corbels puts them under the jettied posts. `x` or `z` may
+still be given to change the footprint; `y` may not.
 
 `on <name>:` comes back to a place later in the file:
 
@@ -502,20 +516,95 @@ These go indented under a room (or `on <room>:`).
 | Line | Example | What it does |
 |---|---|---|
 | `floor:` | `floor: timber_planks` | The floor inside the walls, one row under the walking level (the room's `floor` layer). `top N` raises it (floor top at y N). |
-| `walls:` | `walls: height 5` | The four walls from y 0 to `height`, in the `wall` role unless the line starts with another. `base course`: the bottom row in another block. `footing`: a row under the walls at y -1. Greymantle gives both, in `base`, by default. |
+| `walls:` | `walls: height 5` or `walls: stone, height 4` | The four walls from the walking level up to `height` (the top row is walking level + height), in the `wall` role unless the line starts with another block. `base course`: the bottom row in another block. `footing`: a row under the walls at y -1. Greymantle gives both, in `base`, by default. When the first word names one of the style's **wall recipes**, every wall cell is textured by its role instead: see *Wall recipes*. |
+| `ceiling:` | `ceiling: default` or `ceiling: spruce_planks` | The room's inside at its walls' top row (`y N` to move); default role `ceiling`. |
+| `partition:` | `partition: z 9` or `partition: x 6 and 9, z 4..9` | An inside wall: at each `x` (running front to back) or `z` (running left to right), wall to wall unless the other axis gives its span. Cells on the outer walls or on an earlier partition are the junctions and stay as they are. Rows from the walking level up to under the walls' top row, or `height N`. Block: first word (a block, role or wall recipe, whose field it uses), else role `partition`, else the walls' block. Indented `door:` lines put doors in it (see below). Where it meets an outer wall whose recipe has partition posts, that wall column becomes a post. |
 | `roof:` | `roof: gable, ridge along x` | See *Roofs*. |
-| `door:` | `door: front, along 4, lintel feature, torches both sides` | A door in a wall: `along N` (counted from the corner, like wall furniture: see *By a wall*; a double door takes `along N` and `N + 1`), `at N` (plot x on the front and back walls, z on the side walls; a double door's first cell) or `centre`; `double` for a pair; `hinge left/right`; `lintel` a block over it; `torches both sides` outside at the lintel's height; `material` the door block (default role `door`); `y` the floor (default 0). |
-| `window:` | `window: front, along 2 and 6, y 2..3` | Glass (role `glass`, or `glass <block>`) in a wall: `along` (from the corner, see *By a wall*) or `at` (plot x or z), and `y`. |
+| `door:` | `door: front, along 4, lintel feature, torches both sides` | A door in a wall: `along N` (counted from the corner, like wall furniture: see *By a wall*; a double door takes `along N` and `N + 1`), `at N` (plot x on the front and back walls, z on the side walls; a double door's first cell; `at 5 and 8 and 10` makes a door at each) or `centre`; `double` for a pair; `hinge left/right`; `lintel` a block over it (`lintel none` for none; a recipe wall gives its own); `torches both sides` outside at the lintel's height; `material` the door block (default role `door`); `y` the floor (default the walking level). |
+| `window:` | `window: front, at 4 and 10, wide 2, up 1..2` | Glass (role `glass`, or `glass <block>`) in a wall: `along` (from the corner, see *By a wall*) or `at` (plot x or z), each `wide N` columns from there (default 1); `y` (absolute rows) or `up` (rows over the walking level). A recipe wall adds its window lintel, sill and jambs. |
 | `beams:` | `beams: at x 4 and 6 and 8, hanging lanterns` | Tie beams across the room at the wall top (`y N` to move), each with a lantern hanging under the middle. |
 | `frame:` | `frame: default` or `frame: posts timber, plate none` | A timber frame: posts up the corners and a plate round the wall top. Only replaces plain wall blocks (a weathered one counts), so doors and windows stay. |
 | `shutters:` | `shutters: default` or `shutters: spruce_trapdoor` | An open trapdoor flat on the wall each side of every window, where the wall beside the glass is the room's wall block (a weathered one counts), it is not the only block between two windows, and nothing is in front. |
 | `pots:` | `pots: beside front door` or `pots: red_tulip, beside front door` | A flower pot each side of a door, outside, where the cell is empty and has ground under it. |
 | `path:` | `path: from front door, to plot.usable.front, over paving` | A 1-wide path (role `path` unless named first) from a door straight out to the far side of a place, on the ground row, only over `over` blocks (a weathered one counts) with nothing standing on them. |
 
+A door under a `partition:` line faces the way its first word says, which
+must be across the partition:
+
+```
+partition: z CORRIDOR_WALL_Z
+  door: front, at ROOM_A_DOOR and ROOM_B_DOOR and ROOM_C_DOOR, material room_door
+```
+
 Name a door by its wall: `front door`, `left door`. The room must have
-exactly one door on that wall. The roles each line uses when it does not
+exactly one door on that wall (partition doors do not count). The roles each line uses when it does not
 name one are in *Default roles*. `frame:`, `shutters:`, `pots:` and `path:`
 are look-around lines (see *Order*).
+
+### Wall recipes
+
+A style may declare named **wall recipes** (in its `mason_parts.py`, see *For
+style authors*): how it builds a wall, as an algorithm that picks each wall
+cell's block from the cell's role in the wall. A room then writes
+
+```
+walls: stone, height 4
+walls: timber frame, height 4, posts at x 6 and 9
+```
+
+and gets the whole texture. Each cell of the wall ring, from the walking level
+to the top row, is classified, first match wins:
+
+| Role | Which cells |
+|---|---|
+| top | the top row: a wall plate, or a band course at the top |
+| base | the bottom row: a plinth or base course |
+| corner | the four corner columns, between base and top |
+| post | a post column: every N blocks from the corner (`posts every N`), at `posts at x ...` (front and back walls) or `posts at z ...` (side walls), and where a `partition:` meets the wall when the recipe has partition posts |
+| band | a band course at a row counted from the walking level |
+| field | everything else |
+
+and the row under the wall is the **footing** (a foundation course, or under
+a jettied storey its sill beams). A recipe may lay the footing, base and top
+as logs along the wall (axis x on the walls along x, corners included; axis
+z on the others), put **corbels** under the posts and corners of a jettied
+wall (see `above ..., jetty` in *Places*), give doors a **lintel**, windows
+a **lintel**, a **sill** and **jambs**, and fill a gable end with its field
+round a **king post** (`roof: gable, gable ends timber frame`). A recipe may
+also keep the style's weathering off its blocks.
+
+The walls line may override a recipe: `base course <block>|none`, `footing
+<block>|none`, `top <block>|none`, `field <block>`, and add `posts at x ...`
+/ `posts every N`. The blocks are roles, so `roles:` and the colourway still
+change them. Without a recipe word, `walls:` is the explicit form above,
+unchanged.
+
+Greymantle's recipes (`python -m blockrender.mason recipes scenes/greymantle/<file>.mason` lists them):
+
+| Recipe | Lays |
+|---|---|
+| `stone` | footing and base course `base` (cobblestone), field `wall` (stone bricks, weathered by `weather:`), top `accent_a` (the colourway's band: polished diorite in `light`), door lintel `feature` |
+| `timber frame` | footing (sill) and top (plate) `frame` (dark oak log) laid along the wall, posts `frame` at the corners and where partitions meet the wall, field `plaster` (calcite), corbels `corbel` (dark oak stairs) under jettied posts, gable king post `frame` |
+| `framed` | footing and base course `base`, field `wall`, corner posts `frame_post` and a plate `frame_plate` laid along (stripped spruce), door lintel `feature`: the warm trim of the castlekit forms, as one walls line |
+
+The tavern's upper storey, as written:
+
+```
+room upper storey: above stone storey, jetty front JETTY
+  floor: floor_boards
+  walls: timber frame, height UPPER_ROWS, posts at x POST_X1 and POST_X2
+  ceiling: default
+  partition: z CORRIDOR_WALL_Z
+    door: front, at ROOM_A_DOOR and ROOM_B_DOOR and ROOM_C_DOOR, material room_door
+  partition: x POST_X1 and POST_X2, z UP_Z0..CORRIDOR_WALL_Z
+```
+
+The sill beams, the corbels under the front posts, the posts at x 3, 6, 9
+and 12 front and back and at z 9 on the sides (where the corridor wall meets
+them), the plate and the plaster all come from the recipe. Without `posts at
+x ...` the recipe puts posts only at the corners and the partitions, so the
+back wall loses its middle posts: `tavern/tavern_recipe.mason` is that
+variant, rendered beside the Python tavern (`tavern_recipe_mason_compare.png`).
 
 ### Roofs
 
@@ -528,7 +617,11 @@ are look-around lines (see *Order*).
 
 Every roof takes `stairs <block>` (default role `roof_stairs`), `cap
 <block>` (default role `roof`), `top N` (the row it sits on; default the
-wall top) and `overhang N`.
+wall top) and `overhang N`. A gable may give its two overhangs apart:
+`overhang eaves 1, verges 2` (also `eaves 1, verges 2`): the eaves run
+along the ridge's sides, the verges past the gable ends; `overhang N` sets
+both. `gable ends <recipe>` fills the gable ends from a wall recipe (its
+field, with its king post on the ridge row).
 
 ### Plans
 
@@ -651,7 +744,11 @@ The hash uses each block's **in-game** position: its Mason position with
 `game y:` added to y. A build that stands at in-game Y 93 (the tavern, on a
 plot pad whose walking level is Y 93) says `game y: 93` and weathers exactly
 as it does in the world and in its Python form there, while the file keeps
-`y 0` as the walking level. Without the line, y 0 is hashed as Y 0.
+`y 0` as the walking level. Without the line, y 0 is hashed as Y 0, and
+in a style that weathers by position `check` warns: the pattern would change
+the day the build moves. Say `game y: none` when the file's own positions
+are meant (the logging hut, whose castlekit form weathers in its module
+frame; the market stall, which has no site yet).
 
 ### `label:`
 
@@ -700,6 +797,7 @@ file name.
 | `iso front-left` | isometric from the front, on the viewer's left (also `front-right`, `back-left`, `back-right`; add `yaw 30` to turn toward the front face, `pitch 50` to look down more) | `<name>_iso_front_left.png` |
 | `plan level 0` | top view cut just above that level, front at the bottom, like a plan grid | `<name>_plan_0.png`, `<name>_plan_m6.png` for level -6 |
 | `cutaway level 0` | iso front-left looking down steeply, everything above level + 2 off | `<name>_cutaway_0.png` |
+| `cutaway room upper storey` | the same camera, cut to one room's floor: everything above its walking level + 1 off, and its walls and partitions cut to one row, so beds, chests and candles show over them | `<name>_cutaway_room_upper_storey.png` |
 | `front`, `back`, `left`, `right` (or compass words) | an elevation from that side | `<name>_front.png` |
 | `section x 5` | an elevation from the low side with x below 5 cut away (also `section z N`) | `<name>_section_x5.png` |
 
@@ -755,6 +853,7 @@ that defines `setup(style)`:
 
 ```python
 from blockrender.mason.parts import Part
+from blockrender.mason.walls import Recipe
 
 def setup(style):
     style.role_table = lambda colourway, overrides: {...}   # role -> block
@@ -764,7 +863,19 @@ def setup(style):
     style.canvas = lambda world, resolve: ...               # the style's drawing helper for parts
     style.add(Part('chimney fire', fn, keys={'x': 'int', 'z': 'int', 'top': 'int'},
                    required=('x', 'z', 'top'), doc='...'))
+    style.add_recipe(Recipe('stone', field='wall', footing='base', base='base',
+                            top='accent_a', door_lintel='feature'))
+    style.weathers_by_position = True   # check warns when a weathering file has no game y:
 ```
+
+A `Recipe` (`blockrender/mason/walls.py`) takes role words for `field`,
+`footing`, `base`, `top`, `bands={row: role}`, `corners` (default: the
+posts), `posts`, `post_every`, `partition_posts`, `laid_along` (any of
+footing, base, top), `corbels`, `door_lintel`, `window_lintel`,
+`window_sill`, `jambs`, `gable_post`, and `weathers=False` to keep the
+weathering off it. Roles a recipe uses that the style's table lacks need a
+default in the role table (greymantle's `RECIPE_ROLES`), or every file must
+define them.
 
 `style.weathered` reads the weathering table backwards: the look-around
 lines count each weathered block as its base block. Derive it from the same
