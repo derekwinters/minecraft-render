@@ -821,7 +821,7 @@ door: front
 windows: 2 tall, 2 wide, 2 at the front, 1 at the back, 1 on each side, 3 at the front upstairs
 stairs: yes
 roof: gable, not steep
-chimney: left, stone bricks, with a hearth
+chimney: left, stone bricks, 3 wide, 1 back of the middle, with a hearth
 ```
 
 (the file adds a note on each line naming the Python constant it
@@ -837,9 +837,9 @@ beam at Y 98, with dark oak posts at its corners (step 51) up to the
 plate at Y 103; the 45 degree deepslate tile gable along x, ridge at
 Y 108, eaves and verges one block out; the dark oak door at x 7; the
 front windows, 2 tall, in pairs at x 4-5 and 10-11 below and 4-5, 7-8
-and 10-11 above; spruce floors; a stone brick chimney on the west
-gable at x 2 with a fire in the wall, its top at the Python
-campfire's row (Y 110); the cellar's floor at Y 87, 4 clear rows.
+and 10-11 above; spruce floors; a stone brick chimney 3 wide on the
+west gable at x 2, z 8..10 (step 52), with a fire in the wall at z 9,
+its top at the Python campfire's row (Y 110); the cellar's floor at Y 87, 4 clear rows.
 
 What the Python tavern has that Mason can't say yet:
 
@@ -847,7 +847,6 @@ What the Python tavern has that Mason can't say yet:
 |---|---|
 | The timber frame upstairs: dark oak posts at x 3, 6, 9, 12 and z 4, 9, 12, not just the corners | `walls: ..., dark oak posts every 3 upstairs` (as board-and-batten, #164) |
 | The polished diorite band in the stone storey's top row (Y 97) | `walls: ..., polished diorite band at the top` (#165) |
-| A chimney 3 wide (z 8..10), the hearth at z 9 (Mason's 1-wide stack and fire are at z 8, its side-wall middle) | `chimney: left, stone bricks, 3 wide, with a hearth` |
 | Windows placed each on its own, and single windows beside pairs (the sides' z 6 and z 10, the back's x 9-10) | `windows: ..., 1 wide on each side` |
 | The scissor stair: the cellar flight under the up flight, in one strip; Mason's cellar has a ladder | `cellar: 4 tall, stairs down` (#170) |
 | Corbels under the jetty, the gables' centre post, a cap on the chimney | `jetty: ..., on corbels`; `chimney: ..., capped` (#169) |
@@ -870,7 +869,7 @@ corners: stone bricks
 door: front, 2 wide
 windows: 2 tall, 2 at the front, 1 on each side
 roof: gable, not steep
-chimney: back, stone bricks, with a hearth
+chimney: back, stone bricks, 4 wide, with a hearth
 ```
 
 (the file adds a note on each line naming the Python measurement it
@@ -888,14 +887,15 @@ bricks on a cobblestone base course, walls to y 5, with no corner posts;
 the smooth stone floor; the 45 degree deepslate tile gable along x,
 ridge at y 10 on the centre row; the dark oak double door at x 7..8; a
 2-tall window in each end wall at the Python's row (z 8 here) and none
-in the forge wall; a stone brick stack over the flue (x 7) with a fire at
-its foot, its top at the Python cap's row (y 12).
+in the forge wall; a stone brick stack 4 wide at the Python's x 6..9
+(step 52), with a fire under the flue at x 7, its top at the Python
+cap's row (y 12).
 
 What differs, or the Python armory has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The forge stack 4 wide (x 6..9) and 3 deep, standing on the wall over a 2-wide flue; Mason's is 1 wide, outside the back wall from the ground | `chimney: back, stone bricks, 4 wide, with a hearth` (#198) |
+| The forge stack 3 deep, standing on the wall from the eaves up over a 2-wide flue; Mason's is 1 deep, outside the back wall from the ground, over one fire | `chimney: back, ..., on the wall` |
 | The forge hood: masonry over the whole hearth row inside, with a corbelled lip, blast furnaces and two lava pots in it | later: a `room:` word, or `chimney: ..., with a hood` |
 | No eaves: the Python roof starts on the wall; Mason's eaves stand a block out (y 5) | `roof: gable, flush` |
 | Windows a row higher (y 2..3; Mason's start a block above the floor, y 1..2) | `windows: ..., 2 up` |
@@ -2840,3 +2840,19 @@ z 5..12), which a size alone can't say.
 
 The door line's move and the chimney's share one reader (`_move` in
 `reading.py`).
+
+### Greymantle 8: the wide chimney in the tavern and the armory
+
+Step 52 and its refinement put each module's chimney at its Python size.
+
+| File | Was | Now |
+|---|---|---|
+| `tavern.mason` | `chimney: left, stone bricks, with a hearth`: 1 wide at z 8, the fire at z 8 | `chimney: left, stone bricks, 3 wide, 1 back of the middle, with a hearth`: z 8..10, the fire at z 9, as the Python tavern's |
+| `armory.mason` | `chimney: back, stone bricks, with a hearth`: 1 wide at x 7 | `chimney: back, stone bricks, 4 wide, with a hearth`: x 6..9, as the Python forge stack |
+
+Blocks that changed on purpose: those two files only. In the tavern the
+ground storey's left window (z 10..11, which would now open onto the
+stack) is gone, and one upstairs at z 5..6 stands where the Python's
+upstairs west windows are (z 6..7). `tests/test_mason_tavern.py` and
+`tests/test_mason_armory.py` now check every column of each stack and
+the fire against the Python constants.

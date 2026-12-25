@@ -16,4 +16,4 @@ corners: stone bricks                # no posts: the stone walls run round the c
 door: front, 2 wide                  # door_x 7: a double door, x 7..8, the theme's dark oak
 windows: 2 tall, 2 at the front, 1 on each side   # front_windows 5 and 10; side_windows 7; none in the forge wall
 roof: gable, not steep               # 45 degrees, the ridge along x on the centre row at y 10
-chimney: back, stone bricks, with a hearth   # the forge's stack in the back wall, over a fire (flue_x 7..8)
+chimney: back, stone bricks, 4 wide, with a hearth   # the forge's stack, x 6..9 (flue_x 7..8 and a block either side), over a fire

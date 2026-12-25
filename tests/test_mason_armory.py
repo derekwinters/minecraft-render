@@ -64,7 +64,9 @@ class MasonArmory(unittest.TestCase):
     def test_the_chimney(self):
         c, x = self.b.chimney, self.b.box
         self.assertEqual(c.wall, 'back')
-        self.assertIn(c.x, M['flue_x'])                                         # over the Python flue, x 7..8
+        fa, fb = M['flue_x']
+        self.assertEqual([x for x, _ in c.cells], list(range(fa - 1, fb + 2)))  # the Python stack, x 6..9
+        self.assertIn(c.x, M['flue_x'])                                         # the fire under the flue
         self.assertEqual(c.fire, (c.x, 0, x.z1))
         z0, z1 = M['body_z']
         stack = M['wall_top'] + 1 + ((z0 + z1) // 2 - z0) + M['stack_over']

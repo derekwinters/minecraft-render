@@ -17,10 +17,10 @@ numbers are the open GitHub issues for a gap.
 | Module | Its form | Mason? | Missing |
 |---|---|---|---|
 | Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`) | decor: battens #164, girt #165, shutters #167, sills #168, cap #169, whole-plot cellar #170 |
-| Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | band #165, timber frame #164, 3-wide chimney |
-| Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | 4-wide forge stack #198, flush eaves, window row and spacing, forge hood, buttresses (textured variant) |
-| Lava house | two-storey hall, hipped roof, heat-vent stack | nearly | wide stack; viewing holes in the floor |
-| Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | nearly | chimney inside a wall's middle; wide chimney |
+| Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | band #165, timber frame #164 |
+| Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | forge stack on the wall (Mason's from the ground), flush eaves, window row and spacing, forge hood, buttresses (textured variant) |
+| Lava house | two-storey hall, hipped roof, heat-vent stack | nearly | its 2-wide stack inside, near the back wall's middle; a flush hip roof; viewing holes in the floor |
+| Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | nearly | its 2-wide breast inside, against a gable's middle |
 | Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | nearly | whole-plot cellar #170, band #165 |
 | Logging hut | 9 x 9 stone hut, gable, basement, covered log yard at the side | nearly | patio at a side, whole-plot cellar #170 |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | nearly | two buildings on a site, pentice over a window, yard #171 |
@@ -61,9 +61,9 @@ numbers are the open GitHub issues for a gap.
 | Set-back tiers | 4 (ward keep, barracks, windmill, bank large's attic) | none |
 | Crenellations | 4 (watch tower, barracks, gatehouse, curtain) | none |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
-| A wide chimney (3 wide, a breast or hood) | 4 (tavern, armory, lava house, kitchen) | none |
 | Open building or wall on posts | 4 (stable, apiary, animal pens, timber bridge) | none |
 | Towers at several corners | 3 (tall tower house, bank small, bank large) | #185 (corbelled turrets) |
+| A chimney inside, at a wall's middle | 2 (lava house, kitchen) | none |
 | Whole-plot cellar | 3 (stonemason, logging hut, cottage) | #170 |
 | A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |
 | Winding stairs | 2 (enchanting tower, lighthouse) | none |
@@ -71,8 +71,7 @@ numbers are the open GitHub issues for a gap.
 
 The rest are one module each: a taller cross wing (nether portal), a
 patio at a side (logging hut), crow-stepped gables (tall tower house),
-a portico (bank small, #155), a pentice (butcher), a chimney inside a
-wall's middle (kitchen), ground that isn't flat (cliff dock), sails
+a portico (bank small, #155), a pentice (butcher), ground that isn't flat (cliff dock), sails
 (windmill).
 
 ## Next to move
@@ -81,5 +80,6 @@ Done: the cottage, the **tavern** (`scenes/greymantle/tavern/tavern.mason`)
 and the **armory** (`scenes/greymantle/armory/armory.mason`); what each still
 lacks is in its "Toward greymantle" section of the [reference](mason.md).
 
-Next, the **lava house** and **kitchen house**: both need a wide chimney
-(#198), and the kitchen house its breast inside a wall's middle.
+Next, the **lava house** and **kitchen house**: a chimney can now be
+wide (step 52, #198); both stacks stand inside, against or near a wall's
+middle, which Mason can't say yet.

@@ -65,8 +65,8 @@ class MasonTavern(unittest.TestCase):
         self.assertEqual(b.door.block, 'dark_oak_door')
         c = b.chimney
         self.assertEqual(c.x, K.CHIMNEY_X)
-        self.assertIn(c.z, range(K.CHIMNEY_Z[0], K.CHIMNEY_Z[1] + 1))   # 1 wide in Python's 3-wide stack
-        self.assertEqual(c.fire, (K.X0, 0, c.z))
+        self.assertEqual(c.cells, [(K.CHIMNEY_X, z) for z in range(K.CHIMNEY_Z[0], K.CHIMNEY_Z[1] + 1)])   # 3 wide
+        self.assertEqual(c.fire, (K.X0, 0, K.HEARTH_Z))
         self.assertEqual(c.top + G, K.CHIMNEY_TOP + 1)                   # the Python campfire's row
         self.assertEqual({z for _, _, z in b.stairs.cells}, set(K.STAIR_Z))   # along the back wall
         self.assertFalse(b.ladder)
