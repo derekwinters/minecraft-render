@@ -187,6 +187,21 @@ files (where it has them) in its own frame:
   bridge (`timber/`, spruce and dark oak from the farmhouse cottage and
   logging hut, on stone abutments). Each is one module with a short and a
   long span; deck, parapet and terrain options are its variants.
+- **Path** (`path/`, a proposal): a 5-wide path in the stone of Derek's
+  final stone arch bridge (20-block bays, Derek's arch, 5 wide throughout):
+  a 3-wide walk between two flush stone-brick edge rows (the deck's face
+  rows), no curb, no railing. The walk is Derek's pick of ten proposals,
+  the chevron walk, made more random: a per-block random mix of the bridge's
+  stones with a faint chevron and no straight lines of one block. Chiseled
+  inlays mark the edge rows on the 5s, and the bridge's lantern posts stand
+  in pairs on the edge rows where the path crosses an in-game x or z ending
+  in 0. Laid from centreline waypoints, the same cells in three stages
+  (dirt path + torches, cobblestone +
+  torches, the full build with the lantern posts); with curves, a crossing, a T junction,
+  slopes, a landing at the foot of the castle's 4-wide gate stairs, and a
+  bridge head where the path meets the bridge's 5-wide deck row for row. The
+  ten proposals stay as the record, with a phone-sized comparison sheet
+  (`path/proposals.py`).
 
 Each of these folders keeps its own builder ("kit") code and README, which is
 the module page's notes. The farmhouse cottage's own renders and 3D files use
