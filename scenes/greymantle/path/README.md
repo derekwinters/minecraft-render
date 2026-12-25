@@ -27,8 +27,9 @@ flush chiseled inlays on the 5s.
 
 This replaces the 3-wide evolving path of PR 108. Its laying rule,
 junctions, landing, slope rule, stages and post rule are carried over and
-reworked for 5 wide; the stages are now dirt + torches, cobblestone + the
-light posts, and the finished chevron (below). Its curbs and edging options are dropped.
+reworked for 5 wide; the stages are now dirt path + torches, cobblestone +
+torches, and the full build with the lantern posts (below). Its curbs and
+edging options are dropped.
 
 The renders show one **showcase layout**: a demonstration of every part,
 not a site. It has the gate stairs and the landing, a straight run, a 4-way
@@ -141,42 +142,23 @@ The constants are at the top of `path_kit.py` (rules, materials) and
 
 ## The stages
 
-Derek: "I still want to have a transition from dirt path to stone path and
-maybe even a 3rd major transition. Should the path transition from dirt and
-torches to dirt and light posts then stone path, or dirt to stone path with
-light posts in one go? I'm leaning one go". So the default progression is
-**one go** (order A): the light posts arrive with the stone.
+Derek: "Stage 1 dirt path only, torches on the ground. Stage two cobblestone
+only, torches on the ground. Stage 3 full build, torches on posts on 10
+coordinates" (and "dirt path only not dirt": the dirt path block only).
 
 Every stage is laid on the **same cells**, so an upgrade only swaps blocks.
-Stage 1's torches stand on exactly the cells the lantern posts take later
-(every post spot: the 0-line pairs, the junction and landing posts), so the
-upgrade swaps each torch's cobblestone for the post's stone brick and the
-torch for its two walls and lantern. The posts in stages 2 and 3 are the
-same posts in the same places.
+The torches of stages 1 and 2 stand on the ground on exactly the cells the
+lantern posts take in stage 3 (every post spot: the 0-line pairs, the
+junction and landing posts), so the last upgrade swaps each torch for a
+lantern post on the same cell.
 
-| | 1 Dirt + torches | 2 Cobblestone + light posts | 3 Finished chevron |
+| | 1 Dirt path + torches | 2 Cobblestone + torches | 3 Full build, lantern posts on the 10s |
 |---|---|---|---|
-| Walk | dirt path 70, coarse dirt 20, gravel 10 (per block by world position; a worn track may have runs) | cobblestone 48, mossy cobblestone 23, andesite 23, gravel 6; never 3 of one block in a row along x or z | the randomised chevron mix (above) |
-| Edge rows | coarse dirt 70, grass 18, dirt 12 (a ragged track edge) | stone bricks, weathered (they go in here and stay) | stone bricks, weathered, chiseled inlays on the 5s |
-| Junction and pad centre | - | - | chiseled stone bricks |
-| Lights | a torch on one cobblestone on every future post spot; no posts | the final lantern posts | the same lantern posts |
-| Climbs | whole-block steps (no dirt path slab) | slab half steps, each walk block's own slab (gravel: cobblestone slab); stone brick on the edge rows | slab half steps, each walk block's own slab; stone brick on the edge rows |
-
-The weights are estimates.
-
-### The two orders
-
-| Order | Step 1 | Step 2 | Step 3 |
-|---|---|---|---|
-| **A: one go (default)** | dirt + torches | cobblestone + light posts | finished chevron |
-| B: posts on the dirt first | dirt + torches | dirt + light posts | finished chevron |
-
-`path_stage_orders.png` shows both. B's middle step is stage 1's dirt track
-with the lantern posts in place of the torches (`'dirt_posts'` in
-`path_kit.STAGES`); it is drawn only for the comparison. A is the default
-because Derek leans one go, and it puts each post up once on the stone edge
-row it stands on for good, rather than on coarse dirt that is dug out round
-it later.
+| Walk | dirt path only | cobblestone only | the randomised chevron mix (above) |
+| Edge rows | dirt path only (flush with the walk) | cobblestone only | stone bricks, weathered, chiseled inlays on the 5s |
+| Junction and pad centre | dirt path | cobblestone | chiseled stone bricks |
+| Lights | a torch standing on the ground (on the edge-row cell, at walking level) on every future post spot; no posts | the same torches on the same cells; no posts | the bridge's lantern posts on those cells |
+| Climbs | whole-block steps (no dirt path slab) | cobblestone-slab half steps right across all five rows | slab half steps, each walk block's own slab; stone brick on the edge rows |
 
 ## Laying it in game
 
@@ -321,8 +303,6 @@ and `path_proposals_plan_sheet.png` (the same from above).
 - `path_curve_layout.png`: the laying rule in marker colours.
 - `path_compare.png`: the three stages on the same stretch (the crossing
   and the 45° bend), stacked for a phone.
-- `path_stage_orders.png`: the two upgrade orders, A (one go, default) and
-  B (posts on the dirt first), three steps each.
 - `path_proposal_01_bridge_rhythm.png` ... `path_proposal_10_chevron_walk.png`,
   `path_proposals_sheet.png`, `path_proposals_plan_sheet.png`: the ten
   proposals (from `proposals.py`, see above).
@@ -345,6 +325,8 @@ the exports.
   chiseled inlays instead.
 - Lantern pairs or one post per line (alternating sides): pairs match the
   bridge.
-- Stages 1 and 2: are they still wanted, and with these edge blocks?
+- Torches on dirt path: check in game that a torch can be placed on top of a
+  dirt path block (it is a little lower than a full block). If it cannot,
+  stage 1 needs another block under each torch.
 - This design follows PR 114 and PR 129: if their posts change, the path's
   posts follow (it uses the bridge's own builder).

@@ -4,9 +4,10 @@ light posts on the edge rows. The finished walk is Derek's pick of the ten propo
 the chevron walk, made more random (path_kit.walk_blocks: a hashed per-block mix with a
 faint chevron, no straight lines); the edge rows keep flush chiseled inlays on the 5s.
 Shown in its three stages on one showcase layout (the same cells every stage, so an
-upgrade is a block swap): 1 dirt + torches, 2 cobblestone + the final light posts (Derek
-leans "one go"), 3 the finished chevron; and the other order he asked about (posts on the
-dirt first) beside it for comparison.
+upgrade is a block swap): 1 dirt path + torches on the ground, 2 cobblestone + torches on
+the ground, 3 the full build with the lantern posts on the 10s (Derek: "Stage 1 dirt path
+only, torches on the ground. Stage two cobblestone only, torches on the ground. Stage 3
+full build, torches on posts on 10 coordinates").
 
 The showcase: the castle gate (4 wide) and the 4-wide staircase down the hill in front of
 it, the landing at the stairs' foot, a straight run, a 4-way crossing, a 45-degree bend,
@@ -21,7 +22,6 @@ Renders (out/):
   path_finished_plan.png       the showcase from above, with block rulers
   path_finished_closeup.png    a straight stretch close up: the randomised chevron walk
   path_compare.png             the three stages on the same stretch, stacked
-  path_stage_orders.png        the two upgrade orders, A (one go, default) and B
   path_section.png             the path's cross-section beside the bridge deck's
   path_bridge_head.png         the path meeting the bridge
   path_landing.png             the landing at the foot of the 4-wide gate stairs
@@ -350,27 +350,23 @@ def showcase(w, info):
 STAGE_CLIP = {'x': (-8, 19), 'z': (9, 23)}   # view only: the crossing, its west branch to
                              # x -8, the 45-degree bend east and the main path north of it
 STAGE_SCALE = 44             # view only: px per block in the stage tiles (phone-legible)
-ORDER_CLIP = {'x': (-5, 11), 'z': (9, 22)}   # view only: the crossing and the 0-line x 10
-ORDER_SCALE = 40
 
 
 def stage_labels(stage, info):
     """One stage tile's labels: its walk, its edge rows and its lights."""
     cz = CROSS[1]
     R = K.STAGES[stage]
-    walk = {'dirt': 'Walk: dirt path, some coarse dirt and gravel',
-            'paved': 'Walk: cobblestone, mossy cobble, andesite, a little gravel; no 3 in a row',
-            'finished': 'Walk: the randomised chevron',
-            'dirt_posts': 'Walk: dirt path, as step 1'}[stage]
-    edge = ('Edge rows: coarse dirt, grass creeping in' if not isinstance(R['edge'], str)
-            else 'Edge rows: weathered stone bricks, chiseled inlay on x -5' if R['inlay']
-            else 'Edge rows: weathered stone bricks')
+    walk = {'dirt': 'Walk: dirt path only',
+            'paved': 'Walk: cobblestone only',
+            'finished': 'Walk: the randomised chevron'}[stage]
+    edge = ('Edge rows: weathered stone bricks, chiseled inlay on x -5' if R['inlay']
+            else f'Edge rows: {R["edge"].replace("_", " ")}, flush with the walk')
     lit = info['torches'] or info['posts']
-    light = ('Torch on a cobblestone, on a future post spot' if info['torches']
-             else 'Lantern post (final), where the torch stood')
+    light = ('Torch on the ground, on a future post spot' if info['torches']
+             else 'Lantern post on x 10, where the torch stood')
     return [L(walk, P(-5, cz), 'left'),
             L(edge, P(-5, cz - K.HALF), 'left'),
-            L(light, P(10, cz + K.HALF, 1.5 if info['torches'] else K.POST_H + 0.5), 'right')] \
+            L(light, P(10, cz + K.HALF, 0.5 if info['torches'] else K.POST_H + 0.5), 'right')] \
         if (10, cz + K.HALF) in lit else []
 
 
@@ -379,29 +375,8 @@ def compare(worlds, infos):
                   K.STAGES[s]['title'], clip=STAGE_CLIP, labels=stage_labels(s, infos[s]),
                   scale=STAGE_SCALE)] for s in STAGE_NAMES]
     sheet(rows, f'{OUT}/path_compare.png', 'Greymantle path: three stages on the same 5-wide cells',
-          'Derek leans "one go": the light posts arrive with the stone. Same cells in every stage; the torches stand where the posts go.\n'
-          '1: dirt track lit by torches. 2: cobblestone walk, stone-brick edge rows and the final lantern posts. 3: the chevron walk and chiseled inlays.')
-
-
-def stage_orders(worlds, infos):
-    rows = []
-    for key, o in K.ORDERS.items():
-        row = []
-        for n, s in enumerate(o['stages'], 1):
-            lit = infos[s]['torches'] or infos[s]['posts']
-            c = (10, CROSS[1] + K.HALF)
-            dy = 1.5 if infos[s]['torches'] else K.POST_H + 0.5
-            lab = [L('Torch on a cobblestone' if infos[s]['torches'] else 'Lantern post',
-                     P(*c, dy), 'right')] if c in lit else []
-            row.append(tile(worlds[s], iso('front-left', yaw=SHOW_YAW, pitch=40),
-                            f'{TILES}/order_{key}{n}.png',
-                            f'{key}{n}: {K.STAGES[s]["short"]}', clip=ORDER_CLIP, labels=lab,
-                            scale=ORDER_SCALE))
-        rows.append(row)
-    a, b = K.ORDERS['A'], K.ORDERS['B']
-    sheet(rows, f'{OUT}/path_stage_orders.png', 'Two upgrade orders: A, one go (recommended), or B, posts on the dirt first',
-          f'Top row {a["title"]}: {a["note"]}.\n'
-          f'Bottom row {b["title"]}: {b["note"]}. Same cells and post spots either way.')
+          'Same cells in every stage; the torches stand on the ground where the lantern posts go, so each upgrade is a block swap.\n'
+          '1: dirt path only, torches on the ground. 2: cobblestone only, torches on the ground. 3: the full build, lantern posts on the 10s.')
 
 
 SECTION_Y = (-3, 5)        # view only: rows shown in the cross-sections
@@ -515,7 +490,7 @@ SLOPE_CLIP = {'x': (MOUND_X[0] - 4, MOUND_X[1] + 4), 'z': (RUN_Z, RUN_Z)}
 
 def slope_views(worlds):
     notes = {'dirt': 'whole-block steps (dirt path has no slab)',
-             'paved': 'slab half steps, each cell its own block\'s slab (gravel: cobblestone slab)',
+             'paved': 'cobblestone-slab half steps',
              'finished': 'slab half steps, each cell its own block\'s slab'}
     rows = [[tile(worlds[s], ortho('front'), f'{TILES}/slope_{s}.png', f'{K.STAGES[s]["title"]}: {notes[s]}',
                   clip=SLOPE_CLIP, ruler=True, scale=SECTION_SCALE)] for s in STAGE_NAMES]
@@ -593,12 +568,11 @@ def export_3d(w):
 
 def main():
     worlds, infos = {}, {}
-    for s in STAGE_NAMES + ['dirt_posts']:
+    for s in STAGE_NAMES:
         worlds[s], lay, infos[s] = build(s)
     w, info = worlds['finished'], infos['finished']
     showcase(w, info)
     compare(worlds, infos)
-    stage_orders(worlds, infos)
     section(w, info)
     bridge_head(w, info)
     landing(w, lay)

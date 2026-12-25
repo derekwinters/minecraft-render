@@ -3,9 +3,9 @@ side, on straights at any heading; every row is flush (no curb, no height change
 the path, half steps right across it); there are no fences or railings (the only wall
 blocks are the lone post shafts); light posts stand only on edge rows, on world lines
 ending in 0 (USER), a pair across the path as on the bridge, and never on the walk; every
-stage lays the same cells (1 dirt + torches on the future post spots, 2 cobblestone with
-no 3 of one block in a row + the final posts, 3 the chevron; order B swaps the torches for
-posts on the dirt), and no stage has a fence; junctions keep each walk open; the landing
+stage lays the same cells (USER: 1 dirt path only and 2 cobblestone only, each with a
+torch standing on the ground on every future post spot; 3 the full build with the
+lantern posts), and no stage has a fence; junctions keep each walk open; the landing
 takes the 4-wide stairs (USER) onto walk; the finished walk is the randomised chevron Derek picked (no
 straight lines: never 3 of one block or 4 of one look in a row, with the chevron bias
 still there), its edge rows the bridge's stone bricks with chiseled inlays on the 5s; its
@@ -222,65 +222,68 @@ class Posts(unittest.TestCase):
             self.assertIn(c, posts)
 
     def test_lights_per_stage(self):
-        """Stage 1 is lit by torches only, each on a cobblestone on a future post spot;
-        stages 2 and 3 have the same lantern posts and no torches."""
+        """Stages 1 and 2 are lit by torches only, each standing straight on its path cell
+        (nothing under it but the path block) on a future post spot; no posts before
+        stage 3; stage 3 has the lantern posts and no torches."""
         posts = built('finished')[2]['posts']
-        w, lay, info = built('dirt')
-        self.assertFalse(info['posts'])
-        self.assertEqual(info['torches'], posts)
-        for (x, z) in info['torches']:
-            h = S.height(x, z)
-            self.assertEqual(w.get(x, h, z).name, K.TORCH_BASE)
-            self.assertEqual(w.get(x, h + 1, z).name, K.TORCH)
-            self.assertIsNone(w.get(x, h + 2, z))
-        for stage in ('paved', 'finished'):
+        self.assertTrue(posts)
+        for stage, ground in (('dirt', 'dirt_path'), ('paved', 'cobblestone')):
             w, lay, info = built(stage)
-            self.assertFalse(info['torches'])
-            self.assertEqual(info['posts'], posts)
-            self.assertFalse(any(b.name == K.TORCH for _, b in w.items()), stage)
-        self.assertFalse(any(b.name == K.TORCH for _, b in built('dirt_posts')[0].items()))
+            self.assertFalse(info['posts'], stage)
+            self.assertEqual(info['torches'], posts, stage)
+            self.assertEqual({c for c, b in ((p[::2], b) for p, b in w.items())
+                              if b.name == K.TORCH}, posts, stage)
+            self.assertFalse(any(b.name in (K.LIGHT, K.POST[0], K.POST[-1])
+                                 for p, b in w.items() if p[::2] in info['cells']), stage)
+            for (x, z) in info['torches']:
+                h = S.height(x, z)
+                self.assertIn((x, z), info['edge'])
+                self.assertEqual(w.get(x, h - 1, z).name, ground, (stage, x, z))
+                self.assertEqual(w.get(x, h, z).name, K.TORCH, (stage, x, z))
+                self.assertIsNone(w.get(x, h + 1, z))
+        w, lay, info = built('finished')
+        self.assertFalse(info['torches'])
+        self.assertFalse(any(b.name == K.TORCH for _, b in w.items()))
 
-    def test_posts_identical_in_stages_2_and_3(self):
-        """The lantern posts go up in stage 2 exactly as they stand in stage 3."""
-        w2, w3 = built('paved')[0], built('finished')[0]
-        for (x, z) in built('finished')[2]['posts']:
+    def test_posts_are_the_lantern_posts(self):
+        """Stage 3's posts: the bridge's lantern post on every post spot."""
+        w, lay, info = built('finished')
+        self.assertEqual(info['posts'], lay.post_cells())
+        for (x, z) in info['posts']:
             h = S.height(x, z)
-            for i in range(K.POST_H + 1):
-                a, b = w2.get(x, h + i, z), w3.get(x, h + i, z)
-                self.assertEqual((family(a.name), a.props), (family(b.name), b.props), (x, z, i))
+            self.assertEqual([family(w.get(x, h + i, z).name) for i in range(K.POST_H)],
+                             list(K.POST), (x, z))
+            self.assertEqual(w.get(x, h + K.POST_H, z).name, K.LIGHT)
 
 
 class Stages(unittest.TestCase):
     def test_same_cells_every_stage(self):
         ref = built('finished')[2]
-        for stage in ('dirt', 'paved', 'dirt_posts'):
+        for stage in ('dirt', 'paved'):
             info = built(stage)[2]
             self.assertEqual(info['cells'], ref['cells'])
             self.assertEqual(info['edge'], ref['edge'])
 
-    def test_stage_materials(self):
-        """Stage 1: a dirt track (dirt path walk with some coarse dirt and gravel,
-        coarse-dirt edge rows); stage 2: the cobblestone mix, never 3 of one block in a row,
-        and the stone-brick edge rows; no inlays or chiseled centres before stage 3."""
-        info = built('dirt')[2]
-        self.assertEqual({info['surface'][c] for c in info['walk']}, {n for n, _ in K.DIRT_WALK})
-        self.assertEqual({info['surface'][c] for c in info['edge']}, {n for n, _ in K.DIRT_EDGE})
-        info = built('paved')[2]
-        self.assertEqual({info['surface'][c] for c in info['walk']},
-                         {n for n, _ in K.COBBLE_WALK})
-        self.assertEqual(K.runs(info['surface'], info['walk'], K.COBBLE_RULES), [])
-        self.assertEqual({info['surface'][c] for c in info['edge']}, {'stone_bricks'})
-        self.assertFalse(info['inlays'])
+    def test_three_stages(self):
+        self.assertEqual(list(K.STAGES), ['dirt', 'paved', 'finished'])
+        self.assertEqual(S.STAGE_NAMES, list(K.STAGES))
 
-    def test_orders(self):
-        """Order A (one go) is the default; B differs only in its middle step, the dirt
-        track of stage 1 with the posts in place of the torches."""
-        self.assertEqual(K.ORDER, 'A')
-        self.assertEqual(K.ORDERS['A']['stages'], ('dirt', 'paved', 'finished'))
-        self.assertEqual(K.ORDERS['B']['stages'], ('dirt', 'dirt_posts', 'finished'))
-        a, b = built('dirt')[2], built('dirt_posts')[2]
-        self.assertEqual(a['surface'], b['surface'])
-        self.assertEqual(b['posts'], a['torches'])
+    def test_stage_materials(self):
+        """USER: stage 1 is dirt path only, stage 2 cobblestone only, on every cell (walk
+        and edge rows, on the ground and in the half steps); no inlays or chiseled centres
+        before stage 3."""
+        for stage, block, slab in (('dirt', 'dirt_path', None),
+                                   ('paved', 'cobblestone', 'cobblestone_slab')):
+            w, lay, info = built(stage)
+            self.assertEqual(set(info['surface'].values()), {block}, stage)
+            on_path = {w.get(x, S.height(x, z) - 1, z).name for (x, z) in info['cells']}
+            self.assertEqual(on_path, {block}, stage)
+            self.assertFalse(info['inlays'])
+            if slab:
+                self.assertTrue(info['slabs'])
+                self.assertEqual(set(info['slabs'].values()), {slab})
+            else:
+                self.assertFalse(info['slabs'])
 
     def test_same_cells_every_edge_option(self):
         ref = S.layout().cells()

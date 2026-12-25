@@ -1215,8 +1215,8 @@ readme = "bridges/timber/README.md"
 # chiseled inlays on the 5s, the walk Derek's pick of the ten proposals, the chevron walk,
 # made more random (a hashed per-block mix with a faint chevron, no straight lines), the
 # bridge's lantern posts in pairs on the edge rows where the path crosses an in-game x or z
-# ending in 0 (USER). Laid from centreline waypoints; three stages on the same cells (dirt
-# + torches, cobblestone + light posts, chevron: "one go", Derek's lean).
+# ending in 0 (USER). Laid from centreline waypoints; three stages on the same cells (USER:
+# dirt path + torches, cobblestone + torches, the full build with the lantern posts).
 # One showcase layout (a demonstration, not a site) holds the landing at the foot of the
 # castle's 4-wide gate stairs (USER), a crossing, curves, a climb, a T junction and the
 # final bridge's short span, built by its own unchanged builder in grid mode. path.py renders
@@ -1225,7 +1225,7 @@ readme = "bridges/timber/README.md"
 [[module]]
 id = "path"
 title = "Path"
-summary = "A 5-wide path in the stone of Derek's final stone arch bridge (20-block bays, Derek's arch, 5 wide throughout): a 3-wide walk between two flush stone-brick edge rows (the deck's face rows), no curb and no railing. The walk is Derek's pick of ten proposals, the chevron walk, made more random: each block picked at random from the bridge's stones (stone bricks, polished andesite, a little cracked and mossy brick, andesite and cobblestone) with a faint chevron showing through, and never three of one block in a row. Chiseled inlays mark the edge rows on the 5s; the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) stand in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the bridge's 5-wide deck row for row, level with it. Three stages on the same cells, the light posts arriving with the stone (Derek leans \"one go\"): 1 a dirt track lit by torches on cobblestones standing on the future post spots, 2 a cobblestone walk (mossy cobble, andesite, a little gravel, never 3 of one block in a row) with the stone-brick edge rows and the final lantern posts, 3 the finished chevron; the other order (posts on the dirt first) is drawn for comparison."
+summary = "A 5-wide path in the stone of Derek's final stone arch bridge (20-block bays, Derek's arch, 5 wide throughout): a 3-wide walk between two flush stone-brick edge rows (the deck's face rows), no curb and no railing. The walk is Derek's pick of ten proposals, the chevron walk, made more random: each block picked at random from the bridge's stones (stone bricks, polished andesite, a little cracked and mossy brick, andesite and cobblestone) with a faint chevron showing through, and never three of one block in a row. Chiseled inlays mark the edge rows on the 5s; the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) stand in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the bridge's 5-wide deck row for row, level with it. Three stages on the same cells (Derek: \"Stage 1 dirt path only, torches on the ground. Stage two cobblestone only, torches on the ground. Stage 3 full build, torches on posts on 10 coordinates\"): 1 dirt path only, 2 cobblestone only, each with a torch standing on the ground on every future post spot, 3 the full build with the lantern posts."
 scene = ["path/path.py", "path/proposals.py"]
 outputs = [
   { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the final stone arch bridge" },
@@ -1236,10 +1236,9 @@ outputs = [
   { glob = "out/path_landing.png", caption = "The landing: the 4-wide gate stairs land on a 7 x 5 pad and leave as the 5-wide path" },
   { glob = "out/path_crossing.png", caption = "The 4-way crossing: the walks carry through, posts on the edge rows' inner corners" },
   { glob = "out/path_tee.png", caption = "The T junction: posts on the branch mouth's corners and on the far edge row" },
-  { glob = "out/path_slope_stages.png", caption = "The climb cut along the centre line in each stage: whole steps on the dirt, then slab half steps", kind = "section" },
+  { glob = "out/path_slope_stages.png", caption = "The climb cut along the centre line in each stage: whole steps on the dirt path, cobblestone-slab half steps, then each block's own slab", kind = "section" },
   { glob = "out/path_curve_layout.png", caption = "How a curve is laid: centreline (yellow), walk (white), edge rows (red)", kind = "plan" },
-  { glob = "out/path_compare.png", caption = "The three stages on the same cells, stacked: 1 dirt + torches (on the future post spots), 2 cobblestone + the final light posts, 3 the finished chevron" },
-  { glob = "out/path_stage_orders.png", caption = "The two upgrade orders: A, one go (default: dirt + torches, cobblestone + light posts, chevron), and B, light posts on the dirt first, then the chevron" },
+  { glob = "out/path_compare.png", caption = "The three stages on the same cells, stacked: 1 dirt path + torches, 2 cobblestone + torches (the torches on the ground on the future post spots), 3 the full build, lantern posts on the 10s" },
   { glob = "out/path_proposals_sheet.png", caption = "Ten path proposals in the bridge's style on one test piece, 2 x 5 for a phone (Derek picked 10, the chevron walk): all 5 wide with a 3-wide walk, flush, posts on the edge rows" },
   { glob = "out/path_proposals_plan_sheet.png", caption = "The ten proposals from above", kind = "plan" },
   { glob = "out/path_proposal_01_bridge_rhythm.png", caption = "Proposal 1, Bridge rhythm: the bridge deck on the ground with its whole post rhythm, lantern pairs on the 0s and one-brick posts on the 5s" },

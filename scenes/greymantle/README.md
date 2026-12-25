@@ -196,7 +196,8 @@ files (where it has them) in its own frame:
   inlays mark the edge rows on the 5s, and the bridge's lantern posts stand
   in pairs on the edge rows where the path crosses an in-game x or z ending
   in 0. Laid from centreline waypoints, the same cells in three stages
-  (dirt, cobblestone, finished); with curves, a crossing, a T junction,
+  (dirt path + torches, cobblestone +
+  torches, the full build with the lantern posts); with curves, a crossing, a T junction,
   slopes, a landing at the foot of the castle's 4-wide gate stairs, and a
   bridge head where the path meets the bridge's 5-wide deck row for row. The
   ten proposals stay as the record, with a phone-sized comparison sheet
