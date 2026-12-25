@@ -12,6 +12,7 @@ what it says. Language reference: docs/tools/mason.md.
     corners: oak logs
     door: front, oak
     patio: front, 3 deep, oak
+    balcony: front, oak
     windows: 2 per wall, glass panes
     roof: gable, oak
     chimney: back right, bricks
@@ -19,6 +20,7 @@ what it says. Language reference: docs/tools/mason.md.
 A second box can join the first as a wing (an L-shaped plan):
 
     wing: right, 5 wide, 3 deep
+    doors: front, wing front, oak
 
 Coordinates follow the repo: x left to right, y up, z into the build. The
 site's ground is the block layer y = -1, so a box's floor is level with the
@@ -129,7 +131,11 @@ class Door:
     x: int = 0            # the front door's lower half, set when built
     y: int = 0
     z: int = 0
-    cells: list = field(default_factory=list)   # (x, y, z) of each door's lower half, set when built
+    at: dict = field(default_factory=dict)      # {place: (x, y, z) of its lower half}, set when built
+
+    @property
+    def cells(self):
+        return list(self.at.values())
 
 
 @dataclass
@@ -247,13 +253,14 @@ def _number(pattern):
     return read
 
 
-def _front(src, n, value, what):
-    """Drop 'front' from a line; a door or patio goes nowhere else so far."""
-    parts = _phrases(value)
+def _front(src, n, value, example, read=lambda p: None):
+    """_parts of a line for a part that goes only at the front so far (a
+    patio or balcony): 'front' may be written or left out."""
+    parts, what = _phrases(value), example.split(':')[0]
     for side in ('back', 'left', 'right'):
         if side in parts:
             _err(src, n, f"a {what} can only go at the front so far: write '{what}: front'")
-    return ', '.join(p for p in parts if p != 'front')
+    return _parts(src, n, ', '.join(p for p in parts if p != 'front'), read, example)
 
 
 def _block(src, n, words):
@@ -428,15 +435,15 @@ def _chimney(src, n, value):
 
 
 def _patio(src, n, value):
-    """'front, 3 deep, oak planks' (any order; each part may be left out) -> a Patio."""
-    depth, block = _parts(src, n, _front(src, n, value, 'patio'),
-                          _number(r'(\d+)(\s+blocks?)?(\s+deep)?'), 'patio: front, 3 deep, oak planks')
+    """'front, 3 deep, oak' (any order; each part may be left out) -> a Patio."""
+    depth, block = _front(src, n, value, 'patio: front, 3 deep, oak',
+                          _number(r'(\d+)(\s+blocks?)?(\s+deep)?'))
     return Patio(depth or PATIO_DEPTH, _block(src, n, block) if block else PATIO_BLOCK)
 
 
 def _balcony(src, n, value):
     """'front, oak' (either order; both may be left out) -> a Balcony."""
-    _, block = _parts(src, n, _front(src, n, value, 'balcony'), lambda p: None, 'balcony: front, oak')
+    _, block = _front(src, n, value, 'balcony: front, oak')
     return Balcony(_block(src, n, block) if block else PATIO_BLOCK)
 
 
@@ -459,7 +466,7 @@ def _stairs(src, n, value):
     return Stairs(_stair_block(src, n, value))
 
 
-SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs'}   # other spellings of a word
+SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio'}   # other spellings of a word
 
 
 WORDS = {                 # in the order a file is read: ground up
@@ -475,7 +482,7 @@ WORDS = {                 # in the order a file is read: ground up
     'floor': _floor,
     'wing': _wing,
     'door': _door,
-    'patio': _patio,
+    'patio': _patio,                                    # a 'deck:' too
     'balcony': _balcony,
     'windows': _windows,
     'roof': _roof,
@@ -596,7 +603,7 @@ def compile_text(text, src='<text>'):
     for place in door.places if door else ():         # each in the middle of its front wall
         b = box if place == 'front' else wing.box
         x = (b.x0 + b.x1) // 2
-        door.cells.append((x, box.base, b.z0))
+        door.at[place] = (x, box.base, b.z0)
         w.door(x, box.base, b.z0, door.block, facing='-z')
         if place == 'front':
             door.x, door.y, door.z = x, box.base, b.z0
@@ -737,12 +744,11 @@ def _windows_in(w, box, windows, door, wing=None, stairs=None, balcony=None):
     corners, each door and the blocks either side of it are left as wall,
     and so is a window that would open onto a stair just inside it. Each
     storey gets the same windows, one above the other."""
-    walls = _walls(box, door.x if door and 'front' in door.places else
-                   balcony.door[0] if balcony else None,
-                   ('right' if wing.right else 'left') if wing else None)
+    doors = door.at if door else {}
+    front = (doors.get('front') or (balcony.door if balcony else (None,)))[0]
+    walls = _walls(box, front, ('right' if wing.right else 'left') if wing else None)
     if wing:
-        wd = [x for x, _, z in door.cells if z == wing.box.z0 and x != door.x] if door else []
-        walls += _walls(wing.box, wd[0] if wd else None, 'left' if wing.right else 'right')
+        walls += _walls(wing.box, doors.get('wing front', (None,))[0], 'left' if wing.right else 'right')
     on_stairs = set(stairs.cells) if stairs else set()
     k = windows.per_wall
     for cells, axis in walls:

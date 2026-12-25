@@ -860,6 +860,23 @@ class RefinementAfterStep14(unittest.TestCase):
                 compile_file(os.path.join(STEPS, name))
 
 
+class RefinementAfterStep15(unittest.TestCase):
+    def test_deck_is_patio(self):
+        a = compile_text(BOX + 'deck: front, 3 deep, oak\n')
+        b = compile_text(BOX + 'patio: front, 3 deep, oak\n')
+        self.assertEqual(list(a.world.items()), list(b.world.items()))
+
+    def test_balcony_alone_keeps_windows_clear_of_its_door(self):
+        b = compile_text(BOX + 'storeys: 2\npatio: front\nbalcony: oak\nwindows: 2 per wall\n')
+        bx = b.balcony.door[0]
+        self.assertFalse([p for p in b.windows.cells if p[2] == b.box.z0 and abs(p[0] - bx) <= 1])
+
+    def test_every_step_file_still_compiles(self):
+        for name in sorted(os.listdir(STEPS)):
+            if name.endswith('.mason'):
+                compile_file(os.path.join(STEPS, name))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
