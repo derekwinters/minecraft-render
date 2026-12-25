@@ -16,6 +16,8 @@ diorite or cobblestone anywhere in the parapet rows; every block
 outside the parapet rows is the grid-off build moved by the offset (plus
 the LANTERN_CORBEL corbels when that is on). The vs_wall sheet's stand-in
 wall has the wall's lantern post and buttresses joined to it.
+The wall body (body='wall'): WallBody (7-wide, the default), WallBody5 (the
+5-wide option, opening=5) and WallBodyPinned (7-wide and plain grid digests).
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py
 """
@@ -326,6 +328,33 @@ class WallStandIn(unittest.TestCase):
 
 
 WALL_SPANS = {'short': K.short(body='wall'), 'long': K.long(body='wall')}
+WALL_SPANS_5 = {'short': K.short(body='wall', opening=5), 'long': K.long(body='wall', opening=5)}
+
+# sha256 (first 16 hex) of the 7-wide wall-body builds, taken before the 5-wide option existed:
+# (span, stepped, west_x)
+WALL_BODY_7 = {
+    ('short', False, 100): '7186c7a90fed8876',
+    ('short', False, 0): '949977dee57462ce',
+    ('short', False, -40): '182de23cf0e96d62',
+    ('short', False, 20): 'c34e2c568fcf0ab6',
+    ('short', True, 100): 'd795e8bf74bdddb7',
+    ('short', True, 0): '6feadd312c05ffec',
+    ('short', True, -40): '6aeb480c39687f4d',
+    ('short', True, 20): '8500f74bba759dee',
+    ('long', False, 100): '699d4f4c971f7f71',
+    ('long', False, 0): '7be807fc177d81e7',
+    ('long', False, -40): 'ba7e3fedd9e5cc0d',
+    ('long', False, 20): '23c1d118238d9e5b',
+    ('long', True, 100): '27d4841480a650ba',
+    ('long', True, 0): '3a50bbfaa2949329',
+    ('long', True, -40): '9029b8081e730dfa',
+    ('long', True, 20): 'c036ce70bdee19eb',
+}
+# the grid builds with body 'plain' (flat and stepped), taken at the same time
+GRID_PLAIN = {
+    ('short', False): '394d620c5d662547', ('short', True): '04c6843337540f31',
+    ('long', False): '5ebb1ee8c9da6092', ('long', True): '88b26a36ff61492c',
+}
 
 
 class WallBody(unittest.TestCase):
@@ -500,6 +529,110 @@ class WallBody(unittest.TestCase):
         for n in ('deepslate_brick_stairs', 'polished_diorite_stairs', 'polished_andesite',
                   'cobblestone_stairs'):
             self.assertIn(n, names)
+
+
+class WallBodyPinned(unittest.TestCase):
+    """The 7-wide wall body (the default opening) and the plain grid builds are
+    block for block what they were before the 5-wide option existed."""
+
+    def test_seven_wide_digests(self):
+        self.assertEqual(K.WALL_BODY_OPENING, 7)
+        for (span, stepped, west), want in WALL_BODY_7.items():
+            with self.subTest(span=span, stepped=stepped, west=west):
+                w, info = K.build(WALL_SPANS[span], stepped=stepped, grid=True, west_x=west, body='wall')
+                self.assertEqual(digest(w), want)
+                w2, _ = K.build(WALL_SPANS[span], stepped=stepped, grid=True, west_x=west, body='wall',
+                                opening=7)
+                self.assertEqual(digest(w2), want)
+                self.assertEqual((info['opening'], info['pier_t']), (7, 3))
+
+    def test_plain_grid_digests(self):
+        for (span, stepped), want in GRID_PLAIN.items():
+            with self.subTest(span=span, stepped=stepped):
+                w, _ = K.build(SPANS[span], stepped=stepped, grid=True)
+                self.assertEqual(digest(w), want)
+
+
+class WallBody5(WallBody):
+    """The 5-wide option (Derek: "a version that is 5 blocks wide instead of 7"):
+    build(..., body='wall', opening=5) on the same 10-block bays: arches 5 clear
+    centred on the 5-lines, piers 5 thick centred on the 0-lines, a buttress under
+    every lantern post and a post on every buttress, ends on the same 0-lines (100
+    and 130 or 170); everything WallBody.check asserts for the 7-wide holds."""
+
+    def cases(self):
+        for span, ops in WALL_SPANS_5.items():
+            for stepped in (False, True):
+                for west in (100, 0, -40, 20):
+                    yield span, ops, stepped, west
+
+    def test_wall_body(self):
+        for span, ops, stepped, west in self.cases():
+            with self.subTest(span=span, stepped=stepped, west=west):
+                w, info = K.build(ops, stepped=stepped, grid=True, west_x=west, body='wall', opening=5)
+                self.check(w, info)
+                self.check5(w, info)
+
+    def check5(self, w, info):
+        ox = info['ox']
+        self.assertEqual((info['opening'], info['pier_t']), (5, 5))
+        for b0, b1 in info['bays']:                      # 5 clear, centred on a 5-line
+            self.assertEqual(b1 - b0 + 1, 5)
+            self.assertEqual((b0 + 2 + ox) % 10, 5)
+        for p0, p1 in info['piers']:                     # 5 thick, centred on a 0-line
+            self.assertEqual(p1 - p0 + 1, 5)
+            self.assertEqual((p0 + 2 + ox) % 10, 0)
+        self.assertEqual(len(info['openings']), len(info['bays']))
+        for (b0, b1), (p0, _) in zip(info['bays'], info['piers']):
+            self.assertEqual(p0, b1 + 1)                 # bays and piers alternate, no gaps
+        # the crown reaches the 7-wide's row under a flat deck: the arch springs higher
+        for spring, rise, x in zip(info['springs'], info['rises'], (b0 for b0, _ in info['bays'])):
+            self.assertEqual(spring + rise, info['walk'][x] - 2 - K.ARCH_STYLES['pointed']['crown'] + 1)
+
+    def test_layout_constants(self):
+        self.assertEqual(K.WALL_BODY_OPENINGS, (7, 5))
+        self.assertEqual(K.WALL_BODY_OPENING, 7)                    # the 7-wide stays the default
+        self.assertEqual(K.WALL_BODY_OPENING_5 + K.WALL_BODY_PIER_5, K.WALL_BODY_BAY)
+        self.assertEqual((K.WALL_BODY_PIER_5, K.WALL_BODY_ABUT_5), (5, 13))
+        self.assertEqual(K.short(body='wall', opening=5), (5,))
+        self.assertEqual(K.long(body='wall', opening=5), (5, 5, 5, 5, 5))
+        self.assertEqual(K.short(body='wall'), (7,))
+
+    def test_bad_opening(self):
+        for bad in (6, 3, 9, None, '5'):
+            with self.subTest(opening=bad), self.assertRaises(ValueError):
+                K.build((5,), grid=True, body='wall', opening=bad)
+        with self.assertRaises(ValueError):                         # opening needs body 'wall'
+            K.build(K.short(), grid=True, opening=5)
+
+    def test_misaligned_openings(self):
+        """Openings that do not match the chosen layout are refused."""
+        for ops in ((7,), (7, 7, 7, 7, 7), (5, 7), (5, 5, 6), (6,)):
+            with self.subTest(ops=ops), self.assertRaises(ValueError):
+                K.build(ops, grid=True, body='wall', opening=5)
+        with self.assertRaises(ValueError):
+            K.build((5,), grid=True, body='wall')               # 5-clear on the 7-wide's 3-thick piers
+
+    def test_buttress_positions(self):
+        """West end on 100: short span, one arch 113..117, buttresses under 110 and 120,
+        east end 130; long span, piers 118..122 .. 148..152, buttresses 110..160, east 170."""
+        for ops, want, bays, piers, east in (
+                (WALL_SPANS_5['short'], [(110, 'abutment'), (120, 'abutment')], [(113, 117)], [], 130),
+                (WALL_SPANS_5['long'], [(110, 'abutment'), (120, 'pier'), (130, 'pier'),
+                                        (140, 'pier'), (150, 'pier'), (160, 'abutment')],
+                 [(113, 117), (123, 127), (133, 137), (143, 147), (153, 157)],
+                 [(118, 122), (128, 132), (138, 142), (148, 152)], 170)):
+            for stepped in (False, True):
+                w, info = K.build(ops, grid=True, west_x=100, body='wall', stepped=stepped, opening=5)
+                ox = info['ox']
+                self.assertEqual([(x + ox, k) for x, k in info['buttresses']], want)
+                self.assertEqual([(b0 + ox, b1 + ox) for b0, b1 in info['bays']], bays)
+                self.assertEqual([(p0 + ox, p1 + ox) for p0, p1 in info['piers']], piers)
+                self.assertEqual((info['xa'] + ox, info['xb'] + ox), (100, east))
+                self.assertEqual([wx for _, wx, l in info['grid_posts'] if l], [x for x, _ in want])
+                self.assertEqual(sorted(x + ox for (x, z), v in info['corbel_course'].items()
+                                        if v == 'keystone' and z == -1),
+                                 [(b0 + b1) // 2 + ox for b0, b1 in info['bays']])
 
 
 def G_para(info, x):

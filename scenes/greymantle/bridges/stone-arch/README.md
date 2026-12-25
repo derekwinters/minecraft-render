@@ -193,6 +193,35 @@ deck. The deck height is unchanged.
     lantern post without a buttress, a buttress without a post or a bank end
     off the grid.
 
+- **5-wide option** (`build(..., body='wall', opening=5)`; Derek: "I'd like
+  to see a version that is 5 blocks wide instead of 7"). `WALL_BODY_OPENINGS =
+  (7, 5)`; the 7-wide stays the default (`WALL_BODY_OPENING = 7`, block for
+  block as before). The 10-block bays are kept, so every lantern post still
+  stands on a buttress: the arches are 5 clear, centred on the 5-lines (block
+  posts on the keystones), between 5-thick piers centred on the 0-lines
+  (`K.short(body='wall', opening=5)`, `K.long(..., opening=5)`). With the west
+  bank-end post on 100:
+  - **Short span**: one 5-clear arch 113..117, abutment buttresses under 110
+    and 120, bank ends 100 and 130 (31 long, as the 7-wide).
+  - **Long span**: five 5-clear arches (113..117 .. 153..157) on four 5-thick
+    piers (118..122, 128..132, 138..142, 148..152), buttresses 110..160, bank
+    ends 100 and 170 (71 long, as the 7-wide).
+  - **Arch heights**: the same pointed profile (ratio 0.8): rise 4 (columns
+    2, 3, 4, 3, 2) against the 7-wide's 5, so under the shared crown (keystone
+    row y=69, top open row y=68 on the flat deck) it springs one row higher,
+    y=65 against y=64, as the plain bridge's narrower arches do. It reads as a
+    lancet, not stubby.
+  - **Abutments 13** (`WALL_BODY_ABUT_5`, one more than the 7-wide's 12): the
+    narrower arch, still centred on 115, starts one further from the bank (113,
+    not 112), so the bank ends stay on the same 0-lines.
+  - **Piers**: the pier buttress stays one column on the pier's centre line
+    under each lantern post; the cutwater's first nose row spans the full 5,
+    the tip row tapers to 3 (tip and shoulders, as the 3-thick pier's), with
+    the footing round the corners; the cutwater middle still rises to the
+    corbel course. On a 3-thick pier the nose is unchanged.
+  - `opening` must be one of `WALL_BODY_OPENINGS` and needs body 'wall';
+    openings that do not fit its layout are refused as above.
+
 - **Corbelled parapet**: the cornice gives way to the wall's: a course of
   upside-down stone-brick stairs at walk - 2, 1 out (z = -1 and z = 5), a
   stone-brick parapet row on it at walk - 1, and the grid rail and posts on the
@@ -243,12 +272,21 @@ deck. The deck height is unchanged.
 | WALL_BODY_SHORT | (7,) | ESTIMATE (approved: 8) |
 | WALL_BODY_LONG | (7, 7, 7, 7, 7) | ESTIMATE (approved: 6, 8, 8, 8, 6) |
 | WALL_BODY_ABUT (bank-end post to first opening) | 12 | COUNT (bank ends on 0-lines, lantern post 110 on the abutment) |
+| WALL_BODY_OPENINGS (the clear openings built; WALL_BODY_OPENING the default) | (7, 5) | USER (Derek): a version with 5-wide arches beside the 7-wide |
+| WALL_BODY_OPENING_5 | 5 | USER (Derek): a version with 5-wide arches |
+| WALL_BODY_PIER_5 (pier thickness with 5-clear arches) | 5 | COUNT (WALL_BODY_BAY - WALL_BODY_OPENING_5) |
+| WALL_BODY_SHORT_5, WALL_BODY_LONG_5 | (5,), (5, 5, 5, 5, 5) | USER (Derek) via the 7-wide (same counts of arches) |
+| WALL_BODY_ABUT_5 | 13 | COUNT (arch centred on the 5-line, bank ends on the same 0-lines) |
 
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wall_body.py`
 writes `out/arch_bridge_wallbody_*.png`: short_iso, long_iso, front (long span,
 in-game X and Y) and vs_current (a run of the wall stand-in from
 `arch_bridge_grid.py`, the wall-body long span and the current grid long span,
-front elevations on the same x). Tests: the `WallBody` class in
+front elevations on the same x); and for the 5-wide option
+`out/arch_bridge_wallbody5_*.png` (short_iso, long_iso, front) and
+`out/arch_bridge_wallbody_7_vs_5.png` (the long span front elevations, 7-wide
+above 5-wide, on the same x ruler). Tests: the `WallBody`, `WallBody5` and
+`WallBodyPinned` (the 7-wide and plain grid builds' digests) classes in
 `test_arch_grid.py`.
 
 ## Supports

@@ -974,6 +974,17 @@ outputs = [
 ]
 
 [[module.variants]]
+id = "wall-body-5"
+title = "Castle-wall body, 5-wide arches (option)"
+summary = "Derek: a version 5 blocks wide instead of 7. The wall-body bridge (body='wall', opening=5) on the same 10-block bays: 5-clear pointed arches centred on the 5-lines (block posts on the keystones) between 5-thick piers centred on the 0-lines, so every lantern post still stands on a buttress (110..160). Same pointed profile: rise 4, springing at y=65, one row higher than the 7-wide's, under the same crown. Abutments 13 long (one more) so the ends stay on 100..130 (one arch, 31 long) and 100..170 (five arches, 71 long). Cutwater nose tapers on the thicker piers; corbelled parapet, plinth, colours, rail and posts as the 7-wide, which stays the default."
+outputs = [
+  { glob = "out/arch_bridge_wallbody5_short_iso.png", caption = "Short span, 5-wide arch: one 5-clear arch 113..117, buttresses under the lantern posts 110 and 120, ends 100..130" },
+  { glob = "out/arch_bridge_wallbody5_long_iso.png", caption = "Long span, 5-wide arches on 5-thick piers: every lantern post on a buttress (110..160), ends 100..170" },
+  { glob = "out/arch_bridge_wallbody5_front.png", caption = "Long span, 5-wide arches, front elevation with in-game X and Y: piers on the 0s, arches and keystones on the 5s" },
+  { glob = "out/arch_bridge_wallbody_7_vs_5.png", caption = "Long span front elevations on the same x: 7-wide arches on 3-thick piers (top), 5-wide arches on 5-thick piers (bottom)" },
+]
+
+[[module.variants]]
 id = "options"
 title = "Other arches and parapets"
 summary = "The options not chosen: round, segmental and flat-lintel arches; posts and solid parapets. On the long span, three wide segmental arches (11, 13, 11 clear, rise 3) with a deepslate-brick hood and low capped posts."

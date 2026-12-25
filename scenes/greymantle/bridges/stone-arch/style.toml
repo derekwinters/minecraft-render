@@ -5,7 +5,7 @@
 # water or land, short span (shore abutments only) or long span (piers with upstream
 # cutwaters). arch_bridge.py renders the designs; arch_bridge_grid.py places the chosen
 # design on the world grid with the castle wall's parapet (block posts on the 5s, lantern posts on the 0s); arch_bridge_wall_body.py the
-# castle-wall body option (buttresses, corbelled parapet, plinth); concept renders only, no 3D exports yet.
+# castle-wall body option (buttresses, corbelled parapet, plinth; 7-wide arches, or 5-wide); concept renders only, no 3D exports yet.
 # Every size is an ESTIMATE, recorded in arch_kit.py. Spec: docs/tools/style-manifest.md.
 title = "Stone Arch Bridge"
 summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice), short or long span, flat or stepped deck; round, segmental and lintel arches and posts or solid parapets stay as options."
@@ -67,6 +67,14 @@ outputs = [
   { glob = "out/arch_bridge_wallbody_short_iso.png", caption = "With the castle wall's body, from downstream left: a buttress under each lantern post" },
 ]
 
+[[module.variants]]
+id = "wall-body-5"
+title = "Castle-wall body, 5-wide arch (option)"
+summary = "Derek: a version 5 blocks wide instead of 7. body='wall', opening=5: one 5-clear pointed arch (113..117, centred on 115, rise 4, springing y=65, same crown as the 7-wide) with buttresses under the lantern posts 110 and 120; abutments 13 long so the ends stay on 100 and 130 (31 long). The 7-wide stays the default."
+outputs = [
+  { glob = "out/arch_bridge_wallbody5_short_iso.png", caption = "5-wide arch with the castle wall's body, from downstream left" },
+]
+
 [[module]]
 id = "long-span"
 title = "Long span"
@@ -111,4 +119,14 @@ outputs = [
   { glob = "out/arch_bridge_wallbody_long_iso.png", caption = "With the castle wall's body, from downstream left" },
   { glob = "out/arch_bridge_wallbody_front.png", caption = "Front elevation with in-game X and Y: buttresses and lantern posts on the 0s, block posts on the keystones on the 5s" },
   { glob = "out/arch_bridge_wallbody_vs_current.png", caption = "A run of the castle wall, the wall-body bridge and the current grid bridge on the same world x" },
+]
+
+[[module.variants]]
+id = "wall-body-5"
+title = "Castle-wall body, 5-wide arches (option)"
+summary = "body='wall', opening=5 on the same 10-block bays: five 5-clear pointed arches centred on the 5-lines between four 5-thick piers centred on 120..150 (118..122 .. 148..152), so every lantern post still stands on a buttress (110..160) and the block posts on the keystones; rise 4, springing y=65 (one row higher than the 7-wide's, same crown); the cutwater nose tapers on the thicker piers; ends 100 and 170 (71 long), abutments 13."
+outputs = [
+  { glob = "out/arch_bridge_wallbody5_long_iso.png", caption = "5-wide arches on 5-thick piers, from downstream left" },
+  { glob = "out/arch_bridge_wallbody5_front.png", caption = "Front elevation with in-game X and Y: piers on the 0s, arches and keystones on the 5s" },
+  { glob = "out/arch_bridge_wallbody_7_vs_5.png", caption = "Long span front elevations on the same x: 7-wide (top) and 5-wide (bottom)" },
 ]

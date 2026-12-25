@@ -37,7 +37,9 @@ the arch shape and the parapet are switches, and there are no merlons.
                 corbel course, the block posts on the 5s over the arch crowns on
                 the projecting keystones; the upstream cutwaters rise to the
                 corbel course, a battered cobblestone plinth runs on the
-                abutments in line with the piers' footings; see BODY below
+                abutments in line with the piers' footings; see BODY below.
+                opening=5 (option, Derek): the same 10-block bays with 5-clear
+                arches between 5-thick piers, see WALL_BODY_OPENINGS
 
     short span  one opening on shore abutments, no piers
     long span   several openings on piers in the water, upstream cutwaters
@@ -182,6 +184,38 @@ WALL_BODY_ABUT = WALL_BODY_BAY + 2         # COUNT: abutment length from the ban
                         # to the first opening: 12, so the opening starts 2 past the next 0-line (112)
                         # and that line's lantern post (110) stands on the abutment with its buttress;
                         # the deck runs 4 onto level bank beyond the 1:1 slope (approved: 8, the slope)
+# Derek: "I'd like to see a version that is 5 blocks wide instead of 7": the arches 5 clear,
+# as an option beside the 7-wide (the default). The 10-block bay is kept, so the lantern
+# posts still stand on the buttresses: the piers thicken to 5, still centred on the 0-lines,
+# and the arches stay centred on the 5-lines (block posts on the keystones).
+WALL_BODY_OPENINGS = (7, 5)  # USER (Derek): the 7-wide (default, WALL_BODY_OPENING) and a version
+                        # with 5-wide arches, both buildable (build(..., body='wall', opening=5))
+WALL_BODY_OPENING_5 = 5 # USER (Derek): a version with 5-wide arches
+WALL_BODY_PIER_5 = WALL_BODY_BAY - WALL_BODY_OPENING_5   # COUNT: 5-thick piers on the 0-lines (115..125
+                        # arch, 118..122 pier around 120)
+WALL_BODY_SHORT_5 = (WALL_BODY_OPENING_5,)   # USER (Derek) via the 7-wide: one 5-clear arch centred on 115
+                        # (113..117), lantern posts 110 and 120 on the abutments' buttresses
+WALL_BODY_LONG_5 = (WALL_BODY_OPENING_5,) * 5   # USER (Derek) via the 7-wide: five 5-clear arches on
+                        # four 5-thick piers (118..122 .. 148..152), central arch on 135
+WALL_BODY_ABUT_5 = WALL_BODY_BAY + WALL_BODY_BAY // 2 - (WALL_BODY_OPENING_5 - 1) // 2   # COUNT: 13, one
+                        # longer than the 7-wide's 12: the narrower arch, still centred on the 5-line,
+                        # starts one further from the bank (113, not 112), so the bank ends stay on the
+                        # same 0-lines (short 100..130, long 100..170; same lengths, 31 and 71)
+WALL_BODY_LAYOUTS = {   # COUNT: per clear opening: pier thickness, abutment length, short and long spans
+    WALL_BODY_OPENING: dict(pier=PIER_T, abut=WALL_BODY_ABUT, short=WALL_BODY_SHORT, long=WALL_BODY_LONG),
+    WALL_BODY_OPENING_5: dict(pier=WALL_BODY_PIER_5, abut=WALL_BODY_ABUT_5, short=WALL_BODY_SHORT_5,
+                              long=WALL_BODY_LONG_5),
+}
+
+
+
+def wall_body_layout(opening=WALL_BODY_OPENING):
+    """The wall-body bay layout for a clear opening (one of WALL_BODY_OPENINGS):
+    dict(pier=, abut=, short=, long=)."""
+    if opening not in WALL_BODY_LAYOUTS:
+        raise ValueError(f"body 'wall' opening must be one of {WALL_BODY_OPENINGS}, not {opening!r}")
+    return WALL_BODY_LAYOUTS[opening]
+
 
 # ---------------------------------------------------------------- role palette
 # The ward stone bridge's blocks (castle 'greymantle' style, light colourway),
@@ -346,14 +380,14 @@ def _lantern_post(w, x, y, z, p=PALETTE):
     w.put(x, y + LANTERN_POST_BODY + LANTERN_POST_TOP_N, z, p['light'])
 
 
-def grid_origin(openings, arch=ARCH_STYLE, west_x=GRID_WEST_X, body=BODY):
+def grid_origin(openings, arch=ARCH_STYLE, west_x=GRID_WEST_X, body=BODY, opening=WALL_BODY_OPENING):
     """World offset (added to the build's local x) that puts the west bank-end
     post (local xa) on world x = west_x. openings is unused (xa depends on the
-    arch's deck height, or WALL_BODY_ABUT for body 'wall', alone) but kept so
+    arch's deck height, or the wall body's abutment for its opening, alone) but kept so
     callers name the bridge they place."""
     if west_x % POST_GRID:
         raise ValueError(f'west_x {west_x} is not on the {POST_GRID}-grid (a world x ending in 0)')
-    xa = -WALL_BODY_ABUT if body == 'wall' else -ARCH_STYLES[arch]['deck_h'] - GRID_END_EXTEND
+    xa = -wall_body_layout(opening)['abut'] if body == 'wall' else -ARCH_STYLES[arch]['deck_h'] - GRID_END_EXTEND
     return west_x - xa
 
 
@@ -387,7 +421,8 @@ def _buttress(w, x, low, base, top, side, walk, p=PALETTE):
 
 
 def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
-                 dry=DRY, abut_steps=None, p=PALETTE, grid=False, ox=0, body=BODY):
+                 dry=DRY, abut_steps=None, p=PALETTE, grid=False, ox=0, body=BODY,
+                 opening=WALL_BODY_OPENING):
     """Build one stone arch bridge (and its banks) into World w.
 
     openings: clear width of each opening, left to right; one = shore
@@ -397,7 +432,9 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     is divisible by POST_GRID, a block post on the other multiples of
     BLOCK_POST_GRID, the rail everywhere else; blocks still go in at local x.
     body 'wall' (grid mode, pointed arches, over water): the castle wall's
-    body, see BODY. Returns an info dict for labels and notes."""
+    body, see BODY; opening (body 'wall'): the clear opening its bay layout
+    is drawn for, WALL_BODY_OPENINGS (7, the default, or 5: 5-thick piers).
+    Returns an info dict for labels and notes."""
     if arch not in ARCH_STYLES:
         raise ValueError(f'arch must be one of {sorted(ARCH_STYLES)}, not {arch!r}')
     if parapet not in PARAPETS:
@@ -411,13 +448,17 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     if wall_body and not (grid and arch == 'pointed' and not dry):
         raise ValueError("body 'wall' is built for the grid (grid=True), pointed arches, over water")
     assert PARAPET_OUT == 1 and BUTTRESS_STEPS == 2, 'the wall body is drawn 1 out, 2 steps'
+    wb = wall_body_layout(opening)
+    if not wall_body and opening != WALL_BODY_OPENING:
+        raise ValueError("opening chooses the wall body's bay layout; it needs body='wall'")
     if GRID_END_EXTEND:
         raise NotImplementedError('GRID_END_EXTEND: extending the deck onto the banks is pending Derek')
     S = ARCH_STYLES[arch]
     walk0 = WATER_SURFACE + S['deck_h']          # flat walking level
     app = S['deck_h']                            # 1:1 bank run
-    abut = WALL_BODY_ABUT if wall_body else app  # abutment length (wall body: to a 0-line)
-    bays, piers, span = layout(openings)
+    abut = wb['abut'] if wall_body else app      # abutment length (wall body: to a 0-line)
+    pier_t = wb['pier'] if wall_body else PIER_T
+    bays, piers, span = layout(openings, pier_t)
     if abut_steps is None:
         abut_steps = SHORT_ABUT_STEPS if not piers else LONG_ABUT_STEPS
     lev, steps = deck_levels(span, piers, stepped, abut_steps, abut)
@@ -461,8 +502,8 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
         for y in range(BED + 1, CUTWATER_TOP):
             _wall(w, pm, y, z2)
         w.put(pm, CUTWATER_TOP, z2, p['accent_b_stairs'], facing='-z')
-        for x in (p0, p1):                        # shoulders beside the tip, one lower
-            if x != pm:
+        for x in (pm - 1, pm + 1):                # shoulders beside the tip, one lower
+            if p0 <= x <= p1 and x != pm:         # (a 5-thick pier: its nose tapers, corners footed)
                 for y in range(BED + 1, CUTWATER_TOP - 1):
                     w.put(x, y, z2, p['base'])
                 w.put(x, CUTWATER_TOP - 1, z2, p['accent_b_stairs'], facing='-z')
@@ -652,7 +693,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 f"body 'wall' needs a buttress under every lantern post and a lantern post on every "
                 f"buttress, bank ends on the {POST_GRID}-grid: openings {list(openings)} give buttresses "
                 f"{[x + ox for x in bx]}, lantern posts {sorted(x + ox for x in lit_x)}, ends "
-                f"{xa + ox}, {xb + ox} (use WALL_BODY_SHORT / WALL_BODY_LONG)")
+                f"{xa + ox}, {xb + ox} (use short(body='wall', opening={opening}) / long(...))")
 
     crown = max(lev.values())
     return dict(bays=bays, piers=piers, span=span, lev=lev, walk=walk, walk0=walk0,
@@ -662,11 +703,12 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 deck_h=S['deck_h'], posts=sorted(post_x), grid=grid, ox=ox,
                 grid_posts=[(x, x + ox, x in lit_x) for x in sorted(post_x)] if grid else [],
                 corbels=sorted(corbels), body=body, faces=faces,
-                buttresses=sorted(buttresses), joins=sorted(joins), corbel_course=corbel_course)
+                buttresses=sorted(buttresses), joins=sorted(joins), corbel_course=corbel_course,
+                opening=opening if wall_body else None, pier_t=pier_t)
 
 
 def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, abut_steps=None,
-          grid=False, west_x=GRID_WEST_X, body=BODY):
+          grid=False, west_x=GRID_WEST_X, body=BODY, opening=WALL_BODY_OPENING):
     """A fresh World with terrain and one bridge. Returns (world, info).
 
     grid=True places the bridge in world x: the west bank-end post on west_x
@@ -675,27 +717,32 @@ def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, 
     other one divisible by BLOCK_POST_GRID (ending in 5), the stone-brick wall
     rail between. The World is then in world x; info keeps the bridge's local
     x (bays, walk, xa, ...) and gives the offset as info['ox'] (world x =
-    local x + ox). body='wall' (grid mode only): the castle wall's body."""
+    local x + ox). body='wall' (grid mode only): the castle wall's body;
+    opening (body 'wall'): 7 (default) or 5, the clear width its bays are
+    drawn for (pass the matching short/long openings)."""
     if not grid:
         w = World()
         info = build_bridge(w, openings, arch=arch, parapet=parapet, stepped=stepped,
-                            dry=dry, abut_steps=abut_steps, body=body)
+                            dry=dry, abut_steps=abut_steps, body=body, opening=opening)
         return w, info
-    ox = grid_origin(openings, arch, west_x, body)
+    ox = grid_origin(openings, arch, west_x, body, opening)
     local = World()
     info = build_bridge(local, openings, arch=arch, parapet=parapet, stepped=stepped,
-                        dry=dry, abut_steps=abut_steps, grid=True, ox=ox, body=body)
+                        dry=dry, abut_steps=abut_steps, grid=True, ox=ox, body=body,
+                        opening=opening)
     w = World()
     for (x, y, z), b in local.blocks.items():
         w.blocks[(x + ox, y, z)] = b
     return w, info
 
 
-def short(arch=ARCH_STYLE, body=BODY):
-    """The short span's openings for an arch style (body 'wall': WALL_BODY_SHORT)."""
-    return WALL_BODY_SHORT if body == 'wall' else ARCH_STYLES[arch]['short']
+def short(arch=ARCH_STYLE, body=BODY, opening=WALL_BODY_OPENING):
+    """The short span's openings for an arch style (body 'wall': WALL_BODY_SHORT,
+    or WALL_BODY_SHORT_5 with opening=5)."""
+    return wall_body_layout(opening)['short'] if body == 'wall' else ARCH_STYLES[arch]['short']
 
 
-def long(arch=ARCH_STYLE, body=BODY):
-    """The long span's openings for an arch style (body 'wall': WALL_BODY_LONG)."""
-    return WALL_BODY_LONG if body == 'wall' else ARCH_STYLES[arch]['long']
+def long(arch=ARCH_STYLE, body=BODY, opening=WALL_BODY_OPENING):
+    """The long span's openings for an arch style (body 'wall': WALL_BODY_LONG,
+    or WALL_BODY_LONG_5 with opening=5)."""
+    return wall_body_layout(opening)['long'] if body == 'wall' else ARCH_STYLES[arch]['long']
