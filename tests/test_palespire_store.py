@@ -23,11 +23,15 @@ class PalespireStore(unittest.TestCase):
 
     def test_the_hall(self):
         x = self.b.box
-        self.assertEqual((x.width, x.depth, x.storeys), (9, 11, 2))
-        self.assertEqual(x.height, 4)                    # USER: 4 blocks of open air a storey
-        self.assertEqual(x.storey_base(1) - 1 - x.base, 4)   # the air between the floors
+        self.assertEqual((x.width, x.depth, x.storeys), (9, 11, 1))   # USER: one storey and a tower
+        self.assertEqual(x.height, 4)                    # USER: 4 blocks of open air
+        self.assertEqual(x.top - x.base + 1, 4)          # 4 rows of wall over the floor, all air inside
+        cx, cz = (x.x0 + x.x1) // 2, (x.z0 + x.z1) // 2
+        self.assertEqual(self.b.world.get(cx, x.base - 1, cz).name, 'spruce_planks')
+        for y in range(x.base, x.top + 1):
+            self.assertIsNone(self.b.world.get(cx, y, cz))
         self.assertEqual(sorted(self.b.door.at), ['back', 'front'])
-        self.assertTrue(self.b.stairs.cells)
+        self.assertFalse(self.b.stairs.cells if self.b.stairs else None)   # one storey: no stairs
 
     def test_the_palespire_blocks(self):
         x, r = self.b.box, self.b.roof
@@ -40,6 +44,7 @@ class PalespireStore(unittest.TestCase):
         t, r = self.b.tower, self.b.roof
         self.assertEqual(t.place, 'front left')
         self.assertGreater(t.box.top, r.ridge_y)
+        self.assertGreaterEqual(t.box.top - r.ridge_y, 3)      # clearly above the lower ridge
         self.assertGreaterEqual((t.roof_y + 1) / t.wide, 5)   # at least the castle tower's 5 : 1
 
     def test_no_greymantle(self):

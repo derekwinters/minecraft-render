@@ -4,7 +4,7 @@
 
 writes out/palespire_store_iso.png (front-left), _iso_back.png (back-right),
 _front.png and _side.png (elevations with rulers) and _section.png (the
-front and left walls cut away: the storeys and the stairs), each label
+front and left walls cut away: the shop's one storey), each label
 quoting the line of store.mason it shows, as the Mason cottage's renders do
 (scenes/greymantle/farmhouse_ranch/cottage_mason.py). It also exports the
 build to out/palespire_store_3d/ (.litematic, .nbt, viewer, placement note).
@@ -64,23 +64,22 @@ def front_labels(b, view):
     mid = (x.x0 + x.x1 + 1) / 2
     fx, _, fz = b.door.at['front']
     _, (wx, wy, wz) = window(b, 'front')
-    up = x.storey_base(1)
     elev = view != 'iso'
     out = [
         L(said(b, 'theme'), (mid + 2, x.top + 5.5, x.z0), side='right'),
-        L(said(b, 'box'), (x.x1 + 0.5, up + 2.5, x.z0 + (0 if elev else 4)), side='right'),
+        L(said(b, 'box'), (x.x1 + (0.5 if elev else 1), x.base + 2.5, x.z0), side='right'),
         L(said(b, 'door') + '  (front pair)', (fx + 1, x.base + 1, fz), side='right'),
         L(said(b, 'windows'), (wx + 0.5, wy + b.windows.tall / 2, wz), side='right'),
         L(said(b, 'trim') + '  (stone brick sills and lintels)', (wx + 0.5, wy + b.windows.tall + 0.5, wz), side='right'),
         L(said(b, 'roof') + f'  (ridge at y = {r.ridge_y})', (mid, r.ridge_y + 0.5, x.z0 - 1), side='right'),
         L(said(b, 'tower') + f'  (walls to y = {t.top}, top y = {b.tower.roof_y})',
           (t.x0 + 0.5, t.top - 3, t.z0) if elev else (t.x0, t.top - 2, t.z0 + 2.5), side='left'),
-        L(said(b, 'storeys') + f'  (walls to y = {x.top})',
-          (x.x0 + 0.5, up + 0.5, x.z0) if elev else (x.x0, up + 0.5, x.z0 + 7.5), side='left'),
+        L(said(b, 'storeys') + f'  (walls to y = {x.top}: {x.height} blocks of open air)',
+          (x.x0 + 3.5, x.top + 0.5, x.z0), side='left'),
         L('walls (theme): stone, stone bricks at the foot', (x.x0 + 2.5, x.base + 0.9, x.z0) if elev
           else (x.x0, x.base + 0.5, x.z0 + x.depth - 2.5), side='left'),
         L('corners (theme): stone bricks', (x.x0 + 0.5, x.base + 3.5, x.z0) if elev
-          else (x.x0, x.base + 2.5, x.z1), side='left'),
+          else (x.x0, x.base + 2.5, x.z0), side='left'),
     ]
     if elev:                                          # left leaders cross the y ruler: between its numbers
         out = [L(lb.text, (lb.at[0], round(lb.at[1]), lb.at[2]), side=lb.side) if lb.side == 'left' else lb
@@ -94,7 +93,7 @@ def back_labels(b):
     (rx, ry, rz), _ = window(b, 'right', 0)
     return [
         L(said(b, 'door') + '  (back pair: the goods door)', (bx + 1, x.base + 1, bz + 1), side='left'),
-        L(said(b, 'windows') + '  (every wall, both storeys)', (rx + 1, ry + 1.5, rz + 1), side='right'),
+        L(said(b, 'windows') + '  (every wall)', (rx + 1, ry + 0.5, rz + 0.5), side='right'),
         L(said(b, 'roof') + f'  (steep, from the theme)', (x.x1 - 3, r.ridge_y - 6, (x.z0 + x.z1) / 2),
           side='right'),
         L(said(b, 'tower') + f'  (hip roof, top y = {b.tower.roof_y})', (t.x0 + 2.5, b.tower.roof_y, t.z0 + 2.5),
@@ -117,17 +116,15 @@ def side_labels(b):
 
 
 def section_labels(b, zcut):
-    x, st = b.box, b.stairs
-    sx, sy, sz = st.cells[len(st.cells) // 2]
-    up = x.storey_base(1)
+    x, t = b.box, b.tower.box
     return [
-        L('shop (ground storey): netherite upgrades, netherrack, cobblestone and dirt, copper; room for more',
+        L('shop (the one storey): netherite upgrades, netherrack, cobblestone and dirt, copper; room for more',
           (x.x1 - 3.5, x.base + 0.5, zcut), side='right'),
-        L(f'stockroom (upper storey, floor at y = {up - 1})', (x.x1 - 3.5, up + 0.5, zcut), side='right'),
-        L(said(b, 'stairs') + f'  (stone brick, along the {st.along} wall)', (sx + 0.5, sy + 0.5, sz + 0.5),
+        L(said(b, 'storeys') + f'  ({x.height} blocks of open air, walls to y = {x.top})',
+          (x.x1, x.top + 0.5, x.z0 + 1.5), side='right'),
+        L(said(b, 'tower') + f'  (no way up yet: Mason has none)', (t.x1 + 0.5, t.top - 1, t.z0 + 1.5),
           side='left'),
         L('floor (theme): spruce', (x.x0 + 3.5, x.base - 0.5, zcut), side='left'),
-        L(said(b, 'storeys') + f'  (floor between at y = {up - 1})', (x.x0 + 1.5, up - 0.5, zcut), side='left'),
     ]
 
 
@@ -145,7 +142,7 @@ def export_store(b):
             w.put(px, py, pz, blk.name, **blk.props)
     x, t = b.box, b.tower
     note = (f'Palespire store, written in Mason (store.mason, theme palespire): a {x.width} x {x.depth} hall of '
-            f'{x.storeys} storeys (walls to design y {x.top}, ridge y {b.roof.ridge_y}) with a {t.wide} x {t.wide} '
+            f'{x.storeys} storey{"s" if x.storeys > 1 else ""} (walls to design y {x.top}, ridge y {b.roof.ridge_y}) with a {t.wide} x {t.wide} '
             f'tower at its front-left corner (top y {t.roof_y}). Design y 0 = in-game y {GROUND_Y} (the first wall '
             f'row; the floor is one below). Front faces north. Goods list USER; every size an estimate.')
     export(w, 'out/palespire_store_3d/palespire_store', ('litematic', 'nbt', 'html'),
@@ -163,7 +160,7 @@ def main():
     shot(vw, ortho('front'), 'front', f'{TITLE}: front elevation', front_labels(b, 'front'),
          ruler=True, grid=True)
     shot(vw, ortho('left'), 'side', f'{TITLE}: left side elevation', side_labels(b), ruler=True, grid=True)
-    zcut = x.z0 + 1                                   # the front wall off, so the stairs show
+    zcut = x.z0 + 1                                   # the front wall off, so the shop shows
     shot(vw, iso('front-left'), 'section', f'{TITLE}: front and left walls cut away',
          section_labels(b, zcut), style=Style(ao=0.3), clip={'z': (zcut, None), 'x': (x.x0 + 1, None)})
     export_store(b)
