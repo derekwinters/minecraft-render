@@ -1198,5 +1198,36 @@ class TestAnimalPens(unittest.TestCase):
             self.assertTrue(2640 <= m.min[0] and m.max[0] <= 2655 and -208 <= m.min[2] and m.max[2] <= -161)
 
 
+class TestEnchantStairs(unittest.TestCase):
+    """The short enchanting tower's stair options (variants short_switchback and
+    short_spiral, enchant_tower_stairs.py): walkable (rise <= 1, 2 rows of
+    headroom, turns on flat landings), the ladder gone, the enchanting ring
+    (15 shelves, the air gap) block for block as built, and the ladder
+    builds unchanged."""
+
+    @classmethod
+    def setUpClass(cls):
+        import enchant_tower_stairs as ES
+        cls.ES = ES
+        cls.wd = Ward('v10_ward')
+        cls.built = ES.Tower(cls.wd, 'short')
+
+    def test_options_walkable_and_ring_intact(self):
+        import contextlib
+        import io
+        for key, variant, name in self.ES.OPTIONS:
+            with self.subTest(key):
+                t = self.ES.Tower(self.wd, variant)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    lines = self.ES.check(self.built, t, name)
+                self.assertIn('RESULT: PASS', lines)
+                self.assertFalse([p for p, b in t.w.blocks.items() if b.name == 'ladder'])
+                self.assertEqual(len(t.steps(0)) + len(t.steps(1)), 12)
+
+    def test_built_tower_keeps_its_ladder(self):
+        self.assertIsNotNone(self.built.loc['ladder'])
+        self.assertIsNone(self.built.stair)
+
+
 if __name__ == '__main__':
     unittest.main()

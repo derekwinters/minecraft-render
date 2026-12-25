@@ -40,6 +40,69 @@
           }
         }
       }
+    },
+    "short_switchback": {
+      "_about": "PROPOSAL (Derek, Dec 2026: the ladder and his own in-game stairs replaced by better-designed stairs; option 1 of 2): the short tower with a switchback in place of the ladder, the tall tower house's pattern (3 treads up, a flat 2-cell half-landing, 3 treads back, the top one set in the floor above, a flat 2-cell floor landing). A 2 x 5 loop in the back strip behind the enchanting ring (x 5..9, z 11..12, the ladder's corner), one lap per storey, stacked. Only the nether wart (level 2) and the enchanting room's lectern move. Scene enchant_tower_stairs.py.",
+      "extends": "short",
+      "title": "Enchanting bell tower, short: switchback stair",
+      "measurements": {
+        "stair": {
+          "value": {
+            "kind": "switchback",
+            "cycle": [[5, 11], [6, 11], [7, 11], [8, 11], [9, 11], [9, 12], [8, 12], [7, 12], [6, 12], [5, 12]],
+            "start": 8
+          },
+          "source": "PROPOSAL",
+          "note": "from the floor landing (6, 12) (5, 12) (5, 11): treads up +x at (6, 11) (7, 11) (8, 11), half-landing (9, 11) (9, 12) at floor +3 (polished andesite blocks), treads back -x at (8, 12) (7, 12) (6, 12), the last flush in the next floor; start = loop index of the ground-floor arrival cell (6, 12). Clear of the 5 x 5 shelf ring (x 5..9, z 6..10): the ring's back row of shelves borders the opening on level 3"
+        },
+        "enchant_lectern": {"value": [7, 4], "source": "PROPOSAL", "note": "the lectern (7, 12) sits on the stair's opening: moved to the front wall, beside the ring's entrance"},
+        "rooms": {
+          "workroom": {
+            "wart": [[5, 4], [6, 4], [7, 4]],
+            "_source": "PROPOSAL: the nether wart moves off the stair (5..7, 12) to the front wall; the rest of the workroom is unchanged"
+          }
+        }
+      }
+    },
+    "short_spiral": {
+      "_about": "PROPOSAL (Derek, Dec 2026; option 2 of 2): the short tower with a winding stair that hugs the octagon's wall in place of the ladder: one lap of the wall lane over the two storeys, 3 treads up each flat face and a flat 5-cell landing across each chamfer (the stair turns only on flat landings). Ground floor to level 2 up the right face, across the front-right chamfer and up the front face over the door (4 rows clear under it); level 2 to the enchanting room up the left face, across the back-left chamfer and up the back face, so the ring's front entrance stays free. Level 2's wall furniture moves into the room. Scene enchant_tower_stairs.py.",
+      "extends": "short",
+      "title": "Enchanting bell tower, short: winding wall stair",
+      "measurements": {
+        "stair": {
+          "value": {
+            "kind": "spiral",
+            "cycle": [[9, 12], [9, 11], [10, 11], [10, 10], [11, 10],
+                      [11, 9], [11, 8], [11, 7],
+                      [11, 6], [10, 6], [10, 5], [9, 5], [9, 4],
+                      [8, 4], [7, 4], [6, 4],
+                      [5, 4], [5, 5], [4, 5], [4, 6], [3, 6],
+                      [3, 7], [3, 8], [3, 9],
+                      [3, 10], [4, 10], [4, 11], [5, 11], [5, 12],
+                      [6, 12], [7, 12], [8, 12]],
+            "start": 31,
+            "rail_skip": [[7, 5]]
+          },
+          "source": "PROPOSAL",
+          "note": "the wall lane of the 9 x 9 floor: faces right (x 11), front (z 4), left (x 3), back (z 12), 3 treads each; the chamfers' 5-cell zigzags are the flat landings (back-right = ground floor landing and enchanting room arrival, front-right = half-landing at +3, front-left = level 2 landing, back-left = half-landing at +9). start = loop index of the ground-floor cell (8, 12). rail_skip: the cell inside the door, under the front flight, stays free of a guard rail"
+        },
+        "enchant_lectern": {"value": [7, 4], "source": "PROPOSAL", "note": "the lectern (7, 12) sits on the stair's opening: moved to the front wall, beside the ring's entrance"},
+        "rooms": {
+          "level1": {
+            "craft": [7, 12], "desk": [6, 12], "chair": [6, 11], "chair_facing": "-z",
+            "barrels": [[5, 12], [4, 11]],
+            "_source": "PROPOSAL: the right-wall desk, chair, crafting table and barrels move off the stair to the back wall"
+          },
+          "workroom": {
+            "counter": [[11, 8], [11, 9], [11, 10]], "brew": [[11, 8], [11, 10]],
+            "wart": [[6, 10], [7, 10], [8, 10]],
+            "shelves": [[5, 8], [5, 9], [9, 8], [9, 9]], "lectern": [5, 7],
+            "desk": [8, 6], "chair": [8, 7], "chair_facing": "+z",
+            "potion_chests": [[9, 10], [10, 10]],
+            "_source": "PROPOSAL: the stair takes the wall lane on the left, front and back of level 2 and opens the front-right corner, so the shelves, lectern, chests, nether wart, desk and the front half of the brewing counter move into the room; the cauldron stays"
+          }
+        }
+      }
     }
   }
 }

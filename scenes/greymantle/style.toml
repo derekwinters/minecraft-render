@@ -258,7 +258,7 @@ exports = [
 id = "enchanting-tower"
 title = "Enchanting bell tower"
 summary = "An 11 x 11 octagonal tower: potion room, scriptorium, enchanting room and a bell spire, plot (1, 1)."
-scene = ["enchant_tower_spec.py", { path = "spec_export.py", args = ["enchant"] }, "enchant_tower_short.py"]
+scene = ["enchant_tower_spec.py", { path = "spec_export.py", args = ["enchant"] }, "enchant_tower_short.py", "enchant_tower_stairs.py"]
 outputs = [
   { glob = "out/enchant_tower_spec_iso.png", caption = "From the front-left" },
   { glob = "out/enchant_tower_spec_cut.png", caption = "Cutaway: the four levels, ladder and bell chamber" },
@@ -281,6 +281,28 @@ outputs = [
   { glob = "out/enchant_tower_J_vs_short.png", caption = "J (left) and the short variant at the same scale" },
 ]
 hero = "enchant_tower_short_iso.png"
+
+[[module.variants]]
+id = "short-switchback"
+title = "Short: switchback stair"
+summary = "Proposal: the short tower's ladder replaced by a 2 x 5 switchback against the south wall (3 treads up, flat half-landing, 3 back, top tread set in the floor), one lap per storey; the enchanting ring untouched."
+outputs = [
+  { glob = "out/enchant_stairs_switchback_cut.png", kind = "section", caption = "Cutaway, north and west walls and roof off: both flights and their half-landings" },
+  { glob = "out/enchant_stairs_switchback_section.png", kind = "section", caption = "Section through the stair's two lanes, looking south: 3 treads up, half-landing, 3 back, per storey" },
+  { glob = "out/enchant_stairs_switchback_plans.png", kind = "plan", caption = "Plans of the three levels: stair footprint, floor openings, guard rails, the ring's air gap kept clear" },
+  { glob = "out/enchant_stairs_compare.png", kind = "view", caption = "Ladder (as built), switchback and winding wall stair at the same scale" },
+]
+hero = "enchant_stairs_switchback_cut.png"
+
+[[module.variants]]
+id = "short-spiral"
+title = "Short: winding wall stair"
+summary = "Proposal: the short tower's ladder replaced by a stair winding round the octagon's wall, 3 treads per flat face and a flat landing across each chamfer, one lap over the two storeys; the enchanting ring untouched."
+outputs = [
+  { glob = "out/enchant_stairs_spiral_cut.png", kind = "section", caption = "Cutaway, north and west walls and roof off: the stair up the east and north walls, then the west and south walls" },
+  { glob = "out/enchant_stairs_spiral_plans.png", kind = "plan", caption = "Plans of the three levels: stair footprint, floor openings, guard rails, moved furniture, the ring's air gap kept clear" },
+]
+hero = "enchant_stairs_spiral_cut.png"
 
 [[module]]
 id = "kitchen"
