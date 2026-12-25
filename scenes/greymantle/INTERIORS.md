@@ -118,10 +118,14 @@ is a 6 x 6 workshop (USER) and floor 3 is his bedroom. `tower_workshop_options.p
 only that workshop, from his screenshot: stone-brick floor, walls and ceiling, 4 clear rows
 (ESTIMATE), two 1 x 2 glass-pane windows with a torch pair between them on the far wall and
 on the right wall (COUNT), diorite columns at the far corners (COUNT), and the stair up and
-down at the front, drawn simply (ESTIMATE). It furnishes the room four ways: as built (one
-row of stations on the far wall, for reference) and three proposals, A smithy (forge under
-a stone-brick hood, anvil on a hearth), B weaver (loom between banners, bookshelf wall, rug)
-and C storage wall (12-barrel cask wall, two double chests, station bench). Each keeps the 3
+down at the front, drawn simply (ESTIMATE). It furnishes the room five ways: as built (one
+row of stations on the far wall, for reference) and four proposals, A smithy (forge under
+a stone-brick hood, anvil on a hearth), B weaver (loom between banners, bookshelf wall, rug),
+C storage wall (12-barrel cask wall, two double chests, station bench) and D storage wall +
+rug (`storage_cozy`, after Derek asked for something like B and C with more carpet: C's
+layout with a 4 x 4 blue-bordered, white-centred rug and a runner to the stair, red and
+blue banners, potted flowers and candles on the chests, two hanging lanterns and two corner
+bookshelves). Carpet counts as walkable for the clear-path check. Each keeps the 3
 chests (or more storage), anvil, smithing table, loom and crafting table and the way in from
 the stair clear, which the scene asserts; all blocks are easy survival blocks. Renders:
 `out/tower_workshop_<option>_plan.png`, `_cutaway_right.png`, `_cutaway_left.png` and

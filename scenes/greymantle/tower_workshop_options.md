@@ -76,3 +76,29 @@ New blocks to get: 37.
 | smithing table | 1 | 0 |
 
 New blocks to get: 41.
+
+## D  Storage wall + rug
+
+C with B's comforts: 4 x 4 rug and runner, banners, flowers, candles, bookshelves.
+
+| Block | In the room | New to get |
+|---|---|---|
+| blue carpet | 14 | 14 |
+| barrel | 12 | 12 |
+| spruce log | 12 | 12 |
+| candle | 4 | 4 |
+| chest | 4 | 1 |
+| item frame | 4 | 4 |
+| white carpet | 4 | 4 |
+| bookshelf | 2 | 2 |
+| flower pot | 2 | 2 |
+| lantern | 2 | 2 |
+| anvil | 1 | 0 |
+| armour stand | 1 | 1 |
+| blue banner | 1 | 1 |
+| crafting table | 1 | 0 |
+| loom | 1 | 0 |
+| red banner | 1 | 1 |
+| smithing table | 1 | 0 |
+
+New blocks to get: 60.

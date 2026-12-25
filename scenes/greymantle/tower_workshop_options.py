@@ -3,7 +3,7 @@
 Derek's in-game tall tower (greymantle stone) differs from the ward model
 (tall_tower_house_*.py): his second floor is a 6 x 6 workshop with windows on
 two walls, his bedroom is on floor 3, floor 1 is misc. This scene models only
-that one room, from his screenshot, and furnishes it four ways:
+that one room, from his screenshot, and furnishes it five ways:
 
     current   as built (reference): one flat row of stations on the far wall
     smithy    A: forge under a stone-brick hood, anvil on a hearth, quench
@@ -12,6 +12,9 @@ that one room, from his screenshot, and furnishes it four ways:
               with candles, rug, potted flowers on barrels
     storage   C: a 12-barrel cask wall in a spruce frame with labelled item
               frames, two double chests, a station bench on the window wall
+    storage_cozy  D: C plus B's comforts: a 4 x 4 blue and white rug with a
+              runner to the stair, red + blue banners, potted flowers and
+              candles on the chests, two hanging lanterns, corner bookshelves
 
 Derek: "you can move things too", so the stations move. Every option keeps the
 3 chests (or more storage), anvil, smithing table, loom and crafting table, a
@@ -20,7 +23,8 @@ PROPOSAL. Room sizes: see the constants (USER / COUNT / ESTIMATE).
 
     python -m blockrender scenes/greymantle/tower_workshop_options.py
 
-Writes out/tower_workshop_<option>_plan.png and _cutaway.png for each option,
+Writes out/tower_workshop_<option>_plan.png, _cutaway_right.png and _cutaway_left.png
+for each option,
 out/tower_workshop_compare.png (tiles in out/_tower_workshop/) and
 scenes/greymantle/tower_workshop_options.md (materials lists).
 """
@@ -65,6 +69,8 @@ SHEET_TITLE_H = 150
 
 WALL = 'stone_bricks'
 FLOOR = 'stone_bricks'
+RUG_BORDER = 'blue_carpet'    # proposal: picks up the blue banner and cornflower
+RUG_CENTRE = 'white_carpet'   # proposal: light centre reads clearly on the stone floor
 STATIONS = ('chest', 'anvil', 'smithing_table', 'loom', 'crafting_table')
 NOTE = ('Room 6 x 6 (USER); 4 rows clear and window spots counted from the screenshot '
         '(estimate). Furnishing is a proposal; every block is survival-easy.')
@@ -308,6 +314,68 @@ def storage(w):
     return labels, {}
 
 
+def storage_cozy(w):
+    """D: C's storage wall with B's comforts: big rug and runner, banners,
+    flowers, candles, two lanterns and a corner bookshelf stack."""
+    torches(w, far=False)
+    F = D - 1
+    # left wall: the C cask wall, unchanged
+    for z in (0, F):
+        w.fill(0, 0, z, 0, H - 2, z, 'spruce_log')
+    w.fill(0, H - 1, 0, 0, H - 1, F, 'spruce_log', axis='z')
+    icons = ('iron_ingot', 'gold_ingot', 'diamond', 'redstone')
+    for i, z in enumerate(range(1, 5)):
+        for y in range(3):
+            w.put(0, y, z, 'barrel', axis='x')
+        w.put(1, 1, z, 'item_frame', wall='-x', item=icons[i])
+    # far wall: two double chests, flowers at the ends, candles in the middle
+    for x in (1, 2, 3, 4):
+        w.put(x, 0, F, 'chest', facing='-z')
+    w.put(1, 1, F, 'flower_pot', plant='red_tulip')
+    w.put(2, 1, F, 'candle', lit=True)
+    w.put(3, 1, F, 'candle', lit=True)
+    w.put(4, 1, F, 'flower_pot', plant='cornflower')
+    w.put(2, 3, F, 'red_banner', wall='+z')
+    w.put(3, 3, F, 'blue_banner', wall='+z')
+    # far right corner: bookshelves 2 high with a candle on top
+    w.fill(5, 0, F, 5, 1, F, 'bookshelf')
+    w.put(5, 2, F, 'candle', lit=True)
+    # right wall: the C station bench, a candle on the crafting table
+    w.put(5, 0, 4, 'loom', facing='-x')
+    w.put(5, 0, 3, 'smithing_table')
+    w.put(5, 0, 2, 'crafting_table')
+    w.put(5, 1, 2, 'candle', lit=True)
+    w.put(5, 0, 1, 'anvil', axis='z')
+    w.put(5, 0, 0, 'armor_stand', facing='-x')
+    # rug (x 1..4, z 1..4): RUG_BORDER edge, RUG_CENTRE middle; runner to the stair
+    for x in range(1, 5):
+        for z in range(1, 5):
+            edge = x in (1, 4) or z in (1, 4)
+            w.put(x, 0, z, RUG_BORDER if edge else RUG_CENTRE)
+    for x in range(STAIR_OPEN[0], STAIR_OPEN[1] + 1):
+        w.put(x, 0, 0, RUG_BORDER)
+    w.put(2, H - 1, 2, 'lantern', hanging=True)
+    w.put(3, H - 1, 3, 'lantern', hanging=True)
+    labels = [
+        L('Cask wall: 12 barrels on their sides', c(0, 2, 3, .9), 'left'),
+        L('Item-frame labels', (0.95, 1.5, 2.5), 'left'),
+        L('Spruce log frame', c(0, 3, 0, .5), 'left'),
+        L('Double chest + potted tulip, candle', (1.5, 0.9, 5.7), 'left'),
+        L('Red + blue wall banners', c(2, 3, 5, .2), 'left'),
+        L('Rug: blue border, white centre', c(2, 0, 2, .1), 'left'),
+        L('Carpet runner to the stair', (3.6, 0.1, 0.4), 'right'),
+        L('Double chest + candle, potted cornflower', (4.5, 0.9, 5.7), 'right'),
+        L('Bookshelves (2) + candle', (5.5, 1.6, 5.25), 'right'),
+        L('Loom', c(5, 0, 4, 1), 'right'),
+        L('Smithing table', c(5, 0, 3, 1), 'right'),
+        L('Crafting table + candle', c(5, 0, 2, 1), 'right'),
+        L('Anvil', c(5, 0, 1, .9), 'right'),
+        L('Two hanging lanterns', c(3, 3, 3, .5), 'right'),
+        L('Armour stand by the stair', c(5, 0, 0, .9), 'right'),
+    ]
+    return labels, {}
+
+
 OPTIONS = {   # key: (title, builder, short description for the sheet)
     'current': ('As built today', current,
                 ['One flat row of stations on the far wall,', 'torches between the windows.']),
@@ -317,6 +385,8 @@ OPTIONS = {   # key: (title, builder, short description for the sheet)
                ['Loom between banners, bookshelf wall with', 'candles, carpet rug, potted flowers.']),
     'storage': ('C  Storage wall', storage,
                 ['12-barrel cask wall in a spruce frame,', '2 double chests, station bench.']),
+    'storage_cozy': ('D  Storage wall + rug', storage_cozy,
+                     ['C with B\'s comforts: 4 x 4 rug and runner,', 'banners, flowers, candles, bookshelves.']),
 }
 
 
@@ -335,11 +405,12 @@ def check(key, w):
         assert names[s] >= 1, (key, s)
     slots = 27 * names['chest'] + 27 * names['barrel']
     assert names['chest'] >= 3 or slots >= 81, (key, 'storage')
-    free = {'red_carpet', 'yellow_carpet', 'blue_carpet', 'white_carpet', 'lantern', 'torch'}
+    free = {'lantern', 'torch'}
     for x in range(STAIR_OPEN[0], STAIR_OPEN[1] + 1):
         for y in (0, 1):
             b = w.get(x, y, 0)
-            assert b is None or b.name in free, (key, 'path', x, y, b.name)
+            ok = b is None or b.name in free or b.name.endswith('_carpet')   # carpet is walkable
+            assert ok, (key, 'path', x, y, b.name)
     return names
 
 
