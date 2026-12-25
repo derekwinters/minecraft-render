@@ -6,9 +6,19 @@ storey and every wall, the wing's too. It only replaces wall: the walls'
 block, the foot or the walls upstairs, never a corner post, a beam or the
 roof. It needs a door, windows or a hearth to trim.
 """
+from dataclasses import dataclass
+
 from .reading import _block
 
-read_trim = _block    # 'deepslate bricks' -> 'deepslate_bricks'
+
+@dataclass
+class Trim:
+    block: str | None     # None until the theme gives it
+
+
+def read_trim(src, n, value):
+    """'deepslate bricks' -> Trim('deepslate_bricks'); nothing: the theme's."""
+    return Trim(_block(src, n, value))
 
 
 def build_trim(w, box, trim, doors, fire, windows, fail):
@@ -23,5 +33,5 @@ def build_trim(w, box, trim, doors, fire, windows, fail):
         fail('trim', "there is nothing to trim: add a 'door:' or 'windows:' line")
     trimmed = [p for p in trimmed if w.get(*p) and w.get(*p).name in (box.walls, box.foot, box.upstairs)]
     for p in trimmed:
-        w.put(*p, trim)
+        w.put(*p, trim.block)
     return trimmed

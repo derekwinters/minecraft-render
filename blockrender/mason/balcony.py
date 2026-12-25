@@ -9,9 +9,8 @@ block's wood (oak if the block is not a wood).
 """
 from dataclasses import dataclass, field
 
-from .doors import DOOR_BLOCK
 from .geometry import _fence, _posts
-from .patio import PATIO_BLOCK, PATIO_DEPTH
+from .patio import PATIO_DEPTH
 from .reading import _block, _err, _flag, _front
 
 
@@ -19,7 +18,7 @@ from .reading import _block, _err, _flag, _front
 class Balcony:
     """The upper storey's floor carried out over the patio (or, on posts,
     over the ground), with a fence round its edge and a door onto it."""
-    block: str
+    block: str | None     # None until the theme gives it
     on_posts: bool = False   # a post under each outer corner
     fence: str = ''       # set when built
     door: tuple = ()      # (x, y, z) of its door's lower half, set when built
@@ -31,10 +30,11 @@ def read_balcony(src, n, value):
     """'front, oak, on posts' (any order; each may be left out) -> a Balcony."""
     on_posts, value = _flag(value, ('on posts', 'posts'))
     _, block = _front(src, n, value, 'balcony: front, oak')
-    return Balcony(_block(src, n, block, PATIO_BLOCK), on_posts)
+    return Balcony(_block(src, n, block), on_posts)
 
 
 def build_balcony(src, n, w, box, balcony, patio, door):
+    # `door`: the door block onto it, the front door's
     """The floor between the ground and upper storeys, carried out over the
     whole patio (or as far as a patio's default depth, on posts); a fence
     along its front and sides; a door from the upper storey above the
@@ -57,4 +57,4 @@ def build_balcony(src, n, w, box, balcony, patio, door):
     for x in (box.x0, box.x1):
         w.fill(x, y + 1, z0, x, y + 1, box.z0 - 1, balcony.fence)
     balcony.door = ((box.x0 + box.x1) // 2, y + 1, box.z0)
-    w.door(*balcony.door, door.block if door else DOOR_BLOCK, facing='-z')
+    w.door(*balcony.door, door, facing='-z')

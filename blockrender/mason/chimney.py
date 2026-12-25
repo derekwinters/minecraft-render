@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from .geometry import _door_spot
 from .reading import OUT, _block, _err, _flag, _parts, _spot
 
-CHIMNEY_BLOCK = 'bricks'
 HEARTH_BLOCK = 'campfire'     # the fire in a hearth
 
 
@@ -21,7 +20,7 @@ class Chimney:
     """A one-block column outside the box: beside a side wall at one corner,
     or against the middle of a wall, with a hearth in the wall if asked."""
     place: str            # a wall ('left': against its middle) or a corner ('back right')
-    block: str
+    block: str | None     # None until the theme gives it
     hearth: bool = False  # a fire in the wall at floor level, the chimney behind it
     fire: tuple = ()      # (x, y, z) of the fire, set when built
     x: int = 0            # the column, set when built
@@ -43,7 +42,7 @@ def read_chimney(src, n, value):
         _err(src, n, "where? Write a wall ('left', 'right', 'back') or a corner ('back right')")
     if hearth and where not in OUT:
         _err(src, n, "a hearth is in the middle of a wall: write it like 'chimney: left, with a hearth'")
-    return Chimney(where, _block(src, n, block, CHIMNEY_BLOCK), hearth)
+    return Chimney(where, _block(src, n, block), hearth)
 
 
 # ------------------------------------------------------------------ laying out

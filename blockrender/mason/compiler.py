@@ -37,7 +37,7 @@ from .reading import MasonError, _err
 from .roof import Roof, build_roof
 from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
 from .stairs import Stairs, build_way_up, check_stairs
-from .theme import find_theme, load_theme
+from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower
 from .trim import build_trim
 from .walls import dress_box, weather_walls
@@ -88,7 +88,7 @@ def compile_text(text, src='<text>', folder=None):
     name = got.get('theme', 'plain')
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
     theme = {word: look for word, (look, _) in looks.items()}
-    themed = given_by_theme(got, theme, looks)
+    themed = given_by_theme(got, theme, looks, name, fail)
 
     # ---- Lay out: the box and its wing, and where they stand.
     if 'box' not in facts:
@@ -139,7 +139,7 @@ def compile_text(text, src='<text>', folder=None):
     ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside)
     balcony = got.get('balcony')
     if balcony:
-        build_balcony(src, line['balcony'], w, box, balcony, patio, door)
+        build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'])
     windows, roof = got.get('windows'), got.get('roof')
     doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
     fire = [ch.fire] if ch and ch.hearth else []
@@ -168,16 +168,23 @@ def compile_text(text, src='<text>', folder=None):
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, theme=name, themed=themed)
 
 
-def given_by_theme(got, theme, looks):
+def given_by_theme(got, theme, looks, name, fail):
     """Give each part the file names no block for the theme's, and say which
     the theme gave -> {word: what the theme's line says}."""
     themed = {word: looks[word][1] for word in ('corners',) if word in theme and word not in got}
+    floor = [mark.format(t.replace('_', ' ')) for s, t, mark in
+             zip(got.get('floor', (None, None)), theme.get('floor', (None, None)), ('{}', '{} upstairs')) if t and not s]
+    if floor:
+        themed['floor'] = ', '.join(floor)
     walls = [mark.format(t.replace('_', ' ')) for s, t, mark in
              zip(got.get('walls', (None,) * 3), theme['walls'], ('{}', '{} at the foot', '{} upstairs')) if t and not s]
     if walls:
         themed['walls'] = ', '.join(walls)
     for word, part in got.items():
         if getattr(part, 'block', '') is None:
+            if word not in theme:
+                fail(word, f"the theme {name} says no block for the {word}: write one, "
+                           f"like '{word}: {EXAMPLE[word]}'")
             part.block, themed[word] = theme[word], looks[word][1]
     return themed
 

@@ -87,8 +87,8 @@ def line(b, word, extra=''):
     head = b.words.get(word, word)
     if themed and not said:                           # the whole line from the theme
         head, said = f'{word} (theme)', themed
-    elif themed:                                      # the line's block from the theme
-        extra = '; '.join([f'{themed} from the theme'] + [extra] * bool(extra))
+    elif themed:                                      # the line's block from the theme: just that
+        extra = f'theme: {themed}'
     return f'{head}: {said or "(left out)"}' + (f'  ({extra})' if extra else '')
 
 
@@ -114,7 +114,8 @@ def _labels(b, view):
         out.append(L(line(b, 'theme', 'the file ' + os.path.relpath(find_theme('', 0, b.theme, HERE))),
                      (x.x1 + 0.5, x.top + 0.5, x.z0), side='right'))
         if 'walls' in b.themed and not (x.upstairs and x.storeys > 1) and not top:
-            out.append(L(line(b, 'walls'), (x.x1 - 1.5, x.base + 2.5, x.z0), side='left'))
+            out.append(L(line(b, 'walls'), (x.x0, x.base + 2.5, (x.z0 + x.z1 + 1) / 2) if view == 'iso'
+                         else (x.x0 + 2.5, x.base + 1.5, x.z0), side='left'))
     if (x.corners != x.walls or 'theme' in b.said and 'corners' in b.said) and not (top and roof is not None):
         out.append(L(line(b, 'corners'), (x.x0 + 0.5, wall_mid, x.z0)
                      if not top else (x.x0 + 0.5, x.top + 1, x.z0 + 0.5), side='left'))
@@ -566,6 +567,10 @@ def render_step(path):
     w = b.world
     new = new_lines(path, b)
     lab = {view: only_new(b, labels(b, view), new) for view in ('iso', 'front', 'top')}
+    if kind == 'theme':                               # only the lines the theme gave a block to
+        lab = {view: [lb for lb in labs if lb.text.startswith(('theme:', 'The file')) or label_word(b, lb) in
+                      set(b.themed) | {'box'} and lb.text.split(':')[0].removesuffix(' (theme)') in
+                      set(b.words.values()) | set(b.themed)] for view, labs in lab.items()}
     side = 'front-' + iso_side(b)                    # the wing or side door in view
     render(w, iso(side), f'out/mason_{step}_iso.png', style=Style(ao=0.3), title=title,
            labels=lab['iso'], min_long_side=canvas(lab['iso']))

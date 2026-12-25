@@ -2,6 +2,15 @@
 # houses (docs/tools/mason.md, "Themes"). Each line says what a part is
 # made of when a house's own file doesn't; a block in the house's file
 # wins. The blocks are the style's roles (styles/greymantle.json).
+stairs: spruce                                 # role bench
+raised: on cobblestone                         # role base
 walls: stone bricks, cobblestone at the foot   # roles wall and base
 corners: dark oak logs                         # role beam
+floor: smooth stone, spruce upstairs           # roles ground_floor and timber_planks
+door: dark oak                                 # role door
+patio: spruce                                  # role timber_planks
+balcony: spruce
+windows: glass panes                           # role glass
+trim: polished diorite                         # accent a, light colourway
 roof: deepslate tiles                          # role roof
+chimney: deepslate bricks                      # accent b, light colourway

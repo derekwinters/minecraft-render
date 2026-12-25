@@ -19,7 +19,7 @@ from .reading import _err, _hint
 from .roof import read_roof
 from .site import read_at, read_site
 from .stairs import read_stairs
-from .theme import read_theme
+from .theme import LOOKS, read_theme
 from .tower import read_tower
 from .trim import read_trim
 from .walls import read_corners, read_floor, read_walls
@@ -96,5 +96,6 @@ def parse(text, src='<text>'):
     for n, word, value, written in lines(text, src):
         if word in facts:
             _err(src, n, f"'{word}' is already set on line {facts[word][0]}")
-        facts[word] = (n, WORDS[word](src, n, value), value, written)
+        said = '' if value == 'yes' and word in LOOKS else value   # 'trim: yes': every part left out
+        facts[word] = (n, WORDS[word](src, n, said), value, written)
     return facts

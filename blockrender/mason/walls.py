@@ -46,11 +46,20 @@ read_corners = _block    # 'oak logs' -> 'oak_log'
 
 
 def read_floor(src, n, value):
-    """The floors' block. A number here is most likely meant as storeys."""
+    """'smooth stone, spruce upstairs' (either may be left out) -> (the
+    floors' block, the block of the floors between storeys), each None when
+    not said. A number here is most likely meant as storeys."""
     if re.fullmatch(r'\d+', value):
         _err(src, n, f"'floor:' is what the floors are made of; for how many storeys, "
                      f"write 'storeys: {value}'")
-    return _block(src, n, value)
+    got = {}
+    for p in _phrases(value):
+        m = re.fullmatch(r'upstairs (.+)|(.+) upstairs', p)
+        kind = 'upstairs' if m else 'floor'
+        if kind in got:
+            _err(src, n, f"'{p}' is extra: write it like 'floor: smooth stone, spruce upstairs'")
+        got[kind] = (m[1] or m[2]) if m else p
+    return _block(src, n, got.get('floor')), _block(src, n, got.get('upstairs'))
 
 
 # ------------------------------------------------------------------ laying out
@@ -61,11 +70,13 @@ def dress_box(box, got, theme, fail):
     said = got.get('walls', (None, None, None, False))
     box.walls, box.foot, box.upstairs = (s or t or '' for s, t in zip(said, theme['walls']))
     box.weathered = said[3]
-    box.floor = got.get('floor') or theme.get('floor') or box.walls
-    box.upper_floor = got.get('floor') or theme.get('floor') or UPPER_FLOOR_BLOCK
+    floor, themed = got.get('floor', (None, None)), theme.get('floor', (None, None))
+    box.floor = floor[0] or themed[0] or box.walls      # part by part, as the walls
+    box.upper_floor = floor[1] or themed[1] or floor[0] or themed[0] or UPPER_FLOOR_BLOCK
     box.corners = got.get('corners') or theme.get('corners') or box.walls
-    if said[2] and box.storeys < 2:
-        fail('walls', "there is no upstairs: add 'storeys: 2'")
+    for word, up in (('walls', said[2]), ('floor', floor[1])):
+        if up and box.storeys < 2:
+            fail(word, "there is no upstairs: add 'storeys: 2'")
     blocks = (box.walls, box.foot, box.upstairs)
     if box.weathered and not any(any(_aged(b)) for b in blocks if b):
         can = [k for k in PALETTE if any(_aged(k))]

@@ -498,3 +498,12 @@ outputs = [
   { glob = "out/mason_theme01b_override_iso.png", caption = "Isometric view: the file's oak roof and stone brick corners over the greymantle theme" },
   { glob = "out/mason_theme01b_override_front.png", caption = "Front elevation with rulers" },
 ]
+
+[[render]]
+id = "mason-theme02-every-part"
+title = "Mason theme 2: every part from the theme"
+scene = [{ path = "mason/mason_steps.py", args = ["theme02_every_part"] }]
+outputs = [
+  { glob = "out/mason_theme02_every_part_iso.png", caption = "Isometric view: every block from the greymantle theme; 'yes' takes the theme's stairs and trim" },
+  { glob = "out/mason_theme02_every_part_front.png", caption = "Front elevation with rulers: polished diorite trim, dark oak doors, spruce patio and balcony" },
+]

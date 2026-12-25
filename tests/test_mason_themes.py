@@ -111,7 +111,7 @@ class Theme1Errors(unittest.TestCase):
 
     def test_a_part_a_theme_cant_set(self):
         self.check(lambda: compile_with('box: 7 wide, 5 deep, 4 tall\n', 'theme: mine\n' + BOX),
-                   'mine.theme:1:', "'box:' is not one of them", 'A theme can set: walls')
+                   'mine.theme:1:', "'box:' is not one of them", 'A theme can set: stairs, raised, walls')
 
     def test_a_bad_block_in_a_theme(self):
         self.check(lambda: compile_with('roof: stone\n', 'theme: mine\n' + BOX), 'mine.theme:1:', 'no slabs')
@@ -137,6 +137,65 @@ class Theme1Errors(unittest.TestCase):
         self.assertEqual(b.box.walls, 'stone_bricks')
         self.check(lambda: compile_text(BOX + 'walls: stone bricks, spruce upstairs\n', 'house.mason'),
                    'house.mason:2:', "add 'storeys: 2'")
+
+
+class Theme2EveryPart(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'theme02_every_part.mason'))
+
+    def test_every_block_from_greymantle(self):
+        b, x = self.b, self.b.box
+        self.assertEqual((x.floor, x.upper_floor), ('smooth_stone', 'spruce_planks'))
+        self.assertEqual((b.stairs.block, b.plinth.block, b.door.block), ('spruce_stairs', 'cobblestone', 'dark_oak_door'))
+        self.assertEqual((b.patio.block, b.balcony.block, b.balcony.fence), ('spruce_planks', 'spruce_planks', 'spruce_fence'))
+        self.assertEqual((b.windows.block, b.roof.block, b.chimney.block), ('glass_pane', 'deepslate_tile_stairs', 'deepslate_bricks'))
+        self.assertTrue(b.trim)
+        self.assertTrue(all(b.world.get(*p).name == 'polished_diorite' for p in b.trim))
+
+    def test_yes_takes_the_themes_block(self):
+        self.assertEqual(self.b.said['trim'], 'yes')
+        self.assertEqual(self.b.themed['stairs'], 'spruce')
+
+    def test_yes_needs_a_block_somewhere(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'windows: 2 per wall\ntrim: yes\n', 'house.mason')
+        self.assertIn("house.mason:3: the theme plain says no block for the trim", str(cm.exception))
+        self.assertIn("'trim: polished diorite'", str(cm.exception))
+        b = compile_text(BOX + 'windows: 2 per wall\ntrim: yes\n'.replace('yes', 'deepslate bricks'))
+        self.assertTrue(b.trim)
+
+    def test_yes_on_a_line_that_needs_more(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('theme: greymantle\n' + BOX + 'roof: yes\n', 'house.mason')
+        self.assertIn('which roof?', str(cm.exception))
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'sunk: yes\n', 'house.mason')
+        self.assertIn("not 'yes'", str(cm.exception))
+
+    def test_the_floor_part_by_part(self):
+        b = compile_text('theme: greymantle\n' + BOX + 'storeys: 2\nfloor: oak\n')
+        self.assertEqual((b.box.floor, b.box.upper_floor), ('oak_planks', 'spruce_planks'))
+        b = compile_text(BOX + 'storeys: 2\nfloor: smooth stone, birch upstairs\n')
+        self.assertEqual((b.box.floor, b.box.upper_floor), ('smooth_stone', 'birch_planks'))
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'floor: smooth stone, birch upstairs\n', 'house.mason')
+        self.assertIn("house.mason:2: there is no upstairs", str(cm.exception))
+
+    def test_the_balcony_door_without_a_door_line(self):
+        b = compile_text('theme: greymantle\n' + BOX + 'storeys: 2\npatio: front\nbalcony: front\n')
+        self.assertEqual(b.world.get(*b.balcony.door).name, 'dark_oak_door')
+
+    def test_a_block_in_the_file_still_wins(self):
+        b = compile_text('theme: greymantle\n' + BOX + 'door: front, oak\nraised: 1 block on stone\nchimney: left, bricks\n')
+        self.assertEqual((b.door.block, b.plinth.block, b.chimney.block), ('oak_door', 'stone', 'bricks'))
+
+    def test_bad_blocks_in_a_theme(self):
+        for text, part in (('door: glass\n', 'no door'), ('stairs: glass\n', 'no stairs'),
+                           ('raised: on stonez\n', 'Did you mean'), ('floor: stone, oak upstairs, birch upstairs\n', 'extra')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_with(text, 'theme: mine\n' + BOX)
+            self.assertIn('mine.theme:1:', str(cm.exception))
+            self.assertIn(part, str(cm.exception))
 
 
 if __name__ == '__main__':
