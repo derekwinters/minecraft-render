@@ -38,6 +38,9 @@ brick box in the middle of a one-chunk plot of grass.
 - A place may say `wall`, `side` or `corner`, and may start with `the`:
   `doors: the front wall and left side` is `doors: front and left`, and
   `chimney: the back right corner` is `chimney: back right`.
+- A word that marks the whole line (`steep`, `weathered`, `roofed`,
+  `on posts`, `with a hearth`) may be a part of its own or come in front
+  of another: `roof: steep gable, oak` is `roof: gable, oak, steep`.
 - Blocks are written the way the game names them, in plain words:
   `stone bricks`, `oak planks`. Singular or plural both work (`oak logs`
   is oak log, `stone brick` is stone bricks), and a wood alone means its
@@ -58,7 +61,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. |
-| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`; `worn` is the same). |
+| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same). |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. |
@@ -1074,4 +1077,17 @@ body mix; the calcite upstairs stays clean.
 | mossy cobblestone added to the library | The cobblestone foot is greymantle's base course; without its mossy kind half the walls line would never weather. It is a generic block, in its own commit. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 29
+
+Reread all thirty-one files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `walls: weathered stone bricks`: "there is no block called 'weathered stone bricks'" | the same as `walls: stone bricks, weathered` | How one says it. |
+| `roof: steep gable` worked by a rule of its own for `steep` (refinement after step 27) | one rule for every word that marks a line: a part of its own, or in front of another part (`roofed`, `on posts`, `with a hearth` too) | One rule to learn instead of a special case per word; the step 27 special case is gone from the compiler. |
+| `walls: stone bricks, weathered, 30%`? | not added | The mix is greymantle's; a number on the line is a second thing to get right. A heavier or lighter mix can come later as a word (`walls: stone bricks, very weathered`) if a ruin needs one. |
+| weather the chimney and plinth too? | not changed | `weathered` is on the walls line, so it weathers the walls; a chimney or plinth that wants it can say so on its own line in a later step. |
+| the rear view: only for a chimney at the back, a shed roof, a wing or a back door | also for weathered walls, from the side away from a chimney in a side wall, sized to its labels | Not a language change: the back and right walls show the most stone. |
 

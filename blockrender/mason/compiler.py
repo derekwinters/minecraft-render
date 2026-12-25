@@ -247,9 +247,13 @@ def _phrases(value):
 
 
 def _flag(value, words):
-    """Take any of `words` out of a line's parts -> (whether one was there, the rest)."""
-    parts = _phrases(value)
-    return any(p in words for p in parts), ', '.join(p for p in parts if p not in words)
+    """Take any of `words` out of a line's parts, as a part of its own or in
+    front of one ('steep gable') -> (whether one was there, the rest)."""
+    found, rest = False, []
+    for p in _phrases(value):
+        w = next((w for w in words if p == w or p.startswith(w + ' ')), '')
+        found, rest = found or bool(w), rest + ([p[len(w):].strip()] if p != w else [])
+    return found, ', '.join(rest)
 
 
 def _place(p, places):
@@ -524,7 +528,7 @@ def _roof(src, n, value):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
     parapet, value = _flag(value, ('parapet', 'with a parapet'))
-    steep, value = _flag(re.sub(r'\bsteep (?=[a-z])', 'steep, ', value), ('steep', 'steeply pitched'))   # 'steep gable'
+    steep, value = _flag(value, ('steep', 'steeply pitched'))
     parts, high = [], None
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)

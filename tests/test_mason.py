@@ -1578,6 +1578,15 @@ class Step29WeatheredWalls(unittest.TestCase):
         self.assertIn("'walls: stone bricks, weathered'", str(cm.exception))
 
 
+class RefinementAfterStep29(unittest.TestCase):
+    def test_a_marking_word_may_come_first(self):
+        for a, b in (('walls: weathered stone bricks\n', 'walls: stone bricks, weathered\n'),
+                     ('roof: steep hip, oak\n', 'roof: hip, oak, steep\n'),
+                     ('patio: front, roofed oak\n', 'patio: front, oak, roofed\n')):
+            one = 'box: 7 wide, 5 deep, 4 tall\n'
+            self.assertEqual(changed(compile_text(one + a).world, compile_text(one + b).world), set(), a)
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
