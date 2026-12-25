@@ -61,6 +61,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. |
+| `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. Needs `storeys:` of 2 or more; not with a wing, a balcony or a roofed patio so far, and with `sides`, not with a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
@@ -118,6 +119,18 @@ inside. The corner posts run the full height as before, so with
 `corners: oak logs` the upper storey reads as a simple timber frame. The
 roof's gable ends (and a shed's filled-in sides, or a parapet) are the
 upper walls' block. Windows and doors are placed as before.
+
+### How a jetty is built
+
+Every storey above the ground storey is built as if the box were that
+much deeper, out at the front (and wider, with `sides`). The floor under
+the upper storey runs out to the new front wall, so from below the
+overhang shows its edge: the walls' block, or with walls upstairs, the
+oak log beam. The ground storey, its door, step and windows stay where
+they were. The upper storey gets its own corner posts at its own
+corners, and its windows are shared out along its own, longer walls.
+The roof sits on the upper storey, so it overhangs the jettied wall by
+one block like any other.
 
 ### How stairs are built
 
@@ -280,7 +293,7 @@ renders every step to `out/mason_<step>_iso.png`, `_front.png` and
 `_top.png`, plus `_section.png` (a cut through the middle, seen from the
 front) for a raised or sunk box or more than one storey, `_rear.png` (from
 behind) for a chimney at the back, and `_side.png` (a cut through the
-door, seen from the left) for a patio, `_rear.png` for a back door,
+door, seen from the left) for a patio, balcony or jetty, `_rear.png` for a back door,
 `_left.png` or `_right.png` (the elevation from that side) for a side door, and `_inside.png` (the ground
 storey with its front and left walls and the floor above cut away) and
 `_upper.png` (the floor between storeys on its own) for stairs. A shed
@@ -734,3 +747,25 @@ needed a change; every file still compiles to exactly the same blocks.
 | `walls: stone bricks, spruce` (no `upstairs`) | an error, kept: "'spruce' is extra: write it like 'walls: stone bricks, spruce upstairs'" | Two blocks with nothing to say which is where would be a guess. |
 | the beam: its own block on the walls line (`walls: stone bricks, spruce upstairs, oak log beam`)? | not added | The corners' block already says what the frame is made of; a third block on one line would be hard to read. |
 | `upstairs` on other lines (`windows: 1 per wall upstairs`)? | not added yet | Nothing needs it so far. If a later step does, `upstairs` will mean the same there: every storey above the ground. |
+
+### Step 22: a jetty
+
+Added `jetty: 1 block at the front` to the step 21 house: the timber
+upper storey sticks out one block over the stone front wall, as the
+tavern's does. The floor between them runs out under the jettied wall,
+so the oak log beam shows on its underside; the side cut shows it.
+`jetty: front and sides` puts it out at both sides too; the back stays
+flush, as on the tavern.
+
+The jetty is built by one rule: above the ground storey the box is a
+block deeper (and wider with `sides`), and everything above, the
+windows and roof included, follows from that box. On this house the
+roof is one block deeper too, with its ridge at the same height.
+
+| Choice | Why |
+|---|---|
+| `jetty:` as its own word, not `storeys: 2, jettied` | The jetty says where and how far; on the storeys line it would be a second fact. |
+| `1 block` may be left out | Most jetties are one block; `jetty: front` is enough. |
+| an error with a wing, a balcony or a roofed patio | Each of those meets the front wall at the upper floor, where the jetty now is. A balcony would be the jetty's floor running on out, and a patio roof would butt into the beam. Leaving them out keeps the rule to one line; a later step can join them if a house needs it. A plain patio is fine: the jetty overhangs its back row. |
+| with `sides`, an error with a chimney | The chimney stands against the side wall at the ground, and the upper storey would run into it. |
+

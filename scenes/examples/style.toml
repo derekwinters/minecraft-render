@@ -271,3 +271,16 @@ outputs = [
   { glob = "out/mason_step21_timber_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step21_timber_upstairs_rear.png", caption = "Isometric view from behind" },
 ]
+
+[[render]]
+id = "mason-step22-jetty"
+title = "Mason step 22: a jetty"
+scene = [{ path = "mason/mason_steps.py", args = ["step22_jetty"] }]
+outputs = [
+  { glob = "out/mason_step22_jetty_iso.png", caption = "Isometric view: the timber upper storey one block out over the stone front wall" },
+  { glob = "out/mason_step22_jetty_side.png", caption = "Cut through the door, seen from the left: the beam and floor show under the overhang" },
+  { glob = "out/mason_step22_jetty_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step22_jetty_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step22_jetty_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step22_jetty_rear.png", caption = "Isometric view from behind: the overhang shows at the far corner" },
+]

@@ -6,7 +6,7 @@
 With no arguments it renders every step*.mason file in this folder. Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
 _section.png for a raised or sunk box or more than one storey, and
-_rear.png for a chimney at the back, a shed roof, a wing or a back door, _side.png for a patio or balcony, _inside.png
+_rear.png for a chimney at the back, a shed roof, a wing or a back door, _side.png for a patio, balcony or jetty, _inside.png
 and _upper.png for stairs, _left.png or _right.png for a side door). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
@@ -152,17 +152,20 @@ def _labels(b, view):
             wx, wy, wz = max(p for p in b.windows.cells if p[2] in fronts and p[1] == x.base + 1)
             at, side = (wx + 0.5, wy + 0.5, wz), 'right'
         out.append(L(line(b, 'windows', 'on each storey' if x.storeys > 1 else ''), at, side=side))
-    if x.storeys > 1 and not top:                     # the upper storey's front wall
+    uz = x.storey_box(1).z0                           # the upper storey's front wall
+    if x.storeys > 1 and not top:
         up = x.storey_base(1)
         out.append(L(line(b, 'storeys', f'each {x.height} tall, a floor between'),
-                     (x.x1 + 0.5, up + 1.5, x.z0) if view == 'front' else (x.x0 + 1.5, up + 2.5, x.z0),
+                     (x.x1 + 0.5, up + 1.5, uz) if view == 'front' else (x.x0 + 1.5, up + 2.5, uz),
                      side='right' if view == 'front' else 'left'))
     if x.upstairs and not top:                        # the upper storey's walls and the beam under them
         up = x.storey_base(1)
         out.append(L(line(b, 'walls'),
-                     (x.x1 - 2.5, up + 1.5, x.z0) if view == 'iso' else (x.x0 + 1.5, up + 2.5, x.z0),
+                     (x.x1 - 2.5, up + 1.5, uz) if view == 'iso' else (x.x0 + 1.5, up + 2.5, uz),
                      side='right' if view == 'iso' else 'left'))
-        out.append(L(f'Beam: {nice(x.corners)}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, x.z0), side='left'))
+        out.append(L(f'Beam: {nice(x.corners)}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, uz), side='left'))
+    if x.jetty and view == 'iso':                     # the overhang's front edge
+        out.append(L(line(b, 'jetty'), (x.x1 - 0.5, x.storey_base(1) - 0.5, uz), side='right'))
     if b.balcony:
         bal = b.balcony
         bx, by, bz = bal.door
@@ -325,6 +328,11 @@ def side_labels(b):
                      (mx, high + 0.5, x.z0 - 1), side='right'))
         out.append(L(f'Post: {low - x.base} high, under the roof\'s front edge',
                      (mx, x.base + 2, p.z0 + 0.5), side='right'))
+    if x.jetty:                                       # the overhang, from underneath
+        up = x.storey_base(1)
+        out.append(L(line(b, 'jetty', f'its floor at y = {up - 1}, {x.jetty} out'),
+                     (mx, up - 1, x.z0 - x.jetty + 0.5), side='right'))
+        out.append(L(f'Upper front wall, over the jetty', (mx, up + 2.5, x.z0 - x.jetty), side='right'))
     if b.balcony:
         bx, by, bz = b.balcony.door
         out.append(L(line(b, 'balcony', f'floor at y = {by - 1}, level with the upper floor'),
@@ -391,7 +399,7 @@ def render_step(path):
         render(w, ortho('top'), f'out/mason_{step}_upper.png', ruler=True, grid=True,
                clip={'y': (b.box.storey_base(1) - 1, b.box.storey_base(1) - 1)},
                title=f'{title}: plan of the floor between storeys, cut out on its own', labels=upper_labels(b))
-    if b.patio or b.balcony:                          # cut through the door, from the left
+    if b.patio or b.balcony or b.box.jetty:           # cut through the door, from the left
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
                clip={'x': ((b.box.x0 + b.box.x1) // 2, None)},
                title=f'{title}: cut through the door, seen from the left', labels=side_labels(b))

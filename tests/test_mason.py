@@ -1199,6 +1199,58 @@ class RefinementAfterStep21(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class Step22Jetty(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step22_jetty.mason'))
+
+    def test_the_upper_storey_sticks_out_one_at_the_front(self):
+        w, box = self.b.world, self.b.box
+        self.assertEqual((box.jetty, box.jetty_sides), (1, False))
+        up = box.storey_box(1)
+        self.assertEqual((up.x0, up.x1, up.z0, up.z1), (4, 10, 4, 9))
+        self.assertEqual(w.get(6, 6, 4).name, 'spruce_planks')     # the upper front wall, 1 out
+        self.assertEqual(w.get(4, 6, 4).name, 'oak_log')           # its corner post
+        self.assertEqual(w.get(5, 7, 4).name, 'glass_pane')        # its window
+        self.assertNotIn((6, 6, 5), w)                             # inside the upper storey now
+        self.assertNotIn((6, 4, 4), w)                             # nothing under the overhang
+
+    def test_the_floor_shows_underneath(self):
+        w = self.b.world
+        self.assertEqual(w.get(6, 5, 4).name, 'oak_log')           # the beam, over the grass
+        self.assertEqual(w.get(6, 5, 5).name, 'oak_planks')        # the floor, on the ground wall
+        self.assertEqual(w.get(6, 4, 5).name, 'stone_bricks')      # the ground wall stays put
+
+    def test_only_the_upper_storey_and_roof_change_from_step21(self):
+        one = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason'))
+        diff = changed(one.world, self.b.world)
+        self.assertEqual(min(y for _, y, _ in diff), 5)
+        self.assertEqual(self.b.roof.ridge_y, one.roof.ridge_y)
+
+    def test_front_and_sides(self):
+        b = compile_text(BOX + 'storeys: 2\njetty: front and sides\n')
+        up = b.box.storey_box(1)
+        self.assertEqual((up.x0, up.x1, up.z0, up.z1), (3, 11, 4, 9))
+        self.assertEqual(b.world.get(3, 5, 6).name, 'stone_bricks')   # the floor, out at the side
+
+    def test_wordings(self):
+        for text in ('jetty: front', 'jetty: 1 block', 'jetty: 1 at the front', 'jetty: the front wall, 1'):
+            b = compile_text(BOX + 'storeys: 2\n' + text + '\n')
+            self.assertEqual((b.box.jetty, b.box.jetty_sides), (1, False), text)
+
+    def test_errors(self):
+        for text, said in (('jetty: front\n', "add 'storeys: 2'"),
+                           ('storeys: 2\njetty: back\n', 'at the front, or the front and sides'),
+                           ('storeys: 2\njetty: front, oak\n', "'oak' is extra"),
+                           ('storeys: 2\njetty: front\nwing: right, 3 wide, 3 deep\n', "can't have a wing"),
+                           ('storeys: 2\njetty: front\nbalcony: on posts\n', "can't have a balcony"),
+                           ('storeys: 2\njetty: front, sides\nchimney: back right\n', 'a chimney beside a side'),
+                           ('storeys: 2\njetty: front\npatio: front, roofed\n', "leave out 'roofed' or the jetty"),
+                           ('storeys: 2\nat: 4 from left, 0 from front\njetty: front\n', 'off the site')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn(said, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
