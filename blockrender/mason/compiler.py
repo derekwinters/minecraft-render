@@ -29,7 +29,7 @@ from .balcony import Balcony, build_balcony
 from .box import Box, build_shell, check_half_storey
 from .cellar import build_cellar, lay_out_cellar
 from .chimney import Chimney, build_chimney, clearance, place_chimney
-from .doors import Door, build_doors, check_wing_door, lay_out_doors
+from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_out_doors, lay_out_upper_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
 from .patio import Patio, build_deck, build_patio_roof, build_railing
@@ -121,8 +121,9 @@ def compile_text(text, src='<text>', folder=None):
     n_front = rise if plinth or 'front' in places or patio else 0
     check_front_steps(front, n_front, patio, plinth, fail)
     spots = lay_out_doors(site, box, wing, door, places, rise, fail)   # {place: (its box, x, z, the way out)}
+    up_spots = lay_out_upper_doors(site, box, wing, door, got.get('balcony'), patio, fail) if door else {}
     if ch:
-        place_chimney(site, box, wing, ch, places, fail)
+        place_chimney(site, box, wing, ch, places + (door.up if door else []), fail)
 
     lay_out_arches(box, door, got.get('windows'), got.get('trim'), fail)
     if got.get('roof') and got['roof'].style == 'spire':
@@ -147,6 +148,7 @@ def compile_text(text, src='<text>', folder=None):
     stairs = got.get('stairs')
     check_stairs(box, stairs, fail)
     inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door
+    inside += build_upper_doors(w, box, door, up_spots) if door else []
     if ch:                                              # nothing in front of the fire, nor on an inside stack
         inside += clearance(ch)
     if box.cellar:                                      # nor over the cellar's ladder

@@ -330,7 +330,7 @@ def rear_labels(b):
                      (c.x + 0.5, c.top + 1, c.z + 0.5), side='right' if c.right else 'left'))
     if b.windows:
         wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z1][0]
-        clear = b.door is not None and 'back' in b.door.at
+        clear = b.door is not None and ('back' in b.door.at or 'back' in b.door.up)
         out.append(L('Back windows' + (' (clear of the back door)' if clear else ''),
                      (wx + 0.5, wy + 0.5, wz + 1), side='right'))
     if b.door and 'back' in b.door.at:
@@ -341,6 +341,7 @@ def rear_labels(b):
             sx, sy, sz = [p for p in b.steps if p[2] > x.z1][-1]
             out.append(L('Back step ' + ('down to' if b.plinth else 'up to') + ' the grass',
                          (sx + 0.5, sy + 0.5, sz + 0.5), side='left'))
+    out += upper_door_labels(b, 'back')
     if b.wing:
         wb = b.wing.box
         out.append(L(line(b, 'wing', 'its back wall in line with the box\'s'),
@@ -358,6 +359,18 @@ def rear_labels(b):
                      ((x.x0 + x.x1 + 1) / 2, roof.ridge_y + (0.5 if roof.style == 'shed' else -0.5),
                       x.z1 + (1.5 if roof.style == 'shed' else 0.5)), side='left'))
     return out
+
+
+def upper_door_labels(b, place):
+    """Labels for a door upstairs in one wall, and its ledge (the lowest storey's)."""
+    at = b.door.up_at.get((place, 1)) if b.door else None
+    if not at:
+        return []
+    (dx, dy, dz), (ox, oz) = at, {'front': (0, 0), 'back': (0, 1), 'left': (0, 0.5), 'right': (1, 0.5)}[place]
+    lx, ly, lz = [c for c in b.door.ledges if (c[0] - dx) ** 2 + (c[2] - dz) ** 2 <= 2][0]
+    return [L(line(b, 'door', f'the {place} wall upstairs, y = {dy} and {dy + 1}'), (dx + 0.5, dy + 1, dz + oz), side='left'),
+            L(f'Ledge under it: {nice(b.box.upper_floor)}, the floor carried out', (lx + 0.5, ly + 0.5, lz + 0.5),
+              side='right')]
 
 
 def section_labels(b):
@@ -560,7 +573,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Lintel over the fire', 'chimney'), ('Up through the roof', 'chimney'), ('Through the floor', 'chimney'), ('Wall over the fire', 'chimney'),
             ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),
-            ('Arch over the doors', 'door'), ('Arch:', 'windows'))
+            ('Arch over the doors', 'door'), ('Arch:', 'windows'), ('Ledge under it', 'door'))
 
 
 def label_word(b, lb):
@@ -690,8 +703,13 @@ def render_step(path):
         if b.door and place in b.door.at:
             render(w, ortho(place), f'out/mason_{step}_{place}.png', ruler=True, grid=True,
                    clip={'z': (b.box.z0 - 3, b.box.z1 + 3)}, title=f'{title}: {place} elevation', labels=only_new(b, door_side_labels(b, place), new, own=True))
+    for place in b.door.up if b.door else ():        # a door upstairs: the elevation of its wall
+        if place != 'front' and place not in b.door.at:
+            up = on_edges(only_new(b, upper_door_labels(b, place), new, own=True))
+            render(w, ortho(place), f'out/mason_{step}_{place}.png', ruler=True, grid=True,
+                   title=f'{title}: {place} elevation', labels=up, min_long_side=canvas(up))
     shed = b.roof is not None and b.roof.style == 'shed'
-    back_door = b.door is not None and 'back' in b.door.at
+    back_door = b.door is not None and ('back' in b.door.at or 'back' in b.door.up)
     if (b.chimney and b.chimney.back) or shed or b.wing or back_door or b.box.weathered:   # look from behind
         c = b.chimney                                 # a chimney in a side wall's middle: the other side
         right = b.wing.right if b.wing else not c or (c.wall != 'right' if c.wall else c.right)

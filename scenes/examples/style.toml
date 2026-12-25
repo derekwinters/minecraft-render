@@ -632,6 +632,20 @@ outputs = [
   { glob = "out/mason_step48_pilasters_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step49-door-upstairs"
+title = "Mason step 49: a door upstairs"
+scene = [{ path = "mason/mason_steps.py", args = ["step49_door_upstairs"] }]
+outputs = [
+  { glob = "out/mason_step49_door_upstairs_back.png", caption = "Back elevation: a pair of arched goods doors upstairs, on a ledge of the floor between storeys" },
+  { glob = "out/mason_step49_door_upstairs_rear.png", caption = "From behind" },
+  { glob = "out/mason_step49_door_upstairs_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step49_door_upstairs_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step49_door_upstairs_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step49_door_upstairs_arch.png", caption = "The front wall on its own: the arches" },
+  { glob = "out/mason_step49_door_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

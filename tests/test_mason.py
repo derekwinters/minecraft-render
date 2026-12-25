@@ -2600,6 +2600,47 @@ class RefinementAfterStep48(unittest.TestCase):
             self.assertIn("'standing out' goes in the house's own 'corners:' line", str(cm.exception))
 
 
+class Step49DoorUpstairs(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step49_door_upstairs.mason'))
+
+    def test_a_pair_upstairs_in_the_back_wall_on_a_ledge(self):
+        d, w, x = self.b.door, self.b.world, self.b.box
+        self.assertEqual(list(d.at), ['front'])
+        (place, i), (dx, dy, dz) = next(iter(d.up_at.items()))
+        self.assertEqual((place, i, dy, dz), ('back', 1, x.storey_base(1), x.z1))
+        for cx in (dx, dx + 1):
+            self.assertEqual(w.get(cx, dy, dz).name, 'oak_door')
+            self.assertEqual(w.get(cx, dy, dz).props['facing'], '+z')
+            self.assertEqual(w.get(cx, dy - 1, dz + 1).name, x.upper_floor)       # the ledge
+            self.assertNotIn((cx, dy - 2, dz + 1), w)                             # nothing under it
+        self.assertEqual(w.get(dx, dy + 2, dz).props['half'], 'top')              # its arch
+        self.assertIn((dx, dy, dz), d.cells)
+
+    def test_only_upstairs_and_more_storeys(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 3\ndoor: upstairs at the front\n')
+        self.assertEqual(b.door.at, {})                                           # no door on the ground
+        self.assertEqual(sorted(i for _, i in b.door.up_at), [1, 2])              # every storey above
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwindows: 2 per wall\ndoors: left upstairs\n')
+        x, y, z = b.door.up_at[('left', 1)]
+        self.assertEqual(b.world.get(x - 1, y - 1, z).name, 'oak_planks')
+        self.assertFalse([c for c in b.windows.cells if c[0] == x and abs(c[2] - z) <= 1])   # windows clear of it
+
+    def test_errors(self):
+        for text, expect in (('door: back upstairs', "add 'storeys: 2'"),
+                             ('storeys: 2\ndoor: upstairs', 'which wall upstairs?'),
+                             ('storeys: 2\ndoor: wing upstairs', 'which wall upstairs?'),
+                             ('box: 7 wide, 5 deep, 4 tall, 2 tall upstairs\nstoreys: 2\ndoor: back upstairs',
+                              'not a half storey'),
+                             ('storeys: 2\npatio: front\nbalcony: front\ndoor: front upstairs', 'leave out'),
+                             ('storeys: 2\nwing: right, 3 wide, 3 deep\ndoor: right upstairs', 'shared with the wing'),
+                             ('storeys: 2\nchimney: back, bricks\ndoor: back upstairs', 'has a door in its middle'),
+                             ('storeys: 2\nat: 4 from left, 11 from front\ndoor: back upstairs', 'room on the site')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(('' if text.startswith('box') else 'box: 7 wide, 5 deep, 4 tall\n') + text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

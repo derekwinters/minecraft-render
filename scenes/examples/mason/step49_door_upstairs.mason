@@ -1,0 +1,13 @@
+# Step 49: the step 48 house two storeys high, with a goods door upstairs
+# in the back wall: a pair of arched doors over the back of the shop,
+# opening onto a ledge of the floor between storeys.
+site: 1x1 chunks
+box: 9 wide, 6 deep, 5 tall
+storeys: 2
+raised: 1 block on cobblestone
+walls: stone
+corners: stone bricks, standing out
+doors: front and back upstairs, oak, 2 wide, arched
+windows: 2 per wall, open, 2 wide, 3 tall, arched
+trim: polished andesite
+roof: gable, oak

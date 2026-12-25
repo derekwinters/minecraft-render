@@ -69,7 +69,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
-| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). A place marked `upstairs` is a door in that wall of every storey above the ground one, opening onto a ledge (`doors: front and back upstairs`; `upstairs at the back` is the same); the line's block, width, move and arch are for it too. |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:`, `porch:` and `veranda:` are `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
@@ -381,6 +381,19 @@ Stairs inside never cover the block just inside a door: if a door is in
 the way of the back wall's flight (a back door), they take the left
 wall; if that is in the way too (a left door) or too short, Mason says
 so.
+
+A door upstairs (`doors: front and back upstairs`) stands in the
+middle of its wall on every storey above the ground one, on the floor
+between storeys, placed, sized and moved by the line as the doors below
+are. Under it the floor's block (the floor between storeys) runs a
+block out of the wall, as wide as the door: a ledge, as a loading door
+has, with nothing under it. The windows keep clear of it as of any door
+(on every storey, unless the windows upstairs are set apart), a lintel
+goes over it, and the stairs keep clear of the block inside it, so no
+stairwell opens there. It needs a full storey (not a half storey), not
+the wall shared with a wing, not a chimney in that wall's middle, room
+on the site for its ledge, and at the front no balcony (whose door is
+there already) or patio roof.
 
 ### How an arch is built
 
@@ -766,7 +779,7 @@ renders every step to `out/mason_<step>_iso.png`, `_front.png` and
 front) for a raised or sunk box, more than one storey or a cellar, `_rear.png` (from
 behind) for a chimney at the back or weathered walls, and `_side.png` (a cut through the
 door, seen from the left) for a patio, balcony or jetty, `_rear.png` for a back door,
-`_left.png` or `_right.png` (the elevation from that side) for a side door, and `_inside.png` (the ground
+`_left.png` or `_right.png` (the elevation from that side) for a side door, `_back.png` (or `_left.png`, `_right.png`) for a door upstairs in that wall, and `_inside.png` (the ground
 storey with its front and left walls and the floor above cut away) and
 `_upper.png` (the floor between storeys on its own) for stairs, and
 `_hearth.png` (a slice of the ground storey by the hearth's wall, seen
@@ -2483,3 +2496,29 @@ file needed a change; every file still compiles to exactly the same blocks.
 | `walls: stone, panels set back 1` (the issue's other wording): "there is no block called ..." | "Mason stands the corners out of the walls rather than setting the walls back: write 'corners: stone bricks, standing out'" | The same look; the message leads to the one rule. |
 | a `pilasters:` (or `panels:`) line: "unknown word" | "pilasters are the corner posts standing out: write ..." | As `lintel:` points to the trim line. |
 | a theme's `corners: standing out`: "there is no block called 'standing out'" | "a theme gives the corners' block, and the house says what it has: 'standing out' goes in the house's own 'corners:' line" | A theme gives blocks, never parts; the message says where the mark goes. |
+
+### Step 49: a door upstairs
+
+Added a mark to a door's place, with no new word: `doors: front and back
+upstairs, oak, 2 wide, arched` on the step 48 house, now two storeys.
+The front keeps its pair on the ground; the back wall gets a pair of
+arched oak doors upstairs (y = 7 and 8), with a ledge of oak planks a
+block out under them (y = 6), the store's goods door.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `back upstairs` | yes | The windows line's `upstairs`, on the place it marks: `1 at the front upstairs` there, `back upstairs` here. |
+| `upstairs at the back` | same | How a reader says it the other way round. |
+| `door: back, upstairs, 2 wide` (the issue's wording) | no | `upstairs` as a part of its own would mark every place on the line; `doors: front and back upstairs` needs it on one. |
+| a `loading door:` line | no | A second word for a door; and `hoist:` can come later as a part of its own. |
+
+| Choice | Why |
+|---|---|
+| a ledge, not an error | A door upstairs with no balcony is a loading door; the ledge is the least that says so and that you can stand on, one rule with no railing or stair. A balcony already gives a way in from outside. |
+| every storey above the ground one | What `upstairs` means on the windows and walls lines. |
+| the ledge the floor's block | It is the floor between storeys carried out, as a balcony's floor is. |
+| the line's width, move and arch for both | One line, one door: a different door upstairs can come when a house needs it. |
+| no half storey | Under the eaves the roof's lowest row stands right outside the door. |
+| at the front, not with a balcony or patio roof | The balcony has its door there; a patio roof runs across the wall. |
+
+Every earlier file still compiles to exactly the same blocks.
