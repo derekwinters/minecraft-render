@@ -503,15 +503,20 @@ def _jetty(src, n, value):
 def _windows(src, n, value):
     """'2 per wall, glass panes, 2 tall' (any order; the block and the
     height may be left out: glass panes, 1 tall) -> Windows."""
-    tall, rest = 0, []
+    tall, rest, example = 0, [], 'windows: 2 per wall, glass panes, 2 tall'
     for p in _phrases(value):
         m = re.fullmatch(r'(\d+)(\s+blocks?)?\s+(tall|high)', p)
         if m and int(m[1]) and not tall:
             tall = int(m[1])
+        elif m and tall:
+            _err(src, n, f"'{p}' is extra: say how tall once, like '{example}'")
+        elif m or p in ('tall', 'high'):
+            _err(src, n, f"how tall, in blocks? Write it like '{example}'")
+        elif re.fullmatch(r'\d+\s+(blocks?\s+)?(wide|across)', p):
+            _err(src, n, f"a window is one block wide; say how tall, like '{example}'")
         else:
             rest.append(p)
-    count, block = _parts(src, n, ', '.join(rest), _number(r'(\d+)\s+(?:per|in each|each)\s+wall'),
-                          'windows: 2 per wall, glass panes, 2 tall')
+    count, block = _parts(src, n, ', '.join(rest), _number(r'(\d+)\s+(?:per|in each|each)\s+wall'), example)
     if not count:
         _err(src, n, "how many? Write it like 'windows: 2 per wall'")
     return Windows(count, _block(src, n, block, WINDOW_BLOCK), tall or 1)

@@ -1624,6 +1624,17 @@ class Step30TallWindows(unittest.TestCase):
         self.assertEqual(set(short.windows.cells) - set(tall.windows.cells), {(6, 1, 10)})
 
 
+class RefinementAfterStep30(unittest.TestCase):
+    def test_window_size_mistakes_say_what_to_write(self):
+        for said, expect in (('2 per wall, 2 tall, 3 tall', "'3 tall' is extra: say how tall once"),
+                             ('2 per wall, 2 wide', 'a window is one block wide'),
+                             ('2 per wall, tall', 'how tall, in blocks?'),
+                             ('2 per wall, 0 tall', 'how tall, in blocks?')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + f'windows: {said}\n')
+            self.assertIn(expect, str(cm.exception), said)
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

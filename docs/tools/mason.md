@@ -1114,3 +1114,17 @@ blocks high, on both storeys; the lintels move up over the new top row.
 | a stair beside any row of the window keeps it as wall | The rule for one-block windows, applied to every row. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 30
+
+Reread all thirty-two files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `windows: 2 per wall, 2 wide`: "there is no block called '2 wide'" | "a window is one block wide; say how tall, like 'windows: 2 per wall, glass panes, 2 tall'" | The first other size a reader may try. |
+| `windows: 2 per wall, tall` or `0 tall`: "there is no block called 'tall'. Did you mean 'allium'?" | "how tall, in blocks? ..." | Says what is missing. |
+| `windows: 2 per wall, 2 tall, 3 tall`: "no block called '3 tall'" | "'3 tall' is extra: say how tall once" | The same message as any other part given twice. |
+| `windows: 2 per wall, 2 wide, 2 tall` for wider windows? | not added | One block wide keeps the spacing rule (a window and the block either side of a door) simple; wide windows can come as their own step if greymantle needs them. |
+| tall windows only on the ground storey? | not added | The windows are the same on every storey, one above the other; a per-storey window line would be a second rule. |
+
