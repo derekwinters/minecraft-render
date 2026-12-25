@@ -1,0 +1,22 @@
+# palespire: the pale stone gothic look of the palespire style, for Mason
+# houses (docs/tools/mason.md, "Themes"). Each line says what a part is
+# made of when a house's own file doesn't; a block in the house's file
+# wins. The blocks are the style's roles (roles.py; style README, "Palette
+# roles"): plain stone walls on a stone brick base and deepslate brick
+# roofs (USER: "mostly pure stone and deep slate brick for the roofs"),
+# stone brick trim and spruce floors. The roof is steep for the style's
+# tall gothic gables. No 'weathered': Mason's weathering reaches the full
+# height of the walls, and the castle weathers only low down. Palespire's
+# windows are open holes; Mason needs a window block, so the theme gives
+# glass panes (see store/README.md).
+# Separate from greymantle: nothing here is read from that style.
+stairs: stone bricks                           # stone brick stairs, as the castle's corbels and steps
+raised: on stone bricks                        # role base
+walls: stone, stone bricks at the foot         # roles wall and base
+corners: stone bricks                          # role frame: the corner posts stand in for the pilasters
+floor: spruce                                  # role floor: spruce planks
+door: spruce                                   # ESTIMATE: the castle has no doors; spruce as the floors
+windows: glass panes                           # ESTIMATE: Mason has no open window (see store/README.md)
+trim: stone bricks                             # role frame: lintels and sills round the openings
+roof: deepslate bricks, steep                  # roles roof and roof_stairs (USER)
+chimney: stone bricks                          # role base

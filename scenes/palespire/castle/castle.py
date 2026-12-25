@@ -23,10 +23,6 @@ flush with the pilasters. Deepslate
 brick eaves, a spire on every corner turret, a 7 x 7 central storey with
 turrets and spires in its corners and the tallest spire in the middle.
 
-The round spires, pointed openings, rectangle rings and the weathering come
-from the style's shared kit (scenes/palespire/palespire_kit.py), which the
-store builds from too.
-
 Coordinates (repo rules): x left -> right across the front, y up, z into the
 build, z = 0 the towers' front face plane. The ground is y = -1 (grass), the
 first course of stone is y = 0.
@@ -47,8 +43,6 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 from blockrender import World                       # noqa: E402
 import roles                                        # noqa: E402
-import palespire_kit                                # noqa: E402
-from palespire_kit import OPP, STEP, ring, disc, disc_row, spire, pointed   # noqa: E402,F401
 
 # ------------------------------------------------------------------ tower shaft
 TOWER_W = 11            # USER: the tower base is 11 blocks wide, outer face of one pilaster to the other
@@ -226,6 +220,7 @@ PIER_CORE = 3           # ESTIMATE: a solid 3 x 3 stone pier up the middle of ea
 #                         straight through the tower, or round its corner, to the sky
 SEED = 7                # weathering and growth randomness
 
+OPP = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}
 FACES = ('-z', '+x', '+z', '-x')
 
 
@@ -252,6 +247,94 @@ def face_dir(ox, oz, face, side):
     """World direction ('+x', '-z', ...) of +u (side 1) or -u (side -1) along a face."""
     ux, _, uz = (a - b for a, b in zip(_xyz(ox, oz, face, 1, 0, 0), _xyz(ox, oz, face, 0, 0, 0)))
     return {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(ux * side, uz * side)]
+
+
+def ring(cx0, cx1, cz0, cz1):
+    """Cells on the edge of the rectangle, each with the outward direction."""
+    out = []
+    for x in range(cx0, cx1 + 1):
+        for z in range(cz0, cz1 + 1):
+            if x in (cx0, cx1) or z in (cz0, cz1):
+                if z == cz0:
+                    f = '-z'
+                elif z == cz1:
+                    f = '+z'
+                elif x == cx0:
+                    f = '-x'
+                else:
+                    f = '+x'
+                out.append((x, z, f))
+    return out
+
+
+STEP = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
+
+
+def disc(r):
+    """(dx, dz) offsets within distance r of the axis cell (r = 0: the axis)."""
+    n = int(r)
+    return {(dx, dz) for dx in range(-n, n + 1) for dz in range(-n, n + 1)
+            if dx * dx + dz * dz <= r * r + 1e-9}
+
+
+def disc_row(r):
+    """One round spire row: [(dx, dz, kind, props)] with kind 'block' or
+    'stairs'. An edge cell open on one side, or on three (an arm tip), is a
+    stair with its tall back toward the axis; one open on two adjacent sides
+    is an outer-corner stair, its remaining quarter toward the axis; the rest
+    (and a 1-cell or 1-wide row) are full blocks."""
+    cells = disc(r)
+    out = []
+    for dx, dz in sorted(cells):
+        open_ = [d for d, (sx, sz) in STEP.items() if (dx + sx, dz + sz) not in cells]
+        if len(open_) == 1:
+            out.append((dx, dz, 'stairs', {'facing': OPP[open_[0]]}))
+        elif len(open_) == 3:
+            shut = next(d for d in STEP if d not in open_)
+            out.append((dx, dz, 'stairs', {'facing': shut}))
+        elif len(open_) == 2 and open_[0] != OPP[open_[1]]:
+            # face the axis along the longer offset; the corner turns along the other
+            a, b = sorted(open_, key=lambda d: -abs(dx if d in ('+x', '-x') else dz))
+            out.append((dx, dz, 'stairs', {'facing': OPP[a], 'corner': ('outer', OPP[b])}))
+        else:
+            out.append((dx, dz, 'block', {}))
+    return out
+
+
+def spire(w, cx, cz, y, radii, P, thin=0, finial_h=0):
+    """Round spire on the axis (cx, cz) from height y: one row per radius in
+    `radii` (see disc_row; an edge cell that the next row covers is a full
+    block, so the outline only ever steps in), then `thin` rows of wall blocks and `finial_h`
+    rows of the finial. Blocks already there (a neighbouring turret, the
+    eaves) are kept. Returns the tip y."""
+    for i, r in enumerate(radii):
+        above = disc(radii[i + 1]) if i + 1 < len(radii) else set()
+        for dx, dz, kind, props in disc_row(r):
+            x, z = cx + dx, cz + dz
+            if (x, y, z) in w:
+                continue
+            if kind == 'stairs' and (dx, dz) not in above:
+                w.put(x, y, z, P['roof_stairs'], half='bottom', **props)
+            else:
+                w.put(x, y, z, P['roof'])
+        y += 1
+    for k in range(thin):
+        w.put(cx, y + k, cz, P['roof_wall'])
+    y += thin
+    for k in range(finial_h):
+        w.put(cx, y + k, cz, P['finial'])
+    return y + finial_h - 1
+
+
+def pointed(u0, u1, y0, spring):
+    """(u, y) cells of a pointed opening: straight from y0 to spring, then
+    stepping in 1 a row on both sides up to a 1-wide apex (odd width)."""
+    cells = [(u, y) for u in range(u0, u1 + 1) for y in range(y0, spring + 1)]
+    k = 1
+    while u0 + k <= u1 - k:
+        cells += [(u, spring + k) for u in range(u0 + k, u1 - k + 1)]
+        k += 1
+    return cells
 
 
 def quatrefoil_cells():
@@ -576,7 +659,9 @@ def build_curtain(w, x0, x1, P):
 
 
 def weather(w, name):
-    palespire_kit.weather(w, name, SEED)
+    for i, (old, new, share, ymax) in enumerate(roles.WEATHERING.get(name, [])):
+        w.replace(old, new, share, seed=SEED + i,
+                  where=(lambda x, y, z, ymax=ymax: ymax is None or y <= ymax))
 
 
 def growth(w, P, cells):

@@ -2,12 +2,13 @@
 # picture (two square towers with corner pilasters and pointed-arch recesses,
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
-# and deepslate brick roofs (USER). Its own palette (roles.py) and builders (castle/castle.py, store/store.py, sharing palespire_kit.py); it
+# and deepslate brick roofs (USER). Its own palette (roles.py), builder (castle/castle.py) and Mason
+# theme (palespire.theme, used by the store written in Mason); it
 # shares no code or docs with greymantle, and is told apart from it by shape and
 # height, not materials (README: What makes it Palespire). "palespire" is a working name.
 # Spec: docs/tools/style-manifest.md.
 title = "Palespire"
-summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle, its tower and the store."
+summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle, its tower and the store, written in Mason."
 order = 30
 hero = "twin-tower-castle/palespire_castle_iso.png"
 
@@ -60,24 +61,19 @@ exports = [
 readme = "castle/TOWER.md"
 
 # ------------------------------------------------------------------ the store
-# A shop for netherite upgrades, netherrack, cobblestone and dirt, and copper, with two bays kept for
-# goods to come (USER: the goods list). Every size is a design estimate in the palespire proportions
-# (see store/README.md); it shares the style's kit (palespire_kit.py) with the castle.
+# Written in Mason (store/store.mason, theme palespire.theme) with only the words Mason has today: a
+# test of the language, to be upgraded later (USER). Goods list USER; every size an ESTIMATE.
 [[module]]
 id = "store"
-title = "Store"
-summary = "A two-storey shop hall, 15 x 21, with corner pilasters, arched panels, a stepped pointed portal and a steep deepslate brick roof, corbelled turrets on three corners, and a slender 7 x 7 stair tower (47 tall, five cone spires) at its front-left corner. Six counter bays along the aisle: netherite upgrades, netherrack, cobblestone and dirt, copper, and two kept empty for later goods; a stockroom upstairs with a loading door and hoist."
-scene = ["store/store_renders.py", "store/store_export.py"]
+title = "Store (Mason)"
+summary = "A shop for netherite upgrades, netherrack, cobblestone and dirt, and copper, written in Mason: a 15 x 21 stone hall of two storeys (shop below, stockroom above) with a steep deepslate brick gable facing the street, double doors front and back, paired 3-tall windows with stone brick trim, stairs inside and a slender 5 x 5 tower at the front-left corner rising to y 39. No arches, pilasters, turrets, spires or shop fittings yet: Mason can't say them."
+scene = ["store/store_mason.py"]
 outputs = [
-  { glob = "out/palespire_store_iso.png", caption = "From the front-left, labelled: the stair tower and the hall's front" },
-  { glob = "out/palespire_store_iso_back.png", caption = "From the back-right: the long side's arched panels, the loading door and hoist beam" },
+  { glob = "out/palespire_store_iso.png", caption = "From the front-left; each label quotes its line of store.mason" },
+  { glob = "out/palespire_store_iso_back.png", caption = "From the back-right: the goods door, the long side's windows and the tower's hip roof" },
   { glob = "out/palespire_store_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_store_side.png", caption = "Right side elevation with block rulers" },
-  { glob = "out/palespire_store_plan_shop.png", caption = "Plan of the shop (cut at y 3): the six goods bays, the shopkeeper and the stair" },
-  { glob = "out/palespire_store_plan_stockroom.png", caption = "Plan of the stockroom (cut at y 10): chests, barrels, the goods hatch and the loading door" },
-  { glob = "out/palespire_store_cutaway_shop.png", caption = "Cutaway of the shop: the stockroom floor and the right wall taken off" },
-  { glob = "out/palespire_store_cutaway_stockroom.png", caption = "Cutaway of the stockroom: cut over the chests and barrels, the right wall taken off" },
-  { glob = "out/palespire_store_section.png", caption = "Section across the front (z = 3): the spiral stair, shop, stockroom and roof" },
+  { glob = "out/palespire_store_side.png", caption = "Left side elevation with block rulers" },
+  { glob = "out/palespire_store_section.png", caption = "Front and left walls cut away: the shop, the stockroom floor and the stairs" },
 ]
 hero = "palespire_store_iso.png"
 exports = [

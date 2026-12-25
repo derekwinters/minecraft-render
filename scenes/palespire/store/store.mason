@@ -1,0 +1,19 @@
+# The Palespire store in Mason: a two-storey stone shop hall with a steep
+# deepslate brick roof and a slender tower at its front-left corner. It
+# sells netherite upgrades, netherrack, cobblestone and dirt, and copper,
+# with room for goods to come (USER: the goods list). Built only with the
+# words Mason has today; what the design needs that Mason can't say yet
+# (pointed arches, pilasters, corbelled turrets, cone spires, the shop's
+# counters, an upper loading door) is listed in README.md.
+# Sources: the goods are USER; every size is an ESTIMATE in the palespire
+# proportions (the style README, "What makes it Palespire").
+theme: palespire                    # scenes/palespire/palespire.theme
+site: 2x2 chunks                    # ESTIMATE: a 32 x 32 plot, room round the hall
+box: 15 wide, 21 deep, 6 tall per storey   # ESTIMATE: 13 x 19 inside, shop aisle and counter bays
+storeys: 2                          # ESTIMATE: the shop below, the stockroom above
+stairs: yes                         # stone brick stairs up to the stockroom (theme)
+doors: front and back, 2 wide       # ESTIMATE: a double shop door; a double goods door at the back
+windows: 3 per wall, 3 tall, 2 wide # ESTIMATE: tall paired windows, lancet-like
+trim: yes                           # stone brick lintels and sills (theme)
+roof: gable, ridge front to back    # steep deepslate bricks (theme): the gable faces the street
+tower: front left, 5 wide, 5 storeys   # ESTIMATE: slender, taller than the ridge

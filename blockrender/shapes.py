@@ -931,14 +931,6 @@ def s_chain(world, pos, b, mat, cam):
     return q
 
 
-def s_rod(world, pos, b, mat, cam):
-    """Lightning rod (upright): a thin square rod with a slightly wider tip
-    block at the top."""
-    q = box(world, pos, mat, b, (.44, 0, .44), (.56, .75, .56), cull=False)
-    q += box(world, pos, mat, b, (.38, .75, .38), (.62, 1, .62), cull=False)
-    return q
-
-
 def s_hanging_sign(world, pos, b, mat, cam):
     """Ceiling hanging sign: a board hanging on two chains from the block
     above (a fence arm or a beam). `facing` is the side the board's face
@@ -973,7 +965,7 @@ SHAPES = {
     'log_pile': s_log_pile, 'chopping_block': s_chopping_block, 'pot': s_pot,
     'oriented': s_oriented, 'brewing_stand': s_brewing_stand, 'item_frame': s_item_frame,
     'anvil': s_anvil, 'grindstone': s_grindstone, 'cake': s_cake,
-    'lever': s_lever, 'chain': s_chain, 'hanging_sign': s_hanging_sign, 'rod': s_rod,
+    'lever': s_lever, 'chain': s_chain, 'hanging_sign': s_hanging_sign,
 }
 
 

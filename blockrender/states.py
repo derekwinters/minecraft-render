@@ -435,10 +435,6 @@ class Mapper:
             p['level'] = str(max(0, min(8, int(round(float(b.get('level', .8)) * 7)))))
         elif s == 'chain':
             p['axis'] = 'y'
-        elif s == 'rod':
-            p['facing'] = 'up'          # an upright lightning rod
-            p['powered'] = 'false'
-            p['waterlogged'] = 'false'
         elif s == 'hanging_sign':
             # ceiling hanging sign: rotation 0 faces south, 4 west, 8 north, 12 east
             p['rotation'] = {'+z': '0', '-x': '4', '-z': '8', '+x': '12'}[facing or '+z']

@@ -141,8 +141,7 @@ block('glowstone', T.gold_block, emissive=1.0, glow=(255, 210, 120))
 ```
 
 Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
-`campfire`, `wall`, `pane`, `lava`, `rod` (an upright lightning rod), and
-the others registered in `SHAPES`. `stairs_for(block)` and
+`campfire`, `wall`, `pane`, `lava`. `stairs_for(block)` and
 `cracked_for(block)` look up a block's stair and cracked variants
 (`STAIRS_FOR`, `CRACKED_FOR`).
 
