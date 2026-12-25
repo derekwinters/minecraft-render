@@ -5,6 +5,6 @@ box: 7 wide, 5 deep, 4 tall
 raised: 1 block on cobblestone
 walls: stone bricks
 corners: oak logs
-doors: front, back, oak
+doors: front and back, oak
 windows: 2 per wall, glass panes
 roof: gable, oak

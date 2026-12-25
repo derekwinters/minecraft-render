@@ -30,7 +30,8 @@ brick box in the middle of a one-chunk plot of grass.
 - One fact per line: a word, a colon, then what it says. The lines can
   come in any order; the step files read from the ground up.
 - Inside a line, commas separate the parts, in any order
-  (`4 tall, 7 wide, 5 deep` is the same box).
+  (`4 tall, 7 wide, 5 deep` is the same box). `and` works as a comma
+  too: `doors: front and back, oak`.
 - `#` starts a note that Mason ignores, to the end of the line.
 - Capitals don't matter, and a word may be singular or plural
   (`window:` is `windows:`). `stories:` is `storeys:`.
@@ -56,7 +57,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `walls` | `walls: stone bricks` | Optional. The block the walls are made of; stone bricks if left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
-| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back` (the middle of the back wall) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front, back, oak` makes two. Left out, the place is `front`. |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back` (the middle of the back wall) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more and a `patio:`. Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
@@ -597,3 +598,20 @@ Three choices, each to keep the line short:
 A roofed patio with a balcony says "a roofed patio can't have a balcony
 over it": the balcony is already a roof over the patio, and the two
 would fight over the same blocks.
+
+### Refinement after step 18
+
+Reread all twenty files as a reader on a phone would. Two step files
+changed, in wording only: step 13 now says `doors: front and wing front,
+oak` and step 16 `doors: front and back, oak`. Every file, those two
+included, still compiles to exactly the same blocks as before the
+refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `doors: front, back, oak`: three parts that look alike | `doors: front and back, oak` | `and` now separates parts like a comma, anywhere (`at: 4 from left and 5 from front`). The two places read as one phrase and the block as another, the way it would be said aloud. Commas still work. |
+| `patio: front, 3 deep, oak, roofed` or a `patio roof:` word? | `roofed` kept | `patio roof:` would be a two-word word, the start of a second set of words for the patio. `covered` and `with a roof` also work. |
+| `roof: flat, oak, parapet` or `parapet: stone bricks`? | `parapet` kept on the roof line | A parapet only exists on a flat roof, and its block is the walls'; a word of its own would need a rule for when it is ignored. `with a parapet` also works. |
+| `patio: ..., roofed` with a `balcony:` | an error, kept from step 18 | Both are a roof over the patio. |
+| a back-only door with a patio: the side view cut at x = 0 | the cut goes through the middle of the box | Not a language change: the door's own x, y, z (a copy of the front door's place) are gone; each door is kept only by place. |
+| the roof and patio lines each picked out their extra word (`parapet`, `roofed`) their own way | one shared helper | Not a language change: the compiler is a little smaller. |

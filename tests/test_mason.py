@@ -264,7 +264,7 @@ class Step6DoorAndWindows(unittest.TestCase):
 
     def test_door_in_the_middle_of_the_front_at_the_top_of_the_step(self):
         w, box, d = self.b.world, self.b.box, self.b.door
-        self.assertEqual((d.x, d.y, d.z), (7, 1, box.z0))
+        self.assertEqual(d.at['front'], (7, 1, box.z0))
         for y, half in ((1, 'lower'), (2, 'upper')):
             blk = w.get(7, y, box.z0)
             self.assertEqual((blk.name, blk.get('half'), blk.get('facing')),
@@ -290,7 +290,7 @@ class Step6DoorAndWindows(unittest.TestCase):
 
     def test_sunk_door_gets_a_step_down(self):
         b = compile_text(BOX + 'sunk: 1\ndoor: front\n')
-        self.assertEqual((b.door.x, b.door.y), (7, -1))
+        self.assertEqual(b.door.at['front'][:2], (7, -1))
         step = b.world.get(7, -1, 4)                       # where the grass was
         self.assertEqual((step.name, step.get('facing')), ('stone_brick_stairs', '-z'))
         self.assertEqual(b.world.get(6, -1, 4).name, 'grass_block')
@@ -756,7 +756,7 @@ class Step13WingDoorAndWindows(unittest.TestCase):
 
     def test_label_quotes_the_word_as_written(self):
         self.assertEqual(self.b.words['door'], 'doors')
-        self.assertEqual(self.b.said['door'], 'front, wing front, oak')
+        self.assertEqual(self.b.said['door'], 'front and wing front, oak')
 
     def test_door_words(self):
         for said, places in (('oak', ['front']), ('wing, oak', ['wing front']),
@@ -1005,6 +1005,24 @@ class Step18RoofedPatio(unittest.TestCase):
             with self.assertRaises(MasonError) as cm:
                 compile_text(text)
             self.assertIn(said, str(cm.exception))
+
+
+class RefinementAfterStep18(unittest.TestCase):
+    def test_and_separates_parts(self):
+        for a, b in (('doors: front and back, oak', 'doors: front, back, oak'),
+                     ('at: 2 from left and 3 from front', 'at: 2 from left, 3 from front'),
+                     ('patio: 3 deep and roofed', 'patio: 3 deep, roofed')):
+            self.assertEqual(list(compile_text(BOX + a + '\n').world.items()),
+                             list(compile_text(BOX + b + '\n').world.items()), a)
+
+    def test_flag_spellings(self):
+        self.assertTrue(compile_text(BOX + 'roof: flat, with a parapet\n').roof.parapet)
+        self.assertTrue(compile_text(BOX + 'patio: with a roof\n').patio.roofed)
+
+    def test_every_step_file_still_compiles(self):
+        for name in sorted(os.listdir(STEPS)):
+            if name.endswith('.mason'):
+                compile_file(os.path.join(STEPS, name))
 
 
 class Errors(unittest.TestCase):

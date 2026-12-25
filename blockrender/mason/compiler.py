@@ -20,7 +20,7 @@ what it says. Language reference: docs/tools/mason.md.
 A second box can join the first as a wing (an L-shaped plan):
 
     wing: right, 5 wide, 3 deep
-    doors: front, wing front, oak
+    doors: front and wing front, oak
 
 Coordinates follow the repo: x left to right, y up, z into the build. The
 site's ground is the block layer y = -1, so a box's floor is level with the
@@ -129,9 +129,6 @@ class Door:
     """Two-high doors in the middle of the front wall, the back wall, the wing's front wall."""
     block: str            # a door block
     places: list = field(default_factory=lambda: ['front'])   # 'front', 'back', 'wing front'
-    x: int = 0            # the front door's lower half, set when built
-    y: int = 0
-    z: int = 0
     at: dict = field(default_factory=dict)      # {place: (x, y, z) of its lower half}, set when built
 
     @property
@@ -230,7 +227,14 @@ def _hint(word, choices):
 
 
 def _phrases(value):
-    return [p.strip() for p in value.split(',') if p.strip()]
+    """A line's parts: split at commas, or at 'and' ('front and back')."""
+    return [p.strip() for p in re.split(r',|\band\b', value) if p.strip()]
+
+
+def _flag(value, words):
+    """Take any of `words` out of a line's parts -> (whether one was there, the rest)."""
+    parts = _phrases(value)
+    return any(p in words for p in parts), ', '.join(p for p in parts if p not in words)
 
 
 def _parts(src, n, value, read, example):
@@ -371,11 +375,9 @@ def _roof(src, n, value):
         if p not in ROOF_STYLES and difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
-    parts, high, parapet = [], None, False
+    parapet, value = _flag(value, ('parapet', 'with a parapet'))
+    parts, high = [], None
     for p in _phrases(value):
-        if p in ('parapet', 'parapets', 'with a parapet'):
-            parapet = True
-            continue
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
         if m and m[1] != 'back':
             _err(src, n, "a shed roof can only be high at the back so far: write 'high at the back'")
@@ -397,7 +399,7 @@ DOOR_PLACES = {'front': 'front', 'back': 'back', 'wing front': 'wing front', 'wi
 
 
 def _door(src, n, value):
-    """'front, back, oak' (any order; places and block may be left out) -> a Door."""
+    """'front and back, oak' (any order; places and block may be left out) -> a Door."""
     places, rest = [], []
     for p in _phrases(value):
         if p in DOOR_PLACES:
@@ -445,11 +447,10 @@ def _chimney(src, n, value):
 
 def _patio(src, n, value):
     """'front, 3 deep, oak, roofed' (any order; each part may be left out) -> a Patio."""
-    parts = _phrases(value)
-    roofed = [p for p in parts if p in ('roofed', 'covered', 'with a roof')]
-    depth, block = _front(src, n, ', '.join(p for p in parts if p not in roofed),
-                          'patio: front, 3 deep, oak', _number(r'(\d+)(\s+blocks?)?(\s+deep)?'))
-    return Patio(depth or PATIO_DEPTH, _block(src, n, block) if block else PATIO_BLOCK, bool(roofed))
+    roofed, value = _flag(value, ('roofed', 'covered', 'with a roof'))
+    depth, block = _front(src, n, value, 'patio: front, 3 deep, oak',
+                          _number(r'(\d+)(\s+blocks?)?(\s+deep)?'))
+    return Patio(depth or PATIO_DEPTH, _block(src, n, block) if block else PATIO_BLOCK, roofed)
 
 
 def _balcony(src, n, value):
@@ -620,9 +621,7 @@ def compile_text(text, src='<text>'):
         x, z, out = (b.x0 + b.x1) // 2, b.z1 if place == 'back' else b.z0, 1 if place == 'back' else -1
         door.at[place] = (x, box.base, z)
         w.door(x, box.base, z, door.block, facing='+z' if out > 0 else '-z')
-        if place == 'front':
-            door.x, door.y, door.z = x, box.base, z
-        else:                                           # its own step, when raised or sunk
+        if place != 'front':                            # its own step, when raised or sunk
             steps[:0] = _steps(w, b, z, plinth.height if plinth else sunk, plinth, out)
     balcony = got.get('balcony')
     if balcony:

@@ -6,6 +6,6 @@ box: 7 wide, 5 deep, 4 tall
 wing: right, 5 wide, 3 deep
 walls: stone bricks
 corners: oak logs
-doors: front, wing front, oak
+doors: front and wing front, oak
 windows: 2 per wall, glass panes
 roof: gable, oak

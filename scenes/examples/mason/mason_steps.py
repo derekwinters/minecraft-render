@@ -253,19 +253,20 @@ def section_labels(b):
 def side_labels(b):
     """Labels for the cut through the door, seen from the left: the patio's profile."""
     x, p, d = b.box, b.patio, b.door
-    sx, sy, sz = b.steps[-1] if b.steps else (d.x, x.base, p.z0)
+    mx = (x.x0 + x.x1) // 2                           # the cut: the front door is in the middle
+    sx, sy, sz = b.steps[-1] if b.steps else (mx, x.base, p.z0)
     out = [L(line(b, 'patio', f'at y = {x.base - 1}, level with the floor'),
-             (d.x, x.base - 0.5, p.z0 + 0.5), side='right')]
-    if d:                                             # the floor shows behind it
-        out.append(L(line(b, 'door', 'opens onto the patio'), (d.x, d.y + 1, d.z + 0.5), side='right'))
+             (mx, x.base - 0.5, p.z0 + 0.5), side='right')]
+    if d and 'front' in d.at:                         # the floor shows behind it
+        out.append(L(line(b, 'door', 'opens onto the patio'), (mx, x.base + 1, x.z0 + 0.5), side='right'))
     if b.steps:
         out.append(L('Step down from the patio', (sx, sy + 0.3, sz + 0.5), side='right'))
     if p.roofed:
         low, high = p.roof_y
         out.append(L(f'Patio roof: down from y = {high} at the wall to y = {low} at the post',
-                     (d.x, high + 0.5, x.z0 - 1), side='right'))
+                     (mx, high + 0.5, x.z0 - 1), side='right'))
         out.append(L(f'Post: {low - x.base} high, under the roof\'s front edge',
-                     (d.x, x.base + 2, p.z0 + 0.5), side='right'))
+                     (mx, x.base + 2, p.z0 + 0.5), side='right'))
     if b.balcony:
         bx, by, bz = b.balcony.door
         out.append(L(line(b, 'balcony', f'floor at y = {by - 1}, level with the upper floor'),
@@ -330,7 +331,7 @@ def render_step(path):
                title=f'{title}: plan of the floor between storeys, cut out on its own', labels=upper_labels(b))
     if b.patio:                                       # cut through the door, from the left
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
-               clip={'x': (b.door.x if b.door else (b.box.x0 + b.box.x1) // 2, None)},
+               clip={'x': ((b.box.x0 + b.box.x1) // 2, None)},
                title=f'{title}: cut through the door, seen from the left', labels=side_labels(b))
     shed = b.roof is not None and b.roof.style == 'shed'
     back_door = b.door is not None and 'back' in b.door.at
