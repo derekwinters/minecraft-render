@@ -60,6 +60,7 @@ class Box:
     depth: int            # along z
     height: int           # wall height of one storey in blocks, above its floor
     walls: str = ''       # block names, filled in from 'walls:', 'floor:' and 'corners:'
+    upstairs: str = ''    # the walls' block above the ground storey; '' means the walls'
     floor: str = ''
     upper_floor: str = '' # the floors between storeys
     corners: str = ''     # corner posts; '' means the walls' block
@@ -71,6 +72,10 @@ class Box:
     def storey_base(self, i):
         """y of the lowest wall layer of storey i (0 is the ground storey)."""
         return self.base + i * (self.height + 1)
+
+    def walls_of(self, i):
+        """The block of storey i's walls."""
+        return self.upstairs if i and self.upstairs else self.walls
 
     @property
     def top(self):
@@ -363,6 +368,16 @@ def _wing(src, n, value):
     return Wing(side == 'right', size['wide'], size['deep'])
 
 
+def _wall_blocks(src, n, value):
+    """'stone bricks, spruce upstairs' (either order; either may be left
+    out) -> (the walls' block, the block above the ground storey or '')."""
+    def upstairs(p):
+        m = re.fullmatch(r'upstairs (.+)|(.+) upstairs', p)
+        return m and (m[1] or m[2])
+    up, block = _parts(src, n, value, upstairs, 'walls: stone bricks, spruce upstairs')
+    return _block(src, n, block, WALL_BLOCK), _block(src, n, up, '')
+
+
 def _floor(src, n, value):
     """The floors' block. A number here is most likely meant as storeys."""
     if re.fullmatch(r'\d+', value):
@@ -477,7 +492,7 @@ WORDS = {                 # in the order a file is read: ground up
     'at': _at,
     'raised': _raised,
     'sunk': _count('sunk', 'block', 1),
-    'walls': _block,
+    'walls': _wall_blocks,
     'corners': _block,
     'floor': _floor,
     'wing': _wing,
@@ -531,11 +546,13 @@ def compile_text(text, src='<text>'):
     if 'box' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
     site, box, wing = got.get('site', Site(CHUNK, CHUNK)), got['box'], got.get('wing')
-    box.walls = got.get('walls', WALL_BLOCK)
+    box.walls, box.upstairs = got.get('walls', (WALL_BLOCK, ''))
     box.floor = got.get('floor', box.walls)
     box.upper_floor = got.get('floor', UPPER_FLOOR_BLOCK)
     box.corners = got.get('corners', box.walls)
     box.storeys = got.get('storeys', 1)
+    if box.upstairs and box.storeys < 2:
+        fail('walls', "there is no upstairs: add 'storeys: 2'")
     if box.width > site.width or box.depth > site.depth:
         fail('box', f'the box ({box.width} x {box.depth}) does not fit on the site '
                     f'({site.width} x {site.depth} blocks)')
@@ -645,21 +662,29 @@ def compile_text(text, src='<text>'):
 
 
 def _shell(w, box, plinth):
-    """A box's plinth (if raised), floor, hollow walls and corner posts, and
-    a floor between each storey and the next, in the layer where a wall
-    would otherwise go on."""
+    """A box's plinth (if raised), floor, and each storey's hollow walls and
+    corner posts. Above the ground storey, a storey starts with the floor
+    under it: its walls' block round the edge (with other walls upstairs,
+    a beam of the corners' block) and the floor's block inside."""
     if plinth:                                          # solid under the footprint
         w.fill(box.x0, 0, box.z0, box.x1, box.base - 1, box.z1, plinth.block)
     p = bool(plinth)                                    # the plinth's block under the walls
     w.fill(box.x0 + p, box.base - 1, box.z0 + p, box.x1 - p, box.base - 1, box.z1 - p, box.floor)
-    w.hollow(box.x0, box.base, box.z0, box.x1, box.top, box.z1, box.walls)
-    w.clear(box.x0 + 1, box.base, box.z0 + 1, box.x1 - 1, box.top, box.z1 - 1)
-    for x in (box.x0, box.x1):                          # corner posts
-        for z in (box.z0, box.z1):
-            w.fill(x, box.base, z, x, box.top, z, box.corners)
-    for i in range(1, box.storeys):
-        y = box.storey_base(i) - 1
-        w.fill(box.x0 + 1, y, box.z0 + 1, box.x1 - 1, y, box.z1 - 1, box.upper_floor)
+    x0, x1, z0, z1 = box.x0, box.x1, box.z0, box.z1
+    for i in range(box.storeys):
+        y0, y1 = box.storey_base(i) - (i > 0), box.storey_base(i) + box.height - 1
+        w.hollow(x0, y0, z0, x1, y1, z1, box.walls_of(i))
+        w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
+        if i:                                           # the floor under it
+            w.fill(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1, box.upper_floor)
+        if i and box.upstairs:                          # the beam round its foot
+            w.fill(x0 + 1, y0, z0, x1 - 1, y0, z0, box.corners, axis='x')
+            w.fill(x0 + 1, y0, z1, x1 - 1, y0, z1, box.corners, axis='x')
+            w.fill(x0, y0, z0 + 1, x0, y0, z1 - 1, box.corners, axis='z')
+            w.fill(x1, y0, z0 + 1, x1, y0, z1 - 1, box.corners, axis='z')
+        for x in (x0, x1):                              # corner posts
+            for z in (z0, z1):
+                w.fill(x, y0, z, x, y1, z, box.corners)
 
 
 def _steps(w, box, x, z, out, count, plinth):
@@ -858,11 +883,11 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
             return
         on_wall = (u in (u0, u1) and v0 <= v <= v1) or (v in (v0, v1) and u0 <= u <= u1)
         if roof.parapet and on_wall:                    # the walls go on up one block
-            name, props = box.walls, {}
+            name, props = box.walls_of(box.storeys - 1), {}
         w.put(*at(u, y, v), name, **props)
         if on_wall:
             for yy in range(box.top + 1, y):            # the wall under it, filled up
-                w.put(*at(u, yy, v), box.walls)
+                w.put(*at(u, yy, v), box.walls_of(box.storeys - 1))
 
     eave = not roof.parapet                             # the overhang
     ulo, uhi, vlo, vhi, k = u0 - eave, u1 + eave, v0 - eave, v1 + eave, 0

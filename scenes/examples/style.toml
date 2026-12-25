@@ -259,3 +259,15 @@ outputs = [
   { glob = "out/mason_step20_balcony_on_posts_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step20_balcony_on_posts_rear.png", caption = "Isometric view from behind" },
 ]
+
+[[render]]
+id = "mason-step21-timber-upstairs"
+title = "Mason step 21: timber walls upstairs"
+scene = [{ path = "mason/mason_steps.py", args = ["step21_timber_upstairs"] }]
+outputs = [
+  { glob = "out/mason_step21_timber_upstairs_iso.png", caption = "Isometric view: stone bricks below, spruce planks above, on an oak log beam" },
+  { glob = "out/mason_step21_timber_upstairs_front.png", caption = "Front elevation with rulers: the beam at the upper floor" },
+  { glob = "out/mason_step21_timber_upstairs_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step21_timber_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step21_timber_upstairs_rear.png", caption = "Isometric view from behind" },
+]

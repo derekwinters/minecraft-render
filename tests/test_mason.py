@@ -1142,6 +1142,53 @@ class RefinementAfterStep20(unittest.TestCase):
                 compile_file(os.path.join(STEPS, name))
 
 
+class Step21TimberUpstairs(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason'))
+
+    def test_stone_below_spruce_above(self):
+        w, box = self.b.world, self.b.box
+        self.assertEqual((box.walls, box.upstairs), ('stone_bricks', 'spruce_planks'))
+        self.assertEqual(w.get(5, 1, 5).name, 'stone_bricks')      # ground storey front wall
+        self.assertEqual(w.get(5, 4, 5).name, 'stone_bricks')
+        self.assertEqual(w.get(6, 6, 5).name, 'spruce_planks')     # upper storey front wall
+        self.assertEqual(w.get(4, 7, 7).name, 'spruce_planks')     # upper storey left wall
+        self.assertEqual(w.get(4, 7, 5).name, 'oak_log')           # the corner posts run on up
+
+    def test_a_beam_of_the_corners_block_under_the_upper_walls(self):
+        w = self.b.world
+        self.assertEqual(w.get(6, 5, 5).name, 'oak_log')
+        self.assertEqual(w.get(6, 5, 5).get('axis'), 'x')
+        self.assertEqual(w.get(4, 5, 7).get('axis'), 'z')
+        self.assertEqual(w.get(6, 5, 7).name, 'oak_planks')        # the floor inside
+
+    def test_gable_ends_are_the_upper_walls_block(self):
+        self.assertEqual(self.b.world.get(4, 10, 7).name, 'spruce_planks')
+
+    def test_only_the_upper_walls_and_beam_change_from_step8(self):
+        eight = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason'))
+        diff = changed(eight.world, self.b.world)
+        self.assertEqual({self.b.world.get(*p).name for p in diff}, {'spruce_planks', 'oak_log'})
+        self.assertEqual(min(y for _, y, _ in diff), 5)
+        self.assertEqual(len([p for p in diff if p[1] == 5]), 16)   # the beam, between the posts
+
+    def test_upstairs_may_come_first_or_alone(self):
+        for walls in ('upstairs spruce, stone bricks', 'spruce planks upstairs, stone bricks'):
+            b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwalls: ' + walls + '\n')
+            self.assertEqual((b.box.walls, b.box.upstairs), ('stone_bricks', 'spruce_planks'))
+        b = compile_text(BOX.replace('walls: stone bricks', 'walls: spruce upstairs') + 'storeys: 2\n')
+        self.assertEqual((b.box.walls, b.box.upstairs), ('stone_bricks', 'spruce_planks'))
+
+    def test_errors(self):
+        for text, said in (('box: 7 wide, 5 deep, 4 tall\nwalls: stone bricks, spruce upstairs\n',
+                            "there is no upstairs: add 'storeys: 2'"),
+                           ('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwalls: stone bricks, spruce\n',
+                            "'spruce' is extra: write it like 'walls: stone bricks, spruce upstairs'")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

@@ -57,7 +57,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. |
-| `walls` | `walls: stone bricks` | Optional. The block the walls are made of; stone bricks if left out. |
+| `walls` | `walls: stone bricks, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A second block marked `upstairs` is the walls of every storey above the ground storey (`walls: stone bricks, spruce upstairs`); it needs `storeys:` of 2 or more. `upstairs spruce` is the same, and either block may be left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. |
@@ -107,6 +107,17 @@ grows with it.
 A ladder, against the back wall in the inside back-left corner, climbs
 from the ground floor through a hole in each floor above. It comes with
 `storeys:`; there is no line for it. `stairs:` replaces it.
+
+### How walls upstairs are built
+
+`walls: stone bricks, spruce upstairs` makes the ground storey's walls
+stone bricks and every storey above it spruce planks. The floor between
+them shows on the outside as a beam: a row of the corners' block (logs
+lie along the wall) between the corner posts, with the floor's block
+inside. The corner posts run the full height as before, so with
+`corners: oak logs` the upper storey reads as a simple timber frame. The
+roof's gable ends (and a shed's filled-in sides, or a parapet) are the
+upper walls' block. Windows and doors are placed as before.
 
 ### How stairs are built
 
@@ -193,7 +204,8 @@ so.
 The ridge runs along the box's longer side (along the width when the box
 is square). The roof overhangs the walls by one block all round and climbs
 one block for each block inward. When the span is odd, a slab of the same
-block caps the ridge. The triangles at each end are the walls' block.
+block caps the ridge. The triangles at each end are the walls' block
+(the `upstairs` block, when there is one).
 
 ### How a hip roof is built
 
@@ -685,4 +697,28 @@ as before the refinement.
 | `door: left` with the wing on the left | an error, kept from step 19 | "the left wall is shared with the wing: put the door on the right". The opening into the wing is already there. |
 | a left wall with no room for windows beside its door: move the door off centre? | kept: the door in the middle, no windows | One rule for every door ("the middle of its wall") and one for every window ("clear of a door and the block either side"). The label says "none beside the door". |
 | doors in the front, back and wing front, each with its own code for where it goes and where its step runs | one rule for every wall | Not a language change (step 19): a door's place is the middle of its wall, its step runs out from it, and the windows and stairs keep clear of every door the same way. |
+
+### Step 21: walls upstairs
+
+Added `upstairs` to the `walls:` line, with no new word: `walls: stone
+bricks, spruce upstairs` on the step 8 house. The ground storey stays
+stone; the upper storey is spruce planks, standing on a beam of oak logs
+(the corners' block) where the floor between them meets the outside
+wall. With the oak log corner posts that is a simple timber frame: no
+studs or braces, flat planks between.
+
+How per-storey walls fit "each word once" was the question. The
+candidates:
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `walls: stone bricks, spruce upstairs` | yes | The walls stay one word on one line, and the line says what they are, bottom and top. `upstairs` marks a part the way `roofed` or `on posts` does elsewhere. Read aloud, it is how one would say it. |
+| `upstairs: spruce planks` | no | A new word that names a place, not a part: upstairs could mean the walls, the floor or the windows. It would also be the first word that changes another word's meaning (`walls:`). |
+| `storey 2: spruce planks` | no | A word with a number in it is the start of `storey 3:`, `storey 1:` and the twins the rules forbid; and it says no more than `upstairs` on a two-storey house. |
+| `upper walls: spruce planks` | no | A two-word twin of `walls:`, like the `patio roof:` turned down after step 18. |
+
+Two smaller choices: the beam is the corners' block, so there is no
+second frame block to name (with no `corners:` line it is the walls'
+block, a plain band); and `upstairs` means every storey above the
+ground, so a third storey needs nothing more.
 

@@ -157,6 +157,12 @@ def _labels(b, view):
         out.append(L(line(b, 'storeys', f'each {x.height} tall, a floor between'),
                      (x.x1 + 0.5, up + 1.5, x.z0) if view == 'front' else (x.x0 + 1.5, up + 2.5, x.z0),
                      side='right' if view == 'front' else 'left'))
+    if x.upstairs and not top:                        # the upper storey's walls and the beam under them
+        up = x.storey_base(1)
+        out.append(L(line(b, 'walls'),
+                     (x.x1 - 2.5, up + 1.5, x.z0) if view == 'iso' else (x.x0 + 1.5, up + 2.5, x.z0),
+                     side='right' if view == 'iso' else 'left'))
+        out.append(L(f'Beam: {nice(x.corners)}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, x.z0), side='left'))
     if b.balcony:
         bal = b.balcony
         bx, by, bz = bal.door
@@ -274,6 +280,9 @@ def section_labels(b):
              side='right'),
            L(f'Wall, cut: {x.height} tall from y = {x.base}', (x.x0 + 0.5, x.base + x.height / 2, 0),
              side='left')]
+    if x.upstairs:
+        out.append(L(f'Wall upstairs, cut: {nice(x.upstairs)}', (x.x0 + 0.5, x.storey_base(1) + 2.5, 0),
+                     side='left'))
     if b.sunk:
         out.append(L(f'Below the ground: {blocks(b.sunk)} of wall, dirt around it',
                      (x.x1 + 0.5, -0.5, 0), side='right'))
