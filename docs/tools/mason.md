@@ -2109,3 +2109,14 @@ Every earlier file still compiles to exactly the same blocks. The plan
 of the floor between storeys now points "Step off the top stair here" at
 the block the top stair faces (for a straight flight up the left wall it
 had pointed to the right of it).
+
+### Refinement after step 42
+
+Reread all forty-four files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a straight flight with no room, or blocking a door: "there is no room for stairs: ..." | the same, then "add 'turning' to bend them round a corner, like 'stairs: oak, turning'", when a turning flight would fit | The way out of the error, in the reader's words. |
+| `stairs: oak, turning, back left` (or `in the back left corner`): "there is no block called ..." | "Mason picks where the stairs go, keeping them clear of the doors: leave out 'back left'" | Says why there is no place to give. |
+| `stairs: spiral, oak`: "there is no block called 'spiral, oak'" | "Mason's stairs are straight, or turn once at a landing: write it like 'stairs: oak, turning'" | The nearest thing Mason has. |

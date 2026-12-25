@@ -10,10 +10,11 @@ landing in the corner, so a tall storey fits on short walls. A flight is
 never in front of a door, a hearth or the cellar's ladder. The floor above
 is open over it.
 """
+import re
 from dataclasses import dataclass, field
 
 from ..palette import STAIRS_FOR
-from .reading import FACING, _err, _flag, _no_stray_not, _stair_block
+from .reading import FACING, MasonError, _err, _flag, _no_stray_not, _phrases, _spot, _stair_block
 
 LADDER_BLOCK = 'ladder'       # the way up between storeys, when there are no stairs
 TURNING = ('turning', 'l-shaped', 'with a landing')   # the mark, and its other names
@@ -37,6 +38,12 @@ def read_stairs(src, n, value):
     'turning' -> Stairs."""
     turning, value = _flag(src, n, value, TURNING)
     _no_stray_not(src, n, value, ['turning'])
+    for p in _phrases(value):
+        if _spot(re.sub(r'^(in|at|along|up) ', '', p)) or re.match(r'(in|at|along|up) the ', p):
+            _err(src, n, f"Mason picks where the stairs go, keeping them clear of the doors: leave out '{p}'")
+        if re.fullmatch(r'(spiral|winding|curved|round|circular)( stairs| staircase)?', p):
+            _err(src, n, f"Mason's stairs are straight, or turn once at a landing: write it like "
+                         f"'stairs: oak, turning'")
     return Stairs(value and _stair_block(src, n, value) or None, bool(turning))
 
 
@@ -113,13 +120,24 @@ def _flight(src, n, box, stairs, inside):
             stairs.way = where
             return cells
     h, up = box.height, box.height // 2
+    turn = '' if stairs.turning or not _flight_fits(box, inside) else \
+        "; add 'turning' to bend them round a corner, like 'stairs: oak, turning'"
     for what, cell in inside:
         if any(blocks(cells, what, cell) for _, cells in runs):
             _err(src, n, f'the stairs would block the {what} in every corner they fit' if stairs.turning else
                  f'the stairs would block the {what}, and no other inside wall is long enough for them: '
-                 f'a storey {h} tall needs {h + 1} blocks along one')
+                 f'a storey {h} tall needs {h + 1} blocks along one' + turn)
     if stairs.turning:
         _err(src, n, f'there is no room for turning stairs: a storey {h} tall needs {up + 1} blocks along one '
                      f'inside wall and {h - up + 1} along the next, the corner in both')
     _err(src, n, f'there is no room for stairs: a storey {h} tall needs {h + 1} blocks '
-                 f'along an inside wall, and the longest is {max(box.width, box.depth) - 2}')
+                 f'along an inside wall, and the longest is {max(box.width, box.depth) - 2}' + turn)
+
+
+def _flight_fits(box, inside):
+    """Whether a turning flight would go where a straight one won't."""
+    try:
+        _flight('', 0, box, Stairs('oak_stairs', True), inside)
+    except MasonError:
+        return False
+    return True

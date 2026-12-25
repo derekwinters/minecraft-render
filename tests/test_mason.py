@@ -2249,6 +2249,27 @@ class Step42TurningStairs(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep42(unittest.TestCase):
+    def test_a_straight_flight_that_wont_fit_points_to_turning(self):
+        for text in ('box: 8 wide, 6 deep, 4 tall\nstoreys: 2\nstairs: oak\ndoors: back, 1 right\n',
+                     'box: 5 wide, 5 deep, 4 tall\nstoreys: 2\nstairs: oak\n'):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn("add 'turning' to bend them round a corner", str(cm.exception))
+        with self.assertRaises(MasonError) as cm:                     # no hint where turning won't fit either
+            compile_text('box: 4 wide, 4 deep, 4 tall\nstoreys: 2\nstairs: oak\n')
+        self.assertNotIn('turning', str(cm.exception))
+
+    def test_a_corner_or_a_spiral(self):
+        two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n'
+        for said, expect in (('oak, turning, back left', "Mason picks where the stairs go"),
+                             ('oak, in the back left corner', "leave out 'in the back left corner'"),
+                             ('spiral, oak', "straight, or turn once at a landing")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(two + f'stairs: {said}\n')
+            self.assertIn(expect, str(cm.exception), said)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
