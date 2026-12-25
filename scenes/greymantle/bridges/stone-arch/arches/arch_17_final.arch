@@ -1,0 +1,16 @@
+# Derek's final 17-wide arch (arch_runs.py, block for block): his runs (8-10 slab,
+# 6-7 / 11-12 block, 4-5 / 13-14 slab, each half a block lower), then upside-down
+# stairs at 3 (67/67.5) and 2 (66/66.5, "Move 2 and 16 up one block"), then the
+# deepslate-brick jamb stair at 1 with its outer half on the springing line (63/63.5).
+# The 2.5-block drop from 2 to 1 is column 1's solid wall, faced with the diorite ring.
+title: Derek's final 17-wide arch
+arch: 17 wide
+ring: diorite
+wall: stone bricks
+keystone: chiseled, above 9
+8-10: slab
+6-7: block, down 1/2
+4-5: slab, down 1/2
+3: stair, down 1/2
+2: stair, down 1
+1: stair, down 3
