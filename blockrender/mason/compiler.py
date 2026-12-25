@@ -39,7 +39,7 @@ from .roof import Roof, build_roof, check_spire
 from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
 from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
-from .tower import Tower, build_tower
+from .tower import Tower, build_tower, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
 from .walls import build_pilasters, check_corners_out, dress_box, weather_walls
 from .windows import Windows, build_windows, open_holes
@@ -102,7 +102,7 @@ def compile_text(text, src='<text>', folder=None):
     lay_out_jetty(box, got, fail)
     check_box_fits(site, box, fail)
     check_wing_size(site, box, wing, fail)
-    place_house(site, box, wing, got.get('at'))
+    place_house(site, box, wing, got.get('at'), got.get('tower'))
     check_jetty_fits(site, box, fail)
     check_corners_out(site, box, wing, fail)
     check_box_on_site(src, line.get('at', line['box']), site, box)
@@ -125,6 +125,9 @@ def compile_text(text, src='<text>', folder=None):
     if ch:
         place_chimney(site, box, wing, ch, places + (door.up if door else []), fail)
 
+    tower = got.get('tower')
+    if tower and tower.outside:
+        lay_out_outside_tower(site, box, tower, wing, ch, door, fail)
     lay_out_arches(box, door, got.get('windows'), got.get('trim'), fail)
     if got.get('roof') and got['roof'].style == 'spire':
         check_spire(box.storey_box(box.storeys - 1), wing, fail)
@@ -143,7 +146,7 @@ def compile_text(text, src='<text>', folder=None):
     if wing:
         open_into_wing(w, box, wing)
     if box.corners_out:                                 # under the roof's eaves, which run over them
-        build_pilasters(w, box)
+        build_pilasters(w, box, tower.place if tower and tower.outside else '')
     cellar_ladder = build_cellar(w, box) if box.cellar else []
     stairs = got.get('stairs')
     check_stairs(box, stairs, fail)
@@ -151,6 +154,9 @@ def compile_text(text, src='<text>', folder=None):
     inside += build_upper_doors(w, box, door, up_spots) if door else []
     if ch:                                              # nothing in front of the fire, nor on an inside stack
         inside += clearance(ch)
+    if tower and tower.outside:                         # nor in the doorway into the tower
+        bx, _, z = tower.doorway
+        inside.append(('tower doorway', (bx + (1 if bx == box.x0 else -1), z)))
     if box.cellar:                                      # nor over the cellar's ladder
         inside.append(('cellar ladder', (box.x1 - 1, box.z1 - 1)))
     ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside)
@@ -164,7 +170,7 @@ def compile_text(text, src='<text>', folder=None):
     dormers = got.get('dormers')
     if windows:                                         # no windows beside a door or a hearth
         build_windows(src, line.get('roof'), w, box, windows, doors, fire, ch, wing, stairs, roof, fail,
-                      dormers.count if dormers else ())
+                      dormers.count if dormers else (), tower.beside(box) if tower else ())
     trim = got.get('trim')
     arched = door.cells if door and door.arched else []   # their lintel: over the arch
     lintels = [(x, y + ((x, y, z) in arched), z) for x, y, z in doors]
@@ -177,9 +183,8 @@ def compile_text(text, src='<text>', folder=None):
             fail('roof', "there is no wing for the shed: add a 'wing:' line")
     if dormers:
         build_dormers(src, line['dormers'], w, box, dormers, roof, windows.block if windows else theme['windows'], ch)
-    tower = got.get('tower')
     if tower:
-        build_tower(src, line['tower'], w, box, tower, roof, windows, wing, ch)
+        build_tower(src, line['tower'], w, box, tower, roof, windows, wing, ch, plinth)
     if patio and patio.roofed:
         build_patio_roof(src, line['patio'], w, box, patio, gap)
     if ch:

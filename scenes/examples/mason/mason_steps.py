@@ -252,6 +252,8 @@ def _labels(b, view):
         tb = b.tower.box
         tx = (tb.x0 + tb.x1 + 1) / 2
         ty = tb.storey_base(x.storeys)
+        if b.tower.outside and not top:               # its own walls from the ground: beside its window
+            tx, ty = tb.x0 + 1.5, tb.base + 1.5
         out.append(L(line(b, 'tower', f'walls to y = {tb.top}'),
                      (tx, b.tower.roof_y + 1, (tb.z0 + tb.z1 + 1) / 2) if top else (tx, ty + 1, tb.z0), side='left'))
         if not top:                                   # from above, its roof is where the tower is
@@ -371,6 +373,16 @@ def upper_door_labels(b, place):
     return [L(line(b, 'door', f'the {place} wall upstairs, y = {dy} and {dy + 1}'), (dx + 0.5, dy + 1, dz + oz), side='left'),
             L(f'Ledge under it: {nice(b.box.upper_floor)}, the floor carried out', (lx + 0.5, ly + 0.5, lz + 0.5),
               side='right')]
+
+
+def tower_plan_labels(b):
+    """Labels for the ground storey's plan: the tower outside and the doorway into it."""
+    tb, (bx, tx, z), x = b.tower.box, b.tower.doorway, b.box
+    side = 'left' if tx < bx else 'right'
+    return [L(line(b, 'tower', f'x = {tb.x0} to {tb.x1}, z = {tb.z0} to {tb.z1}'),
+              ((tb.x0 + tb.x1 + 1) / 2, x.base + 2, (tb.z0 + tb.z1 + 1) / 2), side=side),
+            L(f'Doorway into the tower, on each storey (z = {z})', ((bx + tx + 1) / 2, x.base + 2, z + 0.5),
+              side='right' if side == 'left' else 'left')]
 
 
 def section_labels(b):
@@ -573,7 +585,8 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Lintel over the fire', 'chimney'), ('Up through the roof', 'chimney'), ('Through the floor', 'chimney'), ('Wall over the fire', 'chimney'),
             ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),
-            ('Arch over the doors', 'door'), ('Arch:', 'windows'), ('Ledge under it', 'door'))
+            ('Arch over the doors', 'door'), ('Arch:', 'windows'), ('Ledge under it', 'door'),
+            ('Doorway into the tower', 'tower'))
 
 
 def label_word(b, lb):
@@ -708,6 +721,11 @@ def render_step(path):
             up = on_edges(only_new(b, upper_door_labels(b, place), new, own=True))
             render(w, ortho(place), f'out/mason_{step}_{place}.png', ruler=True, grid=True,
                    title=f'{title}: {place} elevation', labels=up, min_long_side=canvas(up))
+    if b.tower and b.tower.outside:                   # the ground storey cut, from above: the doorway
+        plan = only_new(b, tower_plan_labels(b), new, own=True)   # (the ground storey, cut)
+        render(w, ortho('top'), f'out/mason_{step}_plan.png', ruler=True, grid=True,
+               clip={'y': (b.box.base, b.box.base + 1)}, labels=plan, min_long_side=canvas(plan),
+               title=f'{title}: plan of the ground storey\'s walls, cut through the doors')
     shed = b.roof is not None and b.roof.style == 'shed'
     back_door = b.door is not None and ('back' in b.door.at or 'back' in b.door.up)
     if (b.chimney and b.chimney.back) or shed or b.wing or back_door or b.box.weathered:   # look from behind

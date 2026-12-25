@@ -646,6 +646,21 @@ outputs = [
   { glob = "out/mason_step49_door_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step50-tower-outside"
+title = "Mason step 50: a tower outside the box"
+scene = [{ path = "mason/mason_steps.py", args = ["step50_tower_outside"] }]
+outputs = [
+  { glob = "out/mason_step50_tower_outside_iso.png", caption = "Isometric view: a 5-wide tower against the left wall at the front, from the ground up to a spire" },
+  { glob = "out/mason_step50_tower_outside_plan.png", caption = "Plan of the ground storey's walls: the doorway through both walls into the tower" },
+  { glob = "out/mason_step50_tower_outside_front.png", caption = "Front elevation with rulers: the tower's walls to y = 17, its spire's point at y = 24" },
+  { glob = "out/mason_step50_tower_outside_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step50_tower_outside_back.png", caption = "Back elevation: the goods door upstairs" },
+  { glob = "out/mason_step50_tower_outside_rear.png", caption = "From behind" },
+  { glob = "out/mason_step50_tower_outside_arch.png", caption = "The front wall on its own: the arches" },
+  { glob = "out/mason_step50_tower_outside_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

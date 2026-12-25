@@ -61,7 +61,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
 | `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
-| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing on the left, the corner of the box and wing together. Left out (or `at: middle`), the house is in the middle of the site. |
+| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
@@ -77,7 +77,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far), `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
-| `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. |
+| `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. Left out, the block is the theme's (plain: bricks). |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -584,6 +584,31 @@ stand where a wing's roof would run into it, and a jettied house can't
 have one so far. There is no way up into it yet; it is a lookout seen
 from outside.
 
+### How a tower outside is built
+
+`tower: front left, 5 wide, 3 storeys, outside` stands a 5 x 5 tower
+against the outside of the box's left wall, its front in line with the
+box's front: `front left` names the corner it stands at, and its side
+wall is the one it stands against. It is built from the ground as the
+box is, storey by storey (on a raised box, on a plinth of its own), with
+the box's walls, corners, floors and storey height, its storeys counted
+from the ground, more than the box's. On each of the box's storeys a
+doorway, a block wide and 2 high, goes through both walls in the middle
+of the stretch they share (clear of the box's corner), and the box's
+wall behind the tower gets no windows; the stairs keep clear of the
+block inside the doorway. Its windows follow the windows line on every
+storey, where nothing stands in front of them; on top is a hip roof or,
+with `spire`, a spire of the roof line's block. Its walls must reach the
+box's ridge, so the box's roof runs into its side and the tower's walls
+close off the overhang.
+
+A tower outside is 3 wide or more and no deeper than the box. It can't
+stand on the wing's side, where a chimney stands, or in front of a door
+in that side wall; with corners standing out, the pilaster at its corner
+is left out (the tower stands there). A house with a tower outside is
+centred on the site with the tower, as with a wing. There is no way up
+it yet (issue 154).
+
 ### How a chimney is built
 
 `left` means against the outside of the left wall, in its middle (the
@@ -779,7 +804,7 @@ renders every step to `out/mason_<step>_iso.png`, `_front.png` and
 front) for a raised or sunk box, more than one storey or a cellar, `_rear.png` (from
 behind) for a chimney at the back or weathered walls, and `_side.png` (a cut through the
 door, seen from the left) for a patio, balcony or jetty, `_rear.png` for a back door,
-`_left.png` or `_right.png` (the elevation from that side) for a side door, `_back.png` (or `_left.png`, `_right.png`) for a door upstairs in that wall, and `_inside.png` (the ground
+`_plan.png` (the ground storey's walls from above, cut through the doors) for a tower outside, `_left.png` or `_right.png` (the elevation from that side) for a side door, `_back.png` (or `_left.png`, `_right.png`) for a door upstairs in that wall, and `_inside.png` (the ground
 storey with its front and left walls and the floor above cut away) and
 `_upper.png` (the floor between storeys on its own) for stairs, and
 `_hearth.png` (a slice of the ground storey by the hearth's wall, seen
@@ -2533,3 +2558,32 @@ file needed a change; every file still compiles to exactly the same blocks.
 | `door: back, upstairs` (the issue's wording, `upstairs` a part of its own): "which wall upstairs?" | "'upstairs' goes on the place it marks, like 'door: back upstairs' ..., or 'doors: front and back upstairs'" | Shows where the mark goes, not just that a wall is missing. |
 | `door: back, second floor` (or `on the first storey`): "there is no door of ..." | "a door on the storeys above the ground one is marked 'upstairs', like ..." | Storeys are counted differently from place to place; `upstairs` says it once. |
 | a `loading door:` (or `goods door:`) line: "unknown word" | "a door upstairs goes on the door line, like 'doors: front and back upstairs'" | As `lintel:` points to the trim line. |
+
+### Step 50: a tower outside the box
+
+Added a mark to the tower line, with no new word: `tower: front left, 5
+wide, 3 storeys, outside, spire` on the step 49 house. A 5 x 5 tower
+stands against the left wall at the front (x = 1 to 5, z = 5 to 9), from
+the plinth up to its walls' top at y = 17 and an oak spire's point at
+y = 24, with a doorway through both walls into the house at z = 7 on
+each storey. The house, tower and all, is centred on the site.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `outside` | yes | The issue's word, and what a reader sees; a mark on the line it changes, as `spire` is. |
+| `beside the box`, `outside the house` | same as `outside` | Other ways a reader says it. |
+| `tower: left, at the front, ...` (a wall and an end) | no | The corner words already name both: the corner it stands at, the side wall it stands against. |
+| `in front of the box` (a tower off the front wall) | no, not yet | A second way for a tower to stand; one rule first, and the store's tower stands at the side. |
+| a `stair tower:` line | no | The tower is the part; a way up inside it comes with issue 154. |
+
+| Choice | Why |
+|---|---|
+| against the side wall, its front in line | The issue's placing (the store's stair tower), and the house's front stays one plane. |
+| built from the ground as the box is | One way to build a tower's storeys: the box's own, so its storey heights, floors and corners match the house's. |
+| more storeys than the box, reaching the ridge | The tower's wall closes off the box's roof overhang on that side; a lower tower would need a roof that meets a slope. |
+| a doorway on each of the box's storeys | The simplest way in from the house, in the middle of the shared stretch, kept clear of the box's corner. |
+| no windows in the wall behind it | A window there would open onto the tower's wall. |
+| no pilaster at its corner | The tower stands where it would; the other three corners keep theirs. |
+| centred with the tower | As a wing is: the house is what stands in the middle. |
+
+Every earlier file still compiles to exactly the same blocks.

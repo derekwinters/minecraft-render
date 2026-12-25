@@ -57,12 +57,15 @@ def check_box_fits(site, box, fail):
                     f'({site.width} x {site.depth} blocks)')
 
 
-def place_house(site, box, wing, spot):
+def place_house(site, box, wing, spot, tower=None):
     """Set the box's front-left corner: at `spot` (the house's corner, so a
-    wing on the left comes first), or with the house in the middle."""
+    wing or a tower outside on the left comes first), or with the house in
+    the middle."""
     wide = wing.wide if wing else 0
-    spot = spot or ((site.width - box.width - wide) // 2, (site.depth - box.depth) // 2)
-    box.x0, box.z0 = spot[0] + (wide if wing and not wing.right else 0), spot[1]
+    beside = tower.wide if tower and tower.outside else 0
+    spot = spot or ((site.width - box.width - wide - beside) // 2, (site.depth - box.depth) // 2)
+    left = (wide if wing and not wing.right else 0) + (beside if tower and not tower.right else 0)
+    box.x0, box.z0 = spot[0] + left, spot[1]
 
 
 def check_box_on_site(src, n, site, box):

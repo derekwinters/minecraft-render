@@ -119,11 +119,11 @@ def window_block(src, n, words):
 
 
 # ------------------------------------------------------------------ building
-def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs, roof, fail, dormers=()):
+def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs, roof, fail, dormers=(), beside=()):
     """Check the windows fit the storeys, work out what each storey keeps
     clear of (`doors` and `fire`: (x, y, z) of each door's lower half and
     the hearth's fire), which of the box's wall is hidden behind a lower
-    wing's roof, and where a half storey has no wall, then put the windows
+    wing's roof or a tower outside (`beside`), and where a half storey has no wall, then put the windows
     in (see _windows_in)."""
     if windows.upstairs and box.storeys < 2:
         fail('windows', "there is no upstairs: add 'storeys: 2'")
@@ -143,6 +143,7 @@ def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs
         hidden = {(shared, y, z) for (x, y, z), _ in scratch.items() if x == shared + out}
     if box.upper:                                   # the half storey: its knee wall, and a gable over it
         hidden = set(hidden) | above_the_walls(box, roof, dormers, wing)
+    hidden = set(hidden) | set(beside)
     _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep, hidden)
 
 

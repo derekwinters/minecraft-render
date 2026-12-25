@@ -120,14 +120,17 @@ def check_corners_out(site, box, wing, fail):
 
 
 # ------------------------------------------------------------------ building
-def build_pilasters(w, box):
+def build_pilasters(w, box, skip=''):
     """At each corner a 2 x 2 pilaster of the corners' block: the corner
     post and the three blocks outside it, from the ground (or a sunk box's
-    floor) to the top of the walls, its foot row the foot's block."""
+    floor) to the top of the walls, its foot row the foot's block. None at
+    the `skip` corner ('front left'), where a tower outside stands."""
     y0 = min(box.base, 0)
     yf = max(box.base, 0) if box.foot else None         # the band round the lowest row that shows
     for x, dx in ((box.x0, -1), (box.x1, 1)):
         for z, dz in ((box.z0, -1), (box.z1, 1)):
+            if skip == f"{'front' if dz < 0 else 'back'} {'left' if dx < 0 else 'right'}":
+                continue
             w.fill(min(x, x + dx), y0, min(z, z + dz), max(x, x + dx), box.top, max(z, z + dz), box.corners)
             if yf is not None:
                 w.fill(min(x, x + dx), yf, min(z, z + dz), max(x, x + dx), yf, max(z, z + dz), box.foot)

@@ -7,15 +7,23 @@ are, it gets windows by the windows line, and a small hip roof of the
 roof's block on top (`spire`: a spire of it). It must have more storeys than the box, leave 2
 blocks of the box beside it, and stay clear of a corner chimney, the
 wing's roof and a jetty.
+
+`outside` stands the tower beside the box instead: against that corner's
+side wall, its front (or back) in line with the box's, from the ground
+up, with walls of its own and a doorway into the house on each of the
+box's storeys.
 """
 import dataclasses
 import re
 from dataclasses import dataclass
 
-from .box import Box
-from .geometry import _spread, _storey, _walls
-from .reading import OUT, _err, _flag, _phrases, _sizes, _spot
+from .box import Box, build_shell
+from .geometry import _door_spot, _spread, _storey, _walls
+from .reading import OUT, _err, _flag, _no_stray_not, _phrases, _sizes, _spot
 from .roof import Roof, _roof_on, _spire_on, check_spire
+
+
+OUTSIDE = ('outside', 'outside the box', 'outside the house', 'beside the box', 'beside the house')   # the mark, other names
 
 
 @dataclass
@@ -28,12 +36,26 @@ class Tower:
     box: Box | None = None   # the tower as a box, set when built
     roof_y: int = 0       # y of its roof's top, set when built
     spire: bool = False   # a spire on top, not a hip roof
+    outside: bool = False # beside the box, against its side wall, not in its corner
+    doorway: tuple = ()   # outside: (x of the box's wall, x of the tower's, z) of the doorway between, set when laid out
+
+    right = property(lambda self: 'right' in self.place)
+    back = property(lambda self: 'back' in self.place)
+
+    def beside(self, box):
+        """Outside: the cells of the box's wall the tower stands against (no windows there)."""
+        if not self.outside:
+            return set()
+        x = box.x1 if self.right else box.x0
+        return {(x, y, z) for z in range(self.box.z0, self.box.z1 + 1) for y in range(box.base, box.top + 1)}
 
 
 def read_tower(src, n, value):
     """'front left, 3 wide, 3 storeys' (any order) -> a Tower."""
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', None, 0, []
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
+    outside, value = _flag(src, n, value, OUTSIDE)
+    _no_stray_not(src, n, value, ['spire', 'outside'])
     for p in _phrases(value):
         m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)', p)
         if re.search(r'\b(above|higher|over|tall|high)\b', p) or m and storeys:
@@ -46,39 +68,78 @@ def read_tower(src, n, value):
         _err(src, n, f"which corner? 'front left', 'front right', 'back left' or 'back right', like '{example}'")
     if not storeys:
         _err(src, n, f"how many storeys, counted from the ground? Write it like '{example}'")
-    return Tower(where, _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire))
+    return Tower(where, _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
+                 outside=bool(outside))
 
 
-def build_tower(src, n, w, box, tower, roof, windows, wing, ch):
+def check_tower(box, tower, fail):
+    """What every tower needs: more storeys than the box, and no jetty or half storey."""
+    if tower.storeys <= box.storeys:
+        fail('tower', f'a tower rises above the box: give it more storeys than the box ({box.storeys})')
+    if box.jetty or box.upper:
+        fail('tower', f"a {'jettied house' if box.jetty else 'house with a half storey'} can't have a tower "
+                      f"so far: leave out one or the other")
+
+
+def lay_out_outside_tower(site, box, tower, wing, ch, door, fail):
+    """Where a tower outside the box stands: against its corner's side
+    wall, its front or back in line with the box's; on the site, clear of
+    the wing, a chimney and a side door; and the doorway between, in the
+    middle of the wall they share."""
+    t, side = tower.wide, 'right' if tower.right else 'left'
+    check_tower(box, tower, fail)
+    if not 3 <= t <= box.depth:
+        fail('tower', f'a tower outside is at least 3 wide and no deeper than the box: here 3 to {box.depth}')
+    if wing and wing.right == tower.right:
+        fail('tower', f'the wing is on the {side}: put the tower outside on the {"left" if wing.right else "right"}')
+    tb = tower.box = dataclasses.replace(box, x0=box.x1 + 1 if tower.right else box.x0 - t, width=t, depth=t,
+                                         z0=box.z1 - t + 1 if tower.back else box.z0, storeys=tower.storeys)
+    if tb.x0 < 0 or tb.x1 >= site.width:
+        fail('tower', 'there is no room on the site for the tower beside the box: move the box with at:')
+    if ch and not ch.inside and tb.x0 <= ch.x <= tb.x1 and tb.z0 <= ch.z <= tb.z1:
+        fail('tower', f'the chimney stands where the tower would: put the tower in another corner')
+    dz = door and _door_spot(box, side, door.wide)[1] + door.shift[1]   # a side door's z, moved
+    if door and side in door.places + door.up and tb.z0 - 1 <= dz and dz + door.wide - 1 <= tb.z1 + 1:
+        fail('tower', f'the {side} door would open into the tower: put the door or the tower somewhere else')
+    zs = range(max(tb.z0, box.z0 + 1), min(tb.z1, box.z1 - 1) + 1)
+    z = zs[(len(zs) - 1) // 2]                          # the middle of the shared wall
+    tower.doorway = (box.x1, tb.x0, z) if tower.right else (box.x0, tb.x1, z)
+
+
+def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
     """A tower in a corner of the box: the box's roof cleared over it (and
     the overhang on its outer sides), then its storeys above the box's,
     each built as a storey of the box is, the first standing on a floor at
     the box's eaves; windows in its walls where the box's roof is not in
     front of them; and a hip roof of the box's roof block on top."""
-    right, back, t = 'right' in tower.place, 'back' in tower.place, tower.wide
-    if tower.storeys <= box.storeys:
-        _err(src, n, f'a tower rises above the box: give it more storeys than the box ({box.storeys})')
-    if not 3 <= t <= min(box.width, box.depth) - 2:
-        _err(src, n, f'a tower is at least 3 wide and leaves 2 blocks of the box beside it: here 3 to '
-                     f'{min(box.width, box.depth) - 2}')
-    if box.jetty or box.upper:
-        _err(src, n, f"a {'jettied house' if box.jetty else 'house with a half storey'} can't have a tower "
-                     f"so far: leave out one or the other")
-    if ch and ch.place == tower.place:
-        _err(src, n, f'the chimney is in the {tower.place} corner: put the tower in another corner')
-    tb = tower.box = dataclasses.replace(box, x0=box.x1 - t + 1 if right else box.x0, width=t, depth=t,
-                                         z0=box.z1 - t + 1 if back else box.z0, storeys=tower.storeys)
-    if wing and wing.right == right and wing.box.z0 - 1 <= tb.z1:
-        _err(src, n, f"the wing's roof would run into the tower: put the tower in a front corner on that "
-                     f"side, or make the wing less deep")
-    y = (roof.ridge_y if roof else box.top) + 1
-    w.clear(tb.x0 - (not right), box.top + 1, tb.z0 - (not back), tb.x1 + right, y, tb.z1 + back)
-    for i in range(box.storeys, tower.storeys):
-        _storey(w, tb, i)
+    right, back, t = tower.right, tower.back, tower.wide
+    fail = lambda _, msg: _err(src, n, msg)
+    if tower.outside:                                   # from the ground, beside the box
+        tb = tower.box
+        build_shell(w, tb, plinth)
+        bx, tx, z = tower.doorway
+        for i in range(box.storeys):                    # a doorway through both walls on each storey
+            w.clear(min(bx, tx), box.storey_base(i), z, max(bx, tx), box.storey_base(i) + 1, z)
+    else:
+        check_tower(box, tower, fail)
+        if not 3 <= t <= min(box.width, box.depth) - 2:
+            _err(src, n, f'a tower is at least 3 wide and leaves 2 blocks of the box beside it: here 3 to '
+                         f'{min(box.width, box.depth) - 2}')
+        if ch and ch.place == tower.place:
+            _err(src, n, f'the chimney is in the {tower.place} corner: put the tower in another corner')
+        tb = tower.box = dataclasses.replace(box, x0=box.x1 - t + 1 if right else box.x0, width=t, depth=t,
+                                             z0=box.z1 - t + 1 if back else box.z0, storeys=tower.storeys)
+        if wing and wing.right == right and wing.box.z0 - 1 <= tb.z1:
+            _err(src, n, f"the wing's roof would run into the tower: put the tower in a front corner on that "
+                         f"side, or make the wing less deep")
+        y = (roof.ridge_y if roof else box.top) + 1
+        w.clear(tb.x0 - (not right), box.top + 1, tb.z0 - (not back), tb.x1 + right, y, tb.z1 + back)
+        for i in range(box.storeys, tower.storeys):
+            _storey(w, tb, i)
     if roof and tb.top < roof.ridge_y:
         _err(src, n, f"the tower's top (y = {tb.top}) is under the roof's ridge (y = {roof.ridge_y}): "
                      f"give it more storeys")
-    for s in range(box.storeys, tower.storeys) if windows else ():
+    for s in range(0 if tower.outside else box.storeys, tower.storeys) if windows else ():
         for name, cells, axis in _walls(tb, [], None):
             dx, dz = OUT[name]
             _spread(w, windows, s, name, cells, axis, tb.storey_base(s) + 1, lambda pane, rows:
