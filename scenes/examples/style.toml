@@ -246,3 +246,16 @@ outputs = [
   { glob = "out/mason_step19_side_door_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step19_side_door_section.png", caption = "Cut through the middle, seen from the front" },
 ]
+
+[[render]]
+id = "mason-step20-balcony-on-posts"
+title = "Mason step 20: a balcony on posts"
+scene = [{ path = "mason/mason_steps.py", args = ["step20_balcony_on_posts"] }]
+outputs = [
+  { glob = "out/mason_step20_balcony_on_posts_iso.png", caption = "Isometric view: the upper floor carried out over the grass on two fence posts" },
+  { glob = "out/mason_step20_balcony_on_posts_side.png", caption = "Cut through the door, seen from the left: a post from the ground to the balcony floor" },
+  { glob = "out/mason_step20_balcony_on_posts_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step20_balcony_on_posts_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step20_balcony_on_posts_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step20_balcony_on_posts_rear.png", caption = "Isometric view from behind" },
+]

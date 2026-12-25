@@ -6,7 +6,7 @@
 With no arguments it renders every step*.mason file in this folder. Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
 _section.png for a raised or sunk box or more than one storey, and
-_rear.png for a chimney at the back, a shed roof, a wing or a back door, _side.png for a patio, _inside.png
+_rear.png for a chimney at the back, a shed roof, a wing or a back door, _side.png for a patio or balcony, _inside.png
 and _upper.png for stairs, _left.png or _right.png for a side door). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
@@ -158,10 +158,16 @@ def _labels(b, view):
                      (x.x1 + 0.5, up + 1.5, x.z0) if view == 'front' else (x.x0 + 1.5, up + 2.5, x.z0),
                      side='right' if view == 'front' else 'left'))
     if b.balcony:
-        bx, by, bz = b.balcony.door
-        out.append(L(line(b, 'balcony', f'floor at y = {by - 1}, over the patio'),
-                     (x.x0 + 1.5, by + 1, b.patio.z0 + 0.5) if top else (x.x0 + 1.5, by + 0.5, b.patio.z0 + 0.5),
+        bal = b.balcony
+        bx, by, bz = bal.door
+        out.append(L(line(b, 'balcony', f'floor at y = {by - 1}, ' + ('on posts' if bal.posts else 'over the patio')),
+                     (x.x0 + 1.5, by + 1, bal.z0 + 0.5) if top else (x.x0 + 1.5, by + 0.5, bal.z0 + 0.5),
                      side='left'))
+        if bal.posts and not top:
+            px, pz = bal.posts[-1]
+            low = x.base if b.patio else 0
+            out.append(L(f'Post: {nice(bal.fence)}, {by - 1 - low} high', (px + 0.5, by - 1.5, pz + 0.5),
+                         side='right'))
         if not (top and roof is not None):
             out.append(L('Door onto the balcony', (bx + 0.5, by + 0.5, bz + 0.1) if not top
                          else (bx + 0.5, by + 2, bz + 0.1), side='right'))
@@ -294,14 +300,17 @@ def side_labels(b):
     """Labels for the cut through the door, seen from the left: the patio's profile."""
     x, p, d = b.box, b.patio, b.door
     mx = (x.x0 + x.x1) // 2                           # the cut: the front door is in the middle
-    sx, sy, sz = b.steps[-1] if b.steps else (mx, x.base, p.z0)
-    out = [L(line(b, 'patio', f'at y = {x.base - 1}, level with the floor'),
-             (mx, x.base - 0.5, p.z0 + 0.5), side='right')]
+    sx, sy, sz = b.steps[-1] if b.steps else (mx, x.base, x.z0)
+    out = []
+    if p:
+        out.append(L(line(b, 'patio', f'at y = {x.base - 1}, level with the floor'),
+                     (mx, x.base - 0.5, p.z0 + 0.5), side='right'))
     if d and 'front' in d.at:                         # the floor shows behind it
-        out.append(L(line(b, 'door', 'opens onto the patio'), (mx, x.base + 1, x.z0 + 0.5), side='right'))
+        out.append(L(line(b, 'door', 'opens onto the patio' if p else '2 high'),
+                     (mx, x.base + 1, x.z0 + 0.5), side='right'))
     if b.steps:
-        out.append(L('Step down from the patio', (sx, sy + 0.3, sz + 0.5), side='right'))
-    if p.roofed:
+        out.append(L('Step down from the patio' if p else 'Front step', (sx, sy + 0.3, sz + 0.5), side='right'))
+    if p and p.roofed:
         low, high = p.roof_y
         out.append(L(f'Patio roof: down from y = {high} at the wall to y = {low} at the post',
                      (mx, high + 0.5, x.z0 - 1), side='right'))
@@ -310,8 +319,12 @@ def side_labels(b):
     if b.balcony:
         bx, by, bz = b.balcony.door
         out.append(L(line(b, 'balcony', f'floor at y = {by - 1}, level with the upper floor'),
-                     (bx, by - 0.5, p.z0 + 1.5), side='right'))
+                     (bx, by - 0.5, b.balcony.z0 + 1.5), side='right'))
         out.append(L('Door onto the balcony', (bx, by + 1, bz + 0.5), side='right'))
+        if b.balcony.posts:
+            low = x.base if p else 0
+            out.append(L(f'Post: {by - 1 - low} high, from the {"deck" if p else "ground"} '
+                         'to the balcony floor', (mx, low + 3, b.balcony.z0 + 0.5), side='right'))
     return on_edges(out)
 
 
@@ -369,7 +382,7 @@ def render_step(path):
         render(w, ortho('top'), f'out/mason_{step}_upper.png', ruler=True, grid=True,
                clip={'y': (b.box.storey_base(1) - 1, b.box.storey_base(1) - 1)},
                title=f'{title}: plan of the floor between storeys, cut out on its own', labels=upper_labels(b))
-    if b.patio:                                       # cut through the door, from the left
+    if b.patio or b.balcony:                          # cut through the door, from the left
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
                clip={'x': ((b.box.x0 + b.box.x1) // 2, None)},
                title=f'{title}: cut through the door, seen from the left', labels=side_labels(b))

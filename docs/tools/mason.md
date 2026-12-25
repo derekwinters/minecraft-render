@@ -59,7 +59,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
-| `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more and a `patio:`. Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
+| `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs (or, for `flat`, slabs) for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
@@ -146,6 +146,11 @@ its front edge and down both sides, back to the wall. A door from the
 upper storey, the front door's block, opens onto it in the middle of the
 front wall, right above the front door; the windows keep clear of it as
 they do of the front door. The patio below keeps its full height.
+
+With `on posts` it needs no patio: it reaches 3 blocks out (a patio's
+depth when none is given), and a fence post of the same wood stands
+under each outer corner, from the ground up to the balcony floor. Over
+a patio, `on posts` puts the same two posts on the deck.
 
 ### How the door and windows are placed
 
@@ -645,4 +650,21 @@ It is now one rule for every door: the flight never covers the block
 just inside a door. No step file changes because of it; on a house much
 wider than its storey is tall, a back door no longer moves the flight
 when the flight doesn't reach the middle of the back wall.
+
+### Step 20: a balcony on posts
+
+Added `on posts` to the `balcony:` line, with no new word: `balcony:
+front, oak, on posts` on the step 8 house, which has no patio. The upper
+floor runs out 3 blocks over the grass, with the same fence and door as
+the step 15 balcony, on an oak fence post at each outer corner, from the
+ground to the balcony floor. The balcony over a patio (step 15) builds
+exactly as before.
+
+Three choices, each to keep the line short:
+
+| Choice | Why |
+|---|---|
+| 3 blocks out, with no depth on the line | A patio's default depth, so a balcony on posts matches one over a patio. A depth word would only be needed here, and could disagree with a patio's. |
+| the posts are the balcony's wood, as a fence | The fence round the edge is already that; no second block to name. |
+| `on posts` with a patio puts the posts on the deck | One meaning for the words wherever they appear. Without either, Mason says "a balcony stands over the patio or on posts". |
 

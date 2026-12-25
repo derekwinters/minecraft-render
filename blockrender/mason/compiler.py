@@ -168,11 +168,14 @@ class Patio:
 
 @dataclass
 class Balcony:
-    """The upper storey's floor carried out over the patio, with a fence round
-    its edge and a door onto it."""
+    """The upper storey's floor carried out over the patio (or, on posts,
+    over the ground), with a fence round its edge and a door onto it."""
     block: str
+    on_posts: bool = False   # a post under each outer corner
     fence: str = ''       # set when built
     door: tuple = ()      # (x, y, z) of its door's lower half, set when built
+    z0: int = 0           # its front edge, set when built
+    posts: list = field(default_factory=list)   # (x, z) of each post, set when built
 
 
 @dataclass
@@ -456,9 +459,10 @@ def _patio(src, n, value):
 
 
 def _balcony(src, n, value):
-    """'front, oak' (either order; both may be left out) -> a Balcony."""
+    """'front, oak, on posts' (any order; each may be left out) -> a Balcony."""
+    on_posts, value = _flag(value, ('on posts', 'posts'))
     _, block = _front(src, n, value, 'balcony: front, oak')
-    return Balcony(_block(src, n, block) if block else PATIO_BLOCK)
+    return Balcony(_block(src, n, block) if block else PATIO_BLOCK, on_posts)
 
 
 def _wing(src, n, value):
@@ -760,16 +764,24 @@ def _steps(w, box, x, z, out, count, plinth):
 
 def _balcony_on(src, n, w, box, balcony, patio, door):
     """The floor between the ground and upper storeys, carried out over the
-    whole patio; a fence along its front and sides; a door from the upper
-    storey above the front door."""
+    whole patio (or as far as a patio's default depth, on posts); a fence
+    along its front and sides; a door from the upper storey above the
+    front door."""
     if box.storeys < 2:
         _err(src, n, "a balcony is on the upper storey: add 'storeys: 2'")
-    if not patio:
-        _err(src, n, "a balcony stands over the patio: add 'patio: front'")
-    if patio.roofed:
+    if not patio and not balcony.on_posts:
+        _err(src, n, "a balcony stands over the patio or on posts: add 'patio: front' "
+                     "or write 'balcony: front, on posts'")
+    if patio and patio.roofed:
         _err(src, n, "a roofed patio can't have a balcony over it: leave out 'roofed' or the balcony")
-    y, z0 = box.storey_base(1) - 1, patio.z0
-    balcony.fence = _fence(balcony.block)
+    y, z0 = box.storey_base(1) - 1, patio.z0 if patio else box.z0 - PATIO_DEPTH
+    if z0 < 0:
+        _err(src, n, 'there is no room on the site for the balcony: move the box back with at:')
+    balcony.fence, balcony.z0 = _fence(balcony.block), z0
+    if balcony.on_posts:                                # from the ground (or the deck) up
+        balcony.posts = [(box.x0, z0), (box.x1, z0)]
+        for x, z in balcony.posts:
+            w.fill(x, box.base if patio else 0, z, x, y - 1, z, balcony.fence)
     w.fill(box.x0, y, z0, box.x1, y, box.z0 - 1, balcony.block)
     w.fill(box.x0, y + 1, z0, box.x1, y + 1, z0, balcony.fence)
     for x in (box.x0, box.x1):

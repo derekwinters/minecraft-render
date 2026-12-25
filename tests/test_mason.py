@@ -1079,6 +1079,51 @@ class Step19SideDoor(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class Step20BalconyOnPosts(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step20_balcony_on_posts.mason'))
+
+    def test_the_upper_floor_out_over_the_grass(self):
+        w, bal = self.b.world, self.b.balcony
+        self.assertEqual((bal.on_posts, bal.z0, bal.door), (True, 2, (7, 6, 5)))
+        for x in range(4, 11):
+            for z in range(2, 5):
+                self.assertEqual(w.get(x, 5, z).name, 'oak_planks', (x, z))
+        fence = {(x, z) for (x, z), n in names_at(w, 6).items() if n == 'oak_fence'}
+        self.assertEqual(fence, {(x, 2) for x in range(4, 11)} | {(4, 3), (4, 4), (10, 3), (10, 4)})
+
+    def test_a_post_at_each_outer_corner_from_the_ground(self):
+        w, bal = self.b.world, self.b.balcony
+        self.assertEqual(bal.posts, [(4, 2), (10, 2)])
+        for x, z in bal.posts:
+            self.assertEqual({w.get(x, y, z).name for y in range(0, 5)}, {'oak_fence'})
+        self.assertEqual(w.get(4, -1, 2).name, 'grass_block')
+
+    def test_only_the_balcony_and_posts_change_from_step8(self):
+        eight = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason'))
+        expect = {(x, 5, z) for x in range(4, 11) for z in range(2, 5)}
+        expect |= {(x, 6, z) for x, z in [(x, 2) for x in range(4, 11)] + [(4, 3), (4, 4), (10, 3), (10, 4)]}
+        expect |= {(7, 6, 5), (7, 7, 5)}
+        expect |= {(x, y, 2) for x in (4, 10) for y in range(0, 5)}
+        self.assertEqual(changed(eight.world, self.b.world), expect)
+
+    def test_over_the_patio_unchanged_and_posts_on_the_deck(self):
+        base = BOX + 'raised: 1\nstoreys: 2\npatio: front\n'
+        plain = compile_text(base + 'balcony: oak\n')
+        self.assertEqual(plain.balcony.posts, [])
+        posts = compile_text(base + 'balcony: oak, on posts\n')
+        self.assertEqual(changed(plain.world, posts.world), {(x, y, 2) for x in (4, 10) for y in range(1, 5)})
+
+    def test_errors(self):
+        for text, said in ((BOX + 'storeys: 2\nbalcony: oak\n', "or write 'balcony: front, on posts'"),
+                           (BOX + 'balcony: on posts\n', "add 'storeys: 2'"),
+                           (BOX + 'at: 4 from left, 2 from front\nstoreys: 2\nbalcony: on posts\n',
+                            'no room on the site for the balcony')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
