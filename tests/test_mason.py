@@ -512,6 +512,50 @@ class Step10Stairs(unittest.TestCase):
         self.assertEqual(b.stairs.cells[4], (5, 5, 8))
 
 
+class Step11RoofStyles(unittest.TestCase):
+    def setUp(self):
+        self.three = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+        self.hip = compile_file(os.path.join(STEPS, 'step11_hip_roof.mason'))
+        self.shed = compile_file(os.path.join(STEPS, 'step11b_shed_roof.mason'))
+
+    def test_only_the_roof_changes_from_step3(self):
+        for b in (self.hip, self.shed):
+            for p in changed(self.three.world, b.world):
+                self.assertGreaterEqual(p[1], b.box.top, p)               # nothing below the eaves
+                self.assertFalse(b.box.x0 <= p[0] <= b.box.x1 and b.box.z0 <= p[2] <= b.box.z1
+                                 and p[1] == b.box.top, p)                # the walls' top untouched
+
+    def test_hip_slopes_on_all_four_sides(self):
+        w, r = self.hip.world, self.hip.roof
+        self.assertEqual((r.style, r.ridge_y), ('hip', 6))
+        for p, facing in (((7, 3, 4), '+z'), ((7, 3, 10), '-z'), ((3, 3, 7), '+x'), ((11, 3, 7), '-x'),
+                          ((4, 4, 7), '+x'), ((10, 4, 7), '-x'), ((5, 5, 7), '+x')):
+            blk = w.get(*p)
+            self.assertEqual((blk.name, blk.get('facing')), ('oak_stairs', facing), p)
+        ridge = {p for p, n in names_at(w, 6).items()}
+        self.assertEqual(ridge, {(6, 7), (7, 7), (8, 7)})               # a short slab ridge
+        self.assertEqual(set(names_at(w, 6).values()), {'oak_slab'})
+
+    def test_hip_has_no_gable_ends(self):
+        walls = {p for p, b in self.hip.world.items() if b.name == 'stone_bricks'}
+        self.assertEqual({p for p in walls if p[1] > self.hip.box.top}, set())
+
+    def test_shed_rises_to_the_back(self):
+        w, r, box = self.shed.world, self.shed.roof, self.shed.box
+        self.assertEqual((r.style, r.ridge_y), ('shed', 9))
+        for k, z in enumerate(range(4, 11)):                            # front overhang to back overhang
+            blk = w.get(7, 3 + k, z)
+            self.assertEqual((blk.name, blk.get('facing')), ('oak_stairs', '+z'), z)
+        self.assertEqual(w.get(7, 7, box.z1).name, 'stone_bricks')      # back wall filled up to it
+        self.assertNotIn((7, 8, box.z1 - 1), w)
+        self.assertEqual(w.get(box.x0, 5, 7).name, 'stone_bricks')      # sides filled under the slope
+        self.assertEqual(w.get(box.x0, 6, 7).name, 'oak_stairs')
+
+    def test_square_box_hip_meets_at_a_point(self):
+        b = compile_text('box: 5 wide, 5 deep, 3 tall\nroof: hip\n')
+        self.assertEqual(names_at(b.world, b.roof.ridge_y), {(7, 7): 'oak_slab'})
+
+
 class RefinementAfterStep7(unittest.TestCase):
     def test_site_may_be_left_out(self):
         b = compile_text('box: 7 wide, 5 deep, 4 tall\n')

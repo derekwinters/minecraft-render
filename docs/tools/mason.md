@@ -57,7 +57,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. Only `front` so far, and it may be left out. |
 | `patio` | `patio: front, 3 deep, oak` | Optional. A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every wall, on every storey. Left out, the block is glass panes (`windows: 2 per wall`). |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back). The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -140,6 +140,21 @@ is square). The roof overhangs the walls by one block all round and climbs
 one block for each block inward. When the span is odd, a slab of the same
 block caps the ridge. The triangles at each end are the walls' block.
 
+### How a hip roof is built
+
+Like a gable roof, but the two ends slope too, so there are no
+triangles of wall. Each layer is a ring of stairs one block inside the
+one below. On a long box the top is a short ridge of slabs (or two rows
+of stairs meeting, when the span is even); on a square box with an odd
+span, a single slab.
+
+### How a shed roof is built
+
+One slope across the whole box, rising from the front to the back, one
+block for each block back, with a one-block overhang all round. The side
+walls are filled up to the slope with the walls' block, and the back
+wall up to the roof, so the back is the tall side.
+
 ### How a chimney is built
 
 `back right` means outside the right wall, at its back end: the column
@@ -164,7 +179,8 @@ front) for a raised or sunk box or more than one storey, `_rear.png` (from
 behind) for a chimney at the back, and `_side.png` (a cut through the
 door, seen from the left) for a patio, and `_inside.png` (the ground
 storey with its front and left walls and the floor above cut away) and
-`_upper.png` (the floor between storeys on its own) for stairs. From Python, `blockrender.mason.compile_file(path)` returns
+`_upper.png` (the floor between storeys on its own) for stairs. A shed
+roof also gets `_rear.png`. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
 
 ## Language log
@@ -306,5 +322,15 @@ a third storey stands on floor, not over a hole. There is no line for
 which wall: Mason picks the back, then the left. The outside of the
 house is unchanged; two new views show the inside.
 
-Next steps, one at a time with a refinement after each: a second roof
-style, and an L-shaped house from two boxes.
+### Step 11: hip and shed roofs
+
+Added two roof styles to the step 3 house: `roof: hip, oak` (step 11)
+and `roof: shed, oak` (step 11b). Both are one word on the `roof:` line,
+so they went in one step with two files, one per style. The three styles
+are built by one rule in Mason (rows of stairs climbing one per block,
+the wall filled up under any row that passes over it), so every earlier
+file still builds exactly the same gable roof. A shed rises to the back
+for now; it is as steep as a gable, so on a 5-deep box its back edge is
+6 above the walls.
+
+Next steps: a refinement, then an L-shaped house from two boxes.

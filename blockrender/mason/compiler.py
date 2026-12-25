@@ -34,7 +34,7 @@ GROUND = 'grass_block'    # the site's ground
 EARTH = 'dirt'            # under the ground, as deep as a sunk box needs
 ROOF_BLOCK = 'oak'        # a roof's block when the file names none
 WALL_BLOCK = 'stone_bricks'  # the walls' block when the file has no 'walls:' line
-ROOF_STYLES = ('gable',)
+ROOF_STYLES = ('gable', 'hip', 'shed')
 PLINTH_BLOCK = 'cobblestone'  # what a raised box stands on when the file names none
 DOOR_BLOCK = 'oak_door'       # a door's block when the file names none
 WINDOW_BLOCK = 'glass_pane'   # the windows' block when the file names none
@@ -98,9 +98,9 @@ class Box:
 
 @dataclass
 class Roof:
-    style: str            # 'gable'
+    style: str            # 'gable', 'hip' or 'shed'
     block: str            # a stairs block
-    ridge_y: int = 0      # y of the top roof layer, set when built
+    ridge_y: int = 0      # y of the top roof layer (a shed's back edge), set when built
     ridge_along: str = '' # 'x' or 'z', set when built
 
     @property
@@ -504,7 +504,7 @@ def compile_text(text, src='<text>'):
         _windows_in(src, facts['windows'][0], w, box, windows, door)
     roof = facts['roof'][1] if 'roof' in facts else None
     if roof:
-        _gable(w, box, roof)
+        _roof_on(w, box, roof)
     chimney = facts['chimney'][1] if 'chimney' in facts else None
     if chimney:
         ch = chimney
@@ -605,39 +605,50 @@ def _windows_in(src, n, w, box, windows, door):
                 windows.cells.append((x, y, z))
 
 
-def _gable(w, box, roof):
-    """A gable roof with a one-block overhang all round.
+def _roof_on(w, box, roof):
+    """A roof with a one-block overhang all round, built in rows of stairs
+    that climb one block per block inward. The lowest row hangs beside the
+    top of the wall, so the next row sits on it.
 
-    The ridge runs along the box's longer side (along x when it is square).
-    Each slope is a row of stairs climbing one block per block inward; the
-    lowest row hangs beside the top of the wall, so the next row sits on it.
-    An odd span gets a slab along the ridge. The triangle under each end of
-    the roof is filled with the wall block.
+    gable: two slopes meeting at a ridge along the box's longer side (along
+           x when it is square); an odd span gets a slab along the ridge.
+    hip:   the same, with the two ends sloping too, so all four sides slope.
+    shed:  one slope, rising from the front to the back.
+
+    Wherever a row passes over a wall, the wall is filled up to it with the
+    wall block: the triangles at a gable's ends, a shed's sides and back.
     """
-    along_x = box.width >= box.depth
+    along_x = roof.style == 'shed' or box.width >= box.depth
     roof.ridge_along = 'x' if along_x else 'z'
     # u runs along the ridge, v across it (from the low front side up).
     u0, u1 = (box.x0, box.x1) if along_x else (box.z0, box.z1)
     v0, v1 = (box.z0, box.z1) if along_x else (box.x0, box.x1)
-    up, down = ('+z', '-z') if along_x else ('+x', '-x')
+    up, down, right, left = ('+z', '-z', '+x', '-x') if along_x else ('+x', '-x', '+z', '-z')
+    hip, shed = roof.style == 'hip', roof.style == 'shed'
+
+    def at(u, y, v):
+        return (u, y, v) if along_x else (v, y, u)
 
     def put(u, y, v, name, **props):
-        w.put(*((u, y, v) if along_x else (v, y, u)), name, **props)
+        w.put(*at(u, y, v), name, **props)
+        if (u in (u0, u1) and v0 <= v <= v1) or (v in (v0, v1) and u0 <= u <= u1):
+            for yy in range(box.top + 1, y):            # the wall under it, filled up
+                w.put(*at(u, yy, v), box.walls)
 
-    lo, hi, y = v0 - 1, v1 + 1, box.top
-    while lo <= hi:
-        for u in range(u0 - 1, u1 + 2):
-            if lo == hi:
-                put(u, y, lo, roof.cap)
-            else:
-                put(u, y, lo, roof.block, facing=up)
-                put(u, y, hi, roof.block, facing=down)
-        for v in {lo, hi} & set(range(v0, v1 + 1)):  # gable ends, under this row
-            for yy in range(box.top + 1, y):
-                put(u0, yy, v, box.walls)
-                put(u1, yy, v, box.walls)
+    ulo, uhi, vlo, vhi, y = u0 - 1, u1 + 1, v0 - 1, v1 + 1, box.top
+    while vlo <= vhi and ulo <= uhi:
+        row = [(u, vlo, up) for u in range(ulo, uhi + 1)]
+        if vlo == vhi and not shed:                     # the ridge: a slab
+            row = [(u, vlo, None) for u in range(ulo, uhi + 1)]
+        elif not shed:
+            row += [(u, vhi, down) for u in range(ulo, uhi + 1)]
+        if hip and vlo < vhi:                           # the sloping ends
+            row += [(u, v, f) for u, f in ((ulo, right), (uhi, left)) for v in range(vlo + 1, vhi)]
+        for u, v, facing in row:
+            put(u, y, v, roof.cap) if facing is None else put(u, y, v, roof.block, facing=facing)
         roof.ridge_y = y
-        lo, hi, y = lo + 1, hi - 1, y + 1
+        vlo, vhi, y = vlo + 1, vhi - (not shed), y + 1
+        ulo, uhi = ulo + hip, uhi - hip
 
 
 def compile_file(path):

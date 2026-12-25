@@ -131,3 +131,24 @@ outputs = [
   { glob = "out/mason_step10_stairs_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step10_stairs_rear.png", caption = "Isometric view from behind" },
 ]
+
+[[render]]
+id = "mason-step11-hip-roof"
+title = "Mason step 11: a hip roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step11_hip_roof"] }]
+outputs = [
+  { glob = "out/mason_step11_hip_roof_iso.png", caption = "Isometric view: all four sides slope" },
+  { glob = "out/mason_step11_hip_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step11_hip_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step11b-shed-roof"
+title = "Mason step 11b: a shed roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step11b_shed_roof"] }]
+outputs = [
+  { glob = "out/mason_step11b_shed_roof_iso.png", caption = "Isometric view: one slope, rising to the back" },
+  { glob = "out/mason_step11b_shed_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step11b_shed_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step11b_shed_roof_rear.png", caption = "Isometric view from behind: the back wall filled up to the roof" },
+]

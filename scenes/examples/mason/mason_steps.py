@@ -6,7 +6,7 @@
 With no arguments it renders every step*.mason file in this folder. Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
 _section.png for a raised or sunk box or more than one storey, and
-_rear.png for a chimney at the back, _side.png for a patio, _inside.png
+_rear.png for a chimney at the back or a shed roof, _side.png for a patio, _inside.png
 and _upper.png for stairs). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
@@ -34,9 +34,19 @@ def chunk_guides(site):
 def roof_point(b):
     """The middle of the roof's front (or left) slope, for its label."""
     x, r = b.box, b.roof
+    if r.style == 'shed':                             # halfway up its one slope
+        zm = (x.z0 + x.z1) // 2
+        return ((x.x0 + x.x1 + 1) / 2, x.top + zm - x.z0 + 1.5, zm + 0.5)
     if r.ridge_along == 'x':
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y - 0.5, x.z0 + 0.5)
     return (x.x0 + 0.5, r.ridge_y - 0.5, (x.z0 + x.z1 + 1) / 2)
+
+
+def roof_fact(roof):
+    """What Mason worked out about a roof, for its label."""
+    if roof.style == 'shed':
+        return f'high edge at the back, y = {roof.ridge_y}'
+    return f'ridge at y = {roof.ridge_y}'
 
 
 def nice(block):
@@ -127,22 +137,28 @@ def _labels(b, view):
                      (c.x + 0.5, c.top + (1 if top else 0.5), c.z + (0.5 if top else 0)),
                      side='right'))
     if roof is not None:
-        out.append(L(line(b, 'roof', f'ridge at y = {roof.ridge_y}'),
+        out.append(L(line(b, 'roof', roof_fact(roof)),
                      roof_point(b), side='right' if top else 'left'))
     return out
 
 
 def rear_labels(b):
-    """Labels for the view from behind, on the right: the chimney's side."""
+    """Labels for the view from behind: the chimney's side, or a shed roof's high back."""
     x, c, roof = b.box, b.chimney, b.roof
-    out = [L(line(b, 'chimney', '2 above the ridge'),
-             (c.x + 0.5, c.top + 1, c.z + 0.5), side='right' if c.right else 'left')]
+    out = []
+    if c:
+        out.append(L(line(b, 'chimney', '2 above the ridge'),
+                     (c.x + 0.5, c.top + 1, c.z + 0.5), side='right' if c.right else 'left'))
     if b.windows:
         wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z1][0]
         out.append(L('Back windows', (wx + 0.5, wy + 0.5, wz + 1), side='right'))
+    if roof is not None and roof.style == 'shed':
+        out.append(L(f'Back wall, filled up to the roof (y = {roof.ridge_y - 2})',
+                     ((x.x0 + x.x1 + 1) / 2, x.top + 2.5, x.z1 + 1), side='right'))
     if roof is not None:
-        out.append(L(line(b, 'roof', f'ridge at y = {roof.ridge_y}'),
-                     ((x.x0 + x.x1 + 1) / 2, roof.ridge_y - 0.5, x.z1 + 0.5), side='left'))
+        out.append(L(line(b, 'roof', roof_fact(roof)),
+                     ((x.x0 + x.x1 + 1) / 2, roof.ridge_y + (0.5 if roof.style == 'shed' else -0.5),
+                      x.z1 + (1.5 if roof.style == 'shed' else 0.5)), side='left'))
     return out
 
 
@@ -248,8 +264,9 @@ def render_step(path):
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
                clip={'x': (b.door.x if b.door else (b.box.x0 + b.box.x1) // 2, None)},
                title=f'{title}: cut through the door, seen from the left', labels=side_labels(b))
-    if b.chimney and b.chimney.back:                  # hidden from the front-left: look from behind
-        render(w, iso('back-right' if b.chimney.right else 'back-left'), f'out/mason_{step}_rear.png',
+    shed = b.roof is not None and b.roof.style == 'shed'
+    if (b.chimney and b.chimney.back) or shed:        # hidden from the front-left: look from behind
+        render(w, iso('back-right' if not b.chimney or b.chimney.right else 'back-left'), f'out/mason_{step}_rear.png',
                style=Style(ao=0.3), title=f'{title}: from behind', labels=rear_labels(b))
 
 
