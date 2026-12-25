@@ -1404,6 +1404,55 @@ class RefinementAfterStep25(unittest.TestCase):
         self.assertEqual(b.world.get(4, -1, 5).name, 'stone_bricks')  # below the grass
 
 
+class Step26SideChimney(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step26_side_chimney.mason'))
+
+    def test_a_stone_chimney_in_the_middle_of_the_left_wall(self):
+        c, w = self.b.chimney, self.b.world
+        self.assertEqual((c.wall, c.x, c.z, c.top), ('left', 3, 7, 14))   # 2 above the ridge at y = 12
+        self.assertEqual({w.get(3, y, 7).name for y in range(15)}, {'stone_bricks'})
+
+    def test_a_fire_in_the_wall_at_floor_level(self):
+        w = self.b.world
+        self.assertEqual(self.b.chimney.fire, (4, 1, 7))
+        self.assertEqual(w.get(4, 1, 7).name, 'campfire')
+        self.assertEqual(w.get(4, 2, 7).name, 'stone_bricks')        # the wall over it
+        self.assertNotIn((5, 1, 7), w)                               # nothing in front of it
+
+    def test_windows_keep_clear_of_the_hearth(self):
+        left = [p for p in self.b.windows.cells if p[0] == 4]
+        self.assertEqual(left, [(4, 7, 5)])                          # only upstairs, by the jettied front
+
+    def test_only_the_chimney_and_its_windows_change_from_step25(self):
+        base = compile_file(os.path.join(STEPS, 'step25_base_course.mason'))
+        diff = changed(base.world, self.b.world)
+        self.assertEqual({p for p in diff if p[0] == 11}, {(11, y, 9) for y in range(15)})   # the old one
+        self.assertEqual({p for p in diff if p[0] == 3}, {(3, y, 7) for y in range(15)})     # the new one
+        self.assertEqual({p for p in diff if p[0] == 4},
+                         {(4, 1, 7), (4, 2, 6), (4, 2, 8), (4, 7, 5), (4, 7, 6), (4, 7, 8)})
+
+    def test_back_wall_and_stairs_keep_clear(self):
+        b = compile_text('box: 7 wide, 7 deep, 4 tall\nstoreys: 2\nstairs: oak\nchimney: back, with a hearth\n')
+        self.assertEqual(b.chimney.fire, (7, 0, 10))
+        self.assertEqual(b.stairs.along, 'left')                      # the hearth pushes them off the back wall
+        with self.assertRaises(MasonError) as cm:                     # and on a 5-deep box, there's nowhere else
+            compile_text(BOX + 'storeys: 2\nstairs: oak\nchimney: back, with a hearth\n')
+        self.assertIn('the stairs would block the hearth', str(cm.exception))
+        b = compile_text(BOX + 'chimney: right wall, bricks, with a fireplace\n')
+        self.assertEqual((b.chimney.x, b.world.get(10, 0, 7).name), (11, 'campfire'))
+        self.assertFalse(compile_text(BOX + 'chimney: left, bricks\n').chimney.fire)   # no hearth asked
+
+    def test_errors(self):
+        for text, said in (('chimney: back right, with a hearth\n', 'a hearth is in the middle of a wall'),
+                           ('door: front and left\nchimney: left\n', 'the left wall has a door'),
+                           ('wing: left, 3 wide, 3 deep\nchimney: left\n', 'inside the wing'),
+                           ('storeys: 2\njetty: front\nchimney: front\n', "can't have a chimney")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn(said, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -1458,7 +1507,7 @@ class Errors(unittest.TestCase):
 
 
     def test_chimney_needs_a_corner(self):
-        self.check(BOX + 'chimney: bricks\n', 'house.mason:4:', 'which corner')
+        self.check(BOX + 'chimney: bricks\n', 'house.mason:4:', 'where? Write a wall')
 
     def test_chimney_off_the_site(self):
         self.check(BOX + 'at: 0 from left, 3 from front\nchimney: back left\n', 'house.mason:5:',

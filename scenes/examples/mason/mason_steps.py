@@ -318,6 +318,10 @@ def section_labels(b):
     if pl is not None:
         out.append(L(f'Plinth: {nice(pl.block)}, {blocks(pl.height)} above the ground',
                      (x.x1 + 0.5, x.base - 0.5, 0), side='right'))
+    c = b.chimney
+    if c and c.fire and c.z == (x.z0 + x.z1) // 2:    # the cut goes through it
+        fx, fy, fz = c.fire
+        out.append(L(line(b, 'chimney', 'fire in the wall'), (fx + 0.5, fy + 0.5, fz), side='right'))
     return on_edges(out)
 
 
@@ -373,6 +377,22 @@ def inside_labels(b):
               side='right')]
 
 
+def hearth_labels(b):
+    """Labels for the ground storey seen from inside, looking at the hearth."""
+    x, c = b.box, b.chimney
+    fx, fy, fz = c.fire
+    face = (fx + (c.x < fx), fy + 0.5, fz + 0.5) if c.wall in ('left', 'right') else (fx + 0.5, fy + 0.5, fz)
+    out = [L(line(b, 'chimney'), face, side='left'),
+           L(f'Hearth: {nice(b.world.get(*c.fire).name)} in the wall, y = {fy}', face, side='right'),
+           L('Wall over the fire', (face[0], fy + 1.5, face[2]), side='right')]
+    if b.windows:
+        side = [p for p in b.windows.cells if p[1] == x.base + 1 and (p[0] == fx if c.wall in ('left', 'right')
+                                                                       else p[2] == fz)]
+        out.append(L(line(b, 'windows', 'none beside the hearth' if not side else 'clear of the hearth'),
+                     (face[0], x.base + 1.5, x.z1 - 0.5 if c.wall in ('left', 'right') else face[2]), side='left'))
+    return out
+
+
 def upper_labels(b):
     """Labels for the plan of the floor between storeys: the opening over the stairs."""
     x, st = b.box, b.stairs
@@ -422,6 +442,16 @@ def render_step(path):
         render(w, ortho('top'), f'out/mason_{step}_upper.png', ruler=True, grid=True,
                clip={'y': (b.box.storey_base(1) - 1, b.box.storey_base(1) - 1)},
                title=f'{title}: plan of the floor between storeys, cut out on its own', labels=upper_labels(b))
+    c = b.chimney
+    if c and c.fire:                                  # the hearth, from inside: the walls in front cut away
+        x = b.box
+        clip = {'y': (x.base - 1, x.storey_base(1) - 2), 'z': (x.z0 + 1, x.z1 + 1),   # the room, and the
+                'x': (x.x0 - 1, x.x1 + 1)}                                           # chimney behind it
+        if c.wall in ('left', 'right'):
+            clip['x'] = (x.x0 - 1, x.x0 + 2) if c.wall == 'left' else (x.x1 - 2, x.x1 + 1)   # a slice by the wall
+        render(w, iso('front-right' if c.wall == 'left' else 'front-left'), f'out/mason_{step}_hearth.png',
+               style=Style(ao=0.3), clip=clip, labels=hearth_labels(b),
+               title=f'{title}: the hearth from inside, a slice by its wall')
     if b.patio or b.balcony or b.box.jetty:           # cut through the door, from the left
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
                clip={'x': ((b.box.x0 + b.box.x1) // 2, None)},

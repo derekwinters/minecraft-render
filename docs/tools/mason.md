@@ -67,7 +67,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is oak. |
-| `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
+| `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. Left out, the block is bricks. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -300,11 +300,24 @@ chimney cannot go on the wing's side.
 
 ### How a chimney is built
 
-`back right` means outside the right wall, at its back end: the column
-touches the corner post from the side. It stands on the grass (beside a
+`left` means against the outside of the left wall, in its middle (the
+same block a side door would take; left of the middle when the wall's
+length is even). `back right` means outside the right wall, at its back
+end: the column touches the corner post from the side. It stands on the grass (beside a
 raised box's plinth, not on it) and rises to 2 blocks above the ridge, or
 2 above the walls when there is no roof, replacing the roof's overhang
 where it passes through.
+
+### How a hearth is built
+
+`with a hearth` takes out the wall block at floor level in front of the
+chimney and puts a campfire there: a fire in the wall, the chimney right
+behind it, the wall going on above it. The windows in that wall keep
+clear of the hearth and the block either side, as they do of a door, on
+every storey; on a 5-deep box that leaves the ground storey's side wall
+blank. Stairs never cover the block in front of the fire; if they have
+nowhere else to go, Mason says so. A door and a chimney can't share a
+wall's middle, and a hearth needs a chimney in the middle of a wall.
 
 ## Seeing a file
 
@@ -323,7 +336,9 @@ behind) for a chimney at the back, and `_side.png` (a cut through the
 door, seen from the left) for a patio, balcony or jetty, `_rear.png` for a back door,
 `_left.png` or `_right.png` (the elevation from that side) for a side door, and `_inside.png` (the ground
 storey with its front and left walls and the floor above cut away) and
-`_upper.png` (the floor between storeys on its own) for stairs. A shed
+`_upper.png` (the floor between storeys on its own) for stairs, and
+`_hearth.png` (a slice of the ground storey by the hearth's wall, seen
+from inside) for a hearth. A shed
 roof or a wing also gets `_rear.png`; with a wing on the right the iso
 view is from the front right. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
@@ -895,4 +910,23 @@ needed a change; every file still compiles to exactly the same blocks.
 | `at the foot` only | also `at the bottom` and `at the base` | Plain synonyms on a phone. |
 | `cobblestone foot` (no `at the`)? | not added | `at the foot` reads as a place, like `upstairs`; `cobblestone foot` would look like a block name. |
 | the long walls line shrank the house in the picture | the iso and front views widen with their label columns | Not a language change: the pictures keep the house a readable size. |
+
+### Step 26: a side chimney with a hearth
+
+Added walls as chimney places and `with a hearth`, with no new word:
+`chimney: left, stone bricks, with a hearth` on the step 25 house. The
+brick chimney at the back corner is gone (`chimney:` is said once); a
+stone one stands in the middle of the left wall, through the gable's
+overhang, with a campfire in the wall in front of it. Stone, not bricks,
+because greymantle's chimneys are stone.
+
+| Choice | Why |
+|---|---|
+| `chimney: left` for the middle of a wall, `chimney: back right` for a corner | A door already says `left` for the middle of the left wall; a chimney now reads the same way. Corners keep their two words, so every earlier file builds as before. |
+| `with a hearth` on the chimney line, not `hearth: left` | A hearth is the bottom of a chimney; a word of its own would be a second line about one thing, and could disagree with the chimney's place. `with a fireplace` also works. |
+| the chimney against the outside of the wall, the fire in the wall | The simplest build that reads as a fireplace: one block of wall becomes the fire, with stone behind it and above it. A chimney breast inside the room (greymantle's tavern) would take floor space and need a rule for what it pushes aside. |
+| a campfire for the fire | One block, already drawn with a small flame and a soft glow. Netherrack and fire would be two blocks and a brighter glow. |
+| windows and stairs keep clear as for a door | The same rule as a door ("clear of it and the block either side"; stairs never in front of it), so there is nothing new to learn. |
+| a hearth only with a chimney in the middle of a wall | At a corner the wall block in front of the chimney is the corner post. Mason says "a hearth is in the middle of a wall". |
+| a front chimney with a jetty, a door in the chimney's wall: errors | The jetty would run into it; the door and chimney want the same block. |
 

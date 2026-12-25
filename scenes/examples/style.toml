@@ -323,3 +323,16 @@ outputs = [
   { glob = "out/mason_step25_base_course_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step25_base_course_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step26-side-chimney"
+title = "Mason step 26: a side chimney with a hearth"
+scene = [{ path = "mason/mason_steps.py", args = ["step26_side_chimney"] }]
+outputs = [
+  { glob = "out/mason_step26_side_chimney_iso.png", caption = "Isometric view: a stone chimney in the middle of the left wall, through the gable's overhang" },
+  { glob = "out/mason_step26_side_chimney_hearth.png", caption = "The hearth from inside: a campfire in the wall at floor level, the chimney behind it" },
+  { glob = "out/mason_step26_side_chimney_section.png", caption = "Cut through the middle, seen from the front: the fire in the wall and the chimney outside it" },
+  { glob = "out/mason_step26_side_chimney_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step26_side_chimney_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step26_side_chimney_top.png", caption = "Plan from above, chunk edges dashed" },
+]

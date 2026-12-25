@@ -36,6 +36,7 @@ PATIO_BLOCK = 'oak_planks'    # a patio's or balcony's
 WINDOW_BLOCK = 'glass_pane'
 ROOF_BLOCK = 'oak'
 CHIMNEY_BLOCK = 'bricks'
+HEARTH_BLOCK = 'campfire'     # the fire in a hearth
 LADDER_BLOCK = 'ladder'       # the way up between storeys, when there are no stairs
 PATIO_DEPTH = 3               # a patio's depth (and a balcony's on posts) when the file gives none
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat')
@@ -188,10 +189,14 @@ class Roof:
 
 @dataclass
 class Chimney:
-    """A one-block column outside a side wall, at one corner."""
-    back: bool            # at the back corner (else the front)
+    """A one-block column outside the box: beside a side wall at one corner,
+    or against the middle of a wall, with a hearth in the wall if asked."""
+    back: bool            # at the back corner, or the back wall (else the front)
     right: bool           # outside the right wall (else the left)
     block: str
+    wall: str = ''        # 'front', 'back', 'left' or 'right': the middle of that wall; '' means a corner
+    hearth: bool = False  # a fire in the wall at floor level, the chimney behind it
+    fire: tuple = ()      # (x, y, z) of the fire, set when built
     x: int = 0            # the column, set when built
     z: int = 0
     top: int = 0          # y of its top block
@@ -527,17 +532,24 @@ def _roof(src, n, value):
 
 
 def _chimney(src, n, value):
-    """'back right, bricks' (either order; the block may be left out) -> a Chimney."""
-    def corner(p):
+    """'back right, bricks' or 'left, stone bricks, with a hearth' (any
+    order; the block may be left out) -> a Chimney."""
+    def spot(p):
+        if _place(p, OUT) in OUT:                       # the middle of a wall
+            wall = _place(p, OUT)
+            return wall == 'back', wall == 'right', wall
         words = set(p.replace('-', ' ').split()) - {'the', 'corner'}
-        if len(words) == 2 and words <= {'front', 'back', 'left', 'right'} and \
-                len(words & {'front', 'back'}) == 1:
-            return 'back' in words, 'right' in words
+        if len(words) == 2 and words <= set(OUT) and len(words & {'front', 'back'}) == 1:
+            return 'back' in words, 'right' in words, ''
         return None
-    spot, block = _parts(src, n, value, corner, 'chimney: back right, bricks')
-    if spot is None:
-        _err(src, n, "which corner? Write 'front left', 'front right', 'back left' or 'back right'")
-    return Chimney(*spot, _block(src, n, block, CHIMNEY_BLOCK))
+    hearth, value = _flag(value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
+    where, block = _parts(src, n, value, spot, 'chimney: left, stone bricks, with a hearth')
+    if where is None:
+        _err(src, n, "where? Write a wall ('left', 'right', 'back') or a corner ('back right')")
+    if hearth and not where[2]:
+        _err(src, n, "a hearth is in the middle of a wall: write it like 'chimney: left, with a hearth'")
+    back, right, wall = where
+    return Chimney(back, right, _block(src, n, block, CHIMNEY_BLOCK), wall, hearth)
 
 
 WORDS = {                 # in the order a file is read: ground up
@@ -623,7 +635,8 @@ def compile_text(text, src='<text>'):
     box.jetty, box.jetty_sides = got.get('jetty', (0, False))
     if box.jetty and box.storeys < 2:
         fail('jetty', "a jetty is the upper storey sticking out: add 'storeys: 2'")
-    clash = {'wing': True, 'balcony': True, 'chimney': box.jetty_sides,
+    ch = got.get('chimney')
+    clash = {'wing': True, 'balcony': True, 'chimney': box.jetty_sides or ch and ch.wall == 'front',
              'patio': 'patio' in got and got['patio'].roofed}   # parts that meet the jettied wall
     for word in WORDS:
         if box.jetty and word in got and clash.get(word):
@@ -681,6 +694,22 @@ def compile_text(text, src='<text>'):
         _, x, z, (dx, dz) = spots[place]
         if place != 'front' and not (0 <= x + dx * rise < site.width and 0 <= z + dz * rise < site.depth):
             fail('door', f'there is no room on the site for the {place} step: move the box with at:')
+    if ch:                                              # outside its wall's middle, or beside a corner
+        side = ch.wall or ('right' if ch.right else 'left')
+        if wing and side in ('left', 'right') and ch.right == wing.right:
+            fail('chimney', f"the chimney would be inside the wing: put it on the "
+                            f"{'left' if wing.right else 'right'}")
+        if ch.wall in places:
+            fail('chimney', f"the {ch.wall} wall has a door in its middle: put the chimney on another wall")
+        if ch.wall:
+            x, z, (dx, dz) = _door_spot(box, ch.wall)
+            ch.x, ch.z = x + dx, z + dz
+        else:
+            ch.x, ch.z = box.x1 + 1 if ch.right else box.x0 - 1, box.z1 if ch.back else box.z0
+        if not (0 <= ch.x < site.width and 0 <= ch.z < site.depth):
+            fail('chimney', 'there is no room on the site beside the box for the chimney: move the box with at:')
+        if ch.hearth:                                   # in the wall, at floor level
+            ch.fire = (x, box.base, z)
 
     # The blocks, from the ground up.
     w = World()
@@ -714,14 +743,18 @@ def compile_text(text, src='<text>'):
         if place != 'front':                            # its own step, when raised or sunk
             steps[:0] = _steps(w, b, x, z, out, rise, plinth)
         if b is box:
-            inside.append((place, (x - out[0], z - out[1])))
+            inside.append((f'{place} door', (x - out[0], z - out[1])))
+    if ch and ch.hearth:                                # nothing in front of the fire
+        inside.append(('hearth', (2 * ch.fire[0] - ch.x, 2 * ch.fire[2] - ch.z)))
     ladder = _upper_floors(src, line.get('stairs', 0), w, box, stairs, inside)
     balcony = got.get('balcony')
     if balcony:
         _balcony_on(src, line['balcony'], w, box, balcony, patio, door)
     windows = got.get('windows')
     if windows:
-        _windows_in(w, box, windows, door, wing, stairs, balcony)
+        keep = [(x, z) for x, _, z in (door.cells if door else []) + ([balcony.door] if balcony else [])
+                + ([ch.fire] if ch and ch.hearth else [])]   # doors and a hearth: no windows beside them
+        _windows_in(w, box, windows, keep, wing, stairs)
     roof = got.get('roof')
     if roof:
         _roof_on(w, box.storey_box(box.storeys - 1), roof)
@@ -730,16 +763,11 @@ def compile_text(text, src='<text>'):
                      keep_out=(lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0))
     if patio and patio.roofed:
         _patio_roof(src, line['patio'], w, box, patio)
-    ch = got.get('chimney')
     if ch:
-        ch.x, ch.z = box.x1 + 1 if ch.right else box.x0 - 1, box.z1 if ch.back else box.z0
         ch.top = (roof.ridge_y if roof else box.top) + 2
-        if wing and ch.right == wing.right:
-            fail('chimney', f"the chimney would be inside the wing: put it on the "
-                            f"{'left' if wing.right else 'right'}")
-        if not 0 <= ch.x < site.width:
-            fail('chimney', 'there is no room on the site beside the box for the chimney: move the box with at:')
         w.fill(ch.x, 0, ch.z, ch.x, ch.top, ch.z, ch.block)
+        if ch.hearth:
+            w.put(*ch.fire, HEARTH_BLOCK)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
@@ -859,7 +887,7 @@ def _flight(src, n, box, stairs, inside):
             return run
     for place, cell in inside:
         if any(cell in run for run in runs.values()):
-            _err(src, n, f'the stairs would block the {place} door, and no other inside wall is long '
+            _err(src, n, f'the stairs would block the {place}, and no other inside wall is long '
                          f'enough for them: a storey {box.height} tall needs {need} blocks along one')
     _err(src, n, f'there is no room for stairs: a storey {box.height} tall needs {need} blocks '
                  f'along an inside wall, and the longest is {max(box.width, box.depth) - 2}')
@@ -924,18 +952,18 @@ def _balcony_on(src, n, w, box, balcony, patio, door):
     w.door(*balcony.door, door.block if door else DOOR_BLOCK, facing='-z')
 
 
-def _windows_in(w, box, windows, door, wing, stairs, balcony):
+def _windows_in(w, box, windows, keep, wing, stairs):
     """The same number of windows in each outside wall of the box and its
     wing, one block up from the floor (level with the top of the door),
     spread evenly; a wall too short for that many gets as many as fit. The
-    corners, each door and the blocks either side of it are left as wall,
-    and so is a window that would open onto a stair just inside it. Each
-    storey gets the same windows, one above the other."""
-    doors = [(x, z) for x, _, z in list(door.at.values() if door else []) + ([balcony.door] if balcony else [])]
+    corners, each of `keep` (a door or hearth, (x, z)) and the blocks either
+    side of it are left as wall, and so is a window that would open onto a
+    stair just inside it. Each storey gets the same windows, one above the
+    other."""
     shut = ('right' if wing.right else 'left') if wing else None
-    walls = [_walls(box.storey_box(s), doors, shut) for s in range(box.storeys)]   # [storey][wall]
+    walls = [_walls(box.storey_box(s), keep, shut) for s in range(box.storeys)]   # [storey][wall]
     if wing:
-        walls = [ws + _walls(wing.box, doors, 'left' if wing.right else 'right') for ws in walls]
+        walls = [ws + _walls(wing.box, keep, 'left' if wing.right else 'right') for ws in walls]
     on_stairs = set(stairs.cells) if stairs else set()
     for wall in range(len(walls[0])):
         for s in range(box.storeys):
