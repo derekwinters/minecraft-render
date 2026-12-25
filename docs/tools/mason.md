@@ -14,6 +14,8 @@ box: 7 wide, 5 deep, 4 tall
 raised: 1 block on cobblestone
 walls: stone bricks
 corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
 roof: gable, oak
 ```
 
@@ -42,6 +44,8 @@ The smallest file is the first two lines: a stone brick box on grass.
 | `walls` | `walls: stone bricks` | Optional. The block the walls are made of; stone bricks if left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The floor's block; the walls' block if left out. |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. Only `front` so far, and it may be left out. |
+| `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every wall. Left out, the block is glass panes (`windows: 2 per wall`). |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 
 `site` and `box` are needed; the rest are optional. `block` or `blocks`
@@ -50,7 +54,7 @@ after a number may be left out (`raised: 1` is the same).
 ### How the box is built
 
 The floor is level with the ground, and the walls stand on it. The box is
-hollow, with no door yet.
+hollow.
 
 ### How a raised box is built
 
@@ -67,7 +71,20 @@ The site gets dirt under its grass, down to the box's floor. The floor is
 that many blocks below the grass, the walls start on it (so the lowest
 wall blocks stand where the grass was), and the inside is dug out. `4
 tall` still counts from the floor, so less of the wall shows above the
-ground. There is no way down into it yet.
+ground. With a door, a stair of the walls' block is cut into the ground
+in front of it, one per block sunk, down to the floor.
+
+### How the door and windows are placed
+
+The door stands on the floor in the middle of the front wall (left of
+the middle when the wall's length is even), two blocks high. On a raised
+box it opens onto the top of the front step.
+
+Windows are one block, one block up from the floor, so their tops line up
+with the top of the door. Each wall is shared out into equal stretches,
+one per window, and a window goes in the middle of each. The corners are
+never windows, and in the front wall neither are the door and the block
+either side of it. If a wall has no room for that many, Mason says so.
 
 ### How a gable roof is built
 
@@ -151,5 +168,13 @@ were updated to match (steps 1 to 3 needed no change).
 | `walls:` needed | optional, stone bricks if left out | The smallest file is now two lines (`site:` and `box:`). |
 | words listed in the order they were added | listed ground up | Error messages and this page list words in the order a file reads. |
 
-Next steps: a door and windows (step 6), then a chimney (step 7), then
-second levels and patios, one at a time, with a refinement after each.
+### Step 6: a door and windows
+
+Added `door: front, oak` and `windows: 2 per wall, glass panes`. The door
+meets the raised box's front step; a sunk box gets a stair down to its
+door. The proposal said `2 per side`; `per wall` says plainly that every
+wall gets them, the front and back too, not only the left and right sides.
+The front step's label no longer says "no door yet".
+
+Next steps: a chimney (step 7), then a refinement, then a second storey
+and a patio, one at a time, with a refinement after each.

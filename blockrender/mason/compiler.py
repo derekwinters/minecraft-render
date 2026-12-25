@@ -17,7 +17,7 @@ ground and its walls start at y = 0, unless it is raised or sunk.
 import difflib
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ..palette import PALETTE, STAIRS_FOR
 from ..world import World
@@ -29,6 +29,9 @@ ROOF_BLOCK = 'oak'        # a roof's block when the file names none
 WALL_BLOCK = 'stone_bricks'  # the walls' block when the file has no 'walls:' line
 ROOF_STYLES = ('gable',)
 PLINTH_BLOCK = 'cobblestone'  # what a raised box stands on when the file names none
+DOOR_BLOCK = 'oak_door'       # a door's block when the file names none
+WINDOW_BLOCK = 'glass_pane'   # the windows' block when the file names none
+DOOR_WALLS = ('front',)       # walls a door can go in, so far
 
 
 class MasonError(Exception):
@@ -98,6 +101,23 @@ class Plinth:
 
 
 @dataclass
+class Door:
+    """A two-high door in the middle of the front wall."""
+    block: str            # a door block
+    x: int = 0            # where its lower half is, set when built
+    y: int = 0
+    z: int = 0
+
+
+@dataclass
+class Windows:
+    """The same number of one-block windows in every wall."""
+    per_wall: int
+    block: str
+    cells: list = field(default_factory=list)   # (x, y, z) of each window, set when built
+
+
+@dataclass
 class Build:
     """What a Mason file compiled to: the parts, and their blocks."""
     name: str
@@ -107,6 +127,8 @@ class Build:
     roof: Roof | None = None
     plinth: Plinth | None = None
     sunk: int = 0         # blocks the floor is below the ground
+    door: Door | None = None
+    windows: Windows | None = None
 
 
 # ------------------------------------------------------------------ reading
@@ -226,6 +248,44 @@ def _roof(src, n, value):
     return Roof(style, _stairs(src, n, block or ROOF_BLOCK))
 
 
+def _door(src, n, value):
+    """'front, oak' (either order; both may be left out) -> a Door."""
+    doors = [k[:-5] for k, m in PALETTE.items() if m.shape == 'door' and k.endswith('_door')]
+    block = None
+    for p in _phrases(value):
+        name = '_'.join(p.split())
+        if p in DOOR_WALLS:
+            continue
+        if p in ('back', 'left', 'right'):
+            _err(src, n, "a door can only go in the front wall so far: write 'door: front'")
+        if block is not None:
+            _err(src, n, f"'{p}' is extra: a door is a wall and a block, like 'door: front, oak'")
+        for guess in (name, name + '_door'):
+            if guess in PALETTE and PALETTE[guess].shape == 'door':
+                block = guess
+                break
+        else:
+            hint = _hint(name.removesuffix('_door'), doors).replace('_', ' ')
+            _err(src, n, f"there is no door of '{p}'.{hint} Doors: {', '.join(doors).replace('_', ' ')}")
+    return Door(block or DOOR_BLOCK)
+
+
+def _windows(src, n, value):
+    """'2 per wall, glass panes' (either order; the block may be left out) -> Windows."""
+    count, block = None, None
+    for p in _phrases(value):
+        m = re.fullmatch(r'(\d+)\s+(?:per|in each|each)\s+wall', p)
+        if m and count is None:
+            count = int(m[1])
+        elif not m and block is None:
+            block = _block(src, n, p)
+        else:
+            _err(src, n, f"'{p}' is extra: write how many and what of, like 'windows: 2 per wall, glass panes'")
+    if not count:
+        _err(src, n, "how many? Write it like 'windows: 2 per wall'")
+    return Windows(count, block or WINDOW_BLOCK)
+
+
 WORDS = {                 # in the order a file is read: ground up
     'site': _site,
     'box': _box,
@@ -235,6 +295,8 @@ WORDS = {                 # in the order a file is read: ground up
     'walls': _block,
     'corners': _block,
     'floor': _block,
+    'door': _door,
+    'windows': _windows,
     'roof': _roof,
 }
 
@@ -313,10 +375,49 @@ def compile_text(text, src='<text>'):
     for x in (box.x0, box.x1):                          # corner posts
         for z in (box.z0, box.z1):
             w.fill(x, box.base, z, x, box.top, z, box.corners)
+    door = facts['door'][1] if 'door' in facts else None
+    if door:
+        _door_in(w, box, door, sunk)
+    windows = facts['windows'][1] if 'windows' in facts else None
+    if windows:
+        _windows_in(src, facts['windows'][0], w, box, windows, door)
     roof = facts['roof'][1] if 'roof' in facts else None
     if roof:
         _gable(w, box, roof)
-    return Build(src, site, box, w, roof, plinth, sunk)
+    return Build(src, site, box, w, roof, plinth, sunk, door, windows)
+
+
+def _door_in(w, box, door, sunk):
+    """A door in the middle of the front wall, on the floor. A sunk box gets
+    a stair down to it, one per block sunk, cut into the ground in front."""
+    door.x, door.y, door.z = (box.x0 + box.x1) // 2, box.base, box.z0
+    w.door(door.x, door.y, door.z, door.block, facing='-z')
+    step = STAIRS_FOR.get(box.walls, box.walls)
+    props = {'facing': '-z'} if step != box.walls else {}
+    for k in range(sunk):                               # k blocks out from the wall
+        y, z = box.base + k, box.z0 - 1 - k
+        w.clear(door.x, y, z, door.x, -1, z)
+        w.put(door.x, y, z, step, **props)
+
+
+def _windows_in(src, n, w, box, windows, door):
+    """The same number of windows in each wall, one block up from the floor
+    (level with the top of the door), spread evenly. The corners, the door
+    and the blocks either side of it are left as wall."""
+    y = box.base + 1
+    xs, zs = range(box.x0 + 1, box.x1), range(box.z0 + 1, box.z1)
+    walls = {'front': ([(x, box.z0) for x in xs], 'x'), 'back': ([(x, box.z1) for x in xs], 'x'),
+             'left': ([(box.x0, z) for z in zs], 'z'), 'right': ([(box.x1, z) for z in zs], 'z')}
+    k = windows.per_wall
+    for name, (cells, axis) in walls.items():
+        if door and name == 'front':
+            cells = [c for c in cells if abs(c[0] - door.x) > 1]
+        if k > len(cells):
+            _err(src, n, f'there is only room for {len(cells)} windows in the {name} wall')
+        for i in range(k):                              # the middle of k equal stretches
+            x, z = cells[int((i + 0.5) * len(cells) / k)]
+            w.put(x, y, z, windows.block, axis=axis)
+            windows.cells.append((x, y, z))
 
 
 def _gable(w, box, roof):

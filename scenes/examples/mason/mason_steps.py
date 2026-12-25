@@ -4,7 +4,8 @@
     python -m blockrender.tools.run_scene scenes/examples/mason/mason_steps.py step01_box
 
 With no arguments it renders every step*.mason file in this folder. Each
-step writes out/mason_<step>_iso.png, _front.png and _top.png. Every
+step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
+_section.png for a raised or sunk box). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
 """
@@ -46,8 +47,20 @@ def blocks(n):
     return f'{n} block' + ('s' if n != 1 else '')
 
 
+def on_edges(out):
+    """In an elevation, left-hand leaders cross the y ruler: aim them at a
+    whole y (a block edge) so they pass between its numbers, not through them."""
+    return [L(lb.text, (lb.at[0], round(lb.at[1]), lb.at[2]), side=lb.side)
+            if lb.side == 'left' else lb for lb in out]
+
+
 def labels(b, view):
     """A few labels: the site's edge, the box, and each part the file adds."""
+    out = _labels(b, view)
+    return on_edges(out) if view == 'front' else out
+
+
+def _labels(b, view):
     s, x, roof, pl = b.site, b.box, b.roof, b.plinth
     mid = (x.x0 + x.x1 + 1) / 2
     wall_mid = x.base + x.height / 2
@@ -56,7 +69,8 @@ def labels(b, view):
     out = [L(f'Site: {s.chunks_x} x {s.chunks_z} chunks ({s.width} x {s.depth} blocks)',
              (0, 0, 0) if not top else (0, 0, s.depth / 2), side='left'),
            L(f'Box{under}: {x.width} wide, {x.depth} deep, {x.height} tall',
-             (mid, wall_mid, x.z0) if not top else (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
+             (mid, x.top - 0.5, x.z0) if view == 'front' else (x.x0 + 2.5, x.base + 1.5, x.z0)
+             if view == 'iso' else (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
              side='right')]
     if x.corners != x.walls and not (top and roof is not None):
         out.append(L(f'Corners: {nice(x.corners)} posts', (x.x0 + 0.5, wall_mid, x.z0)
@@ -65,16 +79,29 @@ def labels(b, view):
         xm = (x.x0 + x.x1) // 2
         if not top:
             out.append(L(f'Raised {blocks(pl.height)} on {nice(pl.block)}',
-                         (x.x1 + 0.5 if view == 'front' else x.x0 + 1.5, x.base / 2, x.z0),
+                         (x.x1 + 0.5, 0.7, x.z0) if view == 'front' else (x.x0 + 1.5, x.base / 2, x.z0),
                          side='right' if view == 'front' else 'left'))
         if not (top and roof is not None):            # under the eaves from above
-            out.append(L('Front step (no door yet)',
-                         (xm + 0.5, x.base - 0.5, x.z0 - 0.5 if top else x.z0 - 1),
-                         side='left' if view == 'front' else 'right'))
-    if b.sunk and not top:
-        out.append(L(f'Sunk {blocks(b.sunk)} into the ground',
-                     (x.x1 - 0.5 if view == 'front' else x.x0 + 1.5, 0.1, x.z0),
+            out.append(L('Front step' if b.door else 'Front step (no door yet)',
+                         (xm + 0.5, 0.2 if view == 'front' else x.base - 0.5,
+                          x.z0 - 0.5 if top else x.z0 - 1),
+                         side='right'))
+    if b.sunk and not top:                            # aim above the grass, where the leader shows
+        out.append(L(f'Sunk {blocks(b.sunk)}: the walls start below the grass',
+                     (x.x1 + 0.5 if view == 'front' else x.x0 + 1.5, 0.4, x.z0),
                      side='right' if view == 'front' else 'left'))
+    if b.door and not (top and roof is not None):     # under the eaves from above
+        d = b.door
+        out.append(L(f'Door: front, {nice(d.block).removesuffix(" door")}, 2 high',
+                     (d.x + 0.5, d.y + 0.5 if not top else d.y + 2, d.z + 0.1), side='right'))
+    if b.windows and not (top and roof is not None):
+        if view == 'iso':                             # the left wall: clear of the eaves
+            wx, wy, wz = [p for p in b.windows.cells if p[0] == x.x0][-1]
+            at, side = (wx, wy + 0.5, wz + 0.5), 'left'
+        else:                                         # the front wall's right window
+            wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z0][-1]
+            at, side = (wx + 0.5, wy + 0.5, wz), 'right'
+        out.append(L(f'Windows: {b.windows.per_wall} per wall, {nice(b.windows.block)}s', at, side=side))
     if roof is not None:
         out.append(L(f'Roof: {roof.style}, ridge at y = {roof.ridge_y}',
                      roof_point(b), side='right' if top else 'left'))
@@ -84,9 +111,11 @@ def labels(b, view):
 def section_labels(b):
     """Labels for the cut through the middle of the box, seen from the front."""
     x, pl = b.box, b.plinth
-    out = [L('Ground: grass at y = -1', (0.5, -0.5, 0), side='left'),
+    # Ground and floor go on the right: their leaders would cross the y
+    # ruler's numbers on the left.
+    out = [L('Ground: grass at y = -1', (b.site.width - 0.5, -0.8, 0), side='right'),
            L(f'Floor: {nice(x.floor)} at y = {x.base - 1}', ((x.x0 + x.x1 + 1) / 2, x.base - 0.5, 0),
-             side='left'),
+             side='right'),
            L(f'Wall, cut: {x.height} tall from y = {x.base}', (x.x0 + 0.5, x.base + x.height / 2, 0),
              side='left')]
     if b.sunk:
@@ -95,7 +124,7 @@ def section_labels(b):
     if pl is not None:
         out.append(L(f'Plinth: {nice(pl.block)}, {blocks(pl.height)} above the ground',
                      (x.x1 + 0.5, x.base - 0.5, 0), side='right'))
-    return out
+    return on_edges(out)
 
 
 def render_step(path):

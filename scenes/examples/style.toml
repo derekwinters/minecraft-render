@@ -68,3 +68,14 @@ outputs = [
   { glob = "out/mason_step05_sunk_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step05_sunk_section.png", caption = "Cut through the middle, seen from the front: the wall below the grass" },
 ]
+
+[[render]]
+id = "mason-step06-door-and-windows"
+title = "Mason step 6: a door and windows"
+scene = [{ path = "mason/mason_steps.py", args = ["step06_door_and_windows"] }]
+outputs = [
+  { glob = "out/mason_step06_door_and_windows_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step06_door_and_windows_front.png", caption = "Front elevation with rulers: the door at the top of the step" },
+  { glob = "out/mason_step06_door_and_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step06_door_and_windows_section.png", caption = "Cut through the middle, seen from the front: the back windows" },
+]

@@ -257,6 +257,64 @@ class Step5Sunk(unittest.TestCase):
         self.assertEqual(self.b.roof.ridge_y, three.roof.ridge_y - 1)
 
 
+class Step6DoorAndWindows(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason'))
+
+    def test_door_in_the_middle_of_the_front_at_the_top_of_the_step(self):
+        w, box, d = self.b.world, self.b.box, self.b.door
+        self.assertEqual((d.x, d.y, d.z), (7, 1, box.z0))
+        for y, half in ((1, 'lower'), (2, 'upper')):
+            blk = w.get(7, y, box.z0)
+            self.assertEqual((blk.name, blk.get('half'), blk.get('facing')),
+                             ('oak_door', half, '-z'), y)
+        self.assertEqual(w.get(7, 3, box.z0).name, 'stone_bricks')         # wall over the door
+        self.assertEqual(w.get(7, 0, box.z0 - 1).name, 'cobblestone_stairs')  # the step meets it
+
+    def test_two_windows_in_every_wall(self):
+        w, box = self.b.world, self.b.box
+        panes = sorted(p for p, blk in w.items() if blk.name == 'glass_pane')
+        self.assertEqual(panes, sorted(self.b.windows.cells))
+        self.assertEqual(sorted(panes), sorted([
+            (5, 2, 5), (9, 2, 5),            # front: either side of the door, one block clear
+            (6, 2, 9), (8, 2, 9),            # back
+            (4, 2, 6), (4, 2, 8),            # left
+            (10, 2, 6), (10, 2, 8)]))        # right
+        self.assertEqual(w.get(6, 2, box.z0).name, 'stone_bricks')          # beside the door
+
+    def test_only_door_and_windows_change_from_step4(self):
+        four = compile_file(os.path.join(STEPS, 'step04_raised.mason'))
+        changed = {p for p, blk in four.world.items() if self.b.world.get(*p).name != blk.name}
+        self.assertEqual(changed, {(7, 1, 5), (7, 2, 5)} | set(self.b.windows.cells))
+
+    def test_sunk_door_gets_a_step_down(self):
+        b = compile_text(BOX + 'sunk: 1\ndoor: front\n')
+        self.assertEqual((b.door.x, b.door.y), (7, -1))
+        step = b.world.get(7, -1, 4)                       # where the grass was
+        self.assertEqual((step.name, step.get('facing')), ('stone_brick_stairs', '-z'))
+        self.assertEqual(b.world.get(6, -1, 4).name, 'grass_block')
+
+    def test_two_blocks_sunk_two_steps(self):
+        b = compile_text(BOX + 'sunk: 2\ndoor: front\n')
+        self.assertEqual(b.world.get(7, -2, 4).name, 'stone_brick_stairs')
+        self.assertEqual(b.world.get(7, -1, 3).name, 'stone_brick_stairs')
+        self.assertNotIn((7, -1, 4), b.world)               # dug out over the lower step
+
+    def test_door_and_window_spellings(self):
+        for said in ('front, oak', 'oak, front', 'oak', 'front', 'oak door', 'front, oak door'):
+            self.assertEqual(compile_text(BOX + f'door: {said}\n').door.block, 'oak_door', said)
+        self.assertEqual(compile_text(BOX + 'door: spruce\n').door.block, 'spruce_door')
+        for said in ('2 per wall, glass panes', 'glass panes, 2 per wall', '2 per wall',
+                     '2 in each wall'):
+            win = compile_text(BOX + f'windows: {said}\n').windows
+            self.assertEqual((win.per_wall, win.block), (2, 'glass_pane'), said)
+
+    def test_one_window_is_centred(self):
+        b = compile_text(BOX + 'windows: 1 per wall\n')
+        self.assertIn((7, 1, 5), b.windows.cells)
+        self.assertIn((4, 1, 7), b.windows.cells)
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -299,6 +357,19 @@ class Errors(unittest.TestCase):
 
     def test_sunk_words(self):
         self.check(BOX + 'sunk: deep\n', 'house.mason:4:', "like 'sunk: 1'")
+
+    def test_door_only_in_front(self):
+        self.check(BOX + 'door: back, oak\n', 'house.mason:4:', 'only go in the front wall')
+
+    def test_no_such_door(self):
+        self.check(BOX + 'door: stone\n', 'house.mason:4:', "no door of 'stone'")
+
+    def test_windows_need_a_count(self):
+        self.check(BOX + 'windows: glass panes\n', 'house.mason:4:', 'how many')
+
+    def test_too_many_windows(self):
+        self.check(BOX + 'door: front\nwindows: 3 per wall\n', 'house.mason:5:',
+                   'room for 2 windows in the front wall')
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')
