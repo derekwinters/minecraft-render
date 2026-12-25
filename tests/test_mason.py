@@ -1876,6 +1876,16 @@ class Step35PairedWindows(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), said)
 
 
+class RefinementAfterStep35(unittest.TestCase):
+    def test_pair_words(self):
+        box = 'box: 9 wide, 6 deep, 4 tall\n'
+        self.assertEqual(compile_text(box + 'windows: 2 per wall, 2 blocks wide\n').windows.wide, 2)
+        for said in ('paired', 'double windows', 'in pairs', 'pairs'):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(box + f'windows: 2 per wall, {said}\n')
+            self.assertIn('for paired windows, say how wide', str(cm.exception), said)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

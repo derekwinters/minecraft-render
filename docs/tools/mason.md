@@ -1338,7 +1338,19 @@ in the middle of each side.
 | `2 wide` is for every storey; `1 wide upstairs` narrows the ones above | The same rule as `2 tall`: what isn't marked `upstairs` is for every storey. |
 | trim spans the pair | The lintel and sill go over and under each pane, so they come with no new rule. |
 | at most 2 wide | Wider than a pair reads as a shop front; it can come when a house needs it. |
+| one reading pass for the line's sizes | A size or count goes to the ground storey, or to upstairs when marked: one rule for `tall`, `wide` and `per wall`. |
 
 The box line changed too (9 wide, 6 deep): on a 7-wide box a pair has no
 room beside the door. Every earlier file still compiles to exactly the
 same blocks.
+
+### Refinement after step 35
+
+Reread all thirty-seven files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `windows: 2 per wall, paired` (or `double windows`, `in pairs`): "there is no block called 'paired'" | "for paired windows, say how wide, like 'windows: 2 per wall, glass panes, 2 tall, 2 wide'" | The words a reader tries first lead to the one way to say it, as for a pair of doors. |
+| `3 wide` windows? | not added | A pair is the game's widest window that still reads as a window. |
+

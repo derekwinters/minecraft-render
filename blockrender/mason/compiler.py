@@ -549,6 +549,8 @@ def _windows(src, n, value):
             _err(src, n, f"a window is 1 or 2 wide (a pair), not {got}: write it like '{example}'")
         if m and not got or q in ('tall', 'high'):
             _err(src, n, f"how tall, in blocks? Write it like '{example}'")
+        if re.fullmatch(r'(double|paired|in pairs|pairs?)( (of )?windows?)?', p):
+            _err(src, n, f"for paired windows, say how wide, like '{example}'")
         if what:
             into[what] = got
         else:
