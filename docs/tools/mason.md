@@ -60,10 +60,10 @@ brick box in the middle of a one-chunk plot of grass.
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
-| `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
 | `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same). |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
+| `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
@@ -468,6 +468,39 @@ from inside) for a hearth. A shed
 roof or a wing also gets `_rear.png`; with a wing on the right the iso
 view is from the front right. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
+
+## How the compiler is organised
+
+The compiler is in `blockrender/mason/`, one small file per word. Each
+word's file starts with a few plain sentences saying what the word does,
+then holds how its line is read (its parts, the words that change it and
+its error messages) and how it is built (where its blocks go).
+
+| File | Holds |
+|---|---|
+| `compiler.py` | The order everything runs in, top to bottom: read every line, lay out the house (where each part stands, and every check that needs only the plan), then place the blocks from the ground up. Also `Build`, what a file compiles to. |
+| `words.py` | The list of words, in the order of the word table above (the order `Words Mason knows: ...` lists them), their other names (`stories:`), words that belong on another line (`hearth:`), and reading a file line by line. |
+| `reading.py` | Helpers every reader shares: splitting a line into parts, a block in plain words, a number, a size, a place or corner, and the error message with the file and line. |
+| `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
+| `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
+| `box.py` | `box:` and `storeys:`: the box, its floor and its storeys. |
+| `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
+| `cellar.py` | `cellar:`: the room under the ground floor and its ladder. |
+| `walls.py` | `walls:`, `corners:` and `floor:`: what the box is made of, the foot, the walls upstairs and weathering. |
+| `wing.py` | `wing:`: the wing, the wall it shares with the box, and its roof (a shed on the wing too). |
+| `doors.py` | `door:`: where each door goes and building it. |
+| `jetty.py` | `jetty:`: the upper storeys sticking out, and what it can't go with. |
+| `patio.py` | `patio:`: the deck and the roof over it. |
+| `balcony.py` | `balcony:`: the floor carried out, its fence and its door. |
+| `stairs.py` | `stairs:`, and the ladder it replaces. |
+| `windows.py` | `windows:`: how many fit in each wall, and what they keep clear of. |
+| `trim.py` | `trim:`: lintels and sills. |
+| `roof.py` | `roof:`: every style by one rule. |
+| `tower.py` | `tower:`: the corner tower. |
+| `chimney.py` | `chimney:`: the column and the hearth. |
+
+A new word gets a file of its own, a line in `words.py`, and a step in
+`compiler.py` where it is laid out or built.
 
 ## Language log
 
@@ -1462,3 +1495,12 @@ needed a change; every file still compiles to exactly the same blocks.
 | `turret:` | the same as `tower:` | The word many readers use for a small corner tower. |
 | a tower in the middle of a wall, or two towers? | not added | One corner tower is what greymantle's houses need first. |
 
+### The compiler split into one file per word
+
+Not a language change: the compiler, one file of about 1,360 lines, is
+now a folder of small files, one per word (see
+[How the compiler is organised](#how-the-compiler-is-organised)). Every
+step file compiles to exactly the same blocks, and every message is word
+for word the same, `Words Mason knows: ...` in the same order. The word
+table above now lists `wing` after `floor`, the order Mason lists the
+words in.
