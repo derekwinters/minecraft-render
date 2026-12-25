@@ -877,6 +877,53 @@ class RefinementAfterStep15(unittest.TestCase):
                 compile_file(os.path.join(STEPS, name))
 
 
+class Step16BackDoor(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step16_back_door.mason'))
+
+    def test_a_door_in_the_middle_of_the_back_wall(self):
+        w, d = self.b.world, self.b.door
+        self.assertEqual(d.at, {'front': (7, 1, 5), 'back': (7, 1, 9)})
+        for y, half in ((1, 'lower'), (2, 'upper')):
+            blk = w.get(7, y, 9)
+            self.assertEqual((blk.name, blk.props['facing'], blk.props['half']), ('oak_door', '+z', half))
+
+    def test_a_step_down_behind_it(self):
+        step = self.b.world.get(7, 0, 10)
+        self.assertEqual((step.name, step.props['facing']), ('cobblestone_stairs', '-z'))
+        self.assertIn((7, 0, 10), self.b.steps)
+
+    def test_only_the_back_door_changes_from_step6(self):
+        six = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason'))
+        door_and_step = {(7, 1, 9), (7, 2, 9), (7, 0, 10)}
+        windows_move = {(6, 2, 9), (8, 2, 9), (5, 2, 9), (9, 2, 9)}   # out to keep clear of the door
+        self.assertEqual(changed(six.world, self.b.world), door_and_step | windows_move)
+        back = sorted(p for p in self.b.windows.cells if p[2] == 9)
+        self.assertEqual(back, [(5, 2, 9), (9, 2, 9)])
+
+    def test_sunk_back_door_has_a_step_cut_up(self):
+        b = compile_text(BOX + 'sunk: 1\ndoors: front, back\n')
+        step = b.world.get(7, -1, 10)
+        self.assertEqual((step.name, step.props['facing']), ('stone_brick_stairs', '+z'))
+        self.assertEqual(b.world.get(7, -1, 11).name, 'grass_block')   # one step up to the grass
+
+    def test_back_door_alone_and_spellings(self):
+        for said in ('back', 'back, oak', 'oak, back'):
+            self.assertEqual(compile_text(BOX + f'door: {said}\n').door.places, ['back'], said)
+
+    def test_stairs_move_to_the_left_wall_or_say_why(self):
+        b = compile_text('box: 7 wide, 7 deep, 4 tall\nstoreys: 2\nstairs: oak\ndoors: front, back\n')
+        self.assertEqual(b.stairs.along, 'left')
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'storeys: 2\nstairs: oak\ndoors: front, back\n')
+        self.assertIn('block the back door', str(cm.exception))
+
+    def test_no_room_behind(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'at: 2 from left, 11 from front\nraised: 1\ndoors: front, back\n')
+        self.assertIn('back step', str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -921,7 +968,7 @@ class Errors(unittest.TestCase):
         self.check(BOX + 'sunk: deep\n', 'house.mason:4:', "like 'sunk: 1'")
 
     def test_door_only_in_front(self):
-        self.check(BOX + 'door: back, oak\n', 'house.mason:4:', 'only go at the front')
+        self.check(BOX + 'door: left, oak\n', 'house.mason:4:', 'only go at the front, the back')
 
     def test_no_such_door(self):
         self.check(BOX + 'door: stone\n', 'house.mason:4:', "no door of 'stone'")
@@ -970,7 +1017,7 @@ class Errors(unittest.TestCase):
     def test_wing_door_words(self):
         self.check(BOX + 'door: wing front\n', 'house.mason:4:', 'no wing')
         self.check(BOX + 'wing: right, 4 wide, 3 deep\ndoor: wing back\n', 'house.mason:5:',
-                   'front or the wing front')
+                   'the back or the wing front')
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

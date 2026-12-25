@@ -199,3 +199,15 @@ outputs = [
   { glob = "out/mason_step15_balcony_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
   { glob = "out/mason_step15_balcony_rear.png", caption = "Isometric view from behind" },
 ]
+
+[[render]]
+id = "mason-step16-back-door"
+title = "Mason step 16: a back door"
+scene = [{ path = "mason/mason_steps.py", args = ["step16_back_door"] }]
+outputs = [
+  { glob = "out/mason_step16_back_door_rear.png", caption = "Isometric view from behind: the back door and its step down" },
+  { glob = "out/mason_step16_back_door_iso.png", caption = "Isometric view: the front is as in step 6" },
+  { glob = "out/mason_step16_back_door_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step16_back_door_top.png", caption = "Plan from above, chunk edges dashed: both steps are under the eaves" },
+  { glob = "out/mason_step16_back_door_section.png", caption = "Cut through the middle, seen from the front" },
+]

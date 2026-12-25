@@ -56,7 +56,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `walls` | `walls: stone bricks` | Optional. The block the walls are made of; stone bricks if left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
-| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front` and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front, wing front, oak` makes both. Left out, the place is `front`. |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back` (the middle of the back wall) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front, back, oak` makes two. Left out, the place is `front`. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more and a `patio:`. Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
@@ -150,6 +150,13 @@ inside it is left as wall.
 A wing door stands in the middle of the wing's front wall, like the
 front door in the box's. On a raised or sunk house it gets its own step.
 
+A back door stands in the middle of the back wall, opening outwards. On
+a raised house a step goes down from it to the grass behind; on a sunk
+house a step is cut up to the grass. The back windows keep clear of it
+as the front windows do of the front door. Stairs inside don't run along
+a back wall with a door in it: they take the left wall, and if that is
+too short Mason says so.
+
 ### How a gable roof is built
 
 The ridge runs along the box's longer side (along the width when the box
@@ -223,7 +230,7 @@ renders every step to `out/mason_<step>_iso.png`, `_front.png` and
 `_top.png`, plus `_section.png` (a cut through the middle, seen from the
 front) for a raised or sunk box or more than one storey, `_rear.png` (from
 behind) for a chimney at the back, and `_side.png` (a cut through the
-door, seen from the left) for a patio, and `_inside.png` (the ground
+door, seen from the left) for a patio, `_rear.png` for a back door, and `_inside.png` (the ground
 storey with its front and left walls and the floor above cut away) and
 `_upper.png` (the floor between storeys on its own) for stairs. A shed
 roof or a wing also gets `_rear.png`; with a wing on the right the iso
@@ -516,3 +523,18 @@ as before the refinement.
 | balcony without a patio: posts to the ground? | an error, kept from step 15 | One line builds one thing. Posts can come later as their own step if a house needs them. |
 | `door:` names the balcony's door too (`door: front, balcony, oak`)? | not added | The balcony always has a door, so the line would only repeat `balcony:`. It takes the front door's block. |
 | the door, patio and balcony each with their own code for "front only so far" | one | Not a language change: the compiler is a little smaller, and a door's places are kept by name (`front`, `wing front`). |
+
+### Step 16: a back door
+
+Added `back` as a door place, with no new word: `doors: front, back,
+oak` on the step 6 house. The back door is in the middle of the back
+wall, with a step down to the grass behind (a step cut up to it on a
+sunk house), built by the same rule as the front step. The back windows
+move out one block each to keep clear of the door, as the front windows
+always have; that is the only other change from step 6.
+
+Stairs and a back door meet in the step 10 house: the flight runs along
+the back wall, right where the door would open. Rather than move the
+door, the flight takes the left wall; on a house whose left wall is too
+short for it, Mason says "the stairs would block the back door". The
+ladder (in the back-left corner) never meets a back door.
