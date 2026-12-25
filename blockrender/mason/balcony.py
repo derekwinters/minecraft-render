@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from .geometry import _fence, _posts
 from .patio import PATIO_DEPTH
-from .reading import _block, _err, _flag, _front
+from .reading import _block, _err, _flag, _no_stray_not, _front
 
 
 @dataclass
@@ -29,6 +29,7 @@ class Balcony:
 def read_balcony(src, n, value):
     """'front, oak, on posts' (any order; each may be left out) -> a Balcony."""
     on_posts, value = _flag(src, n, value, ('on posts', 'posts'))
+    _no_stray_not(src, n, value, ['on posts'])
     _, block = _front(src, n, value, 'balcony: front, oak')
     return Balcony(_block(src, n, block), bool(on_posts))
 

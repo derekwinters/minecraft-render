@@ -10,7 +10,7 @@ go inside the wing, in a wall's middle where a door is, or off the site.
 from dataclasses import dataclass
 
 from .geometry import _door_spot
-from .reading import OUT, _block, _err, _flag, _parts, _spot
+from .reading import OUT, _block, _err, _flag, _no_stray_not, _parts, _spot
 
 HEARTH_BLOCK = 'campfire'     # the fire in a hearth
 
@@ -37,6 +37,7 @@ def read_chimney(src, n, value):
     """'back right, bricks' or 'left, stone bricks, with a hearth' (any
     order; the block may be left out) -> a Chimney."""
     hearth, value = _flag(src, n, value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
+    _no_stray_not(src, n, value, ['with a hearth'])
     where, block = _parts(src, n, value, _spot, 'chimney: left, stone bricks, with a hearth')
     if where is None:
         _err(src, n, "where? Write a wall ('left', 'right', 'back') or a corner ('back right')")

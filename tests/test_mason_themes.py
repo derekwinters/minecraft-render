@@ -121,7 +121,8 @@ class Theme1Errors(unittest.TestCase):
 
     def test_a_theme_line_says_one_block(self):
         self.check(lambda: compile_with('roof: gable, deepslate tiles\n', 'theme: mine\n' + BOX),
-                   'mine.theme:1:', "one block, like 'roof: deepslate tiles'", "house's own 'roof:' line")
+                   'mine.theme:1:', "one block and may add 'steep', like 'roof: deepslate tiles, steep'",
+                   "house's own 'roof:' line")
         self.check(lambda: compile_text('theme: greymantle, oak roof\n' + BOX, 'house.mason'),
                    'house.mason:1:', 'one name', "like 'roof: gable, oak'")
 
@@ -337,6 +338,30 @@ class Theme4Marks(unittest.TestCase):
         with self.assertRaises(MasonError) as cm:
             compile_with('roof: oak, parapet\n', 'theme: mine\n' + BOX)
         self.assertIn('mine.theme:1:', str(cm.exception))
+
+
+
+class RefinementAfterTheme4(unittest.TestCase):
+    def check(self, text, *parts):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + text, 'house.mason')
+        for p in ('house.mason:2:',) + parts:
+            self.assertIn(p, str(cm.exception))
+
+    def test_not_before_something_that_is_not_a_mark(self):
+        self.check('roof: gable, not stepp\n', "'not stepp': 'not' goes in front of a mark this line can have: "
+                   "steep, parapet, shed on the wing", "Did you mean 'steep'?")
+        self.check('walls: stone bricks, not weatherd\n', "'not weatherd'", 'weathered')
+        self.check('walls: not\n', "a mark this line can have: weathered")
+        self.check('corners: not oak\n', "'not oak': 'not' goes only in front of a mark")
+
+    def test_a_theme_line_with_a_part_names_the_mark_it_may_carry(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_with('roof: deepslate tiles, parapet\n', 'theme: mine\n' + BOX)
+        self.assertIn("may add 'steep'", str(cm.exception))
+        with self.assertRaises(MasonError) as cm:
+            compile_with('door: oak, weathered\n', 'theme: mine\n' + BOX)
+        self.assertIn("a theme line says one block, like 'door: dark oak'", str(cm.exception))
 
 
 if __name__ == '__main__':

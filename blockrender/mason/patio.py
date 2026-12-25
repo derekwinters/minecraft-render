@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from ..palette import STAIRS_FOR
 from .geometry import _fence, _lean_to, _posts
-from .reading import _block, _err, _flag, _front, _number
+from .reading import _block, _err, _flag, _no_stray_not, _front, _number
 
 PATIO_DEPTH = 3               # a patio's depth (and a balcony's on posts) when the file gives none
 
@@ -31,6 +31,7 @@ class Patio:
 def read_patio(src, n, value):
     """'front, 3 deep, oak, roofed' (any order; each part may be left out) -> a Patio."""
     roofed, value = _flag(src, n, value, ('roofed', 'covered', 'with a roof'))
+    _no_stray_not(src, n, value, ['roofed'])
     depth, block = _front(src, n, value, 'patio: front, 3 deep, oak',
                           _number(r'(\d+)(\s+blocks?)?(\s+deep)?'))
     return Patio(depth or PATIO_DEPTH, _block(src, n, block), bool(roofed))

@@ -54,6 +54,15 @@ def _flag(src, n, value, words):
     return found, ', '.join(rest)
 
 
+def _no_stray_not(src, n, value, marks):
+    """Stop on a 'not' left over once a line's marks are taken out: it is in
+    front of something that is not one of `marks` ('not stepp')."""
+    for p in _phrases(value):
+        if p == 'not' or p.startswith('not '):
+            _err(src, n, f"'{p}': 'not' goes in front of a mark this line can have: {', '.join(marks)}."
+                         f"{_hint(p.removeprefix('not '), marks)}")
+
+
 def _place(p, places):
     """'the left wall', 'left side' -> 'left' when that is one of `places`."""
     bare = re.sub(r'^the |\s(wall|side)$', '', p)
@@ -109,6 +118,9 @@ def _block(src, n, words, default=None):
     No words: `default`."""
     if not words:
         return default
+    if words.split()[0] == 'not':
+        _err(src, n, f"'{words}': 'not' goes only in front of a mark, like 'walls: not weathered' "
+                     f"or 'roof: gable, not steep'")
     name = '_'.join(words.split())
     for guess in (name, name.removesuffix('s'), name + 's', name + '_planks'):
         if guess in PALETTE:

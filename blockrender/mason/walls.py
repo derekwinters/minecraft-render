@@ -14,7 +14,7 @@ storeys oak planks.
 import re
 
 from ..palette import CRACKED_FOR, PALETTE
-from .reading import _block, _err, _flag, _phrases
+from .reading import _block, _err, _flag, _no_stray_not, _phrases
 
 UPPER_FLOOR_BLOCK = 'oak_planks'   # the floors between storeys
 WEATHERED = ('weathered', 'worn')  # the mark, and its other name
@@ -32,6 +32,7 @@ def read_walls(src, n, value):
     the block above the ground storey, each None when not said; whether
     weathered: True, False for 'not weathered', None when not said)."""
     weathered, value = _flag(src, n, value, WEATHERED)
+    _no_stray_not(src, n, value, ['weathered'])
     marks = {'foot': r'(.+) at the (?:foot|bottom|base)', 'upstairs': r'upstairs (.+)|(.+) upstairs',
              'walls': r'(.+)'}
     got = {}

@@ -107,8 +107,9 @@ def load_theme(path):
             if not value:                               # 'walls: weathered': plain's blocks, weathered
                 continue
         if word not in SPLIT and len(_phrases(value)) > 1:   # 'roof: gable, oak': the style is the house's
-            _err(src, n, f"a theme line says one block, like '{word}: {EXAMPLE[word]}'; "
-                         f"the rest goes in the house's own '{word}:' line")
+            mark = f" and may add '{MARKS[word][0]}'" if word in MARKS else ''
+            _err(src, n, f"a theme line says one block{mark}, like '{word}: {EXAMPLE[word]}"
+                         f"{', ' + MARKS[word][0] if mark else ''}'; the rest goes in the house's own '{word}:' line")
         look = LOOKS[word](src, n, value)
         if word in SPLIT:                               # part by part: the foot alone keeps plain's walls
             look = tuple(a or b for a, b in zip(look[:3], got.get(word, ((None,) * 3,))[0]))

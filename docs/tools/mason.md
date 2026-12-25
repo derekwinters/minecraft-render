@@ -1747,3 +1747,15 @@ are weathered and steep-roofed. The theme 3 test now compares the
 greymantle and timber houses below the roof. Every step file still
 compiles to exactly the same blocks.
 
+
+### Refinement after theme 4
+
+Reread the theme files, both new examples and the lines with marks as a
+reader on a phone would. No file needed a change; every file builds the
+same blocks as after theme 4.
+
+| Before | After | Why |
+|---|---|---|
+| `roof: gable, not stepp`: "there is no block called 'not stepp'" | "'not stepp': 'not' goes in front of a mark this line can have: steep, parapet, shed on the wing. Did you mean 'steep'?" | A misspelt mark after `not` is not a block; the message lists the line's marks. |
+| `corners: not oak`: "there is no block called 'not oak'" | "'not oak': 'not' goes only in front of a mark, like 'walls: not weathered' or 'roof: gable, not steep'" | `not` turns marks off, not blocks. |
+| `roof: deepslate tiles, parapet` in a theme: "a theme line says one block, like 'roof: deepslate tiles'" | "a theme line says one block and may add 'steep', like 'roof: deepslate tiles, steep'" | The message shows the one mark the line may carry. |

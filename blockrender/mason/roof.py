@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass
 
 from ..palette import PALETTE, STAIRS_FOR
-from .reading import _err, _flag, _hint, _parts, _phrases, _stair_block
+from .reading import _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat')
 STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
@@ -47,6 +47,7 @@ def read_roof(src, n, value):
     wing_shed, value = _flag(src, n, value, ('shed on the wing', 'shed over the wing', 'lean-to on the wing'))
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
     steep, value = _flag(src, n, value, STEEP)
+    _no_stray_not(src, n, value, ['steep', 'parapet', 'shed on the wing'])
     parts, high, ridge = [], None, ''
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
