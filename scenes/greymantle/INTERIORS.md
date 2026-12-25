@@ -111,6 +111,22 @@ Renders and the check: `tall_tower_house_stair.py`
   all 48 are stone under smooth stone). RESULT: PASS, 42 cells, 24
   treads, 16 changes of direction, all on flat landings.
 
+## Derek's real tall tower: floor 2 workshop options
+
+Derek's in-game tall tower differs from the ward model: floor 1 (ground) is misc, floor 2
+is a 6 x 6 workshop (USER) and floor 3 is his bedroom. `tower_workshop_options.py` models
+only that workshop, from his screenshot: stone-brick floor, walls and ceiling, 4 clear rows
+(ESTIMATE), two 1 x 2 glass-pane windows with a torch pair between them on the far wall and
+on the right wall (COUNT), diorite columns at the far corners (COUNT), and the stair up and
+down at the front, drawn simply (ESTIMATE). It furnishes the room four ways: as built (one
+row of stations on the far wall, for reference) and three proposals, A smithy (forge under
+a stone-brick hood, anvil on a hearth), B weaver (loom between banners, bookshelf wall, rug)
+and C storage wall (12-barrel cask wall, two double chests, station bench). Each keeps the 3
+chests (or more storage), anvil, smithing table, loom and crafting table and the way in from
+the stair clear, which the scene asserts; all blocks are easy survival blocks. Renders:
+`out/tower_workshop_<option>_plan.png`, `_cutaway_right.png`, `_cutaway_left.png` and
+`out/tower_workshop_compare.png`; materials lists in `tower_workshop_options.md` (generated).
+
 ## The ward's tall tower house rooms (furniture)
 
 Derek approved the room plan for the ward module (Dec 2026). The fit-out is the
