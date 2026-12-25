@@ -1243,12 +1243,23 @@ class Step22Jetty(unittest.TestCase):
                            ('storeys: 2\njetty: front, oak\n', "'oak' is extra"),
                            ('storeys: 2\njetty: front\nwing: right, 3 wide, 3 deep\n', "can't have a wing"),
                            ('storeys: 2\njetty: front\nbalcony: on posts\n', "can't have a balcony"),
-                           ('storeys: 2\njetty: front, sides\nchimney: back right\n', 'a chimney beside a side'),
-                           ('storeys: 2\njetty: front\npatio: front, roofed\n', "leave out 'roofed' or the jetty"),
+                           ('storeys: 2\njetty: front, sides\nchimney: back right\n', "can't have a chimney"),
+                           ('storeys: 2\njetty: front\npatio: front, roofed\n', "can't have a roofed patio"),
                            ('storeys: 2\nat: 4 from left, 0 from front\njetty: front\n', 'off the site')):
             with self.assertRaises(MasonError) as cm:
                 compile_text(BOX + text)
             self.assertIn(said, str(cm.exception))
+
+
+class RefinementAfterStep22(unittest.TestCase):
+    def test_overhang_is_jetty(self):
+        a = compile_text(BOX + 'storeys: 2\noverhang: 1 block at the front\n')
+        b = compile_text(BOX + 'storeys: 2\njetty: 1 block at the front\n')
+        self.assertEqual(list(a.world.items()), list(b.world.items()))
+
+    def test_a_chimney_at_the_front_is_fine_with_a_front_jetty(self):
+        b = compile_text(BOX + 'storeys: 2\njetty: front\nchimney: front right\n')
+        self.assertEqual(b.world.get(11, 6, 5).name, 'bricks')
 
 
 class Errors(unittest.TestCase):

@@ -532,7 +532,8 @@ WORDS = {                 # in the order a file is read: ground up
     'roof': _roof,
     'chimney': _chimney,
 }
-SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio'}
+SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio',
+           'overhang': 'jetty'}
 PART_OF = {               # words that are a part of another word's line
     'upstairs': "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     'beam': "the beam is the corners' block: set it with 'corners: oak logs'",
@@ -591,13 +592,12 @@ def compile_text(text, src='<text>'):
     box.jetty, box.jetty_sides = got.get('jetty', (0, False))
     if box.jetty and box.storeys < 2:
         fail('jetty', "a jetty is the upper storey sticking out: add 'storeys: 2'")
-    for word, why in (('wing', 'a wing'), ('balcony', 'a balcony'),
-                      ('chimney', 'a chimney beside a side' if box.jetty_sides else '')):
-        if box.jetty and why and word in got:
-            fail('jetty', f"a jettied house can't have {why} so far: leave out one or the other")
-    if box.jetty and 'patio' in got and got['patio'].roofed:
-        fail('jetty', "the upper storey sticks out where the patio's roof would meet the wall: "
-                      "leave out 'roofed' or the jetty")
+    clash = {'wing': True, 'balcony': True, 'chimney': box.jetty_sides,
+             'patio': 'patio' in got and got['patio'].roofed}   # parts that meet the jettied wall
+    for word in WORDS:
+        if box.jetty and word in got and clash.get(word):
+            fail('jetty', f"a jettied house can't have a {'roofed ' * (word == 'patio')}{word} so far: "
+                          f"leave out one or the other")
     if box.width > site.width or box.depth > site.depth:
         fail('box', f'the box ({box.width} x {box.depth}) does not fit on the site '
                     f'({site.width} x {site.depth} blocks)')
