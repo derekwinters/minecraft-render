@@ -66,7 +66,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is oak. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is oak. Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`); not on a flat roof. |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. Left out, the block is bricks. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -275,6 +275,16 @@ same level. The corner posts stop below it, so the parapet reads as a
 band of the walls' block along the top. On a wing the parapet runs round
 the wing's roof too, and the box's wall between them stands as part of
 the box's parapet.
+
+### How a steep roof is built
+
+`steep` makes any sloping roof climb twice as fast: a gable or hip
+climbs two blocks for each block inward, with a full block of the roof's
+block under each stair but the overhang's, so the slope is solid; a shed
+climbs one block for each block back, all stairs, no slabs. Everything
+else is the same: the one-block overhang all round (gable ends too), a
+slab on an odd ridge, the gable triangles filled up in the walls' block,
+a wing's roof steep like the box's, a chimney 2 above the ridge.
 
 ### How a wing is built
 
@@ -947,4 +957,19 @@ needed a change; every file still compiles to exactly the same blocks.
 Open: on a box only 3 deep, the ladder up (inside the back-left corner)
 stands in front of a hearth in the middle of the left wall. No step file
 has a box that shallow; a later step can move the ladder or say so.
+
+### Step 27: a steep roof
+
+Added `steep` to the roof line, with no new word: `roof: gable,
+deepslate tiles, steep` on the step 26 house. The ridge goes from y = 12
+to y = 15 and the chimney rises with it, greymantle's tall slate gable.
+
+| Choice | Why |
+|---|---|
+| `steep` | One plain word a reader on a phone would say. `pitch: steep` would be a second line about the roof; `2 up for each 1 in` reads like a sum. Mason says the numbers in the picture's label instead. `steeply pitched` also works. |
+| two up for each block in, a full block under each stair | Greymantle's steep gables climb two rows per step. A stair on a full block keeps the slope solid and the tiles' outline crisp; an upside-down stair under each would add a shape to learn. |
+| one rule for every sloping style: twice as fast | A shed (one for every two) becomes one for one, all stairs; a hip's sloping ends climb like its sides. A flat roof doesn't slope: `roof: flat, oak, steep` is an error. |
+| the overhang stays one block all round | The overhang row is a single stair at the walls' top, as before; greymantle's steep gables keep a one-block eave and verge. |
+
+Every earlier file still compiles to exactly the same blocks.
 

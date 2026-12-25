@@ -185,6 +185,7 @@ class Roof:
     ridge_y: int = 0      # y of the top roof layer (a shed's back edge), set when built
     ridge_along: str = '' # 'x' or 'z', set when built
     parapet: bool = False # a flat roof's edge: a ring of wall in place of the overhang
+    steep: bool = False   # climbs twice as fast, full blocks under the stairs
 
 
 @dataclass
@@ -510,6 +511,7 @@ def _roof(src, n, value):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
     parapet, value = _flag(value, ('parapet', 'with a parapet'))
+    steep, value = _flag(value, ('steep', 'steeply pitched'))
     parts, high = [], None
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
@@ -525,12 +527,14 @@ def _roof(src, n, value):
         _err(src, n, f"only a shed roof has a high side; a {kind} roof is the same height all round")
     if parapet and kind != 'flat':
         _err(src, n, f"only a flat roof has a parapet; a {kind} roof sheds its rain over the eaves")
+    if steep and kind == 'flat':
+        _err(src, n, "a flat roof doesn't slope: leave out 'steep'")
     stairs = _stair_block(src, n, block or ROOF_BLOCK)
     if stairs.replace('_stairs', '_slab') not in PALETTE:     # every style needs both
         both = [k[:-7] for k in PALETTE if k.endswith('_stairs') and k[:-7] + '_slab' in PALETTE]
         _err(src, n, f"there are no slabs of '{block}': a roof is made of stairs and slabs."
                      f"{_hint(stairs[:-7], both).replace('_', ' ')}")
-    return Roof(kind, stairs, parapet=parapet)
+    return Roof(kind, stairs, parapet=parapet, steep=steep)
 
 
 def _chimney(src, n, value):
@@ -1025,9 +1029,15 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
 
     eave = not roof.parapet                             # the overhang
     ulo, uhi, vlo, vhi, k = u0 - eave, u1 + eave, v0 - eave, v1 + eave, 0
+    full = {s: b for b, s in STAIRS_FOR.items()}.get(roof.block, roof.block)   # under a steep roof's stairs
+
+    def rise(k):                                        # row k's height: a shed climbs half as fast,
+        return (k * (1 + roof.steep) + shed) // (1 + shed)   # a steep roof twice as fast
+
     while vlo <= vhi and ulo <= uhi:
-        y = box.top + (1 if flat else (k + 1) // 2 if shed else k)   # a shed climbs half as fast
-        row = [(u, vlo, None if flat or shed and k % 2 else up) for u in range(ulo, uhi + 1)]
+        y = box.top + (1 if flat else rise(k))
+        under = range(box.top + 1 + rise(max(k - 1, 0)), y)   # filled with full blocks, up from the row below
+        row = [(u, vlo, None if flat or shed and not roof.steep and k % 2 else up) for u in range(ulo, uhi + 1)]
         if vlo == vhi and not one_way:                  # the ridge: a slab
             row = [(u, vlo, None) for u in range(ulo, uhi + 1)]
         elif not one_way:
@@ -1036,6 +1046,8 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
             row += [(u, v, f) for u, f in ((ulo, right), (uhi, left)) for v in range(vlo + 1, vhi)]
         for u, v, facing in row:
             put(u, y, v, cap) if facing is None else put(u, y, v, roof.block, facing=facing)
+            for yy in under:
+                put(u, yy, v, full)
         roof.ridge_y = y
         vlo, vhi, k = vlo + 1, vhi - (not one_way), k + 1
         ulo, uhi = ulo + hip, uhi - hip

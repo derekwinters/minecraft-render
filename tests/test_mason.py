@@ -1468,6 +1468,39 @@ class RefinementAfterStep26(unittest.TestCase):
             self.assertEqual(compile_text(BOX + f'chimney: {said}\n').chimney.place, 'back right')
 
 
+class Step27SteepRoof(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step27_steep_roof.mason'))
+
+    def test_two_up_for_each_one_in(self):
+        w, r = self.b.world, self.b.roof
+        self.assertEqual((r.steep, r.ridge_y, self.b.chimney.top), (True, 15, 17))   # 3 higher than step 26
+        for z, y in ((3, 9), (4, 11), (5, 13), (6, 15)):              # the front slope's stairs, x = 7
+            self.assertEqual(w.get(7, y, z).name, 'deepslate_tile_stairs', (z, y))
+            if z > 3:                                                 # a full block under each, but the overhang
+                self.assertEqual(w.get(7, y - 1, z).name, 'deepslate_tiles', (z, y))
+        self.assertNotIn((7, 8, 3), w)
+        self.assertEqual(w.get(4, 13, 6).name, 'calcite')              # the gable end, filled up
+
+    def test_only_the_roof_and_chimney_change_from_step26(self):
+        base = compile_file(os.path.join(STEPS, 'step26_side_chimney.mason'))
+        diff = changed(base.world, self.b.world)
+        self.assertEqual(min(p[1] for p in diff), 10)                 # all above the walls' top (y = 9)
+        self.assertTrue({self.b.world.get(*p).name for p in diff if p in self.b.world}
+                        <= {'deepslate_tile_stairs', 'deepslate_tiles', 'calcite', 'stone_bricks'})
+
+    def test_every_sloping_style(self):
+        hip = compile_text(BOX + 'roof: hip, oak, steep\n')
+        self.assertEqual(hip.roof.ridge_y, 3 + 6)                     # 3 rings in, 2 up each
+        self.assertEqual([hip.world.get(4, y, 7).name for y in (4, 5)], ['oak_planks', 'oak_stairs'])   # a sloping end
+        shed = compile_text(BOX + 'roof: shed, oak, steep\n')        # a shed: 1 up for each 1 back, all stairs
+        self.assertEqual(shed.roof.ridge_y, 3 + 6)
+        self.assertNotIn('oak_slab', {blk.name for _, blk in shed.world.items()})
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'roof: flat, oak, steep\n')
+        self.assertIn("a flat roof doesn't slope", str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

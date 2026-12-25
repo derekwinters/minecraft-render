@@ -336,3 +336,16 @@ outputs = [
   { glob = "out/mason_step26_side_chimney_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step26_side_chimney_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step27-steep-roof"
+title = "Mason step 27: a steep roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step27_steep_roof"] }]
+outputs = [
+  { glob = "out/mason_step27_steep_roof_iso.png", caption = "Isometric view: the deepslate tile gable climbs two blocks for each block in" },
+  { glob = "out/mason_step27_steep_roof_side.png", caption = "Cut through the door, seen from the left: the steep profile, a full block under each stair" },
+  { glob = "out/mason_step27_steep_roof_front.png", caption = "Front elevation with rulers: the ridge at y = 15" },
+  { glob = "out/mason_step27_steep_roof_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step27_steep_roof_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step27_steep_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]

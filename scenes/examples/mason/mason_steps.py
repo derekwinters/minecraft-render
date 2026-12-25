@@ -54,7 +54,7 @@ def roof_fact(roof):
         return f'slabs at y = {roof.ridge_y}, on the walls'
     if roof.style == 'shed':
         return f'back edge at y = {roof.ridge_y}'
-    return f'ridge at y = {roof.ridge_y}'
+    return f'ridge at y = {roof.ridge_y}' + (', 2 up for each 1 in' if roof.steep else '')
 
 
 def nice(block):
@@ -353,6 +353,11 @@ def side_labels(b):
         out.append(L(line(b, 'jetty', f'its floor at y = {up - 1}, {x.jetty} out'),
                      (mx, up - 1, x.z0 - x.jetty + 0.5), side='right'))
         out.append(L(f'Upper front wall, over the jetty', (mx, up + 2.5, x.z0 - x.jetty), side='right'))
+    r = b.roof
+    if r and r.steep and r.ridge_along == 'x':        # its profile: the front slope, cut
+        k = 2                                         # two rows in from the overhang
+        out.append(L(line(b, 'roof', f'2 up for each 1 in, ridge at y = {r.ridge_y}'),
+                     (mx, x.top + 2 * k + 0.5, x.storey_box(x.storeys - 1).z0 - 1 + k + 0.5), side='right'))
     if b.balcony:
         bx, by, bz = b.balcony.door
         out.append(L(line(b, 'balcony', f'floor at y = {by - 1}, level with the upper floor'),
