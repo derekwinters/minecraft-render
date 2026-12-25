@@ -259,14 +259,14 @@ def _block(src, n, words):
 
 def _stair_block(src, n, words):
     """A roof's or stairs' block: 'oak', 'oak stairs', 'stone bricks' -> a stairs block."""
-    name = '_'.join(words.split())
+    name = re.sub(r'_slabs?$', '_stairs', '_'.join(words.split()))   # 'oak slabs' (a flat roof)
     for guess in (name, name + '_stairs', name + '_planks', STAIRS_FOR.get(name)):
         if guess in PALETTE and PALETTE[guess].shape == 'stairs':
             return guess
         if guess in STAIRS_FOR:
             return STAIRS_FOR[guess]
     if name in PALETTE:
-        _err(src, n, f"there are no stairs of '{words}'")
+        _err(src, n, f"there are no stairs or slabs of '{words}'")
     return _block(src, n, words)                 # raises, with a suggestion
 
 
@@ -279,12 +279,15 @@ def _raised(src, n, value):
     return Plinth(height, _block(src, n, block) if block else PLINTH_BLOCK)
 
 
-def _sunk(src, n, value):
-    """'1' or '1 block' -> 1."""
-    depth = _number(r'(\d+)(\s+blocks?)?')(value)
-    if not depth:
-        _err(src, n, f"sunk should be how many blocks down, like 'sunk: 1', not '{value}'")
-    return depth
+def _count(word, unit, example):
+    """A reader for a line that is one number, its unit optional: for
+    'sunk: 1 block', _count('sunk', 'block', 1) reads 1."""
+    def read(src, n, value):
+        m = re.fullmatch(rf'(\d+)(\s+{unit}s?)?', value)
+        if not m or not int(m[1]):
+            _err(src, n, f"{word} should be how many {unit}s, like '{word}: {example}', not '{value}'")
+        return int(m[1])
+    return read
 
 
 def _site(src, n, value):
@@ -319,14 +322,6 @@ def _sizes(src, n, value, example, words=('wide', 'deep', 'tall'), sides=()):
 def _box(src, n, value):
     size, _ = _sizes(src, n, value, 'box: 7 wide, 5 deep, 4 tall')
     return Box(size['wide'], size['deep'], size['tall'])
-
-
-def _storeys(src, n, value):
-    """'2' or '2 storeys' -> 2."""
-    m = re.fullmatch(r'(\d+)(\s+storeys?)?', value)
-    if not m or not int(m[1]):
-        _err(src, n, f"storeys should be how many, like 'storeys: 2', not '{value}'")
-    return int(m[1])
 
 
 def _at(src, n, value):
@@ -371,7 +366,8 @@ def _roof(src, n, value):
     return Roof(kind, _stair_block(src, n, block or ROOF_BLOCK))
 
 
-DOOR_PLACES = {'front': 'front', 'wing front': 'wing front', 'wing': 'wing front'}
+DOOR_PLACES = {'front': 'front', 'wing front': 'wing front', 'wing': 'wing front',
+               'front of the wing': 'wing front'}
 
 
 def _door(src, n, value):
@@ -453,11 +449,11 @@ SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs'}   # 
 WORDS = {                 # in the order a file is read: ground up
     'site': _site,
     'box': _box,
-    'storeys': _storeys,
+    'storeys': _count('storeys', 'storey', 2),
     'stairs': _stairs,
     'at': _at,
     'raised': _raised,
-    'sunk': _sunk,
+    'sunk': _count('sunk', 'block', 1),
     'walls': _block,
     'corners': _block,
     'floor': _floor,
@@ -501,26 +497,28 @@ def parse(text, src='<text>'):
 def compile_text(text, src='<text>'):
     """Compile Mason text into a Build (the parts and a World of blocks)."""
     facts = parse(text, src)
+    got = {word: fact[1] for word, fact in facts.items()}   # what each line says, read
+    line = {word: fact[0] for word, fact in facts.items()}  # its line number
     if 'box' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
-    site = facts['site'][1] if 'site' in facts else Site(*SITE_CHUNKS)
-    bn, box = facts['box'][:2]
-    box.walls = facts['walls'][1] if 'walls' in facts else WALL_BLOCK
-    box.floor = facts['floor'][1] if 'floor' in facts else box.walls
-    box.upper_floor = facts['floor'][1] if 'floor' in facts else UPPER_FLOOR_BLOCK
-    box.corners = facts['corners'][1] if 'corners' in facts else box.walls
-    box.storeys = facts['storeys'][1] if 'storeys' in facts else 1
+    site = got.get('site', Site(*SITE_CHUNKS))
+    bn, box = line['box'], got['box']
+    box.walls = got.get('walls', WALL_BLOCK)
+    box.floor = got.get('floor', box.walls)
+    box.upper_floor = got.get('floor', UPPER_FLOOR_BLOCK)
+    box.corners = got.get('corners', box.walls)
+    box.storeys = got.get('storeys', 1)
     if box.width > site.width or box.depth > site.depth:
         _err(src, bn, f'the box ({box.width} x {box.depth}) does not fit on the site '
                       f'({site.width} x {site.depth} blocks)')
-    wing = facts['wing'][1] if 'wing' in facts else None
+    wing = got.get('wing')
     wide = wing.wide if wing else 0                     # the house: the box and its wing
     if wing and wing.deep > box.depth:
-        _err(src, facts['wing'][0], f'a wing can be as deep as the box ({box.depth}) but no deeper')
+        _err(src, line['wing'], f'a wing can be as deep as the box ({box.depth}) but no deeper')
     if box.width + wide > site.width:
-        _err(src, facts['wing'][0], f'the box and its wing ({box.width + wide} wide) do not fit '
-                                    f'on the site ({site.width} blocks)')
-    an, spot = facts.get('at', (bn, None))[:2]
+        _err(src, line['wing'], f'the box and its wing ({box.width + wide} wide) do not fit '
+                                f'on the site ({site.width} blocks)')
+    an, spot = line.get('at', bn), got.get('at')
     if spot is None:                                    # the house centred on the site
         spot = ((site.width - box.width - wide) // 2, (site.depth - box.depth) // 2)
     box.x0, box.z0 = spot[0] + (wide if wing and not wing.right else 0), spot[1]
@@ -532,28 +530,28 @@ def compile_text(text, src='<text>'):
         wing.box = Box(wing.wide + 1, wing.deep, box.height, box.walls, box.floor, box.upper_floor,
                        box.corners, x0, box.z1 - wing.deep + 1, storeys=box.storeys)
         if not 0 <= wing.box.x0 <= wing.box.x1 < site.width:
-            _err(src, facts['wing'][0], 'the wing runs off the site: move the box with at:')
+            _err(src, line['wing'], 'the wing runs off the site: move the box with at:')
 
-    plinth = facts['raised'][1] if 'raised' in facts else None
-    sunk = facts['sunk'][1] if 'sunk' in facts else 0
+    plinth = got.get('raised')
+    sunk = got.get('sunk', 0)
     if plinth and sunk:
-        _err(src, facts['sunk'][0], f"a box can be raised or sunk, not both "
-                                    f"(raised is on line {facts['raised'][0]})")
+        _err(src, line['sunk'], f"a box can be raised or sunk, not both "
+                                f"(raised is on line {line['raised']})")
     box.base = plinth.height if plinth else -sunk
     if wing:
         wing.box.base = box.base
-    patio = facts['patio'][1] if 'patio' in facts else None
-    door = facts['door'][1] if 'door' in facts else None
+    patio = got.get('patio')
+    door = got.get('door')
     front = box.z0 - (patio.depth if patio else 0)      # where the steps start
     if door and 'wing front' in door.places and not wing:
-        _err(src, facts['door'][0], "there is no wing for a 'wing front' door: add a 'wing:' line")
+        _err(src, line['door'], "there is no wing for a 'wing front' door: add a 'wing:' line")
     front_door = door and 'front' in door.places
     n_steps = plinth.height if plinth else sunk if (front_door or patio) else 0
     if front - n_steps < 0:
         what, word = (('patio', 'patio') if patio and front < 0 else
                       ('front step', 'raised' if plinth else 'sunk'))
-        _err(src, facts[word][0], f'there is no room on the site for the {what}: '
-                                  'move the box back with at:')
+        _err(src, line[word], f'there is no room on the site for the {what}: '
+                              'move the box back with at:')
 
     w = World()
     w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
@@ -574,10 +572,10 @@ def compile_text(text, src='<text>'):
         for i in range(box.storeys):
             w.clear(shared, box.storey_base(i), wing.box.z0 + 1,
                     shared, box.storey_base(i) + box.height - 1, wing.box.z1 - 1)
-    stairs = facts['stairs'][1] if 'stairs' in facts else None
+    stairs = got.get('stairs')
     if stairs and box.storeys < 2:
-        _err(src, facts['stairs'][0], "stairs go up to a second storey: add 'storeys: 2'")
-    ladder = _upper_floors(src, facts.get('stairs', (0,))[0], w, box, stairs)
+        _err(src, line['stairs'], "stairs go up to a second storey: add 'storeys: 2'")
+    ladder = _upper_floors(src, line.get('stairs', 0), w, box, stairs)
     for place in door.places if door else ():         # each in the middle of its front wall
         b = box if place == 'front' else wing.box
         x = (b.x0 + b.x1) // 2
@@ -587,27 +585,26 @@ def compile_text(text, src='<text>'):
             door.x, door.y, door.z = x, box.base, b.z0
         else:                                           # its own step, when raised or sunk
             steps[:0] = _steps(w, b, b.z0, plinth.height if plinth else sunk, plinth)
-    windows = facts['windows'][1] if 'windows' in facts else None
+    windows = got.get('windows')
     if windows:
         _windows_in(w, box, windows, door, wing, stairs)
-    roof = facts['roof'][1] if 'roof' in facts else None
+    roof = got.get('roof')
     if roof:
         _roof_on(w, box, roof)
         if wing:                                        # the same style, running out from the box
             _roof_on(w, wing.box, Roof(roof.style, roof.block), along_x=True,
                      keep_out=(lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0))
-    chimney = facts['chimney'][1] if 'chimney' in facts else None
-    if chimney:
-        ch = chimney
+    ch = chimney = got.get('chimney')
+    if ch:
         ch.x = box.x1 + 1 if ch.right else box.x0 - 1
         ch.z = box.z1 if ch.back else box.z0
         ch.top = (roof.ridge_y if roof else box.top) + 2
         if wing and ch.right == wing.right:
-            _err(src, facts['chimney'][0], 'the chimney would be inside the wing: put it on the '
-                                           f"{'left' if wing.right else 'right'}")
+            _err(src, line['chimney'], 'the chimney would be inside the wing: put it on the '
+                                       f"{'left' if wing.right else 'right'}")
         if not 0 <= ch.x < site.width:
-            _err(src, facts['chimney'][0], 'there is no room on the site beside the box for '
-                                           'the chimney: move the box with at:')
+            _err(src, line['chimney'], 'there is no room on the site beside the box for '
+                                       'the chimney: move the box with at:')
         w.fill(ch.x, 0, ch.z, ch.x, ch.top, ch.z, ch.block)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, chimney, ladder,
                  patio, steps, stairs, wing, {word: fact[2] for word, fact in facts.items()},

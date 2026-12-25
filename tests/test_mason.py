@@ -792,6 +792,30 @@ class Step14FlatRoof(unittest.TestCase):
         self.assertEqual(b.chimney.top, 6)
 
 
+class RefinementAfterStep14(unittest.TestCase):
+    def test_a_roof_block_may_be_named_as_slabs(self):
+        plain = compile_text(BOX + 'roof: flat, oak\n')
+        for said in ('flat, oak slabs', 'flat, oak slab', 'oak stairs, flat'):
+            b = compile_text(BOX + f'roof: {said}\n')
+            self.assertEqual(list(b.world.items()), list(plain.world.items()), said)
+        self.assertEqual(compile_text(BOX + 'roof: gable, spruce slabs\n').roof.block, 'spruce_stairs')
+
+    def test_front_of_the_wing(self):
+        b = compile_text(BOX + 'wing: right, 4 wide, 3 deep\ndoor: front of the wing\n')
+        self.assertEqual(b.door.places, ['wing front'])
+
+    def test_count_lines(self):
+        self.assertEqual(compile_text(BOX + 'sunk: 2 blocks\nstoreys: 2 storeys\n').sunk, 2)
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'storeys: 2 floors\n')
+        self.assertIn("like 'storeys: 2'", str(cm.exception))
+
+    def test_every_step_file_still_compiles(self):
+        for name in sorted(os.listdir(STEPS)):
+            if name.endswith('.mason'):
+                compile_file(os.path.join(STEPS, name))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

@@ -460,3 +460,21 @@ front to back, here with no climb at all and slabs in place of stairs.
 A parapet (a low wall round the edge) was left out: it needs a second
 block and a rule for how it meets the overhang, and a flat roof reads
 clearly without it. It can come later as `roof: flat, oak, parapet`.
+
+### Refinement after step 14
+
+Reread all sixteen files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks
+as before the refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `roof: flat, oak slabs`: "there are no stairs of 'oak slabs'" | the same as `roof: flat, oak` | A flat roof is slabs, so a reader will write slabs. Any roof now takes `oak slabs` (or `oak slab`) as its block; it still means oak, made into stairs or slabs as the style needs. A block with neither says "no stairs or slabs of". |
+| `door: wing front` only | also `door: front of the wing` | Reads as a sentence; `wing` alone also works. |
+| `doors: front, wing front, oak` or `wing door: front, oak`? | `doors:` kept | Rereading step 13, the one line still says where every door is. `wing door:` would start a second set of words for the wing. |
+| `windows: 2 per wall` now means "up to 2" in a short wall: say `up to 2 per wall`? | kept | Most walls get exactly the number; the wing's short walls are the exception, and the picture shows them. A longer line for every file to cover a few walls was not worth it. |
+| flat roof parapet | not added | See step 14. |
+| `sunk:` and `storeys:` each with their own reader | one reader for a line that is a single number | Not a language change: the compiler is smaller, and both say "should be how many blocks (or storeys), like 'sunk: 1'". |
+
+Next steps: a balcony over the patio, then (proposed) a back door, a
+parapet on a flat roof, and a porch roof over the patio.
