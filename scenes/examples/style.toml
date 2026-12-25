@@ -467,3 +467,15 @@ outputs = [
   { glob = "out/mason_step36_shed_on_the_wing_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step36_shed_on_the_wing_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step37-corner-tower"
+title = "Mason step 37: a corner tower"
+scene = [{ path = "mason/mason_steps.py", args = ["step37_corner_tower"] }]
+outputs = [
+  { glob = "out/mason_step37_corner_tower_iso.png", caption = "Isometric view: the front left corner of the house rises one storey above the eaves, with its own hip roof" },
+  { glob = "out/mason_step37_corner_tower_front.png", caption = "Front elevation with rulers: the tower's walls up to y = 14, its roof's top at y = 16" },
+  { glob = "out/mason_step37_corner_tower_rear.png", caption = "Isometric view from behind: the tower's back and right windows above the roof" },
+  { glob = "out/mason_step37_corner_tower_section.png", caption = "Cut through the middle, seen from the front: the tower's floor at the eaves" },
+  { glob = "out/mason_step37_corner_tower_top.png", caption = "Plan from above, chunk edges dashed" },
+]

@@ -1938,6 +1938,50 @@ class RefinementAfterStep36(unittest.TestCase):
         self.assertIn('which roof for the house?', str(cm.exception))
 
 
+class Step37CornerTower(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step37_corner_tower.mason'))
+
+    def test_the_tower_rises_a_storey_above_the_eaves(self):
+        b, w = self.b, self.b.world
+        tb = b.tower.box
+        self.assertEqual((tb.x0, tb.x1, tb.z0, tb.z1, tb.top, b.tower.roof_y), (4, 6, 5, 7, 14, 16))
+        self.assertEqual(w.get(4, 14, 5).name, 'oak_log')                     # its outer corner post
+        self.assertEqual(w.get(5, 10, 6).name, 'oak_planks')                  # its floor, at the eaves
+        self.assertIsNone(w.get(5, 11, 6))                                     # the house's roof cleared inside
+        self.assertEqual(w.get(5, 16, 6).name, 'oak_slab')                    # the top of its hip roof
+        self.assertEqual(sorted(p for p in b.windows.cells if p[1] == 12),
+                         [(4, 12, 6), (5, 12, 5), (5, 12, 7), (6, 12, 6)])     # one in each wall, above the roof
+
+    def test_only_the_corner_changes_from_step21(self):
+        old = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason'))
+        diff = changed(old.world, self.b.world)
+        self.assertTrue(diff)
+        self.assertTrue(all(y > old.box.top and x <= 7 and z <= 8 for x, y, z in diff), diff)
+
+    def test_words(self):
+        two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nroof: gable, oak\n'
+        b = compile_text(two + 'tower: 3 storeys, the back right corner, 3 wide\n')
+        self.assertEqual((b.tower.box.x0, b.tower.box.z0), (b.box.x1 - 2, b.box.z1 - 2))
+        for text, expect in (('tower: front left, 3 wide, 2 storeys', 'more storeys than the box'),
+                             ('tower: front left, 4 wide, 3 storeys', 'here 3 to 3'),
+                             ('tower: left, 3 wide, 3 storeys', 'which corner'),
+                             ('tower: front left, 3 wide, 1 storey above', 'which corner'),
+                             ('tower: front left, 3 wide', 'which corner'),
+                             ('tower: front left, 3 wide, 3 deep, 3 storeys', 'not a size'),
+                             ('tower: back right, 3 wide, 3 storeys\nchimney: back right', 'chimney is in the back right'),
+                             ('tower: back left, 3 wide, 3 storeys\nwing: left, 4 wide, 3 deep, 1 storey',
+                              "wing's roof would run into the tower"),
+                             ('tower: front left, 3 wide, 3 storeys\njetty: front', "can't have a tower")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(two + text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+        with self.assertRaises(MasonError) as cm:
+            compile_text(two.replace('gable, oak', 'gable, oak, steep') + 'tower: front left, 3 wide, 3 storeys\n')
+        self.assertIn("under the roof's ridge", str(cm.exception))
+        compile_text(two + 'tower: front left, 3 wide, 3 storeys\nwing: right, 4 wide, 3 deep, 1 storey\n')   # the other side: fine
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

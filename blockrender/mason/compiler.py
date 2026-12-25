@@ -192,6 +192,17 @@ class Roof:
 
 
 @dataclass
+class Tower:
+    """A square box in a corner of the box, its two outer walls in line
+    with the box's, rising through the roof with storeys of its own."""
+    place: str            # a corner: 'front left', 'back right', ...
+    wide: int             # along both sides
+    storeys: int          # counted from the ground, more than the box's
+    box: Box | None = None   # the tower as a box, set when built
+    roof_y: int = 0       # y of its roof's top, set when built
+
+
+@dataclass
 class Chimney:
     """A one-block column outside the box: beside a side wall at one corner,
     or against the middle of a wall, with a hearth in the wall if asked."""
@@ -231,6 +242,7 @@ class Build:
     balcony: Balcony | None = None
     cellar_ladder: list = field(default_factory=list)   # (x, y, z) of each block of the ladder down
     trim: list = field(default_factory=list)   # (x, y, z) of each lintel and sill
+    tower: Tower | None = None
 
 
 # ------------------------------------------------------------ reading a line
@@ -618,18 +630,40 @@ def _roof(src, n, value):
     return Roof(kind, stairs, parapet=parapet, steep=steep, ridge=ridge, wing_shed=wing_shed)
 
 
+def _spot(p):
+    """'the left wall' -> 'left'; 'right back corner' -> 'back right'; anything else -> None."""
+    words = set(p.replace('-', ' ').split()) - {'the', 'corner', 'wall', 'side'}
+    if len(words) == 1 and words <= set(OUT):           # the middle of a wall
+        return words.pop()
+    if len(words) == 2 and words <= set(OUT) and len(words & {'front', 'back'}) == 1:
+        return ' '.join(sorted(words, key=['front', 'back', 'left', 'right'].index))
+    return None
+
+
+def _tower(src, n, value):
+    """'front left, 3 wide, 3 storeys' (any order) -> a Tower."""
+    example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', None, 0, []
+    for p in _phrases(value):
+        m, c = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)( tall| high)?', p), _spot(p)
+        if c and ' ' in c and not where:
+            where = c
+        elif c or re.search(r'\b(storey|story|stories|storeys|above|higher|tall|high)\b', p) and not m or m and storeys:
+            _err(src, n, f"say which corner and how many storeys from the ground, like '{example}'")
+        elif m:
+            storeys = int(m[1])
+        else:
+            rest.append(p)
+    size, _ = _sizes(src, n, ', '.join(rest), example, ('wide',))
+    if not where or not storeys:
+        _err(src, n, f"say which corner and how many storeys from the ground, like '{example}'")
+    return Tower(where, size['wide'], storeys)
+
+
 def _chimney(src, n, value):
     """'back right, bricks' or 'left, stone bricks, with a hearth' (any
     order; the block may be left out) -> a Chimney."""
-    def spot(p):
-        words = set(p.replace('-', ' ').split()) - {'the', 'corner', 'wall', 'side'}
-        if len(words) == 1 and words <= set(OUT):       # the middle of a wall
-            return words.pop()
-        if len(words) == 2 and words <= set(OUT) and len(words & {'front', 'back'}) == 1:
-            return ' '.join(sorted(words, key=['front', 'back', 'left', 'right'].index))
-        return None
     hearth, value = _flag(value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
-    where, block = _parts(src, n, value, spot, 'chimney: left, stone bricks, with a hearth')
+    where, block = _parts(src, n, value, _spot, 'chimney: left, stone bricks, with a hearth')
     if where is None:
         _err(src, n, "where? Write a wall ('left', 'right', 'back') or a corner ('back right')")
     if hearth and where not in OUT:
@@ -657,6 +691,7 @@ WORDS = {                 # in the order a file is read: ground up
     'windows': _windows,
     'trim': _block,
     'roof': _roof,
+    'tower': _tower,
     'chimney': _chimney,
 }
 SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio',
@@ -890,6 +925,9 @@ def compile_text(text, src='<text>'):
             _wing_roof(src, line['roof'], w, box, wing, roof)
         elif roof.wing_shed:
             fail('roof', "there is no wing for the shed: add a 'wing:' line")
+    tower = got.get('tower')
+    if tower:
+        _tower_on(src, line['tower'], w, box, tower, roof, windows, wing, ch)
     if patio and patio.roofed:
         _patio_roof(src, line['patio'], w, box, patio)
     if ch:
@@ -907,7 +945,7 @@ def compile_text(text, src='<text>'):
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
-                 cellar_ladder=cellar_ladder, trim=trimmed)
+                 cellar_ladder=cellar_ladder, trim=trimmed, tower=tower)
 
 
 def _shell(w, box, plinth):
@@ -920,23 +958,28 @@ def _shell(w, box, plinth):
     p = bool(plinth)                                    # the plinth's block under the walls
     w.fill(box.x0 + p, box.base - 1, box.z0 + p, box.x1 - p, box.base - 1, box.z1 - p, box.floor)
     for i in range(box.storeys):
-        b = box.storey_box(i)
-        x0, x1, z0, z1 = b.x0, b.x1, b.z0, b.z1
-        y0, y1 = box.storey_base(i) - (i > 0), box.storey_base(i) + box.height - 1
-        w.hollow(x0, y0, z0, x1, y1, z1, box.walls_of(i))
-        w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
-        if i:                                           # the floor under it
-            w.fill(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1, box.upper_floor)
-        for x, z in ((x0, z0), (x1, z1)) if i and box.upstairs else ():   # the beam round its foot
-            w.fill(x0 + 1, y0, z, x1 - 1, y0, z, box.corners, axis='x')
-            w.fill(x, y0, z0 + 1, x, y0, z1 - 1, box.corners, axis='z')
-        for x in (x0, x1):                              # corner posts
-            for z in (z0, z1):
-                w.fill(x, y0, z, x, y1, z, box.corners)
-        if not i and box.foot:                          # a band round the lowest row that shows
-            yf = max(y0, 0)                             # (on a sunk box, the one at the grass)
-            w.hollow(x0, yf, z0, x1, yf, z1, box.foot)
-            w.clear(x0 + 1, yf, z0 + 1, x1 - 1, yf, z1 - 1)
+        _storey(w, box, i)
+
+
+def _storey(w, box, i):
+    """Storey i of a box: see _shell."""
+    b = box.storey_box(i)
+    x0, x1, z0, z1 = b.x0, b.x1, b.z0, b.z1
+    y0, y1 = box.storey_base(i) - (i > 0), box.storey_base(i) + box.height - 1
+    w.hollow(x0, y0, z0, x1, y1, z1, box.walls_of(i))
+    w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
+    if i:                                           # the floor under it
+        w.fill(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1, box.upper_floor)
+    for x, z in ((x0, z0), (x1, z1)) if i and box.upstairs else ():   # the beam round its foot
+        w.fill(x0 + 1, y0, z, x1 - 1, y0, z, box.corners, axis='x')
+        w.fill(x, y0, z0 + 1, x, y0, z1 - 1, box.corners, axis='z')
+    for x in (x0, x1):                              # corner posts
+        for z in (z0, z1):
+            w.fill(x, y0, z, x, y1, z, box.corners)
+    if not i and box.foot:                          # a band round the lowest row that shows
+        yf = max(y0, 0)                             # (on a sunk box, the one at the grass)
+        w.hollow(x0, yf, z0, x1, yf, z1, box.foot)
+        w.clear(x0 + 1, yf, z0 + 1, x1 - 1, yf, z1 - 1)
 
 
 def _weather(block, x, y, z):
@@ -1118,6 +1161,45 @@ def _wing_roof(src, n, w, box, wing, roof):
     wing.roof_y, wing.shed_y = high, (ys[0], high)
 
 
+def _tower_on(src, n, w, box, tower, roof, windows, wing, ch):
+    """A tower in a corner of the box: the box's roof cleared over it (and
+    the overhang on its outer sides), then its storeys above the box's,
+    each built as a storey of the box is, the first standing on a floor at
+    the box's eaves; windows in its walls where the box's roof is not in
+    front of them; and a hip roof of the box's roof block on top."""
+    right, back, t = 'right' in tower.place, 'back' in tower.place, tower.wide
+    if tower.storeys <= box.storeys:
+        _err(src, n, f'a tower rises above the box: give it more storeys than the box ({box.storeys})')
+    if not 3 <= t <= min(box.width, box.depth) - 2:
+        _err(src, n, f'a tower is at least 3 wide and leaves 2 blocks of the box beside it: here 3 to '
+                     f'{min(box.width, box.depth) - 2}')
+    if box.jetty:
+        _err(src, n, "a jettied house can't have a tower so far: leave out one or the other")
+    if ch and ch.place == tower.place:
+        _err(src, n, f'the chimney is in the {tower.place} corner: put the tower in another corner')
+    tb = tower.box = dataclasses.replace(box, x0=box.x1 - t + 1 if right else box.x0, width=t, depth=t,
+                                         z0=box.z1 - t + 1 if back else box.z0, storeys=tower.storeys)
+    if wing and wing.right == right and wing.box.z0 - 1 <= tb.z1:
+        _err(src, n, f"the wing's roof would run into the tower: put the tower in a front corner on that "
+                     f"side, or make the wing less deep")
+    y = (roof.ridge_y if roof else box.top) + 1
+    w.clear(tb.x0 - (not right), box.top + 1, tb.z0 - (not back), tb.x1 + right, y, tb.z1 + back)
+    for i in range(box.storeys, tower.storeys):
+        _storey(w, tb, i)
+    if roof and tb.top < roof.ridge_y:
+        _err(src, n, f"the tower's top (y = {tb.top}) is under the roof's ridge (y = {roof.ridge_y}): "
+                     f"give it more storeys")
+    for s in range(box.storeys, tower.storeys) if windows else ():
+        for name, cells, axis in _walls(tb, [], None):
+            dx, dz = OUT[name]
+            _spread(w, windows, s, cells, axis, tb.storey_base(s) + 1, lambda pane, rows:
+                    any(w.get(x + dx, yy, z + dz) for x, z in pane for yy in rows))
+    if roof:
+        r = Roof('hip', roof.block, steep=roof.steep)
+        _roof_on(w, tb, r)
+        tower.roof_y = r.ridge_y
+
+
 def _balcony_on(src, n, w, box, balcony, patio, door):
     """The floor between the ground and upper storeys, carried out over the
     whole patio (or as far as a patio's default depth, on posts); a fence
@@ -1170,22 +1252,30 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=()):
             if name not in [n for n, _, _ in walls[s]]:
                 continue
             _, cells, axis = next(wall for wall in walls[s] if wall[0] == name)
-            wide, y = windows.of(s, 'wide'), box.storey_base(s) + 1
-            ends = [0] + [i for i in range(1, len(cells)) if not _beside(cells[i - 1], cells[i])] + [len(cells)]
-            fit = sum((b - a + 1) // (wide + 1) for a, b in zip(ends, ends[1:]))   # wall either side of each
-            k = min(windows.of(s, 'per_wall'), fit)
-            for i in range(k):                          # the middle of k equal stretches
-                at = int((i + 0.5) * len(cells) / k + 0.5 - wide / 2)
-                pane = cells[at:at + wide]
-                rows = range(y, y + windows.of(s, 'tall'))
-                if len(pane) == 2 and not _beside(*pane):
-                    continue                            # a pair split by a door: wall
-                if not on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in rows for dx, dz in OUT.values()} \
-                        and not {(x, yy, z) for x, z in pane for yy in rows} & set(hidden):
-                    for x, z in pane:
-                        for yy in rows:
-                            w.put(x, yy, z, windows.block, axis=axis)
-                        windows.cells.append((x, y, z))
+            _spread(w, windows, s, cells, axis, box.storey_base(s) + 1, lambda pane, rows:
+                    on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in rows for dx, dz in OUT.values()}
+                    or {(x, yy, z) for x, z in pane for yy in rows} & set(hidden))
+
+
+def _spread(w, windows, s, cells, axis, y, blocked):
+    """Storey s's windows in one wall (`cells`: [(x, z)] between its
+    corners and clear of doors), from row y up: the wall shared out into
+    equal stretches, a window (its panes nearest the middle) in each; as
+    many as fit with wall either side of each. A window where
+    blocked(panes, rows) is left as wall."""
+    wide = windows.of(s, 'wide')
+    ends = [0] + [i for i in range(1, len(cells)) if not _beside(cells[i - 1], cells[i])] + [len(cells)]
+    fit = sum((b - a + 1) // (wide + 1) for a, b in zip(ends, ends[1:]))
+    k = min(windows.of(s, 'per_wall'), fit)
+    for i in range(k):
+        at = int((i + 0.5) * len(cells) / k + 0.5 - wide / 2)
+        pane, rows = cells[at:at + wide], range(y, y + windows.of(s, 'tall'))
+        if len(pane) == 2 and not _beside(*pane) or blocked(pane, rows):
+            continue                                    # (a pair split by a door)
+        for x, z in pane:
+            for yy in rows:
+                w.put(x, yy, z, windows.block, axis=axis)
+            windows.cells.append((x, y, z))
 
 
 def _beside(a, b):
