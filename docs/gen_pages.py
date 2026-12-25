@@ -1,4 +1,4 @@
-"""mkdocs-gen-files script: generate the Styles pages (docs/tools/site-pages.md).
+"""mkdocs-gen-files script: generate the Styles and Cities pages (docs/tools/site-pages.md).
 
 All the logic is in blockrender.tools.site; this only hands its pages and file
 copies to MkDocs. Inputs: BLOCKRENDER_SITE_ROOT (folder that holds scenes/,

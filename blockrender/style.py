@@ -5,6 +5,11 @@ greymantle stone style). It has a set of *modules*, one per building or
 structure (`[[module]]`), and may have whole-style renders (`[[render]]`, for
 example a layout of several modules together). A module may have *variants*
 (material or colour alternatives).
+A *city* is one specific build made in a style (for example Jarngard, built in
+the greymantle style): its folder holds the same manifest with `kind = "city"`
+and `style = "<style slug>"`, and its `[[render]]` groups hold the city's own
+layouts (and `[[module]]` any structure that belongs to that city alone). The
+style it names must exist and be a style, not another city.
 Tools, workflows and the docs site read styles only through this module, so
 adding a style is "add a folder with a style.toml", nothing else.
 
@@ -17,6 +22,8 @@ globs are relative to the root, the folder that holds `scenes/`, because scenes
 run with the root as working directory and write to `out/...`):
 
     schema = 1                         # optional, the only version is 1
+    kind = "style"                     # optional: "style" (default) or "city"
+    style = "greymantle"               # a city only, required: the style it is built in
     slug = "greymantle"                # optional, defaults to the folder name
     title = "Greymantle"               # required
     summary = "One line."              # required
@@ -71,7 +78,12 @@ ID_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 GLOB_CHARS = set('*?[')
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-TOP_KEYS = {'schema', 'slug', 'title', 'summary', 'order', 'hero', 'readme', 'render', 'module'}
+TOP_KEYS = {'schema', 'kind', 'style', 'slug', 'title', 'summary', 'order', 'hero', 'readme',
+            'render', 'module'}
+# What a manifest describes: a style (a look and palette with its modules) or a city
+# (one specific build made in a style; it names that style in `style`).
+KINDS = ('style', 'city')
+DEFAULT_KIND = 'style'
 GROUP_KEYS = {'id', 'title', 'summary', 'scene', 'outputs', 'hero', 'exports', 'readme'}
 MODULE_KEYS = GROUP_KEYS | {'variants'}
 VARIANT_KEYS = {'id', 'title', 'summary', 'outputs', 'hero', 'exports'}
@@ -139,6 +151,8 @@ class Group:
 
 @dataclass
 class BuildStyle:
+    """One manifest: a style (`kind == 'style'`) or a city built in a style
+    (`kind == 'city'`, `style` is that style's slug)."""
     slug: str
     title: str
     summary: str
@@ -149,6 +163,12 @@ class BuildStyle:
     readme: str | None = None    # path relative to the root
     renders: list = field(default_factory=list)      # [Group]
     modules: list = field(default_factory=list)      # [Group]
+    kind: str = DEFAULT_KIND     # 'style' or 'city'
+    style: str | None = None     # a city's style slug; None for a style
+
+    @property
+    def is_city(self):
+        return self.kind == 'city'
 
     @property
     def groups(self):
@@ -431,6 +451,15 @@ def load(path, root=None):
     schema = data.get('schema', SCHEMA)
     if schema != SCHEMA:
         c.err('schema', f'unsupported schema {schema!r} (this loader reads schema {SCHEMA})')
+    mkind = c.string(data, 'kind', '', default=DEFAULT_KIND)
+    if mkind not in KINDS:
+        c.err('kind', f'{mkind!r} must be one of {", ".join(KINDS)}')
+        mkind = DEFAULT_KIND
+    built_in = None
+    if mkind == 'city':
+        built_in = c.ident(data, 'style', '')
+    elif 'style' in data:
+        c.err('style', 'only a city names the style it is built in (set kind = "city")')
     folder = os.path.basename(bdir)
     slug = c.ident(data, 'slug', '') if 'slug' in data else folder
     if 'slug' not in data and not ID_RE.match(folder):
@@ -485,7 +514,7 @@ def load(path, root=None):
     if c.problems:
         raise ManifestError(c.problems)
     return BuildStyle(slug, title, summary, order, rel, _rel(bdir, root), hero, readme,
-                      groups['render'], groups['module'])
+                      groups['render'], groups['module'], mkind, built_in)
 
 
 def manifests(root=None):
@@ -513,16 +542,34 @@ def discover(root=None):
         if b.slug in slugs:
             problems.append((b.path, 'slug', f'duplicate slug {b.slug!r} (also {slugs[b.slug]})'))
         slugs.setdefault(b.slug, b.path)
+    kinds = {b.slug: b.kind for b in found}
+    for b in found:
+        if b.is_city and b.style not in kinds:
+            problems.append((b.path, 'style', f'names no style {b.style!r} (known styles: '
+                             f'{", ".join(s for s, k in kinds.items() if k == "style") or "none"})'))
+        elif b.is_city and kinds[b.style] != 'style':
+            problems.append((b.path, 'style', f'{b.style!r} is a city; a city is built in a '
+                             'style'))
     if problems:
         raise ManifestError(problems)
     return sorted(found, key=lambda b: (b.order, b.slug))
+
+
+def styles_only(bps):
+    """The styles of a discover() result (cities left out), in order."""
+    return [b for b in bps if not b.is_city]
+
+
+def cities(bps, style=None):
+    """The cities of a discover() result, in order; with `style`, only those built in it."""
+    return [b for b in bps if b.is_city and (style is None or b.style == style)]
 
 
 # --------------------------------------------------------------------------- CLI
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python -m blockrender.style',
-                                 description='List or check style manifests '
+                                 description='List or check style and city manifests '
                                              '(scenes/*/style.toml).')
     ap.add_argument('--root', default=REPO_ROOT,
                     help='folder that holds scenes/ (default: the repo root)')
@@ -539,7 +586,8 @@ def main(argv=None):
         return 1
     if a.cmd == 'check':
         n = sum(len(b.groups) for b in bps)
-        print(f'ok: {len(bps)} style(s), {n} render(s) and module(s)')
+        nc = len(cities(bps))
+        print(f'ok: {len(bps) - nc} style(s), {nc} city(ies), {n} render(s) and module(s)')
         return 0
     if a.json:
         print(json.dumps([b.to_dict() for b in bps], indent=2))
@@ -547,7 +595,8 @@ def main(argv=None):
     if not bps:
         print('no styles (no scenes/*/style.toml)')
     for b in bps:
-        print(f'{b.slug}  [{b.order}]  {b.title}  ({b.path})')
+        what = f'  city built in {b.style}' if b.is_city else ''
+        print(f'{b.slug}  [{b.order}]  {b.title}{what}  ({b.path})')
         for g in b.groups:
             extra = f', {len(g.variants)} variant(s)' if g.variants else ''
             print(f'  {g.kind:<6} {g.id:<24} {g.title}  ({len(g.scenes)} scene(s){extra})')
