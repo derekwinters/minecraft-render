@@ -28,7 +28,7 @@ class MasonCottage(unittest.TestCase):
         self.assertEqual((x.x0, x.x1, x.z0, x.z1), S.D1_BODY)
         self.assertEqual((x.x0, x.x1, p.z0, x.z0 - 1), S.D1_PORCH)
         self.assertTrue(p.roofed)
-        self.assertEqual(p.roof_y[0], S.D1_PORCH_EAVE)
+        self.assertEqual(p.roof_y, (S.D1_PORCH_EAVE + 1, S.D1_GIRT_Y + 1))   # one higher: against the knee wall
 
     def test_the_height_and_roof(self):
         x, r = self.b.box, self.b.roof
@@ -41,11 +41,31 @@ class MasonCottage(unittest.TestCase):
         b = self.b
         self.assertEqual(set(b.door.at), {'front', 'back'})
         self.assertTrue(b.chimney.back and b.chimney.right)
-        self.assertTrue(b.box.cellar and b.stairs.cells)
+        self.assertTrue(b.box.cellar and b.ladder and not b.stairs)   # a flight would block the back door
         self.assertEqual(b.theme, 'greymantle')
         self.assertFalse(b.box.weathered)
         self.assertEqual((b.box.walls, b.door.block, b.windows.block), ('spruce_planks', 'dark_oak_door', 'glass_pane'))
 
+
+    def test_the_half_storey(self):
+        x = self.b.box
+        self.assertEqual((x.storey_base(1) - 1, x.top), (S.D1_GIRT_Y, S.D1_WALL_TOP))   # floor at the girt, knee wall to 7
+        self.assertEqual((x.height, x.upper), (S.STOREY_TOP - S.F + 1, S.D1_WALL_TOP - S.D1_GIRT_Y))
+
+    def test_the_dormers(self):
+        b, w = self.b, self.b.world
+        self.assertEqual([c[0] for c in b.dormers.cells], [d + 1 for d in S.D1_DORMERS])   # windows at x 5 and 10
+        for x, y, z in b.dormers.cells:
+            self.assertEqual(y, S.D1_DORMER_WIN_Y)                  # y 7..8, as the Python dormers
+            self.assertEqual(w.get(x, S.D1_DORMER_WIN_Y + 1, z).name, 'glass_pane')
+            self.assertEqual(z, S.D1_BODY[2])                       # in the wall's plane; the Python one is a block out
+
+    def test_the_doors_and_windows(self):
+        b, (x0, x1, z0, z1) = self.b, S.D1_BODY
+        self.assertEqual((b.door.at['front'][0], b.door.at['back'][0]), (S.D1_DOOR_X, S.D1_BACK_DOOR_X))
+        self.assertEqual(tuple(sorted(c[0] for c in b.windows.cells if c[2] == z0)), S.D1_WIN_FRONT)
+        self.assertEqual(len([c for c in b.windows.cells if c[2] == z1]), len(S.D1_WIN_BACK) - 1)   # 2 fit by the door
+        self.assertEqual(sorted(c[2] for c in b.windows.cells if c[0] == x0), [8, 9, 10])   # 2 below, 1 in the gable
 
 
 class RefinementAfterGreymantle1(unittest.TestCase):

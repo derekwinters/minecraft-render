@@ -602,26 +602,36 @@ The first real greymantle module written in Mason is the farmhouse
 cottage, `scenes/greymantle/farmhouse_ranch/cottage.mason`, beside the
 Python cottage (`cottage_kit.py`, unchanged). It keeps the cottage's form
 with the words Mason already has: the 8 x 6 footprint at the same place
-on its 16 x 16 plot, walls up to y = 7 on a one-block mud brick plinth,
-a 45 degree dark oak gable with its ridge side to side at y = 10, a full
-width porch 2 deep with a lean-to roof, front and back doors, windows on
-every wall, a brick chimney at the back right, stairs inside and a
-cellar. It is in the greymantle theme and names its own blocks where the
+on its 16 x 16 plot, a 4-row ground storey and a 2-row knee wall up to
+y = 7 on a one-block mud brick plinth, a 45 degree dark oak gable with
+its ridge side to side at y = 10, two dormers on the front slope, a full
+width porch 2 deep with a lean-to roof, front and back doors at x = 8
+(one right of the middle), 2-tall windows (two at the front at x = 5 and
+10, two in each side, one in each gable), a brick chimney at the back
+right, a ladder to the half storey and a cellar. It is in the greymantle theme and names its own blocks where the
 spruce cottage differs (and turns off the theme's weathering and steep
 roof with `not`, and its foot with `no foot`). `python -m blockrender
 scenes/greymantle/farmhouse_ranch/cottage_mason.py` renders it, with
 `out/cottage_mason_compare.png` beside the Python cottage.
+
+Done since the first version, each now in `cottage.mason`:
+
+| Was missing | Now |
+|---|---|
+| A half storey: a short knee wall upstairs (2 rows) under the roof, so the ground storey keeps 4 rows | `box: 8 wide, 6 deep, 4 tall, 2 tall upstairs` (step 38) |
+| Dormers: two small gabled windows standing out of the front slope | `dormers: 2 at the front` (step 39): the same x and window rows; Mason's faces stand in the wall's plane, the Python's one block out on the porch roof |
+| A door off the middle of its wall (the cottage's is one block right) | `doors: front and back, 1 right of the middle` (step 40) |
+| A different number of windows on each wall | `1 on each side upstairs` (step 41) puts one window in the middle of each gable; the rest is `2 per wall`. The Python back wall has 3, with one beside the back door; Mason keeps a block clear beside a door, so 2 fit. |
 
 What the Python cottage has that Mason can't say yet, each with a
 wording it could take:
 
 | Missing | Suggested Mason |
 |---|---|
-| A half storey: a short knee wall upstairs (2 rows) under the roof, so the ground storey keeps 4 rows | `box: 8 wide, 6 deep, 4 tall, 2 tall upstairs` |
-| Dormers: two small gabled windows standing out of the front slope | `dormers: 2 at the front` |
+| Stairs that turn, or start clear of a door: with 4-row storeys a straight flight along the back wall would cover the back door, so the Mason cottage has a ladder | `stairs: spruce, along the left wall, turning` |
 | A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` |
-| A door off the middle of its wall (the cottage's is one block right) | `door: front, 1 right of the middle` |
-| A different number of windows on each wall (2 front, 3 back, 2 a side on both floors) | `windows: 2 at the front, 3 at the back, 2 on each side` |
+| A porch roof against the girt: the Mason one meets the wall one row higher (eave y = 5, not 4), against the knee wall | `patio: ..., roofed at the floor upstairs` |
+| A window beside a door (the Python back wall's x = 7) | `windows: ..., next to the doors` |
 | Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce battens every 2` |
 | A band (girt) round the walls at the upper floor | `walls: spruce, stripped spruce band at the upper floor` |
 | A porch roof of another block, on four posts, with railings and steps | `patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed` |
@@ -2015,7 +2025,7 @@ front keeps its one beside the door and the sides their two.
 |---|---|
 | a wall the line doesn't name: the `per wall` number, else none | `windows: 2 at the front` means the front only, as said; `1 per wall, 3 at the back` changes one wall. |
 | an own number, a `per wall` number and sizes each may be marked `upstairs` | The one upstairs rule: what isn't marked is for every storey. |
-| still as many as fit | A wall's own number is spread and fitted as every window is; the back of the farmhouse cottage asks for 3 and gets 2 beside its door. |
+| still as many as fit | A wall's own number is spread and fitted as every window is; `3 at the back` on the farmhouse cottage would get 2, as its back door leaves room for only two. |
 
 Every earlier file still compiles to exactly the same blocks.
 
@@ -2028,3 +2038,24 @@ needed a change; every file still compiles to exactly the same blocks.
 |---|---|---|
 | `windows: 2 per wall, 0 at the front` worked, but `none at the front` (or `no windows on the left`): "there is no block called ..." | the same as `0 at the front` | How a reader says a blank wall. |
 | `windows: 2 per side`: "there is no block called '2 per side'" | "for the side walls, write '2 on each side'; for every wall, '2 per wall'" | `per side` could mean either; the message gives both. |
+
+### Greymantle 2: the cottage with the new words
+
+`cottage.mason` now uses steps 38 to 41: `box: 8 wide, 6 deep, 4 tall, 2
+tall upstairs` (the Python cottage's 4 rows and 2-row knee wall, in place
+of two 3-row storeys), `dormers: 2 at the front` (x = 4 to 6 and 9 to 11,
+windows y = 7 to 8, as the Python dormers), `doors: front and back, 1
+right of the middle` (both at x = 8) and `windows: 2 per wall, 1 on each
+side upstairs, 2 tall` (2-tall windows at the Python front's x = 5 and
+10, and one in the middle of each gable). The front, the windows and the
+dormers now match the Python cottage's numbers, which
+`tests/test_mason_cottage.py` checks.
+
+| Choice | Why |
+|---|---|
+| a ladder, not `stairs: spruce` | A 4-row storey needs a 5-block flight; along the back wall it covers the back door, and the side walls are 4 blocks inside. Mason says so; stairs that turn are on the missing list. |
+| `2 per wall, 1 on each side upstairs`, not a number for every wall | It builds the same windows as `2 at the front, 2 at the back, 2 on each side` in fewer words; the gable rule leaves the front and back knee walls blank. |
+| the porch roof one row higher than the Python one | Mason's lean-to tops out just under the upper storey's windows, which on a half storey is the knee wall's lowest row (eave y = 5); the Python porch roof meets the girt (y = 4). On the missing list. |
+
+Blocks that changed on purpose: only the cottage's. Every other file
+builds the same blocks.
