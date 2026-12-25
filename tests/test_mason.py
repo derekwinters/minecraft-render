@@ -1508,6 +1508,40 @@ class RefinementAfterStep27(unittest.TestCase):
         self.assertEqual(changed(a.world, b.world), set())
 
 
+class Step28Trim(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step28_trim.mason'))
+
+    def test_lintels_and_sills(self):
+        w = self.b.world
+        for p in ((7, 3, 5),                                  # over the front door
+                  (5, 3, 5), (5, 1, 5),                       # over and under a window, the sill in the foot
+                  (5, 8, 4), (5, 6, 4),                       # upstairs, in the calcite
+                  (4, 2, 7)):                                 # over the hearth
+            self.assertEqual(w.get(*p).name, 'deepslate_bricks', p)
+        self.assertEqual(w.get(6, 3, 5).name, 'stone_bricks')    # beside the door's lintel: wall
+
+    def test_only_the_trim_changes_from_step27(self):
+        steep = compile_file(os.path.join(STEPS, 'step27_steep_roof.mason'))
+        diff = changed(steep.world, self.b.world)
+        self.assertEqual(diff, set(self.b.trim))
+        self.assertEqual(len(diff), 13 * 2 + 1 + 1)           # 13 windows, the door and the hearth
+
+    def test_never_over_a_post_beam_or_roof(self):
+        b = compile_text(BOX.replace('4 tall', '2 tall') + 'windows: 1 per wall\ntrim: deepslate bricks\n'
+                         'roof: gable, oak\n')
+        self.assertEqual({p[1] for p in b.trim}, {0})          # windows in the top row: sills only
+        self.assertEqual(b.world.get(7, 2, 5).name, 'oak_stairs')
+
+    def test_words(self):
+        for text, said in (('trim: deepslate bricks\n', 'nothing to trim'),
+                           ('lintels: deepslate bricks\n', "are the trim: write it like 'trim: deepslate bricks'"),
+                           ('sill: deepslate bricks\n', 'are the trim')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn(said, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

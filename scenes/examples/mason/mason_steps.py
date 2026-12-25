@@ -169,6 +169,10 @@ def _labels(b, view):
     if x.foot and not top:                            # the walls' bottom row
         out.append(L(f'Foot of the walls: {nice(x.foot)}, y = {x.base}', (x.x0 + 1.5, x.base + 0.5, x.z0),
                      side='left'))
+    if b.trim and not top:                            # the front door's lintel, or the first one
+        tx, ty, tz = next((p for p in b.trim if p[2] == x.z0 and p[1] == x.base + 2), b.trim[0])
+        out.append(L(line(b, 'trim', 'over each opening, under each window'), (tx + 0.5, ty + 0.5, tz),
+                     side='left'))
     if x.jetty and view == 'iso':                     # the overhang's front edge
         out.append(L(line(b, 'jetty'), (x.x1 - 0.5, x.storey_base(1) - 0.5, uz), side='right'))
     if b.balcony:
@@ -389,7 +393,8 @@ def hearth_labels(b):
     face = (fx + (c.x < fx), fy + 0.5, fz + 0.5) if c.wall in ('left', 'right') else (fx + 0.5, fy + 0.5, fz)
     out = [L(line(b, 'chimney'), face, side='left'),
            L(f'Hearth: {nice(b.world.get(*c.fire).name)} in the wall, y = {fy}', face, side='right'),
-           L('Wall over the fire', (face[0], fy + 1.5, face[2]), side='right')]
+           L(f'Lintel over the fire: {nice(b.world.get(fx, fy + 1, fz).name)}' if (fx, fy + 1, fz) in b.trim
+             else 'Wall over the fire', (face[0], fy + 1.5, face[2]), side='right')]
     if b.windows:
         side = [p for p in b.windows.cells if p[1] == x.base + 1 and (p[0] == fx if c.wall in ('left', 'right')
                                                                        else p[2] == fz)]

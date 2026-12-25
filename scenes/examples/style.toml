@@ -349,3 +349,16 @@ outputs = [
   { glob = "out/mason_step27_steep_roof_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step27_steep_roof_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step28-trim"
+title = "Mason step 28: trim round doors and windows"
+scene = [{ path = "mason/mason_steps.py", args = ["step28_trim"] }]
+outputs = [
+  { glob = "out/mason_step28_trim_iso.png", caption = "Isometric view: deepslate brick lintels over every opening and sills under every window" },
+  { glob = "out/mason_step28_trim_front.png", caption = "Front elevation with rulers: lintels at y = 3 and 8, sills at y = 1 and 6" },
+  { glob = "out/mason_step28_trim_hearth.png", caption = "The hearth from inside: a lintel over the fire" },
+  { glob = "out/mason_step28_trim_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step28_trim_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step28_trim_top.png", caption = "Plan from above, chunk edges dashed" },
+]

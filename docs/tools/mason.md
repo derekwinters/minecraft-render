@@ -66,6 +66,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
+| `trim` | `trim: deepslate bricks` | Optional. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is oak. Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. Left out, the block is bricks. |
 
@@ -285,6 +286,18 @@ climbs one block for each block back, all stairs, no slabs. Everything
 else is the same: the one-block overhang all round (gable ends too), a
 slab on an odd ridge, the gable triangles filled up in the walls' block,
 a wing's roof steep like the box's, a chimney 2 above the ridge.
+
+### How trim is built
+
+`trim:` names one block, and the rule is the same for every opening: one
+block of it straight over each door (two above the door's foot), each
+window and a hearth, and one straight under each window. A balcony door
+gets a lintel too. Trim takes the place of wall only: the foot of the
+walls (a sill in the base course), the walls upstairs, the walls' own
+block. Where the block over or under an opening is anything else (a
+corner post, the beam, a floor, the roof, or nothing yet because the
+window is in the top row), it is left as it is. Nothing goes beside an
+opening, so trim never runs into a corner or another window.
 
 ### How a wing is built
 
@@ -984,4 +997,27 @@ needed a change; every file still compiles to exactly the same blocks.
 | `pitch: steep` as a word of its own? | not added | A second line about the roof, which could disagree with the first. |
 | `steep` on the patio's roof? | not added | A lean-to over a deck stays low so the upper windows show above it; steep would push it up into them. |
 | a shed's slab rows were a rule of their own ("every other row, unless steep") | a row is slabs when the next row in is at the same height | Not a language change: one rule covers a shed, a steep shed and every other style, and the compiler is shorter for it. |
+
+### Step 28: trim round doors and windows
+
+Added `trim:`, a new word: `trim: deepslate bricks` on the step 27
+house, greymantle's accent block. Every opening gets a dark lintel, and
+every window a sill, on the stone ground storey and the calcite upstairs
+alike.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `trim: deepslate bricks` | yes | A fact about every opening on every wall, so it is not part of the door's or the windows' line: on both, the two lines would have to agree. One word, one block. |
+| `door: front, oak, with deepslate trim` and the same on `windows:` | no | Two places for one fact, and a hearth would need a third. |
+| `lintels:` / `sills:` | no | Two words for one block; both now point to `trim:` (`PART_OF`). |
+
+| Choice | Why |
+|---|---|
+| a lintel over and a sill under, nothing beside | It reads as a frame from a distance and can never collide: openings are spread along a wall, so a ring round each would run into corner posts, the next window and the door's neighbours. Greymantle's door lintels and window sills are the same idea. |
+| trim takes the place of wall only | One rule decides every awkward case (a window in the top row, under the beam, next to the roof) without a list of exceptions. |
+| on timber and calcite walls upstairs too | The rule is about openings, not walls; dark lintels on pale calcite read like the timber frame. A house that wants none upstairs leaves out `trim:` (a per-storey trim can come later). |
+| the sill may sit in the foot | The base course is wall; a dark sill in the cobblestone row reads as the window's, and the band still shows between windows. |
+| `trim:` with no door, windows or hearth: an error | A line that builds nothing would leave a reader puzzled; Mason says "there is nothing to trim". |
+
+Every earlier file still compiles to exactly the same blocks.
 

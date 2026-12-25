@@ -227,6 +227,7 @@ class Build:
     words: dict = field(default_factory=dict)  # {word: the word as written ('doors')}
     balcony: Balcony | None = None
     cellar_ladder: list = field(default_factory=list)   # (x, y, z) of each block of the ladder down
+    trim: list = field(default_factory=list)   # (x, y, z) of each lintel and sill
 
 
 # ------------------------------------------------------------ reading a line
@@ -574,6 +575,7 @@ WORDS = {                 # in the order a file is read: ground up
     'patio': _patio,
     'balcony': _balcony,
     'windows': _windows,
+    'trim': _block,
     'roof': _roof,
     'chimney': _chimney,
 }
@@ -586,6 +588,8 @@ PART_OF = {               # words that are a part of another word's line
     'hearth': "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
 }
 PART_OF.update(dict.fromkeys(('base', 'base course', 'footing'), PART_OF['foot']), fireplace=PART_OF['hearth'])
+PART_OF.update(dict.fromkeys(('lintel', 'lintels', 'sill', 'sills'),
+                             "lintels and sills are the trim: write it like 'trim: deepslate bricks'"))
 
 
 def parse(text, src='<text>'):
@@ -756,10 +760,20 @@ def compile_text(text, src='<text>'):
     if balcony:
         _balcony_on(src, line['balcony'], w, box, balcony, patio, door)
     windows = got.get('windows')
-    if windows:
-        keep = [(x, z) for x, _, z in (door.cells if door else []) + ([balcony.door] if balcony else [])
-                + ([ch.fire] if ch and ch.hearth else [])]   # doors and a hearth: no windows beside them
-        _windows_in(w, box, windows, keep, wing, stairs)
+    doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
+    fire = [ch.fire] if ch and ch.hearth else []
+    if windows:                                         # no windows beside a door or a hearth
+        _windows_in(w, box, windows, [(x, z) for x, _, z in doors + fire], wing, stairs)
+    trim, trimmed = got.get('trim'), []
+    if trim:                                            # over each opening, under each window: wall only
+        holes = windows.cells if windows else []
+        trimmed = [(x, y + 2, z) for x, y, z in doors] + [(x, y + 1, z) for x, y, z in holes + fire] + \
+                  [(x, y - 1, z) for x, y, z in holes]
+        if not trimmed:
+            fail('trim', "there is nothing to trim: add a 'door:' or 'windows:' line")
+        trimmed = [p for p in trimmed if w.get(*p) and w.get(*p).name in (box.walls, box.foot, box.upstairs)]
+        for p in trimmed:
+            w.put(*p, trim)
     roof = got.get('roof')
     if roof:
         _roof_on(w, box.storey_box(box.storeys - 1), roof)
@@ -776,7 +790,7 @@ def compile_text(text, src='<text>'):
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
-                 cellar_ladder=cellar_ladder)
+                 cellar_ladder=cellar_ladder, trim=trimmed)
 
 
 def _shell(w, box, plinth):
