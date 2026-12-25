@@ -59,8 +59,9 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch):
     if not 3 <= t <= min(box.width, box.depth) - 2:
         _err(src, n, f'a tower is at least 3 wide and leaves 2 blocks of the box beside it: here 3 to '
                      f'{min(box.width, box.depth) - 2}')
-    if box.jetty:
-        _err(src, n, "a jettied house can't have a tower so far: leave out one or the other")
+    if box.jetty or box.upper:
+        _err(src, n, f"a {'jettied house' if box.jetty else 'house with a half storey'} can't have a tower "
+                     f"so far: leave out one or the other")
     if ch and ch.place == tower.place:
         _err(src, n, f'the chimney is in the {tower.place} corner: put the tower in another corner')
     tb = tower.box = dataclasses.replace(box, x0=box.x1 - t + 1 if right else box.x0, width=t, depth=t,

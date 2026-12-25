@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 
 from ..world import World
 from .balcony import Balcony, build_balcony
-from .box import Box, build_shell
+from .box import Box, build_shell, check_half_storey
 from .cellar import build_cellar, lay_out_cellar
 from .chimney import Chimney, build_chimney, hearth_clearance, place_chimney
 from .doors import Door, build_doors, check_wing_door, lay_out_doors
@@ -95,6 +95,7 @@ def compile_text(text, src='<text>', folder=None):
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
     site, box, wing = got.get('site', Site(CHUNK, CHUNK)), got['box'], got.get('wing')
     box.storeys = got.get('storeys', 1)
+    check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
     lay_out_jetty(box, got, fail)
     check_box_fits(site, box, fail)

@@ -21,7 +21,7 @@ def _storey(w, box, i):
     floor's block inside its walls."""
     b = box.storey_box(i)
     x0, x1, z0, z1 = b.x0, b.x1, b.z0, b.z1
-    y0, y1 = box.storey_base(i) - (i > 0), box.storey_base(i) + box.height - 1
+    y0, y1 = box.storey_base(i) - (i > 0), box.storey_base(i) + box.height_of(i) - 1
     w.hollow(x0, y0, z0, x1, y1, z1, box.walls_of(i))
     w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
     if i:                                           # the floor under it

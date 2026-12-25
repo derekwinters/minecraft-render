@@ -183,7 +183,8 @@ def _labels(b, view):
     uz = x.storey_box(1).z0                           # the upper storey's front wall
     if x.storeys > 1 and not top:
         up = x.storey_base(1)
-        out.append(L(line(b, 'storeys', f'each {x.height} tall, a floor between'),
+        each = f'{x.height} tall, {x.upper} upstairs' if x.upper else f'each {x.height} tall'
+        out.append(L(line(b, 'storeys', f'{each}, a floor between'),
                      (x.x1 + 0.5, up + 1.5, uz) if view == 'front' else (x.x0 + 1.5, up + 2.5, uz),
                      side='right' if view == 'front' else 'left'))
     if x.upstairs and x.storeys > 1 and not top:      # the upper storey's walls and the beam under them
@@ -358,6 +359,9 @@ def section_labels(b):
     if x.upstairs and x.storeys > 1:
         out.append(L(f'Wall upstairs, cut: {nice(x.upstairs)}', (x.x0 + 0.5, x.storey_base(1) + 2.5, 0),
                      side='left'))
+    if x.upper:                                       # the half storey: its knee wall, cut
+        out.append(L(f'Knee wall: {x.upper} high, the room under the roof',
+                     (x.x0 + 0.5, x.storey_base(1) + x.upper / 2, 0), side='left'))
     if b.sunk:
         out.append(L(f'Below the ground: {blocks(b.sunk)} of wall, dirt around it',
                      (x.x1 + 0.5, -0.5, 0), side='right'))
@@ -496,7 +500,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Hearth', 'chimney'),
             ('Lintel over the fire', 'chimney'), ('Wall over the fire', 'chimney'),
             ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),
-            ('Shed on the wing', 'roof'), ('Tower roof', 'tower'))
+            ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'))
 
 
 def label_word(b, lb):

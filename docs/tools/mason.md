@@ -58,7 +58,7 @@ brick box in the middle of a one-chunk plot of grass.
 |---|---|---|
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
-| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. |
+| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
 | `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing on the left, the corner of the box and wing together. Left out (or `at: middle`), the house is in the middle of the site. |
@@ -134,6 +134,24 @@ grows with it.
 A ladder, against the back wall in the inside back-left corner, climbs
 from the ground floor through a hole in each floor above. It comes with
 `storeys:`; there is no line for it. `stairs:` replaces it.
+
+### How a half storey is built
+
+`box: 7 wide, 5 deep, 4 tall, 2 tall upstairs` with `storeys: 2` builds
+the ground storey 4 high and the storey above 2 high: a knee wall, with
+the room under the roof. It is the storey's own height and nothing more,
+so the floor between, the beam, the corner posts, the ladder or stairs
+and the roof are built as for any second storey; the roof just starts
+lower (on the step 38 house, the walls' top is y = 7, not y = 9). A half
+storey is the top one (`storeys: 2`), lower than the ground storey.
+
+Its windows follow one rule: a window upstairs needs wall over it. Under
+the eaves, the knee wall's top row has the roof over it, so the front
+and back walls of a gable roof get none (dormers are for those, see
+below); in the gable ends the wall goes on up, so a window there may
+even reach above the knee wall, as far as the gable has wall over it. A
+hip roof has no gable ends, so only a knee wall of 3 or more gets
+windows (in its lower rows).
 
 ### How walls upstairs are built
 
@@ -1830,3 +1848,28 @@ The cottage's four corner posts now run down to the plinth (the band of
 spruce "foot" had covered their lowest block), as the Python cottage's
 posts do; no other file changes.
 
+### Step 38: a half storey
+
+Added a height marked `upstairs` to the box line, with no new word:
+`box: 7 wide, 5 deep, 4 tall, 2 tall upstairs` on the step 21 house. The
+upper storey's spruce walls are 2 high (y = 6 to 7), the gable roof
+starts there with its ridge at y = 10, and the four windows upstairs are
+in the two gable ends, with spruce over each; the front and back knee
+walls have none, as the eaves are over them.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `box: ..., 4 tall, 2 tall upstairs` | yes | The same `upstairs` mark as the walls, floor and windows lines, on the line that says how tall. |
+| `storeys: 1.5` | no | A half storey's height is not half; it says nothing of how tall the knee wall is. |
+| `knee wall: 2 tall` | no | A new word for a height the box line already holds. |
+| `storeys: 2, the top one 2 tall` | no | A height on the count's line, and longer. |
+
+| Choice | Why |
+|---|---|
+| `storeys: 2` still said | One fact per line: the box line says how tall, the storeys line how many. |
+| the top storey only, and lower than the ground one | Under the roof is what makes it a half storey; a third storey would put one between. |
+| a window upstairs needs wall over it | One rule gives windows in the gable ends only, keeps them from opening under the eaves, and lets a tall one reach into a gable. |
+| the roof fills its gable round a window | So a window reaching above the knee wall keeps its glass; no earlier file had anything there. |
+| not with a tower so far | The tower's storeys would be knee walls too; it can come when a house needs it. |
+
+Every earlier file still compiles to exactly the same blocks.

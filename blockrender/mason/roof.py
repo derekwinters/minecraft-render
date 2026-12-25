@@ -123,8 +123,9 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
             name, props = box.walls_of(box.storeys - 1), {}
         w.put(*at(u, y, v), name, **props)
         if on_wall:
-            for yy in range(box.top + 1, y):            # the wall under it, filled up
-                w.put(*at(u, yy, v), box.walls_of(box.storeys - 1))
+            for yy in range(box.top + 1, y):            # the wall under it, filled up round a window
+                if not w.get(*at(u, yy, v)):
+                    w.put(*at(u, yy, v), box.walls_of(box.storeys - 1))
 
     eave = not roof.parapet                             # the overhang
     ulo, uhi, vlo, vhi, k = u0 - eave, u1 + eave, v0 - eave, v1 + eave, 0

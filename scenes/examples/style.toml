@@ -480,6 +480,18 @@ outputs = [
   { glob = "out/mason_step37_corner_tower_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step38-half-storey"
+title = "Mason step 38: a half storey"
+scene = [{ path = "mason/mason_steps.py", args = ["step38_half_storey"] }]
+outputs = [
+  { glob = "out/mason_step38_half_storey_iso.png", caption = "Isometric view: a 2-high knee wall upstairs, its windows only in the gable ends" },
+  { glob = "out/mason_step38_half_storey_front.png", caption = "Front elevation with rulers: the knee wall at y = 6 to 7, under the eaves" },
+  { glob = "out/mason_step38_half_storey_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step38_half_storey_section.png", caption = "Cut through the middle, seen from the front: the knee wall and the room under the roof" },
+  { glob = "out/mason_step38_half_storey_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

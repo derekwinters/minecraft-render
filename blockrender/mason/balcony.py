@@ -42,6 +42,8 @@ def build_balcony(src, n, w, box, balcony, patio, door):
     front door."""
     if box.storeys < 2:
         _err(src, n, "a balcony is on the upper storey: add 'storeys: 2'")
+    if box.height_of(1) < 2:
+        _err(src, n, "the door onto the balcony is 2 high: make the half storey at least '2 tall upstairs'")
     if not patio and not balcony.on_posts:
         _err(src, n, "a balcony stands over the patio or on posts: add 'patio: front' "
                      "or write 'balcony: front, on posts'")

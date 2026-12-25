@@ -1994,6 +1994,54 @@ class RefinementAfterStep37(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), said)
 
 
+class Step38HalfStorey(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step38_half_storey.mason'))
+
+    def test_a_knee_wall_under_the_roof(self):
+        b, w, x = self.b, self.b.world, self.b.box
+        self.assertEqual((x.height, x.upper, x.storey_base(1), x.top, b.roof.ridge_y), (4, 2, 6, 7, 10))
+        self.assertEqual(w.get(x.x0 + 1, 5, x.z0).name, 'oak_log')          # the beam, as in step 21
+        self.assertEqual(w.get(x.x0 + 1, 7, x.z0).name, 'spruce_planks')    # the knee wall's top row
+        self.assertEqual(w.get(x.x0 + 1, 7, x.z0 - 1).name, 'oak_stairs')   # the eave, in front of it
+
+    def test_windows_upstairs_only_in_the_gable_ends(self):
+        b, x = self.b, self.b.box
+        ups = sorted(p for p in b.windows.cells if p[1] > x.base + 1)
+        self.assertEqual(ups, [(4, 7, 6), (4, 7, 8), (10, 7, 6), (10, 7, 8)])
+        for wx, wy, wz in ups:                                                # wall over each
+            self.assertEqual(b.world.get(wx, wy + 1, wz).name, 'spruce_planks')
+
+    def test_a_tall_window_reaches_into_the_gable(self):
+        text = open(os.path.join(STEPS, 'step38_half_storey.mason')).read()
+        b = compile_text(text.replace('glass panes', 'glass panes, 2 tall'))
+        self.assertFalse([p for p in b.windows.cells if p[1] > b.box.base + 1])   # no wall over z 6 or 8
+        b = compile_text(text.replace('glass panes', 'glass panes, 2 tall, 1 per wall upstairs'))
+        ups = sorted(p for p in b.windows.cells if p[1] > b.box.base + 1)
+        self.assertEqual(ups, [(4, 7, 7), (10, 7, 7)])                       # the middle has wall over it
+        self.assertEqual(b.world.get(4, 8, 7).name, 'glass_pane')
+        self.assertEqual(b.world.get(4, 9, 7).name, 'spruce_planks')
+
+    def test_the_ground_storey_is_step21s(self):
+        old = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason'))
+        self.assertTrue(all(y >= 6 for x, y, z in changed(old.world, self.b.world)))
+
+    def test_words(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall, upstairs 2 tall\nstoreys: 2\n')
+        self.assertEqual(b.box.upper, 2)
+        for text, expect in (('box: 7 wide, 5 deep, 4 tall, 2 tall upstairs\n', "add 'storeys: 2'"),
+                             ('box: 7 wide, 5 deep, 4 tall, 2 tall upstairs\nstoreys: 3\n', 'the top one'),
+                             ('box: 7 wide, 5 deep, 4 tall, 4 tall upstairs\nstoreys: 2\n', 'less than 4 tall'),
+                             ('box: 7 wide, 5 deep, 4 tall, 2 tall upstairs, 1 tall upstairs\nstoreys: 2\n', 'extra'),
+                             ('box: 7 wide, 5 deep, 4 tall, 2 tall upstairs\nstoreys: 2\nroof: gable, oak\n'
+                              'tower: front left, 3 wide, 3 storeys\n', 'half storey'),
+                             ('box: 7 wide, 5 deep, 4 tall, 1 tall upstairs\nstoreys: 2\npatio: front\n'
+                              'balcony: front\n', 'at least')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

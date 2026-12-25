@@ -1,0 +1,13 @@
+# Step 38: the step 21 house with a half storey: the walls upstairs are
+# 2 high (a knee wall) and the room is under the roof. Its windows show
+# only in the gable ends, where there is wall over them.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall, 2 tall upstairs
+storeys: 2
+raised: 1 block on cobblestone
+walls: stone bricks, spruce upstairs
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+chimney: back right, bricks
