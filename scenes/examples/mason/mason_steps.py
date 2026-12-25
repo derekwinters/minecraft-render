@@ -628,15 +628,16 @@ def render_step(path):
 
 
 def render_pair(path, b, step, title):
-    """For a theme file built on another ('the theme 2 house'), both houses
-    on their sites side by side, the other on the left: the same lines,
-    two themes."""
+    """For a theme file built on another ('the theme 2 house') in another
+    theme, both houses on their sites side by side, the other on the left:
+    the same lines, two themes."""
     with open(path) as f:
         m = re.search(r'the theme (\d+) house', f.read())
     found = m and glob.glob(os.path.join(HERE, f'theme{int(m[1]):02d}_*.mason'))
-    if not found:
+    a = found and compile_file(found[0])
+    if not a or a.theme == b.theme:                   # the pair is for two themes
         return
-    a, w, dx = compile_file(found[0]), World(), b.site.width + PAIR_GAP
+    w, dx = World(), b.site.width + PAIR_GAP
     for (x, y, z), blk in a.world.items():
         w.put(x, y, z, blk.name, **blk.props)
     for (x, y, z), blk in b.world.items():
