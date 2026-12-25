@@ -314,15 +314,30 @@ def _at(src, n, value):
     return spot['left'], spot['front']
 
 
+ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed'}   # other names for a style
+
+
 def _roof(src, n, value):
-    """'gable, oak' (either order; the block may be left out) -> a Roof."""
+    """'gable, oak' (either order; the block may be left out) -> a Roof. A
+    shed may say which side is high: 'shed, high at the back, oak'."""
     def style(p):
+        p = ROOF_SAME_AS.get(p, p)
         if p not in ROOF_STYLES and difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
-    kind, block = _parts(src, n, value, style, 'roof: gable, oak')
+    parts, high = [], None
+    for p in _phrases(value):
+        m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
+        if m and m[1] != 'back':
+            _err(src, n, "a shed roof can only be high at the back so far: write 'high at the back'")
+        high = high or bool(m)
+        if not m:
+            parts.append(p)
+    kind, block = _parts(src, n, ', '.join(parts), style, 'roof: gable, oak')
     if kind is None:
         _err(src, n, f"which roof? Roof styles: {', '.join(ROOF_STYLES)}.")
+    if high and kind != 'shed':
+        _err(src, n, f"only a shed roof has a high side; a {kind} roof is the same height all round")
     return Roof(kind, _stair_block(src, n, block or ROOF_BLOCK))
 
 
@@ -383,7 +398,7 @@ def _stairs(src, n, value):
     return Stairs(_stair_block(src, n, value))
 
 
-SAME_AS = {'story': 'storeys', 'stories': 'storeys'}   # other spellings of a word
+SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs'}   # other spellings of a word
 
 
 WORDS = {                 # in the order a file is read: ground up

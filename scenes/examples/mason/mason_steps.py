@@ -45,7 +45,7 @@ def roof_point(b):
 def roof_fact(roof):
     """What Mason worked out about a roof, for its label."""
     if roof.style == 'shed':
-        return f'high edge at the back, y = {roof.ridge_y}'
+        return f'back edge at y = {roof.ridge_y}'
     return f'ridge at y = {roof.ridge_y}'
 
 

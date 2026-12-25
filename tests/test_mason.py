@@ -603,6 +603,27 @@ class RefinementAfterStep9(unittest.TestCase):
                 compile_file(os.path.join(STEPS, name))
 
 
+class RefinementAfterStep11(unittest.TestCase):
+    def test_a_shed_says_which_side_is_high(self):
+        plain = compile_text(BOX + 'roof: shed, oak\n')
+        for said in ('shed, high at the back, oak', 'high at back, shed', 'shed, rising to the back'):
+            b = compile_text(BOX + f'roof: {said}\n')
+            self.assertEqual(list(b.world.items()), list(plain.world.items()), said)
+
+    def test_other_names_for_roof_styles(self):
+        for said, style in (('hipped', 'hip'), ('lean-to', 'shed'), ('Hipped, spruce', 'hip')):
+            self.assertEqual(compile_text(BOX + f'roof: {said}\n').roof.style, style, said)
+
+    def test_staircase_is_stairs(self):
+        b = compile_text(BOX + 'storeys: 2\nstaircase: oak\n')
+        self.assertEqual(b.stairs.block, 'oak_stairs')
+
+    def test_every_step_file_still_compiles(self):
+        for name in sorted(os.listdir(STEPS)):
+            if name.endswith('.mason'):
+                compile_file(os.path.join(STEPS, name))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -681,6 +702,10 @@ class Errors(unittest.TestCase):
         self.check('box: 5 wide, 5 deep, 4 tall\nstoreys: 2\nstairs: oak\n', 'house.mason:3:',
                    'no room for stairs', 'needs 5 blocks')
         self.check(BOX + 'storeys: 2\nstairs: glass\n', 'house.mason:5:', 'no stairs')
+
+    def test_high_side_only_for_a_shed_at_the_back(self):
+        self.check(BOX + 'roof: shed, high at the left\n', 'house.mason:4:', 'only be high at the back')
+        self.check(BOX + 'roof: gable, high at the back\n', 'house.mason:4:', 'only a shed roof')
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

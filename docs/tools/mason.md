@@ -47,7 +47,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
-| `stairs` | `stairs: oak` | Optional. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Needs `storeys:` of 2 or more. |
+| `stairs` | `stairs: oak` | Optional. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
@@ -57,7 +57,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. Only `front` so far, and it may be left out. |
 | `patio` | `patio: front, 3 deep, oak` | Optional. A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every wall, on every storey. Left out, the block is glass panes (`windows: 2 per wall`). |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back). The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -333,4 +333,19 @@ file still builds exactly the same gable roof. A shed rises to the back
 for now; it is as steep as a gable, so on a 5-deep box its back edge is
 6 above the walls.
 
-Next steps: a refinement, then an L-shaped house from two boxes.
+### Refinement after step 11
+
+Reread all twelve files as a reader on a phone would. Only the step 11b
+file changed (it now says `high at the back`); every file still compiles
+to exactly the same blocks as before the refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `roof: shed, oak` | `roof: shed, high at the back, oak` | The line didn't say which way the roof slopes; now the file says it, the way `door: front` says where the door is. It may be left out (the back is the only high side so far); `rising to the back` also works, and another side says "only be high at the back so far". On a gable or hip roof it says those are the same height all round. |
+| `hip`, `shed` only | also `hipped` and `lean-to` | The names people often use for these roofs. |
+| `stairs:` only | also `staircase:` | Some readers call the flight a staircase. |
+| `stairs: oak` next to the front step (`raised:`): two kinds of steps? | kept | The front step comes with `raised:` or `sunk:` and has no line of its own, so `stairs:` only ever means the flight inside; the labels say "front step" and "stairs: oak (4 up, along the back wall)". |
+| stairs: pick a wall with `stairs: back, oak`? | not added | Mason picks the back, then the left, and the label says which; one less thing to write. |
+| `roof:` styles each built their own way | one rule for all three | Not a language change: the compiler is smaller, and a fourth style is a few lines. |
+
+Next steps: an L-shaped house from two boxes, then a refinement.
