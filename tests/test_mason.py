@@ -2698,6 +2698,17 @@ class Step50TowerOutside(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep50(unittest.TestCase):
+    def check(self, text, expect):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nroof: gable, oak\n' + text + '\n')
+        self.assertIn(expect, str(cm.exception), text)
+
+    def test_against_a_wall_and_a_doorway(self):
+        self.check('tower: against the left wall, 3 wide, 3 storeys, outside', 'name the corner')
+        self.check('tower: front left, 3 wide, 3 storeys, outside, with a door', 'has a doorway into the house')
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

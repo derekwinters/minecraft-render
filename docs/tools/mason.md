@@ -607,7 +607,7 @@ stand on the wing's side, where a chimney stands, or in front of a door
 in that side wall; with corners standing out, the pilaster at its corner
 is left out (the tower stands there). A house with a tower outside is
 centred on the site with the tower, as with a wing. There is no way up
-it yet (issue 154).
+it yet: like a tower in the corner, it is seen from outside.
 
 ### How a chimney is built
 
@@ -2574,7 +2574,7 @@ each storey. The house, tower and all, is centred on the site.
 | `beside the box`, `outside the house` | same as `outside` | Other ways a reader says it. |
 | `tower: left, at the front, ...` (a wall and an end) | no | The corner words already name both: the corner it stands at, the side wall it stands against. |
 | `in front of the box` (a tower off the front wall) | no, not yet | A second way for a tower to stand; one rule first, and the store's tower stands at the side. |
-| a `stair tower:` line | no | The tower is the part; a way up inside it comes with issue 154. |
+| a `stair tower:` line | no | The tower is the part; a way up inside it comes later. |
 
 | Choice | Why |
 |---|---|
@@ -2587,3 +2587,14 @@ each storey. The house, tower and all, is centred on the site.
 | centred with the tower | As a wing is: the house is what stands in the middle. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 50
+
+Reread all fifty-three step files as a reader on a phone would. No step
+file needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `tower: against the left wall, ..., outside` (or `in front`, `next to`): "'against the left wall' is not a size" | "name the corner: a tower outside stands at it, against that side wall, like ..." | A reader says where it stands by the wall; the corner says both. |
+| `tower: ..., outside, with a door` (or `doorway`): "... is not a size" | "a tower outside has a doorway into the house on each storey, with no word for it: ..." | The doorway comes with `outside`; the message says so. |
+| a note in the docs naming the issue for a way up the tower | "seen from outside", as the corner tower | The reference says what Mason does, not where work is tracked. |

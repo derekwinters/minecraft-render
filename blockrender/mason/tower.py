@@ -57,6 +57,12 @@ def read_tower(src, n, value):
     outside, value = _flag(src, n, value, OUTSIDE)
     _no_stray_not(src, n, value, ['spire', 'outside'])
     for p in _phrases(value):
+        if re.search(r'\b(against|in front|next to)\b', p):
+            _err(src, n, "name the corner: a tower outside stands at it, against that side wall, like "
+                         "'tower: front left, 5 wide, 3 storeys, outside'")
+        if re.search(r'\b(doors?|doorways?|entrance)\b', p):
+            _err(src, n, "a tower outside has a doorway into the house on each storey, with no word for it: "
+                         "write 'tower: front left, 5 wide, 3 storeys, outside'")
         m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)', p)
         if re.search(r'\b(above|higher|over|tall|high)\b', p) or m and storeys:
             _err(src, n, f"count the tower's storeys once, from the ground, like '{example}'")
