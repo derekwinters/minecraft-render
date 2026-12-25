@@ -46,3 +46,14 @@ outputs = [
   { glob = "out/mason_step03_corners_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step03_corners_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step04-raised"
+title = "Mason step 4: raised on a plinth"
+scene = [{ path = "mason/mason_steps.py", args = ["step04_raised"] }]
+outputs = [
+  { glob = "out/mason_step04_raised_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step04_raised_front.png", caption = "Front elevation with rulers: the plinth under the walls" },
+  { glob = "out/mason_step04_raised_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step04_raised_section.png", caption = "Cut through the middle, seen from the front" },
+]

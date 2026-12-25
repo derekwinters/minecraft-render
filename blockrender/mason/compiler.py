@@ -24,6 +24,7 @@ CHUNK = 16                # blocks along one side of a Minecraft chunk
 GROUND = 'grass_block'    # the site's ground
 ROOF_BLOCK = 'oak'        # a roof's block when the file names none
 ROOF_STYLES = ('gable',)
+PLINTH_BLOCK = 'cobblestone'  # what a raised box stands on when the file names none
 
 
 class MasonError(Exception):
@@ -54,6 +55,12 @@ class Box:
     corners: str = ''     # corner posts; '' means the walls' block
     x0: int = 0           # front-left corner, set once the site is known
     z0: int = 0
+    base: int = 0         # y of the lowest wall layer (the floor is at base - 1)
+
+    @property
+    def top(self):
+        """y of the highest wall layer."""
+        return self.base + self.height - 1
 
     @property
     def x1(self):
@@ -79,6 +86,14 @@ class Roof:
 
 
 @dataclass
+class Plinth:
+    """What a raised box stands on: a solid block under its footprint."""
+    height: int           # blocks above the ground
+    block: str
+    step: str = ''        # the front step's block (stairs when there are some)
+
+
+@dataclass
 class Build:
     """What a Mason file compiled to: the parts, and their blocks."""
     name: str
@@ -86,6 +101,7 @@ class Build:
     box: Box
     world: World
     roof: Roof | None = None
+    plinth: Plinth | None = None
 
 
 # ------------------------------------------------------------------ reading
@@ -123,6 +139,23 @@ def _stairs(src, n, words):
     if name in PALETTE:
         _err(src, n, f"a roof is made of stairs, and there are no stairs of '{words}'")
     return _block(src, n, words)                 # raises, with a suggestion
+
+
+def _raised(src, n, value):
+    """'1, cobblestone' (either order; the block may be left out) -> a Plinth."""
+    height, block = None, None
+    for p in _phrases(value):
+        m = re.fullmatch(r'(\d+)(\s+blocks?)?', p)
+        if m and height is None:
+            height = int(m[1])
+        elif not m and block is None:
+            block = _block(src, n, p)
+        else:
+            _err(src, n, f"'{p}' is extra: write how high and what on, like 'raised: 1, cobblestone'")
+    if not height:
+        _err(src, n, "how high? Write it like 'raised: 1, cobblestone'")
+    block = block or PLINTH_BLOCK
+    return Plinth(height, block, STAIRS_FOR.get(block, block))
 
 
 def _site(src, n, value):
@@ -188,6 +221,7 @@ WORDS = {
     'floor': _block,
     'corners': _block,
     'roof': _roof,
+    'raised': _raised,
 }
 
 
@@ -235,18 +269,34 @@ def compile_text(text, src='<text>'):
         _err(src, an, f'the box runs off the site there (it ends at {box.x1 + 1} from left, '
                       f'{box.z1 + 1} from front; the site is {site.width} x {site.depth})')
 
+    plinth = facts['raised'][1] if 'raised' in facts else None
+    box.base = plinth.height if plinth else 0
+    if plinth and box.z0 - plinth.height < 0:
+        _err(src, facts['raised'][0], 'there is no room on the site for the front step: '
+                                      'move the box back with at:')
+
     w = World()
     w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
-    w.fill(box.x0, -1, box.z0, box.x1, -1, box.z1, box.floor)
-    w.hollow(box.x0, 0, box.z0, box.x1, box.height - 1, box.z1, box.walls)
-    w.clear(box.x0 + 1, 0, box.z0 + 1, box.x1 - 1, box.height - 1, box.z1 - 1)
+    if plinth:                                          # solid under the footprint, plus a step
+        w.fill(box.x0, 0, box.z0, box.x1, box.base - 1, box.z1, plinth.block)
+        xm = (box.x0 + box.x1) // 2
+        props = {'facing': '+z'} if plinth.step != plinth.block else {}
+        for k in range(plinth.height):                  # k blocks out from the wall
+            y, z = box.base - 1 - k, box.z0 - 1 - k
+            for yy in range(y):                         # solid under the step
+                w.put(xm, yy, z, plinth.block)
+            w.put(xm, y, z, plinth.step, **props)
+    w.fill(box.x0 + bool(plinth), box.base - 1, box.z0 + bool(plinth),
+           box.x1 - bool(plinth), box.base - 1, box.z1 - bool(plinth), box.floor)
+    w.hollow(box.x0, box.base, box.z0, box.x1, box.top, box.z1, box.walls)
+    w.clear(box.x0 + 1, box.base, box.z0 + 1, box.x1 - 1, box.top, box.z1 - 1)
     for x in (box.x0, box.x1):                          # corner posts
         for z in (box.z0, box.z1):
-            w.fill(x, 0, z, x, box.height - 1, z, box.corners)
+            w.fill(x, box.base, z, x, box.top, z, box.corners)
     roof = facts['roof'][1] if 'roof' in facts else None
     if roof:
         _gable(w, box, roof)
-    return Build(src, site, box, w, roof)
+    return Build(src, site, box, w, roof, plinth)
 
 
 def _gable(w, box, roof):
@@ -268,7 +318,7 @@ def _gable(w, box, roof):
     def put(u, y, v, name, **props):
         w.put(*((u, y, v) if along_x else (v, y, u)), name, **props)
 
-    lo, hi, y = v0 - 1, v1 + 1, box.height - 1
+    lo, hi, y = v0 - 1, v1 + 1, box.top
     while lo <= hi:
         for u in range(u0 - 1, u1 + 2):
             if lo == hi:
@@ -277,7 +327,7 @@ def _gable(w, box, roof):
                 put(u, y, lo, roof.block, facing=up)
                 put(u, y, hi, roof.block, facing=down)
         for v in {lo, hi} & set(range(v0, v1 + 1)):  # gable ends, under this row
-            for yy in range(box.height, y):
+            for yy in range(box.top + 1, y):
                 put(u0, yy, v, box.walls)
                 put(u1, yy, v, box.walls)
         roof.ridge_y = y

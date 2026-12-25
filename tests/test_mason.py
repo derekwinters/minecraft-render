@@ -164,6 +164,52 @@ class Step3Corners(unittest.TestCase):
         self.assertEqual(compile_text(BOX + 'corners: spruce log\n').box.corners, 'spruce_log')
 
 
+class Step4Raised(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step04_raised.mason'))
+
+    def test_plinth_ring_and_floor_at_y0(self):
+        w, box = self.b.world, self.b.box
+        self.assertEqual(box.base, 1)
+        layer = names_at(w, 0)
+        for x in range(box.x0, box.x1 + 1):
+            for z in range(box.z0, box.z1 + 1):
+                inside = box.x0 < x < box.x1 and box.z0 < z < box.z1
+                self.assertEqual(layer[(x, z)], 'stone_bricks' if inside else 'cobblestone', (x, z))
+        self.assertEqual(w.get(box.x0, -1, box.z0).name, 'grass_block')    # ground untouched
+
+    def test_walls_and_posts_start_one_up(self):
+        w, box = self.b.world, self.b.box
+        self.assertEqual(w.get(box.x0, 1, box.z0).name, 'oak_log')
+        self.assertEqual(w.get(box.x0, 4, box.z0).name, 'oak_log')
+        self.assertEqual(w.get(box.x0 + 1, 4, box.z0).name, 'stone_bricks')
+        self.assertNotIn((box.x0 + 1, 1, box.z0 + 1), w)                   # room above the floor
+
+    def test_everything_above_is_step3_lifted_by_one(self):
+        three = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+        for (x, y, z), blk in three.world.items():
+            if y >= 0:
+                self.assertEqual(self.b.world.get(x, y + 1, z).name, blk.name, (x, y, z))
+        self.assertEqual(self.b.roof.ridge_y, three.roof.ridge_y + 1)
+
+    def test_front_step(self):
+        w, box = self.b.world, self.b.box
+        step = w.get(7, 0, box.z0 - 1)
+        self.assertEqual((step.name, step.get('facing')), ('cobblestone_stairs', '+z'))
+        self.assertNotIn((6, 0, box.z0 - 1), w)
+
+    def test_two_high_has_two_steps(self):
+        b = compile_text(BOX + 'raised: 2 blocks\n')
+        self.assertEqual((b.plinth.height, b.plinth.block, b.box.base), (2, 'cobblestone', 2))
+        self.assertEqual(b.world.get(7, 1, 4).name, 'cobblestone_stairs')
+        self.assertEqual(b.world.get(7, 0, 3).name, 'cobblestone_stairs')
+        self.assertEqual(b.world.get(7, 0, 4).name, 'cobblestone')        # solid under the top step
+
+    def test_plinth_without_stairs_uses_the_block(self):
+        b = compile_text(BOX + 'raised: 1, glass\n')
+        self.assertEqual(b.world.get(7, 0, 4).name, 'glass')
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -197,6 +243,12 @@ class Errors(unittest.TestCase):
 
     def test_unknown_roof_style(self):
         self.check(BOX + 'roof: gabel, oak\n', 'house.mason:4:', "Did you mean 'gable'")
+
+    def test_raised_needs_a_height(self):
+        self.check(BOX + 'raised: cobblestone\n', 'house.mason:4:', 'how high')
+
+    def test_no_room_for_the_step(self):
+        self.check(BOX + 'at: 2 from left, 0 from front\nraised: 1\n', 'house.mason:5:', 'front step')
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

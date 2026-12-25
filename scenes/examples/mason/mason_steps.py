@@ -42,22 +42,47 @@ def nice(block):
 
 
 def labels(b, view):
-    """A few labels: the site's edge, the box, and the roof when there is one."""
-    s, x = b.site, b.box
+    """A few labels: the site's edge, the box, and each part the file adds."""
+    s, x, roof, pl = b.site, b.box, b.roof, b.plinth
     mid = (x.x0 + x.x1 + 1) / 2
-    roof = b.roof
-    under = ' under the roof' if roof is not None and view == 'top' else ''
+    wall_mid = x.base + x.height / 2
+    top = view == 'top'
+    under = ' under the roof' if roof is not None and top else ''
     out = [L(f'Site: {s.chunks_x} x {s.chunks_z} chunks ({s.width} x {s.depth} blocks)',
-             (0, 0, 0) if view != 'top' else (0, 0, s.depth / 2), side='left'),
+             (0, 0, 0) if not top else (0, 0, s.depth / 2), side='left'),
            L(f'Box{under}: {x.width} wide, {x.depth} deep, {x.height} tall',
-             (mid, x.height / 2, x.z0) if view != 'top' else (x.x1 + 1, x.height, (x.z0 + x.z1 + 1) / 2),
+             (mid, wall_mid, x.z0) if not top else (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
              side='right')]
-    if x.corners != x.walls and not (view == 'top' and roof is not None):
-        out.append(L(f'Corners: {nice(x.corners)} posts', (x.x0 + 0.5, x.height / 2, x.z0)
-                     if view != 'top' else (x.x0 + 0.5, x.height, x.z0 + 0.5), side='left'))
+    if x.corners != x.walls and not (top and roof is not None):
+        out.append(L(f'Corners: {nice(x.corners)} posts', (x.x0 + 0.5, wall_mid, x.z0)
+                     if not top else (x.x0 + 0.5, x.top + 1, x.z0 + 0.5), side='left'))
+    if pl is not None:
+        xm = (x.x0 + x.x1) // 2
+        if not top:
+            out.append(L(f'Raised {pl.height} on {nice(pl.block)}: floor at y = {x.base - 1}',
+                         (x.x1 + 0.5 if view == 'front' else x.x0 + 1.5, x.base / 2, x.z0),
+                         side='right' if view == 'front' else 'left'))
+        if not (top and roof is not None):            # under the eaves from above
+            out.append(L('Step up at the front (the door comes later)',
+                         (xm + 0.5, x.base - 0.5, x.z0 - 0.5 if top else x.z0 - 1),
+                         side='left' if view == 'front' else 'right'))
     if roof is not None:
         out.append(L(f'Roof: {roof.style}, ridge at y = {roof.ridge_y}',
-                     roof_point(b), side='right' if view == 'top' else 'left'))
+                     roof_point(b), side='right' if top else 'left'))
+    return out
+
+
+def section_labels(b):
+    """Labels for the cut through the middle of the box, seen from the front."""
+    x, pl = b.box, b.plinth
+    out = [L('Ground: grass at y = -1', (0.5, -0.5, 0), side='left'),
+           L(f'Floor: {nice(x.floor)} at y = {x.base - 1}', ((x.x0 + x.x1 + 1) / 2, x.base - 0.5, 0),
+             side='left'),
+           L(f'Wall, cut: {x.height} tall from y = {x.base}', (x.x0 + 0.5, x.base + x.height / 2, 0),
+             side='left')]
+    if pl is not None:
+        out.append(L(f'Plinth: {nice(pl.block)}, {pl.height} above the ground',
+                     (x.x1 + 0.5, x.base - 0.5, 0), side='right'))
     return out
 
 
@@ -74,6 +99,11 @@ def render_step(path):
     render(w, ortho('top'), f'out/mason_{step}_top.png', ruler=True, grid=True,
            title=f'{title}: plan from above', labels=labels(b, 'top'),
            guides=chunk_guides(b.site))
+    if b.box.base != 0:                               # raised or sunk: cut through the middle
+        zmid = (b.box.z0 + b.box.z1) // 2
+        render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
+               clip={'z': (zmid, None)}, title=f'{title}: cut through the middle, seen from the front',
+               labels=section_labels(b))
 
 
 if __name__ == '__main__':

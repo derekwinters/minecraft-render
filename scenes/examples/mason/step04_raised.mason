@@ -1,0 +1,8 @@
+# Step 4: the step 3 house raised one block on a cobblestone plinth,
+# like the farmhouse, with a step up at the front.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+corners: oak logs
+roof: gable, oak
+raised: 1, cobblestone

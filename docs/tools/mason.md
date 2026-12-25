@@ -35,6 +35,7 @@ roof: gable, oak
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The floor's block; the walls' block if left out. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
+| `raised` | `raised: 1, cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. The block is the plinth's; left out, it is cobblestone. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 
 `site`, `box` and `walls` are needed; the rest are optional.
@@ -43,6 +44,15 @@ roof: gable, oak
 
 The floor is level with the ground, and the walls stand on it. The box is
 hollow, with no door yet.
+
+### How a raised box is built
+
+The plinth fills the box's footprint from the ground up, and the floor is
+its top layer (the floor's block inside the walls, the plinth's block
+under them). `4 tall` still means 4 blocks of wall above the floor, so
+the whole box and its roof move up. A stair of the plinth's block (or the
+block itself, when it has no stairs) climbs to the floor in the middle of
+the front, one per block of height.
 
 ### How a gable roof is built
 
@@ -98,6 +108,12 @@ walls, in another block. The proposal was `walls: stone bricks, corners oak
 logs`; a line of its own keeps the rule from the last refinement (one
 thing per line) and reads the same. Block names may now be plural.
 
-Next steps: a box raised one level like the farmhouse (step 4), then a
-box sunk one block into the ground (step 5), then a refinement pass.
+### Step 4: raised on a plinth
+
+Added `raised: 1, cobblestone`, like the farmhouse: the floor sits on a
+plinth one block above the grass, with a step up in the middle of the
+front. The step leads to a blank wall until the door step. A front cut
+view is drawn for a raised box.
+
+Next steps: a box sunk one block into the ground (step 5), then a refinement pass.
 Later: a door and windows, chimneys, second levels and patios, one at a time.
