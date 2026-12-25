@@ -1,7 +1,7 @@
 """Logging ward 2 (PROPOSAL): renders. The builders and every design constant are in
 ward2_kit.py; the constants here only say what to show.
 
-    python -m blockrender scenes/greymantle/ward2/ward2_scene.py
+    python -m blockrender scenes/jarngard/ward2/ward2_scene.py
 
     out/ward2_plan.png        top view: ward 2 with ward 1's west column (north at the bottom,
                               east on the left, as ward 1's plan)

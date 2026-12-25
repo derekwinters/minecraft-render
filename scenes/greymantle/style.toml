@@ -1,65 +1,22 @@
 # The greymantle style: the stone castle look (styles/greymantle.json: weathered grey
 # stone bricks, cobblestone base, polished diorite and deepslate-brick accents,
-# deepslate-tile roofs) and every building and structure built in it. The one
-# whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
+# deepslate-tile roofs) and every building and structure built in it. Each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
 # ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, windmill, bridges, path)
 # and the mini gate between wards, each standalone design with its
-# kit code and README in its own subfolder.
+# kit code and README in its own subfolder. No whole-style render: the layouts (ward 1,
+# ward 2, the wards 1 to 4 site plan) belong to Jarngard, the city built in this style
+# (scenes/jarngard/style.toml). Ward 1's ward file (wards/v10_ward.json) stays here,
+# because the module scenes place their buildings by it.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the proposed logging ward 2, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the logging hut, the bridges and the path."
+summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the logging hut, the bridges and the path."
 order = 10
-hero = "ward/ward_iso_gate.png"
+hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
-
-# ------------------------------------------------------------------ whole-style render
-[[render]]
-id = "ward"
-title = "Ward 1"
-scene = ["ward_scene.py", "ward_plan_top.py", "ward_gate_front.py"]
-outputs = [
-  { glob = "out/ward_iso_gate.png", caption = "The whole ward from outside the gate (north-west)" },
-  { glob = "out/ward_iso_back.png", caption = "The whole ward from the back (south-east)" },
-  { glob = "out/ward_plan.png", caption = "Top view: north (gate) at the bottom, east on the left" },
-  { glob = "out/ward_plan_top.png", caption = "Plot map: every plot's use, the lanes and the ring" },
-  { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court with the fountain, stonemason in the east corner" },
-  { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the stonemason" },
-]
-
-[[render]]
-id = "wards-site-plan"
-title = "Wards 1 to 4 site plan (proposal)"
-scene = ["wards_site_plan.py"]
-outputs = [
-  { glob = "out/wards_site_plan.png", caption = "Proposal: site plan of wards 1 to 4 from above, north (gate) at the bottom, east on the left. Every plot shows its chunk id (chunk x over chunk z); the legend below lists each building by chunk id, ward by ward, front row first and west to east. Yellow outline = ward 1 use changes; G1 to G4 = gates between wards, MG = main gate" },
-  { glob = "out/wards_site_plan_iso.png", caption = "Proposal: the same pads and walls in low detail, from outside ward 1's gate (north-west)" },
-  { glob = "out/wards_site_plan_stagger.png", caption = "Proposal, core and offshoots: ward 3 a 4 x 4 core ward directly behind ward 1 (165-168, -10..-7, seam tower mid back wall); ward 2 (logging) an offshoot set back on the west (162-164, -12..-9); ward 4 (farms) an offshoot on the east that skips row -14 (169-170, -13..-11 plus 169-171, -10..-9); other chunks are open grass outside the walls. Walls and towers derived from the ward outlines; same chunk ids and legend style as the site plan, gates G1 to G5" },
-]
-
-# Logging ward 2 (PROPOSAL, Dec 2026): a 3 x 4 plot ward west of ward 1 on the animal
-# farm wall (USER), a grove per tree species, the logging hut, an empty plot for a future
-# species (USER), 2-wide dirt paths, a fence round each plot with open middles, lights
-# on the fences (USER), mini gate B (USER). Code, constants and sources in ward2/.
-[[render]]
-id = "ward2"
-title = "Ward 2: the logging ward (proposal)"
-summary = "A 3 x 4 plot ward west of ward 1 sharing its animal-farm (west) wall: a grove per tree species, the logging hut, one plot kept for a future species, 2-wide dirt paths, a fence round every plot with the middle 4 of each side open, lanterns on the fence posts and mini gate B into ward 1."
-scene = ["ward2/ward2_scene.py"]
-outputs = [
-  { glob = "out/ward2_iso_front.png", caption = "Ward 2 from the north-west: groves, the logging hut, the new west curtain and towers" },
-  { glob = "out/ward2_iso_back.png", caption = "Ward 2 from the south-west" },
-  { glob = "out/ward2_plan.png", caption = "Top view with ward 1's west column (north at the bottom, east on the left), each plot labelled" },
-  { glob = "out/ward2_context.png", caption = "Ward 2 beside the whole of ward 1 (unchanged), joined by mini gate B" },
-  { glob = "out/ward2_grove.png", caption = "The dark oak grove, canopy cut away: plot fence and openings, fence-post lanterns, flush shroomlights, cross walk" },
-  { glob = "out/ward2_fence.png", caption = "A plot fence corner and opening beside the 2-wide dirt path" },
-  { glob = "out/ward2_gate.png", caption = "Mini gate B in ward 1's west curtain, seen from ward 2's path" },
-]
-hero = "ward2_iso_front.png"
-readme = "ward2/README.md"
 
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]

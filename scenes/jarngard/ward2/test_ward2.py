@@ -8,8 +8,8 @@ and lanterns only on its posts (USER); the paths between plots are 2 wide (USER)
 free-standing light posts; all walking surfaces are dirt path (no gravel in ward 2); the
 mini gate passage lines ward 1's lane up with ward 2's; ward 1's ward file is not changed.
 
-    python -m pytest scenes/greymantle/ward2/test_ward2.py -q
-    python scenes/greymantle/ward2/test_ward2.py      # also prints the light table
+    python -m pytest scenes/jarngard/ward2/test_ward2.py -q
+    python scenes/jarngard/ward2/test_ward2.py      # also prints the light table
 """
 import json
 import os

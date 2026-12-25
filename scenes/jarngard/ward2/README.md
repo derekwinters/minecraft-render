@@ -1,6 +1,6 @@
 # Ward 2: the logging ward (proposal)
 
-A plan for the castle's second ward, a logging ward. It has 3 x 4 plots and sits
+A plan for Jarngard's second ward, a logging ward. It has 3 x 4 plots and sits
 **west of ward 1** on ward 1's plot grid, sharing ward 1's west curtain (the
 "animal farm wall"). Each tree species gets its own grove plot. The logging hut
 module stands on the centre plot, and one plot is kept empty for a future
@@ -9,7 +9,7 @@ species. Every walking surface is dirt path, the paths between the plots are
 The light sits on the fence line (lanterns on the fence posts) plus a few
 shroomlights set flush into the grove floors, so nothing stands about between
 the trees. Mini gate form B carries ward 1's lane through the shared wall.
-Everything here is a **proposal**. Ward 1's ward file (`wards/v10_ward.json`) and its renders
+Everything here is a **proposal**. Ward 1's ward file (`scenes/greymantle/wards/v10_ward.json`, kept with the style's data) and its renders
 are not changed.
 
 Scenes: `ward2_scene.py` renders every view, the builders are in
@@ -17,8 +17,8 @@ Scenes: `ward2_scene.py` renders every view, the builders are in
 `test_ward2.py` runs the checks (it prints the light table when run directly).
 
 ```
-python -m blockrender scenes/greymantle/ward2/ward2_scene.py
-python scenes/greymantle/ward2/test_ward2.py
+python -m blockrender scenes/jarngard/ward2/ward2_scene.py
+python scenes/jarngard/ward2/test_ward2.py
 ```
 
 ## Decisions and sources

@@ -5,7 +5,7 @@ stonemason (over its golem vault) in the east gate corner and the lava house beh
 lanes, curtain, towers and the gatehouse. The other plots are left as bare pads so nothing hides
 the front row.
 
-    python -m blockrender scenes/greymantle/ward_gate_front.py
+    python -m blockrender scenes/jarngard/ward_gate_front.py
 
     out/ward_gate_front_iso.png    from inside the ward (south-east), looking at the gate
     out/ward_gate_front_plan.png   top view of the front two plot rows
@@ -16,6 +16,8 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+GREY = os.path.join(os.path.dirname(HERE), 'greymantle')   # the greymantle style: kits and data
+sys.path.insert(0, GREY)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
