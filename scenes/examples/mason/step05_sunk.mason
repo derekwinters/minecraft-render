@@ -2,7 +2,7 @@
 # the floor is one block below the grass.
 site: 1x1 chunks
 box: 7 wide, 5 deep, 4 tall
+sunk: 1 block
 walls: stone bricks
 corners: oak logs
 roof: gable, oak
-sunk: 1

@@ -41,6 +41,11 @@ def nice(block):
     return block.replace('_', ' ')
 
 
+def blocks(n):
+    """1 -> '1 block', 2 -> '2 blocks'."""
+    return f'{n} block' + ('s' if n != 1 else '')
+
+
 def labels(b, view):
     """A few labels: the site's edge, the box, and each part the file adds."""
     s, x, roof, pl = b.site, b.box, b.roof, b.plinth
@@ -59,15 +64,15 @@ def labels(b, view):
     if pl is not None:
         xm = (x.x0 + x.x1) // 2
         if not top:
-            out.append(L(f'Raised {pl.height} on {nice(pl.block)}: floor at y = {x.base - 1}',
+            out.append(L(f'Raised {blocks(pl.height)} on {nice(pl.block)}',
                          (x.x1 + 0.5 if view == 'front' else x.x0 + 1.5, x.base / 2, x.z0),
                          side='right' if view == 'front' else 'left'))
         if not (top and roof is not None):            # under the eaves from above
-            out.append(L('Step up at the front (the door comes later)',
+            out.append(L('Front step (no door yet)',
                          (xm + 0.5, x.base - 0.5, x.z0 - 0.5 if top else x.z0 - 1),
                          side='left' if view == 'front' else 'right'))
     if b.sunk and not top:
-        out.append(L(f'Sunk {b.sunk}: floor at y = {x.base - 1}, below the grass',
+        out.append(L(f'Sunk {blocks(b.sunk)} into the ground',
                      (x.x1 - 0.5 if view == 'front' else x.x0 + 1.5, 0.1, x.z0),
                      side='right' if view == 'front' else 'left'))
     if roof is not None:
@@ -85,10 +90,10 @@ def section_labels(b):
            L(f'Wall, cut: {x.height} tall from y = {x.base}', (x.x0 + 0.5, x.base + x.height / 2, 0),
              side='left')]
     if b.sunk:
-        out.append(L(f'Below the ground: {b.sunk} block of wall, dirt around it',
+        out.append(L(f'Below the ground: {blocks(b.sunk)} of wall, dirt around it',
                      (x.x1 + 0.5, -0.5, 0), side='right'))
     if pl is not None:
-        out.append(L(f'Plinth: {nice(pl.block)}, {pl.height} above the ground',
+        out.append(L(f'Plinth: {nice(pl.block)}, {blocks(pl.height)} above the ground',
                      (x.x1 + 0.5, x.base - 0.5, 0), side='right'))
     return out
 

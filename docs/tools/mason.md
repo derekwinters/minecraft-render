@@ -11,11 +11,16 @@ says what each step added and what each refinement changed.
 ```
 site: 1x1 chunks
 box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
 walls: stone bricks
+corners: oak logs
 roof: gable, oak
 ```
 
-- One fact per line: a word, a colon, then what it says.
+The smallest file is the first two lines: a stone brick box on grass.
+
+- One fact per line: a word, a colon, then what it says. The lines can
+  come in any order; the step files read from the ground up.
 - Inside a line, commas separate the parts, in any order
   (`4 tall, 7 wide, 5 deep` is the same box).
 - `#` starts a note that Mason ignores, to the end of the line.
@@ -30,16 +35,17 @@ roof: gable, oak
 | Word | Example | Means |
 |---|---|---|
 | `site` | `site: 1x1 chunks` | The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. |
-| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls. |
-| `walls` | `walls: stone bricks` | The block the walls are made of. |
+| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls above the floor. |
+| `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
+| `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
+| `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
+| `walls` | `walls: stone bricks` | Optional. The block the walls are made of; stone bricks if left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The floor's block; the walls' block if left out. |
-| `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
-| `raised` | `raised: 1, cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. The block is the plinth's; left out, it is cobblestone. |
-| `sunk` | `sunk: 1` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 
-`site`, `box` and `walls` are needed; the rest are optional.
+`site` and `box` are needed; the rest are optional. `block` or `blocks`
+after a number may be left out (`raised: 1` is the same).
 
 ### How the box is built
 
@@ -77,7 +83,8 @@ python -m blockrender scenes/examples/mason/mason_steps.py
 ```
 
 renders every step to `out/mason_<step>_iso.png`, `_front.png` and
-`_top.png`. From Python, `blockrender.mason.compile_file(path)` returns
+`_top.png`, plus `_section.png` (a cut through the middle, seen from the
+front) for a raised or sunk box. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
 
 ## Language log
@@ -130,5 +137,19 @@ Added `sunk: 1`: the floor is one block below the grass, the lowest row of
 wall is below grade, and the site gets a layer of dirt under its grass. A
 front cut view shows the part below the ground.
 
-Next steps: a refinement pass over all five files. Then a door and
-windows, a chimney, second levels and patios, one at a time.
+### Refinement after step 5
+
+Reread all five files as a reader on a phone would. The test ladder files
+were updated to match (steps 1 to 3 needed no change).
+
+| Before | After | Why |
+|---|---|---|
+| `raised: 1, cobblestone` | `raised: 1 block on cobblestone` | `1, cobblestone` didn't say what the 1 counted or what the cobblestone was for. The old form still works, and so does `raised: 1`. |
+| `sunk: 1` | `sunk: 1 block` | Matches `raised`. `sunk: 1` still works. |
+| `raised:` and `sunk:` as two words, or one word with a sign (`floor level: +1` / `-1`)? | kept as two words | Plain words say which way without a plus or minus sign, and a box is never both (Mason says so if a file tries). |
+| `raised:` / `sunk:` last in the file | right after `box:`, before `walls:` | The step files now read from the ground up: the plot, the box, what it stands on, its walls, its corners, its roof. Line order still doesn't matter to Mason. |
+| `walls:` needed | optional, stone bricks if left out | The smallest file is now two lines (`site:` and `box:`). |
+| words listed in the order they were added | listed ground up | Error messages and this page list words in the order a file reads. |
+
+Next steps: a door and windows (step 6), then a chimney (step 7), then
+second levels and patios, one at a time, with a refinement after each.

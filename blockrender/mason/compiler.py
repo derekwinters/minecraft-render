@@ -5,12 +5,14 @@ what it says. Language reference: docs/tools/mason.md.
 
     site: 1x1 chunks
     box: 7 wide, 5 deep, 4 tall
+    raised: 1 block on cobblestone
     walls: stone bricks
+    corners: oak logs
     roof: gable, oak
 
 Coordinates follow the repo: x left to right, y up, z into the build. The
 site's ground is the block layer y = -1, so a box's floor is level with the
-ground and its walls start at y = 0.
+ground and its walls start at y = 0, unless it is raised or sunk.
 """
 import difflib
 import os
@@ -24,6 +26,7 @@ CHUNK = 16                # blocks along one side of a Minecraft chunk
 GROUND = 'grass_block'    # the site's ground
 EARTH = 'dirt'            # under the ground, as deep as a sunk box needs
 ROOF_BLOCK = 'oak'        # a roof's block when the file names none
+WALL_BLOCK = 'stone_bricks'  # the walls' block when the file has no 'walls:' line
 ROOF_STYLES = ('gable',)
 PLINTH_BLOCK = 'cobblestone'  # what a raised box stands on when the file names none
 
@@ -144,18 +147,18 @@ def _stairs(src, n, words):
 
 
 def _raised(src, n, value):
-    """'1, cobblestone' (either order; the block may be left out) -> a Plinth."""
+    """'1 block on cobblestone' (or '1, cobblestone'; the block may be left out) -> a Plinth."""
     height, block = None, None
-    for p in _phrases(value):
+    for p in _phrases(re.sub(r'\bon\b', ',', value)):
         m = re.fullmatch(r'(\d+)(\s+blocks?)?', p)
         if m and height is None:
             height = int(m[1])
         elif not m and block is None:
             block = _block(src, n, p)
         else:
-            _err(src, n, f"'{p}' is extra: write how high and what on, like 'raised: 1, cobblestone'")
+            _err(src, n, f"'{p}' is extra: write how high and what on, like 'raised: 1 block on cobblestone'")
     if not height:
-        _err(src, n, "how high? Write it like 'raised: 1, cobblestone'")
+        _err(src, n, "how high? Write it like 'raised: 1 block on cobblestone'")
     block = block or PLINTH_BLOCK
     return Plinth(height, block, STAIRS_FOR.get(block, block))
 
@@ -223,16 +226,16 @@ def _roof(src, n, value):
     return Roof(style, _stairs(src, n, block or ROOF_BLOCK))
 
 
-WORDS = {
+WORDS = {                 # in the order a file is read: ground up
     'site': _site,
     'box': _box,
     'at': _at,
-    'walls': _block,
-    'floor': _block,
-    'corners': _block,
-    'roof': _roof,
     'raised': _raised,
     'sunk': _sunk,
+    'walls': _block,
+    'corners': _block,
+    'floor': _block,
+    'roof': _roof,
 }
 
 
@@ -262,11 +265,11 @@ def parse(text, src='<text>'):
 def compile_text(text, src='<text>'):
     """Compile Mason text into a Build (the parts and a World of blocks)."""
     facts = parse(text, src)
-    for need in ('site', 'box', 'walls'):
+    for need in ('site', 'box'):
         if need not in facts:
             raise MasonError(f"{src}: needs a '{need}:' line")
     site, (bn, box) = facts['site'][1], facts['box']
-    box.walls = facts['walls'][1]
+    box.walls = facts['walls'][1] if 'walls' in facts else WALL_BLOCK
     box.floor = facts['floor'][1] if 'floor' in facts else box.walls
     box.corners = facts['corners'][1] if 'corners' in facts else box.walls
     if box.width > site.width or box.depth > site.depth:

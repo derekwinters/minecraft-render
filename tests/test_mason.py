@@ -75,6 +75,10 @@ class Step1Options(unittest.TestCase):
         self.assertEqual((b.box.x0, b.box.z0), (2, 3))
         self.assertEqual(compile_text(BOX + 'at: middle\n').box.x0, 4)
 
+    def test_box_alone_needs_no_walls_line(self):
+        b = compile_text('site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\n')
+        self.assertEqual(list(b.world.items()), list(compile_text(BOX).world.items()))
+
     def test_comments_and_capitals(self):
         b = compile_text('# a note\nSite: 1x1 chunks  # one chunk\nBox: 7 wide, 5 deep, 4 tall\n'
                          'Walls: Stone Bricks\n')
@@ -205,6 +209,14 @@ class Step4Raised(unittest.TestCase):
         self.assertEqual(b.world.get(7, 0, 3).name, 'cobblestone_stairs')
         self.assertEqual(b.world.get(7, 0, 4).name, 'cobblestone')        # solid under the top step
 
+    def test_raised_spellings(self):
+        for said in ('1 block on cobblestone', '1, cobblestone', '1 on cobblestone',
+                     'cobblestone, 1', '1', '1 block'):
+            p = compile_text(BOX + f'raised: {said}\n').plinth
+            self.assertEqual((p.height, p.block), (1, 'cobblestone'), said)
+        self.assertEqual(compile_text(BOX + 'raised: 2 blocks on stone bricks\n').plinth.block,
+                         'stone_bricks')
+
     def test_plinth_without_stairs_uses_the_block(self):
         b = compile_text(BOX + 'raised: 1, glass\n')
         self.assertEqual(b.world.get(7, 0, 4).name, 'glass')
@@ -269,9 +281,6 @@ class Errors(unittest.TestCase):
     def test_box_size_words(self):
         self.check('site: 1x1 chunks\nbox: 7 x 5\n', 'house.mason:2:', "'7 x 5' is not a size")
         self.check('site: 1x1 chunks\nbox: 7 wide, 5 deep\n', 'house.mason:2:', 'how tall')
-
-    def test_missing_walls(self):
-        self.check('site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\n', "needs a 'walls:' line")
 
     def test_off_the_site(self):
         self.check(BOX + 'at: 12 from left, 0 from front\n', 'house.mason:4:', 'runs off the site')
