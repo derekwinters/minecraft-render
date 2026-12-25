@@ -321,7 +321,7 @@ exports = [
 id = "tall-tower-house"
 title = "Tall tower house"
 summary = "A four-storey crow-stepped tower house with corner turrets and a switchback stair (straight flights, turning only on flat landings) from the ground floor to the garret, furnished: store, hall, Derek's bedroom, personal storage and garret bunks, plot (2, 2)."
-scene = ["ward_scene.py", "tall_tower_house_stair.py", "tall_tower_house_rooms.py", { path = "spec_export.py", args = ["tall"] }]
+scene = ["ward_scene.py", "tall_tower_house_stair.py", "tall_tower_house_rooms.py", "tower_workshop_options.py", { path = "spec_export.py", args = ["tall"] }]
 outputs = [
   { glob = "out/ward_tall_iso.png", caption = "On its plot in the ward" },
   { glob = "out/tall_tower_house_cutaway.png", caption = "Cutaway from the north-west: the switchback stair along the south wall on every floor, a flat half-landing at each turn", kind = "section" },
@@ -346,6 +346,22 @@ outputs = [
   { glob = "out/tall_tower_house_rooms_plan_2_storey2.png", caption = "Storey 2 plan, furnished: Derek's bedroom", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_3_storey3.png", caption = "Storey 3 plan, furnished: personal storage (cut at the floor)", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_4_garret.png", caption = "Garret plan, furnished: bunks", kind = "plan" },
+  { glob = "out/tower_workshop_compare.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal): the as-built room and decorating options A smithy, B weaver, C storage wall and D storage wall + rug side by side, cutaway over plan" },
+  { glob = "out/tower_workshop_current_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal): as built today, one row of stations on the far wall (reference)", kind = "plan" },
+  { glob = "out/tower_workshop_current_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal): as built today, cutaway onto the far and right walls", kind = "section" },
+  { glob = "out/tower_workshop_current_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal): as built today, cutaway onto the far and left walls", kind = "section" },
+  { glob = "out/tower_workshop_smithy_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option A smithy: plan", kind = "plan" },
+  { glob = "out/tower_workshop_smithy_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option A smithy: forge under a stone-brick hood, anvil on a hearth, quench cauldron, armour stand", kind = "section" },
+  { glob = "out/tower_workshop_smithy_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option A smithy: double chest with tool frames, crafting table and loom on the left wall", kind = "section" },
+  { glob = "out/tower_workshop_weaver_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option B weaver: plan", kind = "plan" },
+  { glob = "out/tower_workshop_weaver_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option B weaver: loom and crafting table under two banners, smithing table, anvil and chest on the right wall, rug", kind = "section" },
+  { glob = "out/tower_workshop_weaver_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option B weaver: bookshelf wall with candles, wool and dye barrels, potted flowers", kind = "section" },
+  { glob = "out/tower_workshop_storage_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: plan", kind = "plan" },
+  { glob = "out/tower_workshop_storage_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: two double chests under the windows, station bench on the right wall", kind = "section" },
+  { glob = "out/tower_workshop_storage_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: 12-barrel cask wall in a spruce frame with item-frame labels", kind = "section" },
+  { glob = "out/tower_workshop_storage_cozy_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: plan", kind = "plan" },
+  { glob = "out/tower_workshop_storage_cozy_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: double chests with flowers and candles, corner bookshelves, station bench, blue and white rug with a runner to the stair", kind = "section" },
+  { glob = "out/tower_workshop_storage_cozy_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: the C cask wall, red and blue banners, two hanging lanterns", kind = "section" },
 ]
 exports = [
   "out/tall_spec_3d/tall.litematic",
