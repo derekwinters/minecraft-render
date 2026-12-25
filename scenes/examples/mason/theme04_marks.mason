@@ -1,0 +1,9 @@
+# Theme 4: a house in the greymantle theme. Its walls come out weathered
+# and its roof steep, though the file says neither: the theme's walls
+# and roof lines carry those marks, as they carry the blocks.
+theme: greymantle
+box: 9 wide, 6 deep, 4 tall
+door: front
+windows: 2 per wall
+roof: gable
+chimney: right

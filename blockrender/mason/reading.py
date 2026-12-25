@@ -35,14 +35,32 @@ def _phrases(value):
     return [p.strip() for p in re.split(r',|\band\b', value) if p.strip()]
 
 
-def _flag(value, words):
-    """Take any of `words` out of a line's parts, as a part of its own or in
-    front of one ('steep gable') -> (whether one was there, the rest)."""
-    found, rest = False, []
+def _flag(src, n, value, words):
+    """Take a mark (any of `words`) out of a line's parts, as a part of its
+    own or in front of one ('steep gable'). `not` in front turns it off
+    ('not steep'), over a theme's -> (True, False or None when the line
+    doesn't say; the rest)."""
+    found, rest = None, []
     for p in _phrases(value):
-        w = next((w for w in words if p == w or p.startswith(w + ' ')), '')
-        found, rest = found or bool(w), rest + ([p[len(w):].strip()] if p != w else [])
+        off = p.startswith('not ')
+        q = p.removeprefix('not ')
+        w = next((w for w in words if q == w or q.startswith(w + ' ')), '')
+        if w and found is not None:
+            _err(src, n, f"'{words[0]}' is said twice on this line" if found != off else
+                 f"the line says both '{words[0]}' and 'not {words[0]}': keep one")
+        if w:
+            found = not off
+        rest += [q[len(w):].strip()] if w and q != w else [] if w else [p]
     return found, ', '.join(rest)
+
+
+def _no_stray_not(src, n, value, marks):
+    """Stop on a 'not' left over once a line's marks are taken out: it is in
+    front of something that is not one of `marks` ('not stepp')."""
+    for p in _phrases(value):
+        if p == 'not' or p.startswith('not '):
+            _err(src, n, f"'{p}': 'not' goes in front of a mark this line can have: {', '.join(marks)}."
+                         f"{_hint(p.removeprefix('not '), marks)}")
 
 
 def _place(p, places):
@@ -100,6 +118,9 @@ def _block(src, n, words, default=None):
     No words: `default`."""
     if not words:
         return default
+    if words.split()[0] == 'not':
+        _err(src, n, f"'{words}': 'not' goes only in front of a mark, like 'walls: not weathered' "
+                     f"or 'roof: gable, not steep'")
     name = '_'.join(words.split())
     for guess in (name, name.removesuffix('s'), name + 's', name + '_planks'):
         if guess in PALETTE:

@@ -1,0 +1,6 @@
+# Theme 1b: the theme 1 house with its own roof and corners. A block
+# written in the file wins over the theme's; the rest is still greymantle.
+theme: greymantle
+box: 7 wide, 5 deep, 4 tall
+corners: stone bricks
+roof: hip, oak

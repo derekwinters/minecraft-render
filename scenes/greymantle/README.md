@@ -106,7 +106,8 @@ files (where it has them) in its own frame:
   proposal; every size an estimate). Its **round-outline** variant keeps the
   inside and makes the exterior rounder: circles with a 3-block flat on every
   face, 9 wide to 7, walls 2 thick, a 7-wide round lantern.
-- **Nether portal hall**: a cross-gabled stone hall on one plot whose taller
+- **Nether portal hall**: a cross-gabled stone hall on one plot (everything
+  above ground on the usable 12 x 12 inside the gravel lane) whose taller
   portal bay houses a working Nether portal (3 x 4 inside a 5 x 6 obsidian
   frame) on a one-step blackstone dais under a pointed blackstone arch, with
   a storage vault for Nether materials under the whole plot below it,
@@ -212,6 +213,11 @@ its ward plot (3, 2).
 - Styles, building specs and ward files drive the layered tooling in
   `castlekit/` (see `styles/README.md`); a few modules have their own builder
   scripts (`food_farm.py`, `farmhouse_ranch/cottage_kit.py`).
+- Mason, the plain-text build language (`docs/tools/mason.md`), is growing
+  into the style's design language: `greymantle.theme` gives a Mason house
+  the style's blocks, weathered walls and steep roofs, and the farmhouse
+  cottage is written in Mason too (`farmhouse_ranch/cottage.mason`, rendered
+  by `farmhouse_ranch/cottage_mason.py` beside the Python cottage).
 - `ward_scene.py` renders the ward 1 modules on their plots (the whole-ward
   views are Jarngard's, `scenes/jarngard/ward1_scene.py`); each module page
   lists the scene that renders it and offers its Litematica, structure-block

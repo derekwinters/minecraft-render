@@ -1,0 +1,15 @@
+# Theme 2: a two-storey house in the greymantle theme. Every block comes
+# from the theme: the file says only what the house has and where.
+# 'yes' says a part is there, made of the theme's block.
+theme: greymantle
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 2
+stairs: yes
+raised: 1 block
+door: front
+patio: front, 3 deep
+balcony: front
+windows: 2 per wall
+trim: yes
+roof: gable
+chimney: back right

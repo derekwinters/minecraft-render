@@ -11,7 +11,8 @@ The language reference is docs/tools/mason.md. Each word has a file of
 its own in this folder (box.py, roof.py, chimney.py, ...) holding how its
 line is read and how it is built. This file is the order they run in:
 
-1. read every line (words.py);
+1. read every line (words.py), and the theme's file (theme.py): each
+   part the file names no block for takes the theme's;
 2. lay out: the box, its wing and every part, where they stand on the
    site, and every check that needs only the plan;
 3. place the blocks, from the ground up.
@@ -36,6 +37,7 @@ from .reading import MasonError, _err
 from .roof import Roof, build_roof
 from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
 from .stairs import Stairs, build_way_up, check_stairs
+from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower
 from .trim import build_trim
 from .walls import dress_box, weather_walls
@@ -68,10 +70,13 @@ class Build:
     cellar_ladder: list = field(default_factory=list)   # (x, y, z) of each block of the ladder down
     trim: list = field(default_factory=list)   # (x, y, z) of each lintel and sill
     tower: Tower | None = None
+    theme: str = 'plain'  # the theme's name
+    themed: dict = field(default_factory=dict)   # {word: what the theme's line says}, for each part it gave
 
 
-def compile_text(text, src='<text>'):
-    """Compile Mason text into a Build (the parts and a World of blocks)."""
+def compile_text(text, src='<text>', folder=None):
+    """Compile Mason text into a Build (the parts and a World of blocks).
+    `folder` is where the file is, the first place a theme is looked for."""
     facts = parse(text, src)
     got = {word: fact[1] for word, fact in facts.items()}   # what each line says, read
     line = {word: fact[0] for word, fact in facts.items()}  # its line number
@@ -79,12 +84,18 @@ def compile_text(text, src='<text>'):
     def fail(word, msg):
         _err(src, line[word], msg)
 
+    # ---- The look: the theme's block for each part the file names none for.
+    name = got.get('theme', 'plain')
+    looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
+    theme = {word: look for word, (look, _) in looks.items()}
+    themed = given_by_theme(got, theme, looks, name, fail)
+
     # ---- Lay out: the box and its wing, and where they stand.
     if 'box' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
     site, box, wing = got.get('site', Site(CHUNK, CHUNK)), got['box'], got.get('wing')
     box.storeys = got.get('storeys', 1)
-    dress_box(box, got, fail)                           # walls, floor, corners
+    dress_box(box, got, theme, fail)                    # walls, floor, corners
     lay_out_jetty(box, got, fail)
     check_box_fits(site, box, fail)
     check_wing_size(site, box, wing, fail)
@@ -128,7 +139,7 @@ def compile_text(text, src='<text>'):
     ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside)
     balcony = got.get('balcony')
     if balcony:
-        build_balcony(src, line['balcony'], w, box, balcony, patio, door)
+        build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'])
     windows, roof = got.get('windows'), got.get('roof')
     doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
     fire = [ch.fire] if ch and ch.hearth else []
@@ -154,10 +165,39 @@ def compile_text(text, src='<text>'):
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
-                 cellar_ladder=cellar_ladder, trim=trimmed, tower=tower)
+                 cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, theme=name, themed=themed)
+
+
+def given_by_theme(got, theme, looks, name, fail):
+    """Give each part the file names no block for the theme's, and the
+    theme's marks (weathered, steep) where the file doesn't say, and say
+    which the theme gave -> {word: what the theme gave it, as written}."""
+    themed = {word: looks[word][1] for word in ('corners',) if word in theme and word not in got}
+    floor = [mark.format(t.replace('_', ' ')) for s, t, mark in
+             zip(got.get('floor', (None, None)), theme.get('floor', (None, None)), ('{}', '{} upstairs')) if t and not s]
+    if floor:
+        themed['floor'] = ', '.join(floor)
+    walls = [mark.format(t.replace('_', ' ')) for s, t, mark in
+             zip(got.get('walls', (None,) * 3), theme['walls'], ('{}', '{} at the foot', '{} upstairs')) if t and s is None]
+    if 'weathered' in theme and got.get('walls', (None,) * 4)[3] is None:   # the file says nothing of it
+        walls.append(looks['weathered'][1])
+    if walls:
+        themed['walls'] = ', '.join(walls)
+    for word, part in got.items():
+        if getattr(part, 'block', '') is None:
+            if word not in theme:
+                fail(word, (f"the theme {name} says no block for the {word}" if 'theme' in got else
+                            f"with no theme, the {word} needs a block") + f": write one, like '{word}: {EXAMPLE[word]}'")
+            part.block, themed[word] = theme[word], looks[word][1]
+    roof = got.get('roof')
+    if roof and roof.steep is None:                     # the theme's steep, on a roof that can be
+        roof.steep = bool(theme.get('steep')) and roof.style != 'flat'
+        if 'steep' in theme and roof.style != 'flat':
+            themed['roof'] = ', '.join(filter(None, (themed.get('roof'), looks['steep'][1])))
+    return themed
 
 
 def compile_file(path):
     """Compile a .mason file; errors name the file and line."""
     with open(path, encoding='utf-8') as f:
-        return compile_text(f.read(), os.path.basename(path))
+        return compile_text(f.read(), os.path.basename(path), os.path.dirname(os.path.abspath(path)))

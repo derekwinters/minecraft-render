@@ -1,0 +1,117 @@
+"""The word `theme:`: a whole look, set in one line.
+
+`theme: greymantle` reads the file greymantle.theme: Mason lines that say
+what each part is made of, such as
+
+    walls: stone bricks, cobblestone at the foot
+    corners: dark oak logs
+    roof: deepslate tiles
+
+A theme gives blocks, never parts: its `roof:` line says what a roof is
+made of, but a house gets a roof only from a `roof:` line of its own. A
+block the house's file names wins over the theme's, part by part
+(`roof: hip` takes the theme's block; `roof: hip, oak` is oak). A part the
+theme leaves out is plain's, and a file without `theme:` is built in plain
+(themes/plain.theme), Mason's own blocks.
+
+A theme line may also carry a mark for how its part looks: `weathered` on
+the walls line, `steep` on the roof line (MARKS). The house's own line
+wins here too: `walls: not weathered` and `roof: gable, not steep` turn a
+theme's mark off.
+
+Mason looks for <name>.theme in the house file's own folder, then in each
+style's folder (scenes/<style>/), then in themes/ here.
+"""
+import glob
+import os
+import re
+
+from .doors import door_block
+from .reading import _block, _err, _flag, _hint, _phrases, _stair_block
+from .roof import STEEP, roof_block
+from .walls import WEATHERED, read_floor, read_walls
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+PLACES = (os.path.join(ROOT, 'scenes', '*'), os.path.join(HERE, 'themes'))
+LOOKS = {                 # the words a theme can set, in the order of the word table, and how each is read
+    'stairs': _stair_block,
+    'raised': lambda src, n, value: _block(src, n, value.removeprefix('on ')),   # 'on cobblestone'
+    'walls': read_walls,
+    'corners': _block,
+    'floor': read_floor,
+    'door': door_block,
+    'patio': _block,
+    'balcony': _block,
+    'windows': _block,
+    'trim': _block,
+    'roof': roof_block,
+    'chimney': _block,
+}
+EXAMPLE = {'raised': 'on cobblestone', 'corners': 'oak logs', 'stairs': 'spruce', 'door': 'dark oak',
+           'patio': 'spruce', 'balcony': 'spruce', 'windows': 'glass panes', 'trim': 'polished diorite',
+           'roof': 'deepslate tiles', 'chimney': 'cobblestone'}   # a block for each, for messages
+MARKS = {'walls': ('weathered', WEATHERED), 'roof': ('steep', STEEP)}   # how a part looks, the
+                          # one mark a theme may carry on a line; the rest of a line's marks are parts
+SPLIT = ('walls', 'floor')    # lines read part by part: the theme's upstairs stays under the file's block
+
+
+def read_theme(src, n, value):
+    """'greymantle' -> 'greymantle'. Which file it is comes later (find_theme)."""
+    if not re.fullmatch(r'[a-z0-9_-]+', value):
+        _err(src, n, f"a theme is one name, like 'theme: greymantle', not '{value}'; a block of your "
+                     f"own goes on its part's line, like 'roof: gable, oak'")
+    return value
+
+
+def find_theme(src, n, name, folder):
+    """The path of the theme called `name`: in `folder` (the house file's),
+    else in a style's folder or themes/ here, where only one may have it."""
+    shared = {}                                         # the style folders' themes and the library's
+    for path in [p for place in PLACES for p in sorted(glob.glob(os.path.join(place, '*.theme')))]:
+        shared.setdefault(os.path.basename(path)[:-6], []).append(path)
+    found = {k: paths[0] for k, paths in shared.items()}
+    for path in sorted(glob.glob(os.path.join(folder, '*.theme'))) if folder else []:
+        found[os.path.basename(path)[:-6]] = path       # the house's own folder comes first
+    if len(shared.get(name, ())) > 1 and found[name] == shared[name][0]:   # not settled by the house's folder
+        _err(src, n, f"two themes are called '{name}': "
+                     f"{' and '.join(os.path.relpath(p, ROOT) for p in shared[name])}; rename one")
+    if name not in found:
+        _err(src, n, f"there is no theme called '{name}'.{_hint(name, found)} Themes: {', '.join(sorted(found))}")
+    return found[name]
+
+
+def load_theme(path):
+    """Read a .theme file over plain's -> {word: (what its line says, read;
+    as written)}. Each line is a Mason line for one of LOOKS."""
+    from .words import lines                            # words.py lists theme: among the words
+    src = os.path.basename(path)
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    got = {} if src == 'plain.theme' else load_theme(os.path.join(HERE, 'themes', 'plain.theme'))
+    said = {}
+    for n, word, value, _ in lines(text, src):
+        if word not in LOOKS:
+            _err(src, n, f"a theme says what parts are made of, and '{word}:' is not one of them. "
+                         f"A theme can set: {', '.join(LOOKS)}")
+        if word in said:
+            _err(src, n, f"'{word}' is already set on line {said[word]}")
+        if value == 'yes':
+            _err(src, n, f"a theme names the block itself, like '{word}: {EXAMPLE.get(word, 'stone bricks')}'")
+        said[word] = n
+        if word in MARKS:                               # 'roof: deepslate tiles, steep'
+            mark, names = MARKS[word]
+            on, value = _flag(src, n, value, names)
+            if on is not None:
+                got[mark] = (on, mark if on else 'not ' + mark)
+            if not value:                               # 'walls: weathered': plain's blocks, weathered
+                continue
+        if word not in SPLIT and len(_phrases(value)) > 1:   # 'roof: gable, oak': the style is the house's
+            mark = f" and may add '{MARKS[word][0]}'" if word in MARKS else ''
+            _err(src, n, f"a theme line says one block{mark}, like '{word}: {EXAMPLE[word]}"
+                         f"{', ' + MARKS[word][0] if mark else ''}'; the rest goes in the house's own '{word}:' line")
+        look = LOOKS[word](src, n, value)
+        if word in SPLIT:                               # part by part: the foot alone keeps plain's walls
+            look = tuple(a or b for a, b in zip(look[:3], got.get(word, ((None,) * 3,))[0]))
+        got[word] = (look, value)
+    return got
