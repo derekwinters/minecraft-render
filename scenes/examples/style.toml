@@ -91,3 +91,15 @@ outputs = [
   { glob = "out/mason_step07_chimney_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step07_chimney_rear.png", caption = "Isometric view from behind: the chimney at the back right" },
 ]
+
+[[render]]
+id = "mason-step08-two-storeys"
+title = "Mason step 8: a second storey"
+scene = [{ path = "mason/mason_steps.py", args = ["step08_two_storeys"] }]
+outputs = [
+  { glob = "out/mason_step08_two_storeys_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step08_two_storeys_front.png", caption = "Front elevation with rulers: the windows again on the upper storey" },
+  { glob = "out/mason_step08_two_storeys_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step08_two_storeys_section.png", caption = "Cut through the middle, seen from the front: the floor between the storeys and the ladder" },
+  { glob = "out/mason_step08_two_storeys_rear.png", caption = "Isometric view from behind: the chimney grows with the house" },
+]

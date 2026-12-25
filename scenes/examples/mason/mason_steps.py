@@ -5,8 +5,8 @@
 
 With no arguments it renders every step*.mason file in this folder. Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
-_section.png for a raised or sunk box, and _rear.png for a chimney at the
-back). Every
+_section.png for a raised or sunk box or more than one storey, and
+_rear.png for a chimney at the back). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
 """
@@ -103,12 +103,17 @@ def _labels(b, view):
                      (d.x + 0.5, d.y + 0.5 if not top else d.y + 2, d.z + 0.1), side='right'))
     if b.windows and not (top and roof is not None):
         if view == 'iso':                             # the left wall: clear of the eaves
-            wx, wy, wz = [p for p in b.windows.cells if p[0] == x.x0][-1]
+            wx, wy, wz = [p for p in b.windows.cells if p[0] == x.x0 and p[1] == x.base + 1][-1]
             at, side = (wx, wy + 0.5, wz + 0.5), 'left'
         else:                                         # the front wall's right window
             wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z0][-1]
             at, side = (wx + 0.5, wy + 0.5, wz), 'right'
-        out.append(L(line(b, 'windows'), at, side=side))
+        out.append(L(line(b, 'windows', 'on each storey' if x.storeys > 1 else ''), at, side=side))
+    if x.storeys > 1 and not top:                     # the upper storey's front wall
+        up = x.storey_base(1)
+        out.append(L(line(b, 'storeys', f'each {x.height} tall, a floor between'),
+                     (x.x1 + 0.5 if view == 'front' else x.x0 + 1.5, up + 2.5, x.z0),
+                     side='right' if view == 'front' else 'left'))
     if b.chimney:
         c = b.chimney
         out.append(L(line(b, 'chimney', f'top at y = {c.top}'),
@@ -147,6 +152,14 @@ def section_labels(b):
     if b.sunk:
         out.append(L(f'Below the ground: {blocks(b.sunk)} of wall, dirt around it',
                      (x.x1 + 0.5, -0.5, 0), side='right'))
+    for i in range(1, x.storeys):
+        y = x.storey_base(i) - 1
+        out.append(L(f'Floor between storeys: {nice(x.upper_floor)} at y = {y}',
+                     ((x.x0 + x.x1 + 1) / 2 + 1, y + 0.5, 0), side='right'))
+    if b.ladder:
+        lx, ly, lz = b.ladder[len(b.ladder) // 2]
+        out.append(L(f'Ladder up, {len(b.ladder)} high (inside the back left corner)',
+                     (lx + 0.5, ly + 0.5, lz + 0.9), side='left'))
     if pl is not None:
         out.append(L(f'Plinth: {nice(pl.block)}, {blocks(pl.height)} above the ground',
                      (x.x1 + 0.5, x.base - 0.5, 0), side='right'))
@@ -166,7 +179,7 @@ def render_step(path):
     render(w, ortho('top'), f'out/mason_{step}_top.png', ruler=True, grid=True,
            title=f'{title}: plan from above', labels=labels(b, 'top'),
            guides=chunk_guides(b.site))
-    if b.box.base != 0:                               # raised or sunk: cut through the middle
+    if b.box.base != 0 or b.box.storeys > 1:          # cut through the middle
         zmid = (b.box.z0 + b.box.z1) // 2
         render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
                clip={'z': (zmid, None)}, title=f'{title}: cut through the middle, seen from the front',

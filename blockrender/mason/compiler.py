@@ -4,7 +4,8 @@ A Mason file is a list of lines, one fact per line: a word, a colon, then
 what it says. Language reference: docs/tools/mason.md.
 
     site: 1x1 chunks
-    box: 7 wide, 5 deep, 4 tall
+    box: 7 wide, 5 deep, 4 tall per storey
+    storeys: 2
     raised: 1 block on cobblestone
     walls: stone bricks
     corners: oak logs
@@ -37,6 +38,8 @@ DOOR_BLOCK = 'oak_door'       # a door's block when the file names none
 WINDOW_BLOCK = 'glass_pane'   # the windows' block when the file names none
 CHIMNEY_BLOCK = 'bricks'      # a chimney's block when the file names none
 DOOR_WALLS = ('front',)       # walls a door can go in, so far
+LADDER_BLOCK = 'ladder'       # the way up between storeys
+UPPER_FLOOR_BLOCK = 'oak_planks'  # floors between storeys when the file has no 'floor:' line
 
 
 class MasonError(Exception):
@@ -61,18 +64,24 @@ class Site:
 class Box:
     width: int            # along x
     depth: int            # along z
-    height: int           # wall height in blocks, above the floor
+    height: int           # wall height of one storey in blocks, above its floor
     walls: str = ''       # block names, filled in from 'walls:', 'floor:' and 'corners:'
     floor: str = ''
+    upper_floor: str = '' # the floors between storeys
     corners: str = ''     # corner posts; '' means the walls' block
     x0: int = 0           # front-left corner, set once the site is known
     z0: int = 0
     base: int = 0         # y of the lowest wall layer (the floor is at base - 1)
+    storeys: int = 1      # storeys stacked, each `height` tall, with a floor between
+
+    def storey_base(self, i):
+        """y of the lowest wall layer of storey i (0 is the ground storey)."""
+        return self.base + i * (self.height + 1)
 
     @property
     def top(self):
         """y of the highest wall layer."""
-        return self.base + self.height - 1
+        return self.storey_base(self.storeys) - 2
 
     @property
     def x1(self):
@@ -146,6 +155,7 @@ class Build:
     door: Door | None = None
     windows: Windows | None = None
     chimney: Chimney | None = None
+    ladder: list = field(default_factory=list)  # (x, y, z) of each ladder block
     said: dict = field(default_factory=dict)   # {word: what its line says, as written}
 
 
@@ -221,8 +231,8 @@ def _site(src, n, value):
 def _box(src, n, value):
     size = {}
     for p in _phrases(value):
-        m = re.fullmatch(r'(\d+)\s+([a-z]+)', p)
-        if not m or m[2] not in ('wide', 'deep', 'tall'):
+        m = re.fullmatch(r'(\d+)\s+([a-z]+)(\s+(per|each) storey)?', p)
+        if not m or m[2] not in ('wide', 'deep', 'tall') or (m[3] and m[2] != 'tall'):
             _err(src, n, f"'{p}' is not a size: write '7 wide', '5 deep' or '4 tall'")
         if m[2] in size:
             _err(src, n, f"'{m[2]}' is given twice")
@@ -231,6 +241,14 @@ def _box(src, n, value):
     if missing:
         _err(src, n, f"box needs how {' and '.join(missing)} it is, like 'box: 7 wide, 5 deep, 4 tall'")
     return Box(size['wide'], size['deep'], size['tall'])
+
+
+def _storeys(src, n, value):
+    """'2' or '2 storeys' -> 2."""
+    m = re.fullmatch(r'(\d+)(\s+storeys?)?', value)
+    if not m or not int(m[1]):
+        _err(src, n, f"storeys should be how many, like 'storeys: 2', not '{value}'")
+    return int(m[1])
 
 
 def _at(src, n, value):
@@ -324,6 +342,7 @@ def _chimney(src, n, value):
 WORDS = {                 # in the order a file is read: ground up
     'site': _site,
     'box': _box,
+    'storeys': _storeys,
     'at': _at,
     'raised': _raised,
     'sunk': _sunk,
@@ -372,7 +391,9 @@ def compile_text(text, src='<text>'):
     bn, box = facts['box'][:2]
     box.walls = facts['walls'][1] if 'walls' in facts else WALL_BLOCK
     box.floor = facts['floor'][1] if 'floor' in facts else box.walls
+    box.upper_floor = facts['floor'][1] if 'floor' in facts else UPPER_FLOOR_BLOCK
     box.corners = facts['corners'][1] if 'corners' in facts else box.walls
+    box.storeys = facts['storeys'][1] if 'storeys' in facts else 1
     if box.width > site.width or box.depth > site.depth:
         _err(src, bn, f'the box ({box.width} x {box.depth}) does not fit on the site '
                       f'({site.width} x {site.depth} blocks)')
@@ -414,6 +435,7 @@ def compile_text(text, src='<text>'):
     for x in (box.x0, box.x1):                          # corner posts
         for z in (box.z0, box.z1):
             w.fill(x, box.base, z, x, box.top, z, box.corners)
+    ladder = _upper_floors(w, box)
     door = facts['door'][1] if 'door' in facts else None
     if door:
         _door_in(w, box, door, sunk)
@@ -433,8 +455,24 @@ def compile_text(text, src='<text>'):
             _err(src, facts['chimney'][0], 'there is no room on the site beside the box for '
                                            'the chimney: move the box with at:')
         w.fill(ch.x, 0, ch.z, ch.x, ch.top, ch.z, ch.block)
-    return Build(src, site, box, w, roof, plinth, sunk, door, windows, chimney,
+    return Build(src, site, box, w, roof, plinth, sunk, door, windows, chimney, ladder,
                  {word: fact[2] for word, fact in facts.items()})
+
+
+def _upper_floors(w, box):
+    """A floor between each storey and the next (oak planks, or the floor's
+    block when the file names one), in
+    the layer where a wall would otherwise go on. A ladder against the back
+    wall, in the inside back-left corner, climbs from the ground floor
+    through a hole in each floor above. Returns the ladder's blocks."""
+    lx, lz, cells = box.x0 + 1, box.z1 - 1, []
+    for i in range(1, box.storeys):
+        y = box.storey_base(i) - 1
+        w.fill(box.x0 + 1, y, box.z0 + 1, box.x1 - 1, y, box.z1 - 1, box.upper_floor)
+        for yy in range(box.storey_base(i - 1), y + 1):
+            w.put(lx, yy, lz, LADDER_BLOCK, wall='+z')
+            cells.append((lx, yy, lz))
+    return cells
 
 
 def _door_in(w, box, door, sunk):
@@ -453,8 +491,8 @@ def _door_in(w, box, door, sunk):
 def _windows_in(src, n, w, box, windows, door):
     """The same number of windows in each wall, one block up from the floor
     (level with the top of the door), spread evenly. The corners, the door
-    and the blocks either side of it are left as wall."""
-    y = box.base + 1
+    and the blocks either side of it are left as wall. Each storey gets the
+    same windows, one above the other."""
     xs, zs = range(box.x0 + 1, box.x1), range(box.z0 + 1, box.z1)
     walls = {'front': ([(x, box.z0) for x in xs], 'x'), 'back': ([(x, box.z1) for x in xs], 'x'),
              'left': ([(box.x0, z) for z in zs], 'z'), 'right': ([(box.x1, z) for z in zs], 'z')}
@@ -466,8 +504,10 @@ def _windows_in(src, n, w, box, windows, door):
             _err(src, n, f'there is only room for {len(cells)} windows in the {name} wall')
         for i in range(k):                              # the middle of k equal stretches
             x, z = cells[int((i + 0.5) * len(cells) / k)]
-            w.put(x, y, z, windows.block, axis=axis)
-            windows.cells.append((x, y, z))
+            for s in range(box.storeys):
+                y = box.storey_base(s) + 1
+                w.put(x, y, z, windows.block, axis=axis)
+                windows.cells.append((x, y, z))
 
 
 def _gable(w, box, roof):

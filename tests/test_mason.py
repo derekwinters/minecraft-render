@@ -346,6 +346,64 @@ class Step7Chimney(unittest.TestCase):
         self.assertEqual((b.chimney.block, b.chimney.top), ('bricks', 5))
 
 
+class Step8TwoStoreys(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason'))
+
+    def test_two_storeys_of_four_with_a_floor_between(self):
+        box, w = self.b.box, self.b.world
+        self.assertEqual((box.storeys, box.height, box.base, box.top), (2, 4, 1, 9))
+        self.assertEqual(box.storey_base(1), 6)
+        layer = names_at(w, 5)                                 # the floor between
+        for x in range(box.x0 + 1, box.x1):
+            for z in range(box.z0 + 1, box.z1):
+                self.assertEqual(layer[(x, z)], 'ladder' if (x, z) == (5, 8) else 'oak_planks', (x, z))
+        self.assertEqual(layer[(box.x0 + 1, box.z0)], 'stone_bricks')   # wall all round it
+        self.assertEqual(w.get(box.x0, 9, box.z0).name, 'oak_log')      # posts full height
+        self.assertNotIn((7, 6, 7), w)                                  # room upstairs
+
+    def test_windows_repeat_on_each_storey(self):
+        cells = self.b.windows.cells
+        self.assertEqual(len(cells), 16)
+        low = sorted((x, z) for x, y, z in cells if y == 2)
+        high = sorted((x, z) for x, y, z in cells if y == 7)
+        self.assertEqual(low, high)
+        self.assertEqual(self.b.world.get(7, 6, 5).name, 'stone_bricks')   # no door upstairs
+
+    def test_ladder_climbs_through_the_floor(self):
+        self.assertEqual(self.b.ladder, [(5, y, 8) for y in range(1, 6)])
+        self.assertEqual(self.b.world.get(5, 3, 8).get('wall'), '+z')
+
+    def test_roof_and_chimney_move_up_by_one_storey(self):
+        self.assertEqual((self.b.roof.ridge_y, self.b.chimney.top), (12, 14))
+
+    def test_only_the_storey_ladder_and_chimney_change_from_step7(self):
+        seven = compile_file(os.path.join(STEPS, 'step07_chimney.mason'))
+        w, up = self.b.world, 5                          # one storey and a floor
+        ladder = set(self.b.ladder)
+        for (x, y, z), blk in seven.world.items():
+            if y < seven.box.top and (x, y, z) not in ladder:
+                self.assertEqual(w.get(x, y, z).name, blk.name, (x, y, z))
+            if y >= seven.box.top:                       # wall top, roof, chimney top: lifted
+                self.assertEqual(w.get(x, y + up, z).name, blk.name, (x, y, z))
+
+    def test_floor_line_sets_every_floor(self):
+        b = compile_text(BOX + 'storeys: 2\nfloor: spruce planks\n')
+        self.assertEqual(b.world.get(7, -1, 7).name, 'spruce_planks')
+        self.assertEqual(b.world.get(7, 4, 7).name, 'spruce_planks')
+
+    def test_storey_spellings(self):
+        for said in ('2', '2 storeys'):
+            self.assertEqual(compile_text(BOX + f'storeys: {said}\n').box.storeys, 2, said)
+        self.assertEqual(compile_text(BOX + 'storey: 1\n').box.storeys, 1)
+        b = compile_text('box: 7 wide, 5 deep, 4 tall per storey\nstoreys: 3\n')
+        self.assertEqual((b.box.height, b.box.top, len(b.ladder)), (4, 13, 10))
+
+    def test_one_storey_is_the_same_as_none(self):
+        self.assertEqual(list(compile_text(BOX + 'storeys: 1\n').world.items()),
+                         list(compile_text(BOX).world.items()))
+
+
 class RefinementAfterStep7(unittest.TestCase):
     def test_site_may_be_left_out(self):
         b = compile_text('box: 7 wide, 5 deep, 4 tall\n')
@@ -429,6 +487,10 @@ class Errors(unittest.TestCase):
     def test_chimney_off_the_site(self):
         self.check(BOX + 'at: 0 from left, 3 from front\nchimney: back left\n', 'house.mason:5:',
                    'no room on the site')
+
+    def test_storeys_words(self):
+        self.check(BOX + 'storeys: two\n', 'house.mason:4:', "like 'storeys: 2'")
+        self.check('box: 7 wide, 5 deep per storey, 4 tall\n', 'house.mason:1:', 'not a size')
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

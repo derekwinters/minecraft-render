@@ -40,15 +40,16 @@ brick box in the middle of a one-chunk plot of grass.
 | Word | Example | Means |
 |---|---|---|
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
-| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls above the floor. |
+| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. |
+| `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `walls` | `walls: stone bricks` | Optional. The block the walls are made of; stone bricks if left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
-| `floor` | `floor: oak planks` | Optional. The floor's block; the walls' block if left out. |
+| `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. Only `front` so far, and it may be left out. |
-| `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every wall. Left out, the block is glass panes (`windows: 2 per wall`). |
+| `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every wall, on every storey. Left out, the block is glass panes (`windows: 2 per wall`). |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
 
@@ -77,6 +78,21 @@ wall blocks stand where the grass was), and the inside is dug out. `4
 tall` still counts from the floor, so less of the wall shows above the
 ground. With a door, a stair of the walls' block is cut into the ground
 in front of it, one per block sunk, down to the floor.
+
+### How storeys are built
+
+Each storey is a box as tall as `box:` says. Between one storey and the
+next is a floor one block thick: the walls' block all round (so the
+outside reads as one tall wall, and the corner posts run the full height)
+and oak planks inside, or the `floor:` block. `box: 7 wide, 5 deep, 4
+tall` with `storeys: 2` is 4 + 1 + 4 = 9 blocks of wall. The door is on
+the ground storey only; the windows are the same on every storey, one
+above the other. The roof sits on top of the last storey, and a chimney
+grows with it.
+
+A ladder, against the back wall in the inside back-left corner, climbs
+from the ground floor through a hole in each floor above. It comes with
+`storeys:`; there is no line for it.
 
 ### How the door and windows are placed
 
@@ -216,6 +232,13 @@ a change: every earlier file still compiles to the same blocks.
 | `door:` and `roof:` take a material (`oak`), the other words take a block (`oak logs`, `glass panes`) | kept | A door or roof is always made into a door or stairs, so the material is enough; `oak` alone would not say whether corners are logs or planks. |
 | `windows: 2 per wall` (proposed `2 per side`) | kept from step 6 | "Side" could mean only the left and right walls. `2 in each wall` also works. |
 
-Next steps: a second storey (step 8), then a patio (step 9), one at a
-time, with a refinement after each; then perhaps windows per wall
-(`2 front, 1 each side`) and more roof styles.
+### Step 8: a second storey
+
+Added `storeys: 2`, as proposed. The open question was whether `4 tall`
+in `box:` means the whole house or one storey. It means one storey, as
+it always did (the walls above a floor), and the step file says so with
+`4 tall per storey`; `4 tall` alone still works. The house is then 9
+blocks of wall: two storeys of 4 and a floor between. The floor between
+is oak planks unless `floor:` names a block, so it shows against the
+stone in the cut view. A ladder in the back-left corner comes with it
+(no line of its own). A cut view is drawn for more than one storey.
