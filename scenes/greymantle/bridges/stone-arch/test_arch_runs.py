@@ -1,11 +1,11 @@
 """Arch runs checks (arch_runs.py).
 
-Derek's runs: 3 top slabs in the middle, then 3 blocks, 2 slabs, 2 blocks each side,
-each run half a block lower, mirrored, a deepslate-brick stair under the outer block
-at each jamb, the keystone over the centre; the alternative: the same runs a whole
-block lower each (a stair at the head of each run, top slabs after it, a stair at the
-jamb). Both stay inside the study arch's masonry box, keep its crown and springing
-line, and leave the bridge builds' pinned digests unchanged.
+Derek's column runs, counting 1..17 across the opening: 8-10 slab, 6-7/11-12 block,
+4-5/13-14 slab, continued 2-3/15-16 block and 1/17 the deepslate-brick jamb stair, each
+run half a block lower, mirrored, the keystone above column 9; the alternative: the
+same columns a whole block lower each (a stair at the head of each run, a slab after
+it, a stair at the jamb). Both stay inside the study arch's masonry box, keep its
+crown and springing line, and leave the bridge builds' pinned digests unchanged.
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_runs.py
 """
@@ -23,10 +23,14 @@ import test_arch_grid as T                           # noqa: E402
 from blockrender import World                        # noqa: E402
 
 # left half, jamb to centre (column 1 .. 9 of 17): the soffit underside (left, right half)
-HALF_LEFT = [(66, 66.5), (67, 67), (67.5, 67.5), (67.5, 67.5), (68, 68), (68, 68), (68, 68),
+HALF_LEFT = [(66, 66.5), (67, 67), (67, 67), (67.5, 67.5), (67.5, 67.5), (68, 68), (68, 68),
              (68.5, 68.5), (68.5, 68.5)]
-WHOLE_LEFT = [(65, 65.5), (66, 66.5), (66.5, 66.5), (67, 67.5), (67.5, 67.5), (67.5, 67.5),
+WHOLE_LEFT = [(65, 65.5), (65.5, 65.5), (66, 66.5), (66.5, 66.5), (67, 67.5), (67.5, 67.5),
               (68, 68.5), (68.5, 68.5), (68.5, 68.5)]
+# column (1..17) -> piece, Derek's runs
+HALF_KINDS = {1: 'stair', 2: 'block', 3: 'block', 4: 'slab', 5: 'slab', 6: 'block', 7: 'block',
+              8: 'slab', 9: 'slab', 10: 'slab', 11: 'block', 12: 'block', 13: 'slab', 14: 'slab',
+              15: 'block', 16: 'block', 17: 'stair'}
 
 
 def build(step):
@@ -47,32 +51,40 @@ class Outline(unittest.TestCase):
                 self.assertEqual(bots[:9], left)
                 self.assertEqual(bots, left + [b[::-1] for b in left[:8][::-1]])   # mirrored
 
+    def test_column_table(self):
+        self.assertEqual(R.side_widths(), (2, 2, 2, 2, 1))
+        self.assertEqual([c for c, _ in R.COLUMNS], [(8, 10), (6, 7), (4, 5), (2, 3), (1, 1)])
+        self.assertEqual([R.cols_text(k) for k in range(5)],
+                         ['8\u201310', '6\u20137 / 11\u201312', '4\u20135 / 13\u201314',
+                          '2\u20133 / 15\u201316', '1 / 17'])
+
     def test_run_lengths(self):
         for step in (R.HALF_STEP, R.WHOLE_STEP):
             _, info = build(step)
             spans = R.run_spans(info)
-            self.assertEqual([b - a + 1 for _, a, b in spans], [2, 3, 2, 2])    # centre + 8 = 9
-            self.assertEqual([k for k, _, _ in spans], [0, 1, 2, 3])
+            self.assertEqual([b - a + 1 for _, a, b in spans], [2, 2, 2, 2, 1])  # centre + 8 = 9
             runs = [k for _, k in info['cols']]
-            self.assertEqual(runs[6:11], [1, 0, 0, 0, 1])                       # the 3-wide middle
+            self.assertEqual(runs, [4, 3, 3, 2, 2, 1, 1, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4])
 
-    def test_half_runs_are_slab_block_alternating(self):
+    def test_half_runs_follow_dereks_columns(self):
         _, info = build(R.HALF_STEP)
-        self.assertEqual(kinds(info),
-                         ['stair', 'block', 'slab', 'slab', 'block', 'block', 'block', 'slab', 'slab',
-                          'slab', 'block', 'block', 'block', 'slab', 'slab', 'block', 'stair'])
-        # each run half a block lower than the one before
+        self.assertEqual(dict(enumerate(kinds(info), 1)), HALF_KINDS)
+        for (a, b), piece in R.COLUMNS:            # the table's pieces, both sides
+            for c in range(a, b + 1):
+                self.assertEqual(HALF_KINDS[c], piece)
+                self.assertEqual(HALF_KINDS[R.mirror(c)], piece)
+        # each run half a block lower than the one inside it (the jamb: its inner half)
         lv = {}
-        for (a, b), k in info['cols'][info['n'] // 2:]:       # centre outward: each run's inner column
+        for (a, b), k in info['cols'][info['n'] // 2:]:
             lv.setdefault(k, max(a, b))
-        self.assertEqual([lv[k] - lv[k + 1] for k in range(3)], [0.5, 0.5, 0.5])
+        self.assertEqual([lv[k] - lv[k + 1] for k in range(4)], [0.5] * 4)
+        self.assertEqual(lv[0], R.CROWN_SOFFIT)
 
     def test_whole_runs(self):
         _, info = build(R.WHOLE_STEP)
         self.assertEqual(kinds(info),
-                         ['stair', 'stair', 'slab', 'stair', 'slab', 'slab', 'stair', 'slab', 'slab',
-                          'slab', 'stair', 'slab', 'slab', 'stair', 'slab', 'stair', 'stair'])
-        self.assertEqual([R.CROWN_SOFFIT - k for k in range(4)], [68.5, 67.5, 66.5, 65.5])
+                         ['stair', 'slab', 'stair', 'slab', 'stair', 'slab', 'stair', 'slab', 'slab',
+                          'slab', 'stair', 'slab', 'stair', 'slab', 'stair', 'slab', 'stair'])
 
     def test_jambs_keystone_and_faces(self):
         p = K.PALETTE
