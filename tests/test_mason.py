@@ -1772,6 +1772,19 @@ class Step33WindowsUpstairs(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep33(unittest.TestCase):
+    def test_window_count_words(self):
+        two = BOX + 'storeys: 2\n'
+        self.assertEqual(compile_text(two + 'windows: 2 windows per wall\n').windows.per_wall, 2)
+        b = compile_text(two + 'windows: 2 per wall, upstairs: 1 window per wall\n')
+        self.assertEqual(b.windows.upstairs, {'per_wall': 1})
+        for said, expect in (('2 per wall, 1 per wall downstairs', "what isn't marked 'upstairs'"),
+                             ('2 per wall upstairs', 'how many on the ground storey')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(two + f'windows: {said}\n')
+            self.assertIn(expect, str(cm.exception), said)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

@@ -1251,3 +1251,17 @@ centred under the gable at x = 7.
 | only the number and height change upstairs | A different glass upstairs can come when a house needs it. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 33
+
+Reread all thirty-five files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `windows: 2 windows per wall`: "how many?" | the same as `2 per wall` (`1 window per wall upstairs` too) | How many people say it; the word is already the line's. |
+| `windows: 2 per wall, upstairs: 1 per wall`: "no block called 'upstairs: 1 per wall'" | the same as `1 per wall upstairs` | A colon inside a line reads naturally after a word. |
+| `1 per wall downstairs` (or `on the ground floor`): "no block called ..." | "what isn't marked 'upstairs' is for the ground storey" | One mark, not two: the plain part is the ground storey. |
+| `windows: 2 per wall upstairs` alone: "how many?" | "how many on the ground storey?" | Says which number is missing. |
+| `1 per wall above` or `on the upper storey`? | not added | A second and third name for `upstairs`. |
+

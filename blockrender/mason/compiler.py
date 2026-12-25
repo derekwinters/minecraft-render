@@ -515,9 +515,12 @@ def _windows(src, n, value):
     """'2 per wall, glass panes, 2 tall' (any order; the block and the
     height may be left out: glass panes, 1 tall) -> Windows."""
     tall, rest, example = 0, [], 'windows: 2 per wall, glass panes, 2 tall'
-    upstairs, count = {}, _number(r'(\d+)\s+(?:per|in each|each)\s+wall')
+    upstairs, count = {}, _number(r'(\d+)\s+(?:windows?\s+)?(?:per|in each|each)\s+wall')
     for p in _phrases(value):
-        up = re.fullmatch(r'upstairs (.+)|(.+) upstairs', p)
+        up = re.fullmatch(r'upstairs:? (.+)|(.+) upstairs', p)
+        if re.search(r'\b(downstairs|ground (floor|storey))\b', p):
+            _err(src, n, "what isn't marked 'upstairs' is for the ground storey: write it like "
+                         "'windows: 2 per wall, 1 per wall upstairs'")
         if up or p == 'upstairs':                       # a number or height for the storeys above
             q = up and (up[1] or up[2])
             m = q and re.fullmatch(r'(\d+)(\s+blocks?)?\s+(tall|high)', q)
@@ -542,7 +545,8 @@ def _windows(src, n, value):
             rest.append(p)
     per_wall, block = _parts(src, n, ', '.join(rest), count, example)
     if not per_wall:
-        _err(src, n, "how many? Write it like 'windows: 2 per wall'")
+        _err(src, n, "how many on the ground storey? Write it like 'windows: 2 per wall, 1 per wall upstairs'"
+             if upstairs else "how many? Write it like 'windows: 2 per wall'")
     return Windows(per_wall, _block(src, n, block, WINDOW_BLOCK), tall or 1, upstairs)
 
 
