@@ -48,7 +48,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
 | `stairs` | `stairs: oak` | Optional. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
-| `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
+| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing on the left, the corner of the box and wing together. Left out (or `at: middle`), the house is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. |
@@ -163,8 +163,8 @@ the box is set back from the front: that step in the front is the L. The
 wing shares the box's side wall, and the stretch of it between the wing's
 front and back walls is left open, so inside it is one L-shaped room on
 each storey. The wing gets its own corner posts, also where its front
-meets the box. Without `at:` the box and wing together are centred on the
-site (`at:` still places the box).
+meets the box. The box and wing are placed together: centred on the
+site, or with `at:` naming their front-left corner.
 
 The wing's roof is the box's style and block, its ridge running out from
 the box. It stops at the box: it never goes over the box's walls, and it
@@ -390,4 +390,18 @@ box's gable wall; there is no valley. The house is centred as a whole,
 so the step 3 house moves 2 blocks left; apart from that, only the wing,
 its roof and the opening in the shared wall are new.
 
-Next steps: a refinement, then windows and a door in the wing.
+### Refinement after step 12
+
+Reread all thirteen files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `at:` placed the box, even with a wing on the left | `at:` places the house: the front-left corner of the box and wing together | Without `at:` the whole house was already centred, so `at:` now means the same thing: where the house goes. No step file uses `at:` with a wing, so nothing moved. |
+| `box: 7 wide, 5 deep` (no height): "box needs how tall it is"; `wing: right, 3 tall`: "'3 tall' is not right here" | "say how tall the box is, like 'box: 7 wide, 5 deep, 4 tall'"; "a wing is as tall as the box: leave out '3 tall'" | One message shape for a missing size on both lines, and a plain reason when a wing is given a height. |
+| `wing:` or a second `box:`? | `wing:` kept | Rereading the step 12 file, `wing: right, 5 wide, 3 deep` still says where and how big in one line, and nothing else in the file had to change. A second named box stays a later option, if a house ever needs two wings. |
+| `wing: right, 5 wide`: 5 counting the shared wall, or not? | not, as built | The front elevation shows 5 blocks of new wall beside the box, so the number matches what a reader counts. The label says the back is in line. |
+| two size readers (`box:` and `wing:`) | one | Not a language change: the compiler is smaller. |
+
+Next steps: windows and a door in the wing, a flat roof, then a
+second-storey balcony over the patio.

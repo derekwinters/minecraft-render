@@ -291,18 +291,30 @@ def _site(src, n, value):
     return Site(int(m[1]), int(m[2]))
 
 
-def _box(src, n, value):
-    size = {}
+def _sizes(src, n, value, example, words=('wide', 'deep', 'tall'), sides=()):
+    """'7 wide, 5 deep, 4 tall' (any order; 'per storey' may follow 'tall'),
+    with one of `sides` when given -> ({'wide': 7, ...}, side)."""
+    size, side, what = {}, None, example.split(':')[0]
     for p in _phrases(value):
         m = re.fullmatch(r'(\d+)\s+([a-z]+)(\s+(per|each) storey)?', p)
-        if not m or m[2] not in ('wide', 'deep', 'tall') or (m[3] and m[2] != 'tall'):
-            _err(src, n, f"'{p}' is not a size: write '7 wide', '5 deep' or '4 tall'")
-        if m[2] in size:
+        if p in sides and side is None:
+            side = p
+        elif m and m[2] == 'tall' and 'tall' not in words:
+            _err(src, n, f"a {what} is as tall as the box: leave out '{p}'")
+        elif not m or m[2] not in words or (m[3] and m[2] != 'tall') or not int(m[1]):
+            _err(src, n, f"'{p}' is not a size: write it like '{example}'")
+        elif m[2] in size:
             _err(src, n, f"'{m[2]}' is given twice")
-        size[m[2]] = int(m[1])
-    missing = [k for k in ('wide', 'deep', 'tall') if k not in size]
+        else:
+            size[m[2]] = int(m[1])
+    missing = [f'how {k}' for k in words if k not in size] + (['which side'] if sides and not side else [])
     if missing:
-        _err(src, n, f"box needs how {' and '.join(missing)} it is, like 'box: 7 wide, 5 deep, 4 tall'")
+        _err(src, n, f"say {' and '.join(missing)} the {what} is, like '{example}'")
+    return size, side
+
+
+def _box(src, n, value):
+    size, _ = _sizes(src, n, value, 'box: 7 wide, 5 deep, 4 tall')
     return Box(size['wide'], size['deep'], size['tall'])
 
 
@@ -402,18 +414,7 @@ def _patio(src, n, value):
 
 def _wing(src, n, value):
     """'right, 5 wide, 3 deep' (any order) -> a Wing."""
-    side, size = None, {}
-    for p in _phrases(value):
-        m = re.fullmatch(r'(\d+)\s+(wide|deep)', p)
-        if p in ('left', 'right') and side is None:
-            side = p
-        elif m and m[2] not in size and int(m[1]):
-            size[m[2]] = int(m[1])
-        else:
-            _err(src, n, f"'{p}' is not right here: write it like 'wing: right, 5 wide, 3 deep'"
-                         + (" (a wing is as tall as the box)" if 'tall' in p else ''))
-    if side is None or len(size) < 2:
-        _err(src, n, "a wing needs a side and a size, like 'wing: right, 5 wide, 3 deep'")
+    size, side = _sizes(src, n, value, 'wing: right, 5 wide, 3 deep', ('wide', 'deep'), ('left', 'right'))
     return Wing(side == 'right', size['wide'], size['deep'])
 
 
@@ -504,9 +505,8 @@ def compile_text(text, src='<text>'):
                                     f'on the site ({site.width} blocks)')
     an, spot = facts.get('at', (bn, None))[:2]
     if spot is None:                                    # the house centred on the site
-        spot = ((site.width - box.width - wide) // 2 + (wide if wing and not wing.right else 0),
-                (site.depth - box.depth) // 2)
-    box.x0, box.z0 = spot
+        spot = ((site.width - box.width - wide) // 2, (site.depth - box.depth) // 2)
+    box.x0, box.z0 = spot[0] + (wide if wing and not wing.right else 0), spot[1]
     if box.x1 >= site.width or box.z1 >= site.depth:
         _err(src, an, f'the box runs off the site there (it ends at {box.x1 + 1} from left, '
                       f'{box.z1 + 1} from front; the site is {site.width} x {site.depth})')

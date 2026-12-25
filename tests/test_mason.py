@@ -685,6 +685,26 @@ class RefinementAfterStep11(unittest.TestCase):
                 compile_file(os.path.join(STEPS, name))
 
 
+class RefinementAfterStep12(unittest.TestCase):
+    def test_at_places_the_whole_house(self):
+        b = compile_text(BOX + 'wing: left, 4 wide, 3 deep\nat: 1 from left, 2 from front\n')
+        self.assertEqual((b.wing.box.x0, b.box.x0, b.box.z0), (1, 5, 2))
+        b = compile_text(BOX + 'wing: right, 4 wide, 3 deep\nat: 1 from left, 2 from front\n')
+        self.assertEqual((b.box.x0, b.wing.box.x1), (1, 11))
+
+    def test_size_messages(self):
+        for text, said in (('box: 7 wide, 5 deep\n', 'say how tall the box is'),
+                           (BOX + 'wing: right, 3 tall\n', 'a wing is as tall as the box')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+
+    def test_every_step_file_still_compiles(self):
+        for name in sorted(os.listdir(STEPS)):
+            if name.endswith('.mason'):
+                compile_file(os.path.join(STEPS, name))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -769,7 +789,8 @@ class Errors(unittest.TestCase):
         self.check(BOX + 'roof: gable, high at the back\n', 'house.mason:4:', 'only a shed roof')
 
     def test_wing_words(self):
-        self.check(BOX + 'wing: 5 wide, 3 deep\n', 'house.mason:4:', 'needs a side and a size')
+        self.check(BOX + 'wing: 5 wide, 3 deep\n', 'house.mason:4:', 'which side')
+        self.check(BOX + 'wing: left, 3 deep\n', 'house.mason:4:', 'how wide')
         self.check(BOX + 'wing: right, 5 wide, 3 deep, 3 tall\n', 'house.mason:4:', 'as tall as the box')
         self.check(BOX + 'wing: right, 5 wide, 6 deep\n', 'house.mason:4:', 'no deeper')
         self.check(BOX + 'wing: right, 10 wide, 3 deep\n', 'house.mason:4:', 'do not fit')
