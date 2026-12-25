@@ -163,3 +163,14 @@ outputs = [
   { glob = "out/mason_step12_wing_top.png", caption = "Plan from above, chunk edges dashed: the L-shaped plan" },
   { glob = "out/mason_step12_wing_rear.png", caption = "Isometric view from behind: the back walls in line" },
 ]
+
+[[render]]
+id = "mason-step13-wing-door-and-windows"
+title = "Mason step 13: doors and windows in the wing"
+scene = [{ path = "mason/mason_steps.py", args = ["step13_wing_door_and_windows"] }]
+outputs = [
+  { glob = "out/mason_step13_wing_door_and_windows_iso.png", caption = "Isometric view from the front right: a door in the house and one in the wing" },
+  { glob = "out/mason_step13_wing_door_and_windows_front.png", caption = "Front elevation with rulers: the wing's door and window" },
+  { glob = "out/mason_step13_wing_door_and_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step13_wing_door_and_windows_rear.png", caption = "Isometric view from behind: windows in the wing's back and side walls" },
+]

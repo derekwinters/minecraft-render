@@ -55,10 +55,10 @@ brick box in the middle of a one-chunk plot of grass.
 | `walls` | `walls: stone bricks` | Optional. The block the walls are made of; stone bricks if left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
-| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. Only `front` so far, and it may be left out. |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front` and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front, wing front, oak` makes both. Left out, the place is `front`. |
 | `patio` | `patio: front, 3 deep, oak` | Optional. A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. |
-| `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every wall, on every storey. Left out, the block is glass panes (`windows: 2 per wall`). |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
+| `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -131,8 +131,13 @@ box it opens onto the top of the front step.
 Windows are one block, one block up from the floor, so their tops line up
 with the top of the door. Each wall is shared out into equal stretches,
 one per window, and a window goes in the middle of each. The corners are
-never windows, and in the front wall neither are the door and the block
-either side of it. If a wall has no room for that many, Mason says so.
+never windows, and in a front wall neither are the door and the block
+either side of it. A wall with room for fewer gets as many as fit (a
+wall with no room gets none). A window that would open onto a stair just
+inside it is left as wall.
+
+A wing door stands in the middle of the wing's front wall, like the
+front door in the box's. On a raised or sunk house it gets its own step.
 
 ### How a gable roof is built
 
@@ -152,7 +157,8 @@ span, a single slab.
 ### How a shed roof is built
 
 One slope across the whole box, rising from the front to the back, one
-block for each block back, with a one-block overhang all round. The side
+block for every two blocks back: a row of stairs, then a row of slabs
+half a block higher, in turn. It has a one-block overhang all round. The side
 walls are filled up to the slope with the walls' block, and the back
 wall up to the roof, so the back is the tall side.
 
@@ -173,8 +179,10 @@ a ridge no higher, so on the box's gable end (a box wider than deep) the
 wing's roof meets the gable wall cleanly. Against a sloping side (a deep
 box, or a hip roof's end) small gaps can show where the slopes cross.
 
-The door, patio, stairs and windows stay on the box; the wall the wing
-joins gets no windows, and a chimney cannot go on the wing's side.
+The patio and stairs stay on the box. Windows go in the wing's outside
+walls as in the box's (the wall the box and wing share gets none), and
+`doors: front, wing front` puts a door in the wing's front wall too. A
+chimney cannot go on the wing's side.
 
 ### How a chimney is built
 
@@ -403,5 +411,36 @@ needed a change; every file still compiles to exactly the same blocks.
 | `wing: right, 5 wide`: 5 counting the shared wall, or not? | not, as built | The front elevation shows 5 blocks of new wall beside the box, so the number matches what a reader counts. The label says the back is in line. |
 | two size readers (`box:` and `wing:`) | one | Not a language change: the compiler is smaller. |
 
-Next steps: windows and a door in the wing, a flat roof, then a
-second-storey balcony over the patio.
+### Step 13: doors and windows in the wing
+
+Added a wing door and windows in the wing's walls, with no new word:
+`doors: front, wing front, oak` and `windows: 2 per wall, glass panes`
+on the step 12 house.
+
+Where does a wing door go? Three readings were tried:
+
+| Reading | Kept? | Why |
+|---|---|---|
+| `wing door: front, oak` | no | A two-word word. It invites `wing windows:`, `wing roof:` and so on, so every word could come twice; "each word once" breaks. |
+| `door: wing front, oak` | yes, as a place | `door:` still appears once and the line still says where. |
+| `doors: front, wing front, oak` | yes, in the step file | The same rule, with both places on one line. A word may be plural, so `doors:` reads naturally for two. |
+
+`windows:` already meant every wall, so it now reaches the wing's outside
+walls too. The wing's walls are short: with its door and the blocks
+beside it, the wing's front has room for one window, and its 3-deep side
+for one. Rather than stop with an error, a wall too short for the count
+now gets as many as fit. The labels quote the word as written
+(`doors:`, not `door:`).
+
+Two open points from earlier steps were fixed here:
+
+- On step 10, a back window sat behind the second stair. A window that
+  would open onto a stair just inside it now stays wall. Step 10 changes
+  by one block: (6, 2, 9) is stone bricks, not a glass pane.
+- The step 11b shed roof looked too tall (its back edge 6 above the
+  walls on a 5-deep box). It now climbs one block for every two back,
+  in stairs and slabs in turn, so its back edge is at y = 6, not 9. Step
+  11b is the only file this changes; the gable and hip roofs are as
+  before.
+
+Next steps: a flat roof, then a second-storey balcony over the patio.

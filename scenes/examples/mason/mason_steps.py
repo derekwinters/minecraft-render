@@ -35,8 +35,8 @@ def roof_point(b):
     """The middle of the roof's front (or left) slope, for its label."""
     x, r = b.box, b.roof
     if r.style == 'shed':                             # halfway up its one slope
-        zm = (x.z0 + x.z1) // 2
-        return ((x.x0 + x.x1 + 1) / 2, x.top + zm - x.z0 + 1.5, zm + 0.5)
+        zm = (x.z0 + x.z1) // 2                       # it climbs 1 for every 2 back
+        return ((x.x0 + x.x1 + 1) / 2, x.top + (zm - x.z0 + 2) / 2 + 0.5, zm + 0.5)
     if r.ridge_along == 'x':
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y - 0.5, x.z0 + 0.5)
     return (x.x0 + 0.5, r.ridge_y - 0.5, (x.z0 + x.z1 + 1) / 2)
@@ -70,7 +70,7 @@ def line(b, word, extra=''):
     """A label that quotes the file's line for `word`, so the picture and the
     file read the same; `extra` adds what Mason worked out, in brackets."""
     said = b.said.get(word, '(left out)')
-    return f'{word}: {said}' + (f'  ({extra})' if extra else '')
+    return f'{b.words.get(word, word)}: {said}' + (f'  ({extra})' if extra else '')
 
 
 def labels(b, view):
@@ -114,16 +114,18 @@ def _labels(b, view):
     if b.sunk and not top:                            # aim above the grass, where the leader shows
         out.append(L(line(b, 'sunk', 'the walls start below the grass'),
                      (x.x1 + 0.5 if view == 'front' else x.x1 - 0.5, 0.4, x.z0), side='right'))
-    if b.door and not (top and roof is not None):     # under the eaves from above
+    if b.door and b.door.cells and not (top and roof is not None):   # under the eaves from above
         d = b.door
-        out.append(L(line(b, 'door', '2 high'),
-                     (d.x + 0.5, d.y + 0.5 if not top else d.y + 2, d.z + 0.1), side='right'))
+        for k, (dx, dy, dz) in enumerate(d.cells):
+            out.append(L(line(b, 'door', '2 high') if k == 0 else 'Wing front door',
+                         (dx + 0.5, dy + 0.5 + k if not top else dy + 2, dz + 0.1), side='right'))
     if b.windows and not (top and roof is not None):
         if view == 'iso':                             # the left wall: clear of the eaves
             wx, wy, wz = [p for p in b.windows.cells if p[0] == x.x0 and p[1] == x.base + 1][-1]
             at, side = (wx, wy + 0.5, wz + 0.5), 'left'
         else:                                         # the front wall's right window
-            wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z0][-1]
+            fronts = (x.z0, b.wing.box.z0) if b.wing else (x.z0,)   # the rightmost front window
+            wx, wy, wz = max(p for p in b.windows.cells if p[2] in fronts and p[1] == x.base + 1)
             at, side = (wx + 0.5, wy + 0.5, wz), 'right'
         out.append(L(line(b, 'windows', 'on each storey' if x.storeys > 1 else ''), at, side=side))
     if x.storeys > 1 and not top:                     # the upper storey's front wall
@@ -135,7 +137,7 @@ def _labels(b, view):
         wb = b.wing.box
         wx = (wb.x0 + 1 + wb.x1 + 1) / 2 if b.wing.right else (wb.x0 + wb.x1) / 2
         out.append(L(line(b, 'wing', 'back in line with the box'),
-                     (wx, wb.top + 1, (wb.z0 + wb.z1 + 1) / 2) if top else (wx, wb.base + 1.5, wb.z0),
+                     (wx, wb.top + 1, (wb.z0 + wb.z1 + 1) / 2) if top else (wx, wb.base + 0.5, wb.z0),
                      side='right'))
     if b.chimney:
         c = b.chimney
@@ -163,7 +165,10 @@ def rear_labels(b):
         out.append(L(line(b, 'wing', 'its back wall in line with the box\'s'),
                      ((wb.x0 + wb.x1 + 1) / 2, wb.base + 1.5, wb.z1 + 1), side='right'))
     if roof is not None and roof.style == 'shed':
-        out.append(L(f'Back wall, filled up to the roof (y = {roof.ridge_y - 2})',
+        mid = (x.x0 + x.x1) // 2
+        wall_top = max(y for (xx, y, z), blk in b.world.items() if (xx, z) == (mid, x.z1)
+                       and blk.name == x.walls)
+        out.append(L(f'Back wall, filled up to the roof (y = {wall_top})',
                      ((x.x0 + x.x1 + 1) / 2, x.top + 2.5, x.z1 + 1), side='right'))
     if roof is not None:
         out.append(L(line(b, 'roof', roof_fact(roof)),

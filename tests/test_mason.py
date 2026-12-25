@@ -498,6 +498,7 @@ class Step10Stairs(unittest.TestCase):
         nine = compile_file(os.path.join(STEPS, 'step09_patio.mason'))
         self.assertEqual(self.b.ladder, [])
         expect = set(nine.ladder) | set(self.b.stairs.cells) | {(6, 5, 8), (7, 5, 8), (8, 5, 8)}
+        expect.add((6, 2, 9))           # since step 13: the back window behind a stair stays wall
         self.assertEqual(changed(nine.world, self.b.world), expect)
 
     def test_along_the_left_wall_when_the_back_is_too_short(self):
@@ -542,15 +543,18 @@ class Step11RoofStyles(unittest.TestCase):
         self.assertEqual({p for p in walls if p[1] > self.hip.box.top}, set())
 
     def test_shed_rises_to_the_back(self):
+        # Since step 13 a shed climbs 1 for every 2 back: stairs and slabs in turn.
         w, r, box = self.shed.world, self.shed.roof, self.shed.box
-        self.assertEqual((r.style, r.ridge_y), ('shed', 9))
+        self.assertEqual((r.style, r.ridge_y), ('shed', 6))
         for k, z in enumerate(range(4, 11)):                            # front overhang to back overhang
-            blk = w.get(7, 3 + k, z)
-            self.assertEqual((blk.name, blk.get('facing')), ('oak_stairs', '+z'), z)
-        self.assertEqual(w.get(7, 7, box.z1).name, 'stone_bricks')      # back wall filled up to it
-        self.assertNotIn((7, 8, box.z1 - 1), w)
-        self.assertEqual(w.get(box.x0, 5, 7).name, 'stone_bricks')      # sides filled under the slope
-        self.assertEqual(w.get(box.x0, 6, 7).name, 'oak_stairs')
+            blk = w.get(7, 3 + (k + 1) // 2, z)
+            self.assertEqual(blk.name, 'oak_slab' if k % 2 else 'oak_stairs', z)
+            if not k % 2:
+                self.assertEqual(blk.get('facing'), '+z', z)
+        self.assertEqual(w.get(7, 5, box.z1).name, 'stone_bricks')      # back wall filled up to it
+        self.assertNotIn((7, 6, box.z1 - 1), w)
+        self.assertEqual(w.get(box.x0, 4, 7).name, 'stone_bricks')      # sides filled under the slope
+        self.assertEqual(w.get(box.x0, 5, 7).name, 'oak_slab')
 
     def test_square_box_hip_meets_at_a_point(self):
         b = compile_text('box: 5 wide, 5 deep, 3 tall\nroof: hip\n')
@@ -705,6 +709,62 @@ class RefinementAfterStep12(unittest.TestCase):
                 compile_file(os.path.join(STEPS, name))
 
 
+class Step13WingDoorAndWindows(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step13_wing_door_and_windows.mason'))
+        self.twelve = compile_file(os.path.join(STEPS, 'step12_wing.mason'))
+
+    def test_a_door_in_the_front_and_one_in_the_wing_front(self):
+        d, w = self.b.door, self.b.world
+        self.assertEqual(d.places, ['front', 'wing front'])
+        self.assertEqual(d.cells, [(5, 0, 5), (10, 0, 7)])
+        for x, y, z in d.cells:
+            self.assertEqual(w.get(x, y, z).name, 'oak_door')
+            self.assertEqual(w.get(x, y + 1, z).name, 'oak_door')
+
+    def test_windows_in_the_wing_walls_too(self):
+        cells = set(self.b.windows.cells)
+        self.assertEqual({p for p in cells if p[0] > 8},
+                         {(12, 1, 7), (10, 1, 9), (12, 1, 9), (13, 1, 8)})   # front, back, side
+        self.assertFalse([p for p in cells if p[0] == 8])                   # the shared wall: none
+        self.assertEqual({p for p in cells if p[0] < 8},
+                         {(3, 1, 5), (7, 1, 5), (4, 1, 9), (6, 1, 9), (2, 1, 6), (2, 1, 8)})
+
+    def test_only_doors_and_windows_change_from_step12(self):
+        upper = {(x, y + 1, z) for x, y, z in self.b.door.cells}
+        self.assertEqual(changed(self.twelve.world, self.b.world),
+                         set(self.b.door.cells) | upper | set(self.b.windows.cells))
+
+    def test_a_short_wall_gets_as_many_as_fit(self):
+        b = compile_text(BOX + 'door: front\nwindows: 3 per wall\n')
+        front = [p for p in b.windows.cells if p[2] == b.box.z0]
+        self.assertEqual(len(front), 2)                                     # 2 fit beside the door
+        self.assertEqual(len([p for p in b.windows.cells if p[2] == b.box.z1]), 3)
+
+    def test_no_window_behind_a_stair(self):
+        b = compile_file(os.path.join(STEPS, 'step10_stairs.mason'))
+        self.assertNotIn((6, 2, 9), b.windows.cells)                        # stair at (6, 2, 8)
+        self.assertEqual(b.world.get(6, 2, 9).name, 'stone_bricks')
+        self.assertIn((8, 2, 9), b.windows.cells)                           # its stair is 2 higher
+        self.assertIn((6, 7, 9), b.windows.cells)                           # the upper storey keeps it
+
+    def test_wing_door_on_a_raised_house_gets_a_step(self):
+        b = compile_text(BOX + 'raised: 1\nwing: right, 4 wide, 3 deep\ndoors: wing front, spruce\n')
+        self.assertEqual(b.door.cells, [(10, 1, 7)])
+        self.assertEqual(b.world.get(10, 0, 6).name, 'cobblestone_stairs')
+        self.assertEqual(b.world.get(5, 1, 5).name, 'stone_bricks')    # no front door: wall
+
+    def test_label_quotes_the_word_as_written(self):
+        self.assertEqual(self.b.words['door'], 'doors')
+        self.assertEqual(self.b.said['door'], 'front, wing front, oak')
+
+    def test_door_words(self):
+        for said, places in (('oak', ['front']), ('wing, oak', ['wing front']),
+                             ('wing front, front', ['wing front', 'front'])):
+            b = compile_text(BOX + 'wing: right, 4 wide, 3 deep\n' + f'door: {said}\n')
+            self.assertEqual(b.door.places, places, said)
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -757,9 +817,6 @@ class Errors(unittest.TestCase):
     def test_windows_need_a_count(self):
         self.check(BOX + 'windows: glass panes\n', 'house.mason:4:', 'how many')
 
-    def test_too_many_windows(self):
-        self.check(BOX + 'door: front\nwindows: 3 per wall\n', 'house.mason:5:',
-                   'room for 2 windows in the front wall')
 
     def test_chimney_needs_a_corner(self):
         self.check(BOX + 'chimney: bricks\n', 'house.mason:4:', 'which corner')
@@ -796,6 +853,11 @@ class Errors(unittest.TestCase):
         self.check(BOX + 'wing: right, 10 wide, 3 deep\n', 'house.mason:4:', 'do not fit')
         self.check(BOX + 'wing: right, 3 wide, 3 deep\nchimney: back right\n', 'house.mason:5:',
                    'inside the wing')
+
+    def test_wing_door_words(self):
+        self.check(BOX + 'door: wing front\n', 'house.mason:4:', 'no wing')
+        self.check(BOX + 'wing: right, 4 wide, 3 deep\ndoor: wing back\n', 'house.mason:5:',
+                   'front or the wing front')
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

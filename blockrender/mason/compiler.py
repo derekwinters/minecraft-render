@@ -123,11 +123,13 @@ class Plinth:
 
 @dataclass
 class Door:
-    """A two-high door in the middle of the front wall."""
+    """Two-high doors in the middle of the front wall, the wing's front wall, or both."""
     block: str            # a door block
-    x: int = 0            # where its lower half is, set when built
+    places: list = field(default_factory=lambda: ['front'])   # 'front' and/or 'wing front'
+    x: int = 0            # the front door's lower half, set when built
     y: int = 0
     z: int = 0
+    cells: list = field(default_factory=list)   # (x, y, z) of each door's lower half, set when built
 
 
 @dataclass
@@ -194,6 +196,7 @@ class Build:
     stairs: Stairs | None = None
     wing: Wing | None = None
     said: dict = field(default_factory=dict)   # {word: what its line says, as written}
+    words: dict = field(default_factory=dict)  # {word: the word as written ('doors')}
 
 
 # ------------------------------------------------------------------ reading
@@ -368,15 +371,28 @@ def _roof(src, n, value):
     return Roof(kind, _stair_block(src, n, block or ROOF_BLOCK))
 
 
+DOOR_PLACES = {'front': 'front', 'wing front': 'wing front', 'wing': 'wing front'}
+
+
 def _door(src, n, value):
-    """'front, oak' (either order; both may be left out) -> a Door."""
-    _, p = _parts(src, n, _front(src, n, value, 'door'), lambda p: None, 'door: front, oak')
+    """'front, wing front, oak' (any order; places and block may be left out) -> a Door."""
+    places, rest = [], []
+    for p in _phrases(value):
+        if p in DOOR_PLACES:
+            places.append(DOOR_PLACES[p])
+        elif p in ('back', 'left', 'right') or p.startswith('wing '):
+            _err(src, n, "a door can only go at the front or the wing front so far: "
+                         "write 'door: front' or 'doors: front, wing front'")
+        else:
+            rest.append(p)
+    _, p = _parts(src, n, ', '.join(rest), lambda p: None, 'door: front, oak')
+    places = list(dict.fromkeys(places)) or ['front']
     if p is None:
-        return Door(DOOR_BLOCK)
+        return Door(DOOR_BLOCK, places)
     name = '_'.join(p.split())
     for guess in (name, name + '_door'):
         if guess in PALETTE and PALETTE[guess].shape == 'door':
-            return Door(guess)
+            return Door(guess, places)
     doors = [k[:-5] for k, m in PALETTE.items() if m.shape == 'door' and k.endswith('_door')]
     hint = _hint(name.removesuffix('_door'), doors).replace('_', ' ')
     _err(src, n, f"there is no door of '{p}'.{hint} Doors: {', '.join(doors).replace('_', ' ')}")
@@ -455,7 +471,7 @@ WORDS = {                 # in the order a file is read: ground up
 
 
 def parse(text, src='<text>'):
-    """Read Mason text into {word: (line number, value, value as written)}."""
+    """Read Mason text into {word: (line number, value, value as written, word as written)}."""
     facts = {}
     for n, line in enumerate(text.splitlines(), 1):
         line = line.split('#', 1)[0].strip().lower()
@@ -463,6 +479,7 @@ def parse(text, src='<text>'):
             continue
         word, colon, value = line.partition(':')
         word, value = word.strip(), value.strip()
+        written = word
         if not colon:
             _err(src, n, f"'{line}' needs a colon, like 'box: ...'")
         word = SAME_AS.get(word, word)                      # 'stories:' is 'storeys:'
@@ -476,7 +493,7 @@ def parse(text, src='<text>'):
             _err(src, n, f"'{word}' is already set on line {facts[word][0]}")
         if not value:
             _err(src, n, f"'{word}:' needs something after the colon")
-        facts[word] = (n, WORDS[word](src, n, value), value)
+        facts[word] = (n, WORDS[word](src, n, value), value, written)
     return facts
 
 
@@ -528,7 +545,10 @@ def compile_text(text, src='<text>'):
     patio = facts['patio'][1] if 'patio' in facts else None
     door = facts['door'][1] if 'door' in facts else None
     front = box.z0 - (patio.depth if patio else 0)      # where the steps start
-    n_steps = plinth.height if plinth else sunk if (door or patio) else 0
+    if door and 'wing front' in door.places and not wing:
+        _err(src, facts['door'][0], "there is no wing for a 'wing front' door: add a 'wing:' line")
+    front_door = door and 'front' in door.places
+    n_steps = plinth.height if plinth else sunk if (front_door or patio) else 0
     if front - n_steps < 0:
         what, word = (('patio', 'patio') if patio and front < 0 else
                       ('front step', 'raised' if plinth else 'sunk'))
@@ -558,12 +578,18 @@ def compile_text(text, src='<text>'):
     if stairs and box.storeys < 2:
         _err(src, facts['stairs'][0], "stairs go up to a second storey: add 'storeys: 2'")
     ladder = _upper_floors(src, facts.get('stairs', (0,))[0], w, box, stairs)
-    if door:
-        door.x, door.y, door.z = (box.x0 + box.x1) // 2, box.base, box.z0
-        w.door(door.x, door.y, door.z, door.block, facing='-z')
+    for place in door.places if door else ():         # each in the middle of its front wall
+        b = box if place == 'front' else wing.box
+        x = (b.x0 + b.x1) // 2
+        door.cells.append((x, box.base, b.z0))
+        w.door(x, box.base, b.z0, door.block, facing='-z')
+        if place == 'front':
+            door.x, door.y, door.z = x, box.base, b.z0
+        else:                                           # its own step, when raised or sunk
+            steps[:0] = _steps(w, b, b.z0, plinth.height if plinth else sunk, plinth)
     windows = facts['windows'][1] if 'windows' in facts else None
     if windows:
-        _windows_in(src, facts['windows'][0], w, box, windows, door, wing)
+        _windows_in(w, box, windows, door, wing, stairs)
     roof = facts['roof'][1] if 'roof' in facts else None
     if roof:
         _roof_on(w, box, roof)
@@ -584,7 +610,8 @@ def compile_text(text, src='<text>'):
                                            'the chimney: move the box with at:')
         w.fill(ch.x, 0, ch.z, ch.x, ch.top, ch.z, ch.block)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, chimney, ladder,
-                 patio, steps, stairs, wing, {word: fact[2] for word, fact in facts.items()})
+                 patio, steps, stairs, wing, {word: fact[2] for word, fact in facts.items()},
+                 {word: fact[3] for word, fact in facts.items()})
 
 
 def _shell(w, box, plinth):
@@ -667,28 +694,41 @@ def _steps(w, box, front, count, plinth):
     return cells
 
 
-def _windows_in(src, n, w, box, windows, door, wing=None):
-    """The same number of windows in each wall, one block up from the floor
-    (level with the top of the door), spread evenly. The corners, the door
-    and the blocks either side of it are left as wall. Each storey gets the
-    same windows, one above the other."""
-    xs, zs = range(box.x0 + 1, box.x1), range(box.z0 + 1, box.z1)
-    walls = {'front': ([(x, box.z0) for x in xs], 'x'), 'back': ([(x, box.z1) for x in xs], 'x'),
-             'left': ([(box.x0, z) for z in zs], 'z'), 'right': ([(box.x1, z) for z in zs], 'z')}
-    if wing:                                            # that wall opens into the wing
-        del walls['right' if wing.right else 'left']
+def _windows_in(w, box, windows, door, wing=None, stairs=None):
+    """The same number of windows in each outside wall of the box and its
+    wing, one block up from the floor (level with the top of the door),
+    spread evenly; a wall too short for that many gets as many as fit. The
+    corners, each door and the blocks either side of it are left as wall,
+    and so is a window that would open onto a stair just inside it. Each
+    storey gets the same windows, one above the other."""
+    walls = _walls(box, door.x if door and 'front' in door.places else None,
+                   ('right' if wing.right else 'left') if wing else None)
+    if wing:
+        wd = [x for x, _, z in door.cells if z == wing.box.z0 and x != door.x] if door else []
+        walls += _walls(wing.box, wd[0] if wd else None, 'left' if wing.right else 'right')
+    on_stairs = set(stairs.cells) if stairs else set()
     k = windows.per_wall
-    for name, (cells, axis) in walls.items():
-        if door and name == 'front':
-            cells = [c for c in cells if abs(c[0] - door.x) > 1]
-        if k > len(cells):
-            _err(src, n, f'there is only room for {len(cells)} windows in the {name} wall')
-        for i in range(k):                              # the middle of k equal stretches
-            x, z = cells[int((i + 0.5) * len(cells) / k)]
+    for cells, axis in walls:
+        for i in range(min(k, len(cells))):             # the middle of k equal stretches
+            x, z = cells[int((i + 0.5) * len(cells) / min(k, len(cells)))]
             for s in range(box.storeys):
                 y = box.storey_base(s) + 1
+                if on_stairs & {(x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)}:
+                    continue
                 w.put(x, y, z, windows.block, axis=axis)
                 windows.cells.append((x, y, z))
+
+
+def _walls(box, door_x, shut):
+    """A box's walls as [(cells, axis)]: the cells between its corners, less
+    the door and a block either side of it in the front wall. The `shut`
+    wall ('left' or 'right') is left out: it is shared with a wing."""
+    xs, zs = range(box.x0 + 1, box.x1), range(box.z0 + 1, box.z1)
+    walls = {'front': [(x, box.z0) for x in xs if door_x is None or abs(x - door_x) > 1],
+             'back': [(x, box.z1) for x in xs],
+             'left': [(box.x0, z) for z in zs], 'right': [(box.x1, z) for z in zs]}
+    return [(cells, 'x' if name in ('front', 'back') else 'z')
+            for name, cells in walls.items() if name != shut]
 
 
 def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
@@ -699,7 +739,8 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     gable: two slopes meeting at a ridge along the box's longer side (along
            x when it is square); an odd span gets a slab along the ridge.
     hip:   the same, with the two ends sloping too, so all four sides slope.
-    shed:  one slope, rising from the front to the back.
+    shed:  one slope, rising from the front to the back one block for every
+           two back: stairs and slabs in turn.
 
     Wherever a row passes over a wall, the wall is filled up to it with the
     wall block: the triangles at a gable's ends, a shed's sides and back.
@@ -727,9 +768,10 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
             for yy in range(box.top + 1, y):            # the wall under it, filled up
                 w.put(*at(u, yy, v), box.walls)
 
-    ulo, uhi, vlo, vhi, y = u0 - 1, u1 + 1, v0 - 1, v1 + 1, box.top
+    ulo, uhi, vlo, vhi, k = u0 - 1, u1 + 1, v0 - 1, v1 + 1, 0
     while vlo <= vhi and ulo <= uhi:
-        row = [(u, vlo, up) for u in range(ulo, uhi + 1)]
+        y = box.top + ((k + 1) // 2 if shed else k)     # a shed climbs half as fast
+        row = [(u, vlo, None if shed and k % 2 else up) for u in range(ulo, uhi + 1)]
         if vlo == vhi and not shed:                     # the ridge: a slab
             row = [(u, vlo, None) for u in range(ulo, uhi + 1)]
         elif not shed:
@@ -739,7 +781,7 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
         for u, v, facing in row:
             put(u, y, v, roof.cap) if facing is None else put(u, y, v, roof.block, facing=facing)
         roof.ridge_y = y
-        vlo, vhi, y = vlo + 1, vhi - (not shed), y + 1
+        vlo, vhi, k = vlo + 1, vhi - (not shed), k + 1
         ulo, uhi = ulo + hip, uhi - hip
 
 
