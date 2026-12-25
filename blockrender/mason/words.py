@@ -56,7 +56,10 @@ SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'dec
            'overhang': 'jetty', 'basement': 'cellar', 'turret': 'tower'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
-    ('beam',): "the beam is the corners' block: set it with 'corners: oak logs'",
+    ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
+               "or for the posts upstairs only, 'corners: stone bricks, oak logs upstairs'",
+    ('corner post', 'corner posts', 'quoin', 'quoins'):
+        "the posts at the corners go on the corners line, like 'corners: stone bricks, oak logs upstairs'",
     ('foot', 'base', 'base course', 'footing'):
         "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
     ('hearth', 'fireplace'): "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",

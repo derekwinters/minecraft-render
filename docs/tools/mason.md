@@ -2626,3 +2626,15 @@ its timber one.
 | a theme line still says one block | A theme gives the corners' block; a house says where they change. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 51
+
+Reread all fifty-four step files as a reader on a phone would. No step
+file needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `corners: oak logs on the upper storey` (or `second floor`, `above`): "there is no block called ..." | "the posts of the storeys above the ground one are marked 'upstairs', like ..." | Storeys are counted differently from place to place; `upstairs` says it once. |
+| `corners: oak logs upstairs only` (or `stone bricks downstairs`): "there is no block called ..." | "the block with no mark is the ground storey's posts, so say both, like 'corners: stone bricks, oak logs upstairs'" | Under a theme, leaving the ground storey's block out keeps the theme's posts, not "none". |
+| a `corner posts:` (or `quoins:`) line: "unknown word" | "the posts at the corners go on the corners line, like ..." | As `beam:` points to the corners line. |
+| a `beam:` line: "set it with 'corners: oak logs'" | adds "or for the posts upstairs only, 'corners: stone bricks, oak logs upstairs'" | The beam is the posts upstairs' block now. |

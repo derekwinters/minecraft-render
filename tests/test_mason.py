@@ -2741,6 +2741,24 @@ class Step51CornersUpstairs(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep51(unittest.TestCase):
+    def check(self, text, expect):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n' + text + '\n', 'house.mason')
+        self.assertIn(expect, str(cm.exception), text)
+
+    def test_storeys_said_another_way_point_to_upstairs(self):
+        self.check('corners: oak logs on the upper storey', "are marked 'upstairs'")
+        self.check('corners: oak logs on the second floor', "are marked 'upstairs'")
+        self.check('corners: oak logs upstairs only', 'so say both')
+        self.check('corners: stone bricks downstairs, oak logs upstairs', 'so say both')
+
+    def test_other_words_for_the_posts(self):
+        self.check('corner posts: oak logs', 'house.mason:3: the posts at the corners go on the corners line')
+        self.check('quoins: stone bricks', 'go on the corners line')
+        self.check('beam: oak logs', "'corners: stone bricks, oak logs upstairs'")
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

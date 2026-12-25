@@ -65,6 +65,12 @@ def read_corners(src, n, value):
             if m[1] != '2' or not out:
                 _err(src, n, f"'{p}': a corner post is one block, or 2 x 2 when it stands out of the walls: "
                              f"write it like 'corners: stone bricks, standing out'")
+        elif re.search(r'\b(only|downstairs|below|ground (storey|story|floor))\b', p):
+            _err(src, n, f"'{p}': the block with no mark is the ground storey's posts, so say both, like "
+                         f"'corners: stone bricks, oak logs upstairs'")
+        elif re.search(r'\b(upper|second|first|top) (storey|story|floor)|\babove\b', p):
+            _err(src, n, f"'{p}': the posts of the storeys above the ground one are marked 'upstairs', like "
+                         f"'corners: stone bricks, oak logs upstairs'")
         elif m := re.fullmatch(r'upstairs (.+)|(.+) upstairs', p):
             if 'upstairs' in got:
                 _err(src, n, f"'{p}' is extra: write it like 'corners: stone bricks, dark oak logs upstairs'")
