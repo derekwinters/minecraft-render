@@ -346,6 +346,27 @@ class Step7Chimney(unittest.TestCase):
         self.assertEqual((b.chimney.block, b.chimney.top), ('bricks', 5))
 
 
+class RefinementAfterStep7(unittest.TestCase):
+    def test_site_may_be_left_out(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\n')
+        self.assertEqual(list(b.world.items()), list(compile_text(BOX).world.items()))
+
+    def test_singular_and_plural_words(self):
+        b = compile_text(BOX + 'window: 1 per wall\ncorner: oak logs\ndoors: front\n')
+        self.assertEqual((b.windows.per_wall, b.box.corners, b.door.block),
+                         (1, 'oak_log', 'oak_door'))
+
+    def test_each_line_is_kept_as_written(self):
+        b = compile_file(os.path.join(STEPS, 'step07_chimney.mason'))
+        self.assertEqual(b.said['windows'], '2 per wall, glass panes')
+        self.assertEqual(b.said['chimney'], 'back right, bricks')
+
+    def test_every_step_file_still_compiles(self):
+        for name in sorted(os.listdir(STEPS)):
+            if name.endswith('.mason'):
+                compile_file(os.path.join(STEPS, name))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

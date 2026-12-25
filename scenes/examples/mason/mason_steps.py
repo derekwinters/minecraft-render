@@ -55,6 +55,13 @@ def on_edges(out):
             if lb.side == 'left' else lb for lb in out]
 
 
+def line(b, word, extra=''):
+    """A label that quotes the file's line for `word`, so the picture and the
+    file read the same; `extra` adds what Mason worked out, in brackets."""
+    said = b.said.get(word, '(left out)')
+    return f'{word}: {said}' + (f'  ({extra})' if extra else '')
+
+
 def labels(b, view):
     """A few labels: the site's edge, the box, and each part the file adds."""
     out = _labels(b, view)
@@ -66,20 +73,20 @@ def _labels(b, view):
     mid = (x.x0 + x.x1 + 1) / 2
     wall_mid = x.base + x.height / 2
     top = view == 'top'
-    under = ' under the roof' if roof is not None and top else ''
-    out = [L(f'Site: {s.chunks_x} x {s.chunks_z} chunks ({s.width} x {s.depth} blocks)',
+    under = 'under the roof' if roof is not None and top else ''
+    out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'),
              (0, 0, 0) if not top else (0, 0, s.depth / 2), side='left'),
-           L(f'Box{under}: {x.width} wide, {x.depth} deep, {x.height} tall',
+           L(line(b, 'box', under.strip()),
              (mid, x.top - 0.5, x.z0) if view == 'front' else (x.x0 + 2.5, x.base + 1.5, x.z0)
              if view == 'iso' else (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
              side='right')]
     if x.corners != x.walls and not (top and roof is not None):
-        out.append(L(f'Corners: {nice(x.corners)} posts', (x.x0 + 0.5, wall_mid, x.z0)
+        out.append(L(line(b, 'corners'), (x.x0 + 0.5, wall_mid, x.z0)
                      if not top else (x.x0 + 0.5, x.top + 1, x.z0 + 0.5), side='left'))
     if pl is not None:
         xm = (x.x0 + x.x1) // 2
         if not top:
-            out.append(L(f'Raised {blocks(pl.height)} on {nice(pl.block)}',
+            out.append(L(line(b, 'raised'),
                          (x.x1 + 0.5, 0.7, x.z0) if view == 'front' else (x.x0 + 1.5, x.base / 2, x.z0),
                          side='right' if view == 'front' else 'left'))
         if not (top and roof is not None):            # under the eaves from above
@@ -88,12 +95,11 @@ def _labels(b, view):
                           x.z0 - 0.5 if top else x.z0 - 1),
                          side='right'))
     if b.sunk and not top:                            # aim above the grass, where the leader shows
-        out.append(L(f'Sunk {blocks(b.sunk)}: the walls start below the grass',
-                     (x.x1 + 0.5 if view == 'front' else x.x0 + 1.5, 0.4, x.z0),
-                     side='right' if view == 'front' else 'left'))
+        out.append(L(line(b, 'sunk', 'the walls start below the grass'),
+                     (x.x1 + 0.5 if view == 'front' else x.x1 - 0.5, 0.4, x.z0), side='right'))
     if b.door and not (top and roof is not None):     # under the eaves from above
         d = b.door
-        out.append(L(f'Door: front, {nice(d.block).removesuffix(" door")}, 2 high',
+        out.append(L(line(b, 'door', '2 high'),
                      (d.x + 0.5, d.y + 0.5 if not top else d.y + 2, d.z + 0.1), side='right'))
     if b.windows and not (top and roof is not None):
         if view == 'iso':                             # the left wall: clear of the eaves
@@ -102,14 +108,14 @@ def _labels(b, view):
         else:                                         # the front wall's right window
             wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z0][-1]
             at, side = (wx + 0.5, wy + 0.5, wz), 'right'
-        out.append(L(f'Windows: {b.windows.per_wall} per wall, {nice(b.windows.block)}s', at, side=side))
+        out.append(L(line(b, 'windows'), at, side=side))
     if b.chimney:
         c = b.chimney
-        out.append(L(f'Chimney: {c.block.replace("_", " ")}, top at y = {c.top}',
+        out.append(L(line(b, 'chimney', f'top at y = {c.top}'),
                      (c.x + 0.5, c.top + (1 if top else 0.5), c.z + (0.5 if top else 0)),
                      side='right'))
     if roof is not None:
-        out.append(L(f'Roof: {roof.style}, ridge at y = {roof.ridge_y}',
+        out.append(L(line(b, 'roof', f'ridge at y = {roof.ridge_y}'),
                      roof_point(b), side='right' if top else 'left'))
     return out
 
@@ -117,13 +123,13 @@ def _labels(b, view):
 def rear_labels(b):
     """Labels for the view from behind, on the right: the chimney's side."""
     x, c, roof = b.box, b.chimney, b.roof
-    out = [L(f'Chimney: {c.block.replace("_", " ")}, {c.top - roof.ridge_y if roof else 2} above the ridge',
+    out = [L(line(b, 'chimney', '2 above the ridge'),
              (c.x + 0.5, c.top + 1, c.z + 0.5), side='right' if c.right else 'left')]
     if b.windows:
         wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z1][0]
         out.append(L('Back windows', (wx + 0.5, wy + 0.5, wz + 1), side='right'))
     if roof is not None:
-        out.append(L(f'Roof: {roof.style}, ridge at y = {roof.ridge_y}',
+        out.append(L(line(b, 'roof', f'ridge at y = {roof.ridge_y}'),
                      ((x.x0 + x.x1 + 1) / 2, roof.ridge_y - 0.5, x.z1 + 0.5), side='left'))
     return out
 

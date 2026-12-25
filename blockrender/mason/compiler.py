@@ -8,7 +8,10 @@ what it says. Language reference: docs/tools/mason.md.
     raised: 1 block on cobblestone
     walls: stone bricks
     corners: oak logs
+    door: front, oak
+    windows: 2 per wall, glass panes
     roof: gable, oak
+    chimney: back right, bricks
 
 Coordinates follow the repo: x left to right, y up, z into the build. The
 site's ground is the block layer y = -1, so a box's floor is level with the
@@ -23,6 +26,7 @@ from ..palette import PALETTE, STAIRS_FOR
 from ..world import World
 
 CHUNK = 16                # blocks along one side of a Minecraft chunk
+SITE_CHUNKS = (1, 1)      # the site when the file has no 'site:' line
 GROUND = 'grass_block'    # the site's ground
 EARTH = 'dirt'            # under the ground, as deep as a sunk box needs
 ROOF_BLOCK = 'oak'        # a roof's block when the file names none
@@ -142,6 +146,7 @@ class Build:
     door: Door | None = None
     windows: Windows | None = None
     chimney: Chimney | None = None
+    said: dict = field(default_factory=dict)   # {word: what its line says, as written}
 
 
 # ------------------------------------------------------------------ reading
@@ -333,7 +338,7 @@ WORDS = {                 # in the order a file is read: ground up
 
 
 def parse(text, src='<text>'):
-    """Read Mason text into {word: (line number, value)}."""
+    """Read Mason text into {word: (line number, value, value as written)}."""
     facts = {}
     for n, line in enumerate(text.splitlines(), 1):
         line = line.split('#', 1)[0].strip().lower()
@@ -343,6 +348,9 @@ def parse(text, src='<text>'):
         word, value = word.strip(), value.strip()
         if not colon:
             _err(src, n, f"'{line}' needs a colon, like 'box: ...'")
+        for other in (word + 's', word.removesuffix('s')):   # 'window:' is 'windows:'
+            if word not in WORDS and other in WORDS:
+                word = other
         if word not in WORDS:
             _err(src, n, f"unknown word '{word}'.{_hint(word, WORDS)} "
                          f"Words Mason knows: {', '.join(WORDS)}")
@@ -350,7 +358,7 @@ def parse(text, src='<text>'):
             _err(src, n, f"'{word}' is already set on line {facts[word][0]}")
         if not value:
             _err(src, n, f"'{word}:' needs something after the colon")
-        facts[word] = (n, WORDS[word](src, n, value))
+        facts[word] = (n, WORDS[word](src, n, value), value)
     return facts
 
 
@@ -358,17 +366,17 @@ def parse(text, src='<text>'):
 def compile_text(text, src='<text>'):
     """Compile Mason text into a Build (the parts and a World of blocks)."""
     facts = parse(text, src)
-    for need in ('site', 'box'):
-        if need not in facts:
-            raise MasonError(f"{src}: needs a '{need}:' line")
-    site, (bn, box) = facts['site'][1], facts['box']
+    if 'box' not in facts:
+        raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
+    site = facts['site'][1] if 'site' in facts else Site(*SITE_CHUNKS)
+    bn, box = facts['box'][:2]
     box.walls = facts['walls'][1] if 'walls' in facts else WALL_BLOCK
     box.floor = facts['floor'][1] if 'floor' in facts else box.walls
     box.corners = facts['corners'][1] if 'corners' in facts else box.walls
     if box.width > site.width or box.depth > site.depth:
         _err(src, bn, f'the box ({box.width} x {box.depth}) does not fit on the site '
                       f'({site.width} x {site.depth} blocks)')
-    an, spot = facts.get('at', (bn, None))
+    an, spot = facts.get('at', (bn, None))[:2]
     if spot is None:                                    # centred on the site
         spot = ((site.width - box.width) // 2, (site.depth - box.depth) // 2)
     box.x0, box.z0 = spot
@@ -425,7 +433,8 @@ def compile_text(text, src='<text>'):
             _err(src, facts['chimney'][0], 'there is no room on the site beside the box for '
                                            'the chimney: move the box with at:')
         w.fill(ch.x, 0, ch.z, ch.x, ch.top, ch.z, ch.block)
-    return Build(src, site, box, w, roof, plinth, sunk, door, windows, chimney)
+    return Build(src, site, box, w, roof, plinth, sunk, door, windows, chimney,
+                 {word: fact[2] for word, fact in facts.items()})
 
 
 def _door_in(w, box, door, sunk):

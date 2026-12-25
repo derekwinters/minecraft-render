@@ -20,14 +20,16 @@ roof: gable, oak
 chimney: back right, bricks
 ```
 
-The smallest file is the first two lines: a stone brick box on grass.
+The smallest file is one line, `box: 7 wide, 5 deep, 4 tall`: a stone
+brick box in the middle of a one-chunk plot of grass.
 
 - One fact per line: a word, a colon, then what it says. The lines can
   come in any order; the step files read from the ground up.
 - Inside a line, commas separate the parts, in any order
   (`4 tall, 7 wide, 5 deep` is the same box).
 - `#` starts a note that Mason ignores, to the end of the line.
-- Capitals don't matter.
+- Capitals don't matter, and a word may be singular or plural
+  (`window:` is `windows:`).
 - Blocks are written the way the game names them, in plain words:
   `stone bricks`, `oak planks`. A plural works too (`oak logs` is oak log).
 - A mistake stops Mason with the file name and line number, for example
@@ -37,7 +39,7 @@ The smallest file is the first two lines: a stone brick box on grass.
 
 | Word | Example | Means |
 |---|---|---|
-| `site` | `site: 1x1 chunks` | The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. |
+| `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls above the floor. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
@@ -50,7 +52,7 @@ The smallest file is the first two lines: a stone brick box on grass.
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
 
-`site` and `box` are needed; the rest are optional. `block` or `blocks`
+`box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
 
 ### How the box is built
@@ -104,6 +106,10 @@ raised box's plinth, not on it) and rises to 2 blocks above the ridge, or
 where it passes through.
 
 ## Seeing a file
+
+Each label in a picture starts with the line of the file it shows,
+word for word, and adds what Mason worked out in brackets, for example
+`roof: gable, oak  (ridge at y = 7)`.
 
 ```
 python -m blockrender scenes/examples/mason/mason_steps.py
@@ -196,5 +202,20 @@ Mason puts it beside the side wall, where it stands against the gable
 end on a wide box. No smoke or fire on top: less decor. A view from
 behind is drawn for a chimney at the back.
 
-Next steps: a refinement of all seven files, then a second storey (step
-8) and a patio (step 9), one at a time, with a refinement after each.
+### Refinement after step 7
+
+Reread all seven files as a reader on a phone would. No step file needed
+a change: every earlier file still compiles to the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `site:` needed | optional, `1x1 chunks` if left out | Most builds sit on one chunk. The smallest file is now one line (`box:`). The step files keep their `site:` line, since it says where the box is. |
+| `windows:` only (or `corners:`, `walls:`) | `window:` or `windows:`, `corner:` or `corners:`, and so on | The singular and plural are easy to mix up when typing on a phone; both mean the same. |
+| labels in the pictures in their own words (`Raised 1 block on cobblestone`, `Corners: oak log posts`) | each label quotes its line (`raised: 1 block on cobblestone`, `corners: oak logs`), with what Mason worked out in brackets | The picture and the file now read the same, so a reader can match a line to what it built. |
+| `door: front, oak`: drop `front`, as it is the only wall a door can go in? | kept | It tells the reader where the door is. `door: oak` still works. |
+| `door:` and `roof:` take a material (`oak`), the other words take a block (`oak logs`, `glass panes`) | kept | A door or roof is always made into a door or stairs, so the material is enough; `oak` alone would not say whether corners are logs or planks. |
+| `windows: 2 per wall` (proposed `2 per side`) | kept from step 6 | "Side" could mean only the left and right walls. `2 in each wall` also works. |
+
+Next steps: a second storey (step 8), then a patio (step 9), one at a
+time, with a refinement after each; then perhaps windows per wall
+(`2 front, 1 each side`) and more roof styles.
