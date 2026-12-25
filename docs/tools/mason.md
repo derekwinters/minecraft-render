@@ -11,6 +11,7 @@ in `scenes/examples/mason/`, and the
 ```
 site: 1x1 chunks
 box: 7 x 5, walls 4 high, stone bricks
+roof: gable, oak stairs
 ```
 
 - One fact per line: a word, a colon, then what it says.
@@ -27,7 +28,14 @@ box: 7 x 5, walls 4 high, stone bricks
 | `site` | `site: 1x1 chunks` | The plot: chunks across x chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. |
 | `box` | `box: 7 x 5, walls 4 high, stone bricks` | A box, wide x deep, with hollow walls of that height and a floor of the same block, centred on the site. |
 
+| `roof` | `roof: gable, oak stairs` | A roof on the box. The only style so far is `gable`, made of a stairs block. |
+
 The floor is level with the ground; the walls stand on it.
+
+A gable roof's ridge runs along the box's longer side (along the width when
+the box is square). It overhangs the walls by one block all round, climbs
+one block for each block inward, and has a slab of the same wood along the
+ridge when the span is odd. The triangles at each end are the wall block.
 
 ## Seeing a file
 
@@ -46,5 +54,9 @@ the parts and a `World` of blocks.
 Added `site:` and `box:`. The box is centred on the site, with a floor and
 hollow walls.
 
-Next steps: a gable roof, then a second box style, then a box raised one
+### Step 2: a gable roof
+
+Added `roof: gable, <stairs block>`.
+
+Next steps: a second box style, then a box raised one
 level (like the farmhouse), then a box sunk one block into the ground.

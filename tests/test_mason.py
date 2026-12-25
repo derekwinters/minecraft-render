@@ -57,6 +57,52 @@ class Step1Box(unittest.TestCase):
         self.assertEqual(list(self.b.world.items()), list(again.world.items()))
 
 
+class Step2Gable(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step02_gable.mason'))
+
+    def test_box_is_unchanged_from_step1(self):
+        one = compile_file(os.path.join(STEPS, 'step01_box.mason'))
+        for p, blk in one.world.items():
+            self.assertEqual(self.b.world.get(*p).name, blk.name, p)
+
+    def test_ridge_runs_along_the_long_side_at_y6(self):
+        r, w = self.b.roof, self.b.world
+        self.assertEqual((r.ridge_along, r.ridge_y), ('x', 6))
+        # 5 deep plus a 1-block overhang each side = a span of 7: odd, so a slab ridge at z = 7
+        ridge = names_at(w, 6)
+        self.assertEqual(set(ridge.values()), {'oak_slab'})
+        self.assertEqual(sorted({z for _, z in ridge}), [7])
+        self.assertEqual(sorted({x for x, _ in ridge}), list(range(3, 12)))   # 7 wide + overhang
+
+    def test_slopes_climb_one_per_block(self):
+        w = self.b.world
+        for z, y, facing in ((4, 3, '+z'), (5, 4, '+z'), (6, 5, '+z'),
+                             (10, 3, '-z'), (9, 4, '-z'), (8, 5, '-z')):
+            blk = w.get(7, y, z)
+            self.assertEqual((blk.name, blk.get('facing')), ('oak_stairs', facing), (z, y))
+
+    def test_gable_ends_are_wall_block(self):
+        w, box = self.b.world, self.b.box
+        for x in (box.x0, box.x1):
+            self.assertEqual(w.get(x, 5, 7).name, 'stone_bricks')    # under the ridge
+            self.assertEqual(w.get(x, 4, 6).name, 'stone_bricks')
+            self.assertNotIn((x, 5, 6), {p for p, b in w.items() if b.name == 'stone_bricks'})
+        self.assertNotIn((7, 4, 7), w)                                   # open loft inside
+
+    def test_deep_box_turns_the_ridge(self):
+        b = compile_text('site: 1x1 chunks\nbox: 5 x 9, walls 3 high, oak planks\n'
+                         'roof: gable, spruce stairs\n')
+        self.assertEqual(b.roof.ridge_along, 'z')
+        self.assertEqual(b.world.get(b.box.x0 - 1, 2, 8).get('facing'), '+x')
+
+    def test_roof_needs_stairs(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('site: 1x1 chunks\nbox: 7 x 5, walls 4 high, stone bricks\n'
+                         'roof: gable, oak planks\n', 'r.mason')
+        self.assertIn('r.mason:3:', str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

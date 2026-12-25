@@ -26,3 +26,13 @@ outputs = [
   { glob = "out/mason_step01_box_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step01_box_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step02-gable"
+title = "Mason step 2: a gable roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step02_gable"] }]
+outputs = [
+  { glob = "out/mason_step02_gable_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step02_gable_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step02_gable_top.png", caption = "Plan from above, chunk edges dashed" },
+]

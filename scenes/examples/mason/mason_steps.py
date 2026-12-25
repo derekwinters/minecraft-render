@@ -32,15 +32,16 @@ def labels(b, view):
     """A few labels: the site's edge, the box, and the roof when there is one."""
     s, x = b.site, b.box
     mid = (x.x0 + x.x1 + 1) / 2
+    roof = getattr(b, 'roof', None)
+    under = ' (under the roof)' if roof is not None and view == 'top' else ''
     out = [L(f'Site: {s.chunks_x} x {s.chunks_z} chunks ({s.width} x {s.depth} blocks)',
              (0, 0, 0) if view != 'top' else (0, 0, s.depth / 2), side='left'),
-           L(f'Box: {x.width} wide, {x.depth} deep, walls {x.height} high',
+           L(f'Box{under}: {x.width} wide, {x.depth} deep, walls {x.height} high',
              (mid, x.height / 2, x.z0) if view != 'top' else (x.x1 + 1, x.height, (x.z0 + x.z1 + 1) / 2),
              side='right')]
-    roof = getattr(b, 'roof', None)
     if roof is not None:
         out.append(L(f'Roof: {roof.style}, ridge at y = {roof.ridge_y}',
-                     roof.label_at, side='right' if view == 'top' else 'left'))
+                     b.label_at, side='right' if view == 'top' else 'left'))
     return out
 
 

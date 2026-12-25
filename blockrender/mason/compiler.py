@@ -59,12 +59,34 @@ class Box:
 
 
 @dataclass
+class Roof:
+    style: str            # 'gable'
+    block: str            # a stairs block
+    ridge_y: int = 0      # y of the top roof layer, set when built
+    ridge_along: str = '' # 'x' or 'z', set when built
+
+    @property
+    def cap(self):
+        """The block on the ridge when the span is odd: the matching slab."""
+        slab = self.block.replace('_stairs', '_slab')
+        return slab if slab in PALETTE else self.block
+
+
+@dataclass
 class Build:
     """What a Mason file compiled to: the parts, and their blocks."""
     name: str
     site: Site
     box: Box
     world: World
+    roof: Roof | None = None
+
+    @property
+    def label_at(self):
+        """A point on the roof, for a label: the middle of the front slope."""
+        b, r = self.box, self.roof
+        return ((b.x0 + b.x1 + 1) / 2, r.ridge_y - 0.5, b.z0 + 0.5) if r.ridge_along == 'x' \
+            else (b.x0 + 0.5, r.ridge_y - 0.5, (b.z0 + b.z1 + 1) / 2)
 
 
 # ------------------------------------------------------------------ reading
@@ -102,7 +124,22 @@ def _box(src, n, value):
     return Box(int(size[1]), int(size[2]), int(high[1]), _block(src, n, parts[2]))
 
 
-WORDS = {'site': _site, 'box': _box}
+ROOF_STYLES = ('gable',)
+
+
+def _roof(src, n, value):
+    parts = [p.strip() for p in value.split(',')]
+    if len(parts) != 2:
+        _err(src, n, "roof should look like 'gable, oak stairs'")
+    if parts[0] not in ROOF_STYLES:
+        _err(src, n, f"unknown roof style '{parts[0]}'. Roof styles: {', '.join(ROOF_STYLES)}")
+    block = _block(src, n, parts[1])
+    if PALETTE[block].shape != 'stairs':
+        _err(src, n, f"a roof needs a stairs block, and '{parts[1]}' is not stairs")
+    return Roof(parts[0], block)
+
+
+WORDS = {'site': _site, 'box': _box, 'roof': _roof}
 
 
 def parse(text, src='<text>'):
@@ -147,7 +184,46 @@ def compile_text(text, src='<text>'):
     w.fill(box.x0, -1, box.z0, box.x1, -1, box.z1, box.walls)            # floor
     w.hollow(box.x0, 0, box.z0, box.x1, box.height - 1, box.z1, box.walls)
     w.clear(box.x0 + 1, 0, box.z0 + 1, box.x1 - 1, box.height - 1, box.z1 - 1)
-    return Build(src, site, box, w)
+    roof = facts['roof'][1] if 'roof' in facts else None
+    if roof:
+        _gable(w, box, roof)
+    return Build(src, site, box, w, roof)
+
+
+def _gable(w, box, roof):
+    """A gable roof with a one-block overhang all round.
+
+    The ridge runs along the box's longer side (along x when it is square).
+    Each slope is a row of stairs climbing one block per block inward; the
+    lowest row hangs beside the top of the wall, so the next row sits on it.
+    An odd span gets a slab along the ridge. The triangle under each end of
+    the roof is filled with the wall block.
+    """
+    along_x = box.width >= box.depth
+    roof.ridge_along = 'x' if along_x else 'z'
+    # u runs along the ridge, v across it (from the low front side up).
+    u0, u1 = (box.x0, box.x1) if along_x else (box.z0, box.z1)
+    v0, v1 = (box.z0, box.z1) if along_x else (box.x0, box.x1)
+    up, down = ('+z', '-z') if along_x else ('+x', '-x')
+
+    def put(u, y, v, name, **props):
+        w.put(*((u, y, v) if along_x else (v, y, u)), name, **props)
+
+    lo, hi, y = v0 - 1, v1 + 1, box.height - 1
+    while lo <= hi:
+        for u in range(u0 - 1, u1 + 2):
+            if lo == hi:
+                put(u, y, lo, roof.cap)
+            else:
+                put(u, y, lo, roof.block, facing=up)
+                put(u, y, hi, roof.block, facing=down)
+        for v in (lo, hi):                         # gable ends, under this row
+            if v0 <= v <= v1:
+                for yy in range(box.height, y):
+                    put(u0, yy, v, box.walls)
+                    put(u1, yy, v, box.walls)
+        roof.ridge_y = y
+        lo, hi, y = lo + 1, hi - 1, y + 1
 
 
 def compile_file(path):
