@@ -121,7 +121,8 @@ class Wing:
     deep: int
     storeys: int = 0      # fewer storeys than the box; 0 means as many
     box: Box | None = None   # the wing as a box (the shared wall included), set when built
-    roof_y: int = 0       # y of its roof's ridge, set when built
+    roof_y: int = 0       # y of its roof's ridge (a shed's high side), set when built
+    shed_y: tuple = ()    # (low, high): y of a shed's outer and inner rows, set when built
 
 
 @dataclass
@@ -187,6 +188,7 @@ class Roof:
     parapet: bool = False # a flat roof's edge: a ring of wall in place of the overhang
     steep: bool = False   # climbs twice as fast, full blocks under the stairs
     ridge: str = ''       # 'x' (side to side) or 'z' (front to back) when the file says; '' means the longer side
+    wing_shed: bool = False   # the wing gets a lean-to against the box's wall, not the box's style
 
 
 @dataclass
@@ -576,6 +578,7 @@ def _roof(src, n, value):
         if p not in ROOF_STYLES and difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
+    wing_shed, value = _flag(value, ('shed on the wing', 'shed over the wing', 'lean-to on the wing'))
     parapet, value = _flag(value, ('parapet', 'with a parapet'))
     steep, value = _flag(value, ('steep', 'steeply pitched'))
     parts, high, ridge = [], None, ''
@@ -609,7 +612,7 @@ def _roof(src, n, value):
         both = [k[:-7] for k in PALETTE if k.endswith('_stairs') and k[:-7] + '_slab' in PALETTE]
         _err(src, n, f"there are no slabs of '{block}': a roof is made of stairs and slabs."
                      f"{_hint(stairs[:-7], both).replace('_', ' ')}")
-    return Roof(kind, stairs, parapet=parapet, steep=steep, ridge=ridge)
+    return Roof(kind, stairs, parapet=parapet, steep=steep, ridge=ridge, wing_shed=wing_shed)
 
 
 def _chimney(src, n, value):
@@ -862,8 +865,7 @@ def compile_text(text, src='<text>'):
         roof = got.get('roof')
         if wing and wing.box.storeys < box.storeys and roof:
             scratch, shared, out = World(), box.x1 if wing.right else box.x0, 1 if wing.right else -1
-            _roof_on(scratch, wing.box, dataclasses.replace(roof), along_x=True,
-                     keep_out=(lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0))
+            _wing_roof(src, line['roof'], scratch, box, wing, roof)
             hidden = {(shared, y, z) for (x, y, z), _ in scratch.items() if x == shared + out}
         _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep, hidden)
     trim, trimmed = got.get('trim'), []
@@ -880,11 +882,10 @@ def compile_text(text, src='<text>'):
     roof = got.get('roof')
     if roof:
         _roof_on(w, box.storey_box(box.storeys - 1), roof)
-        if wing:                                        # the same style, running out from the box
-            wroof = dataclasses.replace(roof)
-            _roof_on(w, wing.box, wroof, along_x=True,
-                     keep_out=(lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0))
-            wing.roof_y = wroof.ridge_y
+        if wing:
+            _wing_roof(src, line['roof'], w, box, wing, roof)
+        elif roof.wing_shed:
+            fail('roof', "there is no wing for the shed: add a 'wing:' line")
     if patio and patio.roofed:
         _patio_roof(src, line['patio'], w, box, patio)
     if ch:
@@ -1065,13 +1066,52 @@ def _patio_roof(src, n, w, box, patio):
     if low - box.base < 2:
         _err(src, n, f'the roof over the patio would be {low - box.base} block(s) above the deck at '
                      f'its edge; it needs 2: make the patio less deep')
-    step = STAIRS_FOR.get(patio.block, 'oak_stairs')
-    for k in range(patio.depth):                        # k rows back from the front edge
-        z, y = patio.z0 + k, low + (k + 1) // 2
-        for x in range(box.x0, box.x1 + 1):
-            w.put(x, y, z, step.replace('_stairs', '_slab')) if k % 2 else w.put(x, y, z, step, facing='+z')
+    rows = [[(x, patio.z0 + k) for x in range(box.x0, box.x1 + 1)] for k in range(patio.depth)]
+    _lean_to(w, rows, high, STAIRS_FOR.get(patio.block, 'oak_stairs'), '+z')
     patio.roof_y = (low, high)
     patio.posts = _posts(w, box, patio.z0, box.base, low - 1, _fence(patio.block))
+
+
+def _lean_to(w, rows, high, stairs, facing):
+    """A lean-to roof: rows of (x, z), from the low edge to the high one,
+    stairs (facing up the slope) and slabs in turn, climbing one block for
+    every two, the last row at y = high. Returns each row's y."""
+    ys = [high - len(rows) // 2 + (k + 1) // 2 for k in range(len(rows))]
+    for k, (row, y) in enumerate(zip(rows, ys)):
+        for x, z in row:
+            w.put(x, y, z, stairs.replace('_stairs', '_slab')) if k % 2 else w.put(x, y, z, stairs, facing=facing)
+    return ys
+
+
+def _wing_roof(src, n, w, box, wing, roof):
+    """The wing's roof: the box's style, running out from the box and
+    stopping at it; or, for a shed on the wing, a lean-to over the wing and
+    a block past its walls, its high side against the box's wall just under
+    the storey above, its low side over the wing's outer wall. The wing's
+    walls stop under the lean-to, or go up to meet it."""
+    b, out = wing.box, 1 if wing.right else -1
+    if not roof.wing_shed:
+        r = dataclasses.replace(roof)
+        _roof_on(w, b, r, along_x=True, keep_out=(lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0))
+        wing.roof_y = r.ridge_y
+        return
+    if b.storeys >= box.storeys:
+        _err(src, n, "a shed on the wing leans against the box's wall above it: give the wing fewer "
+                     "storeys, like 'wing: left, 5 wide, 3 deep, 1 storey'")
+    shared, high = box.x1 if wing.right else box.x0, box.storey_base(b.storeys)
+    rows = [[(shared + out * k, z) for z in range(b.z0 - 1, b.z1 + 2)] for k in range(wing.wide + 1, 0, -1)]
+    if high - len(rows) // 2 + 1 - b.base < 3:          # the outer wall's row
+        _err(src, n, f'the shed on the wing would be {high - len(rows) // 2 + 1 - b.base} block(s) above '
+                     f'the floor at its outer wall; it needs 3: make the wing narrower')
+    ys = _lean_to(w, rows, high, roof.block, FACING[(-out, 0)])
+    for row, y in zip(rows, ys):                        # the walls under each row, cut or filled to it
+        for x, z in row:
+            if b.x0 <= x <= b.x1 and z in (b.z0, b.z1) or x == (b.x1 if wing.right else b.x0) and b.z0 <= z <= b.z1:
+                for yy in range(y + 1, b.top + 1):
+                    w.remove(x, yy, z)
+                for yy in range(b.top + 1, y):
+                    w.put(x, yy, z, b.walls)
+    wing.roof_y, wing.shed_y = high, (ys[0], high)
 
 
 def _balcony_on(src, n, w, box, balcony, patio, door):

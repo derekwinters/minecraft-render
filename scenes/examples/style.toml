@@ -455,3 +455,15 @@ outputs = [
   { glob = "out/mason_step35_paired_windows_section.png", caption = "Cut through the middle, seen from the front: the back wall's two pairs" },
   { glob = "out/mason_step35_paired_windows_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step36-shed-on-the-wing"
+title = "Mason step 36: a shed roof on the wing"
+scene = [{ path = "mason/mason_steps.py", args = ["step36_shed_on_the_wing"] }]
+outputs = [
+  { glob = "out/mason_step36_shed_on_the_wing_iso.png", caption = "Isometric view: a lean-to on the wing, sloping down away from the house" },
+  { glob = "out/mason_step36_shed_on_the_wing_front.png", caption = "Front elevation with rulers: the shed from y = 3 at its outer edge to y = 6 against the house, under the upper windows at y = 7" },
+  { glob = "out/mason_step36_shed_on_the_wing_rear.png", caption = "Isometric view from behind: the wing's back wall built up under the slope" },
+  { glob = "out/mason_step36_shed_on_the_wing_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step36_shed_on_the_wing_top.png", caption = "Plan from above, chunk edges dashed" },
+]

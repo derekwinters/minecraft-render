@@ -206,8 +206,14 @@ def _labels(b, view):
         if low and not top:
             shared = x.x1 if b.wing.right else x.x0
             over = b.windows and any(p[0] == shared and p[1] > x.base + 1 for p in b.windows.cells)
-            out.append(L(f'Wing roof: ridge at y = {b.wing.roof_y}' + (', under the upper windows' if over else ''),
-                         (wx, b.wing.roof_y + 0.5, (wb.z0 + wb.z1 + 1) / 2), side='right'))
+            under = ', under the upper windows' if over else ''
+            if b.wing.shed_y:                         # a lean-to: the middle of its front edge
+                lo, hi = b.wing.shed_y
+                out.append(L(f'Shed on the wing: y = {lo} to {hi}{under}', (wx, (lo + hi) / 2 + 0.5, wb.z0 - 1),
+                             side='left'))
+            else:
+                out.append(L(f'Wing roof: ridge at y = {b.wing.roof_y}{under}',
+                             (wx, b.wing.roof_y + 0.5, (wb.z0 + wb.z1 + 1) / 2), side='right'))
         out.append(L(line(b, 'wing', '' if low else 'back in line with the box'),
                      (wx, wb.top + 1, (wb.z0 + wb.z1 + 1) / 2) if top else (wx, wb.base + 0.5, wb.z0),
                      side='right'))
@@ -464,7 +470,8 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
             ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Hearth', 'chimney'),
             ('Lintel over the fire', 'chimney'), ('Wall over the fire', 'chimney'),
-            ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'))
+            ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),
+            ('Shed on the wing', 'roof'))
 
 
 def label_word(b, lb):

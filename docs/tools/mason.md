@@ -70,7 +70,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is glass panes and the windows are 1 tall and 1 wide (`windows: 2 per wall`). A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. |
 | `trim` | `trim: deepslate bricks` | Optional. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is oak. Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is oak. Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. Left out, the block is bricks. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -379,6 +379,17 @@ with windows like any other. The wing's roof sits on the wing's own top
 and stops at that wall. A window there stays when it is above the wing's
 roof and is left as wall when any of it is behind the roof (a steep wing
 roof can climb past a window's bottom).
+
+A shed on the wing (`roof: gable, oak, shed on the wing`) is a lean-to,
+built like the roof over a patio: rows of stairs and slabs in turn, one
+block up for every two in, its top row against the box's wall at the
+height of the storey above the wing, so just under that storey's
+windows. It slopes down away from the box over the wing and one block
+past its outer wall and its front and back. The wing's walls follow the
+slope: they stop under it at the outer side and are built up to it near
+the box. The outer wall must keep 3 blocks above the floor, so a wing
+too wide for that gets "make the wing narrower". A wing as tall as the
+box has no wall above it to lean on, so it needs fewer storeys.
 
 The patio and stairs stay on the box. Windows go in the wing's outside
 walls as in the box's (the wall the box and wing share gets none), and
@@ -1353,4 +1364,29 @@ needed a change; every file still compiles to exactly the same blocks.
 |---|---|---|
 | `windows: 2 per wall, paired` (or `double windows`, `in pairs`): "there is no block called 'paired'" | "for paired windows, say how wide, like 'windows: 2 per wall, glass panes, 2 tall, 2 wide'" | The words a reader tries first lead to the one way to say it, as for a pair of doors. |
 | `3 wide` windows? | not added | A pair is the game's widest window that still reads as a window. |
+
+### Step 36: a shed on the wing
+
+Added a mark to the roof line, with no new word: `roof: gable, oak, shed
+on the wing` on the step 34 house. The wing's gable becomes a lean-to,
+from y = 3 at its outer edge up to y = 6 against the house's left wall,
+under the upper windows at y = 7. The wing's walls follow it: 3 tall at
+the outer side, built up to y = 5 by the house.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `roof: gable, oak, shed on the wing` | yes | A roof fact on the roof line, marked for the part it is about, as `calcite upstairs` is on the walls line. The block and the house's style stay said once. |
+| `wing: left, 5 wide, 3 deep, 1 storey, shed roof` | no | `roof` would be written on two lines, and the wing line would hold a roof. |
+| `wing: ..., shed` | no | Reads as "the wing is a shed". |
+| `wing roof: shed` | no | A word with a space in it, and a second line about the roof. |
+
+| Choice | Why |
+|---|---|
+| the lean-to is built as the patio's roof is | One lean-to rule: the patio's roof code now builds both. |
+| its top row just under the storey above | So the upper windows stay; from the wing's eaves a 5-wide shed would climb past them. |
+| the wing's walls follow the slope | A lean-to's outer wall is lower than the house's; this is what makes it read as one. |
+| a wing as tall as the box: an error | There is no wall above it to lean on. |
+| the wing's door and windows are unchanged | The outer wall keeps 3 blocks above the floor, room for a door and a window with its lintel. |
+
+Every earlier file still compiles to exactly the same blocks.
 

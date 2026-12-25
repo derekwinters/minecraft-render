@@ -1886,6 +1886,45 @@ class RefinementAfterStep35(unittest.TestCase):
             self.assertIn('for paired windows, say how wide', str(cm.exception), said)
 
 
+class Step36ShedOnTheWing(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step36_shed_on_the_wing.mason'))
+
+    def test_the_shed_slopes_down_away_from_the_house(self):
+        w, b = self.b.world, self.b
+        self.assertEqual(b.wing.shed_y, (3, 6))
+        rows = [(x, w.get(x, y, 8).name) for x, y in ((1, 3), (2, 4), (3, 4), (4, 5), (5, 5), (6, 6))]
+        self.assertEqual(rows, [(1, 'oak_stairs'), (2, 'oak_slab'), (3, 'oak_stairs'), (4, 'oak_slab'),
+                                (5, 'oak_stairs'), (6, 'oak_slab')])
+        self.assertEqual(w.get(1, 3, 8).props['facing'], '+x')                 # up towards the house
+        self.assertEqual(w.get(7, 7, 8).name, 'glass_pane')                   # the upper window above it
+
+    def test_the_wing_walls_stop_under_it_or_rise_to_it(self):
+        w = self.b.world
+        self.assertEqual(w.get(2, 4, 7).name, 'oak_slab')                     # outer corner: cut to y = 3
+        self.assertEqual(w.get(2, 3, 7).name, 'oak_log')
+        self.assertEqual(w.get(6, 5, 7).name, 'stone_bricks')                 # by the house: built up to y = 5
+
+    def test_only_the_wing_roof_changes_from_step34(self):
+        old = compile_file(os.path.join(STEPS, 'step34_lower_wing.mason'))
+        diff = changed(old.world, self.b.world)
+        self.assertTrue(diff)
+        self.assertTrue(all(x < old.box.x0 for x, _, _ in diff), diff)
+
+    def test_words(self):
+        two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n'
+        b = compile_text(two + 'wing: right, 3 wide, 3 deep, 1 storey\nroof: hip, shed over the wing\n')
+        self.assertEqual(b.wing.shed_y, (3, 5))
+        self.assertEqual(b.world.get(b.box.x1 + 4, 3, b.wing.box.z0).props['facing'], '-x')
+        for text, expect in ((two + 'roof: gable, shed on the wing\n', "no wing for the shed"),
+                             (two + 'wing: left, 4 wide, 3 deep\nroof: gable, shed on the wing\n', 'fewer storeys'),
+                             (two + 'wing: left, 7 wide, 3 deep, 1 storey\nroof: gable, shed on the wing\n',
+                              'make the wing narrower')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
