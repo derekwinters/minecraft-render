@@ -1,30 +1,31 @@
-"""Arch runs: Derek's column runs for the 17-wide arch, beside the smoothing study's.
+"""Arch runs: Derek's column runs for the 17-wide arch, with two steeper endings.
 
     python -m blockrender scenes/greymantle/bridges/stone-arch/arch_runs.py
 
     out/arch_runs_17.png    front elevation, stacked: the study's slabs-only arch (reference),
-                            Derek's runs (half a block lower each run), the alternative
-                            (the same columns, a whole block lower each run)
-    out/arch_runs_iso.png   Derek's runs and the alternative from below, so the soffit shows
+                            then Derek's runs (columns 4-14) with steep ending A, and with
+                            steep ending B
+    out/arch_runs_iso.png   both steep endings from below, so the soffit shows
 
 Derek, earlier, on the slabs-only arch of the smoothing study (marked up: "3" at the
 slab under the keystone, "2" at the next step, "Stair" at the deepslate slab at the
 jamb): "I want to move the arches more left. Make a 3 slab middle. Then 3 blocks, then
 2 slabs, etc." Then, exactly, counting columns 1..17 across the opening (9 under the
 keystone): "For the arch. 8-10 is slab, 6-7 / 11-12 is block, 4-5 / 13-14 is slab".
+Then, on the version that continued the half-block alternation out to the jambs: "The
+arch should get steeper after the pattern I stated."
 
-Reading (coordinator): level runs going outward from the crown, mirrored about column
-9, each run half a block lower than the one inside it, so slab and block alternate.
-Derek left out 1-3 and 15-17; they continue the alternation: 2-3 and 15-16 block, and
-1 and 17 the deepslate-brick jamb stair (upside-down, facing into the opening) from his
-earlier "Stair", half a block lower again (inner half), its outer half half a block
-under that.
+Reading (coordinator): columns 4-14 are Derek's level runs going outward from the
+crown, mirrored about column 9, each run half a block lower than the one inside it
+(slab, block, slab). Columns 1-3 and 15-17 drop faster toward the jambs; two endings
+(estimates) side by side:
 
-The alternative uses the same column runs, each run a whole block lower. A whole row
-of drop is split into two half steps inside the run's first (inner) column, an
-upside-down stair: its inner half level with the run before, its outer half half a
-block lower; the run's other column is a top slab a whole block under the run before.
-The jamb column is the deepslate-brick springer stair, the head of one more run.
+A  about a block per column: 3 an upside-down stair (its outer half half a step
+   down), 2 a block a whole block under that, 1 the deepslate-brick jamb stair a
+   further block lower; 2 rows of straight jamb under it.
+B  steeper still: 3 a top slab a block under column 4, 2 a block a block and a half
+   lower, 1 the jamb stair another block and a half lower, its outer half on the
+   springing line, so the sides run nearly straight down into the springer.
 
 Both keep the study's crown (the keystone row y=69, the middle slabs under it) and
 springing line (y=63); the jambs run straight down from the jamb stair. Faces:
@@ -32,7 +33,6 @@ polished diorite ring, slabs, blocks and stairs, deepslate-brick stairs at the j
 between the faces stone-brick slabs and stairs; chiseled keystone above column 9. The
 bridge builds are not changed; every block stays inside the study's masonry box.
 """
-import math
 import os
 import sys
 
@@ -48,24 +48,35 @@ P = 'arch_runs'
 
 # ---------------------------------------------------------------- the outline
 WIDTH = S.ARCH_17                         # COUNT (S): 17 clear, the 20-block bay's opening
-COLUMNS = (                               # the runs, crown outward: (first, last column, piece);
-    ((8, 10), 'slab'),                    # USER (Derek): 8-10 slab, 6-7/11-12 block, 4-5/13-14 slab
+COLUMNS = (                               # Derek's runs, crown outward: (first, last column), piece
+    ((8, 10), 'slab'),                    # USER (Derek): 8-10 slab
     ((6, 7), 'block'),                    # USER (Derek): 6-7 / 11-12 block
     ((4, 5), 'slab'),                     # USER (Derek): 4-5 / 13-14 slab
-    ((2, 3), 'block'),                    # ESTIMATE (continued alternation): 2-3 / 15-16 block
-    ((1, 1), 'stair'),                    # ESTIMATE (continued alternation; Derek's earlier "Stair"):
-)                                         # 1 / 17 the deepslate-brick jamb stair
-GIVEN = 3                                 # USER (Derek): the first 3 runs are his; the rest continued
-HALF_STEP = 0.5                           # STATED (Derek: slab, block, slab ...): drop per run, his version
-WHOLE_STEP = 1.0                          # ESTIMATE (coordinator: the comparison reading): drop per run
+)
+HALF_STEP = 0.5                           # USER (Derek: slab, block, slab): drop per run of his
 CROWN_SOFFIT = S.CROWN_TOP + 0.5          # COUNT (S): 68.5, the middle slabs' underside, under the
                                           # keystone row y=69 as in the study
 SPRING = S.CROWN_TOP - max(S.ARCHES[WIDTH][1]) + 1   # COUNT (S): y=63, the study's springing line
 
-VERSIONS = ('half', 'whole')              # COUNT: Derek's runs, the alternative
-STEP = {'half': HALF_STEP, 'whole': WHOLE_STEP}
-NAME = {'half': "Derek's runs: each run half a block lower",
-        'whole': 'Alternative: each run a whole block lower'}
+# The steep endings, columns 3, 2, 1 on the left (15, 16, 17 mirrored): the soffit underside
+# (outer half, inner half), y; equal halves a block or top slab, halves half a block apart an
+# upside-down stair (column 1 the deepslate-brick jamb stair); and the label.
+STEEP = {
+    'A': (
+        ((67, 67.5), 'stair, half a step down'),        # ESTIMATE (Derek: steeper after the stated pattern)
+        ((66, 66), 'block, a block lower'),             # ESTIMATE (Derek: steeper after the stated pattern)
+        ((65, 65.5), 'jamb stair, a block lower'),      # ESTIMATE (Derek: steeper after the stated pattern)
+    ),
+    'B': (
+        ((66.5, 66.5), 'slab, a block lower'),          # ESTIMATE (Derek: steeper after the stated pattern)
+        ((65, 65), 'block, 1\u00bd blocks lower'),      # ESTIMATE (Derek: steeper after the stated pattern)
+        ((63, 63.5), 'jamb stair, 1\u00bd lower, on the springing line'),  # ESTIMATE (Derek: steeper
+    ),                                                  # after the stated pattern)
+}
+
+VERSIONS = ('A', 'B')                     # COUNT: the two steep endings
+NAME = {'A': "A: Derek's runs, then about a block per column",
+        'B': "B: Derek's runs, then 1\u20131\u00bd blocks per column"}
 
 # ---------------------------------------------------------------- views
 SC_FRONT = 40                             # ESTIMATE (view only): px per block, the front elevation
@@ -82,7 +93,8 @@ def mirror(col, n=WIDTH):
 
 def side_widths():
     """Columns per run on the left side, centre outward, the centre column counted in
-    the middle run: (2, 2, 2, 2, 1) = 9; checked against COLUMNS."""
+    the middle run, then one per steep column: (2, 2, 2, 1, 1, 1) = 9; checked
+    against COLUMNS and STEEP."""
     c = WIDTH // 2 + 1
     widths, nxt = [], c
     for (a, b), _ in COLUMNS:
@@ -92,30 +104,25 @@ def side_widths():
         assert b == nxt, (a, b, nxt)
         widths.append(b - a + 1)
         nxt = a - 1
-    assert nxt == 0 and sum(widths) == WIDTH // 2 + 1, widths
+    for v in VERSIONS:
+        assert len(STEEP[v]) == nxt, (v, nxt)
+    widths += [1] * nxt
+    assert sum(widths) == WIDTH // 2 + 1, widths
     return tuple(widths)
 
 
-def soffits(step, n=WIDTH, crown=CROWN_SOFFIT):
+def soffits(version, n=WIDTH, crown=CROWN_SOFFIT):
     """Per column (left to right): the underside (left half, right half) of the
-    soffit, and the run index (0 the middle run). Runs go outward from the centre,
-    each `step` lower than the one before; with a whole-block step the run's inner
-    column is an upside-down stair (inner half level with the run before). The last
-    run, the jamb column, is a stair: its inner half half a block under the run
-    before (half step) or level with it (whole step), its outer half half a block
-    lower."""
-    left = []                             # centre (index 0) outward to the jamb
+    soffit, and the run index (0 the middle run; each steep column its own run).
+    Derek's runs go outward from the centre, each half a block lower than the one
+    before; the steep ending's columns follow from STEEP."""
+    left = []                             # centre (index 0) outward to the jamb: ((outer, inner), k)
     widths = side_widths()
-    for k, wd in enumerate(widths[:-1]):
-        lev = crown - k * step
-        for j in range(wd):
-            if k and j == 0 and step > HALF_STEP:
-                left.append(((lev + step / 2, lev + step), k))     # (outer, inner)
-            else:
-                left.append(((lev, lev), k))
-    (outer, inner), k = left[-1]
-    c = math.ceil(outer - S.EPS)
-    left.append(((c - 1, c - 0.5), k + 1))  # the stair at the jamb
+    for k in range(len(COLUMNS)):
+        lev = crown - k * HALF_STEP
+        left += [((lev, lev), k)] * widths[k]
+    for j, (bot, _) in enumerate(STEEP[version]):
+        left.append((tuple(bot), len(COLUMNS) + j))
     half = n // 2
     out = [None] * n
     for d, ((o, i), k) in enumerate(left):
@@ -137,11 +144,11 @@ def piece_of(bot):
     return 'stair', int(lo) + 1, int(lo), '-x' if a < b else '+x'
 
 
-def runs_piece(w, x0, step, dy=0):
-    """One run-length arch in the study's piece of spandrel; x0 = the first open
-    column, dy shifts it up (view only). Returns info."""
+def runs_piece(w, x0, version, dy=0):
+    """One run-length arch with steep ending `version` in the study's piece of
+    spandrel; x0 = the first open column, dy shifts it up (view only). Returns info."""
     n = WIDTH
-    cols = soffits(step)
+    cols = soffits(version)
     pieces = [piece_of(bot) for bot, _ in cols]
     top = {x0 + i: p[1] + dy for i, p in enumerate(pieces)}
     spring = SPRING + dy
@@ -175,7 +182,7 @@ def runs_piece(w, x0, step, dy=0):
                 for y in range(spring, top[x] + 1):           # jamb ring up the support
                     w.put(nb, y, z, p['accent_a'])
     return dict(x0=x0, n=n, spring=spring, top=top, cols=cols, pieces=pieces,
-                xa=xa, xb=xb, ylo=ylo, yhi=yhi, mid=mid, dy=dy)
+                xa=xa, xb=xb, ylo=ylo, yhi=yhi, mid=mid, dy=dy, version=version)
 
 
 def run_spans(info):
@@ -191,56 +198,51 @@ def run_spans(info):
 
 
 def cols_text(k):
-    """Run k's columns, both sides: '8–10', '6–7 / 11–12', '1 / 17'."""
-    (a, b), _ = COLUMNS[k]
+    """Run k's columns, both sides: '8–10', '6–7 / 11–12', '3 / 15'."""
+    if k < len(COLUMNS):
+        (a, b), _ = COLUMNS[k]
+    else:
+        a = b = WIDTH // 2 + 1 - sum(side_widths()[:k])
     if mirror(a) == b:
-        return f'{a}–{b}'
+        return f'{a}\u2013{b}'
     if a == b:
         return f'{a} / {mirror(a)}'
-    return f'{a}–{b} / {mirror(b)}–{mirror(a)}'
+    return f'{a}\u2013{b} / {mirror(b)}\u2013{mirror(a)}'
 
 
-def run_text(info, version):
-    """Run descriptions naming the columns, centre outward (right half)."""
-    pcs = info['pieces']
+def run_text(version):
+    """Run descriptions naming the columns, centre outward."""
     txt = []
-    for k, a, b in run_spans(info):
-        cont = '' if k < GIVEN else ' (continued)'
-        kinds = [pcs[i][0] for i in range(b, a - 1, -1)]    # the left side's order, outer first
-        piece = COLUMNS[k][1]
-        if k == len(COLUMNS) - 1:
-            txt.append(f'{cols_text(k)} stair at the jamb{cont}')
-        elif version == 'half':
-            extra = ', keystone above 9' if k == 0 else ', half a block lower'
-            txt.append(f'{cols_text(k)} {piece}{extra}{cont}')
-        elif k == 0:
-            txt.append(f'{cols_text(k)} slab, keystone above 9')
-        else:
-            parts = ' + '.join(kinds[::-1])
-            txt.append(f'{cols_text(k)}: {parts}, a whole block lower{cont}')
+    for k, (_, piece) in enumerate(COLUMNS):
+        extra = ', keystone above 9' if k == 0 else ''
+        txt.append(f'{cols_text(k)} {piece} (Derek){extra}')
+    for j, (_, text) in enumerate(STEEP[version]):
+        txt.append(f'{cols_text(len(COLUMNS) + j)} {text}')
     return txt
 
 
 def sheet(stacked=False):
-    """The reference (the study's slabs only) and the two run versions stacked, or
-    the two run versions side by side (iso)."""
+    """The reference (the study's slabs only) and the two steep endings stacked, or
+    the two steep endings side by side (iso)."""
     w, out = World(), {}
     height = max(S.ARCHES[WIDTH][1]) + S.JAMB_ROWS + 1 + S.ABOVE
     if stacked:
         out['ref'] = S.arch_piece(w, S.SIDE, WIDTH, 'slabs', 0)
         dy = -(height + ROW_GAP)
         for v in VERSIONS:
-            out[v] = runs_piece(w, S.SIDE, STEP[v], dy)
+            out[v] = runs_piece(w, S.SIDE, v, dy)
             dy -= height + ROW_GAP
     else:
         x0 = S.SIDE
         for v in VERSIONS:
-            out[v] = runs_piece(w, x0, STEP[v])
+            out[v] = runs_piece(w, x0, v)
             x0 += WIDTH + 2 * S.SIDE + GAP
     return w, out
 
 
 def _front_labels(out, z=0):
+    """Derek's runs labelled on the right (at their right-hand columns), the steep
+    ending on the left (at columns 1-3)."""
     labs = []
     ref = out['ref']
     labs.append(L('Reference: the study\'s slabs only (marked up)',
@@ -249,13 +251,15 @@ def _front_labels(out, z=0):
     labs.append(L('Deepslate slab at the jamb (Derek: "Stair")', (x + 0.5, ref['top'][x] - 0.25, z), 'right'))
     for v in VERSIONS:
         info = out[v]
-        labs.append(L(NAME[v],
-                      (info['xa'] + 0.5, (info['ylo'] + info['yhi']) / 2 + 0.5, z), 'left'))
-        for (k, a, b), text in zip(run_spans(info), run_text(info, v)):
-            i = b if k else a                # a run's outer column, lowest first down the list
+        labs.append(L(NAME[v], (info['xa'] + 0.5, info['yhi'] - 0.5, z), 'left'))   # above the steep labels
+        for (k, a, b), text in zip(run_spans(info), run_text(v)):
+            if k < len(COLUMNS):         # right side, a run's outer column
+                i, side = (a if k == 0 else b), 'right'
+            else:                         # left side, the steep column
+                i, side = info['n'] - 1 - a, 'left'
             x = info['x0'] + i
             bot = min(info['cols'][i][0])
-            labs.append(L(text, (x + 0.5, bot + info['dy'] - 0.25, z), 'right'))
+            labs.append(L(text, (x + 0.5, bot + info['dy'] - 0.25, z), side))
     return labs
 
 
@@ -264,34 +268,39 @@ def main():
     w, out = sheet(stacked=True)
     x0 = out['ref']['x0']
     render(w, ortho('front'), f'{OUT}/{P}_17.png', style=style, scale=SC_FRONT,
-           title='Arch runs: the 17-wide arch built from Derek\'s column runs',
+           title='Arch runs: Derek\'s column runs, steeper toward the jambs',
            note='Top to bottom: the study\'s slabs only (reference); Derek\'s runs (8\u201310 slab, '
-                '6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab; continued: 2\u20133 / 15\u201316 block, '
-                '1 / 17 a deepslate stair at the jamb), each run half a block lower; the same columns a whole '
-                'block lower each. Same crown and springing line; columns numbered 1\u201317 across the opening.',
+                '6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab, each half a block lower), then '
+                'A: 3 stair, 2 block, 1 jamb stair, about a block lower each; B: 3 slab, 2 block, '
+                '1 jamb stair, a block to a block and a half lower each. Same crown and springing line; '
+                'columns numbered 1\u201317 across the opening.',
            labels=_front_labels(out), ruler=True, grid=True,
            ruler_hfmt=lambda x: str(x - x0 + 1) if 0 <= x - x0 < WIDTH else '',
            ruler_hmap=lambda x: x - x0 + 1,
            ruler_htitle='column across the 17-wide opening', ruler_vfmt=lambda y: '', ruler_vtitle=' ')
     w, out = sheet()
     labs = []
-    for v, side in zip(VERSIONS, ('left', 'right')):
-        info = out[v]
-        c = info['x0'] + info['n'] // 2
-        labs.append(L(NAME[v], (c + 0.5, info['top'][c] - 0.5, S.DEPTH / 2), side))
-    h = out['half']
-    x = h['x0'] + 5
-    labs.append(L('Stone-brick blocks and slabs across the soffit (column 6)',
-                  (x + 0.5, h['top'][x], S.DEPTH / 2), 'left'))
-    x = h['x0']
-    labs.append(L('Column 1: stair at the jamb (deepslate on the faces)', (x + 0.5, h['top'][x] - 0.5, 0), 'left'))
-    wh = out['whole']
-    x = wh['x0'] + wh['n'] - 1 - 6
-    labs.append(L('Stair at the head of each run', (x + 0.5, wh['top'][x] - 0.5, S.DEPTH / 2), 'right'))
+    a = out['A']
+    labs.append(L(NAME['A'], (a['xa'] + 0.5, a['yhi'] + 0.5, 0), 'left'))    # top of the left list
+    b = out['B']
+    c = b['x0'] + b['n'] // 2
+    labs.append(L(NAME['B'], (c + 0.5, b['top'][c] - 0.5, S.DEPTH / 2), 'right'))
+    x = a['x0'] + 2
+    labs.append(L('A, column 3: stair, half a step down', (x + 0.5, a['top'][x] - 0.5, 0), 'left'))
+    x = a['x0']
+    labs.append(L('A, column 1: jamb stair (deepslate on the faces)', (x + 0.5, a['top'][x] - 0.5, 0), 'left'))
+    x = b['x0'] + 11
+    labs.append(L('Stone-brick blocks and slabs across the soffit (column 12)',
+                  (x + 0.5, b['top'][x], S.DEPTH / 2), 'right'))
+    x = b['x0'] + b['n'] - 2
+    labs.append(L('B, column 16: block, 1\u00bd blocks lower', (x + 0.5, b['top'][x] - 0.5, S.DEPTH / 2), 'right'))
+    x = b['x0'] + b['n'] - 1
+    labs.append(L('B, column 17: jamb stair on the springing line', (x + 0.5, b['top'][x] - 0.5, 0), 'right'))
     render(w, iso('front-left', yaw=S.ISO_YAW, pitch=S.ISO_PITCH), f'{OUT}/{P}_iso.png', style=style,
-           scale=SC_ISO, title='Arch runs: Derek\'s column runs from below, the soffits',
-           note='Left: Derek\'s runs (8\u201310 slab, 6\u20137 block, 4\u20135 slab, 2\u20133 block, 1 stair), half a '
-                'block lower each run. Right: the same columns a whole block lower each.',
+           scale=SC_ISO, title='Arch runs: the two steep endings from below, the soffits',
+           note='Both: Derek\'s runs 8\u201310 slab, 6\u20137 block, 4\u20135 slab. Left (A): 3 stair, '
+                '2 block, 1 jamb stair, about a block lower each. Right (B): 3 slab, 2 block, '
+                '1 jamb stair on the springing line, a block to a block and a half lower each.',
            labels=labs)
 
 

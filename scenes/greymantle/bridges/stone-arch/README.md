@@ -500,37 +500,33 @@ below, so the soffit shows. Tests:
 On the slabs-only 17-wide arch Derek first asked for "a 3 slab middle. Then 3
 blocks, then 2 slabs, etc.", then gave the columns exactly, counting 1 to 17
 across the opening (9 under the keystone): "8-10 is slab, 6-7 / 11-12 is block,
-4-5 / 13-14 is slab". The arch is built as level runs going outward from the
+4-5 / 13-14 is slab". Columns 4 to 14 are level runs going outward from the
 crown, mirrored about column 9, each run half a block lower than the one inside
-it, so slab and block runs alternate. He left out 1-3 and 15-17; they continue
-the alternation (an estimate): 2-3 and 15-16 block, and 1 and 17 the
-deepslate-brick jamb stair (upside-down, facing into the opening) from his
-earlier "Stair", its inner half half a block lower again. Columns 1 to 17
-(soffit underside, y; a stair as its two halves, left then right):
+it. On the version that carried that half-block alternation on out to the
+jambs he said: "The arch should get steeper after the pattern I stated." So
+columns 1-3 and 15-17 drop faster; two endings (estimates) side by side.
+Columns 1 to 17 (soffit underside, y; a stair as its two halves, left then
+right):
 
-| Version | 1 | 2-3 | 4-5 | 6-7 | 8-10 | 11-12 | 13-14 | 15-16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Derek's runs | stair 66/66.5 | blocks 67 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | blocks 67 | stair 66.5/66 |
+| Version | 1 | 2 | 3 | 4-5 | 6-7 | 8-10 | 11-12 | 13-14 | 15 | 16 | 17 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A: about a block per column | jamb stair 65/65.5 | block 66 | stair 67/67.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | stair 67.5/67 | block 66 | jamb stair 65.5/65 |
+| B: 1 to 1½ blocks per column | jamb stair 63/63.5 | block 65 | slab 66.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | slab 66.5 | block 65 | jamb stair 63.5/63 |
 
-The jamb stairs are deepslate brick on the faces, stone brick between them; the
-ring, slabs and blocks are polished diorite on the faces, the soffit between them
-stone brick. The crown (keystone row y=69 above column 9, the middle slabs under
-it) and the springing line (y=63) are the study's; the whole curve drops only 2.5
-blocks, so the opening is a wide, flat-topped arch: 3 open rows of straight jamb
-under the jamb stair, then rounded shoulders.
-
-For comparison the same columns a whole block lower each run: the run's first
-(inner) column is an upside-down stair, its inner half level with the run before,
-its outer half half a block lower; the run's other column is a top slab a whole
-block under the run before; the jamb column is the deepslate-brick stair, the head
-of one more run. Columns 1 to 9 (mirrored): stair 65/65.5, slab 65.5, stair
-66/66.5, slab 66.5, stair 67/67.5, slab 67.5, stair 68/68.5, slabs 68.5, 68.5: an
-even half block per column, a straight-sided arch that drops 3.5 blocks.
+A eases out of Derek's runs with an upside-down stair at 3 (its outer half half
+a step down), then a block a whole block lower at 2 and the jamb stair a further
+block lower at 1, with 2 rows of straight jamb under it. B is steeper still: a
+top slab a block under column 4 at 3, a block a block and a half lower at 2, and
+the jamb stair at 1 with its outer half on the springing line, so the sides run
+nearly straight down into the springer. The jamb stairs are deepslate brick on
+the faces, stone brick between them; the ring, slabs, blocks and stairs are
+polished diorite on the faces, the soffit between them stone brick. The crown
+(keystone row y=69 above column 9, the middle slabs under it) and the springing
+line (y=63) are the study's; the jambs run straight down from the jamb stair.
 
 `out/arch_runs_17.png`: front elevations stacked (the study's slabs only for
-reference, Derek's runs, the whole-block alternative) with the columns numbered
-1 to 17;
-`out/arch_runs_iso.png`: the two run versions from below. Tests:
+reference, then A, then B) with the columns numbered 1 to 17;
+`out/arch_runs_iso.png`: A and B from below. Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_runs.py`.
 
 ## Supports
