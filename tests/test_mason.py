@@ -1353,6 +1353,14 @@ class Step24TileRoof(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep24(unittest.TestCase):
+    def test_a_block_without_slabs_suggests_one_with_both(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'roof: gable, stone\n')
+        self.assertIn("Did you mean 'stone brick'", str(cm.exception))
+        self.assertEqual(compile_text(BOX + 'roof: gable, stone brick\n').roof.block, 'stone_brick_stairs')
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

@@ -278,9 +278,9 @@ def rear_labels(b):
 def section_labels(b):
     """Labels for the cut through the middle of the box, seen from the front."""
     x, pl = b.box, b.plinth
-    # Ground and floor go on the right: their leaders would cross the y
-    # ruler's numbers on the left.
-    out = [L('Ground: grass at y = -1', (b.site.width - 0.5, -0.8, 0), side='right'),
+    # The floor goes on the right, the ground on the left at its edge (on_edges
+    # keeps its leader between the y ruler's numbers): on one side, they crossed.
+    out = [L('Ground: grass at y = -1', (0.5, 0, 0), side='left'),
            L(f'Floor: {nice(x.floor)} at y = {x.base - 1}', ((x.x0 + x.x1 + 1) / 2, x.base - 0.5, 0),
              side='right'),
            L(f'Wall, cut: {x.height} tall from y = {x.base}', (x.x0 + 0.5, x.base + x.height / 2, 0),
@@ -303,8 +303,8 @@ def section_labels(b):
     if x.cellar:
         cf = x.cellar_floor
         out.append(L(line(b, 'cellar', f'floor at y = {cf}, {x.cellar} clear'),
-                     (x.x0 + 2.5, cf + 1.5, 0), side='left'))
-        out.append(L(f'Cellar wall: {nice(x.walls)}, below the ground', (x.x0 + 0.5, cf + 1.5, 0), side='left'))
+                     (x.x0 + 2.5, cf + 1, 0), side='left'))   # whole ys: in order, top to bottom
+        out.append(L(f'Cellar wall: {nice(x.walls)}, below the ground', (x.x0 + 0.5, cf + 2, 0), side='left'))
         lx, ly, lz = b.cellar_ladder[1]
         out.append(L(f'Ladder down, {len(b.cellar_ladder)} high (back right corner)',
                      (lx + 0.5, ly + 0.5, lz + 0.9), side='right'))

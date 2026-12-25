@@ -838,3 +838,15 @@ an error on the roof's line instead of a roof with stairs on the ridge.
 | `deepslate tiles`, not `deepslate tile stairs` | The block as it is named, like `oak`; the stairs and slabs follow. Both spellings work. |
 | calcite upstairs, in the new file only | Against oak logs, spruce planks are nearly the same brown; white calcite makes the timber frame read at a glance, as on greymantle's pale cottage. Step 21 to 23 keep spruce. |
 
+### Refinement after step 24
+
+Reread all twenty-six files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `roof: gable, stone`: "there are no slabs of 'stone'" | the same, then "Did you mean 'stone brick'?" | The message now names the nearest block the game has both stairs and slabs of, so a reader can fix the line without a list. |
+| `roof: gable, slate` (the word greymantle's notes use)? | not added | Blocks are written the way the game names them; one name per block keeps the list a reader must know short. |
+| calcite upstairs in steps 21 to 23 too? | not changed | Those files show the step they added; step 24 shows the paler wall. |
+| the cut views' "Ground" and "Floor" leaders crossed on a raised house with a cellar | the ground's label moved to the left, at the grass's top edge, and the cellar's two labels aim at whole blocks in order | Not a language change: the pictures read cleanly. |
+

@@ -297,7 +297,7 @@ def _stair_block(src, n, words):
     """A roof's or stairs' block: 'oak', 'oak stairs', 'oak slabs', 'stone
     bricks' -> a stairs block."""
     name = re.sub(r'_slabs?$', '_stairs', '_'.join(words.split()))
-    for guess in (name, name + '_stairs', name + '_planks', STAIRS_FOR.get(name)):
+    for guess in (name, name + '_stairs', name + '_planks'):
         if guess in PALETTE and PALETTE[guess].shape == 'stairs':
             return guess
         if guess in STAIRS_FOR:
@@ -512,7 +512,9 @@ def _roof(src, n, value):
         _err(src, n, f"only a flat roof has a parapet; a {kind} roof sheds its rain over the eaves")
     stairs = _stair_block(src, n, block or ROOF_BLOCK)
     if stairs.replace('_stairs', '_slab') not in PALETTE:     # every style needs both
-        _err(src, n, f"there are no slabs of '{block}': a roof is made of stairs and slabs")
+        both = [k[:-7] for k in PALETTE if k.endswith('_stairs') and k[:-7] + '_slab' in PALETTE]
+        _err(src, n, f"there are no slabs of '{block}': a roof is made of stairs and slabs."
+                     f"{_hint(stairs[:-7], both).replace('_', ' ')}")
     return Roof(kind, stairs, parapet=parapet)
 
 
