@@ -148,6 +148,33 @@ class TestAnchorsAndPrimitives(unittest.TestCase):
         self.assertEqual(r.world.get(3, 2, 6).name, 'lantern')      # back = +z, inset 1
         self.assertEqual(r.world.get(4, 0, 5).name, 'torch')        # centre rounds down
 
+    def test_lantern_post_post_and_light(self):
+        r = build('''\
+        place: lantern post, x 1, z 1
+        place: lantern post, post spruce_fence, x 3, z 1
+        place: lantern post, post spruce_fence, light soul_lantern, height 3, x 5, z 1
+        room yard: x 7..7, z 1..1
+        plan yard level 0:
+          legend:
+            +: lantern post, post spruce_fence
+          grid:
+            +
+        ''').world
+        self.assertEqual([r.get(1, y, 1).name for y in range(3)],
+                         ['oak_fence', 'oak_fence', 'lantern'])   # defaults: fence, lantern
+        self.assertEqual([r.get(3, y, 1).name for y in range(3)],
+                         ['spruce_fence', 'spruce_fence', 'lantern'])
+        self.assertEqual([r.get(5, y, 1).name for y in range(4)],
+                         ['spruce_fence'] * 3 + ['soul_lantern'])
+        self.assertEqual(r.get(7, 2, 1).name, 'lantern')             # plan legend
+        self.assertEqual(r.get(7, 0, 1).name, 'spruce_fence')
+
+    def test_lantern_post_rejects_stray_words(self):
+        with self.assertRaises(MasonError):
+            build('place: lantern post, lit true, x 1, z 1\n')
+        with self.assertRaises(MasonError):
+            build('place: torch, post spruce_fence, x 1, z 1\n')
+
     def test_front_plus_z_turns_left_and_right(self):
         r = build('''\
         room hut: x 2..7, z 3..7

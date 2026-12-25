@@ -479,7 +479,7 @@ but are not one block:
 |---|---|
 | `leave` | nothing: the cell keeps whatever is there. `.` in a plan means `leave` unless the legend says otherwise |
 | `air` | removes the block in the cell (with `height N`, a column of them) |
-| `lantern post` | a fence post (role `fence`) 2 high with a lantern (role `lantern`) on top; `height N` sets the post's height |
+| `lantern post` | a fence post (role `fence`) 2 high with a lantern (role `lantern`) on top; `height N` sets the post's height, `post <block or role>` the post block and `light <block or role>` the block on top, e.g. `lantern post, post spruce_fence, light soul_lantern`. It takes no block properties |
 
 One more word works like them in options: `none`, for an option a style
 supplies by default (`footing none`, `plate none`).
