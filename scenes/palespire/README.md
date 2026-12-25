@@ -12,18 +12,29 @@ spire on every corner turret, a smaller central storey with turrets and
 spires in its corners and the tallest spire in the middle.
 
 It is a separate style from greymantle: its own palette (`roles.py`), its own
-builder (`castle/castle.py`) and its own pages. "Palespire" is a working name.
+builders and its own pages; it imports no greymantle code. "Palespire" is a
+working name.
 
-On `main` the style holds two modules, both from the same builder:
+On `main` the style holds three modules:
 
 - **Twin-tower castle** (`castle/`): the two towers and the curtain wall.
-- **Tower**: one tower on its own, to reuse in other layouts.
+- **Tower**: one tower on its own, to reuse in other layouts (same builder).
+- **Store** (`store/`): a two-storey shop hall with a slender stair tower at
+  its front-left corner, selling netherite upgrades, netherrack, cobblestone
+  and dirt, and copper, with two bays kept for later goods. See
+  `store/README.md`.
+
+The shape helpers every module shares (round cone spires, stepped pointed
+openings, rectangle rings, the seeded weathering) live in `palespire_kit.py`;
+the castle and the store both build from it.
 
 Render and export with
 
 ```
 python -m blockrender scenes/palespire/castle/castle_renders.py
 python -m blockrender scenes/palespire/castle/castle_export.py
+python -m blockrender scenes/palespire/store/store_renders.py
+python -m blockrender scenes/palespire/store/store_export.py
 ```
 
 ## What makes it Palespire
@@ -90,6 +101,7 @@ the picture.
 | `window_lit` | yellow stained glass | belfry and turret slits (light them from inside in game) |
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
+| store roles | see `roles.py` | the store's fittings and goods: `shop_floor` (smooth stone), `counter` (spruce stairs), `counter_end` (chiseled stone bricks), `partition` (stone brick wall), `bulk_bin` (barrel), `smithing`, `netherite`, `debris`, `netherrack`, `cobble`, `dirt`, `copper_0`..`copper_3` (the four oxidation stages), `copper_rod` (lightning rod), `display_frame`, `ledger`, `till`, `lantern`, `candle`, `sign`, `beam`, `hoist_chain`, `hatch`, `loading_gate`, `tower_stair`, `step`, `threshold` (all ESTIMATE: design choices) |
 
 Weathering (seeded), low down only, as in the picture: mossy stone bricks
 replace 6 % of the stone up to y 5, and 25 % mossy and 10 % cracked stone

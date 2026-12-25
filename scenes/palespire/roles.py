@@ -36,6 +36,36 @@ PALETTES = {
         'ladder': 'ladder',
         'growth': 'oak_leaves',                    # leafy growth at the foot of the walls
         'ground': 'grass_block',
+        # ---- the store (store/store.py): shop fittings and goods (ESTIMATE: design choices)
+        'shop_floor': 'smooth_stone',              # the shop's pale stone floor
+        'threshold': 'stone_bricks',               # the step and threshold under the entrance
+        'step': 'stone_brick_stairs',              # the step up to the entrance
+        'tower_stair': 'stone_brick_stairs',       # the spiral stair in the corner tower
+        'counter': 'spruce_stairs',                # upside-down: the counter tops along the aisle
+        'counter_end': 'chiseled_stone_bricks',    # the counter's stone ends between the bays
+        'partition': 'stone_brick_wall',           # the low walls between the goods bays
+        'ledger': 'lectern',                       # the shopkeeper's ledger
+        'till': 'chest',                           # the shopkeeper's till and the stockroom chests
+        'bulk_bin': 'barrel',                      # bulk goods: netherrack, cobblestone, dirt
+        'display_frame': 'item_frame',             # goods shown on the walls (placed by hand in game)
+        'smithing': 'smithing_table',              # netherite upgrades: the smithing tables
+        'netherite': 'netherite_block',            # netherite upgrades: the display block
+        'debris': 'ancient_debris',                # netherite upgrades: the ore display
+        'netherrack': 'netherrack',                # netherrack: display blocks
+        'cobble': 'cobblestone',                   # cobblestone and dirt: display blocks
+        'dirt': 'dirt',
+        'copper_0': 'copper_block',                # copper: the four oxidation stages on display
+        'copper_1': 'exposed_copper',
+        'copper_2': 'weathered_copper',
+        'copper_3': 'oxidized_copper',
+        'copper_rod': 'lightning_rod',             # copper: lightning rods on the display
+        'lantern': 'lantern',                      # subtle light, hung from the ceiling
+        'candle': 'candle',                        # on the counters
+        'sign': 'spruce_hanging_sign',             # the shop sign at the entrance
+        'beam': 'spruce_log',                      # the hoist beam and the stockroom tie beams
+        'hoist_chain': 'chain',                    # the hoist's chain
+        'hatch': 'spruce_trapdoor',                # the goods hatch in the stockroom floor
+        'loading_gate': 'spruce_fence_gate',       # the rail across the loading door
     },
 }
 
