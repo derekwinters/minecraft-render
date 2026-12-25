@@ -2,7 +2,7 @@
 
 `walls: stone bricks` is the block of the walls (stone bricks if left
 out). On the same line, a block marked `at the foot` is the bottom row of
-the ground storey's walls (a base course), a block marked `upstairs` is
+the ground storey's walls (a base course; `no foot` keeps a theme's off), a block marked `upstairs` is
 the walls of every storey above the ground one, and `weathered` mixes
 cracked and mossy blocks into the walls round the house's edge
 (`not weathered` keeps a theme's weathering off). `corners: oak logs` is a post of that block at each corner; `floor: oak
@@ -33,16 +33,17 @@ def read_walls(src, n, value):
     weathered: True, False for 'not weathered', None when not said)."""
     weathered, value = _flag(src, n, value, WEATHERED)
     _no_stray_not(src, n, value, ['weathered'])
-    marks = {'foot': r'(.+) at the (?:foot|bottom|base)', 'upstairs': r'upstairs (.+)|(.+) upstairs',
-             'walls': r'(.+)'}
+    marks = {'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
+             'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
     for p in _phrases(value):
         kind, m = next((k, m) for k, pat in marks.items() if (m := re.fullmatch(pat, p)))
         if kind in got:
             _err(src, n, f"'{p}' is extra: write it like "
                          f"'walls: stone bricks, cobblestone at the foot, spruce upstairs'")
-        got[kind] = m[1] or m[2]
-    return (*(_block(src, n, got.get(k)) for k in ('walls', 'foot', 'upstairs')), weathered)
+        got[kind] = '' if p.startswith('no ') else m[1] or m[2]
+    foot = '' if got.get('foot') == '' else _block(src, n, got.get('foot'))   # 'no foot': '', over a theme's
+    return _block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered
 
 
 read_corners = _block    # 'oak logs' -> 'oak_log'
@@ -72,7 +73,7 @@ def dress_box(box, got, theme, fail):
     in the file need an upstairs, and walls the file calls weathered a block
     with cracked or mossy kinds (the theme's weathering takes where it can)."""
     said = got.get('walls', (None, None, None, None))
-    box.walls, box.foot, box.upstairs = (s or t or '' for s, t in zip(said, theme['walls']))
+    box.walls, box.foot, box.upstairs = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, themed = got.get('floor', (None, None)), theme.get('floor', (None, None))
     box.floor = floor[0] or themed[0] or box.walls      # part by part, as the walls

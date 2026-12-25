@@ -65,7 +65,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
-| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. |
+| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
@@ -480,7 +480,8 @@ chimney: deepslate bricks
 - **A block in the house's file wins, part by part.** `roof: hip` is a
   hip roof of the theme's deepslate tiles; `roof: hip, oak` is oak. The
   walls line goes part by part too: `walls: andesite` keeps the theme's
-  cobblestone foot (write `andesite at the foot` to change it).
+  cobblestone foot (write `andesite at the foot` to change it, or `no
+  foot` for none).
 - **A theme gives blocks, never parts.** Its `roof:` line says what a
   roof is made of; the house gets a roof only from a `roof:` line of its
   own. The walls, corners and floor are always there, so the theme's
@@ -545,7 +546,7 @@ width porch 2 deep with a lean-to roof, front and back doors, windows on
 every wall, a brick chimney at the back right, stairs inside and a
 cellar. It is in the greymantle theme and names its own blocks where the
 spruce cottage differs (and turns off the theme's weathering and steep
-roof with `not`). `python -m blockrender
+roof with `not`, and its foot with `no foot`). `python -m blockrender
 scenes/greymantle/farmhouse_ranch/cottage_mason.py` renders it, with
 `out/cottage_mason_compare.png` beside the Python cottage.
 
@@ -556,7 +557,6 @@ wording it could take:
 |---|---|
 | A half storey: a short knee wall upstairs (2 rows) under the roof, so the ground storey keeps 4 rows | `box: 8 wide, 6 deep, 4 tall, 2 tall upstairs` |
 | Dormers: two small gabled windows standing out of the front slope | `dormers: 2 at the front` |
-| Walls with no foot under a theme that has one (the file says `spruce at the foot` to hide greymantle's cobblestone) | `walls: spruce, no foot` |
 | A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` |
 | A door off the middle of its wall (the cottage's is one block right) | `door: front, 1 right of the middle` |
 | A different number of windows on each wall (2 front, 3 back, 2 a side on both floors) | `windows: 2 at the front, 3 at the back, 2 on each side` |
@@ -1815,4 +1815,18 @@ Python cottage beside it).
 | a test pins the form to the Python cottage's numbers | `tests/test_mason_cottage.py` reads `exterior_studies.D1_*`, so the two cannot drift apart unseen. |
 
 Every other file builds the same blocks.
+
+### Refinement after greymantle 1
+
+Reread `cottage.mason` as a reader on a phone would. One line read
+wrong: `walls: spruce, spruce at the foot, not weathered` says a foot
+the cottage doesn't have, only to hide the theme's cobblestone one.
+
+| Before | After | Why |
+|---|---|---|
+| `walls: spruce, spruce at the foot` (to have no foot under greymantle) | `walls: spruce, no foot` | Says what is meant; a foot the file names `no` beats the theme's, as any block the file names does. `no base course` is the same. |
+
+The cottage's four corner posts now run down to the plinth (the band of
+spruce "foot" had covered their lowest block), as the Python cottage's
+posts do; no other file changes.
 

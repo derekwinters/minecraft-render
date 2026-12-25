@@ -47,5 +47,29 @@ class MasonCottage(unittest.TestCase):
         self.assertEqual((b.box.walls, b.door.block, b.windows.block), ('spruce_planks', 'dark_oak_door', 'glass_pane'))
 
 
+
+class RefinementAfterGreymantle1(unittest.TestCase):
+    def test_no_foot_over_the_themes(self):
+        from blockrender.mason import compile_text
+        box = 'box: 7 wide, 5 deep, 4 tall\n'
+        b = compile_text('theme: greymantle\n' + box + 'walls: spruce, no foot\n')
+        self.assertEqual((b.box.walls, b.box.foot), ('spruce_planks', ''))
+        self.assertEqual(b.themed['walls'], 'weathered')    # the theme's foot is not given
+        self.assertEqual(b.world.get(b.box.x0 + 1, 0, b.box.z0).name, 'spruce_planks')
+        self.assertEqual(compile_text('theme: greymantle\n' + box + 'walls: spruce\n').box.foot, 'cobblestone')
+
+    def test_the_cottage_says_no_foot(self):
+        b = compile_file(os.path.join(KIT, 'cottage.mason'))
+        self.assertIn('no foot', b.said['walls'])
+        x = b.box
+        self.assertEqual(b.world.get(x.x0, x.base, x.z0).name, 'stripped_spruce_log')   # posts down to the plinth
+
+    def test_no_foot_and_a_foot(self):
+        from blockrender.mason import MasonError, compile_text
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 5 deep, 4 tall\nwalls: spruce, no foot, oak at the foot\n', 'house.mason')
+        self.assertIn("house.mason:2: 'oak at the foot' is extra", str(cm.exception))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -178,7 +178,7 @@ def given_by_theme(got, theme, looks, name, fail):
     if floor:
         themed['floor'] = ', '.join(floor)
     walls = [mark.format(t.replace('_', ' ')) for s, t, mark in
-             zip(got.get('walls', (None,) * 3), theme['walls'], ('{}', '{} at the foot', '{} upstairs')) if t and not s]
+             zip(got.get('walls', (None,) * 3), theme['walls'], ('{}', '{} at the foot', '{} upstairs')) if t and s is None]
     if 'weathered' in theme and got.get('walls', (None,) * 4)[3] is None:   # the file says nothing of it
         walls.append(looks['weathered'][1])
     if walls:

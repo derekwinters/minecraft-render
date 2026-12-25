@@ -12,7 +12,7 @@ storeys: 2                          # the Python one is 1.5 (a knee wall upstair
 stairs: spruce                      # cottage_kit: a straight stair to the bedrooms
 raised: 1 block on mud bricks       # D1 plinth: mud bricks, main floor one step up
 cellar: 4 tall                      # cottage_kit B: 4 clear rows (the vault is under the whole plot)
-walls: spruce, spruce at the foot, not weathered   # spruce boards, no base course
+walls: spruce, no foot, not weathered   # spruce boards, no base course
 corners: stripped spruce logs       # D1 trim: corner posts
 floor: oak                          # cottage_kit: oak floors
 doors: front and back               # D1_DOOR_X and D1_BACK_DOOR_X
