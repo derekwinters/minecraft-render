@@ -787,6 +787,60 @@ wording it could take:
 | The yard: a path to the steps, a picket fence, flower beds and bushes | `yard: path to the front, picket fence, flowers` |
 | The rooms: kitchen, table, beds, storage chests | later: a `room:` word, one line per room |
 
+## Toward greymantle: the tavern
+
+The second greymantle module written in Mason is the tavern,
+`scenes/greymantle/tavern/tavern.mason`, beside the Python tavern
+(`tavern_kit.py`, unchanged):
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 3 from left, 5 from front
+box: 10 wide, 8 deep, 5 tall
+storeys: 2
+cellar: 4 tall
+walls: calcite upstairs
+corners: stone bricks, dark oak logs upstairs
+floor: spruce
+jetty: 1 block at the front
+door: front
+windows: 2 tall, 2 wide, 2 at the front, 1 at the back, 1 on each side, 3 at the front upstairs
+stairs: yes
+roof: gable, not steep
+chimney: left, stone bricks, with a hearth
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Mason's y = 0 is the Python tavern's walking level, Y 93.
+`python -m blockrender scenes/greymantle/tavern/tavern_mason.py`
+renders it, with `out/tavern_mason_compare.png` beside the Python
+tavern.
+
+What matches: the 10 x 8 stone storey at x 3..12, z 5..12 on its 16 x
+16 plot; the theme's weathered stone bricks on a cobblestone foot, 5
+rows; the calcite storey jettied one block out to z 4 on a dark oak
+beam at Y 98, with dark oak posts at its corners (step 51) up to the
+plate at Y 103; the 45 degree deepslate tile gable along x, ridge at
+Y 108, eaves and verges one block out; the dark oak door at x 7; the
+front windows, 2 tall, in pairs at x 4-5 and 10-11 below and 4-5, 7-8
+and 10-11 above; spruce floors; a stone brick chimney on the west
+gable at x 2 with a fire in the wall, its top at the Python
+campfire's row (Y 110); the cellar's floor at Y 87, 4 clear rows.
+
+What the Python tavern has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The timber frame upstairs: dark oak posts at x 3, 6, 9, 12 and z 4, 9, 12, not just the corners | `walls: ..., dark oak posts every 3 upstairs` (as board-and-batten, #164) |
+| The polished diorite band in the stone storey's top row (Y 97) | `walls: ..., polished diorite band at the top` (#165) |
+| A chimney 3 wide (z 8..10), the hearth at z 9 (Mason's 1-wide stack and fire are at z 8, its side-wall middle) | `chimney: left, stone bricks, 3 wide, with a hearth` |
+| Windows placed each on its own, and single windows beside pairs (the sides' z 6 and z 10, the back's x 9-10) | `windows: ..., 1 wide on each side` |
+| The scissor stair: the cellar flight under the up flight, in one strip; Mason's cellar has a ladder | `cellar: 4 tall, stairs down` (#170) |
+| Corbels under the jetty, the gables' centre post, a cap on the chimney | `jetty: ..., on corbels`; `chimney: ..., capped` (#169) |
+| The lane, the lawn, the path, the lantern posts and the hanging sign | `yard: ...` (#171) |
+| The taproom, bar, cellar racks and guest rooms | later: a `room:` word (#172) |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -2638,3 +2692,25 @@ file needed a change; every file still compiles to exactly the same blocks.
 | `corners: oak logs upstairs only` (or `stone bricks downstairs`): "there is no block called ..." | "the block with no mark is the ground storey's posts, so say both, like 'corners: stone bricks, oak logs upstairs'" | Under a theme, leaving the ground storey's block out keeps the theme's posts, not "none". |
 | a `corner posts:` (or `quoins:`) line: "unknown word" | "the posts at the corners go on the corners line, like ..." | As `beam:` points to the corners line. |
 | a `beam:` line: "set it with 'corners: oak logs'" | adds "or for the posts upstairs only, 'corners: stone bricks, oak logs upstairs'" | The beam is the posts upstairs' block now. |
+
+### Greymantle 6: the tavern
+
+The tavern is the second greymantle module in Mason,
+`scenes/greymantle/tavern/tavern.mason` (see [Toward greymantle: the
+tavern](#toward-greymantle-the-tavern)), picked from the [greymantle
+inventory](mason-greymantle-inventory.md) as the module closest to
+"yes". Every part of its form had a word but one: its stone storey's
+corners are stone and its timber storey's dark oak, which step 51 added
+(`corners: stone bricks, dark oak logs upstairs`).
+
+| Choice | Why |
+|---|---|
+| `box: ..., 5 tall` with `storeys: 2`, not `4 tall upstairs` | The Python upper storey is 4 rows and a plate, 5 in all, with the eaves on the plate: two storeys of 5 put the walls' top and the ridge where the Python's are. `4 tall upstairs` would make a half storey and drop the roof a row. |
+| `roof: gable, not steep` | The Python roof climbs one for one (45 degrees), though the style's slate roofs are steep. |
+| `chimney: left, stone bricks` | The Python stack is the walls' stone, not the theme's deepslate bricks. |
+| `stairs: yes` | The theme's spruce, one straight flight along the back wall, as the Python up flight. |
+
+`tests/test_mason_tavern.py` checks the footprint, the jetty, every
+height, the roof, the corners and beam, the door, the chimney and the
+front windows against `tavern_kit.py`'s constants. Blocks that changed
+on purpose: none in any other file.

@@ -17,7 +17,7 @@ numbers are the open GitHub issues for a gap.
 | Module | Its form | Mason? | Missing |
 |---|---|---|---|
 | Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`) | decor: battens #164, girt #165, shutters #167, sills #168, cap #169, whole-plot cellar #170 |
-| Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (#136) | corner posts upstairs only, band #165, timber frame #164, 3-wide chimney |
+| Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | band #165, timber frame #164, 3-wide chimney |
 | Armory | one-storey stone hall, gable along x, double door, forge chimney | yes | forge hood (wide chimney), buttresses (textured variant) |
 | Lava house | two-storey hall, hipped roof, heat-vent stack | nearly | wide stack; viewing holes in the floor |
 | Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | nearly | chimney inside a wall's middle; wide chimney |
@@ -79,7 +79,11 @@ wall's middle (kitchen), ground that isn't flat (cliff dock), sails
 
 **The tavern**: every part of its form has a word (`jetty:`, walls
 upstairs, `cellar:`, a chimney `with a hearth`, `stairs:`), it has its
-own issue (#136), and all its sizes are constants in one kit.
+own issue (#136), and all its sizes are constants in one kit. Its one
+missing word, corner posts upstairs only (its stone storey's corners are
+stone, its timber storey's dark oak), is now Mason's step 51. It is
+written in `scenes/greymantle/tavern/tavern.mason`; what still differs
+is in [Toward greymantle: the tavern](mason.md#toward-greymantle-the-tavern).
 
 After it, the **armory** (also yes) and then the **lava house** and
 **kitchen house**, which need only a wide chimney.
