@@ -3,8 +3,10 @@ side, on straights at any heading; every row is flush (no curb, no height change
 the path, half steps right across it); there are no fences or railings (the only wall
 blocks are the lone post shafts); light posts stand only on edge rows, on world lines
 ending in 0 (USER), a pair across the path as on the bridge, and never on the walk; every
-stage lays the same cells; junctions keep each walk open; the landing takes the 4-wide
-stairs (USER) onto walk; the finished walk is the randomised chevron Derek picked (no
+stage lays the same cells (1 dirt + torches on the future post spots, 2 cobblestone with
+no 3 of one block in a row + the final posts, 3 the chevron; order B swaps the torches for
+posts on the dirt), and no stage has a fence; junctions keep each walk open; the landing
+takes the 4-wide stairs (USER) onto walk; the finished walk is the randomised chevron Derek picked (no
 straight lines: never 3 of one block or 4 of one look in a row, with the chevron bias
 still there), its edge rows the bridge's stone bricks with chiseled inlays on the 5s; its
 post is the bridge's lantern post; the path lines up row for row with Derek's final
@@ -116,11 +118,14 @@ class Flush(unittest.TestCase):
                 self.assertIsNone(above, (x, z))
 
     def test_no_fences_or_railings(self):
-        """No fence anywhere on the path; the only wall blocks are the post shafts (two
-        blocks, walking level + 1 and + 2, on a post cell, under the lantern), and no two posts
-        touch, so no wall block can join another into a railing (the bridge's wall rail
-        and block posts are its railing and stay on the bridge)."""
-        w, lay, info = built('finished')
+        """No fence anywhere on the path, in any stage; the only wall blocks are the post
+        shafts (two blocks, walking level + 1 and + 2, on a post cell, under the lantern),
+        and no two posts touch, so no wall block can join another into a railing (the
+        bridge's wall rail and block posts are its railing and stay on the bridge)."""
+        for stage in K.STAGES:
+            self._no_fences(*built(stage))
+
+    def _no_fences(self, w, lay, info):
         for (x, z) in info['cells']:
             h = S.height(x, z)
             for y in range(h - 1, h + K.POST_H + 1):
@@ -216,18 +221,66 @@ class Posts(unittest.TestCase):
         for c in [(tx - 2, tz + 2), (tx + 2, tz + 2), (tx, tz - 2)]:
             self.assertIn(c, posts)
 
-    def test_no_posts_before_finished(self):
-        for stage in ('dirt', 'paved'):
-            self.assertFalse(built(stage)[2]['posts'])
+    def test_lights_per_stage(self):
+        """Stage 1 is lit by torches only, each on a cobblestone on a future post spot;
+        stages 2 and 3 have the same lantern posts and no torches."""
+        posts = built('finished')[2]['posts']
+        w, lay, info = built('dirt')
+        self.assertFalse(info['posts'])
+        self.assertEqual(info['torches'], posts)
+        for (x, z) in info['torches']:
+            h = S.height(x, z)
+            self.assertEqual(w.get(x, h, z).name, K.TORCH_BASE)
+            self.assertEqual(w.get(x, h + 1, z).name, K.TORCH)
+            self.assertIsNone(w.get(x, h + 2, z))
+        for stage in ('paved', 'finished'):
+            w, lay, info = built(stage)
+            self.assertFalse(info['torches'])
+            self.assertEqual(info['posts'], posts)
+            self.assertFalse(any(b.name == K.TORCH for _, b in w.items()), stage)
+        self.assertFalse(any(b.name == K.TORCH for _, b in built('dirt_posts')[0].items()))
+
+    def test_posts_identical_in_stages_2_and_3(self):
+        """The lantern posts go up in stage 2 exactly as they stand in stage 3."""
+        w2, w3 = built('paved')[0], built('finished')[0]
+        for (x, z) in built('finished')[2]['posts']:
+            h = S.height(x, z)
+            for i in range(K.POST_H + 1):
+                a, b = w2.get(x, h + i, z), w3.get(x, h + i, z)
+                self.assertEqual((family(a.name), a.props), (family(b.name), b.props), (x, z, i))
 
 
 class Stages(unittest.TestCase):
     def test_same_cells_every_stage(self):
         ref = built('finished')[2]
-        for stage in ('dirt', 'paved'):
+        for stage in ('dirt', 'paved', 'dirt_posts'):
             info = built(stage)[2]
             self.assertEqual(info['cells'], ref['cells'])
             self.assertEqual(info['edge'], ref['edge'])
+
+    def test_stage_materials(self):
+        """Stage 1: a dirt track (dirt path walk with some coarse dirt and gravel,
+        coarse-dirt edge rows); stage 2: the cobblestone mix, never 3 of one block in a row,
+        and the stone-brick edge rows; no inlays or chiseled centres before stage 3."""
+        info = built('dirt')[2]
+        self.assertEqual({info['surface'][c] for c in info['walk']}, {n for n, _ in K.DIRT_WALK})
+        self.assertEqual({info['surface'][c] for c in info['edge']}, {n for n, _ in K.DIRT_EDGE})
+        info = built('paved')[2]
+        self.assertEqual({info['surface'][c] for c in info['walk']},
+                         {n for n, _ in K.COBBLE_WALK})
+        self.assertEqual(K.runs(info['surface'], info['walk'], K.COBBLE_RULES), [])
+        self.assertEqual({info['surface'][c] for c in info['edge']}, {'stone_bricks'})
+        self.assertFalse(info['inlays'])
+
+    def test_orders(self):
+        """Order A (one go) is the default; B differs only in its middle step, the dirt
+        track of stage 1 with the posts in place of the torches."""
+        self.assertEqual(K.ORDER, 'A')
+        self.assertEqual(K.ORDERS['A']['stages'], ('dirt', 'paved', 'finished'))
+        self.assertEqual(K.ORDERS['B']['stages'], ('dirt', 'dirt_posts', 'finished'))
+        a, b = built('dirt')[2], built('dirt_posts')[2]
+        self.assertEqual(a['surface'], b['surface'])
+        self.assertEqual(b['posts'], a['torches'])
 
     def test_same_cells_every_edge_option(self):
         ref = S.layout().cells()
@@ -445,7 +498,7 @@ class Walk(unittest.TestCase):
 class Export(unittest.TestCase):
     def test_every_block_exports(self):
         from blockrender.states import Mapper
-        for stage in S.STAGE_NAMES:
+        for stage in K.STAGES:
             w = built(stage)[0]
             m = Mapper(w)
             for pos, b in w.items():
