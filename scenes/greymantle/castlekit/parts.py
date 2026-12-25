@@ -490,7 +490,9 @@ def landing_stair_path(cycle, start, floors):
     `start`, walking at floors[0], up to the first turn cell at floors[-1].
     Turn cells (stair_turns) are level with the cell before them, every
     other cell rises 1 and is a tread, so one lap climbs len(cycle) - turns
-    rows: that must be the storey (floors equally spaced). The last rise of
+    rows: that must be the storey (floors equally spaced), or a whole number
+    of storeys (a loop that winds round the room over several floors, every
+    floor reached on a straight cell followed by a turn). The last rise of
     each flight onto a floor is a tread too, its block in the floor's top
     slab row, flush with the floor; the turn cells after it are the floor
     landing. kind: 'land<k>' for a cell walked flat at floor k's level (the
@@ -499,7 +501,8 @@ def landing_stair_path(cycle, start, floors):
     n = len(cycle)
     turns = stair_turns(cycle)
     lap = n - len(turns)
-    assert all(b - a == lap for a, b in zip(floors, floors[1:])), (lap, floors)
+    gaps = {b - a for a, b in zip(floors, floors[1:])}
+    assert len(gaps) == 1 and lap % gaps.pop() == 0, (lap, floors)
     assert start % n not in turns, 'start on a straight cell (the floor arrival)'
     level = {F: k for k, F in enumerate(floors)}
     i, s = start, floors[0]
