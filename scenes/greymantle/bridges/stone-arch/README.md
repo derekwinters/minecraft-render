@@ -507,29 +507,29 @@ jambs he said: "The arch should get steeper after the pattern I stated." On two
 steeper endings (column 3 a stair or a slab, 2 a block) he then said: "2,3 and
 15,16 should be a stair." So columns 2, 3, 15 and 16 are each an upside-down
 stair, its low half outward (facing down the slope), and 1 and 17 stay the
-deepslate-brick jamb stair. Column 3's inner half is level with column 4's slabs;
-the drops below it are estimates, two side by side. Columns 1 to 17 (soffit
+deepslate-brick jamb stair. Of the two drop sequences shown next (gentle, half a
+block per half column; steep, 2 blocks per column) he took the steep one and said:
+"Move 2 and 16 up one block". That is Derek's arch. Columns 1 to 17 (soffit
 underside, y; a stair as its two halves, left then right):
 
 | Version | 1 | 2 | 3 | 4-5 | 6-7 | 8-10 | 11-12 | 13-14 | 15 | 16 | 17 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Stairs at 2-3, gentle | jamb stair 65/65.5 | stair 66/66.5 | stair 67/67.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | stair 67.5/67 | stair 66.5/66 | jamb stair 65.5/65 |
-| Stairs at 2-3, steep | jamb stair 63/63.5 | stair 65/65.5 | stair 67/67.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | stair 67.5/67 | stair 65.5/65 | jamb stair 63.5/63 |
+| Derek's arch | jamb stair 63/63.5 | stair 66/66.5 | stair 67/67.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | stair 67.5/67 | stair 66.5/66 | jamb stair 63.5/63 |
 
-Gentle drops every half column half a block from column 3 out to the jamb stair,
-a smooth even slope with 2 rows of straight jamb under it. Steep drops 2 blocks
-per column (a half step inside each stair, a block and a half between them), so
-the jamb stair's outer half sits on the springing line and the sides run nearly
-straight down into the springer. The jamb stairs are deepslate brick on the
-faces, stone brick between them; the ring, slabs, blocks and stairs are polished
-diorite on the faces, the soffit between them stone-brick slabs, blocks and
-stairs. The crown (keystone row y=69 above column 9, the middle slabs under it)
-and the springing line (y=63) are the study's; the jambs run straight down from
-the jamb stair.
+Column 3's inner half is level with column 4's slabs and column 2 is a block
+below 3, a smooth curve; the jamb stair's outer half sits on the springing line,
+so between 2 and 1 the soffit drops 2.5 blocks (66 to 63.5) and the sides run
+nearly straight down into the springer. That drop is a tall riser on column 1,
+solid wall faced with the diorite ring, so nothing is open. The jamb stairs are
+deepslate brick on the faces, stone brick between them; the ring, slabs, blocks
+and stairs are polished diorite on the faces, the soffit between them stone-brick
+slabs, blocks and stairs. The crown (keystone row y=69 above column 9, the middle
+slabs under it) and the springing line (y=63) are the study's; the jambs run
+straight down from the jamb stair.
 
 `out/arch_runs_17.png`: front elevations stacked (the study's slabs only for
-reference, then gentle, then steep) with the columns numbered 1 to 17;
-`out/arch_runs_iso.png`: gentle and steep from below. Tests:
+reference, then Derek's arch) with the columns numbered 1 to 17;
+`out/arch_runs_iso.png`: Derek's arch from below. Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_runs.py`.
 
 ## Supports
