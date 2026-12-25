@@ -57,7 +57,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back` (the middle of the back wall) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front, back, oak` makes two. Left out, the place is `front`. |
-| `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. |
+| `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more and a `patio:`. Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs (or, for `flat`, slabs) for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
@@ -123,6 +123,19 @@ block under it), and dug into the ground for a sunk box. The door opens
 onto it. The front step moves from the wall to the patio's front edge,
 in the middle: a raised box's steps go down to the grass, a sunk box's
 go up to it.
+
+### How a patio roof is built
+
+`roofed` puts a lean-to over the whole patio, of the patio's wood
+(oak stairs and slabs for an oak patio): rows across the patio, a stair
+then a slab in turn, climbing one block for every two towards the house,
+like a shed roof turned to face the front. Its top row sits against the
+front wall: on a one-storey house it is the main roof's front eave row,
+so the two roofs meet; on a taller house it is just under the upper
+windows. Its front edge stands on a fence post of the same wood at each
+outer corner, from the deck up. If the edge would come less than 2
+blocks above the deck (a patio too deep for the house), Mason says so.
+A roofed patio can't have a balcony over it.
 
 ### How a balcony is built
 
@@ -563,3 +576,24 @@ parapet; on another style Mason says "only a flat roof has a parapet".
 The corner posts stop at the walls' old top rather than running up
 through the parapet: the parapet is "a one-block wall of the walls'
 block", and one block for the whole ring is simplest to read and build.
+
+### Step 18: a roof over the patio
+
+Added `roofed` to the `patio:` line, with no new word: `patio: front, 3
+deep, oak, roofed` on the step 9 house. A lean-to of oak stairs and
+slabs covers the whole patio, sloping down away from the house, on an
+oak fence post at each outer corner. The step 9 house reads more clearly
+than a one-storey one: on one storey the patio roof joins the main
+roof's eaves and is hard to tell apart.
+
+Three choices, each to keep the line short:
+
+| Choice | Why |
+|---|---|
+| the roof's block is the patio's wood, made into stairs and slabs | `roofed` alone says enough; `patio: front, oak, spruce roof` would be a second block on one line. |
+| one block up for every two out, as a shed roof climbs | At one for one, a 3-deep patio on a one-storey house would leave 1 block of headroom at the edge. At one for two it leaves 2 there and 4 on step 9. |
+| the top row at the eaves (one storey) or under the upper windows | Both are found from the house, so the line needs no height. |
+
+A roofed patio with a balcony says "a roofed patio can't have a balcony
+over it": the balcony is already a roof over the patio, and the two
+would fight over the same blocks.

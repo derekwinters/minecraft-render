@@ -221,3 +221,16 @@ outputs = [
   { glob = "out/mason_step17_parapet_front.png", caption = "Front elevation with rulers: no overhang, the parapet on the wall line" },
   { glob = "out/mason_step17_parapet_top.png", caption = "Plan from above, chunk edges dashed: the slabs inside the ring" },
 ]
+
+[[render]]
+id = "mason-step18-roofed-patio"
+title = "Mason step 18: a roof over the patio"
+scene = [{ path = "mason/mason_steps.py", args = ["step18_roofed_patio"] }]
+outputs = [
+  { glob = "out/mason_step18_roofed_patio_iso.png", caption = "Isometric view: a lean-to over the patio on two fence posts" },
+  { glob = "out/mason_step18_roofed_patio_side.png", caption = "Cut through the door, seen from the left: the roof slopes down away from the house" },
+  { glob = "out/mason_step18_roofed_patio_front.png", caption = "Front elevation with rulers: the roof meets the wall under the upper windows" },
+  { glob = "out/mason_step18_roofed_patio_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step18_roofed_patio_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step18_roofed_patio_rear.png", caption = "Isometric view from behind" },
+]

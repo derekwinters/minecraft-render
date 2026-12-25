@@ -962,6 +962,51 @@ class Step17Parapet(unittest.TestCase):
         self.assertTrue(compile_text(BOX + 'roof: parapet, flat\n').roof.parapet)
 
 
+class Step18RoofedPatio(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step18_roofed_patio.mason'))
+
+    def test_a_lean_to_over_the_patio(self):
+        w, p = self.b.world, self.b.patio
+        self.assertEqual((p.roofed, p.z0, p.roof_y), (True, 2, (5, 6)))
+        for x in range(4, 11):                          # down from the wall, stairs and slabs in turn
+            self.assertEqual((w.get(x, 6, 4).name, w.get(x, 6, 4).props['facing']), ('oak_stairs', '+z'))
+            self.assertEqual(w.get(x, 6, 3).name, 'oak_slab')
+            self.assertEqual(w.get(x, 5, 2).name, 'oak_stairs')
+        self.assertEqual(w.get(5, 7, 5).name, 'glass_pane')    # under the upper windows
+
+    def test_on_two_fence_posts(self):
+        w, p = self.b.world, self.b.patio
+        self.assertEqual(p.posts, [(4, 2), (10, 2)])
+        for x, z in p.posts:
+            self.assertEqual({w.get(x, y, z).name for y in range(1, 5)}, {'oak_fence'})
+
+    def test_only_the_patio_roof_changes_from_step9(self):
+        nine = compile_file(os.path.join(STEPS, 'step09_patio.mason'))
+        expect = {(x, y, z) for x in range(4, 11) for y, z in ((5, 2), (6, 3), (6, 4))}
+        expect |= {(x, y, 2) for x in (4, 10) for y in range(1, 5)}
+        self.assertEqual(changed(nine.world, self.b.world), expect)
+
+    def test_one_storey_meets_the_eaves(self):
+        b = compile_text(BOX + 'raised: 1\nroof: gable\npatio: front, 3 deep, roofed\n')
+        self.assertEqual(b.patio.roof_y, (3, 4))        # the top row is the gable's front eave row
+        self.assertEqual(b.world.get(7, 4, 4).name, 'oak_stairs')
+        self.assertEqual(b.world.get(4, 1, 2).name, 'oak_fence')
+
+    def test_spellings_and_wood(self):
+        for said in ('roofed', 'covered, 3 deep', 'spruce, roofed'):
+            self.assertTrue(compile_text(BOX + f'patio: {said}\n').patio.roofed, said)
+        b = compile_text(BOX + 'patio: spruce, roofed\n')
+        self.assertEqual(b.world.get(b.box.x0, 0, b.patio.z0).name, 'spruce_fence')
+
+    def test_errors(self):
+        for text, said in ((BOX + 'storeys: 2\npatio: roofed\nbalcony: oak\n', "can't have a balcony"),
+                           (BOX + 'at: 4 from left, 8 from front\npatio: 6 deep, roofed\n', 'make the patio less deep')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

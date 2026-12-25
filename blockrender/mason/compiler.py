@@ -163,7 +163,10 @@ class Patio:
     """A deck across the whole front of the box, level with its floor."""
     depth: int            # blocks out from the front wall
     block: str
+    roofed: bool = False  # a lean-to roof over it, on two posts
     z0: int = 0           # its front edge, set when built
+    roof_y: tuple = ()    # (low, high): y of its roof's front and back rows, set when built
+    posts: list = field(default_factory=list)   # (x, z) of each post, set when built
 
 
 @dataclass
@@ -441,10 +444,12 @@ def _chimney(src, n, value):
 
 
 def _patio(src, n, value):
-    """'front, 3 deep, oak' (any order; each part may be left out) -> a Patio."""
-    depth, block = _front(src, n, value, 'patio: front, 3 deep, oak',
-                          _number(r'(\d+)(\s+blocks?)?(\s+deep)?'))
-    return Patio(depth or PATIO_DEPTH, _block(src, n, block) if block else PATIO_BLOCK)
+    """'front, 3 deep, oak, roofed' (any order; each part may be left out) -> a Patio."""
+    parts = _phrases(value)
+    roofed = [p for p in parts if p in ('roofed', 'covered', 'with a roof')]
+    depth, block = _front(src, n, ', '.join(p for p in parts if p not in roofed),
+                          'patio: front, 3 deep, oak', _number(r'(\d+)(\s+blocks?)?(\s+deep)?'))
+    return Patio(depth or PATIO_DEPTH, _block(src, n, block) if block else PATIO_BLOCK, bool(roofed))
 
 
 def _balcony(src, n, value):
@@ -631,6 +636,8 @@ def compile_text(text, src='<text>'):
         if wing:                                        # the same style, running out from the box
             _roof_on(w, wing.box, Roof(roof.style, roof.block, parapet=roof.parapet), along_x=True,
                      keep_out=(lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0))
+    if patio and patio.roofed:
+        _patio_roof(src, line['patio'], w, box, patio)
     ch = chimney = got.get('chimney')
     if ch:
         ch.x = box.x1 + 1 if ch.right else box.x0 - 1
@@ -740,15 +747,44 @@ def _balcony_on(src, n, w, box, balcony, patio, door):
         _err(src, n, "a balcony is on the upper storey: add 'storeys: 2'")
     if not patio:
         _err(src, n, "a balcony stands over the patio: add 'patio: front'")
+    if patio.roofed:
+        _err(src, n, "a roofed patio can't have a balcony over it: leave out 'roofed' or the balcony")
     y, z0 = box.storey_base(1) - 1, patio.z0
-    wood = balcony.block.removesuffix('_planks')
-    balcony.fence = wood + '_fence' if wood + '_fence' in PALETTE else 'oak_fence'
+    balcony.fence = _fence(balcony.block)
     w.fill(box.x0, y, z0, box.x1, y, box.z0 - 1, balcony.block)
     w.fill(box.x0, y + 1, z0, box.x1, y + 1, z0, balcony.fence)
     for x in (box.x0, box.x1):
         w.fill(x, y + 1, z0, x, y + 1, box.z0 - 1, balcony.fence)
     balcony.door = ((box.x0 + box.x1) // 2, y + 1, box.z0)
     w.door(*balcony.door, door.block if door else DOOR_BLOCK, facing='-z')
+
+
+def _fence(block):
+    """The fence of a wood's block ('spruce_planks' -> 'spruce_fence'); oak for any other block."""
+    wood = block.removesuffix('_planks')
+    return wood + '_fence' if wood + '_fence' in PALETTE else 'oak_fence'
+
+
+def _patio_roof(src, n, w, box, patio):
+    """A lean-to roof over the whole patio, of the patio's wood: rows of
+    stairs and slabs in turn, climbing one block for every two towards the
+    house, the top row against the front wall at the eaves (one storey) or
+    just under the upper windows. Its front edge stands on a fence post at
+    each outer corner, from the deck up."""
+    high = box.top if box.storeys == 1 else box.storey_base(1)
+    low = high - patio.depth // 2
+    if low - box.base < 2:
+        _err(src, n, f'the roof over the patio would be {low - box.base} block(s) above the deck at '
+                     f'its edge; it needs 2: make the patio less deep')
+    step = STAIRS_FOR.get(patio.block, 'oak_stairs')
+    slab = step.replace('_stairs', '_slab')
+    for k in range(patio.depth):                        # k rows back from the front edge
+        z, y = patio.z0 + k, low + (k + 1) // 2
+        for x in range(box.x0, box.x1 + 1):
+            w.put(x, y, z, slab) if k % 2 else w.put(x, y, z, step, facing='+z')
+    patio.roof_y, patio.posts = (low, high), [(box.x0, patio.z0), (box.x1, patio.z0)]
+    for x, z in patio.posts:
+        w.fill(x, box.base, z, x, low - 1, z, _fence(patio.block))
 
 
 def _windows_in(w, box, windows, door, wing=None, stairs=None, balcony=None):

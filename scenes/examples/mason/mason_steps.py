@@ -113,12 +113,22 @@ def _labels(b, view):
                 'Front step (no door yet)'
             out.append(L(name, (sx + 0.5, 0.2 if view == 'front' else sy + 0.5,
                                 sz + 0.5 if top else sz), side='right'))
-    if b.patio and not (top and b.balcony):          # the balcony covers it from above
-        p = b.patio
+    p = b.patio
+    if p and not (top and (b.balcony or p.roofed)):   # covered from above
         out.append(L(line(b, 'patio', 'at floor level'),
                      (x.x0 + 1.5, x.base - (0.5 if view == 'front' else 0), p.z0 + 1.5 if top else p.z0)
-                     if view != 'iso' else (x.x0 + 1.5, x.base, p.z0 + 1.5),
+                     if view != 'iso' else (x.x0 + 1.5, x.base - p.roofed / 2, p.z0 + 1.5 * (not p.roofed)),
                      side='left'))
+    if p and p.roofed:                                # its roof, then a post
+        low, high = p.roof_y
+        said = f'Patio roof: {nice(b.world.get(x.x0, low, p.z0).name)} and slabs, y = {low} to {high}'
+        out.append(L(line(b, 'patio', f'its roof at y = {low} to {high}') if top else said,
+                     (mid, high + 1, p.z0 + 1.5) if top
+                     else (mid, low + 0.5, p.z0), side='right' if top else 'left'))
+        if not top:
+            px, pz = p.posts[-1]
+            out.append(L(f'Post: {nice(b.world.get(px, x.base, pz).name)}, {low - x.base} high',
+                         (px + 0.5, x.base + (low - x.base) / 2, pz + 0.5), side='right'))
     if b.sunk and not top:                            # aim above the grass, where the leader shows
         out.append(L(line(b, 'sunk', 'the walls start below the grass'),
                      (x.x1 + 0.5 if view == 'front' else x.x1 - 0.5, 0.4, x.z0), side='right'))
@@ -250,6 +260,12 @@ def side_labels(b):
         out.append(L(line(b, 'door', 'opens onto the patio'), (d.x, d.y + 1, d.z + 0.5), side='right'))
     if b.steps:
         out.append(L('Step down from the patio', (sx, sy + 0.3, sz + 0.5), side='right'))
+    if p.roofed:
+        low, high = p.roof_y
+        out.append(L(f'Patio roof: down from y = {high} at the wall to y = {low} at the post',
+                     (d.x, high + 0.5, x.z0 - 1), side='right'))
+        out.append(L(f'Post: {low - x.base} high, under the roof\'s front edge',
+                     (d.x, x.base + 2, p.z0 + 0.5), side='right'))
     if b.balcony:
         bx, by, bz = b.balcony.door
         out.append(L(line(b, 'balcony', f'floor at y = {by - 1}, level with the upper floor'),
