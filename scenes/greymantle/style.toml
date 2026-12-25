@@ -1046,16 +1046,18 @@ exports = [
 # variants. Every size is an ESTIMATE, recorded in each bridge's kit.
 
 # The stone arch bridge: the castle's ward stone palette.
-# Derek chose pointed (gothic) arches with the fence parapet: the default and the
-# headline design. The other arch shapes (round, segmental, flat lintel) and
+# Derek's chosen design: the castle-wall body on 20-block bays with Derek's arch, 5 wide
+# throughout (variant wall-body-20-derek). The earlier choice, pointed (gothic) arches
+# with the fence parapet, stays the default; the other variants are studies. The other
+# arch shapes (round, segmental, flat lintel) and
 # parapets (posts, solid; no merlons) stay as switches.
 [[module]]
 id = "stone-arch-bridge"
 title = "Stone arch bridge"
-summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice): one arch (8 clear) on shore abutments, or five arches on piers with upstream cutwaters."
-scene = "bridges/stone-arch/arch_bridge.py"
+summary = "A ward-palette stone bridge. Derek's chosen design: the castle-wall body on 20-block bays with Derek's arch, 5 wide throughout (variant wall-body-20-derek: three 17-clear openings, buttresses on the 20s, lantern posts on the 0s, block posts on the 5s). The earlier choice, pointed (gothic) arches with a fence parapet (one 8-clear arch on shore abutments, or five arches on piers with upstream cutwaters), stays the default; the other variants are studies."
+scene = ["bridges/stone-arch/arch_bridge.py", "bridges/stone-arch/arch_bridge_grid.py", "bridges/stone-arch/arch_bridge_wall_body.py", "bridges/stone-arch/arch_smoothing.py", "bridges/stone-arch/arch_runs.py", "bridges/stone-arch/arch_bridge_wallbody20_derek.py"]
 outputs = [
-  { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet: short span, long span, stepped long span" },
+  { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet (the previous choice): short span, long span, stepped long span" },
   { glob = "out/arch_bridge_short_pointed_iso.png", caption = "Short span: one pointed arch, 8 clear, rise 6, over water" },
   { glob = "out/arch_bridge_short_land.png", caption = "Short span over a dry hollow with a lane" },
   { glob = "out/arch_bridge_long_pointed_iso.png", caption = "Long span: five pointed arches (6, 8, 8, 8, 6 clear), from downstream left" },
@@ -1071,6 +1073,104 @@ summary = "Pointed arches and fence parapet, the deck stepped in slabs: two step
 outputs = [
   { glob = "out/arch_bridge_short_stepped_iso.png", caption = "Short span, stepped deck, over water from downstream left" },
   { glob = "out/arch_bridge_long_pointed_stepped_iso.png", caption = "Long span, stepped deck, from downstream left" },
+]
+
+[[module.variants]]
+id = "grid"
+title = "On the world grid"
+summary = "The chosen design placed in game with the castle wall's parapet (the wall-rail proposal), so wall, bridge and paths read as one design: the stone-brick wall rail, a block post (one stone brick in the rail, level with its top) on both faces at every world coordinate ending in 5 and a lantern post (stone brick, two stone-brick walls, lantern, level with the bank-end lanterns) at every one ending in 0, the same stacks as the wall's above the rail; the bank-end posts are lantern posts too (Derek: no diorite-capped end posts), so no diorite in the parapet. West bank-end post on x = 100, east on 123 (short) or 163 (long), pending Derek. Arches and deck as approved."
+outputs = [
+  { glob = "out/arch_bridge_grid_short_iso.png", caption = "Short span on the grid: block posts on 105 and 115, lantern posts on 110 and 120 and at both bank ends, from downstream left" },
+  { glob = "out/arch_bridge_grid_short_front.png", caption = "Short span on the grid, front elevation: in-game X and Y, gold dashed lines on the 0s (lantern posts), blue on the 5s (block posts)" },
+  { glob = "out/arch_bridge_grid_vs_wall.png", caption = "One design: the short span under a run of the wall's proposed parapet (a stand-in from its block stacks, buttresses joined to the lantern posts), the same posts on the same x" },
+  { glob = "out/arch_bridge_grid_long_iso.png", caption = "Long span on the grid: block posts on the 5s from 105 to 155, lantern posts on the 0s from 110 to 160" },
+  { glob = "out/arch_bridge_grid_long_stepped_iso.png", caption = "Long span, stepped deck, on the grid: rail and posts step with the deck" },
+]
+
+[[module.variants]]
+id = "wall-body"
+title = "Castle-wall body (option)"
+summary = "Derek asked whether the bridge could look more like the castle walls, with the buttress design, keeping the bridge's colours. Then: the bridge columns should align with the buttresses. The grid bridge with body='wall' on its own 10-block bays: 7-clear pointed arches between 3-thick piers centred on the world x ending in 0, so every lantern post stands on a stepped buttress (2 steps, deepslate-brick caps; pier buttresses 120..150, abutment buttresses under the lantern posts nearest the banks, 110 and 120 or 160), joined to it by a full stone brick in the corbel course, and every block post on the 5s stands on an arch's projecting keystone; bank ends on 0-lines (short 100..130, one arch, 31 long; long 100..170, five arches, 71 long). The parapet corbelled 1 out on upside-down stone-brick stairs with the rail and posts on the corbelled line; the upstream cutwaters rise to the course; a battered cobblestone plinth on the abutments level with the piers' footings. Diorite rings, keystones, deepslate springers and cutwater caps, andesite kerbs and deck height as approved; the current bridge is unchanged."
+outputs = [
+  { glob = "out/arch_bridge_wallbody_short_iso.png", caption = "Short span with the castle wall's body: one 7-clear arch, buttresses under the lantern posts 110 and 120, ends 100..130" },
+  { glob = "out/arch_bridge_wallbody_long_iso.png", caption = "Long span with the castle wall's body: every lantern post on a buttress (110..160), block posts on the keystones, ends 100..170" },
+  { glob = "out/arch_bridge_wallbody_front.png", caption = "Long span with the castle wall's body, front elevation with in-game X and Y: buttresses and lantern posts on the 0s" },
+  { glob = "out/arch_bridge_wallbody_vs_current.png", caption = "A run of the castle wall, the wall-body bridge and the current grid bridge on the same world x" },
+]
+
+[[module.variants]]
+id = "wall-body-5"
+title = "Castle-wall body, 5-wide arches (option)"
+summary = "Derek: a version 5 blocks wide instead of 7. The wall-body bridge (body='wall', opening=5) on the same 10-block bays: 5-clear pointed arches centred on the 5-lines (block posts on the keystones) between 5-thick piers centred on the 0-lines, so every lantern post still stands on a buttress (110..160). Same pointed profile: rise 4, springing at y=65, one row higher than the 7-wide's, under the same crown. Abutments 13 long (one more) so the ends stay on 100..130 (one arch, 31 long) and 100..170 (five arches, 71 long). Cutwater nose tapers on the thicker piers; corbelled parapet, plinth, colours, rail and posts as the 7-wide, which stays the default."
+outputs = [
+  { glob = "out/arch_bridge_wallbody5_short_iso.png", caption = "Short span, 5-wide arch: one 5-clear arch 113..117, buttresses under the lantern posts 110 and 120, ends 100..130" },
+  { glob = "out/arch_bridge_wallbody5_long_iso.png", caption = "Long span, 5-wide arches on 5-thick piers: every lantern post on a buttress (110..160), ends 100..170" },
+  { glob = "out/arch_bridge_wallbody5_front.png", caption = "Long span, 5-wide arches, front elevation with in-game X and Y: piers on the 0s, arches and keystones on the 5s" },
+  { glob = "out/arch_bridge_wallbody_7_vs_5.png", caption = "Long span front elevations on the same x: 7-wide arches on 3-thick piers (top), 5-wide arches on 5-thick piers (bottom)" },
+]
+
+[[module.variants]]
+id = "wall-body-narrow"
+title = "Castle-wall body, 5 across (option)"
+summary = "Derek: a version 5 blocks wide instead of 7, read as the width across the top. The wall-body bridge with body='wall', parapet_out=0: the rail and posts (same stacks) on the deck faces z = 0 and z = 4, so it is 5 across parapet to parapet (7 corbelled out) with the plain bridge's 3-wide walk (andesite kerbs, stone-brick paving); the corbel course of upside-down stone-brick stairs stays on z = -1 and z = 5 one row under the parapet (y=70, the plain bridge's cornice row) with a full stone brick under every lantern post and on top of every buttress; the crown keystones stay flush. 7-clear arches, buttresses, plinth, bays, ends (100..130, 100..170) and colours as the default 7 across."
+outputs = [
+  { glob = "out/arch_bridge_wallbody_narrow_short_iso.png", caption = "Short span, 5 across (parapet to parapet), walk 3: rail and posts on the deck faces over the corbel course, buttresses under the lantern posts 110 and 120" },
+  { glob = "out/arch_bridge_wallbody_narrow_long_iso.png", caption = "Long span, 5 across, walk 3: every lantern post over a buttress (110..160), ends 100..170" },
+  { glob = "out/arch_bridge_wallbody_width_compare.png", caption = "Across the deck: sections through the lantern post 110 and the crown 115, 7 across (left) and 5 across (right), z ruler" },
+]
+
+[[module.variants]]
+id = "wall-body-flush"
+title = "Castle-wall body, 5 wide throughout (option)"
+summary = "Derek: \"The whole bridge. I like the fences on the edge but I want to see it only 5 total blocks wide.\" body='wall', parapet_out='flush': the rail and posts (same stacks) on the deck faces z = 0 and z = 4, walk 3 (kerbs, paving), and nothing outside z 0..4 from the arch crown row (y=69) up: no corbel course and no cornice. Below it the wall's features stay: the buttresses under every lantern post (their first step rising in full bricks to y=68 and meeting the deck face under the post), the cutwaters, the battered plinth and the footings. 7-clear arches, bays, ends (100..130, 100..170) and colours as the default."
+outputs = [
+  { glob = "out/arch_bridge_wallbody_flush_short_iso.png", caption = "Short span, 5 wide throughout, walk 3: fences on the deck edge, buttresses under the lantern posts 110 and 120" },
+  { glob = "out/arch_bridge_wallbody_flush_long_iso.png", caption = "Long span, 5 wide throughout: every lantern post over a buttress (110..160), ends 100..170" },
+  { glob = "out/arch_bridge_wallbody_flush_section.png", caption = "Cross-sections through the lantern post 110 and the crown 115, z ruler: 5 wide from y=69 up" },
+]
+
+[[module.variants]]
+id = "wall-body-endpier"
+title = "Castle-wall body, 2x2 bank-end posts (option)"
+summary = "Derek: \"try a different version with the 7 wide top still, but a 2x2 post on the ground connection sides.\" body='wall', end_post='2x2' on the default 7 across: each bank-end lantern post becomes a 2x2 gate pier on each corner of each end (the end column on the 0-line and the next one inward, by z -1, 0 downstream and z 4, 5 upstream): two rows of weathered stone bricks from rail level, bottom stone-brick slab caps, and on the outer corner a stone-brick wall and a lantern level with the lantern posts'. It stands on the parapet and face rows at the level bank, the rail runs into it, and the walk narrows to 3 between the piers. Everything else is the default wall body."
+outputs = [
+  { glob = "out/arch_bridge_wallbody_endpier_short_iso.png", caption = "Short span, 7 across with 2x2 posts at both bank ends (100..101, 129..130)" },
+  { glob = "out/arch_bridge_wallbody_endpier_long_iso.png", caption = "Long span, 7 across with 2x2 posts at both bank ends (100..101, 169..170)" },
+  { glob = "out/arch_bridge_wallbody_endpier_closeup.png", caption = "The west end close up: 2x2 posts with slab caps, a lantern on each outer corner, the rail running in" },
+]
+
+[[module.variants]]
+id = "wall-body-20"
+title = "Castle-wall body, 20-block bays (option)"
+summary = "Derek: \"What if the arches of the bridge were 20 long instead of 10? Keep the buttress on each 20, keep the posts on each 10.\" body='wall', bay=20, shown 5 wide throughout (parapet_out='flush'; also builds with the 7-across parapet): 3-thick piers and their buttresses on the world x that are multiples of 20, one 17-clear arch between each pair centred on the odd 10-line; lantern posts still on every 0-line (on the 20s over the buttresses, on the odd 10s over the crown keystones), block posts on the 5s over the haunches. A 17-wide two-centred arch would not fit under the deck, so the deck stays at y=71 and the arches are four-centred (Tudor) pointed arches springing at the waterline (y=63), rise 6, keystone y=69; diorite rings, chiseled keystones, deepslate springers. Abutments 12 long as on the 10-block bays, so the abutment buttresses are the first 20-lines in from the ends and the ends land on the odd 10-lines: short 90..130 (one arch on 110, 41 long), long 90..170 (three arches on 110, 130, 150, 81 long)."
+outputs = [
+  { glob = "out/arch_bridge_wallbody20_short_iso.png", caption = "Short span on 20-block bays, 5 wide throughout: one 17-clear Tudor arch on 110 between buttresses on 100 and 120, ends 90..130" },
+  { glob = "out/arch_bridge_wallbody20_long_iso.png", caption = "Long span on 20-block bays: buttresses on 100, 120, 140, 160, lantern posts over the crowns on 110, 130, 150, ends 90..170" },
+  { glob = "out/arch_bridge_wallbody20_front.png", caption = "Long span on 20-block bays, front elevation with in-game X and Y: piers on the 20s, arches centred on the odd 10s" },
+  { glob = "out/arch_bridge_wallbody_10_vs_20.png", caption = "Long span front elevations on the same x, 5 wide throughout: 10-block bays (top), 20-block bays (bottom)" },
+]
+
+[[module.variants]]
+id = "wall-body-20-derek"
+title = "Castle-wall body, 20-block bays with Derek's arch (chosen design)"
+summary = "Chosen design (Derek: \"yup that's the bridge.\"). Derek, on the study arch: \"arch is good\". body='wall', bay=20, arch20='derek', 5 wide throughout: the 20-block bays as they are (piers and buttresses on the 20s, lantern posts on every 0-line, block posts on the 5s, ends 90..170) with each 17-clear opening built from the study's column profile, shared with arch_runs.py so the two cannot drift: over the springing line S, 1 jamb stair (deepslate on the faces) S/S+0.5, 2 stair S+3/S+3.5, 3 stair S+4/S+4.5, 4-5 top slab S+4.5, 6-7 block S+5, 8-10 top slab S+5.5, chiseled keystone S+6 above 9, 11-17 mirrored; polished diorite faces, stone brick between. The keystone row sits where the Tudor keystone does (y=69, under the deck face row), so S is y=63, the waterline, as for the Tudor arches: the deck (walk y=71), piers, cutwaters and footings are unchanged."
+outputs = [
+  { glob = "out/arch_bridge_wallbody20_derek_long_iso.png", caption = "Chosen design: long span on 20-block bays with Derek's arch, 5 wide throughout: buttresses on 100, 120, 140, 160, lantern posts over the crowns on 110, 130, 150" },
+  { glob = "out/arch_bridge_wallbody20_derek_front.png", caption = "Front elevation with in-game X and Y: Derek's arch in all three openings, springing at the waterline y=63, keystone y=69" },
+  { glob = "out/arch_bridge_wallbody20_derek_closeup.png", caption = "The west arch (102..118) close up, columns 1-17 numbered: jamb stair, stairs 2 and 3, Derek's runs 4-5 / 6-7 / 8-10, keystone above 9" },
+  { glob = "out/arch_bridge_wallbody20_tudor_vs_derek.png", caption = "Long span front elevations on the same x, 5 wide throughout: four-centred (Tudor) arches (top), Derek's arch (bottom)" },
+]
+
+[[module.variants]]
+id = "arch-smoothing"
+title = "Arch smoothing study"
+summary = "Derek: \"I'm curious about using slabs and stairs to help smooth out the arch instead of just stairs.\" Arch close-ups only (the bridge builds are unchanged): the 17-wide four-centred arch (20-block bay) and the 7-wide pointed arch (10-block bay), each in a short piece of spandrel 5 deep with the bridge's materials, in three versions with the same opening: stairs only (the bridge as built: an upside-down stair wherever a neighbouring column is lower), stairs and slabs (half-block steps: a top slab on the first column of each level run after a one-row climb, an upside-down stair where the outline climbs into a single column or two rows at once, a top slab on a lone apex) and slabs only. Faces in polished diorite slabs and stairs, the soffit in stone-brick slabs and stairs, deepslate-brick springers. Then Derek's runs (\"8-10 is slab, 6-7 / 11-12 is block, 4-5 / 13-14 is slab\", columns 1-17 across the opening): the 17-wide arch as level runs from the crown, each run half a block lower, the keystone above column 9; then, after Derek's \"The arch should get steeper after the pattern I stated\", two steeper endings for columns 1-3 / 15-17: A (3 stair, 2 block, 1 deepslate-brick jamb stair, about a block lower each) and B (3 slab, 2 block, 1 jamb stair on the springing line, a block to a block and a half lower each)."
+outputs = [
+  { glob = "out/arch_smoothing_17.png", caption = "17-wide four-centred arch, front elevations: stairs only (current), stairs and slabs, slabs only" },
+  { glob = "out/arch_smoothing_7.png", caption = "7-wide pointed arch, front elevations: stairs only (current), stairs and slabs, slabs only" },
+  { glob = "out/arch_smoothing_iso.png", caption = "The 17-wide arch's three versions from below: the soffit stairs and slabs" },
+  { glob = "out/arch_runs_17.png", caption = "Derek's arch for the 17-wide opening, front elevations with columns 1-17: the slabs-only reference, then 8-10 slab, 6-7 / 11-12 block, 4-5 / 13-14 slab, each run half a block lower, upside-down stairs at 3 / 15 (67/67.5) and 2 / 16 (66/66.5), and the jamb stairs at 1 and 17 on the springing line" },
+  { glob = "out/arch_runs_iso.png", caption = "Derek's arch from below: the soffit, stairs at 2-3 and 15-16" },
 ]
 
 [[module.variants]]
