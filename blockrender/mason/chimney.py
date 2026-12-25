@@ -6,24 +6,28 @@ the left wall. It runs from the ground to 2 blocks above the top of the
 roof. `with a hearth` (for a chimney in the middle of a wall) puts a
 fire in the wall at floor level, the chimney behind it. An outside
 chimney can't go inside the wing, in a wall's middle where a door is, or
-off the site.
+off the site. `3 wide` makes a chimney in a wall's middle a stack that many
+blocks along the wall (`chimney: left, stone bricks, 3 wide, with a
+hearth`), centred as a door pair is; its hearth is in front of the middle
+block, and no window opens behind the stack.
 
 `chimney: inside, back right` stands the stack in the room instead, one
 block in from both walls at that corner (the corner itself stays free
 for a ladder or stairs), from the floor up through every floor and the
 roof. `with a hearth` puts a fire in its foot, open above it.
 """
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 
-from .geometry import _door_spot
-from .reading import OUT, _block, _err, _flag, _no_stray_not, _parts, _spot
+from .geometry import _door_spot, _pair
+from .reading import OUT, _block, _err, _flag, _no_stray_not, _parts, _phrases, _spot
 
 HEARTH_BLOCK = 'campfire'     # the fire in a hearth
 
 
 @dataclass
 class Chimney:
-    """A one-block column: outside the box, beside a side wall at one corner
+    """A column (or a stack of them along a wall): outside the box, beside a side wall at one corner
     or against the middle of a wall, with a hearth in the wall if asked;
     or inside, a block in from both walls at a corner, with a fire in its foot."""
     place: str            # a wall ('left': against its middle) or a corner ('back right')
@@ -34,6 +38,8 @@ class Chimney:
     x: int = 0            # the column, set when built
     z: int = 0
     top: int = 0          # y of its top block
+    wide: int = 1         # blocks along its wall, for a chimney in a wall's middle
+    cells: list = field(default_factory=list)   # (x, z) of every column of the stack, set when built
 
     wall = property(lambda self: self.place if self.place in OUT else '')
     back = property(lambda self: 'back' in self.place)
@@ -47,6 +53,15 @@ def read_chimney(src, n, value):
     hearth, value = _flag(src, n, value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
     inside, value = _flag(src, n, value, ('inside', 'indoors', 'in the house', 'inside the house'))
     _no_stray_not(src, n, value, ['with a hearth', 'inside'])
+    wide, rest = 1, []
+    for p in _phrases(value):
+        m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:wide|across)', p)
+        if m and wide != 1:
+            _err(src, n, f"'{p}' is extra: say how wide once, like 'chimney: left, stone bricks, 3 wide'")
+        wide, rest = (int(m[1]), rest) if m else (wide, rest + [p])
+    if not wide:
+        _err(src, n, "a chimney is at least 1 wide: write it like 'chimney: left, stone bricks, 3 wide'")
+    value = ', '.join(rest)
     where, block = _parts(src, n, value, _spot, 'chimney: left, stone bricks, with a hearth')
     if where is None:
         _err(src, n, "which corner? An inside chimney stands at one, like 'chimney: inside, back right'" if inside
@@ -56,7 +71,10 @@ def read_chimney(src, n, value):
     if hearth and where not in OUT and not inside:
         _err(src, n, "a hearth is in the middle of a wall: write it like 'chimney: left, with a hearth', "
                      "or put the chimney inside, like 'chimney: inside, back right, with a hearth'")
-    return Chimney(where, _block(src, n, block), bool(hearth), bool(inside))
+    if wide > 1 and (inside or where not in OUT):
+        _err(src, n, "a wide chimney stands against the middle of a wall so far: write it like "
+                     "'chimney: left, stone bricks, 3 wide'")
+    return Chimney(where, _block(src, n, block), bool(hearth), bool(inside), wide=wide)
 
 
 # ------------------------------------------------------------------ laying out
@@ -70,6 +88,7 @@ def place_chimney(site, box, wing, ch, places, fail):
                             '5 wide and 5 deep')
         ch.x, ch.z = box.x1 - 2 if ch.right else box.x0 + 2, box.z1 - 2 if ch.back else box.z0 + 2
         ch.fire = (ch.x, box.base, ch.z) if ch.hearth else ()
+        ch.cells = [(ch.x, ch.z)]
         return
     side = ch.wall or ('right' if ch.right else 'left')
     if wing and side in ('left', 'right') and ch.right == wing.right:
@@ -77,12 +96,18 @@ def place_chimney(site, box, wing, ch, places, fail):
                         f"{'left' if wing.right else 'right'}")
     if ch.wall in places:
         fail('chimney', f"the {ch.wall} wall has a door in its middle: put the chimney on another wall")
-    if ch.wall:
-        x, z, (dx, dz) = _door_spot(box, ch.wall)
+    if ch.wall:                                     # along the wall, its middle block in front of the fire
+        x, z, (dx, dz) = _door_spot(box, ch.wall, ch.wide)
+        wall = _pair(ch.wall, x, z, ch.wide)
+        if any(not (box.x0 < cx < box.x1 or box.z0 < cz < box.z1) for cx, cz in wall):
+            fail('chimney', f'the {ch.wall} wall is too short for a chimney {ch.wide} wide between its corners')
+        ch.cells = [(cx + dx, cz + dz) for cx, cz in wall]
+        x, z = wall[(ch.wide - 1) // 2]
         ch.x, ch.z = x + dx, z + dz
     else:
         ch.x, ch.z = box.x1 + 1 if ch.right else box.x0 - 1, box.z1 if ch.back else box.z0
-    if not (0 <= ch.x < site.width and 0 <= ch.z < site.depth):
+        ch.cells = [(ch.x, ch.z)]
+    if not all(0 <= cx < site.width and 0 <= cz < site.depth for cx, cz in ch.cells):
         fail('chimney', 'there is no room on the site beside the box for the chimney: move the box with at:')
     if ch.hearth:                                   # in the wall, at floor level
         ch.fire = (x, box.base, z)
@@ -105,7 +130,8 @@ def build_chimney(w, box, ch, roof):
     roof's top (or the walls' top), and the hearth's fire (inside: in its
     foot, open above)."""
     ch.top = (roof.ridge_y if roof else box.top) + 2
-    w.fill(ch.x, box.base if ch.inside else 0, ch.z, ch.x, ch.top, ch.z, ch.block)
+    for x, z in ch.cells:
+        w.fill(x, box.base if ch.inside else 0, z, x, ch.top, z, ch.block)
     if ch.hearth:
         w.put(*ch.fire, HEARTH_BLOCK)
     if ch.hearth and ch.inside:                     # the fireplace's mouth

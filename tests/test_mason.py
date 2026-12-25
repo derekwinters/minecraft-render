@@ -2759,6 +2759,51 @@ class RefinementAfterStep51(unittest.TestCase):
         self.check('beam: oak logs', "'corners: stone bricks, oak logs upstairs'")
 
 
+class Step52WideChimney(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step52_wide_chimney.mason'))
+
+    def test_a_stack_three_blocks_along_the_left_wall(self):
+        c, w = self.b.chimney, self.b.world
+        self.assertEqual((c.wall, c.wide, c.cells), ('left', 3, [(3, 6), (3, 7), (3, 8)]))
+        self.assertEqual((c.x, c.z, c.top), (3, 7, 14))                 # the middle block: step 26's column
+        for z in (6, 7, 8):
+            self.assertEqual({w.get(3, y, z).name for y in range(15)}, {'stone_bricks'})
+
+    def test_the_hearth_in_front_of_the_middle_block(self):
+        self.assertEqual(self.b.chimney.fire, (4, 1, 7))
+        self.assertEqual(self.b.world.get(4, 1, 7).name, 'campfire')
+
+    def test_no_window_behind_the_stack(self):
+        self.assertEqual([p for p in self.b.windows.cells if p[0] == 4], [(4, 7, 5)])   # beside it, upstairs
+        b = compile_text('box: 7 wide, 9 deep, 4 tall\nwindows: 3 per wall\nchimney: left, 3 wide\n')
+        self.assertEqual(sorted(z for x, _, z in b.windows.cells if x == b.box.x0), [5, 9])   # the middle one, z 7, would open onto it
+
+    def test_only_the_stack_changes_from_step26(self):
+        base = compile_file(os.path.join(STEPS, 'step26_side_chimney.mason'))
+        diff = changed(base.world, self.b.world)
+        self.assertEqual({p for p in diff if p[0] == 3}, {(3, y, z) for y in range(15) for z in (6, 8)})
+        self.assertFalse({p for p in diff if p[0] != 3})
+
+    def test_centred_as_a_door_pair_and_on_any_wall(self):
+        b = compile_text('box: 10 wide, 9 deep, 6 tall\nchimney: back, 4 wide, with a hearth\n')
+        self.assertEqual(b.chimney.cells, [(x, b.box.z1 + 1) for x in range(6, 10)])   # x 6..9 on x 3..12
+        self.assertEqual(b.chimney.fire[0], 7)                               # the 1-wide chimney's block
+        one = compile_text('box: 10 wide, 9 deep, 6 tall\nchimney: back, 1 wide, with a hearth\n')
+        self.assertEqual(one.world.blocks, compile_text('box: 10 wide, 9 deep, 6 tall\n'
+                                                        'chimney: back, with a hearth\n').world.blocks)
+
+    def test_errors(self):
+        for text, said in (('chimney: back right, 3 wide\n', 'against the middle of a wall'),
+                           ('chimney: inside, back right, 2 wide\n', 'against the middle of a wall'),
+                           ('chimney: left, 4 wide\n', 'too short for a chimney 4 wide'),
+                           ('chimney: left, 2 wide, 3 wide\n', 'say how wide once'),
+                           ('chimney: left, 0 wide\n', 'at least 1 wide')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

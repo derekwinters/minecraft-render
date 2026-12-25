@@ -674,6 +674,19 @@ outputs = [
   { glob = "out/mason_step51_corners_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step52-wide-chimney"
+title = "Mason step 52: a wide chimney"
+scene = [{ path = "mason/mason_steps.py", args = ["step52_wide_chimney"] }]
+outputs = [
+  { glob = "out/mason_step52_wide_chimney_iso.png", caption = "Isometric view: a stone stack three blocks along the middle of the left wall" },
+  { glob = "out/mason_step52_wide_chimney_hearth.png", caption = "The hearth from inside: the fire in the wall in front of the stack's middle block" },
+  { glob = "out/mason_step52_wide_chimney_front.png", caption = "Front elevation with rulers: the stack's top at y = 14" },
+  { glob = "out/mason_step52_wide_chimney_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step52_wide_chimney_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step52_wide_chimney_top.png", caption = "Plan from above, chunk edges dashed: the stack z 6..8" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

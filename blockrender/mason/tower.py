@@ -102,7 +102,7 @@ def lay_out_outside_tower(site, box, tower, wing, ch, door, fail):
                                          z0=box.z1 - t + 1 if tower.back else box.z0, storeys=tower.storeys)
     if tb.x0 < 0 or tb.x1 >= site.width:
         fail('tower', 'there is no room on the site for the tower beside the box: move the box with at:')
-    if ch and not ch.inside and tb.x0 <= ch.x <= tb.x1 and tb.z0 <= ch.z <= tb.z1:
+    if ch and not ch.inside and any(tb.x0 <= x <= tb.x1 and tb.z0 <= z <= tb.z1 for x, z in ch.cells):
         fail('tower', f'the chimney stands where the tower would: put the tower in another corner')
     dz = door and _door_spot(box, side, door.wide)[1] + door.shift[1]   # a side door's z, moved
     if door and side in door.places + door.up and tb.z0 - 1 <= dz and dz + door.wide - 1 <= tb.z1 + 1:
