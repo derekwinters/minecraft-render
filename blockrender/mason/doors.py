@@ -14,7 +14,6 @@ from .geometry import _door_spot, _pair
 from .raised_and_sunk import _steps
 from .reading import FACING, _err, _hint, _parts, _phrases, _place
 
-DOOR_BLOCK = 'oak_door'
 DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right',
                'wing front': 'wing front', 'wing': 'wing front', 'front of the wing': 'wing front'}
 
@@ -23,7 +22,7 @@ DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right
 class Door:
     """Two-high doors, one or two blocks wide, each in the middle of a wall:
     the box's front, back, left or right wall, or the wing's front wall."""
-    block: str            # a door block
+    block: str | None     # a door block; None until the theme gives it
     places: list = field(default_factory=lambda: ['front'])   # 'front', 'back', 'left', 'right', 'wing front'
     wide: int = 1         # 2: a pair of doors side by side
     at: dict = field(default_factory=dict)      # {place: (x, y, z) of its (first) lower half}, set when built
@@ -59,10 +58,15 @@ def read_door(src, n, value):
             rest.append(p)
     _, p = _parts(src, n, ', '.join(rest), lambda p: None, 'door: front, oak')
     places, wide = list(dict.fromkeys(places)) or ['front'], wide or 1
-    name = '_'.join(p.split()) if p else DOOR_BLOCK
+    return Door(p and door_block(src, n, p), places, wide)
+
+
+def door_block(src, n, p):
+    """A door's block in plain words ('oak', 'oak door') -> its door block."""
+    name = '_'.join(p.split())
     for guess in (name, name + '_door'):
         if guess in PALETTE and PALETTE[guess].shape == 'door':
-            return Door(guess, places, wide)
+            return guess
     doors = [k[:-5] for k, m in PALETTE.items() if m.shape == 'door' and k.endswith('_door')]
     hint = _hint(name.removesuffix('_door'), doors).replace('_', ' ')
     _err(src, n, f"there is no door of '{p}'.{hint} Doors: {', '.join(doors).replace('_', ' ')}")

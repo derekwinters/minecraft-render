@@ -479,3 +479,60 @@ outputs = [
   { glob = "out/mason_step37_corner_tower_section.png", caption = "Cut through the middle, seen from the front: the tower's floor at the eaves" },
   { glob = "out/mason_step37_corner_tower_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+# Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
+[[render]]
+id = "mason-theme01-greymantle"
+title = "Mason theme 1: greymantle"
+scene = [{ path = "mason/mason_steps.py", args = ["theme01_greymantle"] }]
+outputs = [
+  { glob = "out/mason_theme01_greymantle_iso.png", caption = "Isometric view: walls, foot, corners and the roof's block from the greymantle theme" },
+  { glob = "out/mason_theme01_greymantle_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
+id = "mason-theme01b-override"
+title = "Mason theme 1b: a block in the file wins"
+scene = [{ path = "mason/mason_steps.py", args = ["theme01b_override"] }]
+outputs = [
+  { glob = "out/mason_theme01b_override_iso.png", caption = "Isometric view: the file's oak roof and stone brick corners over the greymantle theme" },
+  { glob = "out/mason_theme01b_override_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
+id = "mason-theme02-every-part"
+title = "Mason theme 2: every part from the theme"
+scene = [{ path = "mason/mason_steps.py", args = ["theme02_every_part"] }]
+outputs = [
+  { glob = "out/mason_theme02_every_part_iso.png", caption = "Isometric view: every block from the greymantle theme; 'yes' takes the theme's stairs and trim" },
+  { glob = "out/mason_theme02_every_part_front.png", caption = "Front elevation with rulers: polished diorite trim, dark oak doors, spruce patio and balcony" },
+]
+
+[[render]]
+id = "mason-theme03-timber"
+title = "Mason theme 3: the same house in the timber theme"
+scene = [{ path = "mason/mason_steps.py", args = ["theme03_timber"] }]
+outputs = [
+  { glob = "out/mason_theme03_timber_pair.png", caption = "The theme 2 house (greymantle, left) and the same lines in the timber theme (right)" },
+  { glob = "out/mason_theme03_timber_iso.png", caption = "Isometric view: every block from the timber theme" },
+  { glob = "out/mason_theme03_timber_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
+id = "mason-theme04-marks"
+title = "Mason theme 4: weathered walls and a steep roof from the theme"
+scene = [{ path = "mason/mason_steps.py", args = ["theme04_marks"] }]
+outputs = [
+  { glob = "out/mason_theme04_marks_iso.png", caption = "Isometric view: the greymantle theme's walls line says weathered and its roof line steep; the file says neither" },
+  { glob = "out/mason_theme04_marks_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
+id = "mason-theme04b-not-weathered"
+title = "Mason theme 4b: 'not' turns a theme's mark off"
+scene = [{ path = "mason/mason_steps.py", args = ["theme04b_not_weathered"] }]
+outputs = [
+  { glob = "out/mason_theme04b_not_weathered_pair.png", caption = "The theme 4 house (left) and the same house with 'walls: not weathered' and 'roof: gable, not steep' (right)" },
+  { glob = "out/mason_theme04b_not_weathered_iso.png", caption = "Isometric view: clean walls and a gentle roof in the greymantle theme's blocks" },
+  { glob = "out/mason_theme04b_not_weathered_front.png", caption = "Front elevation with rulers" },
+]

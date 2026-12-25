@@ -10,9 +10,8 @@ go inside the wing, in a wall's middle where a door is, or off the site.
 from dataclasses import dataclass
 
 from .geometry import _door_spot
-from .reading import OUT, _block, _err, _flag, _parts, _spot
+from .reading import OUT, _block, _err, _flag, _no_stray_not, _parts, _spot
 
-CHIMNEY_BLOCK = 'bricks'
 HEARTH_BLOCK = 'campfire'     # the fire in a hearth
 
 
@@ -21,7 +20,7 @@ class Chimney:
     """A one-block column outside the box: beside a side wall at one corner,
     or against the middle of a wall, with a hearth in the wall if asked."""
     place: str            # a wall ('left': against its middle) or a corner ('back right')
-    block: str
+    block: str | None     # None until the theme gives it
     hearth: bool = False  # a fire in the wall at floor level, the chimney behind it
     fire: tuple = ()      # (x, y, z) of the fire, set when built
     x: int = 0            # the column, set when built
@@ -37,13 +36,14 @@ class Chimney:
 def read_chimney(src, n, value):
     """'back right, bricks' or 'left, stone bricks, with a hearth' (any
     order; the block may be left out) -> a Chimney."""
-    hearth, value = _flag(value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
+    hearth, value = _flag(src, n, value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
+    _no_stray_not(src, n, value, ['with a hearth'])
     where, block = _parts(src, n, value, _spot, 'chimney: left, stone bricks, with a hearth')
     if where is None:
         _err(src, n, "where? Write a wall ('left', 'right', 'back') or a corner ('back right')")
     if hearth and where not in OUT:
         _err(src, n, "a hearth is in the middle of a wall: write it like 'chimney: left, with a hearth'")
-    return Chimney(where, _block(src, n, block, CHIMNEY_BLOCK), hearth)
+    return Chimney(where, _block(src, n, block), bool(hearth))
 
 
 # ------------------------------------------------------------------ laying out

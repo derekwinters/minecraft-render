@@ -1,0 +1,6 @@
+# Theme 1: a house in the greymantle theme. The theme gives the walls,
+# the foot, the corners and the roof's block; the file says only what
+# the house is and which roof.
+theme: greymantle
+box: 7 wide, 5 deep, 4 tall
+roof: gable

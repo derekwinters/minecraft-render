@@ -18,6 +18,17 @@ order = 10
 hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
 
+[[render]]
+id = "cottage-mason"
+title = "Farmhouse cottage in Mason (first greymantle module in the Mason language)"
+scene = ["farmhouse_ranch/cottage_mason.py"]
+outputs = [
+  { glob = "out/cottage_mason_compare.png", caption = "The Python cottage's approved exterior (left) and the same form written in Mason, cottage.mason (right): footprint, storeys, roof, porch, doors, windows, chimney; no dormers or decor yet" },
+  { glob = "out/cottage_mason_iso.png", caption = "The Mason cottage; each label quotes its line of cottage.mason" },
+  { glob = "out/cottage_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/cottage_mason_section.png", caption = "Cut through the middle and the left wall: the two storeys, the stairs and the cellar" },
+]
+
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
 id = "gatehouse"

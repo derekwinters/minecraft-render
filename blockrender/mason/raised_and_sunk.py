@@ -18,14 +18,12 @@ from ..palette import STAIRS_FOR
 from .geometry import _pair
 from .reading import FACING, _block, _count, _err, _number, _parts
 
-PLINTH_BLOCK = 'cobblestone'
-
 
 @dataclass
 class Plinth:
     """What a raised box stands on: a solid block under its footprint."""
     height: int           # blocks above the ground
-    block: str
+    block: str | None     # None until the theme gives it
 
 
 # ------------------------------------------------------------------ reading
@@ -35,7 +33,7 @@ def read_raised(src, n, value):
                            'raised: 1 block on cobblestone')
     if not height:
         _err(src, n, "how high? Write it like 'raised: 1 block on cobblestone'")
-    return Plinth(height, _block(src, n, block, PLINTH_BLOCK))
+    return Plinth(height, _block(src, n, block))
 
 
 read_sunk = _count('sunk', 'block', 1)    # '1 block' -> 1

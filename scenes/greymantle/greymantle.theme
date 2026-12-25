@@ -1,0 +1,20 @@
+# greymantle: the grey stone look of the greymantle style, for Mason
+# houses (docs/tools/mason.md, "Themes"). Each line says what a part is
+# made of when a house's own file doesn't; a block in the house's file
+# wins. The blocks are the style's roles (styles/greymantle.json); the
+# walls are weathered as the style weathers them (its 'weathering' mix:
+# 18 cracked and 12 mossy in 100) and the roof is steep as the castle's
+# slate roofs are (two rows up for each one in). A house turns either off
+# with 'walls: not weathered' or 'roof: gable, not steep'.
+stairs: spruce                                 # role bench
+raised: on cobblestone                         # role base
+walls: stone bricks, cobblestone at the foot, weathered   # roles wall and base; weathering
+corners: dark oak logs                         # role beam
+floor: smooth stone, spruce upstairs           # roles ground_floor and timber_planks
+door: dark oak                                 # role door
+patio: spruce                                  # role timber_planks
+balcony: spruce
+windows: glass panes                           # role glass
+trim: polished diorite                         # accent a, light colourway
+roof: deepslate tiles, steep                   # role roof; the castle's steep gables
+chimney: deepslate bricks                      # accent b, light colourway
