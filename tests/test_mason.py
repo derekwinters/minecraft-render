@@ -2055,6 +2055,55 @@ class RefinementAfterStep38(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class Step39Dormers(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step39_dormers.mason'))
+
+    def test_two_dormers_on_the_front_slope(self):
+        b, w = self.b, self.b.world
+        self.assertEqual(b.dormers.cells, [(5, 7, 5), (9, 7, 5)])   # over the ground storey's windows
+        for x in (5, 9):
+            self.assertEqual([w.get(x, y, 5).name for y in (7, 8)], ['glass_pane', 'glass_pane'])
+            self.assertEqual(w.get(x, 9, 5).name, 'spruce_planks')              # the little gable
+            self.assertEqual(w.get(x, 10, 5).name, 'oak_slab')                  # its ridge
+            self.assertEqual(w.get(x - 1, 8, 5).name, 'spruce_planks')          # a cheek
+            self.assertEqual(w.get(x - 1, 9, 4).name, 'oak_stairs')             # its roof, one out in front
+            self.assertIsNone(w.get(x, 7, 4))                                    # the eave cut in front of it
+        self.assertEqual(w.get(7, 7, 4).name, 'oak_stairs')                     # between them, the eave stays
+
+    def test_only_the_front_slope_changes_from_step38(self):
+        old = compile_file(os.path.join(STEPS, 'step38_half_storey.mason'))
+        diff = changed(old.world, self.b.world)
+        self.assertTrue(diff and all(y >= 7 and z <= 7 for x, y, z in diff), diff)
+
+    def test_spacing(self):
+        sys.path.insert(0, ROOT)
+        from blockrender.mason.dormers import _starts
+        self.assertEqual(_starts(8, 2), [0, 5])        # the cottage: cheeks on the corners, as the Python one
+        self.assertEqual(_starts(7, 1), [2])           # one in the middle
+        self.assertEqual(_starts(8, 1), [2])           # on a tie, left of the middle, as a door
+        self.assertEqual(_starts(11, 3), [0, 4, 8])
+
+    def test_words(self):
+        half = 'box: 7 wide, 5 deep, 4 tall, 2 tall upstairs\nstoreys: 2\n'
+        b = compile_text(half + 'roof: gable, oak\ndormer: 1\n')
+        self.assertEqual(b.dormers.count, {'front': 1})
+        b = compile_text(half + 'roof: gable, oak\ndormers: 2 at the front, 1 on the back slope\n')
+        self.assertEqual(b.dormers.count, {'front': 2, 'back': 1})
+        for text, expect in (('box: 7 wide, 5 deep, 4 tall\nroof: gable, oak\ndormers: 1\n', 'half storey'),
+                             (half + 'dormers: 1\n', "add one, like 'roof: gable, oak'"),
+                             (half + 'roof: hip, oak\ndormers: 1\n', 'not a hip roof'),
+                             (half + 'roof: gable, oak\ndormers: 1 at the left\n', 'gable end'),
+                             (half + 'roof: gable, oak\ndormers: 3\n', 'room for 2 dormers'),
+                             (half + 'roof: gable, oak\nchimney: front\ndormers: 1\n', 'chimney'),
+                             (half + 'roof: gable, oak\ndormers: front\n', 'how many'),
+                             (half + 'roof: gable, oak\ndormers: 1, 2 at the front\n', 'already given'),
+                             (half + 'roof: gable, oak\ndormers: 2 at the front, oak\n', "'oak' is extra")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

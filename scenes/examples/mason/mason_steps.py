@@ -234,6 +234,10 @@ def _labels(b, view):
         out.append(L(line(b, 'wing', '' if low else 'back in line with the box'),
                      (wx, wb.top + 1, (wb.z0 + wb.z1 + 1) / 2) if top else (wx, wb.base + 0.5, wb.z0),
                      side='right'))
+    if b.dormers and b.dormers.cells:                 # the rightmost dormer's window
+        dx, dy, dz = max(b.dormers.cells)
+        out.append(L(line(b, 'dormers', f'windows y = {dy} to {x.top + 1}'),
+                     (dx + 0.5, x.top + 1.5, dz + (0.5 if top else 0)), side='right'))
     if b.tower:                                       # its own storey, then its roof
         tb = b.tower.box
         tx = (tb.x0 + tb.x1 + 1) / 2

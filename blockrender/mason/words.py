@@ -12,6 +12,7 @@ from .box import read_box, read_storeys
 from .cellar import read_cellar
 from .chimney import read_chimney
 from .doors import read_door
+from .dormers import read_dormers
 from .jetty import read_jetty
 from .patio import read_patio
 from .raised_and_sunk import read_raised, read_sunk
@@ -47,6 +48,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'windows': read_windows,
     'trim': read_trim,
     'roof': read_roof,
+    'dormers': read_dormers,
     'tower': read_tower,
     'chimney': read_chimney,
 }

@@ -492,6 +492,18 @@ outputs = [
   { glob = "out/mason_step38_half_storey_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step39-dormers"
+title = "Mason step 39: dormers"
+scene = [{ path = "mason/mason_steps.py", args = ["step39_dormers"] }]
+outputs = [
+  { glob = "out/mason_step39_dormers_iso.png", caption = "Isometric view: two dormers on the front slope, lighting the half storey" },
+  { glob = "out/mason_step39_dormers_front.png", caption = "Front elevation with rulers: each dormer's window from y = 7 to 8, over the ground storey's windows" },
+  { glob = "out/mason_step39_dormers_rear.png", caption = "Isometric view from behind: the back slope has none" },
+  { glob = "out/mason_step39_dormers_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step39_dormers_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

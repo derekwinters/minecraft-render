@@ -76,6 +76,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
+| `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block. |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. Left out, the block is the theme's (plain: bricks). |
 
@@ -148,7 +149,7 @@ storey is the top one (`storeys: 2`), lower than the ground storey.
 Its windows follow one rule: a window upstairs needs wall over it. Under
 the eaves, the knee wall's top row has the roof over it, so the front
 and back walls of a gable roof get none (dormers are for those, see
-below); in the gable ends the wall goes on up, so a window there may
+[How dormers are built](#how-dormers-are-built)); in the gable ends the wall goes on up, so a window there may
 even reach above the knee wall, as far as the gable has wall over it. A
 hip roof has no gable ends, so only a knee wall of 3 or more gets
 windows (in its lower rows).
@@ -420,6 +421,33 @@ walls as in the box's (the wall the box and wing share gets none), and
 `doors: front, wing front` puts a door in the wing's front wall too. A
 chimney cannot go on the wing's side.
 
+### How dormers are built
+
+A dormer is 3 blocks wide: a cheek of the walls upstairs' block either
+side and a window between them. Its face stands in the plane of the wall
+below it, so the knee wall goes on up into it, and the window runs from
+one block above the floor (like every window) to one row above the knee
+wall: on a 2-tall knee wall, 2 tall. The main roof's eave is cut away in
+front of it. Its roof is a little gable of the roof's block running back
+from one block in front of the face: a stair on each cheek, a slab on
+the ridge over the window, a gable block of the walls over the window.
+It runs back until the main roof over its middle is as high as its
+ridge, and the main roof is cleared under it as far as that.
+
+The dormers on a slope are spread along its wall from corner to corner:
+the wall is shared out equally, one share each, and a dormer goes in the
+middle of each share; when it can't be centred, it moves to the nearer
+end of the wall, so the dormers sit evenly about the middle (a single
+one on an even wall goes left of the middle, as a door does). The
+farmhouse cottage's 8-wide wall gets its two at x = 4 to 6 and 9 to 11,
+the cheeks on the corner posts, as the Python cottage's. A wall needs a
+block of roof between two dormers: an 8-wide wall has room for 2, an
+11-wide one for 3; Mason says so when the line asks for more.
+
+A wall with dormers gets no windows of its own upstairs. Dormers need a
+half storey and a gable roof, on a slope that falls to their wall (not
+a gable end); a chimney against that wall's middle is in their way.
+
 ### How a tower is built
 
 A tower is a square of the box in one corner: its two outer walls are the
@@ -651,6 +679,7 @@ its error messages) and how it is built (where its blocks go).
 | `windows.py` | `windows:`: how many fit in each wall, and what they keep clear of. |
 | `trim.py` | `trim:`: lintels and sills. |
 | `roof.py` | `roof:`: every style by one rule. |
+| `dormers.py` | `dormers:`: spreading the dormers along a slope's wall, and building each. |
 | `tower.py` | `tower:`: the corner tower. |
 | `chimney.py` | `chimney:`: the column and the hearth. |
 
@@ -1884,3 +1913,29 @@ needed a change; every file still compiles to exactly the same blocks.
 | `storeys: 1.5` (or `1 and a half`): "storeys should be how many storeys" | "for a half storey, write 'storeys: 2' and say how tall it is on the box line, like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'" | How most people first write a half storey; the message leads to the one way. |
 | a `knee wall:` or `half storey:` line: "unknown word" | "a half storey's height goes on the box line, like ..." | As `ridge:` and `hearth:` lines already point to their line. |
 | `box: ..., 2 tall knee wall`: "not a size" | "say how tall the half storey's walls are, like '... 2 tall upstairs'" | Names the part the reader meant. |
+
+### Step 39: dormers
+
+Added a word: `dormers: 2 at the front` on the step 38 house. Two
+dormers stand on the front slope at x = 4 to 6 and 8 to 10, their
+windows (y = 7 to 8) right over the ground storey's, each under a little
+oak gable whose ridge slab is at y = 10, as high as the main ridge.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `dormers: 2 at the front` | yes | A count and a place, as a reader says it; `at the front` as the jetty line says it. |
+| `roof: gable, oak, 2 dormers at the front` | no | Dormers are a part with a window in it, not how the roof is; and the roof line is already the longest. |
+| `windows: ..., 2 dormers at the front` | no | The windows line says how many in each wall; dormers stand on the roof. |
+| `dormers: 2 at the front, 1 at the back` | yes | Each slope says its own count; one line for all the dormers. |
+
+| Choice | Why |
+|---|---|
+| no block on the line | A dormer is made of the house's blocks: the roof's, the walls upstairs' and the windows'. A block would need saying which part it is. |
+| 3 wide, and the window as tall as the knee wall plus one | The size follows the house, so the line is just a count; it is the Python cottage's dormer. |
+| the face in the wall's plane | It stands on the knee wall and needs nothing under it; the Python cottage's stands one block forward, on its porch roof. |
+| spread in equal shares, ties to the wall's ends | The windows' rule, but symmetric about the middle; it puts the cottage's two where the Python cottage has them. |
+| too many: an error, not fewer | A count on a line of its own should be built as said, or Mason says how many fit. |
+| gable roofs only so far | A hip roof's sloping ends meet a dormer by a corner; it can come when a house needs it. |
+| the dormer windows have no trim | Trim is put in before the roof; less decor. |
+
+Every earlier file still compiles to exactly the same blocks.
