@@ -1587,6 +1587,43 @@ class RefinementAfterStep29(unittest.TestCase):
             self.assertEqual(changed(compile_text(one + a).world, compile_text(one + b).world), set(), a)
 
 
+class Step30TallWindows(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step30_tall_windows.mason'))
+
+    def test_two_high_from_one_above_the_floor(self):
+        w = self.b.world
+        self.assertEqual(self.b.windows.tall, 2)
+        for x, y, z in self.b.windows.cells:
+            self.assertEqual((w.get(x, y, z).name, w.get(x, y + 1, z).name), ('glass_pane', 'glass_pane'))
+        self.assertEqual((w.get(5, 2, 5).name, w.get(5, 3, 5).name), ('glass_pane', 'glass_pane'))
+        self.assertEqual((w.get(5, 1, 5).name, w.get(5, 4, 5).name), ('deepslate_bricks', 'deepslate_bricks'))
+        self.assertEqual(w.get(7, 3, 5).name, 'deepslate_bricks')    # the door's lintel stays put
+
+    def test_only_the_windows_and_their_lintels_change_from_step29(self):
+        old = compile_file(os.path.join(STEPS, 'step29_weathered_walls.mason'))
+        diff = changed(old.world, self.b.world)
+        tops = {(x, y + 1, z) for x, y, z in self.b.windows.cells}           # the old lintels: glass now
+        lintels = {(x, y + 2, z) for x, y, z in self.b.windows.cells}
+        self.assertEqual(self.b.windows.cells, old.windows.cells)
+        self.assertEqual(diff, tops | lintels)
+
+    def test_words_and_limits(self):
+        for said in ('2 tall, 2 per wall', '2 per wall, 2 blocks tall', '2 per wall, glass panes, 2 high'):
+            self.assertEqual(compile_text(BOX + f'windows: {said}\n').windows.tall, 2, said)
+        self.assertEqual(compile_text(BOX + 'windows: 2 per wall\n').windows.tall, 1)
+        self.assertEqual(len(compile_text(BOX + 'windows: 1 per wall, 3 tall\n').windows.cells), 4)
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'windows: 1 per wall, 4 tall\n')
+        self.assertIn('a window 4 tall needs a storey at least 5 tall', str(cm.exception))
+
+    def test_a_tall_window_keeps_clear_of_a_stair_beside_any_of_its_rows(self):
+        text = 'box: 9 wide, 7 deep, 4 tall\nstoreys: 2\nstairs: oak\nwindows: 4 per wall'
+        short, tall = compile_text(text + '\n'), compile_text(text + ', 2 tall\n')
+        self.assertIn((6, 2, 9), tall.stairs.cells)          # beside the upper row of the window at x = 6
+        self.assertEqual(set(short.windows.cells) - set(tall.windows.cells), {(6, 1, 10)})
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

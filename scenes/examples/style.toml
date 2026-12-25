@@ -376,3 +376,17 @@ outputs = [
   { glob = "out/mason_step29_weathered_walls_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step29_weathered_walls_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step30-tall-windows"
+title = "Mason step 30: taller windows"
+scene = [{ path = "mason/mason_steps.py", args = ["step30_tall_windows"] }]
+outputs = [
+  { glob = "out/mason_step30_tall_windows_front.png", caption = "Front elevation with rulers: windows 2 high from y = 2 and 7, lintels at y = 4 and 9" },
+  { glob = "out/mason_step30_tall_windows_iso.png", caption = "Isometric view: every window two blocks high" },
+  { glob = "out/mason_step30_tall_windows_rear.png", caption = "Isometric view from behind: the back windows" },
+  { glob = "out/mason_step30_tall_windows_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step30_tall_windows_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step30_tall_windows_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step30_tall_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+]

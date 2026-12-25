@@ -173,10 +173,11 @@ class Balcony:
 
 @dataclass
 class Windows:
-    """The same number of one-block windows in every wall."""
+    """The same number of windows in every wall, each one block wide."""
     per_wall: int
     block: str
-    cells: list = field(default_factory=list)   # (x, y, z) of each window, set when built
+    tall: int = 1         # blocks high, up from one block above the floor
+    cells: list = field(default_factory=list)   # (x, y, z) of each window's lowest block, set when built
 
 
 @dataclass
@@ -500,12 +501,20 @@ def _jetty(src, n, value):
 
 
 def _windows(src, n, value):
-    """'2 per wall, glass panes' (either order; the block may be left out) -> Windows."""
-    count, block = _parts(src, n, value, _number(r'(\d+)\s+(?:per|in each|each)\s+wall'),
-                          'windows: 2 per wall, glass panes')
+    """'2 per wall, glass panes, 2 tall' (any order; the block and the
+    height may be left out: glass panes, 1 tall) -> Windows."""
+    tall, rest = 0, []
+    for p in _phrases(value):
+        m = re.fullmatch(r'(\d+)(\s+blocks?)?\s+(tall|high)', p)
+        if m and int(m[1]) and not tall:
+            tall = int(m[1])
+        else:
+            rest.append(p)
+    count, block = _parts(src, n, ', '.join(rest), _number(r'(\d+)\s+(?:per|in each|each)\s+wall'),
+                          'windows: 2 per wall, glass panes, 2 tall')
     if not count:
         _err(src, n, "how many? Write it like 'windows: 2 per wall'")
-    return Windows(count, _block(src, n, block, WINDOW_BLOCK))
+    return Windows(count, _block(src, n, block, WINDOW_BLOCK), tall or 1)
 
 
 def _storeys(src, n, value):
@@ -778,13 +787,16 @@ def compile_text(text, src='<text>'):
     windows = got.get('windows')
     doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
     fire = [ch.fire] if ch and ch.hearth else []
+    if windows and windows.tall >= box.height:          # a row of wall under each, from the floor
+        fail('windows', f'a window {windows.tall} tall needs a storey at least {windows.tall + 1} tall: '
+                        f'windows start 1 block above the floor')
     if windows:                                         # no windows beside a door or a hearth
         _windows_in(w, box, windows, [(x, z) for x, _, z in doors + fire], wing, stairs)
     trim, trimmed = got.get('trim'), []
     if trim:                                            # over each opening, under each window: wall only
         holes = windows.cells if windows else []
-        trimmed = [(x, y + 2, z) for x, y, z in doors] + [(x, y + 1, z) for x, y, z in holes + fire] + \
-                  [(x, y - 1, z) for x, y, z in holes]
+        trimmed = [(x, y + 2, z) for x, y, z in doors] + [(x, y + 1, z) for x, y, z in fire] + \
+                  [(x, y + windows.tall, z) for x, y, z in holes] + [(x, y - 1, z) for x, y, z in holes]
         if not trimmed:
             fail('trim', "there is nothing to trim: add a 'door:' or 'windows:' line")
         trimmed = [p for p in trimmed if w.get(*p) and w.get(*p).name in (box.walls, box.foot, box.upstairs)]
@@ -1007,8 +1019,8 @@ def _balcony_on(src, n, w, box, balcony, patio, door):
 
 def _windows_in(w, box, windows, keep, wing, stairs):
     """The same number of windows in each outside wall of the box and its
-    wing, one block up from the floor (level with the top of the door),
-    spread evenly; a wall too short for that many gets as many as fit. The
+    wing, from one block up from the floor (a one-block window is level
+    with the top of the door) up as tall as they are, spread evenly; a wall too short for that many gets as many as fit. The
     corners, each of `keep` (a door or hearth, (x, z)) and the blocks either
     side of it are left as wall, and so is a window that would open onto a
     stair just inside it. Each storey gets the same windows, one above the
@@ -1024,8 +1036,10 @@ def _windows_in(w, box, windows, keep, wing, stairs):
             k, y = min(windows.per_wall, len(cells)), box.storey_base(s) + 1
             for i in range(k):                          # the middle of k equal stretches
                 x, z = cells[int((i + 0.5) * len(cells) / k)]
-                if not on_stairs & {(x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)}:
-                    w.put(x, y, z, windows.block, axis=axis)
+                rows = range(y, y + windows.tall)
+                if not on_stairs & {(x + dx, yy, z + dz) for yy in rows for dx, dz in OUT.values()}:
+                    for yy in rows:
+                        w.put(x, yy, z, windows.block, axis=axis)
                     windows.cells.append((x, y, z))
 
 
