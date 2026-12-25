@@ -588,8 +588,7 @@ PART_OF = {               # words that are a part of another word's line
     'hearth': "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
 }
 PART_OF.update(dict.fromkeys(('base', 'base course', 'footing'), PART_OF['foot']), fireplace=PART_OF['hearth'])
-PART_OF.update(dict.fromkeys(('lintel', 'lintels', 'sill', 'sills'),
-                             "lintels and sills are the trim: write it like 'trim: deepslate bricks'"))
+PART_OF.update(dict.fromkeys(('lintel', 'sill'), "lintels and sills are the trim: write it like 'trim: deepslate bricks'"))
 
 
 def parse(text, src='<text>'):
@@ -604,8 +603,8 @@ def parse(text, src='<text>'):
         if not colon:
             _err(src, n, f"'{line}' needs a colon, like 'box: ...'")
         word = SAME_AS.get(written, written)                # 'stories:' is 'storeys:'
-        for other in (word + 's', word.removesuffix('s')):   # 'window:' is 'windows:'
-            if word not in WORDS and other in WORDS:
+        for other in (word + 's', word.removesuffix('s')):   # 'window:' is 'windows:', 'sills:' 'sill:'
+            if word not in WORDS and word not in PART_OF and (other in WORDS or other in PART_OF):
                 word = other
         if word in PART_OF:
             _err(src, n, PART_OF[word])

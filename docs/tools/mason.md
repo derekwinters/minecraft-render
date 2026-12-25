@@ -1021,3 +1021,15 @@ alike.
 
 Every earlier file still compiles to exactly the same blocks.
 
+### Refinement after step 28
+
+Reread all thirty files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a word that points to its line (`hearth:`, `foot:`, `lintel:`) had to be listed singular and plural | singular and plural both point to its line, as for every other word | The rule a reader already knows ("singular or plural both work") now holds everywhere; the compiler lists each such word once. |
+| `trim: deepslate bricks, chiseled stone bricks over the door`? | not added | Greymantle puts a chiseled lintel over its doors, but two blocks on the trim line is a second rule to learn; one block reads well enough. It can come back as a modifier if a house needs it. |
+| `surrounds:` (greymantle's notes) for `trim:`? | not added | A surround goes round the sides too, which Mason's trim never does; the word would promise something it doesn't build. |
+| the hearth picture said "Wall over the fire" over a lintel | "Lintel over the fire: deepslate bricks" when trimmed | Not a language change: the label names what is there. |
+
