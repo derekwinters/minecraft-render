@@ -1,11 +1,25 @@
 # Stone arch bridge
 
-**Chosen design (Derek): pointed (gothic) arches with the fence parapet**, a
-stone-brick wall railing between stone-brick posts. These are the defaults
-(`ARCH_STYLE = 'pointed'`, `PARAPET = 'fence'`) and every headline render shows
-them: the short span, the long span with a flat deck and the stepped long span,
-together in `arch_bridge_chosen_site.png`. The other arch shapes and parapets
-stay as switches and comparison renders.
+**Chosen design (Derek): the castle-wall body on 20-block bays with Derek's
+arch, 5 wide throughout** (Derek: "yup that's the bridge."): `build(openings,
+grid=True, west_x=90, body='wall', bay=20, parapet_out='flush',
+arch20='derek')` on the world grid (west bank-end post on x = 90). Buttresses
+on the 20s (100, 120, 140, 160 on the long span), lantern posts on the 0s, block posts on the 5s, fences on the deck edges, and
+each 17-clear opening built as Derek's arch (see *Derek's arch on the 20-block
+bays* and *Derek's runs*). Rendered by `arch_bridge_wallbody20_derek.py`:
+`out/arch_bridge_wallbody20_derek_long_iso.png`, `..._front.png`,
+`..._closeup.png` and `out/arch_bridge_wallbody20_tudor_vs_derek.png`. The
+build defaults are unchanged (`ARCH_STYLE =
+'pointed'`, `PARAPET = 'fence'`, `body='plain'`, `bay=10`,
+`arch20='four-centred'`), so the chosen design is reached through those
+switches.
+
+The previous choice was the pointed (gothic) arches with the fence parapet (the
+defaults, shown in `arch_bridge_chosen_site.png`: short span, long span with a
+flat deck and stepped long span). That and every other variant here (the other
+arch shapes and parapets, the grid placement, the other wall-body options, the
+Tudor 20-block bays and the arch smoothing study) are studies kept as switches
+and comparison renders.
 
 A sibling of the ward stone bridge: the same castle stone palette, different
 details. The arch shape and the parapet are switches, so one builder makes every
@@ -56,7 +70,7 @@ folder:
 |---|---|---|---|---|
 | `round` | 7 (walk y=70) | 9 clear, rise 5 | 5, 7, 9, 7, 5 on 4 piers (45 clear, 59 long) | semicircle; narrower arches spring higher (y=64, 65) so all share the crown |
 | `segmental` | 6 (walk y=69) | 13 clear, rise 3 | 11, 13, 11 on 2 piers (41 clear, 53 long) | flat circular segment, springs at the waterline, hood course over the ring |
-| `pointed` (default, chosen) | 8 (walk y=71) | 8 clear, rise 6 | 6, 8, 8, 8, 6 on 4 piers (48 clear, 64 long) | two-centred, radius 0.8 x width; the two apex columns meet in stairs |
+| `pointed` (default; the previous choice) | 8 (walk y=71) | 8 clear, rise 6 | 6, 8, 8, 8, 6 on 4 piers (48 clear, 64 long) | two-centred, radius 0.8 x width; the two apex columns meet in stairs |
 | `lintel` | 5 (walk y=68) | 6 clear | 5 x 5 on 4 piers (37 clear, 47 long) | flat smooth-stone lintel, bearing 1 on each support |
 
 The deck sits on the ring at the crown (one course; two for the segmental, whose
@@ -66,7 +80,7 @@ is high.
 
 | Parapet (`PARAPET`) | Blocks |
 |---|---|
-| `fence` (default, chosen) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier (on the world grid: the castle wall's block posts on the 5s and lantern posts on the 0s, see below) |
+| `fence` (default; the chosen design's parapet on the world grid) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier (on the world grid: the castle wall's block posts on the 5s and lantern posts on the 0s, see below) |
 | `posts` | stone-brick posts with diorite slab caps every 3 columns, 2-wide gaps between |
 | `solid` | a plain stone-brick wall 1 high with polished diorite slab coping |
 
@@ -96,7 +110,7 @@ a continuous stone-brick wall rail, block posts on the 5s, lantern posts on the
 0s, buttresses under the lantern posts and joined to them, no diorite slabs). The coordinate is the
 in-game one along the bridge (world X or world Z, whichever the bridge runs
 along), so paths started anywhere line up. Grid mode is opt-in and works with
-the fence parapet only (the chosen one); with it off, every build is the
+the fence parapet only (the chosen design's); with it off, every build is the
 approved one block for block.
 
 - **Placement**: `grid_origin(openings, arch, west_x)` gives the offset that puts
@@ -619,13 +633,13 @@ shared crown); lanterns over the piers too.
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge.py` writes
 `out/arch_bridge_*.png`: lineup (the four arch styles), elevations (the four long
 spans on one sheet), parapets (fence, posts, solid), and long_segmental_iso
-(a segmental, posts-parapet variant). Every other render shows the chosen
-pointed arches and fence parapet: chosen_site (short span, long span and
+(a segmental, posts-parapet variant). Every other render shows the
+pointed arches and fence parapet (the previous choice): chosen_site (short span, long span and
 stepped long span together), long_pointed_iso, long_pointed_upstream,
 long_pointed_stepped_iso, short_pointed_iso, short_stepped_iso, short_land.
 
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_grid.py`
-writes `out/arch_bridge_grid_*.png`, the chosen design on the world grid with the
+writes `out/arch_bridge_grid_*.png`, the pointed-arch design on the world grid with the
 castle wall's parapet and lantern posts at both bank ends, the west one on
 x = 100: short_iso and
 long_iso (flat decks), short_front (front elevation with in-game X and Y rulers,

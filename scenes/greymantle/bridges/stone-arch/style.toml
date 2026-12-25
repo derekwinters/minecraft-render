@@ -1,6 +1,9 @@
 # The stone arch bridge: a sibling of the ward stone bridge in the same castle stone
-# palette. Derek chose pointed (gothic) arches with the fence parapet: the default and
-# the headline design. The other arch shapes (round, segmental, flat lintel) and
+# palette. Derek's chosen design: the castle-wall body on 20-block bays with Derek's arch,
+# 5 wide throughout (build(..., grid=True, body='wall', bay=20, parapet_out='flush',
+# arch20='derek'), rendered by arch_bridge_wallbody20_derek.py). The earlier choice,
+# pointed (gothic) arches with the fence parapet, is still the default; every other
+# variant is a study. The other arch shapes (round, segmental, flat lintel) and
 # parapets (posts, solid; no merlons) stay as switches. Flat or stepped deck, over
 # water or land, short span (shore abutments only) or long span (piers with upstream
 # cutwaters). arch_bridge.py renders the designs; arch_bridge_grid.py places the chosen
@@ -8,16 +11,16 @@
 # castle-wall body option (buttresses, corbelled parapet, plinth; 7-wide arches, or 5-wide; 7 across, 5 across or 5 wide throughout; 2x2 end posts); arch_smoothing.py the arch smoothing study (close-ups of the 17-wide and 7-wide arches: stairs only, stairs and slabs, slabs only), with arch_runs.py Derek's column runs for the 17-wide arch, with stairs at columns 2-3 and 15-16 (Derek's arch); arch_bridge_wallbody20_derek.py Derek's arch on the 20-block bays (arch20='derek'); concept renders only, no 3D exports yet.
 # Every size is an ESTIMATE, recorded in arch_kit.py. Spec: docs/tools/style-manifest.md.
 title = "Stone Arch Bridge"
-summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice), short or long span, flat or stepped deck; round, segmental and lintel arches and posts or solid parapets stay as options."
+summary = "A ward-palette stone bridge. Derek's chosen design: the castle-wall body on 20-block bays with Derek's arch, 5 wide throughout (buttresses on the 20s, lantern posts on the 0s, block posts on the 5s). The earlier choice, pointed (gothic) arches with a fence parapet, stays the default; round, segmental and lintel arches, other parapets, decks and wall-body options are studies."
 order = 30
 hero = "chosen/arch_bridge_chosen_site.png"
 
 [[render]]
 id = "chosen"
-title = "Chosen design"
+title = "Previous choice: pointed arches, fence parapet"
 scene = "arch_bridge.py"
 outputs = [
-  { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet: short span, long span, stepped long span" },
+  { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet (the previous choice): short span, long span, stepped long span" },
 ]
 
 [[render]]
@@ -214,10 +217,10 @@ outputs = [
 
 [[module.variants]]
 id = "wall-body-20-derek"
-title = "Castle-wall body, 20-block bays with Derek's arch (option)"
-summary = "Derek, on the study arch: \"arch is good\". body='wall', bay=20, arch20='derek' on the long span, 5 wide throughout: the 20-block bays unchanged (buttresses on 100, 120, 140, 160, lantern posts on every 0-line, block posts on the 5s, ends 90 and 170) with each 17-clear opening built from the study's columns (shared with arch_runs.py): jamb stair (deepslate on the faces) on the springing line y=63, stairs at 2-3 / 15-16 (66/66.5, 67/67.5), Derek's runs 4-5 slab (67.5), 6-7 block (68), 8-10 slab (68.5), chiseled keystone y=69 above 9. Springing, keystone and deck (walk y=71) are where the Tudor arches have them, so nothing else changes."
+title = "Castle-wall body, 20-block bays with Derek's arch (chosen design)"
+summary = "Chosen design (Derek: \"yup that's the bridge.\"). Derek, on the study arch: \"arch is good\". body='wall', bay=20, arch20='derek' on the long span, 5 wide throughout: the 20-block bays unchanged (buttresses on 100, 120, 140, 160, lantern posts on every 0-line, block posts on the 5s, ends 90 and 170) with each 17-clear opening built from the study's columns (shared with arch_runs.py): jamb stair (deepslate on the faces) on the springing line y=63, stairs at 2-3 / 15-16 (66/66.5, 67/67.5), Derek's runs 4-5 slab (67.5), 6-7 block (68), 8-10 slab (68.5), chiseled keystone y=69 above 9. Springing, keystone and deck (walk y=71) are where the Tudor arches have them, so nothing else changes."
 outputs = [
-  { glob = "out/arch_bridge_wallbody20_derek_long_iso.png", caption = "20-block bays with Derek's arch, 5 wide throughout, from downstream left" },
+  { glob = "out/arch_bridge_wallbody20_derek_long_iso.png", caption = "Chosen design: 20-block bays with Derek's arch, 5 wide throughout, from downstream left" },
   { glob = "out/arch_bridge_wallbody20_derek_front.png", caption = "Front elevation with in-game X and Y: Derek's arch in all three openings, piers and buttresses on the 20s" },
   { glob = "out/arch_bridge_wallbody20_derek_closeup.png", caption = "The west arch (102..118) close up, columns 1-17 numbered: jamb stair, stairs 2 and 3, Derek's runs, keystone" },
   { glob = "out/arch_bridge_wallbody20_tudor_vs_derek.png", caption = "Long span front elevations on the same x: four-centred (Tudor) arches (top) and Derek's arch (bottom)" },
