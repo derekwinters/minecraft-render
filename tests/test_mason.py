@@ -210,6 +210,41 @@ class Step4Raised(unittest.TestCase):
         self.assertEqual(b.world.get(7, 0, 4).name, 'glass')
 
 
+class Step5Sunk(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step05_sunk.mason'))
+
+    def test_floor_one_below_the_grass(self):
+        w, box = self.b.world, self.b.box
+        self.assertEqual((self.b.sunk, box.base), (1, -1))
+        floor = names_at(w, -2)
+        for x in range(box.x0, box.x1 + 1):
+            for z in range(box.z0, box.z1 + 1):
+                self.assertEqual(floor[(x, z)], 'stone_bricks', (x, z))
+
+    def test_walls_start_below_grade(self):
+        w, box = self.b.world, self.b.box
+        self.assertEqual(w.get(box.x0 + 1, -1, box.z0).name, 'stone_bricks')   # where grass was
+        self.assertEqual(w.get(box.x0, -1, box.z0).name, 'oak_log')
+        self.assertEqual(w.get(box.x0, 2, box.z0).name, 'oak_log')             # 4 tall: y -1..2
+        self.assertEqual(w.get(box.x0, 3, box.z0).name, 'oak_stairs')        # roof on top
+        self.assertNotIn((box.x0 + 1, -1, box.z0 + 1), w)                      # dug out inside
+
+    def test_earth_around_and_grass_on_top(self):
+        w, box = self.b.world, self.b.box
+        self.assertEqual(w.get(0, -1, 0).name, 'grass_block')
+        self.assertEqual(w.get(0, -2, 0).name, 'dirt')
+        self.assertEqual(w.get(box.x0 - 1, -2, box.z0).name, 'dirt')
+        self.assertNotIn((0, -3, 0), w)
+
+    def test_everything_above_is_step3_lowered_by_one(self):
+        three = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+        for (x, y, z), blk in three.world.items():
+            if y >= 0:
+                self.assertEqual(self.b.world.get(x, y - 1, z).name, blk.name, (x, y, z))
+        self.assertEqual(self.b.roof.ridge_y, three.roof.ridge_y - 1)
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -249,6 +284,12 @@ class Errors(unittest.TestCase):
 
     def test_no_room_for_the_step(self):
         self.check(BOX + 'at: 2 from left, 0 from front\nraised: 1\n', 'house.mason:5:', 'front step')
+
+    def test_raised_and_sunk(self):
+        self.check(BOX + 'raised: 1\nsunk: 1\n', 'house.mason:5:', 'raised or sunk, not both')
+
+    def test_sunk_words(self):
+        self.check(BOX + 'sunk: deep\n', 'house.mason:4:', "like 'sunk: 1'")
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

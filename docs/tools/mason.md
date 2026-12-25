@@ -36,6 +36,7 @@ roof: gable, oak
 | `floor` | `floor: oak planks` | Optional. The floor's block; the walls' block if left out. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
 | `raised` | `raised: 1, cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. The block is the plinth's; left out, it is cobblestone. |
+| `sunk` | `sunk: 1` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 
 `site`, `box` and `walls` are needed; the rest are optional.
@@ -53,6 +54,14 @@ under them). `4 tall` still means 4 blocks of wall above the floor, so
 the whole box and its roof move up. A stair of the plinth's block (or the
 block itself, when it has no stairs) climbs to the floor in the middle of
 the front, one per block of height.
+
+### How a sunk box is built
+
+The site gets dirt under its grass, down to the box's floor. The floor is
+that many blocks below the grass, the walls start on it (so the lowest
+wall blocks stand where the grass was), and the inside is dug out. `4
+tall` still counts from the floor, so less of the wall shows above the
+ground. There is no way down into it yet.
 
 ### How a gable roof is built
 
@@ -115,5 +124,11 @@ plinth one block above the grass, with a step up in the middle of the
 front. The step leads to a blank wall until the door step. A front cut
 view is drawn for a raised box.
 
-Next steps: a box sunk one block into the ground (step 5), then a refinement pass.
-Later: a door and windows, chimneys, second levels and patios, one at a time.
+### Step 5: sunk into the ground
+
+Added `sunk: 1`: the floor is one block below the grass, the lowest row of
+wall is below grade, and the site gets a layer of dirt under its grass. A
+front cut view shows the part below the ground.
+
+Next steps: a refinement pass over all five files. Then a door and
+windows, a chimney, second levels and patios, one at a time.

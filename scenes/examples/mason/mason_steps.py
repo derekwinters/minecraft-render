@@ -66,6 +66,10 @@ def labels(b, view):
             out.append(L('Step up at the front (the door comes later)',
                          (xm + 0.5, x.base - 0.5, x.z0 - 0.5 if top else x.z0 - 1),
                          side='left' if view == 'front' else 'right'))
+    if b.sunk and not top:
+        out.append(L(f'Sunk {b.sunk}: floor at y = {x.base - 1}, below the grass',
+                     (x.x1 - 0.5 if view == 'front' else x.x0 + 1.5, 0.1, x.z0),
+                     side='right' if view == 'front' else 'left'))
     if roof is not None:
         out.append(L(f'Roof: {roof.style}, ridge at y = {roof.ridge_y}',
                      roof_point(b), side='right' if top else 'left'))
@@ -80,6 +84,9 @@ def section_labels(b):
              side='left'),
            L(f'Wall, cut: {x.height} tall from y = {x.base}', (x.x0 + 0.5, x.base + x.height / 2, 0),
              side='left')]
+    if b.sunk:
+        out.append(L(f'Below the ground: {b.sunk} block of wall, dirt around it',
+                     (x.x1 + 0.5, -0.5, 0), side='right'))
     if pl is not None:
         out.append(L(f'Plinth: {nice(pl.block)}, {pl.height} above the ground',
                      (x.x1 + 0.5, x.base - 0.5, 0), side='right'))

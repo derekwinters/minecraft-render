@@ -1,0 +1,8 @@
+# Step 5: the step 3 house sunk one block into the ground:
+# the floor is one block below the grass.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+corners: oak logs
+roof: gable, oak
+sunk: 1

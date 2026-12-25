@@ -57,3 +57,14 @@ outputs = [
   { glob = "out/mason_step04_raised_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step04_raised_section.png", caption = "Cut through the middle, seen from the front" },
 ]
+
+[[render]]
+id = "mason-step05-sunk"
+title = "Mason step 5: sunk into the ground"
+scene = [{ path = "mason/mason_steps.py", args = ["step05_sunk"] }]
+outputs = [
+  { glob = "out/mason_step05_sunk_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step05_sunk_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step05_sunk_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step05_sunk_section.png", caption = "Cut through the middle, seen from the front: the wall below the grass" },
+]

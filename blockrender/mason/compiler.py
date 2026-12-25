@@ -22,6 +22,7 @@ from ..world import World
 
 CHUNK = 16                # blocks along one side of a Minecraft chunk
 GROUND = 'grass_block'    # the site's ground
+EARTH = 'dirt'            # under the ground, as deep as a sunk box needs
 ROOF_BLOCK = 'oak'        # a roof's block when the file names none
 ROOF_STYLES = ('gable',)
 PLINTH_BLOCK = 'cobblestone'  # what a raised box stands on when the file names none
@@ -102,6 +103,7 @@ class Build:
     world: World
     roof: Roof | None = None
     plinth: Plinth | None = None
+    sunk: int = 0         # blocks the floor is below the ground
 
 
 # ------------------------------------------------------------------ reading
@@ -156,6 +158,14 @@ def _raised(src, n, value):
         _err(src, n, "how high? Write it like 'raised: 1, cobblestone'")
     block = block or PLINTH_BLOCK
     return Plinth(height, block, STAIRS_FOR.get(block, block))
+
+
+def _sunk(src, n, value):
+    """'1' or '1 block' -> 1."""
+    m = re.fullmatch(r'(\d+)(\s+blocks?)?', value)
+    if not m or not int(m[1]):
+        _err(src, n, f"sunk should be how many blocks down, like 'sunk: 1', not '{value}'")
+    return int(m[1])
 
 
 def _site(src, n, value):
@@ -222,6 +232,7 @@ WORDS = {
     'corners': _block,
     'roof': _roof,
     'raised': _raised,
+    'sunk': _sunk,
 }
 
 
@@ -270,13 +281,19 @@ def compile_text(text, src='<text>'):
                       f'{box.z1 + 1} from front; the site is {site.width} x {site.depth})')
 
     plinth = facts['raised'][1] if 'raised' in facts else None
-    box.base = plinth.height if plinth else 0
+    sunk = facts['sunk'][1] if 'sunk' in facts else 0
+    if plinth and sunk:
+        _err(src, facts['sunk'][0], f"a box can be raised or sunk, not both "
+                                    f"(raised is on line {facts['raised'][0]})")
+    box.base = plinth.height if plinth else -sunk
     if plinth and box.z0 - plinth.height < 0:
         _err(src, facts['raised'][0], 'there is no room on the site for the front step: '
                                       'move the box back with at:')
 
     w = World()
     w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
+    if sunk:                                            # earth under the grass, down to the floor
+        w.fill(0, box.base - 1, 0, site.width - 1, -2, site.depth - 1, EARTH)
     if plinth:                                          # solid under the footprint, plus a step
         w.fill(box.x0, 0, box.z0, box.x1, box.base - 1, box.z1, plinth.block)
         xm = (box.x0 + box.x1) // 2
@@ -296,7 +313,7 @@ def compile_text(text, src='<text>'):
     roof = facts['roof'][1] if 'roof' in facts else None
     if roof:
         _gable(w, box, roof)
-    return Build(src, site, box, w, roof, plinth)
+    return Build(src, site, box, w, roof, plinth, sunk)
 
 
 def _gable(w, box, roof):
