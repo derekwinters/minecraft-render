@@ -38,7 +38,7 @@ GROUND = 'grass_block'    # the site's ground
 EARTH = 'dirt'            # under the ground, as deep as a sunk box needs
 ROOF_BLOCK = 'oak'        # a roof's block when the file names none
 WALL_BLOCK = 'stone_bricks'  # the walls' block when the file has no 'walls:' line
-ROOF_STYLES = ('gable', 'hip', 'shed')
+ROOF_STYLES = ('gable', 'hip', 'shed', 'flat')
 PLINTH_BLOCK = 'cobblestone'  # what a raised box stands on when the file names none
 DOOR_BLOCK = 'oak_door'       # a door's block when the file names none
 WINDOW_BLOCK = 'glass_pane'   # the windows' block when the file names none
@@ -741,6 +741,7 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     hip:   the same, with the two ends sloping too, so all four sides slope.
     shed:  one slope, rising from the front to the back one block for every
            two back: stairs and slabs in turn.
+    flat:  one layer of slabs on top of the walls.
 
     Wherever a row passes over a wall, the wall is filled up to it with the
     wall block: the triangles at a gable's ends, a shed's sides and back.
@@ -749,13 +750,14 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     from the box it joins and stops at it).
     """
     if along_x is None:
-        along_x = roof.style == 'shed' or box.width >= box.depth
+        along_x = roof.style in ('shed', 'flat') or box.width >= box.depth
     roof.ridge_along = 'x' if along_x else 'z'
     # u runs along the ridge, v across it (from the low front side up).
     u0, u1 = (box.x0, box.x1) if along_x else (box.z0, box.z1)
     v0, v1 = (box.z0, box.z1) if along_x else (box.x0, box.x1)
     up, down, right, left = ('+z', '-z', '+x', '-x') if along_x else ('+x', '-x', '+z', '-z')
-    hip, shed = roof.style == 'hip', roof.style == 'shed'
+    hip, shed, flat = roof.style == 'hip', roof.style == 'shed', roof.style == 'flat'
+    one_way = shed or flat                              # rows from front to back, no ridge
 
     def at(u, y, v):
         return (u, y, v) if along_x else (v, y, u)
@@ -770,18 +772,18 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
 
     ulo, uhi, vlo, vhi, k = u0 - 1, u1 + 1, v0 - 1, v1 + 1, 0
     while vlo <= vhi and ulo <= uhi:
-        y = box.top + ((k + 1) // 2 if shed else k)     # a shed climbs half as fast
-        row = [(u, vlo, None if shed and k % 2 else up) for u in range(ulo, uhi + 1)]
-        if vlo == vhi and not shed:                     # the ridge: a slab
+        y = box.top + (1 if flat else (k + 1) // 2 if shed else k)   # a shed climbs half as fast
+        row = [(u, vlo, None if flat or shed and k % 2 else up) for u in range(ulo, uhi + 1)]
+        if vlo == vhi and not one_way:                  # the ridge: a slab
             row = [(u, vlo, None) for u in range(ulo, uhi + 1)]
-        elif not shed:
+        elif not one_way:
             row += [(u, vhi, down) for u in range(ulo, uhi + 1)]
         if hip and vlo < vhi:                           # the sloping ends
             row += [(u, v, f) for u, f in ((ulo, right), (uhi, left)) for v in range(vlo + 1, vhi)]
         for u, v, facing in row:
             put(u, y, v, roof.cap) if facing is None else put(u, y, v, roof.block, facing=facing)
         roof.ridge_y = y
-        vlo, vhi, k = vlo + 1, vhi - (not shed), k + 1
+        vlo, vhi, k = vlo + 1, vhi - (not one_way), k + 1
         ulo, uhi = ulo + hip, uhi - hip
 
 

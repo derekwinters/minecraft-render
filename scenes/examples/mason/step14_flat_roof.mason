@@ -1,0 +1,7 @@
+# Step 14: the step 3 house with a flat roof: one layer of oak slabs on
+# top of the walls, overhanging by a block all round.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+corners: oak logs
+roof: flat, oak

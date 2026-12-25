@@ -174,3 +174,13 @@ outputs = [
   { glob = "out/mason_step13_wing_door_and_windows_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step13_wing_door_and_windows_rear.png", caption = "Isometric view from behind: windows in the wing's back and side walls" },
 ]
+
+[[render]]
+id = "mason-step14-flat-roof"
+title = "Mason step 14: a flat roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step14_flat_roof"] }]
+outputs = [
+  { glob = "out/mason_step14_flat_roof_iso.png", caption = "Isometric view: one layer of slabs on the walls" },
+  { glob = "out/mason_step14_flat_roof_front.png", caption = "Front elevation with rulers: the slabs overhang by a block" },
+  { glob = "out/mason_step14_flat_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]

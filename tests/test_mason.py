@@ -765,6 +765,33 @@ class Step13WingDoorAndWindows(unittest.TestCase):
             self.assertEqual(b.door.places, places, said)
 
 
+class Step14FlatRoof(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step14_flat_roof.mason'))
+
+    def test_one_layer_of_slabs_with_an_overhang(self):
+        w, r, box = self.b.world, self.b.roof, self.b.box
+        self.assertEqual((r.style, r.ridge_y), ('flat', 4))
+        top = names_at(w, 4)
+        self.assertEqual(set(top), {(x, z) for x in range(box.x0 - 1, box.x1 + 2)
+                                    for z in range(box.z0 - 1, box.z1 + 2)})
+        self.assertEqual(set(top.values()), {'oak_slab'})
+        self.assertEqual(names_at(w, 5), {})                                 # nothing above it
+
+    def test_only_the_roof_changes_from_step3(self):
+        three = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+        roof3 = {p for p, _ in three.world.items() if p[1] >= 3 and three.world.get(*p).name
+                 in ('oak_stairs', 'oak_slab')} | {p for p, blk in three.world.items()
+                                                   if p[1] > 3}
+        roof14 = {(x, 4, z) for (x, z) in names_at(self.b.world, 4)}
+        self.assertEqual(changed(three.world, self.b.world), roof3 | roof14)
+
+    def test_flat_roof_on_a_wing_and_a_chimney(self):
+        b = compile_text(BOX + 'wing: left, 4 wide, 3 deep\nroof: flat, spruce\nchimney: back right\n')
+        self.assertEqual(b.world.get(b.wing.box.x0, 4, b.wing.box.z1).name, 'spruce_slab')
+        self.assertEqual(b.chimney.top, 6)
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -844,6 +871,7 @@ class Errors(unittest.TestCase):
     def test_high_side_only_for_a_shed_at_the_back(self):
         self.check(BOX + 'roof: shed, high at the left\n', 'house.mason:4:', 'only be high at the back')
         self.check(BOX + 'roof: gable, high at the back\n', 'house.mason:4:', 'only a shed roof')
+        self.check(BOX + 'roof: flat, high at the back\n', 'house.mason:4:', 'only a shed roof')
 
     def test_wing_words(self):
         self.check(BOX + 'wing: 5 wide, 3 deep\n', 'house.mason:4:', 'which side')

@@ -58,7 +58,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front` and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front, wing front, oak` makes both. Left out, the place is `front`. |
 | `patio` | `patio: front, 3 deep, oak` | Optional. A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs (or, for `flat`, slabs) for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -161,6 +161,12 @@ block for every two blocks back: a row of stairs, then a row of slabs
 half a block higher, in turn. It has a one-block overhang all round. The side
 walls are filled up to the slope with the walls' block, and the back
 wall up to the roof, so the back is the tall side.
+
+### How a flat roof is built
+
+One layer of slabs of the roof's block, sitting on top of the walls and
+overhanging them by one block all round. Nothing is filled in above the
+walls. A chimney rises to 2 blocks above the slabs.
 
 ### How a wing is built
 
@@ -443,4 +449,14 @@ Two open points from earlier steps were fixed here:
   11b is the only file this changes; the gable and hip roofs are as
   before.
 
-Next steps: a flat roof, then a second-storey balcony over the patio.
+### Step 14: a flat roof
+
+Added `roof: flat, oak` to the step 3 house: a layer of oak slabs on the
+walls with the same one-block overhang as the other roofs. It is a
+fourth style on the `roof:` line, so there is no new word, and Mason
+builds it by the same rule as the others: rows across the box from
+front to back, here with no climb at all and slabs in place of stairs.
+
+A parapet (a low wall round the edge) was left out: it needs a second
+block and a rule for how it meets the overhang, and a flat roof reads
+clearly without it. It can come later as `roof: flat, oak, parapet`.
