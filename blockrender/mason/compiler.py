@@ -160,6 +160,15 @@ class Patio:
 
 
 @dataclass
+class Balcony:
+    """The upper storey's floor carried out over the patio, with a fence round
+    its edge and a door onto it."""
+    block: str
+    fence: str = ''       # set when built
+    door: tuple = ()      # (x, y, z) of its door's lower half, set when built
+
+
+@dataclass
 class Stairs:
     """A straight flight up to each floor above, in place of the ladder."""
     block: str            # a stairs block
@@ -197,6 +206,7 @@ class Build:
     wing: Wing | None = None
     said: dict = field(default_factory=dict)   # {word: what its line says, as written}
     words: dict = field(default_factory=dict)  # {word: the word as written ('doors')}
+    balcony: Balcony | None = None
 
 
 # ------------------------------------------------------------------ reading
@@ -424,6 +434,12 @@ def _patio(src, n, value):
     return Patio(depth or PATIO_DEPTH, _block(src, n, block) if block else PATIO_BLOCK)
 
 
+def _balcony(src, n, value):
+    """'front, oak' (either order; both may be left out) -> a Balcony."""
+    _, block = _parts(src, n, _front(src, n, value, 'balcony'), lambda p: None, 'balcony: front, oak')
+    return Balcony(_block(src, n, block) if block else PATIO_BLOCK)
+
+
 def _wing(src, n, value):
     """'right, 5 wide, 3 deep' (any order) -> a Wing."""
     size, side = _sizes(src, n, value, 'wing: right, 5 wide, 3 deep', ('wide', 'deep'), ('left', 'right'))
@@ -460,6 +476,7 @@ WORDS = {                 # in the order a file is read: ground up
     'wing': _wing,
     'door': _door,
     'patio': _patio,
+    'balcony': _balcony,
     'windows': _windows,
     'roof': _roof,
     'chimney': _chimney,
@@ -585,9 +602,12 @@ def compile_text(text, src='<text>'):
             door.x, door.y, door.z = x, box.base, b.z0
         else:                                           # its own step, when raised or sunk
             steps[:0] = _steps(w, b, b.z0, plinth.height if plinth else sunk, plinth)
+    balcony = got.get('balcony')
+    if balcony:
+        _balcony_on(src, line['balcony'], w, box, balcony, patio, door)
     windows = got.get('windows')
     if windows:
-        _windows_in(w, box, windows, door, wing, stairs)
+        _windows_in(w, box, windows, door, wing, stairs, balcony)
     roof = got.get('roof')
     if roof:
         _roof_on(w, box, roof)
@@ -608,7 +628,7 @@ def compile_text(text, src='<text>'):
         w.fill(ch.x, 0, ch.z, ch.x, ch.top, ch.z, ch.block)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, chimney, ladder,
                  patio, steps, stairs, wing, {word: fact[2] for word, fact in facts.items()},
-                 {word: fact[3] for word, fact in facts.items()})
+                 {word: fact[3] for word, fact in facts.items()}, balcony)
 
 
 def _shell(w, box, plinth):
@@ -691,14 +711,34 @@ def _steps(w, box, front, count, plinth):
     return cells
 
 
-def _windows_in(w, box, windows, door, wing=None, stairs=None):
+def _balcony_on(src, n, w, box, balcony, patio, door):
+    """The floor between the ground and upper storeys, carried out over the
+    whole patio; a fence along its front and sides; a door from the upper
+    storey above the front door."""
+    if box.storeys < 2:
+        _err(src, n, "a balcony is on the upper storey: add 'storeys: 2'")
+    if not patio:
+        _err(src, n, "a balcony stands over the patio: add 'patio: front'")
+    y, z0 = box.storey_base(1) - 1, patio.z0
+    wood = balcony.block.removesuffix('_planks')
+    balcony.fence = wood + '_fence' if wood + '_fence' in PALETTE else 'oak_fence'
+    w.fill(box.x0, y, z0, box.x1, y, box.z0 - 1, balcony.block)
+    w.fill(box.x0, y + 1, z0, box.x1, y + 1, z0, balcony.fence)
+    for x in (box.x0, box.x1):
+        w.fill(x, y + 1, z0, x, y + 1, box.z0 - 1, balcony.fence)
+    balcony.door = ((box.x0 + box.x1) // 2, y + 1, box.z0)
+    w.door(*balcony.door, door.block if door else DOOR_BLOCK, facing='-z')
+
+
+def _windows_in(w, box, windows, door, wing=None, stairs=None, balcony=None):
     """The same number of windows in each outside wall of the box and its
     wing, one block up from the floor (level with the top of the door),
     spread evenly; a wall too short for that many gets as many as fit. The
     corners, each door and the blocks either side of it are left as wall,
     and so is a window that would open onto a stair just inside it. Each
     storey gets the same windows, one above the other."""
-    walls = _walls(box, door.x if door and 'front' in door.places else None,
+    walls = _walls(box, door.x if door and 'front' in door.places else
+                   balcony.door[0] if balcony else None,
                    ('right' if wing.right else 'left') if wing else None)
     if wing:
         wd = [x for x, _, z in door.cells if z == wing.box.z0 and x != door.x] if door else []

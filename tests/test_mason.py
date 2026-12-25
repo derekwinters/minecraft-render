@@ -792,6 +792,50 @@ class Step14FlatRoof(unittest.TestCase):
         self.assertEqual(b.chimney.top, 6)
 
 
+class Step15Balcony(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step15_balcony.mason'))
+
+    def test_the_upper_floor_carried_out_over_the_patio(self):
+        w, box, p = self.b.world, self.b.box, self.b.patio
+        self.assertEqual((box.x0, box.x1, p.z0, box.z0), (4, 10, 2, 5))
+        for x in range(4, 11):
+            for z in range(2, 5):
+                self.assertEqual(w.get(x, 5, z).name, 'oak_planks', (x, z))   # level with y = 5
+                for y in range(1, 5):
+                    self.assertNotIn((x, y, z), w)                           # headroom on the patio
+
+    def test_a_fence_round_its_edge(self):
+        w = self.b.world
+        fence = {(x, z) for (x, z), n in names_at(w, 6).items() if n == 'oak_fence'}
+        self.assertEqual(fence, {(x, 2) for x in range(4, 11)} | {(4, 3), (4, 4), (10, 3), (10, 4)})
+
+    def test_a_door_onto_it_above_the_front_door(self):
+        w, bal = self.b.world, self.b.balcony
+        self.assertEqual(bal.door, (7, 6, 5))
+        self.assertEqual((w.get(7, 6, 5).name, w.get(7, 7, 5).name), ('oak_door', 'oak_door'))
+
+    def test_only_the_balcony_changes_from_step10(self):
+        ten = compile_file(os.path.join(STEPS, 'step10_stairs.mason'))
+        expect = {(x, 5, z) for x in range(4, 11) for z in range(2, 5)}
+        expect |= {(x, 6, z) for x, z in [(x, 2) for x in range(4, 11)] + [(4, 3), (4, 4), (10, 3), (10, 4)]}
+        expect |= {(7, 6, 5), (7, 7, 5)}
+        self.assertEqual(changed(ten.world, self.b.world), expect)
+
+    def test_fence_follows_the_wood(self):
+        b = compile_text(BOX + 'storeys: 2\npatio: front\nbalcony: spruce\n')
+        self.assertEqual((b.balcony.block, b.balcony.fence), ('spruce_planks', 'spruce_fence'))
+        self.assertEqual(b.world.get(*b.balcony.door).name, 'oak_door')     # no door line: oak
+
+    def test_balcony_needs_storeys_and_a_patio(self):
+        for text, said in ((BOX + 'patio: front\nbalcony: oak\n', "add 'storeys: 2'"),
+                           (BOX + 'storeys: 2\nbalcony: oak\n', "add 'patio: front'"),
+                           (BOX + 'storeys: 2\npatio: front\nbalcony: back\n', 'only go at the front')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+
+
 class RefinementAfterStep14(unittest.TestCase):
     def test_a_roof_block_may_be_named_as_slabs(self):
         plain = compile_text(BOX + 'roof: flat, oak\n')

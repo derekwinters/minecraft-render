@@ -109,7 +109,7 @@ def _labels(b, view):
                 'Front step (no door yet)'
             out.append(L(name, (sx + 0.5, 0.2 if view == 'front' else sy + 0.5,
                                 sz + 0.5 if top else sz), side='right'))
-    if b.patio:
+    if b.patio and not (top and b.balcony):          # the balcony covers it from above
         p = b.patio
         out.append(L(line(b, 'patio', 'at floor level'),
                      (x.x0 + 1.5, x.base - (0.5 if view == 'front' else 0), p.z0 + 1.5 if top else p.z0)
@@ -135,8 +135,16 @@ def _labels(b, view):
     if x.storeys > 1 and not top:                     # the upper storey's front wall
         up = x.storey_base(1)
         out.append(L(line(b, 'storeys', f'each {x.height} tall, a floor between'),
-                     (x.x1 + 0.5 if view == 'front' else x.x0 + 1.5, up + 2.5, x.z0),
+                     (x.x1 + 0.5, up + 1.5, x.z0) if view == 'front' else (x.x0 + 1.5, up + 2.5, x.z0),
                      side='right' if view == 'front' else 'left'))
+    if b.balcony:
+        bx, by, bz = b.balcony.door
+        out.append(L(line(b, 'balcony', f'floor at y = {by - 1}, over the patio'),
+                     (x.x0 + 1.5, by + 1, b.patio.z0 + 0.5) if top else (x.x0 + 1.5, by + 0.5, b.patio.z0 + 0.5),
+                     side='left'))
+        if not (top and roof is not None):
+            out.append(L('Door onto the balcony', (bx + 0.5, by + 0.5, bz + 0.1) if not top
+                         else (bx + 0.5, by + 2, bz + 0.1), side='right'))
     if b.wing:
         wb = b.wing.box
         wx = (wb.x0 + 1 + wb.x1 + 1) / 2 if b.wing.right else (wb.x0 + wb.x1) / 2
@@ -223,6 +231,11 @@ def side_labels(b):
         out.append(L(line(b, 'door', 'opens onto the patio'), (d.x, d.y + 1, d.z + 0.5), side='right'))
     if b.steps:
         out.append(L('Step down from the patio', (sx, sy + 0.3, sz + 0.5), side='right'))
+    if b.balcony:
+        bx, by, bz = b.balcony.door
+        out.append(L(line(b, 'balcony', f'floor at y = {by - 1}, level with the upper floor'),
+                     (bx, by - 0.5, p.z0 + 1.5), side='right'))
+        out.append(L('Door onto the balcony', (bx, by + 1, bz + 0.5), side='right'))
     return on_edges(out)
 
 
