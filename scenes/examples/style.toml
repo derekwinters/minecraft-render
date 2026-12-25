@@ -507,3 +507,13 @@ outputs = [
   { glob = "out/mason_theme02_every_part_iso.png", caption = "Isometric view: every block from the greymantle theme; 'yes' takes the theme's stairs and trim" },
   { glob = "out/mason_theme02_every_part_front.png", caption = "Front elevation with rulers: polished diorite trim, dark oak doors, spruce patio and balcony" },
 ]
+
+[[render]]
+id = "mason-theme03-timber"
+title = "Mason theme 3: the same house in the timber theme"
+scene = [{ path = "mason/mason_steps.py", args = ["theme03_timber"] }]
+outputs = [
+  { glob = "out/mason_theme03_timber_pair.png", caption = "The theme 2 house (greymantle, left) and the same lines in the timber theme (right)" },
+  { glob = "out/mason_theme03_timber_iso.png", caption = "Isometric view: every block from the timber theme" },
+  { glob = "out/mason_theme03_timber_front.png", caption = "Front elevation with rulers" },
+]

@@ -18,11 +18,13 @@ import re
 import sys
 
 from blockrender import L, Style, iso, ortho, render
+from blockrender.world import World
 from blockrender.mason import CHUNK, compile_file
 from blockrender.mason.theme import find_theme
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHUNK_LINE = (70, 90, 150)       # colour of the dashed chunk-edge guides
+PAIR_GAP = 4                     # blocks between two sites side by side (a proposal)
 
 
 def chunk_guides(site):
@@ -577,6 +579,7 @@ def render_step(path):
     render(w, ortho('front'), f'out/mason_{step}_front.png', ruler=True, grid=True,
            title=f'{title}: front elevation', labels=lab['front'], min_long_side=canvas(lab['front']))
     if kind == 'theme':                               # a theme is about the look: two views say it
+        render_pair(path, b, step, title)
         return
     render(w, ortho('top'), f'out/mason_{step}_top.png', ruler=True, grid=True,
            title=f'{title}: plan from above', labels=lab['top'], min_long_side=canvas(lab['top']),
@@ -622,6 +625,26 @@ def render_step(path):
         render(w, iso('back-right' if right else 'back-left'), f'out/mason_{step}_rear.png',
                style=Style(ao=0.3), title=f'{title}: from behind', labels=rear,
                min_long_side=canvas(rear))
+
+
+def render_pair(path, b, step, title):
+    """For a theme file built on another ('the theme 2 house'), both houses
+    on their sites side by side, the other on the left: the same lines,
+    two themes."""
+    with open(path) as f:
+        m = re.search(r'the theme (\d+) house', f.read())
+    found = m and glob.glob(os.path.join(HERE, f'theme{int(m[1]):02d}_*.mason'))
+    if not found:
+        return
+    a, w, dx = compile_file(found[0]), World(), b.site.width + PAIR_GAP
+    for (x, y, z), blk in a.world.items():
+        w.put(x, y, z, blk.name, **blk.props)
+    for (x, y, z), blk in b.world.items():
+        w.put(x + dx, y, z, blk.name, **blk.props)
+    labs = [L(f'theme: {h.theme}  ({os.path.basename(p)})', (h.box.x0 + off + 0.5, h.roof.ridge_y + 1, h.box.z0 + 2.5),
+              side=side) for h, p, off, side in ((a, found[0], 0, 'left'), (b, path, dx, 'right'))]
+    render(w, iso('front-left'), f'out/mason_{step}_pair.png', style=Style(ao=0.3), labels=labs,
+           title=f'{title}: the same lines in two themes', min_long_side=canvas(labs))
 
 
 if __name__ == '__main__':

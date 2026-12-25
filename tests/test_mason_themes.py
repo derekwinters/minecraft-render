@@ -209,5 +209,28 @@ class Theme2EveryPart(unittest.TestCase):
             self.assertIn(part, str(cm.exception))
 
 
+class Theme3Timber(unittest.TestCase):
+    def setUp(self):
+        self.grey = compile_file(os.path.join(STEPS, 'theme02_every_part.mason'))
+        self.timber = compile_file(os.path.join(STEPS, 'theme03_timber.mason'))
+
+    def test_the_same_lines_but_the_theme(self):
+        self.assertEqual({k: v for k, v in self.grey.said.items() if k != 'theme'},
+                         {k: v for k, v in self.timber.said.items() if k != 'theme'})
+
+    def test_the_same_shape_other_blocks(self):
+        g, t = self.grey.world, self.timber.world
+        self.assertEqual(set(p for p, _ in g.items()), set(p for p, _ in t.items()))
+        self.assertEqual((self.timber.box.walls, self.timber.box.foot, self.timber.roof.block),
+                         ('calcite', 'stone_bricks', 'spruce_stairs'))
+        changed = sum(g.get(*p).name != blk.name for p, blk in t.items())
+        self.assertGreater(changed, 300)
+
+    def test_timber_is_a_library_theme(self):
+        from blockrender.mason.theme import find_theme
+        self.assertTrue(find_theme('', 0, 'timber', None).endswith(os.path.join('mason', 'themes', 'timber.theme')))
+        self.assertTrue(find_theme('', 0, 'greymantle', None).endswith(os.path.join('greymantle', 'greymantle.theme')))
+
+
 if __name__ == '__main__':
     unittest.main()

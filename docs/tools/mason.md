@@ -502,7 +502,8 @@ chimney: deepslate bricks
   from the first of: the house file's own folder; a style's folder,
   `scenes/<style>/` (the greymantle theme is
   `scenes/greymantle/greymantle.theme`, beside the style's other files);
-  the library's `blockrender/mason/themes/` (generic themes, `plain`).
+  the library's `blockrender/mason/themes/` (generic themes: `plain`,
+  and `timber`, plaster between oak posts on a stone foot).
 - A theme file follows the house file's rules: `#` notes, any order,
   singular or plural, and each word once. A mistake names the theme file
   and line, for example `greymantle.theme:3: there are no slabs of
@@ -541,8 +542,11 @@ storey with its front and left walls and the floor above cut away) and
 from inside) for a hearth. A shed
 roof or a wing also gets `_rear.png`; with a wing on the right the iso
 view is from the front right. The theme files (`theme*.mason`) render
-only `_iso.png` and `_front.png`, labelling every line, with what came
-from the theme marked `(theme)` or `from the theme`. From Python, `blockrender.mason.compile_file(path)` returns
+only `_iso.png` and `_front.png`, labelling the lines a theme gave a
+block to: `walls (theme): ...` for a line all from the theme, and
+`door: front  (theme: dark oak)` for the block of a line the file
+wrote. A theme file built on another ("the theme 2 house") also gets
+`_pair.png`: both houses side by side. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
 
 ## How the compiler is organised
@@ -1661,3 +1665,31 @@ exactly the same blocks.
 | `trim: yes` in a theme file: "there is no block called 'yes'" | "a theme names the block itself, like 'trim: polished diorite'" | `yes` is the house file's word; the theme is where the block is named. |
 | `trim: yes` with no theme: "the theme plain says no block for the trim" | "with no theme, the trim needs a block: write one, like 'trim: polished diorite'" | The reader never wrote "plain"; the message talks about their file. |
 | the theme files' labels: every computed label too | only the lines a theme gave a block to, with the box and the theme | Twenty labels crossed; a theme picture is about blocks. |
+
+### Theme 3: a second theme
+
+Added a generic theme to the library, `timber` (calcite walls on a stone
+brick foot between oak log corners, oak floors, spruce doors, trim and
+roof, brick chimney), and `theme03_timber.mason`: the theme 2 house with
+only its theme line changed. The pair render shows both houses side by
+side; every block of the house is in the same place, and more than 300
+of them change.
+
+| Choice | Why |
+|---|---|
+| `timber` in the library, `greymantle` in its style's folder | Timber belongs to no style; greymantle's blocks are its style's roles. Both are found by name, so a file doesn't say where a theme is. |
+| the same file with one line changed | Proves the shape: a theme changes every block and nothing else (a test checks the places match). |
+| a side-by-side render | The comparison the owner asked for, in one picture. |
+
+No change to the language was needed for a second theme. Every earlier
+file still compiles to exactly the same blocks.
+
+### Refinement after theme 3
+
+Reread both themes and the four examples. Nothing to refine: the timber
+theme needed no new word, mark or message, and no file changed. One
+thing is noted for later: two themes of the same name in two places
+(say `scenes/a/stone.theme` and `scenes/b/stone.theme`) take the first
+found, house folder first, then the style folders in name order, then
+the library; a style's theme should carry the style's name to stay
+clear.
