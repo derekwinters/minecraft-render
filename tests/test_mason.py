@@ -2186,6 +2186,17 @@ class Step41WindowsPerWall(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep41(unittest.TestCase):
+    def test_none_on_a_wall_and_per_side(self):
+        box = 'box: 8 wide, 6 deep, 4 tall\n'
+        b = compile_text(box + 'windows: 2 per wall, none at the front, no windows on the left\n')
+        self.assertEqual([b.windows.count(0, w) for w in ('front', 'left', 'back')], [0, 0, 2])
+        self.assertFalse([p for p in b.windows.cells if p[2] == b.box.z0])
+        with self.assertRaises(MasonError) as cm:
+            compile_text(box + 'windows: 2 per side\n')
+        self.assertIn("'2 on each side'", str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

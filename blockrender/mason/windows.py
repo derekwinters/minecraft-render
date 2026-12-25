@@ -60,6 +60,9 @@ def read_windows(src, n, value):
                          "'windows: 2 per wall, 1 per wall upstairs'")
         up = re.fullmatch(r'upstairs:? (.+)|(.+) upstairs|upstairs', p)
         q, into = (up[1] or up[2] or '', upstairs) if up else (p, ground)
+        if re.fullmatch(r'\d+\s+(?:windows?\s+)?(?:per|a|each)\s+side', q):
+            _err(src, n, "for the side walls, write '2 on each side'; for every wall, '2 per wall'")
+        q = re.sub(r'^(?:no|none)(?:\s+windows?)?\s+(?=at |on |in )', '0 ', q)   # 'none at the front': 0
         each = re.fullmatch(r'(\d+)\s+(?:windows?\s+)?(?:at|on|in)\s+(?:the\s+)?(front|back|left|right|each side|'
                             r'both sides|sides)(?:\s+(?:walls?|sides?))?', q)
         for wall in (['left', 'right'] if each and 'side' in each[2] else [each[2]] if each else []):

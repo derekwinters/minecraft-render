@@ -2018,3 +2018,13 @@ front keeps its one beside the door and the sides their two.
 | still as many as fit | A wall's own number is spread and fitted as every window is; the back of the farmhouse cottage asks for 3 and gets 2 beside its door. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 41
+
+Reread all forty-three files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `windows: 2 per wall, 0 at the front` worked, but `none at the front` (or `no windows on the left`): "there is no block called ..." | the same as `0 at the front` | How a reader says a blank wall. |
+| `windows: 2 per side`: "there is no block called '2 per side'" | "for the side walls, write '2 on each side'; for every wall, '2 per wall'" | `per side` could mean either; the message gives both. |
