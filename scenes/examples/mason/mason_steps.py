@@ -162,7 +162,7 @@ def _labels(b, view):
                      side='right' if view == 'front' else 'left'))
     if x.upstairs and not top:                        # the upper storey's walls and the beam under them
         up = x.storey_base(1)
-        out.append(L(line(b, 'walls'),
+        out.append(L(line(b, 'walls', weathering(b)),
                      (x.x1 - 2.5, up + 1.5, uz) if view == 'iso' else (x.x0 + 1.5, up + 2.5, uz),
                      side='right' if view == 'iso' else 'left'))
         out.append(L(f'Beam: {nice(x.corners)}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, uz), side='left'))
@@ -209,6 +209,14 @@ def _labels(b, view):
         out.append(L(line(b, 'roof', roof_fact(roof)),
                      roof_point(b), side='right' if top or roof.style == 'flat' else 'left'))
     return out
+
+
+def weathering(b):
+    """What weathering did, for the walls' label: how many blocks of each kind."""
+    if not b.box.weathered:
+        return ''
+    names = [blk.name for _, blk in b.world.items()]
+    return f"{sum(n.startswith('cracked_') for n in names)} cracked, {sum(n.startswith('mossy_') for n in names)} mossy"
 
 
 def iso_side(b):
@@ -269,6 +277,8 @@ def rear_labels(b):
         wb = b.wing.box
         out.append(L(line(b, 'wing', 'its back wall in line with the box\'s'),
                      ((wb.x0 + wb.x1 + 1) / 2, wb.base + 1.5, wb.z1 + 1), side='right'))
+    if x.weathered:                                   # the back wall: the most stone in one view
+        out.append(L(line(b, 'walls', weathering(b)), (x.x1 - 0.5, x.base + 2.5, x.z1 + 1), side='left'))
     if roof is not None and roof.style == 'shed':
         mid = (x.x0 + x.x1) // 2
         wall_top = max(y for (xx, y, z), blk in b.world.items() if (xx, z) == (mid, x.z1)
@@ -472,10 +482,12 @@ def render_step(path):
                    clip={'z': (b.box.z0 - 3, b.box.z1 + 3)}, title=f'{title}: {place} elevation', labels=door_side_labels(b, place))
     shed = b.roof is not None and b.roof.style == 'shed'
     back_door = b.door is not None and 'back' in b.door.at
-    if (b.chimney and b.chimney.back) or shed or b.wing or back_door:   # hidden from the front: look from behind
-        right = b.wing.right if b.wing else not b.chimney or b.chimney.right
+    if (b.chimney and b.chimney.back) or shed or b.wing or back_door or b.box.weathered:   # look from behind
+        c = b.chimney                                 # a chimney in a side wall's middle: the other side
+        right = b.wing.right if b.wing else not c or (c.wall != 'right' if c.wall else c.right)
         render(w, iso('back-right' if right else 'back-left'), f'out/mason_{step}_rear.png',
-               style=Style(ao=0.3), title=f'{title}: from behind', labels=rear_labels(b))
+               style=Style(ao=0.3), title=f'{title}: from behind', labels=rear_labels(b),
+               min_long_side=canvas(rear_labels(b)))
 
 
 if __name__ == '__main__':

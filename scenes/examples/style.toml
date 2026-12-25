@@ -362,3 +362,17 @@ outputs = [
   { glob = "out/mason_step28_trim_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step28_trim_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step29-weathered-walls"
+title = "Mason step 29: weathered walls"
+scene = [{ path = "mason/mason_steps.py", args = ["step29_weathered_walls"] }]
+outputs = [
+  { glob = "out/mason_step29_weathered_walls_iso.png", caption = "Isometric view: cracked and mossy stone bricks mixed into the ground storey, the calcite upstairs clean" },
+  { glob = "out/mason_step29_weathered_walls_rear.png", caption = "Isometric view from behind: the back and right walls, weathered" },
+  { glob = "out/mason_step29_weathered_walls_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step29_weathered_walls_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step29_weathered_walls_section.png", caption = "Cut through the middle, seen from the front: the cellar walls weathered too" },
+  { glob = "out/mason_step29_weathered_walls_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step29_weathered_walls_top.png", caption = "Plan from above, chunk edges dashed" },
+]

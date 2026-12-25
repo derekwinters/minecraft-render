@@ -58,7 +58,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. |
-| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. |
+| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`; `worn` is the same). |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. |
@@ -147,6 +147,25 @@ sunk box it is the lowest row that shows, the one at the grass. On a
 raised house it sits on the plinth, so with a cobblestone plinth the
 house has a two-block cobblestone base: the plinth under the floor, the
 foot beside it. A wing gets the same foot.
+
+### How weathered walls are built
+
+`weathered` swaps some blocks of the walls for their cracked and mossy
+kinds: about 18 in 100 cracked and 12 in 100 mossy, the rest as they
+are. Which blocks is fixed by where they are, so a file builds the same
+house every time (there is no seed to set), and moving it with `at:`
+gives a different but just as even pattern. It touches the walls' blocks
+(the walls, the foot and the walls upstairs) wherever they stand in the
+edge of the house: walls, gable ends, a parapet, the cellar's walls, and
+a plinth's edge when it is the foot's block. It never touches a chimney,
+the corners, trim or floors inside.
+
+Only some blocks have such kinds: stone bricks (cracked and mossy),
+cobblestone (mossy), deepslate bricks and polished blackstone bricks
+(cracked). Others stay as they are, so `walls: stone bricks, calcite
+upstairs, weathered` weathers the stone and leaves the calcite clean.
+When nothing on the line can weather, Mason says so and lists the blocks
+that can.
 
 ### How a jetty is built
 
@@ -355,7 +374,7 @@ python -m blockrender scenes/examples/mason/mason_steps.py
 renders every step to `out/mason_<step>_iso.png`, `_front.png` and
 `_top.png`, plus `_section.png` (a cut through the middle, seen from the
 front) for a raised or sunk box, more than one storey or a cellar, `_rear.png` (from
-behind) for a chimney at the back, and `_side.png` (a cut through the
+behind) for a chimney at the back or weathered walls, and `_side.png` (a cut through the
 door, seen from the left) for a patio, balcony or jetty, `_rear.png` for a back door,
 `_left.png` or `_right.png` (the elevation from that side) for a side door, and `_inside.png` (the ground
 storey with its front and left walls and the floor above cut away) and
@@ -1032,4 +1051,27 @@ needed a change; every file still compiles to exactly the same blocks.
 | `trim: deepslate bricks, chiseled stone bricks over the door`? | not added | Greymantle puts a chiseled lintel over its doors, but two blocks on the trim line is a second rule to learn; one block reads well enough. It can come back as a modifier if a house needs it. |
 | `surrounds:` (greymantle's notes) for `trim:`? | not added | A surround goes round the sides too, which Mason's trim never does; the word would promise something it doesn't build. |
 | the hearth picture said "Wall over the fire" over a lintel | "Lintel over the fire: deepslate bricks" when trimmed | Not a language change: the label names what is there. |
+
+### Step 29: weathered walls
+
+Added `weathered` to the walls line, with no new word: `walls: stone
+bricks, cobblestone at the foot, calcite upstairs, weathered` on the
+step 28 house. The stone ground storey and the cellar get cracked and
+mossy bricks, the cobblestone foot a little moss, greymantle's worn
+body mix; the calcite upstairs stays clean.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `walls: stone bricks, weathered` | yes | Weathering is how the walls look, so it marks the walls line like `upstairs` and `at the foot`. One word says it. |
+| `weathering: 18% cracked, 12% mossy` | no | A second line about the walls, and numbers a reader must invent. `weathering:` now points to the walls line. |
+| a `seed:` to choose the pattern | no | The pattern is fixed by position: a file always builds the same house, and nothing new to learn. |
+
+| Choice | Why |
+|---|---|
+| about 70 / 18 / 12 | Greymantle's body mix for stone bricks, from its material list. |
+| blocks without kinds stay as they are; an error only when nothing on the line can weather | `weathered` reads as a fact about the whole wall; the pale calcite above a worn stone storey is what one would expect. A line where it does nothing at all is most likely a mistake. |
+| the edge of the house only | Floors default to the walls' block; a mossy floor indoors would be odd, and a stone chimney has its own line. |
+| mossy cobblestone added to the library | The cobblestone foot is greymantle's base course; without its mossy kind half the walls line would never weather. It is a generic block, in its own commit. |
+
+Every earlier file still compiles to exactly the same blocks.
 

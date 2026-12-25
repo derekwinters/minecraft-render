@@ -1542,6 +1542,42 @@ class Step28Trim(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class Step29WeatheredWalls(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step29_weathered_walls.mason'))
+
+    def test_only_wall_blocks_change_from_step28_to_their_kinds(self):
+        trim = compile_file(os.path.join(STEPS, 'step28_trim.mason'))
+        kinds = {'stone_bricks': {'cracked_stone_bricks', 'mossy_stone_bricks'},
+                 'cobblestone': {'mossy_cobblestone'}}
+        diff = changed(trim.world, self.b.world)
+        self.assertTrue(diff)
+        for p in diff:
+            self.assertIn(self.b.world.get(*p).name, kinds[trim.world.get(*p).name], p)
+            self.assertTrue(p[0] in (4, 10) or p[2] in (4, 5, 9), p)   # the walls' edge, not the chimney (x = 3)
+
+    def test_the_same_every_time(self):
+        again = compile_file(os.path.join(STEPS, 'step29_weathered_walls.mason'))
+        self.assertEqual(changed(again.world, self.b.world), set())
+
+    def test_about_18_cracked_and_12_mossy_in_100(self):
+        b = compile_text('site: 2x2 chunks\nbox: 25 wide, 25 deep, 12 tall\nwalls: stone bricks, weathered\n')
+        names = [blk.name for (x, y, z), blk in b.world.items() if y >= 0]
+        cracked, mossy = names.count('cracked_stone_bricks') / len(names), names.count('mossy_stone_bricks') / len(names)
+        self.assertAlmostEqual(cracked, 0.18, delta=0.03)
+        self.assertAlmostEqual(mossy, 0.12, delta=0.03)
+
+    def test_blocks_without_kinds(self):
+        b = compile_text(BOX.replace('stone bricks', 'calcite, cobblestone at the foot, weathered'))
+        self.assertEqual({blk.name for (x, y, z), blk in b.world.items() if y == 1}, {'calcite'})
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX.replace('stone bricks', 'calcite, weathered'))
+        self.assertIn("calcite can't weather: only", str(cm.exception))
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'weathering: yes\n')
+        self.assertIn("'walls: stone bricks, weathered'", str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
