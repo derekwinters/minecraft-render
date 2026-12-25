@@ -432,3 +432,15 @@ outputs = [
   { glob = "out/mason_step33_windows_upstairs_hearth.png", caption = "The hearth from inside" },
   { glob = "out/mason_step33_windows_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step34-lower-wing"
+title = "Mason step 34: a wing one storey high"
+scene = [{ path = "mason/mason_steps.py", args = ["step34_lower_wing"] }]
+outputs = [
+  { glob = "out/mason_step34_lower_wing_iso.png", caption = "Isometric view: the wing's roof meets the house's left wall under the upper windows" },
+  { glob = "out/mason_step34_lower_wing_front.png", caption = "Front elevation with rulers: the wing's ridge at y = 6, the upper windows at y = 7" },
+  { glob = "out/mason_step34_lower_wing_rear.png", caption = "Isometric view from behind: the wing's back wall in line with the house's" },
+  { glob = "out/mason_step34_lower_wing_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step34_lower_wing_top.png", caption = "Plan from above, chunk edges dashed" },
+]

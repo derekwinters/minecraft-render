@@ -119,7 +119,9 @@ class Wing:
     right: bool           # on the box's right (else its left)
     wide: int             # blocks it sticks out from the box's side wall
     deep: int
+    storeys: int = 0      # fewer storeys than the box; 0 means as many
     box: Box | None = None   # the wing as a box (the shared wall included), set when built
+    roof_y: int = 0       # y of its roof's ridge, set when built
 
 
 @dataclass
@@ -436,9 +438,16 @@ def _floor(src, n, value):
 
 
 def _wing(src, n, value):
-    """'right, 5 wide, 3 deep' (any order) -> a Wing."""
-    size, side = _sizes(src, n, value, 'wing: right, 5 wide, 3 deep', ('wide', 'deep'), ('left', 'right'))
-    return Wing(side == 'right', size['wide'], size['deep'])
+    """'right, 5 wide, 3 deep, 1 storey' (any order; the storeys may be left
+    out: as many as the box) -> a Wing."""
+    storeys, rest = 0, []
+    for p in _phrases(value):
+        m = re.fullmatch(r'(\d+)\s+(storey|story|stories|storeys)( tall| high)?', p)
+        if m and storeys:
+            _err(src, n, f"'{p}' is extra: say how many storeys once, like 'wing: right, 5 wide, 3 deep, 1 storey'")
+        storeys, rest = (int(m[1]), rest) if m else (storeys, rest + [p])
+    size, side = _sizes(src, n, ', '.join(rest), 'wing: right, 5 wide, 3 deep', ('wide', 'deep'), ('left', 'right'))
+    return Wing(side == 'right', size['wide'], size['deep'], storeys)
 
 
 DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right',
@@ -707,7 +716,7 @@ def compile_text(text, src='<text>'):
     if box.jetty and box.storeys < 2:
         fail('jetty', "a jetty is the upper storey sticking out: add 'storeys: 2'")
     ch = got.get('chimney')
-    clash = {'wing': True, 'balcony': True, 'chimney': box.jetty_sides or ch and ch.wall == 'front',
+    clash = {'wing': box.jetty_sides, 'balcony': True, 'chimney': box.jetty_sides or ch and ch.wall == 'front',
              'patio': 'patio' in got and got['patio'].roofed}   # parts that meet the jettied wall
     for word in WORDS:
         if box.jetty and word in got and clash.get(word):
@@ -731,8 +740,11 @@ def compile_text(text, src='<text>'):
         _err(src, line.get('at', line['box']), f'the box runs off the site there (it ends at '
              f'{box.x1 + 1} from left, {box.z1 + 1} from front; the site is {site.width} x {site.depth})')
     if wing:
+        if wing.storeys > box.storeys:
+            fail('wing', f"a wing can have as many storeys as the box ({box.storeys}) but no more")
         wing.box = dataclasses.replace(box, width=wing.wide + 1, depth=wing.deep, z0=box.z1 - wing.deep + 1,
-                                       x0=box.x1 if wing.right else box.x0 - wing.wide)
+                                       x0=box.x1 if wing.right else box.x0 - wing.wide,
+                                       storeys=wing.storeys or box.storeys, jetty=0)
         if not 0 <= wing.box.x0 <= wing.box.x1 < site.width:
             fail('wing', 'the wing runs off the site: move the box with at:')
     plinth, sunk = got.get('raised'), got.get('sunk', 0)
@@ -804,7 +816,7 @@ def compile_text(text, src='<text>'):
         _shell(w, b, plinth)
     if wing:                                            # open into the wing, storey by storey
         shared = box.x1 if wing.right else box.x0
-        for i in range(box.storeys):
+        for i in range(wing.box.storeys):
             w.clear(shared, box.storey_base(i), wing.box.z0 + 1,
                     shared, box.storey_base(i) + box.height - 1, wing.box.z1 - 1)
     cellar_ladder = _cellar(w, box) if box.cellar else []
@@ -842,7 +854,14 @@ def compile_text(text, src='<text>'):
         if windows.upstairs:                            # upstairs: clear of its own doors and the chimney
             behind = [(ch.x - OUT[ch.wall][0], ch.z - OUT[ch.wall][1])] if ch and ch.wall else []
             up_keep = [(x, z) for x, y, z in doors if y > box.base] + behind
-        _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep)
+        hidden = set()                                  # the box's wall behind a lower wing's roof
+        roof = got.get('roof')
+        if wing and wing.box.storeys < box.storeys and roof:
+            scratch, shared, out = World(), box.x1 if wing.right else box.x0, 1 if wing.right else -1
+            _roof_on(scratch, wing.box, dataclasses.replace(roof), along_x=True,
+                     keep_out=(lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0))
+            hidden = {(shared, y, z) for (x, y, z), _ in scratch.items() if x == shared + out}
+        _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep, hidden)
     trim, trimmed = got.get('trim'), []
     if trim:                                            # over each opening, under each window: wall only
         holes = windows.cells if windows else []
@@ -858,8 +877,10 @@ def compile_text(text, src='<text>'):
     if roof:
         _roof_on(w, box.storey_box(box.storeys - 1), roof)
         if wing:                                        # the same style, running out from the box
-            _roof_on(w, wing.box, dataclasses.replace(roof), along_x=True,
+            wroof = dataclasses.replace(roof)
+            _roof_on(w, wing.box, wroof, along_x=True,
                      keep_out=(lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0))
+            wing.roof_y = wroof.ridge_y
     if patio and patio.roofed:
         _patio_roof(src, line['patio'], w, box, patio)
     if ch:
@@ -1075,7 +1096,7 @@ def _balcony_on(src, n, w, box, balcony, patio, door):
     w.door(*balcony.door, door.block if door else DOOR_BLOCK, facing='-z')
 
 
-def _windows_in(w, box, windows, keep, wing, stairs, up_keep):
+def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=()):
     """The same number of windows in each outside wall of the box and its
     wing, from one block up from the floor (a one-block window is level
     with the top of the door) up as tall as they are, spread evenly; a wall too short for that many gets as many as fit. The
@@ -1083,34 +1104,43 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep):
     side of it are left as wall, and so is a window that would open onto a
     stair just inside it. Each storey gets the same windows, one above the
     other, unless the windows upstairs are set apart: then the storeys above
-    keep clear of `up_keep` (their own doors and a chimney) instead."""
-    shut = ('right' if wing.right else 'left') if wing else None
+    keep clear of `up_keep` (their own doors and a chimney) instead. Above
+    a lower wing, the wall the box shares with it is an outside wall: it gets
+    windows, but not where they would be `hidden` behind the wing's roof."""
     keeps = [keep if not s else up_keep for s in range(box.storeys)]
-    walls = [_walls(box.storey_box(s), keeps[s], shut) for s in range(box.storeys)]   # [storey][wall]
-    if wing:
-        walls = [ws + _walls(wing.box, keeps[s], 'left' if wing.right else 'right') for s, ws in enumerate(walls)]
+    walls = []                                          # [storey][(name, cells, axis)]
+    for s in range(box.storeys):
+        winged = wing and s < wing.box.storeys          # the side shared with the wing: shut
+        shut = ('right' if wing.right else 'left') if winged else None
+        walls.append(_walls(box.storey_box(s), keeps[s], shut) +
+                     ([('wing ' + n, c, a) for n, c, a in _walls(wing.box, keeps[s], 'left' if wing.right else 'right')]
+                      if winged else []))
+    names = list(dict.fromkeys(n for ws in walls for n, _, _ in ws))   # each wall, each storey up
     on_stairs = set(stairs.cells) if stairs else set()
-    for wall in range(len(walls[0])):
+    for name in names:
         for s in range(box.storeys):
-            cells, axis = walls[s][wall]
+            if name not in [n for n, _, _ in walls[s]]:
+                continue
+            _, cells, axis = next(wall for wall in walls[s] if wall[0] == name)
             k, y = min(windows.of(s, 'per_wall'), len(cells)), box.storey_base(s) + 1
             for i in range(k):                          # the middle of k equal stretches
                 x, z = cells[int((i + 0.5) * len(cells) / k)]
                 rows = range(y, y + windows.of(s, 'tall'))
-                if not on_stairs & {(x + dx, yy, z + dz) for yy in rows for dx, dz in OUT.values()}:
+                if not on_stairs & {(x + dx, yy, z + dz) for yy in rows for dx, dz in OUT.values()} \
+                        and not {(x, yy, z) for yy in rows} & set(hidden):
                     for yy in rows:
                         w.put(x, yy, z, windows.block, axis=axis)
                     windows.cells.append((x, y, z))
 
 
 def _walls(box, doors, shut):
-    """A box's walls as [(cells, axis)]: the cells between its corners, less
+    """A box's walls as [(name, cells, axis)]: the cells between its corners, less
     each door (`doors`: [(x, z)]) and a block either side of it. The `shut`
     wall ('left' or 'right') is left out: it is shared with a wing."""
     xs, zs = range(box.x0 + 1, box.x1), range(box.z0 + 1, box.z1)
     walls = {'front': [(x, box.z0) for x in xs], 'back': [(x, box.z1) for x in xs],
              'left': [(box.x0, z) for z in zs], 'right': [(box.x1, z) for z in zs]}
-    return [([(x, z) for x, z in cells if all(max(abs(x - dx), abs(z - dz)) > 1 for dx, dz in doors)],
+    return [(name, [(x, z) for x, z in cells if all(max(abs(x - dx), abs(z - dz)) > 1 for dx, dz in doors)],
              'x' if name in ('front', 'back') else 'z') for name, cells in walls.items() if name != shut]
 
 

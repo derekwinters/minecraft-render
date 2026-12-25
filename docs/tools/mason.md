@@ -60,12 +60,12 @@ brick box in the middle of a one-chunk plot of grass.
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
-| `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. |
+| `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
 | `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same). |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. |
-| `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a wing, a balcony or a roofed patio so far, and with `sides`, not with a chimney. |
+| `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. Left out, the block is glass panes and the windows are 1 tall (`windows: 2 per wall`). A number or height marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. |
@@ -364,6 +364,13 @@ covers the box's overhang on that side. A wing no deeper than the box has
 a ridge no higher, so on the box's gable end (a box wider than deep) the
 wing's roof meets the gable wall cleanly. Against a sloping side (a deep
 box, or a hip roof's end) small gaps can show where the slopes cross.
+
+A wing with fewer storeys (`1 storey`) is open into the box only on its
+own storeys; above them the shared wall is an outside wall of the box,
+with windows like any other. The wing's roof sits on the wing's own top
+and stops at that wall. A window there stays when it is above the wing's
+roof and is left as wall when any of it is behind the roof (a steep wing
+roof can climb past a window's bottom).
 
 The patio and stairs stay on the box. Windows go in the wing's outside
 walls as in the box's (the wall the box and wing share gets none), and
@@ -1264,4 +1271,27 @@ needed a change; every file still compiles to exactly the same blocks.
 | `1 per wall downstairs` (or `on the ground floor`): "no block called ..." | "what isn't marked 'upstairs' is for the ground storey" | One mark, not two: the plain part is the ground storey. |
 | `windows: 2 per wall upstairs` alone: "how many?" | "how many on the ground storey?" | Says which number is missing. |
 | `1 per wall above` or `on the upper storey`? | not added | A second and third name for `upstairs`. |
+
+### Step 34: a lower wing
+
+Added a storey count to the wing line, with no new word: `wing: left,
+5 wide, 3 deep, 1 storey` on the step 21 house (on the left, as its
+chimney is at the back right). The wing is one storey high, its oak
+gable's ridge at y = 6, against the house's left wall; both upper
+windows in that wall, at y = 7, stay above it.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `wing: left, 5 wide, 3 deep, 1 storey` | yes | The same count as the `storeys:` line, on the line of the part it is about. |
+| `wing: ..., lower` or `single-storey` | no | Doesn't say how much lower, and a third storey would need another word. |
+| `wing: ..., 4 tall` | no | `tall` is one storey's height; a wing of another storey height would need its own floors. |
+
+| Choice | Why |
+|---|---|
+| left out: as many storeys as the box | Every earlier file builds the same. |
+| fewer, not more, than the box | A wing taller than the house would need a rule for where the house's roof meets its wall. |
+| windows behind the wing's roof are left as wall | The roof is outside the wall, so glass there would look at the underside of the roof. A window above it stays, as in this file. |
+| a front jetty and a wing now go together | The jetty is at the front, the wing at the side, so they never meet; only `jetty: front and sides` still can't have a wing. |
+
+Every earlier file still compiles to exactly the same blocks.
 

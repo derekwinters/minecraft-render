@@ -1241,7 +1241,7 @@ class Step22Jetty(unittest.TestCase):
         for text, said in (('jetty: front\n', "add 'storeys: 2'"),
                            ('storeys: 2\njetty: back\n', 'at the front, or the front and sides'),
                            ('storeys: 2\njetty: front, oak\n', "'oak' is extra"),
-                           ('storeys: 2\njetty: front\nwing: right, 3 wide, 3 deep\n', "can't have a wing"),
+                           ('storeys: 2\njetty: front and sides\nwing: right, 3 wide, 3 deep\n', "can't have a wing"),
                            ('storeys: 2\njetty: front\nbalcony: on posts\n', "can't have a balcony"),
                            ('storeys: 2\njetty: front, sides\nchimney: back right\n', "can't have a chimney"),
                            ('storeys: 2\njetty: front\npatio: front, roofed\n', "can't have a roofed patio"),
@@ -1783,6 +1783,52 @@ class RefinementAfterStep33(unittest.TestCase):
             with self.assertRaises(MasonError) as cm:
                 compile_text(two + f'windows: {said}\n')
             self.assertIn(expect, str(cm.exception), said)
+
+
+class Step34LowerWing(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step34_lower_wing.mason'))
+
+    def test_the_wing_is_one_storey_on_the_left(self):
+        b, w = self.b, self.b.world
+        wb = b.wing.box
+        self.assertEqual((wb.x0, wb.x1, wb.z0, wb.z1, wb.storeys), (2, 7, 7, 9, 1))
+        self.assertEqual(b.wing.roof_y, 6)
+        self.assertEqual(w.get(4, 6, 8).name, 'oak_slab')                    # its ridge
+        self.assertIsNone(w.get(7, 2, 8))                                      # open into it below
+        self.assertEqual(w.get(7, 6, 8).name, 'spruce_planks')                 # the box's wall above it
+
+    def test_the_upper_windows_over_the_wing_roof_stay(self):
+        cells = sorted(p for p in self.b.windows.cells if p[0] == self.b.box.x0)
+        self.assertEqual(cells, [(7, 7, 6), (7, 7, 8)])
+        self.assertEqual(self.b.world.get(7, 7, 8).name, 'glass_pane')
+
+    def test_only_the_wing_and_the_shared_wall_change_from_step21(self):
+        old = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason'))
+        dx = self.b.box.x0 - old.box.x0                                       # the house moves to stay centred
+        self.assertEqual(dx, 3)
+        w = self.b.world
+        for (x, y, z), blk in old.world.items():                              # right of the shared wall: the same
+            if y >= 0 and x > old.box.x0:
+                self.assertEqual(w.get(x + dx, y, z), blk, (x, y, z))
+
+    def test_windows_behind_the_wing_roof_go(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwing: left, 5 wide, 3 deep, 1 storey\n'
+                         'windows: 2 per wall, 2 tall\nroof: gable, oak, steep\n')
+        self.assertEqual(b.wing.roof_y, 7)
+        self.assertEqual(sorted(p for p in b.windows.cells if p[0] == b.box.x0), [(7, 6, 6)])   # z = 8: behind it
+        self.assertEqual(b.world.get(7, 6, 8).name, 'stone_bricks')
+
+    def test_words(self):
+        two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n'
+        self.assertEqual(compile_text(two + 'wing: 1 storey, right, 4 wide, 3 deep\n').wing.box.storeys, 1)
+        self.assertEqual(compile_text(two + 'wing: right, 4 wide, 3 deep\n').wing.box.storeys, 2)
+        for said, expect in (('right, 4 wide, 3 deep, 3 storeys', 'no more'),
+                             ('right, 4 wide, 3 deep, 1 storey, 2 storeys', 'is extra')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(two + f'wing: {said}\n')
+            self.assertIn(expect, str(cm.exception), said)
+        compile_text(two + 'jetty: front\nwing: right, 4 wide, 3 deep\n')   # a front jetty and a wing: fine
 
 
 class StepLabels(unittest.TestCase):
