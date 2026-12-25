@@ -266,7 +266,7 @@ def _labels(b, view):
 def door_fact(b):
     """What Mason worked out about the front door, for its label."""
     x = b.door.at.get('front', (0,))[0]
-    return '2 high' if b.door.wide == 1 else f'2 high, x = {x} and {x + 1}'
+    return f'2 high, x = {x} and {x + 1}' if b.door.wide == 2 else f'2 high, x = {x}' if any(b.door.shift) else '2 high'
 
 
 def weathering(b):

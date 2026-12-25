@@ -504,6 +504,18 @@ outputs = [
   { glob = "out/mason_step39_dormers_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step40-off-centre-door"
+title = "Mason step 40: a door off the middle"
+scene = [{ path = "mason/mason_steps.py", args = ["step40_off_centre_door"] }]
+outputs = [
+  { glob = "out/mason_step40_off_centre_door_iso.png", caption = "Isometric view: the front door one block right of the middle, its step under it" },
+  { glob = "out/mason_step40_off_centre_door_front.png", caption = "Front elevation with rulers: the door at x = 8, one window left of it, clear of the door" },
+  { glob = "out/mason_step40_off_centre_door_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step40_off_centre_door_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step40_off_centre_door_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

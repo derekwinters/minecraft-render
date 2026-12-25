@@ -3,7 +3,9 @@
 `door: front, oak` puts an oak door in the middle of the front wall.
 `doors: front and back` puts one in each; the places are `front`, `back`,
 `left`, `right` and, with a wing, `wing front`. `2 wide` makes each a pair
-side by side. A raised or sunk box gets steps outside every door. A door
+side by side, and `1 right of the middle` moves each along its wall
+(`left` and `right` along a front or back wall, `front` and `back` along a
+side wall). A raised or sunk box gets steps outside every door. A door
 can't go in the wall shared with the wing, or a wall too short for it.
 """
 import re
@@ -12,7 +14,7 @@ from dataclasses import dataclass, field
 from ..palette import PALETTE
 from .geometry import _door_spot, _pair
 from .raised_and_sunk import _steps
-from .reading import FACING, _err, _hint, _parts, _phrases, _place
+from .reading import FACING, OUT, _err, _hint, _parts, _phrases, _place
 
 DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right',
                'wing front': 'wing front', 'wing': 'wing front', 'front of the wing': 'wing front'}
@@ -25,6 +27,7 @@ class Door:
     block: str | None     # a door block; None until the theme gives it
     places: list = field(default_factory=lambda: ['front'])   # 'front', 'back', 'left', 'right', 'wing front'
     wide: int = 1         # 2: a pair of doors side by side
+    shift: tuple = (0, 0) # (x, z) blocks each door is moved from the middle of its wall
     at: dict = field(default_factory=dict)      # {place: (x, y, z) of its (first) lower half}, set when built
 
     @property
@@ -37,7 +40,7 @@ class Door:
 def read_door(src, n, value):
     """'front and back, oak, 2 wide' (any order; places, block and width
     may be left out) -> a Door."""
-    places, rest, wide = [], [], 0
+    places, rest, wide, shift = [], [], 0, (0, 0)
     for p in _phrases(value):
         p, m = _place(p, DOOR_PLACES), re.fullmatch(r'(\d+)(\s+blocks?)?\s+wide', p)
         if p in DOOR_PLACES:
@@ -46,6 +49,13 @@ def read_door(src, n, value):
             wide = int(m[1])
             if wide not in (1, 2):
                 _err(src, n, f"a door is 1 or 2 wide (a pair), not {wide}: write it like 'door: front, oak, 2 wide'")
+        elif off := re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:to the\s+)?(left|right|front|back)'
+                                 r'(?:\s+of(?:\s+the)?\s+middle)?', p):
+            if shift != (0, 0):
+                _err(src, n, f"'{p}' is extra: say once how far from the middle, like "
+                             f"'door: front, 1 right of the middle'")
+            dx, dz = OUT[off[2]]
+            shift = (dx * int(off[1]), dz * int(off[1]))
         elif m or re.fullmatch(r'double( doors?)?|pair( of doors)?', p):
             _err(src, n, f"'{p}' is extra: say how wide once, like 'door: front, oak, 2 wide'" if m else
                          "for a pair of doors, say how wide, like 'door: front, oak, 2 wide'")
@@ -58,7 +68,7 @@ def read_door(src, n, value):
             rest.append(p)
     _, p = _parts(src, n, ', '.join(rest), lambda p: None, 'door: front, oak')
     places, wide = list(dict.fromkeys(places)) or ['front'], wide or 1
-    return Door(p and door_block(src, n, p), places, wide)
+    return Door(p and door_block(src, n, p), places, wide, shift)
 
 
 def door_block(src, n, p):
@@ -89,10 +99,16 @@ def lay_out_doors(site, box, wing, door, places, rise, fail):
             fail('door', f"the {place} wall is shared with the wing: put the door "
                          f"on the {'left' if wing.right else 'right'}")
         b = wing.box if place == 'wing front' else box
-        spots[place] = (b, *_door_spot(b, place, door.wide))
-        _, x, z, (dx, dz) = spots[place]
-        if any(cx in (b.x0, b.x1) and cz in (b.z0, b.z1) for cx, cz in _pair(place, x, z, door.wide)):
-            fail('door', f'the {place} wall is too short for a door {door.wide} wide between its corners')
+        x, z, (dx, dz) = _door_spot(b, place, door.wide)
+        sx, sz = door.shift
+        if (sx and dx) or (sz and dz):                  # across its wall, not along it
+            fail('door', f"the {place} wall runs {'front to back' if dx else 'left to right'}: move its door "
+                         f"{'to the front or back' if dx else 'left or right'} of the middle")
+        spots[place] = (b, x + sx, z + sz, (dx, dz))
+        x, z = x + sx, z + sz
+        if any(not (b.x0 < cx < b.x1 or b.z0 < cz < b.z1) for cx, cz in _pair(place, x, z, door.wide)):
+            fail('door', f'the {place} door is moved past its wall\'s corner' if door.shift != (0, 0) else
+                 f'the {place} wall is too short for a door {door.wide} wide between its corners')
         if place != 'front' and not (0 <= x + dx * rise < site.width and 0 <= z + dz * rise < site.depth):
             fail('door', f'there is no room on the site for the {place} step: move the box with at:')
     return spots

@@ -69,7 +69,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
-| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
@@ -259,6 +259,15 @@ a patio, `on posts` puts the same two posts on the deck.
 The door stands on the floor in the middle of the front wall (left of
 the middle when the wall's length is even), two blocks high. On a raised
 box it opens onto the top of the front step.
+
+A door moved off the middle (`door: front, 1 right of the middle`) is
+built just as one in the middle, that many blocks along: everything
+that follows a door follows it (its step, its lintel, windows clear of
+it and the block either side, stairs clear of the block inside it, and
+a balcony's door above the front door). "Right" and "left" are as seen
+from the front, on the back wall too, so `doors: front and back, 1 right
+of the middle` puts both doors in line. A door moved onto or past a
+corner is an error.
 
 A pair (`2 wide`) takes the two blocks nearest the middle of its wall:
 centred on a wall of even length, and on an odd one (a 7-wide box) the
@@ -1949,3 +1958,25 @@ needed a change; every file still compiles to exactly the same blocks.
 |---|---|---|
 | `dormers: 2 at the front and back`: "how many, and on which slope?" | "say how many at the back too, like 'dormers: 2 at the front, 2 at the back'" | `and` is a comma, so `back` stands alone; the message shows the way to give both. |
 | `dormers: 2 at the front, 2 tall`: "'2 tall' is extra" | "a dormer is 3 wide and its window as tall as the knee wall and one row more: leave out '2 tall'" | Says why there is no size to give. |
+
+### Step 40: a door off the middle
+
+Added a distance to the door line, with no new word: `door: front, oak,
+1 right of the middle` on the step 39 house. The door moves to x = 8 with
+its step; the front window left of it moves to x = 6, clear of the door
+and the block beside it, and the one right of it has no room.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `1 right of the middle` | yes | Says where from and how far, as a reader would point it out; `of the middle` may be left out. |
+| `at x 8` | no | Mason's lines say where things are against the house, never in coordinates. |
+| `off-centre` | no | Doesn't say which way or how far. |
+| `door: front 1 right, back` (a distance for one place) | no | A part that belongs to one place on a line of several needs a rule of its own; the distance is for every door on the line, as `2 wide` is. |
+
+| Choice | Why |
+|---|---|
+| left and right as seen from the front, on the back wall too | So a front and back door with the same distance line up, as the farmhouse cottage's do. |
+| front and back along a side wall | The only way a side wall runs; a left or right there is an error that says so. |
+| the balcony's door follows the front door | It stands over the front door; in the middle, it would be over a wall. |
+
+Every earlier file still compiles to exactly the same blocks.

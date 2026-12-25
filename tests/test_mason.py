@@ -2115,6 +2115,38 @@ class RefinementAfterStep39(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), said)
 
 
+class Step40OffCentreDoor(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step40_off_centre_door.mason'))
+
+    def test_the_door_and_what_follows_it(self):
+        b, w = self.b, self.b.world
+        self.assertEqual(b.door.at['front'], (8, 1, 5))
+        self.assertEqual(w.get(8, 0, 4).name, 'cobblestone_stairs')           # the step under it
+        self.assertEqual(sorted(p for p in b.windows.cells if p[2] == 5 and p[1] == 2), [(6, 2, 5)])   # clear of x 7 to 9
+
+    def test_only_the_front_wall_changes_from_step39(self):
+        old = compile_file(os.path.join(STEPS, 'step39_dormers.mason'))
+        diff = changed(old.world, self.b.world)
+        self.assertTrue(diff and all(z in (4, 5) and y <= 3 for x, y, z in diff), diff)
+
+    def test_words(self):
+        box = 'box: 8 wide, 6 deep, 4 tall\n'
+        b = compile_text(box + 'doors: front and back, 1 right of the middle\n')
+        self.assertEqual((b.door.at['front'][0], b.door.at['back'][0]), (b.box.x0 + 4, b.box.x0 + 4))
+        b = compile_text(box + 'door: left, 2 blocks to the back\n')
+        self.assertEqual(b.door.at['left'][2], b.box.z0 + 4)
+        b = compile_text(box + 'storeys: 2\npatio: front\nbalcony: front\ndoor: front, 2 left of the middle\n')
+        self.assertEqual(b.balcony.door[0], b.door.at['front'][0])              # the balcony's door over it
+        for text, expect in (('door: left, 1 right', 'runs front to back'),
+                             ('door: front, 1 back', 'runs left to right'),
+                             ('door: front, 4 right of the middle', "past its wall's corner"),
+                             ('door: front, 1 right, 1 left', 'say once how far')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(box + text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

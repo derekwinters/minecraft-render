@@ -142,7 +142,8 @@ def compile_text(text, src='<text>', folder=None):
     ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside)
     balcony = got.get('balcony')
     if balcony:
-        build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'])
+        build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'],
+                      door.shift[0] if door else 0)
     windows, roof = got.get('windows'), got.get('roof')
     doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
     fire = [ch.fire] if ch and ch.hearth else []
