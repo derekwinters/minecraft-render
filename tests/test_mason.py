@@ -460,6 +460,58 @@ class Step9Patio(unittest.TestCase):
             self.assertEqual((p.depth, p.block), (3, 'oak_planks'), said)
 
 
+def changed(a, b):
+    """Positions whose block name differs between two Worlds (or is in one only)."""
+    def name(w, p):
+        blk = w.get(*p)
+        return blk and blk.name
+    return {p for p in set(a.blocks) | set(b.blocks) if name(a, p) != name(b, p)}
+
+
+class Step10Stairs(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step10_stairs.mason'))
+
+    def test_a_straight_flight_along_the_back_wall(self):
+        st, w = self.b.stairs, self.b.world
+        self.assertEqual(st.along, 'back')
+        self.assertEqual(st.cells, [(5, 1, 8), (6, 2, 8), (7, 3, 8), (8, 4, 8)])
+        for p in st.cells:
+            blk = w.get(*p)
+            self.assertEqual((blk.name, blk.get('facing')), ('oak_stairs', '+x'), p)
+
+    def test_floor_above_open_over_all_but_the_lowest_stair(self):
+        w = self.b.world
+        self.assertEqual(w.get(5, 5, 8).name, 'oak_planks')          # over the lowest stair
+        for x in (6, 7, 8):
+            self.assertNotIn((x, 5, 8), w)                             # open
+        self.assertEqual(w.get(9, 5, 8).name, 'oak_planks')          # step off onto it
+
+    def test_headroom_over_every_stair(self):
+        w = self.b.world
+        for x, y, z in self.b.stairs.cells:
+            self.assertNotIn((x, y + 1, z), w)
+            self.assertNotIn((x, y + 2, z), w)
+
+    def test_no_ladder_and_only_the_stairs_change_from_step9(self):
+        nine = compile_file(os.path.join(STEPS, 'step09_patio.mason'))
+        self.assertEqual(self.b.ladder, [])
+        expect = set(nine.ladder) | set(self.b.stairs.cells) | {(6, 5, 8), (7, 5, 8), (8, 5, 8)}
+        self.assertEqual(changed(nine.world, self.b.world), expect)
+
+    def test_along_the_left_wall_when_the_back_is_too_short(self):
+        b = compile_text('box: 5 wide, 7 deep, 4 tall\nstoreys: 2\nstairs: spruce\n')
+        self.assertEqual(b.stairs.along, 'left')
+        self.assertEqual([(x, z) for x, _, z in b.stairs.cells], [(6, 5), (6, 6), (6, 7), (6, 8)])
+        self.assertEqual(b.world.get(6, 0, 5).get('facing'), '+z')
+        self.assertEqual(b.world.get(6, 0, 5).name, 'spruce_stairs')
+
+    def test_three_storeys_a_flight_each(self):
+        b = compile_text(BOX + 'storeys: 3\nstairs: oak stairs\n')
+        self.assertEqual(len(b.stairs.cells), 8)
+        self.assertEqual(b.stairs.cells[4], (5, 5, 8))
+
+
 class RefinementAfterStep7(unittest.TestCase):
     def test_site_may_be_left_out(self):
         b = compile_text('box: 7 wide, 5 deep, 4 tall\n')
@@ -579,6 +631,12 @@ class Errors(unittest.TestCase):
         self.check(BOX + 'patio: 3 deep, 2 deep\n', 'house.mason:4:', "'2 deep' is extra")
         self.check(BOX + 'at: 2 from left, 2 from front\npatio: 3 deep\n', 'house.mason:5:',
                    'no room on the site for the patio')
+
+    def test_stairs_need_storeys_and_room(self):
+        self.check(BOX + 'stairs: oak\n', 'house.mason:4:', "add 'storeys: 2'")
+        self.check('box: 5 wide, 5 deep, 4 tall\nstoreys: 2\nstairs: oak\n', 'house.mason:3:',
+                   'no room for stairs', 'needs 5 blocks')
+        self.check(BOX + 'storeys: 2\nstairs: glass\n', 'house.mason:5:', 'no stairs')
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

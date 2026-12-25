@@ -12,6 +12,7 @@ says what each step added and what each refinement changed.
 site: 1x1 chunks
 box: 7 wide, 5 deep, 4 tall per storey
 storeys: 2
+stairs: oak
 raised: 1 block on cobblestone
 walls: stone bricks
 corners: oak logs
@@ -46,6 +47,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
+| `stairs` | `stairs: oak` | Optional. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Needs `storeys:` of 2 or more. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
@@ -97,7 +99,18 @@ grows with it.
 
 A ladder, against the back wall in the inside back-left corner, climbs
 from the ground floor through a hole in each floor above. It comes with
-`storeys:`; there is no line for it.
+`storeys:`; there is no line for it. `stairs:` replaces it.
+
+### How stairs are built
+
+One stair for each block of storey height, each one block up and one
+block along from the last, then one block of the floor above to step off
+onto: `4 tall` takes 4 stairs and 5 blocks of wall. The flight runs along
+the inside of the back wall, climbing from left to right, when the back
+wall is long enough inside; otherwise along the left wall, climbing from
+the front. If neither is long enough, Mason says so. The floor above is
+open over every stair but the lowest, so there is headroom all the way
+up. With more storeys, each flight sits right above the last.
 
 ### How a patio is built
 
@@ -149,7 +162,9 @@ renders every step to `out/mason_<step>_iso.png`, `_front.png` and
 `_top.png`, plus `_section.png` (a cut through the middle, seen from the
 front) for a raised or sunk box or more than one storey, `_rear.png` (from
 behind) for a chimney at the back, and `_side.png` (a cut through the
-door, seen from the left) for a patio. From Python, `blockrender.mason.compile_file(path)` returns
+door, seen from the left) for a patio, and `_inside.png` (the ground
+storey with its front and left walls and the floor above cut away) and
+`_upper.png` (the floor between storeys on its own) for stairs. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
 
 ## Language log
@@ -281,6 +296,15 @@ compiles to exactly the same blocks as before the refinement.
 | `box: ... 4 tall` with `storeys: 2`: 4 in all, or 4 each? | `4 tall per storey` in the step files; `4 tall` alone still means one storey | Says it in the file instead of only in this page. |
 | six words each with their own code for "a number or a corner, and a block, in any order" | one shared reader | Not a language change: the compiler is smaller, and every such line now gives the same kind of message (`'x' is extra: write it like 'windows: 2 per wall, glass panes'`). A door or patio at the back now says "can only go at the front so far". |
 
-Next steps, one at a time with a refinement after each: stairs inside
-instead of the ladder, a second roof style, and an L-shaped house from
-two boxes.
+### Step 10: stairs inside
+
+Added `stairs: oak`, as proposed: a straight flight in place of the
+ladder, along the back wall (it fits: 4 stairs and a block to step off
+onto, in the 5 blocks inside the back wall). The floor above is open over
+every stair but the lowest; leaving the lowest covered means a flight on
+a third storey stands on floor, not over a hole. There is no line for
+which wall: Mason picks the back, then the left. The outside of the
+house is unchanged; two new views show the inside.
+
+Next steps, one at a time with a refinement after each: a second roof
+style, and an L-shaped house from two boxes.

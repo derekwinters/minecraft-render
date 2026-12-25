@@ -6,7 +6,8 @@
 With no arguments it renders every step*.mason file in this folder. Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
 _section.png for a raised or sunk box or more than one storey, and
-_rear.png for a chimney at the back, _side.png for a patio). Every
+_rear.png for a chimney at the back, _side.png for a patio, _inside.png
+and _upper.png for stairs). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
 """
@@ -162,6 +163,11 @@ def section_labels(b):
         y = x.storey_base(i) - 1
         out.append(L(f'Floor between storeys: {nice(x.upper_floor)} at y = {y}',
                      ((x.x0 + x.x1 + 1) / 2 + 1, y + 0.5, 0), side='right'))
+    if b.stairs:
+        st = b.stairs
+        sx, sy, sz = st.cells[0]
+        out.append(L(line(b, 'stairs', f'{len(st.cells)} up, along the {st.along} wall'),
+                     (sx + 0.5, sy + 1, sz + 0.5), side='left'))
     if b.ladder:
         lx, ly, lz = b.ladder[len(b.ladder) // 2]
         out.append(L(f'Ladder up, {len(b.ladder)} high (inside the back left corner)',
@@ -185,11 +191,37 @@ def side_labels(b):
     return on_edges(out)
 
 
+def inside_labels(b):
+    """Labels for the ground storey with its front wall and the floor above
+    cut away: the stairs."""
+    x, st = b.box, b.stairs
+    bx, by, bz = st.cells[0]
+    tx, ty, tz = st.cells[-1]
+    return [L(line(b, 'stairs', f'{len(st.cells)} up, along the {st.along} wall'),
+              (bx + 0.5, by + 1, bz + 0.5), side='left'),
+            L(f'Top stair at y = {ty}: the next step is the floor above', (tx + 0.5, ty + 1, tz + 0.5),
+              side='right')]
+
+
+def upper_labels(b):
+    """Labels for the plan of the floor between storeys: the opening over the stairs."""
+    x, st = b.box, b.stairs
+    up = x.storey_base(1) - 1
+    hx, hy, hz = st.cells[-1]
+    lx, ly, lz = st.cells[0]
+    return [L(f'Floor between storeys: {nice(x.upper_floor)} at y = {up}',
+              (x.x0 + 1.5, up + 1, x.z0 + 1), side='left'),        # on a block edge, clear of the ruler
+            L(f'Open over every stair but the lowest ({len(st.cells) - 1} blocks)',
+              (hx - 0.5, up + 1, hz + 0.5), side='right'),
+            L('Over the lowest stair: floor', (lx + 0.5, up + 1, lz), side='left'),
+            L('Step off the top stair here', (hx + 1.5, up + 1, hz + 0.5), side='right')]
+
+
 def render_step(path):
     b = compile_file(path)
     step = os.path.splitext(os.path.basename(path))[0]
-    num, _, what = step.partition('_')                # 'step01_box' -> 'Mason step 1: box'
-    title = f'Mason step {int(num[4:])}: {what.replace("_", " ")}'
+    num, _, what = step.partition('_')                # 'step11b_shed' -> 'Mason step 11b: shed'
+    title = f'Mason step {num[4:].lstrip("0")}: {what.replace("_", " ")}'
     w = b.world
     render(w, iso('front-left'), f'out/mason_{step}_iso.png', style=Style(ao=0.3),
            title=title, labels=labels(b, 'iso'))
@@ -203,6 +235,15 @@ def render_step(path):
         render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
                clip={'z': (zmid, None)}, title=f'{title}: cut through the middle, seen from the front',
                labels=section_labels(b))
+    if b.stairs:                                      # the front wall and upper storey cut away
+        render(w, iso('front-left'), f'out/mason_{step}_inside.png', style=Style(ao=0.3),
+               clip={'y': (None, b.box.storey_base(1) - 2), 'z': (b.box.z0 + 1, None),
+                     'x': (b.box.x0 + 1, None)},
+               title=f'{title}: inside the ground storey, front and left walls and floor above cut away',
+               labels=inside_labels(b))
+        render(w, ortho('top'), f'out/mason_{step}_upper.png', ruler=True, grid=True,
+               clip={'y': (b.box.storey_base(1) - 1, b.box.storey_base(1) - 1)},
+               title=f'{title}: plan of the floor between storeys, cut out on its own', labels=upper_labels(b))
     if b.patio:                                       # cut through the door, from the left
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
                clip={'x': (b.door.x if b.door else (b.box.x0 + b.box.x1) // 2, None)},

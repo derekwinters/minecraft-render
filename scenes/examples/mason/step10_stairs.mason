@@ -1,0 +1,14 @@
+# Step 10: the step 9 house with oak stairs inside in place of the
+# ladder: a straight flight along the back wall, up to the floor above.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 2
+stairs: oak
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+patio: front, 3 deep, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+chimney: back right, bricks

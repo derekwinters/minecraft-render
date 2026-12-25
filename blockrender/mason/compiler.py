@@ -6,6 +6,7 @@ what it says. Language reference: docs/tools/mason.md.
     site: 1x1 chunks
     box: 7 wide, 5 deep, 4 tall per storey
     storeys: 2
+    stairs: oak
     raised: 1 block on cobblestone
     walls: stone bricks
     corners: oak logs
@@ -153,6 +154,14 @@ class Patio:
 
 
 @dataclass
+class Stairs:
+    """A straight flight up to each floor above, in place of the ladder."""
+    block: str            # a stairs block
+    along: str = ''       # the inside wall it climbs along: 'back' or 'left', set when built
+    cells: list = field(default_factory=list)   # (x, y, z) of each stair, set when built
+
+
+@dataclass
 class Build:
     """What a Mason file compiled to: the parts, and their blocks."""
     name: str
@@ -168,6 +177,7 @@ class Build:
     ladder: list = field(default_factory=list)  # (x, y, z) of each ladder block
     patio: Patio | None = None
     steps: list = field(default_factory=list)   # (x, y, z) of each front step
+    stairs: Stairs | None = None
     said: dict = field(default_factory=dict)   # {word: what its line says, as written}
 
 
@@ -229,8 +239,8 @@ def _block(src, n, words):
     _err(src, n, f"there is no block called '{words}'.{hint}")
 
 
-def _stairs(src, n, words):
-    """A roof block: 'oak', 'oak stairs', 'stone bricks' -> a stairs block."""
+def _stair_block(src, n, words):
+    """A roof's or stairs' block: 'oak', 'oak stairs', 'stone bricks' -> a stairs block."""
     name = '_'.join(words.split())
     for guess in (name, name + '_stairs', name + '_planks', STAIRS_FOR.get(name)):
         if guess in PALETTE and PALETTE[guess].shape == 'stairs':
@@ -238,7 +248,7 @@ def _stairs(src, n, words):
         if guess in STAIRS_FOR:
             return STAIRS_FOR[guess]
     if name in PALETTE:
-        _err(src, n, f"a roof is made of stairs, and there are no stairs of '{words}'")
+        _err(src, n, f"there are no stairs of '{words}'")
     return _block(src, n, words)                 # raises, with a suggestion
 
 
@@ -313,7 +323,7 @@ def _roof(src, n, value):
     kind, block = _parts(src, n, value, style, 'roof: gable, oak')
     if kind is None:
         _err(src, n, f"which roof? Roof styles: {', '.join(ROOF_STYLES)}.")
-    return Roof(kind, _stairs(src, n, block or ROOF_BLOCK))
+    return Roof(kind, _stair_block(src, n, block or ROOF_BLOCK))
 
 
 def _door(src, n, value):
@@ -368,6 +378,11 @@ def _floor(src, n, value):
     return _block(src, n, value)
 
 
+def _stairs(src, n, value):
+    """'oak' (or 'oak stairs') -> Stairs."""
+    return Stairs(_stair_block(src, n, value))
+
+
 SAME_AS = {'story': 'storeys', 'stories': 'storeys'}   # other spellings of a word
 
 
@@ -375,6 +390,7 @@ WORDS = {                 # in the order a file is read: ground up
     'site': _site,
     'box': _box,
     'storeys': _storeys,
+    'stairs': _stairs,
     'at': _at,
     'raised': _raised,
     'sunk': _sunk,
@@ -476,7 +492,10 @@ def compile_text(text, src='<text>'):
     for x in (box.x0, box.x1):                          # corner posts
         for z in (box.z0, box.z1):
             w.fill(x, box.base, z, x, box.top, z, box.corners)
-    ladder = _upper_floors(w, box)
+    stairs = facts['stairs'][1] if 'stairs' in facts else None
+    if stairs and box.storeys < 2:
+        _err(src, facts['stairs'][0], "stairs go up to a second storey: add 'storeys: 2'")
+    ladder = _upper_floors(src, facts.get('stairs', (0,))[0], w, box, stairs)
     if door:
         door.x, door.y, door.z = (box.x0 + box.x1) // 2, box.base, box.z0
         w.door(door.x, door.y, door.z, door.block, facing='-z')
@@ -497,23 +516,49 @@ def compile_text(text, src='<text>'):
                                            'the chimney: move the box with at:')
         w.fill(ch.x, 0, ch.z, ch.x, ch.top, ch.z, ch.block)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, chimney, ladder,
-                 patio, steps, {word: fact[2] for word, fact in facts.items()})
+                 patio, steps, stairs, {word: fact[2] for word, fact in facts.items()})
 
 
-def _upper_floors(w, box):
+def _upper_floors(src, n, w, box, stairs):
     """A floor between each storey and the next (oak planks, or the floor's
-    block when the file names one), in
-    the layer where a wall would otherwise go on. A ladder against the back
-    wall, in the inside back-left corner, climbs from the ground floor
-    through a hole in each floor above. Returns the ladder's blocks."""
-    lx, lz, cells = box.x0 + 1, box.z1 - 1, []
+    block when the file names one), in the layer where a wall would
+    otherwise go on. The way up is a ladder against the back wall, in the
+    inside back-left corner, through a hole in each floor above; or, with
+    `stairs`, a straight flight (see _flight). Returns the ladder's blocks."""
+    h, cells = box.height, []
+    run = _flight(src, n, box, stairs) if stairs else None
     for i in range(1, box.storeys):
-        y = box.storey_base(i) - 1
+        y, below = box.storey_base(i) - 1, box.storey_base(i - 1)
         w.fill(box.x0 + 1, y, box.z0 + 1, box.x1 - 1, y, box.z1 - 1, box.upper_floor)
-        for yy in range(box.storey_base(i - 1), y + 1):
-            w.put(lx, yy, lz, LADDER_BLOCK, wall='+z')
-            cells.append((lx, yy, lz))
+        if stairs:
+            facing = '+x' if stairs.along == 'back' else '+z'
+            for k, (x, z) in enumerate(run[:h]):          # the last cell is the floor above
+                w.put(x, below + k, z, stairs.block, facing=facing)
+                stairs.cells.append((x, below + k, z))
+                if k:                                     # headroom: open over all but the first
+                    w.remove(x, y, z)
+            continue
+        for yy in range(below, y + 1):
+            w.put(box.x0 + 1, yy, box.z1 - 1, LADDER_BLOCK, wall='+z')
+            cells.append((box.x0 + 1, yy, box.z1 - 1))
     return cells
+
+
+def _flight(src, n, box, stairs):
+    """Where a straight flight goes: one stair per block of storey height,
+    climbing one block per block along, then one block of floor to step
+    off onto. Along the inside of the back wall from the left when it is
+    long enough, else along the left wall from the front. Returns the
+    cells (x, z), bottom first."""
+    need = box.height + 1
+    if box.width - 2 >= need:
+        stairs.along = 'back'
+        return [(box.x0 + 1 + k, box.z1 - 1) for k in range(need)]
+    if box.depth - 2 >= need:
+        stairs.along = 'left'
+        return [(box.x0 + 1, box.z0 + 1 + k) for k in range(need)]
+    _err(src, n, f'there is no room for stairs: a storey {box.height} tall needs {need} blocks '
+                 f'along an inside wall, and the longest is {max(box.width, box.depth) - 2}')
 
 
 def _steps(w, box, front, count, plinth):
