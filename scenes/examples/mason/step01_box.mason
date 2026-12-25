@@ -1,3 +1,4 @@
-# Step 1: one stone box, centred on a one-chunk site.
+# Step 1: one stone box, in the middle of a one-chunk site.
 site: 1x1 chunks
-box: 7 x 5, walls 4 high, stone bricks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks

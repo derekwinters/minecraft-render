@@ -4,7 +4,9 @@ A Mason file is a list of lines, one fact per line: a word, a colon, then
 what it says. Language reference: docs/tools/mason.md.
 
     site: 1x1 chunks
-    box: 7 x 5, walls 4 high, stone bricks
+    box: 7 wide, 5 deep, 4 tall
+    walls: stone bricks
+    roof: gable, oak
 
 Coordinates follow the repo: x left to right, y up, z into the build. The
 site's ground is the block layer y = -1, so a box's floor is level with the
@@ -15,11 +17,13 @@ import os
 import re
 from dataclasses import dataclass
 
-from ..palette import PALETTE
+from ..palette import PALETTE, STAIRS_FOR
 from ..world import World
 
 CHUNK = 16                # blocks along one side of a Minecraft chunk
 GROUND = 'grass_block'    # the site's ground
+ROOF_BLOCK = 'oak'        # a roof's block when the file names none
+ROOF_STYLES = ('gable',)
 
 
 class MasonError(Exception):
@@ -45,7 +49,8 @@ class Box:
     width: int            # along x
     depth: int            # along z
     height: int           # wall height in blocks, above the floor
-    walls: str            # block name
+    walls: str = ''       # block names, filled in from 'walls:' and 'floor:'
+    floor: str = ''
     x0: int = 0           # front-left corner, set once the site is known
     z0: int = 0
 
@@ -81,27 +86,41 @@ class Build:
     world: World
     roof: Roof | None = None
 
-    @property
-    def label_at(self):
-        """A point on the roof, for a label: the middle of the front slope."""
-        b, r = self.box, self.roof
-        return ((b.x0 + b.x1 + 1) / 2, r.ridge_y - 0.5, b.z0 + 0.5) if r.ridge_along == 'x' \
-            else (b.x0 + 0.5, r.ridge_y - 0.5, (b.z0 + b.z1 + 1) / 2)
-
 
 # ------------------------------------------------------------------ reading
 def _err(src, n, msg):
     raise MasonError(f'{src}:{n}: {msg}')
 
 
+def _hint(word, choices):
+    near = difflib.get_close_matches(word, choices, n=1)
+    return f" Did you mean '{near[0]}'?" if near else ''
+
+
+def _phrases(value):
+    return [p.strip() for p in value.split(',') if p.strip()]
+
+
 def _block(src, n, words):
     """A block written in plain words ('stone bricks') -> its palette name."""
-    name = '_'.join(words.lower().split())
+    name = '_'.join(words.split())
     if name in PALETTE:
         return name
-    near = difflib.get_close_matches(name, PALETTE, n=1)
-    hint = f" Did you mean '{near[0].replace('_', ' ')}'?" if near else ''
+    hint = _hint(name, PALETTE).replace('_', ' ')
     _err(src, n, f"there is no block called '{words}'.{hint}")
+
+
+def _stairs(src, n, words):
+    """A roof block: 'oak', 'oak stairs', 'stone bricks' -> a stairs block."""
+    name = '_'.join(words.split())
+    for guess in (name, name + '_stairs', name + '_planks', STAIRS_FOR.get(name)):
+        if guess in PALETTE and PALETTE[guess].shape == 'stairs':
+            return guess
+        if guess in STAIRS_FOR:
+            return STAIRS_FOR[guess]
+    if name in PALETTE:
+        _err(src, n, f"a roof is made of stairs, and there are no stairs of '{words}'")
+    return _block(src, n, words)                 # raises, with a suggestion
 
 
 def _site(src, n, value):
@@ -112,56 +131,82 @@ def _site(src, n, value):
 
 
 def _box(src, n, value):
-    parts = [p.strip() for p in value.split(',')]
-    if len(parts) != 3:
-        _err(src, n, "box should look like '7 x 5, walls 4 high, stone bricks'")
-    size = re.fullmatch(r'(\d+)\s*x\s*(\d+)', parts[0])
-    high = re.fullmatch(r'walls\s+(\d+)\s+high', parts[1])
-    if not size:
-        _err(src, n, f"box size should look like '7 x 5' (wide x deep), not '{parts[0]}'")
-    if not high:
-        _err(src, n, f"wall height should look like 'walls 4 high', not '{parts[1]}'")
-    return Box(int(size[1]), int(size[2]), int(high[1]), _block(src, n, parts[2]))
+    size = {}
+    for p in _phrases(value):
+        m = re.fullmatch(r'(\d+)\s+([a-z]+)', p)
+        if not m or m[2] not in ('wide', 'deep', 'tall'):
+            _err(src, n, f"'{p}' is not a size: write '7 wide', '5 deep' or '4 tall'")
+        if m[2] in size:
+            _err(src, n, f"'{m[2]}' is given twice")
+        size[m[2]] = int(m[1])
+    missing = [k for k in ('wide', 'deep', 'tall') if k not in size]
+    if missing:
+        _err(src, n, f"box needs how {' and '.join(missing)} it is, like 'box: 7 wide, 5 deep, 4 tall'")
+    return Box(size['wide'], size['deep'], size['tall'])
 
 
-ROOF_STYLES = ('gable',)
+def _at(src, n, value):
+    """'4 from left, 5 from front' -> (4, 5); 'middle' -> None (centred)."""
+    if value in ('middle', 'centre', 'center'):
+        return None
+    spot = {}
+    for p in _phrases(value):
+        m = re.fullmatch(r'(\d+)\s+from\s+(left|front)', p)
+        if not m:
+            _err(src, n, f"'{p}' is not a place: write '4 from left' or '5 from front'")
+        spot[m[2]] = int(m[1])
+    if len(spot) != 2:
+        _err(src, n, "at needs both, like 'at: 4 from left, 5 from front'")
+    return spot['left'], spot['front']
 
 
 def _roof(src, n, value):
-    parts = [p.strip() for p in value.split(',')]
-    if len(parts) != 2:
-        _err(src, n, "roof should look like 'gable, oak stairs'")
-    if parts[0] not in ROOF_STYLES:
-        _err(src, n, f"unknown roof style '{parts[0]}'. Roof styles: {', '.join(ROOF_STYLES)}")
-    block = _block(src, n, parts[1])
-    if PALETTE[block].shape != 'stairs':
-        _err(src, n, f"a roof needs a stairs block, and '{parts[1]}' is not stairs")
-    return Roof(parts[0], block)
+    """'gable, oak' (either order; the block may be left out) -> a Roof."""
+    style, block = None, None
+    for p in _phrases(value):
+        if p in ROOF_STYLES:
+            style = p
+        elif difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
+            _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
+        elif block is None:
+            block = p
+        else:
+            _err(src, n, f"'{p}' is extra: a roof is a style and a block, like 'gable, oak'")
+    if style is None:
+        _err(src, n, f"which roof? Roof styles: {', '.join(ROOF_STYLES)}."
+                     f"{_hint(_phrases(value)[0], ROOF_STYLES)}")
+    return Roof(style, _stairs(src, n, block or ROOF_BLOCK))
 
 
-WORDS = {'site': _site, 'box': _box, 'roof': _roof}
+WORDS = {
+    'site': _site,
+    'box': _box,
+    'at': _at,
+    'walls': _block,
+    'floor': _block,
+    'roof': _roof,
+}
 
 
 def parse(text, src='<text>'):
     """Read Mason text into {word: (line number, value)}."""
     facts = {}
     for n, line in enumerate(text.splitlines(), 1):
-        line = line.split('#', 1)[0].strip()
+        line = line.split('#', 1)[0].strip().lower()
         if not line:
             continue
         word, colon, value = line.partition(':')
-        word, value = word.strip().lower(), value.strip()
+        word, value = word.strip(), value.strip()
         if not colon:
             _err(src, n, f"'{line}' needs a colon, like 'box: ...'")
         if word not in WORDS:
-            near = difflib.get_close_matches(word, WORDS, n=1)
-            hint = f" Did you mean '{near[0]}'?" if near else ''
-            _err(src, n, f"unknown word '{word}'.{hint} Words Mason knows: {', '.join(WORDS)}")
+            _err(src, n, f"unknown word '{word}'.{_hint(word, WORDS)} "
+                         f"Words Mason knows: {', '.join(WORDS)}")
         if word in facts:
             _err(src, n, f"'{word}' is already set on line {facts[word][0]}")
         if not value:
             _err(src, n, f"'{word}:' needs something after the colon")
-        facts[word] = (n, WORDS[word](src, n, value.lower()))
+        facts[word] = (n, WORDS[word](src, n, value))
     return facts
 
 
@@ -169,19 +214,26 @@ def parse(text, src='<text>'):
 def compile_text(text, src='<text>'):
     """Compile Mason text into a Build (the parts and a World of blocks)."""
     facts = parse(text, src)
-    for need in ('site', 'box'):
+    for need in ('site', 'box', 'walls'):
         if need not in facts:
             raise MasonError(f"{src}: needs a '{need}:' line")
     site, (bn, box) = facts['site'][1], facts['box']
+    box.walls = facts['walls'][1]
+    box.floor = facts['floor'][1] if 'floor' in facts else box.walls
     if box.width > site.width or box.depth > site.depth:
         _err(src, bn, f'the box ({box.width} x {box.depth}) does not fit on the site '
                       f'({site.width} x {site.depth} blocks)')
-    box.x0 = (site.width - box.width) // 2          # centred on the site
-    box.z0 = (site.depth - box.depth) // 2
+    an, spot = facts.get('at', (bn, None))
+    if spot is None:                                    # centred on the site
+        spot = ((site.width - box.width) // 2, (site.depth - box.depth) // 2)
+    box.x0, box.z0 = spot
+    if box.x1 >= site.width or box.z1 >= site.depth:
+        _err(src, an, f'the box runs off the site there (it ends at {box.x1 + 1} from left, '
+                      f'{box.z1 + 1} from front; the site is {site.width} x {site.depth})')
 
     w = World()
     w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
-    w.fill(box.x0, -1, box.z0, box.x1, -1, box.z1, box.walls)            # floor
+    w.fill(box.x0, -1, box.z0, box.x1, -1, box.z1, box.floor)
     w.hollow(box.x0, 0, box.z0, box.x1, box.height - 1, box.z1, box.walls)
     w.clear(box.x0 + 1, 0, box.z0 + 1, box.x1 - 1, box.height - 1, box.z1 - 1)
     roof = facts['roof'][1] if 'roof' in facts else None
@@ -217,11 +269,10 @@ def _gable(w, box, roof):
             else:
                 put(u, y, lo, roof.block, facing=up)
                 put(u, y, hi, roof.block, facing=down)
-        for v in (lo, hi):                         # gable ends, under this row
-            if v0 <= v <= v1:
-                for yy in range(box.height, y):
-                    put(u0, yy, v, box.walls)
-                    put(u1, yy, v, box.walls)
+        for v in {lo, hi} & set(range(v0, v1 + 1)):  # gable ends, under this row
+            for yy in range(box.height, y):
+                put(u0, yy, v, box.walls)
+                put(u1, yy, v, box.walls)
         roof.ridge_y = y
         lo, hi, y = lo + 1, hi - 1, y + 1
 

@@ -28,20 +28,28 @@ def chunk_guides(site):
             + [((0, y, z), (site.width, y, z), CHUNK_LINE) for z in zs])
 
 
+def roof_point(b):
+    """The middle of the roof's front (or left) slope, for its label."""
+    x, r = b.box, b.roof
+    if r.ridge_along == 'x':
+        return ((x.x0 + x.x1 + 1) / 2, r.ridge_y - 0.5, x.z0 + 0.5)
+    return (x.x0 + 0.5, r.ridge_y - 0.5, (x.z0 + x.z1 + 1) / 2)
+
+
 def labels(b, view):
     """A few labels: the site's edge, the box, and the roof when there is one."""
     s, x = b.site, b.box
     mid = (x.x0 + x.x1 + 1) / 2
-    roof = getattr(b, 'roof', None)
-    under = ' (under the roof)' if roof is not None and view == 'top' else ''
+    roof = b.roof
+    under = ' under the roof' if roof is not None and view == 'top' else ''
     out = [L(f'Site: {s.chunks_x} x {s.chunks_z} chunks ({s.width} x {s.depth} blocks)',
              (0, 0, 0) if view != 'top' else (0, 0, s.depth / 2), side='left'),
-           L(f'Box{under}: {x.width} wide, {x.depth} deep, walls {x.height} high',
+           L(f'Box{under}: {x.width} wide, {x.depth} deep, {x.height} tall',
              (mid, x.height / 2, x.z0) if view != 'top' else (x.x1 + 1, x.height, (x.z0 + x.z1 + 1) / 2),
              side='right')]
     if roof is not None:
         out.append(L(f'Roof: {roof.style}, ridge at y = {roof.ridge_y}',
-                     b.label_at, side='right' if view == 'top' else 'left'))
+                     roof_point(b), side='right' if view == 'top' else 'left'))
     return out
 
 

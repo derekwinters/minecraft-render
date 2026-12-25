@@ -13,6 +13,7 @@ sys.path.insert(0, ROOT)
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
+BOX = 'site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\nwalls: stone bricks\n'
 
 
 def names_at(world, y):
@@ -48,13 +49,36 @@ class Step1Box(unittest.TestCase):
         self.assertEqual(names_at(w, 4), {})                  # nothing above the walls
 
     def test_two_by_one_site(self):
-        b = compile_text('site: 2x1 chunks\nbox: 7 x 5, walls 4 high, stone bricks\n')
+        b = compile_text('site: 2x1 chunks\nbox: 7 wide, 5 deep, 4 tall\nwalls: stone bricks\n')
         self.assertEqual((b.site.width, b.site.depth), (32, 16))
         self.assertEqual((b.box.x0, b.box.z0), (12, 5))
 
     def test_same_file_same_blocks(self):
         again = compile_file(os.path.join(STEPS, 'step01_box.mason'))
         self.assertEqual(list(self.b.world.items()), list(again.world.items()))
+
+
+class Step1Options(unittest.TestCase):
+    """Words not used by the step files, but part of the language since step 1."""
+
+    def test_any_order_and_spacing(self):
+        b = compile_text('site: 2 x 1 chunk\nbox: 4 tall, 5 deep, 7 wide\nwalls: stone bricks\n')
+        self.assertEqual((b.box.width, b.box.depth, b.box.height, b.site.width), (7, 5, 4, 32))
+
+    def test_floor_block(self):
+        b = compile_text(BOX + 'floor: oak planks\n')
+        self.assertEqual(b.world.get(b.box.x0, -1, b.box.z0).name, 'oak_planks')
+        self.assertEqual(b.world.get(b.box.x0, 0, b.box.z0).name, 'stone_bricks')
+
+    def test_at(self):
+        b = compile_text(BOX + 'at: 2 from left, 3 from front\n')
+        self.assertEqual((b.box.x0, b.box.z0), (2, 3))
+        self.assertEqual(compile_text(BOX + 'at: middle\n').box.x0, 4)
+
+    def test_comments_and_capitals(self):
+        b = compile_text('# a note\nSite: 1x1 chunks  # one chunk\nBox: 7 wide, 5 deep, 4 tall\n'
+                         'Walls: Stone Bricks\n')
+        self.assertEqual(b.box.walls, 'stone_bricks')
 
 
 class Step2Gable(unittest.TestCase):
@@ -91,16 +115,23 @@ class Step2Gable(unittest.TestCase):
         self.assertNotIn((7, 4, 7), w)                                   # open loft inside
 
     def test_deep_box_turns_the_ridge(self):
-        b = compile_text('site: 1x1 chunks\nbox: 5 x 9, walls 3 high, oak planks\n'
-                         'roof: gable, spruce stairs\n')
+        b = compile_text('site: 1x1 chunks\nbox: 5 wide, 9 deep, 3 tall\nwalls: oak planks\n'
+                         'roof: gable, spruce\n')
         self.assertEqual(b.roof.ridge_along, 'z')
         self.assertEqual(b.world.get(b.box.x0 - 1, 2, 8).get('facing'), '+x')
 
     def test_roof_needs_stairs(self):
         with self.assertRaises(MasonError) as cm:
-            compile_text('site: 1x1 chunks\nbox: 7 x 5, walls 4 high, stone bricks\n'
-                         'roof: gable, oak planks\n', 'r.mason')
-        self.assertIn('r.mason:3:', str(cm.exception))
+            compile_text(BOX + 'roof: gable, glass\n', 'r.mason')
+        self.assertIn('r.mason:4:', str(cm.exception))
+        self.assertIn('no stairs', str(cm.exception))
+
+    def test_roof_block_spellings(self):
+        for said, block in (('gable, oak', 'oak_stairs'), ('gable, oak stairs', 'oak_stairs'),
+                            ('oak, gable', 'oak_stairs'), ('gable', 'oak_stairs'),
+                            ('gable, oak planks', 'oak_stairs'),
+                            ('gable, stone bricks', 'stone_brick_stairs')):
+            self.assertEqual(compile_text(BOX + f'roof: {said}\n').roof.block, block, said)
 
 
 class Errors(unittest.TestCase):
@@ -114,15 +145,28 @@ class Errors(unittest.TestCase):
         self.check('site: 1x1 chunks\n\ncolour: red\n', 'house.mason:3:', "unknown word 'colour'")
 
     def test_unknown_block_suggests(self):
-        self.check('site: 1x1 chunks\nbox: 7 x 5, walls 4 high, stone brick\n',
-                   'house.mason:2:', "no block called 'stone brick'", 'stone bricks')
+        self.check('site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\nwalls: stone brick\n',
+                   'house.mason:3:', "no block called 'stone brick'", 'stone bricks')
 
     def test_missing_box(self):
         self.check('site: 1x1 chunks\n', "needs a 'box:' line")
 
     def test_box_too_big(self):
-        self.check('site: 1x1 chunks\nbox: 20 x 5, walls 4 high, stone bricks\n',
+        self.check('site: 1x1 chunks\nbox: 20 wide, 5 deep, 4 tall\nwalls: stone bricks\n',
                    'house.mason:2:', 'does not fit')
+
+    def test_box_size_words(self):
+        self.check('site: 1x1 chunks\nbox: 7 x 5\n', 'house.mason:2:', "'7 x 5' is not a size")
+        self.check('site: 1x1 chunks\nbox: 7 wide, 5 deep\n', 'house.mason:2:', 'how tall')
+
+    def test_missing_walls(self):
+        self.check('site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\n', "needs a 'walls:' line")
+
+    def test_off_the_site(self):
+        self.check(BOX + 'at: 12 from left, 0 from front\n', 'house.mason:4:', 'runs off the site')
+
+    def test_unknown_roof_style(self):
+        self.check(BOX + 'roof: gabel, oak\n', 'house.mason:4:', "Did you mean 'gable'")
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

@@ -3,39 +3,52 @@
 Mason describes a simple structure in a few plain lines, without Python.
 It is being grown one feature at a time: each step adds one thing, then
 the language is reread and simplified before the next step. The steps are
-in `scenes/examples/mason/`, and the
-[Language log](#language-log) below says what each step added.
+in `scenes/examples/mason/`, and the [Language log](#language-log) below
+says what each step added and what each refinement changed.
 
 ## A Mason file
 
 ```
 site: 1x1 chunks
-box: 7 x 5, walls 4 high, stone bricks
-roof: gable, oak stairs
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+roof: gable, oak
 ```
 
 - One fact per line: a word, a colon, then what it says.
+- Inside a line, commas separate the parts, in any order
+  (`4 tall, 7 wide, 5 deep` is the same box).
 - `#` starts a note that Mason ignores, to the end of the line.
+- Capitals don't matter.
 - Blocks are written the way the game names them, in plain words:
   `stone bricks`, `oak planks`.
 - A mistake stops Mason with the file name and line number, for example
-  `house.mason:3: unknown word 'colour'`.
+  `house.mason:3: unknown word 'colour'. Words Mason knows: site, box, ...`.
 
 ## Words
 
 | Word | Example | Means |
 |---|---|---|
-| `site` | `site: 1x1 chunks` | The plot: chunks across x chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. |
-| `box` | `box: 7 x 5, walls 4 high, stone bricks` | A box, wide x deep, with hollow walls of that height and a floor of the same block, centred on the site. |
+| `site` | `site: 1x1 chunks` | The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. |
+| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls. |
+| `walls` | `walls: stone bricks` | The block the walls are made of. |
+| `floor` | `floor: oak planks` | Optional. The floor's block; the walls' block if left out. |
+| `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 
-| `roof` | `roof: gable, oak stairs` | A roof on the box. The only style so far is `gable`, made of a stairs block. |
+`site`, `box` and `walls` are needed; the rest are optional.
 
-The floor is level with the ground; the walls stand on it.
+### How the box is built
 
-A gable roof's ridge runs along the box's longer side (along the width when
-the box is square). It overhangs the walls by one block all round, climbs
-one block for each block inward, and has a slab of the same wood along the
-ridge when the span is odd. The triangles at each end are the wall block.
+The floor is level with the ground, and the walls stand on it. The box is
+hollow, with no door yet.
+
+### How a gable roof is built
+
+The ridge runs along the box's longer side (along the width when the box
+is square). The roof overhangs the walls by one block all round and climbs
+one block for each block inward. When the span is odd, a slab of the same
+block caps the ridge. The triangles at each end are the walls' block.
 
 ## Seeing a file
 
@@ -51,12 +64,32 @@ the parts and a `World` of blocks.
 
 ### Step 1: a site and a box
 
-Added `site:` and `box:`. The box is centred on the site, with a floor and
-hollow walls.
+Added `site:` and `box:`, written as
+
+```
+site: 1x1 chunks
+box: 7 x 5, walls 4 high, stone bricks
+```
+
+The box is centred on the site, with a floor and hollow walls.
 
 ### Step 2: a gable roof
 
-Added `roof: gable, <stairs block>`.
+Added `roof: gable, oak stairs`.
 
-Next steps: a second box style, then a box raised one
-level (like the farmhouse), then a box sunk one block into the ground.
+### Refinement after step 2
+
+Reread both files as a reader on a phone would. Changes:
+
+| Before | After | Why |
+|---|---|---|
+| `box: 7 x 5, walls 4 high, stone bricks` | `box: 7 wide, 5 deep, 4 tall` and `walls: stone bricks` | `7 x 5` didn't say which number was the width. One line held three things in a fixed order; now each line says one thing and the size words can come in any order. |
+| `walls 4 high` | `4 tall` | Matches `wide` and `deep`, and is shorter. |
+| `roof: gable, oak stairs` | `roof: gable, oak` | A roof is always stairs, so the word added nothing. `oak stairs` and `oak planks` still work. The block may be left out (oak). |
+| floor always the walls' block | optional `floor:` | Lets a floor differ without touching the walls. |
+| box always centred | optional `at: 2 from left, 3 from front` | Places the box; still centred when left out. |
+| `1x1 chunks` only | `1x1`, `1 x 1`, `chunk` or `chunks` | Fewer ways to get an error for nothing. |
+
+Next steps: a second box style (step 3), then a box raised one level like
+the farmhouse (step 4), then a box sunk one block into the ground (step 5).
+Later: windows, chimneys, second levels and patios, one at a time.
