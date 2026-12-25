@@ -502,6 +502,28 @@ def chimney_labels(b):
     return on_edges(out)
 
 
+def arch_labels(b):
+    """Labels for the front wall on its own, close up: the arches."""
+    x, out = b.box, []
+    door = b.door and b.door.arched and b.door.at.get('front')
+    if door:
+        dx, dy, dz = door
+        out.append(L(line(b, 'door'), (dx + 1, dy + 1, dz), side='left'))
+        out.append(L(f'Arch over the doors: {nice(b.door.arch)} (y = {dy + 2})',
+                     (dx + 1, dy + 2.25, dz), side='left'))
+    fronts = sorted(c for c in b.windows.cells if c[2] == x.z0) if b.windows and b.windows.arched else []
+    if fronts:
+        wx, wy, wz = fronts[-1]
+        top = wy + b.windows.of(wy > x.base + 1, 'tall') - 1
+        out.append(L(line(b, 'windows'), (wx + 0.5, wy + 0.5, wz), side='right'))
+        out.append(L(f'Arch: {nice(b.windows.arch)}, the top row (y = {top})',
+                     (wx, top + 0.25, wz), side='right'))
+    if b.trim:
+        tx, ty, tz = max((p for p in b.trim if p[2] == x.z0), key=lambda p: p[1])
+        out.append(L(line(b, 'trim', 'over each arch'), (tx + 0.5, ty + 0.5, tz), side='right'))
+    return out
+
+
 def upper_labels(b):
     """Labels for the plan of the floor between storeys: the opening over the stairs."""
     x, st = b.box, b.stairs
@@ -530,7 +552,8 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),
             ('Lintel over the fire', 'chimney'), ('Up through the roof', 'chimney'), ('Through the floor', 'chimney'), ('Wall over the fire', 'chimney'),
             ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),
-            ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'))
+            ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),
+            ('Arch over the doors', 'door'), ('Arch:', 'windows'))
 
 
 def label_word(b, lb):
@@ -646,6 +669,12 @@ def render_step(path):
         render(w, ortho('front'), f'out/mason_{step}_chimney.png', ruler=True, grid=True,
                clip={'z': (c.z, None)}, title=f'{title}: cut through the chimney, seen from the front',
                labels=only_new(b, chimney_labels(b), new, own=True))
+    if (b.windows and b.windows.arched) or (b.door and b.door.arched):   # the front wall, close up
+        x = b.box
+        arch = on_edges(only_new(b, arch_labels(b), new, own=True))
+        render(w, ortho('front'), f'out/mason_{step}_arch.png', ruler=True, grid=True,
+               clip={'z': (x.z0, x.z0), 'y': (x.base, x.top + 1), 'x': (x.x0, x.x1)},
+               title=f'{title}: the front wall on its own', labels=arch, min_long_side=canvas(arch))
     if b.patio or b.balcony or b.box.jetty:           # cut through the door, from the left
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
                clip={'x': ((b.box.x0 + b.box.x1) // 2, None)},

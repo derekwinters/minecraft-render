@@ -40,7 +40,7 @@ from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, pl
 from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower
-from .trim import build_trim
+from .trim import build_trim, lay_out_arches
 from .walls import dress_box, weather_walls
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
@@ -123,6 +123,8 @@ def compile_text(text, src='<text>', folder=None):
     if ch:
         place_chimney(site, box, wing, ch, places, fail)
 
+    lay_out_arches(box, door, got.get('windows'), got.get('trim'), fail)
+
     # ---- Place the blocks, from the ground up.
     w = World()
     lay_ground(w, site, box, sunk)
@@ -157,7 +159,9 @@ def compile_text(text, src='<text>', folder=None):
         build_windows(src, line.get('roof'), w, box, windows, doors, fire, ch, wing, stairs, roof, fail,
                       dormers.count if dormers else ())
     trim = got.get('trim')
-    trimmed = build_trim(w, box, trim, doors, fire, windows, fail) if trim else []
+    arched = door.cells if door and door.arched else []   # their lintel: over the arch
+    lintels = [(x, y + ((x, y, z) in arched), z) for x, y, z in doors]
+    trimmed = build_trim(w, box, trim, lintels, fire, windows, fail) if trim else []
     if roof:
         build_roof(w, box, roof)
         if wing:

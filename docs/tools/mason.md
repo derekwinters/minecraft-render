@@ -69,11 +69,11 @@ brick box in the middle of a one-chunk plot of grass.
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
-| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). |
+| `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:`, `porch:` and `veranda:` are `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
-| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). `open` in place of the block leaves each window an empty hole, no glass (`windows: 3 per wall, 2 tall, open`; `open holes`, `no glass`, `empty` and `air` are the same); trim still frames it. A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
+| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). `open` in place of the block leaves each window an empty hole, no glass (`windows: 3 per wall, 2 tall, open`; `open holes`, `no glass`, `empty` and `air` are the same); trim still frames it. `arched` steps each window's top row in to a point (`windows: 2 per wall, 3 tall, 2 wide, arched`; `pointed` is the same): it needs windows 2 wide and 2 tall or more. A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
@@ -367,6 +367,23 @@ Stairs inside never cover the block just inside a door: if a door is in
 the way of the back wall's flight (a back door), they take the left
 wall; if that is in the way too (a left door) or too short, Mason says
 so.
+
+### How an arch is built
+
+An arch is two upside-down stairs side by side, each with its lower step
+at the outer side, so the opening narrows from two blocks to one in the
+middle for half a block and then closes: a small pointed top. An arched
+window's arch is its own top row (a `3 tall` window is open two rows and
+arched in the third), so it needs windows 2 tall or more; a door is
+always 2 high, so its arch stands in the row over it. Either needs a
+pair (`2 wide`): a one-block opening has no middle to step in to.
+
+The arch's stairs are the trim's block, or with no trim the walls'
+block, so it must be a block the game has stairs of (`walls: calcite`
+with no trim says so). The trim's lintel goes over the arch: over the
+window's top row, as for any window, and over a door's arch, a row
+higher than over a plain door. Every window on the line is arched,
+the tower's too; the dormers' windows and a balcony's door are not.
 
 ### How a gable roof is built
 
@@ -721,7 +738,7 @@ door, seen from the left) for a patio, balcony or jetty, `_rear.png` for a back 
 storey with its front and left walls and the floor above cut away) and
 `_upper.png` (the floor between storeys on its own) for stairs, and
 `_hearth.png` (a slice of the ground storey by the hearth's wall, seen
-from inside) for a hearth. A shed
+from inside) for a hearth. Arched windows or doors add `_arch.png`: the front wall on its own, in elevation. A shed
 roof or a wing also gets `_rear.png`; with a wing on the right the iso
 view is from the front right. The theme files (`theme*.mason`) render
 only `_iso.png` and `_front.png`, labelling the lines a theme gave a
@@ -2315,3 +2332,30 @@ file needed a change; every file still compiles to exactly the same blocks.
 | `windows: 2 per wall, open, glass panes`: "'glass panes' is extra" | "an open window has no block: keep 'open' or the block" | Names the clash, not just the extra part. |
 | `windows: 2 per wall, not open` (over a theme's open windows): "'not' goes only in front of a mark" | "'open' stands in place of the windows' block: for glass, write the block, like ..." | `not` is how marks turn off; the message shows how open turns off. |
 | `windows: 2 per wall, empty` (or `open holes`): "there is no block called ..." | the same as `open` | Other words a reader tries first. |
+
+### Step 46: pointed arches
+
+Added a mark to the windows and door lines, with no new word: `windows:
+2 per wall, open, 2 wide, 3 tall, arched` and `door: front, oak, 2 wide,
+arched` on the step 45 house, a block taller (`5 tall`) and with `trim:
+polished andesite`. Each open window is two rows of hole and, in its top
+row, two polished andesite stairs upside down stepping in to a point; a
+pair of oak doors stands under an arch of its own at y = 3, a lintel
+over it at y = 4.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `arched` | yes | What a reader sees, as a mark on the line it changes, like `turning` on the stairs. |
+| `pointed`, `pointed arch` | same as `arched` | The palespire style's own words; Mason has only the one arch, so they mean it. |
+| `stepped 2` (a portal stepping in ring by ring) | no, not yet | A second arch and a size for it; one rule first. On the list for when the store's portal needs it. |
+| an `arch:` line | no | The arch belongs to its opening; a line of its own would need saying which. |
+
+| Choice | Why |
+|---|---|
+| a pair only | Upside-down stairs at the two sides are the simplest blocky point; one block has no middle. |
+| the window's own top row; over a door | A window's height is the reader's number, so `3 tall` stays 3 rows; a door is always 2 high and can't give a row. |
+| stairs of the trim's block, else the walls' | The arch is part of the frame; with no trim it is cut from the wall itself. A theme gives the trim, so it gives the arch's block too, with no new theme line. |
+| the lintel over the arch | Trim's one rule (a block over each opening) with the arch counted as part of the opening. |
+| doors and windows; not dormers or the balcony door | The openings the line names; a dormer's window is the knee wall's height and one row, and a balcony's door is one wide. |
+
+Every earlier file still compiles to exactly the same blocks.

@@ -4,7 +4,8 @@
   (the box, the wing and a tower are all built storey by storey);
 - where a door goes in the middle of a wall, and the blocks of a pair;
 - a wall's run of blocks between its corners, and windows spread evenly
-  along it (the windows and a tower's windows), glazed or open;
+  along it (the windows and a tower's windows), glazed or open, and a
+  pointed arch over a pair (windows and doors);
 - a lean-to: rows of stairs and slabs climbing one block for every two
   (the roof over a patio, a shed roof on the wing);
 - posts at the front corners and the fence of a wood (a patio's roof and
@@ -14,6 +15,7 @@ from ..palette import PALETTE
 from .reading import OUT
 
 OPEN = 'open'             # a window's block when it is an open hole: no glass
+ARCHED = ('arched', 'pointed arch', 'pointed', 'with a pointed arch', 'with an arch')   # the mark, other names
 
 
 def _storey(w, box, i):
@@ -88,15 +90,25 @@ def _spread(w, windows, s, wall, cells, axis, y, blocked):
         if len(pane) == 2 and not _beside(*pane) or blocked(pane, rows):
             continue                                    # (a pair split by a door)
         for x, z in pane:
-            for yy in rows:
+            for yy in rows[:-1] if windows.arched else rows:   # an arch's row is its own
                 _glaze(w, x, yy, z, windows.block, axis)
                 windows.holes += [(x, yy, z)] if windows.block == OPEN else []
             windows.cells.append((x, y, z))
+        if windows.arched:
+            _arch(w, pane, rows[-1], windows.arch, axis)
 
 
 def _glaze(w, x, y, z, block, axis):
     """One block of a window: its pane, or for an open window, nothing."""
     w.remove(x, y, z) if block == OPEN else w.put(x, y, z, block, axis=axis)
+
+
+def _arch(w, pair, y, block, axis):
+    """A pointed arch in row y of a pair of blocks along a wall: an
+    upside-down stair in each, its lower step at the outer side, so the
+    opening steps in to a point in the middle."""
+    for (x, z), way in zip(pair, '-+'):
+        w.put(x, y, z, block, facing=way + axis, half='top')
 
 
 def _lean_to(w, rows, high, stairs, facing):

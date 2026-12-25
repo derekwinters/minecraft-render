@@ -4,7 +4,8 @@
 outside wall of the box and its wing, on every storey, one above the
 other; a wall too short for that many gets as many as fit. `2 tall` and
 `2 wide` make each window taller or a pair of panes; `open` in place of
-the block leaves each an empty hole, no glass. A number or size
+the block leaves each an empty hole, no glass; `arched` steps a pair's
+top row in to a point. A number or size
 marked `upstairs` is for the storeys above the ground one. Windows start
 one block above the floor, keep a block of wall beside every corner, door
 and hearth, and never open onto a stair or hide behind a lower wing's roof.
@@ -14,8 +15,8 @@ import re
 from dataclasses import dataclass, field
 
 from ..world import World
-from .geometry import OPEN, _spread, _walls
-from .reading import OUT, _block, _err, _number, _parts, _phrases
+from .geometry import ARCHED, OPEN, _spread, _walls
+from .reading import OUT, _block, _err, _flag, _number, _parts, _phrases
 
 OPEN_SAME_AS = ('open', 'open holes', 'no glass', 'empty', 'air')   # an open hole: in place of the block
 from .roof import build_roof
@@ -34,6 +35,8 @@ class Windows:
     cells: list = field(default_factory=list)   # (x, y, z) of each window's lowest blocks, set when built
     walls: dict = field(default_factory=dict)   # {'front': 2, ...}: a wall's own number, over per_wall
     holes: list = field(default_factory=list)   # (x, y, z) of every block of an open window, set when built
+    arched: bool | None = None   # a pointed arch in each window's top row
+    arch: str = ''        # the arch's stairs block, set when laid out
 
     def of(self, storey, what):
         """Storey `storey`'s 'per_wall', 'tall' or 'wide'."""
@@ -56,6 +59,7 @@ def read_windows(src, n, value):
     the sizes may be left out: glass panes, 1 tall, 1 wide) -> Windows. A
     number or size marked 'upstairs' is for the storeys above the ground one."""
     example = 'windows: 2 per wall, glass panes, 2 tall, 2 wide'
+    arched, value = _flag(src, n, value, ARCHED)
     count = _number(r'(\d+)\s+(?:windows?\s+)?(?:per|in each|each)\s+wall')
     ground, upstairs, rest = {}, {}, []
     for p in _phrases(value):
@@ -104,7 +108,7 @@ def read_windows(src, n, value):
         _err(src, n, "how many on the ground storey? Write it like 'windows: 2 per wall, 1 per wall upstairs'"
              if upstairs else "how many? Write it like 'windows: 2 per wall'")
     return Windows(per_wall, window_block(src, n, block), ground.get('tall', 1), upstairs,
-                   ground.get('wide', 1), walls=ground.get('walls', {}))
+                   ground.get('wide', 1), walls=ground.get('walls', {}), arched=arched)
 
 
 def window_block(src, n, words):

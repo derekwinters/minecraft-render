@@ -5,16 +5,16 @@
 `left`, `right` and, with a wing, `wing front`. `2 wide` makes each a pair
 side by side, and `1 right of the middle` moves each along its wall
 (`left` and `right` along a front or back wall, `front` and `back` along a
-side wall). A raised or sunk box gets steps outside every door. A door
+side wall). `arched` puts a pointed arch over each pair. A raised or sunk box gets steps outside every door. A door
 can't go in the wall shared with the wing, or a wall too short for it.
 """
 import re
 from dataclasses import dataclass, field
 
 from ..palette import PALETTE
-from .geometry import _door_spot, _pair
+from .geometry import ARCHED, _arch, _door_spot, _pair
 from .raised_and_sunk import _steps
-from .reading import FACING, OUT, _err, _hint, _parts, _phrases, _place
+from .reading import FACING, OUT, _err, _flag, _hint, _parts, _phrases, _place
 
 DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right',
                'wing front': 'wing front', 'wing': 'wing front', 'front of the wing': 'wing front'}
@@ -29,6 +29,8 @@ class Door:
     wide: int = 1         # 2: a pair of doors side by side
     shift: tuple = (0, 0) # (x, z) blocks each door is moved from the middle of its wall
     at: dict = field(default_factory=dict)      # {place: (x, y, z) of its (first) lower half}, set when built
+    arched: bool | None = None   # a pointed arch over each pair
+    arch: str = ''        # the arch's stairs block, set when laid out
 
     @property
     def cells(self):
@@ -41,6 +43,7 @@ def read_door(src, n, value):
     """'front and back, oak, 2 wide' (any order; places, block and width
     may be left out) -> a Door."""
     places, rest, wide, shift = [], [], 0, (0, 0)
+    arched, value = _flag(src, n, value, ARCHED)
     for p in _phrases(value):
         p, m = _place(p, DOOR_PLACES), re.fullmatch(r'(\d+)(\s+blocks?)?\s+wide', p)
         if p in DOOR_PLACES:
@@ -70,7 +73,7 @@ def read_door(src, n, value):
             rest.append(p)
     _, p = _parts(src, n, ', '.join(rest), lambda p: None, 'door: front, oak')
     places, wide = list(dict.fromkeys(places)) or ['front'], wide or 1
-    return Door(p and door_block(src, n, p), places, wide, shift)
+    return Door(p and door_block(src, n, p), places, wide, shift, arched=arched)
 
 
 def door_block(src, n, p):
@@ -133,4 +136,6 @@ def build_doors(w, box, door, spots, steps, rise, plinth):
                 steps[:0] = _steps(w, b, x, z, out, rise, plinth)
             if b is box:
                 inside.append((f'{place} door', (x - out[0], z - out[1])))
+        if door.arched:                                 # over the pair, the row above the door
+            _arch(w, pair, box.base + 2, door.arch, 'z' if out[0] else 'x')
     return inside

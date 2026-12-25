@@ -584,6 +584,18 @@ outputs = [
   { glob = "out/mason_step45_open_windows_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step46-arches"
+title = "Mason step 46: pointed arches over windows and doors"
+scene = [{ path = "mason/mason_steps.py", args = ["step46_arches"] }]
+outputs = [
+  { glob = "out/mason_step46_arches_arch.png", caption = "The front wall on its own: each window's top row steps in to a point, and an arch stands over the pair of doors" },
+  { glob = "out/mason_step46_arches_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step46_arches_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step46_arches_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step46_arches_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

@@ -5,9 +5,13 @@ window and hearth (a lintel) and under every window (a sill), on every
 storey and every wall, the wing's too. It only replaces wall: the walls'
 block, the foot or the walls upstairs, never a corner post, a beam or the
 roof. It needs a door, windows or a hearth to trim.
+
+An arched door or window's arch is trim too: stairs of the trim's block,
+or with no trim, of the walls' block (lay_out_arches).
 """
 from dataclasses import dataclass
 
+from ..palette import STAIRS_FOR
 from .reading import _block
 
 
@@ -35,3 +39,25 @@ def build_trim(w, box, trim, doors, fire, windows, fail):
     for p in trimmed:
         w.put(*p, trim.block)
     return trimmed
+
+
+def lay_out_arches(box, door, windows, trim, fail):
+    """Check every arched opening can take its arch, a pair (an arched
+    window 2 tall or more, its top row the arch), and give each the
+    arch's block: stairs of the trim's block, else of the walls'."""
+    block = trim.block if trim else box.walls
+    for word, part in (('door', door), ('windows', windows)):
+        if not (part and part.arched):
+            continue
+        storeys = (0, 1) if word == 'windows' else (0,)    # the ground storey's, and those above it
+        if any((part.of(s, 'wide') if word == 'windows' else part.wide) != 2 for s in storeys):
+            fail(word, f"an arch spans a pair: add '2 wide', like "
+                       f"'{'windows: 2 per wall, 3 tall, 2 wide' if word == 'windows' else 'door: front, 2 wide'}, arched'")
+        if word == 'windows' and any(part.of(s, 'tall') < 2 for s in storeys):
+            fail(word, "an arched window's top row is its arch: make it 2 tall or more, like "
+                       "'windows: 2 per wall, 3 tall, 2 wide, arched'")
+        if block not in STAIRS_FOR:
+            fail(word, f"the arch is made of the {'trim' if trim else 'walls'}' block as stairs, and there are "
+                       f"no stairs of '{block.replace('_', ' ')}': add trim of a block that has them, like "
+                       f"'trim: stone bricks'")
+        part.arch = STAIRS_FOR[block]

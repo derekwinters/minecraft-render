@@ -2420,6 +2420,51 @@ class RefinementAfterStep45(unittest.TestCase):
             self.assertEqual(b.windows.block, 'open', say)
 
 
+class Step46Arches(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step46_arches.mason'))
+
+    def test_each_window_steps_in_to_a_point(self):
+        win, w = self.b.windows, self.b.world
+        self.assertTrue(win.arched)
+        self.assertEqual(win.arch, 'polished_andesite_stairs')            # the trim's block
+        x, y, z = min(c for c in win.cells if c[2] == self.b.box.z0)
+        for yy in (y, y + 1):                                              # open below the arch
+            self.assertNotIn((x, yy, z), w)
+            self.assertNotIn((x + 1, yy, z), w)
+        left, right = w.get(x, y + 2, z), w.get(x + 1, y + 2, z)
+        self.assertEqual((left.props, right.props), ({'facing': '-x', 'half': 'top'}, {'facing': '+x', 'half': 'top'}))
+        self.assertEqual(w.get(x, y + 3, z).name, 'polished_andesite')    # the lintel, over the arch
+        self.assertNotIn((x, y + 2, z), win.holes)
+
+    def test_an_arch_over_the_doors_and_its_lintel_above(self):
+        w, (x, y, z) = self.b.world, self.b.door.at['front']
+        self.assertEqual(w.get(x, y + 2, z).props, {'facing': '-x', 'half': 'top'})
+        self.assertEqual(w.get(x + 1, y + 2, z).props, {'facing': '+x', 'half': 'top'})
+        self.assertEqual(w.get(x, y + 3, z).name, 'polished_andesite')
+
+    def test_the_walls_block_with_no_trim(self):
+        b = compile_text('box: 9 wide, 6 deep, 4 tall\nwindows: 2 per wall, 2 wide, 3 tall, arched\n')
+        self.assertEqual(b.windows.arch, 'stone_brick_stairs')
+        b = compile_text('box: 9 wide, 6 deep, 4 tall\nwindows: 2 per wall, 2 wide, 3 tall, pointed\n')
+        self.assertTrue(b.windows.arched)
+
+    def test_a_side_wall_arch_faces_along_z(self):
+        b = compile_text('box: 9 wide, 6 deep, 4 tall\nwindows: 2 per wall, 2 wide, 3 tall, arched\n')
+        x, y, z = min(c for c in b.windows.cells if c[0] == b.box.x0)
+        self.assertEqual(b.world.get(x, y + 2, z).props['facing'], '-z')
+        self.assertEqual(b.world.get(x, y + 2, z + 1).props['facing'], '+z')
+
+    def test_errors(self):
+        for text, expect in (('windows: 2 per wall, 3 tall, arched', "an arch spans a pair: add '2 wide'"),
+                             ('windows: 2 per wall, 2 wide, arched', 'make it 2 tall or more'),
+                             ('door: front, arched', "door: front, 2 wide, arched"),
+                             ('walls: calcite\nwindows: 2 per wall, 2 wide, 3 tall, arched', "no stairs of 'calcite'")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text('box: 9 wide, 6 deep, 4 tall\n' + text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
