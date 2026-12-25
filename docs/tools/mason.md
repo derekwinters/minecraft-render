@@ -1162,3 +1162,17 @@ x = 9.
 
 Every earlier file still compiles to exactly the same blocks.
 
+### Refinement after step 31
+
+Reread all thirty-three files as a reader on a phone would. No step
+file needed a change; every file still compiles to exactly the same
+blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `door: front, oak, double` (or `double doors`, `pair`): "there is no door of 'double'" | "for a pair of doors, say how wide, like 'door: front, oak, 2 wide'" | The words most readers will try first now lead to the one way to say it, without a second spelling to learn. |
+| `door: front, 3 tall`: "there is no door of '3 tall'" | "a door is always 2 high: leave out the height" | Windows now take a height, so a reader may try one on a door. |
+| `door: front, 2 wide, 2 wide`: "there is no door of '2 wide'" | "'2 wide' is extra: say how wide once" | The same message as any other part given twice. |
+| `door: front 2 wide and back`? | not added | Each door its own width means a size inside a place; it can come when a house needs it. |
+| windows spread round a pair on an odd wall? | not changed | The lopsided front is the honest result of a pair on a 7-wide wall, and the docs say an 8-wide box centres it; a special spacing rule for that case would be one more thing to learn. |
+

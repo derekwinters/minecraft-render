@@ -1674,6 +1674,17 @@ class Step31DoubleDoor(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep31(unittest.TestCase):
+    def test_door_size_mistakes_say_what_to_write(self):
+        for said, expect in (('front, 2 wide, 2 wide', "'2 wide' is extra: say how wide once"),
+                             ('front, oak, double', 'for a pair of doors, say how wide'),
+                             ('double doors, oak', 'for a pair of doors, say how wide'),
+                             ('front, 3 tall', 'a door is always 2 high')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + f'door: {said}\n')
+            self.assertIn(expect, str(cm.exception), said)
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

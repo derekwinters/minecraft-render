@@ -456,6 +456,11 @@ def _door(src, n, value):
             wide = int(m[1])
             if wide not in (1, 2):
                 _err(src, n, f"a door is 1 or 2 wide (a pair), not {wide}: write it like 'door: front, oak, 2 wide'")
+        elif m or re.fullmatch(r'double( doors?)?|pair( of doors)?', p):
+            _err(src, n, f"'{p}' is extra: say how wide once, like 'door: front, oak, 2 wide'" if m else
+                         "for a pair of doors, say how wide, like 'door: front, oak, 2 wide'")
+        elif re.fullmatch(r'\d+(\s+blocks?)?\s+(tall|high)', p):
+            _err(src, n, "a door is always 2 high: leave out the height, like 'door: front, oak, 2 wide'")
         elif p.startswith('wing '):
             _err(src, n, "a door can go in the front, back, left or right wall, or the wing front, "
                          "so far: write 'doors: front and left' or 'doors: front and wing front'")
