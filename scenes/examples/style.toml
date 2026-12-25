@@ -542,6 +542,21 @@ outputs = [
   { glob = "out/mason_step42_turning_stairs_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step43-porch"
+title = "Mason step 43: a porch roof of its own, on posts, with a railing"
+scene = [{ path = "mason/mason_steps.py", args = ["step43_porch"] }]
+outputs = [
+  { glob = "out/mason_step43_porch_iso.png", caption = "Isometric view: a birch deck, a dark oak roof on 4 posts and a railing open at the front step" },
+  { glob = "out/mason_step43_porch_front.png", caption = "Front elevation with rulers: posts at the corners and either side of the step" },
+  { glob = "out/mason_step43_porch_side.png", caption = "Cut through the door, seen from the left: the porch roof meets the half storey's floor at y = 5" },
+  { glob = "out/mason_step43_porch_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step43_porch_inside.png", caption = "Inside the ground storey: the turning stairs" },
+  { glob = "out/mason_step43_porch_upper.png", caption = "Plan of the floor between storeys" },
+  { glob = "out/mason_step43_porch_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step43_porch_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

@@ -2270,6 +2270,44 @@ class RefinementAfterStep42(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), said)
 
 
+class Step43Porch(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step43_porch.mason'))
+
+    def test_a_dark_oak_roof_against_the_half_storeys_floor(self):
+        p, w = self.b.patio, self.b.world
+        self.assertEqual(p.roof_y, (4, 5))                      # the floor of the half storey is at y = 5
+        self.assertEqual((w.get(4, 4, 3).name, w.get(4, 5, 4).name), ('dark_oak_stairs', 'dark_oak_slab'))
+
+    def test_four_posts_and_a_railing_open_at_the_step(self):
+        p, w = self.b.patio, self.b.world
+        self.assertEqual(p.posts, [(4, 3), (7, 3), (9, 3), (10, 3)])   # the corners, and either side of x = 8
+        for x, z in p.posts:
+            self.assertEqual([w.get(x, y, z).name for y in (1, 2, 3)], ['birch_fence'] * 3)
+        self.assertEqual(sorted({x for x, _, z in p.rails if z == 3}), [4, 5, 6, 7, 9, 10])
+        self.assertEqual(sorted(z for x, _, z in p.rails if x == 4), [3, 4])   # down the side to the wall
+        self.assertNotIn((8, 1, 3), w)                          # open at the step
+        self.assertEqual(self.b.steps, [(8, 0, 2)])
+
+    def test_words(self):
+        two = 'box: 7 wide, 5 deep, 4 tall\nraised: 1\n'
+        b = compile_text(two + 'patio: 2 deep, oak, covered with spruce, railed with oak fence\n')
+        self.assertEqual((b.patio.roof_block, b.patio.fence), ('spruce_stairs', 'oak_fence'))
+        b = compile_text(two + 'patio: 2 deep, birch, roofed, fenced with spruce\n')
+        self.assertEqual(b.world.get(b.box.x0, 1, b.patio.z0).name, 'spruce_fence')   # the posts are the fence
+        b = compile_text(two + 'patio: 2 deep, spruce, railed\n')
+        self.assertFalse(b.patio.roofed or b.patio.posts)
+        self.assertEqual(b.patio.fence, 'spruce_fence')
+        for text, expect in (('patio: oak, roofed, 3 posts', '2 posts (its outer corners) or 4'),
+                             ('patio: oak, 4 posts', "add 'roofed'"),
+                             ('patio: oak, roofed with stone', "no slabs of 'stone'"),
+                             ('patio: oak, not roofed with oak', "write 'not roofed' alone"),
+                             ('patio: oak, not railin', "'not' goes in front of a mark this line can have")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(two + text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

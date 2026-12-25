@@ -32,8 +32,8 @@ from .chimney import Chimney, build_chimney, hearth_clearance, place_chimney
 from .doors import Door, build_doors, check_wing_door, lay_out_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
-from .patio import Patio, build_deck, build_patio_roof
-from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, set_floor_level
+from .patio import Patio, build_deck, build_patio_roof, build_railing
+from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
 from .roof import Roof, build_roof
 from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
@@ -129,6 +129,9 @@ def compile_text(text, src='<text>', folder=None):
     if patio:
         build_deck(w, box, patio, plinth, sunk, front)
     steps = build_front_steps(w, box, spots, door, front, n_front, plinth)
+    gap = front_xs(box, spots, door)                    # the front steps' x: open in a railing
+    if patio and patio.railed:
+        build_railing(w, box, patio, gap)
     for b in (box, wing.box) if wing else (box,):
         build_shell(w, b, plinth)
     if wing:
@@ -167,7 +170,7 @@ def compile_text(text, src='<text>', folder=None):
     if tower:
         build_tower(src, line['tower'], w, box, tower, roof, windows, wing, ch)
     if patio and patio.roofed:
-        build_patio_roof(src, line['patio'], w, box, patio)
+        build_patio_roof(src, line['patio'], w, box, patio, gap)
     if ch:
         build_chimney(w, box, ch, roof)
     if box.weathered:                                   # the walls' blocks round the house's edge

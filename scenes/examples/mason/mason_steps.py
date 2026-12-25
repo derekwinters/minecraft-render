@@ -148,6 +148,9 @@ def _labels(b, view):
             px, pz = p.posts[-1]
             out.append(L(f'Post: {nice(b.world.get(px, x.base, pz).name)}, {low - x.base} high',
                          (px + 0.5, x.base + (low - x.base) / 2, pz + 0.5), side='right'))
+    if p and p.railed and not top:                    # the railing's front, left of the step
+        rx, ry, rz = next(c for c in p.rails if c[0] == x.x0 + 2)
+        out.append(L(f'Railing: {nice(p.fence)}, open at the front step', (rx + 0.5, ry + 0.5, rz), side='left'))
     if x.cellar and not top:                          # behind the dirt at the site's front edge
         out.append(L(line(b, 'cellar', 'under the house'), (mid, x.cellar_floor + 1.5, 0), side='right'))
     if b.sunk and not top:                            # aim above the grass, where the leader shows
@@ -501,7 +504,7 @@ def upper_labels(b):
 # words they start with: a label shows only when its line is new in the step.
 COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
-            ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Beam', 'walls'),
+            ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
             ('Back wall, filled', 'roof'), ('Ground', 'site'), ('Floor:', 'box'), ('Wall, cut', 'box'),
             ('Wall upstairs', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'),

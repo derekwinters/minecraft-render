@@ -71,7 +71,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
-| `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
+| `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
@@ -249,11 +249,27 @@ go up to it.
 then a slab in turn, climbing one block for every two towards the house,
 like a shed roof turned to face the front. Its top row sits against the
 front wall: on a one-storey house it is the main roof's front eave row,
-so the two roofs meet; on a taller house it is just under the upper
-windows. Its front edge stands on a fence post of the same wood at each
-outer corner, from the deck up. If the edge would come less than 2
+so the two roofs meet; over a half storey it is at the half storey's
+floor (its knee wall has no windows to keep clear of); on a taller house
+it is just under the upper windows. `roofed with dark oak` builds it of
+that block's stairs and slabs instead (the block must have both, as for
+a roof). A theme gives no block of its own for it: the deck's block
+comes from the theme's `patio:` line, and the roof is that wood unless
+the house's line says `roofed with`. Its front edge stands on a fence post of the same wood at each
+outer corner, from the deck up. `4 posts` adds two more, one either side of
+the front steps (the posts round a doorway); a step too near a corner
+for them is an error. If the edge would come less than 2
 blocks above the deck (a patio too deep for the house), Mason says so.
 A roofed patio can't have a balcony over it.
+
+### How a patio railing is built
+
+`railed` puts a fence one block up from the deck along its front edge
+and down both sides to the wall, open over the front steps (or, with no
+steps, in front of the front door). The posts of a roofed patio and the
+railing are one fence: of the deck's wood (oak for a deck that is not a
+wood), or `railed with oak` (`railed with oak fence` is the same). A
+patio can be railed without a roof.
 
 ### How a balcony is built
 
@@ -645,7 +661,6 @@ wording it could take:
 | Missing | Suggested Mason |
 |---|---|
 | A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` |
-| A porch roof against the girt: the Mason one meets the wall one row higher (eave y = 5, not 4), against the knee wall | `patio: ..., roofed at the floor upstairs` |
 | A window beside a door (the Python back wall's x = 7) | `windows: ..., next to the doors` |
 | A window beside a stair or landing (the Python stair passes its back windows) | `windows: ..., over the stairs` |
 | Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce battens every 2` |
@@ -2136,3 +2151,32 @@ and the cellar's ladder (in the back right corner) stay clear.
 | turning stairs, though two windows close | The landing stands inside the left wall's back window and the back wall's left one; Mason keeps a window off a stair. Stairs were the owner's rule for the cottage; the windows are on the missing list. |
 
 Blocks that changed on purpose: only the cottage's.
+
+### Step 43: a porch roof of its own, on posts, with a railing
+
+Added three parts to the patio line, with no new word: `patio: front, 2
+deep, birch, roofed with dark oak, 4 posts, railed` on the step 42
+house. The dark oak lean-to meets the wall at the half storey's floor
+(y = 5) and comes down to y = 4 over the posts; birch fence posts stand
+at the corners (x = 4 and 10) and either side of the step (x = 7 and 9),
+and a birch railing runs round the deck, open at x = 8 over the step.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `roofed with dark oak` | yes | The block goes with the mark it is for, as a reader says it. |
+| a `porch roof:` line | no | A new word for a part of the patio; the patio line already says it is roofed. |
+| `4 posts` | yes | A count, as dormers and windows say it; 2 (the corners) when left out. |
+| `posts at 4, 6, 9 and 11` | no | Coordinates; Mason places parts by the house. |
+| `railed`, `railed with oak` | yes | A mark, and its block the same way as the roof's. |
+| `with a railing, oak fence` | no | Two parts for one fact. |
+
+| Choice | Why |
+|---|---|
+| the roof's block from the line, else the deck's wood; no theme line for it | A theme line says one block for its part; the theme's deck block flows into the roof, as before, so every earlier file builds the same. |
+| posts and railing one fence | The railing joins the posts: two fence blocks would meet as two woods. |
+| 2 or 4 posts | 4 is the posts round a doorway, the Python porch's; any other count needs a rule for spacing. |
+| the railing's gap over the front steps | You walk up the steps through it; with no steps, it is in front of the door. |
+| over a half storey, the roof meets the floor | The knee wall has no front windows to clear, so the porch roof comes down a row, as the Python porch's meets its girt. Only the farmhouse cottage had a roofed patio on a half storey. |
+
+Blocks that changed on purpose: the farmhouse cottage's porch roof, one
+row lower (y = 4 to 5). Every other file builds the same blocks.

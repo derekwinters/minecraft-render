@@ -28,7 +28,7 @@ class MasonCottage(unittest.TestCase):
         self.assertEqual((x.x0, x.x1, x.z0, x.z1), S.D1_BODY)
         self.assertEqual((x.x0, x.x1, p.z0, x.z0 - 1), S.D1_PORCH)
         self.assertTrue(p.roofed)
-        self.assertEqual(p.roof_y, (S.D1_PORCH_EAVE + 1, S.D1_GIRT_Y + 1))   # one higher: against the knee wall
+        self.assertEqual(p.roof_y, (S.D1_PORCH_EAVE, S.D1_GIRT_Y))   # against the floor of the half storey
 
     def test_the_height_and_roof(self):
         x, r = self.b.box, self.b.roof
