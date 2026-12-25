@@ -2,9 +2,10 @@
 
 Derek's column runs, counting 1..17 across the opening: 8-10 slab, 6-7/11-12 block,
 4-5/13-14 slab, each run half a block lower, mirrored, the keystone above column 9;
-then two steeper endings for columns 1-3 / 15-17: A (3 stair, 2 block, 1 jamb stair,
-about a block lower each) and B (3 slab, 2 block, 1 jamb stair on the springing line).
-Both stay inside the study arch's masonry box, keep its crown and springing line, and
+then upside-down stairs at 2, 3, 15, 16 (Derek: "2,3 and 15,16 should be a stair"),
+low half outward, and the jamb stairs at 1 and 17, in two drop sequences: gentle (half a
+block per half column) and steep (2 blocks per column, the jamb stair on the springing
+line). Both stay inside the study arch's masonry box, keep its crown and springing line, and
 leave the bridge builds' pinned digests unchanged.
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_runs.py
@@ -25,11 +26,10 @@ from blockrender import World                        # noqa: E402
 # left half, columns 4..9 of 17 (Derek's): the soffit underside (left, right half)
 DEREK = [(67.5, 67.5), (67.5, 67.5), (68, 68), (68, 68), (68.5, 68.5), (68.5, 68.5)]
 # columns 1..3, each shape
-STEEP_LEFT = {'A': [(65, 65.5), (66, 66), (67, 67.5)],
-              'B': [(63, 63.5), (65, 65), (66.5, 66.5)]}
+STEEP_LEFT = {'gentle': [(65, 65.5), (66, 66.5), (67, 67.5)],
+              'steep': [(63, 63.5), (65, 65.5), (67, 67.5)]}
 DEREK_KINDS = {4: 'slab', 5: 'slab', 6: 'block', 7: 'block', 8: 'slab', 9: 'slab'}
-STEEP_KINDS = {'A': {1: 'stair', 2: 'block', 3: 'stair'},
-               'B': {1: 'stair', 2: 'block', 3: 'slab'}}
+STEEP_KINDS = {v: {1: 'stair', 2: 'stair', 3: 'stair'} for v in ('gentle', 'steep')}
 
 
 def build(version):
@@ -87,7 +87,7 @@ class Outline(unittest.TestCase):
                     self.assertTrue(text.startswith(('jamb ' if j == 2 else '') + got[3 - j]), text)
 
     def test_dereks_runs_half_a_block(self):
-        _, info = build('A')
+        _, info = build('gentle')
         lv = {}
         for (a, b), k in info['cols'][info['n'] // 2:]:
             lv.setdefault(k, max(a, b))
@@ -96,19 +96,24 @@ class Outline(unittest.TestCase):
 
     def test_steeper_after_the_pattern(self):
         """Columns 3 to 1 drop faster (by their mean underside) than Derek's half
-        block per run: A eases in with a half-step stair at 3, then about a block per
-        column; B a block, then a block and a half and more. B's jamb stair sits on
-        the springing line."""
-        want = {'A': [0.25, 1.25, 0.75], 'B': [1.0, 1.5, 1.75]}
+        block per run: column 3's inner half is level with column 4, then gentle drops
+        a block per column (half a block per half column), steep 2 blocks per column.
+        Steep's jamb stair sits on the springing line."""
+        want = {'gentle': [0.25, 1.0, 1.0], 'steep': [0.25, 2.0, 2.0]}
         for v in R.VERSIONS:
             mean = [sum(b) / 2 for b, _ in R.soffits(v)][:4][::-1]     # columns 4, 3, 2, 1
             drops = [mean[i] - mean[i + 1] for i in range(3)]
             self.assertEqual(drops, want[v])
             self.assertTrue(all(d > R.HALF_STEP for d in drops[1:]), (v, drops))
             self.assertGreater(sum(drops), 3 * R.HALF_STEP)            # than continuing the pattern
-        self.assertEqual(min(R.soffits('B')[0][0]), R.SPRING)
-        self.assertEqual(min(R.soffits('A')[0][0]), R.SPRING + 2)
-        self.assertLess(sum(R.soffits('B')[0][0]), sum(R.soffits('A')[0][0]))
+        self.assertEqual(min(R.soffits('steep')[0][0]), R.SPRING)
+        self.assertEqual(min(R.soffits('gentle')[0][0]), R.SPRING + 2)
+        self.assertLess(sum(R.soffits('steep')[0][0]), sum(R.soffits('gentle')[0][0]))
+        # gentle: every half column half a block below the one inside it, 4 to 1
+        halves = [h for b, _ in R.soffits('gentle')[:4] for h in b]         # 1L, 1R .. 4L, 4R
+        self.assertEqual(halves, [65, 65.5, 66, 66.5, 67, 67.5, 67.5, 67.5])
+        for v in R.VERSIONS:                                               # 3's inner half = 4
+            self.assertEqual(R.soffits(v)[2][0][1], R.soffits(v)[3][0][0])
 
     def test_jambs_keystone_and_faces(self):
         p = K.PALETTE
@@ -125,12 +130,17 @@ class Outline(unittest.TestCase):
                 for x in (-1, n):                                             # the jamb ring
                     for y in range(info['spring'], top[0] + 1):
                         self.assertEqual(w.get(x, y, z).name, p['accent_a'], (v, x, y))
-                if v == 'A':                                                  # column 3: diorite stair
-                    b = w.get(2, top[2] - 1, z)
-                    self.assertEqual((b.name, b.props.get('facing')), (S.FACE_STAIRS, '-x'))
-                    self.assertEqual(w.get(1, top[1], z).name, p['accent_a'])  # column 2: block
+                for x, facing in ((1, '-x'), (2, '-x'), (n - 2, '+x'), (n - 3, '+x')):
+                    b = w.get(x, top[x] - 1, z)                               # 2, 3, 15, 16: diorite
+                    self.assertEqual((b.name, b.props.get('facing'), b.props.get('half')),
+                                     (S.FACE_STAIRS, facing, 'top'), (v, x))
+                    self.assertEqual(w.get(x, top[x], z).name, p['accent_a'])  # the ring above
             for z in range(1, S.DEPTH - 1):
                 self.assertEqual(w.get(0, top[0] - 1, z).name, S.SOFFIT_STAIRS)
+                for x, facing in ((1, '-x'), (2, '-x'), (n - 2, '+x'), (n - 3, '+x')):
+                    b = w.get(x, top[x] - 1, z)                               # stone-brick stairs
+                    self.assertEqual((b.name, b.props.get('facing'), b.props.get('half')),
+                                     (S.SOFFIT_STAIRS, facing, 'top'), (v, x))
             # the soffit is the same through the depth, cell for cell
             for x in range(n):
                 for y in range(info['ylo'], info['yhi'] + 1):

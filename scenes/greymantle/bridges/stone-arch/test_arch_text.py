@@ -1,7 +1,7 @@
 """Arch text checks (arch_text.py).
 
-The .arch files in arches/ draw exactly the hand-coded arches: runs_a and runs_b are
-arch_runs.py's versions A and B block for block, runs_reference the smoothing study's
+The .arch files in arches/ draw exactly the hand-coded arches: runs_gentle and
+runs_steep are arch_runs.py's versions gentle and steep block for block, runs_reference the smoothing study's
 slabs-only 17-wide arch. Parsing, mirroring and the error messages.
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_text.py
@@ -28,7 +28,7 @@ keystone: chiseled, above 9
 6-7: block, down 1/2
 4-5: slab, down 1/2
 3: stair, down 1/2
-2: block, down 1
+2: stair, down 1
 1: stair, down 1
 """
 
@@ -42,8 +42,8 @@ def arch(name):
 
 
 class SameAsHandCoded(unittest.TestCase):
-    def test_runs_a_and_b(self):
-        for version, name in (('A', 'runs_a'), ('B', 'runs_b')):
+    def test_runs_gentle_and_steep(self):
+        for version, name in (('gentle', 'runs_gentle'), ('steep', 'runs_steep')):
             with self.subTest(version=version):
                 hand, text = World(), World()
                 R.runs_piece(hand, 0, version)
@@ -62,8 +62,8 @@ class SameAsHandCoded(unittest.TestCase):
         text, _ = T.sheet()
         self.assertEqual(blocks(text), blocks(hand))
 
-    def test_draft_is_a(self):
-        self.assertEqual(T.parse(DRAFT).bots, arch('runs_a').bots)
+    def test_draft_is_gentle(self):
+        self.assertEqual(T.parse(DRAFT).bots, arch('runs_gentle').bots)
 
 
 class Parsing(unittest.TestCase):
@@ -72,7 +72,7 @@ class Parsing(unittest.TestCase):
         self.assertEqual((s.width, s.ring, s.wall, s.jamb, s.keystone, s.key_cols),
                          (17, 'polished_diorite', 'stone_bricks', 'deepslate_bricks',
                           'chiseled_stone_bricks', (9,)))
-        self.assertEqual([r.piece for r in s.runs], ['slab', 'block', 'slab', 'stair', 'block', 'stair'])
+        self.assertEqual([r.piece for r in s.runs], ['slab', 'block', 'slab', 'stair', 'stair', 'stair'])
         self.assertEqual([r.down for r in s.runs], [0, Fraction(1, 2), Fraction(1, 2), Fraction(1, 2), 1, 1])
 
     def test_smallest_file_uses_defaults(self):
@@ -90,14 +90,14 @@ class Parsing(unittest.TestCase):
     def test_comments_order_and_case(self):
         s = T.parse('# a comment\n8-10: Slab   # crown\nArch: 17 wide\n' + DRAFT.split('8-10: slab\n')[1]
                     .replace('arch: 17 wide\n', ''))
-        self.assertEqual(s.bots, arch('runs_a').bots)
+        self.assertEqual(s.bots, arch('runs_gentle').bots)
 
     def test_labels(self):
-        s = arch('runs_a')
+        s = arch('runs_gentle')
         self.assertEqual([T.run_label(s, k) for k in range(len(s.runs))],
                          ['8\u201310 slab, keystone above 9', '6\u20137 / 11\u201312 block, half a block lower',
                           '4\u20135 / 13\u201314 slab, half a block lower', '3 / 15 stair, half a block lower',
-                          '2 / 16 block, a block lower', '1 / 17 jamb stair, a block lower'])
+                          '2 / 16 stair, a block lower', '1 / 17 jamb stair, a block lower'])
 
 
 class Mirroring(unittest.TestCase):
@@ -119,7 +119,7 @@ class Mirroring(unittest.TestCase):
         self.assertEqual(info['pieces'][0][3], '-x')          # the stair faces into the opening
 
     def test_stair_faces_into_the_opening(self):
-        s = arch('runs_a')
+        s = arch('runs_gentle')
         self.assertEqual(R.piece_of(s.bots[2])[3], '-x')
         self.assertEqual(R.piece_of(s.bots[14])[3], '+x')
 
@@ -137,17 +137,17 @@ class Errors(unittest.TestCase):
         self.check(DRAFT + 'colour: red\n', 'line 11', 'unknown word "colour"')
 
     def test_unknown_piece(self):
-        self.check(DRAFT.replace('2: block', '2: brick'), 'line 9', 'unknown piece "brick"')
+        self.check(DRAFT.replace('2: stair', '2: brick'), 'line 9', 'unknown piece "brick"')
 
     def test_bad_amount(self):
         self.check(DRAFT.replace('down 1\n', 'down lots\n', 1), 'line 9', '"lots" is not an amount')
-        self.check(DRAFT.replace('2: block, down 1', '2: block, down 1/3'), 'line 9', 'whole or half')
+        self.check(DRAFT.replace('2: stair, down 1', '2: stair, down 1/3'), 'line 9', 'whole or half')
 
     def test_overlap(self):
         self.check(DRAFT.replace('3: stair', '3-4: stair'), 'line 8', 'column 4 is already given on line 7')
 
     def test_missing(self):
-        self.check(DRAFT.replace('2: block, down 1\n', ''), 'no run line gives columns 2, 16')
+        self.check(DRAFT.replace('2: stair, down 1\n', ''), 'no run line gives columns 2, 16')
         self.check('arch: 3\nmirror: off\n2: slab\n1: block, down 1/2\n', 'column 3', 'mirror is off')
 
     def test_not_mirrored(self):
@@ -157,7 +157,7 @@ class Errors(unittest.TestCase):
         self.check(DRAFT.replace('1: stair', '0-1: stair'), 'line 10', 'outside the opening')
 
     def test_half_offsets(self):
-        self.check(DRAFT.replace('2: block, down 1', '2: block, down 1/2'), 'line 9', 'whole row')
+        self.check(DRAFT.replace('2: stair, down 1', '2: stair, down 1/2'), 'line 9', 'whole row')
         self.check(DRAFT.replace('6-7: block', '6-7: slab'), 'line 6', 'half a block under')
 
     def test_crown_outward(self):

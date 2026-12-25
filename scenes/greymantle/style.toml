@@ -930,7 +930,7 @@ hero = "ward_bridge_short_stepped_iso.png"
 id = "stone-arch-bridge"
 title = "Stone arch bridge"
 summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice): one arch (8 clear) on shore abutments, or five arches on piers with upstream cutwaters."
-scene = ["bridges/stone-arch/arch_bridge.py", "bridges/stone-arch/arch_bridge_grid.py", "bridges/stone-arch/arch_bridge_wall_body.py", "bridges/stone-arch/arch_smoothing.py", "bridges/stone-arch/arch_runs.py"]
+scene = ["bridges/stone-arch/arch_bridge.py", "bridges/stone-arch/arch_bridge_grid.py", "bridges/stone-arch/arch_bridge_wall_body.py", "bridges/stone-arch/arch_smoothing.py", "bridges/stone-arch/arch_runs.py", "bridges/stone-arch/arch_text.py"]
 outputs = [
   { glob = "out/arch_bridge_chosen_site.png", caption = "Pointed arches, fence parapet: short span, long span, stepped long span" },
   { glob = "out/arch_bridge_short_pointed_iso.png", caption = "Short span: one pointed arch, 8 clear, rise 6, over water" },
@@ -1028,13 +1028,24 @@ outputs = [
 [[module.variants]]
 id = "arch-smoothing"
 title = "Arch smoothing study"
-summary = "Derek: \"I'm curious about using slabs and stairs to help smooth out the arch instead of just stairs.\" Arch close-ups only (the bridge builds are unchanged): the 17-wide four-centred arch (20-block bay) and the 7-wide pointed arch (10-block bay), each in a short piece of spandrel 5 deep with the bridge's materials, in three versions with the same opening: stairs only (the bridge as built: an upside-down stair wherever a neighbouring column is lower), stairs and slabs (half-block steps: a top slab on the first column of each level run after a one-row climb, an upside-down stair where the outline climbs into a single column or two rows at once, a top slab on a lone apex) and slabs only. Faces in polished diorite slabs and stairs, the soffit in stone-brick slabs and stairs, deepslate-brick springers. Then Derek's runs (\"8-10 is slab, 6-7 / 11-12 is block, 4-5 / 13-14 is slab\", columns 1-17 across the opening): the 17-wide arch as level runs from the crown, each run half a block lower, the keystone above column 9; then, after Derek's \"The arch should get steeper after the pattern I stated\", two steeper endings for columns 1-3 / 15-17: A (3 stair, 2 block, 1 deepslate-brick jamb stair, about a block lower each) and B (3 slab, 2 block, 1 jamb stair on the springing line, a block to a block and a half lower each)."
+summary = "Derek: \"I'm curious about using slabs and stairs to help smooth out the arch instead of just stairs.\" Arch close-ups only (the bridge builds are unchanged): the 17-wide four-centred arch (20-block bay) and the 7-wide pointed arch (10-block bay), each in a short piece of spandrel 5 deep with the bridge's materials, in three versions with the same opening: stairs only (the bridge as built: an upside-down stair wherever a neighbouring column is lower), stairs and slabs (half-block steps: a top slab on the first column of each level run after a one-row climb, an upside-down stair where the outline climbs into a single column or two rows at once, a top slab on a lone apex) and slabs only. Faces in polished diorite slabs and stairs, the soffit in stone-brick slabs and stairs, deepslate-brick springers. Then Derek's runs (\"8-10 is slab, 6-7 / 11-12 is block, 4-5 / 13-14 is slab\", columns 1-17 across the opening): the 17-wide arch as level runs from the crown, each run half a block lower, the keystone above column 9; then, after Derek's \"The arch should get steeper after the pattern I stated\", then, after \"2,3 and 15,16 should be a stair\", upside-down stairs at 2, 3, 15, 16 and the deepslate-brick jamb stairs at 1 and 17, in two drop sequences: gentle (half a block per half column) and steep (2 blocks per column, the jamb stair on the springing line)."
 outputs = [
   { glob = "out/arch_smoothing_17.png", caption = "17-wide four-centred arch, front elevations: stairs only (current), stairs and slabs, slabs only" },
   { glob = "out/arch_smoothing_7.png", caption = "7-wide pointed arch, front elevations: stairs only (current), stairs and slabs, slabs only" },
   { glob = "out/arch_smoothing_iso.png", caption = "The 17-wide arch's three versions from below: the soffit stairs and slabs" },
-  { glob = "out/arch_runs_17.png", caption = "Derek's column runs for the 17-wide arch, steeper toward the jambs, front elevations with columns 1-17: the slabs-only reference; 8-10 slab, 6-7 / 11-12 block, 4-5 / 13-14 slab, each run half a block lower, then A (3 stair, 2 block, 1 jamb stair, about a block lower each) and B (3 slab, 2 block, 1 jamb stair on the springing line, a block to a block and a half lower each)" },
-  { glob = "out/arch_runs_iso.png", caption = "Derek's column runs with the two steep endings, A and B, from below: the soffits" },
+  { glob = "out/arch_runs_17.png", caption = "Derek's column runs for the 17-wide arch, stairs at 2-3 and 15-16, front elevations with columns 1-17: the slabs-only reference; 8-10 slab, 6-7 / 11-12 block, 4-5 / 13-14 slab, each run half a block lower, then upside-down stairs at 2, 3, 15, 16 and the jamb stairs at 1 and 17, gentle (half a block per half column) and steep (2 blocks per column, the jamb stair on the springing line)" },
+  { glob = "out/arch_runs_iso.png", caption = "Derek's column runs with stairs at 2-3 and 15-16, gentle and steep, from below: the soffits" },
+]
+
+[[module.variants]]
+id = "arch-text"
+title = "Arch drawings from text"
+summary = "Derek: \"I want a way to use mason, or maybe a new system, to define these 2D renders as well.\" A flat front-view arch drawing defined in a short text file (arches/*.arch, one fact per line: arch: 17 wide, then run lines such as 8-10: slab and 6-7: block, down 1/2, crown outward, the right half mirrored) and drawn by arch_text.py with arch_runs.py's builder. runs_reference, runs_gentle and runs_steep reproduce the three rows of the arch runs sheet block for block."
+outputs = [
+  { glob = "out/arch_text_runs_17.png", caption = "The three runs files stacked like the arch runs sheet: the study's slabs only (reference), gentle and steep, each label one run line of its file" },
+  { glob = "out/arch_text_runs_reference.png", caption = "arches/runs_reference.arch: the smoothing study's slabs-only 17-wide arch" },
+  { glob = "out/arch_text_runs_gentle.png", caption = "arches/runs_gentle.arch: Derek's runs, then stairs at 2-3 and the jamb stair, half a block per half column (gentle)" },
+  { glob = "out/arch_text_runs_steep.png", caption = "arches/runs_steep.arch: Derek's runs, then stairs at 2-3 and the jamb stair, 2 blocks per column (steep)" },
 ]
 
 [[module.variants]]

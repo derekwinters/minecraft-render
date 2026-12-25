@@ -1,0 +1,14 @@
+# Derek's runs, then upside-down stairs at 3 and 2 and the deepslate-brick jamb stair
+# at 1, 2 blocks per column, the jamb stair's outer half on the springing line (steep).
+# arch_runs.py version steep, block for block.
+title: Stairs at 2-3, steep: 2 blocks per column
+arch: 17 wide
+ring: diorite
+wall: stone bricks
+keystone: chiseled, above 9
+8-10: slab
+6-7, 11-12: block, down 1/2
+4-5 / 13-14: slab, down 1/2
+3: stair, down 1/2
+2: stair, down 2
+1: stair, down 2

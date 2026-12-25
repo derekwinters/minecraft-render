@@ -503,30 +503,33 @@ across the opening (9 under the keystone): "8-10 is slab, 6-7 / 11-12 is block,
 4-5 / 13-14 is slab". Columns 4 to 14 are level runs going outward from the
 crown, mirrored about column 9, each run half a block lower than the one inside
 it. On the version that carried that half-block alternation on out to the
-jambs he said: "The arch should get steeper after the pattern I stated." So
-columns 1-3 and 15-17 drop faster; two endings (estimates) side by side.
-Columns 1 to 17 (soffit underside, y; a stair as its two halves, left then
-right):
+jambs he said: "The arch should get steeper after the pattern I stated." On two
+steeper endings (column 3 a stair or a slab, 2 a block) he then said: "2,3 and
+15,16 should be a stair." So columns 2, 3, 15 and 16 are each an upside-down
+stair, its low half outward (facing down the slope), and 1 and 17 stay the
+deepslate-brick jamb stair. Column 3's inner half is level with column 4's slabs;
+the drops below it are estimates, two side by side. Columns 1 to 17 (soffit
+underside, y; a stair as its two halves, left then right):
 
 | Version | 1 | 2 | 3 | 4-5 | 6-7 | 8-10 | 11-12 | 13-14 | 15 | 16 | 17 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A: about a block per column | jamb stair 65/65.5 | block 66 | stair 67/67.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | stair 67.5/67 | block 66 | jamb stair 65.5/65 |
-| B: 1 to 1½ blocks per column | jamb stair 63/63.5 | block 65 | slab 66.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | slab 66.5 | block 65 | jamb stair 63.5/63 |
+| Stairs at 2-3, gentle | jamb stair 65/65.5 | stair 66/66.5 | stair 67/67.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | stair 67.5/67 | stair 66.5/66 | jamb stair 65.5/65 |
+| Stairs at 2-3, steep | jamb stair 63/63.5 | stair 65/65.5 | stair 67/67.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | stair 67.5/67 | stair 65.5/65 | jamb stair 63.5/63 |
 
-A eases out of Derek's runs with an upside-down stair at 3 (its outer half half
-a step down), then a block a whole block lower at 2 and the jamb stair a further
-block lower at 1, with 2 rows of straight jamb under it. B is steeper still: a
-top slab a block under column 4 at 3, a block a block and a half lower at 2, and
-the jamb stair at 1 with its outer half on the springing line, so the sides run
-nearly straight down into the springer. The jamb stairs are deepslate brick on
-the faces, stone brick between them; the ring, slabs, blocks and stairs are
-polished diorite on the faces, the soffit between them stone brick. The crown
-(keystone row y=69 above column 9, the middle slabs under it) and the springing
-line (y=63) are the study's; the jambs run straight down from the jamb stair.
+Gentle drops every half column half a block from column 3 out to the jamb stair,
+a smooth even slope with 2 rows of straight jamb under it. Steep drops 2 blocks
+per column (a half step inside each stair, a block and a half between them), so
+the jamb stair's outer half sits on the springing line and the sides run nearly
+straight down into the springer. The jamb stairs are deepslate brick on the
+faces, stone brick between them; the ring, slabs, blocks and stairs are polished
+diorite on the faces, the soffit between them stone-brick slabs, blocks and
+stairs. The crown (keystone row y=69 above column 9, the middle slabs under it)
+and the springing line (y=63) are the study's; the jambs run straight down from
+the jamb stair.
 
 `out/arch_runs_17.png`: front elevations stacked (the study's slabs only for
-reference, then A, then B) with the columns numbered 1 to 17;
-`out/arch_runs_iso.png`: A and B from below. Tests:
+reference, then gentle, then steep) with the columns numbered 1 to 17;
+`out/arch_runs_iso.png`: gentle and steep from below. Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_runs.py`.
 
 ## Arch drawings from text (`arch_text.py`, `arches/*.arch`)
@@ -538,7 +541,7 @@ file there and draws it in the arch runs' style: the weathered stone-brick wall,
 the diorite ring, the slabs, blocks and stairs under it, the chiseled keystone,
 one label per run line and the columns numbered across the bottom. It builds
 with `arch_runs.py`'s own builder (`soffit_piece`), so a file draws exactly what
-the hand-coded arches draw. Arch A of the runs sheet:
+the hand-coded arches draw. The gentle arch of the runs sheet:
 
 ```
 arch: 17 wide
@@ -549,7 +552,7 @@ keystone: chiseled, above 9
 6-7: block, down 1/2
 4-5: slab, down 1/2
 3: stair, down 1/2
-2: block, down 1
+2: stair, down 1
 1: stair, down 1
 ```
 
@@ -590,8 +593,9 @@ given twice or not at all, a range that is not mirrored, a run written before
 the run inside it, an amount that is not a whole or half block, a piece that
 would drop below the springing line.
 
-`arches/runs_reference.arch`, `runs_a.arch` and `runs_b.arch` are the three
-rows of `out/arch_runs_17.png` (the study's slabs only, A and B); the tests
+`arches/runs_reference.arch`, `runs_gentle.arch` and `runs_steep.arch` are the
+three rows of `out/arch_runs_17.png` (the study's slabs only, gentle and steep;
+steep's stairs are `2: stair, down 2` and `1: stair, down 2`); the tests
 check that they give the same blocks as `arch_runs.py` and `arch_smoothing.py`.
 `out/arch_text_<name>.png` draws each file alone and
 `out/arch_text_runs_17.png` stacks the three like the runs sheet. To try a new

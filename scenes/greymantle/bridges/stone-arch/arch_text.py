@@ -4,10 +4,11 @@
 
     out/arch_text_<name>.png   each arches/<name>.arch alone, front elevation
     out/arch_text_runs_17.png  the three runs files stacked like arch_runs_17.png:
-                               runs_reference, runs_a, runs_b
+                               runs_reference, runs_gentle, runs_steep
 
 Derek: "I want a way to use mason, or maybe a new system, to define these 2D renders
-as well." The format (one fact per line, `word: value`), for arch A of arch_runs:
+as well." The format (one fact per line, `word: value`), for the gentle arch of
+arch_runs:
 
     arch: 17 wide
     ring: diorite
@@ -17,7 +18,7 @@ as well." The format (one fact per line, `word: value`), for arch A of arch_runs
     6-7: block, down 1/2
     4-5: slab, down 1/2
     3: stair, down 1/2
-    2: block, down 1
+    2: stair, down 1
     1: stair, down 1
 
 `arch: N wide` numbers the opening's columns 1..N left to right. Each run line gives
@@ -60,7 +61,7 @@ RISE = KEY_ROW - R.SPRING                 # COUNT (S): 6, keystone row above the
 # ---------------------------------------------------------------- views
 SC_FRONT = 40                             # ESTIMATE (view only): px per block, as arch_runs_17
 ROW_GAP = 3                               # ESTIMATE (view only): empty rows between stacked arches
-SHEET = ('runs_reference', 'runs_a', 'runs_b')   # COUNT: arch_runs_17's rows, top to bottom
+SHEET = ('runs_reference', 'runs_gentle', 'runs_steep')   # COUNT: arch_runs_17's rows, top to bottom
 
 
 class ArchTextError(ValueError):
@@ -526,7 +527,7 @@ def main():
     x0 = out[0]['x0']
     n = out[0]['spec'].width
     render(w, ortho('front'), f'{OUT}/{P}_runs_17.png', style=style, scale=SC_FRONT,
-           title='Arch runs from text: arches/runs_reference, runs_a, runs_b',
+           title='Arch runs from text: arches/runs_reference, runs_gentle, runs_steep',
            note='Each arch drawn from its .arch file; each label is one run line (crown outward, the '
                 'right half mirrored). The same three arches as arch_runs_17, block for block.',
            labels=labs, **_ruler(x0, n))
