@@ -66,7 +66,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:` is `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. Add `roofed` for a lean-to roof over it on two posts (`covered` is the same). |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. Left out, the block is glass panes (`windows: 2 per wall`). |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs (or, for `flat`, slabs) for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -823,4 +823,18 @@ needed a change; every file still compiles to exactly the same blocks.
 | `cellar: 3 tall` or `cellar: 3 deep`? | `tall` kept | `deep` already means front to back on the `box:`, `wing:` and `patio:` lines; a cellar's height is headroom, like a storey's. `cellar: 3` also works. |
 | sunk and cellar: let both through, the cellar under the sunk floor? | the error kept | See step 23. A later step can allow it if a house needs a sunk floor over a cellar. |
 | `cellar:` under the wing too? | not added | The tavern's cellar is under the stone storey only; one box is the simple rule. |
+
+### Step 24: a stone tile roof
+
+Added nothing to the language: `roof: gable, deepslate tiles` on the
+step 23 house, greymantle's roof. The roof line already turned a block
+into its stairs; now every style is checked to take a stone block the
+same way as a wood, and a block the game has no stairs or slabs of is
+an error on the roof's line instead of a roof with stairs on the ridge.
+
+| Choice | Why |
+|---|---|
+| a roof needs both stairs and slabs, whatever the style | One rule to remember. Only some roofs use slabs (an odd span, a shed, a flat roof), so a rule per style would make the same block work on one house and fail on the next. The message says which is missing: "there are no slabs of 'stone'". |
+| `deepslate tiles`, not `deepslate tile stairs` | The block as it is named, like `oak`; the stairs and slabs follow. Both spellings work. |
+| calcite upstairs, in the new file only | Against oak logs, spruce planks are nearly the same brown; white calcite makes the timber frame read at a glance, as on greymantle's pale cottage. Step 21 to 23 keep spruce. |
 

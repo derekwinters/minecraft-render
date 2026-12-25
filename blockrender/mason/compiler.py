@@ -510,7 +510,10 @@ def _roof(src, n, value):
         _err(src, n, f"only a shed roof has a high side; a {kind} roof is the same height all round")
     if parapet and kind != 'flat':
         _err(src, n, f"only a flat roof has a parapet; a {kind} roof sheds its rain over the eaves")
-    return Roof(kind, _stair_block(src, n, block or ROOF_BLOCK), parapet=parapet)
+    stairs = _stair_block(src, n, block or ROOF_BLOCK)
+    if stairs.replace('_stairs', '_slab') not in PALETTE:     # every style needs both
+        _err(src, n, f"there are no slabs of '{block}': a roof is made of stairs and slabs")
+    return Roof(kind, stairs, parapet=parapet)
 
 
 def _chimney(src, n, value):
@@ -960,7 +963,6 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     hip, shed, flat = roof.style == 'hip', roof.style == 'shed', roof.style == 'flat'
     one_way = shed or flat                              # rows from front to back, no ridge
     cap = roof.block.replace('_stairs', '_slab')        # on the ridge, a flat roof, a shed's half rows
-    cap = cap if cap in PALETTE else roof.block
 
     def at(u, y, v):
         return (u, y, v) if along_x else (v, y, u)

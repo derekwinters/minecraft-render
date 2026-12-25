@@ -297,3 +297,16 @@ outputs = [
   { glob = "out/mason_step23_cellar_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step23_cellar_rear.png", caption = "Isometric view from behind" },
 ]
+
+[[render]]
+id = "mason-step24-tile-roof"
+title = "Mason step 24: a stone tile roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step24_tile_roof"] }]
+outputs = [
+  { glob = "out/mason_step24_tile_roof_iso.png", caption = "Isometric view: deepslate tile roof, calcite walls upstairs between the oak frame" },
+  { glob = "out/mason_step24_tile_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step24_tile_roof_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step24_tile_roof_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step24_tile_roof_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step24_tile_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]

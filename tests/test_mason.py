@@ -1319,6 +1319,40 @@ class RefinementAfterStep23(unittest.TestCase):
         self.assertIn("a line of its own, like 'cellar: 3 tall'", str(cm.exception))
 
 
+class Step24TileRoof(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step24_tile_roof.mason'))
+
+    def test_a_deepslate_tile_roof_and_calcite_upstairs(self):
+        w = self.b.world
+        self.assertEqual(self.b.roof.block, 'deepslate_tile_stairs')
+        self.assertEqual(self.b.roof.ridge_y, 12)
+        self.assertEqual(w.get(7, 7, 4).name, 'calcite')            # the jettied upper front wall
+        self.assertEqual(w.get(7, 3, 5).name, 'stone_bricks')       # the ground storey stays stone
+
+    def test_only_the_roof_and_upper_walls_change_from_step23(self):
+        cellar = compile_file(os.path.join(STEPS, 'step23_cellar.mason'))
+        diff = changed(cellar.world, self.b.world)
+        self.assertEqual({self.b.world.get(*p).name for p in diff}, {'deepslate_tile_stairs', 'calcite'})
+        self.assertEqual({cellar.world.get(*p).name for p in diff}, {'oak_stairs', 'spruce_planks'})
+
+    def test_every_style_takes_stone_stairs_and_slabs(self):
+        for style in ('gable', 'hip', 'shed', 'flat'):
+            names = {blk.name for _, blk in compile_text(BOX + f'roof: {style}, deepslate tiles\n').world.items()}
+            self.assertIn('deepslate_tile_slab', names, style)    # 7 x 5: every style has slabs
+            self.assertEqual(style == 'flat', 'deepslate_tile_stairs' not in names, style)
+        self.assertEqual(compile_text(BOX + 'roof: flat, deepslate tile slabs\n').roof.block,
+                         'deepslate_tile_stairs')
+        self.assertEqual(compile_text(BOX + 'roof: hip, stone bricks\n').roof.block, 'stone_brick_stairs')
+
+    def test_a_block_without_stairs_or_slabs(self):
+        for text, said in (('roof: gable, stone\n', "no slabs of 'stone'"),
+                           ('roof: gable, glass\n', "no stairs or slabs of 'glass'")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn(said, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
