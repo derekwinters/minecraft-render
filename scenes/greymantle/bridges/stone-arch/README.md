@@ -495,6 +495,42 @@ only); `out/arch_smoothing_iso.png`: the 17-wide arch's three versions from
 below, so the soffit shows. Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_smoothing.py`.
 
+### Derek's runs (`arch_runs.py`)
+
+On the slabs-only 17-wide arch Derek marked "3" at the slab under the keystone,
+"2" at the next step and "Stair" at the deepslate slab at the jamb: "I want to
+move the arches more left. Make a 3 slab middle. Then 3 blocks, then 2 slabs,
+etc. try that." The arch is rebuilt as level runs going outward from the crown,
+mirrored, each run half a block lower than the one before, so slab and block
+runs alternate; the steps spread outward (longer runs), the arch stays centred.
+17 columns are the centre plus 8 each side, and 8 = 1 (the middle run's side
+column) + 3 + 2 + 2, so the "etc." stops at the second 2. Columns 1 to 17
+(soffit underside, y; a stair as its two halves):
+
+| Version | 1 | 2 | 3-4 | 5-7 | 8-10 | 11-13 | 14-15 | 16 | 17 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Derek's runs | stair 66/66.5 | block 67 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | block 67 | stair 66.5/66 |
+
+At each jamb the outer block of the last run has a deepslate-brick stair under it
+(upside-down, facing the jamb) on the faces, stone-brick between them: the last
+half step. The crown (keystone row y=69, the middle slabs under it) and the
+springing line (y=63) are the study's; the whole curve drops only 2.5 blocks, so
+the opening is a wide, flat-topped arch: 3 open rows of straight jamb under the
+jamb stair, then rounded shoulders.
+
+For comparison the same runs a whole block lower each: the run's first (inner)
+column is an upside-down stair, its inner half level with the run before, its
+outer half half a block lower; the rest of the run are top slabs a whole block
+under the run before; the jamb column (the last run's outer one) is the
+deepslate-brick stair. Columns 1 to 9 (mirrored): stair 65/65.5, stair 66/66.5,
+slab 66.5, stair 67/67.5, slabs 67.5, 67.5, stair 68/68.5, slabs 68.5, 68.5; it
+drops 3.5 blocks, between Derek's runs and the Tudor arch.
+
+`out/arch_runs_17.png`: front elevations stacked (the study's slabs only for
+reference, Derek's runs, the whole-block alternative) with the columns numbered;
+`out/arch_runs_iso.png`: the two run versions from below. Tests:
+`python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_runs.py`.
+
 ## Supports
 
 - **Piers**: 3 thick along the bridge, weathered stone bricks from the bed to the
