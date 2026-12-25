@@ -1295,3 +1295,16 @@ windows in that wall, at y = 7, stay above it.
 
 Every earlier file still compiles to exactly the same blocks.
 
+### Refinement after step 34
+
+Reread all thirty-six files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `wing: ..., 1-storey` | the same as `1 storey` | How many people type it. |
+| `wing: ..., one storey`, `single storey`, `lower` or `1 floor`: "'lower' is not a size" | "for a lower wing, say how many storeys, like 'wing: right, 5 wide, 3 deep, 1 storey'" | The words a reader tries first lead to the one way to say it. |
+| `wing: ..., 3 tall`: "a wing is as tall as the box" | "a wing's storeys are as tall as the box's; for a lower wing, say how many storeys" | It is now true only per storey, and says what to write instead. |
+| numbers as words (`one storey`) everywhere? | not added | Every line takes digits; one way to write a number. |
+| a wing on the jettied side (`jetty: front and sides`)? | not changed | The upper storey would hang over the wing's roof; it needs its own rule. |
+

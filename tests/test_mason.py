@@ -698,7 +698,7 @@ class RefinementAfterStep12(unittest.TestCase):
 
     def test_size_messages(self):
         for text, said in (('box: 7 wide, 5 deep\n', 'say how tall the box is'),
-                           (BOX + 'wing: right, 3 tall\n', 'a wing is as tall as the box')):
+                           (BOX + 'wing: right, 3 tall\n', "a wing's storeys are as tall as the box's")):
             with self.assertRaises(MasonError) as cm:
                 compile_text(text)
             self.assertIn(said, str(cm.exception))
@@ -1831,6 +1831,16 @@ class Step34LowerWing(unittest.TestCase):
         compile_text(two + 'jetty: front\nwing: right, 4 wide, 3 deep\n')   # a front jetty and a wing: fine
 
 
+class RefinementAfterStep34(unittest.TestCase):
+    def test_wing_storey_words(self):
+        two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n'
+        self.assertEqual(compile_text(two + 'wing: left, 5 wide, 3 deep, 1-storey\n').wing.box.storeys, 1)
+        for said in ('one storey', 'single storey', 'lower', '1 floor'):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(two + f'wing: left, 5 wide, 3 deep, {said}\n')
+            self.assertIn("say how many storeys, like 'wing: right, 5 wide, 3 deep, 1 storey'", str(cm.exception), said)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
@@ -1929,7 +1939,7 @@ class Errors(unittest.TestCase):
     def test_wing_words(self):
         self.check(BOX + 'wing: 5 wide, 3 deep\n', 'house.mason:4:', 'which side')
         self.check(BOX + 'wing: left, 3 deep\n', 'house.mason:4:', 'how wide')
-        self.check(BOX + 'wing: right, 5 wide, 3 deep, 3 tall\n', 'house.mason:4:', 'as tall as the box')
+        self.check(BOX + 'wing: right, 5 wide, 3 deep, 3 tall\n', 'house.mason:4:', "as tall as the box's")
         self.check(BOX + 'wing: right, 5 wide, 6 deep\n', 'house.mason:4:', 'no deeper')
         self.check(BOX + 'wing: right, 10 wide, 3 deep\n', 'house.mason:4:', 'do not fit')
         self.check(BOX + 'wing: right, 3 wide, 3 deep\nchimney: back right\n', 'house.mason:5:',

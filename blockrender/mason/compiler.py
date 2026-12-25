@@ -440,11 +440,14 @@ def _floor(src, n, value):
 def _wing(src, n, value):
     """'right, 5 wide, 3 deep, 1 storey' (any order; the storeys may be left
     out: as many as the box) -> a Wing."""
-    storeys, rest = 0, []
+    storeys, rest, example = 0, [], 'wing: right, 5 wide, 3 deep, 1 storey'
     for p in _phrases(value):
-        m = re.fullmatch(r'(\d+)\s+(storey|story|stories|storeys)( tall| high)?', p)
+        m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)( tall| high)?', p)
+        if not m and re.search(r'\b(storey|story|stories|storeys|floors?|lower)\b|\d+ (tall|high)', p):
+            _err(src, n, f"a wing's storeys are as tall as the box's; for a lower wing, say how many "
+                         f"storeys, like '{example}'")
         if m and storeys:
-            _err(src, n, f"'{p}' is extra: say how many storeys once, like 'wing: right, 5 wide, 3 deep, 1 storey'")
+            _err(src, n, f"'{p}' is extra: say how many storeys once, like '{example}'")
         storeys, rest = (int(m[1]), rest) if m else (storeys, rest + [p])
     size, side = _sizes(src, n, ', '.join(rest), 'wing: right, 5 wide, 3 deep', ('wide', 'deep'), ('left', 'right'))
     return Wing(side == 'right', size['wide'], size['deep'], storeys)
