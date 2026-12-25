@@ -12,11 +12,16 @@ modules**, and the standalone buildings and structures in the same stone.
 The first ward is a **4 x 4 grid of plots (64 x 64)** inside a 4-thick curtain
 that stands centred on the plot seams, with an 8 x 8 corner tower at each
 corner, a seam tower in the middle of the left, right and back sides and a
-twin-tower gatehouse on the gate plot. The curtain has the **buttressed**
-field face (Derek's choice, Dec 2026): a parapet corbelled 1 out on
-upside-down stairs, stepped buttresses every 8 and a battered cobblestone
-plinth (`buildings/curtain.json` variant `buttressed`; the other texture
-variants are in `styles/README.md`). Every plot has a 2-block border, so
+twin-tower gatehouse on the gate plot. The curtain has the **stone wall
+rail** design (Derek approved it for ward 1, Dec 2026): a parapet corbelled
+1 out on upside-down stairs carrying a continuous stone-brick wall rail in
+place of the merlons and diorite slab coping, single-block posts every 5,
+lantern posts on two walls every 10, stepped buttresses under the lantern
+posts (Derek's pick, Dec 2026) and joined to them, and a battered
+cobblestone plinth (`buildings/curtain.json` variant `buttressed_wallrail`,
+with a full wall section in `curtain_wallrail_section.py`; it replaced the
+**buttressed** field face, Derek's first choice, with merlons and buttresses
+every 8; the other texture variants are in `styles/README.md`). Every plot has a 2-block border, so
 two neighbouring plots leave a 4-wide gravel lane between them and every
 building stands on its plot's 12 x 12 usable area (or on whole plots).
 
@@ -73,6 +78,34 @@ beside the gate court, and its gate is in that east fence. The hay door is in th
 gable and the trough is against the front curtain. Before, the range stood at the east end
 by the gate court and the paddock gate opened onto the south lane.
 
+**Wards 1 to 4 site plan (a proposal, Dec 2026):** `wards_site_plan.py` draws the
+whole compound from above (`out/wards_site_plan.png`, plus a low-detail iso) on ward 1's
+plot grid: ward 2 for logging (3 x 4 plots, west, behind ward 1's west curtain: one tree
+grove per plot and the logging hut in the centre), ward 3 (7 x 2 plots behind wards 2 and
+1: the ward keep, apothecary, watch tower and free plots) and ward 4 for farms
+(2 x 6 plots east of wards 1 and 3: the animal pens and food farm moved out of ward 1, an
+expansion pen, the apiary, the windmill and a second field). Ward 1 is drawn with the uses
+it would get once ward 4 exists (Nether portal hall in the back-west corner plot 165,-11, the tavern on the plot planned for the
+small bank, which is no longer placed (Derek: "The bank will be replaced with the tavern"),
+armory, barracks, two freed plots), outlined in yellow; the ward file is not changed. Gates between wards carry
+a lane through the wall (west, east and back seam towers, and a wall gate on seam X 2624). The top view is
+made to read on a phone: no leader lines, just each plot's chunk id drawn on it (chunk x
+over chunk z), ward names and gate codes (MG, G1 to G4) on the plan, and a legend below
+it that lists every building by chunk id, ward by ward, front row first and each row west
+to east.
+A second version, core and offshoots (`out/wards_site_plan_stagger.png`; Derek: "make each
+expansion a little offset or uniquely shaped or placed", then "Make Ward 3 a 4x4 Ward like 1.
+Basically Ward 2 and 4 are offshoots"): ward 3 is a 4 x 4 core ward directly behind ward 1
+(165..168, -10..-7, with a seam tower mid back wall as ward 1 has; its keep on
+166..167, -10..-9, so G2 is a plain wall gate at the 165 | 166 seam), ward 2 (logging) is set
+back two chunks on the west (162..164, -12..-9) and ward 4 (farms) skips row -14 on the east
+(169..170, -13..-11 plus 169..171, -10..-9), with open grass outside the walls elsewhere.
+In that version the 3 x 2 block 169..171, -10..-9 is one farm field in place of the food
+farm module (Derek: "use the whole farm plot ... at once. I have a different layout I'm
+gonna try for the crops"). Both
+plans come from one table per variant (`VARIANTS` in the scene); walls and new towers are
+derived from each variant's ward chunk sets.
+
 The tall tower house (Dec 2026, Derek: "the tower has no stairs. Add stairs that fit within
 the tall tower house as it is designed today"): the shell had 2-block floors on every storey
 but no way between them. It first got the 3 x 3 newel stair of `interiors.py`; then Derek: "I
@@ -119,6 +152,23 @@ runs the checks. The 6 item frames are entities: the 3D files list them to place
 
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).
+
+## Ward 2: the logging ward (proposal)
+
+`ward2/` (Dec 2026, a proposal) plans a 3 x 4 plot logging ward **west of ward 1**,
+sharing ward 1's west curtain, the animal farm wall (USER). It has a grove for each tree
+species: oak, birch, cherry, acacia, poplar (new in Minecraft 26.3), mangrove, dark oak,
+pale oak, giant spruce and giant jungle. The logging hut module stands on the centre plot,
+turned so that its door faces the gate lane, and one plot is **kept empty for a future
+species** (USER). The paths between the plots are 2 wide and all dirt path, and every plot has one
+fence with the middle 4 of each side left open (USER). The light sits on the fence posts
+(no scattered posts, USER), with a few shroomlights set flush into the grove floors, so
+every sapling gets light 9 or more and the ground of every plot stays at block light 6 or
+more: no mob spawns there (checked by `ward2/test_ward2.py`).
+Mini gate **form B** (USER) goes through ward 1's west curtain at its first seam (passage
+world Z -210..-207) and carries ward 1's lane between the stable and the animal pens into
+ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
+`ward2/README.md`.
 
 ## Standalone buildings and structures
 

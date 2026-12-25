@@ -91,6 +91,7 @@ from blockrender import World, render, iso, ortho, L, Style
 | `clip={'x': (4, None), 'y': (None, 11)}` | cutaway: keep only blocks in these inclusive ranges |
 | `compass={'+x': 'E', '-z': 'N'}` | a small direction rose |
 | `guides=[((x, y, z), (x, y, z)), ...]` | dashed lines between world points, for example chunk or plot edges |
+| `overlay=fn` | calls `fn(canvas, to_canvas)` before the labels are drawn; `to_canvas((x, y, z))` gives a world point's canvas pixel, so a scene can draw its own marks at world points with Pillow |
 | `min_long_side=1800` / `scale=` | the canvas auto-fits; the long side is about `min_long_side` px unless `scale` fixes pixels per block |
 | `style=Style(...)` | glow strength, edge ambient occlusion (`ao`, off by default), sky light (`sky`, off by default; below), outline darkness, margins, label font size |
 | `light_world=` | with sky light on, the world that is lit (default: the one drawn, after `clip`); pass the whole build to keep its lighting in a close-up of a part |

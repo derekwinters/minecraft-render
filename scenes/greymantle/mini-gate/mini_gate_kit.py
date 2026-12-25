@@ -22,10 +22,12 @@ Three ways to make the gate (all PROPOSALS):
        the lane's width) under the walk, the walk running through its upper storey.
     B2 wall gate (`wall_gate`): the plainest form, a 4-wide arched passage cut
        through the curtain, the walk carried over it on the curtain itself; the
-       curtain's buttressed field face (plinth, seam buttress) cleared in front of it.
+       curtain's field face (plinth, the buttress in front of it) cleared in front of it.
 
 The wall is ward 1's curtain as built: Ward.build takes the ward file's curtain variant,
-"buttressed" since #104, so the stretches and every before / after count include it.
+"buttressed_wallrail" (USER, Dec 2026: Derek approved the stone wall rail design for
+ward 1; "buttressed" from #104 before), so the stretches and every before / after count
+include it (the counts are the same on both).
 
 Everything is drawn in the ward's design frame (wards/v10_ward.json) with the
 castle kit's side frame of the east curtain: u along the side (ward z - 22),
@@ -62,9 +64,10 @@ BORDER = 2              # USER: 2-block border on every side of a plot
 LANE_W = 2 * BORDER     # COUNT: 4-wide lane between two plots (2 + 2 borders)
 # The curtain (style greymantle.json, USER v5): 4 thick, d 0 parapet, d 1..2 walk,
 # d 3 railing, walk at g + 6, so the wall is solid y 0..5 under the walk.
-FACE_OUT = 2            # FILE (buildings/curtain.json): ward 1 builds the curtain's "buttressed"
-                        # field face (USER, Dec 2026, #104): a battered cobblestone plinth 1 out
-                        # and stepped buttresses every 8 (on the seams), 2 out at their foot; the
+FACE_OUT = 2            # FILE (buildings/curtain.json): ward 1 builds the curtain's
+                        # "buttressed_wallrail" field face (USER, Dec 2026): a battered cobblestone
+                        # plinth 1 out and stepped buttresses every 10 (world coordinates ending
+                        # in 0, one in front of each seam passage), 2 out at their foot; the
                         # field-face texture adds blocks at most this far out (d -2..-1)
 
 # ---------------------------------------------------------------- passage (both forms)
@@ -379,7 +382,7 @@ def gate_tower(w, wd, seam, roles=None):
 def wall_gate(w, wd, seam, roles=None):
     """B2: a 4-wide arched passage straight through the curtain on `seam`; the curtain over
     it (solid rows PASS_H..5) carries the walk unchanged. The curtain's field-face texture
-    (the plinth, and the buttress that stands on the seam) is taken out in front of the
+    (the plinth, and the buttress in front of the passage) is taken out in front of the
     passage below the corbelled parapet, and the lane's gravel laid where it stood."""
     p = wd.style.p
     roles = roles or wd.style.roles(B_COLOURWAY)

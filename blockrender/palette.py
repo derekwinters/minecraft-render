@@ -524,6 +524,21 @@ block('stripped_pale_oak_log', {'side': T.stripped_pale_oak_log_side,
                                 'top': T.stripped_pale_oak_log_top})
 STAIRS_FOR.update({'pale_oak_planks': 'pale_oak_stairs'})
 
+# --------------------------------------------------------------- more forestry (acacia, mangrove, pale oak, poplar)
+block('acacia_leaves', T.acacia_leaves)
+block('acacia_sapling', T.acacia_sapling, shape='cross', opaque=False, outline=False)
+block('mangrove_log', {'side': T.mangrove_log_side, 'top': T.mangrove_log_top})
+block('mangrove_leaves', T.mangrove_leaves)
+block('mangrove_roots', T.mangrove_roots)
+block('mangrove_propagule', T.mangrove_propagule, shape='cross', opaque=False, outline=False)
+block('pale_oak_leaves', T.pale_oak_leaves)
+block('pale_oak_sapling', T.pale_oak_sapling, shape='cross', opaque=False, outline=False)
+block('pale_moss_block', T.pale_moss_block)
+block('poplar_log', {'side': T.poplar_log_side, 'top': T.poplar_log_top})   # Minecraft 26.3 (proposal)
+for _c in ('red', 'orange', 'yellow'):
+    block(f'poplar_leaves_{_c}', getattr(T, f'poplar_leaves_{_c}'))
+block('poplar_sapling', T.poplar_sapling, shape='cross', opaque=False, outline=False)
+
 # --------------------------------------------------------------- nether materials
 block('netherrack', T.netherrack)
 block('nether_bricks', T.nether_bricks)
