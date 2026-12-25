@@ -738,6 +738,9 @@ chimney: deepslate bricks
 
 ## Toward greymantle: the farmhouse cottage
 
+Which greymantle modules Mason can write today, and the words each still
+needs, is in the [greymantle inventory](mason-greymantle-inventory.md).
+
 The first real greymantle module written in Mason is the farmhouse
 cottage, `scenes/greymantle/farmhouse_ranch/cottage.mason`, beside the
 Python cottage (`cottage_kit.py`, unchanged). It keeps the cottage's form
