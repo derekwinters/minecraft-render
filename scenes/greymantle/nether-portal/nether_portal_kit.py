@@ -9,40 +9,42 @@ from the portal floor.
 
 Frame (the repo's): x left -> right across the front, y up, z into the build,
 z = 0 the plot's front edge. The plot is x, z 0..15; y = 0 is the main-floor
-walking level (floor blocks at y = -1), as the watch tower.
+walking level (floor blocks at y = -1), as the watch tower. As every
+greymantle plot building (v4), everything above ground stays on the usable
+12 x 12 (x, z 2..13) inside the plot's 2-block gravel lane, the walkway.
 
 Massing (a T in plan, two roofs crossing):
-    forecourt  cobbled (cobblestone, a polished-andesite path to the door, a
-               stone-brick kerb), x 3..11, z 0..2, lantern posts at its
-               front corners
-    hall       outer walls x 2..12, z 3..10 (11 x 8; 9 x 6 inside), walls
+    lane       gravel, the plot's 2-block border (the walkway round it)
+    apron      cobbled (cobblestone, a polished-andesite path to the door,
+               stone-brick ends), x 2..12, z 2, a lantern post on each end
+    hall       outer walls x 3..11, z 3..8 (9 x 6; 7 x 4 inside), walls
                y 0..6: cobblestone plinth, stone bricks, diorite quoins and a
                diorite band; a 45-degree deepslate-tile gable with its ridge
                along x (eaves to the front and back, gables to the sides),
-               ridge y 11; a dark-oak door on the centre line (x 7) in a
+               ridge y 10; a dark-oak door on the centre line (x 7) in a
                diorite surround under a small gabled deepslate hood
-    portal bay outer walls x 3..11, z 10..14 (9 x 5; 7 x 3 inside), walls
+    portal bay outer walls x 4..10, z 8..12 (7 x 5; 5 x 3 inside), walls
                y 0..9 with a polished-blackstone-brick band on top; a
-               45-degree gable with its ridge along z (y 15), crossing above
+               45-degree gable with its ridge along z (y 14), crossing above
                the hall roof; a purple-glass round window in each gable;
                lancet windows in its sides; buttresses with blackstone caps
     portal     on a polished blackstone brick dais (one step up, y 0) in the
                bay: obsidian frame 5 wide x 6 tall (inside 3 x 4), plane
-               along x at z 13 against the bay's back wall, centred on x 7,
+               along x at z 11 against the bay's back wall, centred on x 7,
                its bottom row sunk in the dais; crying-obsidian corners
                (decorative); a pointed polished-blackstone-brick arch round
                the frame with a gilded-blackstone keystone; soul lanterns on
                the dais, a lantern on a chain from the ridge
-    stair      a straight 1-wide flight along the hall's left wall (x 3): 6
+    stair      a straight 1-wide flight along the hall's left wall (x 4): 6
                treads from the main floor (top tread z 5, flush with the
                floor) down to the vault (bottom tread z 10, landing z 11)
 The vault (under the whole plot, walls on x 0..15, z 0..15, 14 x 14 inside;
 the greymantle cellar: castlekit parts.cellar, deepslate-brick walls on a
 deepslate-tile base row, polished deepslate floor, stone-brick ceiling, the
-floor slab 2 thick; its ceiling under the grass and the forecourt):
+floor slab 2 thick; its ceiling under the lane, the grass and the apron):
     floor y -7, walking level y -6, 4 clear rows (y -6..-3), ceiling y -2
-    stair    the flight in a walled slot (x 2 and x 4), a 2-thick wall
-             (x 1..2) under the hall's left wall beside it
+    stair    the flight in a walled slot (x 3 and x 5), a 3-thick wall
+             (x 1..3) under the hall's left wall beside it
     storage  eighteen double-chest pairs 2 high along the front, right and
              back walls; overflow barrels in the corners; the work row
              (drop-off barrel, blast furnace, smithing table) on the left
@@ -51,8 +53,8 @@ floor slab 2 thick; its ceiling under the grass and the forecourt):
              nether bricks; nether wart on soul sand; quartz, glowstone,
              basalt, shroomlight; ancient debris, a netherite block, gilded
              blackstone, crying obsidian
-    pillars  deepslate-brick pillars under the hall's front corners and its
-             back right corner
+    pillars  deepslate-brick pillars under the hall's front wall (centre
+             and right corner)
 
 Materials: the greymantle style (styles/greymantle.json, light colourway)
 through castlekit's Style, Roles, Canvas and parts, as the watch tower and the
@@ -63,10 +65,11 @@ Every number is a named constant. Source tags:
     USER      stated by the user (the brief: a portal on the main floor, a
               Nether storage vault below, a stair between them; v2: "a little
               more flair but not extreme"; v3: "the vault is underground it
-              should take the whole chunk")
+              should take the whole chunk"; v4: "shrink the building a
+              little ... I have walkways around all my buildings")
     COUNT     derived from other constants
     ESTIMATE  a design proposal (change freely; the build re-derives from it)
-Everything but the plot and the vault's extent is a design proposal (ESTIMATE).
+Everything but the plot, its lane border and the vault's extent is a design proposal (ESTIMATE).
 """
 import os
 import sys
@@ -82,59 +85,66 @@ from castlekit import Style, Canvas, parts as P      # noqa: E402
 
 # ---------------------------------------------------------------- plot
 PLOT = 16               # USER (the style's plot module): one 16 x 16 plot, x, z 0..15
+BORDER = 2              # USER (v4, walkway convention from scenes/jarngard/README.md and butcher/butcher_kit.py):
+                        # the 2-block gravel lane round every plot (two plots leave a 4-wide lane between them)
+USABLE = (BORDER, PLOT - 1 - BORDER)    # COUNT: usable x, z 2..13 (12 x 12): everything above grade stays inside
 CONTEXT = 2             # ESTIMATE (view only): gravel strip shown outside the plot edge
 
 # ---------------------------------------------------------------- hall (front block)
-HX0, HX1 = 2, 12        # ESTIMATE: hall outer walls x 2..12 (11 wide, odd: door, portal and bay ridge on x 7)
-HZ0, HZ1 = 3, 10        # ESTIMATE: hall outer walls z 3..10 (8 deep); z 10 is shared with the portal bay
+HX0, HX1 = 3, 11        # ESTIMATE (v4, was 2..12): hall outer walls x 3..11 (9 wide, odd: door, portal and bay
+                        # ridge on x 7); the verges (x 2, 12) stay on the usable 12 x 12
+HZ0, HZ1 = 3, 8         # ESTIMATE (v4, was 3..10): hall outer walls z 3..8 (6 deep); z 8 is shared with the portal
+                        # bay; the front eaves and the door hood (z 2) on the usable's front row
 MID = (HX0 + HX1) // 2  # COUNT: 7, the centre line
-IX0, IX1 = HX0 + 1, HX1 - 1   # COUNT: hall inside x 3..11 (9)
-IZ0, IZ1 = HZ0 + 1, HZ1 - 1   # COUNT: hall inside z 4..9 (6)
+IX0, IX1 = HX0 + 1, HX1 - 1   # COUNT: hall inside x 4..10 (7)
+IZ0, IZ1 = HZ0 + 1, HZ1 - 1   # COUNT: hall inside z 4..7 (4)
 WALL_TOP = 6            # ESTIMATE: hall wall rows y 0..6, diorite band on y 6 (6 clear rows inside)
 BASE_ROWS = 2           # ESTIMATE: cobblestone plinth rows y 0..1
 QUOIN_ROWS = 2          # ESTIMATE: diorite quoins on the corners, every other 2 rows
 OVERHANG = 1            # ESTIMATE: eaves and verges overhang 1 (both roofs)
 ROOF_Y = WALL_TOP + 1   # COUNT: 7, the hall's eaves row (at z HZ0 - OVERHANG)
-RIDGE_Y = ROOF_Y + (HZ1 - HZ0 + 2 * OVERHANG - 1) // 2   # COUNT: 11, the hall ridge (two full rows, z 6 and 7)
+RIDGE_Y = ROOF_Y + (HZ1 - HZ0 + 2 * OVERHANG - 1) // 2   # COUNT: 10, the hall ridge (two full rows, z 5 and 6)
 BEAM_XS = (5, 9)        # ESTIMATE: dark-oak tie beams along z at the wall top, a lantern under each
-BEAM_LANTERN_Z = 7      # ESTIMATE: the lanterns' row
+BEAM_LANTERN_Z = 6      # ESTIMATE: the lanterns' row
 FRONT_WIN_XS = (4, 10)  # ESTIMATE: front windows either side of the door
-SIDE_WIN_ZS = (5, 8)    # ESTIMATE: windows in the hall's side (gable) walls
+SIDE_WIN_ZS = (5, 6)    # ESTIMATE (v4, was 5 and 8): a 2-wide window in each hall side wall, under the gable window
 WIN_Y, WIN_H = 2, 2     # ESTIMATE: hall windows y 2..3, a chiseled head above
-GABLE_WIN_ZS = (6, 7)   # COUNT: a 2-wide window under each hall-gable's 2-wide ridge
-GABLE_WIN_Y = 8         # ESTIMATE: hall-gable windows y 8..9, chiseled heads on y 10
+GABLE_WIN_ZS = (5, 6)   # COUNT: a 2-wide window under each hall-gable's 2-wide ridge
+GABLE_WIN_Y = 7         # ESTIMATE (v4, was 8): hall-gable windows y 7..8, chiseled heads on y 9 (ridge y 10)
 DOOR_HOOD_Y = 3         # ESTIMATE: deepslate hood over the door (stairs y 3, slab y 4), one block out (z 2)
 
 # ---------------------------------------------------------------- portal bay (back block)
-BX0, BX1 = 3, 11        # ESTIMATE: bay outer walls x 3..11 (9 wide), inside x 4..10 (7)
-BZ0, BZ1 = HZ1, 14      # ESTIMATE: bay outer walls z 10..14 (front wall = the hall's back wall), inside z 11..13
+BX0, BX1 = 4, 10        # ESTIMATE (v4, was 3..11): bay outer walls x 4..10 (7 wide), inside x 5..9 (5, the frame's
+                        # width); the portal arch's jambs stand in its side walls
+BZ0, BZ1 = HZ1, 12      # ESTIMATE (v4, was 10..14): bay outer walls z 8..12 (front wall = the hall's back wall), inside
+                        # z 9..11; the back eaves and back buttresses (z 13) on the usable's last row
 BAY_TOP = 9             # ESTIMATE: bay wall rows y 0..9, polished-blackstone-brick band on y 9 (taller than the hall)
 BAY_ROOF_Y = BAY_TOP + 1                               # COUNT: 10, the bay's eaves row (at x BX0 - OVERHANG)
-BAY_RIDGE_Y = BAY_ROOF_Y + MID - (BX0 - OVERHANG)      # COUNT: 15, the bay ridge (4 rows above the hall's 11)
-BAY_GABLE_WIN = 13      # ESTIMATE: purple-glass round (plus) window in each bay gable, centred on y 13
-LANCET_Z = 12           # ESTIMATE: lancet window in each bay side wall
+BAY_RIDGE_Y = BAY_ROOF_Y + MID - (BX0 - OVERHANG)      # COUNT: 14, the bay ridge (4 rows above the hall's 10)
+BAY_GABLE_WIN = 12      # ESTIMATE (v4, was 13): purple-glass round (plus) window in each bay gable, centred on y 12
+LANCET_Z = 10           # ESTIMATE (v4, was 12): lancet window in each bay side wall
 LANCET_Y, LANCET_H = 2, 4   # ESTIMATE: lancets y 2..5, a chiseled head on y 6
-ARCH_X0, ARCH_X1 = BX0 + 1, BX1 - 1   # COUNT: the opening from the hall into the bay, x 4..10
+ARCH_X0, ARCH_X1 = BX0 + 1, BX1 - 1   # COUNT: the opening from the hall into the bay, x 5..9
 ARCH_H = 5              # ESTIMATE: diorite arch head on y 5 (parts.arch: springers y 4, tip y 6)
-BUTTRESS_SIDE_Z = 13    # ESTIMATE: a two-step buttress on each bay side wall
+BUTTRESS_SIDE_Z = 11    # COUNT (v4, was 13): a two-step buttress on each bay side wall (x 2..3 and 11..12), at the portal
 BUTTRESS_SIDE_H = (7, 4)   # ESTIMATE: step heights (inner, outer)
-BUTTRESS_BACK_XS = (5, 9)  # ESTIMATE: one-step buttresses on the bay's back wall (z 15, the plot's last row)
+BUTTRESS_BACK_XS = (5, 9)  # ESTIMATE: one-step buttresses on the bay's back wall (z 13, the usable's last row)
 BUTTRESS_BACK_H = 6     # ESTIMATE
 
 # ---------------------------------------------------------------- portal
 PORTAL_IN_W, PORTAL_IN_H = 3, 4   # ESTIMATE: portal inside 3 x 4 (the smallest is 2 x 3; "standard or slightly larger")
 FRAME_W = PORTAL_IN_W + 2         # COUNT: 5
 FRAME_H = PORTAL_IN_H + 2         # COUNT: 6
-PORTAL_Z = BZ1 - 1      # COUNT: 13, the frame's plane, against the bay's back wall
+PORTAL_Z = BZ1 - 1      # COUNT: 11, the frame's plane, against the bay's back wall
 FX0 = MID - FRAME_W // 2          # COUNT: frame x 5..9
 FX1 = FX0 + FRAME_W - 1
-DAIS = (ARCH_X0, ARCH_X1, BZ0 + 1, PORTAL_Z)   # COUNT: polished blackstone brick dais x 4..10, z 11..13
+DAIS = (ARCH_X0, ARCH_X1, BZ0 + 1, PORTAL_Z)   # COUNT: polished blackstone brick dais x 5..9, z 9..11
 DAIS_Y = 0              # ESTIMATE: dais blocks on y 0 (one step up: walking level y 1)
-STEP_Z = BZ0            # COUNT: 10, a row of blackstone stairs in the arch up onto the dais
+STEP_Z = BZ0            # COUNT: 8, a row of blackstone stairs in the arch up onto the dais
 FY0 = DAIS_Y            # COUNT: bottom row sunk in the dais, so the portal walks at y 1
 FY1 = FY0 + FRAME_H - 1           # COUNT: frame top row y 5
 CORNERS = 'crying_obsidian'       # ESTIMATE: decorative corners (not part of a working frame); obsidian works too
-SURROUND_X = (FX0 - 1, FX1 + 1)   # COUNT: blackstone jambs x 4 and 10 beside the frame
+SURROUND_X = (FX0 - 1, FX1 + 1)   # COUNT: blackstone jambs x 4 and 10 beside the frame, in the bay's side walls
 SURROUND_KEY_Y = FY1 + 3          # COUNT: 8, the gilded-blackstone keystone at the arch's point
 DAIS_LANTERNS = ((ARCH_X0, BZ0 + 1), (ARCH_X1, BZ0 + 1))   # COUNT: soul lanterns on 1-high posts, dais front corners
 CHAIN_LANTERN = (MID, BZ0 + 1, 9)  # ESTIMATE: (x, z, y) a lantern on a chain from under the bay ridge
@@ -148,17 +158,18 @@ VAULT_TOP = -3          # COUNT: last clear row; ceiling y -2, main floor y -1
 CHEST_STACK = 2         # ESTIMATE: chests 2 high (y -6, -5)
 
 # ---------------------------------------------------------------- stair
-STAIR_X = IX0           # ESTIMATE: the flight runs along the hall's left wall, x 3
-STAIR_BOTTOM_Z = 10     # ESTIMATE: lowest tread z 10 (landing z 11, under the bay); top tread z 5, landing z 4 by the door
+STAIR_X = IX0           # ESTIMATE: the flight runs along the hall's left wall, x 4
+STAIR_BOTTOM_Z = 10     # ESTIMATE: lowest tread z 10 (landing z 11, under the bay); top tread z 5, landing z 4 by the
+                        # door; the flight passes under the hall's back wall (z 8), which closes the opening's far end
 STAIR_TREADS = VAULT_DEPTH        # COUNT: 6 treads, one per row (rise 1, run 1)
 STAIR_TOP_Z = STAIR_BOTTOM_Z - STAIR_TREADS + 1   # COUNT: 5
 HEADROOM = 3            # ESTIMATE: clear rows over every tread (parts.cellar_stair)
 
 # ---------------------------------------------------------------- storage (vault)
-STAIR_WALL = (1, 2, STAIR_TOP_Z - 1, STAIR_BOTTOM_Z)   # ESTIMATE: x 1..2, z 4..10: a 2-thick wall under the hall's
-                        # left wall, the stair slot's left side (a 1-wide strip beside it would be dead space)
-PILLARS = ((MID, HZ0), (HX1, HZ0), (HX1, HZ1))   # ESTIMATE: deepslate-brick pillars under the hall's front wall
-                        # (centre and right corner) and its back right corner, polished-diorite caps
+STAIR_WALL = (1, 3, STAIR_TOP_Z - 1, STAIR_BOTTOM_Z)   # ESTIMATE (v4, was x 1..2): x 1..3, z 4..10: a 3-thick wall
+                        # under the hall's left wall (x 3), the stair slot's left side (a strip beside it would be dead space)
+PILLARS = ((MID, HZ0), (HX1, HZ0))   # ESTIMATE (v4: the back right one dropped, it would stand in the island):
+                        # deepslate-brick pillars under the hall's front wall (centre and right corner), diorite caps
 # double chests (2 cells) 2 high; (first cell, second cell, facing, label)
 CHESTS = (
     # right wall (x 14), front to back
@@ -187,21 +198,22 @@ DROP_OFF = (1, 11)      # ESTIMATE: drop-off barrel on the left wall, beside the
 BLAST = (1, 12)         # ESTIMATE: blast furnace (ancient debris -> netherite scrap)
 SMITHING = (1, 13)      # ESTIMATE: smithing table (netherite upgrades)
 BARRELS = ((1, 1), (14, 1), (1, 14), (14, 14))   # ESTIMATE: overflow barrels 2 high in the four corners
-ISLAND = (7, 10, 6, 9)  # ESTIMATE: display island x 7..10, z 6..9, in the middle of the vault (2-wide aisles round it)
+ISLAND = (8, 11, 6, 9)  # ESTIMATE (v4, was x 7..10): display island x 8..11, z 6..9 (2-wide aisles round it)
 DISPLAY_ROWS = (        # ESTIMATE: (z, blocks left to right); the wart row is WART_Z
     (6, ('netherrack', 'blackstone', 'magma_block', 'nether_bricks')),
     (8, ('quartz_block', 'glowstone', 'polished_basalt', 'shroomlight')),
     (9, ('ancient_debris', 'netherite_block', 'gilded_blackstone', 'crying_obsidian')),
 )
 WART_Z = 7              # ESTIMATE: nether wart on soul sand sunk in the floor, the island's second row
-VAULT_LANTERNS = ((5, 2), (10, 2), (13, 7), (5, 7), (5, 12), (10, 12))   # ESTIMATE: hanging lanterns (x, z) on the ceiling
+VAULT_LANTERNS = ((5, 2), (10, 2), (13, 7), (7, 7), (5, 12), (10, 12))   # ESTIMATE: hanging lanterns (x, z) on the ceiling
 
 # ---------------------------------------------------------------- main-floor fittings
-KIT_CHESTS = ((11, 5), (11, 6))   # ESTIMATE: "going through" chest (fire resistance, gold armour), right wall
-BREWING = (11, 8)       # ESTIMATE: brewing stand for fire-resistance potions
-ARMOUR = (11, 9)        # ESTIMATE: armour stand (gold boots against piglins)
-COURT = (3, 11, 0, 2)   # ESTIMATE: cobbled forecourt x 3..11, z 0..2
-LAMP_POSTS = ((3, 0), (11, 0))    # ESTIMATE: lantern posts on the forecourt's front corners
+KIT_CHESTS = ((IX1, 4), (IX1, 5))   # ESTIMATE: "going through" chest (fire resistance, gold armour), right wall x 10
+BREWING = (IX1, 6)      # ESTIMATE: brewing stand for fire-resistance potions
+ARMOUR = (IX1, 7)       # ESTIMATE: armour stand (gold boots against piglins)
+COURT = (USABLE[0], USABLE[1] - 1, USABLE[0], HZ0 - 1)   # ESTIMATE (v4, was x 3..11, z 0..2): the forecourt cut to a
+                        # cobbled apron x 2..12 on the usable's front row (z 2); the lane in front is the walkway
+LAMP_POSTS = ((COURT[0], COURT[2]), (COURT[1], COURT[2]))   # COUNT: lantern posts on the apron's ends, (2, 2), (12, 2)
 
 ROLES = {'shadow': 'polished_blackstone'}   # render stand-in (not used in the design)
 TRIM = 'polished_blackstone_bricks'         # ESTIMATE: the Nether trim block (bay band, dais, arch, posts)
@@ -214,30 +226,35 @@ def roles():
 
 
 # ---------------------------------------------------------------- pieces
+def in_usable(x, z):
+    return USABLE[0] <= x <= USABLE[1] and USABLE[0] <= z <= USABLE[1]
+
+
 def ground_role(x, z):
-    """The ground row's (y -1) role on a plot cell: the cobbled forecourt
-    (andesite path, stone-brick kerb, cobbles) or the grass pad."""
+    """The ground row's (y -1) role on a plot cell: the gravel lane in the
+    2-block border (the walkway), the cobbled apron (andesite path to the
+    door, stone-brick ends under the lantern posts, cobbles) or the grass pad."""
+    if not in_usable(x, z):
+        return 'lane'
     x0, x1, z0, z1 = COURT
     if x0 <= x <= x1 and z0 <= z <= z1:
         if MID - 1 <= x <= MID + 1:
             return 'pave_band'                           # the path to the door
-        if x in (x0, x1) or z == z0:
-            return 'pave'                                # stone-brick kerb
+        if x in (x0, x1):
+            return 'pave'                                # stone-brick ends under the posts
         return 'base'                                    # cobbles
     return 'pad'
 
 
 def ground(c, context=True):
-    """Grass pad (y -1) on the plot, the cobbled forecourt and its lantern
-    posts; with context a gravel strip outside the plot (view only)."""
+    """Ground row (y -1): the gravel lane round the plot's 2-block border,
+    the grass pad on the usable 12 x 12, the cobbled apron and its lantern
+    posts; with context the gravel runs on outside the plot (view only)."""
     m = CONTEXT if context else 0
     for x in range(-m, PLOT + m):
         for z in range(-m, PLOT + m):
             inside = 0 <= x < PLOT and 0 <= z < PLOT
             c.put(x, -1, z, ground_role(x, z) if inside else 'lane')
-    for x in range(MID - 1, MID + 2):                    # the path on out to the lane
-        for z in range(-m, COURT[2]):
-            c.put(x, -1, z, 'path')
     for x, z in LAMP_POSTS:
         P.lantern_post(c, x, 0, z, h=2, post='timber_fence')
 
@@ -319,10 +336,11 @@ def hall(c, treads):
             keep.add((x, y + dy, z))
     for p in keep:
         c.remove(*p)
-    open_z = sorted(z for x, y, z in keep if y == -1)
+    open_z = sorted(z for x, y, z in keep if y == -1 and z <= IZ1)   # under the back wall (z 8) the wall covers it
     for z in open_z:                                     # rail round the opening
         c.put(STAIR_X + 1, 0, z, 'rail')
-    c.put(STAIR_X, 0, open_z[-1] + 1, 'rail')
+    if open_z[-1] + 1 <= IZ1:                            # else the hall's back wall closes the far end
+        c.put(STAIR_X, 0, open_z[-1] + 1, 'rail')
     # the arch from the hall into the bay: diorite voussoirs, chiseled key
     c.clear(ARCH_X0, 0, BZ0, ARCH_X1, ARCH_H - 1, BZ0)
     P.arch(c, ARCH_X0, ARCH_X1, 0, ARCH_H, BZ0, teeth=None)
@@ -528,7 +546,7 @@ def storage(c):
 
 def regrass(c):
     """The cellar's top ring (y -1) runs round the plot edge, outside the
-    building: it goes back under the grass and the forecourt."""
+    building: it goes back under the lane, the grass and the apron."""
     for x, z in P.perimeter(VX0, VX1, VZ0, VZ1):
         inside = (HX0 <= x <= HX1 and HZ0 <= z <= HZ1) or in_bay(x, z)
         if not inside:
@@ -566,7 +584,7 @@ def _free(w, x, y, z):
 
 
 def walk_check(w):
-    """Walk as a player without jumping from the forecourt outside the door:
+    """Walk as a player without jumping from the apron outside the door:
     2 clear rows at every step, a step up of one only onto a stair block, a
     step down of at most one, never into the portal. Returns (route to the
     vault floor at the stair foot [(x, level, z)], every position reached)."""

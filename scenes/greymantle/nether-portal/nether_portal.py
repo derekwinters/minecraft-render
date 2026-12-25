@@ -28,8 +28,9 @@ OUT = 'out'
 LABEL_SIZE = 24         # ESTIMATE (view only): label font px
 SC_ISO, SC_FRONT, SC_PLAN, SC_SEC, SC_CUT, SC_VAULT = 46, 44, 80, 50, 58, 84   # ESTIMATE (view only): px per block
 ISO_YAW, ISO_PITCH = 38, 28     # ESTIMATE (view only)
-CUT_YAW, CUT_PITCH = 25, 30    # ESTIMATE (view only): the hall cutaway looks low through the arch at the portal
-CUT_HALL_Y = 4          # ESTIMATE (view only): the hall's walls cut at y 4 (beams and arch head off) in the cutaway
+CUT_YAW, CUT_PITCH = 25, 34    # ESTIMATE (view only): the hall cutaway looks over the cut arch at the portal
+CUT_HALL_Y = 4          # ESTIMATE (view only): the hall's walls and the arch cut at y 4 (beams and arch head off) in the cutaway
+PLOT_RGB, USABLE_RGB = (200, 70, 50), (60, 120, 200)   # ESTIMATE (view only): dashed plot edge and usable 12 x 12
 ROSE = {'-z': 'N', '+x': 'E', '+z': 'S', '-x': 'W'}   # ESTIMATE: compass with the export's placement (front to the north)
 style = Style(label_size=LABEL_SIZE, label_gap=12, ao=0.30, glow=0.40)
 
@@ -38,13 +39,24 @@ MID, PZ, VB = K.MID, K.PORTAL_Z, K.VB
 treads = info['treads']
 zfmt = lambda z: f'z{z}'                          # noqa: E731
 yfmt = lambda y: f'y{y}'                          # noqa: E731
-sub = (f'{info["count"]} blocks; one {K.PLOT} x {K.PLOT} plot. Hall {K.HX1 - K.HX0 + 1} x {K.HZ1 - K.HZ0 + 1} '
+U0, U1 = K.USABLE
+sub = (f'{info["count"]} blocks; one {K.PLOT} x {K.PLOT} plot, everything above ground on the usable '
+       f'{U1 - U0 + 1} x {U1 - U0 + 1} inside the {K.BORDER}-block gravel lane (the walkway).\nHall {K.HX1 - K.HX0 + 1} x {K.HZ1 - K.HZ0 + 1} '
        f'(ridge y={K.RIDGE_Y}) and a {K.BX1 - K.BX0 + 1} x {K.BZ1 - K.BZ0 + 1} portal bay (ridge y={K.BAY_RIDGE_Y}), '
        f'main floor y=0; portal {K.PORTAL_IN_W} x {K.PORTAL_IN_H} in a {K.FRAME_W} x {K.FRAME_H} obsidian frame '
        f'on a one-step dais; vault under the whole plot, {K.VX1 - K.VX0 - 1} x {K.VZ1 - K.VZ0 - 1} inside, floor y={VB}, '
-       f'{K.VAULT_TOP - VB + 1} clear; {K.STAIR_TREADS}-tread stair. '
-       f'Design proposal: every size an estimate')
+       f'{K.VAULT_TOP - VB + 1} clear; {K.STAIR_TREADS}-tread stair.\n'
+       f'Design proposal: every size an estimate but the plot rules and the vault\'s extent')
 TRIM = 'polished blackstone brick'
+
+
+def plot_guides(y=0):
+    """Dashed outlines on the ground: the plot edge (16 x 16) and the usable 12 x 12."""
+    out = []
+    for (a, b), rgb in (((0, K.PLOT), PLOT_RGB), ((U0, U1 + 1), USABLE_RGB)):
+        pts = [(a, y, a), (b, y, a), (b, y, b), (a, y, b)]
+        out += [(pts[i], pts[(i + 1) % 4], rgb) for i in range(4)]
+    return out
 
 
 def cut(world, keep):
@@ -75,11 +87,12 @@ def main():
                L('Two-step buttress, blackstone weathering', (K.BX0 - 2, K.BUTTRESS_SIDE_H[1] - 1.5, K.BUTTRESS_SIDE_Z + 0.5), 'left'),
                L(f'Diorite band (y={K.WALL_TOP}) and quoins', (K.HX0, K.WALL_TOP - 2.5, zf), 'left'),
                L(f'Cobblestone plinth, {K.BASE_ROWS} rows', (K.HX0 + 1.5, 0.5, zf), 'left'),
-               L('Cobbled forecourt, andesite path', (K.COURT[0] + 2.5, -0.5, 1.5), 'left'),
+               L('Cobbled apron, andesite path to the door', (K.COURT[0] + 2.5, -0.5, K.COURT[2] + 0.5), 'left'),
+               L(f'Gravel lane: the {K.BORDER}-block walkway round the plot', (1, -0.5, 0.5), 'left'),
                L('Gabled deepslate hood on diorite corbels', (MID + 0.5, K.DOOR_HOOD_Y + 1, zf - 1), 'right'),
                L('Dark-oak door in diorite jambs', (MID + 0.5, 1, zf), 'right'),
                L('Windows under chiseled heads', (K.FRONT_WIN_XS[1] + 0.5, K.WIN_Y + 1, zf), 'right'),
-               L('Lantern posts on the forecourt corners', (K.LAMP_POSTS[0][0] + 0.5, 2.5, K.LAMP_POSTS[0][1] + 0.5), 'left'),
+               L('Lantern posts on the apron ends', (K.LAMP_POSTS[0][0] + 0.5, 2.5, K.LAMP_POSTS[0][1] + 0.5), 'left'),
            ])
     render(w, iso('back-right', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/nether_portal_iso_rear.png',
            scale=SC_ISO, style=style, clip=above,
@@ -110,7 +123,7 @@ def main():
                L(f'Hall {K.HX1 - K.HX0 + 1} wide, x {K.HX0}..{K.HX1}', (K.HX1 - 0.5, K.WALL_TOP - 1.5, zf), 'right'),
                L(f'Hood y {K.DOOR_HOOD_Y}..{K.DOOR_HOOD_Y + 1} on diorite corbels', (MID + 0.5, K.DOOR_HOOD_Y + 0.5, zf - 1), 'right'),
                L('Door, 2 high, chiseled head', (MID + 0.5, 1.5, zf), 'right'),
-               L('Bay buttresses beyond', (K.BX1 + 2.5, 2.5, K.BUTTRESS_SIDE_Z), 'right'),
+               L('Bay buttresses beyond', (K.BX1 + 2.5, K.BUTTRESS_SIDE_H[1] - 0.5, K.BUTTRESS_SIDE_Z), 'right'),
                L('Lantern post', (K.LAMP_POSTS[0][0] + 0.5, 1.5, K.LAMP_POSTS[0][1]), 'left'),
            ])
     # --- plans ---------------------------------------------------------------------------
@@ -118,7 +131,7 @@ def main():
     plan_clip = {'x': (-1, K.PLOT), 'z': (-1, K.PLOT)}
     kw = dict(style=style, ruler=True, grid=True, compass=ROSE, ruler_vfmt=zfmt, scale=SC_PLAN)
     dx0, dx1, dz0, dz1 = K.DAIS
-    render(w, ortho('top'), f'{OUT}/nether_portal_plan_main.png', clip=dict(plan_clip, y=(None, 3)),
+    render(w, ortho('top'), f'{OUT}/nether_portal_plan_main.png', clip=dict(plan_clip, y=(None, 3)), guides=plot_guides(4),
            title='Main floor plan (cut at y=4): the hall, the portal bay, the stair opening', note=sub,
            labels=[
                L(f'Nether portal: {K.PORTAL_IN_W} wide, plane along x at z={PZ}, against the back wall', (MID + 0.5, 3, PZ + 0.5), 'right'),
@@ -136,7 +149,8 @@ def main():
                L('Lancet window', (K.BX0 + 0.5, 3, K.LANCET_Z + 0.5), 'left'),
                L('Side windows', (K.HX0 + 0.5, 3, K.SIDE_WIN_ZS[1] + 0.5), 'left'),
                L('Door on the centre line', (MID + 0.5, 1, K.HZ0 + 0.5), 'left'),
-               L('Cobbled forecourt and lantern posts', (K.LAMP_POSTS[0][0] + 0.5, 2, K.LAMP_POSTS[0][1] + 0.5), 'left'),
+               L('Cobbled apron and lantern posts', (K.LAMP_POSTS[0][0] + 0.5, 2, K.LAMP_POSTS[0][1] + 0.5), 'left'),
+               L(f'Gravel lane: {K.BORDER}-block walkway (plot edge red, usable {U1 - U0 + 1} x {U1 - U0 + 1} blue)', (0.5, -0.5, 7.5), 'left'),
            ], **kw)
     vcut = K.VAULT_TOP
     ix0, ix1, iz0, iz1 = K.ISLAND
@@ -157,7 +171,7 @@ def main():
                L('Drop-off barrel at the stair foot', (K.DROP_OFF[0] + 0.5, VB + 1, K.DROP_OFF[1] + 0.5), 'left'),
                L(f'Stair: {K.STAIR_TREADS} treads up to the portal floor, in a walled slot', (K.STAIR_X + 0.5, vcut, 7.5), 'left'),
                L(f'Stair foot: landing z={t_bot[2] + 1}', (K.STAIR_X + 0.5, VB, t_bot[2] + 1.5), 'left'),
-               L('2-thick wall under the hall\'s left wall', (K.STAIR_WALL[0] + 1, vcut, 6.5), 'left'),
+               L(f'{K.STAIR_WALL[1] - K.STAIR_WALL[0] + 1}-thick wall under the hall\'s left wall', (K.STAIR_WALL[0] + 1, vcut, 6.5), 'left'),
                L('Overflow barrels in the four corners', (K.BARRELS[0][0] + 0.5, VB + 2, K.BARRELS[0][1] + 0.5), 'left'),
                L('Display island (see the vault cutaway)', (ix0 + 0.5, VB + 1, iz0 + 0.5), 'left'),
                L('Nether wart on soul sand', (ix0 + 1.5, VB + 0.5, K.WART_Z + 0.5), 'left'),
@@ -182,18 +196,20 @@ def main():
                L(f'Top tread y={t_top[1]}, flush with the floor', (sx, t_top[1] + 0.7, t_top[2] + 0.5), 'right'),
                L('Treads: polished diorite stairs', (sx, treads[2][1] + 0.5, treads[2][2] + 0.5), 'right'),
                L('Deepslate-brick fill under the flight', (sx, VB + 0.5, treads[3][2] + 0.5), 'right'),
-               L('Wall rail across the end of the opening', (sx + 0.5, 0.5, K.STAIR_TOP_Z + 4.5), 'left'),
+               L('Hall back wall: the flight runs on under it', (sx, 1.5, K.HZ1 + 0.5), 'left'),
                L('Hall roof, ridge along x', (sx, K.RIDGE_Y + 0.5, 6.5), 'right'),
                L(f'Portal bay: walls to y={K.BAY_TOP}, ridge y={K.BAY_RIDGE_Y}', (K.BX0, K.BAY_TOP - 1.5, bz1 - 1), 'left'),
                L('Lancet window', (K.BX0, K.LANCET_Y + 2, K.LANCET_Z + 0.5), 'left'),
-               L('Arch from the hall into the bay', (K.ARCH_X0, K.ARCH_H + 0.5, bz0 + 0.5), 'left'),
                L('Back-wall chests in the vault', (sx, VB + 1.5, K.CHESTS[back[0]][0][1] + 0.5), 'left'),
-               L('Front-wall chests, under the forecourt', (sx, VB + 1.5, K.CHESTS[front[0]][0][1] + 0.5), 'right'),
+               L('Front-wall chests, under the lane', (sx, VB + 1.5, K.CHESTS[front[0]][0][1] + 0.5), 'right'),
            ])
-    render(w, ortho('front'), f'{OUT}/nether_portal_section_portal.png', scale=SC_SEC, ruler=True, grid=True,
+    vz = K.STAIR_BOTTOM_Z + 1                            # the vault is cut at the stair foot's landing row
+    wp = cut(w, lambda x, y, z, b: z >= (PZ - 2 if y >= -1 else vz))
+    render(wp, ortho('front'), f'{OUT}/nether_portal_section_portal.png', scale=SC_SEC, ruler=True, grid=True,
            ruler_vfmt=yfmt, ruler_vtitle='height above the main floor', style=style,
-           clip={'z': (PZ - 2, None), 'x': (-1, K.PLOT), 'y': (VB - 2, None)},
-           title=f'Section across the portal bay (cut at z={PZ - 2}, seen from the front)',
+           clip={'x': (-1, K.PLOT), 'y': (VB - 2, None)},
+           title=(f'Section across the portal bay (cut at z={PZ - 2}, the vault at z={vz}, '
+                  f'seen from the front)'),
            note=(f'portal {K.PORTAL_IN_W} x {K.PORTAL_IN_H} inside a {K.FRAME_W} x {K.FRAME_H} obsidian frame '
                  f'(14 obsidian; the 4 corners are decorative crying obsidian), bottom row sunk in a one-step dais, '
                  f'a pointed {TRIM} arch round it; the vault below, the stair foot on the left'),
@@ -207,9 +223,9 @@ def main():
                L('Back gable and its round window', (MID + 1.5, K.BAY_GABLE_WIN + 0.5, bz1), 'right'),
                L(f'Blackstone band y={K.BAY_TOP}', (K.BX0 + 0.5, K.BAY_TOP + 0.5, PZ - 2), 'left'),
                L('Back-wall chests, 2 high', (K.CHESTS[back[-1]][1][0] + 0.5, VB + 0.5, K.VZ1), 'right'),
-               L('Right-wall chests', (K.VX1 - 0.5, VB + 1.5, PZ - 2), 'right'),
+               L('Right-wall chests', (K.VX1 - 0.5, VB + 1.5, vz), 'right'),
                L(f'Vault: {K.VX1 - K.VX0 - 1} wide inside, {K.VAULT_TOP - VB + 1} clear, deepslate-brick walls on the plot edge',
-                 (K.VX0 + 0.5, VB + 2.5, PZ - 2), 'left'),
+                 (K.VX0 + 0.5, VB + 2.5, vz), 'left'),
                L('Stair foot landing under the bay', (K.STAIR_X + 0.5, VB + 0.3, K.STAIR_BOTTOM_Z + 1.5), 'left'),
                L('Drop-off barrel on the left wall', (K.DROP_OFF[0] + 0.5, VB + 0.5, K.DROP_OFF[1]), 'left'),
            ])
@@ -217,25 +233,24 @@ def main():
     def hall_keep(x, y, z, b):
         if b.name.startswith('deepslate_tile') and y > K.WALL_TOP:
             return False                                 # the roofs
-        if z < bz0 and y > CUT_HALL_Y:
-            return False                                 # the hall, cut low so the bay shows over it
-        if z == bz0 and y > K.ARCH_H + 1:
-            return False                                 # the wall over the arch
+        if z <= bz0 and y > CUT_HALL_Y:
+            return False                                 # the hall and the arch head, cut low so the bay shows
+                                                         # over them (v4: the narrower bay hid the portal)
         x_min = K.BX0 if z > bz0 else K.HX0
         return -2 <= y <= K.BAY_TOP and zf < z < K.PLOT and x_min < x < K.PLOT
     wh = cut(w, hall_keep)
     render(wh, iso('front-left', yaw=CUT_YAW, pitch=CUT_PITCH), f'{OUT}/nether_portal_cutaway_hall.png',
            scale=SC_CUT, style=style,
-           title=(f'The portal floor: hall cut at y={CUT_HALL_Y}, the bay at its wall top, roofs, '
+           title=(f'The portal floor: hall and arch cut at y={CUT_HALL_Y}, the bay at its wall top, roofs, '
                   f'front and left walls taken away'), note=sub,
            labels=[
                               L('Lantern on a chain from the ridge', (MID + 0.5, K.CHAIN_LANTERN[2] + 0.5, K.CHAIN_LANTERN[1] + 0.5), 'right'),
-               L('Diorite arch into the portal bay', (K.ARCH_X1 + 0.5, K.ARCH_H + 0.5, bz0), 'right'),
+               L('Diorite arch into the portal bay (head cut away)', (K.ARCH_X1 + 1.5, CUT_HALL_Y - 0.5, bz0), 'right'),
                L('Soul lanterns on the dais', (K.DAIS_LANTERNS[1][0] + 0.5, K.DAIS_Y + 2.5, K.DAIS_LANTERNS[1][1] + 0.5), 'right'),
                L('Travel kit chests, brewing stand, armour stand', (K.IX1 + 0.5, 1, K.BREWING[1] + 0.5), 'right'),
                L(f'Nether portal, {K.PORTAL_IN_W} x {K.PORTAL_IN_H}, against the bay back wall', (MID - 0.5, 2.5, PZ), 'left'),
                L(f'Pointed {TRIM} arch round the frame', (K.FX0 + 0.5, K.FY1 + 2.5, PZ), 'left'),
-               L('Obsidian frame, crying-obsidian corners', (K.FX1 + 0.5, 1.5, PZ), 'right'),
+               L('Obsidian frame, crying-obsidian corners', (K.FX1 + 0.5, K.FY1 + 0.5, PZ), 'right'),
                L('Dais, one step up', (K.DAIS[0] + 1.5, K.DAIS_Y + 1, K.DAIS[2] + 0.5), 'left'),
                L('Stair down to the vault', (K.STAIR_X + 0.5, 0, t_top[2] + 1.5), 'left'),
                L('Wall rail round the stairwell', (K.STAIR_X + 1.5, 1, 7.5), 'left'),
