@@ -2147,6 +2147,16 @@ class Step40OffCentreDoor(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep40(unittest.TestCase):
+    def test_off_centre_words(self):
+        box = 'box: 8 wide, 6 deep, 4 tall\n'
+        self.assertEqual(compile_text(box + 'door: front, 1 right of centre\n').door.shift, (1, 0))
+        for said in ('off centre', 'off-center', 'off middle'):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(box + f'door: front, {said}\n')
+            self.assertIn("which way and how far", str(cm.exception), said)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

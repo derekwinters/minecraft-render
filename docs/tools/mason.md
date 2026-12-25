@@ -1980,3 +1980,13 @@ and the block beside it, and the one right of it has no room.
 | the balcony's door follows the front door | It stands over the front door; in the middle, it would be over a wall. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 40
+
+Reread all forty-two files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `door: front, 1 right of centre`: "there is no door of '1 right of centre'" | the same as `1 right of the middle` (`center` too) | The word many readers use for the middle. |
+| `door: front, off centre`: "there is no door of 'off centre'" | "say which way and how far from the middle, like 'door: front, 1 right of the middle'" | The first thing a reader tries leads to the one way to say it. |

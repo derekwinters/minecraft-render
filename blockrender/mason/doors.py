@@ -50,7 +50,7 @@ def read_door(src, n, value):
             if wide not in (1, 2):
                 _err(src, n, f"a door is 1 or 2 wide (a pair), not {wide}: write it like 'door: front, oak, 2 wide'")
         elif off := re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:to the\s+)?(left|right|front|back)'
-                                 r'(?:\s+of(?:\s+the)?\s+middle)?', p):
+                                 r'(?:\s+of(?:\s+the)?\s+(?:middle|centre|center))?', p):
             if shift != (0, 0):
                 _err(src, n, f"'{p}' is extra: say once how far from the middle, like "
                              f"'door: front, 1 right of the middle'")
@@ -59,6 +59,8 @@ def read_door(src, n, value):
         elif m or re.fullmatch(r'double( doors?)?|pair( of doors)?', p):
             _err(src, n, f"'{p}' is extra: say how wide once, like 'door: front, oak, 2 wide'" if m else
                          "for a pair of doors, say how wide, like 'door: front, oak, 2 wide'")
+        elif re.fullmatch(r'off[\s-]+(centre|center|middle)|(not )?(in the )?(middle|centred|centered)', p):
+            _err(src, n, "say which way and how far from the middle, like 'door: front, 1 right of the middle'")
         elif re.fullmatch(r'\d+(\s+blocks?)?\s+(tall|high)', p):
             _err(src, n, "a door is always 2 high: leave out the height, like 'door: front, oak, 2 wide'")
         elif p.startswith('wing '):
