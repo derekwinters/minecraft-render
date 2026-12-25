@@ -17,7 +17,7 @@ from ..world import World
 from .geometry import OPEN, _spread, _walls
 from .reading import OUT, _block, _err, _number, _parts, _phrases
 
-OPEN_SAME_AS = ('open', 'no glass', 'air')    # an open hole: in place of the block
+OPEN_SAME_AS = ('open', 'open holes', 'no glass', 'empty', 'air')   # an open hole: in place of the block
 from .roof import build_roof
 from .wing import build_wing_roof
 
@@ -94,6 +94,11 @@ def read_windows(src, n, value):
             into[what] = got
         else:
             rest.append(p)
+    if any(p in OPEN_SAME_AS for p in rest) and len([p for p in rest if not count(p)]) > 1:
+        _err(src, n, "an open window has no block: keep 'open' or the block, like 'windows: 2 per wall, open'")
+    if 'not open' in rest:
+        _err(src, n, "'open' stands in place of the windows' block: for glass, write the block, "
+                     "like 'windows: 2 per wall, glass panes'")
     per_wall, block = _parts(src, n, ', '.join(rest), count, example)
     if not per_wall and not ground.get('walls'):
         _err(src, n, "how many on the ground storey? Write it like 'windows: 2 per wall, 1 per wall upstairs'"

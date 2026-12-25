@@ -2406,6 +2406,20 @@ class Step45OpenWindows(unittest.TestCase):
             self.assertNotIn(cell, b.world)
 
 
+class RefinementAfterStep45(unittest.TestCase):
+    def test_open_and_a_block_or_not_open(self):
+        for say, expect in (('open, glass panes', "keep 'open' or the block"),
+                            ('not open', "for glass, write the block")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(f'box: 7 wide, 5 deep, 4 tall\nwindows: 2 per wall, {say}\n')
+            self.assertIn(expect, str(cm.exception))
+
+    def test_more_spellings(self):
+        for say in ('empty', 'open holes'):
+            b = compile_text(f'box: 7 wide, 5 deep, 4 tall\nwindows: 2 per wall, {say}\n')
+            self.assertEqual(b.windows.block, 'open', say)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
