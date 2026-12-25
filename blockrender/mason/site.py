@@ -1,0 +1,82 @@
+"""The words `site:` and `at:`: the plot, and where the house stands on it.
+
+`site: 2x1 chunks` is a plot of grass 2 chunks across and 1 back (a chunk
+is 16 x 16 blocks); left out, it is one chunk. `at: 2 from left, 3 from
+front` puts the house's front-left corner there; left out (or `at:
+middle`), the house stands in the middle of the plot. The house must fit:
+Mason says so when the box runs off the plot.
+
+The site's ground is the block layer y = -1, with earth under the grass
+as deep as a sunk box or a cellar needs.
+"""
+import re
+from dataclasses import dataclass
+
+from .reading import _err, _phrases
+
+CHUNK = 16                    # blocks along one side of a Minecraft chunk
+GROUND = 'grass_block'        # the site's ground
+EARTH = 'dirt'                # under the ground, as deep as a sunk box needs
+
+
+@dataclass
+class Site:
+    width: int            # in blocks: chunks across x 16
+    depth: int
+
+
+# ------------------------------------------------------------------ reading
+def read_site(src, n, value):
+    """'1x1 chunks' -> a Site."""
+    m = re.fullmatch(r'(\d+)\s*x\s*(\d+)\s+chunks?', value)
+    if not m:
+        _err(src, n, f"site should look like '1x1 chunks', not '{value}'")
+    return Site(int(m[1]) * CHUNK, int(m[2]) * CHUNK)
+
+
+def read_at(src, n, value):
+    """'4 from left, 5 from front' -> (4, 5); 'middle' -> None (centred)."""
+    if value in ('middle', 'centre', 'center'):
+        return None
+    spot = {}
+    for p in _phrases(value):
+        m = re.fullmatch(r'(\d+)\s+from\s+(left|front)', p)
+        if not m:
+            _err(src, n, f"'{p}' is not a place: write '4 from left' or '5 from front'")
+        spot[m[2]] = int(m[1])
+    if len(spot) != 2:
+        _err(src, n, "at needs both, like 'at: 4 from left, 5 from front'")
+    return spot['left'], spot['front']
+
+
+# ------------------------------------------------------------------ laying out
+def check_box_fits(site, box, fail):
+    """The box is no bigger than the site."""
+    if box.width > site.width or box.depth > site.depth:
+        fail('box', f'the box ({box.width} x {box.depth}) does not fit on the site '
+                    f'({site.width} x {site.depth} blocks)')
+
+
+def place_house(site, box, wing, spot):
+    """Set the box's front-left corner: at `spot` (the house's corner, so a
+    wing on the left comes first), or with the house in the middle."""
+    wide = wing.wide if wing else 0
+    spot = spot or ((site.width - box.width - wide) // 2, (site.depth - box.depth) // 2)
+    box.x0, box.z0 = spot[0] + (wide if wing and not wing.right else 0), spot[1]
+
+
+def check_box_on_site(src, n, site, box):
+    """The box doesn't run off the site where `at:` (line n) put it."""
+    if box.x1 >= site.width or box.z1 >= site.depth:
+        _err(src, n, f'the box runs off the site there (it ends at '
+             f'{box.x1 + 1} from left, {box.z1 + 1} from front; the site is {site.width} x {site.depth})')
+
+
+# ------------------------------------------------------------------ building
+def lay_ground(w, site, box, sunk):
+    """Grass over the whole site; with a sunk box or a cellar, earth under
+    the grass down to the lowest floor."""
+    w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
+    if sunk or box.cellar:
+        low = box.cellar_floor if box.cellar else box.base - 1
+        w.fill(0, low, 0, site.width - 1, -2, site.depth - 1, EARTH)

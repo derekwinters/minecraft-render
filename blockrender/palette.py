@@ -248,6 +248,7 @@ STAIRS_FOR.update({'oak_planks': 'oak_stairs', 'spruce_planks': 'spruce_stairs',
 # --------------------------------------------------------------- stone-brick variants / andesite / calcite
 block('cracked_stone_bricks', T.cracked_stone_bricks)
 block('mossy_stone_bricks', T.mossy_stone_bricks)
+block('mossy_cobblestone', T.mossy_cobblestone)
 block('andesite', T.andesite)
 block('polished_andesite', T.polished_andesite)
 block('calcite', T.calcite)

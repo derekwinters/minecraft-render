@@ -1,0 +1,163 @@
+"""Mason: compile a small plain-text build file into a blockrender World.
+
+A Mason file is a list of lines, one fact per line: a word, a colon, then
+what it says:
+
+    box: 7 wide, 5 deep, 4 tall
+    doors: front and left, oak
+    roof: gable, oak
+
+The language reference is docs/tools/mason.md. Each word has a file of
+its own in this folder (box.py, roof.py, chimney.py, ...) holding how its
+line is read and how it is built. This file is the order they run in:
+
+1. read every line (words.py);
+2. lay out: the box, its wing and every part, where they stand on the
+   site, and every check that needs only the plan;
+3. place the blocks, from the ground up.
+
+Coordinates follow the repo: x left to right, y up, z into the build. The
+site's ground is the block layer y = -1, so a box's floor is level with the
+ground and its walls start at y = 0, unless it is raised or sunk.
+"""
+import os
+from dataclasses import dataclass, field
+
+from ..world import World
+from .balcony import Balcony, build_balcony
+from .box import Box, build_shell
+from .cellar import build_cellar, lay_out_cellar
+from .chimney import Chimney, build_chimney, hearth_clearance, place_chimney
+from .doors import Door, build_doors, check_wing_door, lay_out_doors
+from .jetty import check_jetty_fits, lay_out_jetty
+from .patio import Patio, build_deck, build_patio_roof
+from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, set_floor_level
+from .reading import MasonError, _err
+from .roof import Roof, build_roof
+from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
+from .stairs import Stairs, build_way_up, check_stairs
+from .tower import Tower, build_tower
+from .trim import build_trim
+from .walls import dress_box, weather_walls
+from .windows import Windows, build_windows
+from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
+from .words import parse
+
+
+@dataclass
+class Build:
+    """What a Mason file compiled to: the parts, and their blocks."""
+    name: str
+    site: Site
+    box: Box
+    world: World
+    roof: Roof | None = None
+    plinth: Plinth | None = None
+    sunk: int = 0         # blocks the floor is below the ground
+    door: Door | None = None
+    windows: Windows | None = None
+    chimney: Chimney | None = None
+    ladder: list = field(default_factory=list)  # (x, y, z) of each ladder block
+    patio: Patio | None = None
+    steps: list = field(default_factory=list)   # (x, y, z) of each step outside a door
+    stairs: Stairs | None = None
+    wing: Wing | None = None
+    said: dict = field(default_factory=dict)   # {word: what its line says, as written}
+    words: dict = field(default_factory=dict)  # {word: the word as written ('doors')}
+    balcony: Balcony | None = None
+    cellar_ladder: list = field(default_factory=list)   # (x, y, z) of each block of the ladder down
+    trim: list = field(default_factory=list)   # (x, y, z) of each lintel and sill
+    tower: Tower | None = None
+
+
+def compile_text(text, src='<text>'):
+    """Compile Mason text into a Build (the parts and a World of blocks)."""
+    facts = parse(text, src)
+    got = {word: fact[1] for word, fact in facts.items()}   # what each line says, read
+    line = {word: fact[0] for word, fact in facts.items()}  # its line number
+
+    def fail(word, msg):
+        _err(src, line[word], msg)
+
+    # ---- Lay out: the box and its wing, and where they stand.
+    if 'box' not in facts:
+        raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
+    site, box, wing = got.get('site', Site(CHUNK, CHUNK)), got['box'], got.get('wing')
+    box.storeys = got.get('storeys', 1)
+    dress_box(box, got, fail)                           # walls, floor, corners
+    lay_out_jetty(box, got, fail)
+    check_box_fits(site, box, fail)
+    check_wing_size(site, box, wing, fail)
+    place_house(site, box, wing, got.get('at'))
+    check_jetty_fits(site, box, fail)
+    check_box_on_site(src, line.get('at', line['box']), site, box)
+    if wing:
+        join_wing(site, box, wing, fail)
+    plinth, sunk = got.get('raised'), got.get('sunk', 0)
+    set_floor_level(box, wing, plinth, sunk, line, fail)
+    lay_out_cellar(box, got.get('cellar', 0), sunk, line, fail)
+
+    # ---- Lay out: room on the site for the patio, every step and the chimney.
+    patio, door, ch = got.get('patio'), got.get('door'), got.get('chimney')
+    places = door.places if door else []
+    rise = plinth.height if plinth else sunk            # steps at a door: one per block raised or sunk
+    front = box.z0 - (patio.depth if patio else 0)      # where the front steps start
+    check_wing_door(places, wing, fail)
+    n_front = rise if plinth or 'front' in places or patio else 0
+    check_front_steps(front, n_front, patio, plinth, fail)
+    spots = lay_out_doors(site, box, wing, door, places, rise, fail)   # {place: (its box, x, z, the way out)}
+    if ch:
+        place_chimney(site, box, wing, ch, places, fail)
+
+    # ---- Place the blocks, from the ground up.
+    w = World()
+    lay_ground(w, site, box, sunk)
+    if patio:
+        build_deck(w, box, patio, plinth, sunk, front)
+    steps = build_front_steps(w, box, spots, door, front, n_front, plinth)
+    for b in (box, wing.box) if wing else (box,):
+        build_shell(w, b, plinth)
+    if wing:
+        open_into_wing(w, box, wing)
+    cellar_ladder = build_cellar(w, box) if box.cellar else []
+    stairs = got.get('stairs')
+    check_stairs(box, stairs, fail)
+    inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door
+    if ch and ch.hearth:                                # nothing in front of the fire
+        inside.append(hearth_clearance(ch))
+    ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside)
+    balcony = got.get('balcony')
+    if balcony:
+        build_balcony(src, line['balcony'], w, box, balcony, patio, door)
+    windows, roof = got.get('windows'), got.get('roof')
+    doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
+    fire = [ch.fire] if ch and ch.hearth else []
+    if windows:                                         # no windows beside a door or a hearth
+        build_windows(src, line.get('roof'), w, box, windows, doors, fire, ch, wing, stairs, roof, fail)
+    trim = got.get('trim')
+    trimmed = build_trim(w, box, trim, doors, fire, windows, fail) if trim else []
+    if roof:
+        build_roof(w, box, roof)
+        if wing:
+            build_wing_roof(src, line['roof'], w, box, wing, roof)
+        elif roof.wing_shed:
+            fail('roof', "there is no wing for the shed: add a 'wing:' line")
+    tower = got.get('tower')
+    if tower:
+        build_tower(src, line['tower'], w, box, tower, roof, windows, wing, ch)
+    if patio and patio.roofed:
+        build_patio_roof(src, line['patio'], w, box, patio)
+    if ch:
+        build_chimney(w, box, ch, roof)
+    if box.weathered:                                   # the walls' blocks round the house's edge
+        weather_walls(w, box, wing)
+    return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
+                 stairs, wing, said={word: fact[2] for word, fact in facts.items()},
+                 words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
+                 cellar_ladder=cellar_ladder, trim=trimmed, tower=tower)
+
+
+def compile_file(path):
+    """Compile a .mason file; errors name the file and line."""
+    with open(path, encoding='utf-8') as f:
+        return compile_text(f.read(), os.path.basename(path))
