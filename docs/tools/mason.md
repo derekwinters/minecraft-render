@@ -499,7 +499,9 @@ chimney: deepslate bricks
   corners are then the walls' block, the ground floor too, and the floors
   between storeys oak planks.
 - **Where themes live.** For `theme: NAME`, Mason reads `NAME.theme`
-  from the first of: the house file's own folder; a style's folder,
+  from the first of (a name in two style folders, or in a style folder
+  and the library, is an error; a theme in the house's own folder wins
+  over both): the house file's own folder; a style's folder,
   `scenes/<style>/` (the greymantle theme is
   `scenes/greymantle/greymantle.theme`, beside the style's other files);
   the library's `blockrender/mason/themes/` (generic themes: `plain`,
@@ -1686,10 +1688,10 @@ file still compiles to exactly the same blocks.
 
 ### Refinement after theme 3
 
-Reread both themes and the four examples. Nothing to refine: the timber
-theme needed no new word, mark or message, and no file changed. One
-thing is noted for later: two themes of the same name in two places
-(say `scenes/a/stone.theme` and `scenes/b/stone.theme`) take the first
-found, house folder first, then the style folders in name order, then
-the library; a style's theme should carry the style's name to stay
-clear.
+Reread both themes and the four examples. The timber theme needed no new
+word, mark or message, and no file changed; every file still compiles to
+exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| two style folders (or a style and the library) with a theme of the same name: the first found, quietly | "two themes are called 'stone': scenes/a/stone.theme and scenes/b/stone.theme; rename one" | With more styles and themes, a name must say one file. A theme in the house's own folder still wins over both, on purpose. |

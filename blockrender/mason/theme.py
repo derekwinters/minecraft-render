@@ -27,7 +27,8 @@ from .roof import roof_block
 from .walls import read_floor, read_walls
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PLACES = (os.path.join(HERE, '..', '..', 'scenes', '*'), os.path.join(HERE, 'themes'))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+PLACES = (os.path.join(ROOT, 'scenes', '*'), os.path.join(HERE, 'themes'))
 LOOKS = {                 # the words a theme can set, in the order of the word table, and how each is read
     'stairs': _stair_block,
     'raised': lambda src, n, value: _block(src, n, value.removeprefix('on ')),   # 'on cobblestone'
@@ -58,11 +59,16 @@ def read_theme(src, n, value):
 
 def find_theme(src, n, name, folder):
     """The path of the theme called `name`: in `folder` (the house file's),
-    a style's folder or themes/ here, the first found."""
-    found = {}
-    for place in ([folder] if folder else []) + list(PLACES):
-        for path in sorted(glob.glob(os.path.join(place, '*.theme'))):
-            found.setdefault(os.path.basename(path)[:-6], path)
+    else in a style's folder or themes/ here, where only one may have it."""
+    shared = {}                                         # the style folders' themes and the library's
+    for path in [p for place in PLACES for p in sorted(glob.glob(os.path.join(place, '*.theme')))]:
+        shared.setdefault(os.path.basename(path)[:-6], []).append(path)
+    found = {k: paths[0] for k, paths in shared.items()}
+    for path in sorted(glob.glob(os.path.join(folder, '*.theme'))) if folder else []:
+        found[os.path.basename(path)[:-6]] = path       # the house's own folder comes first
+    if len(shared.get(name, ())) > 1 and found[name] == shared[name][0]:   # not settled by the house's folder
+        _err(src, n, f"two themes are called '{name}': "
+                     f"{' and '.join(os.path.relpath(p, ROOT) for p in shared[name])}; rename one")
     if name not in found:
         _err(src, n, f"there is no theme called '{name}'.{_hint(name, found)} Themes: {', '.join(sorted(found))}")
     return found[name]

@@ -209,6 +209,29 @@ class Theme2EveryPart(unittest.TestCase):
             self.assertIn(part, str(cm.exception))
 
 
+class RefinementAfterTheme3(unittest.TestCase):
+    def test_two_shared_themes_of_one_name(self):
+        from blockrender.mason import theme
+        with tempfile.TemporaryDirectory() as d:
+            for style in ('a', 'b'):
+                os.makedirs(os.path.join(d, style))
+                with open(os.path.join(d, style, 'stone.theme'), 'w') as f:
+                    f.write('walls: andesite\n')
+            old = theme.PLACES
+            theme.PLACES = (os.path.join(d, '*'), old[1])
+            try:
+                with self.assertRaises(MasonError) as cm:
+                    compile_text('theme: stone\n' + BOX, 'house.mason')
+                self.assertIn("house.mason:1: two themes are called 'stone'", str(cm.exception))
+                self.assertEqual(compile_text('theme: timber\n' + BOX).box.walls, 'calcite')
+            finally:
+                theme.PLACES = old
+
+    def test_the_house_folder_wins(self):
+        b = compile_with('walls: andesite\n', 'theme: greymantle\n' + BOX, name='greymantle')
+        self.assertEqual((b.box.walls, b.box.foot), ('andesite', ''))
+
+
 class Theme3Timber(unittest.TestCase):
     def setUp(self):
         self.grey = compile_file(os.path.join(STEPS, 'theme02_every_part.mason'))
