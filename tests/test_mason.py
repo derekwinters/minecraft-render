@@ -2348,8 +2348,7 @@ class Step44InsideChimney(unittest.TestCase):
 
     def test_errors(self):
         two = 'box: 7 wide, 5 deep, 4 tall, 2 tall upstairs\nstoreys: 2\nroof: gable, oak\n'
-        for text, expect in ((two + 'chimney: inside, left', 'stands at a corner so far'),
-                             (two + 'dormers: 2 at the front\nchimney: inside, back right', 'up through a dormer'),
+        for text, expect in ((two + 'dormers: 2 at the front\nchimney: inside, back right', 'up through a dormer'),
                              ('box: 4 wide, 5 deep, 4 tall\nchimney: inside, back left', 'at least 5 wide and 5 deep'),
                              ('box: 5 wide, 5 deep, 4 tall\nchimney: back right, with a hearth',
                               "chimney: inside, back right, with a hearth")):
@@ -2367,7 +2366,7 @@ class RefinementAfterStep44(unittest.TestCase):
     def test_inside_with_no_corner(self):
         with self.assertRaises(MasonError) as cm:
             compile_text('box: 7 wide, 5 deep, 4 tall\nchimney: inside, bricks\n')
-        self.assertIn("which corner? An inside chimney stands at one", str(cm.exception))
+        self.assertIn("where? An inside chimney stands at a corner", str(cm.exception))
         b = compile_text('box: 7 wide, 5 deep, 4 tall\nchimney: the back right corner, inside the house\n')
         self.assertTrue(b.chimney.inside and b.chimney.back and b.chimney.right)
 
@@ -2817,12 +2816,44 @@ class RefinementAfterStep52(unittest.TestCase):
                            ('chimney: back right, 1 back\n', 'only a chimney in the middle of a wall moves'),
                            ('chimney: left, 1 back, 1 front\n', 'say once how far from the middle'),
                            ('chimney: left, 3 deep\n', 'one block deep'),
-                           ('chimney: left, forge hood\n', 'say how wide it is'),
+                           ('chimney: left, forge hood\n', 'a chimney breast is a chimney inside'),
                            ('chimney breast: left\n', "the chimney's stack goes on the chimney line"),
                            ('hood: left\n', "the chimney's stack goes on the chimney line")):
             with self.subTest(text), self.assertRaises(MasonError) as cm:
                 compile_text(BOX + text)
             self.assertIn(said, str(cm.exception))
+
+
+class Step53ChimneyBreast(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step53_chimney_breast.mason'))
+
+    def test_a_breast_two_wide_against_the_left_wall_in_the_room(self):
+        c, x, w = self.b.chimney, self.b.box, self.b.world
+        self.assertTrue(c.inside and c.hearth)
+        self.assertEqual((c.wall, c.cells, c.against), ('left', [(5, 6), (5, 7)], [(4, 6), (4, 7)]))
+        self.assertEqual(c.top, self.b.roof.ridge_y + 2)
+        self.assertEqual(w.get(5, x.base, 6).name, 'campfire')             # the fire in its foot
+        self.assertNotIn((5, x.base + 1, 6), w)                             # open above it
+        for y in range(x.base + 2, c.top + 1):                              # through the floor and the roof
+            self.assertEqual(w.get(5, y, 6).name, 'stone_bricks', y)
+        for y in range(x.base, c.top + 1):
+            self.assertEqual(w.get(5, y, 7).name, 'stone_bricks', y)
+        for y in range(x.top + 1, c.top + 1):                               # the wall behind, carried up
+            self.assertEqual(w.get(4, y, 6).name, 'stone_bricks', y)
+        self.assertEqual(w.get(4, x.top, 6).name, 'calcite')                # the wall itself unchanged
+
+    def test_no_window_onto_it_and_stairs_keep_clear(self):
+        self.assertFalse([p for p in self.b.windows.cells if p[0] == 4 and p[2] in (6, 7)])
+        b = compile_text('box: 9 wide, 7 deep, 4 tall\nstoreys: 2\nstairs: oak\n'
+                         'chimney: inside, back, 3 wide, with a hearth\n')
+        self.assertFalse({(x, z) for x, _, z in b.stairs.cells} & set(b.chimney.cells + [(7, 8)]))
+
+    def test_moved_and_corner_unchanged(self):
+        b = compile_text(BOX + 'chimney: inside, right, 1 front of the middle\n')
+        self.assertEqual(b.chimney.cells, [(9, 6)])
+        corner = compile_text(BOX + 'chimney: inside, back right\n').chimney
+        self.assertEqual((corner.cells, corner.against), ([(8, 7)], []))
 
 
 class StepLabels(unittest.TestCase):

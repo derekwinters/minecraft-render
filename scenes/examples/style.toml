@@ -687,6 +687,19 @@ outputs = [
   { glob = "out/mason_step52_wide_chimney_top.png", caption = "Plan from above, chunk edges dashed: the stack z 6..8" },
 ]
 
+[[render]]
+id = "mason-step53-chimney-breast"
+title = "Mason step 53: a chimney breast inside a wall"
+scene = [{ path = "mason/mason_steps.py", args = ["step53_chimney_breast"] }]
+outputs = [
+  { glob = "out/mason_step53_chimney_breast_iso.png", caption = "Isometric view: the stack comes up through the roof over the left wall, the wall behind it carried up with it" },
+  { glob = "out/mason_step53_chimney_breast_chimney.png", caption = "Cut through the breast, seen from the front: the fire in its foot, up through the floor between storeys and the roof" },
+  { glob = "out/mason_step53_chimney_breast_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step53_chimney_breast_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step53_chimney_breast_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step53_chimney_breast_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

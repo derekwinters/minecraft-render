@@ -78,7 +78,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far), `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). |
-| `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). Left out, the block is the theme's (plain: bricks). |
+| `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). Left out, the block is the theme's (plain: bricks). |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -629,8 +629,8 @@ between storeys and through the roof, to 2 blocks above the ridge, the
 roof's block taken out only where it passes. `with a hearth` puts a
 campfire in its lowest block, open above it (the fireplace's mouth),
 the stack going on from the block above that. Stairs keep off the stack
-and, with a hearth, every block beside it. An inside chimney stands at a
-corner so far; it needs a box at least 5 wide and 5 deep, can't come up
+and, with a hearth, every block beside it. An inside chimney at a corner
+needs a box at least 5 wide and 5 deep, can't come up
 through a dormer, and can't share a corner with a tower.
 
 ### How a hearth is built
@@ -656,6 +656,20 @@ the wall in front of it. No window opens onto the stack, on any storey;
 the windows round it keep a block clear of the hearth as before. A wide
 chimney stands in the middle of a wall so far (not at a corner or
 inside), and fits between the wall's corners.
+
+### How a chimney breast is built
+
+`chimney: inside, right` stands the stack in the room, against the
+inside of the right wall's middle, from the floor up through every floor
+between storeys and through the roof, to 2 blocks above the ridge. It
+may be wide and moved along the wall as a chimney outside is (`chimney:
+inside, right, 2 wide, 1 front of the middle`). Above the walls the
+wall behind it rises with it, so the stack that shows over the roof is
+two blocks deep, its back in line with the wall: a gable chimney. `with
+a hearth` puts a campfire in the foot of its middle block, open above.
+No window opens onto it; stairs keep off it and the block in front of
+the fire. Unlike a corner chimney, it stands against its wall, not a
+block in: a breast is part of its wall.
 
 ## Themes
 
@@ -2856,3 +2870,29 @@ stack) is gone, and one upstairs at z 5..6 stands where the Python's
 upstairs west windows are (z 6..7). `tests/test_mason_tavern.py` and
 `tests/test_mason_armory.py` now check every column of each stack and
 the fire against the Python constants.
+
+### Step 53: a chimney breast inside a wall
+
+Let `inside` take a wall as well as a corner, with no new word:
+`chimney: inside, left, stone bricks, 2 wide, with a hearth` on the step
+52 house. A stone breast two blocks wide stands in the room against the
+left wall's middle (z 6..7), the fire in its foot, up through the floor
+between storeys and the roof with the wall behind it; the kitchen
+house's gable chimney, and the lava house's vent.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `inside, left` | yes | The two parts the line already has: where (`left`, a wall's middle) and `inside`. |
+| `chimney breast` | no (points to the line) | A second name for the same stack: `breast`, `hood` or `forge` in the line now says "a chimney breast is a chimney inside, against its wall" (after step 52 it said the stack is outside), and a `chimney breast:` line names `inside, left` too. |
+| `against the left wall, inside` | same | `against the` and `wall` are dropped from a place, as everywhere. |
+
+| Choice | Why |
+|---|---|
+| against the wall, not a block in | A breast belongs to its wall: the kitchen house's touches its gable. A corner stack stays a block in so the corner is free for a ladder; a wall's middle has no such use. |
+| the wall behind carried up | Above the walls a breast alone would stand in the roof's slope a block in from the gable; the Python kitchen carries the gable wall up with it, so the stack reads as one chimney. Below the walls' top the wall keeps its own block. |
+| no window onto it | As a wide stack outside. |
+| wide and moved, as outside | One rule for a chimney in a wall's middle, in or out. |
+
+The step 44 test that stopped `chimney: inside, left` ("stands at a
+corner so far") now builds a breast. Every earlier file still compiles to
+exactly the same blocks.

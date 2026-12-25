@@ -132,7 +132,7 @@ def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs
     if tall >= box.height:                          # a row of wall under each, from the floor
         fail('windows', f'a window {tall} tall needs a storey at least {tall + 1} tall: '
                         f'windows start 1 block above the floor')
-    stack = [(x - OUT[ch.wall][0], z - OUT[ch.wall][1]) for x, z in ch.cells] if ch and ch.wall else []
+    stack = ch.against if ch else []                # the wall the chimney stands against
     keep = [(x, z) for x, _, z in doors + fire]
     if windows.upstairs:                            # upstairs: clear of its own doors and the chimney
         up_keep = [(x, z) for x, y, z in doors if y > box.base] + stack
@@ -144,7 +144,7 @@ def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs
     if box.upper:                                   # the half storey: its knee wall, and a gable over it
         hidden = set(hidden) | above_the_walls(box, roof, dormers, wing)
     hidden = set(hidden) | set(beside)
-    if ch and ch.wide > 1:                          # no window opens onto a wide stack
+    if ch and (ch.wide > 1 or ch.inside):           # no window opens onto a wide stack or a breast
         hidden |= {(x, y, z) for x, z in stack for y in range(box.base, box.top + 1)}
     _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep, hidden)
 
