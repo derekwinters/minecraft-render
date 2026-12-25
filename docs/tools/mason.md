@@ -2059,3 +2059,10 @@ dormers now match the Python cottage's numbers, which
 
 Blocks that changed on purpose: only the cottage's. Every other file
 builds the same blocks.
+
+### Refinement after greymantle 2
+
+Reread `cottage.mason` as a reader on a phone would. Nothing needed
+refining: each new line says one fact in the words of its step, and the
+notes say where the Python cottage differs (the ladder, the back's third
+window). Every file builds the same blocks as after greymantle 2.
