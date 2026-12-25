@@ -10,7 +10,7 @@ what it says. Language reference: docs/tools/mason.md.
     walls: stone bricks
     corners: oak logs
     door: front, oak
-    patio: front, 3 deep, oak planks
+    patio: front, 3 deep, oak
     windows: 2 per wall, glass panes
     roof: gable, oak
     chimney: back right, bricks
@@ -185,10 +185,44 @@ def _phrases(value):
     return [p.strip() for p in value.split(',') if p.strip()]
 
 
+def _parts(src, n, value, read, example):
+    """Split a line into its parts, in any order: one that `read` knows (it
+    returns None for anything else) and a block, in plain words. Either may
+    be left out (None). Anything more is a mistake; `example` shows the line."""
+    known, block = None, None
+    for p in _phrases(value):
+        got = read(p)
+        if got is not None and known is None:
+            known = got
+        elif got is None and block is None:
+            block = p
+        else:
+            _err(src, n, f"'{p}' is extra: write it like '{example}'")
+    return known, block
+
+
+def _number(pattern):
+    """A `read` for _parts: a phrase matching `pattern` -> its first number."""
+    def read(p):
+        m = re.fullmatch(pattern, p)
+        return int(m[1]) if m and int(m[1]) else None
+    return read
+
+
+def _front(src, n, value, what):
+    """Drop 'front' from a line; a door or patio goes nowhere else so far."""
+    parts = _phrases(value)
+    for side in ('back', 'left', 'right'):
+        if side in parts:
+            _err(src, n, f"a {what} can only go at the front so far: write '{what}: front'")
+    return ', '.join(p for p in parts if p != 'front')
+
+
 def _block(src, n, words):
-    """A block written in plain words ('stone bricks', 'oak logs') -> its palette name."""
+    """A block written in plain words ('stone bricks', 'oak logs', 'stone
+    brick') -> its palette name. A wood alone ('oak') means its planks."""
     name = '_'.join(words.split())
-    for guess in (name, name[:-1] if name.endswith('s') else None):
+    for guess in (name, name.removesuffix('s'), name + 's', name + '_planks'):
         if guess in PALETTE:
             return guess
     hint = _hint(name, PALETTE).replace('_', ' ')
@@ -210,27 +244,19 @@ def _stairs(src, n, words):
 
 def _raised(src, n, value):
     """'1 block on cobblestone' (or '1, cobblestone'; the block may be left out) -> a Plinth."""
-    height, block = None, None
-    for p in _phrases(re.sub(r'\bon\b', ',', value)):
-        m = re.fullmatch(r'(\d+)(\s+blocks?)?', p)
-        if m and height is None:
-            height = int(m[1])
-        elif not m and block is None:
-            block = _block(src, n, p)
-        else:
-            _err(src, n, f"'{p}' is extra: write how high and what on, like 'raised: 1 block on cobblestone'")
+    height, block = _parts(src, n, re.sub(r'\bon\b', ',', value), _number(r'(\d+)(\s+blocks?)?'),
+                           'raised: 1 block on cobblestone')
     if not height:
         _err(src, n, "how high? Write it like 'raised: 1 block on cobblestone'")
-    block = block or PLINTH_BLOCK
-    return Plinth(height, block)
+    return Plinth(height, _block(src, n, block) if block else PLINTH_BLOCK)
 
 
 def _sunk(src, n, value):
     """'1' or '1 block' -> 1."""
-    m = re.fullmatch(r'(\d+)(\s+blocks?)?', value)
-    if not m or not int(m[1]):
+    depth = _number(r'(\d+)(\s+blocks?)?')(value)
+    if not depth:
         _err(src, n, f"sunk should be how many blocks down, like 'sunk: 1', not '{value}'")
-    return int(m[1])
+    return depth
 
 
 def _site(src, n, value):
@@ -280,94 +306,69 @@ def _at(src, n, value):
 
 def _roof(src, n, value):
     """'gable, oak' (either order; the block may be left out) -> a Roof."""
-    style, block = None, None
-    for p in _phrases(value):
-        if p in ROOF_STYLES:
-            style = p
-        elif difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
+    def style(p):
+        if p not in ROOF_STYLES and difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
-        elif block is None:
-            block = p
-        else:
-            _err(src, n, f"'{p}' is extra: a roof is a style and a block, like 'gable, oak'")
-    if style is None:
-        _err(src, n, f"which roof? Roof styles: {', '.join(ROOF_STYLES)}."
-                     f"{_hint(_phrases(value)[0], ROOF_STYLES)}")
-    return Roof(style, _stairs(src, n, block or ROOF_BLOCK))
+        return p if p in ROOF_STYLES else None
+    kind, block = _parts(src, n, value, style, 'roof: gable, oak')
+    if kind is None:
+        _err(src, n, f"which roof? Roof styles: {', '.join(ROOF_STYLES)}.")
+    return Roof(kind, _stairs(src, n, block or ROOF_BLOCK))
 
 
 def _door(src, n, value):
     """'front, oak' (either order; both may be left out) -> a Door."""
+    _, p = _parts(src, n, _front(src, n, value, 'door'), lambda p: None, 'door: front, oak')
+    if p is None:
+        return Door(DOOR_BLOCK)
+    name = '_'.join(p.split())
+    for guess in (name, name + '_door'):
+        if guess in PALETTE and PALETTE[guess].shape == 'door':
+            return Door(guess)
     doors = [k[:-5] for k, m in PALETTE.items() if m.shape == 'door' and k.endswith('_door')]
-    block = None
-    for p in _phrases(value):
-        name = '_'.join(p.split())
-        if p in DOOR_WALLS:
-            continue
-        if p in ('back', 'left', 'right'):
-            _err(src, n, "a door can only go in the front wall so far: write 'door: front'")
-        if block is not None:
-            _err(src, n, f"'{p}' is extra: a door is a wall and a block, like 'door: front, oak'")
-        for guess in (name, name + '_door'):
-            if guess in PALETTE and PALETTE[guess].shape == 'door':
-                block = guess
-                break
-        else:
-            hint = _hint(name.removesuffix('_door'), doors).replace('_', ' ')
-            _err(src, n, f"there is no door of '{p}'.{hint} Doors: {', '.join(doors).replace('_', ' ')}")
-    return Door(block or DOOR_BLOCK)
+    hint = _hint(name.removesuffix('_door'), doors).replace('_', ' ')
+    _err(src, n, f"there is no door of '{p}'.{hint} Doors: {', '.join(doors).replace('_', ' ')}")
 
 
 def _windows(src, n, value):
     """'2 per wall, glass panes' (either order; the block may be left out) -> Windows."""
-    count, block = None, None
-    for p in _phrases(value):
-        m = re.fullmatch(r'(\d+)\s+(?:per|in each|each)\s+wall', p)
-        if m and count is None:
-            count = int(m[1])
-        elif not m and block is None:
-            block = _block(src, n, p)
-        else:
-            _err(src, n, f"'{p}' is extra: write how many and what of, like 'windows: 2 per wall, glass panes'")
+    count, block = _parts(src, n, value, _number(r'(\d+)\s+(?:per|in each|each)\s+wall'),
+                          'windows: 2 per wall, glass panes')
     if not count:
         _err(src, n, "how many? Write it like 'windows: 2 per wall'")
-    return Windows(count, block or WINDOW_BLOCK)
+    return Windows(count, _block(src, n, block) if block else WINDOW_BLOCK)
 
 
 def _chimney(src, n, value):
     """'back right, bricks' (either order; the block may be left out) -> a Chimney."""
-    corner, block = None, None
-    for p in _phrases(value):
+    def corner(p):
         words = set(p.replace('-', ' ').split())
         if len(words) == 2 and words <= {'front', 'back', 'left', 'right'} and \
                 len(words & {'front', 'back'}) == 1:
-            corner = ('back' in words, 'right' in words)
-        elif block is None:
-            block = _block(src, n, p)
-        else:
-            _err(src, n, f"'{p}' is extra: a chimney is a corner and a block, like 'back right, bricks'")
-    if corner is None:
+            return 'back' in words, 'right' in words
+        return None
+    spot, block = _parts(src, n, value, corner, 'chimney: back right, bricks')
+    if spot is None:
         _err(src, n, "which corner? Write 'front left', 'front right', 'back left' or 'back right'")
-    return Chimney(*corner, block or CHIMNEY_BLOCK)
+    return Chimney(*spot, _block(src, n, block) if block else CHIMNEY_BLOCK)
 
 
 def _patio(src, n, value):
     """'front, 3 deep, oak planks' (any order; each part may be left out) -> a Patio."""
-    depth, block = None, None
-    for p in _phrases(value):
-        m = re.fullmatch(r'(\d+)(\s+blocks?)?(\s+deep)?', p)
-        if p == 'front':
-            continue
-        if p in ('back', 'left', 'right'):
-            _err(src, n, "a patio can only go along the front so far: write 'patio: front'")
-        if m and depth is None and int(m[1]):
-            depth = int(m[1])
-        elif not m and block is None:
-            block = _block(src, n, p)
-        else:
-            _err(src, n, f"'{p}' is extra: write where, how deep and what of, "
-                         f"like 'patio: front, 3 deep, oak planks'")
-    return Patio(depth or PATIO_DEPTH, block or PATIO_BLOCK)
+    depth, block = _parts(src, n, _front(src, n, value, 'patio'),
+                          _number(r'(\d+)(\s+blocks?)?(\s+deep)?'), 'patio: front, 3 deep, oak planks')
+    return Patio(depth or PATIO_DEPTH, _block(src, n, block) if block else PATIO_BLOCK)
+
+
+def _floor(src, n, value):
+    """The floors' block. A number here is most likely meant as storeys."""
+    if re.fullmatch(r'\d+', value):
+        _err(src, n, f"'floor:' is what the floors are made of; for how many storeys, "
+                     f"write 'storeys: {value}'")
+    return _block(src, n, value)
+
+
+SAME_AS = {'story': 'storeys', 'stories': 'storeys'}   # other spellings of a word
 
 
 WORDS = {                 # in the order a file is read: ground up
@@ -379,7 +380,7 @@ WORDS = {                 # in the order a file is read: ground up
     'sunk': _sunk,
     'walls': _block,
     'corners': _block,
-    'floor': _block,
+    'floor': _floor,
     'door': _door,
     'patio': _patio,
     'windows': _windows,
@@ -399,6 +400,7 @@ def parse(text, src='<text>'):
         word, value = word.strip(), value.strip()
         if not colon:
             _err(src, n, f"'{line}' needs a colon, like 'box: ...'")
+        word = SAME_AS.get(word, word)                      # 'stories:' is 'storeys:'
         for other in (word + 's', word.removesuffix('s')):   # 'window:' is 'windows:'
             if word not in WORDS and other in WORDS:
                 word = other

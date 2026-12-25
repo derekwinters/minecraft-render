@@ -481,6 +481,32 @@ class RefinementAfterStep7(unittest.TestCase):
                 compile_file(os.path.join(STEPS, name))
 
 
+class RefinementAfterStep9(unittest.TestCase):
+    def test_american_spelling_of_storeys(self):
+        for word in ('stories', 'story', 'Storeys'):
+            self.assertEqual(compile_text(BOX + f'{word}: 2\n').box.storeys, 2, word)
+
+    def test_singular_block_names(self):
+        b = compile_text(BOX.replace('stone bricks', 'stone brick') + 'windows: 1 per wall, glass pane\n'
+                         'patio: oak plank\n')
+        self.assertEqual((b.box.walls, b.windows.block, b.patio.block),
+                         ('stone_bricks', 'glass_pane', 'oak_planks'))
+
+    def test_a_wood_alone_means_its_planks(self):
+        b = compile_text(BOX + 'patio: front, 3 deep, oak\nfloor: spruce\n')
+        self.assertEqual((b.patio.block, b.box.floor), ('oak_planks', 'spruce_planks'))
+
+    def test_floor_number_points_to_storeys(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'floors: 2\n', 'h.mason')
+        self.assertIn("write 'storeys: 2'", str(cm.exception))
+
+    def test_every_step_file_still_compiles(self):
+        for name in sorted(os.listdir(STEPS)):
+            if name.endswith('.mason'):
+                compile_file(os.path.join(STEPS, name))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
@@ -492,8 +518,8 @@ class Errors(unittest.TestCase):
         self.check('site: 1x1 chunks\n\ncolour: red\n', 'house.mason:3:', "unknown word 'colour'")
 
     def test_unknown_block_suggests(self):
-        self.check('site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\nwalls: stone brick\n',
-                   'house.mason:3:', "no block called 'stone brick'", 'stone bricks')
+        self.check('site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\nwalls: stone brik\n',
+                   'house.mason:3:', "no block called 'stone brik'", 'stone bricks')
 
     def test_missing_box(self):
         self.check('site: 1x1 chunks\n', "needs a 'box:' line")
@@ -525,7 +551,7 @@ class Errors(unittest.TestCase):
         self.check(BOX + 'sunk: deep\n', 'house.mason:4:', "like 'sunk: 1'")
 
     def test_door_only_in_front(self):
-        self.check(BOX + 'door: back, oak\n', 'house.mason:4:', 'only go in the front wall')
+        self.check(BOX + 'door: back, oak\n', 'house.mason:4:', 'only go at the front')
 
     def test_no_such_door(self):
         self.check(BOX + 'door: stone\n', 'house.mason:4:', "no door of 'stone'")
@@ -549,7 +575,7 @@ class Errors(unittest.TestCase):
         self.check('box: 7 wide, 5 deep per storey, 4 tall\n', 'house.mason:1:', 'not a size')
 
     def test_patio_words(self):
-        self.check(BOX + 'patio: back\n', 'house.mason:4:', 'only go along the front')
+        self.check(BOX + 'patio: back\n', 'house.mason:4:', 'only go at the front')
         self.check(BOX + 'patio: 3 deep, 2 deep\n', 'house.mason:4:', "'2 deep' is extra")
         self.check(BOX + 'at: 2 from left, 2 from front\npatio: 3 deep\n', 'house.mason:5:',
                    'no room on the site for the patio')

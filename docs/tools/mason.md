@@ -10,11 +10,13 @@ says what each step added and what each refinement changed.
 
 ```
 site: 1x1 chunks
-box: 7 wide, 5 deep, 4 tall
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 2
 raised: 1 block on cobblestone
 walls: stone bricks
 corners: oak logs
 door: front, oak
+patio: front, 3 deep, oak
 windows: 2 per wall, glass panes
 roof: gable, oak
 chimney: back right, bricks
@@ -29,9 +31,11 @@ brick box in the middle of a one-chunk plot of grass.
   (`4 tall, 7 wide, 5 deep` is the same box).
 - `#` starts a note that Mason ignores, to the end of the line.
 - Capitals don't matter, and a word may be singular or plural
-  (`window:` is `windows:`).
+  (`window:` is `windows:`). `stories:` is `storeys:`.
 - Blocks are written the way the game names them, in plain words:
-  `stone bricks`, `oak planks`. A plural works too (`oak logs` is oak log).
+  `stone bricks`, `oak planks`. Singular or plural both work (`oak logs`
+  is oak log, `stone brick` is stone bricks), and a wood alone means its
+  planks (`oak` is oak planks).
 - A mistake stops Mason with the file name and line number, for example
   `house.mason:3: unknown word 'colour'. Words Mason knows: site, box, ...`.
 
@@ -49,7 +53,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. Only `front` so far, and it may be left out. |
-| `patio` | `patio: front, 3 deep, oak planks` | Optional. A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. |
+| `patio` | `patio: front, 3 deep, oak` | Optional. A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every wall, on every storey. Left out, the block is glass panes (`windows: 2 per wall`). |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
@@ -261,3 +265,22 @@ whole front, level with the floor. On the raised house it replaces the
 single step, and the step goes down from the patio's front edge, in the
 middle. `deep` matches `box:`. A cut through the door, seen from the
 left, shows the patio level with the floor.
+
+### Refinement after step 9
+
+Reread all nine files as a reader on a phone would. Only the step 9 file
+changed (`oak planks` to `oak`); every file, step 9 included, still
+compiles to exactly the same blocks as before the refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `patio: front, 3 deep, oak planks` | `patio: front, 3 deep, oak` | Reads like `door: front, oak` and `roof: gable, oak`. A wood alone now means its planks wherever a block goes (`floor: spruce`), so there is one way to say "oak" across the file. `oak planks` still works. |
+| `stone brick`, `glass pane`, `oak plank`: an error | the same blocks as the plurals | A plural already worked for a block named in the singular (`oak logs`); now the singular works for one named in the plural. One less thing to remember. |
+| `stories: 2` (American spelling): unknown word | the same as `storeys: 2` | Both spellings are common. |
+| `floors: 2`: "there is no block called '2'" | "'floor:' is what the floors are made of; for how many storeys, write 'storeys: 2'" | `floors:` is `floor:` (the floors' block), so a number there is almost surely meant as storeys; the message now says so. |
+| `box: ... 4 tall` with `storeys: 2`: 4 in all, or 4 each? | `4 tall per storey` in the step files; `4 tall` alone still means one storey | Says it in the file instead of only in this page. |
+| six words each with their own code for "a number or a corner, and a block, in any order" | one shared reader | Not a language change: the compiler is smaller, and every such line now gives the same kind of message (`'x' is extra: write it like 'windows: 2 per wall, glass panes'`). A door or patio at the back now says "can only go at the front so far". |
+
+Next steps, one at a time with a refinement after each: stairs inside
+instead of the ladder, a second roof style, and an L-shaped house from
+two boxes.
