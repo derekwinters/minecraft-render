@@ -188,6 +188,48 @@ brighter band), **C** deepslate
 bricks (its dark accent: arch springers, cutwater caps).
 Choose with `build(..., edge='stone' | 'diorite' | 'deepslate')`.
 
+## Ten proposals
+
+Derek (Dec 2026): "For the sake of the path design, consider the in progress
+5 wide bridge final. Come up with 10 design proposals that match the style
+for a path." `proposals.py` (shared code in `proposals_kit.py`) lays ten
+designs on one test piece, so they compare cell for cell. The piece is a
+straight run over world x -3..25 (0-lines x 0, 10, 20 and 5-lines x 5, 15,
+25), a 90° bend round (28, 0) and a short run south over z 5 and 10, on
+grass that falls 2 blocks away in front of the run so its side shows. No
+bridge is drawn: its width is still being settled (PR 114).
+
+All ten keep the standing spec: 5 wide (a 3-wide walk and a 1-block edge row
+each side), every row flush, no curb, no fence or wall railing, and light
+posts on the edge rows. The light post is the bridge's lantern post (stone
+brick, two stone-brick walls, lantern at walking level + 3), plus one on the
+bend's outer corner. Every block is one the bridge already uses. They are
+proposals: every choice below is an estimate.
+
+| # | Name | Idea | Blocks |
+|---|------|------|--------|
+| 1 | Bridge rhythm | The bridge deck on the ground, with the bridge's whole post rhythm: lantern pairs on the 0s, one-brick posts on the 5s. | Edge: weathered stone bricks. Walk: polished andesite kerbs, stone-brick centre. Posts: lantern pairs on every 0, block posts on every 5, both edge rows. |
+| 2 | Dark border | Deepslate-brick edge rows frame the light walk, as the bridge's deepslate caps frame its stone. | Edge: deepslate bricks, a deepslate course under it where the ground falls away. Walk: andesite kerbs, stone-brick centre. Posts: lantern pairs on every 0. |
+| 3 | Plinth edge | Cobblestone edge rows like the bridge's plinth; where the ground falls they step out below grade like its footings. | Edge: cobblestone. Walk: andesite kerbs, stone-brick centre. Side: cobble course + cobblestone stair footing step, below walking level. Posts: lantern pairs on every 0. |
+| 4 | Bay bands | Cross bands mark the bridge's 10-block bays on the ground: chiseled stone at every 0, deepslate at every 5, all five rows wide. | Edge: weathered stone bricks. Walk: andesite kerbs, stone-brick centre. Bands: chiseled stone bricks on the 0s (under the lantern pair), deepslate bricks on the 5s. |
+| 5 | Diorite trim | Polished diorite edge rows like the voussoir rings, with a chiseled keystone set in the walk between each lantern pair. | Edge: polished diorite. Walk: andesite kerbs, stone-brick centre, a chiseled stone brick in the centre on every 5. Posts: lantern pairs on every 0. |
+| 6 | Corbel cornice | Where the ground falls away, the edge row sits on the bridge's corbel course of upside-down stairs, a full brick under each post. | Edge: weathered stone bricks. Walk: andesite kerbs, stone-brick centre. Side: upside-down stone-brick stairs under the edge row, full stone brick under posts. Posts: lantern pairs on every 0. |
+| 7 | Staggered lights | One lantern per 0-line, alternating sides, with one-brick posts on both edge rows at the 5s; an all-andesite walk. | Edge: weathered stone bricks. Walk: polished andesite, all three rows. Posts: one lantern on every 0 (front on even tens, back on odd), block posts on every 5, both edge rows. |
+| 8 | Buttress posts | Each lantern post is a little buttress: a deepslate-brick base on a cobblestone pad in the edge row, with a cobble footing step on the low side. | Edge: weathered stone bricks, cobblestone under and either side of each post. Walk: andesite kerbs, stone-brick centre. Posts: lantern pairs on every 0 with a deepslate-brick bottom block; cobble course + cobblestone stair footing below grade. |
+| 9 | Mossy lane | An old, mossy path: mossy stone-brick edge rows and a heavily weathered walk, like the bridge's oldest masonry. | Edge: mossy stone bricks, a mossy course under it where the ground falls. Walk: andesite kerbs, stone-brick centre in a heavy moss-and-crack mix. Posts: lantern pairs on every 0, mossy block posts on every 5. |
+| 10 | Chevron walk | A chevron of andesite and stone brick runs down the walk, with chiseled stone inlays flush in the edge rows on the 5s. | Edge: weathered stone bricks, chiseled stone bricks on every 5. Walk: polished andesite and stone bricks in a chevron, chiseled at the bend. Posts: lantern pairs on every 0. |
+
+Proposals 3, 6 and 8 add blocks below walking level on the low side (a
+cobble course, a cobblestone stair footing step, an upside-down stair
+course). The footing steps stand one block out from the edge row, on the
+fallen ground below the walk, so the path is still 5 wide where you walk.
+
+`python -m blockrender scenes/greymantle/path/proposals.py` writes
+`path_proposal_NN_<name>.png` (one labelled view each),
+`path_proposals_sheet.png` (all ten, 2 columns x 5 rows, sized for a phone)
+and `path_proposals_plan_sheet.png` (the same from above).
+`python -m unittest scenes/greymantle/path/test_proposals.py` checks them.
+
 ## Renders
 
 `python -m blockrender scenes/greymantle/path/path.py` writes to `out/`:
@@ -200,6 +242,9 @@ Choose with `build(..., edge='stone' | 'diorite' | 'deepslate')`.
 - `path_curve_layout.png`: the laying rule in marker colours.
 - `path_compare.png`: the three stages side by side.
 - `path_edge_options.png`: the edge row in three stones, at the bridge head.
+- `path_proposal_01_bridge_rhythm.png` ... `path_proposal_10_chevron_walk.png`,
+  `path_proposals_sheet.png`, `path_proposals_plan_sheet.png`: the ten
+  proposals (from `proposals.py`, see above).
 - `path_3d/path_finished.litematic`, `path_finished_viewer.html` and the
   placement note: the finished showcase, with ground level at Y 64 and x and
   z as drawn, so the posts sit on in-game lines ending in 0.
@@ -218,6 +263,7 @@ bridge head and the exports.
   bridge.
 - The edge row's stone: stone bricks (default), polished diorite or
   deepslate bricks.
+- Which of the ten proposals (or which mix of them) to build.
 - Stages 1 and 2: are they still wanted, and with these edge blocks?
 - This design follows PR 114 and PR 129, neither merged: if their posts
   change, the path's posts follow (it uses the bridge's own builder).

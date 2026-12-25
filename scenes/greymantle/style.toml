@@ -1031,11 +1031,12 @@ readme = "bridges/timber/README.md"
 # castle's 4-wide gate stairs (USER), a crossing, curves, a climb, a T junction and the
 # stone arch bridge's short span, built by its own unchanged builder in grid mode. path.py renders
 # every view; sheet tiles go to out/_path/. Sizes other than the widths are estimates.
+# proposals.py renders ten design proposals on one test piece (tiles in out/_path_proposals/).
 [[module]]
 id = "path"
 title = "Path"
 summary = "A 5-wide path in the stone arch bridge's stone, matched to the bridge on the world grid with the castle wall's parapet: a 3-wide walk (polished andesite kerbs, stone-brick centre, as the bridge deck) between two flush stone-brick edge rows (the deck's face rows), no curb and no railing, with the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the stone arch bridge's 5-wide deck row for row, level with it. Stage 1 dirt and stage 2 cobblestone on the same cells."
-scene = "path/path.py"
+scene = ["path/path.py", "path/proposals.py"]
 outputs = [
   { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the stone arch bridge" },
   { glob = "out/path_finished_plan.png", caption = "From above, with in-game x and z rulers: 5 wide everywhere, lantern pairs on the edge rows on the 0-lines" },
@@ -1048,6 +1049,18 @@ outputs = [
   { glob = "out/path_curve_layout.png", caption = "How a curve is laid: centreline (yellow), walk (white), edge rows (red)", kind = "plan" },
   { glob = "out/path_compare.png", caption = "The three stages side by side on the same cells" },
   { glob = "out/path_edge_options.png", caption = "The edge row at the bridge head in three of the stone arch bridge's stones: stone bricks (default), polished diorite, deepslate bricks" },
+  { glob = "out/path_proposals_sheet.png", caption = "Ten path proposals in the bridge's style on one test piece, 2 x 5 for a phone: all 5 wide with a 3-wide walk, flush, posts on the edge rows" },
+  { glob = "out/path_proposals_plan_sheet.png", caption = "The ten proposals from above", kind = "plan" },
+  { glob = "out/path_proposal_01_bridge_rhythm.png", caption = "Proposal 1, Bridge rhythm: the bridge deck on the ground with its whole post rhythm, lantern pairs on the 0s and one-brick posts on the 5s" },
+  { glob = "out/path_proposal_02_dark_border.png", caption = "Proposal 2, Dark border: deepslate-brick edge rows, a deepslate course showing where the ground falls" },
+  { glob = "out/path_proposal_03_plinth_edge.png", caption = "Proposal 3, Plinth edge: cobblestone edge rows like the bridge plinth, a cobblestone stair footing step below grade" },
+  { glob = "out/path_proposal_04_bay_bands.png", caption = "Proposal 4, Bay bands: chiseled stone bands across on the 0s, deepslate bands on the 5s" },
+  { glob = "out/path_proposal_05_diorite_trim.png", caption = "Proposal 5, Diorite trim: polished diorite edge rows, a chiseled keystone mid-bay in the walk" },
+  { glob = "out/path_proposal_06_corbel_cornice.png", caption = "Proposal 6, Corbel cornice: the edge row on a course of upside-down stone-brick stairs where the ground falls, a full brick under each post" },
+  { glob = "out/path_proposal_07_staggered_lights.png", caption = "Proposal 7, Staggered lights: one lantern per 0-line alternating sides, block posts on the 5s, an all-andesite walk" },
+  { glob = "out/path_proposal_08_buttress_posts.png", caption = "Proposal 8, Buttress posts: deepslate-brick post bases on cobblestone pads, cobble footing steps on the low side" },
+  { glob = "out/path_proposal_09_mossy_lane.png", caption = "Proposal 9, Mossy lane: mossy stone-brick edge rows and a heavily weathered walk" },
+  { glob = "out/path_proposal_10_chevron_walk.png", caption = "Proposal 10, Chevron walk: andesite and stone-brick chevrons, chiseled inlays in the edge rows on the 5s" },
 ]
 exports = [
   "out/path_3d/path_finished.litematic",

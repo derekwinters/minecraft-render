@@ -220,7 +220,9 @@ files (where it has them) in its own frame:
   waypoints, the same cells in three stages (dirt, cobblestone, finished);
   with curves, a crossing, a T junction, slopes, a landing at the foot of the
   castle's 4-wide gate stairs, and a bridge head where the path meets the
-  stone arch bridge's 5-wide deck row for row.
+  stone arch bridge's 5-wide deck row for row. Ten design proposals in the
+  bridge's style (edge rows, walk patterns, post rhythms, side treatments) on
+  one test piece, with a phone-sized comparison sheet (`path/proposals.py`).
 
 Each of these folders keeps its own builder ("kit") code and README, which is
 the module page's notes. The farmhouse cottage's own renders and 3D files use
