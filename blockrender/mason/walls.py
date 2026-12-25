@@ -4,8 +4,8 @@
 out). On the same line, a block marked `at the foot` is the bottom row of
 the ground storey's walls (a base course), a block marked `upstairs` is
 the walls of every storey above the ground one, and `weathered` mixes
-cracked and mossy blocks into the walls round the house's edge.
-`corners: oak logs` is a post of that block at each corner; `floor: oak
+cracked and mossy blocks into the walls round the house's edge
+(`not weathered` keeps a theme's weathering off). `corners: oak logs` is a post of that block at each corner; `floor: oak
 planks` is the block of every floor. Left out, each comes from the theme
 (theme.py); a theme that leaves out the corners or the floor makes the
 corners and the ground floor the walls' block and the floors between
@@ -17,6 +17,7 @@ from ..palette import CRACKED_FOR, PALETTE
 from .reading import _block, _err, _flag, _phrases
 
 UPPER_FLOOR_BLOCK = 'oak_planks'   # the floors between storeys
+WEATHERED = ('weathered', 'worn')  # the mark, and its other name
 
 
 # ------------------------------------------------------------------ reading
@@ -28,8 +29,9 @@ def _aged(block):
 def read_walls(src, n, value):
     """'stone bricks, cobblestone at the foot, spruce upstairs, weathered'
     (any order; each may be left out) -> (the walls' block, the bottom row's,
-    the block above the ground storey, each None when not said; whether weathered)."""
-    weathered, value = _flag(value, ('weathered', 'worn'))
+    the block above the ground storey, each None when not said; whether
+    weathered: True, False for 'not weathered', None when not said)."""
+    weathered, value = _flag(src, n, value, WEATHERED)
     marks = {'foot': r'(.+) at the (?:foot|bottom|base)', 'upstairs': r'upstairs (.+)|(.+) upstairs',
              'walls': r'(.+)'}
     got = {}
@@ -64,12 +66,13 @@ def read_floor(src, n, value):
 
 # ------------------------------------------------------------------ laying out
 def dress_box(box, got, theme, fail):
-    """Give the box its walls', floors' and corners' blocks: each the file's,
-    else the theme's. Walls upstairs written in the file need an upstairs,
-    and weathered walls a block that has cracked or mossy kinds."""
-    said = got.get('walls', (None, None, None, False))
+    """Give the box its walls', floors' and corners' blocks and whether they
+    are weathered: each the file's, else the theme's. Walls upstairs written
+    in the file need an upstairs, and walls the file calls weathered a block
+    with cracked or mossy kinds (the theme's weathering takes where it can)."""
+    said = got.get('walls', (None, None, None, None))
     box.walls, box.foot, box.upstairs = (s or t or '' for s, t in zip(said, theme['walls']))
-    box.weathered = said[3]
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, themed = got.get('floor', (None, None)), theme.get('floor', (None, None))
     box.floor = floor[0] or themed[0] or box.walls      # part by part, as the walls
     box.upper_floor = floor[1] or themed[1] or floor[0] or themed[0] or UPPER_FLOOR_BLOCK
@@ -78,7 +81,7 @@ def dress_box(box, got, theme, fail):
         if up and box.storeys < 2:
             fail(word, "there is no upstairs: add 'storeys: 2'")
     blocks = (box.walls, box.foot, box.upstairs)
-    if box.weathered and not any(any(_aged(b)) for b in blocks if b):
+    if said[3] and not any(any(_aged(b)) for b in blocks if b):
         can = [k for k in PALETTE if any(_aged(k))]
         fail('walls', f"{' and '.join(b for b in blocks if b).replace('_', ' ')} can't weather: "
                       f"only {', '.join(can).replace('_', ' ')} have cracked or mossy kinds")

@@ -28,9 +28,9 @@ class Balcony:
 
 def read_balcony(src, n, value):
     """'front, oak, on posts' (any order; each may be left out) -> a Balcony."""
-    on_posts, value = _flag(value, ('on posts', 'posts'))
+    on_posts, value = _flag(src, n, value, ('on posts', 'posts'))
     _, block = _front(src, n, value, 'balcony: front, oak')
-    return Balcony(_block(src, n, block), on_posts)
+    return Balcony(_block(src, n, block), bool(on_posts))
 
 
 def build_balcony(src, n, w, box, balcony, patio, door):

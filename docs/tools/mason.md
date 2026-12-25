@@ -41,6 +41,10 @@ brick box in the middle of a one-chunk plot of grass.
 - A word that marks the whole line (`steep`, `weathered`, `roofed`,
   `on posts`, `with a hearth`) may be a part of its own or come in front
   of another: `roof: steep gable, oak` is `roof: gable, oak, steep`.
+- `not` in front of a mark turns it off: `walls: not weathered`,
+  `roof: gable, not steep`. That matters where a theme sets the mark
+  (see [Themes](#themes)); for any other mark it is the same as leaving
+  the mark out.
 - Blocks are written the way the game names them, in plain words:
   `stone bricks`, `oak planks`. Singular or plural both work (`oak logs`
   is oak log, `stone brick` is stone bricks), and a wood alone means its
@@ -61,7 +65,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
-| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same). |
+| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
@@ -71,7 +75,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block. |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. Left out, the block is the theme's (plain: bricks). |
 
@@ -452,15 +456,16 @@ box: 7 wide, 5 deep, 4 tall
 roof: gable
 ```
 
-builds stone brick walls on a cobblestone foot, dark oak log corners and
-a deepslate tile gable roof. The theme is a plain-text file of Mason
-lines, one part per line, each saying only blocks:
+builds weathered stone brick walls on a cobblestone foot, dark oak log
+corners and a steep deepslate tile gable roof. The theme is a plain-text
+file of Mason lines, one part per line, each saying blocks (and, on the
+walls and roof lines, how they look):
 
 ```
 # scenes/greymantle/greymantle.theme
 stairs: spruce
 raised: on cobblestone
-walls: stone bricks, cobblestone at the foot
+walls: stone bricks, cobblestone at the foot, weathered
 corners: dark oak logs
 floor: smooth stone, spruce upstairs
 door: dark oak
@@ -468,7 +473,7 @@ patio: spruce
 balcony: spruce
 windows: glass panes
 trim: polished diorite
-roof: deepslate tiles
+roof: deepslate tiles, steep
 chimney: deepslate bricks
 ```
 
@@ -490,8 +495,18 @@ chimney: deepslate bricks
   "with no theme, the trim needs a block: write one, like 'trim:
   polished diorite'". Walls `upstairs` in a theme are used only by a house with
   more than one storey.
-- **A theme sets blocks only:** `weathered` goes in the house's own walls
-  line (`walls: weathered` weathers the theme's walls).
+- **A theme line may carry one mark, for how its part looks:**
+  `weathered` on the walls line and `steep` on the roof line (greymantle
+  has both: the style weathers its walls and its slate roofs are steep).
+  The house's own line wins here too: a house in greymantle is weathered
+  and steep-roofed unless its file says `walls: not weathered` or
+  `roof: gable, not steep`. The theme's weathering takes only where the
+  walls can weather (a house with `walls: oak` under greymantle is just
+  oak), and its steep only on a roof that slopes (a flat roof stays
+  flat). Every other mark (`parapet`, `roofed`, `on posts`, `with a
+  hearth`, `shed on the wing`, a ridge's way) says what a house has, so
+  it stays in the house's file. A theme line may be a mark alone
+  (`walls: weathered`: plain's blocks, weathered).
 - **A part a theme leaves out is plain's.** `plain`
   (`blockrender/mason/themes/plain.theme`) is Mason's own blocks, and a
   file without `theme:` is built in it, so every older file builds the
@@ -511,7 +526,8 @@ chimney: deepslate bricks
   and line, for example `greymantle.theme:3: there are no slabs of
   'stone'`. A theme line says one block (the walls and floor lines may
   add `at the foot` and `upstairs`): `roof: gable, deepslate tiles` in a
-  theme says the style goes in the house's own roof line. The words a
+  theme says the style goes in the house's own roof line. The walls and
+  roof lines may add their mark (`weathered`, `steep`). The words a
   theme can set: `stairs`, `raised` (its block, `raised: on
   cobblestone`), `walls`, `corners`, `floor`, `door` (and the balcony's
   door), `patio`, `balcony` (its fence is the block's wood), `windows`,
@@ -547,7 +563,8 @@ view is from the front right. The theme files (`theme*.mason`) render
 only `_iso.png` and `_front.png`, labelling the lines a theme gave a
 block to: `walls (theme): ...` for a line all from the theme, and
 `door: front  (theme: dark oak)` for the block of a line the file
-wrote. A theme file built on another ("the theme 2 house") also gets
+wrote. A theme file built on another ("the theme 2 house") in another
+theme, or turning the theme's marks off with `not`, also gets
 `_pair.png`: both houses side by side. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
 
@@ -564,7 +581,7 @@ its error messages) and how it is built (where its blocks go).
 | `words.py` | The list of words, in the order of the word table above (the order `Words Mason knows: ...` lists them), their other names (`stories:`), words that belong on another line (`hearth:`), and reading a file line by line. |
 | `reading.py` | Helpers every reader shares: splitting a line into parts, a block in plain words, a number, a size, a place or corner, and the error message with the file and line. |
 | `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
-| `theme.py` | `theme:`: finding a theme's file, reading it over plain's, and the words a theme can set (`LOOKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). |
+| `theme.py` | `theme:`: finding a theme's file, reading it over plain's, the words a theme can set (`LOOKS`) and the marks it may carry (`MARKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). |
 | `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
 | `box.py` | `box:` and `storeys:`: the box, its floor and its storeys. |
 | `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
@@ -1695,3 +1712,38 @@ exactly the same blocks.
 | Before | After | Why |
 |---|---|---|
 | two style folders (or a style and the library) with a theme of the same name: the first found, quietly | "two themes are called 'stone': scenes/a/stone.theme and scenes/b/stone.theme; rename one" | With more styles and themes, a name must say one file. A theme in the house's own folder still wins over both, on purpose. |
+
+### Theme 4: marks in a theme, and `not`
+
+A theme line may now carry a mark for how its part looks: `weathered`
+on the walls line, `steep` on the roof line. To keep "the file wins", a
+house file needs a way to turn a mark off, so one rule was added for
+every mark: `not` in front of it (`walls: not weathered`, `roof: gable,
+not steep`, `roof: not steep gable`). The greymantle theme now weathers
+its walls (the style's own mix, 18 cracked and 12 mossy in 100) and
+makes its roofs steep (the castle's slate roofs climb two rows for each
+one in). New examples: `theme04_marks.mason` (both marks from the theme)
+and `theme04b_not_weathered.mason` (both turned off), with a pair render.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `not weathered`, `not steep`: `not` before any mark | yes | One rule for every mark, now and later; reads as said aloud. |
+| `unweathered`, `clean`; `gentle`, `low` | no | One new word per mark, each to learn and look up; `clean` and `low` say other things too. |
+| `weathered: no` (a word of its own) | no | A second line for one part breaks "each word once"; the mark belongs on its part's line. |
+| `walls: stone bricks, weathered no` | no | Reads backwards. |
+
+| Choice | Why |
+|---|---|
+| a theme carries only `weathered` and `steep` | They say how a part looks, as a block does. The other marks (`parapet`, `roofed`, `on posts`, `with a hearth`, `shed on the wing`, the ridge's way) say what a house has, and a theme gives blocks, never parts. |
+| a mark: the file's (`steep` or `not steep`), else the theme's | The same precedence as blocks, mark by mark: `roof: hip, oak` under greymantle is a steep oak hip roof. |
+| `not` on a mark no theme can set is allowed | One rule; it means the same as leaving the mark out. |
+| the theme's weathering where the walls can weather; its steep only on a sloping roof | A theme mark must not make an error at a line that never said it (`walls: oak` under greymantle). Written in the file, `weathered` on oak is still an error. |
+| `weathered` and `not weathered` on one line: an error | Two facts that disagree; the message says keep one. |
+
+Files whose blocks changed on purpose, all in the greymantle theme:
+`theme01_greymantle`, `theme01b_override` (its oak hip roof is now
+steep: the file names the block, not the mark) and `theme02_every_part`
+are weathered and steep-roofed. The theme 3 test now compares the
+greymantle and timber houses below the roof. Every step file still
+compiles to exactly the same blocks.
+

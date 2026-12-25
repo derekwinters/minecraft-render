@@ -517,3 +517,22 @@ outputs = [
   { glob = "out/mason_theme03_timber_iso.png", caption = "Isometric view: every block from the timber theme" },
   { glob = "out/mason_theme03_timber_front.png", caption = "Front elevation with rulers" },
 ]
+
+[[render]]
+id = "mason-theme04-marks"
+title = "Mason theme 4: weathered walls and a steep roof from the theme"
+scene = [{ path = "mason/mason_steps.py", args = ["theme04_marks"] }]
+outputs = [
+  { glob = "out/mason_theme04_marks_iso.png", caption = "Isometric view: the greymantle theme's walls line says weathered and its roof line steep; the file says neither" },
+  { glob = "out/mason_theme04_marks_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
+id = "mason-theme04b-not-weathered"
+title = "Mason theme 4b: 'not' turns a theme's mark off"
+scene = [{ path = "mason/mason_steps.py", args = ["theme04b_not_weathered"] }]
+outputs = [
+  { glob = "out/mason_theme04b_not_weathered_pair.png", caption = "The theme 4 house (left) and the same house with 'walls: not weathered' and 'roof: gable, not steep' (right)" },
+  { glob = "out/mason_theme04b_not_weathered_iso.png", caption = "Isometric view: clean walls and a gentle roof in the greymantle theme's blocks" },
+  { glob = "out/mason_theme04b_not_weathered_front.png", caption = "Front elevation with rulers" },
+]

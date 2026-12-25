@@ -629,23 +629,34 @@ def render_step(path):
 
 def render_pair(path, b, step, title):
     """For a theme file built on another ('the theme 2 house') in another
-    theme, both houses on their sites side by side, the other on the left:
-    the same lines, two themes."""
+    theme, or turning the theme's marks off ('not weathered'), both houses
+    on their sites side by side, the other on the left."""
     with open(path) as f:
         m = re.search(r'the theme (\d+) house', f.read())
     found = m and glob.glob(os.path.join(HERE, f'theme{int(m[1]):02d}_*.mason'))
     a = found and compile_file(found[0])
-    if not a or a.theme == b.theme:                   # the pair is for two themes
+    nots = [word for word, said in b.said.items() if re.search(r'\bnot\b', said)]
+    if not a or a.theme == b.theme and not nots:      # two themes, or the theme's marks turned off
         return
     w, dx = World(), b.site.width + PAIR_GAP
     for (x, y, z), blk in a.world.items():
         w.put(x, y, z, blk.name, **blk.props)
     for (x, y, z), blk in b.world.items():
         w.put(x + dx, y, z, blk.name, **blk.props)
-    labs = [L(f'theme: {h.theme}  ({os.path.basename(p)})', (h.box.x0 + off + 0.5, h.roof.ridge_y + 1, h.box.z0 + 2.5),
-              side=side) for h, p, off, side in ((a, found[0], 0, 'left'), (b, path, dx, 'right'))]
+    if a.theme != b.theme:
+        labs = [L(f'theme: {h.theme}  ({os.path.basename(p)})', (h.box.x0 + off + 0.5, h.roof.ridge_y + 1, h.box.z0 + 2.5),
+                  side=side) for h, p, off, side in ((a, found[0], 0, 'left'), (b, path, dx, 'right'))]
+        say = 'the same lines in two themes'
+    else:                                             # the marks: the theme's on the left, turned off on the right
+        x = b.box
+        at = {'walls': (x.x0 + 0.5, x.base + 2.5, x.z0), 'roof': (x.x0 + 1.5, b.roof.ridge_y - 1.5, x.z0)}
+        labs = [L(f'{word} (theme): {a.themed[word]}', at[word], side='left')
+                for word in nots if word in a.themed and word in at]
+        labs += [L(f'{word}: {b.said[word]}', (at[word][0] + dx, *at[word][1:]), side='right')
+                 for word in nots if word in at]
+        say = f"{os.path.basename(found[0])} (left) and the theme's marks turned off (right)"
     render(w, iso('front-left'), f'out/mason_{step}_pair.png', style=Style(ao=0.3), labels=labs,
-           title=f'{title}: the same lines in two themes', min_long_side=canvas(labs))
+           title=f'{title}: {say}', min_long_side=canvas(labs))
 
 
 if __name__ == '__main__':

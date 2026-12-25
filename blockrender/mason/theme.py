@@ -14,6 +14,11 @@ block the house's file names wins over the theme's, part by part
 theme leaves out is plain's, and a file without `theme:` is built in plain
 (themes/plain.theme), Mason's own blocks.
 
+A theme line may also carry a mark for how its part looks: `weathered` on
+the walls line, `steep` on the roof line (MARKS). The house's own line
+wins here too: `walls: not weathered` and `roof: gable, not steep` turn a
+theme's mark off.
+
 Mason looks for <name>.theme in the house file's own folder, then in each
 style's folder (scenes/<style>/), then in themes/ here.
 """
@@ -22,9 +27,9 @@ import os
 import re
 
 from .doors import door_block
-from .reading import _block, _err, _hint, _phrases, _stair_block
-from .roof import roof_block
-from .walls import read_floor, read_walls
+from .reading import _block, _err, _flag, _hint, _phrases, _stair_block
+from .roof import STEEP, roof_block
+from .walls import WEATHERED, read_floor, read_walls
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -46,6 +51,8 @@ LOOKS = {                 # the words a theme can set, in the order of the word 
 EXAMPLE = {'raised': 'on cobblestone', 'corners': 'oak logs', 'stairs': 'spruce', 'door': 'dark oak',
            'patio': 'spruce', 'balcony': 'spruce', 'windows': 'glass panes', 'trim': 'polished diorite',
            'roof': 'deepslate tiles', 'chimney': 'cobblestone'}   # a block for each, for messages
+MARKS = {'walls': ('weathered', WEATHERED), 'roof': ('steep', STEEP)}   # how a part looks, the
+                          # one mark a theme may carry on a line; the rest of a line's marks are parts
 SPLIT = ('walls', 'floor')    # lines read part by part: the theme's upstairs stays under the file's block
 
 
@@ -91,14 +98,19 @@ def load_theme(path):
             _err(src, n, f"'{word}' is already set on line {said[word]}")
         if value == 'yes':
             _err(src, n, f"a theme names the block itself, like '{word}: {EXAMPLE.get(word, 'stone bricks')}'")
+        said[word] = n
+        if word in MARKS:                               # 'roof: deepslate tiles, steep'
+            mark, names = MARKS[word]
+            on, value = _flag(src, n, value, names)
+            if on is not None:
+                got[mark] = (on, mark if on else 'not ' + mark)
+            if not value:                               # 'walls: weathered': plain's blocks, weathered
+                continue
         if word not in SPLIT and len(_phrases(value)) > 1:   # 'roof: gable, oak': the style is the house's
             _err(src, n, f"a theme line says one block, like '{word}: {EXAMPLE[word]}'; "
                          f"the rest goes in the house's own '{word}:' line")
         look = LOOKS[word](src, n, value)
-        if word == 'walls' and look[3]:
-            _err(src, n, "a theme sets blocks only: write 'weathered' in the house's own walls line")
         if word in SPLIT:                               # part by part: the foot alone keeps plain's walls
-            look = tuple(a or b for a, b in zip(look[:len(look) - (word == 'walls')],
-                                                got.get(word, ((None,) * 3,))[0]))
-        said[word], got[word] = n, (look, value)
+            look = tuple(a or b for a, b in zip(look[:3], got.get(word, ((None,) * 3,))[0]))
+        got[word] = (look, value)
     return got

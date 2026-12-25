@@ -30,10 +30,10 @@ class Patio:
 # ------------------------------------------------------------------ reading
 def read_patio(src, n, value):
     """'front, 3 deep, oak, roofed' (any order; each part may be left out) -> a Patio."""
-    roofed, value = _flag(value, ('roofed', 'covered', 'with a roof'))
+    roofed, value = _flag(src, n, value, ('roofed', 'covered', 'with a roof'))
     depth, block = _front(src, n, value, 'patio: front, 3 deep, oak',
                           _number(r'(\d+)(\s+blocks?)?(\s+deep)?'))
-    return Patio(depth or PATIO_DEPTH, _block(src, n, block), roofed)
+    return Patio(depth or PATIO_DEPTH, _block(src, n, block), bool(roofed))
 
 
 # ------------------------------------------------------------------ building

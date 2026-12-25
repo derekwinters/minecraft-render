@@ -35,13 +35,22 @@ def _phrases(value):
     return [p.strip() for p in re.split(r',|\band\b', value) if p.strip()]
 
 
-def _flag(value, words):
-    """Take any of `words` out of a line's parts, as a part of its own or in
-    front of one ('steep gable') -> (whether one was there, the rest)."""
-    found, rest = False, []
+def _flag(src, n, value, words):
+    """Take a mark (any of `words`) out of a line's parts, as a part of its
+    own or in front of one ('steep gable'). `not` in front turns it off
+    ('not steep'), over a theme's -> (True, False or None when the line
+    doesn't say; the rest)."""
+    found, rest = None, []
     for p in _phrases(value):
-        w = next((w for w in words if p == w or p.startswith(w + ' ')), '')
-        found, rest = found or bool(w), rest + ([p[len(w):].strip()] if p != w else [])
+        off = p.startswith('not ')
+        q = p.removeprefix('not ')
+        w = next((w for w in words if q == w or q.startswith(w + ' ')), '')
+        if w and found is not None:
+            _err(src, n, f"'{words[0]}' is said twice on this line" if found != off else
+                 f"the line says both '{words[0]}' and 'not {words[0]}': keep one")
+        if w:
+            found = not off
+        rest += [q[len(w):].strip()] if w and q != w else [] if w else [p]
     return found, ', '.join(rest)
 
 

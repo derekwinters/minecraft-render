@@ -169,8 +169,9 @@ def compile_text(text, src='<text>', folder=None):
 
 
 def given_by_theme(got, theme, looks, name, fail):
-    """Give each part the file names no block for the theme's, and say which
-    the theme gave -> {word: what the theme's line says}."""
+    """Give each part the file names no block for the theme's, and the
+    theme's marks (weathered, steep) where the file doesn't say, and say
+    which the theme gave -> {word: what the theme gave it, as written}."""
     themed = {word: looks[word][1] for word in ('corners',) if word in theme and word not in got}
     floor = [mark.format(t.replace('_', ' ')) for s, t, mark in
              zip(got.get('floor', (None, None)), theme.get('floor', (None, None)), ('{}', '{} upstairs')) if t and not s]
@@ -178,6 +179,8 @@ def given_by_theme(got, theme, looks, name, fail):
         themed['floor'] = ', '.join(floor)
     walls = [mark.format(t.replace('_', ' ')) for s, t, mark in
              zip(got.get('walls', (None,) * 3), theme['walls'], ('{}', '{} at the foot', '{} upstairs')) if t and not s]
+    if 'weathered' in theme and got.get('walls', (None,) * 4)[3] is None:   # the file says nothing of it
+        walls.append(looks['weathered'][1])
     if walls:
         themed['walls'] = ', '.join(walls)
     for word, part in got.items():
@@ -186,6 +189,11 @@ def given_by_theme(got, theme, looks, name, fail):
                 fail(word, (f"the theme {name} says no block for the {word}" if 'theme' in got else
                             f"with no theme, the {word} needs a block") + f": write one, like '{word}: {EXAMPLE[word]}'")
             part.block, themed[word] = theme[word], looks[word][1]
+    roof = got.get('roof')
+    if roof and roof.steep is None:                     # the theme's steep, on a roof that can be
+        roof.steep = bool(theme.get('steep')) and roof.style != 'flat'
+        if 'steep' in theme and roof.style != 'flat':
+            themed['roof'] = ', '.join(filter(None, (themed.get('roof'), looks['steep'][1])))
     return themed
 
 

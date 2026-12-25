@@ -36,13 +36,13 @@ class Chimney:
 def read_chimney(src, n, value):
     """'back right, bricks' or 'left, stone bricks, with a hearth' (any
     order; the block may be left out) -> a Chimney."""
-    hearth, value = _flag(value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
+    hearth, value = _flag(src, n, value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
     where, block = _parts(src, n, value, _spot, 'chimney: left, stone bricks, with a hearth')
     if where is None:
         _err(src, n, "where? Write a wall ('left', 'right', 'back') or a corner ('back right')")
     if hearth and where not in OUT:
         _err(src, n, "a hearth is in the middle of a wall: write it like 'chimney: left, with a hearth'")
-    return Chimney(where, _block(src, n, block), hearth)
+    return Chimney(where, _block(src, n, block), bool(hearth))
 
 
 # ------------------------------------------------------------------ laying out

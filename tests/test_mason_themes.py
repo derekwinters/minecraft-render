@@ -54,19 +54,20 @@ class Theme1WallsCornersRoof(unittest.TestCase):
         self.assertEqual((x.walls, x.foot, x.corners), ('stone_bricks', 'cobblestone', 'dark_oak_log'))
         self.assertEqual(self.b.roof.block, 'deepslate_tile_stairs')
         self.assertEqual(self.b.theme, 'greymantle')
-        self.assertEqual(self.b.themed['roof'], 'deepslate tiles')
+        self.assertEqual(self.b.themed['roof'], 'deepslate tiles, steep')   # since theme step 4
 
     def test_a_block_in_the_file_wins(self):
         b = compile_file(os.path.join(STEPS, 'theme01b_override.mason'))
         self.assertEqual((b.roof.style, b.roof.block), ('hip', 'oak_stairs'))
         self.assertEqual(b.box.corners, 'stone_bricks')
         self.assertEqual(b.box.foot, 'cobblestone')          # still the theme's
-        self.assertNotIn('roof', b.themed)
+        self.assertEqual(b.themed['roof'], 'steep')           # the theme's mark, since theme step 4
+        self.assertTrue(b.roof.steep)
 
     def test_walls_part_by_part(self):
         b = compile_text('theme: greymantle\n' + BOX + 'walls: andesite\n')
         self.assertEqual((b.box.walls, b.box.foot), ('andesite', 'cobblestone'))
-        self.assertEqual(b.themed['walls'], 'cobblestone at the foot')
+        self.assertEqual(b.themed['walls'], 'cobblestone at the foot, weathered')
 
     def test_a_theme_gives_blocks_not_parts(self):
         b = compile_text('theme: greymantle\n' + BOX)
@@ -127,10 +128,6 @@ class Theme1Errors(unittest.TestCase):
     def test_said_twice_in_a_theme(self):
         self.check(lambda: compile_with('roof: oak\nroof: spruce\n', 'theme: mine\n' + BOX),
                    'mine.theme:2:', 'already set on line 1')
-
-    def test_weathered_in_a_theme(self):
-        self.check(lambda: compile_with('walls: stone bricks, weathered\n', 'theme: mine\n' + BOX),
-                   'mine.theme:1:', "write 'weathered' in the house's own walls line")
 
     def test_upstairs_from_a_theme_needs_no_upstairs(self):
         b = compile_with('walls: stone bricks, spruce upstairs\n', 'theme: mine\n' + BOX)
@@ -243,16 +240,103 @@ class Theme3Timber(unittest.TestCase):
 
     def test_the_same_shape_other_blocks(self):
         g, t = self.grey.world, self.timber.world
-        self.assertEqual(set(p for p, _ in g.items()), set(p for p, _ in t.items()))
+        top = self.grey.box.top                          # greymantle's roof is steep (theme step 4)
+        self.assertEqual(set(p for p, _ in g.items() if p[1] <= top), set(p for p, _ in t.items() if p[1] <= top))
+        self.assertEqual((self.grey.roof.steep, self.timber.roof.steep), (True, False))
         self.assertEqual((self.timber.box.walls, self.timber.box.foot, self.timber.roof.block),
                          ('calcite', 'stone_bricks', 'spruce_stairs'))
-        changed = sum(g.get(*p).name != blk.name for p, blk in t.items())
-        self.assertGreater(changed, 300)
+        changed = sum(g.get(*p).name != blk.name for p, blk in t.items() if p[1] <= top)
+        self.assertGreater(changed, 250)
 
     def test_timber_is_a_library_theme(self):
         from blockrender.mason.theme import find_theme
         self.assertTrue(find_theme('', 0, 'timber', None).endswith(os.path.join('mason', 'themes', 'timber.theme')))
         self.assertTrue(find_theme('', 0, 'greymantle', None).endswith(os.path.join('greymantle', 'greymantle.theme')))
+
+
+
+class Theme4Marks(unittest.TestCase):
+    """A theme line carries a mark (weathered, steep); 'not' in the file turns it off."""
+
+    def setUp(self):
+        self.on = compile_file(os.path.join(STEPS, 'theme04_marks.mason'))
+        self.off = compile_file(os.path.join(STEPS, 'theme04b_not_weathered.mason'))
+
+    def test_greymantle_weathers_and_steepens(self):
+        self.assertTrue(self.on.box.weathered)
+        self.assertTrue(self.on.roof.steep)
+        names = {blk.name for _, blk in self.on.world.items()}
+        self.assertTrue({'cracked_stone_bricks', 'mossy_stone_bricks'} <= names)
+        self.assertEqual(self.on.themed['walls'], 'stone bricks, cobblestone at the foot, weathered')
+        self.assertEqual(self.on.themed['roof'], 'deepslate tiles, steep')
+
+    def test_not_turns_the_themes_marks_off(self):
+        self.assertFalse(self.off.box.weathered)
+        self.assertFalse(self.off.roof.steep)
+        self.assertEqual(self.off.roof.block, 'deepslate_tile_stairs')   # still the theme's block
+        names = {blk.name for _, blk in self.off.world.items()}
+        self.assertFalse(any(n.startswith(('cracked_', 'mossy_')) for n in names))
+        self.assertLess(self.off.roof.ridge_y, self.on.roof.ridge_y)
+
+    def test_the_same_below_the_roof_but_the_weathering(self):
+        top = self.on.box.top
+        a = {p: blk.name for p, blk in self.on.world.items() if p[1] <= top}
+        b = {p: blk.name for p, blk in self.off.world.items() if p[1] <= top}
+        self.assertEqual(set(a), set(b))
+        self.assertTrue(all(a[p] == b[p] or a[p].startswith(('cracked_', 'mossy_')) for p in a))
+
+    def test_the_file_says_it_without_a_theme(self):
+        self.assertFalse(compile_text(BOX + 'walls: not weathered\n').box.weathered)
+        self.assertTrue(compile_text(BOX + 'roof: gable, steep\n').roof.steep)
+        self.assertFalse(compile_text(BOX + 'roof: not steep gable\n').roof.steep)
+        self.assertFalse(compile_text(BOX + 'roof: gable\n').roof.steep)
+
+    def test_not_works_on_every_mark(self):
+        b = compile_text(BOX + 'storeys: 2\nroof: flat, not parapet\npatio: front, not roofed\n'
+                         'balcony: front, not on posts\nchimney: left, not with a hearth\n')
+        self.assertEqual((b.roof.parapet, b.patio.roofed, b.balcony.on_posts, b.chimney.hearth),
+                         (False, False, False, False))
+
+    def test_the_theme_steep_is_not_for_a_flat_roof(self):
+        b = compile_text('theme: greymantle\n' + BOX + 'roof: flat\n')
+        self.assertFalse(b.roof.steep)
+        self.assertEqual(b.themed['roof'], 'deepslate tiles')
+
+    def test_the_themes_weathering_takes_where_it_can(self):
+        b = compile_text('theme: greymantle\n' + BOX + 'walls: oak, oak at the foot\n')   # no error
+        self.assertTrue(b.box.weathered)
+        self.assertNotIn('cracked', ' '.join(blk.name for _, blk in b.world.items()))
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'walls: oak, weathered\n', 'house.mason')
+        self.assertIn("house.mason:2: oak planks can't weather", str(cm.exception))
+
+    def test_the_tower_roof_takes_the_mark(self):
+        b = compile_text('theme: greymantle\nbox: 9 wide, 7 deep, 4 tall\nstoreys: 2\nroof: hip\n'
+                         'tower: front left, 3 wide, 4 storeys\n')
+        self.assertTrue(b.roof.steep)
+        self.assertGreater(b.tower.roof_y - b.tower.box.top, 2)   # a steep hip on a 3-wide tower
+
+    def test_a_theme_line_with_a_mark_and_no_block(self):
+        b = compile_with('walls: weathered\nroof: steep\n', 'theme: mine\n' + BOX + 'roof: gable\n')
+        self.assertEqual((b.box.walls, b.box.weathered), ('stone_bricks', True))
+        self.assertEqual((b.roof.block, b.roof.steep), ('oak_stairs', True))
+
+    def test_not_in_a_theme(self):
+        b = compile_with('roof: spruce, not steep\n', 'theme: mine\n' + BOX + 'roof: gable\n')
+        self.assertFalse(b.roof.steep)
+
+    def test_both_or_twice(self):
+        for line, msg in (('walls: weathered, not weathered\n', "both 'weathered' and 'not weathered'"),
+                          ('roof: gable, steep, steep\n', "'steep' is said twice")):
+            with self.subTest(line), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + line, 'house.mason')
+            self.assertIn('house.mason:2:', str(cm.exception))
+            self.assertIn(msg, str(cm.exception))
+
+    def test_a_theme_carries_only_the_look_marks(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_with('roof: oak, parapet\n', 'theme: mine\n' + BOX)
+        self.assertIn('mine.theme:1:', str(cm.exception))
 
 
 if __name__ == '__main__':

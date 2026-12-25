@@ -1,0 +1,10 @@
+# Theme 4b: the theme 4 house with the theme's marks turned off. 'not'
+# in front of a mark turns it off: clean walls and a gentle roof, still
+# in the theme's blocks.
+theme: greymantle
+box: 9 wide, 6 deep, 4 tall
+walls: not weathered
+door: front
+windows: 2 per wall
+roof: gable, not steep
+chimney: right
