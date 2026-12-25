@@ -267,11 +267,17 @@ def _number(pattern):
 def _front(src, n, value, example, read=lambda p: None):
     """_parts of a line for a part that goes only at the front so far (a
     patio or balcony): 'front' may be written or left out."""
-    parts, what = _phrases(value), example.split(':')[0]
+    parts, what = [_place(p, OUT) for p in _phrases(value)], example.split(':')[0]
     for side in ('back', 'left', 'right'):
         if side in parts:
             _err(src, n, f"a {what} can only go at the front so far: write '{what}: front'")
     return _parts(src, n, ', '.join(p for p in parts if p != 'front'), read, example)
+
+
+def _place(p, places):
+    """'the left wall', 'left side' -> 'left' when that is one of `places`."""
+    bare = re.sub(r'^the |\s(wall|side)$', '', p)
+    return bare if bare in places else p
 
 
 def _block(src, n, words):
@@ -407,6 +413,7 @@ def _door(src, n, value):
     """'front and back, oak' (any order; places and block may be left out) -> a Door."""
     places, rest = [], []
     for p in _phrases(value):
+        p = _place(p, DOOR_PLACES)
         if p in DOOR_PLACES:
             places.append(DOOR_PLACES[p])
         elif p.startswith('wing '):
@@ -439,7 +446,7 @@ def _windows(src, n, value):
 def _chimney(src, n, value):
     """'back right, bricks' (either order; the block may be left out) -> a Chimney."""
     def corner(p):
-        words = set(p.replace('-', ' ').split())
+        words = set(p.replace('-', ' ').split()) - {'the', 'corner'}
         if len(words) == 2 and words <= {'front', 'back', 'left', 'right'} and \
                 len(words & {'front', 'back'}) == 1:
             return 'back' in words, 'right' in words

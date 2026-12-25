@@ -1124,6 +1124,24 @@ class Step20BalconyOnPosts(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep20(unittest.TestCase):
+    def test_a_place_may_say_wall_side_or_corner(self):
+        for a, b in (('doors: the front wall and left side, oak', 'doors: front and left, oak'),
+                     ('door: the back wall', 'door: back'),
+                     ('chimney: the back right corner', 'chimney: back right'),
+                     ('patio: the front, 3 deep', 'patio: front, 3 deep')):
+            self.assertEqual(list(compile_text(BOX + a + '\n').world.items()),
+                             list(compile_text(BOX + b + '\n').world.items()), a)
+
+    def test_a_block_called_wall_is_still_a_block(self):
+        self.assertEqual(compile_text(BOX + 'corners: cobblestone wall\n').box.corners, 'cobblestone_wall')
+
+    def test_every_step_file_still_compiles(self):
+        for name in sorted(os.listdir(STEPS)):
+            if name.endswith('.mason'):
+                compile_file(os.path.join(STEPS, name))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

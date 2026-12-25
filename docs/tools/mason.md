@@ -35,6 +35,9 @@ brick box in the middle of a one-chunk plot of grass.
 - `#` starts a note that Mason ignores, to the end of the line.
 - Capitals don't matter, and a word may be singular or plural
   (`window:` is `windows:`). `stories:` is `storeys:`.
+- A place may say `wall`, `side` or `corner`, and may start with `the`:
+  `doors: the front wall and left side` is `doors: front and left`, and
+  `chimney: the back right corner` is `chimney: back right`.
 - Blocks are written the way the game names them, in plain words:
   `stone bricks`, `oak planks`. Singular or plural both work (`oak logs`
   is oak log, `stone brick` is stone bricks), and a wood alone means its
@@ -667,4 +670,19 @@ Three choices, each to keep the line short:
 | 3 blocks out, with no depth on the line | A patio's default depth, so a balcony on posts matches one over a patio. A depth word would only be needed here, and could disagree with a patio's. |
 | the posts are the balcony's wood, as a fence | The fence round the edge is already that; no second block to name. |
 | `on posts` with a patio puts the posts on the deck | One meaning for the words wherever they appear. Without either, Mason says "a balcony stands over the patio or on posts". |
+
+### Refinement after step 20
+
+Reread all twenty-two files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks
+as before the refinement.
+
+| Before | After | Why |
+|---|---|---|
+| `doors: front and left wall`: "there is no door of 'left wall'" | the same as `doors: front and left` | With four walls to choose from, a reader will often say "the left wall" or "the left side". A place may now end in `wall` or `side` (or, for a chimney, `corner`) and start with `the`, on the `door:`, `chimney:`, `patio:` and `balcony:` lines. Block names keep their own words, so `corners: cobblestone wall` is still the cobblestone wall block. |
+| `balcony: front, oak` with no patio: build it on posts without being told? | `on posts` kept, and the error names it | The line then says what is built; a reader can't mistake a balcony on posts for one over a patio that was left out. The message is "a balcony stands over the patio or on posts: add 'patio: front' or write 'balcony: front, on posts'". |
+| `balcony: front, 2 deep, oak, on posts`? | not added | See step 20: 3 out, like a patio. |
+| `door: left` with the wing on the left | an error, kept from step 19 | "the left wall is shared with the wing: put the door on the right". The opening into the wing is already there. |
+| a left wall with no room for windows beside its door: move the door off centre? | kept: the door in the middle, no windows | One rule for every door ("the middle of its wall") and one for every window ("clear of a door and the block either side"). The label says "none beside the door". |
+| doors in the front, back and wing front, each with its own code for where it goes and where its step runs | one rule for every wall | Not a language change (step 19): a door's place is the middle of its wall, its step runs out from it, and the windows and stairs keep clear of every door the same way. |
 
