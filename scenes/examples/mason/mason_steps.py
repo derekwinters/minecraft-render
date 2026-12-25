@@ -13,6 +13,7 @@ language example, not a building that exists).
 """
 import glob
 import os
+import re
 import sys
 
 from blockrender import L, Style, iso, ortho, render
@@ -209,7 +210,7 @@ def _labels(b, view):
                      side='left'))
     if roof is not None and not (roof.parapet and view == 'front'):   # the slabs hide behind it
         out.append(L(line(b, 'roof', roof_fact(roof)),
-                     roof_point(b), side='right' if top or roof.style == 'flat' else 'left'))
+                     roof_point(b), side='right' if top or roof.style == 'flat' or roof.ridge else 'left'))
     return out
 
 
@@ -438,6 +439,73 @@ def upper_labels(b):
             L('Step off the top stair here', (hx + 1.5, up + 1, hz + 0.5), side='right')]
 
 
+# Computed labels (not a file line) and the line each belongs to, by the
+# words they start with: a label shows only when its line is new in the step.
+COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Left step', 'door'),
+            ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
+            ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Beam', 'walls'),
+            ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
+            ('Back wall, filled', 'roof'), ('Ground', 'site'), ('Floor:', 'box'), ('Wall, cut', 'box'),
+            ('Wall upstairs', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'),
+            ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Ladder up', 'storeys'),
+            ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
+            ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Hearth', 'chimney'),
+            ('Lintel over the fire', 'chimney'), ('Wall over the fire', 'chimney'),
+            ('Upper front wall', 'jetty'))
+
+
+def label_word(b, lb):
+    """The file line a label belongs to: the one it quotes, or for a computed
+    label, the line that made it ('Post' belongs to the balcony or patio)."""
+    said = {written: word for word, written in b.words.items()}
+    head = lb.text.split(':')[0]
+    if head in said:
+        return said[head]
+    if lb.text.startswith('Post'):
+        return 'balcony' if b.balcony and b.balcony.posts else 'patio'
+    return next((word for start, word in COMPUTED if lb.text.startswith(start)), '')
+
+
+def parent_of(path):
+    """The step a file builds on, from its first note ('the step 31 house'), or None."""
+    with open(path) as f:
+        m = re.search(r'the step (\d+)(b?) house', f.read())
+    if not m:
+        return None
+    found = glob.glob(os.path.join(HERE, f'step{int(m[1]):02d}{m[2]}_*.mason'))
+    return found[0] if found else None
+
+
+def new_lines(path, b):
+    """The lines a step adds or changes against the step it builds on (all of
+    them for the first step)."""
+    parent = parent_of(path)
+    if parent is None:
+        return set(b.said)
+    was = compile_file(parent).said
+    return {word for word, said in b.said.items() if was.get(word) != said}
+
+
+def only_new(b, labs, new, own=False):
+    """The labels for the site, the box and the step's new lines. A view drawn
+    for an older feature (`own`: a hearth, a cut through the door) keeps its
+    labels when the step adds nothing to it."""
+    kept = [lb for lb in labs if label_word(b, lb) in new | {'site', 'box'}]
+    if own and not any(label_word(b, lb) in new for lb in kept):
+        kept = labs
+    return [part for lb in kept for part in split_long(lb)]
+
+
+def split_long(lb, longest=56):
+    """A long label 'roof: ...  (ridge at y = 17)' as two, one under the
+    other at the same point: the line, then what Mason worked out. A narrow
+    label column keeps the picture big and the text readable on a phone."""
+    said, gap, fact = lb.text.partition('  (')
+    if not gap or len(lb.text) <= longest:
+        return [lb]
+    return [L(said, lb.at, side=lb.side), L(fact[:1].upper() + fact[1:-1], lb.at, side=lb.side)]
+
+
 def canvas(labs):
     """The image's long side: wider when both label columns are long, so
     the house keeps its size between them."""
@@ -451,28 +519,30 @@ def render_step(path):
     num, _, what = step.partition('_')                # 'step11b_shed' -> 'Mason step 11b: shed'
     title = f'Mason step {num[4:].lstrip("0")}: {what.replace("_", " ")}'
     w = b.world
+    new = new_lines(path, b)
+    lab = {view: only_new(b, labels(b, view), new) for view in ('iso', 'front', 'top')}
     side = 'front-' + iso_side(b)                    # the wing or side door in view
     render(w, iso(side), f'out/mason_{step}_iso.png', style=Style(ao=0.3), title=title,
-           labels=labels(b, 'iso'), min_long_side=canvas(labels(b, 'iso')))
+           labels=lab['iso'], min_long_side=canvas(lab['iso']))
     render(w, ortho('front'), f'out/mason_{step}_front.png', ruler=True, grid=True,
-           title=f'{title}: front elevation', labels=labels(b, 'front'), min_long_side=canvas(labels(b, 'front')))
+           title=f'{title}: front elevation', labels=lab['front'], min_long_side=canvas(lab['front']))
     render(w, ortho('top'), f'out/mason_{step}_top.png', ruler=True, grid=True,
-           title=f'{title}: plan from above', labels=labels(b, 'top'), min_long_side=canvas(labels(b, 'top')),
+           title=f'{title}: plan from above', labels=lab['top'], min_long_side=canvas(lab['top']),
            guides=chunk_guides(b.site))
     if b.box.base != 0 or b.box.storeys > 1 or b.box.cellar:   # cut through the middle
         zmid = (b.box.z0 + b.box.z1) // 2
         render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
                clip={'z': (zmid, None)}, title=f'{title}: cut through the middle, seen from the front',
-               labels=section_labels(b))
+               labels=only_new(b, section_labels(b), new, own=True))
     if b.stairs:                                      # the front wall and upper storey cut away
         render(w, iso('front-left'), f'out/mason_{step}_inside.png', style=Style(ao=0.3),
                clip={'y': (None, b.box.storey_base(1) - 2), 'z': (b.box.z0 + 1, None),
                      'x': (b.box.x0 + 1, None)},
                title=f'{title}: inside the ground storey, front and left walls and floor above cut away',
-               labels=inside_labels(b))
+               labels=only_new(b, inside_labels(b), new, own=True))
         render(w, ortho('top'), f'out/mason_{step}_upper.png', ruler=True, grid=True,
                clip={'y': (b.box.storey_base(1) - 1, b.box.storey_base(1) - 1)},
-               title=f'{title}: plan of the floor between storeys, cut out on its own', labels=upper_labels(b))
+               title=f'{title}: plan of the floor between storeys, cut out on its own', labels=only_new(b, upper_labels(b), new, own=True))
     c = b.chimney
     if c and c.fire:                                  # the hearth, from inside: the walls in front cut away
         x = b.box
@@ -481,24 +551,25 @@ def render_step(path):
         if c.wall in ('left', 'right'):
             clip['x'] = (x.x0 - 1, x.x0 + 2) if c.wall == 'left' else (x.x1 - 2, x.x1 + 1)   # a slice by the wall
         render(w, iso('front-right' if c.wall == 'left' else 'front-left'), f'out/mason_{step}_hearth.png',
-               style=Style(ao=0.3), clip=clip, labels=hearth_labels(b),
+               style=Style(ao=0.3), clip=clip, labels=only_new(b, hearth_labels(b), new, own=True),
                title=f'{title}: the hearth from inside, a slice by its wall')
     if b.patio or b.balcony or b.box.jetty:           # cut through the door, from the left
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
                clip={'x': ((b.box.x0 + b.box.x1) // 2, None)},
-               title=f'{title}: cut through the door, seen from the left', labels=side_labels(b))
+               title=f'{title}: cut through the door, seen from the left', labels=only_new(b, side_labels(b), new, own=True))
     for place in ('left', 'right'):                   # a side door: the elevation from its side
         if b.door and place in b.door.at:
             render(w, ortho(place), f'out/mason_{step}_{place}.png', ruler=True, grid=True,
-                   clip={'z': (b.box.z0 - 3, b.box.z1 + 3)}, title=f'{title}: {place} elevation', labels=door_side_labels(b, place))
+                   clip={'z': (b.box.z0 - 3, b.box.z1 + 3)}, title=f'{title}: {place} elevation', labels=only_new(b, door_side_labels(b, place), new, own=True))
     shed = b.roof is not None and b.roof.style == 'shed'
     back_door = b.door is not None and 'back' in b.door.at
     if (b.chimney and b.chimney.back) or shed or b.wing or back_door or b.box.weathered:   # look from behind
         c = b.chimney                                 # a chimney in a side wall's middle: the other side
         right = b.wing.right if b.wing else not c or (c.wall != 'right' if c.wall else c.right)
+        rear = only_new(b, rear_labels(b), new, own=True)
         render(w, iso('back-right' if right else 'back-left'), f'out/mason_{step}_rear.png',
-               style=Style(ao=0.3), title=f'{title}: from behind', labels=rear_labels(b),
-               min_long_side=canvas(rear_labels(b)))
+               style=Style(ao=0.3), title=f'{title}: from behind', labels=rear,
+               min_long_side=canvas(rear))
 
 
 if __name__ == '__main__':

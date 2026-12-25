@@ -387,7 +387,12 @@ wall's middle, and a hearth needs a chimney in the middle of a wall.
 
 Each label in a picture starts with the line of the file it shows,
 word for word, and adds what Mason worked out in brackets, for example
-`roof: gable, oak  (ridge at y = 7)`.
+`roof: gable, oak  (ridge at y = 7)`; a long one puts that under the
+line, in a second label. To keep the text readable on a phone, a step's
+pictures label only the site, the box and the lines that step adds or
+changes against the step it builds on (named in the file's first note,
+"the step 31 house"). A view drawn for an older feature, such as the
+hearth, keeps its own labels when the step adds nothing to it.
 
 ```
 python -m blockrender scenes/examples/mason/mason_steps.py
