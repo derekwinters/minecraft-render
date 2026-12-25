@@ -1,8 +1,10 @@
 """Arch text checks (arch_text.py).
 
-The .arch files in arches/ draw exactly the hand-coded arches: runs_gentle and
-runs_steep are arch_runs.py's versions gentle and steep block for block, runs_reference the smoothing study's
-slabs-only 17-wide arch. Parsing, mirroring and the error messages.
+The .arch files in arches/ draw exactly the hand-coded arches: arch_17_final is
+arch_runs.py's (Derek's final arch) block for block and matches the spec's table and
+front elevation; runs_gentle and runs_steep are arch_runs.py's two earlier stair endings,
+runs_reference the smoothing study's slabs-only 17-wide arch. Parsing, mirroring and the
+error messages.
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_text.py
 """
@@ -41,15 +43,98 @@ def arch(name):
     return T.load(os.path.join(T.ARCHES, name + '.arch'))
 
 
+# arch_runs.py's two earlier stair endings (columns 3, 2, 1, (outer, inner) underside),
+# before Derek's "Move 2 and 16 up one block"; runs_gentle and runs_steep keep them.
+EARLIER = {
+    'runs_gentle': ((67, 67.5), (66, 66.5), (65, 65.5)),
+    'runs_steep': ((67, 67.5), (65, 65.5), (63, 63.5)),
+}
+
+# Derek's final arch, from the spec (arch_17_final.txt): per column 1..17, the piece,
+# its facing (None for none), the face block and the underside (left half, right half).
+DIORITE, DEEPSLATE = 'polished_diorite', 'deepslate_brick'
+FINAL = (
+    ('stair', '-x', DEEPSLATE, (63, 63.5)),
+    ('stair', '-x', DIORITE, (66, 66.5)),
+    ('stair', '-x', DIORITE, (67, 67.5)),
+    ('slab', None, DIORITE, (67.5, 67.5)),
+    ('slab', None, DIORITE, (67.5, 67.5)),
+    ('block', None, DIORITE, (68, 68)),
+    ('block', None, DIORITE, (68, 68)),
+    ('slab', None, DIORITE, (68.5, 68.5)),
+    ('slab', None, DIORITE, (68.5, 68.5)),
+    ('slab', None, DIORITE, (68.5, 68.5)),
+    ('block', None, DIORITE, (68, 68)),
+    ('block', None, DIORITE, (68, 68)),
+    ('slab', None, DIORITE, (67.5, 67.5)),
+    ('slab', None, DIORITE, (67.5, 67.5)),
+    ('stair', '+x', DIORITE, (67.5, 67)),
+    ('stair', '+x', DIORITE, (66.5, 66)),
+    ('stair', '+x', DEEPSLATE, (63.5, 63)),
+)
+
+# The spec's front elevation: one character per half block across (the jamb column, then
+# columns 1-17, then the jamb column), per half block up; row label = its bottom y.
+ELEVATION = """\
+70.0 ######################################
+69.5 ######################################
+69.0 ######################################
+68.5 ######################################
+68.0 ################......################
+67.5 ############..............############
+67.0 #######........................#######
+66.5 ######..........................######
+66.0 #####............................#####
+65.5 ####..............................####
+65.0 ####..............................####
+64.5 ####..............................####
+64.0 ####..............................####
+63.5 ####..............................####
+63.0 ###................................###
+62.5 ##..................................##
+"""
+
+
+def solid(w, xh, yh, z):
+    """Is the half-block cell (xh, yh) (in half blocks) of plane z masonry?"""
+    b = w.blocks.get((xh // 2, yh // 2, z))
+    if b is None:
+        return False
+    upper, right = yh % 2, xh % 2
+    if b.name.endswith('_slab'):
+        return bool(upper) if b.props.get('half') == 'top' else not upper
+    if b.name.endswith('_stairs'):
+        assert b.props.get('half') == 'top', b
+        return bool(upper) or right == (b.props['facing'] == '+x')
+    return True
+
+
 class SameAsHandCoded(unittest.TestCase):
-    def test_runs_gentle_and_steep(self):
-        for version, name in (('gentle', 'runs_gentle'), ('steep', 'runs_steep')):
-            with self.subTest(version=version):
+    def test_final_is_arch_runs(self):
+        hand, text = World(), World()
+        R.runs_piece(hand, 0)
+        T.build(text, arch('arch_17_final'), x0=0)
+        self.assertEqual(blocks(text), blocks(hand))
+        self.assertEqual(arch('arch_17_final').bots, [b for b, _ in R.soffits()])
+
+    def test_final_is_gentle_but_column_1(self):
+        final, gentle = arch('arch_17_final'), arch('runs_gentle')
+        self.assertEqual(final.bots[1:-1], gentle.bots[1:-1])
+        self.assertEqual([(r.piece, r.down) for r in final.runs][:-1],
+                         [(r.piece, r.down) for r in gentle.runs][:-1])
+        self.assertEqual((final.runs[-1].cols, final.runs[-1].piece, final.runs[-1].down), ((1, 17), 'stair', 3))
+
+    def test_earlier_endings(self):
+        for name, ends in EARLIER.items():
+            with self.subTest(name=name):
+                bots = [b for b, _ in R.soffits()]
+                for d, (o, i) in enumerate(ends):
+                    bots[2 - d], bots[14 + d] = (o, i), (i, o)
                 hand, text = World(), World()
-                R.runs_piece(hand, 0, version)
+                R.soffit_piece(hand, 0, bots)
                 T.build(text, arch(name), x0=0)
                 self.assertEqual(blocks(text), blocks(hand))
-                self.assertEqual(arch(name).bots, [b for b, _ in R.soffits(version)])
+                self.assertEqual(arch(name).bots, bots)
 
     def test_reference(self):
         hand, text = World(), World()
@@ -58,12 +143,68 @@ class SameAsHandCoded(unittest.TestCase):
         self.assertEqual(blocks(text), blocks(hand))
 
     def test_sheet_rows(self):
-        hand, _ = R.sheet(stacked=True)
-        text, _ = T.sheet()
-        self.assertEqual(blocks(text), blocks(hand))
+        text, out = T.sheet()
+        self.assertEqual([info['spec'].name for info in out], [n + '.arch' for n in T.SHEET])
+        self.assertEqual(T.SHEET[0], 'arch_17_final')
+        want = World()
+        for info in out:
+            T.build(want, info['spec'], x0=info['x0'], dy=info['dy'])
+        self.assertEqual(blocks(text), blocks(want))
 
     def test_draft_is_gentle(self):
         self.assertEqual(T.parse(DRAFT).bots, arch('runs_gentle').bots)
+
+    def test_readme_example_is_final(self):
+        text = T.parse(DRAFT.replace('1: stair, down 1\n', '1: stair, down 3\n'))
+        self.assertEqual(text.bots, arch('arch_17_final').bots)
+
+
+class FinalArchSpec(unittest.TestCase):
+    """arches/arch_17_final.arch against the spec's table and front elevation."""
+
+    def setUp(self):
+        self.w = World()
+        self.info = T.build(self.w, arch('arch_17_final'), x0=0)
+
+    def test_columns(self):
+        for c, (kind, facing, face, bot) in enumerate(FINAL, 1):
+            with self.subTest(column=c):
+                x = c - 1
+                p = self.info['pieces'][x]
+                self.assertEqual((p[0], p[3]), (kind, facing))
+                self.assertEqual(self.info['bots'][x], bot)
+                for z in (0, S.DEPTH - 1):
+                    cell = p[2] if kind != 'block' else p[1]
+                    b = self.w.blocks[(x, cell, z)]
+                    self.assertTrue(b.name.startswith(face), (z, b.name))
+                    if kind != 'block':
+                        self.assertEqual(b.props.get('half'), 'top')
+                    if facing:
+                        self.assertEqual(b.props.get('facing'), facing)
+
+    def test_column_1_closed_above_its_stair(self):
+        for x, top in ((0, 66), (16, 66)):                    # columns 1 and 17, up to 2 / 16's stair
+            for y in range(64, top + 1):
+                for z in range(S.DEPTH):
+                    b = self.w.blocks.get((x, y, z))
+                    self.assertIsNotNone(b, (x, y, z))
+                    if z in (0, S.DEPTH - 1):
+                        self.assertEqual(b.name, DIORITE, (x, y, z))
+
+    def test_springing_and_keystone(self):
+        self.assertEqual(self.info['spring'], 63)
+        for z in (0, S.DEPTH - 1):
+            self.assertEqual(self.w.blocks[(8, 69, z)].name, 'chiseled_stone_bricks')
+            for x in (7, 9):
+                self.assertEqual(self.w.blocks[(x, 69, z)].name, DIORITE)
+
+    def test_front_elevation(self):
+        for z in (0, S.DEPTH - 1):
+            for line in ELEVATION.splitlines():
+                lab, row = line.split()
+                yh = int(float(lab) * 2)
+                got = ''.join('#' if solid(self.w, xh, yh, z) else '.' for xh in range(-2, 36))
+                self.assertEqual(got, row, (z, lab))
 
 
 class Parsing(unittest.TestCase):

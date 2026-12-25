@@ -541,7 +541,8 @@ file there and draws it in the arch runs' style: the weathered stone-brick wall,
 the diorite ring, the slabs, blocks and stairs under it, the chiseled keystone,
 one label per run line and the columns numbered across the bottom. It builds
 with `arch_runs.py`'s own builder (`soffit_piece`), so a file draws exactly what
-the hand-coded arches draw. The gentle arch of the runs sheet:
+the hand-coded arches draw. Derek's final 17-wide arch,
+`arches/arch_17_final.arch` (without its comments and title):
 
 ```
 arch: 17 wide
@@ -553,7 +554,7 @@ keystone: chiseled, above 9
 4-5: slab, down 1/2
 3: stair, down 1/2
 2: stair, down 1
-1: stair, down 1
+1: stair, down 3
 ```
 
 One fact per line, `word: value`, in any order, except that the run lines are
@@ -593,12 +594,19 @@ given twice or not at all, a range that is not mirrored, a run written before
 the run inside it, an amount that is not a whole or half block, a piece that
 would drop below the springing line.
 
-`arches/runs_reference.arch`, `runs_gentle.arch` and `runs_steep.arch` are the
-three rows of `out/arch_runs_17.png` (the study's slabs only, gentle and steep;
-steep's stairs are `2: stair, down 2` and `1: stair, down 2`); the tests
-check that they give the same blocks as `arch_runs.py` and `arch_smoothing.py`.
-`out/arch_text_<name>.png` draws each file alone and
-`out/arch_text_runs_17.png` stacks the three like the runs sheet. To try a new
+`arches/arch_17_final.arch` is Derek's final arch, `arch_runs.py`'s arch:
+stairs at 3 (67/67.5) and 2 (66/66.5), then the jamb stair at 1 with its outer
+half on the springing line (63/63.5), `1: stair, down 3`; the 2.5-block drop
+from 2 to 1 is column 1's solid wall, faced with the diorite ring.
+`runs_gentle.arch` is the same but for column 1 (`1: stair, down 1`, the jamb
+stair at 65/65.5); it and `runs_steep.arch` (`2: stair, down 2`, `1: stair,
+down 2`) keep the two earlier stair endings, from before Derek raised 2 and 16,
+and `runs_reference.arch` the study's slabs only. The tests check that the files
+give the same blocks as `arch_runs.py` and `arch_smoothing.py` (the earlier
+endings through its builder), and the final file against the spec's column
+table and front elevation. `out/arch_text_<name>.png` draws each file alone and
+`out/arch_text_runs_17.png` stacks them, Derek's final arch first, then the
+reference, gentle and steep. To try a new
 arch, copy a file in `arches/`, change the run lines and run
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_text.py`
 (add the new image to `style.toml`). Tests:

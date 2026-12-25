@@ -1040,12 +1040,13 @@ outputs = [
 [[module.variants]]
 id = "arch-text"
 title = "Arch drawings from text"
-summary = "Derek: \"I want a way to use mason, or maybe a new system, to define these 2D renders as well.\" A flat front-view arch drawing defined in a short text file (arches/*.arch, one fact per line: arch: 17 wide, then run lines such as 8-10: slab and 6-7: block, down 1/2, crown outward, the right half mirrored) and drawn by arch_text.py with arch_runs.py's builder. runs_reference, runs_gentle and runs_steep reproduce the three rows of the arch runs sheet block for block."
+summary = "Derek: \"I want a way to use mason, or maybe a new system, to define these 2D renders as well.\" A flat front-view arch drawing defined in a short text file (arches/*.arch, one fact per line: arch: 17 wide, then run lines such as 8-10: slab and 6-7: block, down 1/2, crown outward, the right half mirrored) and drawn by arch_text.py with arch_runs.py's builder. arch_17_final is Derek's final arch, arch_runs.py's block for block; runs_reference, runs_gentle and runs_steep are the study's slabs only and the two earlier stair endings."
 outputs = [
-  { glob = "out/arch_text_runs_17.png", caption = "The three runs files stacked like the arch runs sheet: the study's slabs only (reference), gentle and steep, each label one run line of its file" },
+  { glob = "out/arch_text_runs_17.png", caption = "The 17-wide files stacked: Derek's final arch first, then the study's slabs only (reference) and the earlier gentle and steep endings, each label one run line of its file" },
+  { glob = "out/arch_text_arch_17_final.png", caption = "arches/arch_17_final.arch: Derek's final 17-wide arch, his runs, stairs at 3 (67/67.5) and 2 (66/66.5), the jamb stair at 1 on the springing line (1: stair, down 3), column 1's wall closing the 2.5-block drop" },
   { glob = "out/arch_text_runs_reference.png", caption = "arches/runs_reference.arch: the smoothing study's slabs-only 17-wide arch" },
-  { glob = "out/arch_text_runs_gentle.png", caption = "arches/runs_gentle.arch: Derek's runs, then stairs at 2-3 and the jamb stair, half a block per half column (gentle)" },
-  { glob = "out/arch_text_runs_steep.png", caption = "arches/runs_steep.arch: Derek's runs, then stairs at 2-3 and the jamb stair, 2 blocks per column (steep)" },
+  { glob = "out/arch_text_runs_gentle.png", caption = "arches/runs_gentle.arch: Derek's runs, then stairs at 2-3 and the jamb stair, half a block per half column (the earlier gentle ending)" },
+  { glob = "out/arch_text_runs_steep.png", caption = "arches/runs_steep.arch: Derek's runs, then stairs at 2-3 and the jamb stair, 2 blocks per column (the earlier steep ending)" },
 ]
 
 [[module.variants]]
