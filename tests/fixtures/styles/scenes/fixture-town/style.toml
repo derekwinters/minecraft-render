@@ -1,0 +1,15 @@
+# Test fixture city: a row of two fixture-tiny huts, a city built in the
+# fixture-tiny style (kind = "city", style = "fixture-tiny"). Used by the
+# manifest loader, render CLI and site tests (Cities section, cross links).
+kind = "city"
+style = "fixture-tiny"
+title = "Fixture: tiny town"
+summary = "Two fixture huts in a row, a city built in the tiny yard style, for tests."
+order = 910
+hero = "street/fixture_town_iso.png"
+
+[[render]]
+id = "street"
+title = "The street"
+scene = "street.py"
+outputs = [{ glob = "out/fixture_town_iso.png", caption = "The street from the front left" }]

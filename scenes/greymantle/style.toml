@@ -1,44 +1,22 @@
 # The greymantle style: the stone castle look (styles/greymantle.json: weathered grey
 # stone bricks, cobblestone base, polished diorite and deepslate-brick accents,
-# deepslate-tile roofs) and every building and structure built in it. The one
-# whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
+# deepslate-tile roofs) and every building and structure built in it. Each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, windmill, bridges)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, windmill, bridges, path)
 # and the mini gate between wards, each standalone design with its
-# kit code and README in its own subfolder.
+# kit code and README in its own subfolder. No whole-style render: the layouts (ward 1,
+# ward 2, the wards 1 to 4 site plan) belong to Jarngard, the city built in this style
+# (scenes/jarngard/style.toml). Ward 1's ward file (wards/v10_ward.json) stays here,
+# because the module scenes place their buildings by it.
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the proposed logging ward 2, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the logging hut and the bridges."
+summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the logging hut, the bridges and the path."
 order = 10
-hero = "ward/ward_iso_gate.png"
+hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
-
-# ------------------------------------------------------------------ whole-style render
-[[render]]
-id = "ward"
-title = "Ward 1"
-scene = ["ward_scene.py", "ward_plan_top.py", "ward_gate_front.py"]
-outputs = [
-  { glob = "out/ward_iso_gate.png", caption = "The whole ward from outside the gate (north-west)" },
-  { glob = "out/ward_iso_back.png", caption = "The whole ward from the back (south-east)" },
-  { glob = "out/ward_plan.png", caption = "Top view: north (gate) at the bottom, east on the left" },
-  { glob = "out/ward_plan_top.png", caption = "Plot map: every plot's use, the lanes and the ring" },
-  { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court with the fountain, stonemason in the east corner" },
-  { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the stonemason" },
-]
-
-[[render]]
-id = "wards-site-plan"
-title = "Wards 1 to 4 site plan (proposal)"
-scene = ["wards_site_plan.py"]
-outputs = [
-  { glob = "out/wards_site_plan.png", caption = "Proposal: site plan of wards 1 to 4 from above, north (gate) at the bottom, east on the left. Every plot shows its chunk id (chunk x over chunk z); the legend below lists each building by chunk id, ward by ward, front row first and west to east. Yellow outline = ward 1 use changes; G1 to G4 = gates between wards, MG = main gate" },
-  { glob = "out/wards_site_plan_iso.png", caption = "Proposal: the same pads and walls in low detail, from outside ward 1's gate (north-west)" },
-  { glob = "out/wards_site_plan_stagger.png", caption = "Proposal, core and offshoots: ward 3 a 4 x 4 core ward directly behind ward 1 (165-168, -10..-7, seam tower mid back wall); ward 2 (logging) an offshoot set back on the west (162-164, -12..-9); ward 4 (farms) an offshoot on the east that skips row -14 (169-170, -13..-11 plus 169-171, -10..-9); other chunks are open grass outside the walls. Walls and towers derived from the ward outlines; same chunk ids and legend style as the site plan, gates G1 to G5" },
-]
 
 [[render]]
 id = "cottage-mason"
@@ -50,28 +28,6 @@ outputs = [
   { glob = "out/cottage_mason_front.png", caption = "Front elevation with rulers" },
   { glob = "out/cottage_mason_section.png", caption = "Cut through the middle and the left wall: the two storeys, the stairs and the cellar" },
 ]
-
-# Logging ward 2 (PROPOSAL, Dec 2026): a 3 x 4 plot ward west of ward 1 on the animal
-# farm wall (USER), a grove per tree species, the logging hut, an empty plot for a future
-# species (USER), 2-wide dirt paths, a fence round each plot with open middles, lights
-# on the fences (USER), mini gate B (USER). Code, constants and sources in ward2/.
-
-[[render]]
-id = "ward2"
-title = "Ward 2: the logging ward (proposal)"
-summary = "A 3 x 4 plot ward west of ward 1 sharing its animal-farm (west) wall: a grove per tree species, the logging hut, one plot kept for a future species, 2-wide dirt paths, a fence round every plot with the middle 4 of each side open, lanterns on the fence posts and mini gate B into ward 1."
-scene = ["ward2/ward2_scene.py"]
-outputs = [
-  { glob = "out/ward2_iso_front.png", caption = "Ward 2 from the north-west: groves, the logging hut, the new west curtain and towers" },
-  { glob = "out/ward2_iso_back.png", caption = "Ward 2 from the south-west" },
-  { glob = "out/ward2_plan.png", caption = "Top view with ward 1's west column (north at the bottom, east on the left), each plot labelled" },
-  { glob = "out/ward2_context.png", caption = "Ward 2 beside the whole of ward 1 (unchanged), joined by mini gate B" },
-  { glob = "out/ward2_grove.png", caption = "The dark oak grove, canopy cut away: plot fence and openings, fence-post lanterns, flush shroomlights, cross walk" },
-  { glob = "out/ward2_fence.png", caption = "A plot fence corner and opening beside the 2-wide dirt path" },
-  { glob = "out/ward2_gate.png", caption = "Mini gate B in ward 1's west curtain, seen from ward 2's path" },
-]
-hero = "ward2_iso_front.png"
-readme = "ward2/README.md"
 
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
@@ -1263,3 +1219,54 @@ outputs = [
 ]
 hero = "timber_bridge_compare.png"
 readme = "bridges/timber/README.md"
+
+# The path, 5 wide (USER): a 3-wide walk (USER) between two flush 1-block edge rows, no
+# curb and no railing, in the stone of Derek's final stone arch bridge (PR 114: 20-block
+# bays, Derek's arch, 5 wide throughout): the edge rows its stone-brick face rows with
+# chiseled inlays on the 5s, the walk Derek's pick of the ten proposals, the chevron walk,
+# made more random (a hashed per-block mix with a faint chevron, no straight lines), the
+# bridge's lantern posts in pairs on the edge rows where the path crosses an in-game x or z
+# ending in 0 (USER). Laid from centreline waypoints; three stages on the same cells (USER:
+# dirt path + torches, cobblestone + torches, the full build with the lantern posts).
+# One showcase layout (a demonstration, not a site) holds the landing at the foot of the
+# castle's 4-wide gate stairs (USER), a crossing, curves, a climb, a T junction and the
+# final bridge's short span, built by its own unchanged builder in grid mode. path.py renders
+# every view; sheet tiles go to out/_path/. Sizes other than the widths are estimates.
+# proposals.py renders the ten design proposals on one test piece (tiles in out/_path_proposals/).
+[[module]]
+id = "path"
+title = "Path"
+summary = "A 5-wide path in the stone of Derek's final stone arch bridge (20-block bays, Derek's arch, 5 wide throughout): a 3-wide walk between two flush stone-brick edge rows (the deck's face rows), no curb and no railing. The walk is Derek's pick of ten proposals, the chevron walk, made more random: each block picked at random from the bridge's stones (stone bricks, polished andesite, a little cracked and mossy brick, andesite and cobblestone) with a faint chevron showing through, and never three of one block in a row. Chiseled inlays mark the edge rows on the 5s; the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) stand in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the bridge's 5-wide deck row for row, level with it. Three stages on the same cells (Derek: \"Stage 1 dirt path only, torches on the ground. Stage two cobblestone only, torches on the ground. Stage 3 full build, torches on posts on 10 coordinates\"): 1 dirt path only, 2 cobblestone only, each with a torch standing on the ground on every future post spot, 3 the full build with the lantern posts."
+scene = ["path/path.py", "path/proposals.py"]
+outputs = [
+  { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the final stone arch bridge" },
+  { glob = "out/path_finished_closeup.png", caption = "A straight stretch close up: the randomised chevron walk, chiseled inlays on the 5s, a lantern pair on the 0s" },
+  { glob = "out/path_finished_plan.png", caption = "From above, with in-game x and z rulers: 5 wide everywhere, lantern pairs on the edge rows on the 0-lines, inlays on the 5s" },
+  { glob = "out/path_section.png", caption = "Cross-sections: the path at a lantern pair beside the bridge deck at its lantern posts over the crown, the same five rows and the same post", kind = "section" },
+  { glob = "out/path_bridge_head.png", caption = "Bridge head: the path's edge rows run into the final bridge deck's face rows at its bank-end lantern posts, the walk onto the deck walk, lantern posts on every 0-line on the bridge and the path" },
+  { glob = "out/path_landing.png", caption = "The landing: the 4-wide gate stairs land on a 7 x 5 pad and leave as the 5-wide path" },
+  { glob = "out/path_crossing.png", caption = "The 4-way crossing: the walks carry through, posts on the edge rows' inner corners" },
+  { glob = "out/path_tee.png", caption = "The T junction: posts on the branch mouth's corners and on the far edge row" },
+  { glob = "out/path_slope_stages.png", caption = "The climb cut along the centre line in each stage: whole steps on the dirt path, cobblestone-slab half steps, then each block's own slab", kind = "section" },
+  { glob = "out/path_curve_layout.png", caption = "How a curve is laid: centreline (yellow), walk (white), edge rows (red)", kind = "plan" },
+  { glob = "out/path_compare.png", caption = "The three stages on the same cells, stacked: 1 dirt path + torches, 2 cobblestone + torches (the torches on the ground on the future post spots), 3 the full build, lantern posts on the 10s" },
+  { glob = "out/path_proposals_sheet.png", caption = "Ten path proposals in the bridge's style on one test piece, 2 x 5 for a phone (Derek picked 10, the chevron walk): all 5 wide with a 3-wide walk, flush, posts on the edge rows" },
+  { glob = "out/path_proposals_plan_sheet.png", caption = "The ten proposals from above", kind = "plan" },
+  { glob = "out/path_proposal_01_bridge_rhythm.png", caption = "Proposal 1, Bridge rhythm: the bridge deck on the ground with its whole post rhythm, lantern pairs on the 0s and one-brick posts on the 5s" },
+  { glob = "out/path_proposal_02_dark_border.png", caption = "Proposal 2, Dark border: deepslate-brick edge rows, a deepslate course showing where the ground falls" },
+  { glob = "out/path_proposal_03_plinth_edge.png", caption = "Proposal 3, Plinth edge: cobblestone edge rows like the bridge plinth, a cobblestone stair footing step below grade" },
+  { glob = "out/path_proposal_04_bay_bands.png", caption = "Proposal 4, Bay bands: chiseled stone bands across on the 0s, deepslate bands on the 5s" },
+  { glob = "out/path_proposal_05_diorite_trim.png", caption = "Proposal 5, Diorite trim: polished diorite edge rows, a chiseled keystone mid-bay in the walk" },
+  { glob = "out/path_proposal_06_corbel_cornice.png", caption = "Proposal 6, Corbel cornice: the edge row on a course of upside-down stone-brick stairs where the ground falls, a full brick under each post" },
+  { glob = "out/path_proposal_07_staggered_lights.png", caption = "Proposal 7, Staggered lights: one lantern per 0-line alternating sides, block posts on the 5s, an all-andesite walk" },
+  { glob = "out/path_proposal_08_buttress_posts.png", caption = "Proposal 8, Buttress posts: deepslate-brick post bases on cobblestone pads, cobble footing steps on the low side" },
+  { glob = "out/path_proposal_09_mossy_lane.png", caption = "Proposal 9, Mossy lane: mossy stone-brick edge rows and a heavily weathered walk" },
+  { glob = "out/path_proposal_10_chevron_walk.png", caption = "Proposal 10, Chevron walk (Derek's pick, built more random as the finished stage): andesite and stone-brick chevrons, chiseled inlays in the edge rows on the 5s" },
+]
+exports = [
+  "out/path_3d/path_finished.litematic",
+  "out/path_3d/path_finished_viewer.html",
+  "out/path_3d/path_finished_placement.txt",
+]
+hero = "path_finished_iso.png"
+readme = "path/README.md"

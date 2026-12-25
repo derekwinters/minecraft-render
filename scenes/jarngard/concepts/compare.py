@@ -4,7 +4,7 @@ Each concept's world is re-rendered here at one fixed scale from the
 shared camera, so the six tiles compare 1:1; Pillow lays them out with a
 title per tile. Run:
 
-    python -m blockrender scenes/greymantle/compare.py
+    python -m blockrender scenes/jarngard/concepts/compare.py
 
 Writes out/modular_castle_compare.png.
 """
@@ -17,6 +17,7 @@ from blockrender import render, iso
 from blockrender.render import BG, INK, font
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+GREY = os.path.normpath(os.path.join(HERE, '..', '..', 'greymantle'))   # the greymantle style
 
 CONCEPTS = [
     ('concept1_hilltop_keep', '1. Hilltop keep first'),
@@ -39,7 +40,10 @@ def main():
     tiles = []
     os.makedirs('out/_tiles', exist_ok=True)
     for scene, title in CONCEPTS:
-        world = runpy.run_path(os.path.join(HERE, f'{scene}.py'), run_name='tile')['world']
+        path = os.path.join(HERE, f'{scene}.py')
+        if not os.path.isfile(path):          # concept 6 stays in greymantle: its tower-house studies use it
+            path = os.path.join(GREY, f'{scene}.py')
+        world = runpy.run_path(path, run_name='tile')['world']
         tmp = f'out/_tiles/{scene}.png'
         render(world, iso('front-left'), tmp, scale=TILE_SCALE)
         im = Image.open(tmp).convert('RGB')

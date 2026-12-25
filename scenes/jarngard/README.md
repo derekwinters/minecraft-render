@@ -1,0 +1,139 @@
+# Jarngard
+
+Jarngard is the walled-ward city built in the [Greymantle](../greymantle/README.md) style:
+a castle town of **16 x 16 plot** wards, each inside a 4-thick greymantle curtain with
+corner and seam towers. Every building in it is a greymantle module (gatehouse, curtain,
+stable, stonemason, lava house, tall tower house, logging hut, mini gate and the rest; their
+kits, building specs and pages stay with the style in `scenes/greymantle/`). This folder
+holds what belongs to Jarngard itself: the layout of its wards, the scenes that draw them
+and the proposals for growing it.
+
+- `ward1_scene.py`: ward 1 as a whole (from outside the gate, from the back, top view).
+- `ward_plan_top.py`: ward 1's flat plot map; `ward_gate_front.py`: its front row.
+- `wards_site_plan.py`: the wards 1 to 4 site plan (proposal).
+- `ward2/`: the logging ward 2 (proposal).
+- `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
+- `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it) and
+  the v10 ward on a hill (`vision_hill.py`, `hill_notes.md`); not rendered for the site.
+
+Ward 1's ward file stays with the style's data, `scenes/greymantle/wards/v10_ward.json`:
+the greymantle module scenes place their buildings on its plots, and a style never reads
+from a city. The scenes here put `scenes/greymantle/` on `sys.path` to use its kits
+(`castlekit`, `food_farm.py`, `ward_scene.py`'s helpers).
+
+## Ward 1
+
+The first ward is a **4 x 4 grid of plots (64 x 64)** inside a 4-thick curtain that stands
+centred on the plot seams, with an 8 x 8 corner tower at each corner, a seam tower in the
+middle of the left, right and back sides and a twin-tower gatehouse on the gate plot (the
+curtain design is the greymantle stone wall rail one; see the Greymantle curtain module).
+Every plot has a 2-block border, so two neighbouring plots leave a 4-wide gravel lane between
+them and every building stands on its plot's 12 x 12 usable area (or on whole plots).
+
+The layout is settled (`scenes/greymantle/wards/v10_ward.json`, Dec 2026). Plot (i, j) counts
+from the front-left: i runs west to east, j from the gate (north) to the back.
+Plot (i, j) is chunk (165 + i, -14 + j).
+
+| | West (i 0) | i 1 | i 2 | East (i 3) |
+|---|---|---|---|---|
+| **Back (j 3)** | Animal pens | Food farm | Food farm | Food farm |
+| **j 2** | Animal pens | Kitchen house | Tall tower house | Farmhouse cottage |
+| **j 1** | Animal pens | Enchanting bell tower | Free plot | Lava house |
+| **Front (j 0)** | Stable and paddock | Stable and paddock | Gate court + gatehouse + fountain | Stonemason |
+
+Rearranged in Dec 2026 (Derek: "let's get rid of the fountain or move it to the gate
+courtyard. Move the lava house down, and put the farmhouse where the lava house was"):
+
+- The fountain plot is gone; the fountain is a 4 x 4 basin in the gate court, east of the
+  main route (the old plot's 6 x 6 basin, benches and flower beds do not fit beside it).
+- The lava house moved from (3, 2) to (3, 1), chunk 168, -13 (paste corner X 2688, Y 92, Z -208).
+- The farmhouse cottage, until then a standalone plot module, is on (3, 2), chunk 168, -12, in
+  the white pale-oak finish (the spruce finish is one key in the ward file). Its storage cellar
+  runs under the whole plot, so on the east side it reaches under the inner half of the curtain.
+  Paste corner X 2688, Y 84, Z -192 (the cellar's floor slab is the lowest row).
+
+Rearranged again in Dec 2026 (Derek: "I moved the stonemason building to the corner by the
+lava house I think we said that would be an armory. I needed stonemason next and that was the
+best spot."):
+
+- The stonemason moved from (2, 1) to the front-east corner plot (3, 0), chunk 168, -14, in
+  front of the lava house (paste corner X 2688, Y 84, Z -224; the vault floor is the lowest row).
+  Its design, orientation and vault are unchanged here: Derek also changed the vault layout
+  in-game, and that waits for his details. Set as drawn, its door faces north, onto the inner
+  face of the front curtain; see the open points below.
+- The armory no longer has the corner plot and is not placed in ward 1 for now. Its spec,
+  renders and 3D files stay; they show it on its last proposed spot, (3, 0), for reference
+  (`DESIGN_SPOT` in `armory_export.py`).
+- (2, 1), chunk 167, -13, the stonemason's old plot, is a free plot (`open_cr1` in the ward
+  file); the armory could go there later by swapping that one entry.
+
+Open points from the move (not changed until Derek decides): the workshop's double door
+(X 2695..2696, Y 93..94, Z -222) opens straight onto the front curtain's inner face (Z -223), with
+no lane in between; the workshop's north-east corner (X 2700..2701, Z -222..-221, Y 92..100)
+stands inside the NE corner tower's footprint and covers the tower's ground door (X 2700,
+Y 93..94, Z -221); and the golem vault (Y 84..91) runs under the whole plot, so under the inner
+half of the front and east curtains and under the corner tower's footprint
+(X 2700..2703, Z -224..-221).
+
+
+The views draw the ward the right way round: looking south from outside the gate, east is
+on the left, as in game (see `castlekit/handed.py`).
+
+
+## Wards 1 to 4 site plan (proposal)
+
+(Dec 2026) `wards_site_plan.py` draws the
+whole compound from above (`out/wards_site_plan.png`, plus a low-detail iso) on ward 1's
+plot grid: ward 2 for logging (3 x 4 plots, west, behind ward 1's west curtain: one tree
+grove per plot and the logging hut in the centre), ward 3 (7 x 2 plots behind wards 2 and
+1: the ward keep, apothecary, watch tower and free plots) and ward 4 for farms
+(2 x 6 plots east of wards 1 and 3: the animal pens and food farm moved out of ward 1, an
+expansion pen, the apiary, the windmill and a second field). Ward 1 is drawn with the uses
+it would get once ward 4 exists (Nether portal hall in the back-west corner plot 165,-11, the tavern on the plot planned for the
+small bank, which is no longer placed (Derek: "The bank will be replaced with the tavern"),
+armory, barracks, two freed plots), outlined in yellow; the ward file is not changed. Gates between wards carry
+a lane through the wall (west, east and back seam towers, and a wall gate on seam X 2624). The top view is
+made to read on a phone: no leader lines, just each plot's chunk id drawn on it (chunk x
+over chunk z), ward names and gate codes (MG, G1 to G4) on the plan, and a legend below
+it that lists every building by chunk id, ward by ward, front row first and each row west
+to east.
+A second version, core and offshoots (`out/wards_site_plan_stagger.png`; Derek: "make each
+expansion a little offset or uniquely shaped or placed", then "Make Ward 3 a 4x4 Ward like 1.
+Basically Ward 2 and 4 are offshoots"): ward 3 is a 4 x 4 core ward directly behind ward 1
+(165..168, -10..-7, with a seam tower mid back wall as ward 1 has; its keep on
+166..167, -10..-9, so G2 is a plain wall gate at the 165 | 166 seam), ward 2 (logging) is set
+back two chunks on the west (162..164, -12..-9) and ward 4 (farms) skips row -14 on the east
+(169..170, -13..-11 plus 169..171, -10..-9), with open grass outside the walls elsewhere.
+In that version the 3 x 2 block 169..171, -10..-9 is one farm field in place of the food
+farm module (Derek: "use the whole farm plot ... at once. I have a different layout I'm
+gonna try for the crops"). Both
+plans come from one table per variant (`VARIANTS` in the scene); walls and new towers are
+derived from each variant's ward chunk sets.
+
+
+## Ward 2: the logging ward (proposal)
+
+`ward2/` (Dec 2026, a proposal) plans a 3 x 4 plot logging ward **west of ward 1**,
+sharing ward 1's west curtain, the animal farm wall (USER). It has a grove for each tree
+species: oak, birch, cherry, acacia, poplar (new in Minecraft 26.3), mangrove, dark oak,
+pale oak, giant spruce and giant jungle. The logging hut module stands on the centre plot,
+turned so that its door faces the gate lane, and one plot is **kept empty for a future
+species** (USER). The paths between the plots are 2 wide and all dirt path, and every plot has one
+fence with the middle 4 of each side left open (USER). The light sits on the fence posts
+(no scattered posts, USER), with a few shroomlights set flush into the grove floors, so
+every sapling gets light 9 or more and the ground of every plot stays at block light 6 or
+more: no mob spawns there (checked by `ward2/test_ward2.py`).
+Mini gate **form B** (USER) goes through ward 1's west curtain at its first seam (passage
+world Z -210..-207) and carries ward 1's lane between the stable and the animal pens into
+ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
+`ward2/README.md`.
+
+## How it is built
+
+- `ward1_scene.py` builds the whole ward from the ward file through greymantle's layered
+  tooling (`castlekit/`), with food_farm.py's farm on its three plots; the greymantle module
+  pages show each building on its plot (`scenes/greymantle/ward_scene.py`).
+- `ward_plan_top.py` and `wards_site_plan.py` read the ward the way `ward_map.py` does.
+- Background and history of the layout: `scenes/greymantle/catalog.md` (grid, storey
+  standard, materials and earlier layouts) and `scenes/greymantle/vision_notes.md` (the v8 to
+  v10 ward designs in `vision.py`, still the reference builder for several modules).

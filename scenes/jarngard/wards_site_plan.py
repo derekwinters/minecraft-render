@@ -1,4 +1,4 @@
-"""Greymantle wards 1 to 4: a site plan PROPOSAL (flat top-down, plus a low-detail iso).
+"""Jarngard wards 1 to 4 (greymantle style): a site plan PROPOSAL (flat top-down, plus a low-detail iso).
 
 Ward 1 is the settled ward (wards/v10_ward.json, read through ward_map.py); wards 2, 3
 and 4 are planned around it on the same 16 x 16 plot grid. This is a plan only: the ward
@@ -57,6 +57,8 @@ from blockrender import World, render, ortho, iso, L, Style
 from blockrender.render import font, INK
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+GREY = os.path.join(os.path.dirname(HERE), 'greymantle')   # the greymantle style: kits and data
+sys.path.insert(0, GREY)
 sys.path.insert(0, HERE)
 import ward_map as WM  # noqa: E402
 import ward_plan_top as WPT  # noqa: E402
@@ -180,7 +182,7 @@ VARIANTS = {
     # the clean-rectangle plan (ESTIMATE: this plan; uses USER proposal)
     'rect': dict(
         out='out/wards_site_plan.png',
-        title='Greymantle wards 1 to 4: site plan (proposal)',
+        title='Jarngard wards 1 to 4: site plan (proposal)',
         wards=[
             WARD1,
             dict(ward=2, x0=2592, z0=-224, cols=3, rows=4, uses=W2_USES,          # west of ward 1
@@ -211,7 +213,7 @@ VARIANTS = {
     # corner / junction towers come from the ward chunk sets (ward_walls / ward_towers).
     'stagger': dict(
         out='out/wards_site_plan_stagger.png',
-        title='Greymantle wards 1 to 4: core and offshoots (proposal)',
+        title='Jarngard wards 1 to 4: core and offshoots (proposal)',
         wards=[
             WARD1,
             # core ward, 4 x 4 like ward 1, directly behind it: chunks 165..168, -10..-7
@@ -512,7 +514,7 @@ def main():
         return (X_HI - X + 0.5, y, Z - Z_LO + 0.5)
     labs = [L(t, pt(*p), side=s) for t, p, s in iso_labels(towers)]
     render(wi, iso('front-right'), 'out/wards_site_plan_iso.png',
-           title='Greymantle wards 1 to 4 (proposal): pads and walls from outside the gate',
+           title='Jarngard wards 1 to 4 (proposal): pads and walls from outside the gate',
            note='Low detail: plot pads coloured as in the site plan, walls and towers as blocks. '
                 'Seen from the north-west, outside ward 1\'s gate.',
            labels=labs, style=Style(glow=0.2), scale=ISO_SCALE)

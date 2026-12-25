@@ -75,6 +75,9 @@ class TestWithRenders(RenderedFixture):
 
     def test_page_set(self):                                          # S1, S3
         self.assertEqual(sorted(self.f), [
+            'cities/SUMMARY.md',
+            'cities/fixture-town/index.md',
+            'cities/index.md',
             'styles/SUMMARY.md',
             'styles/fixture-tiny/index.md',
             'styles/fixture-tiny/stone-hut/index.md',
@@ -90,8 +93,34 @@ class TestWithRenders(RenderedFixture):
             '    * [Wood hut](fixture-tiny/wood-hut/index.md)',
         ]) + '\n')
 
+    def test_cities(self):                                            # S13
+        self.assertEqual(self.f['cities/SUMMARY.md'], '\n'.join([
+            '* [Cities](index.md)',
+            '* [Fixture: tiny town](fixture-town/index.md)',
+        ]) + '\n')
+        idx = self.f['cities/index.md']
+        self.assertTrue(idx.startswith('# Cities\n'))
+        self.assertIn('<a class="mr-card" href="fixture-town/">', idx)
+        self.assertIn('src="fixture-town/street/fixture_town_iso.png"', idx)
+        self.assertIn('built in Fixture: tiny yard', idx)
+        city = self.f['cities/fixture-town/index.md']
+        self.assertTrue(city.startswith('# Fixture: tiny town\n'))
+        self.assertIn('A city built in the [Fixture: tiny yard]'
+                      '(../../styles/fixture-tiny/index.md) style.', city)
+        self.assertIn('Prose for the city overview page', city)
+        self.assertIn('## Layouts', city)
+        self.assertNotIn('Whole-style render', city)
+        self.assertIn('<img src="street/fixture_town_iso.png"', city)
+        style = self.f['styles/fixture-tiny/index.md']
+        self.assertIn('Built in this style: [Fixture: tiny town]'
+                      '(../../cities/fixture-town/index.md)', style)
+        self.assertNotIn('fixture-town', self.f['styles/SUMMARY.md'])   # not a style
+        self.assertNotIn('Fixture: tiny town</span>', self.f['styles/index.md'])
+        self.assertIn('<span class="mr-chip">1 city</span>', self.f['styles/index.md'])
+
     def test_copies_are_the_used_files(self):                         # S3
         self.assertEqual(sorted(self.pages.copies), [
+            'cities/fixture-town/street/fixture_town_iso.png',
             'styles/fixture-tiny/stone-hut/fixture_stone_hut_iso.png',
             'styles/fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png',
             'styles/fixture-tiny/wood-hut/spruce/fixture_wood_hut_spruce_iso.png',
@@ -305,7 +334,7 @@ class TestWithoutRenders(unittest.TestCase):                          # S2
         self.pages = S.generate(FIXTURE_ROOT, os.path.join(self.tmp.name, 'none'))
 
     def test_pages_still_generated(self):
-        self.assertEqual(len(self.pages.files), 5)
+        self.assertEqual(len(self.pages.files), 8)
         self.assertEqual(self.pages.copies, {})
 
     def test_placeholders(self):
@@ -324,6 +353,8 @@ class TestWithoutRenders(unittest.TestCase):                          # S2
         f = S.generate(empty, os.path.join(self.tmp.name, 'none')).files
         self.assertIn('No styles yet', f['styles/index.md'])
         self.assertEqual(f['styles/SUMMARY.md'], '* [Styles](index.md)\n')
+        self.assertIn('No cities yet', f['cities/index.md'])
+        self.assertEqual(f['cities/SUMMARY.md'], '* [Cities](index.md)\n')
 
     def test_style_without_whole_style_render(self):
         """A style with modules only: no whole-style render section on its page."""
@@ -484,6 +515,14 @@ class TestMkdocsBuild(RenderedFixture):
         html = read(os.path.join(b, 'fixture-tiny', 'index.html'))
         self.assertIn('href="wood-hut/"', html)                       # nav + card
         self.assertIn('Stone hut', html)
+        self.assertIn('href="../../cities/fixture-town/"', html)      # built in this style
+        c = os.path.join(site, 'cities')
+        for rel in ('index.html', 'fixture-town/index.html',
+                    'fixture-town/street/fixture_town_iso.png'):
+            self.assertTrue(os.path.isfile(os.path.join(c, rel)), rel)
+        self.assertFalse(os.path.exists(os.path.join(c, 'SUMMARY')))
+        city = read(os.path.join(c, 'fixture-town', 'index.html'))
+        self.assertIn('href="../../styles/fixture-tiny/"', city)       # built in the style
         # S12: the tools pages are in every build, so their redirects are too;
         # the fixture has no greymantle pages, so those redirects are skipped
         stub = read(os.path.join(site, 'tools', 'blueprint-manifest', 'index.html'))

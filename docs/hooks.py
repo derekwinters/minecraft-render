@@ -1,8 +1,9 @@
 """MkDocs hooks (mkdocs.yml `hooks:`).
 
-- The generated styles/SUMMARY.md is only the literate-nav navigation source;
-  exclude_docs cannot reach it because mkdocs-gen-files adds it after
-  exclusion, so mark it excluded here (it is still read for the nav).
+- The generated styles/SUMMARY.md and cities/SUMMARY.md are only the
+  literate-nav navigation sources; exclude_docs cannot reach them because
+  mkdocs-gen-files adds them after exclusion, so mark them excluded here
+  (they are still read for the nav).
 - After the build, write a redirect stub at every old page address in
   blockrender.tools.site.REDIRECTS (docs/tools/site-pages.md, S12). An old
   address that is a real page again fails the build, and so does a redirect
@@ -23,7 +24,7 @@ if REPO not in sys.path:
 
 from blockrender.tools import site  # noqa: E402
 
-NAV_FILES = ('styles/SUMMARY.md',)
+NAV_FILES = ('styles/SUMMARY.md', 'cities/SUMMARY.md')
 log = logging.getLogger('mkdocs.hooks.redirects')
 
 

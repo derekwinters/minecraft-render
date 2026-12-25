@@ -53,8 +53,9 @@ class TempRoot:
 class TestFixture(unittest.TestCase):
     def test_discover_fixture(self):
         bps = B.discover(FIXTURE_ROOT)
-        self.assertEqual([b.slug for b in bps], ['fixture-tiny'])
+        self.assertEqual([b.slug for b in bps], ['fixture-tiny', 'fixture-town'])
         b = bps[0]
+        self.assertEqual((b.kind, b.style, b.is_city), ('style', None, False))
         self.assertEqual(b.title, 'Fixture: tiny yard')
         self.assertEqual(b.order, 900)
         self.assertEqual(b.path, 'scenes/fixture-tiny/style.toml')
@@ -374,6 +375,80 @@ class TestValidation(unittest.TestCase):
                          'render[0].outputs'} <= set(probs), probs)
 
 
+class TestCities(unittest.TestCase):
+    """kind = "city" and style = "<slug>": a city built in a style."""
+
+    STYLE = MINIMAL
+
+    def setUp(self):
+        self.t = TempRoot()
+
+    def tearDown(self):
+        self.t.close()
+
+    def city(self, extra='kind = "city"\nstyle = "demo"\n'):
+        return extra + MINIMAL.replace('"Demo"', '"Town"')
+
+    def test_fixture_city(self):
+        town = B.discover(FIXTURE_ROOT)[1]
+        self.assertEqual((town.slug, town.kind, town.style, town.is_city),
+                         ('fixture-town', 'city', 'fixture-tiny', True))
+        self.assertEqual([g.id for g in town.renders], ['street'])
+        self.assertEqual(town.modules, [])
+
+    def test_city_and_helpers(self):
+        self.t.add('demo', self.STYLE)
+        self.t.add('town', self.city())
+        bps = B.discover(self.t.root)
+        self.assertEqual([b.slug for b in B.styles_only(bps)], ['demo'])
+        self.assertEqual([b.slug for b in B.cities(bps)], ['town'])
+        self.assertEqual([b.slug for b in B.cities(bps, 'demo')], ['town'])
+        self.assertEqual(B.cities(bps, 'other'), [])
+
+    def test_style_default_kind(self):
+        b = B.load(self.t.add('demo', self.STYLE), self.t.root)
+        self.assertEqual((b.kind, b.style), ('style', None))
+
+    def test_city_needs_style(self):
+        p = self.t.add('town', self.city('kind = "city"\n'))
+        with self.assertRaises(B.ManifestError) as cm:
+            B.load(p, self.t.root)
+        self.assertIn('scenes/town/style.toml: style: is required', str(cm.exception))
+
+    def test_unknown_kind(self):
+        p = self.t.add('town', self.city('kind = "village"\n'))
+        with self.assertRaises(B.ManifestError) as cm:
+            B.load(p, self.t.root)
+        self.assertIn("kind: 'village' must be one of style, city", str(cm.exception))
+
+    def test_style_key_only_on_cities(self):
+        p = self.t.add('demo', 'style = "x"\n' + self.STYLE)
+        with self.assertRaises(B.ManifestError) as cm:
+            B.load(p, self.t.root)
+        self.assertIn('style: only a city names the style', str(cm.exception))
+
+    def test_style_must_exist(self):
+        self.t.add('town', self.city())
+        with self.assertRaises(B.ManifestError) as cm:
+            B.discover(self.t.root)
+        self.assertIn("scenes/town/style.toml: style: names no style 'demo'", str(cm.exception))
+
+    def test_style_must_not_be_a_city(self):
+        self.t.add('demo', self.STYLE)
+        self.t.add('town', self.city())
+        self.t.add('suburb', self.city('kind = "city"\nstyle = "town"\n'))
+        with self.assertRaises(B.ManifestError) as cm:
+            B.discover(self.t.root)
+        self.assertIn("scenes/suburb/style.toml: style: 'town' is a city", str(cm.exception))
+
+    def test_city_slug_shares_the_namespace(self):
+        self.t.add('demo', self.STYLE)
+        self.t.add('town', 'slug = "demo"\n' + self.city())
+        with self.assertRaises(B.ManifestError) as cm:
+            B.discover(self.t.root)
+        self.assertIn("duplicate slug 'demo'", str(cm.exception))
+
+
 class TestCLI(unittest.TestCase):
     def run_cli(self, *argv):
         out, err = io.StringIO(), io.StringIO()
@@ -384,19 +459,21 @@ class TestCLI(unittest.TestCase):
     def test_check_ok(self):
         code, out, _ = self.run_cli('--root', FIXTURE_ROOT, 'check')
         self.assertEqual(code, 0)
-        self.assertIn('ok: 1 style(s), 3 render(s) and module(s)', out)
+        self.assertIn('ok: 1 style(s), 1 city(ies), 4 render(s) and module(s)', out)
 
     def test_list(self):
         code, out, _ = self.run_cli('--root', FIXTURE_ROOT, 'list')
         self.assertEqual(code, 0)
         self.assertIn('fixture-tiny', out)
         self.assertIn('wood-hut', out)
+        self.assertIn('Fixture: tiny town  city built in fixture-tiny', out)
 
     def test_list_json(self):
         code, out, _ = self.run_cli('--root', FIXTURE_ROOT, 'list', '--json')
         self.assertEqual(code, 0)
         data = json.loads(out)
         self.assertEqual(data[0]['modules'][1]['variants'][0]['id'], 'spruce')
+        self.assertEqual((data[1]['kind'], data[1]['style']), ('city', 'fixture-tiny'))
 
     def test_check_fails_with_file_and_field(self):
         t = TempRoot()
