@@ -2372,6 +2372,40 @@ class RefinementAfterStep44(unittest.TestCase):
         self.assertTrue(b.chimney.inside and b.chimney.back and b.chimney.right)
 
 
+class Step45OpenWindows(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step45_open_windows.mason'))
+
+    def test_every_window_an_empty_hole(self):
+        win, w = self.b.windows, self.b.world
+        self.assertEqual(win.block, 'open')
+        self.assertTrue(win.cells)
+        self.assertEqual(len(win.holes), 2 * len(win.cells))           # 2 tall
+        for cell in win.holes:
+            self.assertNotIn(cell, w)
+        self.assertFalse([p for p, blk in w.items() if 'glass' in blk.name])
+
+    def test_spellings(self):
+        for say in ('open', 'no glass', 'air'):
+            b = compile_text(f'box: 7 wide, 5 deep, 4 tall\nwindows: 2 per wall, {say}\n')
+            self.assertEqual(b.windows.block, 'open', say)
+
+    def test_trim_still_frames_the_hole(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nwindows: 2 per wall, open\ntrim: deepslate bricks\n')
+        x, y, z = b.windows.cells[0]
+        self.assertEqual(b.world.get(x, y - 1, z).name, 'deepslate_bricks')   # sill
+        self.assertEqual(b.world.get(x, y + 1, z).name, 'deepslate_bricks')   # lintel
+        self.assertNotIn((x, y, z), b.world)
+
+    def test_a_gable_window_stays_open_under_the_roof(self):
+        b = compile_text('box: 8 wide, 6 deep, 4 tall, 2 tall upstairs\nstoreys: 2\nroof: gable, oak\n'
+                         'windows: 2 per wall, 1 on each side upstairs, 2 tall, open\ndormers: 2 at the front\n')
+        up = [c for c in b.windows.holes if c[1] > b.box.storey_base(1)]
+        self.assertTrue(up)
+        for cell in b.windows.holes + b.dormers.cells:
+            self.assertNotIn(cell, b.world)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

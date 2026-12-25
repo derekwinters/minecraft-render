@@ -30,6 +30,7 @@ from .doors import door_block
 from .reading import _block, _err, _flag, _hint, _phrases, _stair_block
 from .roof import STEEP, roof_block
 from .walls import WEATHERED, read_floor, read_walls
+from .windows import window_block
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -43,7 +44,7 @@ LOOKS = {                 # the words a theme can set, in the order of the word 
     'door': door_block,
     'patio': _block,
     'balcony': _block,
-    'windows': _block,
+    'windows': window_block,
     'trim': _block,
     'roof': roof_block,
     'chimney': _block,

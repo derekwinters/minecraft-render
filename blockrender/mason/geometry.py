@@ -4,7 +4,7 @@
   (the box, the wing and a tower are all built storey by storey);
 - where a door goes in the middle of a wall, and the blocks of a pair;
 - a wall's run of blocks between its corners, and windows spread evenly
-  along it (the windows and a tower's windows);
+  along it (the windows and a tower's windows), glazed or open;
 - a lean-to: rows of stairs and slabs climbing one block for every two
   (the roof over a patio, a shed roof on the wing);
 - posts at the front corners and the fence of a wood (a patio's roof and
@@ -12,6 +12,8 @@
 """
 from ..palette import PALETTE
 from .reading import OUT
+
+OPEN = 'open'             # a window's block when it is an open hole: no glass
 
 
 def _storey(w, box, i):
@@ -87,8 +89,14 @@ def _spread(w, windows, s, wall, cells, axis, y, blocked):
             continue                                    # (a pair split by a door)
         for x, z in pane:
             for yy in rows:
-                w.put(x, yy, z, windows.block, axis=axis)
+                _glaze(w, x, yy, z, windows.block, axis)
+                windows.holes += [(x, yy, z)] if windows.block == OPEN else []
             windows.cells.append((x, y, z))
+
+
+def _glaze(w, x, y, z, block, axis):
+    """One block of a window: its pane, or for an open window, nothing."""
+    w.remove(x, y, z) if block == OPEN else w.put(x, y, z, block, axis=axis)
 
 
 def _lean_to(w, rows, high, stairs, facing):

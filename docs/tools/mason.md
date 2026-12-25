@@ -73,7 +73,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:`, `porch:` and `veranda:` are `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
-| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
+| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). `open` in place of the block leaves each window an empty hole, no glass (`windows: 3 per wall, 2 tall, open`; `no glass` and `air` are the same); trim still frames it. A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
@@ -320,6 +320,11 @@ never windows, and in a front wall neither are the door and the block
 either side of it. A wall with room for fewer gets as many as fit (a
 wall with no room gets none). A window that would open onto a stair just
 inside any of its rows is left as wall.
+
+An open window (`open`) is placed and sized just as a glazed one, and
+takes the same lintel and sill; its blocks are simply left empty, after
+everything else is built, so a gable filled up under the roof or a
+dormer's window stays a hole too.
 
 A pair (`2 wide`) is placed by the same rule: the two blocks nearest the
 middle of its stretch (on a tie, the right or back one, as for a single
@@ -635,7 +640,10 @@ chimney: deepslate bricks
   'stone'`. A theme line says one block (the walls and floor lines may
   add `at the foot` and `upstairs`): `roof: gable, deepslate tiles` in a
   theme says the style goes in the house's own roof line. The walls and
-  roof lines may add their mark (`weathered`, `steep`). The words a
+  roof lines may add their mark (`weathered`, `steep`). A theme's
+  windows may be `open` (`windows: open`): that is the windows' block,
+  so a house's own `windows: 2 per wall, glass panes` glazes them, and
+  `open` in the house's line opens a theme's glass. The words a
   theme can set: `stairs`, `raised` (its block, `raised: on
   cobblestone`), `walls`, `corners`, `floor`, `door` (and the balcony's
   door), `patio`, `balcony` (its fence is the block's wood), `windows`,
@@ -2273,3 +2281,26 @@ Every line still says one fact in the words of its step.
 `tests/test_mason_cottage.py` checks the stack against `D1_CHIMNEY`, the
 porch against `D1_PORCH_EAVE`, the posts and the railing, and the
 turning stairs. Blocks that changed on purpose: only the cottage's.
+
+### Step 45: open windows
+
+Added a block in the windows line's block's place, with no new word:
+`windows: 2 per wall, open, 2 wide, 2 tall` on the step 35 house. Every
+pair of windows is an empty hole two blocks wide and two high, in the
+same places the glass panes were; nothing else changes.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `open` | yes | What a reader sees, and what the palespire style calls them ("open windows"). |
+| `no glass`, `air` | same as `open` | Other ways a reader says it; `air` is the game's name for nothing. |
+| `open windows` as a mark, with `not open` | no | Open is what the window is made of, not how it looks: with a mark, `windows: open, glass panes` would say two things for one block. |
+| `windows: 2 per wall, holes` | no | Reads as the wall's damage, not a window. |
+
+| Choice | Why |
+|---|---|
+| in the block's place | Precedence needs no new rule: the file's block beats the theme's, so a theme's `open` is glazed by a file's `glass panes`, and a file's `open` opens a theme's glass. |
+| a theme may say `windows: open` | A theme line says the block of its part; the palespire theme's windows are open holes. |
+| trim the same as on glass | A lintel and sill frame the hole, as on the castle's openings. |
+| the holes emptied last | A gable is filled up under the roof after the windows go in; emptying them last keeps a half storey's gable windows open. |
+
+Every earlier file still compiles to exactly the same blocks.

@@ -573,6 +573,17 @@ outputs = [
   { glob = "out/mason_step44_inside_chimney_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step45-open-windows"
+title = "Mason step 45: open windows"
+scene = [{ path = "mason/mason_steps.py", args = ["step45_open_windows"] }]
+outputs = [
+  { glob = "out/mason_step45_open_windows_iso.png", caption = "Isometric view: each pair of windows an empty hole, no glass" },
+  { glob = "out/mason_step45_open_windows_front.png", caption = "Front elevation with rulers: through the holes, the back wall and its own holes" },
+  { glob = "out/mason_step45_open_windows_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step45_open_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

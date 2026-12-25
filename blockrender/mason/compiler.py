@@ -42,7 +42,7 @@ from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower
 from .trim import build_trim
 from .walls import dress_box, weather_walls
-from .windows import Windows, build_windows
+from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
 from .words import parse
 
@@ -176,6 +176,8 @@ def compile_text(text, src='<text>', folder=None):
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
                             'make the box deeper')
         build_chimney(w, box, ch, roof)
+    if windows:                                         # nothing built into an open window
+        open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge
         weather_walls(w, box, wing)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,

@@ -364,5 +364,20 @@ class RefinementAfterTheme4(unittest.TestCase):
         self.assertIn("a theme line says one block, like 'door: dark oak'", str(cm.exception))
 
 
+class OpenWindowsInATheme(unittest.TestCase):
+    """Step 45: 'open' stands in a window's block, so the file wins over the theme."""
+    def test_a_theme_gives_open_windows(self):
+        b = compile_with('windows: open\n', 'theme: mine\n' + BOX + 'windows: 2 per wall\n')
+        self.assertEqual(b.windows.block, 'open')
+        self.assertEqual(b.themed['windows'], 'open')
+        self.assertFalse([p for p, blk in b.world.items() if 'glass' in blk.name])
+
+    def test_the_file_wins_both_ways(self):
+        b = compile_with('windows: open\n', 'theme: mine\n' + BOX + 'windows: 2 per wall, glass panes\n')
+        self.assertEqual(b.windows.block, 'glass_pane')
+        b = compile_with('windows: glass panes\n', 'theme: mine\n' + BOX + 'windows: 2 per wall, open\n')
+        self.assertEqual(b.windows.block, 'open')
+
+
 if __name__ == '__main__':
     unittest.main()

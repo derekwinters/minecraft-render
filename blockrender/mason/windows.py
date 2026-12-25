@@ -3,7 +3,8 @@
 `windows: 2 per wall, glass panes` spreads 2 windows evenly along every
 outside wall of the box and its wing, on every storey, one above the
 other; a wall too short for that many gets as many as fit. `2 tall` and
-`2 wide` make each window taller or a pair of panes. A number or size
+`2 wide` make each window taller or a pair of panes; `open` in place of
+the block leaves each an empty hole, no glass. A number or size
 marked `upstairs` is for the storeys above the ground one. Windows start
 one block above the floor, keep a block of wall beside every corner, door
 and hearth, and never open onto a stair or hide behind a lower wing's roof.
@@ -13,8 +14,10 @@ import re
 from dataclasses import dataclass, field
 
 from ..world import World
-from .geometry import _spread, _walls
+from .geometry import OPEN, _spread, _walls
 from .reading import OUT, _block, _err, _number, _parts, _phrases
+
+OPEN_SAME_AS = ('open', 'no glass', 'air')    # an open hole: in place of the block
 from .roof import build_roof
 from .wing import build_wing_roof
 
@@ -24,12 +27,13 @@ class Windows:
     """The same number of windows in every wall, each one block wide or a
     pair; the storeys above the ground one may have a number or size of their own."""
     per_wall: int
-    block: str | None     # None until the theme gives it
+    block: str | None     # None until the theme gives it; OPEN: an empty hole
     tall: int = 1         # blocks high, up from one block above the floor
     upstairs: dict = field(default_factory=dict)   # {'per_wall': 1, 'tall': 1}: above the ground storey
     wide: int = 1         # 2: a pair side by side
     cells: list = field(default_factory=list)   # (x, y, z) of each window's lowest blocks, set when built
     walls: dict = field(default_factory=dict)   # {'front': 2, ...}: a wall's own number, over per_wall
+    holes: list = field(default_factory=list)   # (x, y, z) of every block of an open window, set when built
 
     def of(self, storey, what):
         """Storey `storey`'s 'per_wall', 'tall' or 'wide'."""
@@ -94,8 +98,14 @@ def read_windows(src, n, value):
     if not per_wall and not ground.get('walls'):
         _err(src, n, "how many on the ground storey? Write it like 'windows: 2 per wall, 1 per wall upstairs'"
              if upstairs else "how many? Write it like 'windows: 2 per wall'")
-    return Windows(per_wall, _block(src, n, block), ground.get('tall', 1), upstairs,
+    return Windows(per_wall, window_block(src, n, block), ground.get('tall', 1), upstairs,
                    ground.get('wide', 1), walls=ground.get('walls', {}))
+
+
+def window_block(src, n, words):
+    """A window's block in plain words ('glass panes'), or 'open' (no
+    glass, an empty hole) -> its palette name or OPEN; nothing: None."""
+    return OPEN if words in OPEN_SAME_AS else _block(src, n, words)
 
 
 # ------------------------------------------------------------------ building
@@ -171,3 +181,10 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=()):
             _spread(w, windows, s, name, cells, axis, box.storey_base(s) + 1, lambda pane, rows:
                     on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in rows for dx, dz in OUT.values()}
                     or {(x, yy, z) for x, z in pane for yy in rows} & set(hidden))
+
+
+def open_holes(w, windows):
+    """Take out anything built into an open window after it (a gable
+    filled up under the roof): it stays an empty hole."""
+    for cell in windows.holes:
+        w.remove(*cell)
