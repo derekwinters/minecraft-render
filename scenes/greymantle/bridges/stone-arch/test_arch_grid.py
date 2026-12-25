@@ -20,7 +20,8 @@ The wall body (body='wall'): WallBody (7-wide, the default), WallBody5 (the
 5-wide option, opening=5), WallBodyNarrow (5 across parapet to parapet,
 parapet_out=0), WallBodyPinned (7-wide, 5-wide, 5-across and plain grid digests),
 WallBodyFlush (5 wide throughout, parapet_out='flush'), WallBodyEndPier (2x2
-bank-end posts, end_post='2x2') and WallBody20 (20-block bays, bay=20).
+bank-end posts, end_post='2x2'), WallBody20 (20-block bays, bay=20) and
+WallBody20Derek (20-block bays with Derek's arch, arch20='derek').
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py
 """
@@ -33,6 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import arch_kit as K                                 # noqa: E402
+from blockrender import World                        # noqa: E402
 
 # sha256 (first 16 hex) of the approved builds, taken before the grid option existed:
 # (arch, span, parapet, stepped, dry)
@@ -1175,6 +1177,140 @@ class WallBody20(unittest.TestCase):
         for n in ('deepslate_brick_stairs', 'polished_diorite_stairs', 'polished_andesite',
                   'cobblestone_stairs', 'chiseled_stone_bricks'):
             self.assertIn(n, names)
+
+
+# sha256 (first 16 hex) of the 20-block bay builds (four-centred arches, west end on 90), taken
+# before the arch20 option existed: (parapet_out, span, stepped)
+WALL_BODY_20 = {
+    ('flush', 'short', False): '593a2131fcfacc3d',
+    ('flush', 'short', True): '6f50db467bbf85ba',
+    ('flush', 'long', False): '4bb32592b9adecd2',
+    ('flush', 'long', True): '8355d94d1c711111',
+    (1, 'short', False): '1b50ee4996dfa7f0',
+    (1, 'short', True): '4b9b66e057e54f63',
+    (1, 'long', False): '6786f0d80f2ac557',
+    (1, 'long', True): '517f577f0b72db21',
+    (0, 'short', False): '64003f53c101c9af',
+    (0, 'short', True): 'de8a5b084dbe8c5e',
+    (0, 'long', False): 'e1124dbad857a49c',
+    (0, 'long', True): 'de39e0cb1dd700f0',
+}
+# Derek's arch (the study, arch_runs.py), columns 1..17: soffit underside (left, right) over
+# the springing line, as in the spec (arch_17_final.txt, study S = 63)
+DEREK_SPEC = [(0, 0.5), (3, 3.5), (4, 4.5), (4.5, 4.5), (4.5, 4.5), (5, 5), (5, 5),
+              (5.5, 5.5), (5.5, 5.5), (5.5, 5.5), (5, 5), (5, 5), (4.5, 4.5), (4.5, 4.5),
+              (4.5, 4), (3.5, 3), (0.5, 0)]
+
+
+def norm(b):
+    """A block as (name, props), the weathered stone-brick mix as one name."""
+    if b is None:
+        return None
+    return ('wall' if b.name in BRICKS else b.name, tuple(sorted(b.props.items())))
+
+
+class WallBody20Derek(unittest.TestCase):
+    """Derek's arch on the 20-block bays (Derek, on the study arch: "arch is good"):
+    build(..., body='wall', bay=20, arch20='derek'). Each 17-wide opening is the study's
+    column profile exactly (block for block over its springing line, the weathered mix as one),
+    mirrored, springing on the waterline with the keystone row where the Tudor keystone is
+    (under the deck face row); piers, buttresses, posts, deck and every block outside the
+    openings as the four-centred build; the four-centred build (the default) unchanged."""
+
+    def cases(self):
+        for parapet_out in ('flush', 1, 0):
+            for span, ops in WALL_SPANS_20.items():
+                for stepped in (False, True):
+                    for west in (90, 10, -30):
+                        yield parapet_out, span, ops, stepped, west
+
+    def test_tudor_digests_unchanged(self):
+        for (po, span, stepped), want in WALL_BODY_20.items():
+            with self.subTest(parapet_out=po, span=span, stepped=stepped):
+                kw = dict(grid=True, body='wall', bay=20, parapet_out=po, stepped=stepped)
+                w, info = K.build(WALL_SPANS_20[span], **kw)
+                self.assertEqual(digest(w), want)
+                self.assertEqual(info['arch_profile'], 'four-centred')
+                w2, _ = K.build(WALL_SPANS_20[span], arch20='four-centred', **kw)
+                self.assertEqual(digest(w2), want)
+
+    def test_profile_constant(self):
+        self.assertEqual(K.ARCH_20S, ('four-centred', 'derek'))
+        self.assertEqual(K.DEREK_WIDTH, 17)
+        got = [(a - 63, b - 63) for (a, b), _ in K.derek_soffits(63)]
+        self.assertEqual(got, DEREK_SPEC)
+        self.assertEqual(K.DEREK_KEYSTONE, 6)
+        import arch_runs as R                               # the study reads the same constant
+        self.assertIs(R.COLUMNS, K.DEREK_RUNS)
+        self.assertEqual([b for b, _ in R.soffits()], [(a + R.SPRING, b + R.SPRING) for a, b in DEREK_SPEC])
+
+    def test_bad_arch20(self):
+        for bad in ('tudor', None, 'Derek', 1):
+            with self.subTest(arch20=bad), self.assertRaises(ValueError):
+                K.build(WALL_SPANS_20['short'], grid=True, body='wall', bay=20, arch20=bad)
+        with self.assertRaises(ValueError):                 # needs the 20-block bay
+            K.build(K.short(body='wall'), grid=True, body='wall', arch20='derek')
+        with self.assertRaises(ValueError):                 # needs the wall body
+            K.build(K.short(), arch20='derek')
+
+    def test_derek(self):
+        import arch_runs as R
+        sw = World()
+        study = R.runs_piece(sw, 0)                         # the study arch, x0 = 0, S = R.SPRING
+        for parapet_out, span, ops, stepped, west in self.cases():
+            with self.subTest(parapet_out=parapet_out, span=span, stepped=stepped, west=west):
+                kw = dict(stepped=stepped, grid=True, west_x=west, body='wall', bay=20,
+                          parapet_out=parapet_out)
+                w, info = K.build(ops, arch20='derek', **kw)
+                wt, it = K.build(ops, **kw)
+                self.check(w, info, wt, it, sw, study)
+
+    def check(self, w, info, wt, it, sw, study):
+        ox, walk = info['ox'], info['walk']
+        bays = info['bays']
+        self.assertEqual(info['arch_profile'], 'derek')
+        self.assertEqual(len(bays), {1: 1, 3: 3}[len(info['openings'])])
+        self.assertEqual([b1 - b0 + 1 for b0, b1 in bays], [17] * len(bays))
+        # the layout, piers, buttresses and posts are the four-centred build's
+        for key in ('bays', 'piers', 'buttresses', 'grid_posts', 'xa', 'xb', 'walk', 'faces', 'ox'):
+            self.assertEqual(info[key], it[key], key)
+        for p0, p1 in info['piers']:
+            self.assertEqual((p0 + 1 + ox) % 20, 0)
+        self.assertTrue(all((x + ox) % 20 == 0 for x, _ in info['buttresses']))
+        for (b0, b1), spring, sof in zip(bays, info['springs'], info['soffits']):
+            mid = (b0 + b1) // 2
+            crown_top = walk[b0] - 2 - K.ARCH_STYLES['pointed']['crown']
+            self.assertEqual(spring + K.DEREK_KEYSTONE, crown_top + 1)     # keystone row = the Tudor one
+            self.assertEqual(spring, it['springs'][bays.index((b0, b1))])  # same springing line
+            self.assertGreaterEqual(spring, K.WATER_SURFACE)
+            self.assertEqual([(a - spring, b - spring) for a, b in sof], DEREK_SPEC)
+            self.assertEqual(sof, [(b, a) for a, b in sof[::-1]])          # mirrored about 9
+            for z in (0, W - 1):
+                self.assertEqual(w.get(mid + ox, spring + 6, z).name, 'chiseled_stone_bricks')
+                self.assertIn(w.get(mid + ox, spring + 7, z).name, BRICKS)  # deck face row over it
+                self.assertEqual(spring + 7, walk[mid] - 1)
+                for x in (b0, b1):
+                    self.assertEqual(w.get(x + ox, spring, z).name, 'deepslate_brick_stairs')
+            # block for block the study over its springing line (columns, jamb ring, keystone row;
+            # below the deck rows, which on a stepped deck drop a row over each step cell)
+            for x in range(b0 - 1, b1 + 2):
+                for y in range(spring, min(spring + K.DEREK_KEYSTONE + 1, walk[x] - 1)):
+                    for z in range(W):
+                        want = norm(sw.get(x - b0, y - spring + R_SPRING(), z))
+                        self.assertEqual(norm(w.get(x + ox, y, z)), want, (x + ox, y, z))
+        # every block away from the openings is the four-centred build's
+        spans = [(b0 - 1, b1 + 1, sp, sp + K.DEREK_KEYSTONE) for (b0, b1), sp in zip(bays, info['springs'])]
+        keys = set(w.blocks) | set(wt.blocks)
+        for (x, y, z) in keys:
+            if any(x0 <= x - ox <= x1 and y0 <= y <= y1 for x0, x1, y0, y1 in spans):
+                continue
+            a, b = w.blocks.get((x, y, z)), wt.blocks.get((x, y, z))
+            self.assertEqual((a.name, a.props) if a else None, (b.name, b.props) if b else None, (x, y, z))
+
+
+def R_SPRING():
+    import arch_runs as R
+    return R.SPRING
 
 
 def G_para(info, x):

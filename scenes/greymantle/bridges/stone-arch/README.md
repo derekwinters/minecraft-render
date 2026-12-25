@@ -1,11 +1,25 @@
 # Stone arch bridge
 
-**Chosen design (Derek): pointed (gothic) arches with the fence parapet**, a
-stone-brick wall railing between stone-brick posts. These are the defaults
-(`ARCH_STYLE = 'pointed'`, `PARAPET = 'fence'`) and every headline render shows
-them: the short span, the long span with a flat deck and the stepped long span,
-together in `arch_bridge_chosen_site.png`. The other arch shapes and parapets
-stay as switches and comparison renders.
+**Chosen design (Derek): the castle-wall body on 20-block bays with Derek's
+arch, 5 wide throughout** (Derek: "yup that's the bridge."): `build(openings,
+grid=True, west_x=90, body='wall', bay=20, parapet_out='flush',
+arch20='derek')` on the world grid (west bank-end post on x = 90). Buttresses
+on the 20s (100, 120, 140, 160 on the long span), lantern posts on the 0s, block posts on the 5s, fences on the deck edges, and
+each 17-clear opening built as Derek's arch (see *Derek's arch on the 20-block
+bays* and *Derek's runs*). Rendered by `arch_bridge_wallbody20_derek.py`:
+`out/arch_bridge_wallbody20_derek_long_iso.png`, `..._front.png`,
+`..._closeup.png` and `out/arch_bridge_wallbody20_tudor_vs_derek.png`. The
+build defaults are unchanged (`ARCH_STYLE =
+'pointed'`, `PARAPET = 'fence'`, `body='plain'`, `bay=10`,
+`arch20='four-centred'`), so the chosen design is reached through those
+switches.
+
+The previous choice was the pointed (gothic) arches with the fence parapet (the
+defaults, shown in `arch_bridge_chosen_site.png`: short span, long span with a
+flat deck and stepped long span). That and every other variant here (the other
+arch shapes and parapets, the grid placement, the other wall-body options, the
+Tudor 20-block bays and the arch smoothing study) are studies kept as switches
+and comparison renders.
 
 A sibling of the ward stone bridge: the same castle stone palette, different
 details. The arch shape and the parapet are switches, so one builder makes every
@@ -56,7 +70,7 @@ folder:
 |---|---|---|---|---|
 | `round` | 7 (walk y=70) | 9 clear, rise 5 | 5, 7, 9, 7, 5 on 4 piers (45 clear, 59 long) | semicircle; narrower arches spring higher (y=64, 65) so all share the crown |
 | `segmental` | 6 (walk y=69) | 13 clear, rise 3 | 11, 13, 11 on 2 piers (41 clear, 53 long) | flat circular segment, springs at the waterline, hood course over the ring |
-| `pointed` (default, chosen) | 8 (walk y=71) | 8 clear, rise 6 | 6, 8, 8, 8, 6 on 4 piers (48 clear, 64 long) | two-centred, radius 0.8 x width; the two apex columns meet in stairs |
+| `pointed` (default; the previous choice) | 8 (walk y=71) | 8 clear, rise 6 | 6, 8, 8, 8, 6 on 4 piers (48 clear, 64 long) | two-centred, radius 0.8 x width; the two apex columns meet in stairs |
 | `lintel` | 5 (walk y=68) | 6 clear | 5 x 5 on 4 piers (37 clear, 47 long) | flat smooth-stone lintel, bearing 1 on each support |
 
 The deck sits on the ring at the crown (one course; two for the segmental, whose
@@ -66,7 +80,7 @@ is high.
 
 | Parapet (`PARAPET`) | Blocks |
 |---|---|
-| `fence` (default, chosen) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier (on the world grid: the castle wall's block posts on the 5s and lantern posts on the 0s, see below) |
+| `fence` (default; the chosen design's parapet on the world grid) | a stone-brick wall railing (1 high) between stone-brick posts with polished diorite slab caps, a post every 4 columns and over each pier (on the world grid: the castle wall's block posts on the 5s and lantern posts on the 0s, see below) |
 | `posts` | stone-brick posts with diorite slab caps every 3 columns, 2-wide gaps between |
 | `solid` | a plain stone-brick wall 1 high with polished diorite slab coping |
 
@@ -96,7 +110,7 @@ a continuous stone-brick wall rail, block posts on the 5s, lantern posts on the
 0s, buttresses under the lantern posts and joined to them, no diorite slabs). The coordinate is the
 in-game one along the bridge (world X or world Z, whichever the bridge runs
 along), so paths started anywhere line up. Grid mode is opt-in and works with
-the fence parapet only (the chosen one); with it off, every build is the
+the fence parapet only (the chosen design's); with it off, every build is the
 approved one block for block.
 
 - **Placement**: `grid_origin(openings, arch, west_x)` gives the offset that puts
@@ -388,6 +402,31 @@ deck. The deck height is unchanged.
     the 10-block bays. Flat and stepped decks both build (stepped, the arches
     rise with the deck as before).
 
+- **Derek's arch on the 20-block bays** (`build(..., body='wall', bay=20,
+  arch20='derek')`, `ARCH_20_DEREK`; Derek, on the study arch: "arch is
+  good"). Every 17-clear opening is built from the study's column profile
+  (`DEREK_RUNS`, `DEREK_ENDS`, `DEREK_CROWN`, `DEREK_KEYSTONE` in
+  `arch_kit.py`, which `arch_runs.py` now builds the study from too, so the two
+  cannot drift) instead of `four_centred()`. Everything else is the 20-block
+  bay as above; the default (`arch20='four-centred'`) is unchanged block for
+  block.
+
+  - **Columns** (soffit underside over the springing line S): 1 jamb stair
+    S/S+0.5 (deepslate brick on the faces), 2 stair S+3/S+3.5, 3 stair
+    S+4/S+4.5, 4-5 top slab S+4.5, 6-7 block S+5, 8-10 top slab S+5.5,
+    chiseled keystone in the ring row S+6 above 9, 11-17 mirrored. Polished
+    diorite ring, slabs and stairs on the faces, stone-brick slabs and stairs
+    between, the diorite ring down each riser and up each jamb, as in the study.
+  - **Fit**: the keystone row goes where the Tudor keystone is (y=69, walk - 2,
+    right under the deck face row y=70), which puts S on y=63, the waterline,
+    where the Tudor arches spring too. So the study's levels carry over
+    exactly (jamb stair 63/63.5, crown slabs 68.5, keystone 69), with the same
+    spandrel as the Tudor arches, and the deck (walk y=71), piers, cutwaters,
+    footings and posts are unchanged. Nothing had to move to fit.
+  - The jamb stairs sit in the pier footing's ledge row (y=63) at each
+    opening's end columns, between the faces; the cobblestone ledge stays
+    around the pier outside the faces and below the water.
+
 | Constant | Value | Source |
 |---|---|---|
 | BODY | 'plain' ('wall' rendered) | USER (Derek): a bridge in the castle wall's general style, buttresses, keep the bridge's colours |
@@ -429,6 +468,10 @@ deck. The deck height is unchanged.
 | ARCH_PROFILE_20 | 'four-centred' | ESTIMATE (a two-centred 17-wide arch does not fit under the deck) |
 | ARCH_20_RISE (open rows, water to crown) | 6 | COUNT (deck_h - 2 - crown + 1) |
 | ARCH_20_HAUNCH_R, ARCH_20_PHI | 3.5, 60 degrees | ESTIMATE |
+| ARCH_20S (`arch20=`) | ('four-centred', 'derek') | COUNT: the 20-block bay's arches, four-centred the default |
+| DEREK_RUNS | 8-10 slab, 6-7 block, 4-5 slab | USER (Derek) |
+| DEREK_ENDS (columns 3, 2, 1 over S) | 4/4.5, 3/3.5, 0/0.5 | USER (Derek: stairs at 2-3, 2 up one block); jamb ESTIMATE |
+| DEREK_CROWN, DEREK_KEYSTONE | S + 5.5, S + 6 | COUNT (the study) |
 
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wall_body.py`
 writes `out/arch_bridge_wallbody_*.png`: short_iso, long_iso, front (long span,
@@ -449,9 +492,15 @@ and for the 2x2 bank-end posts `out/arch_bridge_wallbody_endpier_short_iso.png`,
 up); and for the 20-block bay option (5 wide throughout)
 `out/arch_bridge_wallbody20_short_iso.png`, `..._long_iso.png`, `..._front.png`
 (in-game X ruler) and `out/arch_bridge_wallbody_10_vs_20.png` (long span front
-elevations, 10-block bays above 20-block bays, on the same x ruler). Tests: the
+elevations, 10-block bays above 20-block bays, on the same x ruler).
+`python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wallbody20_derek.py`
+writes the 20-block bays with Derek's arch (long span, 5 wide throughout):
+`out/arch_bridge_wallbody20_derek_long_iso.png`, `..._front.png` (in-game X
+ruler), `..._closeup.png` (the west arch with the columns 1-17 numbered) and
+`out/arch_bridge_wallbody20_tudor_vs_derek.png` (long span front elevations,
+four-centred above Derek's arch, on the same x ruler). Tests: the
 `WallBody`, `WallBody5`, `WallBodyNarrow`, `WallBodyFlush`, `WallBodyEndPier`,
-`WallBody20` and `WallBodyPinned` (the 7-wide, 5-wide, 5-across and plain grid
+`WallBody20`, `WallBody20Derek` and `WallBodyPinned` (the 7-wide, 5-wide, 5-across and plain grid
 builds' digests) classes in `test_arch_grid.py`.
 
 ## Arch smoothing study (`arch_smoothing.py`)
@@ -525,7 +574,9 @@ deepslate brick on the faces, stone brick between them; the ring, slabs, blocks
 and stairs are polished diorite on the faces, the soffit between them stone-brick
 slabs, blocks and stairs. The crown (keystone row y=69 above column 9, the middle
 slabs under it) and the springing line (y=63) are the study's; the jambs run
-straight down from the jamb stair.
+straight down from the jamb stair. The column profile is kept in `arch_kit.py`
+(`DEREK_*`, relative to the springing line) and shared with the 20-block bay's
+`arch20='derek'` option.
 
 `out/arch_runs_17.png`: front elevations stacked (the study's slabs only for
 reference, then Derek's arch) with the columns numbered 1 to 17;
@@ -665,13 +716,13 @@ shared crown); lanterns over the piers too.
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge.py` writes
 `out/arch_bridge_*.png`: lineup (the four arch styles), elevations (the four long
 spans on one sheet), parapets (fence, posts, solid), and long_segmental_iso
-(a segmental, posts-parapet variant). Every other render shows the chosen
-pointed arches and fence parapet: chosen_site (short span, long span and
+(a segmental, posts-parapet variant). Every other render shows the
+pointed arches and fence parapet (the previous choice): chosen_site (short span, long span and
 stepped long span together), long_pointed_iso, long_pointed_upstream,
 long_pointed_stepped_iso, short_pointed_iso, short_stepped_iso, short_land.
 
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_grid.py`
-writes `out/arch_bridge_grid_*.png`, the chosen design on the world grid with the
+writes `out/arch_bridge_grid_*.png`, the pointed-arch design on the world grid with the
 castle wall's parapet and lantern posts at both bank ends, the west one on
 x = 100: short_iso and
 long_iso (flat decks), short_front (front elevation with in-game X and Y rulers,
