@@ -15,12 +15,12 @@ ground.
 
 All numbers are ESTIMATE (proposal) unless marked USER.
 
-    python -m blockrender scenes/greymantle/concept4_tower_bridge.py
+    python -m blockrender scenes/jarngard/concepts/concept4_tower_bridge.py
 """
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'greymantle')))   # greymantle kits (castle_site)
 
 import castle_site as S  # noqa: E402
 

@@ -501,7 +501,8 @@ def render_styles(root=None, out=None, styles=None, modules=None, jobs=None,
                 if e['images']:
                     hero = e['images'][0]['path']
                     break
-        index_bps.append({'slug': b.slug, 'title': b.title, 'summary': b.summary,
+        index_bps.append({'slug': b.slug, 'kind': b.kind, 'style': b.style,
+                          'title': b.title, 'summary': b.summary,
                           'order': b.order, 'dir': b.dir, 'readme': b.readme, 'hero': hero,
                           'renders': groups['render'], 'modules': groups['module']})
 
@@ -553,9 +554,9 @@ def main(argv=None):
         prog='python -m blockrender.tools render',
         description='Render styles from their manifests into <out>/<style>/<group>/ '
                     'with an index.json (docs/tools/render-cli.md).')
-    ap.add_argument('--all', action='store_true', help='render every style')
+    ap.add_argument('--all', action='store_true', help='render every style and city')
     ap.add_argument('--style', action='append', metavar='SLUG',
-                    help='render this style (repeatable)')
+                    help='render this style or city (repeatable)')
     ap.add_argument('--module', action='append', metavar='ID',
                     help='only these render or module ids (repeatable)')
     ap.add_argument('--jobs', type=int, default=None, metavar='N',

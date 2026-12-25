@@ -78,9 +78,10 @@ hooks:
 plugins:
   - search:
       lang: en
-  # Style and module pages are generated at build time from the
+  # Style, city and module pages are generated at build time from the
   # style.toml manifests (gen-files writes them, literate-nav turns the
-  # generated styles/SUMMARY.md into the Styles nav section).
+  # generated styles/SUMMARY.md and cities/SUMMARY.md into the Styles and
+  # Cities nav sections).
   - gen-files:
       scripts:
         - docs/gen_pages.py
@@ -111,6 +112,7 @@ not_in_nav: |
 nav:
   - Home: index.md
   - Styles: styles/
+  - Cities: cities/
   - Tools:
       - tools/index.md
       - blockrender library: tools/blockrender.md

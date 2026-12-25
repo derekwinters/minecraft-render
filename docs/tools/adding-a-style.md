@@ -70,3 +70,29 @@ per module, the navigation and every image are generated
 
 Adding a module later is the same: add a `[[module]]` table, and its page and
 navigation entry follow.
+
+## Adding a city
+
+A **city** is one specific build made in an existing style (Jarngard is a
+city built in greymantle). Its layouts go in their own folder,
+`scenes/<city>/`, with a `style.toml` that says what it is built in:
+
+```toml
+kind = "city"
+style = "greymantle"
+title = "Jarngard"
+summary = "The walled-ward city built in the Greymantle style."
+
+[[render]]
+id = "ward"
+title = "Ward 1"
+scene = "ward1_scene.py"
+outputs = ["out/ward_iso_gate.png", "out/ward_plan.png"]
+```
+
+The buildings stay modules of the style; the city's scenes import the style's
+kits by putting `scenes/<style>/` on `sys.path`, and nothing in the style
+imports from the city. The city gets a page in the site's Cities section,
+linked to and from its style's page
+([Style manifest](style-manifest.md#cities)). Steps 3 to 6 above apply as
+they are (`python -m blockrender.tools render --style <city>`).

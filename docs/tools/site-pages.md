@@ -1,7 +1,7 @@
 # Site pages (`blockrender.tools.site`)
 
-The Styles section of this site is generated when the site is built.
-Nobody writes a page for a style or a module: the generator reads every
+The Styles and Cities sections of this site are generated when the site is
+built. Nobody writes a page for a style, a city or a module: the generator reads every
 `style.toml` ([Style manifest](style-manifest.md)) and the
 `index.json` the [Render CLI](render-cli.md) writes, and produces the pages,
 the navigation and copies of every render and export.
@@ -114,6 +114,23 @@ The `site` command takes the same values as `--root` and `--renders`.
   missing; a build from another root (the test fixture) skips the redirects
   whose page it does not have. When you move or rename a style or module
   page, add its old folder to `REDIRECTS`.
+- S13. **Cities.** A manifest with `kind = "city"` ([Style manifest](style-manifest.md#cities))
+  is not a style: it gets no card on the Styles index and no Styles nav entry.
+  Cities have their own section, laid out like Styles under `cities/`:
+
+    | Docs path | What |
+    |---|---|
+    | `cities/index.md` | Cities index: a card per city (hero, title, summary, the style it is built in, layout count), or a *No cities yet* note |
+    | `cities/SUMMARY.md` | Navigation: Cities > *City title* > its modules, if any |
+    | `cities/<city>/index.md` | City page: as a style page (S5), with a "A city built in the *Style* style." line linking to the style page, and its `[[render]]` galleries under *Layouts* |
+    | `cities/<city>/<module>/index.md` | Module page of a city's own `[[module]]` (S6) |
+    | `cities/<path in index.json>` | Every image and export the city pages use, copied |
+
+    The style page of a style with cities lists them under the summary
+    ("Built in this style: *City*", each linked to its city page), and its
+    card on the Styles index has a city count chip. Both sections are always
+    generated, so the Cities nav entry in `mkdocs.yml` resolves in a build
+    with no cities (the test fixture has one, `fixture-town`).
 
 ## Python API
 
