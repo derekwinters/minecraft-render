@@ -2581,6 +2581,25 @@ class Step48Pilasters(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep48(unittest.TestCase):
+    def check(self, text, expect):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 5 deep, 4 tall\n' + text + '\n')
+        self.assertIn(expect, str(cm.exception), text)
+
+    def test_panels_set_back_and_a_pilaster_line(self):
+        self.check('walls: stone, panels set back 1', "write 'corners: stone bricks, standing out'")
+        self.check('pilasters: stone bricks', 'pilasters are the corner posts standing out')
+
+    def test_standing_out_in_a_theme(self):
+        sys.path.insert(0, HERE)
+        from test_mason_themes import compile_with
+        for theme in ('corners: standing out\n', 'corners: stone bricks, standing out\n'):
+            with self.assertRaises(MasonError) as cm:
+                compile_with(theme, 'theme: mine\nbox: 7 wide, 5 deep, 4 tall\n')
+            self.assertIn("'standing out' goes in the house's own 'corners:' line", str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

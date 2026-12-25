@@ -2472,3 +2472,14 @@ walls (y = 5), with the roof's eave running over it.
 `corners: not oak` now says "'not' goes in front of a mark this line
 can have: standing out", as on every line with a mark. Every earlier
 file still compiles to exactly the same blocks.
+
+### Refinement after step 48
+
+Reread all fifty-one step files as a reader on a phone would. No step
+file needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `walls: stone, panels set back 1` (the issue's other wording): "there is no block called ..." | "Mason stands the corners out of the walls rather than setting the walls back: write 'corners: stone bricks, standing out'" | The same look; the message leads to the one rule. |
+| a `pilasters:` (or `panels:`) line: "unknown word" | "pilasters are the corner posts standing out: write ..." | As `lintel:` points to the trim line. |
+| a theme's `corners: standing out`: "there is no block called 'standing out'" | "a theme gives the corners' block, and the house says what it has: 'standing out' goes in the house's own 'corners:' line" | A theme gives blocks, never parts; the message says where the mark goes. |

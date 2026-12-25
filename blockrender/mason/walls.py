@@ -39,6 +39,9 @@ def read_walls(src, n, value):
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
     for p in _phrases(value):
+        if re.search(r'\b(set back|setback|recessed|panels?)\b', p):
+            _err(src, n, f"'{p}': Mason stands the corners out of the walls rather than setting the walls "
+                         f"back: write 'corners: stone bricks, standing out'")
         kind, m = next((k, m) for k, pat in marks.items() if (m := re.fullmatch(pat, p)))
         if kind in got:
             _err(src, n, f"'{p}' is extra: write it like "

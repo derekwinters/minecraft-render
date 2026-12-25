@@ -29,7 +29,7 @@ import re
 from .doors import door_block
 from .reading import _block, _err, _flag, _hint, _phrases, _stair_block
 from .roof import STEEP, roof_block
-from .walls import WEATHERED, read_floor, read_walls
+from .walls import STANDING_OUT, WEATHERED, read_floor, read_walls
 from .windows import window_block
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -107,6 +107,9 @@ def load_theme(path):
                 got[mark] = (on, mark if on else 'not ' + mark)
             if not value:                               # 'walls: weathered': plain's blocks, weathered
                 continue
+        if word == 'corners' and _flag(src, n, value, STANDING_OUT)[0] is not None:
+            _err(src, n, "a theme gives the corners' block, and the house says what it has: "
+                         "'standing out' goes in the house's own 'corners:' line")
         if word not in SPLIT and len(_phrases(value)) > 1:   # 'roof: gable, oak': the style is the house's
             mark = f" and may add '{MARKS[word][0]}'" if word in MARKS else ''
             _err(src, n, f"a theme line says one block{mark}, like '{word}: {EXAMPLE[word]}"
