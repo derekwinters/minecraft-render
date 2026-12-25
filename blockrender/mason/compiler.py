@@ -838,9 +838,11 @@ class Compiler:
             raise n.error('place: what? e.g. "place: lantern, x 3, z 4"')
         kind = ph[0]
         o = self.opts(ph[1:], {**WHERE, 'only on': 'block', 'only empty': 'flag',
-                               'height': 'int'}, n, props=True)
+                               'height': 'int', 'post': 'block', 'light': 'block'},
+                      n, props=True)
         cells, wall = self.where_cells(o, n, room)
-        if wall and 'wall' not in o['_props'] and 'facing' not in o['_props']:
+        if (wall and 'wall' not in o['_props'] and 'facing' not in o['_props']
+                and ' '.join(kind).lower() != 'lantern post'):
             o['_props']['wall'] = wall
         self.place_kind(kind, o['_props'], cells, n, o)
 
@@ -944,12 +946,20 @@ class Compiler:
         if k == 'leave':
             return
         if k == 'lantern post':
-            post = props.pop('post', None)
+            if props:
+                raise n.error(f'lantern post: takes "post", "light" and "height", not '
+                              f'{", ".join(sorted(props))}')
+            post = o.get('post') or self.block('fence', n)
+            light = o.get('light') or self.block('lantern', n)
+            top = h if 'height' in o else 2
             for x, y, z in cells:
-                for dy in range(h if 'height' in o else 2):
-                    self.put(x, y + dy, z, self.block('fence', n))
-                self.put(x, y + (h if 'height' in o else 2), z, self.block('lantern', n))
+                for dy in range(top):
+                    self.put(x, y + dy, z, post)
+                self.put(x, y + top, z, light)
             return
+        for opt in ('post', 'light'):
+            if opt in o:
+                raise n.error(f'"{opt}" goes with lantern post only, not "{" ".join(kind)}"')
         if len(kind) != 1:
             raise n.error(f'"{" ".join(kind)}": one block or role (or one of: '
                           f'{", ".join(CELL_KINDS)})')
@@ -1163,7 +1173,8 @@ class Compiler:
             e = p.legend[ch]
             if ch not in cache:
                 ph = e.phrases()
-                o = self.opts(ph[1:], {'height': 'int', 'post': 'block'}, e, props=True)
+                o = self.opts(ph[1:], {'height': 'int', 'post': 'block', 'light': 'block'},
+                              e, props=True)
                 cache[ch] = (ph[0], o)
             kind, o = cache[ch]
             if ' '.join(kind).lower().startswith('part '):
