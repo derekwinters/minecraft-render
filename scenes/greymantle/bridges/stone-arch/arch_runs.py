@@ -29,8 +29,10 @@ nothing is open.
 The crown (the keystone row y=69, the middle slabs under it) and springing line (y=63)
 are the study's; the jambs run straight down from the jamb stair. Faces: polished
 diorite ring, slabs, blocks and stairs, deepslate-brick stairs at the jambs; between the
-faces stone-brick slabs, blocks and stairs; chiseled keystone above column 9. The bridge
-builds are not changed; every block stays inside the study's masonry box.
+faces stone-brick slabs, blocks and stairs; chiseled keystone above column 9. Every block
+stays inside the study's masonry box. Derek then: "arch is good". The column profile is
+arch_kit's (K.DEREK_*, relative to the springing line), shared with the 20-block bay's
+build(..., arch20='derek') (arch_bridge_wallbody20_derek.py), so the two cannot drift.
 """
 import os
 import sys
@@ -46,26 +48,24 @@ from blockrender import World, render, iso, ortho, L        # noqa: E402
 P = 'arch_runs'
 
 # ---------------------------------------------------------------- the outline
+# The column profile lives in arch_kit (K.DEREK_*), shared with the 20-block bay's
+# build(..., arch20='derek'), so the study and the bridge cannot drift.
 WIDTH = S.ARCH_17                         # COUNT (S): 17 clear, the 20-block bay's opening
-COLUMNS = (                               # Derek's runs, crown outward: (first, last column), piece
-    ((8, 10), 'slab'),                    # USER (Derek): 8-10 slab
-    ((6, 7), 'block'),                    # USER (Derek): 6-7 / 11-12 block
-    ((4, 5), 'slab'),                     # USER (Derek): 4-5 / 13-14 slab
-)
-HALF_STEP = 0.5                           # USER (Derek: slab, block, slab): drop per run of his
+assert WIDTH == K.DEREK_WIDTH
+COLUMNS = K.DEREK_RUNS                    # USER (Derek, K.DEREK_RUNS): 8-10 slab, 6-7 / 11-12 block,
+                                          # 4-5 / 13-14 slab
+HALF_STEP = K.DEREK_HALF_STEP             # USER (Derek: slab, block, slab): drop per run of his
 CROWN_SOFFIT = S.CROWN_TOP + 0.5          # COUNT (S): 68.5, the middle slabs' underside, under the
                                           # keystone row y=69 as in the study
 SPRING = S.CROWN_TOP - max(S.ARCHES[WIDTH][1]) + 1   # COUNT (S): y=63, the study's springing line
+assert CROWN_SOFFIT == SPRING + K.DEREK_CROWN
 
 # The ends, columns 3, 2, 1 on the left (15, 16, 17 mirrored): the soffit underside
-# (outer half, inner half), y, and the label. Derek: "2,3 and 15,16 should be a stair", so
-# each is an upside-down stair (halves half a block apart), its low half outward, facing down
-# the slope; column 1 the deepslate-brick jamb stair.
-ENDS = (
-    ((67, 67.5), 'stair, inner half level with 4'),      # USER (Derek): 2, 3, 15, 16 stairs; level ESTIMATE
-    ((66, 66.5), 'stair, a block lower'),                # USER (Derek): 2 and 16 up one block (from 65/65.5)
-    ((63, 63.5), 'jamb stair, on the springing line'),   # ESTIMATE: the jamb stair, unchanged
-)
+# (outer half, inner half), y, and the label (K.DEREK_ENDS over the springing line). Derek:
+# "2,3 and 15,16 should be a stair", so each is an upside-down stair (halves half a block
+# apart), its low half outward, facing down the slope; column 1 the deepslate-brick jamb stair.
+ENDS = tuple(((SPRING + a, SPRING + b), text) for (a, b), text in K.DEREK_ENDS)   # USER / ESTIMATE
+                                          # (K.DEREK_ENDS): 67/67.5, 66/66.5, 63/63.5
 NAME = "Derek's arch"                     # USER (Derek): the main row
 
 # ---------------------------------------------------------------- views
@@ -77,98 +77,44 @@ ROW_GAP = 3                               # ESTIMATE (view only): empty rows bet
 # ---------------------------------------------------------------- the runs builder
 def mirror(col, n=WIDTH):
     """The column (1..n) mirrored about the centre: 8 -> 10, 1 -> 17."""
-    return n + 1 - col
+    return K.derek_mirror(col, n)
 
 
 def side_widths():
-    """Columns per run on the left side, centre outward, the centre column counted in
-    the middle run, then one per end column: (2, 2, 2, 1, 1, 1) = 9; checked
-    against COLUMNS and ENDS."""
-    c = WIDTH // 2 + 1
-    widths, nxt = [], c
-    for (a, b), _ in COLUMNS:
-        if a <= c <= b:                   # the middle run, mirrored about the centre
-            assert mirror(a) == b, (a, b)
-            a, b = a, c
-        assert b == nxt, (a, b, nxt)
-        widths.append(b - a + 1)
-        nxt = a - 1
-    assert len(ENDS) == nxt, nxt
-    widths += [1] * nxt
-    assert sum(widths) == WIDTH // 2 + 1, widths
-    return tuple(widths)
+    """Columns per run on the left side, centre outward, then one per end column:
+    (2, 2, 2, 1, 1, 1) = 9 (K.derek_side_widths)."""
+    return K.derek_side_widths(WIDTH)
 
 
 def soffits(n=WIDTH, crown=CROWN_SOFFIT):
     """Per column (left to right): the underside (left half, right half) of the
-    soffit, and the run index (0 the middle run; each end column its own run).
-    Derek's runs go outward from the centre, each half a block lower than the one
-    before; columns 1-3 follow from ENDS."""
-    left = []                             # centre (index 0) outward to the jamb: ((outer, inner), k)
-    widths = side_widths()
-    for k in range(len(COLUMNS)):
-        lev = crown - k * HALF_STEP
-        left += [((lev, lev), k)] * widths[k]
-    for j, (bot, _) in enumerate(ENDS):
-        left.append((tuple(bot), len(COLUMNS) + j))
-    half = n // 2
-    out = [None] * n
-    for d, ((o, i), k) in enumerate(left):
-        out[half - d] = ((o, i), k)       # left side: the outer half is the left half
-        out[half + d] = ((i, o), k)       # its mirror
-    return out
+    soffit, and the run index (K.derek_soffits on the springing line under `crown`)."""
+    return K.derek_soffits(crown - K.DEREK_CROWN, n)
 
 
 def piece_of(bot):
-    """The piece that gives this soffit pair: (kind, first solid row, cell, facing).
-    kind 'block' (cell None), 'slab' (top slab in cell) or 'stair' (upside-down)."""
-    a, b = bot
-    if a == b:
-        if float(a).is_integer():
-            return 'block', int(a), None, None
-        return 'slab', int(a + 0.5), int(a - 0.5), None
-    lo, hi = min(a, b), max(a, b)
-    assert float(lo).is_integer() and hi == lo + 0.5, bot
-    return 'stair', int(lo) + 1, int(lo), '-x' if a < b else '+x'
+    """The piece that gives this soffit pair: (kind, first solid row, cell, facing)
+    (K.derek_piece)."""
+    return K.derek_piece(bot)
 
 
 def runs_piece(w, x0, dy=0):
     """Derek's arch in the study's piece of spandrel; x0 = the first open column, dy
     shifts it up (view only). Returns info."""
     n = WIDTH
-    cols = soffits()
-    pieces = [piece_of(bot) for bot, _ in cols]
-    top = {x0 + i: p[1] + dy for i, p in enumerate(pieces)}
     spring = SPRING + dy
+    cols = soffits()
+    top = {x0 + i: piece_of(bot)[1] + dy for i, (bot, _) in enumerate(cols)}
     ylo, yhi = spring - S.JAMB_ROWS, S.CROWN_TOP + dy + 1 + S.ABOVE
     xa, xb = x0 - S.SIDE, x0 + n - 1 + S.SIDE
     for x in range(xa, xb + 1):
         for z in range(S.DEPTH):
             for y in range(top.get(x, ylo), yhi + 1):
                 K._wall(w, x, y, z)
-    b0, b1 = x0, x0 + n - 1
-    mid = [b0 + n // 2]
-    p = K.PALETTE
-    for z in range(S.DEPTH):
-        face = z in (0, S.DEPTH - 1)
-        for x in range(b0, b1 + 1):
-            if face:
-                w.put(x, top[x], z, p['feature'] if x in mid else p['accent_a'])
-                for nb in (x - 1, x + 1):                     # the ring down each riser
-                    if nb in top and top[nb] < top[x]:
-                        for y in range(top[nb], top[x]):
-                            w.put(nb, y, z, p['accent_a'])
-            kind, _, cell, facing = pieces[x - x0]
-            if kind == 'slab':
-                w.put(x, cell + dy, z, S.FACE_SLAB if face else S.SOFFIT_SLAB, half='top')
-            elif kind == 'stair':
-                jamb = x in (b0, b1)
-                blk = (S.SPRINGER if jamb else S.FACE_STAIRS) if face else S.SOFFIT_STAIRS
-                w.put(x, cell + dy, z, blk, facing=facing, half='top')
-        if face:
-            for x, nb in ((b0, b0 - 1), (b1, b1 + 1)):
-                for y in range(spring, top[x] + 1):           # jamb ring up the support
-                    w.put(nb, y, z, p['accent_a'])
+    _, _, top2, _ = K.derek_faces(w, x0, spring, (0, S.DEPTH - 1), range(S.DEPTH))
+    assert top2 == top
+    pieces = [piece_of(bot) for bot, _ in cols]
+    mid = [x0 + n // 2]
     return dict(x0=x0, n=n, spring=spring, top=top, cols=cols, pieces=pieces,
                 xa=xa, xb=xb, ylo=ylo, yhi=yhi, mid=mid, dy=dy)
 

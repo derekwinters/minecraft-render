@@ -388,6 +388,31 @@ deck. The deck height is unchanged.
     the 10-block bays. Flat and stepped decks both build (stepped, the arches
     rise with the deck as before).
 
+- **Derek's arch on the 20-block bays** (`build(..., body='wall', bay=20,
+  arch20='derek')`, `ARCH_20_DEREK`; Derek, on the study arch: "arch is
+  good"). Every 17-clear opening is built from the study's column profile
+  (`DEREK_RUNS`, `DEREK_ENDS`, `DEREK_CROWN`, `DEREK_KEYSTONE` in
+  `arch_kit.py`, which `arch_runs.py` now builds the study from too, so the two
+  cannot drift) instead of `four_centred()`. Everything else is the 20-block
+  bay as above; the default (`arch20='four-centred'`) is unchanged block for
+  block.
+
+  - **Columns** (soffit underside over the springing line S): 1 jamb stair
+    S/S+0.5 (deepslate brick on the faces), 2 stair S+3/S+3.5, 3 stair
+    S+4/S+4.5, 4-5 top slab S+4.5, 6-7 block S+5, 8-10 top slab S+5.5,
+    chiseled keystone in the ring row S+6 above 9, 11-17 mirrored. Polished
+    diorite ring, slabs and stairs on the faces, stone-brick slabs and stairs
+    between, the diorite ring down each riser and up each jamb, as in the study.
+  - **Fit**: the keystone row goes where the Tudor keystone is (y=69, walk - 2,
+    right under the deck face row y=70), which puts S on y=63, the waterline,
+    where the Tudor arches spring too. So the study's levels carry over
+    exactly (jamb stair 63/63.5, crown slabs 68.5, keystone 69), with the same
+    spandrel as the Tudor arches, and the deck (walk y=71), piers, cutwaters,
+    footings and posts are unchanged. Nothing had to move to fit.
+  - The jamb stairs sit in the pier footing's ledge row (y=63) at each
+    opening's end columns, between the faces; the cobblestone ledge stays
+    around the pier outside the faces and below the water.
+
 | Constant | Value | Source |
 |---|---|---|
 | BODY | 'plain' ('wall' rendered) | USER (Derek): a bridge in the castle wall's general style, buttresses, keep the bridge's colours |
@@ -429,6 +454,10 @@ deck. The deck height is unchanged.
 | ARCH_PROFILE_20 | 'four-centred' | ESTIMATE (a two-centred 17-wide arch does not fit under the deck) |
 | ARCH_20_RISE (open rows, water to crown) | 6 | COUNT (deck_h - 2 - crown + 1) |
 | ARCH_20_HAUNCH_R, ARCH_20_PHI | 3.5, 60 degrees | ESTIMATE |
+| ARCH_20S (`arch20=`) | ('four-centred', 'derek') | COUNT: the 20-block bay's arches, four-centred the default |
+| DEREK_RUNS | 8-10 slab, 6-7 block, 4-5 slab | USER (Derek) |
+| DEREK_ENDS (columns 3, 2, 1 over S) | 4/4.5, 3/3.5, 0/0.5 | USER (Derek: stairs at 2-3, 2 up one block); jamb ESTIMATE |
+| DEREK_CROWN, DEREK_KEYSTONE | S + 5.5, S + 6 | COUNT (the study) |
 
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wall_body.py`
 writes `out/arch_bridge_wallbody_*.png`: short_iso, long_iso, front (long span,
@@ -449,9 +478,15 @@ and for the 2x2 bank-end posts `out/arch_bridge_wallbody_endpier_short_iso.png`,
 up); and for the 20-block bay option (5 wide throughout)
 `out/arch_bridge_wallbody20_short_iso.png`, `..._long_iso.png`, `..._front.png`
 (in-game X ruler) and `out/arch_bridge_wallbody_10_vs_20.png` (long span front
-elevations, 10-block bays above 20-block bays, on the same x ruler). Tests: the
+elevations, 10-block bays above 20-block bays, on the same x ruler).
+`python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wallbody20_derek.py`
+writes the 20-block bays with Derek's arch (long span, 5 wide throughout):
+`out/arch_bridge_wallbody20_derek_long_iso.png`, `..._front.png` (in-game X
+ruler), `..._closeup.png` (the west arch with the columns 1-17 numbered) and
+`out/arch_bridge_wallbody20_tudor_vs_derek.png` (long span front elevations,
+four-centred above Derek's arch, on the same x ruler). Tests: the
 `WallBody`, `WallBody5`, `WallBodyNarrow`, `WallBodyFlush`, `WallBodyEndPier`,
-`WallBody20` and `WallBodyPinned` (the 7-wide, 5-wide, 5-across and plain grid
+`WallBody20`, `WallBody20Derek` and `WallBodyPinned` (the 7-wide, 5-wide, 5-across and plain grid
 builds' digests) classes in `test_arch_grid.py`.
 
 ## Arch smoothing study (`arch_smoothing.py`)
@@ -525,7 +560,9 @@ deepslate brick on the faces, stone brick between them; the ring, slabs, blocks
 and stairs are polished diorite on the faces, the soffit between them stone-brick
 slabs, blocks and stairs. The crown (keystone row y=69 above column 9, the middle
 slabs under it) and the springing line (y=63) are the study's; the jambs run
-straight down from the jamb stair.
+straight down from the jamb stair. The column profile is kept in `arch_kit.py`
+(`DEREK_*`, relative to the springing line) and shared with the 20-block bay's
+`arch20='derek'` option.
 
 `out/arch_runs_17.png`: front elevations stacked (the study's slabs only for
 reference, then Derek's arch) with the columns numbered 1 to 17;
