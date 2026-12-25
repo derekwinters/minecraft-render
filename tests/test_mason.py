@@ -2325,6 +2325,44 @@ class RefinementAfterStep43(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class Step44InsideChimney(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step44_inside_chimney.mason'))
+
+    def test_a_stack_a_block_in_from_both_walls_up_through_the_roof(self):
+        c, x, w = self.b.chimney, self.b.box, self.b.world
+        self.assertTrue(c.inside and c.hearth)
+        self.assertEqual((c.x, c.z), (x.x1 - 2, x.z1 - 2))
+        self.assertEqual(c.top, self.b.roof.ridge_y + 2)
+        self.assertEqual(w.get(c.x, x.base, c.z).name, 'campfire')        # the fire in its foot
+        self.assertNotIn((c.x, x.base + 1, c.z), w)                        # open above it
+        for y in range(x.base + 2, c.top + 1):                             # through the floor and the roof
+            self.assertEqual(w.get(c.x, y, c.z).name, 'bricks', y)
+        self.assertFalse([p for p, blk in w.items() if p[0] == x.x1 + 1 and blk.name == 'bricks'])   # none outside
+
+    def test_clear_of_the_stairs_and_dormers(self):
+        c = self.b.chimney
+        cells = {(x, z) for x, _, z in self.b.stairs.cells}
+        self.assertFalse(cells & {(c.x + dx, c.z + dz) for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))})
+        self.assertNotIn((c.x, c.z), self.b.dormers.footprint)
+
+    def test_errors(self):
+        two = 'box: 7 wide, 5 deep, 4 tall, 2 tall upstairs\nstoreys: 2\nroof: gable, oak\n'
+        for text, expect in ((two + 'chimney: inside, left', 'stands at a corner so far'),
+                             (two + 'dormers: 2 at the front\nchimney: inside, back right', 'up through a dormer'),
+                             ('box: 4 wide, 5 deep, 4 tall\nchimney: inside, back left', 'at least 5 wide and 5 deep'),
+                             ('box: 5 wide, 5 deep, 4 tall\nchimney: back right, with a hearth',
+                              "chimney: inside, back right, with a hearth")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text + '\n')
+            self.assertIn(expect, str(cm.exception), text)
+
+    def test_stairs_keep_off_the_hearth(self):
+        b = compile_text('box: 7 wide, 6 deep, 4 tall\nstoreys: 2\nstairs: oak, turning\n'
+                         'chimney: inside, back left, with a hearth\n')
+        self.assertNotEqual(b.stairs.way, 'turning in the back left corner')
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

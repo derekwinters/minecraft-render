@@ -23,6 +23,7 @@ class Dormers:
     """How many dormers stand on each slope: {wall: count}."""
     count: dict
     cells: list = field(default_factory=list)   # (x, y, z) of each dormer window's lowest pane, set when built
+    footprint: set = field(default_factory=set) # (x, z) of every column a dormer stands in, set when built
 
 
 def read_dormers(src, n, value):
@@ -87,12 +88,12 @@ def build_dormers(src, n, w, box, dormers, roof, glass, ch):
             _err(src, n, f"the {place} slope has room for {fit} dormer{'s' * (fit != 1)} with wall between them")
         for a in starts:
             cols = [(x0 + along[0] * (a + i), z0 + along[1] * (a + i)) for i in range(DORMER_WIDE)]
-            if not _dormer(w, box, cols, out, along, room, roof, glass):
+            if not _dormer(w, box, cols, out, along, room, roof, glass, dormers.footprint):
                 _err(src, n, f"the roof is too low for a dormer: it must climb above y = {box.top + 3}")
             dormers.cells.append((cols[1][0], box.storey_base(box.storeys - 1) + 1, cols[1][1]))
 
 
-def _dormer(w, box, cols, out, along, room, roof, glass):
+def _dormer(w, box, cols, out, along, room, roof, glass, footprint):
     """One dormer on the wall facing `out`, its three columns `cols` (a
     cheek, the window, a cheek) along the wall: from one block in front of
     the wall back until the main roof over its middle is as high as its
@@ -118,6 +119,7 @@ def _dormer(w, box, cols, out, along, room, roof, glass):
                 w.put(x, y, z, name, **props)
         for i in range(DORMER_WIDE):
             x, z = at(i, d)
+            footprint.add((x, z))
             if d < last:                                # the main roof cleared (in front, its eave)
                 w.clear(x, box.top + (d >= 0), z, x, high(x, z), z)
             for y in range(box.top + 1, ytop + 1) if d >= 0 and i != 1 else ():   # a cheek

@@ -1,0 +1,17 @@
+# Step 44: the step 43 house with its chimney brought inside: a brick
+# stack a block in from the back and right walls, up through the floor
+# above and the roof, with a fire in its foot. The box is a block deeper,
+# so the stack comes up behind the dormers, not through one.
+site: 1x1 chunks
+box: 7 wide, 6 deep, 4 tall, 2 tall upstairs
+storeys: 2
+stairs: oak, turning
+raised: 1 block on cobblestone
+walls: stone bricks, spruce upstairs
+corners: oak logs
+door: front, oak, 1 right of the middle
+patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed
+windows: 1 at the front, 3 at the back, 2 on each side, glass panes
+roof: gable, oak
+dormers: 2 at the front
+chimney: inside, back right, bricks, with a hearth

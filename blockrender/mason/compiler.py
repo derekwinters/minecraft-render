@@ -28,7 +28,7 @@ from ..world import World
 from .balcony import Balcony, build_balcony
 from .box import Box, build_shell, check_half_storey
 from .cellar import build_cellar, lay_out_cellar
-from .chimney import Chimney, build_chimney, hearth_clearance, place_chimney
+from .chimney import Chimney, build_chimney, clearance, place_chimney
 from .doors import Door, build_doors, check_wing_door, lay_out_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
@@ -140,8 +140,8 @@ def compile_text(text, src='<text>', folder=None):
     stairs = got.get('stairs')
     check_stairs(box, stairs, fail)
     inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door
-    if ch and ch.hearth:                                # nothing in front of the fire
-        inside.append(hearth_clearance(ch))
+    if ch:                                              # nothing in front of the fire, nor on an inside stack
+        inside += clearance(ch)
     if box.cellar:                                      # nor over the cellar's ladder
         inside.append(('cellar ladder', (box.x1 - 1, box.z1 - 1)))
     ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside)
@@ -151,7 +151,7 @@ def compile_text(text, src='<text>', folder=None):
                       door.shift[0] if door else 0)
     windows, roof = got.get('windows'), got.get('roof')
     doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
-    fire = [ch.fire] if ch and ch.hearth else []
+    fire = [ch.fire] if ch and ch.hearth and not ch.inside else []   # a fire in a wall
     dormers = got.get('dormers')
     if windows:                                         # no windows beside a door or a hearth
         build_windows(src, line.get('roof'), w, box, windows, doors, fire, ch, wing, stairs, roof, fail,
@@ -172,6 +172,9 @@ def compile_text(text, src='<text>', folder=None):
     if patio and patio.roofed:
         build_patio_roof(src, line['patio'], w, box, patio, gap)
     if ch:
+        if ch.inside and dormers and (ch.x, ch.z) in dormers.footprint:
+            fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
+                            'make the box deeper')
         build_chimney(w, box, ch, roof)
     if box.weathered:                                   # the walls' blocks round the house's edge
         weather_walls(w, box, wing)

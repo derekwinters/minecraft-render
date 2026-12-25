@@ -557,6 +557,22 @@ outputs = [
   { glob = "out/mason_step43_porch_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step44-inside-chimney"
+title = "Mason step 44: a chimney inside, through the roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step44_inside_chimney"] }]
+outputs = [
+  { glob = "out/mason_step44_inside_chimney_chimney.png", caption = "Cut through the chimney, seen from the front: a fire in its foot, up through the floor between storeys and the roof" },
+  { glob = "out/mason_step44_inside_chimney_iso.png", caption = "Isometric view: the stack comes up through the roof behind the dormers" },
+  { glob = "out/mason_step44_inside_chimney_rear.png", caption = "Isometric view from behind: no chimney outside the walls" },
+  { glob = "out/mason_step44_inside_chimney_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step44_inside_chimney_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step44_inside_chimney_inside.png", caption = "Inside the ground storey: the turning stairs, clear of the hearth" },
+  { glob = "out/mason_step44_inside_chimney_upper.png", caption = "Plan of the floor between storeys: the stack passes through it" },
+  { glob = "out/mason_step44_inside_chimney_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step44_inside_chimney_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
