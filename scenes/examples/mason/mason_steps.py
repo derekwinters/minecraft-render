@@ -6,7 +6,7 @@
 With no arguments it renders every step*.mason file in this folder. Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
 _section.png for a raised or sunk box or more than one storey, and
-_rear.png for a chimney at the back). Every
+_rear.png for a chimney at the back, _side.png for a patio). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
 """
@@ -84,16 +84,22 @@ def _labels(b, view):
         out.append(L(line(b, 'corners'), (x.x0 + 0.5, wall_mid, x.z0)
                      if not top else (x.x0 + 0.5, x.top + 1, x.z0 + 0.5), side='left'))
     if pl is not None:
-        xm = (x.x0 + x.x1) // 2
-        if not top:
+        if view == 'iso' or (view == 'front' and not b.patio):   # a patio hides it from the front
             out.append(L(line(b, 'raised'),
-                         (x.x1 + 0.5, 0.7, x.z0) if view == 'front' else (x.x0 + 1.5, x.base / 2, x.z0),
+                         (x.x1 + 0.5, 0.7, x.z0) if view == 'front' else (x.x0, x.base / 2, x.z0 + 1.5),
                          side='right' if view == 'front' else 'left'))
-        if not (top and roof is not None):            # under the eaves from above
-            out.append(L('Front step' if b.door else 'Front step (no door yet)',
-                         (xm + 0.5, 0.2 if view == 'front' else x.base - 0.5,
-                          x.z0 - 0.5 if top else x.z0 - 1),
-                         side='right'))
+        sx, sy, sz = b.steps[-1]                      # the lowest step
+        if not (top and roof is not None and not b.patio):   # under the eaves from above
+            name = 'Step down from the patio' if b.patio else 'Front step' if b.door else \
+                'Front step (no door yet)'
+            out.append(L(name, (sx + 0.5, 0.2 if view == 'front' else sy + 0.5,
+                                sz + 0.5 if top else sz), side='right'))
+    if b.patio:
+        p = b.patio
+        out.append(L(line(b, 'patio', 'at floor level'),
+                     (x.x0 + 1.5, x.base - (0.5 if view == 'front' else 0), p.z0 + 1.5 if top else p.z0)
+                     if view != 'iso' else (x.x0 + 1.5, x.base, p.z0 + 1.5),
+                     side='left'))
     if b.sunk and not top:                            # aim above the grass, where the leader shows
         out.append(L(line(b, 'sunk', 'the walls start below the grass'),
                      (x.x1 + 0.5 if view == 'front' else x.x1 - 0.5, 0.4, x.z0), side='right'))
@@ -166,6 +172,19 @@ def section_labels(b):
     return on_edges(out)
 
 
+def side_labels(b):
+    """Labels for the cut through the door, seen from the left: the patio's profile."""
+    x, p, d = b.box, b.patio, b.door
+    sx, sy, sz = b.steps[-1] if b.steps else (d.x, x.base, p.z0)
+    out = [L(line(b, 'patio', f'at y = {x.base - 1}, level with the floor'),
+             (d.x, x.base - 0.5, p.z0 + 0.5), side='right')]
+    if d:                                             # the floor shows behind it
+        out.append(L(line(b, 'door', 'opens onto the patio'), (d.x, d.y + 1, d.z + 0.5), side='right'))
+    if b.steps:
+        out.append(L('Step down from the patio', (sx, sy + 0.3, sz + 0.5), side='right'))
+    return on_edges(out)
+
+
 def render_step(path):
     b = compile_file(path)
     step = os.path.splitext(os.path.basename(path))[0]
@@ -184,6 +203,10 @@ def render_step(path):
         render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
                clip={'z': (zmid, None)}, title=f'{title}: cut through the middle, seen from the front',
                labels=section_labels(b))
+    if b.patio:                                       # cut through the door, from the left
+        render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
+               clip={'x': (b.door.x if b.door else (b.box.x0 + b.box.x1) // 2, None)},
+               title=f'{title}: cut through the door, seen from the left', labels=side_labels(b))
     if b.chimney and b.chimney.back:                  # hidden from the front-left: look from behind
         render(w, iso('back-right' if b.chimney.right else 'back-left'), f'out/mason_{step}_rear.png',
                style=Style(ao=0.3), title=f'{title}: from behind', labels=rear_labels(b))

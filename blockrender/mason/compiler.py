@@ -10,6 +10,7 @@ what it says. Language reference: docs/tools/mason.md.
     walls: stone bricks
     corners: oak logs
     door: front, oak
+    patio: front, 3 deep, oak planks
     windows: 2 per wall, glass panes
     roof: gable, oak
     chimney: back right, bricks
@@ -39,6 +40,8 @@ WINDOW_BLOCK = 'glass_pane'   # the windows' block when the file names none
 CHIMNEY_BLOCK = 'bricks'      # a chimney's block when the file names none
 DOOR_WALLS = ('front',)       # walls a door can go in, so far
 LADDER_BLOCK = 'ladder'       # the way up between storeys
+PATIO_BLOCK = 'oak_planks'    # a patio's block when the file names none
+PATIO_DEPTH = 3               # a patio's depth when the file gives none
 UPPER_FLOOR_BLOCK = 'oak_planks'  # floors between storeys when the file has no 'floor:' line
 
 
@@ -111,7 +114,6 @@ class Plinth:
     """What a raised box stands on: a solid block under its footprint."""
     height: int           # blocks above the ground
     block: str
-    step: str = ''        # the front step's block (stairs when there are some)
 
 
 @dataclass
@@ -143,6 +145,14 @@ class Chimney:
 
 
 @dataclass
+class Patio:
+    """A deck across the whole front of the box, level with its floor."""
+    depth: int            # blocks out from the front wall
+    block: str
+    z0: int = 0           # its front edge, set when built
+
+
+@dataclass
 class Build:
     """What a Mason file compiled to: the parts, and their blocks."""
     name: str
@@ -156,6 +166,8 @@ class Build:
     windows: Windows | None = None
     chimney: Chimney | None = None
     ladder: list = field(default_factory=list)  # (x, y, z) of each ladder block
+    patio: Patio | None = None
+    steps: list = field(default_factory=list)   # (x, y, z) of each front step
     said: dict = field(default_factory=dict)   # {word: what its line says, as written}
 
 
@@ -210,7 +222,7 @@ def _raised(src, n, value):
     if not height:
         _err(src, n, "how high? Write it like 'raised: 1 block on cobblestone'")
     block = block or PLINTH_BLOCK
-    return Plinth(height, block, STAIRS_FOR.get(block, block))
+    return Plinth(height, block)
 
 
 def _sunk(src, n, value):
@@ -339,6 +351,25 @@ def _chimney(src, n, value):
     return Chimney(*corner, block or CHIMNEY_BLOCK)
 
 
+def _patio(src, n, value):
+    """'front, 3 deep, oak planks' (any order; each part may be left out) -> a Patio."""
+    depth, block = None, None
+    for p in _phrases(value):
+        m = re.fullmatch(r'(\d+)(\s+blocks?)?(\s+deep)?', p)
+        if p == 'front':
+            continue
+        if p in ('back', 'left', 'right'):
+            _err(src, n, "a patio can only go along the front so far: write 'patio: front'")
+        if m and depth is None and int(m[1]):
+            depth = int(m[1])
+        elif not m and block is None:
+            block = _block(src, n, p)
+        else:
+            _err(src, n, f"'{p}' is extra: write where, how deep and what of, "
+                         f"like 'patio: front, 3 deep, oak planks'")
+    return Patio(depth or PATIO_DEPTH, block or PATIO_BLOCK)
+
+
 WORDS = {                 # in the order a file is read: ground up
     'site': _site,
     'box': _box,
@@ -350,6 +381,7 @@ WORDS = {                 # in the order a file is read: ground up
     'corners': _block,
     'floor': _block,
     'door': _door,
+    'patio': _patio,
     'windows': _windows,
     'roof': _roof,
     'chimney': _chimney,
@@ -411,23 +443,30 @@ def compile_text(text, src='<text>'):
         _err(src, facts['sunk'][0], f"a box can be raised or sunk, not both "
                                     f"(raised is on line {facts['raised'][0]})")
     box.base = plinth.height if plinth else -sunk
-    if plinth and box.z0 - plinth.height < 0:
-        _err(src, facts['raised'][0], 'there is no room on the site for the front step: '
-                                      'move the box back with at:')
+    patio = facts['patio'][1] if 'patio' in facts else None
+    door = facts['door'][1] if 'door' in facts else None
+    front = box.z0 - (patio.depth if patio else 0)      # where the steps start
+    n_steps = plinth.height if plinth else sunk if (door or patio) else 0
+    if front - n_steps < 0:
+        what, word = (('patio', 'patio') if patio and front < 0 else
+                      ('front step', 'raised' if plinth else 'sunk'))
+        _err(src, facts[word][0], f'there is no room on the site for the {what}: '
+                                  'move the box back with at:')
 
     w = World()
     w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
     if sunk:                                            # earth under the grass, down to the floor
         w.fill(0, box.base - 1, 0, site.width - 1, -2, site.depth - 1, EARTH)
-    if plinth:                                          # solid under the footprint, plus a step
+    if plinth:                                          # solid under the footprint
         w.fill(box.x0, 0, box.z0, box.x1, box.base - 1, box.z1, plinth.block)
-        xm = (box.x0 + box.x1) // 2
-        props = {'facing': '+z'} if plinth.step != plinth.block else {}
-        for k in range(plinth.height):                  # k blocks out from the wall
-            y, z = box.base - 1 - k, box.z0 - 1 - k
-            for yy in range(y):                         # solid under the step
-                w.put(xm, yy, z, plinth.block)
-            w.put(xm, y, z, plinth.step, **props)
+    if patio:
+        patio.z0 = front
+        if sunk:                                        # dug out down to the floor
+            w.clear(box.x0, box.base, front, box.x1, -1, box.z0 - 1)
+        if plinth and plinth.height > 1:                # solid under the deck
+            w.fill(box.x0, 0, front, box.x1, box.base - 2, box.z0 - 1, plinth.block)
+        w.fill(box.x0, box.base - 1, front, box.x1, box.base - 1, box.z0 - 1, patio.block)
+    steps = _steps(w, box, front, n_steps, plinth)
     w.fill(box.x0 + bool(plinth), box.base - 1, box.z0 + bool(plinth),
            box.x1 - bool(plinth), box.base - 1, box.z1 - bool(plinth), box.floor)
     w.hollow(box.x0, box.base, box.z0, box.x1, box.top, box.z1, box.walls)
@@ -436,9 +475,9 @@ def compile_text(text, src='<text>'):
         for z in (box.z0, box.z1):
             w.fill(x, box.base, z, x, box.top, z, box.corners)
     ladder = _upper_floors(w, box)
-    door = facts['door'][1] if 'door' in facts else None
     if door:
-        _door_in(w, box, door, sunk)
+        door.x, door.y, door.z = (box.x0 + box.x1) // 2, box.base, box.z0
+        w.door(door.x, door.y, door.z, door.block, facing='-z')
     windows = facts['windows'][1] if 'windows' in facts else None
     if windows:
         _windows_in(src, facts['windows'][0], w, box, windows, door)
@@ -456,7 +495,7 @@ def compile_text(text, src='<text>'):
                                            'the chimney: move the box with at:')
         w.fill(ch.x, 0, ch.z, ch.x, ch.top, ch.z, ch.block)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, chimney, ladder,
-                 {word: fact[2] for word, fact in facts.items()})
+                 patio, steps, {word: fact[2] for word, fact in facts.items()})
 
 
 def _upper_floors(w, box):
@@ -475,17 +514,26 @@ def _upper_floors(w, box):
     return cells
 
 
-def _door_in(w, box, door, sunk):
-    """A door in the middle of the front wall, on the floor. A sunk box gets
-    a stair down to it, one per block sunk, cut into the ground in front."""
-    door.x, door.y, door.z = (box.x0 + box.x1) // 2, box.base, box.z0
-    w.door(door.x, door.y, door.z, door.block, facing='-z')
-    step = STAIRS_FOR.get(box.walls, box.walls)
-    props = {'facing': '-z'} if step != box.walls else {}
-    for k in range(sunk):                               # k blocks out from the wall
-        y, z = box.base + k, box.z0 - 1 - k
-        w.clear(door.x, y, z, door.x, -1, z)
-        w.put(door.x, y, z, step, **props)
+def _steps(w, box, front, count, plinth):
+    """Steps in the middle of the front, from the floor out to the ground,
+    one per block raised or sunk, starting at `front` (the wall, or the
+    patio's edge). A raised box's go down, in the plinth's block, solid
+    underneath; a sunk box's go up, in the walls' block, cut into the
+    ground. Returns where they are."""
+    block = plinth.block if plinth else box.walls
+    step = STAIRS_FOR.get(block, block)
+    props = {'facing': '+z' if plinth else '-z'} if step != block else {}
+    x, cells = (box.x0 + box.x1) // 2, []
+    for k in range(count):                              # k blocks out from the front
+        z = front - 1 - k
+        y = box.base - 1 - k if plinth else box.base + k
+        if not plinth:
+            w.clear(x, y, z, x, -1, z)                  # cut into the ground
+        elif y > 0:
+            w.fill(x, 0, z, x, y - 1, z, block)         # solid under the step
+        w.put(x, y, z, step, **props)
+        cells.append((x, y, z))
+    return cells
 
 
 def _windows_in(src, n, w, box, windows, door):

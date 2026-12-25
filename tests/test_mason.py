@@ -404,6 +404,62 @@ class Step8TwoStoreys(unittest.TestCase):
                          list(compile_text(BOX).world.items()))
 
 
+class Step9Patio(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step09_patio.mason'))
+
+    def test_deck_across_the_front_level_with_the_floor(self):
+        p, box, w = self.b.patio, self.b.box, self.b.world
+        self.assertEqual((p.depth, p.block, p.z0), (3, 'oak_planks', 2))
+        for x in range(box.x0, box.x1 + 1):
+            for z in range(2, box.z0):
+                self.assertEqual(w.get(x, 0, z).name, 'oak_planks', (x, z))
+                self.assertNotIn((x, 1, z), w)                         # open above
+                self.assertEqual(w.get(x, -1, z).name, 'grass_block')  # on the ground
+        self.assertNotIn((box.x0 - 1, 0, 3), w)                        # no wider than the box
+
+    def test_step_down_at_the_patios_middle(self):
+        w = self.b.world
+        self.assertEqual(self.b.steps, [(7, 0, 1)])
+        step = w.get(7, 0, 1)
+        self.assertEqual((step.name, step.get('facing')), ('cobblestone_stairs', '+z'))
+        self.assertNotIn((6, 0, 1), w)
+
+    def test_only_the_patio_and_step_change_from_step8(self):
+        eight = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason'))
+        box = self.b.box
+        deck = {(x, 0, z) for x in range(box.x0, box.x1 + 1) for z in range(2, box.z0)}
+        changed = {p for p in set(eight.world.blocks) | set(self.b.world.blocks)
+                   if (eight.world.get(*p) and eight.world.get(*p).name) !=
+                   (self.b.world.get(*p) and self.b.world.get(*p).name)}
+        self.assertEqual(changed, deck | {(7, 0, 1)})
+
+    def test_on_flat_ground_the_deck_replaces_the_grass(self):
+        b = compile_text(BOX + 'patio: 2 deep\n')
+        self.assertEqual(b.world.get(4, -1, 3).name, 'oak_planks')
+        self.assertEqual(b.world.get(4, -1, 2).name, 'grass_block')
+        self.assertEqual(b.steps, [])
+
+    def test_two_blocks_raised_deck_on_solid_plinth_two_steps(self):
+        b = compile_text(BOX + 'raised: 2 blocks\npatio: 2 deep\n')
+        self.assertEqual(b.world.get(4, 1, 3).name, 'oak_planks')
+        self.assertEqual(b.world.get(4, 0, 3).name, 'cobblestone')
+        self.assertEqual(b.steps, [(7, 1, 2), (7, 0, 1)])
+
+    def test_sunk_patio_is_dug_out_with_steps_up(self):
+        b = compile_text(BOX + 'sunk: 1\npatio: 2 deep, spruce planks\n')
+        self.assertEqual(b.world.get(4, -2, 3).name, 'spruce_planks')
+        self.assertNotIn((4, -1, 3), b.world)                            # dug out
+        step = b.world.get(7, -1, 2)
+        self.assertEqual((step.name, step.get('facing')), ('stone_brick_stairs', '-z'))
+
+    def test_patio_spellings(self):
+        for said in ('front, 3 deep, oak planks', 'oak planks, 3 deep', '3 deep', 'front',
+                     '3 blocks deep, oak planks', '3'):
+            p = compile_text(BOX + f'patio: {said}\n').patio
+            self.assertEqual((p.depth, p.block), (3, 'oak_planks'), said)
+
+
 class RefinementAfterStep7(unittest.TestCase):
     def test_site_may_be_left_out(self):
         b = compile_text('box: 7 wide, 5 deep, 4 tall\n')
@@ -491,6 +547,12 @@ class Errors(unittest.TestCase):
     def test_storeys_words(self):
         self.check(BOX + 'storeys: two\n', 'house.mason:4:', "like 'storeys: 2'")
         self.check('box: 7 wide, 5 deep per storey, 4 tall\n', 'house.mason:1:', 'not a size')
+
+    def test_patio_words(self):
+        self.check(BOX + 'patio: back\n', 'house.mason:4:', 'only go along the front')
+        self.check(BOX + 'patio: 3 deep, 2 deep\n', 'house.mason:4:', "'2 deep' is extra")
+        self.check(BOX + 'at: 2 from left, 2 from front\npatio: 3 deep\n', 'house.mason:5:',
+                   'no room on the site for the patio')
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

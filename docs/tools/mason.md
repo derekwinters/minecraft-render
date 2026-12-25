@@ -49,6 +49,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. Only `front` so far, and it may be left out. |
+| `patio` | `patio: front, 3 deep, oak planks` | Optional. A deck across the whole front of the box, level with its floor, this many blocks out. Only `front` so far, and it may be left out. Left out, it is 3 deep and oak planks. |
 | `windows` | `windows: 2 per wall, glass panes` | Optional. This many one-block windows in every wall, on every storey. Left out, the block is glass panes (`windows: 2 per wall`). |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The only style so far is `gable`. The block is made into stairs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs); left out, it is oak. |
 | `chimney` | `chimney: back right, bricks` | Optional. A one-block column of bricks outside a side wall at one corner (`front left`, `front right`, `back left` or `back right`), from the ground to 2 blocks above the top of the roof. Left out, the block is bricks. |
@@ -94,6 +95,15 @@ A ladder, against the back wall in the inside back-left corner, climbs
 from the ground floor through a hole in each floor above. It comes with
 `storeys:`; there is no line for it.
 
+### How a patio is built
+
+The deck is as wide as the box and level with the floor: on the ground
+for a box on the ground, on a solid plinth for a raised box (the plinth's
+block under it), and dug into the ground for a sunk box. The door opens
+onto it. The front step moves from the wall to the patio's front edge,
+in the middle: a raised box's steps go down to the grass, a sunk box's
+go up to it.
+
 ### How the door and windows are placed
 
 The door stands on the floor in the middle of the front wall (left of
@@ -133,8 +143,9 @@ python -m blockrender scenes/examples/mason/mason_steps.py
 
 renders every step to `out/mason_<step>_iso.png`, `_front.png` and
 `_top.png`, plus `_section.png` (a cut through the middle, seen from the
-front) for a raised or sunk box, and `_rear.png` (from behind) for a
-chimney at the back. From Python, `blockrender.mason.compile_file(path)` returns
+front) for a raised or sunk box or more than one storey, `_rear.png` (from
+behind) for a chimney at the back, and `_side.png` (a cut through the
+door, seen from the left) for a patio. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
 
 ## Language log
@@ -242,3 +253,11 @@ blocks of wall: two storeys of 4 and a floor between. The floor between
 is oak planks unless `floor:` names a block, so it shows against the
 stone in the cut view. A ladder in the back-left corner comes with it
 (no line of its own). A cut view is drawn for more than one storey.
+
+### Step 9: a patio
+
+Added `patio: front, 3 deep, oak planks`, as proposed: a deck across the
+whole front, level with the floor. On the raised house it replaces the
+single step, and the step goes down from the patio's front edge, in the
+middle. `deep` matches `box:`. A cut through the door, seen from the
+left, shows the patio level with the floor.
