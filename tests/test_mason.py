@@ -2363,6 +2363,15 @@ class Step44InsideChimney(unittest.TestCase):
         self.assertNotEqual(b.stairs.way, 'turning in the back left corner')
 
 
+class RefinementAfterStep44(unittest.TestCase):
+    def test_inside_with_no_corner(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 5 deep, 4 tall\nchimney: inside, bricks\n')
+        self.assertIn("which corner? An inside chimney stands at one", str(cm.exception))
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nchimney: the back right corner, inside the house\n')
+        self.assertTrue(b.chimney.inside and b.chimney.back and b.chimney.right)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

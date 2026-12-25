@@ -44,7 +44,7 @@ def _flag(src, n, value, words):
     for p in _phrases(value):
         off = p.startswith('not ')
         q = p.removeprefix('not ')
-        w = next((w for w in words if q == w or q.startswith(w + ' ')), '')
+        w = max((w for w in words if q == w or q.startswith(w + ' ')), key=len, default='')   # the longest
         if w and found is not None:
             _err(src, n, f"'{words[0]}' is said twice on this line" if found != off else
                  f"the line says both '{words[0]}' and 'not {words[0]}': keep one")

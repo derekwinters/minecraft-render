@@ -45,11 +45,12 @@ def read_chimney(src, n, value):
     """'back right, bricks' or 'left, stone bricks, with a hearth' (any
     order; the block may be left out) -> a Chimney."""
     hearth, value = _flag(src, n, value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
-    inside, value = _flag(src, n, value, ('inside', 'indoors', 'in the house'))
+    inside, value = _flag(src, n, value, ('inside', 'indoors', 'in the house', 'inside the house'))
     _no_stray_not(src, n, value, ['with a hearth', 'inside'])
     where, block = _parts(src, n, value, _spot, 'chimney: left, stone bricks, with a hearth')
     if where is None:
-        _err(src, n, "where? Write a wall ('left', 'right', 'back') or a corner ('back right')")
+        _err(src, n, "which corner? An inside chimney stands at one, like 'chimney: inside, back right'" if inside
+             else "where? Write a wall ('left', 'right', 'back') or a corner ('back right')")
     if inside and where in OUT:
         _err(src, n, "an inside chimney stands at a corner so far: write it like 'chimney: inside, back right'")
     if hearth and where not in OUT and not inside:

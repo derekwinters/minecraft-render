@@ -2243,3 +2243,15 @@ through the half storey's floor (y = 5) and the roof to y = 12.
 | through a dormer: an error | The dormer clears the main roof where it stands; a stack in it would split it. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 44
+
+Reread all forty-six files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `chimney: inside, bricks`: "where? Write a wall ... or a corner" | "which corner? An inside chimney stands at one, like 'chimney: inside, back right'" | An inside chimney can't take a wall, so the message offers only what works. |
+| `chimney: back right, with a hearth`: "a hearth is in the middle of a wall" | the same, then "or put the chimney inside, like 'chimney: inside, back right, with a hearth'" | A hearth at a corner is what an inside chimney gives. (Made with step 44.) |
+| `chimney: back right, inside the house`: "there is no block called 'the house'" (a mark read by its shortest name) | the same as `inside` | A mark is now read by its longest name that fits, on every line. |
+| a check that an inside stack isn't just inside a door | taken out | The stack is two blocks from every wall, so it never can be. |
