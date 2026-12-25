@@ -21,7 +21,7 @@ import glob
 import os
 import re
 
-from .reading import _err, _hint
+from .reading import _err, _hint, _phrases
 from .roof import roof_block
 from .walls import read_corners, read_walls
 
@@ -33,11 +33,14 @@ LOOKS = {                 # the words a theme can set, and how each one's line i
     'roof': roof_block,
 }
 
+EXAMPLE = {'corners': 'oak logs', 'roof': 'deepslate tiles'}   # a block for each, for messages
+
 
 def read_theme(src, n, value):
     """'greymantle' -> 'greymantle'. Which file it is comes later (find_theme)."""
     if not re.fullmatch(r'[a-z0-9_-]+', value):
-        _err(src, n, f"a theme is one name, like 'theme: greymantle', not '{value}'")
+        _err(src, n, f"a theme is one name, like 'theme: greymantle', not '{value}'; a block of your "
+                     f"own goes on its part's line, like 'roof: gable, oak'")
     return value
 
 
@@ -68,6 +71,9 @@ def load_theme(path):
                          f"A theme can set: {', '.join(LOOKS)}")
         if word in said:
             _err(src, n, f"'{word}' is already set on line {said[word]}")
+        if word != 'walls' and len(_phrases(value)) > 1:   # 'roof: gable, oak': the style is the house's
+            _err(src, n, f"a theme line says one block, like '{word}: {EXAMPLE[word]}'; "
+                         f"the rest goes in the house's own '{word}:' line")
         look = LOOKS[word](src, n, value)
         if word == 'walls':                             # part by part: the foot alone keeps plain's walls
             if look[3]:

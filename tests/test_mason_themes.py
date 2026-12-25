@@ -118,6 +118,12 @@ class Theme1Errors(unittest.TestCase):
         self.check(lambda: compile_with('walls: stone brickz\n', 'theme: mine\n' + BOX), 'mine.theme:1:',
                    'Did you mean')
 
+    def test_a_theme_line_says_one_block(self):
+        self.check(lambda: compile_with('roof: gable, deepslate tiles\n', 'theme: mine\n' + BOX),
+                   'mine.theme:1:', "one block, like 'roof: deepslate tiles'", "house's own 'roof:' line")
+        self.check(lambda: compile_text('theme: greymantle, oak roof\n' + BOX, 'house.mason'),
+                   'house.mason:1:', 'one name', "like 'roof: gable, oak'")
+
     def test_said_twice_in_a_theme(self):
         self.check(lambda: compile_with('roof: oak\nroof: spruce\n', 'theme: mine\n' + BOX),
                    'mine.theme:2:', 'already set on line 1')

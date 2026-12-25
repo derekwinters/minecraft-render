@@ -1583,3 +1583,15 @@ the walls upstairs), the corners and the roof's block.
 
 Every earlier file still compiles to exactly the same blocks; a test
 pins each one's blocks (`tests/mason_step_blocks.json`).
+
+### Refinement after theme 1
+
+Reread the theme files and both examples as a reader on a phone would.
+No step file needed a change; every file still compiles to exactly the
+same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `roof: gable, deepslate tiles` in a theme: "there is no block called 'gable, deepslate tiles'" | "a theme line says one block, like 'roof: deepslate tiles'; the rest goes in the house's own 'roof:' line" | The first thing a reader copies into a theme is a house's line; the message says what a theme holds. |
+| `theme: greymantle, oak roof`: "a theme is one name" | the same, adding "a block of your own goes on its part's line, like 'roof: gable, oak'" | Points to where an override goes. |
+| the labels: `walls: stone bricks ...  (from the theme)`, split in two | `walls (theme): stone bricks, cobblestone at the foot` | One short label; a line the file wrote with the theme's block says `(deepslate tiles from the theme; ...)`. |
