@@ -69,6 +69,8 @@ def read_box(src, n, value):
     example, upper, rest = 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs', 0, []
     for p in _phrases(value):
         m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:tall|high)\s+upstairs|upstairs:?\s+(\d+)(?:\s+blocks?)?\s+(?:tall|high)', p)
+        if not m and re.search(r'\b(knee|half|attic)\b', p):
+            _err(src, n, f"say how tall the half storey's walls are, like '{example}'")
         if m and upper:
             _err(src, n, f"'{p}' is extra: say it once, like '{example}'")
         upper, rest = (int(m[1] or m[2]), rest) if m else (upper, rest + [p])
@@ -83,6 +85,9 @@ def read_storeys(src, n, value):
     """'2' -> 2. A cellar is not counted here: it has a line of its own."""
     if 'cellar' in value or 'basement' in value:
         _err(src, n, "the cellar goes on a line of its own, like 'cellar: 3 tall'")
+    if re.search(r'\.5|half|½', value):
+        _err(src, n, "for a half storey, write 'storeys: 2' and say how tall it is on the box line, "
+                     "like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'")
     return _count('storeys', 'storey', 2)(src, n, value)
 
 

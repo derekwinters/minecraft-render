@@ -61,6 +61,8 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('wing roof', 'shed'): "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'",
     ('ridge',): "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
     ('weathering',): "weathering goes on the walls line, like 'walls: stone bricks, weathered'",
+    ('knee wall', 'half storey', 'half story'):
+        "a half storey's height goes on the box line, like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'",
     ('lintel', 'sill'): "lintels and sills are the trim: write it like 'trim: deepslate bricks'",
 }.items() for word in words}
 

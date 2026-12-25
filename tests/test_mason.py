@@ -2042,6 +2042,19 @@ class Step38HalfStorey(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep38(unittest.TestCase):
+    def test_half_storey_words_lead_to_the_box_line(self):
+        box = 'box: 7 wide, 5 deep, 4 tall\n'
+        for text, expect in ((box + 'storeys: 1.5\n', "write 'storeys: 2'"),
+                             (box + 'storeys: 1 and a half\n', "write 'storeys: 2'"),
+                             (box + 'knee wall: 2 tall\n', 'goes on the box line'),
+                             (box + 'half storey: yes\n', 'goes on the box line'),
+                             ('box: 7 wide, 5 deep, 4 tall, 2 tall knee wall\nstoreys: 2\n', 'how tall the half storey')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

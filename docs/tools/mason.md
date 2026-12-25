@@ -1873,3 +1873,14 @@ walls have none, as the eaves are over them.
 | not with a tower so far | The tower's storeys would be knee walls too; it can come when a house needs it. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 38
+
+Reread all forty files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `storeys: 1.5` (or `1 and a half`): "storeys should be how many storeys" | "for a half storey, write 'storeys: 2' and say how tall it is on the box line, like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'" | How most people first write a half storey; the message leads to the one way. |
+| a `knee wall:` or `half storey:` line: "unknown word" | "a half storey's height goes on the box line, like ..." | As `ridge:` and `hearth:` lines already point to their line. |
+| `box: ..., 2 tall knee wall`: "not a size" | "say how tall the half storey's walls are, like '... 2 tall upstairs'" | Names the part the reader meant. |
