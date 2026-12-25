@@ -60,7 +60,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
-| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
+| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing on the left, the corner of the box and wing together. Left out (or `at: middle`), the house is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
@@ -119,7 +119,8 @@ its grass down to the cellar's floor, as for a sunk box.
 A ladder against the back wall, in the inside back-right corner, climbs
 from the cellar's floor up through a hole in the ground floor. The
 ladder up to the next storey (or the stairs) starts in the back-left
-corner, so the two never meet.
+corner, so the two never meet; turning stairs that would reach the
+back-right corner go to another.
 
 ### How storeys are built
 
@@ -217,6 +218,20 @@ wall is long enough inside; otherwise along the left wall, climbing from
 the front. If neither is long enough, Mason says so. The floor above is
 open over every stair but the lowest, so there is headroom all the way
 up. With more storeys, each flight sits right above the last.
+
+`turning` bends the same flight round an inside corner of the room: it
+is as many blocks long (one per block of storey height, then the floor
+above), but the middle one sits in the corner as a landing, a full block
+of the stairs' wood, where the flight turns. Half the stairs (rounded
+down) come before the landing, the rest after it: `4 tall` is two stairs
+up one wall, the landing, one stair along the next wall, then the floor
+above. Mason picks the corner: the first of back left, back right, front
+left and front right where the flight fits, in each corner first up the
+side wall and turning onto the back (or front) wall, then the other way
+round. Every flight, straight or turning, keeps clear of the block just
+inside each door and in front of a hearth, and its stairs keep off the
+top of the cellar's ladder; if no corner is left, Mason says what is in
+the way, or how long the two walls must be.
 
 ### How a patio is built
 
@@ -628,7 +643,6 @@ wording it could take:
 
 | Missing | Suggested Mason |
 |---|---|
-| Stairs that turn, or start clear of a door: with 4-row storeys a straight flight along the back wall would cover the back door, so the Mason cottage has a ladder | `stairs: spruce, along the left wall, turning` |
 | A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` |
 | A porch roof against the girt: the Mason one meets the wall one row higher (eave y = 5, not 4), against the knee wall | `patio: ..., roofed at the floor upstairs` |
 | A window beside a door (the Python back wall's x = 7) | `windows: ..., next to the doors` |
@@ -2066,3 +2080,32 @@ Reread `cottage.mason` as a reader on a phone would. Nothing needed
 refining: each new line says one fact in the words of its step, and the
 notes say where the Python cottage differs (the ladder, the back's third
 window). Every file builds the same blocks as after greymantle 2.
+
+### Step 42: stairs that turn
+
+Added a mark to the stairs line, with no new word: `stairs: oak,
+turning` on the step 41 house. Two oak stairs climb the left wall from
+the front (z = 6 and 7), an oak plank landing fills the back left corner
+(y = 3), and one stair along the back wall reaches the floor above at
+x = 7, open over every block but the lowest.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `turning` | yes | Says what the reader sees, as a mark on the line it changes, like `steep` on a roof. |
+| `L-shaped`, `with a landing` | same as `turning` | Other ways a reader says it. |
+| `stairs: spruce, along the left wall, turning` | no | Naming the walls is a second fact for one choice; Mason picks the corner, as it picks the wall for a straight flight. |
+| a `landing:` line | no | The landing is part of the flight, not a part of its own. |
+
+| Choice | Why |
+|---|---|
+| the same length as a straight flight, bent in the middle | One block up per block along, as every Mason stair; the landing is one of those blocks, so `4 tall` still takes 5 blocks. |
+| half the stairs before the landing, rounded down | Two legs as even as they can be; on a 4-tall storey both walls need 3 blocks. |
+| corners tried back left first, side wall first | Where the ladder and the straight flight already go, so a flight only moves when something is in the way. |
+| the landing a full block of the stairs' wood | A flat place to turn on, as the roof's full blocks are its stairs' wood. |
+| the top of the cellar's ladder kept clear | A turning flight reaches into a back corner, where the cellar's ladder comes up; no earlier file had them meet. |
+| `turning` only when said | A file says what it gets: a straight flight that doesn't fit is an error, not a quiet turn. |
+
+Every earlier file still compiles to exactly the same blocks. The plan
+of the floor between storeys now points "Step off the top stair here" at
+the block the top stair faces (for a straight flight up the left wall it
+had pointed to the right of it).

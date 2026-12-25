@@ -375,8 +375,9 @@ def section_labels(b):
                      ((x.x0 + x.x1 + 1) / 2 + 1, y + 0.5, 0), side='right'))
     if b.stairs:
         st = b.stairs
-        sx, sy, sz = st.cells[0]
-        out.append(L(line(b, 'stairs', f'{len(st.cells)} up, along the {st.along} wall'),
+        zmid = (x.z0 + x.z1) // 2                      # the lowest stair the cut shows
+        sx, sy, sz = next(c for c in st.cells if c[2] >= zmid)
+        out.append(L(line(b, 'stairs', f'{len(st.cells)} up, {st.way}'),
                      (sx + 0.5, sy + 1, sz + 0.5), side='left'))
     if x.cellar:
         cf = x.cellar_floor
@@ -454,10 +455,14 @@ def inside_labels(b):
     x, st = b.box, b.stairs
     bx, by, bz = st.cells[0]
     tx, ty, tz = st.cells[-1]
-    return [L(line(b, 'stairs', f'{len(st.cells)} up, along the {st.along} wall'),
-              (bx + 0.5, by + 1, bz + 0.5), side='left'),
-            L(f'Top stair at y = {ty}: the next step is the floor above', (tx + 0.5, ty + 1, tz + 0.5),
-              side='right')]
+    out = [L(line(b, 'stairs', f'{len(st.cells)} up, {st.way}'), (bx + 0.5, by + 1, bz + 0.5), side='left'),
+           L(f'Top stair at y = {ty}: the next step is the floor above', (tx + 0.5, ty + 1, tz + 0.5),
+             side='right')]
+    if st.turning:                                    # the landing: the one full block in the flight
+        lx, ly, lz = next(c for c in st.cells if not b.world.get(*c).name.endswith('_stairs'))
+        out.append(L(f'Landing: {nice(b.world.get(lx, ly, lz).name)} in the corner, y = {ly}',
+                     (lx + 0.5, ly + 1, lz + 0.5), side='right'))
+    return out
 
 
 def hearth_labels(b):
@@ -483,12 +488,13 @@ def upper_labels(b):
     up = x.storey_base(1) - 1
     hx, hy, hz = st.cells[-1]
     lx, ly, lz = st.cells[0]
+    ex, ez = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}[b.world.get(hx, hy, hz).props['facing']]
     return [L(f'Floor between storeys: {nice(x.upper_floor)} at y = {up}',
               (x.x0 + 1.5, up + 1, x.z0 + 1), side='left'),        # on a block edge, clear of the ruler
             L(f'Open over every stair but the lowest ({len(st.cells) - 1} blocks)',
               (hx - 0.5, up + 1, hz + 0.5), side='right'),
             L('Over the lowest stair: floor', (lx + 0.5, up + 1, lz), side='left'),
-            L('Step off the top stair here', (hx + 1.5, up + 1, hz + 0.5), side='right')]
+            L('Step off the top stair here', (hx + 0.5 + ex, up + 1, hz + 0.5 + ez), side='right')]
 
 
 # Computed labels (not a file line) and the line each belongs to, by the
@@ -501,7 +507,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Wall upstairs', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'),
             ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Ladder up', 'storeys'),
             ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
-            ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Hearth', 'chimney'),
+            ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),
             ('Lintel over the fire', 'chimney'), ('Wall over the fire', 'chimney'),
             ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'))

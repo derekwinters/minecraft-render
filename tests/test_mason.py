@@ -2197,6 +2197,58 @@ class RefinementAfterStep41(unittest.TestCase):
         self.assertIn("'2 on each side'", str(cm.exception))
 
 
+class Step42TurningStairs(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step42_turning_stairs.mason'))
+
+    def test_up_the_left_wall_a_landing_then_along_the_back(self):
+        st, w = self.b.stairs, self.b.world
+        self.assertTrue(st.turning)
+        self.assertEqual(st.way, 'turning in the back left corner')
+        self.assertEqual(st.cells, [(5, 1, 6), (5, 2, 7), (5, 3, 8), (6, 4, 8)])
+        self.assertEqual([w.get(*c).name for c in st.cells], ['oak_stairs', 'oak_stairs', 'oak_planks', 'oak_stairs'])
+        self.assertEqual([w.get(*c).props.get('facing') for c in st.cells], ['+z', '+z', None, '+x'])
+        up = self.b.box.storey_base(1) - 1
+        self.assertEqual(w.get(7, up, 8).name, 'oak_planks')          # the floor above to step off onto
+        for x, _, z in st.cells[1:]:
+            self.assertNotIn((x, up, z), w)                            # open over all but the lowest
+        self.assertIn((5, up, 6), w)
+
+    def test_only_the_stairs_and_the_floor_above_change_from_step41(self):
+        old = compile_file(os.path.join(STEPS, 'step41_windows_per_wall.mason'))
+        diff = changed(old.world, self.b.world)
+        ladder = set(old.ladder)
+        up = self.b.box.storey_base(1) - 1
+        cells = {(x, z) for x, _, z in self.b.stairs.cells}
+        self.assertTrue(all(p in ladder or (p[0], p[2]) in cells for p in diff), diff)
+
+    def test_where_it_goes(self):
+        two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n'
+        b = compile_text(two + 'stairs: oak, turning\ndoor: left\n')       # the left door: the back right corner
+        self.assertEqual(b.stairs.way, 'turning in the back right corner')
+        b = compile_text(two + 'stairs: oak, l-shaped\n')
+        self.assertEqual(b.stairs.way, 'turning in the back left corner')
+        self.assertEqual(compile_text(two + 'stairs: oak\n').stairs.way, 'along the back wall')
+
+    def test_clear_of_the_cellar_ladder(self):
+        house = 'box: 7 wide, 6 deep, 4 tall\nstoreys: 2\nstairs: oak, turning\ndoor: left\n'
+        self.assertEqual(compile_text(house).stairs.way, 'turning in the back right corner')
+        b = compile_text(house + 'cellar: 3 tall\n')                   # its ladder is in that corner
+        self.assertEqual(b.stairs.way, 'turning in the front right corner')
+
+    def test_errors(self):
+        for text, expect in (('box: 5 wide, 4 deep, 4 tall\nstoreys: 2\nstairs: oak, turning\n',
+                              'no room for turning stairs: a storey 4 tall needs 3 blocks along one inside wall '
+                              'and 3 along the next'),
+                             ('box: 5 wide, 5 deep, 4 tall\nstoreys: 2\nstairs: oak, turning\n'
+                              'doors: left and right and back\n', 'would block the'),
+                             ('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nstairs: oak, not turnin\n',
+                              "'not' goes in front of a mark this line can have: turning")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

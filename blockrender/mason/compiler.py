@@ -139,6 +139,8 @@ def compile_text(text, src='<text>', folder=None):
     inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door
     if ch and ch.hearth:                                # nothing in front of the fire
         inside.append(hearth_clearance(ch))
+    if box.cellar:                                      # nor over the cellar's ladder
+        inside.append(('cellar ladder', (box.x1 - 1, box.z1 - 1)))
     ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside)
     balcony = got.get('balcony')
     if balcony:

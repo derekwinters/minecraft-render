@@ -4,27 +4,40 @@ With more than one storey, a ladder against the back wall, in the inside
 back-left corner, climbs through a hole in each floor above. `stairs: oak`
 puts a straight flight of oak stairs there instead: one stair per block of
 storey height, then one block of floor to step off onto, along the inside
-of the back wall when it is long enough, else along the left wall; never
-in front of a door or a hearth. The floor above is open over the flight.
+of the back wall when it is long enough, else along the left wall.
+`turning` bends the flight round an inside corner, with a one-block
+landing in the corner, so a tall storey fits on short walls. A flight is
+never in front of a door, a hearth or the cellar's ladder. The floor above
+is open over it.
 """
 from dataclasses import dataclass, field
 
-from .reading import _err, _stair_block
+from ..palette import STAIRS_FOR
+from .reading import FACING, _err, _flag, _no_stray_not, _stair_block
 
 LADDER_BLOCK = 'ladder'       # the way up between storeys, when there are no stairs
+TURNING = ('turning', 'l-shaped', 'with a landing')   # the mark, and its other names
+CORNERS = ('back left', 'back right', 'front left', 'front right')   # the order a turning flight tries them
 
 
 @dataclass
 class Stairs:
-    """A straight flight up to each floor above, in place of the ladder."""
+    """A flight up to each floor above, in place of the ladder: straight
+    along one inside wall, or turning at a landing in an inside corner."""
     block: str | None     # a stairs block; None until the theme gives it
-    along: str = ''       # the inside wall it climbs along: 'back' or 'left', set when built
-    cells: list = field(default_factory=list)   # (x, y, z) of each stair, set when built
+    turning: bool = False # round an inside corner, with a landing there
+    way: str = ''         # where it runs, set when built: 'along the back wall', 'turning in the back left corner'
+    cells: list = field(default_factory=list)   # (x, y, z) of each stair (and landing), set when built
+
+    along = property(lambda self: self.way.split()[2] if self.way.startswith('along') else '')   # 'back', 'left'
 
 
 def read_stairs(src, n, value):
-    """'oak' (or 'oak stairs', 'stone bricks'; nothing: the theme's) -> Stairs."""
-    return Stairs(value and _stair_block(src, n, value) or None)
+    """'oak' (or 'oak stairs', 'stone bricks'; nothing: the theme's), and
+    'turning' -> Stairs."""
+    turning, value = _flag(src, n, value, TURNING)
+    _no_stray_not(src, n, value, ['turning'])
+    return Stairs(value and _stair_block(src, n, value) or None, bool(turning))
 
 
 def check_stairs(box, stairs, fail):
@@ -36,9 +49,10 @@ def check_stairs(box, stairs, fail):
 def build_way_up(src, n, w, box, stairs, inside):
     """The way up between storeys: a ladder against the back wall, in the
     inside back-left corner, through a hole in each floor above; or, with
-    `stairs`, a straight flight (see _flight), the floor above open over
-    every stair but the lowest. Returns the ladder's blocks."""
+    `stairs`, a flight (see _flight), the floor above open over every
+    stair but the lowest. Returns the ladder's blocks."""
     run, cells = _flight(src, n, box, stairs, inside) if stairs else None, []
+    landing = {s: b for b, s in STAIRS_FOR.items()}.get(stairs.block, stairs.block) if stairs else ''
     for i in range(1, box.storeys):
         y, below = box.storey_base(i) - 1, box.storey_base(i - 1)
         if not stairs:
@@ -46,31 +60,66 @@ def build_way_up(src, n, w, box, stairs, inside):
                 w.put(box.x0 + 1, yy, box.z1 - 1, LADDER_BLOCK, wall='+z')
                 cells.append((box.x0 + 1, yy, box.z1 - 1))
             continue
-        for k, (x, z) in enumerate(run[:box.height]):   # the last cell is the floor above
-            w.put(x, below + k, z, stairs.block, facing='+x' if stairs.along == 'back' else '+z')
+        for k, (x, z, way) in enumerate(run[:box.height]):   # the last cell is the floor above
+            if way:
+                w.put(x, below + k, z, stairs.block, facing=FACING[way])
+            else:                                   # the landing: a full block
+                w.put(x, below + k, z, landing)
             stairs.cells.append((x, below + k, z))
             if k:
                 w.remove(x, y, z)
     return cells
 
 
+def _runs(box, stairs):
+    """Every place a flight could go, in the order Mason tries them ->
+    [(where, [(x, z, the way it climbs, or None for the landing)])], bottom
+    first. A cell outside the room makes a run that doesn't fit: []."""
+    h, xi, zi = box.height, (box.x0 + 1, box.x1 - 1), (box.z0 + 1, box.z1 - 1)
+
+    def run(start, moves, landing=None):            # a cell, then one per move: the last is the floor above
+        out = [start]
+        for dx, dz in moves:
+            out.append((out[-1][0] + dx, out[-1][1] + dz))
+        if not all(xi[0] <= x <= xi[1] and zi[0] <= z <= zi[1] for x, z in out):
+            return []
+        return [(x, z, None if k in (landing, h) else moves[k]) for k, (x, z) in enumerate(out)]
+    if not stairs.turning:
+        return [('along the back wall', run((xi[0], zi[1]), [(1, 0)] * h)),
+                ('along the left wall', run((xi[0], zi[0]), [(0, 1)] * h))]
+    up = h // 2                                     # stairs up to the landing; the rest after it
+    out = []
+    for corner in CORNERS:
+        for first in ('side', 'end'):                # up the side wall first, or along the back or front
+            tx, tz = (1 if 'right' in corner else -1), (1 if 'back' in corner else -1)
+            cx, cz = xi[tx > 0], zi[tz > 0]
+            a, b = ((0, tz), (-tx, 0)) if first == 'side' else ((tx, 0), (0, -tz))   # towards the corner, then away
+            out.append((f'turning in the {corner} corner',
+                        run((cx - a[0] * up, cz - a[1] * up), [a] * up + [b] * (h - up), up)))
+    return out
+
+
 def _flight(src, n, box, stairs, inside):
-    """Where a straight flight goes: one stair per block of storey height,
-    climbing one block per block along, then one block of floor to step
-    off onto. Along the inside of the back wall from the left when it is
-    long enough, else along the left wall from the front; never over the
-    block just inside a door (`inside`: [(place, (x, z))]). Returns the
-    cells (x, z), bottom first."""
-    need = box.height + 1
-    runs = {'back': [(box.x0 + 1 + k, box.z1 - 1) for k in range(need)] if box.width - 2 >= need else [],
-            'left': [(box.x0 + 1, box.z0 + 1 + k) for k in range(need)] if box.depth - 2 >= need else []}
-    for along, run in runs.items():
-        if run and not any(cell in run for _, cell in inside):
-            stairs.along = along
-            return run
-    for place, cell in inside:
-        if any(cell in run for run in runs.values()):
-            _err(src, n, f'the stairs would block the {place}, and no other inside wall is long '
-                         f'enough for them: a storey {box.height} tall needs {need} blocks along one')
-    _err(src, n, f'there is no room for stairs: a storey {box.height} tall needs {need} blocks '
+    """Where the flight goes: the first of _runs that fits in the room and
+    keeps clear of the block just inside each door, a hearth and the cellar's
+    ladder (`inside`: [(what, (x, z))]). Returns its cells (x, z, way),
+    bottom first."""
+    runs = [(where, cells) for where, cells in _runs(box, stairs) if cells]
+
+    def blocks(cells, what, cell):                  # the top cell is the floor above: clear of the cellar
+        return cell in [(x, z) for x, z, _ in (cells[:-1] if what == 'cellar ladder' else cells)]
+    for where, cells in runs:
+        if not any(blocks(cells, what, cell) for what, cell in inside):
+            stairs.way = where
+            return cells
+    h, up = box.height, box.height // 2
+    for what, cell in inside:
+        if any(blocks(cells, what, cell) for _, cells in runs):
+            _err(src, n, f'the stairs would block the {what} in every corner they fit' if stairs.turning else
+                 f'the stairs would block the {what}, and no other inside wall is long enough for them: '
+                 f'a storey {h} tall needs {h + 1} blocks along one')
+    if stairs.turning:
+        _err(src, n, f'there is no room for turning stairs: a storey {h} tall needs {up + 1} blocks along one '
+                     f'inside wall and {h - up + 1} along the next, the corner in both')
+    _err(src, n, f'there is no room for stairs: a storey {h} tall needs {h + 1} blocks '
                  f'along an inside wall, and the longest is {max(box.width, box.depth) - 2}')

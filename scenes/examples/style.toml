@@ -528,6 +528,20 @@ outputs = [
   { glob = "out/mason_step41_windows_per_wall_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step42-turning-stairs"
+title = "Mason step 42: stairs that turn"
+scene = [{ path = "mason/mason_steps.py", args = ["step42_turning_stairs"] }]
+outputs = [
+  { glob = "out/mason_step42_turning_stairs_inside.png", caption = "Inside the ground storey: up the left wall, a landing in the back left corner, then along the back wall" },
+  { glob = "out/mason_step42_turning_stairs_upper.png", caption = "Plan of the floor between storeys: open over the turning flight" },
+  { glob = "out/mason_step42_turning_stairs_section.png", caption = "Cut through the middle, seen from the front: the landing and the last stair" },
+  { glob = "out/mason_step42_turning_stairs_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step42_turning_stairs_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step42_turning_stairs_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step42_turning_stairs_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
