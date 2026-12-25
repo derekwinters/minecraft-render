@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..world import World
-from .geometry import ARCHED, OPEN, _spread, _walls
+from .geometry import ARCHED, OPEN, _no_round_arch, _spread, _walls
 from .reading import OUT, _block, _err, _flag, _number, _parts, _phrases
 
 OPEN_SAME_AS = ('open', 'open holes', 'no glass', 'empty', 'air')   # an open hole: in place of the block
@@ -59,6 +59,7 @@ def read_windows(src, n, value):
     the sizes may be left out: glass panes, 1 tall, 1 wide) -> Windows. A
     number or size marked 'upstairs' is for the storeys above the ground one."""
     example = 'windows: 2 per wall, glass panes, 2 tall, 2 wide'
+    _no_round_arch(src, n, value, 'windows: 2 per wall, 3 tall, 2 wide, arched')
     arched, value = _flag(src, n, value, ARCHED)
     count = _number(r'(\d+)\s+(?:windows?\s+)?(?:per|in each|each)\s+wall')
     ground, upstairs, rest = {}, {}, []

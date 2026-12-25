@@ -2359,3 +2359,14 @@ over it at y = 4.
 | doors and windows; not dormers or the balcony door | The openings the line names; a dormer's window is the knee wall's height and one row, and a balcony's door is one wide. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 46
+
+Reread all forty-eight step files as a reader on a phone would. No step
+file needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `windows: ..., round arch` (or `door: ..., rounded`): "there is no block called ..." | "Mason's arch is a pointed one, stepped in from stairs: write it like '... arched'" | Blocks can't make a round arch at this size; the message says what there is. |
+| an `arch:` or `arches:` line: "unknown word" | "an arch goes on its opening's line: 'windows: ..., arched' or 'door: ..., arched'" | As `lintel:` points to the trim line. |
+| `windows: ..., with arches`: "there is no block called ..." | the same as `arched` | How a reader says it for many windows. |

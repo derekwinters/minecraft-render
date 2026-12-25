@@ -11,11 +11,13 @@
 - posts at the front corners and the fence of a wood (a patio's roof and
   a balcony).
 """
+import re
+
 from ..palette import PALETTE
-from .reading import OUT
+from .reading import OUT, _err
 
 OPEN = 'open'             # a window's block when it is an open hole: no glass
-ARCHED = ('arched', 'pointed arch', 'pointed', 'with a pointed arch', 'with an arch')   # the mark, other names
+ARCHED = ('arched', 'pointed arch', 'pointed', 'with a pointed arch', 'with an arch', 'with arches')   # the mark, other names
 
 
 def _storey(w, box, i):
@@ -101,6 +103,12 @@ def _spread(w, windows, s, wall, cells, axis, y, blocked):
 def _glaze(w, x, y, z, block, axis):
     """One block of a window: its pane, or for an open window, nothing."""
     w.remove(x, y, z) if block == OPEN else w.put(x, y, z, block, axis=axis)
+
+
+def _no_round_arch(src, n, value, example):
+    """Stop on a round arch: Mason's one arch is pointed."""
+    if re.search(r'\b(round|rounded|semicircular)( arch(es|ed)?)?\b', value):
+        _err(src, n, f"Mason's arch is a pointed one, stepped in from stairs: write it like '{example}'")
 
 
 def _arch(w, pair, y, block, axis):

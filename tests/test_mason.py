@@ -2465,6 +2465,22 @@ class Step46Arches(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep46(unittest.TestCase):
+    def check(self, text, expect):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 9 wide, 6 deep, 4 tall\n' + text + '\n')
+        self.assertIn(expect, str(cm.exception), text)
+
+    def test_round_arches_and_an_arch_line(self):
+        self.check('windows: 2 per wall, 2 wide, 3 tall, round arch', "Mason's arch is a pointed one")
+        self.check('door: front, 2 wide, rounded', "door: front, 2 wide, arched")
+        self.check('arches: windows', "an arch goes on its opening's line")
+
+    def test_with_arches(self):
+        b = compile_text('box: 9 wide, 6 deep, 4 tall\nwindows: 2 per wall, 2 wide, 3 tall, with arches\n')
+        self.assertTrue(b.windows.arched)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

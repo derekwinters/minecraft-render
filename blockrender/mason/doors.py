@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..palette import PALETTE
-from .geometry import ARCHED, _arch, _door_spot, _pair
+from .geometry import ARCHED, _arch, _door_spot, _no_round_arch, _pair
 from .raised_and_sunk import _steps
 from .reading import FACING, OUT, _err, _flag, _hint, _parts, _phrases, _place
 
@@ -43,6 +43,7 @@ def read_door(src, n, value):
     """'front and back, oak, 2 wide' (any order; places, block and width
     may be left out) -> a Door."""
     places, rest, wide, shift = [], [], 0, (0, 0)
+    _no_round_arch(src, n, value, 'door: front, 2 wide, arched')
     arched, value = _flag(src, n, value, ARCHED)
     for p in _phrases(value):
         p, m = _place(p, DOOR_PLACES), re.fullmatch(r'(\d+)(\s+blocks?)?\s+wide', p)
