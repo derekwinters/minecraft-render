@@ -1446,7 +1446,19 @@ hip roof on top at y = 16.
 | its roof always a hip of the house's block | One fewer thing to say; a square hip is the small pyramid towers have. |
 | windows by the windows line's upstairs rule | No new words; a wall facing the house's roof keeps a window only where the roof is not in front of it. |
 | errors for a corner chimney, a wing's roof and a jetty in its way | Each would need a rule for how they meet; none is needed yet. |
-| trim and weathering not on the tower yet | They are worked out before the roof is built; they can follow when a house needs them. |
+| trim not on the tower yet, and weathering only on its outer walls | Trim is worked out before the roof is built, and weathering goes by the box's edge; both can follow when a house needs them. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 37
+
+Reread all thirty-nine files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `tower: front left, 3 wide, 1 storey above`: "say which corner and how many storeys" | "count the tower's storeys once, from the ground, like 'tower: front left, 3 wide, 3 storeys'" | One message per mistake: the corner, the count and the size each say what is missing. |
+| `tower: front left, back right, ...`: the second corner ignored | "'back right' is extra: a tower stands in one corner" | Nothing a reader writes is dropped without a word. |
+| `turret:` | the same as `tower:` | The word many readers use for a small corner tower. |
+| a tower in the middle of a wall, or two towers? | not added | One corner tower is what greymantle's houses need first. |
 

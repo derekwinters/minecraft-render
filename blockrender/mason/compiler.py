@@ -644,19 +644,18 @@ def _tower(src, n, value):
     """'front left, 3 wide, 3 storeys' (any order) -> a Tower."""
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', None, 0, []
     for p in _phrases(value):
-        m, c = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)( tall| high)?', p), _spot(p)
-        if c and ' ' in c and not where:
-            where = c
-        elif c or re.search(r'\b(storey|story|stories|storeys|above|higher|tall|high)\b', p) and not m or m and storeys:
-            _err(src, n, f"say which corner and how many storeys from the ground, like '{example}'")
-        elif m:
-            storeys = int(m[1])
-        else:
-            rest.append(p)
-    size, _ = _sizes(src, n, ', '.join(rest), example, ('wide',))
-    if not where or not storeys:
-        _err(src, n, f"say which corner and how many storeys from the ground, like '{example}'")
-    return Tower(where, size['wide'], storeys)
+        m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)', p)
+        if re.search(r'\b(above|higher|over|tall|high)\b', p) or m and storeys:
+            _err(src, n, f"count the tower's storeys once, from the ground, like '{example}'")
+        if _spot(p) and where:
+            _err(src, n, f"'{p}' is extra: a tower stands in one corner, like '{example}'")
+        where, storeys = (where or _spot(p), storeys) if _spot(p) else (where, int(m[1]) if m else storeys)
+        rest += [] if _spot(p) or m else [p]
+    if not where or ' ' not in where:
+        _err(src, n, f"which corner? 'front left', 'front right', 'back left' or 'back right', like '{example}'")
+    if not storeys:
+        _err(src, n, f"how many storeys, counted from the ground? Write it like '{example}'")
+    return Tower(where, _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys)
 
 
 def _chimney(src, n, value):
@@ -695,7 +694,7 @@ WORDS = {                 # in the order a file is read: ground up
     'chimney': _chimney,
 }
 SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio',
-           'overhang': 'jetty', 'basement': 'cellar'}
+           'overhang': 'jetty', 'basement': 'cellar', 'turret': 'tower'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs'",

@@ -1966,8 +1966,8 @@ class Step37CornerTower(unittest.TestCase):
         for text, expect in (('tower: front left, 3 wide, 2 storeys', 'more storeys than the box'),
                              ('tower: front left, 4 wide, 3 storeys', 'here 3 to 3'),
                              ('tower: left, 3 wide, 3 storeys', 'which corner'),
-                             ('tower: front left, 3 wide, 1 storey above', 'which corner'),
-                             ('tower: front left, 3 wide', 'which corner'),
+                             ('tower: front left, 3 wide, 1 storey above', 'from the ground'),
+                             ('tower: front left, 3 wide', 'how many storeys'),
                              ('tower: front left, 3 wide, 3 deep, 3 storeys', 'not a size'),
                              ('tower: back right, 3 wide, 3 storeys\nchimney: back right', 'chimney is in the back right'),
                              ('tower: back left, 3 wide, 3 storeys\nwing: left, 4 wide, 3 deep, 1 storey',
@@ -1980,6 +1980,18 @@ class Step37CornerTower(unittest.TestCase):
             compile_text(two.replace('gable, oak', 'gable, oak, steep') + 'tower: front left, 3 wide, 3 storeys\n')
         self.assertIn("under the roof's ridge", str(cm.exception))
         compile_text(two + 'tower: front left, 3 wide, 3 storeys\nwing: right, 4 wide, 3 deep, 1 storey\n')   # the other side: fine
+
+
+class RefinementAfterStep37(unittest.TestCase):
+    def test_tower_words(self):
+        two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nroof: gable, oak\n'
+        self.assertEqual(compile_text(two + 'turret: front right, 3 wide, 3 storeys\n').tower.place, 'front right')
+        for said, expect in (('front left, 3 wide, 3 storeys, 4 storeys', "storeys once, from the ground"),
+                             ('front left, back right, 3 wide, 3 storeys', "'back right' is extra"),
+                             ('front left, 3 storeys', 'say how wide the tower is')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(two + f'tower: {said}\n')
+            self.assertIn(expect, str(cm.exception), said)
 
 
 class StepLabels(unittest.TestCase):
