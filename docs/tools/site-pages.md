@@ -101,12 +101,15 @@ The `site` command takes the same values as `--root` and `--renders`.
   `blueprints/` goes to `styles/`, `blueprints/modular-castle/<module>/` to
   `styles/greymantle/<module>/`, the standalone blueprints (and their old
   modules, such as a bridge's `short-span/` and `long-span/`) to the one
-  module page that holds them now (`blueprints/ward-bridge/long-span/` to
-  `styles/greymantle/ward-stone-bridge/`, `blueprints/dwarven-bridge/` to
+  module page that holds them now (`blueprints/dwarven-bridge/` to
   `styles/dwarven/dwarven-bridge/`, `blueprints/cliff-dock/dock-and-boathouse/`
   to `styles/greymantle/cliff-dock/`), and `tools/adding-a-blueprint/` and
   `tools/blueprint-manifest/` to `tools/adding-a-style/` and
-  `tools/style-manifest/`. The build fails when an old address is a real page
+  `tools/style-manifest/`. A removed module's page goes to the module that
+  replaced it: the ward stone bridge was removed, so
+  `styles/greymantle/ward-stone-bridge/` and its old
+  `blueprints/ward-bridge/` pages (and their `short-span/` and `long-span/`)
+  go to `styles/greymantle/stone-arch-bridge/`. The build fails when an old address is a real page
   again, or, built from this repository's scenes, when a new page is
   missing; a build from another root (the test fixture) skips the redirects
   whose page it does not have. When you move or rename a style or module

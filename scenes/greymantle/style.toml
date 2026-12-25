@@ -3,7 +3,7 @@
 # deepslate-tile roofs) and every building and structure built in it. The one
 # whole-style render is ward 1 (the settled layout, wards/v10_ward.json); each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, bridges)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, apiary, bank, barracks, windmill, bridges)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder.
 #
@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the logging hut and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the proposed logging ward 2, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -29,6 +29,37 @@ outputs = [
   { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court with the fountain, stonemason in the east corner" },
   { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the stonemason" },
 ]
+
+[[render]]
+id = "wards-site-plan"
+title = "Wards 1 to 4 site plan (proposal)"
+scene = ["wards_site_plan.py"]
+outputs = [
+  { glob = "out/wards_site_plan.png", caption = "Proposal: site plan of wards 1 to 4 from above, north (gate) at the bottom, east on the left. Every plot shows its chunk id (chunk x over chunk z); the legend below lists each building by chunk id, ward by ward, front row first and west to east. Yellow outline = ward 1 use changes; G1 to G4 = gates between wards, MG = main gate" },
+  { glob = "out/wards_site_plan_iso.png", caption = "Proposal: the same pads and walls in low detail, from outside ward 1's gate (north-west)" },
+  { glob = "out/wards_site_plan_stagger.png", caption = "Proposal, core and offshoots: ward 3 a 4 x 4 core ward directly behind ward 1 (165-168, -10..-7, seam tower mid back wall); ward 2 (logging) an offshoot set back on the west (162-164, -12..-9); ward 4 (farms) an offshoot on the east that skips row -14 (169-170, -13..-11 plus 169-171, -10..-9); other chunks are open grass outside the walls. Walls and towers derived from the ward outlines; same chunk ids and legend style as the site plan, gates G1 to G5" },
+]
+
+# Logging ward 2 (PROPOSAL, Dec 2026): a 3 x 4 plot ward west of ward 1 on the animal
+# farm wall (USER), a grove per tree species, the logging hut, an empty plot for a future
+# species (USER), 2-wide dirt paths, a fence round each plot with open middles, lights
+# on the fences (USER), mini gate B (USER). Code, constants and sources in ward2/.
+[[render]]
+id = "ward2"
+title = "Ward 2: the logging ward (proposal)"
+summary = "A 3 x 4 plot ward west of ward 1 sharing its animal-farm (west) wall: a grove per tree species, the logging hut, one plot kept for a future species, 2-wide dirt paths, a fence round every plot with the middle 4 of each side open, lanterns on the fence posts and mini gate B into ward 1."
+scene = ["ward2/ward2_scene.py"]
+outputs = [
+  { glob = "out/ward2_iso_front.png", caption = "Ward 2 from the north-west: groves, the logging hut, the new west curtain and towers" },
+  { glob = "out/ward2_iso_back.png", caption = "Ward 2 from the south-west" },
+  { glob = "out/ward2_plan.png", caption = "Top view with ward 1's west column (north at the bottom, east on the left), each plot labelled" },
+  { glob = "out/ward2_context.png", caption = "Ward 2 beside the whole of ward 1 (unchanged), joined by mini gate B" },
+  { glob = "out/ward2_grove.png", caption = "The dark oak grove, canopy cut away: plot fence and openings, fence-post lanterns, flush shroomlights, cross walk" },
+  { glob = "out/ward2_fence.png", caption = "A plot fence corner and opening beside the 2-wide dirt path" },
+  { glob = "out/ward2_gate.png", caption = "Mini gate B in ward 1's west curtain, seen from ward 2's path" },
+]
+hero = "ward2_iso_front.png"
+readme = "ward2/README.md"
 
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
@@ -64,10 +95,10 @@ outputs = ["out/gatehouse_spec_barbican_iso.png", "out/gatehouse_spec_barbican_i
 [[module]]
 id = "curtain"
 title = "Curtain wall and towers"
-summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the buttressed one (Derek's choice, Dec 2026)."
-scene = ["ward_scene.py", "curtain_variants.py"]
+summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the stone wall rail one, buttressed-wallrail (Derek approved it, Dec 2026)."
+scene = ["ward_scene.py", "curtain_variants.py", "curtain_wallrail_section.py"]
 outputs = [
-  { glob = "out/ward_ring_iso.png", caption = "The ring in ward 1: buttressed curtain, corner and seam towers, gatehouse" },
+  { glob = "out/ward_ring_iso.png", caption = "The ring in ward 1: stone wall rail curtain (buttresses under the lantern posts), corner and seam towers, gatehouse" },
   { glob = "out/curtain_variants_baseline_closeup.png", caption = "Plain front wall (no variant, the wall as first built), close up" },
   { glob = "out/curtain_variants_baseline_profile.png", caption = "Plain wall section (no variant)" },
   { glob = "out/curtain_variants_compare.png", caption = "Every texture variant side by side" },
@@ -88,9 +119,33 @@ exports = ["out/curtain_variants/corbelled/ring_corbelled.litematic", "out/curta
 [[module.variants]]
 id = "buttressed"
 title = "Buttressed"
-summary = "The ward 1 wall (Derek's choice, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
-outputs = ["out/curtain_variants_buttressed_*.png"]
+summary = "Ward 1's wall until the stone wall rail replaced it (Derek's choice, then Derek approved the wall rail, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
+outputs = ["out/curtain_variants_buttressed_closeup.png", "out/curtain_variants_buttressed_profile.png"]
 exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/curtain_variants/buttressed/ring_buttressed_viewer.html"]
+
+[[module.variants]]
+id = "buttressed-wallrail"
+title = "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns (ward 1)"
+summary = "The ward 1 wall (Derek's idea, and Derek approved the stone wall rail design for ward 1, Dec 2026): the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a block post (one stone brick in the rail line, no cap) on every world X (Z on the sides) ending in 5 and a lantern post (the block post's stone-brick body, two stone-brick walls, a lantern) on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8; Derek chose that alignment, Dec 2026) and each joined to its post by a full block where the corbel stair was."
+outputs = [
+  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts (one stone block each) on X 2645, 2655, 2665, lantern posts (two wall blocks on a block post) on X 2650, 2660, 2670, each joined to the buttress under it" },
+  { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section at world X 2660, through a lantern post and the buttress under it: one continuous column, the corbel a full block" },
+  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 before (buttressed: merlons, diorite slab coping) above, ward 1 now, the stone wall rail with single-block posts every 5 and lantern posts on two walls every 10, joined to the buttresses under them, below" },
+  { glob = "out/curtain_wallrail_section_iso_field.png", kind = "view", caption = "Full wall section from the field side (north-west), ground to lanterns: the front run X 2645..2672 between the corner tower and the gatehouse, battered plinth, buttresses joined to the lantern posts on X 2650, 2660, 2670, wall rail and block posts on X 2645, 2655, 2665" },
+  { glob = "out/curtain_wallrail_section_iso_ward.png", kind = "view", caption = "The same section from the ward side (south-east): the 3-wide walk on Y 99, the inner railing, the posts from behind, and the ladder up to the walk inside the corner tower (its south-east part cut away)" },
+  { glob = "out/curtain_wallrail_section_front.png", kind = "view", caption = "Front (field) elevation of the section with world X and Y rulers: lanterns at Y 103, rail at Y 100, walk at Y 99, ground at Y 93" },
+  { glob = "out/curtain_wallrail_section_cuts.png", kind = "section", caption = "Cross-sections side by side: through the lantern post and its buttress (X 2660) and through a block post (X 2655)" },
+  { glob = "out/curtain_wallrail_section_cut_lantern.png", kind = "section", caption = "Cross-section at X 2660: buttress, full-block corbel, two-brick post body, two walls and the lantern, one column" },
+  { glob = "out/curtain_wallrail_section_cut_block.png", kind = "section", caption = "Cross-section at X 2655: one stone brick block post in the rail line, stair corbel, plain field face and plinth" },
+  { glob = "out/curtain_wallrail_section_plan.png", kind = "plan", caption = "Plan of the section cut just above the walk: walk 3 wide, inner railing, posts, buttresses below and the ladder shaft in the corner tower" },
+]
+exports = [
+  "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail.litematic",
+  "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail_viewer.html",
+  "out/curtain_wallrail_section_3d/curtain_wallrail_section.litematic",
+  "out/curtain_wallrail_section_3d/curtain_wallrail_section_viewer.html",
+  "out/curtain_wallrail_section_3d/curtain_wallrail_section_placement.txt",
+]
 
 [[module.variants]]
 id = "banded"
@@ -243,9 +298,33 @@ exports = [
 [[module]]
 id = "tall-tower-house"
 title = "Tall tower house"
-summary = "A four-storey crow-stepped tower house with corner turrets, plot (2, 2)."
-scene = ["ward_scene.py", { path = "spec_export.py", args = ["tall"] }]
-outputs = ["out/ward_tall_iso.png"]
+summary = "A four-storey crow-stepped tower house with corner turrets and a switchback stair (straight flights, turning only on flat landings) from the ground floor to the garret, furnished: store, hall, Derek's bedroom, personal storage and garret bunks, plot (2, 2)."
+scene = ["ward_scene.py", "tall_tower_house_stair.py", "tall_tower_house_rooms.py", { path = "spec_export.py", args = ["tall"] }]
+outputs = [
+  { glob = "out/ward_tall_iso.png", caption = "On its plot in the ward" },
+  { glob = "out/tall_tower_house_cutaway.png", caption = "Cutaway from the north-west: the switchback stair along the south wall on every floor, a flat half-landing at each turn", kind = "section" },
+  { glob = "out/tall_tower_house_cutaway_stair.png", caption = "Cutaway from the south-east: every flight and half-landing in profile, ground floor to garret", kind = "section" },
+  { glob = "out/tall_tower_house_section_front.png", caption = "Section through the south wall lane of the stair, looking north: 3 treads up west off the half-landing, the top one set in the floor", kind = "section" },
+  { glob = "out/tall_tower_house_section_side.png", caption = "Section through the east end of the stair (treads and half-landings), looking east", kind = "section" },
+  { glob = "out/tall_tower_house_plans.png", caption = "Plans of every floor: stair, floor and half-landings, openings and guard rails", kind = "plan" },
+  { glob = "out/tall_tower_house_plan_0_groundfloor.png", caption = "Ground floor plan: stair foot", kind = "plan" },
+  { glob = "out/tall_tower_house_plan_1_storey1.png", caption = "Storey 1 plan", kind = "plan" },
+  { glob = "out/tall_tower_house_plan_2_storey2.png", caption = "Storey 2 plan", kind = "plan" },
+  { glob = "out/tall_tower_house_plan_3_storey3.png", caption = "Storey 3 plan", kind = "plan" },
+  { glob = "out/tall_tower_house_plan_4_garret.png", caption = "Garret plan: the stair arrives", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_cutaway.png", caption = "Furnished, cutaway from the north-west: store, hall, Derek's bedroom, personal storage and garret bunks", kind = "section" },
+  { glob = "out/tall_tower_house_room_0_groundfloor.png", caption = "Ground floor store: cask rack, upright barrels, double chest, hay, stair foot", kind = "section" },
+  { glob = "out/tall_tower_house_room_1_storey1.png", caption = "Storey 1 hall: long table with benches, lord's seat, red runner, sideboard, fireplace, lanterns and candles", kind = "section" },
+  { glob = "out/tall_tower_house_room_2_storey2.png", caption = "Storey 2, Derek's bedroom: red bed, night stands, banner, clothes chest, rug, desk, lectern, fireplace; the wardrobe on the east wall", kind = "section" },
+  { glob = "out/tall_tower_house_room_3_storey3.png", caption = "Storey 3, personal storage: stacked double chests (one moved to the north wall), barrels, shulker shelf, ender chest, crafting table", kind = "section" },
+  { glob = "out/tall_tower_house_room_4_garret.png", caption = "Garret: 3 bunks, hay, chests, lantern under the ridge", kind = "section" },
+  { glob = "out/tall_tower_house_rooms_plans.png", caption = "Furnished plans of every floor", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_0_groundfloor.png", caption = "Ground floor plan, furnished: store", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_1_storey1.png", caption = "Storey 1 plan, furnished: hall", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_2_storey2.png", caption = "Storey 2 plan, furnished: Derek's bedroom", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_3_storey3.png", caption = "Storey 3 plan, furnished: personal storage (cut at the floor)", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_4_garret.png", caption = "Garret plan, furnished: bunks", kind = "plan" },
+]
 exports = [
   "out/tall_spec_3d/tall.litematic",
   "out/tall_spec_3d/tall.nbt",
@@ -619,23 +698,25 @@ exports = [
 ]
 readme = "nether-portal/README.md"
 
-# The tavern: a standalone drinking and lodging house in the greymantle style. tavern.py
-# renders every view; export_tavern.py writes the 3D files. Every size is an estimate.
+# The tavern: a standalone drinking and lodging house in the greymantle style on ONE 16 x 16 plot
+# (usable 12 x 12 inside the 2-block gravel lane; USER: one plot, a small amount of lawn). tavern.py
+# renders every view; export_tavern.py writes the 3D files in the plot frame. Sizes are estimates
+# except the plot rules.
 [[module]]
 id = "tavern"
 title = "Tavern"
-summary = "A drinking and lodging house: a grey stone ground storey (17 x 11) with the taproom, a hearth in the west wall and a long bar with barrels and brewing stands behind it, a barrel cellar below, and a jettied timber-and-plaster upper storey of five guest rooms off a corridor, under a steep deepslate-tile gable roof with a stone chimney; a hanging sign and a lantern at the door. One straight stair goes up and one down, sharing a strip along the back wall."
+summary = "A drinking and lodging house on one 16 x 16 plot: everything above grade on the usable 12 x 12 inside the gravel lane, with a small front lawn (the path and two lantern posts) and grass strips round the house left open. A grey stone ground storey (10 x 8) with the taproom, a hearth in the west wall and a bar with a back bar of barrels, a brewing stand, a cauldron and a smoker, a barrel cellar below, and a timber-and-plaster upper storey jettied over the front with three guest rooms off a corridor, under a steep deepslate-tile gable roof with a stone chimney; a hanging sign and a lantern at the door. One straight stair goes up and one down, sharing a strip along the back wall."
 scene = ["tavern/tavern.py", "tavern/export_tavern.py"]
 outputs = [
-  { glob = "out/tavern_iso_front.png", caption = "From the front (front-left): stone storey, jetty, timber-and-plaster upper storey, roof, chimney, the door with its lantern and hanging sign" },
-  { glob = "out/tavern_iso_rear.png", caption = "From the back (back-right): kitchen door, back jetty, east gable window, chimney above the ridge" },
-  { glob = "out/tavern_front.png", caption = "Front elevation, in-game Y" },
+  { glob = "out/tavern_iso_front.png", caption = "From the front (front-left) on its plot: the front lawn with the path and lantern posts, the gravel lane, stone storey, jetty, timber-and-plaster upper storey, roof, chimney, the door with its lantern and hanging sign" },
+  { glob = "out/tavern_iso_rear.png", caption = "From the back (back-right): the flush back wall under the eaves, the corridor and room windows, chimney above the ridge, the grass strips and the lane" },
+  { glob = "out/tavern_front.png", caption = "Front elevation across the whole plot, in-game Y" },
   { glob = "out/tavern_plan_cellar.png", caption = "Cellar plan: barrel racks round the walls and down the middle, chests, the foot of the cellar stair" },
-  { glob = "out/tavern_plan_ground.png", caption = "Ground floor plan: taproom tables and benches, hearth, bar counter and stools, back bar, kitchen, both stairs" },
-  { glob = "out/tavern_plan_upper.png", caption = "Upper floor plan: corridor, five guest rooms (bed, chest, candle), stair hall and the stairwell opening" },
+  { glob = "out/tavern_plan_ground.png", caption = "Ground floor plan on the plot: taproom tables and benches, hearth, bar counter and stools, back bar, both stairs, the front lawn, grass strips and lane" },
+  { glob = "out/tavern_plan_upper.png", caption = "Upper floor plan: three guest rooms (bed, chest, candle) off a 1-wide corridor, the landing and the stairwell opening" },
   { glob = "out/tavern_cutaway_cellar.png", caption = "The cellar in 3D, front wall and everything above the racks taken away" },
   { glob = "out/tavern_cutaway_ground.png", caption = "The taproom in 3D, front and east walls and the upper storey taken away: hearth, tables, bar, back bar, up flight" },
-  { glob = "out/tavern_cutaway_upper.png", caption = "The guest-room floor in 3D, cut above the beds: corridor, rooms, stairwell railing" },
+  { glob = "out/tavern_cutaway_upper.png", caption = "The guest-room floor in 3D, cut just above the beds: corridor, three rooms, the stairwell opening" },
   { glob = "out/tavern_section.png", caption = "Section through the stair strip: the spruce up flight over the stone-brick cellar flight, both from one landing cell" },
 ]
 hero = "tavern_iso_front.png"
@@ -660,7 +741,7 @@ scene = ["apothecary/apothecary.py", "apothecary/export_apothecary.py"]
 outputs = [
   { glob = "out/apothecary_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the round kiln with its steep cone and calcite cowl beside the low hipped shop range and its door hood; the lawn, the gravel lane border and the plot's edge" },
   { glob = "out/apothecary_iso_rear.png", caption = "From the back (back-left): the walled herb garden (cold frame, berries, nether wart, rain cauldron, composter) and the grass behind the kiln" },
-  { glob = "out/apothecary_vs_tavern.png", caption = "The tavern (left) and the apothecary on its plot (right) side by side at the same scale: gable and jetty against cone, drum and hip" },
+  { glob = "out/apothecary_vs_tavern.png", caption = "The tavern (left) and the apothecary (right), each on its own plot, side by side at the same scale: gable and jetty against cone, drum and hip" },
   { glob = "out/apothecary_front.png", caption = "Front elevation across the whole plot, in-game Y" },
   { glob = "out/apothecary_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: shop, counter, the cleric's corner (bed beside the brewing stand), the kiln stillroom with its fire pit, still and stair, the garden and the lawns" },
   { glob = "out/apothecary_plan_drying.png", caption = "Kiln drying floor plan: slats, the copper grate over the fire, barrels, the stair head and its railing" },
@@ -805,6 +886,43 @@ exports = [
 ]
 readme = "barracks/README.md"
 
+# The windmill: a slender greymantle tower mill on ONE 16 x 16 plot, to stand beside the food
+# farm: a low one-storey octagonal stone base 9 across (the store: hay, grain barrels, chests,
+# the front and farm doors) under a deepslate-tile roof ring, and rising out of it an octagonal
+# tower 7 across stepping in to 5, a dark-oak cap under a deepslate-tile roof, and four
+# lattice-and-cloth sails on a windshaft out toward the lane. Centred, with open grass all round.
+# windmill.py renders every view; export_windmill.py writes the 3D files in the plot frame.
+# Sizes are estimates except the plot rules.
+[[module]]
+id = "windmill"
+title = "Windmill"
+summary = "A slender tower mill on a low storage base, on one 16 x 16 plot, to stand beside the food farm, centred with open grass all round (73 of the 144 usable cells). The base is one storey, an octagon 9 across: cobblestone walls under a short sloped ring of deepslate-tile stairs (Y 97..98), holding hay bales and grain barrels 2 high, meal sacks, store barrels and four chests, the foot of the sack hoist, the front door north to the lane and the farm door east, each with a step. Out of its roof rises an octagonal stone-brick tower 7 across for the milling storey, stepping in at a sloped course to 5 across for the bin storey, the polished-andesite band and the dark-oak curb, 25 tall to the ridge; a dark-oak cap 5 x 6 under a deepslate-tile gable roof; four sails (spruce-log stocks 6 long, white-wool cloth behind a spruce-fence lattice) on a windshaft out of the cap toward the lane, sweeping x 1..13 and clearing the ground by 15. Inside the tower: one pair of millstones under a hopper chute with the upright shaft and a grindstone (Y 100), the grain bin (Y 106) and the brake wheel, wallower and hoist head in the cap (Y 112), ladders between floors."
+scene = ["windmill/windmill.py", "windmill/export_windmill.py"]
+outputs = [
+  { glob = "out/windmill_iso_front.png", caption = "From the front-right: the four sails on the hub, the slender tower stepping in from 7 to 5 across, the cap, the low cobblestone base with its roof ring, front door and farm door, open grass round it" },
+  { glob = "out/windmill_iso_rear.png", caption = "From the back: the dark-oak cap and its roof overhang, the sloped course where the tower steps in, the tower rising out of the base roof, the farm door, the open grass behind" },
+  { glob = "out/windmill_front.png", caption = "Front elevation in in-game Y: the sails' sweep across the plot (tips Y 108..120), the hub, the base 9 wide with its roof ring (Y 97..98), the tower 7 and 5 wide" },
+  { glob = "out/windmill_side.png", caption = "Side elevation from the east (the farm side): the sail plane in front of the tower, the cap, band and curb, the base roof and the farm door with its step" },
+  { glob = "out/windmill_plan_site.png", caption = "Site plan cut under the sails: the mill in the middle of the plot, the base roof ring round the tower, the two door steps, open grass all round (73 of the 144 usable cells)" },
+  { glob = "out/windmill_plan_ground.png", caption = "The base storey (Y 94): hay bales and grain barrels 2 high, meal sacks by the farm door, store barrels, four chests, the hoist sack, ladder A on its post, both doors" },
+  { glob = "out/windmill_plan_milling.png", caption = "Milling floor (Y 100): the pair of millstones under the hopper chute, the meal barrel, the upright shaft, the grindstone, ladders A and B, the hoist chain" },
+  { glob = "out/windmill_plan_bin.png", caption = "Bin floor (Y 106): the grain bin over the chute, the upright shaft, the hoist chain, ladder B arriving and ladder C up" },
+  { glob = "out/windmill_plan_cap.png", caption = "Cap floor (Y 112): the windshaft, brake wheel and wallower, the hoist head, ladder C arriving, the cap walls 5 x 6" },
+  { glob = "out/windmill_cutaway_ground.png", caption = "The base storey in 3D, its roof, the tower and the front wall taken away: the store round the walls, the hoist sack, ladder A, the farm door" },
+  { glob = "out/windmill_cutaway_milling.png", caption = "The milling floor in 3D: millstones, hopper chute, upright shaft, meal barrel, grindstone, the ladders and the hoist chain" },
+  { glob = "out/windmill_cutaway_cap.png", caption = "The bin floor and the cap from the front-left: the grain bin over the chute, the upright shaft, ladder C, the windshaft, wallower and brake wheel, the hoist chain" },
+  { glob = "out/windmill_section.png", caption = "Section at x 7 through the windshaft, the upright shaft, the stones and chute, the hoist, ladder A and the front door, looking west: four floors over the base" },
+  { glob = "out/windmill_section_farm.png", caption = "Section at z 7 through the base, the tower and the farm door, looking south: the one-storey base and its roof ring, the tower rising out of it" },
+]
+hero = "windmill_iso_front.png"
+exports = [
+  "out/windmill/windmill.litematic",
+  "out/windmill/windmill.nbt",
+  "out/windmill/windmill_viewer.html",
+  "out/windmill/windmill_placement.txt",
+]
+readme = "windmill/README.md"
+
 # The mini gate between wards: ward 1's east curtain kept as the wall between ward 1 and a
 # new ward 2, pierced by a small gate on a plot seam (the lane carried through the wall).
 # mini_gate.py renders every view; mini_gate_export.py writes the 3D files and the block
@@ -866,7 +984,7 @@ exports = [
 [[module.variants]]
 id = "wall-gate"
 title = "B2: wall gate"
-summary = "The plainest form: a 4-wide x 4-high arched passage through the 4-thick curtain, nothing built up; the walk crosses on the curtain's 2 solid rows, the buttressed field face (plinth and seam buttress) taken out in front of it (62 blocks out, 53 in)."
+summary = "The plainest form: a 4-wide x 4-high arched passage through the 4-thick curtain, nothing built up; the walk crosses on the curtain's 2 solid rows, the field face (plinth and the buttress in front of the passage) taken out in front of it (62 blocks out, 53 in)."
 outputs = [
   { glob = "out/mini_gate_b2_iso_ward2.png", caption = "B2 from ward 2 (east)" },
   { glob = "out/mini_gate_b2_iso_ward1.png", caption = "B2 from inside ward 1" },
@@ -889,43 +1007,11 @@ exports = [
 # long span are both on the module page; deck, parapet and terrain options are
 # variants. Every size is an ESTIMATE, recorded in each bridge's kit.
 
-# The ward stone bridge: greymantle stone, flat deck by default; the stepped deck
-# comes from bridge_stepped.py (build(..., deck="stepped")).
-[[module]]
-id = "ward-stone-bridge"
-title = "Ward stone bridge"
-summary = "A crenellated stone-brick bridge in the ward stone style: one segmental arch (9 clear) on shore abutments with wingwalls, or three arches (35 clear) on two piers with cutwaters and lantern refuges."
-scene = ["bridges/ward-stone/bridge_concept.py", "bridges/ward-stone/bridge_stepped.py"]
-outputs = [
-  { glob = "out/ward_bridge_site.png", caption = "Short span over a stream and long span over a river, from downstream" },
-  { glob = "out/ward_bridge_short_iso.png", caption = "Short span over water, from downstream left" },
-  { glob = "out/ward_bridge_short_front.png", caption = "Short span, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_short_land.png", caption = "Short span over a dry gully with a road" },
-  { glob = "out/ward_bridge_long_iso.png", caption = "Long span over water, from downstream left" },
-  { glob = "out/ward_bridge_long_front.png", caption = "Long span, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_long_plan.png", caption = "Long span, plan from above" },
-]
-hero = "ward_bridge_site.png"
-readme = "bridges/ward-stone/README.md"
-
-[[module.variants]]
-id = "stepped"
-title = "Stepped deck"
-summary = "The walk climbs in half-block slab steps from the banks: to +2 over the short span's arch (rise 5), to +3 over the long span's centre arch and both piers (arches rise 5, 6, 5)."
-outputs = [
-  { glob = "out/ward_bridge_short_stepped_iso.png", caption = "Short span, stepped deck over water, from downstream left" },
-  { glob = "out/ward_bridge_short_stepped_front.png", caption = "Short span, stepped deck, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_short_stepped_walk.png", caption = "Short span cutaway, front parapet removed: the slab steps on the walk", kind = "section" },
-  { glob = "out/ward_bridge_long_stepped_iso.png", caption = "Long span, stepped deck over water, from downstream left" },
-  { glob = "out/ward_bridge_long_stepped_front.png", caption = "Long span, stepped deck, front elevation, in-game Y" },
-  { glob = "out/ward_bridge_long_stepped_walk.png", caption = "Long span cutaway, front parapet removed: the slab steps on the walk", kind = "section" },
-]
-hero = "ward_bridge_short_stepped_iso.png"
-
-# The stone arch bridge: a sibling of the ward stone bridge in the same palette.
+# The stone arch bridge: the castle's ward stone palette.
 # Derek's chosen design: the castle-wall body on 20-block bays with Derek's arch, 5 wide
 # throughout (variant wall-body-20-derek). The earlier choice, pointed (gothic) arches
-# with the fence parapet, stays the default; the other variants are studies. The other arch shapes (round, segmental, flat lintel) and
+# with the fence parapet, stays the default; the other variants are studies. The other
+# arch shapes (round, segmental, flat lintel) and
 # parapets (posts, solid; no merlons) stay as switches.
 [[module]]
 id = "stone-arch-bridge"

@@ -28,6 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import kit as K                              # noqa: E402
+from castlekit import parts as _P            # noqa: E402
+from castlekit.canvas import Canvas as _Canvas  # noqa: E402
 
 # ---------------------------------------------------------------- vertical standard (catalog)
 STOREY = K.STOREY           # AGREED: 6 rows floor to floor
@@ -90,16 +92,17 @@ def _closet_cells(IW, ID):
 
 
 # ================================================================ generic helpers
-NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+# The stair helpers live in castlekit/parts.py (newel stair section), shared
+# with the castlekit tower house form; these wrappers keep the World-based
+# signatures the interiors scenes use (block ids instead of roles).
+NB4 = _P.STAIR_NB4
+nb = _P.stair_nb
+_dir = _P.step_dir
 
 
-def nb(c):
-    return [(c[0] + dx, c[1] + dz) for dx, dz in NB4]
-
-
-def _dir(a, b):
-    dx, dz = b[0] - a[0], b[1] - a[1]
-    return {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(dx, dz)]
+def _wc(w):
+    """A World as an unrotated Canvas whose role names are block ids."""
+    return _Canvas(w, roles=str)
 
 
 def solid_full(w, p):
@@ -121,74 +124,77 @@ def air_like(w, p):
 
 
 def stair_path(cycle, start, landings, floors, steps=STEPS):
-    """[(cell, walking y, kind)] along a cycle of world (x, z) cells.
-    Storey k: landings[k] cells at floors[k], then `steps` treads rising 1
-    each; the next rise lands on floors[k + 1]. kind: 'land<k>' or 'step'."""
-    out, i, n = [], start, len(cycle)
-    for k, ln in enumerate(landings):
-        F = floors[k]
-        for _ in range(ln):
-            out.append((cycle[i % n], F, f'land{k}'))
-            i += 1
-        for j in range(1, steps + 1):
-            out.append((cycle[i % n], F + j, 'step'))
-            i += 1
-    out.append((cycle[i % n], floors[len(landings)], f'land{len(landings)}'))
-    return out
+    """[(cell, walking y, kind)] along a cycle of world (x, z) cells
+    (castlekit.parts.stair_path)."""
+    return _P.stair_path(cycle, start, landings, floors, steps)
 
 
 def cut_stair(w, path, floors, tread):
-    """Treads, a 2-block headroom cut over every walking cell, and a tidy
-    opening: where the cut took only one layer of a slab, take the other
-    too (unless it carries a tread), so a floor is 2 thick or open."""
-    for (c, s, kind), nxt in zip(path, path[1:] + [None]):
-        if kind == 'step':
-            w.put(c[0], s - 1, c[1], tread, facing=_dir(c, nxt[0]))
-    for (c, s, kind) in path:
-        for y in (s, s + 1):
-            b = w.get(c[0], y, c[1])
-            if b is not None and b.name != tread:
-                w.remove(c[0], y, c[1])
-    support = {(c, s - 1) for (c, s, kind) in path}
-    cells = {c for c, _, _ in path}
-    for F in floors[1:]:
-        for c in cells:
-            have = [y for y in (F - 2, F - 1) if w.get(c[0], y, c[1]) is not None]
-            if len(have) == 1 and (c, have[0]) not in support:
-                if w.get(c[0], have[0], c[1]).name != tread:
-                    w.remove(c[0], have[0], c[1])
+    """Treads, headroom cut and a tidy slab opening (castlekit.parts.cut_stair)."""
+    _P.cut_stair(_wc(w), path, floors, tread)
 
 
 def holes(w, path, F):
     """Stair cells with no floor block under the walking level F."""
-    return {c for c, _, _ in path if w.get(c[0], F - 1, c[1]) is None}
+    return _P.stair_holes(_wc(w), path, F)
 
 
-def landing(path, k):
-    return [c for (c, s, kind) in path if kind == f'land{k}']
+landing = _P.stair_landing
 
 
 def rail_cells(w, path, k, F, room):
-    """Room cells that need a guard rail on floor k: next to an opening or
-    to a tread 2+ above the floor, except the way off the landing."""
-    land = landing(path, k)
-    exits = {e for c in land for e in nb(c)}
-    danger = holes(w, path, F) | {c for (c, s, kind) in path
-                                  if kind == 'step' and F + 2 <= s < F + STOREY}
-    return [e for e in room if e not in exits and e not in land and
-            any(n in danger for n in nb(e))]
+    """Room cells that need a guard rail on floor k (castlekit.parts.stair_rail_cells)."""
+    return _P.stair_rail_cells(_wc(w), path, k, F, room, STOREY)
 
 
-def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, local=None):
+def check_turns(w, path):
+    """Flat turns: wherever the walking direction changes (the cell before,
+    this cell and the next not in a line) the cell is a landing (kind
+    'land<k>' or 'turn', never a 'step'), walked level with the cell before
+    it, on a solid full block; every tread is a stair block facing the way
+    it is walked, onto it and off it. Returns (number of turns, failures)."""
+    bad, turns = [], 0
+    for n, (c, s, kind) in enumerate(path):
+        x, z = c
+        d_in = _dir(path[n - 1][0], c) if n else None
+        d_out = _dir(c, path[n + 1][0]) if n + 1 < len(path) else None
+        if kind == 'step':
+            b = w.get(x, s - 1, z)
+            face = b.props.get('facing') if b is not None else None
+            if b is None or not b.name.endswith('_stairs') or \
+                    face not in {d for d in (d_in, d_out) if d}:
+                bad.append(f'#{n} {c} y={s}: tread is {b}, walked {d_in} -> {d_out}')
+            elif d_in and face != d_in:
+                bad.append(f'#{n} {c} y={s}: tread faces {face}, walked onto going {d_in}')
+        if d_in is None or d_out is None or d_in == d_out:
+            continue
+        turns += 1
+        if kind == 'step':
+            bad.append(f'#{n} {c} y={s}: the stair turns {d_in} -> {d_out} on a tread')
+        if s != path[n - 1][1]:
+            bad.append(f'#{n} {c} y={s}: the stair turns {d_in} -> {d_out} on a rise '
+                       f'(from y={path[n - 1][1]}), not on a flat landing')
+        if not solid_full(w, (x, s - 1, z)):
+            bad.append(f'#{n} {c} y={s}: turn landing not on a solid full block '
+                       f'({w.get(x, s - 1, z)})')
+    return turns, bad
+
+
+def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, local=None,
+                flat_turns=False):
     """Walk the stair; check rise <= 1, >= 2 air over every walking cell,
     that each landing opens onto its floor, and that every slab cell outside
-    the stair opening is exactly 2 solid blocks. Returns report lines;
-    raises AssertionError on failure.
+    the stair opening is exactly 2 solid blocks (a tread or a turn landing
+    of the stair itself, and the block holding one up, may sit in a slab row
+    of the opening). flat_turns:
+    also check_turns (the stair changes direction only on flat landings).
+    Returns report lines; raises AssertionError on failure.
     interior: world (x, z) cells inside the walls; solid_cells: cells that
     run solid through the slabs (newel, chimney breast) and are skipped.
     local: optional (x, z) -> cell label for the report."""
     lines, bad, prev = [], [], None
     loc = local or (lambda x, z: (x, z))
+    support = {(c, s - 1) for c, s, _ in path}
     for n, (c, s, kind) in enumerate(path):
         x, z = c
         if w.blocks.get((x, s - 1, z)) is None:
@@ -230,9 +236,10 @@ def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, loca
             if not two:
                 if c in cells:
                     opening.append(c)
-                    left = [w.get(x, y, z) for y in (F - 2, F - 1)]
+                    left = [(y, w.get(x, y, z)) for y in (F - 2, F - 1)]
                     if any(b is not None and b.get('shape', '') != 'stairs' and
-                           'stairs' not in b.name for b in left):
+                           'stairs' not in b.name and (c, y) not in support and
+                           (c, y + 1) not in support for y, b in left):
                         bad.append(f'slab {k} cell {c}: 1-block shelf in the opening')
                     continue
                 bad.append(f'slab {k} (walk y={F}) cell {c} not 2 solid blocks')
@@ -249,6 +256,12 @@ def check_stair(w, path, floors, slab_floors, interior, solid_cells, title, loca
     head_min = min(int(l.split('clear above ')[1]) for l in lines)
     out = [f'Stair check, {title}: {len(path)} cells, rises {sorted(set(rises))}, '
            f'min clear headroom {head_min}']
+    if flat_turns:
+        turns, tb = check_turns(w, path)
+        bad += tb
+        out.append(f'Turn check: {turns} changes of direction, '
+                   f'{"all on flat landings" if not tb else f"{len(tb)} failures"}; '
+                   f'{sum(k == "step" for _, _, k in path)} treads, each in a straight run')
     out += lines + ['Slab check:'] + slab_lines
     out.append('RESULT: ' + ('PASS' if not bad else 'FAIL'))
     out += ['  ' + b for b in bad]
@@ -455,14 +468,14 @@ def chimney(w, t, hearths):
 
 
 # ================================================================ stair
-def stair(w, t):
-    """Newel post, treads, headroom cut, guard rails. Returns the path in
-    world cells."""
+def stair(w, t, newel_lo=None):
+    """Newel post (from newel_lo, default the ground slab's lower row g - 2),
+    treads, headroom cut. Returns the path in world cells."""
     sp = t.spec
     cyc = [t.W(c) for c in sp['cycle']]
     path = stair_path(cyc, sp['start'], sp['landings'], t.floors)
     nx, nz = sp['newel']
-    for y in range(t.g - 2, t.top + 1):
+    for y in range(t.g - 2 if newel_lo is None else newel_lo, t.top + 1):
         _put(w, t, nx, y, nz, MAT['newel'])
     _put(w, t, nx, t.top + 1, nz, MAT['rail_stone'])          # post end in the garret
     cut_stair(w, path, t.floors, MAT['tread'])
@@ -470,17 +483,11 @@ def stair(w, t):
 
 
 def rails(w, t, path):
-    cyc = {c for c, _, _ in path}
+    """Guard rails round the stair (castlekit.parts.stair_rails): stone on the
+    ground floor, spruce fence above, never over the breast or the newel."""
     solid = {t.W(c) for c in t.breast} | {t.W(t.spec['newel'])}
-    for k, F in enumerate(t.floors):
-        if k < t.n:
-            room = [t.W(c) for c in t.interior() if t.W(c) not in cyc | solid]
-        else:
-            room = [t.W(c) for c in t.interior()
-                    if t.W(c) not in solid | holes(w, path, F)]
-        mat = MAT['rail_stone'] if k == 0 else MAT['rail_wood']
-        for (x, z) in rail_cells(w, path, k, F, room):
-            w.put(x, F, z, mat)
+    _P.stair_rails(_wc(w), path, t.floors, [t.W(c) for c in t.interior()], solid, STOREY,
+                   MAT['rail_stone'], MAT['rail_wood'])
 
 
 # ================================================================ turret closets
