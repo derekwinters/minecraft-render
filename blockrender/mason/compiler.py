@@ -190,6 +190,7 @@ class Roof:
     ridge_along: str = '' # 'x' or 'z', set when built
     parapet: bool = False # a flat roof's edge: a ring of wall in place of the overhang
     steep: bool = False   # climbs twice as fast, full blocks under the stairs
+    ridge: str = ''       # 'x' (side to side) or 'z' (front to back) when the file says; '' means the longer side
 
 
 @dataclass
@@ -555,13 +556,17 @@ def _roof(src, n, value):
         return p if p in ROOF_STYLES else None
     parapet, value = _flag(value, ('parapet', 'with a parapet'))
     steep, value = _flag(value, ('steep', 'steeply pitched'))
-    parts, high = [], None
+    parts, high, ridge = [], None, ''
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
+        r = re.fullmatch(r'(?:the )?ridge (?:runs )?(?:from )?(front to back|back to front|side to side|'
+                         r'left to right|right to left)', p)
         if m and m[1] != 'back':
             _err(src, n, "a shed roof can only be high at the back so far: write 'high at the back'")
         high = high or bool(m)
-        if not m:
+        if r:
+            ridge = 'z' if 'front' in r[1] else 'x'
+        elif not m:
             parts.append(p)
     kind, block = _parts(src, n, ', '.join(parts), style, 'roof: gable, oak')
     if kind is None:
@@ -572,12 +577,15 @@ def _roof(src, n, value):
         _err(src, n, f"only a flat roof has a parapet; a {kind} roof sheds its rain over the eaves")
     if steep and kind == 'flat':
         _err(src, n, "a flat roof doesn't slope: leave out 'steep'")
+    if ridge and kind in ('shed', 'flat'):
+        _err(src, n, f"a {kind} roof has no ridge" + (": it is high at the back" if kind == 'shed' else '')
+             + "; only a gable or hip roof says which way its ridge runs")
     stairs = _stair_block(src, n, block or ROOF_BLOCK)
     if stairs.replace('_stairs', '_slab') not in PALETTE:     # every style needs both
         both = [k[:-7] for k in PALETTE if k.endswith('_stairs') and k[:-7] + '_slab' in PALETTE]
         _err(src, n, f"there are no slabs of '{block}': a roof is made of stairs and slabs."
                      f"{_hint(stairs[:-7], both).replace('_', ' ')}")
-    return Roof(kind, stairs, parapet=parapet, steep=steep)
+    return Roof(kind, stairs, parapet=parapet, steep=steep, ridge=ridge)
 
 
 def _chimney(src, n, value):
@@ -1097,8 +1105,8 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     a wall, the wall is filled up to it. Nothing goes in a column x where
     keep_out(x), and along_x=True runs the ridge along x whatever the
     box's shape (a wing's roof runs out from the box and stops at it)."""
-    if along_x is None:
-        along_x = roof.style in ('shed', 'flat') or box.width >= box.depth
+    if along_x is None:                                 # as the file says, else along the longer side
+        along_x = roof.style in ('shed', 'flat') or roof.ridge == 'x' or not roof.ridge and box.width >= box.depth
     roof.ridge_along = 'x' if along_x else 'z'
     # u runs along the ridge, v across it (from the low front side up).
     u0, u1 = (box.x0, box.x1) if along_x else (box.z0, box.z1)

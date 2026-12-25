@@ -1685,6 +1685,43 @@ class RefinementAfterStep31(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), said)
 
 
+class Step32FrontGable(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step32_front_gable.mason'))
+
+    def test_the_ridge_runs_front_to_back(self):
+        w, r = self.b.world, self.b.roof
+        self.assertEqual((r.ridge, r.ridge_along, r.ridge_y), ('z', 'z', 17))
+        self.assertEqual(w.get(7, 17, 3).name, 'deepslate_tile_slab')       # over the jetty's front edge
+        self.assertEqual(w.get(5, 13, 6).props['facing'], '+x')              # the left slope climbs to the right
+        self.assertEqual(w.get(7, 12, 4).name, 'calcite')                     # the gable over the front
+        self.assertEqual(self.b.chimney.top, 19)
+
+    def test_only_the_roof_and_what_rises_with_it_change_from_step31(self):
+        old = compile_file(os.path.join(STEPS, 'step31_double_door.mason'))
+        diff = changed(old.world, self.b.world)
+        self.assertEqual(min(y for _, y, _ in diff), old.box.top)             # the eaves' row and up
+        under = {p for p, blk in old.world.items() if p[1] < old.box.top}
+        self.assertEqual({p: blk.name for p, blk in self.b.world.items() if p in under},
+                         {p: blk.name for p, blk in old.world.items() if p in under})
+
+    def test_words_and_styles(self):
+        box = 'box: 5 wide, 9 deep, 3 tall\n'
+        for said, along in (('gable, oak', 'z'), ('gable, oak, ridge side to side', 'x'),
+                            ('gable, oak, ridge left to right', 'x'), ('hip, oak, the ridge runs front to back', 'z'),
+                            ('steep gable, ridge back to front', 'z')):
+            self.assertEqual(compile_text(box + f'roof: {said}\n').roof.ridge_along, along, said)
+        turned = compile_text(BOX + 'roof: gable, oak, ridge front to back\n')
+        same = compile_text(BOX.replace('7 wide, 5 deep', '5 deep, 7 wide') + 'roof: gable, oak\n')
+        self.assertEqual(turned.roof.ridge_along, 'z')
+        self.assertNotEqual(changed(turned.world, same.world), set())
+        for said, expect in (('shed, ridge front to back', 'a shed roof has no ridge: it is high at the back'),
+                             ('flat, ridge side to side', 'a flat roof has no ridge')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + f'roof: {said}\n')
+            self.assertIn(expect, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

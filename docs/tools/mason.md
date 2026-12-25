@@ -70,7 +70,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is oak planks; the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. Left out, the block is glass panes and the windows are 1 tall (`windows: 2 per wall`). |
 | `trim` | `trim: deepslate bricks` | Optional. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is oak. Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far) and `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is oak. Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. Left out, the block is bricks. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
@@ -278,12 +278,17 @@ so.
 ### How a gable roof is built
 
 The ridge runs along the box's longer side (along the width when the box
-is square). The roof overhangs the walls by one block all round and climbs
+is square), unless the roof line says which way: `ridge front to back`
+puts a gable over the front wall and one over the back, `ridge side to
+side` puts them over the side walls. The roof overhangs the walls by one block all round and climbs
 one block for each block inward. When the span is odd, a slab of the same
 block caps the ridge. The triangles at each end are the walls' block
 (the `upstairs` block, when there is one).
 
 ### How a hip roof is built
+
+(`ridge front to back` and `ridge side to side` turn a hip roof's short
+ridge the same way as a gable's.)
 
 Like a gable roof, but the two ends slope too, so there are no
 triangles of wall. Each layer is a ring of stairs one block inside the
@@ -1175,4 +1180,28 @@ blocks.
 | `door: front, 2 wide, 2 wide`: "there is no door of '2 wide'" | "'2 wide' is extra: say how wide once" | The same message as any other part given twice. |
 | `door: front 2 wide and back`? | not added | Each door its own width means a size inside a place; it can come when a house needs it. |
 | windows spread round a pair on an odd wall? | not changed | The lopsided front is the honest result of a pair on a 7-wide wall, and the docs say an 8-wide box centres it; a special spacing rule for that case would be one more thing to learn. |
+
+### Step 32: a gable at the front
+
+Added the ridge's direction to the roof line, with no new word: `roof:
+gable, deepslate tiles, steep, ridge front to back` on the step 31
+house. The steep slate gable now faces the front over the jetty, the
+ridge at y = 17, and the chimney rises with it to y = 19.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `ridge front to back` (and `ridge side to side`) | yes | Says what a builder looks at: the top line of the roof and which way it runs. It names both ends, so it can't be read the wrong way round, and it works for a hip roof's ridge too. |
+| `gable at the front` | no | Puts `gable` twice on the line (`roof: gable, ..., gable at the front`), and on a hip roof there is no gable to put anywhere. |
+| `gables at the sides` | no | The same twin word, and it names the default, which a file rarely needs to say. |
+| `facing the front` | no | A roof's "facing" could mean its slope or its gable; readers split on it. |
+
+| Choice | Why |
+|---|---|
+| left out: along the longer side, as before | Every earlier file builds the same. |
+| `ridge side to side` too | A deep box (5 wide, 9 deep) would otherwise always get its gable at the front; this keeps it across. |
+| gable and hip only | A shed roof has no ridge (it is high at the back) and a flat roof has none: Mason says so. |
+| a wing's roof still runs out from the box | The ridge line is about the box; a turned wing roof can come when a house needs it. |
+| the gable ends are the walls' block, upstairs block when there is one | The same rule as the side gables. |
+
+Every earlier file still compiles to exactly the same blocks.
 

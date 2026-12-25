@@ -404,3 +404,17 @@ outputs = [
   { glob = "out/mason_step31_double_door_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step31_double_door_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step32-front-gable"
+title = "Mason step 32: a gable at the front"
+scene = [{ path = "mason/mason_steps.py", args = ["step32_front_gable"] }]
+outputs = [
+  { glob = "out/mason_step32_front_gable_front.png", caption = "Front elevation with rulers: the steep slate gable faces the front, its ridge at y = 17" },
+  { glob = "out/mason_step32_front_gable_iso.png", caption = "Isometric view: the ridge runs from front to back" },
+  { glob = "out/mason_step32_front_gable_side.png", caption = "Cut through the door, seen from the left: along the ridge, a gable at each end" },
+  { glob = "out/mason_step32_front_gable_rear.png", caption = "Isometric view from behind: the back gable" },
+  { glob = "out/mason_step32_front_gable_section.png", caption = "Cut through the middle, seen from the front: the back gable" },
+  { glob = "out/mason_step32_front_gable_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step32_front_gable_top.png", caption = "Plan from above, chunk edges dashed" },
+]

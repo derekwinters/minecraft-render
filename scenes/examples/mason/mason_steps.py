@@ -43,6 +43,8 @@ def roof_point(b):
         return ((x.x0 + x.x1 + 1) / 2, x.top + (zm - x.z0 + 2) / 2 + 0.5, zm + 0.5)
     if r.ridge_along == 'x':
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y - 0.5, x.z0 + 0.5)
+    if r.ridge:                                       # the file turned it: the ridge's front end
+        return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + 0.25, x.storey_box(x.storeys - 1).z0 - 1)
     return (x.x0 + 0.5, r.ridge_y - 0.5, (x.z0 + x.z1 + 1) / 2)
 
 
@@ -378,6 +380,9 @@ def side_labels(b):
         k = 2                                         # two rows in from the overhang
         out.append(L(line(b, 'roof', f'2 up for each 1 in, ridge at y = {r.ridge_y}'),
                      (mx, x.top + 2 * k + 0.5, x.storey_box(x.storeys - 1).z0 - 1 + k + 0.5), side='right'))
+    if r and r.ridge_along == 'z':                    # cut along its ridge, a gable at each end
+        out.append(L(line(b, 'roof', f'ridge at y = {r.ridge_y}'),
+                     (mx, r.ridge_y + 0.25, x.z1 - 0.5), side='right'))
     if b.balcony:
         bx, by, bz = b.balcony.door
         out.append(L(line(b, 'balcony', f'floor at y = {by - 1}, level with the upper floor'),
