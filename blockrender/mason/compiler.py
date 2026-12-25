@@ -91,23 +91,10 @@ class Box:
         """The block of storey i's walls."""
         return self.upstairs if i and self.upstairs else self.walls
 
-    @property
-    def top(self):
-        """y of the highest wall layer."""
-        return self.storey_base(self.storeys) - 2
-
-    @property
-    def cellar_floor(self):
-        """y of the cellar's floor."""
-        return self.base - 2 - self.cellar
-
-    @property
-    def x1(self):
-        return self.x0 + self.width - 1
-
-    @property
-    def z1(self):
-        return self.z0 + self.depth - 1
+    top = property(lambda self: self.storey_base(self.storeys) - 2)    # y of the highest wall layer
+    cellar_floor = property(lambda self: self.base - 2 - self.cellar)   # y of the cellar's floor
+    x1 = property(lambda self: self.x0 + self.width - 1)               # the back-right corner
+    z1 = property(lambda self: self.z0 + self.depth - 1)
 
 
 @dataclass
@@ -331,10 +318,10 @@ def _count(word, unit, example, then=''):
     'sunk: 1 block', _count('sunk', 'block', 1) reads 1. `then` is a
     pattern for words that may follow ('tall')."""
     def read(src, n, value):
-        m = re.fullmatch(rf'(\d+)(\s+{unit}s?)?{then}', value)
-        if not m or not int(m[1]):
+        got = _number(rf'(\d+)(\s+{unit}s?)?{then}')(value)
+        if not got:
             _err(src, n, f"{word} should be how many {unit}s, like '{word}: {example}', not '{value}'")
-        return int(m[1])
+        return got
     return read
 
 
@@ -375,6 +362,13 @@ def _box(src, n, value):
     return Box(size['wide'], size['deep'], size['tall'])
 
 
+def _storeys(src, n, value):
+    """'2' -> 2. A cellar is not counted here: it has a line of its own."""
+    if 'cellar' in value or 'basement' in value:
+        _err(src, n, "the cellar goes on a line of its own, like 'cellar: 3 tall'")
+    return _count('storeys', 'storey', 2)(src, n, value)
+
+
 def _at(src, n, value):
     """'4 from left, 5 from front' -> (4, 5); 'middle' -> None (centred)."""
     if value in ('middle', 'centre', 'center'):
@@ -397,12 +391,6 @@ def _raised(src, n, value):
     if not height:
         _err(src, n, "how high? Write it like 'raised: 1 block on cobblestone'")
     return Plinth(height, _block(src, n, block, PLINTH_BLOCK))
-
-
-def _wing(src, n, value):
-    """'right, 5 wide, 3 deep' (any order) -> a Wing."""
-    size, side = _sizes(src, n, value, 'wing: right, 5 wide, 3 deep', ('wide', 'deep'), ('left', 'right'))
-    return Wing(side == 'right', size['wide'], size['deep'])
 
 
 def _aged(block):
@@ -441,6 +429,12 @@ def _floor(src, n, value):
     return _block(src, n, value)
 
 
+def _wing(src, n, value):
+    """'right, 5 wide, 3 deep' (any order) -> a Wing."""
+    size, side = _sizes(src, n, value, 'wing: right, 5 wide, 3 deep', ('wide', 'deep'), ('left', 'right'))
+    return Wing(side == 'right', size['wide'], size['deep'])
+
+
 DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right',
                'wing front': 'wing front', 'wing': 'wing front', 'front of the wing': 'wing front'}
 
@@ -469,15 +463,31 @@ def _door(src, n, value):
             rest.append(p)
     _, p = _parts(src, n, ', '.join(rest), lambda p: None, 'door: front, oak')
     places, wide = list(dict.fromkeys(places)) or ['front'], wide or 1
-    if p is None:
-        return Door(DOOR_BLOCK, places, wide)
-    name = '_'.join(p.split())
+    name = '_'.join(p.split()) if p else DOOR_BLOCK
     for guess in (name, name + '_door'):
         if guess in PALETTE and PALETTE[guess].shape == 'door':
             return Door(guess, places, wide)
     doors = [k[:-5] for k, m in PALETTE.items() if m.shape == 'door' and k.endswith('_door')]
     hint = _hint(name.removesuffix('_door'), doors).replace('_', ' ')
     _err(src, n, f"there is no door of '{p}'.{hint} Doors: {', '.join(doors).replace('_', ' ')}")
+
+
+def _jetty(src, n, value):
+    """'1 block at the front' or 'front and sides' (the number may be left
+    out: 1 block) -> (blocks out, whether at the sides too)."""
+    depth, sides = None, False
+    for p in _phrases(re.sub(r'\bat\b', ',', value)):
+        p, m = _place(p, ('front', 'sides')), re.fullmatch(r'(\d+)(\s+blocks?)?', p)
+        if m and int(m[1]) and depth is None:
+            depth = int(m[1])
+        elif p in ('sides', 'both sides'):
+            sides = True
+        elif p in ('back', 'left', 'right', 'left side', 'right side'):
+            _err(src, n, "a jetty is at the front, or the front and sides, so far: "
+                         "write 'jetty: 1 block at the front' or 'jetty: front and sides'")
+        elif p != 'front':
+            _err(src, n, f"'{p}' is extra: write it like 'jetty: 1 block at the front'")
+    return depth or 1, sides
 
 
 def _patio(src, n, value):
@@ -493,24 +503,6 @@ def _balcony(src, n, value):
     on_posts, value = _flag(value, ('on posts', 'posts'))
     _, block = _front(src, n, value, 'balcony: front, oak')
     return Balcony(_block(src, n, block, PATIO_BLOCK), on_posts)
-
-
-def _jetty(src, n, value):
-    """'1 block at the front' or 'front and sides' (the number may be left
-    out: 1 block) -> (blocks out, whether at the sides too)."""
-    depth, sides = None, False
-    for p in _phrases(re.sub(r'\bat\b', ',', value)):
-        p, m = _place(p, ('front', 'sides')), re.fullmatch(r'(\d+)(\s+blocks?)?', p)
-        if m and int(m[1]) and depth is None:
-            depth = int(m[1])
-        elif p in ('sides', 'both sides', 'the sides'):
-            sides = True
-        elif p in ('back', 'left', 'right', 'left side', 'right side'):
-            _err(src, n, "a jetty is at the front, or the front and sides, so far: "
-                         "write 'jetty: 1 block at the front' or 'jetty: front and sides'")
-        elif p != 'front':
-            _err(src, n, f"'{p}' is extra: write it like 'jetty: 1 block at the front'")
-    return depth or 1, sides
 
 
 def _windows(src, n, value):
@@ -535,20 +527,14 @@ def _windows(src, n, value):
     return Windows(count, _block(src, n, block, WINDOW_BLOCK), tall or 1)
 
 
-def _storeys(src, n, value):
-    """'2' -> 2. A cellar is not counted here: it has a line of its own."""
-    if 'cellar' in value or 'basement' in value:
-        _err(src, n, "the cellar goes on a line of its own, like 'cellar: 3 tall'")
-    return _count('storeys', 'storey', 2)(src, n, value)
-
-
 ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed'}   # other names for a style
 
 
 def _roof(src, n, value):
     """'gable, oak' (either order; the block may be left out) -> a Roof. A
-    shed may say which side is high: 'shed, high at the back, oak'; a flat
-    roof may have a parapet: 'flat, oak, parapet'."""
+    shed may say which side is high ('shed, high at the back'), a flat roof
+    may have a parapet ('flat, oak, parapet'), a sloping one may be steep,
+    and a gable or hip may say which way its ridge runs ('ridge front to back')."""
     def style(p):
         p = ROOF_SAME_AS.get(p, p)
         if p not in ROOF_STYLES and difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
@@ -633,16 +619,16 @@ WORDS = {                 # in the order a file is read: ground up
 }
 SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio',
            'overhang': 'jetty', 'basement': 'cellar'}
-PART_OF = {               # words that are a part of another word's line
-    'upstairs': "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
-    'beam': "the beam is the corners' block: set it with 'corners: oak logs'",
-    'foot': "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
-    'hearth': "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
-    'ridge': "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
-}
-PART_OF.update(dict.fromkeys(('base', 'base course', 'footing'), PART_OF['foot']), fireplace=PART_OF['hearth'])
-PART_OF['weathering'] = "weathering goes on the walls line, like 'walls: stone bricks, weathered'"
-PART_OF.update(dict.fromkeys(('lintel', 'sill'), "lintels and sills are the trim: write it like 'trim: deepslate bricks'"))
+PART_OF = {word: say for words, say in {   # words that are a part of another word's line
+    ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
+    ('beam',): "the beam is the corners' block: set it with 'corners: oak logs'",
+    ('foot', 'base', 'base course', 'footing'):
+        "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
+    ('hearth', 'fireplace'): "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
+    ('ridge',): "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
+    ('weathering',): "weathering goes on the walls line, like 'walls: stone bricks, weathered'",
+    ('lintel', 'sill'): "lintels and sills are the trim: write it like 'trim: deepslate bricks'",
+}.items() for word in words}
 
 
 def parse(text, src='<text>'):
@@ -809,7 +795,6 @@ def compile_text(text, src='<text>'):
         for i, (x, z) in enumerate(pair):               # a pair hinged at its outer sides
             hinge = 'left' if len(pair) == 1 or (i == 0) == (out[1] - out[0] < 0) else 'right'
             w.door(x, box.base, z, door.block, facing=FACING[out], hinge=hinge)
-        for x, z in pair:
             if place != 'front':                        # its own step, when raised or sunk
                 steps[:0] = _steps(w, b, x, z, out, rise, plinth)
             if b is box:
@@ -823,10 +808,10 @@ def compile_text(text, src='<text>'):
     windows = got.get('windows')
     doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
     fire = [ch.fire] if ch and ch.hearth else []
-    if windows and windows.tall >= box.height:          # a row of wall under each, from the floor
-        fail('windows', f'a window {windows.tall} tall needs a storey at least {windows.tall + 1} tall: '
-                        f'windows start 1 block above the floor')
     if windows:                                         # no windows beside a door or a hearth
+        if windows.tall >= box.height:                  # a row of wall under each, from the floor
+            fail('windows', f'a window {windows.tall} tall needs a storey at least {windows.tall + 1} tall: '
+                            f'windows start 1 block above the floor')
         _windows_in(w, box, windows, [(x, z) for x, _, z in doors + fire], wing, stairs)
     trim, trimmed = got.get('trim'), []
     if trim:                                            # over each opening, under each window: wall only
@@ -881,11 +866,9 @@ def _shell(w, box, plinth):
         w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
         if i:                                           # the floor under it
             w.fill(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1, box.upper_floor)
-        if i and box.upstairs:                          # the beam round its foot
-            w.fill(x0 + 1, y0, z0, x1 - 1, y0, z0, box.corners, axis='x')
-            w.fill(x0 + 1, y0, z1, x1 - 1, y0, z1, box.corners, axis='x')
-            w.fill(x0, y0, z0 + 1, x0, y0, z1 - 1, box.corners, axis='z')
-            w.fill(x1, y0, z0 + 1, x1, y0, z1 - 1, box.corners, axis='z')
+        for x, z in ((x0, z0), (x1, z1)) if i and box.upstairs else ():   # the beam round its foot
+            w.fill(x0 + 1, y0, z, x1 - 1, y0, z, box.corners, axis='x')
+            w.fill(x, y0, z0 + 1, x, y0, z1 - 1, box.corners, axis='z')
         for x in (x0, x1):                              # corner posts
             for z in (z0, z1):
                 w.fill(x, y0, z, x, y1, z, box.corners)
