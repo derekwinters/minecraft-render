@@ -33,7 +33,7 @@ class Tower:
 def read_tower(src, n, value):
     """'front left, 3 wide, 3 storeys' (any order) -> a Tower."""
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', None, 0, []
-    spire, value = _flag(src, n, value, ('spire', 'with a spire', 'cone', 'spired'))
+    spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     for p in _phrases(value):
         m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)', p)
         if re.search(r'\b(above|higher|over|tall|high)\b', p) or m and storeys:

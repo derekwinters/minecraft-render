@@ -63,6 +63,10 @@ def read_roof(src, n, value):
             ridge = 'z' if 'front' in r[1] else 'x'
         elif not m:
             parts.append(p)
+    styles = [style(p) for p in parts if style(p)]
+    if 'spire' in styles and len(styles) > 1:
+        _err(src, n, "a spire is the whole roof: write 'roof: spire, deepslate tiles' on a square box, "
+                     "or for a spire on the tower, 'tower: front left, 3 wide, 3 storeys, spire'")
     kind, block = _parts(src, n, ', '.join(parts), style, 'roof: gable, oak')
     if kind is None:
         _err(src, n, "which roof for the house? Write it like 'roof: gable, oak, shed on the wing'" if wing_shed

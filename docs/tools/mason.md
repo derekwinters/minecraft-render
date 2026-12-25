@@ -2418,3 +2418,14 @@ its point at y = 16.
 | hollow | Seen from outside it is the same; cut, it shows the room under the point. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 47
+
+Reread all fifty step files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a `spire:` (or `cone:`, `steeple:`) line: "unknown word" | "a spire goes on the roof line, like 'roof: spire, deepslate tiles', or on the tower line, like '... spire'" | As `ridge:` points to the roof line; a spire has two homes, so it names both. |
+| `roof: gable, spire`: "'spire' is extra" | "a spire is the whole roof: write 'roof: spire, ...' on a square box, or for a spire on the tower, 'tower: ..., spire'" | The likely meaning is a spire on the tower; the message shows where. |
+| `tower: ..., spire roof` (or `a spire`): "'roof' is not a size" | the same as `spire` | How a reader says it. |

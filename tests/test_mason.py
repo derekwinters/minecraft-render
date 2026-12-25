@@ -2526,6 +2526,22 @@ class Step47Spire(unittest.TestCase):
             self.assertIn(expect, str(cm.exception), text)
 
 
+class RefinementAfterStep47(unittest.TestCase):
+    def check(self, text, expect):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(text + '\n')
+        self.assertIn(expect, str(cm.exception), text)
+
+    def test_a_spire_line_and_a_spire_beside_a_gable(self):
+        self.check('box: 7 wide, 7 deep, 4 tall\nspire: deepslate tiles', 'a spire goes on the roof line')
+        self.check('box: 7 wide, 7 deep, 4 tall\nroof: gable, spire', 'a spire is the whole roof')
+
+    def test_spire_roof_on_the_tower(self):
+        b = compile_text('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\nroof: gable, oak\n'
+                         'tower: front left, 3 wide, 4 storeys, spire roof\n')
+        self.assertTrue(b.tower.spire)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
