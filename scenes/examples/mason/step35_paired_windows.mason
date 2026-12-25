@@ -1,0 +1,10 @@
+# Step 35: the step 6 house made 9 wide and 6 deep, with paired windows:
+# each window is two panes side by side, two pairs to a wall where they fit.
+site: 1x1 chunks
+box: 9 wide, 6 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes, 2 wide
+roof: gable, oak

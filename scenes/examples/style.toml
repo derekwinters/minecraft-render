@@ -444,3 +444,14 @@ outputs = [
   { glob = "out/mason_step34_lower_wing_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step34_lower_wing_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step35-paired-windows"
+title = "Mason step 35: paired windows"
+scene = [{ path = "mason/mason_steps.py", args = ["step35_paired_windows"] }]
+outputs = [
+  { glob = "out/mason_step35_paired_windows_iso.png", caption = "Isometric view: every window a pair of panes side by side" },
+  { glob = "out/mason_step35_paired_windows_front.png", caption = "Front elevation with rulers: a pair either side of the door, at x = 4-5 and 9-10" },
+  { glob = "out/mason_step35_paired_windows_section.png", caption = "Cut through the middle, seen from the front: the back wall's two pairs" },
+  { glob = "out/mason_step35_paired_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+]

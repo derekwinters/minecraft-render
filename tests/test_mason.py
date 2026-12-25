@@ -1626,8 +1626,8 @@ class Step30TallWindows(unittest.TestCase):
 
 class RefinementAfterStep30(unittest.TestCase):
     def test_window_size_mistakes_say_what_to_write(self):
-        for said, expect in (('2 per wall, 2 tall, 3 tall', "'3 tall' is extra: say how tall once"),
-                             ('2 per wall, 2 wide', 'a window is one block wide'),
+        for said, expect in (('2 per wall, 2 tall, 3 tall', "'3 tall' is extra: say it once"),
+                             ('2 per wall, 3 wide', 'a window is 1 or 2 wide'),
                              ('2 per wall, tall', 'how tall, in blocks?'),
                              ('2 per wall, 0 tall', 'how tall, in blocks?')):
             with self.assertRaises(MasonError) as cm:
@@ -1763,8 +1763,8 @@ class Step33WindowsUpstairs(unittest.TestCase):
         b = compile_text(two + 'windows: 3 per wall, upstairs 1 per wall\n')
         self.assertEqual((b.windows.of(0, 'per_wall'), b.windows.of(1, 'per_wall')), (3, 1))
         for text, expect in ((BOX + 'windows: 2 per wall, 1 per wall upstairs\n', "there is no upstairs"),
-                             (two + 'windows: 2 per wall, upstairs\n', 'how many and how tall'),
-                             (two + 'windows: 2 per wall, stained glass upstairs\n', 'how many and how tall'),
+                             (two + 'windows: 2 per wall, upstairs\n', 'how many, how tall and how wide'),
+                             (two + 'windows: 2 per wall, stained glass upstairs\n', 'how many, how tall and how wide'),
                              (two + 'windows: 2 per wall, 1 per wall upstairs, 3 per wall upstairs\n', 'is extra'),
                              (two + 'windows: 2 per wall, 4 tall upstairs\n', 'at least 5 tall')):
             with self.assertRaises(MasonError) as cm:
@@ -1839,6 +1839,41 @@ class RefinementAfterStep34(unittest.TestCase):
             with self.assertRaises(MasonError) as cm:
                 compile_text(two + f'wing: left, 5 wide, 3 deep, {said}\n')
             self.assertIn("say how many storeys, like 'wing: right, 5 wide, 3 deep, 1 storey'", str(cm.exception), said)
+
+
+class Step35PairedWindows(unittest.TestCase):
+    def setUp(self):
+        self.path = os.path.join(STEPS, 'step35_paired_windows.mason')
+        self.b = compile_file(self.path)
+
+    def test_pairs_either_side_of_the_door_and_centred_on_the_sides(self):
+        cells = sorted(self.b.windows.cells)
+        self.assertEqual([p for p in cells if p[2] == 5], [(4, 2, 5), (5, 2, 5), (9, 2, 5), (10, 2, 5)])   # front
+        self.assertEqual([p for p in cells if p[2] == 10], [(5, 2, 10), (6, 2, 10), (8, 2, 10), (9, 2, 10)])
+        self.assertEqual([p for p in cells if p[0] == 3], [(3, 2, 7), (3, 2, 8)])   # one pair: 4 blocks of wall
+        self.assertEqual(self.b.world.get(7, 2, 10).name, 'stone_bricks')            # wall between the back pairs
+
+    def test_only_the_windows_change_from_single_ones(self):
+        with open(self.path) as f:
+            single = compile_text(f.read().replace(', 2 wide', ''))
+        diff = changed(single.world, self.b.world)
+        self.assertTrue(diff)
+        self.assertTrue(all(y == 2 for _, y, _ in diff), diff)
+
+    def test_upstairs_and_short_walls(self):
+        two = 'box: 9 wide, 6 deep, 4 tall\nstoreys: 2\n'
+        b = compile_text(two + 'windows: 2 per wall, 2 wide, 1 wide upstairs\n')
+        self.assertEqual((b.windows.of(0, 'wide'), b.windows.of(1, 'wide')), (2, 1))
+        self.assertEqual(len([p for p in b.windows.cells if p[1] == 6 and p[2] == 5]), 2)   # two single panes
+        b = compile_text(two + 'windows: 1 per wall, 2 wide\n')
+        self.assertEqual(sorted(p for p in b.windows.cells if p[1] == 6 and p[2] == 5), [(7, 6, 5), (8, 6, 5)])   # odd wall: the tie goes right
+        b = compile_text(BOX + 'door: front\nwindows: 2 per wall, 2 wide\n')       # 7 wide: no room by the door
+        self.assertEqual([p for p in b.windows.cells if p[2] == b.box.z0], [])
+        for said, expect in (('2 per wall, 3 wide', 'a window is 1 or 2 wide'),
+                             ('2 per wall, 2 wide, 1 wide', 'is extra')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + f'windows: {said}\n')
+            self.assertIn(expect, str(cm.exception), said)
 
 
 class StepLabels(unittest.TestCase):

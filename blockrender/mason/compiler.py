@@ -164,16 +164,17 @@ class Balcony:
 
 @dataclass
 class Windows:
-    """The same number of windows in every wall, each one block wide; the
-    storeys above the ground one may have a number or height of their own."""
+    """The same number of windows in every wall, each one block wide or a
+    pair; the storeys above the ground one may have a number or size of their own."""
     per_wall: int
     block: str
     tall: int = 1         # blocks high, up from one block above the floor
     upstairs: dict = field(default_factory=dict)   # {'per_wall': 1, 'tall': 1}: above the ground storey
-    cells: list = field(default_factory=list)   # (x, y, z) of each window's lowest block, set when built
+    wide: int = 1         # 2: a pair side by side
+    cells: list = field(default_factory=list)   # (x, y, z) of each window's lowest blocks, set when built
 
     def of(self, storey, what):
-        """Storey `storey`'s 'per_wall' or 'tall'."""
+        """Storey `storey`'s 'per_wall', 'tall' or 'wide'."""
         return self.upstairs.get(what, getattr(self, what)) if storey else getattr(self, what)
 
 
@@ -524,42 +525,40 @@ def _balcony(src, n, value):
 
 
 def _windows(src, n, value):
-    """'2 per wall, glass panes, 2 tall' (any order; the block and the
-    height may be left out: glass panes, 1 tall) -> Windows."""
-    tall, rest, example = 0, [], 'windows: 2 per wall, glass panes, 2 tall'
-    upstairs, count = {}, _number(r'(\d+)\s+(?:windows?\s+)?(?:per|in each|each)\s+wall')
+    """'2 per wall, glass panes, 2 tall, 2 wide' (any order; the block and
+    the sizes may be left out: glass panes, 1 tall, 1 wide) -> Windows. A
+    number or size marked 'upstairs' is for the storeys above the ground one."""
+    example = 'windows: 2 per wall, glass panes, 2 tall, 2 wide'
+    count = _number(r'(\d+)\s+(?:windows?\s+)?(?:per|in each|each)\s+wall')
+    ground, upstairs, rest = {}, {}, []
     for p in _phrases(value):
-        up = re.fullmatch(r'upstairs:? (.+)|(.+) upstairs', p)
         if re.search(r'\b(downstairs|ground (floor|storey))\b', p):
             _err(src, n, "what isn't marked 'upstairs' is for the ground storey: write it like "
                          "'windows: 2 per wall, 1 per wall upstairs'")
-        if up or p == 'upstairs':                       # a number or height for the storeys above
-            q = up and (up[1] or up[2])
-            m = q and re.fullmatch(r'(\d+)(\s+blocks?)?\s+(tall|high)', q)
-            what, got = ('tall', int(m[1])) if m else ('per_wall', q and count(q))
-            if not got:
-                _err(src, n, "upstairs, the windows can change how many and how tall: write it like "
-                             "'windows: 2 per wall, glass panes, 1 per wall upstairs'")
-            if what in upstairs:
-                _err(src, n, f"'{p}' is extra: say it once, like 'windows: 2 per wall, 1 per wall upstairs'")
-            upstairs[what] = got
-            continue
-        m = re.fullmatch(r'(\d+)(\s+blocks?)?\s+(tall|high)', p)
-        if m and int(m[1]) and not tall:
-            tall = int(m[1])
-        elif m and tall:
-            _err(src, n, f"'{p}' is extra: say how tall once, like '{example}'")
-        elif m or p in ('tall', 'high'):
+        up = re.fullmatch(r'upstairs:? (.+)|(.+) upstairs|upstairs', p)
+        q, into = (up[1] or up[2] or '', upstairs) if up else (p, ground)
+        m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(tall|high|wide|across)', q)
+        what, got = (('wide' if m[2] in ('wide', 'across') else 'tall'), int(m[1])) if m else \
+            ('per_wall', count(q)) if up else (None, None)
+        if up and not got:
+            _err(src, n, "upstairs, the windows can change how many, how tall and how wide: write it "
+                         "like 'windows: 2 per wall, glass panes, 1 per wall upstairs'")
+        if what in into:
+            _err(src, n, f"'{p}' is extra: say it once, like '{example}'")
+        if what == 'wide' and got not in (1, 2):
+            _err(src, n, f"a window is 1 or 2 wide (a pair), not {got}: write it like '{example}'")
+        if m and not got or q in ('tall', 'high'):
             _err(src, n, f"how tall, in blocks? Write it like '{example}'")
-        elif re.fullmatch(r'\d+\s+(blocks?\s+)?(wide|across)', p):
-            _err(src, n, f"a window is one block wide; say how tall, like '{example}'")
+        if what:
+            into[what] = got
         else:
             rest.append(p)
     per_wall, block = _parts(src, n, ', '.join(rest), count, example)
     if not per_wall:
         _err(src, n, "how many on the ground storey? Write it like 'windows: 2 per wall, 1 per wall upstairs'"
              if upstairs else "how many? Write it like 'windows: 2 per wall'")
-    return Windows(per_wall, _block(src, n, block, WINDOW_BLOCK), tall or 1, upstairs)
+    return Windows(per_wall, _block(src, n, block, WINDOW_BLOCK), ground.get('tall', 1), upstairs,
+                   ground.get('wide', 1))
 
 
 ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed'}   # other names for a style
@@ -1125,15 +1124,27 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=()):
             if name not in [n for n, _, _ in walls[s]]:
                 continue
             _, cells, axis = next(wall for wall in walls[s] if wall[0] == name)
-            k, y = min(windows.of(s, 'per_wall'), len(cells)), box.storey_base(s) + 1
+            wide, y = windows.of(s, 'wide'), box.storey_base(s) + 1
+            ends = [0] + [i for i in range(1, len(cells)) if not _beside(cells[i - 1], cells[i])] + [len(cells)]
+            fit = sum((b - a + 1) // (wide + 1) for a, b in zip(ends, ends[1:]))   # wall either side of each
+            k = min(windows.of(s, 'per_wall'), fit)
             for i in range(k):                          # the middle of k equal stretches
-                x, z = cells[int((i + 0.5) * len(cells) / k)]
+                at = int((i + 0.5) * len(cells) / k + 0.5 - wide / 2)
+                pane = cells[at:at + wide]
                 rows = range(y, y + windows.of(s, 'tall'))
-                if not on_stairs & {(x + dx, yy, z + dz) for yy in rows for dx, dz in OUT.values()} \
-                        and not {(x, yy, z) for yy in rows} & set(hidden):
-                    for yy in rows:
-                        w.put(x, yy, z, windows.block, axis=axis)
-                    windows.cells.append((x, y, z))
+                if len(pane) == 2 and not _beside(*pane):
+                    continue                            # a pair split by a door: wall
+                if not on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in rows for dx, dz in OUT.values()} \
+                        and not {(x, yy, z) for x, z in pane for yy in rows} & set(hidden):
+                    for x, z in pane:
+                        for yy in rows:
+                            w.put(x, yy, z, windows.block, axis=axis)
+                        windows.cells.append((x, y, z))
+
+
+def _beside(a, b):
+    """Whether blocks (x, z) a and b are next to each other along a wall."""
+    return abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1
 
 
 def _walls(box, doors, shut):
