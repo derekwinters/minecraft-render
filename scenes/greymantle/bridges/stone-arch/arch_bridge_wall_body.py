@@ -13,6 +13,11 @@
     out/arch_bridge_wallbody5_front.png       the 5-wide option: long span front elevation
     out/arch_bridge_wallbody_7_vs_5.png       long span front elevations, 7-wide (top) above
                                               5-wide (bottom), on the same world x
+    out/arch_bridge_wallbody_narrow_short_iso.png   the 5-across option (parapet_out=0): short span
+    out/arch_bridge_wallbody_narrow_long_iso.png    the 5-across option: long span
+    out/arch_bridge_wallbody_width_compare.png      cross-sections through the lantern post 110
+                                              and the crown 115: 7 across (left) and 5 across
+                                              (right), z ruler
 
 Derek: "I'm curious if a bridge could look more like the castle walls. Not
 exactly a match just with an arch cut out, but the same general design and
@@ -43,6 +48,17 @@ the 5-lines, between 5-thick piers centred on the 0-lines (the cutwater nose
 tapers, its corners footed); the abutments are 13 long (one more than the
 7-wide's) so the bank ends stay on 100..130 and 100..170. The 7-wide stays
 the default.
+
+The other reading of "5 blocks wide instead of 7": the width across the top.
+The option build(..., body='wall', parapet_out=0) (K.PARAPET_OUT_NARROW)
+puts the rail and posts back on the deck faces (z = 0 and z = 4, the same
+stacks), so the bridge is 5 across parapet to parapet with the plain
+bridge's 3-wide walk (andesite kerbs, stone-brick paving); the corbel course
+of upside-down stone-brick stairs stays on z = -1 and z = 5 one row under
+the parapet (walk - 1, the plain bridge's cornice row) as the wall's corbel,
+with a full stone brick under every lantern post and on top of every
+buttress; the crown keystones stay flush in the face. Buttresses, plinth,
+arches (7 clear), bays, ends and colours as the default 7 across.
 """
 import os
 import sys
@@ -68,6 +84,13 @@ VS_WALL_LIFT = 4         # ESTIMATE (view only): empty rows between the upper br
 yfmt = lambda y: f'y{y}'                                 # design y == in-game y   # noqa: E731
 
 OUT_Z = -1               # COUNT (K.PARAPET_OUT): the corbelled parapet's plane, downstream
+NARROW_OUT = K.PARAPET_OUT_NARROW   # USER (Derek): a version 5 wide across instead of 7
+SC_SECTION = 30          # ESTIMATE (view only): px per block, the width comparison's sections
+SECTION_X = (110, 115)   # COUNT (the grid): sections through a lantern post on its abutment
+                         # buttress (110) and an arch crown under a block post (115)
+SECTION_Z = (-4, 8)      # ESTIMATE (view only): z kept in each section, 3 past the buttresses
+SECTION_DZ = 16          # ESTIMATE (view only): z offset of the 5-across sections (a drawing gap)
+SECTION_DY = 14          # ESTIMATE (view only): rows between the 110 (top) and 115 (bottom) rows
 
 
 def at(info, x, y, z):
@@ -79,8 +102,13 @@ def loc(info, wx):
 
 
 def course_y(info, x):
-    """Corbel course row of local column x (walk - 2)."""
-    return info['walk'][x] - 2
+    """Corbel course row of local column x (walk - 2; 5 across: walk - 1)."""
+    return info['walk'][x] - info['course_dy']
+
+
+def face_z(info):
+    """Downstream plane of the rail and posts: -1 corbelled out, 0 on the deck face (5 across)."""
+    return info['faces'][0]
 
 
 def buttress_wx(info, kind=None):
@@ -98,12 +126,12 @@ def post_top(info, x):
 
 def lantern_lab(info, wx, text, side):
     x = loc(info, wx)
-    return L(text, at(info, x + 0.5, post_top(info, x), OUT_Z), side)
+    return L(text, at(info, x + 0.5, post_top(info, x), face_z(info)), side)
 
 
 def block_lab(info, wx, text, side):
     x = loc(info, wx)
-    return L(text, at(info, x + 0.5, G.para_y(info, x) + 0.5, OUT_Z), side)
+    return L(text, at(info, x + 0.5, G.para_y(info, x) + 0.5, face_z(info)), side)
 
 
 def buttress_lab(info, wx, text, side, dy=0):
@@ -236,6 +264,7 @@ def main():
 
     vs_current(w, info, y_top)
     five(w, info, y_top)
+    narrow()
 
 
 def five(w7, i7, y_top):
@@ -430,6 +459,147 @@ def vs_current(wall_body, info, y_top):
                L('Current: plain piers, footing 1 out', at(ci, loc(ci, 126) + 0.5, K.FOOTING_TOP + 2.5, 0),
                  'left'),
            ])
+
+
+
+# ---------------------------------------------------------------- 5 across (parapet_out=0)
+PN = f'{P}_narrow'
+
+
+def across(info):
+    """(z0, z1) of the parapet line, parapet to parapet, and the walk's width."""
+    z0, z1 = info['faces']
+    return z0, z1, z1 - z0 + 1, z1 - z0 - 1
+
+
+def narrow_note(info, w):
+    z0, z1, top, walk = across(info)
+    n = len(info['openings'])
+    return (f'5 across (option, Derek: "5 blocks wide instead of 7"; body=\'wall\', parapet_out=0): rail and posts '
+            f'on the deck faces z = {z0} and z = {z1}, {top} across parapet to parapet, walk {walk} (kerbs, paving); '
+            f'the corbel course of upside-down stone-brick stairs on z = -1 and z = {K.DECK_W} one row under the '
+            'parapet, a full brick under every lantern post and on every buttress.\n'
+            f'{n} pointed arch{"es" if n > 1 else ""} {info["opening"]} clear on {K.WALL_BODY_BAY}-block bays, '
+            f'buttresses x = {", ".join(map(str, buttress_wx(info)))}, keystones flush; bank ends '
+            f'{info["xa"] + info["ox"]} and {info["xb"] + info["ox"]} ({info["length"]} long, walk y={info["walk0"]}); '
+            f'{len(w.blocks)} blocks with terrain; sizes ESTIMATE')
+
+
+def narrow():
+    """The 5-across option: short and long iso, and the width comparison."""
+    fl = iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH)
+    kw = dict(grid=True, west_x=WEST_X, body='wall', parapet_out=NARROW_OUT)
+
+    # --- short span
+    w, info = K.build(K.short(body='wall'), **kw)
+    ab = buttress_wx(info, 'abutment')
+    assert ab == [WEST_X + 10, WEST_X + 20] and across(info)[2:] == (5, 3), (ab, across(info))
+    fz, e = face_z(info), info['xb'] + info['ox']
+    crown = (info['bays'][0][0] + info['bays'][0][1]) // 2 + info['ox']
+    render(w, fl, f'{OUT}/{PN}_short_iso.png', style=style, scale=SC_SHORT,
+           title='Short span with the castle wall\'s body, 5 across: the parapet on the deck faces',
+           note=narrow_note(info, w),
+           labels=[
+               L(f'Bank-end lantern post {WEST_X}', at(info, info['xa'] + 0.5, post_top(info, info['xa']), fz),
+                 'left'),
+               lantern_lab(info, ab[0], f'Lantern post {ab[0]} on the deck face, over its buttress', 'left'),
+               course_lab(info, ab[0], 'Full brick: buttress joined under the post', 'left'),
+               buttress_lab(info, ab[0], f'Buttress {ab[0]}: 2 steps', 'left'),
+               ring_lab(info, 0, f'Arch {K.WALL_BODY_OPENING} clear: diorite ring, deepslate springers',
+                        'left'),
+               L('5 across (parapet to parapet), walk 3',
+                 at(info, loc(info, crown + 3) + 0.5, info['walk0'] + 0.1, K.DECK_W / 2), 'right'),
+               block_lab(info, crown, f'Block post {crown} over the flush keystone', 'right'),
+               course_lab(info, crown + 2, 'Corbel course: upside-down stairs, 1 out, under the parapet',
+                          'right'),
+               lantern_lab(info, ab[1], f'Lantern post {ab[1]} over its buttress', 'right'),
+               buttress_lab(info, ab[1], f'Buttress {ab[1]}', 'right', dy=1.5),
+               plinth_lab(info, info['span'] + 3, 'Battered cobble plinth, 1 out', 'right'),
+               L(f'Bank-end lantern post {e}', at(info, info['xb'] + 0.5, post_top(info, info['xb']), fz),
+                 'right'),
+           ])
+
+    # --- long span
+    w, info = K.build(K.long(body='wall'), **kw)
+    assert buttress_wx(info) == [110, 120, 130, 140, 150, 160], buttress_wx(info)
+    p0 = info['piers'][0]
+    render(w, fl, f'{OUT}/{PN}_long_iso.png', style=style, scale=SC_LONG,
+           title='Long span with the castle wall\'s body, 5 across: every lantern post over a buttress',
+           note=narrow_note(info, w),
+           labels=[
+               lantern_lab(info, 110, 'Lantern post 110 over its abutment buttress', 'left'),
+               buttress_lab(info, 110, 'Abutment buttress 110', 'left'),
+               lantern_lab(info, 120, 'Lantern post 120 over its pier buttress', 'left'),
+               ring_lab(info, 0, 'Arches 7 clear: diorite ring, deepslate springers', 'left'),
+               buttress_lab(info, 120, 'Pier buttress 120 (piers every 10)', 'left', dy=-3),
+               L('Pier footing as the wall\'s plinth',
+                 at(info, p0[0] - 0.5, K.FOOTING_TOP + 0.6, -0.5), 'left'),
+               L('5 across (parapet to parapet), walk 3',
+                 at(info, loc(info, 138) + 0.5, info['walk0'] + 0.1, K.DECK_W / 2), 'right'),
+               course_lab(info, 143, 'Corbel course one row under the parapet', 'right'),
+               lantern_lab(info, 150, 'Lantern post 150 over its pier buttress', 'right'),
+               buttress_lab(info, 150, 'Pier buttress 150', 'right', dy=-1.5),
+               lantern_lab(info, 160, 'Lantern post 160 over its abutment buttress', 'right'),
+               L('Bank-end lantern post 170', at(info, info['xb'] + 0.5, post_top(info, info['xb']), face_z(info)),
+                 'right'),
+           ])
+
+    width_compare()
+
+
+def width_compare():
+    """Cross-sections of the short span, looking west from +x, through the lantern post 110
+    (top row) and the crown 115 (bottom row): 7 across (left), 5 across (right), z ruler."""
+    w7, i7 = K.build(K.short(body='wall'), grid=True, west_x=WEST_X, body='wall')
+    w5, i5 = K.build(K.short(body='wall'), grid=True, west_x=WEST_X, body='wall', parapet_out=NARROW_OUT)
+    z0, z1 = SECTION_Z
+    sx0, sx1 = SECTION_X
+    w = World()
+    for src, dz in ((w7, 0), (w5, SECTION_DZ)):
+        for (x, y, z), b in src.blocks.items():
+            if z0 <= z <= z1 and x in SECTION_X:
+                dy = SECTION_DY if x == sx0 else 0
+                w.blocks[(sx0, y + dy, z + dz)] = b
+    zl = lambda z: (str(z) if z0 <= z <= z1 else str(z - SECTION_DZ)   # noqa: E731
+                    if z0 <= z - SECTION_DZ <= z1 else '')
+    walk = i7['walk0']
+
+    def pt(info, z, y, dz, top):
+        return (sx0 + 0.5, y + (SECTION_DY if top else 0), z + dz)
+
+    a7, a5 = across(i7), across(i5)
+    labs = []
+    for info, dz, (fa, fb, top, wk), side in ((i7, 0, a7, 'left'), (i5, SECTION_DZ, a5, 'right')):
+        name = f'{top} across'
+        labs += [
+            L(f'{name} (parapet to parapet), walk {wk}: rail and posts on z = {fa} and z = {fb}',
+              pt(info, (fa + fb + 1) / 2, walk + 0.1, dz, True), side),
+            L(f'{name}: lantern post 110 (z = {fa})',
+              pt(info, fa + 0.5, post_top(info, loc(info, sx0)), dz, True), side),
+            L(f'{name}: full brick at y={course_y(info, loc(info, sx0))} joins buttress and post',
+              pt(info, -0.5, course_y(info, loc(info, sx0)) + 0.5, dz, True), side),
+            L(f'{name}: buttress 110, 2 steps (z = -1, -2)',
+              pt(info, -1.5, course_y(info, loc(info, sx0)) - 4.5, dz, True), side),
+            L(f'{name}: block post 115 (z = {fa})',
+              pt(info, fa + 0.5, G.para_y(info, loc(info, sx1)) + 0.5, dz, False), side),
+            L(f'{name}: corbel stair at y={course_y(info, loc(info, sx1))}'
+              + (', parapet row on it' if info['parapet_out'] else ', the cornice under the rail'),
+              pt(info, -0.5, course_y(info, loc(info, sx1)) + 0.5, dz, False), side),
+            L(f'{name}: crown keystone' + (' projects into the course' if info['parapet_out'] else ' flush'),
+              pt(info, (-0.5 if info['parapet_out'] else 0.5), walk - 2 + 0.5, dz, False), side),
+        ]
+    render(w, ortho('right'), f'{OUT}/{P}_width_compare.png', style=style, scale=SC_SECTION,
+           ruler=True, grid=True, ruler_hfmt=zl, ruler_htitle='z across the deck (z = 0: downstream face)',
+           ruler_vfmt=lambda y: f'y{y - SECTION_DY}' if y >= walk - 12 + SECTION_DY else f'y{y}',
+           ruler_vtitle='in-game Y',
+           title='Across the deck: 7 across (default, left) and 5 across (option, right)',
+           note=(f'Cross-sections of the short span looking west (downstream face on the left): top row through the '
+                 f'lantern post {sx0} on its abutment buttress, bottom row through the arch crown and block post {sx1}.\n'
+                 f'7 across: parapet corbelled 1 out (rail and posts on z = -1 and z = {K.DECK_W}, parapet row at y={walk - 1}, '
+                 f'corbel stairs at y={walk - 2}), walk 5 (z 0..4). 5 across: rail and posts on the deck faces '
+                 f'(z = 0 and z = {K.DECK_W - 1}), corbel stairs at y={walk - 1} on z = -1 and z = {K.DECK_W}, walk 3 '
+                 '(z 1..3). Buttresses, arch and plinth the same. Gaps between the four sections are drawing gaps only'),
+           labels=labs)
 
 
 if __name__ == '__main__':

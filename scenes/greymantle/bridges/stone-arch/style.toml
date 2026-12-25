@@ -5,7 +5,7 @@
 # water or land, short span (shore abutments only) or long span (piers with upstream
 # cutwaters). arch_bridge.py renders the designs; arch_bridge_grid.py places the chosen
 # design on the world grid with the castle wall's parapet (block posts on the 5s, lantern posts on the 0s); arch_bridge_wall_body.py the
-# castle-wall body option (buttresses, corbelled parapet, plinth; 7-wide arches, or 5-wide); concept renders only, no 3D exports yet.
+# castle-wall body option (buttresses, corbelled parapet, plinth; 7-wide arches, or 5-wide; 7 across, or 5 across); concept renders only, no 3D exports yet.
 # Every size is an ESTIMATE, recorded in arch_kit.py. Spec: docs/tools/style-manifest.md.
 title = "Stone Arch Bridge"
 summary = "A ward-palette stone bridge with pointed (gothic) arches and a fence parapet (Derek's choice), short or long span, flat or stepped deck; round, segmental and lintel arches and posts or solid parapets stay as options."
@@ -75,6 +75,15 @@ outputs = [
   { glob = "out/arch_bridge_wallbody5_short_iso.png", caption = "5-wide arch with the castle wall's body, from downstream left" },
 ]
 
+[[module.variants]]
+id = "wall-body-narrow"
+title = "Castle-wall body, 5 across (option)"
+summary = "Derek: 5 blocks wide instead of 7, across the top. body='wall', parapet_out=0: rail and posts on the deck faces (z = 0 and z = 4), 5 across parapet to parapet, walk 3 with kerbs and paving; the corbel course stays on z = -1 and z = 5 one row under the parapet, a full brick under each lantern post and on each buttress; keystones flush. One 7-clear arch, buttresses under 110 and 120, ends 100 and 130."
+outputs = [
+  { glob = "out/arch_bridge_wallbody_narrow_short_iso.png", caption = "5 across (parapet to parapet), walk 3, from downstream left" },
+  { glob = "out/arch_bridge_wallbody_width_compare.png", caption = "Across the deck: sections through 110 and 115, 7 across (left) and 5 across (right)" },
+]
+
 [[module]]
 id = "long-span"
 title = "Long span"
@@ -129,4 +138,12 @@ outputs = [
   { glob = "out/arch_bridge_wallbody5_long_iso.png", caption = "5-wide arches on 5-thick piers, from downstream left" },
   { glob = "out/arch_bridge_wallbody5_front.png", caption = "Front elevation with in-game X and Y: piers on the 0s, arches and keystones on the 5s" },
   { glob = "out/arch_bridge_wallbody_7_vs_5.png", caption = "Long span front elevations on the same x: 7-wide (top) and 5-wide (bottom)" },
+]
+
+[[module.variants]]
+id = "wall-body-narrow"
+title = "Castle-wall body, 5 across (option)"
+summary = "body='wall', parapet_out=0 on the long span: rail and posts on the deck faces, 5 across parapet to parapet, walk 3; the corbel course one row under the parapet with joins under the lantern posts and on the buttresses (110..160); five 7-clear arches, ends 100 and 170."
+outputs = [
+  { glob = "out/arch_bridge_wallbody_narrow_long_iso.png", caption = "5 across, walk 3, from downstream left: every lantern post over a buttress" },
 ]

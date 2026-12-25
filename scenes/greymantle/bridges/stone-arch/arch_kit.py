@@ -40,6 +40,9 @@ the arch shape and the parapet are switches, and there are no merlons.
                 abutments in line with the piers' footings; see BODY below.
                 opening=5 (option, Derek): the same 10-block bays with 5-clear
                 arches between 5-thick piers, see WALL_BODY_OPENINGS
+                parapet_out=0 (option, Derek: 5 across instead of 7): the
+                parapet on the deck faces, the corbel course one row under it,
+                see PARAPET_OUT_NARROW
 
     short span  one opening on shore abutments, no piers
     long span   several openings on piers in the water, upstream cutwaters
@@ -123,6 +126,13 @@ BODY = 'plain'          # USER (Derek): a bridge in the castle wall's general st
 BODIES = ('plain', 'wall')
 PARAPET_OUT = 1         # USER via the wall (PR 129): parapet corbelled 1 out on upside-down stone-brick
                         # stairs; rail and posts stand on the corbelled line (z = -1 and z = DECK_W)
+PARAPET_OUT_NARROW = 0  # USER (Derek): a version 5 wide across instead of 7 (build(..., body='wall',
+                        # parapet_out=0)): rail and posts on the deck faces (z = 0 and z = DECK_W - 1)
+                        # as on the plain bridge, 3-wide walk with its kerbs and paving; the corbel
+                        # course stays, one row under the parapet row (walk - 1, where the plain
+                        # bridge's cornice is), with the joins under the lantern posts and on the
+                        # buttresses; the crown keystones stay flush (nothing to project into)
+PARAPET_OUTS = (PARAPET_OUT, PARAPET_OUT_NARROW)   # COUNT: 1 (7 across, default) or 0 (5 across)
 BUTTRESS_STEPS = 2      # USER via the wall (PR 129): stepped buttresses 2 steps out
 BUTTRESS_STEP2_UP = 3   # ESTIMATE: the lower (outer) step rises 3 rows over its base row (2 bricks and
                         # a stair cap), so on a pier its cap is level with the cutwater tip's (y=65)
@@ -422,7 +432,7 @@ def _buttress(w, x, low, base, top, side, walk, p=PALETTE):
 
 def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                  dry=DRY, abut_steps=None, p=PALETTE, grid=False, ox=0, body=BODY,
-                 opening=WALL_BODY_OPENING):
+                 opening=WALL_BODY_OPENING, parapet_out=PARAPET_OUT):
     """Build one stone arch bridge (and its banks) into World w.
 
     openings: clear width of each opening, left to right; one = shore
@@ -433,7 +443,9 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     BLOCK_POST_GRID, the rail everywhere else; blocks still go in at local x.
     body 'wall' (grid mode, pointed arches, over water): the castle wall's
     body, see BODY; opening (body 'wall'): the clear opening its bay layout
-    is drawn for, WALL_BODY_OPENINGS (7, the default, or 5: 5-thick piers).
+    is drawn for, WALL_BODY_OPENINGS (7, the default, or 5: 5-thick piers);
+    parapet_out (body 'wall'): PARAPET_OUTS, 1 (default: the parapet corbelled
+    1 out, 7 across) or 0 (on the deck faces, 5 across, PARAPET_OUT_NARROW).
     Returns an info dict for labels and notes."""
     if arch not in ARCH_STYLES:
         raise ValueError(f'arch must be one of {sorted(ARCH_STYLES)}, not {arch!r}')
@@ -448,6 +460,11 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     if wall_body and not (grid and arch == 'pointed' and not dry):
         raise ValueError("body 'wall' is built for the grid (grid=True), pointed arches, over water")
     assert PARAPET_OUT == 1 and BUTTRESS_STEPS == 2, 'the wall body is drawn 1 out, 2 steps'
+    if parapet_out not in PARAPET_OUTS:
+        raise ValueError(f'parapet_out must be one of {PARAPET_OUTS}, not {parapet_out!r}')
+    if not wall_body and parapet_out != PARAPET_OUT:
+        raise ValueError("parapet_out sets the wall body's parapet; it needs body='wall'")
+    course_dy = 1 + parapet_out                  # corbel course one row under the parapet row
     wb = wall_body_layout(opening)
     if not wall_body and opening != WALL_BODY_OPENING:
         raise ValueError("opening chooses the wall body's bay layout; it needs body='wall'")
@@ -510,7 +527,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 body.add((x, z2))
         body.add((pm, z2))
         if wall_body:                            # the cutwater's middle rises to the corbel course
-            for y in range(CUTWATER_TOP + 1, walk[pm] - 2):
+            for y in range(CUTWATER_TOP + 1, walk[pm] - course_dy):
                 _wall(w, pm, y, z1)
             if PIER_BUTTRESS:                    # downstream: a stepped buttress, 2 out
                 body |= {(pm, -1), (pm, -2)}
@@ -529,7 +546,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
             joins.add(pm)
             if PIER_BUTTRESS:
                 buttresses.append((pm, 'pier'))
-                _buttress(w, pm, BED + 1, FOOTING_TOP - 1, walk[pm] - 2, -1, walk[pm], p)
+                _buttress(w, pm, BED + 1, FOOTING_TOP - 1, walk[pm] - course_dy, -1, walk[pm], p)
 
     # --- cobblestone foot where the abutment faces meet the bank slope
     for x in list(range(xa, 0)) + list(range(span, xb + 1)):
@@ -542,7 +559,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
         for x in list(range(xa, 0)) + list(range(span, xb + 1)):
             d = -1 - x if x < 0 else x - span
             bank = min(WATER_SURFACE - 1 + d, walk0 - 1)
-            course = walk[x] - 2
+            course = walk[x] - course_dy
             post = xa < x < xb and (x + ox) % POST_GRID == 0
             if ABUT_BUTTRESS and post and course - bank - 1 >= BUTTRESS_MIN_ROWS:
                 buttresses.append((x, 'abutment'))
@@ -634,10 +651,11 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
         post_x |= set(step_x) | {xb}
     corbel_course = {}                           # wall body: (x, z) -> 'stair' | 'join' | 'keystone'
     if wall_body:                                # parapet corbelled 1 out, the course at walk - 2
+                                                 # (parapet_out 0: on the faces, the course at walk - 1)
         joins |= lit_x | {xa, xb}
         for zc, zf, f in ((-1, 0, '+z'), (W, W - 1, '-z')):
             for x in range(xa, xb + 1):
-                y = walk[x] - 2
+                y = walk[x] - course_dy
                 behind = w.get(x, y, zf)
                 if KEYSTONE_CORBEL and behind is not None and behind.name == p['feature']:
                     w.put(x, y, zc, p['feature'])
@@ -648,8 +666,9 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 else:
                     w.put(x, y, zc, p['trim_stairs'], facing=f, half='top')
                     corbel_course[(x, zc)] = 'stair'
-                _wall(w, x, walk[x] - 1, zc)     # the parapet row, 1 out
-    faces = (-1, W) if wall_body else (0, W - 1)
+                if parapet_out:
+                    _wall(w, x, walk[x] - 1, zc)  # the parapet row, 1 out
+    faces = (-1, W) if wall_body and parapet_out else (0, W - 1)
     for z in faces:
         for x in range(xa + 1, xb):
             y = para[x]
@@ -704,11 +723,14 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 grid_posts=[(x, x + ox, x in lit_x) for x in sorted(post_x)] if grid else [],
                 corbels=sorted(corbels), body=body, faces=faces,
                 buttresses=sorted(buttresses), joins=sorted(joins), corbel_course=corbel_course,
-                opening=opening if wall_body else None, pier_t=pier_t)
+                opening=opening if wall_body else None, pier_t=pier_t,
+                parapet_out=parapet_out if wall_body else None,
+                course_dy=course_dy if wall_body else None)
 
 
 def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, abut_steps=None,
-          grid=False, west_x=GRID_WEST_X, body=BODY, opening=WALL_BODY_OPENING):
+          grid=False, west_x=GRID_WEST_X, body=BODY, opening=WALL_BODY_OPENING,
+          parapet_out=PARAPET_OUT):
     """A fresh World with terrain and one bridge. Returns (world, info).
 
     grid=True places the bridge in world x: the west bank-end post on west_x
@@ -719,17 +741,19 @@ def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, 
     x (bays, walk, xa, ...) and gives the offset as info['ox'] (world x =
     local x + ox). body='wall' (grid mode only): the castle wall's body;
     opening (body 'wall'): 7 (default) or 5, the clear width its bays are
-    drawn for (pass the matching short/long openings)."""
+    drawn for (pass the matching short/long openings); parapet_out (body
+    'wall'): 1 (default, 7 across parapet to parapet) or 0 (5 across)."""
     if not grid:
         w = World()
         info = build_bridge(w, openings, arch=arch, parapet=parapet, stepped=stepped,
-                            dry=dry, abut_steps=abut_steps, body=body, opening=opening)
+                            dry=dry, abut_steps=abut_steps, body=body, opening=opening,
+                            parapet_out=parapet_out)
         return w, info
     ox = grid_origin(openings, arch, west_x, body, opening)
     local = World()
     info = build_bridge(local, openings, arch=arch, parapet=parapet, stepped=stepped,
                         dry=dry, abut_steps=abut_steps, grid=True, ox=ox, body=body,
-                        opening=opening)
+                        opening=opening, parapet_out=parapet_out)
     w = World()
     for (x, y, z), b in local.blocks.items():
         w.blocks[(x + ox, y, z)] = b

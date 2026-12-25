@@ -17,7 +17,8 @@ outside the parapet rows is the grid-off build moved by the offset (plus
 the LANTERN_CORBEL corbels when that is on). The vs_wall sheet's stand-in
 wall has the wall's lantern post and buttresses joined to it.
 The wall body (body='wall'): WallBody (7-wide, the default), WallBody5 (the
-5-wide option, opening=5) and WallBodyPinned (7-wide and plain grid digests).
+5-wide option, opening=5), WallBodyNarrow (5 across parapet to parapet,
+parapet_out=0) and WallBodyPinned (7-wide, 5-wide and plain grid digests).
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py
 """
@@ -350,6 +351,26 @@ WALL_BODY_7 = {
     ('long', True, -40): '9029b8081e730dfa',
     ('long', True, 20): 'c036ce70bdee19eb',
 }
+# sha256 (first 16 hex) of the 5-wide (opening=5) wall-body builds, taken before the 5-across
+# option (parapet_out) existed: (span, stepped, west_x)
+WALL_BODY_5 = {
+    ('short', False, 100): '97a32622878f0a95',
+    ('short', False, 0): '5d85c67273fef3de',
+    ('short', False, -40): '284d1660e8f96a0d',
+    ('short', False, 20): '677520960be29111',
+    ('short', True, 100): 'f11503d551077a25',
+    ('short', True, 0): '2c594f69db91b8d7',
+    ('short', True, -40): '7cb211fe22303594',
+    ('short', True, 20): '7c31ba40083e228a',
+    ('long', False, 100): '8d361473515f9c31',
+    ('long', False, 0): '7b28ca3361c90ee6',
+    ('long', False, -40): '206444a2552bbe6e',
+    ('long', False, 20): '86c36b15d00cc016',
+    ('long', True, 100): 'c9a83bc03a585b9c',
+    ('long', True, 0): '6becad3a5f179014',
+    ('long', True, -40): 'fa6649d7e9c35122',
+    ('long', True, 20): '5d0b195d99f3c9e7',
+}
 # the grid builds with body 'plain' (flat and stepped), taken at the same time
 GRID_PLAIN = {
     ('short', False): '394d620c5d662547', ('short', True): '04c6843337540f31',
@@ -546,6 +567,25 @@ class WallBodyPinned(unittest.TestCase):
                 self.assertEqual(digest(w2), want)
                 self.assertEqual((info['opening'], info['pier_t']), (7, 3))
 
+    def test_five_wide_digests(self):
+        for (span, stepped, west), want in WALL_BODY_5.items():
+            with self.subTest(span=span, stepped=stepped, west=west):
+                w, _ = K.build(WALL_SPANS_5[span], stepped=stepped, grid=True, west_x=west, body='wall',
+                               opening=5)
+                self.assertEqual(digest(w), want)
+                w2, _ = K.build(WALL_SPANS_5[span], stepped=stepped, grid=True, west_x=west, body='wall',
+                                opening=5, parapet_out=1)
+                self.assertEqual(digest(w2), want)
+
+    def test_default_parapet_out(self):
+        self.assertEqual((K.PARAPET_OUT, K.PARAPET_OUTS), (1, (1, 0)))
+        for (span, stepped, west), want in WALL_BODY_7.items():
+            with self.subTest(span=span, stepped=stepped, west=west):
+                w, info = K.build(WALL_SPANS[span], stepped=stepped, grid=True, west_x=west, body='wall',
+                                  parapet_out=1)
+                self.assertEqual(digest(w), want)
+                self.assertEqual((info['parapet_out'], info['course_dy']), (1, 2))
+
     def test_plain_grid_digests(self):
         for (span, stepped), want in GRID_PLAIN.items():
             with self.subTest(span=span, stepped=stepped):
@@ -633,6 +673,113 @@ class WallBody5(WallBody):
                 self.assertEqual(sorted(x + ox for (x, z), v in info['corbel_course'].items()
                                         if v == 'keystone' and z == -1),
                                  [(b0 + b1) // 2 + ox for b0, b1 in info['bays']])
+
+
+TERRAIN = (None, 'grass_block', 'dirt', 'stone', 'dirt_path')   # the banks where the deck meets them
+
+
+class WallBodyNarrow(unittest.TestCase):
+    """5 across (Derek: "a version that is 5 blocks wide instead of 7", the overall
+    width): build(..., body='wall', parapet_out=0): rail and posts (the same stacks) on
+    the deck faces z = 0 and z = W - 1, 5 across parapet to parapet, a 3-wide walk with
+    kerbs and paving; the corbel course (upside-down stairs, joins under the lantern
+    posts and on the buttresses) on z = -1 and z = W one row under the parapet, and
+    nothing else at or above that row outside z 0..W-1; buttresses still under every
+    lantern post and nowhere else; 7-wide arches by default, 5-wide with opening=5."""
+
+    def cases(self):
+        for opening, spans in ((7, WALL_SPANS), (5, WALL_SPANS_5)):
+            for span, ops in spans.items():
+                for stepped in (False, True):
+                    for west in (100, 0, -40, 20):
+                        yield opening, span, ops, stepped, west
+
+    def test_constants(self):
+        self.assertEqual(K.PARAPET_OUT_NARROW, 0)
+        self.assertIn(K.PARAPET_OUT_NARROW, K.PARAPET_OUTS)
+
+    def test_bad_parapet_out(self):
+        for bad in (2, -1, None, '0', True):
+            if bad is True:                              # True == 1: the default, allowed
+                continue
+            with self.subTest(parapet_out=bad), self.assertRaises(ValueError):
+                K.build(K.short(body='wall'), grid=True, body='wall', parapet_out=bad)
+        with self.assertRaises(ValueError):              # parapet_out needs body 'wall'
+            K.build(K.short(), grid=True, parapet_out=0)
+
+    def test_narrow(self):
+        for opening, span, ops, stepped, west in self.cases():
+            with self.subTest(opening=opening, span=span, stepped=stepped, west=west):
+                w, info = K.build(ops, stepped=stepped, grid=True, west_x=west, body='wall',
+                                  opening=opening, parapet_out=0)
+                wide, wi = K.build(ops, stepped=stepped, grid=True, west_x=west, body='wall',
+                                   opening=opening)
+                self.check(w, info, wi)
+
+    def check(self, w, info, wi):
+        ox, xa, xb, walk = info['ox'], info['xa'], info['xb'], info['walk']
+        nm = lambda x, y, z: getattr(w.get(x + ox, y, z), 'name', None)   # noqa: E731
+        self.assertEqual((info['parapet_out'], info['course_dy']), (0, 1))
+        self.assertEqual(info['faces'], (0, W - 1))
+        z0, z1 = info['faces']
+        self.assertEqual(z1 - z0 + 1, 5)                 # 5 across, parapet to parapet
+        # alignment unchanged: the same buttresses, lantern posts, bays and ends as 7 across
+        for k in ('buttresses', 'grid_posts', 'bays', 'piers', 'xa', 'xb', 'ox', 'walk0'):
+            self.assertEqual(info[k], wi[k], k)
+        lit = sorted(x for x, _, l in info['grid_posts'] if l)
+        self.assertEqual(sorted(x for x, _ in info['buttresses']), lit)
+        joins = set(info['joins'])
+        self.assertTrue(set(lit) | {xa, xb} <= joins)
+        cy = {x: walk[x] - 1 for x in walk}              # the corbel course row, under the parapet
+        for x in range(xa, xb + 1):
+            # the walk: 3 wide, kerbs and paving between the face rows (or slab steps on them)
+            row = [nm(x, walk[x] - 1, z) for z in range(W)]
+            self.assertIn(row[0], BRICKS)
+            self.assertIn(row[-1], BRICKS)
+            self.assertEqual(row[1:-1], ['polished_andesite', 'stone_bricks', 'polished_andesite'])
+            for z in (-1, W):                            # the corbel course: stairs and joins only
+                b = w.get(x + ox, cy[x], z)
+                kind = info['corbel_course'][(x, z)]
+                if x in joins:
+                    self.assertEqual(kind, 'join')
+                    self.assertIn(b.name, BRICKS)
+                else:
+                    self.assertEqual(kind, 'stair', (x + ox, z))
+                    self.assertEqual((b.name, b.props.get('half')), ('stone_brick_stairs', 'top'))
+            # nothing above the corbel row outside the deck, nothing at all beyond z -1..W at it
+            for y in range(cy[x], cy[x] + 8):
+                for z in range(-4, W + 4):
+                    if 0 <= z <= W - 1 or (y == cy[x] and z in (-1, W)):
+                        continue
+                    self.assertIn(nm(x, y, z), TERRAIN, (x + ox, y, z))
+        self.assertNotIn('keystone', set(info['corbel_course'].values()))   # keystones flush
+        # rail and posts: the grid stacks on the deck faces
+        for z in (z0, z1):
+            for x in range(xa + 1, xb):
+                y, wx = G_para(info, x), x + ox
+                col = [nm(x, y + k, z) for k in range(5)]
+                if wx % 5:
+                    self.assertEqual(col[:2], ['stone_brick_wall', None])
+                elif wx % 10:
+                    self.assertIn(col[0], BRICKS)
+                    self.assertIsNone(col[1])
+                else:
+                    self.assertIn(col[0], BRICKS)
+                    self.assertEqual(col[1:], ['stone_brick_wall', 'stone_brick_wall', 'lantern', None])
+            for x in (xa, xb):
+                y = walk[x]
+                self.assertIn(nm(x, y, z), BRICKS)
+                self.assertEqual([nm(x, y + k, z) for k in (1, 2, 3, 4)],
+                                 ['stone_brick_wall', 'stone_brick_wall', 'lantern', None])
+        # every buttress column rises to its join in the course, one row higher than 7 across
+        for x, kind in info['buttresses']:
+            sides = (-1,) if kind == 'pier' else (-1, W)
+            for z in sides:
+                for y in range(K.CUTWATER_TOP + 1, cy[x] + 1):
+                    self.assertIn(nm(x, y, z), BRICKS, (x + ox, y, z))
+            if kind == 'pier':                           # upstream the cutwater rises to the course
+                for y in range(K.CUTWATER_TOP + 1, cy[x] + 1):
+                    self.assertIn(nm(x, y, W), BRICKS, (x + ox, y))
 
 
 def G_para(info, x):

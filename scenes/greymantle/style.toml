@@ -985,6 +985,16 @@ outputs = [
 ]
 
 [[module.variants]]
+id = "wall-body-narrow"
+title = "Castle-wall body, 5 across (option)"
+summary = "Derek: a version 5 blocks wide instead of 7, read as the width across the top. The wall-body bridge with body='wall', parapet_out=0: the rail and posts (same stacks) on the deck faces z = 0 and z = 4, so it is 5 across parapet to parapet (7 corbelled out) with the plain bridge's 3-wide walk (andesite kerbs, stone-brick paving); the corbel course of upside-down stone-brick stairs stays on z = -1 and z = 5 one row under the parapet (y=70, the plain bridge's cornice row) with a full stone brick under every lantern post and on top of every buttress; the crown keystones stay flush. 7-clear arches, buttresses, plinth, bays, ends (100..130, 100..170) and colours as the default 7 across."
+outputs = [
+  { glob = "out/arch_bridge_wallbody_narrow_short_iso.png", caption = "Short span, 5 across (parapet to parapet), walk 3: rail and posts on the deck faces over the corbel course, buttresses under the lantern posts 110 and 120" },
+  { glob = "out/arch_bridge_wallbody_narrow_long_iso.png", caption = "Long span, 5 across, walk 3: every lantern post over a buttress (110..160), ends 100..170" },
+  { glob = "out/arch_bridge_wallbody_width_compare.png", caption = "Across the deck: sections through the lantern post 110 and the crown 115, 7 across (left) and 5 across (right), z ruler" },
+]
+
+[[module.variants]]
 id = "options"
 title = "Other arches and parapets"
 summary = "The options not chosen: round, segmental and flat-lintel arches; posts and solid parapets. On the long span, three wide segmental arches (11, 13, 11 clear, rise 3) with a deepslate-brick hood and low capped posts."

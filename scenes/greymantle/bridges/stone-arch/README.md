@@ -256,10 +256,42 @@ deck. The deck height is unchanged.
 - **Kept**: diorite voussoir rings, chiseled keystones, deepslate-brick
   springers and cutwater caps, andesite kerbs, cobblestone feet.
 
+- **5 across option** (`build(..., body='wall', parapet_out=0)`,
+  `PARAPET_OUT_NARROW`; the other reading of Derek's "5 blocks wide instead
+  of 7": the overall width, not the arches). `PARAPET_OUTS = (1, 0)`; 1 (7
+  across, corbelled out) stays the default, block for block as before.
+  Across the deck (z), with the walk at y=71 on the flat deck:
+
+  | Row | 7 across (default, `parapet_out=1`) | 5 across (`parapet_out=0`) |
+  |---|---|---|
+  | above the walk (y >= 71) | rail and posts on z = -1 and z = 5 | rail and posts on z = 0 and z = 4 (same stacks) |
+  | walk - 1 (y=70) | z = -1, 5: stone-brick parapet row; z = 0, 4: face row (walked on); z = 1, 3: andesite kerbs; z = 2: paving | z = -1, 5: the corbel course (upside-down stairs; full bricks at the joins); z = 0, 4: face row (rail on it); z = 1, 3: kerbs; z = 2: paving |
+  | walk - 2 (y=69) | z = -1, 5: the corbel course (stairs, joins, projecting keystones) | z = -1, 5: nothing (face plane at z = 0, 4; keystones flush) |
+  | across the top | 7 (parapet to parapet), walk 5 | 5 (parapet to parapet), walk 3 |
+
+  - The corbel course stays one row under the parapet, where the plain
+    bridge's cornice is, so the top is 5 across but the cornice still reads as
+    the wall's corbel (same stairs, same joins).
+  - **Joins**: a full stone brick in the course under every lantern post
+    (bank ends included) and on top of every buttress, as now; the buttress's
+    first step rises one row higher (to y=69 under the join at y=70), so 3
+    rows of plain face show under the course above the lower cap instead of 2.
+    The upstream cutwater middles also rise to the course.
+  - **Keystones flush**: the crown keystone (y=69) is below the course now,
+    so there is nothing to project into; a lone chiseled block sticking out
+    under the stair course read as a stray bracket, so the block posts on the
+    5s stand over the flush keystone (same x) with the course running
+    unbroken over it.
+  - Buttresses, plinth, bays, arches (7 clear by default; `opening=5` also
+    works), ends, length, colours and deck height unchanged. `parapet_out`
+    must be one of `PARAPET_OUTS` and needs body 'wall'.
+
 | Constant | Value | Source |
 |---|---|---|
 | BODY | 'plain' ('wall' rendered) | USER (Derek): a bridge in the castle wall's general style, buttresses, keep the bridge's colours |
-| PARAPET_OUT (parapet corbelled out) | 1 | USER via the wall (PR 129) |
+| PARAPET_OUT (parapet corbelled out, the default) | 1 | USER via the wall (PR 129) |
+| PARAPET_OUT_NARROW (`parapet_out=0`: parapet on the deck faces, 5 across) | 0 | USER (Derek): a version 5 wide across instead of 7 |
+| PARAPET_OUTS (the parapet_out values built) | (1, 0) | COUNT |
 | BUTTRESS_STEPS | 2 | USER via the wall (PR 129) |
 | BUTTRESS_STEP2_UP (rows of the lower step over its base, the last a cap) | 3 | ESTIMATE |
 | BUTTRESS_CAP | deepslate-brick stairs | ESTIMATE (keep the bridge's colours) |
@@ -285,9 +317,13 @@ in-game X and Y) and vs_current (a run of the wall stand-in from
 front elevations on the same x); and for the 5-wide option
 `out/arch_bridge_wallbody5_*.png` (short_iso, long_iso, front) and
 `out/arch_bridge_wallbody_7_vs_5.png` (the long span front elevations, 7-wide
-above 5-wide, on the same x ruler). Tests: the `WallBody`, `WallBody5` and
-`WallBodyPinned` (the 7-wide and plain grid builds' digests) classes in
-`test_arch_grid.py`.
+above 5-wide, on the same x ruler); and for the 5 across option
+`out/arch_bridge_wallbody_narrow_short_iso.png`, `..._narrow_long_iso.png` and
+`out/arch_bridge_wallbody_width_compare.png` (cross-sections looking west
+through the lantern post 110 and the crown 115, 7 across beside 5 across, with
+a z ruler). Tests: the `WallBody`, `WallBody5`, `WallBodyNarrow` and
+`WallBodyPinned` (the 7-wide, 5-wide and plain grid builds' digests) classes
+in `test_arch_grid.py`.
 
 ## Supports
 
