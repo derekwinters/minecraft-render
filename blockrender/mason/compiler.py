@@ -188,7 +188,7 @@ def compile_text(text, src='<text>', folder=None):
     if patio and patio.roofed:
         build_patio_roof(src, line['patio'], w, box, patio, gap)
     if ch:
-        if ch.inside and dormers and (ch.x, ch.z) in dormers.footprint:
+        if ch.inside and dormers and set(ch.cells + ch.against) & dormers.footprint:
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
                             'make the box deeper')
         build_chimney(w, box, ch, roof)

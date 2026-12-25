@@ -2856,6 +2856,21 @@ class Step53ChimneyBreast(unittest.TestCase):
         self.assertEqual((corner.cells, corner.against), ([(8, 7)], []))
 
 
+class RefinementAfterStep53(unittest.TestCase):
+    def test_a_breast_keeps_clear_of_a_tower_and_dormers(self):
+        for text, said in (('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\nroof: gable\n'
+                            'tower: front left, 4 wide, 3 storeys\nchimney: inside, left, 2 wide\n',
+                            'the chimney breast stands where the tower rises'),
+                           ('box: 8 wide, 6 deep, 4 tall, 2 tall upstairs\nstoreys: 2\nroof: gable\n'
+                            'dormers: 2 at the front\nchimney: inside, front, 2 wide\n',
+                            'put the dormers on another slope')):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+        compile_text('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\nroof: gable\n'
+                     'tower: front left, 3 wide, 3 storeys\nchimney: inside, right, 2 wide\n')   # far apart: fine
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

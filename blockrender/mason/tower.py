@@ -135,6 +135,10 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
             _err(src, n, f'the chimney is in the {tower.place} corner: put the tower in another corner')
         tb = tower.box = dataclasses.replace(box, x0=box.x1 - t + 1 if right else box.x0, width=t, depth=t,
                                              z0=box.z1 - t + 1 if back else box.z0, storeys=tower.storeys)
+        near = lambda x, z: tb.x0 - 1 <= x <= tb.x1 + 1 and tb.z0 - 1 <= z <= tb.z1 + 1   # noqa: E731
+        if ch and ch.inside and ch.wall and any(near(x, z) for x, z in ch.cells + ch.against):
+            _err(src, n, f'the chimney breast stands where the tower rises: put the tower in a corner away '
+                         f'from the {ch.wall} wall\'s middle, or make the tower narrower')
         if wing and wing.right == right and wing.box.z0 - 1 <= tb.z1:
             _err(src, n, f"the wing's roof would run into the tower: put the tower in a front corner on that "
                          f"side, or make the wing less deep")

@@ -668,7 +668,8 @@ wall behind it rises with it, so the stack that shows over the roof is
 two blocks deep, its back in line with the wall: a gable chimney. `with
 a hearth` puts a campfire in the foot of its middle block, open above.
 No window opens onto it; stairs keep off it and the block in front of
-the fire. Unlike a corner chimney, it stands against its wall, not a
+the fire. It can't stand where a tower in the box's corner rises (nor a
+block beside it), or against a wall with dormers over it. Unlike a corner chimney, it stands against its wall, not a
 block in: a breast is part of its wall.
 
 ## Themes
@@ -2896,3 +2897,14 @@ house's gable chimney, and the lava house's vent.
 The step 44 test that stopped `chimney: inside, left` ("stands at a
 corner so far") now builds a breast. Every earlier file still compiles to
 exactly the same blocks.
+
+### Refinement after step 53
+
+Reread the chimney lines and the chimney's checks against every other
+part a breast meets. No file needed a change; every file still compiles
+to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a breast inside the square of a tower in the box's corner: the tower cleared the roof round it and built through it | "the chimney breast stands where the tower rises: put the tower in a corner away from the left wall's middle, or make the tower narrower" | The tower's storeys and the breast can't share blocks; said at the tower line, where the corner tower's own chimney check is. |
+| the dormer check looked at the stack's one middle block | every block of the stack and the wall carried up behind it | A wide stack's other blocks count too (the dormer line already keeps off a chimney's wall). |
