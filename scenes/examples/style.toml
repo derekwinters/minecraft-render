@@ -480,6 +480,99 @@ outputs = [
   { glob = "out/mason_step37_corner_tower_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step38-half-storey"
+title = "Mason step 38: a half storey"
+scene = [{ path = "mason/mason_steps.py", args = ["step38_half_storey"] }]
+outputs = [
+  { glob = "out/mason_step38_half_storey_iso.png", caption = "Isometric view: a 2-high knee wall upstairs, its windows only in the gable ends" },
+  { glob = "out/mason_step38_half_storey_front.png", caption = "Front elevation with rulers: the knee wall at y = 6 to 7, under the eaves" },
+  { glob = "out/mason_step38_half_storey_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step38_half_storey_section.png", caption = "Cut through the middle, seen from the front: the knee wall and the room under the roof" },
+  { glob = "out/mason_step38_half_storey_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step39-dormers"
+title = "Mason step 39: dormers"
+scene = [{ path = "mason/mason_steps.py", args = ["step39_dormers"] }]
+outputs = [
+  { glob = "out/mason_step39_dormers_iso.png", caption = "Isometric view: two dormers on the front slope, lighting the half storey" },
+  { glob = "out/mason_step39_dormers_front.png", caption = "Front elevation with rulers: each dormer's window from y = 7 to 8, over the ground storey's windows" },
+  { glob = "out/mason_step39_dormers_rear.png", caption = "Isometric view from behind: the back slope has none" },
+  { glob = "out/mason_step39_dormers_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step39_dormers_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step40-off-centre-door"
+title = "Mason step 40: a door off the middle"
+scene = [{ path = "mason/mason_steps.py", args = ["step40_off_centre_door"] }]
+outputs = [
+  { glob = "out/mason_step40_off_centre_door_iso.png", caption = "Isometric view: the front door one block right of the middle, its step under it" },
+  { glob = "out/mason_step40_off_centre_door_front.png", caption = "Front elevation with rulers: the door at x = 8, one window left of it, clear of the door" },
+  { glob = "out/mason_step40_off_centre_door_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step40_off_centre_door_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step40_off_centre_door_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step41-windows-per-wall"
+title = "Mason step 41: windows wall by wall"
+scene = [{ path = "mason/mason_steps.py", args = ["step41_windows_per_wall"] }]
+outputs = [
+  { glob = "out/mason_step41_windows_per_wall_iso.png", caption = "Isometric view: one window at the front, two in each side" },
+  { glob = "out/mason_step41_windows_per_wall_rear.png", caption = "Isometric view from behind: three windows in the back wall" },
+  { glob = "out/mason_step41_windows_per_wall_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step41_windows_per_wall_section.png", caption = "Cut through the middle, seen from the front: the three back windows" },
+  { glob = "out/mason_step41_windows_per_wall_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step42-turning-stairs"
+title = "Mason step 42: stairs that turn"
+scene = [{ path = "mason/mason_steps.py", args = ["step42_turning_stairs"] }]
+outputs = [
+  { glob = "out/mason_step42_turning_stairs_inside.png", caption = "Inside the ground storey: up the left wall, a landing in the back left corner, then along the back wall" },
+  { glob = "out/mason_step42_turning_stairs_upper.png", caption = "Plan of the floor between storeys: open over the turning flight" },
+  { glob = "out/mason_step42_turning_stairs_section.png", caption = "Cut through the middle, seen from the front: the landing and the last stair" },
+  { glob = "out/mason_step42_turning_stairs_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step42_turning_stairs_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step42_turning_stairs_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step42_turning_stairs_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step43-porch"
+title = "Mason step 43: a porch roof of its own, on posts, with a railing"
+scene = [{ path = "mason/mason_steps.py", args = ["step43_porch"] }]
+outputs = [
+  { glob = "out/mason_step43_porch_iso.png", caption = "Isometric view: a birch deck, a dark oak roof on 4 posts and a railing open at the front step" },
+  { glob = "out/mason_step43_porch_front.png", caption = "Front elevation with rulers: posts at the corners and either side of the step" },
+  { glob = "out/mason_step43_porch_side.png", caption = "Cut through the door, seen from the left: the porch roof meets the half storey's floor at y = 5" },
+  { glob = "out/mason_step43_porch_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step43_porch_inside.png", caption = "Inside the ground storey: the turning stairs" },
+  { glob = "out/mason_step43_porch_upper.png", caption = "Plan of the floor between storeys" },
+  { glob = "out/mason_step43_porch_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step43_porch_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step44-inside-chimney"
+title = "Mason step 44: a chimney inside, through the roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step44_inside_chimney"] }]
+outputs = [
+  { glob = "out/mason_step44_inside_chimney_chimney.png", caption = "Cut through the chimney, seen from the front: a fire in its foot, up through the floor between storeys and the roof" },
+  { glob = "out/mason_step44_inside_chimney_iso.png", caption = "Isometric view: the stack comes up through the roof behind the dormers" },
+  { glob = "out/mason_step44_inside_chimney_rear.png", caption = "Isometric view from behind: no chimney outside the walls" },
+  { glob = "out/mason_step44_inside_chimney_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step44_inside_chimney_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step44_inside_chimney_inside.png", caption = "Inside the ground storey: the turning stairs, clear of the hearth" },
+  { glob = "out/mason_step44_inside_chimney_upper.png", caption = "Plan of the floor between storeys: the stack passes through it" },
+  { glob = "out/mason_step44_inside_chimney_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step44_inside_chimney_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

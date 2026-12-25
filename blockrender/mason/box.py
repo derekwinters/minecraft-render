@@ -3,14 +3,17 @@
 `box: 7 wide, 5 deep, 4 tall` is a hollow box of walls 7 blocks across,
 5 back and 4 high above its floor, standing on the ground (its floor level
 with the grass). `storeys: 2` stacks a second storey of the same height on
-top, with a one-block floor between them. The box is the only line a file
+top, with a one-block floor between them. `2 tall upstairs` on the box
+line makes the storey above a half storey: its walls are 2 high (a knee
+wall) and its room is under the roof. The box is the only line a file
 must have; everything else is added to it.
 """
 import dataclasses
+import re
 from dataclasses import dataclass
 
 from .geometry import _storey
-from .reading import _count, _err, _sizes
+from .reading import _count, _err, _phrases, _sizes
 
 
 @dataclass
@@ -32,10 +35,15 @@ class Box:
     jetty_sides: bool = False   # and at both sides
     cellar: int = 0       # rows of headroom in a cellar under the ground floor; 0 means none
     weathered: bool = False   # cracked and mossy blocks mixed into the walls
+    upper: int = 0        # the walls' height upstairs, a half storey under the roof; 0 means `height`
+
+    def height_of(self, i):
+        """Storey i's wall height."""
+        return self.upper if i and self.upper else self.height
 
     def storey_base(self, i):
         """y of the lowest wall layer of storey i (0 is the ground storey)."""
-        return self.base + i * (self.height + 1)
+        return self.base + sum(self.height_of(k) + 1 for k in range(i))
 
     def storey_box(self, i):
         """Storey i's walls as a box of their own: above the ground storey,
@@ -57,16 +65,38 @@ class Box:
 
 # ------------------------------------------------------------------ reading
 def read_box(src, n, value):
-    """'7 wide, 5 deep, 4 tall' -> a Box."""
-    size, _ = _sizes(src, n, value, 'box: 7 wide, 5 deep, 4 tall')
-    return Box(size['wide'], size['deep'], size['tall'])
+    """'7 wide, 5 deep, 4 tall' -> a Box; '2 tall upstairs' may follow."""
+    example, upper, rest = 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs', 0, []
+    for p in _phrases(value):
+        m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:tall|high)\s+upstairs|upstairs:?\s+(\d+)(?:\s+blocks?)?\s+(?:tall|high)', p)
+        if not m and re.search(r'\b(knee|half|attic)\b', p):
+            _err(src, n, f"say how tall the half storey's walls are, like '{example}'")
+        if m and upper:
+            _err(src, n, f"'{p}' is extra: say it once, like '{example}'")
+        upper, rest = (int(m[1] or m[2]), rest) if m else (upper, rest + [p])
+    size, _ = _sizes(src, n, ', '.join(rest), 'box: 7 wide, 5 deep, 4 tall')
+    if upper and not 0 < upper < size['tall']:
+        _err(src, n, f"a half storey is lower than the storey under it: '{upper} tall upstairs' must be "
+                     f"less than {size['tall']} tall, like '{example}'")
+    return Box(size['wide'], size['deep'], size['tall'], upper=upper)
 
 
 def read_storeys(src, n, value):
     """'2' -> 2. A cellar is not counted here: it has a line of its own."""
     if 'cellar' in value or 'basement' in value:
         _err(src, n, "the cellar goes on a line of its own, like 'cellar: 3 tall'")
+    if re.search(r'\.5|half|½', value):
+        _err(src, n, "for a half storey, write 'storeys: 2' and say how tall it is on the box line, "
+                     "like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'")
     return _count('storeys', 'storey', 2)(src, n, value)
+
+
+def check_half_storey(box, fail):
+    """A half storey is the storey above the ground one, under the roof."""
+    if box.upper and box.storeys != 2:
+        fail('box', "there is no upstairs: add 'storeys: 2'" if box.storeys < 2 else
+             f"a half storey is the top one, under the roof: with '{box.upper} tall upstairs', "
+             f"write 'storeys: 2'")
 
 
 # ------------------------------------------------------------------ building

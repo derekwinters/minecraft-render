@@ -1,0 +1,16 @@
+# Step 43: the step 42 house with a porch: a birch deck 2 deep, a dark
+# oak roof on 4 posts (two at the corners, two beside the front step)
+# and a railing round its edge, open at the step.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall, 2 tall upstairs
+storeys: 2
+stairs: oak, turning
+raised: 1 block on cobblestone
+walls: stone bricks, spruce upstairs
+corners: oak logs
+door: front, oak, 1 right of the middle
+patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed
+windows: 1 at the front, 3 at the back, 2 on each side, glass panes
+roof: gable, oak
+dormers: 2 at the front
+chimney: back right, bricks

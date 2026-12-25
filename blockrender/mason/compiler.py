@@ -26,13 +26,14 @@ from dataclasses import dataclass, field
 
 from ..world import World
 from .balcony import Balcony, build_balcony
-from .box import Box, build_shell
+from .box import Box, build_shell, check_half_storey
 from .cellar import build_cellar, lay_out_cellar
-from .chimney import Chimney, build_chimney, hearth_clearance, place_chimney
+from .chimney import Chimney, build_chimney, clearance, place_chimney
 from .doors import Door, build_doors, check_wing_door, lay_out_doors
+from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
-from .patio import Patio, build_deck, build_patio_roof
-from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, set_floor_level
+from .patio import Patio, build_deck, build_patio_roof, build_railing
+from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
 from .roof import Roof, build_roof
 from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
@@ -70,6 +71,7 @@ class Build:
     cellar_ladder: list = field(default_factory=list)   # (x, y, z) of each block of the ladder down
     trim: list = field(default_factory=list)   # (x, y, z) of each lintel and sill
     tower: Tower | None = None
+    dormers: Dormers | None = None
     theme: str = 'plain'  # the theme's name
     themed: dict = field(default_factory=dict)   # {word: what the theme's line says}, for each part it gave
 
@@ -95,6 +97,7 @@ def compile_text(text, src='<text>', folder=None):
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
     site, box, wing = got.get('site', Site(CHUNK, CHUNK)), got['box'], got.get('wing')
     box.storeys = got.get('storeys', 1)
+    check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
     lay_out_jetty(box, got, fail)
     check_box_fits(site, box, fail)
@@ -126,6 +129,9 @@ def compile_text(text, src='<text>', folder=None):
     if patio:
         build_deck(w, box, patio, plinth, sunk, front)
     steps = build_front_steps(w, box, spots, door, front, n_front, plinth)
+    gap = front_xs(box, spots, door)                    # the front steps' x: open in a railing
+    if patio and patio.railed:
+        build_railing(w, box, patio, gap)
     for b in (box, wing.box) if wing else (box,):
         build_shell(w, b, plinth)
     if wing:
@@ -134,17 +140,22 @@ def compile_text(text, src='<text>', folder=None):
     stairs = got.get('stairs')
     check_stairs(box, stairs, fail)
     inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door
-    if ch and ch.hearth:                                # nothing in front of the fire
-        inside.append(hearth_clearance(ch))
+    if ch:                                              # nothing in front of the fire, nor on an inside stack
+        inside += clearance(ch)
+    if box.cellar:                                      # nor over the cellar's ladder
+        inside.append(('cellar ladder', (box.x1 - 1, box.z1 - 1)))
     ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside)
     balcony = got.get('balcony')
     if balcony:
-        build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'])
+        build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'],
+                      door.shift[0] if door else 0)
     windows, roof = got.get('windows'), got.get('roof')
     doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
-    fire = [ch.fire] if ch and ch.hearth else []
+    fire = [ch.fire] if ch and ch.hearth and not ch.inside else []   # a fire in a wall
+    dormers = got.get('dormers')
     if windows:                                         # no windows beside a door or a hearth
-        build_windows(src, line.get('roof'), w, box, windows, doors, fire, ch, wing, stairs, roof, fail)
+        build_windows(src, line.get('roof'), w, box, windows, doors, fire, ch, wing, stairs, roof, fail,
+                      dormers.count if dormers else ())
     trim = got.get('trim')
     trimmed = build_trim(w, box, trim, doors, fire, windows, fail) if trim else []
     if roof:
@@ -153,19 +164,25 @@ def compile_text(text, src='<text>', folder=None):
             build_wing_roof(src, line['roof'], w, box, wing, roof)
         elif roof.wing_shed:
             fail('roof', "there is no wing for the shed: add a 'wing:' line")
+    if dormers:
+        build_dormers(src, line['dormers'], w, box, dormers, roof, windows.block if windows else theme['windows'], ch)
     tower = got.get('tower')
     if tower:
         build_tower(src, line['tower'], w, box, tower, roof, windows, wing, ch)
     if patio and patio.roofed:
-        build_patio_roof(src, line['patio'], w, box, patio)
+        build_patio_roof(src, line['patio'], w, box, patio, gap)
     if ch:
+        if ch.inside and dormers and (ch.x, ch.z) in dormers.footprint:
+            fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
+                            'make the box deeper')
         build_chimney(w, box, ch, roof)
     if box.weathered:                                   # the walls' blocks round the house's edge
         weather_walls(w, box, wing)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
-                 cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, theme=name, themed=themed)
+                 cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
+                 themed=themed)
 
 
 def given_by_theme(got, theme, looks, name, fail):

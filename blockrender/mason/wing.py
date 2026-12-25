@@ -79,7 +79,7 @@ def open_into_wing(w, box, wing):
     shared = box.x1 if wing.right else box.x0
     for i in range(wing.box.storeys):
         w.clear(shared, box.storey_base(i), wing.box.z0 + 1,
-                shared, box.storey_base(i) + box.height - 1, wing.box.z1 - 1)
+                shared, box.storey_base(i) + box.height_of(i) - 1, wing.box.z1 - 1)
 
 
 def build_wing_roof(src, n, w, box, wing, roof):
