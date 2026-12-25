@@ -1033,8 +1033,8 @@ outputs = [
   { glob = "out/arch_smoothing_17.png", caption = "17-wide four-centred arch, front elevations: stairs only (current), stairs and slabs, slabs only" },
   { glob = "out/arch_smoothing_7.png", caption = "7-wide pointed arch, front elevations: stairs only (current), stairs and slabs, slabs only" },
   { glob = "out/arch_smoothing_iso.png", caption = "The 17-wide arch's three versions from below: the soffit stairs and slabs" },
-  { glob = "out/arch_runs_17.png", caption = "Derek's column runs for the 17-wide arch, stairs at 2-3 and 15-16, front elevations with columns 1-17: the slabs-only reference; 8-10 slab, 6-7 / 11-12 block, 4-5 / 13-14 slab, each run half a block lower, then upside-down stairs at 2, 3, 15, 16 and the jamb stairs at 1 and 17, gentle (half a block per half column) and steep (2 blocks per column, the jamb stair on the springing line)" },
-  { glob = "out/arch_runs_iso.png", caption = "Derek's column runs with stairs at 2-3 and 15-16, gentle and steep, from below: the soffits" },
+  { glob = "out/arch_runs_17.png", caption = "Derek's arch for the 17-wide opening, front elevations with columns 1-17: the slabs-only reference, then 8-10 slab, 6-7 / 11-12 block, 4-5 / 13-14 slab, each run half a block lower, upside-down stairs at 3 / 15 (67/67.5) and 2 / 16 (66/66.5), and the jamb stairs at 1 and 17 on the springing line" },
+  { glob = "out/arch_runs_iso.png", caption = "Derek's arch from below: the soffit, stairs at 2-3 and 15-16" },
 ]
 
 [[module.variants]]
