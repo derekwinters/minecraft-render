@@ -1722,6 +1722,16 @@ class Step32FrontGable(unittest.TestCase):
             self.assertIn(expect, str(cm.exception))
 
 
+class RefinementAfterStep32(unittest.TestCase):
+    def test_ridge_words(self):
+        self.assertEqual(compile_text(BOX + 'roof: gable, ridge front-to-back\n').roof.ridge_along, 'z')
+        for text, expect in (('ridge: front to back\n', "the ridge goes on the roof line"),
+                             ('roof: gable, ridge north to south\n', 'say which way the ridge runs')):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn(expect, str(cm.exception), text)
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

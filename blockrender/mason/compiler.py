@@ -560,7 +560,9 @@ def _roof(src, n, value):
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
         r = re.fullmatch(r'(?:the )?ridge (?:runs )?(?:from )?(front to back|back to front|side to side|'
-                         r'left to right|right to left)', p)
+                         r'left to right|right to left)', p.replace('-', ' '))
+        if not r and re.match(r'(the )?ridge\b', p):
+            _err(src, n, "say which way the ridge runs: 'ridge front to back' or 'ridge side to side'")
         if m and m[1] != 'back':
             _err(src, n, "a shed roof can only be high at the back so far: write 'high at the back'")
         high = high or bool(m)
@@ -636,6 +638,7 @@ PART_OF = {               # words that are a part of another word's line
     'beam': "the beam is the corners' block: set it with 'corners: oak logs'",
     'foot': "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
     'hearth': "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
+    'ridge': "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
 }
 PART_OF.update(dict.fromkeys(('base', 'base course', 'footing'), PART_OF['foot']), fireplace=PART_OF['hearth'])
 PART_OF['weathering'] = "weathering goes on the walls line, like 'walls: stone bricks, weathered'"

@@ -1205,3 +1205,15 @@ ridge at y = 17, and the chimney rises with it to y = 19.
 
 Every earlier file still compiles to exactly the same blocks.
 
+### Refinement after step 32
+
+Reread all thirty-four files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `ridge: front to back` on a line of its own: "unknown word 'ridge'" and every word | "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'" | The ridge is part of the roof, like the hearth is part of the chimney. |
+| `roof: gable, ridge north to south`: "there is no block called 'ridge north to south'" | "say which way the ridge runs: 'ridge front to back' or 'ridge side to side'" | Mason has no compass; the two ways it knows are named. |
+| `ridge front-to-back` | the same as `ridge front to back` | How many people type it. |
+| `ridge front to back` on the wing too? | not added | The wing's ridge always runs out from the box, so it meets the box's roof; turning it needs a rule for where the two roofs meet. |
+
