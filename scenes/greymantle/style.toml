@@ -1166,33 +1166,35 @@ hero = "timber_bridge_compare.png"
 readme = "bridges/timber/README.md"
 
 # The path, 5 wide (USER): a 3-wide walk (USER) between two flush 1-block edge rows, no
-# curb and no railing, in the materials of the stone arch bridge on the world grid (PR 114:
-# its deck's polished andesite kerbs and stone-brick centre; the edge rows its stone-brick
-# face rows), with the bridge's lantern posts in pairs on the edge rows where the path
-# crosses an in-game x or z ending in 0 (USER). Laid from centreline waypoints; three stages on the same cells.
+# curb and no railing, in the stone of Derek's final stone arch bridge (PR 114: 20-block
+# bays, Derek's arch, 5 wide throughout): the edge rows its stone-brick face rows with
+# chiseled inlays on the 5s, the walk Derek's pick of the ten proposals, the chevron walk,
+# made more random (a hashed per-block mix with a faint chevron, no straight lines), the
+# bridge's lantern posts in pairs on the edge rows where the path crosses an in-game x or z
+# ending in 0 (USER). Laid from centreline waypoints; three stages on the same cells.
 # One showcase layout (a demonstration, not a site) holds the landing at the foot of the
 # castle's 4-wide gate stairs (USER), a crossing, curves, a climb, a T junction and the
-# stone arch bridge's short span, built by its own unchanged builder in grid mode. path.py renders
+# final bridge's short span, built by its own unchanged builder in grid mode. path.py renders
 # every view; sheet tiles go to out/_path/. Sizes other than the widths are estimates.
-# proposals.py renders ten design proposals on one test piece (tiles in out/_path_proposals/).
+# proposals.py renders the ten design proposals on one test piece (tiles in out/_path_proposals/).
 [[module]]
 id = "path"
 title = "Path"
-summary = "A 5-wide path in the stone arch bridge's stone, matched to the bridge on the world grid with the castle wall's parapet: a 3-wide walk (polished andesite kerbs, stone-brick centre, as the bridge deck) between two flush stone-brick edge rows (the deck's face rows), no curb and no railing, with the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the stone arch bridge's 5-wide deck row for row, level with it. Stage 1 dirt and stage 2 cobblestone on the same cells."
+summary = "A 5-wide path in the stone of Derek's final stone arch bridge (20-block bays, Derek's arch, 5 wide throughout): a 3-wide walk between two flush stone-brick edge rows (the deck's face rows), no curb and no railing. The walk is Derek's pick of ten proposals, the chevron walk, made more random: each block picked at random from the bridge's stones (stone bricks, polished andesite, a little cracked and mossy brick, andesite and cobblestone) with a faint chevron showing through, and never three of one block in a row. Chiseled inlays mark the edge rows on the 5s; the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) stand in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the bridge's 5-wide deck row for row, level with it. Stage 1 dirt and stage 2 cobblestone on the same cells."
 scene = ["path/path.py", "path/proposals.py"]
 outputs = [
-  { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the stone arch bridge" },
-  { glob = "out/path_finished_plan.png", caption = "From above, with in-game x and z rulers: 5 wide everywhere, lantern pairs on the edge rows on the 0-lines" },
-  { glob = "out/path_section.png", caption = "Cross-sections: the path at a lantern pair beside the bridge deck at its lantern posts, the same five rows and the same post", kind = "section" },
-  { glob = "out/path_bridge_head.png", caption = "Bridge head: the path's edge rows run into the stone arch deck's face rows at its bank-end posts, the walk onto the deck walk, lantern posts on every 0-line on the bridge and the path" },
+  { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the final stone arch bridge" },
+  { glob = "out/path_finished_closeup.png", caption = "A straight stretch close up: the randomised chevron walk, chiseled inlays on the 5s, a lantern pair on the 0s" },
+  { glob = "out/path_finished_plan.png", caption = "From above, with in-game x and z rulers: 5 wide everywhere, lantern pairs on the edge rows on the 0-lines, inlays on the 5s" },
+  { glob = "out/path_section.png", caption = "Cross-sections: the path at a lantern pair beside the bridge deck at its lantern posts over the crown, the same five rows and the same post", kind = "section" },
+  { glob = "out/path_bridge_head.png", caption = "Bridge head: the path's edge rows run into the final bridge deck's face rows at its bank-end lantern posts, the walk onto the deck walk, lantern posts on every 0-line on the bridge and the path" },
   { glob = "out/path_landing.png", caption = "The landing: the 4-wide gate stairs land on a 7 x 5 pad and leave as the 5-wide path" },
   { glob = "out/path_crossing.png", caption = "The 4-way crossing: the walks carry through, posts on the edge rows' inner corners" },
   { glob = "out/path_tee.png", caption = "The T junction: posts on the branch mouth's corners and on the far edge row" },
   { glob = "out/path_slope_stages.png", caption = "The climb cut along the centre line in each stage: whole steps, then slab half steps", kind = "section" },
   { glob = "out/path_curve_layout.png", caption = "How a curve is laid: centreline (yellow), walk (white), edge rows (red)", kind = "plan" },
   { glob = "out/path_compare.png", caption = "The three stages side by side on the same cells" },
-  { glob = "out/path_edge_options.png", caption = "The edge row at the bridge head in three of the stone arch bridge's stones: stone bricks (default), polished diorite, deepslate bricks" },
-  { glob = "out/path_proposals_sheet.png", caption = "Ten path proposals in the bridge's style on one test piece, 2 x 5 for a phone: all 5 wide with a 3-wide walk, flush, posts on the edge rows" },
+  { glob = "out/path_proposals_sheet.png", caption = "Ten path proposals in the bridge's style on one test piece, 2 x 5 for a phone (Derek picked 10, the chevron walk): all 5 wide with a 3-wide walk, flush, posts on the edge rows" },
   { glob = "out/path_proposals_plan_sheet.png", caption = "The ten proposals from above", kind = "plan" },
   { glob = "out/path_proposal_01_bridge_rhythm.png", caption = "Proposal 1, Bridge rhythm: the bridge deck on the ground with its whole post rhythm, lantern pairs on the 0s and one-brick posts on the 5s" },
   { glob = "out/path_proposal_02_dark_border.png", caption = "Proposal 2, Dark border: deepslate-brick edge rows, a deepslate course showing where the ground falls" },
@@ -1203,7 +1205,7 @@ outputs = [
   { glob = "out/path_proposal_07_staggered_lights.png", caption = "Proposal 7, Staggered lights: one lantern per 0-line alternating sides, block posts on the 5s, an all-andesite walk" },
   { glob = "out/path_proposal_08_buttress_posts.png", caption = "Proposal 8, Buttress posts: deepslate-brick post bases on cobblestone pads, cobble footing steps on the low side" },
   { glob = "out/path_proposal_09_mossy_lane.png", caption = "Proposal 9, Mossy lane: mossy stone-brick edge rows and a heavily weathered walk" },
-  { glob = "out/path_proposal_10_chevron_walk.png", caption = "Proposal 10, Chevron walk: andesite and stone-brick chevrons, chiseled inlays in the edge rows on the 5s" },
+  { glob = "out/path_proposal_10_chevron_walk.png", caption = "Proposal 10, Chevron walk (Derek's pick, built more random as the finished stage): andesite and stone-brick chevrons, chiseled inlays in the edge rows on the 5s" },
 ]
 exports = [
   "out/path_3d/path_finished.litematic",

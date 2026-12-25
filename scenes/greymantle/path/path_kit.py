@@ -4,24 +4,35 @@ every row FLUSH (no curb, no kerb step, no fences). The light posts stand ON the
 rows. Built in one of three stages (dirt, paved, finished) on the SAME cells, so an
 upgrade is a block swap.
 
-The finished path is the stone arch bridge's deck as it is on the world grid (Derek's
-chosen bridge with the castle wall's parapet, PR 114: scenes/greymantle/bridges/stone-arch/
-arch_kit.py, build(..., grid=True)) with its railing left off, so every row is flush.
-Across it from one side to the other:
+The finished path is Derek's pick of the ten proposals (proposals.py), proposal 10, the
+chevron walk, made more random as he asked: "The closest to my vision is the chevron
+one. I don't want straight lines of blocks like the others. I'll probably be more random
+with the interior texturing than Chevron though." Across it from one side to the other:
 
-    edge row   stone bricks (weathered)    the bridge deck's face row, the row its
-                                           rail and posts stand on
-    kerb       polished andesite           the bridge's deck kerbs ('kerb')
-    centre     stone bricks (weathered)    the bridge's deck paving ('pave')
-    kerb       polished andesite
-    edge row   stone bricks (weathered)
+    edge row   stone bricks (weathered)    the final bridge deck's face row (PR 114:
+               chiseled on the 5s           Derek's 20-block-bay bridge, flush, 5 wide),
+                                           the row its rail and posts stand on; a flush
+                                           chiseled stone-brick inlay where the path
+                                           crosses an in-game line ending in 5
+    walk       a hashed per-block mix      3 wide, no straight lines: stone bricks,
+               with a faint chevron        polished andesite, a little cracked and mossy
+                                           stone brick, andesite and cobblestone, picked
+                                           per block by world position; every 2 blocks
+                                           along, the chevron band (a V across the walk,
+                                           bending with the path) leans the
+                                           mix toward andesite or toward stone brick,
+                                           and never 3 of one block or 4 of one look
+                                           (brick, smooth andesite, cobble) in a row
+                                           along x or z (RULES)
+    edge row   stone bricks (weathered), chiseled on the 5s
 
 The bridge deck is 5 wide with a 3-wide walk too, so a path meeting it lines up row for
 row (no taper). The light posts are the bridge's grid lantern posts, block for block
 (one stone brick, two stone-brick walls, a lantern on top, level with the bridge's
-bank-end lanterns: the castle wall's lantern post), standing on the edge rows on the in-game 0-lines, a pair across the path as the
-bridge has one on each face. The bridge's block posts (x ending in 5) and its wall rail
-are its railing, so the path has neither.
+bank-end lanterns: the castle wall's lantern post), standing on the edge rows on the
+in-game 0-lines, a pair across the path as the bridge has one on each face. The bridge's
+block posts (x ending in 5) and its wall rail are its railing, so the path has neither;
+the path marks its 5s with the flush chiseled inlays instead.
 
 How a path is laid (the same rule is in README.md, written for laying it in game):
 
@@ -35,8 +46,13 @@ How a path is laid (the same rule is in README.md, written for laying it in game
    whose outer ring is edge. Where two pieces overlap (a junction, a bend, a pad), walk
    wins over edge, so the walk stays open and the edge rows turn the corners.
    `brush()` and `Layout.offsets()` do this.
-3. Kerbs. A walk block next to an edge block (8 neighbours) is a kerb (polished
-   andesite); the rest of the walk is the centre (stone bricks).
+3. Walk (finished stage). Every walk block is picked from the walk mix by its world
+   position, leaning toward andesite or stone brick by its chevron band (along the
+   centreline in steps of 2, less one per block out from it, so the bands bend into Vs
+   and turn with the path; round a corner square they ring the corner), then any three
+   the same in a row along x or z have their middle block re-picked. `walk_blocks()`.
+   (Stages 1 and 2 still name the walk blocks next to an edge block kerbs; they lay
+   the same block on both.)
 4. Heights. Every path cell takes the ground height of its own cell; slopes only on
    straight runs, at most one block up per two along. A half step is a row of slabs
    right across all 5 rows (the edge rows step with the walk, so they stay flush).
@@ -45,7 +61,8 @@ How a path is laid (the same rule is in README.md, written for laying it in game
    the centreline along that line to each edge row and stand a lantern post on it: a
    pair, one each side, as the bridge's lantern posts on both its faces (POST_PAIRS;
    off, one post on the -z / -x side when the tens digit is even, +z / +x when odd).
-   `Layout.post_cells()`.
+   `Layout.post_cells()`. Where it crosses a line ending in 5, the edge block on that
+   line each side is chiseled stone bricks, flush (`Layout.inlay_cells()`).
 
 Coordinates as everywhere in the repo: x left to right, y up, z into the picture. A
 cell's "height" h is the walking level: its surface block sits at y = h - 1.
@@ -56,6 +73,8 @@ from __future__ import annotations
 
 import math
 import os
+import random
+import zlib
 import sys
 from dataclasses import dataclass, field
 
@@ -92,35 +111,165 @@ JUNCTION_CLEAR = HALF + 2   # ESTIMATE: no line post within 4 (Chebyshev) of a j
 
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 
+# ------------------------------------------------------------------ the finished walk
+WALK = 'chevron'     # STAGES marker: the walk's blocks come from walk_blocks()
+CHEVRON_BAND = 2     # ESTIMATE (proposal 10 had bands 1 long, which on a 3-wide walk read
+                     # as a checkerboard): each chevron band is 2 blocks along the
+                     # centreline, so a V is 2 dark, 2 light
+WALK_MIX = {         # USER (Derek: chevron, "more random with the interior texturing"):
+                     # weights per chevron band; the blocks are the final bridge's walk and
+                     # masonry blocks (PR 114: paving stone bricks, kerb polished andesite,
+                     # its weathering mix cracked / mossy, its footing cobblestone) plus
+                     # plain andesite; the weights are ESTIMATE: about 70 % of a band's
+                     # blocks are its own look (smooth andesite or brick), enough for the
+                     # Vs to show through the mix but not as lines
+    'dark': (('polished_andesite', 50), ('andesite', 20), ('stone_bricks', 14),
+             ('cracked_stone_bricks', 6), ('mossy_stone_bricks', 3), ('cobblestone', 7)),
+    'light': (('stone_bricks', 46), ('cracked_stone_bricks', 15), ('mossy_stone_bricks', 10),
+              ('polished_andesite', 13), ('andesite', 8), ('cobblestone', 8)),
+    'plain': (('stone_bricks', 32), ('polished_andesite', 30), ('andesite', 12),
+              ('cracked_stone_bricks', 11), ('mossy_stone_bricks', 7), ('cobblestone', 8)),
+}                    # 'plain': walk with no chevron band (the landing pad's sides)
+LOOKS = {            # what reads as "the same block" from a few blocks off: the three
+                     # looks of the walk mix (the chiseled centres stand alone)
+    'stone_bricks': 'brick', 'cracked_stone_bricks': 'brick', 'mossy_stone_bricks': 'brick',
+    'polished_andesite': 'smooth', 'andesite': 'smooth', 'cobblestone': 'cobble',
+}
+WALK_MAX_RUN = 2     # USER (Derek: "I don't want straight lines of blocks"): at most 2 of
+                     # one block in a row along x or z anywhere on the walk
+WALK_MAX_LOOK_RUN = 3   # ESTIMATE (from the same): at most 3 of one look (LOOKS: brick,
+                     # smooth andesite, cobble) in a row; stricter (2) runs out of looks on
+                     # a 3-wide walk and floods it with cobblestone
+WALK_SALT = 'greymantle-path-walk'   # the hash salt (any fixed text; changing it reshuffles)
+SLAB_FOR = {         # the half step on a walk cell is its own block's slab (no cracked
+                     # stone-brick slab exists in game: stone-brick slab)
+    'stone_bricks': 'stone_brick_slab', 'cracked_stone_bricks': 'stone_brick_slab',
+    'mossy_stone_bricks': 'mossy_stone_brick_slab', 'polished_andesite': 'polished_andesite_slab',
+    'andesite': 'andesite_slab', 'cobblestone': 'cobblestone_slab',
+    'chiseled_stone_bricks': 'stone_brick_slab',
+}
+INLAY_EVERY = 10     # USER (via proposal 10 and the bridge's block posts, PR 114): a chiseled
+INLAY_AT = 5         # inlay in each edge row where the path crosses an in-game line ending in 5
+
+
+def _hash01(c, salt):
+    return random.Random(zlib.crc32(f'{c}{salt}'.encode())).random()
+
+
+def pick(mix, c, salt='', exclude=()):
+    """A fixed choice from (name, weight) pairs by cell c's world position (and salt),
+    leaving out the names in `exclude`."""
+    mix = [(n, f) for n, f in mix if n not in exclude]
+    r = _hash01(c, salt) * sum(f for _, f in mix)
+    for name, f in mix:
+        if r < f:
+            return name
+        r -= f
+    return mix[-1][0]
+
+
+def band(along, across):
+    """The chevron band of a walk cell: 'dark' or 'light', from its distance along the
+    centreline less its distance out from it, in bands of CHEVRON_BAND."""
+    return ('dark', 'light')[((along - abs(across)) // CHEVRON_BAND) % 2]
+
+
+def look(name):
+    """The look of a walk block (LOOKS), or the block itself."""
+    return LOOKS.get(name, name)
+
+
+def _same(name):
+    return name
+
+
+RULES = ((_same, WALK_MAX_RUN + 1), (look, WALK_MAX_LOOK_RUN + 1))   # (key, run length)
+
+
+def runs(blocks, cells=None, rules=RULES):
+    """Every straight run (along x or z) in `cells` that breaks a rule: n cells in a row
+    whose blocks in `blocks` ({cell: name}) all have the same key (by default 3 of one
+    block or 4 of one look): [(first cell, (dx, dz), key function, key)]."""
+    cells = set(blocks) if cells is None else cells
+    out = []
+    for key, n in rules:
+        for (x, z) in sorted(cells):
+            for dx, dz in ((1, 0), (0, 1)):
+                line = [(x + k * dx, z + k * dz) for k in range(n)]
+                if all(c in cells for c in line) and len({key(blocks[c]) for c in line}) == 1:
+                    out.append(((x, z), (dx, dz), key, key(blocks[(x, z)])))
+    return out
+
+
+def _makes_run(blocks, c, name, rules=RULES):
+    """Would block `name` on cell c complete a run that breaks a rule?"""
+    for key, n in rules:
+        k = key(name)
+        for dx, dz in ((1, 0), (0, 1)):
+            for s in range(-(n - 1), 1):
+                line = [(c[0] + (s + i) * dx, c[1] + (s + i) * dz) for i in range(n)]
+                if all(q == c or (q in blocks and key(blocks[q]) == k) for q in line):
+                    return True
+    return False
+
+
+def walk_blocks(cells, bands, fixed=None, salt=WALK_SALT):
+    """{cell: block} for the walk cells: each picked from WALK_MIX[its band] (bands:
+    {cell: 'dark' | 'light'}, missing = 'plain') by world position, then, until none is
+    left, the second cell of every run that breaks a rule (RULES: 3 of one block, 4 of
+    one look, along x or z) re-picked from the mix without any block that would still
+    make a run there. `fixed` ({cell: block}, the junction and pad centres) are set and
+    kept."""
+    fixed = fixed or {}
+    out = {c: fixed.get(c) or pick(WALK_MIX[bands.get(c, 'plain')], c, salt) for c in cells}
+    for k in range(1, 50):
+        found = runs(out, set(out))
+        if not found:
+            return out
+        for (x, z), (dx, dz), key, val in found:
+            mid = (x + dx, z + dz)
+            if mid in fixed or key(out[mid]) != val:
+                continue
+            mix = WALK_MIX[bands.get(mid, 'plain')]
+            ex = {n for n, _ in mix if key(n) == val or _makes_run(out, mid, n)}
+            if len(ex) == len(mix):
+                ex = {n for n, _ in mix if key(n) == val}
+            out[mid] = pick(mix, mid, f'{salt}/{k}', exclude=ex)
+    raise RuntimeError('walk_blocks: runs left after 50 passes')
+
+
 # ------------------------------------------------------------------ stages
 # One role table per stage; every stage lays the same cells. Roles: 'edge' (the outer
 # rows), 'kerb' (walk next to the edge), 'centre' (the rest of the walk), the junction
-# and pad centres, and the half step ('*_slab', None = whole-block steps).
+# and pad centres, 'inlay' (the edge cells on the 5-lines; None = plain edge), and the half
+# step ('*_slab', None = whole-block steps). WALK in place of a block: the randomised
+# chevron (walk_blocks()), its half steps each block's own slab (SLAB_FOR).
 STAGES = {
     'dirt': dict(
         title='Stage 1: dirt path',
         edge='coarse_dirt', kerb='dirt_path', centre='dirt_path',
         junction_centre=None, pad_centre=None,
         edge_slab=None, kerb_slab=None, centre_slab=None,
-        posts=False, weather=False),
+        inlay=None, posts=False, weather=False),
     'paved': dict(
         title='Stage 2: paved',
         edge='stone_bricks', kerb='cobblestone', centre='cobblestone',
         junction_centre=None, pad_centre=None,
         edge_slab='stone_brick_slab', kerb_slab='cobblestone_slab',
         centre_slab='cobblestone_slab',
-        posts=False, weather=True),
+        inlay=None, posts=False, weather=True),
     'finished': dict(
         title='Stage 3: finished',
-        # matched to bridge PR 114 (arch_kit.PALETTE): deck paving 'pave' = stone bricks,
-        # kerbs 'kerb' = polished andesite, the edge its deck face row ('wall', stone
-        # bricks, EDGE), keystone 'feature' = chiseled stone bricks; half steps as its
-        # stepped deck ('pave_slab' stone-brick slabs on the centre and the edge rows,
-        # 'kerb_slab' polished-andesite slabs on the kerbs)
-        edge='stone_bricks', kerb='polished_andesite', centre='stone_bricks',
+        # USER (Derek picked proposal 10, the chevron walk, "more random"): the edge rows
+        # are the final bridge deck's weathered stone-brick face rows (PR 114, arch_kit
+        # PALETTE 'wall') with chiseled stone-brick inlays ('feature') on the 5-lines; the
+        # walk is the randomised chevron (WALK_MIX, walk_blocks()), every block one the
+        # bridge's walk and masonry use; half steps are the slab of each cell's own block
+        # (SLAB_FOR), stone-brick slabs on the edge rows
+        edge='stone_bricks', kerb=WALK, centre=WALK,
         junction_centre='chiseled_stone_bricks', pad_centre='chiseled_stone_bricks',
-        edge_slab='stone_brick_slab', kerb_slab='polished_andesite_slab',
-        centre_slab='stone_brick_slab',
+        inlay='chiseled_stone_bricks',
+        edge_slab='stone_brick_slab', kerb_slab=WALK, centre_slab=WALK,
         posts=True, weather=True),
 }
 
@@ -293,10 +442,11 @@ class Layout:
     def centre_cells(self):
         return {c for p in self.paths for c in p.cells}
 
-    def post_lines(self):
-        """Every (centreline cell, axis) where a run crosses a world line ..0: axis 0 is a
-        line x = 10 n (runs heading east-west, and 45-degree runs), axis 1 a line z = 10 n
-        (runs heading north-south). One entry per line per run."""
+    def post_lines(self, every=POST_EVERY, at=0):
+        """Every (centreline cell, axis) where a run crosses a world line ..0 (with
+        every, at: lines v % every == at): axis 0 is a line x = 10 n (runs heading
+        east-west, and 45-degree runs), axis 1 a line z = 10 n (runs heading
+        north-south). One entry per line per run."""
         out = []
         for p in self.paths:
             if not p.posts:
@@ -307,9 +457,60 @@ class Layout:
                 seen = set()
                 for c in [a] + _line(a, b):
                     v = c[axis]
-                    if v % POST_EVERY == 0 and v not in seen:
+                    if v % every == at and v not in seen:
                         seen.add(v)
                         out.append((c, axis))
+        return out
+
+    def _across(self, c, axis, s, cells):
+        """The first cell of `cells` walking from centreline cell c across the run (along
+        its line) to side s, at most POST_REACH out."""
+        for k in range(1, POST_REACH + 1):
+            t = list(c)
+            t[1 - axis] += s * k
+            if tuple(t) in cells:
+                return tuple(t)
+        return None
+
+    def bands(self):
+        """{walk cell: 'dark' | 'light'}, the chevron band of every walk cell a path laid:
+        along = its centreline cell's index, across = its offset, from the piece that laid
+        it closest to a centreline (the walk wins, as in brush()); a corner square's own
+        cells take the corner's index and their ring round it. The landing pad's other
+        cells have none ('plain')."""
+        best = {}
+        for p in self.paths:
+            idx = {c: i for i, c in enumerate(p.cells)}
+            for i, ((x, z), (dx, dz)) in enumerate(zip(p.cells, p.steps)):
+                for k in range(-WALK_HALF, WALK_HALF + 1):
+                    c = (x - k * dz, z + k * dx)
+                    if abs(k) < best.get(c, (99,))[0]:
+                        best[c] = (abs(k), i, k)
+            for cx, cz in p.corners:
+                i = idx[(cx, cz)]
+                for a in range(-WALK_HALF, WALK_HALF + 1):
+                    for b in range(-WALK_HALF, WALK_HALF + 1):
+                        c, d = (cx + a, cz + b), max(abs(a), abs(b))
+                        if d < best.get(c, (99,))[0]:
+                            best[c] = (d, i, d)
+        walk = self.walk_cells()
+        return {c: band(i, k) for c, (_, i, k) in best.items() if c in walk}
+
+    def inlay_cells(self):
+        """Chiseled inlays: the edge cell each side on every world line ending in 5 a run
+        crosses, away from junctions (as the line posts), off the landing pad, not under
+        a post and not within POST_GAP of another inlay (where a bend's two runs both
+        cross the same line)."""
+        edge, pad, posts = self.edge_cells(), self.pad_cells(), self.post_cells()
+        out = set()
+        for c, axis in self.post_lines(INLAY_EVERY, INLAY_AT):
+            if any(_cheb(c, j) <= JUNCTION_CLEAR for j in self.junctions):
+                continue
+            for s in (-1, 1):
+                q = self._across(c, axis, s, edge)
+                if (q and q not in pad and q not in posts
+                        and all(_cheb(q, o) > POST_GAP for o in out)):
+                    out.add(q)
         return out
 
     def junction_posts(self, centre, kind):
@@ -338,15 +539,8 @@ class Layout:
                 continue
             tens = (c[axis] // POST_EVERY) % 2
             sides = (-1, 1) if POST_PAIRS else ((-1,) if tens == 0 else (1,))
-            across = 1 - axis
             for s in sides:
-                q = None
-                for k in range(1, POST_REACH + 1):
-                    t = list(c)
-                    t[across] += s * k
-                    if tuple(t) in edge:
-                        q = tuple(t)
-                        break
+                q = self._across(c, axis, s, edge)
                 if q and all(_cheb(q, o) > POST_GAP for o in posts | set(self.blockers)):
                     posts.add(q)
         return posts
@@ -371,52 +565,66 @@ def build(w, layout, stage, height, edge=None):
     """Lay `layout` in stage `stage` ('dirt' | 'paved' | 'finished') on a World whose
     ground is already laid with height(x, z) as the walking level. `edge` names an entry
     of EDGES (stages 2 and 3; default EDGE). Returns the cell sets (for labels and
-    tests) and `surface`, the block laid on every cell before weathering."""
+    tests), `surface`, the block laid on every cell (the edge rows before weathering),
+    and `bands`, the finished walk's chevron bands."""
     R = dict(STAGES[stage])
     if stage != 'dirt':             # the edge rows go in at stage 2 and stay
         E = EDGES[edge or EDGE]
         R['edge'], R['edge_slab'] = E['block'], E['slab']
     off = layout.offsets()
     edges = {c for c, k in off.items() if k > WALK_HALF}
+    walk = set(off) - edges
     kerbs = layout.kerb_cells()
     pad = layout.pad_cells() - layout.fixed
-    if layout.pad:
+    posts = layout.post_cells() if R['posts'] else set()
+    inlays = layout.inlay_cells() if R['inlay'] else set()
+    special = {}                    # the junction and pad centres
+    if R['junction_centre']:
+        special.update({c: 'junction_centre' for c in layout.junctions if c in walk})
+    if R['pad_centre'] and layout.pad:
         x0, x1, z0, z1 = layout.pad
-        pad_mid = ((x0 + x1) // 2, (z0 + z1) // 2)
-
-    def role(c):
-        if c in edges:
-            return 'edge'
-        if R['junction_centre'] and c in layout.junctions:
-            return 'junction_centre'
-        if R['pad_centre'] and layout.pad and c == pad_mid:
-            return 'pad_centre'
-        return 'kerb' if c in kerbs else 'centre'
-
-    laid, roles = {}, {}
-    surf = World()
-    for c in sorted(off):
-        roles[c] = r = role(c)
-        laid[c] = R[r]
-        surf.put(c[0], height(*c) - 1, c[1], R[r])
-    if R['weather']:                # the style's mix, on the surface only (as the bridge)
+        mid = ((x0 + x1) // 2, (z0 + z1) // 2)
+        if mid in walk:
+            special[mid] = 'pad_centre'
+    roles, laid = {}, {}
+    for c in off:
+        roles[c] = ('edge' if c in edges else special.get(c)
+                    or ('kerb' if c in kerbs else 'centre'))
+        if c in inlays:
+            roles[c] = 'inlay'
+    bands = {}
+    if R['centre'] == WALK:         # the finished walk: the randomised chevron
+        bands = layout.bands()
+        mixed = walk_blocks(walk, bands, {c: R[r] for c, r in special.items()})
+    for c, r in roles.items():
+        laid[c] = mixed[c] if R.get(r) == WALK else R[r]
+    surf = World()                  # the edge rows' stone bricks weather by the style's
+    for c in sorted(off):           # mix (as the bridge's); the walk is mixed already
+        if roles[c] == 'edge':
+            surf.put(c[0], height(*c) - 1, c[1], laid[c])
+    if R['weather']:
         Style('greymantle').weather(surf)
+    for c in sorted(off):
+        if roles[c] != 'edge':
+            surf.put(c[0], height(*c) - 1, c[1], laid[c])
     for pos, b in surf.items():
         w.put(*pos, b.name, **b.props)
     rise = risers(layout, height)
     slabs = {}
     for c in sorted(rise):
         r = roles[c]
-        key = 'edge_slab' if r == 'edge' else 'kerb_slab' if r == 'kerb' else 'centre_slab'
-        if R[key]:
-            slabs[c] = R[key]
-            w.put(c[0], height(*c), c[1], R[key], half='bottom')
-    posts = layout.post_cells() if R['posts'] else set()
+        key = 'edge_slab' if r in ('edge', 'inlay') else 'kerb_slab' if r == 'kerb' else 'centre_slab'
+        slab = R.get(key)
+        if slab == WALK:
+            slab = SLAB_FOR[laid[c]]
+        if slab:
+            slabs[c] = slab
+            w.put(c[0], height(*c), c[1], slab, half='bottom')
     for (x, z) in sorted(posts):           # the bridge's own lantern post builder
         A._lantern_post(w, x, height(x, z), z)
-    return dict(cells=set(off), edge=edges, walk=set(off) - edges, kerb=kerbs,
+    return dict(cells=set(off), edge=edges, walk=walk, kerb=kerbs,
                 centre=layout.centre_cells(), pad=pad, risers=rise, slabs=slabs,
-                posts=posts, surface=laid, roles=roles)
+                posts=posts, inlays=inlays, surface=laid, roles=roles, bands=bands)
 
 
 def ground(w, x0, x1, z0, z1, height, depth=2, top='grass_block', fill='dirt',

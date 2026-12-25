@@ -9,7 +9,12 @@ light posts on the edge rows (the bridge's lantern post: stone brick, two stone-
 walls, lantern at walking level + 3). They differ in the edge rows' and the walk's
 blocks, the post arrangement and the side of the path where the ground falls away. All
 ten are proposals (ESTIMATE); every block is one the bridge already uses. No bridge is
-drawn: its width is still being settled (PR 114), so the path stands on its own.
+drawn: its width was still being settled (PR 114), so the path stands on its own.
+
+Derek picked proposal 10, the chevron walk: "The closest to my vision is the chevron one.
+I don't want straight lines of blocks like the others. I'll probably be more random with
+the interior texturing than Chevron though." The path's finished stage (path_kit.py,
+path.py) is now a randomised chevron; these ten stay as the record of the choice.
 
 Each proposal is a function on the same test piece (proposals_kit.py): a straight run
 over world x -3..25 (0-lines x 0, 10, 20; 5-lines x 5, 15, 25), a 90-degree bend and a
@@ -160,7 +165,7 @@ def _band(p, c, base):
 
 
 @proposal(4, 'bay_bands', 'Bay bands',
-          "Cross bands mark the bridge's 10-block bays on the ground: chiseled stone at every 0, deepslate at every 5, all five rows wide.",
+          "Cross bands mark the bridge's post lines on the ground (its bays were 10 blocks then, 20 now): chiseled stone at every 0, deepslate at every 5, all five rows wide.",
           'Edge: weathered stone bricks. Walk: andesite kerbs, stone-brick centre. Bands: chiseled '
           'stone bricks on the 0s (under the lantern pair), deepslate bricks on the 5s.')
 def p04(p):

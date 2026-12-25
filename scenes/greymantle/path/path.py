@@ -1,19 +1,23 @@
 """Greymantle path, 5 wide: a 3-wide walk between two flush 1-block edge rows, in the
-materials of the stone arch bridge on the world grid (PR 114), with the bridge's lantern
-posts as light posts on the edge rows. Shown in its three stages on one showcase layout (the same cells every stage, so
-an upgrade is a block swap).
+stone of Derek's final stone arch bridge (PR 114), with the bridge's lantern posts as
+light posts on the edge rows. The finished walk is Derek's pick of the ten proposals,
+the chevron walk, made more random (path_kit.walk_blocks: a hashed per-block mix with a
+faint chevron, no straight lines); the edge rows keep flush chiseled inlays on the 5s.
+Shown in its three stages on one showcase layout (the same cells every stage, so an
+upgrade is a block swap).
 
 The showcase: the castle gate (4 wide) and the 4-wide staircase down the hill in front of
 it, the landing at the stairs' foot, a straight run, a 4-way crossing, a 45-degree bend,
 a smooth 90-degree curve (two 45-degree bends), a climb over a mound and back down, a T
-junction, and the stone arch bridge's short span (Derek's chosen design: pointed arch,
-fence parapet, on the world grid with the castle wall's parapet; built by its own,
-unchanged builder, bridges/stone-arch/arch_kit.py, in grid mode with its west bank-end
-post on x 40) with the path carried on across the far bank.
+junction, and the final stone arch bridge's short span (the castle-wall body on 20-block
+bays with Derek's arch, 5 wide throughout; built by its own, unchanged builder,
+bridges/stone-arch/arch_kit.py, in grid mode with its west bank-end post on x 50) with
+the path carried on across the far bank.
 
 Renders (out/):
   path_finished_iso.png        the showcase, finished, labelled
   path_finished_plan.png       the showcase from above, with block rulers
+  path_finished_closeup.png    a straight stretch close up: the randomised chevron walk
   path_compare.png             the three stages side by side
   path_section.png             the path's cross-section beside the bridge deck's
   path_bridge_head.png         the path meeting the bridge
@@ -22,16 +26,14 @@ Renders (out/):
   path_tee.png                 the T junction
   path_slope_stages.png        the climb, cut along the centre line, per stage
   path_curve_layout.png        how the curves are laid (plan, in marker colours)
-  path_edge_options.png        the edge row in three of the bridge's stones, at the bridge
-                               head (A, the bridge's face-row stone bricks, is the default)
 3D (out/path_3d/): path_finished.litematic, path_finished_viewer.html and the placement
 note. Sheet tiles go to out/_path/ (scratch, not renders). The kit (rules, stages) is
 path_kit.py; README.md explains it for building in game.
 
-Sources: USER = stated by Derek; matched to bridge PR 114 = the value of the stone arch
-bridge on the world grid (PR 114);
-ESTIMATE = a proposal of this design. The showcase layout (where the crossing, the mound
-and the bridge are) is a demonstration, not a site.
+Sources: USER = stated by Derek; matched to bridge PR 114 = the value of Derek's final
+stone arch bridge on the world grid (PR 114); ESTIMATE = a proposal of this design. The
+showcase layout (where the crossing, the mound and the bridge are) is a demonstration,
+not a site.
 """
 import os
 import sys
@@ -64,19 +66,30 @@ EXIT_SIDE = +1        # ESTIMATE: the path's centreline is the stairs' centre ro
                       # and one more; 4 to 5 cannot be symmetric
 
 # ------------------------------------------------------------------ the bridge
-BRIDGE_ARCH = A.ARCH_STYLE        # matched to bridge: 'pointed' (Derek's choice), fence
-BRIDGE_PARAPET = A.PARAPET        # parapet: the bridge's own defaults, unchanged
-BRIDGE_ARCHES = A.short(BRIDGE_ARCH)   # matched to bridge: the short span, 8 clear
-BRIDGE_WEST_X = 40    # matched to bridge PR 114 (grid mode, west_x on a 0-line; its example
-                      # is 100): the west bank-end post on in-game x 40, so the bridge's
-                      # lantern posts land on 50 and 60, its block posts on 45 and 55
-BRIDGE_X0 = A.grid_origin(BRIDGE_ARCHES, BRIDGE_ARCH, BRIDGE_WEST_X)   # derived: 48,
-                      # the bridge's channel start (its local x 0) and its grid offset ox
-BRIDGE_WALK = A.WATER_SURFACE + A.ARCH_STYLES[BRIDGE_ARCH]['deck_h']   # its deck's walking
+# Derek's final stone arch bridge (PR 114: "yup that's the bridge"): the castle-wall body
+# on 20-block bays with Derek's arch, 5 wide throughout (flush parapet), on the world grid:
+# arch_kit.build(openings, grid=True, west_x=..., body='wall', bay=20, parapet_out='flush',
+# arch20='derek'), built by its own, unchanged builder.
+BRIDGE_KW = dict(body='wall', bay=A.WALL_BODY_BAY_20, parapet_out=A.PARAPET_OUT_FLUSH,
+                 arch20=A.ARCH_20_DEREK)   # USER (Derek, PR 114): the final bridge
+BRIDGE_ARCHES = A.short(body='wall', bay=A.WALL_BODY_BAY_20)   # matched to bridge PR 114: the
+                      # short span, one 17-clear arch, 41 long (the long span, three arches
+                      # 90..170, is 81 long: too long for the showcase; the path meets either
+                      # the same way, at a bank end)
+BRIDGE_WEST_X = 50    # ESTIMATE (layout): the west bank-end post on in-game x 50 (the bridge's
+                      # bank ends land on the odd 10-lines, 10 short of a buttress on a 20-line;
+                      # its example is 90), so the deck runs 50..90, its buttresses stand on 60
+                      # and 80, its lantern posts on 60, 70, 80, its block posts on the 5s
+BRIDGE_X0 = A.grid_origin(BRIDGE_ARCHES, west_x=BRIDGE_WEST_X, body='wall',
+                          bay=A.WALL_BODY_BAY_20)   # derived: 62, the channel's first column
+                      # (the bridge's local x 0) in world x
+BRIDGE_WALK = A.WATER_SURFACE + A.ARCH_STYLES[A.ARCH_STYLE]['deck_h']   # its deck's walking
                                   # level, y 71 in its frame: the path's ground level 0 here
 BRIDGE_Y0 = -BRIDGE_WALK          # its frame's y + BRIDGE_Y0 = the showcase's y
-APPROACH = A.ARCH_STYLES[BRIDGE_ARCH]['deck_h']   # its abutments run 8 back into each bank
-                                  # (the banks slope 1:1 from the water up to the deck)
+APPROACH = A.ARCH_STYLES[A.ARCH_STYLE]['deck_h']   # its banks slope 1:1 for 8 from the water up
+                                  # to the deck (the abutment carries the deck 4 further, to
+                                  # the bank-end post on a 0-line)
+BRIDGE_ABUT = A.wall_body_layout(bay=A.WALL_BODY_BAY_20)['abut']   # 12: channel to bank end
 
 # ------------------------------------------------------------------ the showcase layout
 LANDING_Z1 = 27                                  # landing's back row (stairs start at 28)
@@ -96,21 +109,22 @@ MOUND_X = (14, 25)         # ESTIMATE (layout): a terraced mound the east run cl
 MOUND_Z = (-10, 6)
 MOUND_H = 3                # ESTIMATE: 3 blocks high, one block up every 2 along
 SLOPE_RUN = 2              # ESTIMATE (rule): at most 1 up per 2 along the path
-FAR_RUN = 8                # ESTIMATE (layout): the path carries on 8 blocks past the bridge,
-                           # over x 70, where its first lantern pair continues the bridge's 50, 60
+FAR_RUN = 12               # ESTIMATE (layout): the path carries on 12 blocks past the bridge,
+                           # over x 95 (an inlay pair) and x 100, where its lantern pair carries
+                           # on the bridge's 60, 70, 80
 HILL_X1 = 16               # ESTIMATE (layout): the castle hill's east edge
-EXTENT_X = (-15, 75)       # view only: the ground laid round the showcase
+EXTENT_X = (-15, 106)       # view only: the ground laid round the showcase
 EXTENT_Z = (-12, 40)
 
 
 def _bridge_x():
-    """World x of the bridge's deck ends (its deck runs XA..XB, end posts on both) and
-    the clear span of its channel."""
-    span = A.layout(BRIDGE_ARCHES)[2]
-    return BRIDGE_X0 - APPROACH, BRIDGE_X0 + span + APPROACH - 1, span
+    """World x of the bridge's deck ends (its deck runs XA..XB, bank-end posts on both)
+    and the clear span of its channel."""
+    span = A.layout(BRIDGE_ARCHES, A.wall_body_layout(bay=A.WALL_BODY_BAY_20)['pier'])[2]
+    return BRIDGE_X0 - BRIDGE_ABUT, BRIDGE_X0 + span + BRIDGE_ABUT - 1, span
 
 
-BRIDGE_XA, BRIDGE_XB, BRIDGE_SPAN = _bridge_x()   # 40, 63, 8
+BRIDGE_XA, BRIDGE_XB, BRIDGE_SPAN = _bridge_x()   # 50, 90, 17
 PATH_END_X = BRIDGE_XA - 1   # the path runs up to the bridge's end-post column
 DECK_Z0 = RUN_Z - A.DECK_W // 2   # the bridge's z 0 (its downstream deck edge row)
 RIVER_BED = A.BED + 1 + BRIDGE_Y0   # walking level on the river bed (-11)
@@ -213,19 +227,16 @@ def gate_and_stairs(w):
 
 
 def bridge_world():
-    """The stone arch bridge's short span and its banks, exactly as arch_kit.build_bridge
-    lays them in grid mode in its own frame (its defaults: pointed arch, fence parapet;
-    the castle wall's rail and posts on world x = its x + BRIDGE_X0)."""
-    b = World()
-    info = A.build_bridge(b, BRIDGE_ARCHES, arch=BRIDGE_ARCH, parapet=BRIDGE_PARAPET,
-                          grid=True, ox=BRIDGE_X0)
-    return b, info
+    """Derek's final stone arch bridge (short span) and its banks, exactly as
+    arch_kit.build lays them in grid mode: in world x (its west bank-end post on
+    BRIDGE_WEST_X), its own y and z."""
+    return A.build(BRIDGE_ARCHES, grid=True, west_x=BRIDGE_WEST_X, **BRIDGE_KW)
 
 
 def to_showcase(x, y, z):
-    """The bridge's frame -> the showcase's: its x 0 at BRIDGE_X0, its deck walking level
-    on the path's ground level 0, its deck z 0 on DECK_Z0."""
-    return x + BRIDGE_X0, y + BRIDGE_Y0, z + DECK_Z0
+    """The bridge's World (world x, its own y and z) -> the showcase's: its deck walking
+    level on the path's ground level 0, its deck z 0 on DECK_Z0."""
+    return x, y + BRIDGE_Y0, z + DECK_Z0
 
 
 def river_and_bridge(w):
@@ -275,9 +286,11 @@ def showcase_labels(info):
         L('45° bend', P(BEND[0], BEND[1]), 'left'),
         L('Smooth 90° curve: two 45° bends', P(CURVE_IN[0] + 3, CURVE_IN[1] - 3), 'left'),
         L(f'Light posts on the edge rows, on lines x or z = ..0 (here x = {line[0][0]})', post_top(line[0]), 'right'),
+        L('Walk: randomised chevron, no straight lines', P(11, RUN_Z), 'right'),
+        L('Chiseled inlay in each edge row on the 5s (here x = 25)', P(25, RUN_Z - K.HALF), 'right'),
         L(f'Climb over a mound: slab half steps, 1 up per {SLOPE_RUN} along', P(15, RUN_Z), 'right'),
         L('T junction (its branch)', P(TEE[0], TEE_END - 2), 'right'),
-        L('Stone arch bridge on the grid (unchanged): deck rows line up with the path', (BRIDGE_X0 + 4.5, 0.5, RUN_Z + 0.5), 'right'),
+        L('Final stone arch bridge (unchanged): deck rows line up with the path', (BRIDGE_X0 + 4.5, 0.5, RUN_Z + 0.5), 'right'),
         L('Path carries on past the far bank', P(BRIDGE_XB + 4, RUN_Z), 'right'),
     ]
 
@@ -323,12 +336,12 @@ def sheet(rows, out, title, note):
 # ================================================================== views
 def showcase(w, info):
     render(w, iso('front-left', yaw=SHOW_YAW), f'{OUT}/path_finished_iso.png', labels=showcase_labels(info),
-           title='Greymantle path, 5 wide: a 3-wide walk between flush stone-brick edge rows, in the stone arch bridge\'s stone',
+           title='Greymantle path, 5 wide: a randomised chevron walk between flush stone-brick edge rows, in the stone arch bridge\'s stone',
            min_long_side=3600, style=st(),
-           note='Showcase layout (a demonstration, not a site). No curb, no railing: all five rows at one level; the bridge\'s lantern posts stand in pairs on the edge rows.')
+           note='Showcase layout (a demonstration, not a site). No curb, no railing: all five rows at one level; the bridge\'s lantern posts stand in pairs on the edge rows on the 0s, chiseled inlays mark the 5s.')
     render(w, ortho('top'), f'{OUT}/path_finished_plan.png', ruler=True, grid=True, min_long_side=2800,
            title='Plan, finished: 5 wide everywhere (edge, 3-wide walk, edge)', style=st(),
-           note='One square = one block, the rulers are in-game x and z. The castle gate at the top; posts on the edge rows where the path crosses x or z = ..0.')
+           note='One square = one block, the rulers are in-game x and z. The castle gate at the top; posts on the edge rows where the path crosses x or z = ..0, chiseled inlays where it crosses ..5.')
 
 
 def compare(worlds):
@@ -336,11 +349,12 @@ def compare(worlds):
              for s in STAGE_NAMES]]
     sheet(rows, f'{OUT}/path_compare.png', 'Greymantle path: the three stages on the same 5-wide cells',
           'Stage 1: dirt path walk, coarse dirt edge rows. Stage 2: cobblestone walk, the stone-brick edge rows go in.\n'
-          'Stage 3: the walk becomes the stone arch bridge\'s deck (polished andesite kerbs, stone-brick centre) and its lantern posts go up on the edge rows.')
+          'Stage 3: the walk becomes a randomised chevron of the bridge\'s stones, chiseled inlays go into the edge rows on the 5s, and the bridge\'s lantern posts go up on the 0s.')
 
 
 SECTION_Y = (-3, 5)        # view only: rows shown in the cross-sections
-BRIDGE_LANTERN_X = BRIDGE_WEST_X + K.POST_EVERY   # derived: 50, the bridge's first lantern posts
+BRIDGE_LANTERN_X = BRIDGE_WEST_X + K.POST_EVERY   # derived: 60, the bridge's first lantern posts
+BRIDGE_CROWN_X = BRIDGE_X0 + BRIDGE_SPAN // 2     # derived: 70, the lantern pair over its keystone
 
 
 def section(w, info):
@@ -354,46 +368,48 @@ def section(w, info):
     z0, z4 = RUN_Z - K.HALF, RUN_Z + K.HALF
     labs_p = [
         L('Edge row: stone bricks', P(px, z0, -0.2, y=0), 'left'),
-        L('Kerb: polished andesite', P(px, z0 + 1, -0.6, y=0), 'left'),
-        L('Centre: stone bricks', P(px, RUN_Z, -0.85, y=0), 'right'),
-        L('Kerb', P(px, z4 - 1, -0.55, y=0), 'right'),
+        L('Walk: 3 wide, each block from the random chevron mix', P(px, RUN_Z, -0.5, y=0), 'right'),
         L('Edge row, all five flush', P(px, z4, -0.2, y=0), 'right'),
         L('Lantern post on each edge row', post_top((px, z0)), 'left'),
     ]
+    bx = BRIDGE_CROWN_X
     labs_b = [
         L('Kerb: polished andesite', (bx + 0.5, -0.5, z0 + 1.5), 'left'),
         L('Paving: stone bricks', (bx + 0.5, -0.5, RUN_Z + 0.5), 'right'),
         L('Deck face row: stone bricks, the posts stand on it', (bx + 0.5, -0.3, z0 + 0.5), 'left'),
-        L('Cornice: upside-down stone-brick stairs', (bx + 0.5, -0.5, z0 - 0.5), 'left'),
+        L('Keystone course: chiseled stone bricks', (bx + 0.5, -1.5, z4 + 0.5), 'right'),
         L('Lantern post: stone brick, 2 stone-brick walls, lantern', (bx + 0.5, K.POST_H + 0.5, z4 + 0.5), 'right'),
     ]
     a = tile(w, ortho('right'), f'{TILES}/section_path.png', f'Path at x = {px}, looking west',
              clip={'x': (px, px), 'z': zr, 'y': SECTION_Y}, labels=labs_p, scale=SECTION_SCALE)
-    b = tile(w, ortho('right'), f'{TILES}/section_bridge.png', f'Stone arch bridge at its lantern posts, x = {bx}, looking west',
+    b = tile(w, ortho('right'), f'{TILES}/section_bridge.png', f'Stone arch bridge over its crown, x = {bx}, looking west',
              clip={'x': (bx, bx), 'z': zr, 'y': SECTION_Y}, labels=labs_b, scale=SECTION_SCALE)
-    sheet([[a, b]], f'{OUT}/path_section.png', 'Cross-sections: the path is the stone arch bridge\'s deck with the railing left off',
-          f'5 wide = a 1-block edge row, a {K.WALK_W}-wide walk (kerb, centre, kerb), an edge row. Same five rows as the bridge deck, so they line up at the bridge head.\n'
-          'The edge rows are the bridge\'s stone-brick face rows; the light posts are its lantern posts, a pair on the edge rows on every x or z ending in 0. No curb, no railing.')
+    sheet([[a, b]], f'{OUT}/path_section.png', 'Cross-sections: the path has the final bridge deck\'s five rows, with the railing left off',
+          f'5 wide = a 1-block edge row, a {K.WALK_W}-wide walk, an edge row. Same five rows as the bridge deck (5 wide throughout), so they line up at the bridge head.\n'
+          'The edge rows are the bridge\'s stone-brick face rows; the walk mixes the bridge\'s stones at random with a faint chevron; the light posts are its lantern posts. No curb, no railing.')
 
 
-BRIDGE_CLIP = {'x': (BRIDGE_XA - 12, BRIDGE_XB + FAR_RUN), 'z': (RUN_Z - 7, RUN_Z + 7)}
+BRIDGE_CLIP = {'x': (BRIDGE_XA - 12, BRIDGE_X0 + BRIDGE_SPAN // 2 + 3), 'z': (RUN_Z - 7, RUN_Z + 7)}   # view only:
+                             # the west bank end and the bridge to just past its crown
 
 
 def bridge_head(w, info):
     xa, xb = BRIDGE_XA, BRIDGE_XB
     labs = [
-        L('Edge rows run into the deck face rows', P(xa - 3, RUN_Z - K.HALF), 'left'),
-        L('3-wide walk runs onto the 3-wide deck walk, level', P(xa - 1, RUN_Z), 'left'),
-        L(f'Bridge bank-end post on x {xa} (the bridge\'s, unchanged)', (xa + 0.5, A.END_POST_H + 0.5, DECK_Z0 + 0.5), 'left'),
-        L(f'Bridge lantern posts on x {BRIDGE_LANTERN_X} and {BRIDGE_LANTERN_X + 10}: the path\'s post', (BRIDGE_LANTERN_X + 0.5, K.POST_H + 0.5, DECK_Z0 + 0.5), 'left'),
-        L('Bridge railing: wall rail, block posts on the 5s (the path has none)', (BRIDGE_WEST_X + 5.5, 1.0, DECK_Z0 + 0.5), 'right'),
-        L('Stone arch bridge, short span, pointed arch, on the grid (unchanged)', (BRIDGE_X0 + BRIDGE_SPAN / 2, -3.0, DECK_Z0 + 0.0), 'right'),
-        L('Banks slope 1:1 down to the water; the path meets the deck level', P(BRIDGE_X0 - 3, RUN_Z - K.HALF - 3), 'left'),
-        L(f'Path lantern pair on x {xb + 7}: the bridge\'s 0-line rhythm carries on', post_top((xb + 7, RUN_Z + K.HALF)), 'right'),
+        L('Edge rows run into the deck face rows', P(xa - 1, RUN_Z - K.HALF), 'left'),
+        L('3-wide walk runs onto the 3-wide deck walk, level', P(xa - 2, RUN_Z), 'left'),
+        L(f'Bridge bank-end lantern post on x {xa} (the bridge\'s, unchanged)', (xa + 0.5, K.POST_H + 0.5, DECK_Z0 + 0.5), 'left'),
+        L(f'Bridge lantern posts on x {BRIDGE_LANTERN_X}, {BRIDGE_LANTERN_X + 10} (and {BRIDGE_LANTERN_X + 20}): the path\'s post', (BRIDGE_LANTERN_X + 0.5, K.POST_H + 0.5, DECK_Z0 + 0.5), 'right'),
+        L('Bridge railing: wall rail, block posts on the 5s (the path has inlays instead)', (BRIDGE_WEST_X + 5.5, 1.0, DECK_Z0 + 0.5), 'right'),
+        L('Final bridge: 20-block bays, Derek\'s arch, 5 wide throughout (unchanged)', (BRIDGE_X0 + BRIDGE_SPAN / 2, -3.0, DECK_Z0 + 0.0), 'right'),
+        L('Buttress on a 20-line', (BRIDGE_LANTERN_X + 0.5, -4.0, DECK_Z0 - 0.5), 'right'),
+        L('Banks slope 1:1 down to the water; the path meets the deck level', P(BRIDGE_X0 - 6, RUN_Z - K.HALF - 3), 'left'),
+        L(f'Path lantern pair on x {xa - 10}: the bridge\'s 0-line rhythm', post_top((xa - 10, RUN_Z + K.HALF)), 'left'),
+        L(f'Path inlays on x {xa - 5}', P(xa - 5, RUN_Z - K.HALF), 'left'),
     ]
     render(w, iso('front-left', yaw=35, pitch=35), f'{OUT}/path_bridge_head.png', clip=BRIDGE_CLIP,
-           labels=labs, title='Bridge head: the 5-wide path meets the stone arch bridge\'s 5-wide deck row for row',
-           style=st(), min_long_side=2600,
+           labels=labs, title='Bridge head: the 5-wide path meets the final stone arch bridge\'s 5-wide deck row for row',
+           style=st(), min_long_side=3000,
            note='No taper: the deck is 5 wide with a 3-wide walk, the same as the path. Lantern posts on every in-game x ending in 0, on the bridge and the path alike; none within 2 of a bank-end post.')
 
 
@@ -426,7 +442,7 @@ def junctions(w):
         L('Chiseled stone bricks at the centre', P(cx, cz), 'left'),
         L('Posts on the edge rows\' four inner corners', post_top((cx - 2, cz + 2)), 'left'),
         L('Edge rows turn the corners; the walks stay open', P(cx + 4, cz - 2), 'right'),
-        L('Andesite kerbs turn the corners too', P(cx - 1, cz - 6), 'left'),
+        L('The random walk carries through: no straight lines', P(cx - 1, cz - 6), 'left'),
     ]
     render(w, iso('front-left', yaw=30, pitch=50), f'{OUT}/path_crossing.png', clip=CROSS_CLIP, labels=labs,
            title='4-way crossing, finished', style=st(), min_long_side=2000,
@@ -448,7 +464,7 @@ SLOPE_CLIP = {'x': (MOUND_X[0] - 4, MOUND_X[1] + 4), 'z': (RUN_Z, RUN_Z)}
 def slope_views(worlds):
     notes = {'dirt': 'whole-block steps (dirt path has no slab)',
              'paved': 'cobblestone slab half steps (stone-brick slabs on the edge rows)',
-             'finished': 'stone-brick slab half steps, as on the stepped bridge deck'}
+             'finished': 'slab half steps, each cell its own block\'s slab'}
     rows = [[tile(worlds[s], ortho('front'), f'{TILES}/slope_{s}.png', f'{K.STAGES[s]["title"]}: {notes[s]}',
                   clip=SLOPE_CLIP, ruler=True, scale=SECTION_SCALE)] for s in STAGE_NAMES]
     sheet(rows, f'{OUT}/path_slope_stages.png', 'Climbing: the mound cut along the path\'s centre line',
@@ -484,20 +500,31 @@ def curve_layout():
           'the outermost block either side across the step, and the outer ring of the 5 x 5 square round a corner waypoint. Walk wins where they overlap.')
 
 
-EDGE_CLIP = {'x': (TEE[0] - 4, BRIDGE_X0 + 3), 'z': (RUN_Z - 6, RUN_Z + 6)}   # view only:
-                             # the T junction, a straight and the bridge head
-EDGE_SCALE = 30
+CLOSE_CLIP = {'x': (WEST_END, CROSS[0] - 5), 'z': (CROSS[1] - 3, CROSS[1] + 3)}   # view only:
+                             # the crossing's straight west branch, 0-line x -10 and 5-line x -5
+CLOSE_SCALE = 120            # view only: px per block (the texture readable on a phone)
 
 
-def edge_options():
-    tiles = []
-    for key, E in K.EDGES.items():
-        w, _, _ = build('finished', edge=key)
-        tiles.append(tile(w, iso('front-left', yaw=25), f'{TILES}/edge_{key}.png', f'{E["letter"]}. {E["title"]}',
-                          clip=EDGE_CLIP, note=E['blocks'], scale=EDGE_SCALE))
-    sheet([tiles], f'{OUT}/path_edge_options.png', 'The edge row in three of the stone arch bridge\'s stones',
-          "All flush, the same cells and the same posts. A (the default) is the bridge deck's stone-brick face row, which its posts stand on; B the diorite of its arch ring and bank-end post heads; C its dark accent.\n"
-          "Choose with build(..., edge='stone' | 'diorite' | 'deepslate') (path_kit.EDGES).")
+def closeup(w, info):
+    cz = CROSS[1]
+    x5 = -5
+    labs = [
+        L('Walk: each block picked at random from the bridge\'s stones', P(-8, cz), 'left'),
+        L('Faint chevron bands, 2 blocks along: andesite-leaning, then brick-leaning', P(-3, cz + 1), 'right'),
+        L('Never three of one block in a row along or across', P(-11, cz - 1), 'left'),
+        L(f'Chiseled inlay in each edge row on x {x5}', P(x5, cz - K.HALF), 'right'),
+        L('Edge row: weathered stone bricks, flush', P(-7, cz - K.HALF), 'left'),
+        L('Lantern pair on x -10', post_top((-10, cz + K.HALF)), 'left'),
+    ]
+    render(w, iso('front-left', yaw=20, pitch=50), f'{OUT}/path_finished_closeup.png', clip=CLOSE_CLIP,
+           labels=labs, scale=CLOSE_SCALE, style=st(), min_long_side=2400,
+           title='Finished path close up: the randomised chevron walk',
+           note=f'Derek\'s pick, the chevron walk, made more random. Walk mix: {walk_mix_note()}.')
+
+
+def walk_mix_note():
+    """'stone bricks / polished andesite / ...' in the order of the light band's mix."""
+    return ', '.join(n.replace('_', ' ') for n, _ in K.WALK_MIX['light'])
 
 
 EXPORT_OFFSET = (0, 64, 0)   # ESTIMATE: ground level 0 at in-game Y 64; x and z as drawn,
@@ -509,7 +536,7 @@ def export_3d(w):
     export(w, f'{OUT}/path_3d/path_finished', formats=('litematic', 'html'),
            placement=Placement(offset=EXPORT_OFFSET), name='path_finished',
            title='Greymantle path, 5 wide (showcase)',
-           note='Showcase layout, not a site; the stone arch bridge (short span, grid mode, west bank-end post on x 40) is included unchanged.')
+           note=f'Showcase layout, not a site; the final stone arch bridge (short span, 20-block bays, Derek\'s arch, 5 wide, grid mode, west bank-end post on x {BRIDGE_WEST_X}) is included unchanged.')
 
 
 def main():
@@ -525,7 +552,7 @@ def main():
     junctions(w)
     slope_views(worlds)
     curve_layout()
-    edge_options()
+    closeup(w, info)
     export_3d(w)
 
 

@@ -4,9 +4,11 @@ the path, half steps right across it); there are no fences or railings (the only
 blocks are the lone post shafts); light posts stand only on edge rows, on world lines
 ending in 0 (USER), a pair across the path as on the bridge, and never on the walk; every
 stage lays the same cells; junctions keep each walk open; the landing takes the 4-wide
-stairs (USER) onto walk; the finished path uses the roles of the stone arch bridge on the
-world grid (PR 114) and its post is the bridge's lantern post, the path lines up row for
-row with its deck at the same level and carries its 0-line lantern rhythm on, and the
+stairs (USER) onto walk; the finished walk is the randomised chevron Derek picked (no
+straight lines: never 3 of one block or 4 of one look in a row, with the chevron bias
+still there), its edge rows the bridge's stone bricks with chiseled inlays on the 5s; its
+post is the bridge's lantern post; the path lines up row for row with Derek's final
+bridge deck (PR 114) at the same level and carries its 0-line lantern rhythm on, and the
 bridge itself is built by its own, unchanged builder in grid mode; every block exports.
 
     python -m unittest scenes/greymantle/path/test_path.py
@@ -187,10 +189,11 @@ class Posts(unittest.TestCase):
     def test_expected_line_posts(self):
         posts = S.layout().post_cells()
         for c in [(10, 0), (10, -4), (20, -4), (20, 0), (-10, 14), (-10, 18), (10, 14),
-                  (10, 18), (0, 10), (4, 10), (70, -4), (70, 0)]:
+                  (10, 18), (0, 10), (4, 10), (40, -4), (40, 0), (100, -4), (100, 0)]:
             self.assertIn(c, posts)              # pairs, as the bridge's lantern posts
-        self.assertNotIn((40, 0), posts)      # the bridge's bank-end post's line
-        self.assertNotIn((40, -4), posts)
+        for x in (S.BRIDGE_XA, S.BRIDGE_XB):     # the bridge's bank-end posts' lines
+            self.assertNotIn((x, 0), posts)
+            self.assertNotIn((x, -4), posts)
 
     def test_pairs_follow_the_bridge(self):
         """The bridge has a lantern post on both faces at every x ending in 0; the path
@@ -198,7 +201,7 @@ class Posts(unittest.TestCase):
         self.assertTrue(K.POST_PAIRS)
         b, binfo = S.bridge_world()
         lit = [wx for _, wx, l in binfo['grid_posts'] if l]
-        self.assertEqual(lit, [S.BRIDGE_LANTERN_X, S.BRIDGE_LANTERN_X + 10])
+        self.assertEqual(lit, [S.BRIDGE_LANTERN_X, S.BRIDGE_LANTERN_X + 10, S.BRIDGE_LANTERN_X + 20])
         w = built('finished')[0]
         for wx in lit:
             for z in (S.DECK_Z0, S.DECK_Z0 + S.A.DECK_W - 1):
@@ -232,26 +235,30 @@ class Stages(unittest.TestCase):
             w = S.World()
             info = K.build(w, S.layout(), 'finished', S.height, edge=key)
             self.assertEqual(info['cells'], ref)
-            self.assertEqual({info['surface'][c] for c in info['edge']}, {K.EDGES[key]['block']})
+            self.assertEqual({info['surface'][c] for c in info['edge'] - info['inlays']},
+                             {K.EDGES[key]['block']})
 
     def test_finished_matches_bridge(self):
-        """The finished path is the stone arch bridge's deck, edged in its face-row stone
-        bricks (the row its posts stand on)."""
+        """The finished path's edge rows are the bridge deck's face-row stone bricks (the row
+        its posts stand on) with chiseled inlays (its keystone block); every walk block is
+        one of the walk mix, all of them blocks the bridge uses or plain andesite."""
         info = built('finished')[2]
         R = S.A.PALETTE
         F = K.STAGES['finished']
-        self.assertEqual(F['kerb'], R['kerb'])
-        self.assertEqual(F['centre'], R['pave'])
         self.assertEqual(F['edge'], R['wall'])
         self.assertEqual(K.EDGES[K.EDGE]['block'], R['wall'])
-        self.assertEqual({info['surface'][c] for c in info['edge']}, {R['wall']})
-        self.assertNotIn('polished_diorite', set(info['surface'].values()))
+        self.assertEqual({info['surface'][c] for c in info['edge'] - info['inlays']}, {R['wall']})
+        self.assertEqual({info['surface'][c] for c in info['inlays']}, {R['feature']})
+        self.assertEqual(F['inlay'], R['feature'])
         self.assertEqual(F['junction_centre'], R['feature'])
-        self.assertEqual((F['centre_slab'], F['kerb_slab'], F['edge_slab']),
-                         (R['pave_slab'], R['kerb_slab'], R['pave_slab']))
-        self.assertEqual({info['surface'][c] for c in info['kerb']}, {'polished_andesite'})
+        self.assertNotIn('polished_diorite', set(info['surface'].values()))
+        mix = {n for m in K.WALK_MIX.values() for n, _ in m}
+        bridge = set(R.values()) | {n for n, _ in S.A.WEATHER}
+        self.assertLessEqual(mix - bridge, {'andesite'})
+        for c in info['walk']:
+            self.assertIn(info['surface'][c], mix | {R['feature']}, c)
         for key, E in K.EDGES.items():           # every edge option is a bridge block
-            used = set(R.values()) | {n for n, _ in S.A.WEATHER} | {'deepslate_bricks'}
+            used = bridge | {'deepslate_bricks'}
             self.assertIn(E['block'], used, key)
 
     def test_post_is_the_bridge_lantern_post(self):
@@ -333,19 +340,23 @@ class BridgeHead(unittest.TestCase):
         self.assertEqual(got, [R['kerb'], R['pave'], R['kerb']])
 
     def test_bridge_unchanged(self):
-        """The showcase's bridge blocks are exactly what arch_kit.build_bridge lays, with
-        its own defaults (pointed arch, fence parapet) in grid mode with its west
-        bank-end post on a 0-line, moved into place; and the same as arch_kit.build's
-        grid World for that west x."""
+        """The showcase's bridge is Derek's final bridge (PR 114: castle-wall body, 20-block
+        bays, flush 5-wide parapet, Derek's arch) exactly as arch_kit.build lays it in grid
+        mode with its west bank-end post on an odd 10-line, moved into place: every block
+        but the approach lane the path paves over."""
         w, lay, info = built('finished')
+        self.assertEqual(S.BRIDGE_KW, dict(body='wall', bay=20, parapet_out='flush', arch20='derek'))
         b, binfo = S.bridge_world()
-        self.assertEqual((binfo['arch'], binfo['parapet'], binfo['grid']), ('pointed', 'fence', True))
-        self.assertEqual(S.BRIDGE_XA % 10, 0)
-        ref, _ = S.A.build(S.BRIDGE_ARCHES, grid=True, west_x=S.BRIDGE_WEST_X)
-        self.assertEqual({(x + S.BRIDGE_X0, y, z): (k.name, k.props) for (x, y, z), k in b.items()},
-                         {p: (k.name, k.props) for p, k in ref.items()})
-        self.assertEqual((binfo['xa'] + S.BRIDGE_X0, binfo['xb'] + S.BRIDGE_X0),
+        self.assertEqual((binfo['body'], binfo['bay'], binfo['parapet_out'], binfo['arch_profile'],
+                          binfo['grid']), ('wall', 20, 'flush', 'derek', True))
+        self.assertEqual(S.BRIDGE_XA % 20, 10)      # bank ends on odd 10s, buttresses on the 20s
+        self.assertEqual((binfo['xa'] + binfo['ox'], binfo['xb'] + binfo['ox']),
                          (S.BRIDGE_XA, S.BRIDGE_XB))
+        self.assertEqual(binfo['walk0'] + S.BRIDGE_Y0, 0)   # its walk level on the path's
+        ref, _ = S.A.build(S.A.short(body='wall', bay=20), grid=True, west_x=S.BRIDGE_WEST_X,
+                           body='wall', bay=20, parapet_out='flush', arch20='derek')
+        self.assertEqual({p: (k.name, k.props) for p, k in b.items()},
+                         {p: (k.name, k.props) for p, k in ref.items()})
         cells = info['cells']
         n = 0
         for pos, blk in b.items():
@@ -357,6 +368,78 @@ class BridgeHead(unittest.TestCase):
             self.assertEqual((got.name, got.props), (blk.name, blk.props), (x, y, z))
             n += 1
         self.assertGreater(n, 1000)
+
+
+class Walk(unittest.TestCase):
+    """The finished walk: Derek's chevron, more random, with no straight lines."""
+
+    def test_no_straight_lines(self):
+        """Nowhere on the walk are 3 of one block, or 4 of one look, in a row along x or z
+        (so no kerb rows, no centre stripe, no cross bands)."""
+        info = built('finished')[2]
+        self.assertEqual(K.runs(info['surface'], info['walk']), [])
+        self.assertEqual(K.RULES, ((K._same, 3), (K.look, 4)))
+
+    def test_no_straight_lines_anywhere(self):
+        """The same on long test runs at every heading, and through a bend."""
+        for wp in ([(0, 0), (60, 0)], [(0, 0), (0, -60)], [(0, 0), (30, 30)],
+                   [(0, 0), (20, 0), (20, 20)]):
+            lay = K.Layout(paths=[K.Path('t', wp)])
+            w = S.World()
+            info = K.build(w, lay, 'finished', lambda x, z: 0)
+            self.assertEqual(K.runs(info['surface'], info['walk']), [], wp)
+            self.assertGreaterEqual(len({info['surface'][c] for c in info['walk']}), 5, wp)
+
+    def test_chevron_shows(self):
+        """The chevron bias survives the mix: dark-band cells are mostly smooth andesite,
+        light-band cells mostly brick, and the bands alternate every CHEVRON_BAND along a
+        straight run, less one per block out from the centre line (Vs)."""
+        info = built('finished')[2]
+        share = {}
+        for b in ('dark', 'light'):
+            cs = [c for c, v in info['bands'].items() if v == b]
+            self.assertGreater(len(cs), 100)
+            share[b] = sum(K.look(info['surface'][c]) == 'smooth' for c in cs) / len(cs)
+        self.assertGreater(share['dark'], 0.55)
+        self.assertLess(share['light'], 0.3)
+        lay = K.Layout(paths=[K.Path('t', [(0, 0), (12, 0)])])
+        bands = lay.bands()
+        for x in range(1, 10):
+            self.assertEqual(bands[(x, 0)], ('dark', 'light')[(x // K.CHEVRON_BAND) % 2])
+            self.assertEqual(bands[(x, 1)], bands[(x, -1)])          # symmetric about the line
+            self.assertEqual(bands[(x + 1, 1)], bands[(x, 0)])       # one behind per block out
+
+    def test_deterministic(self):
+        a = K.build(S.World(), S.layout(), 'finished', S.height)['surface']
+        self.assertEqual(a, built('finished')[2]['surface'])
+
+    def test_walk_slabs_match(self):
+        """A half step on a walk cell is its own block's slab."""
+        info = built('finished')[2]
+        n = 0
+        for c, slab in info['slabs'].items():
+            if c in info['walk'] and info['roles'][c] in ('kerb', 'centre'):
+                self.assertEqual(slab, K.SLAB_FOR[info['surface'][c]], c)
+                n += 1
+        self.assertGreater(n, 5)
+
+    def test_inlays(self):
+        """Chiseled inlays, flush, on both edge rows where a run crosses a line ending in 5."""
+        w, lay, info = built('finished')
+        for c in [(-5, 14), (-5, 18), (0, 5), (4, 5), (15, -4), (15, 0), (25, -4), (25, 0),
+                  (30, 5), (34, 5), (45, -4), (45, 0), (95, -4), (95, 0)]:
+            self.assertIn(c, info['inlays'])
+        self.assertLessEqual(info['inlays'], info['edge'])
+        self.assertFalse(info['inlays'] & info['posts'])
+        for (x, z) in info['inlays']:
+            self.assertTrue(x % 10 == 5 or z % 10 == 5, (x, z))
+            self.assertEqual(w.get(x, S.height(x, z) - 1, z).name, 'chiseled_stone_bricks')
+        self.assertFalse(built('paved')[2]['inlays'])
+
+    def test_junction_centres_chiseled(self):
+        info = built('finished')[2]
+        for c in (S.CROSS, S.TEE):
+            self.assertEqual(info['surface'][c], 'chiseled_stone_bricks')
 
 
 class Export(unittest.TestCase):
