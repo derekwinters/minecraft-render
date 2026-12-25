@@ -51,6 +51,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the box's front-left corner sits on the site. Left out (or `at: middle`), the box is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
+| `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. |
 | `walls` | `walls: stone bricks` | Optional. The block the walls are made of; stone bricks if left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
@@ -155,6 +156,26 @@ block for each block back, with a one-block overhang all round. The side
 walls are filled up to the slope with the walls' block, and the back
 wall up to the roof, so the back is the tall side.
 
+### How a wing is built
+
+The wing's back wall is in line with the box's, so a wing less deep than
+the box is set back from the front: that step in the front is the L. The
+wing shares the box's side wall, and the stretch of it between the wing's
+front and back walls is left open, so inside it is one L-shaped room on
+each storey. The wing gets its own corner posts, also where its front
+meets the box. Without `at:` the box and wing together are centred on the
+site (`at:` still places the box).
+
+The wing's roof is the box's style and block, its ridge running out from
+the box. It stops at the box: it never goes over the box's walls, and it
+covers the box's overhang on that side. A wing no deeper than the box has
+a ridge no higher, so on the box's gable end (a box wider than deep) the
+wing's roof meets the gable wall cleanly. Against a sloping side (a deep
+box, or a hip roof's end) small gaps can show where the slopes cross.
+
+The door, patio, stairs and windows stay on the box; the wall the wing
+joins gets no windows, and a chimney cannot go on the wing's side.
+
 ### How a chimney is built
 
 `back right` means outside the right wall, at its back end: the column
@@ -180,7 +201,8 @@ behind) for a chimney at the back, and `_side.png` (a cut through the
 door, seen from the left) for a patio, and `_inside.png` (the ground
 storey with its front and left walls and the floor above cut away) and
 `_upper.png` (the floor between storeys on its own) for stairs. A shed
-roof also gets `_rear.png`. From Python, `blockrender.mason.compile_file(path)` returns
+roof or a wing also gets `_rear.png`; with a wing on the right the iso
+view is from the front right. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
 
 ## Language log
@@ -348,4 +370,24 @@ to exactly the same blocks as before the refinement.
 | stairs: pick a wall with `stairs: back, oak`? | not added | Mason picks the back, then the left, and the label says which; one less thing to write. |
 | `roof:` styles each built their own way | one rule for all three | Not a language change: the compiler is smaller, and a fourth style is a few lines. |
 
-Next steps: an L-shaped house from two boxes, then a refinement.
+### Step 12: a wing, for an L-shaped plan
+
+Added `wing: right, 5 wide, 3 deep` to the step 3 house. The proposal
+was `4 deep`; `3 deep` sets the wing 2 back from the front, so the L
+reads clearly in the plan.
+
+`wing:` or a second, named `box:` line? A second box would need a name
+on each line (`box shed: ...`), a way to say where it goes (`at:` for
+each box), and a rule for which box each `walls:` or `roof:` line means;
+that breaks "one fact per line, each word once". `wing:` says in one line
+what it is and where it goes, and takes everything else from the box.
+It is less general (one wing, on a side, back in line), which is the
+simple, robust rule this step needed.
+
+The wing's roof follows one rule: the same style, its ridge running out
+from the box, stopping at the box. A lower wing roof butts into the
+box's gable wall; there is no valley. The house is centred as a whole,
+so the step 3 house moves 2 blocks left; apart from that, only the wing,
+its roof and the opening in the shared wall are new.
+
+Next steps: a refinement, then windows and a door in the wing.

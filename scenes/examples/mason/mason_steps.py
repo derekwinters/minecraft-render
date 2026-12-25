@@ -6,7 +6,7 @@
 With no arguments it renders every step*.mason file in this folder. Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
 _section.png for a raised or sunk box or more than one storey, and
-_rear.png for a chimney at the back or a shed roof, _side.png for a patio, _inside.png
+_rear.png for a chimney at the back, a shed roof or a wing, _side.png for a patio, _inside.png
 and _upper.png for stairs). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
@@ -131,6 +131,12 @@ def _labels(b, view):
         out.append(L(line(b, 'storeys', f'each {x.height} tall, a floor between'),
                      (x.x1 + 0.5 if view == 'front' else x.x0 + 1.5, up + 2.5, x.z0),
                      side='right' if view == 'front' else 'left'))
+    if b.wing:
+        wb = b.wing.box
+        wx = (wb.x0 + 1 + wb.x1 + 1) / 2 if b.wing.right else (wb.x0 + wb.x1) / 2
+        out.append(L(line(b, 'wing', 'back in line with the box'),
+                     (wx, wb.top + 1, (wb.z0 + wb.z1 + 1) / 2) if top else (wx, wb.base + 1.5, wb.z0),
+                     side='right'))
     if b.chimney:
         c = b.chimney
         out.append(L(line(b, 'chimney', f'top at y = {c.top}'),
@@ -152,6 +158,10 @@ def rear_labels(b):
     if b.windows:
         wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z1][0]
         out.append(L('Back windows', (wx + 0.5, wy + 0.5, wz + 1), side='right'))
+    if b.wing:
+        wb = b.wing.box
+        out.append(L(line(b, 'wing', 'its back wall in line with the box\'s'),
+                     ((wb.x0 + wb.x1 + 1) / 2, wb.base + 1.5, wb.z1 + 1), side='right'))
     if roof is not None and roof.style == 'shed':
         out.append(L(f'Back wall, filled up to the roof (y = {roof.ridge_y - 2})',
                      ((x.x0 + x.x1 + 1) / 2, x.top + 2.5, x.z1 + 1), side='right'))
@@ -239,7 +249,8 @@ def render_step(path):
     num, _, what = step.partition('_')                # 'step11b_shed' -> 'Mason step 11b: shed'
     title = f'Mason step {num[4:].lstrip("0")}: {what.replace("_", " ")}'
     w = b.world
-    render(w, iso('front-left'), f'out/mason_{step}_iso.png', style=Style(ao=0.3),
+    side = 'front-right' if b.wing and b.wing.right else 'front-left'   # the wing in view
+    render(w, iso(side), f'out/mason_{step}_iso.png', style=Style(ao=0.3),
            title=title, labels=labels(b, 'iso'))
     render(w, ortho('front'), f'out/mason_{step}_front.png', ruler=True, grid=True,
            title=f'{title}: front elevation', labels=labels(b, 'front'))
@@ -265,8 +276,9 @@ def render_step(path):
                clip={'x': (b.door.x if b.door else (b.box.x0 + b.box.x1) // 2, None)},
                title=f'{title}: cut through the door, seen from the left', labels=side_labels(b))
     shed = b.roof is not None and b.roof.style == 'shed'
-    if (b.chimney and b.chimney.back) or shed:        # hidden from the front-left: look from behind
-        render(w, iso('back-right' if not b.chimney or b.chimney.right else 'back-left'), f'out/mason_{step}_rear.png',
+    if (b.chimney and b.chimney.back) or shed or b.wing:        # hidden from the front-left: look from behind
+        right = b.wing.right if b.wing else not b.chimney or b.chimney.right
+        render(w, iso('back-right' if right else 'back-left'), f'out/mason_{step}_rear.png',
                style=Style(ao=0.3), title=f'{title}: from behind', labels=rear_labels(b))
 
 

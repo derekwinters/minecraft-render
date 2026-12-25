@@ -11,6 +11,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
+from blockrender.world import World   # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
 BOX = 'site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\nwalls: stone bricks\n'
@@ -603,6 +604,66 @@ class RefinementAfterStep9(unittest.TestCase):
                 compile_file(os.path.join(STEPS, name))
 
 
+class Step12Wing(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step12_wing.mason'))
+
+    def test_the_house_is_centred_and_the_wing_shares_the_right_wall(self):
+        box, wb = self.b.box, self.b.wing.box
+        self.assertEqual((box.x0, box.x1, box.z0, box.z1), (2, 8, 5, 9))   # 7 + 5 = 12 wide, centred
+        self.assertEqual((wb.x0, wb.x1, wb.z0, wb.z1), (8, 13, 7, 9))      # back walls in line
+
+    def test_wing_walls_corners_and_floor(self):
+        w = self.b.world
+        for x in range(9, 13):
+            self.assertEqual(w.get(x, 0, 7).name, 'stone_bricks', x)       # its front wall
+            self.assertEqual(w.get(x, -1, 8).name, 'stone_bricks', x)      # its floor
+        for p in ((8, 0, 7), (13, 0, 7), (13, 0, 9)):
+            self.assertEqual(w.get(*p).name, 'oak_log', p)                  # its corners
+        self.assertNotIn((10, 0, 8), w)                                     # hollow
+
+    def test_open_from_the_box_into_the_wing(self):
+        w = self.b.world
+        for y in range(4):
+            self.assertNotIn((8, y, 8), w)                                  # the shared wall, opened
+            self.assertEqual(w.get(8, y, 6).name, 'stone_bricks')           # the rest of it stays
+
+    def test_wing_roof_is_lower_and_stops_at_the_box(self):
+        w, r = self.b.world, self.b.roof
+        self.assertEqual(r.ridge_y, 6)
+        wing_ridge = {(x, z) for (x, z), n in names_at(w, 5).items() if n == 'oak_slab'}
+        self.assertEqual(wing_ridge, {(x, 8) for x in range(9, 15)})        # 3 deep: a slab ridge at y = 5
+        self.assertEqual(w.get(8, 5, 7).name, 'stone_bricks')               # the box's gable end, kept
+        for x, y, z in ((9, 3, 6), (9, 4, 7), (14, 3, 10)):
+            self.assertEqual(w.get(x, y, z).name, 'oak_stairs', (x, y, z))
+        self.assertEqual(w.get(13, 4, 8).name, 'stone_bricks')              # the wing's own gable end
+
+    def test_only_the_wing_changes_from_step3(self):
+        three = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+        moved = World()
+        for (x, y, z), blk in three.world.items():                       # the house moved 2 left
+            if y >= 0:
+                moved.put(x - 2, y, z, blk.name)
+        mine = World()
+        for p, blk in self.b.world.items():
+            if p[1] >= 0:
+                mine.put(*p, blk.name)
+        for x, y, z in changed(moved, mine):
+            self.assertGreaterEqual(x, 8, (x, y, z))                        # the shared wall and east
+
+    def test_left_wing(self):
+        b = compile_text(BOX + 'wing: left, 4 wide, 5 deep\nroof: hip\n')
+        self.assertEqual((b.wing.box.x0, b.wing.box.x1, b.box.x0), (2, 6, 6))
+        self.assertNotIn((6, 0, 7), b.world)                                # opened on the left
+
+    def test_wing_on_a_raised_two_storey_house(self):
+        b = compile_text(BOX + 'raised: 1\nstoreys: 2\nwing: right, 4 wide, 5 deep\nwindows: 1 per wall\n')
+        wb = b.wing.box
+        self.assertEqual(b.world.get(wb.x1, 0, wb.z0).name, 'cobblestone')  # on the plinth
+        self.assertEqual(b.world.get(wb.x0 + 2, 5, wb.z0 + 2).name, 'oak_planks')   # a floor between
+        self.assertFalse([p for p in b.windows.cells if p[0] == b.box.x1])  # none in the shared wall
+
+
 class RefinementAfterStep11(unittest.TestCase):
     def test_a_shed_says_which_side_is_high(self):
         plain = compile_text(BOX + 'roof: shed, oak\n')
@@ -706,6 +767,14 @@ class Errors(unittest.TestCase):
     def test_high_side_only_for_a_shed_at_the_back(self):
         self.check(BOX + 'roof: shed, high at the left\n', 'house.mason:4:', 'only be high at the back')
         self.check(BOX + 'roof: gable, high at the back\n', 'house.mason:4:', 'only a shed roof')
+
+    def test_wing_words(self):
+        self.check(BOX + 'wing: 5 wide, 3 deep\n', 'house.mason:4:', 'needs a side and a size')
+        self.check(BOX + 'wing: right, 5 wide, 3 deep, 3 tall\n', 'house.mason:4:', 'as tall as the box')
+        self.check(BOX + 'wing: right, 5 wide, 6 deep\n', 'house.mason:4:', 'no deeper')
+        self.check(BOX + 'wing: right, 10 wide, 3 deep\n', 'house.mason:4:', 'do not fit')
+        self.check(BOX + 'wing: right, 3 wide, 3 deep\nchimney: back right\n', 'house.mason:5:',
+                   'inside the wing')
 
     def test_said_twice(self):
         self.check('site: 1x1 chunks\nsite: 2x1 chunks\n', 'house.mason:2:', 'already set on line 1')

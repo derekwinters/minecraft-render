@@ -152,3 +152,14 @@ outputs = [
   { glob = "out/mason_step11b_shed_roof_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step11b_shed_roof_rear.png", caption = "Isometric view from behind: the back wall filled up to the roof" },
 ]
+
+[[render]]
+id = "mason-step12-wing"
+title = "Mason step 12: a wing (an L-shaped plan)"
+scene = [{ path = "mason/mason_steps.py", args = ["step12_wing"] }]
+outputs = [
+  { glob = "out/mason_step12_wing_iso.png", caption = "Isometric view from the front right: the wing's lower roof stops at the house" },
+  { glob = "out/mason_step12_wing_front.png", caption = "Front elevation with rulers: the wing set back, its ridge lower" },
+  { glob = "out/mason_step12_wing_top.png", caption = "Plan from above, chunk edges dashed: the L-shaped plan" },
+  { glob = "out/mason_step12_wing_rear.png", caption = "Isometric view from behind: the back walls in line" },
+]
