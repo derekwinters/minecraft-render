@@ -1262,6 +1262,52 @@ class RefinementAfterStep22(unittest.TestCase):
         self.assertEqual(b.world.get(11, 6, 5).name, 'bricks')
 
 
+class Step23Cellar(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step23_cellar.mason'))
+
+    def test_a_storey_under_the_ground_floor(self):
+        w, box = self.b.world, self.b.box
+        self.assertEqual((box.cellar, box.cellar_floor), (3, -4))
+        for y in (-3, -2, -1):                                     # 3 clear, inside
+            self.assertNotIn((6, y, 7), w)
+            self.assertEqual(w.get(4, y, 7).name, 'stone_bricks')  # the walls' block round it
+        self.assertEqual(w.get(6, -4, 7).name, 'stone_bricks')     # its floor
+        self.assertEqual(w.get(6, 0, 7).name, 'stone_bricks')      # the ground floor over it
+        self.assertEqual(w.get(4, 0, 7).name, 'cobblestone')       # the plinth keeps its block
+
+    def test_earth_round_it_and_no_windows(self):
+        w = self.b.world
+        self.assertEqual(w.get(0, -4, 0).name, 'dirt')
+        self.assertEqual(w.get(0, -1, 0).name, 'grass_block')
+        self.assertFalse([p for p in self.b.windows.cells if p[1] < 0])
+
+    def test_a_ladder_down_in_the_back_right_corner(self):
+        self.assertEqual(self.b.cellar_ladder, [(9, y, 8) for y in range(-3, 1)])
+        self.assertEqual(self.b.world.get(9, 0, 8).name, 'ladder')   # through the ground floor
+        self.assertEqual(self.b.ladder[0], (5, 1, 8))                # the ladder up stays put
+
+    def test_only_what_is_under_the_floor_changes_from_step22(self):
+        jetty = compile_file(os.path.join(STEPS, 'step22_jetty.mason'))
+        diff = changed(jetty.world, self.b.world)
+        self.assertEqual(max(y for _, y, _ in diff), 0)
+        self.assertEqual([p for p in diff if p[1] == 0], [(9, 0, 8)])   # the hole for the ladder
+
+    def test_with_stairs_and_on_the_ground(self):
+        b = compile_text(BOX + 'storeys: 2\nstairs: oak\ncellar: 3\n')
+        self.assertEqual(b.box.cellar_floor, -5)
+        self.assertEqual(b.cellar_ladder[-1], (9, -1, 8))
+        self.assertNotIn((9, 0, 8), b.world)                          # nothing in the way at the top
+        self.assertEqual(compile_text(BOX + 'cellar: 2 blocks tall\n').box.cellar, 2)
+
+    def test_errors(self):
+        for text, said in (('sunk: 1\ncellar: 3 tall\n', 'sunk or have a cellar, not both'),
+                           ('cellar: deep\n', "like 'cellar: 3 tall'")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn(said, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

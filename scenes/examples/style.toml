@@ -284,3 +284,16 @@ outputs = [
   { glob = "out/mason_step22_jetty_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step22_jetty_rear.png", caption = "Isometric view from behind: the overhang shows at the far corner" },
 ]
+
+[[render]]
+id = "mason-step23-cellar"
+title = "Mason step 23: a cellar"
+scene = [{ path = "mason/mason_steps.py", args = ["step23_cellar"] }]
+outputs = [
+  { glob = "out/mason_step23_cellar_section.png", caption = "Cut through the middle, seen from the front: the cellar under the ground floor, and the ladder down" },
+  { glob = "out/mason_step23_cellar_iso.png", caption = "Isometric view: the house of step 22, the cellar hidden in the ground" },
+  { glob = "out/mason_step23_cellar_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step23_cellar_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step23_cellar_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step23_cellar_rear.png", caption = "Isometric view from behind" },
+]

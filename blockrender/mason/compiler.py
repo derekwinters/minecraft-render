@@ -70,6 +70,7 @@ class Box:
     storeys: int = 1      # storeys stacked, each `height` tall, with a floor between
     jetty: int = 0        # blocks the storeys above the ground one stick out at the front
     jetty_sides: bool = False   # and at both sides
+    cellar: int = 0       # rows of headroom in a cellar under the ground floor; 0 means none
 
     def storey_base(self, i):
         """y of the lowest wall layer of storey i (0 is the ground storey)."""
@@ -91,6 +92,11 @@ class Box:
     def top(self):
         """y of the highest wall layer."""
         return self.storey_base(self.storeys) - 2
+
+    @property
+    def cellar_floor(self):
+        """y of the cellar's floor."""
+        return self.base - 2 - self.cellar
 
     @property
     def x1(self):
@@ -211,6 +217,7 @@ class Build:
     said: dict = field(default_factory=dict)   # {word: what its line says, as written}
     words: dict = field(default_factory=dict)  # {word: the word as written ('doors')}
     balcony: Balcony | None = None
+    cellar_ladder: list = field(default_factory=list)   # (x, y, z) of each block of the ladder down
 
 
 # ------------------------------------------------------------ reading a line
@@ -300,11 +307,12 @@ def _stair_block(src, n, words):
     return _block(src, n, words)                 # raises, with a suggestion
 
 
-def _count(word, unit, example):
+def _count(word, unit, example, then=''):
     """A reader for a line that is one number, its unit optional: for
-    'sunk: 1 block', _count('sunk', 'block', 1) reads 1."""
+    'sunk: 1 block', _count('sunk', 'block', 1) reads 1. `then` is a
+    pattern for words that may follow ('tall')."""
     def read(src, n, value):
-        m = re.fullmatch(rf'(\d+)(\s+{unit}s?)?', value)
+        m = re.fullmatch(rf'(\d+)(\s+{unit}s?)?{then}', value)
         if not m or not int(m[1]):
             _err(src, n, f"{word} should be how many {unit}s, like '{word}: {example}', not '{value}'")
         return int(m[1])
@@ -520,6 +528,7 @@ WORDS = {                 # in the order a file is read: ground up
     'at': _at,
     'raised': _raised,
     'sunk': _count('sunk', 'block', 1),
+    'cellar': _count('cellar', 'block', '3 tall', r'(\s+tall)?'),
     'walls': _wall_blocks,
     'corners': _block,
     'floor': _floor,
@@ -625,6 +634,9 @@ def compile_text(text, src='<text>'):
         fail('sunk', f"a box can be raised or sunk, not both (raised is on line {line['raised']})")
     for b in (box, wing.box) if wing else (box,):
         b.base = plinth.height if plinth else -sunk
+    box.cellar = got.get('cellar', 0)
+    if box.cellar and sunk:
+        fail('cellar', f"a box can be sunk or have a cellar, not both (sunk is on line {line['sunk']})")
 
     # Room on the site for the patio and every step.
     patio, door = got.get('patio'), got.get('door')
@@ -651,8 +663,9 @@ def compile_text(text, src='<text>'):
     # The blocks, from the ground up.
     w = World()
     w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
-    if sunk:                                            # earth under the grass, down to the floor
-        w.fill(0, box.base - 1, 0, site.width - 1, -2, site.depth - 1, EARTH)
+    if sunk or box.cellar:                              # earth under the grass, down to the lowest floor
+        low = box.cellar_floor if box.cellar else box.base - 1
+        w.fill(0, low, 0, site.width - 1, -2, site.depth - 1, EARTH)
     if patio:                                           # level with the floor, across the front
         patio.z0, y = front, box.base - 1
         if sunk:                                        # dug out
@@ -668,6 +681,7 @@ def compile_text(text, src='<text>'):
         for i in range(box.storeys):
             w.clear(shared, box.storey_base(i), wing.box.z0 + 1,
                     shared, box.storey_base(i) + box.height - 1, wing.box.z1 - 1)
+    cellar_ladder = _cellar(w, box) if box.cellar else []
     stairs = got.get('stairs')
     if stairs and box.storeys < 2:
         fail('stairs', "stairs go up to a second storey: add 'storeys: 2'")
@@ -706,7 +720,8 @@ def compile_text(text, src='<text>'):
         w.fill(ch.x, 0, ch.z, ch.x, ch.top, ch.z, ch.block)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
-                 words={word: fact[3] for word, fact in facts.items()}, balcony=balcony)
+                 words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
+                 cellar_ladder=cellar_ladder)
 
 
 def _shell(w, box, plinth):
@@ -734,6 +749,21 @@ def _shell(w, box, plinth):
         for x in (x0, x1):                              # corner posts
             for z in (z0, z1):
                 w.fill(x, y0, z, x, y1, z, box.corners)
+
+
+def _cellar(w, box):
+    """A cellar under the box's ground floor: its floor, the walls' block
+    round it below the ground (a plinth keeps its own block above), and a
+    ladder in the inside back-right corner up through the ground floor.
+    Returns the ladder's blocks."""
+    y0, y1 = box.cellar_floor, box.base - 2
+    w.fill(box.x0, y0, box.z0, box.x1, y0, box.z1, box.floor)
+    w.hollow(box.x0, y0 + 1, box.z0, box.x1, min(y1, -1), box.z1, box.walls)
+    w.clear(box.x0 + 1, y0 + 1, box.z0 + 1, box.x1 - 1, y1, box.z1 - 1)
+    x, z = box.x1 - 1, box.z1 - 1
+    for y in range(y0 + 1, box.base):
+        w.put(x, y, z, LADDER_BLOCK, wall='+z')
+    return [(x, y, z) for y in range(y0 + 1, box.base)]
 
 
 def _steps(w, box, x, z, out, count, plinth):

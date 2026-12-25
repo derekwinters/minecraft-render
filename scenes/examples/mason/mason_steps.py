@@ -129,6 +129,8 @@ def _labels(b, view):
             px, pz = p.posts[-1]
             out.append(L(f'Post: {nice(b.world.get(px, x.base, pz).name)}, {low - x.base} high',
                          (px + 0.5, x.base + (low - x.base) / 2, pz + 0.5), side='right'))
+    if x.cellar and not top:                          # behind the dirt at the site's front edge
+        out.append(L(line(b, 'cellar', 'under the house'), (mid, x.cellar_floor + 1.5, 0), side='right'))
     if b.sunk and not top:                            # aim above the grass, where the leader shows
         out.append(L(line(b, 'sunk', 'the walls start below the grass'),
                      (x.x1 + 0.5 if view == 'front' else x.x1 - 0.5, 0.4, x.z0), side='right'))
@@ -298,6 +300,14 @@ def section_labels(b):
         sx, sy, sz = st.cells[0]
         out.append(L(line(b, 'stairs', f'{len(st.cells)} up, along the {st.along} wall'),
                      (sx + 0.5, sy + 1, sz + 0.5), side='left'))
+    if x.cellar:
+        cf = x.cellar_floor
+        out.append(L(line(b, 'cellar', f'floor at y = {cf}, {x.cellar} clear'),
+                     (x.x0 + 2.5, cf + 1.5, 0), side='left'))
+        out.append(L(f'Cellar wall: {nice(x.walls)}, below the ground', (x.x0 + 0.5, cf + 1.5, 0), side='left'))
+        lx, ly, lz = b.cellar_ladder[1]
+        out.append(L(f'Ladder down, {len(b.cellar_ladder)} high (back right corner)',
+                     (lx + 0.5, ly + 0.5, lz + 0.9), side='right'))
     if b.ladder:
         lx, ly, lz = b.ladder[len(b.ladder) // 2]
         out.append(L(f'Ladder up, {len(b.ladder)} high (inside the back left corner)',
@@ -328,6 +338,9 @@ def side_labels(b):
                      (mx, high + 0.5, x.z0 - 1), side='right'))
         out.append(L(f'Post: {low - x.base} high, under the roof\'s front edge',
                      (mx, x.base + 2, p.z0 + 0.5), side='right'))
+    if x.cellar:
+        out.append(L(line(b, 'cellar', f'floor at y = {x.cellar_floor}'),
+                     (mx, x.cellar_floor + 1.5, (x.z0 + x.z1 + 1) / 2), side='right'))
     if x.jetty:                                       # the overhang, from underneath
         up = x.storey_base(1)
         out.append(L(line(b, 'jetty', f'its floor at y = {up - 1}, {x.jetty} out'),
@@ -385,7 +398,7 @@ def render_step(path):
     render(w, ortho('top'), f'out/mason_{step}_top.png', ruler=True, grid=True,
            title=f'{title}: plan from above', labels=labels(b, 'top'),
            guides=chunk_guides(b.site))
-    if b.box.base != 0 or b.box.storeys > 1:          # cut through the middle
+    if b.box.base != 0 or b.box.storeys > 1 or b.box.cellar:   # cut through the middle
         zmid = (b.box.z0 + b.box.z1) // 2
         render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
                clip={'z': (zmid, None)}, title=f'{title}: cut through the middle, seen from the front',

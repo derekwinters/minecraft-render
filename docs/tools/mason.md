@@ -56,6 +56,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing on the left, the corner of the box and wing together. Left out (or `at: middle`), the house is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is cobblestone (`raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
+| `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. |
 | `walls` | `walls: stone bricks, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A second block marked `upstairs` is the walls of every storey above the ground storey (`walls: stone bricks, spruce upstairs`); it needs `storeys:` of 2 or more. `upstairs spruce` is the same, and either block may be left out. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
@@ -93,6 +94,21 @@ wall blocks stand where the grass was), and the inside is dug out. `4
 tall` still counts from the floor, so less of the wall shows above the
 ground. With a door, a stair of the walls' block is cut into the ground
 in front of it, one per block sunk, down to the floor.
+
+### How a cellar is built
+
+The cellar is dug under the ground floor, which stays where it was and
+becomes the cellar's ceiling. `3 tall` is 3 blocks of headroom, like
+`tall` on the `box:` line, so the cellar's floor (the floor's block) is
+4 blocks under the ground floor. Its walls are the walls' block (the
+ground storey's), with no windows; on a raised box the plinth keeps its
+own block where it passes round the cellar. The site gets dirt under
+its grass down to the cellar's floor, as for a sunk box.
+
+A ladder against the back wall, in the inside back-right corner, climbs
+from the cellar's floor up through a hole in the ground floor. The
+ladder up to the next storey (or the stairs) starts in the back-left
+corner, so the two never meet.
 
 ### How storeys are built
 
@@ -291,7 +307,7 @@ python -m blockrender scenes/examples/mason/mason_steps.py
 
 renders every step to `out/mason_<step>_iso.png`, `_front.png` and
 `_top.png`, plus `_section.png` (a cut through the middle, seen from the
-front) for a raised or sunk box or more than one storey, `_rear.png` (from
+front) for a raised or sunk box, more than one storey or a cellar, `_rear.png` (from
 behind) for a chimney at the back, and `_side.png` (a cut through the
 door, seen from the left) for a patio, balcony or jetty, `_rear.png` for a back door,
 `_left.png` or `_right.png` (the elevation from that side) for a side door, and `_inside.png` (the ground
@@ -780,4 +796,18 @@ needed a change; every file still compiles to exactly the same blocks.
 | `jetty: 1 block at the front` or `jetty: front` in the step file? | `1 block at the front` kept | The file then says how far, which the side cut shows; `jetty: front` still works. |
 | four different messages for what a jetty can't go with | one: "a jettied house can't have a wing so far: leave out one or the other" (or a balcony, a roofed patio, a chimney with `sides`) | Not a language change: one rule in the compiler and one shape of message. |
 | a jetty with a chimney at the front corner | allowed, kept | With the jetty only at the front, the chimney beside the side wall is clear of the upper storey. |
+
+### Step 23: a cellar
+
+Added `cellar: 3 tall` to the step 22 house, as the tavern has: a
+storey under the ground floor, its walls the stone of the ground storey,
+with no windows, and a ladder down in the back-right corner. Only what
+is under the ground floor changes; the house above is exactly step 22's.
+
+| Choice | Why |
+|---|---|
+| `cellar: 3 tall`, not `storeys: 2 and a cellar` | `storeys:` counts the storeys above the ground and stays one number; the cellar has its own height, which the storeys line could not hold. `tall` means headroom, as on the `box:` line. |
+| a ladder, not the stairs carried on down | On a 7 x 5 house the inside walls are 5 and 3 blocks long; the flight up takes the back wall, and a 3-tall flight down needs 4 blocks along another wall clear of it and the door. A ladder always fits. The back-right corner is never under a stair (the top of a flight is the floor above), so there is one place for it and no line to choose it. |
+| sunk and a cellar together: an error | Both lower something into the ground: `sunk:` lowers the ground floor itself, `cellar:` adds a storey under it. Together a reader could not tell which floor is which. |
+| the ground floor stays the floor's block, not planks | It changes nothing above the ground, so the cellar step adds only what is under it. |
 
