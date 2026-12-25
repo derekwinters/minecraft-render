@@ -18,6 +18,15 @@
     out/arch_bridge_wallbody_width_compare.png      cross-sections through the lantern post 110
                                               and the crown 115: 7 across (left) and 5 across
                                               (right), z ruler
+    out/arch_bridge_wallbody_flush_short_iso.png    the 5-wide-throughout option
+                                              (parapet_out='flush'): short span
+    out/arch_bridge_wallbody_flush_long_iso.png     the 5-wide-throughout option: long span
+    out/arch_bridge_wallbody_flush_section.png      its cross-sections through the lantern
+                                              post 110 (left) and the crown 115 (right), z ruler
+    out/arch_bridge_wallbody_endpier_short_iso.png  the 2x2 bank-end posts (end_post='2x2'):
+                                              short span
+    out/arch_bridge_wallbody_endpier_long_iso.png   the 2x2 bank-end posts: long span
+    out/arch_bridge_wallbody_endpier_closeup.png    the 2x2 bank-end posts: the west end close up
 
 Derek: "I'm curious if a bridge could look more like the castle walls. Not
 exactly a match just with an arch cut out, but the same general design and
@@ -59,6 +68,25 @@ the parapet (walk - 1, the plain bridge's cornice row) as the wall's corbel,
 with a full stone brick under every lantern post and on top of every
 buttress; the crown keystones stay flush in the face. Buttresses, plinth,
 arches (7 clear), bays, ends and colours as the default 7 across.
+
+Then Derek: "The whole bridge. I like the fences on the edge but I want to
+see it only 5 total blocks wide." The option build(..., body='wall',
+parapet_out='flush') (K.PARAPET_OUT_FLUSH): rail and posts (the same
+stacks) on the deck faces z = 0 and z = 4, walk 3, and nothing outside
+z 0..4 from the arch crown row up: no corbel course, no cornice. Below it
+the wall's features stay: the buttresses (their columns rise to the row
+under the crown row and meet the deck face under their lantern posts), the
+cutwaters, the plinth and the footings.
+
+"Also try a different version with the 7 wide top still, but a 2x2 post on
+the ground connection sides." The option build(..., body='wall',
+end_post='2x2') (K.END_POST_2X2) on the default 7 across: each bank-end
+lantern post becomes a 2x2 gate pier on each corner of each end (the end
+column on the 0-line and the next one inward, by z -1 and 0 downstream, z 4
+and 5 upstream): two rows of stone bricks from rail level, stone-brick slab
+caps, and on the outer 0-line corner a stone-brick wall and a lantern level
+with the lantern posts'; it stands on the parapet row and the deck's face row
+where they meet the level bank, and the rail runs into it.
 """
 import os
 import sys
@@ -91,6 +119,14 @@ SECTION_X = (110, 115)   # COUNT (the grid): sections through a lantern post on 
 SECTION_Z = (-4, 8)      # ESTIMATE (view only): z kept in each section, 3 past the buttresses
 SECTION_DZ = 16          # ESTIMATE (view only): z offset of the 5-across sections (a drawing gap)
 SECTION_DY = 14          # ESTIMATE (view only): rows between the 110 (top) and 115 (bottom) rows
+FLUSH = K.PARAPET_OUT_FLUSH   # USER (Derek): the whole bridge 5 wide, fences on the edge
+END_PIER = K.END_POST_2X2     # USER (Derek): 2x2 posts at the bank ends
+SC_CLOSE = 80            # ESTIMATE (view only): px per block, the 2x2 end-post close-up
+CLOSE_X = (-3, 11)       # ESTIMATE (view only): world x kept in the close-up, from the west bank
+                         # end (3 columns of bank beyond it, past the lantern post on 110)
+CLOSE_Z = (-4, 8)        # ESTIMATE (view only): z kept in the close-up, 3 past the 2x2 posts
+CLOSE_DY = 4             # ESTIMATE (view only): rows kept below the walk in the close-up
+FLUSH_SECTION_DZ = 14    # ESTIMATE (view only): z offset of the 115 section beside the 110 one
 
 
 def at(info, x, y, z):
@@ -545,6 +581,8 @@ def narrow():
            ])
 
     width_compare()
+    flush()
+    endpier()
 
 
 def width_compare():
@@ -600,6 +638,236 @@ def width_compare():
                  f'(z = 0 and z = {K.DECK_W - 1}), corbel stairs at y={walk - 1} on z = -1 and z = {K.DECK_W}, walk 3 '
                  '(z 1..3). Buttresses, arch and plinth the same. Gaps between the four sections are drawing gaps only'),
            labels=labs)
+
+
+
+# ---------------------------------------------------------------- 5 wide throughout (parapet_out='flush')
+PF = f'{P}_flush'
+
+
+def flush_note(info, w):
+    z0, z1, top, walk = across(info)
+    n = len(info['openings'])
+    return (f'5 wide throughout (option, Derek: "the whole bridge ... only 5 total blocks wide"; body=\'wall\', '
+            f'parapet_out=\'flush\'): rail and posts on the deck faces z = {z0} and z = {z1}, walk {walk}, and '
+            'nothing outside z 0..4 from the arch crown row up (no corbel course, no cornice).\n'
+            'Below it the wall\'s features: buttresses x = '
+            f'{", ".join(map(str, buttress_wx(info)))} (their columns meet the deck face under the lantern posts), '
+            f'cutwaters, plinth, footings; {n} pointed arch{"es" if n > 1 else ""} {info["opening"]} clear, bank '
+            f'ends {info["xa"] + info["ox"]} and {info["xb"] + info["ox"]} ({info["length"]} long, walk '
+            f'y={info["walk0"]}); {len(w.blocks)} blocks with terrain; sizes ESTIMATE')
+
+
+def col_top_lab(info, wx, text, side):
+    """The top brick of the buttress column on x = wx (flush: the row under the crown row)."""
+    x = loc(info, wx)
+    return L(text, at(info, x + 0.5, course_y(info, x) - 0.5, OUT_Z), side)
+
+
+def flush():
+    """The 5-wide-throughout option: short and long iso, and its cross-sections."""
+    fl = iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH)
+    kw = dict(grid=True, west_x=WEST_X, body='wall', parapet_out=FLUSH)
+
+    # --- short span
+    w, info = K.build(K.short(body='wall'), **kw)
+    ab = buttress_wx(info, 'abutment')
+    assert ab == [WEST_X + 10, WEST_X + 20] and across(info)[2:] == (5, 3), (ab, across(info))
+    fz, e = face_z(info), info['xb'] + info['ox']
+    crown = (info['bays'][0][0] + info['bays'][0][1]) // 2 + info['ox']
+    render(w, fl, f'{OUT}/{PF}_short_iso.png', style=style, scale=SC_SHORT,
+           title='Short span with the castle wall\'s body, 5 wide throughout: fences on the deck edge',
+           note=flush_note(info, w),
+           labels=[
+               L(f'Bank-end lantern post {WEST_X}', at(info, info['xa'] + 0.5, post_top(info, info['xa']), fz),
+                 'left'),
+               lantern_lab(info, ab[0], f'Lantern post {ab[0]} on the deck edge (z = 0)', 'left'),
+               col_top_lab(info, ab[0], 'Buttress column meets the deck face under the post', 'left'),
+               buttress_lab(info, ab[0], f'Buttress {ab[0]}: 2 steps', 'left', dy=-1),
+               ring_lab(info, 0, f'Arch {K.WALL_BODY_OPENING} clear: diorite ring, deepslate springers',
+                        'left'),
+               L('5 wide (z 0..4), walk 3',
+                 at(info, loc(info, crown + 3) + 0.5, info['walk0'] + 0.1, K.DECK_W / 2), 'right'),
+               block_lab(info, crown, f'Block post {crown} over the flush keystone', 'right'),
+               L('Flush face: no corbel course or cornice',
+                 at(info, loc(info, crown + 2) + 0.5, info['walk0'] - 1.5, 0), 'right'),
+               lantern_lab(info, ab[1], f'Lantern post {ab[1]} over its buttress', 'right'),
+               buttress_lab(info, ab[1], f'Buttress {ab[1]}', 'right', dy=0.5),
+               plinth_lab(info, info['span'] + 3, 'Battered cobble plinth, 1 out', 'right'),
+               L(f'Bank-end lantern post {e}', at(info, info['xb'] + 0.5, post_top(info, info['xb']), fz),
+                 'right'),
+           ])
+
+    # --- long span
+    w, info = K.build(K.long(body='wall'), **kw)
+    assert buttress_wx(info) == [110, 120, 130, 140, 150, 160], buttress_wx(info)
+    p0 = info['piers'][0]
+    render(w, fl, f'{OUT}/{PF}_long_iso.png', style=style, scale=SC_LONG,
+           title='Long span with the castle wall\'s body, 5 wide throughout: every lantern post over a buttress',
+           note=flush_note(info, w),
+           labels=[
+               lantern_lab(info, 110, 'Lantern post 110 over its abutment buttress', 'left'),
+               buttress_lab(info, 110, 'Abutment buttress 110', 'left'),
+               lantern_lab(info, 120, 'Lantern post 120 over its pier buttress', 'left'),
+               ring_lab(info, 0, 'Arches 7 clear: diorite ring, deepslate springers', 'left'),
+               buttress_lab(info, 120, 'Pier buttress 120 (piers every 10)', 'left', dy=-3),
+               L('Pier footing as the wall\'s plinth',
+                 at(info, p0[0] - 0.5, K.FOOTING_TOP + 0.6, -0.5), 'left'),
+               L('5 wide (z 0..4), walk 3',
+                 at(info, loc(info, 138) + 0.5, info['walk0'] + 0.1, K.DECK_W / 2), 'right'),
+               L('Flush face: no corbel course',
+                 at(info, loc(info, 143) + 0.5, info['walk0'] - 1.5, 0), 'right'),
+               lantern_lab(info, 150, 'Lantern post 150 over its pier buttress', 'right'),
+               buttress_lab(info, 150, 'Pier buttress 150', 'right', dy=-1.5),
+               lantern_lab(info, 160, 'Lantern post 160 over its abutment buttress', 'right'),
+               L('Bank-end lantern post 170', at(info, info['xb'] + 0.5, post_top(info, info['xb']), face_z(info)),
+                 'right'),
+           ])
+
+    flush_section()
+
+
+def flush_section():
+    """Cross-sections of the 5-wide-throughout short span looking west from +x: through the
+    lantern post 110 on its buttress (left) and the crown 115 under its block post (right)."""
+    w5, info = K.build(K.short(body='wall'), grid=True, west_x=WEST_X, body='wall', parapet_out=FLUSH)
+    z0, z1 = SECTION_Z
+    sx0, sx1 = SECTION_X
+    dz = FLUSH_SECTION_DZ
+    w = World()
+    for (x, y, z), b in w5.blocks.items():
+        if z0 <= z <= z1 and x in SECTION_X:
+            w.blocks[(sx0, y, z + (dz if x == sx1 else 0))] = b
+    zl = lambda z: (str(z) if z0 <= z <= z1 else str(z - dz)   # noqa: E731
+                    if z0 <= z - dz <= z1 else '')
+    walk = info['walk0']
+    fa, fb, top, wk = across(info)
+    x0, x1 = loc(info, sx0), loc(info, sx1)
+    pt = lambda z, y, right=False: (sx0 + 0.5, y, z + (dz if right else 0))   # noqa: E731
+    labs = [
+        L(f'Lantern post {sx0} on the deck edge (z = {fa})', pt(fa + 0.5, post_top(info, x0)), 'left'),
+        L(f'Rail and posts on z = {fa} and z = {fb}: {top} wide, walk {wk}', pt((fa + fb + 1) / 2, walk + 0.1),
+          'left'),
+        L('Nothing outside z 0..4 from the crown row up', pt(-0.5, walk - 1.5), 'left'),
+        L(f'Buttress {sx0}: column to y={course_y(info, x0) - 1}, meets the face under the post',
+          pt(-0.5, course_y(info, x0) - 0.5), 'left'),
+        L(f'Buttress {sx0}: lower step (z = -2), deepslate cap', pt(-1.5, course_y(info, x0) - 4.5), 'left'),
+        L(f'Block post {sx1} on the deck edge (z = {fa})', pt(fa + 0.5, G.para_y(info, x1) + 0.5, True),
+          'right'),
+        L(f'Crown keystone flush in the face (y={walk - 2})', pt(0.5, walk - 1.5, True), 'right'),
+        L('Upstream face flush too (z = 4)', pt(fb + 0.5, walk - 1.5, True), 'right'),
+    ]
+    render(w, ortho('right'), f'{OUT}/{PF}_section.png', style=style, scale=SC_SECTION,
+           ruler=True, grid=True, ruler_hfmt=zl, ruler_htitle='z across the deck (z = 0: downstream face)',
+           ruler_vfmt=yfmt, ruler_vtitle='in-game Y',
+           title='5 wide throughout: cross-sections through the lantern post 110 and the crown 115',
+           note=(f'The short span with parapet_out=\'flush\', looking west (downstream face on the left): left through '
+                 f'the lantern post {sx0} on its abutment buttresses, right through the arch crown and block post {sx1}.\n'
+                 f'Rail and posts on the deck faces (z = {fa} and z = {fb}), walk {wk} (z 1..3), and nothing outside '
+                 f'z 0..4 from the crown row (y={walk - 2}) up; the buttresses stop at y={walk - 3} under it. '
+                 'The gap between the two sections is a drawing gap only'),
+           labels=labs)
+
+
+# ---------------------------------------------------------------- 2x2 bank-end posts (end_post='2x2')
+PE = f'{P}_endpier'
+
+
+def pier_top(info, x):
+    return info['walk'][x] + K.END_PIER_BODY + 0.5
+
+
+def endpier_note(info, w):
+    ox, xa, xb = info['ox'], info['xa'], info['xb']
+    n = len(info['openings'])
+    return ('2x2 bank-end posts (option, Derek: "the 7 wide top still, but a 2x2 post on the ground connection sides"; '
+            'body=\'wall\', end_post=\'2x2\'): on each corner of each end a 2x2 pier, '
+            f'x = {xa + ox}..{xa + ox + 1} and {xb + ox - 1}..{xb + ox} by z = -1..0 and z = {K.DECK_W - 1}..{K.DECK_W}: '
+            f'{K.END_PIER_BODY} rows of stone bricks from rail level, stone-brick slab caps, a stone-brick wall and a '
+            'lantern on the outer corner (level with the lantern posts\'); the rail runs into it.\n'
+            f'Otherwise the default wall body, 7 across: {n} pointed arch{"es" if n > 1 else ""} {info["opening"]} '
+            f'clear, buttresses x = {", ".join(map(str, buttress_wx(info)))} under the lantern posts, ends '
+            f'{xa + ox} and {xb + ox} ({info["length"]} long, walk y={info["walk0"]}); {len(w.blocks)} blocks with '
+            'terrain; sizes ESTIMATE')
+
+
+def endpier():
+    """The 2x2 bank-end posts: short and long iso, and a close-up of the west end."""
+    fl = iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH)
+    kw = dict(grid=True, west_x=WEST_X, body='wall', end_post=END_PIER)
+
+    # --- short span
+    w, info = K.build(K.short(body='wall'), **kw)
+    ab = buttress_wx(info, 'abutment')
+    xa, xb = info['xa'], info['xb']
+    e = xb + info['ox']
+    ks = keystone_wx(info)
+    render(w, fl, f'{OUT}/{PE}_short_iso.png', style=style, scale=SC_SHORT,
+           title='Short span with the castle wall\'s body, 7 across, 2x2 posts at the bank ends',
+           note=endpier_note(info, w),
+           labels=[
+               L(f'2x2 end post {WEST_X}..{WEST_X + 1}: lantern on its outer corner',
+                 at(info, xa + 0.5, post_top(info, xa), OUT_Z), 'left'),
+               L('2x2 end post, upstream corner', at(info, xa + 1, pier_top(info, xa), K.DECK_W + 0.5), 'left'),
+               L('Rail runs into the 2x2 post', at(info, xa + 2.5, info['walk'][xa + 2] + 0.5, OUT_Z), 'left'),
+               lantern_lab(info, ab[0], f'Lantern post {ab[0]} on its abutment buttress', 'left'),
+               buttress_lab(info, ab[0], f'Buttress {ab[0]}', 'left'),
+               block_lab(info, ks[0], f'Block post {ks[0]} on the keystone', 'right'),
+               lantern_lab(info, ab[1], f'Lantern post {ab[1]} on its abutment buttress', 'right'),
+               buttress_lab(info, ab[1], f'Buttress {ab[1]}', 'right', dy=1.5),
+               L(f'2x2 end post {e - 1}..{e}', at(info, xb + 0.5, post_top(info, xb), OUT_Z), 'right'),
+               L('Walk narrows to 3 between the end posts',
+                 at(info, xb - 0.5, info['walk'][xb] + 0.05, K.DECK_W / 2), 'right'),
+           ])
+
+    # --- long span
+    w, info = K.build(K.long(body='wall'), **kw)
+    xa, xb = info['xa'], info['xb']
+    render(w, fl, f'{OUT}/{PE}_long_iso.png', style=style, scale=SC_LONG,
+           title='Long span with the castle wall\'s body, 7 across, 2x2 posts at the bank ends',
+           note=endpier_note(info, w),
+           labels=[
+               L(f'2x2 end post {WEST_X}..{WEST_X + 1}', at(info, xa + 0.5, post_top(info, xa), OUT_Z), 'left'),
+               lantern_lab(info, 110, 'Lantern post 110 on its abutment buttress', 'left'),
+               lantern_lab(info, 120, 'Lantern post 120 on its pier buttress', 'left'),
+               buttress_lab(info, 120, 'Pier buttress 120 (piers every 10)', 'left', dy=-1.5),
+               block_lab(info, 135, 'Block post 135 on the keystone', 'right'),
+               lantern_lab(info, 160, 'Lantern post 160 on its abutment buttress', 'right'),
+               L('2x2 end post 169..170', at(info, xb + 0.5, post_top(info, xb), OUT_Z), 'right'),
+               L('2x2 end post, upstream corner', at(info, xb, pier_top(info, xb), K.DECK_W + 0.5), 'right'),
+           ])
+
+    # --- close-up of the west end
+    w, info = K.build(K.short(body='wall'), **kw)
+    xa = info['xa']
+    y = info['walk'][xa]
+    cx = (WEST_X + CLOSE_X[0], WEST_X + CLOSE_X[1])
+    render(w, fl, f'{OUT}/{PE}_closeup.png', style=style, scale=SC_CLOSE,
+           clip={'x': cx, 'z': CLOSE_Z, 'y': (y - CLOSE_DY, None)}, light_world=w,
+           title=f'The 2x2 bank-end posts, west end ({WEST_X}) close up',
+           note=('Each corner of each bank end: a 2x2 pier on the end column (on the 0-line) and the next one inward, '
+                 f'by the two outer z columns of its side\n(z -1, 0 downstream; z {K.DECK_W - 1}, {K.DECK_W} upstream). '
+                 f'{K.END_PIER_BODY} rows of weathered stone bricks from rail level (one row above the rail\'s top), '
+                 'bottom stone-brick slab caps,\na stone-brick wall and a lantern on the outer corner over the '
+                 'parapet line, level with the lantern posts\' lanterns.\n'
+                 'It stands on the parapet row and the deck\'s face row where they meet the level bank; the rail '
+                 'runs into its inner face;\nthe walk narrows to 3 between the piers. '
+                 f'Shown: x = {cx[0]}..{cx[1]}, z = {CLOSE_Z[0]}..{CLOSE_Z[1]}, from y={y - CLOSE_DY} up'),
+           labels=[
+               L('Lantern on a stone-brick wall, outer corner (0-line)',
+                 at(info, xa + 0.5, y + 3.4, OUT_Z), 'left'),
+               L('Stone-brick slab caps', at(info, xa + 1.5, y + K.END_PIER_BODY + 0.5, OUT_Z), 'left'),
+               L(f'{K.END_PIER_BODY} rows of stone bricks from rail level',
+                 at(info, xa + 0.5, y + 0.5, OUT_Z - 0.01), 'left'),
+               L('Parapet row on the level bank', at(info, xa + 1.5, y - 0.5, OUT_Z), 'left'),
+               lantern_lab(info, WEST_X + 10, f'Lantern post {WEST_X + 10} (same lantern height)', 'right'),
+               L(f'2x2 post upstream: z = {K.DECK_W - 1}..{K.DECK_W}',
+                 at(info, xa + 1, y + K.END_PIER_BODY + 0.5, K.DECK_W), 'left'),
+               L('Rail joins the post', at(info, xa + 2.5, y + 0.5, OUT_Z), 'right'),
+               L('Path in line with the walk, 3 between the posts', at(info, xa - 0.5, y + 0.05, K.DECK_W / 2),
+                 'left'),
+               L(f'Block post {WEST_X + 5}', at(info, xa + 5.5, y + 0.5, OUT_Z), 'right'),
+           ])
 
 
 if __name__ == '__main__':

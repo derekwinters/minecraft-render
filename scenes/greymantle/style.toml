@@ -995,6 +995,26 @@ outputs = [
 ]
 
 [[module.variants]]
+id = "wall-body-flush"
+title = "Castle-wall body, 5 wide throughout (option)"
+summary = "Derek: \"The whole bridge. I like the fences on the edge but I want to see it only 5 total blocks wide.\" body='wall', parapet_out='flush': the rail and posts (same stacks) on the deck faces z = 0 and z = 4, walk 3 (kerbs, paving), and nothing outside z 0..4 from the arch crown row (y=69) up: no corbel course and no cornice. Below it the wall's features stay: the buttresses under every lantern post (their first step rising in full bricks to y=68 and meeting the deck face under the post), the cutwaters, the battered plinth and the footings. 7-clear arches, bays, ends (100..130, 100..170) and colours as the default."
+outputs = [
+  { glob = "out/arch_bridge_wallbody_flush_short_iso.png", caption = "Short span, 5 wide throughout, walk 3: fences on the deck edge, buttresses under the lantern posts 110 and 120" },
+  { glob = "out/arch_bridge_wallbody_flush_long_iso.png", caption = "Long span, 5 wide throughout: every lantern post over a buttress (110..160), ends 100..170" },
+  { glob = "out/arch_bridge_wallbody_flush_section.png", caption = "Cross-sections through the lantern post 110 and the crown 115, z ruler: 5 wide from y=69 up" },
+]
+
+[[module.variants]]
+id = "wall-body-endpier"
+title = "Castle-wall body, 2x2 bank-end posts (option)"
+summary = "Derek: \"try a different version with the 7 wide top still, but a 2x2 post on the ground connection sides.\" body='wall', end_post='2x2' on the default 7 across: each bank-end lantern post becomes a 2x2 gate pier on each corner of each end (the end column on the 0-line and the next one inward, by z -1, 0 downstream and z 4, 5 upstream): two rows of weathered stone bricks from rail level, bottom stone-brick slab caps, and on the outer corner a stone-brick wall and a lantern level with the lantern posts'. It stands on the parapet and face rows at the level bank, the rail runs into it, and the walk narrows to 3 between the piers. Everything else is the default wall body."
+outputs = [
+  { glob = "out/arch_bridge_wallbody_endpier_short_iso.png", caption = "Short span, 7 across with 2x2 posts at both bank ends (100..101, 129..130)" },
+  { glob = "out/arch_bridge_wallbody_endpier_long_iso.png", caption = "Long span, 7 across with 2x2 posts at both bank ends (100..101, 169..170)" },
+  { glob = "out/arch_bridge_wallbody_endpier_closeup.png", caption = "The west end close up: 2x2 posts with slab caps, a lantern on each outer corner, the rail running in" },
+]
+
+[[module.variants]]
 id = "options"
 title = "Other arches and parapets"
 summary = "The options not chosen: round, segmental and flat-lintel arches; posts and solid parapets. On the long span, three wide segmental arches (11, 13, 11 clear, rise 3) with a deepslate-brick hood and low capped posts."

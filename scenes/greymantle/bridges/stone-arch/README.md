@@ -258,7 +258,7 @@ deck. The deck height is unchanged.
 
 - **5 across option** (`build(..., body='wall', parapet_out=0)`,
   `PARAPET_OUT_NARROW`; the other reading of Derek's "5 blocks wide instead
-  of 7": the overall width, not the arches). `PARAPET_OUTS = (1, 0)`; 1 (7
+  of 7": the overall width, not the arches). `PARAPET_OUTS = (1, 0, 'flush')`; 1 (7
   across, corbelled out) stays the default, block for block as before.
   Across the deck (z), with the walk at y=71 on the flat deck:
 
@@ -286,12 +286,75 @@ deck. The deck height is unchanged.
     works), ends, length, colours and deck height unchanged. `parapet_out`
     must be one of `PARAPET_OUTS` and needs body 'wall'.
 
+- **5 wide throughout option** (`build(..., body='wall', parapet_out='flush')`,
+  `PARAPET_OUT_FLUSH`; Derek: "The whole bridge. I like the fences on the edge
+  but I want to see it only 5 total blocks wide."). Rail and posts (same
+  stacks) on the deck faces z = 0 and z = 4, walk 3 (kerbs, paving), and
+  nothing outside z 0..4 from the arch crown row (walk - 2, y=69 on the flat
+  deck) up: no corbel course and no cornice stairs on z = -1 or z = 5.
+  Across the deck (z), flat deck:
+
+  | Row | 5 across (`parapet_out=0`) | 5 wide throughout (`parapet_out='flush'`) |
+  |---|---|---|
+  | above the walk (y >= 71) | rail and posts on z = 0 and z = 4 | rail and posts on z = 0 and z = 4 |
+  | walk - 1 (y=70) | z = -1, 5: corbel course; z = 0..4: face rows, kerbs, paving | z = -1, 5: nothing; z = 0..4: face rows, kerbs, paving |
+  | walk - 2 (y=69, the crown row) | z = -1, 5: nothing | z = -1, 5: nothing (keystones flush) |
+  | walk - 3 (y=68) and below | buttresses, cutwaters, plinth, footings | buttresses (top brick at y=68), cutwaters, plinth, footings |
+  | overall | 7 at y=70, 5 above | 5 from y=69 up |
+
+  - **Buttresses kept** (the wall's feature): the same columns as the
+    default (under every lantern post, `FLUSH_TOP_DY = 2`), the first step
+    rising in full bricks to y=68, the row under the crown row, where it meets
+    the deck face directly under its lantern post (`FLUSH_BUTTRESS_CAP = None`:
+    no weathering stair, so the column reads as running up into the post's
+    face); the lower step and its deepslate cap as before. The upstream
+    cutwater middles also stop at y=68.
+  - "The whole bridge" could also mean the buttresses go too, leaving the
+    below-deck body inside z 0..4 except the footings; not built (it would
+    drop the wall's main feature), a follow-up if Derek wants it.
+  - Bays, arches (7 clear by default; `opening=5` also works), ends, length,
+    colours and deck height unchanged.
+
+- **2x2 bank-end posts option** (`build(..., body='wall', end_post='2x2')`,
+  `END_POST_2X2`, `END_POSTS = ('lantern', '2x2')`; Derek: "try a different
+  version with the 7 wide top still, but a 2x2 post on the ground connection
+  sides"). Built on the default 7 across only (`parapet_out=1`; refused
+  otherwise). Each bank-end lantern post becomes a 2x2 gate pier on each
+  corner of each end:
+
+  - **Footprint**: the end column on the 0-line (100, or 130 / 170 east) and
+    the next column inward along x (101; 129 / 169), by the two outer z
+    columns of that side: z = -1 and 0 downstream, z = 4 and 5 upstream.
+  - **Stack** from rail level (y=71 on the flat deck): two rows of weathered
+    stone bricks (y=71, 72, one row above the rail's top), a bottom
+    stone-brick slab cap at y=73 on three cells, and on the outer corner (the
+    0-line column on the parapet line, where every lantern post stands) a
+    stone-brick wall at y=73 and a lantern at y=74, level with the lantern
+    posts' lanterns. One lantern per pier, four per bridge, the same count and
+    places as the lantern-post ends: lanterns on all four cells would crowd
+    the cap and outshine the run of single lanterns.
+  - **Seat**: it stands on the parapet row (z = -1) and the deck's face row
+    (z = 0) where they meet the level bank (the bank top is y=70 there), so it
+    reads as a gate pier on the ground; no extra plinth (it would sit on the
+    grass beside the path). The rail runs into its inner face (x = 102 / 128).
+  - The walk narrows from 5 to 3 between the piers, in line with the 3-wide
+    approach path. Every other block is the default wall body's.
+
 | Constant | Value | Source |
 |---|---|---|
 | BODY | 'plain' ('wall' rendered) | USER (Derek): a bridge in the castle wall's general style, buttresses, keep the bridge's colours |
 | PARAPET_OUT (parapet corbelled out, the default) | 1 | USER via the wall (PR 129) |
 | PARAPET_OUT_NARROW (`parapet_out=0`: parapet on the deck faces, 5 across) | 0 | USER (Derek): a version 5 wide across instead of 7 |
-| PARAPET_OUTS (the parapet_out values built) | (1, 0) | COUNT |
+| PARAPET_OUT_FLUSH (`parapet_out='flush'`: 5 wide from the crown row up) | 'flush' | USER (Derek): the whole bridge 5 wide, fences on the edge |
+| FLUSH_TOP_DY (flush: buttress columns and cutwaters stop at walk - N - 1) | 2 | COUNT (crown row at walk - 2) |
+| FLUSH_BUTTRESS_CAP | None (full brick top) | ESTIMATE |
+| PARAPET_OUTS (the parapet_out values built) | (1, 0, 'flush') | COUNT |
+| END_POST (bank-end post, the default) | 'lantern' | USER (Derek): no diorite-capped posts at the bank ends |
+| END_POST_2X2 (`end_post='2x2'`) | '2x2' | USER (Derek): 2x2 posts at the bank ends |
+| END_PIER_W | 2 | USER (Derek): 2x2 |
+| END_PIER_BODY (brick rows from rail level) | 2 | ESTIMATE |
+| END_PIER_CAP | stone-brick slab | ESTIMATE |
+| END_PIER_LANTERN (wall + lantern on the outer corner) | 'outer' | ESTIMATE |
 | BUTTRESS_STEPS | 2 | USER via the wall (PR 129) |
 | BUTTRESS_STEP2_UP (rows of the lower step over its base, the last a cap) | 3 | ESTIMATE |
 | BUTTRESS_CAP | deepslate-brick stairs | ESTIMATE (keep the bridge's colours) |
@@ -321,9 +384,14 @@ above 5-wide, on the same x ruler); and for the 5 across option
 `out/arch_bridge_wallbody_narrow_short_iso.png`, `..._narrow_long_iso.png` and
 `out/arch_bridge_wallbody_width_compare.png` (cross-sections looking west
 through the lantern post 110 and the crown 115, 7 across beside 5 across, with
-a z ruler). Tests: the `WallBody`, `WallBody5`, `WallBodyNarrow` and
-`WallBodyPinned` (the 7-wide, 5-wide and plain grid builds' digests) classes
-in `test_arch_grid.py`.
+a z ruler); and for the 5 wide throughout option
+`out/arch_bridge_wallbody_flush_short_iso.png`, `..._flush_long_iso.png` and
+`..._flush_section.png` (cross-sections through 110 and 115 with a z ruler);
+and for the 2x2 bank-end posts `out/arch_bridge_wallbody_endpier_short_iso.png`,
+`..._endpier_long_iso.png` and `..._endpier_closeup.png` (the west end close
+up). Tests: the `WallBody`, `WallBody5`, `WallBodyNarrow`, `WallBodyFlush`,
+`WallBodyEndPier` and `WallBodyPinned` (the 7-wide, 5-wide, 5-across and plain
+grid builds' digests) classes in `test_arch_grid.py`.
 
 ## Supports
 
