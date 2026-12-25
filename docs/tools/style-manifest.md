@@ -4,24 +4,27 @@ Every style is a folder `scenes/<style>/` with a `style.toml`
 manifest. The manifest is the only thing tools, workflows and the docs site
 read to find a style, its modules and its whole-style renders: adding a style
 is "add a folder with a `style.toml`", and adding a module is "add a
-`[[module]]` table". This page is the contract; the loader is
-`blockrender/style.py`.
+`[[module]]` table". A **city**, one specific build made in a style, is a
+folder `scenes/<city>/` with the same manifest plus `kind = "city"` and
+`style = "<style slug>"` (see [Cities](#cities)). This page is the contract;
+the loader is `blockrender/style.py`.
 
 ```
-python -m blockrender.style list            # styles, renders, modules
+python -m blockrender.style list            # styles and cities, renders, modules
 python -m blockrender.style list --json     # the loaded manifests as JSON
 python -m blockrender.style check           # validate; exit 1 on any problem
 python -m blockrender.style --root DIR check   # another root (tests, fixtures)
 ```
 
 Folders in `scenes/` without a `style.toml` are ignored. The repo's
-styles are `scenes/greymantle/` (the grey stone castle style: ward 1 as its
-whole-style render, and every greymantle building and structure as a module,
-standalone ones in subfolders such as `ward-keep/`, `cliff-dock/`, `lighthouse/`, `nether-portal/`, `tavern/`, `apothecary/`, `butcher/`, `apiary/`, `mini-gate/`, `bank/` and
+styles are `scenes/greymantle/` (the grey stone castle style: every
+greymantle building and structure as a module, standalone ones in subfolders such as `ward-keep/`, `cliff-dock/`, `lighthouse/`, `nether-portal/`, `tavern/`, `apothecary/`, `butcher/`, `apiary/`, `mini-gate/`, `bank/` and
 `bridges/stone-arch/`), `scenes/dwarven/` (the dwarven bridge in
 `bridge/`) and `scenes/palespire/` (the stone gothic twin-tower castle and its
 tower in `castle/`), plus the tiny `scenes/examples/` (generic examples rather than a
-build style; the one CI renders on every pull request);
+build style; the one CI renders on every pull request). The repo's one city is
+`scenes/jarngard/` (Jarngard, the walled-ward city built in the greymantle
+style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan).
 `python -m blockrender.style list` shows them all.
 
 ## Words
@@ -31,7 +34,11 @@ build style; the one CI renders on every pull request);
 - **Module** (`[[module]]`): one building or structure of the style (a
   gatehouse, a curtain wall, a bridge, a dock).
 - **Render group** (`[[render]]`): an optional whole-style render that shows
-  several modules together, such as a ward layout.
+  several modules together; in a city, the city's own layouts (a ward, a site
+  plan).
+- **City** (`kind = "city"`): one specific build made in a style, such as
+  Jarngard in the greymantle style. Its folder holds its layouts and the
+  scenes that draw them; the buildings stay modules of the style.
 - **Variant** (`[[module.variants]]`): a material or colour alternative of a
   module.
 - **Root**: the folder that holds `scenes/` (the repo root). Scenes run with
@@ -43,18 +50,9 @@ build style; the one CI renders on every pull request);
 ```toml
 # scenes/greymantle/style.toml
 title = "Greymantle"
-summary = "The grey stone castle style: a walled ward of 16 x 16 plot modules and more."
+summary = "The grey stone castle style and every building made in it."
 order = 10
-hero = "ward/ward_iso.png"
-
-[[render]]
-id = "ward"
-title = "The ward"
-scene = "ward_scene.py"
-outputs = [
-  { glob = "out/ward_iso.png", caption = "The whole ward from the gate side" },
-  "out/ward_plan.png",
-]
+hero = "logging-hut/logging_hut_iso_front_left.png"
 
 [[module]]
 id = "logging-hut"
@@ -81,8 +79,29 @@ outputs = ["out/armory_textured_*.png"]
 exports = ["out/armory_3d/textured/armory.litematic"]
 ```
 
+A city in that style:
+
+```toml
+# scenes/jarngard/style.toml
+kind = "city"
+style = "greymantle"
+title = "Jarngard"
+summary = "The walled-ward city built in the Greymantle style."
+hero = "ward/ward_iso_gate.png"
+
+[[render]]
+id = "ward"
+title = "Ward 1"
+scene = "ward1_scene.py"
+outputs = [
+  { glob = "out/ward_iso_gate.png", caption = "The whole ward from outside the gate" },
+  "out/ward_plan.png",
+]
+```
+
 The test fixture `tests/fixtures/styles/scenes/fixture-tiny/style.toml`
-uses every field.
+uses every field of a style, and `fixture-town/style.toml` is a city built in
+it.
 
 ## General rules
 
@@ -118,7 +137,9 @@ uses every field.
 | Field | Required | Type | Rule |
 |---|---|---|---|
 | `schema` | no | integer | Must be `1` (the default). A future incompatible format bumps it. |
-| `slug` | no | id | The style's URL and output folder name. Defaults to the folder name, which then must be a valid id. Unique across all styles. |
+| `kind` | no | string | `"style"` (the default) or `"city"`; see [Cities](#cities). |
+| `style` | a city only | id | The slug of the style the city is built in. Required when `kind = "city"`, an error otherwise. That style must exist and be a style, not a city. |
+| `slug` | no | id | The style's (or city's) URL and output folder name. Defaults to the folder name, which then must be a valid id. Unique across all styles and cities. |
 | `title` | yes | string | Display name: nav entry and page title. |
 | `summary` | yes | string | One line, shown on the Styles index and under the title. |
 | `order` | no | integer | Nav position; lower first, ties sorted by slug. Default `100`. |
@@ -208,17 +229,43 @@ module's `scene`); it declares only its own files.
 | `exports` | no | list of outputs | The variant's 3D files. |
 | `hero` | no | file name | As for modules, matched against the variant's outputs. |
 
+## Cities
+
+A city is one specific build made in a style: Jarngard is a walled-ward city
+built in the greymantle style. The style keeps every building and structure
+(its modules, their kits and shared builders); the city's folder
+`scenes/<city>/` holds what belongs to that one build: its layouts (ward
+plans, site plans, proposals), the scenes that draw them and their prose.
+
+- C1. A city's `style.toml` sets `kind = "city"` and `style = "<style slug>"`.
+  Every other field is the same as a style's: `[[render]]` groups for its
+  layouts and, when a structure belongs to that city alone, `[[module]]`.
+- C2. `style` must name an existing style (`kind = "style"`), never another
+  city; `check` reports `scenes/<city>/style.toml: style: names no style ...`
+  otherwise. Slugs of styles and cities share one namespace.
+- C3. A city depends on its style, never the other way round: city scenes
+  import the style's kits (they put `scenes/<style>/` on `sys.path`), and no
+  style scene imports from a city folder.
+- C4. The render tool renders cities like styles (`--all`, or `--style
+  <city slug>`), into `<out-dir>/<city>/<id>/`; the index entry carries
+  `kind` and `style`. The docs site shows cities in their own Cities section
+  ([Site pages](site-pages.md), S13).
+
 ## Python API
 
 ```python
 from blockrender.style import discover, load, ManifestError
 
 for bp in discover():                 # every scenes/*/style.toml, by (order, slug)
-    print(bp.slug, bp.title, bp.hero_ref)
+    print(bp.slug, bp.title, bp.hero_ref, bp.kind, bp.style)   # kind 'style' or 'city'
     for g in bp.groups:               # renders first, then modules, in file order
         print(g.kind, g.id, [o.glob for o in g.outputs], [v.id for v in g.variants])
     print([s.path for s in bp.scenes()])   # each scene once, paths relative to the root
 ```
+
+`styles_only(bps)` keeps the styles of a `discover()` result and
+`cities(bps, style=None)` its cities (only those built in `style` when given);
+`BuildStyle.is_city` is `kind == 'city'`.
 
 All paths in the loaded objects (`BuildStyle.path`, `BuildStyle.dir`,
 `BuildStyle.readme`, `Scene.path`, `Group.readme`) are relative to the root

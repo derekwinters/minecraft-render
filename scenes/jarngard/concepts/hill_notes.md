@@ -4,8 +4,8 @@ Derek (USER): "Can you show me what it would look like on a hill"
 
 Scene: `vision_hill.py` (reuses the v10 builders in `vision.py`,
 `vision_modules.py`, `kit.py`; `vision.py` is unchanged). Run
-`python -m blockrender scenes/greymantle/vision_hill.py` (or
-`PYTHONPATH=. python scenes/greymantle/vision_hill.py --check` for checks
+`python -m blockrender scenes/jarngard/concepts/vision_hill.py` (or
+`PYTHONPATH=. python scenes/jarngard/concepts/vision_hill.py --check` for checks
 only). Rules: section 10 ("Growing uphill") of
 `connections_and_foundations.md`, followed as written; the slope itself and
 everything not in the spec is a proposal (ESTIMATE).

@@ -6,16 +6,21 @@ This repo renders Minecraft-style block builds as PNG images with the
 ## Vocabulary
 - **Style**: one look and palette and every build made in it, e.g. the
   greymantle stone style or the dwarven style. Each style is a top-level
-  folder `scenes/<style>/`; it may have whole-style renders (a layout such
-  as ward 1).
+  folder `scenes/<style>/` holding its modules, kits and shared builders;
+  it may have whole-style renders.
+- **City**: a specific build made in a style, e.g. Jarngard in the
+  greymantle style. Its layouts and ward renders (ward 1, ward 2, site
+  plans) live in `scenes/<city>/`, with a `style.toml` that sets
+  `kind = "city"` and `style = "<style>"`; its buildings stay modules of
+  the style. A city imports the style's kits, never the other way round.
 - **Module**: one building or structure in a style (a gatehouse, a wall, a
   bridge, a dock).
 - **Variant**: a material or colour alternative of a module.
 - "Kit" means a code helper (`castlekit`, `cottage_kit.py`), never a design.
 
 ## Repo workflow
-- Every style lives on `main` in `scenes/<style>/`, described by a
-  `style.toml` manifest. `main` also holds the library (`blockrender/`),
+- Every style (and city) lives on `main` in `scenes/<style>/`, described
+  by a `style.toml` manifest. `main` also holds the library (`blockrender/`),
   generic examples (`scenes/examples/`) and docs.
 - All work goes on a branch with its own pull request into main; never push
   to main directly.

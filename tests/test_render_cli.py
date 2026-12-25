@@ -112,7 +112,7 @@ class TestFixtureRender(FixtureCase):
 
     def test_logs_per_scene(self):
         logs = sorted(os.listdir(os.path.join(self.o, '_logs')))
-        self.assertEqual(len(logs), 2, logs)          # yard.py runs once (shared)
+        self.assertEqual(len(logs), 3, logs)          # yard.py runs once (shared), + the city's
         self.assertTrue(any(l.startswith('scenes__fixture-tiny__yard.py') for l in logs))
         with open(os.path.join(self.o, '_logs', [l for l in logs if 'wood' in l][0])) as f:
             text = f.read()
@@ -126,8 +126,13 @@ class TestFixtureRender(FixtureCase):
         self.assertTrue(self.idx['blockrender_hash'].startswith('sha256:'))
         self.assertEqual(self.idx['blockrender_hash'], R.library_hash())
         self.assertEqual(self.idx['warnings'], [])
-        bp, = self.idx['styles']
+        bp, town = self.idx['styles']
         self.assertEqual(bp['slug'], 'fixture-tiny')
+        self.assertEqual((bp['kind'], bp['style']), ('style', None))
+        self.assertEqual((town['slug'], town['kind'], town['style']),
+                         ('fixture-town', 'city', 'fixture-tiny'))
+        self.assertEqual(town['hero'], 'fixture-town/street/fixture_town_iso.png')
+        self.assertTrue(os.path.isfile(os.path.join(self.o, town['hero'])))
         self.assertEqual(bp['title'], 'Fixture: tiny yard')
         self.assertEqual(bp['order'], 900)
         self.assertEqual(bp['readme'], 'scenes/fixture-tiny/README.md')
@@ -182,12 +187,13 @@ class TestFixtureRender(FixtureCase):
 
     def test_summary_printed(self):
         self.assertIn('fixture-tiny', self.log)
-        self.assertIn('2 scene(s)', self.log)
+        self.assertIn('3 scene(s)', self.log)
+        self.assertIn('fixture-town/street', self.log)
 
     def test_render_check_every_image_listed(self):
         check = self.idx['render_check']
         self.assertEqual(check['selection'], 'all')
-        self.assertEqual(check['scenes_run'], 2)
+        self.assertEqual(check['scenes_run'], 3)
         self.assertEqual(check['scenes_failed'], 0)
         self.assertEqual(check['unlisted'], [])
         self.assertEqual(check['scratch'], [])
@@ -465,7 +471,7 @@ class TestDeterminismAndIncremental(FixtureCase):
     def test_partial_render_keeps_other_groups(self):
         self.assertEqual(self.render('--all')[0], 0)
         self.assertEqual(self.render('--all', '--module', 'stone-hut')[0], 0)
-        bp, = self.index()['styles']
+        bp, _ = self.index()['styles']
         self.assertEqual([g['id'] for g in bp['renders']], ['yard'])
         self.assertEqual([g['id'] for g in bp['modules']], ['stone-hut', 'wood-hut'])
         self.assertTrue(os.path.isfile(os.path.join(
@@ -480,7 +486,7 @@ class TestDeterminismAndIncremental(FixtureCase):
         with open(p, 'w') as f:
             f.write(head)
         self.assertEqual(self.render('--all', '--module', 'yard')[0], 0)
-        bp, = self.index()['styles']
+        bp, _ = self.index()['styles']
         self.assertEqual([g['id'] for g in bp['modules']], ['stone-hut'])
         self.assertFalse(os.path.exists(os.path.join(self.out, 'fixture-tiny', 'wood-hut')))
 

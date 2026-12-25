@@ -1,4 +1,4 @@
-"""Generate the docs site's Styles pages from the manifests and the render index.
+"""Generate the docs site's Styles and Cities pages from the manifests and the render index.
 
     python -m blockrender.tools site --out DIR [--root DIR] [--renders DIR]
 
@@ -20,7 +20,8 @@ from dataclasses import dataclass, field
 
 from blockrender import style as B
 
-DOCS_DIR = 'styles'
+DOCS_DIR = 'styles'          # style pages (and the files they show) go under styles/
+CITIES_DIR = 'cities'        # city pages (and the files they show) go under cities/
 ROOT_ENV = 'BLOCKRENDER_SITE_ROOT'
 RENDERS_ENV = 'BLOCKRENDER_RENDERS'
 DEFAULT_RENDERS = 'site-renders'
@@ -207,6 +208,7 @@ class _Gen:
         self.repo_url = repo_url
         self.directory_urls = directory_urls
         self.pages = Pages()
+        self.base = DOCS_DIR       # the docs folder of the pages being written
         self.entries = {}          # slug -> index style entry
         for b in (index or {}).get('styles', []) or []:
             if isinstance(b, dict) and b.get('slug'):
@@ -231,7 +233,7 @@ class _Gen:
         src = os.path.join(self.renders, path)
         if not os.path.isfile(src):
             return False
-        self.pages.copies[f'{DOCS_DIR}/{path}'] = src
+        self.pages.copies[f'{self.base}/{path}'] = src
         return True
 
     def href(self, page_dir_rel):
@@ -358,14 +360,16 @@ class _Gen:
                 return ge['hero']
         return None
 
-    def index_page(self, bps):
+    def index_page(self, bps, cities=()):
+        self.base = DOCS_DIR
         out = ['# Styles', '',
                'A **style** is one look and palette, such as the greymantle stone '
                'castle. Each style page holds every **module** built in it (each '
                'building or structure, with its renders, variants and downloads) and '
                'any whole-style renders, such as a layout of several modules. Every '
                'page here is generated from the style\'s `style.toml` and redrawn on '
-               'every change.', '',
+               'every change. A **city** is one specific build made in a style, with '
+               'its own layouts; see [Cities](../cities/index.md).', '',
                f'[Add a style]({HOWTO}) · [Style manifest]'
                '(../tools/style-manifest.md) · [Render CLI](../tools/render-cli.md)', '']
         if not bps:
@@ -380,6 +384,9 @@ class _Gen:
                 chips = [f'{n} module' + ('' if n == 1 else 's')] if n or not b.renders \
                     else [f'{len(b.renders)} whole-style render'
                           + ('' if len(b.renders) == 1 else 's')]
+                nc = len([c for c in cities if c.style == b.slug])
+                if nc:
+                    chips.append(f'{nc} ' + ('city' if nc == 1 else 'cities'))
                 out += self.card(self.href(b.slug), self.style_hero(b, e), b.title,
                                  b.summary, chips)
             out += ['</div>', '']
@@ -389,17 +396,31 @@ class _Gen:
                         'the site again.', '']
         self.pages.files[f'{DOCS_DIR}/index.md'] = '\n'.join(out).rstrip() + '\n'
 
-    def overview_page(self, b):
+    def overview_page(self, b, by_slug=None, built=()):
+        """A style's page (`built`: the cities built in it) or a city's page (it links
+        to the style it is built in, from `by_slug`)."""
+        self.base = CITIES_DIR if b.is_city else DOCS_DIR
         d = b.slug
         e = self.entries.get(b.slug)
         out = [f'# {b.title}', '', b.summary, '']
+        if b.is_city:
+            st = (by_slug or {}).get(b.style)
+            name = st.title if st else b.style
+            out += [f'<p class="mr-built-in" markdown>A city built in the '
+                    f'[{name}](../../{DOCS_DIR}/{b.style}/index.md) style.</p>', '']
+        elif built:
+            links = ', '.join(f'[{c.title}](../../{CITIES_DIR}/{c.slug}/index.md)'
+                              for c in built)
+            out += [f'<p class="mr-built-in" markdown>Built in this style: {links}</p>', '']
         hero = self.style_hero(b, e)
         out += self.hero(hero, b.title, d)
         prose = read_prose(self.root, b.readme, self.repo_url)
         if prose:
             out += [prose, '']
         shown = []
-        if b.renders:
+        if b.renders and b.is_city:
+            out += ['## Layouts', '']
+        elif b.renders:
             out += ['## Whole-style renders' if len(b.renders) > 1
                     else '## Whole-style render', '']
         for g in b.renders:
@@ -410,7 +431,8 @@ class _Gen:
                 out += [g.summary, '']
             out += self.problems(ge, g.title)
             gal = self.gallery(ge.get('images') if ge else None, d, wide=True)
-            out += gal or self.not_rendered('whole-style render')
+            out += gal or self.not_rendered('city layout' if b.is_city
+                                            else 'whole-style render')
             shown.append(ge)
         if b.modules:
             out += ['## Modules', '', '<div class="mr-cards">']
@@ -428,11 +450,12 @@ class _Gen:
                 shown.append(ge)
             out += ['</div>', '']
         out += self.footer(shown)
-        self.pages.files[f'{DOCS_DIR}/{d}/index.md'] = '\n'.join(out).rstrip() + '\n'
+        self.pages.files[f'{self.base}/{d}/index.md'] = '\n'.join(out).rstrip() + '\n'
 
     def module_page(self, b, g):
         """Every module page has the same sections in the same order; a section with
         nothing to show keeps its heading and says so (docs/tools/module-page.md)."""
+        self.base = CITIES_DIR if b.is_city else DOCS_DIR
         d = f'{b.slug}/{g.id}'
         ge = self.group_entry(b.slug, g.id)
         out = [f'# {g.title}', '', g.summary, '']
@@ -486,7 +509,7 @@ class _Gen:
         out += [demote_headings(prose), ''] if prose else self.gap(
             'no design notes for this module.')
         out += self.footer([ge])
-        self.pages.files[f'{DOCS_DIR}/{d}/index.md'] = '\n'.join(out).rstrip() + '\n'
+        self.pages.files[f'{self.base}/{d}/index.md'] = '\n'.join(out).rstrip() + '\n'
 
     def variant_body(self, g, v, ve, page_dir):
         """A variant tab: summary, then the module page's image sections that the
@@ -514,29 +537,64 @@ class _Gen:
             body += self.viewer_block(vviewer, f'{g.title}, {v.title}')
         return body
 
-    def summary(self, bps):
-        lines = ['* [Styles](index.md)']
+    def cities_page(self, cities, by_slug):
+        """cities/index.md: a card per city, each naming the style it is built in."""
+        self.base = CITIES_DIR
+        out = ['# Cities', '',
+               'A **city** is one specific build made in a style, such as a walled '
+               'town built from one style\'s modules. A city page holds the city\'s own '
+               'layouts (its wards, site plans and proposals); the buildings it is made '
+               'of are the modules of its style, on the style\'s page. Every page here '
+               'is generated from the city\'s `style.toml` (`kind = "city"`).', '',
+               '[Styles](../styles/index.md) · [Style manifest]'
+               '(../tools/style-manifest.md)', '']
+        if not cities:
+            out += ['!!! note "No cities yet"', '',
+                    '    No manifest declares `kind = "city"`. '
+                    'See [Style manifest](../tools/style-manifest.md).', '']
+        else:
+            out += ['<div class="mr-cards">']
+            for c in cities:
+                st = by_slug.get(c.style)
+                n = len(c.renders) + len(c.modules)
+                chips = [f'built in {st.title if st else c.style}',
+                         f'{n} layout' + ('' if n == 1 else 's')]
+                out += self.card(self.href(c.slug), self.style_hero(c, self.entries.get(c.slug)),
+                                 c.title, c.summary, chips)
+            out += ['</div>', '']
+        self.pages.files[f'{CITIES_DIR}/index.md'] = '\n'.join(out).rstrip() + '\n'
+
+    def summary(self, bps, base=DOCS_DIR, title='Styles'):
+        lines = [f'* [{title}](index.md)']
         for b in bps:
-            # A section whose index page is the style page (navigation.indexes):
-            # Styles > <style> > its modules.
+            # A section whose index page is the style (or city) page
+            # (navigation.indexes): Styles > <style> > its modules.
             lines.append(f'* [{b.title}]({b.slug}/index.md)')
             for g in b.modules:
                 lines.append(f'    * [{g.title}]({b.slug}/{g.id}/index.md)')
-        self.pages.files[f'{DOCS_DIR}/SUMMARY.md'] = '\n'.join(lines) + '\n'
+        self.pages.files[f'{base}/SUMMARY.md'] = '\n'.join(lines) + '\n'
 
 
 def generate(root=None, renders=None, repo_url=None, directory_urls=True):
-    """Build every Styles page in memory. Returns a Pages. Raises
+    """Build every Styles and Cities page in memory. Returns a Pages. Raises
     style.ManifestError on any invalid manifest (S11)."""
     root, renders = resolve_inputs(root, renders)
-    bps = B.discover(root)
+    found = B.discover(root)
+    bps, cities = B.styles_only(found), B.cities(found)
+    by_slug = {b.slug: b for b in found}
     gen = _Gen(root, renders, load_index(renders), repo_url, directory_urls)
-    gen.index_page(bps)
+    gen.index_page(bps, cities)
     for b in bps:
-        gen.overview_page(b)
+        gen.overview_page(b, by_slug, B.cities(found, b.slug))
         for g in b.modules:
             gen.module_page(b, g)
     gen.summary(bps)
+    gen.cities_page(cities, by_slug)
+    for c in cities:
+        gen.overview_page(c, by_slug)
+        for g in c.modules:
+            gen.module_page(c, g)
+    gen.summary(cities, CITIES_DIR, 'Cities')
     return gen.pages
 
 
@@ -607,8 +665,8 @@ def redirect_files(site_url=None, directory_urls=True, redirects=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python -m blockrender.tools site',
-                                 description='Write the generated Styles pages into a '
-                                             'folder (what mkdocs build generates).')
+                                 description='Write the generated Styles and Cities pages '
+                                             'into a folder (what mkdocs build generates).')
     ap.add_argument('--out', required=True, help='folder to write into (acts as docs/)')
     ap.add_argument('--root', help=f'folder that holds scenes/ (default: ${ROOT_ENV} or '
                                    'the repo root)')

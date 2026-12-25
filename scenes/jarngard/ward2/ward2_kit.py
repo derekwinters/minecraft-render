@@ -23,7 +23,7 @@ import sys
 from collections import deque
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CASTLE = os.path.dirname(HERE)                          # scenes/greymantle
+CASTLE = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'greymantle')   # the style: kits, ward 1's data
 sys.path.insert(0, CASTLE)
 sys.path.insert(0, os.path.join(CASTLE, 'mini-gate'))
 sys.path.insert(0, os.path.dirname(os.path.dirname(CASTLE)))

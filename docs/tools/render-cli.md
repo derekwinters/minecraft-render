@@ -9,6 +9,7 @@ the CI workflows read only that layout, so this is the tool they wrap.
 python -m blockrender.tools render --all                       # every style
 python -m blockrender.tools render --style greymantle          # one style
 python -m blockrender.tools render --style greymantle --module logging-hut
+python -m blockrender.tools render --style jarngard            # one city
 python -m blockrender.tools render --all --jobs 4 --out site-renders --keep-going
 python -m blockrender.tools render --root tests/fixtures/styles --all --out /tmp/r
 ```
@@ -19,8 +20,8 @@ python -m blockrender.tools render --root tests/fixtures/styles --all --out /tmp
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--all` | | Render every style (`scenes/*/style.toml`). |
-| `--style SLUG` | | Render this style; repeat for several. |
+| `--all` | | Render every style and city (`scenes/*/style.toml`). |
+| `--style SLUG` | | Render this style or city; repeat for several. |
 | `--module ID` | all | Only these render or module ids (repeatable) in the selected styles. Variants come with their module. |
 | `--jobs N` | CPU count | Scenes run at the same time. `--jobs 1` runs them one after another. |
 | `--out DIR` | `<root>/site-renders` | Output folder (git-ignored by default). Relative to the current directory when given. |
@@ -117,6 +118,8 @@ summaries and order always come from the current manifests.
   "styles": [
     {
       "slug": "fixture-tiny",
+      "kind": "style",
+      "style": null,
       "title": "Fixture: tiny yard",
       "summary": "...",
       "order": 900,
@@ -125,10 +128,16 @@ summaries and order always come from the current manifests.
       "hero": "fixture-tiny/yard/fixture_yard_iso.png",
       "renders": [ GROUP, ... ],
       "modules": [ GROUP, ... ]
-    }
+    },
+    { "slug": "fixture-town", "kind": "city", "style": "fixture-tiny", ... }
   ]
 }
 ```
+
+Cities ([Style manifest](style-manifest.md#cities)) are rendered like styles
+and listed in the same `styles` array: `kind` is `"style"` or `"city"`, and
+`style` is a city's style slug (`null` for a style). `--style` takes a city
+slug too.
 
 A `GROUP` (render or module):
 

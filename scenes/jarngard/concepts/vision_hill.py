@@ -35,7 +35,7 @@ Uphill = back (+z): the gate faces downhill. The left column stays the
 push-out side (open). Everything else is a PROPOSAL; numbers ESTIMATE
 unless marked USER or SPEC.
 
-    python -m blockrender scenes/greymantle/vision_hill.py      (--check: no renders)
+    python -m blockrender scenes/jarngard/concepts/vision_hill.py      (--check: no renders)
 
 Writes out/hill_iso.png, out/hill_side.png, out/hill_rear.png,
 out/hill_grown_iso.png, out/hill_compare.png and out/hill_costs.md.
@@ -48,7 +48,8 @@ from collections import Counter
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+GREY = os.path.normpath(os.path.join(HERE, '..', '..', 'greymantle'))   # the greymantle style's kits
+sys.path.insert(0, GREY)
 
 import castle_site as S                       # noqa: E402
 import farm_kit as F                          # noqa: E402

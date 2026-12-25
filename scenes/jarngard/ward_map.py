@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Plain-text top-down map of a modular-castle ward, from its project file(s).
 
-    python scenes/greymantle/ward_map.py                  # base v10 ward + the default branches' buildings
-    python scenes/greymantle/ward_map.py a.json b.json    # just these files, later overlays earlier
-    python scenes/greymantle/ward_map.py --branches       # base file + default branches (explicit)
-    python scenes/greymantle/ward_map.py wards/v10_ward.json --branches origin/foo origin/bar
+    python scenes/jarngard/ward_map.py                  # base v10 ward + the default branches' buildings
+    python scenes/jarngard/ward_map.py a.json b.json    # just these files, later overlays earlier
+    python scenes/jarngard/ward_map.py --branches       # base file + default branches (explicit)
+    python scenes/jarngard/ward_map.py scenes/greymantle/wards/v10_ward.json --branches origin/foo origin/bar
 
 Stdlib only. Layers: buildings merge by id; a later building claiming a plot
 replaces whatever earlier building held that plot (armory replaces open_fcl).
@@ -37,7 +37,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-BASE = os.path.join(HERE, 'wards', 'v10_ward.json')
+GREY = os.path.join(os.path.dirname(HERE), 'greymantle')   # the greymantle style: kits and data
+BASE = os.path.join(GREY, 'wards', 'v10_ward.json')     # ward 1's file stays with the style's data
 REL = 'scenes/greymantle/wards/v10_ward.json'
 DEFAULT_BRANCHES = []      # the kitchen, stonemason, armory and enchant tower branches are merged into main and
                            # claimed in the base file; name branches with --branches to overlay new work
@@ -182,7 +183,7 @@ class Geo:
         """{id: design footprint box} of the gatehouse and ring towers, from the
         building forms via castlekit (best effort; {} if it cannot be imported)."""
         stem = os.path.splitext(os.path.basename(first_file))[0]
-        sys.path[:0] = [HERE, REPO]
+        sys.path[:0] = [GREY, REPO]
         try:
             from blockrender import World
             from castlekit.ward import Ward

@@ -13,12 +13,12 @@ plinths EXTENDED DOWN to the terrain, with buttresses.
 
 All numbers are ESTIMATE (proposal) unless marked USER.
 
-    python -m blockrender scenes/greymantle/concept1_hilltop_keep.py
+    python -m blockrender scenes/jarngard/concepts/concept1_hilltop_keep.py
 """
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'greymantle')))   # greymantle kits (castle_site)
 
 import castle_site as S  # noqa: E402
 
