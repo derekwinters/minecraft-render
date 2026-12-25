@@ -1,0 +1,193 @@
+"""Arch runs checks (arch_runs.py): Derek's arch.
+
+Derek's column runs, counting 1..17 across the opening: 8-10 slab, 6-7/11-12 block,
+4-5/13-14 slab, each run half a block lower, mirrored, the keystone above column 9;
+then upside-down stairs at 2, 3, 15, 16 (Derek: "2,3 and 15,16 should be a stair"),
+low half outward: 3 / 15 at 67/67.5, 2 / 16 at 66/66.5 (Derek: "Move 2 and 16 up one
+block", from 65/65.5), and the jamb stairs at 1 and 17 at 63/63.5, on the springing line.
+It stays inside the study arch's masonry box, keeps its crown and springing line, closes
+the 2.5-block drop from 2 to 1, and leaves the bridge builds' pinned digests unchanged.
+
+    python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_runs.py
+"""
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import arch_kit as K                                 # noqa: E402
+import arch_runs as R                                # noqa: E402
+import arch_smoothing as S                           # noqa: E402
+import test_arch_grid as T                           # noqa: E402
+from blockrender import World                        # noqa: E402
+
+# left half, columns 4..9 of 17 (Derek's): the soffit underside (left, right half)
+DEREK = [(67.5, 67.5), (67.5, 67.5), (68, 68), (68, 68), (68.5, 68.5), (68.5, 68.5)]
+# columns 1..3
+ENDS_LEFT = [(63, 63.5), (66, 66.5), (67, 67.5)]
+# all 17 columns, left to right: the soffit underside (left half, right half)
+ALL = [(63, 63.5), (66, 66.5), (67, 67.5), (67.5, 67.5), (67.5, 67.5), (68, 68), (68, 68),
+       (68.5, 68.5), (68.5, 68.5), (68.5, 68.5), (68, 68), (68, 68), (67.5, 67.5), (67.5, 67.5),
+       (67.5, 67), (66.5, 66), (63.5, 63)]
+DEREK_KINDS = {4: 'slab', 5: 'slab', 6: 'block', 7: 'block', 8: 'slab', 9: 'slab'}
+ENDS_KINDS = {1: 'stair', 2: 'stair', 3: 'stair'}
+
+
+def build():
+    w = World()
+    return w, R.runs_piece(w, 0)
+
+
+def kinds(info):
+    return [p[0] for p in info['pieces']]
+
+
+class Outline(unittest.TestCase):
+    def test_levels(self):
+        bots = [b for b, _ in R.soffits()]
+        self.assertEqual(bots, ALL)
+        left = ENDS_LEFT + DEREK
+        self.assertEqual(bots[:9], left)
+        self.assertEqual(bots, left + [b[::-1] for b in left[:8][::-1]])   # mirrored
+
+    def test_two_and_sixteen_up_one_block(self):
+        bots = [b for b, _ in R.soffits()]
+        self.assertEqual(bots[1], (66, 66.5))                    # column 2, was 65/65.5
+        self.assertEqual(bots[15], (66.5, 66))                   # column 16
+        self.assertEqual(bots[0], (63, 63.5))                    # column 1 unchanged
+        self.assertEqual(bots[16], (63.5, 63))                   # column 17 unchanged
+        self.assertEqual(min(bots[0]), R.SPRING)                 # on the springing line
+
+    def test_dereks_columns_unchanged(self):
+        bots = [b for b, _ in R.soffits()]
+        self.assertEqual(bots[3:14], DEREK + [x[::-1] for x in DEREK[:5][::-1]])
+
+    def test_column_table(self):
+        self.assertEqual(R.side_widths(), (2, 2, 2, 1, 1, 1))
+        self.assertEqual([c for c, _ in R.COLUMNS], [(8, 10), (6, 7), (4, 5)])
+        self.assertEqual([R.cols_text(k) for k in range(6)],
+                         ['8\u201310', '6\u20137 / 11\u201312', '4\u20135 / 13\u201314',
+                          '3 / 15', '2 / 16', '1 / 17'])
+
+    def test_run_lengths(self):
+        _, info = build()
+        spans = R.run_spans(info)
+        self.assertEqual([b - a + 1 for _, a, b in spans], [2, 2, 2, 1, 1, 1])  # centre + 8 = 9
+        runs = [k for _, k in info['cols']]
+        self.assertEqual(runs, [5, 4, 3, 2, 2, 1, 1, 0, 0, 0, 1, 1, 2, 2, 3, 4, 5])
+
+    def test_pieces(self):
+        _, info = build()
+        got = dict(enumerate(kinds(info), 1))
+        for c, piece in {**DEREK_KINDS, **ENDS_KINDS}.items():
+            self.assertEqual(got[c], piece, c)
+            self.assertEqual(got[R.mirror(c)], piece, c)
+        for (a, b), piece in R.COLUMNS:     # the table's pieces, both sides
+            for c in range(a, b + 1):
+                self.assertEqual(got[c], piece)
+        # the labels name the piece
+        for j, (_, text) in enumerate(R.ENDS):
+            self.assertTrue(text.startswith(('jamb ' if j == 2 else '') + got[3 - j]), text)
+
+    def test_dereks_runs_half_a_block(self):
+        _, info = build()
+        lv = {}
+        for (a, b), k in info['cols'][info['n'] // 2:]:
+            lv.setdefault(k, max(a, b))
+        self.assertEqual([lv[k] - lv[k + 1] for k in range(2)], [0.5] * 2)
+        self.assertEqual(lv[0], R.CROWN_SOFFIT)
+
+    def test_steeper_after_the_pattern(self):
+        """Columns 3 to 1 drop faster (by their mean underside) than Derek's half
+        block per run: column 3's inner half is level with column 4, 2 a block below 3,
+        then 2.5 blocks (mean) down to the jamb stair on the springing line."""
+        mean = [sum(b) / 2 for b, _ in R.soffits()][:4][::-1]          # columns 4, 3, 2, 1
+        drops = [mean[i] - mean[i + 1] for i in range(3)]
+        self.assertEqual(drops, [0.25, 1.0, 3.0])
+        self.assertTrue(all(d > R.HALF_STEP for d in drops[1:]), drops)
+        self.assertEqual(R.soffits()[2][0][1], R.soffits()[3][0][0])   # 3's inner half = 4
+
+    def test_drop_from_two_to_one_closed(self):
+        """2's outer half (66) is 2.5 blocks above 1's inner half (63.5): column 1 is
+        solid from its stair up, its face the diorite ring up the riser, so nothing
+        between them is open."""
+        w, info = build()
+        top = info['top']
+        p = K.PALETTE
+        self.assertEqual(R.soffits()[1][0][0] - R.soffits()[0][0][1], 2.5)
+        for x, nb in ((0, 1), (info['n'] - 1, info['n'] - 2)):
+            for z in range(S.DEPTH):
+                for y in range(top[x] - 1, info['yhi'] + 1):
+                    self.assertIsNotNone(w.get(x, y, z), (x, y, z))
+                for y in range(top[x], top[nb]):
+                    if z in (0, S.DEPTH - 1):
+                        self.assertEqual(w.get(x, y, z).name, p['accent_a'], (x, y, z))
+
+    def test_jambs_keystone_and_faces(self):
+        p = K.PALETTE
+        w, info = build()
+        n, top = info['n'], info['top']
+        self.assertEqual(top[n // 2], S.CROWN_TOP + 1)                    # keystone row y=69
+        for z in (0, S.DEPTH - 1):
+            self.assertEqual(w.get(n // 2, top[n // 2], z).name, p['feature'])
+            for x, facing in ((0, '-x'), (n - 1, '+x')):
+                b = w.get(x, top[x] - 1, z)
+                self.assertEqual((b.name, b.props.get('facing'), b.props.get('half')),
+                                 (S.SPRINGER, facing, 'top'))
+            for x in (-1, n):                                             # the jamb ring
+                for y in range(info['spring'], top[0] + 1):
+                    self.assertEqual(w.get(x, y, z).name, p['accent_a'], (x, y))
+            for x, facing in ((1, '-x'), (2, '-x'), (n - 2, '+x'), (n - 3, '+x')):
+                b = w.get(x, top[x] - 1, z)                               # 2, 3, 15, 16: diorite
+                self.assertEqual((b.name, b.props.get('facing'), b.props.get('half')),
+                                 (S.FACE_STAIRS, facing, 'top'), x)
+                self.assertEqual(w.get(x, top[x], z).name, p['accent_a'])  # the ring above
+        for z in range(1, S.DEPTH - 1):
+            self.assertEqual(w.get(0, top[0] - 1, z).name, S.SOFFIT_STAIRS)
+            for x, facing in ((1, '-x'), (2, '-x'), (n - 2, '+x'), (n - 3, '+x')):
+                b = w.get(x, top[x] - 1, z)                               # stone-brick stairs
+                self.assertEqual((b.name, b.props.get('facing'), b.props.get('half')),
+                                 (S.SOFFIT_STAIRS, facing, 'top'), x)
+        # the soffit is the same through the depth, cell for cell
+        for x in range(n):
+            for y in range(info['ylo'], info['yhi'] + 1):
+                solid = [w.get(x, y, z) is not None for z in range(S.DEPTH)]
+                self.assertEqual(len(set(solid)), 1, (x, y))
+
+
+class InsideTheStudyBox(unittest.TestCase):
+    def test_box(self):
+        ref = World()
+        ri = S.arch_piece(ref, 0, R.WIDTH, 'slabs')
+        box = {(x, y, z) for x in range(ri['xa'], ri['xb'] + 1) for y in range(ri['ylo'], ri['yhi'] + 1)
+               for z in range(S.DEPTH)}
+        self.assertEqual(set(ref.blocks) - box, set())
+        w, info = build()
+        self.assertEqual(set(w.blocks) - box, set())
+        self.assertEqual(info['spring'], ri['spring'])
+        self.assertEqual((info['xa'], info['xb'], info['ylo'], info['yhi']),
+                         (ri['xa'], ri['xb'], ri['ylo'], ri['yhi']))
+        # nothing open outside the opening's columns
+        for (x, y, z) in box:
+            if x not in info['top']:
+                self.assertIsNotNone(w.get(x, y, z), (x, y, z))
+
+
+class BridgeUnchanged(unittest.TestCase):
+    def test_pinned_digests_after_the_runs(self):
+        R.sheet()
+        R.sheet(stacked=True)
+        for key in list(T.APPROVED)[::7]:
+            arch, span, parapet, stepped, dry = key
+            openings = K.short(arch) if span == 'short' else K.long(arch)
+            w, _ = K.build(openings, arch=arch, parapet=parapet, stepped=stepped, dry=dry)
+            self.assertEqual(T.digest(w), T.APPROVED[key], key)
+        for (span, stepped, west), want in T.WALL_BODY_7.items():
+            w, _ = K.build(T.WALL_SPANS[span], stepped=stepped, grid=True, west_x=west, body='wall')
+            self.assertEqual(T.digest(w), want)
+
+
+if __name__ == '__main__':
+    unittest.main()

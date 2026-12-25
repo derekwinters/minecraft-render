@@ -589,7 +589,8 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
            scale=None, min_long_side=1800, ruler=False, grid=False, clip=None,
            ruler_vfmt=None, ruler_vtitle=None, ruler_hfmt=None, ruler_htitle=None,
            ruler_hmap=None, ruler_vmap=None, ruler_every=1, ruler_major=5, ruler_size=None,
-           compass=None, guides=(), style: Style | None = None, light_world=None):
+           compass=None, guides=(), style: Style | None = None, light_world=None,
+           overlay=None):
     """Render `world` with `camera` to the PNG at `path`.
 
     labels: list of Label / L(text, (x, y, z)) anchored to world points.
@@ -608,6 +609,10 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             top right corner (directions seen end-on are left out).
     guides: [((x, y, z), (x, y, z)[, (r, g, b)]), ...] dashed lines between
             world points drawn over the picture (e.g. chunk or plot boundaries).
+    overlay: optional callable(canvas, to_canvas), called after the picture,
+            rulers, guides and compass are drawn and before the labels;
+            to_canvas((x, y, z)) maps a world point to canvas pixels, so a
+            scene can draw its own marks at world points (e.g. text on a plan).
     """
     style = style or Style()
     if clip:
@@ -697,6 +702,8 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     if compass:
         _draw_compass(canvas, camera, compass, (W - m - rose / 2, m + rose / 2), rose / 2, fl)
 
+    if overlay:
+        overlay(canvas, lambda p: tuple(a + b for a, b in zip(to_screen(p), (gx, gy))))
     d = ImageDraw.Draw(canvas)
     if title:
         d.text((m, m), title, font=ft, fill=INK)

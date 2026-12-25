@@ -547,7 +547,9 @@ def generate(root=None, renders=None, repo_url=None, directory_urls=True):
 # was a "blueprint" (pages under blueprints/); it is a style now (styles/), and
 # the standalone greymantle and dwarven blueprints became modules of those two
 # styles (a blueprint's own modules, such as a bridge's short and long span,
-# all land on the one module page that holds them now). docs/hooks.py writes a
+# all land on the one module page that holds them now). A removed module's page
+# lands on the module that replaced it: the ward stone bridge (and its old
+# ward-bridge blueprint pages) on the stone arch bridge. docs/hooks.py writes a
 # stub page at each old address after the build (S12).
 REDIRECTS = {
     'blueprints': 'styles',
@@ -562,11 +564,12 @@ REDIRECTS = {
     'blueprints/ward-keep': 'styles/greymantle/ward-keep',
     'blueprints/ward-keep/keep-tower': 'styles/greymantle/ward-keep',
     **{f'blueprints/{old}{span}': f'styles/{new}' for old, new in (
-        ('ward-bridge', 'greymantle/ward-stone-bridge'),
+        ('ward-bridge', 'greymantle/stone-arch-bridge'),
         ('stone-arch-bridge', 'greymantle/stone-arch-bridge'),
         ('timber-bridge', 'greymantle/timber-bridge'),
         ('dwarven-bridge', 'dwarven/dwarven-bridge'))
        for span in ('', '/short-span', '/long-span')},
+    'styles/greymantle/ward-stone-bridge': 'styles/greymantle/stone-arch-bridge',
     'tools/adding-a-blueprint': 'tools/adding-a-style',
     'tools/blueprint-manifest': 'tools/style-manifest',
 }

@@ -15,7 +15,12 @@ amethyst ring corners and floor inlay, hanging lanterns. Levels 1-3 are
 furnished as an entrance and worker's room, a potion room and a scriptorium
 (lower_rooms: one room spec per storey under the enchanting room, so the
 short variant's 3 storeys use 'level1' and 'workroom', the two merged).
-One ladder column against the back wall runs through every 2-thick floor.
+One ladder column against the back wall runs through every 2-thick floor,
+or, with the `stair` measurement, a landing stair (parts.landing_stair: a
+switchback, or a wall-hugging winding stair round the octagon) in its place,
+cut through the floors with guard rails, checked by the scene
+(enchant_tower_stairs.py, interiors.check_stair). `enchant_lectern` moves the
+enchanting room's lectern off the stair's opening.
 Roof: amethyst post caps, an accent-A corbel cornice, slate eaves, the
 stepped octagonal spire with four purple lucarnes, a bell chamber hollowed
 into its lowest stages (spruce beam, bell) and an amethyst finial.
@@ -62,6 +67,8 @@ def build(c, m, p):
     ladder, access = (lx, lz), (lx, lz - 1)
     S = m['spire']
     rooms = m['rooms']
+    stair = m.get('stair') or {'kind': 'ladder'}
+    has_ladder = stair['kind'] == 'ladder'
 
     # ---- shell, 2-thick floors, ceiling, amethyst inlay, ladder
     for x, z in o.edge:
@@ -75,8 +82,9 @@ def build(c, m, p):
     for dx in (-1, 0, 1):
         for dz in (-1, 0, 1):
             c.put(XM + dx, EY - 1, ZM + dz, 'amethyst' if (dx, dz) != (0, 0) else 'accent_a')
-    for y in range(g, EY + 1):
-        c.put(lx, y, lz, 'ladder', wall='+z')
+    if has_ladder:
+        for y in range(g, EY + 1):
+            c.put(lx, y, lz, 'ladder', wall='+z')
 
     # ---- facade: base course, window sills, windows, door, level 4, string courses, quoins
     for x, z in o.edge:
@@ -137,7 +145,7 @@ def build(c, m, p):
     for sx in (-2, 2):
         c.put_block(XM + sx, EY + 1, ZM, 'candle')
     c.put_block(XM, EY + 1, ZM + 2, 'candle')
-    c.put_block(XM, EY, ZM + 4, 'lectern')
+    c.put_block(*_at(m.get('enchant_lectern') or (XM, ZM + 4), EY), 'lectern')
     c.put_block(X0 + 2, EY, ZM + 4, 'chest', facing='+x')
     c.put_block(X0 + 2, EY, ZM - 3, 'chest', facing='+x')
     for x, z in ((XM - 3, ZM - 3), (XM + 3, ZM - 3), (XM - 3, ZM + 3), (XM + 3, ZM + 3),
@@ -146,6 +154,11 @@ def build(c, m, p):
 
     # ---- the lower rooms (one per storey under the enchanting room)
     _rooms(c, rooms, walk[:ENCH], p, m.get('lower_rooms', ROOMS_DEFAULT))
+
+    # ---- the stair in place of the ladder (after the rooms: it cuts their floors)
+    stair_info = None
+    if not has_ladder:
+        stair_info = _stair(c, stair, o, walk[:ENCH + 1], p)
 
     # ---- roof: caps, corbel cornice, eaves, spire, lucarnes, finial, bell chamber
     for cell in o.posts:
@@ -186,22 +199,29 @@ def build(c, m, p):
     c.put_block(*bell, 'bell')
 
     # ---- checks (enchant_tower_j11.check)
-    for yy in range(g, EY + 1):
-        b = c.get(lx, yy, lz)
-        assert b is not None and b.name == c.R('ladder'), f'ladder broken at y {yy}'
-    for k in range(ENCH + 1):
-        for dy in (0, 1):
-            assert c.get(access[0], walk[k] + dy, access[1]) is None, \
-                f'ladder access blocked on level {k + 1}'
+    if has_ladder:
+        for yy in range(g, EY + 1):
+            b = c.get(lx, yy, lz)
+            assert b is not None and b.name == c.R('ladder'), f'ladder broken at y {yy}'
+        for k in range(ENCH + 1):
+            for dy in (0, 1):
+                assert c.get(access[0], walk[k] + dy, access[1]) is None, \
+                    f'ladder access blocked on level {k + 1}'
+        assert max(abs(lx - XM), abs(lz - ZM)) > m['shelf_ring'], 'ladder inside the shelf ring'
+    else:
+        ring = m['shelf_ring']
+        near = [cell for cell, _, _ in stair_info['path']
+                if max(abs(cell[0] - XM), abs(cell[1] - ZM)) <= ring]
+        assert not near, f'stair cells inside the enchanting ring: {near}'
     for dy in (0, 1):
         assert c.get(XM, g + dy, Z0 + 1) is None, 'door cell blocked'
-    assert max(abs(lx - XM), abs(lz - ZM)) > m['shelf_ring'], 'ladder inside the shelf ring'
     shelves = P.check_enchanting(c, table, m['shelf_ring'], EY, m['shelves'])
 
     cx = X0 + 1.5
     return dict(
         footprint=footprint(m, p), top=TOP, ridge=spire_top, g=g, levels=walk, table=(XM, EY, ZM),
-        door=(XM + 0.5, g + 1, Z0), shelves=shelves, ladder=ladder, spire_base=spire_base,
+        door=(XM + 0.5, g + 1, Z0), shelves=shelves, ladder=ladder if has_ladder else None,
+        stair=stair_info, spire_base=spire_base,
         spire_top=spire_top, bell=bell, ceil=CEIL, octagon=(X0, X1, Z0, Z1),
         at=(XM + 0.5, TOP + 2, Z0 + 2),
         accents=[('Amethyst finial', (XM + 0.5, spire_top - 0.5, ZM + 0.5), 'right'),
@@ -214,6 +234,28 @@ def build(c, m, p):
                   'left'),
                  ('Door: {A} jambs, chiseled head, lantern posts', (XM + 0.5, g + 1, Z0 - 1),
                   'left')])
+
+
+def _stair(c, st, o, floors, p):
+    """A landing stair from the ground floor to the enchanting room
+    (parts.landing_stair) on the loop st['cycle'] (plot (x, z) cells) from
+    index st['start'], every floor of `floors` (walking levels) a landing.
+    A 2 x 5 loop is a switchback (one lap per storey); the wall lane round the
+    octagon's flat faces and chamfers is a winding stair (one lap per two
+    storeys: 3 treads per face, a flat landing across each chamfer).
+    st['rail_skip']: ground-floor cells kept free of guard rails (the door's way
+    in); on the upper floors they get their rail as usual.
+    Returns {path, floors, interior, solid, kind} in the plot frame."""
+    interior = sorted(o.inner)
+    solid = {tuple(q) for q in st.get('rail_skip', ())}
+    path = P.landing_stair(c, st['cycle'], st['start'], floors, interior, solid=solid,
+                           storey=p.storey)
+    for k in range(1, len(floors)):                    # rail_skip is for the ground floor only
+        for x, z in P.stair_rail_cells(c, path, k, floors[k], sorted(solid), p.storey):
+            if c.get(x, floors[k], z) is None:
+                c.put(x, floors[k], z, 'timber_fence')
+    return dict(path=path, floors=list(floors), interior=set(interior), solid=solid,
+                kind=st['kind'])
 
 
 ROOMS_DEFAULT = ('level1', 'level2', 'level3')   # entrance, potion room, scriptorium
@@ -250,7 +292,7 @@ def _entrance(c, l1, g0):
     d = l1['desk']
     c.put(*_at(d, g0), 'timber_slab_dark', half='top')
     c.put_block(d[0], g0 + 1, d[1], 'candle')
-    c.put(*_at(l1['chair'], g0), 'bench', facing='-x')
+    c.put(*_at(l1['chair'], g0), 'bench', facing=l1.get('chair_facing', '-x'))
     for b in l1['barrels']:
         c.put_block(*_at(b, g0), 'barrel')
 

@@ -94,6 +94,7 @@ block('deepslate_tile_slab', T.deepslate_tiles, shape='slab')
 block('polished_deepslate_slab', T.polished_deepslate, shape='slab')
 block('deepslate_brick_wall', T.deepslate_bricks, shape='wall')
 block('cobbled_deepslate_wall', T.cobbled_deepslate, shape='wall')
+block('deepslate_tile_wall', T.deepslate_tiles, shape='wall')
 
 # --------------------------------------------------------------- tuff
 block('tuff_bricks', T.tuff_bricks)
@@ -157,6 +158,7 @@ block('magma_block', T.magma_block, emissive=0.35, glow=LAVA)
 # --------------------------------------------------------------- extra stair variants
 block('polished_blackstone_brick_stairs', T.polished_blackstone_bricks, shape='stairs')
 block('polished_blackstone_stairs', T.polished_blackstone, shape='stairs')
+block('polished_blackstone_brick_wall', T.polished_blackstone_bricks, shape='wall')
 block('polished_tuff_stairs', T.polished_tuff, shape='stairs')
 block('cobbled_deepslate_stairs', T.cobbled_deepslate, shape='stairs')
 block('blackstone_stairs', T.blackstone, shape='stairs')
@@ -251,6 +253,7 @@ block('polished_andesite', T.polished_andesite)
 block('calcite', T.calcite)
 block('polished_andesite_stairs', T.polished_andesite, shape='stairs')
 block('polished_andesite_slab', T.polished_andesite, shape='slab')
+block('andesite_wall', T.andesite, shape='wall')
 STAIRS_FOR.update({'polished_andesite': 'polished_andesite_stairs'})
 CRACKED_FOR.update({'stone_bricks': 'cracked_stone_bricks'})
 
@@ -523,6 +526,21 @@ block('pale_oak_log', {'side': T.pale_oak_log_side, 'top': T.pale_oak_log_top})
 block('stripped_pale_oak_log', {'side': T.stripped_pale_oak_log_side,
                                 'top': T.stripped_pale_oak_log_top})
 STAIRS_FOR.update({'pale_oak_planks': 'pale_oak_stairs'})
+
+# --------------------------------------------------------------- more forestry (acacia, mangrove, pale oak, poplar)
+block('acacia_leaves', T.acacia_leaves)
+block('acacia_sapling', T.acacia_sapling, shape='cross', opaque=False, outline=False)
+block('mangrove_log', {'side': T.mangrove_log_side, 'top': T.mangrove_log_top})
+block('mangrove_leaves', T.mangrove_leaves)
+block('mangrove_roots', T.mangrove_roots)
+block('mangrove_propagule', T.mangrove_propagule, shape='cross', opaque=False, outline=False)
+block('pale_oak_leaves', T.pale_oak_leaves)
+block('pale_oak_sapling', T.pale_oak_sapling, shape='cross', opaque=False, outline=False)
+block('pale_moss_block', T.pale_moss_block)
+block('poplar_log', {'side': T.poplar_log_side, 'top': T.poplar_log_top})   # Minecraft 26.3 (proposal)
+for _c in ('red', 'orange', 'yellow'):
+    block(f'poplar_leaves_{_c}', getattr(T, f'poplar_leaves_{_c}'))
+block('poplar_sapling', T.poplar_sapling, shape='cross', opaque=False, outline=False)
 
 # --------------------------------------------------------------- nether materials
 block('netherrack', T.netherrack)

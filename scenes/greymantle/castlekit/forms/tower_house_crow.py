@@ -13,8 +13,35 @@ steep crow-stepped roof along `axis` with garret windows in the gables that
 do not carry the chimney; the chimney stack over the breast in the +x wall
 (with the style's chimney fire, a lit campfire in its flue: parts.chimney_fire).
 
+Optional `stair` measurement (null: none): a stair from the ground floor
+through every slab to the garret, in interior cells (ix, iz from the
+front-left inside corner). {cycle, start}: a landing (switchback) stair,
+parts.landing_stair: one lap of the closed loop `cycle` per storey, treads
+only on straight runs, every change of direction on a flat landing.
+{cycle, newel, start, landings}: a newel stair winding round a post,
+parts.newel_stair (the interiors.py stair). It only cuts the slab opening
+and places the treads, landing blocks, post and guard rails (roles
+stair_tread, stair_newel, rail, timber_fence); walls, windows, floors and
+roof are untouched. The result's `stair` gives the path in the ward frame
+for interiors.check_stair.
+
+Optional `ground_floor` measurement (false: none, the ground storey walks
+on whatever is under the tower, in the ward the plot's pad): true gives the
+ground storey a 2-thick floor of its own over the whole interior, its top at
+the walking level (rows g - 2 in role ground_floor_base and g - 1 in role
+ground_floor, INTERIORS.md "Floors": stone under smooth stone). Nothing
+else moves: the door, the stair's foot and the walking level stay.
+
+Optional `fit_out` measurement (null: none): the name of a furniture table
+in castlekit.fitouts (e.g. 'tall_switchback', the tall tower house's rooms
+round its switchback), placed by parts.fit_out after the stair: furniture
+only (roles such as cask, chest, bed, rug, hearth_fire), never walls,
+windows, door, floors, stair or rails. The result's `fit_out` gives every
+piece in the ward frame for fitouts.check_fit_out and the renders' labels.
+
 Frame: the plot's own (x, z from the plot's -x / -z corner), y 0 = the
 walking level; the tower's corner sits at `offset`."""
+from .. import fitouts as FO
 from .. import parts as P
 
 KIND = 'tower_house'
@@ -41,6 +68,9 @@ def build(c, m, p):
     P.shell(c, x0, x1, z0, z1, g, top, 'wall')
     for k in range(1, n + 1):                              # 2-thick floor slabs
         P.floor_slabs(c, x0, x1, z0, z1, p.slab_rows(k), 'floor')
+    if m.get('ground_floor'):                              # the ground storey's own floor
+        P.floor_slabs(c, x0, x1, z0, z1, [g - 2], 'ground_floor_base')
+        P.floor_slabs(c, x0, x1, z0, z1, [g - 1], 'ground_floor')
     P.band(c, x0, x1, z0, z1, g, 'base')
     for i, x in enumerate((x0, x1)):                       # quoins, long / short
         for j, z in enumerate((z0, z1)):
@@ -97,7 +127,14 @@ def build(c, m, p):
     cx = x1 - 1
     fire = P.chimney_stack(c, [(cx, cz) for cz in chim_z], top + 1, ridge + 1,
                            P.chimney_opts(p, m))
+    stair = None
+    if m.get('stair'):
+        stair = _stair(c, m['stair'], x0, x1, z0, z1, g, top, n, p, m['turrets'])
+    fit = None
+    if m.get('fit_out'):
+        fit = _fit_out(c, m['fit_out'], x0, z0, g, n, p)
     return dict(
+        stair=stair, fit_out=fit,
         footprint=footprint(m, p), at=(x0 + W / 2, top - 4, z0), top=top, ridge=ridge,
         box=(x0, x1, z0, z1), g=g, door=door_pt, chimney=(cx, chim_z[0], chim_z[-1]),
         side_z=side_z, fires=[fire] if fire else [],
@@ -108,3 +145,69 @@ def build(c, m, p):
                  ('Chimney stack, +x wall', (cx + 0.5, ridge + 1.5, chim_z[0]), 'right'),
                  ('Crow-stepped slate roof', (x0 + W / 2, ridge - 3, z0 + D / 2), 'left'),
                  ('Stone body + cobble base', (x1 - 1.5, g + 3.5, z0), 'right')])
+
+
+def _stair(c, st, x0, x1, z0, z1, g, top, n, p, turrets):
+    """The stair (parts.landing_stair, or parts.newel_stair when the spec
+    names a newel) in the shell; returns it in the ward frame: path
+    [((x, z), walking y, kind)], floors (walking y, ground first, the garret
+    last), the interior cells, the newel cell (None without one), and
+    `solid`: the cells that run solid through a slab (a newel, and the
+    turrets' inner corner columns, which stand on the garret slab's rows)."""
+    def cell(q):
+        return (x0 + 1 + q[0], z0 + 1 + q[1])
+    floors = [g + p.floor_level(k) for k in range(n + 1)]
+    interior = [(x, z) for x in range(x0 + 1, x1) for z in range(z0 + 1, z1)]
+    cycle = [cell(q) for q in st['cycle']]
+    if st.get('newel'):
+        newel = cell(st['newel'])
+        path = P.newel_stair(c, cycle, newel, st['start'], st['landings'], floors, (g, top),
+                             interior, storey=p.storey)
+    else:
+        newel = None
+        path = P.landing_stair(c, cycle, st['start'], floors, interior, storey=p.storey)
+
+    def ward(q):
+        X, _, Z = c.pos(q[0], 0, q[1])
+        return (X, Z)
+    oy = c.pos(0, 0, 0)[1]
+    inner = {'fl': (x0 + 1, z0 + 1), 'fr': (x1 - 1, z0 + 1),
+             'bl': (x0 + 1, z1 - 1), 'br': (x1 - 1, z1 - 1)}
+    return dict(path=[(ward(q), s + oy, kind) for q, s, kind in path],
+                floors=[F + oy for F in floors], interior={ward(q) for q in interior},
+                newel=ward(newel) if newel else None,
+                solid=({ward(newel)} if newel else set()) | {ward(inner[t]) for t in turrets})
+
+
+def _fit_out(c, name, x0, z0, g, n, p):
+    """The fit-out table `name` (castlekit.fitouts) in the shell; returns it in
+    the ward frame: pieces [{name, floor, role, cells (x, z), ys, access,
+    label, at (label point), work, src}], free {floor: [(x, z)]} (cells kept
+    clear) and blocks (every placed position)."""
+    pieces, free = FO.table(name)
+    floors = [g + p.floor_level(k) for k in range(n + 1)]
+
+    def cell(q):
+        return (x0 + 1 + q[0], z0 + 1 + q[1])
+
+    def ward(xz):
+        X, _, Z = c.pos(xz[0], 0, xz[1])
+        return (X, Z)
+    oy = c.pos(0, 0, 0)[1]
+    out, blocks = [], set()
+    for pc, placed in P.fit_out(c, pieces, cell, floors):
+        cells = sorted({ward((x, z)) for x, _, z in placed})
+        ys = sorted({y + oy for _, y, _ in placed})
+        blocks |= {c.pos(*q) for q in placed}
+        xz = sorted({(x, z) for x, _, z in placed})
+        span = ((max(x for x, _ in xz) - min(x for x, _ in xz) + 1) *
+                (max(z for _, z in xz) - min(z for _, z in xz) + 1))
+        if span != len(xz):                 # cells apart (two night stands): label the first
+            xz = [cell(pc.cells[0])]
+        lx = sum(c.point(x + .5, 0, z + .5)[0] for x, z in xz) / len(xz)
+        lz = sum(c.point(x + .5, 0, z + .5)[2] for x, z in xz) / len(xz)
+        out.append(dict(name=pc.name, floor=pc.floor, role=pc.role, cells=cells, ys=ys,
+                        access=[ward(cell(a)) for a in pc.access], label=pc.label,
+                        at=(lx, max(ys) + .5, lz), work=pc.work, src=pc.src))
+    return dict(name=name, pieces=out, blocks=blocks,
+                free={k: [ward(cell(q)) for q in v] for k, v in free.items()})

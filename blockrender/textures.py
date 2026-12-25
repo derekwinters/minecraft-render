@@ -3538,3 +3538,106 @@ def flowering_azalea_side():
 
 def flowering_azalea_top():
     return _azalea_flowers(azalea_top(), 'flowering_azalea_top')
+
+
+# ---------------------------------------------------------------- more forestry: acacia, mangrove, pale oak, poplar
+def acacia_leaves():
+    """Acacia leaves: dry olive green."""
+    return _leaves((92, 118, 40), [(74, 98, 30), (112, 138, 52), (62, 84, 26)], 'acacia_leaves')
+
+
+def acacia_sapling():
+    return _sapling((104, 94, 86), (110, 136, 48), (80, 104, 34), 'acacia_sapling', 'fan')
+
+
+def mangrove_log_side():
+    """Mangrove bark: dark red-brown with darker furrows."""
+    return _log_side((96, 46, 38), (64, 30, 26), 'mangrove_log')
+
+
+def mangrove_log_top():
+    return _log_top((90, 44, 36), (124, 58, 48), (100, 46, 38), 'mangrove_log_top')
+
+
+def mangrove_leaves():
+    """Mangrove leaves: deep saturated green."""
+    return _leaves((50, 112, 38), [(38, 92, 28), (70, 136, 52), (30, 76, 22)], 'mangrove_leaves')
+
+
+def mangrove_roots():
+    """Mangrove roots: a tangle of thin brown roots over dark gaps."""
+    rng = rng_for('mangrove_roots')
+    t = solid((44, 32, 26))
+    yy, xx = np.mgrid[0:N, 0:N]
+    for k in range(6):
+        a = rng.uniform(-0.9, 0.9)
+        c0 = rng.uniform(0, N)
+        m = np.abs((xx - c0) - a * (yy - 7.5)) <= 0.8
+        t[m, :3] = (96, 70, 46) if k % 2 else (82, 58, 38)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def mangrove_propagule():
+    """Mangrove propagule: a hanging green seed pod sprite with a small leaf top."""
+    rng = rng_for('mangrove_propagule')
+    t = _sprite()
+    yy, xx = np.mgrid[0:N, 0:N]
+    pod = (np.abs(xx - 7.5) <= 1.2) & (yy >= 6) & (yy <= 15)
+    t[pod, :3] = (96, 140, 56); t[pod, 3] = 255
+    top = (yy - 4) ** 2 / 4 + (xx - 7.5) ** 2 / 16 <= 1
+    t[top, :3] = (60, 120, 40); t[top, 3] = 255
+    noise(t, rng, 6)
+    return done(t)
+
+
+def pale_oak_leaves():
+    """Pale oak leaves: washed-out grey green."""
+    return _leaves((150, 158, 140), [(128, 136, 120), (172, 178, 162), (112, 120, 106)],
+                   'pale_oak_leaves')
+
+
+def pale_oak_sapling():
+    return _sapling((92, 82, 76), (160, 166, 150), (124, 132, 116), 'pale_oak_sapling')
+
+
+def pale_moss_block():
+    """Pale moss: soft grey-green carpet of small tufts."""
+    rng = rng_for('pale_moss_block')
+    t = blobs((150, 156, 136), [(132, 140, 120), (170, 174, 156), (122, 128, 110)], rng,
+              count=24, rmin=0.6, rmax=1.6)
+    noise(t, rng, 6)
+    return done(t)
+
+
+def poplar_log_side():
+    """Poplar bark (proposal, Minecraft 26.3): warm grey like pale oak, with dark eye
+    marks across the grain."""
+    t = _log_side((128, 118, 108), (96, 88, 80), 'poplar_log').astype(np.float32)
+    rng = rng_for('poplar_log_eyes')
+    for _ in range(3):
+        r, c = rng.integers(1, N - 1), rng.integers(0, N - 3)
+        t[r, c:c + 3, :3] = (62, 56, 52)
+    return done(t)
+
+
+def poplar_log_top():
+    return _log_top((124, 114, 104), (214, 204, 190), (186, 174, 160), 'poplar_log_top')
+
+
+def poplar_leaves_red():
+    return _leaves((176, 52, 36), [(146, 38, 28), (204, 76, 50), (122, 30, 24)], 'poplar_leaves_red')
+
+
+def poplar_leaves_orange():
+    return _leaves((212, 116, 38), [(184, 92, 28), (232, 144, 58), (160, 76, 24)],
+                   'poplar_leaves_orange')
+
+
+def poplar_leaves_yellow():
+    return _leaves((222, 188, 56), [(196, 160, 40), (240, 210, 88), (170, 136, 34)],
+                   'poplar_leaves_yellow')
+
+
+def poplar_sapling():
+    return _sapling((128, 118, 108), (214, 150, 48), (186, 96, 36), 'poplar_sapling', 'cone')

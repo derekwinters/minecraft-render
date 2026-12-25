@@ -61,9 +61,30 @@
     "vault_floor_line": "polished_diorite",
     "vault_slab": "stone_bricks",
     "vault_stairs": "polished_diorite_stairs",
-    "vault_button": "stone_button"
+    "vault_button": "stone_button",
+    "stair_newel": "polished_andesite",
+    "stair_tread": "polished_andesite_stairs",
+    "ground_floor": "smooth_stone",
+    "ground_floor_base": "stone",
+    "cask": "barrel",
+    "chest": "chest",
+    "bed": "red_bed",
+    "bunk": "blue_bed",
+    "rug": "red_carpet",
+    "table_top": "spruce_slab",
+    "seat": "dark_oak_stairs",
+    "desk": "dark_oak_slab",
+    "wardrobe": "spruce_planks",
+    "wardrobe_door": "spruce_trapdoor",
+    "lectern": "lectern",
+    "crafting_table": "crafting_table",
+    "ender_chest": "ender_chest",
+    "shulker_box": "purple_shulker_box",
+    "item_frame": "item_frame",
+    "candle": "candle",
+    "hearth_fire": "campfire"
   },
-  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door",
+  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door; stair_newel / stair_tread: the tower house stair's post (a newel stair) or flat landing blocks (a landing stair) and its treads, polished andesite so the stair reads apart from the stone-brick walls in plans (interiors.py MAT, ESTIMATE); ground_floor / ground_floor_base: the walking finish and the lower layer of a building's own ground floor (the tower house's ground_floor measurement), smooth stone over stone (INTERIORS.md Floors, ESTIMATE); cask .. hearth_fire: furniture of a fit-out (castlekit.fitouts, the tower house's fit_out measurement): barrels, chests, the lord's red bed and blue bunks, red carpet rugs and runner, spruce-slab table, dark oak seats and desk, a spruce wardrobe with trapdoor doors, lectern, crafting table, ender chest, purple shulker boxes, item frames, candles and a campfire hearth (interiors.py / rooms.py blocks, ESTIMATE)",
 
   "accent_families": {
     "diorite": {"full": "polished_diorite", "stairs": "polished_diorite_stairs",
@@ -192,7 +213,10 @@
           "turret_h": {"value": 6, "source": "ESTIMATE", "note": "turret walls, rows from wall head - 3"},
           "crown_rows": {"value": 2, "source": "agreed", "note": "crown = top 2 wall rows = the garret floor slab"},
           "quoin_rows": {"value": 3, "source": "ESTIMATE", "note": "rows per quoin stone: half a storey"},
-          "chimney_w": {"value": 2, "source": "agreed", "note": "stack 1 x 2 over the breast in the +x wall"}
+          "chimney_w": {"value": 2, "source": "agreed", "note": "stack 1 x 2 over the breast in the +x wall"},
+          "stair": {"value": null, "source": "CODE", "note": "stair between the floors, or null for none, in interior cells (ix, iz from the front-left inside corner): {cycle, start} a landing stair (parts.landing_stair: straight flights, every turn on a flat landing), {cycle, newel, start, landings} a newel stair (parts.newel_stair); buildings/tall_tower_house.json sets a landing stair"},
+          "ground_floor": {"value": false, "source": "CODE", "note": "true: a 2-thick ground floor inside the walls, its top at the walking level (rows -2 ground_floor_base, -1 ground_floor), in place of the plot's pad; false: none (the short tower house); buildings/tall_tower_house.json sets it"},
+          "fit_out": {"value": null, "source": "CODE", "note": "furniture: the name of a table in castlekit.fitouts (parts.fit_out, furniture only, checked by fitouts.check_fit_out), or null for none (the short tower house); buildings/tall_tower_house.json sets 'tall_switchback'"}
         }
       }
     },

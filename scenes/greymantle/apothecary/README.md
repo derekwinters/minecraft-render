@@ -176,7 +176,7 @@ z  2  G G G h P h G G G G G G      x 2..13 left to right
 
 | | Tavern | Apothecary |
 |---|---|---|
-| Footprint | 31 x 28 site, house 17 x 11 | one 16 x 16 plot, everything above grade on 12 x 12 |
+| Footprint | one 16 x 16 plot (since issue 124; first a 31 x 28 site), house 10 x 8 | one 16 x 16 plot, everything above grade on 12 x 12 |
 | Massing | one rectangular block | two joined masses: a round drum 7 wide and a 7 x 5 range |
 | Storeys | stone ground storey, jettied upper storey | a single-storey range; a two-storey drum |
 | Roof | 45-degree gable, ridge along x | a steep cone to y 106 with a calcite cowl; a low hip (26.5 degrees, top y 100) |

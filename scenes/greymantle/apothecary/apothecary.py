@@ -308,13 +308,13 @@ def main():
     render(cw, iso('front-right', yaw=35, pitch=26), f'{OUT}/apothecary_vs_tavern.png', scale=SC_CMP,
            style=style, clip={'y': (T.GROUND - 1, None), 'z': (min(T.SITE_Z0, K.SITE_Z0), max(T.SITE_Z1, K.SITE_Z1))},
            title='The apothecary beside the tavern, same scale',
-           note=('left: the tavern (jettied timber-and-plaster upper storey, 45-degree gable, side chimney); '
+           note=(f'left: the tavern on its one {K.PLOT} x {K.PLOT} plot (jettied timber-and-plaster upper storey, 45-degree gable, side chimney); '
                  f'right: the apothecary on its one {K.PLOT} x {K.PLOT} plot (round kiln with a steep cone and cowl, '
                  'a low hipped stone range, no timber, no plaster, no jetty)'),
            labels=[
-               L('Tavern: 45-degree gable roof, ridge along x', (8, T.RIDGE_Y, T.RIDGE_Z), 'left'),
-               L('Tavern: jettied timber-and-plaster upper storey', (1, T.F_UPPER + 2, T.Z0 - T.JETTY), 'left'),
-               L('Tavern: stone ground storey', (1, T.GROUND + 2, T.Z0), 'left'),
+               L('Tavern: 45-degree gable roof, ridge along x', ((T.X0 + T.X1) / 2, T.RIDGE_Y, T.RIDGE_Z), 'left'),
+               L('Tavern: jettied timber-and-plaster upper storey', (T.X0 + 1, T.F_UPPER + 2, T.Z0 - T.JETTY), 'left'),
+               L('Tavern: stone ground storey', (T.X0 + 1, T.GROUND + 2, T.Z0), 'left'),
                L('Apothecary: round kiln, steep cone, calcite cowl', (KX + dx - 0.5, K.CONE_TOP + dy, KZ - 1), 'right'),
                L('Apothecary: round stone drum', (KX + dx + 3, G + dy + 6, KZ - 1), 'right'),
                L('Apothecary: low hipped stone range, no timber', (dx + 6, K.CEIL_Y + dy + 1, 4), 'right'),
