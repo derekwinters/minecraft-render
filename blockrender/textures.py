@@ -802,6 +802,21 @@ def cobblestone():
     return done(t)
 
 
+
+def mossy_cobblestone():
+    """Cobblestone with moss creeping over some of its stones and seams."""
+    rng = rng_for('mossy_cobblestone')
+    t = blobs((118, 118, 118), [(140, 140, 140), (96, 96, 98), (128, 128, 130), (152, 152, 150)],
+              rng_for('cobblestone'), count=18, rmin=1.4, rmax=2.8)
+    yy, xx = np.mgrid[0:N, 0:N]
+    for _ in range(8):                      # moss patches
+        cy, cx = rng.uniform(0, N), rng.uniform(0, N)
+        r = rng.uniform(1.4, 3.0)
+        m = (yy - cy) ** 2 + (xx - cx) ** 2 <= r * r
+        t[m, :3] = np.array([(88, 112, 58), (104, 128, 66), (76, 98, 50)][rng.integers(3)])
+    noise(t, rng, 6)
+    return done(t)
+
 def stone():
     rng = rng_for('stone')
     t = solid((126, 126, 126))
