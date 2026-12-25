@@ -511,7 +511,7 @@ def _roof(src, n, value):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
     parapet, value = _flag(value, ('parapet', 'with a parapet'))
-    steep, value = _flag(value, ('steep', 'steeply pitched'))
+    steep, value = _flag(re.sub(r'\bsteep (?=[a-z])', 'steep, ', value), ('steep', 'steeply pitched'))   # 'steep gable'
     parts, high = [], None
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
@@ -1037,7 +1037,7 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     while vlo <= vhi and ulo <= uhi:
         y = box.top + (1 if flat else rise(k))
         under = range(box.top + 1 + rise(max(k - 1, 0)), y)   # filled with full blocks, up from the row below
-        row = [(u, vlo, None if flat or shed and not roof.steep and k % 2 else up) for u in range(ulo, uhi + 1)]
+        row = [(u, vlo, None if flat or rise(k) == rise(k + 1) else up) for u in range(ulo, uhi + 1)]   # level: slabs
         if vlo == vhi and not one_way:                  # the ridge: a slab
             row = [(u, vlo, None) for u in range(ulo, uhi + 1)]
         elif not one_way:

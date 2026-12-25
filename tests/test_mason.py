@@ -1501,6 +1501,13 @@ class Step27SteepRoof(unittest.TestCase):
         self.assertIn("a flat roof doesn't slope", str(cm.exception))
 
 
+class RefinementAfterStep27(unittest.TestCase):
+    def test_steep_may_come_before_the_style(self):
+        a, b = (compile_text(BOX + f'roof: {said}\n') for said in ('steep gable, oak', 'gable, oak, steep'))
+        self.assertTrue(a.roof.steep)
+        self.assertEqual(changed(a.world, b.world), set())
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:
