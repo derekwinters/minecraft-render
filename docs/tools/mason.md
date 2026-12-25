@@ -202,6 +202,7 @@ These lines describe the whole file. Put them at the top.
 | `front:` | `front: +z` | Which side is the front. Default `-z` (the repo's convention). |
 | `compass:` | `compass: north -z` | Which way north points. Then `north`, `east`, `south`, `west` may be used as aliases, and the pictures draw a compass rose. |
 | `seed:` | `seed: market-stall` | The weathering's hash. Default: the style's own (greymantle: `kit`). |
+| `game y:` | `game y: GROUND` | The in-game Y of the walking level, y 0 (a number or dimensions). Default 0. The blocks stay where they are; only `weather:` uses it (see *`weather:`*). |
 | `dimensions:` | see below | Every number with a name and a source. |
 | `roles:` | see below | This build's own blocks for roles. |
 | `views:` | `views: hero = iso front-left, plan level 0` | The pictures `render` makes, optionally named (see *Views*). |
@@ -638,6 +639,12 @@ hash of its position and the `seed:`, so it is the same on every run.
 It weathers the blocks built above it in the file, so put it after the
 walls. It may go before or after the look-around lines (`frame:`,
 `shutters:`, `path:`): they count a weathered block as its base block.
+
+The hash uses each block's **in-game** position: its Mason position with
+`game y:` added to y. A build that stands at in-game Y 93 (the tavern, on a
+plot pad whose walking level is Y 93) says `game y: 93` and weathers exactly
+as it does in the world and in its Python form there, while the file keeps
+`y 0` as the walking level. Without the line, y 0 is hashed as Y 0.
 
 ### `label:`
 

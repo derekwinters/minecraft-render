@@ -740,6 +740,51 @@ FILES = [os.path.join(REPO, 'scenes', 'greymantle', f) for f in
          ('logging_hut.mason', 'market_stall.mason')]
 
 
+class TestGameY(unittest.TestCase):
+    """`game y: N`: the in-game Y of y 0. The blocks stay in Mason's frame; only
+    the weathering is handed in-game positions, so a build weathers as it would
+    at that height in the world."""
+
+    def compile(self, extra=''):
+        from unittest import mock
+        from blockrender.mason import compiler
+        from blockrender.mason.parts import Style
+        seen = []
+
+        def weatherer(world, seed):              # toy: crack the bricks on odd in-game rows
+            for (x, y, z), b in list(world.blocks.items()):
+                seen.append(y)
+                if b.name == 'stone_bricks' and y % 2:
+                    world.put(x, y, z, 'cracked_stone_bricks')
+
+        def load(name, start, node=None):
+            st = Style('toy')
+            st.weatherer = weatherer
+            return st
+        body = 'room hut: x 1..4, z 1..4\n  walls: height 3\nweather: all\n'
+        with mock.patch.object(compiler, 'load_style', load):
+            r = compile_text(HEAD + extra + body, path='t.mason')
+        return r, seen
+
+    def test_default_is_zero_and_the_frame_does_not_move(self):
+        r, seen = self.compile()
+        self.assertEqual(r.game_y, 0)
+        self.assertEqual(min(seen), 0)
+        self.assertEqual({p[1] for p in r.world.blocks}, {0, 1, 2, 3})
+
+    def test_weathering_sees_in_game_positions(self):
+        r, seen = self.compile('game y: 93\n')
+        self.assertEqual(r.game_y, 93)
+        self.assertEqual(sorted(set(seen)), [93, 94, 95, 96])
+        self.assertEqual({p[1] for p in r.world.blocks}, {0, 1, 2, 3})   # blocks stay put
+        cracked = {p[1] for p, b in r.world.blocks.items() if b.name == 'cracked_stone_bricks'}
+        self.assertEqual(cracked, {0, 2})        # in-game Y 93 and 95 are odd
+
+    def test_takes_dimensions(self):
+        r, _ = self.compile('game y: H + 89\n')   # H is 4
+        self.assertEqual(r.game_y, 93)
+
+
 class TestDeterminism(unittest.TestCase):
     def test_compile_twice_same_hash(self):
         a = compile_text(HUT, path='t.mason')

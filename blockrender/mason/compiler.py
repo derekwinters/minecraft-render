@@ -25,7 +25,7 @@ from .syntax import MasonError, Node, Quoted, parse, suggest
 
 # ------------------------------------------------------------------ vocabulary
 HEADER = ('mason', 'title', 'name', 'style', 'colourway', 'plot', 'front', 'compass', 'seed',
-          'dimensions', 'roles', 'views')
+          'game y', 'dimensions', 'roles', 'views')
 STATEMENTS = ('place', 'fill', 'clear', 'ground', 'part', 'label', 'weather')
 ROOM_STATEMENTS = ('walls', 'floor', 'roof', 'door', 'window', 'beams', 'frame', 'shutters',
                    'pots', 'path', 'place', 'fill', 'clear', 'part', 'label')
@@ -112,6 +112,7 @@ class Result:
     def __init__(self):
         self.world = World()
         self.labels = []             # [(text, point, side, view keys or None, node)]
+        self.game_y = 0              # the in-game Y of y 0 (the file's `game y:` line)
         self.views = []              # [(spec words, node)]
         self.view_names = {}         # {'hero': 'iso front-left yaw 30'}
         self.plans = {}              # {place or part name: [Plan]} for "at plan <name>: <ch>"
@@ -169,6 +170,7 @@ class Compiler:
         self.defaults = {}
         self.style = None
         self.seed = None
+        self.game_y = 0              # the in-game Y of y 0 (`game y:`), for the weathering hash
         self.plot = None
         self.border = 0
         self.cur_room = None         # the room the statement being run is under
@@ -324,6 +326,9 @@ class Compiler:
                     self.failed.add(d.head)
         if g('plot'):
             self.plot_line(g('plot'))
+        if g('game y'):
+            self.game_y = E.number(g('game y').value.strip(), self.dims, g('game y'))
+        self.r.game_y = self.game_y
         # style, colourway, roles (+ variant)
         sname = g('style').value.strip() if g('style') else 'plain'
         self.style = load_style(sname, os.path.dirname(os.path.abspath(self.path or '.')),
@@ -1034,10 +1039,12 @@ class Compiler:
         self.looks('weather')
         w = self.r.world
         lo = GROUND_Y if o.get('from ground') else o.get('from y')
+        gy = self.game_y                     # weather by the in-game position (`game y:`)
         sub = World()
-        sub.blocks = {p: b for p, b in w.blocks.items() if lo is None or p[1] >= lo}
+        sub.blocks = {(x, y + gy, z): b for (x, y, z), b in w.blocks.items()
+                      if lo is None or y >= lo}
         self.style.weatherer(sub, self.seed)
-        w.blocks.update(sub.blocks)
+        w.blocks.update({(x, y - gy, z): b for (x, y, z), b in sub.blocks.items()})
 
     def st_part(self, n, room):
         ph = n.phrases()
