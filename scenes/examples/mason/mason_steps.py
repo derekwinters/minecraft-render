@@ -166,6 +166,9 @@ def _labels(b, view):
                      (x.x1 - 2.5, up + 1.5, uz) if view == 'iso' else (x.x0 + 1.5, up + 2.5, uz),
                      side='right' if view == 'iso' else 'left'))
         out.append(L(f'Beam: {nice(x.corners)}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, uz), side='left'))
+    if x.foot and not top:                            # the walls' bottom row
+        out.append(L(f'Foot of the walls: {nice(x.foot)}, y = {x.base}', (x.x0 + 1.5, x.base + 0.5, x.z0),
+                     side='left'))
     if x.jetty and view == 'iso':                     # the overhang's front edge
         out.append(L(line(b, 'jetty'), (x.x1 - 0.5, x.storey_base(1) - 0.5, uz), side='right'))
     if b.balcony:
@@ -384,6 +387,13 @@ def upper_labels(b):
             L('Step off the top stair here', (hx + 1.5, up + 1, hz + 0.5), side='right')]
 
 
+def canvas(labs):
+    """The image's long side: wider when both label columns are long, so
+    the house keeps its size between them."""
+    widest = [max([len(lb.text) for lb in labs if lb.side == side] or [0]) for side in ('left', 'right')]
+    return max(1800, 18 * sum(widest))
+
+
 def render_step(path):
     b = compile_file(path)
     step = os.path.splitext(os.path.basename(path))[0]
@@ -391,10 +401,10 @@ def render_step(path):
     title = f'Mason step {num[4:].lstrip("0")}: {what.replace("_", " ")}'
     w = b.world
     side = 'front-' + iso_side(b)                    # the wing or side door in view
-    render(w, iso(side), f'out/mason_{step}_iso.png', style=Style(ao=0.3),
-           title=title, labels=labels(b, 'iso'))
+    render(w, iso(side), f'out/mason_{step}_iso.png', style=Style(ao=0.3), title=title,
+           labels=labels(b, 'iso'), min_long_side=canvas(labels(b, 'iso')))
     render(w, ortho('front'), f'out/mason_{step}_front.png', ruler=True, grid=True,
-           title=f'{title}: front elevation', labels=labels(b, 'front'))
+           title=f'{title}: front elevation', labels=labels(b, 'front'), min_long_side=canvas(labels(b, 'front')))
     render(w, ortho('top'), f'out/mason_{step}_top.png', ruler=True, grid=True,
            title=f'{title}: plan from above', labels=labels(b, 'top'),
            guides=chunk_guides(b.site))

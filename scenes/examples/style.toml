@@ -310,3 +310,16 @@ outputs = [
   { glob = "out/mason_step24_tile_roof_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step24_tile_roof_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step25-base-course"
+title = "Mason step 25: a base course"
+scene = [{ path = "mason/mason_steps.py", args = ["step25_base_course"] }]
+outputs = [
+  { glob = "out/mason_step25_base_course_iso.png", caption = "Isometric view: the bottom row of the stone walls in cobblestone, on the cobblestone plinth" },
+  { glob = "out/mason_step25_base_course_front.png", caption = "Front elevation with rulers: the foot at y = 1, the plinth at y = 0" },
+  { glob = "out/mason_step25_base_course_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step25_base_course_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step25_base_course_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step25_base_course_top.png", caption = "Plan from above, chunk edges dashed" },
+]

@@ -61,6 +61,7 @@ class Box:
     height: int           # wall height of one storey in blocks, above its floor
     walls: str = ''       # block names, filled in from 'walls:', 'floor:' and 'corners:'
     upstairs: str = ''    # the walls' block above the ground storey; '' means the walls'
+    foot: str = ''        # the ground storey's bottom row of wall; '' means the walls'
     floor: str = ''
     upper_floor: str = '' # the floors between storeys
     corners: str = ''     # corner posts; '' means the walls' block
@@ -387,13 +388,20 @@ def _wing(src, n, value):
 
 
 def _wall_blocks(src, n, value):
-    """'stone bricks, spruce upstairs' (either order; either may be left
-    out) -> (the walls' block, the block above the ground storey or '')."""
-    def upstairs(p):
-        m = re.fullmatch(r'upstairs (.+)|(.+) upstairs', p)
-        return m and (m[1] or m[2])
-    up, block = _parts(src, n, value, upstairs, 'walls: stone bricks, spruce upstairs')
-    return _block(src, n, block, WALL_BLOCK), _block(src, n, up, '')
+    """'stone bricks, cobblestone at the foot, spruce upstairs' (any order;
+    each may be left out) -> (the walls' block, the bottom row's or '', the
+    block above the ground storey or '')."""
+    marks = {'foot': r'(.+) at the (?:foot|bottom|base)', 'upstairs': r'upstairs (.+)|(.+) upstairs',
+             'walls': r'(.+)'}
+    got = {}
+    for p in _phrases(value):
+        kind, m = next((k, m) for k, pat in marks.items() if (m := re.fullmatch(pat, p)))
+        if kind in got:
+            _err(src, n, f"'{p}' is extra: write it like "
+                         f"'walls: stone bricks, cobblestone at the foot, spruce upstairs'")
+        got[kind] = m[1] or m[2]
+    return (_block(src, n, got.get('walls'), WALL_BLOCK), _block(src, n, got.get('foot'), ''),
+            _block(src, n, got.get('upstairs'), ''))
 
 
 def _floor(src, n, value):
@@ -558,7 +566,9 @@ SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'dec
 PART_OF = {               # words that are a part of another word's line
     'upstairs': "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     'beam': "the beam is the corners' block: set it with 'corners: oak logs'",
+    'foot': "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
 }
+PART_OF.update(dict.fromkeys(('base', 'base course', 'footing'), PART_OF['foot']))
 
 
 def parse(text, src='<text>'):
@@ -603,7 +613,7 @@ def compile_text(text, src='<text>'):
     if 'box' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
     site, box, wing = got.get('site', Site(CHUNK, CHUNK)), got['box'], got.get('wing')
-    box.walls, box.upstairs = got.get('walls', (WALL_BLOCK, ''))
+    box.walls, box.foot, box.upstairs = got.get('walls', (WALL_BLOCK, '', ''))
     box.floor = got.get('floor', box.walls)
     box.upper_floor = got.get('floor', UPPER_FLOOR_BLOCK)
     box.corners = got.get('corners', box.walls)
@@ -761,6 +771,9 @@ def _shell(w, box, plinth):
         for x in (x0, x1):                              # corner posts
             for z in (z0, z1):
                 w.fill(x, y0, z, x, y1, z, box.corners)
+        if not i and box.foot:                          # a band round the bottom, under the posts
+            w.hollow(x0, y0, z0, x1, y0, z1, box.foot)
+            w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1)
 
 
 def _cellar(w, box):

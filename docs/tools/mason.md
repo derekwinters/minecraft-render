@@ -58,7 +58,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. |
-| `walls` | `walls: stone bricks, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A second block marked `upstairs` is the walls of every storey above the ground storey (`walls: stone bricks, spruce upstairs`); it needs `storeys:` of 2 or more. `upstairs spruce` is the same, and either block may be left out. |
+| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; stone bricks if left out. A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The walls' block if left out. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. Left out, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is oak. The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. |
@@ -135,6 +135,16 @@ inside. The corner posts run the full height as before, so with
 `corners: oak logs` the upper storey reads as a simple timber frame. The
 roof's gable ends (and a shed's filled-in sides, or a parapet) are the
 upper walls' block. Windows and doors are placed as before.
+
+### How a base course is built
+
+`walls: stone bricks, cobblestone at the foot` makes the bottom row of
+the ground storey's walls cobblestone, all the way round, the corners
+included: the corner posts start on top of it, so it reads as one band.
+A door cuts through it like any wall; the windows are above it. On a
+raised house it sits on the plinth, so with a cobblestone plinth the
+house has a two-block cobblestone base: the plinth under the floor, the
+foot beside it. A wing gets the same foot.
 
 ### How a jetty is built
 
@@ -849,4 +859,26 @@ needed a change; every file still compiles to exactly the same blocks.
 | `roof: gable, slate` (the word greymantle's notes use)? | not added | Blocks are written the way the game names them; one name per block keeps the list a reader must know short. |
 | calcite upstairs in steps 21 to 23 too? | not changed | Those files show the step they added; step 24 shows the paler wall. |
 | the cut views' "Ground" and "Floor" leaders crossed on a raised house with a cellar | the ground's label moved to the left, at the grass's top edge, and the cellar's two labels aim at whole blocks in order | Not a language change: the pictures read cleanly. |
+
+### Step 25: a base course
+
+Added `at the foot` to the `walls:` line, with no new word: `walls: stone
+bricks, cobblestone at the foot, calcite upstairs` on the step 24 house.
+The ground storey's bottom row of wall is cobblestone, greymantle's
+base course.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `walls: stone bricks, cobblestone at the foot, calcite upstairs` | yes | The walls stay one word; the line reads bottom, middle and top, the way one would say it. `at the foot` marks a part like `upstairs`. |
+| `footing: cobblestone` or `base: cobblestone` | no | A second word for part of the walls. `base` also sounds like the plinth. Both now point to the walls line (`PART_OF`). |
+| make `raised:` the base course (no plinth, just a cobblestone row) | no | They are two facts: `raised:` lifts the floor and puts a step at the door; the foot only changes a row of wall. Greymantle has both: the hen house is raised on stilts and has a cobble base course. On a raised house they stack. |
+
+The step 21 refinement turned down a third block on the walls line (for
+the beam). That block named a different part (the frame, which the
+corners line already names); the foot is the walls themselves, so it
+belongs here, and the line still reads as one sentence.
+
+Two smaller choices: the band runs under the corner posts (one block for
+the whole ring, like the parapet), and it is one row high (greymantle's
+base courses are one row; a height on the line can come later).
 

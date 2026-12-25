@@ -1183,7 +1183,7 @@ class Step21TimberUpstairs(unittest.TestCase):
         for text, said in (('box: 7 wide, 5 deep, 4 tall\nwalls: stone bricks, spruce upstairs\n',
                             "there is no upstairs: add 'storeys: 2'"),
                            ('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwalls: stone bricks, spruce\n',
-                            "'spruce' is extra: write it like 'walls: stone bricks, spruce upstairs'")):
+                            "'spruce' is extra: write it like 'walls: stone bricks, cobblestone at the foot, spruce upstairs'")):
             with self.assertRaises(MasonError) as cm:
                 compile_text(text)
             self.assertIn(said, str(cm.exception))
@@ -1359,6 +1359,42 @@ class RefinementAfterStep24(unittest.TestCase):
             compile_text(BOX + 'roof: gable, stone\n')
         self.assertIn("Did you mean 'stone brick'", str(cm.exception))
         self.assertEqual(compile_text(BOX + 'roof: gable, stone brick\n').roof.block, 'stone_brick_stairs')
+
+
+class Step25BaseCourse(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step25_base_course.mason'))
+
+    def test_the_bottom_row_of_wall_is_cobblestone(self):
+        w, box = self.b.world, self.b.box
+        self.assertEqual((box.foot, box.base), ('cobblestone', 1))
+        for p in ((4, 1, 5), (5, 1, 5), (10, 1, 9), (4, 1, 7)):   # corners included: a band under the posts
+            self.assertEqual(w.get(*p).name, 'cobblestone', p)
+        self.assertEqual(w.get(4, 2, 5).name, 'oak_log')            # the posts start above it
+        self.assertEqual(w.get(5, 3, 5).name, 'stone_bricks')
+        self.assertEqual(w.get(7, 1, 5).name, 'oak_door')           # the door cuts through it
+
+    def test_only_the_foot_changes_from_step24(self):
+        tiles = compile_file(os.path.join(STEPS, 'step24_tile_roof.mason'))
+        diff = changed(tiles.world, self.b.world)
+        self.assertEqual({p[1] for p in diff}, {1})
+        self.assertEqual(len(diff), 2 * 7 + 2 * 5 - 4 - 1)          # the ring, less the door
+        self.assertEqual({self.b.world.get(*p).name for p in diff}, {'cobblestone'})
+
+    def test_on_the_ground_with_a_wing(self):
+        b = compile_text(BOX.replace('stone bricks', 'stone bricks, cobblestone at the bottom') +
+                         'wing: right, 4 wide, 3 deep\n')
+        self.assertEqual(b.world.get(b.wing.box.x1, 0, b.wing.box.z0).name, 'cobblestone')
+        self.assertEqual(b.world.get(b.box.x0, 1, b.box.z0).name, 'stone_bricks')
+        self.assertNotIn((b.box.x1, 0, b.box.z1 - 1), b.world)      # the opening into the wing stays open
+
+    def test_words(self):
+        for text, said in (('base course: cobblestone\n', "'walls: stone bricks, cobblestone at the foot'"),
+                           ('walls: stone bricks, cobblestone at the foot, mossy stone bricks at the foot\n',
+                            "is extra")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text('box: 7 wide, 5 deep, 4 tall\n' + text)
+            self.assertIn(said, str(cm.exception))
 
 
 class Errors(unittest.TestCase):
