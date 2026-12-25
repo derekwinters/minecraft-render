@@ -16,7 +16,7 @@ walls: spruce, no foot, not weathered   # spruce boards, no base course
 corners: stripped spruce logs       # D1 trim: corner posts
 floor: oak                          # cottage_kit: oak floors
 doors: front and back, 1 right of the middle   # D1_DOOR_X and D1_BACK_DOOR_X: both at x 8
-patio: front, 2 deep, birch, roofed # D1_PORCH: full width, 2 deep, birch deck, shed roof
+porch: front, 2 deep, birch, roofed with dark oak, 4 posts, railed with oak   # D1_PORCH: birch deck, dark oak shed roof (eave y 4), oak fence posts and rails
 windows: 2 per wall, 1 on each side upstairs, 2 tall   # D1_WIN_*: 2 rows; the back has 3, 2 fit by its door
 roof: gable, dark oak, not steep    # D1_ROOF_BASE: 45 degrees, ridge side to side at y 10
 dormers: 2 at the front             # D1_DORMERS: x 4..6 and 9..11, windows y 7..8

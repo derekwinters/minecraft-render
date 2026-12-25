@@ -27,7 +27,10 @@ class MasonCottage(unittest.TestCase):
         x, p = self.b.box, self.b.patio
         self.assertEqual((x.x0, x.x1, x.z0, x.z1), S.D1_BODY)
         self.assertEqual((x.x0, x.x1, p.z0, x.z0 - 1), S.D1_PORCH)
-        self.assertTrue(p.roofed)
+        self.assertTrue(p.roofed and p.railed)
+        self.assertEqual((p.roof_block, p.fence), (S.D1_M['porch_roof'], S.D1_M['porch_post']))
+        self.assertEqual([x for x, _ in p.posts], [4, 7, 9, 11])     # the Python posts: 4, 6, 9, 11 (its steps are 2 wide)
+        self.assertEqual(sorted({x for x, _, z in p.rails if z == p.z0}), [4, 5, 6, 7, 9, 10, 11])
         self.assertEqual(p.roof_y, (S.D1_PORCH_EAVE, S.D1_GIRT_Y))   # against the floor of the half storey
 
     def test_the_height_and_roof(self):

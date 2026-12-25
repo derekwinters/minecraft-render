@@ -636,7 +636,7 @@ with the words Mason already has: the 8 x 6 footprint at the same place
 on its 16 x 16 plot, a 4-row ground storey and a 2-row knee wall up to
 y = 7 on a one-block mud brick plinth, a 45 degree dark oak gable with
 its ridge side to side at y = 10, two dormers on the front slope, a full
-width porch 2 deep with a lean-to roof, front and back doors at x = 8
+width porch 2 deep with a dark oak lean-to roof on four oak posts and an oak railing, front and back doors at x = 8
 (one right of the middle), 2-tall windows (two at the front at x = 5 and
 10, two in each side, one in each gable), a brick chimney at the back
 right, turning spruce stairs to the half storey and a cellar. It is in the greymantle theme and names its own blocks where the
@@ -654,6 +654,7 @@ Done since the first version, each now in `cottage.mason`:
 | A door off the middle of its wall (the cottage's is one block right) | `doors: front and back, 1 right of the middle` (step 40) |
 | A different number of windows on each wall | `1 on each side upstairs` (step 41) puts one window in the middle of each gable; the rest is `2 per wall`. The Python back wall has 3, with one beside the back door; Mason keeps a block clear beside a door, so 2 fit. |
 | Stairs, not a ladder: with 4-row storeys a straight flight along the back wall would cover the back door | `stairs: spruce, turning` (step 42): up the left wall, a landing in the back left corner, along the back wall. The landing closes the left wall's back window (z = 10) and the back wall's left one (x = 5): Mason keeps a window off a stair inside it |
+| A porch roof of its own block, on four posts, with a railing; its roof meeting the wall at the girt (eave y = 4) | `porch: front, 2 deep, birch, roofed with dark oak, 4 posts, railed with oak` (step 43): oak fence posts at x = 4, 7, 9 and 11 (the Python's at 4, 6, 9 and 11, round its 2-wide steps) and an oak railing open at the step |
 
 What the Python cottage has that Mason can't say yet, each with a
 wording it could take:
@@ -665,7 +666,8 @@ wording it could take:
 | A window beside a stair or landing (the Python stair passes its back windows) | `windows: ..., over the stairs` |
 | Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce battens every 2` |
 | A band (girt) round the walls at the upper floor | `walls: spruce, stripped spruce band at the upper floor` |
-| A porch roof of another block, on four posts, with railings and steps | `patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed` |
+| Steps two wide at the porch (the Python porch's x = 7 and 8, for a door at 8) | `porch: ..., 2 wide steps` |
+| A porch roof running one block past each side of the deck | `porch: ..., roofed with dark oak, past the sides` |
 | Window shutters | `windows: 2 per wall, oak shutters` |
 | Sills under the windows without lintels | `trim: oak slabs, sills only` |
 | A cap on the chimney (trapdoors round a lit campfire) | `chimney: back right, bricks, capped` |
@@ -2191,3 +2193,13 @@ needed a change; every file still compiles to exactly the same blocks.
 | `porch: 2 deep, roofed`: "unknown word 'porch'" | the same as `patio:` (`veranda:` too) | The word most readers use for a roofed deck at the door. |
 | a `posts:`, `railing:` or `porch roof:` line: "unknown word" | "the patio's roof, posts and railing go on the patio line, like ..." | As `hearth:` points to the chimney line. |
 | `patio: oak, railing` or `a roof`: "there is no block called ..." | "for a fence round the deck, write 'railed' ..." / "for a roof over the deck, write 'roofed' ..." | The words a reader tries first lead to the marks. |
+
+### Greymantle 4: the cottage's porch
+
+`cottage.mason`'s porch is now `porch: front, 2 deep, birch, roofed with
+dark oak, 4 posts, railed with oak`: the Python porch's dark oak roof,
+its eave at y = 4 and top row at the girt (y = 5), oak fence posts at
+the corners and round the step, and an oak railing round the deck, open
+at the step. Its posts beside the step stand at x = 7 and 9, not the
+Python's 6 and 9: Mason's step is as wide as the door. Blocks that
+changed on purpose: only the cottage's.
