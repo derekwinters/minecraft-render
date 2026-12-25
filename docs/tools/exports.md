@@ -69,8 +69,9 @@ library's properties into block states:
   because Litematica pastes states as they are stored.
 
 Entities (animals, armour stands, item frames) and library-only decor are
-left out and listed in the placement note; `fallback='minecraft:...'`
-substitutes a block instead.
+left out of the `.litematic`, `.nbt`, `.obj` and block snapshot and listed in
+the placement note; `fallback='minecraft:...'` substitutes a block instead.
+The browser viewer still shows them (below), marked "place by hand".
 
 ## Data version
 
@@ -83,6 +84,20 @@ them on load. Pass `data_version=` or `--data-version` to change it.
 orbit, zoom and pan; a layer slider with "this layer only"; block type and
 world X/Y/Z on hover; a compass and chunk lines; and a material list per
 layer and for the whole build.
+
+The viewer also draws what the stills show but no vanilla block can hold:
+entities (armour stands, item frames, animals, villagers, copper golems) and
+library-only decor (log piles, chopping blocks, potion bottles). Each is a
+few boxes following its library shape (`hand_boxes()` in
+`blockrender/export.py`, which shares part tables with
+`blockrender/shapes.py`), textured from the palette. They are not counted as
+blocks or put on the material list; a separate "Place by hand (entities /
+non-vanilla decor)" list counts them per layer and for the whole build, and
+hovering one says it is placed by hand. The box size and paste corner stay
+those of the files; if such an item lies outside that box (an armour stand
+on an otherwise empty top layer), only the layer slider's range grows to
+reach it. `Model.extras` holds them (position -> library name); the files
+never do.
 
 ## Reproducible files
 

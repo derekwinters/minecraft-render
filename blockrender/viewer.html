@@ -93,6 +93,7 @@
   <h2>Materials</h2>
   <div class="row"><button id="tl" class="on">This layer</button><button id="tw">Whole build</button></div>
   <div id="mat"></div>
+  <div id="hand"></div>
   <div class="muted" id="unm" style="margin-top:8px"></div>
   </div>
 </div>
@@ -106,6 +107,8 @@
 const D = /*__DATA__*/null;
 const O = D.origin, SZ = D.size, PAL = D.palette;
 const NB = D.blocks.length / 4;
+// layer range: the files' box, grown for any place-by-hand item outside it
+const YLO = D.ylo !== undefined ? D.ylo : O[1], YHI = D.yhi !== undefined ? D.yhi : D.max[1];
 const BG = [236/255, 233/255, 226/255];
 const $ = id => document.getElementById(id);
 
@@ -116,9 +119,10 @@ $('place').innerHTML =
   '<div class="big">Paste corner: X ' + O[0] + ' &nbsp;Y ' + O[1] + ' &nbsp;Z ' + O[2] + '</div>' +
   '<div class="muted">the minimum corner (north-west, bottom) of the box</div>' +
   '<div>World box X ' + O[0] + '..' + D.max[0] + ', Y ' + O[1] + '..' + D.max[1] + ', Z ' + O[2] + '..' + D.max[2] + '</div>' +
-  '<div>Size ' + SZ[0] + ' (E-W) &times; ' + SZ[1] + ' (up) &times; ' + SZ[2] + ' (N-S) &middot; ' + D.total + ' blocks</div>' +
+  '<div>Size ' + SZ[0] + ' (E-W) &times; ' + SZ[1] + ' (up) &times; ' + SZ[2] + ' (N-S) &middot; ' + D.total + ' blocks' +
+  (D.hand_total ? ' + ' + D.hand_total + ' to place by hand' : '') + '</div>' +
   '<div class="muted">Minecraft axes: +X east, +Z south, +Y up (as in game, not mirrored)</div>';
-if (D.unmapped && D.unmapped.length) $('unm').textContent = 'Not exported: ' + D.unmapped.join('; ');
+if (D.unmapped && D.unmapped.length) $('unm').textContent = 'Not in the .litematic / .nbt: ' + D.unmapped.join('; ');
 
 // ------------------------------------------------------------ occupancy
 const occ = new Map();
@@ -216,7 +220,8 @@ function buildMesh(translucent) {
         }
         const col = f === 2 || f === 3 ? e.top : e.side;
         const q = FACES[f].map(c => [x + bx[0] + c[0] * (bx[3] - bx[0]), y + bx[1] + c[1] * (bx[4] - bx[1]), z + bx[2] + c[2] * (bx[5] - bx[2])]);
-        const tile = ATLAS && e.tile !== undefined ? e.tile + (f === 2 || f === 3 ? 0 : 1) : -1;
+        const t0 = bx.length > 6 ? bx[6] : e.tile;   // a box may carry its own texture (armour stand: wood / plate)
+        const tile = ATLAS && t0 !== undefined ? t0 + (f === 2 || f === 3 ? 0 : 1) : -1;
         const cc = tile >= 0 ? [1, 1, 1] : [col[0] / 255, col[1] / 255, col[2] / 255];
         for (const k of [0, 1, 2, 0, 2, 3]) v.push(q[k][0], q[k][1], q[k][2], f, cc[0], cc[1], cc[2], e.alpha, i, y, cap, tile);
       }
@@ -301,13 +306,13 @@ const VIEWS = { n: [Math.PI, 0.35], s: [0, 0.35], e: [Math.PI / 2, 0.35], w: [-M
 
 // ------------------------------------------------------------ layers
 const ys = $('ys');
-ys.min = O[1]; ys.max = D.max[1]; ys.value = D.max[1];
+ys.min = YLO; ys.max = YHI; ys.value = YHI;
 let maxY = SZ[1] - 1, only = false, sel = -1, pinned = -1, matMode = 'layer';
-function setY(wy) { wy = Math.max(O[1], Math.min(D.max[1], wy)); ys.value = wy; maxY = wy - O[1]; $('yval').textContent = 'Y ' + wy; materials(); draw(); }
+function setY(wy) { wy = Math.max(YLO, Math.min(YHI, wy)); ys.value = wy; maxY = wy - O[1]; $('yval').textContent = 'Y ' + wy; materials(); draw(); }
 ys.oninput = () => setY(+ys.value);
 $('ydn').onclick = () => setY(+ys.value - 1);
 $('yup').onclick = () => setY(+ys.value + 1);
-$('all').onclick = () => { $('only').checked = false; only = false; setY(D.max[1]); };
+$('all').onclick = () => { $('only').checked = false; only = false; setY(YHI); };
 $('only').onchange = () => { only = $('only').checked; draw(); };
 $('tl').onclick = () => { matMode = 'layer'; $('tl').className = 'on'; $('tw').className = ''; materials(); };
 $('tw').onclick = () => { matMode = 'all'; $('tw').className = 'on'; $('tl').className = ''; materials(); };
@@ -321,10 +326,11 @@ function pretty(n) { return n.replace(/_/g, ' '); }
 function rgb(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
 function stacks(n) { const s = Math.floor(n / 64), r = n % 64; return s ? (s + '&times;64' + (r ? ' + ' + r : '')) : ''; }
 function materials() {
-  const cnt = new Map(), col = new Map();
+  const cnt = new Map(), col = new Map(), hand = new Map();
   for (let i = 0; i < NB; i++) {
     const b = D.blocks, e = PAL[b[4*i+3]];
     if (matMode === 'layer' && b[4*i+1] !== maxY) continue;
+    if (e.hand) { const h = hand.get(e.id) || { n: 0, e }; h.n++; hand.set(e.id, h); continue; }
     if (!e.count) continue;
     cnt.set(e.item, (cnt.get(e.item) || 0) + e.count);
     if (!col.has(e.item)) col.set(e.item, e.side);
@@ -334,6 +340,14 @@ function materials() {
   const head = matMode === 'layer' ? 'Layer Y ' + (maxY + O[1]) : 'Whole build';
   $('mat').innerHTML = '<div class="muted">' + head + ': ' + tot + ' items</div><table>' +
     rows.map(r => '<tr><td><span class="sw" style="background:' + rgb(col.get(r[0])) + '"></span>' + pretty(r[0]) + '</td><td class="n">' + r[1] + '</td><td class="n muted">' + stacks(r[1]) + '</td></tr>').join('') + '</table>';
+  // entities and library-only decor: not blocks, not in the .litematic / .nbt
+  if (!D.hand_total) { $('hand').innerHTML = ''; return; }
+  const hr = [...hand.values()].sort((a, b) => b.n - a.n);
+  let hn = 0; hr.forEach(h => hn += h.n);
+  $('hand').innerHTML = '<h2>Place by hand (entities / non-vanilla decor)</h2>' +
+    '<div class="muted">' + head + ': ' + (hn ? hn + ' to place by hand' : 'none') + ' &middot; not in the .litematic / .nbt</div>' +
+    (hn ? '<table>' + hr.map(h => '<tr><td><span class="sw" style="background:' + rgb(h.e.side) + '"></span>' + pretty(h.e.id) +
+      '</td><td class="n">' + h.n + '</td><td class="n muted">' + (h.e.hand === 'entity' ? 'entity' : 'decor') + '</td></tr>').join('') + '</table>' : '');
 }
 
 // touch-first devices have no hover: say "tap" and show block info over the canvas too
@@ -349,11 +363,12 @@ function showInfo(i, pin) {
   const b = D.blocks, e = PAL[b[4*i+3]];
   const X = b[4*i] + O[0], Y = b[4*i+1] + O[1], Z = b[4*i+2] + O[2];
   const name = '<div class="big"><span class="sw" style="background:' + rgb(e.side) + '"></span>' + pretty(e.id.replace('minecraft:', '')) + '</div>';
+  const hand = e.hand ? '<div><b>Place by hand</b>: ' + (e.hand === 'entity' ? 'an entity' : 'decor with no vanilla block') + ', not in the .litematic / .nbt</div>' : '';
   const props = e.props ? '<div><code>' + e.props.replace(/,/g, ', ') + '</code></div>' : '';
   const xyz = '<div style="font-size:14px;margin-top:3px">X <b>' + X + '</b> &nbsp; Y <b>' + Y + '</b> &nbsp; Z <b>' + Z + '</b></div>';
   const unpin = COARSE.matches ? 'tap empty space to unpin' : 'click empty space to unpin';
-  $('info').innerHTML = name + props + xyz + '<div class="muted">' + e.id + (pin ? ' &middot; pinned (' + unpin + ')' : '') + '</div>';
-  $('tip').innerHTML = name + props + xyz;
+  $('info').innerHTML = name + hand + props + xyz + '<div class="muted">' + e.id + (pin ? ' &middot; pinned (' + unpin + ')' : '') + '</div>';
+  $('tip').innerHTML = name + hand + props + xyz;
 }
 
 // ------------------------------------------------------------ layout (wide sidebar / compact bottom sheet)
@@ -566,7 +581,7 @@ if (window.ResizeObserver) { new ResizeObserver(() => { resize(); draw(); }).obs
 
 // test hooks (used by automated checks): window.viewer.setY(93) etc.
 window.viewer = { setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, camera: C, draw, pickAt, open: setOpen, state: () => ({ pinned, sel, compact: COMPACT.matches, open: document.body.classList.contains('open') }) };
-showInfo(-1, false); setOpen(false); setY(D.max[1]);
+showInfo(-1, false); setOpen(false); setY(YHI);
 </script>
 </body>
 </html>
