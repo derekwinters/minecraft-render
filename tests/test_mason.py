@@ -1453,6 +1453,21 @@ class Step26SideChimney(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep26(unittest.TestCase):
+    def test_a_hearth_line_says_where_it_goes(self):
+        for word in ('hearth', 'fireplace'):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + f'{word}: left\n')
+            self.assertIn("goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
+                          str(cm.exception))
+
+    def test_places_read_the_same_for_a_chimney_as_a_door(self):
+        for said in ('left', 'the left wall', 'left side'):
+            self.assertEqual(compile_text(BOX + f'chimney: {said}\n').chimney.place, 'left')
+        for said in ('back right', 'right back', 'the back-right corner'):
+            self.assertEqual(compile_text(BOX + f'chimney: {said}\n').chimney.place, 'back right')
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

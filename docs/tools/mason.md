@@ -930,3 +930,21 @@ because greymantle's chimneys are stone.
 | a hearth only with a chimney in the middle of a wall | At a corner the wall block in front of the chimney is the corner post. Mason says "a hearth is in the middle of a wall". |
 | a front chimney with a jetty, a door in the chimney's wall: errors | The jetty would run into it; the door and chimney want the same block. |
 
+### Refinement after step 26
+
+Reread all twenty-eight files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `hearth: left`: "unknown word" and the list of every word | "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'" (also for `fireplace:`) | The first thing a reader may try. |
+| `chimney: left side`, `chimney: right back` | the same as `left` and `back right` | A chimney's place now reads exactly like a door's (`wall` or `side` may follow), and a corner's two words come in either order. |
+| a side chimney without `with a hearth`: build the hearth anyway? | not added | The line says what is built; a chimney may serve a stove or nothing yet. |
+| `chimney: left, with a hearth, 2 wide`? | not added | One block wide, like every chimney so far; greymantle's 2-wide stacks can come later if a house needs one. |
+| a chimney kept its corner as two yes/no facts and its wall as a third | one place, a wall or a corner | Not a language change: the compiler reads and keeps a chimney's place the way it keeps a door's. |
+| the plan's chimney label crossed the box's | from above, a chimney on the left is labelled on the left, and the plan widens with its labels like the iso and front views | Not a language change. |
+
+Open: on a box only 3 deep, the ladder up (inside the back-left corner)
+stands in front of a hearth in the middle of the left wall. No step file
+has a box that shallow; a later step can move the ladder or say so.
+

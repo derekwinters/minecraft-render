@@ -195,7 +195,7 @@ def _labels(b, view):
         c = b.chimney
         out.append(L(line(b, 'chimney', f'top at y = {c.top}'),
                      (c.x + 0.5, c.top + (1 if top else 0.5), c.z + (0.5 if top else 0)),
-                     side='right'))
+                     side='left' if top and c.wall == 'left' else 'right'))   # from above: clear of the box's
     if roof is not None and roof.parapet:             # the ring of wall round the slabs
         said = line(b, 'roof', 'slabs behind it') if view == 'front' else f'Parapet: {nice(x.walls)}, no overhang'
         out.append(L(said,
@@ -426,7 +426,7 @@ def render_step(path):
     render(w, ortho('front'), f'out/mason_{step}_front.png', ruler=True, grid=True,
            title=f'{title}: front elevation', labels=labels(b, 'front'), min_long_side=canvas(labels(b, 'front')))
     render(w, ortho('top'), f'out/mason_{step}_top.png', ruler=True, grid=True,
-           title=f'{title}: plan from above', labels=labels(b, 'top'),
+           title=f'{title}: plan from above', labels=labels(b, 'top'), min_long_side=canvas(labels(b, 'top')),
            guides=chunk_guides(b.site))
     if b.box.base != 0 or b.box.storeys > 1 or b.box.cellar:   # cut through the middle
         zmid = (b.box.z0 + b.box.z1) // 2

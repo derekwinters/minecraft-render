@@ -191,15 +191,17 @@ class Roof:
 class Chimney:
     """A one-block column outside the box: beside a side wall at one corner,
     or against the middle of a wall, with a hearth in the wall if asked."""
-    back: bool            # at the back corner, or the back wall (else the front)
-    right: bool           # outside the right wall (else the left)
+    place: str            # a wall ('left': against its middle) or a corner ('back right')
     block: str
-    wall: str = ''        # 'front', 'back', 'left' or 'right': the middle of that wall; '' means a corner
     hearth: bool = False  # a fire in the wall at floor level, the chimney behind it
     fire: tuple = ()      # (x, y, z) of the fire, set when built
     x: int = 0            # the column, set when built
     z: int = 0
     top: int = 0          # y of its top block
+
+    wall = property(lambda self: self.place if self.place in OUT else '')
+    back = property(lambda self: 'back' in self.place)
+    right = property(lambda self: 'right' in self.place)
 
 
 @dataclass
@@ -535,21 +537,19 @@ def _chimney(src, n, value):
     """'back right, bricks' or 'left, stone bricks, with a hearth' (any
     order; the block may be left out) -> a Chimney."""
     def spot(p):
-        if _place(p, OUT) in OUT:                       # the middle of a wall
-            wall = _place(p, OUT)
-            return wall == 'back', wall == 'right', wall
-        words = set(p.replace('-', ' ').split()) - {'the', 'corner'}
+        words = set(p.replace('-', ' ').split()) - {'the', 'corner', 'wall', 'side'}
+        if len(words) == 1 and words <= set(OUT):       # the middle of a wall
+            return words.pop()
         if len(words) == 2 and words <= set(OUT) and len(words & {'front', 'back'}) == 1:
-            return 'back' in words, 'right' in words, ''
+            return ' '.join(sorted(words, key=['front', 'back', 'left', 'right'].index))
         return None
     hearth, value = _flag(value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
     where, block = _parts(src, n, value, spot, 'chimney: left, stone bricks, with a hearth')
     if where is None:
         _err(src, n, "where? Write a wall ('left', 'right', 'back') or a corner ('back right')")
-    if hearth and not where[2]:
+    if hearth and where not in OUT:
         _err(src, n, "a hearth is in the middle of a wall: write it like 'chimney: left, with a hearth'")
-    back, right, wall = where
-    return Chimney(back, right, _block(src, n, block, CHIMNEY_BLOCK), wall, hearth)
+    return Chimney(where, _block(src, n, block, CHIMNEY_BLOCK), hearth)
 
 
 WORDS = {                 # in the order a file is read: ground up
@@ -579,8 +579,9 @@ PART_OF = {               # words that are a part of another word's line
     'upstairs': "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     'beam': "the beam is the corners' block: set it with 'corners: oak logs'",
     'foot': "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
+    'hearth': "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
 }
-PART_OF.update(dict.fromkeys(('base', 'base course', 'footing'), PART_OF['foot']))
+PART_OF.update(dict.fromkeys(('base', 'base course', 'footing'), PART_OF['foot']), fireplace=PART_OF['hearth'])
 
 
 def parse(text, src='<text>'):
