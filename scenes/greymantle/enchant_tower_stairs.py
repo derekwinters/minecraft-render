@@ -17,6 +17,9 @@ same form with its `stair` measurement, parts.landing_stair):
     storeys: up the east and north faces to level 2, up the west and south
     faces to the enchanting room.
 
+Current pick (USER, Dec 2026, tentative: "Probably circular"): the winding
+wall stair; the switchback stays as the alternative.
+
 Every shell size (floor heights 0 / 6 / 12, 2-thick floors, 1-thick walls,
 the 9 x 9 floor, the 4-row enchanting room) is the short tower's own, read
 from the build; the stair layouts and the furniture moves are PROPOSALS.
@@ -460,6 +463,9 @@ def retrofit_md(built, opts, checks):
         'built (the `short` variant, with the ladder) against each stair option. Counts are '
         'blocks to break or place; "moved" pairs a piece of furniture broken on a level with '
         'the same block placed on that level.',
+        '',
+        'Current pick (Derek, Dec 2026, tentative): the winding wall stair (`short_spiral`); '
+        'the switchback (`short_switchback`) stays as the alternative.',
         '',
         'Positions are (east, south, up): blocks east of the outside of the west wall (0..10), '
         'south of the outside of the north (door) wall (0..10), and rows above the ground '
