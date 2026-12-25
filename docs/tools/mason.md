@@ -2522,3 +2522,14 @@ block out under them (y = 6), the store's goods door.
 | at the front, not with a balcony or patio roof | The balcony has its door there; a patio roof runs across the wall. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 49
+
+Reread all fifty-two step files as a reader on a phone would. No step
+file needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `door: back, upstairs` (the issue's wording, `upstairs` a part of its own): "which wall upstairs?" | "'upstairs' goes on the place it marks, like 'door: back upstairs' ..., or 'doors: front and back upstairs'" | Shows where the mark goes, not just that a wall is missing. |
+| `door: back, second floor` (or `on the first storey`): "there is no door of ..." | "a door on the storeys above the ground one is marked 'upstairs', like ..." | Storeys are counted differently from place to place; `upstairs` says it once. |
+| a `loading door:` (or `goods door:`) line: "unknown word" | "a door upstairs goes on the door line, like 'doors: front and back upstairs'" | As `lintel:` points to the trim line. |

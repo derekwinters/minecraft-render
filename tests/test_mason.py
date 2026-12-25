@@ -2628,8 +2628,8 @@ class Step49DoorUpstairs(unittest.TestCase):
 
     def test_errors(self):
         for text, expect in (('door: back upstairs', "add 'storeys: 2'"),
-                             ('storeys: 2\ndoor: upstairs', 'which wall upstairs?'),
-                             ('storeys: 2\ndoor: wing upstairs', 'which wall upstairs?'),
+                             ('storeys: 2\ndoor: upstairs', "'upstairs' goes on the place it marks"),
+                             ('storeys: 2\ndoor: wing upstairs', "'upstairs' goes on the place it marks"),
                              ('box: 7 wide, 5 deep, 4 tall, 2 tall upstairs\nstoreys: 2\ndoor: back upstairs',
                               'not a half storey'),
                              ('storeys: 2\npatio: front\nbalcony: front\ndoor: front upstairs', 'leave out'),
@@ -2639,6 +2639,19 @@ class Step49DoorUpstairs(unittest.TestCase):
             with self.assertRaises(MasonError) as cm:
                 compile_text(('' if text.startswith('box') else 'box: 7 wide, 5 deep, 4 tall\n') + text + '\n')
             self.assertIn(expect, str(cm.exception), text)
+
+
+class RefinementAfterStep49(unittest.TestCase):
+    def check(self, text, expect):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n' + text + '\n')
+        self.assertIn(expect, str(cm.exception), text)
+
+    def test_upstairs_on_its_own_a_floor_and_a_loading_door_line(self):
+        self.check('door: back, upstairs', "'upstairs' goes on the place it marks, like 'door: back upstairs'")
+        self.check('door: back, second floor', "is marked 'upstairs'")
+        self.check('door: back, on the first storey', "is marked 'upstairs'")
+        self.check('loading door: back', 'a door upstairs goes on the door line')
 
 
 class StepLabels(unittest.TestCase):

@@ -70,6 +70,8 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
         "'patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed'",
     ('pilaster', 'pilasters', 'panel', 'panels'):
         "pilasters are the corner posts standing out: write 'corners: stone bricks, standing out'",
+    ('loading door', 'goods door', 'upper door', 'door upstairs'):
+        "a door upstairs goes on the door line, like 'doors: front and back upstairs'",
     ('lintel', 'sill'): "lintels and sills are the trim: write it like 'trim: deepslate bricks'",
     ('spire', 'spires', 'cone', 'steeple'): "a spire goes on the roof line, like 'roof: spire, deepslate tiles', "
         "or on the tower line, like 'tower: front left, 3 wide, 3 storeys, spire'",

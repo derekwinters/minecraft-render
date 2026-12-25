@@ -57,7 +57,8 @@ def read_door(src, n, value):
         if upper or p == 'upstairs':
             where = _place((upper[1] or upper[2]) if upper else '', OUT)
             if where not in OUT:
-                _err(src, n, f"which wall upstairs? Write it like 'doors: front and back upstairs'")
+                _err(src, n, "'upstairs' goes on the place it marks, like 'door: back upstairs' (a door in "
+                             "the front, back, left or right wall), or 'doors: front and back upstairs'")
             up.append(where)
             continue
         p, m = _place(p, DOOR_PLACES), re.fullmatch(r'(\d+)(\s+blocks?)?\s+wide', p)
@@ -79,6 +80,9 @@ def read_door(src, n, value):
                          "for a pair of doors, say how wide, like 'door: front, oak, 2 wide'")
         elif re.fullmatch(r'off[\s-]+(centre|center|middle)|(not )?(in the )?(middle|centred|centered)', p):
             _err(src, n, "say which way and how far from the middle, like 'door: front, 1 right of the middle'")
+        elif re.search(r'\b(floor|storey|story|level)\b', p):
+            _err(src, n, "a door on the storeys above the ground one is marked 'upstairs', like "
+                         "'doors: front and back upstairs'")
         elif re.fullmatch(r'\d+(\s+blocks?)?\s+(tall|high)', p):
             _err(src, n, "a door is always 2 high: leave out the height, like 'door: front, oak, 2 wide'")
         elif p.startswith('wing '):
