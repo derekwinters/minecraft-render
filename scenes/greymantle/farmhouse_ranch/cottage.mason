@@ -9,7 +9,7 @@ site: 1x1 chunks                    # the 16 x 16 farmhouse plot
 at: 4 from left, 6 from front       # D1_BODY: walls x 4..11, z 6..11
 box: 8 wide, 6 deep, 4 tall, 2 tall upstairs   # 8 x 6; 4 rows, then a 2-row knee wall to y 7 (D1_WALL_TOP)
 storeys: 2                          # the ground storey and the half storey under the roof
-stairs: spruce, turning             # cottage_kit: spruce stairs, no ladders; a straight flight would block the back door
+stairs: spruce, turning             # cottage_kit: spruce stairs, no ladders (a straight flight would block the back door)
 raised: 1 block on mud bricks       # D1 plinth: mud bricks, main floor one step up
 cellar: 4 tall                      # cottage_kit B: 4 clear rows (the vault is under the whole plot)
 walls: spruce, no foot, not weathered   # spruce boards, no base course
@@ -17,7 +17,7 @@ corners: stripped spruce logs       # D1 trim: corner posts
 floor: oak                          # cottage_kit: oak floors
 doors: front and back, 1 right of the middle   # D1_DOOR_X and D1_BACK_DOOR_X: both at x 8
 porch: front, 2 deep, birch, roofed with dark oak, 4 posts, railed with oak   # D1_PORCH: birch deck, dark oak shed roof (eave y 4), oak fence posts and rails
-windows: 2 per wall, 1 on each side upstairs, 2 tall   # D1_WIN_*: 2 rows; the back has 3, 2 fit by its door
+windows: 2 per wall, 1 on each side upstairs, 2 tall   # D1_WIN_*: 2 rows; the stairs' landing closes the left's back one and the back's left one
 roof: gable, dark oak, not steep    # D1_ROOF_BASE: 45 degrees, ridge side to side at y 10
 dormers: 2 at the front             # D1_DORMERS: x 4..6 and 9..11, windows y 7..8
-chimney: back right, bricks         # D1_CHIMNEY: brick stack at the back right
+chimney: inside, back right, bricks, with a hearth   # D1_CHIMNEY: a brick stack at (9, 9) through the back slope; the hearth in its foot

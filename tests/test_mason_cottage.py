@@ -43,7 +43,9 @@ class MasonCottage(unittest.TestCase):
     def test_the_parts(self):
         b = self.b
         self.assertEqual(set(b.door.at), {'front', 'back'})
-        self.assertTrue(b.chimney.back and b.chimney.right)
+        self.assertTrue(b.chimney.back and b.chimney.right and b.chimney.inside and b.chimney.hearth)
+        self.assertEqual((b.chimney.x, b.chimney.z), S.D1_CHIMNEY)       # the Python stack, through the back slope
+        self.assertEqual(b.world.get(*S.D1_CHIMNEY[:1], S.F, S.D1_CHIMNEY[1]).name, 'campfire')
         self.assertTrue(b.box.cellar and b.stairs.turning and not b.ladder)   # a straight flight would block the back door
         self.assertEqual(b.stairs.way, 'turning in the back left corner')
         self.assertEqual(b.theme, 'greymantle')

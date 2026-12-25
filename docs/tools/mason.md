@@ -652,8 +652,8 @@ y = 7 on a one-block mud brick plinth, a 45 degree dark oak gable with
 its ridge side to side at y = 10, two dormers on the front slope, a full
 width porch 2 deep with a dark oak lean-to roof on four oak posts and an oak railing, front and back doors at x = 8
 (one right of the middle), 2-tall windows (two at the front at x = 5 and
-10, two in each side, one in each gable), a brick chimney at the back
-right, turning spruce stairs to the half storey and a cellar. It is in the greymantle theme and names its own blocks where the
+10, two in each side, one in each gable), a brick stack inside at the back
+right, up through the back slope, with a hearth in its foot, turning spruce stairs to the half storey and a cellar. It is in the greymantle theme and names its own blocks where the
 spruce cottage differs (and turns off the theme's weathering and steep
 roof with `not`, and its foot with `no foot`). `python -m blockrender
 scenes/greymantle/farmhouse_ranch/cottage_mason.py` renders it, with
@@ -669,13 +669,13 @@ Done since the first version, each now in `cottage.mason`:
 | A different number of windows on each wall | `1 on each side upstairs` (step 41) puts one window in the middle of each gable; the rest is `2 per wall`. The Python back wall has 3, with one beside the back door; Mason keeps a block clear beside a door, so 2 fit. |
 | Stairs, not a ladder: with 4-row storeys a straight flight along the back wall would cover the back door | `stairs: spruce, turning` (step 42): up the left wall, a landing in the back left corner, along the back wall. The landing closes the left wall's back window (z = 10) and the back wall's left one (x = 5): Mason keeps a window off a stair inside it |
 | A porch roof of its own block, on four posts, with a railing; its roof meeting the wall at the girt (eave y = 4) | `porch: front, 2 deep, birch, roofed with dark oak, 4 posts, railed with oak` (step 43): oak fence posts at x = 4, 7, 9 and 11 (the Python's at 4, 6, 9 and 11, round its 2-wide steps) and an oak railing open at the step |
+| A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` (step 44): the stack at the Python's x = 9, z = 9, a fire in its foot; its top at y = 12, the Python's (with its cap) at 13 |
 
 What the Python cottage has that Mason can't say yet, each with a
 wording it could take:
 
 | Missing | Suggested Mason |
 |---|---|
-| A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` |
 | A window beside a door (the Python back wall's x = 7) | `windows: ..., next to the doors` |
 | A window beside a stair or landing (the Python stair passes its back windows) | `windows: ..., over the stairs` |
 | Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce battens every 2` |
@@ -684,10 +684,10 @@ wording it could take:
 | A porch roof running one block past each side of the deck | `porch: ..., roofed with dark oak, past the sides` |
 | Window shutters | `windows: 2 per wall, oak shutters` |
 | Sills under the windows without lintels | `trim: oak slabs, sills only` |
-| A cap on the chimney (trapdoors round a lit campfire) | `chimney: back right, bricks, capped` |
+| A cap on the chimney (trapdoors round a lit campfire), and a brick breast in front of the hearth | `chimney: inside, back right, bricks, with a hearth, capped` |
 | A cellar under the whole plot, in its own stone, down a stair rather than a ladder | `cellar: 4 tall, under the whole plot, deepslate bricks, stairs down` |
 | The yard: a path to the steps, a picket fence, flower beds and bushes | `yard: path to the front, picket fence, flowers` |
-| The rooms: kitchen, hearth, table, beds, storage chests | later: a `room:` word, one line per room |
+| The rooms: kitchen, table, beds, storage chests | later: a `room:` word, one line per room |
 
 ## Seeing a file
 
@@ -2255,3 +2255,21 @@ needed a change; every file still compiles to exactly the same blocks.
 | `chimney: back right, with a hearth`: "a hearth is in the middle of a wall" | the same, then "or put the chimney inside, like 'chimney: inside, back right, with a hearth'" | A hearth at a corner is what an inside chimney gives. (Made with step 44.) |
 | `chimney: back right, inside the house`: "there is no block called 'the house'" (a mark read by its shortest name) | the same as `inside` | A mark is now read by its longest name that fits, on every line. |
 | a check that an inside stack isn't just inside a door | taken out | The stack is two blocks from every wall, so it never can be. |
+
+### Greymantle 5: the cottage's chimney inside, and a reread
+
+`cottage.mason` now says `chimney: inside, back right, bricks, with a
+hearth`: the brick stack stands at the Python cottage's (9, 9), a block
+in from the back and right walls, just behind the right dormer, with a
+fire in its foot, rising through the half storey and the back slope to
+y = 12. The turning stairs and the cellar's ladder stay clear of it.
+
+Reread the whole file as a reader on a phone would. Two notes had gone
+stale and were reworded: the windows line said "2 fit by its door" (the
+stairs' landing now closes the left wall's back window and the back
+wall's left one), and the stairs line's note became one plain clause.
+Every line still says one fact in the words of its step.
+
+`tests/test_mason_cottage.py` checks the stack against `D1_CHIMNEY`, the
+porch against `D1_PORCH_EAVE`, the posts and the railing, and the
+turning stairs. Blocks that changed on purpose: only the cottage's.

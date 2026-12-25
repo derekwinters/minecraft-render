@@ -3,7 +3,7 @@
     python -m blockrender scenes/greymantle/farmhouse_ranch/cottage_mason.py
 
 writes out/cottage_mason_iso.png, _front.png and _section.png (cut through the
-middle and the left wall: storeys, half storey, stairs and cellar), each label quoting the line of cottage.mason
+middle and the left wall: storeys, half storey, stairs, hearth and cellar), each label quoting the line of cottage.mason
 it shows, and out/cottage_mason_compare.png:
 the Python cottage's exterior (exterior_studies.design1 in the spruce finish, the
 approved shell, without its interior and vault) on the left and the Mason cottage
@@ -77,6 +77,8 @@ def section_labels(b, zcut):
             L(said(b, 'stairs') + f'  ({len(b.stairs.cells)} up, {b.stairs.way})', (lx + 0.5, ly + 1, lz + 0.5),
               side='left'),
             L(said(b, 'floor'), (x.x0 + 1.5, x.base - 0.5, zcut), side='left'),
+            L(f'Hearth: a fire in the stack\'s foot, y = {b.chimney.fire[1]}', (b.chimney.x + 0.5, x.base + 0.5,
+                                                                              b.chimney.z + 0.5), side='right'),
             L(said(b, 'raised'), (x.x1 + 0.5, 0.5, zcut), side='right')]
 
 
