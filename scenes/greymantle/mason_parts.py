@@ -14,13 +14,15 @@
     "kit", so a Mason build weathers exactly like a castlekit form), and the
     same table read backwards (cracked / mossy -> stone bricks) so the
     look-around statements see a weathered brick as plain wall;
-  * four PARTS, thin wrappers over castlekit/parts.py, for the pieces whose
-    geometry is genuinely algorithmic:
+  * five PARTS, for the pieces whose geometry is genuinely algorithmic (the
+    first four are thin wrappers over castlekit/parts.py):
 
       cellar shell     the storage cellar's ring, slabs and dig (storage_cellar_shell)
       storage cellar   the one storage room, drawn from a plan grid (storage_cellar)
       cellar stair     the straight cellar flight, solid under every tread (cellar_stair)
       chimney fire     the style's campfire and trapdoor housing on a stack (chimney_fire)
+      scissor stair    an up flight over a cellar flight in one 1-wide strip, both
+                       from one landing cell (the tavern's; tavern_kit.stairs)
 """
 import os
 import random
@@ -100,6 +102,53 @@ def chimney_fire(ctx, o, plan):
     if 'hay' in o:
         opts['signal_hay'] = o['hay']
     P.chimney_fire(ctx.canvas(), o['x'], o['z'], o['top'], opts)
+
+
+def scissor_stair(ctx, o, plan):
+    """The tavern's scissor stair (tavern/tavern_kit.py, stairs()): in one
+    1-wide strip, an UP flight of `up` treads (block y 0 .. up-1) climbing
+    toward the landing cell and, under it, a CELLAR flight of `down` treads
+    (block y -2 down) going away from the same landing; both climb `climbing`.
+    Reads the ground-floor row (y -1) under the strip, after carving
+    `headroom` clear rows over every tread: under the up flight's low end the
+    `stringer` stays only where that floor stays, and the `railing` goes on
+    `railing side` of the cellar flight only where the floor was opened."""
+    f = o['climbing']
+    along_x = f in ('+x', '-x')
+    if ('x' in o) == ('z' in o) or ('z' in o) != along_x:
+        raise ctx.error('scissor stair: a flight climbing left/right (along x) takes "z N" '
+                        '(its strip), one climbing front/back takes "x N"')
+    s = o['z'] if along_x else o['x']
+    da = VEC[f][0] if along_x else VEC[f][1]
+    land, n_up, n_down, head = o['landing'], o['up'], o['down'], o.get('headroom', 3)
+
+    def cell(a, y):
+        return (a, y, s) if along_x else (s, y, a)
+
+    up = [cell(land - da * (n_up - k), k) for k in range(n_up)]
+    down = [cell(land - da * (1 + k), -2 - k) for k in range(n_down)]
+    bottom = -2 - (n_down - 1)                      # the cellar's walking level
+    keep = {(x, y + dy, z) for x, y, z in up + down for dy in range(1, head + 1)}
+    c = ctx.canvas()
+    for x, y, z in up:
+        c.put_block(x, y, z, o['step'], facing=f, half='bottom')
+        for yy in range(0, y):                      # closed under its low end
+            if (x, yy, z) not in keep and c.get(x, -1, z) is not None:
+                c.put_block(x, yy, z, o['stringer'])
+    for x, y, z in down:
+        c.put_block(x, y, z, o['cellar step'], facing=f, half='bottom')
+        for yy in range(bottom, y):
+            c.put_block(x, yy, z, o['fill'])
+    for p in sorted(keep):
+        c.remove(*p)
+    for x, y, z in up:                              # stringers only where the floor stays
+        if c.get(x, -1, z) is None:
+            for yy in range(0, y):
+                c.remove(x, yy, z)
+    rx, rz = VEC[o['railing side']]
+    for x, y, z in down:                            # the railing beside the opened floor
+        if c.get(x, -1, z) is None:
+            c.put_block(x + rx, 0, z + rz, o['railing'])
 
 
 CELLAR_KINDS = {
@@ -289,3 +338,11 @@ def setup(style):
                    keys={'x': 'int', 'z': 'int', 'top': 'int',
                          'housing': ('trapdoor', 'wide', 'none'), 'fire': 'bool', 'hay': 'bool'},
                    doc="the style's lit campfire and its housing on a chimney's top row"))
+    style.add(Part('scissor stair', scissor_stair,
+                   required=('landing', 'up', 'down', 'climbing', 'step', 'cellar step',
+                             'stringer', 'fill', 'railing', 'railing side'),
+                   keys={'x': 'int', 'z': 'int', 'landing': 'int', 'up': 'int', 'down': 'int',
+                         'climbing': 'dir', 'step': 'block', 'cellar step': 'block',
+                         'stringer': 'block', 'fill': 'block', 'railing': 'block',
+                         'railing side': 'dir', 'headroom': 'int'},
+                   doc='an up flight over a cellar flight in one 1-wide strip, from one landing'))

@@ -24,17 +24,48 @@ ESTIMATE** (the tagged constants in `tavern_kit.py`).
 | `tavern.py` | the ten renders (below) |
 | `export_tavern.py` | `.litematic`, `.nbt`, the layer-by-layer HTML viewer and the placement note in `out/tavern/`, in the plot frame |
 | `test_tavern.py` | the plot, the lane, the lawn, walkability, stairs, rooms, bar, hearth, hanging things, jetty, roof, glow, export checks |
+| `tavern.mason` | the same tavern written in the Mason build language (see *The tavern in Mason* below) |
+| `tavern_mason_compare.py` | the Python and Mason builds side by side, the diff overlay, and the Mason file's own views |
 
 ```
 python -m blockrender scenes/greymantle/tavern/tavern.py
 python scenes/greymantle/tavern/export_tavern.py [OUT_DIR]
 python -m unittest scenes/greymantle/tavern/test_tavern.py
+python -m blockrender scenes/greymantle/tavern/tavern_mason_compare.py
+python scenes/greymantle/check_mason_identity.py tavern
 ```
 
 Renders: `tavern_iso_front`, `tavern_iso_rear`, `tavern_front` (elevation),
 `tavern_plan_cellar`, `tavern_plan_ground`, `tavern_plan_upper`,
 `tavern_cutaway_cellar`, `tavern_cutaway_ground`, `tavern_cutaway_upper` and
-`tavern_section` (through the stair strip), all `out/*.png`.
+`tavern_section` (through the stair strip), all `out/*.png`. From the Mason
+file: `tavern_mason_compare`, `tavern_mason_diff`, and its views
+`tavern_mason_iso_front_left`, `tavern_mason_iso_back_right`,
+`tavern_mason_front`, `tavern_mason_plan_m5`, `tavern_mason_plan_0`,
+`tavern_mason_plan_6`, `tavern_mason_cutaway_0` and
+`tavern_mason_section_z_11`.
+
+## The tavern in Mason
+
+`tavern.mason` describes the whole tavern in the Mason build language
+(docs/tools/mason.md): every size as a named dimension with its source (the
+same names and values as the constants in `tavern_kit.py`, with heights counted
+from the taproom's walking level, y 0, instead of in-game Y), the build's
+roles, and the build in the same order as `build()`. The cellar, the taproom
+and the guest rooms are furnished from plan grids. `game y: GROUND` tells the
+weathering that y 0 is in-game Y 93, so the stone weathers by the same
+positions as the Python build. The scissor stair is the greymantle part
+`scissor stair` (`scenes/greymantle/mason_parts.py`), because its stringers and
+railing depend on where the floors are cut.
+
+`python scenes/greymantle/check_mason_identity.py tavern` compiles the file
+and compares it block for block (position, block, properties) with
+`tavern_kit.build()` moved down by `GROUND`: **TOTAL DIFF 0, 1,358 blocks**.
+`scenes/greymantle/test_mason_tavern.py` holds it to that, pins its hash (in
+`test_mason_hut.py`), and runs the Python tavern's own stair and walk checks
+on the Mason build. The Python tavern stays the source of the renders and the
+export. A change to `tavern_kit.py` that the .mason file does not repeat shows
+up as a difference.
 
 ## Layout (the plot frame: x left to right along the front, y up, z into the building)
 

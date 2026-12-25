@@ -11,7 +11,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut (also in the Mason build language), the market stall and the bridges."
+summary = "The grey stone castle style: ward 1's curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern (also in the Mason build language), the apothecary, the apiary, the bank (small and large), the barracks, the windmill, the logging hut (also in the Mason build language), the market stall and the bridges."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -692,6 +692,29 @@ exports = [
   "out/tavern/tavern_viewer.html",
   "out/tavern/tavern_placement.txt",
 ]
+readme = "tavern/README.md"
+
+# The tavern again, compiled from the Mason build language (tavern/tavern.mason,
+# docs/tools/mason.md): block for block the same as tavern_kit.build()
+# (check_mason_identity.py: TOTAL DIFF 0). One scene renders every picture.
+[[module]]
+id = "tavern-mason"
+title = "Tavern in Mason"
+summary = "The tavern written in the Mason build language instead of Python, identical block for block (1358 blocks)."
+scene = ["tavern/tavern_mason_compare.py"]
+outputs = [
+  { glob = "out/tavern_mason_compare.png", caption = "Python tavern (left) and Mason file (right): TOTAL DIFF 0" },
+  { glob = "out/tavern_mason_diff.png", caption = "Diff overlay: differing cells would be marked red or magenta" },
+  { glob = "out/tavern_mason_iso_front_left.png", caption = "Front (north) side, from tavern.mason" },
+  { glob = "out/tavern_mason_iso_back_right.png", caption = "Back and east side" },
+  { glob = "out/tavern_mason_front.png", caption = "Front elevation" },
+  { glob = "out/tavern_mason_plan_m5.png", caption = "Cellar plan: the barrel racks and chests of the cellar plan grids" },
+  { glob = "out/tavern_mason_plan_0.png", caption = "Ground floor plan: the taproom and bar plan grids" },
+  { glob = "out/tavern_mason_plan_6.png", caption = "Upper floor plan: the guest-room plan grid" },
+  { glob = "out/tavern_mason_cutaway_0.png", caption = "Taproom cutaway" },
+  { glob = "out/tavern_mason_section_z_11.png", caption = "Section through the stair strip: the scissor stair part" },
+]
+hero = "tavern_mason_compare.png"
 readme = "tavern/README.md"
 
 # The apothecary: a standalone oast house in the greymantle style on ONE 16 x 16 plot (usable

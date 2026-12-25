@@ -1,4 +1,5 @@
-"""The Mason logging hut against the Python form, block for block.
+"""The Mason logging hut against the Python form, block for block (the tavern:
+test_mason_tavern.py; the pinned hashes here cover every greymantle .mason file).
 
     python -m unittest discover -s scenes/greymantle -p 'test_mason*.py'
 """
@@ -87,14 +88,16 @@ class TestMasonLoggingHut(unittest.TestCase):
         self.assertEqual([w.get(x, 2, 1).name for x in (2, 3, 4)], ['lantern'] * 3)
 
     # review B7: the parts are Python, so they must give the same blocks in a fresh
-    # process with any hash seed; the hut uses every greymantle part
+    # process with any hash seed; the hut and the tavern together use every
+    # greymantle part (the tavern only the scissor stair)
     def test_pinned_hashes_in_fresh_processes(self):
         import subprocess
         from blockrender.mason.parts import load_style
-        with open(C.MASON) as f:
-            hut = f.read()
-        used = {ln.split(':', 1)[1].split(',')[0].strip() for ln in hut.splitlines()
-                if ln.startswith('part:')}
+        used = set()
+        for path in (C.MASON, C.TAVERN_MASON):
+            with open(path) as f:
+                used |= {ln.split(':', 1)[1].split(',')[0].strip() for ln in f.read().splitlines()
+                         if ln.startswith('part:')}
         self.assertEqual(used, set(load_style('greymantle', HERE).parts))
         script = ('import sys; sys.path.insert(0, {repo!r}); '
                   'from blockrender.mason import compile_file; '
@@ -131,6 +134,8 @@ PINNED = {
         '1daa82c43e643921d8d0b265d289b5ef0f549116c0b753d99e60b663194c6b13',
     ('market_stall.mason', 'timber'):
         '97833e29d84d1f65b1e6f82c6be21342f50c5ad58982f0920360ea49d98ece46',
+    (os.path.join('tavern', 'tavern.mason'), None):
+        '977be0254690e0ac5602a169f23382dd94e76f3c6eb348ebf038532a7a8e3bb8',
 }
 
 

@@ -202,10 +202,10 @@ logging_hut.mason:110: storage cellar: cell (4, 1) "#": the outer ring must be a
 
 A style folder can offer named **parts** written in Python
 (`scenes/greymantle/mason_parts.py`). A part declares the option words it
-accepts, so a `part:` line is checked like any other. Greymantle offers four,
-thin wrappers over the existing castlekit parts: `cellar shell`,
+accepts, so a `part:` line is checked like any other. Greymantle offers five:
+four thin wrappers over the existing castlekit parts, `cellar shell`,
 `storage cellar` (which takes its whole layout as a plan grid), `cellar
-stair` and `chimney fire`. Algorithms stay in Python and reviewed code;
+stair` and `chimney fire`, and the tavern's `scissor stair`. Algorithms stay in Python and reviewed code;
 the layout and the numbers move to the file.
 
 ## The identity result
@@ -216,7 +216,8 @@ the plot pad, the style weathering and the warm trim of `logging_hut_decor.py`),
 compared as (x, y, z, block, properties) in the module frame:
 
 ```
-$ python scenes/greymantle/check_mason_identity.py
+$ python scenes/greymantle/check_mason_identity.py "logging hut"
+== logging hut: logging_hut.mason
 python form : 2323 blocks
 mason file  : 2323 blocks, sha256 4695968d10c91cded48d547d48db89278be9c496d6d8bb3ef255f84fe11620ec
 only python : 0
@@ -252,6 +253,28 @@ grid:
 The renders (`out/logging_hut_mason_compare.png`, the Python and Mason
 builds side by side, and `out/logging_hut_mason_diff.png`, the overlay) are on
 the *Logging hut in Mason* page of the greymantle style.
+
+### The second identity result: the tavern
+
+`scenes/greymantle/tavern/tavern.mason` against the Python tavern
+(`tavern_kit.build()`, moved down by its walking level, Y 93, into the module
+frame): 1,358 blocks, `TOTAL DIFF: 0`
+(`python scenes/greymantle/check_mason_identity.py tavern`). Almost all of it is
+plain Mason: two rooms with walls, floors, doors and windows, a gable roof with
+plastered gable ends, `place:` and `fill:` lines for the timber frame,
+partitions and chimney, and seven plan grids for the furniture (cellar racks,
+taproom and bar, guest rooms). Two things needed more:
+
+- **`game y:`**, a new header line. Greymantle's weathering hashes each block's
+  position, and the Python tavern stands at Y 93, so the same stone at y 0 in
+  Mason weathered differently (110 of its stone bricks). `game y: GROUND` hands the
+  weathering in-game positions and changes nothing else; the default, 0,
+  leaves every other file's blocks as they were.
+- **`scissor stair`**, a greymantle part: an up flight over a cellar flight in
+  one strip, whose stringers and railing depend on where carving the headroom
+  opened the floor. That is an algorithm, so it is a part, not notes.
+
+The renders are on the *Tavern in Mason* page.
 
 ## Written from scratch: the market stall
 

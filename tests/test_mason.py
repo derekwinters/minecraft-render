@@ -737,7 +737,7 @@ from blockrender.mason import compile_file
 print(compile_file({path!r}).hash())
 '''
 FILES = [os.path.join(REPO, 'scenes', 'greymantle', f) for f in
-         ('logging_hut.mason', 'market_stall.mason')]
+         ('logging_hut.mason', 'market_stall.mason', os.path.join('tavern', 'tavern.mason'))]
 
 
 class TestGameY(unittest.TestCase):

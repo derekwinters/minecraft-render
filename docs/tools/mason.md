@@ -17,11 +17,17 @@ python -m blockrender.mason parts   scenes/greymantle/market_stall.mason   # the
 Add `--variant NAME` to build a named variant, and `--out DIR` to render
 somewhere other than `out/`.
 
-Two complete examples are in the repo:
+Three complete examples are in the repo:
 
 - `scenes/greymantle/market_stall.mason`: a small shop written from scratch.
 - `scenes/greymantle/logging_hut.mason`: the logging hut, block for block the
   same as its Python form.
+- `scenes/greymantle/tavern/tavern.mason`: the tavern (cellar, taproom, bar,
+  jettied guest-room storey, gable roof, chimney, scissor stair), block for
+  block the same as its Python form, `tavern_kit.py`.
+
+`python scenes/greymantle/check_mason_identity.py` compares both against their
+Python forms.
 
 ## Reading a Mason file
 
@@ -598,6 +604,7 @@ Greymantle's parts:
 | `cellar stair` | `x N` or `z N` (the flight's line), `from N` (the bottom tread), `depth N`, `climbing <direction>`, `step`, `fill`, `headroom` | A straight stair 1 wide from the cellar up to the ground floor, solid under every tread. |
 | `chimney fire` | `x`, `z`, `top` (the stack's top row), `housing trapdoor/wide/none`, `fire yes/no`, `hay yes/no` | The style's lit campfire on a chimney, hidden in its housing. |
 | `storage cellar` | `depth N`, `chests high N`, `spacers`, `band N`, `cornice N`, `frames labelled/open`, and a `plan:` | The one storage room, drawn from a plan grid at the cellar floor (below). |
+| `scissor stair` | `z N` (or `x N`: the 1-wide strip), `landing N` (the landing cell along the strip), `up N`, `down N` (treads), `climbing <direction>` (both flights climb toward the landing), `step`, `cellar step`, `stringer`, `fill`, `railing`, `railing side <direction>`, `headroom` | The tavern's stair: an up flight (block y 0 .. up-1) and, under it, a cellar flight (block y -2 down, solid `fill` under each tread) from one landing cell, with `headroom` rows carved clear over every tread. It reads the ground-floor row (y -1) after carving: the `stringer` under the up flight's low end stays only where that floor stays, and the `railing` goes beside the cellar flight only where the floor was opened. |
 
 The `storage cellar` plan's legend words:
 
@@ -725,8 +732,8 @@ is that a change is **seen**.
 **Pinned hashes.** Each example's hash is written down in a test
 (`scenes/greymantle/test_mason_hut.py`, `PINNED`), and the same test
 compiles each example in fresh processes with different `PYTHONHASHSEED`
-values and checks they give the pinned hash. The logging hut uses every
-greymantle part, so the parts are held to it too. `tests/test_mason.py`
+values and checks they give the pinned hash. The logging hut and the tavern
+together use every greymantle part, so the parts are held to it too. `tests/test_mason.py`
 does the same seed check for a plain-style file.
 
 When a change to the blocks is **intended** (a new roof shape, a role

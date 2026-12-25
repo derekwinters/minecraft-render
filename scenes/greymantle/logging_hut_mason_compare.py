@@ -38,20 +38,20 @@ BG = (236, 233, 226)        # the house background
 MARKET = os.path.join(HERE, 'market_stall.mason')
 
 
-def main():
-    os.makedirs(TILES, exist_ok=True)
-    w0, info, b, own = S.build()
-    r = compile_file(C.MASON)
+def compare(w0, r, stem, title_py, title_mason, subject, cam=None, scale=SCALE):
+    """Render out/<stem>_compare.png (the Python world and the Mason build side
+    by side, the same camera and scale, the block-for-block result in the
+    caption) and out/<stem>_diff.png (the Mason build with every differing
+    cell marked). Both worlds in the module frame. Returns the total diff."""
     only_py, only_mason = C.diff(w0, r.world)
     total = len(only_py) + len(only_mason)
-    cam = iso('back-right', yaw=YAW)              # the door side (front-left in Mason terms)
+    cam = cam or iso('back-right', yaw=YAW)
     st = Style(label_size=24)
     tiles = []
     for tag, w in (('python', w0), ('mason', r.world)):
-        p = os.path.join(TILES, f'{tag}.png')
-        render(w, cam, p, scale=SCALE, style=st,
-               title=('Python: castlekit form logging_hut' if tag == 'python' else
-                      'Mason: logging_hut.mason'),
+        p = os.path.join(TILES, f'{stem}_{tag}.png')
+        render(w, cam, p, scale=scale, style=st,
+               title=title_py if tag == 'python' else title_mason,
                note=f'{len(w.blocks)} blocks')
         tiles.append(Image.open(p).convert('RGB'))
     hgt = max(t.height for t in tiles) + 130
@@ -66,7 +66,7 @@ def main():
                             f'({len(only_py)} only in Python, {len(only_mason)} only in Mason)',
            fill=(30, 30, 30), font=font(30))
     d.text((40, hgt - 55), f'Mason sha256 {r.hash()}', fill=(70, 70, 70), font=font(22, bold=False))
-    sheet.save(os.path.join(OUT, 'logging_hut_mason_compare.png'))
+    sheet.save(os.path.join(OUT, f'{stem}_compare.png'))
     # ---- diff overlay
     dw = World()
     dw.blocks = dict(r.world.blocks)
@@ -79,10 +79,20 @@ def main():
         x, y, z = (only_py or only_mason)[0][:3]
         labels.append(L(f'{total} differing cells (red: only Python, magenta: Mason)',
                         (x + 0.5, y + 0.5, z + 0.5), 'right'))
-    render(dw, cam, os.path.join(OUT, 'logging_hut_mason_diff.png'), labels=labels, style=st,
-           title=f'Logging hut, Python vs Mason: {total} differing cells'
+    render(dw, cam, os.path.join(OUT, f'{stem}_diff.png'), labels=labels, style=st,
+           title=f'{subject}, Python vs Mason: {total} differing cells'
                  + (' (identical, nothing to mark)' if not total else ''),
            note=f'Mason build shown; {len(r.world.blocks)} blocks; sha256 {r.hash()[:12]}')
+    return total
+
+
+def main():
+    os.makedirs(TILES, exist_ok=True)
+    w0, info, b, own = S.build()
+    r = compile_file(C.MASON)
+    # the door side (front-left in Mason terms)
+    compare(w0, r, 'logging_hut_mason', 'Python: castlekit form logging_hut',
+            'Mason: logging_hut.mason', 'Logging hut')
     # ---- the Mason files' own views
     render_views(r, out=OUT)
     for variant in (None, 'timber'):

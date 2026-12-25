@@ -1,0 +1,430 @@
+# The tavern, written in Mason: see docs/tools/mason.md.
+# The same build as the Python tavern, tavern_kit.py: check_mason_identity.py
+# compiles this file and compares it block for block with tavern_kit.build(),
+# moved down by GROUND so that its walking level is y 0.
+#
+#   python -m blockrender.mason check   scenes/greymantle/tavern/tavern.mason
+#   python -m blockrender.mason explain scenes/greymantle/tavern/tavern.mason
+#   python -m blockrender.mason render  scenes/greymantle/tavern/tavern.mason
+#
+# A grey stone ground storey with the taproom, the bar and the hearth, over a
+# stone cellar of barrels; a timber-and-plaster upper storey of three guest
+# rooms off a corridor, jettied one block out over the front, under a steep
+# deepslate-tile gable roof with a stone chimney on the left, west, gable.
+# y 0 is the taproom's walking level, in-game Y 93: the cellar walks at y -5,
+# the guest rooms at y 6.
+
+mason: 1
+title: Tavern, in Mason
+name: tavern_mason
+style: greymantle
+colourway: light
+plot: PLOT by PLOT, border BORDER
+compass: north -z           # the front door faces north onto the lane
+game y: GROUND              # y 0 is in-game Y 93: the stone weathers by its in-game position
+views: hero = iso front-left, rear = iso back-right, front, cellar plan = plan level -5, ground plan = plan level 0, upper plan = plan level 6, taproom cutaway = cutaway level 0, stair section = section z 11
+
+dimensions:
+  # the plot
+  PLOT: 16, user: the tavern fits on one 16 by 16 plot, as every plot module
+  BORDER: 2, user: the 2-block gravel lane round every plot; usable x and z 2..13
+  GROUND: 93, user: walking level Y 93 on the plot pad, as every plot module
+  # footprint
+  X0: 3, estimate: stone storey x 3..12, 10 wide; the chimney and verges reach x 2 and 13
+  X1: 12, estimate
+  Z0: 5, estimate: the stone front face; the front lawn is z 2..4
+  Z1: 12, estimate: the back wall, flush under the eaves
+  JETTY: 1, estimate: the upper storey juts this far out over the front only
+  UP_Z0: Z0 - JETTY, derived: the upper storey's front wall, z 4
+  # heights: walking levels; floors sit one below
+  CELLAR_ROWS: 4, estimate: clear rows in the cellar
+  CELLAR_Y: -CELLAR_ROWS - 1, derived: cellar walking level y -5, smooth-stone floor y -6
+  STONE_ROWS: 5, estimate: stone storey rows y 0..4
+  BAND_Y: STONE_ROWS - 1, derived: the polished-diorite band, the top stone row
+  UPPER_Y: STONE_ROWS + 1, derived: guest-room walking level y 6, jetty and floor y 5
+  UPPER_ROWS: 4, estimate: upper wall rows y 6..9
+  PLATE_Y: UPPER_Y + UPPER_ROWS, derived: wall plate and ceiling y 10
+  # roof
+  ROOF_OVERHANG: 1, estimate: eaves one past the jetty and the back wall, verges one past each gable
+  EAVE_Z0: UP_Z0 - ROOF_OVERHANG, derived: front eave row z 3
+  EAVE_Z1: Z1 + ROOF_OVERHANG, derived: back eave row z 13
+  ROOF_DEPTH: EAVE_Z1 - EAVE_Z0, derived
+  RIDGE_Z: EAVE_Z0 + ROOF_DEPTH / 2, derived: ridge row z 8, halfway between the eaves
+  RIDGE_Y: PLATE_Y + RIDGE_Z - EAVE_Z0, derived: 45-degree roof, ridge y 15
+  # frame and openings
+  POST_X1: 6, estimate: upper-storey posts in the front and back walls at x 3, 6, 9, 12, the partitions
+  POST_X2: 9, estimate
+  DOOR_X: 7, estimate: the front door to the taproom
+  WIN_H: 2, estimate: window height on both storeys, from one row above the floor
+  TAPROOM_WINDOW_X: 4, estimate: front windows x 4..5, taproom
+  BAR_WINDOW_X: 10, estimate: front windows x 10..11, bar
+  BACK_WINDOW_X: 9, estimate: back windows x 9..10, over the low treads
+  WEST_WINDOW_Z: 6, estimate: by the front table
+  EAST_WINDOW_Z: 10, estimate: past the back bar; upstairs, the corridor end
+  ROOM_WINDOW_Z: 6, estimate: the side windows of rooms A and C, z 6..7
+  # upper floor plan
+  ROOM_A_X0: 4, estimate: guest rooms A, B, C are x 4..5, 7..8, 10..11, front windows the same
+  ROOM_B_X0: 7, estimate
+  ROOM_C_X0: 10, estimate
+  CORRIDOR_WALL_Z: 9, estimate: the partition between the rooms and the corridor
+  CORRIDOR_Z: 10, estimate: the corridor, 1 wide
+  ROOM_A_DOOR: 5, estimate: room doors in the corridor wall
+  ROOM_B_DOOR: 8, estimate
+  ROOM_C_DOOR: 10, estimate
+  CORRIDOR_LANTERN_X: 7, estimate
+  # hearth and chimney
+  HEARTH_Z: 9, estimate: firebox in the west wall, at the back of the taproom side
+  CHIMNEY_X: X0 - 1, derived: the stack stands outside the west wall, x 2, the usable edge
+  CHIMNEY_TOP: RIDGE_Y + 1, derived: last stack row y 16; the campfire on top at y 17
+  # the stairs, a scissor stair: the up flight over the cellar flight, one strip
+  STAIR_Z: 11, estimate: the 1-wide stair strip along the back wall
+  UP_X: 10, estimate: the up flight's first tread; it rises toward the left, west
+  UP_TREADS: UPPER_Y, derived: 6 treads, x 10..5, rise 1 per block
+  LANDING_X: UP_X - UP_TREADS, derived: the landing x 4, the top of both flights
+  CELLAR_TREADS: -CELLAR_Y - 1, derived: 4 treads, x 5..8, then the cellar floor at x 9
+  HEADROOM: 3, estimate: clear rows over every tread
+  # entrance
+  PATH_X0: 6, estimate: the 3-wide dirt path across the front lawn, x 6..8
+  PATH_X1: 8, estimate
+  SIGN_X: 8, estimate: the hanging sign, just right of the door, over the path
+  SIGN_Y: 2, estimate: head height clear under it; its arm one row up
+  LAMP_A_X: 5, estimate: lantern posts either side of the path at the lane edge
+  LAMP_B_X: 9, estimate
+  LAMP_HIGH: 2, estimate: the posts' height under the lantern
+
+roles:
+  pad: grass_block
+  lane: gravel
+  floor_boards: spruce_planks
+  ceiling: spruce_planks
+  partition: calcite
+  cellar_floor: smooth_stone
+  frame: dark_oak_log
+  plaster: calcite
+  corbel: dark_oak_stairs
+  counter: stripped_spruce_log
+  table: dark_oak_slab
+  bench: dark_oak_stairs
+  tread: spruce_stairs
+  cellar_tread: stone_brick_stairs
+  stringer: spruce_planks
+  rack: spruce_slab
+  room_door: spruce_door
+  sign: spruce_hanging_sign
+  arm: spruce_fence
+  railing: spruce_fence
+  brewing: brewing_stand
+  fire: campfire
+  hearth: deepslate_bricks
+  bed_a: red_bed
+  bed_b: blue_bed
+  bed_c: green_bed
+
+# ---------------------------------------------------------------- the ground
+ground: pad, border lane
+
+# named for the labels: they build nothing
+area front lawn: x BORDER..PLOT - BORDER - 1, z BORDER..Z0 - 1
+area path: x PATH_X0..PATH_X1, z BORDER..Z0 - 1
+area chimney: x CHIMNEY_X, y -1..CHIMNEY_TOP + 1, z HEARTH_Z - 1..HEARTH_Z + 1
+area up flight: x LANDING_X + 1..UP_X, y 0..UP_TREADS - 1, z STAIR_Z
+area cellar flight: x LANDING_X + 1..LANDING_X + CELLAR_TREADS, y CELLAR_Y..-2, z STAIR_Z
+
+# ---------------------------------------------------------------- the cellar
+# dug out under the stone storey; its top course is the stone storey's footing
+clear: x X0..X1, y CELLAR_Y - 1..-1, z Z0..Z1
+room cellar: x X0..X1, y CELLAR_Y, z Z0..Z1
+  floor: cellar_floor
+  walls: height CELLAR_ROWS - 1, base course none
+
+# beams under the taproom floor, clear of the stair strip, and two hung lanterns
+plan cellar level -2:
+  legend:
+    #: leave                     # the walls
+    |: beam, axis z
+    *: lantern, hanging
+  grid:
+    ##########
+    #........#
+    #..|..|*.#
+    #..|..|..#
+    #..|..|..#
+    #.*|..|..#
+    #..|..|..#
+    ##########
+
+# barrel racks, 2 barrels high round the walls and down the middle, a spruce
+# shelf on each; two chests by the right wall at the stair foot
+plan cellar level CELLAR_Y:
+  legend:
+    #: leave
+    l: barrel, facing up, height 2     # the left wall rack
+    f: barrel, facing up, height 2     # the front wall rack
+    r: barrel, facing up, height 2     # the right wall rack
+    m: barrel, facing up, height 2     # the rack down the middle
+    c: chest, facing left
+  grid:
+    ##########
+    #.......c#
+    #.......c#
+    #l......r#
+    #l.mmmm.r#
+    #l......r#
+    #lffffffr#
+    ##########
+plan cellar level CELLAR_Y + 2:
+  legend:
+    #: leave
+    s: rack, half bottom
+  grid:
+    ##########
+    #........#
+    #........#
+    #s......s#
+    #s.ssss.s#
+    #s......s#
+    #ssssssss#
+    ##########
+
+# ---------------------------------------------------------------- the stone storey
+room stone storey: x X0..X1, z Z0..Z1
+  floor: floor_boards
+  walls: height BAND_Y                               # cobblestone plinth and footing, stone bricks
+  fill: accent_a, at stone storey.top, only on wall  # the polished-diorite band
+  window: front, at TAPROOM_WINDOW_X..TAPROOM_WINDOW_X + 1 and BAR_WINDOW_X..BAR_WINDOW_X + 1, y 1..WIN_H
+  window: back, at BACK_WINDOW_X..BACK_WINDOW_X + 1, y 1..WIN_H
+  window: left, at WEST_WINDOW_Z, y 1..WIN_H
+  window: right, at EAST_WINDOW_Z, y 1..WIN_H
+  door: front, at DOOR_X, lintel feature
+
+# the jetty: the upper floor's dark-oak sill beams, one block out over the
+# front, on upside-down stair corbels under the front posts
+place: frame, axis x, x X0..X1, y UPPER_Y - 1, z UP_Z0 and Z1
+place: frame, axis z, x X0 and X1, y UPPER_Y - 1, z UP_Z0 + 1..Z1 - 1
+place: corbel, facing back, half top, x X0 and POST_X1 and POST_X2 and X1, y UPPER_Y - 2, z UP_Z0
+
+# ---------------------------------------------------------------- the upper storey
+room upper storey: x X0..X1, y UPPER_Y, z UP_Z0..Z1
+  floor: floor_boards
+  walls: plaster, height UPPER_ROWS - 1, base course none, footing none
+  # the timber frame: posts, then the plate round the top, and the ceiling
+  place: frame, x X0 and POST_X1 and POST_X2 and X1, y UPPER_Y..PLATE_Y - 1, z UP_Z0 and Z1
+  place: frame, x X0 and X1, y UPPER_Y..PLATE_Y - 1, z CORRIDOR_WALL_Z
+  place: frame, axis x, x X0..X1, y PLATE_Y, z UP_Z0 and Z1
+  place: frame, axis z, x X0 and X1, y PLATE_Y, z UP_Z0 + 1..Z1 - 1
+  fill: ceiling, x X0 + 1..X1 - 1, y PLATE_Y, z UP_Z0 + 1..Z1 - 1
+  # plastered partitions: the corridor wall, and one between each two rooms
+  fill: partition, x X0 + 1..X1 - 1, y UPPER_Y..PLATE_Y - 1, z CORRIDOR_WALL_Z
+  fill: partition, x POST_X1 and POST_X2, y UPPER_Y..PLATE_Y - 1, z UP_Z0 + 1..CORRIDOR_WALL_Z - 1
+
+# the corridor behind the rooms: its front wall is the corridor wall, with a door to each room
+room corridor: x X0..X1, y UPPER_Y, z CORRIDOR_WALL_Z..Z1
+  door: front, at ROOM_A_DOOR, material room_door
+  door: front, at ROOM_B_DOOR, material room_door
+  door: front, at ROOM_C_DOOR, material room_door
+
+on upper storey:
+  window: front, at ROOM_A_X0..ROOM_A_X0 + 1 and ROOM_B_X0..ROOM_B_X0 + 1 and ROOM_C_X0..ROOM_C_X0 + 1, y UPPER_Y + 1..UPPER_Y + WIN_H
+  window: back, at ROOM_C_X0..ROOM_C_X0 + 1, y UPPER_Y + 1..UPPER_Y + WIN_H
+  window: left, at ROOM_WINDOW_Z..ROOM_WINDOW_Z + 1, y UPPER_Y + 1..UPPER_Y + WIN_H
+  window: right, at ROOM_WINDOW_Z..ROOM_WINDOW_Z + 1 and EAST_WINDOW_Z, y UPPER_Y + 1..UPPER_Y + WIN_H
+  place: lantern, hanging, x CORRIDOR_LANTERN_X, y PLATE_Y - 1, z CORRIDOR_Z
+
+# ---------------------------------------------------------------- the roof
+# a 45-degree deepslate-tile gable from the plate, plastered gable ends with a
+# dark-oak centre post, a small window in the right, east, gable
+on upper storey:
+  roof: gable, ridge along x, top PLATE_Y, overhang ROOF_OVERHANG, gable ends plaster
+  place: frame, axis y, x X0 and X1, y PLATE_Y + 1..RIDGE_Y - 1, z RIDGE_Z
+  window: right, at RIDGE_Z - 1 and RIDGE_Z + 1, y RIDGE_Y - 3..RIDGE_Y - 2
+
+# ---------------------------------------------------------------- the hearth and chimney
+# the stack outside the left wall, from the pad to above the ridge: it takes
+# the roof's verge cells there. A campfire between two slabs on top
+place: base, x CHIMNEY_X, y -1..0, z HEARTH_Z - 1..HEARTH_Z + 1
+place: wall, x CHIMNEY_X, y 1..CHIMNEY_TOP, z HEARTH_Z - 1..HEARTH_Z + 1
+place: trim_slab, x CHIMNEY_X, y CHIMNEY_TOP + 1, z HEARTH_Z - 1 and HEARTH_Z + 1
+place: fire, facing right, x CHIMNEY_X, y CHIMNEY_TOP + 1, z HEARTH_Z
+# the firebox: the left wall opened 1 by 2, deepslate-brick jambs and back,
+# a hearthstone in front and a stone-brick mantel over it
+place: fire, facing right, x X0, y 0, z HEARTH_Z
+clear: x X0, y 1, z HEARTH_Z
+place: hearth, x X0, y 0..1, z HEARTH_Z - 1 and HEARTH_Z + 1
+place: hearth, x X0, y 2, z HEARTH_Z
+place: hearth, x X0 + 1, ground, z HEARTH_Z - 1..HEARTH_Z + 1
+place: trim_stairs, facing left, half top, x X0 + 1, y 2, z HEARTH_Z - 1..HEARTH_Z + 1
+
+# ---------------------------------------------------------------- the stairs
+# up from the taproom to the guest rooms along the back wall, and down to the
+# cellar under it from the same landing cell; the floors are cut over both
+part: scissor stair, z STAIR_Z, landing LANDING_X, up UP_TREADS, down CELLAR_TREADS, climbing left, step tread, cellar step cellar_tread, stringer stringer, fill base, railing railing, railing side front, headroom HEADROOM
+
+# ---------------------------------------------------------------- the taproom and the bar
+# two tables with benches, the bar counter with stools, and behind it the
+# back bar along the right wall
+plan stone storey level 0:
+  legend:
+    #: leave                     # the walls, the hearth and the door
+    t: table, half top           # the long table by the front window
+    T: table, half top           # the short table by the hearth
+    <: bench, facing left
+    >: bench, facing right
+    s: bench, facing left        # a bar stool
+    c: counter, axis z
+    h: chest, facing back
+    B: barrel, facing up, height 2
+    b: brewing
+    u: cauldron, level 3
+    m: smoker, facing left
+  grid:
+    ##########
+    #........#
+    #........#
+    #.<T>...m#
+    #.....c.u#
+    #<t>.sc.b#
+    #<t>.schB#
+    ##########
+
+# on the tables and the counter
+plan stone storey level 1:
+  legend:
+    #: leave
+    i: candle
+    k: cake
+    b: brewing
+  grid:
+    ##########
+    #........#
+    #........#
+    #..i.....#
+    #........#
+    #.....k..#
+    #.i...b..#
+    ##########
+
+# lanterns hung from the ceiling
+plan stone storey level UPPER_Y - 2:
+  legend:
+    #: leave
+    *: lantern, hanging
+  grid:
+    ##########
+    #........#
+    #........#
+    #........#
+    #...*....#
+    #.*....*.#
+    #........#
+    ##########
+
+# ---------------------------------------------------------------- the guest rooms
+# a bed, a chest and a candle in each room
+plan upper storey level UPPER_Y:
+  legend:
+    #: leave                     # the outer walls and the partitions
+    d: leave                     # a room door: the corridor's door lines
+    a: bed_a, part head, facing front     # room A: red bed
+    A: bed_a, part foot, facing front
+    b: bed_b, part head, facing front     # room B: blue bed
+    B: bed_b, part foot, facing front
+    g: bed_c, part head, facing front     # room C: green bed
+    G: bed_c, part foot, facing front
+    c: chest, facing back
+  grid:
+    ##########
+    #........#
+    #........#
+    ##d##d#d##
+    #..#..#..#
+    #..#..#..#
+    #A.#B.#.G#
+    #ac#bc#cg#
+    ##########
+plan upper storey level UPPER_Y + 1:
+  legend:
+    #: leave
+    i: candle
+  grid:
+    ##########
+    #........#
+    #........#
+    ##########
+    #..#..#..#
+    #..#..#..#
+    #..#..#..#
+    #.i#.i#i.#
+    ##########
+
+# ---------------------------------------------------------------- the entrance
+fill: path, x PATH_X0..PATH_X1, z BORDER..Z0 - 1, ground          # across the front lawn
+place: lantern, hanging, x DOOR_X, y UPPER_Y - 2, z UP_Z0          # under the jetty, over the door
+place: arm, x SIGN_X, y SIGN_Y + 1, z Z0 - 2..Z0 - 1               # the sign's fence arm
+place: sign, facing left, x SIGN_X, y SIGN_Y, z Z0 - 2
+place: timber_fence, x LAMP_A_X and LAMP_B_X, z BORDER, height LAMP_HIGH   # lantern posts at the lane edge
+place: lantern, x LAMP_A_X and LAMP_B_X, y LAMP_HIGH, z BORDER
+
+# ---------------------------------------------------------------- weathering
+weather: all
+
+# ---------------------------------------------------------------- labels
+label: "Stone chimney from the hearth, campfire on top", at chimney.top, side left, on hero and rear and front
+label: "Steep deepslate-tile gable roof, ridge along the plot", at upper storey.roof, side left, on hero
+label: "Upper storey: dark-oak frame, calcite plaster", at upper storey.left, side left, on hero
+label: "Jetty: the upper storey juts out on dark-oak corbels", x X0, y UPPER_Y - 2, z UP_Z0, side left, on hero
+label: Polished-diorite band on the stone storey, x X0 + 1, y BAND_Y, z Z0, side left, on hero
+label: Front lawn and grass strips round the house, x BORDER + 1, z BORDER + 1, ground, side left, on hero
+label: "Gravel lane: the plot border, kept clear", at plot.front-left, ground, side left, on hero
+label: Lantern under the jetty over the door, x DOOR_X, y UPPER_Y - 2, z UP_Z0, side right, on hero
+label: Hanging sign on a spruce-fence arm, x SIGN_X, y SIGN_Y, z Z0 - 2, side right, on hero
+label: Dirt path across the front lawn, at path, ground, side right, on hero
+label: Lantern posts at the lane edge, x LAMP_B_X, y LAMP_HIGH, z BORDER, side right, on hero
+on stone storey:
+  label: Front door to the taproom, at front door, side right, on hero and ground plan
+  label: Windows over the low treads of the stair, at back window, side right, on rear
+on upper storey:
+  label: Guest-room windows, at front window, side right, on hero
+  label: Corridor-end windows, at back window, side right, on rear
+  label: "Back wall flush under the eaves: no jetty at the back", at upper storey.back, side right, on rear
+label: Small window in the east gable, x X1, y RIDGE_Y - 3..RIDGE_Y - 2, z RIDGE_Z - 1..RIDGE_Z + 1, side left, on rear
+label: Grass strip along the back, at plot.usable.back, ground, side right, on rear
+label: Gravel lane round the plot, at plot.back, ground, side right, on rear
+label: Ridge, x X1, y RIDGE_Y, z RIDGE_Z, side right, on front
+label: Eaves at the wall plate, x X0 - 1, y PLATE_Y, z EAVE_Z0, side left, on front
+label: Upper storey and guest rooms, x X1, y UPPER_Y + 1, z UP_Z0, side right, on front
+label: Stone storey on a cobblestone plinth, at stone storey.right, side right, on front
+label: Jetty and upper floor, x X0, y UPPER_Y - 1, z UP_Z0, side left, on front
+label: Taproom windows, x TAPROOM_WINDOW_X, y WIN_H, z Z0, side left, on front
+
+# the cellar
+label: "Left wall rack: 2 barrels high under a spruce shelf", at plan cellar level CELLAR_Y: l, side left, on cellar plan
+label: Rack down the middle, at plan cellar level CELLAR_Y: m, side left, on cellar plan
+label: Front wall rack, at plan cellar level CELLAR_Y: f, side right, on cellar plan
+label: Right wall rack, at plan cellar level CELLAR_Y: r, side right, on cellar plan
+label: Chests at the foot of the stair, at plan cellar level CELLAR_Y: c, side right, on cellar plan
+label: Cellar stair down from the landing, at cellar flight, side left, on cellar plan and stair section
+# the taproom
+label: "Hearth: campfire, deepslate-brick jambs, mantel", x X0, z HEARTH_Z, side left, on ground plan and taproom cutaway
+label: Chimney stack outside the wall, x CHIMNEY_X, z HEARTH_Z + 1, side left, on ground plan
+label: Long table and benches, at plan stone storey level 0: t, side left, on ground plan and taproom cutaway
+label: Short table by the hearth, at plan stone storey level 0: T, side left, on ground plan and taproom cutaway
+label: Railing round the cellar-stair opening, x LANDING_X + 1..LANDING_X + 3, z STAIR_Z - 1, side left, on ground plan and taproom cutaway
+label: Bar stools, at plan stone storey level 0: s, side right, on ground plan and taproom cutaway
+label: Bar counter with a cake and a brewing stand, at plan stone storey level 0: c, side right, on ground plan and taproom cutaway
+label: "Back bar: barrels, brewing stand, cauldron, smoker", at plan stone storey level 0: u, side right, on ground plan and taproom cutaway
+label: Up flight to the guest rooms, at up flight, side right, on ground plan and taproom cutaway
+label: Path and lantern posts, at path, ground, side right, on ground plan
+# the guest rooms
+label: "Room A: red bed, chest, candle", at plan upper storey level UPPER_Y: a, side left, on upper plan
+label: Room B, at plan upper storey level UPPER_Y: b, side right, on upper plan
+label: Room C, at plan upper storey level UPPER_Y: g, side right, on upper plan
+label: Room doors off the corridor, at plan upper storey level UPPER_Y: d, side right, on upper plan
+label: Corridor, x X0 + 1, y UPPER_Y, z CORRIDOR_Z, side left, on upper plan
+label: Landing at the top of the up flight, x LANDING_X, y UPPER_Y, z STAIR_Z, side left, on upper plan
+label: Stairwell opening over the flights, x LANDING_X + 3, y UPPER_Y - 1, z STAIR_Z, side right, on upper plan
+label: Jettied front wall, at upper storey.front, side left, on upper plan
+# the stair section
+label: Up flight of spruce stairs, at up flight, side right, on stair section
+label: Landing for both flights, x LANDING_X, z STAIR_Z, ground, side left, on stair section
+label: Cellar flight on a cobblestone fill, x LANDING_X + 3, y CELLAR_Y + 1, z STAIR_Z, side right, on stair section
+label: Guest-room floor, x X1 - 1, y UPPER_Y - 1, z STAIR_Z, side right, on stair section
