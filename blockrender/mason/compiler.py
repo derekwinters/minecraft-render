@@ -504,6 +504,10 @@ WORDS = {                 # in the order a file is read: ground up
     'chimney': _chimney,
 }
 SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio'}
+PART_OF = {               # words that are a part of another word's line
+    'upstairs': "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
+    'beam': "the beam is the corners' block: set it with 'corners: oak logs'",
+}
 
 
 def parse(text, src='<text>'):
@@ -521,6 +525,8 @@ def parse(text, src='<text>'):
         for other in (word + 's', word.removesuffix('s')):   # 'window:' is 'windows:'
             if word not in WORDS and other in WORDS:
                 word = other
+        if word in PART_OF:
+            _err(src, n, PART_OF[word])
         if word not in WORDS:
             _err(src, n, f"unknown word '{word}'.{_hint(word, WORDS)} "
                          f"Words Mason knows: {', '.join(WORDS)}")

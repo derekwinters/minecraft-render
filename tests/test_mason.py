@@ -1189,6 +1189,16 @@ class Step21TimberUpstairs(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep21(unittest.TestCase):
+    def test_a_word_that_belongs_on_another_line_says_which(self):
+        for text, said in (('upstairs: spruce planks', "'walls: stone bricks, spruce upstairs'"),
+                           ('beam: oak logs', "set it with 'corners: oak logs'")):
+            with self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text + '\n', 'house.mason')
+            self.assertIn('house.mason:4:', str(cm.exception))
+            self.assertIn(said, str(cm.exception))
+
+
 class Errors(unittest.TestCase):
     def check(self, text, *expect):
         with self.assertRaises(MasonError) as cm:

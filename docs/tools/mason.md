@@ -722,3 +722,15 @@ second frame block to name (with no `corners:` line it is the walls'
 block, a plain band); and `upstairs` means every storey above the
 ground, so a third storey needs nothing more.
 
+
+### Refinement after step 21
+
+Reread all twenty-three files as a reader on a phone would. No step file
+needed a change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `upstairs: spruce planks`: "unknown word 'upstairs'" and the list of every word | "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'" | It is the first thing a reader will try, so the message now says where it goes. `beam: oak logs` likewise says the beam is the corners' block. |
+| `walls: stone bricks, spruce` (no `upstairs`) | an error, kept: "'spruce' is extra: write it like 'walls: stone bricks, spruce upstairs'" | Two blocks with nothing to say which is where would be a guess. |
+| the beam: its own block on the walls line (`walls: stone bricks, spruce upstairs, oak log beam`)? | not added | The corners' block already says what the frame is made of; a third block on one line would be hard to read. |
+| `upstairs` on other lines (`windows: 1 per wall upstairs`)? | not added yet | Nothing needs it so far. If a later step does, `upstairs` will mean the same there: every storey above the ground. |
