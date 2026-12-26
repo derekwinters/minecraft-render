@@ -29,6 +29,7 @@ files always give the same bytes. Two things keep it quick:
 Reference: docs/tools/mason.md, "Pictures from the command line".
 """
 import argparse
+import glob
 import hashlib
 import json
 import multiprocessing
@@ -121,8 +122,9 @@ def outputs(path, overrides, out, views=None):
         prefix = os.path.join(out, f'{s.name}_3d', s.name)
         files = [prefix + {'litematic': '.litematic', 'nbt': '.nbt', 'html': '_viewer.html', 'obj': '.obj',
                            'json': '_blocks.json'}[f] for f in fm] + [prefix + '_placement.txt']
-        if 'nbt' in fm and not os.path.exists(files[list(fm).index('nbt')]):   # a big build: in tiles
-            files.pop(list(fm).index('nbt'))
+        if 'nbt' in fm and not os.path.exists(files[list(fm).index('nbt')]):   # a big build: in tiles,
+            files[list(fm).index('nbt'):list(fm).index('nbt') + 1] = sorted(   # kept current with the rest
+                glob.glob(glob.escape(prefix) + '_tile_*.nbt'))
         jobs.append(((path, '3d'), files, hashlib.sha256((base + '3d' + repr(fm)).encode()).hexdigest()))
     return s, jobs
 
