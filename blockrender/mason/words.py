@@ -15,6 +15,7 @@ from .doors import read_door
 from .dormers import read_dormers
 from .jetty import read_jetty
 from .patio import read_patio
+from .plan import read_plan
 from .raised_and_sunk import read_raised, read_sunk
 from .reading import _err, _hint
 from .roof import read_roof
@@ -33,6 +34,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'theme': read_theme,
     'site': read_site,
     'box': read_box,
+    'plan': read_plan,
     'storeys': read_storeys,
     'stairs': read_stairs,
     'at': read_at,
@@ -57,7 +59,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'yard': read_yard,
     'open to': read_open_to,
 }
-SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
+SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
            'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
            'joined to': 'open to', 'opening into': 'open to', 'open into': 'open to', 'opens into': 'open to',
            'opens to': 'open to'}

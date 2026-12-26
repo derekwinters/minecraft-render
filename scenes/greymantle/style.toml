@@ -210,6 +210,39 @@ exports = [
 ]
 
 [[render]]
+id = "enchanting-tower-mason"
+title = "Enchanting tower in Mason (the form of the greymantle enchanting bell tower in the Mason language)"
+scene = "enchant_tower.mason"
+outputs = [
+  { glob = "out/enchant_tower_mason_iso.png", caption = "The Mason enchanting tower; each label quotes its line of enchant_tower.mason" },
+  { glob = "out/enchant_tower_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/enchant_tower_mason_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/enchant_tower_mason_compare.png", caption = "The Python enchanting tower (left) and the same form written in Mason, enchant_tower.mason (right): the octagon 11 wide of weathered stone on a cobblestone foot, four storeys on floors 2 thick with the enchanting room a row taller, a diorite string course at each floor, the dark oak door, a window in each flat face, the bell stage's floor and a cone of deepslate tiles; no quoins, purple glass, corbel ring, bell chamber openings, finial or rooms yet" },
+]
+exports = [
+  { glob = "out/enchant_tower_mason_3d/enchant_tower_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/enchant_tower_mason_3d/enchant_tower_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/enchant_tower_mason_3d/enchant_tower_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/enchant_tower_mason_3d/enchant_tower_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "apothecary-mason"
+title = "Apothecary in Mason (the form of the greymantle apothecary in the Mason language)"
+scene = "apothecary/apothecary.mason"
+outputs = [
+  { glob = "out/apothecary_mason_iso.png", caption = "The Mason apothecary; each label quotes its line of apothecary.mason" },
+  { glob = "out/apothecary_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/apothecary_mason_compare.png", caption = "The Python apothecary (left) and the same form written in Mason, apothecary.mason (right): the 7 x 5 shop range of weathered stone with polished andesite quoins under its hipped deepslate tile roof, and the round kiln drum 7 wide of two storeys against its back, a second building with a round plan, its deepslate brick ring at the top and a cone springing from its wall, the doorway between them; no door hood, sign, still, cowl, vane, herb garden, stair or rooms yet" },
+]
+exports = [
+  { glob = "out/apothecary_mason_3d/apothecary_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/apothecary_mason_3d/apothecary_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/apothecary_mason_3d/apothecary_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/apothecary_mason_3d/apothecary_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
 id = "bank-small-mason"
 title = "Small bank in Mason (the massing of the greymantle small bank in the Mason language)"
 scene = "bank/bank_small.mason"
@@ -653,7 +686,7 @@ outputs = [
   { glob = "out/food_farm_iso_gate.png", caption = "Gate and plot rows" },
   { glob = "out/food_farm_iso_back.png", caption = "From the back, curtain and towers left out" },
   { glob = "out/food_farm_plan_top.png", caption = "Plan with the crops as stand-in colours" },
-  { glob = "out/food_farm_front.png", caption = "Front elevation" },
+  { glob = "out/food_farm_front.png", caption = "Front elevation with rulers" },
   { glob = "out/food_farm_section.png", caption = "Section" },
 ]
 exports = [

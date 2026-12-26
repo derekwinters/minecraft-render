@@ -18,11 +18,13 @@ gets them with no script of its own. Reference: docs/tools/mason.md,
 "Pictures from the command line".
 """
 import glob
+import math
 import os
 import re
 
-from ..render import L
+from ..render import L, iso, ortho
 from ..palette import STAIRS_FOR
+from .others import footprint
 from .roof import deck_spire_square
 from .site import Against, OnLot
 from .theme import find_theme
@@ -118,7 +120,59 @@ def other_labels(b, view):
         if o.on_roof and view != 'top':
             x = o.box
             out.append(L(line(o, 'at', f'on the deck at y = {x.base}'), (x.x1 + 0.5, x.base + 0.5, x.z0), side='right'))
-    return out + [lb for o, lb in zip(placed(b), placed_labels(b)) if view == 'top' or view == 'iso' and not hidden(b, o)]
+    out += [lb for o, lb in zip(placed(b), placed_labels(b)) if view == 'top' or view == 'iso' and not hidden(b, o)]
+    if view == 'top':
+        return out
+    cam = iso('front-' + iso_side(b)) if view == 'iso' else ortho(view)
+    owner = {lb.text: o for lb in out for title, o in b.others.items() if lb.text.startswith(title + ' ')}
+    return [lb for lb in map(lambda lb: in_sight(b, lb, owner.get(lb.text), cam), out) if lb]
+
+
+def in_sight(b, lb, o, cam):
+    """A label for the building `o`, if its point can be seen in the view
+    `cam`; else the same at the matching point on its other side (a corner
+    hidden by the house: the other front corner, its label in the other
+    column), or None when that is hidden too (the view from behind and the
+    plan label it)."""
+    if o is None:
+        return lb
+    cells = occluders(b, o)
+    x, y, z = lb.at
+    for at in ((x, y, z), (o.box.x0 + o.box.x1 + 1 - x, y, z)):
+        if seen(at, cam, cells):
+            return lb if at == lb.at else L(lb.text, at, side={'left': 'right', 'right': 'left'}[lb.side])
+    return None
+
+
+def occluders(b, o):
+    """The blocks of every building on the site but `o`: the house's are
+    those over its footprint and a block round it (its eaves), from the
+    ground up; another's are its own. A block `o` shares (a shared wall) is
+    its own."""
+    mine, cells = o.world.blocks, set()
+    for p in [b] + list(b.others.values()):
+        if p is o:
+            continue
+        if p is b:
+            cols = {(x, z) for x0, x1, z0, z1 in footprint(b)
+                    for x in range(x0 - 1, x1 + 2) for z in range(z0 - 1, z1 + 2)}
+            cells |= {q for q in b.world.blocks if (q[0], q[2]) in cols and q[1] >= 0 and q not in mine}
+        else:
+            cells |= {q for q in p.world.blocks if q not in mine}
+    return cells
+
+
+def seen(at, cam, cells, reach=96, step=0.05):
+    """Whether a label's point `at` can be seen in the view `cam`: no block
+    of `cells` (another building) lies between it and the viewer. Walked
+    along the line toward the viewer, in world blocks, not pixels."""
+    dx, dy, dz = (-float(c) for c in cam.far)
+    x, y, z = at
+    for k in range(1, int(reach / step)):
+        t = k * step
+        if (math.floor(x + dx * t), math.floor(y + dy * t), math.floor(z + dz * t)) in cells:
+            return False
+    return True
 
 
 def behind(b, o):
@@ -178,6 +232,14 @@ def _labels(b, view):
               (x.x0 + 2.5, x.base + 1.5, x.z0)) if view == 'iso' else   # patio's posts stand in front of the wall
              (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
              side='right')]
+    if 'plan' in b.said:                              # round or an octagon: a slant of its wall
+        from blockrender.mason.plan import cells as plan_cells
+        c = plan_cells(x)
+        rows = [sum(1 for _, z in c if z == zz) for zz in range(x.z0, x.z1 + 1)]
+        sx = min(px for px, pz in c if pz == x.z0 + 1)  # the slant's first block, a row in
+        out.append(L(line(b, 'plan', f"rows {', '.join(map(str, rows))}"),
+                     (sx + 0.5, x.top + 1, x.z0 + 1.5) if top else (sx + 0.5, x.base + 1.5, x.z0 + 1),
+                     side='left'))
     if 'theme' in b.said:                             # the look: one line for the whole house
         out.append(L(line(b, 'theme', 'the file ' + theme_file(b)),
                      (x.x1 + 0.5, x.top + 0.5, x.z0), side='right'))
@@ -260,18 +322,17 @@ def _labels(b, view):
                          (dx + b.door.wide / 2, dy + 0.5 + k if not top else dy + 2, dz + 0.1), side='right'))
     if b.windows and not (top and roof is not None):
         lefts = [p for p in b.windows.cells if p[0] == x.x0 and p[1] == x.base + 1]
-        fronts = (x.z0, b.wing.box.z0) if b.wing else (x.z0,)   # the rightmost front window
-        low = [p for p in b.windows.cells if p[2] in fronts and p[1] == x.base + 1]
-        anyf = sorted(p for p in b.windows.cells if p[2] <= max(fronts))   # none below: the lowest at the front
-        at = None
         if view == 'iso' and lefts:                   # the left wall: clear of the eaves
             wx, wy, wz = lefts[-1]
             at, side = (wx, wy + 0.5, wz + 0.5), 'left'
-        elif low or anyf:                             # the front wall's right window
-            wx, wy, wz = max(low) if low else min(anyf, key=lambda p: (p[1], -p[0]))
-            at, side = (wx + 0.5, wy + 0.5, wz), 'right'
+        else:                                         # the front wall's right window, the ground storey's first
+            fronts = (x.z0, b.wing.box.z0) if b.wing else (x.z0,)   # the rightmost front window
+            front = [p for p in b.windows.cells if p[2] in fronts]
+            front = [p for p in front if p[1] == x.base + 1] or front
+            wx, wy, wz = max(front, key=lambda p: (-p[1], p)) if front else (None, None, None)
+            at, side = (wx + 0.5, wy + 0.5, wz) if front else None, 'right'
         each = 'on each storey' if x.storeys > 1 and not b.windows.upstairs else ''
-        if at:                                        # none in sight: the view from behind says them
+        if at:                                        # none in a wall seen here: the rear view or plan says them
             out.append(L(line(b, 'windows', each), at, side=side))
         ups = [p for p in b.windows.cells if p[1] > x.base + 1 and p[2] == x.storey_box(1).z0]   # upper front
         n = b.windows.of(1, 'per_wall') if b.windows.upstairs else None
@@ -656,7 +717,7 @@ def section_labels(b, zcut=None):
                      (lx + 0.5, ly + 0.5, lz + 0.9), side='right'))
     if b.ladder:
         lx, ly, lz = b.ladder[len(b.ladder) // 2]
-        out.append(L(f'Ladder up, {len(b.ladder)} high (inside the back left corner)',
+        out.append(L(f'Ladder up, {len(b.ladder)} high (' + ('at the back wall, by its left end)' if x.shape else 'inside the back left corner)'),
                      (lx + 0.5, ly + 0.5, lz + 0.9), side='left'))
     if pl is not None:
         out.append(L(f'Plinth: {nice(pl.block)}, {blocks(pl.height)} above the ground',
@@ -758,6 +819,16 @@ def inside_labels(b):
     """Labels for the ground storey with its front wall and the floor above
     cut away: the stairs."""
     x, st = b.box, b.stairs
+    if st.winding:                                    # the tower cut in half: the back half's way up
+        zmid = (x.z0 + x.z1) // 2
+        seen = [c for c in st.cells if c[2] > zmid and c[0] <= (x.x0 + x.x1) // 2 and c[1] >= x.base]
+        sx, sy, sz = next(c for c in seen if b.world.get(*c).name.endswith('_stairs'))
+        lx, ly, lz = next(c for c in seen if not b.world.get(*c).name.endswith('_stairs'))
+        tx, ty, tz = max(seen, key=lambda c: c[1])
+        return [L(line(b, 'stairs', f'{len(st.cells)} blocks, {st.way}'), (sx + 0.5, sy + 1, sz + 0.5), side='left'),
+                L(f'Landing: {nice(b.world.get(lx, ly, lz).name)} where the way turns, y = {ly}',
+                  (lx + 0.5, ly + 1, lz + 0.5), side='right'),
+                L(f'Top stair in view at y = {ty}', (tx + 0.5, ty + 1, tz + 0.5), side='right')]
     bx, by, bz = st.cells[0]
     tx, ty, tz = st.cells[-1]
     out = [L(line(b, 'stairs', f'{len(st.cells)} up, {st.way}'), (bx + 0.5, by + 1, bz + 0.5), side='left'),
@@ -830,6 +901,14 @@ def upper_labels(b):
     """Labels for the plan of the floor between storeys: the opening over the stairs."""
     x, st = b.box, b.stairs
     up = x.storey_base(1) - 1
+    if st.winding:                                    # the floor cut open along the way
+        from blockrender.mason.plan import inside as room
+        holes = sorted(c for c in room(x) if b.world.get(c[0], up, c[1]) is None or
+                       b.world.get(c[0], up, c[1]).name != x.upper_floor)
+        fx, fz = next(c for c in sorted(room(x), key=lambda c: (c[1], c[0])) if c not in holes)
+        hx, hz = holes[len(holes) // 2]
+        return [L(f'Floor between storeys: {nice(x.upper_floor)} at y = {up}', (fx + 0.5, up + 1, fz + 0.5), side='left'),
+                L(f'Open over the way, a storey high ({len(holes)} blocks)', (hx + 0.5, up + 1, hz + 0.5), side='right')]
     hx, hy, hz = st.cells[-1]
     lx, ly, lz = st.cells[0]
     ex, ez = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}[b.world.get(hx, hy, hz).props['facing']]
@@ -851,7 +930,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('S
             ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'), ('Floor under the roof', 'floor'), ('Corbel course', 'walls'),
             ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Ladder up', 'storeys'),
             ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
-            ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),
+            ('Over the lowest', 'stairs'), ('Top stair in view', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),
             ('Lintel over the fire', 'chimney'), ('Up through the roof', 'chimney'), ('Through the floor', 'chimney'), ('Wall over the fire', 'chimney'),
             ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),

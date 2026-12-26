@@ -1,0 +1,14 @@
+# A house and an addition against its right wall, at the back, with its
+# one window in its back wall: a regression file for the step pictures
+# (scenes/examples/mason/mason_steps.py). Their labels once needed a
+# window in each building's front wall, and pointed at the addition's
+# left front corner from the front, where the house's eaves hide it.
+site: 1x1 chunks
+at: 1 from left, 2 from front
+box: 9 wide, 7 deep, 4 tall
+roof: gable, oak
+addition box: 6 wide, 4 deep, 6 tall
+addition at: against the house, right back
+addition corners: oak logs
+addition windows: 1 at the back, 2 tall, 2 wide
+addition roof: gable, oak, ridge front to back

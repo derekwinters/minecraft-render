@@ -2151,6 +2151,97 @@ exports = [
   { glob = "out/mason_step87b_portico_3d/mason_step87b_portico_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
+[[render]]
+id = "mason-step88-round-plan"
+title = "Mason step 88: round plan"
+scene = "mason/step88_round_plan.mason"
+outputs = [
+  { glob = "out/mason_step88_round_plan_iso.png", caption = "Isometric view: a round tower 9 wide, its foot, band, door and windows following the circle, under a cone" },
+  { glob = "out/mason_step88_round_plan_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step88_round_plan_top.png", caption = "Plan from above, chunk edges dashed: the cone's eave round the circle" },
+  { glob = "out/mason_step88_round_plan_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step88_round_plan_3d/mason_step88_round_plan_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step88_round_plan_3d/mason_step88_round_plan.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step88_round_plan_3d/mason_step88_round_plan*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step88_round_plan_3d/mason_step88_round_plan_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step88b-octagon-set-back"
+title = "Mason step 88b: octagon set back"
+scene = "mason/step88b_octagon_set_back.mason"
+outputs = [
+  { glob = "out/mason_step88b_octagon_set_back_iso.png", caption = "Isometric view: an octagon 11 wide, its top tier an octagon 9 wide, terrace, parapet and merlons following it" },
+  { glob = "out/mason_step88b_octagon_set_back_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step88b_octagon_set_back_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step88b_octagon_set_back_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step88b_octagon_set_back_3d/mason_step88b_octagon_set_back_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step88b_octagon_set_back_3d/mason_step88b_octagon_set_back.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step88b_octagon_set_back_3d/mason_step88b_octagon_set_back*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step88b_octagon_set_back_3d/mason_step88b_octagon_set_back_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step89-winding-stairs"
+title = "Mason step 89: winding stairs"
+scene = "mason/step89_winding_stairs.mason"
+outputs = [
+  { glob = "out/mason_step89_winding_stairs_iso.png", caption = "Isometric view: a round tower 9 wide of three storeys" },
+  { glob = "out/mason_step89_winding_stairs_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step89_winding_stairs_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step89_winding_stairs_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step89_winding_stairs_inside.png", caption = "The back left quarter, the rest and the roof cut away: winding stairs round the circle's wall, flat on its slants" },
+  { glob = "out/mason_step89_winding_stairs_upper.png", caption = "Plan of the floor between storeys, cut out on its own: open over the way" },
+]
+exports = [
+  { glob = "out/mason_step89_winding_stairs_3d/mason_step89_winding_stairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step89_winding_stairs_3d/mason_step89_winding_stairs.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step89_winding_stairs_3d/mason_step89_winding_stairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step89_winding_stairs_3d/mason_step89_winding_stairs_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step89b-round-a-newel"
+title = "Mason step 89b: round a newel"
+scene = "mason/step89b_round_a_newel.mason"
+outputs = [
+  { glob = "out/mason_step89b_round_a_newel_iso.png", caption = "Isometric view: a round tower 9 wide of three storeys" },
+  { glob = "out/mason_step89b_round_a_newel_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step89b_round_a_newel_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step89b_round_a_newel_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step89b_round_a_newel_inside.png", caption = "The back left quarter, the rest and the roof cut away: winding stairs round a newel in the middle of the room" },
+  { glob = "out/mason_step89b_round_a_newel_upper.png", caption = "Plan of the floor between storeys, cut out on its own: open over the way" },
+]
+exports = [
+  { glob = "out/mason_step89b_round_a_newel_3d/mason_step89b_round_a_newel_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step89b_round_a_newel_3d/mason_step89b_round_a_newel.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step89b_round_a_newel_3d/mason_step89b_round_a_newel*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step89b_round_a_newel_3d/mason_step89b_round_a_newel_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step90-top-storey-of-its-own"
+title = "Mason step 90: top storey of its own"
+scene = "mason/step90_top_storey_of_its_own.mason"
+outputs = [
+  { glob = "out/mason_step90_top_storey_of_its_own_iso.png", caption = "Isometric view: a round tower whose top storey is 6 tall, the two under it 4" },
+  { glob = "out/mason_step90_top_storey_of_its_own_front.png", caption = "Front elevation with rulers: the top storey's walls y 11 to 16" },
+  { glob = "out/mason_step90_top_storey_of_its_own_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step90_top_storey_of_its_own_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step90_top_storey_of_its_own_inside.png", caption = "The back left quarter, the rest and the roof cut away: the winding stairs" },
+  { glob = "out/mason_step90_top_storey_of_its_own_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+]
+exports = [
+  { glob = "out/mason_step90_top_storey_of_its_own_3d/mason_step90_top_storey_of_its_own_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step90_top_storey_of_its_own_3d/mason_step90_top_storey_of_its_own.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step90_top_storey_of_its_own_3d/mason_step90_top_storey_of_its_own*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step90_top_storey_of_its_own_3d/mason_step90_top_storey_of_its_own_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

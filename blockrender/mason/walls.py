@@ -26,6 +26,7 @@ storeys oak planks.
 import re
 
 from ..palette import CRACKED_FOR, PALETTE, STAIRS_FOR
+from .plan import cells, inward, rim, ring as plan_ring
 from .reading import OUT, _block, _err, _flag, _no_stray_not, _phrases
 
 UPPER_FLOOR_BLOCK = 'oak_planks'   # the floors between storeys
@@ -444,11 +445,10 @@ def build_band(w, box, wing, rings=None):
     else:
         rings = [(b, [y for i in floors for y in band_rows(box, i) if y <= b.top]) for b in rings]
     for b, rows in rings:
-        for x, y, z in [(x, y, z) for y in rows for x in range(b.x0, b.x1 + 1) for z in (b.z0, b.z1)] + \
-                [(x, y, z) for y in rows for x in (b.x0, b.x1) for z in range(b.z0 + 1, b.z1)]:
+        for x, y, z, axis in [(x, y, z, axis) for y in rows for x, z, axis in rim(b)]:
             blk = w.get(x, y, z)
             if blk and blk.name in (box.walls, box.foot, box.upstairs, box.posts):
-                w.put(x, y, z, box.band, axis='x' if z in (b.z0, b.z1) else 'z')
+                w.put(x, y, z, box.band, axis=axis)
 
 
 def build_crown(w, box, wing):
@@ -460,10 +460,9 @@ def build_crown(w, box, wing):
     walls = (box.walls, box.foot, box.upstairs, box.posts)
     for b in [box.storey_box(box.storeys - 1)] + ([wing.box] if wing else []):
         for y in range(b.top - box.crown_high + 1, b.top + 1):
-            for x, z in [(x, z) for x in range(b.x0, b.x1 + 1) for z in (b.z0, b.z1)] + \
-                    [(x, z) for x in (b.x0, b.x1) for z in range(b.z0 + 1, b.z1)]:
+            for x, z, axis in rim(b):
                 if (blk := w.get(x, y, z)) and blk.name in walls:
-                    w.put(x, y, z, box.crown, axis='x' if z in (b.z0, b.z1) else 'z')
+                    w.put(x, y, z, box.crown, axis=axis)
     if box.corbels:
         b = box.storey_box(box.storeys - 1)
         stairs = STAIRS_FOR.get(box.corbels, box.corbels + '_stairs')
@@ -471,6 +470,9 @@ def build_crown(w, box, wing):
         ring = [(x, b.z0 - 1, '+z') for x in range(b.x0 - 1, b.x1 + 2)] + \
                [(x, b.z1 + 1, '-z') for x in range(b.x0 - 1, b.x1 + 2)] + \
                [(b.x0 - 1, z, '+x') for z in range(b.z0, b.z1 + 1)] + [(b.x1 + 1, z, '-x') for z in range(b.z0, b.z1 + 1)]
+        if b.shape:                                     # round the plan, a block out
+            big = cells(b, 1)
+            ring = [(x, z, inward(b, x, z)) for x, z in sorted(big - cells(b)) if (x, z) in plan_ring(big)]
         for x, z, facing in ring:
             if w.get(x, y, z) is None:
                 w.put(x, y, z, stairs, facing=facing, half='top') if stairs in PALETTE else w.put(x, y, z, box.corbels)
@@ -528,8 +530,7 @@ def weather_walls(w, box, wing, more=()):
     and the wing's, and `more`: (x, z) of a yard's wall) for their cracked
     and mossy kinds."""
     rims = [box.storey_box(i) for i in range(box.storeys)] + ([wing.box] if wing else [])
-    rim = {(x, z) for b in rims for x in range(b.x0, b.x1 + 1) for z in range(b.z0, b.z1 + 1)
-           if x in (b.x0, b.x1) or z in (b.z0, b.z1)} | set(more)
+    edge = {(x, z) for b in rims for x, z, _ in rim(b)} | set(more)
     for (x, y, z), blk in list(w.items()):
-        if (x, z) in rim and blk.name in (box.walls, box.foot, box.upstairs):
+        if (x, z) in edge and blk.name in (box.walls, box.foot, box.upstairs):
             w.put(x, y, z, _weather(blk.name, x, y, z))

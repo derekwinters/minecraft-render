@@ -17,6 +17,7 @@ import re
 from dataclasses import dataclass
 
 from .geometry import _storey
+from .plan import cells, inside, rim as plan_rim
 from .reading import _count, _err, _phrases, _sizes
 
 
@@ -66,9 +67,13 @@ class Box:
     thick: int = 1        # rows in each floor between storeys (and under the roof)
     lid: str = ''         # a floor over the top storey, the roof on it, of this block; '' means none
     rows: int = 0         # the walls' rows from the base, the top storey cut off there (a tower's `23 tall`); 0: by storeys
+    last: int = 0         # the top storey's wall height when it has its own (`6 tall at the top`); 0 means `height`
+    shape: str = ''       # the plan seen from above: 'round', 'octagon', or '' for the box's square (plan.py)
 
     def height_of(self, i):
         """Storey i's wall height."""
+        if self.last and i == self.storeys - 1:
+            return self.last
         return self.upper if i and self.upper else self.height
 
     def storey_base(self, i):
@@ -103,8 +108,16 @@ class Box:
 # ------------------------------------------------------------------ reading
 def read_box(src, n, value):
     """'7 wide, 5 deep, 4 tall' -> a Box; '2 tall upstairs' may follow."""
-    example, upper, rest = 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs', 0, []
+    example, upper, last, rest = 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs', 0, 0, []
     for p in _phrases(value):
+        t = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:tall|high) (?:at|on) the top(?: storey)?|'
+                         r'(?:the )?top storey,? (\d+)(?:\s+blocks?)?\s+(?:tall|high)', p)
+        if t:                                           # 'box: 11 wide, 11 deep, 4 tall, 5 tall at the top'
+            if last or not int(t[1] or t[2]):
+                _err(src, n, f"'{p}': say the top storey's height once, like 'box: 11 wide, 11 deep, 4 tall, "
+                             f"5 tall at the top'")
+            last = int(t[1] or t[2])
+            continue
         m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:tall|high)\s+upstairs|upstairs:?\s+(\d+)(?:\s+blocks?)?\s+(?:tall|high)', p)
         if not m and re.search(r'\b(knee|half|attic)\b', p):
             _err(src, n, f"say how tall the half storey's walls are, like '{example}'")
@@ -115,7 +128,9 @@ def read_box(src, n, value):
     if upper and not 0 < upper < size['tall']:
         _err(src, n, f"a half storey is lower than the storey under it: '{upper} tall upstairs' must be "
                      f"less than {size['tall']} tall, like '{example}'")
-    return Box(size['wide'], size['deep'], size['tall'], upper=upper)
+    if upper and last:
+        _err(src, n, "a half storey is the top storey, its height said 'upstairs': leave out 'at the top'")
+    return Box(size['wide'], size['deep'], size['tall'], upper=upper, last=last)
 
 
 SET_BACK = (r'(?:set back|set in|stepping in|stepped in|steps? in)\s+(\d+)(?:\s+blocks?)?'
@@ -181,22 +196,24 @@ def build_terraces(w, box, parapet=None):
     parapet round it too."""
     for i in range(box.setback_every, box.storeys, box.setback_every):
         lo, up, y = box.storey_box(i - 1), box.storey_box(i), box.storey_base(i) - 1
-        for x in range(lo.x0, lo.x1 + 1):
-            for z in range(lo.z0, lo.z1 + 1):
-                if up.x0 <= x <= up.x1 and up.z0 <= z <= up.z1:
-                    continue                            # the tier above stands here
-                edge = x in (lo.x0, lo.x1) or z in (lo.z0, lo.z1)
-                for yy in range(y - box.thick + 1, y):  # a thick floor's rows under its top one
-                    w.put(x, yy, z, box.walls_of(i - 1))
-                w.put(x, y, z, box.walls_of(i - 1) if edge else box.upper_floor)
-                if edge and parapet:
-                    w.put(x, y + 1, z, box.walls_of(i - 1))
+        rim = {(x, z) for x, z, _ in plan_rim(lo)}
+        for x, z in sorted(cells(lo) - cells(up)):      # not where the tier above stands
+            edge = (x, z) in rim
+            for yy in range(y - box.thick + 1, y):  # a thick floor's rows under its top one
+                w.put(x, yy, z, box.walls_of(i - 1))
+            w.put(x, y, z, box.walls_of(i - 1) if edge else box.upper_floor)
+            if edge and parapet:
+                w.put(x, y + 1, z, box.walls_of(i - 1))
         if parapet and parapet[1]:
             parapet[1](w, lo, y + 2, box.walls_of(i - 1))
 
 
 def check_half_storey(box, fail):
-    """A half storey is the storey above the ground one, under the roof."""
+    """A half storey is the storey above the ground one, under the roof;
+    a top storey of its own height has storeys under it."""
+    if box.last and box.storeys < 2:
+        fail('box', f"the top storey is the only one: say its height as the box's, like 'box: {box.width} wide, "
+                    f"{box.depth} deep, {box.last} tall', or add 'storeys: 2'")
     if box.upper and box.storeys != 2:
         fail('box', "there is no upstairs: add 'storeys: 2'" if box.storeys < 2 else
              f"a half storey is the top one, under the roof: with '{box.upper} tall upstairs', "
@@ -207,10 +224,16 @@ def check_half_storey(box, fail):
 def build_shell(w, box, plinth):
     """A box's plinth (if raised), floor, and each storey's hollow walls and
     corner posts (see geometry._storey)."""
-    if plinth:                                          # solid under the footprint
+    if box.shape:                                       # round or an octagon: the plan's cells
+        for x, z in cells(box):
+            if plinth:
+                w.fill(x, 0, z, x, box.base - 1, z, plinth.block)
+            if box.floor and (not plinth or (x, z) in inside(box)):
+                w.put(x, box.base - 1, z, box.floor)
+    elif plinth:                                        # solid under the footprint
         w.fill(box.x0, 0, box.z0, box.x1, box.base - 1, box.z1, plinth.block)
     p = bool(plinth)                                    # the plinth's block under the walls
-    if box.floor:                                       # none: open all round, on the ground
+    if box.floor and not box.shape:                     # none: open all round, on the ground
         w.fill(box.x0 + p, box.base - 1, box.z0 + p, box.x1 - p, box.base - 1, box.z1 - p, box.floor)
     for i in range(box.storeys):
         _storey(w, box, i)

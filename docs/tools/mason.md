@@ -66,9 +66,10 @@ brick box in the middle of a one-chunk plot of grass.
 |---|---|---|
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
-| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). |
+| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. |
+| `plan` | `plan: round` | Optional. The box's shape seen from above, filling its square: `round` (a Minecraft circle: the cells whose middles lie within half the width of the middle, 7 wide rows 3, 5, 7, 7, 7, 5, 3; `circle`, `circular` the same) or `octagon` (its corners cut at 45 degrees as far in as a regular octagon's, width / (2 + 1.41) to the nearest block: 7 wide 2 in, 9 and 11 wide 3; `octagonal` the same). The walls, floors, foot, band, band at the top, weathering, plinth, storeys set back and a flat roof's slabs, parapet and merlons follow it; a spire over it is a cone of rings of the same shape; the door and windows go in its four flat faces (see [How a round plan is built](#how-a-round-plan-is-built)). The box is as wide as it is deep, at least 5. Left out, or `square`, the box's square. `shape:` is `plan:`. |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). |
-| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
+| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Add `winding` for stairs that go round and round just inside the walls, through every floor, from the block beside the front door, a stair up where the way runs straight and a flat landing where it turns (`stairs: winding, stone bricks`; on a round plan its slants are landings; `round the walls` the same; see [How winding stairs are built](#how-winding-stairs-are-built)); `winding round a newel` winds them round a column of their block in the middle of the room instead, the 8 blocks round it, 4 up a lap (`spiral` and `with a newel` the same; the room needs a middle block, an odd width). Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A corner of the plot stands it there, inside the lane, with room for its eaves (`at: back right`; `front left`, `front right`, `back left`; `the back right corner of the site` is the same), and an edge stands it in that edge's middle (`at: back`; `front`, `left`, `right`). A second building needs one, and may say `against the house, back right`: against the house's back wall, sharing it, at its right end, its right side in line with the house's: the wall first, then which end of it (`against the house, right back` is the right wall at its back end), or the wall alone for its middle (`against the house, back`); any other building may be named in place of the house (`against the shed, right`). `against: house, back right` is the same line, written short. `right of the house` (or `left of`, `behind`) is against that wall at its front (behind: its left) end, and `on the roof` on the house's flat roof, in the middle of its deck (see [How a second building is built](#how-a-second-building-is-built)). |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
@@ -83,7 +84,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). `open` in place of the block leaves each window an empty hole, no glass (`windows: 3 per wall, 2 tall, open`; `open holes`, `no glass`, `empty` and `air` are the same); trim still frames it. `arched` steps each window's top row in to a point (`windows: 2 per wall, 3 tall, 2 wide, arched`; `pointed` is the same): it needs windows 2 wide and 2 tall or more. A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and `high at the front` turns it to rise to the front), `flat` (one layer of slabs, or over a floor under the roof that floor itself, the deck; `roof: flat, oak, parapet` puts a low wall round it, and `crenellated` merlons on that wall, every other block: `roof: flat, oak, parapet, crenellated`, or `crenellated parapet`; `battlemented`, `castellated` and `with battlements` are the same; `corbelled 1 out` steps the deck a block out all round on a course of corbels, the parapet on its edge (`corbelled out 1`; `on deepslate brick corbels` or `corbelled 1 out on deepslate bricks` names their block, the walls' if left out; not with a wing or a tower so far); `spire of deepslate tiles` stands a spire in the middle of its deck, the deck less the parapet and a walk of one round it, or `12 wide`; `drum 14 tall` stands it on a hollow drum of the walls that many rows high, `on a drum 14 tall` is the same; left out, the spire's block is the theme's roof block) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `crow-stepped` to a gable for crow-stepped gables: each end wall carried up through the roof a block above its slope, stepped, with no verge (`roof: gable, deepslate tiles, steep, crow-stepped`; `crow stepped`, `with crow steps`, `stepped gables` and `corbie-stepped` are the same). `crow-stepped with polished diorite` caps each step in that block (`of polished diorite` is the same). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. Add `flush` for a roof with no overhang, its eaves and gable ends in line with the walls (`roof: hip, deepslate tiles, flush`; `no overhang`, `no eaves`, `flush eaves` and `flush with the walls` are the same); `flush at the back and sides` takes it off those sides only (`flush at the sides`: the left and right; `overhang at the front` says the same as `flush at the back and sides`: only the sides named keep their overhang); not on a spire or with a parapet. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and `high at the front` turns it to rise to the front), `flat` (one layer of slabs, or over a floor under the roof that floor itself, the deck; `roof: flat, oak, parapet` puts a low wall round it, and `crenellated` merlons on that wall, every other block: `roof: flat, oak, parapet, crenellated`, or `crenellated parapet`; `battlemented`, `castellated` and `with battlements` are the same; `corbelled 1 out` steps the deck a block out all round on a course of corbels, the parapet on its edge (`corbelled out 1`; `on deepslate brick corbels` or `corbelled 1 out on deepslate bricks` names their block, the walls' if left out; not with a wing or a tower so far); `spire of deepslate tiles` stands a spire in the middle of its deck, the deck less the parapet and a walk of one round it, or `12 wide`; `drum 14 tall` stands it on a hollow drum of the walls that many rows high, `on a drum 14 tall` is the same; left out, the spire's block is the theme's roof block) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `crow-stepped` to a gable for crow-stepped gables: each end wall carried up through the roof a block above its slope, stepped, with no verge (`roof: gable, deepslate tiles, steep, crow-stepped`; `crow stepped`, `with crow steps`, `stepped gables` and `corbie-stepped` are the same). `crow-stepped with polished diorite` caps each step in that block (`of polished diorite` is the same). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. Add `flush` for a roof with no overhang, its eaves and gable ends in line with the walls (`roof: hip, deepslate tiles, flush`; `no overhang`, `no eaves`, `flush eaves` and `flush with the walls` are the same); `flush at the back and sides` takes it off those sides only (`flush at the sides`: the left and right; `overhang at the front` says the same as `flush at the back and sides`: only the sides named keep their overhang); not with a parapet; on a spire, `flush` all round only, the spire springing from the walls with no eave; over a round or octagonal plan (`plan:`), the spire is a cone of rings of its shape. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. Several corners raise one in each, all alike (`tower: front left and back right, 3 wide, 3 storeys`; `every corner`, `each corner` or `all four corners` for the four; `the front corners`, `the back corners`, `the left corners` or `the right corners` for a pair), with a block of the box between two on one side. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). `standing out` stands each tower a block out of both walls instead, from the ground, the box's corner in its middle (`tower: every corner, 3 wide, 4 storeys, standing out`; `sticking out` and `standing proud` are the same), with a block of the wall beside it; `crenellated` gives a tower a flat top with merlons on its rim in place of a roof (`battlemented`, `castellated` the same). A tower's height may be said in rows from its foot in place of storeys (`tower: every corner, 3 wide, 23 tall, standing out, crenellated`; `23 high`, `23 rows tall` the same): its storeys are the box's, as many as reach that row, the last cut off there; in a corner, outside or standing out, more rows than the box's walls. `corbelled` hangs a turret off the corner instead, a bartizan: a block out of both walls, its walls as many rows as `6 tall` says, half under the eaves and half over, on a ring of corbels of the walls' stairs (`tower: the front corners, 3 wide, 6 tall, corbelled, spire`; `on corbels` and `corbelled out` are the same; `on deepslate brick corbels` or `corbelled on deepslate bricks` names their block). |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). `capped` puts a slab of the chimney's block on top of every column (`capped with deepslate bricks`: a slab of that; `with a cap` is the same), and `1 above the ridge` stops the stack 1 block above the roof's top in place of 2 (`over the roof` is the same). Left out, the block is the theme's (plain: bricks). |
@@ -97,6 +98,35 @@ after a number may be left out (`raised: 1` is the same).
 
 The floor is level with the ground, and the walls stand on it. The box is
 hollow.
+
+### How a round plan is built
+
+`plan: round` or `plan: octagon` keeps the box's square and fills only
+the plan's cells in it. Each storey's walls are the cells with a side
+outside the plan, one block thick, meeting corner to corner on the
+slants, as the greymantle lighthouse, kiln and windmill build theirs;
+everything inside them is the room, its floor and the floors between
+storeys laid over it. There are no corners, so no corner posts (a
+theme's are left out). The four flat faces, the straight runs at the
+plan's front, back and sides (round 7: 3 blocks; octagon 11: 5), take
+the door in their middle and the windows spread along them, as a
+square's walls between its corners do. The ladder climbs against the
+back wall at the left end of its flat face. A plinth fills the plan, a
+foot, a band and a band at the top run round its ring, and storeys set
+back are each the same shape, a block (or as many as said) smaller all
+round, the terrace round them and its parapet following them. A flat
+roof's slabs cover the plan a block out (over the walls when `flush`),
+or with a parapet stand on the ring with slabs inside it, merlons on
+every other block of the ring, one in the middle of each flat face. A
+spire over a plan is a cone: as a square spire, an eave a block out
+(none when `flush`), then rings of the plan's shape, each a block
+smaller all round, two rows each, a full block under a stair facing in,
+to a point.
+
+So far a plan can't have a wing, a jetty, a patio, a balcony, a tower,
+a chimney, dormers, a cellar, a sunk floor, an opening into another
+building, posts along the walls, open walls, corners standing out, or a
+gable, hip or shed roof: each stops with a message.
 
 ### How a raised box is built
 
@@ -300,6 +330,29 @@ round. Every flight, straight or turning, keeps clear of the block just
 inside each door and in front of a hearth, and its stairs keep off the
 top of the cellar's ladder; if no corner is left, Mason says what is in
 the way, or how long the two walls must be.
+
+### How winding stairs are built
+
+`stairs: winding` takes the cells just inside the walls, every one with
+a block of wall beside it or at its corner, in order round the room:
+the front, the right, the back, the left. It starts beside the front
+door, going right, so the stair has climbed out of the way by the time
+it comes round to the door. Where the way runs straight the cell is a
+stair, a block up; where it turns (a square's corner, every block of a
+round plan's slant) it is a landing, a full block of the stairs' block,
+level with the stair before it, as the greymantle enchanting tower's
+winding stair is flat across each chamfer. It goes on round to a stair
+under each floor's top row, steps off onto the floor, and on from the
+next block, up to the top storey; the floors are open over every block
+of the way a storey's height, and a window that would open onto a stair
+is left as wall. A storey set back: the way goes round the smaller room
+from the nearest block. A lap needs 4 stairs at least, so there are 3
+clear rows under the lap above, and the way must be above head height
+in front of a door. `winding round a newel` runs the same way round the
+8 blocks round the room's middle block, a column of the stairs' block
+from the ground floor to the top floor's top row, a stair on each side
+and a landing at each corner, 4 up a lap, as the greymantle
+lighthouse's newel stair.
 
 ### How a patio is built
 
@@ -2051,6 +2104,117 @@ What differs, or the Python small bank has that Mason can't say yet:
 | The towers solid; Mason's hollow, a one-block shaft (inside only) | `tower: ..., solid` if wanted |
 | The trading desk and tellers, the storage, the counting room, the vault and its door, the stairs | later: a `room:` word (#172), `stairs: ..., turning` |
 
+## Toward greymantle: the enchanting tower
+
+The sixteenth greymantle module written in Mason, in its form, is the
+enchanting bell tower, `scenes/greymantle/enchant_tower.mason`, beside
+the Python tower (`enchant_tower_spec.py`, castlekit's `enchant`
+building in the v10 ward, its sizes `enchant_tower.py`'s constants at
+width 11; unchanged). Step 88 made its octagon and step 90 its taller
+top storey:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 2 from left, 3 from front
+box: 11 wide, 11 deep, 4 tall, 5 tall at the top
+plan: octagon
+storeys: 4
+walls: polished diorite band 1 high at every floor
+floor: polished diorite, 2 thick, dark oak under the roof
+door: front
+windows: 1 per wall, glass panes, 2 tall, 1 per wall upstairs
+roof: spire, deepslate tiles
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the plot's frame; Mason's y 0 is the Python's
+walking level. `python -m blockrender.mason build
+scenes/greymantle/enchant_tower.mason` renders it, with
+`out/enchant_tower_mason_compare.png` beside the Python tower.
+
+What matches: the octagon 11 wide at x 2..12, z 3..13, its corners cut
+3 (`TOWER`, `CHAMFER`); the weathered stone bricks on a cobblestone
+foot; four storeys walking at 0, 6, 12 and 18 on floors 2 thick
+(`STOREY`, `FLOOR_T`), the enchanting room 5 rows (y 18..22) and the
+bell stage's floor over it at y 23..24; a diorite string course at each
+floor (a row low: the Python's is the slab's top row); the dark oak
+door at x 7, z 3; a glass window 2 tall in each flat face, over the
+door too upstairs; a deepslate tile spire over the octagon from y 25.
+Cells in common with the Python tower's: 0.79 of the two together (1526
+of 1924 cells above the ground); cells holding the same block 457.
+
+What differs, or the Python tower has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The spire's stages, solid and three rows each to a needle and an amethyst finial at y 44 (Mason's cone, hollow, two rows a ring to a point at y 37), the bell chamber's openings in it | a steeper cone; a finial word |
+| The deck's corbel ring of diorite stairs a block out at y 23 | `roof: ..., corbelled 1 out` round a plan |
+| Diorite quoins at the octagon's vertices, the window sills | `corners:` on a plan's vertices; #168 |
+| The enchanting room's purple glass on every face and slant, 4 rows | windows in the slants, storey by storey |
+| The 2-thick ground floor; the lantern posts by the door | a ground floor 2 thick; #209 |
+| The rooms, the bookshelf ring and table, the ladder at x 9, z 12 (Mason's at x 5) | later: a `room:` word (#172) |
+
+## Toward greymantle: the apothecary
+
+The seventeenth greymantle module written in Mason, in its form, is the
+apothecary, `scenes/greymantle/apothecary/apothecary.mason`, beside the
+Python apothecary (`apothecary_kit.py`, its sizes the constants at its
+top; unchanged). Step 88 made its round kiln and step 90 the kiln's
+taller drying floor:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 3 from left, 3 from front
+box: 7 wide, 5 deep, 5 tall
+corners: polished andesite
+door: front
+windows: 2 at the front, 1 on the left
+roof: hip, deepslate tiles, not steep
+yard: grass, gravel lane 2 wide
+kiln box: 7 wide, 7 deep, 4 tall, 5 tall at the top
+kiln plan: round
+kiln at: 6 from left, 7 from front
+kiln storeys: 2
+kiln walls: deepslate brick band at the top
+kiln floor: spruce
+kiln door: front, 1 left of the middle
+kiln roof: spire, deepslate tiles, flush
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the plot's frame; Mason's y 0 is the Python's
+walking level Y 93. `python -m blockrender.mason build
+scenes/greymantle/apothecary/apothecary.mason` renders it, with
+`out/apothecary_mason_compare.png` beside the Python apothecary.
+
+What matches: the shop range at x 3..9, z 3..7 (`X0`..`Z1`), its walls
+to Y 97 (`RANGE_ROWS`), weathered stone on a cobblestone foot,
+polished andesite quoins, the hipped deepslate tile roof a block over
+the walls with its ridge at Y 100 (`HIP_OVERHANG`, `RIDGE_TOP`), the
+door at x 6 (`DOOR_X`), the front windows at x 4 and 8 and the west one
+(`WIN_FRONT`, `WIN_WEST`); the kiln drum, round 7 wide at x 6..12, z
+7..13 (`DRUM_ROWS`, `KX`, `KZ`), its wall ring the Python's cell for
+cell, the stillroom 4 rows and the drying floor on its slats at Y 98
+(`STILL_ROWS`, `F_DRY`), 5 rows to Y 102 (`DRY_ROWS`, `DRUM_TOP`), the
+deepslate brick ring at its top, the doorway from the range at x 8, z 7
+(`KILN_DOOR`) through the shared wall, a cone springing from its wall;
+the grass and the gravel lane. Cells in common with the Python
+apothecary's: 0.62 of the two together (384 of 623 cells above the
+ground); cells holding the same block 129.
+
+What differs, or the Python apothecary has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The cone's rings one, two and one rows (y 103..106) under a calcite cowl and vane (Mason's two rows a ring, to y 17) | a cone's rows; a cowl or finial word |
+| The door hood on brackets, the hanging sign, the soul lantern post | decor words; #209 |
+| The kiln's slit windows and purple oculus, the still's pipe and its cauldron | windows in a plan's slants, decor |
+| The open doorway (Mason hangs a door in it) | `door: ..., open` |
+| The walled herb garden, cold frame, berries and wart | a garden in the yard |
+| The curved stair up the drum wall, the fire pit, cauldrons, the shop and the cleric's corner (Mason's ladder) | `stairs: winding` in the kiln (#202); a `room:` word (#172) |
+
 ## Seeing a file
 
 One command builds everything for a Mason file, or for every `.mason`
@@ -2151,9 +2315,9 @@ for `_compare.png`) is kept in `out/_mason/<name>.json`, and an output
 whose key matches and whose file is there is skipped (`--force` draws
 everything). The pictures are drawn in parallel, one process per core
 (`--jobs`). Building the butcher takes about 1.5 s for six outputs, and
-nothing when nothing changed; the whole Mason set (140 files, 665
-pictures and their 3D files) about 110 s on 4 cores, against 405 s for
-its pictures alone drawn one after another by the old per-building
+0.2 s when nothing changed; the whole Mason set of 140 files (665
+pictures and their 3D files) took about 110 s on 4 cores, against 405 s
+for its pictures alone drawn one after another by the old per-building
 scripts.
 
 The command never reads a building file itself: `blockrender/mason/load.py`
@@ -2177,6 +2341,7 @@ its error messages) and how it is built (where its blocks go).
 | `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
 | `theme.py` | `theme:`: finding a theme's file, reading it over plain's, the words a theme can set (`LOOKS`) and the marks it may carry (`MARKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). |
 | `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
+| `plan.py` | `plan:`: the shape of a round or octagonal plan, its wall ring, inside and flat faces, which every word building round the walls asks for (`rim`, `inside`, `faces`), and what a plan can't have yet. |
 | `box.py` | `box:` and `storeys:`: the box, its floor and its storeys, and the terraces where storeys are set back. |
 | `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
 | `cellar.py` | `cellar:`: the room under the ground floor (or the whole site) and its ladder. |
@@ -2186,7 +2351,7 @@ its error messages) and how it is built (where its blocks go).
 | `jetty.py` | `jetty:`: the upper storeys sticking out, and what it can't go with. |
 | `patio.py` | `patio:`: the deck and the roof over it. |
 | `balcony.py` | `balcony:`: the floor carried out, its fence and its door. |
-| `stairs.py` | `stairs:`, and the ladder it replaces. |
+| `stairs.py` | `stairs:`, and the ladder it replaces: a straight or turning flight, or winding stairs round the walls or a newel. |
 | `windows.py` | `windows:`: how many fit in each wall, and what they keep clear of. |
 | `trim.py` | `trim:`: lintels and sills. |
 | `roof.py` | `roof:`: every style by one rule, flush or with eaves, and the merlons on a parapet. |
@@ -6164,12 +6329,159 @@ bank's: from 0.84 to 0.86 of the two together (1706 of 2026 cells, then
 wide, tower to tower, with `4 posts` measured 0.856: its two outer
 columns are not the Python's. No other file's blocks changed.
 
+### Step 88: a round plan
+
+Gave the box a shape seen from above (#194): `step88_round_plan.mason`
+is a round tower 9 wide, `box: 9 wide, 9 deep, 4 tall` with `plan:
+round`, rows 5, 7, 9, 9, 9, 9, 9, 7, 5: two storeys on a cobblestone
+plinth, the foot and a diorite band round the circle, the door and a
+window in each flat face, and a cone of deepslate tiles from y 10 to
+its point at y 20.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `plan: round`, `plan: octagon` | yes | One small word for the shape; the box line keeps saying the size, so every number stays where it was. |
+| `circle`, `circular`, `octagonal`, `shape:` | same | How else it is said. |
+| `plan: square` | yes | The box's own square, said outright. |
+| `box: 9 wide, round` | no | The box line is sizes; a shape on it would be a second kind of part there. |
+| `plan: octagon, corners cut 2` | no | One more number to get right; a regular octagon's cut follows from the width, and a round plan covers the rounder octagons (round 9 is the windmill's base). |
+| `round tower:`, `drum:` words | no | A round building is a box with a plan; every other word still works on it. |
+
+| Choice | Why |
+|---|---|
+| a cell's middle within half the width | The library's `disc`; round 5, 7 and 9 are the lighthouse's, kiln's and windmill's rows. |
+| an octagon cut width / (2 + 1.41) | A regular octagon's; 11 wide cuts 3, the enchanting tower's, and 7 cuts 2 (the same cells as round 7). |
+| walls the cells with a side outside | One block thick, corner to corner on the slants, as every greymantle round build. |
+| doors and windows in the four flat faces | Where a builder puts them on a round tower, and the same rule as a square's walls between its corners. |
+| a cone: the spire's rule, rings of the plan | One roof word; a plan changes the rings' shape, not how they climb. |
+| `flush` on any spire | The kiln's and the lighthouse's cones spring from the walls; a square spire may too. |
+| words that can't follow it stop | A wing or a gable on a circle would be guesswork; said, not built wrong. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 88
+
+Made the plan an octagon and set its storeys back
+(`step88b_octagon_set_back.mason`: the step 88 house 11 wide, `plan:
+octagon`, `storeys: 3, set back 1 every 2 storeys`, `roof: flat, stone
+bricks, parapet, crenellated`): rows 5, 7, 9, 11, 11, 11, 11, 11, 9, 7,
+5, the top tier an octagon 9 wide, the terrace round it, its parapet
+and merlons, and the roof's parapet following the octagon, a merlon in
+the middle of each flat face.
+
+| Before | After | Why |
+|---|---|---|
+| a tier set back was a smaller square | the plan's shape, smaller | The lighthouse's shaft steps in from round 7 to round 5. |
+| merlons counted from a wall's corners | round a plan, every other block of its ring, one mid-face | A plan has no corners to count from. |
+
+| Alternative | Why not |
+|---|---|
+| a tier of another shape (round on an octagon) | No module asks for it. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Step 89: winding stairs
+
+Wound the stairs round the room (#202): `step89_winding_stairs.mason`
+is the step 88 tower three storeys high with `stairs: winding, stone
+bricks`: from the block beside the front door round to the right, a
+stair up wherever the way runs straight and a flat landing on each of
+the circle's slants, 4 stairs to each floor, through both floors.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `winding` on the stairs line | yes | The issue's; a mark on the stairs, as `turning` is. |
+| `round the walls`, `wound` | same | How else it is said. |
+| `curved`, `circular`, `helical` | no, with a message | They say what it looks like, not where it goes; the message names `winding`. |
+| `3 treads per face` | no | Where the way runs straight is a stair, where it turns a landing: the plan says it. |
+
+| Choice | Why |
+|---|---|
+| just inside the walls, stepping on the slants | A stair against the wall leaves the room's middle free; on a slant the way steps side to side so every block meets the next. |
+| a landing wherever it turns | A stair faces one way; the enchanting tower's stair is flat across each chamfer. |
+| from beside the front door, going right | The door's block is reached last, highest. |
+| one way through every floor | A tower's stair goes on up; the floors are open over it. |
+| at least 4 stairs a lap | 3 clear rows under the lap above, as the lighthouse's. |
+| in any box, square or round | The rule is the way round the room, not the plan's. |
+
+Every earlier file still compiles to exactly the same blocks. The step
+pictures show the stairs in the tower's back left quarter, the rest cut
+away.
+
+### Refinement after step 89
+
+Wound the stairs round a newel (`step89b_round_a_newel.mason`: the step
+89 tower with `stairs: winding round a newel, stone bricks`): the 8
+blocks round a column of stone bricks in the room's middle, a stair on
+each side and a landing at each corner, 4 up a lap, the column from the
+ground floor to the top floor.
+
+| Before | After | Why |
+|---|---|---|
+| winding stairs went round the walls | `round a newel`: round a column in the middle | The lighthouse's stair winds round its newel, the rooms round it. |
+| `spiral` stopped with a message | `spiral` is winding round a newel | What a builder means by a spiral stair. |
+
+| Alternative | Why not |
+|---|---|
+| a well wider than 3 x 3 | No module asks for one. |
+| slabs for the landings | The lighthouse's; Mason's landings are full blocks, as on a turning flight. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Step 90: a top storey of its own height
+
+Gave the top storey a height of its own (#194, for the enchanting
+tower's room and the lighthouse's shaft): `step90_top_storey_of_its_own.mason`
+is the step 89 tower with `box: 9 wide, 9 deep, 4 tall, 6 tall at the
+top`: its third storey's walls 6 rows, y 11 to 16, under the cone.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `6 tall at the top` on the box line | yes | Where every storey's height is said, as `2 tall upstairs` is. |
+| `top storey 6 tall` | same | How else it is said. |
+| `storeys: 3, the top 6 tall` | no | The storeys line counts them; their heights are the box's. |
+| a height for each storey | no | No module asks for more than its top. |
+
+| Choice | Why |
+|---|---|
+| its windows, floors and stairs as the others' | A taller room, nothing else changed. |
+| not with a half storey | A half storey is the top storey already, its height said `upstairs`. |
+
+Every earlier file still compiles to exactly the same blocks. The cone
+of steps 88 and 89 now backs each ring with the next one's blocks, so
+no gap shows through a slant; their pins changed with it.
+
+### Greymantle 41: the enchanting tower
+
+Steps 88 and 90 wrote the **enchanting bell tower**
+(`scenes/greymantle/enchant_tower.mason`): `box: 11 wide, 11 deep, 4
+tall, 5 tall at the top` with `plan: octagon`, four storeys on floors 2
+thick, a diorite band at every floor, a dark oak floor under the roof
+and `roof: spire, deepslate tiles`, a cone of octagonal rings. Cells in
+common with the Python tower's: 0.79 of the two together (1526 of 1924
+cells above the ground); cells holding the same block 457. No other
+file's blocks changed.
+
+### Greymantle 42: the apothecary
+
+Steps 88 and 90 wrote the **apothecary**
+(`scenes/greymantle/apothecary/apothecary.mason`): the hipped shop range
+as the house and the kiln a second building, `kiln plan: round`, `kiln
+box: 7 wide, 7 deep, 4 tall, 5 tall at the top`, against the range's
+back wall at numbers, its doorway through the wall they share, under
+`kiln roof: spire, deepslate tiles, flush`. Its drum's wall is the
+Python's ring cell for cell. Cells in common with the Python
+apothecary's: 0.62 of the two together (384 of 623 cells above the
+ground; the Python's cone is shorter and its garden walls are not
+Mason's); cells holding the same block 129. No other file's blocks
+changed.
+
 ### Pictures: one command for every file
 
 No new word. The pictures, the 3D viewer and the schematics of every
 Mason file now come from one command, `python -m blockrender.mason build
 <file-or-folder>` (see [Seeing a file](#seeing-a-file)), in place of the
-fifteen greymantle `*_mason.py` scenes and the step ladder's
+seventeen greymantle `*_mason.py` scenes and the step ladder's
 `mason_steps.py`. The ladder's labeller moved into the library
 (`blockrender/mason/labels.py`) and labels every file from what it
 builds; what differs between files (an output name, a title, a

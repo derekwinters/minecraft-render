@@ -162,7 +162,15 @@ def close_ups(b, s, title, only):
     def add(name, camera, what, labs, **options):
         out.append(View(name, camera, f'{title}: {what}', labs, options, standard=False))
 
-    if b.stairs:                                      # the front wall and upper storey cut away
+    if b.stairs and b.stairs.winding:                 # cut in half from top to bottom: the way round
+        zmid = (x.z0 + x.z1) // 2
+        add('inside', ('iso', 'front-right'), 'the back left quarter, the rest and the roof cut away',
+            only(T.inside_labels(b), 'inside', own=True),
+            clip={'z': (zmid + 1, None), 'x': (None, (x.x0 + x.x1) // 2), 'y': (None, x.top)})
+        add('upper', ('ortho', 'top'), 'plan of the floor between storeys, cut out on its own',
+            only(T.upper_labels(b), 'upper', own=True),
+            clip={'y': (x.storey_base(1) - 1, x.storey_base(1) - 1)})
+    elif b.stairs:                                    # the front wall and upper storey cut away
         add('inside', ('iso', 'front-left'), 'inside the ground storey, front and left walls and floor above cut away',
             only(T.inside_labels(b), 'inside', own=True),
             clip={'y': (None, x.storey_base(1) - 2), 'z': (x.z0 + 1, None), 'x': (x.x0 + 1, None)})

@@ -163,3 +163,27 @@ def watch_tower():
     _path('watch-tower')
     import watch_tower as K
     return K.build(context=False)[0]
+
+
+def apothecary():
+    _path('apothecary')
+    import apothecary_kit as K
+    return _moved(K.build()[0], -K.GROUND)
+
+
+def enchant_tower():
+    """The Python tower's own blocks on its plot (as enchant_tower_spec.py builds it), on grass."""
+    _path()
+    from castlekit import Ward
+    wd = Ward(WARD)
+    w, own, _, _ = wd.build(ids=['enchant'])
+    ox, oz = wd.module_box('enchant')[0], wd.module_box('enchant')[2]
+    out = World()
+    for x in range(PLOT):
+        for z in range(PLOT):
+            out.put(x, -1, z, 'grass_block')
+    for x, y, z in own['enchant']:
+        blk = w.get(x, y, z)
+        if blk and y - wd.g >= -1:
+            out.put(x - ox, y - wd.g, z - oz, blk.name, **blk.props)
+    return out

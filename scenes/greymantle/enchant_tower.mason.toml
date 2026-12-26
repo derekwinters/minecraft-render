@@ -1,0 +1,8 @@
+# The enchant_tower.mason pictures (python -m blockrender.mason build scenes/greymantle/enchant_tower.mason).
+title = "Enchanting tower in Mason (enchant_tower.mason)"
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "mason_compare.py:enchant_tower"
+label = "Python: enchant_tower_spec.py (quoins, purple glass, bell, rooms)"
+title = "Enchanting tower: the Python tower and the same form in Mason"
+gap = 4                        # ESTIMATE (view only): blocks between the two plots
+underground = true

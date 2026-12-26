@@ -14,6 +14,7 @@
 import re
 
 from ..palette import PALETTE
+from .plan import faces, inside, rim as plan_rim
 from .reading import OUT, _err
 
 OPEN = 'open'             # a window's block when it is an open hole: no glass
@@ -36,6 +37,9 @@ def _storey(w, box, i):
     if y0 > cap:
         return
     lid_y, y1 = y1 - lid + 1, min(y1, cap)          # the floor over it from its natural top
+    if b.shape:                                     # round or an octagon (plan.py)
+        _plan_storey(w, box, i, b, y0, y1, lid_y if lid else None, cap)
+        return
     w.hollow(x0, y0, z0, x1, y1, z1, box.walls_of(i))
     room = x1 - x0 > 1 and z1 - z0 > 1              # a box 2 deep (or wide) has no room inside
     if room:
@@ -61,6 +65,26 @@ def _storey(w, box, i):
         w.put(x, max(y0, 0), z, box.pier)
 
 
+def _plan_storey(w, box, i, b, y0, y1, lid_y, cap):
+    """Storey i of a box with a plan (its box b, rows y0..y1): the walls'
+    block round the plan's ring, the room inside cleared, the floor under
+    it (above the ground storey) and the floor over it (`lid_y`) inside the
+    ring, and on the ground storey the foot round the ring's lowest row."""
+    room, wall = inside(b), [(x, z) for x, z, _ in plan_rim(b)]
+    for x, z in wall:
+        w.fill(x, y0, z, x, y1, z, box.walls_of(i))
+    for x, z in room:
+        for y in range(y0, y1 + 1):
+            w.remove(x, y, z)
+    floors = [(y0, box.upper_floor)] if i else []
+    floors += [(lid_y, box.lid)] if lid_y is not None else []
+    for y, top in floors:
+        for k in range(min(box.thick, cap - y + 1)):
+            w.put_cells(sorted(room), y + k, top if k == box.thick - 1 else box.walls)
+    if not i and box.foot:                          # the lowest row that shows
+        w.put_cells(wall, max(y0, 0), box.foot)
+
+
 def _door_spot(b, place, wide=1):
     """Where a door goes: the middle of its wall (for a pair, the two blocks
     nearest it, the lower x or z when they can't be centred) -> (x, z of
@@ -81,9 +105,7 @@ def _walls(box, doors, shut):
     """A box's walls as [(name, cells, axis)]: the cells between its corners, less
     each door (`doors`: [(x, z)]) and a block either side of it. The `shut`
     wall ('left' or 'right') is left out: it is shared with a wing."""
-    xs, zs = range(box.x0 + 1, box.x1), range(box.z0 + 1, box.z1)
-    walls = {'front': [(x, box.z0) for x in xs], 'back': [(x, box.z1) for x in xs],
-             'left': [(box.x0, z) for z in zs], 'right': [(box.x1, z) for z in zs]}
+    walls = faces(box)                              # between the corners, or a plan's flat faces
     return [(name, [(x, z) for x, z in cells if all(max(abs(x - dx), abs(z - dz)) > 1 for dx, dz in doors)],
              'x' if name in ('front', 'back') else 'z') for name, cells in walls.items() if name != shut]
 
