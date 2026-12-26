@@ -1,0 +1,21 @@
+# The mini gate in Mason, form A: a stretch of ward 1's east curtain with
+# its seam tower (mini_gate_kit.py, its constants; castlekit form
+# tower_seam), the tower's ground storey opened through as a 2-wide
+# arched passage on the lane's line, a raised portcullis behind its field
+# face. Its frame is the kit's local frame (local_placement) moved by 16
+# along the wall and 8 in: the old field face z 8, the tower 2 out of it,
+# y 0 the walking level. Not yet: the curtain's stone wall rail and
+# lantern posts (Mason's parapet is plain), the battered plinth, the
+# diorite arch rings, fence gates, torches, ward 2's lane. Sources: the
+# kit's PASS_H 4, A_PASS_W 2, PORTCULLIS; the seam tower 4 wide, 2 out
+# (buildings/seam_tower.json); the curtain's wall standard (4 thick, walk
+# at 6) and ward 1's field face (buttresses every 10, the corbelled parapet).
+theme: greymantle
+site: 2x2 chunks
+at: 2 from left, 8 from front              # the stretch's left end, local x -14, on the field face
+wall run: 27 long, 4 thick, 6 tall         # local x -14..12; wall_thick 4, walk at 6
+walls: buttresses every 10                 # ward 1's buttresses, every 10 (the Python's on the world's 0s)
+floor: 2 thick                             # floor_slab 2: the tower's floor meets the walk
+walk: parapet, corbelled 1 out, railed     # corbelled_parapet; rail_row 3
+tower: middle, 4 wide, 2 storeys, standing 2 out   # the seam tower, local x -3..0, z -2..3
+passage: 2 wide, 4 tall, arched, portcullis   # A_PASS_W 2, PASS_H 4: the tower's inside, x -2..-1
