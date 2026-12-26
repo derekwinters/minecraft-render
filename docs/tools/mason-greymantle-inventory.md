@@ -44,8 +44,8 @@ numbers are the open GitHub issues for a gap.
 | Gate court | paved court with a fountain and stores | yes (done: `gate_court.mason`, a yard on its own: its route, lantern posts, basin and stores cell for cell) | the hitching rail, the stores stacked in the Python's pattern, the basin's stone floor |
 | Food farm | sixteen crop plots in a strip | yes (done: `food_farm.mason`, fifteen plots in pairs round water, a yard on its own) | the berry bed, service bay, lantern posts, cocoa posts |
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | nearly (`cliff-dock/cliff_dock.mason`: the cliff and water, the boathouse, the stair cut down the face with its landings, parapet and foot tunnel, the walkway, fingers, slips and piles cell for cell; 0.96 of all blocks shared, 0.57 of the built ones) | the hoist (post, jib, chain and crate), the loading bay 3 wide and 3 tall, the eaves a row higher, the trees, boats, crates and lanterns in the tunnel |
-| Stone arch bridge | 5-wide deck on 20-block arched bays | yes (done: `bridges/stone-arch/stone_arch_bridge.mason`, its deck on three arches 17 wide) | the river and banks (ground that isn't flat), buttresses on the 20s, lantern and block posts, cornice, kerbs |
-| Timber bridge | covered bridge on stone piers | yes (done: `bridges/timber/timber_bridge.mason`, on two piers, its cover a building open on posts on the deck) | the river and banks, sills and braces, portal lintels and gable infill, lantern posts |
+| Stone arch bridge | 5-wide deck on 20-block arched bays | yes (done: `bridges/stone-arch/stone_arch_bridge.mason`, its deck on three arches 17 wide, over its river between sloping banks, step 105) | buttresses on the 20s, lantern and block posts, cornice, kerbs |
+| Timber bridge | covered bridge on stone piers | yes (done: `bridges/timber/timber_bridge.mason`, on two piers, its cover a building open on posts on the deck, over its river between sheer banks, step 105) | sills and braces, portal lintels and gable infill, lantern posts |
 | Path | 5-wide path network with posts | nearly (`path/path.mason`: the showcase's six paths leg by leg, 45 degree bends, the climb with its half steps, the gate stairs, crossing and tee posts, 598 of 618 cells at the Python's level) | the landing pad, the chevron walk's mix, inlays, the mound beyond the path, the gate stub, river and bridge (ground that isn't flat) |
 
 **20 yes, 11 nearly, 0 no** (31 modules). Written in Mason so far: every module, all twenty of the `yes` and all eleven `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall, the mini gate, the animal pens, the barracks, the large bank, the path and the cliff dock).
@@ -74,7 +74,7 @@ numbers are the open GitHub issues for a gap.
 | A battered foot | done (`walls: battered`, `battered 3 high`, `tower: ..., battered 1 high`, step 94): the watch tower, the curtain wall and the mini gate written with it; the barracks' base | #233 |
 
 The rest are one module each: a pentice (butcher), sails (windmill), a hoist (cliff dock);
-the river and banks under the bridges and the path can now be said as ground (not yet written).
+the river and banks under the bridges are written (`ground: river 57 wide, 3 deep, banks 8 high, sloping`, step 105); the path's river can now be said as ground (not yet written).
 
 ## Next to move
 
@@ -259,3 +259,11 @@ coping`), stores (#242, `stores: 2 wide, 3 deep, 2 from left, 8 from
 front, barrels and hay`, said more than once) and lantern posts at places
 of their own (`lantern posts: at 3 and 12 from left, at 5 and 12 from
 front`). The **gate court** is written, `yes`.
+
+Steps 105 to 105b gave `ground:` a river (#246, `ground: river 57 wide, 3
+deep, banks 8 high, sloping`): a channel running front to back under a
+bridge's middle, sheer or sloping banks either side, the bridge standing
+on the riverbed with its ends in the banks. Both bridges are written over
+their rivers: the stone bridge's river and banks share 0.91 of their
+cells with the Python's, the timber bridge's 0.89.
+

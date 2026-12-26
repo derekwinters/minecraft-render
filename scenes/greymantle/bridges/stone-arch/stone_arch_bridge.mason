@@ -1,17 +1,19 @@
 # The stone arch bridge in Mason: the chosen design of the Python stone
 # arch bridge (arch_kit.py, built as arch_bridge_wallbody20_derek.py
 # builds it: the castle-wall body on 20-block bays, 5 wide throughout,
-# Derek's arch in each opening), without the river, its banks, the piers'
-# feet and cutwaters under the water, the buttresses on the 20s, the
+# Derek's arch in each opening) over its river and banks, without the
+# piers' feet and cutwaters under the water, the buttresses on the 20s, the
 # lantern and block posts, the cornice and the kerbs. A deck 81 long and 5
 # wide on a solid body of weathered stone bricks with three arches 17 wide
 # on piers 3 thick, the ends left over solid, each opening ringed with
 # polished diorite on both faces, a stone brick wall rail along both
 # edges. Its frame is the Python's moved 80 along x and 5 across: the deck
 # x 10..90 is world x 90..170, z 5..9 is its z 0..4, and y 0, the ground,
-# is the waterline y 63 where the arches spring. Sources: the Python's
-# own numbers, named on each line.
+# is the waterline y 63 where the arches spring. The river runs under the
+# three openings, its banks sloping a block a block up to the walking
+# level. Sources: the Python's own numbers, named on each line.
 site: 7x1 chunks
+ground: river 57 wide, 3 deep, banks 8 high, sloping   # span 57 (x 0..56 local, world 102..158); WATER_DEPTH 3; terrain(): 1:1 up to walk0 - 63
 at: 10 from left, 5 from front          # xa = -12 local, world x 90 (WALL_BODY_WEST_X_20); faces z 0..4
 bridge: 81 long, 5 wide, 8 high         # length 81 (ends 90..170); 5 wide (PARAPET_OUT_FLUSH); walk0 71 = 63 + 8
 walls: stone bricks, weathered          # the castle stone, cracked and mossy (PALETTE)

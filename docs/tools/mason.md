@@ -7679,3 +7679,35 @@ to 51 through the slopes, each opening open down to the water.
 
 Every earlier file still compiles to exactly the same blocks.
 
+### Greymantle 58: the bridges over their river
+
+Steps 105 and 105b put both greymantle bridges over their river. The
+**stone arch bridge** says `ground: river 57 wide, 3 deep, banks 8 high,
+sloping`: the river under its three openings (world x 102 to 158, the
+Python's span), water y -3 to -1 (the Python's 60 to 62) on gravel, its
+banks climbing 1:1 from the water's edge to the walking level, as the
+Python's `terrain()`; its body now stands on the riverbed. The **timber
+bridge** says `ground: river 39 wide, 3 deep, banks 3 high`: the river
+between its stone ends (`LONG_CLEAR` 39), sheer banks with their grass at
+y 2 (`BANK_TOP` 3), the deck a row over it; its piers and ends stand on
+the bed, cobblestone (their foot) up to the water's surface, as the
+Python's footings.
+
+| Shared with the Python | Before | After |
+|---|---|---|
+| stone: built cells from the waterline up | 2307 of 2633 (0.88), 1204 the same | unchanged |
+| stone: every built cell, under the water too | 2307 of 3267 (0.71), 1204 the same | 2757 of 3267 (0.84), 1439 the same (2424 leaving weathering aside) |
+| stone: river and banks, in the Python's terrain box | 1178 of 7732 (0.15), 18 the same | 7002 of 7722 (0.91), 6984 the same |
+| timber: built cells from the water's top row up | 956 of 1301 (0.73), 836 the same | unchanged |
+| timber: every built cell, under the water too | 956 of 1653 (0.58), 836 the same | 1136 of 1653 (0.69), 1016 the same |
+| timber: river and banks, in the Python's terrain box | 792 of 4166 (0.19), none the same | 3810 of 4286 (0.89), 3786 the same |
+
+What differs on the ground: the Python shows the banks 3 to 6 blocks
+beyond the bridges and the river 6 up and down stream, where Mason's
+ground fills the whole site; the stone bridge's approach path in line
+with the walk and the timber bridge's dirt path and step are not yet
+said. Under the water the Python's pier feet stand a block proud
+(the stone bridge's batter and cutwaters, the timber bridge's cutwater
+noses and abutment wings) and its footings go down into the bed's row.
+No other file's blocks changed.
+
