@@ -5423,6 +5423,51 @@ class RefinementAfterStep99(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class Step100PathBendsAndClimbs(unittest.TestCase):
+    """A path laid leg by leg: a 45 degree bend, a climb and a descent."""
+    def test_route(self):
+        b = compile_file(os.path.join(STEPS, 'step100_path_bends_and_climbs.mason'))
+        pa, w = b.paths, b.world
+        r = pa.routes[0]
+        self.assertEqual([leg[0] for leg in r.legs][:2], ['right', 'front right'])
+        self.assertEqual(r.cells[4:8], [(8, 24), (9, 24), (9, 23), (10, 23)])           # the 45: a staircase
+        lv = dict(zip(r.cells, r.levels))
+        self.assertEqual([lv[(x, 18)] for x in range(18, 32)], [0, 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1, 0])
+        self.assertEqual(pa.steps[(18, 18)], 'slab')
+        self.assertEqual(w.get(18, 0, 18).name, 'polished_andesite_slab')
+        self.assertEqual((w.get(21, 0, 18).name, w.get(21, 1, 18).name), ('dirt', 'polished_andesite'))
+        self.assertEqual(w.get(21, 1, 16).name, 'stone_bricks')                          # the edge row, up there
+        self.assertEqual(w.get(20, 1, 16).name, 'stone_brick_wall')                       # a post on the slope
+        self.assertEqual(w.get(20, 3, 16).name, 'lantern')
+
+    def test_errors(self):
+        for text, msg in (('paths: 5 wide, then 4 to the right\n', 'starts'),
+                          ('paths: 5 wide, starting at 4 from left and 4 from front\n', 'which way'),
+                          ('paths: 4 wide, starting at 4 from left and 4 from front, then 4 to the right\n', 'odd'),
+                          ('paths: 5 wide, starting at 4 from left and 4 from front, then 4 to the right, rising 5\n',
+                           'at most 4'),
+                          ('paths: 5 wide, rising 2\n', 'after one')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep100(unittest.TestCase):
+    """A flight of stairs where a path climbs a block a block, and paths that meet."""
+    def test_stairs_and_junctions(self):
+        b = compile_file(os.path.join(STEPS, 'step100b_path_stairs_and_junctions.mason'))
+        pa, w = b.paths, b.world
+        self.assertEqual(w.get(20, 0, 21).name, 'polished_andesite_stairs')               # the first tread
+        self.assertEqual(w.get(20, 0, 21).props['facing'], '+z')
+        self.assertEqual(w.get(18, 5, 26).name, 'stone_brick_stairs')                    # the edge, the top tread
+        self.assertEqual(pa.heights[(20, 26)], 6)
+        self.assertNotIn((20, 21), [c for c, k in pa.steps.items() if k == 'slab'])
+        for q in ((18, 12), (22, 12), (18, 16), (22, 16)):                               # the crossing's corners
+            self.assertIn(q, pa.lanterns)
+        for q in ((34, 16), (38, 16), (36, 12)):                                         # the tee's
+            self.assertIn(q, pa.lanterns)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

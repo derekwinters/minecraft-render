@@ -169,6 +169,8 @@ def _yard_parts(src, facts, b, looks):
         lo = yard.lane if yard else 0
         PL.build_paths(w, site, got['paths'], got['paths'].block or path_block,
                        (lo, site.width - 1 - lo, site.depth - 1 - lo))
+        if got['paths'].routes:                         # paths that bend and climb
+            PL.build_routes(w, got['paths'], got['paths'].block or path_block, keep_out('paths'))
     if 'plots' in got:
         PL.build_plots(w, got['plots'], path_block, keep_out('plots'))
     if 'pens' in got:

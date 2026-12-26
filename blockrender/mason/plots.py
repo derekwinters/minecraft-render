@@ -36,12 +36,14 @@ lantern posts every 10`).
 import re
 from dataclasses import dataclass, field
 
-from ..palette import PALETTE
+from ..palette import PALETTE, STAIRS_FOR
 from .reading import _block, _err, _phrases
 
 PLOTS = 'plots: 2 wide, 8 deep, 3 from left, 4 from front, wheat, carrots, potatoes'
 PENS = 'pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the left'
 PATHS = 'paths: 5 wide, across 8 from front, back 20 from left'
+ROUTE = ('paths: 5 wide, starting at 4 from left and 10 from front, then 12 to the right, then 6 to the back right, '
+         'then 8 to the right, rising 4')
 CROPS = {                 # a crop: (the ground it grows on, its rows, only on every other block)
     'wheat': ('farmland', 1, False), 'carrots': ('farmland', 1, False), 'potatoes': ('farmland', 1, False),
     'beetroots': ('farmland', 1, False), 'torchflower': ('farmland', 1, False),
@@ -98,6 +100,26 @@ class Paths:
     post_block: str = POST_BLOCK
     cells: list = field(default_factory=list)   # (x, z) of each path block, set when built
     lanterns: list = field(default_factory=list)   # (x, z) of each post, set when built
+    routes: list = field(default_factory=list)  # Route of each path that bends or climbs
+    heights: dict = field(default_factory=dict) # {(x, z): walking level} of each route's cell, set when built
+    steps: dict = field(default_factory=dict)   # {(x, z): 'slab' or 'stair'} of each half step or stair, set when built
+
+
+@dataclass
+class Route:
+    """A path laid leg by leg from a start: each leg a way (one of
+    WAYS), a length in blocks (a diagonal's in steps of one across and
+    one back), and how far it climbs (less for down)."""
+    x: int                # the start's centre, from the site's edges
+    z: int
+    legs: list = field(default_factory=list)    # (way, blocks, rise) of each leg
+    cells: list = field(default_factory=list)   # (x, z) of each centre cell in walking order, set when built
+    levels: list = field(default_factory=list)  # each centre cell's walking level, set when built
+    steep: list = field(default_factory=list)   # each centre cell in a flight of stairs (a leg climbing 1 a block)
+
+
+WAYS = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0), 'front left': (-1, -1),
+        'front right': (1, -1), 'back left': (-1, 1), 'back right': (1, 1)}
 
 
 # ------------------------------------------------------------------ reading
@@ -156,7 +178,31 @@ def read_pens(src, n, value):
 def read_paths(src, n, value):
     """'5 wide, polished andesite, stone brick edges, lantern posts every 10, across 8 from front, back 20 from left'."""
     pa = Paths(0, [], [])
+    route, want_z = None, False
     for p in _phrases(value):
+        if m := re.fullmatch(r'(?:a path |one )?(?:starting|from|beginning) (?:at )?(\d+)(?: blocks?)? from (?:the )?left'
+                             r'(?: (\d+)(?: blocks?)? from (?:the )?front)?', p):
+            route = Route(int(m[1]), int(m[2]) if m[2] else -1)
+            pa.routes.append(route)
+            want_z = not m[2]
+            continue
+        if want_z and (m := re.fullmatch(r'(\d+)(?: blocks?)? from (?:the )?front', p)):
+            route.z, want_z = int(m[1]), False
+            continue
+        if m := re.fullmatch(r'then (\d+)(?: blocks?)? (?:to the |toward the |towards the )?'
+                             r'(front left|front right|back left|back right|front|back|left|right)'
+                             r'(?: (rising|climbing|up|falling|down|descending) (\d+))?', p):
+            if not route or want_z:
+                _err(src, n, f"say where a path starts before its legs, like '{ROUTE}'")
+            rise = int(m[4] or 0) * (-1 if m[3] in ('falling', 'down', 'descending') else 1)
+            route.legs.append((m[2], int(m[1]), rise))
+            continue
+        if m := re.fullmatch(r'(rising|climbing|up|falling|down|descending) (\d+)', p):
+            if not route or not route.legs or route.legs[-1][2]:
+                _err(src, n, f"'{p}' climbs a leg: put it after one, like 'then 6 to the right, rising 3'")
+            way, k, _ = route.legs[-1]
+            route.legs[-1] = (way, k, int(m[2]) * (-1 if m[1] in ('falling', 'down', 'descending') else 1))
+            continue
         if m := re.fullmatch(r'(\d+)(?: blocks?)? wide', p):
             pa.wide = int(m[1])
         elif m := re.fullmatch(r'(?:one )?across(?: the yard)?,? (\d+)(?: blocks?)? from (?:the )?front', p):
@@ -170,8 +216,21 @@ def read_paths(src, n, value):
         else:
             name = '_'.join(p.split())
             pa.block = name + '_path' if name + '_path' in PALETTE else _block(src, n, p)
-    if pa.wide < 1 or not (pa.across or pa.back):
+    if pa.wide < 1 or not (pa.across or pa.back or pa.routes):
         _err(src, n, f"say how wide the paths are and where each runs, like '{PATHS}'")
+    for r in pa.routes:
+        if r.z < 0:
+            _err(src, n, f"say how far from the front the path starts, like '{ROUTE}'")
+        if not r.legs:
+            _err(src, n, f"say which way the path goes from its start, like '{ROUTE}'")
+        for way, k, rise in r.legs:
+            if not k:
+                _err(src, n, "a leg 0 long goes nowhere: leave it out")
+            if abs(rise) > k:
+                _err(src, n, f"a leg {k} long climbs at most {k} (a flight of stairs, 1 up a block): "
+                             f"make it longer or climb less")
+    if pa.routes and pa.wide % 2 == 0:
+        _err(src, n, "a path that starts at a place runs either side of its middle: make it an odd number wide")
     if pa.posts and pa.posts < 2:
         _err(src, n, "lantern posts stand at least 2 apart")
     return pa
@@ -271,3 +330,178 @@ def build_paths(w, site, paths, block, inside):
                     w.fill(x, 0, z, x, POST_ROWS - 1, z, paths.post_block)
                     w.put(x, POST_ROWS, z, 'lantern')
                     paths.lanterns.append((x, z))
+
+
+# ------------------------------------------------------------------ paths that bend and climb
+def _line(a, b):
+    """Cells from a to b (a left out, b in), one step at a time in x or z,
+    the step that keeps nearest the true line; a 45 degree run steps x, z,
+    x, z, a staircase (as the greymantle path kit's centreline)."""
+    (x0, z0), (x1, z1) = a, b
+    dx, dz = x1 - x0, z1 - z0
+    sx, sz = (dx > 0) - (dx < 0), (dz > 0) - (dz < 0)
+    n = (dx * dx + dz * dz) ** 0.5
+    out, x, z, last = [], x0, z0, None
+    while (x, z) != (x1, z1):
+        cands = ([('x', x + sx, z)] if x != x1 else []) + ([('z', x, z + sz)] if z != z1 else [])
+        cands.sort(key=lambda c: (round(abs((c[1] - x0) * dz - (c[2] - z0) * dx) / n, 6), c[0] == last))
+        last, x, z = cands[0]
+        out.append((x, z))
+    return out
+
+
+def lay_out_route(r):
+    """A route's corners, centre cells, each cell's walking level and which
+    cells are stairs -> its corners [(x, z)] (where one leg turns into the
+    next). Going up, a leg's cells climb as evenly as they can, its last at
+    the top; going down, the same climb walked the other way, so a leg up
+    and a leg down make a mound alike on both sides."""
+    at, level, corners = (r.x, r.z), 0, []
+    r.cells, r.levels, r.steep = [at], [0], [False]
+    for i, (way, k, rise) in enumerate(r.legs):
+        dx, dz = WAYS[way]
+        end = (at[0] + dx * k, at[1] + dz * k)
+        cells = _line(at, end)
+        m = len(cells)
+        for j, c in enumerate(cells, 1):
+            if rise >= 0:
+                h = level + -(-j * rise // m)
+            else:
+                h = level + rise + -(-(m - j + 1) * -rise // m)
+            r.cells.append(c)
+            r.levels.append(h)
+            r.steep.append(abs(rise) * (1 if dx == 0 or dz == 0 else 2) >= m)
+        if i and r.legs[i - 1][0] != way:
+            corners.append(at)
+        at, level = end, level + rise
+    return corners
+
+
+def build_routes(w, paths, block, keep_out=lambda x, z: None):
+    """Each route laid across its arrival step, half the width either side
+    of its centre, a square round each corner; the walk wins where two
+    overlap, the outer row the edge; each cell on the ground at its walking
+    level, earth under it down to the ground; a half step (the block's
+    slab) on a cell whose neighbour along the path is a block higher, or in
+    a flight the cell itself a stair; then the posts."""
+    half = paths.wide // 2
+    off, level, steep, stepdir = {}, {}, {}, {}
+    ends = []
+    for r in paths.routes:
+        corners = lay_out_route(r)
+        ends += [r.cells[0], r.cells[-1]]
+        for i, (x, z) in enumerate(r.cells):
+            j = max(i, 1)
+            dx, dz = r.cells[j][0] - r.cells[j - 1][0], r.cells[j][1] - r.cells[j - 1][1]
+            for k in range(-half, half + 1):
+                c = (x - k * dz, z + k * dx)
+                if abs(k) < off.get(c, 99):
+                    off[c], level[c], steep[c] = abs(k), r.levels[i], r.steep[i]
+                    h, n_ = r.levels[i], len(r.levels)   # a stair faces up the flight
+                    stepdir[c] = (dx, dz) if i and r.levels[i - 1] == h - 1 else \
+                        (-dx, -dz) if i + 1 < n_ and r.levels[i + 1] == h - 1 else None
+        for cx, cz in corners:
+            i = r.cells.index((cx, cz))
+            for a in range(-half, half + 1):
+                for b in range(-half, half + 1):
+                    c, d = (cx + a, cz + b), max(abs(a), abs(b))
+                    if d < off.get(c, 99):
+                        off[c], level[c], steep[c], stepdir[c] = d, r.levels[i], r.steep[i], None
+    edge = {c for c, k in off.items() if k == half and half}
+    stair_of = STAIRS_FOR.get
+    flight = {c for c in off if stepdir[c] and steep[c] and stair_of(paths.edge or block if c in edge else block)}
+    for (x, z) in sorted(off):
+        keep_out(x, z)
+        h, blk = level[(x, z)], (paths.edge or block) if (x, z) in edge else block
+        for y in range(-1, h - 1):
+            w.put(x, y, z, 'dirt')
+        d = stepdir[(x, z)]
+        if (x, z) in flight:                             # a flight: the top block a stair
+            w.put(x, h - 1, z, stair_of(blk), facing=FACE[d], half='bottom')
+            paths.steps[(x, z)] = 'stair'
+            continue
+        w.put(x, h - 1, z, blk)
+        up = [(a, b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
+              if level.get((x + a, z + b), -99) == h + 1 and (x + a, z + b) not in flight]
+        if up and slab_of(blk):                          # a half step up to the next
+            w.put(x, h, z, slab_of(blk), half='bottom')
+            paths.steps[(x, z)] = 'slab'
+    paths.heights = level
+    paths.cells = sorted(set(paths.cells) | set(off))
+    if paths.posts:
+        _route_posts(w, paths, edge - flight, level)
+
+
+FACE = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
+
+
+def slab_of(block):
+    """The block's slab, or '' when the game has none."""
+    stairs = STAIRS_FOR.get(block, '')
+    slab = stairs.replace('_stairs', '_slab') if stairs else ''
+    return slab if slab in PALETTE else ''
+
+
+def meetings(routes):
+    """Where a path starts or ends on another -> {(x, z): (kind, branch)}:
+    'cross' where four ways meet, 'tee' where three, its branch the way the
+    third leaves (dx, dz)."""
+    out = {}
+    for r in routes:
+        for end, nxt in ((r.cells[0], r.cells[1]), (r.cells[-1], r.cells[-2])):
+            arms = sum(2 if c in o.cells[1:-1] else (o.cells[0] == c) + (o.cells[-1] == c)
+                       for o in routes for c in [end])
+            if arms >= 3 and end not in out:
+                out[end] = ('cross' if arms >= 4 else 'tee', (nxt[0] - end[0], nxt[1] - end[1]))
+    return out
+
+
+def _route_posts(w, paths, edge, level):
+    """Lantern posts on a route's edge rows: at each crossing on the inner
+    corners of its edge rows, at a tee either side of its branch's mouth and
+    one across from it; then a pair where a route's centre crosses a line
+    every so many blocks (x for a leg mostly across, z for one mostly back,
+    a diagonal's x), none within 4 of where paths meet, nor within 2 of
+    another post; none on stairs."""
+    every, half = paths.posts, paths.wide // 2
+    meets = meetings(paths.routes)
+    posts = set(paths.lanterns)
+
+    def post(q):
+        h = level[q]
+        w.fill(q[0], h, q[1], q[0], h + POST_ROWS - 1, q[1], paths.post_block)
+        w.put(q[0], h + POST_ROWS, q[1], 'lantern')
+        posts.add(q)
+        paths.lanterns.append(q)
+    for (cx, cz), (kind, (bx, bz)) in sorted(meets.items()):
+        if kind == 'cross':
+            corners = [(cx + i * half, cz + k * half) for i in (-1, 1) for k in (-1, 1)]
+        else:
+            px, pz = -bz, bx
+            corners = [(cx + bx * half + t * px * half, cz + bz * half + t * pz * half) for t in (-1, 1)] + \
+                [(cx - bx * half, cz - bz * half)]
+        for q in corners:
+            if q in edge and q not in posts:
+                post(q)
+    for r in paths.routes:
+        a = (r.x, r.z)
+        for way, k, _ in r.legs:
+            dx, dz = WAYS[way]
+            b = (a[0] + dx * k, a[1] + dz * k)
+            axis = 0 if abs(b[0] - a[0]) >= abs(b[1] - a[1]) else 1
+            seen = set()
+            for c in [a] + _line(a, b):
+                v = c[axis]
+                if v % every or v in seen:
+                    continue
+                seen.add(v)
+                if any(max(abs(c[0] - m[0]), abs(c[1] - m[1])) <= half + 2 for m in meets):
+                    continue
+                for s in (-1, 1):
+                    for t in range(1, half + 1):
+                        q = (c[0] + (s * t if axis == 1 else 0), c[1] + (s * t if axis == 0 else 0))
+                        if q in edge:
+                            if all(max(abs(q[0] - o[0]), abs(q[1] - o[1])) > 2 for o in posts):
+                                post(q)
+                            break
+            a = b

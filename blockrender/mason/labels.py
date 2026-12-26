@@ -344,11 +344,23 @@ def grounds_labels(b, view):
         out.append(L(f'Gate of each pen, on its {pe.gates}', (gx + 0.5, 0.5 + up / 2, gz + 0.5), side='left'))
     if pa:
         cx, cz = pa.cells[len(pa.cells) // 3]
+        if pa.routes:                                 # the first path's start
+            cx, cz = pa.routes[0].cells[0]
         bits = [f'{pa.wide} wide'] + ([f'lantern posts every {pa.posts}'] if pa.posts else [])
         out.append(L(line(b, 'paths', ', '.join(bits)), (cx + 0.5, up, cz + 0.5), side='right'))
+        hs = pa.heights
         if pa.lanterns:
             lx, lz = pa.lanterns[0]
-            out.append(L(f'Lantern post: {nice(pa.post_block)}, x = {lx}, z = {lz}', (lx + 0.5, 2.5, lz + 0.5),
+            ly = hs.get((lx, lz), 0)
+            out.append(L(f'Lantern post: {nice(pa.post_block)}, x = {lx}, z = {lz}', (lx + 0.5, ly + 2.5, lz + 0.5),
+                         side='left'))
+        slab = next((c for c, k in sorted(pa.steps.items()) if k == 'slab'), None)
+        stair = next((c for c, k in sorted(pa.steps.items()) if k == 'stair'), None)
+        if slab and not top:
+            out.append(L(f'Half step: a slab where the next block is 1 higher, y = {hs[slab]}',
+                         (slab[0] + 0.5, hs[slab] + 0.5, slab[1] + 0.5), side='left'))
+        if stair and not top:
+            out.append(L('Climbing 1 a block: a flight of stairs', (stair[0] + 0.5, hs[stair], stair[1] + 0.5),
                          side='left'))
     return out
 
@@ -1187,7 +1199,7 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Path between the plots', 'plots'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
+COMPUTED = (('Path between the plots', 'plots'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
             ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Column', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),

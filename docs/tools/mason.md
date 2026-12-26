@@ -96,7 +96,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `yard` | `yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate` | Optional. The site round the house, each part a noun with its block in front (`spruce fence`) or after `of` (`fence of spruce`): the ground (a block alone; left out, grass; `lawn` is grass too), a `path` from the yard's front edge to the front door's lowest step (`to the door` may be left out; as wide as the front door, or `3 wide path`; left out, dirt path, and `dirt path` and `path of dirt` both mean it), a `lane` round the site's edge, the yard inside it (`gravel lane 2 wide`, `2-wide lane of gravel`; left out, 2 wide and gravel; `2 in from the edge` sets the yard in that far with no lane, its ground out to the site's edge, as a plot whose border is another's), and a `fence` round the yard's edge, open where the path comes in (left out, of the patio's wood, the theme's: plain oak, greymantle spruce; `fenced with oak` is `oak fence`), or `walled`: a wall round the yard's edge of the house's walls, its foot the bottom row, 2 tall (`walled, 3 tall`; `walled with stone bricks` or `wall of stone bricks` is all that block). `along the front` puts the fence or wall on the yard's front edge only (`at the front`, `across the front`); `along the front and left` on those sides (`on the sides`; `walled along the front and left` for a wall). The fence runs from its opening round each way and ends where it meets a building, as a paddock's fence runs into its stable. `spruce fence to the lean-to` runs the yard's back edge along that building's front, so the fence meets its front corners and stops, the building half out of the yard (`up to the lean-to`, `as far as`; `to the house` for the house). `gate` hangs a fence gate of the fence's wood in the opening (`with a gate`, `gated`; `spruce gate` names its wood); `gate 2 wide` makes the opening that wide, a gate in each block, and `9 from left` hangs it there, its left block 9 from the site's left edge, as `at:` counts (`gate 3 from right`: its right block from the right edge; `gate 2 wide, 9 from left` or `2 wide gate 9 from left`), the path, if any, coming in through it. A size on its own (`2 wide`) belongs to a part only when the line has one it can be: say it in the part otherwise. |
 | `plots` | `plots: 2 wide, 8 deep, 3 from left, 4 from front, wheat, carrots, potatoes` | Optional, in the yard, said once for the site. A strip of crop plots, one for each crop named, left to right from that corner (counted from the site's edges, as `at:` is), each `2 wide` and `8 deep`, in pairs either side of a channel of water a block wide (a lone last plot has its channel on its left); `a path every 4 plots` puts a path a block wide of the yard's path block after every 4 (an even number). Each crop grows on the ground it needs (sand under sugar cane and cactus, soul sand under nether wart, podzol under mushrooms, farmland under the rest, dirt under any other block), as tall as it grows (sugar cane 3, bamboo 8, a pitcher plant 2), cactus, pumpkins and melons on every other block. `pumpkins`, `melons`, `beetroot`, `mushrooms`, `berries` are the game's own names said plainly. A site may have plots, pens and paths with no building at all (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). `plot:` is `plots:`. |
 | `pens` | `pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the left` | Optional, in the yard. Fenced pens one behind the other, each `9 wide` inside, as deep as each number in turn, sharing the fence between two, the fence's front-left corner at that place; each pen's gate in its left fence at its front row (`gates on the right`, or `gates at the front`: in the middle of its front fence). The fence is the yard's, or `spruce fence` names it, the gates of its wood. `pen:` is `pens:`. |
-| `paths` | `paths: 5 wide, across 8 from front, back 20 from left` | Optional, in the yard. Straight paths: `across 8 from front` runs left to right inside the yard's edge, its front row 8 from the site's front; `back 20 from left` front to back, its left column 20 from the site's left; each as wide as the line says, of the yard's path block or the one named (`polished andesite`). `stone brick edges` makes each path's two outer rows of that block (not where two cross); `lantern posts every 10` stands a post with a lantern on top on each edge every 10 blocks along, counted from the site's edge, none at or beside a crossing, 2 rows of oak fence or of the block named (`stone brick wall lantern posts every 10`). |
+| `paths` | `paths: 5 wide, across 8 from front, back 20 from left` | Optional, in the yard. Straight paths: `across 8 from front` runs left to right inside the yard's edge, its front row 8 from the site's front; `back 20 from left` front to back, its left column 20 from the site's left; each as wide as the line says, of the yard's path block or the one named (`polished andesite`). `stone brick edges` makes each path's two outer rows of that block (not where two cross); `lantern posts every 10` stands a post with a lantern on top on each edge every 10 blocks along, counted from the site's edge, none at or beside a crossing, 2 rows of oak fence or of the block named (`stone brick wall lantern posts every 10`). A path may instead be laid leg by leg from a start: `starting at 4 from left and 10 from front` (its middle there), then each leg `then 12 to the right` (`to the front`, `to the back`, `to the left`), `then 6 to the back right` a 45 degree leg of 6 steps (`front left`, `front right`, `back left`), and `rising 3` (or `falling 3`) after a leg climbs it that much along it, a slab of the path's block as a half step where the next block is a block higher; climbing a block a block, the leg is a flight of stairs. A path starting or ending on another makes a crossing or a tee, its lantern posts on the inner corners of its edge rows; each path that starts at a place is an odd number wide (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). |
 | `open to` | `room open to: house` | Optional. Takes out the wall this building shares with that one, so the two are one room: between their corner posts, on every storey the two have at one level, a row left over each opening as its lintel, the floors as they were (see [How a building opens into another](#how-a-building-opens-into-another)). Either building may say it (`open to: room` on the house is the same); `joined to`, `open into` and `opens into` are the same. Several are written `open to: house and shed`. |
 | `walk` | `walk: crenellated, railed` | Optional, on a wall run or a bridge. On a bridge, `parapet` (a row of the walls' block, `crenellated` merlons on it) or `railed` (the walls' wall block, or `railed with spruce fence`) runs along both edges of the deck, at the walking level. On a wall run its top row is a walk: `parapet` a row of the walls' block on the field face, `crenellated` merlons on it every other block (`crenellated` alone says both), `railed` a rail of the walls' wall block on the inner face (`railed with spruce fence` names it); `corbelled 1 out` stands the parapet a block out of the field face on a course of upside-down stairs of the walls (`on deepslate brick corbels` names their block), the walk a block wider. `wall walk:` is `walk:`. |
 
@@ -1112,6 +1112,28 @@ fence may be the yard's fence), nor run off the site. With no `box:`,
 the yard's inside, its fence runs round the yard (or along the sides
 named) from the gate, which stands in the middle of the front unless the
 line places it, and the yard can't have a path to a door.
+
+A path laid leg by leg (`starting at 22 from left and 44 from front,
+then 20 to the front, then 6 to the front right, then 24 to the right`)
+follows the greymantle path kit's rules. Its middle runs from the start
+one block at a time, each leg to its end, a 45 degree leg a staircase of
+blocks, x then z in turn; each middle block is laid across the way it
+came, half the width either side, and a square that wide round each
+corner, so a bend has no notch; where two paths overlap, the walk wins
+over the edge. `rising 3` spreads the climb over the leg's blocks as
+evenly as it can, its last block at the top; `falling 3` is the same
+climb walked the other way, so a leg up and a leg down make a mound alike
+on both sides (`then 6 to the right, rising 3`: 1, 1, 2, 2, 3, 3; `then 6
+to the right, falling 3`: 3, 3, 2, 2, 1, 1, then the ground). Each block
+is at its walking level, earth under it down to the ground; a block whose
+neighbour along the path is a block higher has a slab of its block on it,
+the half step. A leg that climbs a block for every block is a flight: its
+blocks' top rows are stairs of the walk and the edge, facing up the
+flight. The lantern posts stand on the edge rows at each crossing's inner
+corners, either side of a tee's branch and across from it, then in pairs
+where a path's middle crosses a line ending in 0 (x for a leg mostly
+across, z for one mostly back), none within 4 of where paths meet, none
+within 2 of another, none on stairs.
 
 ### How a yard is built
 
@@ -7443,3 +7465,72 @@ of 5966), the same block 2795. Not yet: the column bases, capitals and
 cornice, the quoins, slits and barred windows, the buttresses on the back,
 the copings and the rooms. No other file's blocks changed. The test is
 `tests/test_mason_bank_large.py`.
+
+### Step 100: a path that bends and climbs
+
+Laid a path leg by leg (#239): `step100_path_bends_and_climbs.mason`
+is one path 5 wide, `starting at 4 from left and 24 from front, then 4 to
+the right, then 6 to the front right, then 4 to the right, then 6 to the
+right, rising 3, then 6 to the right, falling 3, then 8 to the right`: a
+45 degree leg from x 8 to 14 (its middle stepping x, z, x, z), a climb
+over x 19 to 24 to y 3 and back down over x 25 to 30, a slab half step
+at x 18, 20, 22, 27, 29 and 31 right across, earth under the raised
+blocks, the edge rows stone bricks and a pair of lantern posts on x 20
+and 30, standing at the path's level.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `starting at 4 from left and 10 from front` | yes | Where it starts, from the site's edges, as `at:` says a place. |
+| `then 12 to the right` | yes | One leg at a time, the way a person walks it; no coordinates in pairs. |
+| `then 6 to the front right` | yes | A 45 degree leg: the two ways it goes at once; 6 steps each way. |
+| `rising 3`, `falling 3` | yes | After the leg it climbs; the half steps follow from the rule. |
+| `from 4,8 to 30,8` | no | Coordinates in pairs (as at step 97). |
+| `curving right` | not yet | The kit's smooth 90 is two 45s, which the legs already say. |
+
+| Choice | Why |
+|---|---|
+| the kit's centreline and brush | The greymantle path's bends, cell for cell. |
+| the climb spread evenly, down the same climb reversed | The kit's mound: 1 up every 2, alike both ways. |
+| earth under a raised path | The ground is flat so far; the mound round it is the cliff dock's gap (ground that isn't flat). |
+
+The parsed model: `Paths.routes`, a `Route` each (its start and legs),
+and `Paths.heights` and `Paths.steps` set when built. Every earlier file
+still compiles to exactly the same blocks.
+
+### Refinement after step 100
+
+Stairs and junctions (#240, `step100b_path_stairs_and_junctions.mason`):
+a path across at z 14, a second starting on it going to the front (a
+tee) and a third going back from the same block (with the second, a
+crossing) whose last leg climbs 6 over 6 blocks, a flight of stairs of
+polished andesite with stone brick stairs at its edges; a fourth leaving
+at x 36 to the back and bending back right, a tee. Each crossing has a
+lantern post on the four inner corners of its edge rows, each tee one
+either side of its branch's mouth and one across from it.
+
+| Before | After | Why |
+|---|---|---|
+| a climb had half steps | a climb of a block a block is stairs | The gate stairs at the path's start. |
+| posts stood on lines alone | at crossings and tees too | The kit's junction posts. |
+
+| Alternative | Why not |
+|---|---|
+| `stairs` on the leg | Climbing a block a block says it; one word fewer. |
+| a junction word | Where paths meet is where one starts on another. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 55: the path
+
+Steps 100 and 100b wrote the **path**
+(`scenes/greymantle/path/path.mason`): the showcase's six paths, moved 20
+along and 20 back so its lines ending in 0 stay on lines ending in 0, 5
+wide of polished andesite between stone brick edges, its 45 degree bends,
+the climb over the mound, the gate stairs as a flight, the crossing and
+the tee with their posts. Of the Python's 618 path cells Mason lays 598,
+each at its walking level; of the blocks on those cells, 811 of 995 (0.82)
+are in both, 417 the same block (the Python's walk a random mix of five
+stones); 21 of its 23 lantern posts, every one of Mason's among them.
+Not yet: the landing pad and its posts, the chevron walk, the inlays, the
+mound beyond the path, the gate stub, the river and the bridge. No other
+file's blocks changed. The test is `tests/test_mason_path.py`.
