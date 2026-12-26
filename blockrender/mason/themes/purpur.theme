@@ -1,0 +1,19 @@
+# purpur: the look "K. Purpur and end stone" from the greymantle tall tower
+# house study (scenes/greymantle/tall_tower_house_styles.py), for Mason
+# houses (docs/tools/mason.md, "Themes"): lilac purpur walls on an end stone
+# brick foot, end stone brick corners and trim, a purpur roof.
+# Each line says what a part is made of when a house's own file doesn't; a
+# block in the house's file wins. The notes name the castlekit role each
+# part is in the tower; the roof is steep, as the tower's is.
+stairs: birch                                      # a wood for the look
+raised: on end stone bricks                        # role base
+walls: purpur block, end stone bricks at the foot  # roles wall and base
+corners: end stone bricks                          # accent a: quoins and turret band
+floor: birch                                       # role floor
+door: pale oak                                     # role door
+patio: birch                                       # a wood for the look
+balcony: birch                                     # a wood for the look
+windows: glass panes                               # role glass
+trim: end stone bricks                             # accent b: corbels
+roof: purpur, steep                                # roles roof and roof_stairs
+chimney: purpur block                              # the tower's stack is its wall block

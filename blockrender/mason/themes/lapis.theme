@@ -1,0 +1,19 @@
+# lapis: the look "R. Lapis and quartz" from the greymantle tall tower house
+# study (scenes/greymantle/tall_tower_house_styles.py), for Mason houses
+# (docs/tools/mason.md, "Themes"): royal blue lapis walls on a quartz brick
+# foot, quartz pillar corners, quartz trim and a white quartz roof.
+# Each line says what a part is made of when a house's own file doesn't; a
+# block in the house's file wins. The notes name the castlekit role each
+# part is in the tower; the roof is steep, as the tower's is.
+stairs: pale oak                               # a wood for the look
+raised: on quartz bricks                       # role base
+walls: lapis block, quartz bricks at the foot  # roles wall and base
+corners: quartz pillar                         # accent a: quoins and turret band
+floor: birch                                   # role floor
+door: iron                                     # role door
+patio: pale oak                                # a wood for the look
+balcony: pale oak                              # a wood for the look
+windows: glass panes                           # role glass
+trim: quartz block                             # accent b: corbels
+roof: quartz, steep                            # roles roof and roof_stairs
+chimney: lapis block                           # the tower's stack is its wall block

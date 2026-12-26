@@ -1,0 +1,22 @@
+# copper: the look "D. Deepslate and copper" from the greymantle tall tower
+# house study (scenes/greymantle/tall_tower_house_styles.py), for Mason
+# houses (docs/tools/mason.md, "Themes"): weathered deepslate brick walls on
+# a cobbled deepslate foot, polished deepslate corners, weathered copper
+# trim, an oxidised copper roof.
+# The tower's weathering is 1 cracked brick in 5 (an estimate); 'weathered'
+# here is Mason's own mix.
+# Each line says what a part is made of when a house's own file doesn't; a
+# block in the house's file wins. The notes name the castlekit role each
+# part is in the tower; the roof is steep, as the tower's is.
+stairs: spruce                                                     # a wood for the look
+raised: on cobbled deepslate                                       # role base
+walls: deepslate bricks, cobbled deepslate at the foot, weathered  # roles wall and base; weathering
+corners: polished deepslate                                        # accent a: quoins and turret band
+floor: spruce                                                      # role floor
+door: iron                                                         # role door
+patio: spruce                                                      # a wood for the look
+balcony: spruce                                                    # a wood for the look
+windows: glass panes                                               # role glass
+trim: weathered cut copper                                         # accent b: corbels
+roof: oxidized cut copper, steep                                   # roles roof and roof_stairs
+chimney: deepslate bricks                                          # the tower's stack is its wall block

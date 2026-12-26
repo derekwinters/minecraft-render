@@ -364,5 +364,39 @@ class RefinementAfterTheme4(unittest.TestCase):
         self.assertIn("a theme line says one block, like 'door: dark oak'", str(cm.exception))
 
 
+class LibraryThemes(unittest.TestCase):
+    """Every theme in blockrender/mason/themes loads and builds a house with every part
+    (the eighteen tall tower house looks among them)."""
+    HOUSE = ('box: 7 wide, 5 deep, 4 tall per storey\nstoreys: 2\nstairs: yes\nraised: 1 block\n'
+             'roof: gable\ndoor: front\npatio: front, 3 deep\nbalcony: front\n'
+             'windows: 2 per wall\ntrim: yes\nchimney: back right\n')
+    LOOKS = ('sandstone', 'brick', 'cherry', 'copper', 'blackstone', 'prismarine', 'mud',
+             'nether', 'terracotta', 'endstone', 'purpur', 'birch', 'bamboo', 'moss', 'seaside',
+             'resin', 'quartz', 'lapis')
+
+    def themes(self):
+        from blockrender.mason import theme
+        folder = os.path.join(theme.HERE, 'themes')
+        return sorted(f[:-6] for f in os.listdir(folder) if f.endswith('.theme'))
+
+    def test_the_tower_looks_are_library_themes(self):
+        self.assertTrue(set(self.LOOKS) <= set(self.themes()))
+
+    def test_every_library_theme_builds_a_house(self):
+        for name in self.themes():
+            if name == 'plain':                   # names no trim block: a house names its own
+                continue
+            with self.subTest(name):
+                b = compile_text(f'theme: {name}\n' + self.HOUSE, 'house.mason')
+                self.assertEqual(b.theme, name)
+                self.assertTrue(len(b.world))
+
+    def test_the_tower_looks_have_steep_roofs(self):
+        for name in self.LOOKS:
+            with self.subTest(name):
+                b = compile_text(f'theme: {name}\n' + self.HOUSE, 'house.mason')
+                self.assertEqual(b.themed['roof'].split(', ')[-1], 'steep')
+
+
 if __name__ == '__main__':
     unittest.main()

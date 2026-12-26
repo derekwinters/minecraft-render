@@ -1,0 +1,21 @@
+# sandstone: the look "A. Sandstone and granite" from the greymantle tall
+# tower house study (scenes/greymantle/tall_tower_house_styles.py), for
+# Mason houses (docs/tools/mason.md, "Themes"): desert, layered sandstone
+# walls on a cut sandstone foot, polished granite corners, trim and roof.
+# Left out: the tower's walls mix in 1 cut sandstone block in 5, which a
+# theme cannot say (only cracked and mossy weathering).
+# Each line says what a part is made of when a house's own file doesn't; a
+# block in the house's file wins. The notes name the castlekit role each
+# part is in the tower; the roof is steep, as the tower's is.
+stairs: acacia                               # a wood for the look
+raised: on cut sandstone                     # role base
+walls: sandstone, cut sandstone at the foot  # roles wall and base
+corners: polished granite                    # accent a: quoins and turret band
+floor: acacia                                # role floor
+door: oak                                    # role door
+patio: acacia                                # a wood for the look
+balcony: acacia                              # a wood for the look
+windows: glass panes                         # role glass
+trim: polished granite                       # accent b: corbels
+roof: polished granite, steep                # roles roof and roof_stairs
+chimney: sandstone                           # the tower's stack is its wall block

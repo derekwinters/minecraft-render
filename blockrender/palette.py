@@ -158,6 +158,7 @@ block('magma_block', T.magma_block, emissive=0.35, glow=LAVA)
 # --------------------------------------------------------------- extra stair variants
 block('polished_blackstone_brick_stairs', T.polished_blackstone_bricks, shape='stairs')
 block('polished_blackstone_stairs', T.polished_blackstone, shape='stairs')
+block('polished_blackstone_slab', T.polished_blackstone, shape='slab')
 block('polished_blackstone_brick_wall', T.polished_blackstone_bricks, shape='wall')
 block('polished_tuff_stairs', T.polished_tuff, shape='stairs')
 block('cobbled_deepslate_stairs', T.cobbled_deepslate, shape='stairs')
