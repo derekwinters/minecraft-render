@@ -22,7 +22,7 @@ storeys oak planks.
 import re
 
 from ..palette import CRACKED_FOR, PALETTE
-from .reading import _block, _err, _flag, _no_stray_not, _phrases
+from .reading import OUT, _block, _err, _flag, _no_stray_not, _phrases
 
 UPPER_FLOOR_BLOCK = 'oak_planks'   # the floors between storeys
 WEATHERED = ('weathered', 'worn')  # the mark, and its other name
@@ -35,6 +35,33 @@ def _aged(block):
     return CRACKED_FOR.get(block), PALETTE.get('mossy_' + block) and 'mossy_' + block
 
 
+SIDES = {'front': ('front',), 'back': ('back',), 'left': ('left',), 'right': ('right',),
+         'sides': ('left', 'right'), 'side': ('left', 'right'), 'each side': ('left', 'right'),
+         'both sides': ('left', 'right')}
+OPEN = r'(?:open|none|no walls?|open[- ]sided)(?: (?:at|on|along) the (.+?)| (?:at|on) (each side|both sides))?(?:,? on posts)?'
+
+
+def _open(src, n, value):
+    """Take 'open' (or 'open at the front and back', 'none', 'open, on
+    posts') out of a walls line -> (the open walls: () for none, the four
+    for 'open'; the rest)."""
+    value = re.sub(r'\b(at|on) the (front|back|left|right|sides?) and (?:the )?(front|back|left|right|sides?)\b',
+                   r'\1 the \2+\3', value)                    # 'open at the front and back': one part
+    found, rest = (), []
+    for p in _phrases(value):
+        m = re.fullmatch(OPEN, p)
+        if not m and p != 'on posts':
+            rest.append(p)
+            continue
+        where = (m and (m[1] or m[2]) or '').replace(' wall', '').replace(' side', ' side')
+        sides = [SIDES.get(w.removeprefix('the ').strip()) for w in where.split('+')] if where else [tuple(OUT)]
+        if None in sides:
+            _err(src, n, f"'{p}': say which walls are open, like 'walls: open at the front' or 'walls: open' "
+                         f"for all four")
+        found += tuple(w for ws in sides for w in ws if w not in found)
+    return tuple(w for w in OUT if w in found), ', '.join(rest)
+
+
 def read_walls(src, n, value):
     """'stone bricks, cobblestone at the foot, spruce upstairs, weathered,
     polished diorite band at the upper floor' (any order; each may be left
@@ -43,6 +70,7 @@ def read_walls(src, n, value):
     weathered', None when not said; the band: (its block, 'at' or 'under'
     the upper floor) or None; the posts: (their block, every how many,
     upstairs only) or None)."""
+    opened, value = _open(src, n, value)
     weathered, value = _flag(src, n, value, WEATHERED)
     _no_stray_not(src, n, value, ['weathered'])
     post = r'(?:posts?|battens?|studs?)'
@@ -78,7 +106,8 @@ def read_walls(src, n, value):
                          f"'walls: stone bricks, cobblestone at the foot, spruce upstairs'")
         got[kind] = '' if p.startswith('no ') else m[1] or m[2]
     foot = '' if got.get('foot') == '' else _block(src, n, got.get('foot'))   # 'no foot': '', over a theme's
-    return _block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'), got.get('posts')
+    return (_block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'),
+            got.get('posts'), opened)
 
 
 def read_corners(src, n, value):
@@ -132,7 +161,7 @@ def dress_box(box, got, theme, fail):
     are weathered: each the file's, else the theme's. Walls upstairs written
     in the file need an upstairs, and walls the file calls weathered a block
     with cracked or mossy kinds (the theme's weathering takes where it can)."""
-    said = got.get('walls', (None,) * 6)
+    said = got.get('walls', (None,) * 6 + ((),))
     box.walls, box.foot, box.upstairs = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, themed = got.get('floor', (None, None)), theme.get('floor', (None, None))
@@ -143,6 +172,10 @@ def dress_box(box, got, theme, fail):
     box.upper_corners = box.upper_corners or ''
     box.band, box.band_at = said[4] or ('', '')
     box.posts, box.posts_every, box.posts_up = said[5] or ('', 0, False)
+    box.open = said[6]
+    if len(box.open) == 4:                              # open all round: no foot, on the ground
+        box.foot = '' if said[1] is None else box.foot
+        box.floor = '' if floor[0] is None else box.floor
     if box.posts_up and box.storeys < 2:
         fail('walls', "there is no upstairs for the posts: add 'storeys: 2', or leave out 'upstairs'")
     for word, up in (('walls', said[2] or said[4]), ('floor', floor[1]), ('corners', box.upper_corners)):
@@ -194,6 +227,64 @@ def build_posts(w, box, wing):
                     blk = w.get(x, y, z)
                     if blk and blk.name in walls:
                         w.put(x, y, z, box.posts)
+
+
+def check_open(box, door, got, fail):
+    """An open wall has no door, and nothing else so far that a wall carries."""
+    if not box.open:
+        return
+    shut = [p for p in (door.places + door.up if door else []) if p in box.open]
+    if shut:
+        fail('door', f"the {shut[0]} wall is open: it needs no door. Leave '{shut[0]}' out, or close the wall")
+    for word, what in (('wing', 'a wing'), ('jetty', 'a jetty'), ('balcony', 'a balcony'), ('tower', 'a tower'),
+                       ('chimney', 'a chimney'), ('cellar', 'a cellar'), ('dormers', 'dormers'), ('trim', 'trim')):
+        if word in got:
+            fail('walls', f"an open building can't have {what} so far: leave out one or the other")
+    if box.corners_out or box.band or box.upstairs:
+        fail('walls', "an open wall is posts and a beam: leave out the band, the walls upstairs or the "
+                      "corners standing out")
+    if len(box.open) == 4 and box.foot and 'walls' in got and got['walls'][1]:
+        fail('walls', "an open building has no walls to stand a foot under: leave out 'at the foot'")
+
+
+def open_walls(w, box):
+    """Each open wall: nothing between its corners, but posts along it, and
+    in each storey's top row a beam of the corners' block, the plate the
+    roof stands on."""
+    for i in range(box.storeys):
+        b = box.storey_box(i)
+        y0, top = box.storey_base(i), box.storey_base(i) + box.height_of(i) - 1
+        runs = {'front': [(x, b.z0, 'x') for x in range(b.x0 + 1, b.x1)],
+                'back': [(x, b.z1, 'x') for x in range(b.x0 + 1, b.x1)],
+                'left': [(b.x0, z, 'z') for z in range(b.z0 + 1, b.z1)],
+                'right': [(b.x1, z, 'z') for z in range(b.z0 + 1, b.z1)]}
+        for side in box.open:
+            for x, z, axis in runs[side]:
+                for y in range(min(y0, max(box.base, 0)), top):
+                    got = w.get(x, y, z)
+                    if got and got.name != box.posts:
+                        w.remove(x, y, z)
+                w.put(x, top, z, box.corners_of(i), axis=axis)
+
+
+def open_gables(w, box):
+    """Above an open wall, no wall under the roof: the gable or the shed's
+    high side open too, and the posts at its ends carried up to the roof."""
+    b, top = box.storey_box(box.storeys - 1), box.top
+    plane = {'front': lambda x, z: z == b.z0, 'back': lambda x, z: z == b.z1,
+             'left': lambda x, z: x == b.x0, 'right': lambda x, z: x == b.x1}
+    walls = {box.walls, box.upstairs, box.foot} - {''}
+    for (x, y, z), blk in list(w.items()):
+        if y > top and blk.name in walls and any(plane[s](x, z) for s in box.open):
+            w.remove(x, y, z)
+    for x in (b.x0, b.x1):                              # each post at an open wall's end, up to the roof
+        for z in (b.z0, b.z1):
+            if any(plane[s](x, z) for s in box.open):
+                y = top + 1
+                while w.get(x, y, z) is None and y <= top + max(b.width, b.depth):
+                    y += 1
+                if w.get(x, y, z) is not None:
+                    w.fill(x, top + 1, z, x, y - 1, z, box.corners_of(box.storeys - 1)) if y > top + 1 else None
 
 
 def build_band(w, box, wing):

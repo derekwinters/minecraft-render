@@ -48,6 +48,7 @@ class Box:
     posts_up: bool = False   # the posts on the walls upstairs only
     setback: int = 0      # blocks each tier stands in from the one below, on every side; 0 means none
     setback_every: int = 1   # storeys in each tier
+    open: tuple = ()      # the walls left open, on posts: 'front', 'back', 'left', 'right'
 
     def height_of(self, i):
         """Storey i's wall height."""
@@ -188,6 +189,7 @@ def build_shell(w, box, plinth):
     if plinth:                                          # solid under the footprint
         w.fill(box.x0, 0, box.z0, box.x1, box.base - 1, box.z1, plinth.block)
     p = bool(plinth)                                    # the plinth's block under the walls
-    w.fill(box.x0 + p, box.base - 1, box.z0 + p, box.x1 - p, box.base - 1, box.z1 - p, box.floor)
+    if box.floor:                                       # none: open all round, on the ground
+        w.fill(box.x0 + p, box.base - 1, box.z0 + p, box.x1 - p, box.base - 1, box.z1 - p, box.floor)
     for i in range(box.storeys):
         _storey(w, box, i)

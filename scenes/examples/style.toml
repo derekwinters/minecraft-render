@@ -884,6 +884,17 @@ outputs = [
   { glob = "out/mason_step62b_shared_wall_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step63-open-on-posts"
+title = "Mason step 63: open on posts"
+scene = [{ path = "mason/mason_steps.py", args = ["step63_open_on_posts"] }]
+outputs = [
+  { glob = "out/mason_step63_open_on_posts_iso.png", caption = "Isometric view: the shed open all round, on oak log posts with a beam along each side under its roof" },
+  { glob = "out/mason_step63_open_on_posts_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step63_open_on_posts_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step63_open_on_posts_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

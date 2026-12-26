@@ -71,7 +71,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
-| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more.  A block marked `posts every 3` stands one post of it every 3 blocks along each wall, between the corners, the walls' full height (`walls: calcite, dark oak posts every 3 upstairs` on the storeys above the ground one only); `battens` and `studs` are the same as `posts`. |
+| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more.  A block marked `posts every 3` stands one post of it every 3 blocks along each wall, between the corners, the walls' full height (`walls: calcite, dark oak posts every 3 upstairs` on the storeys above the ground one only); `battens` and `studs` are the same as `posts`. `open` leaves the walls out, the building on its corner posts with a beam along the top of each side (`walls: open`, `none` or `no walls`; `open, on posts` says the same); `open at the front` (`at the front and back`, `on the sides`) leaves only those walls out, as a stable's front (see [How open walls are built](#how-open-walls-are-built)). |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
@@ -793,6 +793,27 @@ a house too near the edge gets "the house stands in the lane: move it
 with at:, or make the lane narrower". The fence must not run into the
 house (a step, a patio, a chimney), and the path needs room between the
 yard's edge and the steps.
+
+### How open walls are built
+
+`walls: open` leaves the walls out between the corners: the corner
+posts (the corners line's block, the theme's dark oak logs in
+greymantle, or the walls' block with none) stand the storey's full
+height, and the top row of each open side is a beam of the same block
+lying along it, the plate the roof stands on. A post along the walls
+(`oak log posts every 3`) still stands in an open side, under the beam.
+Above an open side nothing fills in under the roof: a gable end or a
+shed's high side is open, and the corner posts at its ends are carried
+up to meet the roof. Open all round, the building has no floor or foot
+of its own (it stands on the site's ground or yard) unless the file
+says one (`floor: spruce`). `open at the front` (or any walls) leaves
+those out only; the rest are walls as before, with their floor and
+foot, and windows go in the walls that are there.
+
+An open wall has no door (`the front wall is open: it needs no door`).
+An open building has no wing, jetty, balcony, tower, chimney, cellar,
+dormers, trim, band, walls upstairs or corners standing out so far. A
+theme gives blocks, so `open` goes in the house's own line.
 
 ### How a second building is built
 
@@ -3894,5 +3915,37 @@ smokehouse's door through it (`smokehouse door: left, spruce`).
 | `right of the house` sharing the wall | yes | The butcher's smokehouse and every terrace of buildings share theirs; a gap would say `at:` in numbers. |
 | `next to the house` | no | Which side? The line would need a second part. |
 | a separate `shares: right wall` line | no | Where a building stands is its `at:` line's fact. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Step 63: open on posts
+
+Added `open` to the walls line (#199): the step 62 shed with `shed
+walls: open` and `shed corners: oak logs` in place of its spruce walls
+and door. An oak log at each corner, a beam along the top of each side
+(y 2), the spruce shed roof on them, the back posts carried up to the
+roof's high edge; the yard's grass under it.
+
+The modules it is for: the watch tower's supply shed (four posts under a
+lean-to, nothing between), the apiary's hive shelter (four posts and a
+beam ring under a gable) and the stable's open stall front (three walls
+and posts along the fourth). The issue's wording was "no walls, or one
+open wall on posts".
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `walls: open` | yes | It is what the walls are: one fact on the line it belongs to, with no new word. The posts are the corners, which every box has. |
+| `none`, `no walls`, `open, on posts` | same | What a reader says. `on posts` alone says nothing the corners don't. |
+| `open at the front`, `at the front and back`, `on the sides` | yes | The stable's front and the apiary lean-to's: a place, as a door's. |
+| a `posts:` line, or `walls: none, posts at the corners` | no | A second line for the walls' fact; the corners line already says the posts' block, and the walls line's `posts every 3` stands more along an open side. |
+| `roof: shed, on posts` | no | The roof would say the building has no walls: a reader looks for that on the walls line. |
+| `open` in a theme | no | A theme gives blocks, never parts. |
+
+| Choice | Why |
+|---|---|
+| a beam of the corners' block along the top of each open side | The apiary's dark oak beam ring and the watch tower shed's plate: a roof needs something under its eaves. |
+| no floor or foot when open all round | The watch tower's shed and the apiary's shelter stand on the yard. A floor in the file wins. |
+| the posts at an open side's ends carried up to the roof | The watch tower shed's back posts reach its plate under the high edge. |
+| the gable or high side over an open wall open | The Python apiary's gables and sheds are open above the beam. |
 
 Every earlier file still compiles to exactly the same blocks.

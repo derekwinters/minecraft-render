@@ -159,6 +159,11 @@ def _labels(b, view):
         out.append(L(line(b, 'corners', 'pilasters 2 x 2, a block out' if out_ else ''),
                      (x.x0 - out_ + 0.5, wall_mid, x.z0 - out_)
                      if not top else (x.x0 - out_ + 0.5, x.top + 1, x.z0 - out_ + 0.5), side='left'))
+    if x.open and not top:                            # an open wall: its first post, mid-height
+        sides = 'all round' if len(x.open) == 4 else 'at the ' + ' and '.join(x.open)
+        out.append(L(line(b, 'walls', f'open {sides}: posts, a beam at y = {x.top}'),
+                     ((x.x0 + x.x1 + 1) / 2, x.top + 0.5, x.z0) if 'front' in x.open
+                     else (x.x0, x.top + 0.5, (x.z0 + x.z1 + 1) / 2), side='left'))
     if pl is not None:
         if view == 'iso' or (view == 'front' and not b.patio):   # a patio hides it from the front
             out.append(L(line(b, 'raised'),
@@ -713,7 +718,8 @@ def only_new(b, labs, new, own=False):
     """The labels for the site, the box and the step's new lines. A view drawn
     for an older feature (`own`: a hearth, a cut through the door) keeps its
     labels when the step adds nothing to it."""
-    kept = [lb for lb in labs if label_word(b, lb) in new | {'site', 'box'}]
+    boxes = {'site', 'box'} | {f'{title} box' for title in b.others}
+    kept = [lb for lb in labs if label_word(b, lb) in new | boxes]
     if own and not any(label_word(b, lb) in new for lb in kept):
         kept = labs
     return [part for lb in kept for part in split_long(lb)]

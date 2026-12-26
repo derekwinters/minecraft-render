@@ -3497,6 +3497,68 @@ class RefinementAfterStep62(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class Step63OpenOnPosts(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step63_open_on_posts.mason'))
+
+    def test_posts_at_the_corners_and_a_beam_on_top(self):
+        w, x = self.b.world, self.b.others['shed'].box
+        self.assertEqual(x.open, ('front', 'back', 'left', 'right'))
+        for px in (x.x0, x.x1):
+            for pz in (x.z0, x.z1):
+                self.assertEqual({w.get(px, y, pz).name for y in range(0, 3)}, {'oak_log'})
+        self.assertEqual(w.get(x.x0 + 1, 2, x.z0).name, 'oak_log')               # the beam
+        self.assertEqual(w.get(x.x0 + 1, 2, x.z0).props.get('axis'), 'x')
+        self.assertIsNone(w.get(x.x0 + 1, 1, x.z0))                              # open under it
+
+    def test_on_the_ground_with_no_floor_or_foot(self):
+        w, x = self.b.world, self.b.others['shed'].box
+        self.assertEqual(w.get(x.x0 + 1, -1, x.z0).name, 'grass_block')
+        self.assertEqual((x.floor, x.foot), ('', ''))
+
+    def test_its_roof_on_the_beams_the_high_side_open(self):
+        o = self.b.others['shed']
+        self.assertEqual(o.roof.ridge_y, 4)
+        b = compile_text('box: 5 wide, 4 deep, 3 tall\nwalls: open\ncorners: oak logs\nroof: shed, oak, steep\n')
+        x, w = b.box, b.world
+        self.assertEqual([w.get(x.x0, y, x.z1).name for y in (3, 4, 5)], ['oak_log', 'oak_log', 'oak_log'])   # carried up
+        self.assertIsNone(w.get(x.x0, 4, x.z1 - 1))                              # no wall under the slope
+
+    def test_said_other_ways(self):
+        for said, sides in (('open', 4), ('none', 4), ('no walls', 4), ('open, on posts', 4),
+                            ('stone bricks, open at the front', 1), ('open at the front and back', 2),
+                            ('open on the sides', 2), ('open at the front and the left', 2)):
+            b = compile_text(f'box: 5 wide, 4 deep, 3 tall\nwalls: {said}\nroof: gable\n')
+            self.assertEqual(len(b.box.open), sides, said)
+
+    def test_one_open_wall_keeps_the_floor_and_the_rest(self):
+        b = compile_text('theme: greymantle\nbox: 5 wide, 4 deep, 3 tall\nwalls: open at the front\nroof: shed\n')
+        x, w = b.box, b.world
+        self.assertEqual((x.floor, x.foot), ('smooth_stone', 'cobblestone'))
+        self.assertIsNone(w.get(x.x0 + 2, 0, x.z0))                              # the front, open
+        self.assertIsNotNone(w.get(x.x0 + 2, 0, x.z1))                           # the back, a wall
+
+    def test_errors(self):
+        for text, said in (('walls: open\ndoor: front', 'the front wall is open: it needs no door'),
+                           ('walls: open at the top', 'say which walls are open'),
+                           ('walls: open\nchimney: left', "an open building can't have a chimney"),
+                           ('walls: open, cobblestone at the foot', 'no walls to stand a foot under')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text('box: 5 wide, 4 deep, 3 tall\n' + text + '\n')
+            self.assertIn(said, str(cm.exception))
+
+    def test_a_theme_gives_no_open_walls(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, 'mine.theme'), 'w') as f:
+                f.write('walls: open\n')
+            with open(os.path.join(d, 'h.mason'), 'w') as f:
+                f.write('theme: mine\n' + BOX)
+            with self.assertRaises(MasonError) as cm:
+                compile_file(os.path.join(d, 'h.mason'))
+        self.assertIn("'open' goes in the house's own", str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

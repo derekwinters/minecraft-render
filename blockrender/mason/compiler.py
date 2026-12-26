@@ -41,7 +41,8 @@ from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
-from .walls import build_band, build_pilasters, build_posts, check_corners_out, dress_box, weather_walls
+from .walls import (build_band, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
+                    weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
 from .others import check_other, stand_beside
@@ -154,6 +155,7 @@ def _house(src, facts, looks, name, site, title='', house=None):
     rise = plinth.height if plinth else sunk            # steps at a door: one per block raised or sunk
     front = box.z0 - (patio.depth if patio else 0)      # where the front steps start
     check_wing_door(places, wing, fail)
+    check_open(box, door, got, fail)
     n_front = rise if plinth or 'front' in places or patio else 0
     check_front_steps(front, n_front, patio, plinth, fail)
     spots = lay_out_doors(site, box, wing, door, places, rise, fail)   # {place: (its box, x, z, the way out)}
@@ -232,12 +234,16 @@ def _house(src, facts, looks, name, site, title='', house=None):
         build_posts(w, box, wing)
     if box.band:                                        # round the walls, after the openings in them
         build_band(w, box, wing)
+    if box.open:                                        # nothing but posts and a beam
+        open_walls(w, box)
     if roof:
         build_roof(w, box, roof)
         if wing:
             build_wing_roof(src, line['roof'], w, box, wing, roof)
         elif roof.wing_shed:
             fail('roof', "there is no wing for the shed: add a 'wing:' line")
+    if box.open and roof:                               # the gables over open walls open too
+        open_gables(w, box)
     if dormers:
         build_dormers(src, line['dormers'], w, box, dormers, roof, windows.block if windows else theme['windows'], ch)
     if tower:

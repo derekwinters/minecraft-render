@@ -118,6 +118,9 @@ def load_theme(path):
             _err(src, n, f"a theme line says one block{mark}, like '{word}: {EXAMPLE[word]}"
                          f"{', ' + MARKS[word][0] if mark else ''}'; the rest goes in the house's own '{word}:' line")
         look = LOOKS[word](src, n, value)
+        if word == 'walls' and look[6]:
+            _err(src, n, "a theme gives the walls' blocks, and the house says what it has: 'open' goes in "
+                         "the house's own 'walls:' line")
         if word == 'walls' and (look[4] or look[5]):
             _err(src, n, f"a theme gives the walls' blocks, and the house says what it has: the "
                          f"{'band' if look[4] else 'posts'} go{'es' if look[4] else ''} in the house's own 'walls:' line")
