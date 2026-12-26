@@ -67,7 +67,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). |
 | `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
-| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A second building needs one, and may say `right of the house` (or `left of`, `behind`): against that wall, sharing it (see [How a second building is built](#how-a-second-building-is-built)). |
+| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A second building needs one, and may say `right of the house` (or `left of`, `behind`): against that wall, sharing it, or `on the roof`: on the house's flat roof, in the middle of its deck (see [How a second building is built](#how-a-second-building-is-built)). |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
@@ -867,6 +867,16 @@ walls, up to their top; above them the house's blocks stay. A building may not r
 into another ("the shed runs into the house: two buildings may share a
 wall, no more"). It can't be sunk or have a cellar so far (the earth a
 cellar needs is laid under the whole site, with the house's).
+
+`lookout at: on the roof` (`on the deck`, `on the house's roof`, `on
+top of the house`) stands a building on the house's flat roof instead:
+in the middle of the top storey's deck (the house's front-left corner
+when as big), its floor level the deck's walking level, one above the
+roof's slabs. Its blocks win over the house's where they meet, so the
+posts of a lookout open on posts (`lookout walls: open`) take the place
+of the corner merlons of a crenellated parapet. The house needs a flat
+roof with nothing else on its deck (no spire), and the building may be
+no bigger than the deck.
 
 ## Themes
 
@@ -4411,4 +4421,32 @@ gable's eaves and ridge, the lean-to's walls, roof rows and open front,
 and the fence block for block against `apiary.py`. Blocks that changed on
 purpose: none in any other file (the lean-to's plate came with
 Greymantle 22).
+
+### Step 67: a lookout on the roof
+
+Added a place for a second building, on the house's roof, for the watch
+tower's lookout (its roof on four posts over the deck):
+`step67_lookout_on_the_roof.mason` is the step 58 house made 7 x 7 and
+two storeys, with `lookout box: 7 wide, 7 deep, 4 tall`, `lookout at: on
+the roof`, `lookout walls: open`, `lookout corners: oak logs` and
+`lookout roof: hip, spruce, flush`. Four oak posts stand on the deck at
+its corners, through the corner merlons, a beam ring on them, and a
+spruce pyramid over the walk.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| a second building `at: on the roof` | yes | The lookout is a small building of its own: its size, its open walls on posts and its own roof are each a line it already has, named `lookout`. Only where it stands is new, on the line for that. |
+| `on the deck`, `on the house's roof`, `on top of the house` | same | What a reader says. |
+| a mark on the roof line, `roof: flat, ..., spire on posts 5 tall` | no | The roof line would carry a second roof's style, posts and height: several facts on one line, and only a spire's shape. |
+| a `lookout:` word | no | Another word for what a building already says: a size, walls, a roof. A later rooftop shed or belfry is a building on the roof too. |
+| `storeys: 4`, the top one open | no | The lookout's roof is not the house's, and its storey would be the tower's full width with no deck round it to stand on later. |
+
+| Choice | Why |
+|---|---|
+| in the middle of the top storey's deck | The watch tower's roof posts stand on the shaft's corners; a smaller lookout centres itself. |
+| its floor at the deck's walking level | The deck's slabs are its floor; open all round, it has none of its own. |
+| its blocks win over the parapet's | The posts stand where the corner merlons were, as the watch tower's stand at the walk's corners. |
+| a flat roof, no spire, no bigger than the deck | A building stands on a deck, and one thing stands in its middle. |
+
+Every earlier file still compiles to exactly the same blocks.
 

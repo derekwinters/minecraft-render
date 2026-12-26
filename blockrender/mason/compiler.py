@@ -45,7 +45,7 @@ from .walls import (build_band, build_pilasters, build_posts, check_corners_out,
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
-from .others import check_other, footprint, stand_beside
+from .others import check_on_roof, check_other, footprint, stand_beside
 from .words import parse
 from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
 
@@ -80,6 +80,7 @@ class Build:
     yard: Yard | None = None
     title: str = ''       # a second building's name ('shed'); '' for the house
     others: dict = field(default_factory=dict)   # {name: Build} of each other building on the site
+    on_roof: bool = False # a second building standing on the house's flat roof ('lookout at: on the roof')
 
 
 def compile_text(text, src='<text>', folder=None):
@@ -130,10 +131,13 @@ def _house(src, facts, looks, name, site, title='', house=None):
 
     # ---- Lay out: the box and its wing, and where they stand.
     box, wing = got['box'], got.get('wing')
+    on_roof = got.get('at') == 'roof'                   # on the house's deck (others.py)
     if isinstance(got.get('at'), str):                  # 'right of the house'
         if not house:
             fail('at', "the house stands on its own: say where, like 'at: 4 from left, 5 from front'; "
-                       "'right of the house' is for a second building")
+                       "'right of the house' and 'on the roof' are for a second building")
+        if on_roof:
+            check_on_roof(house, box, fail)
         got['at'] = beside(house.box, box, got['at'])
     box.storeys, box.setback, box.setback_every = got.get('storeys', (1, 0, 1))
     check_half_storey(box, fail)
@@ -150,6 +154,8 @@ def _house(src, facts, looks, name, site, title='', house=None):
         join_wing(site, box, wing, fail)
     plinth, sunk = got.get('raised'), got.get('sunk', 0)
     set_floor_level(box, wing, plinth, sunk, line, fail)
+    if on_roof:                                         # its floor the deck's slabs
+        box.base = house.roof.ridge_y + 1
     lay_out_cellar(box, got.get('cellar', 0), sunk, line, fail)
 
     # ---- Lay out: room on the site for the patio, every step and the chimney.
@@ -266,7 +272,7 @@ def _house(src, facts, looks, name, site, title='', house=None):
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
-                 themed=themed, yard=yard, title=title), ground
+                 themed=themed, yard=yard, title=title, on_roof=on_roof), ground
 
 
 def given_by_theme(got, theme, looks, name, fail):

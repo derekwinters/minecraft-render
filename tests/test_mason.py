@@ -3748,6 +3748,47 @@ class RefinementAfterStep66(unittest.TestCase):
         self.assertIn("'high at the front'", str(cm.exception))
 
 
+class Step67LookoutOnTheRoof(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step67_lookout_on_the_roof.mason'))
+
+    def test_it_stands_on_the_deck(self):
+        o, x = self.b.others['lookout'], self.b.box
+        self.assertTrue(o.on_roof)
+        self.assertEqual((o.box.x0, o.box.z0, o.box.base), (x.x0, x.z0, self.b.roof.ridge_y + 1))
+
+    def test_its_posts_take_the_corner_merlons(self):
+        w, o = self.b.world, self.b.others['lookout'].box
+        self.assertEqual({w.get(o.x0, y, o.z0).name for y in range(o.base, o.top)}, {'oak_log'})
+        self.assertEqual(w.get(o.x0 + 2, o.base, o.z0).name, 'stone_bricks')     # a merlon between
+        self.assertIsNone(w.get(o.x0 + 3, o.base + 1, o.z0))                     # open over the parapet
+
+    def test_its_roof(self):
+        o = self.b.others['lookout']
+        self.assertEqual((o.roof.style, o.roof.ridge_y), ('hip', o.box.top + 4))
+
+    def test_said_other_ways(self):
+        for said in ('on the roof', "on the house's roof", 'on the deck', 'on top of the house', 'on the roof deck'):
+            b = compile_text('box: 7 wide, 7 deep, 4 tall\nroof: flat, parapet\n'
+                             f'lookout box: 5 wide, 5 deep, 3 tall\nlookout at: {said}\nlookout walls: open\n')
+            self.assertEqual((b.others['lookout'].box.x0, b.others['lookout'].box.base), (5, 5), said)
+
+    def test_errors(self):
+        for text, said in (('roof: gable\n', "give the house 'roof: flat', not gable"),
+                           ('roof: flat, parapet, spire\n', 'a spire on it already'),
+                           ('roof: flat\nlookout box: 9 wide, 3 deep, 3 tall\n', 'make it no bigger')):
+            box = '' if 'lookout box' in text else 'lookout box: 3 wide, 3 deep, 3 tall\n'
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text('box: 7 wide, 7 deep, 4 tall\n' + text + box + 'lookout at: on the roof\n')
+            self.assertIn(said, str(cm.exception))
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 7 deep, 4 tall\nroof: flat\nat: on the roof\n')
+        self.assertIn("'on the roof' are for a second building", str(cm.exception))
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 7 deep, 4 tall\nlookout: yes\n')
+        self.assertIn("a building of its own on the roof", str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

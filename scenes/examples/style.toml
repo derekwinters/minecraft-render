@@ -972,6 +972,17 @@ outputs = [
   { glob = "out/mason_step66b_high_at_the_front_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step67-lookout-on-the-roof"
+title = "Mason step 67: a lookout on the roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step67_lookout_on_the_roof"] }]
+outputs = [
+  { glob = "out/mason_step67_lookout_on_the_roof_iso.png", caption = "Isometric view: a lookout standing on the flat roof's deck, open on four oak posts at its corners under a spruce hip roof" },
+  { glob = "out/mason_step67_lookout_on_the_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step67_lookout_on_the_roof_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step67_lookout_on_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

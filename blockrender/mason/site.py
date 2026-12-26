@@ -38,12 +38,18 @@ BESIDE = (r"(?:on the )?(right|left) of the house|(behind) the house|against the
           r"|beside the house,? (?:on the )?(right|left)|at the back of the house")
 
 
+ON_ROOF = r"on (?:the |top of the )?(?:house'?s? )?(?:flat )?(?:roof|deck)(?:'?s deck| deck)?|on top of the house"
+
+
 def read_at(src, n, value):
     """'4 from left, 5 from front' -> (4, 5); 'middle' -> None (centred);
     for a second building, 'right of the house' -> 'right': against that
-    wall of the house, sharing it."""
+    wall of the house, sharing it; 'on the roof' -> 'roof': on the house's
+    flat roof, in the middle of its deck."""
     if value in ('middle', 'centre', 'center'):
         return None
+    if re.fullmatch(ON_ROOF, value):                    # 'on the roof': on the house's deck
+        return 'roof'
     if m := re.fullmatch(BESIDE, value):
         side = next(filter(None, m.groups()), 'back')
         return {'behind': 'back'}.get(side, side)
@@ -64,6 +70,9 @@ def beside(house, box, side):
     against that wall of the house, sharing it, its front (or, behind the
     house, its left side) in line with the house's -> (x, z) of its
     front-left corner."""
+    if side == 'roof':                                  # in the middle of the top storey's deck
+        h = house.storey_box(house.storeys - 1)
+        return h.x0 + (h.width - box.width) // 2, h.z0 + (h.depth - box.depth) // 2
     h = house.storey_box(0)
     return {'right': (h.x1, h.z0), 'left': (h.x0 - box.width + 1, h.z0), 'back': (h.x0, h.z1)}[side]
 

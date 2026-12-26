@@ -115,8 +115,13 @@ def labels(b, view):
 def other_labels(b, view):
     """The labels of each other building on the site ('shed box: ...'): the
     ones quoting its own lines."""
-    return [lb for title, o in b.others.items() for lb in _labels(o, view)
-            if lb.text.startswith(title + ' ') and 'the middle of the wall' not in lb.text]
+    out = [lb for title, o in b.others.items() for lb in _labels(o, view)
+           if lb.text.startswith(title + ' ') and 'the middle of the wall' not in lb.text]
+    for o in b.others.values():                       # one on the roof: where it stands, on the deck
+        if o.on_roof and view != 'top':
+            x = o.box
+            out.append(L(line(o, 'at', f'on the deck at y = {x.base}'), (x.x1 + 0.5, x.base + 0.5, x.z0), side='right'))
+    return out
 
 
 def shared_door_labels(b):

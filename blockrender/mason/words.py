@@ -97,6 +97,8 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('open', 'open side', 'open sides', 'open wall', 'open front', 'open walls'):
         "open walls go on the walls line, like 'walls: open' or 'walls: stone bricks, open at the front'",
     ('lintel', 'sill'): "lintels and sills are the trim: write it like 'trim: deepslate bricks'",
+    ('lookout', 'belfry'): "a lookout on the deck is a building of its own on the roof: name its lines, like "
+        "'lookout box: 7 wide, 7 deep, 5 tall', 'lookout at: on the roof', 'lookout walls: open'",
     ('spire', 'spires', 'cone', 'steeple', 'drum', 'top'): "a spire goes on the roof line, like 'roof: spire, deepslate tiles' "
         "or on a flat roof's deck, 'roof: flat, stone bricks, parapet, spire, drum 14 tall', "
         "or on the tower line, like 'tower: front left, 3 wide, 3 storeys, spire'",

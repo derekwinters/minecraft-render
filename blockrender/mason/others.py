@@ -10,7 +10,8 @@ building of that name; the lines with no name are the house. Each
 building is built as a house is, from its own lines, in the file's theme;
 the site, the theme and the yard are said once, for all of them. A second
 building needs a box and an `at:` (`at: right of the house` stands it
-against that wall, sharing it), and stands beside the house: two
+against that wall, sharing it; `at: on the roof` stands it on the
+house's flat roof, in the middle of the deck), and stands beside the house: two
 buildings may share a wall (the house's stays, with a door either one
 puts in it and no window), no more. The house's eaves stop at the
 other's walls; above them, and in the shared wall, the house's blocks
@@ -36,6 +37,19 @@ def check_other(src, title, facts, groups):
             _err(src, facts[word][0], f"a second building can't have {what} so far: give it to the house")
 
 
+def check_on_roof(house, box, fail):
+    """A building 'on the roof' stands on the house's flat roof, inside its
+    edge, with nothing else on the deck."""
+    r, top = house.roof, house.box.storey_box(house.box.storeys - 1)
+    if not r or r.style != 'flat':
+        fail('at', "it stands on a flat roof's deck: give the house 'roof: flat'"
+             + (f", not {r.style}" if r else ''))
+    if r.spire:
+        fail('at', "the deck has a spire on it already: leave out the spire, or stand this building on the ground")
+    if box.width > top.width or box.depth > top.depth:
+        fail('box', f"it stands on the house's deck, {top.width} x {top.depth}: make it no bigger")
+
+
 def footprint(b):
     """The (x0, x1, z0, z1) of each box a building stands on: its box, its
     wing and a tower outside."""
@@ -50,6 +64,9 @@ def stand_beside(src, house, others, title, facts, ground):
     nothing but the site's ground (`ground`) is; its doors go through a
     wall it shares."""
     b, n = others[title], facts['at'][0]
+    if b.on_roof:                                       # on the deck: its blocks win over the parapet's
+        house.world.blocks.update(b.world.blocks)
+        return
     for who, other in [('house', house)] + [(t, o) for t, o in others.items() if t != title]:
         for x0, x1, z0, z1 in footprint(b):
             for a0, a1, c0, c1 in footprint(other):
