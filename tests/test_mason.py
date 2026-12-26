@@ -4805,15 +4805,16 @@ class RefinementAfterStep87(unittest.TestCase):
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
-        sys.path.insert(0, STEPS)
-        import mason_steps as ms
+        from blockrender.mason import labels as ms
         path = os.path.join(STEPS, 'step32_front_gable.mason')
         b = compile_file(path)
-        self.assertEqual(ms.new_lines(path, b), {'roof'})
+        parent = compile_file(ms.parent_of(path))
+        self.assertEqual(ms.new_lines(b, parent), {'roof'})
         words = {ms.label_word(b, lb) for lb in ms.only_new(b, ms.labels(b, 'iso'), {'roof'})}
         self.assertEqual(words - {''}, {'site', 'box', 'roof'})   # '': the roof's fact, split under it
         first = os.path.join(STEPS, 'step01_box.mason')
-        self.assertEqual(ms.new_lines(first, compile_file(first)), {'site', 'box', 'walls'})
+        self.assertIsNone(ms.parent_of(first))
+        self.assertEqual(ms.new_lines(compile_file(first)), {'site', 'box', 'walls'})
 
 
 class Errors(unittest.TestCase):

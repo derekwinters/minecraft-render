@@ -1,0 +1,139 @@
+"""The Mason build command: pictures, viewer and schematics from a .mason file alone.
+
+Spec: docs/tools/mason.md, "Pictures from the command line".
+
+    python -m unittest tests.test_mason_build
+"""
+import hashlib
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+sys.path.insert(0, REPO)
+
+from blockrender.mason import MasonError, compile_text                    # noqa: E402
+from blockrender.mason import labels as T                                 # noqa: E402
+from blockrender.mason.cli import build                                   # noqa: E402
+from blockrender.mason.load import LOADERS, load, settings, sources       # noqa: E402
+from blockrender.mason.pictures import plan, select                       # noqa: E402
+
+STEPS = os.path.join(REPO, 'scenes', 'examples', 'mason')
+GREY = os.path.join(REPO, 'scenes', 'greymantle')
+BOX = os.path.join(STEPS, 'step01_box.mason')
+
+
+def tree_hashes(root):
+    out = {}
+    for d, _, files in os.walk(root):
+        for f in files:
+            p = os.path.join(d, f)
+            with open(p, 'rb') as fh:
+                out[os.path.relpath(p, root)] = hashlib.sha256(fh.read()).hexdigest()
+    return out
+
+
+class Determinism(unittest.TestCase):
+    def test_two_builds_give_the_same_bytes(self):
+        """Fresh processes with different hash seeds and job counts write identical files."""
+        got = []
+        with tempfile.TemporaryDirectory() as tmp:
+            for seed, jobs in ((1, '1'), (2, '2')):
+                out = os.path.join(tmp, f'out{seed}')
+                env = {k: v for k, v in os.environ.items() if k != 'SOURCE_DATE_EPOCH'}
+                env.update(PYTHONHASHSEED=str(seed), PYTHONPATH=REPO)
+                subprocess.run([sys.executable, '-m', 'blockrender.mason', 'build', BOX, '--out', out,
+                                '--views', 'iso,front', '--jobs', jobs], env=env, check=True, capture_output=True)
+                got.append(tree_hashes(out))
+        self.assertIn('mason_step01_box_iso.png', got[0])
+        self.assertIn(os.path.join('mason_step01_box_3d', 'mason_step01_box_viewer.html'), got[0])
+        self.assertEqual(got[0], got[1])
+
+    def test_unchanged_outputs_are_kept(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as out:
+            build([BOX], out, views=['front'], jobs=1, quiet=True)
+            with mock.patch('blockrender.mason.cli.run_job', side_effect=AssertionError('drawn again')):
+                build([BOX], out, views=['front'], jobs=1, quiet=True)      # unchanged: nothing drawn
+            with mock.patch('blockrender.mason.cli.run_job', side_effect=AssertionError('drawn')) as run:
+                with self.assertRaises(AssertionError):
+                    build([BOX], out, views=['front'], jobs=1, force=True, quiet=True)
+                self.assertTrue(run.called)
+
+
+class Labels(unittest.TestCase):
+    """Labels are chosen from what the building contains."""
+    def words(self, b, view='iso'):
+        return {T.label_word(b, lb) for lb in T.labels(b, view)} - {''}
+
+    def test_a_plain_box_has_only_its_lines(self):
+        b = compile_text('site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\nwalls: stone bricks\n')
+        self.assertEqual(self.words(b), {'site', 'box'})
+
+    def test_each_part_brings_its_label(self):
+        b = compile_text('site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\nwalls: stone bricks\ndoor: front, oak\n'
+                         'windows: 1 per wall, glass panes\nroof: gable, oak\nchimney: right, bricks\ncellar: 3 tall\n')
+        self.assertEqual(self.words(b), {'site', 'box', 'door', 'windows', 'roof', 'chimney', 'cellar'})
+        door = next(lb for lb in T.labels(b, 'iso') if lb.text.startswith('door:'))
+        x, y, z = door.at                             # at the door: its lower half, on the front wall
+        self.assertEqual((int(x), y, z), (b.door.at['front'][0], b.box.base + 0.5, b.box.z0 + 0.1))
+
+    def test_the_greymantle_butcher(self):
+        b = load(os.path.join(GREY, 'butcher', 'butcher.mason'))
+        s = settings(b.path)
+        views = {v.name: v for v in select(plan(b, s), s.views)}
+        self.assertEqual(list(views), ['iso', 'rear', 'front', 'section', 'compare'])
+        iso = {lb.text for lb in views['iso'].labels}
+        self.assertIn('door: front, 2 left of the middle', iso)
+        self.assertTrue(any(t.startswith('smokehouse chimney:') for t in iso))
+        rear = {lb.text for lb in views['rear'].labels}
+        self.assertIn('smokehouse doors: back and left  (the back one)', rear)
+        self.assertEqual(len(iso), len([lb.text for lb in views['iso'].labels]))   # no label twice
+
+    def test_a_step_labels_its_new_lines(self):
+        path = os.path.join(STEPS, 'step23_cellar.mason')
+        b = load(path)
+        iso = select(plan(b, settings(path)), ['iso'])[0]
+        self.assertEqual({T.label_word(b, lb) for lb in iso.labels} - {''}, {'site', 'box', 'cellar'})
+
+
+class Settings(unittest.TestCase):
+    def test_names_and_titles(self):
+        s = settings(os.path.join(STEPS, 'step11b_shed_roof.mason'))
+        self.assertEqual((s.name, s.title, s.views), ('mason_step11b_shed_roof', 'Mason step 11b: shed roof', 'all'))
+        t = settings(os.path.join(STEPS, 'theme01_greymantle.mason'))
+        self.assertEqual(t.focus, 'theme')
+        g = settings(os.path.join(GREY, 'bank', 'bank_small.mason'))
+        self.assertEqual((g.name, g.title), ('bank_small_mason', 'Small bank in Mason (bank_small.mason)'))
+        self.assertTrue(g.compare['python'].endswith('mason_compare.py:bank_small'))
+
+    def test_defaults_with_no_sidecar(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'little_shed.mason')
+            with open(p, 'w') as f:
+                f.write('box: 5 wide, 4 deep, 3 tall\nwalls: oak planks\nroof: gable, oak\n')
+            s = settings(p)
+            self.assertEqual((s.name, s.title, s.views, s.compare), ('little_shed', 'Little shed in Mason '
+                                                                     '(little_shed.mason)', 'standard', None))
+            self.assertEqual([v.name for v in select(plan(load(p), s), s.views)], ['iso', 'front'])
+            self.assertEqual(sources(d), [p])
+
+    def test_unknown_key_and_extension(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'a.mason')
+            with open(p, 'w') as f:
+                f.write('box: 5 wide, 4 deep, 3 tall\nwalls: oak planks\n')
+            with open(os.path.join(d, 'a.mason.toml'), 'w') as f:
+                f.write('titel = "x"\n')
+            with self.assertRaises(MasonError):
+                settings(p)
+            with self.assertRaises(MasonError):
+                load(os.path.join(d, 'a.yaml'))
+        self.assertEqual(sorted(LOADERS), ['.mason'])
+
+
+if __name__ == '__main__':
+    unittest.main()

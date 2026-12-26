@@ -1,0 +1,307 @@
+"""Which pictures a compiled Mason building gets, and drawing one.
+
+`plan(b, s)` lists the views of the Build `b` with the Settings `s`
+(load.py), in a fixed order, each with its camera, cut, title and labels
+(labels.py), all worked out from what the building contains:
+
+standard (the default set):
+    iso      the isometric view from the front corner on the side with
+             the wing, the side door or another building
+    rear     the isometric view from behind, when there is something to
+             see there: a back door, a chimney at the back, a shed roof,
+             a wing, or a building behind the house
+    front    the front elevation with rulers
+    section  the cut across the box, seen from the front (through a
+             hearth in a side wall, else through the middle), for a box
+             with more than one storey, a cellar, or a floor raised or sunk
+    compare  the building beside another one built in Python, when its
+             sidecar names one (`compare`)
+    pair     a theme example beside the file it builds on (focus 'theme')
+
+all (adds the close-ups the Mason ladder shows each feature in):
+    top, inside, upper, hearth, chimney, arch, side, left, right, back,
+    plan, opening; and rear for weathered walls too.
+
+`draw(b, view, path)` renders one view. Nothing here depends on the
+time, the process or the order of a set or dict: the same building and
+settings give the same views and, through the renderer, the same bytes.
+"""
+import importlib.util
+import os
+import re
+from dataclasses import dataclass, field
+
+from ..render import L, Style, iso, ortho, render
+from ..world import World
+from . import labels as T
+from .load import load
+
+CHUNK_LINE = (70, 90, 150)       # colour of the dashed chunk-edge guides
+PAIR_GAP = 4                     # blocks between two sites side by side (a proposal)
+_HOOKS = {}                      # {path: module} of each comparison's Python file, loaded once
+
+
+@dataclass
+class View:
+    """One picture: `name` is the file's suffix (out/<name>_<view>.png)."""
+    name: str
+    camera: tuple                # ('iso', 'front-left') or ('ortho', 'front')
+    title: str
+    labels: list = field(default_factory=list)
+    options: dict = field(default_factory=dict)   # clip, guides, scale: passed to render
+    make: object = None          # for a view of another world: a function -> (World, labels)
+    standard: bool = True        # in the default set
+
+
+def chunk_guides(site):
+    """Dashed lines on every chunk edge, the site's outline included."""
+    from .site import CHUNK
+    y = 0.02
+    xs = range(0, site.width + 1, CHUNK)
+    zs = range(0, site.depth + 1, CHUNK)
+    return ([((x, y, 0), (x, y, site.depth), CHUNK_LINE) for x in xs]
+            + [((0, y, z), (site.width, y, z), CHUNK_LINE) for z in zs])
+
+
+def section_z(b):
+    """Where the section cuts: through a hearth in a side wall, else the box's middle."""
+    c, x = b.chimney, b.box
+    if c and c.fire and not c.inside and c.wall in ('left', 'right'):
+        return c.fire[2]
+    return (x.z0 + x.z1) // 2
+
+
+def wants_rear(b, every=False):
+    """Whether the view from behind shows something the front does not."""
+    shed = b.roof is not None and b.roof.style == 'shed'
+    back_door = b.door is not None and ('back' in b.door.at or 'back' in b.door.up)
+    behind = any(o.box.z0 >= b.box.z1 for o in T.placed(b))
+    back_door = back_door or any(o.door and 'back' in o.door.at for o in b.others.values())
+    return bool((b.chimney and b.chimney.back) or shed or b.wing or back_door or behind
+                or (every and b.box.weathered))
+
+
+def rear_corner(b):
+    c = b.chimney                                     # a chimney in a side wall's middle: the other side
+    right = b.wing.right if b.wing else not c or (c.wall != 'right' if c.wall else c.right)
+    return 'back-right' if right else 'back-left'
+
+
+def unique(labs):
+    """The labels without a repeat: a line said twice (the walls' line for their
+    band and for their block) is labelled once, at its first point, and what a
+    theme gave a line is said once."""
+    seen, themes, out = set(), set(), []
+    for lb in labs:
+        text = lb.text
+        head, sep, note = text.rpartition('; theme: ')
+        if sep and note in themes:                    # 'Band at y = 4; theme: stone bricks, ...'
+            text = head
+        elif sep:
+            themes.add(note)
+        if text not in seen:
+            seen.add(text)
+            out.append(L(text, lb.at, side=lb.side) if text != lb.text else lb)
+    return out
+
+
+def extra_labels(s, view):
+    """The sidecar's own labels for `view`."""
+    return [L(lb['text'], tuple(lb['at']), side=lb.get('side', 'right')) for lb in s.labels
+            if view in lb.get('views', ['iso'])]
+
+
+def plan(b, s):
+    """Every view of the Build `b` (Settings `s`), in order; `standard` marks the default set."""
+    title, x, w = s.title, b.box, b.world
+    parent_path = s.builds_on or T.parent_of(s.path)
+    parent = load(parent_path) if parent_path else None
+    theme = s.focus == 'theme'
+    new = T.new_lines(b, None if theme else parent)
+
+    def only(labs, view, own=False):
+        return unique(T.only_new(b, labs, new, own) + extra_labels(s, view))
+
+    lab = {v: only(T.labels(b, v), v) for v in ('iso', 'front', 'top')}
+    if theme:                                         # only the lines the theme gave a block to
+        def themed(labs):
+            kept = [lb for lb in labs if lb.text.startswith(('theme:', 'The file')) or T.label_word(b, lb) in
+                    set(b.themed) | {'box'} and lb.text.split(':')[0].removesuffix(' (theme)') in
+                    set(b.words.values()) | set(b.themed)]
+            at = {lb.at for lb in kept}               # and the pieces a long one was split into
+            return [lb for lb in labs if lb in kept or lb.at in at and not T.label_word(b, lb)]
+        lab = {v: themed(labs) for v, labs in lab.items()}
+    iso_opts = {'scale': s.scale} if s.scale else {}
+    out = [View('iso', ('iso', 'front-' + T.iso_side(b)), title, lab['iso'], dict(iso_opts))]
+    rear_std = wants_rear(b)
+    if not theme and wants_rear(b, every=True):
+        out.append(View('rear', ('iso', rear_corner(b)), f'{title}: from behind',
+                        only(T.rear_labels(b), 'rear', own=True), dict(iso_opts), standard=rear_std))
+    out.append(View('front', ('ortho', 'front'), f'{title}: front elevation', lab['front']))
+    if theme:                                         # a theme is about the look: two views say it
+        pair = pair_view(b, s, parent_path, parent, title)
+        return out + ([pair] if pair else [])
+    out.append(View('top', ('ortho', 'top'), f'{title}: plan from above', lab['top'],
+                    {'guides': chunk_guides(b.site)}, standard=False))
+    if x.base != 0 or x.storeys > 1 or x.cellar:      # cut across the box
+        z = section_z(b)
+        where = 'through the hearth' if z != (x.z0 + x.z1) // 2 else 'through the middle'
+        out.append(View('section', ('ortho', 'front'), f'{title}: cut {where}, seen from the front',
+                        only(T.section_labels(b, z) + T.shared_door_labels(b), 'section', own=True),
+                        {'clip': {'z': (z, None)}}))
+    out += close_ups(b, s, title, only)
+    if s.compare:
+        out.append(compare_view(b, s, title))
+    return out
+
+
+def close_ups(b, s, title, only):
+    """The views of one feature each (not in the standard set)."""
+    x, out = b.box, []
+
+    def add(name, camera, what, labs, **options):
+        out.append(View(name, camera, f'{title}: {what}', labs, options, standard=False))
+
+    if b.stairs:                                      # the front wall and upper storey cut away
+        add('inside', ('iso', 'front-left'), 'inside the ground storey, front and left walls and floor above cut away',
+            only(T.inside_labels(b), 'inside', own=True),
+            clip={'y': (None, x.storey_base(1) - 2), 'z': (x.z0 + 1, None), 'x': (x.x0 + 1, None)})
+        add('upper', ('ortho', 'top'), 'plan of the floor between storeys, cut out on its own',
+            only(T.upper_labels(b), 'upper', own=True),
+            clip={'y': (x.storey_base(1) - 1, x.storey_base(1) - 1)})
+    c = b.chimney
+    if c and c.fire and not c.inside:                 # the hearth, from inside: the walls in front cut away
+        clip = {'y': (x.base - 1, x.storey_base(1) - 2), 'z': (x.z0 + 1, x.z1 + 1), 'x': (x.x0 - 1, x.x1 + 1)}
+        if c.wall in ('left', 'right'):
+            clip['x'] = (x.x0 - 1, x.x0 + 2) if c.wall == 'left' else (x.x1 - 2, x.x1 + 1)   # a slice by the wall
+        add('hearth', ('iso', 'front-right' if c.wall == 'left' else 'front-left'),
+            'the hearth from inside, a slice by its wall', only(T.hearth_labels(b), 'hearth', own=True), clip=clip)
+    if c and c.inside:                                # cut through the stack, seen from the front
+        add('chimney', ('ortho', 'front'), 'cut through the chimney, seen from the front',
+            only(T.chimney_labels(b), 'chimney', own=True), clip={'z': (c.z, None)})
+    if (b.windows and b.windows.arched) or (b.door and b.door.arched):   # the front wall, close up
+        add('arch', ('ortho', 'front'), 'the front wall on its own', T.on_edges(only(T.arch_labels(b), 'arch', own=True)),
+            clip={'z': (x.z0, x.z0), 'y': (x.base, x.top + 1), 'x': (x.x0, x.x1)})
+    if b.patio and b.patio.side != 'front':           # cut across the side patio, from the front
+        zcut = (x.z0 + x.z1) // 2
+        add('side', ('ortho', 'front'), 'cut across the patio, seen from the front',
+            only(T.side_patio_section_labels(b, zcut), 'side', own=True), clip={'z': (zcut, None)})
+    elif b.patio or b.balcony or x.jetty:             # cut through the door, from the left
+        add('side', ('ortho', 'left'), 'cut through the door, seen from the left',
+            only(T.side_labels(b), 'side', own=True), clip={'x': ((x.x0 + x.x1) // 2, None)})
+    for place in ('left', 'right'):                   # a side door: the elevation from its side
+        if b.door and place in b.door.at:
+            add(place, ('ortho', place), f'{place} elevation', only(T.door_side_labels(b, place), place, own=True),
+                clip={'z': (x.z0 - 3, x.z1 + 3)})
+    for place in b.door.up if b.door else ():        # a door upstairs: the elevation of its wall
+        if place != 'front' and place not in b.door.at:
+            add(place, ('ortho', place), f'{place} elevation',
+                T.on_edges(only(T.upper_door_labels(b, place), place, own=True)))
+    if b.tower and b.tower.outside:                   # the ground storey cut, from above: the doorway
+        add('plan', ('ortho', 'top'), "plan of the ground storey's walls, cut through the doors",
+            only(T.tower_plan_labels(b), 'plan', own=True), clip={'y': (x.base, x.base + 1)})
+    if b.openings and not (b.tower and b.tower.outside):   # the ground storey cut, from above: the opening
+        add('plan', ('ortho', 'top'), "plan of the ground storey's walls, cut through the opening",
+            only(T.opening_plan_labels(b), 'plan', own=True), clip={'y': (None, x.base + 1)})
+        add('opening', ('iso', 'front-left'), 'the opening, the house in front of it cut away',
+            only(T.opening_cut_labels(b), 'opening', own=True),
+            clip={'z': (min(z for _, _, wall, _ in b.openings for _, z in wall), None)})
+    return out
+
+
+def top_block(world, dx=0):
+    """The highest block of a world (the first in x, z order among the
+    highest), as a label's point: a leader to it always meets a block."""
+    x, y, z = min((p for p, _ in world.items()), key=lambda p: (-p[1], p[0], p[2]))
+    return (x + dx + 0.5, y + 1, z + 0.5)
+
+
+def python_world(spec):
+    """Call the comparison's 'file.py:function' (relative to its sidecar's
+    folder) -> the World it returns."""
+    file, _, func = spec['python'].partition(':')
+    path = os.path.normpath(os.path.join(spec['folder'], file))
+    mod = _HOOKS.get(path)
+    if mod is None:
+        sp = importlib.util.spec_from_file_location('mason_compare_' + re.sub(r'\W', '_', path), path)
+        mod = _HOOKS[path] = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(mod)
+    world = getattr(mod, func or 'world')()
+    return world[0] if isinstance(world, tuple) else world
+
+
+def compare_view(b, s, title):
+    """The building (right) beside the World a Python function builds (left), same camera."""
+    spec = s.compare
+
+    def make():
+        py = python_world(spec)
+        w, dx = World(), b.site.width + spec.get('gap', PAIR_GAP)
+        for (x, y, z), blk in py.items():
+            w.put(x, y, z, blk.name, **blk.props)
+        low = None if spec.get('underground') else -1  # the plots side by side, above ground
+        mine = World()
+        for (x, y, z), blk in b.world.items():
+            if low is None or y >= low:
+                mine.put(x, y, z, blk.name, **blk.props)
+                w.put(x + dx, y, z, blk.name, **blk.props)
+        labs = [L(spec.get('label', 'Python'), top_block(py), side='left'),
+                L(f'Mason: {os.path.basename(s.path)}', top_block(mine, dx), side='right')]
+        return w, [p for lb in labs for p in T.split_long(lb)]
+
+    what = s.title.split(' in Mason')[0]
+    head = spec.get('title', f'{what}: the Python {what[:1].lower() + what[1:]} and the same form in Mason')
+    return View('compare', ('iso', spec.get('camera', 'front-' + T.iso_side(b))), head, make=make)
+
+
+def pair_view(b, s, parent_path, parent, title):
+    """A theme example built on another ('the theme 2 house') in another
+    theme, or turning the theme's marks off ('not weathered'): both houses
+    on their sites side by side, the other on the left. None otherwise."""
+    nots = [word for word, said in b.said.items() if re.search(r'\bnot\b', said)]
+    a = parent
+    if not a or a.theme == b.theme and not nots:
+        return None
+
+    def make():
+        w, dx = World(), b.site.width + PAIR_GAP
+        for (x, y, z), blk in a.world.items():
+            w.put(x, y, z, blk.name, **blk.props)
+        for (x, y, z), blk in b.world.items():
+            w.put(x + dx, y, z, blk.name, **blk.props)
+        if a.theme != b.theme:
+            labs = [L(f'theme: {h.theme}  ({os.path.basename(p)})', (h.box.x0 + off + 0.5, h.roof.ridge_y + 1,
+                                                                     h.box.z0 + 2.5), side=side)
+                    for h, p, off, side in ((a, parent_path, 0, 'left'), (b, s.path, dx, 'right'))]
+        else:                                         # the marks: the theme's on the left, turned off on the right
+            x = b.box
+            at = {'walls': (x.x0 + 0.5, x.base + 2.5, x.z0), 'roof': (x.x0 + 1.5, b.roof.ridge_y - 1.5, x.z0)}
+            labs = [L(f'{word} (theme): {a.themed[word]}', at[word], side='left')
+                    for word in nots if word in a.themed and word in at]
+            labs += [L(f'{word}: {b.said[word]}', (at[word][0] + dx, *at[word][1:]), side='right')
+                     for word in nots if word in at]
+        return w, labs
+
+    say = ('the same lines in two themes' if a.theme != b.theme else
+           f"{os.path.basename(parent_path)} (left) and the theme's marks turned off (right)")
+    return View('pair', ('iso', 'front-left'), f'{title}: {say}', make=make)
+
+
+def select(views, wanted):
+    """The views asked for: 'standard', 'all', or a list of names (and 'standard' or 'all' in it)."""
+    names = [wanted] if isinstance(wanted, str) else list(wanted)
+    every = 'all' in names
+    std = 'standard' in names
+    return [v for v in views if every or (std and v.standard) or v.name in names]
+
+
+def draw(b, v, path):
+    """Render the view `v` of the Build `b` to the PNG at `path`."""
+    world, labs = v.make() if v.make else (b.world, v.labels)
+    kind, corner = v.camera
+    opts = dict(v.options)
+    if kind == 'iso':
+        cam, opts['style'] = iso(corner), Style(ao=0.3)
+    else:
+        cam, opts['ruler'], opts['grid'] = ortho(corner), True, True
+    render(world, cam, path, title=v.title, labels=labs, min_long_side=T.canvas(labs), **opts)
