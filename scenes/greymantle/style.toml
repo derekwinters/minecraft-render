@@ -227,6 +227,41 @@ exports = [
 ]
 
 [[render]]
+id = "windmill-mason"
+title = "Windmill body in Mason (the form of the greymantle windmill's body in the Mason language)"
+scene = "windmill/windmill.mason"
+outputs = [
+  { glob = "out/windmill_mason_compare.png", caption = "The Python windmill (left) and its body written in Mason, windmill.mason (right): a round cobblestone base 9 wide a step up off the grass, the stone brick tower set back out of it twice, 7 wide then 5, on floors 2 thick, and the dark oak cap on the deck under a gable of deepslate tiles; no sails, machinery, sloped skirt, course, band, curb, lane or rooms" },
+  { glob = "out/windmill_mason_iso.png", caption = "The Mason windmill body; each label quotes its line of windmill.mason" },
+  { glob = "out/windmill_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/windmill_mason_section.png", caption = "Cut through the middle, seen from the front: the three tiers on floors 2 thick" },
+]
+exports = [
+  { glob = "out/windmill_mason_3d/windmill_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/windmill_mason_3d/windmill_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/windmill_mason_3d/windmill_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/windmill_mason_3d/windmill_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "lighthouse-mason"
+title = "Lighthouse in Mason (the form of the greymantle lighthouse in the Mason language)"
+scene = "lighthouse/lighthouse.mason"
+outputs = [
+  { glob = "out/lighthouse_mason_compare.png", caption = "The Python lighthouse (left, cut to the same clifftop) and the same form written in Mason, lighthouse.mason (right): a round tower 7 wide of three 5-row storeys, set back a block to a shaft 14 rows tall, a winding stair round a newel up through the deck, a round glass lantern on the roof under a flush cap of deepslate tiles, and the keeper's cottage against its east flat; no skirt, ledge, bands, lamp, rooms, path or headland" },
+  { glob = "out/lighthouse_mason_iso.png", caption = "The Mason lighthouse; each label quotes its line of lighthouse.mason" },
+  { glob = "out/lighthouse_mason_rear.png", caption = "From behind: the keeper's cottage against the tower" },
+  { glob = "out/lighthouse_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/lighthouse_mason_section.png", caption = "Cut through the middle, seen from the front: the stair round its newel up to the lantern" },
+]
+exports = [
+  { glob = "out/lighthouse_mason_3d/lighthouse_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/lighthouse_mason_3d/lighthouse_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/lighthouse_mason_3d/lighthouse_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/lighthouse_mason_3d/lighthouse_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
 id = "apothecary-mason"
 title = "Apothecary in Mason (the form of the greymantle apothecary in the Mason language)"
 scene = "apothecary/apothecary.mason"

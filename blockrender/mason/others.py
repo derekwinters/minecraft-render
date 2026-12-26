@@ -21,6 +21,7 @@ import re
 
 from .reading import _err, _hint, _phrases
 from .site import Against
+from .stairs import deck_hole
 
 EXAMPLE = '{0} box: 4 wide, 3 deep, 3 tall'
 
@@ -93,6 +94,8 @@ def stand_beside(src, house, others, title, facts, ground):
     b, n = others[title], facts['at'][0]
     if b.on_roof:                                       # on the deck: its blocks win over the parapet's
         house.world.blocks.update(b.world.blocks)
+        for c in deck_hole(house.box, house.stairs):    # its floor open over stairs up to the roof
+            house.world.remove(*c)
         return
     for who, other in [('house', house)] + [(t, o) for t, o in others.items() if t != title]:
         for x0, x1, z0, z1 in footprint(b):

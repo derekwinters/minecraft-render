@@ -38,7 +38,7 @@ from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front
 from .reading import MasonError, _err
 from .roof import Roof, build_roof, check_deck_spire, check_spire, crenellate
 from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
-from .stairs import Stairs, build_way_up, check_stairs
+from .stairs import Stairs, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
@@ -248,7 +248,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_pilasters(w, box, tower.place if tower and tower.outside else '')
     cellar_ladder = build_cellar(w, box, site) if box.cellar else []
     stairs = got.get('stairs')
-    check_stairs(box, stairs, fail)
+    check_stairs(box, stairs, fail, got.get('roof'))
     inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door
     inside += build_upper_doors(w, box, door, up_spots) if door else []
     if ch:                                              # nothing in front of the fire, nor on an inside stack
@@ -285,6 +285,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         open_walls(w, box)
     if roof:
         build_roof(w, box, roof, wing.keep_out(box) if wing else lambda x, z: False)
+        if stairs and stairs.to_roof:                   # the deck open over the stairs coming up through it
+            for c in deck_hole(box, stairs):
+                w.remove(*c)
         if wing:
             build_wing_roof(src, line['roof'], w, box, wing, roof)
         elif roof.wing_shed:

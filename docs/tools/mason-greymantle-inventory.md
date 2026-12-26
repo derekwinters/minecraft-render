@@ -32,10 +32,10 @@ numbers are the open GitHub issues for a gap.
 | Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers standing out 2 at the front and 1 at the sides, colonnade, buttresses (towers standing out are a word, and the attic a set-back storey) |
 | Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (`ward-keep/keep.mason`: the tiers and the spire on its drum) | the gatehouse, walls 3 thick |
 | Barracks | stepped crenellated block on a battered base, outside stairs | no | set-backs that differ side by side (Mason's are the same all round), battered base, outside stairs |
-| Apothecary | round stone kiln under a cone, joined to a hipped shop range | no | round plan, two buildings on a site |
-| Enchanting tower | 11 x 11 octagon, bell spire | no | round plan, winding stairs |
-| Windmill | octagon base and tower, cap, sails | no | round plan, sails |
-| Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | no | round plan, winding stairs, two buildings on a site |
+| Apothecary | round stone kiln under a cone, joined to a hipped shop range | yes (done: `apothecary/apothecary.mason`, the kiln a round second building) | the cone's rows and cowl, slit windows, the herb garden, the open doorway, decor |
+| Enchanting tower | 11 x 11 octagon, bell spire | yes (done: `enchant_tower.mason`, an octagon with a taller top storey) | the spire's solid stages and finial, the corbel ring, quoins on the vertices, windows in the slants |
+| Windmill | octagon base and tower, cap, sails | nearly (`windmill/windmill.mason`: the body, its three tiers cell for cell, the cap on the deck) | sails; the sloped skirt, course, band and curb; the cap overhanging its deck |
+| Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | yes (done: `lighthouse/lighthouse.mason`, its stair round a newel up to the lantern on the roof) | the skirt, ledge and bands, slits along the stair, slab landings, the lamp and finial |
 | Apiary | open timber shed over hives, lean-to shed, fenced yard | yes (done: `apiary/apiary.mason`, the lean-to a second building) | the path's walk ring, the hives and flowers |
 | Animal pens | fenced pens with airlock gates, raised coop | no | pens inside the yard, open building on posts |
 | Gatehouse | twin towers flanking a gate passage in the curtain | no | gate passage, a wall run |
@@ -48,7 +48,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
 | Path | 5-wide path network with posts | no | a path network on its own, off a house |
 
-**12 yes, 3 nearly, 16 no** (31 modules). Written in Mason so far: all twelve of the `yes` and all three `nearly` in their basic form (the ward keep, the watch tower with its shed, and the small bank's massing).
+**15 yes, 4 nearly, 12 no** (31 modules). Written in Mason so far: all fifteen of the `yes` and all four `nearly` in their basic form (the ward keep, the watch tower with its shed, the small bank's massing and the windmill's body).
 
 ## Missing words, most needed first
 
@@ -56,7 +56,7 @@ numbers are the open GitHub issues for a gap.
 |---|---|---|
 | Crops, pens and paths on their own in a yard | 3 (animal pens, food farm, path) | none (the yard itself is a word, #171) |
 | Two buildings on one site | done (`shed box:` lines, step 62): the watch tower's shed, the butcher's smokehouse and the apiary's lean-to written | #195 |
-| Round or octagonal plan | 4 (apothecary, enchanting tower, windmill, lighthouse) | none |
+| Round or octagonal plan | done (`plan: round`, `plan: octagon`, step 88; a top storey of its own height, step 90): the apothecary, the enchanting tower, the lighthouse and the windmill's body written | #194 |
 | Set-backs that differ side by side | 1 (barracks) | #196 |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | #197 |
 | Crow-stepped gables, corbelled turrets | done (`roof: gable, crow-stepped`, step 77; `tower: ..., 6 tall, corbelled`, step 78): the tall tower house written | #185 |
@@ -67,7 +67,7 @@ numbers are the open GitHub issues for a gap.
 | Towers at several corners | done (`tower: every corner, 3 wide, 3 storeys`, step 75; `the front corners`, 75b; `standing out, crenellated`, step 81): the small bank written; the tall tower house has its turrets corbelled (#185) | #200, #218 |
 | Whole-plot cellar | done (`cellar: 4 tall, under the whole site, deepslate bricks`, step 73): the stonemason written | #170 |
 | A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |
-| Winding stairs | 2 (enchanting tower, lighthouse) | none |
+| Winding stairs | done (`stairs: winding`, `winding round a newel`, step 89; `to the roof`, step 90b): the lighthouse's stair up to its lantern | #202 |
 | A bridge | 2 (stone arch, timber) | none |
 
 The rest are one module each: a pentice (butcher), ground that isn't flat (cliff dock), sails
@@ -169,3 +169,16 @@ middle of the wall (#155, `patio: front, 1 deep, 4 wide, on the ground,
 roofed flat with stone bricks, 2 storeys tall, polished diorite
 columns`). The **small bank** has its towers' height, its bands and its
 portico.
+
+Steps 88 to 90b gave Mason round and octagonal plans (#194, `plan:
+round`, `plan: octagon`: walls, floors, windows, doors, bands, set-back
+tiers, flat roofs, parapets and crenellations follow the plan; a cone
+for a spire), winding stairs (#202, `stairs: winding`, `winding round a
+newel`, through tiers set back, `to the roof`) and a top storey of its
+own height (`box: ..., 6 tall at the top`). The **enchanting tower**,
+the **apothecary** with its kiln, the **lighthouse** with its lantern
+and cottage, and the **windmill**'s body are written. Gaps found on the
+way: windows in a plan's slants, a cone's own rows and a finial, a
+sloped skirt round a set back, a band at a chosen floor, slab landings
+and windows that follow the stair, and a building on the roof that may
+overhang its deck.

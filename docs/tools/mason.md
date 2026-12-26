@@ -69,7 +69,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. |
 | `plan` | `plan: round` | Optional. The box's shape seen from above, filling its square: `round` (a Minecraft circle: the cells whose middles lie within half the width of the middle, 7 wide rows 3, 5, 7, 7, 7, 5, 3; `circle`, `circular` the same) or `octagon` (its corners cut at 45 degrees as far in as a regular octagon's, width / (2 + 1.41) to the nearest block: 7 wide 2 in, 9 and 11 wide 3; `octagonal` the same). The walls, floors, foot, band, band at the top, weathering, plinth, storeys set back and a flat roof's slabs, parapet and merlons follow it; a spire over it is a cone of rings of the same shape; the door and windows go in its four flat faces (see [How a round plan is built](#how-a-round-plan-is-built)). The box is as wide as it is deep, at least 5. Left out, or `square`, the box's square. `shape:` is `plan:`. |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). |
-| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Add `winding` for stairs that go round and round just inside the walls, through every floor, from the block beside the front door, a stair up where the way runs straight and a flat landing where it turns (`stairs: winding, stone bricks`; on a round plan its slants are landings; `round the walls` the same; see [How winding stairs are built](#how-winding-stairs-are-built)); `winding round a newel` winds them round a column of their block in the middle of the room instead, the 8 blocks round it, 4 up a lap (`spiral` and `with a newel` the same; the room needs a middle block, an odd width). Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
+| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Add `winding` for stairs that go round and round just inside the walls, through every floor, from the block beside the front door, a stair up where the way runs straight and a flat landing where it turns (`stairs: winding, stone bricks`; on a round plan its slants are landings; `round the walls` the same; see [How winding stairs are built](#how-winding-stairs-are-built)); `winding round a newel` winds them round a column of their block in the middle of the room instead, the 8 blocks round it, 4 up a lap (`spiral` and `with a newel` the same; the room needs a middle block, an odd width). Add `to the roof` to winding stairs to take them on up through the floor under the roof onto a flat roof's deck (`stairs: winding round a newel, stone, to the roof`; needs `roof: flat` and a floor under the roof; a building `on the roof` keeps the hole). Winding stairs go with storeys set back, round each smaller tier. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A corner of the plot stands it there, inside the lane, with room for its eaves (`at: back right`; `front left`, `front right`, `back left`; `the back right corner of the site` is the same), and an edge stands it in that edge's middle (`at: back`; `front`, `left`, `right`). A second building needs one, and may say `against the house, back right`: against the house's back wall, sharing it, at its right end, its right side in line with the house's: the wall first, then which end of it (`against the house, right back` is the right wall at its back end), or the wall alone for its middle (`against the house, back`); any other building may be named in place of the house (`against the shed, right`). `against: house, back right` is the same line, written short. `right of the house` (or `left of`, `behind`) is against that wall at its front (behind: its left) end, and `on the roof` on the house's flat roof, in the middle of its deck (see [How a second building is built](#how-a-second-building-is-built)). |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
@@ -352,7 +352,11 @@ in front of a door. `winding round a newel` runs the same way round the
 8 blocks round the room's middle block, a column of the stairs' block
 from the ground floor to the top floor's top row, a stair on each side
 and a landing at each corner, 4 up a lap, as the greymantle
-lighthouse's newel stair.
+lighthouse's newel stair. `to the roof` takes the way on round the top
+storey to a stair under the floor under the roof, the deck open over the
+way above it a storey's height (the newel's top block stays in the
+deck), so a lantern or lookout `on the roof` is reached from below: the
+building on the roof is open over the same blocks.
 
 ### How a patio is built
 
@@ -2214,6 +2218,131 @@ What differs, or the Python apothecary has that Mason can't say yet:
 | The open doorway (Mason hangs a door in it) | `door: ..., open` |
 | The walled herb garden, cold frame, berries and wart | a garden in the yard |
 | The curved stair up the drum wall, the fire pit, cauldrons, the shop and the cleric's corner (Mason's ladder) | `stairs: winding` in the kiln (#202); a `room:` word (#172) |
+
+## Toward greymantle: the lighthouse
+
+The eighteenth greymantle module written in Mason, in its form, is the
+lighthouse, `scenes/greymantle/lighthouse/lighthouse.mason`, beside the
+Python lighthouse (`lighthouse_kit.py`, its sizes the constants at its
+top; unchanged). Steps 88 to 90b made its round tiers, its newel stair
+up to the roof and its tall shaft:
+
+```
+theme: greymantle
+site: 2x1 chunks
+at: 5 from left, 5 from front
+box: 7 wide, 7 deep, 4 tall, 14 tall at the top
+plan: round
+storeys: 4, set back 1 every 3 storeys
+floor: spruce, deepslate bricks under the roof
+door: back
+stairs: winding round a newel, polished andesite, to the roof
+windows: 1 per wall, glass panes, 2 tall
+roof: flat, deepslate bricks
+lantern box: 5 wide, 5 deep, 4 tall
+lantern plan: round
+lantern at: on the roof
+lantern walls: glass panes, no foot
+lantern floor: polished deepslate
+lantern roof: spire, deepslate tiles, flush
+cottage box: 7 wide, 5 deep, 3 tall
+cottage at: 11 from left, 6 from front
+cottage door: back
+cottage roof: gable, deepslate tiles, not steep
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). The Mason site is the Python's x + 8, z + 15, its y 0 the
+clifftop's walking level `TOP` (y 70). `python -m blockrender.mason build
+scenes/greymantle/lighthouse/lighthouse.mason` renders it, with
+`out/lighthouse_mason_compare.png` beside the Python lighthouse cut to
+the same clifftop (`lighthouse.mason.toml`, `mason_compare.py`).
+
+What matches: the tower round `TX`, `TZ`, 7 wide (`BASE_W`, `BASE_CH`:
+the round 7 is the Python's chamfered octagon cell for cell, as the
+round shaft 5 and lantern 5 are its `SHAFT` and `LANTERN`), three storeys 5 rows floor to floor at
+y 70, 75 and 80 (`STOREY_RISE`), set back a block to a shaft 5 wide from
+y 85 (`SETBACK_Y`, `SHAFT_W`), 14 rows tall to the sill at y 99
+(`SHAFT_ROWS`, `SILL_Y`); weathered stone on a cobblestone foot; the
+door to the land (`DOOR_SIDE`); the stair round a newel all the way up
+to the lantern floor (`STAIR_TOP`); the round glass lantern 5 wide, 4
+rows from y 100 (`LANTERN_W`, `LANTERN_ROWS`), on a polished deepslate
+floor, a deepslate tile cap flush with it; the keeper's cottage, 7 by 5
+against the tower's east flat (`COT_X0`..`COT_Z1`), 3 rows of wall under
+a gable. Cells in common with the Python lighthouse's: 0.66 of the two
+together (623 of 945 cells above the ground); cells holding the same
+block 288.
+
+What differs, or the Python lighthouse has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The skirt of cobblestone stairs round the foot, the setback ledge of stone brick stairs, the diorite bands | a foot `skirt`; a ledge on a set back; bands at chosen rows |
+| The slit windows one per tread, following the stair (Mason's one per wall) | windows that follow the stairs |
+| The stair's slab landings (`LANDING_HALF`; Mason's are full blocks) | `stairs: ..., slab landings` |
+| The lamp, pedestal and chain, the finial wall (Mason's cap ends in a block) | a finial word; decor |
+| The rooms' furniture, the path, the headland, cliff and sea | a `room:` word (#172); a path in the yard; terrain |
+
+## Toward greymantle: the windmill
+
+The nineteenth greymantle module written in Mason, in its form, is the
+windmill's body, `scenes/greymantle/windmill/windmill.mason`, beside the
+Python windmill (`windmill_kit.py`, its sizes the constants at its top;
+unchanged). Step 88 made its round tiers:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 3 from left, 3 from front
+box: 9 wide, 9 deep, 4 tall
+plan: round
+storeys: 3, set back 1 every storey
+raised: 1 block
+walls: cobblestone, stone bricks upstairs, no foot
+floor: spruce, 2 thick, dark oak under the roof
+door: front
+windows: 1 per wall, glass panes, 2 tall
+roof: flat, dark oak
+cap box: 5 wide, 5 deep, 3 tall
+cap at: on the roof
+cap walls: dark oak planks, no foot, not weathered
+cap corners: dark oak logs
+cap floor: spruce
+cap windows: 1 on the left, 1 on the right
+cap roof: gable, deepslate tiles, not steep, ridge front to back
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the plot's frame; Mason's y 0 is the Python's
+walking level `GROUND` (Y 93). `python -m blockrender.mason build
+scenes/greymantle/windmill/windmill.mason` renders it, with
+`out/windmill_mason_compare.png` beside the Python windmill
+(`windmill.mason.toml`, `mason_compare.py`).
+
+What matches: the three tiers round `XC`, `ZC`, the Python's octagons
+cell for cell (the base 9 wide, `R_BASE`, `BASE_CHAMFER`; the milling
+storey 7 and the bin storey 5, `R_LOW`, `R_HIGH`, `CHAMFER`: a round
+plan 9, 7 and 5); the base's floor a step up (`PODIUM`) and walking at
+Y 94, 100 and 106 on floors 2 thick (`F0`..`F2`, `SLAB`, `CLEAR`); the
+cobblestone base, the weathered stone brick tower; the deck on the curb
+at Y 111 (`CURB`); the front door at x 7 (`FRONT_DOOR`); the dark oak
+cap with log corner posts and a pane in each side (`CAP_WINDOWS`), its
+walls Y 112..114 (`CAP_WALL_TOP`) under a deepslate tile gable, ridge
+front to back at Y 117 (`RIDGE`). Cells in common with the Python
+windmill's body (its sails, hub and windshaft left out): 0.71 of the two
+together (558 of 781 cells above the ground; 0.64 with the sails);
+cells holding the same block 254.
+
+What differs, or the Python windmill has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The sails, hub, windshaft and brake wheel | a `sails:` word (later) |
+| The base's sloped skirt of deepslate tile stairs round the tower's foot (Mason's base walls run up to the floor over it, a flat terrace) | `storeys: ..., set back 1 under a sloped skirt` |
+| The tower's sloped stone brick course at Y 104, the polished andesite band and the dark oak curb ring at Y 110..111 (Mason's floor rows are the walls' blocks) | a band at a chosen floor; a set back's course |
+| The cap 6 deep, a block over the back of the tower (Mason's stands within the deck, 5 deep) | a building on the roof that may overhang its deck |
+| The farm door in the east face, the lane round the plot | a second door on another wall; `yard: grass, gravel lane` |
+| The millstones, shafts, hoist, ladders where the Python's are, the barrels and hay (Mason's ladders in each tier's corner) | a `room:` word (#172) |
 
 ## Seeing a file
 
@@ -6476,12 +6605,59 @@ ground; the Python's cone is shorter and its garden walls are not
 Mason's); cells holding the same block 129. No other file's blocks
 changed.
 
+### Refinement after step 90: winding stairs up to the roof
+
+`step90b_stairs_up_to_the_roof.mason` is the step 89b tower with its
+top storey set back a block and `stairs: winding round a newel, stone
+bricks, to the roof` under `roof: flat, stone brick slabs, parapet`:
+the stairs go on round the smaller top room and up through the floor
+under the roof onto the deck. Winding stairs now go with storeys set
+back (straight and turning ones still don't).
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `to the roof` on the stairs line | yes | Where the way up is said; a lighthouse's stair to its lantern, a tower's to its deck. |
+| `up to the roof`, `onto the roof` | same | How else it is said. |
+| `roof: flat, ..., stairs up` | no | The stairs line says where they go. |
+| `to the roof` on a straight flight | not yet | No module asks for it; it says so. |
+
+| Choice | Why |
+|---|---|
+| needs `roof: flat` and a floor under the roof | Something to come out on and through. |
+| a building `on the roof` is open over the stairs | So the lighthouse's lantern is reached from its stair. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 43: the lighthouse
+
+Steps 88 to 90b wrote the **lighthouse**
+(`scenes/greymantle/lighthouse/lighthouse.mason`): a round tower 7 wide
+of three storeys set back to a 14-row shaft (`4 tall, 14 tall at the
+top`, `storeys: 4, set back 1 every 3 storeys`), its stair winding round
+a newel to the roof, a round glass lantern on the roof under a flush
+cap, the keeper's cottage against it; the tower, shaft and lantern are
+the Python's footprints cell for cell. Cells in common with the Python
+lighthouse's: 0.66 of the two together (623 of 945 cells above the
+ground); cells holding the same block 288. No other file's blocks
+changed.
+
+### Greymantle 44: the windmill's body
+
+Step 88 wrote the **windmill**'s body
+(`scenes/greymantle/windmill/windmill.mason`): `plan: round` with
+`storeys: 3, set back 1 every storey` gives the Python's three
+octagons, 9, 7 and 5 wide, cell for cell, on floors 2 thick, and the
+cap a building on the roof's deck under a gable, ridge front to back.
+Cells in common with the Python windmill's body: 0.71 of the two
+together (558 of 781 cells above the ground; 0.64 with the sails);
+cells holding the same block 254. No other file's blocks changed.
+
 ### Pictures: one command for every file
 
 No new word. The pictures, the 3D viewer and the schematics of every
 Mason file now come from one command, `python -m blockrender.mason build
 <file-or-folder>` (see [Seeing a file](#seeing-a-file)), in place of the
-seventeen greymantle `*_mason.py` scenes and the step ladder's
+nineteen greymantle `*_mason.py` scenes and the step ladder's
 `mason_steps.py`. The ladder's labeller moved into the library
 (`blockrender/mason/labels.py`) and labels every file from what it
 builds; what differs between files (an output name, a title, a

@@ -187,3 +187,35 @@ def enchant_tower():
         if blk and y - wd.g >= -1:
             out.put(x - ox, y - wd.g, z - oz, blk.name, **blk.props)
     return out
+
+
+LIGHTHOUSE_SHIFT = (8, 15)   # COUNT: the Python's (x, z) to the Mason site's: TX, TZ to x 8, z 8
+LIGHTHOUSE_SITE = (32, 16)   # COUNT: the site's 2 x 1 chunks, as lighthouse.mason's `site`
+
+
+def lighthouse():
+    """The Python lighthouse's clifftop cut to the Mason site, its walking level (TOP) y 0."""
+    _path('lighthouse')
+    import lighthouse_kit as K
+    sx, sz = LIGHTHOUSE_SHIFT
+    out = World()
+    for (x, y, z), blk in K.build()[0].items():
+        mx, my, mz = x + sx, y - K.TOP, z + sz
+        if 0 <= mx < LIGHTHOUSE_SITE[0] and 0 <= mz < LIGHTHOUSE_SITE[1] and my >= -1:
+            out.put(mx, my, mz, blk.name, **blk.props)
+    return out
+
+
+def windmill(sails=True):
+    """The Python windmill on its plot, its walking level (GROUND) y 0; without
+    `sails`, its sails, hub and windshaft left out (the body Mason writes)."""
+    _path('windmill')
+    import windmill_kit as K
+    out = World()
+    for (x, y, z), blk in K.build()[0].items():
+        if y - K.GROUND < -1:
+            continue
+        if not sails and z < K.CAP[2] and y >= K.COURSE:   # the sail plane, in front of the cap
+            continue
+        out.put(x, y - K.GROUND, z, blk.name, **blk.props)
+    return out

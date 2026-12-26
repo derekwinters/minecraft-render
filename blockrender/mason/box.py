@@ -180,7 +180,7 @@ def check_set_back(box, got, fail):
         fail('storeys', f'the top tier would be {top.width} x {top.depth}: set back less, or make the box bigger')
     for word, what in (('jetty', 'a jetty'), ('wing', 'a wing'), ('tower', 'a tower'), ('balcony', 'a balcony'),
                        ('chimney', 'a chimney'), ('stairs', 'stairs (the ladder climbs each tier)')):
-        if word in got:
+        if word in got and not (word == 'stairs' and got[word].winding):   # winding stairs go round each tier
             fail('storeys', f"storeys set back can't have {what} so far: leave out one or the other")
     if box.corners_out:
         fail('storeys', "storeys set back can't have corners standing out so far: leave out one or the other")
