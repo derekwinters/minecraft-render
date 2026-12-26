@@ -22,7 +22,7 @@ from blockrender import L, Style, iso, ortho, render
 from blockrender.world import World
 from blockrender.mason.walls import band_floors, band_rows
 from blockrender.mason import CHUNK, compile_file
-from blockrender.mason.roof import deck_spire_square
+from blockrender.mason.roof import coping_slab, deck_spire_square
 from blockrender.mason.others import footprint
 from blockrender.mason.ground import level
 from blockrender.mason.bridge import smooth_soffits
@@ -802,7 +802,9 @@ def _labels(b, view):
                      (tx, b.tower.roof_y + 1, (tb.z0 + tb.z1 + 1) / 2) if top else (tx, ty + 1, tb.z0), side='left'))
         if not top:                                   # from above, its roof is where the tower is
             what = 'spire, its point' if b.tower.spire else 'crenellated, merlons' if b.tower.crenellated else 'hip, top'
-            out.append(L(f"Tower roof: {what} at y = {b.tower.roof_y}",
+            coped = (f', coped with {nice(coping_slab(b.tower.coping, tb.walls_of(b.tower.storeys - 1)))} at y = '
+                     f'{b.tower.roof_y + 1}') if b.tower.coping else ''
+            out.append(L(f"Tower roof: {what} at y = {b.tower.roof_y}{coped}",
                          (tx, b.tower.roof_y + 0.5, (tb.z0 + tb.z1 + 1) / 2), side='left'))
     if b.chimney:
         c = b.chimney
@@ -812,8 +814,10 @@ def _labels(b, view):
     if b.yard:
         out += yard_labels(b, view)
     if roof is not None and roof.parapet:             # the ring of wall round the slabs
-        said = line(b, 'roof', 'slabs behind it') if view == 'front' and not roof.spire else (f'Parapet: {nice(x.walls)}, merlons on it at y = {roof.ridge_y + 1}' if roof.crenellated
-                                                                               else f'Parapet: {nice(x.walls)}, no overhang')
+        coped = (f', {roof.parapet_rows} rows' if roof.parapet_rows > 1 else '') + \
+            (f', coped with {nice(coping_slab(roof.coping, x.walls_of(x.storeys - 1)))}' if roof.coping else '')
+        said = line(b, 'roof', 'slabs behind it') if view == 'front' and not roof.spire else (f'Parapet: {nice(x.walls)}, merlons on it at y = {roof.ridge_y + roof.parapet_rows}{coped}' if roof.crenellated
+                                                                               else f'Parapet: {nice(x.walls)}, no overhang{coped}')
         out.append(L(said,
                      (x.x0 + 1.5, roof.ridge_y + (1 if top else 0.5), x.z0),   # z0: a block edge, clear of the ruler
                      side='left'))

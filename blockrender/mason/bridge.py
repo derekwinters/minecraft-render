@@ -31,6 +31,7 @@ from dataclasses import dataclass
 
 from ..palette import PALETTE, STAIRS_FOR
 from .reading import _block, _err, _phrases
+from .roof import cope, coping_slab
 
 EXAMPLE = 'bridge: 45 long, 5 wide, 4 high'
 ARCHES = 'arches: 3, 17 wide'
@@ -288,8 +289,12 @@ def build_bridge(w, box, bridge, arches, piers, walk, deck_block, rail_block, bo
     if walk and (walk.parapet or walk.rail):            # on both edges of the deck
         block = box.walls if walk.parapet else rail_block
         for z in (box.z0, box.z1):
-            w.fill(box.x0, top + 1, z, box.x1, top + 1, z, block)
+            rows = walk.rows if walk.parapet else 1
+            w.fill(box.x0, top + 1, z, box.x1, top + rows, z, block)
             if walk.crenellated:
                 for x in range(box.x0, box.x1 + 1):
                     if min(x - box.x0, box.x1 - x) % 2 == 0:
-                        w.put(x, top + 2, z, box.walls)
+                        w.put(x, top + 1 + rows, z, box.walls)
+            if walk.parapet and walk.coping:
+                cope(w, [(x, z) for x in range(box.x0, box.x1 + 1)], top + 1, coping_slab(walk.coping, box.walls),
+                     rows + 1)

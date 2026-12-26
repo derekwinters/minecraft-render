@@ -40,7 +40,7 @@ from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_pa
                     lay_out_front_patio, side_gap)
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
-from .roof import Roof, build_roof, check_deck_spire, check_spire, crenellate
+from .roof import Roof, build_roof, check_deck_spire, check_spire, cope, coping_slab, crenellate
 from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
 from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
@@ -405,7 +405,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_shell(w, b, plinth)
     if box.setback:                                     # the floor carried out round each tier set back
         r = got.get('roof')
-        build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and crenellate))
+        build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and crenellate, r.coping and (
+            lambda w, ring, y, walls: cope(w, ring, y, coping_slab(r.coping, walls), r.parapet_rows + 1)),
+            r.parapet_rows))
     if wing:
         open_into_wing(w, box, wing)
     if box.corners_out:                                 # under the roof's eaves, which run over them
@@ -489,6 +491,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
                             'make the box deeper')
         build_chimney(w, box, ch, roof, cap)
+    if stairs and stairs.outside and roof and (roof.coping or roof.parapet_rows > 1):
+        fail('stairs', "outside stairs go through a parapet a row tall with no coping so far: leave out the "
+                       "roof's coping or its height")
     if stairs and stairs.outside:                       # up the tiers' sides, from terrace to terrace
         build_outside(w, box, stairs, door.block if door else theme['door'])
     if box.batter or tower and tower.batter:            # round the foot, clear of what stands there

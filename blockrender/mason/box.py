@@ -259,8 +259,9 @@ def check_set_back(box, got, fail):
 def build_terraces(w, box, parapet=None):
     """Where a tier is set back, the floor under it carried out to the walls
     of the tier below, a terrace, edged with that tier's walls; with the
-    roof's `parapet` (the parapet's block, and a merlon maker or None), a
-    parapet round it too."""
+    roof's `parapet` (the parapet's block, a merlon maker or None, a
+    coping maker or None, and its rows), a parapet round it too."""
+    rows = parapet[3] if parapet and len(parapet) > 3 else 1   # the parapet's rows
     for i in range(box.setback_every, box.storeys, box.setback_every):
         lo, up, y = box.storey_box(i - 1), box.storey_box(i), box.storey_base(i) - 1
         rim = {(x, z) for x, z, _ in plan_rim(lo)}
@@ -270,9 +271,11 @@ def build_terraces(w, box, parapet=None):
                 w.put(x, yy, z, box.walls_of(i - 1))
             w.put(x, y, z, box.walls_of(i - 1) if edge else box.upper_floor)
             if edge and parapet:
-                w.put(x, y + 1, z, box.walls_of(i - 1))
+                w.fill(x, y + 1, z, x, y + rows, z, box.walls_of(i - 1))
         if parapet and parapet[1]:
-            parapet[1](w, lo, y + 2, box.walls_of(i - 1))
+            parapet[1](w, lo, y + 1 + rows, box.walls_of(i - 1))
+        if parapet and len(parapet) > 2 and parapet[2]:  # on the parapet and its merlons
+            parapet[2](w, sorted(rim - cells(up)), y + 1, box.walls_of(i - 1))
 
 
 def check_half_storey(box, fail):

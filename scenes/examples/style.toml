@@ -1865,6 +1865,28 @@ outputs = [
   { glob = "out/mason_step110_wall_rail_and_lantern_posts_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step111-coping"
+title = "Mason step 111: copings on the parapet and the merlons"
+scene = [{ path = "mason/mason_steps.py", args = ["step111_coping"] }]
+outputs = [
+  { glob = "out/mason_step111_coping_iso.png", caption = "Isometric view: polished diorite slabs on the parapet's merlons and between them, stone brick slabs on the towers' merlons" },
+  { glob = "out/mason_step111_coping_front.png", caption = "Front elevation with rulers: the coping at y 10 and 11" },
+  { glob = "out/mason_step111_coping_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step111_coping_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step111b-parapet-two-tall"
+title = "Mason step 111b: a parapet 2 rows tall under a coping"
+scene = [{ path = "mason/mason_steps.py", args = ["step111b_parapet_two_tall"] }]
+outputs = [
+  { glob = "out/mason_step111b_parapet_two_tall_iso.png", caption = "Isometric view: two rows of parapet and a polished diorite coping round each terrace and the top" },
+  { glob = "out/mason_step111b_parapet_two_tall_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step111b_parapet_two_tall_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step111b_parapet_two_tall_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

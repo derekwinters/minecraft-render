@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from ..palette import PALETTE, STAIRS_FOR
 from .box import Box
 from .plan import cells, inside, inward, rim as plan_rim
-from .reading import _block, _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
+from .reading import _block, _coping, _err, _parapet_rows, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
 from .walls import SIDES
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
@@ -59,6 +59,8 @@ class Roof:
     corbel_block: str = ''   # the corbels' and the deck edge's block; '' : the walls'
     crow: bool = False    # a gable's ends crow-stepped: the gable wall up through the roof, a block above it
     crow_block: str = ''  # the steps' block, a coping on each; '' : the walls'
+    coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
+    parapet_rows: int = 1 # the parapet's rows of wall, under its merlons or coping
 
 
 # ------------------------------------------------------------------ reading
@@ -74,6 +76,8 @@ def read_roof(src, n, value):
         return p if p in ROOF_STYLES else None
     value = re.sub(rf'\b(at|on|along|over) the ({SIDE}) and (?:the )?({SIDE})\b', r'\1 the \2+\3', value)
     value = re.sub(rf'\b(at|on|along|over) the ([a-z+ ]+) and (?:the )?({SIDE})\b', r'\1 the \2+\3', value)
+    coping, value = _coping(src, n, value)
+    rows, value = _parapet_rows(src, n, value)
     sided, rest = None, []
     for p in _phrases(value):
         m = re.fullmatch(SIDED, p)
@@ -159,6 +163,11 @@ def read_roof(src, n, value):
         _err(src, n, "the merlons stand on a parapet: write it like 'roof: flat, stone bricks, parapet, crenellated'"
              if kind in ('flat', None) else
              f"only a flat roof's parapet is crenellated; a {kind} roof has none")
+    if rows > 1 and not parapet:
+        _err(src, n, "only a parapet has a height in rows: write it like 'roof: flat, stone bricks, parapet 2 tall'")
+    if coping and not parapet:
+        _err(src, n, "a coping caps a parapet: write it like 'roof: flat, stone bricks, parapet, crenellated, "
+                     "polished diorite coping'")
     if flush and parapet:
         _err(src, n, "a parapet stands on the walls, so the roof has no overhang already: leave out 'flush'")
     if corbel and not parapet:
@@ -180,7 +189,8 @@ def read_roof(src, n, value):
     return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
                 wing_shed=bool(wing_shed),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
-                crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block,
+                crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block, coping=coping,
+                parapet_rows=rows,
                 corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}))
 
 
@@ -315,16 +325,25 @@ def build_roof(w, box, roof, keep_out=lambda x, z: False):
     top = box.storey_box(box.storeys - 1)
     if top.shape:                                       # round or an octagon (plan.py)
         _roof_on_plan(w, box, top, roof)
+        ring = [(x, z) for x, z, _ in plan_rim(top)]
+        raise_parapet(w, ring, top.top + 1, roof.parapet_rows, box.walls_of(box.storeys - 1))
         if roof.crenellated:
-            crenellate(w, top, top.top + 2, box.walls_of(box.storeys - 1))
+            crenellate(w, top, top.top + 1 + roof.parapet_rows, box.walls_of(box.storeys - 1))
+        if roof.coping:
+            cope(w, ring, top.top + 1, coping_slab(roof.coping, box.walls_of(box.storeys - 1)), roof.parapet_rows + 1)
         return
     deck = corbel_out(w, top, roof, box.walls_of(box.storeys - 1)) if roof.corbel else top
     if roof.style == 'spire':
         _spire_on(w, deck, roof)
     else:
         _roof_on(w, deck, roof, keep_out)
+    ring = [c for c in rim(deck) if not keep_out(*c)]
+    if roof.parapet:
+        raise_parapet(w, ring, deck.top + 1, roof.parapet_rows, box.walls_of(box.storeys - 1))
     if roof.crenellated:
-        crenellate(w, deck, deck.top + 2, box.walls_of(box.storeys - 1), keep_out)   # on the parapet
+        crenellate(w, deck, deck.top + 1 + roof.parapet_rows, box.walls_of(box.storeys - 1), keep_out)   # on the parapet
+    if roof.coping:
+        cope(w, ring, deck.top + 1, coping_slab(roof.coping, box.walls_of(box.storeys - 1)), roof.parapet_rows + 1)
     if roof.spire:
         build_deck_spire(w, top, roof, box.walls_of(box.storeys - 1))
 
@@ -379,6 +398,42 @@ def build_deck_spire(w, top, roof, walls):
     on = Roof('spire', roof.spire_block)
     _spire_on(w, Box(d, d, 1, x0=x0, z0=z0, base=y), on)   # its top row y: the spire starts above it
     roof.ridge_y, roof.spire_top = deck, on.ridge_y
+
+
+def rim(box):
+    """The (x, z) of a square box's outer ring."""
+    return [(x, z) for x in range(box.x0, box.x1 + 1) for z in range(box.z0, box.z1 + 1)
+            if x in (box.x0, box.x1) or z in (box.z0, box.z1)]
+
+
+def coping_slab(coping, walls):
+    """A coping's slab: of the block said ('yes': the walls'), or the block itself when the game has no slab of it."""
+    block = walls if coping == 'yes' else coping
+    slab = STAIRS_FOR.get(block, '').replace('_stairs', '_slab')
+    return slab if slab in PALETTE else block
+
+
+def raise_parapet(w, ring, y, rows, block):
+    """A parapet more than a row tall: on each column of its ring with its
+    first row at y, `rows` rows of `block` in all."""
+    for x, z in ring:
+        if rows > 1 and w.get(x, y, z):
+            w.fill(x, y + 1, z, x, y + rows - 1, z, block)
+
+
+def cope(w, ring, y, slab, high=2):
+    """A coping: on each column of a parapet's ring standing at row y, a
+    slab on its top block, as many as `high` rows up (a merlon's, or the
+    parapet's between them), as the greymantle castle's `parts.parapet`
+    and `cap_merlons`. A column with nothing at y (a gap between merlons
+    standing on a tower's rim) gets none."""
+    for x, z in ring:
+        if not w.get(x, y, z):
+            continue
+        top = y
+        while top < y + high - 1 and w.get(x, top + 1, z):
+            top += 1
+        w.put(x, top + 1, z, slab, **({'half': 'bottom'} if slab.endswith('_slab') else {}))
 
 
 def crenellate(w, box, y, block, keep_out=lambda x, z: False):

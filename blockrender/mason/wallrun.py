@@ -30,8 +30,9 @@ from dataclasses import dataclass
 
 from ..palette import PALETTE, STAIRS_FOR
 from .box import Box, build_shell
-from .reading import _block, _err, _flag, _no_stray_not, _phrases
-from .roof import CRENELLATED, Roof, _spire_on, crenellate
+from .reading import _block, _coping, _err, _parapet_rows, _flag, _no_stray_not, _phrases
+from .roof import CRENELLATED, Roof, _spire_on, cope, coping_slab, crenellate
+from .tower import crenellate_top
 from .walls import UPPER_FLOOR_BLOCK, _weather, buttress
 
 EXAMPLE = 'wall run: 24 long, 4 thick, 6 tall'
@@ -67,6 +68,8 @@ class Walk:
     posts: int = 0        # a block of the walls in that rail every so many blocks; 0 none
     lanterns: int = 0     # a lantern post (two of the rail's block on a post, a lantern on top) every so many; 0 none
     start: int = 0        # the first post this many blocks from the run's left end (a side's left or front corner)
+    coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
+    rows: int = 1         # the parapet's rows of wall, under its merlons, rail or coping
 
 
 # ------------------------------------------------------------------ reading
@@ -108,10 +111,13 @@ def read_wall_run(src, n, value):
 def read_walk(src, n, value):
     """'crenellated, railed' -> a Walk; 'parapet, corbelled 1 out, railed
     with spruce fence' (any order)."""
+    coping, value = _coping(src, n, value)
+    rows, value = _parapet_rows(src, n, value)
     crenellated, value = _flag(src, n, value, CRENELLATED)
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet', 'a parapet'))
     _no_stray_not(src, n, value, ['crenellated', 'parapet'])
-    walk = Walk(parapet=bool(parapet or crenellated), crenellated=bool(crenellated))
+    walk = Walk(parapet=bool(parapet or crenellated), crenellated=bool(crenellated), coping=coping,
+                rows=rows)
     for p in _phrases(value):
         top = re.fullmatch(r'(?:with )?(?:an? )?(?:(.+?) )?rail (?:on|along) (?:the )?(?:top of the )?parapet', p)
         if top:                                         # 'rail on the parapet', 'spruce fence rail on the parapet'
@@ -153,6 +159,10 @@ def read_walk(src, n, value):
                      "parapet, posts every 5, lantern posts every 10'")
     if walk.start and not (walk.posts or walk.lanterns):
         _err(src, n, "where the posts start is for posts: add 'posts every 5' or 'lantern posts every 10'")
+    if walk.coping and not walk.parapet:
+        _err(src, n, "a coping caps the parapet: write it like 'walk: crenellated, polished diorite coping'")
+    if walk.coping and walk.top_rail:
+        _err(src, n, "a rail on the parapet stands in place of a coping: leave out the coping or the rail")
     if walk.corbel and not walk.parapet:
         _err(src, n, "the corbels carry the parapet: write it like 'walk: crenellated, corbelled 1 out'")
     return walk
@@ -332,7 +342,7 @@ def build_run(w, box, run, walk, towers, roof_block=None):
         stairs = STAIRS_FOR.get(block, block + '_stairs')
         ring, _ = faces(box, run, k)
         for x, z in ring:
-            w.put(x, top + 1, z, box.walls)
+            w.fill(x, top + 1, z, x, top + walk.rows, z, box.walls)
             if k and stairs in PALETTE:                 # under it, a corbel facing the wall
                 dx, dz = outward(box, run, x, z)
                 facing = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[(dx, dz)]
@@ -340,23 +350,23 @@ def build_run(w, box, run, walk, towers, roof_block=None):
             elif k:
                 w.put(x, top, z, block)
         if walk.top_rail:                               # a rail along its top, posts in it
-            parapet_rail(w, box, ring, top + 2, walk)
+            parapet_rail(w, box, ring, top + 1 + walk.rows, walk)
         if walk.crenellated:
             pb = dataclasses.replace(box, x0=box.x0 - k, z0=box.z0 - k, width=box.width + 2 * k,
                                      depth=(box.depth + 2 * k) if run.ring else 1, shape='')
             if not run.ring:
                 pb = dataclasses.replace(pb, z0=box.z0 - k)
-            crenellate(w, pb, top + 2, box.walls)
+            crenellate(w, pb, top + 1 + walk.rows, box.walls)
     if walk and walk.rail:
         rail = rail_block(box.walls) if walk.rail == 'wall' else walk.rail
         for x, z in inner:
             w.put(x, top + 1, z, rail)
     walkway = set(lane(box, run, walk))
     for tb, tower in towers:
-        w.clear(tb.x0, 0, tb.z0, tb.x1, top + 2, tb.z1)
+        w.clear(tb.x0, 0, tb.z0, tb.x1, top + 1 + (walk.rows if walk else 1), tb.z1)
         build_shell(w, tb, None)
         if tower.crenellated:
-            crenellate(w, tb, tb.top + 1, box.walls)
+            crenellate_top(w, tb, tower, box.walls)
         elif tower.spire and roof_block:
             _spire_on(w, tb, Roof('spire', roof_block))
         inside = lambda x, z: tb.x0 <= x <= tb.x1 and tb.z0 <= z <= tb.z1   # noqa: E731
@@ -365,6 +375,10 @@ def build_run(w, box, run, walk, towers, roof_block=None):
                     (x + dx, z + dz) in walkway and not inside(x + dx, z + dz)
                     for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 w.clear(x, top + 1, z, x, top + DOORWAY, z)
+    if walk and walk.coping:                            # on the parapet and its merlons, but in a tower
+        ring, _ = faces(box, run, walk.corbel)
+        cope(w, [(x, z) for x, z in ring if not any(tb.x0 <= x <= tb.x1 and tb.z0 <= z <= tb.z1 for tb, _ in towers)],
+             top + 1, coping_slab(walk.coping, box.walls), walk.rows + 1)
     if box.weathered:
         for (x, y, z), blk in list(w.items()):
             if y >= 0 and blk.name in (box.walls, box.foot):
