@@ -4815,6 +4815,49 @@ class StepLabels(unittest.TestCase):
         first = os.path.join(STEPS, 'step01_box.mason')
         self.assertEqual(ms.new_lines(first, compile_file(first)), {'site', 'box', 'walls'})
 
+    def steps(self):
+        sys.path.insert(0, STEPS)
+        import mason_steps as ms
+        return ms
+
+    def test_a_wall_may_have_no_windows(self):
+        """The labels of a building whose windows are all in one wall that
+        no view looks at head on (once: max() of nothing)."""
+        ms = self.steps()
+        b = compile_file(os.path.join(HERE, 'fixtures', 'mason', 'addition_back_windows.mason'))
+        for view in ('iso', 'front', 'top'):
+            ms.labels(b, view)
+            ms._labels(b.others['addition'], view)
+        ms.rear_labels(b)
+        for wall in ('front', 'back'):
+            h = compile_text(f'site: 1x1 chunks\nbox: 9 wide, 7 deep, 4 tall\nwindows: 1 at the {wall}\n')
+            for view in ('iso', 'front', 'top'):
+                said = [lb for lb in ms.labels(h, view) if lb.text.startswith('windows:')]
+                self.assertEqual(len(said), 1 if wall == 'front' else 0, (wall, view))
+
+    def test_a_label_points_only_at_what_the_view_shows(self):
+        """A second building's label points at a part of it the view shows,
+        not through the house: hidden, it moves to its other side or goes."""
+        from blockrender import iso, ortho
+        ms = self.steps()
+        cases = [(os.path.join(HERE, 'fixtures', 'mason', 'addition_back_windows.mason'), 'addition'),
+                 (os.path.join(STEPS, 'step66_fence_to_the_shed.mason'), 'shed'),
+                 (os.path.join(STEPS, 'step62b_shared_wall.mason'), 'smokehouse')]
+        for path, title in cases:
+            b = compile_file(path)
+            o, cells = b.others[title], ms.occluders(b, b.others[title])
+            for view, cam in (('iso', iso('front-' + ms.iso_side(b))), ('front', ortho('front'))):
+                for lb in ms.labels(b, view):
+                    if lb.text.startswith(title + ' '):
+                        at = lb.at if view == 'iso' or lb.side == 'right' else None
+                        if at:                        # (on_edges moves a left label's point to a whole y)
+                            self.assertTrue(ms.seen(at, cam, cells), (path, view, lb.text, lb.at))
+        b = compile_file(cases[0][0])
+        corners = [lb for lb in ms.labels(b, 'front') if lb.text.startswith('addition corners')]
+        self.assertEqual([(lb.at[0], lb.side) for lb in corners], [(14.5, 'right')])   # the corner clear of the eaves
+        sheds = [lb.text for lb in ms.labels(compile_file(cases[1][0]), 'front') if lb.text.startswith('shed ')]
+        self.assertEqual(sheds, ['shed box: 5 wide, 3 deep, 3 tall'])   # its roof and walls behind the house
+
 
 class Errors(unittest.TestCase):
     def check(self, text, *expect):

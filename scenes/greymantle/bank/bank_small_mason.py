@@ -72,9 +72,9 @@ def compare(b):
         w.put(x, y, z, blk.name, **blk.props)
     for (x, y, z), blk in b.world.items():
         w.put(x + dx, y, z, blk.name, **blk.props)
-    x = b.box
-    labs = wrap([L('Python: bank_small_kit.py (portico, bands, quoins, vault, rooms)',
-                   (x.x0 + 0.5, b.tower.roof_y + 2, x.z0 + 5.5), side='left'),
+    x, bl = b.box, b.tower.boxes[2]                   # the back left tower: the Python one stands there too,
+    labs = wrap([L('Python: bank_small_kit.py (portico, bands, quoins, vault, rooms)',   # the leftmost in the view
+                   (bl.x0, bl.top - 1.5, (bl.z0 + bl.z1 + 1) / 2), side='left'),   # its left face, near the top
                  L('Mason: bank_small.mason', (x.x1 + dx + 0.5, b.tower.roof_y + 2, x.z0 + 5.5), side='right')])
     render(w, iso('front-left'), 'out/bank_small_mason_compare.png', style=Style(ao=0.3), labels=labs,
            title='Small bank: the Python small bank and the same massing in Mason', min_long_side=canvas(labs))

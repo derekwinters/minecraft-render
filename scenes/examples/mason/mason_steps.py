@@ -13,6 +13,7 @@ dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
 """
 import glob
+import math
 import os
 import re
 import sys
@@ -22,6 +23,7 @@ from blockrender.world import World
 from blockrender.mason.walls import band_floors, band_rows
 from blockrender.mason import CHUNK, compile_file
 from blockrender.mason.roof import deck_spire_square
+from blockrender.mason.others import footprint
 from blockrender.mason.site import Against, OnLot
 from blockrender.palette import STAIRS_FOR
 from blockrender.mason.theme import find_theme
@@ -128,7 +130,59 @@ def other_labels(b, view):
         if o.on_roof and view != 'top':
             x = o.box
             out.append(L(line(o, 'at', f'on the deck at y = {x.base}'), (x.x1 + 0.5, x.base + 0.5, x.z0), side='right'))
-    return out + [lb for o, lb in zip(placed(b), placed_labels(b)) if view == 'top' or view == 'iso' and not hidden(b, o)]
+    out += [lb for o, lb in zip(placed(b), placed_labels(b)) if view == 'top' or view == 'iso' and not hidden(b, o)]
+    if view == 'top':
+        return out
+    cam = iso('front-' + iso_side(b)) if view == 'iso' else ortho(view)
+    owner = {lb.text: o for lb in out for title, o in b.others.items() if lb.text.startswith(title + ' ')}
+    return [lb for lb in map(lambda lb: in_sight(b, lb, owner.get(lb.text), cam), out) if lb]
+
+
+def in_sight(b, lb, o, cam):
+    """A label for the building `o`, if its point can be seen in the view
+    `cam`; else the same at the matching point on its other side (a corner
+    hidden by the house: the other front corner, its label in the other
+    column), or None when that is hidden too (the view from behind and the
+    plan label it)."""
+    if o is None:
+        return lb
+    cells = occluders(b, o)
+    x, y, z = lb.at
+    for at in ((x, y, z), (o.box.x0 + o.box.x1 + 1 - x, y, z)):
+        if seen(at, cam, cells):
+            return lb if at == lb.at else L(lb.text, at, side={'left': 'right', 'right': 'left'}[lb.side])
+    return None
+
+
+def occluders(b, o):
+    """The blocks of every building on the site but `o`: the house's are
+    those over its footprint and a block round it (its eaves), from the
+    ground up; another's are its own. A block `o` shares (a shared wall) is
+    its own."""
+    mine, cells = o.world.blocks, set()
+    for p in [b] + list(b.others.values()):
+        if p is o:
+            continue
+        if p is b:
+            cols = {(x, z) for x0, x1, z0, z1 in footprint(b)
+                    for x in range(x0 - 1, x1 + 2) for z in range(z0 - 1, z1 + 2)}
+            cells |= {q for q in b.world.blocks if (q[0], q[2]) in cols and q[1] >= 0 and q not in mine}
+        else:
+            cells |= {q for q in p.world.blocks if q not in mine}
+    return cells
+
+
+def seen(at, cam, cells, reach=96, step=0.05):
+    """Whether a label's point `at` can be seen in the view `cam`: no block
+    of `cells` (another building) lies between it and the viewer. Walked
+    along the line toward the viewer, in world blocks, not pixels."""
+    dx, dy, dz = (-float(c) for c in cam.far)
+    x, y, z = at
+    for k in range(1, int(reach / step)):
+        t = k * step
+        if (math.floor(x + dx * t), math.floor(y + dy * t), math.floor(z + dz * t)) in cells:
+            return False
+    return True
 
 
 def behind(b, o):
@@ -273,12 +327,15 @@ def _labels(b, view):
         if view == 'iso' and lefts:                   # the left wall: clear of the eaves
             wx, wy, wz = lefts[-1]
             at, side = (wx, wy + 0.5, wz + 0.5), 'left'
-        else:                                         # the front wall's right window
+        else:                                         # the front wall's right window, the ground storey's first
             fronts = (x.z0, b.wing.box.z0) if b.wing else (x.z0,)   # the rightmost front window
-            wx, wy, wz = max(p for p in b.windows.cells if p[2] in fronts and p[1] == x.base + 1)
-            at, side = (wx + 0.5, wy + 0.5, wz), 'right'
+            front = [p for p in b.windows.cells if p[2] in fronts]
+            front = [p for p in front if p[1] == x.base + 1] or front
+            wx, wy, wz = max(front, key=lambda p: (-p[1], p)) if front else (None, None, None)
+            at, side = (wx + 0.5, wy + 0.5, wz) if front else None, 'right'
         each = 'on each storey' if x.storeys > 1 and not b.windows.upstairs else ''
-        out.append(L(line(b, 'windows', each), at, side=side))
+        if at:                                        # none in a wall seen here: the rear view or plan says them
+            out.append(L(line(b, 'windows', each), at, side=side))
         ups = [p for p in b.windows.cells if p[1] > x.base + 1 and p[2] == x.storey_box(1).z0]   # upper front
         if ups and b.windows.upstairs:
             ux, uy, uz = ups[len(ups) // 2]
