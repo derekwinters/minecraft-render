@@ -32,7 +32,7 @@ from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
 from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_out_doors, lay_out_upper_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
-from .patio import Patio, build_deck, build_patio_roof, build_railing
+from .patio import Patio, build_deck, build_patio_roof, build_railing, check_side_patio, side_gap
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
 from .roof import Roof, build_roof, check_deck_spire, check_spire, crenellate
@@ -160,15 +160,18 @@ def _house(src, facts, looks, name, site, title='', house=None):
 
     # ---- Lay out: room on the site for the patio, every step and the chimney.
     patio, door, ch = got.get('patio'), got.get('door'), got.get('chimney')
+    if patio:
+        check_side_patio(site, box, patio, got, fail)
+    fp = patio if patio and patio.side == 'front' else None   # a patio across the front
     places = door.places if door else []
     rise = plinth.height if plinth else sunk            # steps at a door: one per block raised or sunk
-    front = box.z0 - (patio.depth if patio else 0)      # where the front steps start
+    front = box.z0 - (fp.depth if fp else 0)            # where the front steps start
     check_wing_door(places, wing, fail)
     check_open(box, door, got, fail)
-    n_front = rise if plinth or 'front' in places or patio else 0
-    check_front_steps(front, n_front, patio, plinth, fail)
+    n_front = rise if plinth or 'front' in places or fp else 0
+    check_front_steps(front, n_front, fp, plinth, fail)
     spots = lay_out_doors(site, box, wing, door, places, rise, fail)   # {place: (its box, x, z, the way out)}
-    up_spots = lay_out_upper_doors(site, box, wing, door, got.get('balcony'), patio, fail) if door else {}
+    up_spots = lay_out_upper_doors(site, box, wing, door, got.get('balcony'), fp, fail) if door else {}
     if ch:
         place_chimney(site, box, wing, ch, places + (door.up if door else []), fail)
         cap = check_cap(src, line['chimney'], ch) if ch.capped else None
@@ -199,7 +202,7 @@ def _house(src, facts, looks, name, site, title='', house=None):
     if patio:
         build_deck(w, box, patio, plinth, sunk, front)
     steps = build_front_steps(w, box, spots, door, front, n_front, plinth)
-    gap = front_xs(box, spots, door)                    # the front steps' x: open in a railing
+    gap = front_xs(box, spots, door) if not patio or fp else side_gap(box, spots, door, patio)   # open in a railing
     if yard:
         build_path(w, yard)
         ground.update({(x, -1, z): w.get(x, -1, z) for x, z in yard.paths})

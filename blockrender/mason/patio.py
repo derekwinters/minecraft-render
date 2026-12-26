@@ -1,4 +1,4 @@
-"""The word `patio:` (or `deck:`): a deck across the front of the box.
+"""The word `patio:` (or `deck:`): a deck across the front (or a side) of the box.
 
 `patio: front, 3 deep, oak` lays a deck as wide as the box, level with its
 floor, 3 blocks out from the front wall (3 deep if left out; the block
@@ -8,22 +8,28 @@ lean-to roof over it, of the deck's wood or `roofed with dark oak`, its
 front edge on a fence post at each outer corner (`4 posts`: and one either
 side of the front steps). `railed` puts a fence round its edge, open at
 the front steps; the posts and the railing are one fence, of the deck's
-wood or `railed with oak`.
+wood or `railed with oak`. `patio: left` (or `right`) lays it along that
+side wall instead, the whole depth of the box, its roof falling away
+from the wall and its posts at its outer corners.
 """
 import re
 from dataclasses import dataclass, field
 
 from ..palette import STAIRS_FOR
-from .geometry import _fence, _lean_to, _posts
-from .reading import _block, _err, _flag, _no_stray_not, _front, _number, _phrases
+from .geometry import _fence, _lean_to, _pair, _posts
+from .reading import OUT, _block, _err, _flag, _no_stray_not, _number, _parts, _phrases, _place
 from .roof import roof_block
 
 PATIO_DEPTH = 3               # a patio's depth (and a balcony's on posts) when the file gives none
 
 
+SIDES = ('front', 'left', 'right')   # where a patio can go
+
+
 @dataclass
 class Patio:
-    """A deck across the whole front of the box, level with its floor."""
+    """A deck across the whole front of the box (or along a side wall),
+    level with its floor."""
     depth: int            # blocks out from the front wall
     block: str | None     # None until the theme gives it
     roofed: bool = False  # a lean-to roof over it, on posts
@@ -35,6 +41,7 @@ class Patio:
     roof_y: tuple = ()    # (low, high): y of its roof's front and back rows, set when built
     posts: list = field(default_factory=list)   # (x, z) of each post, set when built
     rails: list = field(default_factory=list)   # (x, y, z) of each block of railing, set when built
+    side: str = 'front'   # the wall it is against: 'front', 'left' or 'right'
 
     fence = property(lambda self: self.fence_block or _fence(self.block))
 
@@ -61,7 +68,13 @@ def read_patio(src, n, value):
     roofed, value = _flag(src, n, ', '.join(parts), ('roofed', 'covered', 'with a roof'))
     railed, value = _flag(src, n, value, ('railed', 'fenced', 'with a railing', 'with railings'))
     _no_stray_not(src, n, value, ['roofed', 'railed'])
-    depth, block = _front(src, n, value, example, _number(r'(\d+)(\s+blocks?)?(\s+deep)?'))
+    parts = [_place(p, OUT) for p in _phrases(value)]
+    sides = [p for p in parts if p in OUT]
+    if 'back' in sides or len(sides) > 1:
+        _err(src, n, "a patio goes at the front or at one side so far: write 'patio: front', "
+                     "'patio: left' or 'patio: right'")
+    depth, block = _parts(src, n, ', '.join(p for p in parts if p not in OUT),
+                          _number(r'(\d+)(\s+blocks?)?(\s+(?:deep|wide|out))?'), example)
     if said.get('posts', 2) not in (2, 4):
         _err(src, n, "a patio's roof stands on 2 posts (its outer corners) or 4 (and either side of the "
                      f"front steps): write it like '{example}'")
@@ -70,7 +83,45 @@ def read_patio(src, n, value):
     fence = said.get('fence') and _block(src, n, said['fence'])
     return Patio(depth or PATIO_DEPTH, _block(src, n, block), bool(roofed),
                  said.get('roof') and roof_block(src, n, said['roof']) or '', bool(railed),
-                 fence and (fence if fence.endswith('_fence') else _fence(fence)) or '', said.get('posts', 2))
+                 fence and (fence if fence.endswith('_fence') else _fence(fence)) or '', said.get('posts', 2),
+                 side=sides[0] if sides else 'front')
+
+
+# ------------------------------------------------------------------ laying out
+def check_side_patio(site, box, patio, got, fail):
+    """A patio at a side: on a box on the ground, with room on the site
+    beside it, and nothing else against that wall so far."""
+    if patio.side == 'front':
+        return
+    out = box.x0 - patio.depth if patio.side == 'left' else box.x1 + patio.depth
+    if not 0 <= out < site.width:
+        fail('patio', f"there is no room on the site for the patio on the {patio.side}: move the box with at:")
+    for word, what in (('raised', 'a raised box'), ('sunk', 'a sunk box'), ('balcony', 'a balcony'),
+                       ('jetty', 'a jetty')):
+        if word in got:
+            fail('patio', f"a patio at a side can't go with {what} so far: put it at the front")
+    wing, tower, ch = got.get('wing'), got.get('tower'), got.get('chimney')
+    if wing and (wing.right == (patio.side == 'right')):
+        fail('patio', f"the wing is on the {patio.side}: put the patio on the other side")
+    if tower and tower.outside and patio.side in tower.place:
+        fail('patio', f"the tower stands on the {patio.side}: put the patio on the other side")
+    if ch and not ch.inside and patio.side in ch.place:
+        fail('patio', f"the chimney is on the {patio.side}: put the patio on the other side")
+
+
+def side_gap(box, spots, door, patio):
+    """Where a side patio's railing is open: in line with the door in that
+    wall, or at the middle of its outer edge -> [z]."""
+    if patio.side in spots:
+        return [z for _, z in _pair(patio.side, *spots[patio.side][1:3], door.wide)]
+    return [(box.z0 + box.z1) // 2]
+
+
+def side_cells(box, patio):
+    """A side patio's columns, from its outer edge to the wall -> [[(x, z)]]."""
+    step = -1 if patio.side == 'left' else 1
+    wall = box.x0 if patio.side == 'left' else box.x1
+    return [[(wall + step * k, z) for z in range(box.z0, box.z1 + 1)] for k in range(patio.depth, 0, -1)]
 
 
 # ------------------------------------------------------------------ building
@@ -78,6 +129,10 @@ def build_deck(w, box, patio, plinth, sunk, front):
     """The deck, from the front wall out to `front`, level with the floor:
     dug out on a sunk box, solid underneath on a raised one."""
     patio.z0, y = front, box.base - 1
+    if patio.side != 'front':                       # along a side wall, on the ground
+        for x, z in (c for col in side_cells(box, patio) for c in col):
+            w.put(x, y, z, patio.block)
+        return
     if sunk:                                        # dug out
         w.clear(box.x0, box.base, front, box.x1, -1, box.z0 - 1)
     if plinth and plinth.height > 1:                # solid under the deck
@@ -87,8 +142,17 @@ def build_deck(w, box, patio, plinth, sunk, front):
 
 def build_railing(w, box, patio, gap):
     """A fence along the deck's front edge and down both sides to the wall,
-    one block up from the deck, open at the front steps (`gap`: their x)."""
+    one block up from the deck, open at the front steps (`gap`: their x).
+    At a side: along its outer edge and both ends to the wall, open at
+    the middle of its outer edge (`gap`: that z)."""
     z0, y = patio.z0, box.base
+    if patio.side != 'front':
+        cols = side_cells(box, patio)
+        cells = [c for c in cols[0] if c[1] not in gap] + [c for col in cols[1:] for c in (col[0], col[-1])]
+        for x, z in cells:
+            w.put(x, y, z, patio.fence)
+            patio.rails.append((x, y, z))
+        return
     cells = [(x, z0) for x in range(box.x0, box.x1 + 1) if x not in gap] + \
         [(x, z) for x in (box.x0, box.x1) for z in range(z0 + 1, box.z0)]
     for x, z in cells:
@@ -109,9 +173,21 @@ def build_patio_roof(src, n, w, box, patio, gap):
     if low - box.base < 2:
         _err(src, n, f'the roof over the patio would be {low - box.base} block(s) above the deck at '
                      f'its edge; it needs 2: make the patio less deep')
-    rows = [[(x, patio.z0 + k) for x in range(box.x0, box.x1 + 1)] for k in range(patio.depth)]
-    _lean_to(w, rows, high, patio.roof_block or STAIRS_FOR.get(patio.block, 'oak_stairs'), '+z')
+    stairs = patio.roof_block or STAIRS_FOR.get(patio.block, 'oak_stairs')
     patio.roof_y = (low, high)
+    if patio.side != 'front':                           # falling away from a side wall
+        cols = side_cells(box, patio)
+        _lean_to(w, cols, high, stairs, '+x' if patio.side == 'left' else '-x')
+        out = cols[0][0][0]
+        corners = [(out, box.z0), (out, box.z1)]
+        if patio.post_count == 4:                       # either side of the gap in the outer edge
+            corners[1:1] = [(out, min(gap) - 1), (out, max(gap) + 1)]
+        for x, z in corners:
+            w.fill(x, box.base, z, x, low - 1, z, patio.fence)
+        patio.posts = corners
+        return
+    rows = [[(x, patio.z0 + k) for x in range(box.x0, box.x1 + 1)] for k in range(patio.depth)]
+    _lean_to(w, rows, high, stairs, '+z')
     patio.posts = _posts(w, box, patio.z0, box.base, low - 1, patio.fence)
     if patio.post_count == 4:                           # either side of the front steps
         for x in (min(gap) - 1, max(gap) + 1):

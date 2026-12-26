@@ -189,6 +189,9 @@ def _labels(b, view):
             out.append(L(name, (sx + 0.5, 0.2 if view == 'front' else sy + 0.5,
                                 sz + 0.5 if top else sz), side='right'))
     p = b.patio
+    if p and p.side != 'front':                       # along a side wall
+        out += side_patio_labels(b, view, top)
+        p = None
     if p and not (top and (b.balcony or p.roofed)):   # covered from above
         out.append(L(line(b, 'patio', 'at floor level'),
                      (x.x0 + 1.5, x.base - (0.5 if view == 'front' else 0), p.z0 + 1.5 if top else p.z0)
@@ -550,6 +553,41 @@ def section_labels(b):
     return on_edges(out)
 
 
+def side_patio_labels(b, view, top):
+    """Labels for a patio along a side wall: its line at the deck's outer
+    edge, its roof and a post."""
+    x, p = b.box, b.patio
+    (ox, oz), (wx, _) = p.posts[0], (x.x0 if p.side == 'left' else x.x1, 0)
+    mz = (x.z0 + x.z1 + 1) / 2
+    side = 'left' if p.side == 'left' else 'right'
+    if not p.roofed:
+        return [L(line(b, 'patio', 'at floor level'), ((ox + wx + 1) / 2, x.base, mz), side=side)]
+    low, high = p.roof_y
+    out = [L(line(b, 'patio', f'its roof at y = {low} to {high}, falling away from the wall'),
+             ((ox + wx + 1) / 2, high + 0.5, mz if top else x.z0), side=side)]
+    if not top:
+        px, pz = p.posts[0]
+        out.append(L(f'Post: {nice(p.fence)}, {low - x.base} high, at its outer corner',
+                     (px + 0.5, x.base + (low - x.base) / 2, pz), side=side))
+    return out
+
+
+def side_patio_section_labels(b, zcut):
+    """The cut across a side patio, seen from the front: the deck, its roof's
+    rows falling away from the wall, a post."""
+    x, p = b.box, b.patio
+    low, high = p.roof_y
+    cols = [c for c in (p.posts[0][0],)]
+    wx = x.x0 if p.side == 'left' else x.x1
+    side = 'left' if p.side == 'left' else 'right'
+    step = 1 if p.side == 'left' else -1
+    out = [L(line(b, 'patio', f'deck at y = {x.base - 1}, {p.depth} out'), (cols[0] + 0.5 + step, x.base - 0.5, zcut),
+             side=side),
+           L(f'Patio roof: {nice(p.roof_block or STAIRS_FOR.get(p.block, "oak_stairs"))} and slabs, from y = {high} '
+             f'at the wall to y = {low}', (wx - step + 0.5, high + 0.5, zcut), side=side)]
+    return on_edges(out)
+
+
 def side_labels(b):
     """Labels for the cut through the door, seen from the left: the patio's profile."""
     x, p, d = b.box, b.patio, b.door
@@ -827,7 +865,12 @@ def render_step(path):
         render(w, ortho('front'), f'out/mason_{step}_arch.png', ruler=True, grid=True,
                clip={'z': (x.z0, x.z0), 'y': (x.base, x.top + 1), 'x': (x.x0, x.x1)},
                title=f'{title}: the front wall on its own', labels=arch, min_long_side=canvas(arch))
-    if b.patio or b.balcony or b.box.jetty:           # cut through the door, from the left
+    if b.patio and b.patio.side != 'front':           # cut across the side patio, from the front
+        zcut = (b.box.z0 + b.box.z1) // 2
+        render(w, ortho('front'), f'out/mason_{step}_side.png', ruler=True, grid=True, clip={'z': (zcut, None)},
+               title=f'{title}: cut across the patio, seen from the front',
+               labels=only_new(b, side_patio_section_labels(b, zcut), new, own=True))
+    elif b.patio or b.balcony or b.box.jetty:         # cut through the door, from the left
         render(w, ortho('left'), f'out/mason_{step}_side.png', ruler=True, grid=True,
                clip={'x': ((b.box.x0 + b.box.x1) // 2, None)},
                title=f'{title}: cut through the door, seen from the left', labels=only_new(b, side_labels(b), new, own=True))
