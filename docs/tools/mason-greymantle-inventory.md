@@ -25,7 +25,7 @@ numbers are the open GitHub issues for a gap.
 | Logging hut | 9 x 9 stone hut, gable, basement, covered log yard at the side | nearly | patio at a side, whole-plot cellar #170 |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | yes (done: `butcher/butcher.mason`, the smokehouse a second building) | the 3-wide open shop window and stall, the pentice, a door each moved on its own, the walled back yard, the 3 x 3 stack over both roofs |
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | nearly | a taller cross wing, buttresses |
-| Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (basic form: `watch-tower/watch_tower.mason`, with its walled yard and its shed open on posts) | top storey stepping out all round, the lookout's roof on posts over the deck |
+| Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (`watch-tower/watch_tower.mason`: its walled yard, its shed open on posts and the lookout's roof on posts on the deck) | the lookout corbelled out all round, the battered foot |
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, flush verges and back eave, the 2-wide gate |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets at several corners #185 |
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | towers at several corners, portico #155 |
@@ -106,4 +106,9 @@ the right (step 64), and its paddock's fence on the front and left sides,
 ending where it meets the range (step 65). The **apiary** is written
 too: its fence runs to the lean-to (`fence to the lean-to`, step 66),
 whose roof rises to its open front (`high at the front`, step 66b).
+
+A building on the roof (`lookout at: on the roof`, step 67) with its roof
+on its posts alone (`walls: open, no beam`, step 67b) gave the **watch
+tower** its lookout roof; it lacks only the corbelling and its battered
+foot.
 

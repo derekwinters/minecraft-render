@@ -71,5 +71,21 @@ class MasonWatchTower(unittest.TestCase):
         self.assertIsNone(w.get(x0 + 1, h - 1, z1))
 
 
+    def test_the_lookout_roof_on_posts(self):
+        o, w = self.b.others['lookout'], self.b.world
+        x = o.box
+        self.assertTrue(o.on_roof)
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1), (K.TX0, K.TX1, K.TZ0, K.TZ1))   # ROOF_W, on the shaft
+        py = K.build(context=False)[0]
+        for px in (x.x0, x.x1):
+            for pz in (x.z0, x.z1):
+                self.assertEqual([w.get(px, y, pz).name for y in range(K.DECK_Y, K.ROOF_Y)],
+                                 [py.get(px, y, pz).name for y in range(K.DECK_Y, K.ROOF_Y)])   # the posts, y 21..25
+        self.assertIsNone(w.get(K.MID, K.ROOF_Y - 1, x.z0))                   # no beam under the eaves
+        for r in range(K.ROOF_RINGS):                                          # the pyramid, a ring a row
+            self.assertEqual(w.get(x.x0 + r, K.ROOF_Y + r, K.MID).name.removesuffix('_slab').removesuffix('_stairs'),
+                             'deepslate_tile')
+
+
 if __name__ == '__main__':
     unittest.main()

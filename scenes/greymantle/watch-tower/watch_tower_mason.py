@@ -56,6 +56,13 @@ def labels(b, view):
             L(said(o, 'box'), (s.x0 + 2, s.top + 0.5, s.z0), side='left'),
             L(said(o, 'roof') + f'  (y = {s.top + 1} to {o.roof.ridge_y})', (s.x0 + 2.5, s.top + 1.5, s.z0 + 1),
               side='left')]
+    k = b.others['lookout']                           # the lookout on the deck: its posts, then its roof
+    t = k.box
+    out = [L(said(k, 'roof') + f'  (y = {t.top + 1} to {k.roof.ridge_y})', (t.x0 + 3.5, t.top + 2.5, t.z0 + 1.5),
+             side='right'),
+           L(said(k, 'box'), (t.x1 + 0.5, t.top - 0.5, t.z0), side='right'),
+           L(said(k, 'at') + f'  (on the deck at y = {t.base})', (t.x1 + 0.5, t.base + 1.5, t.z0), side='right'),
+           L(said(k, 'walls') + '  (four posts)', (t.x0 + 0.5, t.top - 1.5, t.z0), side='left')] + out
     if not iso_view:                                  # left leaders cross the y ruler: between its numbers
         out = [L(lb.text, (lb.at[0], round(lb.at[1]), lb.at[2]), side=lb.side) if lb.side == 'left' else lb
                for lb in out]
@@ -70,9 +77,9 @@ def compare(b):
         if y >= -1:                                   # the plots side by side, above ground
             w.put(x + dx, y, z, blk.name, **blk.props)
     x = b.box
-    labs = [L('Python: watch_tower.py (lookout, roof on posts, well)',
+    labs = [L('Python: watch_tower.py (corbelled lookout, bell, well)',
               (x.x0 + 0.5, 24, x.z0), side='left'),
-            L('Mason: watch_tower.mason', (x.x1 + dx + 0.5, b.roof.ridge_y, x.z0), side='right')]
+            L('Mason: watch_tower.mason', (x.x1 + dx + 0.5, b.roof.ridge_y + 3, x.z0), side='right')]
     render(w, iso('front-left'), 'out/watch_tower_mason_compare.png', style=Style(ao=0.3), labels=labs,
            title='Watch tower: the Python watch tower and the same form in Mason', min_long_side=canvas(labs))
 

@@ -1,10 +1,11 @@
 # The watch tower in Mason: the form of the Python watch tower
 # (watch_tower.py; its sizes are the constants at its top) without its
-# corbelled lookout, the roof on posts, the battered foot or the yard's
-# well and merlons. A 7 x 7 stone tower of three storeys in the
-# greymantle theme's weathered stone bricks on a cobblestone foot, arrow
-# slits, a crenellated deck on top, in a walled yard with a gate and a
-# path to the door, and the supply shed open on posts in its back corner. Sources: each number is the Python's (the names are
+# corbelling, the battered foot or the yard's well and merlons. A 7 x 7
+# stone tower of three storeys in the greymantle theme's weathered stone
+# bricks on a cobblestone foot, arrow slits, a crenellated deck on top
+# with the lookout's pyramid roof on four posts over it, in a walled yard
+# with a gate and a path to the door, and the supply shed open on posts
+# in its back corner. Sources: each number is the Python's (the names are
 # its constants); its plot frame, y 0 the ground walking level.
 theme: greymantle
 site: 1x1 chunks                     # PLOT 16: one plot
@@ -21,3 +22,7 @@ shed box: 4 wide, 3 deep, 3 tall     # SHED x 1..4, z 12..14; SHED_FRONT_H 3: po
 shed at: 1 from left, 12 from front  # SHED: against the yard wall's left and back
 shed walls: open                     # four dark oak posts (the theme's corners, the Python's beam role), nothing between
 shed roof: shed, spruce, flush       # timber_stairs, falling to the front a row a block (the theme's steep): y 3 at z 12 to y 5 at z 14; flush: clear of the yard wall
+lookout box: 7 wide, 7 deep, 5 tall  # ROOF_W 7: the roof covers the walk (the shaft's 7 x 7); ROOF_CLEAR 5: posts y 21..25 on the deck
+lookout at: on the roof              # on the deck at DECK_Y 21, the posts at the shaft's corners
+lookout walls: open, no beam         # four posts (the theme's dark oak corners, the beam role) and nothing between: the roof on them
+lookout roof: hip, flush, not steep  # the pyramid of deepslate tiles: rings 7, 5, 3, 1 wide, a row each, from ROOF_Y 26 to 29

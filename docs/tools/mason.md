@@ -1307,6 +1307,10 @@ shed box: 4 wide, 3 deep, 3 tall
 shed at: 1 from left, 12 from front
 shed walls: open
 shed roof: shed, spruce, flush
+lookout box: 7 wide, 7 deep, 5 tall
+lookout at: on the roof
+lookout walls: open, no beam
+lookout roof: hip, flush, not steep
 ```
 
 (the file adds a note on each line naming the Python constant it
@@ -1328,14 +1332,18 @@ path from the gate to the door; the supply shed at x 1..4, z 12..14
 (`SHED`): dark oak posts at its corners, the front ones 3 tall
 (`SHED_FRONT_H`), the back ones up to the roof, and its spruce lean-to
 falling a row a block from y 5 at the back to y 3 at the front, as the
-Python's, on the yard's ground.
+Python's, on the yard's ground; the lookout's roof on four dark oak
+posts at the shaft's corners, from the deck (y 21) up 5 rows
+(`ROOF_CLEAR`), and its deepslate tile pyramid, rings 7, 5, 3 and 1 wide
+a row each from y 26 (`ROOF_Y`) to 29.
 
 What differs, or the Python watch tower has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
 | The lookout platform corbelled out a block all round (9 x 9) on a deepslate brick course | `roof: flat, ..., corbelled out 1` |
-| The roof on four posts over the walk, a pyramid of deepslate tiles with a finial | `roof: ..., spire on posts 5 tall` (with step 61's deck spire) |
+| The pyramid's top a full block with a spruce fence finial; Mason's is a slab | `lookout roof: ..., with a finial` |
+| The roof's posts stand on the deck inside the corbelled parapet; Mason's parapet is on the shaft's walls, so the posts take its corner merlons | with the corbelling, `roof: flat, ..., corbelled out 1` |
 | The battered foot: a cobblestone row and stairs stepping out, 3 cobblestone rows up the shaft | `walls: ..., battered foot 3 tall` |
 | The floors 2 thick (5 clear rows); Mason's 1 row, 6 clear | `floor: ..., 2 thick` |
 | The yard wall's merlons and diorite coping, the gate's posts, lintel and lanterns | `yard: ..., walled, crenellated` |
@@ -4474,4 +4482,23 @@ under it, and a lookout 6 tall puts its roof a row too high.
 | `roof: hip, on the posts` | no | The roof line would say what the walls have. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 24: the watch tower's lookout roof
+
+Steps 67 and 67b gave the watch tower its lookout roof: four lines named
+`lookout`, a building 7 x 7 and 5 tall on the tower's deck, open on the
+theme's dark oak posts with no beam, under a low hip, the pyramid.
+
+| Choice | Why |
+|---|---|
+| `lookout box: 7 wide, 7 deep, 5 tall` | `ROOF_W` 7 (the walk inside the parapet, the shaft's 7 x 7), `ROOF_CLEAR` 5 (the owner's): the posts y 21..25. |
+| `lookout at: on the roof` | The posts stand on the deck at the shaft's corners, the lookout in the deck's middle. |
+| `lookout walls: open, no beam` | Four posts and nothing between, the roof on them, as the Python's; the posts are the theme's corners, dark oak (the Python's `beam` role). |
+| `lookout roof: hip, flush, not steep` | A pyramid of the theme's deepslate tiles, a row a ring, from `ROOF_Y` 26 to 29, its eaves in line with the posts. |
+
+`tests/test_mason_watch_tower.py` checks the posts block for block and
+the pyramid's rings against `watch_tower.py`. Blocks that changed on
+purpose: `watch_tower.mason` only (the lookout added; the corner merlons
+at y 21 are its posts). Every other file still compiles to exactly the
+same blocks.
 
