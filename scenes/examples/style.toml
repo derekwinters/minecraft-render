@@ -3185,3 +3185,46 @@ outputs = [
   { glob = "out/mason_step132_bands_at_every_set_back_arch.png", caption = "The arched door, close up, from the front" },
   { glob = "out/mason_step132_bands_at_every_set_back_walls.png", caption = "Plan of the ground storey's walls" },
 ]
+
+[[render]]
+id = "mason-step133-frontispiece"
+title = "Mason step 133: a frontispiece"
+scene = "mason/step133_frontispiece.mason.yaml"
+outputs = [
+  { glob = "out/mason_step133_frontispiece_iso.png", caption = "Isometric view: a block 11 wide flush in the front's recess, a crenellated parapet between two towers, and a passage through it in place of the door" },
+  { glob = "out/mason_step133_frontispiece_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step133_frontispiece_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step133_frontispiece_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step133_frontispiece_arch.png", caption = "The front wall on its own" },
+  { glob = "out/mason_step133_frontispiece_frontispiece.png", caption = "The frontispiece on its own, from the front: its band, merlons and coping, towers, slits and passage" },
+  { glob = "out/mason_step133_frontispiece_passage.png", caption = "Cut through the passage, seen from the left" },
+  { glob = "out/mason_step133_frontispiece_walls.png", caption = "Plan of the ground storey's walls" },
+]
+
+[[render]]
+id = "mason-step133b-arch-ring-and-doors"
+title = "Mason step 133b: an arch ring, a lowered portcullis and doors"
+scene = "mason/step133b_arch_ring_and_doors.mason"
+outputs = [
+  { glob = "out/mason_step133b_arch_ring_and_doors_iso.png", caption = "Isometric view: the passage ringed in polished diorite, its portcullis lowered and doors behind it" },
+  { glob = "out/mason_step133b_arch_ring_and_doors_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step133b_arch_ring_and_doors_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step133b_arch_ring_and_doors_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step133b_arch_ring_and_doors_arch.png", caption = "The front wall on its own" },
+  { glob = "out/mason_step133b_arch_ring_and_doors_frontispiece.png", caption = "The frontispiece on its own, from the front: the ring, keystone, springers and teeth" },
+  { glob = "out/mason_step133b_arch_ring_and_doors_passage.png", caption = "Cut through the passage, seen from the left: the portcullis a block in, the doors 3 in" },
+  { glob = "out/mason_step133b_arch_ring_and_doors_walls.png", caption = "Plan of the ground storey's walls" },
+]
+
+[[render]]
+id = "mason-step134-slits-beside-the-windows"
+title = "Mason step 134: slits beside the windows"
+scene = "mason/step134_slits_beside_the_windows.mason.yaml"
+outputs = [
+  { glob = "out/mason_step134_slits_beside_the_windows_iso.png", caption = "Isometric view: open slits a block wide and 3 tall either side of each pair of glass windows, on every wall" },
+  { glob = "out/mason_step134_slits_beside_the_windows_front.png", caption = "Front elevation with rulers: the slits at 4, 9, 11 and 16 from the left corner, rows 3 and 15" },
+  { glob = "out/mason_step134_slits_beside_the_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step134_slits_beside_the_windows_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step134_slits_beside_the_windows_arch.png", caption = "The front wall on its own" },
+  { glob = "out/mason_step134_slits_beside_the_windows_walls.png", caption = "Plan of the ground storey's walls" },
+]

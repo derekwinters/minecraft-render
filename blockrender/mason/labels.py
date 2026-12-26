@@ -201,7 +201,7 @@ def labels(b, view):
            grounds_labels(b, view) if 'box' not in b.said else
            _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view) + outside_stairs_labels(b, view)
            + path_labels(b, view) + cut_labels(b, view) + yard_thing_labels(b, view)
-           + placed_window_labels(b, view)) \
+           + placed_window_labels(b, view) + frontispiece_labels(b, view)) \
         + passage_labels(b, view) + other_labels(b, view) + ground_labels(b, view) + dock_labels(b, view)
     if 'box' in b.said and view != 'front':          # trees round a house (a yard alone labels its own)
         out += [lb for lb in yard_thing_labels(b, view) if lb.text.startswith('trees')]
@@ -221,7 +221,7 @@ def placed_window_labels(b, view):
     with its block and x, each at a row with its row and y, the towers'
     slits, and windows a row or more up from the floor."""
     win, x = b.windows, b.box
-    if not win or view == 'top' or not (win.at or win.rows or win.up > 1):
+    if not win or view == 'top' or not (win.at or win.rows or win.up > 1 or win.wall_slits):
         return []
     out, fronts = [], sorted(c for c in win.cells if on_front(x, c))
     if 'front' in win.at and 'front' not in win.rows:
@@ -244,6 +244,13 @@ def placed_window_labels(b, view):
         for r in win.rows['towers']:
             out.append(L(f"{'Slit' if win.slits else 'Window'} at row {r} (y = {x.base + r})",
                          (tb.x0 + tb.width / 2, x.base + r + 0.5, tb.z0), side='left'))
+    for sl in [sl for sl in win.wall_slits if sl.wall == 'front']:   # a wall's slits of their own (step 134)
+        for r in sl.rows:
+            cx, cy, cz = min(c for c in sl.cells if c[1] == x.base + r)
+            tall = sl.tall or win.of(0, 'tall')
+            out.append(L(f"{'Open slits' if sl.open else 'Slits'} {tall} tall at {', '.join(map(str, sl.at))} "
+                         f"from the left corner, row {r} (y = {cy} to {cy + tall - 1})",
+                         (cx + 0.5, cy + tall / 2, cz), side='left'))
     if win.up > 1 and fronts:
         cx, cy, cz = fronts[0]
         out.append(L(f'{win.up} up: from y = {cy}, the floor at y = {x.base}', (cx + 0.5, cy + 0.5, cz), side='left'))
@@ -669,6 +676,46 @@ def passage_labels(b, view):
     fact = f'x = {along[0]} to {along[-1]}, y = {b.box.base} to {y - 1}'
     at = (along[0] + p.wide / 2, y - 0.5, near) if view != 'top' else (along[0] + p.wide / 2, y + 1, near + 0.5)
     return [L(line(b, 'passage', fact), at, side='right')]
+
+
+def frontispiece_labels(b, view):
+    """A frontispiece (step 133 on): its line at its top's middle, its left
+    tower and slit, and its passage, each with where Mason put it."""
+    f = b.frontispiece
+    if not f or not f.cells:
+        return []
+    (x0, x1), (zf, zb), base = f.cells['x'], f.cells['z'], b.box.base
+    near = zf if view != 'top' else zf + 0.5
+    top = base + f.tall + (1 if f.parapet else 0)
+    out = [L(line(b, 'frontispiece', f'x = {x0} to {x1}, y = {base} to {base + f.tall - 1}, z = {zf}'
+                  + (f' to {zb}' if zb > zf else '')),
+             ((x0 + x1 + 1) / 2, top + 0.5 if view != 'top' else top + 1, near), side='right')]
+    if f.cells['towers'] and view != 'top':
+        a, b2 = f.cells['towers'][0]
+        out.append(L(f'Frontispiece tower: x = {a} to {b2}, its top row y = {base + f.tower_tall - 1}',
+                     (a + 0.5, base + f.tower_tall - 0.5, near), side='left'))
+        for r in f.slits:
+            out.append(L(f'Frontispiece slit at row {r} (y = {base + r} to {base + r + f.slit_tall - 1})',
+                         (a + f.tower_wide / 2, base + r + f.slit_tall / 2, near), side='left'))
+    if f.passage and view != 'top':
+        pw, pt = f.passage
+        xs = sorted({x for x, _ in f.cells['passage']})
+        what = (', a portcullis ' + f.portcullis + ' at z = ' + str(zf + 1) if f.portcullis else '') + \
+            (f', doors at z = {zf + f.doors_in}' if f.doors_in else '')
+        out.append(L(f'Frontispiece passage: x = {xs[0]} to {xs[-1]}, y = {base} to {base + pt - 1}{what}',
+                     (xs[0] + pw / 2, base + pt / 2, near), side='right'))
+        if f.ring:                                    # the ring over the passage, its keystone at the crown
+            out.append(L(f'Frontispiece arch ring: {nice(f.ring)} round the passage, '
+                         f'{nice(f.keystones or f.ring)} keystones'
+                         + (f', {nice(f.springers)} springers' if f.springers else ''),
+                         (xs[0] + pw / 2, base + pt + 0.5, near), side='right'))
+    if f.parapet and view != 'top':                   # the parapet between the towers, left of the middle
+        lx = x0 + f.tower_wide + 1.5 if f.tower_wide else x0 + 1.5
+        out.append(L(f'Frontispiece parapet: y = {base + f.tall}'
+                     + (', crenellated' if f.crenellated else '')
+                     + (f', {nice(f.coping) if f.coping != "yes" else "the walls\'"} coping' if f.coping else ''),
+                     (lx, base + f.tall + 0.5, near), side='left'))
+    return out
 
 
 def tower_lines(b):
@@ -1488,7 +1535,7 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Front window at', 'windows'), ('Set-back bands:', 'walls'), ('Panels: recessed', 'walls'), ('Belfry openings:', 'roof'), ('Drum rings:', 'roof'), ('Between the columns', 'windows'), ('Slit at row', 'windows'),
+COMPUTED = (('Front window at', 'windows'), ('Set-back bands:', 'walls'), ('Panels: recessed', 'walls'), ('Belfry openings:', 'roof'), ('Drum rings:', 'roof'), ('Between the columns', 'windows'), ('Slit at row', 'windows'), ('Open slits ', 'windows'), ('Slits ', 'windows'), ('Frontispiece arch ring:', 'frontispiece'), ('Frontispiece parapet:', 'frontispiece'),
             ('Window at row', 'windows'), ('2 up:', 'windows'), ('3 up:', 'windows'), ('Lantern post every', 'walk'), ('Block post every', 'walk'), ('Finger pier', 'dock'), ('Slip: ', 'dock'), ('Piles: ', 'dock'), ('Rail on the water', 'dock'),
             ('Falling 1 a block', 'paths'), ('A level leg', 'paths'), ('The face: ', 'paths'), ('In a tunnel', 'paths'),
             ('Path between the plots', 'plots'), ('Path ', 'paths'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
@@ -1505,7 +1552,8 @@ COMPUTED = (('Front window at', 'windows'), ('Set-back bands:', 'walls'), ('Pane
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),
             ('Arch over the doors', 'door'), ('Arch:', 'windows'), ('Ledge under it', 'door'),
             ('Doorway into the tower', 'tower'), ('Lane:', 'yard'), ('Fence:', 'yard'), ('Wall:', 'yard'),
-            ('Gate:', 'yard'), ('Corbels:', 'roof'), ("Yard's edge", 'yard'), ('Drum:', 'roof'))
+            ('Gate:', 'yard'), ('Corbels:', 'roof'), ("Yard's edge", 'yard'), ('Drum:', 'roof'),
+            ('Frontispiece', 'frontispiece'))
 
 
 def label_word(b, lb):

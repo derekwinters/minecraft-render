@@ -17,6 +17,7 @@ from .doors import read_door
 from .ground import read_ground
 from .dormers import read_dormers
 from .jetty import read_jetty
+from .frontispiece import read_frontispiece
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
@@ -59,6 +60,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'wing': read_wing,
     'door': read_door,
     'passage': read_passage,
+    'frontispiece': read_frontispiece,
     'jetty': read_jetty,
     'patio': read_patio,
     'balcony': read_balcony,
@@ -87,7 +89,8 @@ SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories':
            'joined to': 'open to', 'opening into': 'open to', 'open into': 'open to', 'opens into': 'open to',
            'opens to': 'open to', 'run of wall': 'wall run', 'wall walk': 'walk', 'walkway': 'walk',
            'allure': 'walk', 'lanterns': 'lantern posts', 'lamp posts': 'lantern posts', 'basin': 'fountain',
-           'yard stores': 'stores', 'terrain': 'ground', 'land': 'ground', 'quay': 'dock', 'wharf': 'dock', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage'}
+           'yard stores': 'stores', 'terrain': 'ground', 'land': 'ground', 'quay': 'dock', 'wharf': 'dock', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage',
+           'gate front': 'frontispiece', 'forebuilding': 'frontispiece', 'frontis': 'frontispiece'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "

@@ -159,6 +159,15 @@ class YamlMistakes(unittest.TestCase):
         self.assertEqual(said(changed('yard: grass', 'trees: oak, 6 from left, 17 from front, seed 3\n'
                                                      'swap: oak with spruce\nyard: grass')), [])
 
+    def test_frontispiece_and_wall_slits(self):
+        self.one(changed(SHED_WALLS, '    frontspiece: 5 wide, 4 tall\n' + SHED_WALLS), "Did you mean 'frontispiece'?")
+        room = 'windows: {per wall: 1, block: glass panes}\n    roof: shed'
+        slits = ('windows:\n      per wall: 1\n      block: glass panes\n      slits:\n        all round: [1]\n'
+                 '        rows: [1]\n        tall: 1\n        open: yes\n    roof: shed')
+        self.assertEqual(said(changed(room, slits)), [])
+        self.one(changed(room, slits.replace('      slits:', '      slitz:')), "Did you mean 'slits'?")
+        self.one(changed(room, slits.replace('        rows:', '        rwos:')), 'in the room', "Did you mean 'rows'?")
+
     def test_several_mistakes_at_once(self):
         text = (changed('yard: grass', 'yrad: grass').replace(SHED_WALLS, '    windwos: 2\n    walls: chese')
                 .replace('roof: {style: gable, block: spruce, ridge', 'roof: {style: pointy, block: spruce, ridge'))

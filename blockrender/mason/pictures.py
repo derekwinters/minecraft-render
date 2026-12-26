@@ -238,9 +238,10 @@ def close_ups(b, s, title, only):
     if c and c.inside:                                # cut through the stack, seen from the front
         add('chimney', ('ortho', 'front'), 'cut through the chimney, seen from the front',
             only(T.chimney_labels(b), 'chimney', own=True), clip={'z': (c.z, None)})
-    if (b.windows and b.windows.arched) or (b.door and b.door.arched):   # the front wall, close up
-        add('arch', ('ortho', 'front'), 'the front wall on its own', T.on_edges(only(T.arch_labels(b), 'arch', own=True)),
-            clip={'z': (x.z0, x.z0), 'y': (x.base, x.top + 1), 'x': (x.x0, x.x1)})
+    if (b.windows and b.windows.arched) or (b.door and b.door.arched):   # the front wall, close up (its
+        add('arch', ('ortho', 'front'), 'the front wall on its own',     # recessed panels' face too)
+            T.on_edges(only(T.arch_labels(b), 'arch', own=True)),
+            clip={'z': (x.z0, x.z0 + (x.panels or 0)), 'y': (x.base, x.top + 1), 'x': (x.x0, x.x1)})
     if b.patio and b.patio.side != 'front':           # cut across the side patio, from the front
         zcut = (x.z0 + x.z1) // 2
         add('side', ('ortho', 'front'), 'cut across the patio, seen from the front',
@@ -265,6 +266,27 @@ def close_ups(b, s, title, only):
         add('opening', ('iso', 'front-left'), 'the opening, the house in front of it cut away',
             only(T.opening_cut_labels(b), 'opening', own=True),
             clip={'z': (min(z for _, _, wall, _ in b.openings for _, z in wall), None)})
+    f = b.frontispiece
+    if f and f.cells:                                 # the frontispiece close up, and cut through its passage
+        (x0, x1), (zf, zb), y0 = f.cells['x'], f.cells['z'], x.base
+        top = y0 + max(f.tall, f.tower_tall) + 2
+        add('frontispiece', ('ortho', 'front'), 'the frontispiece on its own, from the front',
+            T.on_edges(only(T.frontispiece_labels(b, 'front'), 'frontispiece', own=True)),
+            clip={'x': (x0 - 2, x1 + 2), 'y': (y0 - 1, top), 'z': (zf, zb)})
+        if f.passage:
+            xs = sorted({px for px, _ in f.cells['passage']})
+            xm, zs = xs[len(xs) // 2], [pz for _, pz in f.cells['passage']]
+            cut = [L(f'Passage: z = {zf} to {max(zs)}, through the frontispiece and the front wall',
+                     (xm + 0.5, y0 + f.passage[1] - 0.5, (zf + max(zs) + 1) / 2), side='right')]
+            if f.portcullis:
+                cut.append(L(f'Portcullis {f.portcullis}, a block in (z = {zf + 1})',
+                             (xm + 0.5, y0 + 0.5, zf + 1.5), side='left'))
+            if f.doors_in:
+                cut.append(L(f'Doors {f.doors_in} in (z = {zf + f.doors_in})',
+                             (xm + 0.5, y0 + 1, zf + f.doors_in + 0.5), side='right'))
+            add('passage', ('ortho', 'left'), 'cut through the passage, seen from the left',
+                unique(cut + extra_labels(s, 'passage')),
+                clip={'x': (xm, None), 'y': (y0 - 1, top), 'z': (zf - 2, max(zs) + 3)})
     return out
 
 

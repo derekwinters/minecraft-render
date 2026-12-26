@@ -2,14 +2,16 @@
 it keeps the tiers of the Python keep (keep_concept.py), which is not
 changed. Both are in the keep's plot frame, y 0 the ground walking level.
 
-Shared blocks from the walking level up: 15404 of 16588 cells (0.93) hold a
-block in both, 9786 the same block (15132 of 16580, 0.91, 9527 the same,
+Shared blocks from the walking level up: 15597 of 16259 cells (0.96) hold a
+block in both, 9938 the same block (15404 of 16588, 0.93, 9786 the same,
+before step 133's frontispiece for the gatehouse and step 134's open
+slits in the base tier, all 288 of the Python's slit cells; 15132 of
+16580, 0.91, 9527 the same,
 with steps 129 to 132 but before Greymantle 74 put its Gothic pairs at the
 Python's blocks and rows; 15136 of 19926, 0.76, 9331 the same, with the
 pairs but before step 129's recessed panels and 129b's base course 2
 high, 131's belfry openings, 131b's drum rings and 132's set-back bands;
-the base tier's 288 slit cells, not yet sayable, would make it 15404 of
-16300, 0.945; 8935 the same before step 132's bands
+8935 the same before step 132's bands
 at every set-back; 15132 of 16708, 8783 the same, before
 step 131's belfry openings and 131b's drum rings and corners; 14632 of 19910, 0.73, 9025 the same,
 before step 129's recessed panels and step 129b's base course 2 high: the
@@ -101,6 +103,23 @@ class MasonKeep(unittest.TestCase):
     def test_the_windows(self):
         w = self.b.windows
         self.assertEqual((w.wide, w.tall, w.arched), (K.WIN_W, K.WIN_REACH, True))
+
+
+class MasonKeepSlits(unittest.TestCase):
+    def test_the_base_slits_at_the_pythons_cells(self):
+        """Every cell the Python keep's base-tier arrow slits open is open in
+        Mason too (SLIT_COLS x SLIT_YS on each face, SLIT_H tall)."""
+        def filled(w):
+            return {k for k in w.blocks if k[1] >= 0}
+        with_slits = filled(K.build(shadows=True, context=False)[0])
+        ys, K.SLIT_YS = K.SLIT_YS, ()
+        try:
+            without = filled(K.build(shadows=True, context=False)[0])
+        finally:
+            K.SLIT_YS = ys
+        slit = without - with_slits
+        self.assertEqual(len(slit), 4 * len(K.SLIT_COLS) * len(ys) * K.SLIT_H * (K.WALL_T - 1))
+        self.assertEqual(slit & filled(compile_file(os.path.join(KEEP, 'keep.mason')).world), set())
 
 
 class MasonKeepWalls(unittest.TestCase):

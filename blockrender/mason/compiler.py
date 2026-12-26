@@ -37,6 +37,7 @@ from .dock import build_dock
 from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_out_doors, lay_out_upper_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
+from .frontispiece import build_frontispiece, check_frontispiece, wall_up
 from .passage import build_passage, check_passage, columns
 from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
                     lay_out_front_patio, side_gap)
@@ -103,6 +104,7 @@ class Build:
     walk: object = None   # the walk on a wall run's top (wallrun.Walk)
     towers: list = field(default_factory=list)   # a wall run's towers: (their Box, their Tower) each
     passage: object = None   # a gate passage through the wall run or the box (passage.Passage)
+    frontispiece: object = None   # a block standing out of the middle of the front (frontispiece.Frontispiece)
     bridge: object = None    # a bridge (`bridge:`, bridge.Bridge) in place of a box; `box` is then its deck's bounds
     arches: object = None    # the arches under a bridge (bridge.Arches)
     piers: object = None     # the piers under a bridge (bridge.Piers)
@@ -196,7 +198,7 @@ def _swaps(b, facts, looks):
     return b
 
 
-OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'jetty', 'patio', 'balcony', 'tower', 'chimney',
+OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'frontispiece', 'jetty', 'patio', 'balcony', 'tower', 'chimney',
             'open to')   # what a building over others can't have so far (over.py)
 
 
@@ -582,6 +584,12 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     panels = recess_panels(w, box) if box.panels else set()   # behind the pilasters' faces, after the thickening
     if box.band and box.band_at == 'setback':           # in the face alone
         build_setback_bands(w, box)
+    front = got.get('frontispiece')
+    if front:                                           # in front of the face, filling its recess, after all else in it
+        check_frontispiece(box, front, fail, door, passage)
+        if windows:
+            wall_up(w, box, front, windows)
+        panels |= build_frontispiece(w, box, front, door.block if door else theme['door'])
     if box.quoins:                                      # in the walls' corners and the towers', after all else in them
         if wing or box.open:
             fail('corners', f"quoins go in a box's corners so far: leave out the {'wing' if wing else 'open walls'}")
@@ -595,7 +603,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
-                 themed=themed, yard=yard, title=title, on_roof=on_roof, at=at, passage=passage), ground
+                 themed=themed, yard=yard, title=title, on_roof=on_roof, at=at, passage=passage,
+                 frontispiece=front), ground
 
 
 def check_batter(box, wing, tower, sunk, fail):
