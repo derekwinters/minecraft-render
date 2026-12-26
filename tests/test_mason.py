@@ -2931,6 +2931,56 @@ class RefinementAfterStep54(unittest.TestCase):
             self.assertEqual((b.box.band, b.box.band_at), want, said)
 
 
+class Step55Posts(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step55_posts.mason'))
+
+    def test_posts_every_3_upstairs_between_the_corners(self):
+        b, x, w = self.b, self.b.box, self.b.world
+        self.assertEqual((x.posts, x.posts_every, x.posts_up), ('oak_log', 3, True))
+        up = x.storey_box(1)
+        y = x.storey_base(1) + 1
+        logs = {(i, z) for (i, yy, z), blk in w.items() if yy == y and blk.name == 'oak_log'}
+        corners = {(i, z) for i in (up.x0, up.x1) for z in (up.z0, up.z1)}
+        self.assertEqual(logs - corners, {(up.x0 + 3, up.z0), (up.x0 + 3, up.z1), (up.x0, up.z0 + 3), (up.x1, up.z0 + 3)})
+        self.assertFalse({p for p, blk in w.items() if p[1] < x.storey_base(1) - 1 and blk.name == 'oak_log'
+                          and (p[0], p[2]) not in corners})   # none on the stone storey
+
+    def test_only_the_posts_change_from_step51(self):
+        base = compile_file(os.path.join(STEPS, 'step51_corners_upstairs.mason'))
+        diff = changed(base.world, self.b.world)
+        self.assertTrue(diff)
+        self.assertEqual({self.b.world.get(*p).name for p in diff}, {'oak_log'})
+
+    def test_battens_on_every_storey_and_windows_stay(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwindows: 3 per wall\n'
+                         'walls: spruce, cobblestone at the foot, stripped spruce log battens every 2\n')
+        w, x = b.world, b.box
+        self.assertEqual(w.get(x.x0 + 2, 1, x.z0).name, 'stripped_spruce_log')
+        self.assertEqual(w.get(x.x0 + 2, 0, x.z0).name, 'cobblestone')          # posts stand on the foot
+        self.assertEqual(w.get(x.x0 + 2, x.storey_base(1) + 1, x.z0).name, 'stripped_spruce_log')
+        for px, py, pz in b.windows.cells:                                         # windows keep their glass
+            self.assertEqual(w.get(px, py, pz).name, 'glass_pane')
+
+    def test_a_band_runs_over_the_posts(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwalls: spruce, stripped spruce log battens every 2, '
+                         'stripped oak logs band at the upper floor\n')
+        self.assertEqual(b.world.get(b.box.x0 + 2, b.box.storey_base(1) - 1, b.box.z0).name, 'stripped_oak_log')
+
+    def test_errors(self):
+        for text, said in (('box: 7 wide, 5 deep, 4 tall\nwalls: oak posts every 3 upstairs\n', 'no upstairs for the posts'),
+                           (BOX.replace('walls: stone bricks', 'walls: oak posts every 1'), 'at least 2 apart'),
+                           (BOX.replace('walls: stone bricks', 'walls: oak posts'), "say the posts' block and how far apart"),
+                           (BOX.replace('walls: stone bricks', 'walls: timber framed'), "say the posts' block"),
+                           (BOX.replace('walls: stone bricks', 'walls: oak posts every 2, birch posts every 3'),
+                            'say the posts once'),
+                           (BOX + 'timber frame: oak\n', 'posts along the walls go on the walls line'),
+                           (BOX + 'battens: oak\n', 'posts along the walls go on the walls line')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

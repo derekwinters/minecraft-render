@@ -712,6 +712,19 @@ outputs = [
   { glob = "out/mason_step54_band_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step55-posts"
+title = "Mason step 55: posts along the upper walls"
+scene = [{ path = "mason/mason_steps.py", args = ["step55_posts"] }]
+outputs = [
+  { glob = "out/mason_step55_posts_iso.png", caption = "Isometric view: oak log posts every 3 blocks along the spruce upper walls" },
+  { glob = "out/mason_step55_posts_front.png", caption = "Front elevation with rulers: posts between the corners upstairs only" },
+  { glob = "out/mason_step55_posts_side.png", caption = "Left side: posts every 3 along the depth" },
+  { glob = "out/mason_step55_posts_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step55_posts_rear.png", caption = "From behind" },
+  { glob = "out/mason_step55_posts_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

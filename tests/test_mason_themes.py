@@ -397,6 +397,11 @@ class ThemeBand(unittest.TestCase):
                          'walls: polished diorite band at the upper floor\n')
         self.assertEqual((b.box.walls, b.box.band), ('andesite', 'polished_diorite'))   # part by part
 
+    def test_a_theme_gives_no_posts(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_with('walls: stone bricks, oak log posts every 3\n', 'theme: mine\n' + BOX)
+        self.assertIn("the posts go in the house's own 'walls:' line", str(cm.exception))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -8,7 +8,10 @@ cracked and mossy blocks into the walls round the house's edge
 (`not weathered` keeps a theme's weathering off). A block marked `band at
 the upper floor` is one row of it round the walls, level with the floor
 between the ground storey and the one above (`band under the upper floor`:
-the ground storey's top row, just under it). `corners: oak logs` is a post of that block at each corner;
+the ground storey's top row, just under it). A block marked `posts every
+3` stands a post of it every 3 blocks along each wall from its corner, the
+walls' full height (`upstairs`: on the walls upstairs only), a timber
+frame or board-and-batten (`battens` is the same). `corners: oak logs` is a post of that block at each corner;
 a block marked `upstairs` is the posts of every storey above the ground
 one; `standing out` makes each post a 2 x 2 pilaster, a block proud of
 both walls. `floor: oak planks` is the block of every floor. Left out, each comes from the theme
@@ -38,10 +41,12 @@ def read_walls(src, n, value):
     out) -> (the walls' block, the bottom row's, the block above the ground
     storey, each None when not said; whether weathered: True, False for 'not
     weathered', None when not said; the band: (its block, 'at' or 'under'
-    the upper floor) or None)."""
+    the upper floor) or None; the posts: (their block, every how many,
+    upstairs only) or None)."""
     weathered, value = _flag(src, n, value, WEATHERED)
     _no_stray_not(src, n, value, ['weathered'])
-    marks = {'band': r'(?:an? )?(?:(.+?) band|band of (.+?)) (at|under|below) the (?:upper|upstairs|first) floor',
+    marks = {'posts': r'(?:an? )?(.+?) (?:posts|battens|studs) every (\d+)(?: blocks?)?( upstairs)?',
+             'band': r'(?:an? )?(?:(.+?) band|band of (.+?)) (at|under|below) the (?:upper|upstairs|first) floor',
              'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
@@ -50,9 +55,18 @@ def read_walls(src, n, value):
             _err(src, n, f"'{p}': Mason stands the corners out of the walls rather than setting the walls "
                          f"back: write 'corners: stone bricks, standing out'")
         kind, m = next((k, m) for k, pat in marks.items() if (m := re.fullmatch(pat, p)))
+        if kind == 'walls' and re.search(r'\b(posts?|battens?|studs?|timber[ -]fram(e|ed|ing)|half[ -]timber(ed)?)\b', p):
+            _err(src, n, f"'{p}': say the posts' block and how far apart, like 'walls: calcite, dark oak posts "
+                         f"every 3' (or 'every 3 upstairs')")
         if kind == 'walls' and re.search(r'\b(band|girt|string course|belt course|stripe)\b', p):
             _err(src, n, f"'{p}': say the band's block and where it runs, like 'walls: stone bricks, "
                          f"polished diorite band at the upper floor' (or 'under the upper floor')")
+        if kind == 'posts':
+            if 'posts' in got or not int(m[2]) > 1:
+                _err(src, n, f"'{p}': " + ("say the posts once, like 'walls: calcite, dark oak posts every 3'"
+                                           if 'posts' in got else "posts stand at least 2 apart, with wall between"))
+            got['posts'] = (_block(src, n, m[1]), int(m[2]), bool(m[3]))
+            continue
         if kind == 'band':
             if 'band' in got:
                 _err(src, n, f"'{p}' is extra: a house has one band so far")
@@ -63,7 +77,7 @@ def read_walls(src, n, value):
                          f"'walls: stone bricks, cobblestone at the foot, spruce upstairs'")
         got[kind] = '' if p.startswith('no ') else m[1] or m[2]
     foot = '' if got.get('foot') == '' else _block(src, n, got.get('foot'))   # 'no foot': '', over a theme's
-    return _block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band')
+    return _block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'), got.get('posts')
 
 
 def read_corners(src, n, value):
@@ -117,7 +131,7 @@ def dress_box(box, got, theme, fail):
     are weathered: each the file's, else the theme's. Walls upstairs written
     in the file need an upstairs, and walls the file calls weathered a block
     with cracked or mossy kinds (the theme's weathering takes where it can)."""
-    said = got.get('walls', (None, None, None, None, None))
+    said = got.get('walls', (None,) * 6)
     box.walls, box.foot, box.upstairs = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, themed = got.get('floor', (None, None)), theme.get('floor', (None, None))
@@ -127,6 +141,9 @@ def dress_box(box, got, theme, fail):
     box.corners = corners or theme.get('corners') or box.walls
     box.upper_corners = box.upper_corners or ''
     box.band, box.band_at = said[4] or ('', '')
+    box.posts, box.posts_every, box.posts_up = said[5] or ('', 0, False)
+    if box.posts_up and box.storeys < 2:
+        fail('walls', "there is no upstairs for the posts: add 'storeys: 2', or leave out 'upstairs'")
     for word, up in (('walls', said[2] or said[4]), ('floor', floor[1]), ('corners', box.upper_corners)):
         if up and box.storeys < 2:
             fail(word, "there is no upstairs: add 'storeys: 2'" if not said[4] or said[2] else
@@ -157,6 +174,27 @@ def check_corners_out(site, box, wing, fail):
 
 
 # ------------------------------------------------------------------ building
+def build_posts(w, box, wing):
+    """The posts: in each outside wall (the wing's too), one every so many
+    blocks from its left or front corner, up the walls' full height
+    (upstairs only: from the floor above the ground storey), between the
+    corners. They take the place of the walls' blocks only (not the foot,
+    a window, a door or a beam)."""
+    walls = (box.walls, box.upstairs) if not box.posts_up else (box.upstairs or box.walls,)
+    first = 1 if box.posts_up else 0
+    for b, storeys in [(box.storey_box(i), [i]) for i in range(first, box.storeys)] + \
+            ([(wing.box, range(first, wing.box.storeys))] if wing else []):
+        for i in storeys:
+            ys = range(box.storey_base(i), box.storey_base(i) + box.height_of(i))
+            cells = [(x, z) for x in range(b.x0 + 1, b.x1) for z in (b.z0, b.z1) if (x - b.x0) % box.posts_every == 0] + \
+                    [(x, z) for z in range(b.z0 + 1, b.z1) for x in (b.x0, b.x1) if (z - b.z0) % box.posts_every == 0]
+            for x, z in cells:
+                for y in ys:
+                    blk = w.get(x, y, z)
+                    if blk and blk.name in walls:
+                        w.put(x, y, z, box.posts)
+
+
 def build_band(w, box, wing):
     """The band: one row of its block round the walls (the wing's too, when
     it has an upper floor), at the floor between the ground storey and the
@@ -170,7 +208,7 @@ def build_band(w, box, wing):
             for z in range(b.z0, b.z1 + 1):
                 blk = w.get(x, y, z)
                 if (x in (b.x0, b.x1) or z in (b.z0, b.z1)) and blk and blk.name in (box.walls, box.foot,
-                                                                                       box.upstairs):
+                                                                                       box.upstairs, box.posts):
                     w.put(x, y, z, box.band, axis='x' if z in (b.z0, b.z1) else 'z')
 
 

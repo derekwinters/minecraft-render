@@ -214,6 +214,12 @@ def _labels(b, view):
     if x.band and not top:                            # a row round the walls at the upper floor
         by, bb = x.storey_base(1) - (1 if x.band_at == 'at' else 2), x.storey_box(1 if x.band_at == 'at' else 0)
         out.append(L(line(b, 'walls', f'band at y = {by}'), (bb.x1 - 1.5, by + 0.5, bb.z0), side='right'))
+    if x.posts and not top:                           # the first post along the front wall
+        pb = x.storey_box(1 if x.posts_up else 0)
+        py = x.storey_base(1 if x.posts_up else 0)
+        out.append(L(f'Wall post: {nice(x.posts)}, every {x.posts_every} blocks' + (' upstairs' if x.posts_up else ''),
+                     (pb.x0, py + 1.5, pb.z0 + x.posts_every + 0.5) if view == 'iso'   # on the left wall,
+                     else (pb.x0 + x.posts_every + 0.5, py + 1.5, pb.z0), side='left'))   # clear of the walls label
     if b.trim and not top:                            # the front door's lintel, or the first one
         tx, ty, tz = next((p for p in b.trim if p[2] == x.z0 and p[1] == x.base + 2), b.trim[0])
         out.append(L(line(b, 'trim', 'over each opening, under each window'), (tx + 0.5, ty + 0.5, tz),
@@ -586,7 +592,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
             ('Back wall, filled', 'roof'), ('Ground', 'site'), ('Floor:', 'box'), ('Wall, cut', 'box'),
-            ('Wall upstairs', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'),
+            ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'),
             ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Ladder up', 'storeys'),
             ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
             ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),

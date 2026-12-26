@@ -40,6 +40,9 @@ class Box:
     corners_out: bool = False   # corner posts standing out of the walls, 2 x 2 pilasters
     band: str = ''        # a row of another block round the walls at the upper floor; '' means none
     band_at: str = ''     # 'at' the upper floor, or 'under' it (the ground storey's top row)
+    posts: str = ''       # a post of this block every `posts_every` blocks along each wall; '' means none
+    posts_every: int = 0
+    posts_up: bool = False   # the posts on the walls upstairs only
 
     def height_of(self, i):
         """Storey i's wall height."""

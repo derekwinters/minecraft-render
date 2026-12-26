@@ -65,7 +65,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
-| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more. |
+| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more.  A block marked `posts every 3` stands one post of it every 3 blocks along each wall, between the corners, the walls' full height (`walls: calcite, dark oak posts every 3 upstairs` on the storeys above the ground one only); `battens` and `studs` are the same as `posts`. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
@@ -622,6 +622,18 @@ so oak log corners run through it. A log band lies along each wall. With
 walls upstairs of their own, the row at the upper floor is the beam under
 them, so the band goes under it. A wing with an upper floor gets the band
 too. A house has one band so far.
+
+### How posts are built
+
+`walls: stone bricks, spruce upstairs, oak log posts every 3 upstairs`
+stands an oak log in each outside wall every 3 blocks, counted from its
+left corner (the front and back walls) or its front corner (the sides),
+between the corners. Without `upstairs` they run the walls' full height
+from the ground, standing on a foot; with it they start at the floor
+above the ground storey. Like a band, posts take the place of the walls'
+blocks only: a window, door or beam keeps its place, so a post that
+falls on a window is left out there. A band runs over them. A wing gets
+posts too.
 
 ### How a chimney is built
 
@@ -3044,3 +3056,29 @@ Step 54 gave both modules the band their Python kits have.
 Blocks that changed on purpose: those two files only, in the band's row.
 `tests/test_mason_tavern.py` and `tests/test_mason_cottage.py` check the
 band's row and block against the kits' constants.
+
+### Step 55: posts along the walls
+
+Added a mark to the walls line (#164), with no new word: `walls: stone
+bricks, spruce upstairs, oak log posts every 3 upstairs` on the step 51
+house. Oak logs stand in the spruce walls every 3 blocks, between the
+corner posts; the stone storey keeps its plain walls.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `oak log posts every 3 upstairs` on the walls line | yes | Posts are part of the walls, as a band is: a block, how far apart, and where. |
+| `posts every 3` on the corners line | no | The corners line is four posts at the corners; posts along a wall are the wall's, and a reader looks for them with the walls. |
+| `battens`, `studs` | same | What the cottage's kit and a builder call the same thing. |
+| `every 3 blocks` | same | The unit said out loud. |
+| a `timber frame:` line | no (points to the line) | `timber frame`, `half timbering`, `battens:` and `studs:` lines point to the walls line. |
+| `timber framed` on the walls line | no | Says no block or spacing; the message gives an example. |
+| `posts every 1` | no | That is a wall of posts; posts stand at least 2 apart. |
+
+| Choice | Why |
+|---|---|
+| counted from the left or front corner | One rule a reader can count on any wall; the tavern's posts sit 3 from its left corner. |
+| the walls' blocks only | As the band: windows and doors keep their places, so a reader never loses one to a post. |
+| a band over the posts | The girt runs across the frame, as in the cottage. |
+| not in a theme | Posts are a part a house has, not what a part is made of. |
+
+Every earlier file still compiles to exactly the same blocks.
