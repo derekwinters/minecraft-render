@@ -1973,6 +1973,16 @@ outputs = [
   { glob = "out/mason_step115b_solid_spire_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step116-merlons-on-even-blocks"
+title = "Mason step 116: merlons on the site's even blocks"
+scene = [{ path = "mason/mason_steps.py", args = ["step116_merlons_on_even_blocks"] }]
+outputs = [
+  { glob = "out/mason_step116_merlons_on_even_blocks_iso.png", caption = "Isometric view: the step 91b ring, its walk's merlons on the site's even blocks, unbroken from tower to tower" },
+  { glob = "out/mason_step116_merlons_on_even_blocks_front.png", caption = "Front elevation with rulers: a merlon at every even x" },
+  { glob = "out/mason_step116_merlons_on_even_blocks_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

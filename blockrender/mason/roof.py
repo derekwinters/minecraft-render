@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from ..palette import PALETTE, STAIRS_FOR
 from .box import Box
 from .plan import cells, inside, inward, rim as plan_rim
-from .reading import _block, _coping, _err, _parapet_rows, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
+from .reading import _block, _coping, _err, _merlons, _parapet_rows, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
 from .walls import SIDES
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
@@ -62,6 +62,7 @@ class Roof:
     crow_block: str = ''  # the steps' block, a coping on each; '' : the walls'
     coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
     parapet_rows: int = 1 # the parapet's rows of wall, under its merlons or coping
+    merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks; None: counted from each corner
     solid: bool = False   # a sloping roof or a spire filled with its block under its slopes, not hollow
     parapet_corbels: str = ''   # the parapet itself a block out on corbels in the walls' top row: their block,
                                 # 'yes' the walls', '' none (`corbel` is the deck stepping out instead)
@@ -86,6 +87,7 @@ def read_roof(src, n, value):
     solid, value = _flag(src, n, value, SOLID)
     if solid is False:
         _err(src, n, "a roof is hollow already: leave out 'not solid'")
+    merlons, value = _merlons(src, n, value)
     sided, rest = None, []
     for p in _phrases(value):
         m = re.fullmatch(SIDED, p)
@@ -196,6 +198,9 @@ def read_roof(src, n, value):
     if ridge and kind in ('shed', 'flat'):
         _err(src, n, f"a {kind} roof has no ridge" + (": it is high at the back" if kind == 'shed' else '')
              + "; only a gable or hip roof says which way its ridge runs")
+    if merlons is not None and not crenellated:
+        _err(src, n, "which blocks the merlons stand on goes with merlons: write it like 'roof: flat, stone "
+                     "bricks, parapet, crenellated, merlons on even blocks'")
     if solid and kind == 'flat' and not deck:
         _err(src, n, "a flat roof is one layer: 'solid' fills a sloping roof or a spire, like 'roof: spire, "
                      "deepslate tiles, solid' or 'roof: flat, stone bricks, parapet, spire, drum 14 tall, solid'")
@@ -206,7 +211,7 @@ def read_roof(src, n, value):
                 wing_shed=bool(wing_shed),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block, coping=coping,
-                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid),
+                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons,
                 corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}))
 
 
@@ -375,7 +380,7 @@ def build_roof(w, box, roof, keep_out=lambda x, z: False):
         ring = [(x, z) for x, z, _ in plan_rim(top)]
         raise_parapet(w, ring, top.top + 1, roof.parapet_rows, box.walls_of(box.storeys - 1))
         if roof.crenellated:
-            crenellate(w, top, top.top + 1 + roof.parapet_rows, box.walls_of(box.storeys - 1))
+            crenellate(w, top, top.top + 1 + roof.parapet_rows, box.walls_of(box.storeys - 1), parity=roof.merlons)
         if roof.coping:
             cope(w, ring, top.top + 1, coping_slab(roof.coping, box.walls_of(box.storeys - 1)), roof.parapet_rows + 1)
         return
@@ -389,7 +394,8 @@ def build_roof(w, box, roof, keep_out=lambda x, z: False):
     if roof.parapet:
         raise_parapet(w, ring, deck.top + 1, roof.parapet_rows, box.walls_of(box.storeys - 1))
     if roof.crenellated:
-        crenellate(w, deck, deck.top + 1 + roof.parapet_rows, box.walls_of(box.storeys - 1), keep_out)   # on the parapet
+        crenellate(w, deck, deck.top + 1 + roof.parapet_rows, box.walls_of(box.storeys - 1), keep_out,
+                   roof.merlons)                         # on the parapet
     if roof.coping:
         cope(w, ring, deck.top + 1, coping_slab(roof.coping, box.walls_of(box.storeys - 1)), roof.parapet_rows + 1)
     if roof.spire:
@@ -502,7 +508,7 @@ def cope(w, ring, y, slab, high=2):
         w.put(x, top + 1, z, slab, **({'half': 'bottom'} if slab.endswith('_slab') else {}))
 
 
-def crenellate(w, box, y, block, keep_out=lambda x, z: False):
+def crenellate(w, box, y, block, keep_out=lambda x, z: False, parity=None):
     """Merlons on a parapet's ring at y: each corner, then every other block
     counted from the nearer corner of its wall, so every wall reads the same
     from either end (an even wall has a merlon or a gap 2 wide in its middle),
@@ -518,7 +524,10 @@ def crenellate(w, box, y, block, keep_out=lambda x, z: False):
         for z in range(box.z0, box.z1 + 1):
             if keep_out(x, z) or not (x in (box.x0, box.x1) or z in (box.z0, box.z1)):
                 continue
-            d = min(x - box.x0, box.x1 - x) if z in (box.z0, box.z1) else min(z - box.z0, box.z1 - z)
+            if parity is not None:                      # on the site's even (or odd) blocks along each wall
+                d = (x if z in (box.z0, box.z1) else z) - parity
+            else:
+                d = min(x - box.x0, box.x1 - x) if z in (box.z0, box.z1) else min(z - box.z0, box.z1 - z)
             if d % 2 == 0:
                 w.put(x, y, z, block)
 

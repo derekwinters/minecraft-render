@@ -2,8 +2,9 @@
 keeps the ring of the Python curtain (castlekit, ward 1, the "buttressed"
 field face), which is not changed.
 
-Shared blocks from the walking level up: 8741 of 9574 cells (0.91) hold a
-block in both, 4986 the same block (4652 before its towers' floors and
+Shared blocks from the walking level up: 8794 of 9521 cells (0.92) hold a
+block in both, 5122 the same block (8741 of 9574 cells, 4986 the same,
+before step 116 stood the walk's merlons on the site's even blocks; 4652 before its towers' floors and
 decks were said in stone bricks, step 110, as the Python's; 8544 of 9487
 cells and 4842 the same before step 111's copings: polished diorite on the
 walk, polished diorite or deepslate brick on the corner towers' merlons,

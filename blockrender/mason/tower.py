@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from .box import Box, build_shell
 from .geometry import _door_spot, _spread, _storey, _walls
 from .walls import BATTER, battered_rows, build_band
-from .reading import OUT, _block, _coping, _err, _flag, _no_stray_not, _phrases, _sizes, _spot
+from .reading import OUT, _block, _coping, _err, _merlons, _flag, _no_stray_not, _phrases, _sizes, _spot
 from ..palette import PALETTE, STAIRS_FOR
 from .roof import (CRENELLATED, SOLID, Roof, _roof_on, _spire_on, check_spire, cope, coping_slab, corbel_course, crenellate,
                    parapet_on_corbels, rim)
@@ -77,6 +77,7 @@ class Tower:
                           # out by its own amount there (`2 out at the front`, `flush at the sides`); {} : out_by all round
     coping: str = ''      # a crenellated top's slabs on each merlon: a block, 'yes' the walls', '' none
     top_corbels: str = '' # a crenellated top standing a block out on corbels: their block, 'yes' the walls', '' none
+    merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks; None: counted from each corner
     solid: bool = False   # filled with its walls' block from its foot to its top, no rooms or windows; its spire too
 
     def out_of(self, side):
@@ -115,6 +116,7 @@ def read_tower(src, n, value):
     solid, value = _flag(src, n, value, SOLID)
     if solid is False:
         _err(src, n, "a tower is hollow already: leave out 'not solid'")
+    merlons, value = _merlons(src, n, value)
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     outside, value = _flag(src, n, value, OUTSIDE)
     out_by, parts, batter, out_at = 1, [], 0, {}
@@ -195,6 +197,9 @@ def read_tower(src, n, value):
                      "5 wide, 31 tall, standing 1 out, 2 out at the front'")
     if crenellated and spire:
         _err(src, n, "a tower has a crenellated top or a spire: keep one")
+    if merlons is not None and not crenellated:
+        _err(src, n, "which blocks the merlons stand on goes with merlons: write it like 'tower: every corner, "
+                     "3 wide, 3 storeys, crenellated, merlons on even blocks'")
     if coping and not crenellated:
         _err(src, n, "a coping caps the merlons of a crenellated top: write it like 'tower: every corner, 3 wide, "
                      "3 storeys, crenellated, stone brick coping'")
@@ -214,7 +219,7 @@ def read_tower(src, n, value):
     return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
                  outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
                  tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated), out_by=out_by,
-                 batter=batter, out_at=out_at, coping=coping, top_corbels=top_corbels, solid=bool(solid))
+                 batter=batter, out_at=out_at, coping=coping, top_corbels=top_corbels, solid=bool(solid), merlons=merlons)
 
 
 def rows_of(tower):
@@ -398,12 +403,12 @@ def crenellate_top(w, tb, tower, walls):
         for x, z in rim(big):
             if not w.get(x, tb.top + 1, z):
                 w.put(x, tb.top + 1, z, walls)
-        crenellate(w, big, tb.top + 2, walls)
+        crenellate(w, big, tb.top + 2, walls, parity=tower.merlons)
         if tower.coping:
             cope(w, rim(big), tb.top + 1, coping_slab(tower.coping, walls))
         tower.roof_y = tb.top + 2
         return
-    crenellate(w, tb, tb.top + 1, walls)
+    crenellate(w, tb, tb.top + 1, walls, parity=tower.merlons)
     if tower.coping:
         cope(w, rim(tb), tb.top + 1, coping_slab(tower.coping, walls), 1)
     tower.roof_y = tb.top + 1

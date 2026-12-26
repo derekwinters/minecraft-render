@@ -30,7 +30,7 @@ from dataclasses import dataclass
 
 from ..palette import PALETTE, STAIRS_FOR
 from .box import Box, build_shell
-from .reading import _block, _coping, _err, _parapet_rows, _flag, _no_stray_not, _phrases
+from .reading import _block, _coping, _err, _merlons, _parapet_rows, _flag, _no_stray_not, _phrases
 from .roof import CRENELLATED, Roof, _spire_on, cope, coping_slab, crenellate, parapet_on_corbels
 from .tower import crenellate_top
 from .walls import UPPER_FLOOR_BLOCK, _weather, buttress
@@ -70,6 +70,7 @@ class Walk:
     start: int = 0        # the first post this many blocks from the run's left end (a side's left or front corner)
     coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
     rows: int = 1         # the parapet's rows of wall, under its merlons, rail or coping
+    merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks; None: counted from each corner
 
 
 # ------------------------------------------------------------------ reading
@@ -113,12 +114,13 @@ def read_walk(src, n, value):
     with spruce fence' (any order)."""
     coping, value = _coping(src, n, value)
     rows, value = _parapet_rows(src, n, value)
+    merlons, value = _merlons(src, n, value)
     on_corbels, value = parapet_on_corbels(src, n, value, 'parapet')   # 'parapet on corbels': corbelled 1 out
     crenellated, value = _flag(src, n, value, CRENELLATED)
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet', 'a parapet'))
     _no_stray_not(src, n, value, ['crenellated', 'parapet'])
     walk = Walk(parapet=bool(parapet or crenellated), crenellated=bool(crenellated), coping=coping,
-                rows=rows, corbel=1 if on_corbels else 0,
+                rows=rows, corbel=1 if on_corbels else 0, merlons=merlons,
                 corbel_block='' if on_corbels in ('', 'yes') else on_corbels)
     for p in _phrases(value):
         top = re.fullmatch(r'(?:with )?(?:an? )?(?:(.+?) )?rail (?:on|along) (?:the )?(?:top of the )?parapet', p)
@@ -167,6 +169,9 @@ def read_walk(src, n, value):
         _err(src, n, "a rail on the parapet stands in place of a coping: leave out the coping or the rail")
     if walk.corbel and not walk.parapet:
         _err(src, n, "the corbels carry the parapet: write it like 'walk: crenellated, corbelled 1 out'")
+    if walk.merlons is not None and not walk.crenellated:
+        _err(src, n, "which blocks the merlons stand on goes with merlons: write it like 'walk: crenellated, "
+                     "merlons on even blocks'")
     return walk
 
 
@@ -358,7 +363,7 @@ def build_run(w, box, run, walk, towers, roof_block=None):
                                      depth=(box.depth + 2 * k) if run.ring else 1, shape='')
             if not run.ring:
                 pb = dataclasses.replace(pb, z0=box.z0 - k)
-            crenellate(w, pb, top + 1 + walk.rows, box.walls)
+            crenellate(w, pb, top + 1 + walk.rows, box.walls, parity=walk.merlons)
     if walk and walk.rail:
         rail = rail_block(box.walls) if walk.rail == 'wall' else walk.rail
         for x, z in inner:
