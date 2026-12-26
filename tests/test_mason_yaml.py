@@ -1,6 +1,7 @@
 """Tests for Mason's YAML form (blockrender/mason/yaml_form.py, the
 YAML-subset reader yaml_subset.py, `python -m blockrender.mason to-yaml`):
-step 113, and the twins of step 83 and the greymantle cottage.
+step 113, and the twins of step 83, the greymantle cottage, the tall tower
+house, the small bank and the watch tower.
 
     python -m pytest -q tests/test_mason_yaml.py
 """
@@ -24,6 +25,8 @@ from blockrender.mason.yaml_subset import Mapping, Scalar, Sequence, YamlError, 
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
 COTTAGE = os.path.join(ROOT, 'scenes', 'greymantle', 'farmhouse_ranch', 'cottage')
+GREYMANTLE_TWINS = [os.path.join(ROOT, 'scenes', 'greymantle', *p) for p in
+                    (('tall-tower-house', 'tall_tower_house'), ('bank', 'bank_small'), ('watch-tower', 'watch_tower'))]
 EVERY = sorted(f for f in glob.glob(os.path.join(ROOT, 'scenes', '**', '*.mason'), recursive=True)
                if os.sep + 'themes' + os.sep not in f)
 
@@ -220,6 +223,25 @@ class Twins(unittest.TestCase):
                 a, b = compile_file(base + '.mason'), compile_file(base + '.mason.yaml')
                 self.assertEqual(blocks(a), blocks(b))
                 self.assertEqual(a.said, b.said)
+
+    def test_greymantle_twins_build_the_same(self):
+        """The YAML twins written to copy from, tidied into the mapping forms:
+        the same blocks as their .mason files, every building."""
+        for base in GREYMANTLE_TWINS:
+            with self.subTest(base):
+                a, b = compile_file(base + '.mason'), compile_file(base + '.mason.yaml')
+                self.assertEqual(blocks(a), blocks(b))
+                self.assertEqual(set(a.others), set(b.others))
+
+
+class StartHere(unittest.TestCase):
+    def test_the_docs_first_example_builds(self):
+        """docs/tools/mason.md's 'Start here' file: three buildings, each where its at: says."""
+        text = open(os.path.join(ROOT, 'docs', 'tools', 'mason.md'), encoding='utf-8').read()
+        example = text.split('## Start here', 1)[1].split('```yaml\n', 1)[1].split('```', 1)[0]
+        b = compile_text(example, 'house.mason.yaml', os.path.join(ROOT, 'scenes', 'greymantle'))
+        self.assertEqual(set(b.others), {'shed', 'belfry'})
+        self.assertEqual(b.others['belfry'].roof.stages, ((3, 0, None), (3, 1, None), (3, 2, None), (3, 3, None)))
 
 
 class Step113Yaml(unittest.TestCase):

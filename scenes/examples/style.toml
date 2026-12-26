@@ -3038,3 +3038,14 @@ outputs = [
   { glob = "out/mason_step124b_deck_spire_in_stages_section.png", caption = "Cut through the middle, seen from the front: the stages filled" },
   { glob = "out/mason_step124b_deck_spire_in_stages_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step125-drum-two-thick"
+title = "Mason step 125: a drum 2 thick"
+scene = "mason/step125_drum_two_thick.mason"
+outputs = [
+  { glob = "out/mason_step125_drum_two_thick_iso.png", caption = "Isometric view: the spire on a drum two blocks thick" },
+  { glob = "out/mason_step125_drum_two_thick_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step125_drum_two_thick_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step125_drum_two_thick_top.png", caption = "Plan from above, chunk edges dashed" },
+]

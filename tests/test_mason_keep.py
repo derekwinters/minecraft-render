@@ -2,8 +2,9 @@
 it keeps the tiers of the Python keep (keep_concept.py), which is not
 changed. Both are in the keep's plot frame, y 0 the ground walking level.
 
-Shared blocks from the walking level up: 14652 of 19862 cells (0.74) hold a
-block in both, 8982 the same block (14492 of 19914, 0.73, 8722 the same,
+Shared blocks from the walking level up: 15092 of 19926 cells (0.76) hold a
+block in both, 9280 the same block (14652 of 19862, 0.74, 8982 the same,
+before step 125's drum 2 thick; 14492 of 19914, 0.73, 8722 the same,
 before step 124's spire in stages; 14148 of 19846, 0.71, 8676 the same,
 with the stages but before Greymantle 74 put its Gothic pairs at the
 Python's blocks and rows, none in the base tier; 13988 of 19898, 0.70,
