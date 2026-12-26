@@ -18,11 +18,12 @@ On `main` the style holds three modules:
 
 - **Twin-tower castle** (`castle/`): the two towers and the curtain wall.
 - **Tower**: one tower on its own, to reuse in other layouts (same builder).
-- **Store** (`store/`): a shop for netherite upgrades, netherrack, cobblestone
-  and dirt, and copper, written in Mason (`store/store.mason`) with only the
-  words Mason has so far: a two-storey stone hall with a steep deepslate brick
-  gable and a slender corner tower. See `store/README.md` for what Mason
-  can't say yet.
+- **Tower hall** (`tower_hall/`): a one-storey stone hall with a gently
+  pitched deepslate brick gable and a slender 2-storey corner tower, written
+  in Mason (`tower_hall/tower_hall.mason`) with only the words Mason has so
+  far. First designed as a store (netherite upgrades, netherrack,
+  cobblestone and dirt, and copper), it can serve as a workshop, guild hall
+  and so on. See `tower_hall/README.md` for what Mason can't say yet.
 
 Mason buildings take their blocks from the style's theme,
 `palespire.theme` (`theme: palespire`): stone walls on a stone brick foot,
@@ -34,7 +35,7 @@ Render and export with
 ```
 python -m blockrender scenes/palespire/castle/castle_renders.py
 python -m blockrender scenes/palespire/castle/castle_export.py
-python -m blockrender scenes/palespire/store/store_mason.py
+python -m blockrender scenes/palespire/tower_hall/tower_hall_mason.py
 ```
 
 ## What makes it Palespire

@@ -1,7 +1,7 @@
-"""The Palespire store written in Mason (scenes/palespire/store/store.mason) in the
+"""The Palespire tower hall written in Mason (scenes/palespire/tower_hall/tower_hall.mason) in the
 palespire theme (scenes/palespire/palespire.theme).
 
-    python -m unittest tests/test_palespire_store.py
+    python -m unittest tests/test_palespire_tower_hall.py
 """
 import os
 import sys
@@ -15,10 +15,10 @@ sys.path.insert(0, ROOT)
 from blockrender.mason import compile_file              # noqa: E402
 
 
-class PalespireStore(unittest.TestCase):
+class PalespireTowerHall(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(STYLE, 'store', 'store.mason'))
+        cls.b = compile_file(os.path.join(STYLE, 'tower_hall', 'tower_hall.mason'))
         cls.blocks = {blk.name for _, blk in cls.b.world.items()}
 
     def test_the_hall(self):
@@ -37,7 +37,7 @@ class PalespireStore(unittest.TestCase):
     def test_the_palespire_blocks(self):
         x, r = self.b.box, self.b.roof
         self.assertEqual((x.walls, x.foot, x.floor), ('stone', 'stone_bricks', 'spruce_planks'))
-        self.assertFalse(r.steep)                       # USER: "more shallow roof pitch": the store turns the theme's steep off
+        self.assertFalse(r.steep)                       # USER: "more shallow roof pitch": the tower hall turns the theme's steep off
         self.assertIn('deepslate_brick_stairs', self.blocks)
         self.assertFalse(x.weathered)                    # palespire weathers low down only, Mason up the whole wall
 
@@ -47,10 +47,10 @@ class PalespireStore(unittest.TestCase):
         self.assertEqual((t.wide, t.storeys), (3, 2))          # USER: "Try 2 storey tower not 3"
         self.assertGreater(t.box.top, r.ridge_y)               # its walls still rise above the ridge
         top = max(y for (_, y, _), _ in self.b.world.items())
-        self.assertEqual(t.roof_y, top)                        # the tower roof is the store's highest point
+        self.assertEqual(t.roof_y, top)                        # the tower roof is the hall's highest point
 
     def test_no_greymantle(self):
-        for path in ('palespire.theme', os.path.join('store', 'store.mason')):
+        for path in ('palespire.theme', os.path.join('tower_hall', 'tower_hall.mason')):
             with open(os.path.join(STYLE, path)) as f:
                 self.assertNotIn('theme: greymantle', f.read())
 

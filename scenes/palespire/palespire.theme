@@ -8,7 +8,7 @@
 # tall gothic gables. No 'weathered': Mason's weathering reaches the full
 # height of the walls, and the castle weathers only low down. Palespire's
 # windows are open holes; Mason needs a window block, so the theme gives
-# glass panes (see store/README.md).
+# glass panes (see tower_hall/README.md).
 # Separate from greymantle: nothing here is read from that style.
 stairs: stone bricks                           # stone brick stairs, as the castle's corbels and steps
 raised: on stone bricks                        # role base
@@ -16,7 +16,7 @@ walls: stone, stone bricks at the foot         # roles wall and base
 corners: stone bricks                          # role frame: the corner posts stand in for the pilasters
 floor: spruce                                  # role floor: spruce planks
 door: spruce                                   # ESTIMATE: the castle has no doors; spruce as the floors
-windows: glass panes                           # ESTIMATE: Mason has no open window (see store/README.md)
+windows: glass panes                           # ESTIMATE: Mason has no open window (see tower_hall/README.md)
 trim: stone bricks                             # role frame: lintels and sills round the openings
 roof: deepslate bricks, steep                  # roles roof and roof_stairs (USER)
 chimney: stone bricks                          # role base
