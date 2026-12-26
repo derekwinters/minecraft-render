@@ -55,11 +55,21 @@ class View:
 
 
 def chunk_guides(site):
-    """Dashed lines on every chunk edge, the site's outline included."""
+    """Dashed lines on every chunk edge, the site's outline included, on
+    the ground: on a cliff, each part at its level (the line back from the
+    front broken at the cliff's face)."""
     from .site import CHUNK
-    y = 0.02
+    from .ground import level
     xs = range(0, site.width + 1, CHUNK)
     zs = range(0, site.depth + 1, CHUNK)
+    g = site.ground
+    if g:
+        low, high = level(site, 0, 0) + 0.02, level(site, 0, site.depth - 1) + 0.02
+        on = lambda z: low if z < g.back or (z == g.back and z == 0) else high   # noqa: E731
+        return ([((x, low, 0), (x, low, g.back), CHUNK_LINE) for x in xs]
+                + [((x, high, g.back), (x, high, site.depth), CHUNK_LINE) for x in xs]
+                + [((0, on(z), z), (site.width, on(z), z), CHUNK_LINE) for z in zs])
+    y = 0.02
     return ([((x, y, 0), (x, y, site.depth), CHUNK_LINE) for x in xs]
             + [((0, y, z), (site.width, y, z), CHUNK_LINE) for z in zs])
 
@@ -144,7 +154,15 @@ def plan(b, s):
         return arrange(b, out + ([pair] if pair else []))
     out.append(View('top', ('ortho', 'top'), f'{title}: plan from above', lab['top'],
                     {'guides': chunk_guides(b.site)}, standard=False))
-    if x.base != 0 or x.storeys > 1 or x.cellar:      # cut across the box
+    cuts = b.paths.cuts if b.paths else ()
+    if cuts:                                          # a path cut into the ground: close up, and cut along it
+        xr, zr = T.cut_reach(b)
+        out.append(View('cut', ('iso', 'front-left'), f'{title}: the cut, close up',
+                        unique(T.cut_labels(b, 'cut') + extra_labels(s, 'cut')), {'clip': {'x': xr, 'z': zr}}))
+        out.append(View('section', ('ortho', 'front'), f'{title}: cut along the path, seen from the front',
+                        T.on_edges(unique(T.cut_labels(b, 'section') + extra_labels(s, 'section'))),
+                        {'clip': {'x': xr, 'z': (min(z for _, z in cuts), zr[1])}}))
+    elif x.base != 0 or x.storeys > 1 or x.cellar:    # cut across the box
         z = section_z(b)
         where = 'through the hearth' if z != (x.z0 + x.z1) // 2 else 'through the middle'
         out.append(View('section', ('ortho', 'front'), f'{title}: cut {where}, seen from the front',

@@ -23,6 +23,7 @@ import re
 
 from ..render import L, iso, ortho
 from ..palette import STAIRS_FOR
+from .ground import level
 from .others import footprint
 from .roof import deck_spire_square
 from .site import Against, OnLot
@@ -42,6 +43,29 @@ def top_front(b):
     z = min(pz for _, pz in c)
     row = sorted(px for px, pz in c if pz == z)
     return row[len(row) // 2], z
+
+
+def ground_labels(b, view):
+    """Ground that isn't flat: its line at the cliff's face, with the
+    clifftop's level and the water's (or the low ground's)."""
+    g, s = b.site.ground, b.site
+    if not g:
+        return []
+    high, low = g.cliff - g.datum, -g.datum
+    fact = f'clifftop y = {high}, ' + (f"water's top row y = {low - 1}" if g.water else f'low ground y = {low}')
+    if view == 'top':
+        return [L(line(b, 'ground', fact), (s.width - 2.5, high, g.back + 0.5), side='right')]
+    at = (0.5, high - 1.5, g.back) if view == 'front' else (0, high - 1.5, g.back + 2.5)   # its face, or its left end
+    return [L(line(b, 'ground', fact), at, side='left')]
+
+
+def on_the_ground(b, lb):
+    """The site's label, on the ground at its corner (on a cliff, the low
+    ground's or the water's top)."""
+    if not b.site.ground or not lb.text.startswith(b.words.get('site', 'site') + ':'):
+        return lb
+    x, y, z = lb.at
+    return L(lb.text, (x, y + level(b.site, int(x), int(min(z, b.site.depth - 1))), z), side=lb.side)
 
 
 def roof_point(b):
@@ -125,7 +149,8 @@ def labels(b, view):
     out = (run_labels(b, view) if b.run else bridge_labels(b, view) if b.bridge else
            grounds_labels(b, view) if 'box' not in b.said else
            _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view) + outside_stairs_labels(b, view)) \
-        + passage_labels(b, view) + other_labels(b, view)
+        + passage_labels(b, view) + other_labels(b, view) + ground_labels(b, view)
+    out = [on_the_ground(b, lb) for lb in out]
     return on_edges(out) if view == 'front' else out
 
 
@@ -1311,7 +1336,7 @@ def only_new(b, labs, new, own=False):
     """The labels for the site, the box and the step's new lines. A view drawn
     for an older feature (`own`: a hearth, a cut through the door) keeps its
     labels when the step adds nothing to it."""
-    boxes = {'site', 'box', 'wall run'} | {f'{title} box' for title in b.others}
+    boxes = {'site', 'ground', 'box', 'wall run'} | {f'{title} box' for title in b.others}
     kept = [lb for lb in labs if label_word(b, lb) in new | boxes]
     if own and not any(label_word(b, lb) in new for lb in kept):
         kept = labs
@@ -1350,5 +1375,38 @@ def canvas(labs):
     the house keeps its size between them."""
     widest = [max([len(lb.text) for lb in labs if lb.side == side] or [0]) for side in ('left', 'right')]
     return max(1800, 18 * sum(widest))
+
+
+def cut_reach(b):
+    """The x and z the cut paths span, and a few blocks round them."""
+    cells = b.paths.cuts + b.paths.rails
+    xs, zs = [x for x, _ in cells], [z for _, z in cells]
+    return (min(xs) - 3, max(xs) + 3), (min(zs) - 4, max(zs) + 3)
+
+
+def cut_labels(b, view):
+    """A path cut into the ground: a stair, a landing, the parapet on the
+    face, the tunnel and its mouth, each at its block."""
+    pa, hs, out = b.paths, b.paths.heights, []
+    cut = set(pa.cuts)
+    stair = next((c for c in pa.cuts if pa.steps.get(c) == 'stair'), None)
+    landing = next((c for c in pa.cuts if c not in pa.steps and hs[c] > min(hs[k] for k in cut)), None)
+    low = min(cut, key=lambda c: (hs[c], -c[0]))
+    face = view == 'cut'
+    if stair:
+        out.append(L(f'Falling 1 a block: stairs, cut in, y = {hs[stair] - 1}',
+                     (stair[0] + 0.5, hs[stair] - 0.5, stair[1] + (0.5 if face else 0)), side='left'))
+    if landing:
+        out.append(L(f'A level leg: a landing, top y = {hs[landing]}',
+                     (landing[0] + 0.5, hs[landing], landing[1] + (0.5 if face else 0)), side='left'))
+    rail = next((r for r in pa.rails if (r[0], r[1] + 1) in cut and hs[(r[0], r[1] + 1)] > hs[low]), None)
+    if rail and face:
+        h = hs[(rail[0], rail[1] + 1)]
+        out.append(L('The face: a parapet a block high',
+                     (rail[0] + 0.5, h + 0.8, rail[1]), side='right'))
+    if any(r.tunnels for r in pa.routes):
+        out.append(L(f'In a tunnel: 3 rows clear, floor y = {hs[low] - 1}',
+                     (low[0] + 0.5, hs[low] + 1.5, low[1] + (0 if face else 0.5)), side='right'))
+    return out
 
 

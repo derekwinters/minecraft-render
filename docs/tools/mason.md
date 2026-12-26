@@ -66,6 +66,7 @@ brick box in the middle of a one-chunk plot of grass.
 |---|---|---|
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
+| `ground` | `ground: cliff 7 high, 16 back from the front, water 3 deep in front` | Optional, once for the whole site. Ground that isn't flat: the ground rises `7 high` at the row `16 back from the front` (the cliff's face), stone (or `andesite cliff 7 high`) under two rows of earth and the grass on top; in front of the face the ground is low, and `water 3 deep in front` makes it water on a gravel bed. Every building, yard part and path stands on the ground where it is. y = 0 is the ground the house stands on (with no house, the low ground in front), so a house on the clifftop builds exactly as on a flat site and the low ground is 7 below it. A building stands on one level, all on the clifftop or all in front, never in the water; the yard's fence and lane stop at the water. Left out, the site is one flat layer of grass. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. `6, 4 and 5 tall` gives each storey its own height in turn, from the ground up, one for each storey (`box: 26 wide, 10 deep, 6, 4 and 5 tall` with `storeys: 3`); not with a half storey or `at the top`. |
 | `wall run` | `wall run: 24 long, 4 thick, 6 tall` | In place of `box:`: a building that is a wall, solid from the ground to its top row, `24 long` along the front, `4 thick` front to back, `6 tall`; its front is the field face, its back the inner face. `wall run: 68 wide, 68 deep, 4 thick, 6 tall` runs it round a square instead, a ring that wide and deep outside, the yard inside open, its outside the field face all round. Its `walls:` line gives the block, the foot (the field face's bottom row) and weathering; `walk:` its top; `tower:` towers along it; `floor:` the towers' floors (see [How a wall run is built](#how-a-wall-run-is-built)). A wall run has no roof, door, windows or storeys so far. `run of wall:` is `wall run:`. |
 | `bridge` | `bridge: 45 long, 5 wide, 4 high` | In place of `box:`: a bridge, its deck `45 long` along the front, `5 wide` across, its walking level `4 high` above the ground (the deck's own row the one under it, of the floor line's block, the walls' if none). An `arches:` or a `piers:` line says what carries it, of the walls line's block; the walls line gives that block, its foot (the bottom row of the outside faces) and weathering; `walk:` a parapet or a rail on both edges of the deck; a second building may stand on its deck, `cover at: on the bridge` (see [How a bridge is built](#how-a-bridge-is-built)). A bridge has no roof, door, windows or storeys of its own. |
@@ -96,7 +97,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `yard` | `yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate` | Optional. The site round the house, each part a noun with its block in front (`spruce fence`) or after `of` (`fence of spruce`): the ground (a block alone; left out, grass; `lawn` is grass too), a `path` from the yard's front edge to the front door's lowest step (`to the door` may be left out; as wide as the front door, or `3 wide path`; left out, dirt path, and `dirt path` and `path of dirt` both mean it), a `lane` round the site's edge, the yard inside it (`gravel lane 2 wide`, `2-wide lane of gravel`; left out, 2 wide and gravel; `2 in from the edge` sets the yard in that far with no lane, its ground out to the site's edge, as a plot whose border is another's), and a `fence` round the yard's edge, open where the path comes in (left out, of the patio's wood, the theme's: plain oak, greymantle spruce; `fenced with oak` is `oak fence`), or `walled`: a wall round the yard's edge of the house's walls, its foot the bottom row, 2 tall (`walled, 3 tall`; `walled with stone bricks` or `wall of stone bricks` is all that block). `along the front` puts the fence or wall on the yard's front edge only (`at the front`, `across the front`); `along the front and left` on those sides (`on the sides`; `walled along the front and left` for a wall). The fence runs from its opening round each way and ends where it meets a building, as a paddock's fence runs into its stable. `spruce fence to the lean-to` runs the yard's back edge along that building's front, so the fence meets its front corners and stops, the building half out of the yard (`up to the lean-to`, `as far as`; `to the house` for the house). `gate` hangs a fence gate of the fence's wood in the opening (`with a gate`, `gated`; `spruce gate` names its wood); `gate 2 wide` makes the opening that wide, a gate in each block, and `9 from left` hangs it there, its left block 9 from the site's left edge, as `at:` counts (`gate 3 from right`: its right block from the right edge; `gate 2 wide, 9 from left` or `2 wide gate 9 from left`), the path, if any, coming in through it. A size on its own (`2 wide`) belongs to a part only when the line has one it can be: say it in the part otherwise. |
 | `plots` | `plots: 2 wide, 8 deep, 3 from left, 4 from front, wheat, carrots, potatoes` | Optional, in the yard, said once for the site. A strip of crop plots, one for each crop named, left to right from that corner (counted from the site's edges, as `at:` is), each `2 wide` and `8 deep`, in pairs either side of a channel of water a block wide (a lone last plot has its channel on its left); `a path every 4 plots` puts a path a block wide of the yard's path block after every 4 (an even number). Each crop grows on the ground it needs (sand under sugar cane and cactus, soul sand under nether wart, podzol under mushrooms, farmland under the rest, dirt under any other block), as tall as it grows (sugar cane 3, bamboo 8, a pitcher plant 2), cactus, pumpkins and melons on every other block. `pumpkins`, `melons`, `beetroot`, `mushrooms`, `berries` are the game's own names said plainly. A site may have plots, pens and paths with no building at all (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). `plot:` is `plots:`. |
 | `pens` | `pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the left` | Optional, in the yard. Fenced pens one behind the other, each `9 wide` inside, as deep as each number in turn, sharing the fence between two, the fence's front-left corner at that place; each pen's gate in its left fence at its front row (`gates on the right`, or `gates at the front`: in the middle of its front fence). The fence is the yard's, or `spruce fence` names it, the gates of its wood. `pen:` is `pens:`. |
-| `paths` | `paths: 5 wide, across 8 from front, back 20 from left` | Optional, in the yard. Straight paths: `across 8 from front` runs left to right inside the yard's edge, its front row 8 from the site's front; `back 20 from left` front to back, its left column 20 from the site's left; each as wide as the line says, of the yard's path block or the one named (`polished andesite`). `stone brick edges` makes each path's two outer rows of that block (not where two cross); `lantern posts every 10` stands a post with a lantern on top on each edge every 10 blocks along, counted from the site's edge, none at or beside a crossing, 2 rows of oak fence or of the block named (`stone brick wall lantern posts every 10`). A path may instead be laid leg by leg from a start: `starting at 4 from left and 10 from front` (its middle there), then each leg `then 12 to the right` (`to the front`, `to the back`, `to the left`), `then 6 to the back right` a 45 degree leg of 6 steps (`front left`, `front right`, `back left`), and `rising 3` (or `falling 3`) after a leg climbs it that much along it, a slab of the path's block as a half step where the next block is a block higher; climbing a block a block, the leg is a flight of stairs. A path starting or ending on another makes a crossing or a tee, its lantern posts on the inner corners of its edge rows; each path that starts at a place is an odd number wide (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). |
+| `paths` | `paths: 5 wide, across 8 from front, back 20 from left` | Optional, in the yard. Straight paths: `across 8 from front` runs left to right inside the yard's edge, its front row 8 from the site's front; `back 20 from left` front to back, its left column 20 from the site's left; each as wide as the line says, of the yard's path block or the one named (`polished andesite`). `stone brick edges` makes each path's two outer rows of that block (not where two cross); `lantern posts every 10` stands a post with a lantern on top on each edge every 10 blocks along, counted from the site's edge, none at or beside a crossing, 2 rows of oak fence or of the block named (`stone brick wall lantern posts every 10`). A path may instead be laid leg by leg from a start: `starting at 4 from left and 10 from front` (its middle there), then each leg `then 12 to the right` (`to the front`, `to the back`, `to the left`), `then 6 to the back right` a 45 degree leg of 6 steps (`front left`, `front right`, `back left`), and `rising 3` (or `falling 3`) after a leg climbs it that much along it, a slab of the path's block as a half step where the next block is a block higher; climbing a block a block, the leg is a flight of stairs. A path starting or ending on another makes a crossing or a tee, its lantern posts on the inner corners of its edge rows; a path that starts at a place an even number wide has its extra row on the walker's right. On ground that isn't flat a path starts at the ground's level there; where it runs below the ground, the ground is cut away over it, open to the sky, a strip a block wide left between it and a drop (a cliff's face) cut down to a parapet a block high of the path's wall, or `then 2 to the right, in a tunnel`: 3 rows clear under the ground, its mouth open (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). |
 | `fountain` | `fountain: 4 wide, 4 deep, 10 from left, 6 from front` | Optional, in the yard. A basin standing there, its front-left corner that far from the site's left and front: a rim a block high round its edge, of the theme's walls' block or the one named (`stone bricks`), a coping of slabs on the rim (the rim's, or `polished diorite coping`), water inside on a floor of the rim's block. At least 3 x 3; not on a path or anything else standing there. A site may have more than one, a line each. `basin:` is `fountain:`. |
 | `stores` | `stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay` | Optional, in the yard. Yard stores on a patch that big, from that corner: the blocks named in turn like a chequerboard (`hay` and `hay bales` are hay blocks, `crates` barrels), each a block high or `stacked 2 high`. A site may say `stores:` more than once, a patch each; not on a path or anything else standing there. |
 | `lantern posts` | `lantern posts: at 3 and 12 from left, at 5 and 12 from front` | Optional, in the yard. A lantern post at every pair of the places said, each 2 rows of oak fence (or the block named) with a lantern on top, as the paths' posts. `lanterns:` and `lamp posts:` are the same. |
@@ -2541,7 +2542,8 @@ It writes, under `out/` (`--out` to change):
 | `<name>_iso.png` | the isometric view from the front corner on the side with the wing, a side door or another building |
 | `<name>_rear.png` | from behind, when there is something to see there: a back door (the house's or another building's), a chimney at the back, a shed roof, a wing, or a building behind the house |
 | `<name>_front.png` | the front elevation with rulers (on a long build the rulers number every 2, 5 or 10 blocks, so the numbers stay apart) |
-| `<name>_section.png` | a cut across the box, seen from the front, through a hearth in a side wall or else through the middle: for more than one storey, a cellar, or a floor raised or sunk |
+| `<name>_section.png` | a cut across the box, seen from the front, through a hearth in a side wall or else through the middle: for more than one storey, a cellar, or a floor raised or sunk; with a path cut into the ground, a cut along the path instead |
+| `<name>_cut.png` | a path cut into the ground: the cut close up, from the front corner |
 | `<name>_compare.png` | the building beside one built in Python, when its sidecar names one (below) |
 | `<name>_3d/<name>_viewer.html` | the layer-by-layer 3D viewer ([Exports](exports.md)) |
 | `<name>_3d/<name>.litematic`, `.nbt` | Litematica schematic and structure-block file |
@@ -2680,6 +2682,7 @@ its error messages) and how it is built (where its blocks go).
 | `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
 | `theme.py` | `theme:`: finding a theme's file, reading it over plain's, the words a theme can set (`LOOKS`) and the marks it may carry (`MARKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). |
 | `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
+| `ground.py` | `ground:`: a cliff and water; `level(site, x, z)`, the walking level anywhere on the site; `reshape`, setting a site built flat on its ground; `on_ground`, laying a yard part on the ground where it stands. |
 | `plan.py` | `plan:`: the shape of a round or octagonal plan, its wall ring, inside and flat faces, which every word building round the walls asks for (`rim`, `inside`, `faces`), and what a plan can't have yet. |
 | `box.py` | `box:` and `storeys:`: the box, its floor and its storeys, and the terraces where storeys are set back. |
 | `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
@@ -7615,3 +7618,72 @@ together), 45 the same block. Not yet: the hitching rail, the stores'
 stacks in the Python's own pattern, the basin's stone floor and
 weathering. No other file's blocks changed. The test is
 `tests/test_mason_gate_court.py`.
+
+### Step 102: ground that isn't flat
+
+Gave the site a shape (#243): `step102_cliff.mason` says `ground: cliff
+6 high, 12 back from the front, water 3 deep in front`: on a site 32 x 32
+the ground rises 6 blocks at z 12, stone from the bed's row up under two
+rows of dirt and the grass; in front of the face, water 3 deep (y -9 to
+-7) on gravel at y -10. A cottage stands on the clifftop at z 14, its
+ground y 0, its blocks exactly those of the same lines on a flat site.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `ground:` as a word | yes | The ground is the site's, said once, as the yard is. |
+| `cliff 7 high, 16 back from the front` | yes | How high, then where its face stands, from the front as `at:` counts. |
+| `water 3 deep in front` | yes | What is at the cliff's foot, and how deep. |
+| `heights: 0 0 7 7 ...` (a height map) | no | Numbers in a grid are a code; one cliff says the cliff dock. |
+| `hill`, `slope`, a cliff along a side | not yet | No greymantle module needs them. |
+
+| Choice | Why |
+|---|---|
+| y = 0 the house's ground | A house builds as it always has; its labels, sizes and every check stay as they were. The low ground's level is the cliff's height below. |
+| with no house, y = 0 the low ground | A yard on its own counts up from the front, as the water's surface. |
+| built flat, then set on the ground | One lookup (`level`) in place of the many places that take the ground as y = -1: the flat ground's blocks and the fence move to their column's level, the buildings stay; yard parts are laid on the ground where they stand. |
+| a building on one level | A box over the edge would hang or bury itself; Mason says so. |
+| no fence or lane on water | The yard ends at the water's edge. |
+
+The parsed model: `Ground` (ground.py: `cliff`, `back`, `water`, `block`,
+and `datum`, the height y = 0 stands at, set when the house is placed),
+on `Site.ground` (None with no `ground:` line); `level(site, x, z)`, the
+walking level at a column. The Build is unchanged: every coordinate in
+it is the world's. A path leg by leg starts at the ground's level where
+it starts (`lay_out_route(route, start)`); the step pictures draw the
+chunk edges on the ground at each level. A file with no `ground:` line
+runs none of it: every earlier file still compiles to exactly the same
+blocks.
+
+### Step 103: a path cut into the ground
+
+Took a path down a cliff (#244): `step103_stairs_cut_into_the_cliff.mason`
+is a cliff 7 high with water at its foot and one path, `2 wide, stone
+bricks, starting at 6 from left and 13 from front, then 2 to the right,
+falling 2, then 2 to the right, ...`: it starts on the clifftop beside
+the face and goes down it in three flights of 2 stone brick stairs with a
+landing 2 long between each, then 2 on `in a tunnel` along the foot. Where
+it runs below the ground the ground is cut away over it, open to the sky;
+the face between it and the water is cut down to a stone brick wall a
+block high; the tunnel is 3 rows clear under the clifftop, its mouth open
+on the face, its floor at y 0, the water's top row y -1.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| a path's legs, falling | yes | Stairs and landings are what a path climbing a block a block already says (step 100b); the cliff is what it cuts. |
+| the cut, the parapet, unsaid | yes | They follow from the ground and the path: one rule, nothing to name. |
+| `in a tunnel` after a leg | yes | Whether a leg is under the rock is the one thing the rule can't know. |
+| `stairs: cut into the cliff` | no | `stairs:` is a building's; a new word for what the path says. |
+| `railed` | not yet | The parapet comes with the cut; a rail elsewhere waits on a module. |
+
+| Choice | Why |
+|---|---|
+| a path 2 wide, its extra row on the walker's right | The cliff dock's stair is 2 wide; on the right whichever way it goes. Step 100's 'make it an odd number wide' is gone. |
+| the parapet the path's block's wall | The Python dock's stone brick wall. |
+| the tunnel 3 rows clear | The Python dock's foot tunnel. |
+| the cut open to the sky | The Python dock's notch. |
+
+The parsed model: `Route.tunnels`, the index of each leg in a tunnel;
+`Paths.cuts` and `Paths.rails` set when built. The step pictures add
+`_cut.png` (the cut close up) and `_section.png` (cut along the path)
+when a path is cut in. A path on a flat site never runs below the
+ground: every earlier file still compiles to exactly the same blocks.

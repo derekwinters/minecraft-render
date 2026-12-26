@@ -1,0 +1,10 @@
+# Step 103: a path cut into the ground. A cliff 7 high, as step 102 with no house:
+# a path 2 wide of stone bricks starts on the clifftop at the cliff's
+# face and goes down it to the right, three flights of 2 stairs with a
+# landing 2 long between each, then 2 on along the foot in a tunnel. Where
+# a path runs below the ground the ground is cut away over it: open to the
+# sky, the face left as a parapet a block high of stone brick wall; in a
+# tunnel, 3 rows clear under the rock, its mouth open onto the water.
+site: 2x2 chunks
+ground: cliff 7 high, 12 back from the front, water 3 deep in front
+paths: 2 wide, stone bricks, starting at 6 from left and 13 from front, then 2 to the right, falling 2, then 2 to the right, then 2 to the right, falling 2, then 2 to the right, then 2 to the right, falling 2, then 2 to the right, in a tunnel

@@ -55,6 +55,7 @@ from .words import parse
 from . import plots as PL
 from ..palette import PALETTE
 from .geometry import _fence
+from .ground import check_level, level, on_ground, reshape
 from . import wallrun as RUN
 from .walls import UPPER_FLOOR_BLOCK
 from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
@@ -125,16 +126,26 @@ def compile_text(text, src='<text>', folder=None):
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
     site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
+    site.ground = facts['ground'][1] if 'ground' in facts else None
     house, ground = _house(src, facts, looks, name, site)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge') if w_ in line)
+    if site.ground:                                     # y = 0 is the house's ground (ground.py)
+        site.ground.datum = check_level(src, line[first], site, footprint(house), 'house')
     others = {}
     for title in in_order(src, groups):                 # a building against another after it
         mine = groups[title]
         check_other(src, title, mine, groups)
         others[title] = _house(src, mine, looks, name, site, title, house, others)[0]
+        if site.ground and check_level(src, mine[next(w_ for w_ in ('at', 'box') if w_ in mine)][0], site,
+                                       footprint(others[title]), title) != site.ground.datum:
+            _err(src, mine['at'][0] if 'at' in mine else mine['box'][0],
+                 f"the {title} stands on another level than the house: every building stands on the house's "
+                 f"level so far")
         stand_beside(src, house, others, title, mine, ground)
     house.others = others
     open_between(src, house, facts, others, groups)     # 'room open to: house': the wall between taken out
     yard, w, box = house.yard, house.world, house.box
+    before = dict(w.blocks) if site.ground else None    # the buildings, before the yard's fence
     if yard:                                            # round every building
         boxes = footprint(house) + [k for o in others.values() for k in footprint(o)]
         if yard.to:                                     # the fence's back edge along that building's front
@@ -142,6 +153,8 @@ def compile_text(text, src='<text>', folder=None):
         walled = build_fence(src, line['yard'], w, site, box, yard, boxes)
         if walled and box.weathered:                    # the yard's wall, weathered with the house
             weather_walls(w, box, house.wing, walled)
+    if site.ground:                                     # the ground set on its levels, under the buildings
+        reshape(w, site, ground, before)
     _yard_parts(src, facts, house, looks)
     return house
 
@@ -162,7 +175,7 @@ def _yard_parts(src, facts, b, looks):
     if not got and not things:
         return
     w, site, yard = b.world, b.site, b.yard
-    taken = {(x, z) for (x, y, z) in w.blocks if 0 <= y <= 2}
+    taken = {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}   # on the ground there
 
     def keep_out(word, more=()):
         ring = set(yard.ring) if word == 'pens' and yard else set()   # a pen's fence may be the yard's
@@ -178,30 +191,32 @@ def _yard_parts(src, facts, b, looks):
     path_block = yard.path_block if yard else 'dirt_path'
     if 'paths' in got:
         lo = yard.lane if yard else 0
-        PL.build_paths(w, site, got['paths'], got['paths'].block or path_block,
-                       (lo, site.width - 1 - lo, site.depth - 1 - lo))
-        if got['paths'].routes:                         # paths that bend and climb
-            PL.build_routes(w, got['paths'], got['paths'].block or path_block, keep_out('paths'))
+        on_ground(w, site, lambda w: PL.build_paths(w, site, got['paths'], got['paths'].block or path_block,
+                                                    (lo, site.width - 1 - lo, site.depth - 1 - lo)))
+        if got['paths'].routes:                         # paths that bend and climb, from the ground at their start
+            PL.build_routes(w, got['paths'], got['paths'].block or path_block, keep_out('paths'),
+                            lambda x, z: level(site, x, z))
     if 'plots' in got:
-        PL.build_plots(w, got['plots'], path_block, keep_out('plots'))
+        on_ground(w, site, lambda w: PL.build_plots(w, got['plots'], path_block, keep_out('plots')))
     if 'pens' in got:
         pens = got['pens']
         fence = pens.fence or (yard.fence_block if yard and yard.fence == 'fence' and yard.fence_block else
                                _fence(looks['patio'][0] if 'patio' in looks else 'oak_planks'))
         wood = fence.removesuffix('_fence')
-        PL.build_pens(w, pens, fence, wood + '_fence_gate' if wood + '_fence_gate' in PALETTE else 'oak_fence_gate',
-                      keep_out('pens'))
+        on_ground(w, site, lambda w: PL.build_pens(w, pens, fence, wood + '_fence_gate' if wood + '_fence_gate' in
+                                                   PALETTE else 'oak_fence_gate', keep_out('pens')))
     b.plots, b.pens, b.paths = got.get('plots'), got.get('pens'), got.get('paths')
     walked = set(b.paths.cells) if b.paths else set()   # nothing stands on a path
     for key, thing in things:                           # what stands in the yard, on ground left free
         word = _one(key)
         if word == 'fountain':
-            PL.build_fountain(w, thing, thing.rim or b.box.walls or 'stone_bricks', keep_out(key, walked))
+            on_ground(w, site, lambda w: PL.build_fountain(w, thing, thing.rim or b.box.walls or 'stone_bricks',
+                                                           keep_out(key, walked)))
         elif word == 'stores':
-            PL.build_stores(w, thing, keep_out(key, walked))
+            on_ground(w, site, lambda w: PL.build_stores(w, thing, keep_out(key, walked)))
         else:
-            PL.build_lanterns(w, thing, keep_out(key, walked))
-        walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y <= 2}
+            on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked)))
+        walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}
     b.yard_things = [thing for _, thing in things]
 
 
@@ -211,10 +226,11 @@ def _grounds(src, facts, looks, name):
     got = {word: fact[1] for word, fact in facts.items()}
     line = {word: fact[0] for word, fact in facts.items()}
     for word in got:
-        if _one(word) not in ('theme', 'site') + YARD_WORDS:
+        if _one(word) not in ('theme', 'site', 'ground') + YARD_WORDS:
             _err(src, line[word], f"a {word} belongs to a building: add a 'box:' line, or leave the {word} out")
     theme = {word: look for word, (look, _) in looks.items()}
     site = got.get('site') or Site(CHUNK, CHUNK)
+    site.ground = got.get('ground')                     # with no house, y = 0 is the low ground in front
     yard = got.get('yard') or Yard()
     if yard.path:
         _err(src, line['yard'], "a yard's path goes to a front door: with no building, lay paths with 'paths:', "
@@ -231,8 +247,11 @@ def _grounds(src, facts, looks, name):
     w = World()
     lay_ground(w, site, box, 0)
     build_yard_ground(w, site, yard)
+    flat = dict(w.blocks) if site.ground else None      # the flat ground, its lane and paths
     if yard.fence:
         build_fence(src, line['yard'], w, site, box, yard)
+    if site.ground:
+        reshape(w, site, flat, flat)
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, theme=name,
               themed=given_by_theme({}, theme, looks, name, None), yard=yard if 'yard' in line else None)
