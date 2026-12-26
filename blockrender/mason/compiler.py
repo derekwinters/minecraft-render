@@ -103,6 +103,7 @@ class Build:
     plots: object = None     # crop plots in the yard (plots.Plots)
     pens: object = None      # fenced pens in the yard (plots.Pens)
     paths: object = None     # straight paths across the yard (plots.Paths)
+    yard_things: list = field(default_factory=list)   # fountains, stores and lantern posts in the yard (plots.py)
 
 
 def compile_text(text, src='<text>', folder=None):
@@ -116,7 +117,7 @@ def compile_text(text, src='<text>', folder=None):
     line = {word: fact[0] for word, fact in facts.items()}
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
-    if not {'box', 'wall run', 'bridge'} & set(facts) and {'yard', 'plots', 'pens', 'paths'} & set(facts) \
+    if not {'box', 'wall run', 'bridge'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _grounds(src, facts, looks, name)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts:
@@ -145,24 +146,34 @@ def compile_text(text, src='<text>', folder=None):
     return house
 
 
+YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts')   # what stands in a yard
+
+
+def _one(key):
+    """'stores 2' -> 'stores': a repeated word's key, the word itself."""
+    return next((w_ for w_ in YARD_WORDS + ('tower',) if key == w_ or key.startswith(w_ + ' ')), key)
+
+
 def _yard_parts(src, facts, b, looks):
     """The plots, pens and paths in the yard (plots.py), on ground no
     building or fence stands on."""
     got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
-    if not got:
+    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts')]
+    if not got and not things:
         return
     w, site, yard = b.world, b.site, b.yard
     taken = {(x, z) for (x, y, z) in w.blocks if 0 <= y <= 2}
 
-    def keep_out(word):
+    def keep_out(word, more=()):
         ring = set(yard.ring) if word == 'pens' and yard else set()   # a pen's fence may be the yard's
+        what = _one(word)
 
         def check(x, z):
             if not (0 <= x < site.width and 0 <= z < site.depth):
-                _err(src, facts[word][0], f"the {word} run off the site at x = {x}, z = {z}: move them, or make "
+                _err(src, facts[word][0], f"the {what} run off the site at x = {x}, z = {z}: move them, or make "
                                           f"the site bigger")
-            if (x, z) in taken - ring:
-                _err(src, facts[word][0], f"the {word} run into what stands at x = {x}, z = {z}: move them")
+            if (x, z) in (taken | set(more)) - ring:
+                _err(src, facts[word][0], f"the {what} run into what stands at x = {x}, z = {z}: move them")
         return check
     path_block = yard.path_block if yard else 'dirt_path'
     if 'paths' in got:
@@ -181,6 +192,17 @@ def _yard_parts(src, facts, b, looks):
         PL.build_pens(w, pens, fence, wood + '_fence_gate' if wood + '_fence_gate' in PALETTE else 'oak_fence_gate',
                       keep_out('pens'))
     b.plots, b.pens, b.paths = got.get('plots'), got.get('pens'), got.get('paths')
+    walked = set(b.paths.cells) if b.paths else set()   # nothing stands on a path
+    for key, thing in things:                           # what stands in the yard, on ground left free
+        word = _one(key)
+        if word == 'fountain':
+            PL.build_fountain(w, thing, thing.rim or b.box.walls or 'stone_bricks', keep_out(key, walked))
+        elif word == 'stores':
+            PL.build_stores(w, thing, keep_out(key, walked))
+        else:
+            PL.build_lanterns(w, thing, keep_out(key, walked))
+        walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y <= 2}
+    b.yard_things = [thing for _, thing in things]
 
 
 def _grounds(src, facts, looks, name):
@@ -189,7 +211,7 @@ def _grounds(src, facts, looks, name):
     got = {word: fact[1] for word, fact in facts.items()}
     line = {word: fact[0] for word, fact in facts.items()}
     for word in got:
-        if word not in ('theme', 'site', 'yard', 'plots', 'pens', 'paths'):
+        if _one(word) not in ('theme', 'site') + YARD_WORDS:
             _err(src, line[word], f"a {word} belongs to a building: add a 'box:' line, or leave the {word} out")
     theme = {word: look for word, (look, _) in looks.items()}
     site = got.get('site') or Site(CHUNK, CHUNK)

@@ -97,6 +97,9 @@ brick box in the middle of a one-chunk plot of grass.
 | `plots` | `plots: 2 wide, 8 deep, 3 from left, 4 from front, wheat, carrots, potatoes` | Optional, in the yard, said once for the site. A strip of crop plots, one for each crop named, left to right from that corner (counted from the site's edges, as `at:` is), each `2 wide` and `8 deep`, in pairs either side of a channel of water a block wide (a lone last plot has its channel on its left); `a path every 4 plots` puts a path a block wide of the yard's path block after every 4 (an even number). Each crop grows on the ground it needs (sand under sugar cane and cactus, soul sand under nether wart, podzol under mushrooms, farmland under the rest, dirt under any other block), as tall as it grows (sugar cane 3, bamboo 8, a pitcher plant 2), cactus, pumpkins and melons on every other block. `pumpkins`, `melons`, `beetroot`, `mushrooms`, `berries` are the game's own names said plainly. A site may have plots, pens and paths with no building at all (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). `plot:` is `plots:`. |
 | `pens` | `pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the left` | Optional, in the yard. Fenced pens one behind the other, each `9 wide` inside, as deep as each number in turn, sharing the fence between two, the fence's front-left corner at that place; each pen's gate in its left fence at its front row (`gates on the right`, or `gates at the front`: in the middle of its front fence). The fence is the yard's, or `spruce fence` names it, the gates of its wood. `pen:` is `pens:`. |
 | `paths` | `paths: 5 wide, across 8 from front, back 20 from left` | Optional, in the yard. Straight paths: `across 8 from front` runs left to right inside the yard's edge, its front row 8 from the site's front; `back 20 from left` front to back, its left column 20 from the site's left; each as wide as the line says, of the yard's path block or the one named (`polished andesite`). `stone brick edges` makes each path's two outer rows of that block (not where two cross); `lantern posts every 10` stands a post with a lantern on top on each edge every 10 blocks along, counted from the site's edge, none at or beside a crossing, 2 rows of oak fence or of the block named (`stone brick wall lantern posts every 10`). A path may instead be laid leg by leg from a start: `starting at 4 from left and 10 from front` (its middle there), then each leg `then 12 to the right` (`to the front`, `to the back`, `to the left`), `then 6 to the back right` a 45 degree leg of 6 steps (`front left`, `front right`, `back left`), and `rising 3` (or `falling 3`) after a leg climbs it that much along it, a slab of the path's block as a half step where the next block is a block higher; climbing a block a block, the leg is a flight of stairs. A path starting or ending on another makes a crossing or a tee, its lantern posts on the inner corners of its edge rows; each path that starts at a place is an odd number wide (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). |
+| `fountain` | `fountain: 4 wide, 4 deep, 10 from left, 6 from front` | Optional, in the yard. A basin standing there, its front-left corner that far from the site's left and front: a rim a block high round its edge, of the theme's walls' block or the one named (`stone bricks`), a coping of slabs on the rim (the rim's, or `polished diorite coping`), water inside on a floor of the rim's block. At least 3 x 3; not on a path or anything else standing there. A site may have more than one, a line each. `basin:` is `fountain:`. |
+| `stores` | `stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay` | Optional, in the yard. Yard stores on a patch that big, from that corner: the blocks named in turn like a chequerboard (`hay` and `hay bales` are hay blocks, `crates` barrels), each a block high or `stacked 2 high`. A site may say `stores:` more than once, a patch each; not on a path or anything else standing there. |
+| `lantern posts` | `lantern posts: at 3 and 12 from left, at 5 and 12 from front` | Optional, in the yard. A lantern post at every pair of the places said, each 2 rows of oak fence (or the block named) with a lantern on top, as the paths' posts. `lanterns:` and `lamp posts:` are the same. |
 | `open to` | `room open to: house` | Optional. Takes out the wall this building shares with that one, so the two are one room: between their corner posts, on every storey the two have at one level, a row left over each opening as its lintel, the floors as they were (see [How a building opens into another](#how-a-building-opens-into-another)). Either building may say it (`open to: room` on the house is the same); `joined to`, `open into` and `opens into` are the same. Several are written `open to: house and shed`. |
 | `walk` | `walk: crenellated, railed` | Optional, on a wall run or a bridge. On a bridge, `parapet` (a row of the walls' block, `crenellated` merlons on it) or `railed` (the walls' wall block, or `railed with spruce fence`) runs along both edges of the deck, at the walking level. On a wall run its top row is a walk: `parapet` a row of the walls' block on the field face, `crenellated` merlons on it every other block (`crenellated` alone says both), `railed` a rail of the walls' wall block on the inner face (`railed with spruce fence` names it); `corbelled 1 out` stands the parapet a block out of the field face on a course of upside-down stairs of the walls (`on deepslate brick corbels` names their block), the walk a block wider. `wall walk:` is `walk:`. |
 
@@ -1134,6 +1137,19 @@ corners, either side of a tee's branch and across from it, then in pairs
 where a path's middle crosses a line ending in 0 (x for a leg mostly
 across, z for one mostly back), none within 4 of where paths meet, none
 within 2 of another, none on stairs.
+
+### How a fountain, stores and lantern posts are built
+
+They are laid after the paths, each on ground nothing else stands on: a
+path, a building, the yard's fence, plots or pens, or another of them,
+in the order the lines come. A fountain's rim is a ring a block high
+with its coping of slabs on top, the water inside level with the ground
+on a floor of the rim's block, so the water's surface is a block under
+the coping. Stores go in turn along each row from its left, the next row
+starting one further on, so a patch of two kinds is a chequerboard.
+Lantern posts stand at every pair of the places said: two places from
+the left and two from the front are four posts, a block of fence each
+row and a lantern on top.
 
 ### How a yard is built
 
@@ -2680,7 +2696,7 @@ its error messages) and how it is built (where its blocks go).
 | `tower.py` | `tower:`: the corner tower, and a corbelled turret; the places a wall run's towers may name. |
 | `batter.py` | A battered foot round a box, along a wall run's field face and round towers; the walls and tower lines read it (`walls.py`: `BATTER`, `battered_rows`). |
 | `bridge.py` | `bridge:`, `arches:` and `piers:`: a building that is a bridge, its arches or piers laid out along it and built under its deck, its walk on the deck's edges. `compiler.py` builds one in place of a box (`_bridge`); a building on its deck goes through `on the bridge`. |
-| `plots.py` | `plots:`, `pens:` and `paths:`: the crop table, reading each line and laying each out in the yard. `compiler.py` builds them after the yard (`_yard_parts`), and builds a site with a yard and no building (`_grounds`). |
+| `plots.py` | `plots:`, `pens:`, `paths:` (straight, or leg by leg: `Route`, `build_routes`), `fountain:`, `stores:` and `lantern posts:`: the crop table, reading each line and laying each out in the yard. `compiler.py` builds them after the yard (`_yard_parts`), and builds a site with a yard and no building (`_grounds`). |
 | `passage.py` | `passage:`: the gate passage's columns, its arch and portcullis, through a wall run or a box. |
 | `wallrun.py` | `wall run:` and `walk:`: a building that is a wall, straight or round a square, its walk, and its towers' boxes and doorways. `compiler.py` builds one in place of a box (`_wall_run`). |
 | `chimney.py` | `chimney:`: the column, the hearth and the cap. |
@@ -7534,3 +7550,66 @@ stones); 21 of its 23 lantern posts, every one of Mason's among them.
 Not yet: the landing pad and its posts, the chevron walk, the inlays, the
 mound beyond the path, the gate stub, the river and the bridge. No other
 file's blocks changed. The test is `tests/test_mason_path.py`.
+
+### Step 101: a fountain in a paved yard
+
+Stood a fountain in a yard (#241): `step101_fountain.mason` is a yard on
+its own paved with stone bricks inside a gravel lane, a path 3 wide
+across it at z 2, and `fountain: 5 wide, 5 deep, 6 from left, 6 from
+front, stone bricks, polished diorite coping`: a rim of stone bricks at
+y 0 round x 6 to 10, z 6 to 10, polished diorite slabs on it at y 1, and
+nine blocks of water inside at y 0 on stone bricks.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `fountain:` as a word | yes | A thing that stands in a yard, as a pen does; its size and place as the plots and pens say them. |
+| `polished diorite coping` | yes | The rim's cap is what a person names; slabs of it follow. |
+| `basin:` | same | How else it is said. |
+| `fountain: ..., 2 x 2 water` | no | The water is what the rim leaves. |
+| a jet or a spout | not yet | The greymantle basin has none. |
+
+| Choice | Why |
+|---|---|
+| the rim the theme's walls' block | The court's `wall` role. |
+| the water on a floor of the rim's block | One block fewer to name; the court's basin floor is stone. |
+
+The parsed model: `Fountain` (plots.py), and `Build.yard_things`, the
+yard's fountains, stores and lantern posts in their lines' order.
+`fountain:`, `stores:` and `lantern posts:` may each be said more than
+once, as a wall run's `tower:` (`REPEATS`). Every earlier file still
+compiles to exactly the same blocks.
+
+### Refinement after step 101
+
+Stores and lantern posts (#242,
+`step101b_stores_and_lantern_posts.mason`: the step 101 yard with
+`stores: 3 wide, 2 deep, 2 from left, 11 from front, barrels and hay`, a
+second patch `stacked 2 high`, and `lantern posts: at 3 and 12 from left,
+at 5 and 13 from front`): barrels and hay bales in turn on each patch, and
+four posts of oak fence with a lantern on each.
+
+| Before | After | Why |
+|---|---|---|
+| a yard had pens, plots and paths | stores and posts standing in it too | The gate court's stores and lanterns. |
+| posts stood along paths | at places of their own | The court's posts stand either side of its route, 3 out. |
+
+| Alternative | Why not |
+|---|---|
+| each stack spelled out (`Bh, hb`) | A pattern of letters is a code to learn; in turn reads plainly. |
+| `lantern post:` a line each | Four lines for four posts; two lists say a grid. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 56: the gate court
+
+Steps 101 and 101b wrote the **gate court**, its fountain variant
+(`scenes/greymantle/gate_court.mason`): a yard on its own, its main route
+a path 4 wide of dirt path at x 6 to 9, a lantern post either side front
+and back at x 3 and 12, z 5 and 12, the basin at x 10 to 13, z 6 to 9
+with its polished diorite coping, and the two patches of stores. Its
+posts, basin and stores land cell for cell: of the Python court's 60
+blocks, 53 are where Mason has one too (Mason 54; 0.87 of the two
+together), 45 the same block. Not yet: the hitching rail, the stores'
+stacks in the Python's own pattern, the basin's stone floor and
+weathering. No other file's blocks changed. The test is
+`tests/test_mason_gate_court.py`.

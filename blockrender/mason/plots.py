@@ -32,6 +32,17 @@ block, and `lantern posts every 10` stands a pair of posts with a lantern
 on top on the edges, one each side, every 10 blocks along, counted from
 the site's edge (the posts 2 rows of oak fence, or `stone brick wall
 lantern posts every 10`).
+
+`fountain: 4 wide, 4 deep, 10 from left, 6 from front` stands a basin
+there: a rim a block high round its edge (the theme's walls' block, or
+the one named), a coping of slabs on the rim (the rim's, or `polished
+diorite coping`), water inside on a floor of the rim's block.
+`stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay`
+stacks yard stores on that patch, the two named in turn like a
+chequerboard (`stacked 2 high` for two rows); a site may say `stores:`
+more than once. `lantern posts: at 3 and 12 from left, at 5 and 12 from
+front` stands a lantern post at every pair of those places, as the
+paths' posts are.
 """
 import re
 from dataclasses import dataclass, field
@@ -59,6 +70,12 @@ CROP_NAMES = {'pumpkin': 'pumpkin_stem', 'pumpkins': 'pumpkin_stem', 'melon': 'm
 POST_ROWS = 2             # a lantern post's rows under its lantern
 POST_BLOCK = 'oak_fence'  # a lantern post's block when the line names none
 FROM = r'(\d+)(?: blocks?)? from (?:the )?(left|front)(?: edge)?'
+FOUNTAIN = 'fountain: 4 wide, 4 deep, 10 from left, 6 from front'
+STORES = 'stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay'
+LANTERNS = 'lantern posts: at 3 and 12 from left, at 5 and 12 from front'
+STORE_NAMES = {'hay': 'hay_block', 'hay bales': 'hay_block', 'hay bale': 'hay_block', 'bales': 'hay_block',
+               'barrels': 'barrel', 'crates': 'barrel', 'chests': 'chest', 'logs': 'oak_log',
+               'firewood': 'oak_log', 'pumpkins': 'pumpkin', 'melons': 'melon'}
 
 
 @dataclass
@@ -86,6 +103,39 @@ class Pens:
     fence: str = ''       # '' : the yard's fence block, else oak
     boxes: list = field(default_factory=list)   # (x0, x1, z0, z1) of each pen's inside, set when built
     gate_cells: list = field(default_factory=list)
+
+
+@dataclass
+class Fountain:
+    """A basin in the yard: a rim, a coping on it, water inside."""
+    wide: int
+    deep: int
+    x: int                # its front-left corner, from the site's edges
+    z: int
+    rim: str = ''         # '' : the theme's walls' block
+    coping: str = ''      # its slabs; '' : the rim's
+    water: list = field(default_factory=list)   # (x, z) of each water block, set when built
+
+
+@dataclass
+class Stores:
+    """Yard stores on a patch: blocks in turn like a chequerboard."""
+    wide: int
+    deep: int
+    x: int
+    z: int
+    blocks: list          # the blocks in turn
+    high: int = 1         # rows in each stack
+    cells: list = field(default_factory=list)   # (x, z) of each stack, set when built
+
+
+@dataclass
+class Lanterns:
+    """Lantern posts at every pair of the places said."""
+    xs: list
+    zs: list
+    block: str = POST_BLOCK
+    cells: list = field(default_factory=list)   # (x, z) of each, set when built
 
 
 @dataclass
@@ -236,7 +286,109 @@ def read_paths(src, n, value):
     return pa
 
 
+def _at(src, n, p, at, example):
+    """'10 from left' into at {'left': 10}."""
+    m = re.fullmatch(FROM, p)
+    if not m:
+        return False
+    if m[2] in at:
+        _err(src, n, f"'{p}': say how far from the {m[2]} once, like '{example}'")
+    at[m[2]] = int(m[1])
+    return True
+
+
+def read_fountain(src, n, value):
+    """'4 wide, 4 deep, 10 from left, 6 from front, stone bricks, polished diorite coping' -> Fountain."""
+    size, at, rim, coping = {}, {}, '', ''
+    for p in _phrases(value):
+        if m := re.fullmatch(r'(\d+)(?: blocks?)? (wide|deep)', p):
+            size[m[2]] = int(m[1])
+        elif _at(src, n, p, at, FOUNTAIN):
+            continue
+        elif m := re.fullmatch(r'(?:an? |with an? )?(?:(.+?) coping|coping of (.+))', p):
+            coping = _block(src, n, m[1] or m[2])
+        elif re.fullmatch(r'(?:a )?(?:basin|pool|fountain)', p):
+            continue
+        else:
+            rim = _block(src, n, p)
+    if 'wide' not in size or 'deep' not in size or len(at) < 2:
+        _err(src, n, f"say how wide and deep the fountain is and where it stands, like '{FOUNTAIN}'")
+    if min(size.values()) < 3:
+        _err(src, n, "a fountain is at least 3 wide and 3 deep: its rim round water")
+    return Fountain(size['wide'], size['deep'], at['left'], at['front'], rim, coping)
+
+
+def read_stores(src, n, value):
+    """'2 wide, 3 deep, 2 from left, 8 from front, barrels and hay, stacked 2 high' -> Stores."""
+    size, at, blocks, high = {}, {}, [], 1
+    for p in _phrases(value):
+        if m := re.fullmatch(r'(\d+)(?: blocks?)? (wide|deep)', p):
+            size[m[2]] = int(m[1])
+        elif _at(src, n, p, at, STORES):
+            continue
+        elif m := re.fullmatch(r'(?:stacked )?(\d+)(?: blocks?)? (?:high|tall)', p):
+            high = int(m[1])
+        else:
+            blocks.append(STORE_NAMES.get(p) or _block(src, n, p))
+    if 'wide' not in size or 'deep' not in size or len(at) < 2 or not blocks:
+        _err(src, n, f"say the stores' patch, where it is and what is stored, like '{STORES}'")
+    return Stores(size['wide'], size['deep'], at['left'], at['front'], blocks, high)
+
+
+def read_lanterns(src, n, value):
+    """'at 3 and 12 from left, at 5 and 12 from front, oak fence' -> Lanterns."""
+    got, waiting, block = {'left': [], 'front': []}, [], POST_BLOCK
+    for p in _phrases(value):
+        if m := re.fullmatch(r'(?:at )?(\d+)', p):
+            waiting.append(int(m[1]))
+        elif m := re.fullmatch(r'(?:at )?' + FROM, p):
+            got[m[2]] += waiting + [int(m[1])]
+            waiting = []
+        else:
+            block = _block(src, n, p)
+    if waiting or not got['left'] or not got['front']:
+        _err(src, n, f"say where the posts stand, from the left and from the front, like '{LANTERNS}'")
+    return Lanterns(got['left'], got['front'], block)
+
+
 # ------------------------------------------------------------------ building
+def build_fountain(w, f, rim, keep_out):
+    """The rim a block high round the edge with its coping on it; inside,
+    water on a floor of the rim's block."""
+    coping = slab_of(f.coping or rim) or f.coping or rim   # a coping of slabs, of the block named
+    for x in range(f.x, f.x + f.wide):
+        for z in range(f.z, f.z + f.deep):
+            keep_out(x, z)
+            if x in (f.x, f.x + f.wide - 1) or z in (f.z, f.z + f.deep - 1):
+                w.put(x, 0, z, rim)
+                w.put(x, 1, z, coping, **({'half': 'bottom'} if coping.endswith('_slab') else {}))
+            else:
+                w.put(x, -1, z, rim)
+                w.put(x, 0, z, 'water')
+                f.water.append((x, z))
+
+
+def build_stores(w, st, keep_out):
+    """The stores' blocks in turn like a chequerboard, each stack as high as said."""
+    for x in range(st.x, st.x + st.wide):
+        for z in range(st.z, st.z + st.deep):
+            keep_out(x, z)
+            blk = st.blocks[(x - st.x + z - st.z) % len(st.blocks)]
+            for y in range(st.high):
+                w.put(x, y, z, blk)
+            st.cells.append((x, z))
+
+
+def build_lanterns(w, la, keep_out):
+    """A post of its block POST_ROWS high and a lantern on top at each pair of places."""
+    for x in la.xs:
+        for z in la.zs:
+            keep_out(x, z)
+            w.fill(x, 0, z, x, POST_ROWS - 1, z, la.block)
+            w.put(x, POST_ROWS, z, 'lantern')
+            la.cells.append((x, z))
+
+
 def build_plots(w, plots, path_block, keep_out):
     """The strip, left to right: each pair a plot, water, a plot; a path after every so many."""
     x, k, crops = plots.x, 0, plots.crops

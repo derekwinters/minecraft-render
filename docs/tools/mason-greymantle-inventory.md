@@ -41,14 +41,14 @@ numbers are the open GitHub issues for a gap.
 | Gatehouse | twin towers flanking a gate passage in the curtain | nearly (`gatehouse.mason`: the body with its arched passage and portcullis, towers at the front corners a storey taller, curtain stubs as wall runs) | towers 2 out at the front and flush at the sides (Mason's stand a block out of both walls), their corbelled tops, the body's corbelled parapet, the diorite surround |
 | Curtain wall | 4-thick wall round the ward, corner and seam towers | nearly (`curtain.mason`: the ring as a wall run, its corbelled crenellated walk and rail, buttresses every 8, corner and seam towers 2 out, the gate passage) | the stone wall rail and lantern posts (ward 1's current face), the towers' corbelled tops (its battered plinth and the corner towers' stair ring done, step 94) |
 | Mini gate | passage through the curtain | nearly (`mini-gate/mini_gate.mason`, form A: a stretch of wall run, its seam tower opened as an arched passage with a portcullis) | a crenellated tower top, the arch rings, the wall rail and lantern posts (its battered plinth done, step 94) |
-| Gate court | paved court with a fountain and stores | no | a fountain and stores in a paved yard (the yard is a word now) |
+| Gate court | paved court with a fountain and stores | yes (done: `gate_court.mason`, a yard on its own: its route, lantern posts, basin and stores cell for cell) | the hitching rail, the stores stacked in the Python's pattern, the basin's stone floor |
 | Food farm | sixteen crop plots in a strip | yes (done: `food_farm.mason`, fifteen plots in pairs round water, a yard on its own) | the berry bed, service bay, lantern posts, cocoa posts |
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | no | ground that isn't flat (a cliff, water), two buildings on a site |
 | Stone arch bridge | 5-wide deck on 20-block arched bays | yes (done: `bridges/stone-arch/stone_arch_bridge.mason`, its deck on three arches 17 wide) | the river and banks (ground that isn't flat), buttresses on the 20s, lantern and block posts, cornice, kerbs |
 | Timber bridge | covered bridge on stone piers | yes (done: `bridges/timber/timber_bridge.mason`, on two piers, its cover a building open on posts on the deck) | the river and banks, sills and braces, portal lintels and gable infill, lantern posts |
 | Path | 5-wide path network with posts | nearly (`path/path.mason`: the showcase's six paths leg by leg, 45 degree bends, the climb with its half steps, the gate stairs, crossing and tee posts, 598 of 618 cells at the Python's level) | the landing pad, the chevron walk's mix, inlays, the mound beyond the path, the gate stub, river and bridge (ground that isn't flat) |
 
-**19 yes, 10 nearly, 2 no** (31 modules). Written in Mason so far: all nineteen of the `yes` and all ten `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall, the mini gate, the animal pens, the barracks, the large bank and the path).
+**20 yes, 10 nearly, 1 no** (31 modules). Written in Mason so far: all twenty of the `yes` and all ten `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall, the mini gate, the animal pens, the barracks, the large bank and the path).
 
 ## Missing words, most needed first
 
@@ -256,3 +256,11 @@ leg climbing a block a block is a flight; a path starting on another a
 crossing or a tee, with its posts). The **path** is written, `nearly`.
 Gaps found on the way: a landing pad at a path's end, a walk of mixed
 blocks, and the mound round a climb (ground that isn't flat).
+
+
+Steps 101 to 101b gave the yard a fountain (#241, `fountain: 4 wide, 4
+deep, 10 from left, 6 from front, stone bricks, polished diorite
+coping`), stores (#242, `stores: 2 wide, 3 deep, 2 from left, 8 from
+front, barrels and hay`, said more than once) and lantern posts at places
+of their own (`lantern posts: at 3 and 12 from left, at 5 and 12 from
+front`). The **gate court** is written, `yes`.

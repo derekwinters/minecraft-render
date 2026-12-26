@@ -18,7 +18,7 @@ from .jetty import read_jetty
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
-from .plots import read_paths, read_pens, read_plots
+from .plots import read_fountain, read_lanterns, read_paths, read_pens, read_plots, read_stores
 from .raised_and_sunk import read_raised, read_sunk
 from .reading import _err, _hint
 from .roof import read_roof
@@ -67,6 +67,9 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'plots': read_plots,
     'pens': read_pens,
     'paths': read_paths,
+    'fountain': read_fountain,
+    'stores': read_stores,
+    'lantern posts': read_lanterns,
     'open to': read_open_to,
     'walk': read_walk,
     'arches': read_arches,
@@ -76,7 +79,8 @@ SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories':
            'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
            'joined to': 'open to', 'opening into': 'open to', 'open into': 'open to', 'opens into': 'open to',
            'opens to': 'open to', 'run of wall': 'wall run', 'wall walk': 'walk', 'walkway': 'walk',
-           'allure': 'walk', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage'}
+           'allure': 'walk', 'lanterns': 'lantern posts', 'lamp posts': 'lantern posts', 'basin': 'fountain',
+           'yard stores': 'stores', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
@@ -136,7 +140,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tower',)      # words a wall run may say more than once, each line a set of its own ('tower 2')
+REPEATS = ('tower', 'stores', 'fountain', 'lantern posts')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
@@ -144,7 +148,9 @@ LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: h
 
 SHARED = {'theme': "the theme is the whole file's look", 'site': 'the site is shared by every building',
           'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
-          'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard'}   # words said once, for the whole site
+          'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
+          'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',
+          'lantern posts': 'the lantern posts are in the yard'}   # words said once, for the whole site
 
 
 def _known(word):

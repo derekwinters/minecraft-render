@@ -5468,6 +5468,49 @@ class RefinementAfterStep100(unittest.TestCase):
             self.assertIn(q, pa.lanterns)
 
 
+class Step101Fountain(unittest.TestCase):
+    """A fountain in a paved yard."""
+    def test_fountain(self):
+        b = compile_file(os.path.join(STEPS, 'step101_fountain.mason'))
+        f, w = b.yard_things[0], b.world
+        self.assertEqual(len(f.water), 9)                                               # 3 x 3 inside the rim
+        self.assertEqual((w.get(6, 0, 6).name, w.get(6, 1, 6).name), ('stone_bricks', 'polished_diorite_slab'))
+        self.assertEqual((w.get(8, -1, 8).name, w.get(8, 0, 8).name), ('stone_bricks', 'water'))
+        self.assertEqual(w.get(3, -1, 9).name, 'stone_bricks')                          # the paved yard
+
+    def test_errors(self):
+        for text, msg in (('yard: grass\nfountain: 4 wide, 4 deep\n', 'where it stands'),
+                          ('yard: grass\nfountain: 2 wide, 4 deep, 3 from left, 3 from front\n', 'at least 3'),
+                          ('yard: grass\npaths: 3 wide, across 4 from front\n'
+                           'fountain: 4 wide, 4 deep, 3 from left, 3 from front\n', 'run into'),
+                          ('box: 5 wide, 5 deep, 4 tall\nshed fountain: 3 wide, 3 deep, 1 from left, 1 from front\n',
+                           'in the yard')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep101(unittest.TestCase):
+    """Yard stores and lantern posts, each line said more than once if need be."""
+    def test_stores_and_posts(self):
+        b = compile_file(os.path.join(STEPS, 'step101b_stores_and_lantern_posts.mason'))
+        w = b.world
+        first, second = [t for t in b.yard_things if hasattr(t, 'blocks')]
+        self.assertEqual((w.get(2, 0, 11).name, w.get(3, 0, 11).name), ('barrel', 'hay_block'))   # in turn
+        self.assertEqual(second.high, 2)
+        self.assertEqual(w.get(12, 1, 7).name, 'barrel')
+        posts = next(t for t in b.yard_things if hasattr(t, 'xs'))
+        self.assertEqual(sorted(posts.cells), [(3, 5), (3, 13), (12, 5), (12, 13)])
+        self.assertEqual((w.get(3, 1, 5).name, w.get(3, 2, 5).name), ('oak_fence', 'lantern'))
+
+    def test_errors(self):
+        for text, msg in (('yard: grass\nstores: 2 wide, 2 deep, 3 from left, 3 from front\n', 'what is stored'),
+                          ('yard: grass\nlantern posts: at 3 from left\n', 'from the front')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

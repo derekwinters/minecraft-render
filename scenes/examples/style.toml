@@ -2536,6 +2536,26 @@ outputs = [
   { glob = "out/mason_step100b_path_stairs_and_junctions_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step101-fountain"
+title = "Mason step 101: a fountain in a paved yard"
+scene = "mason/step101_fountain.mason"
+outputs = [
+  { glob = "out/mason_step101_fountain_iso.png", caption = "Isometric view: a yard paved with stone bricks, a path across it and a basin beside it, its rim coped with polished diorite slabs, water inside" },
+  { glob = "out/mason_step101_fountain_front.png", caption = "Front elevation with rulers: the rim a block high, the coping a slab on it" },
+  { glob = "out/mason_step101_fountain_top.png", caption = "Plan from above, chunk edges dashed: the basin 5 x 5 from x 6, z 6" },
+]
+
+[[render]]
+id = "mason-step101b-stores-and-lantern-posts"
+title = "Mason step 101b: yard stores and lantern posts"
+scene = "mason/step101b_stores_and_lantern_posts.mason"
+outputs = [
+  { glob = "out/mason_step101b_stores_and_lantern_posts_iso.png", caption = "Isometric view: two patches of stores, barrels and hay bales in turn, one stacked 2 high, and four lantern posts" },
+  { glob = "out/mason_step101b_stores_and_lantern_posts_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step101b_stores_and_lantern_posts_top.png", caption = "Plan from above, chunk edges dashed: a post at every pair of the places said" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
