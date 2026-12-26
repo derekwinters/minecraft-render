@@ -106,7 +106,7 @@ def check_side_patio(site, box, patio, got, fail):
         if word in got:
             fail('patio', f"a patio at a side can't go with {what} so far: put it at the front")
     wing, tower, ch = got.get('wing'), got.get('tower'), got.get('chimney')
-    if wing and (wing.right == (patio.side == 'right')):
+    if wing and wing.side == patio.side:
         fail('patio', f"the wing is on the {patio.side}: put the patio on the other side")
     if tower and tower.outside and patio.side in tower.place:
         fail('patio', f"the tower stands on the {patio.side}: put the patio on the other side")

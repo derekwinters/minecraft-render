@@ -290,7 +290,11 @@ def _labels(b, view):
         if not (top and roof is not None):
             out.append(L('Door onto the balcony', (bx + 0.5, by + 0.5, bz + 0.1) if not top
                          else (bx + 0.5, by + 2, bz + 0.1), side='right'))
-    if b.wing:
+    if b.wing and b.wing.cross:                       # behind the box: its gable over the box's roof
+        wb = b.wing.box
+        out.append(L(line(b, 'wing', f'x = {wb.x0} to {wb.x1}, ridge at y = {b.wing.roof_y}'),
+                     ((wb.x0 + wb.x1 + 1) / 2, b.wing.roof_y + 0.5, wb.z0 + 1.5), side='right'))
+    elif b.wing:
         wb = b.wing.box
         wx = (wb.x0 + 1 + wb.x1 + 1) / 2 if b.wing.right else (wb.x0 + wb.x1) / 2
         low = b.wing.box.storeys < x.storeys and roof is not None   # a lower wing: where its roof stops
@@ -447,8 +451,9 @@ def rear_labels(b):
     if c:
         out.append(L(line(b, 'chimney', '2 above the ridge'),
                      (c.x + 0.5, c.top + 1, c.z + 0.5), side='right' if c.right else 'left'))
-    if b.windows:
-        wx, wy, wz = [p for p in b.windows.cells if p[2] == x.z1][0]
+    back = [p for p in b.windows.cells if p[2] == x.z1] if b.windows else []
+    if back:
+        wx, wy, wz = back[0]
         clear = b.door is not None and ('back' in b.door.at or 'back' in b.door.up)
         out.append(L('Back windows' + (' (clear of the back door)' if clear else ''),
                      (wx + 0.5, wy + 0.5, wz + 1), side='right'))
@@ -463,7 +468,8 @@ def rear_labels(b):
     out += upper_door_labels(b, 'back')
     if b.wing:
         wb = b.wing.box
-        out.append(L(line(b, 'wing', 'its back wall in line with the box\'s'),
+        out.append(L(line(b, 'wing', f'{b.wing.deep} out behind the box' if b.wing.cross else
+                          'its back wall in line with the box\'s'),
                      ((wb.x0 + wb.x1 + 1) / 2, wb.base + 1.5, wb.z1 + 1), side='right'))
     if x.weathered:                                   # the back wall: the most stone in one view
         out.append(L(line(b, 'walls', weathering(b)), (x.x1 - 0.5, x.base + 1.5, x.z1 + 1), side='left'))

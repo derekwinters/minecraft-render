@@ -113,8 +113,8 @@ def lay_out_outside_tower(site, box, tower, wing, ch, door, fail):
     check_tower(box, tower, fail)
     if not 3 <= t <= box.depth:
         fail('tower', f'a tower outside is at least 3 wide and no deeper than the box: here 3 to {box.depth}')
-    if wing and wing.right == tower.right:
-        fail('tower', f'the wing is on the {side}: put the tower outside on the {"left" if wing.right else "right"}')
+    if wing and wing.side == side:
+        fail('tower', f'the wing is on the {side}: put the tower outside on the {wing.joined}')
     tb = tower.box = dataclasses.replace(box, x0=box.x1 + 1 if tower.right else box.x0 - t, width=t, depth=t,
                                          z0=box.z1 - t + 1 if tower.back else box.z0, storeys=tower.storeys)
     if tb.x0 < 0 or tb.x1 >= site.width:
@@ -168,7 +168,11 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
         if ch and ch.inside and ch.wall and any(near(x, z) for x, z in ch.cells + ch.against):
             _err(src, n, f'the chimney breast stands where the tower rises: put the tower in a corner away '
                          f'from the {ch.wall} wall\'s middle, or make the tower narrower')
-        if wing and wing.right == right and wing.box.z0 - 1 <= tb.z1:
+        wb = wing and wing.box
+        if wing and wing.cross and back and wb.x0 - 1 <= tb.x1 and tb.x0 <= wb.x1 + 1:
+            _err(src, n, "the wing's roof would run into the tower: put the tower in a front corner, or make "
+                         "the wing narrower")
+        if wing and wing.side == ('right' if right else 'left') and wing.box.z0 - 1 <= tb.z1:
             _err(src, n, f"the wing's roof would run into the tower: put the tower in a front corner on that "
                          f"side, or make the wing less deep")
         y = (roof.ridge_y if roof else box.top) + 1

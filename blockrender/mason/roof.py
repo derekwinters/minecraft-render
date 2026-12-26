@@ -208,7 +208,7 @@ def roof_block(src, n, block):
 
 
 # ------------------------------------------------------------------ building
-def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
+def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
     """Any roof style, by one rule: rings (or, for a shed or flat roof,
     rows from front to back) of stairs that climb one block per block
     inward, from a one-block overhang (none with a parapet, whose edge row
@@ -216,8 +216,8 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     as with one). A shed climbs one block for every two, stairs
     and slabs in turn; a flat roof doesn't climb and is all slabs; an odd
     gable or hip span gets slabs on the ridge. Wherever a row passes over
-    a wall, the wall is filled up to it. Nothing goes in a column x where
-    keep_out(x), and along_x=True runs the ridge along x whatever the
+    a wall, the wall is filled up to it. Nothing goes in a column where
+    keep_out(x, z), and along_x=True runs the ridge along x whatever the
     box's shape (a wing's roof runs out from the box and stops at it)."""
     if along_x is None:                                 # as the file says, else along the longer side
         along_x = roof.style in ('shed', 'flat') or roof.ridge == 'x' or not roof.ridge and box.width >= box.depth
@@ -244,7 +244,7 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
 
     def put(u, y, v, name, **props):
         x, _, z = at(u, y, v)
-        if keep_out(x) or past(x, z):
+        if keep_out(x, z) or past(x, z):
             return
         on_wall = (u in (u0, u1) and v0 <= v <= v1) or (v in (v0, v1) and u0 <= u <= u1)
         if roof.parapet and on_wall:                    # the walls go on up one block
@@ -281,14 +281,18 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
         ulo, uhi = ulo + hip, uhi - hip
 
 
-def build_roof(w, box, roof):
+def build_roof(w, box, roof, keep_out=lambda x, z: False):
     """The roof on the box's top storey (a jettied one's, as far out as it
-    sticks; a corbelled deck's, a block further all round)."""
+    sticks; a corbelled deck's, a block further all round), none where
+    keep_out(x, z) (over a cross wing)."""
     top = box.storey_box(box.storeys - 1)
     deck = corbel_out(w, top, roof, box.walls_of(box.storeys - 1)) if roof.corbel else top
-    (_spire_on if roof.style == 'spire' else _roof_on)(w, deck, roof)
+    if roof.style == 'spire':
+        _spire_on(w, deck, roof)
+    else:
+        _roof_on(w, deck, roof, keep_out)
     if roof.crenellated:
-        crenellate(w, deck, roof.ridge_y + 1, box.walls_of(box.storeys - 1))
+        crenellate(w, deck, roof.ridge_y + 1, box.walls_of(box.storeys - 1), keep_out)
     if roof.spire:
         build_deck_spire(w, top, roof, box.walls_of(box.storeys - 1))
 
@@ -345,14 +349,14 @@ def build_deck_spire(w, top, roof, walls):
     roof.ridge_y, roof.spire_top = deck, on.ridge_y
 
 
-def crenellate(w, box, y, block, keep_out=lambda x: False):
+def crenellate(w, box, y, block, keep_out=lambda x, z: False):
     """Merlons on a parapet's ring at y: each corner, then every other block
     counted from the nearer corner of its wall, so every wall reads the same
     from either end (an even wall has a merlon or a gap 2 wide in its middle),
     as the greymantle castle's `parts.crenellate`."""
     for x in range(box.x0, box.x1 + 1):
         for z in range(box.z0, box.z1 + 1):
-            if keep_out(x) or not (x in (box.x0, box.x1) or z in (box.z0, box.z1)):
+            if keep_out(x, z) or not (x in (box.x0, box.x1) or z in (box.z0, box.z1)):
                 continue
             d = min(x - box.x0, box.x1 - x) if z in (box.z0, box.z1) else min(z - box.z0, box.z1 - z)
             if d % 2 == 0:

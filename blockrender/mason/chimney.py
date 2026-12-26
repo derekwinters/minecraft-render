@@ -142,9 +142,9 @@ def place_chimney(site, box, wing, ch, places, fail):
         ch.cells = [(ch.x, ch.z)]
         return
     side = ch.wall or ('right' if ch.right else 'left')
-    if wing and side in ('left', 'right') and ch.right == wing.right:
-        fail('chimney', f"the chimney would be inside the wing: put it on the "
-                        f"{'left' if wing.right else 'right'}")
+    if wing and side == wing.side:
+        fail('chimney', "the chimney would be inside the wing: put it on another wall" if wing.cross else
+             f"the chimney would be inside the wing: put it on the {wing.joined}")
     if ch.wall in places:
         fail('chimney', f"the {ch.wall} wall has a door in its middle: put the chimney on another wall")
     if ch.wall:                                     # along the wall, its middle block in front of the fire

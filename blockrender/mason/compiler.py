@@ -252,7 +252,7 @@ def _house(src, facts, looks, name, site, title='', house=None):
     if box.open:                                        # nothing but posts and a beam
         open_walls(w, box)
     if roof:
-        build_roof(w, box, roof)
+        build_roof(w, box, roof, wing.keep_out(box) if wing else lambda x, z: False)
         if wing:
             build_wing_roof(src, line['roof'], w, box, wing, roof)
         elif roof.wing_shed:

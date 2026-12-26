@@ -117,9 +117,11 @@ def lay_out_doors(site, box, wing, door, places, rise, fail):
     site for its step."""
     spots = {}
     for place in places:
-        if wing and place == ('right' if wing.right else 'left'):
-            fail('door', f"the {place} wall is shared with the wing: put the door "
-                         f"on the {'left' if wing.right else 'right'}")
+        if wing and place == wing.side:
+            fail('door', "the back wall's middle opens into the wing: put the door in another wall" if wing.cross
+                 else f"the {place} wall is shared with the wing: put the door on the {wing.joined}")
+        if wing and wing.cross and place == 'wing front':
+            fail('door', "a wing at the back has the box's back wall for its front: put the door in another wall")
         b = wing.box if place == 'wing front' else box
         x, z, (dx, dz) = _door_spot(b, place, door.wide)
         sx, sz = door.shift
@@ -152,9 +154,9 @@ def lay_out_upper_doors(site, box, wing, door, balcony, patio, fail):
                      f"leave out 'front upstairs'")
     spots = {}
     for place in door.up:
-        if wing and place == ('right' if wing.right else 'left'):
-            fail('door', f"the {place} wall is shared with the wing: put the door upstairs on the "
-                         f"{'left' if wing.right else 'right'}")
+        if wing and place == wing.side:
+            fail('door', f"the {place} wall is shared with the wing: put the door upstairs on "
+                         + ("another wall" if wing.cross else f"the {wing.joined}"))
         for i in range(1, box.storeys):
             b = box.storey_box(i)
             x, z, out = _door_spot(b, place, door.wide)

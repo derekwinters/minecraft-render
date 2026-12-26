@@ -91,10 +91,11 @@ def place_house(site, box, wing, spot, tower=None):
     """Set the box's front-left corner: at `spot` (the house's corner, so a
     wing or a tower outside on the left comes first), or with the house in
     the middle."""
-    wide = wing.wide if wing else 0
+    wide = wing.wide if wing and not wing.cross else 0
+    deep = wing.deep if wing and wing.cross else 0      # a cross wing behind the box
     beside = tower.wide if tower and tower.outside else 0
-    spot = spot or ((site.width - box.width - wide - beside) // 2, (site.depth - box.depth) // 2)
-    left = (wide if wing and not wing.right else 0) + (beside if tower and not tower.right else 0)
+    spot = spot or ((site.width - box.width - wide - beside) // 2, (site.depth - box.depth - deep) // 2)
+    left = (wide if wing and wing.side == 'left' else 0) + (beside if tower and not tower.right else 0)
     box.x0, box.z0 = spot[0] + left, spot[1]
 
 

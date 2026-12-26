@@ -140,7 +140,8 @@ def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs
     if wing and wing.box.storeys < box.storeys and roof:
         scratch, shared, out = World(), box.x1 if wing.right else box.x0, 1 if wing.right else -1
         build_wing_roof(src, roof_line, scratch, box, wing, roof)
-        hidden = {(shared, y, z) for (x, y, z), _ in scratch.items() if x == shared + out}
+        hidden = {(x, y, box.z1) for (x, y, z), _ in scratch.items() if z in (box.z1, box.z1 + 1)} if wing.cross else \
+            {(shared, y, z) for (x, y, z), _ in scratch.items() if x == shared + out}
     if box.upper:                                   # the half storey: its knee wall, and a gable over it
         hidden = set(hidden) | above_the_walls(box, roof, dormers, wing)
     hidden = set(hidden) | set(beside)
@@ -180,10 +181,12 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=()):
     walls = []                                          # [storey][(name, cells, axis)]
     for s in range(box.storeys):
         winged = wing and s < wing.box.storeys          # the side shared with the wing: shut
-        shut = ('right' if wing.right else 'left') if winged else None
-        walls.append(_walls(box.storey_box(s), keeps[s], shut) +
-                     ([('wing ' + n, c, a) for n, c, a in _walls(wing.box, keeps[s], 'left' if wing.right else 'right')]
-                      if winged else []))
+        mine = _walls(box.storey_box(s), keeps[s], wing.side if winged and not wing.cross else None)
+        if winged and wing.cross:                       # the back wall but the wing's stretch, a block beside it
+            mine = [(n, [(x, z) for x, z in c if n != 'back' or not wing.box.x0 - 1 <= x <= wing.box.x1 + 1], a)
+                    for n, c, a in mine]
+        walls.append(mine + ([('wing ' + n, c, a) for n, c, a in _walls(wing.box, keeps[s], wing.joined)]
+                             if winged else []))
     names = list(dict.fromkeys(n for ws in walls for n, _, _ in ws))   # each wall, each storey up
     on_stairs = set(stairs.cells) if stairs else set()
     for name in names:

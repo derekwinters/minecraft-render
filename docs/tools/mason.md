@@ -74,7 +74,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more.  A block marked `posts every 3` stands one post of it every 3 blocks along each wall, between the corners, the walls' full height (`walls: calcite, dark oak posts every 3 upstairs` on the storeys above the ground one only); `battens` and `studs` are the same as `posts`. A place after them stands them in those walls only (`oak log posts every 3 in the open front`; `at the front`, `at the front and back`, `on the sides`). They are counted from the left (or front) corner; `from the right` counts them from the right corner, and `from the back` along the sides from the back one (`oak log posts every 3 from the right in the open front`). `open` leaves the walls out, the building on its corner posts with a beam along the top of each side (`walls: open`, `none` or `no walls`; `open, on posts` says the same; `no beam` leaves the beam out, the roof on the posts alone; `dark oak log beam` makes it of that block, whatever the posts are, `beam of dark oak logs` the same); `open at the front` (`at the front and back`, `on the sides`) leaves only those walls out, as a stable's front (see [How open walls are built](#how-open-walls-are-built)). |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). `spruce logs on stone bricks` stands each post on a pier of that block, its lowest block (`on stone brick piers`, `on piers of stone bricks`; not with `standing out`). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
-| `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
+| `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. `back` makes it a cross wing out of the middle of the box's back wall, a T-shaped plan: `wing: back, 7 wide, 4 deep` is 7 wide along that wall (3 or more, no wider than the box) and sticks out 4 behind it, its roof running back from the box so a gable's ridge crosses the box's (see [How a wing is built](#how-a-wing-is-built)). |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). A place marked `upstairs` is a door in that wall of every storey above the ground one, opening onto a ledge (`doors: front and back upstairs`; `upstairs at the back` is the same); the line's block, width, move and arch are for it too. |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:`, `porch:` and `veranda:` are `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. `front` may be left out; `left` or `right` lays it along that side wall instead, the box's whole depth, its roof falling away from the wall (`patio: left, 3 deep, roofed`; so far on a box on the ground, with nothing else against that wall). Add `steep` for a roof that climbs a block for every one, all stairs (`patio: left, 3 deep, roofed, steep`). Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. |
@@ -632,6 +632,21 @@ slope: they stop under it at the outer side and are built up to it near
 the box. The outer wall must keep 3 blocks above the floor, so a wing
 too wide for that gets "make the wing narrower". A wing as tall as the
 box has no wall above it to lean on, so it needs fewer storeys.
+
+A cross wing (`wing: back, 5 wide, 4 deep`) stands behind the middle of
+the box's back wall (a block left of the middle when the two widths can't
+be centred), sharing that stretch of it, which is opened up between the
+wing's corner posts; with `at:` left out the box and wing together are
+centred on the site. Its roof is the box's style running back from the
+shared wall, so a gable's ridge runs front to back, across the box's: on
+a box wider than deep the two ridges cross, a T. The box's roof stops over
+the wing (its back eave between the wing's side walls is left out) and
+the wing's front gable stands on the shared wall, built over the box's
+roof wherever the wing's roof is higher, as the greymantle Nether portal
+hall's bay rises out of its hall's roof. The box's back wall gets windows
+only beside the wing, a block clear of its corner posts; no door, chimney
+or tower goes where the wing is, a door can't go in the wing's front (it
+is the box's back wall) and a cross wing has no lean-to so far.
 
 The patio and stairs stay on the box. Windows go in the wing's outside
 walls as in the box's (the wall the box and wing share gets none), and
@@ -1773,7 +1788,7 @@ its error messages) and how it is built (where its blocks go).
 | `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
 | `cellar.py` | `cellar:`: the room under the ground floor (or the whole site) and its ladder. |
 | `walls.py` | `walls:`, `corners:` and `floor:`: what the box is made of, the foot, the walls upstairs, weathering, corners standing out, and open walls on posts. |
-| `wing.py` | `wing:`: the wing, the wall it shares with the box, and its roof (a shed on the wing too). |
+| `wing.py` | `wing:`: the wing, the wall it shares with the box, and its roof (a shed on the wing too, and a cross wing behind the box). |
 | `doors.py` | `door:`: where each door goes and building it. |
 | `jetty.py` | `jetty:`: the upper storeys sticking out, and what it can't go with. |
 | `patio.py` | `patio:`: the deck and the roof over it. |
@@ -5129,3 +5144,31 @@ rising through a gable's front slope).
 | `at every corner`, `in the front left`: "extra" | `at` and `in` may come in front of the corners | They read naturally on a tower line. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Step 76: a cross wing
+
+Joined a wing to the middle of the box's back wall, its roof crossing the
+box's ridge, for the greymantle Nether portal hall's bay:
+`step76_cross_wing.mason` is a 9 x 6 hall with `wing: back, 5 wide, 4
+deep`, a T-shaped plan whose two gables cross at the same height.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `wing: back` | yes | The wing line's place words; a wing on the back is the third place a wing can be. |
+| `5 wide, 4 deep` | yes | As for every box: wide along x, deep along z. A side wing's `wide` is already how far it sticks out along x; a back wing's `deep` is how far it sticks out along z. |
+| `cross wing:` as a word of its own | no | It is the wing, put somewhere else; one word for one part. |
+| `roof: gable, cross-gabled` | no | The roof follows from where the wing is: a wing's roof always runs out from the box. |
+| `wing: front` | not yet | No module asks for it; it would meet the front door, steps, patio and jetty. |
+| `wing: back, ..., at the left` (an L) | not yet | No module asks for it; the middle is what the portal hall needs. |
+
+| Choice | Why |
+|---|---|
+| in the middle of the back wall | As the portal hall's bay; a door's middle rule when the widths can't be centred. |
+| no wider than the box | A wing wider than the box would be the box. |
+| the box's roof left out over the wing, the wing's gable built over the box's roof on the shared wall | The Python portal hall's rule: the hall's roof stops at the bay, and the bay's front gable rises out of it. The same rule gives a lower wing's roof under the box's slope. |
+| no lean-to on a cross wing | A lean-to against the back wall would be a shed roof of the wing; no module asks for it. |
+
+`_roof_on`'s `keep_out` now takes the column's x and z, so a roof can stop
+over part of the box. Every earlier file still compiles to exactly the
+same blocks.
+

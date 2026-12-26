@@ -4206,6 +4206,47 @@ class RefinementAfterStep75(unittest.TestCase):
             self.assertEqual(t.places or (t.place,), places, said)
 
 
+class Step76CrossWing(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step76_cross_wing.mason'))
+
+    def test_the_wing_behind_the_middle_of_the_back_wall(self):
+        b, x = self.b, self.b.box
+        wb = b.wing.box
+        self.assertTrue(b.wing.cross)
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1), (3, 11, 3, 8))            # the T in the middle of the site
+        self.assertEqual((wb.x0, wb.x1, wb.z0, wb.z1), (5, 9, 8, 12))
+        for xx in range(wb.x0 + 1, wb.x1):                                     # the shared wall opened
+            self.assertIsNone(b.world.get(xx, 1, x.z1))
+        self.assertEqual(b.world.get(wb.x0, 1, x.z1).name, 'oak_log')          # the wing's corner posts
+
+    def test_the_roofs_cross(self):
+        b, x, w = self.b, self.b.box, self.b.world
+        self.assertEqual((b.roof.ridge_along, b.roof.ridge_y, b.wing.roof_y), ('x', 6, 6))
+        self.assertEqual(w.get(7, 6, 12).name, 'oak_slab')                    # the wing's ridge, along z
+        self.assertEqual(w.get(4, 3, 9).name, 'oak_stairs')                   # its eave over the side wall
+        self.assertIsNone(w.get(7, 3, 9))                                      # no box eave inside the wing
+        self.assertEqual(w.get(3, 3, 9).name, 'oak_stairs')                   # the box's eave beside it
+
+    def test_no_windows_into_the_wing(self):
+        b = self.b
+        self.assertFalse([c for c in b.windows.cells if c[2] == b.box.z1])
+        self.assertTrue([c for c in b.windows.cells if c[2] == b.wing.box.z1])
+
+    def test_said_other_ways_and_errors(self):
+        two = 'box: 9 wide, 6 deep, 4 tall\nroof: gable, oak\n'
+        self.assertTrue(compile_text(two + 'wing: the back wall, 5 wide, 4 deep\n').wing.cross)
+        for said, msg in (('wing: front, 5 wide, 3 deep', 'the left, the right or the back so far'),
+                          ('wing: back, 11 wide, 3 deep', 'no wider'),
+                          ('wing: back, 5 wide, 11 deep', 'do not fit'),
+                          ('wing: back, 5 wide, 3 deep\ndoor: back', "opens into the wing"),
+                          ('wing: back, 5 wide, 3 deep\nchimney: back', 'inside the wing'),
+                          ('wing: back, 5 wide, 3 deep\nroof: gable, oak, shed on the wing', 'side wall so far')):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text((two if 'roof' not in said else two.split('roof')[0]) + said + '\n')
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
