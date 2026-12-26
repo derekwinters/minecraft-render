@@ -2,8 +2,9 @@
 it keeps the tiers of the Python keep (keep_concept.py), which is not
 changed. Both are in the keep's plot frame, y 0 the ground walking level.
 
-Shared blocks from the walking level up: 14148 of 19846 cells (0.71) hold a
-block in both, 8676 the same block (13988 of 19898, 0.70, 8416 the same,
+Shared blocks from the walking level up: 14588 of 19910 cells (0.73) hold a
+block in both, 8974 the same block (14148 of 19846, 0.71, 8676 the same,
+before step 125's drum 2 thick; 13988 of 19898, 0.70, 8416 the same,
 before step 124's spire in stages; 13404 cells, 7832 the same, before
 step 115's solid spire; before step 109's walls 3 thick: 7500
 of 19442, 0.39, and 3844 the same; before step 111's polished diorite

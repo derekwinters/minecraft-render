@@ -56,6 +56,7 @@ class Roof:
     spire_block: str | None = None   # its stairs block; None until the theme gives it (its roof block)
     spire_wide: int = 0   # its width; 0: the deck less the parapet and a walk of one round it
     drum: int = 0         # rows of hollow wall the spire stands on, from the deck; 0: on the deck itself
+    drum_thick: int = 1   # the drum's walls, blocks thick inward from its face
     spire_top: int = 0    # y of the spire's point, set when built
     high: str = 'back'    # a shed's high side: 'back' or 'front'
     corbel: int = 0       # a flat roof's deck stepping out this many blocks all round on corbels; 0 none
@@ -345,6 +346,7 @@ def _deck_spire(src, n, value):
         m = re.fullmatch(r'(?:an? |with an? )?(?:(\d+)[- ]wide )?(?:(.+?) )?(?:spire|cone|steeple)'
                          r'(?: of (.+?))?(?: (\d+) wide)?', p)
         d = re.fullmatch(r'(?:on |with )?(?:an? )?(?:(\d+)[- ](?:tall|high) )?drum(?: (\d+) (?:tall|high))?', p)
+        t = re.fullmatch(r'(?:the )?(?:drum )?(\d+)(?: blocks?)? thick(?: drum)?', p)
         if m and (flat or m[2] or m[3]) and 'spire' not in got:
             words = m[2] or m[3]
             got.update(spire=True, spire_block=words and roof_block(src, n, words) or None,
@@ -353,8 +355,14 @@ def _deck_spire(src, n, value):
             if not (d[1] or d[2]):
                 _err(src, n, "say how tall the drum is, like 'drum 14 tall'")
             got['drum'] = int(d[1] or d[2])
+        elif t:
+            got['drum_thick'] = int(t[1])
         else:
             rest.append(p)
+    if 'drum_thick' in got and 'drum' not in got:
+        _err(src, n, "only a drum is a number of blocks thick on the roof line: write it like 'spire, drum 14 tall, 2 thick'")
+    if not 1 <= got.get('drum_thick', 1) <= 3:
+        _err(src, n, "a drum's walls are 1 to 3 blocks thick")
     if 'drum' in got and 'spire' not in got:
         _err(src, n, "the drum carries a spire: add one, like 'roof: flat, stone bricks, parapet, spire, drum 14 tall'")
     return {**got, 'rest': ', '.join(rest)} if got else None
@@ -558,17 +566,21 @@ def check_deck_spire(top, roof, fail):
     if roof.spire and roof.stages:
         x0, z0, d = deck_spire_square(top, roof)
         check_stages(Box(d, d, 1, x0=x0, z0=z0), roof.stages, fail)
+    if roof.spire and roof.drum and 2 * roof.drum_thick >= deck_spire_square(top, roof)[2] - 1:
+        fail('roof', f"the drum's walls leave no room inside it: make them thinner than "
+                     f"{(deck_spire_square(top, roof)[2] - 1) // 2} blocks")
 
 
 def build_deck_spire(w, top, roof, walls):
-    """A spire on the deck: on a drum of hollow wall, a block thick, `drum`
+    """A spire on the deck: on a drum of hollow wall, a block thick (or `drum_thick`), `drum`
     rows from the deck (the deck under it solid), or on the deck itself;
     a spire of any width, even ones ending in a top of 2 x 2."""
     x0, z0, d = deck_spire_square(top, roof)
     y = roof.ridge_y                                    # the deck's slabs
-    if roof.drum:
+    if roof.drum:                                       # its walls drum_thick blocks in from its face
+        t = roof.drum_thick
         ring = [(x, z) for x in range(x0, x0 + d) for z in range(z0, z0 + d)
-                if x in (x0, x0 + d - 1) or z in (z0, z0 + d - 1)]
+                if min(x - x0, x0 + d - 1 - x, z - z0, z0 + d - 1 - z) < t]
         for x, z in ring:
             w.fill(x, y, z, x, y + roof.drum, z, walls)
         y += roof.drum

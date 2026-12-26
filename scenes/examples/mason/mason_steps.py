@@ -874,7 +874,7 @@ def _labels(b, view):
                      (x.x1 + 1.5, x.top + 0.5, x.z0 - 1), side='right'))
     if roof is not None and roof.drum and not top:   # the drum's front face
         sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), roof)
-        out.append(L(f'Drum: {nice(x.walls_of(x.storeys - 1))}, {roof.drum} tall, {d} x {d}, hollow',
+        out.append(L(f'Drum: {nice(x.walls_of(x.storeys - 1))}, {roof.drum} tall, {d} x {d}, hollow' + (f', its walls {roof.drum_thick} thick' if roof.drum_thick > 1 else ''),
                      (sx + d / 2, roof.ridge_y + roof.drum / 2 + 0.5, sz), side='right'))
     if roof is not None and not (roof.parapet and view == 'front' and not roof.spire):   # the slabs hide behind it
         out.append(L(line(b, 'roof', roof_fact(roof, b.box)),
