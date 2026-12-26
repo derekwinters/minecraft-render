@@ -4465,6 +4465,46 @@ class RefinementAfterStep80(unittest.TestCase):
                          ['stone_bricks', 'andesite', 'andesite'])
 
 
+class Step81TowersStandingOut(unittest.TestCase):
+    def test_a_block_out_of_both_walls_from_the_ground(self):
+        b = compile_file(os.path.join(STEPS, 'step81_towers_standing_out.mason'))
+        x, w, t = b.box, b.world, b.tower
+        self.assertTrue(t.out)
+        self.assertEqual([(k.x0, k.z0, k.x1, k.z1) for k in t.boxes],
+                         [(x.x0 - 1, x.z0 - 1, x.x0 + 1, x.z0 + 1), (x.x1 - 1, x.z0 - 1, x.x1 + 1, x.z0 + 1),
+                          (x.x0 - 1, x.z1 - 1, x.x0 + 1, x.z1 + 1), (x.x1 - 1, x.z1 - 1, x.x1 + 1, x.z1 + 1)])
+        k = t.boxes[0]
+        self.assertEqual((k.base, k.top), (0, 13))
+        self.assertEqual(w.get(k.x0, 0, k.z0).name, 'oak_log')                 # its corner post, from the ground
+        self.assertEqual(w.get(k.x0 + 1, 3, k.z0).name, 'stone_bricks')         # its front, a block out
+        self.assertFalse([c for c in b.windows.cells if (c[0], c[2]) in t.footprint(x) and c[1] <= x.top])
+
+    def test_said_other_ways_and_errors(self):
+        two = 'box: 11 wide, 11 deep, 4 tall\nstoreys: 2\nroof: flat, oak, parapet\n'
+        for said in ('standing out', 'sticking out', 'standing proud'):
+            self.assertTrue(compile_text(two + f'tower: every corner, 3 wide, 3 storeys, {said}\n').tower.out, said)
+        for text, msg in ((two + 'tower: front left, 3 wide, 3 storeys, standing out, outside\n', 'keep one'),
+                          (two + 'tower: front left, 3 wide, 3 storeys, crenellated, spire\n', 'keep one'),
+                          (two + 'tower: front left, 9 wide, 3 storeys, standing out\n', 'a block of the wall beside it'),
+                          (two + 'at: 0 from left, 2 from front\ntower: front left, 3 wide, 3 storeys, standing out\n',
+                           'no room on the site')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep81(unittest.TestCase):
+    def test_crenellated_towers(self):
+        b = compile_file(os.path.join(STEPS, 'step81b_crenellated_towers.mason'))
+        w, k = b.world, b.tower.boxes[0]
+        self.assertTrue(b.tower.crenellated)
+        self.assertEqual(b.tower.roof_y, k.top + 1)
+        self.assertEqual([w.get(x, k.top + 1, z) is not None for x, z in
+                          ((k.x0, k.z0), (k.x0 + 1, k.z0), (k.x1, k.z0), (k.x0 + 1, k.z0 + 1))],
+                         [True, False, True, False])                               # merlons at its corners only
+        self.assertIsNone(w.get(k.x0 + 1, k.top + 2, k.z0 + 1))                   # no roof
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

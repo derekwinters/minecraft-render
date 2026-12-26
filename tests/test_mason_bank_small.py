@@ -1,0 +1,57 @@
+"""The small bank written in Mason (scenes/greymantle/bank/bank_small.mason):
+it keeps the massing of the Python small bank (bank_small_kit.py, its sizes
+the constants at its top), which is not changed. Both are in the plot's
+frame; Mason's y 0 is the Python's walking level Y 93.
+
+    python -m pytest -q tests/test_mason_bank_small.py
+"""
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+BANK = os.path.join(ROOT, 'scenes', 'greymantle', 'bank')
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'scenes', 'greymantle'))
+sys.path.insert(0, BANK)
+
+import bank_small_kit as K                              # noqa: E402
+from blockrender.mason import compile_file              # noqa: E402
+
+G = K.GROUND                                            # Y 93: Mason's y 0
+
+
+class MasonSmallBank(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.b = compile_file(os.path.join(BANK, 'bank_small.mason'))
+
+    def test_the_body_and_its_storeys(self):
+        x = self.b.box
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1), (K.X0, K.X1, K.Z0, K.Z1))
+        self.assertEqual([x.storey_base(i) + G for i in range(x.storeys)], [K.F0, K.F1, K.F2])
+        self.assertEqual((x.thick, x.top + G), (K.SLAB, K.ROOF - 1))          # the roof slab's top row, Y 111
+        self.assertEqual(self.b.plinth.block, 'deepslate_bricks')               # the podium's plinth role
+        self.assertEqual(self.b.roof.ridge_y + G, K.ROOF)                       # the roof surface, Y 112
+
+    def test_the_corner_towers_standing_out(self):
+        t = self.b.tower
+        self.assertTrue(t.out and t.crenellated)
+        self.assertEqual(sorted((k.x0, k.z0) for k in t.boxes), sorted(K.TOWERS))
+        self.assertEqual({(k.width, k.depth) for k in t.boxes}, {(K.TOWER, K.TOWER)})
+        self.assertEqual(t.footprint(self.b.box), K.tower_cells())
+        k = t.boxes[0]
+        self.assertEqual(k.base + G, K.F0)                                      # from the podium
+        self.assertEqual(k.top + G, K.TOWER_TOP + 1)                            # a row over the Python's masonry
+
+    def test_the_door_and_windows(self):
+        b = self.b
+        self.assertEqual(sorted({c[0] for c in b.door.cells}), list(K.DOOR_X))
+        sides = {(c[0], c[2]) for c in b.windows.cells if c[0] == K.X0}
+        self.assertEqual({z for _, z in sides}, {7, 8})                         # the side pairs, z 7..8
+        self.assertEqual({c[1] + G for c in b.windows.cells if c[1] < b.box.storey_base(1)}, {K.F0 + 1})
+
+
+if __name__ == '__main__':
+    unittest.main()

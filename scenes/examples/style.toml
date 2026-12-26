@@ -1287,6 +1287,28 @@ outputs = [
   { glob = "out/mason_step80b_on_corbels_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step81-towers-standing-out"
+title = "Mason step 81: towers standing out"
+scene = [{ path = "mason/mason_steps.py", args = ["step81_towers_standing_out"] }]
+outputs = [
+  { glob = "out/mason_step81_towers_standing_out_iso.png", caption = "Isometric view: a 3 x 3 tower at every corner standing a block out of both walls, from the ground, each with its hip roof" },
+  { glob = "out/mason_step81_towers_standing_out_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step81_towers_standing_out_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step81_towers_standing_out_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step81b-crenellated-towers"
+title = "Mason step 81b: crenellated towers"
+scene = [{ path = "mason/mason_steps.py", args = ["step81b_crenellated_towers"] }]
+outputs = [
+  { glob = "out/mason_step81b_crenellated_towers_iso.png", caption = "Isometric view: the towers' tops flat, a merlon at each of their corners" },
+  { glob = "out/mason_step81b_crenellated_towers_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step81b_crenellated_towers_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step81b_crenellated_towers_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

@@ -19,17 +19,17 @@ numbers are the open GitHub issues for a gap.
 | Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`, with its yard) | decor: shutters #167, sills #168, a campfire cap, flowers; its cellar under the whole plot (a word now, #170, not yet used) |
 | Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | the gables' posts at z 9 (Mason's every 3), a log plate, corbels, the cap's campfire |
 | Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | forge stack on the wall (Mason's from the ground), window row and spacing, forge hood, buttresses (textured variant) |
-| Lava house | two-storey hall, hipped roof, heat-vent stack | yes (done: `lava_house.mason`) | a 2-thick roof deck and upper slab, the stack a block in from the wall from the deck up, its campfire cap, 3-wide windows, viewing holes, the cauldrons and smelting hall |
-| Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (done: `kitchen_house.mason`) | loft floor 2 thick, a pair beside single windows, door surrounds and sills, the cap's campfire |
+| Lava house | two-storey hall, hipped roof, heat-vent stack | yes (done: `lava_house.mason`, its slab and roof deck 2 thick, its eaves course) | the stack a block in from the wall from the deck up, its campfire cap, 3-wide windows, viewing holes, the cauldrons and smelting hall |
+| Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (done: `kitchen_house.mason`, its loft slab 2 thick under the roof) | a pair beside single windows, door surrounds and sills, the cap's campfire |
 | Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | yes (done: `stonemason/stonemason.mason`, its vault under the whole plot) | the vault's stair down, its course and band, the golem storage, the door surround, lintels without sills |
-| Logging hut | 9 x 9 timber-framed hut, gable, basement, covered log yard at the side | yes (done: `logging-hut/logging_hut.mason`, its log yard a patio at the side) | the log yard's roof past the hut's front, a door pair beside a single door, log posts, the wall plate, the cellar's stair, decor |
+| Logging hut | 9 x 9 timber-framed hut, gable, basement, covered log yard at the side | yes (done: `logging-hut/logging_hut.mason`, its log yard a patio at the side, its wall plate) | the log yard's roof past the hut's front, a door pair beside a single door, log posts, the cellar's stair, decor |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | yes (done: `butcher/butcher.mason`, the smokehouse a second building) | the 3-wide open shop window and stall, the pentice, a door each moved on its own, the walled back yard, the 3 x 3 stack over both roofs |
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | yes (done: `nether-portal/nether_portal.mason`, the bay a taller cross wing) | buttresses #197, lancets in the bay's walls #219, full ridges, bands, the portal and decor |
 | Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (`watch-tower/watch_tower.mason`: its walled yard, its shed open on posts, the lookout's roof on posts on its corbelled deck) | the battered foot |
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, the trampled ground |
-| Tall tower house | four storeys, crow-stepped gables, corner turrets | yes (done: `tall-tower-house/tall_tower_house.mason`, crow-stepped, its turrets corbelled out) | floors 2 thick #220, the crown and corbel course #221, long and short quoins, the stair and rooms |
-| Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | the towers standing a block out of the walls #218 (corbelled turrets stand a block out from the eaves; these from the ground), portico #155 |
-| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | the towers standing out #218, colonnade, buttresses (towers at several corners are a word, and the attic a set-back storey) |
+| Tall tower house | four storeys, crow-stepped gables, corner turrets | yes (done: `tall-tower-house/tall_tower_house.mason`, crow-stepped, its turrets corbelled out) | long and short quoins, the stair and rooms (floors 2 thick and the crown on its corbel course done) |
+| Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly (`bank/bank_small.mason`: its massing, the towers standing out, crenellated) | portico #155, its bands at every floor #224 and quoins, its towers a row lower #223 |
+| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers standing out 2 at the front and 1 at the sides, colonnade, buttresses (towers standing out are a word, and the attic a set-back storey) |
 | Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (`ward-keep/keep.mason`: the tiers and the spire on its drum) | the gatehouse, walls 3 thick |
 | Barracks | stepped crenellated block on a battered base, outside stairs | no | set-backs that differ side by side (Mason's are the same all round), battered base, outside stairs |
 | Apothecary | round stone kiln under a cone, joined to a hipped shop range | no | round plan, two buildings on a site |
@@ -48,7 +48,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
 | Path | 5-wide path network with posts | no | a path network on its own, off a house |
 
-**12 yes, 3 nearly, 16 no** (31 modules). Written in Mason so far: all twelve of the `yes` and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
+**12 yes, 3 nearly, 16 no** (31 modules). Written in Mason so far: all twelve of the `yes` and all three `nearly` in their basic form (the ward keep, the watch tower with its shed, and the small bank's massing).
 
 ## Missing words, most needed first
 
@@ -60,10 +60,11 @@ numbers are the open GitHub issues for a gap.
 | Set-backs that differ side by side | 1 (barracks) | #196 |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | #197 |
 | Crow-stepped gables, corbelled turrets | done (`roof: gable, crow-stepped`, step 77; `tower: ..., 6 tall, corbelled`, step 78): the tall tower house written | #185 |
-| Floors 2 thick | 3 (tall tower house, kitchen house, lava house; all written, a row off) | #220 |
+| Floors 2 thick, a floor under the roof | done (`floor: ..., 2 thick, under the roof`, step 79): the tall tower house, the lava house, the kitchen house and the small bank on them; the ward keep's top deck waits on #222 | #220 |
+| A band at the top of the walls, on corbels | done (`walls: ..., polished diorite band 2 high at the top, on deepslate brick corbels`, `stripped spruce log plate`, step 80): the tall tower house's crown, the lava house's eaves course, the logging hut's and the tavern's plates | #221, #214 |
 | A cross wing | done (`wing: back, 7 wide, 4 deep, 11 tall`, step 76): the Nether portal hall written | none |
 | Open building or wall on posts | done (`walls: open`, step 63): the watch tower's shed, the stable and the apiary written | #199 |
-| Towers at several corners | done (`tower: every corner, 3 wide, 3 storeys`, step 75; `the front corners`, 75b): what the banks still need is the towers standing out (#218); the tall tower house has its turrets corbelled (#185) | #200 |
+| Towers at several corners | done (`tower: every corner, 3 wide, 3 storeys`, step 75; `the front corners`, 75b; `standing out, crenellated`, step 81): the small bank written; the tall tower house has its turrets corbelled (#185) | #200, #218 |
 | Whole-plot cellar | done (`cellar: 4 tall, under the whole site, deepslate bricks`, step 73): the stonemason written | #170 |
 | A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |
 | Winding stairs | 2 (enchanting tower, lighthouse) | none |
@@ -145,3 +146,16 @@ back left, 3 wide, 6 tall, corbelled on deepslate bricks, spire`). The
 **Nether portal hall** and the **tall tower house** are written. New
 gaps found on the way: windows in a wing's own walls (#219), floors 2
 thick (#220) and a crown and corbel course at the walls' head (#221).
+
+Steps 79 to 81 closed four more: floors 2 thick and a floor under the
+roof (#220, `floor: ..., 2 thick, under the roof`), a band at the top of
+the walls on corbels (#221, #214, `polished diorite band 2 high at the
+top, on deepslate brick corbels`, `stripped spruce log plate`) and
+towers standing out of the walls (#218, `tower: every corner, 3 wide, 4
+storeys, standing out, crenellated`). The tall tower house, the lava
+house and the kitchen house now sit on their slabs; the tall tower house
+has its crown, the lava house its eaves course, the logging hut and the
+tavern their plates; the **small bank**'s massing is written. New gaps
+found on the way: a flat roof's deck on the floor under the roof (#222,
+the ward keep), a tower's height in rows (#223) and a band at every
+floor (#224, the small bank).

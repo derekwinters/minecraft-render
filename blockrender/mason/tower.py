@@ -16,6 +16,11 @@ box's storeys.
 `tower: front left and back right, 3 wide, 3 storeys` (or `every corner`,
 `the front corners`) raises one in each corner named, all alike.
 
+`standing out` stands each tower a block out of both walls instead, from
+the ground, the box's corner in its middle (as the greymantle banks'
+corner towers); `crenellated` gives a tower a flat top with merlons on its
+rim in place of a roof.
+
 `tower: front left, 3 wide, 6 tall, corbelled, spire` hangs a turret off
 the corner instead (a bartizan): a block out of both walls, its walls 6
 rows from 3 under the eaves to 3 over them, on a ring of corbels.
@@ -29,7 +34,7 @@ from .box import Box, build_shell
 from .geometry import _door_spot, _spread, _storey, _walls
 from .reading import OUT, _block, _err, _flag, _no_stray_not, _phrases, _sizes, _spot
 from ..palette import PALETTE, STAIRS_FOR
-from .roof import Roof, _roof_on, _spire_on, check_spire
+from .roof import CRENELLATED, Roof, _roof_on, _spire_on, check_spire, crenellate
 
 
 CORNERS = ('front left', 'front right', 'back left', 'back right')
@@ -37,6 +42,7 @@ EVERY = r'(?:(?:at|in) )?(?:every|each|all(?: four)?|the four|four) corners?'   
 PAIR = r'(?:(?:at|in) )?(?:the |both )?(front|back|left|right) (?:two )?corners'   # 'the front corners'
 OUTSIDE = ('outside', 'outside the box', 'outside the house', 'beside the box', 'beside the house')   # the mark, other names
 CORBELLED = ('corbelled', 'corbelled out', 'corbelled out 1', 'on corbels', 'corbelled out of the corner')
+STANDING_OUT = ('standing out', 'sticking out', 'standing proud', 'proud of the walls', 'standing out of the walls')
 
 
 @dataclass
@@ -56,16 +62,27 @@ class Tower:
     corbelled: bool = False   # a turret hung off the corner on corbels, a block out of both walls
     tall: int = 0         # a corbelled turret's walls, in rows: half under the eaves, half over
     corbel_block: str = ''   # its corbels' block; '' : the walls'
+    out: bool = False     # standing a block out of both walls, from the ground: the corner in its middle
+    crenellated: bool = False   # a flat top with merlons on its rim, not a hip roof or a spire
 
     right = property(lambda self: 'right' in self.place)
     back = property(lambda self: 'back' in self.place)
 
     def beside(self, box):
         """Outside: the cells of the box's wall the tower stands against (no windows there)."""
+        if self.out:                                    # standing out: the box's walls inside it
+            return {(x, y, z) for x, z in self.footprint(box) for y in range(box.base, box.top + 1)}
         if not self.outside:
             return set()
         x = box.x1 if self.right else box.x0
         return {(x, y, z) for z in range(self.box.z0, self.box.z1 + 1) for y in range(box.base, box.top + 1)}
+
+    def footprint(self, box):
+        """Standing out: the (x, z) of each corner's tower, a block out of both walls."""
+        t = self.wide
+        return {(x + i, z + j) for place in self.places or (self.place,)
+                for x in [box.x1 - t + 2 if 'right' in place else box.x0 - 1]
+                for z in [box.z1 - t + 2 if 'back' in place else box.z0 - 1] for i in range(t) for j in range(t)}
 
 
 def read_tower(src, n, value):
@@ -73,6 +90,8 @@ def read_tower(src, n, value):
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', [], 0, []
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     outside, value = _flag(src, n, value, OUTSIDE)
+    out, value = _flag(src, n, value, STANDING_OUT)
+    crenellated, value = _flag(src, n, value, CRENELLATED)
     corbel_block, parts = '', []
     for p in _phrases(value):       # 'on deepslate brick corbels', 'corbelled on deepslate bricks'
         m = re.fullmatch(r'(?:corbell?ed(?: out)? )?on (?:an? )?(.+?)(?: corbels?)?', p)
@@ -80,7 +99,7 @@ def read_tower(src, n, value):
             corbel_block, p = _block(src, n, m[1]), 'corbelled'
         parts.append(p)
     corbelled, value = _flag(src, n, ', '.join(parts), CORBELLED)
-    _no_stray_not(src, n, value, ['spire', 'outside', 'corbelled'])
+    _no_stray_not(src, n, value, ['spire', 'outside', 'corbelled', 'standing out', 'crenellated'])
     tall = 0
     for p in _phrases(value) if corbelled else ():
         t = re.fullmatch(r'(\d+)(?: blocks?| rows?)? (?:tall|high)', p)
@@ -115,6 +134,11 @@ def read_tower(src, n, value):
                      "a tower is corbelled out of its corner or stands outside the box, not both")
     if corbelled and tall < 2:
         _err(src, n, "how tall are the turret's walls? Write it like 'tower: front left, 3 wide, 6 tall, corbelled'")
+    if out and (outside or corbelled):
+        _err(src, n, f"a tower stands out of its corner from the ground, or is {'outside the box' if outside else 'corbelled'}"
+                     f": keep one")
+    if crenellated and spire:
+        _err(src, n, "a tower has a crenellated top or a spire: keep one")
     if corbel_block and not corbelled:
         _err(src, n, "the corbels carry a corbelled turret: write it like 'tower: front left, 3 wide, 6 tall, corbelled'")
     if not storeys and not corbelled:
@@ -122,7 +146,7 @@ def read_tower(src, n, value):
     where = sorted(where, key=CORNERS.index)
     return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
                  outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
-                 tall=tall, corbel_block=corbel_block)
+                 tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated))
 
 
 def check_tower(box, tower, fail):
@@ -132,6 +156,12 @@ def check_tower(box, tower, fail):
     if box.jetty or box.upper:
         fail('tower', f"a {'jettied house' if box.jetty else 'house with a half storey'} can't have a tower "
                       f"so far: leave out one or the other")
+
+
+def check_standing_out(site, box, tower, fail):
+    """Towers standing out need a block of the site round the box."""
+    if any(not (0 <= x < site.width and 0 <= z < site.depth) for x, z in tower.footprint(box)):
+        fail('tower', 'there is no room on the site for the towers standing out: move the box with at:')
 
 
 def lay_out_outside_tower(site, box, tower, wing, ch, door, fail):
@@ -182,7 +212,15 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
     if tower.corbelled:
         build_turret(src, n, w, box, tower, roof, windows)
         return
-    if tower.outside:                                   # from the ground, beside the box
+    if tower.out:                                       # from the ground, a block out of both walls
+        check_tower(box, tower, fail)
+        if not 3 <= t <= min(box.width, box.depth) - 3:
+            _err(src, n, f'a tower standing out is at least 3 wide and leaves a block of the wall beside it: here 3 '
+                         f'to {min(box.width, box.depth) - 3}')
+        tb = tower.box = dataclasses.replace(box, x0=box.x1 - t + 2 if right else box.x0 - 1, width=t, depth=t,
+                                             z0=box.z1 - t + 2 if back else box.z0 - 1, storeys=tower.storeys)
+        build_shell(w, tb, plinth)
+    elif tower.outside:                                 # from the ground, beside the box
         tb = tower.box
         build_shell(w, tb, plinth)
         bx, tx, z = tower.doorway
@@ -224,7 +262,10 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
         _err(src, n, "a spire is made of the roof's block: add a 'roof:' line, like 'roof: gable, deepslate tiles'")
     if tower.spire:
         check_spire(tb, None, lambda _, msg: _err(src, n, msg), what='tower')
-    if roof:
+    if tower.crenellated:                               # a flat top, merlons on its rim
+        crenellate(w, tb, tb.top + 1, tb.walls_of(tower.storeys - 1))
+        tower.roof_y = tb.top + 1
+    elif roof:
         r = Roof('spire' if tower.spire else 'hip', roof.block, steep=roof.steep, flush=roof.flush and not tower.spire)
         (_spire_on if tower.spire else _roof_on)(w, tb, r)
         tower.roof_y = r.ridge_y

@@ -338,7 +338,8 @@ def _labels(b, view):
                           if b.tower.corbelled else f'walls to y = {tb.top}'),
                      (tx, b.tower.roof_y + 1, (tb.z0 + tb.z1 + 1) / 2) if top else (tx, ty + 1, tb.z0), side='left'))
         if not top:                                   # from above, its roof is where the tower is
-            out.append(L(f"Tower roof: {'spire, its point' if b.tower.spire else 'hip, top'} at y = {b.tower.roof_y}",
+            what = 'spire, its point' if b.tower.spire else 'crenellated, merlons' if b.tower.crenellated else 'hip, top'
+            out.append(L(f"Tower roof: {what} at y = {b.tower.roof_y}",
                          (tx, b.tower.roof_y + 0.5, (tb.z0 + tb.z1 + 1) / 2), side='left'))
     if b.chimney:
         c = b.chimney

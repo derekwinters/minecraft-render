@@ -39,7 +39,7 @@ from .roof import Roof, build_roof, check_deck_spire, check_spire, crenellate
 from .site import CHUNK, Site, beside, check_box_fits, check_box_on_site, lay_ground, place_house
 from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
-from .tower import Tower, build_tower, lay_out_outside_tower
+from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
 from .walls import (build_band, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
                     weather_walls)
@@ -179,6 +179,8 @@ def _house(src, facts, looks, name, site, title='', house=None):
     tower = got.get('tower')
     if tower and tower.outside:
         lay_out_outside_tower(site, box, tower, wing, ch, door, fail)
+    if tower and tower.out:
+        check_standing_out(site, box, tower, fail)
     lay_out_arches(box, door, got.get('windows'), got.get('trim'), fail)
     if got.get('roof') and got['roof'].style == 'spire':
         check_spire(box.storey_box(box.storeys - 1), wing, fail)
