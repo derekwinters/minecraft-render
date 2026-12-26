@@ -51,6 +51,12 @@ def ground_labels(b, view):
     g, s = b.site.ground, b.site
     if not g:
         return []
+    if g.river:                                         # at the left bank's face, or the water's middle from above
+        fact = f"water's top row y = {-g.datum - 1}, banks y = {g.banks - g.datum}" + (', sloping' if g.sloping else '')
+        if view == 'top':
+            return [L(line(b, 'ground', fact), (g.left + g.river / 2, -g.datum, 1.5), side='right')]
+        x = g.left - 1 - (g.banks // 2 if g.sloping else 0)
+        return [L(line(b, 'ground', fact), (x + 0.5, level(s, x, 0) - 0.5, 0), side='left')]
     high, low = g.cliff - g.datum, -g.datum
     fact = f'clifftop y = {high}, ' + (f"water's top row y = {low - 1}" if g.water else f'low ground y = {low}')
     if view == 'top':
@@ -489,7 +495,12 @@ def bridge_labels(b, view):
         x0, x1 = p.spans[0]
         out.append(L(line(b, 'piers', f'the first x = {x0} to {x1}, solid ends {p.ends[0][1] - p.ends[0][0] + 1} long'),
                      ((x0 + x1 + 1) / 2, max(0.5, deck - 1.5), x.z0), side='left'))
-    if 'walls' in b.said and not top:
+    river = s.ground and s.ground.river
+    if 'walls' in b.said and not top and river:         # the ends are in the banks: at the first pier, over the water
+        px = p.spans[0][0] if p else a.spans[0][1] + 1
+        out.append(L(line(b, 'walls', 'the piers and the solid ends, from the riverbed'),
+                     (px + 0.5, 0.5, x.z0), side='left'))
+    elif 'walls' in b.said and not top:
         ex = p.ends[0] if p else (x.x0, (a.spans[0][0] - 1) if a else x.x1)
         out.append(L(line(b, 'walls', 'the body, the solid ends' if p else 'the body'),
                      (ex[0] + 0.5, 0.5, x.z0), side='left'))

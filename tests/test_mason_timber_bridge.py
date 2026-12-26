@@ -5,6 +5,10 @@ and LONG_PIERS), which is not changed.
 
 Shared blocks, from the water's top row up, the river and its banks left
 out: 956 of 1301 cells (0.73) hold a block in both; 836 the same block.
+With the river (step 105) the piers and ends stand on the riverbed: every
+built cell, under the water too, 1136 of 1653 (0.69, before 956, 0.58),
+1016 the same block. The river and banks, in the Python's terrain box:
+3810 of 4286 cells (0.89, before 792, 0.19), 3786 the same block.
 
     python -m pytest -q tests/test_mason_timber_bridge.py
 """
@@ -46,6 +50,11 @@ def cells(w, shift=(0, 0, 0)):
             if b.name not in TERRAIN and y + dy >= 0}
 
 
+def terrain(w, shift=(0, 0, 0)):
+    dx, dy, dz = shift
+    return {(x + dx, y + dy, z + dz): b.name for (x, y, z), b in w.items() if b.name in TERRAIN}
+
+
 class MasonTimberBridge(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -76,6 +85,25 @@ class MasonTimberBridge(unittest.TestCase):
     def test_most_of_the_python_bridge(self):
         a, b = cells(self.py, SHIFT), cells(self.b.world)
         self.assertGreater(len(a.keys() & b.keys()) / len(a.keys() | b.keys()), 0.7)
+
+
+    def test_the_river_and_its_banks(self):
+        g, i, dx = self.b.site.ground, self.info, SHIFT[0]
+        self.assertEqual((g.left - dx, g.right - dx), (i['wa'], i['wb']))   # between the abutments
+        self.assertEqual((g.water, g.banks, g.sloping), (K.WATER_DEPTH, K.BANK_TOP, False))
+        py, mine = terrain(self.py, SHIFT), terrain(self.b.world)
+        xs, zs = [k[0] for k in py], [k[2] for k in py]
+        mine = {k: v for k, v in mine.items() if min(xs) <= k[0] <= max(xs) and min(zs) <= k[2] <= max(zs)}
+        both = py.keys() & mine.keys()
+        self.assertGreater(len(both) / len(py.keys() | mine.keys()), 0.87)
+        self.assertGreater(sum(py[k] == mine[k] for k in both) / len(both), 0.99)
+
+    def test_the_piers_stand_on_the_riverbed(self):
+        w, p, x = self.b.world, self.b.piers, self.b.box
+        for y in range(-K.WATER_DEPTH, 0):                               # the footing, as the Python's
+            self.assertEqual(w.get(p.spans[0][0], y, x.z0 + 2).name, K.FOOTING)
+            self.assertEqual(w.get(p.spans[0][0], y, x.z0 + 2).name, self.py.get(p.spans[0][0] - SHIFT[0], y, 2).name)
+        self.assertEqual(w.get(p.spans[0][0], -K.WATER_DEPTH - 1, x.z0 + 2).name, K.BED)
 
 
 if __name__ == '__main__':

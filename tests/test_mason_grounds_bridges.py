@@ -28,8 +28,12 @@ FILES = {                                               # compare function: (fil
 }
 
 
-def filled(w):
-    return {k for k, _ in w.items() if k[1] >= 0}
+TERRAIN = {'grass_block', 'dirt', 'stone', 'water', 'gravel', 'sand', 'dirt_path'}
+RIVER = ('stone_arch_bridge', 'timber_bridge')          # on a river: the built cells, the banks left out
+
+
+def filled(w, built=False):
+    return {k for k, blk in w.items() if k[1] >= 0 and not (built and blk.name in TERRAIN)}
 
 
 class MasonGroundsAndBridges(unittest.TestCase):
@@ -41,13 +45,14 @@ class MasonGroundsAndBridges(unittest.TestCase):
     def test_the_python_on_the_mason_site(self):
         for f, (b, py, _) in self.got.items():
             with self.subTest(f):
-                self.assertTrue(all(0 <= x < b.site.width and 0 <= z < b.site.depth and y >= -1
+                low = C.RIVERBED if f in RIVER else -1           # a bridge's river down to its bed
+                self.assertTrue(all(0 <= x < b.site.width and 0 <= z < b.site.depth and y >= low
                                     for (x, y, z), _ in py.items()))
 
     def test_the_mason_within_the_python(self):
         for f, (b, py, least) in self.got.items():
             with self.subTest(f):
-                a, m = filled(py), filled(b.world)
+                a, m = filled(py), filled(b.world, built=f in RIVER)
                 self.assertGreater(len(a & m) / len(m), least)
 
     def test_a_long_site_compares_front_to_back(self):

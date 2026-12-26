@@ -291,18 +291,19 @@ def _cut(pw, shift, site, low=-1):
 
 STONE_ARCH_SHIFT = (-80, -63, 5)   # FILE (stone_arch_bridge.mason): world x 90 -> 10, waterline y 63 -> 0, z 0 -> 5
 STONE_ARCH_SITE = (112, 16)        # COUNT: stone_arch_bridge.mason's site, 7 x 1 chunks
+RIVERBED = -4                      # FILE (both bridges' .mason): a river 3 deep, its bed at y -4
 
 
 def stone_arch_bridge():
     """The chosen stone arch bridge (as arch_bridge_wallbody20_derek.py builds it: the
     long span, castle-wall body on 20-block bays, 5 wide, Derek's arch), with its banks
-    and the water's top row, moved onto stone_arch_bridge.mason's site."""
+    and its river down to the bed, moved onto stone_arch_bridge.mason's site."""
     _path('bridges', 'stone-arch')
     import arch_kit as K
     w, _ = K.build(K.long(body='wall', bay=K.WALL_BODY_BAY_20), arch20=K.ARCH_20_DEREK, grid=True,
                    west_x=K.WALL_BODY_WEST_X_20, body='wall', parapet_out=K.PARAPET_OUT_FLUSH,
                    bay=K.WALL_BODY_BAY_20)
-    return _grassed(_cut(w, STONE_ARCH_SHIFT, STONE_ARCH_SITE), *STONE_ARCH_SITE)
+    return _grassed(_cut(w, STONE_ARCH_SHIFT, STONE_ARCH_SITE, low=RIVERBED), *STONE_ARCH_SITE)
 
 
 TIMBER_SHIFT = (5, 0, 5)           # FILE (timber_bridge.mason): deck x 0 -> 5, z 0 -> 5; y as the Python's
@@ -313,12 +314,12 @@ TIMBER_PIERS = 2                   # FILE (timber_bridge.py LONG_PIERS)
 
 def timber_bridge():
     """The timber covered bridge's long span (timber_bridge.py: LONG_CLEAR, LONG_PIERS)
-    with its banks and the water's top row, moved onto timber_bridge.mason's site."""
+    with its banks and its river down to the bed, moved onto timber_bridge.mason's site."""
     _path('bridges', 'timber')
     import bridge_kit as K
     w = World()
     K.build(w, 0, TIMBER_CLEAR, piers=TIMBER_PIERS)
-    return _grassed(_cut(w, TIMBER_SHIFT, TIMBER_SITE), *TIMBER_SITE)
+    return _grassed(_cut(w, TIMBER_SHIFT, TIMBER_SITE, low=RIVERBED), *TIMBER_SITE)
 
 
 FOOD_FARM_SITE = (48, 16)          # COUNT: food_farm.mason's site, 3 x 1 chunks

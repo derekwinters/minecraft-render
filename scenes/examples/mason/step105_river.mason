@@ -1,0 +1,14 @@
+# Step 105: a river under a bridge ('ground: river 27 wide, 3 deep,
+# banks 3 high'): a channel 27 wide runs across the site front to back,
+# under the bridge's middle, water 3 deep on a gravel bed; a bank either
+# side 3 high, sheer, stone under two rows of earth and the grass. y 0 is
+# the water's surface: the spruce deck, walking 4 over it, stands on two
+# stone piers from the riverbed, its solid ends on the banks, cobblestone
+# under the water.
+site: 3x1 chunks
+ground: river 27 wide, 3 deep, banks 3 high
+bridge: 33 long, 5 wide, 4 high
+walls: stone bricks, cobblestone at the foot
+floor: spruce
+piers: 2, 3 thick
+walk: railed with spruce fence

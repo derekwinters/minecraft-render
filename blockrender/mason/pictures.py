@@ -63,6 +63,14 @@ def chunk_guides(site):
     xs = range(0, site.width + 1, CHUNK)
     zs = range(0, site.depth + 1, CHUNK)
     g = site.ground
+    if g and g.river:                                   # each line on the ground where it runs: x lines across, z lines broken by level
+        lv = lambda x: level(site, min(max(x, 0), site.width - 1), 0) + 0.02   # noqa: E731
+        out = [((x, lv(x if x < g.left or x <= g.right else x - 1), 0),
+                (x, lv(x if x < g.left or x <= g.right else x - 1), site.depth), CHUNK_LINE) for x in xs]
+        for z in zs:
+            for x in range(site.width):
+                out.append(((x, lv(x), z), (x + 1, lv(x), z), CHUNK_LINE))
+        return out
     if g:
         low, high = level(site, 0, 0) + 0.02, level(site, 0, site.depth - 1) + 0.02
         on = lambda z: low if z < g.back or (z == g.back and z == 0) else high   # noqa: E731

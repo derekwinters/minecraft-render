@@ -56,7 +56,7 @@ from .words import parse
 from . import plots as PL
 from ..palette import PALETTE
 from .geometry import _fence
-from .ground import check_level, level, on_ground, reshape
+from .ground import RIVER, check_level, level, on_ground, place_river, reshape
 from . import wallrun as RUN
 from .walls import UPPER_FLOOR_BLOCK
 from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
@@ -131,14 +131,16 @@ def compile_text(text, src='<text>', folder=None):
     site.ground = facts['ground'][1] if 'ground' in facts else None
     house, ground = _house(src, facts, looks, name, site)
     first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge') if w_ in line)
-    if site.ground:                                     # y = 0 is the house's ground (ground.py)
+    if site.ground and site.ground.river:               # under a bridge's middle, or the site's
+        place_river(src, line['ground'], site, house.box if house.bridge else None)
+    if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
         site.ground.datum = check_level(src, line[first], site, footprint(house), 'house')
     others = {}
     for title in in_order(src, groups):                 # a building against another after it
         mine = groups[title]
         check_other(src, title, mine, groups)
         others[title] = _house(src, mine, looks, name, site, title, house, others)[0]
-        if site.ground and check_level(src, mine[next(w_ for w_ in ('at', 'box') if w_ in mine)][0], site,
+        if site.ground and not others[title].on_roof and check_level(src, mine[next(w_ for w_ in ('at', 'box') if w_ in mine)][0], site,
                                        footprint(others[title]), title) != site.ground.datum:
             _err(src, mine['at'][0] if 'at' in mine else mine['box'][0],
                  f"the {title} stands on another level than the house: every building stands on the house's "
@@ -236,6 +238,8 @@ def _grounds(src, facts, looks, name):
     theme = {word: look for word, (look, _) in looks.items()}
     site = got.get('site') or Site(CHUNK, CHUNK)
     site.ground = got.get('ground')                     # with no house, y = 0 is the low ground in front
+    if site.ground and site.ground.river:
+        place_river(src, line['ground'], site)
     yard = got.get('yard') or Yard()
     if yard.path:
         _err(src, line['yard'], "a yard's path goes to a front door: with no building, lay paths with 'paths:', "
@@ -599,10 +603,12 @@ def _bridge(src, facts, got, line, theme, themed, name, site, title, house, othe
     br = got['bridge']
     for word in got:
         if word not in BR.BRIDGE_WORDS:
-            fail(word, f"a bridge has no {word} so far: it has {', '.join(BR.BRIDGE_WORDS[3:])}; a covered "
+            fail(word, f"a bridge has no {word} so far: it has {', '.join(BR.BRIDGE_WORDS[4:])}; a covered "
                        f"bridge's sides and roof are a building on its deck ('cover at: on the bridge')")
     if title:
         fail('bridge', "a bridge is the site's first building: write its lines with no name in front")
+    if site.ground and not site.ground.river:
+        fail('ground', f"a bridge's ground is a river under it so far, like '{RIVER}'")
     if 'arches' not in got and 'piers' not in got:
         fail('bridge', f"what carries the deck? Add '{BR.ARCHES}' or '{BR.PIERS}'")
     box = Box(br.long, br.wide, br.high)
@@ -631,11 +637,12 @@ def _bridge(src, facts, got, line, theme, themed, name, site, title, house, othe
     if walk and walk.corbel:
         fail('walk', "a bridge's walk stands on its edges: leave out the corbels")
     rail = RUN.rail_block(box.walls) if walk and walk.rail == 'wall' else walk.rail if walk else ''
-    BR.build_bridge(w, box, br, arches, piers, walk, deck, rail)
+    bottom = -site.ground.water if site.ground and site.ground.river else 0   # on the riverbed
+    BR.build_bridge(w, box, br, arches, piers, walk, deck, rail, bottom)
     if box.weathered:
         from .walls import _weather
         for (x, y, z), blk in list(w.items()):
-            if y >= 0 and blk.name in (box.walls, box.foot):
+            if y >= bottom and blk.name in (box.walls, box.foot):
                 w.put(x, y, z, _weather(blk.name, x, y, z))
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,

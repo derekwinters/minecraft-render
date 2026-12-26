@@ -399,7 +399,7 @@ id = "stone-arch-bridge-mason"
 title = "Stone arch bridge in Mason (a bridge on three arches)"
 scene = "bridges/stone-arch/stone_arch_bridge.mason"
 outputs = [
-  { glob = "out/stone_arch_bridge_mason_compare.png", caption = "The chosen Python stone arch bridge, its banks and the water's top row (front), and the same form written in Mason, stone_arch_bridge.mason (behind): a deck 81 long and 5 wide on a solid body of weathered stone bricks, three arches 17 wide on piers 3 thick ringed in polished diorite, a stone brick wall rail on both edges; the Mason arches are stepped where the Python's are Derek's smoothed profile, and there is no river, buttresses, cutwaters, lantern or block posts" },
+  { glob = "out/stone_arch_bridge_mason_compare.png", caption = "The chosen Python stone arch bridge over its river and banks (front), and the same form written in Mason, stone_arch_bridge.mason (behind): a deck 81 long and 5 wide on a solid body of weathered stone bricks, three arches 17 wide on piers 3 thick ringed in polished diorite, a stone brick wall rail on both edges, over a river 57 wide and 3 deep, the banks sloping a block a block up to the deck and running on to the site's edges where the Python's stop; the Mason arches are stepped where the Python's are Derek's smoothed profile, and there are no buttresses, cutwaters, lantern or block posts" },
   { glob = "out/stone_arch_bridge_mason_iso.png", caption = "The Mason stone arch bridge; each label quotes its line of stone_arch_bridge.mason" },
   { glob = "out/stone_arch_bridge_mason_front.png", caption = "Front elevation with rulers: the deck at y 7, walking at y 8, the three openings" },
 ]
@@ -415,7 +415,7 @@ id = "timber-bridge-mason"
 title = "Timber covered bridge in Mason (a bridge on piers with a covered building on its deck)"
 scene = "bridges/timber/timber_bridge.mason"
 outputs = [
-  { glob = "out/timber_bridge_mason_compare.png", caption = "The Python timber covered bridge's long span, its banks and the water's top row (front), and the same form written in Mason, timber_bridge.mason (behind): a spruce deck 45 long and 5 wide on two stone brick piers 3 thick and solid ends, a spruce fence on both edges, and on the deck a cover open on stripped spruce log posts every 4 under a dark oak log plate and a dark oak gable; no river, abutment wings, cutwaters, braces, tie beams, portal gables, steps or lanterns" },
+  { glob = "out/timber_bridge_mason_compare.png", caption = "The Python timber covered bridge's long span over its river and banks (front), and the same form written in Mason, timber_bridge.mason (behind): a spruce deck 45 long and 5 wide on two stone brick piers 3 thick and solid ends, a spruce fence on both edges, and on the deck a cover open on stripped spruce log posts every 4 under a dark oak log plate and a dark oak gable, over a river 39 wide and 3 deep between sheer banks 3 high that run on to the site's edges; no abutment wings, cutwaters, braces, tie beams, portal gables, steps or lanterns" },
   { glob = "out/timber_bridge_mason_iso.png", caption = "The Mason timber covered bridge; each label quotes its line of timber_bridge.mason" },
   { glob = "out/timber_bridge_mason_front.png", caption = "Front elevation with rulers: the piers, the deck at y 3 and the cover on it" },
 ]

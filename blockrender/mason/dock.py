@@ -89,7 +89,7 @@ def read_dock(src, n, value):
 def build_dock(src, n, w, site, d, block, level):
     """The walkway, the fingers, the piles under them, the posts and the rail."""
     g = site.ground
-    if not g or not g.water:
+    if not g or not g.water or g.river:
         _err(src, n, "a dock stands on water at a cliff's foot: say so on the ground line, like "
                      "'ground: cliff 7 high, 16 back from the front, water 3 deep in front'")
     if d.wide >= g.back:

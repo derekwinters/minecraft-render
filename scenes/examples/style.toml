@@ -2591,6 +2591,26 @@ outputs = [
   { glob = "out/mason_step104_dock_dock.png", caption = "Cut along the walkway's outer row: spruce log piles every 3 on the gravel bed, the rail and its lantern posts" },
 ]
 
+[[render]]
+id = "mason-step105-river"
+title = "Mason step 105: a river with banks under a bridge"
+scene = "mason/step105_river.mason"
+outputs = [
+  { glob = "out/mason_step105_river_iso.png", caption = "Isometric view: a river 27 wide running front to back under a bridge on two piers, sheer banks 3 high either side" },
+  { glob = "out/mason_step105_river_front.png", caption = "Front elevation with rulers: the water's top row at y -1 on a gravel bed at y -4, the banks' grass at y 2, the deck at y 3" },
+  { glob = "out/mason_step105_river_top.png", caption = "Plan from above, chunk edges dashed on the ground at each level: the river x 10 to 36" },
+]
+
+[[render]]
+id = "mason-step105b-sloping-banks"
+title = "Mason step 105b: sloping banks under a bridge on arches"
+scene = "mason/step105b_sloping_banks.mason"
+outputs = [
+  { glob = "out/mason_step105b_sloping_banks_iso.png", caption = "Isometric view: a bridge on three arches over a river 33 wide, its banks climbing a block a block to the deck's walking level" },
+  { glob = "out/mason_step105b_sloping_banks_front.png", caption = "Front elevation with rulers: the slopes from the water's edge to y 7, the sand bed at y -4, the body on it" },
+  { glob = "out/mason_step105b_sloping_banks_top.png", caption = "Plan from above, chunk edges dashed on the ground at each level" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
