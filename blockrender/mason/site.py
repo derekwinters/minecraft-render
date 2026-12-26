@@ -43,6 +43,7 @@ class Against:
 class Site:
     width: int            # in blocks: chunks across x 16
     depth: int
+    ground: object = None # ground that isn't flat (`ground:`, ground.Ground); None: one flat layer at y = -1
 
 
 # ------------------------------------------------------------------ reading

@@ -13,6 +13,7 @@ from .bridge import read_arches, read_bridge, read_piers
 from .cellar import read_cellar
 from .chimney import read_chimney
 from .doors import read_door
+from .ground import read_ground
 from .dormers import read_dormers
 from .jetty import read_jetty
 from .passage import read_passage
@@ -37,6 +38,7 @@ from .yard import read_yard
 WORDS = {                 # in the order a file is read: the look, then ground up
     'theme': read_theme,
     'site': read_site,
+    'ground': read_ground,
     'box': read_box,
     'wall run': read_wall_run,
     'bridge': read_bridge,
@@ -80,7 +82,7 @@ SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories':
            'joined to': 'open to', 'opening into': 'open to', 'open into': 'open to', 'opens into': 'open to',
            'opens to': 'open to', 'run of wall': 'wall run', 'wall walk': 'walk', 'walkway': 'walk',
            'allure': 'walk', 'lanterns': 'lantern posts', 'lamp posts': 'lantern posts', 'basin': 'fountain',
-           'yard stores': 'stores', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage'}
+           'yard stores': 'stores', 'terrain': 'ground', 'land': 'ground', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
@@ -147,6 +149,7 @@ LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: h
 
 
 SHARED = {'theme': "the theme is the whole file's look", 'site': 'the site is shared by every building',
+          'ground': 'the ground is under every building',
           'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
           'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
           'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',

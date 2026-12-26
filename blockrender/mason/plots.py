@@ -502,14 +502,14 @@ def _line(a, b):
     return out
 
 
-def lay_out_route(r):
+def lay_out_route(r, start=0):
     """A route's corners, centre cells, each cell's walking level and which
     cells are stairs -> its corners [(x, z)] (where one leg turns into the
     next). Going up, a leg's cells climb as evenly as they can, its last at
     the top; going down, the same climb walked the other way, so a leg up
     and a leg down make a mound alike on both sides."""
-    at, level, corners = (r.x, r.z), 0, []
-    r.cells, r.levels, r.steep = [at], [0], [False]
+    at, level, corners = (r.x, r.z), start, []         # from the ground's level at its start
+    r.cells, r.levels, r.steep = [at], [start], [False]
     for i, (way, k, rise) in enumerate(r.legs):
         dx, dz = WAYS[way]
         end = (at[0] + dx * k, at[1] + dz * k)
@@ -529,7 +529,7 @@ def lay_out_route(r):
     return corners
 
 
-def build_routes(w, paths, block, keep_out=lambda x, z: None):
+def build_routes(w, paths, block, keep_out=lambda x, z: None, ground=lambda x, z: 0):
     """Each route laid across its arrival step, half the width either side
     of its centre, a square round each corner; the walk wins where two
     overlap, the outer row the edge; each cell on the ground at its walking
@@ -540,7 +540,7 @@ def build_routes(w, paths, block, keep_out=lambda x, z: None):
     off, level, steep, stepdir = {}, {}, {}, {}
     ends = []
     for r in paths.routes:
-        corners = lay_out_route(r)
+        corners = lay_out_route(r, ground(r.x, r.z))
         ends += [r.cells[0], r.cells[-1]]
         for i, (x, z) in enumerate(r.cells):
             j = max(i, 1)
@@ -565,7 +565,7 @@ def build_routes(w, paths, block, keep_out=lambda x, z: None):
     for (x, z) in sorted(off):
         keep_out(x, z)
         h, blk = level[(x, z)], (paths.edge or block) if (x, z) in edge else block
-        for y in range(-1, h - 1):
+        for y in range(ground(x, z) - 1, h - 1):         # earth under it, down to the ground
             w.put(x, y, z, 'dirt')
         d = stepdir[(x, z)]
         if (x, z) in flight:                             # a flight: the top block a stair

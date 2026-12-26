@@ -24,6 +24,7 @@ from blockrender.mason.walls import band_floors, band_rows
 from blockrender.mason import CHUNK, compile_file
 from blockrender.mason.roof import deck_spire_square
 from blockrender.mason.others import footprint
+from blockrender.mason.ground import level
 from blockrender.mason.site import Against, OnLot
 from blockrender.palette import STAIRS_FOR
 from blockrender.mason.theme import find_theme
@@ -34,12 +35,44 @@ PAIR_GAP = 4                     # blocks between two sites side by side (a prop
 
 
 def chunk_guides(site):
-    """Dashed lines on every chunk edge, the site's outline included."""
-    y = 0.02
+    """Dashed lines on every chunk edge, the site's outline included, on
+    the ground: on a cliff, each part at its level (the line back from the
+    front broken at the cliff's face)."""
     xs = range(0, site.width + 1, CHUNK)
     zs = range(0, site.depth + 1, CHUNK)
+    g = site.ground
+    if g:
+        low, high = level(site, 0, 0) + 0.02, level(site, 0, site.depth - 1) + 0.02
+        on = lambda z: low if z < g.back or (z == g.back and z == 0) else high   # noqa: E731
+        return ([((x, low, 0), (x, low, g.back), CHUNK_LINE) for x in xs]
+                + [((x, high, g.back), (x, high, site.depth), CHUNK_LINE) for x in xs]
+                + [((0, on(z), z), (site.width, on(z), z), CHUNK_LINE) for z in zs])
+    y = 0.02
     return ([((x, y, 0), (x, y, site.depth), CHUNK_LINE) for x in xs]
             + [((0, y, z), (site.width, y, z), CHUNK_LINE) for z in zs])
+
+
+def ground_labels(b, view):
+    """Ground that isn't flat: its line at the cliff's face, with the
+    clifftop's level and the water's (or the low ground's)."""
+    g, s = b.site.ground, b.site
+    if not g:
+        return []
+    high, low = g.cliff - g.datum, -g.datum
+    fact = f'clifftop y = {high}, ' + (f"water's top row y = {low - 1}" if g.water else f'low ground y = {low}')
+    if view == 'top':
+        return [L(line(b, 'ground', fact), (s.width - 2.5, high, g.back + 0.5), side='right')]
+    at = (0.5, high - 1.5, g.back) if view == 'front' else (0, high - 1.5, g.back + 2.5)   # its face, or its left end
+    return [L(line(b, 'ground', fact), at, side='left')]
+
+
+def on_the_ground(b, lb):
+    """The site's label, on the ground at its corner (on a cliff, the low
+    ground's or the water's top)."""
+    if not b.site.ground or not lb.text.startswith(b.words.get('site', 'site') + ':'):
+        return lb
+    x, y, z = lb.at
+    return L(lb.text, (x, y + level(b.site, int(x), int(min(z, b.site.depth - 1))), z), side=lb.side)
 
 
 def roof_point(b):
@@ -120,7 +153,8 @@ def labels(b, view):
     out = (run_labels(b, view) if b.run else bridge_labels(b, view) if b.bridge else
            grounds_labels(b, view) if 'box' not in b.said else
            _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view) + outside_stairs_labels(b, view)) \
-        + passage_labels(b, view) + other_labels(b, view)
+        + passage_labels(b, view) + other_labels(b, view) + ground_labels(b, view)
+    out = [on_the_ground(b, lb) for lb in out]
     return on_edges(out) if view == 'front' else out
 
 
@@ -1196,7 +1230,7 @@ def only_new(b, labs, new, own=False):
     """The labels for the site, the box and the step's new lines. A view drawn
     for an older feature (`own`: a hearth, a cut through the door) keeps its
     labels when the step adds nothing to it."""
-    boxes = {'site', 'box', 'wall run'} | {f'{title} box' for title in b.others}
+    boxes = {'site', 'ground', 'box', 'wall run'} | {f'{title} box' for title in b.others}
     kept = [lb for lb in labs if label_word(b, lb) in new | boxes]
     if own and not any(label_word(b, lb) in new for lb in kept):
         kept = labs

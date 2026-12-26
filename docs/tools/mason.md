@@ -66,6 +66,7 @@ brick box in the middle of a one-chunk plot of grass.
 |---|---|---|
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
+| `ground` | `ground: cliff 7 high, 16 back from the front, water 3 deep in front` | Optional, once for the whole site. Ground that isn't flat: the ground rises `7 high` at the row `16 back from the front` (the cliff's face), stone (or `andesite cliff 7 high`) under two rows of earth and the grass on top; in front of the face the ground is low, and `water 3 deep in front` makes it water on a gravel bed. Every building, yard part and path stands on the ground where it is. y = 0 is the ground the house stands on (with no house, the low ground in front), so a house on the clifftop builds exactly as on a flat site and the low ground is 7 below it. A building stands on one level, all on the clifftop or all in front, never in the water; the yard's fence and lane stop at the water. Left out, the site is one flat layer of grass. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. `6, 4 and 5 tall` gives each storey its own height in turn, from the ground up, one for each storey (`box: 26 wide, 10 deep, 6, 4 and 5 tall` with `storeys: 3`); not with a half storey or `at the top`. |
 | `wall run` | `wall run: 24 long, 4 thick, 6 tall` | In place of `box:`: a building that is a wall, solid from the ground to its top row, `24 long` along the front, `4 thick` front to back, `6 tall`; its front is the field face, its back the inner face. `wall run: 68 wide, 68 deep, 4 thick, 6 tall` runs it round a square instead, a ring that wide and deep outside, the yard inside open, its outside the field face all round. Its `walls:` line gives the block, the foot (the field face's bottom row) and weathering; `walk:` its top; `tower:` towers along it; `floor:` the towers' floors (see [How a wall run is built](#how-a-wall-run-is-built)). A wall run has no roof, door, windows or storeys so far. `run of wall:` is `wall run:`. |
 | `bridge` | `bridge: 45 long, 5 wide, 4 high` | In place of `box:`: a bridge, its deck `45 long` along the front, `5 wide` across, its walking level `4 high` above the ground (the deck's own row the one under it, of the floor line's block, the walls' if none). An `arches:` or a `piers:` line says what carries it, of the walls line's block; the walls line gives that block, its foot (the bottom row of the outside faces) and weathering; `walk:` a parapet or a rail on both edges of the deck; a second building may stand on its deck, `cover at: on the bridge` (see [How a bridge is built](#how-a-bridge-is-built)). A bridge has no roof, door, windows or storeys of its own. |
@@ -2574,6 +2575,7 @@ its error messages) and how it is built (where its blocks go).
 | `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
 | `theme.py` | `theme:`: finding a theme's file, reading it over plain's, the words a theme can set (`LOOKS`) and the marks it may carry (`MARKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). |
 | `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
+| `ground.py` | `ground:`: a cliff and water; `level(site, x, z)`, the walking level anywhere on the site; `reshape`, setting a site built flat on its ground; `on_ground`, laying a yard part on the ground where it stands. |
 | `plan.py` | `plan:`: the shape of a round or octagonal plan, its wall ring, inside and flat faces, which every word building round the walls asks for (`rim`, `inside`, `faces`), and what a plan can't have yet. |
 | `box.py` | `box:` and `storeys:`: the box, its floor and its storeys, and the terraces where storeys are set back. |
 | `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
@@ -7464,3 +7466,38 @@ together), 45 the same block. Not yet: the hitching rail, the stores'
 stacks in the Python's own pattern, the basin's stone floor and
 weathering. No other file's blocks changed. The test is
 `tests/test_mason_gate_court.py`.
+
+### Step 102: ground that isn't flat
+
+Gave the site a shape (#243): `step102_cliff.mason` says `ground: cliff
+6 high, 12 back from the front, water 3 deep in front`: on a site 32 x 32
+the ground rises 6 blocks at z 12, stone from the bed's row up under two
+rows of dirt and the grass; in front of the face, water 3 deep (y -9 to
+-7) on gravel at y -10. A cottage stands on the clifftop at z 14, its
+ground y 0, its blocks exactly those of the same lines on a flat site.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `ground:` as a word | yes | The ground is the site's, said once, as the yard is. |
+| `cliff 7 high, 16 back from the front` | yes | How high, then where its face stands, from the front as `at:` counts. |
+| `water 3 deep in front` | yes | What is at the cliff's foot, and how deep. |
+| `heights: 0 0 7 7 ...` (a height map) | no | Numbers in a grid are a code; one cliff says the cliff dock. |
+| `hill`, `slope`, a cliff along a side | not yet | No greymantle module needs them. |
+
+| Choice | Why |
+|---|---|
+| y = 0 the house's ground | A house builds as it always has; its labels, sizes and every check stay as they were. The low ground's level is the cliff's height below. |
+| with no house, y = 0 the low ground | A yard on its own counts up from the front, as the water's surface. |
+| built flat, then set on the ground | One lookup (`level`) in place of the many places that take the ground as y = -1: the flat ground's blocks and the fence move to their column's level, the buildings stay; yard parts are laid on the ground where they stand. |
+| a building on one level | A box over the edge would hang or bury itself; Mason says so. |
+| no fence or lane on water | The yard ends at the water's edge. |
+
+The parsed model: `Ground` (ground.py: `cliff`, `back`, `water`, `block`,
+and `datum`, the height y = 0 stands at, set when the house is placed),
+on `Site.ground` (None with no `ground:` line); `level(site, x, z)`, the
+walking level at a column. The Build is unchanged: every coordinate in
+it is the world's. A path leg by leg starts at the ground's level where
+it starts (`lay_out_route(route, start)`); the step pictures draw the
+chunk edges on the ground at each level. A file with no `ground:` line
+runs none of it: every earlier file still compiles to exactly the same
+blocks.

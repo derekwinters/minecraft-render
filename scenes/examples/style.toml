@@ -1728,6 +1728,16 @@ outputs = [
   { glob = "out/mason_step101b_stores_and_lantern_posts_top.png", caption = "Plan from above, chunk edges dashed: a post at every pair of the places said" },
 ]
 
+[[render]]
+id = "mason-step102-cliff"
+title = "Mason step 102: ground that isn't flat, a cliff and water"
+scene = [{ path = "mason/mason_steps.py", args = ["step102_cliff"] }]
+outputs = [
+  { glob = "out/mason_step102_cliff_iso.png", caption = "Isometric view: the ground rising 6 at 12 back from the front, stone under earth and grass, water 3 deep in front, a cottage on the clifftop" },
+  { glob = "out/mason_step102_cliff_front.png", caption = "Front elevation with rulers: the clifftop at y 0, the house's ground; the water's top row at y -7, its gravel bed at y -10" },
+  { glob = "out/mason_step102_cliff_top.png", caption = "Plan from above, chunk edges dashed on the ground at each level: the cliff's face at z 12" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
