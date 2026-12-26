@@ -10,8 +10,11 @@ whose hoist chain holds a block of stone bricks over the yard.
 
     build_stonemason() -> (World, info)
 
-Interior (USER: still open): a plain spruce floor and ceiling, two
-stonecutters and a few blocks being worked, nothing else.
+A villager workplace (USER: "Maybe villagers"): each stonecutter is a
+mason's job site, just inside an arch with free floor in front of it.
+Otherwise the interior stays plain (a spruce floor and ceiling and a few
+blocks being worked) and can change if the user picks their own crafting and
+storage instead.
 
 Sources: USER = stated by the user, ESTIMATE = proposed here.
 """

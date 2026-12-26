@@ -3,16 +3,18 @@
 A small brewhouse hall with its eaves to the street and a short round
 tower on its front-left corner. The tower is two storeys of stone with
 slit windows, a stepped corbel ring under its eave and a round deepslate
-brick cone spire that ends in a stone brick flue: a campfire hidden in the
-spire's top sends its smoke out of it (the smoking spire). A pointed open
+brick cone spire that ends in a stone brick flue: a campfire walled in at the
+spire's top sends its smoke up the flue's open shaft (the smoking spire). A pointed open
 doorway in the middle of the hall front; casks and a cauldron outside, the
 brewing stand and two cauldrons in view through the doorway.
 
     build_brewery() -> (World, info)
 
-Interior (USER: still open): a plain spruce floor and ceiling, the tower's
-upper floor, the brewing stand (the villager job block) and the cauldrons.
-No stairs or ladders yet.
+A villager workplace (USER: "Maybe villagers"): the brewing stand is a
+cleric's job site, reached on foot through the doorway with free floor in
+front of it. Otherwise the interior stays plain (a spruce floor and ceiling,
+the tower's upper floor, the cauldrons and casks; no stairs or ladders yet)
+and can change if the user picks their own crafting and storage instead.
 
 Sources: USER = stated by the user, ESTIMATE = proposed here.
 """
@@ -48,9 +50,10 @@ TOWER_FLOOR2 = 5        # ESTIMATE: the upper floor blocks at y 5 (walking surfa
 TOWER_DOOR_XZ = (2, 2)  # ESTIMATE: the tower's way into the hall, its wall block on the diagonal into the hall
 TOWER_DOOR_H = (3, 2)   # ESTIMATE: 3 tall on the ground floor, 2 into the loft (the roof slope above)
 CORBEL_Y = TOWER_TOP    # ESTIMATE: a ring of upside-down stone brick stairs one out, on the top wall row
-SPIRE = (4.5, 3.8, 3.2, 2.6, 2.0, 1.5, 1.0, 0)   # ESTIMATE: row radii of the round cone (the castle's spire rule:
-#                                              radii only shrink, edge cells stairs), y 12-19: overhangs the walls by 1
-FLUE_H = 2              # ESTIMATE: stone brick flue on the tip, y 20-21, the smoke leaving its top
+SPIRE = (4.5, 3.8, 3.2, 2.6, 2.0, 1.5, 1.0)   # ESTIMATE: row radii of the round cone (the castle's spire rule:
+#                                              radii only shrink, edge cells stairs), y 12-18: overhangs the walls by 1
+FLUE_H = 2              # ESTIMATE: stone brick flue on the cone's top row, y 19-20: four arms (a plus in plan) round an
+#                         open 1 x 1 flue straight over the fire, open at the top, so the smoke rises in game
 TOWER_SLITS = (('-z', (2, 4)), ('-x', (2, 4)), ('-z', (8, 10)), ('-x', (8, 10)))   # ESTIMATE: an open slit on each
 #                                              storey toward the street and the side: (face, rows)
 
@@ -118,10 +121,12 @@ def build_brewery(palette_name=roles.DEFAULT):
     for x, z in tower:
         w.put(x, TOWER_TOP, z, P['wall'])
     tip = K.spire(w, cx, cz, TOWER_TOP + 1, SPIRE, P)
-    # the flue on the tip and the hidden fire in the spire's top under it
-    fire_y = TOWER_TOP + 1 + SPIRE.index(1.0)
+    # the fire in the middle of the cone's top row (closed in on four sides by its stairs and below by the
+    # cone: out of reach), and the flue over it: four stone brick arms round an open 1 x 1 shaft
+    fire_y = tip
     for k in range(1, FLUE_H + 1):
-        w.put(cx, tip + k, cz, P['frame'])
+        for sx, sz in K.STEP.values():
+            w.put(cx + sx, tip + k, cz + sz, P['frame'])
     flue_top = tip + FLUE_H
     K.smoke(w, P, cx, fire_y, cz, flue_top)
 

@@ -49,12 +49,12 @@ PALETTES = {
         'kiln_stairs': 'stone_brick_stairs',       # the kilns' domed shoulders
         'kiln_fire': 'blast_furnace',              # lit stoking mouth of each kiln (subtle glow)
         'hearth': 'campfire',                      # hidden fire under a flue: its smoke rises out of the stack
-        'flue_cap': 'stone_brick_wall',            # thin cap on the kiln stacks
         'furnace': 'furnace',                      # the glassmaker's working furnaces
         'barrel': 'barrel',                        # the brewery's casks
         'cauldron': 'water_cauldron',              # the brewery's mash and wort coppers
-        'brewing': 'brewing_stand',                # the brewery's job block
-        'cutter': 'stonecutter',                   # the stonemason's job block
+        'brewing': 'brewing_stand',                # the brewery's job block (cleric)
+        'lectern': 'lectern',                      # the glassmaker's job block (librarian: sells glass)
+        'cutter': 'stonecutter',                   # the stonemason's job block (mason)
         'timber': 'spruce_log',                    # the stonemason's crane posts and beam
         'timber_stairs': 'spruce_stairs',          # the crane's knee braces
         'hoist': 'chain',                          # the crane's hoist chain

@@ -87,20 +87,21 @@ readme = "tower_hall/README.md"
 
 # ------------------------------------------------------------------ the workshops
 # Work buildings to grow the town round the castle towers (USER: the glassmaker, the brewery and the stonemason),
-# built in Python with blockrender (workshops/). Outsides first; the interiors stay bare (USER: still open between
-# villager trading and the user's own crafting and storage). Walls 5 rows over the floor with the ceiling on row 5,
+# built in Python with blockrender (workshops/). Outsides first. Each is a villager workplace (USER: "Maybe villagers":
+# glassmaker librarian, brewery cleric, stonemason mason); the rest of the interior stays plain and can change if the
+# user picks their own crafting and storage instead. Walls 5 rows over the floor with the ceiling on row 5,
 # compact boxes, shallow-to-moderate roofs and a short (2-storey) tower: USER, from the tower hall. Every size is a
 # proposal (ESTIMATE, see workshops/README.md).
 [[module]]
 id = "glassmaker"
 title = "Glassmaker"
-summary = "An 11 x 9 stone hall with its 45-degree deepslate brick gable to the street (ridge y 11, a finial at each end), the one Palespire building with glass: a pointed portal with stained glass sidelights and head, twin stained glass lancets, a stained glass quatrefoil in the gable and lancets down the side and back. Two stone brick kilns against the left wall, each with a lit blast furnace mouth, a domed shoulder and a stack to y 11, smoke rising from a campfire closed in the kiln."
+summary = "An 11 x 9 stone hall with its 45-degree deepslate brick gable to the street (ridge y 11, a finial at each end), the one Palespire building with glass: a pointed portal with stained glass sidelights and head, twin stained glass lancets, a stained glass quatrefoil in the gable and lancets down the side and back. Two stone brick kilns against the left wall, each with a lit blast furnace mouth, a domed shoulder and a stack to y 10 round an open flue over a campfire closed in the kiln. A villager workplace: a librarian's lectern (librarians sell glass) inside the front door; the interior can change if Derek picks his own crafting instead."
 scene = ["workshops/workshops_renders.py", "workshops/workshops_export.py"]
 outputs = [
   { glob = "out/palespire_glassmaker_iso.png", caption = "From the front-left, labelled" },
   { glob = "out/palespire_glassmaker_iso_back.png", caption = "From the back-right: the side and back lancets" },
   { glob = "out/palespire_glassmaker_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_glassmaker_section.png", caption = "Section through the front kiln (z = 2): the hidden fire, the stack, the bare hall" },
+  { glob = "out/palespire_glassmaker_section.png", caption = "Section through the front kiln (z = 2): the fire under the open flue, the lectern, the bare hall" },
 ]
 hero = "palespire_glassmaker_iso.png"
 exports = [
@@ -114,13 +115,13 @@ readme = "workshops/README.md"
 [[module]]
 id = "brewery"
 title = "Brewery"
-summary = "An 11 x 9 brewhouse hall with its eaves to the street (ridge y 10) and a round stone tower 7 across on its front-left corner, 2 storeys to y 11, a stepped corbel ring and a round deepslate brick cone spire to y 19 ending in a stone brick flue to y 21: a campfire closed in the spire top smokes out of it. A pointed open doorway with casks and a cauldron outside; the brewing stand between two cauldrons inside."
+summary = "An 11 x 9 brewhouse hall with its eaves to the street (ridge y 10) and a round stone tower 7 across on its front-left corner, 2 storeys to y 11, a stepped corbel ring and a round deepslate brick cone spire to y 18 ending in a stone brick flue to y 20: a campfire closed in the spire's top row smokes up its open shaft. A pointed open doorway with casks and a cauldron outside; the brewing stand between two cauldrons inside. A villager workplace: the brewing stand is the cleric's job site; the interior can change if Derek picks his own crafting instead."
 scene = ["workshops/workshops_renders.py", "workshops/workshops_export.py"]
 outputs = [
   { glob = "out/palespire_brewery_iso.png", caption = "From the front-left, labelled" },
   { glob = "out/palespire_brewery_iso_back.png", caption = "From the back-right: the tower over the hall's ridge" },
   { glob = "out/palespire_brewery_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_brewery_section.png", caption = "Section through the tower's axis (x = 0): two storeys, the hidden fire and the flue" },
+  { glob = "out/palespire_brewery_section.png", caption = "Section through the tower's axis (x = 0): two storeys, the fire and its open flue" },
 ]
 hero = "palespire_brewery_iso.png"
 exports = [
@@ -134,7 +135,7 @@ readme = "workshops/README.md"
 [[module]]
 id = "stonemason"
 title = "Stonemason"
-summary = "An 11 x 9 workshop with a low half-pitch deepslate brick roof (ridge y 8.5) and an open front of two pointed arches on a middle pier, a stonecutter in each; to its right a 9 x 10 stone yard on gravel behind a low stone brick wall, with stacks of stone, stone bricks, cobblestone and cobbled deepslate, partly cut slabs and stairs, and a spruce gantry crane whose hoist chain holds a block over the yard."
+summary = "An 11 x 9 workshop with a low half-pitch deepslate brick roof (ridge y 8.5) and an open front of two pointed arches on a middle pier, a stonecutter in each; to its right a 9 x 10 stone yard on gravel behind a low stone brick wall, with stacks of stone, stone bricks, cobblestone and cobbled deepslate, partly cut slabs and stairs, and a spruce gantry crane whose hoist chain holds a block over the yard. A villager workplace: each stonecutter is a mason's job site; the interior can change if Derek picks his own crafting instead."
 scene = ["workshops/workshops_renders.py", "workshops/workshops_export.py"]
 outputs = [
   { glob = "out/palespire_stonemason_iso.png", caption = "From the front-left, labelled" },

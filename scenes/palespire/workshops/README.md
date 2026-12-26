@@ -6,13 +6,21 @@ built in Python with blockrender (Mason can't say arches, spires or round
 towers yet), as one family with three distinct outlines, and shown together
 as a little street by a castle tower for scale.
 
-Outsides first. The interiors are deliberately bare: the user hasn't decided
-between villager trading and their own crafting and storage, so each
-building has a plain spruce floor and ceiling, its walls and openings, and
-only the work items that read from outside (kilns, casks and cauldrons,
-stonecutters and the stone yard), with the villager job block where one
-exists (the brewing stand, the stonecutter; the glassmaker has none in
-vanilla, so it gets furnaces).
+Outsides first. Each building is a **villager workplace** (USER: "Maybe
+villagers"), with a job site block a villager can walk to from a door or an
+open arch and a free block beside it to stand on:
+
+| Building | Villager | Job site block |
+|---|---|---|
+| Glassmaker | librarian (librarians sell glass) | lectern, just inside the front door |
+| Brewery | cleric | brewing stand, in line with the open doorway |
+| Stonemason | mason | a stonecutter just inside each arch |
+
+The rest of each interior stays plain (a spruce floor and ceiling, the walls
+and openings, and the work items that read from outside: kilns, casks and
+cauldrons, the stone yard), so it can change if the user picks their own
+crafting and storage instead: the job blocks are single constants
+(`LECTERN`, `BREWING_STAND`, `CUTTERS`) and easy to move or swap.
 
 ```
 python -m blockrender scenes/palespire/workshops/workshops_renders.py
@@ -48,7 +56,7 @@ What the three share, so they read as Palespire and as one set:
   (the tower hall's accepted pitch, USER: shallower than the theme's steep)
   or a half pitch of slabs; the gable walls are stone.
 - **One or two storeys, low beside the castle**: the tallest point of the
-  three is the brewery's flue at y 21; the castle tower is 54.
+  three is the brewery's flue at y 20; the castle tower is 54.
 - Weathering as on the castle, but only in the bottom two rows (the foot and
   the first stone row).
 - **Open windows**, as on the castle, except at the glassmaker: it is the one
@@ -73,15 +81,16 @@ with its yard and crane.
 | `BACK_DOOR_U` | a spruce door in the middle of the back | ESTIMATE |
 | `KILN_Z`, `KILN_W`, `KILN_BODY` | two 3 x 3 stone brick kilns against the left wall (z 1-3 and 5-7, x -3..-1), body y 0-2, a domed shoulder of stairs on y 3 | ESTIMATE |
 | `KILN_MOUTH_Y` | a lit blast furnace in the middle of each outer face, y 1 (a subtle glow) | ESTIMATE |
-| `STACK_TOP` | 1 x 1 stack y 4-10 and a stone brick wall cap at y 11 | ESTIMATE |
+| `STACK_TOP` | stack y 4-10: four stone brick arms (a plus in plan) round an open 1 x 1 flue that runs straight up from the campfire in the kiln body to the open top | ESTIMATE |
 | `FURNACE_Z` | a working furnace inside behind each kiln | ESTIMATE |
+| `LECTERN` | the librarian's lectern at x 4, z 5, facing the front, the free block in front of it (z 4) reached from the front door | ESTIMATE |
 
 Glass colours (ESTIMATE, easy to change in the constants): blue, light blue,
 red, yellow and purple in the portal; green, yellow, red and blue up the
 front lancets; orange, magenta, light blue and yellow down the sides; an
 orange, blue, yellow and red quatrefoil. Six of these colours were added to
 the library for this building (red, orange, green, blue, light blue,
-magenta). 711 blocks; 15 x 14 x 11 with the kilns and overhangs.
+magenta). 746 blocks; 15 x 14 x 11 with the kilns and overhangs.
 
 ## Brewery (`brewery.py`)
 
@@ -97,12 +106,12 @@ magenta). 711 blocks; 15 x 14 x 11 with the kilns and overhangs.
 | `TOWER_DOOR_XZ`, `TOWER_DOOR_H` | the tower opens into the hall through its wall block on the diagonal: 3 tall on the ground floor, 2 into the loft | ESTIMATE |
 | `TOWER_SLITS` | an open slit on each storey toward the street and the side | ESTIMATE |
 | `CORBEL_Y` | a ring of upside-down stone brick stairs one out on the top wall row: the stepped corbel under the spire's eave | ESTIMATE |
-| `SPIRE` | round cone of deepslate brick stairs and blocks, row radii 4.5, 3.8, 3.2, 2.6, 2.0, 1.5, 1.0, 0 (y 12-19), the castle's spire rule; it overhangs the walls by 1 | ESTIMATE |
-| `FLUE_H` | a stone brick flue on the tip, y 20-21; the campfire sits closed in the spire's top (y 18) under it | ESTIMATE |
+| `SPIRE` | round cone of deepslate brick stairs and blocks, row radii 4.5, 3.8, 3.2, 2.6, 2.0, 1.5, 1.0 (y 12-18), the castle's spire rule; it overhangs the walls by 1 | ESTIMATE |
+| `FLUE_H` | a stone brick flue on the cone's top row, y 19-20: four arms round an open 1 x 1 shaft; the campfire sits in the middle of the top row (y 18), walled in by its stairs and the cone below, straight under the shaft | ESTIMATE |
 | `CASKS`, `CASK_TOP`, `OUT_CAULDRON` | three barrels lying and one standing right of the doorway, a water cauldron left of it | ESTIMATE |
 | `BREWING_STAND`, `IN_CAULDRONS`, `BACK_CASKS` | the brewing stand between two water cauldrons in line with the doorway; casks along the back wall | ESTIMATE |
 
-960 blocks; 16 x 22 x 14. No stairs or ladders yet: how the tower and loft
+965 blocks; 16 x 21 x 14. No stairs or ladders yet: how the tower and loft
 are reached waits on what the rooms are for.
 
 ## Stonemason (`stonemason.py`)
@@ -136,10 +145,12 @@ door.
   numbers are the wall height (5 rows with the ceiling on row 5) and the
   2-storey tower, both from the tower hall.
 - The campfire smoke in the renders is drawn, not exported. The campfires
-  are exported lit, closed in each kiln and in the brewery's spire top: in
-  the game a campfire's smoke rises through the blocks over it, so it leaves
-  the top of the stack and the flue. Check this in game; if it doesn't, a
-  1 x 1 open flue would be needed (a 3 x 3 stack).
+  are exported lit, each under an open 1 x 1 flue that runs straight up to
+  the sky (the kiln stacks and the brewery flue are four stone brick arms
+  round the shaft), so the smoke rises in game without relying on it
+  passing through blocks. Each campfire is walled in on four sides and
+  below (in the kiln body, in the spire's top row), out of reach, so nobody
+  walks on it; only the open flue top leads to it.
 - The brewery's doorway is left open (no door) so the brewing stand and
   cauldrons show; a door can go in once the use is settled.
 - The kilns face outward (their lit mouths on the left side), so the glow
@@ -147,5 +158,8 @@ door.
   blocks.
 - The brewery tower has no stairs or ladder and the halls' lofts have no
   way up yet; left for the interior decision.
+- The test walks a villager in from the street (a flood fill over 2-tall
+  free cells, doors passable) and checks each job block has a reachable
+  free block beside it.
 - The 3D viewers were exported but not screenshotted in a headless browser
   (Playwright isn't installed here).

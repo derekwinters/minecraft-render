@@ -5,14 +5,16 @@ glass: a pointed portal with a stained glass tympanum and sidelights, twin
 stained glass lancets either side, a stained glass quatrefoil in the gable
 and lancets down the right side and at the back. Two stone brick kilns
 stand against the left wall, each with a lit stoking mouth (a blast furnace),
-a domed shoulder and a tall stack, smoke rising from a hidden fire. A
+a domed shoulder and a tall stack round an open flue, smoke rising from
+the fire walled in under it. A
 deepslate finial on each end of the ridge.
 
     build_glassmaker() -> (World, info)
 
-Interior (USER: still open between villager trading and the user's own
-crafting and storage): a plain spruce floor and ceiling and two furnaces by
-the kilns, nothing else.
+A villager workplace (USER: "Maybe villagers"): a librarian's lectern (the
+librarian sells glass) just inside from the front door. Otherwise the interior
+stays plain (a spruce floor and ceiling and two furnaces by the kilns) and
+can change if the user picks their own crafting and storage instead.
 
 Sources: USER = stated by the user, ESTIMATE = proposed here.
 """
@@ -56,8 +58,12 @@ KILN_Z = (2, 6)         # ESTIMATE: centres of the two kilns along the left wall
 KILN_W = 3              # ESTIMATE: 3 x 3 kiln bodies, standing out 3 from the left wall
 KILN_BODY = (0, 2)      # ESTIMATE: body rows y 0-2, the domed shoulder of stairs on y 3
 KILN_MOUTH_Y = 1        # ESTIMATE: the lit stoking mouth (blast furnace) in the middle of the outer face
-STACK_TOP = 10          # ESTIMATE: 1 x 1 stack y 4-10, past the eaves and under the ridge (y 11)
+STACK_TOP = 10          # ESTIMATE: stack y 4-10, past the eaves and under the ridge (y 11): four stone brick arms
+#                         (a plus in plan) round an open 1 x 1 flue straight up from the fire, open at the top
 FURNACE_Z = (2, 6)      # ESTIMATE: a working furnace inside, behind each kiln
+LECTERN = (4, 5)        # ESTIMATE: the librarian's lectern (librarians sell glass: the villager job site), one left
+#                         of the line from the front door (x 5), facing the front, a free block in front (x 4, z 4)
+#                         to stand on; clear of the back door's line
 
 
 def build_glassmaker(palette_name=roles.DEFAULT):
@@ -111,18 +117,23 @@ def build_glassmaker(palette_name=roles.DEFAULT):
                 w.put(kx + dx, y, kz + dz, P['kiln_stairs'], half='bottom', **props)
             else:
                 w.put(kx + dx, y, kz + dz, P['kiln'])
+        # the stack: four stone brick arms round an open 1 x 1 flue that runs straight up from the
+        # fire (closed in the kiln body, out of reach) to the open top, so the smoke rises in game
         for yy in range(y + 1, STACK_TOP + 1):
-            w.put(kx, yy, kz, P['kiln'])
-        w.put(kx, STACK_TOP + 1, kz, P['flue_cap'])
+            for sx, sz in K.STEP.values():
+                w.put(kx + sx, yy, kz + sz, P['kiln'])
+        for yy in range(KILN_MOUTH_Y + 1, STACK_TOP + 1):
+            w.remove(kx, yy, kz)
         w.put(kx - h, KILN_MOUTH_Y, kz, P['kiln_fire'], facing='-x', lit=True)
-        K.smoke(w, P, kx, KILN_MOUTH_Y, kz, STACK_TOP + 1)
+        K.smoke(w, P, kx, KILN_MOUTH_Y, kz, STACK_TOP)
         kilns.append((kx, kz))
     for fz in FURNACE_Z:
         w.put(hall.x0 + 1, K.FLOOR_Y + 1, fz, P['furnace'], facing='+x', lit=True)
+    w.put(LECTERN[0], K.FLOOR_Y + 1, LECTERN[1], P['lectern'], facing='-z')
 
     K.weather_low(w)
     top = max(y for (_, y, _), b in w.items())
     info = {'hall': hall, 'ridge_y': ridge_y, 'finial_top': finial_top, 'kilns': kilns,
-            'stack_top': STACK_TOP + 1, 'top': top, 'palette': palette_name}
+            'stack_top': STACK_TOP, 'top': top, 'palette': palette_name}
     return w, info
 

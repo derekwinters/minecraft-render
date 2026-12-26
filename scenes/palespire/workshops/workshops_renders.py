@@ -42,6 +42,7 @@ MIN_LONG = 1900          # px on the long side
 ISO_SCALE = 44           # ESTIMATE (view only): px per block in the labelled front-left views (long labels would
 #                          otherwise shrink a low building to fit)
 CUT_Y = 2                # ESTIMATE (view only): the stonemason cutaway keeps y <= 2, low enough to see the floor
+SECTION_SCALE = 60       # ESTIMATE (view only): px per block in the glassmaker section (its labels are long)
 STREET_SCALE = 22        # ESTIMATE (view only): px per block in the street views
 GROUND_MARGIN = 3        # ESTIMATE (view only): grass round each building
 STREET_GAP = 4           # ESTIMATE: blocks of grass between neighbours on the street, outermost block to outermost block
@@ -82,7 +83,7 @@ def glassmaker():
     wg = grounded(w)
     render(wg, cam(), 'out/palespire_glassmaker_iso.png', title='Palespire glassmaker', note=sub,
            scale=ISO_SCALE, min_long_side=MIN_LONG, style=style, labels=[
-               L(f'Kiln stack, smoke from a fire hidden in the kiln (top y {st})', (kx + 0.5, st + 0.5, kz + 0.5), side='left'),
+               L(f'Kiln stack round an open flue, smoke from the fire in the kiln (top y {st})', (kx + 0.5, st + 1, kz - 0.5), side='left'),
                L(f'Kiln {GM.KILN_W} x {GM.KILN_W}, a lit blast furnace for its mouth', (kx - 1, GM.KILN_MOUTH_Y + 0.5, kz + 0.5), side='left'),
                L('Domed shoulder of stone brick stairs', (kx - 0.5, GM.KILN_BODY[1] + 1.25, kz - 1), side='left'),
                L('Corner pilaster 2 x 2, stone bricks', (-1, 2.5, -1), side='left'),
@@ -107,7 +108,7 @@ def glassmaker():
            note='Block rulers: x across the front, y up from the floor course (grass at y = -1). The front kiln stands at the left.',
            ruler=True, grid=True, min_long_side=MIN_LONG, style=style, labels=[
                L(f'Finial, top y {info["finial_top"]}', (5.5, info['finial_top'] + 0.5, -1), side='left'),
-               L(f'Kiln stack and smoke, top y {st}', (kx + 0.5, st + 0.5, kz), side='left'),
+               L(f'Kiln stack and smoke, top y {st}', (kx + 0.5, st + 0.5, kz - 1), side='left'),
                L(f'Ridge y {ry}', (4.5, ry + 0.5, -1), side='left'),
                L(f'Eaves on y {K.WALL_TOP + 1}', (0.5, K.WALL_TOP + 1.5, -1), side='left'),
                L(f'Wall top, row {K.WALL_TOP}', (1.5, K.WALL_TOP + 0.5, 0), side='left'),
@@ -120,13 +121,16 @@ def glassmaker():
            ])
     render(w, ortho('front'), 'out/palespire_glassmaker_section.png',
            title=f'Palespire glassmaker, section through the front kiln (z = {kz}), seen from the front',
-           note='The fire under each stack is a campfire closed in the kiln body; in the game its smoke rises through '
-                'the stack. Inside the hall, a working furnace behind each kiln, the spruce floor and ceiling and the open loft.',
-           clip={'z': (kz, None)}, ruler=True, grid=True, min_long_side=MIN_LONG, style=cut_style, labels=[
-               L('Stack', (kx + 0.5, 7.5, kz), side='left'),
-               L('Hidden campfire under the stack', (kx + 0.5, GM.KILN_MOUTH_Y + 0.5, kz), side='left'),
+           note='The fire under each stack is a campfire closed in the kiln body, out of reach; an open 1 x 1 flue runs '
+                'straight up from it through the stack, so its smoke rises in game. Inside the hall: the librarian\'s lectern '
+                '(the villager job site; librarians sell glass), a working furnace behind each kiln, the spruce floor and ceiling.',
+           clip={'z': (kz, None)}, ruler=True, grid=True, scale=SECTION_SCALE, min_long_side=MIN_LONG, style=cut_style, labels=[
+               L('Open 1 x 1 flue up the stack', (kx + 0.5, 7.5, kz + 1), side='left'),
+               L('Stack: four stone brick arms round the flue', (kx - 1, 9.5, kz), side='left'),
+               L('Campfire closed in the kiln, under the flue', (kx + 0.5, GM.KILN_MOUTH_Y + 0.5, kz), side='left'),
                L('Lit blast furnace: the stoking mouth', (kx - 1, GM.KILN_MOUTH_Y + 0.5, kz + 0.5), side='left'),
                L('Furnace behind the kiln', (1.5, 1.5, kz), side='right'),
+               L('Lectern: the librarian\'s job site, facing the front', (GM.LECTERN[0] + 0.5, 1.9, GM.LECTERN[1] + 0.5), side='right'),
                L(f'Spruce ceiling on row {K.CEILING_Y} (4 rows of air under it)', (5.5, K.CEILING_Y + 0.5, kz), side='right'),
                L('Spruce floor', (6.5, 0.5, kz), side='right'),
                L('Loft under the roof, the back gable behind it', (5.5, 7.5, kz), side='right'),
@@ -147,8 +151,8 @@ def brewery():
     wg = grounded(w)
     render(wg, cam(), 'out/palespire_brewery_iso.png', title='Palespire brewery', note=sub,
            scale=ISO_SCALE, min_long_side=MIN_LONG, style=style, labels=[
-               L('Smoke from a campfire hidden in the spire top', (0.5, ft + 1.8, 0.5), side='left'),
-               L(f'Stone brick flue, top y {ft}', (0.5, ft - 0.5, 0), side='left'),
+               L('Smoke up the open flue from a campfire in the spire top', (0.5, ft + 1.8, 0.5), side='left'),
+               L(f'Stone brick flue round an open shaft, top y {ft}', (0.5, ft - 0.5, -1), side='left'),
                L('Round deepslate brick cone spire', (0.5, 14.5, -3), side='left'),
                L('Stepped corbel ring under the eave', (0.5, BR.CORBEL_Y + 0.5, -4), side='left'),
                L(f'Round tower, {BR.TOWER_D} across, 2 storeys (USER)', (-3, 6.5, 0.5), side='left'),
@@ -171,7 +175,7 @@ def brewery():
     render(w, ortho('front'), 'out/palespire_brewery_front.png', title='Palespire brewery, front elevation',
            note='Block rulers: x across the front, y up from the floor course. The tower stands on the hall\'s front-left corner (x 0).',
            ruler=True, grid=True, min_long_side=MIN_LONG, style=style, labels=[
-               L(f'Flue top y {ft}', (0.5, ft + 0.5, 0), side='left'),
+               L(f'Flue top y {ft}', (0.5, ft + 0.5, -1), side='left'),
                L(f'Spire tip y {tip}', (0.5, tip + 0.5, 0), side='left'),
                L(f'Spire base y {BR.TOWER_TOP + 1}, overhangs 1', (-4, BR.TOWER_TOP + 1.5, 0), side='left'),
                L(f'Tower wall top y {BR.TOWER_TOP}', (-2.5, BR.TOWER_TOP + 0.5, -3), side='left'),
@@ -185,11 +189,11 @@ def brewery():
     render(w, ortho('left'), 'out/palespire_brewery_section.png',
            title='Palespire brewery, section through the tower\'s axis (x = 0), seen from the left',
            note=f'The tower\'s two storeys (floors on y {K.FLOOR_Y} and {BR.TOWER_FLOOR2}, the upper level with the hall\'s '
-                f'ceiling) open into the hall; the campfire sits closed in the spire\'s top, under the flue: in the game its '
-                f'smoke rises through the blocks. No stairs or ladders yet.',
+                f'ceiling) open into the hall; the campfire sits closed in the spire\'s top row, out of reach, under an open '
+                f'1 x 1 flue, so its smoke rises in game. No stairs or ladders yet.',
            clip={'x': (0, None)}, ruler=True, grid=True, min_long_side=MIN_LONG, style=cut_style, labels=[
-               L('Hidden campfire in the spire top', (0, info['fire_y'] + 0.5, 0.5), side='right'),
-               L('Flue', (0, ft - 0.5, 0.5), side='right'),
+               L('Campfire closed in the spire\'s top row', (0, info['fire_y'] + 0.5, 0.5), side='right'),
+               L('Open 1 x 1 flue over the fire', (0, ft - 0.5, 0.5), side='right'),
                L('Solid cone of deepslate bricks', (0, 14.5, -1.5), side='left'),
                L('Upper storey, 5 rows of air', (0, 8.5, -1.5), side='left'),
                L('Ground floor', (0, 2.5, -1.5), side='left'),

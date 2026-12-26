@@ -31,7 +31,9 @@ On `main` the style holds these modules:
   deepslate brick roofs) with three outlines: the glassmaker's stained glass
   gable and smoking kilns (the one Palespire building with glass), the
   brewery's round tower and smoking spire, the stonemason's open work bay,
-  stone yard and crane. Interiors are bare for now. See
+  stone yard and crane. Each is a villager workplace (glassmaker: librarian,
+  brewery: cleric, stonemason: mason); the rest of the interior is plain and
+  can change if the user picks their own crafting instead. See
   `workshops/README.md`.
 - **Workshop street**: the three side by side along a path, a castle tower at
   one end for scale.
@@ -118,9 +120,10 @@ the picture.
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
 | `door`, `ceiling` | spruce door, spruce planks | the workshops' doors and their ceiling on row 5 (USER: the ceiling on row 5) |
 | `glass_red` ... `glass_magenta` | red, blue, yellow, green, purple, orange, light blue and magenta stained glass | the glassmaker's windows, the only glass in the workshops |
-| `kiln`, `kiln_stairs`, `kiln_fire`, `flue_cap` | stone bricks, stone brick stairs, blast furnace (lit), stone brick wall | the glassmaker's kilns and stacks |
-| `hearth` | campfire (lit) | the hidden fires under the kiln stacks and in the brewery spire's top |
-| `furnace`, `barrel`, `cauldron`, `brewing`, `cutter` | furnace, barrel, water cauldron, brewing stand, stonecutter | the trades' work blocks |
+| `kiln`, `kiln_stairs`, `kiln_fire` | stone bricks, stone brick stairs, blast furnace (lit) | the glassmaker's kilns and stacks |
+| `hearth` | campfire (lit) | the fires under the open kiln flues and the brewery's flue, walled in out of reach |
+| `furnace`, `barrel`, `cauldron` | furnace, barrel, water cauldron | the trades' work blocks |
+| `lectern`, `brewing`, `cutter` | lectern, brewing stand, stonecutter | the villager job sites: librarian (glassmaker), cleric (brewery), mason (stonemason) |
 | `timber`, `timber_stairs`, `hoist` | spruce log, spruce stairs, chain | the stonemason's gantry crane |
 | `yard`, `yard_wall`, `path` | gravel, stone brick wall, dirt path | the stone yard and the street |
 | `stock_*` | stone, stone bricks, cobblestone, cobbled deepslate, smooth stone, stone brick slab, stone stairs, polished deepslate slab | the stone yard's stacks and partly cut blocks |

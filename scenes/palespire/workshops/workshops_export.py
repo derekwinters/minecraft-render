@@ -14,7 +14,8 @@ north. The paste corner (minimum X, Y, Z) is in each *_placement.txt; the
 stonemason's gravel yard floor is at design y -1 (in place of the ground), so its
 corner is one lower. The
 campfire smoke in the renders is a drawing only; the campfires themselves are
-exported (lit), closed in the kilns and in the brewery's spire top.
+exported (lit), walled in under open 1 x 1 flues in the kilns and the
+brewery's spire top, so their smoke rises in game.
 """
 import os
 import sys
@@ -41,15 +42,15 @@ def main():
         ('glassmaker', 'Palespire glassmaker', gw,
          f'{GM.W} x {GM.D} stone hall, walls to y {K.WALL_TOP} (USER: 4 rows of air, the ceiling on row 5), a 45-degree '
          f'deepslate brick gable to the street (ridge y {gi["ridge_y"]}), stained glass portal, lancets and quatrefoil, '
-         f'two kilns with lit blast furnace mouths and stacks to y {gi["stack_top"]}.'),
+         f'two kilns with lit blast furnace mouths and stacks to y {gi["stack_top"]} round open flues; a librarian\'s lectern.'),
         ('brewery', 'Palespire brewery', bw,
          f'{BR.W} x {BR.D} brewhouse hall (ridge y {bi["ridge_y"]}) with a round tower {BR.TOWER_D} across on its '
          f'front-left corner, 2 storeys to y {BR.TOWER_TOP}, a deepslate brick cone spire to y {bi["spire_tip"]} and a '
-         f'stone brick flue to y {bi["flue_top"]} over a lit campfire closed in the spire top; casks, cauldrons and the '
-         f'brewing stand.'),
+         f'stone brick flue to y {bi["flue_top"]} round an open shaft over a lit campfire walled in at the spire top; casks, cauldrons and the '
+         f'brewing stand (cleric).'),
         ('stonemason', 'Palespire stonemason', sw,
          f'{SM.W} x {SM.D} workshop with two open pointed arches, a half-pitch roof (ridge y {si["ridge_top"]:g}), two '
-         f'stonecutters, and a stone yard to its right with stacks and a spruce gantry crane to y {SM.CRANE_TOP}.'),
+         f'stonecutters (mason), and a stone yard to its right with stacks and a spruce gantry crane to y {SM.CRANE_TOP}.'),
     ]
     for name, title, w, desc in jobs:
         note = f'{title}: {desc} Sizes are proposals (ESTIMATE). Design y 0 = in-game y {GROUND_Y}. Front faces north.'

@@ -68,7 +68,7 @@ class Workshops(unittest.TestCase):
             self.assertFalse({n for n in self.names(name) if 'glass' in n}, name)
 
     def test_job_blocks(self):
-        self.assertTrue({'furnace', 'blast_furnace', 'campfire'} <= self.names('glassmaker'))
+        self.assertTrue({'furnace', 'blast_furnace', 'campfire', 'lectern'} <= self.names('glassmaker'))
         self.assertTrue({'brewing_stand', 'water_cauldron', 'barrel', 'campfire'} <= self.names('brewery'))
         self.assertTrue({'stonecutter', 'spruce_log', 'chain', 'gravel', 'cobblestone',
                          'cobbled_deepslate'} <= self.names('stonemason'))
@@ -94,6 +94,65 @@ class Workshops(unittest.TestCase):
             self.assertEqual(fire.name, 'campfire')
             self.assertEqual(GM.KILN_MOUTH_Y + fire.get('smoke_lift'), info['stack_top'])
             self.assertTrue(w.get(kx - 1, GM.KILN_MOUTH_Y, kz).get('lit'))
+            self.assert_open_flue(w, kx, GM.KILN_MOUTH_Y, kz)
+
+    def test_brewery_flue_is_open(self):
+        w, info = self.b['brewery']
+        cx, cz = info['tower_c']
+        self.assert_open_flue(w, cx, info['fire_y'], cz)
+
+    def assert_open_flue(self, w, x, y, z):
+        """Open straight up from the fire to the sky (so the smoke rises in game),
+        and the fire walled in on its four sides and below (out of reach)."""
+        top = max(yy for (_, yy, _), _ in w.items())
+        for yy in range(y + 1, top + 2):
+            self.assertIsNone(w.get(x, yy, z), (x, yy, z))
+        for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            self.assertIsNotNone(w.get(x + sx, y, z + sz), (x + sx, y, z + sz))
+        self.assertIsNotNone(w.get(x, y - 1, z))
+
+    def test_job_sites_reachable_on_foot(self):
+        # villager workplaces (USER: "Maybe villagers"): each job block has a free standing block beside it
+        # that a villager can walk to from outside, through a door or an open arch
+        sites = [('glassmaker', 'lectern'), ('brewery', 'brewing_stand'), ('stonemason', 'stonecutter')]
+        for name, job in sites:
+            w, info = self.b[name]
+            jobs = [p for p, b in w.items() if b.name == job]
+            self.assertTrue(jobs, name)
+            reach = self.walkable_from_outside(w, info['hall'])
+            for x, y, z in jobs:
+                stands = [(x + sx, y, z + sz) for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                self.assertTrue(any(s in reach for s in stands), (name, job, (x, y, z)))
+
+    def walkable_from_outside(self, w, h):
+        """Cells (x, 1, z) a 2-tall walker can stand in, flood-filled from the street in
+        front of the hall. Doors count as passable; the ground outside is y 0."""
+        def free(x, y, z):
+            b = w.get(x, y, z)
+            return b is None or b.name.endswith('_door')
+
+        def stand(x, z):
+            return free(x, 1, z) and free(x, 2, z) and w.get(x, 0, z) is not None and not free(x, 0, z)
+        start = []
+        seen = set()
+        todo = []
+        # outside the front: step onto the stair or the floor from the street (z = -1 row)
+        for x in range(h.x0 - 1, h.x1 + 2):
+            if stand(x, h.z0 - 1) or (w.get(x, 0, h.z0 - 1) is not None and free(x, 1, h.z0 - 1)):
+                start.append((x, h.z0 - 1))
+        for c in start:
+            seen.add(c)
+            todo.append(c)
+        while todo:
+            x, z = todo.pop()
+            for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (x + sx, z + sz)
+                if n in seen or not (h.x0 <= n[0] <= h.x1 and h.z0 <= n[1] <= h.z1):
+                    continue
+                if stand(*n):
+                    seen.add(n)
+                    todo.append(n)
+        return {(x, 1, z) for x, z in seen}
 
     def test_gable_roofs_close(self):
         # no hole between the roof and the gable walls: every column under the ridge line is filled
