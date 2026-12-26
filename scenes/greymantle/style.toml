@@ -84,6 +84,16 @@ outputs = [
 ]
 
 [[render]]
+id = "apiary-mason"
+title = "Apiary in Mason (the tenth greymantle module in the Mason language)"
+scene = ["apiary/apiary_mason.py"]
+outputs = [
+  { glob = "out/apiary_mason_compare.png", caption = "The Python apiary (left) and the same form written in Mason, apiary.mason (right): the honeycomb building open on four dark oak posts under a low slate gable, the beekeeper's stone lean-to roofed high over its open front, the spruce fence running into its front corners; no hives, campfires, flowers or fittings" },
+  { glob = "out/apiary_mason_iso.png", caption = "The Mason apiary; each label quotes its line of apiary.mason, the lean-to's lines on the left" },
+  { glob = "out/apiary_mason_front.png", caption = "Front elevation with rulers: the beam ring at y 4, the gable to y 7, the lean-to's roof high at its front" },
+]
+
+[[render]]
 id = "stable-mason"
 title = "Stable in Mason (the ninth greymantle module in the Mason language)"
 scene = ["stable/stable_mason.py"]

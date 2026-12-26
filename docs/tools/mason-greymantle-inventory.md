@@ -36,7 +36,7 @@ numbers are the open GitHub issues for a gap.
 | Enchanting tower | 11 x 11 octagon, bell spire | no | round plan, winding stairs |
 | Windmill | octagon base and tower, cap, sails | no | round plan, sails |
 | Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | no | round plan, winding stairs, two buildings on a site |
-| Apiary | open timber shed over hives, lean-to shed, fenced yard | nearly | a fence that runs into the lean-to, not round it (the shelter on posts and the lean-to open at the front are words now) |
+| Apiary | open timber shed over hives, lean-to shed, fenced yard | yes (done: `apiary/apiary.mason`, the lean-to a second building) | posts on stone piers under a beam of another wood, the gate off the middle, the path's walk ring, the hives and flowers |
 | Animal pens | fenced pens with airlock gates, raised coop | no | pens inside the yard, open building on posts |
 | Gatehouse | twin towers flanking a gate passage in the curtain | no | gate passage, a wall run |
 | Curtain wall | 4-thick wall round the ward, corner and seam towers | no | a wall run, buttresses |
@@ -48,18 +48,18 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
 | Path | 5-wide path network with posts | no | a path network on its own, off a house |
 
-**7 yes, 8 nearly, 16 no** (31 modules). Written in Mason so far: all seven of the `yes` and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
+**8 yes, 7 nearly, 16 no** (31 modules). Written in Mason so far: all eight of the `yes` and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
 
 ## Missing words, most needed first
 
 | Missing | Modules | Issue |
 |---|---|---|
 | Crops, pens and paths on their own in a yard | 3 (animal pens, food farm, path) | none (the yard itself is a word, #171) |
-| Two buildings on one site | done (`shed box:` lines, step 62): the watch tower's shed written | #195 |
+| Two buildings on one site | done (`shed box:` lines, step 62): the watch tower's shed, the butcher's smokehouse and the apiary's lean-to written | #195 |
 | Round or octagonal plan | 4 (apothecary, enchanting tower, windmill, lighthouse) | none |
 | Set-backs that differ side by side | 1 (barracks) | #196 |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
-| Open building or wall on posts | done (`walls: open`, step 63): the watch tower's shed written | #199 |
+| Open building or wall on posts | done (`walls: open`, step 63): the watch tower's shed, the stable and the apiary written | #199 |
 | Towers at several corners | 3 (tall tower house, bank small, bank large) | #185 (corbelled turrets) |
 | Whole-plot cellar | 3 (stonemason, logging hut, cottage) | #170 |
 | A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |
@@ -103,6 +103,7 @@ box: ...`, `smokehouse at: right of the house`) and open walls on posts
 tower has its shed and the **butcher** is written, shop and smokehouse.
 The **stable** is written: posts in its open front only, counted from
 the right (step 64), and its paddock's fence on the front and left sides,
-ending where it meets the range (step 65). Next, the **apiary** needs
-only its fence to end in line with its lean-to's front.
+ending where it meets the range (step 65). The **apiary** is written
+too: its fence runs to the lean-to (`fence to the lean-to`, step 66),
+whose roof rises to its open front (`high at the front`, step 66b).
 

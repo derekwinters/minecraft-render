@@ -1451,6 +1451,57 @@ What differs, or the Python stable has that Mason can't say yet:
 | The hay door in the west gable; the tack partition, stall dividers, hay, troughs, lanterns, the ladder at the front | decor; later a `room:` word |
 | The grazed ground, the trough, the hay rack, the shade trees, the horses; the lane is the ward's pad | decor |
 
+## Toward greymantle: the apiary
+
+The tenth greymantle module written in Mason is the apiary,
+`scenes/greymantle/apiary/apiary.mason`, beside the Python apiary
+(`apiary.py`, its sizes the constants at its top; unchanged): the
+honeycomb building (the hive shelter) is the house, and the beekeeper's
+lean-to a second building. Step 66 gave it the fence that runs into the
+lean-to, and its refinement the lean-to's roof high at the front:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 5 from left, 4 from front
+box: 8 wide, 6 deep, 5 tall
+walls: open
+roof: gable, flush, not steep
+yard: grass, dirt path to the door, gravel lane 2 wide, fence to the lean-to, gate
+lean-to box: 5 wide, 3 deep, 2 tall
+lean-to at: 2 from left, 11 from front
+lean-to walls: open at the front
+lean-to corners: stone bricks
+lean-to roof: shed, spruce, flush, high at the front
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the plot frame, y 0 the walking level. `python -m
+blockrender scenes/greymantle/apiary/apiary_mason.py` renders it, with
+`out/apiary_mason_compare.png` beside the Python apiary.
+
+What matches: the shelter's posts at x 5 and 12, z 4 and 9 (`POST_X`,
+`POST_Z`), the dark oak beam ring on them at y 4 (`BEAM_Y`); the low
+deepslate tile gable with no overhang, its eaves on the beams at y 5
+and its ridge rows at y 7 (`RIDGE_Y`), the gable ends open; the gravel
+lane 2 wide and the grass; the lean-to at x 2..6, z 11..13 (`LEANTO`):
+the theme's weathered stone bricks on a cobblestone row, its back wall
+2 rows, its side walls stepped up under the spruce roof, which falls a
+row a block from y 4 over the open front to y 2 over the back wall; the
+spruce fence on z 2, x 2 and x 13 and along z 11 from the lean-to's right
+wall (`fence_cells`), meeting its front corners and ending there; a
+spruce gate in the front fence.
+
+What differs, or the Python apiary has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The posts spruce logs on a stone brick pier block, the beam ring dark oak; Mason's posts and beam are one block (the theme's dark oak) | `corners: spruce logs on stone bricks`, the beam on the walls line |
+| The gate at x 7 (`GATE_X`) with lantern posts; Mason's is in front of the shelter's middle (x 8), where the path would meet a door | `yard: ..., gate 1 left of the middle` |
+| The dirt path's walk ring round the hives and its branch along z 10 to the lean-to; Mason's path stops at the yard's edge | `yard: ..., path to the lean-to` |
+| The lean-to's floor of dirt path; Mason's is the theme's smooth stone, and a beam of its stone across the open front under the roof's high edge (y 3) | `lean-to floor: dirt path`; the beam left out |
+| The hives on carpets on lit campfires, the lanterns, flower beds, tall flowers, azaleas, the lean-to's cauldron, chest, barrels, honey block and bench | decor |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -1960,7 +2011,6 @@ Two smaller choices: the beam is the corners' block, so there is no
 second frame block to name (with no `corners:` line it is the walls'
 block, a plain band); and `upstairs` means every storey above the
 ground, so a third storey needs nothing more.
-
 
 ### Refinement after step 21
 
@@ -2671,7 +2721,6 @@ steep: the file names the block, not the mark) and `theme02_every_part`
 are weathered and steep-roofed. The theme 3 test now compares the
 greymantle and timber houses below the roof. Every step file still
 compiles to exactly the same blocks.
-
 
 ### Refinement after theme 4
 
@@ -3998,7 +4047,6 @@ tower](#toward-greymantle-the-watch-tower).
 door, every slit, the deck, the yard wall, the gate and the path against
 `watch_tower.py`. Blocks that changed on purpose: none in any other file.
 
-
 ### Step 62: two buildings on one site
 
 Added a second building to a file (#195), with no new word: each of its
@@ -4340,4 +4388,27 @@ table listed. Blocks that changed on purpose: `watch_tower.mason` (the
 shed's back beam from y 2 to y 4) and `step66b_high_at_the_front.mason`
 (the lean-to's front beam from y 1 to y 3, re-pinned). Every other file
 still compiles to exactly the same blocks.
+
+### Greymantle 23: the apiary
+
+Steps 63, 66 and 66b let the apiary be written: the hive shelter open on
+its posts is the house, and five lines named `lean-to` stand the
+beekeeper's lean-to in the back-left corner, the yard's fence running to
+it; see [Toward greymantle: the apiary](#toward-greymantle-the-apiary).
+
+| Choice | Why |
+|---|---|
+| the shelter as the house, the lean-to a second building | The yard's path and gate are the shelter's (in front of its middle); the lean-to stands half out of the yard, as `fence to the lean-to` says. |
+| `box: 8 wide, 6 deep, 5 tall` with `walls: open` | `POST_X`, `POST_Z`; `POST_H` 4: posts y 0..3, the beam ring in the top row at y 4. |
+| `roof: gable, flush, not steep` | `ROOF_PITCH` 1 and no overhang: eaves at y 5 on the beams, the ridge rows z 6 and 7 at y 7. |
+| `yard: ..., fence to the lean-to, gate` | `FENCE_Z` 2 and `LEANTO_Z0` 11; the fence and gate the theme's spruce, the Python's `timber_fence`. |
+| `lean-to box: 5 wide, 3 deep, 2 tall` | `LEANTO`; `LEANTO_BACK_H` 2: the back wall y 0..1, the roof's low edge on it at y 2. |
+| `lean-to corners: stone bricks` | The stone walls run round the corners; the theme's dark oak posts would stand at them. |
+| `lean-to roof: shed, spruce, flush, high at the front` | `LEANTO_SLOPE` '-z': the theme's steep lean-to climbs a row a block, y 2 at the back to 4 at the open front, as `leanto_roof_y`. |
+
+`tests/test_mason_apiary.py` checks the posts, the beam ring, the
+gable's eaves and ridge, the lean-to's walls, roof rows and open front,
+and the fence block for block against `apiary.py`. Blocks that changed on
+purpose: none in any other file (the lean-to's plate came with
+Greymantle 22).
 

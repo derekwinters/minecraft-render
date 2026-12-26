@@ -1,0 +1,20 @@
+# The apiary in Mason: the form of the Python apiary (apiary.py; its
+# sizes are the constants at its top) without its hives, campfires,
+# flowers or the lean-to's fittings. The honeycomb building, an open
+# shelter on four dark oak posts under a low slate gable, in a fenced
+# yard; the beekeeper's stone lean-to in the back-left corner, open at
+# its front and roofed high over it, the yard's spruce fence running into
+# its front corners. Sources: each number is the Python's (the names are
+# its constants); its plot frame, y 0 the walking level.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16
+at: 5 from left, 4 from front        # POST_X 5 and 12, POST_Z 4 and 9: the shelter's posts at its corners
+box: 8 wide, 6 deep, 5 tall          # POST_H 4: posts y 0..3, the beam ring at BEAM_Y 4 on top
+walls: open                          # open on every side: the posts (the theme's dark oak corners, the beam role) and the beam ring
+roof: gable, flush, not steep        # ROOF 'gable', ROOF_PITCH 1, no overhang: eaves at EAVE_Y 5 on the beams, ridge rows z 6 and 7 at RIDGE_Y 7
+yard: grass, dirt path to the door, gravel lane 2 wide, fence to the lean-to, gate   # LANE 2; FENCE_X 2 and 13, FENCE_Z 2 and LEANTO_Z0 11: the fence meets the lean-to's front corners; the theme's spruce fence and gate
+lean-to box: 5 wide, 3 deep, 2 tall  # LEANTO x 2..6, z 11..13; LEANTO_BACK_H 2: the back wall y 0..1
+lean-to at: 2 from left, 11 from front
+lean-to walls: open at the front     # stone-brick back and side walls on a cobblestone row (the theme's, weathered), the front open
+lean-to corners: stone bricks        # the walls run round the corners: no posts
+lean-to roof: shed, spruce, flush, high at the front   # LEANTO_ROOF timber stairs, LEANTO_SLOPE '-z': y 4 at the open front (z 11) to y 2 over the back wall, a row a block (the theme's steep)
