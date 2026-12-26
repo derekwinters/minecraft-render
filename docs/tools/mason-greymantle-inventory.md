@@ -19,8 +19,8 @@ numbers are the open GitHub issues for a gap.
 | Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`) | decor: battens #164, girt #165, shutters #167, sills #168, cap #169, whole-plot cellar #170 |
 | Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | band #165, timber frame #164 |
 | Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | forge stack on the wall (Mason's from the ground), flush eaves, window row and spacing, forge hood, buttresses (textured variant) |
-| Lava house | two-storey hall, hipped roof, heat-vent stack | nearly | its 2-wide stack inside, near the back wall's middle; a flush hip roof; viewing holes in the floor |
-| Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | nearly | its 2-wide breast inside, against a gable's middle |
+| Lava house | two-storey hall, hipped roof, heat-vent stack | nearly | its 2-wide stack a block in from the back wall (Mason's breast stands against it); a flush hip roof; viewing holes in the floor |
+| Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (done: `kitchen_house.mason`) | loft floor 2 thick, flush eaves, a pair beside single windows, door surrounds and sills, chimney cap #169 |
 | Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | nearly | whole-plot cellar #170, band #165 |
 | Logging hut | 9 x 9 stone hut, gable, basement, covered log yard at the side | nearly | patio at a side, whole-plot cellar #170 |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | nearly | two buildings on a site, pentice over a window, yard #171 |
@@ -48,7 +48,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
 | Path | 5-wide path network with posts | no | yard #171 (paths) |
 
-**3 yes, 10 nearly, 18 no** (31 modules).
+**4 yes, 9 nearly, 18 no** (31 modules).
 
 ## Missing words, most needed first
 
@@ -63,7 +63,7 @@ numbers are the open GitHub issues for a gap.
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
 | Open building or wall on posts | 4 (stable, apiary, animal pens, timber bridge) | none |
 | Towers at several corners | 3 (tall tower house, bank small, bank large) | #185 (corbelled turrets) |
-| A chimney inside, at a wall's middle | 2 (lava house, kitchen) | none |
+| A roof with no eaves (flush with the walls) | 3 (armory, kitchen house, lava house) | none |
 | Whole-plot cellar | 3 (stonemason, logging hut, cottage) | #170 |
 | A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |
 | Winding stairs | 2 (enchanting tower, lighthouse) | none |
@@ -76,10 +76,10 @@ a portico (bank small, #155), a pentice (butcher), ground that isn't flat (cliff
 
 ## Next to move
 
-Done: the cottage, the **tavern** (`scenes/greymantle/tavern/tavern.mason`)
-and the **armory** (`scenes/greymantle/armory/armory.mason`); what each still
+Done: the cottage, the **tavern**, the **armory** and the **kitchen
+house**, each a `.mason` file beside its Python module; what each still
 lacks is in its "Toward greymantle" section of the [reference](mason.md).
 
-Next, the **lava house** and **kitchen house**: a chimney can now be
-wide (step 52, #198); both stacks stand inside, against or near a wall's
-middle, which Mason can't say yet.
+Next, the **lava house**: a stack a block in from its wall (or a breast,
+as near as Mason comes), a flush hip roof and its viewing holes. The
+**stonemason** needs the band (#165) and a whole-plot cellar (#170).

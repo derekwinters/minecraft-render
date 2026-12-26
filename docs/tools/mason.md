@@ -920,6 +920,56 @@ What differs, or the Python armory has that Mason can't say yet:
 | The tie beams, lanterns, anvils, racks, furnaces and storage | later: a `room:` word (#172) |
 | The yard: paving, a trough, a covered armour rack, logs, lantern posts | `yard: ...` (#171) |
 
+## Toward greymantle: the kitchen house
+
+The fourth greymantle module written in Mason is the kitchen house,
+`scenes/greymantle/kitchen_house/kitchen_house.mason`, beside the Python
+kitchen house (castlekit's `kitchen_house_yard` form, its sizes in
+`styles/greymantle.json`; unchanged):
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 2 from left, 2 from front
+box: 12 wide, 8 deep, 4 tall, 1 tall upstairs
+storeys: 2
+corners: stone bricks
+doors: front and back, 3 right of the middle
+windows: 2 tall, 3 at the front, 1 at the back, 1 on the left, none on the left upstairs
+roof: gable
+chimney: inside, right, stone bricks, 2 wide, with a hearth
+```
+
+(the file adds a note on each line naming the Python measurement it
+follows). Both are in the plot's own frame, y = 0 the walking level.
+`python -m blockrender
+scenes/greymantle/kitchen_house/kitchen_house_mason.py` renders it, with
+`out/kitchen_house_mason_compare.png` beside the Python kitchen house.
+
+What matches: the 12 x 8 house at x 2..13, z 2..9; the theme's
+weathered stone bricks on a cobblestone foot, walls to y 5, no corner
+posts; the smooth stone floor; 4 clear rows and the loft over them (a
+half storey of 1 row, `1 tall upstairs`, so the walls stop at the
+Python's y 5); the theme's steep deepslate tile gable along x, ridge at
+y 13; dark oak doors front and back at x 10; the three front windows at
+x 4, 6 and 8, 2 tall; the ladder up the left wall at the back (x 3,
+z 8); the stone breast 2 wide against the east gable at x 12, z 5..6,
+with the gable wall carried up behind it, the fire at z 5 in its foot,
+its top at the Python cap's row (y 15) (step 53).
+
+What differs, or the Python kitchen house has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| A loft floor 2 thick (a stone row under the spruce, its walking level y 6); Mason's floor between storeys is 1 block, at y 4 | `floor: ..., 2 thick upstairs` |
+| No eaves: the steep roof starts on the wall; Mason's eaves stand a block out | `roof: gable, flush` |
+| The left wall's window a pair (z 5..6) beside single windows elsewhere; Mason's windows are all 1 wide or all pairs on a storey, so it has one at z 6 | `windows: ..., 2 wide on the left` |
+| The back window at x 3, by the corner; Mason spreads it to x 6 | windows placed each on its own |
+| Door surrounds of accent A (a frame round each door), window sills of accent B | `trim: ..., round the doors`; `trim: ..., sills only` (#168) |
+| A cap on the chimney: accent slabs and a campfire in trapdoors | `chimney: ..., capped` (#169) |
+| The smoker, counters, serving table, loft worker room and stores | later: a `room:` word (#172) |
+| The kitchen yard: herb beds, a hurdle, woodpile, path | `yard: ...` (#171) |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -2908,3 +2958,26 @@ to exactly the same blocks.
 |---|---|---|
 | a breast inside the square of a tower in the box's corner: the tower cleared the roof round it and built through it | "the chimney breast stands where the tower rises: put the tower in a corner away from the left wall's middle, or make the tower narrower" | The tower's storeys and the breast can't share blocks; said at the tower line, where the corner tower's own chimney check is. |
 | the dormer check looked at the stack's one middle block | every block of the stack and the wall carried up behind it | A wide stack's other blocks count too (the dormer line already keeps off a chimney's wall). |
+
+### Greymantle 9: the kitchen house
+
+The kitchen house is the fourth greymantle module in Mason,
+`scenes/greymantle/kitchen_house/kitchen_house.mason` (see [Toward
+greymantle: the kitchen house](#toward-greymantle-the-kitchen-house)). Of
+the two modules the inventory said needed only a wide chimney, it is the
+nearer: with step 52 (a wide stack) and step 53 (a breast inside a wall's
+middle) every part of its form has a word. The lava house also needs a
+flush hip roof and a stack a block in from its wall, and has its viewing
+holes; it waits.
+
+| Choice | Why |
+|---|---|
+| `box: ..., 4 tall, 1 tall upstairs` with `storeys: 2` | The Python storey is 6 rows: 4 clear, the loft's 2-row slab, then the roof. A half storey of 1 row stops the walls at y 5 and starts the roof where the Python's does; the loft floor is one row (y 4), not two. |
+| `none on the left upstairs` | The half storey's gable would take the left wall's window too; the Python loft has none. |
+| `roof: gable` | The theme's steep deepslate tiles are the Python's. |
+| no `trim:` | The Python's door surrounds and sills are two accent blocks, not one trim. |
+
+`tests/test_mason_kitchen_house.py` checks the footprint, the walls and
+loft, the roof, the doors, the windows, the breast and the ladder against
+the kitchen house's measurements in `styles/greymantle.json`. Blocks that
+changed on purpose: none in any other file.

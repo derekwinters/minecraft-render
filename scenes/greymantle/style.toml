@@ -50,6 +50,17 @@ outputs = [
   { glob = "out/armory_mason_front.png", caption = "Front elevation with rulers" },
 ]
 
+[[render]]
+id = "kitchen-house-mason"
+title = "Kitchen house in Mason (the fourth greymantle module in the Mason language)"
+scene = ["kitchen_house/kitchen_house_mason.py"]
+outputs = [
+  { glob = "out/kitchen_house_mason_compare.png", caption = "The Python kitchen house (left) and the same form written in Mason, kitchen_house.mason (right): footprint, weathered stone walls on a cobblestone foot, the loft, steep slate gable, front and back doors, windows, the chimney breast against the east gable with a fire in its foot; no door surrounds, sills, chimney cap, rooms or yard yet" },
+  { glob = "out/kitchen_house_mason_iso.png", caption = "The Mason kitchen house; each label quotes its line of kitchen_house.mason" },
+  { glob = "out/kitchen_house_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/kitchen_house_mason_section.png", caption = "Cut through the chimney breast, seen from the front: the fire in its foot, the loft floor, the ladder, the stack through the roof with the gable wall carried up behind it" },
+]
+
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
 id = "gatehouse"
