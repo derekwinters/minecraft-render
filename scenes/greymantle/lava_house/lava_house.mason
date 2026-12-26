@@ -1,0 +1,22 @@
+# The lava house in Mason: the form of the Python lava house (the form
+# castlekit/forms/lava_house_cauldron.py, its sizes in styles/greymantle.json,
+# forms.lava_house.options.cauldron_hall) without its cauldrons, lava or
+# smelting hall. A two-storey stone hall of the greymantle theme's weathered
+# stone bricks on a cobblestone foot, a diorite band at the upper floor, an
+# iron double door, iron-bar windows, a flush hipped slate roof and the
+# heat-vent stack at the back. Sources: each number is the Python lava
+# house's (the names are its measurements). The Python draws the house in
+# its own frame (door at the low-z wall) and turns it on its plot (turn 3);
+# this file is in that own frame, its walking level at y 0.
+theme: greymantle
+site: 1x1 chunks                     # one 16 x 16 plot
+at: 2 from left, 2 from front        # body_x 2..13, body_z 2..13
+box: 12 wide, 12 deep, 5 tall        # body_x, body_z; storey 6: the upper floor at y 5 (the slab's top row), walls to y 10 (the Python's to 11, under a 2-thick deck)
+storeys: 2                           # storeys 2: the cauldron hall and the gallery (walks at y 6)
+walls: polished diorite band at the upper floor   # accent A at the upper slab (y 4..5): its top row, y 5
+corners: stone bricks                # no posts: the stone walls run round the corners
+floor: stone bricks, dripstone block upstairs     # the floor role at y -1; the gallery's dripstone finish
+door: front, iron, 2 wide            # door_x 7..8: the iron double door
+windows: iron bars, 2 tall, 2 on each side, 2 wide upstairs, 1 at the front upstairs, 1 at the back upstairs   # ground_win_z 5 and 10; up_win_side (4..6, 10..11); up_win_fb 7..8
+roof: hip, flush, not steep          # roof_overhang 0: a flush hipped roof, 45 degrees
+chimney: inside, back, stone bricks, 2 wide   # vent_x 7..8 at the back (vent_z 11: a block further in)

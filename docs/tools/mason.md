@@ -1007,6 +1007,61 @@ What differs, or the Python kitchen house has that Mason can't say yet:
 | The smoker, counters, serving table, loft worker room and stores | later: a `room:` word (#172) |
 | The kitchen yard: herb beds, a hurdle, woodpile, path | `yard: ...` (#171) |
 
+## Toward greymantle: the lava house
+
+The fifth greymantle module written in Mason is the lava house,
+`scenes/greymantle/lava_house/lava_house.mason`, beside the Python lava
+house (castlekit's `cauldron_hall` form, its sizes in
+`styles/greymantle.json`; unchanged):
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 2 from left, 2 from front
+box: 12 wide, 12 deep, 5 tall
+storeys: 2
+walls: polished diorite band at the upper floor
+corners: stone bricks
+floor: stone bricks, dripstone block upstairs
+door: front, iron, 2 wide
+windows: iron bars, 2 tall, 2 on each side, 2 wide upstairs, 1 at the front upstairs, 1 at the back upstairs
+roof: hip, flush, not steep
+chimney: inside, back, stone bricks, 2 wide
+```
+
+(the file adds a note on each line naming the Python measurement it
+follows). The Python draws the house in its own frame, its door at the
+low-z wall, then turns it on its plot (`turn` 3, the door to the west
+lane); the file is in that own frame, and the compare draws the Python
+house unturned. y = 0 is the walking level in both.
+`python -m blockrender scenes/greymantle/lava_house/lava_house_mason.py`
+renders it, with `out/lava_house_mason_compare.png` beside the Python
+lava house.
+
+What matches: the 12 x 12 hall at x 2..13, z 2..13; the theme's
+weathered stone bricks on a cobblestone foot, no corner posts; the
+stone brick ground floor and the dripstone gallery floor at y 5, the
+gallery walking at y 6; a polished diorite band at y 5; the iron double
+door at x 7..8; iron-bar windows 2 tall in both side walls at z 5 and
+10 on the ground storey and in pairs upstairs (y 7..8), with one pair
+over the door; a flush 45 degree hipped slate roof, one ring a row from
+the walls' top (step 56); the 2-wide stone vent stack at x 7..8 at the
+back, through the roof; the way up at x 3, z 12, the Python stair's foot.
+
+What differs, or the Python lava house has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| Walls to y 11, the top storey over a 2-thick roof deck (y 10..11), the roof from y 12 (ridge y 17); Mason's walls stop at y 10, the roof a row lower (ridge y 16) | `floor: ..., 2 thick` or a `ceiling:` part |
+| The upper slab 2 thick (y 4..5), the ground storey 4 clear rows; Mason's floor is 1 row at y 5 | `floor: ..., 2 thick upstairs` (as the kitchen house) |
+| The vent stack a block in from the back wall (z 11) and only from the roof deck up, over an iron-bar grate; Mason's breast stands against the wall (z 12) from the floor | `chimney: inside, back, 2 wide, 1 in from the wall, from the roof` |
+| The vent's cap: a campfire in a ring of trapdoors on y 19 | `chimney: ..., capped` (#169) |
+| The back wall's upper pair (x 7..8), which Mason leaves out because it would open onto the breast | follows from the stack a block in |
+| Upper side windows 3 wide by the viewing holes (z 4..6); Mason's are pairs | `windows: ..., 3 wide` |
+| Accent B: a deepslate brick eaves course (y 11) and door jambs; accent A window jambs; chiseled lintels; the band 2 rows (y 4..5) | `trim:` and band words for two rows |
+| A stair along the back wall; Mason keeps the ladder (a `stairs:` line puts the flight on the left wall, over the left window) | `stairs: ..., along the back` |
+| The cauldrons, dripstone and lava, the curbs, the railed viewing holes in the gallery floor, the smelting hall, lanterns | later: a `room:` word (#172), `floor: ..., holes ...` |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -3183,4 +3238,25 @@ outside the walls. The ridges (y 10 and y 13) did not move.
 `tests/test_mason_armory.py` and `tests/test_mason_kitchen_house.py`
 check that every roof block is over the walls' footprint and that the
 lowest row sits on the walls.
+
+### Greymantle 13: the lava house
+
+The lava house is the fifth greymantle module in Mason,
+`scenes/greymantle/lava_house/lava_house.mason` (see [Toward greymantle:
+the lava house](#toward-greymantle-the-lava-house)). With step 56 its
+flush hipped roof has a word; its vent stack is written with the words
+step 53 gave a chimney breast.
+
+| Choice | Why |
+|---|---|
+| `box: ..., 5 tall` with `storeys: 2` | Puts the gallery floor at the Python slab's top row (y 5), the windows on both storeys at the Python's rows and the gallery's walking level at y 6. The walls then stop a row under the Python's (its 2-thick roof deck), so the roof is a row lower; `6 tall` would match the top and miss every floor and window. |
+| `chimney: inside, back, 2 wide` | The nearest stack Mason has: a breast against the back wall's middle, at the Python's x 7..8, a block nearer the wall than the Python's (z 12 for 11). A stack a block in is a later word, with the vent's cap (#169). |
+| no `stairs:` | Mason would put the flight along the left wall, over its window; the ladder stands at the Python stair's foot. |
+| `door: front, iron, 2 wide` | The iron double door; the iron-bar transom over it is decor. |
+| the file in the house's own frame | The Python's `turn` is where the ward wants the door; the form is the same either way, and the compare draws the Python unturned. |
+
+`tests/test_mason_lava_house.py` checks the footprint, the storeys, the
+band, the roof, the door, the windows, the stack and the ladder against
+the lava house's measurements in `styles/greymantle.json`. Blocks that
+changed on purpose: none in any other file.
 

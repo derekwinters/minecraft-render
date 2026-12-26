@@ -61,6 +61,17 @@ outputs = [
   { glob = "out/kitchen_house_mason_section.png", caption = "Cut through the chimney breast, seen from the front: the fire in its foot, the loft floor, the ladder, the stack through the roof with the gable wall carried up behind it" },
 ]
 
+[[render]]
+id = "lava-house-mason"
+title = "Lava house in Mason (the fifth greymantle module in the Mason language)"
+scene = ["lava_house/lava_house_mason.py"]
+outputs = [
+  { glob = "out/lava_house_mason_compare.png", caption = "The Python lava house in its own frame, door at the front (left), and the same form written in Mason, lava_house.mason (right): footprint, weathered stone walls on a cobblestone foot, the diorite band, iron double door, iron-bar windows, the flush hipped slate roof, the heat-vent stack at the back; no cauldrons, lava, viewing holes, smelting hall, roof deck or vent cap yet" },
+  { glob = "out/lava_house_mason_iso.png", caption = "The Mason lava house; each label quotes its line of lava_house.mason" },
+  { glob = "out/lava_house_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/lava_house_mason_rear.png", caption = "From behind: the heat-vent stack, a breast against the back wall carried up through the roof" },
+]
+
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
 id = "gatehouse"
