@@ -4,6 +4,10 @@ tall_tower_house.mason): it keeps the form of the Python tower house
 buildings/tall_tower_house.json), which is not changed. Both are in the
 plot's own frame, y 0 the walking level.
 
+Shared blocks from the walking level up: 1588 of 1918 cells (0.83) hold a
+block in both, 1043 the same block (968 before step 107's long and short
+quoins, which match the Python's cell for cell).
+
     python -m pytest -q tests/test_mason_tall_tower_house.py
 """
 import json

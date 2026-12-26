@@ -3,6 +3,10 @@ it keeps the massing of the Python small bank (bank_small_kit.py, its sizes
 the constants at its top), which is not changed. Both are in the plot's
 frame; Mason's y 0 is the Python's walking level Y 93.
 
+Shared blocks from the walking level up: 1740 of 2026 cells (0.86) hold a
+block in both, 1111 the same block (983 before step 107b's quoins every
+other row on the towers' corners).
+
     python -m pytest -q tests/test_mason_bank_small.py
 """
 import os

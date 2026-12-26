@@ -27,9 +27,9 @@ numbers are the open GitHub issues for a gap.
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | yes (done: `nether-portal/nether_portal.mason`, the bay a taller cross wing) | buttresses #197, lancets in the bay's walls #219, full ridges, bands, the portal and decor |
 | Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | yes (done: `watch-tower/watch_tower.mason`: its walled yard, its shed open on posts, the lookout's roof on posts on its corbelled deck, its battered foot cell for cell) | floors 2 thick, the parapet's coping, the finial, the yard wall's merlons, decor |
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, the trampled ground |
-| Tall tower house | four storeys, crow-stepped gables, corner turrets | yes (done: `tall-tower-house/tall_tower_house.mason`, crow-stepped, its turrets corbelled out) | long and short quoins, the stair and rooms (floors 2 thick and the crown on its corbel course done) |
-| Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly (`bank/bank_small.mason`: its massing, the towers standing out, 23 tall, crenellated, bands at every floor, the portico) | the portico's bases, capitals and cornice, quoins |
-| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | nearly (`bank/bank_large.mason`: its body, attic, towers 2 out at the front and 1 at the sides, colonnade of six and entablature cell for cell) | the columns' bases and capitals, the cornice, quoins, barred windows and slits, the buttresses on the back (a word, not yet placed as the Python's), copings |
+| Tall tower house | four storeys, crow-stepped gables, corner turrets | yes (done: `tall-tower-house/tall_tower_house.mason`, crow-stepped, its turrets corbelled out, its long and short quoins cell for cell, step 107) | the stair and rooms (floors 2 thick and the crown on its corbel course done) |
+| Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly (`bank/bank_small.mason`: its massing, the towers standing out, 23 tall, crenellated, bands at every floor, the portico, its towers' quoins every other row, step 107b) | the portico's bases, capitals and cornice |
+| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | nearly (`bank/bank_large.mason`: its body, attic, towers 2 out at the front and 1 at the sides, colonnade of six and entablature cell for cell, its towers' quoins every other row, step 107b) | the columns' bases and capitals, the cornice, barred windows and slits, the buttresses on the back (a word, not yet placed as the Python's), copings |
 | Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (`ward-keep/keep.mason`: the tiers and the spire on its drum) | the gatehouse, walls 3 thick |
 | Barracks | stepped crenellated block on a battered base, outside stairs | nearly (`barracks/barracks.mason`: its three tiers set back by side, each its own height, on its battered base, crenellated, its outside stairs and terrace doors cell for cell) | the kit block with no windows (Mason's slits are in every tier), its walls 2 thick, iron bands and straps; the ladder to the watch platform, slit lintels, portal, banners |
 | Apothecary | round stone kiln under a cone, joined to a hipped shop range | yes (done: `apothecary/apothecary.mason`, the kiln a round second building) | the cone's rows and cowl, slit windows, the herb garden, the open doorway, decor |
@@ -71,6 +71,7 @@ numbers are the open GitHub issues for a gap.
 | A wall run and a gate passage | done (`wall run: 68 wide, 68 deep, 4 thick, 6 tall`, `walk: crenellated, corbelled 1 out, railed`, step 91; `passage: 4 wide, 4 tall, arched, portcullis`, step 92): the gatehouse, the curtain wall and the mini gate written | #201 |
 | Winding stairs | done (`stairs: winding`, `winding round a newel`, step 89; `to the roof`, step 90b): the lighthouse's stair up to its lantern | #202 |
 | A bridge | done (`bridge: 81 long, 5 wide, 8 high`, `arches: 3, 17 wide`, `piers: 2, 3 thick`, a building `on the bridge`, step 95): the stone arch and the timber bridge written | #203 |
+| Quoins | done (`corners: polished diorite, quoins 3 high`, `every other row`, steps 107 to 107b): the tall tower house and both banks | #248 |
 | A battered foot | done (`walls: battered`, `battered 3 high`, `tower: ..., battered 1 high`, step 94): the watch tower, the curtain wall and the mini gate written with it; the barracks' base | #233 |
 
 The rest are one module each: a pentice (butcher), sails (windmill), a hoist (cliff dock);
@@ -273,3 +274,8 @@ slabs and blocks from the crown, then stairs to the springing line. The
 stone bridge's openings are now Derek's arch, block for block but the
 springers and keystones; 0.92 of its built cells are shared.
 
+Steps 107 to 107b gave `corners:` quoins (#248, `corners: polished
+diorite, quoins 3 high`: long and short, the corner stone and one beside
+it along each wall in turn; `every other row`: the corner stone alone in
+every other row), on each tier's and each tower's corners. The tall tower
+house's quoins land cell for cell, and both banks' towers have theirs.
