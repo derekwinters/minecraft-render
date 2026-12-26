@@ -275,3 +275,74 @@ def mini_gate():
         if y >= 0:
             out.put(x + sx, y, z + sz, blk.name, **blk.props)
     return _grassed(out, *MINI_GATE_SITE)
+
+
+def _cut(pw, shift, site, low=-1):
+    """`pw` moved by `shift` (dx, dy, dz) onto a site `site` (width, depth),
+    without what falls off the site or below `low`."""
+    (dx, dy, dz), (sw, sd) = shift, site
+    out = World()
+    for (x, y, z), blk in pw.items():
+        mx, my, mz = x + dx, y + dy, z + dz
+        if 0 <= mx < sw and 0 <= mz < sd and my >= low:
+            out.put(mx, my, mz, blk.name, **blk.props)
+    return out
+
+
+STONE_ARCH_SHIFT = (-80, -63, 5)   # FILE (stone_arch_bridge.mason): world x 90 -> 10, waterline y 63 -> 0, z 0 -> 5
+STONE_ARCH_SITE = (112, 16)        # COUNT: stone_arch_bridge.mason's site, 7 x 1 chunks
+
+
+def stone_arch_bridge():
+    """The chosen stone arch bridge (as arch_bridge_wallbody20_derek.py builds it: the
+    long span, castle-wall body on 20-block bays, 5 wide, Derek's arch), with its banks
+    and the water's top row, moved onto stone_arch_bridge.mason's site."""
+    _path('bridges', 'stone-arch')
+    import arch_kit as K
+    w, _ = K.build(K.long(body='wall', bay=K.WALL_BODY_BAY_20), arch20=K.ARCH_20_DEREK, grid=True,
+                   west_x=K.WALL_BODY_WEST_X_20, body='wall', parapet_out=K.PARAPET_OUT_FLUSH,
+                   bay=K.WALL_BODY_BAY_20)
+    return _grassed(_cut(w, STONE_ARCH_SHIFT, STONE_ARCH_SITE), *STONE_ARCH_SITE)
+
+
+TIMBER_SHIFT = (5, 0, 5)           # FILE (timber_bridge.mason): deck x 0 -> 5, z 0 -> 5; y as the Python's
+TIMBER_SITE = (64, 16)             # COUNT: timber_bridge.mason's site, 4 x 1 chunks
+TIMBER_CLEAR = 39                  # FILE (timber_bridge.py LONG_CLEAR; importing it renders): the long span
+TIMBER_PIERS = 2                   # FILE (timber_bridge.py LONG_PIERS)
+
+
+def timber_bridge():
+    """The timber covered bridge's long span (timber_bridge.py: LONG_CLEAR, LONG_PIERS)
+    with its banks and the water's top row, moved onto timber_bridge.mason's site."""
+    _path('bridges', 'timber')
+    import bridge_kit as K
+    w = World()
+    K.build(w, 0, TIMBER_CLEAR, piers=TIMBER_PIERS)
+    return _grassed(_cut(w, TIMBER_SHIFT, TIMBER_SITE), *TIMBER_SITE)
+
+
+FOOD_FARM_SITE = (48, 16)          # COUNT: food_farm.mason's site, 3 x 1 chunks
+
+
+def food_farm():
+    """The food farm (food_farm.py, plan D) without its context (curtain and towers),
+    its ground layer y -1 like the Mason site's."""
+    _path()
+    import food_farm as F
+    w, info = F.build()
+    return _grassed(_cut(F.farm_only(w, info['ctx']), (0, -1, 0), FOOD_FARM_SITE), *FOOD_FARM_SITE)
+
+
+ANIMAL_PENS_SITE = (16, 48)        # COUNT: animal_pens.mason's site, 1 x 3 chunks
+
+
+def animal_pens():
+    """Option A of the animal pens (as animal_pen_scene.py builds it from the ward),
+    its own blocks without the animals, in the module's local frame, walking level y 0."""
+    _path()
+    from castlekit import Ward
+    import animal_pen_export as AE
+    wd = Ward(AE.WARD)
+    w, mine, _, _, _ = AE.build(wd)
+    x0, _, z0, _ = wd.module_box(AE.BID)
+    return _grassed(_cut(AE.sub(w, mine), (-x0, -wd.g, -z0), ANIMAL_PENS_SITE), *ANIMAL_PENS_SITE)

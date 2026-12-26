@@ -324,7 +324,7 @@ def grounds_labels(b, view):
     up = 1 if top else 0
     out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'), (0, 0, 0) if not top else (0, 0, s.depth / 2),
              side='left')]
-    out += yard_labels(b, view) if b.yard else []
+    out += yard_labels(b, view, long_side=True) if b.yard else []
     if view == 'front':
         return out
     pl, pe, pa = b.plots, b.pens, b.paths
@@ -688,7 +688,25 @@ def _labels(b, view):
     return out
 
 
-def yard_labels(b, view):
+def fence_point(yd, s, long_side):
+    """Where the fence label points: on the left side, halfway; with
+    `long_side` (a yard on its own, often long and narrow), halfway along its
+    longest fenced side, or a quarter along when the gate is in the middle."""
+    if not long_side:
+        return min(yd.ring, key=lambda c: abs(c[0] - yd.lane) + abs(c[1] - s.depth / 2))
+    xs, zs = [x for x, _ in yd.ring], [z for _, z in yd.ring]
+    runs = [[c for c in yd.ring if c[0] == v] for v in (min(xs), max(xs))]
+    runs += [[c for c in yd.ring if c[1] == v] for v in (min(zs), max(zs))]
+    run = sorted(max(runs, key=len))
+    gap = set(yd.gap or ())
+    for at in (len(run) // 2, len(run) // 4):
+        c = run[at]
+        if not any(abs(c[0] - g[0]) + abs(c[1] - g[1]) <= 2 for g in gap):
+            return c
+    return run[len(run) // 2]
+
+
+def yard_labels(b, view, long_side=False):
     """Labels for the yard: its line at the path, then the lane, the fence and the gate."""
     yd, s, top = b.yard, b.site, view == 'top'
     up = 1 if top else 0                              # from above: on the ground's top face
@@ -709,13 +727,12 @@ def yard_labels(b, view):
     if view == 'front':                               # the yard is flat: from the front, its line alone
         return out
     if yd.ring:
-        lo = yd.lane
         what = nice(yd.fence_block or b.box.walls) + ('' if yd.fence_block or not b.box.foot else
                                                        f' on {nice(b.box.foot)}')   # a wall of the house's walls
         name = 'Fence' if yd.fence == 'fence' else 'Wall'
         where = 'along the ' + ' and '.join(yd.sides) if yd.sides else 'round the yard'
         where += f', to the {yd.to}, ending at its corners' if yd.to else ''
-        fx, fz = min(yd.ring, key=lambda c: abs(c[0] - lo) + abs(c[1] - s.depth / 2))   # on the left side, halfway
+        fx, fz = fence_point(yd, s, long_side)
         out.append(L(f'{name}: {what}, {blocks(yd.tall)} tall, {where}',
                      (fx + 0.5, yd.tall / 2 + up / 2, fz) if view == 'iso' else (fx + 0.5, yd.tall, fz + 0.5),
                      side='left'))

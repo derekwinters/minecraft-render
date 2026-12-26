@@ -394,6 +394,70 @@ exports = [
   { glob = "out/mini_gate_mason_3d/mini_gate_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
+[[render]]
+id = "stone-arch-bridge-mason"
+title = "Stone arch bridge in Mason (a bridge on three arches)"
+scene = "bridges/stone-arch/stone_arch_bridge.mason"
+outputs = [
+  { glob = "out/stone_arch_bridge_mason_compare.png", caption = "The chosen Python stone arch bridge, its banks and the water's top row (front), and the same form written in Mason, stone_arch_bridge.mason (behind): a deck 81 long and 5 wide on a solid body of weathered stone bricks, three arches 17 wide on piers 3 thick ringed in polished diorite, a stone brick wall rail on both edges; the Mason arches are stepped where the Python's are Derek's smoothed profile, and there is no river, buttresses, cutwaters, lantern or block posts" },
+  { glob = "out/stone_arch_bridge_mason_iso.png", caption = "The Mason stone arch bridge; each label quotes its line of stone_arch_bridge.mason" },
+  { glob = "out/stone_arch_bridge_mason_front.png", caption = "Front elevation with rulers: the deck at y 7, walking at y 8, the three openings" },
+]
+exports = [
+  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "timber-bridge-mason"
+title = "Timber covered bridge in Mason (a bridge on piers with a covered building on its deck)"
+scene = "bridges/timber/timber_bridge.mason"
+outputs = [
+  { glob = "out/timber_bridge_mason_compare.png", caption = "The Python timber covered bridge's long span, its banks and the water's top row (front), and the same form written in Mason, timber_bridge.mason (behind): a spruce deck 45 long and 5 wide on two stone brick piers 3 thick and solid ends, a spruce fence on both edges, and on the deck a cover open on stripped spruce log posts every 4 under a dark oak log plate and a dark oak gable; no river, abutment wings, cutwaters, braces, tie beams, portal gables, steps or lanterns" },
+  { glob = "out/timber_bridge_mason_iso.png", caption = "The Mason timber covered bridge; each label quotes its line of timber_bridge.mason" },
+  { glob = "out/timber_bridge_mason_front.png", caption = "Front elevation with rulers: the piers, the deck at y 3 and the cover on it" },
+]
+exports = [
+  { glob = "out/timber_bridge_mason_3d/timber_bridge_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/timber_bridge_mason_3d/timber_bridge_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/timber_bridge_mason_3d/timber_bridge_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/timber_bridge_mason_3d/timber_bridge_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "food-farm-mason"
+title = "Food farm in Mason (a yard on its own with crop plots)"
+scene = "food_farm.mason"
+outputs = [
+  { glob = "out/food_farm_mason_compare.png", caption = "The Python food farm, plan D, without the curtain and towers (front), and the same yard written in Mason, food_farm.mason (behind): gravel, an oak fence along the front and left with a gate 2 wide, fifteen crop plots 2 wide and 8 deep in pairs either side of a water channel, a path every four; no berry bed, service bay, lantern posts or cocoa posts, and the dye flowers are all poppies" },
+  { glob = "out/food_farm_mason_iso.png", caption = "The Mason food farm; each label quotes its line of food_farm.mason" },
+  { glob = "out/food_farm_mason_front.png", caption = "Front elevation with rulers: the fence and the gate" },
+]
+exports = [
+  { glob = "out/food_farm_mason_3d/food_farm_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/food_farm_mason_3d/food_farm_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/food_farm_mason_3d/food_farm_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/food_farm_mason_3d/food_farm_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "animal-pens-mason"
+title = "Animal pens in Mason (a yard on its own with three pens and paths)"
+scene = "animal_pens.mason"
+outputs = [
+  { glob = "out/animal_pens_mason_compare.png", caption = "The Python animal pens, option A, without the animals (left), and the same yard written in Mason, animal_pens.mason (right): grass inside a gravel lane, an oak fence along the front and right with a gate 2 wide, a dirt path across the front and down the left, the chicken, sheep and cow pens 9 wide one behind the other, each gate in its left fence; no coop, pergolas, airlock gates, service spot, troughs or lantern posts" },
+  { glob = "out/animal_pens_mason_iso.png", caption = "The Mason animal pens; each label quotes its line of animal_pens.mason" },
+  { glob = "out/animal_pens_mason_front.png", caption = "Front elevation with rulers: the front fence and its gate" },
+]
+exports = [
+  { glob = "out/animal_pens_mason_3d/animal_pens_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/animal_pens_mason_3d/animal_pens_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/animal_pens_mason_3d/animal_pens_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/animal_pens_mason_3d/animal_pens_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
 id = "gatehouse"

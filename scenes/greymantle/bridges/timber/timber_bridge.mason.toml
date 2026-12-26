@@ -1,0 +1,7 @@
+# The timber_bridge.mason pictures (python -m blockrender.mason build scenes/greymantle/bridges/timber/timber_bridge.mason).
+title = "Timber covered bridge in Mason (timber_bridge.mason)"
+[compare]                      # optional extra: the Python bridge beside the Mason one
+python = "../../mason_compare.py:timber_bridge"
+label = "Python: bridge_kit.py, the long span (two piers)"
+gap = 4                        # ESTIMATE (view only): blocks between the two sites
+title = "Timber covered bridge: the Python bridge and the same form in Mason"

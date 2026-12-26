@@ -213,6 +213,10 @@ covered bridge's sides and roof a building `on the bridge`). The **stone
 arch bridge** and the **timber bridge** are written. Gaps found on the
 way: a river and banks under a bridge (ground that isn't flat), buttresses
 and posts on a grid of their own, and an open building's gables closed.
+Both are on the docs site with `mason build` pictures: the iso, the
+front elevation and a comparison with the Python bridge (in front, the
+Mason one behind it), whose differences are the gaps above and the
+stone arches' steps where the Python has Derek's smoothed profile.
 
 Steps 96 to 97 gave Mason what goes inside a yard (#234): crop plots in
 pairs round water (`plots: 2 wide, 8 deep, 3 from left, 4 from front, a
@@ -223,3 +227,5 @@ across 8 from front`), on a site with no building. The **food farm** is
 written and the **animal pens** nearly (its coop is a building on posts
 in a yard with no house). Gaps found on the way: paths that bend, curve
 and climb; two gates in an airlock; a building in a yard with no house.
+Both yards are on the docs site with their iso, front elevation and a
+comparison with the Python build (no section: a yard has no storey).

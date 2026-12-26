@@ -2481,7 +2481,7 @@ It writes, under `out/` (`--out` to change):
 |---|---|
 | `<name>_iso.png` | the isometric view from the front corner on the side with the wing, a side door or another building |
 | `<name>_rear.png` | from behind, when there is something to see there: a back door (the house's or another building's), a chimney at the back, a shed roof, a wing, or a building behind the house |
-| `<name>_front.png` | the front elevation with rulers |
+| `<name>_front.png` | the front elevation with rulers (on a long build the rulers number every 2, 5 or 10 blocks, so the numbers stay apart) |
 | `<name>_section.png` | a cut across the box, seen from the front, through a hearth in a side wall or else through the middle: for more than one storey, a cellar, or a floor raised or sunk |
 | `<name>_compare.png` | the building beside one built in Python, when its sidecar names one (below) |
 | `<name>_3d/<name>_viewer.html` | the layer-by-layer 3D viewer ([Exports](exports.md)) |
@@ -2573,7 +2573,7 @@ match), then `<stem>.mason.toml` beside the file. Every key is optional:
 | `focus` | none | `"theme"`: a theme example, as above |
 | `builds_on` | from the first note | the file it builds on, relative to it |
 | `labels` | none | extra labels: `[{ text = "...", at = [x, y, z], side = "left", views = ["iso"] }]` |
-| `compare` | none | `{ python = "../mason_compare.py:butcher", label = "Python: ...", title = "...", camera = "front-left", gap = 4, underground = false }`: draw `_compare.png`, the World that function returns on the left (its walking level at y 0) and the Mason building on the right |
+| `compare` | none | `{ python = "../mason_compare.py:butcher", label = "Python: ...", title = "...", camera = "front-left", gap = 4, underground = false }`: draw `_compare.png`, the World that function returns on the left (its walking level at y 0) and the Mason building on the right; on a site more than twice as wide as deep (a bridge, a strip of plots), the Python in front and the Mason behind it, so both stay big |
 
 `scenes/examples/mason/mason.toml` names the steps `mason_<stem>` with
 every view; `scenes/greymantle/mason.toml` names the modules

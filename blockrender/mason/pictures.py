@@ -218,10 +218,12 @@ def close_ups(b, s, title, only):
     return out
 
 
-def top_block(world, dx=0):
+def top_block(world, dx=0, last=False):
     """The highest block of a world (the first in x, z order among the
-    highest), as a label's point: a leader to it always meets a block."""
-    x, y, z = min((p for p, _ in world.items()), key=lambda p: (-p[1], p[0], p[2]))
+    highest; with `last`, the last in x), as a label's point: a leader to it
+    always meets a block."""
+    cells = world.items() if hasattr(world, 'items') else world   # a World, or (point, block) pairs
+    x, y, z = min((p for p, _ in cells), key=lambda p: (-p[1], -p[0] if last else p[0], p[2]))
     return (x + dx + 0.5, y + 1, z + 0.5)
 
 
@@ -240,12 +242,16 @@ def python_world(spec):
 
 
 def compare_view(b, s, title):
-    """The building (right) beside the World a Python function builds (left), same camera."""
+    """The building (right) beside the World a Python function builds (left), same
+    camera; on a site more than twice as wide as deep, behind it instead."""
     spec = s.compare
 
     def make():
         py = python_world(spec)
-        w, dx = World(), b.site.width + spec.get('gap', PAIR_GAP)
+        gap = spec.get('gap', PAIR_GAP)
+        long_ = b.site.width > 2 * b.site.depth       # a long site (a bridge, a strip): Mason behind, not beside
+        dx, dz = (0, b.site.depth + gap) if long_ else (b.site.width + gap, 0)
+        w = World()
         for (x, y, z), blk in py.items():
             w.put(x, y, z, blk.name, **blk.props)
         low = None if spec.get('underground') else -1  # the plots side by side, above ground
@@ -253,9 +259,11 @@ def compare_view(b, s, title):
         for (x, y, z), blk in b.world.items():
             if low is None or y >= low:
                 mine.put(x, y, z, blk.name, **blk.props)
-                w.put(x + dx, y, z, blk.name, **blk.props)
-        labs = [L(spec.get('label', 'Python'), top_block(py), side='left'),
-                L(f'Mason: {os.path.basename(s.path)}', top_block(mine, dx), side='right')]
+                w.put(x + dx, y, z + dz, blk.name, **blk.props)
+        tx, ty, tz = top_block(mine, last=long_)      # behind: its right end, the leader clear of the front one
+        left = [(p, blk) for p, blk in py.items() if p[0] < b.site.width / 4] if long_ else None
+        labs = [L(spec.get('label', 'Python'), top_block(left or py), side='left'),   # in front: its left end
+                L(f'Mason: {os.path.basename(s.path)}', (tx + dx, ty, tz + dz), side='right')]
         return w, [p for lb in labs for p in T.split_long(lb)]
 
     what = s.title.split(' in Mason')[0]
