@@ -105,6 +105,17 @@ outputs = [
 ]
 
 [[render]]
+id = "logging-hut-mason"
+title = "Logging hut in Mason (the twelfth greymantle module in the Mason language)"
+scene = ["logging-hut/logging_hut_mason.py"]
+outputs = [
+  { glob = "out/logging_hut_mason_compare.png", caption = "The Python logging hut, turned round so its door faces the camera (left), and the same form written in Mason, logging_hut.mason (right): the 9 x 9 birch hut on a cobblestone foot with stripped spruce corner posts, the flush dark oak gable, the hearth's stack, the steep lean-to log yard along its side over coarse dirt, the deepslate cellar under the whole plot; no wall plate, shutters, sawmill, log stacks, cart or yard decor yet, and the lean-to stops at the hut's front" },
+  { glob = "out/logging_hut_mason_iso.png", caption = "The Mason logging hut; each label quotes its line of logging_hut.mason" },
+  { glob = "out/logging_hut_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/logging_hut_mason_section.png", caption = "Cut across the hut and its log yard through the hearth, seen from the front: the lean-to from y 5 at the wall to y 3 at its post, the stack up through the roof, the cellar under the whole plot" },
+]
+
+[[render]]
 id = "stable-mason"
 title = "Stable in Mason (the ninth greymantle module in the Mason language)"
 scene = ["stable/stable_mason.py"]

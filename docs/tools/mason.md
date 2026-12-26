@@ -1648,6 +1648,67 @@ What differs, or the Python stonemason has that Mason can't say yet:
 | The cobblestone apron in front of the door (Mason's lane is gravel all round) | `yard: ..., cobblestone in front` |
 | The dark oak tie beams and lanterns, the furnace bank, the stonecutters and benches | decor |
 
+## Toward greymantle: the logging hut
+
+The twelfth greymantle module written in Mason is the logging hut,
+`scenes/greymantle/logging-hut/logging_hut.mason`, beside the Python
+logging hut (the form `castlekit/forms/logging_hut.py`, its sizes in
+`styles/greymantle.json`, `forms.lumber_store.options.logging_hut`, its
+blocks the roles of `buildings/logging_hut.json`; unchanged). The Python
+hut's door faces +z, so the file is its plot turned round (x is 15 - x, z
+is 15 - z), the east log yard on the left. Step 73 gave it its cellar
+under the whole plot, step 74 its log yard as a patio at the side, and
+that step's refinement the lean-to's steep pitch:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 5 from left, 5 from front
+box: 9 wide, 9 deep, 6 tall
+cellar: 4 tall, under the whole site, deepslate bricks
+walls: birch, not weathered
+corners: stripped spruce logs
+floor: spruce
+doors: front and left
+patio: left, 3 deep, coarse dirt, roofed with dark oak, steep
+windows: 2 tall, 2 at the front, 1 on the right
+roof: gable, dark oak, ridge side to side, flush, not steep
+chimney: inside, back, birch, with a hearth, capped with polished diorite, 1 above the ridge
+yard: grass, dirt path to the door, gravel lane 2 wide
+```
+
+(the file adds a note on each line naming the Python measurement it
+follows). Both are in the plot frame, y 0 the walking level. `python -m
+blockrender scenes/greymantle/logging-hut/logging_hut_mason.py` renders
+it, with `out/logging_hut_mason_compare.png` beside the Python hut,
+turned round.
+
+What matches: the hut at x and z 5..13 (`body_x`, `body_z` turned
+round); birch plank walls (role `wall`) to y 5 (`wall_top`) on the
+cobblestone base course, unweathered; stripped spruce corner posts (role
+`frame_post`); the dark oak gable at 45 degrees with no eaves or verge,
+row for row the Python's to its ridge row at y 10 on the centre row; the
+birch gable ends; the spruce floor; the front door at x 9 (`front_door`);
+the hearth's campfire in the back wall's middle (`hearth.x`), its stack
+through the roof; the log yard along the left wall, 3 wide
+(`yard.depth_x`), coarse dirt (role `worn_ground`), its dark oak stairs at
+y 5, 4 and 3 (the Python's `roof_stairs` rows), on posts 3 high; the
+deepslate cellar ring on the plot's edge; the grass, the dirt path to the
+door and the gravel border.
+
+What differs, or the Python logging hut has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The log yard's roof runs on past the hut's front to the plot's edge, over the front yard (z 2..4 here), its posts one in from the back and at that front end | `patio: left, ..., 3 past the front` |
+| The loading door on the log yard side is a pair (2 wide), the front door single; Mason's `2 wide` is for every door on the line | `doors: front, left 2 wide` |
+| The posts are dark oak logs (role `timber`); Mason's are fence of the deck's wood (oak, for coarse dirt) | `patio: ..., dark oak log posts` |
+| The wall plate: a row of stripped spruce logs round the walls' top (y 5), the posts and plate one frame | `walls: ..., stripped spruce log band at the top` |
+| Windows from y 2 (a row over the base course); Mason's start a row above the floor, y 1. The front's at x 7 and 11; Mason spreads them to 7 and 12. The side's at z 8; Mason's at 9 | `windows: ..., 2 up`; windows placed each on its own |
+| The stack a block wide inside the back wall, its diorite cap block at y 10 and a campfire on it; Mason carries the back wall up with it and caps it with a slab at y 12 | `chimney: ..., 1 wide, not the wall` |
+| The cellar's stair in a vestibule down the west wall, its iron door, the golem storage | `cellar: ..., stairs down`; decor |
+| Spruce tie beams and lanterns, shutters, flower pots, the door's lintel and torches; the sawmill, axe rack, log stacks, hand cart, chopping blocks, sawbuck and lantern posts | decor |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -5011,3 +5072,14 @@ steep`, on the step 74 house a block taller so the posts keep 2 blocks).
 | `pitch 45` | A number nobody counts in blocks. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 31: the logging hut
+
+Steps 73 and 74, with their refinements, made the **logging hut**
+writable: its basement is a cellar under the whole plot, and its covered
+log yard a steep patio along its side (`patio: left, 3 deep, coarse dirt,
+roofed with dark oak, steep`). The file is the Python plot turned round,
+so its door faces the front. Its roof and lean-to match the Python's row
+for row. `tests/test_mason_logging_hut.py` checks the footprint, walls,
+roof, log yard, doors, hearth and cellar against `styles/greymantle.json`
+and `buildings/logging_hut.json`. No other file's blocks changed.
