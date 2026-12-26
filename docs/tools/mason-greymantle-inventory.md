@@ -28,7 +28,7 @@ numbers are the open GitHub issues for a gap.
 | Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (`watch-tower/watch_tower.mason`: its walled yard, its shed open on posts, the lookout's roof on posts on its corbelled deck) | the battered foot |
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, the trampled ground |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | yes (done: `tall-tower-house/tall_tower_house.mason`, crow-stepped, its turrets corbelled out) | long and short quoins, the stair and rooms (floors 2 thick and the crown on its corbel course done) |
-| Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly (`bank/bank_small.mason`: its massing, the towers standing out, 23 tall, crenellated, bands at every floor) | portico #155, quoins |
+| Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly (`bank/bank_small.mason`: its massing, the towers standing out, 23 tall, crenellated, bands at every floor, the portico) | the portico's bases, capitals and cornice, quoins |
 | Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers standing out 2 at the front and 1 at the sides, colonnade, buttresses (towers standing out are a word, and the attic a set-back storey) |
 | Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (`ward-keep/keep.mason`: the tiers and the spire on its drum) | the gatehouse, walls 3 thick |
 | Barracks | stepped crenellated block on a battered base, outside stairs | no | set-backs that differ side by side (Mason's are the same all round), battered base, outside stairs |
@@ -70,7 +70,7 @@ numbers are the open GitHub issues for a gap.
 | Winding stairs | 2 (enchanting tower, lighthouse) | none |
 | A bridge | 2 (stone arch, timber) | none |
 
-The rest are one module each: a portico (bank small, #155), a pentice (butcher), ground that isn't flat (cliff dock), sails
+The rest are one module each: a pentice (butcher), ground that isn't flat (cliff dock), sails
 (windmill).
 
 ## Next to move
@@ -159,3 +159,13 @@ tavern their plates; the **small bank**'s massing is written. New gaps
 found on the way: a flat roof's deck on the floor under the roof (#222,
 the ward keep), a tower's height in rows (#223) and a band at every
 floor (#224, the small bank).
+
+Steps 84 to 87 closed those three and the porch: a flat roof's deck on
+the floor under the roof (#222, step 84; the ward keep now on its
+2-thick slabs), a tower's height in rows (#223, `tower: ..., 23 tall`),
+a band at every floor (#224, `deepslate brick band 1 high at every
+floor`, round towers standing out too) and a porch or portico in the
+middle of the wall (#155, `patio: front, 1 deep, 4 wide, on the ground,
+roofed flat with stone bricks, 2 storeys tall, polished diorite
+columns`). The **small bank** has its towers' height, its bands and its
+portico.

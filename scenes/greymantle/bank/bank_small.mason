@@ -1,10 +1,11 @@
 # The small bank in Mason: the massing of the Python small bank
 # (bank_small_kit.py; its sizes are the constants at its top) without its
-# portico, quoins or rooms. A three-storey block of the greymantle
+# portico's capitals, bases and lanterns, its quoins or rooms. A three-storey block of the greymantle
 # theme's weathered stone bricks on a deepslate brick podium, floors 2
 # thick, banded at each floor, a parapet round its flat roof, and a 3 x 3 tower at every corner
 # standing a block out of both walls, rising past the parapet to a
-# crenellated top. Sources: each number is the Python small bank's (the
+# crenellated top, and a portico of two diorite columns two storeys tall
+# in front of the door. Sources: each number is the Python small bank's (the
 # names are its constants); its plot frame, y 0 its walking level Y 93.
 theme: greymantle
 site: 1x1 chunks                     # PLOT 16: one plot
@@ -16,6 +17,7 @@ walls: no foot, deepslate brick band 1 high at every floor   # the theme's stone
 corners: stone bricks                # no posts: the stone walls run round the corners
 floor: polished andesite, stone bricks upstairs, 2 thick, under the roof   # hall_floor; the slabs' floor role; the roof slab Y 110..111
 door: front, 2 wide                  # DOOR_X 7..8, the theme's dark oak
+patio: front, 1 deep, 4 wide, deepslate bricks, on the ground, roofed flat with stone bricks, 2 storeys tall, polished diorite columns   # the portico at COL_Z (z 2): COLUMNS x 6 and 9 from the plinth Y 93 to the capitals Y 103 (a giant order of two storeys), the entablature Y 104..105 level with the vault floor and its cornice Y 106; the STEPS on its row
 windows: iron bars, 2 tall, 2 wide, none at the front, 1 at the back, 1 on each side   # bars z 7..8 in the sides, x 7..8 at the back, Y fl + 1 and + 2
 roof: flat, stone bricks, parapet    # the roof surface Y 112, PARAPET_ROWS 1
 tower: every corner, 3 wide, 23 tall, standing out, crenellated   # TOWER 3 at TOWERS (x 2..4 / 11..13, z 2..4 / 11..13); masonry Y 94..116 (TOWER_TOP): 23 rows, corner merlons Y 117

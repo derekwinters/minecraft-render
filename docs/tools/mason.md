@@ -2010,6 +2010,7 @@ walls: no foot, deepslate brick band 1 high at every floor
 corners: stone bricks
 floor: polished andesite, stone bricks upstairs, 2 thick, under the roof
 door: front, 2 wide
+patio: front, 1 deep, 4 wide, deepslate bricks, on the ground, roofed flat with stone bricks, 2 storeys tall, polished diorite columns
 windows: iron bars, 2 tall, 2 wide, none at the front, 1 at the back, 1 on each side
 roof: flat, stone bricks, parapet
 tower: every corner, 3 wide, 23 tall, standing out, crenellated
@@ -2032,7 +2033,11 @@ too (step 86); the
 polished andesite hall floor; the four 3 x 3 towers (`TOWER`, `TOWERS`)
 a block out of both walls, from the podium, their masonry to Y 116
 (`TOWER_TOP`, `23 tall`, step 85) and the corner merlons on Y 117; the dark oak double door at
-x 7..8 (`DOOR_X`); the barred window pairs in the sides (z 7..8) and the
+x 7..8 (`DOOR_X`); the portico in front of it at z 2 (`COL_Z`): two
+polished diorite columns at x 6 and 9 (`COLUMNS`) from Y 93 to 103, a
+giant order of two storeys, the stone brick entablature at Y 104..105
+level with the vault floor, slabs where the cornice is (Y 106), the step
+up to the door on its row (step 87); the barred window pairs in the sides (z 7..8) and the
 back (x 7..8), 2 rows over each floor; the grass and the gravel lane.
 
 What differs, or the Python small bank has that Mason can't say yet:
@@ -2040,7 +2045,7 @@ What differs, or the Python small bank has that Mason can't say yet:
 | Missing | Suggested Mason |
 |---|---|
 | The coping slabs on the towers' merlons | #210 |
-| The portico: two diorite columns of a giant order with capitals, an entablature and cornice from tower to tower, steps between | `portico:` (#155) |
+| The portico's chiseled bases and capitals, its entablature and cornice from tower to tower (x 5..10, Mason's 6..9), the deepslate band in it, the cornice's stairs, the steps beside the columns and the lanterns | decor words; `patio: ..., 6 wide` with the columns placed |
 | The band under the towers' tops (Y 116), long and short andesite quoins, a coping on the parapet | `corners: ..., long and short`; #210 |
 | No windows on the vault floor, the front's pair over the door on the first floor only; Mason's windows are the same on every storey above the ground | windows storey by storey |
 | The towers solid; Mason's hollow, a one-block shaft (inside only) | `tower: ..., solid` if wanted |
@@ -6072,3 +6077,17 @@ step up to the door on it, as the greymantle small bank's.
 | capitals and bases on the columns, a cornice | Decor; the small bank's are a block each, left for later. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 40: the small bank's portico
+
+Step 87 and its refinement put the **small bank**'s portico in Mason
+(`patio: front, 1 deep, 4 wide, deepslate bricks, on the ground, roofed
+flat with stone bricks, 2 storeys tall, polished diorite columns`): two
+polished diorite columns at x 6 and 9 on the portico row (z 2), from the
+plinth to Y 103, under a stone brick entablature at Y 104..105, level
+with the vault floor, and slabs at Y 106; the step up to the door on the
+same row, as the Python's steps. Cells in common with the Python small
+bank's: from 0.84 to 0.86 of the two together (1706 of 2026 cells, then
+1740 of 2026); cells holding the same block from 962 to 983. A portico 6
+wide, tower to tower, with `4 posts` measured 0.856: its two outer
+columns are not the Python's. No other file's blocks changed.

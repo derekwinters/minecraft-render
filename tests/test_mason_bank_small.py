@@ -57,6 +57,18 @@ class MasonSmallBank(unittest.TestCase):
             self.assertEqual(w.get(x.x0 + 4, y - G, x.z0).name, 'deepslate_bricks', y)
             self.assertEqual(w.get(k.x0, y - G, k.z0 + 1).name, 'deepslate_bricks', y)   # round the towers
 
+    def test_the_portico(self):
+        p, w = self.b.patio, self.b.world
+        self.assertEqual((p.x0, p.x1, p.z0), (K.COLUMNS[0], K.COLUMNS[1], K.COL_Z))   # x 6..9 at z 2 (#155)
+        self.assertEqual(p.posts, [(x, K.COL_Z) for x in K.COLUMNS])
+        for x in K.COLUMNS:                                                      # the shafts Y 94..102
+            for y in range(K.F0, K.CAPITAL_Y):
+                self.assertEqual(w.get(x, y - G, K.COL_Z).name, 'polished_diorite', y)
+        self.assertEqual(p.roof_y[0] + G, K.ENTABLATURE_Y)                       # level with the vault floor, Y 104
+        self.assertEqual({w.get(x, K.ENTABLATURE_Y + 1 - G, K.COL_Z).name for x in range(p.x0, p.x1 + 1)},
+                         {'stone_bricks'})
+        self.assertEqual({(x, y + G) for x, y, z in self.b.steps}, {(x, K.GROUND) for x in K.DOOR_X})   # on its row
+
     def test_the_door_and_windows(self):
         b = self.b
         self.assertEqual(sorted({c[0] for c in b.door.cells}), list(K.DOOR_X))
