@@ -25,6 +25,7 @@ from blockrender.mason import CHUNK, compile_file
 from blockrender.mason.roof import deck_spire_square
 from blockrender.mason.others import footprint
 from blockrender.mason.ground import level
+from blockrender.mason.bridge import smooth_soffits
 from blockrender.mason.site import Against, OnLot
 from blockrender.palette import STAIRS_FOR
 from blockrender.mason.theme import find_theme
@@ -429,8 +430,10 @@ def bridge_labels(b, view):
     a, p = b.arches, b.piers
     if a and not top:
         x0, x1 = a.spans[0]
-        out.append(L(line(b, 'arches', f'the first x = {x0} to {x1}, its crown open to y = {deck - 3}'),
-                     ((x0 + x1 + 1) / 2, deck - 2.5, x.z0), side='left'))
+        crown = f"its crown's underside y = {deck - 1.5}, in slabs and stairs" if a.smooth else \
+            f'its crown open to y = {deck - 3}'
+        out.append(L(line(b, 'arches', f'the first x = {x0} to {x1}, {crown}'),
+                     ((x0 + x1 + 1) / 2, deck - (1.5 if a.smooth else 2.5), x.z0), side='left'))
     if p and not top:
         x0, x1 = p.spans[0]
         out.append(L(line(b, 'piers', f'the first x = {x0} to {x1}, solid ends {p.ends[0][1] - p.ends[0][0] + 1} long'),
@@ -446,6 +449,31 @@ def bridge_labels(b, view):
                      (ex[0] + 0.5, 0.5, x.z0), side='left'))
     if b.walk and not top:
         out.append(L(line(b, 'walk', 'on both edges of the deck'), (x.x1 - 1.5, x.height + 0.5, x.z0), side='right'))
+    return out
+
+
+def smooth_arch_labels(b):
+    """A smooth arch close up: the crown's slabs, a run of blocks, a stair,
+    the stair on the springing line, the ring."""
+    a, x = b.arches, b.box
+    x0, under = a.spans[0][0], x.height - 2.5
+    cols = smooth_soffits(a.wide, under)
+    nice_of = lambda cx, y: nice(b.world.get(cx, y, x.z0).name)   # noqa: E731
+    out, seen = [], set()
+    for i, (l, r) in enumerate(cols[:len(cols) // 2 + 1]):
+        cx, lo = x0 + i, min(l, r)
+        kind = 'jamb' if i == 0 else 'slab' if l == r and lo % 1 else 'block' if l == r else 'stair'
+        if kind in seen:
+            continue
+        seen.add(kind)
+        y = math.floor(lo)
+        text = {'jamb': f'A stair on the springing line, {nice_of(cx, y)}',
+                'slab': f'Top slabs, half a block lower each run: {nice_of(cx, y)}',
+                'block': 'A run of whole blocks, its underside y = ' + str(int(lo)),
+                'stair': f'A stair a column, a block lower each: {nice_of(cx, y)}'}[kind]
+        out.append(L(text, (cx + 0.5, y + (0.75 if kind != 'block' else 0), x.z0), side='left' if i < 3 else 'right'))
+    if a.ring:
+        out.append(L(f'The ring round the opening: {nice(a.ring)}', (x0 - 0.5, 0.5, x.z0), side='left'))
     return out
 
 
@@ -1335,6 +1363,12 @@ def render_step(path):
            guides=chunk_guides(b.site))
     if b.paths and b.paths.cuts:                      # a path cut into the ground: close up, and cut along it
         render_cut(b, w, step, title)
+    if b.arches and b.arches.smooth:                  # the first opening close up: its slabs and stairs
+        x0, x1 = b.arches.spans[0]
+        labs = on_edges(smooth_arch_labels(b))
+        render(w, ortho('front'), f'out/mason_{step}_arch.png', ruler=True, grid=True,
+               clip={'x': (x0 - 3, x1 + 3), 'z': (b.box.z0, b.box.z1)},
+               title=f'{title}: the first opening close up, from the front', labels=labs, min_long_side=canvas(labs))
     if b.dock:                                        # cut along the walkway's outer row: the piles
         d = b.dock
         zo = b.site.ground.back - d.wide
