@@ -15,13 +15,28 @@ import re
 from dataclasses import dataclass, field
 
 from ..world import World
-from .geometry import ARCHED, OPEN, _no_round_arch, _panes, _spread, _walls
+from .geometry import ARCHED, OPEN, _glaze, _no_round_arch, _panes, _spread, _walls
 from .reading import OUT, _block, _err, _flag, _number, _parts, _phrases
 
 OPEN_SAME_AS = ('open', 'open holes', 'no glass', 'empty', 'air')   # an open hole: in place of the block
 from .patio import patio_post_xs
 from .roof import build_roof
 from .wing import build_wing_roof
+
+
+@dataclass
+class Slits:
+    """Slits a block wide in one of the box's walls, beside its windows:
+    at these blocks along it (counted as a placed window's) and these rows
+    up from the walking level (each slit's lowest block), `tall` blocks high
+    (None: as tall as the windows of the storey it is in), open or of the
+    windows' block."""
+    wall: str             # 'front', 'back', 'left' or 'right'
+    at: list
+    rows: list
+    tall: int | None = None
+    open: bool = False
+    cells: list = field(default_factory=list)   # (x, y, z) of each slit's lowest block, set when built
 
 
 @dataclass
@@ -43,6 +58,7 @@ class Windows:
     up: int = 1           # rows from the storey's walking level to a window's lowest block
     columns: bool = False # the front's windows between the patio's columns (into `at` when built)
     slits: bool = False   # the towers' windows at rows are slits, one block wide
+    wall_slits: list = field(default_factory=list)   # [Slits]: slits of their own in the box's walls
     heights: dict = field(default_factory=dict)   # (x, y, z) of each window's lowest block -> how tall, set when built
 
     def of(self, storey, what):
@@ -82,7 +98,7 @@ def read_windows(src, n, value):
     the sizes may be left out: glass panes, 1 tall, 1 wide) -> Windows. A
     number or size marked 'upstairs' is for the storeys above the ground one."""
     example = 'windows: 2 per wall, glass panes, 2 tall, 2 wide'
-    _no_round_arch(src, n, value, 'windows: 2 per wall, 3 tall, 2 wide, arched')
+    _no_round_arch(src, n, re.sub(r'\ball\s+round\b', '', value), 'windows: 2 per wall, 3 tall, 2 wide, arched')
     value = _join_lists(value)
     arched, value = _flag(src, n, value, ARCHED)
     count = _number(r'(\d+)\s+(?:windows?\s+)?(?:per|in each|each)\s+wall')
@@ -132,7 +148,7 @@ def read_windows(src, n, value):
                      "like 'windows: 2 per wall, glass panes'")
     per_wall, block = _parts(src, n, ', '.join(rest), count, example)
     if not per_wall and not ground.get('walls') and not ground.get('at') and not ground.get('rows') \
-            and not ground.get('columns'):
+            and not ground.get('columns') and not ground.get('wall_slits'):
         _err(src, n, "how many on the ground storey? Write it like 'windows: 2 per wall, 1 per wall upstairs'"
              if upstairs else "how many? Write it like 'windows: 2 per wall'")
     if ground.get('slits') and 'towers' not in ground.get('rows', {}):
@@ -147,7 +163,8 @@ def read_windows(src, n, value):
     return Windows(per_wall, window_block(src, n, block), ground.get('tall', 1), upstairs,
                    ground.get('wide', 1), walls=ground.get('walls', {}), arched=arched,
                    at=ground.get('at', {}), rows=ground.get('rows', {}), up=ground.get('up', 1),
-                   columns=ground.get('columns', False), slits=ground.get('slits', False))
+                   columns=ground.get('columns', False), slits=ground.get('slits', False),
+                   wall_slits=ground.get('wall_slits', []))
 
 
 LIST = r'\d+(?:\s*(?:,\s*and|,|\band\b)\s*\d+)*'
@@ -161,6 +178,44 @@ def _join_lists(value):
                   lambda m: f"{m[1]} {'+'.join(re.findall(r'[0-9]+', m[2]))}", value)
 
 
+SLIT_WALLS = r'front|back|left|right|each side|both sides|sides|each wall|every wall|all walls'
+SLIT_EXAMPLE = 'open slits 3 tall in the front at 4, 8, 15 and 19 at rows 6, 12 and 18'
+
+
+def _wall_slits(src, n, p, q, into, up):
+    """A part that cuts slits of their own in the box's walls:
+    '[open] slits [3 tall] in the front at 4+8 at rows 6+12' ('on each
+    side', 'all round', 'in each wall'), into `into['wall_slits']`; whether
+    it was one. Slits in the towers are _placed's."""
+    m = re.fullmatch(rf'(open\s+)?(?:arrow\s+)?slits?(?:\s+(\d+)(?:\s+blocks?)?\s+(?:tall|high))?\s+'
+                     rf'(?:(?:in|on)\s+(?:the\s+)?(towers?|{SLIT_WALLS})(?:\s+walls?)?|(all\s+(?:a)?round))'
+                     rf'(?:\s+at\s+([0-9+]+))?(?:\s+at\s+rows?\s+([0-9+]+))?', q)
+    if not m or m[3] in ('tower', 'towers') and not m[1] and not m[2]:
+        return False
+    opened, tall, wall, spots, rows = bool(m[1]), m[2], m[3] or 'all round', m[5], m[6]
+    if wall in ('tower', 'towers'):
+        _err(src, n, f"'{p}': a tower's slits are of the windows' block and as tall as the windows upstairs so "
+                     f"far: write it like 'slits in the towers at rows 4, 9 and 14'")
+    if up:
+        _err(src, n, f"'{p}': slits are at their rows on every storey: leave out 'upstairs'")
+    if tall is not None and int(tall) < 1:
+        _err(src, n, f"'{p}': how tall, in blocks? Write it like '{SLIT_EXAMPLE}'")
+    if not spots or not rows:
+        _err(src, n, f"'{p}': say where along the wall and at which rows, like '{SLIT_EXAMPLE}'")
+    nums = [int(k) for k in spots.split('+')]
+    if len(set(nums)) < len(nums):
+        _err(src, n, f"'{p}': a block is said twice")
+    sides = (['front', 'back', 'left', 'right'] if 'wall' in wall or 'round' in wall else
+             ['left', 'right'] if 'side' in wall else [wall])
+    for side in sides:
+        if any(s.wall == side for s in into.get('wall_slits', [])):
+            _err(src, n, f"'{p}': the {side}'s slits are already given: say each wall's slits once, like "
+                         f"'{SLIT_EXAMPLE}'")
+        into.setdefault('wall_slits', []).append(
+            Slits(side, nums, [int(k) for k in rows.split('+')], int(tall) if tall else None, opened))
+    return True
+
+
 def _placed(src, n, p, q, into, up):
     """A part that places a wall's windows (`q`, the part `p` less 'upstairs'):
     'front at 3+8' (blocks from the box's front left corner, along the
@@ -168,6 +223,8 @@ def _placed(src, n, p, q, into, up):
     ('front at 3+8 at rows 1+9'), 'between the columns' (the front's, in
     the patio's columns' gaps) and 'slits in the towers at rows 15+21' ->
     into `into`; whether it was one."""
+    if _wall_slits(src, n, p, q, into, up):
+        return True
     m = re.fullmatch(rf'(slits?\s+)?(?:(?:in|on)\s+)?(?:the\s+)?(?:({WALLS})(?:\s+walls?)?\s+)?(?:windows?\s+)?'
                      rf'(?:(?:at|from)\s+([0-9+]+)|(between (?:the )?columns))?(?:\s*at\s+rows?\s+([0-9+]+))?', q)
     if not m or not (m[3] or m[4] or m[5]):
@@ -175,8 +232,8 @@ def _placed(src, n, p, q, into, up):
     slits, wall, spots, cols, rows = m[1], m[2] or ('front' if m[4] else ''), m[3], m[4], m[5]
     wall = 'towers' if wall in ('tower', 'towers') else wall
     if slits and wall != 'towers':
-        _err(src, n, f"'{p}': slits go in the towers so far: write it like 'windows: 2 per wall, slits in the "
-                     f"towers at rows 4, 9 and 14', or '{p.replace(slits, '')}' for windows")
+        _err(src, n, f"'{p}': slits go in the towers at rows, or in a wall at blocks and rows: write it like "
+                     f"'slits in the towers at rows 4, 9 and 14' or '{SLIT_EXAMPLE}'")
     if not wall:
         _err(src, n, f"'{p}': which wall? Write it like 'windows: front at 3 and 8, back at 5'")
     if wall == 'towers' and (spots or cols or not rows):
@@ -254,6 +311,66 @@ def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs
     on = [[(x, z) for x, y, z in doors + fire if box.storey_base(k) <= y < box.storey_base(k) + box.height_of(k)]
           + (stack if k else []) for k in range(box.storeys)]   # placed windows: what is on that storey
     _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep, hidden, fail, on)
+    if windows.wall_slits:                          # beside the windows, after them
+        slits_in(w, box, windows, wing, fail)
+
+
+def slits_in(w, box, windows, wing, fail):
+    """Each wall's slits of their own (`windows.wall_slits`): a block wide,
+    at the blocks the line says (counted along the wall from the box's front
+    left corner, as a placed window's) and the rows (up from the walking
+    level to each slit's lowest block), on whatever storey's wall is there,
+    as tall as the line says (else as that storey's windows), open or of the
+    windows' block. Cut into the face as a window is, so thicker walls and
+    recessed panels carry them through. One off the wall's run between its
+    corners, across a floor, or into a window, a door or the hearth is a
+    mistake."""
+    glass = {(x, yy, z) for (x, y, z) in windows.cells for yy in range(y, y + windows.heights.get((x, y, z), 1))}
+    walls = {box.walls, box.upstairs, box.foot} - {''}
+    for sl in windows.wall_slits:
+        along = sl.wall in ('front', 'back')
+        for row in sl.rows:
+            y = box.base + row
+            s = next((k for k in range(box.storeys) if box.storey_base(k) <= y < box.storey_base(k) + box.height_of(k)),
+                     None)
+            if s is None:
+                fail('windows', f"the {sl.wall} slits at row {row} are in a floor or over the walls: move them")
+            tall = sl.tall or windows.of(s, 'tall')
+            lo, hi = box.storey_base(s) - box.base, box.storey_base(s) - box.base + box.height_of(s) - 1
+            if row + tall - 1 > hi:
+                fail('windows', f"the {sl.wall} slits at row {row}, {tall} tall, run into the floor over them: that "
+                                f"storey's rows are {lo} to {hi}, so start them at row {hi - tall + 1} or lower")
+            side = box.storey_box(s)
+            fixed = {'front': side.z0, 'back': side.z1, 'left': side.x0, 'right': side.x1}[sl.wall]
+            face = set(_face(box, s, sl.wall, wing))
+            run = sorted((x - box.x0) if along else (z - box.z0) for x, z in face) or [0]
+            for k in sl.at:
+                x, z = (box.x0 + k, fixed) if along else (fixed, box.z0 + k)
+                if (x, z) not in face:
+                    fail('windows', f"the {sl.wall} slit at {k} is off the wall's run between its corners on the "
+                                    f"storey of row {row}, {run[0]} to {run[-1]} blocks from the "
+                                    f"{'left' if along else 'front'} corner: move it")
+                for yy in range(y, y + tall):
+                    here = w.get(x, yy, z)
+                    if (x, yy, z) in glass or here is None or here.name not in walls:
+                        what = 'a window' if (x, yy, z) in glass or here is None else \
+                            'a door' if here.name.endswith('_door') else f"the {here.name.replace('_', ' ')}"
+                        fail('windows', f"the {sl.wall} slit at {k}, row {row}, runs into {what} at y = {yy}: "
+                                        f"move the slit" + (f", or place the {sl.wall}'s windows clear of it, like "
+                                                            f"'windows: {sl.wall} at 6 and 17, ...'"
+                                                            if what == 'a window' else ''))
+                dx, dz = {'front': (0, 1), 'back': (0, -1), 'left': (1, 0), 'right': (-1, 0)}[sl.wall]
+                inside = [(x + dx * d, yy, z + dz * d) for d in range(1, box.wall_thick) for yy in range(y, y + tall)]
+                stop = next((c for c in inside if w.get(*c) is not None), None) if sl.open else None
+                if stop:                                # (a ladder's backing in a thick wall)
+                    sx, sy, sz = stop
+                    back = w.get(sx + dx, sy, sz + dz)
+                    fail('windows', f"the {sl.wall} slit at {k}, row {row}, is shut inside the wall by the "
+                                    f"{w.get(*stop).name.replace('_', ' ')} at y = {sy}"
+                                    + (f", behind the {back.name.replace('_', ' ')}" if back else '') + ": move it")
+                for yy in range(y, y + tall):
+                    _glaze(w, x, yy, z, OPEN if sl.open else windows.block, 'x' if along else 'z')
+                sl.cells.append((x, y, z))
 
 
 def between_columns(box, windows, patio, gap, doors, fail):

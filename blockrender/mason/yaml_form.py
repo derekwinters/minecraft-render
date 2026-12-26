@@ -126,8 +126,53 @@ def _windows(src, n, said):
         rows = said.pop('towers')[0]
         slits = _flags(src, n, said, ('slits',)) == ['slits'] if 'slits' in said else False
         out.append(f"{'slits ' if slits else ''}in the towers at rows {_and(rows if isinstance(rows, list) else [rows])}")
+    out += said.pop('slits at')[0] if 'slits at' in said else []
     out += [said.pop('block')[0]] if 'block' in said else []
     return out + _flags(src, n, said, ('arched',))
+
+
+SLIT_SIDES = {'front': 'in the front', 'back': 'in the back', 'left': 'on the left', 'right': 'on the right',
+              'each side': 'on each side', 'all round': 'all round'}
+SLIT_KEYS = (*SLIT_SIDES, 'rows', 'tall', 'open')
+SLIT_EXAMPLE = 'slits: {front: [4, 8, 15, 19], rows: [6, 12, 18], tall: 3, open: yes}'
+
+
+def _slit_map(src, node):
+    """The windows' `slits:` as a mapping (or a list of them), its own
+    lines under the key: {front: [4, 8, 15, 19], rows: [6, 12, 18], tall:
+    3, open: yes} -> ['open slits 3 tall in the front at 4, 8, 15 and 19 at
+    rows 6, 12 and 18'], a part for each wall."""
+    out = []
+    for m in node.items if isinstance(node, Sequence) else [node]:
+        if not isinstance(m, Mapping):
+            _err(src, node.line, f"each of the slits is a mapping under 'slits:', like '{SLIT_EXAMPLE}'")
+        said = {}
+        for k, v in m.items:
+            name = _key_text(k)
+            if name not in SLIT_KEYS:
+                _err(src, k.line, f"'{name}' is not a part of the slits mapping.{_hint(name, SLIT_KEYS)} "
+                                  f"Its parts: {', '.join(SLIT_KEYS)}")
+            if isinstance(v, Sequence) and name not in ('tall', 'open') and v.items and \
+                    all(isinstance(i, Scalar) for i in v.items):
+                said[name] = ([i.text.strip().lower() for i in v.items], k.line)
+            elif isinstance(v, Scalar) and v.text.strip():
+                said[name] = (v.text.strip().lower(), k.line)
+            else:
+                _err(src, k.line, f"'{name}:' in the slits mapping is " +
+                     ('one value' if name in ('tall', 'open') else "a list of blocks or rows, like 'front: [4, 8]'"))
+        rows = said.pop('rows', (None,))[0]
+        if not rows:
+            _err(src, m.line, f"the slits need their rows, like '{SLIT_EXAMPLE}'")
+        tall = f" {said.pop('tall')[0]} tall" if 'tall' in said else ''
+        opened = 'open ' if _flags(src, m.line, said, ('open',)) == ['open'] else ''
+        walls = [k for k in SLIT_SIDES if k in said]
+        if not walls:
+            _err(src, m.line, f"the slits need a wall and where along it, like '{SLIT_EXAMPLE}'")
+        for k in walls:
+            at = said.pop(k)[0]
+            out.append(f"{opened}slits{tall} {SLIT_SIDES[k]} at {_and(at if isinstance(at, list) else [at])} "
+                       f"at rows {_and(rows if isinstance(rows, list) else [rows])}")
+    return out
 
 
 def _roof(src, n, said):
@@ -302,6 +347,9 @@ def mapping_text(src, word, node, written):
         many = (word == 'windows' and name.removesuffix(' upstairs') in LISTS or
                 word == 'roof' and name in ROOF_LISTS or word == 'walls' and name == 'set-back bands' or
                 word == 'frontispiece' and name == 'slits')
+        if word == 'windows' and name == 'slits' and isinstance(v, (Mapping, Sequence)):
+            said['slits at'] = (_slit_map(src, v), k.line)   # a wall's slits of their own
+            continue
         if isinstance(v, Sequence) and many and v.items and all(isinstance(i, Scalar) for i in v.items):
             said[name] = ([i.text.strip().lower() for i in v.items], k.line)
             continue

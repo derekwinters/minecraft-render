@@ -2351,3 +2351,16 @@ outputs = [
   { glob = "out/mason_step133b_arch_ring_and_doors_passage.png", caption = "Cut through the passage, seen from the left: the portcullis a block in, the doors 3 in" },
   { glob = "out/mason_step133b_arch_ring_and_doors_walls.png", caption = "Plan of the ground storey's walls" },
 ]
+
+[[render]]
+id = "mason-step134-slits-beside-the-windows"
+title = "Mason step 134: slits beside the windows"
+scene = [{ path = "mason/mason_steps.py", args = ["step134_slits_beside_the_windows"] }]
+outputs = [
+  { glob = "out/mason_step134_slits_beside_the_windows_iso.png", caption = "Isometric view: open slits a block wide and 3 tall either side of each pair of glass windows, on every wall" },
+  { glob = "out/mason_step134_slits_beside_the_windows_front.png", caption = "Front elevation with rulers: the slits at 4, 9, 11 and 16 from the left corner, rows 3 and 15" },
+  { glob = "out/mason_step134_slits_beside_the_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step134_slits_beside_the_windows_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step134_slits_beside_the_windows_arch.png", caption = "The front wall on its own" },
+  { glob = "out/mason_step134_slits_beside_the_windows_walls.png", caption = "Plan of the ground storey's walls" },
+]

@@ -225,7 +225,7 @@ def placed_window_labels(b, view):
     with its block and x, each at a row with its row and y, the towers'
     slits, and windows a row or more up from the floor."""
     win, x = b.windows, b.box
-    if not win or view == 'top' or not (win.at or win.rows or win.up > 1):
+    if not win or view == 'top' or not (win.at or win.rows or win.up > 1 or win.wall_slits):
         return []
     out, fronts = [], sorted(c for c in win.cells if c[2] == x.z0)
     if 'front' in win.at and 'front' not in win.rows:
@@ -246,6 +246,13 @@ def placed_window_labels(b, view):
         for r in win.rows['towers']:
             out.append(L(f"{'Slit' if win.slits else 'Window'} at row {r} (y = {x.base + r})",
                          (tb.x0 + tb.width / 2, x.base + r + 0.5, tb.z0), side='left'))
+    for sl in [sl for sl in win.wall_slits if sl.wall == 'front']:   # a wall's slits of their own (step 134)
+        for r in sl.rows:
+            cx, cy, cz = min(c for c in sl.cells if c[1] == x.base + r)
+            tall = sl.tall or win.of(0, 'tall')
+            out.append(L(f"{'Open slits' if sl.open else 'Slits'} {tall} tall at {', '.join(map(str, sl.at))} "
+                         f"from the left corner, row {r} (y = {cy} to {cy + tall - 1})",
+                         (cx + 0.5, cy + tall / 2, cz), side='left'))
     if win.up > 1 and fronts:
         cx, cy, cz = fronts[0]
         out.append(L(f'{win.up} up: from y = {cy}, the floor at y = {x.base}', (cx + 0.5, cy + 0.5, cz), side='left'))
@@ -1387,7 +1394,7 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Front window at', 'windows'), ('Set-back bands:', 'walls'), ('Between the columns', 'windows'), ('Slit at row', 'windows'),
+COMPUTED = (('Front window at', 'windows'), ('Set-back bands:', 'walls'), ('Between the columns', 'windows'), ('Slit at row', 'windows'), ('Open slits ', 'windows'), ('Slits ', 'windows'),
             ('Window at row', 'windows'), ('2 up:', 'windows'), ('3 up:', 'windows'), ('Lantern post every', 'walk'), ('Block post every', 'walk'), ('Finger pier', 'dock'), ('Slip: ', 'dock'), ('Piles: ', 'dock'), ('Rail on the water', 'dock'),
             ('Falling 1 a block', 'paths'), ('A level leg', 'paths'), ('The face: ', 'paths'), ('In a tunnel', 'paths'),
             ('Path between the plots', 'plots'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
@@ -1580,11 +1587,11 @@ def render_step(path):
         render(w, ortho('front'), f'out/mason_{step}_chimney.png', ruler=True, grid=True,
                clip={'z': (c.z, None)}, title=f'{title}: cut through the chimney, seen from the front',
                labels=only_new(b, chimney_labels(b), new, own=True))
-    if (b.windows and b.windows.arched) or (b.door and b.door.arched):   # the front wall, close up
-        x = b.box
+    if (b.windows and b.windows.arched) or (b.door and b.door.arched):   # the front wall, close up (its
+        x = b.box                                     # recessed panels' face too)
         arch = on_edges(only_new(b, arch_labels(b), new, own=True))
         render(w, ortho('front'), f'out/mason_{step}_arch.png', ruler=True, grid=True,
-               clip={'z': (x.z0, x.z0), 'y': (x.base, x.top + 1), 'x': (x.x0, x.x1)},
+               clip={'z': (x.z0, x.z0 + (x.panels or 0)), 'y': (x.base, x.top + 1), 'x': (x.x0, x.x1)},
                title=f'{title}: the front wall on its own', labels=arch, min_long_side=canvas(arch))
     if b.patio and b.patio.side != 'front':           # cut across the side patio, from the front
         zcut = (b.box.z0 + b.box.z1) // 2
