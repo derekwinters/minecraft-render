@@ -66,14 +66,14 @@ brick box in the middle of a one-chunk plot of grass.
 |---|---|---|
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
-| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. |
+| `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. `6, 4 and 5 tall` gives each storey its own height in turn, from the ground up, one for each storey (`box: 26 wide, 10 deep, 6, 4 and 5 tall` with `storeys: 3`); not with a half storey or `at the top`. |
 | `wall run` | `wall run: 24 long, 4 thick, 6 tall` | In place of `box:`: a building that is a wall, solid from the ground to its top row, `24 long` along the front, `4 thick` front to back, `6 tall`; its front is the field face, its back the inner face. `wall run: 68 wide, 68 deep, 4 thick, 6 tall` runs it round a square instead, a ring that wide and deep outside, the yard inside open, its outside the field face all round. Its `walls:` line gives the block, the foot (the field face's bottom row) and weathering; `walk:` its top; `tower:` towers along it; `floor:` the towers' floors (see [How a wall run is built](#how-a-wall-run-is-built)). A wall run has no roof, door, windows or storeys so far. `run of wall:` is `wall run:`. |
 | `bridge` | `bridge: 45 long, 5 wide, 4 high` | In place of `box:`: a bridge, its deck `45 long` along the front, `5 wide` across, its walking level `4 high` above the ground (the deck's own row the one under it, of the floor line's block, the walls' if none). An `arches:` or a `piers:` line says what carries it, of the walls line's block; the walls line gives that block, its foot (the bottom row of the outside faces) and weathering; `walk:` a parapet or a rail on both edges of the deck; a second building may stand on its deck, `cover at: on the bridge` (see [How a bridge is built](#how-a-bridge-is-built)). A bridge has no roof, door, windows or storeys of its own. |
 | `arches` | `arches: 3, 17 wide` | On a bridge. The body solid from the ground to the deck, with this many arched openings this wide through it, front to back, on piers 3 thick between them (`on piers 2 thick`), in the middle of the bridge, the ends left over solid; each opening's top a half ellipse from the ground at its sides to its crown 3 rows under the walking level, each step of it an upside-down stair; a block on the line rings each opening on both faces with it (`arches: 3, 17 wide, polished diorite`). |
 | `piers` | `piers: 2, 3 thick` | On a bridge. This many piers this thick along the bridge (3 if not said), from the ground to under the deck, as wide as it, the bays between open, a solid end at each end as long as a pier is thick, the bays equal; `11 apart` says the bays, the ends taking what is left (`piers: 2, 3 thick, 11 apart`). |
 | `plan` | `plan: round` | Optional. The box's shape seen from above, filling its square: `round` (a Minecraft circle: the cells whose middles lie within half the width of the middle, 7 wide rows 3, 5, 7, 7, 7, 5, 3; `circle`, `circular` the same) or `octagon` (its corners cut at 45 degrees as far in as a regular octagon's, width / (2 + 1.41) to the nearest block: 7 wide 2 in, 9 and 11 wide 3; `octagonal` the same). The walls, floors, foot, band, band at the top, weathering, plinth, storeys set back and a flat roof's slabs, parapet and merlons follow it; a spire over it is a cone of rings of the same shape; the door and windows go in its four flat faces (see [How a round plan is built](#how-a-round-plan-is-built)). The box is as wide as it is deep, at least 5. Left out, or `square`, the box's square. `shape:` is `plan:`. |
-| `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). |
-| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Add `winding` for stairs that go round and round just inside the walls, through every floor, from the block beside the front door, a stair up where the way runs straight and a flat landing where it turns (`stairs: winding, stone bricks`; on a round plan its slants are landings; `round the walls` the same; see [How winding stairs are built](#how-winding-stairs-are-built)); `winding round a newel` winds them round a column of their block in the middle of the room instead, the 8 blocks round it, 4 up a lap (`spiral` and `with a newel` the same; the room needs a middle block, an odd width). Add `to the roof` to winding stairs to take them on up through the floor under the roof onto a flat roof's deck (`stairs: winding round a newel, stone, to the roof`; needs `roof: flat` and a floor under the roof; a building `on the roof` keeps the hole). Winding stairs go with storeys set back, round each smaller tier. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
+| `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). Each side may have its own: `set back 4 at the sides, 1 at the front` steps in 4 at the left and right and 1 at the front, a side not named not at all (here the back, sheer from the ground to the top); `4 then 3` is 4 for the first tier and 3 more for the next, the last number again for any after (`storeys: 3, set back 4 then 3 at the sides, 1 at the front`; `at the left`, `at the right`, `at the back`; `none at the back` says it). |
+| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Add `winding` for stairs that go round and round just inside the walls, through every floor, from the block beside the front door, a stair up where the way runs straight and a flat landing where it turns (`stairs: winding, stone bricks`; on a round plan its slants are landings; `round the walls` the same; see [How winding stairs are built](#how-winding-stairs-are-built)); `winding round a newel` winds them round a column of their block in the middle of the room instead, the 8 blocks round it, 4 up a lap (`spiral` and `with a newel` the same; the room needs a middle block, an odd width). Add `to the roof` to winding stairs to take them on up through the floor under the roof onto a flat roof's deck (`stairs: winding round a newel, stone, to the roof`; needs `roof: flat` and a floor under the roof; a building `on the roof` keeps the hole). Winding stairs go with storeys set back, round each smaller tier. `outside at the sides` puts the stairs outside instead, with storeys set back: on each terrace that has a terrace over it, a straight flight against each side of the tier standing on it, climbing from the back toward the front, solid under, to a landing level with the terrace above, the parapet open beside the landing and a door out of the tier under it; the ladder stays the way up inside (`stairs: stone bricks, outside at the sides`; `outside on the left`, `outside`; see [How storeys set back are built](#how-storeys-set-back-are-built)). Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A corner of the plot stands it there, inside the lane, with room for its eaves (`at: back right`; `front left`, `front right`, `back left`; `the back right corner of the site` is the same), and an edge stands it in that edge's middle (`at: back`; `front`, `left`, `right`). A second building needs one, and may say `against the house, back right`: against the house's back wall, sharing it, at its right end, its right side in line with the house's: the wall first, then which end of it (`against the house, right back` is the right wall at its back end), or the wall alone for its middle (`against the house, back`); any other building may be named in place of the house (`against the shed, right`). `against: house, back right` is the same line, written short. `right of the house` (or `left of`, `behind`) is against that wall at its front (behind: its left) end, and `on the roof` on the house's flat roof, in the middle of its deck, or on a bridge's deck (`on the bridge`, its floor the deck, its walls on the deck's edges when as big; see [How a second building is built](#how-a-second-building-is-built)). |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
@@ -229,6 +229,25 @@ climbs in each upper tier's back-left corner, a pier of wall behind it
 where the tier below has no wall there. So far a set-back house can't
 have a jetty, a wing, a tower, a balcony, a chimney, stairs, a half
 storey or corners standing out: each of those meets a wall that moves.
+
+`set back 4 then 3 at the sides, 1 at the front` steps each side in by
+its own amounts: the left and right 4 for the second tier and 3 more for
+the third, the front 1 for each, the back not at all, so it rises sheer
+(the barracks). Every word that follows the tiers (the terraces, their
+parapets, the ladder, winding stairs) asks each tier for its own box,
+so nothing else changes. `stairs: stone bricks, outside at the sides`
+lays a flight on each terrace against the sides of the tier standing on
+it, a block out of the tier's wall: one stair per block from the
+terrace's walking level to the one above, the lowest at the back, each
+on a column of the tier's walls' block; then a landing a block in from
+the tier's front wall, as thick as the floor, its top level with the
+terrace above's floor, that terrace's parapet and merlon over the
+tier's wall beside it taken out, and a door from the tier onto the
+terrace under the landing (when the front is set back, so there is room
+to step out). The top tier has no flight: the roof is reached by the
+ladder inside. A flight needs a side set back 2 or more (the parapet
+and the stair) and room from the tier's front to the terrace's back
+wall.
 
 ### How a half storey is built
 
@@ -2527,7 +2546,7 @@ its error messages) and how it is built (where its blocks go).
 | `jetty.py` | `jetty:`: the upper storeys sticking out, and what it can't go with. |
 | `patio.py` | `patio:`: the deck and the roof over it. |
 | `balcony.py` | `balcony:`: the floor carried out, its fence and its door. |
-| `stairs.py` | `stairs:`, and the ladder it replaces: a straight or turning flight, or winding stairs round the walls or a newel. |
+| `stairs.py` | `stairs:`, and the ladder it replaces: a straight or turning flight, or winding stairs round the walls or a newel; outside stairs up a set-back tier's sides (`outside_tiers`, `build_outside`). |
 | `windows.py` | `windows:`: how many fit in each wall, and what they keep clear of. |
 | `trim.py` | `trim:`: lintels and sills. |
 | `roof.py` | `roof:`: every style by one rule, flush or with eaves, and the merlons on a parapet. |
@@ -7132,3 +7151,74 @@ yet: the chicken coop on stilts, the pergolas, the airlocks' inner gates,
 the service spot, troughs, feed and lanterns. The path module needs
 bends, curves and slopes, so it is not written yet. No other file's
 blocks changed.
+
+### Step 98: set-backs that differ side by side
+
+Stepped tiers in by side (#235): `step98_set_back_by_side.mason` is
+`box: 22 wide, 10 deep, 5, 4 and 4 tall` with `storeys: 3, set back 4
+then 3 at the sides, 1 at the front`: the ground tier x 5 to 26, the
+second 4 in at each side and 1 at the front, the third 3 more at each
+side and 1 more at the front, the back wall sheer from the ground to the
+roof; storeys 5, 4 and 4 tall on floors 2 thick, so the tiers start at y
+0, 7 and 13; a crenellated parapet round each terrace and the roof.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `set back 4 at the sides, 1 at the front` | yes | Each side as a person sees it; a side not named isn't set back, the barracks' sheer back. |
+| `4 then 3` | yes | Tier by tier, in the order they rise; the last again for any more, so `set back 2` is unchanged. |
+| `none at the back` | yes | Says the sheer side out loud, when that reads better. |
+| `6, 4 and 5 tall` on the box line | yes | A height for each storey in turn, as the pens line gives each pen's depth; one list, no new key. |
+| `ground storey 6 tall` | no | One more word for one storey; the list says every storey. |
+| `set back: front 1, sides 4` | no | Keys and values: harder to read than the sentence. |
+
+| Choice | Why |
+|---|---|
+| a side not named not set back | The barracks' back is sheer; naming one side and getting the rest stepped would surprise. |
+| each tier asks for its own box | The terraces, parapets, ladder and winding stairs follow without change. |
+
+The parsed model: `Box` has two new fields, `heights` (each storey's
+height, `()` when the box line gives one) and `setback_sides` (`{side:
+amounts}`, `{}` when the set-back is the same all round); `storeys:`
+reads to four values, the sides last. Every earlier file still compiles
+to exactly the same blocks.
+
+### Refinement after step 98
+
+Climbed the tiers outside (#236, `step98b_outside_stairs.mason`: the step 98
+tiers and `stairs: stone bricks, outside at the sides`): on the lower
+terrace, a flight of six against each side of the middle tier, from z 8
+up to z 3, each on a column of stone bricks, the landing at z 2 at y 12,
+level with the upper terrace's floor, the parapet over the tier's wall
+beside it open, and an oak door out of the middle tier under the landing.
+
+| Before | After | Why |
+|---|---|---|
+| storeys set back had no stairs but winding ones | `outside at the sides` | The barracks' terraces are climbed outside, against each end of the bunk tier. |
+| stairs went inside | inside, or outside | One stairs line: where they climb is a part of it. |
+
+| Alternative | Why not |
+|---|---|
+| `outside stairs:` as a word | The stairs line already says the block and the way they climb. |
+| a flight to the roof too | The barracks climbs to its watch platform by a ladder; a later word. |
+| no door under the landing | The terrace would be reachable only from above. |
+
+The parsed model: `Stairs.outside` (the sides, `()` inside). Every
+earlier file still compiles to exactly the same blocks.
+
+### Greymantle 53: the barracks
+
+Steps 98 and 98b wrote the **barracks**
+(`scenes/greymantle/barracks/barracks.mason`): `box: 26 wide, 10 deep, 6,
+4 and 5 tall` raised a block on deepslate bricks, `storeys: 3, set back 4
+then 3 at the sides, 1 at the front`, floors 2 thick under a crenellated
+watch platform, `walls: stone bricks, deepslate bricks at the foot,
+battered 3 high`, open slits and `stairs: stone bricks, outside at the
+sides`. Its three tiers land on the Python's `TIER1`, `TIER2` and `KIT`
+boxes and levels, its outside stairs on `ext_treads()` and its doors onto
+terrace 1 cell for cell, 72 of the base course's 72 stairs among Mason's
+74. Cells in common from the lane up: 0.80 of the two together (2407 of
+3024), the same block 1199. Not yet: the kit block's walls 2 thick, iron
+bands and straps and no windows (Mason puts slits in every tier), the
+slits' lintels, the portal, the banners, the ladder to the platform and
+the rooms. No other file's blocks changed. The test is
+`tests/test_mason_barracks.py`.

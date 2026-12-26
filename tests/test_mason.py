@@ -5323,6 +5323,59 @@ class Step97Paths(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class Step98SetBackBySide(unittest.TestCase):
+    """Tiers set back by side, each storey its own height."""
+    def test_tiers(self):
+        b = compile_file(os.path.join(STEPS, 'step98_set_back_by_side.mason'))
+        x = b.box
+        self.assertEqual(x.heights, (5, 4, 4))
+        self.assertEqual(x.setback_sides, {'left': (4, 3), 'right': (4, 3), 'front': (1,)})
+        boxes = [x.storey_box(i) for i in range(3)]
+        self.assertEqual([(s.x0 - x.x0, x.x1 - s.x1, s.z0 - x.z0, x.z1 - s.z1) for s in boxes],
+                         [(0, 0, 0, 0), (4, 4, 1, 0), (7, 7, 2, 0)])
+        self.assertEqual([x.storey_base(i) for i in range(3)], [0, 7, 13])
+        w = b.world
+        self.assertEqual(w.get(x.x0, 7, x.z0 + 5).name, 'stone_bricks')         # a terrace's parapet
+
+    def test_errors(self):
+        for text, msg in (('box: 9 wide, 9 deep, 4 and 3 tall\nstoreys: 3\n', 'one height for each'),
+                          ('box: 9 wide, 9 deep, 4, 3 tall, 2 tall upstairs\nstoreys: 2\n', 'in turn'),
+                          ('box: 9 wide, 9 deep, 4 tall\nstoreys: 2, set back 0 at the sides\n', 'no set-back'),
+                          ('box: 9 wide, 9 deep, 4 tall\nstoreys: 2, set back 1 at the left, 2 at the left\n',
+                           'twice')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep98(unittest.TestCase):
+    """Outside stairs up the sides of a tier, from terrace to terrace."""
+    def test_outside(self):
+        b = compile_file(os.path.join(STEPS, 'step98b_outside_stairs.mason'))
+        x, w, st = b.box, b.world, b.stairs
+        self.assertEqual(st.outside, ('left', 'right'))
+        up = x.storey_box(1)
+        treads = [c for c in st.cells if c[0] == up.x0 - 1 and w.get(*c).name == 'stone_brick_stairs']
+        self.assertEqual([(y, z) for _, y, z in treads], [(7 + k, up.z0 + 7 - k) for k in range(6)])
+        self.assertEqual(w.get(up.x0 - 1, 7, up.z0 + 2).name, 'stone_bricks')      # solid under
+        self.assertEqual(w.get(up.x0 - 1, 12, up.z0 + 1).name, 'stone_bricks')     # the landing
+        self.assertIsNone(w.get(up.x0, 13, up.z0 + 1))                             # the parapet open
+        self.assertEqual(w.get(up.x0, 7, up.z0 + 1).name, 'oak_door')              # a door under it
+        self.assertFalse(b.ladder == [])                                           # the ladder inside stays
+
+    def test_errors(self):
+        for text, msg in (('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\nstairs: oak, outside\n', 'terrace'),
+                          ('site: 2x1 chunks\nbox: 20 wide, 8 deep, 4 tall\nstoreys: 3, set back 1 at the sides\nstairs: oak, outside\n',
+                           'no terrace'),
+                          ('site: 2x1 chunks\nbox: 20 wide, 6 deep, 4 tall\nstoreys: 3, set back 3 at the sides\nstairs: oak, outside\n',
+                           'deeper'),
+                          ('site: 2x1 chunks\nbox: 20 wide, 8 deep, 4 tall\nstoreys: 3, set back 3 at the sides\n'
+                           'stairs: oak, outside, turning\n', 'straight')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

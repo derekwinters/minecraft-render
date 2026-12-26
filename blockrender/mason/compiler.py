@@ -41,7 +41,7 @@ from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front
 from .reading import MasonError, _err
 from .roof import Roof, build_roof, check_deck_spire, check_spire, crenellate
 from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
-from .stairs import Stairs, build_way_up, check_stairs, deck_hole
+from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
@@ -261,7 +261,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             got['at'] = against((house if at.who == 'house' else others[at.who]).box, box, at)
         else:
             got['at'] = beside(house.box, box, at)
-    box.storeys, box.setback, box.setback_every = got.get('storeys', (1, 0, 1))
+    box.storeys, box.setback, box.setback_every, box.setback_sides = got.get('storeys', (1, 0, 1, {}))
     box.shape = got['plan'].shape if 'plan' in got else ''
     check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
@@ -369,7 +369,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         inside.append(('tower doorway', (bx + (1 if bx == box.x0 else -1), z)))
     if box.cellar:                                      # nor over the cellar's ladder
         inside.append(('cellar ladder', (box.x1 - 1, box.z1 - 1)))
-    ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside,
+    ladder = build_way_up(src, line.get('stairs', 0), w, box, None if stairs and stairs.outside else stairs, inside,
                           bool(got.get('roof')) and got['roof'].style != 'flat')   # room under the roof
     balcony = got.get('balcony')
     if balcony:
@@ -436,6 +436,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
                             'make the box deeper')
         build_chimney(w, box, ch, roof, cap)
+    if stairs and stairs.outside:                       # up the tiers' sides, from terrace to terrace
+        build_outside(w, box, stairs, door.block if door else theme['door'])
     if box.batter or tower and tower.batter:            # round the foot, clear of what stands there
         check_batter(box, wing, tower, sunk, fail)
         if box.batter:

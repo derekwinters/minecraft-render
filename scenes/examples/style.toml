@@ -1642,6 +1642,29 @@ outputs = [
   { glob = "out/mason_step97_paths_top.png", caption = "Plan from above, chunk edges dashed: no posts at the crossing" },
 ]
 
+[[render]]
+id = "mason-step98-set-back-by-side"
+title = "Mason step 98: set-backs that differ side by side"
+scene = [{ path = "mason/mason_steps.py", args = ["step98_set_back_by_side"] }]
+outputs = [
+  { glob = "out/mason_step98_set_back_by_side_iso.png", caption = "Isometric view: three tiers 5, 4 and 4 tall, the second 4 in at each side and 1 at the front, the third 3 more at each side and 1 more at the front, the back sheer" },
+  { glob = "out/mason_step98_set_back_by_side_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step98_set_back_by_side_top.png", caption = "Plan from above, chunk edges dashed: the terraces wide at the sides, narrow at the front, none at the back" },
+  { glob = "out/mason_step98_set_back_by_side_section.png", caption = "Cut through the middle, seen from the front: each tier's own height, floors 2 thick" },
+]
+
+[[render]]
+id = "mason-step98b-outside-stairs"
+title = "Mason step 98b: outside stairs"
+scene = [{ path = "mason/mason_steps.py", args = ["step98b_outside_stairs"] }]
+outputs = [
+  { glob = "out/mason_step98b_outside_stairs_iso.png", caption = "Isometric view: a flight against each side of the middle tier, from the lower terrace up to the upper" },
+  { glob = "out/mason_step98b_outside_stairs_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step98b_outside_stairs_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step98b_outside_stairs_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step98b_outside_stairs_stairs.png", caption = "Cut along the left flight, seen from the right: six stairs, solid under, the landing at the top beside the open parapet" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

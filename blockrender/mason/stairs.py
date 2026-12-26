@@ -11,7 +11,11 @@ goes round and round just inside the walls through every floor, a stair
 where the way runs straight and a landing where it turns; `winding round
 a newel` round a column in the middle of the room. A flight is
 never in front of a door, a hearth or the cellar's ladder. The floor above
-is open over it.
+is open over it. `outside at the sides` puts the stairs outside instead:
+on each terrace of storeys set back, against the sides of the tier
+standing on it, climbing to the terrace above toward the front, solid
+under, onto a landing through a gap in the parapet, a door out of the
+tier under the landing; the ladder stays the way up inside.
 """
 import math
 import re
@@ -27,6 +31,8 @@ WINDING = ('winding', 'wound', 'winding round the walls', 'round the walls')   #
 TO_ROOF = ('up to the roof', 'to the roof', 'onto the roof', 'up onto the roof')   # winding on up through the deck
 NEWEL = ('round a newel', 'around a newel', 'with a newel', 'on a newel', 'spiral', 'newel')   # winding round a column
 CORNERS = ('back left', 'back right', 'front left', 'front right')   # the order a turning flight tries them
+OUTSIDE = (r'(?:up )?(?:the )?outside(?: stairs?)?(?:,? (?:at|on|against|up) (?:the |each |both )?'
+           r'(sides?|ends?|left|right)(?: sides?| ends?| walls?)?)?|outside stairs?')   # 'outside at the sides'
 
 
 @dataclass
@@ -39,6 +45,7 @@ class Stairs:
     newel: bool = False   # winding round a column in the middle of the room, not the walls
     to_roof: bool = False # winding on up through the floor under the roof, onto a flat roof's deck
     newel_at: tuple = ()  # (x, z) of the newel, set when built
+    outside: tuple = ()   # the tiers' sides a flight climbs outside, against ('left', 'right'); () inside
     way: str = ''         # where it runs, set when built: 'along the back wall', 'turning in the back left corner'
     cells: list = field(default_factory=list)   # (x, y, z) of each stair (and landing), set when built
     opened: list = field(default_factory=list)  # (x, y, z) of each floor block taken out over them, set when built
@@ -53,6 +60,21 @@ def read_stairs(src, n, value):
     winding, value = _flag(src, n, value, WINDING)
     newel, value = _flag(src, n, value, NEWEL)
     to_roof, value = _flag(src, n, value, TO_ROOF)
+    outside, rest = (), []
+    for p in _phrases(value):                           # 'outside at the sides', 'outside on the left'
+        m = re.fullmatch(OUTSIDE, p)
+        if m and outside:
+            _err(src, n, "say where the outside stairs go once, like 'stairs: stone bricks, outside at the sides'")
+        if m:
+            side = (m[1] or 'sides').removesuffix('s')
+            outside = ('left', 'right') if side in ('side', 'end') else (side,)
+        elif outside and re.fullmatch(r'(?:and )?(?:on |at )?(?:the )?(left|right)(?: sides?)?', p):
+            outside = tuple(sorted(set(outside) | {re.fullmatch(r'(?:and )?(?:on |at )?(?:the )?(left|right).*', p)[1]}))
+        else:
+            rest.append(p)
+    value = ', '.join(rest)
+    if outside and (turning or winding or to_roof):
+        _err(src, n, "outside stairs climb straight up a tier's side: leave out 'turning', 'winding' and 'to the roof'")
     _no_stray_not(src, n, value, ['turning', 'winding', 'round a newel', 'to the roof'])
     winding = winding or newel                          # 'spiral' alone: winding round a newel
     if to_roof and not winding:
@@ -65,7 +87,7 @@ def read_stairs(src, n, value):
         if re.fullmatch(r'(curved|round|circular|helical)( stairs| staircase)?', p):
             _err(src, n, f"stairs that go round and round are 'winding', like 'stairs: winding, stone bricks'")
     return Stairs(value and _stair_block(src, n, value) or None, bool(turning), bool(winding), bool(newel),
-                  bool(to_roof))
+                  bool(to_roof), outside=outside)
 
 
 def check_stairs(box, stairs, fail, roof=None):
@@ -73,6 +95,13 @@ def check_stairs(box, stairs, fail, roof=None):
     step out on."""
     if stairs and box.storeys < 2:
         fail('stairs', "stairs go up to a second storey: add 'storeys: 2'")
+    if stairs and stairs.outside:
+        if not box.setback or box.storeys < 2 * box.setback_every + 1:
+            fail('stairs', "outside stairs climb from a terrace to the terrace above it: they need storeys set back "
+                           "with a terrace over a tier, like 'storeys: 3, set back 4 then 3 at the sides, 1 at the front'")
+        for i, side, why in outside_fits(box, stairs):
+            if why:
+                fail('stairs', f"the outside stairs on the {side} of tier {i // box.setback_every + 1} {why}")
     if stairs and stairs.to_roof and not (roof and roof.style == 'flat' and box.lid):
         fail('stairs', "stairs up to the roof come out on a flat roof's deck, through the floor under it: "
                        "give the house 'roof: flat' and 'floor: <block>, <block> under the roof'")
@@ -317,3 +346,68 @@ def _start(way, keep, at):
         return 0
     near = min(range(len(way)), key=lambda k: (abs(way[k][0] - door[0][0]) + abs(way[k][1] - door[0][1]), k))
     return (near + 1) % len(way)                        # beside the door, going round to the right
+
+
+# ------------------------------------------------------------------ outside stairs
+def outside_tiers(box):
+    """The storeys starting a tier that stands on a terrace and has a terrace
+    of its own over it: an outside stair climbs its sides."""
+    e = box.setback_every
+    return [i for i in range(e, box.storeys, e) if i + e < box.storeys]
+
+
+def outside_flight(box, i, side):
+    """Tier i's outside stair on `side` -> (x, landing z, the terrace's
+    walking level, rise): against the tier's side wall on the terrace,
+    a stair per block of rise from the back toward the front, a landing
+    at the front a block in from the tier's front wall."""
+    lo, up = box.storey_box(i - 1), box.storey_box(i)
+    x = up.x0 - 1 if side == 'left' else up.x1 + 1
+    rise = box.storey_base(i + box.setback_every) - box.storey_base(i)
+    return x, up.z0 + 1, box.storey_base(i), rise
+
+
+def outside_fits(box, stairs):
+    """(storey, side, what is wrong or '') for each outside flight."""
+    out = []
+    for i in outside_tiers(box):
+        lo = box.storey_box(i - 1)
+        for side in stairs.outside:
+            x, zl, _, rise = outside_flight(box, i, side)
+            why = ''
+            if not lo.x0 < x < lo.x1:
+                why = "has no terrace to stand on: set that side back 2 or more"
+            elif zl + rise > lo.z1 - 1:
+                why = (f"needs {rise + 1} blocks from the tier's front to the terrace's back wall: set the front "
+                       f"back less, or make the box deeper")
+            out.append((i, side, why))
+    return out
+
+
+def build_outside(w, box, stairs, door_block):
+    """Each outside stair: a stair of the line's block per block of rise,
+    from the terrace's back toward the front, each solid under with the
+    tier's walls' block; a landing at the top as thick as the floor, level
+    with the terrace above; the parapet beside it open; and a door out of
+    the tier under the landing. Fills stairs.cells."""
+    landing = {s: b for b, s in STAIRS_FOR.items()}.get(stairs.block, stairs.block)
+    stairs.way = 'outside, against the ' + ' and '.join(stairs.outside) + (' sides' if len(stairs.outside) > 1 else ' side')
+    for i in outside_tiers(box):
+        up = box.storey_box(i)
+        for side in stairs.outside:
+            x, zl, y0, rise = outside_flight(box, i, side)
+            for k in range(rise):
+                z = zl + rise - k
+                for yy in range(y0, y0 + k):
+                    w.put(x, yy, z, box.walls_of(i))
+                w.put(x, y0 + k, z, stairs.block, facing='-z')
+                stairs.cells.append((x, y0 + k, z))
+            top = y0 + rise - 1                         # the landing's top: the terrace above's floor
+            for yy in range(top - box.thick + 1, top + 1):
+                w.put(x, yy, zl, landing if yy == top else box.walls_of(i))
+            stairs.cells.append((x, top, zl))
+            wx = up.x0 if side == 'left' else up.x1     # the parapet over the tier's wall, open beside it
+            for yy in (top + 1, top + 2):
+                w.remove(wx, yy, zl)
+            if up.z0 > box.storey_box(i - 1).z0:        # a door out under the landing, onto the terrace
+                w.door(wx, y0, zl, door_block, facing='-x' if side == 'left' else '+x')
