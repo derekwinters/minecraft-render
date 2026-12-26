@@ -1194,6 +1194,56 @@ What differs, or the Python keep has that Mason can't say yet:
 | The corner pinnacles with lanterns on each walk, the diorite coping, string courses, quoins, the plinth row on each tier | trim and decor words |
 | Stairs: the Python keep has floors only; Mason's ladder climbs each tier on a pier | `stairs:` with set-backs |
 
+## Toward greymantle: the watch tower
+
+The seventh greymantle module written in Mason, in its basic form, is
+the watch tower, `scenes/greymantle/watch-tower/watch_tower.mason`,
+beside the Python watch tower (`watch_tower.py`, its sizes the constants
+at its top; unchanged). Step 60's yard gave it its walled yard:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 7 from left, 7 from front
+box: 7 wide, 7 deep, 6 tall
+storeys: 3
+corners: stone bricks
+floor: stone bricks, spruce upstairs
+door: front
+windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs
+roof: flat, stone bricks, parapet, crenellated
+yard: 3 wide dirt path to the door, walled, 3 tall, gate
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the plot's frame, y 0 the ground walking level.
+`python -m blockrender scenes/greymantle/watch-tower/watch_tower_mason.py`
+renders it, with `out/watch_tower_mason_compare.png` beside the Python
+watch tower.
+
+What matches: the 7 x 7 shaft at x, z 7..13 in the back right of the
+plot; three storeys walking at y 0, 7 and 14 (`STOREY_H` 7); the theme's
+weathered stone bricks on a cobblestone foot; the dark oak door at x 10;
+the arrow slits, open, 1 wide and 3 tall from a block over each floor,
+one in the middle of each face in the guard room (none over the door)
+and two (columns 2 and 4) a face above, as `SLIT_COLS`; a crenellated
+deck on top, slabs at y 20 under the Python's walking level 21; the yard
+wall on the plot's edge, 3 rows (`YARD_WALL_H`), a cobblestone row under
+weathered stone bricks; spruce gates at x 9..11 (`GATE_X`); a 3-wide dirt
+path from the gate to the door.
+
+What differs, or the Python watch tower has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The lookout platform corbelled out a block all round (9 x 9) on a deepslate brick course | `roof: flat, ..., corbelled out 1` |
+| The roof on four posts over the walk, a pyramid of deepslate tiles with a finial | `roof: ..., spire on posts 5 tall` (with step 61's deck spire) |
+| The battered foot: a cobblestone row and stairs stepping out, 3 cobblestone rows up the shaft | `walls: ..., battered foot 3 tall` |
+| The floors 2 thick (5 clear rows); Mason's 1 row, 6 clear | `floor: ..., 2 thick` |
+| The yard wall's merlons and diorite coping, the gate's posts, lintel and lanterns | `yard: ..., walled, crenellated` |
+| The lean-to shed against the back wall, the well, the trough and the woodpile | two buildings on a site (#195); decor |
+| The ladder in the back-right corner (Mason's in the back-left), the bell and brazier | later |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -3722,4 +3772,21 @@ the Python's three with none; both reach the iron layer's row, y 98).
 Blocks that changed on purpose: `keep.mason` only, above the top deck.
 `tests/test_mason_keep.py` checks the drum, the walk round it, the
 pyramid's first row and the point against `keep_concept.py`.
+
+### Greymantle 18: the watch tower, in its basic form
+
+With step 60's walled yard, the watch tower's outpost has words for
+everything but its lookout; see [Toward greymantle: the watch
+tower](#toward-greymantle-the-watch-tower).
+
+| Choice | Why |
+|---|---|
+| `box: ..., 6 tall` with `storeys: 3` | 7 floor to floor, as the Python's: every storey's walking level and its slits at the Python's rows. |
+| `windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs` | The slits are holes with no glass; spread as Mason spreads windows, they land on the Python's columns (3 below, 2 and 4 above). |
+| `roof: flat, stone bricks, parapet, crenellated` | The lookout's walk and merlons, on the shaft's own walls: the corbelled platform and the roof on posts are still to come. |
+| `yard: 3 wide dirt path to the door, walled, 3 tall, gate` | The wall on the plot's edge (no lane, as the Python's), its foot the theme's cobblestone and the rest weathered stone bricks; the gate's spruce is the theme's patio wood, the Python's `timber_gate`. |
+
+`tests/test_mason_watch_tower.py` checks the shaft, the storeys, the
+door, every slit, the deck, the yard wall, the gate and the path against
+`watch_tower.py`. Blocks that changed on purpose: none in any other file.
 

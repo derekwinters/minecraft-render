@@ -16,17 +16,17 @@ numbers are the open GitHub issues for a gap.
 
 | Module | Its form | Mason? | Missing |
 |---|---|---|---|
-| Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`) | decor: shutters #167, sills #168, a campfire cap, whole-plot cellar #170 |
+| Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`, with its yard) | decor: shutters #167, sills #168, a campfire cap, flowers, whole-plot cellar #170 |
 | Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | the gables' posts at z 9 (Mason's every 3), a log plate, corbels, the cap's campfire |
 | Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | forge stack on the wall (Mason's from the ground), window row and spacing, forge hood, buttresses (textured variant) |
 | Lava house | two-storey hall, hipped roof, heat-vent stack | yes (done: `lava_house.mason`) | a 2-thick roof deck and upper slab, the stack a block in from the wall from the deck up, its campfire cap, 3-wide windows, viewing holes, the cauldrons and smelting hall |
 | Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (done: `kitchen_house.mason`) | loft floor 2 thick, a pair beside single windows, door surrounds and sills, the cap's campfire |
 | Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | nearly | whole-plot cellar #170 |
 | Logging hut | 9 x 9 stone hut, gable, basement, covered log yard at the side | nearly | patio at a side, whole-plot cellar #170 |
-| Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | nearly | two buildings on a site, pentice over a window, yard #171 |
+| Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | nearly | two buildings on a site, pentice over a window |
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | nearly | a taller cross wing, buttresses |
-| Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly | top storey stepping out all round, roof on posts, yard #171 |
-| Stable | 12 x 5 range, open timber front, low gable, loft; paddock | nearly | open wall on posts, yard #171 |
+| Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (basic form: `watch-tower/watch_tower.mason`, with its walled yard) | top storey stepping out all round, roof on posts |
+| Stable | 12 x 5 range, open timber front, low gable, loft; paddock | nearly | open wall on posts |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets at several corners #185 |
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | towers at several corners, portico #155 |
 | Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers at several corners, colonnade, buttresses (the attic is a set-back storey now) |
@@ -36,26 +36,26 @@ numbers are the open GitHub issues for a gap.
 | Enchanting tower | 11 x 11 octagon, bell spire | no | round plan, winding stairs |
 | Windmill | octagon base and tower, cap, sails | no | round plan, sails |
 | Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | no | round plan, winding stairs, two buildings on a site |
-| Apiary | open timber shed over hives, lean-to shed, fenced yard | no | open building on posts, two buildings, yard #171 |
-| Animal pens | fenced pens with airlock gates, raised coop | no | yard #171, open building on posts |
+| Apiary | open timber shed over hives, lean-to shed, fenced yard | no | open building on posts, two buildings |
+| Animal pens | fenced pens with airlock gates, raised coop | no | pens inside the yard, open building on posts |
 | Gatehouse | twin towers flanking a gate passage in the curtain | no | gate passage, a wall run |
 | Curtain wall | 4-thick wall round the ward, corner and seam towers | no | a wall run, buttresses |
 | Mini gate | passage through the curtain | no | gate passage, a wall run |
-| Gate court | paved court with a fountain and stores | no | yard #171 |
-| Food farm | sixteen crop plots in a strip | no | yard #171 (crops) |
+| Gate court | paved court with a fountain and stores | no | a fountain and stores in a paved yard (the yard is a word now) |
+| Food farm | sixteen crop plots in a strip | no | crop plots in a yard |
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | no | ground that isn't flat (a cliff, water), two buildings on a site |
 | Stone arch bridge | 5-wide deck on 20-block arched bays | no | a bridge |
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
-| Path | 5-wide path network with posts | no | yard #171 (paths) |
+| Path | 5-wide path network with posts | no | a path network on its own, off a house |
 
-**5 yes, 9 nearly, 17 no** (31 modules).
+**5 yes, 9 nearly, 17 no** (31 modules). Written in Mason so far: the five `yes` and two `nearly` in their basic form (the ward keep and the watch tower).
 
 ## Missing words, most needed first
 
 | Missing | Modules | Issue |
 |---|---|---|
-| A yard: fences, paths, paving, crops | 8 (butcher, watch tower, stable, apiary, animal pens, gate court, food farm, path) | #171 |
-| Two buildings on one site | 6 (butcher, apothecary, lighthouse, apiary, watch tower's shed, cliff dock) | none |
+| Crops, pens and paths on their own in a yard | 3 (animal pens, food farm, path) | none (the yard itself is a word, #171) |
+| Two buildings on one site | 6 (butcher, apothecary, lighthouse, apiary, watch tower's shed, cliff dock) | #195 |
 | Round or octagonal plan | 4 (apothecary, enchanting tower, windmill, lighthouse) | none |
 | Set-backs that differ side by side | 1 (barracks) | #196 |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
@@ -89,3 +89,12 @@ gatehouse.
 
 Next, the **stonemason** needs only a whole-plot cellar (#170) now that
 walls take a band.
+
+The yard (#171) is a word now (`yard: grass, dirt path to the door,
+gravel lane 2 wide, spruce fence, gate`, or `walled, 3 tall`): the
+tavern and the cottage have their lanes, paths and pickets, and the
+**watch tower** is written in its basic form with its walled yard. The
+ward keep has its spire on a drum (`roof: flat, ..., spire, drum 14
+tall`). Next, two buildings on one site (#195) would unlock the butcher,
+the apiary and the watch tower's shed.
+

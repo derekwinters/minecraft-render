@@ -72,6 +72,16 @@ outputs = [
   { glob = "out/lava_house_mason_rear.png", caption = "From behind: the heat-vent stack, a breast against the back wall carried up through the roof" },
 ]
 
+[[render]]
+id = "watch-tower-mason"
+title = "Watch tower in Mason (the seventh greymantle module in the Mason language)"
+scene = ["watch-tower/watch_tower_mason.py"]
+outputs = [
+  { glob = "out/watch_tower_mason_compare.png", caption = "The Python watch tower (left) and the same form written in Mason, watch_tower.mason (right): the 7 x 7 tower of three storeys, arrow slits, a crenellated deck on top, the walled yard with its gate and the path to the door; no corbelled lookout, roof on posts, battered foot, shed or well yet" },
+  { glob = "out/watch_tower_mason_iso.png", caption = "The Mason watch tower; each label quotes its line of watch_tower.mason" },
+  { glob = "out/watch_tower_mason_front.png", caption = "Front elevation with rulers: the yard wall, the gate and the slits" },
+]
+
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
 id = "gatehouse"

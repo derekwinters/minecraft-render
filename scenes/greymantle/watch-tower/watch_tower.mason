@@ -1,0 +1,19 @@
+# The watch tower in Mason: the form of the Python watch tower
+# (watch_tower.py; its sizes are the constants at its top) without its
+# corbelled lookout, the roof on posts, the battered foot or the yard's
+# shed, well and merlons. A 7 x 7 stone tower of three storeys in the
+# greymantle theme's weathered stone bricks on a cobblestone foot, arrow
+# slits, a crenellated deck on top, in a walled yard with a gate and a
+# path to the door. Sources: each number is the Python's (the names are
+# its constants); its plot frame, y 0 the ground walking level.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one plot
+at: 7 from left, 7 from front        # TOWER_X0, TOWER_Z0: the shaft x, z 7..13
+box: 7 wide, 7 deep, 6 tall          # TOWER_W 7; STOREY_H 7 floor to floor: 6 rows of wall, then the floor (Python: 5 clear under a 2-thick slab)
+storeys: 3                           # STOREYS: guard room, bunk room, armoury
+corners: stone bricks                # no posts: the Python's corners are stone with diorite quoins
+floor: stone bricks, spruce upstairs # storey_floor: spruce planks on the stone slabs
+door: front                          # DOOR_COL 3: x 10, the theme's dark oak
+windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs   # SLIT_H 3, SLIT_UP 1; SLIT_COLS: one a face in the guard room (none over the door), two (x 9 and 11) above
+roof: flat, stone bricks, parapet, crenellated   # the lookout deck at DECK_Y 21 with its merlons, here on the shaft's own walls
+yard: 3 wide dirt path to the door, walled, 3 tall, gate   # YARD_WALL_H 3 on the plot edge (a cobblestone row, stone above); GATE_X 9..11; the dirt path to the door

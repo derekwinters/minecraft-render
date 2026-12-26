@@ -1,0 +1,60 @@
+"""The watch tower written in Mason (scenes/greymantle/watch-tower/watch_tower.mason):
+it keeps the form of the Python watch tower (watch_tower.py), which is not changed.
+
+    python -m pytest -q tests/test_mason_watch_tower.py
+"""
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+KIT = os.path.join(ROOT, 'scenes', 'greymantle', 'watch-tower')
+sys.path.insert(0, ROOT)
+sys.path.insert(0, KIT)
+
+import watch_tower as K                                  # noqa: E402
+from blockrender.mason import compile_file              # noqa: E402
+
+
+class MasonWatchTower(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.b = compile_file(os.path.join(KIT, 'watch_tower.mason'))
+
+    def test_the_shaft(self):
+        x = self.b.box
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1), (K.TX0, K.TX1, K.TZ0, K.TZ1))
+        self.assertEqual(x.storeys, K.STOREYS)
+        self.assertEqual(tuple(x.storey_base(i) for i in range(K.STOREYS)), K.FLOORS)   # walking at 0, 7, 14
+        self.assertEqual(self.b.theme, 'greymantle')
+        self.assertTrue(x.weathered)
+
+    def test_the_door_and_slits(self):
+        b, x = self.b, self.b.box
+        self.assertEqual(b.door.at['front'][0], K.MID)
+        self.assertEqual(b.windows.block, 'open')
+        for i, cols in K.SLIT_COLS.items():
+            y = K.FLOORS[i] + K.SLIT_UP
+            front = sorted(c[0] - x.x0 for c in b.windows.cells if c[2] == x.z0 and c[1] == y)
+            side = sorted(c[2] - x.z0 for c in b.windows.cells if c[0] == x.x0 and c[1] == y)
+            self.assertEqual(side, list(cols))
+            self.assertEqual(front, [] if i == 0 else list(cols))      # none over the door
+            self.assertIsNone(b.world.get(x.x0, y + K.SLIT_H - 1, x.z0 + cols[0]))   # 3 tall, open
+
+    def test_the_deck(self):
+        r = self.b.roof
+        self.assertTrue(r.parapet and r.crenellated)
+        self.assertEqual(r.ridge_y, K.DECK_Y - 1)                    # the slabs under the Python's walking level
+
+    def test_the_walled_yard_gate_and_path(self):
+        b, y = self.b, self.b.yard
+        self.assertEqual((y.lane, y.fence, y.tall), (0, 'wall', K.YARD_WALL_H))
+        self.assertEqual([x for x, _ in y.gap], list(range(K.GATE_X[0], K.GATE_X[1] + 1)))
+        self.assertEqual({b.world.get(x, 0, z).name for x, z in y.gap}, {'spruce_fence_gate'})   # the timber gate
+        self.assertEqual(b.world.get(0, 0, 5).name.removeprefix('mossy_'), 'cobblestone')        # the wall's cobble row
+        self.assertEqual(sorted({z for _, z in y.paths}), list(range(0, K.TZ0)))
+
+
+if __name__ == '__main__':
+    unittest.main()
