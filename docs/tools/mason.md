@@ -8898,3 +8898,51 @@ them, as the greymantle large bank's.
 | the door's gap left out, on every storey | The Python bank's first floor keeps it wall too. |
 | the lower block when a gap can't centre it | As a door pair's. |
 | needs a roofed front patio | Its posts are what the line counts from. |
+
+### Step 123: windows at rows
+
+`step123_windows_at_rows.mason` is the step 89b tower with `windows: glass
+panes, 2 tall, front at rows 6 and 11, left at rows 2 and 7, back at rows
+2 and 12, right at rows 1 and 10`: each face's windows at the rows the
+line says, counted up from the walking level (row 0) to each window's
+lowest block, not one a storey; they climb round the tower with its
+stair, as the greymantle lighthouse's slits.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `left at rows 2 and 7` | yes | The wall, then where up it: the same `at` as the blocks. |
+| `front at 3 and 8 at rows 1 and 9` | yes | Both: those blocks, at those rows. |
+| `between the columns at rows 1 and 9` | yes | The same, from the columns. |
+| `at y 3 and 8` | no | The site's y moves with a raised box or a cliff; rows are the building's. |
+
+| Choice | Why |
+|---|---|
+| row 0 the ground storey's walking level | `2 up` counts from it too; a tower's `31 tall` from its foot. |
+| as tall as the windows of the storey it is in, which it must fit | A window across a floor is a mistake: the message names the storey's rows. |
+| the wall's number or one in its middle when no blocks are said | A row needs a window; one is the plain case. |
+| clear only of a door on that storey | A window over the door, upstairs, is where many towers have one. |
+
+### Refinement after step 123: slits in the towers
+
+`step123b_slits_in_the_towers.mason` is the step 115 house with `windows:
+1 per wall, iron bars, 2 tall, slits in the towers at rows 6, 11 and 16`:
+a slit of iron bars a block wide in the middle of each solid tower's two
+outer faces at each row, cut into the masonry, as the greymantle large
+bank's.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `slits in the towers at rows 6, 11 and 16` | yes | The windows line says the windows; the towers are where. |
+| `in the towers at rows ...` | yes | Windows as wide as those upstairs. |
+| `tower windows: slits at rows ...` | no | A word for one part of another word: `tower` is a word, so `tower windows:` would read as a building called "tower"; one place for windows (step 13's choice). |
+| `tower: ..., slits` | no | The windows line already says the block and how tall (step 75's choice). |
+
+| Choice | Why |
+|---|---|
+| the two outer faces, the sides the tower's corner names | Its other faces are against the box or hidden by it. |
+| in place of the towers' windows storey by storey | One way for a tower's windows on a line. |
+| as tall as the windows upstairs | A slit is in a tower, above the ground storey. |
+| not on a corbelled turret | Its rows start high on the wall; not needed yet. |
+
+The Build is unchanged. Every earlier file still compiles to exactly the
+same blocks.

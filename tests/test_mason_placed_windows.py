@@ -116,5 +116,31 @@ class Step122BetweenTheColumns(unittest.TestCase):
         self.assertFalse(towers)                                     # the towers get none from the front's blocks
 
 
+class Step123AtRows(unittest.TestCase):
+    def test_each_face_at_its_rows(self):
+        b = step('step123_windows_at_rows.mason')
+        x = b.box
+        self.assertEqual(sorted(c[1] - x.base for c in b.windows.cells if c[2] == x.z0), [6, 11])
+        self.assertEqual(sorted(c[1] - x.base for c in b.windows.cells if c[0] == x.x0), [2, 7])
+        self.assertEqual(sorted(c[1] - x.base for c in b.windows.cells if c[0] == x.x1), [1, 10])
+
+    def test_refused(self):
+        with self.assertRaisesRegex(MasonError, 'runs into the floor'):
+            compile_text(HOUSE + 'windows: 2 tall, left at rows 3\n')
+
+    def test_slits_in_the_towers(self):
+        b = step('step123b_slits_in_the_towers.mason')
+        self.assertEqual(b.windows.rows, {'towers': [6, 11, 16]})
+        for tb, place in zip(b.tower.boxes, b.tower.places):
+            front = 'front' in place
+            mid = tb.x0 + tb.width // 2
+            z = tb.z0 if front else tb.z1
+            got = sorted(y for (xx, y, zz), v in b.world.items() if (xx, zz) == (mid, z) and v.name == 'iron_bars')
+            self.assertEqual(got, [b.box.base + r + k for r in (6, 11, 16) for k in (0, 1)], place)
+        with self.assertRaisesRegex(MasonError, 'out of the tower'):
+            compile_text(open(os.path.join(STEPS, 'step123b_slits_in_the_towers.mason')).read()
+                         .replace('rows 6, 11 and 16', 'rows 6 and 30'))
+
+
 if __name__ == '__main__':
     unittest.main()
