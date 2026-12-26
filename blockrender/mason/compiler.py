@@ -156,7 +156,7 @@ def _house(src, facts, looks, name, site, title='', house=None):
     set_floor_level(box, wing, plinth, sunk, line, fail)
     if on_roof:                                         # its floor the deck's slabs
         box.base = house.roof.ridge_y + 1
-    lay_out_cellar(box, got.get('cellar', 0), sunk, line, fail)
+    lay_out_cellar(box, got.get('cellar'), sunk, line, fail)
 
     # ---- Lay out: room on the site for the patio, every step and the chimney.
     patio, door, ch = got.get('patio'), got.get('door'), got.get('chimney')
@@ -214,7 +214,7 @@ def _house(src, facts, looks, name, site, title='', house=None):
         open_into_wing(w, box, wing)
     if box.corners_out:                                 # under the roof's eaves, which run over them
         build_pilasters(w, box, tower.place if tower and tower.outside else '')
-    cellar_ladder = build_cellar(w, box) if box.cellar else []
+    cellar_ladder = build_cellar(w, box, site) if box.cellar else []
     stairs = got.get('stairs')
     check_stairs(box, stairs, fail)
     inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door

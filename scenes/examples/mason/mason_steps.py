@@ -208,7 +208,7 @@ def _labels(b, view):
         rx, ry, rz = next(c for c in p.rails if c[0] == x.x0 + 2)
         out.append(L(f'Railing: {nice(p.fence)}, open at the front step', (rx + 0.5, ry + 0.5, rz), side='left'))
     if x.cellar and not top:                          # behind the dirt at the site's front edge
-        out.append(L(line(b, 'cellar', 'under the house'), (mid, x.cellar_floor + 1.5, 0), side='right'))
+        out.append(L(line(b, 'cellar', 'its walls on the site\'s edge' if x.cellar_whole else 'under the house'), (mid, x.cellar_floor + 1.5, 0), side='right'))
     if b.sunk and not top:                            # aim above the grass, where the leader shows
         out.append(L(line(b, 'sunk', 'the walls start below the grass'),
                      (x.x1 + 0.5 if view == 'front' else x.x1 - 0.5, 0.4, x.z0), side='right'))

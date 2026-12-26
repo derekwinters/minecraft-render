@@ -4036,6 +4036,38 @@ class RefinementAfterStep72(unittest.TestCase):
         self.assertIn("'roof: flat, stone bricks, parapet, corbelled 1 out'", str(cm.exception))
 
 
+class Step73CellarUnderTheSite(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step73_cellar_under_the_site.mason'))
+
+    def test_dug_under_the_whole_site(self):
+        b, x, w = self.b, self.b.box, self.b.world
+        self.assertEqual((x.cellar, x.cellar_whole, x.cellar_floor), (3, True, -5))
+        for y in (-4, -3, -2):
+            self.assertEqual(w.get(0, y, 7).name, 'stone_bricks')         # its walls on the site's edge
+            self.assertEqual(w.get(15, y, 15).name, 'stone_bricks')
+            self.assertIsNone(w.get(1, y, 1))                             # clear under the yard
+            self.assertIsNone(w.get(x.x0, y, x.z0))                       # and under the house's walls
+        self.assertEqual(w.get(1, -5, 1).name, 'stone_bricks')            # its floor
+        self.assertEqual(w.get(1, -1, 1).name, 'gravel')                  # the lane over it, its ceiling
+        self.assertEqual(w.get(x.x0 - 2, -1, 7).name, 'grass_block')
+        self.assertEqual(b.cellar_ladder, [(x.x1 - 1, y, x.z1 - 1) for y in range(-4, 0)])
+        self.assertFalse([p for p, blk in w.items() if blk.name == 'dirt'])
+
+    def test_said_other_ways(self):
+        for said in ('3 tall, under the whole site', '3, under the whole plot', 'under the site, 3 tall',
+                     '3 tall and under the plot'):
+            self.assertTrue(compile_text(BOX + f'cellar: {said}\n').box.cellar_whole, said)
+        self.assertFalse(compile_text(BOX + 'cellar: 3 tall\n').box.cellar_whole)
+
+    def test_errors(self):
+        for said, msg in (('3 tall, under the whole yard', "like 'cellar: 4 tall, under the whole site'"), ('3 tall, 2 wide', 'how many blocks tall'), ('under the whole site', 'how many blocks tall'),
+                          ('3 tall, the whole plot below', 'under the whole site')):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + f'cellar: {said}\n')
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
