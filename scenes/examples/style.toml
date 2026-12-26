@@ -2116,3 +2116,15 @@ outputs = [
   { glob = "out/mason_step121_windows_up_over_a_base_course_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step121_windows_up_over_a_base_course_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step122-windows-between-the-columns"
+title = "Mason step 122: windows between the columns"
+scene = [{ path = "mason/mason_steps.py", args = ["step122_windows_between_the_columns"] }]
+outputs = [
+  { glob = "out/mason_step122_windows_between_the_columns_iso.png", caption = "Isometric view: iron-bar pairs in the colonnade's gaps" },
+  { glob = "out/mason_step122_windows_between_the_columns_front.png", caption = "Front elevation with rulers: the pairs at x 9, 12, 18 and 21, none in the door's gap" },
+  { glob = "out/mason_step122_windows_between_the_columns_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step122_windows_between_the_columns_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step122_windows_between_the_columns_side.png", caption = "From the side: the colonnade in front of the windows" },
+]

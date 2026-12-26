@@ -8878,3 +8878,23 @@ course, on both storeys.
 |---|---|
 | counted from the storey's walking level, 1 the old start | So `1 up` is what every file already builds. |
 | up and tall at most the storey's height | The window stays under the floor over it. |
+
+### Step 122: windows between the columns
+
+`step122_windows_between_the_columns.mason` is the step 108b house, a long
+block, with `windows: iron bars, 2 tall, 2 wide, between the columns`: a
+pair of iron bars in the middle of each gap of its colonnade but the
+door's (x 9, 12, 18 and 21), on each storey whose front wall is behind
+them, as the greymantle large bank's.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `between the columns` | yes | What the window is placed by; the patio line names its columns. |
+| `between the posts` | no | The posts of a patio stand in the same places; one wording. |
+| `front between the columns` | yes, the same | The columns stand in front of the front wall only. |
+
+| Choice | Why |
+|---|---|
+| the door's gap left out, on every storey | The Python bank's first floor keeps it wall too. |
+| the lower block when a gap can't centre it | As a door pair's. |
+| needs a roofed front patio | Its posts are what the line counts from. |

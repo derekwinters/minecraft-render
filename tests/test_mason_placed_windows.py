@@ -103,5 +103,18 @@ class Step121Up(unittest.TestCase):
             compile_text(HOUSE + 'windows: 1 per wall, 3 tall, 2 up\n')
 
 
+class Step122BetweenTheColumns(unittest.TestCase):
+    def test_a_pair_in_each_gap_but_the_doors(self):
+        b = step('step122_windows_between_the_columns.mason')
+        cols = sorted(x for x, _ in b.patio.posts)
+        door = {x for x, _, _ in b.door.cells}
+        front = sorted({c[0] for c in b.windows.cells if c[2] == b.box.z0 and c[1] == b.box.base + 1})
+        gaps = [range(a + 1, c) for a, c in zip(cols, cols[1:]) if not door & set(range(a + 1, c))]
+        self.assertEqual(front, sorted(x for g in gaps for x in g))
+        self.assertEqual([b.world.get(x, b.box.base + 1, b.box.z0).name for x in front], ['iron_bars'] * len(front))
+        towers = [k for k in glazed(b) if k[2] < b.box.z0]
+        self.assertFalse(towers)                                     # the towers get none from the front's blocks
+
+
 if __name__ == '__main__':
     unittest.main()
