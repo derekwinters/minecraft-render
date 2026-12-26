@@ -63,6 +63,7 @@ class Box:
     corbels: str = ''     # a course of corbels of this block under it, a block out; '' means none
     thick: int = 1        # rows in each floor between storeys (and under the roof)
     lid: str = ''         # a floor over the top storey, the roof on it, of this block; '' means none
+    rows: int = 0         # the walls' rows from the base, the top storey cut off there (a tower's `23 tall`); 0: by storeys
 
     def height_of(self, i):
         """Storey i's wall height."""
@@ -89,8 +90,9 @@ class Box:
         """The block of storey i's corner posts."""
         return self.upper_corners if i and self.upper_corners else self.corners
 
-    top = property(lambda self: self.storey_base(self.storeys) - 1 - (0 if self.lid else self.thick))   # the
-                          # highest wall layer: the top storey's, or with a floor under the roof, that floor's
+    top = property(lambda self: self.base + self.rows - 1 if self.rows else
+                   self.storey_base(self.storeys) - 1 - (0 if self.lid else self.thick))   # the highest wall
+                          # layer: the top storey's, or with a floor under the roof, that floor's, or the rows said
     cellar_floor = property(lambda self: self.base - 2 - self.cellar)   # y of the cellar's floor
     x1 = property(lambda self: self.x0 + self.width - 1)               # the back-right corner
     z1 = property(lambda self: self.z0 + self.depth - 1)

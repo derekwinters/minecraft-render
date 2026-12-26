@@ -4687,6 +4687,34 @@ class Step84DeckOnTheFloorUnderTheRoof(unittest.TestCase):
         self.assertEqual(b.others['lookout'].box.base, b.box.top + 1)
 
 
+class Step85TowerInRows(unittest.TestCase):
+    def test_the_towers_walls_in_rows_from_their_foot(self):
+        b = compile_file(os.path.join(STEPS, 'step85_tower_in_rows.mason'))
+        t, w = b.tower, b.world
+        self.assertEqual((t.tall, t.storeys), (13, 3))                           # the third storey cut off
+        for k in t.boxes:
+            self.assertEqual((k.base, k.top), (0, 12))
+        x0, z0 = t.boxes[0].x0, t.boxes[0].z0
+        self.assertEqual(w.get(x0, 12, z0 + 1).name, 'stone_bricks')
+        self.assertEqual(w.get(x0, 13, z0).name, 'stone_bricks')                # a corner merlon
+        self.assertIsNone(w.get(x0, 13, z0 + 1))
+        self.assertIsNone(w.get(x0, 14, z0))
+        self.assertEqual(t.roof_y, 13)
+
+    def test_in_a_corner_or_outside_too(self):
+        for where in ('front left', 'front left, outside'):
+            b = compile_text('site: 1x1 chunks\nbox: 9 wide, 7 deep, 4 tall\nat: 3 from left, 4 from front\n'
+                             f'roof: gable, oak\ntower: {where}, 3 wide, 9 tall\n')
+            self.assertEqual((b.tower.box.top, b.tower.storeys), (8, 2), where)
+
+    def test_storeys_or_rows_once_and_above_the_box(self):
+        for text, msg in (('tower: front left, 3 wide, 3 storeys, 13 tall\n', 'once'),
+                          ('tower: front left, 3 wide, 4 tall\n', 'more than 4 tall')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text('box: 9 wide, 7 deep, 4 tall\nroof: flat, oak\n' + text)
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

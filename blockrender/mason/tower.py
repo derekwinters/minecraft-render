@@ -60,7 +60,8 @@ class Tower:
     places: tuple = ()    # every corner it stands in ('front left', 'back right'); () means `place` alone
     boxes: list = None    # each tower as a box, set when built
     corbelled: bool = False   # a turret hung off the corner on corbels, a block out of both walls
-    tall: int = 0         # a corbelled turret's walls, in rows: half under the eaves, half over
+    tall: int = 0         # a corbelled turret's walls, in rows: half under the eaves, half over; any
+                          # other tower's walls in rows from its foot (its storeys then worked out)
     corbel_block: str = ''   # its corbels' block; '' : the walls'
     out: bool = False     # standing a block out of both walls, from the ground: the corner in its middle
     crenellated: bool = False   # a flat top with merlons on its rim, not a hip roof or a spire
@@ -101,7 +102,7 @@ def read_tower(src, n, value):
     corbelled, value = _flag(src, n, ', '.join(parts), CORBELLED)
     _no_stray_not(src, n, value, ['spire', 'outside', 'corbelled', 'standing out', 'crenellated'])
     tall = 0
-    for p in _phrases(value) if corbelled else ():
+    for p in _phrases(value):                          # a turret's rows, or a tower's from its foot
         t = re.fullmatch(r'(\d+)(?: blocks?| rows?)? (?:tall|high)', p)
         if t:
             tall, value = int(t[1]), ', '.join(q for q in _phrases(value) if q != p)
@@ -141,16 +142,38 @@ def read_tower(src, n, value):
         _err(src, n, "a tower has a crenellated top or a spire: keep one")
     if corbel_block and not corbelled:
         _err(src, n, "the corbels carry a corbelled turret: write it like 'tower: front left, 3 wide, 6 tall, corbelled'")
-    if not storeys and not corbelled:
-        _err(src, n, f"how many storeys, counted from the ground? Write it like '{example}'")
+    if tall and storeys:
+        _err(src, n, f"say how high the tower is once: in storeys ('{storeys} storeys') or in rows from its foot "
+                     f"('{tall} tall')")
+    if not storeys and not corbelled and not tall:
+        _err(src, n, f"how many storeys, counted from the ground? Write it like '{example}', or its rows from "
+                     f"its foot, like 'tower: every corner, 3 wide, 23 tall, standing out'")
     where = sorted(where, key=CORNERS.index)
     return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
                  outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
                  tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated))
 
 
+def rows_of(tower):
+    """A tower's rows from its foot, when said so (not a turret's); 0: by storeys."""
+    return 0 if tower.corbelled else tower.tall
+
+
+def tower_storeys(box, tower):
+    """A tower said in rows (`23 tall`): its storeys, the box's, as many as
+    reach its top row (the last cut off there)."""
+    if tower.tall and not tower.corbelled and not tower.storeys:
+        top, s = box.base + tower.tall - 1, 1
+        while dataclasses.replace(box, storeys=s, rows=0).top < top:
+            s += 1
+        tower.storeys = s
+
+
 def check_tower(box, tower, fail):
     """What every tower needs: more storeys than the box, and no jetty or half storey."""
+    if tower.tall and not tower.corbelled and box.base + tower.tall - 1 <= box.top:
+        fail('tower', f'a tower rises above the box: make it more than {box.top - box.base + 1} tall, its rows '
+                      f'counted from its foot')
     if tower.storeys <= box.storeys:
         fail('tower', f'a tower rises above the box: give it more storeys than the box ({box.storeys})')
     if box.jetty or box.upper:
@@ -170,13 +193,15 @@ def lay_out_outside_tower(site, box, tower, wing, ch, door, fail):
     the wing, a chimney and a side door; and the doorway between, in the
     middle of the wall they share."""
     t, side = tower.wide, 'right' if tower.right else 'left'
+    tower_storeys(box, tower)
     check_tower(box, tower, fail)
     if not 3 <= t <= box.depth:
         fail('tower', f'a tower outside is at least 3 wide and no deeper than the box: here 3 to {box.depth}')
     if wing and wing.side == side:
         fail('tower', f'the wing is on the {side}: put the tower outside on the {wing.joined}')
     tb = tower.box = dataclasses.replace(box, x0=box.x1 + 1 if tower.right else box.x0 - t, width=t, depth=t,
-                                         z0=box.z1 - t + 1 if tower.back else box.z0, storeys=tower.storeys)
+                                         z0=box.z1 - t + 1 if tower.back else box.z0, storeys=tower.storeys,
+                                         rows=rows_of(tower))
     if tb.x0 < 0 or tb.x1 >= site.width:
         fail('tower', 'there is no room on the site for the tower beside the box: move the box with at:')
     if ch and not ch.inside and any(tb.x0 <= x <= tb.x1 and tb.z0 <= z <= tb.z1 for x, z in ch.cells):
@@ -196,6 +221,7 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
     the box's eaves; windows in its walls where the box's roof is not in
     front of them; and a hip roof of the box's roof block on top. A tower
     in several corners is one built in each."""
+    tower_storeys(box, tower)
     if tower.places:
         for a, b in itertools.combinations(tower.places, 2):
             (af, al), (bf, bl) = a.split(), b.split()
@@ -218,7 +244,8 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
             _err(src, n, f'a tower standing out is at least 3 wide and leaves a block of the wall beside it: here 3 '
                          f'to {min(box.width, box.depth) - 3}')
         tb = tower.box = dataclasses.replace(box, x0=box.x1 - t + 2 if right else box.x0 - 1, width=t, depth=t,
-                                             z0=box.z1 - t + 2 if back else box.z0 - 1, storeys=tower.storeys)
+                                             z0=box.z1 - t + 2 if back else box.z0 - 1, storeys=tower.storeys,
+                                             rows=rows_of(tower))
         build_shell(w, tb, plinth)
     elif tower.outside:                                 # from the ground, beside the box
         tb = tower.box
@@ -234,7 +261,8 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
         if ch and ch.place == tower.place:
             _err(src, n, f'the chimney is in the {tower.place} corner: put the tower in another corner')
         tb = tower.box = dataclasses.replace(box, x0=box.x1 - t + 1 if right else box.x0, width=t, depth=t,
-                                             z0=box.z1 - t + 1 if back else box.z0, storeys=tower.storeys)
+                                             z0=box.z1 - t + 1 if back else box.z0, storeys=tower.storeys,
+                                             rows=rows_of(tower))
         near = lambda x, z: tb.x0 - 1 <= x <= tb.x1 + 1 and tb.z0 - 1 <= z <= tb.z1 + 1   # noqa: E731
         if ch and ch.inside and ch.wall and any(near(x, z) for x, z in ch.cells + ch.against):
             _err(src, n, f'the chimney breast stands where the tower rises: put the tower in a corner away '
@@ -254,6 +282,8 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
         _err(src, n, f"the tower's top (y = {tb.top}) is under the roof's ridge (y = {roof.ridge_y}): "
                      f"give it more storeys")
     for s in range(0 if tower.outside else box.storeys, tower.storeys) if windows else ():
+        if tb.storey_base(s) + windows.of(s, 'tall') > tb.top:   # cut off under its top row: no room
+            continue
         for name, cells, axis in _walls(tb, [], None):
             dx, dz = OUT[name]
             _spread(w, windows, s, name, cells, axis, tb.storey_base(s) + 1, lambda pane, rows:

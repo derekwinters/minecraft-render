@@ -32,14 +32,18 @@ def _storey(w, box, i):
     lid = box.thick if box.lid and i == box.storeys - 1 else 0
     y0 = box.storey_base(i) - (box.thick if i else 0)
     y1 = box.storey_base(i) + box.height_of(i) - 1 + lid
+    cap = box.top if box.rows else y1               # walls said in rows: cut off at their top row
+    if y0 > cap:
+        return
+    lid_y, y1 = y1 - lid + 1, min(y1, cap)          # the floor over it from its natural top
     w.hollow(x0, y0, z0, x1, y1, z1, box.walls_of(i))
     room = x1 - x0 > 1 and z1 - z0 > 1              # a box 2 deep (or wide) has no room inside
     if room:
         w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
     floors = [(y0, box.upper_floor)] if i else []   # the floor under it, by its top row, and over it
-    floors += [(y1 - lid + 1, box.lid)] if lid else []
+    floors += [(lid_y, box.lid)] if lid else []
     for y, top in floors if room else ():
-        for k in range(box.thick):
+        for k in range(min(box.thick, cap - y + 1)):
             w.fill(x0 + 1, y + k, z0 + 1, x1 - 1, y + k, z1 - 1, top if k == box.thick - 1 else box.walls)
     posts = box.corners_of(i)
     for x, z in ((x0, z0), (x1, z1)) if i and box.upstairs else ():   # the beam round its foot

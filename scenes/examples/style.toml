@@ -1374,6 +1374,17 @@ outputs = [
   { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step85-tower-in-rows"
+title = "Mason step 85: tower in rows"
+scene = [{ path = "mason/mason_steps.py", args = ["step85_tower_in_rows"] }]
+outputs = [
+  { glob = "out/mason_step85_tower_in_rows_iso.png", caption = "Isometric view: each corner tower 13 rows from its foot, its merlons on that" },
+  { glob = "out/mason_step85_tower_in_rows_front.png", caption = "Front elevation with rulers: the towers' walls to y 12, merlons at y 13" },
+  { glob = "out/mason_step85_tower_in_rows_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step85_tower_in_rows_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
