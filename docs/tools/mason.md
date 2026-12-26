@@ -98,6 +98,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `plots` | `plots: 2 wide, 8 deep, 3 from left, 4 from front, wheat, carrots, potatoes` | Optional, in the yard, said once for the site. A strip of crop plots, one for each crop named, left to right from that corner (counted from the site's edges, as `at:` is), each `2 wide` and `8 deep`, in pairs either side of a channel of water a block wide (a lone last plot has its channel on its left); `a path every 4 plots` puts a path a block wide of the yard's path block after every 4 (an even number). Each crop grows on the ground it needs (sand under sugar cane and cactus, soul sand under nether wart, podzol under mushrooms, farmland under the rest, dirt under any other block), as tall as it grows (sugar cane 3, bamboo 8, a pitcher plant 2), cactus, pumpkins and melons on every other block. `pumpkins`, `melons`, `beetroot`, `mushrooms`, `berries` are the game's own names said plainly. A site may have plots, pens and paths with no building at all (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). `plot:` is `plots:`. |
 | `pens` | `pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the left` | Optional, in the yard. Fenced pens one behind the other, each `9 wide` inside, as deep as each number in turn, sharing the fence between two, the fence's front-left corner at that place; each pen's gate in its left fence at its front row (`gates on the right`, or `gates at the front`: in the middle of its front fence). The fence is the yard's, or `spruce fence` names it, the gates of its wood. `pen:` is `pens:`. |
 | `paths` | `paths: 5 wide, across 8 from front, back 20 from left` | Optional, in the yard. Straight paths: `across 8 from front` runs left to right inside the yard's edge, its front row 8 from the site's front; `back 20 from left` front to back, its left column 20 from the site's left; each as wide as the line says, of the yard's path block or the one named (`polished andesite`). `stone brick edges` makes each path's two outer rows of that block (not where two cross); `lantern posts every 10` stands a post with a lantern on top on each edge every 10 blocks along, counted from the site's edge, none at or beside a crossing, 2 rows of oak fence or of the block named (`stone brick wall lantern posts every 10`). A path may instead be laid leg by leg from a start: `starting at 4 from left and 10 from front` (its middle there), then each leg `then 12 to the right` (`to the front`, `to the back`, `to the left`), `then 6 to the back right` a 45 degree leg of 6 steps (`front left`, `front right`, `back left`), and `rising 3` (or `falling 3`) after a leg climbs it that much along it, a slab of the path's block as a half step where the next block is a block higher; climbing a block a block, the leg is a flight of stairs. A path starting or ending on another makes a crossing or a tee, its lantern posts on the inner corners of its edge rows; a path that starts at a place an even number wide has its extra row on the walker's right. On ground that isn't flat a path starts at the ground's level there; where it runs below the ground, the ground is cut away over it, open to the sky, a strip a block wide left between it and a drop (a cliff's face) cut down to a parapet a block high of the path's wall, or `then 2 to the right, in a tunnel`: 3 rows clear under the ground, its mouth open (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). |
+| `dock` | `dock: 3 wide, 46 long, 6 from left, spruce, railed, lantern posts every 12, 4 slips 3 wide, 9 long` | Optional, once, with `ground: ..., water 3 deep in front`. A walkway of the wood's planks (the theme's patio block if none is named) on the water along the cliff's foot, against its face, `3 wide`, `46 long` from `6 from left`, a block over the water's top row, on piles of the wood's logs standing on the bed every 3 along its outer row. `4 slips 3 wide, 9 long` puts 4 slips of water at its right end between finger piers 2 wide (`fingers 1 wide`), one more finger than slips, the last at the walkway's end, 9 long out from it, piles down each finger's sides every 3 and at its tip; each tip has a mooring post 2 high at both corners, a lantern on one of them, left and right in turn, and a post a block high on both sides halfway along. `railed` runs a fence of the wood along the walkway's water edge from its second block to 2 short of the first finger; `lantern posts every 12` stands a lantern post on it at the walkway's start, every 12 and at the rail's end (none within 2 of it). |
 | `fountain` | `fountain: 4 wide, 4 deep, 10 from left, 6 from front` | Optional, in the yard. A basin standing there, its front-left corner that far from the site's left and front: a rim a block high round its edge, of the theme's walls' block or the one named (`stone bricks`), a coping of slabs on the rim (the rim's, or `polished diorite coping`), water inside on a floor of the rim's block. At least 3 x 3; not on a path or anything else standing there. A site may have more than one, a line each. `basin:` is `fountain:`. |
 | `stores` | `stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay` | Optional, in the yard. Yard stores on a patch that big, from that corner: the blocks named in turn like a chequerboard (`hay` and `hay bales` are hay blocks, `crates` barrels), each a block high or `stacked 2 high`. A site may say `stores:` more than once, a patch each; not on a path or anything else standing there. |
 | `lantern posts` | `lantern posts: at 3 and 12 from left, at 5 and 12 from front` | Optional, in the yard. A lantern post at every pair of the places said, each 2 rows of oak fence (or the block named) with a lantern on top, as the paths' posts. `lanterns:` and `lamp posts:` are the same. |
@@ -2575,6 +2576,7 @@ its error messages) and how it is built (where its blocks go).
 | `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
 | `theme.py` | `theme:`: finding a theme's file, reading it over plain's, the words a theme can set (`LOOKS`) and the marks it may carry (`MARKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). |
 | `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
+| `dock.py` | `dock:`: the walkway, its fingers and slips, the piles, the posts and the rail, on the water at the cliff's foot. |
 | `ground.py` | `ground:`: a cliff and water; `level(site, x, z)`, the walking level anywhere on the site; `reshape`, setting a site built flat on its ground; `on_ground`, laying a yard part on the ground where it stands. |
 | `plan.py` | `plan:`: the shape of a round or octagonal plan, its wall ring, inside and flat faces, which every word building round the walls asks for (`rim`, `inside`, `faces`), and what a plan can't have yet. |
 | `box.py` | `box:` and `storeys:`: the box, its floor and its storeys, and the terraces where storeys are set back. |
@@ -7535,3 +7537,37 @@ The parsed model: `Route.tunnels`, the index of each leg in a tunnel;
 `_cut.png` (the cut close up) and `_section.png` (cut along the path)
 when a path is cut in. A path on a flat site never runs below the
 ground: every earlier file still compiles to exactly the same blocks.
+
+### Step 104: a dock
+
+Laid a dock at the cliff's foot (#245): `step104_dock.mason` is the step
+103 cliff and its path, and `dock: 3 wide, 28 long, 2 from left, spruce,
+railed, lantern posts every 4, 3 slips 3 wide, 8 long`: a walkway of
+spruce planks at y 0, a block over the water, along the face at z 9 to
+11 from x 2 to 29, the tunnel at the path's foot opening onto it; at its
+right end 3 slips 3 wide between 4 finger piers 2 wide at x 13, 18, 23
+and 28, 8 long out to z 1; spruce log piles on the gravel bed every 3
+along the outer row and down each finger; at each tip a mooring post 2
+high on both corners, a lantern on one; a spruce fence along the outer row
+from x 3 to 11, lantern posts at x 2, 6 and 11.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `dock:` as a word | yes | One thing on the water, as a fountain is one thing in a yard. |
+| `3 wide, 28 long, 2 from left` | yes | The walkway's size and where it starts; along the cliff's foot is where a dock is. |
+| `3 slips 3 wide, 8 long` | yes | What follows the slips is theirs; the fingers between them follow. |
+| `railed`, `lantern posts every 4` | yes | As a patio is railed and a path's posts are said. |
+| `fingers 2 wide` | same | Said only when not 2. |
+| boats in the slips, cargo | not yet | Decor, not the dock's form. |
+
+| Choice | Why |
+|---|---|
+| the slips at the walkway's right end | The Python dock's; the walkway's left end is where the stair and hoist land. |
+| piles every 3, mooring posts and a lantern at each tip | The Python dock's, cell for cell. |
+| the rail 2 short of the first finger | The Python dock's: the fingers' mouths stay open. |
+| the deck a block over the water | Its top level with a path's walking level 1 over the water's surface. |
+
+The parsed model: `Dock` (dock.py), on `Build.dock`; its `y`, `deck`,
+`fingers`, `water`, `piles`, `rail` and `lanterns` set when built. The
+step pictures add `_dock.png`, cut along the walkway's outer row. Every
+earlier file still compiles to exactly the same blocks.

@@ -12,6 +12,7 @@ from .box import read_box, read_storeys
 from .bridge import read_arches, read_bridge, read_piers
 from .cellar import read_cellar
 from .chimney import read_chimney
+from .dock import read_dock
 from .doors import read_door
 from .ground import read_ground
 from .dormers import read_dormers
@@ -72,6 +73,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'fountain': read_fountain,
     'stores': read_stores,
     'lantern posts': read_lanterns,
+    'dock': read_dock,
     'open to': read_open_to,
     'walk': read_walk,
     'arches': read_arches,
@@ -82,7 +84,7 @@ SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories':
            'joined to': 'open to', 'opening into': 'open to', 'open into': 'open to', 'opens into': 'open to',
            'opens to': 'open to', 'run of wall': 'wall run', 'wall walk': 'walk', 'walkway': 'walk',
            'allure': 'walk', 'lanterns': 'lantern posts', 'lamp posts': 'lantern posts', 'basin': 'fountain',
-           'yard stores': 'stores', 'terrain': 'ground', 'land': 'ground', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage'}
+           'yard stores': 'stores', 'terrain': 'ground', 'land': 'ground', 'quay': 'dock', 'wharf': 'dock', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
@@ -153,7 +155,7 @@ SHARED = {'theme': "the theme is the whole file's look", 'site': 'the site is sh
           'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
           'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
           'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',
-          'lantern posts': 'the lantern posts are in the yard'}   # words said once, for the whole site
+          'lantern posts': 'the lantern posts are in the yard', 'dock': 'the dock is on the water at the cliff'}   # words said once, for the whole site
 
 
 def _known(word):

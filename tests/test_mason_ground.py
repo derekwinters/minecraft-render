@@ -138,5 +138,65 @@ class Step103StairsCutIntoTheCliff(unittest.TestCase):
         self.assertIn("is a leg's", str(e.exception))
 
 
+class Step104Dock(unittest.TestCase):
+    """A walkway on piles at the cliff's foot, slips at its right end, a rail and lantern posts."""
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step104_dock.mason'))
+        self.d = self.b.dock
+
+    def test_the_walkway_on_the_water_against_the_face(self):
+        d, w = self.d, self.b.world
+        self.assertEqual(d.y, 0)                                       # a block over the water's top row
+        for x in (2, 15, 29):
+            for z in (9, 10, 11):
+                self.assertEqual(w.get(x, 0, z).name, 'spruce_planks', (x, z))
+        self.assertEqual(w.get(2, -1, 10).name, 'water')
+
+    def test_slips_between_fingers_at_its_right_end(self):
+        d, w = self.d, self.b.world
+        self.assertEqual(d.fingers, [(13, 14), (18, 19), (23, 24), (28, 29)])
+        self.assertEqual(d.water, [(15, 17), (20, 22), (25, 27)])
+        for x in (13, 14):
+            self.assertEqual({z for (cx, z) in d.deck if cx == x}, set(range(1, 12)))
+        self.assertNotIn((16, 0, 5), w)                                # open water in the slip
+        self.assertEqual(w.get(16, -1, 5).name, 'water')
+
+    def test_piles_on_the_bed(self):
+        d, w = self.d, self.b.world
+        self.assertIn((2, 9), d.piles)
+        self.assertIn((5, 9), d.piles)
+        self.assertIn((13, 1), d.piles)                                # each tip
+        for y in (-3, -2, -1):
+            self.assertEqual(w.get(5, y, 9).name, 'spruce_log')
+        self.assertEqual(w.get(5, -4, 9).name, 'gravel')
+
+    def test_posts_rail_and_lanterns(self):
+        d, w = self.d, self.b.world
+        self.assertEqual((d.rail[0], d.rail[-1]), ((3, 9), (11, 9)))   # 2 short of the first finger
+        self.assertEqual([c for c in d.lanterns if c[1] == 9], [(2, 9), (6, 9), (11, 9)])
+        self.assertEqual(w.get(6, 3, 9).name, 'lantern')
+        self.assertEqual((w.get(13, 1, 1).name, w.get(13, 2, 1).name, w.get(13, 3, 1).name),
+                         ('spruce_fence', 'spruce_fence', 'lantern'))
+        self.assertEqual(w.get(19, 3, 1).name, 'lantern')              # the next finger's other corner
+        self.assertEqual(w.get(14, 1, 4).name, 'spruce_fence')         # halfway along
+
+    def test_the_stair_still_meets_the_walkway(self):
+        w = self.b.world
+        self.assertEqual(w.get(17, 0, 12).name, 'stone_bricks')
+        self.assertEqual(w.get(17, 0, 11).name, 'spruce_planks')
+
+    def test_errors(self):
+        for text, says in (
+                ('dock: 3 wide, 20 long, 2 from left\n', "a dock stands on water"),
+                (CLIFF + 'dock: 3 wide, 2 from left\n', 'how wide and long'),
+                (CLIFF + 'dock: 3 wide, 10 long, 2 from left, 4 slips 3 wide, 5 long\n', 'take 22 blocks'),
+                (CLIFF + 'dock: 3 wide, 30 long, 2 from left, lantern posts every 4\n', "add 'railed'"),
+                (CLIFF + 'dock: 3 wide, 30 long, 2 from left, 2 slips\n', 'each slip')):
+            with self.subTest(says):
+                with self.assertRaises(MasonError) as e:
+                    compile_text(text)
+                self.assertIn(says, str(e.exception))
+
+
 if __name__ == '__main__':
     unittest.main()

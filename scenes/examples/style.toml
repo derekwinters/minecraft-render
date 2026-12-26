@@ -1750,6 +1750,19 @@ outputs = [
   { glob = "out/mason_step103_stairs_cut_into_the_cliff_section.png", caption = "Cut along the path, seen from the front: three flights of 2 stairs, landings 2 long, the tunnel's floor at the water" },
 ]
 
+[[render]]
+id = "mason-step104-dock"
+title = "Mason step 104: a dock with slips at a cliff's foot"
+scene = [{ path = "mason/mason_steps.py", args = ["step104_dock"] }]
+outputs = [
+  { glob = "out/mason_step104_dock_iso.png", caption = "Isometric view: a spruce walkway on the water along the cliff's foot, three slips between finger piers at its right end, a rail and lantern posts" },
+  { glob = "out/mason_step104_dock_front.png", caption = "Front elevation with rulers: the deck at y 0, a block over the water's top row" },
+  { glob = "out/mason_step104_dock_top.png", caption = "Plan from above: the walkway 3 wide, the fingers 2 wide and 8 long, the slips 3 wide" },
+  { glob = "out/mason_step104_dock_cut.png", caption = "The path down the face close up, its tunnel opening onto the walkway" },
+  { glob = "out/mason_step104_dock_section.png", caption = "Cut along the path, seen from the front" },
+  { glob = "out/mason_step104_dock_dock.png", caption = "Cut along the walkway's outer row: spruce log piles every 3 on the gravel bed, the rail and its lantern posts" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

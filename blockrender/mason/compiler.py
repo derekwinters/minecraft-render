@@ -31,6 +31,7 @@ from .batter import batter_box, batter_run, batter_towers, openings
 from .box import Box, build_shell, build_terraces, check_half_storey, check_set_back
 from .cellar import build_cellar, lay_out_cellar
 from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
+from .dock import build_dock
 from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_out_doors, lay_out_upper_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
@@ -105,6 +106,7 @@ class Build:
     pens: object = None      # fenced pens in the yard (plots.Pens)
     paths: object = None     # straight paths across the yard (plots.Paths)
     yard_things: list = field(default_factory=list)   # fountains, stores and lantern posts in the yard (plots.py)
+    dock: object = None      # a walkway and slips on the water at a cliff's foot (dock.Dock)
 
 
 def compile_text(text, src='<text>', folder=None):
@@ -159,7 +161,7 @@ def compile_text(text, src='<text>', folder=None):
     return house
 
 
-YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts')   # what stands in a yard
+YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'dock')   # what stands in a yard (a dock: on its water)
 
 
 def _one(key):
@@ -172,7 +174,7 @@ def _yard_parts(src, facts, b, looks):
     building or fence stands on."""
     got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
     things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts')]
-    if not got and not things:
+    if not got and not things and 'dock' not in facts:
         return
     w, site, yard = b.world, b.site, b.yard
     taken = {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}   # on the ground there
@@ -218,6 +220,9 @@ def _yard_parts(src, facts, b, looks):
             on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked)))
         walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}
     b.yard_things = [thing for _, thing in things]
+    if 'dock' in facts:                                 # on the water at the cliff's foot (dock.py)
+        b.dock = facts['dock'][1]
+        build_dock(src, facts['dock'][0], w, site, b.dock, b.dock.block or (looks['patio'][0] if 'patio' in looks else '') or 'oak_planks', level)
 
 
 def _grounds(src, facts, looks, name):
