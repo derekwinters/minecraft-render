@@ -114,7 +114,7 @@ def _labels(b, view):
     out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'),
              (0, 0, 0) if not top else (0, 0, s.depth / 2), side='left'),
            L(line(b, 'box', under.strip()),
-             (x.x1 + 0.5, x.top - 0.5, x.z0) if view == 'front' else (x.x0 + 2.5, x.base + 1.5, x.z0)
+             (x.x1 + 0.5, (x.base + x.height if x.setback else x.top) - 0.5, x.z0) if view == 'front' else (x.x0 + 2.5, x.base + 1.5, x.z0)
              if view == 'iso' else (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
              side='right')]
     if 'theme' in b.said:                             # the look: one line for the whole house
