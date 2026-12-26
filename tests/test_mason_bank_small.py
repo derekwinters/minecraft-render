@@ -33,7 +33,10 @@ class MasonSmallBank(unittest.TestCase):
         self.assertEqual([x.storey_base(i) + G for i in range(x.storeys)], [K.F0, K.F1, K.F2])
         self.assertEqual((x.thick, x.top + G), (K.SLAB, K.ROOF - 1))          # the roof slab's top row, Y 111
         self.assertEqual(self.b.plinth.block, 'deepslate_bricks')               # the podium's plinth role
-        self.assertEqual(self.b.roof.ridge_y + G, K.ROOF)                       # the roof surface, Y 112
+        self.assertEqual(self.b.roof.ridge_y + G, K.ROOF - 1)                   # the deck: the roof slab's top row (#222)
+        w = self.b.world
+        self.assertTrue(w.get(x.x0 + 4, K.ROOF - G, x.z0).name.endswith('stone_bricks'))   # the parapet, Y 112
+        self.assertIsNone(w.get(x.x0 + 4, K.ROOF - G, x.z0 + 4))                 # walked on, nothing laid over it
 
     def test_the_corner_towers_standing_out(self):
         t = self.b.tower

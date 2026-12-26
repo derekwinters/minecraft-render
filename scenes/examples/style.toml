@@ -1361,6 +1361,19 @@ outputs = [
   { glob = "out/mason_step83b_open_on_every_storey_rear.png", caption = "From behind: the room against the house's back wall" },
 ]
 
+[[render]]
+id = "mason-step84-deck-on-the-floor-under-the-roof"
+title = "Mason step 84: deck on the floor under the roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step84_deck_on_the_floor_under_the_roof"] }]
+outputs = [
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_iso.png", caption = "Isometric view: the floor under the roof is the deck, the crenellated parapet on the walls round it" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_section.png", caption = "Cut through the middle, seen from the front: the deck at y 16 and 17, the parapet at y 18" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

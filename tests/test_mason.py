@@ -4661,6 +4661,32 @@ class RefinementAfterStep83(unittest.TestCase):
         self.assertEqual(b.openings[0][3], [(0, 1)])
 
 
+class Step84DeckOnTheFloorUnderTheRoof(unittest.TestCase):
+    def test_the_floor_under_the_roof_is_the_deck(self):
+        b = compile_file(os.path.join(STEPS, 'step84_deck_on_the_floor_under_the_roof.mason'))
+        x, r, w = b.box, b.roof, b.world
+        self.assertEqual((x.top, r.ridge_y), (17, 17))                          # the deck: the floor's top row
+        mx, mz = x.x0 + 3, x.z0 + 2
+        self.assertEqual([w.get(mx, y, mz).name for y in (16, 17)], ['stone_bricks'] * 2)
+        self.assertIsNone(w.get(mx, 18, mz))                                    # walked on: nothing laid over it
+        self.assertEqual(w.get(x.x0 + 1, 18, x.z0).name, 'stone_bricks')         # the parapet on the walls
+        self.assertEqual(w.get(x.x0, 19, x.z0).name, 'stone_bricks')             # a corner merlon on it
+        self.assertIsNone(w.get(x.x0 + 1, 19, x.z0))
+        self.assertIsNone(w.get(x.x0 - 1, 18, x.z0))                            # no overhang
+
+    def test_without_a_floor_under_the_roof_the_slabs_stay(self):
+        b = compile_text('box: 8 wide, 6 deep, 4 tall\nstoreys: 2\nfloor: spruce, 2 thick\n'
+                         'roof: flat, stone bricks, parapet\n')
+        self.assertEqual(b.roof.ridge_y, b.box.top + 1)
+        self.assertEqual(b.world.get(b.box.x0 + 3, b.roof.ridge_y, b.box.z0 + 2).name, 'stone_brick_slab')
+
+    def test_a_lookout_stands_on_the_deck(self):
+        b = compile_text('site: 1x1 chunks\nbox: 8 wide, 8 deep, 4 tall\nstoreys: 2\n'
+                         'floor: spruce, 2 thick, stone bricks under the roof\nroof: flat, stone bricks, parapet\n'
+                         'lookout box: 3 wide, 3 deep, 2 tall\nlookout at: on the roof\n')
+        self.assertEqual(b.others['lookout'].box.base, b.box.top + 1)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

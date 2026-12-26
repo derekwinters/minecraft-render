@@ -160,7 +160,7 @@ def build_wing_roof(src, n, w, box, wing, roof):
                 w.put(x, y, box.z1, b.corners_of(0) if x in (b.x0, b.x1) else b.walls_of(0))
         wing.roof_y = r.ridge_y
         if roof.crenellated:
-            crenellate(w, b, r.ridge_y + 1, b.walls_of(b.storeys - 1), lambda x, z: z <= box.z1)
+            crenellate(w, b, b.top + 2, b.walls_of(b.storeys - 1), lambda x, z: z <= box.z1)
         return
     if not roof.wing_shed:
         r = dataclasses.replace(roof)
@@ -168,7 +168,7 @@ def build_wing_roof(src, n, w, box, wing, roof):
         _roof_on(w, b, r, along_x=True, keep_out=keep)
         wing.roof_y = r.ridge_y
         if roof.crenellated:                            # its parapet's merlons; the box's wall has its own
-            crenellate(w, b, r.ridge_y + 1, b.walls_of(b.storeys - 1), keep)
+            crenellate(w, b, b.top + 2, b.walls_of(b.storeys - 1), keep)
         return
     if b.storeys >= box.storeys:
         _err(src, n, "a shed on the wing leans against the box's wall above it: give the wing fewer "

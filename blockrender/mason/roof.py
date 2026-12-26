@@ -8,7 +8,8 @@ first four follow one rule: rings, or rows from front to back, of stairs climbin
 one block per block inward from a one-block overhang, the walls filled up
 to meet them. On the same line: `steep` climbs twice as fast, `parapet`
 puts a low wall round a flat roof (`crenellated`: with merlons on it,
-every other block), `flush` leaves out the overhang (the
+every other block; over a floor under the roof, the deck is that floor
+and the parapet stands on the walls round it), `flush` leaves out the overhang (the
 eaves and the gable ends in line with the walls), `ridge front to back`
 turns a gable to face the front, `shed on the wing` gives a lower
 wing a lean-to, and `crow-stepped` carries a gable's end walls up through
@@ -226,7 +227,8 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
     rows from front to back) of stairs that climb one block per block
     inward, from a one-block overhang (none with a parapet, whose edge row
     is the walls' block; none when flush, the rows over the walls as high
-    as with one). A shed climbs one block for every two, stairs
+    as with one). Over a floor under the roof (`box.lid`), a flat roof's
+    deck is that floor's top row, with only the parapet over the walls. A shed climbs one block for every two, stairs
     and slabs in turn; a flat roof doesn't climb and is all slabs; an odd
     gable or hip span gets slabs on the ridge. Wherever a row passes over
     a wall, the wall is filled up to it. Nothing goes in a column where
@@ -256,12 +258,15 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         return (u, y, v) if along_x else (v, y, u)
 
     steps = {}                                          # (u, v): the crow step's y, a block over the gable
+    lidded = flat and bool(box.lid)                     # the deck is the floor under the roof: only the parapet
 
     def put(u, y, v, name, **props):
         x, _, z = at(u, y, v)
         if keep_out(x, z) or past(x, z) or roof.crow and not u0 <= u <= u1:   # crow-stepped: no verge
             return
         on_wall = (u in (u0, u1) and v0 <= v <= v1) or (v in (v0, v1) and u0 <= u <= u1)
+        if lidded and not (roof.parapet and on_wall):
+            return
         gable = roof.crow and u in (u0, u1) and v0 <= v <= v1
         if roof.parapet and on_wall or gable:           # the walls go on up one block
             name, props = box.walls_of(box.storeys - 1), {}
@@ -294,7 +299,7 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
             put(u, y, v, cap) if facing is None else put(u, y, v, roof.block, facing=facing)
             for yy in under:
                 put(u, yy, v, full)
-        roof.ridge_y = y
+        roof.ridge_y = box.top if lidded else y         # with a floor under the roof, its top row is the deck
         vlo, vhi, k = vlo + 1, vhi - (not one_way), k + 1
         ulo, uhi = ulo + hip, uhi - hip
     for (u, v), y in steps.items():                     # each step a block above the gable
@@ -312,7 +317,7 @@ def build_roof(w, box, roof, keep_out=lambda x, z: False):
     else:
         _roof_on(w, deck, roof, keep_out)
     if roof.crenellated:
-        crenellate(w, deck, roof.ridge_y + 1, box.walls_of(box.storeys - 1), keep_out)
+        crenellate(w, deck, deck.top + 2, box.walls_of(box.storeys - 1), keep_out)   # on the parapet
     if roof.spire:
         build_deck_spire(w, top, roof, box.walls_of(box.storeys - 1))
 

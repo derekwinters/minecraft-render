@@ -46,8 +46,8 @@ def roof_point(b):
     if r.spire:                                       # the spire's eave, over the middle of its front
         sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), r)
         return (sx + d / 2, r.ridge_y + r.drum + 2.5, sz)           # its first ring's front, over the merlons
-    if r.parapet:                                     # the slabs, inside the ring
-        return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + 0.5, (x.z0 + x.z1 + 1) / 2)
+    if r.parapet:                                     # the slabs (or the floor's top), inside the ring
+        return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + (1 if x.lid else 0.5), (x.z0 + x.z1 + 1) / 2)
     if r.style == 'spire':                            # halfway up its front
         k = (x.width + 1) // 4                        # rings in from the overhang
         return ((x.x0 + x.x1 + 1) / 2, x.top + 2 * k + 1.5, x.z0 - 1 + k)
@@ -65,10 +65,12 @@ def roof_point(b):
     return (x.x0 + 0.5, r.ridge_y - 0.5, (x.z0 + x.z1 + 1) / 2)
 
 
-def roof_fact(roof):
+def roof_fact(roof, box=None):
     """What Mason worked out about a roof, for its label."""
     if roof.spire:
         return f'its point at y = {roof.spire_top}'
+    if roof.parapet and box is not None and box.lid:
+        return f'deck: the floor under the roof, its top at y = {roof.ridge_y}; parapet at y = {roof.ridge_y + 1}'
     if roof.parapet:
         return f'slabs at y = {roof.ridge_y}'
     if roof.style == 'spire':
@@ -395,7 +397,7 @@ def _labels(b, view):
         out.append(L(f'Drum: {nice(x.walls_of(x.storeys - 1))}, {roof.drum} tall, {d} x {d}, hollow',
                      (sx + d / 2, roof.ridge_y + roof.drum / 2 + 0.5, sz), side='right'))
     if roof is not None and not (roof.parapet and view == 'front' and not roof.spire):   # the slabs hide behind it
-        out.append(L(line(b, 'roof', roof_fact(roof)),
+        out.append(L(line(b, 'roof', roof_fact(roof, b.box)),
                      roof_point(b), side='right' if top or roof.style == 'flat' or roof.ridge else 'left'))
     return out
 
@@ -485,7 +487,7 @@ def door_side_labels(b, place):
     if b.windows:
         out.append(L(line(b, 'windows', 'none beside the door'), (wx, x.base + 1.5, x.z1 - 0.5), side='right'))
     if roof is not None:
-        out.append(L(line(b, 'roof', roof_fact(roof)), (wx, roof.ridge_y + 0.5, (x.z0 + x.z1 + 1) / 2),
+        out.append(L(line(b, 'roof', roof_fact(roof, b.box)), (wx, roof.ridge_y + 0.5, (x.z0 + x.z1 + 1) / 2),
                      side='right'))
     return out
 
@@ -529,7 +531,7 @@ def rear_labels(b):
                      ((x.x0 + x.x1 + 1) / 2, x.top + 2.5, x.z1 + 1), side='right'))
     if roof is not None:
         rx = (x.x0 + x.x1 + 1) / 2 if not covered else next(c for c in range(x.x0, x.x1 + 1) if c not in covered) + 0.5
-        out.append(L(line(b, 'roof', roof_fact(roof)),
+        out.append(L(line(b, 'roof', roof_fact(roof, b.box)),
                      (rx, roof.ridge_y + (0.5 if roof.style == 'shed' else -0.5),
                       x.z1 + (1.5 if roof.style == 'shed' else 0.5)), side='left'))
     return out
