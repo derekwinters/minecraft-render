@@ -2283,6 +2283,66 @@ What differs, or the Python lighthouse has that Mason can't say yet:
 | The lamp, pedestal and chain, the finial wall (Mason's cap ends in a block) | a finial word; decor |
 | The rooms' furniture, the path, the headland, cliff and sea | a `room:` word (#172); a path in the yard; terrain |
 
+## Toward greymantle: the windmill
+
+The nineteenth greymantle module written in Mason, in its form, is the
+windmill's body, `scenes/greymantle/windmill/windmill.mason`, beside the
+Python windmill (`windmill_kit.py`, its sizes the constants at its top;
+unchanged). Step 88 made its round tiers:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 3 from left, 3 from front
+box: 9 wide, 9 deep, 4 tall
+plan: round
+storeys: 3, set back 1 every storey
+raised: 1 block
+walls: cobblestone, stone bricks upstairs, no foot
+floor: spruce, 2 thick, dark oak under the roof
+door: front
+windows: 1 per wall, glass panes, 2 tall
+roof: flat, dark oak
+cap box: 5 wide, 5 deep, 3 tall
+cap at: on the roof
+cap walls: dark oak planks, no foot, not weathered
+cap corners: dark oak logs
+cap floor: spruce
+cap windows: 1 on the left, 1 on the right
+cap roof: gable, deepslate tiles, not steep, ridge front to back
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the plot's frame; Mason's y 0 is the Python's
+walking level `GROUND` (Y 93). `python -m blockrender
+scenes/greymantle/windmill/windmill_mason.py` renders it, with
+`out/windmill_mason_compare.png` beside the Python windmill.
+
+What matches: the three tiers round `XC`, `ZC`, the Python's octagons
+cell for cell (the base 9 wide, `R_BASE`, `BASE_CHAMFER`; the milling
+storey 7 and the bin storey 5, `R_LOW`, `R_HIGH`, `CHAMFER`: a round
+plan 9, 7 and 5); the base's floor a step up (`PODIUM`) and walking at
+Y 94, 100 and 106 on floors 2 thick (`F0`..`F2`, `SLAB`, `CLEAR`); the
+cobblestone base, the weathered stone brick tower; the deck on the curb
+at Y 111 (`CURB`); the front door at x 7 (`FRONT_DOOR`); the dark oak
+cap with log corner posts and a pane in each side (`CAP_WINDOWS`), its
+walls Y 112..114 (`CAP_WALL_TOP`) under a deepslate tile gable, ridge
+front to back at Y 117 (`RIDGE`). Cells in common with the Python
+windmill's body (its sails, hub and windshaft left out): 0.71 of the two
+together (558 of 781 cells above the ground; 0.64 with the sails);
+cells holding the same block 254.
+
+What differs, or the Python windmill has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The sails, hub, windshaft and brake wheel | a `sails:` word (later) |
+| The base's sloped skirt of deepslate tile stairs round the tower's foot (Mason's base walls run up to the floor over it, a flat terrace) | `storeys: ..., set back 1 under a sloped skirt` |
+| The tower's sloped stone brick course at Y 104, the polished andesite band and the dark oak curb ring at Y 110..111 (Mason's floor rows are the walls' blocks) | a band at a chosen floor; a set back's course |
+| The cap 6 deep, a block over the back of the tower (Mason's stands within the deck, 5 deep) | a building on the roof that may overhang its deck |
+| The farm door in the east face, the lane round the plot | a second door on another wall; `yard: grass, gravel lane` |
+| The millstones, shafts, hoist, ladders where the Python's are, the barrels and hay (Mason's ladders in each tier's corner) | a `room:` word (#172) |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -6507,3 +6567,14 @@ the Python's footprints cell for cell. Cells in common with the Python
 lighthouse's: 0.66 of the two together (623 of 945 cells above the
 ground); cells holding the same block 288. No other file's blocks
 changed.
+
+### Greymantle 44: the windmill's body
+
+Step 88 wrote the **windmill**'s body
+(`scenes/greymantle/windmill/windmill.mason`): `plan: round` with
+`storeys: 3, set back 1 every storey` gives the Python's three
+octagons, 9, 7 and 5 wide, cell for cell, on floors 2 thick, and the
+cap a building on the roof's deck under a gable, ridge front to back.
+Cells in common with the Python windmill's body: 0.71 of the two
+together (558 of 781 cells above the ground; 0.64 with the sails);
+cells holding the same block 254. No other file's blocks changed.

@@ -147,6 +147,15 @@ outputs = [
 ]
 
 [[render]]
+id = "windmill-mason"
+title = "Windmill body in Mason (the form of the greymantle windmill's body in the Mason language)"
+scene = ["windmill/windmill_mason.py"]
+outputs = [
+  { glob = "out/windmill_mason_compare.png", caption = "The Python windmill (left) and its body written in Mason, windmill.mason (right): a round cobblestone base 9 wide a step up off the grass, the stone brick tower set back out of it twice, 7 wide then 5, on floors 2 thick, and the dark oak cap on the deck under a gable of deepslate tiles; no sails, machinery, sloped skirt, course, band, curb, lane or rooms" },
+  { glob = "out/windmill_mason_iso.png", caption = "The Mason windmill body; each label quotes its line of windmill.mason" },
+]
+
+[[render]]
 id = "lighthouse-mason"
 title = "Lighthouse in Mason (the form of the greymantle lighthouse in the Mason language)"
 scene = ["lighthouse/lighthouse_mason.py"]
