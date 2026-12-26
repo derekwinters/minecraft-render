@@ -61,6 +61,15 @@ class Subset(unittest.TestCase):
         self.assertEqual([v.text for v in root.items[0][1].items], ["it's", 'a "b"'])
         self.assertEqual(root.items[1][1].text, '#not a note')
 
+    def test_a_list_in_a_flow_mapping(self):
+        m = load('w: {front: [3, 8], tall: 2}\n').items[0][1]
+        (f, fv), (t, tv) = m.items
+        self.assertIsInstance(fv, Sequence)
+        self.assertEqual(([v.text for v in fv.items], tv.text), (['3', '8'], '2'))
+        for text in ('a: {b: [1, [2]]}\n', 'a: [[1]]\n', 'a: [{b: 1}]\n'):
+            with self.subTest(text), self.assertRaises(YamlError):
+                load(text)
+
     def test_empty(self):
         self.assertIsNone(load('# only a note\n\n'))
 

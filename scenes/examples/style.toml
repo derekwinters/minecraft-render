@@ -2083,3 +2083,25 @@ outputs = [
   { glob = "out/mason_theme04b_not_weathered_iso.png", caption = "Isometric view: clean walls and a gentle roof in the greymantle theme's blocks" },
   { glob = "out/mason_theme04b_not_weathered_front.png", caption = "Front elevation with rulers" },
 ]
+
+[[render]]
+id = "mason-step120-windows-at-chosen-blocks"
+title = "Mason step 120: windows at chosen blocks"
+scene = [{ path = "mason/mason_steps.py", args = ["step120_windows_at_chosen_blocks"] }]
+outputs = [
+  { glob = "out/mason_step120_windows_at_chosen_blocks_iso.png", caption = "Isometric view: the front's windows at 3 and 8 blocks from the left corner" },
+  { glob = "out/mason_step120_windows_at_chosen_blocks_front.png", caption = "Front elevation with rulers: the windows at x 5 and 10 on both storeys" },
+  { glob = "out/mason_step120_windows_at_chosen_blocks_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step120_windows_at_chosen_blocks_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step120b-windows-at-chosen-blocks-in-yaml"
+title = "Mason step 120b: windows at chosen blocks in YAML"
+scene = [{ path = "mason/mason_steps.py", args = ["step120b_windows_at_chosen_blocks_in_yaml"] }]
+outputs = [
+  { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_iso.png", caption = "Isometric view: the step 120 house written as YAML, a window in each side and pairs upstairs" },
+  { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_front.png", caption = "Front elevation with rulers: the front's pairs upstairs at 3 and 7" },
+  { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_top.png", caption = "Plan from above, chunk edges dashed" },
+]

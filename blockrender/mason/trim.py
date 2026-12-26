@@ -31,7 +31,7 @@ def build_trim(w, box, trim, doors, fire, windows, fail):
     window: wall only. Returns where they are."""
     holes = windows.cells if windows else []
     trimmed = [(x, y + 2, z) for x, y, z in doors] + [(x, y + 1, z) for x, y, z in fire] + \
-              [(x, y + windows.of(y > box.base + 1, 'tall'), z) for x, y, z in holes] + \
+              [(x, y + windows.heights[(x, y, z)], z) for x, y, z in holes] + \
               [(x, y - 1, z) for x, y, z in holes]
     if not trimmed:
         fail('trim', "there is nothing to trim: add a 'door:' or 'windows:' line")

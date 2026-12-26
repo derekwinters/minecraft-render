@@ -31,7 +31,7 @@ import re
 from dataclasses import dataclass, field
 
 from .box import Box, build_shell
-from .geometry import _door_spot, _spread, _storey, _walls
+from .geometry import _door_spot, _glaze, _spread, _storey, _walls
 from .walls import BATTER, battered_rows, build_band
 from .reading import OUT, _block, _coping, _err, _merlons, _flag, _no_stray_not, _phrases, _sizes, _spot
 from ..palette import PALETTE, STAIRS_FOR
@@ -306,6 +306,9 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
     right, back, t = tower.right, tower.back, tower.wide
     fail = lambda _, msg: _err(src, n, msg)
     if tower.corbelled:
+        if windows and 'towers' in windows.rows:
+            _err(src, n, "slits at rows go in a tower from the ground or in a corner so far, not a corbelled "
+                         "turret: leave out 'in the towers at rows'")
         build_turret(src, n, w, box, tower, roof, windows)
         return
     if tower.out:                                       # from the ground, a block out of both walls
@@ -360,13 +363,16 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
     if roof and tb.top < roof.ridge_y:
         _err(src, n, f"the tower's top (y = {tb.top}) is under the roof's ridge (y = {roof.ridge_y}): "
                      f"give it more storeys")
-    for s in range(0 if tower.outside else box.storeys, tower.storeys) if windows and not tower.solid else ():
-        if tb.storey_base(s) + windows.of(s, 'tall') > tb.top:   # cut off under its top row: no room
+    for s in range(0 if tower.outside else box.storeys, tower.storeys) \
+            if windows and not tower.solid and 'towers' not in windows.rows else ():
+        if tb.storey_base(s) + windows.of(s, 'up') - 1 + windows.of(s, 'tall') > tb.top:   # cut off under its top row
             continue
         for name, cells, axis in _walls(tb, [], None):
             dx, dz = OUT[name]
-            _spread(w, windows, s, name, cells, axis, tb.storey_base(s) + 1, lambda pane, rows:
-                    any(w.get(x + dx, yy, z + dz) for x, z in pane for yy in rows))
+            _spread(w, windows, s, name, cells, axis, tb.storey_base(s) + windows.of(s, 'up'), lambda pane, rows:
+                    any(w.get(x + dx, yy, z + dz) for x, z in pane for yy in rows), windows.count(s, name, False))
+    if windows and 'towers' in windows.rows:          # slits at rows, in the middle of its outer faces
+        slits_in(src, n, w, box, tb, tower, windows)
     if tower.spire and not roof:
         _err(src, n, "a spire is made of the roof's block: add a 'roof:' line, like 'roof: gable, deepslate tiles'")
     if tower.spire:
@@ -414,6 +420,28 @@ def crenellate_top(w, tb, tower, walls):
     tower.roof_y = tb.top + 1
 
 
+def slits_in(src, n, w, box, tb, tower, windows):
+    """The windows line's `in the towers at rows 15, 21 and 26`: a window
+    in the middle of each of the tower's two outer faces (the sides its
+    corner names) at each row, counted up from the box's walking level to
+    its lowest block; one block wide when they are slits, else as wide as
+    the windows upstairs, as tall as those. Cut into the walls, a solid
+    tower's too."""
+    wide, tall = 1 if windows.slits else windows.of(1, 'wide'), windows.of(1, 'tall')
+    for row in windows.rows['towers']:
+        y = box.base + row
+        if y < tb.base or y + tall - 1 > tb.top:
+            _err(src, n, f"the towers' window at row {row} is out of the tower (rows {tb.base - box.base} to "
+                         f"{tb.top - box.base - tall + 1} for one {tall} tall): move it")
+        for name in (('right' if tower.right else 'left'), ('back' if tower.back else 'front')):
+            along = name in ('front', 'back')
+            x = (tb.x0 + (tb.width - wide) // 2) if along else (tb.x0 if name == 'left' else tb.x1)
+            z = (tb.z0 + (tb.depth - wide) // 2) if not along else (tb.z0 if name == 'front' else tb.z1)
+            for i in range(wide):
+                for yy in range(y, y + tall):
+                    _glaze(w, x + i * along, yy, z + i * (not along), windows.block, 'x' if along else 'z')
+
+
 def build_turret(src, n, w, box, tower, roof, windows=None):
     """A corbelled turret: a square a block out of both walls at its corner,
     the rest over the box's corner, its walls (the top storey's block) from
@@ -449,7 +477,7 @@ def build_turret(src, n, w, box, tower, roof, windows=None):
     for name, cells, axis in _walls(tb, [], None) if windows else ():
         if name in (('right' if tower.right else 'left'), ('back' if tower.back else 'front')):   # its outer walls
             _spread(w, windows, 1, name, cells, axis, tb.base + (tb.height - windows.of(1, 'tall')) // 2,
-                    lambda pane, rows: False)
+                    lambda pane, rows: False, windows.count(1, name, False))
     if tower.spire:
         check_spire(tb, None, lambda _, msg: _err(src, n, msg), what='turret')
     if roof:

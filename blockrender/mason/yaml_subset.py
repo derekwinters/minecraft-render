@@ -7,7 +7,8 @@ stops with the line number on anything else:
 - block mappings (`key: value`, or `key:` and an indented block under it),
 - block sequences (`- value`, or `- key: value` starting a mapping),
 - flow mappings and sequences of scalars on one line (`{wide: 7, deep: 5}`,
-  `[front, back]`),
+  `[front, back]`), and a sequence of scalars as a value in a flow
+  mapping (`{front: [3, 8], tall: 2}`),
 - `#` comments, plain scalars, and 'single' or "double" quoted ones.
 
 Every scalar is kept as its text (`7` is '7'), with the line it is on, so
@@ -128,16 +129,24 @@ def scalar(text, n, flow=False):
     return Scalar(text, n)
 
 
-def _split_flow(body, n):
-    """'a: 1, b: "x, y"' -> ['a: 1', 'b: "x, y"']: split at commas outside quotes."""
-    parts, cur, quote = [], [], None
+def _split_flow(body, n, lists=False):
+    """'a: 1, b: "x, y"' -> ['a: 1', 'b: "x, y"']: split at commas outside
+    quotes (and, with `lists`, outside a [ ] of scalars in a { })."""
+    parts, cur, quote, inside = [], [], None, False
     for c in body:
         if quote:
             quote = None if c == quote else quote
         elif c in '\'"':
             quote = c
+        elif lists and c == '[' and not inside:
+            inside = True
+        elif lists and c == ']' and inside:
+            inside = False
         elif c in '[]{}':
-            raise YamlError(n, 'a { } or [ ] inside another is more YAML than Mason reads: keep them one deep')
+            raise YamlError(n, 'a { } or [ ] inside another is more YAML than Mason reads: keep them one deep '
+                               '(a [ ] of values in a { } is the one exception)')
+        elif c == ',' and inside:
+            pass
         elif c == ',':
             parts.append(''.join(cur))
             cur = []
@@ -179,13 +188,14 @@ def inline(text, n):
         if not text.endswith('}'):
             raise YamlError(n, "a '{' needs its '}' on the same line")
         m = Mapping(n)
-        for part in _split_flow(text[1:-1], n):
+        for part in _split_flow(text[1:-1], n, lists=True):
             kv = _key(part.strip(), n)
             if not kv:
                 raise YamlError(n, f"'{part.strip()}' inside {{ }} needs a key and a colon, like 'wide: 7'")
             if not kv[1].strip():
                 raise YamlError(n, f"'{kv[0].text}:' inside {{ }} needs a value")
-            _put(m, kv[0], scalar(kv[1], n, flow=True))
+            v = kv[1].strip()
+            _put(m, kv[0], inline(v, n) if v.startswith('[') else scalar(kv[1], n, flow=True))
         return m
     if text.startswith('['):
         if not text.endswith(']'):

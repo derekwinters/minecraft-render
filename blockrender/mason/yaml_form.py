@@ -76,10 +76,53 @@ def _door(src, n, said):
     return out + _flags(src, n, said, ('arched',))
 
 
+SIDES = {'front': 'at the front', 'back': 'at the back', 'left': 'on the left', 'right': 'on the right',
+         'each side': 'on each side'}
+WINDOW_KEYS = ('per wall', 'tall', 'wide', 'up', 'block', 'arched', *SIDES, *(f'{k} rows' for k in SIDES),
+               'between the columns', 'towers', 'slits')
+LISTS = (*SIDES, *(f'{k} rows' for k in SIDES), 'towers')   # the keys that may take a [ ] of numbers
+
+
+def _and(nums):
+    """['3', '5', '8'] -> '3, 5 and 8'."""
+    return ', '.join(nums[:-1]) + ' and ' + nums[-1] if len(nums) > 1 else nums[0]
+
+
 def _windows(src, n, said):
-    # {per wall: 2, tall: 2, wide: 1, block: glass panes, arched: yes}
-    out = [f"{said.pop('per wall')[0]} per wall"] if 'per wall' in said else []
-    out += [f'{said.pop(k)[0]} {k}' for k in ('tall', 'wide') if k in said]
+    # {per wall: 2, tall: 2, wide: 1, block: glass panes, arched: yes}; {front: [3, 8], back: 2, tall: 2};
+    # {front rows: [1, 9], between the columns: yes}; {towers: [15, 21], slits: yes}; 'tall upstairs: 1' ...
+    out = []
+    for up in ('', ' upstairs'):
+        mark = up
+        out += [f"{said.pop('per wall' + up)[0]} per wall{mark}"] if 'per wall' + up in said else []
+        out += [f'{said.pop(k + up)[0]} {k}{mark}' for k in ('tall', 'wide', 'up') if k + up in said]
+        for k, words in SIDES.items():
+            spots = said.pop(k + up)[0] if k + up in said else None
+            rows = said.pop(f'{k} rows' + up)[0] if f'{k} rows' + up in said else None
+            cols = k == 'front' and not up and 'between the columns' in said and \
+                _flags(src, n, said, ('between the columns',)) == ['between the columns']
+            if isinstance(rows, str):
+                rows = [rows]
+            if rows and up:
+                _err(src, n, f"'{k} rows upstairs:' — windows at rows are at those rows on every storey: "
+                             f"leave out 'upstairs'")
+            at_rows = f' at rows {_and(rows)}' if rows else ''
+            if cols and spots is not None:
+                _err(src, n, "'front:' and 'between the columns:' both place the front's windows: keep one")
+            if cols:
+                out.append(f'between the columns{at_rows}')
+            elif isinstance(spots, list):
+                out.append(f'{k} at {_and(spots)}{at_rows}{mark}')
+            elif spots is not None:
+                out.append(f'{spots} {words}{mark}' + (f', {k} at rows {_and(rows)}' if rows else ''))
+            elif rows:
+                out.append(f'{k}{at_rows}')
+    if 'between the columns' in said:                  # 'no': nothing between them
+        _flags(src, n, said, ('between the columns',))
+    if 'towers' in said:
+        rows = said.pop('towers')[0]
+        slits = _flags(src, n, said, ('slits',)) == ['slits'] if 'slits' in said else False
+        out.append(f"{'slits ' if slits else ''}in the towers at rows {_and(rows if isinstance(rows, list) else [rows])}")
     out += [said.pop('block')[0]] if 'block' in said else []
     return out + _flags(src, n, said, ('arched',))
 
@@ -109,7 +152,9 @@ FORMS = {   # the words that take a short mapping, its keys, and an example
     'box': (_box, ('wide', 'deep', 'tall'), '{wide: 7, deep: 5, tall: 4}'),
     'at': (_at, ('left', 'front', 'corner', 'against', 'over', 'wall'), '{left: 2, front: 3}'),
     'door': (_door, ('wall', 'block', 'wide', 'move', 'arched'), '{wall: front, block: oak}'),
-    'windows': (_windows, ('per wall', 'tall', 'wide', 'block', 'arched'), '{per wall: 2, tall: 2}'),
+    'windows': (_windows, (*WINDOW_KEYS, *(f'{k} upstairs' for k in WINDOW_KEYS if k not in
+                           ('block', 'arched', 'towers', 'slits', 'between the columns'))),
+                '{per wall: 2, tall: 2}'),
     'roof': (_roof, ('style', 'block', 'ridge', 'steep', 'flush'), '{style: gable, block: oak}'),
     'walls': (_walls, ('block', 'foot', 'upstairs', 'weathered'), '{block: stone bricks, foot: cobblestone}'),
     'storeys': (_storeys, ('count', 'set back'), '{count: 2}'),
@@ -133,8 +178,13 @@ def mapping_text(src, word, node, written):
         if name not in keys:
             _err(src, k.line, f"'{name}' is not a part of the {word} mapping.{_hint(name, keys)} "
                               f"Its parts: {', '.join(keys)}")
+        many = word == 'windows' and name.removesuffix(' upstairs') in LISTS
+        if isinstance(v, Sequence) and many and v.items and all(isinstance(i, Scalar) for i in v.items):
+            said[name] = ([i.text.strip().lower() for i in v.items], k.line)
+            continue
         if not isinstance(v, Scalar):
-            _err(src, k.line, f"'{name}:' in the {word} mapping is one value")
+            _err(src, k.line, f"'{name}:' in the {word} mapping is one value" +
+                 (", or a list of blocks or rows, like 'front: [3, 8]'" if many else ''))
         said[name] = (v.text.strip().lower(), k.line)
     if not said:
         _err(src, node.line, f"'{written}:' needs something in its mapping, like '{written}: {example}'")
