@@ -58,9 +58,10 @@ def _storey(w, box, i):
             w.fill(x, y0, z, x, y1, z, posts)
     if not i and box.foot:                          # a band round the lowest row that shows
         yf = max(y0, 0)                             # (on a sunk box, the one at the grass)
-        w.hollow(x0, yf, z0, x1, yf, z1, box.foot)
+        yt = min(yf + box.foot_rows - 1, y1)        # 'cobblestone 2 high at the foot': its rows
+        w.hollow(x0, yf, z0, x1, yt, z1, box.foot)
         if room:
-            w.clear(x0 + 1, yf, z0 + 1, x1 - 1, yf, z1 - 1)
+            w.clear(x0 + 1, yf, z0 + 1, x1 - 1, yt, z1 - 1)
     for x, z in ((x0, z0), (x0, z1), (x1, z0), (x1, z1)) if not i and box.pier else ():   # each post on its pier
         w.put(x, max(y0, 0), z, box.pier)
 
@@ -81,8 +82,9 @@ def _plan_storey(w, box, i, b, y0, y1, lid_y, cap):
     for y, top in floors:
         for k in range(min(box.thick, cap - y + 1)):
             w.put_cells(sorted(room), y + k, top if k == box.thick - 1 else box.walls)
-    if not i and box.foot:                          # the lowest row that shows
-        w.put_cells(wall, max(y0, 0), box.foot)
+    if not i and box.foot:                          # the lowest row that shows, or rows
+        for y in range(max(y0, 0), min(max(y0, 0) + box.foot_rows, y1 + 1)):
+            w.put_cells(wall, y, box.foot)
 
 
 def _door_spot(b, place, wide=1):

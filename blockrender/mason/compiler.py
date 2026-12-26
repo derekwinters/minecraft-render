@@ -49,7 +49,7 @@ from .swap import merge, read_cli, swap_world
 from .theme import EXAMPLE, LACKING, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
-from .walls import (build_buttresses, build_band, build_quoins, check_thick, thicken, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
+from .walls import (build_buttresses, build_band, build_quoins, check_panels, check_thick, recess_panels, thicken, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
@@ -370,6 +370,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     check_set_back(box, got, fail)
     lay_out_jetty(box, got, fail)
     check_thick(box, got, wing, fail)
+    check_panels(box, got, wing, fail)
     check_box_fits(site, box, fail)
     check_wing_size(site, box, wing, fail)
     if isinstance(at, OnLot):                           # 'at: back right': that corner of the plot
@@ -572,6 +573,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                           openings(door.cells if door else [], passage, box.base))
     if box.wall_thick > 1:                              # inward, behind the face and its openings
         thicken(w, box)
+    panels = recess_panels(w, box) if box.panels else set()   # behind the pilasters' faces, after the thickening
     if box.quoins:                                      # in the walls' corners and the towers', after all else in them
         if wing or box.open:
             fail('corners', f"quoins go in a box's corners so far: leave out the {'wing' if wing else 'open walls'}")
@@ -580,7 +582,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge
-        weather_walls(w, box, wing)
+        weather_walls(w, box, wing, panels)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
