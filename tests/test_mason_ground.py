@@ -37,8 +37,8 @@ class Step102Cliff(unittest.TestCase):
     def test_the_clifftop_column(self):
         col = column(self.b.world, 2, 20)
         self.assertEqual(col[-1], 'grass_block')
-        self.assertEqual((col[-2], col[-3]), ('dirt', 'dirt'))
-        self.assertEqual({col[y] for y in range(-10, -3)}, {'stone'})
+        self.assertEqual(col[-2], 'dirt')
+        self.assertEqual({col[y] for y in range(-10, -2)}, {'stone'})
         self.assertEqual(min(col), -10)                               # down to the bed's row
         self.assertEqual(max(col), -1)
 

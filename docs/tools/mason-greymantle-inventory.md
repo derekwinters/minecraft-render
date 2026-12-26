@@ -43,17 +43,18 @@ numbers are the open GitHub issues for a gap.
 | Mini gate | passage through the curtain | nearly (`mini-gate/mini_gate.mason`, form A: a stretch of wall run, its seam tower opened as an arched passage with a portcullis) | a crenellated tower top, the arch rings, the wall rail and lantern posts (its battered plinth done, step 94) |
 | Gate court | paved court with a fountain and stores | yes (done: `gate_court.mason`, a yard on its own: its route, lantern posts, basin and stores cell for cell) | the hitching rail, the stores stacked in the Python's pattern, the basin's stone floor |
 | Food farm | sixteen crop plots in a strip | yes (done: `food_farm.mason`, fifteen plots in pairs round water, a yard on its own) | the berry bed, service bay, lantern posts, cocoa posts |
-| Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | no | ground that isn't flat (a cliff, water), two buildings on a site |
+| Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | nearly (`cliff-dock/cliff_dock.mason`: the cliff and water, the boathouse, the stair cut down the face with its landings, parapet and foot tunnel, the walkway, fingers, slips and piles cell for cell; 0.96 of all blocks shared, 0.57 of the built ones) | the hoist (post, jib, chain and crate), the loading bay 3 wide and 3 tall, the eaves a row higher, the trees, boats, crates and lanterns in the tunnel |
 | Stone arch bridge | 5-wide deck on 20-block arched bays | yes (done: `bridges/stone-arch/stone_arch_bridge.mason`, its deck on three arches 17 wide) | the river and banks (ground that isn't flat), buttresses on the 20s, lantern and block posts, cornice, kerbs |
 | Timber bridge | covered bridge on stone piers | yes (done: `bridges/timber/timber_bridge.mason`, on two piers, its cover a building open on posts on the deck) | the river and banks, sills and braces, portal lintels and gable infill, lantern posts |
 | Path | 5-wide path network with posts | nearly (`path/path.mason`: the showcase's six paths leg by leg, 45 degree bends, the climb with its half steps, the gate stairs, crossing and tee posts, 598 of 618 cells at the Python's level) | the landing pad, the chevron walk's mix, inlays, the mound beyond the path, the gate stub, river and bridge (ground that isn't flat) |
 
-**20 yes, 10 nearly, 1 no** (31 modules). Written in Mason so far: all twenty of the `yes` and all ten `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall, the mini gate, the animal pens, the barracks, the large bank and the path).
+**20 yes, 11 nearly, 0 no** (31 modules). Written in Mason so far: every module, all twenty of the `yes` and all eleven `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall, the mini gate, the animal pens, the barracks, the large bank, the path and the cliff dock).
 
 ## Missing words, most needed first
 
 | Missing | Modules | Issue |
 |---|---|---|
+| Ground that isn't flat, a path cut into it, a dock | done (`ground: cliff 7 high, 16 back from the front, water 3 deep in front`, a path below the ground cut into it with `in a tunnel`, `dock: ..., 4 slips 3 wide, 9 long`, steps 102 to 104): the cliff dock written | #243, #244, #245 |
 | Crops, pens and paths on their own in a yard | done (`plots:`, `pens:`, `paths:`, a yard with no building, steps 96 to 97; paths leg by leg, bending, climbing, stairs and junctions, steps 100 to 100b): the food farm, the animal pens and the path written | #234, #239, #240 |
 | Two buildings on one site | done (`shed box:` lines, step 62): the watch tower's shed, the butcher's smokehouse and the apiary's lean-to written | #195 |
 | Round or octagonal plan | done (`plan: round`, `plan: octagon`, step 88; a top storey of its own height, step 90): the apothecary, the enchanting tower, the lighthouse and the windmill's body written | #194 |
@@ -72,8 +73,8 @@ numbers are the open GitHub issues for a gap.
 | A bridge | done (`bridge: 81 long, 5 wide, 8 high`, `arches: 3, 17 wide`, `piers: 2, 3 thick`, a building `on the bridge`, step 95): the stone arch and the timber bridge written | #203 |
 | A battered foot | done (`walls: battered`, `battered 3 high`, `tower: ..., battered 1 high`, step 94): the watch tower, the curtain wall and the mini gate written with it; the barracks' base | #233 |
 
-The rest are one module each: a pentice (butcher), ground that isn't flat (cliff dock), sails
-(windmill).
+The rest are one module each: a pentice (butcher), sails (windmill), a hoist (cliff dock);
+the river and banks under the bridges and the path can now be said as ground (not yet written).
 
 ## Next to move
 

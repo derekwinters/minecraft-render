@@ -3,7 +3,7 @@
 `ground: cliff 7 high, 16 back from the front, water 3 deep in front`
 raises the site's ground 7 blocks at 16 back from its front edge: rock
 from the bottom up (the cliff's block, stone, or one named, `andesite
-cliff`), two rows of earth under the grass on top, its face the row at
+cliff`), a row of earth under the grass on top, its face the row at
 z = 16. In front of the face the ground is low, and with `water 3 deep
 in front` it is water 3 blocks deep on a gravel bed. Left out, the site
 is one flat layer of grass, as before.
@@ -28,7 +28,7 @@ from ..world import World
 from .reading import _block, _err, _phrases
 
 GROUND = 'ground: cliff 7 high, 16 back from the front, water 3 deep in front'
-EARTH_ROWS = 2            # rows of dirt under the grass on the clifftop
+EARTH_ROWS = 1            # a row of dirt under the grass on the clifftop (the Python dock's soil)
 BED = 'gravel'            # under the water
 EARTH = 'dirt'
 
