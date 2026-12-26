@@ -1531,6 +1531,27 @@ outputs = [
   { glob = "out/mason_step91b_round_a_square_top.png", caption = "Plan from above, chunk edges dashed: the ring 4 thick, corner towers 6 x 6, side towers 4 wide to the inner face" },
 ]
 
+[[render]]
+id = "mason-step92-gate-passage"
+title = "Mason step 92: gate passage"
+scene = [{ path = "mason/mason_steps.py", args = ["step92_gate_passage"] }]
+outputs = [
+  { glob = "out/mason_step92_gate_passage_iso.png", caption = "Isometric view: the step 91 wall with a passage 4 wide and 4 high through its middle, the walk carried over it" },
+  { glob = "out/mason_step92_gate_passage_front.png", caption = "Front elevation with rulers: the opening x 14 to 17, its top corners stepped in, the portcullis behind" },
+  { glob = "out/mason_step92_gate_passage_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step92b-through-a-box"
+title = "Mason step 92b: through a box"
+scene = [{ path = "mason/mason_steps.py", args = ["step92b_through_a_box"] }]
+outputs = [
+  { glob = "out/mason_step92b_through_a_box_iso.png", caption = "Isometric view: a two-storey gatehouse, the passage through its front and back walls, towers standing out at the front corners" },
+  { glob = "out/mason_step92b_through_a_box_front.png", caption = "Front elevation with rulers: no window beside the passage on the ground storey" },
+  { glob = "out/mason_step92b_through_a_box_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step92b_through_a_box_section.png", caption = "Cut through the middle, seen from the front: the gate hall under the floor 2 thick" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

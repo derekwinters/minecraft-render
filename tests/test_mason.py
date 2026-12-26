@@ -5061,6 +5061,53 @@ class RefinementAfterStep91(unittest.TestCase):
         self.assertEqual(set(b.said), {'site', 'wall run', 'walls', 'floor', 'walk', 'tower', 'tower 2'})
 
 
+class Step92GatePassage(unittest.TestCase):
+    """A way through a wall run, arched, with a portcullis."""
+    def test_through_the_wall(self):
+        b = compile_file(os.path.join(STEPS, 'step92_gate_passage.mason'))
+        x, w, p = b.box, b.world, b.passage
+        xs = sorted({c[0] for c in p.cells})
+        self.assertEqual(xs, [x.x0 + 10, x.x0 + 11, x.x0 + 12, x.x0 + 13])   # in the middle, 4 wide
+        for z in range(x.z0, x.z1 + 1):
+            self.assertIsNone(w.get(xs[1], 0, z))
+            self.assertIsNotNone(w.get(xs[1], 4, z))                        # the wall over it, the walk on top
+        self.assertEqual(w.get(xs[0], 3, x.z0).name, 'stone_brick_stairs')   # the arch's corners, both faces
+        self.assertEqual(w.get(xs[-1], 3, x.z1).name, 'stone_brick_stairs')
+        self.assertEqual(w.get(xs[1], 3, x.z0 + 1).name, 'iron_bars')       # the portcullis, a block in
+        self.assertIsNone(w.get(xs[1], 3, x.z0))
+
+    def test_said_other_ways_and_errors(self):
+        a = compile_text('wall run: 12 long, 3 thick, 5 tall\ngateway: 2 wide, 3 high, 2 left of the middle\n')
+        self.assertEqual(sorted({c[0] for c in a.passage.cells})[0], a.box.x0 + 3)
+        for text, msg in (('wall run: 12 long, 3 thick, 5 tall\npassage: 4 wide\n', 'how wide and how tall'),
+                          ('wall run: 12 long, 3 thick, 5 tall\npassage: 4 wide, 5 tall\n', 'at most 4 tall'),
+                          ('wall run: 12 long, 3 thick, 5 tall\npassage: 12 wide, 3 tall\n', 'runs off its wall'),
+                          ('wall run: 12 long, 3 thick, 5 tall\npassage: 4 wide, 3 tall, back\n', 'through the front'),
+                          ('box: 9 wide, 5 deep, 4 tall\ndoor: front\npassage: 3 wide, 3 tall\n', 'leave out the front door'),
+                          ('wall run: 12 long, 3 thick, 5 tall\npassage: 4 wide, 3 tall, moat\n', 'not part of a passage')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep92(unittest.TestCase):
+    """A passage through a box: its front and back walls opened, the gate hall between."""
+    def test_through_a_box(self):
+        b = compile_file(os.path.join(STEPS, 'step92b_through_a_box.mason'))
+        x, w, p = b.box, b.world, b.passage
+        xs = sorted({c[0] for c in p.cells})
+        self.assertEqual(xs, list(range(x.x0 + 4, x.x0 + 8)))
+        for z in (x.z0, x.z1):
+            self.assertIsNone(w.get(xs[1], 0, z))
+        self.assertEqual(w.get(xs[1], 4, x.z0 + 2).name, 'stone_bricks')    # the floor over the gate hall
+        for wx, wy, wz in b.windows.cells:                                  # no window by it below
+            self.assertFalse(wy < x.storey_base(1) and wz == x.z0 and xs[0] - 1 <= wx <= xs[-1] + 1)
+
+    def test_a_ring_passage_on_any_side(self):
+        b = compile_text('site: 2x2 chunks\nwall run: 20 wide, 20 deep, 3 thick, 5 tall\npassage: 2 wide, 3 tall, left\n')
+        self.assertEqual({c[0] for c in b.passage.cells}, {b.box.x0, b.box.x0 + 1, b.box.x0 + 2})
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

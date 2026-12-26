@@ -14,6 +14,7 @@ from .chimney import read_chimney
 from .doors import read_door
 from .dormers import read_dormers
 from .jetty import read_jetty
+from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
 from .raised_and_sunk import read_raised, read_sunk
@@ -49,6 +50,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'floor': read_floor,
     'wing': read_wing,
     'door': read_door,
+    'passage': read_passage,
     'jetty': read_jetty,
     'patio': read_patio,
     'balcony': read_balcony,
@@ -66,7 +68,7 @@ SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories':
            'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
            'joined to': 'open to', 'opening into': 'open to', 'open into': 'open to', 'opens into': 'open to',
            'opens to': 'open to', 'run of wall': 'wall run', 'wall walk': 'walk', 'walkway': 'walk',
-           'allure': 'walk'}
+           'allure': 'walk', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "

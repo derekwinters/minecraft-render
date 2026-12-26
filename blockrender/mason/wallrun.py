@@ -38,7 +38,7 @@ EXAMPLE = 'wall run: 24 long, 4 thick, 6 tall'
 RING = 'wall run: 40 wide, 30 deep, 4 thick, 6 tall'
 WALK = 'walk: crenellated, railed'
 DOORWAY = 3               # rows of a doorway where the walk goes through a tower: a person's height and one
-RUN_WORDS = ('theme', 'site', 'at', 'wall run', 'walls', 'floor', 'walk', 'tower')   # what a wall run may have
+RUN_WORDS = ('theme', 'site', 'at', 'wall run', 'walls', 'floor', 'walk', 'tower', 'passage')   # what a wall run may have
 CORNERS = ('front left', 'front right', 'back left', 'back right')
 
 
@@ -225,6 +225,25 @@ def lay_out_towers(site, box, run, towers, fail):
                     say("two towers would meet: make them narrower, or stand them elsewhere")
             boxes.append((tb, tower))
     return boxes
+
+
+def passage_ends(box, run, passage, towers):
+    """Where a passage through the wall starts and ends -> (near, far): the
+    field face (or as far out as a tower standing over it stands) and the
+    inner face, in z (front, back) or x (left, right)."""
+    from .passage import columns
+    t, side = run.thick, passage.side
+    cols = set(columns(box, passage, 0, 0))
+    along = {c[0] if side in ('front', 'back') else c[1] for c in cols}
+    over = [tb for tb, _ in towers if any((tb.x0 <= a <= tb.x1) if side in ('front', 'back') else (tb.z0 <= a <= tb.z1)
+                                          for a in along)]
+    if side == 'front':
+        return min([box.z0] + [tb.z0 for tb in over if tb.z0 < box.z0 + t]), box.z0 + t - 1
+    if side == 'back':
+        return max([box.z1] + [tb.z1 for tb in over if tb.z1 > box.z1 - t]), box.z1 - t + 1
+    if side == 'left':
+        return min([box.x0] + [tb.x0 for tb in over if tb.x0 < box.x0 + t]), box.x0 + t - 1
+    return max([box.x1] + [tb.x1 for tb in over if tb.x1 > box.x1 - t]), box.x1 - t + 1
 
 
 # ------------------------------------------------------------------ building

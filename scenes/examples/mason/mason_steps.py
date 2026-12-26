@@ -117,7 +117,7 @@ def line(b, word, extra=''):
 def labels(b, view):
     """A few labels: the site's edge, the box, and each part the file adds,
     and each other building's own lines."""
-    out = (run_labels(b, view) if b.run else _labels(b, view)) + other_labels(b, view)
+    out = (run_labels(b, view) if b.run else _labels(b, view)) + passage_labels(b, view) + other_labels(b, view)
     return on_edges(out) if view == 'front' else out
 
 
@@ -261,6 +261,23 @@ def run_labels(b, view):
         out.append(L(line(b, 'floor', f'the towers\' floors, the top at y = {tb.storey_base(1) - 1}'),
                      (tb.x0 + 0.5, tb.storey_base(1) - 1.5, tb.z0), side='left'))
     return out
+
+
+def passage_labels(b, view):
+    """A gate passage: its line, at the top of its opening on the field face."""
+    p = b.passage
+    if not p or not p.cells:
+        return []
+    side = p.side in ('front', 'back')
+    along = sorted({c[0] if side else c[1] for c in p.cells})
+    near = min(c[1] for c in p.cells) if p.side == 'front' else None
+    if p.side != 'front':                             # round a square, another side: from above only
+        return [L(line(b, 'passage', f'{p.side}'), (along[0] + 0.5, b.box.height + 1, along[0] + 0.5),
+                  side='right')] if view == 'top' else []
+    y = b.box.base + p.tall
+    fact = f'x = {along[0]} to {along[-1]}, y = {b.box.base} to {y - 1}'
+    at = (along[0] + p.wide / 2, y - 0.5, near) if view != 'top' else (along[0] + p.wide / 2, y + 1, near + 0.5)
+    return [L(line(b, 'passage', fact), at, side='right')]
 
 
 def tower_lines(b):

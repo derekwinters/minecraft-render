@@ -80,6 +80,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. `2 thick` makes every floor above the ground two rows, the walls' block under the floor's (`floor: spruce, 2 thick`; `2 blocks thick` is the same); a storey's `tall` is still its room, so it is 4 + 2 = 6 floor to floor. A block marked `under the roof` lays a floor over the top storey too, as thick as the others, the walls carried up round it and the roof on it: a garret floor or a roof deck (`floor: spruce, 2 thick, stone bricks under the roof`; `under the roof` alone is the floors upstairs' block); not with a half storey. A theme gives the floors' blocks only. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. `back` makes it a cross wing out of the middle of the box's back wall, a T-shaped plan: `wing: back, 7 wide, 4 deep` is 7 wide along that wall (3 or more, no wider than the box) and sticks out 4 behind it, its roof running back from the box so a gable's ridge crosses the box's (see [How a wing is built](#how-a-wing-is-built)). `11 tall` gives a wing at the back walls of their own height, on a house of one storey: taller, they go up through the box's roof and its gable rises out of the box's slope (`wing: back, 7 wide, 4 deep, 11 tall`). |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). A place marked `upstairs` is a door in that wall of every storey above the ground one, opening onto a ledge (`doors: front and back upstairs`; `upstairs at the back` is the same); the line's block, width, move and arch are for it too. |
+| `passage` | `passage: 4 wide, 4 tall, arched, portcullis` | Optional. A gate passage, front to back, in the middle of the front: through a wall run's whole thickness (and through a tower standing over it), the walk carried over it on the wall; or through a box's ground storey, its front and back walls opened that wide and tall, the room between the gate hall, no window in or beside it on the ground storey. `arched` steps its top row's two end blocks in with upside-down stairs of the walls' block on both faces (`pointed` the same); `portcullis` hangs iron bars across its top row a block in from the front, raised. `2 left of the middle` moves it along the wall; on a wall run round a square, `back`, `left` or `right` puts it in that side's middle. At most as tall as the wall less its top row (a box's ground storey's walls); not with a front door, a plan, a wing or open walls. `gate passage:`, `gateway:` and `archway:` are `passage:`. |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:`, `porch:` and `veranda:` are `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. `front` may be left out; `left` or `right` lays it along that side wall instead, the box's whole depth, its roof falling away from the wall (`patio: left, 3 deep, roofed`; so far on a box on the ground, with nothing else against that wall). Add `steep` for a roof that climbs a block for every one, all stairs (`patio: left, 3 deep, roofed, steep`). Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. At the front, `3 wide` makes it a porch in the middle of the wall, at the front door, that wide, its roof and railing as wide (at least 2 wide, as wide as the door and a block each side for posts when roofed; `patio: front, 2 deep, 3 wide, roofed`; not with a balcony so far). `roofed flat` gives it a flat roof instead of a lean-to: a beam of the roof's block over the patio, level with the floor over the ground storey (as thick), or the walls' top row on a one-storey box, slabs of it on top (`roofed flat with stone bricks`; `flat` beside `roofed with ...` the same); `2 storeys tall` stands the roof by that many storeys, a giant order; `polished diorite columns` makes its posts full blocks of that block (`posts of polished diorite`, `on polished diorite pillars`). `on the ground` lays the deck at the ground's level, not the floor's, the front step up to the door on it (`at ground level`, `at grade`; on a box on the ground or raised). Together, a portico: `patio: front, 1 deep, 4 wide, on the ground, roofed flat with stone bricks, 2 storeys tall, polished diorite columns`. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
@@ -927,6 +928,20 @@ spire of the theme's roof block); wherever the walk's columns meet its
 walls, a doorway 3 high is cut through them. Weathering mixes cracked and
 mossy blocks into every block of the walls' block, the parapet and towers
 too.
+
+### How a gate passage is built
+
+`passage: 4 wide, 4 tall` takes the columns in the middle of the front
+(moved as `2 left of the middle` says): through a wall run, every block
+from the ground up its height, from the field face (or the front of a
+tower standing over it) to the inner face, so the wall above and its walk
+stay; through a box, only the front and back walls, the ground storey's
+room left as the gate hall under the floor above. `arched` puts an
+upside-down stair of the walls' block in each end of the top row on both
+faces, facing in, as the greymantle gatehouse's springers; `portcullis`
+fills the top row a block behind the front with iron bars, between the
+arch's corners. On a box, windows the ground storey would have had in or
+beside the opening are wall instead.
 
 ### How a chimney is built
 
@@ -2440,6 +2455,7 @@ its error messages) and how it is built (where its blocks go).
 | `roof.py` | `roof:`: every style by one rule, flush or with eaves, and the merlons on a parapet. |
 | `dormers.py` | `dormers:`: spreading the dormers along a slope's wall, and building each. |
 | `tower.py` | `tower:`: the corner tower, and a corbelled turret; the places a wall run's towers may name. |
+| `passage.py` | `passage:`: the gate passage's columns, its arch and portcullis, through a wall run or a box. |
 | `wallrun.py` | `wall run:` and `walk:`: a building that is a wall, straight or round a square, its walk, and its towers' boxes and doorways. `compiler.py` builds one in place of a box (`_wall_run`). |
 | `chimney.py` | `chimney:`: the column, the hearth and the cap. |
 | `yard.py` | `yard:`: the ground round the house, the path, the lane round the site, the fence or wall and its gate. |
@@ -6656,5 +6672,49 @@ as the greymantle seam towers.
 |---|---|
 | sizes for each place on one tower line | One line, one size, reads plainer. |
 | a box with walls 4 thick and no roof | A ring is not a room; the walk, foot and towers follow the wall, not a box's walls. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Step 92: a gate passage
+
+Gave Mason a way through a wall (#201): `step92_gate_passage.mason` is
+the step 91 wall with `passage: 4 wide, 4 tall, arched, portcullis`: a
+passage x 14 to 17 through all 4 blocks of the wall, its top corners
+stepped in with upside-down stairs on both faces, a raised portcullis of
+iron bars a block in from the field face, and the wall and its walk
+carried over it.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `passage:` with a width and height | yes | The opening's own line; it goes through whatever stands there, a wall or a building. |
+| `arched`, `portcullis` | yes | `arched` as on the door line; a portcullis is one mark, raised. |
+| `gate passage`, `gateway`, `archway` | same | How else it is said. |
+| `gate:` | no | The yard's gate is a fence gate on the yard line. |
+| `door: front, 4 wide` | no | A door is 1 or 2 wide and hung; a passage is open, under the wall. |
+
+| Choice | Why |
+|---|---|
+| in the middle of the front, moved as a door is | The gatehouse's and the mini gate's passages are on their walls' middles, or a lane's. |
+| through a tower standing over it | The mini gate's first form is a seam tower's ground storey opened through. |
+| a portcullis a block in from the front | The mini gate's (`PORTCULLIS`, 1 in from the field face). |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 92
+
+Ran the passage through a box (`step92b_through_a_box.mason`: a box 12
+wide and 7 deep of two storeys on floors 2 thick, towers standing out at
+its front corners, crenellated, and the same passage line): its front and
+back walls opened, the ground storey the gate hall under the floor, as the
+greymantle gatehouse's body; the windows that would have stood beside the
+opening on the ground storey are wall.
+
+| Before | After | Why |
+|---|---|---|
+| a passage went through a wall run | through a box's front and back walls too | The gatehouse is a building over its passage. |
+
+| Alternative | Why not |
+|---|---|
+| walls along the passage inside the box | The gatehouse's ground storey is one hall, the passage its middle. |
 
 Every earlier file still compiles to exactly the same blocks.

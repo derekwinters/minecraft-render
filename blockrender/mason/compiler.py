@@ -32,6 +32,7 @@ from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
 from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_out_doors, lay_out_upper_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
+from .passage import build_passage, check_passage, columns
 from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
                     lay_out_front_patio, side_gap)
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
@@ -90,6 +91,7 @@ class Build:
     run: object = None    # a wall run (`wall run:`, wallrun.Run) in place of a box; `box` is then its bounds
     walk: object = None   # the walk on a wall run's top (wallrun.Walk)
     towers: list = field(default_factory=list)   # a wall run's towers: (their Box, their Tower) each
+    passage: object = None   # a gate passage through the wall run or the box (passage.Passage)
 
 
 def compile_text(text, src='<text>', folder=None):
@@ -290,6 +292,21 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_band(w, box, wing)
     if box.crown:                                       # round the walls' top, after the openings in them
         build_crown(w, box, wing)
+    passage = got.get('passage')
+    if passage:                                         # through the front and back walls, after what is in them
+        check_passage(box, passage, fail)
+        if door and 'front' in door.places:
+            fail('passage', "the passage is the way in at the front: leave out the front door")
+        if box.shape or wing or box.open:
+            fail('passage', f"a passage goes through a square box's front and back walls so far: leave out the "
+                            f"{'plan' if box.shape else 'wing' if wing else 'open walls'}")
+        xs = {x for x, _ in columns(box, passage, box.z0, box.z1)}
+        for c in list(windows.cells) if windows else ():   # no window in or beside it on the ground storey
+            wx, wy, wz = c
+            if wz in (box.z0, box.z1) and min(xs) - 1 <= wx <= max(xs) + 1 and wy < box.storey_base(1):
+                w.fill(wx, wy, wz, wx, wy + windows.of(0, 'tall') - 1, wz, box.walls)
+                windows.cells.remove(c)
+        build_passage(w, box, passage, box.walls, box.z0, box.z1, lambda x, z: z in (box.z0, box.z1))
     if box.open:                                        # nothing but posts and a beam
         open_walls(w, box)
     if roof:
@@ -322,7 +339,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
-                 themed=themed, yard=yard, title=title, on_roof=on_roof, at=at), ground
+                 themed=themed, yard=yard, title=title, on_roof=on_roof, at=at, passage=passage), ground
 
 
 def _box_towers(got, fail):
@@ -381,9 +398,14 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
         lay_ground(w, site, box, 0)
     ground = dict(w.items())
     RUN.build_run(w, box, run, got.get('walk'), tboxes, theme.get('roof'))
+    passage = got.get('passage')
+    if passage:                                         # through the wall, and a tower standing over it
+        check_passage(box, passage, fail, run)
+        near, far = RUN.passage_ends(box, run, passage, tboxes)
+        build_passage(w, box, passage, box.walls, near, far, lambda x, z: True)
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
-              at=got.get('at'), run=run, walk=got.get('walk'), towers=tboxes)
+              at=got.get('at'), run=run, walk=got.get('walk'), towers=tboxes, passage=passage)
     return b, ground
 
 
