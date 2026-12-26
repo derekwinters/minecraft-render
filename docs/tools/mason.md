@@ -1191,7 +1191,7 @@ its error messages) and how it is built (where its blocks go).
 | `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
 | `theme.py` | `theme:`: finding a theme's file, reading it over plain's, the words a theme can set (`LOOKS`) and the marks it may carry (`MARKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). |
 | `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
-| `box.py` | `box:` and `storeys:`: the box, its floor and its storeys. |
+| `box.py` | `box:` and `storeys:`: the box, its floor and its storeys, and the terraces where storeys are set back. |
 | `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
 | `cellar.py` | `cellar:`: the room under the ground floor and its ladder. |
 | `walls.py` | `walls:`, `corners:` and `floor:`: what the box is made of, the foot, the walls upstairs, weathering and corners standing out. |
@@ -1203,10 +1203,10 @@ its error messages) and how it is built (where its blocks go).
 | `stairs.py` | `stairs:`, and the ladder it replaces. |
 | `windows.py` | `windows:`: how many fit in each wall, and what they keep clear of. |
 | `trim.py` | `trim:`: lintels and sills. |
-| `roof.py` | `roof:`: every style by one rule. |
+| `roof.py` | `roof:`: every style by one rule, flush or with eaves, and the merlons on a parapet. |
 | `dormers.py` | `dormers:`: spreading the dormers along a slope's wall, and building each. |
 | `tower.py` | `tower:`: the corner tower. |
-| `chimney.py` | `chimney:`: the column and the hearth. |
+| `chimney.py` | `chimney:`: the column, the hearth and the cap. |
 
 A new word gets a file of its own, a line in `words.py`, and a step in
 `compiler.py` where it is laid out or built.
