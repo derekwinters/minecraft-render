@@ -387,5 +387,16 @@ class SpireInASteepTheme(unittest.TestCase):
         self.assertNotIn('steep', b.themed['roof'])
 
 
+class ThemeBand(unittest.TestCase):
+    def test_a_theme_gives_no_band(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_with('walls: stone bricks, polished diorite band at the upper floor\n',
+                         'theme: mine\n' + BOX + 'storeys: 2\n')
+        self.assertIn("the band goes in the house's own 'walls:' line", str(cm.exception))
+        b = compile_with('walls: andesite\n', 'theme: mine\n' + BOX + 'storeys: 2\n'
+                         'walls: polished diorite band at the upper floor\n')
+        self.assertEqual((b.box.walls, b.box.band), ('andesite', 'polished_diorite'))   # part by part
+
+
 if __name__ == '__main__':
     unittest.main()

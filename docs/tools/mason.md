@@ -65,7 +65,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
-| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. |
+| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more. |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
@@ -608,6 +608,20 @@ in that side wall; with corners standing out, the pilaster at its corner
 is left out (the tower stands there). A house with a tower outside is
 centred on the site with the tower, as with a wing. There is no way up
 it yet: like a tower in the corner, it is seen from outside.
+
+### How a band is built
+
+`walls: stone bricks, polished diorite band at the upper floor` puts one
+row of polished diorite round the outside walls at the height of the
+floor between the ground storey and the one above (round the jettied
+storey's foot, where it sticks out). `band under the upper floor` puts it
+in the row below, the ground storey's top row. The band takes the place
+of the walls' blocks only (the walls, the foot and the walls upstairs):
+a window, door, lintel or corner post of another block keeps its place,
+so oak log corners run through it. A log band lies along each wall. With
+walls upstairs of their own, the row at the upper floor is the beam under
+them, so the band goes under it. A wing with an upper floor gets the band
+too. A house has one band so far.
 
 ### How a chimney is built
 
@@ -2981,3 +2995,28 @@ holes; it waits.
 loft, the roof, the doors, the windows, the breast and the ladder against
 the kitchen house's measurements in `styles/greymantle.json`. Blocks that
 changed on purpose: none in any other file.
+
+### Step 54: a band round the walls
+
+Added a mark to the walls line (#165), with no new word: `walls: stone
+bricks, polished diorite band at the upper floor` on the step 8 house. A
+row of polished diorite runs round the walls at y = 5, level with the
+floor between the storeys; the oak corner posts run through it.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `polished diorite band at the upper floor` | yes | One part of the walls line, like `cobblestone at the foot`: a block and where it goes. |
+| `band under the upper floor` | yes | The tavern's band is the stone storey's top row, under its beam; `under` says so. `below` is the same. |
+| `band at the first floor` | same | Some readers count the floor above the ground as the first. |
+| a `band:` line | no (points to the line) | The band is part of the walls; `band:`, `girt:`, `string course:` and `belt course:` point to the walls line. |
+| `band at y 5`, `band at row 5` | no | A reader names the floor, not a row number; a height changes with the box. |
+| `polished diorite band` alone | no | Says no place; the message asks for one. |
+
+| Choice | Why |
+|---|---|
+| replaces the walls' blocks only | As trim does: openings and posts of another block stay, so a band never closes a window or hides a corner post. |
+| not where the beam is | With walls upstairs the floor row is the beam (step 21); the message points to `under the upper floor`. |
+| one band | The modules with bands have one; a second can come when a house needs it. |
+| not in a theme | A band is a part a house has, not what a part is made of. |
+
+Every earlier file still compiles to exactly the same blocks.

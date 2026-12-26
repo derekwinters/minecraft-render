@@ -115,6 +115,9 @@ def load_theme(path):
             _err(src, n, f"a theme line says one block{mark}, like '{word}: {EXAMPLE[word]}"
                          f"{', ' + MARKS[word][0] if mark else ''}'; the rest goes in the house's own '{word}:' line")
         look = LOOKS[word](src, n, value)
+        if word == 'walls' and look[4]:
+            _err(src, n, "a theme gives the walls' blocks, and the house says what it has: the band goes in "
+                         "the house's own 'walls:' line")
         if word in SPLIT:                               # part by part: the foot alone keeps plain's walls
             look = tuple(a or b for a, b in zip(look[:3], got.get(word, ((None,) * 3,))[0]))
         got[word] = (look, value)

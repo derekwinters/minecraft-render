@@ -700,6 +700,18 @@ outputs = [
   { glob = "out/mason_step53_chimney_breast_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step54-band"
+title = "Mason step 54: a band round the walls"
+scene = [{ path = "mason/mason_steps.py", args = ["step54_band"] }]
+outputs = [
+  { glob = "out/mason_step54_band_iso.png", caption = "Isometric view: a row of polished diorite round the walls at the floor between the storeys" },
+  { glob = "out/mason_step54_band_front.png", caption = "Front elevation with rulers: the band at y = 5, the oak corner posts through it" },
+  { glob = "out/mason_step54_band_section.png", caption = "Cut through the middle, seen from the front: the band level with the floor between" },
+  { glob = "out/mason_step54_band_rear.png", caption = "From behind" },
+  { glob = "out/mason_step54_band_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

@@ -211,6 +211,9 @@ def _labels(b, view):
     if x.foot and not top and not ('theme' in b.said and 'walls' in b.themed):   # the walls' bottom row
         out.append(L(f'Foot of the walls: {nice(x.foot)}, y = {x.base}', (x.x0 + 1.5, x.base + 0.5, x.z0),
                      side='left'))
+    if x.band and not top:                            # a row round the walls at the upper floor
+        by, bb = x.storey_base(1) - (1 if x.band_at == 'at' else 2), x.storey_box(1 if x.band_at == 'at' else 0)
+        out.append(L(line(b, 'walls', f'band at y = {by}'), (bb.x1 - 1.5, by + 0.5, bb.z0), side='right'))
     if b.trim and not top:                            # the front door's lintel, or the first one
         tx, ty, tz = next((p for p in b.trim if p[2] == x.z0 and p[1] == x.base + 2), b.trim[0])
         out.append(L(line(b, 'trim', 'over each opening, under each window'), (tx + 0.5, ty + 0.5, tz),

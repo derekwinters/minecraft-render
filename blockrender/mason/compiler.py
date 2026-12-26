@@ -41,7 +41,7 @@ from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
-from .walls import build_pilasters, check_corners_out, dress_box, weather_walls
+from .walls import build_band, build_pilasters, check_corners_out, dress_box, weather_walls
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
 from .words import parse
@@ -175,6 +175,8 @@ def compile_text(text, src='<text>', folder=None):
     arched = door.cells if door and door.arched else []   # their lintel: over the arch
     lintels = [(x, y + ((x, y, z) in arched), z) for x, y, z in doors]
     trimmed = build_trim(w, box, trim, lintels, fire, windows, fail) if trim else []
+    if box.band:                                        # round the walls, after the openings in them
+        build_band(w, box, wing)
     if roof:
         build_roof(w, box, roof)
         if wing:

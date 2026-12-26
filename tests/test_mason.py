@@ -2871,6 +2871,57 @@ class RefinementAfterStep53(unittest.TestCase):
                      'tower: front left, 3 wide, 3 storeys\nchimney: inside, right, 2 wide\n')   # far apart: fine
 
 
+class Step54Band(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step54_band.mason'))
+
+    def test_a_row_round_the_walls_at_the_upper_floor(self):
+        b, x, w = self.b, self.b.box, self.b.world
+        y = x.storey_base(1) - 1
+        self.assertEqual((x.band, x.band_at, y), ('polished_diorite', 'at', 5))
+        ring = {(i, z) for i in range(x.x0, x.x1 + 1) for z in range(x.z0, x.z1 + 1)
+                if i in (x.x0, x.x1) or z in (x.z0, x.z1)}
+        corners = {(i, z) for i in (x.x0, x.x1) for z in (x.z0, x.z1)}
+        for i, z in ring:
+            self.assertEqual(w.get(i, y, z).name, 'oak_log' if (i, z) in corners else 'polished_diorite', (i, z))
+
+    def test_only_the_band_changes_from_step8(self):
+        base = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason'))
+        self.assertEqual({p[1] for p in changed(base.world, self.b.world)}, {5})
+
+    def test_under_the_upper_floor_and_round_a_jetty(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\njetty: 1\ncorners: oak logs\n'
+                         'walls: stone bricks, spruce upstairs, andesite band under the upper floor\n')
+        x = b.box
+        self.assertEqual(b.world.get(x.x0 + 2, x.storey_base(1) - 2, x.z0).name, 'andesite')   # the top row below
+        self.assertEqual(b.world.get(x.x0 + 2, x.storey_base(1) - 1, x.z0 - 1).name, 'oak_log')    # the beam stays
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\njetty: 1\nwalls: andesite band at the upper floor\n')
+        self.assertEqual(b.world.get(b.box.x0 + 2, b.box.storey_base(1) - 1, b.box.z0 - 1).name, 'andesite')
+
+    def test_logs_lie_along_the_wall(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n'
+                         'walls: oak, stripped oak logs band at the upper floor\n')
+        w, x = b.world, b.box
+        self.assertEqual(w.get(x.x0 + 2, 4, x.z0).props.get('axis'), 'x')
+        self.assertEqual(w.get(x.x0, 4, x.z0 + 2).props.get('axis'), 'z')
+
+    def test_errors(self):
+        two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n'
+        for text, said in (('box: 7 wide, 5 deep, 4 tall\nwalls: andesite band at the upper floor\n',
+                            'no upper floor for the band'),
+                           (two + 'walls: andesite band\n', "say the band's block and where it runs"),
+                           (two + 'walls: andesite band at the top\n', "say the band's block and where it runs"),
+                           (two + 'walls: andesite band at the upper floor, granite band under the upper floor\n',
+                            'one band so far'),
+                           (two + 'walls: stone bricks, spruce upstairs, andesite band at the upper floor\n',
+                            "put the band 'under the upper floor'"),
+                           (two + 'band: andesite\n', 'the band goes on the walls line'),
+                           (two + 'girt: spruce\n', 'the band goes on the walls line')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
