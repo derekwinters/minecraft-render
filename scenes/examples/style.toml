@@ -983,6 +983,17 @@ outputs = [
   { glob = "out/mason_step67_lookout_on_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step67b-no-beam"
+title = "Mason step 67b: no beam"
+scene = [{ path = "mason/mason_steps.py", args = ["step67b_no_beam"] }]
+outputs = [
+  { glob = "out/mason_step67b_no_beam_iso.png", caption = "Isometric view: the lookout's roof on its four posts alone, no beam ring under its eaves" },
+  { glob = "out/mason_step67b_no_beam_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step67b_no_beam_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step67b_no_beam_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

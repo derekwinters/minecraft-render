@@ -1,0 +1,15 @@
+# Step 67b: the step 67 house with the lookout's roof standing on its
+# four posts alone ('lookout walls: open, no beam'), as the watch tower's
+# lookout roof does: no beam ring under its eaves, the walk open up to
+# the roof.
+site: 1x1 chunks
+box: 7 wide, 7 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: oak logs
+roof: flat, oak, parapet, crenellated
+lookout box: 7 wide, 7 deep, 4 tall
+lookout at: on the roof
+lookout walls: open, no beam
+lookout corners: oak logs
+lookout roof: hip, spruce, flush

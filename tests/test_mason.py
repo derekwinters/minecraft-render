@@ -3789,6 +3789,21 @@ class Step67LookoutOnTheRoof(unittest.TestCase):
         self.assertIn("a building of its own on the roof", str(cm.exception))
 
 
+class RefinementAfterStep67(unittest.TestCase):
+    def test_the_roof_on_its_posts_alone(self):
+        b = compile_file(os.path.join(STEPS, 'step67b_no_beam.mason'))
+        o, w = b.others['lookout'].box, b.world
+        self.assertFalse(o.beam)
+        self.assertIsNone(w.get(o.x0 + 3, o.top, o.z0))                          # no beam: open to the roof
+        self.assertEqual(w.get(o.x0, o.top, o.z0).name, 'oak_log')               # the posts to the top
+        self.assertEqual(w.get(o.x0 + 3, o.top + 1, o.z0).name, 'spruce_stairs') # the eaves on nothing between
+
+    def test_no_beam_needs_an_open_wall(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 5 deep, 4 tall\nwalls: stone bricks, no beam\n')
+        self.assertIn("'walls: open, no beam'", str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

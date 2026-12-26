@@ -168,8 +168,10 @@ def _labels(b, view):
         sides = 'all round' if len(x.open) == 4 else 'at the ' + ' and '.join(x.open)
         timber = x.posts and set(x.open) & set(x.posts_at or x.open)   # posts stand in it: the beam is theirs
         fact = (f'open {sides}: {nice(x.posts)} posts and beam at y = {x.top}' if timber else
-                f'open {sides}: posts, a beam at y = {x.top}')
+                f'open {sides}: posts, a beam at y = {x.top}' if x.beam else
+                f'open {sides}: posts to y = {x.top}, the roof on them')
         out.append(L(line(b, 'walls', fact),
+                     (x.x0 + 0.5, x.top - 0.5, x.z0) if not x.beam else
                      ((x.x0 + x.x1 + 1) / 2, x.top + 0.5, x.z0) if 'front' in x.open
                      else (x.x0, x.top + 0.5, (x.z0 + x.z1 + 1) / 2), side='left'))
     if pl is not None:

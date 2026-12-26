@@ -51,6 +51,7 @@ class Box:
     setback: int = 0      # blocks each tier stands in from the one below, on every side; 0 means none
     setback_every: int = 1   # storeys in each tier
     open: tuple = ()      # the walls left open, on posts: 'front', 'back', 'left', 'right'
+    beam: bool = True     # a beam along the top of each open wall; False for 'no beam'
 
     def height_of(self, i):
         """Storey i's wall height."""

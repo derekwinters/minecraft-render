@@ -73,6 +73,12 @@ def read_walls(src, n, value):
     the upper floor) or None; the posts: (their block, every how many,
     upstairs only) or None)."""
     opened, value = _open(src, n, value)
+    parts = _phrases(value)
+    beamless = [p for p in parts if re.fullmatch(r'(?:with )?no (?:beams?|plates?)|without (?:a )?(?:beams?|plates?)', p)]
+    if beamless and not opened:
+        _err(src, n, f"'{beamless[0]}': the beam runs along the top of an open wall: write it like "
+                     f"'walls: open, no beam'")
+    value = ', '.join(p for p in parts if p not in beamless)
     weathered, value = _flag(src, n, value, WEATHERED)
     _no_stray_not(src, n, value, ['weathered'])
     post = r'(?:posts?|battens?|studs?)'
@@ -121,7 +127,7 @@ def read_walls(src, n, value):
         got[kind] = '' if p.startswith('no ') else m[1] or m[2]
     foot = '' if got.get('foot') == '' else _block(src, n, got.get('foot'))   # 'no foot': '', over a theme's
     return (_block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'),
-            got.get('posts'), opened)
+            got.get('posts'), opened, not beamless)
 
 
 def read_corners(src, n, value):
@@ -175,7 +181,7 @@ def dress_box(box, got, theme, fail):
     are weathered: each the file's, else the theme's. Walls upstairs written
     in the file need an upstairs, and walls the file calls weathered a block
     with cracked or mossy kinds (the theme's weathering takes where it can)."""
-    said = got.get('walls', (None,) * 6 + ((),))
+    said = got.get('walls', (None,) * 6 + ((), True))
     box.walls, box.foot, box.upstairs = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, themed = got.get('floor', (None, None)), theme.get('floor', (None, None))
@@ -186,7 +192,7 @@ def dress_box(box, got, theme, fail):
     box.upper_corners = box.upper_corners or ''
     box.band, box.band_at = said[4] or ('', '')
     box.posts, box.posts_every, box.posts_up, box.posts_at, box.posts_from = said[5] or ('', 0, False, (), '')
-    box.open = said[6]
+    box.open, box.beam = said[6], said[7]
     if len(box.open) == 4:                              # open all round: no foot, on the ground
         box.foot = '' if said[1] is None else box.foot
         box.floor = '' if floor[0] is None else box.floor
@@ -291,7 +297,10 @@ def open_walls(w, box):
                     got = w.get(x, y, z)
                     if got and got.name != box.posts:
                         w.remove(x, y, z)
-                w.put(x, top, z, box.posts if timber else box.corners_of(i), axis=axis)
+                if box.beam:
+                    w.put(x, top, z, box.posts if timber else box.corners_of(i), axis=axis)
+                elif (got := w.get(x, top, z)) and got.name != box.posts:   # 'no beam': open to the roof
+                    w.remove(x, top, z)
     if box.posts and not box.posts_up:                  # a post in an open wall: from the ground to the plate
         beams = {box.storey_base(i) + box.height_of(i) - 1 for i in range(box.storeys)}
         b = box.storey_box(0)
@@ -322,7 +331,7 @@ def open_gables(w, box, roof):
                     y += 1
                 if w.get(x, y, z) is not None:
                     w.fill(x, top + 1, z, x, y - 1, z, box.corners_of(box.storeys - 1)) if y > top + 1 else None
-    if roof.style == 'shed' and roof.high in box.open:  # the plate under the high edge
+    if box.beam and roof.style == 'shed' and roof.high in box.open:   # the plate under the high edge
         z = b.z1 if roof.high == 'back' else b.z0
         for x in range(b.x0 + 1, b.x1):
             y = top + 1
